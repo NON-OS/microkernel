@@ -1093,47 +1093,47 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtAddresses.lean",
-          "sha256": "3fbaac489b97ec27f5e5d7edf2aac48e0bc283c6bca8d558924d36692603fdcb"
+          "sha256": "ed8d9a087adccc4651b3bad043dc4b56bc4dbd241904eabb66ef32017e69c84a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtBoot.lean",
-          "sha256": "421ff8e6a1d5ccb40ae4a701df945c9a39296510d1f6e544d6acd6a4bb630410"
+          "sha256": "c67c6c6d61fa2784edbe981818e1762f3e94a60869d18d97e59013df2b042617"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtMethods.lean",
-          "sha256": "b0c41b1c221042edd87c3db8f513e2223aa29afb01ed3e7367050d430e907093"
+          "sha256": "461272a294a34e66b42f6fb3aa82c2e8a9556ae5f1d44b03b5436b11bc62a201"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesHpetTable.lean",
-          "sha256": "ee2bdba5f88bd8ec4f388af86d758c2cf5a46ad9a9e399339397381db39478a1"
+          "sha256": "cd125cd6e80b86d078adc6299f58d4aa20c021a3afff4e27f738675b3cf8addf"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtHeader.lean",
-          "sha256": "1cd66bddaa87f94d327b2d799185f098312b79c2a210c4c6e86ef1f3ed5ac110"
+          "sha256": "78b8437ffdb74cb260041ba7caf31648d39a5092793c9e2b159562bd2d124cf1"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtInterrupt.lean",
-          "sha256": "b3cbf4bf71588c9feb4100c06d7fa19b52a2da410f08a519fba2b5f862e7841c"
+          "sha256": "f4f730c2d6c14516bf3ccfa1d1bdfec0f01e475cf4fbab27a65e0e061b94894e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtIoApic.lean",
-          "sha256": "955b41671f675dd67c006916b6b3f610cf95332d672e74b20720a7e1a0218a8b"
+          "sha256": "c37118ca22e085a89b5319e16902cf985e6b194a3072a2e264b75370cca48ad9"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtLocalApicEntry.lean",
-          "sha256": "12d3c2e929cba38ef2d414d8bf9b42777c63ca5da3844a7f8ecb5582da454e09"
+          "sha256": "4a9dc9a5150d47205cca9b734d509cf6231acbd1af62e8f88661213bff5c836f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtLocalApicNmi.lean",
-          "sha256": "5f6bb968a09b8fc3b43cf84b296e163645b7ce87b2b610429fd68f1b8f57ac72"
+          "sha256": "c441604c8a7f8d0038150a502c756d0d48e1a09be3a3044d0b5f596c04b8b3df"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtX2apicLocal.lean",
-          "sha256": "b8a1620cc43a77513b364f5802ca188f57124bd0d9941b6456560d7391c9d342"
+          "sha256": "009eb92d60dc847e0e0e0f21a40e8dbf16bb8cab4f50e2e0e896099e34803c0b"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtX2apicNmi.lean",
-          "sha256": "a789039d4de39f2d6c181602a6816be118dd7ca78cb38fa523f5bfaab08a38b3"
+          "sha256": "fb2e7a224369debb955d8b65924f66bee7d5b4491f5c3346fbd9d39a698bbf62"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesSdtGenericAddress.lean",
@@ -1181,7 +1181,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AmlTypes.lean",
-          "sha256": "86d7f78a26c334bd24ab0c82a45e3c1db5e8306518bc87ec438435e45887b7c3"
+          "sha256": "c753055996ce955a8fc5bca6cc11e71344d8e63eab0b96501822993fe7ae676f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ApicPlan.lean",
@@ -1437,11 +1437,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DataInterrupt.lean",
-          "sha256": "ede84116be07f4f8b0c324d8fe332f81a2ac73936161771d97c4328c4cf538c2"
+          "sha256": "641525642c8f0a4b87208f382cb234c8a75077e2a4741d7d60f3def67931cf89"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DataIoapic.lean",
-          "sha256": "eb49e459e9b9c104eda3f3b72161ecc4bd4c62e6248382295df076ffadf81fa3"
+          "sha256": "d7efd12c3299ac15bb29e28bb5d4431d47e10d98843e109087198e8a4e55275c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DataNuma.lean",
@@ -1449,11 +1449,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DataProcessor.lean",
-          "sha256": "8e63a2e530e508e54cf4eeced9740621918105806ccfec24005065ef4dab0b62"
+          "sha256": "89ff270caac05cf196c302425e224326a3a16050be863501f351262a67037665"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DataStats.lean",
-          "sha256": "608fd8543314961d31947f2e9a2e5094355edbef27552fe2dd76c8ddda93365e"
+          "sha256": "d82e2a677be17d7a770fbf585bde5c8eb0b5561e5bbebd55ff40cbf93b746c64"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DescriptorUnsupported.lean",
@@ -1557,7 +1557,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/FadtProfile.lean",
-          "sha256": "c2d7fe47e55f2be6d160e62b2d47f0dc06dc91a967b3d3a2710337bedebd1a3c"
+          "sha256": "f0947e77559cf1e9be43feb24a7153f98f29f51857c40dece5853b57c321fb93"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/FieldTypes.lean",
@@ -1593,11 +1593,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/HpetProtection.lean",
-          "sha256": "41e49e91b004fb3ee5c43a553b7fd3c83dd17f5f03ec651fadb4f8d6fa3b05f1"
+          "sha256": "126017f24b7d418f1c7d51164b03111d76f888c47020cff2a462fd0f17311798"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/HpetRegisters.lean",
-          "sha256": "18ce682d06a0875666bc8b9245d1433e5dfee5dfdafc272e7618d7f906208fab"
+          "sha256": "effdc617f2393ddd807f8f9a06a01c10b5c9230d4ecdb299d608c115c06b2497"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/HvRegs.lean",
@@ -1609,7 +1609,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/I2cTypes.lean",
-          "sha256": "0b1f7fec9932df12787801654b103fd45c820c34c8d2b749cc11b571c2e06fbd"
+          "sha256": "3ae9b6e2f851fb79049971b55704c0705648460c6f78e4cd6cd1ccb96956c6e5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/IdleStatesFormat.lean",
@@ -2109,7 +2109,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/Funs.lean",
-          "sha256": "eb4b6783159444edb382790c500ced3b51a9c5d226c2c3ea5b877bd277ef9551"
+          "sha256": "59f4bd8913376c0d414eb5fbab6564e54ccf7fff1d3a15578c02a4284e1bdf17"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/FunsExternal.lean",
@@ -2117,7 +2117,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/Types.lean",
-          "sha256": "8d42c52d367ca29bc76f04631cf881293d99cb00874adea13501ec70a3e0d9cd"
+          "sha256": "eaf38471a561f3215bcbe3b2b044375fad146140303332fc6178b89382eb7987"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/TypesExternal.lean",
@@ -2269,7 +2269,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserOtherSlitMatrix/Funs.lean",
-          "sha256": "9c5bb2a7c92112b6b719125b3c2918a51f99f634d3485231288eca27f3321623"
+          "sha256": "bb51de56f3a8f3f9dea7e221f9a677fbd0c50d02080dd42c9b21a2eda5962365"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserOtherSlitMatrix/FunsExternal.lean",
@@ -2277,7 +2277,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserOtherSlitMatrix/Types.lean",
-          "sha256": "e8159fc26858d501b1dd748a859e7202dea1a56d8c3bb8e183ce679cdb4a58e7"
+          "sha256": "8e269b8e74724c44dfaa3c182759bacb63b6f8076a9626585c81387a673023df"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserOtherSratDecode/Funs.lean",
@@ -4125,11 +4125,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBlockDeviceFound/Funs.lean",
-          "sha256": "842a2219bf51cd28308336fe4ecff8b461be2a52e342a98bcd6a3ff10131691f"
+          "sha256": "f5746295bc5b02bcd19d518bb151676cc5b0d35255d454b32241d9a0c4882ca3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBlockDeviceFound/Types.lean",
-          "sha256": "ac931b79d41beb544a112205ffb566a6a6a2531a110271e4159c3db757b4f7ea"
+          "sha256": "f743620ef98e1b87cc5bac6d24085250baa680126c1d7f81188da9f96690d70e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBlockDeviceGptArray/Funs.lean",
@@ -6629,19 +6629,19 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "902411876ba70e538ffb21cc2c1c5f0033d5d74ce0b4c6905fc0cda85aad4cb4"
+          "sha256": "35cbe2ad4448c695d9ed8adbe228b2ae2a014925db731d2d5f92c0b9eb5f68ef"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "a45a18d7339320531c1549b9eed0809dc902153f24fc9d77185c5f1d65e17b3c"
+          "sha256": "c4a25a7113b802d1e06f75d4a82a2504b0ab95a9db8ab1409bd3fc9b83284b04"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Funs.lean",
-          "sha256": "4b0a0f165bd7b53ea52a01a1860f06adde2a3202c1309b098d25468275d404a6"
+          "sha256": "8119fbad35025475031bd93e00ab0c5904bd3a4133d326f1bb8c11907b6c7387"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Types.lean",
-          "sha256": "1f5c09f7cc00846fa150a5e9bdd7366d1212235b91109960e5f0cffa4a085fef"
+          "sha256": "0583dc517bac480b069acb12b270ec90239a91db5416d1a7b4edcf46dc0722ca"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
@@ -7073,7 +7073,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/PciTypes.lean",
-          "sha256": "3affd3a81d3c2ca280510b4ed5552eb94dbec91dcc5f519fdb9775d3a83cad5d"
+          "sha256": "89226c4cce9f81019fa5feb313e8d7e62fa92e30c7ea91baa7220c459ef3af55"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/PeerLockStripe.lean",
@@ -7357,7 +7357,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiDataAcpiDataNew.lean",
-          "sha256": "a0b1578c9b778ed164560ed0fe5e281efce4e3e8041eb487d036a8757493cf04"
+          "sha256": "2076e4f4bdc6ca64a5084047ddb63c323145886370ac531afcda250fd47a8a0b"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiTablesMcfgTypes.lean",
@@ -7434,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 272
+      "proof_crates": 273
     },
     "verus": {
       "source_files": 6
