@@ -44,10 +44,10 @@ pub fn show_error_screen(msg: &[u8]) {
         page();
         text::refusal(&mut Lines, &r);
     }
+    ask_menu_next();
     if !seen {
         return;
     }
-    ask_menu_next();
     hold(|left| {
         refused(|v| {
             let r = Refusal { checks: v.copied(), restart_in_s: Some(left), ..r };
@@ -57,7 +57,8 @@ pub fn show_error_screen(msg: &[u8]) {
 }
 
 /// Ask the next boot to show the menu first, so another entry can be chosen
-/// before the same refusal comes round again.
+/// before the same refusal comes round again. Asked with or without a screen: a
+/// machine on a serial console alone has no other way to another entry.
 fn ask_menu_next() {
     let ptr = crate::log::get_system_table();
     if ptr.is_null() {

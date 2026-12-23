@@ -99,6 +99,60 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "reason-without-nul",
+  "file": "nonos-bootloader/src/boot/util/reason.rs",
+  "old": "len: (units + 1) * 2",
+  "new": "len: units * 2",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "reason-fills-the-buffer",
+  "file": "nonos-bootloader/src/boot/util/reason.rs",
+  "old": "take(REASON_UNITS - 1)",
+  "new": "take(REASON_UNITS - 2)",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "reason-one-byte-units",
+  "file": "nonos-bootloader/src/boot/util/reason.rs",
+  "old": "bytes[units * 2] =",
+  "new": "bytes[units] =",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "reason-raw-bytes",
+  "file": "nonos-bootloader/src/boot/util/reason.rs",
+  "old": "if matches!(c, ' '..='~') { c as u8 } else { b'?' }",
+  "new": "c as u8",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "reason-not-held",
+  "file": "nonos-bootloader/src/boot/util/reason.rs",
+  "old": "    } else {\n        HOLD_S\n    }",
+  "new": "    } else {\n        1\n    }",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "reason-menu-only-with-a-screen",
+  "file": "nonos-bootloader/src/display/boot/error.rs",
+  "old": "    ask_menu_next();\n    if !seen {\n        return;\n    }",
+  "new": "    if !seen {\n        return;\n    }\n    ask_menu_next();",
+  "test": "reason",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "tpm-wait-of-a-boot-unbounded",
   "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
   "old": ".filter(|total| *total <= BOOT_WAIT_MS)",

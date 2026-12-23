@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod output;
+mod reason;
 mod reset;
 
 pub use output::print_u64;
-pub use reset::fatal_reset;
+pub use reason::HOLD_S;
+pub use reset::{fatal_reset, reason_was_shown};

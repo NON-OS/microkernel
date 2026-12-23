@@ -21,11 +21,12 @@
 use uefi::proto::console::text::Input;
 use uefi::table::boot::BootServices;
 
+pub use crate::boot::util::HOLD_S;
+
+use crate::boot::util::reason_was_shown;
 use crate::display::boot::ledger::clock::Watch;
 use crate::log::get_boot_services;
 
-/// How long a refusal is held before the restart, in seconds.
-pub const HOLD_S: u32 = 30;
 /// How long it rests between two looks at the keyboard.
 const REST_MS: u32 = 100;
 
@@ -47,11 +48,12 @@ pub fn hold(draw: impl Fn(u32)) {
             shown = Some(left);
         }
         if key_pressed(bs) {
-            return;
+            break;
         }
         bs.stall(REST_MS as usize * 1000);
         passed += watch.more(REST_MS);
     }
+    reason_was_shown();
 }
 
 fn key_pressed(bs: &BootServices) -> bool {
