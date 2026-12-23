@@ -85,7 +85,7 @@ sudo cmp -n "$(stat -f %z target/release/standard/nonos.img)" target/release/sta
 
 Not tested in this release.
 
-`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup chose Install keeps its answers in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick no longer matches the image.
+`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup remembered a Wi-Fi network keeps it in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick may no longer match the image.
 
 ## Boot from the stick
 
@@ -103,7 +103,7 @@ If the firmware will not start the stick with [Secure Boot](../overview/glossary
   - The `usb` target, its prompts and both `dd` lines: `USB_IMG` in [`mk/top/boot.mk:35-50`](../../mk/top/boot.mk#L35-L50 "USB_IMG").
 - Check the write
   - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
-  - Install keeps the answers of setup in the store of this boot: `WHY` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:20-37`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L20-L37 "WHY").
+  - Install keeps no answers on the disk this boot came from: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:18-40`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18-L40 "MODES").
 
 ## See also
 

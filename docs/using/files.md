@@ -10,7 +10,7 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 ## The short version
 
 - Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory ([`seed.rs:27`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L27 "seed")). At power off it is gone, unless it was written to the disk.
-- NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk ([`mode.rs:18`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18 "Amnesic")). This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
+- NONOS forgets by default. The first mode setup offers is `Amnesic`, the default: RAM only, nothing written to any disk ([`mode.rs:20`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L20 "Amnesic")). This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
 - Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal command `keep` is the one way to keep a file you made ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")). See [What is kept after power off](files-persistence.md#what-is-kept-after-power-off).
 
 ## What Files shows
