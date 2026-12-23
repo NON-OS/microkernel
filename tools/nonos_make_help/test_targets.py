@@ -99,7 +99,7 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual([l for l in r.stdout.splitlines() if l.startswith(HANDED)],
                          [f"{HANDED} own check --config {self.there}",
-                          f"{HANDED} make --no-print-directory nonos-mk-from-config",
+                          f"{HANDED} make --no-print-directory nonos-mk-own-image",
                           f"{HANDED} own prove --config {self.there}"])
 
     def test_image_the_kernel_would_refuse_is_never_built(self):
@@ -188,7 +188,7 @@ class Targets(unittest.TestCase):
 
     def test_boot_image_boots_the_image_of_your_own_in_a_window(self):
         r = make("boot-image", "NEED=true", "SMP=2", path=self.path)
-        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-from-config WINDOW=1", r.stdout)
+        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-own-image WINDOW=1", r.stdout)
         bad = make("boot-image", "NEED=echo asked", "SMP=0", path=self.path)
         self.assertEqual((bad.returncode != 0, bad.stdout), (True, "SMP=0: 1 to 256, the MAX_CPUS of the kernel\n"))
 
@@ -226,6 +226,15 @@ class Targets(unittest.TestCase):
         self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))"), "tide")
         release = ("NONOS_CUSTOM_FEATURES=microkernel-core,nonos-release", "NONOS_CUSTOM_SLUGS=tide vfs")
         self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))", *release), "", "never beside a release")
+
+    def test_an_image_of_your_own_reads_no_key_and_writes_no_file_of_the_release(self):
+        configure(self.there, "--seed", "minimal")
+        words = "$(SIGNING_KEY) $(KERNEL_MLDSA65_KEY) $(DEVICE_POLICY_KEY) $(NONOS_TA_ED25519_SEED) $(MARKET_OPERATOR_SEED) $(vfs_KEY_ED_SEED) " \
+                "$(NONOS_ENROLL_KEY) $(vfs_CERT) $(ZK_CAPSULE_ROOT) $(KERNEL_ATTEST_ROOT_BIN) $(BOOT_ROOT_APPROVAL)"
+        own = self.read(words, "NONOS_OWN_KEYS=1").replace(ROOT + "/", "").split()
+        self.assertEqual({p.split("/")[0] for p in own}, {".nonos-keys", "target"})
+        plain = self.read(words).split()
+        self.assertFalse([p for p in plain if ".nonos-keys" in p or "own-trust" in p])
 
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")

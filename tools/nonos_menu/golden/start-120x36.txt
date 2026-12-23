@@ -13,12 +13,14 @@
                                 image first                          ● 32 GB of memory
   ● make dev-image   ready      the QEMU desktop with Tide and       ● 16 CPUs
                                 the City, to work on                 ● an x86_64 guest runs on the CPU itself (KVM)
-  ● make dev-boot    ready      the development image
-  ● make check       ready      every proof crate and static         Your configuration
-                                check                                Components     5 of 17
-  ◇ make usb         not yet    a sealed image: make seal takes        System       3 of 4
-                                the release keys; make                 Drivers      1 of 6
-                                dev-image takes none, and USB_…        Network      0 of 3
+  ● make dev-boot    ready      the development image                ● development keys: none yet; make image makes
+  ● make check       ready      every proof crate and static           them, to sign your own images
+                                check
+  ◇ make usb         not yet    a sealed image: make seal takes      Your configuration
+                                the release keys; make               Components     5 of 17
+                                dev-image takes none, and USB_…        System       3 of 4
+                                                                       Drivers      1 of 6
+                                                                       Network      0 of 3
                                                                        Applications 1 of 2
                                                                        Runtimes     0 of 1
                                                                        Tests        0 of 1
@@ -26,8 +28,6 @@
                                                                      IOMMU          intel
                                                                      Display        virtio-gpu
                                                                      Rollback       1
-
-
 
 
 
@@ -50,12 +50,14 @@ rrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                 ..... .....                          a .. .. .. ......
   a .... .........   aaaaa      ddd dddd ddddddd dddd dddd ddd       a .. ....
                                 ddd ddddd dd dddd dd                 a .. ...... ..... .... .. ... ... ...... .....
-  a .... ........    aaaaa      ddd ddddddddddd ddddd
-  a .... .....       aaaaa      ddddd ddddd ddddd ddd dddddd         tttt ttttttttttttt
-                                ddddd                                dddddddddd     . .. ..
-  . .... ...         ... ...    . ...... ...... .... .... .....        dddddd       d dd d
-                                ... ....... ..... ....                 ddddddd      d dd d
-                                ......... ..... ..... ... .....        ddddddd      d dd d
+  a .... ........    aaaaa      ddd ddddddddddd ddddd                a ........... ..... .... .... .... ..... .....
+  a .... .....       aaaaa      ddddd ddddd ddddd ddd dddddd           ..... .. .... .... ... ......
+                                ddddd
+  . .... ...         ... ...    . ...... ...... .... .... .....      tttt ttttttttttttt
+                                ... ....... ..... ....               dddddddddd     . .. ..
+                                ......... ..... ..... ... .....        dddddd       d dd d
+                                                                       ddddddd      d dd d
+                                                                       ddddddd      d dd d
                                                                        dddddddddddd d dd d
                                                                        dddddddd     d dd d
                                                                        ddddd        d dd d
@@ -63,8 +65,6 @@ rrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                      ddddd          .....
                                                                      ddddddd        ..........
                                                                      dddddddd       .
-
-
 
 
 

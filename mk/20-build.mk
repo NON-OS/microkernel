@@ -149,7 +149,7 @@ $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
 		$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY=$(abspath $(NONOS_TRUST_ANCHOR_PUBKEY)),NONOS_SIGNING_KEY=$(SIGNING_KEY_ABS)) \
 		NONOS_MLDSA65_PUBKEY=$(abspath $(KERNEL_MLDSA65_PUB)) \
 		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(KERNEL_ATTEST_ROOT_BIN)) \
-		$(if $(wildcard nonos-data/trust/policy/device_policy_p256.pub),NONOS_DEVICE_POLICY_PUBKEY=$(abspath nonos-data/trust/policy/device_policy_p256.pub)) \
+		$(if $(wildcard $(NONOS_TRUST_DIR)/policy/device_policy_p256.pub),NONOS_DEVICE_POLICY_PUBKEY=$(abspath $(NONOS_TRUST_DIR)/policy/device_policy_p256.pub)) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		RUSTFLAGS='-C panic=abort -C target-feature=+crt-static --cfg curve25519_dalek_backend="serial" --remap-path-prefix=$(abspath .)=/nonos -Zlocation-detail=none -C link-arg=/DEBUG:NONE' \
 		$(CARGO) build --target x86_64-unknown-uefi --release \
@@ -368,9 +368,9 @@ NONOS_RT_SRCS := $(shell find toolchain/nonos-rt/src -name '*.rs' 2>/dev/null) \
 #   .keys/                   gitignored; holds *.seed only
 #   nonos-data/trust/keys/   committed; holds *.pub
 #   nonos-data/trust/policy/ committed; holds the sealed policy
-NONOS_TA_ED25519_SEED   := .keys/nonos_trust_anchor_ed25519.seed
+NONOS_TA_ED25519_SEED   := $(NONOS_KEYS_DIR)/nonos_trust_anchor_ed25519.seed
 NONOS_TA_ED25519_PUB    := $(NONOS_TRUST_DIR)/keys/nonos_trust_anchor_ed25519.pub
-NONOS_TA_MLDSA65_SEED   := .keys/nonos_trust_anchor_mldsa65.seed
+NONOS_TA_MLDSA65_SEED   := $(NONOS_KEYS_DIR)/nonos_trust_anchor_mldsa65.seed
 NONOS_TA_MLDSA65_PUB    := $(NONOS_TRUST_DIR)/keys/nonos_trust_anchor_mldsa65.pub
 NONOS_TRUST_ANCHOR_POLICY_BIN := $(NONOS_TRUST_DIR)/policy/nonos_trust_anchor.policy.bin
 
@@ -1478,6 +1478,21 @@ nonos-mk-from-config: $(FROM_CONFIG_DEPS) nonos-mk-check-deps nonos-mk-ensure-si
 	@echo
 	@echo "Bootable image ready: $(ESP_DIR)"
 	@echo "Boot it with:  make boot-image"
+
+# The same three for an image of your own, signed with the development keys of
+# this checkout. The keys are made first and by a make of their own, because
+# the rules of the certificates are read with the names of the keys there are.
+OWN_KEY_NAMES = $(sort $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(NONOS_CHOSEN_DEV),\
+	$(foreach k,$($(s)_KEY_ED_SEED) $($(s)_KEY_MLDSA_SEED),$(notdir $(basename $(k))))))
+.PHONY: nonos-mk-own-keys nonos-mk-own-image nonos-mk-run-own-image nonos-mk-own-usb-img
+nonos-mk-own-keys: $(CAPSULE_SIGN_BIN)
+	@$(NONOS_PYTHON) tools/nonos-own-keys --signer $(CAPSULE_SIGN_BIN) --trust $(TARGET_DIR)/own-trust $(OWN_KEY_NAMES)
+nonos-mk-own-image: nonos-mk-own-keys
+	@$(MAKE) --no-print-directory NONOS_OWN_KEYS=1 nonos-mk-from-config
+nonos-mk-run-own-image: nonos-mk-own-keys
+	@$(MAKE) --no-print-directory NONOS_OWN_KEYS=1 nonos-mk-run-from-config
+nonos-mk-own-usb-img: nonos-mk-own-keys
+	@$(MAKE) --no-print-directory NONOS_OWN_KEYS=1 nonos-mk-usb-img
 
 # Boot the image from-config just packaged, without rebuilding a different one:
 # with its serial log in a file and no screen, or WINDOW=1 in a window. The

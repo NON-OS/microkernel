@@ -87,7 +87,7 @@ _NONOS_CAPSULE_BUILD_STD_FEAT := $(or $(CAPSULE_BUILD_STD_FEATURES),compiler-bui
 # unwinder hookup (sys/pal/nonos/unwind.rs) and every panic aborts with
 # "failed to initiate panic, error 5" (_URC_END_OF_STACK).
 _NONOS_CAPSULE_KEY_PUB_PREFIX := $(or $(CAPSULE_KEY_PUB_PREFIX),$(NONOS_BAKED_TRUST_DIR)/keys/$(CAPSULE_BIN_NAME)_publisher)
-_NONOS_CAPSULE_KEY_SEED_PREFIX := $(or $(CAPSULE_KEY_SEED_PREFIX),.keys/$(CAPSULE_BIN_NAME)_publisher)
+_NONOS_CAPSULE_KEY_SEED_PREFIX := $(or $(CAPSULE_KEY_SEED_PREFIX),$(or $(NONOS_KEYS_DIR),.keys)/$(CAPSULE_BIN_NAME)_publisher)
 _NONOS_CAPSULE_METADATA      := $(or $(CAPSULE_METADATA),NØNOS $(CAPSULE_HANDLE) publisher v1)
 _NONOS_CAPSULE_FEATURE       := $(or $(CAPSULE_FEATURE),nonos-capsule-$(CAPSULE_SLUG))
 _NONOS_CAPSULE_CARGO_FEATURES := $(strip $(CAPSULE_CARGO_FEATURES))

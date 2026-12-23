@@ -88,6 +88,8 @@ def machine(cv, app, x, y, width):
         cv.put(y, x, "looking at it…", "dim")
         return y + 1
     for level, what in app.machine.lines:
+        if y >= cv.h - 2:
+            break
         glyph, role = MARKS[level]
         cv.put(y, x, glyph, role)
         if cv.w >= 110:

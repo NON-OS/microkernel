@@ -22,6 +22,8 @@ TEST_STAMP = "target/dev/test-image.json"
 SEALED_IMAGES = "target/release"
 # The kernel make image packs (tools/nonos_own_image, KERNEL).
 OWN_KERNEL = "target/esp/EFI/nonos/kernel.bin"
+# The kernel key of the set make image makes (tools/nonos_own_keys, there).
+OWN_KEYS = ".nonos-keys/kernel_mldsa65.seed"
 # The disk of a WSL2 distribution is one file on this drive of Windows, which
 # grows as the build writes and does not shrink by itself.
 WINDOWS_DRIVE = "/mnt/c"
@@ -47,6 +49,7 @@ class Facts:
     own_image: bool = True          # the kernel make image packed
     dev_image: bool = True          # an image make dev-image or full sealed
     sealed_image: bool = True       # an image make seal sealed
+    own_keys: bool = False          # the development keys make image signs with
     wsl: bool = False
     container: bool = False
     windows_files: bool = False     # the checkout is on a Windows drive, seen from WSL2
@@ -145,6 +148,7 @@ def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
         own_image=there(OWN_KERNEL),
         dev_image=bool(images(root, DEV_IMAGES)),
         sealed_image=bool(images(root, SEALED_IMAGES)),
+        own_keys=there(OWN_KEYS),
         wsl=wsl,
         container=there("/.dockerenv") or there("/run/.containerenv"),
         windows_files=wsl and os.path.abspath(root).startswith("/mnt/"),

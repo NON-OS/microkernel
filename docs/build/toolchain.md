@@ -35,7 +35,7 @@ Check the machine:
 make doctor
 ```
 
-It prints a line for the host, Nix, the free disk, the memory, the CPUs and hardware virtualization, then one for each target: `yes`, `first` when another target has to make something before it, or `no`, with what to do. It ends with `This machine can build NONOS: make` when `make build` can start (`report`, [`tools/nonos_doctor/__init__.py:80`](../../tools/nonos_doctor/__init__.py#L80 "report")).
+It prints a line for the host, Nix, the free disk, the memory, the CPUs and hardware virtualization, then one for each target: `yes`, `first` when another target has to make something before it, or `no`, with what to do. It ends with `This machine can build NONOS: make` when `make build` can start (`report`, [`tools/nonos_doctor/__init__.py:82`](../../tools/nonos_doctor/__init__.py#L82 "report")).
 
 | what a target needs | value |
 |---|---|

@@ -48,6 +48,12 @@ class Machine(unittest.TestCase):
         self.assertEqual(level("port 8080 in use", ports={2222: True, 8080: False})[0], "note")
         self.assertNotIn("port", " ".join(t for _, t in machine_lines(GOOD, True, FREE)))
 
+    def test_the_development_keys_are_said_to_be_there_or_not(self):
+        self.assertEqual(level("development keys"),
+                         ("ok", "development keys: none yet; make image makes them, to sign your own images"))
+        self.assertEqual(level("development keys", replace(GOOD, own_keys=True)),
+                         ("ok", "development keys: made, in .nonos-keys; make image signs your own images with them"))
+
     def test_wsl2_and_a_container_are_named(self):
         self.assertIn("Linux-x86_64 in WSL2", level("Linux", replace(GOOD, wsl=True)))
         self.assertIn("Linux-x86_64 in a container", level("Linux", replace(GOOD, container=True)))
