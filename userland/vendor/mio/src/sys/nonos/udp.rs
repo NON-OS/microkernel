@@ -10,6 +10,7 @@ use super::bind::bind_handle;
 use super::net::sk;
 
 const OP_SOCKET: u16 = 2;
+const OP_CLOSE: u16 = 9;
 const KIND_DGRAM: u16 = 2;
 
 fn other(msg: &'static str) -> io::Error {
@@ -35,7 +36,12 @@ fn open_socket(kind: u16) -> io::Result<u32> {
 pub fn bind(addr: SocketAddr) -> io::Result<net::UdpSocket> {
     let (ip, port) = v4_parts(addr)?;
     let handle = open_socket(KIND_DGRAM)?;
-    bind_handle(handle, ip, port)?;
+    if let Err(e) = bind_handle(handle, ip, port) {
+        // No descriptor owns the handle yet, so nothing else would close
+        // it; a close that fails leaves no more to do than the bind did.
+        let _ = sk(OP_CLOSE, &handle.to_le_bytes(), 0);
+        return Err(e);
+    }
     let fd = std::os::fd::nonos_register_socket(handle)?;
     // SAFETY: `fd` was just installed for `handle` and is owned by no other
     // value, so the returned socket takes sole ownership.
