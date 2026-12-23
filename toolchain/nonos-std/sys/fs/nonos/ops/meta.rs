@@ -22,7 +22,9 @@ use crate::path::Path;
 use crate::sys::fs::nonos::attr::FilePermissions;
 use crate::sys::fs::nonos::ops::stat;
 use crate::sys::fs::nonos::times::FileTimes;
-use crate::sys::fs::nonos::transport::{OP_CHMOD, OP_SETTIMES, call, getpid, path_body, vfs_port};
+use crate::sys::fs::nonos::transport::{
+    call, call_flagged, getpid, path_body, vfs_port, OP_CHMOD, OP_SETTIMES, REQ_NOFOLLOW,
+};
 
 // NONOS permissions say only whether a file may be written, so a mode follows
 // from that and the type of the file: the write bit of the owner set or clear, read
@@ -43,14 +45,19 @@ pub fn set_perm(p: &Path, perm: FilePermissions) -> io::Result<()> {
 
 // A time the caller left unset stays as the store has it.
 pub fn set_times(p: &Path, times: FileTimes) -> io::Result<()> {
+    settimes(p, times, 0)
+}
+
+// The store keeps no times of a link, so at a link this is refused ELOOP
+// rather than setting the times of the target the caller asked to leave.
+pub fn set_times_nofollow(p: &Path, times: FileTimes) -> io::Result<()> {
+    settimes(p, times, REQ_NOFOLLOW)
+}
+
+fn settimes(p: &Path, times: FileTimes, flags: u16) -> io::Result<()> {
     let mut body = path_body(getpid(), p)?;
     for word in times.words()? {
         body.extend_from_slice(&word.to_le_bytes());
     }
-    call(vfs_port()?, OP_SETTIMES, &body, 0).map(drop)
-}
-
-// The store has no links, so not following one is following the path.
-pub fn set_times_nofollow(p: &Path, times: FileTimes) -> io::Result<()> {
-    set_times(p, times)
+    call_flagged(vfs_port()?, OP_SETTIMES, flags, &body, 0).map(drop)
 }
