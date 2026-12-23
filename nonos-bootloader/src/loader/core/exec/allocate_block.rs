@@ -16,11 +16,12 @@
 
 // Room for a self-relocating image inside an aligned block (placement.rs).
 
-use uefi::table::boot::{AllocateType, BootServices, MemoryType};
+use uefi::table::boot::{BootServices, MemoryType};
 
 use crate::loader::core::alloc::record_alloc;
 use crate::loader::core::constants::{MAX_ALLOCS, PAGE_SIZE};
 use crate::loader::errors::{LoaderError, LoaderResult};
+use crate::paging::KERNEL_READS;
 
 /// Any range holding `total` bytes at `virt_min`'s offset inside a whole
 /// `align` block, and the base the image goes at.
@@ -37,8 +38,7 @@ pub fn allocate_in_block(
     let pages = (want as usize).div_ceil(PAGE_SIZE);
     let fail =
         |e: uefi::Error| LoaderError::AllocationFailed { addr: 0, pages, status: e.status() };
-    let at =
-        bs.allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, pages).map_err(fail)?;
+    let at = bs.allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, pages).map_err(fail)?;
     record_alloc(allocations, alloc_count, at, pages)?;
     super::block_layout::base(at, virt_min, align).ok_or(LoaderError::IntegerOverflow)
 }

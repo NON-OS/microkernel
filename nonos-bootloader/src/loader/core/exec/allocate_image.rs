@@ -21,6 +21,7 @@ use uefi::table::boot::{AllocateType, BootServices, MemoryType};
 
 use crate::loader::errors::{LoaderError, LoaderResult};
 use crate::log::logger::{log_error, log_info};
+use crate::paging::KERNEL_READS;
 
 use crate::loader::core::alloc::record_alloc;
 use crate::loader::core::constants::MAX_ALLOCS;
@@ -38,8 +39,7 @@ pub fn allocate_image(
     allocations: &mut [(u64, usize); MAX_ALLOCS],
     alloc_count: &mut usize,
 ) -> LoaderResult<u64> {
-    let alloc_type =
-        if upper_half { AllocateType::AnyPages } else { AllocateType::Address(virt_min) };
+    let alloc_type = if upper_half { KERNEL_READS } else { AllocateType::Address(virt_min) };
 
     match bs.allocate_pages(alloc_type, MemoryType::LOADER_DATA, pages_needed) {
         Ok(addr) => {

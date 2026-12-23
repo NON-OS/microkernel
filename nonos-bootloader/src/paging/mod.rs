@@ -18,6 +18,7 @@ mod build;
 pub mod constants;
 mod fb_window;
 mod frame;
+mod kernel_pages;
 mod leaving;
 mod map_directmap;
 mod map_framebuffer;
@@ -26,6 +27,7 @@ mod map_kernel_text;
 mod mapper;
 mod page1g;
 mod phys_to_directmap;
+mod readable;
 mod seg_flags;
 #[cfg(target_arch = "x86_64")]
 mod switch;
@@ -35,9 +37,11 @@ mod walk;
 
 pub use build::build_kernel_pml4;
 pub use fb_window::{framebuffer_identity_reachable, framebuffer_tail, IDENTITY_FB_LIMIT};
+pub use kernel_pages::{where_kernel_reads, KERNEL_READS};
 pub use leaving::{Leaving, Stays};
 pub use page1g::supports_1gib_pages;
 pub use phys_to_directmap::phys_to_directmap_virt;
+pub use readable::kernel_reads;
 #[cfg(target_arch = "x86_64")]
 pub use switch::switch_to_kernel_pml4;
 pub use table::PageTable;

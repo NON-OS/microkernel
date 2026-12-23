@@ -87,6 +87,8 @@ mod pk_rule_tests;
 #[cfg(test)]
 mod raise_rule_tests;
 #[cfg(test)]
+mod readable_tests;
+#[cfg(test)]
 mod reason_tests;
 #[cfg(test)]
 mod serial_wait_tests;

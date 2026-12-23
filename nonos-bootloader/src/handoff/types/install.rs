@@ -54,6 +54,20 @@ pub struct InstallHandoff {
 }
 
 impl InstallHandoff {
+    /* Every region the kernel is left. */
+    pub fn regions_mut(&mut self) -> impl Iterator<Item = &mut Module> {
+        self.source
+            .iter_mut()
+            .chain(self.evidence.iter_mut())
+            .chain([
+                &mut self.store,
+                &mut self.mirror,
+                &mut self.rollback,
+                &mut self.floor_approval,
+            ])
+            .chain(self.firmware.iter_mut())
+    }
+
     /* The handoff flag bits the menu's choice sets, or none. */
     pub const fn handoff_flag(&self) -> u64 {
         let install = if self.requested { flags::INSTALL_REQUESTED } else { 0 };

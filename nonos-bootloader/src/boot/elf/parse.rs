@@ -47,10 +47,10 @@ pub fn run_elf_parse(
             image
         }
         Err(e) => {
-            log_error("loader", &format!("ELF parsing failed: {}", e));
+            log_error("loader", &format!("kernel not loaded: {}", e));
             update_stage(STAGE_ELF_PARSE, StageStatus::Failed);
             display_load_failure(elf, crypto, data, &e);
-            fatal_reset(st, "kernel ELF parsing failed");
+            fatal_reset(st, e.stop_reason());
         }
     }
 }

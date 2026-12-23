@@ -8,7 +8,7 @@ What the loader is responsible for
 - Validate capsule and extract the ELF payload (verify::load_validated_capsule).
 - Parse ELF program headers (goblin) and collect PT_LOADs without relying on a heap.
 - Coalesce PT_LOAD ranges and allocate a contiguous region for ET_EXEC (AllocateType::Address).
-- Support ET_DYN fallback (AllocateType::AnyPages + relocation).
+- Support ET_DYN fallback (any memory the kernel can read, plus relocation).
 - Copy p_filesz and zero (p_memsz - p_filesz) for BSS areas.
 - Record every allocate_pages call and free them on error (no firmware page leaks).
 - Return KernelImage (address/size/entry/allocations) for handoff to consume.

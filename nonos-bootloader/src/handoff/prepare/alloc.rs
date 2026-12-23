@@ -17,8 +17,9 @@
 use super::cmdline::allocate_cmdline;
 use super::fatal::fatal_handoff;
 use crate::handoff::jump::{mmap_capacity, mmap_pages};
+use crate::paging::KERNEL_READS;
 use uefi::prelude::*;
-use uefi::table::boot::{AllocateType, MemoryType};
+use uefi::table::boot::MemoryType;
 
 /// Memory allocations for kernel handoff.
 pub struct HandoffAllocations {
@@ -39,11 +40,11 @@ pub fn allocate_handoff_resources(
 ) -> HandoffAllocations {
     let bs = st.boot_services();
     let bh_addr = bs
-        .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
+        .allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, 1)
         .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the handoff record"));
     let stack_pages: usize = 16;
     let stack_addr = bs
-        .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, stack_pages)
+        .allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, stack_pages)
         .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the kernel stack"));
     let stack_top = (stack_addr as usize) + (stack_pages * 0x1000) - 16;
     // Sized from the firmware's map as it stands, with room for what the
@@ -51,13 +52,13 @@ pub fn allocate_handoff_resources(
     let size = bs.memory_map_size();
     let mmap_capacity = mmap_capacity(size.map_size, size.entry_size);
     let mmap_addr = bs
-        .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, mmap_pages(mmap_capacity))
+        .allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, mmap_pages(mmap_capacity))
         .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the memory map"));
     let cmdline_addr = allocate_cmdline(bs, cmdline);
     // The module array outlives boot services like everything else here:
     // loader data, which the kernel never hands to its allocator.
     let modules_addr = bs
-        .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
+        .allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, 1)
         .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the module list"));
     HandoffAllocations {
         boothandoff_addr: bh_addr,

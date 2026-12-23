@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Loader-data pages: given back to the firmware unless kept for the kernel.
+//! Loader-data pages: given back to the firmware unless kept for the kernel,
+//! so they come from where the kernel can read them.
 
 use uefi::prelude::*;
-use uefi::table::boot::{AllocateType, MemoryType};
+use uefi::table::boot::MemoryType;
+
+use crate::paging::KERNEL_READS;
 
 pub(super) const PAGE: usize = 4096;
 
@@ -30,8 +33,7 @@ pub(super) struct Pages<'a> {
 
 impl<'a> Pages<'a> {
     pub(super) fn new(bs: &'a BootServices, count: usize) -> Option<Self> {
-        let base =
-            bs.allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, count).ok()?;
+        let base = bs.allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, count).ok()?;
         Some(Self { bs, base, count })
     }
 

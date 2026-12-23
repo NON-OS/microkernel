@@ -16,6 +16,9 @@
 
 use super::error::LoaderError;
 
+/// Its advice is in display/boot/refusal/platform.rs.
+const NO_MEMORY: &str = "Not enough memory for the kernel";
+
 impl LoaderError {
     pub fn is_security_error(&self) -> bool {
         matches!(
@@ -38,6 +41,15 @@ impl LoaderError {
                 | LoaderError::CapsuleSignatureFailed
                 | LoaderError::MalformedElf(_)
         )
+    }
+
+    /// What the screen and the reset data say of a kernel that was not loaded:
+    /// a machine short of memory is no damaged kernel.
+    pub fn stop_reason(&self) -> &'static str {
+        match self {
+            LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY,
+            _ => "Kernel ELF parsing failed",
+        }
     }
 
     pub fn category(&self) -> &'static str {

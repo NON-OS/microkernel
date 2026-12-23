@@ -261,6 +261,60 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "readable-one-page-more",
+  "file": "nonos-bootloader/src/paging/readable.rs",
+  "old": "DIRECTMAP_SIZE - 1 }",
+  "new": "DIRECTMAP_SIZE + 4095 }",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "readable-start-alone",
+  "file": "nonos-bootloader/src/paging/readable.rs",
+  "old": "base.checked_add(size - 1)",
+  "new": "Some(base)",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "readable-end-wraps",
+  "file": "nonos-bootloader/src/paging/readable.rs",
+  "old": "base.checked_add(size - 1).is_some_and(|last| last <= LAST_READABLE)",
+  "new": "base.wrapping_add(size - 1) <= LAST_READABLE",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "readable-empty-refused",
+  "file": "nonos-bootloader/src/paging/readable.rs",
+  "old": "size == 0 || ",
+  "new": "size != 0 && ",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "readable-short-of-memory-as-damaged",
+  "file": "nonos-bootloader/src/loader/errors/classify.rs",
+  "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
+  "new": "LoaderError::OutOfMemory => NO_MEMORY",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "readable-firmware-blobs-left",
+  "file": "nonos-bootloader/src/handoff/exit/gather.rs",
+  "old": "left.chain(blobs)",
+  "new": "left",
+  "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "reason-menu-only-with-a-screen",
   "file": "nonos-bootloader/src/display/boot/error.rs",
   "old": "    ask_menu_next();\n    if !seen {\n        return;\n    }",

@@ -18,11 +18,13 @@ use super::handoff_init::HandoffInitParams;
 use crate::firmware::FirmwareHandoff;
 use crate::handoff::config::{get_acpi_rsdp, get_framebuffer_info, get_smbios_entry};
 use crate::handoff::prepare::{
-    build_handoff_flags, detect_cpu_security_features, estimate_tsc_frequency, HandoffAllocations,
+    build_handoff_flags, detect_cpu_security_features, estimate_tsc_frequency, fatal_handoff,
+    HandoffAllocations,
 };
 use crate::handoff::timing::get_uefi_time_epoch;
 use crate::handoff::types::{CryptoHandoff, InstallHandoff};
 use crate::loader::KernelImage;
+use crate::paging::where_kernel_reads;
 use uefi::prelude::*;
 use uefi::table::boot::BootServices;
 
@@ -32,10 +34,10 @@ pub fn gather_system_info(
     bs: &BootServices,
     kernel: &KernelImage,
     crypto: &CryptoHandoff,
-    firmware: FirmwareHandoff,
+    mut firmware: FirmwareHandoff,
     tpm_measured: bool,
     allocs: &HandoffAllocations,
-    install: InstallHandoff,
+    mut install: InstallHandoff,
 ) -> HandoffInitParams {
     let fb_info = get_framebuffer_info(bs);
     // Paint the framebuffer the kernel will inherit onto the splash: on a
@@ -57,6 +59,18 @@ pub fn gather_system_info(
         } else {
             b"no DMA protection: allowed by a person at this machine"
         });
+    }
+    /* The pool of the firmware may lie anywhere; the kernel reads up to the
+     * end of its linear map. */
+    let left = install.regions_mut().map(|m| (&mut m.base, m.size));
+    let blobs = firmware.entries.iter_mut().map(|f| (&mut f.ptr, u64::from(f.size)));
+    for (base, size) in left.chain(blobs) {
+        // SAFETY: a region is loader data this boot wrote and a firmware blob
+        // is part of the image of the loader, each `size` bytes long.
+        match unsafe { where_kernel_reads(bs, *base, size) } {
+            Some(at) => *base = at,
+            None => fatal_handoff(st, "Not enough memory for the files the kernel is left"),
+        }
     }
     let acpi_rsdp = get_acpi_rsdp(st);
     HandoffInitParams {
