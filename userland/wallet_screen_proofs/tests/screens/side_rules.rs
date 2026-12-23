@@ -29,7 +29,7 @@ use wallet_screen_proofs::wallet::state::shield_ui::{
 };
 use wallet_screen_proofs::wallet::state::side::{lit, places, Place, Side};
 use wallet_screen_proofs::wallet::state::{
-    VIEW_HOME, VIEW_NOX, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD,
+    VIEW_ACTIVITY, VIEW_HOME, VIEW_NOX, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD,
 };
 
 #[test]
@@ -48,8 +48,8 @@ fn a_figure_stands_as_the_nodes_left_it() {
 #[test]
 fn each_place_opens_its_screen_on_each_side_and_lights_back() {
     use Place::*;
-    assert_eq!(places(Side::Private), [Home, Receive, Send, Notes, Settings]);
-    assert_eq!(places(Side::Ethereum), [Home, Receive, Send, Settings], "no notes in public");
+    assert_eq!(places(Side::Private), [Home, Receive, Send, Notes, Activity, Settings]);
+    assert_eq!(places(Side::Ethereum), [Home, Receive, Send, Activity, Settings], "no notes");
     assert_eq!(Send.view(Side::Private), (VIEW_SHIELD, Some(SHIELD_SEND)));
     assert_eq!(Send.view(Side::Ethereum), (VIEW_SEND, None));
     assert_eq!(Notes.view(Side::Private), (VIEW_SHIELD, Some(SHIELD_HOME)));
@@ -57,6 +57,7 @@ fn each_place_opens_its_screen_on_each_side_and_lights_back() {
         assert_eq!(Home.view(side), (VIEW_HOME, None));
         assert_eq!(Receive.view(side), (VIEW_RECEIVE, None));
         assert_eq!(Settings.view(side), (VIEW_SETTINGS, None));
+        assert_eq!(Activity.view(side), (VIEW_ACTIVITY, None));
         for p in places(side) {
             let (view, shield) = p.view(side);
             let lights = lit(view, shield.unwrap_or(SHIELD_HOME), SHIELD_SEND);

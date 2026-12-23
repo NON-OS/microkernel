@@ -18,6 +18,8 @@
 //! and the home, send, review, receive and settings of each side.
 
 mod actions;
+pub mod activity;
+mod activity_rows;
 pub mod cells;
 mod chips;
 mod field;

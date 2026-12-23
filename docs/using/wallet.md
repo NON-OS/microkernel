@@ -58,6 +58,8 @@ The wallet has two sides, chosen at the top of its left column: `Private`, the p
 3. The review shows the amount, the receiver, the account it comes from, the network, `Network fee, likely`, `Network fee, at most`, the gas limit and the nonce, and how it leaves, from a fresh nonce, fee and gas estimate. For ETH it adds `Total, at most`; for a token, the token contract. It says `Nothing is signed yet` until the sign button is held.
 4. Hold `Hold to sign and send`, or hold Enter, for a second and a half: it signs and broadcasts once. Letting go, the window losing focus, or any change to what would be signed, a field or a fee read again, ends the hold with nothing signed. `Go back` returns to the form. While there is no route or two nodes disagree, the button is off and the review says why.
 
+`Activity`, on either side, lists each transaction the open account sent from this computer since the wallet was opened, newest first: what it moved, what became of it (`Sent, not in a block yet`, `In block`, `Confirmed`, `Reverted: only the fee was spent`, `Replaced by another with its nonce` or `Dropped: nothing was paid`), its hash and how long ago it left. Pool calls leave from that account too, so they are listed there; payments received show in the balances, not there.
+
 The result reads `Sent. Waiting for the network to put it in a block.`, then `Confirmed: the payment is in a block, and twelve blocks hold it.` A transfer that reverts says `In a block, and the transfer reverted. Only the fee was spent.`
 
 The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the estimate of the node plus 20 percent.

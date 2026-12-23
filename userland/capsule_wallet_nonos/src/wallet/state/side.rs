@@ -20,7 +20,8 @@
 
 use super::shield_ui_consts::*;
 pub use super::side_lit::lit;
-use super::views::{VIEW_HOME, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD};
+use super::views::{VIEW_ACTIVITY, VIEW_HOME, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD};
+use Place::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Side {
@@ -38,14 +39,14 @@ pub enum Place {
     Send,
     /// The pool's notes: the Private side's alone.
     Notes,
+    Activity,
     Settings,
 }
 
 /// The places of each side, in the column's order. Places not drawn on
 /// this frame yet are not listed, so none leads nowhere.
-const PRIVATE: [Place; 5] =
-    [Place::Home, Place::Receive, Place::Send, Place::Notes, Place::Settings];
-const PUBLIC: [Place; 4] = [Place::Home, Place::Receive, Place::Send, Place::Settings];
+const PRIVATE: [Place; 6] = [Home, Receive, Send, Notes, Activity, Settings];
+const PUBLIC: [Place; 5] = [Home, Receive, Send, Activity, Settings];
 
 /// The places `side` lists.
 pub fn places(side: Side) -> &'static [Place] {
@@ -92,6 +93,7 @@ impl Place {
             Place::Receive => "Receive",
             Place::Send => "Send",
             Place::Notes => "Notes",
+            Place::Activity => "Activity",
             Place::Settings => "Settings",
         }
     }
@@ -105,6 +107,7 @@ impl Place {
             (Place::Send, Side::Private) => (VIEW_SHIELD, Some(SHIELD_SEND)),
             (Place::Send, Side::Ethereum) => (VIEW_SEND, None),
             (Place::Notes, _) => (VIEW_SHIELD, Some(SHIELD_HOME)),
+            (Place::Activity, _) => (VIEW_ACTIVITY, None),
             (Place::Settings, _) => (VIEW_SETTINGS, None),
         }
     }

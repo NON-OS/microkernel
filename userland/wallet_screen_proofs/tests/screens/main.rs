@@ -17,6 +17,7 @@
 //! The wallet drawn on the host at the size it asks for on each display
 //! scale. WALLET_GOLDEN=update refreshes the comparison frames.
 
+mod activity_states;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod golden;

@@ -36,6 +36,8 @@ pub const VIEW_METER: u8 = 16;
 pub const VIEW_PUBLISHER: u8 = 17;
 /* A purchase the store named, to confirm (B8, the plan). */
 pub const VIEW_PURCHASE: u8 = 18;
+/* What the open account sent, on the new frame. */
+pub const VIEW_ACTIVITY: u8 = 19;
 /* Whether the keyring holds account 0's recovery words this session. */
 pub const WORDS_UNREAD: u8 = 0;
 pub const WORDS_HELD: u8 = 1;
