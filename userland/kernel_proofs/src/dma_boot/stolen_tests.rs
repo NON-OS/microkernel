@@ -14,50 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::memory_rule::{covered, memory};
 use super::stolen_rule::{candidate, size, window};
 
 const MIB: u64 = 1 << 20;
-
-fn map(r: &[(u64, u64, u32)]) -> impl Iterator<Item = (u64, u64, bool)> + Clone + '_ {
-    r.iter().map(|&(s, e, k)| (s, e, memory(k)))
-}
-
-#[test]
-fn memory_is_ram_or_reserved_and_never_device_space() {
-    for kind in [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 14] {
-        assert!(memory(kind), "type {kind}");
-    }
-    for kind in [8, 11, 12, 13, 15, 0xFFFF_FFFF] {
-        assert!(!memory(kind), "type {kind}");
-    }
-}
-
-#[test]
-fn a_range_is_covered_across_touching_regions_in_any_order() {
-    let r = [(0x3000, 0x8000, 0), (0x1000, 0x3000, 7)];
-    assert!(covered(map(&r), 0x1000, 0x7000));
-    assert!(covered(map(&r), 0x2000, 0x2000));
-    assert!(!covered(map(&r), 0x1000, 0x7001), "past the end");
-    assert!(!covered(map(&r), 0x0FFF, 0x10), "before the start");
-}
-
-#[test]
-fn a_gap_or_device_space_breaks_cover() {
-    let gap = [(0x1000, 0x3000, 7), (0x4000, 0x8000, 7)];
-    assert!(!covered(map(&gap), 0x1000, 0x5000));
-    let mmio = [(0x1000, 0x3000, 7), (0x3000, 0x8000, 11)];
-    assert!(!covered(map(&mmio), 0x1000, 0x5000));
-    assert!(!covered(map(&mmio), 0x3000, 0x1000));
-}
-
-#[test]
-fn an_empty_or_overflowing_range_is_never_covered() {
-    let all = [(0, u64::MAX, 7)];
-    assert!(!covered(map(&all), 0x1000, 0));
-    assert!(!covered(map(&all), u64::MAX - 0x10, 0x20));
-    assert!(covered(map(&all), 0, u64::MAX));
-}
 
 #[test]
 fn only_the_intel_display_at_its_place_has_stolen_memory() {

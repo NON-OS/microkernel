@@ -14,28 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a range lies wholly in memory the map calls RAM or reserved,
-//! never over MMIO, port space or unusable memory, so a scanout mapped one
-//! to one for its display can only ever name memory.
+//! Whether a range lies wholly in memory the map calls reserved or ACPI
+//! NVS: the only memory a scanout is mapped one to one for its display.
+//! Never usable RAM, which bring-up would drop (it never maps usable
+//! memory into a device's domain), and never MMIO, port space or unusable
+//! memory.
 
 use super::memory::memory_type as t;
 
 /// The memory types a scanout may lie in.
 pub const fn memory(kind: u32) -> bool {
-    matches!(
-        kind,
-        t::RESERVED
-            | t::LOADER_CODE
-            | t::LOADER_DATA
-            | t::BOOT_SERVICES_CODE
-            | t::BOOT_SERVICES_DATA
-            | t::RUNTIME_SERVICES_CODE
-            | t::RUNTIME_SERVICES_DATA
-            | t::CONVENTIONAL
-            | t::ACPI_RECLAIM
-            | t::ACPI_NVS
-            | t::PERSISTENT
-    )
+    matches!(kind, t::RESERVED | t::ACPI_NVS)
 }
 
 /// Whether `[base, base + len)` is covered by regions `[start, end)` that
