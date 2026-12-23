@@ -6,7 +6,7 @@
 //! 65535 bytes. Each datagram built is read back by the capsule parser.
 
 use crate::ipv4::build::{build, BuildError, BuildRequest};
-use crate::ipv4::checksum::fold;
+use crate::ipv4::checksum::{fold, seal_at};
 use crate::ipv4::parse::parse;
 
 const SRC: [u8; 4] = [10, 0, 2, 15];
@@ -29,6 +29,16 @@ fn the_header_holds_the_fields_rfc_791_fixes() {
     assert_eq!((&h[12..16], &h[16..20]), (&SRC[..], &DST[..]));
     assert_eq!(fold(h), 0, "the checksum seals the header");
     assert_eq!(&out[20..23], b"abc");
+}
+
+#[test]
+fn a_header_built_over_old_bytes_holds_none_of_them() {
+    let mut out = [0xFFu8; 32];
+    build(&request(b"", 0), &mut out).ok().expect("fits");
+    assert_eq!(out[1], 0, "no TOS left behind");
+    let mut h = [0x45u8; 20];
+    seal_at(&mut h, 10);
+    assert_eq!(fold(&h), 0, "an old checksum is not summed in");
 }
 
 #[test]
