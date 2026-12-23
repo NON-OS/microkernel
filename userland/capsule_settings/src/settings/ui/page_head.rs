@@ -31,7 +31,12 @@ pub fn paint(fb: &mut PaintBuffer, section: Section, top: i32) {
     let x = m.pane_pad_x;
     draw(fb, icon(section), x, top.max(0) as u32, m.head_icon, r.accent.argb());
     let text_x = x + m.head_icon + m.head_icon_gap;
-    text::left(fb, text_x, top, title(section), r.text, m.title_px);
+    // Each line is cut to the window, with an ellipsis, so a large text size
+    // never runs it off the right edge.
+    let room = fb.width.saturating_sub(text_x + x);
+    let head = text::truncate(title(section), room, m.title_px);
+    text::left(fb, text_x, top, &head, r.text, m.title_px);
     let below = top + line_height(m.title_px) + m.head_line_gap as i32;
-    text::left(fb, text_x, below, subtitle(section), r.muted, m.subtitle_px);
+    let sub = text::truncate(subtitle(section), room, m.subtitle_px);
+    text::left(fb, text_x, below, &sub, r.muted, m.subtitle_px);
 }
