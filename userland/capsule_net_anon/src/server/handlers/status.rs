@@ -24,7 +24,6 @@ use crate::protocol::HDR_LEN;
 /// (manager/availability_why.rs; 0 unless unavailable). While Tor is
 /// unavailable the stage byte is 4, past ready, so a reader that knows only
 /// stages 0 to 3 shows an unknown stage and never a false "ready".
-///
 pub fn status(state: &Manager, now: u64, tx: &mut [u8]) -> u32 {
     let available = availability::of(state, now);
     let stage: u8 = match (available, state.bootstrap) {

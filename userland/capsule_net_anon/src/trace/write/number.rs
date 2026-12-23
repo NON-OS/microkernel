@@ -23,7 +23,6 @@ const DIGITS_MAX: usize = 20;
 
 impl Line {
     /// Append a space and a decimal number.
-    ///
     pub fn num(&mut self, value: u64) -> &mut Self {
         self.text(b" ");
         let mut digits = [0u8; DIGITS_MAX];

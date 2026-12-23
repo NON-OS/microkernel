@@ -23,7 +23,6 @@ use crate::stream::{owned, StreamStage};
 use super::closed::closed;
 
 /// Take whatever has arrived on a stream.
-///
 pub fn recv(state: &mut Manager, sender: u32, body: &[u8], tx: &mut [u8]) -> (u16, u32) {
     if body.len() < 2 {
         return (E_NO_STREAM, 0);

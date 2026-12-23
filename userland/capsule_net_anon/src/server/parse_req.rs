@@ -24,7 +24,6 @@ pub struct Request {
 }
 
 /// Split a request into its header and body.
-///
 pub fn parse(buf: &[u8]) -> Result<(Request, &[u8]), u16> {
     if buf.len() < HDR_LEN {
         return Err(E_BAD_LEN);

@@ -24,7 +24,6 @@ use super::state::{state, CLOSED, ESTABLISHED, SYN_RECEIVED, SYN_SENT};
 const DEADLINE_MS: i64 = 8_000;
 
 /// Block until the three way handshake completes.
-///
 pub fn wait_established(port: u32, handle: u32) -> Result<(), u16> {
     let deadline = mk_uptime_ms().saturating_add(DEADLINE_MS);
     /*

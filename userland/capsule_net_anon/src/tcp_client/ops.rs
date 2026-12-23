@@ -35,7 +35,6 @@ pub fn connect(port: u32, ip: [u8; 4], dst_port: u16) -> Result<u32, u16> {
 }
 
 /// Read what has arrived, up to the length of `out`.
-///
 pub fn recv(port: u32, handle: u32, out: &mut [u8]) -> Result<usize, u16> {
     let mut body = [0u8; 8];
     body[0..4].copy_from_slice(&handle.to_le_bytes());

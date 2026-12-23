@@ -23,7 +23,6 @@ use crate::stream::owned;
 use super::closed::closed;
 
 /// Request body: stream id as two bytes, then the bytes to send.
-///
 pub fn send(state: &mut Manager, sender: u32, body: &[u8], tx: &mut [u8]) -> (u16, u32) {
     if body.len() < 2 {
         return (E_NO_STREAM, 0);
