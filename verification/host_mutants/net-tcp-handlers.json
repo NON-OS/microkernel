@@ -1,0 +1,138 @@
+[
+ {
+  "name": "net-tcp-handler-listen-port-zero",
+  "file": "userland/capsule_net_tcp/src/server/handlers/listen.rs",
+  "old": "    if port == 0 {\n        return status(sender_pid, req, E_BAD_ADDR, tx);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-listen-port-shared",
+  "file": "userland/capsule_net_tcp/src/server/handlers/listen.rs",
+  "old": "    if table.listener_for_mut(port).is_some() {\n        return status(sender_pid, req, E_PORT_IN_USE, tx);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-listen-handle-unsent",
+  "file": "userland/capsule_net_tcp/src/server/handlers/listen.rs",
+  "old": "    tx[20..24].copy_from_slice(&handle.to_le_bytes());\n    let _ = respond(sender_pid, OP_LISTEN, E_OK, req.request_id, 4, tx);",
+  "new": "    let _ = respond(sender_pid, OP_LISTEN, E_OK, req.request_id, 4, tx);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-accept-any-owner",
+  "file": "userland/capsule_net_tcp/src/server/handlers/accept.rs",
+  "old": "TABLE.lock().owned_mut(owner, handle)?.accept.pop_front()",
+  "new": "TABLE.lock().by_handle_mut(handle)?.accept.pop_front()",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-accept-newest",
+  "file": "userland/capsule_net_tcp/src/server/handlers/accept.rs",
+  "old": ".accept.pop_front()",
+  "new": ".accept.pop_back()",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-send-too-long",
+  "file": "userland/capsule_net_tcp/src/server/handlers/send.rs",
+  "old": "if body.len() < 4 || body.len() - 4 > SEGMENT_PAYLOAD_MAX {",
+  "new": "if body.len() < 4 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-send-any-state",
+  "file": "userland/capsule_net_tcp/src/server/handlers/send.rs",
+  "old": "Some(e) if e.tcb.state == State::Established => {",
+  "new": "Some(e) => {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-send-full-ok",
+  "file": "userland/capsule_net_tcp/src/server/handlers/send.rs",
+  "old": "                } else {\n                    E_TIMEOUT",
+  "new": "                } else {\n                    E_OK",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-send-not-drained",
+  "file": "userland/capsule_net_tcp/src/server/handlers/send.rs",
+  "old": "                    crate::server::sender::drain_send(e);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-send-any-owner",
+  "file": "userland/capsule_net_tcp/src/server/handlers/send.rs",
+  "old": "match table.owned_mut(sender_pid, handle) {",
+  "new": "match table.by_handle_mut(handle) {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-closewait-dropped",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "        if prev == State::Established || prev == State::CloseWait {\n            e.tcb.send.nxt",
+  "new": "        if prev == State::Established {\n            e.tcb.send.nxt",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-state",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "e.tcb.state = if prev == State::Established { State::FinWait1 } else { State::LastAck };",
+  "new": "e.tcb.state = State::FinWait1;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-fin-unqueued",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "            e.retx_push(fin_tcb.send.nxt, FLAG_ACK | FLAG_FIN, Vec::new());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-nxt-kept",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "            e.tcb.send.nxt = e.tcb.send.nxt.wrapping_add(1);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-other-kept",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "            if !closing {\n                let _ = table.remove(sender_pid, handle);\n            }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-no-fin",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "            if closing {\n                let _ = tcp_tx::send(tcb, FLAG_ACK | FLAG_FIN, &[]);\n            }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-close-any-owner",
+  "file": "userland/capsule_net_tcp/src/server/handlers/close.rs",
+  "old": "let info = table.owned_mut(sender_pid, handle).map(|e| {",
+  "new": "let info = table.by_handle_mut(handle).map(|e| {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
