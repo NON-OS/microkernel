@@ -240,9 +240,11 @@ version = "0.3.0"
 dependencies = [
  "bs58",
  "hex",
+ "hmac",
  "k256",
  "nonos_hash",
  "serde_json",
+ "sha2",
  "sha3",
 ]
 

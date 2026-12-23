@@ -66,6 +66,37 @@ where
     true
 }
 
+/// Address `branch` on its own hardened branch, m/44'/60'/branch'/0/0: a
+/// key leaked from one branch says nothing of another. Branch 0 is the
+/// same path as account 0 of `derive_eth_key_at`, so the first address of
+/// a wallet is the same either way. A hardened `branch` (2^31 or more) is
+/// refused and zeroes the output.
+pub fn derive_eth_key_branch<F>(
+    seed: &[u8; 64],
+    mut pubkey: F,
+    branch: u32,
+    out: &mut [u8; 32],
+) -> bool
+where
+    F: FnMut(&[u8; 32]) -> Option<[u8; 65]>,
+{
+    wipe(out);
+    // child_hardened refuses a branch of 2^31 or more: the key is None.
+    let key = master_from_seed(seed)
+        .and_then(|m| child_hardened(&m, 44))
+        .and_then(|p| child_hardened(&p, 60))
+        .and_then(|c| child_hardened(&c, branch))
+        .and_then(|a| normal_step(&a, &mut pubkey, 0))
+        .and_then(|change| normal_step(&change, &mut pubkey, 0));
+    match key {
+        Some(address) => {
+            out.copy_from_slice(&address.key);
+            true
+        }
+        None => false,
+    }
+}
+
 fn normal_step<F>(parent: &Xprv, pubkey: &mut F, index: u32) -> Option<Xprv>
 where
     F: FnMut(&[u8; 32]) -> Option<[u8; 65]>,
