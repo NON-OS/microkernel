@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_nox_config::{address, deployed, hex20, hex32, ConfigError, Contract, CONTRACTS};
-use nonos_nox_config::{PinnedCode, MAINNET, MAINNET_SHIELD_POOL, SEPOLIA};
+use nonos_nox_config::{PinnedCode, MAINNET, MAINNET_SHIELD_POOL, SEPOLIA, SEPOLIA_SHIELD};
 
 #[test]
 fn every_contract_carries_its_block_and_each_pool_its_chain() {
@@ -30,15 +30,35 @@ fn every_contract_carries_its_block_and_each_pool_its_chain() {
     }
     let nox = deployed(MAINNET, Contract::NoxToken).expect("mainnet NOX");
     assert_eq!(nox.block, 25_960_151, "V3_1's block");
+    assert_eq!(
+        address(MAINNET, Contract::AmountPolicy),
+        Err(ConfigError::NotDeployed(Contract::AmountPolicy))
+    );
+}
+
+#[cfg(not(feature = "devnet"))]
+#[test]
+fn a_release_build_names_no_pool_on_sepolia() {
+    const { assert!(!SEPOLIA_SHIELD) };
+    for c in [Contract::ShieldPool, Contract::AmountPolicy] {
+        assert_eq!(deployed(SEPOLIA, c), Err(ConfigError::NotDeployed(c)), "{c:?}");
+    }
+    for at in
+        ["aee51e82965ec1ded870f3f4c248ad4addc3e1cb", "660f66ab31ca9919d9e1770fedc88ff2dd29ce59"]
+    {
+        assert_eq!(nonos_nox_config::pinned_at(SEPOLIA, &hex20(at)), None, "{at}");
+    }
+}
+
+#[cfg(feature = "devnet")]
+#[test]
+fn a_development_build_still_has_the_older_pool() {
+    const { assert!(SEPOLIA_SHIELD) };
     let pool = deployed(SEPOLIA, Contract::ShieldPool).expect("the Sepolia pool");
     assert_eq!(pool.address[..4], [0xae, 0xe5, 0x1e, 0x82]);
     assert_eq!(pool.block, 0, "unknown until the project pins it from its creation receipt");
     let policy = deployed(SEPOLIA, Contract::AmountPolicy).expect("the pool's policy");
     assert_eq!(policy.address[..4], [0x66, 0x0f, 0x66, 0xab]);
-    assert_eq!(
-        address(MAINNET, Contract::AmountPolicy),
-        Err(ConfigError::NotDeployed(Contract::AmountPolicy))
-    );
 }
 
 #[test]

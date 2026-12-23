@@ -98,6 +98,7 @@
  "userland/nonos_nox_config+devnet": "--features devnet",
  "userland/nonos_nox_license": "",
  "userland/nonos_nox_meter": "",
+ "userland/nonos_nox_meter+devnet": "--features devnet",
  "userland/nonos_nox_receipt": "",
  "userland/nonos_nox_work": "",
  "userland/nonos_pkg_drive": "",

@@ -16,7 +16,7 @@
 
 //! ORDER_NEW's and ORDER_STATUS's flows on Sepolia: what each reads, its answer.
 
-use nonos_nox_config::{Contract, ORDER_MIN_LEAD};
+use nonos_nox_config::{Contract, ORDER_MIN_LEAD, SEPOLIA_SHIELD};
 use nonos_nox_meter::flow::{Ask, Flow, Next, Work};
 use nonos_nox_meter::orders::{order_plan, Order};
 use nonos_nox_meter::MeterError;
@@ -35,24 +35,39 @@ pub fn view(view: u16, args: Vec<[u8; 32]>) -> Next {
 }
 
 #[test]
-fn a_new_order_reads_paused_then_its_deposit_address_and_is_kept() {
+fn a_new_order_reads_its_deposit_address_and_is_kept() {
     let o = order();
     assert_eq!(Work::OrderNew(o).needs(), [Contract::NoxToken, Contract::Escrow]);
     let (mut f, first) = Flow::begin(Work::OrderNew(o));
-    assert_eq!(first, view(72, vec![]));
-    assert_eq!(f.on_view(ret(0)), Ok(view(21, vec![o.order_id])));
+    let deposit = view(21, vec![o.order_id]);
+    if SEPOLIA_SHIELD {
+        assert_eq!(first, view(72, vec![]), "whether the policy of the older pool is paused");
+        assert_eq!(f.on_view(ret(0)), Ok(deposit));
+    } else {
+        assert_eq!(first, deposit, "no pool, so no policy to ask");
+    }
     let made = OrderMade { order_id: o.order_id, deposit: o.deposit, terms: o.terms };
     assert_eq!(f.on_view(vec![word(&o.deposit)]), Ok(Next::Keep(Box::new(o), made.encode())));
 }
 
 #[test]
-fn a_paused_policy_or_another_deposit_address_ends_the_order() {
+fn another_deposit_address_ends_the_order() {
     let o = order();
-    let step = |paused: u128, deposit: [u8; 20]| {
+    let (mut f, _) = Flow::begin(Work::OrderNew(o));
+    if SEPOLIA_SHIELD {
+        f.on_view(ret(0)).expect("not paused");
+    }
+    assert_eq!(f.on_view(vec![word(&[0xee; 20])]), Err(MeterError::Untrusted));
+}
+
+#[cfg(feature = "devnet")]
+#[test]
+fn a_paused_policy_ends_the_order() {
+    let o = order();
+    let step = |paused: u128| {
         let (mut f, _) = Flow::begin(Work::OrderNew(o));
-        f.on_view(ret(paused)).and_then(|_| f.on_view(vec![word(&deposit)]))
+        f.on_view(ret(paused)).and_then(|_| f.on_view(vec![word(&o.deposit)]))
     };
-    assert_eq!(step(1, o.deposit), Err(MeterError::Paused));
-    assert_eq!(step(2, o.deposit), Err(MeterError::Mismatch), "paused() is a strict bool");
-    assert_eq!(step(0, [0xee; 20]), Err(MeterError::Untrusted));
+    assert_eq!(step(1), Err(MeterError::Paused));
+    assert_eq!(step(2), Err(MeterError::Mismatch), "paused() is a strict bool");
 }

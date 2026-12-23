@@ -100,8 +100,11 @@ fn a_transfer_to_an_address_with_no_pin_needs_no_read() {
 #[test]
 fn configured_addresses_without_code_pins_never_open_a_draft() {
     let chain = 11_155_111;
-    for contract in [Contract::NoxToken, Contract::ShieldPool, Contract::AmountPolicy] {
-        let to = address(chain, contract).unwrap();
+    /* The older pool is named in dev builds alone. */
+    let pool = [Contract::ShieldPool, Contract::AmountPolicy].map(|c| address(chain, c));
+    assert!(pool.iter().all(|a| a.is_ok() == cfg!(feature = "dev-chain")), "{pool:?}");
+    let token = address(chain, Contract::NoxToken).unwrap();
+    for to in pool.into_iter().flatten().chain([token]) {
         assert!(gate_reads(chain, &to).is_empty());
         let mut drafted = false;
         let result = gated(chain, &to, b"[]", kec, || {

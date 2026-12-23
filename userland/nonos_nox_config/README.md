@@ -32,8 +32,10 @@ receipt settlement.
     the work contracts' Jury, which holds no funds. The PublisherBond
     label names the bond the OS signs under, NoxMachineBond
     (`abi/NOX_WORK_V1.md`), not the NoxPublisherBond of the retired suite.
-  - ShieldPool: the ACTIVE pool names of the Sepolia pool shield_core; `None` on
-    mainnet until Shield L1 deploys there (O3).
+  - ShieldPool: on mainnet the depth 26 pool the wallet pays through, its
+    whole runtime pinned. On Sepolia the older pool of shield_core and its
+    AmountPolicy, in a `devnet` build alone (`SEPOLIA_SHIELD`); a release
+    has neither.
 - Devnet (31337, a `devnet` build only): a local anvil fork of mainnet at
   block 26,578,595, brought up by `nox/vyper/tools/devnet.py`. It carries
   the forked mainnet NOX and the Vyper set, sent by the first local account

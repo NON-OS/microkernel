@@ -26,3 +26,4 @@ mod sepolia;
 pub use deployment::{deployment, Deployment};
 pub use mainnet::MAINNET_SHIELD_POOL;
 pub use pin::{Pin, PinnedCode};
+pub use sepolia::SEPOLIA_SHIELD;
