@@ -11,7 +11,7 @@ make image
 
 ## The file
 
-The choice is saved in `.nonos-config`, or in the file `NONOS_CONFIG_FILE` names. It is a Make fragment with one `NAME := VALUE` a line, and these are all the names it can hold ([`tools/nonos_config/file.py:18-20`](../../tools/nonos_config/file.py#L18-L20 "KEYS")):
+The choice is saved in `.nonos-config`, or in the file `NONOS_CONFIG_FILE` names. It is a Make fragment with one `NAME := VALUE` a line, and these are all the names it can hold ([`tools/nonos_config/file.py:19-21`](../../tools/nonos_config/file.py#L19-L21 "KEYS")):
 
 | name | value |
 |---|---|
@@ -23,10 +23,11 @@ The choice is saved in `.nonos-config`, or in the file `NONOS_CONFIG_FILE` names
 | `NONOS_BOOT_` and the name of a boot variable, such as `NONOS_BOOT_SMP` | the machine a boot starts, one line for each row of [the table](build-your-own.md#3-choose-the-machine-a-boot-starts) |
 | `NONOS_DEV_FEATURES` | the development opt-ins, for `make dev-image` alone |
 | `BOOTLOADER_POLICY` | the loader: `standard-qemu`, `standard` or `production` |
+| `NONOS_NAME` | the name you gave the system, up to 32 letters, digits, spaces, dots, `-` or `_`; no build reads it |
 
-The same choice gives the same bytes: components are sorted, and nothing of the machine, the user or the clock is written (`render`, [`tools/nonos_config/file.py:107-113`](../../tools/nonos_config/file.py#L107-L113 "render")). The file is replaced whole or not at all, and a file marked read-only is left alone (`write`, [`tools/nonos_config/file.py:121-152`](../../tools/nonos_config/file.py#L121-L152 "write")).
+The same choice gives the same bytes: components are sorted, and nothing of the machine, the user or the clock is written (`render`, [`tools/nonos_config/file.py:107-113`](../../tools/nonos_config/file.py#L107-L113 "render")). The file is replaced whole or not at all, and a file marked read-only is left alone (`write`, [`tools/nonos_config/file.py:128-159`](../../tools/nonos_config/file.py#L128-L159 "write")).
 
-Reading is strict. A line that is no assignment, a name the file does not have, a name given twice and a value with `$` in it are each refused by their line (`values`, [`tools/nonos_config/file.py:35-55`](../../tools/nonos_config/file.py#L35-L55 "values")). A list of features that does not match the components is refused by `--check`, because the build reads the features; `--keep` alone writes the file anew. `make image` runs `--check` before it builds ([`mk/top/config.mk:29-30`](../../mk/top/config.mk#L29-L30 "image")).
+Reading is strict. A line that is no assignment, a name the file does not have, a name given twice and a value with `$` in it are each refused by their line (`values`, [`tools/nonos_config/file.py:38-58`](../../tools/nonos_config/file.py#L38-L58 "values")). A list of features that does not match the components is refused by `--check`, because the build reads the features; `--keep` alone writes the file anew. `make image` runs `--check` before it builds ([`mk/top/config.mk:29-30`](../../mk/top/config.mk#L29-L30 "image")).
 
 ## Where a choice starts
 
@@ -37,11 +38,11 @@ Reading is strict. A line that is no assignment, a name the file does not have, 
 | `--keep` | the saved file |
 | `--import NAME`, a path or `-` | a named choice, a file, or standard input |
 
-Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:169-184`](../../tools/nonos_config/cli.py#L169-L184 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:139-152`](../../tools/nonos_config/catalogue.py#L139-L152 "seed")).
+Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:170-185`](../../tools/nonos_config/cli.py#L170-L185 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:141-154`](../../tools/nonos_config/catalogue.py#L141-L154 "seed")).
 
 ## What changes it
 
-`--add`, `--remove`, `--attest`, `--kernel-attest`, `--rollback`, `--options`, `--loader`, the `--boot-` options and `--dev-optin` each set one thing, in the order given. `--with-needs` also turns on what the components on need, as the menu does; without it a component whose need is off is named in a note. `--options` takes the kernel features that are no component, such as `nonos-log-tail`, or `none` ([`tools/nonos_config/options.py:18`](../../tools/nonos_config/options.py#L18 "OPTIONS")). `tools/nonos-config --help` lists every value ([`tools/nonos_config/cli.py:19-31`](../../tools/nonos_config/cli.py#L19-L31 "CHANGE")).
+`--add`, `--remove`, `--attest`, `--kernel-attest`, `--rollback`, `--options`, `--loader`, `--name`, the `--boot-` options and `--dev-optin` each set one thing, in the order given. `--with-needs` also turns on what the components on need, as the menu does; without it a component whose need is off is named in a note. `--options` takes the kernel features that are no component, such as `nonos-log-tail`, or `none` ([`tools/nonos_config/options.py:18`](../../tools/nonos_config/options.py#L18 "OPTIONS")). `tools/nonos-config --help` lists every value ([`tools/nonos_config/cli.py:19-48`](../../tools/nonos_config/cli.py#L19-L48 "CHANGE")).
 
 ## What it does with it
 

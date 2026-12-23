@@ -54,6 +54,7 @@ def config(choice, cat):
         "rollback_index": int(choice.rollback),
         "boot": {f.key: (int(v) if f.most else v) if (v := getattr(choice, f.name)) else None for f in boots.FIELDS},
         "options": sorted(choice.options), "loader": choice.loader,
+        "name": choice.name or None,
         "development_optins": sorted(choice.dev),
     }
 

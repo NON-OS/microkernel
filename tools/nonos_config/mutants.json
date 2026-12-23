@@ -358,5 +358,17 @@
   "file": "tools/nonos_config/jobs.py",
   "old": "(choice.blank, \"disk\"",
   "new": "(False, \"disk\""
+ },
+ {
+  "name": "name-unchecked",
+  "file": "tools/nonos_config/choice.py",
+  "old": "if choice.name and not NAME.match(choice.name):",
+  "new": "if False:"
+ },
+ {
+  "name": "name-not-written",
+  "file": "tools/nonos_config/file.py",
+  "old": "choice.loader, choice.name)",
+  "new": "choice.loader)"
  }
 ]
