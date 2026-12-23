@@ -24,6 +24,9 @@ const out = @import("out.zig");
 
 pub const at_file = "/tmp/zig-std.at";
 pub const done_file = "/tmp/zig-std.done";
+/// Where the tests run: testing.tmpDir makes its trees under .zig-cache in
+/// the working directory, and only below /tmp may the store keep a link.
+pub const home = "/tmp/zig-std";
 
 pub const Counts = struct { pass: u32 = 0, fail: u32 = 0, crash: u32 = 0, skip: u32 = 0 };
 
@@ -70,6 +73,12 @@ pub fn done() bool {
     if (fd < 0) return false;
     _ = c.close(fd);
     return true;
+}
+
+/// Make `home` and work in it; a test that cannot finds its tree where it was.
+pub fn enter() void {
+    _ = c.mkdir(home, 0o755);
+    _ = c.chdir(home);
 }
 
 /// Record that the run is complete in this boot.

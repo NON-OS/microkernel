@@ -67,6 +67,7 @@ pub fn main(init: std.process.Init.Minimal) void {
         return;
     }
     var p = place.begin(arg, tests);
+    place.enter();
     const batch = now();
     const limit = batchSeconds();
     const from = p.at;
