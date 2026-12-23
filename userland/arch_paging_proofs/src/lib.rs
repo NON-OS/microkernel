@@ -15,6 +15,8 @@ pub mod descriptor;
 #[cfg(test)]
 mod civil_tests;
 #[cfg(test)]
+mod code_sync_tests;
+#[cfg(test)]
 mod descriptor_tests;
 #[cfg(test)]
 mod execute_boundary_tests;

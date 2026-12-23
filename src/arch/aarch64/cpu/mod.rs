@@ -18,6 +18,8 @@
 //! registers, interrupt masking, wait and hwcap words.
 
 mod barrier;
+mod code_page;
+mod code_sync;
 mod control;
 mod core_kind;
 pub mod features;
@@ -35,6 +37,7 @@ pub mod start_words;
 mod wait;
 
 pub use barrier::{data_sync_barrier, instruction_barrier, memory_barrier};
+pub use code_page::sync_code;
 pub(crate) use core_kind::own_core_kind;
 pub use features::{has_feature, CpuFeature};
 pub use halt::halt;
