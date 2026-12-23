@@ -27,6 +27,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/nix-setup
+      - name: Let Nix sandbox a build in a store of its own
+        # A store outside /nix is built by the user, not the daemon, in user
+        # namespaces, which the AppArmor of Ubuntu 24.04 keeps from programs it
+        # has no profile for.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Clean, warm and incremental, measured
         run: |
           mkdir -m 700 -p "$HOME/budget-store"
