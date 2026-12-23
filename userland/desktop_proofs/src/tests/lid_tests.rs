@@ -16,13 +16,15 @@
 
 //! The lid keys in the shell: each is a system key, closing asks for the
 //! screen dark under the one choice there is, and every compositor hears
-//! what the lid asks exactly once, a restarted one again.
+//! what the lid asks exactly once, a restarted one again. Opening a lid
+//! that was shut says the machine stayed on.
 
 use nonos_app_skeleton::{KEY_LID_CLOSED, KEY_LID_OPENED};
 
 use crate::router_shell_keys::{KEY_LID_CLOSED as ROUTER_CLOSED, KEY_LID_OPENED as ROUTER_OPENED};
-use crate::shell_system_keys::lid::{dark, LidTold, OnClose, ON_CLOSE};
+use crate::shell_system_keys::lid::{dark, says_stayed_on, LidTold, OnClose, ON_CLOSE, STAYED_ON};
 use crate::shell_system_keys::system_key::{system_key, SystemKey};
+use crate::toast_state::toast::TOAST_TEXT_MAX;
 
 #[test]
 fn the_lid_keys_are_system_keys_with_the_routers_codes() {
@@ -62,4 +64,37 @@ fn each_compositor_hears_the_lid_once() {
     assert_eq!(lid.due(12), Some(false));
     lid.told(false, 12);
     assert_eq!(lid.due(12), None);
+}
+
+#[test]
+fn opening_a_shut_lid_says_the_machine_stayed_on() {
+    assert_eq!(STAYED_ON, b"The lid was shut; N\xD8NOS stayed on");
+    assert!(STAYED_ON.len() <= TOAST_TEXT_MAX, "cut in a toast");
+    assert!(says_stayed_on(Some(true), false));
+    // The first reading at boot, a lid read open again, or one shutting.
+    assert!(!says_stayed_on(None, false));
+    assert!(!says_stayed_on(Some(false), false));
+    assert!(!says_stayed_on(Some(true), true));
+    assert!(!says_stayed_on(Some(false), true));
+    assert!(!says_stayed_on(None, true));
+}
+
+#[test]
+fn the_lid_keeps_its_last_reading() {
+    let mut lid = LidTold::default();
+    assert_eq!(lid.closed(), None);
+    lid.heard(true, ON_CLOSE);
+    assert_eq!(lid.closed(), Some(true));
+    lid.heard(false, ON_CLOSE);
+    assert_eq!(lid.closed(), Some(false));
+}
+
+#[test]
+fn the_shell_reads_the_lid_before_it_hears_the_key() {
+    let src = include_str!("../../../capsule_desktop_shell/src/server/handlers/lid.rs");
+    let before = src.find("let before = ctx.readings.lid.closed();").expect("read first");
+    let heard = src.find("ctx.readings.lid.heard(closed, ON_CLOSE);").expect("heard");
+    let says = src.find("if says_stayed_on(before, closed)").expect("asked");
+    let toast = src.find("ctx.toasts.replace(STAYED_ON,").expect("said");
+    assert!(before < heard && heard < says && says < toast);
 }
