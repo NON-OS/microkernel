@@ -21,6 +21,7 @@ or do not exist, and the work itself is an echo in every case (MAKE, GATE,
 NIX), so nothing here builds, boots or runs the gate, even when a target is
 wrong."""
 
+import fcntl
 import os
 import shutil
 import subprocess
@@ -84,7 +85,7 @@ class Targets(unittest.TestCase):
         self.addCleanup(shutil.rmtree, bare)
         # python3, make and a shell, linked one by one: their own directories
         # may hold a nix too.
-        for tool in ("python3", "make", "sh", "uname", "tr", "wc", "grep", "sed"):
+        for tool in ("python3", "make", "sh", "uname", "mkdir", "tr", "wc", "grep", "sed"):
             os.symlink(shutil.which(tool), os.path.join(bare, tool))
         self.no_nix = bare
 
@@ -102,6 +103,26 @@ class Targets(unittest.TestCase):
                          [f"{HANDED} own check --config {self.there}",
                           f"{HANDED} make --no-print-directory nonos-mk-own-image",
                           f"{HANDED} own prove --config {self.there}"])
+
+    def test_two_images_are_never_built_at_once(self):
+        there = os.path.join(ROOT, "target/make-image.lock")
+        os.makedirs(os.path.dirname(there), exist_ok=True)
+        args = ("image", f"NONOS_CONFIG_FILE={self.there}")
+        with open(there, "w", encoding="utf-8") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            r = make(*args, path=self.path)
+            self.assertEqual((r.returncode, HANDED in r.stdout), (2, False), r.stdout)
+            self.assertIn("another one builds in this checkout", r.stdout)
+            with mock.patch.dict(os.environ, NONOS_IMAGE_LOCK="held"):
+                self.assertEqual(make(*args, path=self.path).returncode, 0, "a menu that holds it for this make")
+        # The recipe holds the lock to its end, and the make under it does not
+        # pass it on to a server that stays.
+        probe = "import fcntl,os,sys; f=open(sys.argv[1]); fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)"
+        r = make(*args, f"OWN=python3 -c '{probe}' {there} #", path=self.path)
+        self.assertIn("BlockingIOError", r.stderr)
+        r = make(*args, "MAKE=sh -c ': >&9' x", path=self.path)
+        self.assertNotEqual(r.returncode, 0, "descriptor 9 is open below")
+        self.assertEqual(make(*args, path=self.path).returncode, 0, "and gone with the one that failed")
 
     def test_image_the_kernel_would_refuse_is_never_built(self):
         refused = os.path.join(os.path.dirname(self.there), "refused")

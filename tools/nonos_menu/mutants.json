@@ -362,5 +362,12 @@
   "old": "elif not app.unsaved or app.stage == \"start\":",
   "new": "elif True:",
   "by": "test_terminal"
+ },
+ {
+  "name": "make-not-told-of-the-lock",
+  "file": "tools/nonos_menu/builder.py",
+  "old": "{\"NONOS_IMAGE_LOCK\": \"held\"} if self.lock",
+  "new": "{} if self.lock",
+  "by": "test_machine"
  }
 ]

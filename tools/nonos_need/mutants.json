@@ -146,8 +146,8 @@
  {
   "name": "exit-on-note",
   "file": "tools/nonos_need/__main__.py",
-  "old": "    return 2 if any(l.startswith(\"missing\") for l in lines) else 0",
-  "new": "    return 2 if lines else 0"
+  "old": "if any(l.startswith(\"missing\") for l in lines):",
+  "new": "if lines:"
  },
  {
   "name": "floor-not-from-the-environment",
@@ -202,5 +202,17 @@
   "file": "tools/nonos_need/facts.py",
   "old": "free_gb(WINDOWS_DRIVE) if wsl and",
   "new": "free_gb(WINDOWS_DRIVE) if"
+ },
+ {
+  "name": "busy-is-free",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "        return True\n    except OSError:",
+  "new": "        return False\n    except OSError:"
+ },
+ {
+  "name": "menu-waits-for-itself",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "os.environ.get(\"NONOS_IMAGE_LOCK\") == \"held\"",
+  "new": "False"
  }
 ]
