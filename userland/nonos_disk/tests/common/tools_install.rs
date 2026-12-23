@@ -15,19 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A disk installed with a tools partition, driven step by step as an
-//! installer drives it. Mounted beside `mem_disk`, `files` and `entropy`.
+//! installer drives it: the gate passing, the region of the test stick
+//! copied before the table. Mounted beside `entropy`, `files`,
+//! `install_run`, `install_target`, `mem_disk`, `tools_started` and
+//! `tools_stick`.
 
-use crate::entropy;
+use crate::install_run::run;
+use crate::install_target::target;
 use crate::mem_disk::MemDisk;
-use nonos_disk::{NonosImage, Plan, Progress, Receipt, Session, StoreImage};
+use crate::tools_started::started;
+use crate::tools_stick;
+use nonos_disk::{NonosImage, Receipt};
 
 /// `disk` installed with tools, from whatever it held, to its receipt.
 pub fn install_with_tools<'a>(disk: &mut MemDisk, image: &NonosImage<'a>) -> Receipt<'a> {
-    let plan = Plan::with_tools(disk.sectors, image, StoreImage::empty(), entropy::ENTROPY);
-    let mut session = Session::new(plan.expect("a plan with tools"));
-    loop {
-        if let Progress::Done(r) = session.step(disk, 1 << 22).expect("a step") {
-            return r;
-        }
-    }
+    let taken = std::mem::replace(disk, MemDisk::new(0));
+    let mut stick = tools_stick::stick();
+    let mut install = started(target(taken), image, &mut stick);
+    let receipt = run(&mut install, &mut stick).expect("the install");
+    *disk = install.into_target().disk;
+    *receipt
 }

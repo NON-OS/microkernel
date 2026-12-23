@@ -26,48 +26,55 @@ mod entropy;
 mod fat_check;
 #[path = "common/files.rs"]
 mod files;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
 #[path = "common/newer.rs"]
 mod newer;
+#[path = "common/no_stick.rs"]
+mod no_stick;
 
+use install_target::target;
+use no_stick::NoStick;
 use nonos_disk::Keep::Ready;
 use nonos_disk::MIN_DISK_SECTORS;
-use nonos_disk::{
-    install, read_installed, update, verify, BlockSink, Plan, Progress, Session, StoreImage,
-    WriteError,
-};
+use nonos_disk::{install, read_installed, update, verify, BlockSink, Install, InstallProgress};
+use nonos_disk::{Plan, Planned, StoreImage, WriteError};
 use nonos_disk_map::KEY_LBA;
 
 #[test]
 fn an_update_stopped_anywhere_can_be_run_again() {
-    let (mut disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+    let (disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
     let f = newer::newer();
     let image = files::image(&f);
     let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
-    let mut session = Session::new(plan);
+    let mut session = Install::new(Planned::update(plan), target(disk)).unwrap();
     let esp = found.layout.esp.first;
     let (mut steps, mut half) = (0, None);
     loop {
-        let progress = session.step(&mut disk, 1 << 20).unwrap();
+        let progress = session.step(&mut NoStick, 1 << 20).unwrap();
         steps += 1;
-        let stoppable = session.stoppable();
-        assert_eq!(read_installed(&mut disk), Ready(found), "after step {steps}");
+        let stoppable = session.session().stoppable();
+        let disk = &mut session.target_mut().disk;
+        assert_eq!(read_installed(disk), Ready(found), "after step {steps}");
         let boot = disk.read_sectors(esp, 1);
         match progress {
-            Progress::Writing { done, total } => {
+            InstallProgress::Writing { done, total } => {
                 assert!(stoppable && boot.iter().all(|&b| b == 0), "step {steps}");
                 half = half.or((done * 2 >= total).then(|| disk.written.clone()));
             }
-            Progress::TableWritten => {
+            InstallProgress::TableWritten => {
                 assert_eq!((stoppable, &boot[510..]), (false, &[0x55, 0xAA][..]))
             }
-            Progress::Done(_) => break,
+            InstallProgress::Done(_) => break,
+            _ => panic!("an update copies no toolchains"),
         }
     }
     assert!(steps > 8, "the update took {steps} steps");
+    let mut disk = session.into_target().disk;
     disk.written = half.expect("a step past halfway");
     let r = update(&mut disk, &found, &image, StoreImage::empty(), entropy::ENTROPY, &mut |_| {});
     assert!(verify(&mut disk, &r.unwrap(), &mut |_| {}).is_ok(), "run again, it reads back");
@@ -89,12 +96,12 @@ fn an_update_refuses_a_replaced_disk_before_writing() {
     assert!(matches!(read_installed(&mut other), Ready(current) if current.disk != found.disk));
 
     let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy).unwrap();
-    let mut session = Session::new(plan);
     let before = other.written.clone();
-    assert_eq!(session.step(&mut other, 512).err(), Some(WriteError::UpdateTargetChanged));
-    assert_eq!(session.done_bytes(), 0);
+    let mut session = Install::new(Planned::update(plan), target(other)).unwrap();
+    assert_eq!(session.step(&mut NoStick, 512).err(), Some(WriteError::UpdateTargetChanged));
+    assert_eq!(session.session().done_bytes(), 0);
     assert_eq!(session.last_attempt(), None);
-    assert!(other.written == before);
+    assert!(session.target_mut().disk.written == before);
 }
 
 #[test]
@@ -104,10 +111,10 @@ fn an_update_refuses_when_the_volume_is_no_longer_ready() {
     let image = files::image(&f);
     let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
     disk.write_at(KEY_LBA, &keep_disk::key_header(1, false)).unwrap();
-    let mut session = Session::new(plan);
     let before = disk.written.clone();
-    assert_eq!(session.step(&mut disk, 512).err(), Some(WriteError::UpdateTargetChanged));
-    assert_eq!(session.done_bytes(), 0);
+    let mut session = Install::new(Planned::update(plan), target(disk)).unwrap();
+    assert_eq!(session.step(&mut NoStick, 512).err(), Some(WriteError::UpdateTargetChanged));
+    assert_eq!(session.session().done_bytes(), 0);
     assert_eq!(session.last_attempt(), None);
-    assert!(disk.written == before);
+    assert!(session.target_mut().disk.written == before);
 }

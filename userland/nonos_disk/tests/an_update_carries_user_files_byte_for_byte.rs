@@ -27,10 +27,14 @@ mod entropy;
 mod fake_vfs;
 #[path = "common/files.rs"]
 mod files;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
+#[path = "common/no_stick.rs"]
+mod no_stick;
 #[path = "common/setup_answers.rs"]
 mod setup_answers;
 #[path = "common/vfs/mod.rs"]
@@ -43,8 +47,11 @@ extern crate alloc;
 
 use std::collections::BTreeMap;
 
+use install_target::target;
 use mem_disk::MemDisk;
-use nonos_disk::{gather, update, Carried, Plan, Progress, Session, StoreImage, MIN_DISK_SECTORS};
+use no_stick::NoStick;
+use nonos_disk::MIN_DISK_SECTORS;
+use nonos_disk::{gather, update, Carried, Install, InstallProgress, Plan, Planned, StoreImage};
 use nonos_disk_map::STORE_BASE_LBA;
 use setup_answers::{answers, vfs_with, ANSWERS};
 
@@ -90,16 +97,17 @@ fn an_update_stopped_after_any_step_carries_the_same_bytes() {
     let image = files::image(&f);
     let mut stop = 1;
     loop {
-        let (mut disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
+        let (disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
         let plan = Plan::keep(&found, &image, c.store.clone(), entropy::ENTROPY).unwrap();
-        let mut session = Session::new(plan);
+        let mut session = Install::new(Planned::update(plan), target(disk)).unwrap();
         let mut finished = false;
         for _ in 0..stop {
-            if let Progress::Done(_) = session.step(&mut disk, 1 << 20).unwrap() {
+            if let InstallProgress::Done(_) = session.step(&mut NoStick, 1 << 20).unwrap() {
                 finished = true;
                 break;
             }
         }
+        let mut disk = session.into_target().disk;
         update(&mut disk, &found, &image, c.store.clone(), entropy::ENTROPY, &mut |_| {}).unwrap();
         assert_eq!(read_back(&disk, &c), want, "stopped after step {stop}");
         if finished {

@@ -25,6 +25,10 @@ mod crc;
 mod entropy;
 #[path = "common/files.rs"]
 mod files;
+#[path = "common/install_run.rs"]
+mod install_run;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
 #[path = "common/newer.rs"]
@@ -37,6 +41,10 @@ mod table_mirror;
 mod tools_install;
 #[path = "common/tools_keep.rs"]
 mod tools_keep;
+#[path = "common/tools_started.rs"]
+mod tools_started;
+#[path = "common/tools_stick.rs"]
+mod tools_stick;
 
 use mem_disk::MemDisk;
 use nonos_disk::Keep::{No, Ready};

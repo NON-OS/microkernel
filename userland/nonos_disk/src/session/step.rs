@@ -31,6 +31,11 @@ pub struct Session<'a> {
     pub(super) jobs: Vec<Job<'a>>,
     pub(super) kept_from: usize,
     pub(super) table_from: usize,
+    pub(super) tail_from: usize,
+    pub(super) list_job: Option<usize>,
+    /// A fresh plan with a tools partition whose copy has neither landed
+    /// nor been dropped: nothing from `tail_from` on goes down.
+    pub(super) tools_open: bool,
     pub(super) next: usize,
     pub(super) offset: usize,
     pub(super) done: u64,
@@ -51,6 +56,8 @@ pub enum Attempt {
     FlushUpdatePayload,
     /// The final flush after publishing the table or boot volume.
     Flush,
+    /// A write, read-back or flush of the copy of the tools partition.
+    Tools,
 }
 
 impl<'a> Session<'a> {
@@ -63,6 +70,9 @@ impl<'a> Session<'a> {
     ) -> Result<Progress<'a>, WriteError> {
         if self.plan.keep && self.done == 0 {
             self.plan.check_update_target(sink)?;
+        }
+        if self.tools_open && self.next >= self.tail_from {
+            return Err(WriteError::ToolsUndecided);
         }
         self.flush_update_boundary(sink)?;
         let Some(job) = self.jobs.get(self.next) else { return self.finish(sink) };

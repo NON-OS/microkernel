@@ -21,15 +21,20 @@ use super::queue::queue;
 use super::step::Session;
 
 impl<'a> Session<'a> {
-    pub fn new(plan: Plan<'a>) -> Session<'a> {
+    /// Only through `Install`, which checks the disk before every write,
+    /// or the blocking host helpers of `writer`.
+    pub(crate) fn new(plan: Plan<'a>) -> Session<'a> {
         let q = queue(&plan);
         let total = q.jobs.iter().map(|j| j.len() as u64).sum();
-        let (jobs, kept_from, table_from) = (q.jobs, q.kept_from, q.table_from);
+        let tools_open = !plan.keep && plan.layout.tools.is_some();
         Session {
             plan,
-            jobs,
-            kept_from,
-            table_from,
+            jobs: q.jobs,
+            kept_from: q.kept_from,
+            table_from: q.table_from,
+            tail_from: q.tail_from,
+            list_job: q.list_job,
+            tools_open,
             next: 0,
             offset: 0,
             done: 0,

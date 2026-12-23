@@ -27,13 +27,20 @@ mod entropy;
 mod files;
 #[path = "common/gpt_check.rs"]
 mod gpt_check;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
+#[path = "common/no_stick.rs"]
+mod no_stick;
 #[path = "common/windows_disk.rs"]
 mod windows_disk;
 
+use install_target::target;
 use mem_disk::MemDisk;
-use nonos_disk::{install, verify, Plan, Progress, Session, StoreImage, MIN_DISK_SECTORS};
+use no_stick::NoStick;
+use nonos_disk::MIN_DISK_SECTORS;
+use nonos_disk::{install, verify, Install, InstallProgress, NoTools, Plan, Planned, StoreImage};
 
 const T: u64 = MIN_DISK_SECTORS;
 
@@ -48,19 +55,21 @@ fn an_install_stopped_anywhere_can_be_run_again() {
     let mut whole = windows_disk::windows_disk(T);
     install(&mut whole, &image, StoreImage::empty(), entropy::ENTROPY, &mut |_| {}).unwrap();
 
-    let mut disk = windows_disk::windows_disk(T);
     let plan = Plan::new(T, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
-    let mut session = Session::new(plan);
+    let planned = Planned { plan, tools: None, without: Some(NoTools::Unlisted) };
+    let mut session = Install::new(planned, target(windows_disk::windows_disk(T))).unwrap();
     let mut stops = Vec::new();
     loop {
-        let progress = session.step(&mut disk, 1 << 20).unwrap();
+        let progress = session.step(&mut NoStick, 1 << 20).unwrap();
+        let stoppable = session.session().stoppable();
+        let disk = &session.target_mut().disk;
         stops.push(disk.written.clone());
         match stops.len() {
-            1 => assert_eq!(gpt_check::header(&disk, T - 1).2, [0xD1; 16], "the backup of Windows"),
-            n if session.stoppable() => assert_eq!(headers(&disk), [false; 2], "step {n}"),
+            1 => assert_eq!(gpt_check::header(disk, T - 1).2, [0xD1; 16], "the backup of Windows"),
+            n if stoppable => assert_eq!(headers(disk), [false; 2], "step {n}"),
             _ => {}
         }
-        if let Progress::Done(_) = progress {
+        if let InstallProgress::Done(_) = progress {
             break;
         }
     }

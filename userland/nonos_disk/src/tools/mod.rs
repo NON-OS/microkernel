@@ -23,7 +23,9 @@ mod check;
 mod copy;
 mod error;
 mod gate;
+mod gate_text;
 mod kernel;
+mod landed;
 mod list;
 mod phase;
 mod place;
@@ -38,6 +40,8 @@ pub use copy::ToolsCopy;
 pub use error::ToolsError;
 pub use gate::{tools_gate, ToolsFacts, ToolsRefusal};
 pub use kernel::is_running_kernel;
+#[cfg(test)]
+pub(crate) use landed::copy_at;
 pub use phase::ToolsProgress;
 pub use plan::{Bundle, ToolsPlan};
 pub use source::{Listed, ToolsSource, LISTED_LEN};
