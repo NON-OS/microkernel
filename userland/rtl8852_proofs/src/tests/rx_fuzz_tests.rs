@@ -57,7 +57,7 @@ fn buffer(seed: u64) -> Vec<u8> {
     let mut s = seed;
     let len = RXBD_INFO_SIZE + (xorshift(&mut s) % 300) as usize;
     let mut buf: Vec<u8> = (0..len).map(|_| xorshift(&mut s) as u8).collect();
-    if seed % 2 == 0 && len >= RXBD_INFO_SIZE + SHORT {
+    if seed.is_multiple_of(2) && len >= RXBD_INFO_SIZE + SHORT {
         let wrote = (xorshift(&mut s) % (len as u64 + 8)) as u32;
         buf[..4].copy_from_slice(&(RXBD_FS | RXBD_LS | wrote).to_le_bytes());
         let size = (xorshift(&mut s) % 280) as u32;
