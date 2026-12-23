@@ -21,10 +21,11 @@ use super::last_words::Wiped;
 use super::machine::{run, Rig};
 use super::wipe_order::PARTS;
 
-const SAID: [(&str, &str); 10] = [
+const SAID: [(&str, &str); 11] = [
     ("devices", "[ZS] devices not all stopped: a table's lock was held"),
     ("key vault", "[ZS] key vault held: its keys go with the heap, not before"),
     ("dma", "[ZS] DMA frames not all wiped: a table's lock was held"),
+    ("frame", "[ZS] boot framebuffer not wiped: its driver holds it"),
     ("spaces", "[ZS] user frames not scrubbed: the paging lock is held"),
     ("ranges", "[ZS] process ranges not wiped: held, or a cpu runs"),
     ("stacks", "[ZS] kernel stacks not wiped: held, or a cpu runs"),
@@ -36,7 +37,8 @@ const SAID: [(&str, &str); 10] = [
 
 #[test]
 fn each_part_that_fails_is_said_and_the_rest_still_run() {
-    assert_eq!(SAID.len(), PARTS, "a part of the wipe no test fails");
+    // The one part more is the framebuffer's second line, below.
+    assert_eq!(SAID.len() + 1, PARTS, "a part of the wipe no test fails");
     let good = run(Rig::default()).steps;
     for (part, line) in SAID {
         let out = run(Rig { halts_after: 0, fails: Some(part) });
@@ -56,5 +58,7 @@ fn a_cpu_still_running_is_said_for_each_part_it_costs() {
         let at = |s: &str| lines.iter().position(|l| *l == s).unwrap_or_else(|| panic!("{s}"));
         lines[at(a) + 1..at(b)].to_vec()
     };
-    assert_eq!(between("spaces, tried", "names"), [SAID[4].1, SAID[5].1]);
+    let redraw = "[ZS] boot framebuffer may be drawn again: a cpu did not halt";
+    assert_eq!(between("frame", "spaces, tried"), [redraw]);
+    assert_eq!(between("spaces, tried", "names"), [SAID[5].1, SAID[6].1]);
 }

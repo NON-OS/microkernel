@@ -50,6 +50,7 @@ fn only_the_gated_draws_and_the_screens_helper_write_through_its_address() {
         "interrupts/timer/heartbeat/draw_bar.rs",
         "interrupts/timer/heartbeat/on_tick.rs",
         "interrupts/timer/heartbeat/paint_blip.rs",
+        "kernel_core/init/framebuffer/wipe.rs",
         "sys/boot_log/draw.rs",
         "syscall/dispatch/router/graphics_present/blit.rs",
     ];

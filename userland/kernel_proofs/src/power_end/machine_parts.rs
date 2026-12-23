@@ -31,6 +31,9 @@ impl Parts for Host {
     fn dma_frames(&mut self) -> bool {
         self.part("dma")
     }
+    fn boot_frame(&mut self) -> bool {
+        self.part("frame")
+    }
     fn user_spaces(&mut self, halted: bool) -> bool {
         self.part(if halted { "spaces" } else { "spaces, tried" })
     }
