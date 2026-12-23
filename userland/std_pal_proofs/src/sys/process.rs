@@ -17,6 +17,8 @@ mod prog_dir;
 pub mod program;
 #[cfg(test)]
 mod program_tests;
+#[cfg(test)]
+mod refusal_tests;
 #[path = "../../../../toolchain/nonos-std/sys/process/nonos/request.rs"]
 pub mod request;
 #[cfg(test)]

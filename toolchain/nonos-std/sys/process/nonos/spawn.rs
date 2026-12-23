@@ -22,7 +22,7 @@ use crate::io;
 use crate::process::StdioPipes;
 use crate::sys::pal::local_spawn;
 
-use super::calls::holds_spawn;
+use super::calls::{holds_spawn, refusal, EPERM};
 use super::command::Command;
 use super::limits::STDERR_SHIFT;
 use super::process::Process;
@@ -40,10 +40,7 @@ impl Command {
         let routes = self.routes(default, needs_stdin)?;
 
         if !holds_spawn() {
-            return Err(io::const_error!(
-                io::ErrorKind::PermissionDenied,
-                "this program does not hold ProcessSpawn"
-            ));
+            return Err(refusal(EPERM));
         }
         let args = self.start_blob()?;
         // The program (nonos/program.rs), a bare name looked for in the PATH

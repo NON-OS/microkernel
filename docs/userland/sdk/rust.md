@@ -30,7 +30,7 @@ The layer does not go through the C library. One function, `trap`, holds the ker
 |---|---|---|
 | `std::os::unix::fs::symlink`, `fs::hard_link` | `ErrorKind::Unsupported`: the store has no links | [`toolchain/nonos-std/sys/fs/nonos/ops/links.rs:28-34`](../../../toolchain/nonos-std/sys/fs/nonos/ops/links.rs#L28-L34 "symlink") |
 | an IPv6 address | an error: the network stack is IPv4 | [`toolchain/nonos-std/sys/net/connection/nonos/transport/addr.rs:29`](../../../toolchain/nonos-std/sys/net/connection/nonos/transport/addr.rs#L29 "ipv6 unsupported") |
-| `process::Command` without ProcessSpawn | `PermissionDenied`, asked before the spawn, since a call outside the manifest ends the capsule | [`toolchain/nonos-std/sys/process/nonos/calls.rs:68-71`](../../../toolchain/nonos-std/sys/process/nonos/calls.rs#L68-L71 "holds_spawn") |
+| `process::Command` without ProcessSpawn | the raw OS error EPERM, of kind `PermissionDenied`, asked before the spawn, since a call outside the manifest ends the capsule | [`toolchain/nonos-std/sys/process/nonos/calls.rs:73-76`](../../../toolchain/nonos-std/sys/process/nonos/calls.rs#L73-L76 "holds_spawn") |
 | unwinding by default | a capsule is `panic=abort` unless its `CAPSULE_BUILD_STD` names `panic_unwind` | [`nonos-mk/capsule.mk:82-83`](../../../nonos-mk/capsule.mk#L82-L83 "CAPSULE_BUILD_STD") |
 | signals | none reach a native process | [the system call layer](system-calls.md) |
 
