@@ -26,6 +26,7 @@ mod receipt;
 mod remove;
 mod run;
 mod source;
+mod stopped;
 mod tpm_owner;
 mod write;
 

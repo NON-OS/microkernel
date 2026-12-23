@@ -15,12 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The install: find the disk by its word, load the image and what this
-//! boot carries, plan the whole disk, show it and confirm, write, read back,
-//! print the receipt, ask about the TPM, restart if asked. The plan comes first, so a disk too
-//! small is refused before a word is typed and what is written was shown.
+//! boot carries, plan the whole disk, with toolchains when the tools gate
+//! passes (adr/0024), show it and confirm, write, read back, print the
+//! receipt, ask about the TPM, restart if asked. The plan comes first, so a
+//! disk too small is refused before a word is typed and what is written was
+//! shown.
 
-use nonos_blk_client::{scan, the_one};
-use nonos_disk::{gather, Plan, ENTROPY_BYTES};
+use nonos_blk_client::{scan, the_one, KernelTools, TargetDisk};
+use nonos_disk::{gather, plan_install, ENTROPY_BYTES};
 use nonos_libc::crypto_random;
 
 use super::carry::StdVfs;
@@ -44,7 +46,7 @@ pub fn run(word: &str, yes: bool, reboot: bool) -> i32 {
             return 2;
         }
     };
-    let Some(device) = d.device else {
+    let Some(mut target) = TargetDisk::new(d) else {
         let why = d.fault.as_deref().unwrap_or("it has no working driver");
         eprintln!("install: that disk is not offered: {why}");
         return 2;
@@ -66,22 +68,26 @@ pub fn run(word: &str, yes: bool, reboot: bool) -> i32 {
         eprintln!("install: the kernel gave no entropy for the disk identifiers");
         return 3;
     }
-    let store = carried.store.clone();
-    let plan = match Plan::new(device.sectors, &image.as_disk_image(), store, entropy) {
+    let (disk_image, store) = (image.as_disk_image(), carried.store.clone());
+    let planned = plan_install(&disk_image, store, entropy, &mut target, &mut KernelTools);
+    let planned = match planned {
         Ok(p) => p,
         Err(e) => {
             eprintln!("install: {e}; nothing written");
             return 3;
         }
     };
-    if !confirm(d, &plan, &carried, word, yes) {
+    if let Some(why) = planned.without {
+        println!("toolchains   {why}");
+    }
+    if !confirm(d, &planned.plan, &carried, word, yes) {
         return 0;
     }
-    let (receipt, verified) = match super::run::write_and_verify(device, plan) {
+    let (receipt, verified, tools) = match super::run::write_and_verify(target, planned) {
         Ok(r) => r,
         Err(code) => return code,
     };
-    print_receipt(&receipt, verified);
+    print_receipt(&receipt, verified, tools);
     super::tpm_owner::ask();
     if reboot {
         return super::receipt::restart();

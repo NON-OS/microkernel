@@ -19,12 +19,17 @@
 //! disk and each partition, where each partition lies, and what the store
 //! and the boot partition hold.
 
-use nonos_disk::{Guid, Receipt};
+use nonos_disk::{Guid, Receipt, Toolchains};
 
 use super::source::bytes;
 
-pub fn print_receipt(r: &Receipt<'_>, verified: u64) {
+pub fn print_receipt(r: &Receipt<'_>, verified: u64, tools: Toolchains) {
     println!("[INSTALL] written {} verified {}", bytes(r.bytes_written), bytes(verified));
+    match tools {
+        Toolchains::Copied => println!("[INSTALL] toolchains copied and read back"),
+        Toolchains::Without(why) => println!("[INSTALL] toolchains {why}"),
+        Toolchains::Pending => println!("[INSTALL] toolchains not settled"),
+    }
     println!("[INSTALL] disk {}", text(&r.disk_guid.text()));
     for (region, x) in r.layout.regions() {
         let guid = r.partitions.get(region.index()).copied().unwrap_or(Guid([0; 16]));

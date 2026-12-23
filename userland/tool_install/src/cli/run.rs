@@ -18,21 +18,35 @@
 //! a serial log of the run stays short. On failure the exit code the
 //! command should end with, the reason and the disk's state already printed.
 
-use nonos_blk_client::{BlockDevice, DeviceSink};
-use nonos_disk::{Plan, Progress, Receipt, Session, Verifier, WriteError};
+use nonos_blk_client::{KernelTools, TargetDisk};
+use nonos_disk::{Install, InstallProgress, Planned, Receipt, Toolchains, Verifier, WriteError};
+
+use super::stopped::stopped_text;
 
 const STEP: usize = 4 << 20;
 
-pub fn write_and_verify(device: BlockDevice, plan: Plan<'_>) -> Result<(Receipt<'_>, u64), i32> {
-    let mut sink = DeviceSink { device };
-    let mut session = Session::new(plan);
+type Written<'a> = (Box<Receipt<'a>>, u64, Toolchains);
+
+pub fn write_and_verify(target: TargetDisk, planned: Planned<'_>) -> Result<Written<'_>, i32> {
+    let mut install = Install::new(planned, target).map_err(|e| {
+        eprintln!("install: {e}; nothing written");
+        3
+    })?;
+    let (mut wrote, mut copied, mut read) = (0, 0, 0);
     let receipt = loop {
-        match session.step(&mut sink, STEP) {
-            Ok(Progress::Writing { done, total }) => tick(done, total, "writing"),
-            Ok(Progress::TableWritten) => println!("partition table written"),
-            Ok(Progress::Done(r)) => break r,
+        match install.step(&mut KernelTools, STEP) {
+            Ok(InstallProgress::Writing { done, total }) => {
+                tick(done, total, "writing", &mut wrote)
+            }
+            Ok(InstallProgress::Copying { done, total }) => {
+                tick(done, total, "copying toolchains", &mut copied)
+            }
+            Ok(InstallProgress::ToolsLanded) => println!("toolchains copied and read back"),
+            Ok(InstallProgress::ToolsDropped(why)) => println!("toolchains left out: {why}"),
+            Ok(InstallProgress::TableWritten) => println!("partition table written"),
+            Ok(InstallProgress::Done(r)) => break r,
             Err(e) => {
-                eprintln!("install: write failed: {e}; do not boot this disk, install again");
+                eprintln!("install: write failed: {e}; {}", stopped_text(e, install.sent_any()));
                 return Err(3);
             }
         }
@@ -40,9 +54,13 @@ pub fn write_and_verify(device: BlockDevice, plan: Plan<'_>) -> Result<(Receipt<
     let mut v = Verifier::new(&receipt);
     let total = v.total_bytes();
     loop {
-        match v.step(&mut sink, STEP) {
-            Ok(true) => tick(v.checked, total, "reading back"),
+        match install.verify_step(&mut v, STEP) {
+            Ok(true) => tick(v.checked, total, "reading back", &mut read),
             Ok(false) => break,
+            Err(e @ WriteError::TargetChanged) => {
+                eprintln!("install: read-back failed: {e}; {}", stopped_text(e, true));
+                return Err(4);
+            }
             Err(e) => {
                 let at = match e {
                     WriteError::Mismatch { lba } => receipt.layout.what_is_at(lba),
@@ -53,16 +71,18 @@ pub fn write_and_verify(device: BlockDevice, plan: Plan<'_>) -> Result<(Receipt<
             }
         }
     }
-    Ok((receipt, v.checked))
+    Ok((receipt, v.checked, install.toolchains()))
 }
 
-fn tick(done: u64, total: u64, what: &str) {
+// A line each time the count passes a tenth; `shown` is the last tenth
+// printed, so a count that stays at its end prints it once.
+fn tick(done: u64, total: u64, what: &str, shown: &mut u64) {
     if total == 0 {
         return;
     }
-    let pct = done * 100 / total;
-    let before = done.saturating_sub(STEP as u64) * 100 / total;
-    if pct / 10 != before / 10 || done == total {
+    let pct = done.saturating_mul(100) / total;
+    if pct / 10 != *shown {
+        *shown = pct / 10;
         println!("{what} {pct:>3}%");
     }
 }

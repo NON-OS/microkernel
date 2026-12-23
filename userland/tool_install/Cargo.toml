@@ -16,6 +16,9 @@ license = "AGPL-3.0"
 authors = ["eKisNonos <ekisanon@proton.me>"]
 description = "NONOS installer, command line"
 
+[package.metadata.nonos]
+test-lane = true
+
 [[bin]]
 name = "install-cli"
 path = "src/main.rs"
