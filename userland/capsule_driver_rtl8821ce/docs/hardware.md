@@ -39,7 +39,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
  and data flows; no `DMA map above 4 GiB refused` line.
 - A join does not hold a core busy: the system stays responsive through a connect.
 - Card gone: removing or disabling the card while serving gives one `reads back all
- ones` line and the panel shows `The card registers read back dead`.
+ ones` line and the panel shows `The card did not answer; turn the computer off and on`.
 - Power save, with `ps::switch::LPS` turned on in a test build only: the link held
  through sleep, no received frame lost across it, a group rekey and an SA Query
  answered while asleep. Until that run, the switch stays off.

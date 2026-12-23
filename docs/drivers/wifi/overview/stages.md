@@ -7,11 +7,11 @@ The status operation returns a stage byte, and the panel shows its text ([`userl
 | `Ready` | 0 | `Ready` |
 | `NotClaimed` | 1 | `The card could not be claimed` |
 | `PowerFailed` | 2 | `The card did not power on` |
-| `DeadMmio` | 3 | `The card registers read back dead` |
+| `DeadMmio` | 3 | `The card did not answer; turn the computer off and on` |
 | `FirmwareFailed` | 4 | `The card firmware did not load` |
-| `NoDma` | 5 | `No DMA memory for the radio` |
+| `NoDma` | 5 | `Not enough memory for the Wi-Fi card; restart the computer` |
 | `EfuseFailed` | 6 | `The card calibration did not read` |
-| `NoStationAddress` | 7 | `No random address could be drawn` |
+| `NoStationAddress` | 7 | `No private Wi-Fi address could be made; restart the computer` |
 | `NoAirPath` | 8 | `This card is not supported; use Ethernet or USB tethering` |
 | `Restarting` | 9 | `The card firmware stopped; restarting it` |
 | `PackageMissing` | 10 | `The firmware package is missing from the boot medium` |
