@@ -28,7 +28,7 @@ use super::city::feet::Feet;
 fn a_tap_between_two_ticks_takes_one_step() {
     let city = replay(TERMINAL16).expect("the recorded log reads");
     let street = lay(&city, &[60; 7], &[0, 1, 2, 3, 4, 5, 6]);
-    for (key, east) in [(KEY_RIGHT, true), ('a' as u32, false)] {
+    for (key, east) in [(KEY_RIGHT, true), (KEY_LEFT, false)] {
         let mut feet = Feet::new();
         feet.tick(&street, 0);
         let start = feet.owner.x;

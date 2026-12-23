@@ -22,7 +22,7 @@
 use city_proofs::{replay, TERMINAL16};
 use city_scene::street::lay;
 use city_scene::Owner;
-use nonos_app_skeleton::{PaintBuffer, KEY_RIGHT, KEY_TAB, KEY_UP};
+use nonos_app_skeleton::{PaintBuffer, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_UP};
 use nonos_city::recorder::Playhead;
 use nonos_city::Stats;
 
@@ -50,7 +50,7 @@ fn the_feet_walk_while_a_key_is_held_at_one_pace() {
     let city = replay(TERMINAL16).expect("the recorded log reads");
     let street = lay(&city, &[60; 7], &[0, 1, 2, 3, 4, 5, 6]);
     let (mut fine, mut coarse) = (Feet::new(), Feet::new());
-    assert!(fine.key(KEY_RIGHT, true) && coarse.key('D' as u32, true));
+    assert!(fine.key(KEY_RIGHT, true) && coarse.key(KEY_RIGHT, true));
     assert!(fine.key(KEY_UP, true) && fine.key('w' as u32, true), "held, so no mode switches");
     assert!(!fine.key('q' as u32, true));
     (0..1000).step_by(16).chain([1000]).for_each(|t| fine.tick(&street, t));
@@ -94,4 +94,17 @@ fn the_street_with_its_tags_map_and_display_over_it() {
     hud::paint_map(&mut fb, &city, &scene, &feet.owner, i);
     assert_ne!(fb.pixels.to_vec(), before, "the map is painted");
     png::save("city_hud_street_1280x720", &px, w);
+}
+
+/// The key line names A for the Agora and D for the look in every mode, so
+/// on foot they reach their actions and only the arrows walk.
+#[test]
+fn a_and_d_keep_their_actions_on_foot() {
+    let mut feet = Feet::new();
+    for c in ['a', 'A', 'd', 'D'] {
+        assert!(!feet.key(c as u32, true), "{c} is not a walking key");
+    }
+    assert_eq!(on_key(Mode::Street, 'a' as u32), Action::Agora);
+    assert_eq!(on_key(Mode::Street, 'd' as u32), Action::Look);
+    assert!(feet.key(KEY_LEFT, true), "Left walks west");
 }

@@ -26,7 +26,7 @@ One key map serves every mode; H, Y and N act only in Command and Street. [`mode
 | K | receipt panel | I | proof panel |
 | L | legend | Tab | in Street, stand behind the next agent |
 
-In Street, Left, Right, A and D walk while held instead. [`feet.rs:53`](../../../userland/capsule_city/src/city/feet.rs#L53 "held") Esc steps back one layer at a time. [`act.rs:92`](../../../userland/capsule_city/src/city/act.rs#L92 "close") H, Y and N write `command` and `sealed_approval` records, so the recorder keeps them. [`command.rs:16`](../../../userland/capsule_city/src/city/command.rs#L16 "Command")
+In Street, Left and Right walk while held instead of moving the playhead; A and D keep the Agora and the look there too. [`userland/capsule_city/src/city/feet.rs:50`](../../../userland/capsule_city/src/city/feet.rs#L50 "held") Esc steps back one layer at a time. [`act.rs:92`](../../../userland/capsule_city/src/city/act.rs#L92 "close") H, Y and N write `command` and `sealed_approval` records, so the recorder keeps them. [`command.rs:16`](../../../userland/capsule_city/src/city/command.rs#L16 "Command")
 
 ## Serial lines
 

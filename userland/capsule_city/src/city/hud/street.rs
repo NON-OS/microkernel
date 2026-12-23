@@ -32,7 +32,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
     let hand = hand(city, hud);
     let (x, y, w, h) = super::layout::street(fb.width, hud.replaying.is_some(), hand.is_some());
     glass(fb, x, y, w, h);
-    let keys = "Left and Right or A and D walk  ·  Tab next agent  ·  E map";
+    let keys = "Left and Right walk  ·  Tab next agent  ·  E map";
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, keys, MUTED, small());
     let line = match city.agents.get(picked) {
         Some(a) => {
