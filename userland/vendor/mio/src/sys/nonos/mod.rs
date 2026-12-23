@@ -19,6 +19,9 @@ pub(crate) use self::waker::Waker;
 cfg_net! {
     mod bind;
     mod handle;
+    // Built only on the nightly std of NONOS, past the 1.85 the ErrorKinds
+    // of the socket2 shim table need, whatever mio asks of other targets.
+    #[clippy::msrv = "1.85"]
     mod refusal;
     pub(crate) mod tcp;
     pub(crate) mod udp;
