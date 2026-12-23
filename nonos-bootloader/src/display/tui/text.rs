@@ -30,6 +30,24 @@ use super::widget::{dec, stamp};
 /// its prompt, and a 100 column one with room.
 pub const WIDTH: usize = 96;
 
+/// The sign a byte of a loader string stands for. Latin-1 is its own code
+/// point; the others are the signs the fonts of the screens keep at a byte
+/// (assets/fonts/make_outlines.py).
+pub fn code_point(b: u8) -> u16 {
+    match b {
+        0x02 => 0xD7,
+        0x10 => 0x2192,
+        0x11 => 0x2190,
+        0x18 => 0x2191,
+        0x19 => 0x2193,
+        0x85 => 0x2026,
+        0x8B => 0x2039,
+        0x9B => 0x203A,
+        0xB3 => 0x2265,
+        _ => b as u16,
+    }
+}
+
 /// Where lines go.
 pub trait Sink {
     fn line(&mut self, s: &[u8]);
