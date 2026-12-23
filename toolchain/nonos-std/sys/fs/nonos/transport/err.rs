@@ -16,7 +16,9 @@
 
 // Error mapping for the VFS backend: a plain local error, and the
 // translation of the service negative unix errnos into the ErrorKind
-// std callers match on (fs::exists, create_new, and friends).
+// std callers match on (fs::exists, create_new, and friends), each the kind
+// the unix std decodes that errno to, so a program reads a refusal here as
+// it would on Linux.
 
 use crate::io::{Error, ErrorKind};
 
@@ -26,6 +28,7 @@ pub(crate) fn err(msg: &'static str) -> Error {
 
 pub(crate) fn vfs_err(status: i32) -> Error {
     let kind = match status {
+        -1 => ErrorKind::PermissionDenied,
         -2 => ErrorKind::NotFound,
         -11 => ErrorKind::WouldBlock,
         -13 => ErrorKind::PermissionDenied,
@@ -35,7 +38,10 @@ pub(crate) fn vfs_err(status: i32) -> Error {
         -21 => ErrorKind::IsADirectory,
         -22 => ErrorKind::InvalidInput,
         -28 => ErrorKind::StorageFull,
+        -30 => ErrorKind::ReadOnlyFilesystem,
+        -36 => ErrorKind::InvalidFilename,
         -39 => ErrorKind::DirectoryNotEmpty,
+        -40 => ErrorKind::FilesystemLoop,
         _ => ErrorKind::Other,
     };
     Error::new(kind, "vfs op rejected")
