@@ -20,7 +20,6 @@
 use super::lease::NetStatus;
 use super::lease_read::decode;
 use super::net_poll::LEASE_TIMEOUT_MS;
-use core::ptr;
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const NET_DHCP_SERVICE: &[u8] = b"net.dhcp.client";

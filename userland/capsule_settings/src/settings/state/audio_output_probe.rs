@@ -17,8 +17,6 @@
 //! can play sound and through what. The server asks the HD Audio driver, which
 //! may take up to its own call timeout, so this waits a little longer.
 
-use core::ptr;
-
 use nonos_audio_proto::{output_status_request, read_output_status, HDR_LEN, OUTPUT_REPLY_LEN};
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
@@ -36,8 +34,7 @@ pub fn probe_audio_output() -> AudioOutput {
     let mut req = [0u8; HDR_LEN];
     let n = output_status_request(&mut req, 1);
     let mut resp = [0u8; OUTPUT_REPLY_LEN];
-    let got =
-        ipc_call(port as u64, &req[..n], &mut resp[..], CALL_TIMEOUT_MS);
+    let got = ipc_call(port as u64, &req[..n], &mut resp[..], CALL_TIMEOUT_MS);
     if got <= 0 {
         return AudioOutput::NoService;
     }

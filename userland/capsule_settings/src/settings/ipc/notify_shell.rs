@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use nonos_libc::{ipc_send, slice::service::service_lookup_into};
 
 const SHELL_SERVICE: &[u8] = b"desktop_shell";
