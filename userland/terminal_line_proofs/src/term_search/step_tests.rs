@@ -66,3 +66,6 @@ fn esc_leaves_the_search_and_puts_the_line_back() {
     escape(&mut s, &mut l);
     assert_eq!(shows(&l), "", "with no search Esc clears the line");
 }
+
+#[path = "history_push_tests.rs"]
+mod history_push;
