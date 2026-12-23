@@ -24,6 +24,7 @@ use super::{
 use crate::display::{
     draw_boot_progress, update_stage, StageStatus, STAGE_COMPLETE, STAGE_HANDOFF,
 };
+use crate::entropy::Seed;
 use crate::firmware::get_firmware_handoff;
 use crate::handoff::exit_and_jump;
 use crate::loader::KernelImage;
@@ -41,7 +42,8 @@ pub fn run_handoff_prepare(
     log_info("handoff", "starting handoff preparation");
     update_stage(STAGE_HANDOFF, StageStatus::Running);
     draw_boot_progress(10, TOTAL_BOOT_STAGES);
-    let rng_seed = collect_entropy(&mut st, gop);
+    let mut seed = Seed::empty();
+    collect_entropy(&mut st, gop, &mut seed);
     let (crypto_handoff, firmware_handoff) = (build_crypto_handoff(&p), get_firmware_handoff());
     if gop {
         show_handoff_status();
@@ -61,7 +63,7 @@ pub fn run_handoff_prepare(
         None,
         crypto_handoff,
         firmware_handoff,
-        rng_seed,
+        &mut seed,
         p.tpm_measured,
         p.install,
     );

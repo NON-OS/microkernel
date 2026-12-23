@@ -17,27 +17,24 @@
 use uefi::prelude::*;
 
 use crate::display::{log_error as panel_error, show_error_screen};
-use crate::entropy::collect_boot_entropy_64;
+use crate::entropy::{collect_boot_entropy_64, Seed};
 use crate::log::logger::log_error;
 
 use super::super::util::fatal_reset;
 
-pub fn collect_entropy(st: &mut SystemTable<Boot>, gop: bool) -> [u8; 32] {
-    let entropy = match collect_boot_entropy_64(st) {
-        Ok(e) => e,
-        Err(msg) => {
-            log_error("entropy", msg);
-            if gop {
-                panel_error(b"Entropy collection failed");
-            }
-            show_error_screen(b"Insufficient entropy for secure boot");
-            fatal_reset(st, "entropy collection failed");
+/// The seed of the kernel, into `seed` alone.
+pub fn collect_entropy(st: &mut SystemTable<Boot>, gop: bool, seed: &mut Seed) {
+    let mut collected = [0u8; 64];
+    if let Err(msg) = collect_boot_entropy_64(st, &mut collected) {
+        log_error("entropy", msg);
+        if gop {
+            panel_error(b"Entropy collection failed");
         }
-    };
+        show_error_screen(b"Insufficient entropy for secure boot");
+        fatal_reset(st, "entropy collection failed");
+    }
     // This collection made the seed of the kernel: RNG_FIRMWARE says whether
     // the generator of the firmware went into it.
     crate::entropy::keep_for_seed();
-    let mut rng_seed = [0u8; 32];
-    rng_seed.copy_from_slice(&entropy[..32]);
-    rng_seed
+    seed.take(&mut collected);
 }

@@ -19,7 +19,8 @@ path = "src/lib.rs"
 [dependencies]
 # The real state serialization derives a domain-separated integrity tag with
 # BLAKE3; same crate/version the bootloader pins.
-blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+blake3 = { version = "1.5", default-features = false, features = ["pure", "zeroize"] }
+zeroize = { version = "1.8", default-features = false }
 # The floor's policy digests (tpm_nv/policy_digest.rs), as the bootloader pins.
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 

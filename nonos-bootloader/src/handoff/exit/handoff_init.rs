@@ -16,16 +16,18 @@
 
 use super::modules::init_modules;
 pub use super::params::HandoffInitParams;
+use crate::entropy::Seed;
 use crate::handoff::types::{
-    BootHandoffV1, CryptoHandoff, Measurements, MemoryMap, RngSeed, ZkAttestation, HANDOFF_MAGIC,
+    BootHandoffV1, CryptoHandoff, Measurements, MemoryMap, ZkAttestation, HANDOFF_MAGIC,
     HANDOFF_VERSION,
 };
 use core::mem::size_of;
 
-/// Initialize handoff struct with boot parameters.
+/// Initialize handoff struct with boot parameters. `seed` goes straight into it
+/// and is zero afterwards.
 /// # Safety
 /// bh_ptr must point to allocated memory of at least size_of::<BootHandoffV1>()
-pub unsafe fn init_boothandoff(bh_ptr: *mut BootHandoffV1, p: &HandoffInitParams) {
+pub unsafe fn init_boothandoff(bh_ptr: *mut BootHandoffV1, p: &HandoffInitParams, seed: &mut Seed) {
     // Zero entire struct first to ensure no uninitialized padding bytes
     core::ptr::write_bytes(bh_ptr as *mut u8, 0, size_of::<BootHandoffV1>());
     (*bh_ptr).magic = HANDOFF_MAGIC;
@@ -41,7 +43,7 @@ pub unsafe fn init_boothandoff(bh_ptr: *mut BootHandoffV1, p: &HandoffInitParams
     (*bh_ptr).timing.tsc_hz = p.tsc_hz;
     (*bh_ptr).timing.unix_epoch_ms = p.unix_epoch_ms;
     init_measurements(bh_ptr, &p.crypto);
-    init_rng_and_zk(bh_ptr, &p.crypto, p.rng_seed);
+    init_rng_and_zk(bh_ptr, &p.crypto, seed);
     (*bh_ptr).firmware = p.firmware;
     (*bh_ptr).cmdline_ptr = p.cmdline_addr;
     (*bh_ptr).policy = p.crypto.policy;
@@ -57,8 +59,8 @@ unsafe fn init_measurements(bh_ptr: *mut BootHandoffV1, c: &CryptoHandoff) {
     };
 }
 
-unsafe fn init_rng_and_zk(bh_ptr: *mut BootHandoffV1, c: &CryptoHandoff, seed: [u8; 32]) {
-    (*bh_ptr).rng = RngSeed { seed32: seed };
+unsafe fn init_rng_and_zk(bh_ptr: *mut BootHandoffV1, c: &CryptoHandoff, seed: &mut Seed) {
+    seed.hand_over(&mut (*bh_ptr).rng.seed32);
     (*bh_ptr).zk = ZkAttestation {
         verified: c.zk_attested as u8,
         flags: 0,

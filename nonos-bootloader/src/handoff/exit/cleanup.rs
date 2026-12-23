@@ -19,7 +19,6 @@ use core::sync::atomic::{compiler_fence, Ordering};
 pub fn secure_cleanup_before_jump() {
     wipe_crypto_state();
     wipe_signing_keys();
-    wipe_entropy_pools();
     compiler_fence(Ordering::SeqCst);
 }
 
@@ -29,8 +28,4 @@ fn wipe_crypto_state() {
 
 fn wipe_signing_keys() {
     crate::crypto::sig::wipe_signing_state();
-}
-
-fn wipe_entropy_pools() {
-    crate::entropy::wipe_entropy_state();
 }

@@ -14,6 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub fn wipe_entropy_state() {
-    super::core::wipe_entropy_pool();
-}
+//! The seed of the kernel and the last step of its collection, the real files.
+
+#[path = "../../src/entropy/seed.rs"]
+pub mod seed;
+#[path = "../../src/entropy/squeeze.rs"]
+pub mod squeeze;
+#[path = "../../src/entropy/types.rs"]
+pub mod types;
+#[path = "../../src/entropy/util.rs"]
+pub mod util;

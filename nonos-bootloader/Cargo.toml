@@ -41,7 +41,8 @@ zerocopy = "0.6"
 # Measurements / hashing
 # force-soft disables SIMD intrinsics that cause LLVM errors on UEFI target
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
-blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+blake3 = { version = "1.5", default-features = false, features = ["pure", "zeroize"] }
+zeroize = { version = "1.8", default-features = false }
 
 # Anti-aliased monospace font glyphs (OFL Noto Sans Mono, pure data, no_std)
 noto-sans-mono-bitmap = { version = "0.3", default-features = false, features = ["regular", "size_16", "size_20", "size_24", "size_32", "unicode-basic-latin", "unicode-specials"] }

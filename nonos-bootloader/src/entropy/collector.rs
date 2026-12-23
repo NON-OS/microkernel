@@ -17,28 +17,33 @@
 use uefi::prelude::*;
 use uefi::table::boot::BootServices;
 
-use crate::handoff::ZeroStateBootInfo;
-
 use super::sources::{collect_hw_rng_bytes, rdtsc_serialized};
+use super::squeeze::squeeze;
 use super::strong::collect_efi_rng;
 use super::strong_rule::{strong_enough, Strong};
-use super::types::{DS_ENTROPY_ACCUM, DS_ENTROPY_OUTPUT, HW_RNG_ITERATIONS, TSC_JITTER_ROUNDS};
+use super::types::{DS_ENTROPY_ACCUM, HW_RNG_ITERATIONS, TSC_JITTER_ROUNDS};
 use super::util::{is_weak_entropy, scrub};
 
-pub fn collect_boot_entropy_64_with_st(st: &SystemTable<Boot>) -> Result<[u8; 64], &'static str> {
+/// Fill `out` from every source. On an error `out` holds nothing.
+pub fn collect_boot_entropy_64(
+    st: &SystemTable<Boot>,
+    out: &mut [u8; 64],
+) -> Result<(), &'static str> {
     let bt = st.boot_services();
 
     /* Get base entropy from hardware sources and TSC jitter */
-    let base_entropy = collect_boot_entropy(bt)?;
+    let mut base_entropy = [0u8; 64];
+    collect_boot_entropy(bt, &mut base_entropy)?;
 
     /* Mix in actual UEFI RTC time - this MUST be different each boot.
      * Even if all other entropy sources fail, the real-time clock
      * ensures unique entropy across boots. */
-    let rtc_bytes = get_rtc_timestamp_with_st(st);
+    let rtc_bytes = get_rtc_timestamp(st);
     let tsc_now = rdtsc_serialized();
 
     let mut h = blake3::Hasher::new_derive_key(DS_ENTROPY_ACCUM);
     h.update(&base_entropy);
+    scrub(&mut base_entropy);
     h.update(&rtc_bytes);
     h.update(&tsc_now.to_le_bytes());
 
@@ -48,16 +53,12 @@ pub fn collect_boot_entropy_64_with_st(st: &SystemTable<Boot>) -> Result<[u8; 64
         h.update(&ns.to_le_bytes());
     }
 
-    let mut out = [0u8; 64];
-    blake3::Hasher::new_derive_key(DS_ENTROPY_OUTPUT)
-        .update(h.finalize().as_bytes())
-        .finalize_xof()
-        .fill(&mut out);
+    squeeze(&mut h, out);
 
-    Ok(out)
+    Ok(())
 }
 
-pub fn get_rtc_timestamp_with_st(st: &SystemTable<Boot>) -> [u8; 8] {
+fn get_rtc_timestamp(st: &SystemTable<Boot>) -> [u8; 8] {
     if let Ok(rtc) = st.runtime_services().get_time() {
         let mut buf = [0u8; 8];
         let year: u16 = rtc.year();
@@ -75,7 +76,7 @@ pub fn get_rtc_timestamp_with_st(st: &SystemTable<Boot>) -> [u8; 8] {
     }
 }
 
-pub fn collect_boot_entropy(bs: &BootServices) -> Result<[u8; 64], &'static str> {
+fn collect_boot_entropy(bs: &BootServices, out: &mut [u8; 64]) -> Result<(), &'static str> {
     let mut h = blake3::Hasher::new_derive_key(DS_ENTROPY_ACCUM);
 
     let firmware = collect_efi_rng(bs, &mut h);
@@ -90,21 +91,18 @@ pub fn collect_boot_entropy(bs: &BootServices) -> Result<[u8; 64], &'static str>
 
     collect_rtc_entropy(&mut h);
 
-    let mut out = [0u8; 64];
-    blake3::Hasher::new_derive_key(DS_ENTROPY_OUTPUT)
-        .update(h.finalize().as_bytes())
-        .finalize_xof()
-        .fill(&mut out);
+    squeeze(&mut h, out);
 
-    if is_weak_entropy(&out) {
+    if is_weak_entropy(out) {
+        scrub(out);
         return Err("Entropy collection failed: insufficient randomness");
     }
     if !strong_enough(crate::arch::cpu::REQUIRE_STRONG_ENTROPY, Strong { firmware, cpu_draws }) {
-        scrub(&mut out);
+        scrub(out);
         return Err("no firmware or CPU random source answered, and this platform needs one");
     }
 
-    Ok(out)
+    Ok(())
 }
 
 fn collect_tsc_jitter(bs: &BootServices, h: &mut blake3::Hasher) {
@@ -127,11 +125,4 @@ fn collect_rtc_entropy(h: &mut blake3::Hasher) {
     // Use RDTSC for entropy since we don't have access to system table here
     let tsc = rdtsc_serialized();
     h.update(&tsc.to_le_bytes());
-}
-
-pub fn seed_entropy(info: &mut ZeroStateBootInfo, bs: &BootServices) -> Result<(), &'static str> {
-    let mut collected = collect_boot_entropy(bs)?;
-    info.entropy64.copy_from_slice(&collected);
-    scrub(&mut collected);
-    Ok(())
 }
