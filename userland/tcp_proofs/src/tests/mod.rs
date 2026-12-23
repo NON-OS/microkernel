@@ -44,5 +44,6 @@ mod rst_window;
 mod rtt;
 mod seq_window;
 mod syn_profile;
+mod timers_retx;
 mod window_update;
 mod wscale;
