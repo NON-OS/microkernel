@@ -23,6 +23,7 @@ mod activity_rows;
 pub mod backup;
 pub mod cells;
 mod chips;
+mod fee_line;
 mod field;
 mod figure;
 pub mod frame;

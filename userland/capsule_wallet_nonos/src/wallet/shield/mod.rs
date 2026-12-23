@@ -63,6 +63,7 @@ pub mod pool_address;
 pub mod pool_amount;
 pub mod pool_call;
 pub mod pool_check;
+pub mod pool_code;
 pub mod pool_facts;
 pub mod pool_flow;
 pub mod pool_open;

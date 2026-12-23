@@ -39,8 +39,8 @@ use crate::wallet::state::side::Side;
 use crate::wallet::state::State;
 
 const PUBLIC: &str = "Anyone can see what this address holds and every payment it makes.";
-const PRIVATE: &str = "Paid here, the sender, the amount, your balance and the notes you \
-    hold stay out of sight.";
+const PRIVATE: &str = "Nobody can see that you were paid here, or what you hold. The payer's \
+    account can be seen using the pool, and how much, if it paid by a deposit.";
 /// The QR's side: a nox1 is 177 modules, two pixels each at the least.
 const QR_PRIVATE: u32 = 400;
 const QR_PUBLIC: u32 = 240;

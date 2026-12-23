@@ -26,7 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::top;
 use super::cells::eth6;
-use super::review_box::{review_box, signed, way, Room, Row};
+use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
@@ -43,6 +43,7 @@ pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Ro
         row("Receiver", checksummed_text(&d.recipient), true),
         row("From", checksummed_text(from), true),
     ]);
+    out.extend(seen("both accounts, the amount and when", "nothing"));
     if d.asset != ASSET_ETH {
         out.push(row("Token contract", checksummed_text(&d.to), true));
     }
@@ -68,6 +69,9 @@ pub fn review_public(state: &State, fb: &mut PaintBuffer) {
         let fee = state.reads.fee_ready.then_some(state.reads.fee_wei);
         let route = state.net.link.route.map_or("no route", |r| r.label());
         let amount = format!("{} {}", exact_text(d.amount, decimals(d.asset)), asset_name(d.asset));
+        if d.asset == ASSET_ETH {
+            y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), d.amount);
+        }
         let all = rows(d, &state.acct.address, fee, route);
         let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
         review_box(fb, &room, &amount, signed(state.hold), &all);

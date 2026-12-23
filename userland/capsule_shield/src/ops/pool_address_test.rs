@@ -22,6 +22,9 @@ use shielded_pool_core::keys::Address;
 
 use super::pool_address;
 
+#[path = "../../../capsule_wallet_nonos/src/wallet/shield/pool_code.rs"]
+mod pool_code;
+
 const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon \
                      abandon abandon about";
 
@@ -38,6 +41,9 @@ fn the_words_give_one_pool_address_that_parses_back() {
     let parsed = Address::parse(text).expect("parses");
     assert_eq!(parsed.text(), text);
     assert_eq!(field(v.text(), "fingerprint"), Some(parsed.fingerprint().as_str()));
+    /* The wallet's check code opens with the fingerprint LONEWOLF shows. */
+    let code = pool_code::code(text, |b| Sha256::digest(b).into()).expect("a code");
+    assert_eq!(code.replace(' ', "").get(..10), Some("lymj7htytp"));
     let again = pool_address(&[WORDS]).expect("again");
     assert_eq!(field(again.text(), "address"), Some(text));
 }

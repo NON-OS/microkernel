@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Receive on either side, and its presses: the pool account's nox1 with
-//! its QR and fingerprint, the 0x account, the fresh account offered once
+//! its QR and check code, the 0x account, the fresh account offered once
 //! it has paid in public, and a shield that gave no address.
 
 use nonos_app_skeleton::KEY_ENTER;
 use wallet_screen_proofs::wallet::accounts::Account;
 use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::shield::pool_code::code;
 use wallet_screen_proofs::wallet::shield::pool_reply::{pool_text_ok, PoolAddress, NO_POOL};
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_RECEIVE};
@@ -29,13 +30,14 @@ use crate::side_keys::{column, key, presses};
 use crate::side_states::{private_home, public_home};
 
 /// A pool address of the length and letters the shield hands out, made
-/// up here, with its fingerprint.
+/// up here, with its check code.
 fn pool_address() -> PoolAddress {
     let letters = b"abcdefghijklmnopqrstuvwxyz234567";
-    let body: String = (0..2_005).map(|i| char::from(letters[(i * 7 + 3) % 32])).collect();
-    let text = format!("nox1{body}");
+    let body: String = (0..2_004).map(|i| char::from(letters[(i * 7 + 3) % 32])).collect();
+    let text = format!("nox1{body}a");
     assert!(pool_text_ok(&text));
-    PoolAddress { text, fingerprint: "k7m2qx4bne".into() }
+    let code = code(&text, nonos_hd::sha256).expect("a whole address");
+    PoolAddress { text, code }
 }
 
 pub fn private() -> State {

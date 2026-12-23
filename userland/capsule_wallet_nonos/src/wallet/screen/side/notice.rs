@@ -35,3 +35,12 @@ pub fn notice(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, head: &str, body: &s
     fill(fb, Rect::new(x, y, px(5), used), AMBER);
     y + used
 }
+
+/// The amber words of a fee above a tenth of the amount it moves, in wei;
+/// the y under them, or `y` when the fee is no more than that.
+pub fn dear(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, fee: u128, amount: u128) -> u32 {
+    match crate::wallet::send::dear::dear(fee, amount) {
+        Some(words) => notice(fb, x, y, w, "High network fee", &words) + px(20),
+        None => y,
+    }
+}

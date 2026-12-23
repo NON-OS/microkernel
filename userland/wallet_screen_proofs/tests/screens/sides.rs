@@ -126,6 +126,7 @@ pub fn check_all() {
     crate::activity_states::activity_presses();
     crate::activity_states::recorded();
     crate::notes_states::queue_words();
+    crate::private_states::review_rows();
     crate::finish_states::finish_presses();
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();

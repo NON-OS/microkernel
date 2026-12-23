@@ -27,6 +27,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::actions;
 use super::cells::{figure, pool};
+use super::fee_line::fee_line;
 use super::field::{amount, field, AmountBox, Field};
 use super::frame::begin;
 use super::pool_words::words;
@@ -36,7 +37,11 @@ use crate::wallet::look::pen::{line, plain, px, wrapped};
 use crate::wallet::look::shapes::Style;
 use crate::wallet::screen::amounts;
 use crate::wallet::screen::hits::Press;
+use crate::wallet::send::dear::{POOL_PAY_GAS, POOL_SPEND_GAS};
+use crate::wallet::send::ASSET_ETH;
 use crate::wallet::shield::pool_call::contract;
+use crate::wallet::shield::pool_code::code;
+use crate::wallet::shield::pool_units::base_units;
 use crate::wallet::state::shield_ui::{FIELD_AMOUNT, FIELD_TO, SHIELD_DEPOSIT, SHIELD_WITHDRAW};
 use crate::wallet::state::State;
 
@@ -76,6 +81,10 @@ pub fn send_private(state: &State, fb: &mut PaintBuffer) {
         let focused = idle && ui.focus == FIELD_TO;
         let f = Field { name: "To", value: &to, hint, tag, focused };
         y = field(fb, c.x, y, c.w, &f, Press::Field(FIELD_TO)) + px(24);
+        if let Some(code) = code(&ui.to, nonos_hd::sha256) {
+            let said = format!("Check code {code}. The receiver sees the same on Receive.");
+            y += wrapped(fb, c.x, y - px(14), c.w, Kind::Hint, &said, DIM) + px(10);
+        }
     }
     let a = AmountBox {
         value: &ui.amount,
@@ -85,7 +94,13 @@ pub fn send_private(state: &State, fb: &mut PaintBuffer) {
     };
     y = amount(fb, c.x, y, c.w, &a, Press::Field(FIELD_AMOUNT)) + px(10);
     let coin = COINS.get(usize::from(ui.asset)).copied().unwrap_or("ETH");
-    y += wrapped(fb, c.x, y, c.w, Kind::Hint, &up_to(state, coin), DIM) + px(24);
+    y += wrapped(fb, c.x, y, c.w, Kind::Hint, &up_to(state, coin), DIM);
+    if idle {
+        let gas = if ui.screen == SHIELD_DEPOSIT { POOL_PAY_GAS } else { POOL_SPEND_GAS };
+        let eth = if ui.asset == ASSET_ETH { base_units(&ui.amount, 18).unwrap_or(0) } else { 0 };
+        y = fee_line(state, fb, (c.x, y, c.w), gas, eth);
+    }
+    y += px(24);
     y = super::stops::stops(state, fb, c.x, y, c.w);
     y = super::proving::proving(state, fb, c.x, y, c.w);
     let bottom = super::actions::top(c).saturating_sub(px(24));

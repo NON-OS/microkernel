@@ -16,7 +16,7 @@
 
 //! The receive screen, as presses: Copy takes the address of the side on
 //! show, never the other side's in its place (the Private side's is the
-//! pool account's, with its fingerprint said); a fresh account is offered
+//! pool account's, with its check code said); a fresh account is offered
 //! on the Ethereum side once the open one has paid in public.
 
 use nonos_app_skeleton::EventOutcome;

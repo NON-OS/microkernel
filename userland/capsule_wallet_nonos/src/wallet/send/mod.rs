@@ -20,6 +20,7 @@
 //! reads of the nonce, the fee and the gas the node says it takes.
 
 mod confirm;
+pub mod dear;
 mod draft;
 pub mod exact;
 pub mod fees;
