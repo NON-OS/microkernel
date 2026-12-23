@@ -20,6 +20,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::EventOutcome;
 
+use crate::install::job::finish::before_system;
 use crate::install::job::Phase;
 use crate::install::state::{Outcome, Screen, State};
 
@@ -35,12 +36,14 @@ pub fn stoppable(state: &State) -> bool {
 }
 
 /// Stop the write, leaving a disk that firmware reads as unpartitioned, or
-/// after an update one whose boot partition is no volume and whose data is
-/// as it was.
+/// after an update one whose data is as it was and whose boot partition is
+/// no volume, or is as it was too while only toolchains were written.
 pub fn cancel(state: &mut State) -> EventOutcome {
     let job = state.job.take();
     let written = job.as_ref().map_or(0, |j| j.install.written_bytes());
     let sent = job.as_ref().is_some_and(|j| j.install.sent_any());
+    let last = job.as_ref().and_then(|j| j.install.last_attempt());
+    let old_system = state.updating() && before_system(last);
     state.outcome = Some(Outcome {
         disk_guid: [b'-'; 36],
         partition_guid: [b'-'; 36],
@@ -58,6 +61,7 @@ pub fn cancel(state: &mut State) -> EventOutcome {
         toolchains: None,
         stopped_by: None,
         sent,
+        old_system,
     });
     state.screen = Screen::Failed;
     EventOutcome::Repaint

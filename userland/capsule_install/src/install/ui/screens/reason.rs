@@ -14,14 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The three things every screen is built from.
+//! What the disk crates say in the middle of a sentence and in ASCII, for a
+//! serial console, as a screen says it. Only for their own words: the name,
+//! the serial or a partition name of a disk is shown as the disk has it.
 
-mod card;
-mod kv;
-mod progress;
-mod section;
+use alloc::string::String;
 
-pub use card::card;
-pub use kv::kv;
-pub use progress::bar;
-pub use section::section;
+use nonos_brand::screen::facts::capital;
+
+/// `why` with the name of the system as the logo has it. The name of a
+/// partition, `NONOS-DATA`, stays as it is on the disk.
+pub fn renamed(why: &str) -> String {
+    why.replace("NONOS ", "NØNOS ")
+}
+
+/// The same, as a sentence of its own.
+pub fn reason(why: &str) -> String {
+    renamed(&capital(why))
+}

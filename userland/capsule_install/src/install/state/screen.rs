@@ -35,13 +35,13 @@ pub enum Screen {
 impl Screen {
     pub fn title(self) -> &'static str {
         match self {
-            Screen::Welcome => "Install NØNOS on this computer",
+            Screen::Welcome => "Install NØNOS",
             Screen::Proofs => "What this boot proved",
             Screen::Disks => "Choose the disk",
-            Screen::Confirm => "Everything on this disk will be erased",
+            Screen::Confirm => "Erase this disk",
             Screen::Writing => "Writing",
             Screen::Verifying => "Reading back",
-            Screen::Owner => "Protect the rollback floor",
+            Screen::Owner => "TPM ownership",
             Screen::Done => "Installed",
             Screen::Failed => "Stopped",
         }
@@ -51,8 +51,8 @@ impl Screen {
     /// `ready` when the data a new release opens is what is kept.
     pub fn kept_title(self, ready: bool) -> &'static str {
         match self {
-            Screen::Confirm if ready => "Your data volume will be kept",
-            Screen::Confirm => "Your data is not ready to keep",
+            Screen::Confirm if ready => "Update this disk",
+            Screen::Confirm => "Data not ready to keep",
             Screen::Done => "Updated",
             s => s.title(),
         }
@@ -61,7 +61,7 @@ impl Screen {
     /// The title when NØNOS is removed rather than installed.
     pub fn removal_title(self) -> &'static str {
         match self {
-            Screen::Confirm => "Remove NØNOS from this disk",
+            Screen::Confirm => "Remove NØNOS",
             Screen::Done => "Removed",
             s => s.title(),
         }

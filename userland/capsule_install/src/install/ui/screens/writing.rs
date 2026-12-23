@@ -14,61 +14,73 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Writing and reading back share one screen: a bar, the byte counts, the
-//! rate. The rate is measured from the bytes the driver has acknowledged
-//! over the time since the count started, so it is the speed of the disk
-//! and not a guess; the toolchain copy, which reads back as it goes,
-//! counts on its own.
+//! Writing and reading back share one screen: the disk, the percentage, a
+//! bar, the byte counts and the rate. The bar shows bytes that have reached
+//! the driver, so it never runs ahead of the disk, and the rate is measured
+//! from them over the time since the count started, not guessed; the copy
+//! of the toolchains, which reads back as it goes, counts on its own.
 
-use nonos_app_skeleton::PaintBuffer;
+use alloc::format;
+use alloc::string::String;
+
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::ink::{put, width, Style};
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{ACCENT, FG, HINT, RULE};
 use nonos_libc::mk_time_millis;
 
 use crate::install::format::{bytes, percent, rate};
 use crate::install::state::{Screen, State};
-use crate::install::ui::frame::Body;
-use crate::install::ui::text::right;
-use crate::install::ui::widgets::bar;
-use crate::install::ui::{text, theme};
+use crate::install::ui::disk::{name_and_size, place};
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
+const INSTALLING: &str = "Writing the boot partition, the store, the disk plan and the table.";
+const COPYING: &str = "Copying the toolchains from the stick, each read back.";
+const COPYING_UPDATE: &str = "Copying the toolchains from the stick, each read back, before the system. Your data volume is not touched.";
+const UPDATING: &str = "Writing the boot partition and the store. Your data volume is not touched.";
+const COMPARING: &str = "Every sector is read back and compared with what was sent.";
+
+pub fn paint(state: &State, cv: &mut Canvas) {
     let Some(job) = state.job.as_ref() else { return };
-    let m = &b.m;
+    let l = cv.l;
     let verifying = state.screen == Screen::Verifying;
-    let what = match (verifying, state.updating()) {
-        (true, _) => "Reading every sector back and comparing it with what was sent.",
-        (false, false) if job.copying => "Copying the toolchains from the stick, each read back.",
-        (false, false) => "Writing the boot partition, the store, the disk plan and the table.",
-        (false, true) => {
-            "Writing the boot partition and the store. The data volume is not touched."
-        }
-    };
-    text::line(fb, b.x, b.y, what, theme::FOREGROUND, m.body_px);
-
-    // The percentage in the lead size, the bar under it, the counts under that.
-    let y = b.y + 2 * m.line_h + m.unit;
-    let pct = alloc::format!("{}%", percent(job.done, job.total));
-    text::line(fb, b.x, y, &pct, theme::TITLE, m.lead_px);
-    let colour = if verifying { theme::OK } else { theme::ACCENT };
-    let bar_y = y + 5 * m.unit;
-    bar(fb, m, b.x, bar_y, b.w, job.done, job.total, colour);
+    let mut y = l.body_y;
+    if let Some(d) = state.selected_disk() {
+        y = flow(cv, (l.col_x, y), l.col_w, &name_and_size(d), Style::Lead, FG);
+        y = flow(cv, (l.col_x, y), l.col_w, &place(d), Style::Hint, HINT) + l.gap;
+    }
+    let pct = format!("{}%", percent(job.done, job.total));
+    put(cv, l.col_x, y, &pct, Style::Title, FG);
+    y += Style::Title.step(&l) + l.pad;
+    let h = l.px(12).max(4);
+    let done = u64::from(l.col_w).saturating_mul(job.done.min(job.total)) / job.total.max(1);
+    cv.fill(l.col_x, y, l.col_w, h, RULE);
+    cv.fill(l.col_x, y, done as u32, h, ACCENT);
+    y += h + l.pad;
 
     let now = mk_time_millis().max(0) as u64;
     let elapsed = now.saturating_sub(job.started_ms);
-    let counts = alloc::format!("{} of {}", bytes(job.done), bytes(job.total));
-    let counts_y = bar_y + m.bar_h + 2 * m.unit;
-    text::line(fb, b.x, counts_y, &counts, theme::FOREGROUND, m.body_px);
+    let counts = format!("{} of {}", bytes(job.done), bytes(job.total));
+    put(cv, l.col_x, y, &counts, Style::Body, FG);
     let speed = if verifying {
-        alloc::format!("{}  read", rate(job.done, elapsed.saturating_sub(job.write_seconds * 1000)))
+        format!("{} read", rate(job.done, elapsed.saturating_sub(job.write_seconds * 1000)))
     } else {
         let counted = job.done.saturating_sub(job.count_from);
-        let what = if job.copying { "copy" } else { "write" };
-        alloc::format!("{}  {what}", rate(counted, now.saturating_sub(job.count_ms)))
+        let rate = rate(counted, now.saturating_sub(job.count_ms));
+        format!("{rate} {}", if job.copying { "copied" } else { "written" })
     };
-    right(fb, b.x + b.w, counts_y, &speed, theme::MUTED, m.body_px);
+    let right = l.col_x + l.col_w - width(&l, &speed, Style::Body);
+    put(cv, right, y, &speed, Style::Body, HINT);
+    y += Style::Body.step(&l) + l.gap;
 
-    if verifying {
-        let done = if state.updating() { "flush done" } else { "table and flush done" };
-        let wrote = alloc::format!("written in {} s, {done}", job.write_seconds);
-        text::line(fb, b.x, counts_y + m.line_h, &wrote, theme::MUTED, m.body_px);
-    }
+    let what = match (verifying, state.updating()) {
+        (false, false) if job.copying => String::from(COPYING),
+        (false, false) => String::from(INSTALLING),
+        (false, true) if job.copying => String::from(COPYING_UPDATE),
+        (false, true) => String::from(UPDATING),
+        (true, false) => {
+            format!("Written in {} s, table and flush done. {COMPARING}", job.write_seconds)
+        }
+        (true, true) => format!("Written in {} s, flush done. {COMPARING}", job.write_seconds),
+    };
+    flow(cv, (l.col_x, y), l.col_w, &what, Style::Hint, HINT);
 }

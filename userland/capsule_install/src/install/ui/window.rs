@@ -14,16 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The colour of a proof's state word: a second sign, never the only one.
+//! The window's size and place, tall enough for the fullest screen in it. A
+//! display too short for that gets it shrunk to fit by the app skeleton.
 
-use crate::install::proofs::Mark;
-use crate::install::ui::theme;
-
-pub fn tint(m: Mark) -> u32 {
-    match m {
-        Mark::Verified => theme::OK,
-        Mark::Failed => theme::DANGER,
-        Mark::SelfReported | Mark::NotVerified => theme::WARN,
-        Mark::NotChecked | Mark::Unknown => theme::MUTED,
-    }
-}
+pub const WIN_W: u32 = 760;
+pub const WIN_H: u32 = 704;
+pub const WIN_X: u32 = 340;
+pub const WIN_Y: u32 = 98;

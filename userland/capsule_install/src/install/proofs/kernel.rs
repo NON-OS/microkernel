@@ -26,8 +26,8 @@ use super::row::Row;
 use crate::install::format::hex_prefix;
 use crate::install::source::Boot;
 
-const KERNEL: &str = "KERNEL";
-const SIGNATURE: &str = "KERNEL SIGNATURE";
+const KERNEL: &str = "Kernel";
+const SIGNATURE: &str = "Kernel signature";
 const UNREPORTED: &str = "the kernel did not report the boot record";
 
 /*
@@ -67,9 +67,12 @@ pub(super) fn signature(b: &Boot) -> Row {
     let ran = format!("kernel {}", hex_prefix(&b.kernel_blake3));
     match (b.available, b.signature_ok) {
         (false, _) => Row::new(SIGNATURE, Mark::Unknown, UNREPORTED, String::new()),
-        (true, true) if b.path_only => {
-            Row::new(SIGNATURE, Mark::Verified, "signed by the keys this development loader holds", ran)
-        }
+        (true, true) if b.path_only => Row::new(
+            SIGNATURE,
+            Mark::Verified,
+            "signed by the keys this development loader holds",
+            ran,
+        ),
         (true, true) => Row::new(SIGNATURE, Mark::Verified, "the release keys signed it", ran),
         (true, false) => {
             Row::new(SIGNATURE, Mark::NotVerified, "no valid release signature recorded", ran)

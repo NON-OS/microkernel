@@ -21,6 +21,7 @@
 
 use alloc::string::{String, ToString};
 
+use nonos_blk_client::forget_refusal;
 use nonos_disk::{Install, Layout, ToolsError, WriteError};
 use nonos_libc::mk_time_millis;
 
@@ -30,6 +31,9 @@ use crate::install::state::{Screen, State};
 
 /// Start what the confirm screen offered, and say which screen follows.
 pub fn start(state: &mut State) -> Result<Screen, String> {
+    // How the job before this one ended says nothing about this one.
+    (state.outcome, state.notice) = (None, None);
+    forget_refusal();
     if state.removing() {
         return remove_now(state);
     }

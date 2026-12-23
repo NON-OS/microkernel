@@ -17,49 +17,51 @@
 //! What this does, and what it is about to write: the image this machine
 //! booted, with the verdict the bootloader recorded about it. A person
 //! reads the verdict before they pick a disk. On an installed NØNOS, a row
-//! under it prepares the computer for an update (`welcome_prepare.rs`).
+//! under it prepares the computer for an update (`welcome_prepare.rs`),
+//! whether or not there is an image to install.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::facts::fact;
+use nonos_brand::screen::ink::Style;
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{HINT, REFUSED};
 
+use super::reason::reason;
+use super::section::section;
 use super::welcome_prepare::prepare_row;
 use crate::install::format::{bytes, hex_prefix};
+use crate::install::full::{active, setup_kept};
 use crate::install::state::State;
-use crate::install::ui::frame::Body;
-use crate::install::ui::widgets::{card, kv};
-use crate::install::ui::wrap::{paragraph, Ink};
-use crate::install::ui::{text, theme};
 
-const INTRO: &str = "Installs the system you are running onto a disk in this computer, with \
-its store and an encrypted data volume. The disk you choose is erased. Nothing else is touched.";
+const INTRO: &str = "The disk you choose is erased and gets this system, its store and an \
+encrypted data volume. Nothing else is touched.";
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
-    let m = &b.m;
-    let mut y = paragraph(fb, b.x, b.y, b.w, INTRO, Ink::body(m, theme::FOREGROUND));
-    y += m.gap;
-    let caption = "what will be written, and this machine";
-    let inner = card(fb, m, b.x, y, b.w, m.card_h(6), caption);
-    if state.installed {
-        prepare_row(state, fb, m, b.x, y + m.card_h(6) + m.gap, b.w);
+pub fn paint(state: &State, cv: &mut Canvas) {
+    let l = cv.l;
+    let Some(image) = &state.image else {
+        let why = state.notice.as_deref().unwrap_or("the image is not available");
+        let head = "Nothing can be installed from this boot";
+        let y = section(cv, l.body_y, head, &reason(why), REFUSED);
+        // P works here too, and its answer has to be seen.
+        if state.installed {
+            prepare_row(state, cv, y);
+        }
+        return;
+    };
+    let y = flow(cv, (l.col_x, l.body_y), l.col_w, INTRO, Style::Hint, HINT) + l.gap;
+    let mut y = fact(cv, y, "bootloader", &bytes(image.loader.len() as u64), Style::Hint);
+    y = fact(cv, y, "kernel", &bytes(image.kernel.len() as u64), Style::Hint);
+    let measured = hex_prefix(&state.boot.kernel_blake3);
+    y = fact(cv, y, "kernel measurement", &measured, Style::Code);
+    y = fact(cv, y, "boot verdict", state.boot.verdict(), Style::Hint);
+    let secure = if state.boot.secure_boot { "on" } else { "off" };
+    y = fact(cv, y, "firmware secure boot", secure, Style::Hint);
+    y = fact(cv, y, "TPM", state.boot.tpm.text(), Style::Hint);
+    if active() {
+        let answers = if setup_kept() { "carried to the disk" } else { "none kept on this boot" };
+        y = fact(cv, y, "setup answers", answers, Style::Hint);
     }
-    let x = b.x + m.inset;
-    let w = b.w - 2 * m.inset;
-    match &state.image {
-        Some(image) => {
-            let loader = bytes(image.loader.len() as u64);
-            let mut r = kv(fb, m, x, inner, w, "bootloader", &loader, false);
-            r = kv(fb, m, x, r, w, "kernel image", &bytes(image.kernel.len() as u64), false);
-            let measured = hex_prefix(&state.boot.kernel_blake3);
-            r = kv(fb, m, x, r, w, "kernel measurement", &measured, true);
-            r = kv(fb, m, x, r, w, "boot verdict", state.boot.verdict(), false);
-            let sb = if state.boot.secure_boot { "on" } else { "off" };
-            r = kv(fb, m, x, r, w, "firmware secure boot", sb, false);
-            kv(fb, m, x, r, w, "TPM", state.boot.tpm.text(), false);
-        }
-        None => {
-            let why = state.notice.as_deref().unwrap_or("the image is not available");
-            text::line(fb, x, inner, why, theme::DANGER, m.body_px);
-            let after = "Nothing can be installed from this boot.";
-            text::line(fb, x, inner + m.line_h, after, theme::MUTED, m.body_px);
-        }
+    if state.installed {
+        prepare_row(state, cv, y + l.gap);
     }
 }

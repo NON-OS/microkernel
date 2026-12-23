@@ -68,7 +68,22 @@ pub fn finish(state: &mut State, error: Option<String>, now: u64) {
         toolchains: Some(toolchains),
         stopped_by: job.install.stopped(),
         sent: job.install.sent_any(),
+        old_system: state.updating() && before_system(job.install.last_attempt()),
     });
+}
+
+/// Whether a job last on this request has written nothing but toolchains: an
+/// update settles those before it touches the system.
+pub fn before_system(last: Option<Attempt>) -> bool {
+    match last {
+        None | Some(Attempt::Tools) => true,
+        Some(
+            Attempt::Write { .. }
+            | Attempt::FlushUpdateInvalidation
+            | Attempt::FlushUpdatePayload
+            | Attempt::Flush,
+        ) => false,
+    }
 }
 
 /// "write of 64 sectors at LBA 160256, in the ESP data area".

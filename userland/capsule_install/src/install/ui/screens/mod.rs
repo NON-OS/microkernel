@@ -14,27 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One file per screen. Each paints inside the body the frame hands it and
-//! reaches nothing outside.
+//! One file per screen. Each paints the content column and reaches nothing
+//! outside it.
 
 pub mod confirm;
-mod confirm_choice;
-mod confirm_disk;
-mod confirm_removal;
-mod confirm_rows;
-mod confirm_warn;
-mod confirm_word;
-mod disk_row;
+mod confirm_fate;
+mod confirm_plan;
+pub mod confirm_word;
+mod disk_rows;
 pub mod disks;
 pub mod done;
-mod done_removed;
 pub mod failed;
+pub mod failed_advice;
 mod failed_request;
-mod failed_text;
+pub mod failed_text;
 pub mod owner;
 pub mod proofs;
-mod proofs_row;
-mod proofs_tint;
+mod reason;
+mod section;
 pub mod welcome;
 mod welcome_prepare;
 pub mod writing;

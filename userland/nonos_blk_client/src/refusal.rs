@@ -61,7 +61,13 @@ pub(crate) fn note(op: Op, lba: u64, sectors: u32, status: i32) {
     SET.store(true, Ordering::Release);
 }
 
-/// The last request refused since the program started, if any.
+/// Forget it: what is refused from here on belongs to another job.
+pub fn forget_refusal() {
+    SET.store(false, Ordering::Release);
+}
+
+/// The last request refused since the program started or the last
+/// [`forget_refusal`], if any.
 pub fn last_refusal() -> Option<Refusal> {
     if !SET.load(Ordering::Acquire) {
         return None;

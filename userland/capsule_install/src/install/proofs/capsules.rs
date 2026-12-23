@@ -25,7 +25,7 @@ use super::mark::Mark;
 use super::row::Row;
 use crate::install::source::Boot;
 
-const NAME: &str = "CAPSULES";
+const NAME: &str = "Capsules";
 
 pub(super) fn capsules(b: &Boot) -> Row {
     let Some(c) = b.capsules else {

@@ -14,30 +14,55 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every STARK proof this boot checked, before a disk is chosen: one row
-//! each, its state word, what the word rests on, and the short hex of what
-//! was proven, so a person compares it against the boot log by eye. A word
+//! Every proof this boot checked, before a disk is chosen: one row each,
+//! its state word, what the word rests on, and the short hex of what was
+//! proven, so a person compares it against the boot log by eye. A word
 //! other than VERIFIED is not a pass, and a question the kernel did not
-//! answer reads UNKNOWN, never VERIFIED.
+//! answer reads UNKNOWN, never VERIFIED. The word carries the verdict in
+//! letters, so colour is never the only sign.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::facts::capital;
+use nonos_brand::screen::ink::{put, width, Style};
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{ACCENT, FG, HINT, REFUSED, RULE};
 
-use super::proofs_row::row;
-use crate::install::proofs::rows;
+use crate::install::proofs::{rows, Mark, Row};
 use crate::install::state::State;
-use crate::install::ui::frame::Body;
-use crate::install::ui::theme;
-use crate::install::ui::wrap::{paragraph, Ink};
 
-const INTRO: &str = "The bootloader proved the kernel before it ran it; the kernel proved the \
-bootloader that started it, and proves every capsule before it starts one. This is what each \
-proof found on this boot.";
+const INTRO: &str = "The bootloader checked the kernel before it ran it. The kernel checked that \
+bootloader, and checks every capsule before it starts one.";
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
-    let m = &b.m;
-    let mut r = paragraph(fb, b.x, b.y, b.w, INTRO, Ink::body(m, theme::MUTED)) + m.gap;
-    for (i, proof) in rows(&state.boot).iter().enumerate() {
-        r = row(fb, m, b.x, r, b.w, i + 1, proof);
+pub fn paint(state: &State, cv: &mut Canvas) {
+    let l = cv.l;
+    let mut y = flow(cv, (l.col_x, l.body_y), l.col_w, INTRO, Style::Hint, HINT) + l.pad;
+    for proof in &rows(&state.boot) {
+        y = row(cv, y, proof);
     }
-    fb.fill_rect(b.x, r, b.w, 1, theme::RULE);
+}
+
+/// One proof from `y`, on a hairline; returns the y of the next.
+fn row(cv: &mut Canvas, y: u32, p: &Row) -> u32 {
+    let l = cv.l;
+    cv.fill(l.col_x, y, l.col_w, l.hair, RULE);
+    let top = y + l.pad / 2;
+    let word = p.mark.word();
+    let right = l.col_x + l.col_w - width(&l, word, Style::Strong);
+    put(cv, l.col_x, top, p.name, Style::Strong, FG);
+    put(cv, right, top, word, Style::Strong, tint(p.mark));
+    let mut y = top + Style::Strong.step(&l);
+    y = flow(cv, (l.col_x, y), l.col_w, &capital(&p.says), Style::Hint, FG);
+    if !p.detail.is_empty() {
+        y = flow(cv, (l.col_x, y), l.col_w, &p.detail, Style::Code, HINT);
+    }
+    y + l.pad / 2
+}
+
+fn tint(m: Mark) -> u32 {
+    match m {
+        Mark::Verified => ACCENT,
+        Mark::Failed | Mark::NotVerified => REFUSED,
+        Mark::SelfReported => FG,
+        Mark::NotChecked | Mark::Unknown => HINT,
+    }
 }

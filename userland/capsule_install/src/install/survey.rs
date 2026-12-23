@@ -22,22 +22,27 @@
  * update would keep of it is read again when it is chosen again.
  */
 
-use nonos_blk_client::survey;
+use nonos_blk_client::{survey, Survey};
 use nonos_libc::mk_time_millis;
 
 use super::rescan::due;
-use super::state::{Looked, Screen, State};
+use super::state::{Choice, Looked, Screen, State};
 
 pub fn look(state: &mut State) {
-    let keep = state.selected_disk().map(|d| (d.driver, d.instance, d.unit));
     let started = mk_time_millis();
-    let found = survey();
+    listed(state, survey());
+    let ended = mk_time_millis();
+    state.looked = Some(Looked { ended, took: ended.saturating_sub(started) });
+}
+
+/// Show what a look found. No disk of it is chosen yet, so what was asked
+/// of the one chosen before is over.
+pub fn listed(state: &mut State, found: Survey) {
+    let keep = state.selected_disk().map(|d| (d.driver, d.instance, d.unit));
     state.raid = found.raid_hides_disks();
     state.incomplete = found.incomplete();
     state.disks = found.disks;
-    state.keep = None;
-    let ended = mk_time_millis();
-    state.looked = Some(Looked { ended, took: ended.saturating_sub(started) });
+    (state.keep, state.removal, state.choice) = (None, None, Choice::Erase);
     state.selected = keep
         .and_then(|k| state.disks.iter().position(|d| (d.driver, d.instance, d.unit) == k))
         .unwrap_or(0);

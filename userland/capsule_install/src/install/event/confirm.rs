@@ -30,6 +30,8 @@ pub fn on_confirm_key(state: &mut State, code: u32) -> EventOutcome {
         KEY_ESC => {
             state.typed.clear();
             (state.prepared, state.keep, state.removal) = (None, None, None);
+            // The next disk is not asked about what this one was.
+            state.choice = Choice::Erase;
             state.screen = Screen::Disks;
             EventOutcome::Repaint
         }

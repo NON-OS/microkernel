@@ -14,23 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one scale: derived from the canvas alone, so a panel shows setup at
-//! the size a panel of its canvas's size would, and the type ramp it
-//! multiplies.
+//! The scale the window manager and the apps take their sizes by: derived
+//! from the canvas alone, so a panel shows the desktop at the size a panel
+//! of its canvas's size would.
 
 use crate::displays::{canvases, DISPLAYS};
-use crate::scale::{
-    Scale, BODY_PX, CAPTION_PX, HEADING_PX, LABEL_PX, LEAD_PX, TITLE_PX, TYPE_RATIO, UNIT,
-};
+use scale_rule::quarters_for;
+
+#[path = "../../capsule_install/brand/src/scale_rule.rs"]
+mod scale_rule;
 
 /// Screen pixels per logical pixel on a canvas: the compositor's doubling
-/// times setup's own scale, in quarters.
+/// times the scale of the canvas, in quarters.
 fn on_screen(c: &crate::displays::Canvas) -> u32 {
-    c.compositor * Scale::for_canvas(c.width, c.height).quarters()
+    c.compositor * quarters_for(c.width, c.height)
 }
 
 #[test]
-fn a_display_shows_setup_as_its_canvas_size_asks() {
+fn a_display_shows_the_desktop_as_its_canvas_size_asks() {
     // (display, quarters on screen through the half-size canvas, and through
     // the full-size canvas the compositor falls back to)
     let want = [
@@ -58,49 +59,28 @@ fn a_display_shows_setup_as_its_canvas_size_asks() {
 #[test]
 fn a_half_size_canvas_is_drawn_as_a_panel_of_its_size_is() {
     for c in canvases().iter().filter(|c| c.compositor == 2) {
-        let panel = canvases().into_iter().find(|p| p.compositor == 1 && (p.width, p.height) == (c.width, c.height));
-        let alone = Scale::for_canvas(c.width, c.height);
+        let panel = canvases()
+            .into_iter()
+            .find(|p| p.compositor == 1 && (p.width, p.height) == (c.width, c.height));
+        let alone = quarters_for(c.width, c.height);
         if let Some(p) = panel {
-            assert_eq!(alone, Scale::for_canvas(p.width, p.height), "{c:?}");
+            assert_eq!(alone, quarters_for(p.width, p.height), "{c:?}");
         }
-        assert!(alone.quarters() <= 5, "{c:?}: a halved canvas is never drawn past 1.25");
+        assert!(alone <= 5, "{c:?}: a halved canvas is never drawn past 1.25");
     }
 }
 
 #[test]
 fn the_scale_grows_with_the_short_side_only() {
-    assert_eq!(Scale::for_canvas(3440, 1439).quarters(), 5, "an ultrawide below 1440 high");
-    assert_eq!(Scale::for_canvas(1440, 900), Scale::ONE, "a panel under 1000 high");
-    assert_eq!(Scale::for_canvas(3440, 1440).quarters(), 6);
-    assert_eq!(Scale::for_canvas(1440, 2560).quarters(), 6, "portrait reads its short side");
-    assert_eq!(Scale::for_canvas(5120, 2880).quarters(), 8);
+    assert_eq!(quarters_for(3440, 1439), 5, "an ultrawide below 1440 high");
+    assert_eq!(quarters_for(1440, 900), 4, "a panel under 1000 high");
+    assert_eq!(quarters_for(3440, 1440), 6);
+    assert_eq!(quarters_for(1440, 2560), 6, "portrait reads its short side");
+    assert_eq!(quarters_for(5120, 2880), 8);
     let mut last = 0;
     for short in (600..3000).step_by(20) {
-        let q = Scale::for_canvas(short * 2, short).quarters();
+        let q = quarters_for(short * 2, short);
         assert!(q >= last, "never shrinks as the canvas grows");
         last = q;
     }
-}
-
-#[test]
-fn pixels_and_units_round_to_the_nearest_pixel() {
-    let half = Scale::for_canvas(2560, 1440);
-    assert_eq!(half.px(1), 2, "1.5 rounds to 2");
-    assert_eq!(half.px(2), 3);
-    assert_eq!(half.units(1), 12);
-    assert_eq!(Scale::ONE.units(5), 5 * UNIT);
-    assert_eq!(Scale::for_canvas(3840, 2160).units(3), 48);
-    assert_eq!(Scale::ONE.px(u32::MAX), u32::MAX / 4, "saturates instead of wrapping");
-    assert_eq!(half.font(BODY_PX), 25.5);
-}
-
-#[test]
-fn the_type_sizes_are_one_ramp() {
-    let step = |k: i32| (BODY_PX * TYPE_RATIO.powi(k)).round();
-    assert_eq!(LABEL_PX, step(-2));
-    assert_eq!(CAPTION_PX, step(-1));
-    assert_eq!(HEADING_PX, step(1));
-    assert_eq!(LEAD_PX, step(2));
-    assert_eq!(TITLE_PX, step(4));
-    const { assert!(TITLE_PX >= 2.0 * BODY_PX, "a title reads at a glance against the body") }
 }

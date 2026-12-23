@@ -20,10 +20,10 @@
  * the colour of this one while the running image is read.
  */
 
-use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, HeapError};
+use nonos_brand::screen::theme::BACKDROP;
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line, HeapError};
 
 use super::surface::{open, Surface};
-use crate::install::ui::full::BACKDROP;
 
 pub(super) fn start() -> Surface {
     if let Err(e) = heap_init() {
@@ -32,9 +32,9 @@ pub(super) fn start() -> Surface {
         }
     }
     super::active::set();
-    let s = open().unwrap_or_else(|why| refused(why));
-    s.buffer().clear(BACKDROP);
-    s.commit(3);
+    let mut s = open().unwrap_or_else(|why| refused(why));
+    s.frame().fill(BACKDROP);
+    s.show(3);
     s
 }
 

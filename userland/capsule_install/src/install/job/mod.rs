@@ -18,11 +18,11 @@
 //! one budget per tick so the window keeps painting.
 
 mod advance;
-mod finish;
+pub mod finish;
 mod plan;
 mod plan_keep;
 mod prepare;
-mod removal;
+pub mod removal;
 mod start;
 mod tick;
 mod work;

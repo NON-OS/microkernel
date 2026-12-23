@@ -27,7 +27,7 @@ use super::row::Row;
 use crate::install::format::hex_prefix;
 use crate::install::source::Boot;
 
-const NAME: &str = "BOOTLOADER";
+const NAME: &str = "Bootloader";
 
 pub(super) fn bootloader(b: &Boot) -> Row {
     let Some(v) = b.loader else {

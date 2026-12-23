@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The confirm screen's paragraph on a disk whose data is not ready to
-//! keep, word-wrapped where it is drawn. It is kept out of `screens/`,
-//! whose lines the installer's layout proofs measure as single lines; they
-//! hold this one, wrapped, to the confirm screen's body instead
-//! (`userland/setup_layout_proofs/src/installer_keep_tests.rs`).
+//! The confirm screen's text on a disk whose data is not ready to keep.
 
 pub const NOT_READY: &str = "To keep your data, start your installed NØNOS, open Install NØNOS, choose Prepare this computer for an update, then start from this stick again.";
+pub const OTHERWISE: &str =
+    "Press Down to erase and install instead, or Esc to choose another disk.";

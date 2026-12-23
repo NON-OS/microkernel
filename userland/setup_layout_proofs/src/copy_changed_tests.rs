@@ -33,3 +33,15 @@ fn the_rows_that_differ_are_copied_and_named() {
     assert_eq!((shown[spx * 21 + 9], shown[spx * 151], shown[spx * 90 + 11]), (2, 3, 1));
     assert!(copy_changed(&mut shown, &drawn, spx, w).as_slice().is_empty());
 }
+
+#[test]
+fn the_installer_commits_only_what_changed() {
+    const PAINT: &str = include_str!("../../capsule_install/src/install/full/surface_paint.rs");
+    const DRAW: &str = include_str!("../../capsule_install/src/install/full/draw.rs");
+    assert!(PAINT.contains("copy_changed(shown, drawn, w, w)"));
+    assert!(PAINT.contains("let at = if self.back != 0 { self.back } else { self.base };"));
+    assert!(PAINT.contains("if self.back == 0 {\n            Bands::whole(rows)"));
+    assert!(PAINT
+        .contains("damage_commit(compositor, request_id, 0, b.y as u32, width, b.rows as u32)"));
+    assert!(DRAW.contains("s.show(next(rid));"));
+}

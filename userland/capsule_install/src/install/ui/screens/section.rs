@@ -14,10 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The full-screen installer's layout, under `full` as in the installer.
+//! A heading and the text under it.
 
-#[path = "../../capsule_install/src/install/ui/full/layout.rs"]
-pub mod layout;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::ink::{put, Style};
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::FG;
 
-#[path = "../../capsule_install/src/install/ui/full/proofs_subtitle.rs"]
-pub mod proofs_subtitle;
+/// `head` at `y` and `text` under it in `colour`, both as they are given;
+/// returns the y of the next.
+pub fn section(cv: &mut Canvas, y: u32, head: &str, text: &str, colour: u32) -> u32 {
+    let l = cv.l;
+    put(cv, l.col_x, y, head, Style::Strong, FG);
+    let y = y + Style::Strong.step(&l);
+    flow(cv, (l.col_x, y), l.col_w, text, Style::Hint, colour) + l.gap
+}

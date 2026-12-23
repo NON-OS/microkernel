@@ -46,7 +46,7 @@ impl App for Install {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
-        paint(&mut self.state, fb);
+        paint(&self.state, fb);
     }
 
     /// A step of the write, or a look at the disks while the list waits

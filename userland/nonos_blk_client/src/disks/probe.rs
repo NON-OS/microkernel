@@ -42,7 +42,7 @@ impl Contents {
 
     pub fn text(self) -> &'static str {
         match self {
-            Contents::Blank => "blank",
+            Contents::Blank => "first sectors empty",
             Contents::Nonos => "NONOS installed",
             Contents::OtherGpt => "another system (GPT)",
             Contents::Mbr => "another system (MBR)",

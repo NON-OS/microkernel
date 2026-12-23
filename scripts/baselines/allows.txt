@@ -38,10 +38,6 @@ userland/capsule_driver_xhci/src/contexts/mod.rs:46
 userland/capsule_driver_xhci/src/controller/mod.rs:36
 userland/capsule_driver_xhci/src/dma/mod.rs:31
 userland/capsule_install/brand/src/type_set.rs:39
-userland/capsule_install/src/install/ui/full/steps.rs:26
-userland/capsule_install/src/install/ui/widgets/kv.rs:31
-userland/capsule_install/src/install/ui/widgets/progress.rs:26
-userland/capsule_install/src/install/ui/widgets/section.rs:28
 userland/capsule_linux_proofs/src/linux/file/lock/mod.rs:21
 userland/capsule_linux_proofs/src/linux/file/lock/mod.rs:26
 userland/capsule_linux_proofs/src/linux/net/sock/mod.rs:49

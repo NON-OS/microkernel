@@ -17,7 +17,9 @@
 //! The installer's proofs screen says what the kernel checked: a STARK proof
 //! only when one ran, Merkle paths alone on a development kernel.
 
-use crate::installer::full::proofs_subtitle::proofs_subtitle;
+#[path = "../../capsule_install/src/install/ui/proofs_subtitle.rs"]
+mod proofs_subtitle;
+use proofs_subtitle::proofs_subtitle;
 
 #[test]
 fn a_development_kernel_claims_no_stark() {
@@ -36,8 +38,14 @@ fn a_release_kernel_names_its_stark_proofs() {
 
 #[test]
 fn no_proof_and_no_report_claim_nothing() {
-    assert_eq!(proofs_subtitle(true, false, false), "What this boot checked. No STARK proof is on record.");
-    assert_eq!(proofs_subtitle(true, false, true), "What this boot checked. No STARK proof is on record.");
+    assert_eq!(
+        proofs_subtitle(true, false, false),
+        "What this boot checked. No STARK proof is on record."
+    );
+    assert_eq!(
+        proofs_subtitle(true, false, true),
+        "What this boot checked. No STARK proof is on record."
+    );
     for proof in [false, true] {
         for path in [false, true] {
             assert_eq!(
