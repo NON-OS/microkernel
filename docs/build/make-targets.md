@@ -23,7 +23,7 @@ make -n build
 |---|---|
 | `make build` | the kernel, every capsule, the userland and the loader, unsigned, then the receipt |
 | `make seal` | enroll, sign and pack the build into a bootable image, with the release keys |
-| `make image` | the image .nonos-config describes (make menu writes it), signed with the local development key |
+| `make image` | the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with the local development key and proved |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
 | `make full` | the full system, the development twin of the standard profile with every driver, sealed with throwaway keys |
 | `make test-image` | the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive |

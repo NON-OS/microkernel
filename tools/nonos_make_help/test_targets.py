@@ -50,7 +50,7 @@ def make(*args, path=None):
     if path is not None:
         env["PATH"] = path
     cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate",
-           f"NIX=echo {HANDED} nix", f"ROWS=echo {HANDED} rows", *args]
+           f"NIX=echo {HANDED} nix", f"ROWS=echo {HANDED} rows", f"OWN=echo {HANDED} own", *args]
     return subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
 
 
@@ -81,10 +81,26 @@ class Targets(unittest.TestCase):
                       "run make menu first", r.stdout)
         self.assertNotIn(HANDED, r.stdout)
 
-    def test_image_with_a_config_builds_it_through_the_from_config_lane(self):
+    def test_image_with_a_config_checks_builds_and_proves_it_in_that_order(self):
         r = make("image", f"NONOS_CONFIG_FILE={self.there}", path=self.path)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-from-config", r.stdout)
+        self.assertEqual([l for l in r.stdout.splitlines() if l.startswith(HANDED)],
+                         [f"{HANDED} own check --config {self.there}",
+                          f"{HANDED} make --no-print-directory nonos-mk-from-config",
+                          f"{HANDED} own prove --config {self.there}"])
+
+    def test_image_the_kernel_would_refuse_is_never_built(self):
+        refused = os.path.join(os.path.dirname(self.there), "refused")
+        with open(refused, "w") as f:
+            f.write("NONOS_PROFILE := custom\n"
+                    "NONOS_CUSTOM_FEATURES := microkernel-core,nonos-production,capsule-serial-debug,"
+                    "nonos-capsule-nsh-front\n")
+        r = make("image", f"NONOS_CONFIG_FILE={refused}", "OWN=python3 tools/nonos-own-image", path=self.path)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("make image: refused: nsh.front signs and attests through nsh.attest", r.stdout)
+        self.assertNotIn(HANDED, r.stdout)
+        r = make("image", f"NONOS_CONFIG_FILE={refused}", "OWN=false", path=self.path)
+        self.assertNotIn(HANDED, r.stdout, "a check that fails stops the build")
 
     def test_each_target_without_nix_names_it_and_stops(self):
         for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows"):

@@ -2,8 +2,8 @@
  {
   "name": "image-falls-through",
   "file": "mk/top/config.mk",
-  "old": "\t@$(NEED) image && $(MAKE)",
-  "new": "\t@$(NEED) image; $(MAKE)"
+  "old": "\t@$(NEED) image && $(OWN)",
+  "new": "\t@$(NEED) image; $(OWN)"
  },
  {
   "name": "image-asks-nothing",
@@ -94,5 +94,29 @@
   "file": "mk/top/dev.mk",
   "old": "$(ROWS) --out \"$(ROWS_OUT)\"",
   "new": "$(ROWS) --out target/rows"
+ },
+ {
+  "name": "image-unchecked",
+  "file": "mk/top/config.mk",
+  "old": "$(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE)",
+  "new": "$(MAKE)"
+ },
+ {
+  "name": "image-check-falls-through",
+  "file": "mk/top/config.mk",
+  "old": "$(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE)",
+  "new": "$(OWN) check --config $(NONOS_CONFIG_FILE); $(MAKE)"
+ },
+ {
+  "name": "image-unproved",
+  "file": "mk/top/config.mk",
+  "old": " && $(OWN) prove --config $(NONOS_CONFIG_FILE)\n",
+  "new": "\n"
+ },
+ {
+  "name": "image-proves-other-file",
+  "file": "mk/top/config.mk",
+  "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE)\n",
+  "new": "$(OWN) prove\n"
  }
 ]

@@ -31,8 +31,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 FILES = ("Makefile", "mk/top/dev.mk", "mk/top/boot.mk", "mk/top/config.mk", "mk/55-dark-features.mk",
-         "mk/56-nsh-release.mk", "tools/nonos-need")
-TREES = ("tools/nonos_need", "tools/nonos_make_help")
+         "mk/56-nsh-release.mk", "tools/nonos-need", "tools/nonos-own-image", "Cargo.toml")
+TREES = ("tools/nonos_need", "tools/nonos_make_help", "tools/nonos_own_image")
+# Read by the guard check of make image, never mutated.
+LINKED = ("src",)
 
 
 def suite(tree: Path) -> int:
@@ -54,6 +56,8 @@ class Mutants(unittest.TestCase):
                 shutil.copy2(ROOT / rel, tree / rel)
             for rel in TREES:
                 shutil.copytree(ROOT / rel, tree / rel, ignore=shutil.ignore_patterns("__pycache__"))
+            for rel in LINKED:
+                (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
             stale, survivors = [], []
             for m in MUTANTS:

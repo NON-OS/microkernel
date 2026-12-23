@@ -6105,6 +6105,19 @@ else
 fi
 unset rows_out
 
+# An image of your own: every compile_error! of the kernel is found with the
+# cfg of each mod on its way, a set of features the kernel refuses is refused
+# before make image builds, in the kernel's words, every profile of the tree
+# passes, and the mutant of each rule fails the suite (tools/nonos_own_image).
+if own_out="$( (cd tools && python3 -m unittest -q nonos_own_image.test_guards \
+    nonos_own_image.test_own nonos_own_image.test_mutants) 2>&1)"; then
+    note ok "make image refuses what the kernel would refuse, before building, and proves what it built (nonos_own_image)"
+else
+    tail -n 8 <<< "${own_out}" >&2
+    fail_with "nonos_own_image: a kernel guard is missed or misread, or the proof of make image is wrong"
+fi
+unset own_out
+
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then
     note ok "every tools/ test file runs in a lane (check_tool_suites)"
