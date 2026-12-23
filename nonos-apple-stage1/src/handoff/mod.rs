@@ -9,6 +9,8 @@
 mod boot_evidence;
 #[path = "../../../src/boot/handoff/types/constants.rs"]
 mod constants;
+#[path = "../../../src/boot/handoff/types/dma.rs"]
+mod dma;
 #[path = "../../../src/boot/handoff/types/firmware.rs"]
 mod firmware;
 #[path = "../../../src/boot/handoff/types/flag_names.rs"]
@@ -34,6 +36,7 @@ mod security;
 
 pub use boot_evidence::{MODULE_KIND_BOOT_ROOT_RECORD, MODULE_KIND_BOOT_TRAILER};
 pub use constants::{flags, pixel_format};
+pub use dma::{DmaHandoff, DmaMaster};
 pub use firmware::FirmwareHandoff;
 pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
