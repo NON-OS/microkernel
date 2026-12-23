@@ -11,7 +11,7 @@ objects compiled); clang, ld.lld and cc-test have not been linked yet.
 |---|---|
 | this page | the context, the image bound, the decision for starting what cc-test builds |
 | [start](0006-clang-lld-image-bound-start.md) | the form word, the kernel start made for a tool, its registry entry, its serial line, consent, the holders of LocalSign, and the tests |
-| [root](0006-clang-lld-image-bound-root.md) | the private root of a tool, the roots of its children and their number |
+| [root](0006-clang-lld-image-bound-root.md) | the private root of a tool, the roots of its children and their number; links inside a root are the [links](0006-clang-lld-image-bound-links.md) amendment, accepted with conditions |
 | [routes](0006-clang-lld-image-bound-routes.md) | the predicates, every other start route refused to a rooted caller, the tool mark, the mask, what each booted step records |
 | [rustc](0006-clang-lld-image-bound-rustc.md) | rustc and cargo: cargo, the rustc probes and the link in the process of rustc-test, which starts every build script itself; the go tool, proposed, is on the [go](0006-clang-lld-image-bound-go.md) page, and proc macros, accepted, on the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page |
 | [cargo](0006-clang-lld-image-bound-cargo.md) | the options weighed for cargo, and every process cargo and rustc start, each routed or refused |
