@@ -153,6 +153,17 @@ pub fn done(i: usize) {
     }
 }
 
+/// What the running check waits for, in the place of its value.
+pub fn waiting(what: &[u8]) {
+    let mut live = LIVE.lock();
+    if let Some(l) = live.ledger.lines.iter_mut().find(|l| l.status == Status::Running) {
+        l.value = Text::new().push(what);
+        if live.started {
+            view::draw(&live.ledger);
+        }
+    }
+}
+
 /// The value line `i` found, shown when it passes.
 pub fn note(i: usize, value: Text) {
     if let Some(l) = LIVE.lock().ledger.lines.get_mut(i) {

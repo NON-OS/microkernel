@@ -43,5 +43,77 @@
   "test": "entropy_seed",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-later-never-asked-again",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "if !later || !pause(ms) {",
+  "new": "if !later || ms > 0 {",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-lockout-asked-again",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "0x920 | 0x922",
+  "new": "0x920 | 0x921 | 0x922",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-nv-rate-stands",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "0x90A | 0x920 |",
+  "new": "0x90A |",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-old-answer-kept",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "        resp.fill(0);\n",
+  "new": "",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-short-answer-read",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "let later = n >= 10 && ",
+  "new": "let later = ",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-pause-dropped",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": " || !pause(ms)",
+  "new": "",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-wait-of-a-boot-unbounded",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": ".filter(|total| *total <= BOOT_WAIT_MS)",
+  "new": "",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "tpm-refused-wait-asked-again",
+  "file": "nonos-bootloader/src/security/tpm_nv/submit.rs",
+  "old": "if !later || !pause(ms) {",
+  "new": "let _ = pause(ms);\n        if !later {",
+  "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
  }
 ]
