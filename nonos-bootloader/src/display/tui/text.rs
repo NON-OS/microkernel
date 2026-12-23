@@ -317,6 +317,9 @@ pub fn refusal(out: &mut impl Sink, r: &Refusal<'_>) {
     }
 }
 
+/// The column of the reason a row of kernel setup is locked.
+const LOCK: usize = 51;
+
 /// Kernel setup: the sections, the rows of the one the cursor is in, and the
 /// help of the row under it.
 pub fn setup(out: &mut impl Sink, src: &impl Source, at: &Cursor) {
@@ -330,12 +333,17 @@ pub fn setup(out: &mut impl Sink, src: &impl Source, at: &Cursor) {
     for r in 0..src.rows(at.section) {
         let row = src.row(at.section, r);
         let mut l = Line::new();
-        l.push(if r == at.row { b" > " } else { b"   " }).push(row.name).pad(34).push(row.value);
+        l.push(if r == at.row { b" > " } else { b"   " }).push(row.name).pad(27).push(row.value);
         if row.changed {
             l.push(b" *");
         }
         if let Some(why) = row.lock {
-            l.pad(52).push(b"locked: ").push(why);
+            /* Beside the value where there is room, else on a line of its own. */
+            if l.0.len() >= LOCK || LOCK + 8 + why.len() > WIDTH {
+                l.emit(out);
+                l = Line::new();
+            }
+            l.pad(LOCK).push(b"locked: ").push(why);
         }
         l.emit(out);
     }

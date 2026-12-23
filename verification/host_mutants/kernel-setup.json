@@ -558,5 +558,13 @@
   "new": "",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::seal"
+ },
+ {
+  "name": "locked-reason-against-its-value",
+  "file": "nonos-bootloader/src/display/tui/text.rs",
+  "old": "if l.0.len() >= LOCK || LOCK + 8 + why.len() > WIDTH {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "tui_tests::setup"
  }
 ]
