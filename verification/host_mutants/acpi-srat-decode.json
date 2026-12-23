@@ -1,0 +1,128 @@
+[
+  {
+    "name": "srat-apic-domain-high-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "u32::from(e[2]) | u32::from_le_bytes([0, e[9], e[10], e[11]])",
+    "new": "u32::from(e[2])",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-apic-disabled-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "(0, 16..) if on(4) =>",
+    "new": "(0, 16..) =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-apic-short-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "(0, 16..) if on(4)",
+    "new": "(0, 15..) if on(4)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-memory-hotplug-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "flags & 2 != 0, flags & 4 != 0",
+    "new": "flags & 1 != 0, flags & 4 != 0",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-memory-nvm-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "flags & 2 != 0, flags & 4 != 0",
+    "new": "flags & 2 != 0, flags & 8 != 0",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-memory-base-high-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "u64::from(u32_at(e, at)) | u64::from(u32_at(e, at + 4)) << 32",
+    "new": "u64::from(u32_at(e, at))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-x2apic-id-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "SratEntry::Apic { apic_id: u32_at(e, 8), domain: u32_at(e, 4) }",
+    "new": "SratEntry::Apic { apic_id: u32_at(e, 4), domain: u32_at(e, 4) }",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-x2apic-disabled-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "(2, 24..) if on(12) =>",
+    "new": "(2, 24..) =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-gicc-uid-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "SratEntry::Gicc { uid: u32_at(e, 6), domain",
+    "new": "SratEntry::Gicc { uid: u32_at(e, 2), domain",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-initiator-disabled-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "(5, 32..) if on(24) =>",
+    "new": "(5, 32..) =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-initiator-domain-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "SratEntry::Initiator { domain: u32_at(e, 4),",
+    "new": "SratEntry::Initiator { domain: u32_at(e, 2),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-handle-pci-bus-devfn-swapped",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "e[8], e[9]]), e[10], e[11]);",
+    "new": "e[8], e[9]]), e[11], e[10]);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-handle-acpi-uid-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "uid: u32_at(e, 16) }",
+    "new": "uid: u32_at(e, 12) }",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-handle-unknown-type-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "        _ => None,\n    }\n}",
+    "new": "        _ => Some(Handle::Pci { segment, bus, devfn }),\n    }\n}",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
