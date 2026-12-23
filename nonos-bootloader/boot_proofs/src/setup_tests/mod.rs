@@ -48,6 +48,7 @@ pub fn laptop() -> Machine {
         installing: false,
         emulation: false,
         meets_hardened: true,
+        floor: true,
         iommu: true,
         from_usb: false,
         starts_cores: true,

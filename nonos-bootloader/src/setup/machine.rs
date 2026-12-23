@@ -54,6 +54,8 @@ pub struct Machine {
     pub emulation: bool,
     /// Secure Boot, its keys and a TPM that measures are all there.
     pub meets_hardened: bool,
+    /// The TPM keeps the rollback floor, which every Hardened start needs.
+    pub floor: bool,
     /// The firmware lists an IOMMU.
     pub iommu: bool,
     pub from_usb: bool,
@@ -97,6 +99,9 @@ impl Machine {
             /* Offered only where it would start; one already kept can go. */
             rec::POLICY if v[rec::POLICY] == 0 && !(self.meets_hardened && self.iommu) => {
                 at(0, b"Hardened needs Secure Boot, a TPM and an IOMMU")
+            }
+            rec::POLICY if v[rec::POLICY] == 0 && !self.floor => {
+                at(0, b"Hardened needs the rollback floor kept in the TPM")
             }
             DMA if self.hardened_floor() || self.raised || v[rec::POLICY] == 1 => {
                 at(0, b"Hardened never turns it off")
