@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::dock_hooks;
-use crate::state::wm_notice::{decode_wm_notice, WmEvent};
+use crate::state::wm_notice::{decode_wm_notice, place_of, WmEvent};
 use crate::state::{app_of_window, focus_moved, Context, LAUNCHER_APPS, TOAST_WINDOW_ID};
 use nonos_app_skeleton::log_line::say;
 
@@ -37,13 +37,14 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
     match notice.event {
         WmEvent::FullScreen(on) => {
             dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, on);
+            let label = label_of(ctx, owner_pid, window_id);
+            let _ = say(&super::window_line::full_screen(label, owner_pid, window_id, on));
             return true;
         }
         WmEvent::Closed => {
             dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, false);
             // Named before the track below forgets the window.
-            let app = app_of_window(&ctx.taskbar, owner_pid, window_id);
-            let label = app.and_then(|i| LAUNCHER_APPS.get(i)).map(|a| a.label);
+            let label = label_of(ctx, owner_pid, window_id);
             let _ = say(&super::close_line::closed(label, owner_pid, window_id));
         }
         WmEvent::Focused => {
@@ -65,5 +66,18 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
     // z, so what is drawn on top and what a press there reaches stay one.
     let opened = notice.event == WmEvent::Opened;
     super::wm_notify_track::track(ctx, owner_pid, window_id, opened);
+    if opened {
+        // Named once the track above knows the window.
+        let label = label_of(ctx, owner_pid, window_id);
+        let at = place_of(buf).unwrap_or((0, 0));
+        let _ = say(&super::window_line::opened(label, owner_pid, window_id, at));
+    }
     true
+}
+
+/// The launcher's label for `pid`'s window `window_id`, if the shell saw it
+/// open.
+fn label_of(ctx: &Context, owner_pid: u32, window_id: u32) -> Option<&'static [u8]> {
+    let app = app_of_window(&ctx.taskbar, owner_pid, window_id);
+    app.and_then(|i| LAUNCHER_APPS.get(i)).map(|a| a.label)
 }
