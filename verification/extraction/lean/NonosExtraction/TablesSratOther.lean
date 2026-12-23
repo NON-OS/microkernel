@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_tables_srat_other
 
 /-- [nonos_x_tables_srat_other::srat_other::SratGiccAffinity]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 19:0-26:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 23:0-30:1
     Visibility: public -/
 structure srat_other.SratGiccAffinity where
   entry_type : Std.U8
@@ -26,13 +26,13 @@ structure srat_other.SratGiccAffinity where
   clock_domain : Std.U32
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGiccAffinity}::ENABLED]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 29:4-29:36
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 33:4-33:36
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_other.SratGiccAffinity.ENABLED : Result Std.U32 := 1#u32 <<< 0#i32
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGiccAffinity}::is_enabled]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 30:4-32:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 34:4-36:5
     Visibility: public -/
 def srat_other.SratGiccAffinity.is_enabled
   (self : srat_other.SratGiccAffinity) : Result Bool := do
@@ -41,7 +41,7 @@ def srat_other.SratGiccAffinity.is_enabled
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 37:0-46:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 41:0-50:1
     Visibility: public -/
 structure srat_other.SratGenericInitiatorAffinity where
   entry_type : Std.U8
@@ -54,26 +54,26 @@ structure srat_other.SratGenericInitiatorAffinity where
   reserved2 : Std.U32
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::ENABLED]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 49:4-49:36
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 53:4-53:36
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_other.SratGenericInitiatorAffinity.ENABLED : Result Std.U32 :=
   1#u32 <<< 0#i32
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::HANDLE_TYPE_ACPI]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 50:4-50:39
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 54:4-54:39
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_other.SratGenericInitiatorAffinity.HANDLE_TYPE_ACPI : Std.U8 := 0#u8
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::HANDLE_TYPE_PCI]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 51:4-51:38
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 55:4-55:38
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_other.SratGenericInitiatorAffinity.HANDLE_TYPE_PCI : Std.U8 := 1#u8
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::is_enabled]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 53:4-55:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 57:4-59:5
     Visibility: public -/
 def srat_other.SratGenericInitiatorAffinity.is_enabled
   (self : srat_other.SratGenericInitiatorAffinity) : Result Bool := do
@@ -82,7 +82,7 @@ def srat_other.SratGenericInitiatorAffinity.is_enabled
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::is_acpi_device]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 56:4-58:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 60:4-62:5
     Visibility: public -/
 def srat_other.SratGenericInitiatorAffinity.is_acpi_device
   (self : srat_other.SratGenericInitiatorAffinity) : Result Bool := do
@@ -90,7 +90,7 @@ def srat_other.SratGenericInitiatorAffinity.is_acpi_device
     srat_other.SratGenericInitiatorAffinity.HANDLE_TYPE_ACPI)
 
 /-- [nonos_x_tables_srat_other::srat_other::{nonos_x_tables_srat_other::srat_other::SratGenericInitiatorAffinity}::is_pci_device]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 59:4-61:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_other.rs', lines 63:4-65:5
     Visibility: public -/
 def srat_other.SratGenericInitiatorAffinity.is_pci_device
   (self : srat_other.SratGenericInitiatorAffinity) : Result Bool := do
