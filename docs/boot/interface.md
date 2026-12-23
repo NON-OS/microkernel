@@ -39,7 +39,7 @@ The mark fills clockwise from the top as checks pass, one part for each of the f
 
 ## A refusal
 
-The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:127`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L127 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:174`](../../nonos-bootloader/src/display/tui/model.rs#L174 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
+The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:127`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L127 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:184`](../../nonos-bootloader/src/display/tui/model.rs#L184 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
 
 ## Kernel setup
 
@@ -69,8 +69,8 @@ A missing serial port costs nothing, and a stuck one a bounded wait once ([`nono
 
 `cargo test` in `nonos-bootloader/boot_proofs` mounts the drawing from its source and holds:
 
-- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:448`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L448 "every_shot_is_the_golden_one"));
-- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:633`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L633 "nothing_is_lit_before_its_check_has_passed"));
+- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:461`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L461 "every_shot_is_the_golden_one"));
+- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:646`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L646 "nothing_is_lit_before_its_check_has_passed"));
 - that text stays on the display, apart, and readable over the picture, for every refusal at nine sizes;
 - that damaged pictures decode to nothing; the fuzz target `nxa_decode` feeds it more.
 
