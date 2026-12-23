@@ -26,7 +26,7 @@ macro_rules! src {
 }
 
 /// The files whose every line runs past the stop alone.
-const PAST_THE_STOP: [(&str, &str); 12] = [
+const PAST_THE_STOP: [(&str, &str); 13] = [
     src!("security/hardening/memory_sanitization/shutdown_wipe.rs"),
     src!("security/hardening/memory_sanitization/wipe_order.rs"),
     src!("security/hardening/memory_sanitization/kernel_stacks.rs"),
@@ -39,6 +39,7 @@ const PAST_THE_STOP: [(&str, &str); 12] = [
     src!("crypto/application/vault/zeroize.rs"),
     src!("sys/policy/hostname/wipe.rs"),
     src!("arch/power/enter.rs"),
+    src!("arch/power/stranded.rs"),
 ];
 
 #[test]

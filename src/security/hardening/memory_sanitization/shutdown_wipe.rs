@@ -20,16 +20,19 @@ use super::api::sanitize_process_memory;
 use super::erase::erase_seeded;
 use super::kernel_stacks::wipe_kernel_stacks;
 use super::wipe_order::{wipe, Parts};
+use crate::arch::power::Wiped;
 
 /// The power-off wipe, by the last CPU running, interrupts masked.
 /// `others_halted` is whether every other CPU said it halted: only then are
 /// the kernel stacks zeroed and the locks the walks need taken over.
 ///
-/// True when no part was skipped; each part that was is said.
 /// Nothing here logs, allocates or frees: the logger and the heap may be held
 /// by a CPU that halted, and a wait on either would never end.
-pub(crate) fn zerostate_shutdown_wipe(others_halted: bool) -> bool {
-    wipe(&mut Machine, others_halted)
+pub(crate) fn zerostate_shutdown_wipe(others_halted: bool) -> Wiped {
+    match wipe(&mut Machine, others_halted) {
+        true => Wiped::Whole,
+        false => Wiped::Partly,
+    }
 }
 
 struct Machine;

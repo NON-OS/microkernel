@@ -18,6 +18,7 @@
 //! keys and everything after them wiped, then the hand-off; and one line at
 //! each point a silent machine could have stopped at.
 
+use super::last_words::Wiped;
 use super::machine::{run, Rig};
 
 const HALTED: &str = "[ZS] every other cpu has halted: wiping memory";
@@ -49,14 +50,14 @@ fn whole(stop: &[&str]) -> Vec<String> {
 fn flush_then_stop_then_keys_then_the_rest_then_s5() {
     let out = run(Rig::default());
     assert_eq!(out.steps, whole(&["alone", HALTED]));
-    assert!(out.whole);
+    assert_eq!(out.wiped, Wiped::Whole);
 }
 
 #[test]
 fn a_cpu_that_misses_the_stop_is_halted_by_nmi_and_nothing_is_skipped() {
     let out = run(Rig { halts_after: 1, fails: None });
     assert_eq!(out.steps, whole(&["nmi", "halted?", "alone", HALTED]));
-    assert!(out.whole);
+    assert_eq!(out.wiped, Wiped::Whole);
 }
 
 #[test]
@@ -67,6 +68,6 @@ fn a_cpu_that_never_halts_leaves_no_lock_taken_over_and_still_ends_in_s5() {
     assert!(!has("ranges") && !has("stacks") && !has("spaces") && has("spaces, tried"));
     assert!(has(NOT_HALTED) && !has(HALTED));
     assert_eq!(out.steps.iter().filter(|s| *s == "halted?").count(), 2, "asked without end");
-    assert!(!out.whole);
+    assert_eq!(out.wiped, Wiped::Partly);
     assert_eq!(out.steps[out.steps.len() - 3..], [WIPED, HANDING_OVER, "S5"]);
 }

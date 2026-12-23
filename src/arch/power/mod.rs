@@ -22,8 +22,11 @@
 
 mod enter;
 mod kind;
+mod last_words;
 mod prepared;
+mod stranded;
 
 pub(crate) use enter::enter;
 pub(crate) use kind::PowerOff;
+pub(crate) use last_words::Wiped;
 pub(crate) use prepared::{prepare, prepare_waiting, Prepared};

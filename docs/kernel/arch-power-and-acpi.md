@@ -4,30 +4,34 @@ How `src/arch/power` hands the machine to the firmware to shut down or reboot, a
 
 ## Leaving the machine
 
-`src/arch/power` puts ACPI and PSCI behind one call and is crate-private: `security::zerostate` is its only caller, so the wipe cannot be skipped by reaching past it to the firmware ([`src/arch/power/mod.rs:17-21`](../../src/arch/power/mod.rs#L17-L21 "security::zerostate")). It exports `enter`, `PowerOff`, `prepare` and `enter_prepared` ([`src/arch/power/mod.rs:27-29`](../../src/arch/power/mod.rs#L27-L29 "enter_prepared")).
+`src/arch/power` puts ACPI and PSCI behind one call and is crate-private: `security::zerostate` is its only caller, so the wipe cannot be skipped by reaching past it to the firmware ([`src/arch/power/mod.rs:17-21`](../../src/arch/power/mod.rs#L17-L21 "security::zerostate")). It exports `enter`, `PowerOff`, `Prepared`, `prepare`, `prepare_waiting` and `enter_prepared` ([`src/arch/power/mod.rs:32`](../../src/arch/power/mod.rs#L32 "prepare_waiting")).
 
 `PowerOff` has two values, `Shutdown` and `Reboot` ([`src/arch/power/kind.rs:24-30`](../../src/arch/power/kind.rs#L24-L30 "PowerOff")). Both get the same treatment on the way out, since a warm reset keeps DRAM powered and its rows readable ([`src/arch/power/kind.rs:21-23`](../../src/arch/power/kind.rs#L21-L23 "warm reset")). The shutdown and reboot calls pass one of them ([`src/syscall/dispatch/router/admin/shutdown.rs:29`](../../src/syscall/dispatch/router/admin/shutdown.rs#L29 "PowerOff::Shutdown"), [`src/syscall/dispatch/router/admin/reboot.rs:30`](../../src/syscall/dispatch/router/admin/reboot.rs#L30 "PowerOff::Reboot")), and so does the ACPI event path for a power-off ([`src/syscall/microkernel/acpi/event_act.rs:50`](../../src/syscall/microkernel/acpi/event_act.rs#L50 "PowerOff::Shutdown")).
 
 ## `enter`
 
-`enter(off)` never returns. A power routine that could return would leave a path that runs on after the machine was meant to be gone, so where the firmware call fails the CPU is parked instead ([`src/arch/power/enter.rs:22-29`](../../src/arch/power/enter.rs#L22-L29 "enter")).
+`enter(off, way, wiped)` never returns. A power routine that could return would leave a path that runs on after the machine was meant to be gone, so where the firmware call fails the CPU is parked instead ([`src/arch/power/enter.rs:45`](../../src/arch/power/enter.rs#L45 "enter")). It leaves from `way`, the soft-off values and the FADT read before the other CPUs stopped (`prepare_waiting`, below), and takes no lock. `wiped` says how much the finished wipe reached.
+
+A machine that would not power off ends in `stranded` ([`src/arch/power/stranded.rs:27-36`](../../src/arch/power/stranded.rs#L27-L36 "stranded")). It leaves on serial why it is still on, `[POWER] the firmware did not enter S5; this CPU is parked`, `[POWER] the ACPI tables gave no way into S5, or could not be read; this CPU is parked`, or `[POWER] PSCI did not power the machine off; this CPU is parked`; then, on serial and on the screen, `It is safe to switch off now.` with how far the wipe went ([`src/arch/power/last_words.rs:33`](../../src/arch/power/last_words.rs#L33 "SAFE")). Only a finished wipe makes the value those words come from, so nothing says so before.
 
 | Architecture | `Shutdown` | `Reboot` |
 |---|---|---|
-| x86_64 | ACPI `shutdown`, then `halt_loop` ([`src/arch/power/enter.rs:33-35`](../../src/arch/power/enter.rs#L33-L35 "shutdown"), [`src/arch/power/enter.rs:40`](../../src/arch/power/enter.rs#L40 "halt_loop")) | ACPI `reboot`, then `halt_loop` ([`src/arch/power/enter.rs:36-38`](../../src/arch/power/enter.rs#L36-L38 "reboot")) |
-| aarch64 | PSCI `system_off` ([`src/arch/power/enter.rs:45`](../../src/arch/power/enter.rs#L45 "system_off")) | the Apple watchdog restart, then PSCI `system_reset` for a machine without one or when it does not restart ([`src/arch/power/enter.rs:46-51`](../../src/arch/power/enter.rs#L46-L51 "system_reset")) |
-| other | `halt_loop` ([`src/arch/power/enter.rs:54-58`](../../src/arch/power/enter.rs#L54-L58 "halt_loop")) | `halt_loop` |
+| x86_64 | ACPI `shutdown_prepared`, then `stranded` ([`src/arch/power/enter.rs:53`](../../src/arch/power/enter.rs#L53 "shutdown_prepared")) | ACPI `reboot_from` the FADT read ahead: every reset register, a line on serial when none restarted the machine, then a triple fault ([`src/arch/power/enter.rs:58`](../../src/arch/power/enter.rs#L58 "reboot_from")) |
+| aarch64 | PSCI `system_off`, then `stranded` ([`src/arch/power/enter.rs:66`](../../src/arch/power/enter.rs#L66 "system_off")) | the Apple watchdog restart, then PSCI `system_reset` for a machine without one or when it does not restart ([`src/arch/power/enter.rs:73`](../../src/arch/power/enter.rs#L73 "system_reset")) |
+| other | `stranded` | `stranded` |
 
-The zero state terminate path calls `enter` last, after the leave phase, the stop of the other CPUs and the shutdown wipe ([`src/security/zerostate/terminate.rs:60-76`](../../src/security/zerostate/terminate.rs#L60-L76 "zerostate_shutdown_wipe")).
+The zero state terminate path ends the machine in one order ([`src/security/zerostate/end_order.rs:49-76`](../../src/security/zerostate/end_order.rs#L49-L76 "end")): the leave phase, the way off read with `prepare_waiting`, interrupts masked, the stop of the other CPUs, the wipe, then `enter`. It prints one line after the stop, one after the wipe and one before the hand-off, so a machine that stays on shows how far it got.
 
-## The prepared soft-off of the panic path
+A CPU stops at any instruction and may hold a lock for good, so past the stop no lock is waited for without end. While another CPU may still run a held lock is given up on after a bound, and what needed it is said as skipped; once every other CPU has reported itself halted the lock is taken from its holder ([`src/smp/stop_phase.rs:76`](../../src/smp/stop_phase.rs#L76 "lock")).
 
-The panic path wipes the heap before it powers off and may take no lock once the wipe has begun, so it reads what soft-off needs first ([`src/arch/power/prepared.rs:17-21`](../../src/arch/power/prepared.rs#L17-L21 "panic path")).
+## The way off read ahead
 
-- `prepare` tries the lock of the ACPI tables without waiting. On x86_64 it reads the soft-off data through `prepare_shutdown`; a panic raised while the lock is held gets no soft-off, and the machine is wiped and halted instead ([`src/arch/power/prepared.rs:29-39`](../../src/arch/power/prepared.rs#L29-L39 "try_with_data")).
-- `enter_prepared` powers off from that data with no lock, no allocation and no log. x86_64 calls `shutdown_prepared` when there is data and then halts; aarch64 calls PSCI `system_off`; other targets halt ([`src/arch/power/prepared.rs:41-61`](../../src/arch/power/prepared.rs#L41-L61 "enter_prepared")).
+Both ways out read what soft-off and a reset need before the other CPUs stop and the wipe begins, and leave from it with no lock taken ([`src/arch/power/prepared.rs:17-21`](../../src/arch/power/prepared.rs#L17-L21 "panic path")).
 
-`panic_wipe_and_off` calls `prepare` first and `enter_prepared` last ([`src/security/zerostate/panic_wipe.rs:48-49`](../../src/security/zerostate/panic_wipe.rs#L48-L49 "prepare"), [`src/security/zerostate/panic_wipe.rs:76`](../../src/security/zerostate/panic_wipe.rs#L76 "enter_prepared")).
+- `prepare`, for the panic path, tries the lock of the ACPI tables without waiting. On x86_64 it reads the soft-off data through `prepare_shutdown`, and the FADT; a panic raised while the lock is held gets no soft-off, and the machine is wiped and halted instead ([`src/arch/power/prepared.rs:31-43`](../../src/arch/power/prepared.rs#L31-L43 "try_with_data")).
+- `prepare_waiting`, for an ordinary power-off or restart, reads the same while the other CPUs still run, waiting for the lock ([`src/arch/power/prepared.rs:45-56`](../../src/arch/power/prepared.rs#L45-L56 "with_data")).
+
+`panic_wipe_and_off` calls `prepare` before it wipes and `enter` last ([`src/security/zerostate/panic_wipe.rs:53`](../../src/security/zerostate/panic_wipe.rs#L53 "prepare"), [`src/security/zerostate/panic_wipe.rs:89`](../../src/security/zerostate/panic_wipe.rs#L89 "enter")).
 
 ## ACPI capsule calls on every target
 

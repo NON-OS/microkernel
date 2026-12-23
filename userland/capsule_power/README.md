@@ -10,8 +10,10 @@ enters ACPI S5 with the SLP_TYPa/b read from the constant `\_S5`
 package in the DSDT or an SSDT (PM1a/PM1b control, or the sleep control
 register on hardware-reduced platforms). A firmware whose `\_S5` is not
 a constant package (it would need an AML interpreter to evaluate) or has
-no PM1 control block cannot be powered off; the kernel then parks the
-CPU. The page is
+no PM1 control block cannot be powered off; the kernel then says so on
+serial (`[POWER] the firmware did not enter S5`), says on serial and on the
+screen that it is safe to switch off, once the wipe has finished, and parks
+the CPU. The page is
 [System apps and services](../../docs/using/apps.md).
 
 The kernel spawns it before the drivers (`src/userspace/capsule_power`,
@@ -30,8 +32,12 @@ capsule_power -> mk_admin_reboot / mk_admin_shutdown
 kernel admin_ops dispatcher
     |
     v
-arch::x86_64::acpi::power_reboot::reboot()  (ACPI, 8042, ACPI, 8042, 0xCF9, triple fault)
-arch::x86_64::acpi::power_sleep::shutdown() (S5 from the \_S5 package)
+security::zerostate::terminate()  (leave, stop, wipe)
+    |
+    v
+arch::power::enter()
+    reboot_from()       (ACPI, 8042, ACPI, 8042, 0xCF9, triple fault)
+    shutdown_prepared() (S5 from the \_S5 package)
 ```
 
 ## Microkernel contract
@@ -47,9 +53,11 @@ arch::x86_64::acpi::power_sleep::shutdown() (S5 from the \_S5 package)
   kernel takes its SLP_TYP values. On a laptop whose `\_S5` is a method,
   which the constant reader of the kernel cannot read, this is what lets it
   power off. When `capsule_acpi` is not running the call times out and the
-  the values of constant reader stand.
+  values of the constant reader stand.
 - `AdminShutdown` syscall invokes the kernel shutdown path. It does not
-  return: the machine powers off, or parks when S5 is unavailable.
+  return: the machine powers off, or parks when S5 is unavailable, with
+  that line on serial. A disk driver absent, stuck or dying costs at most
+  its own budget of the leave phase, then the way out goes on.
 - `MkTimeMillis` reads the wall clock to track last-request timestamps.
 
 ## Interface contract

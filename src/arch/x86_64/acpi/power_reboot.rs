@@ -27,14 +27,17 @@ use super::parser;
 /// port 0xCF9, then a triple fault, in Linux `reboot=acpi` order with its
 /// delays (see `hw::reset`). Never returns.
 pub fn reboot() -> AcpiResult<()> {
-    reboot_from(parser::with_data(|d| d.fadt).flatten())
+    reboot_from(parser::with_data(|d| d.fadt).flatten(), || {})
 }
 
 /// `reboot` from a FADT read earlier: no lock is taken, for a caller whose
-/// other CPUs are stopped and may hold the tables' lock.
-pub fn reboot_from(fadt: Option<FadtInfo>) -> ! {
+/// other CPUs are stopped and may hold the tables' lock. `refused` runs once
+/// every reset register has been tried and the machine is still on, before
+/// the triple fault, which no code follows.
+pub fn reboot_from(fadt: Option<FadtInfo>, refused: impl FnOnce()) -> ! {
     crate::arch::x86_64::interrupt::cli();
     reset_sequence(&mut PortBus, fadt.as_ref());
+    refused();
     // SAFETY: loading a zero-limit IDT and raising #BP makes the CPU fail to
     // deliver the exception, then the double fault, and shut down, which
     // the chipset turns into a reset. Nothing runs after this.

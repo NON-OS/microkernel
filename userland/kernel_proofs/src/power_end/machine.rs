@@ -19,6 +19,7 @@
 //! of the wipe can fail.
 
 use super::end_order::{end, Machine};
+use super::last_words::Wiped;
 use super::wipe_order::wipe;
 
 #[derive(Clone, Copy, Default)]
@@ -31,8 +32,7 @@ pub struct Rig {
 
 pub struct Run {
     pub steps: Vec<String>,
-    /// Whether the wipe skipped nothing.
-    pub whole: bool,
+    pub wiped: Wiped,
 }
 
 pub(super) struct Host {
@@ -55,14 +55,14 @@ impl Host {
 /// The boot ended on `rig`.
 pub fn run(rig: Rig) -> Run {
     let mut host = Host { rig, asked: 0, steps: Vec::new() };
-    let whole = end(&mut host);
-    Run { steps: host.steps, whole }
+    let wiped = end(&mut host);
+    Run { steps: host.steps, wiped }
 }
 
 impl Machine for Host {
     type Way = &'static str;
-    type Wiped = bool;
-    type Gone = bool;
+    type Wiped = Wiped;
+    type Gone = Wiped;
 
     fn leave(&mut self) {
         self.did("flush");
@@ -91,13 +91,17 @@ impl Machine for Host {
     fn all_halted(&mut self) {
         self.did("alone");
     }
-    fn wipe(&mut self, halted: bool) -> bool {
-        wipe(self, halted)
+    fn wipe(&mut self, halted: bool) -> Wiped {
+        if wipe(self, halted) {
+            Wiped::Whole
+        } else {
+            Wiped::Partly
+        }
     }
-    fn enter(&mut self, way: &'static str, whole: bool) -> bool {
+    fn enter(&mut self, way: &'static str, wiped: Wiped) -> Wiped {
         assert_eq!(way, "the way read");
         self.did("S5");
-        whole
+        wiped
     }
     fn say(&mut self, line: &'static [u8]) {
         self.did(std::str::from_utf8(line).unwrap());

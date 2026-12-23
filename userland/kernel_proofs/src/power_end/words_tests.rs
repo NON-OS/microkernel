@@ -14,9 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which CPUs a shootdown round no longer waits for.
+//! What a machine that stayed on says: that it is safe to switch off, and
+//! how far the wipe went, never more than it did. And which CPUs a shootdown
+//! round no longer waits for.
 
 use super::cpu::types::CpuState;
+use super::last_words::{Wiped, SAFE};
+
+#[test]
+fn the_last_words_claim_no_more_than_the_wipe_did() {
+    assert_eq!(SAFE, b"It is safe to switch off now.");
+    let words = |w: Wiped| std::str::from_utf8(w.words()).unwrap();
+    assert!(words(Wiped::Whole).starts_with("Memory is wiped, "));
+    assert!(words(Wiped::Partly).contains("except for the parts the serial log names"));
+    assert!(words(Wiped::HeapOnly).ends_with("the memory of programs is not."));
+}
 
 #[test]
 fn a_round_waits_for_every_cpu_but_one_that_never_runs_again() {
