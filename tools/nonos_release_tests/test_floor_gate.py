@@ -118,6 +118,32 @@ class ReleaseFloorGate(unittest.TestCase):
         self.assertIn(f"qemu-ovmf-x86_64 installed: no valid NV_Increment approval for PCR 4 {INSTALLED.hex()}", why)
         self.assertNotIn("qemu-ovmf-x86_64 stick", why)
 
+    def test_start_entries_are_asked_for_and_replace_no_declared_path(self):
+        plain = floor.approvals(signer(self.release), [STICK, INSTALLED])
+        self.assertEqual(len(plain), 8 + 6 * 100, "none unless asked for")
+        both = floor.approvals(signer(self.release), [STICK, INSTALLED], starts=True)
+        self.assertEqual(len(both), 8 + 9 * 100)
+        self.place(both)
+        floor_gate.require(self.esp, True, self.paths, self.key)
+        self.place(floor.approvals(signer(self.release), [STICK], starts=True))
+        self.assertIn("qemu-ovmf-x86_64 installed: no valid NV_Increment", self.refused())
+
+    def test_an_entry_nobody_declared_is_refused(self):
+        sign, other = signer(self.release), bytes([7]) * 32
+        for starts in (False, True):
+            self.place(floor.approvals(sign, [STICK, INSTALLED, other], starts=starts))
+            self.assertIn("entry 6: NV_Increment for no declared boot path and no start", self.refused())
+        # A start approval under the command of another is none.
+        good = floor.approvals(sign, [STICK, INSTALLED])
+        policy = floor.start(floor.TPM_CC_NV_WRITE_LOCK)
+        self.place(good + floor.entry(floor.TPM_CC_NV_WRITE, policy, *sign(floor.a_hash(policy))))
+        self.assertIn("entry 6: NV_Write for no declared", self.refused())
+
+    def test_the_start_policies_are_the_ones_the_loader_asks(self):
+        # The same values stand in boot_proofs, floor_start_tests.rs.
+        self.assertEqual([floor.start(cc)[:8].hex() for cc in floor.COMMANDS],
+                         ["0cdb3e65693b6a8a", "b7afecee9bf7bcbd", "db98cee123fbe8ce"])
+
     def test_a_complete_file_the_release_key_signed_is_accepted(self):
         self.place(floor.approvals(signer(self.release), [STICK, INSTALLED]))
         self.assertEqual(floor_gate.problems(self.esp, self.paths, self.key), [])

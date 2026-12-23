@@ -25,7 +25,7 @@ pub mod rollback;
 pub mod rollback_rule;
 
 use crate::handoff::types::rollback::{rollback_module, HeldTo, RollbackRecord};
-use crate::security::anti_rollback::floor_rule;
+use crate::security::anti_rollback::{disk_alone, floor_rule};
 use held::held_to;
 use rollback_rule::{read, RollbackFacts};
 
@@ -45,10 +45,11 @@ fn the_floor_and_its_place_reach_the_kernel() {
         (Some(4), Some(6), 6, 2),
         (Some(7), Some(6), 7, 2),
         (Some(0), None, 0, 2),
+        (Some(0), Some(6), 6, 1),
         (None, Some(6), 6, 1),
         (None, None, 0, 0),
     ] {
-        let held = held_to(floor_rule(tpm, shadow, false));
+        let held = held_to(floor_rule(tpm, shadow, false), disk_alone(tpm, shadow));
         let got = read_back(RollbackRecord::new(9, held, 3, Some(true)));
         let want = RollbackFacts { index: 9, floor, state, scheme: 3, key_class: 1 };
         assert_eq!(got, want, "{tpm:?} {shadow:?}");
@@ -57,7 +58,7 @@ fn the_floor_and_its_place_reach_the_kernel() {
 
 #[test]
 fn a_profile_that_refuses_reports_no_floor() {
-    assert_eq!(held_to(floor_rule(None, Some(6), true)), HeldTo::default());
+    assert_eq!(held_to(floor_rule(None, Some(6), true), true), HeldTo::default());
     assert_eq!(HeldTo::default(), HeldTo { floor: 0, state: 0 });
 }
 

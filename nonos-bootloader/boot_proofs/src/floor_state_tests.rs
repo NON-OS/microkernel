@@ -18,14 +18,17 @@
 //! scripted_tpm.rs: a floor that may have been lost is never taken for a
 //! machine without a TPM, and one that never was does not stop a boot.
 
+#[path = "floor_apart_tests.rs"]
+mod floor_apart_tests;
+
 use crate::scripted_nv::Index;
 use crate::scripted_policy::{covering, raise, read, ELSEWHERE, HERE};
 use crate::scripted_tpm::Tpm;
 use crate::security::tpm_nv::pair::*;
-use crate::security::tpm_nv::pair_read::PairRead;
+use crate::security::tpm_nv::pair_read::{pair_read_with, PairRead};
 
 /// A machine whose floor is 3.
-fn at_three() -> Tpm {
+pub fn at_three() -> Tpm {
     let mut t = Tpm::new(HERE);
     assert_eq!(read(&mut t, &covering(HERE)), PairRead::Floor { floor: 0, set: true });
     assert!(raise(&mut t, &covering(HERE), 3));
@@ -104,4 +107,12 @@ fn a_tpm_that_does_not_answer_is_broken_only_where_a_floor_shows() {
     let mut t = at_three();
     t.mute = vec![0x169];
     assert_eq!(read(&mut t, &covering(HERE)), PairRead::Silent);
+    // One index does not answer, and the other shows that a floor ran.
+    for index in [COUNTER, BASE] {
+        let asks = [&0x169u32.to_be_bytes()[..], &index.to_be_bytes()].concat();
+        let submit = |c: &[u8], r: &mut [u8]| {
+            (c[6..14] != asks[..]).then(|| at_three().submit(c, r)).flatten()
+        };
+        assert_eq!(pair_read_with(submit, &covering(HERE), BOOT), PairRead::Broken);
+    }
 }

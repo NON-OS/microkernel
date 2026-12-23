@@ -66,7 +66,8 @@ pub fn pair_state_with(mut submit: impl Submit, key_name: &[u8; 34], p: Pair) ->
     let counter = found(&mut submit, p.counter, &nv_public(p.counter, COUNTER_ATTRIBUTES, &auth));
     let base = found(&mut submit, p.base, &nv_public(p.base, BASE_ATTRIBUTES, &auth));
     match (counter, base) {
-        (Found::Foreign, _) | (_, Found::Foreign) => PairState::Unreadable,
+        (Found::Foreign | Found::Firmware | Found::Silent, _)
+        | (_, Found::Foreign | Found::Firmware | Found::Silent) => PairState::Unreadable,
         (Found::Ours { written: true }, Found::Absent) => PairState::BaseDeleted,
         (Found::Ours { written: true }, Found::Ours { written: true }) => {
             match (value(&mut submit, p.counter), value(&mut submit, p.base)) {

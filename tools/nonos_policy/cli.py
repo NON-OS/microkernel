@@ -68,7 +68,7 @@ def sign_floor(args, load_key):
     pcr4s = [bytes.fromhex(h) for h in args.pcr4]
     if any(len(p) != 32 for p in pcr4s):
         raise SystemExit("--pcr4 takes a SHA-256 PCR value, 64 hex digits")
-    data = floor.approvals(sign, pcr4s, dev=args.dev)
+    data = floor.approvals(sign, pcr4s, dev=args.dev, starts=args.start)
     with open(args.out, "wb") as f:
         f.write(data)
     for p in pcr4s:
@@ -82,6 +82,8 @@ def add_floor(sub, load_key):
     p.add_argument("--key", required=True, help="P-256 policy key, PEM")
     p.add_argument("--pcr4", required=True, action="append",
                    help="a PCR 4 value the enrolled loader leaves, per platform family")
+    p.add_argument("--start", action="store_true",
+                   help="also approve the start of a floor, on a machine whose PCR 4 is not listed")
     p.add_argument("--out", required=True, help="where to write floor.approval")
     p.add_argument("--dev", action="store_true",
                    help="mark the file as signed by a development scratch key (make dev-floor-approve)")

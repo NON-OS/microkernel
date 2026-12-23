@@ -17,9 +17,14 @@
 //! A policy session that satisfies the pair's authPolicy for one command:
 //! PolicyCommandCode, PolicyPCR over PCR 4 as it stands, then PolicyAuthorize
 //! of that digest by the release key, whose signature the TPM checks. On a
-//! machine whose PCR 4 the release did not approve, no approval matches and
-//! no session is made. Every handle opened here is flushed on every path
-//! that does not hand the session on.
+//! machine whose PCR 4 the release did not approve, a start it approved for
+//! any machine is tried (start.rs), and without that no session is made.
+//! Every handle opened here is flushed on every path that does not hand the
+//! session on.
+
+extern crate alloc;
+
+use alloc::vec::Vec;
 
 use super::approvals::Approvals;
 use super::policy_cmd::{
@@ -27,6 +32,7 @@ use super::policy_cmd::{
     policy_authorize, policy_command_code, policy_pcr, start_session, verify_signature,
 };
 use super::policy_digest::{a_hash, p256_name, p256_public, FLOOR_REF};
+use super::start::{policy_nv_written, start_policy};
 use super::submit::{send, Submit};
 use super::wire::checked;
 
@@ -48,21 +54,46 @@ fn ok(submit: &mut impl Submit, cmd: &[u8]) -> bool {
     send(submit, cmd).is_some_and(|(r, n)| checked(&r, n).is_some())
 }
 
-/// A session authorized for `cc`, which the TPM flushes once the command it
-/// authorizes has run; `None` when PCR 4 holds no approved value or the TPM
-/// refuses a step.
-pub fn authorized(submit: &mut impl Submit, policy: &Policy, cc: u32) -> Option<u32> {
+/// A session authorized for `cc` on an index `written` before or not, which
+/// the TPM flushes once the command it authorizes has run; `None` when nothing
+/// approved holds here or the TPM refuses a step. The approval of this boot
+/// path comes first, then a start (start.rs).
+pub fn authorized(
+    submit: &mut impl Submit,
+    policy: &Policy,
+    cc: u32,
+    written: bool,
+) -> Option<u32> {
+    session_for(submit, policy, cc, policy_pcr).or_else(|| {
+        policy.approvals.find(cc, &start_policy(cc, written)?)?;
+        session_for(submit, policy, cc, |session| policy_nv_written(session, written))
+    })
+}
+
+/// `asks`: what the approved policy asks beside the command code.
+fn session_for(
+    submit: &mut impl Submit,
+    policy: &Policy,
+    cc: u32,
+    asks: impl Fn(u32) -> Vec<u8>,
+) -> Option<u32> {
     let (r, n) = send(submit, &start_session())?;
     let session = parse_session(&r, n)?;
-    let made = under(submit, policy, cc, session);
+    let made = under(submit, policy, cc, &asks(session), session);
     if made.is_none() {
         let _ = send(submit, &flush(session));
     }
     made
 }
 
-fn under(submit: &mut impl Submit, policy: &Policy, cc: u32, session: u32) -> Option<u32> {
-    if !ok(submit, &policy_command_code(session, cc)) || !ok(submit, &policy_pcr(session)) {
+fn under(
+    submit: &mut impl Submit,
+    policy: &Policy,
+    cc: u32,
+    asks: &[u8],
+    session: u32,
+) -> Option<u32> {
+    if !ok(submit, &policy_command_code(session, cc)) || !ok(submit, asks) {
         return None;
     }
     let (r, n) = send(submit, &get_digest(session))?;

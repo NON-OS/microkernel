@@ -72,6 +72,8 @@ mod floor_rule_tests;
 #[cfg(test)]
 mod floor_shadow_tests;
 #[cfg(test)]
+mod floor_start_tests;
+#[cfg(test)]
 mod floor_state_tests;
 #[cfg(test)]
 mod gpt_entry_tests;

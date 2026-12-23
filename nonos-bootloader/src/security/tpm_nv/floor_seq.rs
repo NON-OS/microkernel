@@ -34,11 +34,10 @@
 
 use super::authorize::{authorized, Policy};
 use super::floor_cmd::{floor_read, succeeded, FloorRead};
-use super::name_check::{found, Found};
 use super::old_pair::old_floor;
-use super::pair::{define, Pair, BOOT};
-use super::pair_read::{pair_read_with, PairRead};
+use super::pair::{Pair, BOOT};
 use super::pair_cmd::{increment as nv_increment, read as nv_read, write, write_lock};
+use super::pair_read::{pair_read_with, PairRead};
 use super::policy_digest::{TPM_CC_NV_INCREMENT, TPM_CC_NV_WRITE, TPM_CC_NV_WRITE_LOCK};
 use super::submit::send;
 
@@ -58,23 +57,12 @@ pub(super) fn ran(submit: &mut impl Submit, cmd: &[u8]) -> bool {
     send(submit, cmd).is_some_and(|(r, n)| succeeded(&r, n))
 }
 
-/// One increment of `counter`, under the approved policy.
-fn increment(submit: &mut impl Submit, policy: &Policy, counter: u32) -> bool {
-    match authorized(submit, policy, TPM_CC_NV_INCREMENT) {
+/// One increment of `counter`, `written` before or not, under the approved
+/// policy.
+fn increment(submit: &mut impl Submit, policy: &Policy, counter: u32, written: bool) -> bool {
+    match authorized(submit, policy, TPM_CC_NV_INCREMENT, written) {
         Some(session) => ran(submit, &nv_increment(counter, session)),
         None => false,
-    }
-}
-
-/// `index` ready for use, and whether it was written: the loader
-/// definition, defined now if absent. What was found instead for a squatted
-/// index or a define the TPM refused, for instance when another system holds
-/// the owner authorisation.
-pub(super) fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Result<bool, Found> {
-    match found(submit, index, public) {
-        Found::Ours { written } => Ok(written),
-        Found::Absent if ran(submit, &define(public)) => Ok(false),
-        other => Err(other),
     }
 }
 
@@ -83,10 +71,12 @@ pub(super) fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Resul
 pub(super) fn counter_value(submit: &mut impl Submit, policy: &Policy, p: Pair) -> Option<u64> {
     match read(submit, p.counter) {
         FloorRead::Value(v) => Some(v),
-        FloorRead::Uninitialized if increment(submit, policy, p.counter) => match read(submit, p.counter) {
-            FloorRead::Value(v) => Some(v),
-            _ => None,
-        },
+        FloorRead::Uninitialized if increment(submit, policy, p.counter, false) => {
+            match read(submit, p.counter) {
+                FloorRead::Value(v) => Some(v),
+                _ => None,
+            }
+        }
         _ => None,
     }
 }
@@ -94,7 +84,13 @@ pub(super) fn counter_value(submit: &mut impl Submit, policy: &Policy, p: Pair) 
 /// The base, and whether it was set now. A base not yet written is set to
 /// the counter less the floor of the old pair (the boot pair alone), the counter first raised to that
 /// floor when it is below it, then written and locked under the policy.
-pub(super) fn base(submit: &mut impl Submit, policy: &Policy, written: bool, value: u64, p: Pair) -> Option<(u64, u64, bool)> {
+pub(super) fn base(
+    submit: &mut impl Submit,
+    policy: &Policy,
+    written: bool,
+    value: u64,
+    p: Pair,
+) -> Option<(u64, u64, bool)> {
     if written {
         return match read(submit, p.base) {
             FloorRead::Value(b) if b <= value => Some((value, b, false)),
@@ -105,19 +101,19 @@ pub(super) fn base(submit: &mut impl Submit, policy: &Policy, written: bool, val
     let mut value = value;
     let mut steps = 0u32;
     while value < carried {
-        if steps >= MAX_RAISE || !increment(submit, policy, p.counter) {
+        if steps >= MAX_RAISE || !increment(submit, policy, p.counter, true) {
             return None;
         }
         value += 1;
         steps += 1;
     }
     let b = value - carried;
-    let session = authorized(submit, policy, TPM_CC_NV_WRITE)?;
+    let session = authorized(submit, policy, TPM_CC_NV_WRITE, false)?;
     if !ran(submit, &write(p.base, b, session)) {
         return None;
     }
     /* A base left unlocked still holds the floor: only the policy writes it. */
-    if let Some(session) = authorized(submit, policy, TPM_CC_NV_WRITE_LOCK) {
+    if let Some(session) = authorized(submit, policy, TPM_CC_NV_WRITE_LOCK, true) {
         let _ = ran(submit, &write_lock(p.base, session));
     }
     Some((value, b, true))
@@ -129,11 +125,7 @@ pub(super) fn base(submit: &mut impl Submit, policy: &Policy, written: bool, val
 pub fn floor_and_base_with(submit: impl Submit, policy: &Policy) -> Option<(u64, bool)> {
     match pair_read_with(submit, policy, BOOT) {
         PairRead::Floor { floor, set } => Some((floor, set)),
-        PairRead::NotStarted
-        | PairRead::Taken
-        | PairRead::Broken
-        | PairRead::Silent
-        | PairRead::BaseDeleted => None,
+        _ => None,
     }
 }
 
@@ -150,7 +142,7 @@ pub fn raise_with(mut submit: impl Submit, policy: &Policy, target: u64) -> bool
     };
     let mut steps = 0u32;
     while current < target {
-        if steps >= MAX_RAISE || !increment(&mut submit, policy, BOOT.counter) {
+        if steps >= MAX_RAISE || !increment(&mut submit, policy, BOOT.counter, true) {
             return false;
         }
         current += 1;

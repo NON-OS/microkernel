@@ -39,6 +39,7 @@ mod settings;
 mod settings_lock;
 mod settings_mac;
 mod settings_mark;
+mod start;
 pub(super) mod submit;
 mod wire;
 

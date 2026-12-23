@@ -25,7 +25,8 @@ const READS: &str = include_str!("../../../../src/security/tpm/boot_reads/floor.
 
 /// The loader `Pair { counter, base, .. }` constant named `name`.
 fn loader_pair(name: &str) -> (String, String) {
-    let line = LOADER.lines().find(|l| l.contains(&format!("pub const {name}: Pair"))).expect(name);
+    let from = LOADER.find(&format!("pub const {name}: Pair")).expect(name);
+    let line = LOADER[from..].split(';').next().unwrap();
     let c = line.split("counter: ").nth(1).unwrap().split(',').next().unwrap().trim().to_string();
     let b = line.split("base: ").nth(1).unwrap().split(',').next().unwrap().trim().to_string();
     (c, b)

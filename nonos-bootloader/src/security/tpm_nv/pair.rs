@@ -40,15 +40,19 @@ pub struct Pair {
     pub counter: u32,
     pub base: u32,
     pub carries_old: bool,
+    /// The floor shadow says that a floor above 0 ran in it.
+    pub kept: bool,
 }
 
 /// The rollback floor of the boot image.
-pub const BOOT: Pair = Pair { counter: COUNTER, base: BASE, carries_old: true };
+pub const BOOT: Pair = Pair { counter: COUNTER, base: BASE, carries_old: true, kept: false };
 /// The packages drive serial floor (H-55): the kernel keeps no drive of
 /// that role whose signed serial is below it.
-pub const DRIVE_PACKAGES: Pair = Pair { counter: 0x0100_0024, base: 0x0100_0025, carries_old: false };
+pub const DRIVE_PACKAGES: Pair =
+    Pair { counter: 0x0100_0024, base: 0x0100_0025, carries_old: false, kept: false };
 /// The models drive serial floor (H-55).
-pub const DRIVE_MODELS: Pair = Pair { counter: 0x0100_0026, base: 0x0100_0027, carries_old: false };
+pub const DRIVE_MODELS: Pair =
+    Pair { counter: 0x0100_0026, base: 0x0100_0027, carries_old: false, kept: false };
 
 pub const TPM_RH_OWNER: u32 = 0x4000_0001;
 pub const TPM_ALG_SHA256: u16 = 0x000B;
