@@ -76,13 +76,14 @@ A loader built without that key reads no TPM floor.
 
 | Case | Result |
 |---|---|
-| index below the floor | reset, except in Development, which boots ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:113`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L113 "rollback index below the floor")) |
-| TPM floor base deleted, its counter left | reset, except in Development ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:105`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L105 "rollback floor base deleted")) |
-| Hardened or NetworkIsolated, no TPM floor readable | reset ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:70`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L70 "profile requires a TPM rollback floor"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
+| index below the floor | reset, except in Development, which boots ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:104`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L104 "rollback index below the floor")) |
+| TPM floor base deleted, its counter left | reset, except in Development ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:85`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L85 "stopped")) |
+| TPM pair of another system or release key, or written and unreadable; or a silent TPM with a floor shadow on the disk | reset, except in Development and Recovery ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:85`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L85 "stopped")) |
+| Hardened or NetworkIsolated, no TPM floor readable | reset ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:85`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L85 "stopped"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
 | no TPM floor, a shadow on the data volume | held to the shadow |
 | no TPM floor, no shadow, another mode | boots; an older signed kernel would boot too |
 
-After the checks the loader raises the TPM floor to the index of this image ([`commit.rs:28`](../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L28 "commit_rollback")),
+After the checks the loader raises the TPM floor to the index of this image ([`nonos-bootloader/src/boot/crypto/rollback/commit.rs:29`](../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L29 "commit_rollback")),
 only when the release approves this boot path (PCR 4) in
 `\EFI\nonos\floor.approval`. Without that approval the floor is held, not
 raised, in every mode. A raise the TPM refuses resets Hardened and

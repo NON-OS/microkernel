@@ -56,7 +56,7 @@ any that differs.
 `tools/nonos-repro-twice` builds twice, from two `git archive` trees of
 one commit, what needs no key: every capsule cargo builds from source with
 no std
-([`tools/nonos_repro_twice/__init__.py:42`](../../tools/nonos_repro_twice/__init__.py#L42 "capsules")).
+([`tools/nonos_repro_twice/__init__.py:67`](../../tools/nonos_repro_twice/__init__.py#L67 "capsules")).
 The first build runs with `SOURCE_DATE_EPOCH` unset, the second with the
 commit time, each with its own time zone, locale and umask, and the second
 starts with no cargo state of the first. It prints

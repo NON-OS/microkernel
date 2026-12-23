@@ -54,7 +54,7 @@ The kernel signature, the kernel proof and its root are not options: they stand 
 
 - Kernel self-attestation, the rollback floor and the release keys are shown and never changed here.
 - On a loader built for Hardened, or under the Hardened entry, the policy is fixed at Hardened.
-- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU, and where that TPM keeps the rollback floor. A TPM with no floor yet gets one on a Standard start of a release that approves the machine; until then the loader refuses Hardened ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63 "needs a TPM")).
+- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU, and where that TPM keeps the rollback floor. A TPM with no floor yet gets one on a Standard start of a release that approves the machine; until then the loader refuses Hardened ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:65`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L65 "needs a TPM")).
 - DMA protection stays on under Hardened, also when only the saved policy asks for it, and under Air-Gapped.
 
 Beside an IOMMU the line is not locked, because the kernel can find the IOMMU unusable and then needs the answer of a person. It reads "Off if the IOMMU cannot be used".

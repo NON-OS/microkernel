@@ -30,7 +30,7 @@ The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../..
 | Try it | the machine a start in a window gets, below, and the starts |
 | Build | build, start, write to a USB stick, test, compare, and the same choice as a command |
 
-On Linux, Hardware also lists the devices of this computer with the driver of each, and can keep only those ([`tools/nonos_menu/devices.py:82`](../../tools/nonos_menu/devices.py#L82 "only")). Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and the services its `Capsule.mk` says it cannot work without ([Putting a program into an image](../userland/sdk/capsules.md#1-the-capsulemk)). Turning one off names what loses its need ([`tools/nonos_menu/app.py:149`](../../tools/nonos_menu/app.py#L149 "turn")).
+On Linux, Hardware also lists the devices of this computer with the driver of each, and can keep only those ([`tools/nonos_menu/devices.py:83`](../../tools/nonos_menu/devices.py#L83 "only")). Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and the services its `Capsule.mk` says it cannot work without ([Putting a program into an image](../userland/sdk/capsules.md#1-the-capsulemk)). Turning one off names what loses its need ([`tools/nonos_menu/app.py:149`](../../tools/nonos_menu/app.py#L149 "turn")).
 
 The kernel builds a desktop without its compositor and an image nobody can use. The menu stops before such a build with one sentence on what is lost, and Enter puts it right (`problems`, [`tools/nonos_menu/facts/problem.py:60`](../../tools/nonos_menu/facts/problem.py#L60 "problems")). Building runs behind the menu. The bar counts the parts the build has signed and the steps it has done, and moves for nothing else ([`tools/nonos_menu/facts/steps.py:94`](../../tools/nonos_menu/facts/steps.py#L94 "share")); the log is `target/make-image.log` ([`tools/nonos_menu/builder.py:16`](../../tools/nonos_menu/builder.py#L16 "LOG")). Any other target leaves the full screen and runs as `make TARGET` with its own output ([`tools/nonos_menu/loop.py:20`](../../tools/nonos_menu/loop.py#L20 "on_terminal")). `make usb` still shows the disk and asks before it writes, and the menu never fills the disk in. A release is not sealed from here.
 
@@ -53,7 +53,7 @@ Each row is a variable of `make boot`; with `NONOS_BOOT_` before it, a line of `
 | `TPM` | `crb`, `tis` or `none` | a software TPM on either interface, or none |
 | `NET` | `nat`, `isolated` or `off` | a network card that reaches out through this machine, one that reaches nothing past it, or no card |
 | `CAPTURE` | `on` or `off` | each frame written to `target/boot-net.pcap` |
-| `DATA` | `virtio`, `nvme` or `ahci` | the bus of the disk that carries the store ([`tools/nonos_qemu/lane_devices.py:84-87`](../../tools/nonos_qemu/lane_devices.py#L84-L87 "data=nvme")) |
+| `DATA` | `virtio`, `nvme` or `ahci` | the bus of the disk that carries the store ([`tools/nonos_qemu/lane_devices.py:91-94`](../../tools/nonos_qemu/lane_devices.py#L91-L94 "data=nvme")) |
 | `BLANK` | 3 to 2048 | a second, empty NVMe disk of that many GiB, for the installer |
 | `SCREEN` | such as `1280x800` | the screen `virtio-gpu` offers |
 | `PACKAGE_DRIVE`, `MODEL_DRIVE` | a path | a [packages drive or a models drive](../userland/package-drive/README.md), read-only |

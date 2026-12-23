@@ -18,7 +18,7 @@ What a machine needs to boot NONOS 0.9.4 from a USB stick, and to install it on 
 - An x86_64 processor, with one core or many. NONOS starts every core the firmware enables, up to 256 ([constants.rs](../../src/arch/x86_64/gdt/constants.rs#L17 "MAX_CPUS")), and uses them all. The image carries one loader, `EFI/BOOT/BOOTX64.EFI`, and an x86_64 kernel ([esp.py](../../tools/nonos_seal/esp.py#L40 "place")).
 - UEFI firmware. The stick is a GPT disk whose only boot path is its EFI system partition, the [ESP](../overview/glossary-dma-pool.md#esp). There is no legacy BIOS path.
 - The NX bit, and at least 36 bits of physical address. The loader stops on a processor without them, and its reason reads `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory` ([hardware.rs](../../nonos-bootloader/src/boot/security/hardware.rs#L27 "verify_hardware_requirements")).
-- A hardware random source. Every boot entry needs one for the keys of the boot, and the menu lists `HARDWARE RNG` as missing when none answers ([`nonos-bootloader/src/bootmenu/ready.rs:58`](../../nonos-bootloader/src/bootmenu/ready.rs#L58 "hardware_rng_available")). The advice of the loader itself is to turn on RDRAND or the TPM in the firmware, or to give a virtual machine a virtio-rng device ([platform.rs](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L35 "remedy")).
+- A hardware random source. Every boot entry needs one for the keys of the boot, and the menu lists `HARDWARE RNG` as missing when none answers ([`nonos-bootloader/src/bootmenu/ready.rs:58`](../../nonos-bootloader/src/bootmenu/ready.rs#L58 "hardware_rng_available")). The advice of the loader itself is to turn on RDRAND or the TPM in the firmware, or to give a virtual machine a virtio-rng device ([`nonos-bootloader/src/display/boot/refusal/platform.rs:37`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L37 "remedy")).
 
 ## Secure Boot and the TPM
 
@@ -36,7 +36,7 @@ Unless the NONOS db certificate is enrolled in your firmware, turn Secure Boot o
 
 A Standard boot runs without a TPM, with these things missing:
 
-- No rollback floor. The text menu shows `rollback no counter`, the loader shows the rollback check as `not checked`, and an older signed kernel would boot.
+- No rollback floor. The text menu shows `rollback no counter`, the loader shows the rollback check as `not checked` and notes `Rollback protection is off`, and an older signed kernel would boot.
 - No measured check of the loader. The kernel checks the loader file the loader handed over, on the word of the loader itself, and its log says `self-reported, not measured`.
 - No key for an installed disk [data volume](../overview/glossary-claim-epoch.md#data-volume). The kernel derives that key from the TPM ([kernel_label.rs](../../src/security/tpm/machine_key/kernel_label.rs#L37 "derive_for_kernel")), and without one it leaves the volume closed.
 - No remembered Wi-Fi networks. A remembered passphrase is sealed with ChaCha20-Poly1305 under a key the TPM derives ([file.rs](../../userland/nonos_wifi_client/src/saved/file.rs#L29 "seal_file")), and is never written in the clear. Without a TPM, remembering a network fails with `No TPM to seal the passphrase with` ([error.rs](../../userland/nonos_wifi_client/src/saved/error.rs#L44 "NoTpm")).
