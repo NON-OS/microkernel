@@ -33,6 +33,7 @@ The crate adds its own model and tests:
 - [`rw_tests.rs`](src/tests/rw_tests.rs#L17 "SYNCHRONIZE"), [`rw_fail_tests.rs`](src/tests/rw_fail_tests.rs#L17 "finishes"), [`bounce_tests.rs`](src/tests/bounce_tests.rs#L17 "transfer") (7 tests): READ, WRITE and SYNCHRONIZE CACHE on a served unit; a refused write, a command never finished, and a transfer too large for the data region failing as Bounce
 - [`ocs_tests.rs`](src/tests/ocs_tests.rs#L17 "request"), [`sense_tests.rs`](src/tests/sense_tests.rs#L17 "CONDITION") (2 tests): a failing Overall Command Status fails the request; sense data in either format, and a CHECK CONDITION with none
 - [`hostile_tests.rs`](src/tests/hostile_tests.rs#L2 "recalled"), [`wedge_tests.rs`](src/tests/wedge_tests.rs#L17 "finishes") (5 tests): a device whose UPIU headers lie is refused; a request or clear the host never finishes keeps its slot out of use
+- [`short_tests.rs`](src/tests/short_tests.rs#L2 "part") (4 tests): a READ or WRITE the device answers GOOD with underflow or overflow fails, an INQUIRY that answers less than it was allowed still brings the unit up
 - [`stop_tests.rs`](src/tests/stop_tests.rs#L17 "Stopping"), [`text_tests.rs`](src/tests/text_tests.rs#L17 "waited") (4 tests): the host is stopped before its regions go back; every error line fits its bound and quotes the wait it took
 
 ## Run it
@@ -44,7 +45,7 @@ cargo test --manifest-path userland/ufs_proofs/Cargo.toml
 Run here on 2026-12-14 with `--offline` and a scratch `CARGO_TARGET_DIR`: 44 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
-The `ufs_volume` fuzz target is registered in [`fuzz/targets.json:354`](../../fuzz/targets.json#L354 "ufs_proofs") and runs with `cargo fuzz run ufs_volume` from `userland/ufs_proofs/fuzz` (not run here).
+The `ufs_volume` fuzz target is registered in [`fuzz/targets.json:675`](../../fuzz/targets.json#L675 "ufs_proofs") and runs with `cargo fuzz run ufs_volume` from `userland/ufs_proofs/fuzz` (not run here).
 
 ## Limits
 

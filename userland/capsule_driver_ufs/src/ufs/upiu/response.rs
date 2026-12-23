@@ -53,6 +53,16 @@ impl Rsp<'_> {
         self.0[AT_FLAG] & 1 != 0
     }
 
+    /// The bytes a command response says it did not move: none unless it
+    /// sets overflow or underflow, and then at least one, whatever its count.
+    pub fn residual(&self) -> u32 {
+        if self.0[AT_FLAGS] & (RSP_OVERFLOW | RSP_UNDERFLOW) == 0 {
+            return 0;
+        }
+        let at = AT_RESIDUAL;
+        u32::from_be_bytes([self.0[at], self.0[at + 1], self.0[at + 2], self.0[at + 3]]).max(1)
+    }
+
     /// The sense data a CHECK CONDITION carries, cut to what was read back.
     pub fn sense(&self) -> &[u8] {
         let n = u16::from_be_bytes([self.0[AT_SENSE_LEN], self.0[AT_SENSE_LEN + 1]]);

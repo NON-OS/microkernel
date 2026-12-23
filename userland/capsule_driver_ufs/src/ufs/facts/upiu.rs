@@ -57,3 +57,9 @@ pub const AT_STATUS: usize = 7;
 pub const AT_FLAG: usize = 23;
 pub const AT_SENSE_LEN: usize = 32;
 pub const AT_SENSE: usize = 34;
+/// A command response's flags, and the bytes it did not move when it sets
+/// overflow or underflow (JESD220, the Response UPIU).
+pub const AT_FLAGS: usize = 1;
+pub const AT_RESIDUAL: usize = 12;
+pub const RSP_OVERFLOW: u8 = 0x40;
+pub const RSP_UNDERFLOW: u8 = 0x20;

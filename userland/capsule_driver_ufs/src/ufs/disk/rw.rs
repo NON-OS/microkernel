@@ -23,7 +23,7 @@ use crate::ufs::env::Hw;
 use crate::ufs::error::UfsError;
 use crate::ufs::facts::bounds::SCSI_MS;
 use crate::ufs::scsi::cdb::{rw, sync_cache};
-use crate::ufs::scsi::exec::{exec, Data};
+use crate::ufs::scsi::exec::{exec, exec_whole, Data};
 
 pub fn read<H: Hw>(
     hw: &H,
@@ -34,7 +34,7 @@ pub fn read<H: Hw>(
     out: &mut [u8],
 ) -> Result<(), UfsError> {
     let bytes = n as usize * u.block_len as usize;
-    exec(hw, &d.ctx, u.lun, rw(false, lba, n), Data::In(bytes), SCSI_MS)?;
+    exec_whole(hw, &d.ctx, u.lun, rw(false, lba, n), Data::In(bytes), SCSI_MS)?;
     match d.ctx.lists.data.get(0, &mut out[..bytes]) {
         true => Ok(()),
         false => Err(UfsError::Bounce),
@@ -59,7 +59,7 @@ pub fn write<H: Hw>(
     if !d.ctx.lists.data.put(0, &src[..bytes]) {
         return Err(UfsError::Bounce);
     }
-    exec(hw, &d.ctx, u.lun, rw(true, lba, n), Data::Out(bytes), SCSI_MS)
+    exec_whole(hw, &d.ctx, u.lun, rw(true, lba, n), Data::Out(bytes), SCSI_MS)
 }
 
 pub fn flush<H: Hw>(hw: &H, d: &Ufs, u: &Unit) -> Result<(), UfsError> {

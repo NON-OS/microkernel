@@ -45,6 +45,8 @@ pub enum UfsError {
     Capacity(u64),
     /// A transfer that does not fit the data region it is bounced through.
     Bounce,
+    /// A READ or WRITE the device answered GOOD with this many bytes unmoved.
+    Short(u32),
 }
 
 /// DATA PROTECT and ILLEGAL REQUEST, the sense keys a caller can act on.

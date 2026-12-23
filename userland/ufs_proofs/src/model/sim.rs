@@ -33,6 +33,9 @@ pub struct Model {
     pub lie: Cell<Option<(u8, usize, u8)>>,
     /// A device that answers GOOD but sends no data for this opcode.
     pub mute: Cell<Option<u8>>,
+    /// A device that answers GOOD to this opcode, moves nothing, and says so:
+    /// underflow, with every byte asked for as the residual.
+    pub short: Cell<Option<u8>>,
 }
 
 impl Model {
@@ -45,6 +48,7 @@ impl Model {
             now: Cell::new(0),
             lie: Cell::new(None),
             mute: Cell::new(None),
+            short: Cell::new(None),
             lines: RefCell::new(Vec::new()),
         };
         let (cap, ver) = (m.cfg.borrow().cap, m.cfg.borrow().ver);

@@ -39,6 +39,14 @@ pub fn command(status: u8, sense: &[u8]) -> Vec<u8> {
 }
 
 /// Fixed-format sense data.
+/// GOOD, with underflow set and `left` bytes as the residual.
+pub fn short(left: u32) -> Vec<u8> {
+    let mut r = command(crate::ufs::scsi::codes::GOOD, &[]);
+    r[1] = 0x20;
+    r[12..16].copy_from_slice(&left.to_be_bytes());
+    r
+}
+
 pub fn sense(key: u8, asc: u8, ascq: u8) -> Vec<u8> {
     let mut s = vec![0u8; 18];
     s[0] = 0x70;

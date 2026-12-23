@@ -39,6 +39,8 @@ pub enum Data {
     Out(usize),
 }
 
+/// The command, with GOOD enough: an INQUIRY or REPORT LUNS may answer less
+/// than it was allowed.
 pub fn exec<H: Hw>(
     hw: &H,
     c: &Ctx,
@@ -47,6 +49,28 @@ pub fn exec<H: Hw>(
     data: Data,
     ms: u64,
 ) -> Result<(), UfsError> {
+    moved(hw, c, lun, cdb, data, ms).map(drop)
+}
+
+/// The command, which must also have moved every byte: a READ the device
+/// says it filled only in part is not served as if it had been, and a WRITE
+/// it took only in part is not answered as kept.
+pub fn exec_whole<H: Hw>(
+    hw: &H,
+    c: &Ctx,
+    lun: u8,
+    cdb: Cdb,
+    data: Data,
+    ms: u64,
+) -> Result<(), UfsError> {
+    match moved(hw, c, lun, cdb, data, ms)? {
+        0 => Ok(()),
+        left => Err(UfsError::Short(left)),
+    }
+}
+
+/// GOOD and the bytes the response says it did not move, or why not GOOD.
+fn moved<H: Hw>(hw: &H, c: &Ctx, lun: u8, cdb: Cdb, data: Data, ms: u64) -> Result<u32, UfsError> {
     let (dir, flags, n) = match data {
         Data::None => (Dir::None, 0, 0),
         Data::In(n) => (Dir::FromDevice, FLAG_READ, n),
@@ -63,7 +87,7 @@ pub fn exec<H: Hw>(
         return Err(UfsError::Upiu(r.tt()));
     }
     match r.status() {
-        GOOD => Ok(()),
+        GOOD => Ok(r.residual()),
         CHECK_CONDITION => Err(sense::parse(r.sense())),
         s => Err(UfsError::Status(s)),
     }
