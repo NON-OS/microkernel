@@ -28,7 +28,9 @@
  *                 length is uncapped, and EZT0 with SME2, or a ZT0 move
  *                 at EL1 or EL0 traps here
  *   HSTR_EL2      no trapped system registers
- *   HFG*TR_EL2    with fine-grained traps, none set
+ *   HFG*TR_EL2    with fine-grained traps, none set: a 0, but with SME bits
+ *                 54 and 55, nSMPRI_EL1 and nTPIDR2_EL0, where the 0 is
+ *                 the trap and a thread switch moves TPIDR2_EL0
  *   HCRX_EL2      with it present, every extra control off
  *   MDCR_EL2      no debug, PMU or trace traps; HPMN = PMCR_EL0.N so EL1
  *                 sees every event counter, and with SPE or TRBE their
@@ -118,8 +120,11 @@
 62: mrs     x9, id_aa64mmfr0_el1
     ubfx    x9, x9, #56, #4             /* FGT */
     cbz     x9, 7f
-    msr     S3_4_C1_C1_4, xzr           /* HFGRTR_EL2 */
-    msr     S3_4_C1_C1_5, xzr           /* HFGWTR_EL2 */
+    mov     x9, xzr
+    cbz     x12, 63f
+    mov     x9, #(3 << 54)              /* nTPIDR2_EL0, nSMPRI_EL1 */
+63: msr     S3_4_C1_C1_4, x9            /* HFGRTR_EL2 */
+    msr     S3_4_C1_C1_5, x9            /* HFGWTR_EL2 */
     msr     S3_4_C1_C1_6, xzr           /* HFGITR_EL2 */
     msr     S3_4_C3_C1_4, xzr           /* HDFGRTR_EL2 */
     msr     S3_4_C3_C1_5, xzr           /* HDFGWTR_EL2 */
