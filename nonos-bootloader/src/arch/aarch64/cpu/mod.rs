@@ -31,6 +31,6 @@ pub use halt::{halt_forever, reset};
 pub use id_fields::IdRegs;
 pub use image_header::image_size;
 pub use platform::{ELF_MACHINE, IMAGE_ALIGN, PC_TPM_WINDOW, REQUIRE_STRONG_ENTROPY};
-pub use ports::{halt_with_code, pci_config_read, post_byte};
+pub use ports::{console_byte, halt_with_code, pci_config_read, post_byte};
 pub use rng::{hw_random, hw_seed};
 pub use security::{id_regs, security_features};
