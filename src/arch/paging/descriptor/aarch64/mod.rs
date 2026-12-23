@@ -22,11 +22,13 @@
 
 mod bits;
 mod build;
+mod code;
 mod memory_type;
 mod read;
 
 pub use bits::ADDR_MASK;
-pub use build::{leaf, table};
+pub use build::table;
+pub use code::leaf;
 pub use read::{
     address, is_block, is_executable, is_present, is_user, is_writable, memory_type,
     table_grants_user,

@@ -11,7 +11,9 @@ aarch64 and riscv64 never one the kernel may execute. The crate also checks the 
 `src/sys/clock/civil` in both directions, which the CMOS clock and the PL031
 each use one way. It also holds the `TLBI VAAE1IS` operand
 (`src/arch/aarch64/mmu/tlbi_operand.rs`) to the layout of the architecture: no TTL
-hint and no RES0 bit for any address, and VA[55:12] in bits 43:0. 52 tests, and 8 Kani proofs (`cargo kani`) that the `proof-crates-kani` job
+hint and no RES0 bit for any address, and VA[55:12] in bits 43:0. A page EL0 may run is
+brought into step with instruction fetch before it is mapped, over a model of the
+caches (`src/arch/aarch64/cpu/code_sync.rs`). 54 tests, and 8 Kani proofs (`cargo kani`) that the `proof-crates-kani` job
 of `verify.yml` runs.
 
 Run with `cargo test --release` from this directory. `nix flake check` runs
