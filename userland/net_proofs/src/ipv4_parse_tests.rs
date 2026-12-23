@@ -75,6 +75,7 @@ fn a_header_length_below_five_words_or_past_the_buffer_is_refused() {
     }
     let p = datagram(15, 0, b"", None);
     assert!(matches!(parse(&p[..40]), Err(ParseError::BadIhl)));
+    assert!(matches!(parse(&p[..56]), Err(ParseError::BadIhl)), "one word short");
 }
 
 #[test]
