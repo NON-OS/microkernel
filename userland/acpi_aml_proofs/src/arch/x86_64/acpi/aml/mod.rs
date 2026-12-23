@@ -3,6 +3,8 @@
 //! descriptors, sleep packages, power devices, thermal zones, and the I2C
 //! and GPIO controller parts that read only bytes.
 
+#[path = "../../../../../../../src/arch/x86_64/acpi/aml/block_len.rs"]
+pub mod block_len;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/crs/mod.rs"]
 pub mod crs;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/power_devices.rs"]

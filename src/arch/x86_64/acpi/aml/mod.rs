@@ -22,6 +22,7 @@
 //! It is not a full AML interpreter; it never executes AML and returns nothing
 //! rather than guessing when the encoding is unexpected.
 
+mod block_len;
 pub mod controller;
 pub mod crs;
 mod gpio_enumerate;

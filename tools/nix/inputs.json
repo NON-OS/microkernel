@@ -909,6 +909,7 @@
   ],
   "include": [
    ".cargo",
+   "src/arch/x86_64/acpi/aml/block_len.rs",
    "src/arch/x86_64/acpi/aml/controller/apply.rs",
    "src/arch/x86_64/acpi/aml/controller/crs.rs",
    "src/arch/x86_64/acpi/aml/controller/find.rs",
