@@ -99,8 +99,8 @@ void fake_reset(void)
 	fake_procstat_on = 0;
 	list_len = (size_t)-1;
 	memset(&fake_child, 0, sizeof fake_child);
-	fake_names = 0;
-	fake_nnames = 0;
+	fake_names = 0, fake_nnames = 0;
+	fake_stat_root = 0;
 	fake_list_calls = fake_list_no_pages = fake_list_stuck = 0;
 	fake_spawn_cap = fake_spawn_routes = fake_store_replaces = 0;
 	fake_max_file = 0;
@@ -234,8 +234,8 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 	}
 	case 5: { /* STAT path */
 		getpath(a, path);
-		int f = find(path);
-		if (f < 0) return -2;
+		int f = fake_stat_refused(path) ? -13 : find(path);   /* fake_stat_root.c */
+		if (f < 0) return f == -13 ? f : -2;
 		put64(body, files[f].len);
 		put32(body + 8, files[f].dir | (!files[f].mode || files[f].mode & 0200 ? 2 : 0));
 		put64(body + 12, files[f].mtime);

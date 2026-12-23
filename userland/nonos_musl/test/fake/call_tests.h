@@ -2,7 +2,7 @@
  * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c, opath_tests.c,
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
  * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c,
- * list_tests.c), for the table of tests.c. */
+ * list_tests.c, realpath_tests.c), for the table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
 
@@ -17,6 +17,7 @@ int main_stack_bounds(void), thread_stack_kept(void);
 int tool_form_rooted(void), tool_form_refusals(void), tool_form_unrooted(void), tool_form_root_error(void);
 int tool_form_odd_answers(void), tool_form_cert_alone(void), tool_form_cert_unread(void);
 int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_no_routes(void);
+int realpath_rooted(void), realpath_unrooted(void), realpath_link(void);
 
 #define CALL_TESTS \
 	{ "epoll_timer", epoll_timer }, { "epoll_level_turns", epoll_level_turns }, \
@@ -36,6 +37,8 @@ int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_
 	{ "tool_form_unrooted", tool_form_unrooted }, { "tool_form_root_error", tool_form_root_error }, \
 	{ "tool_form_odd_answers", tool_form_odd_answers }, { "tool_form_cert_alone", tool_form_cert_alone }, \
 	{ "tool_form_cert_unread", tool_form_cert_unread }, { "spawn_form_signed_resend", spawn_form_signed_resend }, \
-	{ "tool_form_elf_unread", tool_form_elf_unread }, { "spawn_form_tool_no_routes", spawn_form_tool_no_routes },
+	{ "tool_form_elf_unread", tool_form_elf_unread }, { "spawn_form_tool_no_routes", spawn_form_tool_no_routes }, \
+	{ "realpath_rooted", realpath_rooted }, { "realpath_unrooted", realpath_unrooted }, \
+	{ "realpath_link", realpath_link },
 
 #endif
