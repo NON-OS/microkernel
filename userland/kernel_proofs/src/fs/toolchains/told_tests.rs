@@ -19,7 +19,7 @@
 
 use core::sync::atomic::AtomicBool;
 
-use super::told::{answered, first, listed, not_yet, read_failed, NO_TOOLS};
+use super::told::{answered, first, listed, not_yet, read_failed, spent, NO_TOOLS};
 
 #[test]
 fn a_line_is_said_the_first_time_and_never_again() {
@@ -40,6 +40,8 @@ fn each_line_names_its_step_and_fields() {
     assert_eq!(answered("rust", Some(-5)), "[TOOLS] toolchain rust: read answered errno -5");
     assert_eq!(answered("rust", None), "[TOOLS] toolchain rust: served");
     assert_eq!(not_yet(true), "[TOOLS] tools list read failed; EIO, asked again");
+    let last = "[TOOLS] no boot disk kept after 10 passes; the list asks for none again";
+    assert_eq!(spent(10), last);
     assert_eq!(not_yet(false), "[TOOLS] tools list asked before a disk was kept; asked again");
     assert!(NO_TOOLS.starts_with("[TOOLS] ") && NO_TOOLS.ends_with("no toolchain served"));
 }

@@ -65,8 +65,9 @@ fn the_read_call_answers_as_before_the_lines() {
 #[test]
 fn the_list_holds_and_asks_again_as_before_the_lines() {
     let list = code(LIST);
-    let not_yet = "Outcome::NotYet => { say(if kept { &TOLD_READ } else { &TOLD_WAIT }, \
-                   not_yet(kept)); return Err(NotYet); }";
+    let not_yet = "Outcome::NotYet => { let kept = chosen().is_some(); \
+                   say(if kept { &TOLD_READ } else { &TOLD_WAIT }, not_yet(kept)); \
+                   return Err(NotYet); }";
     assert!(list.contains(&code(not_yet)), "a list not read is held");
     assert!(list.contains(&code("Outcome::NoRecords => Vec::new(),")));
     assert!(list.contains(&code("Ok(LISTED.call_once(|| found))")));

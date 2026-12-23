@@ -28,6 +28,14 @@ mod rule;
 mod list_rule;
 
 #[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/keep_asks.rs"]
+mod keep_asks;
+
+#[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/keep_rule.rs"]
+mod keep_rule;
+
+#[cfg(test)]
 #[path = "../../../../../src/fs/toolchains/read_rule.rs"]
 mod read_rule;
 
@@ -65,6 +73,12 @@ mod extent_tests;
 mod flow_tests;
 #[cfg(test)]
 mod flow_world;
+#[cfg(test)]
+mod keep_asks_tests;
+#[cfg(test)]
+mod keep_rule_tests;
+#[cfg(test)]
+mod keep_tests;
 #[cfg(test)]
 mod list_rule_tests;
 #[cfg(test)]

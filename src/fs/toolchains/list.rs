@@ -17,7 +17,8 @@
 //! The bundles the tools partition lists (adr/0024), read once from the
 //! kept disk on first use and held for the boot (list_rule.rs says which
 //! answers are held): each placed by the list and sized by its baked
-//! record alone. Nothing here probes a disk or waits for one.
+//! record alone. With no disk kept yet it asks for the boot disk
+//! (keep.rs), and reads the tools partition only after that ask.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -26,6 +27,7 @@ use core::sync::atomic::AtomicBool;
 use nonos_toolchain_bundle::{parse_list, Placed, LIST_LEN};
 use spin::Once;
 
+use super::keep::keep_disk;
 use super::list_rule::{decide, Outcome, PAGE};
 use super::records::records;
 use super::say::say;
@@ -51,16 +53,17 @@ pub(super) fn listed() -> Result<&'static [Placed], NotYet> {
         return Ok(held);
     }
     let records = records();
-    let extent = tools().map(|e| (e.first, e.sectors));
     let read = |lba| {
         let mut page = vec![0u8; LIST_LEN];
         read_kept(lba, &mut page).ok().map(|()| page)
     };
     let parse = |page: Vec<u8>, len| parse_list(&page, len, records);
-    let kept = chosen().is_some();
-    let found = match decide(records.len(), kept, extent, read, parse) {
+    // Asked after keep_disk: before it the extent of a disk kept by this
+    // very call is not there, and the list would be held empty.
+    let extent = || tools().map(|e| (e.first, e.sectors));
+    let found = match decide(records.len(), keep_disk, extent, read, parse) {
         Outcome::Bundles(found) => {
-            say(&TOLD, &listed_line(extent.map_or(0, |e| e.0), found.len()));
+            say(&TOLD, &listed_line(tools().map_or(0, |e| e.first), found.len()));
             found
         }
         Outcome::NoRecords => Vec::new(),
@@ -71,6 +74,7 @@ pub(super) fn listed() -> Result<&'static [Placed], NotYet> {
         Outcome::Short => refused(&"a partition shorter than its list"),
         Outcome::Refused(e) => refused(&e),
         Outcome::NotYet => {
+            let kept = chosen().is_some();
             say(if kept { &TOLD_READ } else { &TOLD_WAIT }, not_yet(kept));
             return Err(NotYet);
         }
