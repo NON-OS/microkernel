@@ -64,7 +64,7 @@ by a second `Steps`, `BundleRoute` of `route.rs`:
 | Step | What is checked | Refusal |
 |---|---|---|
 | 11 | an entry, marked as of this route, for the account of the Terminal of the chain; step 9 asked again under the lock of the books | ENOMEM, EAGAIN |
-| 12 | cert, manifest, trailer, the root word, and the arguments behind the header the kernel writes from one parse of `env` ([`tool_run.rs:102`](../src/syscall/microkernel/tool_run.rs#L102 "start_env")), each copied in one piece, a first word in the form of a header refused ([`tool_argv.rs:32`](../src/userspace/tool_capsules/tool_argv.rs#L32 "tool_words")) | EFAULT, ENOMEM, EINVAL, E2BIG |
+| 12 | cert, manifest, trailer, the root word, and the arguments behind the header the kernel writes from one parse of `env` ([`tool_run.rs:102`](../src/syscall/microkernel/tool_run.rs#L102 "start_env")), each copied in one piece, a first word in the form of a header refused ([`tool_argv.rs:40`](../src/userspace/tool_capsules/tool_argv.rs#L40 "tool_words")) | EFAULT, ENOMEM, EINVAL, E2BIG |
 | 13 | BLAKE3 of the manifest equals the row; it decodes; its namespace and endpoints are those of the row | EACCES, EINVAL |
 | 13 | the caps of the manifest within the ceiling and within the caller, with no waiver ([bounds](0024-toolchains-in-a-verified-region-start-bounds.md#the-caps-ceiling)) | EPERM |
 | 13 | a root start: the service of the row is free; a chain start: a child pair is free, and no live run of the chain holds the child root | EEXIST, EBUSY |

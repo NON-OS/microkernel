@@ -55,7 +55,7 @@ The whole blob is checked where the words are joined. The errno of each is
   refuses a header that would not fit beside the arguments
   ([`tool_run.rs:92`](../src/syscall/microkernel/tool_run.rs#L92 "fits_beside")),
   and makes the header itself in front of the words of the caller
-  ([`run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "start_words"), [`start_header.rs:76`](../src/process/core/start_header.rs#L76 "start_words")).
+  ([`run.rs:121`](../src/userspace/tool_capsules/run.rs#L121 "start_words"), [`start_header.rs:76`](../src/process/core/start_header.rs#L76 "start_words")).
   A caller blob whose first word is in the form of a header is still
   refused ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")):
   only the kernel writes the header of a tool. `tool.linux`, `tool.qwen` and
@@ -65,16 +65,16 @@ The whole blob is checked where the words are joined. The errno of each is
   [`start.rs:55`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L55 "blob"))
   and the kernel reads its `env=` words through the same rule wherever
   args become an argv
-  ([`child.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L85 "of_header"),
+  ([`child.rs:86`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L86 "of_header"),
   [`start_header.rs:45`](../src/process/core/start_header.rs#L45 "of_header")),
   which refuses fail closed
-  ([`src/syscall/microkernel/proc_spawn/errno.rs:47`](../src/syscall/microkernel/proc_spawn/errno.rs#L47 "refused.errno")).
+  ([`src/syscall/microkernel/proc_spawn/errno.rs:52`](../src/syscall/microkernel/proc_spawn/errno.rs#L52 "refused.errno")).
   The rule reads the bytes the caller sent, before any word is turned
   into text, so the words pass as given once it holds. An argv with no
   header passes as it is; one whose first word is the magic word and that
   has no end word is refused, as crt1 would read every later word as a
   header word and nonos-std would read them as arguments. The capsule load
-  reads it the same way ([`args.rs:29`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/args.rs#L29 "of_header")).
+  reads it the same way ([`args.rs:30`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/args.rs#L30 "of_header")).
 - **The installer route** (store tools, `exec`, `install`, through
   `MkCapsuleLoad`). The Terminal puts the header, made by the dev run code
   with no `cwd=` word, in the args of the load, and none with no environment
@@ -107,7 +107,7 @@ start that made the child.
 ## No secrets by default
 
 The Terminal exports HOME alone and gives a start a variable only when
-asked: [the Terminal page](0004-spawn-image-staged-in-frames-environment-terminal.md).
+asked: [the Terminal page](0004-spawn-image-staged-in-frames-environment-terminal.md). The argument words: [the argv page](0004-spawn-image-staged-in-frames-environment-argv.md).
 
 ## Tests
 

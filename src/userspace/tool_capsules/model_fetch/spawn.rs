@@ -65,7 +65,8 @@ pub(crate) fn run_for_caller(argv: &[u8]) -> Result<u32, i64> {
         requested_caps: super::super::release_strip::start_request(CAPS),
         debug_tag: b"",
     };
-    /* The words as every tool start takes them: a start header first is EINVAL. */
+    /* The words as every tool start takes them: a start header first, or a
+     * word that is not text, is EINVAL. */
     let words = super::super::tool_argv::tool_words(argv)
         .map_err(|_| super::refusal::errno(SpawnError::StartHeader))?;
     capsule_spawn::spawn_verified_with_argv(&spec, &anchor, None, words)

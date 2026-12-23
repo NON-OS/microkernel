@@ -22,21 +22,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::roles::TERMINAL;
+pub(super) use super::slot_rule::Slot;
 use crate::sys::sync::IrqMutex;
-
-pub(super) enum Slot {
-    Free,
-    /// A spawn is under way for `parent`; `argv` goes to the process when
-    /// it is admitted, before it first runs.
-    Reserved {
-        parent: u32,
-        argv: Vec<String>,
-    },
-    Held {
-        parent: u32,
-        pid: u32,
-    },
-}
 
 const FREE: Slot = Slot::Free;
 pub(super) static SLOTS: IrqMutex<[Slot; TERMINAL.len()]> = IrqMutex::new([FREE; TERMINAL.len()]);
@@ -49,11 +36,11 @@ pub(super) fn reserve(parent: u32, argv: Vec<String>) -> Option<usize> {
     Some(i)
 }
 
-/// Give slot `i` back after a spawn that did not admit a process.
-pub(super) fn cancel(i: usize) {
-    let mut slots = SLOTS.lock();
-    if let Some(s @ Slot::Reserved { .. }) = slots.get_mut(i) {
-        *s = Slot::Free;
+/// Give slot `i` back after a spawn for `parent` that did not admit a
+/// process, only while `parent` still holds it (`slot_rule.rs`).
+pub(super) fn cancel(i: usize, parent: u32) {
+    if let Some(s) = SLOTS.lock().get_mut(i) {
+        super::slot_rule::cancel(s, parent);
     }
 }
 

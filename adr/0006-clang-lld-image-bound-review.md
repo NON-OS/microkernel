@@ -58,8 +58,8 @@ alone (routes page). Response: the registry constant gated by
 ([`local.rs:34`](../src/security/dev_roots/local.rs#L34 "grant_local_root"),
 [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L59 "Developer")).
 Correction: the review expects `NotLocalBuild` as EPERM; it is EACCES
-([`src/syscall/microkernel/proc_spawn/errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild"),
-[`src/syscall/microkernel/proc_spawn/errno.rs:45`](../src/syscall/microkernel/proc_spawn/errno.rs#L45 "ERRNO_ACCES")),
+([`src/syscall/microkernel/proc_spawn/errno.rs:48`](../src/syscall/microkernel/proc_spawn/errno.rs#L48 "NotLocalBuild"),
+[`src/syscall/microkernel/proc_spawn/errno.rs:50`](../src/syscall/microkernel/proc_spawn/errno.rs#L50 "ERRNO_ACCES")),
 and the tests here expect EACCES. Response: the consent stated plainly,
 and a serial line per tool start.
 

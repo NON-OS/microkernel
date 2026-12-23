@@ -52,7 +52,7 @@ the orphan line must name the pid of the installer the stage reaper killed.
   ([`errno.rs:44`](../src/syscall/microkernel/capsule_load/errno.rs#L44 "SpawnError::ParentEnded) => ERRNO_PERM")).
 - Any other load error of step 12, the held run included, is `EACCES`, as
   `MkCapsuleLoad` maps a refused spawn
-  ([`errno.rs:60`](../src/syscall/microkernel/capsule_load/errno.rs#L60 "LoadError::Spawn(_) => ERRNO_ACCES")), not the
+  ([`errno.rs:62`](../src/syscall/microkernel/capsule_load/errno.rs#L62 "LoadError::Spawn(_) => ERRNO_ACCES")), not the
   `ENOEXEC` of `MkProcSpawn`.
 - The digest of step 9 is tied to the run by its address and length, and
   the image of step 10 is made only over that run, hashed whole and in

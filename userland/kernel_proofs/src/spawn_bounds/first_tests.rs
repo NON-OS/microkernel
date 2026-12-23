@@ -92,8 +92,11 @@ fn the_answers_are_those_of_the_errno_map() {
         "LoadError::ReservedName | LoadError::BeyondParent | LoadError::BeyondCeiling => ERRNO_PERM,",
         "LoadError::Busy => ERRNO_BUSY,",
         "LoadError::Limit => ERRNO_AGAIN,",
-        "LoadError::Manifest | LoadError::EmptyImage | LoadError::FileRoot => ERRNO_INVAL,",
     ] {
         assert!(ERRNO.contains(arm), "{arm}");
     }
+    let flat: String = ERRNO.split_whitespace().collect();
+    let invalid = "LoadError::Manifest|LoadError::EmptyImage|LoadError::FileRoot|LoadError::Args\
+                   |LoadError::Spawn(SpawnError::Argv)=>ERRNO_INVAL,";
+    assert!(flat.contains(&invalid.split_whitespace().collect::<String>()), "the EINVAL arm");
 }

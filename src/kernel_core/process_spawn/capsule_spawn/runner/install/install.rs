@@ -124,11 +124,11 @@ fn finish(
         super::trace::refused(params.name, e, asked, caps)
     })?;
     super::spawn_log::emit(params.name, pid, caps, entry);
-    /* Only the record can fail, for a pid gone. The process gets it, its arguments, a
-     * terminal run its request and private mark, a tool its mark and root, before it runs. */
+    /* The record fails for a pid gone, the admit for an argv past its bound. The process
+     * gets its arguments, a terminal run its request and mark, a tool its root, first. */
     params.gate.record(pid);
     super::tool_finish::mark(&params.start, pid)?;
-    super::admit::admit(params, pid);
+    super::admit::admit(params, pid)?;
     params.trace.mark(Phase::Installed);
     // Handed over before the pid is queued, so its first syscall finds it.
     params.trace.queued(pid);

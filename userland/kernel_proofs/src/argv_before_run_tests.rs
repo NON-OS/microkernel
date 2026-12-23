@@ -29,6 +29,7 @@ const INSTALL: &str =
     include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs");
 const ADMIT: &str =
     include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs");
+const TERMINAL_ADMIT: &str = include_str!("../../../src/userspace/capsule_linux/terminal/admit.rs");
 const COPY: &str =
     include_str!("../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs");
 
@@ -67,18 +68,27 @@ fn only_the_spawn_sets_a_process_arguments() {
 
 #[test]
 fn the_arguments_are_set_before_the_process_is_queued() {
-    let admit = INSTALL.find("super::admit::admit(params, pid);").expect("the admit step");
+    let step = "super::admit::admit(params, pid)?;";
+    let admit = INSTALL.find(step).expect("the admit step") + step.len();
     let queued = INSTALL.find("crate::sched::add_to_run_queue(pid);").expect("the run queue");
     assert!(admit < queued, "the process is queued before it has its arguments");
     assert!(!INSTALL[admit..queued].contains('?'), "a step between them can fail");
-    assert!(ADMIT.contains("crate::process::set_argv(pid, argv.clone());"));
+    // A refused argv fails the spawn: the process never runs with none.
+    assert!(ADMIT.contains("argv_held(crate::process::set_argv(pid, argv.clone()))?;"));
+    assert!(ADMIT.contains("held.then_some(()).ok_or(SpawnError::Argv)"));
+    let run = "argv_held(crate::userspace::capsule_linux::admit_terminal_run(params.name, pid))";
+    assert!(ADMIT.contains(run), "a refused terminal request ignored");
+    assert!(
+        TERMINAL_ADMIT.contains("    crate::process::set_argv(pid, argv)\n}"),
+        "the answer lost"
+    );
 }
 
 #[test]
 fn an_admitted_copy_has_its_arguments_before_it_is_queued() {
-    let argv = COPY.find("crate::process::set_argv(pid, params.argv.clone());").expect("the copy's arguments");
+    let step = "super::admit::argv_held(crate::process::set_argv(pid, params.argv.clone()))?;";
+    let argv = COPY.find(step).expect("the arguments of the copy") + step.len();
     let queued = COPY.find("crate::sched::add_to_run_queue(pid);").expect("the copy's run queue");
     assert!(argv < queued, "the copy is queued before it has its arguments");
     assert!(!COPY[argv..queued].contains('?'), "a step between them can fail");
 }
-

@@ -45,7 +45,7 @@ The manifest field carries the asked root, as on the local form.
    `Authority::Developer`, the test of the local form
    ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L58 "authority_for")),
    else `NotLocalBuild`, EACCES
-   ([`src/syscall/microkernel/proc_spawn/errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild")).
+   ([`src/syscall/microkernel/proc_spawn/errno.rs:48`](../src/syscall/microkernel/proc_spawn/errno.rs#L48 "NotLocalBuild")).
    The caps are those of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    with the console grants. The measurement is the one the kernel took in
@@ -94,9 +94,9 @@ local root, once per machine
 There is no consent per build or per start. A tool started by the person
 through `MkToolRun` starts what it built under that consent. A tool the
 kernel starts, the boot self-test of `nonos-tool-selftest`
-([`run.rs:99`](../src/userspace/tool_capsules/run.rs#L99 "run_embedded_for_kernel")),
+([`run.rs:102`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel")),
 which skips the caller bound
-([`run.rs:65`](../src/userspace/tool_capsules/run.rs#L65 "check")), is
+([`run.rs:68`](../src/userspace/tool_capsules/run.rs#L68 "check")), is
 refused the tool form: no local build starts unattended.
 
 ## The holders of LocalSign (C-5)

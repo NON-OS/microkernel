@@ -37,6 +37,7 @@ pub(super) fn spawn_error_name(e: SpawnError) -> &'static [u8] {
         SpawnError::Killed => b"Killed",
         SpawnError::WorkbenchStopped => b"WorkbenchStopped",
         SpawnError::StartHeader => b"StartHeader",
+        SpawnError::Argv => b"Argv",
         #[cfg(feature = "nonos-staged-load")]
         SpawnError::ParentEnded => b"ParentEnded",
     }

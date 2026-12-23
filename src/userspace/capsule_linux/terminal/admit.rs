@@ -22,22 +22,23 @@ use super::roles::TERMINAL;
 /// fail and before the process is queued to run. For the terminal-run role
 /// named `name` it hands `pid` the request its slot was reserved with and
 /// records the slot held, so the process is private from its first
-/// instruction. Any other name is left alone.
-pub fn admit_terminal_run(name: &str, pid: u32) {
+/// instruction. Any other name is left alone. False when the request passes
+/// the argv bound, which fails the spawn.
+#[must_use]
+pub fn admit_terminal_run(name: &str, pid: u32) -> bool {
     let Some(i) = TERMINAL.iter().position(|r| r.name == name) else {
-        return;
+        return true;
     };
-    match super::slots::hold(i, pid) {
-        Some(argv) => {
-            let _ = crate::process::set_argv(pid, argv);
-        }
+    let Some(argv) = super::slots::hold(i, pid) else {
         /*
          * Only `run_tier_for_caller` spawns these roles, always into a slot
          * it reserved. Without a request the process runs with no arguments,
          * which the personality refuses; say so.
          */
-        None => crate::sys::serial::print(b"[LINUX-TERM] admitted with no reserved slot\n"),
-    }
+        crate::sys::serial::print(b"[LINUX-TERM] admitted with no reserved slot\n");
+        return true;
+    };
+    crate::process::set_argv(pid, argv)
 }
 
 /// Whether `pid` belongs to a terminal run, whose every byte of output is

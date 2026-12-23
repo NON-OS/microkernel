@@ -98,7 +98,7 @@ The run takes no child place: its parent is `AttestedParent(pid, None)`.
    only that the pid is in the table
    ([`tool_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L45 "Killed")).
 5. Install writes the `RUNS` record of the stdin rule
-   ([`run.rs:73`](../src/userspace/tool_capsules/run.rs#L73 "runs::record"))
+   ([`run.rs:76`](../src/userspace/tool_capsules/run.rs#L76 "runs::record"))
    after `add_under` returns and before the queue, with no table lock held,
    so a kill in `finish` cannot lose it.
 

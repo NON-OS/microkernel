@@ -56,14 +56,18 @@ fn every_args_to_argv_of_a_start_parses_the_header() {
     let made = at(&exact, "pub(super)fnexact_argv(args:&[u8])->Result<");
     let raw = at(&exact, "letraw:alloc::vec::Vec<&[u8]>=args.split(|&b|b==0).collect();");
     let parsed = at(&exact, "StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;");
-    let lossy = at(&exact, "Ok(raw.iter().map(|s|alloc::string::String::from_utf8_lossy(s)");
-    assert!(made < raw && raw < parsed && parsed < lossy, "the bytes as sent, then the rewrite");
+    let text =
+        at(&exact, "crate::process::core::argv_text::text_words(&raw).ok_or(LoadError::Args)");
+    assert!(made < raw && raw < parsed && parsed < text, "the bytes as sent, then as text");
     assert!(exact.contains("Some(exact_argv(args)?)"));
     assert!(flat(COPY).contains("argv:super::child::exact_argv(args)?,"));
     assert!(flat(LOCAL).contains("argv:super::child::exact_argv(args)?,"));
     let load = flat(ARGS);
     let parsed = at(&load, "StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;");
-    assert!(parsed < at(&load, "raw.iter().map(|s|alloc::string::String::from_utf8_lossy(s)"));
+    assert!(parsed < at(&load, "letwords=text_words(&raw).ok_or(LoadError::Args)?;"));
+    for lossy in [CHILD, ARGS] {
+        assert!(!lossy.contains("from_utf8_lossy"), "a word rewritten past its bound");
+    }
     assert!(flat(SPAWN).contains("letargv=super::args::argv_of(args)?;"));
     for errno in [LOAD_ERRNO, PROC_ERRNO] {
         let code = flat(errno);

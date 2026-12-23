@@ -35,8 +35,9 @@ pub(super) fn errno(e: SpawnError) -> i64 {
         | SpawnError::NoPeerList
         | SpawnError::ToolNamespace
         | SpawnError::WorkbenchStopped => ERRNO_PERM,
-        // A start header as the first argument word, as tool_words refuses it.
-        SpawnError::StartHeader => ERRNO_INVAL,
+        // A start header as the first argument word, as tool_words refuses it,
+        // or an argv the install would not hold.
+        SpawnError::StartHeader | SpawnError::Argv => ERRNO_INVAL,
         // Killed while it was being installed: no fetcher is left to run.
         SpawnError::Killed => ERRNO_SRCH,
         _ => ERRNO_NOMEM,

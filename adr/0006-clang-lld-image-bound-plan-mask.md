@@ -46,7 +46,7 @@ the bits taken. Each bit taken writes one line,
 calls after its last fallible step, just before the queue
 ([`install.rs:135`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L135 "deny_lines"),
 [`copy.rs:122`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L122 "deny_lines"),
-[`local_finish.rs:61`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L61 "deny_lines")),
+[`local_finish.rs:62`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L62 "deny_lines")),
 so a spawn refused at any step writes none. It runs with no feature.
 
 **Where the mask learns its inputs.** Not from the process record:
@@ -91,11 +91,11 @@ which each install path reaches through
   that `Admitted` record
   ([`copy_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L79 "tool_namespace")),
   and `copy.rs` writes it before the queue
-  ([`copy.rs:116`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L116 "mark_tool_namespace")).
+  ([`copy.rs:117`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L117 "mark_tool_namespace")).
 - A local build has no signed namespace
-  ([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "no namespace")):
+  ([`local_finish.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L53 "no namespace")):
   `local_finish.rs` writes false before the queue
-  ([`local_finish.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L58 "mark_tool_namespace")),
+  ([`local_finish.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L60 "mark_tool_namespace")),
   and the child is rooted, which `sys_local_sign` refuses on its own.
 
 [`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L27 "sys_local_sign")

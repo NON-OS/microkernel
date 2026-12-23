@@ -46,7 +46,7 @@ pub(crate) fn reason(rc: i64) -> &'static str {
         -13 => refused!("not admitted on this boot, or the kernel did not install it"),
         -14 => refused!("a file of the request is not readable memory"),
         -16 => refused!("every endpoint pair its manifest declares is live"),
-        -22 => refused!("bad request, manifest, file root or environment, an empty or huge file"),
+        -22 => refused!("bad manifest, arguments, file root or environment, an empty or huge file"),
         -95 => refused!("a copy of a program that registers its service"),
         _ => UNNAMED,
     }

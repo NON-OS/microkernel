@@ -21,12 +21,20 @@
 //! once the spawn had returned, they raced its first instruction: on KVM an
 //! install read none and ran in a program's heap, half an install's.
 
+use super::super::super::spec::SpawnError;
 use super::params::InstallParams;
 
-pub(super) fn admit(params: &InstallParams<'_>, pid: u32) {
+/// `SpawnError::Argv` when the argv, its own or the request of a terminal
+/// run, passes the bound: the spawn fails rather than run with none.
+pub(super) fn admit(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
     if let Some(argv) = &params.argv {
-        let _ = crate::process::set_argv(pid, argv.clone());
+        argv_held(crate::process::set_argv(pid, argv.clone()))?;
     }
     crate::process::set_stdio_routes(pid, params.stdio);
-    crate::userspace::capsule_linux::admit_terminal_run(params.name, pid);
+    argv_held(crate::userspace::capsule_linux::admit_terminal_run(params.name, pid))
+}
+
+/// The answer of `set_argv`: held, or `SpawnError::Argv`.
+pub(super) fn argv_held(held: bool) -> Result<(), SpawnError> {
+    held.then_some(()).ok_or(SpawnError::Argv)
 }

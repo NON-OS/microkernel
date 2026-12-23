@@ -23,3 +23,10 @@
 pub mod rule;
 #[cfg(test)]
 mod tests;
+
+// The give back of a terminal-run slot after a spawn that admitted nothing.
+#[cfg(test)]
+#[path = "../../../../src/userspace/capsule_linux/terminal/slot_rule.rs"]
+mod slot_rule;
+#[cfg(test)]
+mod slot_tests;

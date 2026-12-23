@@ -39,7 +39,7 @@ the Terminal is then held as the Terminal, a thread of a tool as the tool.
   [`import_read.rs:38`](../src/syscall/microkernel/data/import_read.rs#L38 "current_is_local_build"),
   [`stat.rs:27`](../src/syscall/microkernel/data/stat.rs#L27 "current_is_local_build")).
   Today every rooted process is a local build
-  ([`local_finish.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L57 "mark_local_build")),
+  ([`local_finish.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L59 "mark_local_build")),
   so one answer alone changes: a caller whose own record has ended, which
   `rooted` reads as rooted, gets EPERM.
 

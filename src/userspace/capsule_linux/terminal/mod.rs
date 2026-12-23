@@ -25,6 +25,7 @@ mod exit;
 mod held;
 mod roles;
 mod run;
+mod slot_rule;
 mod slots;
 mod tier;
 mod tier_words;

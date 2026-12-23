@@ -35,7 +35,7 @@ fn the_mark_root_caps_and_record_are_written_before_the_child_is_queued() {
         "install_caps::install_caps(pid, params.caps, params.caps, &mask)?",
         "record_attested(pid, measurement, caps, authority)",
         "crate::process::mark_local_build(pid, params.root.clone())",
-        "crate::process::set_argv(pid, params.argv.clone());",
+        "super::admit::argv_held(crate::process::set_argv(pid, params.argv.clone()))?;",
     ] {
         assert!(at(finish, step) < queued, "{step} comes after the child may run");
     }

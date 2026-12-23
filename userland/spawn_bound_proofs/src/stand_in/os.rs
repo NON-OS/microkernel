@@ -19,6 +19,7 @@
 pub mod process {
     pub mod core {
         pub(crate) use crate::ambient::AMBIENT_CAPS;
+        pub(crate) use crate::argv_text;
         pub(crate) use crate::start_env;
     }
     pub fn current_pid() -> Option<u32> {

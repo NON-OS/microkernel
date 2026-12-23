@@ -57,6 +57,8 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         LoadError::CopyEndpoint => ERRNO_PERM,
         // A start header whose environment breaks the rule (start_env.rs).
         LoadError::StartEnv(refused) => refused.errno(),
+        // Arguments that are not text, or that the install would not hold.
+        LoadError::Args | LoadError::Spawn(SpawnError::Argv) => ERRNO_INVAL,
         LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }

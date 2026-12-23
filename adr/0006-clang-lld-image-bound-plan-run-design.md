@@ -45,12 +45,12 @@ which 154 files build (amendment A1).
 [`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")
 takes a `StartedBy` and makes a `ToolStart` for an entry whose service
 name has a `tree_of_name`, and for no other ([`spec.rs:119`](../src/userspace/tool_capsules/spec.rs#L119 "tree_of_name")).
-[`run_named`](../src/userspace/tool_capsules/run.rs#L39 "run_named"), the
+[`run_named`](../src/userspace/tool_capsules/run.rs#L42 "run_named"), the
 route of `MkToolRun`, calls `tool_parent::holds` of
 `current_process_id` for such a name before it looks up the entry
-([`run.rs:61`](../src/userspace/tool_capsules/run.rs#L61 "tool_parent::holds")),
+([`run.rs:64`](../src/userspace/tool_capsules/run.rs#L64 "tool_parent::holds")),
 so the answer does not depend on whether the image carries the tool,
-then passes Caller ([`run.rs:66`](../src/userspace/tool_capsules/run.rs#L66 "StartedBy::Caller")).
+then passes Caller ([`run.rs:69`](../src/userspace/tool_capsules/run.rs#L69 "StartedBy::Caller")).
 
 **The name and the signed namespace agree.** A `ToolStart` is chosen by
 service name, the peer rule and the mask by signed namespace. So
@@ -68,13 +68,13 @@ with an arm beside `NoPeerList` in each exhaustive match
 [`refusal.rs:36`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L36 "ToolNamespace")).
 To `MkToolRun` it is EPERM: the errno of a refused tool spawn falls to
 EACCES for any error it does not name, so
-[`spawn_errno`](../src/userspace/tool_capsules/linux_terminal.rs#L45 "ToolNamespace")
+[`spawn_errno`](../src/userspace/tool_capsules/linux_terminal.rs#L44 "ToolNamespace")
 names it (condition 6 of the
 [conditions](0006-clang-lld-image-bound-plan-conditions.md)).
 
 **The self-test rule.** `StartedBy::Kernel` is named in one function:
-[`run_embedded_for_kernel`](../src/userspace/tool_capsules/run.rs#L99 "run_embedded_for_kernel"),
-compiled only under `nonos-tool-selftest` ([`run.rs:98`](../src/userspace/tool_capsules/run.rs#L98 "nonos-tool-selftest"))
+[`run_embedded_for_kernel`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel"),
+compiled only under `nonos-tool-selftest` ([`run.rs:101`](../src/userspace/tool_capsules/run.rs#L101 "nonos-tool-selftest"))
 and called only by the boot self-test of init ([`tool_selftest.rs:31`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel")).
 It has no caller, so it runs no `holds`; `admits` refuses every start to
 a tool the kernel started, and the mask of unit 4b keeps LocalSign and

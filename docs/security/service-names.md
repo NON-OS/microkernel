@@ -60,7 +60,7 @@ and to each capsule `Capsule.mk` namespace, and runs a self-test
 A refused load answers `EPERM`, -1
 ([`ReservedName`](../../src/syscall/microkernel/capsule_load/errno.rs#L41 "ReservedName")).
 That is apart from `EACCES` for a signature or proof that fails
-([`src/syscall/microkernel/capsule_load/errno.rs:60`](../../src/syscall/microkernel/capsule_load/errno.rs#L60 "TrustAnchor")), and
+([`src/syscall/microkernel/capsule_load/errno.rs:62`](../../src/syscall/microkernel/capsule_load/errno.rs#L62 "TrustAnchor")), and
 `EEXIST` for a name a live instance already holds
 ([`EndpointCollision`](../../src/syscall/microkernel/capsule_load/errno.rs#L37 "EndpointCollision")).
 

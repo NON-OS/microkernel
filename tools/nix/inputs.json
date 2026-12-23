@@ -15402,6 +15402,7 @@
    "src/capabilities/types",
    "src/kernel_core",
    "src/process/core/argv_bound.rs",
+   "src/process/core/argv_text.rs",
    "src/process/core/pcb.rs",
    "src/process/core/start_env.rs",
    "src/process/core/start_header.rs",

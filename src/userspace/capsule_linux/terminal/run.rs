@@ -44,7 +44,7 @@ pub(super) fn run_tier_for_caller(word: &[u8]) -> Result<u32, i64> {
     match spawn_role(&TERMINAL[slot], None, None) {
         Ok(pid) => Ok(outlived(parent, pid)),
         Err(e) => {
-            slots::cancel(slot);
+            slots::cancel(slot, parent);
             crate::sys::serial::print(b"[LINUX-TERM] spawn refused\n");
             Err(match e {
                 SpawnError::FeatureDisabled => ERRNO_NOENT,

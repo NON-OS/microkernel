@@ -67,7 +67,7 @@ persisted before this unit (the built page, Open).
   a name held is `EndpointCollision`
   ([`trace.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/trace.rs#L55 "collided")),
   and a start sees EEXIST
-  ([`linux_terminal.rs:44`](../src/userspace/tool_capsules/linux_terminal.rs#L44 "ERRNO_EXIST")).
+  ([`linux_terminal.rs:43`](../src/userspace/tool_capsules/linux_terminal.rs#L43 "ERRNO_EXIST")).
   The name is released when the process becomes a zombie
   ([`teardown.rs:66`](../src/process/exit/teardown.rs#L66 "Zombie"),
   [`teardown.rs:69`](../src/process/exit/teardown.rs#L69 "release_names"),

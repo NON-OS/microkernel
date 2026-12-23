@@ -19,24 +19,29 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::process::core::argv_text::text_words;
+
 /// The first byte of the start header and of the word that ends it.
 pub(super) const START_MARK: u8 = 0x01;
 
-/// The blob was refused: its first word is in the form of a start header.
+/// Why a blob of words was refused: EINVAL either way.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct StartHeader;
+pub(super) enum Refused {
+    /// Its first word is in the form of a start header.
+    StartHeader,
+    /// A word is not UTF-8 (`argv_text.rs`).
+    NotText,
+}
 
 /// The words of the NUL separated blob `argv` as the tool receives them:
-/// empty words dropped, each read as UTF-8 with any bad byte replaced.
-/// `StartHeader` when the first of them begins with `START_MARK`.
-pub(super) fn tool_words(argv: &[u8]) -> Result<Vec<String>, StartHeader> {
-    let words: Vec<String> = argv
-        .split(|&b| b == 0)
-        .filter(|s| !s.is_empty())
-        .map(|s| String::from_utf8_lossy(s).into_owned())
-        .collect();
+/// empty words dropped, each the text it was sent as. `NotText` for a word
+/// that is not UTF-8, `StartHeader` when the first word begins with
+/// `START_MARK`.
+pub(super) fn tool_words(argv: &[u8]) -> Result<Vec<String>, Refused> {
+    let raw: Vec<&[u8]> = argv.split(|&b| b == 0).filter(|s| !s.is_empty()).collect();
+    let words = text_words(&raw).ok_or(Refused::NotText)?;
     match words.first().and_then(|w| w.as_bytes().first()) {
-        Some(&START_MARK) => Err(StartHeader),
+        Some(&START_MARK) => Err(Refused::StartHeader),
         _ => Ok(words),
     }
 }

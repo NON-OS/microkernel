@@ -17,9 +17,10 @@
 //! A loaded capsule's arguments, NUL-separated, as the argv its process
 //! holds from its first instruction (runner/install/admit.rs); None for none.
 //! Refused when the `env=` words of its start header break the environment
-//! rule (`process/core/start_env.rs`).
+//! rule (`process/core/start_env.rs`), or a word is not text (`argv_text.rs`).
 
 use super::super::error::LoadError;
+use crate::process::core::argv_text::text_words;
 use crate::process::core::start_env::StartEnv;
 
 pub(super) fn argv_of(
@@ -27,7 +28,6 @@ pub(super) fn argv_of(
 ) -> Result<Option<alloc::vec::Vec<alloc::string::String>>, LoadError> {
     let raw: alloc::vec::Vec<&[u8]> = args.split(|&b| b == 0).filter(|s| !s.is_empty()).collect();
     StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;
-    let words: alloc::vec::Vec<alloc::string::String> =
-        raw.iter().map(|s| alloc::string::String::from_utf8_lossy(s).into_owned()).collect();
+    let words = text_words(&raw).ok_or(LoadError::Args)?;
     Ok((!words.is_empty()).then_some(words))
 }

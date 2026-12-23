@@ -86,9 +86,9 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   and the model fetcher
   ([`src/userspace/tool_capsules/model_fetch/spawn.rs:65`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L65 "start_request")).
   Each MkToolRun bound weighs the same request
-  ([`run.rs:65`](../src/userspace/tool_capsules/run.rs#L65 "start_request")),
+  ([`run.rs:68`](../src/userspace/tool_capsules/run.rs#L68 "start_request")),
   for the fetcher `REQUEST`, which is `start_request(CAPS)`
-  ([`run.rs:51`](../src/userspace/tool_capsules/run.rs#L51 "REQUEST"),
+  ([`run.rs:54`](../src/userspace/tool_capsules/run.rs#L54 "REQUEST"),
   [`src/userspace/tool_capsules/model_fetch/spawn.rs:40`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L40 "REQUEST")).
   The Linux personality is no tool spec; its install role is a holder kind.
 - No release tool needs either bit. No release entry asks one: libc-test
