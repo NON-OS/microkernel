@@ -4,7 +4,7 @@ A development twin checks one proof over every capsule manifest it carries befor
 
 ## What is checked
 
-The kernel feature `nonos-boot-aggregate`, which `nonos-dev-twin` turns on, links in the manifest of every capsule in the trust set, sorted by name (`build_boot_aggregate.rs`), and the aggregate beside it. Before init the kernel measures each manifest with the width-8 Poseidon of the attestation AIR, asks the format 7 aggregate verifier for the table the proof attests under the root built in, and compares the two ([`src/security/boot_aggregate/rule.rs`](../../src/security/boot_aggregate/rule.rs "judge")):
+The kernel feature `nonos-boot-aggregate`, which `nonos-dev-twin` turns on, links in the manifest of every capsule in the trust set, sorted by name (`build_boot_aggregate.rs`), and the aggregate beside it. Before init the kernel measures each manifest with the width-8 Poseidon of the attestation AIR, asks the aggregate verifier, under the NOX profile (format 8), for the table the proof attests under the root built in, and compares the two ([`src/security/boot_aggregate/rule.rs`](../../src/security/boot_aggregate/rule.rs "judge")):
 
 - the proof holds, and every entry is the manifest the kernel measured at that place: passed;
 - the blob is malformed, the root is not a field digest, or the proof does not hold: the boot stops with `Boot aggregate refused` and the reason on the screen;
@@ -21,11 +21,13 @@ The verdict, the proof format, the conjectured bits and the two timings are kept
 - The root is built into the kernel beside the proof, so the verdict is labelled `dev root, embedded`. The check shows that the table matches the manifests in the same image; it does not show that a release key vouched for them. The image itself is covered by the loader's kernel slot, which this proof does not replace.
 - The kernel's own context digest is not in the aggregate. An aggregate linked into the kernel cannot cover its own image; the loader's kernel slot does that.
 - It does not prove anything about the code of a capsule, or what a manifest grants; the spawn gates still check each capsule's trailer.
-- It is not zero knowledge. The table of measurements, the Merkle paths and the proof are in the blob in the clear, and anyone holding the image reads them.
-- The soundness of the proof is the claim of the format 7 engine in `stark-attest`, at the parameters of every attestation prover (`stark-attest/crates/stark-core/src/attest_params.rs`): 32 queries, a FRI code rate of 2^-4, 16 bits of grinding, challenges in Fp2. Counted as `stark-attest/crates/stark-core/examples/soundness_table.rs` counts:
-  - conjectured: 4 bits per query, 128 bits with grinding, capped at the challenge field;
-  - provable under the Johnson bound (m = 3): 1.78 bits per query, 72.9 with grinding, capped by the commit-phase error of the proximity-gap bound at 72.3 bits over a 2^19 domain (16 manifests) and 62.3 bits over the 2^24 domain of the 167 manifests of the trust set;
-  - provable under unique decoding: 45.2 bits.
+- It is not zero knowledge, and is not meant to be. The table of measurements, the Merkle paths and the proof are in the blob in the clear. Every value the proof opens is a function of the manifests the image carries and the root built beside them, so whoever holds the image can compute them all; hiding them would hide nothing. Zero knowledge is required only of a proof whose witness the verifier cannot compute, as in device attestation ([Soundness of every proof in use](proof-soundness.md)).
+- The proof is made and checked under the NOX profile ([`stark-attest/crates/stark-core/src/nox_params.rs`](../../stark-attest/crates/stark-core/src/nox_params.rs "N_QUERIES")), whose parameters [STARK transcripts: the NOX parameters](stark-transcripts-parameters.md) derives: 32 queries, a FRI code rate of 2^-6, 16 bits of grinding, challenges in Fp4, one transcript whose positions the DEEP checks and FRI share, domains up to 2^24. The composition is committed as columns of the degree of the trace ([`stark-attest/crates/stark-core/src/nox_stark/compose.rs`](../../stark-attest/crates/stark-core/src/nox_stark/compose.rs "columns")), so the DEEP quotient keeps that rate; the domain is 2^18 for 16 manifests and 2^23 for the 167 of the trust set. Counted as `nox_params::soundness` counts:
+  - provable under the Johnson bound (m = 3): 2.78 bits per query, 104.9 with grinding and 88.9 without; the commit-phase error of the proximity-gap bound allows 186.3 at 2^24;
+  - provable under unique decoding: 47.3 bits;
+  - conjectured: 6 bits per query, 208 with grinding. It assumes correlated agreement up to capacity, which row SC-9 records as disproved, so it is a capacity heuristic, not a security level ([`docs/release/0.9.4/security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9")). The record of `MkBootAggregate` carries this figure, labelled as conjectured.
+
+  Summed over the rounds, as SC-9 counts them, the composition, out-of-domain, DEEP and fold rounds each err below 2^-180 with challenges from a field of 2^255 elements, so the query round sets the figure and the sum is still 104.9 provable bits.
 
 ## How it is made
 
@@ -46,18 +48,23 @@ Today the check binds the manifests the image carries to one proof, and init sta
 
 ## Numbers
 
-Measured on one 4-core host (a 2.30 GHz Xeon under a hypervisor), release build, 23 Dec 2026, over the 167 manifests of the trust set. Each prover figure is the median of three runs interleaved with the prover before the change that made it faster, on the same machine; both write the same blob at every thread count. `python3 -m tools.nonos_proving_bench --only aggregate --threads 1,2,3,4 --manifests 0` measures the prover in the tree.
+Measured on one 4-core host (a 2.30 GHz Xeon under a hypervisor), release build, 23 Dec 2026, over the 167 manifests of the trust set. Each figure is the median of three runs interleaved with the format 7 prover this one replaced, on the same machine; both write the same blob at every thread count. `python3 -m tools.nonos_proving_bench --only aggregate --threads 1,2,3,4 --manifests 0` measures the prover in the tree.
+
+| | NOX profile | format 7 |
+|---|---|---|
+| prove, 4 threads | 21.3 s | 30.7 s |
+| prove, 1 thread | 72.5 s | 107.4 s |
+| blob | 391,595 bytes | 747,655 bytes |
+| measure, verify and compare, as the kernel does | 159 ms on the host | 138 ms |
+| over the first 16 manifests: prove, 4 threads; blob | 0.63 s; 221,171 bytes | 0.98 s; 453,711 bytes |
+
+Over the first 16 manifests, 20 runs at each thread count, interleaved, the same blob from all: 1.89 s on 1 thread, 1.05 s on 2, 0.78 s on 3 and 0.63 s on 4.
 
 | | |
 |---|---|
-| prove, 4 threads | 37.5 s, was 133.4 s |
-| prove, 1 thread | 121.0 s, was 292.8 s |
 | prove again with the same manifests | 3 ms, kept |
-| blob | 747,655 bytes, of which the proof 698 KB |
-| measure the manifests | 104 ms on the host |
-| verify | 53 to 68 ms on the host |
-| measure, verify and compare, as the kernel does | 0.14 to 0.20 s on the host |
 | kernel text without an aggregate | unchanged, the check compiles out |
+| kernel text with one | not measured again under the NOX profile; its blob is 382 KiB, the format 7 blob 730 KiB |
 
 The booted figures are the two timings `MkBootAggregate` returns; no booted figure is given here.
 
@@ -65,4 +72,6 @@ The booted figures are the two timings `MkBootAggregate` returns; no booted figu
 
 `proofs-nonos-stark-enroll` proves an aggregate over five manifests and checks it the way the kernel does: accepted as made; refused for a flipped byte anywhere in the blob, for each manifest that was not proved, for a set of another size, for another root and when none was built in; the timed check passes, times each step and refuses without an aggregate or root; the record says each verdict apart; a kept proof answers only for its own manifests and prover ([`nonos-stark-enroll/src/aggregate_tests.rs`](../../nonos-stark-enroll/src/aggregate_tests.rs "the_aggregate_as_made_passes"), [`nonos-stark-enroll/src/aggregate_timed_tests.rs`](../../nonos-stark-enroll/src/aggregate_timed_tests.rs "run_with"), [`nonos-stark-enroll/src/aggregate_record_tests.rs`](../../nonos-stark-enroll/src/aggregate_record_tests.rs "the_record_says_each_verdict_apart")). `kernel_proofs` holds the wiring: the check runs once before init is created, the build stages its table with the trust set, and the build stops on an aggregate or root that is absent or malformed ([`userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs`](../../userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs "named")).
 
-`stark_proofs` flips the low and the high bit of every byte of the header, the entries and the paths, and of the proof at a stride, every byte in an ignored run; it appends a byte and checks the blob under other parameters. Each is refused ([`userland/stark_proofs/src/aggregate_bytes_bound_tests.rs`](../../userland/stark_proofs/src/aggregate_bytes_bound_tests.rs "every_header_entry_and_path_byte_is_bound")).
+`stark_proofs` flips the low and the high bit of every byte of the header, the entries and the paths, and of the proof at a stride, every byte in an ignored run; it appends a byte, checks the blob under other Poseidon rounds and writes the proof back with one count or length changed or a word equal to the modulus. Each is refused ([`userland/stark_proofs/src/aggregate_bytes_bound_tests.rs`](../../userland/stark_proofs/src/aggregate_bytes_bound_tests.rs "every_header_entry_and_path_byte_is_bound")).
+
+A prover honest at every step but one is refused at the check that step meets: FRI over a low-degree codeword that is not the DEEP quotient, composition columns other than the ones claimed at `z`, a trace that breaks a constraint, and FRI layers that do not fold into each other ([`stark-attest/crates/stark-core/src/nox_stark/tests.rs`](../../stark-attest/crates/stark-core/src/nox_stark/tests.rs "prove_cheating"), [`userland/stark_proofs/src/fri_nox_hostile_tests.rs`](../../userland/stark_proofs/src/fri_nox_hostile_tests.rs "each_fold_inconsistency_is_refused")).
