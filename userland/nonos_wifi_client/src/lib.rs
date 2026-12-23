@@ -25,7 +25,7 @@ mod wipe;
 mod wire;
 
 pub use driver::{
-    ap_text, find, firmware_step_text, join_text, switch_off, ConnectResult, Driver, DriverStage,
+    find, firmware_step_text, join_text, said_text, switch_off, ConnectResult, Driver, DriverStage,
     Link, ScanOutcome, ScanStats, StopWhy, FLAG_RF_KILL, OP_STATUS, WIFI_HDR,
 };
 pub use join_wire::{JoinFlags, LastJoin, LinkEnded, AKM_SAE};

@@ -25,7 +25,7 @@ mod stop;
 mod stop_words;
 
 pub use crate::join_wire::{ConnectResult, Link};
-pub use ap_words::ap_text;
+pub use ap_words::said_text;
 pub use call::OP_STATUS;
 pub use find::{find, Driver};
 pub use fw_step::firmware_step_text;
