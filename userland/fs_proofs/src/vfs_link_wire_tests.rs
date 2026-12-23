@@ -92,7 +92,7 @@ pub(super) fn walk_as(
     let rest: Vec<u8> = paths.iter().flat_map(|p| pair(p)).collect();
     let payload = [&PID.to_le_bytes()[..], &rest, &[0, 0, 0, 0][..]].concat();
     let req = Request { op, flags, request_id: 1, payload: &payload };
-    walk(s, &req, || caller, &crate::store::OneRoot::new(&|| Unrooted), |_| None)
+    walk(s, &req, || caller, &crate::store::OneRoot::new(&|| Unrooted), |_| None).map(|w| w.led)
 }
 
 /// The errno the link pass answers PID with, or None when it lets it on.

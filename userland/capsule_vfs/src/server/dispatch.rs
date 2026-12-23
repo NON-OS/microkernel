@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use super::fs_gate::{shut_to_rooted, OneRoot};
+use super::fs_gate::shut_to_rooted;
 use super::handlers;
 use crate::protocol::{
     encode_response, Request, EINVAL, OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_GENERATION,
@@ -25,7 +25,7 @@ use crate::protocol::{
     OP_SETTIMES, OP_STAT, OP_STORE_INSTALL, OP_STORE_PERSIST, OP_STORE_REMOVE, OP_STORE_STATUS,
     OP_STORE_UNINSTALL, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, OP_USAGE, OP_WRITE,
 };
-use crate::store::Store;
+use crate::store::{OneRoot, Store};
 
 pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     // One kernel answer, asked at the first need: no gate, walk or handler asks again.
@@ -35,7 +35,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
     // The links on its way, followed for their maker; the gates are asked
     // of it, of each link it passes and of the paths the links lead to.
     let caller = || super::handlers::split_caller(payload, sender_pid).map(|(pid, _)| pid);
-    let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid, &root);
+    let refused = |r: &Request<'_>, met| super::gates::refused(r, sender_pid, &root, met);
     let led = match super::admit::admit(store, &req, refused, caller, &root) {
         Ok(led) => led,
         Err(reply) => return reply,

@@ -55,6 +55,10 @@ mod order_tests;
 mod rooted_link_follow_tests;
 #[path = "vfs_rooted_link_handler_tests.rs"]
 mod rooted_link_handler_tests;
+#[path = "vfs_rooted_link_kernel_tests.rs"]
+mod rooted_link_kernel_tests;
+#[path = "vfs_rooted_link_meet_tests.rs"]
+mod rooted_link_meet_tests;
 #[path = "vfs_rooted_link_one_root_tests.rs"]
 mod rooted_link_one_root_tests;
 #[path = "vfs_rooted_link_shut_tests.rs"]

@@ -41,7 +41,7 @@ pub(super) fn walked(
     let payload = [&pid.to_le_bytes()[..], &rest, &word.to_le_bytes()].concat();
     let req = Request { op, flags, request_id: 1, payload: &payload };
     let ask = || root.clone();
-    let Some(led) = walk(s, &req, || Ok(pid), &OneRoot::new(&ask), |_| None)? else {
+    let Some(led) = walk(s, &req, || Ok(pid), &OneRoot::new(&ask), |_| None)?.led else {
         return Ok(paths.iter().map(|p| p.to_string()).collect());
     };
     let (mut out, mut at) = (Vec::new(), &led[4..]);

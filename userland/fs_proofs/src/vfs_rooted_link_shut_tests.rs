@@ -42,8 +42,8 @@ fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, 
     let req = Request { op, flags: 0, request_id: 1, payload: &payload };
     let ask = || caller_root(&payload, sender, kernel_root);
     let one = OneRoot::new(&ask);
-    let gate = |r: &Request<'_>| {
-        let held = held_by(r.op, r.payload, sender, crate::normalize, || one.get());
+    let gate = |r: &Request<'_>, met| {
+        let held = held_by(r.op, r.payload, (sender, met), crate::normalize, || one.get());
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
     let root = || shut_to_rooted(one.get().clone());
@@ -119,7 +119,7 @@ fn the_root_of_a_request_is_asked_once_and_never_for_pid_0() {
 #[test]
 fn held_is_the_rooted_gate_and_refusal_answers_its_no() {
     let held = &ASK[ASK.find("pub(super) fn held(").expect("held moved")..];
-    assert!(held.starts_with("pub(super) fn held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> bool {\n    // Named in full, so the text a proof pins is the gate it runs.\n    super::caller_root::held_by(req.op, req.payload, sender_pid, super::normalize, || root.get())\n}\n"));
+    assert!(held.starts_with("pub(super) fn held(req: &Request<'_>, sender_pid: u32, at: Met<'_, '_>) -> bool {\n    // Named in full, so the text a proof pins is the gate it runs.\n    let by = (sender_pid, at.met);\n    super::caller_root::held_by(req.op, req.payload, by, super::normalize, || at.root.get())\n}\n"));
     let refusal = &GATE[GATE.find("pub fn refusal(").expect("refusal moved")..];
-    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid)\n        && root_ask::held(req, sender_pid, root)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
+    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid)\n        && root_ask::held(req, sender_pid, at)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
 }
