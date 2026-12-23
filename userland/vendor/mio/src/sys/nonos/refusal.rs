@@ -13,6 +13,6 @@ mod status;
 pub(super) fn bind_refusal(refused: Option<u16>) -> io::Error {
     match refused {
         Some(code) => status::bind_error(code),
-        None => io::Error::new(io::ErrorKind::Other, "net.sockets OP_BIND failed"),
+        None => io::Error::other("net.sockets OP_BIND failed"),
     }
 }
