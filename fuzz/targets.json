@@ -1019,6 +1019,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "grant_answer"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "dma_handoff"
     },
     {

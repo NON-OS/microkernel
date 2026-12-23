@@ -208,6 +208,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "grant_answer"
+path = "fuzz_targets/grant_answer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false

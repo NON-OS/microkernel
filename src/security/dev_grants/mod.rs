@@ -23,10 +23,12 @@
 
 use crate::security::consent_throttle;
 
+mod answer_rule;
 mod consent;
 mod grant_rule;
 mod pending;
 mod table;
 
+pub(crate) use answer_rule::from_terminal;
 pub use consent::{confirm, request, GrantError};
 pub use table::{granted, granted_digest};

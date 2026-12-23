@@ -19,10 +19,12 @@
 //! dev_grants' units) for the app those bytes are,
 //! tagged here for `ceiling` by the 72-byte trailer; the kernel writes a
 //! code to the console and grants nothing. Op 1, `(answer)`, grants what
-//! waits when the answer is that code, and returns the grants of the app. Op 2,
+//! waits when the answer is that code, and returns the grants of the app;
+//! only the Terminal answers, and from any other caller op 1 is EPERM and
+//! the request waits on untouched (dev_grants/answer_rule.rs). Op 2,
 //! `(elf_ptr, elf_len)`, returns what the app has been granted.
 
-use crate::security::dev_grants::{confirm, granted_digest, request, GrantError};
+use crate::security::dev_grants::{confirm, from_terminal, granted_digest, request, GrantError};
 use crate::syscall::microkernel::errnos::{
     ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOSPC, ERRNO_PERM,
 };
@@ -44,6 +46,9 @@ pub fn sys_dev_grant(op: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64) -> i6
     }
     match op {
         REQUEST => ask(a1, a2, a3, a4, a5),
+        // Read before the answer is, so another caller's answer neither
+        // spends the request nor starts the throttle.
+        CONFIRM if !from_terminal(crate::services::registry::caller_owns) => ERRNO_PERM,
         CONFIRM => match u32::try_from(a1) {
             Ok(answer) => confirm(answer).map_or_else(errno, |bits| bits as i64),
             Err(_) => ERRNO_INVAL,
