@@ -22,3 +22,4 @@ mod list_put;
 #[path = "../../../nonos_wifi_client/src/saved/pass.rs"]
 mod pass;
 mod tests;
+mod wiped_tests;
