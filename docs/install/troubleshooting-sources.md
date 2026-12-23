@@ -13,7 +13,7 @@ section by section.
   - The first and the last 64 KiB: `HEAD` and `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY"), kept with `nonos-log-tail` or capsule serial output by `keep` in [`src/sys/serial/tail.rs:51-52`](../../src/sys/serial/tail.rs#L51-L52 "keep"); `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in [`tools/nix/config.nix:96-133`](../../tools/nix/config.nix#L96-L133 "tailFeatures").
   - The serial log of a headless boot: `serial` in [`tools/nonos_qemu/machine.py:76-77`](../../tools/nonos_qemu/machine.py#L76-L77 "serial").
 - The firmware does not start the stick
-  - The menu needs a graphics display: `run` in [`nonos-bootloader/src/bootmenu/run.rs:43-46`](../../nonos-bootloader/src/bootmenu/run.rs#L43-L46 "run").
+  - The menu needs a graphics display: `run` in [`nonos-bootloader/src/bootmenu/run.rs:62-65`](../../nonos-bootloader/src/bootmenu/run.rs#L62-L65 "run").
   - So does a refusal screen: `show_error_screen` in [`nonos-bootloader/src/display/boot/error.rs:30-33`](../../nonos-bootloader/src/display/boot/error.rs#L30-L33 "show_error_screen").
   - The loader signed with the db key alone: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot").
 - The boot menu says Refused here

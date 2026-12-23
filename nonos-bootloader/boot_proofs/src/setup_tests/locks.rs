@@ -20,7 +20,7 @@
 use super::{defaults, laptop, ENTRIES};
 use crate::handoff::types::setup as rec;
 use crate::setup::machine::{Entry, Machine, Values};
-use crate::setup::table::{CONTRAST, DMA, LARGE, SLOTS, STILL};
+use crate::setup::table::{CONTRAST, DMA, LARGE, SLOTS};
 
 fn machines() -> impl Iterator<Item = Machine> {
     (0u32..64 * 5).map(|n| {
@@ -165,9 +165,9 @@ fn the_other_locks_name_their_reason() {
 fn with_no_display_every_display_line_is_locked_as_it_is() {
     let m = Machine { modes: [false; 5], ..laptop() };
     let mut v = defaults();
-    (v[LARGE], v[CONTRAST], v[STILL]) = (1, 0, 1);
+    (v[LARGE], v[CONTRAST]) = (1, 0);
     assert_eq!(why(&m, rec::MODE, &v), fixed(0, b"The firmware offers no display mode"));
-    for (slot, kept) in [(LARGE, 1), (CONTRAST, 0), (STILL, 1)] {
+    for (slot, kept) in [(LARGE, 1), (CONTRAST, 0)] {
         assert_eq!(why(&m, slot, &v), fixed(kept, b"There is no display"));
     }
 }

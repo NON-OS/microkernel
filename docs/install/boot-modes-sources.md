@@ -11,7 +11,7 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
   - The countdown: `WAITS_S`, [`nonos-bootloader/src/setup/table.rs:299`](../../nonos-bootloader/src/setup/table.rs#L299 "WAITS_S"), as kernel setup chose it.
   - Quiet or menu first: `start_for` and `QUIET_EVERYWHERE`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
   - The keys: `special` and `printable`, [`nonos-bootloader/src/bootmenu/input.rs:47-58`](../../nonos-bootloader/src/bootmenu/input.rs#L47-L58 "printable"), and `apply`, [`nonos-bootloader/src/bootmenu/keys.rs:23-35`](../../nonos-bootloader/src/bootmenu/keys.rs#L23-L35 "apply").
-  - The facts of the machine: `Machine`, [`nonos-bootloader/src/bootmenu/model.rs:62`](../../nonos-bootloader/src/bootmenu/model.rs#L62 "Machine").
+  - The facts of the machine: `Machine`, [`nonos-bootloader/src/bootmenu/model.rs:66`](../../nonos-bootloader/src/bootmenu/model.rs#L66 "Machine").
   - What the verdict can name: `missing`, [`nonos-bootloader/src/display/tui/model.rs:89-103`](../../nonos-bootloader/src/display/tui/model.rs#L89-L103 "missing").
 - What each entry changes
   - The checks lines: `STD`, [`nonos-bootloader/src/bootmenu/entries.rs:73`](../../nonos-bootloader/src/bootmenu/entries.rs#L73 "STD"), and `SecurityMode::Hardened`, [`nonos-bootloader/src/bootmenu/entries.rs:49-54`](../../nonos-bootloader/src/bootmenu/entries.rs#L49-L54 "Hardened").

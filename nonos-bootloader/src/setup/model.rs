@@ -45,7 +45,7 @@ pub struct Model {
     native: ([u8; 24], usize),
 }
 
-/// The choices of the record, then the four kept beside it.
+/// The choices of the record, then those kept beside it.
 pub fn values_of(record: &Choices, beside: [u8; SLOTS - CHOICES]) -> Values {
     let mut v = [0u8; SLOTS];
     v[..CHOICES].copy_from_slice(record.bytes());

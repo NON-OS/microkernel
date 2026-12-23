@@ -36,7 +36,7 @@ The defaults come first. Every line of the screen is in one table ([`nonos-bootl
 | Network | Off, Wired only, Wired and Wi-Fi | the same refusal, and no program holds a network right ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:62`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L62 "network_allowed")) |
 | Processor cores | All, 1, 2, 4, 8 | how many cores the kernel starts on x86_64 ([`src/smp/init/ap_start.rs:61`](../../src/smp/init/ap_start.rs#L61 "cores")) |
 | Resolution | Native, 1920 × 1080, 1280 × 720, 1024 × 768, 800 × 600 | the display mode, among those the firmware offers ([`nonos-bootloader/src/display/gop/change.rs:65`](../../nonos-bootloader/src/display/gop/change.rs#L65 "set")) |
-| Large text, high contrast, no motion | Off, On | the look of the start screens ([`nonos-bootloader/src/boot_entry/look.rs:38`](../../nonos-bootloader/src/boot_entry/look.rs#L38 "write_look")) |
+| Large text, high contrast | Off, On | the look of the start screens ([`nonos-bootloader/src/boot_entry/look.rs:38`](../../nonos-bootloader/src/boot_entry/look.rs#L38 "write_look")) |
 | Default entry, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:50`](../../nonos-bootloader/src/bootmenu/run.rs#L50 "start_index")) |
 | Kernel serial log | On, Off | lines stay in memory; a stop on an error is still written ([`src/sys/serial/core.rs:79`](../../src/sys/serial/core.rs#L79 "quiet")) |
 
