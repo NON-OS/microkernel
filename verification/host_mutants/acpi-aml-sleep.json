@@ -1,0 +1,146 @@
+[
+  {
+    "name": "sleep-obj-state-six-searched",
+    "file": "src/arch/x86_64/acpi/aml/sleep_obj.rs",
+    "old": "if state > 5 {",
+    "new": "if state > 6 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-obj-root-name-missed",
+    "file": "src/arch/x86_64/acpi/aml/sleep_obj.rs",
+    "old": "aml[i - 1] == ROOT_CHAR { i - 1 }",
+    "new": "aml[i - 1] == 0xFF { i - 1 }",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-obj-long-method-missed",
+    "file": "src/arch/x86_64/acpi/aml/sleep_obj.rs",
+    "old": "for lead in 1..=4usize {",
+    "new": "for lead in 1..=1usize {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-obj-method-length-unchecked",
+    "file": "src/arch/x86_64/acpi/aml/sleep_obj.rs",
+    "old": "Some((_, used)) if used == lead => {}",
+    "new": "Some(_) => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-obj-method-without-return",
+    "file": "src/arch/x86_64/acpi/aml/sleep_obj.rs",
+    "old": "aml.get(after + 1) == Some(&RETURN_OP)",
+    "new": "aml.get(after + 1).is_some()",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-length-follow-shift",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "value |= b << (4 + 8 * i);",
+    "new": "value |= b << (8 * i);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-ones-refused",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "ONES_OP => Some((u64::MAX, 1)),",
+    "new": "ONES_OP => None,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-byte-width",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "BYTE_PREFIX => Some((le(1)?, 2)),",
+    "new": "BYTE_PREFIX => Some((le(1)?, 1)),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-dword-width",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "DWORD_PREFIX => Some((le(4)?, 5)),",
+    "new": "DWORD_PREFIX => Some((le(4)?, 4)),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-qword-refused",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "QWORD_PREFIX => Some((le(8)?, 9)),",
+    "new": "QWORD_PREFIX => None,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-past-block-end",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "if end > aml.len() {",
+    "new": "if end > aml.len() + 1 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-first-past-end",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "if cursor > end {",
+    "new": "if cursor > end + 1 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-second-past-end",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "if cursor + n > end {",
+    "new": "if cursor + n > end + 1 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-empty-reads-zero",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "0 => None,",
+    "new": "0 => Some(SleepPackage { slp_typ_a: 0, slp_typ_b: 0 }),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-single-b-shift",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "slp_typ_b: ((first >> 8) as u8) & 0x7,",
+    "new": "slp_typ_b: ((first >> 4) as u8) & 0x7,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sleep-pkg-pair-mask",
+    "file": "src/arch/x86_64/acpi/aml/sleep_pkg.rs",
+    "old": "Some(SleepPackage { slp_typ_a: (first as u8) & 0x7, slp_typ_b: (second as u8) & 0x7 })",
+    "new": "Some(SleepPackage { slp_typ_a: (first as u8) & 0x7, slp_typ_b: (second as u8) & 0xF })",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
