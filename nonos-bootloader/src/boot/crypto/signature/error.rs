@@ -80,3 +80,15 @@ pub fn handle_failed_attestation(st: &mut SystemTable<Boot>, gop: bool) {
     show_error_screen(b"Kernel self-attestation invalid");
     fatal_reset(st, "kernel self-attestation invalid");
 }
+
+/// The kernel carries a trailer without a STARK, or of a kind this loader does
+/// not take. A hard refuse in every mode, named for the proof.
+pub fn handle_no_stark(st: &mut SystemTable<Boot>, gop: bool) {
+    log_error("crypto", "kernel carries no STARK proof, refusing to boot");
+    update_stage(STAGE_ZK_VERIFY, StageStatus::Failed);
+    if gop {
+        crate::display::log_error(b"STARK attestation MISSING");
+    }
+    show_error_screen(b"kernel attestation required");
+    fatal_reset(st, "kernel attestation required");
+}

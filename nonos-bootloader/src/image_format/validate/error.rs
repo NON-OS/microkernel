@@ -36,6 +36,12 @@ impl From<ParseError> for ImageValidationError {
 }
 
 impl ImageValidationError {
+    /// The parts of the image are whole, but what it carries for a proof holds no
+    /// STARK this loader takes.
+    pub const fn lacks_stark(&self) -> bool {
+        matches!(self, Self::ProofMagicInvalid | Self::ProofRequired)
+    }
+
     pub const fn as_str(&self) -> &'static str {
         match self {
             Self::ParseError(_) => "image parse error",

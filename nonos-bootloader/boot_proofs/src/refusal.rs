@@ -25,6 +25,8 @@ pub mod kernel;
 pub mod platform;
 #[path = "../../src/display/boot/refusal/policy.rs"]
 pub mod policy;
+#[path = "../../src/image_format/validate/error.rs"]
+mod validate_error;
 
 /// Under a saved Hardened policy the menu entry is not the cause, so the
 /// remedy names what is: the four refusals of a machine short of Hardened.
@@ -59,4 +61,31 @@ fn a_missing_floor_is_named_and_not_reported_as_unknown() {
         assert_eq!(a.title, b"No rollback floor in the TPM");
         assert!(a.remedy.starts_with(b"Start Standard once."));
     }
+}
+
+/// A kernel whose trailer holds no STARK is refused for the
+/// proof, in every mode, and never reported as unsigned.
+#[test]
+fn a_trailer_without_a_stark_is_named_for_the_proof() {
+    use crate::image_format::parse::ParseError;
+    use validate_error::ImageValidationError::*;
+    assert!(ProofMagicInvalid.lacks_stark() && ProofRequired.lacks_stark());
+    for other in [KernelTooSmall, KernelNotElf, SignatureSizeMismatch, SignatureAllZeros] {
+        assert!(!other.lacks_stark(), "{other:?}");
+    }
+    assert!(!HashAlgorithmMismatch.lacks_stark() && !SignatureAlgorithmMismatch.lacks_stark());
+    assert!(!ParseError(ParseError::FooterMagicInvalid).lacks_stark());
+    let verify = include_str!("../../src/kernel_verify/verify.rs");
+    assert!(verify.contains("result.lacks_stark = e.lacks_stark();"));
+    let gate = include_str!("../../src/boot/crypto/signature/verify.rs");
+    let first = "    if res.lacks_stark {\n        handle_no_stark(st, gop);\n    } else if";
+    assert!(gate.contains(first), "asked before the signature");
+    let error = include_str!("../../src/boot/crypto/signature/error.rs");
+    let body = error.split("pub fn handle_no_stark(").nth(1).expect("no handler");
+    let body = &body[..body.find("\n}").unwrap()];
+    assert!(!body.contains("mode") && !body.contains("if !"), "a mode lets it on");
+    assert!(body.contains("show_error_screen(b\"kernel attestation required\");"));
+    assert!(body.contains("fatal_reset("));
+    let a = advice::advice(b"kernel attestation required", false);
+    assert_eq!(a.title, b"The kernel has no STARK attestation");
 }

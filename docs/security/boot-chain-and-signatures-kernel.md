@@ -69,8 +69,9 @@ The build script of the kernel stages the device policy key 64-byte public half,
 
 ## What the loader does with its verdict
 
-The loader verdict on a kernel arrives as three flags: a signature is present, the signature is valid, the kernel is attested. The code that computes them is the loader verification module, which these pages do not describe. `verify_signature` acts on the flags in that order ([`nonos-bootloader/src/boot/crypto/signature/verify.rs:25-40`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L25-L40 "verify_signature")):
+The loader verdict on a kernel arrives as four flags: the image carries a trailer without a STARK, a signature is present, the signature is valid, the kernel is attested. The code that computes them is the loader verification module, which these pages do not describe. `verify_signature` acts on the flags in that order ([`nonos-bootloader/src/boot/crypto/signature/verify.rs:27-44`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L27-L44 "verify_signature")):
 
+- A trailer without a [STARK proof](../overview/glossary-stark-proof.md#stark-proof), or of a kind this loader does not take: `handle_no_stark` stops the boot in every mode, with `The kernel has no STARK attestation` (`nonos-bootloader/src/boot/crypto/signature/error.rs`).
 - No signature: `handle_no_signature` stops the boot in every mode that `requires_signature`, and only warns in Development ([`nonos-bootloader/src/boot/crypto/signature/error.rs:28-43`](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L28-L43 "requires_signature")).
 - An invalid signature: `handle_invalid_signature` follows the same rule ([`nonos-bootloader/src/boot/crypto/signature/error.rs:44-59`](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L44-L59 "handle_invalid_signature")).
 - A signed kernel whose trailer does not verify: `handle_failed_attestation` stops the boot in every mode, Development included ([`nonos-bootloader/src/boot/crypto/signature/error.rs:66-74`](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L66-L74 "handle_failed_attestation")).

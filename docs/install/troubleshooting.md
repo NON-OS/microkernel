@@ -70,7 +70,7 @@ A loader refusal shows a title, what happened, what to do, and the reason of the
 | The kernel is not signed | the kernel carries no release signature | boot a sealed image |
 | The kernel signature does not match | Ed25519 and ML-DSA-65 did not both verify | write the stick again from one release: loader and kernel must match |
 | The kernel STARK attestation failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
-| The kernel has no STARK attestation | this loader boots only an enrolled kernel | the same |
+| The kernel has no STARK attestation | the kernel carries a trailer without a STARK proof, as a development build makes it, or of another kind | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
 | This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
 | This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the `Refused here` line of the menu names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
