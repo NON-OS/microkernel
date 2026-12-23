@@ -64,3 +64,28 @@ fn responses_that_answer_nothing_end_discovery() {
     let short = Some(Outcome::Failed(HogpError::Wire(nonos_bt_wire::WireError::Length)));
     assert_eq!(fail(&[0x07, 0x01, 0x00, 0x05]), short);
 }
+
+#[test]
+fn a_response_after_the_timeout_ends_the_bearer() {
+    let (mut host, _) = Host::start(0);
+    let timeout = Some(Outcome::Failed(HogpError::Timeout));
+    assert_eq!(host.on_pdu(&[0x03, 23, 0], nonos_bt_hogp::host::TIMEOUT_MS).outcome, timeout);
+}
+
+#[test]
+fn a_notification_is_not_confirmed_and_a_short_one_ends_the_bearer() {
+    let kb = keyboard_mouse().handle_of(0x2a22);
+    let (mut host, _) = Host::start(0);
+    let ntf = [&[0x1b][..], &kb.to_le_bytes(), &[0, 0, 4, 0, 0, 0, 0, 0]].concat();
+    assert_eq!(host.on_pdu(&ntf, 1).send, Vec::<Vec<u8>>::new(), "a notification confirmed");
+    let short = Some(Outcome::Failed(HogpError::Wire(nonos_bt_wire::WireError::Short)));
+    assert_eq!(host.on_pdu(&[0x1b, 0x01], 2).outcome, short);
+}
+
+#[test]
+fn once_discovery_is_done_its_last_response_answers_nothing() {
+    let mut run = Run::new(keyboard_mouse());
+    assert_eq!(run.go(), Some(Outcome::Ready { keyboard: true, mouse: true }));
+    let protocol = Some(Outcome::Failed(HogpError::Protocol));
+    assert_eq!(run.host.on_pdu(&[0x13], run.now + 1).outcome, protocol, "a second Write Response");
+}
