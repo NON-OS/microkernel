@@ -1,7 +1,7 @@
 # ADR 0006, links errors: the errno of every refusal
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; not built. Rows marked "as today" keep the answer of
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built. Rows marked "as today" keep the answer of
 main for every caller.
 
 ## Making and reading

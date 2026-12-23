@@ -1,7 +1,7 @@
 # ADR 0006, links bounds: budgets, run end and teardown
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; not built. The errno of every refusal is on the
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built. The errno of every refusal is on the
 [errors](0006-clang-lld-image-bound-links-errors.md) page.
 
 ## Budgets
@@ -49,8 +49,10 @@ weighed again when that table lands.
   Until the reap, a pid given to another process gains nothing: a stamped
   link asks the root, never the pid.
 - **Its directory goes**, below.
-- **A full rooted pool.** The make runs the reaper once more and counts
-  again, asking `mk_pid_alive` once for each distinct maker. Every link in
+- **A full rooted pool.** The make drops the links of every ended maker
+  once more, as the reaper drops them, and counts again, asking
+  `mk_pid_alive` once for each distinct maker
+  ([`sweep.rs:34`](../userland/capsule_vfs/src/store/fdtable/rooted/sweep.rs#L34 "sweep_links")). Every link in
   the pool then has a live maker, so no link of a live run is dropped; the
   sweep only closes the lag of the reaper, and when every maker lives the
   make is ENOSPC. It keeps a clock of its own, apart from the reaper that

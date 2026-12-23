@@ -1,7 +1,7 @@
 # ADR 0006, links place: where a rooted link stands and what it names
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; not built.
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built.
 
 ## The root of a request
 
@@ -12,12 +12,10 @@ request: the caller is the sender, or for the client of the kernel
 and the kernel answers its root by MkFileRoot. Four values: `Unrooted`;
 `Rooted(R)`; `Kernel` for pid 0 acting for itself; and `Unknown` when the
 kernel cannot answer, the pid has no live process, or the root is not
-text. No request reads `Unknown` as unrooted: the mkdir handler takes
-the same `CallerRoot`
+text. No request reads `Unknown` as unrooted; the mkdir handler takes it
 ([`root_ask.rs:55`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root"))
-and starts no run for `Unknown`, EACCES
-([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")).
-`CallerRoot` covers
+and starts no run for it, EACCES
+([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")). `CallerRoot` covers
 `OP_SYMLINK`, `OP_READLINK`, and every request that meets a link: one on
 the way of any path it names, at the last component of one, or at or
 below the path of a removal, either path of a rename, or either path of
@@ -117,12 +115,10 @@ unrooted caller still makes no link in a tool tree.
 
 ## Listings
 
-A listing walked the links with no filter, harmless while no link stood
-in a hidden tree. Both listings now walk `shown_links(within)`
-([`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "shown_links"),
-[`children.rs:73`](../userland/capsule_vfs/src/store/fdtable/children.rs#L73 "shown_links")),
-which applies the rule of `shown` to links
-([`shown.rs:47`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L47 "shown_links")):
+Both listings walk `shown_links(within)`, the rule of `shown` for links
+([`shown.rs:47`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L47 "shown_links"),
+[`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "shown_links"),
+[`children.rs:73`](../userland/capsule_vfs/src/store/fdtable/children.rs#L73 "shown_links")):
 a link in a hidden tree is listed
 only by a walk that starts inside that tree. A listing of `/tmp` or `/`
 shows no name below a tool tree, so no run, boot word or name a child
