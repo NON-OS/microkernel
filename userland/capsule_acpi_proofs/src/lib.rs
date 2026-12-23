@@ -77,6 +77,8 @@ mod native_slot_tests;
 #[cfg(test)]
 mod native_walk_tests;
 #[cfg(test)]
+mod notify_route_tests;
+#[cfg(test)]
 mod off_tests;
 #[cfg(test)]
 mod pass_tests;
