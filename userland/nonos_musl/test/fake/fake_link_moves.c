@@ -3,9 +3,9 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * OPEN, UNLINK, RENAME and RMDIR at a link of the fake vfs. OPEN follows
- * it for its maker, as STAT does (fake_links.c), and asked not to follow
- * is ELOOP; the others act on the link itself
+ * OPEN, SETTIMES, UNLINK, RENAME and RMDIR at a link of the fake vfs. OPEN
+ * and SETTIMES follow it for its maker, as STAT does (fake_links.c), and
+ * asked not to follow are ELOOP; the others act on the link itself
  * (capsule_vfs server/link_rules.rs refuse_at_link): UNLINK takes the
  * link away, whoever made it (store/fdtable/unlink.rs), RENAME
  * moves it for its maker alone, EACCES to any other (server/link_walk.rs),
@@ -38,8 +38,8 @@ int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *b
 		return rc;
 	}
 	*blen = 0;
-	if (op == 1 && (flags & 1)) return -ELOOP;
-	if (op == 1) {
+	if ((op == 1 || op == 27) && (flags & 1)) return -ELOOP;
+	if (op == 1 || op == 27) {
 		unsigned char pl[600];
 		char *t = l + 256;
 		size_t n = t[0] == '/' ? (size_t)snprintf(to, sizeof to, "%s", t)

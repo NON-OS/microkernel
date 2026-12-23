@@ -485,8 +485,8 @@ static long time_word(const struct timespec *t, uint64_t *out)
 
 static long missing(const char *path);
 
-/* utimensat on a resolved path: times NULL is both now, as Linux has it. */
-static long do_utimens(const char *path, const struct timespec *ts)
+/* utimensat: times NULL is both now; a link the store keeps no times of. */
+static long do_utimens(const char *path, const struct timespec *ts, int at)
 {
 	static const struct timespec now[2] = { { 0, UTIME_NOW }, { 0, UTIME_NOW } };
 	unsigned char body[1 + NONOS_PATH_MAX + 16];
@@ -496,7 +496,7 @@ static long do_utimens(const char *path, const struct timespec *ts)
 	if ((rc = time_word(&ts[0], &w[0])) || (rc = time_word(&ts[1], &w[1]))) return rc;
 	size_t bl = put_path(body, path);
 	memcpy(body + bl, w, 16);
-	rc = vfs_call(current_pid(), OP_SETTIMES, body, bl + 16, 0, 0);
+	rc = vfs_call(current_pid(), OP_SETTIMES | (at & AT_SYMLINK_NOFOLLOW ? VFS_REQ_NOFOLLOW : 0), body, bl + 16, 0, 0);
 	if (rc == -ENOENT) return missing(path);
 	return rc < 0 ? rc : 0;
 }
@@ -2064,7 +2064,7 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 			__nonos_ofd_put(o);
 			if (!path[0]) return -EPERM;
 		} else if ((rc = __nonos_resolve(a, (const char *)b, path))) return rc;
-		return do_utimens(path, (const struct timespec *)c);
+		return do_utimens(path, (const struct timespec *)c, d);
 	case SYS_flock:
 		if (!(o = __nonos_fd_get(a))) return -EBADF;
 		rc = __nonos_lock_flock(o, b);

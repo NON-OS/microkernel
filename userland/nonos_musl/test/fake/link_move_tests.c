@@ -3,17 +3,20 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * rename and O_NOFOLLOW at a link (overlay/src/nonos/fd.c do_rename,
- * do_open). rename moves or replaces the link itself, so a dangling one
- * moves and one naming a folder is no EISDIR. An O_NOFOLLOW open of a
- * link is ELOOP, as the store answers it, even when the library has not
- * noted the link.
+ * rename, O_NOFOLLOW and utimensat at a link (overlay/src/nonos/fd.c
+ * do_rename, do_open, do_utimens). rename moves or replaces the link
+ * itself, so a dangling one moves and one naming a folder is no EISDIR.
+ * An O_NOFOLLOW open of a link is ELOOP, as the store answers it, even
+ * when the library has not noted the link. The store keeps no times of a
+ * link, so utimensat with AT_SYMLINK_NOFOLLOW is its ELOOP, and the file
+ * the link names keeps its times.
  */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include "kstat.h"
@@ -74,3 +77,17 @@ int link_open_unnoted(void)
 	return 0;
 }
 
+int link_utimens(void)
+{
+	struct kstat k;
+	struct timespec ts[2] = { { 1000, 0 }, { 2000, 0 } };
+	CHECK(link_tree(0) == 0, "no tree");
+	CHECK(fs(SYS_symlink, (long)"real/f", (long)"/tmp/w/lf", 0, 0) == 0, "symlink failed");
+	long rc = fs(SYS_utimensat, AT_FDCWD, (long)"/tmp/w/lf", (long)ts, AT_SYMLINK_NOFOLLOW);
+	CHECK(rc == -ELOOP, "utimensat AT_SYMLINK_NOFOLLOW at a link gave %ld", rc);
+	CHECK(fs(SYS_stat, (long)"/tmp/w/real/f", (long)&k, 0, 0) == 0 && k.st_mtime_sec != 2000, "the file took the times");
+	rc = fs(SYS_utimensat, AT_FDCWD, (long)"/tmp/w/lf", (long)ts, 0);
+	CHECK(rc == 0, "utimensat through the link gave %ld", rc);
+	CHECK(fs(SYS_stat, (long)"/tmp/w/real/f", (long)&k, 0, 0) == 0 && k.st_mtime_sec == 2000, "the file kept its times");
+	return 0;
+}
