@@ -17,7 +17,7 @@
 //! The timer layer: the tick counter and clock, tick hooks, the on-screen
 //! heartbeat, and the entry points for timer and wake interrupts.
 
-mod clock;
+pub(crate) mod clock;
 pub mod heartbeat;
 pub mod hooks;
 pub mod state;

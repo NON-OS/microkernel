@@ -37,9 +37,9 @@ to `handle`, which only counts the interrupt with `increment_syscalls`
 [`src/interrupts/handlers/irq/syscall.rs:19-21`](../../src/interrupts/handlers/irq/syscall.rs#L19-L21 "handle")).
 
 On aarch64 an `svc` from EL0 arrives with exception class `EC_SVC64`
-([`src/arch/aarch64/exceptions/handlers/sync.rs:39-46`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L39-L46 "EC_SVC64")); `dispatch` reads the
+([`src/arch/aarch64/exceptions/handlers/sync.rs:40-49`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L40-L49 "EC_SVC64")); `dispatch` reads the
 number from `x8` and writes the result to `x0`
-([`src/arch/aarch64/exceptions/handlers/svc.rs:25-34`](../../src/arch/aarch64/exceptions/handlers/svc.rs#L25-L34 "dispatch")). On riscv64 a `UserEcall`
+([`src/arch/aarch64/exceptions/handlers/svc.rs:26-40`](../../src/arch/aarch64/exceptions/handlers/svc.rs#L26-L40 "dispatch")). On riscv64 a `UserEcall`
 reaches `dispatch_ecall`
 ([`src/arch/riscv64/interrupts/handlers/dispatch.rs:30`](../../src/arch/riscv64/interrupts/handlers/dispatch.rs#L30 "contract")), which reads `a7`,
 writes `a0` and steps the program counter past the `ecall`

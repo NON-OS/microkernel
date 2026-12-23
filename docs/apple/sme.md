@@ -25,14 +25,14 @@ from the SVL RDSVL reads ([`src/arch/aarch64/fpu/sme_layout.rs:37`](../../src/ar
 
 SME starts shut for every task: CPACR_EL1.SMEN traps it at EL0 and EL1
 ([`src/arch/aarch64/fpu/sme_open.rs:27`](../../src/arch/aarch64/fpu/sme_open.rs#L27 "CPACR_SMEN")). The first SME instruction of a task raises EC 0x1D
-([`src/arch/aarch64/exceptions/handlers/sync.rs:40`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L40 "EC_SME")). `sme_switch::first_use` then opens FP/SIMD and SME
+([`src/arch/aarch64/exceptions/handlers/sync.rs:43`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L43 "EC_SME")). `sme_switch::first_use` then opens FP/SIMD and SME
 for that task, since streaming moves need both, and takes its area
 ([`src/arch/aarch64/fpu/sme_switch.rs:74`](../../src/arch/aarch64/fpu/sme_switch.rs#L74 "first_use")). A task that never runs an SME instruction costs nothing:
 no area and no extra work at switch.
 
 Tasks are offered SME ([`src/arch/aarch64/fpu/sme_switch.rs:44`](../../src/arch/aarch64/fpu/sme_switch.rs#L44 "OFFERED_TO_TASKS")) on a core whose ID
 registers report it ([`src/arch/aarch64/fpu/sme_switch.rs:75`](../../src/arch/aarch64/fpu/sme_switch.rs#L75 "has_feature")). A trap the kernel does not serve ends the
-task with a stated line and SIGILL ([`src/arch/aarch64/exceptions/handlers/sync.rs:90`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L90 "refuse_sme")):
+task with a stated line and SIGILL ([`src/arch/aarch64/exceptions/handlers/sync.rs:98`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L98 "refuse_sme")):
 `not offered` when SME is shut to tasks, `mode not on` when the
 instruction needed streaming mode or ZA the task had not turned on.
 

@@ -20,6 +20,7 @@
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::aarch64::fpu::{try_enable_for_current_task, try_sme_for_current_task};
 use crate::arch::trap::contract::deliver;
+use crate::process::accounting;
 use crate::process::signal::SIGILL;
 use crate::sys::serial::Line;
 
@@ -37,6 +38,8 @@ pub(crate) unsafe extern "C" fn aarch64_exc_sync_current(frame: *mut ExceptionFr
 
 const EC_FP_ACCESS: u8 = 0x07;
 const EC_SVC64: u8 = 0x15;
+/// Instruction and data aborts from EL0 (Arm ARM, ESR_EL1.EC).
+const EC_ABORT_LOWER: [u8; 2] = [0x20, 0x24];
 const EC_SME: u8 = 0x1D;
 /// ESR.ISS.SMTC for an SME instruction trapped because SME is shut. The
 /// other values (streaming mode or ZA off when needed) are the task
@@ -72,6 +75,11 @@ fn serve_lower(frame: &mut ExceptionFrame) {
             return;
         }
         refuse_sme(frame)
+    }
+    if EC_ABORT_LOWER.contains(&ec) {
+        let pid = crate::process::current_pid().unwrap_or(0);
+        accounting::bump(pid, accounting::Kind::Fault);
+        accounting::bump_total(accounting::Total::Faults);
     }
     deliver(frame)
 }

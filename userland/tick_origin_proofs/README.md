@@ -21,6 +21,7 @@ The crate adds its own model and tests:
 ## What it proves
 
 - [`level_tests.rs`](src/level_tests.rs#L2 "riscv64") (1 test): on riscv64 a trap came from U-mode exactly when `sstatus.SPP` (bit 8) is clear, whatever the other bits hold
+- [`counter_tests.rs`](src/counter_tests.rs#L2 "aarch64") (3 tests): on aarch64 the boot CPU advances the clock of the machine before the tick is charged, and system calls, interrupts and aborts are counted
 - [`order_tests.rs`](src/order_tests.rs#L2 "aarch64") (2 tests): aarch64 takes the origin from the vector slot and riscv64 from the frame, each recorded before the tick runs
 - [`reader_tests.rs`](src/reader_tests.rs#L2 "origin") (2 tests): the dead-thread switch and band wake read the one per-CPU flag that was set, and every architecture reaches the lock-free tick point with its origin
 
@@ -30,7 +31,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/tick_origin_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-14 with `--offline` and a scratch `CARGO_TARGET_DIR`: 5 tests passed, none failed.
+Run on 2026-12-23: 8 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 ## Limits

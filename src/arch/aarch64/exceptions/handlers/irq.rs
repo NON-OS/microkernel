@@ -74,6 +74,7 @@ fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) -> bool {
 /// vectors and, with a Group 0 interrupt, the FIQ ones (fiq.rs).
 pub(super) fn serve(taken: Taken, frame: &ExceptionFrame, tag: &[u8], from_user: bool) {
     let outer = entry::enter(taken);
+    crate::process::accounting::bump_total(crate::process::accounting::Total::Interrupts);
     // Before the tick runs: it switches away from a thread killed elsewhere,
     // and gives way to a woken band, only on a tick that interrupted EL0.
     // The vector says which: lower-EL entries sit from 0x400 (Arm ARM,
