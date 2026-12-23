@@ -103,12 +103,21 @@ pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
     (amount, rows)
 }
 
+const FROM: &str = "This call and its fee are paid by the 0x account the Ethereum side \
+    shows, so anyone can see that account used the pool.";
+
 pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     let c = super::frame::begin(state, fb);
     let flow = &state.shield_ui.flow;
     plain(fb, c.x, c.y, Kind::Title, title(flow.kind));
     let mut y = c.y + line(Kind::Title) + px(22);
     y = super::stops::stops(state, fb, c.x, y, c.w);
+    /* Until each side has an account of its own, a spend leaves from the
+     * public one, and the person is told so before confirming. */
+    if flow.kind != Call::Deposit {
+        y = super::notice::notice(fb, c.x, y, c.w, "Sent from your Ethereum account", FROM)
+            + px(20);
+    }
     let (amount, mut all) = rows(state, d);
     let step = format!("{} of {}", flow.at + 1, flow.calls.len());
     all.push(Row { name: "Call", value: step, mono: false });
