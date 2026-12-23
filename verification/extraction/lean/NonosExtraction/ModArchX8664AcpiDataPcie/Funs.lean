@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_data_pcie
 
 /-- [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}::fmt]:
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 17:9-17:14
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 20:9-20:14
     Visibility: public -/
 def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.acpi.data.pcie.PcieSegment) (f : core.fmt.Formatter) :
@@ -31,7 +31,7 @@ def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreFmtDebug.fmt
     "end_bus") dyn3
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 17:9-17:14 -/
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 20:9-20:14 -/
 @[reducible]
 def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreFmtDebug : core.fmt.Debug
   arch.x86_64.acpi.data.pcie.PcieSegment := {
@@ -39,7 +39,7 @@ def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}::clone]:
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 17:16-17:21
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 20:16-20:21
     Visibility: public -/
 def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreCloneClone.clone
   (self : arch.x86_64.acpi.data.pcie.PcieSegment) :
@@ -48,7 +48,7 @@ def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 17:16-17:21 -/
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 20:16-20:21 -/
 @[reducible]
 def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.acpi.data.pcie.PcieSegment := {
@@ -56,7 +56,7 @@ def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 17:23-17:27 -/
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 20:23-20:27 -/
 @[reducible]
 def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.acpi.data.pcie.PcieSegment := {
@@ -64,7 +64,7 @@ def arch.x86_64.acpi.data.pcie.PcieSegment.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::{nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment}::config_address]:
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 28:4-43:5
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 31:4-46:5
     Visibility: public -/
 def arch.x86_64.acpi.data.pcie.PcieSegment.config_address
   (self : arch.x86_64.acpi.data.pcie.PcieSegment) (bus : Std.U8)

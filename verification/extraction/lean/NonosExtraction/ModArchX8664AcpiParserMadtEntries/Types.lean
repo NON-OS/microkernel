@@ -99,7 +99,7 @@ structure arch.x86_64.acpi.data.processor.ProcessorInfo where
   enabled : Bool
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::pcie::PcieSegment]
-    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 18:0-23:1
+    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 21:0-26:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.pcie.PcieSegment where
   base_address : Std.U64
