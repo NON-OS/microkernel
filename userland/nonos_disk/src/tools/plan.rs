@@ -38,13 +38,15 @@ pub struct Bundle {
     pub start: u64,
 }
 
+/// Its fields are seen only by the copy, so the list it writes is always
+/// the list laid out here.
 pub struct ToolsPlan {
     /// Sorted by start, as the list places them.
-    pub bundles: Vec<Bundle>,
+    pub(super) bundles: Vec<Bundle>,
     /// The list, `LIST_LEN` bytes, written last.
-    pub list: Vec<u8>,
+    pub(super) list: Vec<u8>,
     /// Bytes from the start of the partition to the end of the last bundle.
-    pub len: u64,
+    pub(super) len: u64,
 }
 
 impl ToolsPlan {
@@ -78,6 +80,15 @@ impl ToolsPlan {
             bundles.push(Bundle { index, record: p.record, start: p.start });
         }
         Ok(Some(ToolsPlan { bundles, list, len }))
+    }
+
+    pub fn bundles(&self) -> &[Bundle] {
+        &self.bundles
+    }
+
+    /// Bytes from the start of the partition to the end of the last bundle.
+    pub fn region_len(&self) -> u64 {
+        self.len
     }
 }
 

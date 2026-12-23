@@ -56,7 +56,7 @@ fn a_bundle_the_kernel_refuses_installs_no_region() {
 /// Where the body and the hashes of the bundle `rust` start on the target.
 fn rust_sectors() -> (u64, u64) {
     let plan = ToolsPlan::read(&mut stick(), partition_bytes()).expect("plan").expect("some");
-    let rust = plan.bundles.iter().find(|b| b.record.name.as_str() == "rust").expect("rust");
+    let rust = plan.bundles().iter().find(|b| b.record.name.as_str() == "rust").expect("rust");
     let body = FIRST + rust.start / SECTOR_SIZE as u64;
     (body, body + rust.record.hashes_at().expect("at") / SECTOR_SIZE as u64)
 }
