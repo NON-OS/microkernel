@@ -30,6 +30,10 @@ fn a_launchpad_search_that_matches_nothing_says_so_and_the_way_back() {
     assert!(lines[1].contains("Backspace") && lines[1].contains("Esc"));
     assert_eq!(launchpad_empty("term", 1), None, "a match shows its tile, not the line");
     assert_eq!(launchpad_empty("", 0), None, "nothing typed is not a failed search");
+    let tide = launchpad_empty("Tide", 0).expect("tide is said to be elsewhere");
+    assert_eq!(tide[0], "Tide is not on this image.");
+    assert!(tide[1].contains("nonos-capsule-tide"));
+    assert_eq!(launchpad_empty("tid", 0).unwrap()[0], lines[0], "only the name itself");
 }
 
 /// A launch that opened nothing says why, from the kernel's answer to the

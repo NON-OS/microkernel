@@ -30,9 +30,24 @@ const AREA: &[u8] = b"TERM-OPEN";
 /// would hand it back here to run. `about` still names the app it named
 /// before its tile was called Proofs.
 pub fn named<'a>(verb: &[u8], rooms: impl Iterator<Item = (u8, &'a [u8])>) -> Option<&'a [u8]> {
+    let verb =
+        ALSO.iter().find(|(name, _)| fold(name).eq(fold(verb))).map_or(verb, |&(_, label)| label);
     let mut rooms = rooms;
     let verb = if fold(verb).eq(*b"about") { b"proofs" } else { verb };
     rooms.find(|(kind, label)| *kind != 2 && fold(label).eq(fold(verb))).map(|(_, label)| label)
+}
+
+/// Names typed for an app the desktop lists under another label: the
+/// Editor calls itself NONOS Docs on its own page.
+const ALSO: [(&[u8], &[u8]); 1] = [(b"docs", b"Editor")];
+
+/// What to say for `verb` when it names an app this image does not carry:
+/// that it is not here, and which images have it. Tide, the model engine,
+/// is a development capsule no release profile enables (capsules.json).
+pub fn elsewhere(verb: &[u8]) -> Option<&'static [u8]> {
+    let tide: &[u8] = b"tide: not on this image. Tide comes only on a development image built \
+        with nonos-capsule-tide; 'qwen' runs a model here";
+    fold(verb).eq(fold(b"tide")).then_some(tide)
 }
 
 /// A name folded for comparison: lower case, no spaces, `-` or `_`.

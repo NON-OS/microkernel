@@ -58,6 +58,14 @@ pub fn launchpad_empty(query: &str, matched: usize) -> Option<[&'static str; 2]>
     if matched != 0 || query.is_empty() {
         return None;
     }
+    // Tide, the model engine, is a development capsule no release profile
+    // enables (capsules.json): said to be elsewhere, not merely unmatched.
+    if query.trim().eq_ignore_ascii_case("tide") {
+        return Some([
+            "Tide is not on this image.",
+            "It comes only on a development image built with nonos-capsule-tide.",
+        ]);
+    }
     Some([
         "No app, tool or package has that in its name.",
         "Backspace to change it, Esc to clear it.",

@@ -30,6 +30,10 @@ pub fn run(state: &mut State, verb: &[u8], rest: &[&[u8]]) -> bool {
     if let Some(opened) = launch_named(state, verb, rest) {
         return opened;
     }
+    if let Some(words) = open_name::elsewhere(verb) {
+        state.scrollback.push_error(words);
+        return false;
+    }
     let mut line = Vec::new();
     line.extend_from_slice(verb);
     line.extend_from_slice(b": not found");

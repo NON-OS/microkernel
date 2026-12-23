@@ -42,6 +42,13 @@ mod desktop_same;
 #[cfg(test)]
 mod desktop_same_tests;
 
+// Whether a Launchpad entry answers a search, by its label or another name.
+#[cfg(test)]
+#[path = "../../capsule_desktop_shell/src/render/launchpad/find.rs"]
+mod launchpad_find;
+#[cfg(test)]
+mod launchpad_find_tests;
+
 pub use from_wm::*;
 pub use pointer_path::*;
 pub use shell_actions::*;
