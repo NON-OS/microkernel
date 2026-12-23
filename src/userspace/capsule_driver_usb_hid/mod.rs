@@ -15,14 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The USB HID input driver capsule, service `driver.usb_hid0`: its baked
-//! artifacts, the spawn entry, `error` and its lifecycle state.
+//! artifacts, the spawn entry and its lifecycle state.
 
 mod embed;
-mod error;
 mod spawn;
 mod state;
 
 pub use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
-pub use error::UsbHidError;
 pub use spawn::spawn_driver_usb_hid_capsule;
 pub use state::shared_state;
