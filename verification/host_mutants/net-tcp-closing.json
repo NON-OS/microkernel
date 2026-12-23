@@ -1,0 +1,122 @@
+[
+ {
+  "name": "net-tcp-rx-cl-window-unchecked",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "    if !seq::acceptable(hdr.seq, payload.len() as u32 + fin, e.tcb.recv.nxt, e.tcb.recv.wnd) {\n        return (RxAction::Reply",
+  "new": "    if false {\n        return (RxAction::Reply",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-ack-any",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "let acks_fin = hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.nxt;",
+  "new": "let acks_fin = hdr.has_flag(FLAG_ACK);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-una-kept",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "    if acks_fin {\n        e.tcb.send.una = hdr.ack;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-fw2-no-data",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "let receiving = matches!(e.tcb.state, State::FinWait1 | State::FinWait2);",
+  "new": "let receiving = matches!(e.tcb.state, State::FinWait1);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-fin-early",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "                && hdr.seq.wrapping_add(payload.len() as u32) == e.tcb.recv.nxt));",
+  "new": "));",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-fin-gap",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "            || (e.reasm.is_empty()\n                && hdr",
+  "new": "            || (true\n                && hdr",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-fw1-both-closing",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "        State::FinWait1 if acks_fin && has_fin => to_timewait(e, now_ms),\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-fw2-timer",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "(ack_if(took_data, e), Some(now_ms.saturating_add(crate::tcp::FIN_WAIT_2_MS)))",
+  "new": "(ack_if(took_data, e), None)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-simul-no-ack",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "            e.tcb.state = State::Closing;\n            (RxAction::Reply(e.tcb, FLAG_ACK, Vec::new()), None)",
+  "new": "            e.tcb.state = State::Closing;\n            (RxAction::None, None)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-closing-stuck",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "        State::Closing if acks_fin => {\n            e.tcb.state = State::TimeWait;",
+  "new": "        State::Closing if acks_fin => {\n            e.tcb.state = State::Closing;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-lastack-kept",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "        State::LastAck if acks_fin => (RxAction::Reap(e.handle), None),\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cl-data-unacked",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/closing.rs",
+  "old": "    if took_data {\n        RxAction::Reply",
+  "new": "    if false {\n        RxAction::Reply",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cw-window-unchecked",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/close_wait.rs",
+  "old": "    if !seq::acceptable(hdr.seq, payload.len() as u32 + fin, e.tcb.recv.nxt, e.tcb.recv.wnd) {\n        return reply_ack::reply_ack(e);",
+  "new": "    if false {\n        return reply_ack::reply_ack(e);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cw-range-unchecked",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/close_wait.rs",
+  "old": "    if !ack_range::acceptable(e, hdr.ack) {\n        return reply_ack::reply_ack(e);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-cw-ack-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/close_wait.rs",
+  "old": "    handle_ack::handle_ack(e, hdr);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
