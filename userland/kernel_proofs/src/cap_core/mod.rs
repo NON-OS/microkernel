@@ -67,7 +67,13 @@ mod quota_tests;
 #[cfg(test)]
 mod race_tests;
 #[cfg(test)]
+mod rendezvous_end_tests;
+#[cfg(test)]
+mod rendezvous_gone_tests;
+#[cfg(test)]
 mod rendezvous_tests;
+#[cfg(test)]
+mod rendezvous_world;
 #[cfg(test)]
 mod reparent_index_tests;
 #[cfg(test)]
