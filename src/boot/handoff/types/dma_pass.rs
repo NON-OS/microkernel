@@ -97,7 +97,7 @@ pub fn run<H: DmaHw>(
         hw.own(&o);
     }
     if acc.entries_trusted {
-        listed_unstopped(hw, rec);
+        listed_unstopped(hw, rec, eps);
     } else {
         hw.block_all_but(key);
     }

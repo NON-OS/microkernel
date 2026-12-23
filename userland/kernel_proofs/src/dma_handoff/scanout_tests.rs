@@ -34,7 +34,7 @@ fn count_and_overflow_are_checked() {
     for (i, m) in r.masters.iter_mut().enumerate().skip(1) {
         *m = master(i as u8, DMA_REASON_UNSTOPPED);
     }
-    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false) else { panic!() };
+    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false, |_| false) else { panic!() };
     assert!(!a.entries_trusted, "under overflow no entry is trusted");
     assert_eq!(a.unstopped, MAX_DMA_MASTERS as u8 - 1);
 }
@@ -71,7 +71,7 @@ fn an_endpoint_that_would_not_stop_is_a_refusal_only_when_hardened() {
     r.count = 2;
     r.masters[1] = master(3, DMA_REASON_UNSTOPPED);
     assert_eq!(refused(&r, Some(FB), true), Some(DmaRefusal::Unstopped));
-    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false) else { panic!() };
+    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false, |_| false) else { panic!() };
     assert_eq!(a.unstopped, 1);
 }
 
@@ -107,7 +107,7 @@ fn arbitrary_records_never_panic_and_accepted_ones_hold() {
         }
         let fb = if next() % 8 == 0 { None } else { Some(FB) };
         let hardened = next() % 2 == 0;
-        if let DmaVerdict::Accepted(a) = check(true, &r, fb, hardened) {
+        if let DmaVerdict::Accepted(a) = check(true, &r, fb, hardened, |_| false) {
             accepted += 1;
             assert_eq!(r.magic, DMA_HANDOFF_MAGIC);
             assert!(usize::from(r.count) <= MAX_DMA_MASTERS && r.preboot <= 2);

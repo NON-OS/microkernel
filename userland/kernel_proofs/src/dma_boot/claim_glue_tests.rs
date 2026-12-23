@@ -46,7 +46,8 @@ fn the_claim_asks_the_rule_over_everything_it_reaches() {
          letr=crate::drivers::pci::vmd::dma_requester(a);\
          letrequester=(r.segment,r.bus,(r.device<<3)|(r.function&7));\
          let(aliases,group)=crate::hardware::broker::confine::reach_places(device_id);\
-         claim_refused(own,requester,&aliases,&group,blocked)}"
+         letchipset=crate::boot::handoff::chipset_bridge;\
+         claim_refused((own,requester),&aliases,&group,blocked,chipset)}"
     ));
     assert!(text.contains(
         "#[cfg(target_arch=\"x86_64\")]fnblocked(key:(u16,u8,u8))->bool{\

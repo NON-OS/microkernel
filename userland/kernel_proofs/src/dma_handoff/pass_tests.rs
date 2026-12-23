@@ -23,7 +23,9 @@ use super::dma_rule::{check, DmaVerdict};
 use super::machines::{f, machine, pages, record, Machine};
 
 pub(super) fn pass(m: &mut Machine) -> DmaPassed {
-    let DmaVerdict::Accepted(acc) = check(true, &m.rec, m.fb, false) else { panic!("refused") };
+    let DmaVerdict::Accepted(acc) = check(true, &m.rec, m.fb, false, |_| false) else {
+        panic!("refused")
+    };
     let blank =
         Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
     let mut room = [blank; 64];

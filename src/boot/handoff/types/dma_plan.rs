@@ -20,9 +20,9 @@
 use super::dma::{DmaHandoff, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED};
 use super::dma_verdict::DmaAccepted;
 
-/// PCI base class 06h, bridges. Only a host bridge (subclass 00h) or an ISA
-/// bridge (01h) on bus 0 of segment 0 is left without a record entry: it is
-/// part of the chipset, often with Bus Master fixed on.
+/// PCI base class 06h, bridges. A host bridge (subclass 00h) or an ISA
+/// bridge (01h) on bus 0 of segment 0 is part of the chipset, often with Bus
+/// Master fixed on: it is always left, whatever the record says of it.
 pub const CLASS_BRIDGE: u8 = 0x06;
 /// PCI base class 03h, displays: the only class a SCANOUT entry may name
 /// besides the framebuffer owner the kernel found.
@@ -50,14 +50,21 @@ impl Endpoint {
 
     /// A host or ISA bridge of the chipset.
     pub fn chipset_bridge(&self) -> bool {
-        self.class == CLASS_BRIDGE && self.subclass <= 1 && self.segment == 0 && self.bus == 0
+        bridge_of_chipset(self.segment, self.bus, self.class, self.subclass)
     }
+}
+
+/// Whether a function of `class` and `subclass` at `segment` and `bus` is a
+/// host or ISA bridge of the chipset.
+pub const fn bridge_of_chipset(segment: u16, bus: u8, class: u8, subclass: u8) -> bool {
+    class == CLASS_BRIDGE && subclass <= 1 && segment == 0 && bus == 0
 }
 
 /// What the kernel does with a function before the first domain is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DmaAction {
-    /// Left as it is: a bridge, a VMD, or the display that scans out.
+    /// Left as it is: a bridge, a VMD, or the display that scans out; a
+    /// chipset bridge even when the record lists it.
     Leave,
     /// Bus Master cleared: an endpoint the loader did not leave mastering.
     Stop,
@@ -76,11 +83,11 @@ pub fn action(
     ep: &Endpoint,
     owner: Option<(u16, u8, u8)>,
 ) -> DmaAction {
-    if ep.header & 0x7F != 0 {
+    if ep.header & 0x7F != 0 || ep.chipset_bridge() {
         return DmaAction::Leave;
     }
     let owns = owner == Some(ep.key());
-    let kept = owns || ep.vmd || ep.chipset_bridge();
+    let kept = owns || ep.vmd;
     if !acc.entries_trusted {
         return if kept { DmaAction::Leave } else { DmaAction::Block };
     }

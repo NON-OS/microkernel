@@ -23,12 +23,26 @@ fn a_claim_is_refused_when_anything_it_reaches_is_blocked() {
     let own = (1, 0xE1, 0);
     let vmd = (0, 0, 0x70);
     let only = |k: (u16, u8, u8)| move |x: (u16, u8, u8)| x == k;
-    assert!(!claim_refused(own, vmd, &[], &[], |_| false));
-    assert!(claim_refused(own, vmd, &[], &[], only(own)), "itself");
-    assert!(claim_refused(own, vmd, &[], &[], only(vmd)), "its requester id, a VMD");
+    let no = |_: (u16, u8, u8)| false;
+    assert!(!claim_refused((own, vmd), &[], &[], |_| false, no));
+    assert!(claim_refused((own, vmd), &[], &[], only(own), no), "itself");
+    assert!(claim_refused((own, vmd), &[], &[], only(vmd), no), "its requester id, a VMD");
     let alias = (2, 0, 0);
-    assert!(claim_refused(own, own, &[alias], &[], only((0, 2, 0))), "an alias");
+    assert!(claim_refused((own, own), &[alias], &[], only((0, 2, 0)), no), "an alias");
     let member = (3, 0x1F, 7);
-    assert!(claim_refused(own, own, &[], &[member], only((0, 3, 0xFF))), "a group member");
-    assert!(!claim_refused(own, own, &[alias], &[member], only((0, 9, 0))), "none of them");
+    assert!(claim_refused((own, own), &[], &[member], only((0, 3, 0xFF)), no), "a group member");
+    assert!(!claim_refused((own, own), &[alias], &[member], only((0, 9, 0)), no), "none of them");
+}
+
+#[test]
+fn a_chipset_bridge_in_the_group_or_aliases_refuses_no_claim() {
+    // Intel SATA at 00:1f.2 beside the LPC bridge at 00:1f.0, no ACS.
+    let (sata, lpc) = ((0, 0, 0xFA), (0, 0, 0xF8));
+    let all = |_: (u16, u8, u8)| true;
+    let is_lpc = |k: (u16, u8, u8)| k == lpc;
+    let blocked = |k: (u16, u8, u8)| k == lpc;
+    assert!(!claim_refused((sata, sata), &[(0, 0x1F, 0)], &[(0, 0x1F, 0)], blocked, is_lpc));
+    assert!(claim_refused((sata, sata), &[], &[(0, 0x1F, 0)], blocked, |_| false));
+    assert!(claim_refused((lpc, lpc), &[], &[], all, is_lpc), "the bridge itself still is");
+    assert!(claim_refused((sata, sata), &[], &[(0, 0x1F, 3)], all, is_lpc), "another member");
 }

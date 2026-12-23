@@ -18,7 +18,9 @@
 //! claimed function, the one its DMA's requester id names (a VMD child's
 //! VMD), every requester-id alias, and every member of its isolation
 //! group. If any of them was kept out of every domain, the claim would put
-//! that function's DMA into one, so the claim is refused.
+//! that function's DMA into one, so the claim is refused. A chipset bridge
+//! in the group or among the aliases (types/dma_plan.rs) is passed over:
+//! its Bus Master is often fixed on, and the pass leaves it.
 
 /// Segment, bus and devfn.
 pub type Key = (u16, u8, u8);
@@ -29,15 +31,17 @@ fn key0((bus, device, function): (u8, u8, u8)) -> Key {
 
 /// Aliases and group members are bus, device and function on segment 0,
 /// where the isolation walk runs.
-pub fn claim_refused<F: Fn(Key) -> bool>(
-    own: Key,
-    requester: Key,
+/// `chipset`: whether a key is a chipset bridge.
+pub fn claim_refused(
+    (own, requester): (Key, Key),
     aliases: &[(u8, u8, u8)],
     group: &[(u8, u8, u8)],
-    blocked: F,
+    blocked: impl Fn(Key) -> bool,
+    chipset: impl Fn(Key) -> bool,
 ) -> bool {
+    let reaches = |k: Key| blocked(k) && !chipset(k);
     blocked(own)
         || blocked(requester)
-        || aliases.iter().any(|&a| blocked(key0(a)))
-        || group.iter().any(|&m| blocked(key0(m)))
+        || aliases.iter().any(|&a| reaches(key0(a)))
+        || group.iter().any(|&m| reaches(key0(m)))
 }

@@ -105,7 +105,7 @@ fn validate_dma(handoff: &BootHandoffV1) -> Result<(), HandoffError> {
     let fb = handoff.framebuffer().map(|f| (f.ptr, f.size));
     let present = handoff.has_flag(flags::DMA_HANDOFF);
     let hardened = handoff.has_flag(flags::PROFILE_HARDENED);
-    match check(present, &handoff.dma, fb, hardened) {
+    match check(present, &handoff.dma, fb, hardened, super::chipset::chipset_bridge) {
         DmaVerdict::Refused(refusal) => Err(HandoffError::DmaRecord { refusal }),
         DmaVerdict::Absent | DmaVerdict::Accepted(_) => Ok(()),
     }

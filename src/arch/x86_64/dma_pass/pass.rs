@@ -32,7 +32,8 @@ pub fn run_boot_pass() {
     let Some(h) = crate::boot::handoff::get_handoff() else { return };
     let fb = h.framebuffer().map(|f| (f.ptr, f.size));
     let present = h.has_flag(flags::DMA_HANDOFF);
-    let acc = match check(present, &h.dma, fb, h.has_flag(flags::PROFILE_HARDENED)) {
+    let hardened = h.has_flag(flags::PROFILE_HARDENED);
+    let acc = match check(present, &h.dma, fb, hardened, crate::boot::handoff::chipset_bridge) {
         DmaVerdict::Accepted(acc) => acc,
         DmaVerdict::Absent => {
             crate::sys::serial::println(b"[DMA] no DMA record from the loader; pass not run");

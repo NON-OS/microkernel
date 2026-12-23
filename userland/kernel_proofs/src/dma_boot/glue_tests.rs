@@ -56,7 +56,8 @@ fn the_pass_runs_whole_on_an_accepted_record() {
          letSome(h)=crate::boot::handoff::get_handoff()else{return};\
          letfb=h.framebuffer().map(|f|(f.ptr,f.size));\
          letpresent=h.has_flag(flags::DMA_HANDOFF);\
-         letacc=matchcheck(present,&h.dma,fb,h.has_flag(flags::PROFILE_HARDENED)){\
+         lethardened=h.has_flag(flags::PROFILE_HARDENED);\
+         letacc=matchcheck(present,&h.dma,fb,hardened,crate::boot::handoff::chipset_bridge){\
          DmaVerdict::Accepted(acc)=>acc,"
     ));
     let tail = &at[at.find("letmap=unsafe{h.mmap.entries()};").expect("the map")..];
