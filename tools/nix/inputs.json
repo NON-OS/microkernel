@@ -7223,9 +7223,12 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/arch/wall_clock.rs",
    "src/arch/x86_64/cpu/frequency_pick.rs",
    "src/arch/x86_64/time/tsc/calibration/math.rs",
+   "src/sys/clock/core/time.rs",
    "src/sys/clock/resolve.rs",
+   "src/sys/clock/running.rs",
    "userland/clock_resolve_proofs"
   ],
   "md": [],

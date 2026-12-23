@@ -64,3 +64,12 @@ pub fn unix_ms() -> u64 {
 pub fn set_ntp_offset_ms(offset: i64) {
     NTP_OFFSET_MS.store(offset, Ordering::Relaxed);
 }
+
+/// The Unix time of the running clock in seconds, without the correction of
+/// `MkTimeAdjust`, or None when it was never set. x86_64 always has its CMOS
+/// clock and never asks.
+#[cfg(not(target_arch = "x86_64"))]
+pub fn running_unix_seconds() -> Option<u64> {
+    let boot = BOOT_UNIX_MS.load(Ordering::Relaxed);
+    super::super::running::running_seconds(boot, base_unix_ms())
+}

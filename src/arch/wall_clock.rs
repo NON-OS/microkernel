@@ -35,7 +35,11 @@ pub(crate) fn unix_timestamp() -> Option<u64> {
     return None;
 }
 
-/// The same reading split into a date and time.
+/// The date and time: the same reading, or the running clock where the
+/// firmware kept the hardware one, as edk2 leaves the PL031 out of its tree.
 pub(crate) fn civil_time() -> Option<crate::sys::clock::civil::CivilTime> {
-    unix_timestamp().map(|seconds| crate::sys::clock::civil::from_unix(seconds))
+    let seconds = unix_timestamp();
+    #[cfg(not(target_arch = "x86_64"))]
+    let seconds = seconds.or_else(crate::sys::clock::running_unix_seconds);
+    seconds.map(|seconds| crate::sys::clock::civil::from_unix(seconds))
 }

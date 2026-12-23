@@ -5,6 +5,8 @@
 
 #[path = "../../../src/sys/clock/resolve.rs"]
 mod resolve;
+#[path = "../../../src/sys/clock/running.rs"]
+mod running;
 
 /// Non-test reference so the included picker is not flagged unused in the
 /// library build.
@@ -12,6 +14,13 @@ pub fn pick(handoff: u64, calibrated: u64, fresh: u64) -> u64 {
     resolve::pick_nonzero(handoff, || calibrated, || fresh)
 }
 
+/// Keeps the included rule referenced in the library build.
+pub fn date(boot_unix_ms: u64, now_unix_ms: u64) -> Option<u64> {
+    running::running_seconds(boot_unix_ms, now_unix_ms)
+}
+
+#[cfg(test)]
+mod running_tests;
 #[cfg(test)]
 mod tests;
 

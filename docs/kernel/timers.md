@@ -76,7 +76,7 @@ At boot `sys::clock` takes its epoch from the loader UEFI time, else from the ti
 |---|---|---|
 | `MkTimeMillis` | `0x534D544D` | the wall clock in Unix milliseconds; -61 until the clock has a rate and an epoch |
 | `MkTimeMonotonic` | `0x4E4F4D4D` | milliseconds since boot, never adjusted, so it never goes backwards |
-| `MkTimeRtc` | `0x5452544D` | the RTC date and time as year, month, day, hour, minute, second; -61 with no RTC |
+| `MkTimeRtc` | `0x5452544D` | the date and time as year, month, day, hour, minute, second: from the RTC, or from the running clock where the firmware kept the RTC for itself, as edk2 does with the PL031, without the correction of `MkTimeAdjust`; -61 when neither knows a date |
 | `MkTimeAdjust` | `0x4441544D` | sets the correction so the wall clock reads `correct_ms`; -22 for a value before 2025-01-01 or after 2100-01-01 |
 | `MkCpuTime` | `0x5550434D` | nanoseconds of CPU the caller has run: `which` 0 for the calling thread, 1 for its whole process; -22 for any other `which` |
 
