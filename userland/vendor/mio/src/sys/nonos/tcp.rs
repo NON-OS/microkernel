@@ -87,10 +87,9 @@ pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream,
     let handle = handle_of(listener.as_raw_fd())?;
     // No connection waiting is answered at once with NO_TRANSPORT (6,
     // abi/services.toml): a nonblocking accept, as the one of mio always is.
-    // 17 is BAD_WAITER, the answer to a WATCH alone, never to an accept.
     let rx = match sk_code(OP_ACCEPT, &handle.to_le_bytes(), 16, BLOCKING_TIMEOUT_MS) {
         Ok(rx) => rx,
-        Err(Some(6 | 17)) => return Err(io::ErrorKind::WouldBlock.into()),
+        Err(Some(6)) => return Err(io::ErrorKind::WouldBlock.into()),
         Err(_) => return Err(other("net.sockets OP_ACCEPT failed")),
     };
     let child =
