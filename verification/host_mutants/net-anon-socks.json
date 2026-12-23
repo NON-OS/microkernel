@@ -1,0 +1,82 @@
+[
+ {
+  "name": "net-anon-socks-any-version-connects",
+  "file": "userland/capsule_net_anon/src/server/socks/request.rs",
+  "old": "    if buf[0] != VERSION {\n        return Some(Err(REP_FAILURE));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-socks-bind-taken-as-connect",
+  "file": "userland/capsule_net_anon/src/server/socks/request.rs",
+  "old": "    if buf[1] != CMD_CONNECT {\n        return Some(Err(REP_CMD_UNSUPPORTED));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-socks-empty-name-taken",
+  "file": "userland/capsule_net_anon/src/server/socks/request.rs",
+  "old": "            if n == 0 {\n                return Some(Err(REP_FAILURE));\n            }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-socks-ipv6-taken",
+  "file": "userland/capsule_net_anon/src/server/socks/request.rs",
+  "old": "        _ => return Some(Err(REP_ATYP_UNSUPPORTED)),\n",
+  "new": "        _ => return Some(Err(REP_FAILURE)),\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-socks-port-little-endian",
+  "file": "userland/capsule_net_anon/src/server/socks/request.rs",
+  "old": "    Some(Ok((host, u16::from_be_bytes([p[0], p[1]]), at + 2)))\n",
+  "new": "    Some(Ok((host, u16::from_le_bytes([p[0], p[1]]), at + 2)))\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-socks-greeting-any-version",
+  "file": "userland/capsule_net_anon/src/server/socks/wire.rs",
+  "old": "    if ver != VERSION {\n        return Some(Err(()));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "net-anon-socks-no-auth-over-tag",
+  "file": "userland/capsule_net_anon/src/server/socks/wire.rs",
+  "old": "        if self.user_pass {\n            Some(METHOD_USER_PASS)\n        } else if self.no_auth {\n",
+  "new": "        if self.no_auth {\n            Some(METHOD_NO_AUTH)\n        } else if self.user_pass {\n",
+  "test": "",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "net-anon-socks-install-not-seen",
+  "file": "userland/capsule_net_anon/src/server/socks/wire.rs",
+  "old": "        install: methods.contains(&METHOD_INSTALL),\n",
+  "new": "        install: false,\n",
+  "test": "",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "net-anon-socks-auth-any-version",
+  "file": "userland/capsule_net_anon/src/server/socks/auth_wire.rs",
+  "old": "    if ver != AUTH_VERSION {\n        return Some(Err(()));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "net-anon-socks-tag-without-lengths",
+  "file": "userland/capsule_net_anon/src/server/socks/auth_wire.rs",
+  "old": "    tag.push(ulen);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_anon_proofs"
+ }
+]
