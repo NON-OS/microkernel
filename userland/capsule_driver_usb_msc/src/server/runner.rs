@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_getpid, ipc_recv_from};
+use nonos_libc::{ipc_recv_from, mk_getpid};
 
 use super::serve::Server;
 use crate::protocol::{BLK_HEADER_LEN, BLK_MAX_BYTES, HDR_LEN, STATUS_LEN};

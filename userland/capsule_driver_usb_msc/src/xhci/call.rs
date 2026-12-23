@@ -55,8 +55,7 @@ pub fn call(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i
     req[12..16].copy_from_slice(&rid.to_le_bytes());
     req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     req[HDR_LEN..total].copy_from_slice(body);
-    let n =
-        ipc_call(port as u64, &req[..total], &mut resp[..], wait);
+    let n = ipc_call(port as u64, &req[..total], &mut resp[..], wait);
     if n == E_TIMEDOUT as i64 {
         return Err(E_TIMEDOUT);
     }
