@@ -17,7 +17,7 @@
 //! The serial line a driver's end gets from the kernel (`end_rule`):
 //! `[EXIT] driver.e1000_0 status 2: no device present, not started`.
 
-use super::end_rule::{told, words};
+use super::end_rule::{dma_note, told, words, EXIT_GAVE_UP};
 use crate::process::core::Pid;
 
 pub(super) fn note(pid: Pid, status: i32, by_signal: bool) {
@@ -31,7 +31,18 @@ pub(super) fn note(pid: Pid, status: i32, by_signal: bool) {
     if !told(&name, status, by_signal) {
         return;
     }
-    let line = alloc::format!("[EXIT] {} status {}: {}", name.as_str(), status, words(status));
+    // Asked only of a driver that gave up: that is its own exit call, never
+    // a fault handler, so reading the IOMMU state cannot wait on one.
+    let note = match status {
+        EXIT_GAVE_UP => dma_note(
+            status,
+            crate::memory::iommu::capabilities().enforcing,
+            crate::memory::iommu::no_iommu::holds(),
+        ),
+        _ => "",
+    };
+    let line =
+        alloc::format!("[EXIT] {} status {}: {}{}", name.as_str(), status, words(status), note);
     drop(name);
     crate::sys::serial::println(line.as_bytes());
 }

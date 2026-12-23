@@ -46,3 +46,17 @@ pub const fn words(status: i32) -> &'static str {
         _ => "ended with an error",
     }
 }
+
+/// What a driver that gave up is told beside its words when no IOMMU
+/// confines a claim (`confined` false): the posture the boot runs under, as
+/// its [IOMMU] line says, which a refused claim of the broker follows. Empty
+/// for any other end, or where a remapping unit confines every claim.
+pub const fn dma_note(status: i32, confined: bool, allowlist: bool) -> &'static str {
+    match (status, confined, allowlist) {
+        (EXIT_GAVE_UP, false, true) => {
+            "; with no IOMMU, only one storage and one display controller may use DMA"
+        }
+        (EXIT_GAVE_UP, false, false) => "; with no IOMMU, no controller may use DMA",
+        _ => "",
+    }
+}
