@@ -87,11 +87,21 @@ name = "nonos_allowance"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_backup"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd",
+ "nonos_lock",
+ "nonos_seal",
+]
+
+[[package]]
 name = "nonos_capsule_keyring"
 version = "0.3.0"
 dependencies = [
  "blake3",
  "nonos_allowance",
+ "nonos_backup",
  "nonos_dev_listing",
  "nonos_devkey",
  "nonos_ed25519",

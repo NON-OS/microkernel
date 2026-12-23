@@ -51,6 +51,9 @@ const _: () = {
         OP_WALLET_DERIVE,
         OP_SIGN_TYPED_DATA,
         OP_LIST,
+        OP_BACKUP_SEAL,
+        OP_BACKUP_CHECK,
+        OP_BACKUP_POLL,
     ];
     let mut i = 0;
     while i < ops.len() {

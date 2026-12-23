@@ -20,6 +20,7 @@
 extern crate alloc;
 
 mod allowance;
+mod backup;
 #[cfg(feature = "dev-publish")]
 mod devkey;
 mod entropy;
@@ -38,9 +39,9 @@ use nonos_libc::{heap_init, heap_init_sized, mk_exit};
 /// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
-    // Room for the Argon2id work area of the lock verifier; without it the
-    // keyring still serves, and a lock check answers E_NOMEM.
-    if heap_init_sized(lock::HEAP_WITH_LOCK).is_err() && heap_init().is_err() {
+    // Room for the Argon2id work areas of the lock verifier and of a backup;
+    // without it the keyring still serves, and those answer E_NOMEM.
+    if heap_init_sized(backup::HEAP_WITH_BACKUP).is_err() && heap_init().is_err() {
         mk_exit(1);
     }
     server::run();

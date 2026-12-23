@@ -29,6 +29,8 @@ nonos_gitcred = { path = "../nonos_gitcred" }
 # Agent allowances: their table, refusal log and wire (src/allowance.rs).
 nonos_allowance = { path = "../nonos_allowance" }
 nonos_hd = { path = "../nonos_hd" }
+# The encrypted backup of the recovery words (src/backup/).
+nonos_backup = { path = "../nonos_backup" }
 # The typed-data table structs, domains and verifying contracts (D12).
 nonos_nox_config = { path = "../nonos_nox_config" }
 # The developer key (src/devkey): Ed25519, its seed derived with BLAKE3, and

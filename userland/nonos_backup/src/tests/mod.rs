@@ -29,6 +29,7 @@ mod jobs;
 mod kat;
 mod power;
 mod rules;
+mod wires;
 
 /// The cost the tests save at: the bounds' memory, their fewest passes.
 pub const TEST: Params = Params { m_kib: 65_536, t: 3, p: 1 };

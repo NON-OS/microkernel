@@ -53,6 +53,10 @@ pub const OP_WALLET_DERIVE: u16 = 29;
 pub const OP_SIGN_TYPED_DATA: u16 = 30;
 /// The caller's own ids of one key kind. 31: typed data had 30 first.
 pub const OP_LIST: u16 = 31;
+/* The wallet's encrypted backup (nonos_backup::wire). */
+pub const OP_BACKUP_SEAL: u16 = nonos_backup::wire::OP_SEAL;
+pub const OP_BACKUP_CHECK: u16 = nonos_backup::wire::OP_CHECK;
+pub const OP_BACKUP_POLL: u16 = nonos_backup::wire::OP_POLL;
 
 pub const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_0002;
 

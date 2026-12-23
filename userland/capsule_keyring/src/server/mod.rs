@@ -16,7 +16,7 @@
 
 mod answer;
 mod bond_gate;
-mod caller;
+pub(crate) mod caller;
 mod dispatch;
 mod eip1559;
 mod ethaddr;

@@ -26,8 +26,24 @@ record in the clear, and a clear blob is taken back only on a machine with no
 TPM, so one cannot stand in for a sealed record. The shell keeps the blob on
 disk; the keyring keeps nothing. The gate is [`src/protocol/lock_callers.rs`](../src/protocol/lock_callers.rs),
 apart from the creators of the key store, since these callers own no keys. The
-the heap of keyring is 16 MiB plus 68 MiB for the work area; when that much is not
-to be had it starts with 16 MiB and a set or check answers `E_NOMEM`.
+the heap of keyring may grow to 16 MiB plus 68 MiB for this work area and 64 MiB for a backup's
+([`src/backup/mod.rs:40`](../src/backup/mod.rs#L40 "HEAP_WITH_BACKUP")), mapped only as it is used; when
+that much is not to be had it starts with 16 MiB and a set or check answers `E_NOMEM`.
+
+## The encrypted backup (70 to 72)
+
+The wallet's backup of the recovery words ([nonos_backup](../../nonos_backup/README.md)). `OP_BACKUP_SEAL`
+takes the caller's pid, the wallet, a four-byte fingerprint and the password; the keyring reads the words it
+holds for that wallet, draws a fresh salt and starts the file
+([`src/backup/mod.rs:57`](../src/backup/mod.rs#L57 "seal")). `OP_BACKUP_CHECK` takes a file and the password
+and starts opening it once, to say whether it holds those words
+([`src/backup/mod.rs:76`](../src/backup/mod.rs#L76 "check")). Both answer at once: the Argon2 runs on a
+worker thread ([`src/backup/slot.rs:61`](../src/backup/slot.rs#L61 "start")), so the lock screen and every
+other caller are answered while it runs. `OP_BACKUP_POLL` answers `EAGAIN` until it is done, then the outcome,
+and the file when one was made, to the program that started it alone
+([`src/backup/mod.rs:90`](../src/backup/mod.rs#L90 "poll")). One job runs at a time; another asked meanwhile
+answers `EBUSY`. All three are the wallet's alone, behind the vault gate and its three names. The words leave
+the keyring only inside the file.
 
 ## Agent allowances (50 to 52)
 

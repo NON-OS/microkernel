@@ -37,7 +37,10 @@ pub fn callers(op: u16) -> Option<&'static [&'static [u8]]> {
         | OP_SIGN_NOX_STAKE_APPROVE
         | OP_SIGN_NOX_STAKE
         | OP_SIGN_NOX_UNSTAKE
-        | OP_SIGN_NOX_STAKE_LOCKED => Some(&[W0, W1, W2]),
+        | OP_SIGN_NOX_STAKE_LOCKED
+        | OP_BACKUP_SEAL
+        | OP_BACKUP_CHECK
+        | OP_BACKUP_POLL => Some(&[W0, W1, W2]),
         _ => None,
     }
 }

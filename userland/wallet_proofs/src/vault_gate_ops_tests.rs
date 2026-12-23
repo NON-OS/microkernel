@@ -16,7 +16,8 @@
 
 //! Which ops the vault gate is asked of: the vault's and the shield's
 //! seal and open, and the recovery words, which owner-checking alone left to
-//! any capsule that came to own a words entry. The dispatcher asks the gate
+//! any capsule that came to own a words entry, and their encrypted backup.
+//! The dispatcher asks the gate
 //! before any op is served.
 
 use crate::server::protocol::gated::wallet_only;
@@ -27,6 +28,12 @@ fn the_words_and_the_vault_are_the_wallets_alone() {
     let gated = [OP_VAULT_SEAL, OP_VAULT_OPEN, OP_SHIELD_MATERIAL, OP_SHIELD_SEAL, OP_SHIELD_OPEN];
     for op in gated {
         assert!(wallet_only(op), "op {op} is asked of the gate");
+    }
+    /* The backup holds the words: the wallet's alone, and only by its names. */
+    for op in [OP_BACKUP_SEAL, OP_BACKUP_CHECK, OP_BACKUP_POLL] {
+        assert!(wallet_only(op), "op {op} is asked of the gate");
+        let names = crate::server::protocol::callers::callers(op).expect("named callers");
+        assert!(names.iter().all(|n| n.starts_with(b"app.nonos_wallet")), "op {op}");
     }
     // The meter exports and signs with its own key, so these stay owner-checked.
     for op in [OP_WALLET_EXPORT, OP_SIGN_TX, OP_SIGN_TYPED_DATA, OP_WALLET_ADDRESS, OP_STORE] {

@@ -43,6 +43,8 @@ nonos_eth_rpc = { path = "../nonos_eth_rpc" }
 nonos_nox_chunks = { path = "../nonos_nox_chunks" }
 # The lock screen verifier the keyring keeps (capsule_keyring/src/lock).
 nonos_lock = { path = "../nonos_lock" }
+# The backup ops the keyring names (capsule_keyring/src/protocol/types.rs).
+nonos_backup = { path = "../nonos_backup" }
 nonos_gitcred = { path = "../nonos_gitcred" }
 # The faces of the wallet are parsed once behind spin Once (etna/face.rs).
 spin = "0.9"

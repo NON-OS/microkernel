@@ -32,6 +32,8 @@ The Argon2 is the kernel's own, through `nonos_lock`; the AEAD is `nonos_seal`, 
 | The words are kept as the phrase every wallet types, lower case with one space between | [`jobs.rs:73`](src/tests/jobs.rs#L73 "the_words_as_text_are_the_phrase_lower_case_one_space_between") |
 | The power going off after any step of a save keeps the old backup or the new one, and a save is said done only when it is | [`power.rs:96`](src/tests/power.rs#L96 "a_save_cut_at_any_step_keeps_the_old_backup_or_the_new_one") |
 | A step refused, or a file read back changed, stops the save with nothing named the backup | [`power.rs:122`](src/tests/power.rs#L122 "each_refused_step_stops_the_save_and_says_where") |
+| The keyring requests read back as written, and are refused cut, empty or too long | [`wires.rs:26`](src/tests/wires.rs#L26 "requests_read_back_as_written_and_are_refused_out_of_bounds") |
+| Every answer of a job reads back, and a malformed one does not | [`wires.rs:49`](src/tests/wires.rs#L49 "every_answer_reads_back_and_a_wrong_one_does_not") |
 | Any bytes read as a header without a panic, and a header read writes back the same | [`rules.rs:42`](src/tests/rules.rs#L42 "any_bytes_parse_without_a_panic_and_round_trip"), and the [`header`](fuzz/fuzz_targets/header.rs#L26 "fuzz_target!") fuzz target |
 
 ## Run it
@@ -40,4 +42,4 @@ The Argon2 is the kernel's own, through `nonos_lock`; the AEAD is `nonos_seal`, 
 cargo test --manifest-path userland/nonos_backup/Cargo.toml
 ```
 
-Run on 2026-12-23 on x86_64 Linux: 15 passed, 0 failed, in 11 s. The `header` fuzz target ran 18,456,950 inputs in 61 s with no failure.
+Run on 2026-12-23 on x86_64 Linux: 17 passed, 0 failed, in 13 s. The `header` fuzz target ran 18,456,950 inputs in 61 s with no failure.
