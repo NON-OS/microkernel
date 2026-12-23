@@ -1093,23 +1093,23 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtAddresses.lean",
-          "sha256": "ed8d9a087adccc4651b3bad043dc4b56bc4dbd241904eabb66ef32017e69c84a"
+          "sha256": "4a02feda567b834be598af2ab9a8d9c70c9b3fcd1c26353059fc0a3061064e26"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtBoot.lean",
-          "sha256": "c67c6c6d61fa2784edbe981818e1762f3e94a60869d18d97e59013df2b042617"
+          "sha256": "0def70772d7ff97bfdcaa19f9606ec8b65aa38a5386be8e2d4d607de649b79a6"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesFadtFadtMethods.lean",
-          "sha256": "461272a294a34e66b42f6fb3aa82c2e8a9556ae5f1d44b03b5436b11bc62a201"
+          "sha256": "d0c3d737132736df5319e5e01ed063bef16a4cc40244d3b30c854ec059f14375"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesHpetTable.lean",
-          "sha256": "cd125cd6e80b86d078adc6299f58d4aa20c021a3afff4e27f738675b3cf8addf"
+          "sha256": "655762e9e7fa1e182f4e473c49b7e6991dec554efc0b36d35eb894ad17a251a5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtHeader.lean",
-          "sha256": "78b8437ffdb74cb260041ba7caf31648d39a5092793c9e2b159562bd2d124cf1"
+          "sha256": "236379c5401efa1b85d0c78450fc06d4d533a433f036fba5fe01737d5e11a8a7"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtInterrupt.lean",
@@ -1137,7 +1137,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesSdtGenericAddress.lean",
-          "sha256": "b3ec22057aae592e811af51a5cdf7eb1f30b6eca7a7e4f125d48fa8f5c3c2382"
+          "sha256": "c206d9909ce1b5be40a0a442004cb78a518b485d18e3effc48e7688d22c5c618"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcsRule.lean",
@@ -2333,7 +2333,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesRsdpExtended/Funs.lean",
-          "sha256": "2acc7d95300eff5355cce531acaefbb8e87d67ecefd54a37839dc2af10518363"
+          "sha256": "5c59ccf1ae2644fcbc163fe6ed098e048ea520e95736c9c3282b75e3ea168505"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesRsdpExtended/FunsExternal.lean",
@@ -2341,11 +2341,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesRsdpExtended/Types.lean",
-          "sha256": "b621a3cd215b4838230a64904329c017ca6ea74f67fcaff3e45b8c19e1a8be23"
+          "sha256": "953773cb258164541f1727abf3c994a611e88eb059ffd8d7ee91815d5fe88a7d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesSdtHeader/Funs.lean",
-          "sha256": "0f6c76520ad7b9f2b6055f86f0a910055ac172e32cfa641661ac70fc5ea2d399"
+          "sha256": "7f47d5f87c9f46a8e796e89e661df00064ec2baa2ca2fc409599f71c6b23f7fa"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesSdtHeader/FunsExternal.lean",
@@ -2353,11 +2353,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesSdtHeader/Types.lean",
-          "sha256": "d806303dfcf55ecf01ed4ea05a3a987190e03c3424152a87cb9dca3c647f0639"
+          "sha256": "913682c46fd55234eb3978cb62cccd9032171bc60fd50240b78daf213ff32f4a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesSdtSpan/Funs.lean",
-          "sha256": "6a35089f97035576b6ac053e7005143fd076916d0438ea7eb9c069b42f1fbea7"
+          "sha256": "547062e90e2338ee4f972f35c43599615606307efd92d7437fbbd3b2753faa4d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiTablesSdtSpan/Types.lean",
@@ -3089,11 +3089,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664TimeTimerTsc/Funs.lean",
-          "sha256": "f89f7471bbf114e48d704458afd579eadeab35b76d8b0b1bb173bcb678c80eab"
+          "sha256": "c5e7687b6ecbedb89940c9d4efb2c0266b49d8fd61484526ffc085c177f3b647"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664TimeTimerTsc/FunsExternal.lean",
-          "sha256": "ff35373fd76cdef2fa9b0b44c317aba19f89f4823102e22c0ad991e8e9eaf6b8"
+          "sha256": "65818e082303cc5bb7d092b21c83ff146e69e9172902b251580442e09bbb4e23"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664TimeTimerTsc/Types.lean",
@@ -4701,7 +4701,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineAcsWords/Funs.lean",
-          "sha256": "2e4962c886b7e94af9ed62b9b690500c48a33b056d4130d90ce7c83411a17900"
+          "sha256": "38205b5d37628da6d98604f118f840cd1ced0a147a72bfa8bb5bb4f02d51a5fe"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineAcsWords/Types.lean",
@@ -5601,7 +5601,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryIommuNoIommuRefusal/Funs.lean",
-          "sha256": "886ea98896df7c4dac8bf291353808275bd0c913857cc91524ac2beae44da6d4"
+          "sha256": "3135562769e28561b47897b266b407b4ca3709294545597100e7a735895a1597"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryIommuNoIommuRefusal/Types.lean",
@@ -6473,11 +6473,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/Funs.lean",
-          "sha256": "9134b1b3deb5a0c16fa89e7fba0ffb3d9f007628fc1c20365639fd61af25ff61"
+          "sha256": "907d496e64c26b7866aab891c292745162bea97b8bca43db2afcbe4e4c826c2e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/Types.lean",
-          "sha256": "d6eae2657c07c49a15003e26fa27c6e2b3f86ceeed06c9eac6398e3977c2bf01"
+          "sha256": "c850880a9753778f82d369a830f94bdc8238e4e9e94a0d33ac103cebcfe1bbb3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/TypesExternal.lean",
@@ -6629,19 +6629,19 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "35cbe2ad4448c695d9ed8adbe228b2ae2a014925db731d2d5f92c0b9eb5f68ef"
+          "sha256": "e1f1ead97c04233f88649ff1bc0bc692c9423f313847acdcfe683eba01fe0c76"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "c4a25a7113b802d1e06f75d4a82a2504b0ab95a9db8ab1409bd3fc9b83284b04"
+          "sha256": "7339890ac9ce31d1b4e72739fbbadc9eeb8d38bc2efd7851c40964f827ed16dd"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Funs.lean",
-          "sha256": "8119fbad35025475031bd93e00ab0c5904bd3a4133d326f1bb8c11907b6c7387"
+          "sha256": "48bf6feebc618d9a06b8f9593076ab849660a94575d1cc3d5231fe56e7cfe30f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Types.lean",
-          "sha256": "0583dc517bac480b069acb12b270ec90239a91db5416d1a7b4edcf46dc0722ca"
+          "sha256": "17f8ffea6c250b069ae8c1eb05a5ec8e8344c8978ca7bd5dec289dec02e87ffd"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
@@ -6737,7 +6737,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelDeviceProofEnrollErrors/Funs.lean",
-          "sha256": "a915dceacfca533f431f3de29e45699e7c8da9d2b75d20972ee339ba0a64f464"
+          "sha256": "32e2bdf02831b66fe285744116f9797b303d0e04255bbdfa6a2545bae13a5d1f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelDeviceProofEnrollErrors/Types.lean",
@@ -6821,7 +6821,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelStoreErrno/Funs.lean",
-          "sha256": "e163799da62d5e39df3d0f56ca3a820323a8c693867fc0bc7cace9fd2163f284"
+          "sha256": "e2d4f3935c620e285282786bb551ec8e4de54013b9d65a5dadbb4150fee5d222"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelStoreErrno/Types.lean",
@@ -7153,7 +7153,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SdtEntryCount.lean",
-          "sha256": "c7af048c30986090e17328676bb2dfde46ea9d29bd6bce10260f8a0d8ef8b4cc"
+          "sha256": "aaaf4d86f631d5d82097092d2b156490a4477403c7856b15ac677f2e9250c6cd"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SecurityAttestRegistryEntry.lean",
@@ -7201,7 +7201,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SyscallMicrokernelPioUnsupported.lean",
-          "sha256": "19ac95ffea0eb5480e53f8f83b0c228a9b6c416c98e81b9ea810539d813c94f6"
+          "sha256": "40157c3424d01378ff285705ab559cf7409e581236aaab782cb03a1bfed03d94"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TableThreadStart.lean",
@@ -7225,15 +7225,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TablesSratMemory.lean",
-          "sha256": "84043dcf06e1db3ec8fee5b38c69b7178522c652f362b437cd849584a447f94c"
+          "sha256": "55cd258f0a3e6465c8f29a9b9ef117fe9fe7e553f083c86dc50b403c44ea8f79"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TablesSratOther.lean",
-          "sha256": "de028707b0103e7df616e4d849901d1b1db3f0b5cb2ea670139fbb3089eef860"
+          "sha256": "d515482bf21e343633dc450e7d3556acc56bc5a846e9131c4f07cdb6cce7ebaa"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TablesSratProcessor.lean",
-          "sha256": "624ad5afb57a4211208fbcade15767b1a99db20a9e8db5f7f8cd61fb2d63654f"
+          "sha256": "821a07b5ee473fca4772e0ba5d3a4fc18570335f03973745893b264634f44a4d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TablesTime.lean",
@@ -7361,11 +7361,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiTablesMcfgTypes.lean",
-          "sha256": "905fd4ca7c66136a2fd3e124c4aa52071f7787deb14d57bf039d1c670aa2dbf2"
+          "sha256": "8e498b40a218d4f0170250a3cbabb6cddc2bfa5ba476aa1fc0ad822e7967da55"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiTablesSratTypes.lean",
-          "sha256": "4d1b4aff724744fc542d03996b8b34aa98261fc82fe46ca2e09de2df1a34e7ff"
+          "sha256": "866c47a59de33a5505a80c7fbbc53feff211f506e7982ca2eacbc47fed53acd4"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664CpuFeaturesTypesNew.lean",
@@ -7434,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 274
+      "proof_crates": 280
     },
     "verus": {
       "source_files": 6

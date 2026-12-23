@@ -34,7 +34,7 @@ On hardware the person owns. A capability microkernel in Rust, post-quantum sign
 | Enrolment of 170 capsules into slot-bound trees, 4 cores | **0.11 s**, was 101 s | [Formal and proofs](docs/release/0.9.4-what-is-new/formal-and-proofs.md) |
 | Lean 4 theorems in `verification/lean`, in the proof corpus root, no `sorry` | **1,586** | [Formal, F-2](docs/release/0.9.4/formal.md) |
 | Kani harnesses in `userland`, each a bounded model check | **122** | [Formal](docs/release/0.9.4/formal.md) |
-| Runnable proof crates under `userland`, each its own cargo test suite | **274** | [`tools/nix/checks.nix`](tools/nix/checks.nix) |
+| Runnable proof crates under `userland`, each its own cargo test suite | **280** | [`tools/nix/checks.nix`](tools/nix/checks.nix) |
 | Tide decode against llama.cpp, four x86 classes, KVM guest | **1.12x to 1.55x** | [Measured](docs/userland/tide/measured.md) |
 
 ## The system
@@ -59,7 +59,7 @@ flowchart TB
 |---|---|---|
 | Isolation | A call without its capability gets EPERM; a native capsule that calls outside its manifest is ended with SIGSYS; a grant never leaves the manifest envelope | [dispatch](src/syscall/contract/dispatch.rs#L35 "dispatch") · [verdict](src/syscall/contract/deny/verdict.rs#L44 "verdict") · [envelope](src/syscall/microkernel/capability/grant_rule.rs#L48 "within_envelope") |
 | Post-quantum trust | A release capsule certificate needs Ed25519 and ML-DSA-65 both. A release loader runs only a kernel whose STARK proof verifies, with no trusted setup. Each capsule is enrolled at a slot of a Poseidon tree, and the spawn gate rebuilds its leaf from the ELF and the rights it is about to grant and folds it to the root | [policy](src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY") · [loader](nonos-boot-measure/src/gate/membership.rs#L69 "ProofRequired") · [spawn gate](src/security/capsule_attest/path.rs#L73 "verify_v5") |
-| Amnesia | Nothing is kept unless the person installs. An orderly shutdown wipes device buffers, process memory, stacks, caches, the key vault and the heap; a panic wipes the heap alone | [wipe](src/security/hardening/memory_sanitization/shutdown_wipe.rs#L30 "zerostate_shutdown_wipe") |
+| Amnesia | Nothing is kept unless the person installs. An orderly shutdown wipes device buffers, process memory, stacks, caches, the key vault and the heap; a panic wipes the heap alone | [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:31`](src/security/hardening/memory_sanitization/shutdown_wipe.rs#L31 "zerostate_shutdown_wipe") |
 | Privacy network | Nym by default, Tor the alternative, Direct on development builds only. No route when the chosen network is down; the wallet never goes direct | [pick](userland/nonos_route_link/src/pick.rs#L115 "pick") · [wallet](userland/nonos_route_link/src/pick.rs#L83 "private_only") |
 | Linux programs | Run in a process with no NØNOS capability; one that holds a model gets EACCES on any internet socket | [offline](userland/capsule_linux/src/linux/net/offline.rs#L40-L43 "refuse_inet") |
 | Agents | Acceptance tests are sealed before any code exists, and no task may write inside one | [sealed](userland/agent_graph/src/rules/write.rs#L51 "under_any") |
