@@ -1,0 +1,119 @@
+[
+ {
+  "name": "wifi-feed-deauth-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "                c.deauth += 1;\n",
+  "new": "",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-disassoc-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "if sub == SUBTYPE_DEAUTH || sub == SUBTYPE_DISASSOC {",
+  "new": "if sub == SUBTYPE_DEAUTH {",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-any-mgmt-counted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "if sub == SUBTYPE_DEAUTH || sub == SUBTYPE_DISASSOC {",
+  "new": "if true {",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-mgmt-unanswered",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "            m.on_mgmt(rx).tx\n",
+  "new": "            let _ = m.on_mgmt(rx);\n            None\n",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-eapol-unanswered",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "let reply = m.on_eapol(payload).tx?;",
+  "new": "let _ = m.on_eapol(payload);\n            let reply: Vec<u8> = None?;",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-eapol-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "            c.eapol += 1;\n",
+  "new": "",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-eapol-data-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "            count_data(rx, m, c);\n            c.eapol += 1;",
+  "new": "            c.eapol += 1;",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-other-data-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "            count_data(rx, m, c);\n            if c.probe == 0 {",
+  "new": "            if c.probe == 0 {",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-other-any-type",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "RxKind::Other if rx.len() >= 10 && fc & 0x000C == 0x0008 =>",
+  "new": "RxKind::Other if rx.len() >= 10 =>",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-probe-overwritten",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "            if c.probe == 0 {\n",
+  "new": "            if true {\n",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-probe-no-length",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "u32::from(fc) | (rx.len().min(0xFFFF) as u32) << 16",
+  "new": "u32::from(fc)",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-data-uncounted",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "    c.data += 1;\n",
+  "new": "",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-feed-to-us-any",
+  "file": "userland/nonos_wifi_core/src/softmac/join/feed.rs",
+  "old": "    if rx[4..10] == m.our_mac() {\n",
+  "new": "    if true {\n",
+  "test": "softmac::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
