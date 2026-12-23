@@ -67,6 +67,7 @@ hidden struct nonos_ofd *__nonos_ofd_new(int kind)
 
 #include "vfs_call.h"
 #include "links.h"
+#include "list_kids.h"
 
 /* The pid every vfs_pool request carries: the calling thread, which
  * the service checks against the sender of the kernel and refuses (EACCES) if it
@@ -720,60 +721,6 @@ static long stat_fd(struct nonos_ofd *o, struct kstat *k)
 
 /* ------------------------------------------------------------ open */
 
-/* OP_LIST answers every stored path that begins with the prefix, whole and
- * at every depth: the directory itself, everything beneath it, and siblings
- * that only share the prefix ("/tmp/ab" when listing "/tmp/a"). This keeps
- * the entries of the directory, as capsule_linux dir_children.rs does and
- * The readdir of Rust std does: names under "<dir>/" (under "/" for the root),
- * cut to their first component, each once, a directory when the store marks
- * it with a trailing '/' or anything is stored beneath it. The result is
- * written back over the listing in the same <len><name>[/] form, which is
- * never longer than the input, so getdents reads it unchanged. */
-static size_t children(const char *dir, unsigned char *buf, size_t len)
-{
-	size_t dl = strlen(dir), in = 0, out = 0;
-	if (dl == 1) dl = 0;            /* the root: names start "/" */
-	while (in < len) {
-		size_t l = buf[in];
-		if (in + 1 + l > len) break;
-		const char *name = (const char *)buf + in + 1;
-		in += 1 + l;
-		/* "<dir>/<component>[/<more>][/]" */
-		if (l < dl + 2 || memcmp(name, dir, dl) || name[dl] != '/') continue;
-		const char *c = name + dl + 1;
-		size_t rest = l - dl - 1, cl = 0;
-		while (cl < rest && c[cl] != '/') cl++;
-		if (!cl) continue;
-		int is_dir = cl < rest;     /* a '/' follows: marked, or has children */
-		/* Already kept? Then at most it learns it is a directory. */
-		size_t at = 0, found = (size_t)-1;
-		while (at < out) {
-			size_t el = buf[at], en = el && buf[at + el] == '/' ? el - 1 : el;
-			if (en == cl && !memcmp(buf + at + 1, c, cl)) { found = at; break; }
-			at += 1 + el;
-		}
-		if (found != (size_t)-1) {
-			size_t el = buf[found];
-			if (is_dir && buf[found + el] != '/') {
-				/* Grow the entry by its '/': shift what follows up one. Never
-				 * past `in`, since the source entry just read was longer. */
-				memmove(buf + found + 1 + el + 1, buf + found + 1 + el, out - (found + 1 + el));
-				buf[found + 1 + el] = '/';
-				buf[found]++;
-				out++;
-			}
-			continue;
-		}
-		/* out + 1 + cl + 1 <= in: the component and its '/' are shorter
-		 * than the full name they come from, which held "<dir>/" too. */
-		memmove(buf + out + 1, c, cl);
-		buf[out] = cl + is_dir;
-		if (is_dir) buf[out + 1 + cl] = '/';
-		out += 1 + cl + is_dir;
-	}
-	return out;
-}
-
 /* The whole listing of a directory: its children, asked with CHILDREN
  * (capsule_vfs store/fdtable/children.rs) in name order, a page a LIST. A
  * page stops before the first child that does not fit, so one that came
@@ -781,47 +728,12 @@ static size_t children(const char *dir, unsigned char *buf, size_t len)
  * last. LIST takes a directory, so a prefix is never narrowed: one
  * character at a time it named "<dir>/.." after "<dir>/.", which the store
  * refuses a rooted process (EACCES). A page with no new child ends the
- * listing if it had room to spare; full, it left children out, so EIO. */
+ * listing if it had room to spare; full, it left children out, so EIO.
+ * LINKS marks the links this process made (list_kids.h); the mark is in
+ * the length byte, so an entry is still at most 256 bytes and LIST_FULL
+ * holds. A server that knows no LINKS refuses the flags EINVAL, and that
+ * is the answer: listed unmarked, a link would read as a file. */
 #define LIST_FULL (VFS_MAX_DATA - 1 - 255)
-#define LIST_CHILDREN 1
-
-struct listing {
-	unsigned char *buf;
-	size_t len, cap;
-};
-
-/* Keep a child once, as a directory if any sighting says so. */
-static int listing_add(struct listing *k, const unsigned char *name, size_t nl, int is_dir)
-{
-	for (size_t at = 0; at < k->len;) {
-		size_t el = k->buf[at], en = el && k->buf[at + el] == '/' ? el - 1 : el;
-		if (en == nl && !memcmp(k->buf + at + 1, name, nl)) {
-			if (is_dir && en == el) {
-				if (k->len + 1 > k->cap) {
-					unsigned char *g = realloc(k->buf, k->cap * 2);
-					if (!g) return -ENOMEM;
-					k->buf = g; k->cap *= 2;
-				}
-				memmove(k->buf + at + 1 + el + 1, k->buf + at + 1 + el, k->len - (at + 1 + el));
-				k->buf[at + 1 + el] = '/';
-				k->buf[at]++;
-				k->len++;
-			}
-			return 0;
-		}
-		at += 1 + el;
-	}
-	while (k->len + 2 + nl > k->cap) {
-		unsigned char *g = realloc(k->buf, k->cap * 2);
-		if (!g) return -ENOMEM;
-		k->buf = g; k->cap *= 2;
-	}
-	k->buf[k->len] = nl + !!is_dir;
-	memcpy(k->buf + k->len + 1, name, nl);
-	if (is_dir) k->buf[k->len + 1 + nl] = '/';
-	k->len += 1 + nl + !!is_dir;
-	return 0;
-}
 
 /* The children of directory `dir` into k, which the caller frees. */
 static long list_dir(const char *dir, struct listing *k)
@@ -840,16 +752,16 @@ static long list_dir(const char *dir, struct listing *k)
 	long n, rc = 0;
 	do {
 		size_t bl = put_path(body, prefix), al = strlen(after), had = k->len, m, el;
-		body[bl++] = LIST_CHILDREN;
+		body[bl++] = LIST_CHILDREN | LIST_LINKS;
 		if (al) { body[bl++] = al; memcpy(body + bl, after, al); bl += al; }
 		if ((n = vfs_call(current_pid(), OP_LIST, body, bl, scratch, VFS_MAX_DATA)) < 0) { rc = n; break; }
 		m = children(dir, scratch, n);
 		for (size_t at = 0; at < m && !rc; at += 1 + el) {
 			el = scratch[at];
-			int d = el && scratch[at + el] == '/';
-			rc = listing_add(k, scratch + at + 1, el - d, d);
-			memcpy(after, scratch + at + 1, el - d);
-			after[el - d] = 0;
+			int d = kid_kind(scratch + at), nl = el - (d != KID_FILE);
+			rc = listing_add(k, scratch + at + 1, nl, d);
+			memcpy(after, scratch + at + 1, nl);
+			after[nl] = 0;
 		}
 		if (k->len == had) { rc = n > LIST_FULL ? -EIO : 0; break; }
 	} while (!rc && n > LIST_FULL);
@@ -1545,9 +1457,8 @@ static long do_getdents(int fd, char *out, size_t cap)
 		size_t l = o->list[p];
 		if (p + 1 + l > o->list_len) { o->list_pos = o->list_len + 2; break; }
 		const char *name = (const char *)o->list + p + 1;
-		int type = DT_REG;
-		size_t nl = l;
-		if (nl && name[nl - 1] == '/') { nl--; type = DT_DIR; }
+		int type = (const int[]){ DT_REG, DT_DIR, DT_LNK }[kid_kind(o->list + p)];
+		size_t nl = l - (type != DT_REG);
 		/* Never hand an app a name that is not one path component: an empty
 		 * name, "." or ".." from the service would send a recursive walk
 		 * round in circles or out of its tree. */

@@ -360,7 +360,7 @@ REVERTS = {
              "\tint r = 1;"),
     ]),
     "list-children-flag": ("big_listing", "tests", [
-        (FD, "\t\tbody[bl++] = LIST_CHILDREN;\n", ""),
+        (FD, "\t\tbody[bl++] = LIST_CHILDREN | LIST_LINKS;\n", ""),
     ]),
     "enotdir": ("enotdir_prefix", "tests", [
         (FD, "\t\tif (file) return -ENOTDIR;\n", ""),

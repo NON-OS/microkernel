@@ -23,4 +23,18 @@ void fake_links_reset(void);
 void fake_link_of(const char *path, const char *target, uint32_t owner);
 extern long fake_symlinks, fake_readlinks, fake_nofollow_stats;
 
+/* The path of link i, and whether this process made it; 0 past the last. */
+const char *fake_link_nth(int i, int *mine);
+
+/* LIST with its flags byte as capsule_vfs reads it, links marked for their
+ * maker (fake_list_marks.c); an old server refuses LINKS EINVAL. */
+int32_t fake_list_marks(const unsigned char *tx, size_t tx_len, unsigned char *body, size_t *blen,
+                        fake_vfs_fn *vfs);
+extern int fake_list_old;
+extern long fake_list_frames, fake_list_after_nul;
+extern char fake_list_after[256];   /* the name the last page was asked after */
+extern const unsigned char *fake_list_page[2];   /* the first two answers, when set */
+extern size_t fake_list_page_len[2];
+int fake_list_mine(const char *path, size_t len);
+
 #endif
