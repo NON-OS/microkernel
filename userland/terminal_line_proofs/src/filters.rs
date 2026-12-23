@@ -1,5 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The pipeline text filters, `grep`'s match marks and the `tree` drawing.
+//! The pipeline text filters, `grep`'s match marks, the `tree` drawing and
+//! the lines `log` shows and says again on serial.
 
 /// The pipeline text filters. `pub(super)` in the capsule, which resolves to
 /// visible from this group here, so the tests can reach them. Mounted for the
@@ -29,9 +30,15 @@ pub mod grep_paint;
 pub mod tree_render;
 
 #[cfg(test)]
+#[path = "../../capsule_terminal/src/command/builtin/log_lines.rs"]
+pub mod log_lines;
+
+#[cfg(test)]
 mod filter_tests;
 #[cfg(test)]
 mod grep_paint_tests;
+#[cfg(test)]
+mod log_lines_tests;
 #[cfg(test)]
 mod nl_tests;
 #[cfg(test)]
