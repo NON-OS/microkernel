@@ -28,6 +28,11 @@ pub fn max_of(field: Field) -> u8 {
         Field::AutoLockTimeout => 240,
         Field::Volume => 100,
         Field::AudioBalance => 100,
+        Field::DisplayLayout => 1,
+        Field::DisplayScale1
+        | Field::DisplayScale2
+        | Field::DisplayScale3
+        | Field::DisplayScale4 => 16,
         _ => 0,
     }
 }

@@ -17,11 +17,10 @@
 //! The kept displays put back on the compositor (state/display_keep.rs), on
 //! a tick the policy store answered: each field read, and sent on as the
 //! same compositor op the Settings relay uses, when the rule says it is due.
-//! The fields are named by id: the store refuses them until it keeps them,
-//! and then nothing is sent.
+//! While the store answers that it is not ready, nothing is sent.
 
 use nonos_policy_client::call_within;
-use nonos_policy_proto::{IPC_PAYLOAD_MAX, KIND_U8, OP_GET};
+use nonos_policy_proto::{Field, IPC_PAYLOAD_MAX, KIND_U8, OP_GET};
 
 use super::handlers::launcher_request::lookup_pid;
 use super::handlers::relay_table::relayed;
@@ -34,10 +33,10 @@ const COMPOSITOR: &[u8] = b"compositor";
 /// The tick's other reads wait no longer than this.
 const READ_MS: u64 = 64;
 
-fn read(port: u32, field: u32) -> Option<u8> {
+fn read(port: u32, field: Field) -> Option<u8> {
     let mut rx = [0u8; IPC_PAYLOAD_MAX];
-    let r = call_within(port, OP_GET, field, KIND_U8, &mut rx, READ_MS)?;
-    let ours = r.header.kind == KIND_U8 && r.header.field == field;
+    let r = call_within(port, OP_GET, field as u32, KIND_U8, &mut rx, READ_MS)?;
+    let ours = r.header.kind == KIND_U8 && r.header.field == field as u32;
     r.payload.first().copied().filter(|_| ours)
 }
 

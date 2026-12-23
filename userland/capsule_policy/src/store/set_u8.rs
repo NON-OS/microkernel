@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::{max_of, Field};
+use nonos_policy_proto::{displays, max_of, Field};
 
 use super::state::STORE;
 
 pub fn set(field: Field, value: u8) -> bool {
     let max = max_of(field);
-    if max > 0 && value > max {
+    if max > 0 && value > max || !displays::may_hold(field, value) {
         return false;
     }
     let mut s = STORE.lock();
@@ -40,6 +40,11 @@ pub fn set(field: Field, value: u8) -> bool {
         Field::AudioBalance => s.audio_balance = value,
         Field::AppsOff => s.apps_off = value,
         Field::NetworkRoute => s.network_route = value,
+        Field::DisplayLayout => s.display_layout = value,
+        Field::DisplayScale1 => s.display_scale[0] = value,
+        Field::DisplayScale2 => s.display_scale[1] = value,
+        Field::DisplayScale3 => s.display_scale[2] = value,
+        Field::DisplayScale4 => s.display_scale[3] = value,
 
         _ => return false,
     }

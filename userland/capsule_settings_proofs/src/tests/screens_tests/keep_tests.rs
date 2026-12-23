@@ -18,6 +18,8 @@
 //! back the very body Settings sent live: the same field ids, values it
 //! accepts, and the same bytes for the same display and scale.
 
+use nonos_policy_proto::displays::may_hold;
+
 use super::shell_keep::display_keep::{body, valid, FIELDS};
 use crate::settings::schema::access_knob::Knob;
 use crate::settings::screens::arrange::{ScreenPage, Shown, OUTPUTS, SCALES};
@@ -35,7 +37,7 @@ fn page(extend: bool, output: u32, q: u32) -> ScreenPage {
 fn the_arrangement_is_kept_and_replayed_as_sent() {
     for extend in [false, true] {
         let (field, v) = kept(&page(extend, 0, 0), Knob::Arrange).unwrap();
-        assert_eq!(field, FIELDS[0]);
+        assert!(field == FIELDS[0]);
         let (b, len) = body(0, v).unwrap();
         assert_eq!(&b[..len], &layout(extend), "replayed as Settings sent it");
     }
@@ -56,16 +58,21 @@ fn each_displays_scale_is_kept_and_replayed_as_sent() {
 
 #[test]
 fn nothing_else_is_kept() {
-    assert_eq!(kept(&page(true, 1, 8), Knob::Screen), None, "choosing the display");
-    assert_eq!(kept(&page(false, 2, 7), Knob::Scale), None, "a scale it would not take");
-    assert_eq!(FIELDS, [0x0126, 0x0127, 0x0128, 0x0129, 0x012A], "the ids approved");
+    assert!(kept(&page(true, 1, 8), Knob::Screen).is_none(), "choosing the display");
+    assert!(kept(&page(false, 2, 7), Knob::Scale).is_none(), "a scale it would not take");
+    let ids = FIELDS.map(|f| f as u32);
+    assert_eq!(ids, [0x0126, 0x0127, 0x0128, 0x0129, 0x012A], "the ids approved");
 }
 
-/// The display ids are kept by number, outside the field list, so no field
-/// may take one: a field there would read the displays' bytes as its own.
+/// What the shell would send, the store keeps, and nothing else: a value it
+/// refused would be applied now and gone at the next start.
 #[test]
-fn no_policy_field_takes_a_display_id() {
-    for id in FIELDS {
-        assert!(nonos_policy_proto::field_decode::decode(id).is_none(), "{id:#06x}");
+fn the_store_holds_what_the_shell_sends() {
+    for (i, f) in FIELDS.into_iter().enumerate() {
+        assert!(nonos_policy_proto::settings_record::KEPT.contains(&f), "{:#06x}", f as u32);
+        for v in 0..=u8::MAX {
+            let held = v <= nonos_policy_proto::max_of(f) && may_hold(f, v);
+            assert_eq!(held, valid(i, v), "{:#06x} = {v}", f as u32);
+        }
     }
 }

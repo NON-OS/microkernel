@@ -20,6 +20,7 @@
 use std::sync::{Mutex, MutexGuard};
 
 use nonos_libc::{set_uptime_ms, take_said};
+use nonos_policy_proto::displays::{SCALES, SCALE_FIELDS};
 use nonos_policy_proto::settings_record::{encode, Value, KEPT};
 use nonos_policy_proto::setup_record::{Answers, Host, Name, Record, Tier};
 use nonos_policy_proto::{decode_field, kind_of, max_of, route, wallpapers_kept, Field};
@@ -71,6 +72,7 @@ fn change(field: Field) -> bool {
             set_u64::set(field, wallpapers_kept::ALL >> 1)
         }
         KIND_U64 => set_u64::set(field, 0b10_01),
+        KIND_U8 if SCALE_FIELDS.contains(&field) => set_u8::set(field, 6),
         KIND_U8 => {
             let was = get_u8::get(field).expect("a number");
             set_u8::set(field, if was == max_of(field).max(1) { 0 } else { was + 1 })
@@ -202,4 +204,20 @@ fn a_value_the_store_would_refuse_leaves_that_field_alone() {
     ]));
     assert_eq!(get_u8::get(Field::FontSize), Some(defaults::store().font_size));
     assert_eq!(get_bool::get(Field::HighContrast), Some(true));
+}
+
+#[test]
+fn a_display_holds_only_a_scale_the_compositor_takes() {
+    let _boot = boot();
+    for f in SCALE_FIELDS {
+        for v in 0..=u8::MAX {
+            assert_eq!(set_u8::set(f, v), SCALES.contains(&v), "{:#x} = {v}", f as u32);
+        }
+        assert_eq!(get_u8::get(f), Some(16));
+    }
+    assert!(set_u8::set(Field::DisplayLayout, 1) && !set_u8::set(Field::DisplayLayout, 2));
+    for (i, f) in SCALE_FIELDS.into_iter().enumerate() {
+        assert!(set_u8::set(f, SCALES[i + 1]));
+    }
+    assert_eq!(SCALE_FIELDS.map(|f| get_u8::get(f).expect("a scale")), [4, 5, 6, 8]);
 }

@@ -48,6 +48,12 @@ pub const fn keep_of(field: Field) -> Keep {
         | Field::AnimationsEnabled
         | Field::Wallpaper
         | Field::WallpapersKept
+        // The displays on the desk, and a scale the eyes were given.
+        | Field::DisplayLayout
+        | Field::DisplayScale1
+        | Field::DisplayScale2
+        | Field::DisplayScale3
+        | Field::DisplayScale4
         // The keyboard and the pointer under the hand of the person.
         | Field::KeyboardLayout
         | Field::MouseSensitivity

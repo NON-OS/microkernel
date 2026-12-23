@@ -33,7 +33,12 @@ pub fn kind_of(field: Field) -> u8 {
         | Field::Volume
         | Field::AudioBalance
         | Field::AppsOff
-        | Field::NetworkRoute => KIND_U8,
+        | Field::NetworkRoute
+        | Field::DisplayLayout
+        | Field::DisplayScale1
+        | Field::DisplayScale2
+        | Field::DisplayScale3
+        | Field::DisplayScale4 => KIND_U8,
         Field::Timezone => KIND_I8,
         Field::WallpapersKept => KIND_U64,
         Field::AppRoutes => KIND_U64,

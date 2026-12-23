@@ -11,6 +11,9 @@ pub const fn store() -> Store {
     Store {
         brightness: 80,
         mouse_sensitivity: 2,
+        // Mirrored, each at the scale of its panel, as the compositor starts.
+        display_layout: 0,
+        display_scale: [0; 4],
         sound_enabled: true,
         anonymous_mode: true,
         nym_enabled: false,

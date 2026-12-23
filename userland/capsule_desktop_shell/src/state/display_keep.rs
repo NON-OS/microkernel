@@ -22,10 +22,17 @@
 //! a compositor restart. A value is never sent because the screen differs
 //! from the store: a live change the store did not take stays as it is.
 
-/// DisplayLayout, then DisplayScale1 to DisplayScale4 (U8 fields).
-pub const FIELDS: [u32; 5] = [0x0126, 0x0127, 0x0128, 0x0129, 0x012A];
-/// The scales the compositor takes, in quarters; 0 is its own rule.
-pub const SCALES: [u8; 7] = [0, 4, 5, 6, 8, 12, 16];
+use nonos_policy_proto::displays::SCALES;
+use nonos_policy_proto::Field;
+
+/// The layout, then the scale of each display (U8 fields).
+pub const FIELDS: [Field; 5] = [
+    Field::DisplayLayout,
+    Field::DisplayScale1,
+    Field::DisplayScale2,
+    Field::DisplayScale3,
+    Field::DisplayScale4,
+];
 
 /// Whether `v` is a value field `i` may hold: mirror or extend for the
 /// layout, one of the scales for a display.
