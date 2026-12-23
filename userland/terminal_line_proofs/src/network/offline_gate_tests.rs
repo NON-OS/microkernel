@@ -37,7 +37,8 @@ fn a_boot_with_no_network_says_so() {
 #[test]
 fn every_command_is_named_and_no_line_shows_a_code() {
     for cmd in [&b"ping"[..], b"nslookup", b"pull", b"push"] {
-        for seen in [LeaseSeen::Unbound, LeaseSeen::NoClient, LeaseSeen::NoCard] {
+        for seen in [LeaseSeen::Unbound, LeaseSeen::NoClient, LeaseSeen::NoCard, LeaseSeen::NoLease]
+        {
             let line = said(cmd, seen);
             assert!(line.as_bytes().starts_with(cmd));
             assert!(!line.contains("servfail") && !line.contains("errno"), "{line}");
@@ -55,4 +56,17 @@ fn no_card_says_so_and_does_not_send_a_person_to_the_cable() {
     let line = said(b"ping", LeaseSeen::NoCard);
     assert_eq!(line, "ping: no network card NØNOS can start on this computer, so nothing was sent");
     assert!(!line.contains("cable") && !line.contains("address"), "{line}");
+}
+
+/*
+ * A link up with no address from the network was told to plug in a cable or
+ * join Wi-Fi, which it already had.
+ */
+#[test]
+fn a_network_that_gave_no_address_is_not_sent_to_the_cable() {
+    let line = said(b"nslookup", LeaseSeen::NoLease);
+    assert_eq!(
+        line,
+        "nslookup: connected to a network, but it gave this computer no address, so nothing was sent"
+    );
 }
