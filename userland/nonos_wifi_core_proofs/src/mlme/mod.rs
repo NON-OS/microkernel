@@ -18,6 +18,7 @@
 //! association request.
 
 mod address_kind;
+mod auth_frame_tests;
 mod candidates;
 mod candidates_bound;
 mod deadline_tests;
