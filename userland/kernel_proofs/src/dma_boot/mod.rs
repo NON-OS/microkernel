@@ -49,6 +49,8 @@ mod claim_glue_tests;
 #[cfg(test)]
 mod claim_rule_tests;
 #[cfg(test)]
+mod extended_state_order_tests;
+#[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
 mod hw_rule_tests;
