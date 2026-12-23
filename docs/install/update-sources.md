@@ -44,12 +44,12 @@ The code behind [Update](update.md), section by section.
 - The rollback floor
   - The index, `rollback_index`, 1 by default and raised only for a security release: `nonos.toml:27-29` and [`tools/nix/config.nix:250`](../../tools/nix/config.nix#L250 "rollback_index"), signed in by `sign_kernel` in [`tools/nonos_seal/chain.py:65-70`](../../tools/nonos_seal/chain.py#L65-L70 "sign_kernel").
   - Each verified boot raises the floor: `commit_rollback` in [`nonos-bootloader/src/boot/crypto/rollback/commit.rs:28-49`](../../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L28-L49 "commit_rollback").
-  - A kernel below the floor is refused: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-41`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L41 "enforce_floor").
+  - A kernel below the floor is refused: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L40 "enforce_floor").
   - The title `This kernel is older than allowed`: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-26`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L26 "PLATFORM").
-  - Without a TPM, Hardened and Air-Gapped refused and the rest warned: `Floor::Refuse` and `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63-80`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63-L80 "Unprotected").
+  - Without a TPM, Hardened and Air-Gapped refused and the rest warned: `Floor::Refuse` and `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:60-77`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L60-L77 "Unprotected").
 - Firmware changes and the data volume
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24-27`](../../src/security/tpm/machine_key/pcrs.rs#L24-L27 "BOUND_PCRS").
-  - A newer kernel opens no older volume, by design: the note of the boot tool above `serial` in [`tools/nonos_qemu/__main__.py:45-47`](../../tools/nonos_qemu/__main__.py#L45-L47 "serial").
+  - A newer kernel opens no older volume, by design: the note of the boot tool above `serial` in [`tools/nonos_qemu/__main__.py:44-46`](../../tools/nonos_qemu/__main__.py#L44-L46 "serial").
   - An update clears neither the key header nor the ring: `keep_queue` in [`userland/nonos_disk/src/session/queue_keep.rs:48-54`](../../userland/nonos_disk/src/session/queue_keep.rs#L48-L54 "keep_queue").
   - Never formatted over: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:54-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L54-L80 "mount_or_format").
   - EIO and the `[DATA] refused with EIO:` line: `errno` in [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
