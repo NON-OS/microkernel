@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use nonos_toolkit::widgets::Pointer;
 
-use crate::pm::state::{Filter, Screen};
+use crate::pm::state::{Filter, Screen, Sort};
 use crate::pm::ui::hit::Target;
 
 /// A process as the filters read it: its pid, its authority and its name.
@@ -38,12 +38,13 @@ impl Row {
     }
 }
 
-/// The rows, the filter over them, the scrolls, the screen on show and the
+/// The rows, the filter over them and their order, the scrolls, the screen on show and the
 /// surface's size; and the pointer and its hover, so a proof can show that
 /// setting the hover moves nothing. No query is typed, so every name matches it.
 pub struct State {
     pub rows: Vec<Row>,
     pub filter: Filter,
+    pub sort: Sort,
     pub flagged: Vec<u32>,
     pub me: u32,
     pub selected_pid: u32,

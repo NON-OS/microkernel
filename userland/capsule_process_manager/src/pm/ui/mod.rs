@@ -20,6 +20,7 @@ pub mod card;
 pub mod chips;
 pub mod chrome;
 pub mod fit;
+pub mod head_fit;
 pub mod help;
 pub mod hit;
 pub mod hover;

@@ -40,6 +40,7 @@ const SCROLL_PAD: u32 = 5;
 // table_geom, which is also what the hit test reads, so a click cannot land on
 // a row or a column other than the one drawn under it.
 pub fn paint(state: &State, fb: &mut PaintBuffer, r: &Rect, cols: &[Col]) {
+    let cols = &table_geom::fitting(cols, r.w, state.sort)[..];
     let rows = state.filtered();
     let first = state.scroll.min(rows.len());
     let shown = &rows[first..first + table_geom::shown(first, rows.len(), r.h)];

@@ -34,6 +34,7 @@ pub mod ovw_auth_row;
 pub mod ovw_authority;
 pub mod ovw_cards;
 pub mod ovw_cpu_mem;
+pub mod ovw_fit;
 pub mod processes;
 pub mod sec_alerts;
 pub mod sec_geom;

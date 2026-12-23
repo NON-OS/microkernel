@@ -57,7 +57,7 @@ pub fn at(state: &State, w: u32, h: u32, x: i32, y: i32) -> Option<Target> {
             return Some(Target::Search);
         }
     }
-    if let Some(filter) = chips::at(w, state.screen, x, y) {
+    if let Some(filter) = chips::at(w, state.screen, state.filter, x, y) {
         return Some(Target::Filter(filter));
     }
     let inspector = super::fit::inspector(state.screen, w);

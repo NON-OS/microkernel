@@ -29,15 +29,13 @@ use crate::pm::format_sys::rate_human;
 use crate::pm::state::State;
 
 use super::super::card;
-use super::super::metrics::{card_metrics, metrics};
+use super::super::metrics::{card_metrics, metrics, CARD_ROW_GAP};
 use super::super::text;
-
-const LINE_GAP: u32 = 2;
 
 pub(super) fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) {
     let (r, mut row_y) = (roles(), card::head(fb, x, y, w, IconId::Processes, b"ACTIVITY / S"));
     let (px, pad) = (metrics().body_px, card_metrics().card_pad);
-    let line = line_height(px).max(1) as u32 + scale().px(LINE_GAP);
+    let line = line_height(px).max(1) as u32 + scale().px(CARD_ROW_GAP);
     let (left, right) = (x + pad, x + w.saturating_sub(pad));
     let rows: [(&[u8], u32); 4] = [
         (b"syscalls", state.sys.sysc_ps),

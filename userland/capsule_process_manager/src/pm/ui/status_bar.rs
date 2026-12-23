@@ -16,10 +16,12 @@
 
 //! The strip along the bottom: count, load, memory, uptime, posture, sort.
 
+use alloc::vec::Vec;
+
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::{roles, Opaque};
-use nonos_toolkit::widgets::text::{clip, mono_left};
+use nonos_toolkit::widgets::text::{clip, mono_left, mono_width};
 use nonos_toolkit::widgets::{Rect, Separator};
 
 use crate::pm::format::{mem_human, percent, u32_decimal, uptime_human};
@@ -37,31 +39,26 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     fb.fill_rect(0, y, fb.width, m.status_h, r.sunken.argb());
     Separator::new().draw(fb, Rect { x: 0, y, w: fb.width, h: scale().hair() });
     let top = text::centred_top(y, m.status_h, px);
-    let mut buf = [0u8; 32];
-    let total = state.rows.len() as u32;
-    let visible = state.filtered().len() as u32;
-    let mut n = u32_decimal(total, &mut buf);
-    if visible != total {
-        n = u32_decimal(visible, &mut buf);
-        buf[n] = b'/';
-        n += 1;
-        n += u32_decimal(total, &mut buf[n..]);
-    }
-    let mut x = pair(fb, m.pane_pad_x, top, b"PROCS", &buf[..n]);
-    let n = percent(state.sys.busy_pct, &mut buf);
-    x = pair(fb, x, top, b"CPU", &buf[..n]);
-    let n = mem_human(state.sys.mem_used_kb(), &mut buf);
-    x = pair(fb, x, top, b"MEM", &buf[..n]);
-    let n = load_human(state.sys.load[0], &mut buf);
-    x = pair(fb, x, top, b"LOAD", &buf[..n]);
-    let n = uptime_human(state.sys.uptime_ms / 1000, &mut buf);
-    x = pair(fb, x, top, b"UP", &buf[..n]);
-    let (tone, label) = posture(state);
-    let after = text::left(fb, x, top, label, tone, px).max(0) as u32 + gap;
     let right_x = fb.width.saturating_sub(m.pane_pad_x);
-    text::right(fb, right_x, top, state.sort.label(), r.accent, px);
-    let sort_w = text::width(fb, state.sort.label(), px);
-    let hint_x = right_x.saturating_sub(sort_w + gap);
+    let order = state.sort.label();
+    text::right(fb, right_x, top, order, r.accent, px);
+    let hint_x = right_x.saturating_sub(text::width(fb, order, px) + gap);
+    /*
+     * The posture always has its place: a figure that would leave it none, or
+     * run under the sort label, is left out with those after it.
+     */
+    let (tone, label) = posture(state);
+    let room = hint_x.saturating_sub(text::width(fb, label, px));
+    let mut x = m.pane_pad_x;
+    for (name, value) in figures(state) {
+        let w = pair_w(name, text::valid(&value));
+        if x + w > room {
+            break;
+        }
+        pair(fb, x, top, name, &value);
+        x += w;
+    }
+    let after = text::left(fb, x, top, label, tone, px).max(0) as u32 + gap;
     /*
      * A kill prompt, its outcome or an unreadable table replaces the key hint,
      * cut to the room left of the sort label so it never runs under the counts.
@@ -72,11 +69,43 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     text::right(fb, hint_x, top, cut, ink, px);
 }
 
-fn pair(fb: &mut PaintBuffer, x: u32, top: u32, label: &[u8], value: &[u8]) -> u32 {
+/// The figures in the order they are drawn, the first the last to go.
+fn figures(state: &State) -> [(&'static [u8], Vec<u8>); 5] {
+    let said = |write: &dyn Fn(&mut [u8]) -> usize| {
+        let mut buf = [0u8; 32];
+        let n = write(&mut buf);
+        buf[..n].to_vec()
+    };
+    let (total, shown) = (state.rows.len() as u32, state.filtered().len() as u32);
+    let count = |out: &mut [u8]| {
+        let mut n = u32_decimal(shown, out);
+        if shown != total {
+            out[n] = b'/';
+            n += 1;
+            n += u32_decimal(total, &mut out[n..]);
+        }
+        n
+    };
+    [
+        (b"PROCS", said(&count)),
+        (b"CPU", said(&|out| percent(state.sys.busy_pct, out))),
+        (b"MEM", said(&|out| mem_human(state.sys.mem_used_kb(), out))),
+        (b"LOAD", said(&|out| load_human(state.sys.load[0], out))),
+        (b"UP", said(&|out| uptime_human(state.sys.uptime_ms / 1000, out))),
+    ]
+}
+
+/// The width of one figure with its name and the gap after it.
+fn pair_w(label: &[u8], value: &str) -> u32 {
+    let m = metrics();
+    let words = text::width_of(label, m.body_px) + mono_width(value, m.body_px);
+    words + m.status_gap + m.status_group_gap
+}
+
+fn pair(fb: &mut PaintBuffer, x: u32, top: u32, label: &[u8], value: &[u8]) {
     let (r, m) = (roles(), metrics());
     let after = text::left(fb, x, top, label, r.muted, m.body_px).max(0) as u32 + m.status_gap;
-    mono_left(fb, after, top as i32, text::valid(value), r.text, m.body_px).max(0) as u32
-        + m.status_group_gap
+    mono_left(fb, after, top as i32, text::valid(value), r.text, m.body_px);
 }
 
 fn posture(state: &State) -> (Opaque, &'static [u8]) {

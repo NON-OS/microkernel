@@ -44,7 +44,7 @@ fn a_move_inside_a_table_row_repaints_nothing_and_one_to_the_next_repaints(q: u3
 
 fn a_move_inside_a_chip_or_a_box_repaints_nothing_and_one_off_it_repaints(q: u32) {
     let ((w, h), state) = (size(), window(Screen::Processes, 0));
-    let (x0, chip_h) = (chips::origin(w, Screen::Processes).unwrap(), metrics().chip_h);
+    let (x0, chip_h) = (chips::row(w, Screen::Processes, FILTERS[0])[0].x, metrics().chip_h);
     let y = (0..h).find(|&y| at(&state, x0, y).is_some()).unwrap();
     let chip = |t| {
         let xs: Vec<u32> = (0..w).filter(|&x| at(&state, x, y) == Some(t)).collect();
