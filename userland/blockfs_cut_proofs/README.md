@@ -63,11 +63,20 @@ The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
   the refused write again, which changes neither the tree nor the files, then
   a removal, a reclaim and the write once more. Each of the 42 cuts mounts a
   tree those calls passed through and then takes a new file.
+- `two_writers_on_one_file_leave_it_whole_at_every_cut`
+  ([`src/cut/two_tests.rs`](src/cut/two_tests.rs#L69 "two_writers")): two
+  streams take the node of one file, append their own bytes in turns and
+  finish, in each order. The file ends as the bytes of the writer that
+  finished last, the blocks of the other come back to a reclaim, and each of
+  the 39 cuts of each order mounts the file as it was or as one writer left
+  it, whole.
+
 Four orderings were broken by hand in the kernel source to check the judge.
 Each made cuts fail, and each was put back: no flush in a cryptoblock write,
 the node before the commit in a file close, no commit before a create links
 its node, and data blocks sent before the index without the held run. The
-node before the commit also fails 6 cuts of the full volume.
+node before the commit also fails 6 cuts of the full volume and 13 of the
+two writers.
 
 ## Limits
 
