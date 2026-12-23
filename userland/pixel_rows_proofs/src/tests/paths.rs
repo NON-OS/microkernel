@@ -41,7 +41,7 @@ fn scalar(dst: &mut [u8], src: &[u8], c: u32, mode: u8) {
     }
 }
 
-#[cfg_attr(not(target_arch = "x86_64"), allow(unused_macros))]
+#[cfg_attr(not(any(target_arch = "x86_64", target_arch = "aarch64")), allow(unused_macros))]
 macro_rules! vector {
     ($name:ident, $m:ident, $block:expr) => {
         fn $name(dst: &mut [u8], src: &[u8], c: u32, mode: u8) {
@@ -66,10 +66,12 @@ macro_rules! vector {
 vector!(sse2, sse2, 16);
 #[cfg(target_arch = "x86_64")]
 vector!(avx2, avx2, 32);
+#[cfg(target_arch = "aarch64")]
+vector!(neon, neon, 16);
 
 /// The plain path and each vector path this host runs, by name.
 pub fn kernels() -> Vec<(&'static str, Kernel)> {
-    #[cfg_attr(not(target_arch = "x86_64"), allow(unused_mut))]
+    #[cfg_attr(not(any(target_arch = "x86_64", target_arch = "aarch64")), allow(unused_mut))]
     let mut k: Vec<(&'static str, Kernel)> = vec![("scalar", scalar)];
     #[cfg(target_arch = "x86_64")]
     {
@@ -80,5 +82,7 @@ pub fn kernels() -> Vec<(&'static str, Kernel)> {
             k.push(("avx2", avx2));
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    k.push(("neon", neon));
     k
 }

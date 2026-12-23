@@ -47,6 +47,15 @@ fn every_path_sets_alpha_as_the_old_loop_did() {
                     assert_eq!(v, want, "avx2");
                 }
             }
+            #[cfg(target_arch = "aarch64")]
+            {
+                let mut v = row[off..off + len * 4].to_vec();
+                // SAFETY: this host is an aarch64 with NEON.
+                let done = unsafe { crate::neon::opaque(&mut v) };
+                assert_eq!(done, v.len() / 16 * 16);
+                scalar(&mut v[done..]);
+                assert_eq!(v, want, "neon");
+            }
         }
     }
 }

@@ -36,6 +36,9 @@ pub mod words;
 #[cfg(target_arch = "x86_64")]
 #[path = "../../nonos_pixel_rows/src/avx2.rs"]
 pub mod avx2;
+#[cfg(target_arch = "aarch64")]
+#[path = "../../nonos_pixel_rows/src/neon.rs"]
+pub mod neon;
 #[cfg(target_arch = "x86_64")]
 #[path = "../../nonos_pixel_rows/src/sse2.rs"]
 pub mod sse2;

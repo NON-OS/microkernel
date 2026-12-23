@@ -98,6 +98,15 @@ fn every_path_composites_as_the_old_row_did() {
                 assert_eq!(v, w, "avx2");
             }
         }
+        #[cfg(target_arch = "aarch64")]
+        {
+            let n = dst.len() / 16 * 16;
+            let mut v = dst.to_vec();
+            // SAFETY: this host is an aarch64 with NEON; both hold `n` bytes.
+            unsafe { crate::neon::composite(v.as_mut_ptr(), src.as_ptr(), n) };
+            scalar(&mut v[n..], &src[n..]);
+            assert_eq!(v, w, "neon");
+        }
     });
 }
 
@@ -108,4 +117,10 @@ fn a_clear_pixel_keeps_the_destinations_alpha() {
     let before = dst.clone();
     composite_row(&mut dst, &src);
     assert_eq!(dst, before);
+}
+
+#[cfg(target_arch = "aarch64")]
+#[test]
+fn an_aarch64_host_takes_the_neon_path() {
+    assert_eq!(crate::level::level(), crate::level::Level::Neon);
 }

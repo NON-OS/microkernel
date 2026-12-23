@@ -17,7 +17,8 @@
 //! Which vector path this processor runs. AVX2 needs the processor to have
 //! it and the kernel to have turned on the YMM state it saves for each task
 //! (XCR0 bits 1 and 2, read with XGETBV); without both, SSE2, which every
-//! x86-64 has. Read once and kept.
+//! x86-64 has. On aarch64, NEON, which every program is built with. Read
+//! once and kept.
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
@@ -26,6 +27,8 @@ pub enum Level {
     Scalar = 1,
     Sse2 = 2,
     Avx2 = 3,
+    #[cfg(target_arch = "aarch64")]
+    Neon = 4,
 }
 
 static LEVEL: AtomicU8 = AtomicU8::new(0);
@@ -35,6 +38,8 @@ pub fn level() -> Level {
         1 => Level::Scalar,
         2 => Level::Sse2,
         3 => Level::Avx2,
+        #[cfg(target_arch = "aarch64")]
+        4 => Level::Neon,
         _ => {
             let l = detect();
             LEVEL.store(l as u8, Ordering::Relaxed);
@@ -71,7 +76,12 @@ fn detect() -> Level {
     }
 }
 
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(target_arch = "aarch64")]
+fn detect() -> Level {
+    Level::Neon
+}
+
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn detect() -> Level {
     Level::Scalar
 }

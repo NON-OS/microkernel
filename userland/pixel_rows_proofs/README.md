@@ -6,7 +6,7 @@
 
 | File | Property | Cite |
 |---|---|---|
-| `paths.rs` | every path this host can take is listed, so each is held to one answer whatever `level` picks | [`kernels`](src/tests/paths.rs#L71 "kernels") |
+| `paths.rs` | every path this host can take is listed, so each is held to one answer whatever `level` picks | [`kernels`](src/tests/paths.rs#L73 "kernels") |
 | `blend_tests.rs` | the over rule equals the old rule for every channel and alpha; over, under, flatten and damaged boxes equal the old loops on every path | [`blend_tests.rs:25`](src/tests/blend_tests.rs#L25 "the_rule_is_the_old_rule_for_every_channel_and_alpha") |
 | `blend_opaque_tests.rs` | blocks of opaque pixels, which the vector paths copy with no arithmetic, give the same bytes as the old loops | [`blend_opaque_tests.rs:17`](src/tests/blend_opaque_tests.rs#L17 "opaque") |
 | `composite_tests.rs` | the compositor mix equals the old blend for every alpha and channel; a clear pixel keeps the destination alpha | [`composite_tests.rs:63`](src/tests/composite_tests.rs#L63 "the_mix_is_the_old_blend_for_every_alpha_and_channel") |
@@ -22,9 +22,9 @@ cargo test --manifest-path userland/pixel_rows_proofs/Cargo.toml
 cargo run --release --manifest-path userland/pixel_rows_proofs/Cargo.toml --example rows_bench
 ```
 
-Run here on 2026-12-14: 19 tests passed, 0 failed. The bench prints the median of 15 timed runs, old routine against rows ([`rows_bench.rs:21`](examples/rows_bench.rs#L21 "median")); it was not run here and no result of it is recorded in the tree.
+Run on 2026-12-14: 19 tests passed, 0 failed. Run on 2026-12-23 for aarch64 under `qemu-aarch64`: 20 passed, 0 failed. The bench prints the median of 15 timed runs, old routine against rows ([`rows_bench.rs:37`](examples/rows_bench.rs#L37 "median")); it was not run here and no result of it is recorded in the tree.
 
 ## Limits
 
-- The AVX2 path is exercised only on a host whose processor and kernel give AVX2.
+- The AVX2 path is exercised only on a host whose processor and kernel give AVX2, the NEON path only on aarch64. An emulated run shows the bytes are right and says nothing of speed.
 - Equality with the old routines is checked on seeded random rows and chosen edge rows, not on every input.

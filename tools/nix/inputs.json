@@ -13876,6 +13876,7 @@
    "userland/nonos_pixel_rows/src/composite.rs",
    "userland/nonos_pixel_rows/src/level.rs",
    "userland/nonos_pixel_rows/src/nearest.rs",
+   "userland/nonos_pixel_rows/src/neon.rs",
    "userland/nonos_pixel_rows/src/opaque.rs",
    "userland/nonos_pixel_rows/src/scalar.rs",
    "userland/nonos_pixel_rows/src/sse2.rs",
