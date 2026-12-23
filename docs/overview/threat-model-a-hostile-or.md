@@ -19,7 +19,7 @@ for a device, and a released device has its bus mastering turned off before it
 leaves the domain (`release` in [`src/hardware/broker/claim/release.rs:50-62`](../../src/hardware/broker/claim/release.rs#L50-L62 "release")).
 At shutdown and restart every claimed device is stopped and its DMA buffers
 wiped before the rest of memory is (`quiesce_all_devices` in
-`src/security/hardening/memory_sanitization/shutdown_wipe.rs:33-37`).
+`src/security/hardening/memory_sanitization/shutdown_wipe.rs`).
 
 ### An observer on the network
 

@@ -23,15 +23,15 @@
 //!
 //! 1. Stop the other CPUs (the panic handler NMI or IPI) and wait, for a
 //!    bounded time, for each to say it has halted.
-//! 2. Read what soft-off needs (`arch::power::prepare`), and drop the RAM log
-//!    if nobody holds it: the last lock this path tries, and it never waits.
+//! 2. Read what soft-off needs (`arch::power::prepare`), and drop the RAM log:
+//!    the last locks this path tries, and it never waits for one.
 //! 3. Wipe: the kernel heap, by the extent the allocator keeps in two
 //!    atomics, minus the stack of the panic path and the kernel image
 //!    (`panic_plan`). No lock, no allocation and no log from here on.
 //! 4. Soft-off from what step 2 read (`arch::power::enter_prepared`).
 //!
-//! The heap is where the map of the key vault, IPC payloads, the file caches and
-//! the key live of the session volume, so they go with it. Process memory is not
+//! The heap is where the map of the key vault, IPC payloads and the file caches
+//! live, so they go with it. Process memory is not
 //! reached: its frames come from the page allocator, and finding them takes
 //! the locks above (docs/security/privacy-guarantees.md says what that
 //! leaves). Page tables come from the page allocator too, never the heap, so
@@ -39,20 +39,26 @@
 
 use super::panic_plan::{plan, Span, MAX_SPANS};
 use super::panic_stack::stack_keep;
+use crate::arch::power::{enter_prepared, prepare};
 use crate::memory::layout::KSTACK_SIZE;
 use crate::security::hardening::memory_sanitization::zero::secure_zero;
+use crate::sys::serial::println;
 
 /// Wipe and power off. Called once, from the panic handler, after everything
 /// it prints has been printed and the other CPUs have been stopped
 /// (`smp::others_halted` says whether they confirmed it).
 pub(crate) fn panic_wipe_and_off() -> ! {
     crate::smp::stop_begins();
-    let off = crate::arch::power::prepare();
+    let off = prepare();
     // The log ring and the serial tail are statics the heap span below
     // misses. The lines of a panic are already printed; a held lock leaves that
     // buffer as it is (NKA-2026-044).
-    let _ = crate::log::wipe_ram_log();
-    let _ = crate::sys::serial::tail::wipe();
+    if !crate::log::wipe_ram_log() {
+        println(b"[ZEROSTATE] panic: kernel log not wiped: its lock was held");
+    }
+    if !crate::sys::serial::tail::wipe() {
+        println(b"[ZEROSTATE] panic: serial tail not wiped: its lock was held");
+    }
 
     for (start, size) in crate::memory::heap::get_allocator().extents().into_iter().flatten() {
         let heap = Span { start: start as u64, end: (start as u64).saturating_add(size as u64) };
@@ -74,5 +80,6 @@ pub(crate) fn panic_wipe_and_off() -> ! {
             }
         }
     }
-    crate::arch::power::enter_prepared(off)
+    println(b"[ZEROSTATE] panic: the wipe has finished; handing over to the firmware");
+    enter_prepared(off)
 }

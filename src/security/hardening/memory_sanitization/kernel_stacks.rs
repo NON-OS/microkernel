@@ -27,50 +27,44 @@ use crate::memory::paging::manager;
 use crate::process::userspace::constants::KERNEL_STACK_SIZE;
 use core::sync::atomic::Ordering;
 
-/// Zero every process kernel stack except the one in use. Returns the number
-/// of pages wiped.
-pub(super) fn wipe_kernel_stacks() -> usize {
-    let page = layout::PAGE_SIZE as u64;
+/// Zero every process kernel stack except the one in use; false when the
+/// process table was held. For the last CPU running, once the user spaces are
+/// scrubbed: that took the paging lock from whoever halted holding it.
+pub(super) fn wipe_kernel_stacks() -> bool {
     let here = crate::arch::stack_pointer();
-    let mut wiped = 0;
-
-    for process in crate::process::enumerate_all_processes() {
-        let Some(pcb) = crate::process::get_process_table().find_by_pid(process.pid) else {
-            continue;
-        };
+    crate::process::get_process_table().each_to_stop(|pcb| {
         let top = pcb.kernel_stack_top.load(Ordering::Acquire);
-        if top == 0 {
-            continue;
-        }
         let Some(base) = top.checked_sub(KERNEL_STACK_SIZE as u64) else {
-            continue;
+            return;
         };
         // The live stack. Erasing it would take the return addresses this call
         // still needs with it.
         if here >= base && here < top {
-            continue;
+            return;
         }
+        wipe_stack(base, top);
+    })
+}
 
-        let mut va = base;
-        while va < top {
-            // Kernel stack pages are mapped in the kernel half, which every
-            // address space shares, so translating in the current one finds
-            // them. Going through the directmap keeps this identical to the
-            // user-range wipe and skips anything already unmapped.
-            if let Some(pa) = manager::translate_address(VirtAddr::new(va)) {
-                let direct = layout::DIRECTMAP_BASE.wrapping_add(pa.as_u64());
-                // SAFETY: the translation says this frame is mapped, and the
-                // directmap covers physical memory read-write for the kernel.
-                // The stack is not the running one and the other CPUs are
-                // stopped, so nothing is executing on it.
-                unsafe { secure_zero(direct as *mut u8, page as usize) };
-                wiped += 1;
-            }
-            va = match va.checked_add(page) {
-                Some(next) => next,
-                None => break,
-            };
+fn wipe_stack(base: u64, top: u64) {
+    let page = layout::PAGE_SIZE as u64;
+    let mut va = base;
+    while va < top {
+        // Kernel stack pages are mapped in the kernel half, which every
+        // address space shares, so translating in the current one finds
+        // them. Going through the directmap keeps this identical to the
+        // user-range wipe and skips anything already unmapped.
+        if let Some(pa) = manager::translate_address(VirtAddr::new(va)) {
+            let direct = layout::DIRECTMAP_BASE.wrapping_add(pa.as_u64());
+            // SAFETY: the translation says this frame is mapped, and the
+            // directmap covers physical memory read-write for the kernel.
+            // The stack is not the running one and the other CPUs are
+            // stopped, so nothing is executing on it.
+            unsafe { secure_zero(direct as *mut u8, page as usize) };
         }
+        va = match va.checked_add(page) {
+            Some(next) => next,
+            None => break,
+        };
     }
-    wiped
 }

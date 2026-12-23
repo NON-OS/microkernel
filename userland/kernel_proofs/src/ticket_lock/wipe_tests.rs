@@ -18,13 +18,12 @@
 //! (NKA-2026-077). A capsule looping MkMunmap on every CPU held it at the
 //! stop; one try found it held and the frames of every process went unwiped, and
 //! the kernel-stack wipe that came after waited on it for ever. With every
-//! other CPU halted the wipe takes it over, and its later takes are served.
+//! other CPU halted the wipe takes it over, and its later takes are served;
+//! that the wipe waits for the halt first is run in power_end.
 
 use super::ticket::TicketMutex;
 use super::{take, wait};
 
-const TERMINATE: &str = include_str!("../../../../src/security/zerostate/terminate.rs");
-const WIPE: &str = include_str!("../../../../src/security/hardening/memory_sanitization/shutdown_wipe.rs");
 const SCRUB: &str = include_str!("../../../../src/memory/paging/manager/api/scrub.rs");
 const UNMAP: &str = include_str!("../../../../src/syscall/microkernel/memory/va/unmap_range.rs");
 
@@ -51,24 +50,11 @@ fn a_lock_held_and_waited_for_by_halted_cpus_is_taken_over_and_stays_in_order() 
 }
 
 #[test]
-fn the_wipe_waits_for_the_halt_and_halts_by_nmi_before_it_wipes() {
-    let end = &TERMINATE[TERMINATE.find("fn end(").expect("end")..];
-    let stop = end.find("broadcast_ipi(Ipi::Stop)").expect("the stop");
-    let wait = end.find("crate::smp::others_halted()").expect("the wait");
-    let nmi = end.find("crate::smp::send_panic_ipi();").expect("the NMI");
-    let wipe = end.find("zerostate_shutdown_wipe(halted);").expect("the wipe");
-    assert!(stop < wait && wait < nmi && nmi < wipe);
-}
-
-#[test]
-fn only_a_halted_machine_has_its_lock_taken_and_its_stacks_zeroed() {
+fn only_a_halted_machine_has_its_lock_taken() {
     let scrub = &SCRUB[SCRUB.find("pub fn scrub_every_user_space(").expect("scrub")..];
     let over = scrub.find("if others_halted {").expect("the halted case");
     assert!(scrub[over..].contains("PAGING_MANAGER.take_over()"));
     assert!(scrub.contains("PAGING_MANAGER.try_lock()"));
-    let wipe = &WIPE[WIPE.find("pub fn zerostate_shutdown_wipe(others_halted: bool)").expect("wipe")..];
-    let stacks = wipe.find("wipe_kernel_stacks();").expect("the stacks");
-    assert!(wipe[..stacks].contains("if others_halted {"));
 }
 
 #[test]

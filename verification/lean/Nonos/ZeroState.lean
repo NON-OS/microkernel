@@ -64,7 +64,7 @@ inductive Step : Phase → Phase → Prop where
   | stop : Step Running Quiesced
   /-- `zerostate_shutdown_wipe()`: process memory, kernel heap, key vault. -/
   | wipe : Step Quiesced Wiped
-  /-- `enter(off)`: the firmware takes the machine and does not give it back. -/
+  /-- `enter(off, way, wiped)`: the firmware takes the machine and does not give it back. -/
   | power : Step Wiped Off
 
 /-- Reachability from a running system, in the reflexive transitive sense. -/
@@ -97,7 +97,7 @@ def liveRegions : List Region :=
 
 /-- What `zerostate_shutdown_wipe` clears, one entry per call it makes:
     `sanitize_process_memory` for every process, `wipe_kernel_stacks`,
-    `vault::zeroize_all_keys`, and `dod_5220_erase` over
+    `vault::zeroize_all_keys`, and `erase_seeded` over
     the allocator's extent. A region this answers `false` for is one the
     shutdown path does not reach; it then survives in `residue` instead of
     being quietly assumed gone. -/

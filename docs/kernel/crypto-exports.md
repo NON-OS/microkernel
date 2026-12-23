@@ -35,7 +35,7 @@ Kernel code outside `src/crypto` names these items by the short path.
 | IPC inbox, on taking a message | `secure_zero` | [`src/ipc/nonos_inbox/take.rs:46`](../../src/ipc/nonos_inbox/take.rs#L46 "secure_zero") |
 | Data volume key switch | `secure_zero` | [`src/fs/blockfs_volume/keep_switch.rs:66`](../../src/fs/blockfs_volume/keep_switch.rs#L66 "secure_zero") |
 | Trusted keys | `verify_signature` | [`src/security/crypto/trusted_keys.rs:60`](../../src/security/crypto/trusted_keys.rs#L60 "verify_signature") |
-| Shutdown wipe | `vault` | [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:69`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L69 "vault") |
+| Shutdown wipe | `vault` | [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:50`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L50 "vault") |
 | P-256 nonce | `hmac_sha256` | [`src/crypto/asymmetric/p256/ecdsa.rs:30`](../../src/crypto/asymmetric/p256/ecdsa.rs#L30 "hmac_sha256") |
 
 The hash functions behind these names are described on [Kernel hash functions](crypto-hashes.md).
