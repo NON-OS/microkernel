@@ -46,6 +46,7 @@ mod passive_edges;
 mod passive_open;
 mod persist;
 mod persist_rules;
+mod readdress;
 mod reasm_room;
 mod recv_bound;
 mod refusal;

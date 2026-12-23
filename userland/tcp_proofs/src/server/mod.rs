@@ -26,6 +26,8 @@ pub mod orphans;
 pub mod parse_req;
 #[path = "../../../capsule_net_tcp/src/server/persist.rs"]
 pub mod persist;
+#[path = "../../../capsule_net_tcp/src/server/readdress.rs"]
+pub mod readdress;
 #[path = "../../../capsule_net_tcp/src/server/respond.rs"]
 pub mod respond;
 #[path = "../../../capsule_net_tcp/src/server/retransmit.rs"]
