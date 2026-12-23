@@ -48,6 +48,16 @@ impl LinkHealth {
         }
     }
 
+    /// The lease came back after it was lost. Every dial failed while it was
+    /// gone, through no fault of a gateway, so the count and any cooldown it
+    /// began are cleared and the next tick dials. A bound link is kept.
+    pub fn network_back(&mut self) {
+        if matches!(self.state, State::Linked { .. }) {
+            return;
+        }
+        *self = Self::new();
+    }
+
     /// A dial refused before a link was up. Returns the end of an
     /// unavailable spell it began.
     pub fn refused(&mut self, now: i64) -> Option<i64> {

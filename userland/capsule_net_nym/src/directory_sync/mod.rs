@@ -39,6 +39,7 @@ mod tls_io;
 
 pub use exit_address::ExitAddress;
 pub use http::fetch;
+pub(crate) use lease::lease_held;
 pub use requesters::{cached as cached_requesters, refresh as refresh_requesters};
 pub use source::{parse, DirectorySource};
 pub use step::{sync_step, Step};

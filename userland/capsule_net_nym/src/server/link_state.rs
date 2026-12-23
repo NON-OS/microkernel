@@ -54,6 +54,11 @@ pub(super) fn refused() {
     }
 }
 
+/// The lease came back: dial again at once.
+pub(super) fn network_back() {
+    HEALTH.lock().network_back();
+}
+
 /// Count the loss of the bound link.
 pub(super) fn lost() {
     match HEALTH.lock().lost(mk_uptime_ms()) {

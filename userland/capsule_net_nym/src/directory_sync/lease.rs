@@ -32,7 +32,7 @@ const REPLY_TIMEOUT_MS: u64 = 64;
 const E_NO_LEASE: u16 = 25;
 
 /// Whether DHCP has bound: the directory is dialled by address, not via DNS.
-pub(super) fn lease_held() -> Result<(), u16> {
+pub(crate) fn lease_held() -> Result<(), u16> {
     if online() {
         Ok(())
     } else {
@@ -43,7 +43,7 @@ pub(super) fn lease_held() -> Result<(), u16> {
 fn online() -> bool {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return false;
     }
