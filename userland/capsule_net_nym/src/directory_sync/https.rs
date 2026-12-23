@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `fetch_tls`: wait for a DHCP lease, then try each pinned address in turn over TLS
+//! `fetch_tls`: with a DHCP lease held, try each pinned address in turn over TLS
 //! checked against the host name, returning the first body or the last error.
 
 use alloc::vec::Vec;
 
 use super::fetch_at::fetch_at;
-use super::lease::wait_for_lease;
+use super::lease::lease_held;
 
 /// Fetch `path` from `host` over TLS and return the response body, trying
 /// each of `addresses` in order until one answers.
@@ -39,7 +39,7 @@ pub fn fetch_tls(
     path: &str,
     max: usize,
 ) -> Result<Vec<u8>, u16> {
-    wait_for_lease()?;
+    lease_held()?;
     let mut last = 21u16;
     for ip in addresses {
         match fetch_at(tcp_port, *ip, host, path, max) {

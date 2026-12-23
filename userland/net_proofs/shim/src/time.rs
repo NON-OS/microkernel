@@ -37,6 +37,12 @@ pub fn mk_uptime_ms() -> i64 {
     NOW_MS.load(Ordering::SeqCst)
 }
 
+/// An idle wait moves the clock by its length, as a yield moves it by one.
+pub fn mk_idle_ms(ms: u64) -> i64 {
+    advance(ms as i64);
+    0
+}
+
 pub fn mk_yield() -> i64 {
     advance(1);
     0
