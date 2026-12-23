@@ -69,7 +69,7 @@ class Probe(unittest.TestCase):
         self.dir.cleanup()
 
     def line(self, q, keys=10):
-        return probe.measure(q, self.path, (2, 1, 1, 1), keys=keys, timeout=0.2, gap=0)
+        return probe.measure(q, self.path, (2, 1, 1, 1), keys=keys, timeout=0.05, gap=0)
 
     def test_every_key_seen_and_no_noise(self):
         l = self.line(FakeQmp())

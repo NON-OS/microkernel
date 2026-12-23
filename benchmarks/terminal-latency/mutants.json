@@ -1,0 +1,16 @@
+[
+ {"name": "three-part-box", "file": "probe.py", "old": "if len(parts) != 4 or ", "new": "if "},
+ {"name": "negative-box", "file": "probe.py", "old": " or min(parts) < 0", "new": ""},
+ {"name": "empty-box", "file": "probe.py", "old": " or parts[2] == 0 or parts[3] == 0", "new": ""},
+ {"name": "box-past-right", "file": "probe.py", "old": "if x + bw > w or y + bh > h:", "new": "if y + bh > h:"},
+ {"name": "box-past-bottom", "file": "probe.py", "old": "if x + bw > w or y + bh > h:", "new": "if x + bw > w:"},
+ {"name": "region-by-height", "file": "probe.py", "old": "px[3 * (w * row + x):3 * (w * row + x + bw)]", "new": "px[3 * (h * row + x):3 * (h * row + x + bw)]"},
+ {"name": "noise-against-last", "file": "probe.py", "old": "        changed += shot(q, path, box)[0] != first\n", "new": "        now = shot(q, path, box)[0]\n        changed += now != first\n        first = now\n"},
+ {"name": "base-after-key", "file": "probe.py", "old": "    base, _ = shot(q, path, box)\n    t0, dumps = time.perf_counter(), []\n    q.cmd(\"send-key\", keys=[{\"type\": \"qcode\", \"data\": key}], **{\"hold-time\": 20})\n", "new": "    t0, dumps = time.perf_counter(), []\n    q.cmd(\"send-key\", keys=[{\"type\": \"qcode\", \"data\": key}], **{\"hold-time\": 20})\n    base, _ = shot(q, path, box)\n"},
+ {"name": "unsorted-spread", "file": "probe.py", "old": "    v = sorted(v)\n    return (v[len(v) // 2]", "new": "    return (v[len(v) // 2]"},
+ {"name": "low-median", "file": "probe.py", "old": "(v[len(v) // 2], v[len(v) * 9 // 10])", "new": "(v[(len(v) - 1) // 2], v[len(v) * 9 // 10])"},
+ {"name": "p90-is-max", "file": "probe.py", "old": "v[len(v) * 9 // 10])", "new": "v[-1])"},
+ {"name": "warm-keys-timed", "file": "probe.py", "old": "        if i < WARM:\n            continue\n", "new": ""},
+ {"name": "miss-dropped", "file": "probe.py", "old": "            missed += 1\n", "new": "            pass\n"},
+ {"name": "same-key-always", "file": "probe.py", "old": "KEYS[i % 2]", "new": "KEYS[0]"}
+]
