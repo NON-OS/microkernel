@@ -64,6 +64,7 @@ fn usage() -> ! {
          nonos-stark-enroll selftest\n  \
          nonos-stark-enroll aggregate <trust-dir> <out-dir> (development)\n  \
          nonos-stark-enroll aggregate-bench <trust-dir> <count> (development)\n  \
+         nonos-stark-enroll aggregate-check <trust-dir> <out-dir> (development)\n  \
          nonos-stark-enroll kernel <kernel-image> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll apple-stage1 <stage.elf> <stage.bin> <root.bin> <trailer.bin>\n  \
@@ -86,6 +87,7 @@ fn main() {
         (Some("selftest"), 2) => selftest::run(),
         (Some("aggregate"), 4) => aggregate::run(&a[2], &a[3]),
         (Some("aggregate-bench"), 4) => aggregate_bench::run(&a[2], &a[3]),
+        (Some("aggregate-check"), 4) => aggregate_bench::check(&a[2], &a[3]),
         (Some("kernel"), 5) => commands::kernel(&a[2], &a[3], &a[4], false),
         (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4], false),
         (Some("apple-stage1"), 6) => commands::apple_stage1(&a[2], &a[3], &a[4], &a[5]),

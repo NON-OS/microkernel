@@ -20,6 +20,10 @@
 //! every manifest, then verify (src/security/boot_aggregate). The line carries
 //! a hash of the blob, so runs at different thread counts can be compared byte
 //! for byte. Nothing is written to disk.
+//!
+//! `aggregate-check <trust-dir> <out-dir>`: the kernel's check alone, of the
+//! aggregate.bin and aggregate.root that `aggregate` wrote, so its time and
+//! peak memory are the verifier's and nothing of the prover's.
 
 use std::path::Path;
 use std::time::Instant;
@@ -53,5 +57,22 @@ pub fn run(trust: &str, count: &str) {
     );
     if verdict != (Verdict::Passed { count: n as u16 }) {
         crate::io::die("aggregate-bench: the aggregate did not pass");
+    }
+}
+
+pub fn check(trust: &str, out: &str) {
+    let all = manifests(Path::new(trust));
+    let refs: Vec<&[u8]> = all.iter().map(Vec::as_slice).collect();
+    let out = Path::new(out);
+    let blob = crate::io::read(&out.join("aggregate.bin").to_string_lossy());
+    let root = crate::io::read_root(&out.join("aggregate.root").to_string_lossy());
+    let t = Instant::now();
+    let held = measure_manifests(&refs);
+    let verdict = judge(true, table(&blob, &root).as_deref(), &held);
+    let us = t.elapsed().as_micros();
+    let blob = crate::io::hex(&blake3::hash(&blob).as_bytes()[..8]);
+    println!("check: manifests={} verify_us={us} blob={blob}", refs.len());
+    if verdict != (Verdict::Passed { count: refs.len() as u16 }) {
+        crate::io::die("aggregate-check: the aggregate did not pass");
     }
 }

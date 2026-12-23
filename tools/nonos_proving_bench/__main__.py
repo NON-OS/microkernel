@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """tools/nonos-proving-bench: the proofs NONOS makes, timed on this machine.
 
-    tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules|aggregate]
+    tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules|aggregate|isa]
                               [--threads 1,4] [--simd best,neon,scalar]
                               [--reps 5] [--slots 170] [--manifests 16]
 
@@ -28,6 +28,9 @@ aggregate the boot aggregate over the first --manifests manifests of the
           trust set (0 for all), proved and checked at each thread count,
           --reps runs each, interleaved; median and p95, and the blobs of
           every run compared byte for byte. A figure to record takes 20 runs.
+isa       the whole trust set proved by a build for the least x86-64 and by
+          one for this processor, the same bytes from both, and each check of
+          either blob on one thread, --reps runs: time and peak memory.
 
 Without --only, transfer and device run, and transfer only with --starks.
 Exit 0 when every run proves and verifies, else 1."""
@@ -36,14 +39,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import aggregate, capsules, device, transfer
+from . import aggregate, capsules, device, isa, transfer
 from .host import machine
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--starks", type=Path, help="a NON-OS/STARKs checkout, for transfer")
-    ap.add_argument("--only", choices=["transfer", "device", "capsules", "aggregate"])
+    ap.add_argument("--only", choices=["transfer", "device", "capsules", "aggregate", "isa"])
     ap.add_argument("--threads", default="1,4", help="thread counts, comma-separated")
     ap.add_argument("--simd", default="best", help="transfer SIMD levels: best, neon, scalar")
     ap.add_argument("--reps", type=int, default=1, help="transfer runs per level, interleaved")
@@ -66,6 +69,8 @@ def main():
             ok &= device.run(threads)
         elif m == "aggregate":
             ok &= aggregate.run(threads, max(a.reps, 1), max(a.manifests, 0))
+        elif m == "isa":
+            ok &= isa.run(max(threads), max(a.reps, 1))
         else:
             ok &= capsules.run(max(a.slots, 1))
     return 0 if ok else 1
