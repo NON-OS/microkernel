@@ -63,6 +63,8 @@ mod layout_tests;
 mod layout_width_tests;
 #[path = "replace_tests.rs"]
 mod replace_tests;
+#[path = "keyring_words24_tests.rs"]
+mod keyring_words24_tests;
 #[path = "retired_tests.rs"]
 mod retired_tests;
 #[path = "store_default_tests.rs"]

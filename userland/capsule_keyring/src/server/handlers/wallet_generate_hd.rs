@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// HD wallet generation: hardware entropy becomes a 12-word BIP39 mnemonic,
-// the mnemonic becomes the m/44'/60'/0'/0/0 account key, and the key is
+// HD wallet generation: 256 bits of hardware entropy become a 24-word BIP39
+// mnemonic, the mnemonic becomes the m/44'/60'/0'/0/0 account key, and the key is
 // stored under the pid of the caller. The response carries the wallet id and the
 // word indices ONCE, for the one-time backup screen; the mnemonic is not
 // retained here in any form, so this response is the only chance to write it
@@ -26,10 +26,13 @@ use alloc::vec::Vec;
 use nonos_hd::bip39::{entropy_to_words, MAX_WORDS};
 use nonos_hd::wipe;
 
+use super::super::hd::keep_seed;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOSPC};
 use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
 
-const WORDS: usize = 12;
+/// 24 words, 256 bits of randomness; 12-word wallets still open. The LONEWOLF
+/// word tag, when it comes, takes 12 of these bits before `entropy_to_words`.
+const WORDS: usize = 24;
 
 pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     const HDR: usize = 4 + 8 + 8;
@@ -49,10 +52,10 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
     let mut key = [0u8; 32];
     let mut ok = false;
     for attempt in 0..64 {
-        // 128-bit entropy from the mixed hardware sources; the checksum word
-        // is computed by the crate, so the phrase always validates on entry.
-        let mut entropy32 = [0u8; 32];
-        if !crate::entropy::gather_secret(&mut entropy32) {
+        // 256-bit entropy from the mixed hardware sources; the checksum is
+        // computed by the crate, so the phrase always validates on entry.
+        let mut entropy = [0u8; 32];
+        if !crate::entropy::gather_secret(&mut entropy) {
             if attempt & 3 == 3 {
                 for _ in 0..1000 {
                     nonos_libc::mk_yield();
@@ -60,10 +63,6 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
             }
             continue;
         }
-        let mut entropy = [0u8; 16];
-        entropy.copy_from_slice(&entropy32[..16]);
-        wipe(&mut entropy32);
-
         let derived = entropy_to_words(&entropy, &mut words) == Some(WORDS);
         wipe(&mut entropy);
         if !derived {
@@ -90,9 +89,7 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
     let result = store.store(KeyType::Secp256k1Eth, &key, caller_pid, now, expires_at);
     wipe(&mut key);
     let result = match result {
-        Ok(id) if super::super::hd::keep_seed(store, id, &words[..WORDS], caller_pid, now, expires_at) => {
-            Ok(id)
-        }
+        Ok(id) if keep_seed(store, id, &words[..WORDS], caller_pid, now, expires_at) => Ok(id),
         Ok(_) => Err(StoreError::Full),
         Err(e) => Err(e),
     };
