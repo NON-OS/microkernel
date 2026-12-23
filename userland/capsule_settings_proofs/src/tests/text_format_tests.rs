@@ -55,3 +55,18 @@ fn the_longest_no_driver_line_fits_the_row() {
     assert!(b.as_str().ends_with("USB tethering"), "{}", b.as_str());
     assert!(b.as_str().len() <= CAP);
 }
+
+#[test]
+fn opening_the_wifi_page_with_no_driver_says_its_line_on_serial() {
+    let src = include_str!("../../../capsule_settings/src/settings/state/wifi/enter.rs");
+    let enter = src.find("pub fn enter_wifi(").expect("enter_wifi");
+    let refresh = src[enter..].find("refresh_wifi(state);").expect("adapters first");
+    let say = src[enter..].find("say_no_driver(state);").expect("then the line");
+    assert!(refresh < say);
+    let body = &src[src.find("fn say_no_driver(").expect("say_no_driver")..];
+    assert!(
+        body.find("if state.wifi.driver.is_some()").expect("only with no driver")
+            < body.find("no_driver(&mut b, state);").expect("the page's own words")
+    );
+    assert!(body.contains("Line::new(b\"SETTINGS\").text(b\"Wi-Fi: \")"));
+}

@@ -17,7 +17,10 @@
 use super::super::model::State;
 use super::saved::refresh_saved;
 use super::status::refresh_wifi_status;
+use crate::settings::ui::live_no_driver::no_driver;
+use crate::settings::ui::valbuf::ValBuf;
 use crate::wifi::scan_adapters;
+use nonos_app_skeleton::log_line::{say, Line};
 
 /// Re-enumerate the wireless adapters into the WiFi panel state.
 pub fn refresh_wifi(state: &mut State) {
@@ -36,4 +39,17 @@ pub fn enter_wifi(state: &mut State) {
     refresh_saved(state);
     let rows = state.wifi_network_count + state.wifi.saved_count;
     state.wifi_cursor = super::cursor::kept_in(state.wifi_cursor, rows);
+    say_no_driver(state);
+}
+
+/// With no Wi-Fi driver answering, the line the page shows for it goes to
+/// serial once each time the page opens, `[SETTINGS] Wi-Fi: No Wi-Fi
+/// hardware found` for one, so a boot check sees what this machine lacks.
+fn say_no_driver(state: &State) {
+    if state.wifi.driver.is_some() {
+        return;
+    }
+    let mut b = ValBuf::new();
+    no_driver(&mut b, state);
+    let _ = say(&Line::new(b"SETTINGS").text(b"Wi-Fi: ").text(b.as_str().as_bytes()));
 }
