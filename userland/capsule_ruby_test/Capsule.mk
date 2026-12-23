@@ -40,6 +40,8 @@ CAPSULE_PREBUILT_BIN       := $(RUBY_TEST_OUT)/bin/ruby-test
 CAPSULE_METADATA           := Ruby test suite, CRuby on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs the test suite of Ruby.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in capsules.nix: the C

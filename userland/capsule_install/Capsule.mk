@@ -29,4 +29,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_install
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.ahci0 driver.buslogic0 driver.mpt0 driver.nvme0 driver.piix_ide0 driver.pvscsi0 driver.rtsx0 driver.sdhci0 driver.storvsc0 driver.ufs0 driver.virtio_blk0 driver.virtio_blk1 driver.virtio_blk2 driver.virtio_blk3 driver.virtio_scsi0 input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Installs NONOS on a disk, step by step.
+CAPSULE_NEEDS            := compositor wm input_router disk
 include nonos-mk/capsule.mk

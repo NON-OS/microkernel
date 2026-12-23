@@ -18,4 +18,5 @@ CAPSULE_REQUIRED_CAPS    := 0x80000019
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_attest
 
 CAPSULE_IPC_PEERS        := net.anon net.dns net.nym net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Proves to others which system this machine started.
 include nonos-mk/capsule.mk

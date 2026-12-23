@@ -18,4 +18,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_socks5
 
 CAPSULE_IPC_PEERS        := app.* net.dns net.nym net.sockets policy power vfs_pool
+CAPSULE_SUMMARY          := Lets a program use the Nym mixnet through SOCKS5.
+CAPSULE_NEEDS            := net.nym
 include nonos-mk/capsule.mk

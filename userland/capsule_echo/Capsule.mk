@@ -24,4 +24,6 @@ CAPSULE_REQUIRED_CAPS      := 0x19
 CAPSULE_DEV_ONLY           := 1
 CAPSULE_IPC_PEERS          := vfs_pool
 
+CAPSULE_SUMMARY          := Prints its arguments, to test how tools start.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

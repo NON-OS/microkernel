@@ -18,4 +18,5 @@ CAPSULE_REQUIRED_CAPS    := 0x38
 CAPSULE_KERNEL_MIRROR    := src/fs/ramfs_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Files in memory, gone when the machine turns off.
 include nonos-mk/capsule.mk

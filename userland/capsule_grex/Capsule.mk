@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-grex/bin/grex
 CAPSULE_METADATA           := crates.io grex publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Writes a regular expression from examples you give.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

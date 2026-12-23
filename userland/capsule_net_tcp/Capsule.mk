@@ -18,4 +18,7 @@ CAPSULE_CARGO_FEATURES   :=
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_tcp
 
 CAPSULE_IPC_PEERS        := net.dns net.ip net.sockets power vfs_pool
+CAPSULE_SUMMARY          := TCP connections (only without net-core).
+CAPSULE_NEEDS            := net.ip
+CAPSULE_IDLE_BESIDE      := net-core
 include nonos-mk/capsule.mk

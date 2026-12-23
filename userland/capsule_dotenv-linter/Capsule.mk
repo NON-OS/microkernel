@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-dotenv-linter/bin/dotenv-linter
 CAPSULE_METADATA           := crates.io dotenv-linter publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Checks .env files for mistakes, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

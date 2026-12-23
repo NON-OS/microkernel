@@ -29,6 +29,19 @@ A program the language build already made is named by `CAPSULE_PREBUILT_BIN`, an
 
 The declarations are at [`userland/capsule_zig_test/Capsule.mk:12-38`](../../../userland/capsule_zig_test/Capsule.mk#L12-L38 "CAPSULE_DEV_ONLY"). The shared template stops the build when a required variable is missing ([`nonos-mk/capsule.mk:50-51`](../../../nonos-mk/capsule.mk#L50-L51 "CAPSULE_REQUIRED_CAPS")) and takes the ceiling as required or optional when none is given ([`nonos-mk/capsule.mk:72`](../../../nonos-mk/capsule.mk#L72 "_NONOS_CAPSULE_CAPS_CEILING")). Ports must be free: `scripts/check_capsule_ports.py` refuses a port two capsules share.
 
+Six more lines are for the person who chooses what an image carries, and `make menu` shows them. No build reads them ([`nonos-mk/capsule.mk:411-416`](../../../nonos-mk/capsule.mk#L411-L416 "CAPSULE_SUMMARY")):
+
+| Variable | What it says |
+|---|---|
+| `CAPSULE_SUMMARY` | one sentence of at most 51 characters: what a person gets from it |
+| `CAPSULE_KIND` | `app`, `tool`, `runtime` or `test`, where the group does not follow from the rest |
+| `CAPSULE_NEEDS` | the services it cannot work without; `a\|b` is either; a class such as `display`, `disk` or `nic` is any driver of it |
+| `CAPSULE_WANTS` | the services it does less without |
+| `CAPSULE_PROVIDES` | the class a driver belongs to, or a service it gives beyond its own endpoint |
+| `CAPSULE_IDLE_BESIDE` | the component beside which the kernel never starts it |
+
+A capsule without a summary, or with a need that nothing in the tree gives, fails the suite of `tools/nonos_config`.
+
 ## 2. The capability word
 
 The kernel computes the word from the verified manifest and checks every call against it. The bits a language program asks for most ([`src/capabilities/types/defs.rs:20-28`](../../../src/capabilities/types/defs.rs#L20-L28 "CoreExec")):

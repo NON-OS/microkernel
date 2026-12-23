@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-jsonxf/bin/jsonxf
 CAPSULE_METADATA           := crates.io jsonxf publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Formats JSON, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

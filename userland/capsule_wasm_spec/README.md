@@ -24,7 +24,7 @@ wasm3 writes its prompt (`wasm3> `) to stdout and its answers to stderr, and Pyt
 
 ## The suite
 
-`wasm-core-testsuite` at tag `opam-1.1.1`, as `userland/nonos_wasm/spec/run.sh` pins it for the Linux run, the checkout held to a commit and a sha256 digest over `core/` [`userland/nonos_wasm/spec/run.sh:44-46`](../nonos_wasm/spec/run.sh#L44-L46 "SPEC=opam-1.1.1"). The store carries it as one file, `/usr/share/wasm-spec/core.bundle` [`tools/nix/store.json:163`](../../tools/nix/store.json#L163 "/usr/share/wasm-spec/core.bundle"), made by `tools/nonos_wasm_spec bundle` [`userland/capsule_wasm_spec/Capsule.mk:36`](Capsule.mk#L36 "WASM_SPEC_BUNDLE :="); the flake makes the same file from the suite fetched by its hash [`tools/nix/capsules.nix:471`](../../tools/nix/capsules.nix#L471 "wasmSpecBundle = ").
+`wasm-core-testsuite` at tag `opam-1.1.1`, as `userland/nonos_wasm/spec/run.sh` pins it for the Linux run, the checkout held to a commit and a sha256 digest over `core/` [`userland/nonos_wasm/spec/run.sh:44-46`](../nonos_wasm/spec/run.sh#L44-L46 "SPEC=opam-1.1.1"). The store carries it as one file, `/usr/share/wasm-spec/core.bundle` [`tools/nix/store.json:163`](../../tools/nix/store.json#L163 "/usr/share/wasm-spec/core.bundle"), made by `tools/nonos_wasm_spec bundle` [`userland/capsule_wasm_spec/Capsule.mk:38`](Capsule.mk#L38 "WASM_SPEC_BUNDLE :="); the flake makes the same file from the suite fetched by its hash [`tools/nix/capsules.nix:471`](../../tools/nix/capsules.nix#L471 "wasmSpecBundle = ").
 
 ## Build and boot
 

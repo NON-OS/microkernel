@@ -24,4 +24,6 @@ CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor desktop_shel
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Screen, sound, network and privacy settings.
+CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

@@ -20,4 +20,7 @@ CAPSULE_IPC_PEERS        := app.* net.anon net.dns net.sockets net.socks5 net.ud
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Sets the clock from the network without net-core.
+CAPSULE_NEEDS            := net.udp
+CAPSULE_IDLE_BESIDE      := net-core
 include nonos-mk/capsule.mk

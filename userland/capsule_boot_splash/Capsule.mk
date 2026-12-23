@@ -23,4 +23,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_boot_splash
 
 CAPSULE_IPC_PEERS        := compositor desktop_shell input_router net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Shows a picture and the progress of the start.
+CAPSULE_NEEDS            := compositor
 include nonos-mk/capsule.mk

@@ -32,4 +32,6 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_stage_reaper
 # A development test: only a development seal enrolls it.
 CAPSULE_DEV_ONLY           := 1
 CAPSULE_IPC_PEERS          := installer
+CAPSULE_SUMMARY          := Checks that a half-loaded program is cleaned up.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

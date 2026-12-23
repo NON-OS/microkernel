@@ -14,4 +14,5 @@ CAPSULE_REQUIRED_CAPS    := 0x10000000018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_user_files
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Lets a program open a file only when you pick it.
 include nonos-mk/capsule.mk

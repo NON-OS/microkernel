@@ -30,4 +30,5 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nsh_attest
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets nsh.front payment policy power vfs_pool wm
+CAPSULE_SUMMARY          := Host keys of remote login, tied to the TPM.
 include nonos-mk/capsule.mk

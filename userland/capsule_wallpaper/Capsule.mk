@@ -18,4 +18,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_wallpaper
 
 CAPSULE_IPC_PEERS        := app.* compositor desktop_shell net.dns net.sockets policy power vfs_pool wallpaper_catalog
+CAPSULE_SUMMARY          := Paints the background of the desktop.
+CAPSULE_NEEDS            := compositor
 include nonos-mk/capsule.mk

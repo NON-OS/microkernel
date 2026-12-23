@@ -40,6 +40,8 @@ CAPSULE_PREBUILT_BIN       := $(GO_TEST_OUT)/bin/go-test
 CAPSULE_METADATA           := the go tool on NONOS, with compile, asm and link started by name
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Builds and runs Go programs with the go tool.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in go-test.nix: the

@@ -10,4 +10,6 @@ CAPSULE_REPLY_ENDPOINT   := reply:4919:endpoint.app.egui_proof.reply
 CAPSULE_REQUIRED_CAPS    := 0x1819
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Shows that egui programs draw and take input.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

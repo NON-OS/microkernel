@@ -40,6 +40,8 @@ CAPSULE_PREBUILT_BIN       := $(OCAML_TEST_OUT)/bin/ocaml-test
 CAPSULE_METADATA           := OCaml test suite, OCaml on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs the test suite of OCaml.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in capsules.nix: the C

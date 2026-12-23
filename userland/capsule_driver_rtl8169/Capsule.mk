@@ -24,4 +24,6 @@ CAPSULE_REQUIRED_CAPS    := 0xB8018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Realtek gigabit network ports of many PCs.
+CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

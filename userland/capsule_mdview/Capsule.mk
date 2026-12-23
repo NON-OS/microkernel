@@ -11,4 +11,6 @@ CAPSULE_REPLY_ENDPOINT   := reply:4923:endpoint.com.example.mdview.reply
 CAPSULE_REQUIRED_CAPS    := 0x1859
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Shows Markdown files.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

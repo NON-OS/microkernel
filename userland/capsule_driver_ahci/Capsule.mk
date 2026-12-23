@@ -22,4 +22,6 @@ CAPSULE_REQUIRED_CAPS    := 0xf8018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Reads and writes SATA disks.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

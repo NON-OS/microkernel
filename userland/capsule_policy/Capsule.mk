@@ -28,4 +28,5 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_policy
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets power vfs_pool wm
+CAPSULE_SUMMARY          := Keeps your settings and what each program may do.
 include nonos-mk/capsule.mk

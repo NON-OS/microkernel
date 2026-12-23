@@ -41,6 +41,8 @@ CAPSULE_PREBUILT_BIN       := $(RUSTC_TEST_OUT)/bin/rustc-test
 CAPSULE_METADATA           := rustc and cargo on NONOS, hello world and ripgrep built and run
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Builds and runs Rust programs with rustc and cargo.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in capsules.nix: the C

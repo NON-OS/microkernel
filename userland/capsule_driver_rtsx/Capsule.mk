@@ -21,6 +21,8 @@ CAPSULE_REQUIRED_CAPS    := 0xB8018
 # laptop's reader is debugged from the "rtsx:" lines alone.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
+CAPSULE_SUMMARY          := SD cards in Realtek readers of laptops.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk
 # Half done (README): no owner certificate, no kernel embed, no spawn.
 CAPSULE_NOT_IN_IMAGE     := 1

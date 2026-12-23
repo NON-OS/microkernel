@@ -20,4 +20,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_ip
 CAPSULE_IPC_PEERS        := app.* net.dhcp.client net.dns net.l2 net.sockets net.tcp net.udp policy power vfs_pool
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
+CAPSULE_SUMMARY          := Sends IPv4 packets (only without net-core).
+CAPSULE_NEEDS            := net.l2
+CAPSULE_IDLE_BESIDE      := net-core
 include nonos-mk/capsule.mk

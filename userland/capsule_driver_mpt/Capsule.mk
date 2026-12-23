@@ -27,4 +27,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/mpt_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Disks on LSI Fusion-MPT cards, as in VMware.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

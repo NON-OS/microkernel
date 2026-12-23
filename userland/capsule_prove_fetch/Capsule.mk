@@ -32,4 +32,6 @@ CAPSULE_IPC_PEERS        := app.* crypto_pool market.index net.anon net.dns net.
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Sends and gets proofs over Nym or Tor.
+CAPSULE_NEEDS            := net.sockets net.anon|net.socks5
 include nonos-mk/capsule.mk

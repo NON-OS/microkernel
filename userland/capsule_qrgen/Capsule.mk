@@ -11,4 +11,6 @@ CAPSULE_REPLY_ENDPOINT   := reply:4925:endpoint.com.example.qrgen.reply
 CAPSULE_REQUIRED_CAPS    := 0x1819
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Draws a QR code, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

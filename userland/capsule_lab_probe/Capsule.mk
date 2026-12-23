@@ -20,4 +20,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_lab_probe
 CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := net.dns net.raw net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Checks that raw sockets work on a lab network.
+CAPSULE_NEEDS            := net.raw
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

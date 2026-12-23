@@ -42,6 +42,8 @@ CAPSULE_PREBUILT_BIN       := $(LIBC_TEST_OUT)/bin/libc-test
 CAPSULE_METADATA           := libc-test conformance suite, NONOS C library
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Runs the tests of the C library.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix. The suite

@@ -24,4 +24,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_acpi
 CAPSULE_CARGO_FEATURES   := release-power-only
 
 CAPSULE_IPC_PEERS        := desktop_shell driver.gpio0 driver.i2c_hid0 driver.i2c_pci0 driver.ps2_kbd0 driver.spi_hid0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Battery, buttons, lid and other firmware events.
 include nonos-mk/capsule.mk

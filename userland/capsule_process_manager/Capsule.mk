@@ -17,4 +17,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_process_manager
 
 CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell entropy_pool input_router keyring login net.core net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Shows what is running and lets you stop it.
+CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

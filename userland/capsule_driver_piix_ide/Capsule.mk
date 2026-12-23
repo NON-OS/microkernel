@@ -25,4 +25,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/piix_ide_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := IDE disks of older PCs and virtual machines.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

@@ -39,6 +39,8 @@ CAPSULE_PREBUILT_BIN       := $(GO_STD_OUT)/bin/go-std
 CAPSULE_METADATA           := Go standard library tests, GOOS=nonos
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs the tests of the Go standard library.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in capsules.nix: the

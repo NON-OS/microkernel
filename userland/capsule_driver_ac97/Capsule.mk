@@ -22,4 +22,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/ac97_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Sound on older PCs and on VirtualBox.
+CAPSULE_PROVIDES         := sound
 include nonos-mk/capsule.mk

@@ -21,4 +21,6 @@ CAPSULE_REQUIRED_CAPS    := 0x139018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := compositor net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := The screen of a VMware virtual machine.
+CAPSULE_PROVIDES         := display
 include nonos-mk/capsule.mk

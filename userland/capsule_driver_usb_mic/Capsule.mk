@@ -22,4 +22,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/usb_mic_capsule
 
 CAPSULE_IPC_PEERS        := compositor driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := USB microphones, and those of headsets and webcams.
+CAPSULE_NEEDS            := usb-host compositor
 include nonos-mk/capsule.mk

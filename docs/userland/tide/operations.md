@@ -9,7 +9,7 @@ figure carries the commit, the machine and the command that produced it.
 |---|---|
 | The engine and its tests on a host | `cargo test --release` in `userland/tide_engine_proofs` ([`tide_engine_proofs/README.md:31`](../../../userland/tide_engine_proofs/README.md#L31 "cargo")) |
 | The host bench programs | `cargo build --release` in `userland/tide_bench` ([`tide_bench/Cargo.toml:36`](../../../userland/tide_bench/Cargo.toml#L36 "tide-run")) |
-| The capsule | `nonos-mk/capsule.mk` for `x86_64-nonos-user` and `aarch64-nonos-user` ([`capsule_tide/Capsule.mk:39`](../../../userland/capsule_tide/Capsule.mk#L39 "capsule.mk"), [`nonos-mk/capsule.mk:74`](../../../nonos-mk/capsule.mk#L74 "aarch64-nonos-user")) |
+| The capsule | `nonos-mk/capsule.mk` for `x86_64-nonos-user` and `aarch64-nonos-user` ([`capsule_tide/Capsule.mk:40`](../../../userland/capsule_tide/Capsule.mk#L40 "capsule.mk"), [`nonos-mk/capsule.mk:74`](../../../nonos-mk/capsule.mk#L74 "aarch64-nonos-user")) |
 
 The engine is `no_std`; the proofs and the bench run it under `std` with
 host threads, and the capsule with its own crew

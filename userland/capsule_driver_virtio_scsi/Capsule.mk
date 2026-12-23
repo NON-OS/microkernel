@@ -25,4 +25,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_scsi_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := SCSI disks of a QEMU or KVM virtual machine.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

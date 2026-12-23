@@ -41,6 +41,8 @@ CAPSULE_PREBUILT_BIN       := $(CC_TEST_OUT)/bin/cc-test
 CAPSULE_METADATA           := clang and ld.lld on NONOS, hello world and SQLite built and run
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Builds and runs hello world and SQLite with clang.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in capsules.nix: the C

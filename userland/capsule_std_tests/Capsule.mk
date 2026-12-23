@@ -33,4 +33,6 @@ CAPSULE_TEST_HARNESS       := 1
 CAPSULE_DEV_ONLY           := 1
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Runs the tests of the Rust standard library.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

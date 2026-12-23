@@ -21,4 +21,5 @@ CAPSULE_REQUIRED_CAPS    := 0x800059
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_installer
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router market.index net.dns net.sockets nox_probe nox_settle payment policy power vfs_pool wm
+CAPSULE_SUMMARY          := Checks a program and installs it for the Store.
 include nonos-mk/capsule.mk

@@ -30,4 +30,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/mt7921_capsule
 
 CAPSULE_IPC_PEERS        := net.core net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := MediaTek MT7921 and MT7922 Wi-Fi cards.
+CAPSULE_PROVIDES         := nic wifi
 include nonos-mk/capsule.mk

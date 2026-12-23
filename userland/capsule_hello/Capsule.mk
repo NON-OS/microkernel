@@ -15,4 +15,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_hello
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := The example window of the programming guide.
+CAPSULE_NEEDS            := compositor wm input_router
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

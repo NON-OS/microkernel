@@ -18,4 +18,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_driver_i2c_hid
 
 CAPSULE_IPC_PEERS        := driver.i2c_pci0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Laptop touchpads and touchscreens on the I2C bus.
+CAPSULE_NEEDS            := driver.i2c_pci0
+CAPSULE_PROVIDES         := pointer
 include nonos-mk/capsule.mk

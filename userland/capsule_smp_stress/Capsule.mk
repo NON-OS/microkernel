@@ -18,4 +18,6 @@ CAPSULE_REQUIRED_CAPS      := 0x19
 # Debug (0x100), for the copy of each line on the serial log.
 CAPSULE_OPTIONAL_CAPS      := 0x100
 
+CAPSULE_SUMMARY          := Loads every CPU at once to test the scheduler.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
