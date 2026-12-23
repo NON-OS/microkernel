@@ -25,7 +25,7 @@
 pub(super) const BUS_MASTER: u16 = 1 << 2;
 pub(super) const CLASS_DISPLAY: u8 = 0x03;
 
-pub(super) const fn boot_command(found: u16, class: u8) -> u16 {
+pub(crate) const fn boot_command(found: u16, class: u8) -> u16 {
     if class == CLASS_DISPLAY {
         found
     } else {

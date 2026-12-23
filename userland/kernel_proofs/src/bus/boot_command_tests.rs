@@ -41,3 +41,24 @@ fn a_display_keeps_what_firmware_left() {
     assert_eq!(boot_command(0x0007, 0x02), 0x0003, "a NIC firmware left mastering");
     assert_eq!(boot_command(0, 0x02), 0, "no decoder turned on here");
 }
+
+fn code(rel: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src").join(rel);
+    let text = std::fs::read_to_string(path).unwrap();
+    text.lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .flat_map(|l| l.chars())
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// An endpoint behind a VMD, a segment past 0 the boot pass never walks,
+/// is put to the same rule as it is found, before the broker lists it.
+#[test]
+fn every_endpoint_behind_a_vmd_is_put_to_the_rule() {
+    let walk = code("drivers/pci/vmd/enumerate.rs");
+    assert!(walk
+        .contains("ifletSome(dev)=probe(address){stop_master(&dev);child(&dev);out.push(dev);}"));
+    assert!(walk
+        .contains("cfg.update_command(|c|crate::bus::pci::boot_command(c,dev.class_code.class))"));
+}

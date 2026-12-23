@@ -38,7 +38,7 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 | `find_devices` | [`src/bus/pci/find.rs:24`](../../src/bus/pci/find.rs#L24 "find_devices") | Every scanned device of a class and subclass. |
 | `enumerate_devices` | [`src/bus/pci/find.rs:38`](../../src/bus/pci/find.rs#L38 "enumerate_devices") | Every scanned device as a `PciDeviceExt`. |
 | `struct PciDevice` | [`src/bus/pci/types.rs:58`](../../src/bus/pci/types.rs#L58 "PciDevice") | One scanned function: address, ids, class, BARs. |
-| `assign_unassigned` / `set_windows` | [`src/bus/pci/mod.rs:32`](../../src/bus/pci/mod.rs#L32 "assign_unassigned") | Give BARs the firmware left empty an address inside the bridge windows. |
+| `assign_unassigned` / `set_windows` | [`src/bus/pci/mod.rs:33`](../../src/bus/pci/mod.rs#L33 "assign_unassigned") | Give BARs the firmware left empty an address inside the bridge windows. |
 
 ## drivers
 

@@ -29,6 +29,7 @@ mod types;
 
 #[cfg(target_arch = "x86_64")]
 pub use aer::report_aer;
+pub(crate) use assign::boot_command::boot_command;
 pub use assign::{assign_unassigned, set_windows};
 pub use config::*;
 pub use find::*;

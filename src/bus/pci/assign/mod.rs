@@ -19,7 +19,7 @@
 //! the `assign_unassigned` pass.
 
 mod access;
-mod boot_command;
+pub(crate) mod boot_command;
 mod carve;
 mod clear;
 pub(crate) mod command_rule;
