@@ -1,0 +1,110 @@
+[
+ {
+  "name": "wifi-beacon-short-taken",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "    if frame.len() < MAC_HEADER_LEN + FIXED_FIELDS_LEN {\n        return None;\n    }\n    let fc = u16::from_le_bytes([frame[0], frame[1]]);\n    if fc_type(fc) != TYPE_MGMT\n",
+  "new": "    if frame.len() < MAC_HEADER_LEN + FIXED_FIELDS_LEN - 1 {\n        return None;\n    }\n    let fc = u16::from_le_bytes([frame[0], frame[1]]);\n    if fc_type(fc) != TYPE_MGMT\n",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-type-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "    if fc_type(fc) != TYPE_MGMT\n        || (fc_subtype",
+  "new": "    if false\n        || (fc_subtype",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-probe-resp-refused",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "&& fc_subtype(fc) != SUBTYPE_PROBE_RESP)",
+  "new": ")",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-any-subtype",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "(fc_subtype(fc) != SUBTYPE_BEACON && fc_subtype(fc) != SUBTYPE_PROBE_RESP)",
+  "new": "false",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-bssid-from-addr2",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "bssid.copy_from_slice(&frame[16..22]);",
+  "new": "bssid.copy_from_slice(&frame[10..16]);",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-capability-offset",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "[frame[fixed + 10], frame[fixed + 11]]",
+  "new": "[frame[fixed + 8], frame[fixed + 9]]",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-capability-big-endian",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "u16::from_le_bytes([frame[fixed + 10], frame[fixed + 11]])",
+  "new": "u16::from_be_bytes([frame[fixed + 10], frame[fixed + 11]])",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-ssid-33",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "s.len() <= SSID_LEN_MAX",
+  "new": "s.len() <= SSID_LEN_MAX + 1",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-ssid-optional",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "let ssid = find_ie(tags, IE_SSID).filter(|s| s.len() <= SSID_LEN_MAX)?;",
+  "new": "let ssid = find_ie(tags, IE_SSID).filter(|s| s.len() <= SSID_LEN_MAX).unwrap_or(&[]);",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-channel-empty-ds",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "Some(ds) if !ds.is_empty() => ds[0],",
+  "new": "Some(ds) => ds.first().copied().unwrap_or(1),",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-channel-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "Some(ds) if !ds.is_empty() => ds[0],",
+  "new": "Some(_) => 0,",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-beacon-rsn-never",
+  "file": "userland/nonos_wifi_core/src/dot11/parse/parse_beacon.rs",
+  "old": "let rsn = find_ie(tags, IE_RSN).is_some();",
+  "new": "let rsn = false;",
+  "test": "sweep::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
