@@ -48,6 +48,8 @@ pub mod iommu_units;
 pub mod iommu_window;
 #[path = "iova_space/mod.rs"]
 pub mod iova_space;
+#[path = "kill_rule/mod.rs"]
+pub mod kill_rule;
 #[path = "layout_slots/mod.rs"]
 pub mod layout_slots;
 #[path = "mmio_window/mod.rs"]

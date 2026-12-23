@@ -65,6 +65,7 @@ pub mod irq;
 pub mod job;
 pub mod job_decide;
 pub mod kill;
+mod kill_rule;
 pub mod local_consent;
 mod local_image;
 pub mod local_sign;

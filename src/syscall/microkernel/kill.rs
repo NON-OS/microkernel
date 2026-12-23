@@ -19,6 +19,7 @@
 //! `ProcessControl` or `Admin`.
 
 use super::errnos::{ERRNO_INVAL, ERRNO_PERM};
+use super::kill_rule::{may_kill, KillAsk};
 use super::narrow::u32_arg;
 use crate::capabilities::Capability;
 use crate::process::signal::{SIGINT, SIGKILL, SIGTERM};
@@ -37,7 +38,8 @@ pub fn sys_kill(pid: u64, sig: u64) -> i64 {
     let caller = current_pid().unwrap_or(0);
     // Baseline: a process may kill its own children. Beyond that, killing an
     // unrelated pid needs the ProcessControl capability, held only by the
-    // process manager, so a compromised app cannot terminate other capsules.
+    // process manager, so a compromised app cannot terminate other capsules;
+    // and a core service needs Admin (kill_rule.rs).
     let process = crate::process::current_process_id().unwrap_or(0);
     let is_parent = process != 0 && get_parent_pid(target) == Some(process);
     /*
@@ -47,14 +49,23 @@ pub fn sys_kill(pid: u64, sig: u64) -> i64 {
      * ran on with no one to answer their calls.
      */
     let supervises = caller != 0 && crate::process::foreign::supervisor_of(target) == Some(caller);
-    let controls = caller != 0
-        && with_process(caller, |pcb| {
-            pcb.caps_bits.load(core::sync::atomic::Ordering::Relaxed)
-                & (Capability::ProcessControl.bit() | Capability::Admin.bit())
-                != 0
-        })
-        .unwrap_or(false);
-    if !is_parent && !supervises && !controls {
+    let held = |cap: Capability| {
+        caller != 0
+            && with_process(caller, |pcb| {
+                pcb.caps_bits.load(core::sync::atomic::Ordering::Relaxed) & cap.bit() != 0
+            })
+            .unwrap_or(false)
+    };
+    // A core service is ended by Admin alone (kill_rule.rs).
+    let group = crate::hardware::broker::holder_of(target);
+    let ask = KillAsk {
+        parent: is_parent,
+        supervises,
+        control: held(Capability::ProcessControl),
+        admin: held(Capability::Admin),
+        core: crate::services::registry::owns_core_service(group),
+    };
+    if !may_kill(ask) {
         return ERRNO_PERM;
     }
     if !pid_alive(target) {
