@@ -35,7 +35,7 @@ pub use super::dmar_tables::dmar_units::{
 };
 pub use super::hmat_load::{hmat_value, parse_hmat};
 pub use super::hpet::parse_hpet;
-pub use super::ivhd_alias_store::{amd_iommu_aliased, amd_iommu_special};
+pub use super::ivhd_alias_store::{amd_iommu_aliased, amd_iommu_arriving_as, amd_iommu_special};
 pub use super::ivhd_special_table::amd_ioapic_requester;
 pub use super::ivmd_table::amd_reserved_for;
 pub use super::ivrs::{amd_iommu_bases, amd_iommu_spans, parse_ivrs};

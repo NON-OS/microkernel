@@ -72,3 +72,10 @@ pub fn aliased(list: &[Alias], id: u16) -> bool {
     let alone = Alias { first: id, last: id, alias: id };
     list.iter().any(|a| ((a.first <= id && id <= a.last) || a.alias == id) && *a != alone)
 }
+
+/// Whether any requester id other than `id` arrives as `id` and is `hit`:
+/// what a domain given to `id` would also take that id's DMA from.
+pub fn arriving_as(list: &[Alias], id: u16, hit: impl Fn(u16) -> bool) -> bool {
+    let from = |a: &Alias| (a.first..=a.last).filter(move |&s| s != id);
+    list.iter().filter(|a| a.alias == id).flat_map(from).any(hit)
+}
