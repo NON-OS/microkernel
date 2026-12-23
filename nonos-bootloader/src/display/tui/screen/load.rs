@@ -15,14 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The loading screen and a refusal, on the monolith seen straight on. The
-//! mark on the slab lights as the steps are done, by the share of them that
-//! are, passed or left out: its ring clockwise from the top, its slash along
-//! its length from the foot. The ledger stands under it: a line for each
-//! check the loader reached, what it found, its measured time, and a square
-//! that fills once it has passed. As the kernel takes over the mark is whole,
-//! and the line at the foot counts in amber what was not checked. A refusal
-//! stops the light where the checks stopped and turns it amber, with the
-//! reason and the remedy at the left.
+//! mark on the slab lights by the share of the checks that have passed: its
+//! ring clockwise from the top, its slash along its length from the foot. The
+//! ledger stands under it: a line for each check the loader reached, what it
+//! found, its measured time, and a square that fills once it has passed. As
+//! the kernel takes over the mark is whole, and the line at the foot counts in
+//! amber what was not checked. A refusal stops the light where the checks
+//! stopped and turns it amber, with the reason and the remedy at the left.
 
 use super::super::canvas::{Canvas, Paint};
 use super::super::face::{mark, Face, Type};
@@ -116,7 +115,7 @@ pub fn glow(p: Point, centre: Point, (foot, head, half): (Point, Point, f32), sh
 fn light(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, rgb: u32) {
     let cv = cover(s);
     let (at, centre) = (cv.at(TILE.0 .0, TILE.0 .1), cv.at(CENTRE.0, CENTRE.1));
-    let share = v.finished() as f32 / v.checks.len().max(1) as f32;
+    let share = v.lit() as f32 / v.checks.len().max(1) as f32;
     let slash = slash(s);
     mark(c, at, TILE.1 * cv.scale, s.paint(rgb, 1000), |p| glow(p, centre, slash, share));
 }

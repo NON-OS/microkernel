@@ -664,7 +664,7 @@ fn nothing_is_lit_before_its_check_has_passed() {
     assert!(before > 30_000, "the whole mark is lit once every check has passed");
 }
 
-/// The mark counts the steps done, so it is whole as the kernel takes over.
+/// The mark lights for what passed, and is whole as the kernel takes over.
 /// What was left out is told by the dashes and in amber at the foot.
 #[test]
 fn the_mark_is_whole_as_the_kernel_takes_over() {
