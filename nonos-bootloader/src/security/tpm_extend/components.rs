@@ -17,7 +17,7 @@
 use uefi::prelude::*;
 
 use super::pcr::extend_pcr_measurement;
-use crate::log::logger::log_debug;
+use crate::log::logger::log_warn;
 use crate::security::tpm_types::{PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL};
 
 pub fn measure_boot_components(
@@ -28,15 +28,15 @@ pub fn measure_boot_components(
 ) -> bool {
     let mut ok = true;
     if !extend_pcr_measurement(st, PCR_BOOTLOADER, bl) {
-        log_debug("security", "bootloader not extended");
+        log_warn("security", "bootloader not extended");
         ok = false;
     }
     if !extend_pcr_measurement(st, PCR_KERNEL, kern) {
-        log_debug("security", "kernel not extended");
+        log_warn("security", "kernel not extended");
         ok = false;
     }
     if !extend_pcr_measurement(st, PCR_CAPSULE, caps) {
-        log_debug("security", "capsule not extended");
+        log_warn("security", "capsule not extended");
         ok = false;
     }
     ok

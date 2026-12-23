@@ -38,7 +38,7 @@ mod settings;
 mod settings_lock;
 mod settings_mac;
 mod settings_mark;
-mod submit;
+pub(super) mod submit;
 mod wire;
 
 pub use approvals::Approvals;

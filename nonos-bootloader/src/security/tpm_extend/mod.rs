@@ -19,6 +19,7 @@ mod components;
 mod pcr;
 mod present;
 mod tcg2;
+mod wait;
 
 pub use components::measure_boot_components;
 pub use pcr::extend_pcr_measurement;

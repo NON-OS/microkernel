@@ -89,6 +89,8 @@ mod serial_wait_tests;
 #[cfg(test)]
 mod setup_tests;
 #[cfg(test)]
+mod tpm_later_tests;
+#[cfg(test)]
 mod tui_tests;
 
 #[cfg(kani)]

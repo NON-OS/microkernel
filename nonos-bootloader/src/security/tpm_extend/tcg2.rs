@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use uefi::table::boot::{OpenProtocolAttributes, OpenProtocolParams, SearchType};
+use uefi::table::boot::{BootServices, OpenProtocolAttributes, OpenProtocolParams, SearchType};
 use uefi::Identify;
 
+use super::wait::wait;
+use crate::security::tpm_nv::submit::persist;
 use crate::security::tpm_types::{Tcg2Event, Tcg2EventHeader, Tcg2Protocol, EV_POST_CODE};
 
+/// Extend `pcr_index` and log it. Sent once: a call that failed may have extended it.
 pub fn extend_pcr_via_tcg2(
-    bs: &uefi::table::boot::BootServices,
+    bs: &BootServices,
     pcr_index: u32,
     digest: &[u8; 32],
 ) -> Result<(), &'static str> {
@@ -71,17 +74,21 @@ pub fn extend_pcr_via_tcg2(
     }
 }
 
+/// Run `cmd`, waiting for a TPM that answers it is not ready (submit.rs).
 pub fn submit_tpm_command(
-    bs: &uefi::table::boot::BootServices,
+    bs: &BootServices,
     cmd: &[u8],
     response: &mut [u8],
 ) -> Result<usize, &'static str> {
+    persist(cmd, response, |c, r| submit_once(bs, c, r), |ms| wait(bs, ms))
+}
+
+fn submit_once(bs: &BootServices, cmd: &[u8], response: &mut [u8]) -> Result<usize, &'static str> {
     let handles = bs
         .locate_handle_buffer(SearchType::ByProtocol(&Tcg2Protocol::GUID))
         .map_err(|_| "no TCG2 handle")?;
     let handle = *handles.first().ok_or("no TCG2 protocol")?;
-    // OVMF keeps the TCG2 protocol open BY_DRIVER, so an exclusive open is
-    // denied. GetProtocol borrows the interface without disturbing that owner.
+    // OVMF keeps the TCG2 protocol open BY_DRIVER: an exclusive open is denied.
     // SAFETY: GetProtocol borrows the interface of the TCG2 of the firmware
     // handle, which stays installed while boot services run: the loader
     // starts and disconnects no driver, and the scoped protocol is dropped
