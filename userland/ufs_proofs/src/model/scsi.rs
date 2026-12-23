@@ -21,7 +21,7 @@
 //! the host the wrong PRDT or direction is caught.
 
 use super::mem::{be32, write};
-use super::rsp::{command, sense};
+use super::rsp::{command, sense, short};
 use super::sim::Model;
 use crate::ufs::scsi::codes::*;
 
@@ -48,6 +48,9 @@ impl Model {
         }
         if self.mute.get() == Some(u[16]) {
             return Some(command(GOOD, &[]));
+        }
+        if self.short.get() == Some(u[16]) {
+            return Some(short(expected as u32));
         }
         let r = if u[2] == WLUN_REPORT_LUNS {
             self.report_luns(data)

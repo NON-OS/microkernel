@@ -63,5 +63,6 @@ fn describe(l: &mut Line, e: UfsError) {
         UfsError::BlockSize(n) => l.s(b"block size ").dec(n as u64),
         UfsError::Capacity(n) => l.s(b"capacity of ").dec(n).s(b" blocks"),
         UfsError::Bounce => l.s(b"transfer larger than the data region"),
+        UfsError::Short(left) => l.s(b"transfer short by ").dec(left as u64).s(b" bytes"),
     };
 }
