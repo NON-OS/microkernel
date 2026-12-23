@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-ntp-decide-sync-skipped",
+  "file": "userland/capsule_net_ntp/src/decide.rs",
+  "old": "        None => Step::Sync,",
+  "new": "        None => Step::Skip { why: \"\", log: false },",
+  "test": "",
+  "crate": "userland/route_link_proofs"
+ },
+ {
+  "name": "net-ntp-decide-log-always",
+  "file": "userland/capsule_net_ntp/src/decide.rs",
+  "old": "log: said != Some(why) }",
+  "new": "log: true }",
+  "test": "",
+  "crate": "userland/route_link_proofs"
+ },
+ {
+  "name": "net-ntp-decide-log-never",
+  "file": "userland/capsule_net_ntp/src/decide.rs",
+  "old": "log: said != Some(why) }",
+  "new": "log: false }",
+  "test": "",
+  "crate": "userland/route_link_proofs"
+ },
+ {
+  "name": "net-ntp-decide-log-any-said",
+  "file": "userland/capsule_net_ntp/src/decide.rs",
+  "old": "log: said != Some(why) }",
+  "new": "log: said.is_none() }",
+  "test": "",
+  "crate": "userland/route_link_proofs"
+ },
+ {
+  "name": "net-ntp-decide-line-no-why",
+  "file": "userland/capsule_net_ntp/src/decide.rs",
+  "old": "time sync skipped: {why};",
+  "new": "time sync skipped;",
+  "test": "",
+  "crate": "userland/route_link_proofs"
+ }
+]
