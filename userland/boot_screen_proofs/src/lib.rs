@@ -14,8 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The words of the loader screens on the host: the refusal tables and the
-//! release name are the real sources, mounted by #[path] at the module paths
-//! their files name (crate::display).
+//! The loader screens drawn on the host through the loader paint
+//! code. The display stack (fx, ink, text, version), the boot menu and the
+//! refusal card are the real sources, mounted by #[path] at the module paths
+//! their files name (crate::display, crate::bootmenu, crate::security, ...).
+//! Only the framebuffer is local: `screen` points the GOP state at a host
+//! buffer, so every pixel the loader writes lands in a picture a test reads.
 
+extern crate alloc;
+
+pub mod arch;
+pub mod bootmenu;
 pub mod display;
+pub mod handoff;
+pub mod loader;
+pub mod menu;
+pub mod screen;
+pub mod security;

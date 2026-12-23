@@ -14,11 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The words the loader shows: the files of the loader itself.
+//! The display code of the loader: the drawing, the scenes and the checks as
+//! they are, over a framebuffer and a console of the host.
 
 #[path = "display_boot.rs"]
 pub mod boot;
+#[path = "../../../nonos-bootloader/src/display/constants/stages.rs"]
+pub mod constants;
+#[allow(dead_code)]
+#[path = "gop.rs"]
+pub mod gop;
+#[path = "../../../nonos-bootloader/src/display/look.rs"]
+pub mod look;
+#[path = "../../../nonos-bootloader/src/display/scenes.rs"]
+pub mod scenes;
+#[path = "term.rs"]
+pub mod term;
 #[path = "../../../nonos-bootloader/src/display/text.rs"]
 pub mod text;
+#[path = "../../../nonos-bootloader/src/display/tui/mod.rs"]
+pub mod tui;
 #[path = "../../../nonos-bootloader/src/display/version.rs"]
 pub mod version;
