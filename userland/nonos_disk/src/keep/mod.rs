@@ -37,6 +37,7 @@ mod volume;
 mod why;
 
 pub(crate) use fit::volume_for;
+pub(crate) use places::placed;
 pub(crate) use table::read_table;
 
 pub use classify::{Installed, Keep};
