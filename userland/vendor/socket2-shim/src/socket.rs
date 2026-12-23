@@ -15,6 +15,7 @@ use crate::sk::{self, BLOCKING_MS, BODY, KIND_DGRAM, KIND_STREAM};
 use crate::{status, Domain, Protocol, SockAddr, Type};
 
 mod ephemeral;
+mod peer;
 
 fn handle_of(fd: RawFd) -> io::Result<u32> {
     std::os::fd::nonos_socket_handle(fd)
@@ -111,16 +112,13 @@ impl Socket {
         sk::call(sk::OP_CONNECT, &body, 0, ms).map(drop)
     }
 
-    /// The peer's address is not reported by net.sockets, so it comes back
-    /// empty (`as_socket()` is `None`).
-    /// net.sockets answers an accept with no connection waiting at once with
-    /// `NO_TRANSPORT` (6), so a blocking accept waits and asks again and a
-    /// nonblocking one answers `WouldBlock`.
+    /// Nothing waiting is answered `NO_TRANSPORT` (6): a blocking accept waits and asks again,
+    /// a nonblocking one answers `WouldBlock`. The peer is the one the answer names (peer.rs).
     pub fn accept(&self) -> io::Result<(Socket, SockAddr)> {
         let handle = handle_of(self.as_raw_fd())?;
         let mut nap = 1u64;
         let rx = loop {
-            match sk::call_status(sk::OP_ACCEPT, &handle.to_le_bytes(), 8, BLOCKING_MS)? {
+            match sk::call_status(sk::OP_ACCEPT, &handle.to_le_bytes(), 10, BLOCKING_MS)? {
                 Ok(rx) => break rx,
                 Err(6) if self.nonblocking.load(Relaxed) => {
                     return Err(io::Error::new(io::ErrorKind::WouldBlock, "no connection waiting"));
@@ -134,7 +132,8 @@ impl Socket {
         };
         let fd = std::os::fd::nonos_register_socket(sk::u32_at(&rx, BODY))?;
         // SAFETY: the table just installed `fd` for the accepted handle.
-        Ok((unsafe { Socket::from_raw_fd(fd) }, SockAddr::unknown()))
+        let socket = unsafe { Socket::from_raw_fd(fd) };
+        Ok((socket, peer::accepted_peer(&rx, BODY).map_or_else(SockAddr::unknown, SockAddr::from)))
     }
 
     pub fn set_nonblocking(&self, nonblocking: bool) -> io::Result<()> {
