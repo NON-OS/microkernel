@@ -49,3 +49,20 @@ fn the_dispatcher_asks_the_gate_before_any_op_is_served() {
     let served = src.find("match req.op");
     assert!(gate.is_some() && gate < served, "the gate comes first in dispatch");
 }
+
+#[test]
+fn a_finished_backup_its_owner_left_is_dropped_before_the_next_request() {
+    const SLOT: &str = include_str!("../../capsule_keyring/src/backup/slot.rs");
+    let body = |name: &str| {
+        let at = SLOT.find(&format!("pub fn {name}(")).expect(name);
+        &SLOT[at..at + SLOT[at..].find("\n}\n").expect("its end")]
+    };
+    for name in ["start", "poll"] {
+        let f = body(name);
+        let (reap, rest) = (f.find("reap();"), f.find("SLOT.state"));
+        assert!(matches!((reap, rest), (Some(r), Some(s)) if r < s), "{name} reaps first");
+    }
+    let reap = &SLOT[SLOT.find("fn reap()").expect("reap")..];
+    assert!(reap.contains("left(finished, mk_uptime_ms(), mk_pid_alive(owner))"));
+    assert!(reap.contains("crate::wipe::wipe(&mut file);"), "the file is wiped as it goes");
+}
