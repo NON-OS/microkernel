@@ -19,18 +19,15 @@
 //! tree is copied whole into pool tables, the direct map's 1 GiB leaves
 //! as 2 MiB leaves (table_copy.rs), the root loaded with every translation
 //! dropped, and each old table wiped and freed, a pool one to the pool.
+//! Every pool block is read-only in the copy before it is loaded.
 //! A copy short of a table gives its frames back and the boot stops.
 
 use super::table_copy::{copy, Tables};
+use super::table_pool::slot;
 use crate::memory::addr::PhysAddr;
 use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 
 struct Live;
-
-/// Entry `i` of the table at `pa`, through the direct map.
-fn slot(pa: u64, i: usize) -> Option<*mut u64> {
-    (pa < DIRECTMAP_SIZE && i < 512).then(|| (DIRECTMAP_BASE + pa + i as u64 * 8) as *mut u64)
-}
 
 impl Tables for Live {
     fn entry(&self, table: u64, i: usize) -> Option<u64> {
@@ -66,8 +63,13 @@ pub unsafe fn adopt(old: u64) -> Option<u64> {
             return None;
         }
     };
+    if !super::table_pool::guard_all(c.root) {
+        c.fresh.into_iter().for_each(|f| super::table_frames::give(PhysAddr::new(f)));
+        return None;
+    }
     // SAFETY: the copy maps every address as the running tree does.
     unsafe { crate::arch::x86_64::paging::adopt_root(c.root) };
+    super::table_pool::start_guarding();
     for &f in &c.old {
         let Some(p) = slot(f, 0) else { continue };
         // SAFETY: no CPU walks the old tree since the load above.
