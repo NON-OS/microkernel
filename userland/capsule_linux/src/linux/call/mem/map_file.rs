@@ -19,7 +19,7 @@
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
-use super::map_exec::proven;
+use super::map_exec::{proven, refused};
 use super::map_fill::{fill_from, fill_read};
 use super::map_req::MapReq;
 use super::prot::PROT_EXEC;
@@ -33,15 +33,20 @@ pub fn file(guest: &mut Guest, req: &MapReq, at: u64, span: u64) -> u64 {
      * holds and did not ask to keep.
      */
     let proved = (req.prot & PROT_EXEC != 0).then(|| proven(guest, req.fd));
-    if let Some(None) = proved {
-        return errno::fail(errno::EPERM);
+    if let Some(Err(why)) = &proved {
+        return refused(guest, req.fd, why);
     }
-    if !req.make_room(guest, at, span) || guest.map(at, span, true, false) < 0 {
+    /*
+     * Pages to be run are never the guest's to write, not even while they are
+     * filled: another of its threads runs beside this call, and what it wrote
+     * there after the proof would be run. The copy goes in by the kernel.
+     */
+    if !req.make_room(guest, at, span) || guest.map(at, span, proved.is_none(), false) < 0 {
         return errno::fail(errno::ENOMEM);
     }
     /* Linux reloads a file's bytes after MADV_DONTNEED; this capsule cannot. */
     guest.mark_kept(at, span);
-    if let Some(Some(bytes)) = proved {
+    if let Some(Ok(bytes)) = proved {
         if fill_from(guest, &bytes, req, at) < 0 {
             return errno::fail(errno::EACCES);
         }

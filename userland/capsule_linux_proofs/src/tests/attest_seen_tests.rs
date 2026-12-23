@@ -18,10 +18,10 @@
 //! very bytes it was given and nothing else, and every family starts with no
 //! answers: each guest family's seal still records what its guests ran under.
 
-#[path = "../../../capsule_linux/src/linux/attest_seen_key.rs"]
-mod seen_key;
 #[path = "../../../capsule_linux/src/linux/attest_seen_rule.rs"]
 mod rule;
+#[path = "../../../capsule_linux/src/linux/attest_seen_key.rs"]
+mod seen_key;
 
 use rule::{Seen, MAX_SEEN};
 use seen_key::key;
@@ -126,13 +126,13 @@ fn an_exec_mapping_is_filled_from_the_bytes_proved_on_this_ask() {
     let body = &MAP_EXEC[MAP_EXEC.find("pub fn proven(").expect("proven is gone")..];
     let at = |needle: &str| body.find(needle).unwrap_or_else(|| panic!("{needle} is gone"));
     let read = at("let bytes = match whole(entry, MAX_IMAGE) {");
-    let fallback = at("None => store_read(&key(&at), MAX_IMAGE).ok()?,");
-    let proved = at("crate::linux::attest::verify(&at, &bytes).ok()?;");
-    let given = at("Some(bytes)\n}");
+    let fallback = at("None => from_store(&at)?,");
+    let proved = at("crate::linux::attest::verify(&at, &bytes)?;");
+    let given = at("Ok(bytes)\n}");
     assert!(read < fallback && fallback < proved && proved < given);
-    assert!(MAP_FILE.contains("if let Some(Some(bytes)) = proved {"));
+    assert!(MAP_FILE.contains("if let Some(Ok(bytes)) = proved {"));
     assert!(MAP_FILE.contains("fill_from(guest, &bytes, req, at)"), "filled from the proved bytes");
     let whole = &MAP_WHOLE[MAP_WHOLE.find("pub fn whole(").expect("whole is gone")..];
     assert!(whole.contains("entry.writable || !entry.pending.is_empty()"), "a file being written");
-    assert!(whole.contains("(bytes.len() as u64 == size).then_some(bytes)"), "a cut read");
+    assert!(whole.contains("read_held(size, |offset, len| stream.read_window(offset, len)).ok()"));
 }

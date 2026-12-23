@@ -19,23 +19,24 @@
 //! exec through that descriptor (map_fill.rs), and a packed file's stream
 //! keeps every page it read, each already checked against its digest
 //! (file/store/stream.rs): so only the pages that mapping did not cover cross
-//! to the store again, and a library is read once instead of twice. Whatever
+//! to the store again, and a library is read once instead of twice, into pages
+//! of its own (map_exec_held.rs) a window at a time. Whatever
 //! comes back is only bytes in hand: map_exec.rs proves exactly these bytes
 //! and maps exactly these, so where they came from decides nothing.
 
-use alloc::vec::Vec;
-
 use crate::linux::guest::Fd;
+
+use super::map_exec_held::{read_held, Held};
 
 /// The descriptor's file whole, up to `max` bytes, from its own stream; None
 /// when it has none to read from, was opened to write, has writes not yet on
 /// the store, is larger than `max`, or reads back another length than it had
 /// when opened. The caller then reads the store as before.
-pub fn whole(entry: &mut Fd, max: u32) -> Option<Vec<u8>> {
+pub fn whole(entry: &mut Fd, max: u32) -> Option<Held> {
     if entry.writable || !entry.pending.is_empty() || entry.size > u64::from(max) {
         return None;
     }
     let size = entry.size;
-    let bytes = entry.stream.as_mut()?.read_window(0, size as u32).ok()?;
-    (bytes.len() as u64 == size).then_some(bytes)
+    let stream = entry.stream.as_mut()?;
+    read_held(size, |offset, len| stream.read_window(offset, len)).ok()
 }

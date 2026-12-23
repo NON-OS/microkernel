@@ -24,6 +24,8 @@ mod map;
 mod map_anon;
 mod map_args;
 mod map_exec;
+mod map_exec_held;
+mod map_exec_windows;
 mod map_file;
 mod map_fill;
 mod map_free;

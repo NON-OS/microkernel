@@ -44,6 +44,6 @@ one carrying `go` first. The Rust and Clang images carry the LLVM library
 (`libLLVM-17.so`, 150047768 bytes, three pieces), and the Clang one also
 `libclang-cpp.so.17` (82443488 bytes, two pieces), in pieces (see "Files
 larger than a pack"), so they are version 2 and only a device that places
-pieces installs them; both are inside the 256 MiB a run maps executable ([program_max.rs](../../userland/capsule_linux/src/linux/program_max.rs#L26 "PROGRAM_MAX")). The Clang
+pieces installs them; both are inside the 256 MiB a run maps executable ([`userland/capsule_linux/src/linux/program_max.rs:27`](../../userland/capsule_linux/src/linux/program_max.rs#L27 "PROGRAM_MAX")). The Clang
 box names `clang++`: `clang-17` is the same bytes, and the device binds the
 first path carrying them.
