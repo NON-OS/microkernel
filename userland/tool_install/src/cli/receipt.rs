@@ -19,15 +19,15 @@
 //! disk and each partition, where each partition lies, and what the store
 //! and the boot partition hold.
 
-use nonos_disk::{Receipt, Region};
+use nonos_disk::{Guid, Receipt};
 
 use super::source::bytes;
 
 pub fn print_receipt(r: &Receipt<'_>, verified: u64) {
     println!("[INSTALL] written {} verified {}", bytes(r.bytes_written), bytes(verified));
     println!("[INSTALL] disk {}", text(&r.disk_guid.text()));
-    for (region, guid) in Region::ALL.into_iter().zip(r.partitions) {
-        let x = r.layout.extent(region);
+    for (region, x) in r.layout.regions() {
+        let guid = r.partitions.get(region.index()).copied().unwrap_or(Guid([0; 16]));
         let (id, size) = (guid.text(), bytes(x.bytes()));
         println!("[INSTALL] {} {} from LBA {}, {size}", region.what(), text(&id), x.first);
     }

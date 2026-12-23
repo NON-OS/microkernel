@@ -56,7 +56,9 @@ pub fn removal(disk: &mut dyn BlockSink) -> Result<Removal, RemoveError> {
     let total = disk.capacity_sectors().map_err(|_| RemoveError::Unread)?;
     let head = sectors(disk, 0, FIRST_USABLE_LBA).ok_or(RemoveError::Unread)?;
     let table = read_table(total, &head).map_err(|_| RemoveError::NotNonos)?;
-    let [store, _, data, esp] = table.extents;
+    let [Some(store), _, Some(data), _, Some(esp)] = table.extents else {
+        return Err(RemoveError::NotNonos);
+    };
     let head_of = |x: Extent, n: u64| (x.first, x.sectors.min(n));
     let backup = total - 1 - ARRAY_SECTORS;
     let runs = alloc::vec![

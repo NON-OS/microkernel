@@ -30,6 +30,9 @@ pub struct Layout {
     pub store: Extent,
     pub plan: Extent,
     pub data: Extent,
+    /// The toolchain region (adr/0024), between the data volume and the
+    /// ESP; `None` on a disk laid out without one.
+    pub tools: Option<Extent>,
     pub esp: Extent,
     pub backup_array_lba: u64,
     pub backup_header_lba: u64,
@@ -42,17 +45,19 @@ impl Layout {
         ESP_SECTORS.max(esp_needed.div_ceil(MIB_SECTORS).saturating_mul(MIB_SECTORS))
     }
 
-    /// The smallest disk for files of `esp_needed` sectors. It is
-    /// `MIN_DISK_SECTORS` for every image that fits one GiB.
-    pub fn needed(esp_needed: u64) -> u64 {
+    /// The smallest disk for files of `esp_needed` sectors and a tools
+    /// partition of `tools` sectors, zero for none. It is
+    /// `MIN_DISK_SECTORS` for every image that fits one GiB, with no tools.
+    pub fn needed(esp_needed: u64, tools: u64) -> u64 {
         let esp = Self::esp_sectors_for(esp_needed);
-        (DATA_FLOOR + DATA_MIN_SECTORS + MIB_SECTORS).saturating_add(esp)
+        (DATA_FLOOR + DATA_MIN_SECTORS + MIB_SECTORS).saturating_add(esp).saturating_add(tools)
     }
 
-    /// The layout of a disk of `total_sectors`, `None` below `needed`. The
-    /// data volume takes everything from the data floor to the ESP.
-    pub fn plan(total_sectors: u64, esp_needed: u64) -> Option<Layout> {
-        if total_sectors < Self::needed(esp_needed) {
+    /// The layout of a disk of `total_sectors`, `None` below `needed`. A
+    /// tools partition of `tools` sectors, whole MiBs, ends at the ESP; the
+    /// data volume takes everything from the data floor to the next.
+    pub fn plan(total_sectors: u64, esp_needed: u64, tools: u64) -> Option<Layout> {
+        if total_sectors < Self::needed(esp_needed, tools) || !tools.is_multiple_of(MIB_SECTORS) {
             return None;
         }
         let backup_header_lba = total_sectors - 1;
@@ -60,11 +65,14 @@ impl Layout {
         let esp_sectors = Self::esp_sectors_for(esp_needed);
         let esp_end = backup_array_lba / MIB_SECTORS * MIB_SECTORS;
         let esp = Extent::new(esp_end - esp_sectors, esp_sectors);
+        let tools = (tools > 0).then(|| Extent::new(esp.first - tools, tools));
+        let data_end = tools.map_or(esp.first, |t| t.first);
         Some(Layout {
             total_sectors,
             store: Extent::new(STORE_BASE_LBA, PLAN_LBA - STORE_BASE_LBA),
             plan: Extent::new(PLAN_LBA, DATA_FLOOR - PLAN_LBA),
-            data: Extent::new(DATA_FLOOR, esp.first - DATA_FLOOR),
+            data: Extent::new(DATA_FLOOR, data_end - DATA_FLOOR),
+            tools,
             esp,
             backup_array_lba,
             backup_header_lba,

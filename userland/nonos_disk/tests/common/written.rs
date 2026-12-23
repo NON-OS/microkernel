@@ -27,5 +27,5 @@ pub fn written(total: u64) -> (MemDisk, Layout, [u8; 16]) {
     let image = files::image(&f);
     let r = install(&mut disk, &image, StoreImage::empty(), entropy::ENTROPY, &mut |_| {});
     let r = r.unwrap();
-    (disk, r.layout, r.partitions[3].0)
+    (disk, r.layout, r.esp_guid().0)
 }

@@ -29,10 +29,14 @@ use crate::sink::SECTOR_SIZE;
 
 pub struct Table {
     pub disk: Guid,
-    /// Each partition's unique GUID and extent, in `Region::ALL` order.
-    pub unique: [Guid; 4],
-    pub extents: [Extent; 4],
+    /// Each partition's unique GUID and extent, in `Region::ALL` order;
+    /// zero and `None` for a partition the table does not name.
+    pub unique: [Guid; Region::COUNT],
+    pub extents: [Option<Extent>; Region::COUNT],
 }
+
+/// The partitions a table this writer reads names, in entry order.
+const NAMED: [Region; 4] = [Region::Store, Region::Plan, Region::Data, Region::Esp];
 
 /// `head` is sectors 0 to 33 of a disk of `total` sectors.
 pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
@@ -43,9 +47,10 @@ pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
         return Err(NotKept::Table);
     }
     let guid = |b: &[u8]| Guid(b.try_into().unwrap_or([0; 16]));
-    let (mut unique, mut extents) = ([Guid([0; 16]); 4], [Extent::new(0, 0); 4]);
+    let mut unique = [Guid([0; 16]); Region::COUNT];
+    let mut extents = [None; Region::COUNT];
     for (i, e) in array.chunks_exact(ENTRY_SIZE as usize).enumerate() {
-        let Some(&region) = Region::ALL.get(i) else {
+        let Some(&region) = NAMED.get(i) else {
             if e[..16] != [0; 16] {
                 return Err(NotKept::Table);
             }
@@ -57,7 +62,8 @@ pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
         if !placed || !own || !named(e, region) {
             return Err(NotKept::Table);
         }
-        (unique[i], extents[i]) = (guid(&e[16..32]), Extent::new(first, last - first + 1));
+        let at = region.index();
+        (unique[at], extents[at]) = (guid(&e[16..32]), Some(Extent::new(first, last - first + 1)));
     }
     Ok(Table { disk: guid(&h[56..72]), unique, extents })
 }

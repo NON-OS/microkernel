@@ -53,8 +53,8 @@ impl<'a> Plan<'a> {
     ) -> Result<Plan<'a>, WriteError> {
         let needed = image.total_bytes().div_ceil(SECTOR_SIZE as u64) + TABLE_SLACK_SECTORS;
         let too_small =
-            WriteError::DiskTooSmall { total_sectors, needed_sectors: Layout::needed(needed) };
-        let layout = Layout::plan(total_sectors, needed).ok_or(too_small)?;
+            WriteError::DiskTooSmall { total_sectors, needed_sectors: Layout::needed(needed, 0) };
+        let layout = Layout::plan(total_sectors, needed, 0).ok_or(too_small)?;
         let geometry =
             plan_geometry(layout.esp.sectors).map_err(|e| WriteError::Volume(e.into()))?;
         let placed = place_with(&image.tree(), geometry.cluster_bytes());
@@ -62,7 +62,7 @@ impl<'a> Plan<'a> {
             return Err(WriteError::Volume(crate::fat32::PlanError::TooSmall.into()));
         }
         check_volume(&placed)?;
-        let ids = Ids::from_entropy(&entropy);
+        let ids = Ids::from_entropy(&entropy).for_layout(&layout);
         Ok(Plan { layout, geometry, placed, image: *image, store, ids, keep: false })
     }
 }

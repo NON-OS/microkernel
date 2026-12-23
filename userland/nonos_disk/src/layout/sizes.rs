@@ -17,6 +17,7 @@
 //! The sizes the layout is built from, and the smallest disk they fit.
 
 use nonos_disk_map::{DATA_FLOOR, SECTOR_SIZE};
+use nonos_toolchain_bundle::REGION_CEILING;
 
 /// One MiB in sectors. The data volume and the ESP start and end on it.
 pub const MIB_SECTORS: u64 = (1 << 20) / SECTOR_SIZE as u64;
@@ -36,3 +37,10 @@ pub const DATA_MIN_SECTORS: u64 = (1 << 30) / SECTOR_SIZE as u64;
 /// and one MiB at the end for the backup table's 33 sectors and the ESP's
 /// alignment. 2177 MiB, which a drive label calls 2.3 GB.
 pub const MIN_DISK_SECTORS: u64 = DATA_FLOOR + DATA_MIN_SECTORS + ESP_SECTORS + MIB_SECTORS;
+
+/// The tools partition, on a disk laid out with one: the ceiling of the
+/// region (adr/0024), whole MiBs, so the ESP after it keeps its boundary.
+pub const TOOLS_SECTORS: u64 = REGION_CEILING / SECTOR_SIZE as u64;
+
+const _: () = assert!(REGION_CEILING % (SECTOR_SIZE as u64) == 0);
+const _: () = assert!(TOOLS_SECTORS % MIB_SECTORS == 0);

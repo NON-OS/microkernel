@@ -19,7 +19,6 @@
 use nonos_disk_map::KEY_LBA;
 
 use super::plan::Layout;
-use super::region::Region;
 use crate::gpt::FIRST_USABLE_LBA;
 
 impl Layout {
@@ -31,10 +30,10 @@ impl Layout {
             KEY_LBA => "the key header",
             l if l == self.backup_header_lba => "the backup GPT header",
             l if l >= self.backup_array_lba => "the backup GPT entries",
-            l => Region::ALL
-                .into_iter()
-                .find(|r| self.extent(*r).contains(l))
-                .map_or("a sector outside every partition", Region::what),
+            l => self
+                .regions()
+                .find(|(_, x)| x.contains(l))
+                .map_or("a sector outside every partition", |(r, _)| r.what()),
         }
     }
 }

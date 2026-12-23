@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 
 use crate::fat32::Geometry;
 use crate::guid::Guid;
-use crate::layout::Layout;
+use crate::layout::{Layout, Region};
 use crate::session::Job;
 
 /// One file's bytes on the ESP and the first sector holding them. The data
@@ -37,8 +37,9 @@ pub struct FileRun<'a> {
 #[derive(Debug)]
 pub struct Receipt<'a> {
     pub disk_guid: Guid,
-    /// Each partition's unique GUID, in `Region::ALL` order.
-    pub partitions: [Guid; 4],
+    /// Each partition's unique GUID, in `Region::ALL` order; the tools
+    /// GUID names a partition only when the layout has one.
+    pub partitions: [Guid; Region::COUNT],
     pub layout: Layout,
     pub geometry: Geometry,
     pub bytes_written: u64,
@@ -51,6 +52,6 @@ pub struct Receipt<'a> {
 impl Receipt<'_> {
     /// The ESP's unique GUID, the one a firmware boot entry names.
     pub fn esp_guid(&self) -> Guid {
-        self.partitions[3]
+        self.partitions[Region::Esp.index()]
     }
 }

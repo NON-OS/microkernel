@@ -25,7 +25,7 @@ use super::table::read_table;
 use super::volume::plan_inside;
 use super::why::NotKept;
 use crate::guid::Guid;
-use crate::layout::Layout;
+use crate::layout::{Layout, Region};
 
 /// An installed NØNOS an update can be laid over: where everything is, as
 /// its own table says, and the identifiers that table gives it.
@@ -33,8 +33,8 @@ use crate::layout::Layout;
 pub struct Installed {
     pub layout: Layout,
     pub disk: Guid,
-    /// In `Region::ALL` order: store, plan, data, ESP.
-    pub partitions: [Guid; 4],
+    /// In `Region::ALL` order: store, plan, data, tools, ESP.
+    pub partitions: [Guid; Region::COUNT],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

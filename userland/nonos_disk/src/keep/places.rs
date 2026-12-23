@@ -26,10 +26,12 @@ use nonos_disk_map::{DATA_FLOOR, PLAN_LBA, STORE_BASE_LBA};
 
 use super::why::NotKept;
 use crate::gpt::ARRAY_SECTORS;
-use crate::layout::{Extent, Layout, ESP_SECTORS, MIB_SECTORS};
+use crate::layout::{Extent, Layout, Region, ESP_SECTORS, MIB_SECTORS};
 
-pub fn placed(total: u64, extents: &[Extent; 4]) -> Result<Layout, NotKept> {
-    let [store, plan, data, esp] = *extents;
+pub fn placed(total: u64, extents: &[Option<Extent>; Region::COUNT]) -> Result<Layout, NotKept> {
+    let [Some(store), Some(plan), Some(data), None, Some(esp)] = *extents else {
+        return Err(NotKept::Moved);
+    };
     let backup_header_lba = total.saturating_sub(1);
     let backup_array_lba = backup_header_lba.saturating_sub(ARRAY_SECTORS);
     let fixed = store == Extent::new(STORE_BASE_LBA, PLAN_LBA - STORE_BASE_LBA)
@@ -42,5 +44,15 @@ pub fn placed(total: u64, extents: &[Extent; 4]) -> Result<Layout, NotKept> {
     if !(fixed && at_end) {
         return Err(NotKept::Moved);
     }
-    Ok(Layout { total_sectors: total, store, plan, data, esp, backup_array_lba, backup_header_lba })
+    let tools = None;
+    Ok(Layout {
+        total_sectors: total,
+        store,
+        plan,
+        data,
+        tools,
+        esp,
+        backup_array_lba,
+        backup_header_lba,
+    })
 }

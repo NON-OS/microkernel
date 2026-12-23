@@ -27,9 +27,13 @@ use super::header::{build, Which};
 use super::mbr::protective;
 use crate::crc32::crc32;
 use crate::guid::Guid;
-use crate::layout::Layout;
+use crate::layout::{Layout, Region};
 
-pub fn table(layout: &Layout, disk: Guid, unique: &[Guid; 4]) -> Vec<(u64, Rc<Vec<u8>>)> {
+pub fn table(
+    layout: &Layout,
+    disk: Guid,
+    unique: &[Guid; Region::COUNT],
+) -> Vec<(u64, Rc<Vec<u8>>)> {
     let array = Rc::new(build_array(layout, unique));
     let crc = crc32(&array);
     let backup = Rc::new(build(layout, disk, crc, Which::Backup));
