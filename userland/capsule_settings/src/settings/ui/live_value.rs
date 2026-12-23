@@ -16,8 +16,9 @@
 
 use crate::settings::schema::rows::{Live, Tone};
 use crate::settings::state::audio_output;
-use crate::settings::state::nym_cover::{self, NymCover};
 use crate::settings::state::machine_key::said;
+use crate::settings::state::nym_cover::{self, NymCover};
+use crate::settings::state::power;
 use crate::settings::state::State;
 
 use super::build_info::{ARCHITECTURE, GIT_SHA, TOOLCHAIN, VERSION};
@@ -49,6 +50,17 @@ pub fn resolve(state: &State, live: Live) -> (ValBuf, Tone) {
             b.push_str(words);
             tone
         }
+        Live::Battery => {
+            let (charge, words, tone) = power::battery_said(state.battery);
+            if let Some(p) = charge {
+                b.push_dec(u32::from(p));
+            }
+            b.push_str(words);
+            tone
+        }
+        Live::PowerProfile => text(&mut b, power::PROFILE),
+        Live::Sleep => text(&mut b, power::SLEEP),
+        Live::Lid => text(&mut b, power::LID),
         Live::AudioOutput => {
             let (words, tone, _) = audio_output::said(state.audio_output);
             b.push_str(words);

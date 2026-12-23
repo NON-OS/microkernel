@@ -20,6 +20,7 @@ mod bluetooth;
 mod developer;
 mod general;
 mod network;
+mod power;
 mod privacy;
 mod security;
 mod sound;

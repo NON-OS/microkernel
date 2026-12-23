@@ -20,6 +20,10 @@
 use super::section::{Section, SECTION_COUNT};
 use super::ui::target::Target;
 
+// The Power page's battery reading and words, pure.
+#[path = "../../capsule_settings/src/settings/state/power.rs"]
+pub mod power;
+
 /// The page on show, its scroll, the width of the window, the lists' lengths and
 /// whether the address row shows, which is all the walk and the hit tests
 /// read; and the hover, so a proof can show that setting it moves nothing.
@@ -75,6 +79,17 @@ impl State {
         let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);
         let (search, wifi, wifi_diag, bt, sent) = Default::default();
         let wifi_network_count = 0;
-        State { section, scroll_px, search, win_w, wifi_network_count, wifi, wifi_diag, bt, sent, hover }
+        State {
+            section,
+            scroll_px,
+            search,
+            win_w,
+            wifi_network_count,
+            wifi,
+            wifi_diag,
+            bt,
+            sent,
+            hover,
+        }
     }
 }

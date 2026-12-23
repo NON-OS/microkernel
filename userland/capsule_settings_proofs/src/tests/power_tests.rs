@@ -1,0 +1,88 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Power card of the General page: the battery as the kernel reads
+//! it, and in plain words what NØNOS does not do: no power profile, no
+//! sleep, a lid that only darkens the screen.
+
+use crate::settings::schema::blocks_for;
+use crate::settings::schema::rows::{Live, Row, Tone};
+use crate::settings::section::Section;
+use crate::settings::state::power::{
+    battery, battery_said, Battery, LID, PROFILE, SLEEP, STATUS_NO_BATTERY,
+};
+
+const PRESENT: i64 = 1 << 8;
+const CHARGING: i64 = 1 << 9;
+
+#[test]
+fn the_battery_reads_as_the_kernel_says() {
+    assert_eq!(battery(STATUS_NO_BATTERY), Battery::None);
+    assert_eq!(battery(-5), Battery::Unreadable);
+    assert_eq!(battery(57), Battery::None, "a word without the present bit");
+    assert_eq!(battery(PRESENT | 57), Battery::Percent(57));
+    assert_eq!(battery(PRESENT | CHARGING | 80), Battery::Charging(80));
+    assert_eq!(battery(PRESENT | 100), Battery::Percent(100));
+    assert_eq!(battery(PRESENT | 101), Battery::Unreadable, "never a charge past 100");
+    assert_eq!(battery(PRESENT | 0xFF), Battery::Unreadable);
+}
+
+#[test]
+fn the_battery_row_says_it_plainly() {
+    assert_eq!(battery_said(Battery::None), (None, "No battery", Tone::Idle));
+    assert_eq!(battery_said(Battery::Percent(57)), (Some(57), "%", Tone::Ok));
+    assert_eq!(battery_said(Battery::Charging(80)), (Some(80), "%, charging", Tone::Ok));
+    assert_eq!(battery_said(Battery::Unreadable).2, Tone::Warn);
+    assert_eq!(battery_said(Battery::Unasked).1, "--");
+}
+
+#[test]
+fn the_page_says_what_nonos_does_not_do() {
+    assert_eq!(PROFILE, "None: the CPU runs at the speed firmware sets");
+    assert_eq!(SLEEP, "N\u{d8}NOS does not sleep; it stays on");
+    assert_eq!(LID, "Darkens the screen; the machine stays on");
+    for words in [PROFILE, SLEEP, LID, battery_said(Battery::Unreadable).1] {
+        assert!(words.len() <= 72, "cut in a row: {words}");
+        assert!(!words.contains("yet") && !words.contains("later"), "{words}");
+    }
+}
+
+#[test]
+fn the_general_page_shows_the_power_card_and_its_four_rows() {
+    let card = blocks_for(Section::General).iter().find(|b| b.title == "Power");
+    let rows: Vec<Live> = card
+        .expect("a Power card on General")
+        .rows
+        .iter()
+        .filter_map(|r| match r {
+            Row::Live(_, l) => Some(*l),
+            _ => None,
+        })
+        .collect();
+    assert!(matches!(rows[..], [Live::Battery, Live::PowerProfile, Live::Sleep, Live::Lid]));
+}
+
+#[test]
+fn opening_general_reads_the_battery_and_says_it_on_serial() {
+    let src = include_str!("../../../capsule_settings/src/settings/state/set_section.rs");
+    let at = src.find("if section == Section::General {").expect("the General arm");
+    let read = src[at..].find("power::battery(nonos_libc::mk_battery_state())").expect("reads");
+    let said = src[at..].find("power_say::say(state.battery)").expect("says");
+    assert!(read < said);
+    let say = include_str!("../../../capsule_settings/src/settings/state/power_say.rs");
+    assert!(say.contains("Line::new(b\"SETTINGS\").text(b\"Power: battery \")"));
+    assert!(say.contains("battery_said(b)"), "the card's own words");
+}

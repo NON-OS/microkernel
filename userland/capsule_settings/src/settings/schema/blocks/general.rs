@@ -18,6 +18,8 @@ use nonos_policy_proto::Field;
 
 use crate::settings::schema::rows::{Block, Pill, Row};
 
+use super::power::POWER;
+
 pub const GENERAL: &[Block] = &[
     Block {
         title: "Device",
@@ -41,4 +43,5 @@ pub const GENERAL: &[Block] = &[
         pill: Pill::None,
         rows: &[Row::Field(Field::NotificationsEnabled)],
     },
+    POWER,
 ];

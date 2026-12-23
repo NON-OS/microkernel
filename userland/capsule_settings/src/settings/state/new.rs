@@ -58,6 +58,7 @@ pub fn new() -> State {
         machine_key: MachineKey::Unasked,
         lock_set: None,
         audio_output: AudioOutput::Unasked,
+        battery: super::power::Battery::Unasked,
         nym_cover: NymCover::Unasked,
         sent: super::sent::Sent::new(),
         access: crate::settings::access::AccessPage::default(),

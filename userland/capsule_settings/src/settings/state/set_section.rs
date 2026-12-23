@@ -49,6 +49,12 @@ pub fn set_section(state: &mut State, section: Section) {
     }
     // Asked each time the page opens, so the row says whether this machine
     // can play sound, and why not, as things are now.
+    // Asked each time the page opens, so the Power card's battery row is
+    // the kernel's reading now.
+    if section == Section::General {
+        state.battery = super::power::battery(nonos_libc::mk_battery_state());
+        super::power_say::say(state.battery);
+    }
     if section == Section::Sound {
         state.audio_output = probe_audio_output();
     }

@@ -31,7 +31,7 @@ pub fn subtitle(section: Section) -> &'static str {
 fn text(section: Section) -> (&'static str, &'static str, &'static str) {
     match section {
         Section::General => {
-            ("General", "General", "This machine's name, the clock and notifications.")
+            ("General", "General", "This machine's name, the clock, notifications and power.")
         }
         Section::Network => {
             ("Network", "Network", "Manage how NØNOS connects to networks and the internet.")

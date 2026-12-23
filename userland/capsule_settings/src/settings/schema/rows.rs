@@ -37,6 +37,10 @@ pub enum Live {
     AudioOutput,
     NymCover,
     Bt(BtLive),
+    Battery,
+    PowerProfile,
+    Sleep,
+    Lid,
 }
 
 /// A row that asks another part of the system to do something.
@@ -72,8 +76,8 @@ pub enum Row {
     Wallpapers,   // Every wallpaper, a row each.
     Access(Knob), // A row the compositor holds (`access_knob`).
     BtDevices,
-    Station, // Where the wired address came from, when its driver says.
-    Sent,    // Every destination this machine has sent to since boot.
+    Station,   // Where the wired address came from, when its driver says.
+    Sent,      // Every destination this machine has sent to since boot.
     AppRoutes, // The network of each optional app, a row each.
     Action(&'static str, Action),
 }
