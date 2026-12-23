@@ -33,3 +33,5 @@ mod room_tests;
 mod tests;
 #[cfg(test)]
 mod torn;
+#[cfg(test)]
+mod two_tests;
