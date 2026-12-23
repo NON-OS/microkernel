@@ -79,8 +79,10 @@ root:
    `nox/vyper`:
    `NOX_SHIELD_NODE=http://127.0.0.1:8545 python3 -m pytest -q tests/test_shield_fork.py`.
    The kit takes only a node at 127.0.0.1, as `nox/vyper/tools/devnet.py` does. The
-   wallet keeps its shield on Sepolia: the devnet deployment names no
-   shield pool, so Local dev chain has none.
+   wallet does not read that kit. On Local dev chain it reads the mainnet
+   pool at its address, which a fork at block 26,578,595 does not hold yet:
+   for the pool start `tools/nonos_qemu/pool_run.sh --hold 0xADDRESS`
+   instead of steps 1 and 2.
 4. Seal a development image (`nix run .#seal -- --profile dev`) and boot
    it with the lane flag: `nix run .#qemu -- --profile dev --dev-chain`,
    or `--dev-chain PORT` for a node on another port.
