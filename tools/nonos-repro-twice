@@ -45,7 +45,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_repro_twice import capsules, env_for, outputs, verdict  # noqa: E402
+from nonos_repro_twice import capsules, env_for, kernel_env, outputs, verdict  # noqa: E402
 
 TREES = ("src", "src")
 APART = ("src", "deeper/path/src")
@@ -96,8 +96,7 @@ def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TR
         shutil.copy2(target / "x86_64-nonos-user" / "release" / e["bin"], dest / e["bin"])
     if kernel_key:
         print(f"repro: tree {i}: kernel ({kernel_features})", flush=True)
-        kenv = dict(env)
-        kenv["NONOS_SIGNING_KEY"] = kernel_key
+        kenv = kernel_env(env, when, kernel_key)
         cmd = ["cargo", "build", "--locked", "--release", "--target", "x86_64-nonos.json",
                "-Zbuild-std=core,alloc", "-Zbuild-std-features=compiler-builtins-mem",
                "--no-default-features", "--features", kernel_features]

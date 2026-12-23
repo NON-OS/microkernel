@@ -19,7 +19,8 @@ commit, compared file by file (tools/nonos-repro-twice).
 The trees are `git archive` copies built one after the other at one path,
 with no cargo state kept between them, under different environments: the
 first with SOURCE_DATE_EPOCH unset, the second with it set, each with its own
-time zone, locale and umask. What is built needs no key:
+time zone, locale and umask; the kernel always takes the commit time, as
+make and nix give it (kernel_env). What is built needs no key:
 every capsule of tools/nix/capsules.json that cargo builds from source with
 core or core and alloc. The kernel ELF is built too when NONOS_SIGNING_KEY
 names a key, since a release kernel signs its manifest as it builds; the
@@ -65,6 +66,16 @@ def env_for(index, commit_time, base):
         else:
             env[k] = str(commit_time) if v == "commit" else v
     return env
+
+
+def kernel_env(env, commit_time, key):
+    """The environment the kernel of a build is made in: that build's, with
+    the key and the commit time as SOURCE_DATE_EPOCH, which make and nix
+    always pass. The kernel embeds that time in its manifest, so a kernel
+    built without it is not the kernel either makes."""
+    kenv = dict(env, SOURCE_DATE_EPOCH=str(commit_time))
+    kenv["NONOS_SIGNING_KEY"] = key
+    return kenv
 
 
 def sha(path):

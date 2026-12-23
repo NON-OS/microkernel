@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from nonos_repro_twice import capsules, env_for, outputs, verdict
+from nonos_repro_twice import capsules, env_for, kernel_env, outputs, verdict
 
 REG = [
     {"slug": "a", "build_std": "core,alloc", "prebuilt": "", "target": "x86_64-nonos-user"},
@@ -54,6 +54,17 @@ class Envs(unittest.TestCase):
         self.assertNotEqual(one["TZ"], two["TZ"])
         self.assertEqual(one["PATH"], "/bin")
         self.assertEqual(base["SOURCE_DATE_EPOCH"], "9")
+
+    def test_both_kernels_take_the_commit_time_and_the_key(self):
+        # Without it the first kernel embeds 0 as its build time and the two
+        # differ in the manifest alone, a difference make and nix never make.
+        one, two = env_for(0, 1234, {}), env_for(1, 1234, {})
+        k1, k2 = kernel_env(one, 1234, "/k"), kernel_env(two, 1234, "/k")
+        self.assertEqual(k1["SOURCE_DATE_EPOCH"], "1234")
+        self.assertEqual(k2["SOURCE_DATE_EPOCH"], "1234")
+        self.assertEqual(k1["NONOS_SIGNING_KEY"], "/k")
+        self.assertNotEqual(k1["TZ"], k2["TZ"])
+        self.assertNotIn("SOURCE_DATE_EPOCH", one)
 
 
 class Verdict(unittest.TestCase):
