@@ -19,6 +19,7 @@ pub mod act;
 mod app;
 mod arm;
 mod attest;
+pub mod backup;
 pub mod chain;
 mod clock;
 mod copy;

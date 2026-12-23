@@ -38,6 +38,8 @@ pub const VIEW_PUBLISHER: u8 = 17;
 pub const VIEW_PURCHASE: u8 = 18;
 /* What the open account sent, on the new frame. */
 pub const VIEW_ACTIVITY: u8 = 19;
+/* The encrypted backup of the recovery words. */
+pub const VIEW_BACKUP: u8 = 20;
 /* Whether the keyring holds account 0's recovery words this session. */
 pub const WORDS_UNREAD: u8 = 0;
 pub const WORDS_HELD: u8 = 1;

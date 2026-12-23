@@ -73,6 +73,12 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_22_withdraw", crate::pool_forms::withdraw()),
         ("side_23_activity_empty", crate::activity_states::empty()),
         ("side_24_activity", crate::activity_states::filled()),
+        ("side_25_backup", crate::backup_states::form()),
+        ("side_26_backup_filled", crate::backup_states::filled()),
+        ("side_27_backup_making", crate::backup_states::making()),
+        ("side_28_backup_saved", crate::backup_states::saved()),
+        ("side_84_backup_short", crate::backup_states::short()),
+        ("side_85_backup_other", crate::backup_states::other()),
         ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
@@ -102,6 +108,8 @@ pub fn check_all() {
     crate::notes_states::notes_presses();
     crate::pool_forms::form_presses();
     crate::activity_states::activity_presses();
+    crate::backup_states::backup_presses();
+    crate::backup_states::backup_flow();
     crate::scroll_rules::scroll_all();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {

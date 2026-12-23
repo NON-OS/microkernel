@@ -30,6 +30,8 @@ use crate::wallet::state::{State, VIEW_HOME};
 pub(in crate::wallet::event) use super::unlock::unlock;
 
 pub fn lock(state: &mut State) -> EventOutcome {
+    /* A backup's passwords do not outlive the lock. */
+    state.backup.wipe();
     if state.keys.export_active {
         let _ = super::super::toggle_export(state);
     }

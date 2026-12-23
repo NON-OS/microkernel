@@ -18,6 +18,7 @@
 //! scale. WALLET_GOLDEN=update refreshes the comparison frames.
 
 mod activity_states;
+mod backup_states;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod golden;

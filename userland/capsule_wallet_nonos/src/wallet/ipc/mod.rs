@@ -35,7 +35,7 @@ mod sign_tx;
 mod words_vault;
 
 pub use address::wallet_address;
-pub use call::keyring_call;
+pub use call::{keyring_call, wipe};
 pub use constants::{HDR_LEN, OP_VAULT_OPEN, OP_VAULT_SEAL};
 pub use decode_rails::decode_rails;
 pub use derive::derive_account;

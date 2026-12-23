@@ -51,5 +51,6 @@ pub fn new_state() -> State {
         arm: crate::wallet::arm::look::Arm::default(),
         arm_lit: false,
         focus: super::focus::Focus::default(),
+        backup: crate::wallet::backup::Flow::default(),
     }
 }

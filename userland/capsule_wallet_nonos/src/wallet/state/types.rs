@@ -79,4 +79,6 @@ pub struct State {
     pub hold: crate::wallet::send::hold::Hold,
     /// The keyboard focus over the controls on show (`focus`).
     pub focus: super::focus::Focus,
+    /// The encrypted backup being made (backup/).
+    pub backup: crate::wallet::backup::Flow,
 }

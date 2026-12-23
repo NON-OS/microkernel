@@ -37,6 +37,11 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         Press::Row(3) => return crate::wallet::event::lock(state),
         Press::Row(4) => return crate::wallet::screen::meter::click::open(state),
         Press::Row(5) => return crate::wallet::screen::publisher::click::open(state),
+        Press::Row(6) => {
+            state.backup.wipe();
+            state.backup.step = crate::wallet::backup::Step::Form;
+            state.view = crate::wallet::state::VIEW_BACKUP;
+        }
         _ => return EventOutcome::Idle,
     }
     state.scroll = 0;

@@ -32,6 +32,7 @@
 //! the one-time backup screen is still the moment that matters.
 
 mod answer;
+pub mod backup_disk;
 mod format;
 mod keyring;
 mod load;
