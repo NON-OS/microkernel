@@ -60,11 +60,11 @@ its tests, its reverts, what is built and what is open.
   and prints the line
   ([`mkdir.rs:122`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L122 "reclaim_line")).
   The root is the one
-  [`request_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root")
+  [`request_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L52 "request_root")
   asks the kernel for through the pure
-  [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root"),
+  [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root"),
   handed in by
-  [`dispatch.rs:62`](../userland/capsule_vfs/src/server/dispatch.rs#L62 "request_root");
+  [`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "request_root");
   a root the kernel cannot answer starts no run, EACCES.
   The call of the kernel itself in `request_root` is not compiled on the
   host; a source test holds its line.

@@ -27,7 +27,7 @@ not booted: every answer below is a host test or a prediction.
   holds sender 0 to the root of the pid it names, and pid 0 itself to
   none ([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")).
   The kernel is asked for that root by
-  [`tool_held`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L46 "tool_held"),
+  [`tool_held`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L41 "tool_held"),
   and dispatch asks the gate after the owned trees and before any handler
   ([`dispatch.rs:36`](../userland/capsule_vfs/src/server/dispatch.rs#L36 "tool_refusal")).
   A refusal is ENOENT

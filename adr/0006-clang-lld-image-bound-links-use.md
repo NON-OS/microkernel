@@ -1,7 +1,7 @@
 # ADR 0006, links use: who follows, reads and moves a link
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built.
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 and the walk of L2 built ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built.
 
 ## The stamp, and who may use a link
 
@@ -14,8 +14,8 @@ rename it, or rename a directory that holds it.
   same root. A caller whose root holds `S` but is not `S`, the tool for a
   link of its child, uses it not; nor does an unrooted caller. EACCES.
 - **An unstamped link.** Only its maker, and only while `Unrooted`, as
-  today ([`link_follow.rs:57`](../userland/capsule_vfs/src/server/link_follow.rs#L57 "maker != caller"),
-  [`link_walk.rs:84`](../userland/capsule_vfs/src/server/link_walk.rs#L84 "foreign")).
+  before ([`stamp.rs:67`](../userland/capsule_vfs/src/store/fdtable/rooted/stamp.rs#L67 "owner == caller"),
+  [`link_walk.rs:97`](../userland/capsule_vfs/src/server/link_walk.rs#L97 "refused_use")).
   A rooted caller meeting one, a reused pid among them, is answered EACCES.
 - **Looking at a link** with a stat that does not follow is served to a
   user of it, and to a caller whose root holds the stamp, with the type,
@@ -50,17 +50,17 @@ use them there. The go tool makes none (units page).
 ## How a link is followed
 
 The walk follows links in the server
-([`link_follow.rs:38`](../userland/capsule_vfs/src/server/link_follow.rs#L38 "follow")).
+([`link_follow.rs:46`](../userland/capsule_vfs/src/server/link_follow.rs#L46 "follow")).
 Kept: the gate asked of each link path before it is read, and the request
 rebuilt over where it lands and given to the four gates again
-([`admit.rs:44`](../userland/capsule_vfs/src/server/admit.rs#L44 "refused")).
+([`admit.rs:56`](../userland/capsule_vfs/src/server/admit.rs#L56 "refused")).
 Added: `link` gives the stamp with the target and the maker; the rule of
 use is asked of every link the walk meets, in place of the bare maker
 test, and of the last link of a readlink; a stamped link is read by `fold_within(S, parent, target)` in place of `fold`, a
 reading that leaves `S` EACCES. An unstamped link is read by `fold` as
 today. Changed for every caller: one hop counter of 40 for the whole
 request, where `link_walk.rs` sets 40 for each path
-([`link_walk.rs:60`](../userland/capsule_vfs/src/server/link_walk.rs#L60 "MAX_HOPS")),
+([`link_walk.rs:65`](../userland/capsule_vfs/src/server/link_walk.rs#L65 "MAX_HOPS")),
 ELOOP past it; and the 255-byte length checked after each hop, not only
 at the end, ENAMETOOLONG.
 

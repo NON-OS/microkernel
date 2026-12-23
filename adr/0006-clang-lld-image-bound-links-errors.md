@@ -1,7 +1,7 @@
 # ADR 0006, links errors: the errno of every refusal
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built. Rows marked "as today" keep the answer of
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 and the walk of L2 built ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. Rows marked "as today" keep the answer of
 main for every caller.
 
 ## Making and reading
@@ -36,7 +36,7 @@ main for every caller.
 | a stamped reading that leaves its stamp | EACCES | the walk |
 | a landing path outside the root of the caller | EACCES | the second gate |
 | more than 40 hops in the whole request; a path over 255 bytes after any hop | ELOOP; ENAMETOOLONG | the walk, tighter for every caller |
-| an open that asks no follow at a link; a mkdir there; an exclusive create there | ELOOP; EEXIST; EEXIST | the walk, as today ([`link_rules.rs:38`](../userland/capsule_vfs/src/server/link_rules.rs#L38 "refuse_at_link")) |
+| an open that asks no follow at a link; a mkdir there; an exclusive create there | ELOOP; EEXIST; EEXIST | the walk, as today ([`link_rules.rs:40`](../userland/capsule_vfs/src/server/link_rules.rs#L40 "refuse_at_link")) |
 | a rename that moves a link the caller may not use, or replaces one by renaming onto it | EACCES | the walk and the store |
 | a rename that moves a stamped link out of its place or reading | EPERM | the store |
 | a rename that would make a link name over 255 bytes | ENAMETOOLONG | the store, new for every caller |

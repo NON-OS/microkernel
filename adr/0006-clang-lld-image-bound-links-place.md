@@ -1,7 +1,7 @@
 # ADR 0006, links place: where a rooted link stands and what it names
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built.
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 and the walk of L2 built ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built.
 
 ## The root of a request
 
@@ -13,7 +13,7 @@ and the kernel answers its root by MkFileRoot. Four values: `Unrooted`;
 `Rooted(R)`; `Kernel` for pid 0 acting for itself; and `Unknown` when the
 kernel cannot answer, the pid has no live process, or the root is not
 text. No request reads `Unknown` as unrooted; the mkdir handler takes it
-([`root_ask.rs:55`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root"))
+([`root_ask.rs:52`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L52 "request_root"))
 and starts no run for it, EACCES
 ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")). `CallerRoot` covers
 `OP_SYMLINK`, `OP_READLINK`, and every request that meets a link: one on
@@ -25,14 +25,14 @@ a copy:
 - `Kernel` makes no link and uses none, EACCES; it may remove one;
 - `Rooted(R)` holds every path of the request to `within`, as sent and as
   landed, the second path of a rename too, for sender 0 as for any
-  sender, though `held` passes sender 0 today
-  ([`root_ask.rs:32`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L32 "held"));
+  sender, as `held` holds sender 0 once its request met a link
+  ([`root_ask.rs:30`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L30 "held"));
   the four gates run on the paths as sent before the walk looks up any
   link, so a path in a tool tree outside the root is ENOENT from the tool
   gate whether or not a link stands there;
 - the same answer reaches the rooted gate, the tool gate, the walk and the
-  handler, the mkdir handler included, which asks again today
-  ([`dispatch.rs:62`](../userland/capsule_vfs/src/server/dispatch.rs#L62 "request_root")),
+  handler, the mkdir handler included, from the one ask of dispatch
+  ([`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "request_root")),
   and the kernel is not asked twice for one request.
 
 ## Where a link may stand
@@ -86,7 +86,7 @@ changes.
 - **The text** is UTF-8, 1 to 255 bytes, with no NUL, as today.
 
 Refusal is EPERM. Nothing is clamped: `fold` clamps at `/`
-([`link_follow.rs:76`](../userland/capsule_vfs/src/server/link_follow.rs#L76 "fold")),
+([`link_follow.rs:77`](../userland/capsule_vfs/src/server/link_follow.rs#L77 "fold")),
 and a reading clamped at `R` would turn `../../etc` into `R/etc`, a path
 the maker did not name. An absolute text is never read against `R`: a
 rooted process names `R/x` as `R/x`, as in every other request, and `/x`
@@ -116,9 +116,9 @@ unrooted caller still makes no link in a tool tree.
 ## Listings
 
 Both listings walk `shown_links(within)`, the rule of `shown` for links
-([`shown.rs:47`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L47 "shown_links"),
-[`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "shown_links"),
-[`children.rs:73`](../userland/capsule_vfs/src/store/fdtable/children.rs#L73 "shown_links")):
+([`shown.rs:48`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L48 "shown_links"),
+[`query.rs:95`](../userland/capsule_vfs/src/store/fdtable/query.rs#L95 "shown_links"),
+[`children.rs:74`](../userland/capsule_vfs/src/store/fdtable/children.rs#L74 "shown_links")):
 a link in a hidden tree is listed
 only by a walk that starts inside that tree. A listing of `/tmp` or `/`
 shows no name below a tool tree, so no run, boot word or name a child
