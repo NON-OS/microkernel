@@ -107,7 +107,7 @@ The code behind each section, at the commit in the footer.
   - The switch of each driver, and the debug line: `LAYOUT_INDEX` and `cycle` in [`userland/capsule_driver_usb_hid/src/hid/active.rs:43-52`](../../userland/capsule_driver_usb_hid/src/hid/active.rs#L43-L52 "cycle").
   - No keyboard layout row in Settings: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L41 "ALL_FIELDS").
 - How keyboards apply the layout
-  - USB interface class 0x03: `CLASS_HID` in [`userland/capsule_driver_usb_hid/src/descriptors/types.rs:24`](../../userland/capsule_driver_usb_hid/src/descriptors/types.rs#L24 "CLASS_HID").
+  - USB interface class 0x03: `CLASS_HID` in [`userland/capsule_driver_usb_hid/src/descriptors/types.rs:27`](../../userland/capsule_driver_usb_hid/src/descriptors/types.rs#L27 "CLASS_HID").
   - The policy store asked at most once a second: `POLICY` in [`userland/capsule_driver_ps2_input/src/keymap/active.rs:31`](../../userland/capsule_driver_ps2_input/src/keymap/active.rs#L31 "POLICY").
   - A release sent with the code of its press: `HeldKeys` in [`userland/nonos_keymap/src/held.rs:38`](../../userland/nonos_keymap/src/held.rs#L38 "HeldKeys").
   - Host tests that check the tables and the held-key rule, and passed on 2026-12-21: `userland/input_proofs` (`layout_tests.rs`, `held_keys_tests.rs`), 216 tests, and `userland/ps2_input_proofs`, 66 tests.
