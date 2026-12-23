@@ -7942,6 +7942,7 @@
    "userland/app_skeleton",
    "userland/assets/icons",
    "userland/audio_proto",
+   "userland/boot_screen_proofs/tests/screens/deflate.rs",
    "userland/capsule_browser/src/browser/app/damage.rs",
    "userland/capsule_browser/src/browser/app/paint.rs",
    "userland/capsule_desktop_shell/src",
@@ -7978,6 +7979,9 @@
    "userland/nonos_surface/src/swapchain_turns.rs",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/setup_screen_proofs/tests/screens/golden.rs",
+   "userland/setup_screen_proofs/tests/screens/png.rs",
+   "userland/setup_screen_proofs/tests/screens/shot.rs",
    "userland/toolkit",
    "userland/wm_proofs/src/window.rs",
    "userland/wm_proofs/src/window_table.rs"
