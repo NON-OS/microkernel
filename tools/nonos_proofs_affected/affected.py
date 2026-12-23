@@ -30,10 +30,14 @@ def changed(root, base):
 
 
 def reached(root, paths):
-    """Each proof crate whose inputs hold one of `paths`."""
+    """Each proof crate whose inputs hold one of `paths`. A directory holds a
+    path when it is that path or one above it, so one set of those answers
+    for every crate."""
+    paths = set(paths)
+    above = paths.union(*(p.parents for p in paths))
     out = []
     for crate in discover.crates(root):
         dirs, files = inputs.inputs(crate, root)
-        if any(p in files or any(p.is_relative_to(d) for d in dirs) for p in paths):
+        if not paths.isdisjoint(files) or not above.isdisjoint(dirs):
             out.append(crate)
     return out

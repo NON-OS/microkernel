@@ -75,6 +75,12 @@ class Reach(unittest.TestCase):
     def test_a_file_no_crate_mounts_reaches_none(self):
         self.assertEqual(self.names("kern/README.md", "docs/x.md"), [])
 
+    def test_a_directory_takes_what_is_below_it_and_no_neighbour(self):
+        self.assertEqual(self.names("lib/src/new/deep/x.rs"), ["a_proofs"])
+        self.assertEqual(self.names("lib"), ["a_proofs"])
+        self.assertEqual(self.names("library/src/lib.rs"), [])
+        self.assertEqual(self.names("docs/x.md", "kern/table.txt"), ["b_proofs"])
+
 
 if __name__ == "__main__":
     unittest.main()
