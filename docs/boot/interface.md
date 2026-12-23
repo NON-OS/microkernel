@@ -43,7 +43,7 @@ The scene stays and the mark turns amber at the check that refused ([`nonos-boot
 
 ## Kernel setup
 
-The options, what they change and how they are kept are on [their own page](kernel-setup.md). `Source` is how they reach the screen: sections of rows, each with a value, its help, a reason when it is locked, and whether it differs from the kept value ([`nonos-bootloader/src/display/tui/setup.rs:37`](../../nonos-bootloader/src/display/tui/setup.rs#L37 "Source")). `draw` shows it with the cursor and, when a change needs a yes, one question ([`nonos-bootloader/src/display/tui/screen/setup.rs:60`](../../nonos-bootloader/src/display/tui/screen/setup.rs#L60 "draw")). The row under the cursor stands on a bar. A section with nothing to choose has no bar and names only the keys that work in it ([`nonos-bootloader/src/display/tui/setup.rs:121`](../../nonos-bootloader/src/display/tui/setup.rs#L121 "can_change")).
+The options, what they change and how they are kept are on [their own page](kernel-setup.md). `Source` is how they reach the screen: sections of rows, each with a value, its help, a reason when it is locked, and whether it differs from the kept value ([`nonos-bootloader/src/display/tui/setup.rs:50`](../../nonos-bootloader/src/display/tui/setup.rs#L50 "Source")). `draw` shows it with the cursor and, when a change needs a yes, one question ([`nonos-bootloader/src/display/tui/screen/setup.rs:60`](../../nonos-bootloader/src/display/tui/screen/setup.rs#L60 "draw")). The row under the cursor stands on a bar. A section with nothing to choose has no bar and names only the keys that work in it ([`nonos-bootloader/src/display/tui/setup.rs:134`](../../nonos-bootloader/src/display/tui/setup.rs#L134 "can_change")).
 
 ## Sizes
 
@@ -69,8 +69,8 @@ A missing serial port costs nothing, and a stuck one a bounded wait once ([`nono
 
 `cargo test` in `nonos-bootloader/boot_proofs` mounts the drawing from its source and holds:
 
-- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:349`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L349 "every_shot_is_the_golden_one"));
-- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:532`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L532 "nothing_is_lit_before_its_check_has_passed"));
+- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:408`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L408 "every_shot_is_the_golden_one"));
+- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:591`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L591 "nothing_is_lit_before_its_check_has_passed"));
 - that text stays on the display, apart, and readable over the picture, for every refusal at nine sizes;
 - that damaged pictures decode to nothing; the fuzz target `nxa_decode` feeds it more.
 

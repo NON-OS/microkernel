@@ -25,7 +25,7 @@ The same screen is written as lines to COM1, and to the text console of the firm
 
 ## What each choice changes
 
-The defaults come first. Every line of the screen is in one table ([`nonos-bootloader/src/setup/table.rs:285`](../../nonos-bootloader/src/setup/table.rs#L285 "SECTIONS")).
+The defaults come first. The line under an option says what its chosen value does, never another one. Every line of the screen is in one table ([`nonos-bootloader/src/setup/table.rs:333`](../../nonos-bootloader/src/setup/table.rs#L333 "SECTIONS")).
 
 | Choice | Values | What acts on it |
 |---|---|---|
@@ -46,20 +46,30 @@ A new resolution asks to be kept, and goes back after 15 seconds without an answ
 
 ## What is locked
 
-A locked line shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:87`](../../nonos-bootloader/src/setup/machine.rs#L87 "lock")).
+The kernel signature, the kernel proof and its root are not options: they stand in white, with a cyan square when they held and an amber dash when they did not ([`nonos-bootloader/src/setup/facts.rs:53`](../../nonos-bootloader/src/setup/facts.rs#L53 "kind")). A locked option is dimmed and shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:87`](../../nonos-bootloader/src/setup/machine.rs#L87 "lock")).
 
 - Kernel self-attestation, the rollback floor and the release keys are shown and never changed here.
 - On a loader built for Hardened, or under the Hardened entry, the policy is fixed at Hardened.
 - Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU.
 - DMA protection stays on where the firmware lists an IOMMU, under Hardened, and under Air-Gapped.
 
-No serial number, network address or TPM key is shown on any line ([`nonos-bootloader/src/setup/facts.rs:35`](../../nonos-bootloader/src/setup/facts.rs#L35 "word")).
+No serial number, network address or TPM key is shown on any line ([`nonos-bootloader/src/setup/facts.rs:41`](../../nonos-bootloader/src/setup/facts.rs#L41 "word")).
 
 ## How choices are kept
 
 The record is one firmware variable, `NonosSetup`, that no running system can read or write ([`nonos-bootloader/src/setup/store.rs:31`](../../nonos-bootloader/src/setup/store.rs#L31 "NAME")). It carries a version, a save number, the choices and a tag ([`nonos-bootloader/src/setup/saved.rs:41`](../../nonos-bootloader/src/setup/saved.rs#L41 "BODY")).
 
-With a TPM the tag is an HMAC under a key only that TPM can make, bound to PCR 7 and to PCR 12 at zero ([`nonos-bootloader/src/security/tpm_nv/settings_mac.rs:52`](../../nonos-bootloader/src/security/tpm_nv/settings_mac.rs#L52 "SELECTION")). The save number is an NV counter, so older settings put back are refused. Without a TPM the tag finds damage and nothing more, and the screen says `Not sealed: no TPM`.
+With a TPM the tag is an HMAC under a key only that TPM can make, bound to PCR 7 and to PCR 12 at zero ([`nonos-bootloader/src/security/tpm_nv/settings_mac.rs:52`](../../nonos-bootloader/src/security/tpm_nv/settings_mac.rs#L52 "SELECTION")). The save number is an NV counter, so older settings put back are refused. Without a TPM the tag finds damage and nothing more.
+
+Setup asks the TPM for one seal before it opens and says at the foot what a save will come to ([`nonos-bootloader/src/setup/saved.rs:230`](../../nonos-bootloader/src/setup/saved.rs#L230 "note")):
+
+| At the foot | When | What a save does |
+|---|---|---|
+| Saved on this machine only | the TPM seals | keeps the choices, sealed |
+| Saved, not sealed: no TPM | there is no TPM | keeps the choices with no seal |
+| Not saved: no TPM seal | the TPM gives no seal | keeps no record; the choices hold for this start |
+
+The list before a save says the same in full. DMA protection, large text and high contrast are variables of their own, kept in every case and never sealed.
 
 A refused record gives the defaults. The reason is on the screen, in the Proofs section and on the serial line ([`nonos-bootloader/src/setup/saved.rs:69`](../../nonos-bootloader/src/setup/saved.rs#L69 "words")). When a refused record asks for Hardened, the boot stays Hardened until a person decides ([`nonos-bootloader/src/setup/early.rs:106`](../../nonos-bootloader/src/setup/early.rs#L106 "harden")).
 

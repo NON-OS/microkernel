@@ -38,7 +38,7 @@ The default entry is Standard, or the one chosen in kernel setup, and always Har
 
 No DMA protection boots nothing. Enter switches the setting, reads it back
 from the firmware, and the menu stays open (`Pick::DeviceMemory`,
-[`nonos-bootloader/src/bootmenu/run.rs:96-99`](../../nonos-bootloader/src/bootmenu/run.rs#L96-L99 "DeviceMemory")).
+[`nonos-bootloader/src/bootmenu/run.rs:101-104`](../../nonos-bootloader/src/bootmenu/run.rs#L101-L104 "DeviceMemory")).
 The loader keeps it in a firmware variable that only boot services can read or
 write, so no running system can grant it to itself
 ([`nonos-bootloader/src/boot_entry/vars.rs:18-23`](../../nonos-bootloader/src/boot_entry/vars.rs#L18-L23 "DMA")).
