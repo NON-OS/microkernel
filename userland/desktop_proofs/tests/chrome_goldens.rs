@@ -1,0 +1,133 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The menu bar's longest drop-down and the dock's tiles as a person sees them, at
+//! the usual text size and the largest, on a 1080p canvas and a 4K one,
+//! against their goldens in tests/goldens (the comparison of
+//! setup_screen_proofs: one pixel in two thousand off by more than 8 in a
+//! channel). Each drop-down is the shared `Menu` the shell builds from its
+//! own rows (menubar_menu/rows.rs), drawn by the shell's menu view; the
+//! dock, of the `desktop-dock` lane, by its dock view. SETUP_GOLDEN=update
+//! writes them again. Its own binary: it sets the one display scale and
+//! text size.
+
+#[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
+#[path = "../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+#[path = "../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
+
+/// The menu bar's rows, under the `super::action` path they name.
+#[path = "../../capsule_desktop_shell/src/render/menubar_menu"]
+#[allow(dead_code)]
+mod menubar_menu {
+    pub mod action;
+    mod rows;
+
+    /// The rows of the first title, the longest the menu bar drops down:
+    /// the focused app's (the desktop's are as long, one row named apart).
+    pub fn app() -> &'static [action::Row] {
+        rows::APP_ITEMS
+    }
+}
+
+use desktop_proofs::shell_layer::layer;
+use desktop_proofs::shell_menu_view::{bounds, draw};
+use desktop_proofs::ui_font::{menubar_h, px, set_scale};
+use nonos_toolkit::font::ttf::text_scale;
+use nonos_toolkit::widgets::{Item, Menu, Pointer, Rect};
+use shot::Shot;
+
+use golden::check;
+
+/// The canvases and their display scale in quarters, as the shell takes it
+/// from the short side (state/scale.rs).
+const CANVASES: [(u32, u32, u32); 2] = [(1920, 1080, 5), (3840, 2160, 8)];
+/// The usual text size and the largest (text_scale.rs).
+const SIZES: [(u8, &str); 2] = [(1, "usual"), (7, "largest")];
+/// The desktop's colour behind a drop-down.
+const DESK: u32 = 0xFF10_1620;
+
+fn set(q: u32, steps: u8) {
+    set_scale(q);
+    nonos_toolkit::design::scale::set_scale(q);
+    text_scale::set_steps(steps);
+}
+
+/// The drop-down of `rows` opened under a title at `x`, as it lands on a
+/// `w` by `h` screen, with the corner of the screen it lies in.
+fn dropdown(rows: &[menubar_menu::action::Row], x: u32, (w, h): (u32, u32)) -> Shot {
+    let items: Vec<Item> = rows.iter().map(|&(label, _)| Item::new(label)).collect();
+    let menu = Menu::new(&items);
+    let at = menu.place(Rect { x, y: 0, w: px(60), h: menubar_h() }, bounds(w, h));
+    // The corner of the screen right and below of the title, with a margin
+    // for the shadow round the menu.
+    let (cw, ch) = ((at.x + at.w + px(32)).min(w), (at.y + at.h + px(32)).min(h));
+    let mut words = vec![DESK; (cw * ch) as usize];
+    // SAFETY: `words` is this test's Vec of `cw` by `ch` words, held by
+    // nothing else while the layer draws.
+    let mut fb = unsafe { layer(words.as_mut_ptr() as u64, cw * 4, cw, ch) };
+    draw(&mut fb, Menu::new(&items), at, &Pointer::new());
+    Shot { w: cw, h: ch, px: words.into_iter().map(|p| 0xFF00_0000 | p).collect() }
+}
+
+/* One test: the scale and the text size are one setting for the process. */
+#[test]
+fn the_menu_bars_drop_downs_match_their_goldens_at_every_size_and_canvas() {
+    for (w, h, q) in CANVASES {
+        for (steps, size) in SIZES {
+            set(q, steps);
+            // The dock lane adds a row to it (rows.rs).
+            let lane = if cfg!(feature = "desktop-dock") { "_dock" } else { "" };
+            check(
+                &format!("menubar_app{lane}_{size}"),
+                &dropdown(menubar_menu::app(), px(120), (w, h)),
+            );
+            // The dock's tiles are icons alone: one golden a canvas.
+            #[cfg(feature = "desktop-dock")]
+            if steps == 1 {
+                check("dock", &dock((w, h)));
+            }
+        }
+    }
+    set(4, 1);
+}
+
+/// The dock's tiles, as the shell lays them out on a `w` by `h` screen:
+/// closed, open, focused and off, drawn on the dock's panel; the band of the
+/// screen the dock and its shadow take (`dock_area_rect`).
+#[cfg(feature = "desktop-dock")]
+fn dock((w, h): (u32, u32)) -> Shot {
+    use desktop_proofs::render::layout::*;
+    use desktop_proofs::shell_dock_view::{draw, row, Tile};
+    use nonos_toolkit::icons::IconId;
+    let d = bottom_dock_rect(w, h);
+    let t = Tile { icon: IconId::Terminal, open: false, active: false, pulsing: false, off: false };
+    let tiles = [t, Tile { open: true, ..t }, Tile { active: true, ..t }, Tile { off: true, ..t }];
+    let (top, th) = (d.y + dock_box_inset(), d.h - 2 * dock_box_inset());
+    let boxes = row(d.x + dock_pad(), top, taskbar_entry_w(), th, dock_stride(), tiles.len());
+    let mut words = vec![DESK; (w * h) as usize];
+    // SAFETY: `words` is this test's Vec of `w` by `h` words, held by
+    // nothing else while the dock draws into it, and it outlives the layer.
+    let mut fb = unsafe { layer(words.as_mut_ptr() as u64, w * 4, w, h) };
+    draw(&mut fb, &tiles, &boxes, px(21), &Pointer::new());
+    let band = dock_area_rect(w, h);
+    let px: Vec<u32> = words[(band.y * w) as usize..].iter().map(|p| 0xFF00_0000 | p).collect();
+    Shot { w, h: h - band.y, px }
+}

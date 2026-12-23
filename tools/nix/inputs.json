@@ -7966,6 +7966,7 @@
    "userland/capsule_wm/src",
    "userland/compositor/src",
    "userland/desktop_proofs",
+   "userland/inflate",
    "userland/launch_proto",
    "userland/libc",
    "userland/nonos_lock",
