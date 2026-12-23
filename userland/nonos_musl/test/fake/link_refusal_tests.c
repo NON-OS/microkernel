@@ -61,11 +61,12 @@ int link_hard(void)
 }
 
 /* The gate refuses SYMLINK and READLINK to a rooted process whatever the
- * path; readlink still tells what is there from what is not, as before. */
+ * path; readlink still tells what is there from what is not, as before,
+ * and a link of its own made before it was rooted is still no folder. */
 int link_rooted(void)
 {
 	char buf[16];
-	CHECK(link_tree(0) == 0, "the tree");
+	CHECK(link_tree("/tmp/w/ln") == 0, "the tree");
 	fake_stat_root = "/tmp/w";
 	long r = fs(SYS_symlink, (long)"real", (long)"/tmp/w/l", 0, 0);
 	CHECK(r == -EACCES, "a rooted symlink gave %ld", r);
@@ -73,6 +74,8 @@ int link_rooted(void)
 	CHECK(r == -EINVAL && fake_readlinks == 1, "a rooted readlink of a folder gave %ld", r);
 	r = fs(SYS_readlink, (long)"/tmp/w/none", (long)buf, sizeof buf, 0);
 	CHECK(r == -ENOENT, "a rooted readlink of nothing gave %ld", r);
+	r = fs(SYS_readlink, (long)"/tmp/w/ln", (long)buf, sizeof buf, 0);
+	CHECK(r == -EACCES, "a rooted readlink of its own link gave %ld", r);
 	return 0;
 }
 

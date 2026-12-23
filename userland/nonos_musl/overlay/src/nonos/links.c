@@ -66,17 +66,18 @@ hidden long __nonos_symlinkat(const char *target, int dirfd, const char *upath)
 }
 
 /* What a path READLINK found no link at is to readlink(2): EINVAL when it
- * names anything (a directory the store holds no entry for, "/", a device
- * of the library), else the errno a lookup of it gives (ENOENT, ENOTDIR,
- * EACCES). The gate refuses READLINK to a rooted process whatever the
- * path, and such a process can make no link, so for it the lookup alone
- * decides; any other caller refused READLINK is refused that lookup too,
- * and keeps the errno of its refusal. */
-static long not_a_link(const char *path)
+ * names anything but a link (a directory the store holds no entry for, "/",
+ * a device of the library), else the errno a lookup of it gives (ENOENT,
+ * ENOTDIR, EACCES). The gate refuses READLINK to a rooted process whatever
+ * the path, so for it a lookup that does not follow decides, and a link of
+ * its own made before it was rooted keeps the refusal; any other caller
+ * refused READLINK is refused that lookup too, and keeps its errno. */
+static long not_a_link(const char *path, long refused)
 {
 	struct kstat k;
-	long rc = __nonos_fstatat(AT_FDCWD, path, &k, 0);
-	return rc ? rc : -EINVAL;
+	long rc = __nonos_fstatat(AT_FDCWD, path, &k, AT_SYMLINK_NOFOLLOW);
+	if (rc) return rc;
+	return S_ISLNK(k.st_mode) ? refused : -EINVAL;
 }
 
 hidden long __nonos_readlinkat(int dirfd, const char *upath, char *buf, size_t size)
@@ -92,7 +93,7 @@ hidden long __nonos_readlinkat(int dirfd, const char *upath, char *buf, size_t s
 	body[0] = pl;
 	memcpy(body + 1, path, pl);
 	rc = vfs_call(caller(), OP_READLINK, body, 1 + pl, target, sizeof target);
-	if (rc == -ENOENT || rc == -EACCES) return not_a_link(path);
+	if (rc == -ENOENT || rc == -EACCES) return not_a_link(path, rc);
 	if (rc < 0) return rc;
 	/* The store keeps no empty target: an empty answer is a service at fault. */
 	if (!rc) return -EIO;
