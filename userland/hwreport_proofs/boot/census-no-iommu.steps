@@ -1,0 +1,8 @@
+# The boot census on a q35 machine with no remapping unit, driven with
+# tools/nonos-drive: the test image as it is built (nonos-capsule-driver-xhci,
+# -ps2-input, -usb-hid and the storage drivers in it). No step types; the
+# census writes its rows once its wait is over (boot_census/when.rs), the
+# keyboard and the PS/2 pointer up, and the USB host held for the DMA the
+# no-IOMMU posture keeps from it (boot_census/dma_hold.rs).
+until:[CENSUS] summary:1200
+wait:5
