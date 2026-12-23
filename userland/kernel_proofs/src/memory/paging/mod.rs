@@ -23,6 +23,10 @@ pub mod types;
 pub mod entry_store;
 #[cfg(test)]
 mod one_writer_tests;
+#[path = "../../../../../src/memory/paging/table_book.rs"]
+pub mod table_book;
+#[cfg(test)]
+mod table_book_tests;
 #[path = "../../../../../src/memory/paging/table_window.rs"]
 pub mod table_window;
 #[cfg(test)]
