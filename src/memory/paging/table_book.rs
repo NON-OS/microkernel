@@ -105,13 +105,3 @@ impl Book {
         &self.blocks[..self.count]
     }
 }
-
-/// The 2 MiB-aligned block inside a run of `frames` 4 KiB frames from
-/// `start`, and the head and tail of the run around it, base and frames
-/// each; None when the run holds no whole block.
-pub fn carve(start: u64, frames: u64) -> Option<(u64, (u64, u64), (u64, u64))> {
-    let end = start.checked_add(frames.checked_mul(4096)?)?;
-    let base = start.checked_add(BLOCK - 1)? & !(BLOCK - 1);
-    let top = base.checked_add(BLOCK).filter(|&t| t <= end)?;
-    Some((base, (start, (base - start) / 4096), (top, (end - top) / 4096)))
-}

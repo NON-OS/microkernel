@@ -26,7 +26,6 @@
 
 use crate::arch::paging::descriptor;
 use crate::memory::addr::PhysAddr;
-use crate::memory::frame_alloc;
 use crate::memory::paging::constants::{pte_is_present, PAGE_TABLE_ENTRIES};
 use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::{PagingError, PagingResult};
@@ -49,14 +48,9 @@ pub(super) unsafe fn seed_kernel_half_pdpts(kernel_cr3: PhysAddr) -> PagingResul
         if pte_is_present(pml4[i]) {
             continue;
         }
-        let pdpt_frame = frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
-        let pdpt_va = phys_to_virt_checked(pdpt_frame).ok_or(PagingError::NoActivePageTable)?;
-        // SAFETY: a frame allocated just now, named nowhere until the entry
-        // below is written: its directmap view is this loop alone.
-        let pdpt = unsafe { &mut *(pdpt_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
-        for entry in pdpt.iter_mut() {
-            store(entry, 0);
-        }
+        // Zeroed by table_frames, named nowhere until the entry below is written.
+        let pdpt_frame = crate::memory::paging::table_frames::take()
+            .ok_or(PagingError::FrameAllocationFailed)?;
         store(&mut pml4[i], descriptor::table(pdpt_frame.as_u64(), false));
     }
     Ok(())

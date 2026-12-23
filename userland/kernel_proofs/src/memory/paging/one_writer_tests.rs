@@ -28,13 +28,15 @@ const TREES: [&str; 4] =
 /// The store and the window it writes through under nonos-ro-page-tables.
 const STORE: [&str; 2] = ["memory/paging/entry_store.rs", "memory/paging/table_window.rs"];
 /// Writes in these trees that set no table word: a flags value, a counter,
-/// the MMU's own state.
-const NOT_TABLES: [(&str, &str); 5] = [
+/// the MMU's own state, the table pool's book of blocks.
+const NOT_TABLES: [(&str, &str); 7] = [
     ("types/permissions/ops.rs", "*self = self.union(rhs);"),
     ("faults/demand_book.rs", "*c = Counter { group, pages: 1 };"),
     ("mmu/init.rs", "*self.protection_flags.lock() = protect::apply()?;"),
     ("mmu/init.rs", "*init_guard = true;"),
     ("mmu/page_tables.rs", "*self.current_cr3.lock() = root;"),
+    ("paging/table_book.rs", "self.blocks[self.count] = base;"),
+    ("paging/table_book.rs", "self.used[self.count] = [0; WORDS];"),
 ];
 
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {

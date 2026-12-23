@@ -26,7 +26,6 @@
 use super::super::error::{MmuError, MmuResult};
 use super::core::MMU;
 use crate::memory::addr::PhysAddr;
-use crate::memory::frame_alloc;
 
 impl MMU {
     /// Record the page table the CPU is already translating through.
@@ -40,6 +39,6 @@ impl MMU {
     }
 
     pub(super) fn allocate_page_table_frame(&self) -> MmuResult<PhysAddr> {
-        frame_alloc::allocate_frame().ok_or(MmuError::FrameAllocationFailed)
+        crate::memory::paging::table_frames::take().ok_or(MmuError::FrameAllocationFailed)
     }
 }

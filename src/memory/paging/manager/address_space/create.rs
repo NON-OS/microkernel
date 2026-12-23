@@ -21,7 +21,6 @@
 use super::super::core::PagingManager;
 use super::super::directory;
 use super::kernel_half::seed_kernel_half_pdpts;
-use crate::memory::frame_alloc;
 use crate::memory::paging::constants::KERNEL_ASID;
 use crate::memory::paging::error::{PagingError, PagingResult};
 use crate::memory::paging::types::AddressSpace;
@@ -48,15 +47,15 @@ impl PagingManager {
     pub fn create_address_space(&mut self, process_id: u32) -> PagingResult<u32> {
         let asid = self.next_asid;
         self.next_asid = self.next_asid.wrapping_add(1);
-        let page_table_frame =
-            frame_alloc::allocate_frame().ok_or(PagingError::FrameAllocationFailed)?;
+        let page_table_frame = crate::memory::paging::table_frames::take()
+            .ok_or(PagingError::FrameAllocationFailed)?;
         let address_space = AddressSpace::new(asid, page_table_frame, process_id);
         self.address_spaces.insert(asid, address_space);
         // SAFETY: page_table_frame was allocated just above and is not yet in
         // the directory, so no table or cpu names it.
         if let Err(e) = unsafe { self.clone_kernel_half_into(page_table_frame) } {
             self.address_spaces.remove(&asid);
-            let _ = frame_alloc::deallocate_frame(page_table_frame);
+            crate::memory::paging::table_frames::give(page_table_frame);
             return Err(e);
         }
         directory::publish(asid, process_id, page_table_frame.as_u64());

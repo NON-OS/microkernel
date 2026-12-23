@@ -10,6 +10,10 @@ pub mod error;
 pub mod manager;
 mod stats;
 pub mod table_book;
+pub mod table_frames;
+pub mod table_grow;
+#[cfg(feature = "nonos-ro-page-tables")]
+mod table_pool;
 pub mod table_window;
 pub mod tlb;
 pub mod types;

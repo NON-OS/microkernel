@@ -28,3 +28,14 @@ pub fn store(slot: &mut u64, value: u64) {
     #[cfg(feature = "nonos-ro-page-tables")]
     super::table_window::write(slot, value);
 }
+
+/// Set every entry of `table` to zero: a fresh table before it is linked,
+/// or one no table names any more before it is given back.
+pub fn clear(table: &mut [u64; 512]) {
+    #[cfg(not(feature = "nonos-ro-page-tables"))]
+    for slot in table.iter_mut() {
+        *slot = 0;
+    }
+    #[cfg(feature = "nonos-ro-page-tables")]
+    super::table_window::write_all(table, 0);
+}

@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The page-table pool's book: frames only from blocks it holds, each once
-//! until given back, a request to grow when full, a refusal at its limit,
-//! and the 2 MiB block carved out of an unaligned run.
+//! until given back, a request to grow when full, and a refusal at its limit.
 
-use super::table_book::{carve, Book, Taken, BLOCK, FRAMES, MAX_BLOCKS};
+use super::table_book::{Book, Taken, BLOCK, FRAMES, MAX_BLOCKS};
 
 #[test]
 fn a_new_book_asks_to_grow_and_takes_only_aligned_blocks() {
@@ -71,16 +70,4 @@ fn at_its_limit_the_book_refuses_and_never_grows() {
     assert_eq!(b.take(), Taken::Full);
     assert!(!b.add((MAX_BLOCKS as u64 + 1) * BLOCK), "no room");
     assert_eq!(b.blocks().len(), MAX_BLOCKS);
-}
-
-#[test]
-fn a_block_is_carved_from_an_unaligned_run() {
-    let (base, head, tail) = carve(0x20_3000, 1023).expect("1023 frames hold a block");
-    assert_eq!(base, 0x40_0000);
-    assert_eq!(head, (0x20_3000, (0x40_0000 - 0x20_3000) / 4096));
-    assert_eq!(tail, (0x60_0000, (0x20_3000 + 1023 * 4096 - 0x60_0000) / 4096));
-    assert_eq!(head.1 + 512 + tail.1, 1023, "every frame of the run is accounted for");
-    assert_eq!(carve(0x40_0000, 512), Some((0x40_0000, (0x40_0000, 0), (0x60_0000, 0))));
-    assert_eq!(carve(0x20_3000, 512), None, "512 unaligned frames hold none");
-    assert_eq!(carve(u64::MAX - 4095, 1023), None);
 }
