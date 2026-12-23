@@ -187,6 +187,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "spawn_word"
+path = "fuzz_targets/spawn_word.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false
