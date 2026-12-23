@@ -75,6 +75,12 @@ impl Held {
         self.top_met(start, len).is_some()
     }
 
+    /// Every run held, kept or lent: each frame a swallowed free gave back
+    /// lies in one of them, so the power-off wipe scrubs these.
+    pub(crate) fn runs(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
+        self.kept.iter().chain(&self.lent).copied()
+    }
+
     /// The last byte of `[start, start + len)` a hold shares, if any.
     pub(crate) fn top_met(&self, start: u64, len: u64) -> Option<u64> {
         let end = start.saturating_add(len);

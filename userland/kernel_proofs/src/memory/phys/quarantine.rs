@@ -25,6 +25,8 @@ use std::cell::RefCell;
 mod lent;
 #[path = "../../../../../src/memory/phys/quarantine_rule.rs"]
 mod rule;
+#[path = "../../../../../src/memory/phys/quarantine_scrub.rs"]
+mod walk;
 
 pub(crate) use lent::Swallowed;
 
@@ -50,6 +52,24 @@ pub(crate) fn swallow(f: Swallowed) -> bool {
 /// As the kernel: the last byte of `[start, start + len)` a hold meets.
 pub(crate) fn held_top(start: u64, len: u64) -> Option<u64> {
     HELD.with(|h| h.borrow().top_met(start, len))
+}
+
+/// The kernel's walk of the runs, its lock free after `held_for` tries: what
+/// it scrubbed, and its answer. It may ask to go on `patience` times.
+pub(crate) fn scrubbed(any: bool, held_for: u32, patience: u32) -> (Vec<(u64, u64)>, bool) {
+    let (mut out, mut tries, mut asked) = (Vec::new(), 0, 0);
+    let done = HELD.with(|h| {
+        let take = || {
+            tries += 1;
+            (tries > held_for).then(|| h.borrow())
+        };
+        let again = || {
+            asked += 1;
+            asked <= patience
+        };
+        walk::scrub_runs(any, take, |start, len| out.push((start, len)), again)
+    });
+    (out, done)
 }
 
 /// Hold `[start, start + len)` for a lend, as `hold_lent`.
