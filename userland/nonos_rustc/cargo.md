@@ -117,7 +117,7 @@ rustc-test, which answers a linker command by its name alone
 the path of `-Clinker` as given, under the carried sysroot: it checks
 neither that the file is there nor `access` with `X_OK`, which the NONOS
 C library answers EACCES for any file that is not a directory
-([`fd.c:1715`](../nonos_musl/overlay/src/nonos/fd.c#L1715 "do_access")).
+([`fd.c:1626`](../nonos_musl/overlay/src/nonos/fd.c#L1626 "do_access")).
 
 A build script links as a static PIE of the musl triple, with the start
 files of the carried sysroot. Its `rcrt1.o` is the `crt1.o` of the NONOS
