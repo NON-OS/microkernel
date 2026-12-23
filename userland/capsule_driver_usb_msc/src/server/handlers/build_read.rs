@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_BUILD_READ10: a block request checked, then the wrapped READ(10) for the
+//! kernel to send.
+
 use crate::bot::{CommandBlockWrapper, CBW_FLAG_IN};
 use crate::protocol::{Request, BLOCK_BYTES, CBW_LEN, HDR_LEN, STATUS_LEN};
 use crate::scsi;

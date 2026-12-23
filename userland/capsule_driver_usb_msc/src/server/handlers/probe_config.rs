@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_PROBE_CONFIG: a configuration descriptor walked, its bindings kept and
+//! written back.
+
 use crate::descriptors::{encode_probe, parse_config};
 use crate::protocol::{Request, HDR_LEN, STATUS_LEN};
 use crate::server::respond;

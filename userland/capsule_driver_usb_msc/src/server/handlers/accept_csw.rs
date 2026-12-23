@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_ACCEPT_CSW: the status wrapper a device sent, held to the command under
+//! way, and its status passed back.
+
 use crate::bot;
 use crate::protocol::Request;
 use crate::server::respond;
