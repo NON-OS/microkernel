@@ -18,7 +18,8 @@ check.
 under ptrace and is answered from `abi/syscalls.toml`, by the host for
 memory, futexes and threads and by the probe for the clocks, the arguments,
 child processes and the file service, over a directory that stands for the
-store. It runs the tests of the rooted start in `syscall` (patch 0024), then
+store. It runs the tests of the rooted start in `syscall` (patch 0024) and
+of file and socket calls from a `testing/synctest` bubble (patch 0026), then
 the go tool as go-test rooted at a run `/tmp/go/1.1` that holds the sources
 `hello` reads: `go version`, `go env` from a hostile environment the runner
 replaces, a build whose `go.env` names a CC and a GOCACHEPROG, EPERM with no

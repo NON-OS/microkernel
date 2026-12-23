@@ -25,6 +25,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0019 | `runtime`: heap reservations are kept outside the windows the broker maps |
 | 0024 | `syscall`, `cmd/go`: the tool and named forms of a start below a file root, and the go-test runner |
 | 0025 | `syscall`: a child is started on route Pipe, so a write to its full output waits for the parent instead of being dropped (EAGAIN on a non-blocking descriptor, EPIPE once the parent has gone); a start refused ENOMEM is asked again, up to eight times |
+| 0026 | `syscall`, `internal/syscall/nonos`: the vfs and socket threads start at init and answer a caller in a `testing/synctest` bubble as a member of it, so a file or socket call from a bubble is no fatal error and keeps the bubble busy |
 
 ## Build
 
