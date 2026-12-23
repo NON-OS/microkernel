@@ -36,6 +36,7 @@ mod cursor_shape_ask_tests;
 mod cursor_shape_desk_tests;
 mod cursor_shape_tests;
 mod damage_cover;
+mod damage_edge_tests;
 mod damage_full_tests;
 mod damage_tests;
 mod flip_submit_tests;
