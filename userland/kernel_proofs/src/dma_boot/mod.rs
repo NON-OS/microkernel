@@ -24,16 +24,7 @@ pub use super::dma_handoff::dma_pass::MAX_RMRRS;
 pub mod memory {
     pub mod memory_type {
         pub const RESERVED: u32 = 0;
-        pub const LOADER_CODE: u32 = 1;
-        pub const LOADER_DATA: u32 = 2;
-        pub const BOOT_SERVICES_CODE: u32 = 3;
-        pub const BOOT_SERVICES_DATA: u32 = 4;
-        pub const RUNTIME_SERVICES_CODE: u32 = 5;
-        pub const RUNTIME_SERVICES_DATA: u32 = 6;
-        pub const CONVENTIONAL: u32 = 7;
-        pub const ACPI_RECLAIM: u32 = 9;
         pub const ACPI_NVS: u32 = 10;
-        pub const PERSISTENT: u32 = 14;
     }
 }
 
@@ -59,6 +50,8 @@ mod glue_tests;
 #[cfg(test)]
 mod kept_tests;
 #[cfg(test)]
-mod rule_tests;
+mod memory_tests;
+#[cfg(test)]
+mod stolen_tests;
 #[cfg(test)]
 mod stop_tests;
