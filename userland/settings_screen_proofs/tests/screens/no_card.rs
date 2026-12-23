@@ -79,3 +79,15 @@ fn every_network_state_is_said_in_plain_words() {
         assert!(!said.chars().any(|c| c.is_ascii_digit()), "{said}");
     }
 }
+
+/*
+ * The block of each app's network told how an app on Nym or Tor leaves, but
+ * not which apps may reach the network at all. It now says so first.
+ */
+#[test]
+fn the_apps_block_says_which_apps_can_use_the_network() {
+    use settings_screen_proofs::settings::schema::blocks::network::{APPS_NOTE, NETWORK};
+    assert!(APPS_NOTE.starts_with("Every app that is turned on can use the network."));
+    let block = NETWORK.iter().find(|b| b.title == "Each app's network").expect("the block");
+    assert_eq!(block.note, Some(APPS_NOTE));
+}

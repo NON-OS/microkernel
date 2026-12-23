@@ -18,6 +18,9 @@ use nonos_policy_proto::Field;
 
 use crate::settings::schema::rows::{Block, Live, Pill, Row};
 
+/// Who may reach the network, and through what, as the page says it.
+pub const APPS_NOTE: &str = "Every app that is turned on can use the network. Each one goes out through the network shown beside it, whatever the default. Enter on the first row puts every app back on the default.";
+
 pub const NETWORK: &[Block] = &[
     Block {
         title: "Default network",
@@ -27,7 +30,7 @@ pub const NETWORK: &[Block] = &[
     },
     Block {
         title: "Each app's network",
-        note: Some("An app on Nym or Tor leaves through it whatever the default. Enter on the first row puts every app back on the default."),
+        note: Some(APPS_NOTE),
         pill: Pill::None,
         rows: &[Row::Field(Field::AppRoutes), Row::AppRoutes],
     },
