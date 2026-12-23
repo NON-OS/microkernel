@@ -21,7 +21,7 @@ use crate::router_shell_keys::{
     KEY_VOLUME_DOWN as ROUTER_DOWN, KEY_VOLUME_UP as ROUTER_UP,
 };
 use crate::shell_system_keys::system_key::{
-    system_key, SystemKey, POWER_OFF_UNAVAILABLE, SLEEP_NOT_SUPPORTED,
+    system_key, SystemKey, POWER_OFF_UNAVAILABLE, SLEEP_NOT_SUPPORTED, SLEEP_SAID_LINE,
 };
 use crate::shell_system_keys::volume::{volume_key, VolumeKey};
 use crate::toast_state::toast::TOAST_TEXT_MAX;
@@ -61,4 +61,15 @@ fn the_power_key_says_the_desktop_cannot_power_off() {
 fn the_sleep_button_says_nonos_does_not_sleep() {
     assert_eq!(SLEEP_NOT_SUPPORTED, b"N\xD8NOS does not sleep; it stays on");
     assert!(SLEEP_NOT_SUPPORTED.len() <= TOAST_TEXT_MAX, "cut in a toast");
+}
+
+#[test]
+fn the_sleep_notice_is_said_on_serial_after_the_screen() {
+    assert_eq!(SLEEP_SAID_LINE, b"[SHELL] sleep key: NONOS does not sleep; said on screen\n");
+    assert!(SLEEP_SAID_LINE.is_ascii());
+    let src = include_str!("../../../../capsule_desktop_shell/src/server/handlers/system_keys.rs");
+    let arm = src.find("SystemKey::Sleep => {").expect("sleep arm");
+    let toast = src[arm..].find("ctx.toasts.replace(SLEEP_NOT_SUPPORTED,").expect("toast");
+    let line = src[arm..].find("debug_line_if_held(SLEEP_SAID_LINE)").expect("line");
+    assert!(toast < line);
 }
