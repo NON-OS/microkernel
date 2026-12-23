@@ -13,13 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! 09  SETTINGS: the network this account is on, where its key is kept,
-//! what the requests go over, and the things done to the key itself.
+
+//! What Settings presses do, and the words of its key list; the screen is
+//! drawn on the new frame (side/settings.rs).
 
 pub mod click;
-mod facts;
-mod show;
 mod words;
 
-pub use show::show;
 pub use words::ROWS;

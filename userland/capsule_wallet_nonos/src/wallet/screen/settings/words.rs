@@ -14,10 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The settings screen's words: its lead and the rows of the key list.
-
-pub(super) const LEAD: &str = "One key holds an account on Ethereum mainnet and on Sepolia. \
-     Sepolia is the test network, where the shield pool runs and nothing has value.";
+//! The rows of the Settings key list, in press order.
 
 /// The rows of the key list, in press order.
 pub const ROWS: [&str; 6] = [

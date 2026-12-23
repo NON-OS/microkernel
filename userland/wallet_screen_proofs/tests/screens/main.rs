@@ -28,6 +28,7 @@ mod purchase;
 mod receive_states;
 mod send_keys;
 mod send_states;
+mod settings_states;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod side_keys;

@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The screens of the two wallets on the new frame (look/): the welcome,
-//! and the home, send, review and receive of each side.
+//! and the home, send, review, receive and settings of each side.
 
 mod actions;
 pub mod cells;
+mod chips;
 mod field;
 mod figure;
 pub mod frame;
@@ -36,6 +37,8 @@ pub mod review_public;
 mod seen_by;
 pub mod send_private;
 pub mod send_public;
+pub mod settings;
+mod settings_rows;
 mod sign_row;
 mod split;
 mod stops;

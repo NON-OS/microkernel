@@ -28,7 +28,7 @@ The words derive the account at `m/44'/60'/0'/0/0`, the standard Ethereum path, 
 
 `Add account` opens further accounts of the same phrase, each on its own hardened branch, `m/44'/60'/1'/0/0` to `m/44'/60'/7'/0/0`: eight accounts in all. Accounts added before this release stay on `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`, and the account list remembers which path each one uses. After a restore from words the wallet looks for further accounts on both paths, indices 1 to 7, and keeps each address the chain shows was used; a path is left after two unused addresses in a row, and if a read does not come it says which accounts it could not look for. Each account in the list says whether its public key is known: `Public key not shown yet`, `Public key is now public` once it has signed anything (a transaction, a message or a permit), or `Unknown` when its history could not be read. An address is 160 bits and its signature is secp256k1.
 
-The `Settings` screen of the wallet itself picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
+The `Settings` place of either side picks the network (`Ethereum mainnet` or `Sepolia`), lists the open account, whether its key is `sealed to this machine` or `in memory, gone at reboot`, what requests go over, the RPC host and the last block read on each network, and offers `Show the private key`, `Restore from recovery words`, `Import a private key`, `Lock the screen`, the meter and publishing a listing.
 
 ## Networks and assets
 
@@ -90,7 +90,7 @@ The code behind each section, at the commit in the footer.
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
   - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:25`](../../userland/capsule_keyring/src/server/words_own.rs#L25 "MAX_ACCOUNT_INDEX").
-  - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:25`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs#L25 "ROWS").
+  - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:20`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L20 "ROWS").
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
   - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:41-43`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L41-L43 "PRIVATE"), and the fresh account offered once the account has sent: `fresh_offered` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:50`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L50 "fresh_offered").

@@ -13,6 +13,7 @@ The wallet drawn on the host through its own paint code. The `wallet` module of 
 | [`tests/screens/side_keys.rs`](tests/screens/side_keys.rs#L17 "keyboard") | the presses each home draws, and the column driven by keys |
 | [`tests/screens/send_states.rs`](tests/screens/send_states.rs#L17 "Send"), [`tests/screens/private_states.rs`](tests/screens/private_states.rs#L17 "Private Send") and [`tests/screens/send_keys.rs`](tests/screens/send_keys.rs#L17 "keyboard") | the Send of each side and its review: their states, and their presses in Tab order |
 | [`tests/screens/receive_states.rs`](tests/screens/receive_states.rs#L17 "Receive") | Receive of each side: its states and its presses |
+| [`tests/screens/settings_states.rs`](tests/screens/settings_states.rs#L17 "Settings") | Settings: its states and its presses |
 | [`tests/screens/hold_rules.rs`](tests/screens/hold_rules.rs#L17 "holding") | signing only by holding |
 | [`tests/screens/side_rules.rs`](tests/screens/side_rules.rs#L17 "rules") | the rules under the new screens: read states, places, figures |
 | [`tests/screens/purchase.rs`](tests/screens/purchase.rs#L17 "purchase") | a mainnet escrow purchase of 4 x 10^18 base units, built at each of its steps |
@@ -27,14 +28,15 @@ The tolerance is ten times tighter than the one of `setup_screen_proofs`, becaus
 |---|---|
 | A purchase at its consent, its funding and its failure matches its goldens | [`views.rs:70`](tests/screens/views.rs#L70 "wallet_05_purchase_consent") |
 | A delivered package, whole or with chunk 3 failing the meter, matches its goldens | [`views.rs:74`](tests/screens/views.rs#L74 "wallet_08_purchase_delivered") |
-| The welcome, both homes, the Send of each side and its review, the proof under way, Receive of each side, with each wrong state (split between two nodes, no route, not enough ETH for the fee, words without the LONEWOLF tag, no pool address), match their goldens at every size | [`sides.rs:83`](tests/screens/sides.rs#L83 "check_all") |
+| The welcome, both homes, the Send of each side and its review, the proof under way, Receive and Settings of each side, with each wrong state (split between two nodes, no route, not enough ETH for the fee, words without the LONEWOLF tag, no pool address, a network switch refused), match their goldens at every size | [`sides.rs:86`](tests/screens/sides.rs#L86 "check_all") |
 | Each home draws its presses in Tab order, and none sends while two nodes disagree | [`side_keys.rs:39`](tests/screens/side_keys.rs#L39 "home_presses") |
 | The column switches side and opens places by keyboard alone, keeping the place | [`side_keys.rs:86`](tests/screens/side_keys.rs#L86 "column_keys") |
 | The send forms and reviews draw their presses in Tab order; nothing proves, reviews or signs while stopped, and the pool's Confirm is held back until focus has been held | [`send_keys.rs:27`](tests/screens/send_keys.rs#L27 "send_presses"), [`send_keys.rs:58`](tests/screens/send_keys.rs#L58 "private_presses") |
 | Receive copies only the address of the side on show, and offers a fresh account only once the open one has sent | [`receive_states.rs:71`](tests/screens/receive_states.rs#L71 "receive_presses") |
+| Settings offers the key's rows only once an account is open, after the network chips | [`settings_states.rs:47`](tests/screens/settings_states.rs#L47 "settings_presses") |
 | A hold signs only after its time over the same transaction with focus kept; letting go, focus lost or any changed field signs nothing | [`hold_rules.rs:43`](tests/screens/hold_rules.rs#L43 "a_hold_signs_only_once_held_long_enough"), [`hold_rules.rs:57`](tests/screens/hold_rules.rs#L57 "letting_go_losing_focus_or_a_change_signs_nothing") |
 
-The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:34`](tests/screens/views.rs#L34 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:90`](tests/screens/sides.rs#L90 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:66`](tests/screens/views.rs#L66 "One test")).
+The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:34`](tests/screens/views.rs#L34 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:94`](tests/screens/sides.rs#L94 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:66`](tests/screens/views.rs#L66 "One test")).
 
 ## Run it
 
