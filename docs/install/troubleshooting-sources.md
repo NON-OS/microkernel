@@ -33,7 +33,7 @@ section by section.
   - No installer in the image: `refuse_install_without_installer` in [`src/kernel_core/init/entry/install_refusal.rs:38-51`](../../src/kernel_core/init/entry/install_refusal.rs#L38-L51 "refuse_install_without_installer").
 - Programs that do not start
   - What each mode refuses: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-46`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L46 "refused").
-  - The `[PROFILE]` line: `check` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-44`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L44 "check").
+  - The `[PROFILE]` line: `check` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:32-51`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L32-L51 "check").
 - Setup and Wi-Fi
   - `card not supported yet`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
   - The join lines: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-37`](../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L37 "join_text").

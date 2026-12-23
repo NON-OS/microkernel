@@ -60,9 +60,9 @@ corners, a thin outline and a shadow, with nothing drawn over what they show.
 - **No DMA protection reads `on` on every menu frame.** A `dev-qemu` loader
   gives that consent itself, since no person sits at the menu of a virtual
   machine (`EMULATION_CONSENT`,
-  [`nonos-bootloader/src/boot_entry/vars.rs:73-78`](../../../nonos-bootloader/src/boot_entry/vars.rs#L73-L78 "EMULATION_CONSENT")).
+  [`nonos-bootloader/src/boot_entry/vars.rs:106-111`](../../../nonos-bootloader/src/boot_entry/vars.rs#L106-L111 "EMULATION_CONSENT")).
   Every other loader takes it from the menu alone
-  ([`nonos-bootloader/src/boot_entry/vars.rs:75-77`](../../../nonos-bootloader/src/boot_entry/vars.rs#L75-L77 "nonos-release"))
+  ([`nonos-bootloader/src/boot_entry/vars.rs:108-110`](../../../nonos-bootloader/src/boot_entry/vars.rs#L108-L110 "nonos-release"))
   and shows `off` until then
   ([`nonos-bootloader/src/bootmenu/model.rs:47`](../../../nonos-bootloader/src/bootmenu/model.rs#L47 "Toggle")).
 - **Hardened is refused** because the firmware has no Secure Boot keys.

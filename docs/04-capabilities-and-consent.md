@@ -26,7 +26,7 @@ sensitive bits out of that set
 A spawned capsule then gets the word from its manifest, as
 [section 0.2](00-what-nonos-is.md#02-the-guarantees) states. A boot profile
 that runs no network removes `Network` from every other program
-([`profile_gate.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52 "caps")).
+([`profile_gate.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L59 "caps")).
 
 ## 4.2 Grant, revoke, check
 

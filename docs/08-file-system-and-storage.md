@@ -37,7 +37,7 @@ keeps at setup, or a later boot restores that kept choice. On a boot that
 keeps nothing, the file service refuses each persist with EACCES and lets
 only a wipe of a record the disk already holds through. The kernel store
 write checks the same thing itself, so the promise does not rest on the
-file service alone ([`keep.rs:61`](../src/security/zerostate/keep.rs#L61 "store_write_allowed")).
+file service alone ([`keep.rs:64`](../src/security/zerostate/keep.rs#L64 "store_write_allowed")).
 An installed disk volume is opened only on a boot that keeps. Before that
 the volume is in RAM, and it is dropped, not copied, when keeping turns on
 ([`src/security/zerostate/volume_rule.rs:35`](../src/security/zerostate/volume_rule.rs#L35 "place")).

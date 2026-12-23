@@ -26,7 +26,7 @@ floor, in every mode but Development, and when its STARK trailer fails, in every
 mode (`verify_signature` in
 [`nonos-bootloader/src/boot/crypto/signature/verify.rs:25-40`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L25-L40 "verify_signature"), `enforce_floor` in
 [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-42`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L42 "enforce_floor"), `attest_kernel` in
-[`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-60`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34-L60 "attest_kernel")). The checks that
+[`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-54`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34-L54 "attest_kernel")). The checks that
 reach those verdicts sit in the loader verification module, which these pages
 do not describe; [Boot chain and signatures](boot-chain-and-signatures.md) and
 [Rollback protection](rollback-protection.md) say what the loader does with each
