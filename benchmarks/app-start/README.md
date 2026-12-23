@@ -41,7 +41,7 @@ the timing harness are written from.
 
 `run.py` boots the image fresh for each repetition, 5 by default, and
 walks it through a steps file
-([`benchmarks/app-start/run.py:59`](run.py#L59 "one")). A step is a click, a key, typed
+([`benchmarks/app-start/run.py:44`](run.py#L44 "one")). A step is a click, a key, typed
 text or a wait, and no step is timed from boot: a wait ends at the first
 frame, read every 0.1 s, in which a pixel has a given colour or a box of
 the screen has changed from the frame before the last action and then
@@ -102,7 +102,7 @@ in [results.md](results.md).
   which page shows, made from the screenshots of a KVM walk.
 - An application start counts from Return, so it holds the overview
   closing as well as the application drawing its window; the NONOS side
-  is to be timed from the same key.
+  ([nonos.md](nonos.md)) is timed from the same key.
 - The application list holds the GNOME counterparts expected on GNOME OS
   51.2, not yet seen on a booted image; one it lacks shows as stopped,
   never as fast.

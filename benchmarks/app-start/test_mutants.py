@@ -15,9 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Each rule of the CMP-APP walk, broken (mutants.json), must fail the
 tests of the walk. Each mutant is applied to a copy of its Python
-files and walks, beside the QEMU tools they load, whose unmutated form
-must pass, and a mutant that no longer applies exactly once fails too,
-so none rots into testing nothing.
+files and walks, beside the QEMU tools and launcher table they load,
+whose unmutated form must pass, and a mutant that no longer applies
+exactly once fails too, so none rots into testing nothing.
 
     python3 -m unittest benchmarks/app-start/test_mutants.py"""
 
@@ -31,7 +31,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
-TESTS = ("test_walk", "test_caret", "test_retry", "test_edges", "test_screen", "test_setup", "test_apps")
+TESTS = ("test_walk", "test_caret", "test_retry", "test_edges", "test_screen", "test_setup", "test_apps",
+         "test_nonos")
 
 
 def suite(tree):
@@ -47,7 +48,8 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d) / "benchmarks" / HERE.name
             tree.mkdir(parents=True)
-            (Path(d) / "tools").symlink_to(HERE.parent.parent / "tools")
+            for name in ("tools", "userland"):
+                (Path(d) / name).symlink_to(HERE.parent.parent / name)
             for path in [*HERE.glob("*.py"), *HERE.glob("*.json")]:
                 if path.name != Path(__file__).name:
                     shutil.copyfile(path, tree / path.name)

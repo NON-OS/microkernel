@@ -35,25 +35,10 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
 import apps as app_steps  # noqa: E402
+from summary import table  # noqa: E402
 import guest  # noqa: E402
 import walk  # noqa: E402
 from screen import png  # noqa: E402
-
-
-def table(runs, reps):
-    """Per label in walk order: the runs that reached it, median and range."""
-    order, got = [], {}
-    for figures, _ in runs:
-        for label, s in figures:
-            if label not in got:
-                order.append(label)
-            got.setdefault(label, []).append(s)
-    out = ["| Step | Runs | Seconds, median (range) |", "|---|---|---|"]
-    for label in order:
-        v = sorted(got[label])
-        out.append(f"| {label} | {len(v)} of {reps} | {v[len(v) // 2]:.2f} ({v[0]:.2f}-{v[-1]:.2f}) |")
-    stopped = [f"repetition {i + 1}: {why}" for i, (_, stops) in enumerate(runs) for why in stops]
-    return "\n".join(out) + "\n" + "".join(f"\n- {s}" for s in stopped) + "\n"
 
 
 def one(a, steps, apps, out):
