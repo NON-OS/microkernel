@@ -11,7 +11,8 @@ use crate::browser::dom::{parse, Dom};
 const TEXT: &str = include_str!("../../capsule_browser/src/qjs_dom/text.rs");
 
 fn chain(d: &mut Dom, n: usize) -> Vec<usize> {
-    let ids: Vec<usize> = (0..n).map(|_| d.create(NodeKind::Element, "div".into()).expect("room")).collect();
+    let ids: Vec<usize> =
+        (0..n).map(|_| d.create(NodeKind::Element, "div".into()).expect("room")).collect();
     for w in ids.windows(2) {
         assert!(d.attach(w[1], w[0]));
     }
@@ -57,3 +58,6 @@ fn the_text_walk_has_its_own_stack_and_visits_each_node_once() {
     assert!(walk.contains("let mut seen = alloc::vec![false; d.nodes.len()];"));
     assert!(walk.contains("if core::mem::replace(&mut seen[id], true) {"));
 }
+
+#[path = "fmt_ark_tests.rs"]
+mod ark;
