@@ -24,7 +24,9 @@
 //! it is reset seconds after entry, and iBoot counts each reset as a failed
 //! boot. m1n1 writes 0 to its control register first thing (AsahiLinux/m1n1,
 //! src/wdt.c, `wdt_disable`); `disarm` does the same, by the node path
-//! alone, whatever compatible strings the machine gives it.
+//! alone, whatever compatible strings the machine gives it. Versions 2 and 3
+//! of the watchdog, 3 on the M5, have a second timer, and m1n1 (at 1c6e5d8)
+//! then writes 0 at the start of the third window too.
 
 use crate::adt::{Adt, Lineage};
 use crate::fdt_write::{FdtWriteError, FdtWriter};
@@ -41,12 +43,24 @@ pub fn ctrl(adt: &Adt<'_>) -> Option<u64> {
     (size >= WINDOW_LEN && base.checked_add(size).is_some()).then_some(base + CTRL)
 }
 
-/// Clear the watchdog control register, MMU off: the timer stops counting
-/// and no longer resets the SoC. Nothing is written without a window.
+/// The control register of the second timer, None when `wdt-version` is not
+/// one that has it or its window cannot hold the register.
+pub fn second_ctrl(adt: &Adt<'_>) -> Option<u64> {
+    let l = Lineage::<4>::of(adt, "/arm-io/wdt")?;
+    if !matches!(l.node().u32("wdt-version"), Ok(2 | 3)) {
+        return None;
+    }
+    let (at, size) = l.reg(2).ok()?;
+    (size >= 4 && at % 4 == 0 && at.checked_add(size).is_some()).then_some(at)
+}
+
+/// Clear the watchdog control registers, MMU off: the timers stop counting
+/// and no longer reset the SoC. Nothing is written without a window.
 pub fn disarm(adt: &Adt<'_>) {
-    if let Some(at) = ctrl(adt) {
-        // SAFETY: `ctrl` placed the register inside the watchdog window the
-        // ADT gives, 4-byte aligned; with the MMU off the access is Device.
+    for at in [ctrl(adt), second_ctrl(adt)].into_iter().flatten() {
+        // SAFETY: `ctrl` and `second_ctrl` placed the register inside a
+        // watchdog window the ADT gives, 4-byte aligned; with the MMU off the
+        // access is Device.
         unsafe { core::ptr::write_volatile(at as *mut u32, 0) };
     }
 }

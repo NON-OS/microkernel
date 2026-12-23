@@ -22,7 +22,7 @@ Today: stage 1 reads the windows of the power manager; the watchdog driver
 ([`wdt.rs:58`](../../src/arch/aarch64/apple/wdt.rs#L58 "arm"), Asahi the Linux `apple_wdt.c` at 201be96: arm, feed, disarm
 and restart on its second timer at 24 MHz, [`CLOCK_HZ`](../../src/arch/aarch64/apple/wdt.rs#L33 "CLOCK_HZ")) is tested on the host;
 the stage hands its window to the kernel as `apple,wdt`
-([`kernel_tree_wdt.rs:67`](../../nonos-apple-stage1/src/kernel_tree_wdt.rs#L67 "apple")), and a reboot goes through it (an Apple machine has
+([`kernel_tree_wdt.rs:81`](../../nonos-apple-stage1/src/kernel_tree_wdt.rs#L81 "apple")), and a reboot goes through it (an Apple machine has
 no PSCI), falling back to the PSCI reset, which says why and parks, if the
 machine is still up 150 ms later ([`wdt_window.rs:78`](../../src/arch/aarch64/apple/wdt_window.rs#L78 "restart"),
 [`power/enter.rs:49`](../../src/arch/power/enter.rs#L49 "restart")). Missing: a

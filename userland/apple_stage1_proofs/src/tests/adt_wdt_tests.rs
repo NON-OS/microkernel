@@ -10,7 +10,7 @@ use crate::arch::fdt::find::wdt::find as kernel_wdt;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
 use crate::kernel_tree;
-use crate::kernel_tree_wdt::{ctrl, find};
+use crate::kernel_tree_wdt::{ctrl, find, second_ctrl};
 use crate::machine;
 
 use super::kernel_tree_tests::PLAN;
@@ -57,4 +57,38 @@ fn the_control_register_iboot_arms_is_found_by_path_whatever_the_compatible() {
     let short = adt_with(vec![wdt(&["wdt,t8142"], 0x1c)]);
     assert_eq!(ctrl(&Adt::new(&short).unwrap()), None, "no write past a short window");
     assert_eq!(ctrl(&Adt::new(&adt_with(vec![])).unwrap()), None, "none without a node");
+}
+
+/// The watchdog of the M5 as its ADT lists it, its third window `len` bytes
+/// at `at`, with `version` when there is one.
+fn versioned(version: Option<u32>, at: u64, len: u64) -> Vec<u8> {
+    let reg = u64s(&[0x782b_0000, 0x4000, 0x782b_c230, 4, at, len]);
+    let mut props = vec![("compatible", strs(&["wdt,t8142"])), ("reg", reg)];
+    if let Some(v) = version {
+        props.push(("wdt-version", v.to_le_bytes().to_vec()));
+    }
+    adt_with(vec![node("wdt", props, vec![])])
+}
+
+#[test]
+fn a_second_timer_is_cleared_only_in_the_versions_that_have_one() {
+    let second = |v, at, len| second_ctrl(&Adt::new(&versioned(v, at, len)).unwrap());
+    for v in [2, 3] {
+        assert_eq!(second(Some(v), 0x782b_8008, 4), Some(IO + 0x782b_8008), "version {v}");
+    }
+    for v in [None, Some(0), Some(1), Some(4)] {
+        assert_eq!(second(v, 0x782b_8008, 4), None, "version {v:?}");
+    }
+    assert_eq!(second(Some(3), 0x782b_8008, 3), None, "no write past a short window");
+    assert_eq!(second(Some(3), 0x782b_800a, 4), None, "no write off a register");
+    let without = adt_with(vec![node(
+        "wdt",
+        vec![
+            ("reg", u64s(&[0x782b_0000, 0x4000, 0x782b_c230, 4])),
+            ("wdt-version", 3u32.to_le_bytes().to_vec()),
+        ],
+        vec![],
+    )]);
+    let adt = Adt::new(&without).unwrap();
+    assert_eq!((ctrl(&adt), second_ctrl(&adt)), (Some(IO + 0x782b_001c), None), "no third window");
 }
