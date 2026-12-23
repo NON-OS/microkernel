@@ -26,6 +26,18 @@ Billions of byte products a second, and the share of the limit of the class
 | vnni | 368.8 (128 a cycle) | 91.0 (25%) | 155.3 (42%) | 114.9 (31%) |
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
+On the AMD Ryzen 9 7900 build machine, main at
+b9172c96effecb075ab9458250cdeabcf15d3921, `taskset -c 3 tide-peak` and
+`taskset -c 3 tide-kernels` five times each, interleaved (tide-peak
+sha256 f7068c68aa162b756782c78e5c8600ceaab21e0eb508d599f1ed3bd586779cc1,
+tide-kernels sha256 df7f3c4084bda997c08c361d7e75ec9facd157a5fab0629388f882c2846cfdfc,
+log sha256 0389646bfcf648d3fcf551088050539b54c84b37cfdc683f0fe2903c7b896adf,
+audit work at nice 19 taking about 33% of the CPUs): every class
+multiplier runs at 313 to 316 G products a second at 4.87 to 4.92 GHz,
+64 a cycle, AVX-512 and VNNI no wider than AVX2 on this core; the vnni
+tiles against 128 activations reach 93.0 to 97.0 G (30%) on Q8_0, 154.8
+to 157.1 G (49%) on Q4_K and 121.8 to 126.3 G (40%) on Q6_K.
+
 Decode, GB/s of weights read, and the share of 49.6 GB/s
 ([`0.9.4-what-is-new/tide.md:93`](../../release/0.9.4-what-is-new/tide.md#L93 "49.6")):
 
