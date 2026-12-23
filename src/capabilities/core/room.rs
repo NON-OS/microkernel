@@ -23,16 +23,22 @@
 //! runs when the pool or the quota of the process is spent, needs a
 //! scratch table of one flag an index, and it is allocated once and freed
 //! here first. When any of that fails the make is refused (ENOMEM) and
-//! nothing has changed.
+//! nothing has changed. Opening a process table, a thread joining one and
+//! a thread listed on a notification get the same: every table they grow
+//! by one pid or one waiter is reserved first, and the slots and links of
+//! a new table, which Table::new allocates, are allocated once and freed
+//! here first; without the room the step is not taken.
 
 extern crate alloc;
 
 use alloc::vec::Vec;
 
+use super::ipc::ix;
 use super::life::Held;
+use super::links::Link;
 use super::objects::OBJECTS;
 use super::quota::limit_for;
-use super::types::Pid;
+use super::types::{Cap, Handle, Pid, SLOTS};
 
 /// Room for `v` to grow by one entry without a reallocation.
 fn one_more<T>(v: &mut Vec<T>, to: usize) -> bool {
@@ -65,4 +71,67 @@ fn sweeps(h: &Held, pid: Pid) -> bool {
 fn scratch(n: usize) -> bool {
     let mut s: Vec<bool> = Vec::new();
     s.try_reserve_exact(n).is_ok()
+}
+
+/// Room in every table kept by pid for pid `p`.
+fn per_pid(h: &mut Held, p: Pid) -> bool {
+    let n = p as usize + 1;
+    one_more(&mut h.ipc.th, n)
+        && one_more(&mut h.ipc.space, n)
+        && one_more(&mut h.ipc.next, n)
+        && one_more(&mut h.ipc.inbox, n)
+        && one_more(&mut h.ipc.reply_to, n)
+        && one_more(&mut h.waits.actor, n)
+        && one_more(&mut h.waits.taken, n)
+        && one_more(&mut h.waits.landed, n)
+        && one_more(&mut h.waits.via, n)
+        && one_more(&mut h.quota.count, n)
+}
+
+/// Whether a table of `capacity` slots could be allocated (and freed).
+fn table_fits(capacity: usize) -> bool {
+    let n = capacity.min(SLOTS);
+    let (mut slots, mut links): (Vec<Option<Cap>>, Vec<Link>) = (Vec::new(), Vec::new());
+    let mut leader: Vec<Pid> = Vec::new();
+    slots.try_reserve_exact(n).is_ok()
+        && links.try_reserve_exact(n).is_ok()
+        && leader.try_reserve_exact(1).is_ok()
+}
+
+/// Whether `pid` can open a table of `capacity` slots (core::life::open)
+/// without an allocation that could fail.
+pub fn room_open(h: &mut Held, pid: Pid, capacity: usize) -> bool {
+    let n = pid as usize + 1;
+    one_more(&mut h.tables, n)
+        && one_more(&mut h.owners, n)
+        && one_more(&mut h.members, n)
+        && per_pid(h, pid)
+        && table_fits(capacity)
+}
+
+/// Whether thread `tid` can join the table at `group` (core::member::join).
+pub fn room_join(h: &mut Held, group: Pid, tid: Pid) -> bool {
+    let Some(m) = h.members.get_mut(group as usize) else { return true };
+    let more = m.len() + 1;
+    one_more(m, more) && per_pid(h, tid)
+}
+
+/// Whether thread `tid` of `group` can be listed on the notification at
+/// its slot `n` (core::notice::wait).
+pub fn room_wait(h: &mut Held, group: Pid, tid: Pid, n: Handle) -> bool {
+    let Some(k) =
+        h.tables.get(group as usize).and_then(|t| t.slots.get(n as usize)).copied().flatten()
+    else {
+        return true;
+    };
+    let i = ix(k.object);
+    if !(one_more(&mut h.waits.note, i + 1) && per_pid(h, tid)) {
+        return false;
+    }
+    if h.waits.note.len() <= i {
+        h.waits.note.resize(i + 1, Vec::new());
+    }
+    let w = &mut h.waits.note[i];
+    let more = w.len() + 1;
+    one_more(w, more)
 }
