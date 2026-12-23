@@ -46,7 +46,7 @@ check with no exception for path-only capsules.
 
 The text comes from [`userland/nsh_client/src/connect/explain.rs:100`](../../userland/nsh_client/src/connect/explain.rs#L100 "Aborted"),
 [`userland/nsh_client/src/connect/explain_reason.rs:30`](../../userland/nsh_client/src/connect/explain_reason.rs#L30 "Unattested") and
-[`userland/nsh_client/src/connect/explain_host.rs:69`](../../userland/nsh_client/src/connect/explain_host.rs#L69 "PathOnly").
+[`userland/nsh_client/src/connect/explain_attest.rs:60`](../../userland/nsh_client/src/connect/explain_attest.rs#L60 "PathOnly").
 
 | the host | `nsh` says |
 |---|---|
@@ -58,7 +58,7 @@ The text comes from [`userland/nsh_client/src/connect/explain.rs:100`](../../use
 
 Each ends with the name of the refusal in brackets
 ([`userland/nsh_client/src/connect/explain.rs:67`](../../userland/nsh_client/src/connect/explain.rs#L67 "Refused")) and exit status 255
-([`userland/nsh_client/src/connect/mod.rs:71`](../../userland/nsh_client/src/connect/mod.rs#L71 "255")).
+([`userland/nsh_client/src/connect/mod.rs:72`](../../userland/nsh_client/src/connect/mod.rs#L72 "255")).
 
 ## 8. What has been run
 

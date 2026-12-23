@@ -66,14 +66,14 @@ The commands built into the shell, part of [Terminal](terminal.md).
 
 | Apps | What it does |
 |---|---|
-| `market` | `market list`, `market info <id>`, `market install <id>`, `market uninstall <id>`. See [Marketplace](marketplace.md) ([`apps.rs:19`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L19 "market")). |
-| `install <name> [argv...]` | Verify, load and start the capsule held at `/capsules/<name>.*` in the store ([`apps.rs:21`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L21 "install")). |
-| `pkg` | `pkg install <path> [--yes]`, `pkg remove <name>`, `pkg status`. See [Install a package file](marketplace-install-a-package-file.md) ([`apps.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L26 "pkg")). |
-| `git` | A git client over HTTPS. See [Git](terminal-git-and-linux.md#git) ([`apps.rs:31`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L31 "git")). |
-| `nox [command]` | The nox command index, or a command by its nox name ([`apps.rs:35`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L35 "nox")). |
-| `qwen [tier] [question]` | Chat with a Qwen model on this machine, offline ([`apps.rs:48`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L48 "qwen")). |
-| `run <app>`, `open <app>` | Bring an app window forward: `files`, `editor`, `settings`, `calc`, `about`, `procs`, `term` ([`apps.rs:37`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L37 "run")). |
-| `exec <name> [argv...]` | Load a store capsule as this terminal child and run it in the foreground ([`apps.rs:43`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L43 "exec")). |
+| `market` | `market list`, `market info <id>`, `market install <id>`, `market uninstall <id>`. See [Marketplace](marketplace.md) ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:20`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L20 "market")). |
+| `install <name> [argv...]` | Verify, load and start the capsule held at `/capsules/<name>.*` in the store ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:22`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L22 "install")). |
+| `pkg` | `pkg install <path> [--yes]`, `pkg remove <name>`, `pkg status`. See [Install a package file](marketplace-install-a-package-file.md) ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:27`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L27 "pkg")). |
+| `git` | A git client over HTTPS. See [Git](terminal-git-and-linux.md#git) ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:32`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L32 "git")). |
+| `nox [command]` | The nox command index, or a command by its nox name ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:36`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L36 "nox")). |
+| `qwen [tier] [question]` | Chat with a Qwen model on this machine, offline ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:49`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L49 "qwen")). |
+| `run <app>`, `open <app>` | Bring an app window forward: `files`, `editor`, `settings`, `calc`, `about`, `procs`, `term` ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L38 "run")). |
+| `exec <name> [argv...]` | Load a store capsule as this terminal child and run it in the foreground ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:44`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L44 "exec")). |
 
 | Shell | What it does |
 |---|---|
@@ -87,7 +87,7 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `clear` | Empty the scrollback ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L26 "clear")). |
 | `help [command]` | The grouped list, or one command in detail ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:27`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L27 "help")). |
 | `man <command>` | Print the same built-in command page as `help <command>`, with usage and any examples. A missing or unknown name fails. |
-| `exit` | Close this terminal. `quit` is the same ([`apps.rs:47`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L47 "exit")). |
+| `exit` | Close this terminal. `quit` is the same ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:48`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L48 "exit")). |
 
 The shell also answers to names `help` does not list: `dir` (`ls`), `del` (`rm`), `caps` (`capsules`), `svc` (`service`), `host` (`nslookup`), `ip` (`ifconfig`), `bat` (`battery`), `profile` (`theme`), `commands` (`help`), and the nox names `where`, `in`, `read`, `copy`, `mk` and `move` ([`files.rs:44`](../../userland/nonos_shell/src/route/files.rs#L44 "dir")). It also has `write <file> <text>`, `keep <path>` (see [Files](files.md)), `basename`, `dirname`, `apps`, `display`, `motd`, `neofetch`, and `pull` and `push`, which copy a file from or to a host over plain TCP.
 

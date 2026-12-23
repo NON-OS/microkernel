@@ -32,7 +32,7 @@ firmware reserved memory for (an RMRR on VT-d, an IVMD on AMD-Vi), which keeps
 those ranges alone. Explained in
 [IOMMU](../kernel/iommu-when-vt-d.md#when-vt-d-comes-into-service). Code:
 [`src/arch/x86_64/iommu/unit/bringup/domain.rs:42`](../../src/arch/x86_64/iommu/unit/bringup/domain.rs#L42 "reserved_domain"),
-[`src/arch/x86_64/iommu/amd_vi/reserved.rs:34`](../../src/arch/x86_64/iommu/amd_vi/reserved.rs#L34 "give_reserved").
+[`src/arch/x86_64/iommu/amd_vi/reserved.rs:35`](../../src/arch/x86_64/iommu/amd_vi/reserved.rs#L35 "give_reserved").
 
 ## Inbox
 

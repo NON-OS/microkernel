@@ -64,4 +64,4 @@ This page holds the diagrams of the whole system, the start-up path, trust and r
 
 ![The one way the machine powers off](../media/diagram-power-off-wipe.svg)
 
-*Figure 14. The one way the machine powers off. Sources: [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md), [`src/security/zerostate/terminate.rs:51`](../../src/security/zerostate/terminate.rs#L51 "terminate").*
+*Figure 14. The one way the machine powers off. Sources: [`docs/security/device-secrets-and-keys.md`](../security/device-secrets-and-keys.md), [`src/security/zerostate/terminate.rs:56`](../../src/security/zerostate/terminate.rs#L56 "terminate").*

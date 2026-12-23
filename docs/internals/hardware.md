@@ -1,6 +1,6 @@
 # Hardware, bus and drivers
 
-Three modules make up the kernel device layer. `src/bus/` scans the PCI bus once and keeps a table of what it found, `src/drivers/` keeps only the PCI manager and the config-space accessor under both, and `src/hardware/` holds the broker, the one path by which a driver capsule claims a device and receives MMIO, DMA, IRQ and port grants. The guarantee: no capsule reaches a device except through a broker claim, and a claim confines the device to the IOMMU domain of the capsule before it powers it ([`src/hardware/broker/claim/claim.rs:34`](../../src/hardware/broker/claim/claim.rs#L34 "port_only")).
+Three modules make up the kernel device layer. `src/bus/` scans the PCI bus once and keeps a table of what it found, `src/drivers/` keeps only the PCI manager and the config-space accessor under both, and `src/hardware/` holds the broker, the one path by which a driver capsule claims a device and receives MMIO, DMA, IRQ and port grants. The guarantee: no capsule reaches a device except through a broker claim, and a claim confines the device to the IOMMU domain of the capsule before it powers it ([`src/hardware/broker/claim/claim.rs:39`](../../src/hardware/broker/claim/claim.rs#L39 "port_only")).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

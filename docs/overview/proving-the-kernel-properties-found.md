@@ -100,7 +100,7 @@ with it, which matches `IpcMessage` in `src/ipc/nonos_channel/message.rs`
 
 Four theorems are about the shipped table as a whole and are checked by Lean
 over every entry, 190 on 2 November 2026 and 232 in the generated table now
-([`formal/Formal/Data/Syscalls.lean:263`](../../formal/Formal/Data/Syscalls.lean#L263 "capTable")):
+([`formal/Formal/Data/Syscalls.lean:264`](../../formal/Formal/Data/Syscalls.lean#L264 "capTable")):
 
 - `empty_word_reaches_only_tty_query_or_random` ([Table.lean:87](../../formal/Formal/Proofs/Table.lean#L87 "empty_word_reaches_only_tty_query_or_random")): a token with no capability
   reaches MkTtyQuery and CryptoRandom (random bytes, open to every process by a project decision) and no other syscall.

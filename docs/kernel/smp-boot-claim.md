@@ -4,7 +4,7 @@ This page covers the one word an AP and the boot CPU decide each start on, the r
 
 ## Why one word decides
 
-The real-mode trampoline holds one boot context, and the boot CPU rewrites it for each AP in turn. An AP that is woken but slow would read whatever the context holds when it gets there; if the boot CPU has moved on, that is the stack and CPU number of the next AP, and two CPUs would run on one stack ([`src/smp/boot_race.rs:18-21`](../../src/smp/boot_race.rs#L18-L21 "trampoline")). So the AP and the boot CPU race for one word in the descriptor of the AP, `boot_claim`, and exactly one wins ([`src/smp/types.rs:93-95`](../../src/smp/types.rs#L93-L95 "boot_claim")).
+The real-mode trampoline holds one boot context, and the boot CPU rewrites it for each AP in turn. An AP that is woken but slow would read whatever the context holds when it gets there; if the boot CPU has moved on, that is the stack and CPU number of the next AP, and two CPUs would run on one stack ([`src/smp/boot_race.rs:18-21`](../../src/smp/boot_race.rs#L18-L21 "trampoline")). So the AP and the boot CPU race for one word in the descriptor of the AP, `boot_claim`, and exactly one wins ([`src/smp/types.rs:105-107`](../../src/smp/types.rs#L105-L107 "boot_claim")).
 
 ## The word
 
