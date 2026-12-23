@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `idle_cpu`: wait for an interrupt with interrupts opened for the wait.
-//! x86_64 spins instead when the LAPIC timer may not survive a halt, and
-//! returns with interrupts closed; aarch64 and riscv64 return them open.
+//! x86_64 spins instead when the LAPIC timer may not survive a halt. It and
+//! aarch64 return with interrupts closed; riscv64 returns them open.
 
 use core::arch::asm;
 
@@ -26,7 +26,7 @@ use core::arch::asm;
 // keeps arriving. The spin still lets any pending interrupt fire (sti) and
 // `pause` keeps it cheap; the next scheduler pass re-checks the runqueue.
 /// Wait for an interrupt. Returns with interrupts CLOSED on x86_64, whatever
-/// they were going in. aarch64 and riscv64 return them open: a caller shared
+/// they were going in, as on aarch64. riscv64 returns them open: a caller shared
 /// between arches must set the state it needs itself, not assume either.
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
@@ -51,9 +51,10 @@ pub fn idle_cpu() {
     cli();
 }
 
-/// The wait `arch::idle` makes, masked going in. Returns with IRQs OPEN on
-/// aarch64, whatever they were going in; x86_64 returns them closed. A caller
-/// shared between arches must set the state it needs itself, not assume either.
+/// The wait `arch::idle` makes, masked going in. Returns with IRQs CLOSED on
+/// aarch64, whatever they were going in, as on x86_64: a CPU that parks takes
+/// its next process right after, and a tick inside that switch would act on a
+/// CPU that is on neither side of it. riscv64 returns them open.
 #[cfg(target_arch = "aarch64")]
 #[inline(always)]
 pub fn idle_cpu() {
@@ -64,16 +65,11 @@ pub fn idle_cpu() {
         asm!("msr daifset, #3", options(nostack));
     }
     crate::arch::aarch64::idle_states::wait();
-    // SAFETY: unmasking IRQ and FIQ, as on entry to the idle call; their
-    // handlers are installed. No `nomem`: accesses must not move across.
-    unsafe {
-        asm!("msr daifclr, #3", options(nostack));
-    }
 }
 
-/// Wait for an interrupt. Returns with interrupts OPEN on riscv64 (SIE set),
-/// as on aarch64; x86_64 returns them closed. A caller shared between arches
-/// must set the state it needs itself, not assume either.
+/// Wait for an interrupt. Returns with interrupts OPEN on riscv64 (SIE set);
+/// aarch64 and x86_64 return them closed. A caller shared between arches must
+/// set the state it needs itself, not assume either.
 #[cfg(target_arch = "riscv64")]
 #[inline(always)]
 pub fn idle_cpu() {

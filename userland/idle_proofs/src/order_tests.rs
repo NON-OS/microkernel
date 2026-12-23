@@ -47,8 +47,7 @@ fn every_caller_waits_masked() {
     let cpu = cpu.split("#[cfg(").next().unwrap();
     let mask = cpu.find("msr daifset, #3").expect("idle_cpu does not mask");
     let wait = cpu.find("idle_states::wait()").expect("idle_cpu does not wait");
-    let open = cpu.rfind("msr daifclr, #3").expect("idle_cpu does not reopen");
-    assert!(mask < wait && wait < open);
+    assert!(mask < wait && !cpu.contains("daifclr"), "a parked CPU switches after this, masked");
 }
 
 #[test]
