@@ -21,12 +21,12 @@ exists to forbid.
   one run. `N` stays, from step N in a fresh run; no steps file uses it.
   `resume`, or any other word, is a usage error, exit 2, before the run is
   made
-  ([`runner.c:95`](../userland/nonos_llvm/cc/runner.c#L95 "usage"),
+  ([`runner.c:62`](../userland/nonos_llvm/cc/runner.c#L62 "usage"),
   [`runner.rs:36`](../userland/nonos_rustc/drive/runner.rs#L36 "usage")).
   The place file `at`, its writer and its reader are gone, and with them
   the `CRASH` line, whose only source they were; `SUMMARY` keeps its form,
   its crash count a literal 0
-  ([`runner.c:122`](../userland/nonos_llvm/cc/runner.c#L122 "crash 0"),
+  ([`runner.c:89`](../userland/nonos_llvm/cc/runner.c#L89 "crash 0"),
   [`runner.rs:109`](../userland/nonos_rustc/drive/runner.rs#L109 "crash 0")).
   `place.rs` keeps `Counts` alone, renamed
   [`counts.rs`](../userland/nonos_rustc/drive/counts.rs#L9 "Counts"),

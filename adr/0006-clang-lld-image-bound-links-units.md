@@ -1,8 +1,8 @@
 # ADR 0006, links units: the order of the work
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; L0, K3
-and part of K1 built, as [below](#l0-built), the rest not built. No unit lands before the review of this
+ADR 0006. Accepted with conditions, each met on these pages; L0, K2,
+K3 and part of K1 built, as [below](#l0-built), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -91,6 +91,42 @@ client units K1 to K3 are on main.
 - The reverts, each planted once and caught: the walk going on past a
   refused readlink with no stat (answers `C/x`); EACCES taken as an
   error with no stat (the ordinary path fails).
+
+## K2, built
+
+- The runners: `cc_test_rm_tree` of cc-test, moved out of `runner.c`
+  ([`tree.c:56`](../userland/nonos_llvm/cc/tree.c#L56 "errno != ENOENT")),
+  and `remove` of rustc-test
+  ([`tree.rs:28`](../userland/nonos_rustc/drive/tree.rs#L28 "remove_in"))
+  take ENOENT from the listing, `lstat`, `unlink` or `rmdir` of an entry
+  below the run as that entry gone. ENOENT of the run itself stays a
+  failure, as does every other errno. The C walk lists a folder again
+  after each removal, so a name it took as gone and is listed again is an
+  error, ENOENT, not a walk that never ends
+  ([`tree.c:45`](../userland/nonos_llvm/cc/tree.c#L45 "again")).
+- The tests:
+  [`test_runner_ends.py:56`](../tools/nonos_llvm/test_runner_ends.py#L56 "test_an_entry_dropped_while_the_run_goes_is_gone")
+  of cc-test and
+  [`test_runner_ends.py:62`](../tools/nonos_rustc/test_runner_ends.py#L62 "test_an_entry_dropped_while_the_run_goes_is_gone")
+  of rustc-test drop `out/link` just before its `lstat` and just before
+  its `unlink`, and the folder `work` just before its listing and its
+  `rmdir`, through a preloaded library
+  ([`drop_build.py`](../tools/nonos_llvm/drop_build.py)): the run is
+  removed, exit 0. In both files, a name listed and never found, an
+  `unlink` or `rmdir` refused EPERM, and the run gone before its own
+  `rmdir` each exit 2 with the reason.
+- The reverts, each planted once and caught. In C: ENOENT taken as a
+  failure (each drop exits 2); ENOENT of the run taken as gone (exit 0);
+  every errno below the run taken as gone (EPERM is not the reason); no
+  check on a name listed again (the run never ends). In Rust: ENOENT
+  taken as a failure at the listing, the stat, the `unlink` and the
+  `rmdir`, one revert each (that drop exits 2); every `rmdir` errno below
+  the run taken as gone (EPERM is not the reason); ENOENT of the run at
+  its `rmdir` taken as gone, and the run passed as an entry below itself
+  (exit 0).
+- Nothing of K2 waits on L1 or L2. No link of a child is dropped under the
+  runner until L3 lets a rooted child make one; K2 lands first, as the
+  order asks.
 
 ## K1, in part built
 

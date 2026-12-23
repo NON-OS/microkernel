@@ -64,7 +64,7 @@ weighed again when that table lands.
 
 - **The runner.** It removes `<run>` at every end it reaches, by `lstat`
   and `unlink`, following no link
-  ([`runner.c:37`](../userland/nonos_llvm/cc/runner.c#L37 "rm_tree"),
+  ([`tree.c:26`](../userland/nonos_llvm/cc/tree.c#L26 "cc_test_rm_tree"),
   [`tree.rs:17`](../userland/nonos_rustc/drive/tree.rs#L17 "remove")).
   The root of the tool holds every stamp of its run, so its stat that does
   not follow sees a link of a child as a link, with no text, and it

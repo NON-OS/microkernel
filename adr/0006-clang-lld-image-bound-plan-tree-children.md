@@ -40,7 +40,7 @@ so the root gate of a rooted caller refuses it
 EACCES
 ([`fs_gate.rs:61`](../userland/capsule_vfs/src/server/fs_gate.rs#L61 "EACCES")),
 and the whole readdir failed: the walk of the runner
-([`tree.rs:22`](../userland/nonos_rustc/drive/tree.rs#L22 "read_dir")) and
+([`tree.rs:32`](../userland/nonos_rustc/drive/tree.rs#L32 "read_dir")) and
 the directory source of cargo. The gate is right; the C library asked for
 a climb, and narrowing cannot work on a directory at all.
 

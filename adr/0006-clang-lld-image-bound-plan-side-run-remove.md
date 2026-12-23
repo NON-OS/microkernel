@@ -11,21 +11,22 @@ reverts of the unit.
 - **The runner, at every end it reaches. Not trust path. Built.** After
   `SUMMARY`, pass or fail, and before an exit 2 that follows the create,
   it removes `<run>` whole
-  ([`runner.c:124`](../userland/nonos_llvm/cc/runner.c#L124 "end_run"),
-  [`runner.c:109`](../userland/nonos_llvm/cc/runner.c#L109 "end_run"),
+  ([`runner.c:91`](../userland/nonos_llvm/cc/runner.c#L91 "end_run"),
+  [`runner.c:76`](../userland/nonos_llvm/cc/runner.c#L76 "end_run"),
   [`runner.rs:115`](../userland/nonos_rustc/drive/runner.rs#L115 "end_run"),
   [`runner.rs:84`](../userland/nonos_rustc/drive/runner.rs#L84 "end_run"),
   [`runner.rs:90`](../userland/nonos_rustc/drive/runner.rs#L90 "end_run")),
-  by `rm_tree` in C
-  ([`runner.c:37`](../userland/nonos_llvm/cc/runner.c#L37 "rm_tree")),
+  by `cc_test_rm_tree` in C
+  ([`tree.c:26`](../userland/nonos_llvm/cc/tree.c#L26 "cc_test_rm_tree")),
   depth first with no recursion, one directory open at a time and no link
   followed
-  ([`runner.c:45`](../userland/nonos_llvm/cc/runner.c#L45 "lstat")), not
+  ([`tree.c:35`](../userland/nonos_llvm/cc/tree.c#L35 "lstat")), not
   `nftw`, which in musl descends no more levels than its descriptor limit
   and so leaves a deeper tree; by path in Rust
   ([`tree.rs:17`](../userland/nonos_rustc/drive/tree.rs#L17 "remove"));
   a removal that fails prints `the run directory was not removed` and exits
-  2. `<run>` holds no tool tree, so the gate admits it
+  2. ENOENT of an entry below `<run>`, never of `<run>` itself, is that
+  entry gone ([links units](0006-clang-lld-image-bound-links-units.md#k2-built), K2). `<run>` holds no tool tree, so the gate admits it
   ([`tool_tree.rs:78`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L78 "holds_tool_tree")).
 - **vfs, at the create of the next run. TRUST PATH.** It takes what a run
   ended by a signal left ([reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md)).
@@ -78,6 +79,6 @@ reverts of the unit.
   removal in Rust; `stat` for `lstat` in C, which follows the link. The
   `nftw` of musl, compiled on the build machine in place of the C
   library one, leaves the 40 level run with `Directory not empty`;
-  `rm_tree` removes it (a prediction for NONOS, where musl is the C
+  `cc_test_rm_tree` removes it (a prediction for NONOS, where musl is the C
   library); no IPC test; `tool_words` not called and a raw first-byte test
   (both run). The guest job is on the child page.
