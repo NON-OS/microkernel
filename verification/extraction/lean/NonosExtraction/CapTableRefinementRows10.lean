@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkCapCheck (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkCapCheck l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkCapCheck)) := by
+  have e : Formal.lookupReq (tag .MkCapCheck) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkObjCopy (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkObjCopy l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkObjCopy)) := by
@@ -81,13 +88,6 @@ theorem row_MkEpCall (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkEpCall l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkEpCall)) := by
   have e : Formal.lookupReq (tag .MkEpCall) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkEpReceive (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkEpReceive l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkEpReceive)) := by
-  have e : Formal.lookupReq (tag .MkEpReceive) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -26,7 +26,7 @@ def arch.acpi_tables_declare_battery : Result (Option Bool) := do
   ok none
 
 /-- [nonos_x_syscall_microkernel_battery::syscall::microkernel::errnos::ERRNO_NOTSUP]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/errnos.rs', lines 50:0-50:34
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/errnos.rs', lines 52:0-52:34
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.errnos.ERRNO_NOTSUP : Std.I64 := (-95)#i64

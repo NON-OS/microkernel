@@ -821,6 +821,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -1087,6 +1088,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -1338,6 +1340,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
     | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
     | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+    | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
     | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
     | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
     | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -1489,7 +1492,7 @@ def syscall.contract.cap_table.graphics.check
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-98:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-99:1 -/
 def syscall.contract.cap_table.mk.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1621,6 +1624,9 @@ def syscall.contract.cap_table.mk.check
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkBootAttest =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret =>
@@ -1982,6 +1988,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -2402,6 +2409,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -2652,6 +2660,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -3055,6 +3064,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -3333,6 +3343,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
@@ -3620,6 +3631,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok none
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok none
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok none
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok none
