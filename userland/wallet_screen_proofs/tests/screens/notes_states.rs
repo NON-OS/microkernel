@@ -78,3 +78,11 @@ pub fn notes_presses() {
     click(&mut s, Press::Place(3));
     assert_eq!((s.view, s.shield_ui.screen), (VIEW_SHIELD, SHIELD_HOME), "Notes by the column");
 }
+
+/// The queue in plain words, singular and plural.
+pub fn queue_words() {
+    use wallet_screen_proofs::wallet::screen::side::notes_rows::queue;
+    assert_eq!(queue(0), "No payment is waiting in the pool.");
+    assert_eq!(queue(1), "1 payment is waiting in the pool.");
+    assert_eq!(queue(2), "2 payments are waiting in the pool.");
+}

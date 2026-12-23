@@ -38,6 +38,15 @@ pub fn notes_of(state: &State, a: u8) -> Cell {
     }
 }
 
+/// How many payments, of anyone, wait to be inserted into the pool.
+pub fn queue(waiting: u32) -> String {
+    match waiting {
+        0 => String::from("No payment is waiting in the pool."),
+        1 => String::from("1 payment is waiting in the pool."),
+        n => format!("{n} payments are waiting in the pool."),
+    }
+}
+
 /// What the reading says beyond the figures, a line each.
 pub fn facts(state: &State) -> Vec<String> {
     let Some(v) = &state.shield_ui.pool else {
@@ -51,7 +60,7 @@ pub fn facts(state: &State) -> Vec<String> {
             crate::wallet::net::last_read::grouped(block)
         ));
     }
-    out.push(format!("Payments of anyone waiting in the pool's queue: {}.", v.waiting));
+    out.push(queue(v.waiting));
     let by = if bundlers_serve(v) { "this account or a bundler" } else { "this account" };
     out.push(format!("Withdrawals are sent by {by}."));
     out
