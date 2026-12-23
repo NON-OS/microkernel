@@ -3,10 +3,11 @@
 `nonos.shield`, the NOX Shield wallet the phone apps run, as the service the
 NONOS wallet window calls. It holds one `Wallet` of the phones' core
 ([`userland/shield_core`](../shield_core/README.md)) and answers the window
-over IPC: open the shield from the recovery words of the account, read the pool,
-review and send deposits, prove private payments and withdrawals on this
-machine, follow them to the chain and settle one from the public account
-when no lander does. The side of the window is
+over IPC. For the shielded pool on mainnet it opens the pool account from the
+recovery words, reads the pool, writes the calls of a deposit, and proves
+private payments, inserts and withdrawals on this machine; the account of the
+wallet sends them. A development image also has the older pool on Sepolia, with
+its landers and its own sending; a release refuses each request of it. The side of the window is
 [`capsule_wallet_nonos`](../capsule_wallet_nonos/README.md); the wire between
 them is [`shield_wire`](../shield_wire).
 

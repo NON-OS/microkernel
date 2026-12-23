@@ -2,7 +2,7 @@
 
 `app.nonos_wallet`, the NONOS wallet window: an Ethereum account on mainnet
 and Sepolia that holds ETH, NOX and USDC, stakes NOX on mainnet, and pays
-privately through the NOX Shield on Sepolia. It never holds the private key. The key lives in
+privately through the shielded pool on mainnet. It never holds the private key. The key lives in
 `capsule_keyring`, which generates it from a BIP39 phrase, derives
 `m/44'/60'/0'/0/0`, signs on request and seals it to the TPM of the machine; the
 wallet asks for each of those over IPC and keeps only the sealed blob. The

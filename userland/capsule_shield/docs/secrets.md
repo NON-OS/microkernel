@@ -22,7 +22,8 @@ Tor, through `nonos_route_link` with TLS 1.3 from `nonos_tls`. Direct is
 refused, never fallen back to. The one exception is a `devnet` build, a
 development image alone: it dials the one RPC name of the local test chain
 directly at the boot lane (`shield_core/src/net/tor/stream_open.rs`).
-Landers are reached as their five Tor onion services (`<56 letters>.onion`, `shield_core/src/net/pools.rs`), the same list
+The older pool on Sepolia is in a `devnet` build alone, and with it the
+landers. They are reached as their five Tor onion services (`<56 letters>.onion`, `shield_core/src/net/pools.rs`), the same list
 the phones use, through `net.anon` whatever the default network; when none
 lands a spend, the window offers Settle it myself, with the sentence on what
 that links, after a refusal or 30 minutes.
