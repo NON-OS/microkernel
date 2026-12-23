@@ -109,5 +109,5 @@ pub struct Store {
     /// /toolchains, the bundles of the tools partition, served the same way.
     pub(super) bundles: crate::bundles::Shelf,
     /// The symbolic links, apart from `files` (links.rs).
-    pub(super) links: Vec<super::links::Link>,
+    pub(super) links: super::links::Links,
 }

@@ -12,9 +12,9 @@ ADR 0006. Accepted with conditions, each met on these pages; not built. The errn
 | a root outside the tool trees | 32, `STAMP_LINKS`, new | stamped links with the same stamp | ENOSPC |
 | stamps outside the tool trees | 128, `OUTSIDE_LINKS`, new | stamped links whose stamp lies in no tool tree | ENOSPC |
 | every rooted maker | 512, `ROOTED_LINKS`, new | stamped links | ENOSPC |
-| an unrooted process | 128, `OWNER_LINKS` as today ([`links.rs:30`](../userland/capsule_vfs/src/store/fdtable/links.rs#L30 "OWNER_LINKS")) | unstamped links of the maker | ENOSPC |
-| every unrooted maker | 1024, `MAX_LINKS` as today ([`links.rs:29`](../userland/capsule_vfs/src/store/fdtable/links.rs#L29 "MAX_LINKS")) | unstamped links | ENOSPC |
-| a target, a link name | 255 bytes ([`links.rs:32`](../userland/capsule_vfs/src/store/fdtable/links.rs#L32 "MAX_TARGET")), a moved name too | each | EINVAL, ENAMETOOLONG |
+| an unrooted process | 128, `OWNER_LINKS` as today ([`links.rs:34`](../userland/capsule_vfs/src/store/fdtable/links.rs#L34 "OWNER_LINKS")) | unstamped links of the maker | ENOSPC |
+| every unrooted maker | 1024, `MAX_LINKS` as today ([`links.rs:33`](../userland/capsule_vfs/src/store/fdtable/links.rs#L33 "MAX_LINKS")) | unstamped links | ENOSPC |
+| a target, a link name | 255 bytes ([`links.rs:36`](../userland/capsule_vfs/src/store/fdtable/links.rs#L36 "MAX_TARGET")), a moved name too | each | EINVAL, ENAMETOOLONG |
 | hops | 40 a request, both paths of a rename together | each request | ELOOP |
 
 A run counts its tool and its 4 children together, so no child takes more
@@ -82,6 +82,6 @@ weighed again when that table lands.
 - **The root is torn down** when its directory is removed, by the runner,
   the reclaim, or the boot, since the store lives in memory and links are
   never persisted
-  ([`links.rs:21`](../userland/capsule_vfs/src/store/fdtable/links.rs#L21 "persisted")).
+  ([`links.rs:23`](../userland/capsule_vfs/src/store/fdtable/links.rs#L23 "persisted")).
   No root comes back: `<n>` counts up within a boot and `<boot>` is drawn
   at each boot, so no later run holds a root an old stamp names.

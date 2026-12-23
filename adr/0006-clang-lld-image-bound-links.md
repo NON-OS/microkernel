@@ -35,7 +35,7 @@ and `OP_SYMLINK` and `OP_READLINK` are not among them, so both are refused
 EACCES ([`fs_gate.rs:63`](../userland/capsule_vfs/src/server/fs_gate.rs#L63 "EACCES")).
 The store would refuse them anyway: a link stands only strictly below
 `/tmp/` and outside the tool trees
-([`links.rs:46`](../userland/capsule_vfs/src/store/fdtable/links.rs#L46 "link_place")),
+([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "link_place")),
 and every run root lies in a tool tree
 ([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")).
 The ABI says the same

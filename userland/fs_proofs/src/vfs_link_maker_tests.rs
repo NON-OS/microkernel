@@ -21,11 +21,12 @@
 use super::tests::{linked, refused, walk_as};
 use crate::files_fixture::PID;
 use crate::protocol::{EACCES, OP_OPEN, OP_RENAME, OP_RMDIR, OP_STAT, OP_UNLINK, REQ_NOFOLLOW};
+use crate::store::CallerRoot::Unrooted;
 
 #[test]
 fn only_its_maker_moves_or_looks_at_a_link() {
     let mut s = linked();
-    s.make_link("/tmp/d/m", "/x", PID).unwrap();
+    s.make_link("/tmp/d/m", "/x", PID, &Unrooted).unwrap();
     let other = Ok(PID + 1);
     assert_eq!(walk_as(&s, other, OP_STAT, REQ_NOFOLLOW, &["/tmp/l"]), Err(EACCES));
     assert_eq!(walk_as(&s, other, OP_RENAME, 0, &["/tmp/l", "/tmp/m"]), Err(EACCES));
@@ -46,7 +47,7 @@ fn a_payload_pid_that_is_not_the_sender_is_refused_before_any_link() {
 #[test]
 fn a_link_planted_in_a_tree_never_locks_it_from_removal() {
     let mut s = linked();
-    s.make_link("/tmp/d/planted", "/x", PID + 1).unwrap();
+    s.make_link("/tmp/d/planted", "/x", PID + 1, &Unrooted).unwrap();
     assert_eq!(refused(&s, OP_UNLINK, 0, &["/tmp/d/planted"]), None);
     assert_eq!(refused(&s, OP_RMDIR, 0, &["/tmp/d"]), None);
     assert_eq!(s.rmdir("/tmp/d", true), Ok(()));

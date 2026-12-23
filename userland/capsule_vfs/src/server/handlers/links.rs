@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 use super::path::normalize;
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{encode_response, Request, EINVAL, OP_READLINK, OP_SYMLINK};
-use crate::store::Store;
+use crate::store::{CallerRoot, Store};
 
 /// A `<u8 len><bytes>` pair at the start of `bytes`, and what follows it.
 fn pair(bytes: &[u8]) -> Option<(&str, &[u8])> {
@@ -31,7 +31,12 @@ fn pair(bytes: &[u8]) -> Option<(&str, &[u8])> {
 }
 
 /// `OP_SYMLINK`: pid, the link path, the target text.
-pub fn symlink(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+pub fn symlink(
+    store: &mut Store,
+    req: Request<'_>,
+    sender_pid: u32,
+    root: impl FnOnce() -> CallerRoot,
+) -> Vec<u8> {
     let reply = |status: i32| encode_response(OP_SYMLINK, req.flags, req.request_id, status, &[]);
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -40,14 +45,19 @@ pub fn symlink(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> 
     let Some((path, after)) = pair(rest) else { return reply(EINVAL) };
     let Some((target, _)) = pair(after) else { return reply(EINVAL) };
     let Some(path) = normalize(path) else { return reply(EINVAL) };
-    match store.make_link(&path, target, pid) {
+    match store.make_link(&path, target, pid, &root()) {
         Ok(()) => reply(0),
         Err(e) => reply(map_store_err(e)),
     }
 }
 
 /// `OP_READLINK`: pid, the path; the reply is the target, to its maker alone.
-pub fn readlink(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+pub fn readlink(
+    store: &mut Store,
+    req: Request<'_>,
+    sender_pid: u32,
+    root: impl FnOnce() -> CallerRoot,
+) -> Vec<u8> {
     let reply = |status: i32, body: &[u8]| {
         encode_response(OP_READLINK, req.flags, req.request_id, status, body)
     };
@@ -56,7 +66,7 @@ pub fn readlink(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         Err(s) => return reply(s, &[]),
     };
     let Some(path) = pair(rest).and_then(|(p, _)| normalize(p)) else { return reply(EINVAL, &[]) };
-    match store.read_link(&path, pid) {
+    match store.read_link(&path, pid, &root()) {
         Ok(target) => reply(0, target.as_bytes()),
         Err(e) => reply(map_store_err(e), &[]),
     }

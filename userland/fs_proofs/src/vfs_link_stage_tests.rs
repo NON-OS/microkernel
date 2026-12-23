@@ -20,7 +20,7 @@
 
 use super::link_tree_tests::store;
 use crate::blk::store::StoreEntry;
-use crate::vfs_store::{OpenMode, Store, StoreError};
+use crate::vfs_store::{CallerRoot::Unrooted, OpenMode, Store, StoreError};
 
 const MAKER: u32 = 7;
 
@@ -38,7 +38,7 @@ fn staging_puts_nothing_at_through_or_above_a_link() {
     assert!(s.exists("/tmp/kept"));
     // A file where a directory only a link holds up stands.
     staged(&mut s, &["/tmp/q/f"]);
-    s.make_link("/tmp/q/l", "/x", MAKER).unwrap();
+    s.make_link("/tmp/q/l", "/x", MAKER, &Unrooted).unwrap();
     s.unlink("/tmp/q/f").unwrap();
     staged(&mut s, &["/tmp/q"]);
     assert!(!s.exists("/tmp/q"));
@@ -49,7 +49,7 @@ fn staging_puts_nothing_at_through_or_above_a_link() {
 fn a_directory_only_links_hold_up_takes_no_rename_or_copy() {
     let mut s = store();
     staged(&mut s, &["/tmp/u/f"]);
-    s.make_link("/tmp/u/l", "/x", MAKER).unwrap();
+    s.make_link("/tmp/u/l", "/x", MAKER, &Unrooted).unwrap();
     s.unlink("/tmp/u/f").unwrap();
     s.mkdir("/tmp/src", 0).unwrap();
     assert_eq!(s.rename("/tmp/src", "/tmp/u"), Err(StoreError::NotEmpty));
@@ -80,13 +80,13 @@ fn the_store_holds_1024_links_and_one_process_128() {
     let mut s = store();
     s.unlink("/tmp/d/l").unwrap();
     for i in 0..128 {
-        s.make_link(&format!("/tmp/m{i}"), "/x", MAKER).unwrap();
+        s.make_link(&format!("/tmp/m{i}"), "/x", MAKER, &Unrooted).unwrap();
     }
-    assert_eq!(s.make_link("/tmp/one-more", "/x", MAKER), Err(StoreError::Full));
+    assert_eq!(s.make_link("/tmp/one-more", "/x", MAKER, &Unrooted), Err(StoreError::Full));
     for i in 128..1024 {
-        s.make_link(&format!("/tmp/m{i}"), "/x", 100 + i / 128).unwrap();
+        s.make_link(&format!("/tmp/m{i}"), "/x", 100 + i / 128, &Unrooted).unwrap();
     }
-    assert_eq!(s.make_link("/tmp/one-more", "/x", 999), Err(StoreError::Full));
+    assert_eq!(s.make_link("/tmp/one-more", "/x", 999, &Unrooted), Err(StoreError::Full));
 }
 
 #[test]

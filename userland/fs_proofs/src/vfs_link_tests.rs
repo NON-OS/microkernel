@@ -20,7 +20,7 @@
 use crate::blk::store::StoreEntry;
 use crate::vfs_store::guarded::GUARDED;
 use crate::vfs_store::owned::{OWNED, TOOL_TREES};
-use crate::vfs_store::{OpenMode, Store, StoreError};
+use crate::vfs_store::{CallerRoot::Unrooted, OpenMode, Store, StoreError};
 
 const MAKER: u32 = 7;
 
@@ -41,9 +41,13 @@ fn store() -> Store {
 fn a_link_stands_only_below_tmp_outside_the_tool_trees() {
     let mut s = store();
     for refused in ["/data/l", "/tmp", "/tmp/cc", "/tmp/cc/l", "/l"] {
-        assert_eq!(s.make_link(refused, "/x", MAKER), Err(StoreError::NotPermitted), "{refused}");
+        assert_eq!(
+            s.make_link(refused, "/x", MAKER, &Unrooted),
+            Err(StoreError::NotPermitted),
+            "{refused}"
+        );
     }
-    assert_eq!(s.make_link("/tmp/l", "/x", MAKER), Ok(()));
+    assert_eq!(s.make_link("/tmp/l", "/x", MAKER, &Unrooted), Ok(()));
     assert_eq!(s.link_at("/tmp/l"), Some(("/x", MAKER)));
 }
 
@@ -64,21 +68,21 @@ fn a_link_never_takes_the_name_of_an_entry() {
     // A directory with no entry of its own, only a name below it.
     let staged = StoreEntry { name: String::from("/tmp/e/y"), data: b"k".to_vec(), streamed: None };
     s.adopt_staged(vec![staged]);
-    assert_eq!(s.make_link("/tmp/f", "/x", MAKER), Err(StoreError::Exists));
-    assert_eq!(s.make_link("/tmp/d", "/x", MAKER), Err(StoreError::Exists));
-    assert_eq!(s.make_link("/tmp/e", "/x", MAKER), Err(StoreError::Exists));
-    s.make_link("/tmp/l", "/x", MAKER).unwrap();
-    assert_eq!(s.make_link("/tmp/l", "/y", MAKER), Err(StoreError::Exists));
+    assert_eq!(s.make_link("/tmp/f", "/x", MAKER, &Unrooted), Err(StoreError::Exists));
+    assert_eq!(s.make_link("/tmp/d", "/x", MAKER, &Unrooted), Err(StoreError::Exists));
+    assert_eq!(s.make_link("/tmp/e", "/x", MAKER, &Unrooted), Err(StoreError::Exists));
+    s.make_link("/tmp/l", "/x", MAKER, &Unrooted).unwrap();
+    assert_eq!(s.make_link("/tmp/l", "/y", MAKER, &Unrooted), Err(StoreError::Exists));
 }
 
 #[test]
 fn a_link_needs_a_directory_for_its_parent() {
     let mut s = store();
     file(&mut s, "/tmp/f");
-    assert_eq!(s.make_link("/tmp/none/l", "/x", MAKER), Err(StoreError::NotFound));
-    assert_eq!(s.make_link("/tmp/f/l", "/x", MAKER), Err(StoreError::NotDir));
-    s.make_link("/tmp/l", "/x", MAKER).unwrap();
-    assert_eq!(s.make_link("/tmp/l/m", "/x", MAKER), Err(StoreError::NotFound));
+    assert_eq!(s.make_link("/tmp/none/l", "/x", MAKER, &Unrooted), Err(StoreError::NotFound));
+    assert_eq!(s.make_link("/tmp/f/l", "/x", MAKER, &Unrooted), Err(StoreError::NotDir));
+    s.make_link("/tmp/l", "/x", MAKER, &Unrooted).unwrap();
+    assert_eq!(s.make_link("/tmp/l/m", "/x", MAKER, &Unrooted), Err(StoreError::NotFound));
 }
 
 #[test]
@@ -86,27 +90,27 @@ fn a_target_is_one_to_255_bytes_with_no_nul() {
     let mut s = store();
     let long = "a".repeat(256);
     for bad in ["", long.as_str(), "a\0b"] {
-        assert_eq!(s.make_link("/tmp/l", bad, MAKER), Err(StoreError::Inval));
+        assert_eq!(s.make_link("/tmp/l", bad, MAKER, &Unrooted), Err(StoreError::Inval));
     }
-    assert_eq!(s.make_link("/tmp/l", &"a".repeat(255), MAKER), Ok(()));
+    assert_eq!(s.make_link("/tmp/l", &"a".repeat(255), MAKER, &Unrooted), Ok(()));
 }
 
 #[test]
 fn only_its_maker_reads_a_link() {
     let mut s = store();
-    s.make_link("/tmp/l", "../t", MAKER).unwrap();
+    s.make_link("/tmp/l", "../t", MAKER, &Unrooted).unwrap();
     file(&mut s, "/tmp/f");
-    assert_eq!(s.read_link("/tmp/l", MAKER), Ok("../t"));
-    assert_eq!(s.read_link("/tmp/l", MAKER + 1), Err(StoreError::AccessDenied));
-    assert_eq!(s.read_link("/tmp/f", MAKER), Err(StoreError::Inval));
-    assert_eq!(s.read_link("/tmp/none", MAKER), Err(StoreError::NotFound));
+    assert_eq!(s.read_link("/tmp/l", MAKER, &Unrooted), Ok("../t"));
+    assert_eq!(s.read_link("/tmp/l", MAKER + 1, &Unrooted), Err(StoreError::AccessDenied));
+    assert_eq!(s.read_link("/tmp/f", MAKER, &Unrooted), Err(StoreError::Inval));
+    assert_eq!(s.read_link("/tmp/none", MAKER, &Unrooted), Err(StoreError::NotFound));
 }
 
 #[test]
 fn the_links_of_an_ended_maker_are_dropped() {
     let mut s = store();
-    s.make_link("/tmp/a", "/x", MAKER).unwrap();
-    s.make_link("/tmp/b", "/x", MAKER + 1).unwrap();
+    s.make_link("/tmp/a", "/x", MAKER, &Unrooted).unwrap();
+    s.make_link("/tmp/b", "/x", MAKER + 1, &Unrooted).unwrap();
     assert_eq!(s.drop_links_of_ended(|pid| pid != MAKER), 1);
     assert_eq!(s.link_at("/tmp/a"), None);
     assert!(s.link_at("/tmp/b").is_some());

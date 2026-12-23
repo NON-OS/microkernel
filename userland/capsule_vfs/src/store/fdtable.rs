@@ -44,6 +44,7 @@ mod reap;
 mod rename;
 mod rename_rule;
 mod rmdir;
+mod rooted;
 mod search;
 mod seed;
 mod seek;

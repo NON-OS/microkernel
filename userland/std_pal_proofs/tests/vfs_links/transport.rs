@@ -57,9 +57,11 @@ pub fn call(port: u32, op: u16, body: &[u8], cap: usize) -> io::Result<Vec<u8>> 
         Some(forged) => crate::protocol::encode_response(op, 0, 0, 0, &forged),
         None => STORE.with(|s| {
             let store = &mut s.borrow_mut();
+            // The process std runs in here is held to no root.
+            let root = || crate::store::CallerRoot::Unrooted;
             match op {
-                OP_SYMLINK => crate::server::handlers::symlink(store, req, getpid()),
-                OP_READLINK => crate::server::handlers::readlink(store, req, getpid()),
+                OP_SYMLINK => crate::server::handlers::symlink(store, req, getpid(), root),
+                OP_READLINK => crate::server::handlers::readlink(store, req, getpid(), root),
                 _ => panic!("op {op} is no link op"),
             }
         }),

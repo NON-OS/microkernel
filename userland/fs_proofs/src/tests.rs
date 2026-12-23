@@ -71,6 +71,8 @@ mod prefs_tests;
 mod protocol_tests;
 #[path = "recents_tests.rs"]
 mod recents_tests;
+#[path = "vfs_rooted_link_store_tests.rs"]
+mod rooted_link_store_tests;
 #[path = "search_limit_tests.rs"]
 mod search_limit_tests;
 #[path = "search_tests.rs"]
