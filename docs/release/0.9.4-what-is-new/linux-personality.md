@@ -77,7 +77,7 @@ A Linux program sees the read-only packages drive at `/pkg` ([`root.rs:84`](../.
 
 ### Proofs and fuzzing
 
-`capsule_linux_proofs` gains fuzz targets for futex calls, `openat2`, the path walk and the `/proc` files ([`openat2.rs:32`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/openat2.rs#L32 "fuzz_target"), [`path_walk.rs:38`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/path_walk.rs#L38 "fuzz_target"), [`proc_files.rs:36`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/proc_files.rs#L36 "fuzz_target")), with the slow `openat2` units kept as regressions.
+`capsule_linux_proofs` gains fuzz targets for futex calls, `openat2`, the path walk and the `/proc` files ([`openat2.rs:32`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/openat2.rs#L32 "fuzz_target"), [`path_walk.rs:39`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/path_walk.rs#L39 "fuzz_target"), [`proc_files.rs:36`](../../../userland/capsule_linux_proofs/fuzz/fuzz_targets/proc_files.rs#L36 "fuzz_target")), with the slow `openat2` units kept as regressions.
 
 ## Changed
 
