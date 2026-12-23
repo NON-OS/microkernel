@@ -69,3 +69,18 @@ fn the_timestamp_is_outside_the_mic_and_the_rest_is_not() {
     let r = s.receive_beacon(&changed);
     assert_eq!(r, BeaconRx::Refused(MgmtDrop::Undecryptable), "the Beacon Interval is not");
 }
+
+#[test]
+fn a_frame_too_short_or_not_a_beacon_or_from_another_transmitter_is_refused() {
+    let (mut s, _) = joined_bp();
+    let refused = BeaconRx::Refused;
+    let good = signed(6, 4, &BIGTK);
+    assert_eq!(s.receive_beacon(&good[..30]), refused(MgmtDrop::Malformed), "short of its fields");
+    let mut probe = good.clone();
+    probe[0] = 0x50;
+    assert_eq!(s.receive_beacon(&probe), refused(MgmtDrop::Malformed), "a probe response");
+    let mut other = good.clone();
+    other[10..16].copy_from_slice(&[2, 0, 0, 0, 0, 0x77]);
+    assert_eq!(s.receive_beacon(&other), refused(MgmtDrop::NotOurs), "another transmitter");
+    assert_eq!(s.receive_beacon(&good), BeaconRx::Verified, "all that left no mark");
+}
