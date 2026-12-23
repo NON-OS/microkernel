@@ -78,6 +78,7 @@ pub use session::{Attempt, Ids, Plan, Progress, Session, Verifier, ENTROPY_BYTES
 pub use sink::{BlockSink, SinkError, SECTOR_SIZE};
 pub use store::{StoreBuilder, StoreError, StoreImage};
 pub use tools::{
-    Bundle, Listed, ToolsCopy, ToolsError, ToolsPlan, ToolsProgress, ToolsSource, LISTED_LEN,
+    list_answer, read_answer, Bundle, Listed, ReadAnswer, ToolsCopy, ToolsError, ToolsPlan,
+    ToolsProgress, ToolsSource, EAGAIN, LISTED_LEN,
 };
 pub use writer::{install, update, verify, FileRun, Receipt, WriteError};

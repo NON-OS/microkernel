@@ -18,6 +18,7 @@
 //! stick, read through the checked calls of the running kernel, copied to
 //! the target with their chunk hashes, read back, and the list last.
 
+mod answer;
 mod check;
 mod copy;
 mod error;
@@ -27,6 +28,7 @@ mod plan;
 mod source;
 mod stream;
 
+pub use answer::{list_answer, read_answer, ReadAnswer, EAGAIN};
 pub use copy::ToolsCopy;
 pub use error::ToolsError;
 pub use phase::ToolsProgress;
