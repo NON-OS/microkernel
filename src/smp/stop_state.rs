@@ -41,6 +41,11 @@ pub(crate) fn stop_begun() -> bool {
     PHASE.begun()
 }
 
+/// Whether this is the last CPU running, with interrupts masked for good.
+pub(crate) fn last_cpu() -> bool {
+    PHASE.is_alone()
+}
+
 /// How many locks the way out gave up on so far.
 pub(crate) fn missed_locks() -> u32 {
     PHASE.missed()

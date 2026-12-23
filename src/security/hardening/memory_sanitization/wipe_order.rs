@@ -22,6 +22,7 @@
 pub(crate) trait Parts {
     /// Every claimed device stopped from mastering the bus.
     fn devices(&mut self) -> bool;
+    fn volume_key(&mut self) -> bool;
     fn key_vault(&mut self) -> bool;
     fn dma_frames(&mut self) -> bool;
     fn boot_frame(&mut self) -> bool;
@@ -36,19 +37,21 @@ pub(crate) trait Parts {
     fn say(&mut self, line: &'static [u8]);
 }
 
-pub(crate) const PARTS: usize = 12;
+pub(crate) const PARTS: usize = 13;
 
 /// Every part in turn, `halted` when every other CPU has halted; true when
 /// none was skipped. A part skipped is said, always.
 ///
 /// Devices first: one still mastering the bus would write its buffers back
-/// behind the wipe. Then the keys, so they are gone if anything later faults. Then what no heap erase reaches.
+/// behind the wipe. Then the keys, which open what stays on the disks, so
+/// they are gone if anything later faults. Then what no heap erase reaches.
 /// The log goes after every part that may write to it, and the heap last,
 /// since the walks above read it.
 pub(crate) fn wipe<P: Parts>(p: &mut P, halted: bool) -> bool {
     type Part<P> = (fn(&mut P, bool) -> bool, &'static [u8]);
     let parts: [Part<P>; PARTS] = [
         (|p, _| p.devices(), b"[ZS] devices not all stopped: a table's lock was held"),
+        (|p, _| p.volume_key(), b"[ZS] volume key not wiped: its lock was held"),
         (|p, _| p.key_vault(), b"[ZS] key vault held: its keys go with the heap, not before"),
         (|p, _| p.dma_frames(), b"[ZS] DMA frames not all wiped: a table's lock was held"),
         (|p, _| p.boot_frame(), b"[ZS] boot framebuffer not wiped: its driver holds it"),

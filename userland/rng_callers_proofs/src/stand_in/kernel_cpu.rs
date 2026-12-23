@@ -20,6 +20,11 @@ pub mod smp {
     pub fn serve_shootdowns() {
         super::SHOOTDOWNS.set(super::SHOOTDOWNS.get() + 1);
     }
+
+    /// No test halts the other CPUs.
+    pub fn last_cpu() -> bool {
+        false
+    }
 }
 
 pub mod sys {

@@ -80,11 +80,9 @@ pub use responsive::lock_responsive;
 pub use responsive_lock::Responsive;
 pub use serve::{in_serve_units, serve_shootdowns, SERVE_UNIT};
 pub use sole_cpu::sole_cpu_apic_id;
-pub(crate) use state::{
-    cpu_count, cpu_is_online, cpu_is_starting, cpu_never_answers, cpus_online,
-};
+pub(crate) use state::{cpu_count, cpu_is_online, cpu_is_starting, cpu_never_answers, cpus_online};
 pub(crate) use stop_state::{
-    free_after_stop, lock_to_stop, missed_locks, read_to_stop, stop_begins, stop_begun,
+    free_after_stop, last_cpu, lock_to_stop, missed_locks, read_to_stop, stop_begins, stop_begun,
     stop_done,
 };
 pub use ticket::{TicketGuard, TicketMutex};

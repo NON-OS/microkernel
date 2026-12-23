@@ -25,6 +25,9 @@ impl Parts for Host {
     fn devices(&mut self) -> bool {
         self.part("devices")
     }
+    fn volume_key(&mut self) -> bool {
+        self.part("volume key")
+    }
     fn key_vault(&mut self) -> bool {
         self.part("key vault")
     }

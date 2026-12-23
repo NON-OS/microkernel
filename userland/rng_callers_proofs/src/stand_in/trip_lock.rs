@@ -47,6 +47,19 @@ pub mod lifecycle {
         }
 
         pub fn forget(&self, _pid: u32) {}
+
+        /// The kernel's `try_now`: `f` as the writer, or None while anyone is in.
+        pub fn try_now<R>(&self, f: impl FnOnce(&mut T) -> R) -> Option<R> {
+            self.data.try_write().map(|mut held| f(&mut held))
+        }
+
+        /// The kernel's `erase`, for a CPU left alone: never asked for here.
+        ///
+        /// # Safety
+        /// None is needed: it only stops the test.
+        pub(crate) unsafe fn erase(&self) {
+            panic!("no test halts every other CPU");
+        }
     }
 
     impl<T> Deref for TripWrite<'_, T> {

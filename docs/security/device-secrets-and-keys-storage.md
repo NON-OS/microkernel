@@ -45,24 +45,28 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 ## Wiped at shutdown and reboot
 
-`AdminShutdown` and `AdminReboot` need `PowerControl`, and `Admin` does not stand in for it (`can_power_control` in `check`, [`src/syscall/contract/cap_table/admin.rs:20-27`](../../src/syscall/contract/cap_table/admin.rs#L20-L27 "check")), and both end in `terminate` (`shutdown` in [`src/syscall/dispatch/router/admin/shutdown.rs:28-30`](../../src/syscall/dispatch/router/admin/shutdown.rs#L28-L30 "shutdown")). The power capsule makes the call with `mk_admin_shutdown` when the desktop shell confirms a power-off on `power.off` ([`userland/capsule_power/src/off/mod.rs:38`](../../userland/capsule_power/src/off/mod.rs#L38 "requested")), and the shell confirmation is the only way the desktop reaches it. capsule_acpi also holds `PowerControl` ([`userland/capsule_acpi/Capsule.mk:4`](../../userland/capsule_acpi/Capsule.mk#L4 "PowerControl")) and makes the same call when the power button is pressed or a battery or thermal limit is reached (`power_off` and `serve`, [`userland/capsule_acpi/src/power/off/serve.rs:29-35`](../../userland/capsule_acpi/src/power/off/serve.rs#L29-L35 "mk_admin_shutdown"), `:63-75`), so a power-off reaches the wipe without the shell too. The installers' restart reaches the wipe too: the window Done screen and `install write --reboot` ask the `power` service for its reboot with `power_restart` (`userland/libc/src/admin/restart.rs`), which capsule_power allows the shell and the two installers alone (`op_allowed`, `userland/capsule_power/src/off/rule.rs`); neither installer holds `PowerControl` (S-14). `terminate` stops the other CPUs, runs the wipe, then hands the machine to the firmware ([`src/security/zerostate/terminate.rs:51-55`](../../src/security/zerostate/terminate.rs#L51-L55 "terminate")).
+`AdminShutdown` and `AdminReboot` need `PowerControl`, and `Admin` does not stand in for it (`can_power_control` in `check`, [`src/syscall/contract/cap_table/admin.rs:20-27`](../../src/syscall/contract/cap_table/admin.rs#L20-L27 "check")), and both end in `terminate` (`shutdown` in [`src/syscall/dispatch/router/admin/shutdown.rs:28-30`](../../src/syscall/dispatch/router/admin/shutdown.rs#L28-L30 "shutdown")). The power capsule makes the call with `mk_admin_shutdown` when the desktop shell confirms a power-off on `power.off` ([`userland/capsule_power/src/off/mod.rs:38`](../../userland/capsule_power/src/off/mod.rs#L38 "requested")), and the shell confirmation is the only way the desktop reaches it. capsule_acpi also holds `PowerControl` ([`userland/capsule_acpi/Capsule.mk:4`](../../userland/capsule_acpi/Capsule.mk#L4 "PowerControl")) and makes the same call when the power button is pressed or a battery or thermal limit is reached (`power_off` and `serve`, [`userland/capsule_acpi/src/power/off/serve.rs:29-35`](../../userland/capsule_acpi/src/power/off/serve.rs#L29-L35 "mk_admin_shutdown"), `:63-75`), so a power-off reaches the wipe without the shell too. The installers' restart reaches the wipe too: the window Done screen and `install write --reboot` ask the `power` service for its reboot with `power_restart` (`userland/libc/src/admin/restart.rs`), which capsule_power allows the shell and the two installers alone (`op_allowed`, `userland/capsule_power/src/off/rule.rs`); neither installer holds `PowerControl` (S-14). `terminate` stops the other CPUs, runs the wipe, then hands the machine to the firmware ([`src/security/zerostate/end_order.rs:49-76`](../../src/security/zerostate/end_order.rs#L49-L76 "end")).
 
-`zerostate_shutdown_wipe` runs in this order ([`src/security/hardening/memory_sanitization/shutdown_wipe.rs:30-92`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L30-L92 "zerostate_shutdown_wipe")):
+`zerostate_shutdown_wipe` runs in this order, and says on serial each part it could not wipe ([`src/security/hardening/memory_sanitization/wipe_order.rs:50-77`](../../src/security/hardening/memory_sanitization/wipe_order.rs#L50-L77 "wipe")):
 
 1. Stop every claimed device from mastering the bus.
-2. Zero every frame a live DMA grant holds.
-3. Wipe the code and memory regions of each process in its own address space.
-4. Scrub every user-space frame by walking the page tables, unless the paging lock is held.
-5. Wipe the kernel stacks.
-6. Clear the file system caches and the crypto file system state.
-7. Wipe the host and domain names.
-8. Zero the kernel key vault.
-9. Wipe the kernel log buffer in RAM.
-10. Erase the whole kernel heap, last.
+2. Zero the key of the open data volume.
+3. Zero the kernel key vault.
+4. Zero every frame a live DMA grant holds, and every run held back for a device.
+5. Zero the boot framebuffer.
+6. Scrub every user-space frame by walking the page tables.
+7. Wipe the code and memory regions of each process in its own address space.
+8. Wipe the kernel stacks.
+9. Wipe the host and domain names.
+10. Wipe the kernel log buffer in RAM, then the copy of the serial console.
+11. Erase the whole kernel heap, last, and the file system caches with it.
+
+Parts 7 and 8 need every other CPU halted. A machine that stays on after the wipe says on serial and on the screen that it is safe to switch off ([`src/arch/power/stranded.rs:27-36`](../../src/arch/power/stranded.rs#L27-L36 "stranded")).
 
 What it does not reach:
 
-- Kernel statics outside the heap. The data volume key is one: `VOLUME` holds it ([`src/fs/blockfs_volume/state.rs:35-40`](../../src/fs/blockfs_volume/state.rs#L35-L40 "VOLUME")), and the wipe does not name it. The token MAC key in `SIGNING_KEY` is another ([`src/capabilities/token/signing_key.rs:19`](../../src/capabilities/token/signing_key.rs#L19 "SIGNING_KEY")), and so is the copy of the serial console that `FIRST` and `TAIL` keep on standard, qemu and dev images ([`src/sys/serial/tail.rs:39-47`](../../src/sys/serial/tail.rs#L39-L47 "FIRST")).
-- On a live boot, the in-memory volume. `Ram` keeps its sectors in frames taken as they are first written, outside the heap ([`src/fs/cryptoblock/ram.rs:40-46`](../../src/fs/cryptoblock/ram.rs#L40-L46 "Ram")), and its key stays in `VOLUME`.
-- A kernel panic. It erases the kernel heap, but it does not reach process memory ([`src/fs/blockfs_volume/state.rs:35-52`](../../src/fs/blockfs_volume/state.rs#L35-L52 "VOLUME")).
+- Kernel statics outside the heap that no part above names. The token MAC key in `SIGNING_KEY` is one ([`src/capabilities/token/signing_key.rs:19`](../../src/capabilities/token/signing_key.rs#L19 "SIGNING_KEY")).
+- The data volume key, when a CPU did not halt and the lock of the volume is held: a writer whose key went to zero would write sectors anyone can read ([`src/fs/blockfs_volume/state.rs:60-68`](../../src/fs/blockfs_volume/state.rs#L60-L68 "wipe_key_now")).
+- On a live boot, the in-memory volume. `Ram` keeps its sectors in frames taken as they are first written, outside the heap ([`src/fs/cryptoblock/ram.rs:40-46`](../../src/fs/cryptoblock/ram.rs#L40-L46 "Ram")).
+- A kernel panic. It zeroes the data volume key and erases the kernel heap, but it does not reach process memory ([`src/security/zerostate/panic_wipe.rs:51-90`](../../src/security/zerostate/panic_wipe.rs#L51-L90 "panic_wipe_and_off")).
 - A forced power-off or a power cut. Neither runs any code. The power button module notes that holding the button for four seconds still forces the machine off in hardware ([`src/arch/x86_64/acpi/power_button/mod.rs`](../../src/arch/x86_64/acpi/power_button/mod.rs)). Memory contents then fade on their own time.

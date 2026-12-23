@@ -42,6 +42,10 @@ impl Parts for Machine {
         crate::hardware::broker::quiesce_all_devices().is_some()
     }
 
+    fn volume_key(&mut self) -> bool {
+        crate::fs::blockfs_volume::state::wipe_key_now()
+    }
+
     fn key_vault(&mut self) -> bool {
         crate::crypto::vault::zeroize_all_keys()
     }
