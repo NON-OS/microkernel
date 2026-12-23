@@ -30,6 +30,8 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_wallpapers = { path = "../nonos_wallpapers" }
 nonos_hash = { path = "../nonos_hash" }
 nonos_toolchain_bundle = { path = "../nonos_toolchain_bundle" }
+# The kernel identity check hashes the kernel span as the loader did.
+blake3 = { version = "1", default-features = false, features = ["pure"] }
 
 [dev-dependencies]
 # The vfs store decoder the tests mount (tests/common/vfs) logs a refused
