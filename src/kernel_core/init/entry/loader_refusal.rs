@@ -16,8 +16,11 @@
 
 //! `refuse_unchecked_loader`: enforces the bootloader check of the kernel; a
 //! refused loader or a boot with no evidence gets a panel notice and halts
-//! before any userspace starts.
+//! before any userspace starts. `refuse_unproven_kernel`: a release kernel
+//! halts there too unless its loader handed over that the STARK held.
 
+use crate::boot::handoff::get_handoff;
+use crate::boot::handoff::types::proof_said::{may_start, proof_said};
 use crate::security::boot::loader_check::Verdict;
 use crate::sys::boot_log;
 
@@ -48,5 +51,26 @@ pub(super) fn refuse_unchecked_loader(v: Verdict) {
     };
     boot_log::show_notice(title, &lines);
     boot_log::error("bootloader not admitted by the kernel's check; stopping");
+    crate::arch::halt_loop()
+}
+
+/*
+ * This holds a release to a loader that checks STARKs and says so. It takes
+ * the word of the loader, so it finds a development or an older loader put in
+ * front of a release, not one that lies: that is the check above.
+ */
+pub(super) fn refuse_unproven_kernel() {
+    let said = get_handoff().map_or(0, |h| proof_said(h.zk.verified, h.zk.proof));
+    if may_start(said, cfg!(feature = "nonos-release")) {
+        return;
+    }
+    boot_log::show_notice(
+        b"The STARK proof of this kernel was not checked",
+        &[
+            b"The bootloader did not say that it checked one, and a release needs it.",
+            b"No program was started. Boot a release with the bootloader it came with.",
+        ],
+    );
+    boot_log::error("release kernel started without a checked STARK; stopping");
     crate::arch::halt_loop()
 }

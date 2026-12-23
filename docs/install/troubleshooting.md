@@ -93,7 +93,8 @@ The kernel draws a notice band when it cannot go on, and halts:
 |---|---|---|
 | `NONOS BOOT STOPPED`, with a step and a detail ([stop.rs](../../src/boot/stop.rs#L25 "TITLE")) | an early kernel step failed | keep the step and detail and report them |
 | `The bootloader failed the kernel check` | the measurement of the loader, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
-| `The bootloader could not be checked` ([loader_refusal.rs](../../src/kernel_core/init/entry/loader_refusal.rs#L42 "b")) | the boot carried no boot-root record or no loader trailer | boot a sealed image |
+| `The bootloader could not be checked` ([loader_refusal.rs](../../src/kernel_core/init/entry/loader_refusal.rs#L45 "b")) | the boot carried no boot-root record or no loader trailer | boot a sealed image |
+| `The STARK proof of this kernel was not checked` | a release kernel was started by a bootloader that did not say it checked its [STARK proof](../overview/glossary-stark-proof.md#stark-proof), such as a development or an older one | write the medium again from one release, bootloader and kernel together |
 | `Install NONOS: this image has no installer` ([install_refusal.rs](../../src/kernel_core/init/entry/install_refusal.rs#L43 "b")) | the image was built without setup or the installer | restart and pick another entry; nothing was written |
 
 Some stops draw nothing new and leave the last screen up: a CPU exception in the kernel, and a stop before the kernel can write to the framebuffer. Only a serial port shows why. Restart and try Safe Mode, which starts no network driver, no audio and no optional app; if it boots, report which entry worked. [Panic and boot stop](../kernel/panic-and-boot-stop.md) explains the kernel side.

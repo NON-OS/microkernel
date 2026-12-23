@@ -29,7 +29,7 @@ section by section.
   - The per-key titles, never reached: `POLICY` in [`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "POLICY"), against `enforce_policy` in [`nonos-bootloader/src/boot/security/policy.rs:28-39`](../../nonos-bootloader/src/boot/security/policy.rs#L28-L39 "enforce_policy").
 - The kernel stops
   - `NONOS BOOT STOPPED`, a step and a detail: `stop` in [`src/boot/stop.rs:25-41`](../../src/boot/stop.rs#L25-L41 "TITLE").
-  - The two loader checks: `refuse_unchecked_loader` in [`src/kernel_core/init/entry/loader_refusal.rs:31-49`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L49 "refuse_unchecked_loader").
+  - The two loader checks: `refuse_unchecked_loader` in [`src/kernel_core/init/entry/loader_refusal.rs:34-52`](../../src/kernel_core/init/entry/loader_refusal.rs#L34-L52 "refuse_unchecked_loader").
   - No installer in the image: `refuse_install_without_installer` in [`src/kernel_core/init/entry/install_refusal.rs:38-51`](../../src/kernel_core/init/entry/install_refusal.rs#L38-L51 "refuse_install_without_installer").
 - Programs that do not start
   - What each mode refuses: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-46`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L46 "refused").

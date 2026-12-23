@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::loader::KernelProof::{self, PathOnly, Refused, Stark};
-use super::proof_said::{proof_line, proof_said, PROOF_PATH_ONLY, PROOF_STARK};
+use super::proof_said::{may_start, proof_line, proof_said, PROOF_PATH_ONLY, PROOF_STARK};
 
 const HANDOFF: &str = include_str!("../../../../nonos-bootloader/src/handoff/exit/handoff_init.rs");
 const GATE: &str = include_str!("../../../../nonos-bootloader/src/boot/attestation/kernel_gate.rs");
 const PREPARE: &str = include_str!("../../../../nonos-bootloader/src/boot/prepare/crypto.rs");
 const CALL: &str = include_str!("../../../../src/syscall/microkernel/attest.rs");
 const LOG: &str = include_str!("../../../../src/entry/security.rs");
+const MAIN: &str = include_str!("../../../../src/kernel_core/init/entry/microkernel_main.rs");
+const REFUSAL: &str = include_str!("../../../../src/kernel_core/init/entry/loader_refusal.rs");
 const LIBC: &str = include_str!("../../../libc/src/attest.rs");
 const SHELL: &str = include_str!("../../../nonos_shell/src/host/facts.rs");
 const PROOFS: &str = include_str!("../../../capsule_about/src/about/data/proofs/judge/chain.rs");
@@ -54,6 +56,29 @@ fn stark_takes_both_words_of_the_loader_and_no_other_value() {
     }
     // A loader older than the word leaves it zero.
     assert_eq!(proof_said(1, 0), PROOF_PATH_ONLY);
+}
+
+#[test]
+fn a_release_starts_nothing_without_a_stark() {
+    for verdict in [Refused, PathOnly, Stark] {
+        assert_eq!(may_start(handed(verdict), true), verdict == Stark, "{verdict:?}");
+        assert!(may_start(handed(verdict), false), "{verdict:?}");
+    }
+    for proof in (0..=255).filter(|p| *p != PROOF_STARK) {
+        assert!(!may_start(proof_said(1, proof), true), "{proof}");
+        assert!(may_start(proof_said(1, proof), false), "{proof}");
+    }
+}
+
+#[test]
+fn the_stop_is_before_init_and_only_a_release_has_it() {
+    let asked = MAIN.find("loader_refusal::refuse_unproven_kernel();").expect("not asked");
+    assert!(MAIN.find("refuse_unchecked_loader(").unwrap() < asked);
+    assert!(asked < MAIN.find("create_process(\"init\"").unwrap());
+    let rule = "if may_start(said, cfg!(feature = \"nonos-release\")) {\n        return;\n    }";
+    assert!(REFUSAL.contains(rule));
+    let none = "get_handoff().map_or(0, |h| proof_said(h.zk.verified, h.zk.proof));";
+    assert!(REFUSAL.contains(none), "no hand-off is no STARK");
 }
 
 #[test]

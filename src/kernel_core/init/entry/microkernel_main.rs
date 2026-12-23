@@ -32,6 +32,7 @@ pub fn microkernel_main() -> ! {
     super::loader_refusal::refuse_unchecked_loader(
         crate::security::boot::loader_check::check_bootloader(),
     );
+    super::loader_refusal::refuse_unproven_kernel();
     // bring-up diagnostics silenced:
     // log_acpi_touchpad_onscreen();
     // crate::hardware::broker::device_census();

@@ -68,7 +68,7 @@ Not every stage stops the boot. `init_core_services`, `init_vm_and_protection` a
 
 ## From init to the first capsule
 
-`microkernel_main` runs two refusals first ([`src/kernel_core/init/entry/microkernel_main.rs:26-65`](../../src/kernel_core/init/entry/microkernel_main.rs#L26-L65 "microkernel_main")). If the person asked to install and the image has no installer, the boot stops with a notice. If the kernel check of the bootloader refused it or had nothing to check, the boot stops with a notice. Both are on [panic and boot stop](panic-and-boot-stop.md).
+`microkernel_main` runs two refusals first ([`src/kernel_core/init/entry/microkernel_main.rs:26-66`](../../src/kernel_core/init/entry/microkernel_main.rs#L26-L66 "microkernel_main")). If the person asked to install and the image has no installer, the boot stops with a notice. If the kernel check of the bootloader refused it or had nothing to check, the boot stops with a notice. Both are on [panic and boot stop](panic-and-boot-stop.md).
 
 It then waits 2500 ms by `uptime_ms` so the boot log can be read ([`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init")), creates the `init` process at `High` priority, gives it an address space and a kernel stack, and calls `run_init`.
 

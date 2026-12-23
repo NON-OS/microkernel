@@ -22,7 +22,7 @@ also refuses an older signed kernel (`enforce_floor` in
 kernel checks the loader against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that fails
 (`refuse_unchecked_loader` in
-[`src/kernel_core/init/entry/loader_refusal.rs:31-52`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L52 "refuse_unchecked_loader")). These checks hold each
+[`src/kernel_core/init/entry/loader_refusal.rs:34-55`](../../src/kernel_core/init/entry/loader_refusal.rs#L34-L55 "refuse_unchecked_loader")). These checks hold each
 part of an image to the rest of that image: the loader checks the kernel against
 keys compiled into that loader, so with [Secure Boot](glossary-rollback-index.md#secure-boot)
 off an image sealed whole with other keys passes them. The TPM then gives that
