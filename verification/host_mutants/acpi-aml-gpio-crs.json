@@ -1,0 +1,83 @@
+[
+  {
+    "name": "controller-later-window-wins",
+    "file": "src/arch/x86_64/acpi/aml/controller/apply.rs",
+    "old": "LEAD_MEMORY32_FIXED if ctl.mmio_base == 0 =>",
+    "new": "LEAD_MEMORY32_FIXED =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "controller-later-irq-wins",
+    "file": "src/arch/x86_64/acpi/aml/controller/apply.rs",
+    "old": "LEAD_EXTENDED_IRQ if !ctl.has_irq =>",
+    "new": "LEAD_EXTENDED_IRQ =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "controller-walk-stops-at-either",
+    "file": "src/arch/x86_64/acpi/aml/controller/apply.rs",
+    "old": "ctl.mmio_base != 0 && ctl.has_irq",
+    "new": "ctl.mmio_base != 0 || ctl.has_irq",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-no-scan-fallback",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "if ctl.window_count == 0 {",
+    "new": "if ctl.window_count == u8::MAX as usize {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-later-irq-wins",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "ctl.irq.or_else(|| parse_extended_interrupt(data))",
+    "new": "parse_extended_interrupt(data).or(ctl.irq)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-zero-length-kept",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "Some((base, size)) if size != 0 =>",
+    "new": "Some((base, size)) if size != u32::MAX =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-run-time-window-kept",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "ctl.window_count = 0;",
+    "new": "ctl.window_count += 0;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-walk-past-run-time-window",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "ctl.window_count = 0;\n            true",
+    "new": "ctl.window_count = 0;\n            false",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-crs-short-run-time-window",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
+    "old": "_ if data.len() >= 9 =>",
+    "new": "_ if data.len() >= 10 =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]

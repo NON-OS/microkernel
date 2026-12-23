@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The window parse, against coreboot gpio.asl, Broxton and AMD templates.
+//! The window parse, against coreboot gpio.asl, Broxton and AMD templates:
+//! a zero base or length drops the template, the first interrupt is kept,
+//! and windows outside a Buffer are found by the byte scan.
 
 use alloc::vec::Vec;
 
@@ -53,4 +55,25 @@ fn static_windows_are_kept_in_order() {
     let many = parse(b"INT3452\0", &d);
     assert_eq!(many.window_count, 5, "the record holds five windows");
     assert_eq!(many.windows[4], (0xD0C4_0000, 0x4000));
+}
+
+#[test]
+fn a_window_of_length_zero_drops_the_template() {
+    assert_eq!(parse(b"INT34C5\0", &memory32_fixed(0xFD6E_0000, 0)).window_count, 0);
+    // A patched window first: nothing after it is kept either.
+    let d = [memory32_fixed(0, 0), memory32_fixed(0xFD6E_0000, 0x1_0000)].concat();
+    assert_eq!(parse(b"INT34C5\0", &d).window_count, 0);
+}
+
+#[test]
+fn the_first_interrupt_is_kept() {
+    let d = [ext_interrupt(14), ext_interrupt(15), memory32_fixed(0xFED8_1500, 0x400)].concat();
+    assert_eq!(parse(b"AMDI0030", &d).irq, Some(14));
+}
+
+#[test]
+fn windows_outside_a_buffer_are_found_by_the_scan() {
+    let mut ctl = GpioController::new(*b"AMDI0030");
+    parse_gpio_crs(&memory32_fixed(0xFED8_1500, 0x400), &mut ctl);
+    assert_eq!((ctl.window_count, ctl.windows[0]), (1, (0xFED8_1500, 0x400)));
 }

@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What an I2C controller `_CRS` gives: no window from a Memory32Fixed of
 //! base zero, no interrupt from an Extended Interrupt with an empty table,
-//! and both from descriptors that sit outside a resource Buffer.
+//! both from descriptors that sit outside a resource Buffer, and the first
+//! window and interrupt kept over later ones.
 
 use alloc::vec::Vec;
 
@@ -33,4 +34,13 @@ fn descriptors_outside_a_buffer_are_still_found() {
     let raw = [memory32_fixed(0xFE10_3000, 0x1000), ext_interrupt(23)].concat();
     let ctl = read(&raw);
     assert_eq!((ctl.mmio_base, ctl.has_irq, ctl.irq), (0xFE10_3000, true, 23));
+}
+
+#[test]
+fn the_first_window_and_interrupt_are_kept() {
+    let second = memory32_fixed(0xFE10_3000, 0x1000);
+    let d = [memory32_fixed(0xFE10_2000, 0x1000), second, ext_interrupt(27)].concat();
+    assert_eq!(read(&crs_buffer(&d)).mmio_base, 0xFE10_2000);
+    let d = [ext_interrupt(27), ext_interrupt(28), memory32_fixed(0xFE10_2000, 0x1000)].concat();
+    assert_eq!(read(&crs_buffer(&d)).irq, 27);
 }
