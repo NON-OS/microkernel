@@ -182,7 +182,7 @@ structure arch.x86_64.acpi.data.acpi_data_struct.AcpiData where
   sci_interrupt : Std.U16
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::acpi_data_new::{nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::acpi_data_struct::AcpiData}::new]:
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/acpi_data_new.rs', lines 23:4-45:5
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/acpi_data_new.rs', lines 25:4-47:5
     Visibility: public -/
 def arch.x86_64.acpi.data.acpi_data_new.AcpiData.new
   : Result arch.x86_64.acpi.data.acpi_data_struct.AcpiData := do

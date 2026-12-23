@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The empty ACPI data record the parse starts from.
+
 use alloc::vec::Vec;
 
 use super::acpi_data_struct::AcpiData;
