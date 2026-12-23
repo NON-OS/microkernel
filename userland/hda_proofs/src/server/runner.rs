@@ -51,4 +51,5 @@ mod serve_tests;
 mod serving;
 mod sleep_tests;
 mod soak_tests;
+mod stream_refuse_tests;
 mod stream_serve_tests;
