@@ -15,7 +15,7 @@ Once the 30-byte HID descriptor reads, the driver (`reprobe`,
    sends RESET and reads the input register every 5 ms for up to one second for
    the empty report a reset device sends, holding an early answer to at least
    100 ms (`RESET_TIMEOUT_MS`,
-   [`userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs:29-31`](../../../userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs#L29-L31 "RESET_TIMEOUT_MS")).
+   [`userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs:33-35`](../../../userland/capsule_driver_i2c_hid/src/hid/power/await_reset.rs#L33-L35 "RESET_TIMEOUT_MS")).
 2. Reads the report descriptor, at most 1024 bytes, three times 20 ms apart if
    it has to (`REPORT_DESC_ATTEMPTS`,
    [`userland/capsule_driver_i2c_hid/src/setup/report_desc.rs:27`](../../../userland/capsule_driver_i2c_hid/src/setup/report_desc.rs#L27 "REPORT_DESC_ATTEMPTS")).
