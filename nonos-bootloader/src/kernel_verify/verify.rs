@@ -72,6 +72,7 @@ pub fn verify_kernel_crypto(
         live::event(SIGNATURE, StageStatus::Success);
         print_verification_success(st);
     } else {
+        live::done(SIGNATURE);
         print_verification_failure(st);
     }
     live::event(PROOF, StageStatus::Running);
@@ -79,6 +80,8 @@ pub fn verify_kernel_crypto(
     if result.kernel_attested() {
         live::note(PROOF, proof_value(&result));
         live::event(PROOF, StageStatus::Success);
+    } else {
+        live::done(PROOF);
     }
     log_info("kernel_verify", "Cryptographic verification complete");
     Ok(result)

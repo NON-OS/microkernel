@@ -89,6 +89,8 @@ pub fn event(i: usize, status: StageStatus) {
             live.ledger.lines[i].status = Status::Unchecked;
             mirror::settled(&live.ledger, i, clock::elapsed());
         }
+        /* Told again that it runs: the time it took so far stands. */
+        StageStatus::Running if live.ledger.lines[i].status == Status::Running => return,
         StageStatus::Running => {
             live.ledger.lines[i].status = Status::Running;
             view::draw(&live.ledger);
@@ -96,7 +98,7 @@ pub fn event(i: usize, status: StageStatus) {
             return;
         }
         StageStatus::Success => {
-            live.ledger.lines[i].ms = live.took(i);
+            live.stop(i);
             live.ledger.lines[i].status = Status::Passed;
             mirror::settled(&live.ledger, i, clock::elapsed());
         }
@@ -124,19 +126,30 @@ pub fn refused<R>(f: impl FnOnce(Option<&Verify<'_>>) -> R) -> R {
 }
 
 impl super::state::Live {
-    /// The time since check `i` started, taken once.
-    fn took(&mut self, i: usize) -> Option<u32> {
-        self.since[i].take().and_then(clock::since)
+    /// The time check `i` took, kept from the first time it is asked for.
+    fn stop(&mut self, i: usize) {
+        if let Some(t) = self.since[i].take() {
+            self.ledger.lines[i].ms = clock::since(t);
+        }
     }
 
     /// Line `i` refused the boot. The refusal screen shows it, not the ledger.
     fn refuse(&mut self, i: usize) {
-        self.ledger.lines[i].ms = self.took(i);
+        self.stop(i);
         self.ledger.lines[i].status = Status::Refused;
         self.ledger.outcome = Outcome::Refused(i);
         self.ledger.elapsed_ms = clock::elapsed();
         mirror::settled(&self.ledger, i, self.ledger.elapsed_ms);
         mirror::verdict(&self.ledger);
+    }
+}
+
+/// The work of check `i` is done and did not pass; what becomes of the boot
+/// is decided later, and that is not part of its time.
+pub fn done(i: usize) {
+    let mut live = LIVE.lock();
+    if live.started && i < LINES {
+        live.stop(i);
     }
 }
 
