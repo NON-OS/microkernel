@@ -112,7 +112,7 @@ fn sent_lines(s: &Sent, (up, unix): (i64, u64)) -> Lines {
         Some(at) => when(at, unix),
         None => ago(up.saturating_sub(s.at_ms).max(0) as u64 / 1000),
     };
-    let lead = [(what(&s.did), fate(s.fate)), (to(&s.did.to), day)];
+    let lead = [(what(&s.did), fate(s)), (to(&s.did.to), day)];
     (lead, Vec::from([fee(&s.did), id(&s.hash)]))
 }
 

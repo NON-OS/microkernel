@@ -71,8 +71,20 @@ pub struct Sent {
     pub fate: Fate,
     /// Readings in a row with its nonce used and no receipt.
     pub misses: u8,
-    /// The broadcast broke off before the node said it took it.
-    pub unknown: bool,
+    /// What the node said when it was sent.
+    pub word: Word,
+}
+
+/// What is known of a transaction's way to the node.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Word {
+    /// Signed and written down, the node's answer not in yet.
+    Sending,
+    /// The node took it.
+    Taken,
+    /// The broadcast broke off before the node said it took it, or the
+    /// wallet stopped before the answer came.
+    Unknown,
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]

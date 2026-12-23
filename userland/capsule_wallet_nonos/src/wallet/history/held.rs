@@ -22,6 +22,7 @@ use super::book::Amiss;
 use super::file::Span;
 use super::reading::Reading;
 use super::seen::Seen;
+use crate::wallet::send::sent::{Act, Payee};
 
 /// Where the list stands with the disk.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -61,6 +62,9 @@ pub struct Held {
     pub said: Option<&'static str>,
     /// The last write is still owed.
     pub owed: bool,
+    /// A payment the disk would not note down, and the person was told so:
+    /// the same one signed again goes without a row on the disk.
+    pub told: Option<(Act, u8, u128, Payee)>,
     /// The rows as last written, so the same ones are not written twice.
     pub last: Vec<u8>,
     /// "Forget the history" was pressed once.

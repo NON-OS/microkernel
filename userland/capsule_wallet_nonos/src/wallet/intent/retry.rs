@@ -27,7 +27,7 @@ use nonos_settle_proto::Quote;
 use super::quote::max_cost;
 use super::send::PublisherSend;
 use super::step::{IntentStep, NONCE_MOVED};
-use crate::wallet::send::sent::{Act, Did, Fate, Ledger, Payee, Sent};
+use crate::wallet::send::sent::{Act, Did, Fate, Ledger, Payee, Sent, Word};
 
 /// A step, and whether a Sign press stands for it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -67,7 +67,7 @@ pub fn after_sign(
                 },
                 fate: Fate::Waiting,
                 misses: 0,
-                unknown: false,
+                word: Word::Sending,
             });
             IntentStep::Broadcasting
         }

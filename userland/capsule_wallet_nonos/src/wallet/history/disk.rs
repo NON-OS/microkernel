@@ -118,16 +118,20 @@ fn rows(state: &State) -> Rows {
 
 /// Write the history when it changed. Called after each send and each
 /// reading; quiet on a boot that keeps nothing and for a wallet in memory.
-pub fn keep(state: &mut State) {
-    if !state.vault.saved || !open(state) {
-        return;
+/// False when it should be on the disk and is not.
+pub fn keep(state: &mut State) -> bool {
+    if !state.vault.saved {
+        return true;
+    }
+    if !open(state) {
+        return false;
     }
     let rows = rows(state);
     let same = body(&rows, 0);
     let none = rows.sent.is_empty() && rows.seen.is_empty() && rows.spans.is_empty();
     if same == state.history.last || (none && state.history.last.is_empty()) {
         state.history.owed = false;
-        return;
+        return true;
     }
     let mut mark = state.history.mark;
     let wrote = keyed(state, |key, me| put(&mut Disk { state }, key, me, &mut mark, &rows));
@@ -141,6 +145,7 @@ pub fn keep(state: &mut State) {
     if !h.owed {
         h.last = same;
     }
+    !state.history.owed
 }
 
 /// Forget the history, on the disk and here. A payment still on its way is

@@ -41,7 +41,8 @@ pub enum Purpose {
 }
 
 /// Begin sending the transaction `record_tx` last recorded. False, with the
-/// status saying why, when there is none; false and nothing said while
+/// status saying why, when there is none; false with the reason on the
+/// screen when the disk did not take its row; false and nothing said while
 /// another action runs.
 pub fn broadcast(state: &mut State, purpose: Purpose) -> bool {
     if super::running(state) {
@@ -51,10 +52,14 @@ pub fn broadcast(state: &mut State, purpose: Purpose) -> bool {
         state.status = b"no signed tx";
         return false;
     }
+    let chain = crate::wallet::chain::current().id;
+    /* On the disk before a byte leaves: from here on it may land. */
+    if !super::broadcast_record::noted(state, chain) {
+        return false;
+    }
     let body = crate::wallet::rpc::request_broadcast(&state.tx.raw, 5);
     super::action::claim_network(state);
     let exchange = Exchange::begin(WalletRoute::for_wallet(), body);
-    let chain = crate::wallet::chain::current().id;
     state.action = Some(Action::Broadcast {
         purpose,
         hash: state.tx.hash,

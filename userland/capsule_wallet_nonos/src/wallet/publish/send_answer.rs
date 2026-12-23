@@ -33,6 +33,7 @@ use super::sending::Asked;
 use super::views::Views;
 use crate::wallet::intent::IntentStep;
 use crate::wallet::intent::{after_gas, after_quote, landed, may_land, registers_under};
+use crate::wallet::send::sent::Word;
 use crate::wallet::settle::broadcast::sent;
 use crate::wallet::state::State;
 
@@ -71,7 +72,16 @@ pub fn answered(state: &mut State, a: Asked, r: Result<Vec<u8>, i32>, now_ms: u6
         },
         (_, step) => step,
     };
-    if s.step == IntentStep::Landed {
+    let word = match s.step {
+        IntentStep::Sent(hash) => Some((hash, Word::Taken)),
+        IntentStep::Unsure { hash, .. } => Some((hash, Word::Unknown)),
+        _ => None,
+    };
+    let done = s.step == IntentStep::Landed;
+    if let Some((hash, word)) = word.filter(|_| a == Asked::Broadcast) {
+        crate::wallet::history::ended(state, &hash, Some(word));
+    }
+    if done {
         state.publisher.views = Views::default();
         super::send_start::next(state);
     }

@@ -28,8 +28,9 @@ use nonos_nox_config::address;
 use nonos_settle_proto::{Gas, Quote};
 
 use crate::wallet::chain;
-use crate::wallet::intent::{after_sign, quote_refusal, sign_at, IntentStep};
+use crate::wallet::intent::{after_sign, quote_refusal, sign_at, IntentStep, Turn};
 use crate::wallet::ipc::{sign_tx, TxRequest};
+use crate::wallet::send::sent::Ledger;
 use crate::wallet::state::State;
 
 const NO_NONCE: &str = "settle did not read the account's nonce, so nothing was signed";
@@ -43,12 +44,29 @@ pub fn nonce_read(state: &mut State, gas: Option<Gas>) -> bool {
     let Some(s) = state.publisher.sending.as_mut() else { return true };
     let at = made.as_ref().map(|(_, q, h)| (*q, *h)).map_err(|w| *w);
     let now = (nonos_libc::mk_uptime_ms(), crate::wallet::clock::known_s());
-    let turn = after_sign(&mut state.broadcast.sent, &s.send, at, now);
+    let before = state.broadcast.sent.clone();
+    let mut turn = after_sign(&mut state.broadcast.sent, &s.send, at, now);
     (s.raw, s.signed) = match made {
         Ok((raw, q, h)) => (Some(raw), Some((q, h))),
         Err(_) => (None, None),
     };
+    if let Some((quote, hash)) = s.signed {
+        if !noted(state, before, &hash) {
+            turn = Turn { step: IntentStep::Review { quote }, pressed: false };
+        }
+    }
     super::send_retry::took(state, turn)
+}
+
+/* Its row on the disk before settle is given the bytes (history::going). */
+fn noted(state: &mut State, before: Ledger, hash: &[u8; 32]) -> bool {
+    let Some(sent) = state.broadcast.sent.get(hash).copied() else { return false };
+    state.broadcast.sent = before;
+    let gone = crate::wallet::history::going(state, sent, true);
+    if let Some(s) = state.publisher.sending.as_mut().filter(|_| !gone) {
+        (s.raw, s.signed) = (None, None);
+    }
+    gone
 }
 
 fn signed(state: &State, pending: u64) -> Result<(Vec<u8>, Quote, [u8; 32]), &'static str> {

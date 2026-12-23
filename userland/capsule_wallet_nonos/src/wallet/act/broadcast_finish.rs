@@ -17,7 +17,7 @@
 //! What a broadcast came to, taken into the state once it ends.
 
 use super::broadcast::Purpose;
-use super::broadcast_record::record;
+use super::broadcast_record::{follow, word};
 use super::broadcast_show::{said, show};
 use crate::wallet::net::step::Ended;
 use crate::wallet::send::outcome::{judge, Carried};
@@ -39,14 +39,15 @@ pub(super) fn finish(
     };
     let result = judge(carried, &hash);
     state.status = said(purpose, result);
-    /* Sent from an account or a network no longer open: said, and its
-     * receipt is not followed against the one open now. */
+    crate::wallet::history::ended(state, &hash, word(result));
+    /* Sent from an account or a network no longer open: said, and the
+     * screen now open does not follow it: its row does. */
     let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
     let ours = crate::wallet::send::sender::ours(&address, &state.acct.address, settle.as_ref());
     if !ours || chain != crate::wallet::chain::current().id {
         return;
     }
-    record(state, purpose, result, chain, address);
+    follow(state, purpose, result);
     show(state, purpose, result);
 }
 

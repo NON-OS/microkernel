@@ -21,12 +21,15 @@
 //! and what is forgotten is gone from the disk.
 
 mod chain;
+mod going;
 
 use wallet_screen_proofs::wallet::history::book::{forget, put, take, Amiss, Shelf, Wrote};
 use wallet_screen_proofs::wallet::history::file::{body, opened, sealed, Rows, Span, FILE_LEN};
 use wallet_screen_proofs::wallet::history::seen::{dated, merge, SEEN_MAX};
 use wallet_screen_proofs::wallet::history::{pool, Seen, Way};
-use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Ledger, Payee, Sent, SENT_MAX};
+use wallet_screen_proofs::wallet::send::sent::{
+    Act, Did, Fate, Ledger, Payee, Sent, Word, SENT_MAX,
+};
 
 const KEY: [u8; 32] = [3; 32];
 const ME: [u8; 20] = [7; 20];
@@ -48,7 +51,7 @@ fn sent(n: u8, act: Act, fate: Fate) -> Sent {
         did: Did { act, asset: 2, amount: 3_000_000_000_000_001, to, fee_cap: 77 },
         fate,
         misses: 0,
-        unknown: n == 3,
+        word: [Word::Taken, Word::Taken, Word::Sending, Word::Unknown][usize::from(n % 4)],
     }
 }
 

@@ -40,8 +40,11 @@ impl Ledger {
     /// A new transaction waits for it, so none is built behind a nonce that
     /// may never be used.
     pub fn unknown_waiting(&self, chain: u64, from: &[u8; 20], now: i64, hold_ms: i64) -> bool {
-        self.of(chain, from)
-            .any(|s| s.unknown && s.fate == Fate::Waiting && now.saturating_sub(s.at_ms) < hold_ms)
+        self.of(chain, from).any(|s| {
+            s.word != Word::Taken
+                && s.fate == Fate::Waiting
+                && now.saturating_sub(s.at_ms) < hold_ms
+        })
     }
 
     /// The host whose reading alone says a payment waiting on this network
@@ -49,6 +52,20 @@ impl Ledger {
     pub fn doubted(&self, chain: u64, from: &[u8; 20]) -> Option<&'static str> {
         let by = |s: &Sent| self.doubts.iter().find(|(h, _)| *h == s.hash).map(|(_, by)| *by);
         self.of(chain, from).filter(|s| s.fate.open()).find_map(by)
+    }
+
+    /// The broadcast of `hash` ended with `word`, or None when it did not
+    /// go. True when that changed the row.
+    pub fn answered(&mut self, hash: &[u8; 32], word: Option<Word>) -> bool {
+        let Some(s) = self.list.iter_mut().find(|s| s.hash == *hash) else { return false };
+        let was = *s;
+        match word {
+            Some(word) => s.word = word,
+            /* A reading that found it in a block knows better. */
+            None if s.fate == Fate::Waiting => s.fate = Fate::NotSent,
+            None => {}
+        }
+        *s != was
     }
 
     pub fn get(&self, hash: &[u8; 32]) -> Option<&Sent> {

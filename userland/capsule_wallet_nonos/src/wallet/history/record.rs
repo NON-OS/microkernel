@@ -17,7 +17,7 @@
 //! One row as its fixed number of bytes, and back. Pure.
 
 use super::seen::{Seen, Way};
-use crate::wallet::send::sent::{Act, Did, Fate, Payee, Sent};
+use crate::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
 
 /// A sent transaction's record, and a row that was read.
 pub const SENT_LEN: usize = 192;
@@ -35,6 +35,8 @@ const ACTS: [Act; 10] = [
     Act::Unstake,
     Act::Publish,
 ];
+
+const WORDS: [Word; 3] = [Word::Taken, Word::Unknown, Word::Sending];
 
 /// Bytes laid down one after another; false once they did not fit.
 pub struct Put<'a> {
@@ -93,6 +95,7 @@ fn fate_out(f: Fate) -> (u8, u64) {
         Fate::Confirmed { ok: true } => (4, 0),
         Fate::Replaced => (5, 0),
         Fate::Dropped => (6, 0),
+        Fate::NotSent => (7, 0),
     }
 }
 
@@ -103,6 +106,7 @@ fn fate_in(kind: u8, block: u64) -> Option<Fate> {
         3 | 4 => Fate::Confirmed { ok: kind == 4 },
         5 => Fate::Replaced,
         6 => Fate::Dropped,
+        7 => Fate::NotSent,
         _ => return None,
     })
 }
@@ -110,7 +114,8 @@ fn fate_in(kind: u8, block: u64) -> Option<Fate> {
 /// `s` in its record; `publisher` says the publisher screen sent it.
 pub fn sent_out(s: &Sent, publisher: bool, to: &mut [u8]) {
     let mut p = Put { to, at: 0 };
-    p.bytes(&[1, u8::from(publisher), u8::from(s.unknown)]);
+    let word = WORDS.iter().position(|w| *w == s.word).unwrap_or(1) as u8;
+    p.bytes(&[1, u8::from(publisher), word]);
     p.n64(s.chain);
     p.bytes(&s.from);
     p.n64(s.nonce);
@@ -144,7 +149,8 @@ pub fn sent_out(s: &Sent, publisher: bool, to: &mut [u8]) {
 /// uptime clock is `now_ms`: the caller sets it from the date.
 pub fn sent_in(from: &[u8], now_ms: i64) -> Option<(Sent, bool)> {
     let mut t = Take { from };
-    let [1, publisher @ 0..=1, unknown @ 0..=1] = t.bytes()? else { return None };
+    let [1, publisher @ 0..=1, word] = t.bytes()? else { return None };
+    let word = *WORDS.get(usize::from(word))?;
     let (chain, me, nonce, hash) = (t.n64()?, t.bytes()?, t.n64()?, t.bytes()?);
     let (at_s, eth_cost) = (t.n64()?, t.n128()?);
     let token = match (t.byte()?, t.n128()?) {
@@ -171,7 +177,7 @@ pub fn sent_in(from: &[u8], now_ms: i64) -> Option<(Sent, bool)> {
         did: Did { act, asset, amount, to, fee_cap },
         fate,
         misses: 0,
-        unknown: unknown == 1,
+        word,
     };
     Some((sent, publisher == 1))
 }

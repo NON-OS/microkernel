@@ -54,7 +54,7 @@ pub(in crate::wallet::event) fn followed_now(
                 state.broadcast.unknown = false;
                 state.status = b"dropped: no block has it, nothing was paid";
             }
-            Fate::Waiting => {
+            Fate::Waiting | Fate::NotSent => {
                 state.status = b"sent, waiting for a block";
             }
         }

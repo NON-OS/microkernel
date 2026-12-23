@@ -23,7 +23,7 @@ use super::decode::built;
 use super::fixture::at;
 use super::kinds::every;
 use crate::intent::{held, Publisher, PublisherSend};
-use crate::sent::{Act, Did, Fate, Payee, Sent};
+use crate::sent::{Act, Did, Fate, Payee, Sent, Word};
 
 pub(super) const ME: [u8; 20] = [9; 20];
 
@@ -49,7 +49,7 @@ pub(super) fn entry(from: [u8; 20], nonce: u64, tag: u8) -> Sent {
         did: DID,
         fate,
         misses: 0,
-        unknown: false,
+        word: Word::Taken,
     }
 }
 
