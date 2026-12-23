@@ -18,9 +18,7 @@
 //! (caller_root.rs, rooted.rs) and inside the tool tree it names
 //! (tool_tree.rs), each asked of the kernel answer for this request.
 
-use alloc::string::String;
-
-use super::caller_root::kernel_root;
+use super::caller_root::{kernel_root, CallerRoot};
 use super::{normalize, tool_tree, Request};
 
 /// Whether `req` stays inside its sender's file root (rooted.rs). The kernel
@@ -51,10 +49,9 @@ pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32) -> bool {
     })
 }
 
-/// The file root the kernel answers for the caller of a request with
-/// `payload` from `sender_pid`: the sender, or for the kernel client (0) the
-/// pid it names (reach.rs `caller_root_with`), as tool_held asks it. None
-/// for pid 0, a caller held to no root, or one the kernel cannot answer for.
-pub(in crate::server) fn caller_root(payload: &[u8], sender_pid: u32) -> Option<String> {
-    super::reach::caller_root_with(payload, sender_pid, |pid| kernel_root(pid).ok().flatten())
+/// The root of the caller of a request with `payload` from `sender_pid`,
+/// as the link gate reads it (caller_root.rs): a pid the kernel cannot
+/// answer for is `Unknown`, which no handler takes for unrooted.
+pub(in crate::server) fn request_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
+    super::caller_root::caller_root(payload, sender_pid, kernel_root)
 }

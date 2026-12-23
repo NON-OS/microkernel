@@ -35,7 +35,7 @@ the next run of the person uses it. No escalation, but the claims of
 attribution and consent fail. Response: a tool tree has no owner clause;
 the kernel client (0) is held to the root of the pid it acts for, since
 vfs exempts sender 0 from the root check
-([`caller_root.rs:91`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L91 "sender == 0"));
+([`caller_root.rs:80`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L80 "sender == 0"));
 the names check of the signed form refuses the names of a tool tree, so
 a copy cannot hold the endpoint the registered tool needs; and the tool
 makes its run directory by an exclusive create and ends on EEXIST (root

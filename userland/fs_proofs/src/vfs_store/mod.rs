@@ -20,6 +20,8 @@ mod budget;
 #[allow(dead_code)]
 #[path = "../../../capsule_vfs/src/store/fdtable/budget_size.rs"]
 mod budget_size;
+#[path = "../../../capsule_vfs/src/store/fdtable/caller_root.rs"]
+mod caller_root;
 #[path = "../../../capsule_vfs/src/store/fdtable/children.rs"]
 mod children;
 #[path = "../../../capsule_vfs/src/store/fdtable/chmod.rs"]
@@ -110,6 +112,7 @@ mod write;
 mod zeroize;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
+pub use caller_root::CallerRoot;
 pub use lock::{conflicts, Lock};
 pub use open_mode::OpenMode;
 pub use times::{relatime_due, Times};

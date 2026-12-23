@@ -34,7 +34,7 @@ mod admit;
 #[path = "vfs_link_admit_tests.rs"]
 mod admit_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/caller_root.rs"]
-mod caller_root;
+pub(crate) mod caller_root;
 #[path = "vfs_link_follow_tests.rs"]
 mod follow_tests;
 #[path = "vfs_link_led_tests.rs"]

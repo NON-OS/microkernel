@@ -59,7 +59,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_MKDIR => {
             let payload = req.payload;
             handlers::mkdir(store, req, sender_pid, || {
-                super::fs_gate::caller_root(payload, sender_pid)
+                super::fs_gate::request_root(payload, sender_pid)
             })
         }
         OP_UNLINK => handlers::unlink(store, req, sender_pid),

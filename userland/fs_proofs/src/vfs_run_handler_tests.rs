@@ -19,15 +19,12 @@
 //! line when a run goes and none otherwise, a create with parents removes
 //! nothing, and a failed removal makes nothing.
 
-use std::cell::Cell;
-
 use nonos_libc::take_debug_lines;
 
 use super::mkdir::make_after;
-use super::reach::caller_root_with;
-use super::run_reclaim_tests::{make, root_of, run, with_run1, RUN2};
+use super::run_reclaim_tests::{make, run, with_run1, RUN2, UNKNOWN};
 use super::run_start::Reclaim;
-use crate::protocol::MKDIR_PARENTS;
+use crate::protocol::{EACCES, MKDIR_PARENTS};
 use crate::store::StoreError;
 
 /// The reclaim lines said on this thread since the last ask.
@@ -37,22 +34,15 @@ fn reclaim_lines() -> Vec<String> {
 }
 
 #[test]
-fn the_root_asked_is_that_of_the_pid_the_request_acts_for() {
-    let asked = Cell::new(None);
-    let ask = |pid| {
-        asked.set(Some(pid));
-        root_of(pid)
-    };
-    assert_eq!(caller_root_with(&RUN2.to_le_bytes(), 0, ask), Some(run("2")), "sender 0");
-    assert_eq!(asked.replace(None), Some(RUN2));
-    assert_eq!(caller_root_with(&103u32.to_le_bytes(), RUN2, ask), Some(run("2")), "own root");
-    assert_eq!(asked.replace(None), Some(RUN2));
-    assert_eq!(caller_root_with(&[], RUN2, ask), Some(run("2")), "no pid named");
-    assert_eq!(asked.replace(None), Some(RUN2));
-    for payload in [&[][..], &0u32.to_le_bytes()[..]] {
-        assert_eq!(caller_root_with(payload, 0, ask), None, "pid 0 has no root");
+fn a_root_the_kernel_cannot_answer_starts_no_run_and_makes_nothing() {
+    for sender in [0, UNKNOWN] {
+        let (mut s, _) = with_run1();
+        assert_eq!(make(&mut s, sender, UNKNOWN, &run("2"), &[]), EACCES, "sender {sender}");
+        assert!(s.exists(&run("1")) && !s.exists(&run("2")), "sender {sender}");
     }
-    assert_eq!(asked.get(), None, "pid 0 is never asked");
+    let (mut s, _) = with_run1();
+    assert_eq!(make(&mut s, 0, 0, &run("2"), &[]), 0, "the kernel holds no root");
+    assert!(s.exists(&run("1")) && s.exists(&run("2")), "and so starts no run");
 }
 
 #[test]

@@ -12,10 +12,12 @@ request: the caller is the sender, or for the client of the kernel
 and the kernel answers its root by MkFileRoot. Four values: `Unrooted`;
 `Rooted(R)`; `Kernel` for pid 0 acting for itself; and `Unknown` when the
 kernel cannot answer, the pid has no live process, or the root is not
-text. `caller_root` today folds `Unknown` into None, the answer for an
-unrooted caller
-([`root_ask.rs:58`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L58 "caller_root"));
-the requests below never take that fold. `CallerRoot` covers
+text. No request reads `Unknown` as unrooted: the mkdir handler takes
+the same `CallerRoot`
+([`root_ask.rs:55`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root"))
+and starts no run for `Unknown`, EACCES
+([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")).
+`CallerRoot` covers
 `OP_SYMLINK`, `OP_READLINK`, and every request that meets a link: one on
 the way of any path it names, at the last component of one, or at or
 below the path of a removal, either path of a rename, or either path of
@@ -32,7 +34,7 @@ a copy:
   gate whether or not a link stands there;
 - the same answer reaches the rooted gate, the tool gate, the walk and the
   handler, the mkdir handler included, which asks again today
-  ([`dispatch.rs:62`](../userland/capsule_vfs/src/server/dispatch.rs#L62 "caller_root")),
+  ([`dispatch.rs:62`](../userland/capsule_vfs/src/server/dispatch.rs#L62 "request_root")),
   and the kernel is not asked twice for one request.
 
 ## Where a link may stand

@@ -17,14 +17,14 @@
 //! The reclaim of ended tool runs (ADR 0006, the reclaim page), through the
 //! real mkdir handler: the create of run `n` by the caller the kernel roots
 //! there removes the ended runs `m < n` of its tree, and nothing else. The
-//! kernel is played by `root_of`, asked for the caller as `caller_root_with` names it.
+//! kernel is played by `root_of`, asked for the caller as `caller_root` names it.
 
 use super::mkdir::mkdir;
-use super::reach::caller_root_with;
 use super::run_start::{reclaim_line, run_start};
 use crate::files_fixture::put;
 use crate::protocol::{decode_request, HDR_LEN, MKDIR_PARENTS, OP_MKDIR};
 use crate::store::{OpenMode, Store, StoreError};
+use crate::tests::link_wire::caller_root::{caller_root, Unanswered};
 
 pub(super) const W: &str = "00000000000000aa";
 pub(super) const RUN2: u32 = 31;
@@ -32,21 +32,23 @@ const RUN1: u32 = 32;
 const CHILD: u32 = 33;
 const NOWHERE: u32 = 34;
 const TMP: u32 = 35;
+pub(super) const UNKNOWN: u32 = 36;
 
 pub(super) fn run(n: &str) -> String {
     format!("/tmp/cc/{W}.{n}")
 }
 
 /// The root the kernel answers for each pid, as root_ask.rs reads it.
-pub(super) fn root_of(pid: u32) -> Option<String> {
-    match pid {
+pub(super) fn root_of(pid: u32) -> Result<Option<String>, Unanswered> {
+    Ok(match pid {
         RUN2 => Some(run("2")),
         RUN1 => Some(run("1")),
         CHILD => Some(format!("{}/child/{W}.3", run("2"))),
         TMP => Some("/tmp".into()),
+        UNKNOWN => return Err(Unanswered),
         p if p >= 100 => Some(format!("/tmp/cc/{W}.{}", p - 100)),
         _ => None,
-    }
+    })
 }
 
 /// The status of OP_MKDIR of `path` from `sender` acting for `pid`.
@@ -56,7 +58,7 @@ pub(super) fn make(s: &mut Store, sender: u32, pid: u32, path: &str, tail: &[u8]
     let head = [&0x4E4F_5646u32.to_le_bytes()[..], &[1, 0], &OP_MKDIR.to_le_bytes(), &[0; 8]];
     let b = [&head.concat()[..], &len, &payload].concat();
     let req = decode_request(&b).expect("a well formed frame");
-    let rx = mkdir(s, req, sender, || caller_root_with(&payload, sender, root_of));
+    let rx = mkdir(s, req, sender, || caller_root(&payload, sender, root_of));
     i32::from_le_bytes(rx[HDR_LEN..HDR_LEN + 4].try_into().expect("a status word"))
 }
 

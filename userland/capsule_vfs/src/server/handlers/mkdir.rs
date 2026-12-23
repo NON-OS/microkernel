@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 use core::str;
 
@@ -26,18 +25,18 @@ use crate::protocol::{
     encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, MKDIR_PARENTS, OP_MKDIR,
 };
 use crate::server::fs_gate::run_start::{reclaim_line, run_start, Reclaim};
-use crate::store::{Store, StoreError};
+use crate::store::{CallerRoot, Store, StoreError};
 
 // Payload: u32 caller_pid, u8 path_len, path bytes, then optionally u8
 // flags. MKDIR_PARENTS makes the missing directories above the path too, as
 // mkdir -p; without it the parent must be there, as mkdir(2) has it. `root`
-// is the file root the kernel answers for the caller (fs_gate caller_root),
+// is the root the kernel answers for the caller (fs_gate request_root),
 // asked only for the create of a tool run (fs_gate/run_start.rs).
 pub fn mkdir(
     store: &mut Store,
     req: Request<'_>,
     sender_pid: u32,
-    root: impl FnOnce() -> Option<String>,
+    root: impl FnOnce() -> CallerRoot,
 ) -> Vec<u8> {
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -74,14 +73,27 @@ pub fn mkdir(
 }
 
 /// The mkdir of `path` without parents: the ended runs run_start names for
-/// it go first (make_after).
+/// it go first (make_after). A root the kernel could not answer starts no
+/// run and makes nothing, since only a known root may name its run.
 pub fn make_run(
     store: &mut Store,
     path: &str,
     pid: u32,
-    root: impl FnOnce() -> Option<String>,
+    root: impl FnOnce() -> CallerRoot,
 ) -> Result<(), StoreError> {
-    let found = run_start(path, store.exists(path), store.names(), root);
+    let mut unknown = false;
+    let held = || match root() {
+        CallerRoot::Rooted(r) => Some(r),
+        CallerRoot::Unrooted | CallerRoot::Kernel => None,
+        CallerRoot::Unknown => {
+            unknown = true;
+            None
+        }
+    };
+    let found = run_start(path, store.exists(path), store.names(), held);
+    if unknown {
+        return Err(StoreError::AccessDenied);
+    }
     make_after(store, path, pid, found.as_ref())
 }
 

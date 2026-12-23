@@ -38,7 +38,7 @@ pub(super) mod run_start;
 mod scope;
 mod tool_tree;
 
-pub(super) use root_ask::caller_root;
+pub(super) use root_ask::request_root;
 
 use alloc::vec::Vec;
 

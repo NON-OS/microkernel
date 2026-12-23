@@ -16,6 +16,7 @@
 
 mod budget;
 pub(crate) mod budget_size;
+mod caller_root;
 mod children;
 mod chmod;
 mod close;
@@ -58,6 +59,7 @@ mod usage;
 mod write;
 mod zeroize;
 
+pub use caller_root::CallerRoot;
 pub use lock::Lock;
 pub use open_mode::OpenMode;
 pub use types::{SeekWhence, Store, StoreError};

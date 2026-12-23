@@ -85,7 +85,7 @@ flowchart LR
 
 - A boot with a lock passphrase set starts locked, so the passphrase is the login. [`capsule_desktop_shell/src/server/lock/start.rs:29`](../../../userland/capsule_desktop_shell/src/server/lock/start.rs#L29 "start")
 - The browser, settings, file manager, terminal, wallet, store and process manager keep logical metrics and are drawn with toolkit widgets at the display scale, fitting their rows to text up to 200%. [`capsule_settings/src/settings/ui/metrics.rs:24`](../../../userland/capsule_settings/src/settings/ui/metrics.rs#L24 "scale")
-- `mkdir` in the vfs requires the parent directory unless `MKDIR_PARENTS` is set, as mkdir(2) does; the vfs also keeps inode numbers and enforces write bits. [`capsule_vfs/src/server/handlers/mkdir.rs:53`](../../../userland/capsule_vfs/src/server/handlers/mkdir.rs#L53 "parents")
+- `mkdir` in the vfs requires the parent directory unless `MKDIR_PARENTS` is set, as mkdir(2) does; the vfs also keeps inode numbers and enforces write bits. [`capsule_vfs/src/server/handlers/mkdir.rs:52`](../../../userland/capsule_vfs/src/server/handlers/mkdir.rs#L52 "parents")
 
 ## Status and limits
 
