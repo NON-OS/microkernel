@@ -16,6 +16,10 @@
 
 //! The rows of the Settings key list, in press order.
 
+use nonos_nox_config::{address, Contract};
+
+use crate::wallet::publisher::Market;
+
 /// The rows of the key list, in press order.
 pub const ROWS: [&str; 8] = [
     "Show the private key",
@@ -27,3 +31,22 @@ pub const ROWS: [&str; 8] = [
     "Save an encrypted backup of the words",
     "Restore from a backup file",
 ];
+
+const METER: usize = 4;
+const PUBLISH: usize = 5;
+
+/// Whether row `i` is on the list where `has` says which contracts are
+/// pinned: the meter only where one takes what it pays, publishing only
+/// where there is a market, so both come with the contracts themselves.
+pub fn listed(i: usize, has: impl Fn(Contract) -> bool) -> bool {
+    match i {
+        METER => has(Contract::Settlement) || has(Contract::Escrow),
+        PUBLISH => Market::serving(has) != Market::None,
+        _ => true,
+    }
+}
+
+/// The same on the network picked.
+pub fn here(i: usize) -> bool {
+    listed(i, |c| address(crate::wallet::chain::current().id, c).is_ok())
+}

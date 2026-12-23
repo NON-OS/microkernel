@@ -34,7 +34,7 @@ use crate::wallet::screen::page::{edges, lead};
 use crate::wallet::state::State;
 
 const LEAD: &str = "The meter pays for apps by voucher, from its own address and within the \
-     budget set here. Fund it from the Shield, so nothing ties it to this wallet.";
+     budget set here. It pays from what its address holds.";
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
