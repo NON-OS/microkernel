@@ -68,6 +68,7 @@ class App:
         """The saved choice as the file has it; what is wrong with the file is
         kept for the pages to say, and the menu still opens."""
         self.saved, self.problems = None, []
+        self.seen = self.there()
         if not os.path.exists(self.path):
             return
         try:
@@ -79,6 +80,13 @@ class App:
         self.title = choice.name or "Yours"
         if not self.problems:
             self.saved = choice
+
+    def there(self):
+        """The text of the saved file now, or None."""
+        try:
+            return file.read_text(self.path)
+        except (OSError, ValueError, file.ConfigError):
+            return None
 
     # what differs
 
@@ -151,7 +159,13 @@ class App:
             self.change(c.but(on=c.on | {slug, *also}), f"On with it: {parts.names(self, also, 2)}." if also else "")
 
     def save(self, path=None):
-        """Write the choice; whether that worked."""
+        """Write the choice; whether that worked. What another menu or an
+        editor wrote since this one read the file is replaced only when asked twice."""
+        now = None if path else self.there()
+        if now is not None and now not in (self.seen, file.render(self.choice, self.cat)):
+            self.seen = now
+            self.say(f"Something else changed {self.file}. Save once more to replace it.", bad=True)
+            return False
         try:
             wrote = file.write(path or self.path, file.render(self.choice, self.cat))
         except file.ConfigError as e:
@@ -160,7 +174,7 @@ class App:
         shown = store.shown(self.root, path or self.path)
         self.say(f"Saved in {shown}." if wrote else f"{shown} has this already.")
         if not path:
-            self.saved, self.problems = self.choice, []
+            self.saved, self.problems, self.seen = self.choice, [], self.there()
         return True
 
     def look(self):

@@ -271,5 +271,19 @@
   "old": "EVEN = 300 ",
   "new": "EVEN = 0 ",
   "by": "test_look"
+ },
+ {
+  "name": "other-menu-overwritten",
+  "file": "tools/nonos_menu/app.py",
+  "old": "if now is not None and now not in (",
+  "new": "if False and now not in (",
+  "by": "test_hands"
+ },
+ {
+  "name": "two-builds-at-once",
+  "file": "tools/nonos_menu/builder.py",
+  "old": "fcntl.LOCK_EX | fcntl.LOCK_NB",
+  "new": "fcntl.LOCK_SH | fcntl.LOCK_NB",
+  "by": "test_machine"
  }
 ]
