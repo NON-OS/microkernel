@@ -22,6 +22,7 @@ use super::*;
  * proof under way. It answers at once, whatever the store is doing. */
 pub fn lock(state: &mut State) {
     let _ = call(OP_LOCK, &[]);
+    crate::wallet::shield::signed_first::left(state);
     let ui = &mut state.shield_ui;
     ui.waiting = None;
     ui.link.misses = 0;

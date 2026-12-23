@@ -33,6 +33,11 @@ pub const UNLISTED: (&str, &str) = (
      once the wallet closes.",
 );
 
+/// What a money press says first while the disk takes no history.
+pub fn unlisted(state: &State) -> Option<&'static str> {
+    state.history.told.is_some().then_some(UNLISTED.1)
+}
+
 /// Note `sent` down as Sending, `publisher` when that screen signed it.
 /// False when the disk did not take it: nothing may go out, and the person
 /// is told. The same one signed again after that goes all the same.

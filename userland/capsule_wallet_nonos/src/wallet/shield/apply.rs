@@ -42,12 +42,19 @@ pub fn apply(state: &mut State, op: u16, body: &str) {
             refresh(state);
         }
         OP_REVIEW_SHIELD | OP_REVIEW_SELF_SETTLE => reviewed(state, op, body),
-        OP_CONFIRM => confirmed(state, body),
+        OP_REVIEW_SIGNED => super::signed_first::signed(state, body),
+        OP_CONFIRM => {
+            super::signed_first::answered(state, op, Some(body));
+            confirmed(state, body)
+        }
         OP_QUOTE => quoted(state, body),
         OP_SEND | OP_WITHDRAW => proved(state, op, body),
         OP_SIGN_FROM_FRESH => crate::wallet::order::escrow_sign::signed(state, body),
         OP_FRESH_ADDRESS => crate::wallet::shield::scan_job::derived(state, body),
-        OP_SHIELD_FROM_FRESH => super::fresh_move_job::applied(state, body),
+        OP_SHIELD_FROM_FRESH => {
+            super::signed_first::answered(state, op, Some(body));
+            super::fresh_move_job::applied(state, body)
+        }
         OP_FOLLOW => {
             super::follow::followed(state, body);
             refresh(state);

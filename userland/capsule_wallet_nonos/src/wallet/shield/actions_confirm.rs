@@ -35,7 +35,7 @@ pub fn confirm(state: &mut State) {
     match ui.from {
         SHIELD_DEPOSIT | SHIELD_SETTLE => {
             let Some(id) = ui.review.as_ref().map(|r| r.id.clone()) else { return };
-            super::job::start(state, OP_CONFIRM, &[&id]);
+            super::signed_first::sign(state, id, None);
         }
         SHIELD_SEND => {
             let to = ui.to.clone();

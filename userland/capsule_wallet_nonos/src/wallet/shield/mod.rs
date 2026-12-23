@@ -80,5 +80,6 @@ pub mod reply;
 pub mod scan;
 pub mod scan_job;
 mod scan_state;
+pub mod signed_first;
 
 pub use follow::due;

@@ -43,6 +43,7 @@ pub(super) fn refresh(state: &mut State) {
     }
 }
 pub fn failed(state: &mut State, op: u16, why: String) {
+    super::signed_first::answered(state, op, None);
     let ui = &mut state.shield_ui;
     if matches!(op, OP_OPEN_WORDS | OP_OPEN_KEY) {
         ui.opened = false;

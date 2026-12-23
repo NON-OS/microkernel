@@ -52,6 +52,8 @@ pub struct ShieldUi {
     /* The running job's time and the prover's phase (`shield_ui_parts`). */
     pub job: super::shield_ui_parts::JobProgress,
     pub review: Option<Review>,
+    /* That review while the service signs it, then sends it. */
+    pub confirming: Option<crate::wallet::shield::signed_first::Confirming>,
     pub quote: Option<Quote>,
     /* Who a withdrawal pays (`shield_ui_parts`). */
     pub payee: super::shield_ui_parts::Payee,

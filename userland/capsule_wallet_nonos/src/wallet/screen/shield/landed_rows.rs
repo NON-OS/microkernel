@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The landed rows painted, and a press on one (v1.4.56).
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::{EventOutcome, PaintBuffer};
@@ -37,7 +38,9 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
     for (i, (address, held)) in (0u8..).zip(landed(state)) {
         h += fact(fb, c.x, y + h, c.w, "landed", &line(&address, held, exact)) + GAP / 2;
         let m = state.meter.landed.moving.as_ref().filter(|m| m.address == address);
-        for s in m.map(said).unwrap_or_default() {
+        let reviewed = m.is_some_and(|m| m.review.is_some() && m.stopped.is_none());
+        let first = crate::wallet::history::unlisted(state).filter(|_| reviewed);
+        for s in m.map(said).unwrap_or_default().into_iter().chain(first.map(String::from)) {
             h += fact(fb, c.x, y + h, c.w, "move", &s) + GAP / 2;
         }
         if let Some((eth, _)) = moves(held) {

@@ -60,6 +60,7 @@ pub fn poll(state: &mut State) -> bool {
             state.shield_ui.waiting = None;
             state.shield_ui.opened = false;
             state.shield_ui.nox1 = None;
+            super::signed_first::left(state);
             super::open::restarted(state);
             true
         }

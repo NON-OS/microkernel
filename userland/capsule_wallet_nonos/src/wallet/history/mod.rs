@@ -31,6 +31,6 @@ mod record;
 pub mod seen;
 
 pub use disk::{arrived, begin, forget, keep, open, renew};
-pub use going::{ended, going, row, Signed, UNLISTED, UNWRITTEN};
+pub use going::{all_going, ended, going, row, unlisted, Signed, UNLISTED, UNWRITTEN};
 pub use held::{Held, Kept};
 pub use seen::{Seen, Way};
