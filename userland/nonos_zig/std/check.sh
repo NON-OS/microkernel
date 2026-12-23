@@ -34,7 +34,8 @@ has "RUN 5 cases.test.ends_the_process" one
 has "CRASH cases.test.ends_the_process (it ended the process or was stopped)" two
 has "PASS cases.test.after_the_end" two
 has "PASS cases.test.runs_in_/tmp/zig-std" two
-has "SUMMARY total 8 pass 3 fail 3 crash 1 timeout 0 skip 1" two
+has "PASS cases.test.a_missing_network_is_a_skip_only_for_Io.net" two
+has "SUMMARY total 9 pass 4 fail 3 crash 1 timeout 0 skip 1" two
 [ -e /tmp/zig-std.done ] || fail "no done mark"
 "$WORK/cases" resume > "$WORK/three" 2>/dev/null
 has "SUMMARY already complete in this boot" three

@@ -16,7 +16,8 @@
 
 //! Tests the std runner is checked against (check.sh): a pass, a skip, a
 //! failure, a leak, a logged error, a test that ends the process the first
-//! time it runs, as a crash on NONOS would, and the place the tests run in.
+//! time it runs, as a crash on NONOS would, the place the tests run in, and
+//! which failures the runner takes for a missing Network permission.
 
 const std = @import("std");
 
@@ -45,4 +46,11 @@ test "runs in /tmp/zig-std" {
     var buf: [64]u8 = undefined;
     const at = std.c.getcwd(&buf, buf.len) orelse return error.NoCwd;
     try std.testing.expectEqualStrings("/tmp/zig-std", std.mem.sliceTo(at, 0));
+}
+test "a missing network is a skip only for Io.net" {
+    const denied = @import("root").denied;
+    try std.testing.expect(denied.noNetwork("Io.net.test.test.UDP send and receive", error.NetworkDown));
+    try std.testing.expect(denied.noNetwork("Io.net.test.test.resolve DNS", error.AccessDenied));
+    try std.testing.expect(!denied.noNetwork("Io.net.test.test.listen on a unix socket", error.OperationNotSupported));
+    try std.testing.expect(!denied.noNetwork("fs.test.test.open a file", error.NetworkDown));
 }
