@@ -33,6 +33,17 @@ pub fn step(
     let fin = u32::from(hdr.has_flag(FLAG_FIN));
     let rwnd = e.rwnd();
     e.tcb.recv.wnd = rwnd;
+    /*
+     * TIME-WAIT: the peer's FIN again, its ACK lost. It ends just below
+     * RCV.NXT, so the window check would only answer it; it is acknowledged
+     * and the 2 MSL timeout starts over (RFC 9293 3.10.7.4).
+     */
+    let resent_fin =
+        fin == 1 && hdr.seq.wrapping_add(payload.len() as u32).wrapping_add(1) == e.tcb.recv.nxt;
+    if e.tcb.state == State::TimeWait && resent_fin {
+        let ends = now_ms + crate::tcp::msl_2_ms();
+        return (RxAction::Reply(e.tcb, FLAG_ACK, Vec::new()), Some(ends));
+    }
     if !seq::acceptable(hdr.seq, payload.len() as u32 + fin, e.tcb.recv.nxt, e.tcb.recv.wnd) {
         return (RxAction::Reply(e.tcb, FLAG_ACK, Vec::new()), None);
     }
@@ -75,9 +86,6 @@ pub fn step(
         }
         State::LastAck if acks_fin => (RxAction::Reap(e.handle), None),
         // A FIN seen again: acknowledge it again and restart the wait.
-        State::TimeWait if has_fin => {
-            (RxAction::Reply(e.tcb, FLAG_ACK, Vec::new()), Some(now_ms + crate::tcp::msl_2_ms()))
-        }
         _ => (ack_if(took_data, e), None),
     }
 }
