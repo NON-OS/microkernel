@@ -19,7 +19,7 @@
 //! destination itself flattened onto one colour.
 
 use crate::level::level;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 use crate::level::Level;
 use crate::scalar::{load, over};
 
@@ -72,6 +72,12 @@ unsafe fn run<const M: u8>(dst: *mut u8, src: *const u8, n: usize, colour: u32) 
         Level::Sse2 => {
             let k = n / 16 * 16;
             crate::sse2::blend::<M>(dst, src, k, colour);
+            k
+        }
+        #[cfg(target_arch = "aarch64")]
+        Level::Neon => {
+            let k = n / 16 * 16;
+            crate::neon::blend::<M>(dst, src, k, colour);
             k
         }
         _ => 0,

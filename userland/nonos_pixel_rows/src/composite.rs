@@ -20,7 +20,7 @@
 //! `(x + 1 + (x >> 8)) >> 8` with `x = s * a + d * (255 - a)` per colour.
 
 use crate::level::level;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 use crate::level::Level;
 use crate::scalar::load;
 
@@ -45,6 +45,14 @@ pub fn composite_row(dst: &mut [u8], src: &[u8]) {
             // SAFETY: `level` found SSE2 on this processor, and both rows hold at
             // least `k` bytes (16-byte blocks), and `&mut` and `&` rows cannot overlap.
             unsafe { crate::sse2::composite(dst.as_mut_ptr(), src.as_ptr(), k) };
+            k
+        }
+        #[cfg(target_arch = "aarch64")]
+        Level::Neon => {
+            let k = n / 16 * 16;
+            // SAFETY: every aarch64 build of this crate has NEON, and both rows hold at
+            // least `k` bytes (16-byte blocks), and `&mut` and `&` rows cannot overlap.
+            unsafe { crate::neon::composite(dst.as_mut_ptr(), src.as_ptr(), k) };
             k
         }
         _ => 0,

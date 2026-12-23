@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Wayland bridge's pixel work before and after, on the host:
+//! The Wayland bridge's and the compositor's pixel work before and after, on
+//! the host:
 //!
 //!     cargo run --release --example rows_bench
 //!
@@ -25,9 +26,11 @@ use std::time::Instant;
 
 use pixel_rows_proofs::level::level;
 use pixel_rows_proofs::nearest::{nearest_row, NearestCols};
-use pixel_rows_proofs::reference::{lay_box_row, lay_row, make_opaque, paint_row, resample};
+use pixel_rows_proofs::reference::{
+    composite_row, lay_box_row, lay_row, make_opaque, paint_row, resample,
+};
 use pixel_rows_proofs::rng::Rng;
-use pixel_rows_proofs::{blend, opaque, words};
+use pixel_rows_proofs::{blend, composite, opaque, words};
 
 const GROUND: u32 = 0xFF20_2228;
 
@@ -59,11 +62,39 @@ fn line(what: &str, size: &str, old: f64, new: f64) {
     println!("| {what} | {size} | {old:.3} | {new:.3} | {:.1}x |", old / new);
 }
 
+/// The layer rule of the compositor over whole screens, the MacBook Air M5
+/// panel first: a window all opaque, and one with a pixel in four clear or
+/// translucent.
+fn window_layers(r: &mut Rng) {
+    for (w, h) in [(2560usize, 1664usize), (1920, 1080), (3840, 2160)] {
+        for (label, t) in [("window, opaque", 0), ("window, 1/4 translucent", 4)] {
+            let layer = frame(r, w * h, t);
+            let layer: Vec<u32> = layer
+                .chunks_exact(4)
+                .map(|p| u32::from_le_bytes([p[0], p[1], p[2], p[3]]))
+                .collect();
+            let mut screen = vec![0xFF20_2228u32; w * h];
+            let old = median(|| {
+                for (d, s) in screen.chunks_exact_mut(w).zip(layer.chunks_exact(w)) {
+                    composite_row(s, d);
+                }
+            });
+            let new = median(|| {
+                for (d, s) in screen.chunks_exact_mut(w).zip(layer.chunks_exact(w)) {
+                    composite::composite_row(words::bytes_mut(d), words::bytes(s));
+                }
+            });
+            line(label, &format!("{w}x{h}"), old, new);
+        }
+    }
+}
+
 fn main() {
     println!("rows path on this host: {:?}", level());
     println!("| operation | area | old ms | rows ms | speed-up |");
     println!("|---|---|---|---|---|");
     let mut r = Rng::new(1);
+    window_layers(&mut r);
     for (w, h) in [(1920usize, 1080usize), (3840, 2160)] {
         let size = format!("{w}x{h}");
         let n = w * h;

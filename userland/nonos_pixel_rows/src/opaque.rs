@@ -17,7 +17,7 @@
 //! XRGB made ARGB: every alpha byte set, the colour left alone.
 
 use crate::level::level;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 use crate::level::Level;
 
 pub fn opaque_row(row: &mut [u8]) {
@@ -31,6 +31,9 @@ pub fn opaque_row(row: &mut [u8]) {
         #[cfg(target_arch = "x86_64")]
         // SAFETY: `level` found SSE2 on this processor.
         Level::Sse2 => unsafe { crate::sse2::opaque(row) },
+        #[cfg(target_arch = "aarch64")]
+        // SAFETY: every aarch64 build of this crate has NEON.
+        Level::Neon => unsafe { crate::neon::opaque(row) },
         _ => 0,
     };
     scalar(&mut row[done..]);
