@@ -1,0 +1,40 @@
+# What a person does on the one test image, area by area, and the rows of
+# tools/nonos_test_image/rows.toml that prove it on a boot. A row named here
+# that the registry does not hold yet is shown as no row yet; a row of the
+# registry named in no area is shown under other. An area with no row is
+# shown as having none, so what no boot proves is never hidden.
+
+[[area]]
+name = "Boot, hardware and the census"
+rows = ["acpi-boot", "acpi-sleep-facts", "lane-coherence", "lane-group"]
+
+[[area]]
+name = "Programs: open and close each application"
+rows = ["app-open", "term-open-calculator", "desktop-open-close"]
+
+[[area]]
+name = "City"
+rows = ["city-run", "city-run-one-core-no-gpu", "city-hour"]
+
+[[area]]
+name = "Network"
+rows = ["loopback-rate", "route-capture"]
+
+[[area]]
+name = "Languages and their test suites"
+rows = ["main-stack", "libc-test", "libcxx-test", "zig-test", "zig-std", "swift-embedded-test", "qjs",
+        "go-test", "go-std", "lua-test", "ocaml-test", "haskell-test", "kotlin-test", "java-test",
+        "perl-test", "php-test", "elixir-test", "erlang-test", "ruby-test", "r-test", "cpython-smoke",
+        "cc-test", "rustc-test"]
+
+[[area]]
+name = "Capabilities and objects"
+rows = ["user-objects"]
+
+[[area]]
+name = "Update and recovery"
+rows = []
+
+[[area]]
+name = "Power Off"
+rows = []
