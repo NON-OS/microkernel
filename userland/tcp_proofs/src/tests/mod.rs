@@ -18,6 +18,7 @@
 
 mod ack_range;
 mod broadcast;
+mod cc;
 mod close_wait;
 mod drill;
 mod fin_order;
@@ -40,3 +41,4 @@ mod rst_window;
 mod rtt;
 mod syn_profile;
 mod window_update;
+mod wscale;
