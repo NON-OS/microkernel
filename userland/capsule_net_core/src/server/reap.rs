@@ -16,9 +16,9 @@
 
 //! Letting go of the connections and ports of clients that ended without
 //! closing them (`handles/table.rs`, `udp_ports/table.rs`), and of every
-//! listener and every connection a listener took once the route is not
-//! Direct: looked for at most every REAP_GAP_MS, and at once when a connect
-//! or bind finds no room.
+//! listener, every connection a listener took and every bound UDP port once
+//! the route is not Direct: looked for at most every REAP_GAP_MS, and at
+//! once when a connect or bind finds no room.
 
 use core::sync::atomic::{AtomicI64, Ordering};
 
@@ -30,6 +30,7 @@ use crate::listeners::{self, gate};
 use crate::server::handlers::tcp::close::release;
 use crate::server::handlers::tcp::listen::{route, transports};
 use crate::server::handlers::tcp::reset::reset;
+use crate::server::handlers::udp::route_gate::clear_send_allowed;
 use crate::{handles, state, udp_ports};
 
 const REAP_GAP_MS: i64 = 2_000;
@@ -55,7 +56,12 @@ pub fn reap_now() {
         conns.extend(listeners::take_all());
     }
     let carriers = transports();
-    let ports = udp_ports::take_ended(alive);
+    let mut ports = udp_ports::take_ended(alive);
+    // A port bound on Direct takes nothing in once the route moves off it;
+    // its owner's next RECV finds no socket (udp/route_gate.rs).
+    if !clear_send_allowed(chosen) {
+        ports.extend(udp_ports::take_all());
+    }
     state::with_sockets(|sockets| {
         for sock_handle in conns {
             release(sockets, sock_handle);

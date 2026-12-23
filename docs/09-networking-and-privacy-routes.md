@@ -62,8 +62,11 @@ A time server over UDP, an ICMP echo and a name looked up in the clear cross
 no anonymity network, so each names this machine to whoever answers. They
 go only when the choice is Direct; net.core refuses them for every caller
 ([`send.rs:35`](../userland/capsule_net_core/src/server/handlers/udp/send.rs#L35 "clear_send_allowed")).
+A UDP port bound on Direct is unbound once the route moves off it, and
+its owner reads nothing more from it
+([`reap.rs:62`](../userland/capsule_net_core/src/server/reap.rs#L62 "clear_send_allowed")).
 net.dns refuses a lookup off Direct with `E_NOT_DIRECT` before anything is
-sent ([`resolve_a.rs:40`](../userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs#L40 "clear_lookup_allowed")),
+sent ([`userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs:39`](../userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs#L39 "clear_lookup_allowed")),
 and net.ntp, where it ships, binds no port until it may ask
 ([`run.rs:35`](../userland/capsule_net_ntp/src/run.rs#L35 "run")).
 
@@ -75,7 +78,7 @@ and net.ntp, where it ships, binds no port until it may ask
   A Linux guest without `Network` reaches only net.anon and net.socks5
   ([`policy.rs:72`](../src/services/registry/policy.rs#L72 "admits_foreign")).
 - A boot profile with no network removes `Network` from every capsule at
-  spawn ([`profile_gate.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52 "caps")).
+  spawn ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L59 "caps")).
 - A guest internet socket without its grant gets EACCES
   ([`socket.rs:38`](../userland/capsule_linux/src/linux/net/socket.rs#L38 "refuse")),
   `SOCK_RAW` gets EPERM

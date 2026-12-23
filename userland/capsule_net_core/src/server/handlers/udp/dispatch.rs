@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! net.udp dispatch: BIND, UNBIND, SEND, RECV, POLL, WATCH, UNWATCH and ARM to
-//! their handlers, any other op gets E_BAD_OP. A BIND off the Direct route is
-//! E_REFUSED before its handler runs (route_gate.rs).
+//! their handlers, any other op gets E_BAD_OP. A BIND or a RECV off the
+//! Direct route is E_REFUSED before its handler runs (route_gate.rs), and
+//! the reap unbinds every port there.
 
 use crate::protocol::udp::{
     E_BAD_OP, E_REFUSED, MAGIC_NUDP, OP_ARM, OP_BIND, OP_POLL, OP_RECV, OP_SEND, OP_UNBIND,
@@ -37,6 +38,9 @@ pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         OP_BIND => bind::handle(sender_pid, req, body, tx),
         OP_UNBIND => unbind::handle(sender_pid, req, body, tx),
         OP_SEND => send::handle(sender_pid, req, body, tx),
+        OP_RECV if !clear_send_allowed(route()) => {
+            let _ = reply(sender_pid, MAGIC_NUDP, OP_RECV, E_REFUSED, req.request_id, &[], tx);
+        }
         OP_RECV => recv::handle(sender_pid, req, body, tx),
         OP_POLL => poll::handle(sender_pid, req, body, tx),
         OP_WATCH => watch::handle_watch(sender_pid, req, body, tx),
