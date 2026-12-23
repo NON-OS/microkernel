@@ -18,6 +18,7 @@
 //! its v5 trailer and developer root from nonos_dev_root, the release from
 //! nonos_dev_listing, and the receipt of the build named as anchor 3.
 
+pub mod proven;
 pub mod quoted;
 pub mod receipt;
 

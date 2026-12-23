@@ -29,7 +29,7 @@ flowchart LR
 
 ## nonos dev
 
-The Terminal command has six subcommands ([`userland/capsule_terminal/src/command/builtin/dev/run.rs:28`](../../../userland/capsule_terminal/src/command/builtin/dev/run.rs#L28 "USAGE")). Build, run and publish are jobs and each takes a line of its own ([`userland/capsule_terminal/src/command/builtin/dev/run.rs:32`](../../../userland/capsule_terminal/src/command/builtin/dev/run.rs#L32 "run")).
+The Terminal command has six subcommands ([`userland/capsule_terminal/src/command/builtin/dev/run.rs:29`](../../../userland/capsule_terminal/src/command/builtin/dev/run.rs#L29 "USAGE")). Build, run and publish are jobs and each takes a line of its own ([`userland/capsule_terminal/src/command/builtin/dev/run.rs:33`](../../../userland/capsule_terminal/src/command/builtin/dev/run.rs#L33 "run")).
 
 | Command | What it does | Code |
 |---|---|---|

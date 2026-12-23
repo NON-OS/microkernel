@@ -26,7 +26,8 @@
 //! installed here (installed.rs, term/terminal/store_start.rs). `nonos dev
 //! import NAME` hands the market the listing of an app published on
 //! another machine (import.rs); once checked and enrolled it starts in
-//! the release form (imported.rs, start_release.rs).
+//! the release form (imported.rs, start_release.rs). `nonos dev prove NAME`
+//! says what its build proves and what it does not (prove.rs).
 
 mod app;
 mod ask;
@@ -40,6 +41,7 @@ mod imported;
 mod installed;
 mod new;
 mod out;
+mod prove;
 mod publish;
 mod publish_job;
 mod publish_quote;
