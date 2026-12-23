@@ -214,3 +214,11 @@ alone = true
 id = "sleep-key"
 steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
 pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
+
+[[skip]]
+steps = "userland/acpi_table_proofs/boot/acpi-boot.steps"
+why = "waits for its shared-boot row"
+
+[[skip]]
+steps = "userland/nonos_cpython/test/pip-sdist.steps"
+why = "waits for its row, from the lane that wrote it"
