@@ -56,6 +56,8 @@ pub fn read(aml: &mut Aml, host: &mut CapsuleHost) -> (Vec<DeviceInfo>, Vec<(Id,
         .dec(failed.len() as u64)
         .str(b" objects failed")
         .end();
+    let (head, mid, tail) = super::plain_words::LISTED;
+    Line::new(head).dec(devices.len() as u64).str(mid).dec(failed.len() as u64).str(tail).end();
     let all = report_routes(aml, host, &devices);
     (devices, all)
 }
