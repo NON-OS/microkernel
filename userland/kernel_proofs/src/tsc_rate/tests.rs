@@ -85,3 +85,13 @@ fn waits_saturate_and_init_runs_the_pit_only_without_a_clock_rate() {
     assert!(init.contains("letown=matchcrate::sys::timer::tsc::tsc_frequency(){0=>calibrate_tsc_frequency(),hz=>hz,};"));
     assert!(init.contains("lettsc_freq=super::tsc::tsc_rate();"));
 }
+
+#[test]
+fn the_boot_line_says_the_rate_and_whether_the_tsc_is_invariant() {
+    let init = flat(INIT);
+    assert!(init.contains("TIMER_INITIALIZED.store(true,Ordering::SeqCst);say_rate(tsc_freq);"));
+    assert!(init.contains("crate::arch::x86_64::time::tsc::detect_features().invariant_tsc;"));
+    let features = flat(include_str!("../../../../src/arch/x86_64/time/tsc/features.rs"));
+    assert!(features.contains("cpuid(0x80000007,0)"));
+    assert!(features.contains("invariant_tsc:(edx_ext7&(1<<8))!=0,"));
+}
