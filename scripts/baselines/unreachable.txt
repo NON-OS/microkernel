@@ -144,10 +144,6 @@ src/memory/paging/types/mapping.rs:92 is_shared
 # (docs/kernel/frame-allocator.md).
 src/memory/phys/allocator/stretched.rs:62 phys_alloc_contiguous_keeping
 src/memory/phys/error/methods.rs:42 is_fatal
-src/memory/proof/manager/api_info.rs:25 get_capsule_info
-src/memory/proof/manager/api_info.rs:40 get_proof_stats
-src/memory/proof/manager/api_info.rs:48 destroy_capsule
-src/memory/proof/manager/api_info.rs:62 unseal_capsule
 src/memory/safety/error/methods.rs:37 is_recoverable
 src/memory/safety/manager/api.rs:28 set_protection_level
 src/memory/safety/manager/api.rs:36 validate_execute
