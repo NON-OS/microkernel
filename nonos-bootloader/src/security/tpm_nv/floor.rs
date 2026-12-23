@@ -84,8 +84,8 @@ pub fn start_drive_floors(bs: &BootServices, policy: &Policy) {
 
 fn say_drive(role: &str, pair: Pair, read: PairRead) {
     let line = match read {
-        PairRead::Floor { floor, set } => alloc::format!(
-            "{role} drive floor {floor} at {:#x}{}",
+        PairRead::Floor { set, .. } => alloc::format!(
+            "{role} drive floor read at {:#x}{}",
             pair.counter,
             if set { ", base set" } else { "" }
         ),
