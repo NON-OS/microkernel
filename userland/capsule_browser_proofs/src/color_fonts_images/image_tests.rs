@@ -44,11 +44,13 @@ fn argb_err(name: &str) -> f64 {
     sum as f64 / n as f64
 }
 
+/// Lossy WebP decodes exactly as the PIL reference does, so a slip in a
+/// prediction edge (one corner pixel read off by one) shows.
 #[test]
 fn lossy_webp_with_and_without_alpha_matches_pil() {
     for name in ["lossy.webp", "lossy_alpha.webp"] {
         let e = argb_err(name);
-        assert!(e <= 3.0, "{name}: mean error {e:.2} against PIL");
+        assert_eq!(e, 0.0, "{name}: mean error {e:.3} against PIL");
     }
 }
 
