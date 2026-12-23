@@ -4,7 +4,8 @@
  *
  * Capabilities as a program holds them: a notification made in a free slot
  * takes the bits signalled to it, a copy can only narrow its rights, a
- * badge goes on an endpoint once, a handle out of range or empty is
+ * badge goes on an endpoint once, a capability goes only with the grant
+ * right and only to a receiver waiting, a handle out of range or empty is
  * refused, a revoke empties every copy at once and leaves the source, and
  * a slot used again starts with nothing pending. Each step is a call of the
  * kernel (KNEW, KSIG, KWAI, KCPY, KMNT, KIDN, KSND, KRVK, KDEL) through the
@@ -88,7 +89,8 @@ int main(void)
 	CHECK(k("KMNT", ep, minted, R_SEND, 0x77) == 0 && identify(minted, &kind, &rights, &badge) == 0 && badge == 0x77,
 		"the minted endpoint carries badge %#llx\n", (unsigned long long)badge);
 	CHECK(k("KMNT", minted, spare, R_SEND, 0x78) == -EPERM, "a badge was set twice\n");
-	CHECK(k("KSND", minted, (long)&bits, 0, n) == -EAGAIN, "a capability went with no receiver waiting\n");
+	CHECK(k("KSND", minted, (long)&bits, 0, n) == -EPERM, "a capability went through a copy without the grant right\n");
+	CHECK(k("KSND", ep, (long)&bits, 0, n) == -EAGAIN, "a capability went with no receiver waiting\n");
 
 	CHECK(k("KRVK", n, 0, 0, 0) == 0, "the revoke was refused\n");
 	CHECK(identify(copy, &kind, &rights, &badge) == -ENOENT, "the copy outlived the revoke\n");
@@ -96,7 +98,7 @@ int main(void)
 	CHECK(identify(n, &kind, &rights, &badge) == 0, "the revoke took its source\n");
 
 	CHECK(k("KDEL", n, 0, 0, 0) == 0 && k("KNEW", K_NOTIFICATION, n, 0, 0) == 0, "the slot was not used again\n");
-	CHECK(take(n, &bits) >= 0 && bits == 0, "a slot used again found bits %#llx pending\n", (unsigned long long)bits);
+	CHECK(take(n, &bits) == -EAGAIN, "a slot used again found bits %#llx pending\n", (unsigned long long)bits);
 
 	k("KDEL", n, 0, 0, 0);
 	k("KDEL", minted, 0, 0, 0);
