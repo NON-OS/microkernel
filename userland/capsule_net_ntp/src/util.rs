@@ -14,15 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `sleep_ms` yields until the uptime clock passes a deadline; `log` writes one
+//! `sleep_ms` parks until the uptime clock passes a deadline; `log` writes one
 //! debug line.
 
-use nonos_libc::{mk_time_millis, mk_yield, slice::bytes::debug_line};
+use nonos_libc::{mk_idle_ms, mk_uptime_ms, slice::bytes::debug_line};
 
+/// Park for `ms`. The idle wait takes the capsule off the run queue for the
+/// whole of it; yielding until the deadline kept it runnable, and a core
+/// busy, through every wait between syncs. Uptime, which a sync does not
+/// move, sets the deadline; a wait that ends early waits out the rest.
 pub fn sleep_ms(ms: u64) {
-    let deadline = mk_time_millis() + ms as i64;
-    while mk_time_millis() < deadline {
-        mk_yield();
+    let deadline = mk_uptime_ms().saturating_add(ms as i64);
+    loop {
+        let left = deadline.saturating_sub(mk_uptime_ms());
+        if left <= 0 {
+            return;
+        }
+        mk_idle_ms(left as u64);
     }
 }
 

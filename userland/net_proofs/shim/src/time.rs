@@ -17,9 +17,17 @@
 //! A clock the proof owns. A yield moves it one millisecond, so a capsule loop
 //! that waits for a deadline reaches it.
 
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 
 static NOW_MS: AtomicI64 = AtomicI64::new(1_000_000);
+/// Each time a capsule woke from a wait: an idle wait or a yield.
+static WAKES: AtomicU64 = AtomicU64::new(0);
+
+/// How many times a capsule has woken from a wait, so a proof can count the
+/// wakeups of a stretch of time.
+pub fn wakes() -> u64 {
+    WAKES.load(Ordering::SeqCst)
+}
 
 pub fn set_time(ms: i64) {
     NOW_MS.store(ms, Ordering::SeqCst);
@@ -39,11 +47,13 @@ pub fn mk_uptime_ms() -> i64 {
 
 /// An idle wait moves the clock by its length, as a yield moves it by one.
 pub fn mk_idle_ms(ms: u64) -> i64 {
+    WAKES.fetch_add(1, Ordering::SeqCst);
     advance(ms as i64);
     0
 }
 
 pub fn mk_yield() -> i64 {
+    WAKES.fetch_add(1, Ordering::SeqCst);
     advance(1);
     0
 }
