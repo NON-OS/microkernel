@@ -22,6 +22,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::ttf::text_scale::set_steps;
+use wallet_screen_proofs::wallet::chain;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::state::State;
 
@@ -91,6 +92,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_66_restore_confirm", crate::restore_states::confirm()),
         ("side_67_restore_beside", crate::restore_states::beside()),
         ("side_68_restore_another", crate::restore_states::another()),
+        ("side_41_activity_sepolia", crate::activity_states::through_the_shield()),
         ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
@@ -131,8 +133,15 @@ pub fn check_only(only: &str) {
         return rules();
     }
     for (name, state) in screens().iter().filter(|(n, _)| n.contains(only)) {
+        on_its_network(name);
         check(name, &shot(state, 4, USUAL));
     }
+    chain::pick(false);
+}
+
+/// The shield service has its rows on Sepolia alone.
+fn on_its_network(name: &str) {
+    chain::pick(name.ends_with("_sepolia"));
 }
 
 /* What the presses do and the words say, with no picture compared. */
@@ -165,9 +174,11 @@ fn rules() {
 pub fn check_all() {
     rules();
     for (name, state) in &screens() {
+        on_its_network(name);
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));
         }
         check(&format!("{name}_large"), &shot(state, 6, LARGE));
     }
+    chain::pick(false);
 }

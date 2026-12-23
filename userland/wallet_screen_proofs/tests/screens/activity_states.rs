@@ -23,8 +23,10 @@ use wallet_screen_proofs::wallet::history::book::Amiss;
 use wallet_screen_proofs::wallet::history::file::Span;
 use wallet_screen_proofs::wallet::history::{reading, Kept, Seen, Way};
 use wallet_screen_proofs::wallet::screen::hits::Press;
-use wallet_screen_proofs::wallet::screen::side::activity;
+use wallet_screen_proofs::wallet::screen::side::activity_rows::what;
+use wallet_screen_proofs::wallet::screen::side::{activity, activity_shield};
 use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
+use wallet_screen_proofs::wallet::shield::reply::entries;
 use wallet_screen_proofs::wallet::state::shield_ui::Kind;
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_ACTIVITY};
@@ -199,5 +201,75 @@ pub fn recorded() {
         s.shield_ui.flow.kind = kind;
         let got = did(&s, &d);
         assert_eq!(got, Did { act, asset: d.asset, amount, to, fee_cap: d.fee_cap_wei() });
+    }
+}
+
+/// On the Shield's own network: a private payment and a withdrawal the
+/// service handed on, a receipt, and a deposit listed once as the wallet's.
+pub fn through_the_shield() -> State {
+    chain::pick(true);
+    let mut s = empty();
+    let mut mine = sent(9, 30, Act::Deposit, (1, 5_000_000_000_000_000_000), Fate::Waiting);
+    mine.hash = [0xd1; 32];
+    s.broadcast.sent.list.push(mine);
+    let body = format!(
+        "history=1\nhistory_cut=2\n\
+         entry=received|NOX|40|done||{}\n\
+         entry=deposit|NOX|5|on its way|0x{}|{}\n\
+         entry=sent|ETH|0.25|on its way||{}\n\
+         entry=withdrawn|ETH|0.1|done|0x{}|{}\n",
+        NOW_S - 7_200,
+        "D1".repeat(32),
+        NOW_S - 30,
+        NOW_S - 90,
+        "e2".repeat(32),
+        NOW_S - 3_000
+    );
+    s.shield_ui.history = entries(&body).expect("a history");
+    (s.shield_ui.history_cut, s.shield_ui.opened) = (2, true);
+    chain::pick(false);
+    s
+}
+
+/// The service's rows stand among the wallet's, none of them twice.
+pub fn shield_rows() {
+    let mut s = through_the_shield();
+    chain::pick(true);
+    let heads = |s: &State| -> Vec<String> {
+        let row = |r: &activity::Row| match r {
+            activity::Row::Sent(s) => what(&s.did),
+            activity::Row::Shield(e) => activity_shield::lines(e, NOW_S).0.concat_words(),
+            activity::Row::Seen(_) => String::from("read"),
+        };
+        activity::listed(s).iter().map(row).collect()
+    };
+    assert_eq!(
+        heads(&s),
+        [
+            "Deposit of 5 NOX",
+            "Private payment of 0.25 ETH, Not seen in the pool yet, Through the Shield, 1 min ago",
+            "Withdrawal of 0.1 ETH, Settled in the pool, Through the Shield, 50 min ago",
+            "Private payment received, 40 NOX, Settled in the pool, Through the Shield, 2 h ago",
+        ]
+    );
+    /* A deposit without its id yet is the unsettled row of the wallet. */
+    s.shield_ui.history[1].tx = None;
+    assert_eq!(heads(&s).len(), 5, "that row went, so this is another");
+    s.broadcast.sent.list[0].word = Word::Unknown;
+    assert_eq!(heads(&s).len(), 4);
+    s.shield_ui.opened = false;
+    assert_eq!(activity_shield::said(&s).len(), 3);
+    chain::pick(false);
+    assert!(heads(&s).is_empty() && activity_shield::said(&s).is_empty(), "not on mainnet");
+}
+
+trait Words {
+    fn concat_words(&self) -> String;
+}
+
+impl Words for [(String, String); 2] {
+    fn concat_words(&self) -> String {
+        let [(a, b), (c, d)] = self;
+        [a.as_str(), b, c, d].join(", ")
     }
 }

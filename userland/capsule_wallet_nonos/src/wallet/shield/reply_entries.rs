@@ -55,5 +55,6 @@ fn entry(line: &str) -> Option<Entry> {
         _ => return None,
     };
     let tx = p.next().filter(|t| !t.is_empty()).map(String::from);
-    Some(Entry { kind, asset, amount, stage, tx })
+    let at_s = p.next().and_then(|t| t.parse().ok()).unwrap_or(0);
+    Some(Entry { kind, asset, amount, stage, tx, at_s })
 }

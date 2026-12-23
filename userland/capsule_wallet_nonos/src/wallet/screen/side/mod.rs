@@ -22,6 +22,7 @@ pub mod activity;
 pub mod activity_press;
 pub mod activity_rows;
 mod activity_said;
+pub mod activity_shield;
 pub mod backup;
 pub mod cells;
 pub mod chips;
