@@ -97,6 +97,8 @@ mod revoke_race_tests;
 #[cfg(test)]
 mod revoke_reach_tests;
 #[cfg(test)]
+mod room_tests;
+#[cfg(test)]
 mod sized_tests;
 #[cfg(test)]
 mod slot_edge_tests;

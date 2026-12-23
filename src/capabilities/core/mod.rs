@@ -37,6 +37,7 @@ pub mod quota;
 mod relink;
 pub mod rendezvous;
 mod revoke;
+pub mod room;
 mod slot;
 mod step;
 pub mod sweep;
