@@ -1,0 +1,110 @@
+[
+ {
+  "name": "bt-hogp-dispatch-failed-answers",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "        if self.phase == Phase::Failed {\n            return Step::default();\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-timeout-ignored",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "        if self.expired(now_ms) {\n            return self.fail(HogpError::Timeout);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-empty-ignored",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "let Some((&op, p)) = pdu.split_first() else { return self.fail(HogpError::Protocol) };",
+  "new": "let Some((&op, p)) = pdu.split_first() else { return Step::default() };",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-indication-unconfirmed",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "                    if op == HANDLE_VALUE_IND {\n                        step.send.push(att::confirmation());\n                    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-notification-confirmed",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "if op == HANDLE_VALUE_IND {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-bad-value-ignored",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "                Err(e) => self.fail(e.into()),\n",
+  "new": "                Err(_) => Step::default(),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-request-unanswered",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "op if is_request(op) => Step::send(serve(op, p)),",
+  "new": "op if is_request(op) => Step::default(),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-command-fails",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "op if op & COMMAND_FLAG != 0 => Step::default(),",
+  "new": "op if op & COMMAND_FLAG != 0 => self.fail(HogpError::Protocol),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-unasked-response-taken",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "op if Some(response_to(op)) == self.pending => {",
+  "new": "op if self.pending.is_some() && op & 1 == 1 => {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-pending-kept",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "                self.pending = None;\n                self.answer(op, p, now_ms)",
+  "new": "                self.answer(op, p, now_ms)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-error-rsp-fails",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "            ERROR_RSP => self.answer(op, p, now_ms),\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-dispatch-stray-ignored",
+  "file": "userland/nonos_bt_hogp/src/host/dispatch.rs",
+  "old": "            _ => self.fail(HogpError::Protocol),\n",
+  "new": "            _ => Step::default(),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ }
+]
