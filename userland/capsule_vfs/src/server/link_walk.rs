@@ -14,72 +14,94 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The links a request passes through, asked after the gate: no request
-//! goes through one, so no handler ever acts on a path a link stands in,
-//! and the gate verdict on the path as written is the whole verdict.
+//! The links a request names a path through, asked once the gates have let
+//! it through as sent. Each is followed for its maker alone (`link_follow.rs`),
+//! and the request is rebuilt over the paths they lead to, which the gates
+//! are asked of again, so a link never reaches more than its target path
+//! would. A link at the last component of an op that acts on the link
+//! itself is left there for its handler.
+
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use super::fs_gate::named;
 use super::handlers::path::normalize;
-use crate::protocol::{
-    EACCES, EEXIST, ELOOP, OP_COPY, OP_MKDIR, OP_READLINK, OP_RENAME, OP_RMDIR, OP_STAT,
-    OP_SYMLINK, OP_UNLINK, REQ_NOFOLLOW,
-};
+use super::link_follow::{follow, MAX_HOPS};
+use super::link_rules::{excl, follows_last, refuse_at_link};
+use crate::protocol::{Request, EACCES, EEXIST, ELOOP, OP_OPEN, OP_RENAME, OP_STAT};
 use crate::store::Store;
 
-/// The errno that refuses a request `op` with header `flags` and payload
-/// `rest` (past the caller pid) for a link on its way, or None. `caller` is
-/// asked, as the handlers ask it, only when the request names a path: the
-/// process it acts for, or the errno a payload pid that is not the sender
-/// earns, which comes before anything a link would say.
-pub fn refusal(
+/// The payload of `req` over the paths its links lead to, None when it
+/// names no link, or the errno that refuses it. `caller` is asked, as the
+/// handlers ask it, only when the request names a path: a payload pid that
+/// is not the sender is refused before any link is looked at. `gate` is
+/// asked of each link passed through (gates.rs `hop`).
+pub fn walk(
     store: &Store,
-    op: u16,
-    flags: u16,
-    rest: &[u8],
+    req: &Request<'_>,
     caller: impl FnOnce() -> Result<u32, i32>,
-) -> Option<i32> {
-    let paths = named(op, rest);
+    gate: impl Fn(&str) -> Option<i32>,
+) -> Result<Option<Vec<u8>>, i32> {
+    let rest = req.payload.get(4..).unwrap_or(&[]);
+    let paths = named(req.op, rest);
     if paths.iter().all(Option::is_none) {
-        return None;
+        return Ok(None);
     }
-    let caller = match caller() {
-        Ok(pid) => pid,
-        Err(errno) => return Some(errno),
-    };
-    for raw in paths.into_iter().flatten() {
-        let Some(path) = core::str::from_utf8(raw).ok().and_then(normalize) else { continue };
-        let above = path.match_indices('/').skip(1).map(|(at, _)| &path[..at]);
-        if above.into_iter().any(|dir| store.link_at(dir).is_some()) {
-            return Some(ELOOP);
+    let caller = caller()?;
+    let link = |p: &str| store.link_at(p).map(|(target, maker)| (String::from(target), maker));
+    let mut led = Vec::new();
+    for raw in paths.iter().flatten() {
+        // A path that does not normalize is its handler to refuse.
+        let Some(path) = core::str::from_utf8(raw).ok().and_then(normalize) else {
+            return Ok(None);
+        };
+        // The directories on the way first, so the rules of the last
+        // component meet a link however it was reached.
+        let mut hops = MAX_HOPS;
+        let dir = follow(&path, false, caller, &mut hops, link, &gate)?;
+        // What a link on the way led to is gated before anything about it is
+        // told: no EEXIST or ELOOP comes back for a path the caller may not see.
+        if dir != path {
+            gate(&dir).map_or(Ok(()), Err)?;
         }
-        if store.link_at(&path).is_some() {
-            if let Some(errno) = at_last(op, flags) {
-                return Some(errno);
-            }
+        let at_link = store.link_at(&dir).is_some();
+        let last = follows_last(req.op, req.flags);
+        if at_link && !last {
+            refuse_at_link(req.op, req.flags)?;
         }
+        if at_link && last && req.op == OP_OPEN && excl(rest) {
+            return Err(EEXIST);
+        }
+        let to = if at_link && last {
+            let to = follow(&dir, true, caller, &mut hops, link, &gate)?;
+            gate(&to).map_or(Ok(()), Err)?;
+            to
+        } else {
+            dir
+        };
         // Only its maker moves or looks at a link, so no process can set
-        // another one down where its maker will follow it. Removing one
-        // redirects nobody, so a link planted in a tree never locks it.
-        let foreign = match op {
-            OP_RENAME => store.foreign_links(&path, caller),
-            OP_STAT => store.link_at(&path).is_some_and(|(_, maker)| maker != caller),
+        // another one down where its maker will follow it.
+        let foreign = match req.op {
+            OP_RENAME => store.foreign_links(&to, caller),
+            OP_STAT => store.link_at(&to).is_some_and(|(_, maker)| maker != caller),
             _ => false,
         };
         if foreign {
-            return Some(EACCES);
+            return Err(EACCES);
         }
+        led.push(to);
     }
-    None
-}
-
-/// What a request `op` meets at a link in its last component: the ops that
-/// act on the link itself go on to their handlers; MKDIR finds it taken;
-/// every other op would act through it.
-fn at_last(op: u16, flags: u16) -> Option<i32> {
-    match op {
-        OP_UNLINK | OP_RMDIR | OP_RENAME | OP_COPY | OP_SYMLINK | OP_READLINK => None,
-        OP_STAT if flags & REQ_NOFOLLOW != 0 => None,
-        OP_MKDIR => Some(EEXIST),
-        _ => Some(ELOOP),
+    let same = paths.iter().flatten().zip(&led).all(|(raw, to)| *raw == to.as_bytes());
+    if same {
+        return Ok(None);
     }
+    let used: usize = paths.iter().flatten().map(|raw| 1 + raw.len()).sum();
+    let mut payload = Vec::from(&req.payload[..4]);
+    for to in &led {
+        let Ok(len) = u8::try_from(to.len()) else { return Err(ELOOP) };
+        payload.push(len);
+        payload.extend_from_slice(to.as_bytes());
+    }
+    payload.extend_from_slice(&rest[used..]);
+    Ok(Some(payload))
 }

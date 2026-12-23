@@ -104,7 +104,7 @@ pub(crate) mod vfs_bundles_tests;
 #[path = "vfs_fd_share_tests.rs"]
 mod vfs_fd_share_tests;
 #[path = "vfs_gate_tests.rs"]
-mod vfs_gate_tests;
+pub(crate) mod vfs_gate_tests;
 #[path = "vfs_path_tests.rs"]
 mod vfs_path_tests;
 #[path = "vfs_private_reap_tests.rs"]

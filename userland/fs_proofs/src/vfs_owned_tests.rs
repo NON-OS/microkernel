@@ -532,13 +532,8 @@ fn the_gate_is_composed_as_these_proofs_play_it() {
     ] {
         assert!(body.contains(part), "owned_refusal no longer has {part:?}");
     }
-    let dispatch = include_str!("../../capsule_vfs/src/server/dispatch.rs");
-    let start = dispatch.find("pub fn dispatch(").expect("dispatch moved");
-    let body = &dispatch[start..];
-    let linux = body.find("fs_gate::refusal(&req, sender_pid)").expect("no Linux gate");
-    let owned = body.find("fs_gate::owned_refusal(&req, sender_pid)").expect("no owned gate");
-    let at = body.find("match req.op").expect("match moved");
-    assert!(linux < at && owned < at, "a handler runs before a gate");
+    crate::tests::vfs_gate_tests::asked_before_any_handler("refusal(req,");
+    crate::tests::vfs_gate_tests::asked_before_any_handler("owned_refusal(req,");
 }
 
 #[test]

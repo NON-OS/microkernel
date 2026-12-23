@@ -26,7 +26,6 @@ use crate::protocol::{
 };
 
 const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
-const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 const ERRNO: &str = include_str!("../../capsule_vfs/src/protocol/errno.rs");
 
 /// `/toolchains` and paths below it, as a client may spell them.
@@ -105,11 +104,7 @@ fn path_that_does_not_normalize_is_taken_as_a_write() {
 
 #[test]
 fn dispatch_asks_the_read_only_gate_before_any_handler_with_erofs() {
-    let tool = DISPATCH.find("tool_refusal(").expect("tool gate");
-    let ro = DISPATCH.find("read_only_refusal(&req)").expect("read only gate");
-    let first = DISPATCH.find("OP_OPEN => handlers::open").expect("handlers");
-    let bump = DISPATCH.find("if mutates(req.op)").expect("generation bump");
-    assert!(tool < ro && ro < first && ro < bump);
+    crate::tests::vfs_gate_tests::asked_before_any_handler("read_only_refusal(req)");
     assert!(GATE.contains("read_only::writes(req.op, rest, normalize)"));
     assert!(GATE.contains("EROFS, &[])"));
     assert!(ERRNO.contains("pub const EROFS: i32 = -30;"));

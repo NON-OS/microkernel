@@ -27,23 +27,18 @@ use crate::protocol::{
 use crate::store::Store;
 
 pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    if let Some(refused) = super::fs_gate::refusal(&req, sender_pid) {
-        return refused;
-    }
-    if let Some(refused) = super::fs_gate::owned_refusal(&req, sender_pid) {
-        return refused;
-    }
-    if let Some(refused) = super::fs_gate::tool_refusal(&req, sender_pid) {
-        return refused;
-    }
-    if let Some(refused) = super::fs_gate::read_only_refusal(&req) {
-        return refused;
-    }
-    let rest = req.payload.get(4..).unwrap_or(&[]);
+    // The links on its way, followed for their maker; the gates are asked
+    // of it, of each link it passes and of the paths the links lead to.
     let caller = || super::handlers::split_caller(req.payload, sender_pid).map(|(pid, _)| pid);
-    if let Some(errno) = super::link_walk::refusal(store, req.op, req.flags, rest, caller) {
-        return encode_response(req.op, req.flags, req.request_id, errno, &[]);
-    }
+    let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid);
+    let led = match super::admit::admit(store, &req, refused, caller) {
+        Ok(led) => led,
+        Err(reply) => return reply,
+    };
+    let req = match &led {
+        Some(payload) => Request { payload, ..req },
+        None => req,
+    };
     /*
      * One place, so no handler can forget. Bumped on the attempt rather than on
      * success: a refused mkdir moving the counter costs one redundant listing,

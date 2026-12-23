@@ -45,6 +45,7 @@ impl Store {
         let fd_slot = self.fds.iter().position(|s| s.is_none()).ok_or(StoreError::Full)?;
         let file_idx = match self.find(path) {
             Some(_) if exclusive => return Err(StoreError::Exists),
+            None if self.link_at(path).is_some() => return Err(StoreError::Exists),
             Some(i) => i,
             None => self.create_file(path, create, owner_pid)?,
         };

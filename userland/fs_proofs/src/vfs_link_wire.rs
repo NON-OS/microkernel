@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The link handlers and the link pass of dispatch, mounted in the module
+//! The link handlers, the link pass of dispatch and the following of a
+//! link, mounted in the module
 //! shape they compile against in the capsule (`super::path`, `super::util`,
 //! `super::fs_gate::named`, `super::handlers::path`), with their tests.
 
@@ -26,11 +27,25 @@ mod fs_gate {
 mod handlers {
     pub(crate) use crate::vfs_path as path;
 }
+#[path = "../../capsule_vfs/src/server/admit.rs"]
+mod admit;
+#[path = "vfs_link_admit_tests.rs"]
+mod admit_tests;
+#[path = "vfs_link_follow_tests.rs"]
+mod follow_tests;
+#[path = "vfs_link_led_tests.rs"]
+mod led_tests;
+#[path = "../../capsule_vfs/src/server/link_follow.rs"]
+mod link_follow;
+#[path = "../../capsule_vfs/src/server/link_rules.rs"]
+mod link_rules;
 #[path = "../../capsule_vfs/src/server/link_walk.rs"]
 mod link_walk;
 #[path = "../../capsule_vfs/src/server/handlers/links.rs"]
 mod links;
 #[path = "vfs_link_maker_tests.rs"]
 mod maker_tests;
+#[path = "vfs_link_order_tests.rs"]
+mod order_tests;
 #[path = "vfs_link_wire_tests.rs"]
 mod tests;

@@ -37,9 +37,15 @@ a symbolic link stands only below `/tmp` and outside the tool trees, where no
 owned, guarded or read-only tree lies; only the process that made it reads
 or moves it, and holds at most 128; it is never persisted and goes when that
 process ends
-([`src/store/fdtable/links.rs`](../src/store/fdtable/links.rs)). No request
-passes through a link yet: it answers `ELOOP`, or `EEXIST` for mkdir
-([`src/server/link_walk.rs`](../src/server/link_walk.rs)).
+([`src/store/fdtable/links.rs`](../src/store/fdtable/links.rs)). A path
+through a link is followed for its maker alone, through at most 40, and each
+link passed and the path reached are held to the gate as any named path is
+([`src/server/link_walk.rs`](../src/server/link_walk.rs),
+[`src/server/link_follow.rs`](../src/server/link_follow.rs)); another
+process's link answers `EACCES`, a request that asks not to follow one
+`ELOOP` (a stat shows the link), and mkdir or an exclusive create at one
+`EEXIST`. A mkdir with parents through a link whose target is missing makes
+that target, as the gate lets it.
 
 every request carries the pid of the caller first; it is kept only when it matches
 the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.

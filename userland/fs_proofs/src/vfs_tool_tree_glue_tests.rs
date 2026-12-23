@@ -31,7 +31,6 @@ const VFS: &str = include_str!("../../capsule_vfs/src/store/owned/tool_trees.rs"
 const SEED: &str = include_str!("../../capsule_vfs/src/store/fdtable/seed.rs");
 const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
-const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 
 #[test]
 fn sender_0_acting_for_a_child_reaches_the_root_of_that_child_alone() {
@@ -108,9 +107,7 @@ fn the_seed_makes_every_tree_and_every_walk_leaves_them_out() {
 
 #[test]
 fn dispatch_asks_the_tool_gate_before_any_handler() {
-    let body = &DISPATCH[DISPATCH.find("pub fn dispatch(").expect("dispatch moved")..];
-    let tool = body.find("fs_gate::tool_refusal(&req, sender_pid)").expect("no tool gate");
-    assert!(tool < body.find("match req.op").expect("match moved"));
+    crate::tests::vfs_gate_tests::asked_before_any_handler("tool_refusal(req,");
     let refusal = &GATE[GATE.find("pub fn tool_refusal(").expect("tool_refusal moved")..];
     assert!(refusal.contains("root_ask::tool_held(req, sender_pid)") && refusal.contains("ENOENT"));
     let held = &ASK[ASK.find("pub(super) fn tool_held(").expect("tool_held moved")..];

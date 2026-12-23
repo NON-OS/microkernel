@@ -14,11 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod admit;
 mod dispatch;
 mod fs_gate;
+mod gates;
 pub mod generation;
 mod grow;
 mod handlers;
+mod link_follow;
+mod link_rules;
 mod link_walk;
 mod reap;
 mod runner;
