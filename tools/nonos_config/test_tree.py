@@ -6,13 +6,15 @@ the kernel takes, and the tool runs from any directory."""
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from nonos_config.catalogue import HIDDEN, MANDATORY, NOT_IN_FULL, read
-from nonos_config.choice import Choice, notes
+from nonos_config.catalogue import CLASSES, MANDATORY, read
+from nonos_config.choice import Choice
+from nonos_config.jobs import components
 from nonos_config.verdict import refused
 from nonos_own_image import guards
 
@@ -27,15 +29,12 @@ class Tree(unittest.TestCase):
 
     def test_the_lists_of_the_tool_name_capsules_of_the_tree(self):
         self.assertEqual(self.cat.mandatory, frozenset(MANDATORY))
-        self.assertLessEqual(set(NOT_IN_FULL), set(self.cat.metas))
-        self.assertFalse(set(HIDDEN) & set(self.cat.metas))
 
     def test_the_kernel_takes_every_seed_but_the_lab_one(self):
         for name, _ in self.cat.seeds():
             c = Choice(self.cat.seed(name))
             lines = refused(ROOT, c, self.cat, self.sites)
             self.assertEqual(bool(lines), name == "lab", (name, lines))
-        self.assertEqual(notes(Choice(self.cat.seed("full")), self.cat), [])
 
     def test_the_airgapped_profile_starts_a_choice_with_no_network(self):
         on = self.cat.seed("airgapped")
@@ -43,10 +42,19 @@ class Tree(unittest.TestCase):
         self.assertNotIn("driver-virtio-net", on)
         self.assertIn("terminal", on)
 
-    def test_what_full_leaves_out_is_refused(self):
-        full = self.cat.seed("full")
-        for slug in NOT_IN_FULL:
-            self.assertTrue(refused(ROOT, Choice(full | {slug}), self.cat, self.sites), slug)
+    def test_every_seed_does_its_job(self):
+        for name, _ in self.cat.seeds():
+            nothing = [b.text for b in components(self.cat.seed(name), self.cat) if b.whole and b.slug]
+            self.assertEqual(nothing, [], name)
+        for name in ("full", "standard", "server", "hardened"):
+            self.assertEqual(components(self.cat.seed(name), self.cat), [], name)
+
+    def test_full_has_every_component_a_release_starts(self):
+        out = set(self.cat.metas) - self.cat.seed("full")
+        for slug in out:
+            m = self.cat.metas[slug]
+            self.assertTrue(m.kind == "test" or m.idle_beside or refused(
+                ROOT, Choice(self.cat.mandatory | {slug}), self.cat, self.sites), slug)
 
     def test_the_command_runs_from_any_directory(self):
         tool = os.path.join(ROOT, "tools/nonos-config")
@@ -62,6 +70,81 @@ class Tree(unittest.TestCase):
             r = run()
             self.assertEqual(r.returncode, 1)
             self.assertIn("no answers", r.stderr)
+
+
+def text(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
+def crates(directory):
+    """The names of the crates a capsule links by path."""
+    seen, todo = set(), [os.path.normpath(directory)]
+    while todo:
+        d = todo.pop()
+        mk = os.path.join(ROOT, d, "Cargo.toml")
+        if d in seen or not os.path.isfile(mk):
+            continue
+        seen.add(d)
+        deps = re.search(r"^\[dependencies\]\n(.*?)(?=^\[|\Z)", text(os.path.join(d, "Cargo.toml")), re.M | re.S)
+        todo += [os.path.normpath(os.path.join(d, p)) for p in re.findall(r'path\s*=\s*"([^"]+)"', deps.group(1) if deps else "")]
+    return {os.path.basename(d) for d in seen}
+
+
+class Declared(unittest.TestCase):
+    """What each Capsule.mk declares, held to the code."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cat = read(ROOT)
+
+    def needs(self, slug):
+        return {n for need in self.cat.metas[slug].needs for n in need}
+
+    def test_every_need_is_given_by_some_component(self):
+        for slug, m in self.cat.metas.items():
+            for name in {n for need in m.needs + m.wants for n in need}:
+                self.assertTrue(self.cat.givers.get(name), f"{slug} needs {name}, which nothing gives")
+            for name in set(m.provides) - set(CLASSES):
+                self.assertIn(name, text("src/services/registry/system_names.txt").split(), slug)
+            for other in m.idle_beside:
+                self.assertIn(other, self.cat.metas, slug)
+
+    def test_a_capsule_may_send_to_each_service_it_needs(self):
+        for slug, m in self.cat.metas.items():
+            for name in self.needs(slug) - set(CLASSES) - {"driver.vmbus0"}:        # the bus is reached through the kernel
+                self.assertTrue(any(p == name or p.endswith(".*") and name.startswith(p[:-1]) for p in m.peers),
+                                f"{slug} needs {name}, which its CAPSULE_IPC_PEERS does not name")
+
+    def test_what_a_capsule_links_is_what_it_needs(self):
+        for slug, m in self.cat.metas.items():
+            links = crates(m.dir)
+            if "app_skeleton" in links and m.handle.startswith("app.") and slug != "setup-wizard":
+                # require_peers waits for the three; the wizard runs before the desktop, on two of them
+                self.assertLessEqual({"compositor", "wm", "input_router"}, self.needs(slug), slug)
+            if "nonos_vmbus" in links:
+                self.assertIn("driver.vmbus0", self.needs(slug), slug)
+            elif "nonos_usbnet" in links and slug.startswith("driver-"):
+                self.assertIn("usb-host", self.needs(slug), slug)
+
+    def test_the_classes_are_the_tables_of_the_tree(self):
+        serves = {h for m in self.cat.metas.values() for h in m.serves}
+        for name, path in (("nic", "src/services/registry/nics.rs"), ("display", "src/services/registry/displays.rs"),
+                           ("disk", "userland/nonos_blk_client/src/driver/names.rs")):
+            table = set(re.findall(r'"(driver\.[^"]+)"', text(path))) & serves
+            given = {h for s in self.cat.givers[name] for h in self.cat.metas[s].serves}
+            self.assertLessEqual(table, given, name)
+            if name != "disk":                              # USB sticks have a wire of their own
+                self.assertLessEqual(given, table, name)
+        source = 1 << 21                                    # InputSource, abi/caps.toml
+        self.assertEqual({s for s, m in self.cat.metas.items() if int(m.caps, 16) & source},
+                         {s for c in ("keyboard", "pointer") for s in self.cat.givers[c]})
+
+    def test_the_split_network_stack_never_starts_beside_net_core(self):
+        body = text("src/userspace/init/spawn_plan/network/spawn_legacy_stack.rs")
+        self.assertIn('#[cfg(not(feature = "nonos-capsule-net-core"))]', body)
+        self.assertEqual({"net-" + n for n in re.findall(r"super::spawn_(\w+)::spawn_", body)},
+                         {s for s, m in self.cat.metas.items() if "net-core" in m.idle_beside})
 
 
 if __name__ == "__main__":

@@ -70,7 +70,8 @@ class Starts(Case):
 
     def test_with_needs(self):
         self.run_("--seed", "minimal", "--add", "browser,driver-usb-hid", "--with-needs")
-        self.assertEqual(self.choice().on, CAT.mandatory | {"browser", "net-dns", "driver-usb-hid", "driver-xhci"})
+        self.assertEqual(self.choice().on, CAT.mandatory | {"browser", "net-core", "driver-virtio-net", "driver-usb-hid", "driver-ehci",
+                                                                  "compositor", "driver-bga"})
 
     def test_every_value(self):
         self.run_("--seed", "minimal", "--attest", "0", "--kernel-attest", "0", "--rollback", "007", "--boot-smp", "16",
@@ -119,14 +120,14 @@ class Names(Case):
 
 class Answers(Case):
     def test_check(self):
-        self.run_("--seed", "minimal")
+        self.run_("--seed", "qemu", "--add", "driver-nvme", "--boot-iommu", "intel", "--boot-gpu", "bga")
         self.assertEqual(self.run_("--check")[:2], (0, ".nonos-config: make image can build it\n"))
         got = json.loads(self.run_("--check", "--json")[1])
         self.assertEqual(got, {"schema": 1, "source": ".nonos-config", "ok": True, "refused": [], "notes": []})
         self.refusals = ["not together"]
         status, out, _ = self.run_("--check", self.path, "--json")
         self.assertEqual((status, json.loads(out)["ok"], json.loads(out)["refused"]), (1, False, ["not together"]))
-        self.assertEqual(self.run_("--seed", "full", "--check")[:2], (1, "the choice: refused: not together\n"))
+        self.assertEqual(self.run_("--seed", "full", "--boot-iommu", "amd", "--boot-gpu", "bga", "--check")[:2], (1, "the choice: refused: not together\n"))
 
     def test_check_refuses_a_stale_file_and_keep_puts_it_right(self):
         self.run_("--seed", "minimal")
@@ -151,13 +152,15 @@ class Answers(Case):
 
     def test_show_and_list(self):
         self.run_("--seed", "minimal", "--add", "browser")
-        self.assertIn("note: browser needs net-dns, which is off", self.run_("--show")[1])
+        self.assertIn("note: browser does not work: it needs compositor and net-core", self.run_("--show")[1])
         got = json.loads(self.run_("--show", "--json")[1])
         self.assertEqual(got["config"]["components"], ["browser", "policy", "vfs"])
         self.assertEqual(got["config"]["boot"], {"cpus": None, "iommu": "off", "display": "virtio-gpu"})
         rows = {c["slug"]: c for c in json.loads(self.run_("--list", "--json")[1])["components"]}
         self.assertEqual((rows["browser"]["needs"], rows["vfs"]["required"], rows["driver-usb-hid"]["needs_one_of"]),
-                         (["net-dns"], True, ["driver-xhci", "driver-ehci"]))
+                         (["compositor", "net-core"], True, ["driver-ehci", "driver-xhci"]))
+        self.assertEqual((rows["driver-usb-hid"]["needs_words"], rows["vfs"]["works_with_less_without"]),
+                         (["a USB port driver"], ["a disk driver"]))
         self.assertIn("  driver-nvme          nonos-capsule-driver-nvme      driver.nvme0\n", self.run_("--list")[1])
 
     def test_what_reads_writes_nothing(self):
@@ -224,7 +227,7 @@ class Prompts(Case):
     def test_an_app_brings_what_it_needs(self):
         n = str(CAT.group("app").index("browser") + 1)
         self.ask("3", "", "", "", n)
-        self.assertEqual(self.choice().on, CAT.mandatory | {"browser", "net-dns"})
+        self.assertEqual(self.choice().on, CAT.mandatory | {"browser", "net-core", "driver-virtio-net", "compositor", "driver-bga"})
 
     def test_no_and_no_answers_write_nothing(self):
         self.assertEqual(self.ask("3", *[""] * 9, "n")[0], 1)

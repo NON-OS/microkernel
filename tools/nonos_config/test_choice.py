@@ -12,8 +12,10 @@ from unittest import mock
 
 from nonos_config import file as F
 from nonos_config import cli, flags
-from nonos_config.choice import Choice, faults, features, notes
+from nonos_config.choice import Choice, faults, features, notes, of_seed
 from nonos_config.diff import changes
+from nonos_config.jobs import broken, components, mended, starts
+from nonos_config.options import BY_FEATURE
 from nonos_config.sample import catalogue
 
 CAT = catalogue()
@@ -22,35 +24,128 @@ BASE = Choice(CAT.mandatory)
 
 class Needs(unittest.TestCase):
     def test_a_component_brings_what_it_needs(self):
-        self.assertEqual(CAT.wanted("browser", CAT.mandatory), ["net-dns"])
-        self.assertEqual(CAT.wanted("browser", {"net-dns"}), [])
-        self.assertEqual(CAT.wanted("driver-usb-hid", set()), ["driver-xhci"], "the first host controller")
-        self.assertEqual(CAT.wanted("driver-usb-hid", {"driver-ehci"}), [], "any host controller will do")
+        self.assertEqual(CAT.wanted("driver-usb-hid", set()), ["driver-ehci"], "the first driver of a class")
+        self.assertEqual(CAT.wanted("driver-usb-hid", {"driver-xhci"}), [], "any of them will do")
+        self.assertEqual(CAT.wanted("compositor", set()), ["driver-bga"], "the one the image for virtual machines has")
+        self.assertEqual(CAT.wanted("lab-probe", set()), ["net-raw"], "what its kernel feature turns on")
 
     def test_what_is_needed_brings_its_own_needs(self):
-        cat = catalogue((("kiosk", "app.kiosk", "", ("browser",)),))
-        self.assertEqual(cat.wanted("kiosk", set()), ["browser", "net-dns"])
+        self.assertEqual(CAT.wanted("terminal", set()), ["compositor", "driver-bga"])
+        self.assertEqual(CAT.wanted("browser", {"compositor", "driver-bga"}), ["net-core", "driver-virtio-net"])
+        self.assertEqual(CAT.wanted("browser", {"compositor", "driver-bga", "net-dns", "driver-virtio-net"}), [])
 
     def test_what_needs_a_component_is_named(self):
-        self.assertEqual(CAT.needed_by("net-dns", {"net-dns", "browser"}), ["browser"])
+        self.assertEqual(CAT.needed_by("compositor", {"driver-bga", "compositor", "terminal"}), ["terminal"])
         self.assertEqual(CAT.needed_by("driver-xhci", {"driver-xhci", "driver-usb-hid"}), ["driver-usb-hid"])
         self.assertEqual(CAT.needed_by("driver-xhci", {"driver-xhci", "driver-ehci", "driver-usb-hid"}), [])
+        self.assertEqual(CAT.needed_by("clock", {"clock", "driver-usb-hid"}), [], "it lacked its need before")
 
     def test_what_is_unmet_is_named(self):
-        self.assertEqual(CAT.unmet({"browser", "driver-usb-hid"}),
-                         [("browser", ["net-dns"]), ("driver-usb-hid", ["driver-xhci or driver-ehci"])])
-        self.assertEqual(CAT.unmet({"browser", "net-dns"}), [])
+        self.assertEqual(CAT.unmet({"terminal", "driver-usb-hid"}),
+                         [("driver-usb-hid", ["a USB port driver"]), ("terminal", ["compositor"])])
+        self.assertEqual(CAT.unmet({"terminal", "compositor", "driver-bga"}), [])
+
+    def test_one_that_never_starts_needs_nothing_and_gives_nothing(self):
+        self.assertEqual(CAT.unmet({"net-dns"}), [("net-dns", ["a network card driver"])])
+        self.assertEqual(CAT.lacks("net-dns", {"net-dns", "net-core"}), [])
+        self.assertEqual((CAT.idle("net-dns", {"net-core"}), CAT.idle("net-dns", set())), ("net-core", None))
+        self.assertTrue(CAT.gives(("net.dns",), {"net-dns"}))
+        self.assertTrue(CAT.gives(("net.dns", "net.udp"), {"net-core", "net-dns"}))
+
+    def test_what_a_feature_brings_although_it_is_off_is_named(self):
+        self.assertEqual(CAT.brought({"lab-probe"}), {"net-raw": "lab-probe"})
+        self.assertEqual(CAT.brought({"lab-probe", "net-raw"}), {})
+
+    def test_a_marker_goes_with_its_components(self):
+        cat = CAT.__class__(CAT.metas, dict(CAT.table, **{"microkernel-start": ["nonos-capsule-clock"],
+                            "microkernel-more": ["nonos-capsule-vfs", "nonos-lab"]}), markers=("microkernel-start", "microkernel-more"))
+        self.assertEqual(cat.markers, {"clock": ["microkernel-start"]})
+        self.assertIn("microkernel-start", features(Choice(frozenset({"clock"})), cat))
+        self.assertNotIn("microkernel-start", features(Choice(frozenset({"vfs"})), cat))
+        c = Choice(cat.mandatory | {"clock"})
+        self.assertEqual(F.choice_of(F.values(F.render(c, cat)), cat), (c, [], []))
+
+
+class Jobs(unittest.TestCase):
+    def said(self, *on):
+        return [(b.slug, b.whole, b.fix) for b in components(set(on), CAT)]
+
+    def test_what_cannot_do_its_job_is_said_with_what_mends_it(self):
+        self.assertEqual(self.said("terminal", "driver-nvme"), [("terminal", True, ("compositor", "driver-bga"))])
+        self.assertIn("terminal does not work: it needs compositor", components({"terminal"}, CAT)[0].text)
+
+    def test_what_does_less_comes_after_and_says_what_is_lost(self):
+        got = components({"vfs", "terminal"}, CAT)
+        self.assertEqual([(b.slug, b.whole) for b in got], [("terminal", True), ("vfs", False)])
+        self.assertIn("files are gone when the machine turns off", got[1].text)
+        self.assertEqual(got[1].fix, ("driver-nvme",))
+
+    def test_an_image_nobody_can_use_is_said(self):
+        self.assertEqual(self.said("clock"), [("", True, ())])
+        self.assertEqual(self.said("terminal", "compositor", "driver-bga"), [])
+
+    def test_one_that_never_starts_beside_another_meets_no_need(self):
+        cat = catalogue((("sleeper", "sleep", "Sleeps.", (), {"IDLE_BESIDE": "clock"}), ("dreamer", "dream", "Dreams.", (), {"NEEDS": "sleep"})))
+        self.assertEqual(cat.lacks("dreamer", {"sleeper", "dreamer"}), [])
+        self.assertEqual(cat.lacks("dreamer", {"sleeper", "dreamer", "clock"}), [("sleep",)])
+
+    def test_an_image_that_cannot_turn_off_is_said(self):
+        cat = catalogue((("power", "power", "Turns the machine off.", (), {}), ("acpi", "acpi", "Runs the firmware.", (), {}),
+                         ("desktop-shell", "desktop_shell", "The desktop.", (), {})))
+        base = {"terminal", "compositor", "driver-bga"}
+        for more, fix in ((set(), [("power", "acpi")]), ({"power"}, [("acpi",)]), ({"power", "acpi"}, []), ({"desktop-shell"}, [])):
+            self.assertEqual([b.fix for b in components(base | more, cat)], fix, more)
+
+    def test_a_start_that_stops_is_said_with_the_setting_that_mends_it(self):
+        good = Choice(frozenset({"terminal", "compositor", "driver-bga"}), iommu="intel", gpu="bga")
+        self.assertEqual(starts(good, CAT), [])
+        ask = frozenset({"nonos-dma-unconfined-posture"})
+        for change, whole, values in (({"iommu": "off"}, True, (("iommu", "intel"),)),
+                                      ({"iommu": "off", "options": ask}, False, (("iommu", "intel"),)),
+                                      ({"iommu": "off", "options": ask | {"nonos-agentproof"}}, True, (("iommu", "intel"),)),
+                                      ({"loader": "production"}, True, (("loader", "standard"),)),
+                                      ({"gpu": "gop"}, True, (("gpu", "bga"),))):
+            got = starts(good.but(**change), CAT)
+            self.assertEqual([(b.whole, b.values) for b in got], [(whole, values)], change)
+        self.assertEqual(starts(Choice(frozenset(), iommu="amd", gpu="gop"), CAT), [], "no compositor, so no desktop to miss")
+        two = catalogue((("driver-virtio-gpu", "driver.virtio_gpu0", "A screen.", (), {"PROVIDES": "display"}),))
+        self.assertEqual([b.fix for b in starts(good.but(gpu="virtio-gpu"), two)], [("driver-virtio-gpu",)])
+
+    def test_mending_leaves_nothing_broken_and_takes_nothing_away(self):
+        for start in (Choice(frozenset({"vfs", "browser", "driver-usb-hid"}), gpu="bga"),
+                      Choice(CAT.seed("full"), loader="production", gpu="bga")):
+            good = mended(start, CAT)
+            self.assertEqual(broken(good, CAT), [])
+            self.assertLessEqual(start.on, good.on)
+            self.assertEqual((mended(good, CAT), good.smp, good.options), (good, start.smp, start.options))
+
 
     def test_seeds(self):
         self.assertEqual(CAT.seed("minimal"), {"vfs", "policy"})
-        self.assertEqual(CAT.seed("full"), set(CAT.metas) - {"lab-probe", "net-raw"})
-        self.assertEqual(CAT.seed("qemu"), {"vfs", "policy", "terminal"})
+        self.assertEqual(CAT.seed("full"), set(CAT.metas) - {"lab-probe", "net-raw", "net-dns"},
+                         "no test, nothing for a lab alone and nothing that never starts")
+        self.assertEqual(CAT.seed("qemu"), {"vfs", "policy", "terminal", "compositor", "driver-bga"})
         self.assertEqual(CAT.seed("microkernel-small"), CAT.seed("qemu"))
-        self.assertEqual(CAT.seed("server"), {"vfs", "policy"}, "what the profile drops is left out")
-        self.assertEqual((CAT.beside("server"), CAT.beside("qemu"), CAT.beside("full")), (["nonos-server"], [], []))
+        self.assertEqual(CAT.seed("server"), CAT.seed("qemu") - {"terminal"}, "what the profile drops is left out")
+        self.assertEqual((CAT.beside("server"), CAT.beside("qemu"), CAT.beside("full")), (["nonos-extra"], [], []))
         for name in ("nothing", "microkernel-none", "nonos-capsule-vfs"):
             with self.assertRaises(KeyError):
                 CAT.seed(name)
+
+    def test_a_profile_brings_its_options_and_its_loader(self):
+        self.assertEqual(CAT.seed_with("server"), (frozenset({"nonos-log-tail"}), "production"))
+        self.assertEqual(CAT.seed_with("qemu"), (frozenset({"capsule-serial-debug"}), "standard-qemu"))
+        self.assertEqual(CAT.seed_with("minimal"), (frozenset({"capsule-serial-debug"}), "standard-qemu"))
+        full, _ = CAT.seed_with("full")
+        self.assertEqual({"nonos-tool-capsules", "nonos-log-tail"} - full, set())
+        self.assertFalse([o for o in full if BY_FEATURE[o].weaker])
+        c = of_seed(CAT, "server")
+        self.assertEqual((c.on, c.options, c.loader), (CAT.seed("server"), *CAT.seed_with("server")))
+        self.assertIn("nonos-log-tail", features(c, CAT))
+        self.assertNotIn("capsule-serial-debug", features(c, CAT))
+        self.assertIn("BOOTLOADER_POLICY := production\n", F.render(c, CAT))
+        self.assertEqual(F.choice_of(F.values(F.render(c, CAT)), CAT), (c, [], []))
+        self.assertEqual(F.choice_of(F.values("NONOS_PROFILE := server\n"), CAT)[0], c)
 
     def test_a_capsule_of_the_store_is_no_component(self):
         self.assertNotIn("font-pack", CAT.metas)
@@ -60,8 +155,9 @@ class Needs(unittest.TestCase):
 class Values(unittest.TestCase):
     def test_each_value_out_of_range_is_named_and_the_edges_are_taken(self):
         for field, good, bad in (("smp", ("", "1", "256"), ("0", "257", "-1", "eight", "\u0663")),
-                                 ("iommu", ("off", "intel", "amd"), ("arm", "")), ("rollback", ("0", str(2 ** 32 - 1)), ("", "x", "-1", str(2 ** 32))),
-                                 ("gpu", ("virtio-gpu", "gop", "bga"), ("vga",)), ("attest", (0, 1, "1"), ("2", "on")),
+                                 ("iommu", ("off", "intel", "amd"), ("arm", "")), ("rollback", ("1", str(2 ** 32 - 1)), ("0", "", "x", "-1", str(2 ** 32))),
+                                 ("gpu", ("virtio-gpu", "gop", "bga"), ("vga",)), ("loader", ("standard", "production"), ("dev-qemu", "")),
+                                 ("options", (frozenset(), frozenset({"nonos-log-tail"})), (frozenset({"log"}),)), ("attest", (0, 1, "1"), ("2", "on")),
                                  ("kernel_attest", (0, 1), ("yes",))):
             for v in good:
                 self.assertEqual(faults(BASE.but(**{field: v}), CAT), [], (field, v))
@@ -76,9 +172,9 @@ class Values(unittest.TestCase):
     def test_the_notes_say_what_weakens_or_breaks_the_image(self):
         c = Choice(BASE.on | {"browser"}, attest=0, dev=frozenset({"unconfined-dma"}), extra=("nonos-x",))
         said = " ".join(notes(c, CAT))
-        for word in ("browser needs net-dns", "by hand: nonos-x", "make dev-image alone", "every image is attested"):
+        for word in ("browser does not work: it needs compositor and net-core", "by hand: nonos-x", "make dev-image alone", "every image is attested"):
             self.assertIn(word, said)
-        self.assertEqual(notes(BASE, CAT), [])
+        self.assertEqual(notes(Choice(CAT.seed("full"), iommu="intel", gpu="bga"), CAT), [])
 
     def test_the_features_are_the_base_then_the_components_in_order(self):
         c = Choice(frozenset({"vfs", "policy", "clock"}), extra=("nonos-x",))
@@ -99,7 +195,7 @@ class Files(unittest.TestCase):
     def test_the_same_choice_gives_the_same_bytes_in_any_order(self):
         texts = {F.render(Choice(frozenset(p) | BASE.on), CAT) for p in itertools.permutations(("clock", "browser", "net-dns"))}
         self.assertEqual(len(texts), 1)
-        self.assertTrue(texts.pop().endswith("NONOS_DEV_FEATURES :=\n"))
+        self.assertTrue(texts.pop().endswith("NONOS_DEV_FEATURES :=\nBOOTLOADER_POLICY := standard-qemu\n"))
 
     def test_a_file_of_the_earlier_tool_loads(self):
         old = ('# NONOS kernel build configuration.\n# Generated by tools/nonos-config. Edit by hand.\n'
@@ -120,7 +216,7 @@ class Files(unittest.TestCase):
         c, bad, _ = F.choice_of(F.values("NONOS_PROFILE := microkernel-small\n"), CAT)
         self.assertEqual((c, bad), (Choice(CAT.seed("qemu")), []))
         c, bad, _ = F.choice_of(F.values("NONOS_CUSTOM_FEATURES := microkernel-core,nonos-capsule-clock\n"), CAT)
-        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}), []))
+        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}, options=frozenset()), []))
 
     def test_a_list_of_features_behind_its_components_is_stale(self):
         good = F.render(Choice(BASE.on | {"clock"}), CAT)
@@ -206,7 +302,8 @@ class Difference(unittest.TestCase):
 
 class Flags(unittest.TestCase):
     def test_the_command_of_a_choice_makes_that_choice(self):
-        for c in (BASE, Choice(CAT.seed("qemu"), smp="4"), Choice(CAT.seed("full") - {"clock"}),
+        for c in (BASE, Choice(CAT.seed("qemu"), smp="4"), Choice(CAT.seed("full") - {"clock"}), of_seed(CAT, "server"), of_seed(CAT, "full"),
+                  Choice(CAT.mandatory, options=frozenset(), loader="production"),
                   Choice(CAT.mandatory | {"clock"}, rollback="9", iommu="amd", gpu="gop", dev=frozenset({"unconfined-dma"}))):
             with mock.patch.object(cli, "read", lambda root: CAT):
                 self.assertEqual(cli.Run("/", flags.words(c, CAT)).choice(), c)

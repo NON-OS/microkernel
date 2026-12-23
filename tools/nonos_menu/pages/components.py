@@ -4,20 +4,21 @@
 """Every component of the tree in one list, by group and bus: on or off, what
 it is, what it needs and what needs it, with search as you type."""
 
-import re
-
-from nonos_config.capsules import BUSES, OTHER_BUS, bus_of
+from nonos_config.capabilities import held
+from nonos_config.capsules import DRIVERS, OTHER_DRIVERS
 from nonos_config.catalogue import GROUPS
 
 from ..ask import Prompt
-from ..draw import MARGIN, heading, pairs, paragraph, scroll_mark
+from ..draw import MARGIN, heading, named, paragraph, scroll_mark
 
+ABOUT = 51                          # the longest sentence a component has (test_capabilities.py)
 FILTERS = ("all", "on", "off", "changed")
 SAID = {"all": "", "on": "those on", "off": "those off", "changed": "those changed"}
+CLOSED = ("Tests and probes",)      # shown closed until opened
 
 
 def sections(cat):
-    """[(title, [slug])]: the groups, the drivers by the bus they sit on."""
+    """[(title, [slug])]: the groups, the drivers by what they drive."""
     out = []
     for group, title in GROUPS:
         if group != "driver":
@@ -25,9 +26,9 @@ def sections(cat):
             continue
         by = {}
         for slug in cat.group(group):
-            by.setdefault(bus_of(slug), []).append(slug)
-        order = [name for name, *_ in BUSES] + [OTHER_BUS]
-        out += [("Drivers: " + bus, by[bus]) for bus in sorted(by, key=lambda b: order.index(b) if b in order else 99)]
+            by.setdefault(cat.metas[slug].section, []).append(slug)
+        order = list(dict.fromkeys([name for _, name in DRIVERS] + [OTHER_DRIVERS]))
+        out += [(name, by[name]) for name in order if name in by]
     return [(title, slugs) for title, slugs in out if slugs]
 
 
@@ -53,12 +54,18 @@ def found(app):
     return [(title, slugs) for title, slugs in out if slugs]
 
 
+def closed(app, title):
+    """Whether a group is shown as one line. A search and a filter open all."""
+    return title in CLOSED and title not in app.opened and not app.query and app.only == "all"
+
+
 def rows(app):
-    """[(title, None) or (title, slug)]: headings and components as listed."""
+    """[(title, None), (title, slug) or (title, "")]: headings, components,
+    and the one line of a closed group."""
     out = []
     for title, slugs in found(app):
         out.append((title, None))
-        out += [(title, s) for s in slugs]
+        out += [(title, "")] if closed(app, title) else [(title, s) for s in slugs]
     return out
 
 
@@ -89,10 +96,11 @@ def draw(cv, app):
     elif wide:
         legend = "● on   ○ off   ◆ required, always on   + − changed"
         cv.put(3, cv.w - MARGIN - len(legend), legend, "dim")
-    index_w = 34 if cv.w >= 140 else 30 if wide else 0
-    detail_w = (cv.w - 2 * MARGIN - index_w) * 2 // 5 if wide else cv.w - 2 * MARGIN
+    # The list is as wide as its longest sentence; the groups stand beside it where there is room.
+    list_w = min(4 + names_width(app) + ABOUT, cv.w - 2 * MARGIN)
+    index_w = 35 if cv.w >= 150 else 0
     list_x = MARGIN + index_w
-    list_w = cv.w - 2 * MARGIN - index_w - detail_w - 3 if wide else cv.w - 2 * MARGIN
+    detail_w = cv.w - 2 * MARGIN - index_w - list_w - 3 if wide else cv.w - 2 * MARGIN
     room = cv.h - 3 - y if wide else cv.h - 10 - y
     if not items:
         paragraph(cv, y, list_x, "Nothing matches. Escape shows every component again.", cv.w - list_x - MARGIN, "text")
@@ -100,28 +108,34 @@ def draw(cv, app):
     at = cursor(app, items)
     listing(cv, app, items, at, list_x, y, list_w, room)
     if wide:
-        index(cv, app, items[at][0], y, index_w - 3, cv.h - 4 - y)
+        if index_w:
+            index(cv, app, items[at][0], y, index_w - 3, cv.h - 4 - y)
         detail(cv, app, items[at][1], list_x + list_w + 3, y, detail_w, cv.h - 4, True)
     else:
         detail(cv, app, items[at][1], MARGIN, cv.h - 9, detail_w, cv.h - 2, False)
 
 
-def brief(meta):
-    """What a component is without its own name in front, for one row."""
-    text = re.sub(r"^\S+ is (the userland |the |an? )?|^\S+[._]\S+ (?=[a-z]+s )", "", meta.about, count=1)
-    return text if re.match(r"\S*[._]\S", text) else text[:1].upper() + text[1:]
+def names_width(app):
+    return max(len(s) for s in app.cat.metas) + 1
 
 
 def listing(cv, app, items, at, x, y, width, room):
     top = app.window("components", at, len(items), room)
     if top == 1:
         top = app.top["components"] = 0        # the first heading is worth its row
-    names = min(max(len(s) for s in app.cat.metas) + 2, 26)
+    names = names_width(app)
     was = base(app)
     for i, (title, slug) in enumerate(items[top:top + room]):
         row = y + i
         if slug is None:
             cv.put(row, x, title, "accent", width)
+            continue
+        if not slug:
+            slugs = dict(sections(app.cat))[title]
+            cv.put(row, x + 4, f"{len(slugs)} components, {sum(1 for s in slugs if s in app.choice.on)} on; enter opens the group", "dim",
+                   width - 4)
+            if top + i == at:
+                cv.select(row, x, width)
             continue
         on = slug in app.choice.on
         if on != (slug in was):
@@ -129,8 +143,7 @@ def listing(cv, app, items, at, x, y, width, room):
         glyph, role = mark(app, slug)
         cv.put(row, x + 2, glyph, role)
         end = cv.put(row, x + 4, slug, "text" if on else "dim", width - 4)
-        if width > names + 24:
-            cv.put(row, max(x + 4 + names, end + 1), brief(app.cat.metas[slug]), "dim", width - names - 5)
+        cv.put(row, max(x + 4 + names, end + 1), app.cat.metas[slug].about, "dim", width - names - 4)
         if top + i == at:
             cv.select(row, x, width)
     scroll_mark(cv, y - 1, x + width, top, room, len(items))
@@ -141,50 +154,59 @@ def index(cv, app, here, y, width, room):
     for i, (title, slugs) in enumerate(sections(app.cat)[:room]):
         on = sum(1 for s in slugs if s in app.choice.on)
         count = f"{on}/{len(slugs)}"
-        name = title.replace("Drivers: ", " ")
-        cv.put(y + i, MARGIN, ("› " if title == here else "  ") + name, "accent" if title == here else "dim", width - len(count) - 1)
+        cv.put(y + i, MARGIN, ("› " if title == here else "  ") + title, "accent" if title == here else "dim", width - len(count) - 1)
         cv.put(y + i, MARGIN + width - len(count), count, "accent" if title == here else "dim")
 
 
-def with_state(app, slugs):
-    return ", ".join(s + ("" if s in app.choice.on else " (off)") for s in slugs)
+def with_state(app, need):
+    """A need in words, with whether something on meets it."""
+    return app.cat.call(need) + ("" if app.cat.gives(need, app.choice.on) else " (is off)")
 
 
 def detail(cv, app, slug, x, y, width, end, wide):
+    if not slug:
+        cv.put(y, x, "A closed group", "title")
+        paragraph(cv, y + 1, x, "These show that the system works, or measure it. A machine a person uses needs none of them.", width)
+        return
     cat, on = app.cat, app.choice.on
     m = cat.metas[slug]
     stop = cv.put(y, x, slug, "title")
-    word = "required, always on" if slug in cat.mandatory else "on" if slug in on else "off"
+    idle = cat.idle(slug, on) if slug in on else None
+    word = "required, always on" if slug in cat.mandatory else f"on, but never starts beside {idle}" if idle else "on" if slug in on else "off"
     cv.put(y, stop + 3, word, "accent" if slug in on else "dim")
-    y = paragraph(cv, y + 1, x, m.about or "Its README does not say what it does.", width, "text", 6 if wide else 2) + wide
+    y = paragraph(cv, y + 1, x, m.about, width, "text", 6 if wide else 2) + wide
     also, needers = cat.wanted(slug, on), cat.needed_by(slug, on)
+    strong, rest = held(m.caps, cat.caps)
     facts = []
-    if cat.needs[slug]:
-        facts.append(("Needs", with_state(app, cat.needs[slug]), "text"))
-    if cat.one_of(slug):
-        facts.append(("Needs one of", with_state(app, cat.one_of(slug)), "text"))
+    if strong:
+        facts.append(("It may", ["! " + strong[0], *strong[1:]], "danger"))
+    if rest and wide:
+        facts.append(("" if strong else "It may", rest, "text"))
+    needs = [(cat.metas[n].handle,) for n in cat.needs[slug]] + list(m.needs)
+    if needs:
+        facts.append(("Needs", [with_state(app, n) for n in needs], "text"))
+    if m.wants:
+        facts.append(("Better with", [with_state(app, n) for n in m.wants], "text"))
     if slug not in on and also:
-        facts.append(("Turns on too", ", ".join(also), "accent"))
+        facts.append(("Turns on", also, "accent"))
     if needers:
-        facts.append(("Needed by", ", ".join(needers), "text"))
+        facts.append(("Needed by", needers, "text"))
     if m.dev_only:
-        facts.append(("For", "development images alone; a release never carries it", "danger"))
-    facts.append(("Service", m.handle or "none", "text"))
+        facts.append(("For", ["development images alone; a release never carries it"], "danger"))
     if wide:
-        if m.caps:
-            facts.append(("Capabilities", m.caps, "text"))
-        facts += [("Feature", m.feature, "text"), ("From", m.source, "text")]
         carried = [name for name, *_ in cat.profiles if slug in cat.seed(name)]
-        facts.append(("In profiles", ", ".join(carried) or "none", "text"))
-    for fact in facts:
-        if y < end:
-            y = pairs(cv, y, x, [fact], width) if wide else one_line(cv, y, x, fact, width)
-
-
-def one_line(cv, y, x, fact, width):
-    cv.put(y, x, fact[0], "dim", 13)
-    cv.put(y, x + 14, fact[1], fact[2], width - 14)
-    return y + 1
+        facts += [("In profiles", carried or ["none"], "text"), ("Service", [m.handle or "none"], "dim"),
+                  ("Feature", [m.feature], "dim"), ("From", [m.source], "dim")]
+    spare = 5 if wide else max(end - y - len(facts), 0)
+    for label, names, role in facts:
+        lines = named(list(names), width - 13, 1 + spare)
+        spare -= 0 if wide else len(lines) - 1
+        if y + len(lines) > end:
+            return
+        cv.put(y, x, label, "dim")
+        for line in lines:
+            cv.put(y, x + 13, line, role)
+            y += 1
 
 
 def key(app, name):
@@ -199,7 +221,13 @@ def key(app, name):
             cursor(app, items)
             return True
         if name in (" ", "enter"):
-            app.turn(items[at][1])
+            if items[at][1]:
+                app.turn(items[at][1])
+            else:
+                app.opened ^= {items[at][0]}
+            return True
+        if name == "c" and items[at][0] in CLOSED:
+            app.opened -= {items[at][0]}
             return True
         if name in ("[", "]"):
             heads = [i for i, (_, s) in enumerate(items) if s is None]

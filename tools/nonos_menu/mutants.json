@@ -98,8 +98,8 @@
  {
   "name": "undo-forgets",
   "file": "tools/nonos_menu/app.py",
-  "old": "            self.history.append(self.choice)\n",
-  "new": "            pass\n"
+  "old": "            self.history.append(self.choice)\n            self.future = []\n",
+  "new": "            self.future = []\n"
  },
  {
   "name": "named-counts-as-saved",
@@ -202,5 +202,47 @@
   "file": "tools/nonos_menu/theme.py",
   "old": "\"text+\": (\"7\", \"7\")",
   "new": "\"text+\": (\"7\", \"\")"
+ },
+ {
+  "name": "redo-after-a-change",
+  "file": "tools/nonos_menu/app.py",
+  "old": "            self.future = []\n",
+  "new": "            pass\n"
+ },
+ {
+  "name": "redo-forgets",
+  "file": "tools/nonos_menu/app.py",
+  "old": "            self.future.append(self.choice)\n",
+  "new": "            pass\n"
+ },
+ {
+  "name": "mend-says-only",
+  "file": "tools/nonos_menu/app.py",
+  "old": "        good = mended(self.choice, self.cat)\n",
+  "new": "        good = self.choice\n"
+ },
+ {
+  "name": "tests-shown-open",
+  "file": "tools/nonos_menu/pages/components.py",
+  "old": "return title in CLOSED and",
+  "new": "return False and"
+ },
+ {
+  "name": "search-skips-the-closed",
+  "file": "tools/nonos_menu/pages/components.py",
+  "old": " and not app.query and",
+  "new": " and"
+ },
+ {
+  "name": "profile-loses-its-loader",
+  "file": "tools/nonos_menu/pages/profile.py",
+  "old": "return {\"options\": with_it, \"loader\": loader}",
+  "new": "return {}"
+ },
+ {
+  "name": "danger-without-a-sign",
+  "file": "tools/nonos_menu/pages/components.py",
+  "old": "[\"! \" + strong[0], *strong[1:]]",
+  "new": "strong"
  }
 ]

@@ -12,9 +12,11 @@ from unittest import mock
 from nonos_config import store
 from nonos_config.file import load, render, write
 from nonos_menu import disks
+from nonos_menu.canvas import Canvas
+from nonos_menu.draw import screen
 from nonos_menu.loop import press
 from nonos_menu.pages import run, start
-from nonos_menu.pages.components import brief, rows
+from nonos_menu.pages.components import rows
 from nonos_menu.pages.review import shell_lines
 from nonos_menu.sample import CAT, START, app, machine
 
@@ -48,19 +50,19 @@ class Components(Case):
         self.app()
         self.pick("browser")
         self.keys("space")
-        self.assertEqual(self.a.choice.on - START.on, {"browser", "net-dns"})
-        self.assertIn("net-dns", self.a.message)
+        self.assertEqual(self.a.choice.on - START.on, {"browser", "net-core", "driver-virtio-net"})
+        self.assertIn("net-core", self.a.message)
         self.keys("u")
         self.assertEqual(self.a.choice, START)
         self.keys("u")
         self.assertIn("nothing to undo", self.a.message)
 
     def test_off_names_what_loses_its_need_and_a_required_one_stays(self):
-        self.app(saved=START.but(on=START.on | {"browser", "net-dns"}))
-        self.pick("net-dns")
+        self.app(saved=START.but(on=START.on | {"browser", "net-core", "driver-virtio-net"}))
+        self.pick("net-core")
         self.keys("space")
         self.assertIn("browser needs it", self.a.message)
-        self.assertNotIn("net-dns", self.a.choice.on)
+        self.assertNotIn("net-core", self.a.choice.on)
         self.pick("vfs")
         self.keys("space")
         self.assertIn("vfs", self.a.choice.on)
@@ -76,7 +78,7 @@ class Components(Case):
     def test_search_follows_each_letter_and_escape_shows_all(self):
         self.app()
         self.keys("3 / U s b")
-        self.assertEqual([s for _, s in rows(self.a) if s], ["driver-ehci", "driver-xhci", "driver-usb-hid"])
+        self.assertEqual([s for _, s in rows(self.a) if s], ["driver-usb-hid", "driver-ehci", "driver-xhci"])
         self.keys("backspace backspace backspace")
         self.assertEqual(self.a.query, "")
         self.keys("q z z enter")
@@ -91,15 +93,30 @@ class Components(Case):
         self.keys("3 f")
         self.assertEqual({s for _, s in rows(self.a) if s}, START.on)
         self.keys("f")
-        self.assertEqual({s for _, s in rows(self.a) if s}, set(CAT.metas) - START.on)
+        self.assertEqual({s for _, s in rows(self.a) if s}, set(CAT.metas) - START.on, "the closed group opened too")
         self.keys("f")
         self.assertEqual(rows(self.a), [])
         self.a.turn("clock")
         self.assertEqual([s for _, s in rows(self.a) if s], ["clock"])
 
-    def test_a_row_leaves_out_the_name_before_its_words(self):
-        self.assertEqual(brief(CAT.metas["driver-nvme"]), "Reads and writes NVMe disks.")
-        self.assertEqual(brief(CAT.metas["terminal"]), "Terminal of the desktop.")
+    def test_the_tests_are_closed_until_they_are_opened(self):
+        self.app()
+        self.keys("3 end")
+        self.assertEqual(rows(self.a)[-2:], [("Tests and probes", None), ("Tests and probes", "")])
+        self.keys("space")
+        self.assertEqual(self.a.choice, START, "opening turns nothing on")
+        self.assertEqual(rows(self.a)[-1], ("Tests and probes", "lab-probe"))
+        self.keys("c")
+        self.assertEqual(rows(self.a)[-1], ("Tests and probes", ""))
+        self.keys("/ l a b - enter")
+        self.assertEqual(rows(self.a), [("Tests and probes", None), ("Tests and probes", "lab-probe")])
+
+    def test_a_permission_that_can_do_harm_is_marked_and_not_by_colour_alone(self):
+        self.app()
+        self.pick("browser")
+        cv = Canvas(120, 36)
+        screen(cv, self.a)
+        self.assertTrue(any("It may       ! use the network" in line for line in cv.lines()))
 
 
 class Values(Case):
@@ -131,6 +148,29 @@ class Values(Case):
         self.assertEqual(self.a.choice.dev, {"unconfined-dma", "unremapped-interrupts"})
         self.keys("space")
         self.assertEqual(self.a.choice.dev, {"unconfined-dma"})
+
+    def test_undo_goes_back_and_redo_forth_until_something_else_changes(self):
+        self.app()
+        self.keys("U")
+        self.assertIn("nothing to bring back", self.a.message)
+        self.a.turn("clock")
+        self.keys("u U")
+        self.assertIn("clock", self.a.choice.on)
+        self.keys("u")
+        self.a.turn("wasm")
+        self.keys("U")
+        self.assertNotIn("clock", self.a.choice.on)
+
+
+class Mend(Case):
+    def test_what_does_not_work_is_put_right_with_one_key(self):
+        self.app(saved=START.but(on=START.on - {"compositor", "driver-bga"}))
+        self.assertTrue(any("terminal does not work" in b.text for b in self.a.broken()))
+        self.keys("6 f")
+        self.assertEqual(self.a.broken(), [])
+        self.assertLessEqual(START.on, self.a.choice.on)
+        self.keys("f")
+        self.assertIn("nothing to put right", self.a.message)
 
 
 class Files(Case):
@@ -206,7 +246,10 @@ class Files(Case):
     def test_a_profile_takes_its_components_and_leaves_the_machine(self):
         self.app()
         self.keys("2 down enter")
-        self.assertEqual(self.a.choice, START.but(on=CAT.seed("minimal")))
+        self.assertEqual(self.a.choice, START.but(on=CAT.seed("minimal"), options=CAT.seed_with("minimal")[0], loader=CAT.seed_with("minimal")[1]))
+
+        self.keys("down down enter")
+        self.assertEqual((self.a.choice.loader, self.a.choice.options), ("production", {"nonos-log-tail"}))
 
 
 class Runs(Case):
@@ -303,8 +346,6 @@ class Frame(Case):
         self.assertEqual((self.a.page, self.a.help), (3, False))
 
     def test_no_key_on_any_page_breaks_it(self):
-        from nonos_menu.canvas import Canvas
-        from nonos_menu.draw import screen
         names = ["up", "down", "left", "right", "pgup", "pgdn", "home", "end", "enter", " ", "esc", "tab", "backspace", "ctrl-u",
                  "delete", "/", "f", "[", "]", "0", "w", "u", "r", "?", "é", "x"]
         for saved in (START, None):

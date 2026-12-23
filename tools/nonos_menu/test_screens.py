@@ -84,7 +84,7 @@ class Screens(unittest.TestCase):
                     self.assertEqual(any("This window is" in l for l in cv.lines()), small, (name, size))
 
     def test_every_state_is_a_word_or_a_mark_and_never_a_colour_alone(self):
-        cv = shown("components", (80, 24))
+        cv = shown("components", (120, 36))
         self.assertTrue(any("●" in l for l in cv.lines()) and any("○" in l for l in cv.lines()))
         rows = [l for l in shown("run", (160, 48)).lines() if "make " in l]
         for state in ("ready", "not yet"):

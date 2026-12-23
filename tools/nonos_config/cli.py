@@ -26,6 +26,12 @@ CHANGE:
   --boot-smp N             CPUs a boot gives the machine, 1 to 256
   --boot-iommu off|intel|amd
   --boot-gpu virtio-gpu|gop|bga
+  --options A,B            exactly these kernel options, or none:
+                           nonos-tool-capsules, nonos-log-tail,
+                           nonos-dma-unconfined-posture, nonos-agentproof,
+                           capsule-serial-debug, nonos-shared-group-posture
+  --loader NAME            standard-qemu, standard or production; production
+                           starts only with Secure Boot and a TPM
   --dev-optin A,B          development IOMMU opt-ins, for make dev-image
 
 ACTION, instead of writing the saved file:
@@ -60,13 +66,14 @@ import sys
 
 from . import show, store
 from .catalogue import read
-from .choice import Choice, faults, features, near, notes
+from .choice import Choice, faults, features, near, notes, of_seed
 from .diff import changes
 from .file import ConfigError, choice_of, read_text, render, values, write
 from .verdict import refused
 
 FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback", "--boot-smp": "smp",
-          "--boot-iommu": "iommu", "--boot-gpu": "gpu", "--dev-optin": "dev"}
+          "--boot-iommu": "iommu", "--boot-gpu": "gpu", "--dev-optin": "dev", "--options": "options", "--loader": "loader"}
+LISTS = ("--dev-optin", "--options")
 SETS = ("--seed", "--components", "--import", "--add", "--remove")
 READS = ("--show", "--check", "--diff", "--export", "--dry-run", "--print-features")
 ACTIONS = READS + ("--list", "--names")
@@ -79,7 +86,7 @@ class Usage(Exception):
 
 
 def words(text):
-    return [w for w in text.replace(",", " ").split() if w]
+    return [] if text == "none" else [w for w in text.replace(",", " ").split() if w]
 
 
 def options(argv):
@@ -162,7 +169,7 @@ class Run:
             return self.saved()
         if any(n in ("--seed", "--components", "--add") for n in self.names):
             return Choice(self.cat.mandatory)
-        return Choice(self.seed("full"))
+        return of_seed(self.cat, "full")
 
     def choice(self):
         c = self.start()
@@ -171,7 +178,8 @@ class Run:
             if name in ("--components", "--add", "--remove"):
                 unknown += [w for w in words(value) if w not in self.cat.metas]
             if name == "--seed":
-                on = set(self.seed(value))
+                on, seeded = set(self.seed(value)), of_seed(self.cat, value)
+                c = c.but(options=seeded.options, loader=seeded.loader)
             elif name == "--components":
                 on = set(words(value))
             elif name == "--add":
@@ -182,7 +190,7 @@ class Run:
                     raise ConfigError(f"required, so never off: {' '.join(held)}")
                 on -= set(words(value))
             elif name in FIELDS:
-                c = c.but(**{FIELDS[name]: frozenset(words(value)) if name == "--dev-optin" else value.strip()})
+                c = c.but(**{FIELDS[name]: frozenset(words(value)) if name in LISTS else value.strip()})
         c = c.but(on=frozenset(on) | self.cat.mandatory)
         bad = [f"no such component: {w}{near(w, self.cat.metas)}" for w in dict.fromkeys(unknown)]
         bad += [f for f in faults(c, self.cat) if not (f.startswith("no such component") and bad)]
@@ -222,7 +230,7 @@ def act(run, out):
     elif name == "--diff":
         now, seeds = run.source, [n for n, _ in cat.seeds()]
         is_seed = (value in seeds or value.startswith("microkernel-")) and value not in store.names(run.root)
-        was = Choice(run.seed(value)) if is_seed else run.named(value)
+        was = of_seed(cat, value) if is_seed else run.named(value)
         found = changes(was, c)
         out((show.diff_json if run.json else show.diff_text)(value, now, found))
         return 3 if found else 0

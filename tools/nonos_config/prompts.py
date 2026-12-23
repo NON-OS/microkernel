@@ -9,7 +9,7 @@ import os
 
 from . import store
 from .catalogue import GROUPS, read
-from .choice import DEV_OPTINS, Choice, faults, notes
+from .choice import DEV_OPTINS, Choice, faults, notes, of_seed
 from .diff import NAMES, shown
 from .file import ConfigError, load, render, write
 
@@ -52,15 +52,16 @@ def start(q, cat, saved):
         return saved
     if reply not in [str(n) for n in range(1, len(STARTS) + 1)]:
         raise ConfigError(f"not a starting point: {reply}")
-    return Choice(cat.seed(STARTS[int(reply) - 1][0]))
+    return of_seed(cat, STARTS[int(reply) - 1][0])
 
 
 def components(q, cat, c):
     q.title(2, "Components")
     q.say("Turn components on or off by number. A required one stays on. What a")
     q.say("component needs comes on with it.")
-    for group, title in GROUPS:
-        slugs = cat.group(group)
+    # Four questions, as ever, so that a file of answers keeps its lines.
+    for group, title in GROUPS[:4]:
+        slugs = cat.group(group) + (cat.group("runtime") + cat.group("test") if group == "system" else [])
         while True:
             q.say(f"\n{title}:")
             for n, s in enumerate(slugs, 1):

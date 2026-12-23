@@ -9,7 +9,9 @@ one is made from it, so undo and difference are plain comparisons."""
 import difflib
 from dataclasses import dataclass, replace
 
+from . import options
 from .catalogue import BASE_FEATURES
+from .jobs import broken
 
 # The machine make boot starts (BOOT_HW, Makefile). 256 is MAX_CPUS of the
 # kernel (src/smp/constants.rs); no count is the default of nonos-qemu.
@@ -35,15 +37,24 @@ class Choice:
     gpu: str = "virtio-gpu"
     dev: frozenset = frozenset()
     extra: tuple = ()          # kernel features written into the file by hand
+    options: frozenset = options.DEFAULT
+    loader: str = "standard-qemu"
 
     def but(self, **fields):
         return replace(self, **fields)
 
 
+def of_seed(cat, name):
+    """The choice a seed makes: its components, its options and its loader."""
+    with_it, loader = cat.seed_with(name)
+    return Choice(cat.seed(name), options=with_it, loader=loader)
+
+
 def features(choice, cat):
     """The kernel features make image builds, in a fixed order."""
-    mine = [cat.metas[s].feature for s in sorted(choice.on) if s in cat.metas]
-    return list(BASE_FEATURES) + mine + [f for f in choice.extra if f not in mine]
+    there = [s for s in sorted(choice.on) if s in cat.metas]
+    mine = [cat.metas[s].feature for s in there] + sorted({m for s in there for m in cat.markers.get(s, ())})
+    return list(BASE_FEATURES) + [f for f in options.NAMES if f in choice.options] + mine + [f for f in choice.extra if f not in mine]
 
 
 def near(word, words):
@@ -58,21 +69,25 @@ def faults(choice, cat):
     for name, value in (("capsule attestation", choice.attest), ("kernel self-attestation", choice.kernel_attest)):
         if str(value) not in ("0", "1"):
             out.append(f"{name} must be 0 or 1: {value}")
-    if not (choice.rollback.isascii() and choice.rollback.isdigit() and int(choice.rollback) <= MAX_ROLLBACK):
-        out.append(f"the anti-rollback index must be a number from 0 to {MAX_ROLLBACK}: {choice.rollback}")
+    if not (choice.rollback.isascii() and choice.rollback.isdigit() and 1 <= int(choice.rollback) <= MAX_ROLLBACK):
+        out.append(f"the anti-rollback index must be a number from 1 to {MAX_ROLLBACK}: {choice.rollback}")
     if choice.smp and not (choice.smp.isascii() and choice.smp.isdigit() and 1 <= int(choice.smp) <= MAX_CPUS):
         out.append(f"the CPUs of a boot must be a number from 1 to {MAX_CPUS}: {choice.smp}")
     if choice.iommu not in IOMMUS:
         out.append(f"the IOMMU of a boot must be off, intel or amd: {choice.iommu}")
     if choice.gpu not in GPUS:
         out.append(f"the display of a boot must be virtio-gpu, gop or bga: {choice.gpu}")
+    if choice.loader not in options.LOADERS:
+        out.append(f"the loader must be {', '.join(options.LOADERS[:-1])} or {options.LOADERS[-1]}: {choice.loader}")
+    out += [f"no such option: {o}{near(o, options.NAMES)}" for o in sorted(choice.options - set(options.NAMES))]
     out += [f"no such development opt-in: {o}{near(o, DEV_OPTINS)}" for o in sorted(choice.dev - set(DEV_OPTINS))]
     return out
 
 
 def notes(choice, cat):
     """What a build takes but its owner may not have meant."""
-    out = [f"{s} needs {', '.join(lacks)}, which is off" for s, lacks in cat.unmet(choice.on)]
+    out = [b.text for b in broken(choice, cat)]
+    out += [f"{s} is in the image all the same: {by} brings it" for s, by in cat.brought(choice.on).items()]
     if choice.extra:
         out.append(f"kernel features written in by hand: {', '.join(choice.extra)}")
     if choice.dev:

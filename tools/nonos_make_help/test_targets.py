@@ -101,11 +101,11 @@ class Targets(unittest.TestCase):
 
     def test_image_the_kernel_would_refuse_is_never_built(self):
         refused = os.path.join(os.path.dirname(self.there), "refused")
-        configure(refused, "--seed", "minimal", "--add", "nsh-front")
+        configure(refused, "--seed", "minimal", "--add", "net-raw")
         for tools in ((), ("CONFIG_TOOL=true", "OWN=python3 tools/nonos-own-image")):
             r = make("image", f"NONOS_CONFIG_FILE={refused}", *tools, path=self.path)
             self.assertNotEqual(r.returncode, 0, tools)
-            self.assertIn("refused: nsh.front signs and attests through nsh.attest", r.stdout)
+            self.assertIn("refused: nonos-lab-raw-net lets a capsule put hand-built packets on the wire", r.stdout)
             self.assertNotIn(HANDED, r.stdout)
         r = make("image", f"NONOS_CONFIG_FILE={self.there}", "OWN=false", path=self.path)
         self.assertNotIn(HANDED, r.stdout, "a check that fails stops the build")

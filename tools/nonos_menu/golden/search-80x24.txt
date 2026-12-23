@@ -1,22 +1,22 @@
   NØNOS  Start  Profile  Components  Machine  Security  Review  Run      saved
 ─────────────────────────━━━━━━━━━━─────────────────────────────────────────────
 
-  Components   3 of 13 on   showing “usb”  3 found, esc shows all
+  Components   5 of 17 on   showing “usb”  3 found, esc shows all
 
-  Drivers: USB host controllers
-    ○ driver-ehci        USB 2 host-controller capsule.
-    ○ driver-xhci        USB 3 host-controller capsule.
-  Drivers: USB devices
-    ○ driver-usb-hid     USB HID class capsule.
-
-
+  Keyboards and mice
+    ○ driver-usb-hid    USB keyboards and mice.
+  USB ports
+    ○ driver-ehci       USB 2.0 ports on machines without USB 3.
+    ○ driver-xhci       USB 3 ports, and every USB port of a newer machine.
 
 
 
-  driver-ehci   off
-  capsule_driver_ehci is the USB 2 host-controller capsule.
-  Service       driver.ehci0
 
+
+  driver-usb-hid   off
+  USB keyboards and mice.
+  Needs        a USB port driver (is off)
+  Turns on     driver-ehci
 
 
 
@@ -28,20 +28,20 @@ rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
   tttttttttt   d dd dd dd   ddddddd aaaaa  d dddddd ddd ddddd ddd
 
-  aaaaaaaa aaa aaaa aaaaaaaaaaa
-  SSDSDDDDDDDDDDDSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSS
-    d ddddddddddd        ddd d ddddddddddddddd dddddddd
-  aaaaaaaa aaa aaaaaaa
-    d dddddddddddddd     ddd ddd ddddd dddddddd
+  aaaaaaaaa aaa aaaa
+  SSDSDDDDDDDDDDDDDDSSSSDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  aaa aaaaa
+    d ddddddddddd       ddd ddd ddddd dd dddddddd ddddddd ddd dd
+    d ddddddddddd       ddd d dddddd ddd ddddd ddd dddd dd d ddddd dddddddd
 
 
 
 
 
-  ttttttttttt   ddd
-  ................... .. ... ... . ............... ........
-  ddddddd       ............
-
+  tttttttttttttt   ddd
+  ... ......... ... .....
+  ddddd        . ... .... ...... ... ....
+  ddddd dd     aaaaaaaaaaa
 
 
 

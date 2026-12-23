@@ -3,20 +3,20 @@
 
   Profile   a starting point; every component can still be changed
 
-     full      11  every component a production image can carry         full   turns 8 on and 0 off
-     minimal    2  the required components alone                        Every component a production image can carry.
-   ● qemu       3  the desktop for virtual machines
-     server     2  a machine with no screen                             System        3 of 4
-     mine       ?  written in this checkout                             Drivers       5 of 5
-                                                                        Network       1 of 2
+     full      14  every component but the tests                        full   turns 9 on and 0 off
+     minimal    2  the required components alone                        Every component but the tests.
+   ● qemu       5  the desktop for virtual machines
+     server     4  a machine with no screen                             System        4 of 4
+     mine       ?  written in this checkout                             Drivers       6 of 6
+                                                                        Network       1 of 3
                                                                         Applications  2 of 2: browser, terminal
+                                                                        Runtimes      1 of 1
+                                                                        Tests         0 of 1
 
-
-
-
-
-
-
+                                                                        Loader        standard-qemu
+                                                                        Options       Command-line tools, Kernel log
+                                                                                      in the Terminal, Start without
+                                                                                      an IOMMU
 
 
 
@@ -40,20 +40,20 @@ rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
   ttttttt   d dddddddd dddddd ddddd ddddddddd ddd ddddd dd ddddddd
 
-  SASSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSS    tttt   aaaaa a aa aaa a aaa
-     .......    .  ddd dddddddd dddddddddd ddddd                        ddddd ddddddddd d dddddddddd ddddd ddd dddddd
+  SASSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSS    tttt   aaaaa a aa aaa a aaa
+     .......    .  ddd dddddddd dddddddddd ddddd                        ddddd ddddddddd ddd ddd dddddd
    a ....       .  ddd ddddddd ddd ddddddd dddddddd
      ......     .  d ddddddd dddd dd dddddd                             dddddd        . .. .
      ....       .  ddddddd dd dddd dddddddd                             ddddddd       . .. .
                                                                         ddddddd       . .. .
                                                                         dddddddddddd  . .. .. ........ ........
+                                                                        dddddddd      . .. .
+                                                                        ddddd         . .. .
 
-
-
-
-
-
-
+                                                                        dddddd        .............
+                                                                        ddddddd       ............ ...... ...... ...
+                                                                                      .. ... ......... ..... .......
+                                                                                      .. .....
 
 
 

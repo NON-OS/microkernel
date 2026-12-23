@@ -15,7 +15,7 @@
   ◇ make usb         not yet    a sealed image: make seal takes the release k…
 
   This machine                          Your configuration
-  ● Linux-x86_64                        Components     11 of 13
+  ● Linux-x86_64                        Components     14 of 17
   ● nix reads the flake                 CPUs           default
   ● 212 GB free where the checkout is   IOMMU          off
   ● 32 GB of memory                     Display        virtio-gpu

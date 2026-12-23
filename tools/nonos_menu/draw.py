@@ -14,15 +14,24 @@ ARROWS = {"↑↓": "up down", "←→": "left right", "↑ ↓": "up down", "�
 KEYS = (("Move", (("↑ ↓", "one row"), ("pgup pgdn", "one screen"), ("home end", "first and last row"),
                   ("tab, 1 to 7", "another page"))),
         ("Choose", (("space", "turn a component or a switch on or off"), ("← →", "change a value"),
-                    ("enter", "open, take or start what the row says"), ("u", "undo, as often as you like"))),
+                    ("enter", "open, take or start what the row says"), ("u U", "undo, as often as you like; bring it back"))),
         ("Find", (("/", "search every component, by name, service or what it does"),
-                  ("f", "show all components, those on, those off, or those changed"), ("[ ]", "the group before or after"))),
+                  ("f", "show all components, those on, those off, or those changed"), ("[ ]", "the group before or after; c closes the tests"))),
         ("Keep", (("s", "save to the file make image reads"), ("w", "write the choice under a name"),
                   ("q", "quit, asking first when something is not saved"), ("ctrl-z", "suspend; fg brings the menu back"))))
 
 
 def wrap(text, width):
     return textwrap.wrap(text, max(width, 8), break_on_hyphens=False) or [""]
+
+
+def named(names, width, lines=1):
+    """The lines of as many names as fit, and how many more there are."""
+    for n in range(len(names), 0, -1):
+        said = wrap(", ".join(names[:n]) + (f" and {len(names) - n} more" if n < len(names) else ""), width)
+        if len(said) <= lines and len(said[-1]) <= width:
+            return said
+    return [f"{len(names)} of them"]
 
 
 def paragraph(cv, y, x, text, width, role="text", most=99):
