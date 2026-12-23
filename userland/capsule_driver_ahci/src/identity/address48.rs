@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether IDENTIFY says the 48-bit Address feature set is supported and
+//! enabled, read under its validity bits.
+
 use crate::constants::identify::{
     FEATURE_LBA48, IDENTIFY_WORDS, WORD_VALID, WORD_VALID_MASK, W_ENABLED_2, W_ENABLED_DEFAULT,
     W_SUPPORTED_2,

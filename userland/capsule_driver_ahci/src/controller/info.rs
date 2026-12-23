@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The global registers of an HBA, read once: CAP, GHC, PI, VS and CAP2.
+
 use super::ports::port_count;
 use crate::constants::{HBA_CAP, HBA_CAP2, HBA_GHC, HBA_PI, HBA_VS};
 use crate::regs::Regs;

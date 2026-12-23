@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Every implemented port of an HBA read into a PortInfo.
+
 use crate::constants::regs::{
     PORT_BASE, PORT_CI, PORT_CMD, PORT_IS, PORT_SACT, PORT_SERR, PORT_SIG, PORT_SSTS, PORT_STRIDE,
     PORT_TFD,

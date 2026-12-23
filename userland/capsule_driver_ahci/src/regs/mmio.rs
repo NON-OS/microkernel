@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mapped ABAR of the controller and its register reads and writes.
+
 #[derive(Clone, Copy)]
 pub struct Regs {
     base: u64,
