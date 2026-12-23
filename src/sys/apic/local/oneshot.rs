@@ -38,7 +38,7 @@ pub fn setup_oneshot() -> u64 {
         return 0;
     }
     let mut l = serial::Line::new();
-    l.str(b"[APIC] one-shot timer, ").dec(ticks_per_ms).str(b" ticks per ms");
+    l.str(b"[APIC] wake timer (one-shot): ").dec(ticks_per_ms).str(b" ticks per millisecond");
     l.end();
     // SAFETY: the local APIC is initialised above and mapped for this CPU;
     // these are its own timer registers, written with interrupts as the

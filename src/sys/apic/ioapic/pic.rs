@@ -25,7 +25,7 @@ use crate::sys::serial;
 // vector, then every IRQ line is masked. After this the IOAPIC is the
 // only delivery path.
 pub(super) fn disable_pic() {
-    serial::println(b"[APIC] Disabling legacy PIC (8259A)...");
+    serial::println(b"[APIC] turning off the old interrupt chips (8259A PIC)");
 
     // SAFETY: ports 0x20/0x21 and 0xA0/0xA1 are the two 8259As on every PC;
     // this is their documented init sequence, ending with every line masked.
@@ -51,5 +51,5 @@ pub(super) fn disable_pic() {
         outb(0xA1, 0xFF);
     }
 
-    serial::println(b"[APIC] Legacy PIC disabled");
+    serial::println(b"[APIC] old interrupt chips (8259A PIC) off: interrupts now come only through the interrupt router (I/O APIC)");
 }

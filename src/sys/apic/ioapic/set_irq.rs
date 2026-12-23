@@ -43,7 +43,7 @@ pub fn ioapic_set_irq(irq: u8, vector: u8, dest: u8, flags: u32) {
     let max_redir = IOAPIC_MAX_REDIR.load(Ordering::Relaxed) as u32;
 
     if gsi < gsi_base || gsi >= gsi_base + max_redir {
-        serial::println(b"[APIC] ERROR: GSI outside primary IOAPIC range");
+        serial::println(b"[APIC] ERROR: GSI outside primary IOAPIC range: this interrupt line is past the lines of the interrupt router (I/O APIC) in use, so it is not set up");
         return;
     }
     let local_pin = gsi - gsi_base;

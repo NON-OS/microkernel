@@ -27,7 +27,7 @@ use super::set_irq::ioapic_set_irq;
 pub fn enable_irq(irq: u8, vector: u8) {
     let own = crate::sys::apic::local_apic_id().unwrap_or(0);
     let Some(dest) = crate::arch::x86_64::interrupt::apic::device_irq_dest(own) else {
-        crate::sys::serial::println(b"[APIC] ERROR: no CPU addressable for an IOAPIC route");
+        crate::sys::serial::println(b"[APIC] ERROR: no processor can be named as where this device interrupt goes, so it is not set up");
         return;
     };
     ioapic_set_irq(irq, vector, dest as u8, 0);

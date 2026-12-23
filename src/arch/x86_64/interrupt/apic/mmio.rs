@@ -45,7 +45,7 @@ fn register<const OFF: u32>() -> Option<u64> {
     if base == 0 {
         // Said once: a lost EOI or a false ICR read is otherwise silent.
         if UNMAPPED_ACCESSES.fetch_add(1, Ordering::Relaxed) == 0 {
-            crate::sys::serial::println(b"[APIC] LAPIC register access before the page was mapped");
+            crate::sys::serial::println(b"[APIC] the interrupt controller was used before its registers were mapped; that use was skipped");
         }
         debug_assert!(false, "LAPIC access before its page was mapped");
         return None;

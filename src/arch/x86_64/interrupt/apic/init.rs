@@ -62,7 +62,7 @@ pub unsafe fn init() -> ApicResult<()> {
         CACHED_ID.store(apic_id, Ordering::Release);
         proof::audit_phys_alloc(0xA11C_0000, 0x1017_u64, CapTag::KERNEL);
         crate::log::logger::log_info!(
-            "[APIC] mode={} id={} tsc_deadline={}",
+            "[APIC] interrupt controller on: mode={} id={} tsc_deadline={} (x2APIC is the newer register mode; tsc_deadline says whether its timer can fire at an exact clock time)",
             if is_x2apic() { "x2APIC" } else { "xAPIC" },
             apic_id,
             supports_tsc_deadline()
