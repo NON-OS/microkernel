@@ -14,23 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Ed25519 verification helpers: `ed25519_verify` returns false on wrong
-//! key or signature lengths, and `verify_signature` checks a 64-byte
-//! signature under a 32-byte key.
+//! Ed25519 verification: `verify_signature` checks a 64-byte signature
+//! under a 32-byte key, and is false on any other length.
 
 use crate::crypto::asymmetric::ed25519;
-
-pub fn ed25519_verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> Result<bool, &'static str> {
-    if pk.len() != 32 || sig.len() != 64 {
-        return Ok(false);
-    }
-    let mut pk_array = [0u8; 32];
-    let mut sig_array = [0u8; 64];
-    pk_array.copy_from_slice(pk);
-    sig_array.copy_from_slice(sig);
-    let sig_obj = ed25519::Signature::from_bytes(&sig_array);
-    Ok(ed25519::verify(&pk_array, msg, &sig_obj))
-}
 
 pub fn verify_signature(message: &[u8], signature: &[u8], public_key: &[u8]) -> bool {
     if signature.len() == 64 && public_key.len() == 32 {

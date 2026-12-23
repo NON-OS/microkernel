@@ -51,7 +51,6 @@ Its one caller is the capsule measurement, which maps the TPM algorithm identifi
 | Keccak-256 system call | `keccak256` | [`src/syscall/dispatch/crypto/keccak/handler.rs:32`](../../src/syscall/dispatch/crypto/keccak/handler.rs#L32 "handle_crypto_keccak256") |
 | SPHINCS+ | `shake256` | [`src/crypto/pqc/sphincs/hash.rs:35`](../../src/crypto/pqc/sphincs/hash.rs#L35 "shake256") |
 | P-256 nonce of RFC 6979 | `hmac_sha256` | [`src/crypto/asymmetric/p256/ecdsa.rs:21-30`](../../src/crypto/asymmetric/p256/ecdsa.rs#L21-L30 "rfc6979_generate_k") |
-| Labelled HKDF | `hkdf_expand` | [`src/crypto/core/api/hkdf.rs:32`](../../src/crypto/core/api/hkdf.rs#L32 "hkdf_expand") |
 | Capsule measurement | SHA-1, SHA-256, SHA-384, SHA-512 | [`src/security/capsule_measure/algs.rs:31-39`](../../src/security/capsule_measure/algs.rs#L31-L39 "digest") |
 
 ## Limits and failure

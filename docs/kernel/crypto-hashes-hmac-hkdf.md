@@ -45,7 +45,6 @@ The 255-block ceiling keeps the one-byte counter from wrapping. A zero-length `o
 | Caller | Function | Where |
 |---|---|---|
 | P-256 deterministic nonce, RFC 6979 | `hmac_sha256` through the flat path | [`src/crypto/asymmetric/p256/ecdsa.rs:21-38`](../../src/crypto/asymmetric/p256/ecdsa.rs#L21-L38 "hmac_sha256") |
-| `hkdf_expand_labeled`, the labelled expand of the crypto API | `hkdf_expand` | [`src/crypto/core/api/hkdf.rs:23-32`](../../src/crypto/core/api/hkdf.rs#L23-L32 "hkdf_expand") |
 
 No code in `src` outside `src/crypto/hash` calls the SHA-384 HMAC or HKDF functions.
 

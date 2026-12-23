@@ -14,33 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Crypto bring-up: `init_crypto_subsystem` reports an RNG init failure,
-//! `init` halts on one, and `feature_summary` names the ML-KEM level the
-//! build enables.
+//! Crypto bring-up: `init` halts when the RNG cannot be seeded.
 
 use crate::crypto::util::rng;
-
-pub fn init_crypto_subsystem() -> Result<(), &'static str> {
-    if rng::init_rng().is_err() {
-        return Err("crypto: init_rng failed, entropy unavailable");
-    }
-    Ok(())
-}
 
 pub fn init() {
     if rng::init_rng().is_err() {
         crate::sys::serial::println(b"[FATAL] crypto: init_rng failed, entropy unavailable");
         crate::arch::halt_loop();
     }
-}
-
-pub fn feature_summary() -> &'static str {
-    #[cfg(feature = "mlkem512")]
-    return "kyber=512";
-    #[cfg(all(feature = "mlkem768", not(feature = "mlkem512")))]
-    return "kyber=768";
-    #[cfg(all(feature = "mlkem1024", not(any(feature = "mlkem512", feature = "mlkem768"))))]
-    return "kyber=1024";
-    #[cfg(not(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024")))]
-    "kyber=off"
 }
