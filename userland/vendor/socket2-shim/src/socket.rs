@@ -14,7 +14,7 @@ use crate::options::socket_options;
 use crate::sk::{self, BLOCKING_MS, BODY, KIND_DGRAM, KIND_STREAM};
 use crate::{status, Domain, Protocol, SockAddr, Type};
 
-mod accepted;
+pub(crate) mod answer;
 mod ephemeral;
 
 fn handle_of(fd: RawFd) -> io::Result<u32> {
@@ -113,7 +113,7 @@ impl Socket {
     }
 
     /// Nothing waiting is answered `NO_TRANSPORT` (6): a blocking accept waits and asks again,
-    /// a nonblocking one answers `WouldBlock`. The peer is the one the answer names (accepted.rs).
+    /// a nonblocking one answers `WouldBlock`. The peer is the one the answer names (answer.rs).
     pub fn accept(&self) -> io::Result<(Socket, SockAddr)> {
         let handle = handle_of(self.as_raw_fd())?;
         let mut nap = 1u64;
@@ -130,10 +130,10 @@ impl Socket {
                 Err(code) => return Err(sk::error(code)),
             }
         };
-        let fd = std::os::fd::nonos_register_socket(accepted::handle(&rx, BODY)?)?;
+        let fd = std::os::fd::nonos_register_socket(answer::handle(&rx, BODY)?)?;
         // SAFETY: the table just installed `fd` for the accepted handle.
         let socket = unsafe { Socket::from_raw_fd(fd) };
-        Ok((socket, accepted::peer(&rx, BODY).map_or_else(SockAddr::unknown, SockAddr::from)))
+        Ok((socket, answer::peer(&rx, BODY).map_or_else(SockAddr::unknown, SockAddr::from)))
     }
 
     pub fn set_nonblocking(&self, nonblocking: bool) -> io::Result<()> {

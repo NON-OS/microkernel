@@ -148,5 +148,5 @@ pub(crate) fn open(kind: u16) -> io::Result<u32> {
     body[0..2].copy_from_slice(&FAMILY_V4.to_le_bytes());
     body[2..4].copy_from_slice(&kind.to_le_bytes());
     let rx = quick(OP_SOCKET, &body, 8)?;
-    Ok(u32_at(&rx, BODY))
+    crate::socket::answer::handle(&rx, BODY)
 }

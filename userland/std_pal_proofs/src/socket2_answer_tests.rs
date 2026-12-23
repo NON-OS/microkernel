@@ -1,18 +1,18 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The handle and peer the socket2 of NONOS takes from an accept answer
-//! (vendor/socket2-shim socket/accepted.rs), read from answers the server
-//! writes with its own encoder (`capsule_net_sockets`
-//! `protocol/accept_body.rs`): the address and port it names, or none when
-//! the answer carries the handle alone; an answer with no whole, nonzero
-//! handle is refused, never registered as handle 0.
+//! The handle the socket2 of NONOS takes from a SOCKET or an ACCEPT answer,
+//! and the peer of an accept (vendor/socket2-shim socket/answer.rs), read
+//! from answers the server writes with its own encoder
+//! (`capsule_net_sockets` `protocol/accept_body.rs`): the address and port
+//! it names, or none when the answer carries the handle alone; an answer
+//! with no whole, nonzero handle is refused, never registered as handle 0.
 
 #[path = "../../capsule_net_sockets/src/protocol/accept_body.rs"]
 mod accept_body;
-#[path = "../../vendor/socket2-shim/src/socket/accepted.rs"]
-mod accepted;
+#[path = "../../vendor/socket2-shim/src/socket/answer.rs"]
+mod answer;
 
 use accept_body::{accept_body, read_accept};
-use accepted::{handle, peer};
+use answer::{handle, peer};
 use std::io::ErrorKind;
 use std::net::SocketAddr;
 
@@ -57,4 +57,15 @@ fn an_answer_with_no_whole_nonzero_handle_is_refused() {
         assert_eq!(e.kind(), ErrorKind::InvalidData, "{body:?}");
     }
     assert!(handle(&[], usize::MAX).is_err(), "an offset past any reply");
+}
+
+/// A SOCKET answer is the handle alone, four bytes; a short one or 0 is
+/// refused as an accept answer is, never opened as socket 0.
+#[test]
+fn a_socket_answer_takes_the_same_rule() {
+    assert_eq!(handle(&answer(&3u32.to_le_bytes()), BODY).expect("a handle"), 3);
+    for body in [&[][..], &[3, 0][..], &0u32.to_le_bytes()[..]] {
+        let e = handle(&answer(body), BODY).expect_err("no handle");
+        assert!(e.to_string().contains("named no handle"), "{body:?}: {e}");
+    }
 }
