@@ -1,24 +1,24 @@
 # capsule_ripgrep
 
 `rg`, ripgrep 14.1.1 from crates.io, built unmodified for NONOS and signed as a capsule
-([`mk/20-build.mk:450`](../../mk/20-build.mk#L450 "UPSTREAM_RIPGREP_VERSION")). This directory
+([`mk/20-build.mk:451`](../../mk/20-build.mk#L451 "UPSTREAM_RIPGREP_VERSION")). This directory
 holds only the capsule declaration ([Capsule.mk](Capsule.mk#L16 "CAPSULE_SLUG")); no source of
 ripgrep lives in the tree.
 
 ## Build
 
 `mk/20-build.mk` fetches the crate from crates.io
-([`mk/20-build.mk:459-461`](../../mk/20-build.mk#L459-L461 "curl")), checks its sha256
-([`mk/20-build.mk:462`](../../mk/20-build.mk#L462 "UPSTREAM_RIPGREP_SHA256")), replaces its
+([`mk/20-build.mk:463-465`](../../mk/20-build.mk#L463-L465 "curl")), checks its sha256
+([`mk/20-build.mk:466`](../../mk/20-build.mk#L466 "UPSTREAM_RIPGREP_SHA256")), replaces its
 `Cargo.lock` with `tools/nix/locks/ripgrep-14.1.1.Cargo.lock`, the published lock with advisory
-fixes ([`mk/20-build.mk:446-448`](../../mk/20-build.mk#L446-L448 "tools"),
-[`mk/20-build.mk:464`](../../mk/20-build.mk#L464 "UPSTREAM_RIPGREP_LOCK")), and builds it with
+fixes ([`mk/20-build.mk:450-452`](../../mk/20-build.mk#L450-L452 "tools"),
+[`mk/20-build.mk:468`](../../mk/20-build.mk#L468 "UPSTREAM_RIPGREP_LOCK")), and builds it with
 `cargo install --path . --locked` for the target JSON of the user target, with
 `-Zbuild-std=std,panic_abort` and the nonos-rt start object passed as a link argument
 ([`mk/20-build.mk:466-470`](../../mk/20-build.mk#L466-L470 "RUSTFLAGS")), so the `main` of the
 program runs on the NONOS std layer. The result is `target/upstream-ripgrep/rg`
-([`mk/20-build.mk:454`](../../mk/20-build.mk#L454 "UPSTREAM_RIPGREP_BIN")), built by
-`make nonos-mk-upstream-ripgrep` ([`mk/20-build.mk:474`](../../mk/20-build.mk#L474 "nonos")),
+([`mk/20-build.mk:458`](../../mk/20-build.mk#L458 "UPSTREAM_RIPGREP_BIN")), built by
+`make nonos-mk-upstream-ripgrep` ([`mk/20-build.mk:477`](../../mk/20-build.mk#L477 "nonos")),
 which `CAPSULE_PREBUILT_BIN` ([Capsule.mk](Capsule.mk#L31 "CAPSULE_PREBUILT_BIN")) hands to
 `nonos-mk/capsule.mk`
 ([`nonos-mk/capsule.mk:96`](../../nonos-mk/capsule.mk#L96 "_NONOS_CAPSULE_PREBUILT_BIN")).

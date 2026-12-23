@@ -1,7 +1,7 @@
 # go-test
 
 A development tool: the go tool of Go 1.27.4
-([`mk/20-build.mk:523`](../../mk/20-build.mk#L523 "Building")), built for NONOS by
+([`mk/20-build.mk:527`](../../mk/20-build.mk#L527 "Building")), built for NONOS by
 `userland/nonos_go/build-tools.sh` beside the compile, asm and link images a development kernel
 carries for it by name ([Capsule.mk](Capsule.mk#L50-L55 "GO_TEST_OUT"),
 [`named_go.rs:30-37`](../../src/security/local_build/named_go.rs#L30-L37 "IMAGES")). Its runs

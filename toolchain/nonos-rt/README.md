@@ -2,7 +2,7 @@
 
 `nonos_rt` is the startup object of a Rust `std` program on NONOS: it provides `_start`, which calls the `main` rustc emits and hands its return value to the kernel through the `MEXT` exit call ([`Cargo.toml:4`](Cargo.toml#L4 "_start"), [`src/lib.rs:32`](src/lib.rs#L32 "_start")). It plays the part a libc `crt0` plays on a hosted target, so application source stays unmodified. It guarantees that `_start` never returns: every arch path ends in a `noreturn` trap.
 
-The build emits it as `nonos_rt.o`, one per user target, and every `std` capsule links it ([`mk/20-build.mk:349`](../../mk/20-build.mk#L349 "NONOS_RT_OBJ"), [`mk/20-build.mk:394`](../../mk/20-build.mk#L394 "NONOS_RT_OBJ")). The packaging scripts use it too ([`nonos-pack.sh:17`](../nonos-pack.sh#L17 "nonos-rt")), and the [`nonos-sysroot`](../nonos-sysroot/README.md) build places it beside `std` ([`capsules.nix:77`](../../tools/nix/capsules.nix#L77 "nonos_rt.o")).
+The build emits it as `nonos_rt.o`, one per user target, and every `std` capsule links it ([`mk/20-build.mk:350`](../../mk/20-build.mk#L350 "NONOS_RT_OBJ"), [`mk/20-build.mk:398`](../../mk/20-build.mk#L398 "NONOS_RT_OBJ")). The packaging scripts use it too ([`nonos-pack.sh:17`](../nonos-pack.sh#L17 "nonos-rt")), and the [`nonos-sysroot`](../nonos-sysroot/README.md) build places it beside `std` ([`capsules.nix:77`](../../tools/nix/capsules.nix#L77 "nonos_rt.o")).
 
 [`src/lib.rs:31-35`](src/lib.rs#L31 "no_mangle")
 ```rust
@@ -31,7 +31,7 @@ The kernel defines the same tag as `MkExit` ([`defs.rs:46`](../../src/syscall/nu
 cd toolchain/nonos-rt && cargo rustc --release --target ../../userland/x86_64-nonos-user.json -Zbuild-std=core -- --emit obj=nonos_rt.o
 ```
 
-The command is the rule at [`mk/20-build.mk:397`](../../mk/20-build.mk#L397 "nonos-rt") with a local output path. The crate has no tests; a host `cargo test` stops with "entry symbol `main` declared multiple times", as seen here on 2026-12-14.
+The command is the rule at [`mk/20-build.mk:401`](../../mk/20-build.mk#L401 "nonos-rt") with a local output path. The crate has no tests; a host `cargo test` stops with "entry symbol `main` declared multiple times", as seen here on 2026-12-14.
 
 ## Limits
 

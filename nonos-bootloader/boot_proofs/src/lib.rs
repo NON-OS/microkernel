@@ -53,7 +53,7 @@ mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;
 #[cfg(test)]
-mod dma_record_tests;
+pub mod dma_record_tests;
 #[cfg(test)]
 mod drive_pair_tests;
 #[cfg(test)]
@@ -107,7 +107,7 @@ mod reason_tests;
 #[cfg(test)]
 mod recheck_tests;
 #[cfg(test)]
-mod rollback_record_tests;
+pub mod rollback_record_tests;
 #[cfg(test)]
 mod segment_fit_tests;
 #[cfg(test)]

@@ -57,10 +57,10 @@ Its one declared IPC peer is `vfs_pool`
 | Binary | `echo`, built with `std,panic_abort` | [`userland/capsule_echo/Cargo.toml:12-14`](Cargo.toml#L12-L14 "echo"), [`userland/capsule_echo/Capsule.mk:9`](Capsule.mk#L9 "CAPSULE_BUILD_STD") |
 | Release profile | `opt-level = "z"`, LTO, one codegen unit, stripped, abort on panic | [`userland/capsule_echo/Cargo.toml:18-24`](Cargo.toml#L18-L24 "profile.release") |
 | Dependencies | none | [`userland/capsule_echo/Cargo.toml:16`](Cargo.toml#L16 "dependencies") |
-| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:710`](../../mk/20-build.mk#L710 "capsule_echo") |
+| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:714`](../../mk/20-build.mk#L714 "capsule_echo") |
 | Development only | `CAPSULE_DEV_ONLY := 1`: only a development seal enrolls it | [`userland/capsule_echo/Capsule.mk:22-24`](Capsule.mk#L22-L24 "CAPSULE_DEV_ONLY") |
 | Signing | a dev-only capsule goes on `NONOS_DEV_CAPSULES`, which no make lane signs or enrolls | [`nonos-mk/capsule.mk:204-211`](../../nonos-mk/capsule.mk#L204-L211 "NONOS_DEV_CAPSULES") |
-| Store | `/capsules/echo.elf` with its certificate, manifest and trailer, in `NONOS_STORE_DEV_ENTRIES` | [`mk/40-boot-disk.mk:99`](../../mk/40-boot-disk.mk#L99 "NONOS_STORE_DEV_ENTRIES"), [`mk/40-boot-disk.mk:108-111`](../../mk/40-boot-disk.mk#L108-L111 "/capsules/echo") |
+| Store | `/capsules/echo.elf` with its certificate, manifest and trailer, in `NONOS_STORE_DEV_ENTRIES` | [`mk/40-boot-disk.mk:108`](../../mk/40-boot-disk.mk#L108 "NONOS_STORE_DEV_ENTRIES"), [`mk/40-boot-disk.mk:117-120`](../../mk/40-boot-disk.mk#L117-L120 "/capsules/echo") |
 | Host test lane | `test-lane = true` | [`userland/capsule_echo/Cargo.toml:9-10`](Cargo.toml#L9-L10 "test-lane") |
 
 ## How a run is judged

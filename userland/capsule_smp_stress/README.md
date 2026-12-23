@@ -89,9 +89,9 @@ publisher key, which the sign rule checks for before it signs
 root `Cargo.toml` does not yet declare, and there is no kernel mirror under `src/userspace`.
 To wire it in once its key exists: add `include userland/capsule_smp_stress/Capsule.mk` beside
 the `capsule_std_proof` line
-([`mk/20-build.mk:685`](../../mk/20-build.mk#L685 "capsule_std_proof")), and the four
+([`mk/20-build.mk:689`](../../mk/20-build.mk#L689 "capsule_std_proof")), and the four
 `/capsules/smp_stress.*` entries beside `std_proof` in `NONOS_STORE_DEMO_ENTRIES`
-([`mk/40-boot-disk.mk:77-81`](../../mk/40-boot-disk.mk#L77-L81 "std_proof")).
+([`mk/40-boot-disk.mk:87-91`](../../mk/40-boot-disk.mk#L87-L91 "std_proof")).
 
 ## Host proofs
 

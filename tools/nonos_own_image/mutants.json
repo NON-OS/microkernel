@@ -248,7 +248,7 @@
  {
   "name": "ceiling-not-given-to-the-build",
   "file": "mk/20-build.mk",
-  "old": "export NONOS_IMAGE_CEILING=",
-  "new": "export NONOS_IMAGE_CEILING_OFF="
+  "old": "echo NONOS_IMAGE_CEILING=",
+  "new": "echo NONOS_IMAGE_CEILING_OFF="
  }
 ]

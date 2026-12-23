@@ -9,25 +9,25 @@ who reaches it from the terminal.
 ## Role
 
 A command-line tool capsule. `mk/20-build.mk` lists `dotenv-linter` in `NONOS_TOOL_BINS`
-[`mk/20-build.mk:562`](../../mk/20-build.mk#L562 "NONOS_TOOL_BINS") and builds it in `nonos_upstream_tool_rule`
-[`mk/20-build.mk:571`](../../mk/20-build.mk#L571 "nonos_upstream_tool_rule"): `cargo install --path . --locked` from
+[`mk/20-build.mk:561`](../../mk/20-build.mk#L561 "NONOS_TOOL_BINS") and builds it in `nonos_upstream_tool_rule`
+[`mk/20-build.mk:575`](../../mk/20-build.mk#L575 "nonos_upstream_tool_rule"): `cargo install --path . --locked` from
 `userland/upstream-src/dotenv-linter` with `-Zbuild-std=std,panic_abort`
-[`mk/20-build.mk:577`](../../mk/20-build.mk#L577 "install"), [L580](../../mk/20-build.mk#L580 "locked"), the nonos-rt start object
-passed as a link argument [L576](../../mk/20-build.mk#L576 "RUSTFLAGS"), and `--no-default-features`
-[`mk/20-build.mk:567`](../../mk/20-build.mk#L567 "NONOS_TOOL_FEATURES_DEFAULT"). The result lands in `target/upstream-dotenv-linter/bin/dotenv-linter`,
+[`mk/20-build.mk:581`](../../mk/20-build.mk#L581 "install"), [`mk/20-build.mk:584`](../../mk/20-build.mk#L584 "locked"), the nonos-rt start object
+passed as a link argument [`mk/20-build.mk:580`](../../mk/20-build.mk#L580 "RUSTFLAGS"), and `--no-default-features`
+[`mk/20-build.mk:571`](../../mk/20-build.mk#L571 "NONOS_TOOL_FEATURES_DEFAULT"). The result lands in `target/upstream-dotenv-linter/bin/dotenv-linter`,
 which `CAPSULE_PREBUILT_BIN` [Capsule.mk](Capsule.mk#L22 "CAPSULE_PREBUILT_BIN") hands to `nonos-mk/capsule.mk`
 [`nonos-mk/capsule.mk:96`](../../nonos-mk/capsule.mk#L96 "_NONOS_CAPSULE_PREBUILT_BIN").
 The vendored `Cargo.toml` carries no `[patch.crates-io]` block, so no dependency is swapped for a
 local copy.
 
 `--locked` holds every dependency to the committed `Cargo.lock`. `nix build` makes the same
-binary from the same lock with `--frozen` [`tools/nix/capsules.nix:378`](../../tools/nix/capsules.nix#L378 "frozen").
+binary from the same lock with `--frozen` [`tools/nix/capsules.nix:363`](../../tools/nix/capsules.nix#L363 "frozen").
 
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
 [apps.rs](../../src/userspace/tool_capsules/apps.rs#L31 "tool") (feature `nonos-tool-capsules`
 [Cargo.toml](../../Cargo.toml#L236 "nonos")). `run_named`
-[`src/userspace/tool_capsules/run.rs:39`](../../src/userspace/tool_capsules/run.rs#L39 "run_named") spawns it on request, parented to the
+[`src/userspace/tool_capsules/run.rs:43`](../../src/userspace/tool_capsules/run.rs#L43 "run_named") spawns it on request, parented to the
 caller, with the argument vector the caller passed
 [`src/userspace/tool_capsules/spec.rs:98`](../../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args").
 
@@ -70,7 +70,7 @@ network, device, graphics or key material authority [spec.rs](../../src/userspac
 ## Build and test
 
 - Upstream binary: `make nonos-mk-upstream-tools`
-  [mk/20-build.mk](../../mk/20-build.mk#L585 "nonos") (or the file target
+  [`mk/20-build.mk:586`](../../mk/20-build.mk#L586 "nonos") (or the file target
   `target/upstream-dotenv-linter/bin/dotenv-linter`).
 - Capsule ELF: `make nonos-mk-dotenv-linter` [capsule.mk](../../nonos-mk/capsule.mk#L254 "nonos"), with the include in
   `mk/20-build.mk` [L720](../../mk/20-build.mk#L720 "include"); certificate, manifest and trailer:

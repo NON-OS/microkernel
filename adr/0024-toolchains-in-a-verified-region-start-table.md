@@ -38,7 +38,7 @@ set, after it signs each program of each bundle (T7), from the offset and
 length of its file in the packed bundle and the BLAKE3 of the manifest it
 signed. The order is bundles, records, seal, table, kernel. Under
 `policy/` the file is in what the ledger stamps
-([`20-build.mk:630`](../mk/20-build.mk#L630 "find capsules keys policy")),
+([`mk/20-build.mk:634`](../mk/20-build.mk#L634 "find capsules keys policy")),
 in the parts `tree.ledger` checks
 ([`ledger.rs:30`](../nonos-harden/src/tree/ledger.rs#L30 "PARTS")), and in
 the proof directories a release carries
@@ -97,7 +97,7 @@ proof reads both files and holds them equal.
 
 A rooted caller reaches its root alone
 ([`rooted.rs:53`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L53 "within")),
-else EACCES ([`fs_gate.rs:61`](../userland/capsule_vfs/src/server/fs_gate.rs#L61 "EACCES")).
+else EACCES ([`userland/capsule_vfs/src/server/fs_gate.rs:63`](../userland/capsule_vfs/src/server/fs_gate.rs#L63 "EACCES")).
 `own_toolchain.rs` beside it answers once more, only when `within` refuses:
 
 1. The tree of the root has a bundle B in `TREE_BUNDLES`.
@@ -107,7 +107,7 @@ else EACCES ([`fs_gate.rs:61`](../userland/capsule_vfs/src/server/fs_gate.rs#L61
    realpath makes, finds the directory, and nothing in it.
 4. `OP_STAT`, `OP_LIST`, `OP_DIRSTAT`, or `OP_OPEN` whose flags ask no
    create, truncate, append or write, as the read-only gate reads them
-   ([`read_only.rs:62`](../userland/capsule_vfs/src/server/fs_gate/read_only.rs#L62 "open_writes")),
+   ([`userland/capsule_vfs/src/server/fs_gate/read_only.rs:63`](../userland/capsule_vfs/src/server/fs_gate/read_only.rs#L63 "open_writes")),
    are served for `/toolchains/B` and below; a flags word that cannot be
    read is a write.
 

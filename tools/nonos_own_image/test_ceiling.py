@@ -89,17 +89,21 @@ class Ceiling(unittest.TestCase):
 
     def test_each_kernel_of_capsules_bakes_the_ceiling_of_its_own_features(self):
         text = (ROOT / "mk/20-build.mk").read_text().replace("$(_boot_comma)", ",")
-        named = re.search(r"^nonos_with_ceiling = (.*?)\n\n", text, re.M | re.S).group(1)
-        self.assertIn("ceiling --features $(1) --out $(IMAGE_CEILING) &&", named)
-        self.assertIn("export NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))", named)
-        found = []
+        made = re.search(r"^nonos_make_ceiling = (.*)$", text, re.M).group(1)
+        self.assertTrue(made.endswith("ceiling --features $(1) --out $(IMAGE_CEILING)"), made)
+        named = re.search(r"^nonos_with_ceiling = (.*)$", text, re.M).group(1)
+        self.assertEqual(named, "env $$([ ! -f $(IMAGE_CEILING) ] || "
+                                "echo NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING)))")
+        found, before = [], ""
         for line in re.sub(r"\\\n\s*", " ", text).splitlines():
+            before, last = line, before
             asked = re.search(r"KERNEL_BUILD_FLAGS\).*--features (\S+)|TARGET_TRIPLE\).*--features (\S+)", line)
             if not asked:
                 continue
             features = (asked.group(1) or asked.group(2)).replace("$(NONOS_SMP_FEATURE)", "")
             if features in ("$(2)", "$(ARM_KERNEL_FEATURES)") or ceiling.carried(ROOT, features.split(","))[0]:
-                self.assertIn(f"$(call nonos_with_ceiling,{features})", line)
+                self.assertEqual(last, f"\t@$(call nonos_make_ceiling,{features})")
+                self.assertIn("$(nonos_with_ceiling) $(CARGO) build", line)
                 found.append(features)
         self.assertEqual(sorted(found), ["$(2)", "$(ARM_KERNEL_FEATURES)", "microkernel-desktop-base,nonos-arch-preview",
                                          "microkernel-terminal-only", "nonos-ntp-smoketest"])

@@ -61,8 +61,8 @@ Host proofs in `demo_screen_proofs` mount the manifest, the decimal printer and 
 |---|---|
 | the window keeps its whole content area on four display modes | [`userland/demo_screen_proofs/tests/screens/app_windows.rs:39`](../demo_screen_proofs/tests/screens/app_windows.rs#L39 "game_2048") |
 | every digit reads on its tile, under every theme | [`userland/demo_screen_proofs/tests/screens/game_2048_palette.rs:82`](../demo_screen_proofs/tests/screens/game_2048_palette.rs#L82 "every_tiles_digits_read_on_it") |
-| a tile is painted the colour the palette gives it | [`userland/demo_screen_proofs/tests/screens/game_2048_palette.rs:93`](../demo_screen_proofs/tests/screens/game_2048_palette.rs#L93 "a_tile_is_painted_in_the_colour_the_palette_gives_it") |
-| the digits use their ink, and `GAME OVER` sits on the ground | [`userland/demo_screen_proofs/tests/screens/game_2048_palette.rs:101`](../demo_screen_proofs/tests/screens/game_2048_palette.rs#L101 "the_digits_are_drawn_in_their_tiles_ink_and_game_over_on_the_ground") |
+| a tile is painted the colour the palette gives it | [`userland/demo_screen_proofs/tests/screens/game_2048_palette.rs:94`](../demo_screen_proofs/tests/screens/game_2048_palette.rs#L94 "a_tile_is_painted_in_the_colour_the_palette_gives_it") |
+| the digits use their ink, and `GAME OVER` sits on the ground | [`userland/demo_screen_proofs/tests/screens/game_2048_palette.rs:103`](../demo_screen_proofs/tests/screens/game_2048_palette.rs#L103 "the_digits_are_drawn_in_their_tiles_ink_and_game_over_on_the_ground") |
 
 `kernel_proofs` uses its namespace `com.example.game_2048` as the store example in the name rule
 tests ([`userland/kernel_proofs/src/name_rule/local_tests.rs:24`](../kernel_proofs/src/name_rule/local_tests.rs#L24 "com.example.game_2048")).
@@ -86,10 +86,10 @@ no high score file, and closing the window loses the game.
 
 | Item | Value | Source |
 |---|---|---|
-| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:753`](../../mk/20-build.mk#L753 "capsule_game_2048") |
+| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:757`](../../mk/20-build.mk#L757 "capsule_game_2048") |
 | Build target | `make nonos-mk-game_2048`; `-sign` for certificate, manifest and trailer | [`nonos-mk/capsule.mk:254`](../../nonos-mk/capsule.mk#L254 "nonos-mk-$(1)"), [`nonos-mk/capsule.mk:363`](../../nonos-mk/capsule.mk#L363 "nonos-mk-$(1)-sign") |
 | Release profile | abort on panic, `opt-level = 2`, no LTO, stripped | [`userland/capsule_game_2048/Cargo.toml:24-29`](Cargo.toml#L24-L29 "profile.release") |
-| Store | `/capsules/game_2048.*` in `NONOS_STORE_DEMO_ENTRIES`, packed into the QEMU block store by `$(QEMU_BLK_STORE_STAMP)` | [`mk/40-boot-disk.mk:86-89`](../../mk/40-boot-disk.mk#L86-L89 "game_2048"), [`mk/40-boot-disk.mk:189-190`](../../mk/40-boot-disk.mk#L189-L190 "QEMU_BLK_STORE_STAMP") |
+| Store | `/capsules/game_2048.*` in `NONOS_STORE_DEMO_ENTRIES`, packed into the QEMU block store by `$(QEMU_BLK_STORE_STAMP)` | [`mk/40-boot-disk.mk:95-98`](../../mk/40-boot-disk.mk#L95-L98 "game_2048"), [`mk/40-boot-disk.mk:199-200`](../../mk/40-boot-disk.mk#L199-L200 "QEMU_BLK_STORE_STAMP") |
 
 ## Limits
 
