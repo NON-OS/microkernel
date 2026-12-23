@@ -3,9 +3,11 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * rename at a link (overlay/src/nonos/fd.c do_rename): it moves or
- * replaces the link itself, so a dangling one moves and one naming a
- * folder is no EISDIR, as on Linux.
+ * rename and O_NOFOLLOW at a link (overlay/src/nonos/fd.c do_rename,
+ * do_open). rename moves or replaces the link itself, so a dangling one
+ * moves and one naming a folder is no EISDIR. An O_NOFOLLOW open of a
+ * link is ELOOP, as the store answers it, even when the library has not
+ * noted the link.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -45,6 +47,30 @@ int link_rename_onto(void)
 	rc = fs(SYS_lstat, (long)"/tmp/w/ln", (long)&k, 0, 0);
 	CHECK(rc == 0 && S_ISREG(k.st_mode), "the name is %ld, mode %o, not the file", rc, (unsigned)k.st_mode);
 	CHECK(fs(SYS_stat, (long)"/tmp/w/real/f", (long)&k, 0, 0) == 0, "the folder lost its file");
+	return 0;
+}
+
+int link_open_nofollow(void)
+{
+	CHECK(link_tree("/tmp/w/ln") == 0, "symlink failed");
+	CHECK(fs(SYS_symlink, (long)"real/f", (long)"/tmp/w/lf", 0, 0) == 0, "symlink failed");
+	long rc = fs(SYS_openat, AT_FDCWD, (long)"/tmp/w/ln", O_RDONLY | O_NOFOLLOW, 0);
+	CHECK(rc == -ELOOP, "O_NOFOLLOW at a link to a folder gave %ld", rc);
+	rc = fs(SYS_openat, AT_FDCWD, (long)"/tmp/w/lf", O_RDONLY | O_NOFOLLOW, 0);
+	CHECK(rc == -ELOOP, "O_NOFOLLOW at a link to a file gave %ld", rc);
+	rc = fs(SYS_openat, AT_FDCWD, (long)"/tmp/w/lf", O_RDONLY, 0);
+	CHECK(rc >= 0, "the link no longer opens without O_NOFOLLOW: %ld", rc);
+	return 0;
+}
+
+/* A link of this process the library never saw made, as one made before an
+ * exec: only the store, asked not to follow, knows it. */
+int link_open_unnoted(void)
+{
+	CHECK(link_tree(0) == 0, "no tree");
+	fake_link_of("/tmp/w/lf", "real/f", __nonos_pid);
+	long rc = fs(SYS_openat, AT_FDCWD, (long)"/tmp/w/lf", O_RDONLY | O_NOFOLLOW, 0);
+	CHECK(rc == -ELOOP, "O_NOFOLLOW at an unnoted link gave %ld", rc);
 	return 0;
 }
 

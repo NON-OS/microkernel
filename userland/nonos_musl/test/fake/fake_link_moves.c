@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * OPEN, UNLINK, RENAME and RMDIR at a link of the fake vfs. OPEN follows
- * it for its maker, as STAT does (fake_links.c); the others act on the
- * link itself (capsule_vfs server/link_rules.rs refuse_at_link): UNLINK
- * takes the link away, whoever made it (store/fdtable/unlink.rs), RENAME
+ * it for its maker, as STAT does (fake_links.c), and asked not to follow
+ * is ELOOP; the others act on the link itself
+ * (capsule_vfs server/link_rules.rs refuse_at_link): UNLINK takes the
+ * link away, whoever made it (store/fdtable/unlink.rs), RENAME
  * moves it for its maker alone, EACCES to any other (server/link_walk.rs),
  * a rename onto a link replaces it, and RMDIR is ENOTDIR
  * (store/fdtable/rmdir.rs). Any other path goes on to the store of fake.c.
@@ -22,11 +23,11 @@ long fake_link_unlinks;
 int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *body, size_t *blen,
                         fake_vfs_fn *vfs)
 {
-	uint16_t op;
+	uint16_t op, flags;
 	const unsigned char *a = tx + 24, *b = a + 1 + a[0];
 	char path[256], to[256], *l;
 	int mine, other;
-	memcpy(&op, tx + 6, 2);
+	memcpy(&op, tx + 6, 2), memcpy(&flags, tx + 8, 2);
 	snprintf(path, sizeof path, "%.*s", a[0], (const char *)a + 1);
 	snprintf(to, sizeof to, "%.*s", op == 10 ? b[0] : 0, (const char *)b + 1);
 	if (!(l = fake_link_find(path, &mine))) {
@@ -37,6 +38,7 @@ int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *b
 		return rc;
 	}
 	*blen = 0;
+	if (op == 1 && (flags & 1)) return -ELOOP;
 	if (op == 1) {
 		unsigned char pl[600];
 		char *t = l + 256;

@@ -826,6 +826,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 		return rc;
 	}
 
+	if ((flags & O_NOFOLLOW) && __nonos_is_link(path)) return -ELOOP;
 	int is_dir = !strcmp(path, "/"), exists = is_dir;
 	/* A write needs the owner-write bit of the file: looked at here, and asked of the store by VO_WRITE. */
 	if (!is_dir) {
@@ -867,7 +868,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 	bl += 4;
 	uint32_t handle;
 	pthread_rwlock_rdlock(&names_lock);
-	rc = vfs_call(current_pid(), OP_OPEN, body, bl, &handle, sizeof handle);
+	rc = vfs_call(current_pid(), OP_OPEN | (flags & O_NOFOLLOW ? VFS_REQ_NOFOLLOW : 0), body, bl, &handle, sizeof handle);
 	if (rc >= 0 && rc < 4) rc = -EIO;
 	if (rc < 0) {
 		pthread_rwlock_unlock(&names_lock);

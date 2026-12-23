@@ -19,7 +19,7 @@ int link_readlinkat(void), link_refusals(void), link_hard(void), link_rooted(voi
 int link_lstat_none(void), link_lstat(void), link_lost_reply(void), link_realpath(void);
 int list_link_type(void), list_link_nul(void), list_link_merge(void), list_link_old(void);
 int list_link_pages(void), list_link_full(void), link_unlink_dir(void), link_unlink_open(void);
-int link_rename_dangling(void), link_rename_onto(void);
+int link_rename_dangling(void), link_rename_onto(void), link_open_nofollow(void), link_open_unnoted(void);
 
 /* The children of dir as "name=k " with k one of l d f, and the d_off of
  * off_of; 0, or the errno of the open or a read. */
@@ -38,6 +38,7 @@ void list_serve(int i, const char *bytes, unsigned long len);
 	{ "list_link_old", list_link_old }, { "list_link_pages", list_link_pages }, \
 	{ "list_link_full", list_link_full }, { "link_unlink_dir", link_unlink_dir }, \
 	{ "link_unlink_open", link_unlink_open }, { "link_rename_dangling", link_rename_dangling }, \
-	{ "link_rename_onto", link_rename_onto },
+	{ "link_rename_onto", link_rename_onto }, { "link_open_nofollow", link_open_nofollow }, \
+	{ "link_open_unnoted", link_open_unnoted },
 
 #endif
