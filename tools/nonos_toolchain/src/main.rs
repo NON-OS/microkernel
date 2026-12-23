@@ -23,7 +23,9 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use nonos_toolchain::{budget, hex, pack, read, records, region, stick, PackError, Packed, Part};
+use nonos_toolchain::{
+    budget, check_line, hex, pack, read, records, region, stick, PackError, Packed, Part,
+};
 use nonos_toolchain_bundle::{Index, Record};
 
 fn main() -> ExitCode {
@@ -36,10 +38,11 @@ fn main() -> ExitCode {
             from_bundles(out, bundles, records)
         }
         ["budget", name] => budget_of(name),
+        ["check", image, baked] => check_line(image, baked),
         ["stick", image, baked, bundles @ ..] if !bundles.is_empty() => {
             stick_image(image, baked, bundles)
         }
-        _ => Err("usage: nonos_toolchain pack|show|region|records|budget|stick".to_owned()),
+        _ => Err("usage: nonos_toolchain pack|show|region|records|budget|stick|check".to_owned()),
     };
     match run {
         Ok(()) => ExitCode::SUCCESS,

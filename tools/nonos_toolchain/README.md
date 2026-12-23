@@ -12,12 +12,13 @@ cargo run --release -- region OUT BUNDLE...
 cargo run --release -- records OUT BUNDLE...
 cargo run --release -- budget NAME
 cargo run --release -- stick IMAGE RECORDS BUNDLE...
+cargo run --release -- check IMAGE RECORDS
 ```
 
 `pack` and `show` print one `key value` a line: the name, the root as hex,
 the body, table and chunk counts the kernel bakes, the entry count, the
 longest path and the size of the file
-([`main.rs:111`](src/main.rs#L111 "print_record")).
+([`main.rs:114`](src/main.rs#L114 "print_record")).
 
 `region` writes the `NONOS-TOOLS` partition: the list, then each bundle
 on the 4096-byte boundary after it, sorted by name
@@ -34,6 +35,16 @@ grown with it. It prints the first and last sector. It first compares the
 records of the bundles with RECORDS, the file the kernel of the image bakes,
 and touches nothing when they differ, since that kernel would serve none of
 them.
+
+`check` reads a stick or an installed disk image, read only, the way the
+kernel that bakes RECORDS and its vfs read it
+([`check.rs:40`](src/check.rs#L40 "check")): the one `NONOS-TOOLS`
+partition, its list against RECORDS, the chunk hashes of each bundle
+against its root, each chunk against its hash, and the table vfs mounts.
+It prints `tools FIRST LAST`, then `served NAME start S chunks C entries E`
+for each bundle, or the first step that refuses. An image that passes but
+whose booted kernel serves nothing puts the fault in the booted read path,
+not in the bytes on the disk.
 
 ## Budgets
 
