@@ -27,6 +27,7 @@ mod fetched;
 mod layout;
 mod node;
 mod parse;
+mod pick;
 pub mod refresh;
 mod select;
 mod status;

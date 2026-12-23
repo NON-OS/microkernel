@@ -17,9 +17,7 @@
 //! `route`: one mix from each of layers 1 to 3 and an exit gateway, each drawn from the
 //! installed directory by the seed with its own salt.
 
-use alloc::vec::Vec;
-
-use super::draw::draw;
+use super::pick::pick;
 use super::store;
 use super::types::{Node, Role, RouteError};
 
@@ -38,26 +36,4 @@ pub fn route(seed: &[u8; 32]) -> Result<[Node; 4], RouteError> {
         pick(&nodes, Role::Mix, 3, seed, 3)?,
         pick(&nodes, Role::ExitGateway, 0, seed, 4)?,
     ])
-}
-
-fn pick(
-    nodes: &[Node],
-    role: Role,
-    layer: u8,
-    seed: &[u8; 32],
-    salt: u8,
-) -> Result<Node, RouteError> {
-    let matches = matching(nodes, role, layer);
-    if matches.is_empty() {
-        return Err(RouteError::MissingHop);
-    }
-    Ok(matches[draw(seed, salt, matches.len())])
-}
-
-fn matching(nodes: &[Node], role: Role, layer: u8) -> Vec<Node> {
-    nodes
-        .iter()
-        .copied()
-        .filter(|n| n.role == role && (role != Role::Mix || n.layer == layer))
-        .collect()
 }
