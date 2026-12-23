@@ -61,7 +61,7 @@ while the band is held, so a lookalike drawn by a window shows no mark.
 ## 10.3 Keys, focus and the clipboard
 
 Only `input_router` drains the raw input ring, which carries every
-keystroke ([`mk_surface.rs:40`](../src/syscall/contract/cap_table/mk_surface.rs#L40 "MkInputEventPost")).
+keystroke ([`mk_surface.rs:43`](../src/syscall/contract/cap_table/mk_surface.rs#L43 "MkInputEventPost")).
 A press goes to the focused window, or to the shell when none is focused,
 and its release to whoever had the press
 ([`keyboard.rs:24`](../userland/capsule_input_router/src/route/keyboard.rs#L24 "route_keyboard")).

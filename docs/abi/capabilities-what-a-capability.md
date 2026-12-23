@@ -54,7 +54,7 @@ checks it instead.
 | 18 | `0x40000` | `Irq` | `IRQ` | Bind a claimed device interrupt and wait on it. | `MIRB`, `MIRU`, `MIRA`, `MIRP`, `MIRW` |
 | 19 | `0x80000` | `Dma` | `DMA` | Receive a DMA buffer a claimed device may read or write through. | `MDMM`, `MDMU`, `MDIS`, `MDUS` |
 | 20 | `0x100000` | `Pio` | `PIO` | Get a port grant on a port BAR and have the kernel run `in` and `out` on its ports. | `MPGT`, `MPRD`, `MPWR`, `MPRL` |
-| 21 | `0x200000` | `InputSource` | `INPUT_SOURCE` | Post input events. | `MIEP` |
+| 21 | `0x200000` | `InputSource` | `INPUT_SOURCE` | Post input events; for the Apple keyboard driver, read its records. | `MIEP`, `MAHR` |
 | 22 | `0x400000` | `TimeSet` | `TIME_SET` | Correct the wall clock. | `MTAD` |
 | 23 | `0x800000` | `SpawnBroker` | `SPAWN_BROKER` | Attribute the parent of a capsule load to a live pid other than the caller, and ask whether the sender of a message holds SpawnWindow or AppInstall. | `MCOF` |
 | 24 | `0x1000000` | `SpawnWindow` | `SPAWN_WINDOW` | Launch a capsule for the user beyond the capabilities of the launcher itself, or spawn another instance of an embedded app. | `MSPI`, `MCLD`, `MTRN` |

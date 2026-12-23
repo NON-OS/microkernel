@@ -256,5 +256,6 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok true
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok false
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok true
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok false
 
 end nonos_m_syscall_dispatch_router_microkernel_ops_ops1

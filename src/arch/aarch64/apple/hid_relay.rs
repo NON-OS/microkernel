@@ -21,23 +21,30 @@
 //! reports. A record that does not fit what is free is refused whole and
 //! counted, never cut short or written over an unread one.
 //!
-//! A record on the wire, as `pop` writes it and `record` reads it: kind
-//! (1 descriptor, 2 report), interface, length le16, sequence le32, then
-//! the bytes. The sequence counts every record offered, kept or refused,
-//! so the reader sees a gap where one was refused.
+//! The record on the wire is in hid_record.rs. Its sequence counts every
+//! record offered, kept or refused, so the reader sees a gap where one was
+//! refused.
 
 extern crate alloc;
 use alloc::collections::VecDeque;
+use alloc::vec::Vec;
 
-pub const HDR: usize = 8;
-/// The longest the bytes of a record may be: the body of a transport packet.
-pub const BYTES_MAX: usize = 0xfffc;
+pub use super::hid_record::{BYTES_MAX, HDR, KIND_DESCRIPTOR, KIND_REPORT};
+
 /// Bytes the channel holds, headers included: the largest record always
 /// fits an empty channel.
 pub const CAPACITY: usize = 1 << 17;
 const _: () = assert!(HDR + BYTES_MAX <= CAPACITY);
-pub const KIND_DESCRIPTOR: u8 = 1;
-pub const KIND_REPORT: u8 = 2;
+
+/// Why no record came out; each leaves the channel as it was.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TakeError {
+    Empty,
+    /// The oldest record is longer than the room given.
+    TooSmall,
+    /// The heap could not hold the copy.
+    NoMemory,
+}
 
 pub struct Relay {
     buf: VecDeque<u8>,
@@ -69,30 +76,18 @@ impl Relay {
         true
     }
 
-    /// The oldest record, header and bytes, into `out`; how long it is.
-    /// None when there is none, or `out` cannot hold it, which leaves it.
-    pub fn pop(&mut self, out: &mut [u8]) -> Option<usize> {
-        if self.buf.len() < HDR {
-            return None;
+    /// The oldest record, header and bytes, when it fits `room`.
+    pub fn take(&mut self, room: usize) -> Result<Vec<u8>, TakeError> {
+        let (Some(&lo), Some(&hi)) = (self.buf.get(2), self.buf.get(3)) else {
+            return Err(TakeError::Empty);
+        };
+        let n = HDR + usize::from(u16::from_le_bytes([lo, hi]));
+        if n > room {
+            return Err(TakeError::TooSmall);
         }
-        let len = usize::from(u16::from_le_bytes([self.buf[2], self.buf[3]]));
-        let n = HDR + len;
-        let out = out.get_mut(..n)?;
-        for (o, b) in out.iter_mut().zip(self.buf.drain(..n)) {
-            *o = b;
-        }
-        Some(n)
+        let mut out = Vec::new();
+        out.try_reserve_exact(n).map_err(|_| TakeError::NoMemory)?;
+        out.extend(self.buf.drain(..n));
+        Ok(out)
     }
-}
-
-/// A record as the reader takes it: (kind, interface, sequence, bytes), or
-/// None for one out of form.
-pub fn record(r: &[u8]) -> Option<(u8, u8, u32, &[u8])> {
-    let h = r.get(..HDR)?;
-    let len = usize::from(u16::from_le_bytes([h[2], h[3]]));
-    if !matches!(h[0], KIND_DESCRIPTOR | KIND_REPORT) || len > BYTES_MAX {
-        return None;
-    }
-    let seq = u32::from_le_bytes([h[4], h[5], h[6], h[7]]);
-    Some((h[0], h[1], seq, r.get(HDR..HDR + len)?))
 }

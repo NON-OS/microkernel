@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod apple_hid;
 mod boot_framebuffer;
 mod consent_band;
 mod device;
@@ -38,6 +39,7 @@ mod pci_update;
 mod pio;
 mod types;
 
+pub use apple_hid::mk_apple_hid_read;
 pub use boot_framebuffer::{mk_boot_framebuffer, BootFramebufferInfo, FIRMWARE_BOOT_FRAMEBUFFER};
 pub use consent_band::{mk_consent_band, CONSENT_BAND_AGAIN};
 pub use device::{mk_device_claim, mk_device_list, mk_device_release};

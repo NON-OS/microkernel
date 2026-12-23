@@ -23,6 +23,7 @@ pub mod aarch64;
 pub mod abi;
 mod acpi_capsule;
 mod active_page_table_root;
+mod apple_hid;
 pub mod cache_flush;
 mod cache_line_ops;
 mod cache_span;
@@ -81,6 +82,7 @@ pub mod x86_64;
 pub use abi::ArchOps;
 pub(crate) use acpi_capsule::*;
 pub(crate) use active_page_table_root::active_page_table_root;
+pub(crate) use apple_hid::{apple_hid_open, apple_hid_take};
 pub(crate) use common::own_core_kind::own_core_kind;
 pub use cpu::{cpu_yield, disable_interrupts, enable_interrupts, get_cpu_id, idle_cpu};
 pub(crate) use dma_snoops_caches::{

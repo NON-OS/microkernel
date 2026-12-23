@@ -25,7 +25,7 @@ use crate::authorization_tests::token;
 use crate::capabilities::Capability;
 use crate::syscall::contract::is_allowed;
 use crate::syscall::numbers::SyscallNumber::{
-    MkInputEventDrain, MkInputEventPost, MkInputEventWait,
+    MkAppleHidRead, MkInputEventDrain, MkInputEventPost, MkInputEventWait,
 };
 
 extern crate alloc;
@@ -66,4 +66,15 @@ fn admin_stands_in_for_neither() {
     assert!(!is_allowed(&admin, MkInputEventPost));
     assert!(!is_allowed(&admin, MkInputEventDrain));
     assert!(!is_allowed(&admin, MkInputEventWait));
+}
+
+/// The records of an Apple keyboard need `InputSource` at the table; that
+/// the caller serves the endpoint of its driver is asked by the handler
+/// (userland/apple_proofs, hid_call).
+#[test]
+fn the_apple_keyboard_read_takes_input_source_alone() {
+    assert!(is_allowed(&token(vec![Capability::InputSource]), MkAppleHidRead));
+    let others =
+        [Capability::InputConsumer, Capability::Driver, Capability::Irq, Capability::Admin];
+    assert!(!is_allowed(&token(others.to_vec()), MkAppleHidRead));
 }

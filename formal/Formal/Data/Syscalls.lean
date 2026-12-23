@@ -255,7 +255,8 @@ def abiSyscalls : List (Nat × String × String) := [
   (1279480909, "MTCL", "MkToolchainList"),
   (1380144205, "MTCR", "MkToolchainRead"),
   (1145193293, "MCBD", "MkConsentBand"),
-  (1128677965, "MBFC", "MkBootFacts")
+  (1128677965, "MBFC", "MkBootFacts"),
+  (1380467021, "MAHR", "MkAppleHidRead")
 ]
 
 /-- `cap_table::is_allowed` as data: (number, requirement) for every number
@@ -497,7 +498,8 @@ def capTable : List (Nat × Req) := [
   (1279480909, .valid), -- MkToolchainList (mk)
   (1380144205, .valid), -- MkToolchainRead (mk)
   (1145193293, (.has 17)), -- MkConsentBand (mk_platform)
-  (1128677965, (.and (.has 31) .valid)) -- MkBootFacts (mk)
+  (1128677965, (.and (.has 31) .valid)), -- MkBootFacts (mk)
+  (1380467021, (.has 21)) -- MkAppleHidRead (mk_surface)
 ]
 
 -- Each ABI syscall number by name, for the handlers the model gives an effect.
@@ -737,9 +739,10 @@ def sysMkToolchainList : Nat := 1279480909 -- MTCL
 def sysMkToolchainRead : Nat := 1380144205 -- MTCR
 def sysMkConsentBand : Nat := 1145193293 -- MCBD
 def sysMkBootFacts : Nat := 1128677965 -- MBFC
+def sysMkAppleHidRead : Nat := 1380467021 -- MAHR
 
-/-- Syscalls in the ABI: 236; claimed by the table: 236. -/
-def abiCount : Nat := 236
-def claimedCount : Nat := 236
+/-- Syscalls in the ABI: 237; claimed by the table: 237. -/
+def abiCount : Nat := 237
+def claimedCount : Nat := 237
 
 end Formal.Data

@@ -4,6 +4,7 @@
 //! record that does not fit is refused whole and counted, and the reader
 //! sees the gap in the sequence; a buffer too small leaves the record.
 
+use crate::apple::hid_record::record;
 use crate::apple::hid_relay::*;
 
 #[test]
@@ -11,12 +12,11 @@ fn records_come_out_whole_and_in_order() {
     let mut r = Relay::default();
     assert!(r.push(KIND_DESCRIPTOR, 2, &[0x05, 0x01, 0x09, 0x06]));
     assert!(r.push(KIND_REPORT, 2, &[1, 0, 4, 0, 0, 0, 0, 0]));
-    let mut out = [0u8; 64];
-    let n = r.pop(&mut out).unwrap();
-    assert_eq!(record(&out[..n]), Some((KIND_DESCRIPTOR, 2, 0, &[0x05, 0x01, 0x09, 0x06][..])));
-    let n = r.pop(&mut out).unwrap();
-    assert_eq!(record(&out[..n]).map(|r| (r.0, r.2, r.3.len())), Some((KIND_REPORT, 1, 8)));
-    assert_eq!(r.pop(&mut out), None);
+    let out = r.take(64).unwrap();
+    assert_eq!(record(&out), Some((KIND_DESCRIPTOR, 2, 0, &[0x05, 0x01, 0x09, 0x06][..])));
+    let out = r.take(64).unwrap();
+    assert_eq!(record(&out).map(|r| (r.0, r.2, r.3.len())), Some((KIND_REPORT, 1, 8)));
+    assert_eq!(r.take(64), Err(TakeError::Empty));
 }
 
 #[test]
@@ -29,13 +29,13 @@ fn a_record_that_does_not_fit_is_refused_whole_and_leaves_a_gap() {
     assert!(!r.push(9, 3, &[1]), "no such kind");
     assert!(r.push(KIND_REPORT, 3, &[1, 2]));
     assert_eq!(r.refused, 3);
-    let mut small = [0u8; 16];
-    assert_eq!(r.pop(&mut small), None, "a buffer too small leaves it");
-    let mut out = vec![0u8; HDR + BYTES_MAX];
-    let n = r.pop(&mut out).unwrap();
-    assert_eq!(record(&out[..n]).unwrap().3, &big[..]);
-    let n = r.pop(&mut out).unwrap();
-    assert_eq!(record(&out[..n]).map(|r| r.2), Some(4), "the sequence shows three refused");
+    for room in [0, 16, HDR + BYTES_MAX - 1] {
+        assert_eq!(r.take(room), Err(TakeError::TooSmall), "room of {room} leaves it");
+    }
+    let out = r.take(HDR + BYTES_MAX).unwrap();
+    assert_eq!(record(&out).unwrap().3, &big[..]);
+    let out = r.take(HDR + 2).unwrap();
+    assert_eq!(record(&out).map(|r| r.2), Some(4), "the sequence shows three refused");
 }
 
 #[test]

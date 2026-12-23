@@ -46,7 +46,7 @@ flowchart LR
 
 A driver decodes what its device sends and posts each key, motion, wheel or
 button event to the kernel input ring with `MkInputEventPost`
-([`src/syscall/contract/cap_table/mk_surface.rs:40`](../../../src/syscall/contract/cap_table/mk_surface.rs#L40 "MkInputEventPost")). The kernel admits that call
+([`src/syscall/contract/cap_table/mk_surface.rs:43`](../../../src/syscall/contract/cap_table/mk_surface.rs#L43 "MkInputEventPost")). The kernel admits that call
 only from a capsule holding the `InputSource`
 [capability](../../overview/glossary-boot-root-record.md#capability) (`can_input_source`,
 [`src/capabilities/token/types/authority_broker.rs:60-63`](../../../src/capabilities/token/types/authority_broker.rs#L60-L63 "can_input_source")). Draining the ring, or

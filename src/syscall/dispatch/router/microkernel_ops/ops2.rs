@@ -52,6 +52,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkDeviceRelease
             | MkBootFramebuffer
             | MkConsentBand
+            | MkAppleHidRead
             | MkMmioMap
             | MkMmioUnmap
             | MkIrqBind

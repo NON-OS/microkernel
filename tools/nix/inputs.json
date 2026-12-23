@@ -1737,6 +1737,7 @@
   "include": [
    ".cargo",
    "src/arch/aarch64",
+   "src/arch/apple_hid.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_query.rs",
@@ -1745,6 +1746,8 @@
    "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
    "src/hardware/broker",
    "src/kernel_core/init/framebuffer/packing.rs",
+   "src/syscall/microkernel/apple_hid_read.rs",
+   "src/syscall/microkernel/errnos.rs",
    "userland/apple_proofs"
   ],
   "md": [],

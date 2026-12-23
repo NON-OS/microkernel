@@ -63,4 +63,11 @@ theorem row_MkBootFacts (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkAppleHidRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAppleHidRead l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAppleHidRead)) := by
+  have e : Formal.lookupReq (tag .MkAppleHidRead) = some ((.has 21) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 end NonosExtraction.CapTable

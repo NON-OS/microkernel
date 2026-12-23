@@ -49,13 +49,13 @@ reports to the HID capsule, which decodes them with the same keyboard and
 touchpad decoders it uses for USB and posts key and pointer events to the
 the input ring of kernel as it does today.
 
-The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L42 "Relay"): one producer, one reader, 128 KiB
-([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L37 "CAPACITY")). A record is the kind (1 descriptor, 2 report), the
+The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L49 "Relay"): one producer, one reader, 128 KiB
+([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L36 "CAPACITY")). A record is the kind (1 descriptor, 2 report), the
 interface, the length le16, a sequence le32, then the bytes
-([`hid_relay.rs:24`](../../src/arch/aarch64/apple/hid_relay.rs#L24 "record")). A record that does not fit what is
+([`hid_record.rs:17`](../../src/arch/aarch64/apple/hid_record.rs#L17 "record")). A record that does not fit what is
 free is refused whole and counted, never cut short and never written over
 one unread; the sequence counts every record offered, so the reader sees
-the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L57 "push")).
+the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L64 "push")).
 
 [`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L45 "Running") holds MTP once it is up. Each poll serves
 its RTKit session and runs the HID transport; every interface

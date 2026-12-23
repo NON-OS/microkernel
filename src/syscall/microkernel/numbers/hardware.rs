@@ -41,6 +41,8 @@ pub const SYS_DEVICE_CLAIM: u64 = tag4(b"MDCL");
 pub const SYS_DEVICE_RELEASE: u64 = tag4(b"MDRL");
 pub const SYS_BOOT_FRAMEBUFFER: u64 = tag4(b"MBFB");
 pub const SYS_CONSENT_BAND: u64 = tag4(b"MCBD");
+/// One HID record of an Apple silicon machine; needs InputSource and the endpoint of the driver.
+pub const SYS_APPLE_HID_READ: u64 = tag4(b"MAHR");
 pub const SYS_MMIO_MAP: u64 = tag4(b"MMMP");
 pub const SYS_MMIO_UNMAP: u64 = tag4(b"MMUM");
 pub const SYS_IRQ_BIND: u64 = tag4(b"MIRB");

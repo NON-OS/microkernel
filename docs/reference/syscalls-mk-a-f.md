@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-88 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
+89 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `abi/syscalls.toml` and `src/syscall/abi/registry/`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -17,6 +17,7 @@ Part of the [generated reference](README.md).
 | `MAFP` | `0x5046414D` | `MkAcpiFirstPass` | `AcpiOwner` | none | `i64` |
 | `MAHE` | `0x4548414D` | `MkAcpiHwError` | `AcpiOwner` | `severity: u64` in | `i64` |
 | `MAHO` | `0x4F48414D` | `MkAcpiHolds` | `AcpiOwner` | `mode: u64` in, `pid: u64` in, `segment: u64` in, `bus_devfn: u64` in | `i64` |
+| `MAHR` | `0x5248414D` | `MkAppleHidRead` | `InputSource` | `out: u8*` out, `out_len: usize` in | `i64` |
 | `MAIN` | `0x4E49414D` | `MkAppInstall` | `AppInstall` | `listing_ptr: u64` in, `listing_len: u64` in, `release_ptr: u64` in, `release_len: u64` in | `i64` |
 | `MAIS` | `0x5349414D` | `MkAppInstallStatus` | any of `AppInstall`, `LocalSign` | `listing_ptr: u64` in, `listing_len: u64` in, `op: u64` in, `buf_ptr: u8*` inout, `buf_len: u64` in | `i64` |
 | `MALD` | `0x444C414D` | `MkAcpiLoaded` | `AcpiOwner` | `table: u8*` in, `len: u64` in | `i64` |

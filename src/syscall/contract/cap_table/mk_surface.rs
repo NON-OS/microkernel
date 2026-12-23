@@ -35,8 +35,11 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         /*
          * The raw input ring carries every keystroke: an input driver posts
          * under InputSource, input_router alone drains and waits under
-         * InputConsumer, and neither Irq nor Admin stands in.
+         * InputConsumer, and neither Irq nor Admin stands in. The records of
+         * an Apple keyboard go to its driver alone: the handler asks for the
+         * owner of its endpoint (microkernel/apple_hid_read.rs).
          */
+        SyscallNumber::MkAppleHidRead => caps.can_input_source(),
         SyscallNumber::MkInputEventPost => caps.can_input_source(),
         SyscallNumber::MkInputEventDrain => caps.can_input_consumer(),
         SyscallNumber::MkInputEventWait => caps.can_input_consumer(),

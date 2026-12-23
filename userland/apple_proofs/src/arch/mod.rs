@@ -2,6 +2,8 @@
 //! The line API, the AIC lines and the handler table of the kernel, unmodified,
 //! over the stand-ins of `irq_bench` for the registers and the CPU number.
 
+pub use crate::apple::hid_take::{open as apple_hid_open, take as apple_hid_take};
+
 #[path = "../../../../src/arch/aarch64"]
 pub mod aarch64 {
     pub use crate::apple;

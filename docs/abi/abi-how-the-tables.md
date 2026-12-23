@@ -25,8 +25,8 @@ python3 scripts/check_syscall_args.py
 python3 scripts/check_caps_abi.py
 ```
 
-Run on 2026-12-21, all four exited 0: 312 published entries and 0 problems,
-234 published syscalls reaching a handler, 172 calls checked against their
+Run on 2026-12-23, all four exited 0: 313 published entries and 0 problems,
+235 published syscalls reaching a handler, 173 calls checked against their
 dispatch arm (62 dispatched another way) with 0 problems, and 52 published
 capability bits that agree with the kernel.
 

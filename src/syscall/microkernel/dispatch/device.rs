@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Device syscall routing: device list, claim and release, and the boot
-//! framebuffer query, mapped to their handlers.
+//! Device syscall routing: device list, claim and release, the boot
+//! framebuffer query and the Apple HID read, mapped to their handlers.
 
 use super::args::Args;
+use crate::syscall::microkernel::apple_hid_read::sys_apple_hid_read;
 use crate::syscall::microkernel::boot_framebuffer::sys_boot_framebuffer;
 use crate::syscall::microkernel::device::{sys_device_claim, sys_device_list, sys_device_release};
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
@@ -34,6 +35,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DEVICE_CLAIM => sys_device_claim(a.a0),
         SYS_DEVICE_RELEASE => sys_device_release(a.a0),
         SYS_BOOT_FRAMEBUFFER => sys_boot_framebuffer(a.a0, a.a1, a.a2),
+        SYS_APPLE_HID_READ => sys_apple_hid_read(a.a0, a.a1),
         SYS_CONSENT_BAND => sys_consent_band(a.a0, a.a1, a.a2, a.a3, a.a4),
         _ => return None,
     })

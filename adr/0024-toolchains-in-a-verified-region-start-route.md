@@ -24,7 +24,7 @@ tool and calls `mk_toolchain_start` of `toolchain_start.rs` in
 T4 ([`defs_last.rs:75`](../src/syscall/numbers/defs_last.rs#L75 "MkToolchainRead")),
 in `src/syscall/microkernel/toolchain_start/`. Its gate in the cap table is
 `caps.can_ipc()`, as for `MkToolRun`
-([`mk_surface.rs:55`](../src/syscall/contract/cap_table/mk_surface.rs#L55 "can_ipc")),
+([`mk_surface.rs:58`](../src/syscall/contract/cap_table/mk_surface.rs#L58 "can_ipc")),
 so a chain run holding only the caps of the ceiling reaches the handler,
 which asks the rest. `ToolchainStartRequest` holds seven pointers and seven
 lengths, `name`, `cert`, `manifest`, `trailer`, `args`, `env`, `root`, then
