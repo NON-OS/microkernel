@@ -24,19 +24,21 @@ use super::types::{TouchActions, TouchGesture};
 
 impl TouchGesture {
     /// The first report with several fingers down. A first finger already
-    /// down counts its reports and its travel against the tap.
+    /// down counts its reports and its travel against the tap, and a held
+    /// clickpad press rules the tap out.
     pub(super) fn two_begin(&mut self, x_max: u32) {
         let first_tap = self.tap_ok
             && self.tip_frames <= TAP_MAX_FRAMES
             && self.tap_travel < i64::from(x_max) / TAP_TRAVEL_DIV;
-        self.two_ok = !self.was_tip || first_tap;
+        self.two_ok = !self.was_button && (!self.was_tip || first_tap);
         self.two_reports = if self.was_tip { self.tip_frames } else { 0 };
     }
 
     /// One report while several fingers are, or were, down.
     pub(super) fn two_report(&mut self, contacts: u32, button: bool, scrolled: bool) {
         self.two_reports = self.two_reports.saturating_add(1);
-        if contacts > 2 || button || scrolled || self.two_reports > TWO_TAP_MAX_REPORTS {
+        let pressed = button || self.was_button;
+        if contacts > 2 || pressed || scrolled || self.two_reports > TWO_TAP_MAX_REPORTS {
             self.two_ok = false;
         }
     }

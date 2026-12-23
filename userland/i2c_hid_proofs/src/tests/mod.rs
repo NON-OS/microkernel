@@ -35,6 +35,7 @@ mod frames;
 mod fuzz_tests;
 mod gate_open_tests;
 mod gate_tests;
+mod gesture_held_tests;
 mod gesture_multi_tests;
 mod gesture_tests;
 mod gesture_two_tap_tests;
