@@ -17,6 +17,7 @@
 //! The census looked at on the tick of the init, once a second, and said when
 //! `when::say_now` says so.
 
+use super::cpu_line::cpu_line;
 use super::rule::{census, Census, Tally};
 use super::rule_render::{render, render_summary};
 use super::rule_words::reasons;
@@ -67,6 +68,9 @@ pub fn text() -> alloc::vec::Vec<u8> {
         render(r, why, &mut |b| v.extend_from_slice(b));
         v.push(b'\n');
     }
+    let (listed, planned, online) = cpus();
+    cpu_line(listed, planned, online, &mut |b| v.extend_from_slice(b));
+    v.push(b'\n');
     render_summary(&Tally::of(&c.rows), &mut |b| v.extend_from_slice(b));
     v.push(b'\n');
     v
@@ -81,9 +85,26 @@ fn say((c, why): &Said, after_ms: u64) {
         });
         l.end();
     }
+    let (listed, planned, online) = cpus();
+    let mut l = Line::new();
+    cpu_line(listed, planned, online, &mut |b| {
+        l.str(b);
+    });
+    l.end();
     let mut l = Line::new();
     render_summary(&Tally::of(&c.rows), &mut |b| {
         l.str(b);
     });
     l.end();
+}
+
+/// Whether the firmware lists its processors, the CPUs the kernel set out to
+/// run and those running. Only the MADT lists them on x86; elsewhere the
+/// device tree always does.
+fn cpus() -> (bool, usize, usize) {
+    #[cfg(target_arch = "x86_64")]
+    let listed = !crate::arch::x86_64::acpi::processors().is_empty();
+    #[cfg(not(target_arch = "x86_64"))]
+    let listed = true;
+    (listed, crate::smp::cpu_count(), crate::smp::cpus_online())
 }

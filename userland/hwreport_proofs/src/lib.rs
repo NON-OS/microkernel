@@ -29,6 +29,8 @@ mod capsule_tests;
 #[cfg(test)]
 mod capsule_text_tests;
 #[cfg(test)]
+mod census_cpu_tests;
+#[cfg(test)]
 mod census_tests;
 #[cfg(test)]
 mod cpu_bench_tests;

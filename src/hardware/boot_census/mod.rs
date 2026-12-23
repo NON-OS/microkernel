@@ -20,6 +20,7 @@
 //! line the boot matrix and `tools/nonos-bringup-gate` check
 //!.
 
+mod cpu_line;
 mod dma_hold;
 mod gather;
 pub mod rule;
