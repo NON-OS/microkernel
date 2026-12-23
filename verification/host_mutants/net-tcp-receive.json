@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-tcp-retransmit-head-not-trimmed",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_payload.rs",
+  "old": "    if !seq::lt(at, rcv_nxt) {\n        return (at, payload);\n    }\n",
+  "new": "    if true {\n        return (at, payload);\n    }\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-held-data-never-released",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_payload.rs",
+  "old": "        take_reassembled(e);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reassembled-one-block",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_payload.rs",
+  "old": "    for piece in more.chunks(MSS) {\n",
+  "new": "    for piece in more.chunks(usize::MAX) {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reassembled-overflow-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_payload.rs",
+  "old": "    if taken < more.len() {\n        e.reasm.insert(e.tcb.recv.nxt, more[taken..].to_vec());\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-receive-queue-unbounded",
+  "file": "userland/capsule_net_tcp/src/state/entry/push_rx.rs",
+  "old": "        if self.rx.len() >= RX_DEPTH {\n            return false;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
