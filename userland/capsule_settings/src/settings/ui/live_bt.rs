@@ -21,7 +21,7 @@ use crate::bluetooth::panel::{controller, scanning, status, Reach};
 use crate::settings::schema::rows::{BtLive, Tone};
 use crate::settings::state::State;
 
-use super::live_bt_pair::{asked, pairing};
+use super::live_bt_pair::{asked, last_failed, pairing};
 use super::valbuf::ValBuf;
 
 pub fn bt(b: &mut ValBuf, state: &State, which: BtLive) -> Tone {
@@ -32,6 +32,7 @@ pub fn bt(b: &mut ValBuf, state: &State, which: BtLive) -> Tone {
         BtLive::Scanning => scanning(p),
         BtLive::Window => return pairing(b, p),
         BtLive::Asked => return asked(b, p),
+        BtLive::Failed => return last_failed(b, p),
     };
     b.push_str(words);
     tone

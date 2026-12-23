@@ -55,6 +55,13 @@ impl Panel {
         true
     }
 
+    /// FAILED: why the last pairing failed, or that none did.
+    pub fn took_failed(&mut self, data: &[u8]) -> bool {
+        let Some(failed) = nonos_bt_proto::Failed::read(data) else { return false };
+        self.failed = failed;
+        true
+    }
+
     /// A new question wipes digits typed for the last one: they were for a
     /// pairing that has ended.
     pub fn took_asked(&mut self, data: &[u8]) -> bool {

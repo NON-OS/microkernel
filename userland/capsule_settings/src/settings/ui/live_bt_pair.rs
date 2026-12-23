@@ -19,7 +19,7 @@
 use nonos_bt_proto::{Asked, Link};
 use nonos_libc::mk_uptime_ms;
 
-use crate::bluetooth::panel::{window, Panel, Reach, DIGITS};
+use crate::bluetooth::panel::{failed_by, failed_words, window, Panel, Reach, DIGITS};
 use crate::settings::schema::rows::Tone;
 
 use super::valbuf::ValBuf;
@@ -65,4 +65,24 @@ fn six(b: &mut ValBuf, before: &str, n: u32, after: &str) {
     b.push_str(before);
     (0..6).rev().for_each(|i| b.push(b'0' + (n / 10u32.pow(i) % 10) as u8));
     b.push_str(after);
+}
+
+/// The last pairing: why it failed, until a new window opens or a pairing
+/// takes; "None failed" otherwise.
+pub(super) fn last_failed(b: &mut ValBuf, p: &Panel) -> Tone {
+    match p.failed.filter(|_| p.reach == Reach::Answered) {
+        Some(f) => {
+            b.push_str(failed_by(f.by_peer));
+            b.push_str(failed_words(f.reason));
+            Tone::Warn
+        }
+        None if p.reach == Reach::Answered => {
+            b.push_str("None failed");
+            Tone::Idle
+        }
+        None => {
+            b.push_str("--");
+            Tone::Idle
+        }
+    }
 }

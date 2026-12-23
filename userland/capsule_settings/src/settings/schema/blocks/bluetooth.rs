@@ -34,6 +34,7 @@ pub const BLUETOOTH: &[Block] = &[
         rows: &[
             Row::Live("Pairing", Live::Bt(BtLive::Window)),
             Row::Live("Asks", Live::Bt(BtLive::Asked)),
+            Row::Live("Last pairing", Live::Bt(BtLive::Failed)),
         ],
     },
     Block {

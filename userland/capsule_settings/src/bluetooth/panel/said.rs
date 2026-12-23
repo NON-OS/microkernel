@@ -80,3 +80,29 @@ pub fn scanning(p: &Panel) -> (&'static str, Tone) {
         _ => ("--", Tone::Idle),
     }
 }
+
+/// Why a pairing failed, in words a person can act on, by the Pairing
+/// Failed reason (Vol 3, Part H, 3.5.5). A reason with nothing to act on
+/// reads as the pairing having stopped.
+pub fn failed_words(reason: u8) -> &'static str {
+    match reason {
+        0x01 => "the passkey was not typed",
+        0x02 | 0x03 => "it needs security this host lacks",
+        0x04 => "the digits did not match",
+        0x05 => "the device does not pair",
+        0x06 => "its key is too short",
+        0x09 => "too many tries; wait, then retry",
+        0x0b => "the keys did not match",
+        0x0c => "the numbers did not match",
+        _ => "the pairing stopped",
+    }
+}
+
+/// The start of the line: who stopped it.
+pub fn failed_by(by_peer: bool) -> &'static str {
+    if by_peer {
+        "The device refused: "
+    } else {
+        "Failed: "
+    }
+}
