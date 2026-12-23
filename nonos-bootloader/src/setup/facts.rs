@@ -43,7 +43,8 @@ pub fn why(f: Fact) -> &'static [u8] {
         Fact::SelfAttestation => b"Fixed by the seal",
         Fact::RollbackFloor => b"Raised only by a release",
         Fact::ReleaseKeys => b"Built into the loader",
-        Fact::SecureBoot | Fact::Tpm | Fact::HardwareRng => b"Found on this machine",
+        Fact::SecureBoot => b"Set in the firmware",
+        Fact::Tpm | Fact::HardwareRng => b"Found on this machine",
         Fact::Signature | Fact::KernelProof | Fact::KernelRoot => b"Checked on this boot",
         Fact::SavedSettings => b"Read on this boot",
     }

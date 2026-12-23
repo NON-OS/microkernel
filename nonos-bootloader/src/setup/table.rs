@@ -207,9 +207,9 @@ const BOOT: &[Line] = &[
     choice(
         rec::ENTRY,
         "boot.entry",
-        b"Default entry",
+        b"Starts by itself",
         &[b"Standard", b"Safe Mode", b"Air-Gapped", b"Recovery"],
-        b"What starts when no key is pressed.",
+        b"The menu entry that starts when no key is pressed.",
     ),
     choice(
         rec::START,
@@ -235,7 +235,12 @@ const DIAGNOSTICS: &[Line] = &[
         ON_OFF,
         b"Off: the kernel writes to the serial port only when it stops on an error.",
     ),
-    fact(Fact::SecureBoot, "diagnostics.secure_boot", b"Secure Boot", b"Set in the firmware."),
+    fact(
+        Fact::SecureBoot,
+        "diagnostics.secure_boot",
+        b"Secure Boot",
+        b"Whether the firmware starts only signed loaders.",
+    ),
     fact(
         Fact::Tpm,
         "diagnostics.tpm",
