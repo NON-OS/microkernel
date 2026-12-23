@@ -24,3 +24,5 @@ mod tcp_send;
 mod tcp_status;
 pub mod udp;
 pub mod watch;
+
+pub use envelope::Failed;

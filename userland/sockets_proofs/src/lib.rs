@@ -53,6 +53,8 @@ pub mod tunnel_rules;
 pub mod socket_client;
 
 #[cfg(test)]
+mod bind_route_tests;
+#[cfg(test)]
 mod bind_stream_tests;
 #[cfg(test)]
 mod bind_tests;

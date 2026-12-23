@@ -24,6 +24,16 @@ fails or eight seconds pass. it is long lived and holds the one endpoint open.
   network (`Field::NetworkRoute` in the policy store) is Direct; a store that
   does not answer is not Direct (`direct_chosen`,
   [`src/server/handlers/connect/handle_host.rs`](../src/server/handlers/connect/handle_host.rs)).
+- a datagram `OP_BIND` that net.udp refuses because the chosen network is
+  not Direct (net.core answers `E_REFUSED`,
+  [`../capsule_net_core/src/server/handlers/udp/dispatch.rs:34`](../../capsule_net_core/src/server/handlers/udp/dispatch.rs#L34 "clear_send_allowed"))
+  is answered `E_ROUTE_REFUSED`, the code 15 of `E_NAME_REFUSED`, EACCES
+  to every runtime
+  ([`src/protocol/errno.rs:41`](../src/protocol/errno.rs#L41 "E_ROUTE_REFUSED"),
+  [`src/server/handlers/bind.rs:85`](../src/server/handlers/bind.rs#L85 "datagram_try")),
+  and a bind to port 0 stops at that first refusal
+  ([`src/server/handlers/ephemeral.rs:64`](../src/server/handlers/ephemeral.rs#L64 "Refused")).
+  A net.udp that does not answer stays `E_NO_TRANSPORT`.
 - a client that ended without closing its sockets has them freed, releasing
   their transports through the close handler `release`.
 - a malformed frame is answered rather than dropped.

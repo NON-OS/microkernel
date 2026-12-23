@@ -30,3 +30,5 @@ pub mod tcp_status;
 pub mod udp;
 #[path = "../../capsule_net_sockets/src/clients/watch.rs"]
 pub mod watch;
+
+pub use envelope::Failed;

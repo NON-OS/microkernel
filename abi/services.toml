@@ -289,12 +289,18 @@ NOT_BOUND = { code = 10, errno = "EINVAL" }
 NOT_CONNECTED = { code = 12, errno = "ENOTCONN" }
 ALREADY_BOUND = { code = 13, errno = "EINVAL" }
 BAD_ADDR = { code = 14, errno = "EADDRNOTAVAIL" }
-NAME_REFUSED = { code = 15, errno = "EACCES" }
+NAME_REFUSED = { code = 15, errno = "EACCES" }   # also a datagram BIND off Direct (below)
 NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a connect by name)
 BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller process
 RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing queued yet
 CONN_REFUSED = { code = 19, errno = "ECONNREFUSED" }   # a loopback connect no listener takes
 # 11 is unassigned. An unknown code is EPROTO, never retried.
+#
+# A datagram BIND that net.udp refuses because the chosen network is not
+# Direct (a bound port takes datagrams in the clear) is NAME_REFUSED too,
+# EACCES, and ends a search for a free port at once (capsule_net_sockets
+# server/handlers/bind.rs, E_ROUTE_REFUSED). It is never NO_TRANSPORT,
+# which a BIND reports as EADDRINUSE.
 #
 # NO_TRANSPORT on CONNECT is ENOTCONN, not ECONNREFUSED: the connect path
 # (capsule_net_sockets connect/pending/settle.rs) reports a refusal, a reset,

@@ -34,20 +34,36 @@ pub fn candidate(start: u16, i: u16) -> u16 {
     FIRST + ((u32::from(start) + u32::from(i)) % u32::from(SPAN)) as u16
 }
 
+/// What one try at a port came to.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Try {
+    Taken,
+    /// Held, or refused in a way another port may not be.
+    PassedOver,
+    /// Refused in a way every port is, with this status: trying on would
+    /// ask net.core again for nothing and hide why.
+    Refused(u16),
+}
+
 /// The first port `try_bind` takes, of at most `TRIES` from where the last
-/// search stopped; None when every one was refused.
-pub fn pick(mut try_bind: impl FnMut(u16) -> bool) -> Option<u16> {
+/// search stopped; Ok(None) when every one was passed over, Err at the
+/// first refusal that holds for any port.
+pub fn pick(mut try_bind: impl FnMut(u16) -> Try) -> Result<Option<u16>, u16> {
     let start = NEXT.load(Ordering::Relaxed) % SPAN;
     for i in 0..TRIES {
         let port = candidate(start, i);
-        if try_bind(port) {
-            NEXT.store(
-                ((u32::from(start) + u32::from(i) + 1) % u32::from(SPAN)) as u16,
-                Ordering::Relaxed,
-            );
-            return Some(port);
+        match try_bind(port) {
+            Try::Taken => {
+                NEXT.store(
+                    ((u32::from(start) + u32::from(i) + 1) % u32::from(SPAN)) as u16,
+                    Ordering::Relaxed,
+                );
+                return Ok(Some(port));
+            }
+            Try::PassedOver => {}
+            Try::Refused(status) => return Err(status),
         }
     }
     NEXT.store(((u32::from(start) + u32::from(TRIES)) % u32::from(SPAN)) as u16, Ordering::Relaxed);
-    None
+    Ok(None)
 }

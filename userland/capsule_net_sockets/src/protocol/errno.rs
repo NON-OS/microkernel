@@ -33,6 +33,12 @@ pub const E_BAD_ADDR: u16 = 14;
 /// A connect by name on a mixnet socket. Its frames carry an address, not a
 /// name, and resolving the name here would send it to net.dns in the clear.
 pub const E_NAME_REFUSED: u16 = 15;
+/// A datagram BIND net.udp refused because the chosen network is not
+/// Direct: a bound port takes datagrams in from anyone, in the clear. The
+/// code of E_NAME_REFUSED, as both are the chosen network refusing traffic
+/// in the clear, EACCES to every runtime; never NO_TRANSPORT, which a BIND
+/// reports as a port in use.
+pub const E_ROUTE_REFUSED: u16 = E_NAME_REFUSED;
 /// A connect by name whose lookup net.dns could not make: it did not answer,
 /// or it said no upstream server answered it. Not a name that has no
 /// address (that is E_BAD_ADDR): no DNS server is reachable, so every name
