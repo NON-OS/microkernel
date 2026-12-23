@@ -70,7 +70,7 @@ impl Store {
             }
             add(&mut kids, rest, f.is_dir, after);
         }
-        for name in self.links.keys() {
+        for name in self.shown_links(dir) {
             if let Some(rest) = name.strip_prefix(base).and_then(|r| r.strip_prefix('/')) {
                 add(&mut kids, rest, false, after);
             }

@@ -117,11 +117,13 @@ unrooted caller still makes no link in a tool tree.
 
 ## Listings
 
-A listing walks the links with no filter today
-([`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "links"),
-[`children.rs:73`](../userland/capsule_vfs/src/store/fdtable/children.rs#L73 "links")),
-harmless while no link stands in a hidden tree. `shown_links(within)`
-applies the rule of `shown` to links: a link in a hidden tree is listed
+A listing walked the links with no filter, harmless while no link stood
+in a hidden tree. Both listings now walk `shown_links(within)`
+([`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "shown_links"),
+[`children.rs:73`](../userland/capsule_vfs/src/store/fdtable/children.rs#L73 "shown_links")),
+which applies the rule of `shown` to links
+([`shown.rs:47`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L47 "shown_links")):
+a link in a hidden tree is listed
 only by a walk that starts inside that tree. A listing of `/tmp` or `/`
 shows no name below a tool tree, so no run, boot word or name a child
 chose leaves the run that way.

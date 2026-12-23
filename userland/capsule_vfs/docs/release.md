@@ -14,7 +14,7 @@ name carries a `u8` length prefix, so a name normalized to 256 bytes
 a list reply is a run of such records, a `/` after a directory. With
 `LIST_LINKS` in its flags byte, alone or with `LIST_CHILDREN`, each link the
 caller made ends in a NUL that the length counts
-([`src/store/fdtable/shown.rs:45`](../src/store/fdtable/shown.rs#L45 "mark"));
+([`src/store/fdtable/shown.rs:55`](../src/store/fdtable/shown.rs#L55 "mark"));
 to any other caller a link stays a plain name, as only its maker follows it,
 and a name holding NUL is left out, so the NUL is only ever the mark. The
 flag is asked for, and an unknown bit is `EINVAL`
