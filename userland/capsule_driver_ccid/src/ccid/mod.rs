@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The CCID class: the reader and its class descriptor, the bulk messages
+//! and their replies, the ATR, slot changes, and one exchange with a card.
+
 mod atr;
 mod class_desc;
 mod exchange;
