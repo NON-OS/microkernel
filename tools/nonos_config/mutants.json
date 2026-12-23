@@ -13,27 +13,27 @@
  },
  {
   "name": "smp-unbounded",
-  "file": "tools/nonos_config/choice.py",
-  "old": "1 <= int(choice.smp) <= MAX_CPUS",
-  "new": "1 <= int(choice.smp)"
+  "file": "tools/nonos_config/boots.py",
+  "old": "self.least <= int(value) <= self.most",
+  "new": "self.least <= int(value)"
  },
  {
   "name": "smp-zero",
-  "file": "tools/nonos_config/choice.py",
-  "old": "1 <= int(choice.smp) <= MAX_CPUS",
-  "new": "int(choice.smp) <= MAX_CPUS"
+  "file": "tools/nonos_config/boots.py",
+  "old": "self.least <= int(value) <= self.most",
+  "new": "int(value) <= self.most"
  },
  {
   "name": "iommu-any",
-  "file": "tools/nonos_config/choice.py",
-  "old": "    if choice.iommu not in IOMMUS:",
-  "new": "    if False:"
+  "file": "tools/nonos_config/boots.py",
+  "old": "            return value in self.values",
+  "new": "            return True"
  },
  {
-  "name": "gpu-any",
-  "file": "tools/nonos_config/choice.py",
-  "old": "    if choice.gpu not in GPUS:",
-  "new": "    if False:"
+  "name": "form-any",
+  "file": "tools/nonos_config/boots.py",
+  "old": "return bool(self.form.match(value))",
+  "new": "return True"
  },
  {
   "name": "unknown-component",
@@ -322,5 +322,41 @@
   "file": "tools/nonos_config/jobs.py",
   "old": "    if not any(cat.metas[s].reach",
   "new": "    if False and not any(cat.metas[s].reach"
+ },
+ {
+  "name": "drive-path-any",
+  "file": "tools/nonos_config/boots.py",
+  "old": "[A-Za-z0-9._/~+-]+\\Z",
+  "new": "[A-Za-z0-9._/~+-]+"
+ },
+ {
+  "name": "number-untidy",
+  "file": "tools/nonos_config/boots.py",
+  "old": "str(int(v)) for",
+  "new": "v for"
+ },
+ {
+  "name": "missing-iommu-is-intel",
+  "file": "tools/nonos_config/boots.py",
+  "old": "(\"off\", \"intel\", \"amd\"), absent=\"off\")",
+  "new": "(\"off\", \"intel\", \"amd\"), absent=\"intel\")"
+ },
+ {
+  "name": "wrong-disk-unsaid",
+  "file": "tools/nonos_config/jobs.py",
+  "old": "(True, \"disk\", DISKS",
+  "new": "(False, \"disk\", DISKS"
+ },
+ {
+  "name": "net-off-complains",
+  "file": "tools/nonos_config/jobs.py",
+  "old": "(choice.net != \"off\", \"nic\"",
+  "new": "(True, \"nic\""
+ },
+ {
+  "name": "blank-unsaid",
+  "file": "tools/nonos_config/jobs.py",
+  "old": "(choice.blank, \"disk\"",
+  "new": "(False, \"disk\""
  }
 ]

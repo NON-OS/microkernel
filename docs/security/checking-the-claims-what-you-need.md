@@ -7,7 +7,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 You need a checkout of this commit and `python3`. The tools that read only the
 source tree need nothing else. Outside the flake shell, a `make nonos-mk-*`
 target runs itself again inside `nix develop` when `NONOS_IN_FLAKE` is unset
-([`Makefile:140-145`](../../Makefile#L140-L145 "NONOS_IN_FLAKE")). A tool that needs a built kernel, a QEMU boot or the
+([`Makefile:172-177`](../../Makefile#L172-L177 "NONOS_IN_FLAKE")). A tool that needs a built kernel, a QEMU boot or the
 [trust set](../overview/glossary-stark-proof.md#trust-set) says so below.
 
 | Claim | Tool | Who runs it | On 2026-12-20 |

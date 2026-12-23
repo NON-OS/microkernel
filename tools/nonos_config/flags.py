@@ -4,9 +4,10 @@
 """A choice as the shortest command that makes it: the closest seed, what is
 added to it and removed, and every value that is not the default."""
 
+from . import boots
 from .choice import Choice, of_seed
 
-FIELDS = (("rollback", "--rollback"), ("smp", "--boot-smp"), ("iommu", "--boot-iommu"), ("gpu", "--boot-gpu"))
+FIELDS = (("rollback", "--rollback"), *((f.name, f.flag) for f in boots.FIELDS))
 
 
 def words(choice, cat):

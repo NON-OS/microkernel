@@ -19,7 +19,7 @@
 
                                                                                            Components     5 of 17
                                                                                            CPUs           4
-                                                                                           IOMMU          off
+                                                                                           IOMMU          intel
                                                                                            Display        virtio-gpu
                                                                                            Rollback       1
 
@@ -68,7 +68,7 @@ rrrrrrrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
                                                                                            dddddddddd     . .. ..
                                                                                            dddd           .
-                                                                                           ddddd          ...
+                                                                                           ddddd          .....
                                                                                            ddddddd        ..........
                                                                                            dddddddd       .
 

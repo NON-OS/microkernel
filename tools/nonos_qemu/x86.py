@@ -41,7 +41,12 @@ def run(a, target_dir, size):
 def _run(a, target_dir, size, qmp, delayed=None):
     stick = os.path.join(target_dir, "stick.img")
     boot = stick
-    if not a.installed:
+    if a.esp:
+        for path in (a.esp, a.data_disk):
+            if not os.path.exists(path):
+                sys.exit(f"nonos-qemu: no {path}: make image packs it")
+        boot = (a.esp, a.data_disk)
+    elif not a.installed:
         source = a.image or sealed_image(a.profile)
         if a.stick:
             shutil.copyfile(source, stick)

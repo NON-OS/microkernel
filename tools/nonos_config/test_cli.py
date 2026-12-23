@@ -75,9 +75,10 @@ class Starts(Case):
 
     def test_every_value(self):
         self.run_("--seed", "minimal", "--attest", "0", "--kernel-attest", "0", "--rollback", "007", "--boot-smp", "16",
-                  "--boot-iommu", "amd", "--boot-gpu", "gop", "--dev-optin", "unconfined-dma,unremapped-interrupts")
+                  "--boot-iommu", "amd", "--boot-gpu", "gop", "--dev-optin", "unconfined-dma,unremapped-interrupts",
+                  "--boot-blank", "016", "--boot-package-drive", "p.img")
         self.assertEqual(self.choice(), Choice(CAT.mandatory, 0, 0, "7", "16", "amd", "gop",
-                                               frozenset({"unconfined-dma", "unremapped-interrupts"})))
+                                               frozenset({"unconfined-dma", "unremapped-interrupts"}), blank="16", packages="p.img"))
 
     def test_the_file_named_in_the_environment(self):
         os.environ["NONOS_CONFIG_FILE"] = other = os.path.join(self.root, "other")
@@ -155,7 +156,9 @@ class Answers(Case):
         self.assertIn("note: browser does not work: it needs compositor and net-core", self.run_("--show")[1])
         got = json.loads(self.run_("--show", "--json")[1])
         self.assertEqual(got["config"]["components"], ["browser", "policy", "vfs"])
-        self.assertEqual(got["config"]["boot"], {"cpus": None, "iommu": "off", "display": "virtio-gpu"})
+        self.assertEqual(got["config"]["boot"], {
+            "cpus": None, "iommu": "intel", "display": "virtio-gpu", "memory": None, "tpm": "crb", "network": "nat", "capture": "off",
+            "disk": "virtio", "blank_disk_gib": None, "screen": None, "packages_drive": None, "models_drive": None})
         rows = {c["slug"]: c for c in json.loads(self.run_("--list", "--json")[1])["components"]}
         self.assertEqual((rows["browser"]["needs"], rows["vfs"]["required"], rows["driver-usb-hid"]["needs_one_of"]),
                          (["compositor", "net-core"], True, ["driver-ehci", "driver-xhci"]))

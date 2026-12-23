@@ -9,7 +9,7 @@ nix develop --command python3 tools/nonos-dev-image --profile qemu --nsh
 ```
 
 `--nsh` works in the throwaway copy under `target/dev/tree` only
-([`tools/nonos_dev_image/paths.py:28`](../../tools/nonos_dev_image/paths.py#L28 "TREE"), [`tools/nonos_dev_image/devkit.py:46-58`](../../tools/nonos_dev_image/devkit.py#L46-L58 "nsh")):
+([`tools/nonos_dev_image/paths.py:29`](../../tools/nonos_dev_image/paths.py#L29 "TREE"), [`tools/nonos_dev_image/devkit.py:46-58`](../../tools/nonos_dev_image/devkit.py#L46-L58 "nsh")):
 
 - adds `nonos-capsule-nsh-front` and `nonos-capsule-nsh-attest` to the
   copy `nonos.toml` features ([`tools/nonos_dev_image/devkit.py:29`](../../tools/nonos_dev_image/devkit.py#L29 "NSH_FEATURES"), [`tools/nonos_dev_image/features.py:39-45`](../../tools/nonos_dev_image/features.py#L39-L45 "add_features"));
@@ -50,7 +50,7 @@ nix run .#qemu -- --image target/dev/tree/target/release/qemu-dev/nonos.img \
 - `--tpm` attaches a software TPM whose state is kept from boot to boot
   (`target/qemu`), so the attestation key and the measured PCRs stay the same
   across boots. `--fresh` makes a new TPM, and the enrolment below has to be
-  made again ([`tools/nonos_qemu/tpm.py:42-46`](../../tools/nonos_qemu/tpm.py#L42-L46 "start"), [`tools/nonos_qemu/x86.py:92`](../../tools/nonos_qemu/x86.py#L92 "swtpm")).
+  made again ([`tools/nonos_qemu/tpm.py:42-46`](../../tools/nonos_qemu/tpm.py#L42-L46 "start"), [`tools/nonos_qemu/x86.py:97`](../../tools/nonos_qemu/x86.py#L97 "swtpm")).
 - `--forward 2222:2222` adds `hostfwd=tcp:127.0.0.1:2222-:2222`: the guest
   listener is reachable from this host only ([`tools/nonos_qemu/machine.py:171`](../../tools/nonos_qemu/machine.py#L171 "hostfwd")). Do not use make
   `QEMU_NET_MODE=hostfwd`: it binds every interface and already takes host

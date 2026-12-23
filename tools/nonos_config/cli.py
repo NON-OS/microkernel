@@ -24,8 +24,18 @@ CHANGE:
   --kernel-attest 0|1      capsules and its kernel, whatever these say
   --rollback N             anti-rollback index
   --boot-smp N             CPUs a boot gives the machine, 1 to 256
-  --boot-iommu off|intel|amd
+  --boot-iommu intel|amd|off   no image starts with it off, unless it
+                           carries nonos-dma-unconfined-posture
   --boot-gpu virtio-gpu|gop|bga
+  --boot-mem SIZE          memory, such as 8G or 4096M
+  --boot-tpm crb|tis|none  how the software TPM is reached
+  --boot-net nat|isolated|off  isolated reaches nothing past this machine
+  --boot-capture on|off    write each frame to target/boot-net.pcap
+  --boot-data virtio|nvme|ahci  the bus of the data disk
+  --boot-blank N           a second, empty disk of N GiB, for the installer
+  --boot-screen WxH        the screen virtio-gpu offers, such as 1280x800
+  --boot-package-drive PATH  a packages drive image, read as /pkg
+  --boot-model-drive PATH  a models drive image, for Tide
   --options A,B            exactly these kernel options, or none:
                            nonos-tool-capsules, nonos-log-tail,
                            nonos-dma-unconfined-posture, nonos-agentproof,
@@ -64,15 +74,15 @@ exit status: 0 done, or: can be built, no difference
 import os
 import sys
 
-from . import show, store
+from . import boots, show, store
 from .catalogue import read
 from .choice import Choice, faults, features, near, notes, of_seed
 from .diff import changes
 from .file import ConfigError, choice_of, read_text, render, values, write
 from .verdict import refused
 
-FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback", "--boot-smp": "smp",
-          "--boot-iommu": "iommu", "--boot-gpu": "gpu", "--dev-optin": "dev", "--options": "options", "--loader": "loader"}
+FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback",
+          "--dev-optin": "dev", "--options": "options", "--loader": "loader", **{f.flag: f.name for f in boots.FIELDS}}
 LISTS = ("--dev-optin", "--options")
 SETS = ("--seed", "--components", "--import", "--add", "--remove")
 READS = ("--show", "--check", "--diff", "--export", "--dry-run", "--print-features")
@@ -196,8 +206,7 @@ class Run:
         bad += [f for f in faults(c, self.cat) if not (f.startswith("no such component") and bad)]
         if bad:
             raise ConfigError(bad)
-        c = c.but(attest=int(c.attest), kernel_attest=int(c.kernel_attest), rollback=str(int(c.rollback)),
-                  smp=str(int(c.smp)) if c.smp else "")
+        c = boots.tidy(c.but(attest=int(c.attest), kernel_attest=int(c.kernel_attest), rollback=str(int(c.rollback))))
         if "--with-needs" in self.names:
             for slug in sorted(c.on):
                 c = c.but(on=c.on | set(self.cat.wanted(slug, c.on)))

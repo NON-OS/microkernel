@@ -133,7 +133,7 @@ class Values(Case):
         self.keys("enter enter")
         self.assertEqual(self.a.choice.smp, "", "nothing typed is the default")
         self.keys("down right down space")
-        self.assertEqual((self.a.choice.iommu, self.a.choice.gpu), ("intel", "gop"))
+        self.assertEqual((self.a.choice.iommu, self.a.choice.gpu), ("amd", "gop"))
 
     def test_security(self):
         self.app()

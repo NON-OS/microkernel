@@ -73,7 +73,7 @@ nix run .#qemu -- --image target/dev/tree/target/release/qemu-dev/nonos.img --tp
 
 Not tested in this release.
 
-The serial log lands in `target/qemu/serial.log` ([`tools/nonos_qemu/__main__.py:57-59`](../../tools/nonos_qemu/__main__.py#L57-L59 "TARGET"), `TARGET`). [Make targets](../build/make-targets.md) lists the other options of the runner, and [The seal](../build/seal.md) says what a development image is not.
+The serial log lands in `target/qemu/serial.log` ([`tools/nonos_qemu/__main__.py:60-62`](../../tools/nonos_qemu/__main__.py#L60-L62 "TARGET"), `TARGET`). [Make targets](../build/make-targets.md) lists the other options of the runner, and [The seal](../build/seal.md) says what a development image is not.
 
 ## 9. Check it
 

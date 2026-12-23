@@ -33,6 +33,11 @@ def parse(description, target_dir):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--profile", default="", help="the sealed profile to boot (default: the only one sealed)")
     ap.add_argument("--image", help="a USB image to boot instead of a sealed one; with --arch aarch64, an ESP directory")
+    ap.add_argument("--esp", metavar="DIR", help="boot the files of this EFI system partition, with --data-disk, in place of an "
+                    "image: what make image packs (make boot-image)")
+    ap.add_argument("--data-disk", metavar="IMG", help="with --esp, the data disk that carries the store")
+    ap.add_argument("--state", metavar="DIR", default=target_dir,
+                    help="where the machine keeps its TPM, its firmware variables and its disks (default %(default)s)")
     ap.add_argument("--arch", choices=["x86_64", "aarch64"], default="x86_64", help="the machine (arm.py)")
     ap.add_argument("--tpm", action="store_true", help="attach a software TPM")
     ap.add_argument("--fresh", action="store_true", help="start the data disk again from the sealed image")
@@ -113,6 +118,11 @@ def parse(description, target_dir):
                                          or not (a.headless or a.shown or a.vnc is not None)):
         ap.error("--capture-seconds needs a positive duration, x86_64, --capture, --expect, "
                  "a positive --timeout and serial output to a file")
+    if bool(a.esp) != bool(a.data_disk):
+        ap.error("--esp and --data-disk go together: the one starts the kernel, the other carries the store")
+    if a.esp and (a.image or a.profile or a.stick or a.installed or a.fresh or a.keep_machine or a.model or a.arch != "x86_64"):
+        ap.error("--esp boots what is packed there as it stands: not with --image, --profile, --stick, --installed, --fresh, "
+                 "--keep-machine, --model or --arch")
     if a.link_down and a.capture_seconds is None:
         ap.error("--link-down needs --capture-seconds: the changes are timed from the start of the capture")
     try:

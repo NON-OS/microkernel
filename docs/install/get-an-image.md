@@ -95,14 +95,14 @@ The two values must be the same. Whether a build gives the same bytes as another
 ## Where this comes from
 
 - Build and seal
-  - The receipt after every build: `build` in [`Makefile:94-98`](../../Makefile#L94-L98 "build"), and `receipt` in `tools/nonos-receipt:129-144`.
-  - The seal needs keys a build never holds: `seal` in [`Makefile:107-108`](../../Makefile#L107-L108 "seal").
+  - The receipt after every build: `build` in [`Makefile:126-130`](../../Makefile#L126-L130 "build"), and `receipt` in `tools/nonos-receipt:129-144`.
+  - The seal needs keys a build never holds: `seal` in [`Makefile:139-140`](../../Makefile#L139-L140 "seal").
   - The seal names each missing key file: `require` in [`tools/nonos_seal/keys.py:49-52`](../../tools/nonos_seal/keys.py#L49-L52 "require").
   - The output folder, named for the profile with `-dev` or `-live`: `name` in [`tools/nonos_seal/__main__.py:42`](../../tools/nonos_seal/__main__.py#L42 "tools") and [`tools/nix/config.nix:184`](../../tools/nix/config.nix#L184 "drop").
   - The ISO holds the `EFI` directory of the ESP alone: `iso` in [`tools/nonos_seal/media.py:96-111`](../../tools/nonos_seal/media.py#L96-L111 "iso").
   - The El Torito note, above `NONOS_ISO`: [`mk/30-image.mk:20-34`](../../mk/30-image.mk#L20-L34 "NONOS_ISO").
 - Choose a profile
-  - The profile table: `profiles` in [`tools/nix/config.nix:109-158`](../../tools/nix/config.nix#L109-L158 "profiles"), printed by `profiles` in [`Makefile:116-117`](../../Makefile#L116-L117 "profiles").
+  - The profile table: `profiles` in [`tools/nix/config.nix:109-158`](../../tools/nix/config.nix#L109-L158 "profiles"), printed by `profiles` in [`Makefile:148-149`](../../Makefile#L148-L149 "profiles").
 - A development image, without the signing keys
   - The twin, of the `qemu` profile unless one is named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` and `DEV_DESKTOP` in [`mk/top/dev.mk:6-17`](../../mk/top/dev.mk#L6-L17 "DEV_ATTR").
   - Path-only attestation and the development loader: `defaults` in [`tools/nix/config.nix:241-247`](../../tools/nix/config.nix#L241-L247 "defaults"), and `loaders` in [`tools/nix/config.nix:106-108`](../../tools/nix/config.nix#L106-L108 "loaders").

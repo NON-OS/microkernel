@@ -82,6 +82,9 @@ SWAPS = {
     # controller in place of virtio-blk: driver.nvme0 serves it, the disk
     # The direct reads of Tide lend to (docs/kernel/tide-direct-read.md).
     "data=nvme": ("data", "nvme,serial=NONOS-DATA"),
+    # The same disk on the SATA controller q35 has of its own: driver.ahci0.
+    # The system partition is on port 0 of it.
+    "data=ahci": ("data", "ide-hd,bus=ide.2,serial=NONOS-DATA"),
     # The install target on virtio-blk in place of NVMe, for --installed: the
     # the storage of installed system then measures virtio-blk (nonos-records).
     "target=virtio-blk": ("target", "virtio-blk-pci,serial=NONOS-TARGET"),

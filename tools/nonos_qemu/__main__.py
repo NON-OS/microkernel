@@ -42,6 +42,9 @@
   nix run .#qemu -- --headless --timeout 300 --expect '\\[BOOT-ATTEST\\].*enrolled'
                                           a boot smoke: passes when every
                                           pattern is on the serial console
+  nix run .#qemu -- --esp target/esp --data-disk target/qemu-virtio-blk.img
+                                          an image of your own, as make
+                                          boot-image starts it
   nix run .#qemu -- --arch aarch64 --image target/esp-aarch64
                                           QEMU virt with edk2, a virtio GPU at
                                           --size and virtio input (arm.py)
@@ -73,9 +76,9 @@ def args():
 def main():
     """Start the selected guest architecture and report its result."""
     a = args()
-    os.makedirs(TARGET, exist_ok=True)
+    os.makedirs(a.state, exist_ok=True)
     runner = arm if a.arch == "aarch64" else x86
-    sys.exit(runner.run(a, TARGET, screen(a)))
+    sys.exit(runner.run(a, a.state, screen(a)))
 
 
 if __name__ == "__main__":

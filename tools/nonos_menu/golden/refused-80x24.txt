@@ -8,8 +8,6 @@
     raw sockets are for lab images (src/sample.rs:1)
 
   What works   f puts it right
-  ○ It does not start in QEMU: the IOMMU is off, and this image never starts
-    without one.
   ○ A start in QEMU shows no desktop: no component drives the display
     virtio-gpu.
   ◇ Vfs does less without a disk driver: your files are gone when the machine
@@ -18,7 +16,9 @@
   Saving changes
   + net-raw
 
-
+  The same without the menu
+  tools/nonos-config --seed qemu --add net-raw --boot-smp 4
+  make image
 
 
   s save   f put it right   ↑↓ scroll   u undo   ? keys   q quit
@@ -33,8 +33,6 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrr
     ... ....... ... ... ... ...... .................
 
   tttt ttttt   k kkkk kk kkkkk
-  w ww wwww www wwwww ww wwwww www wwwww ww wwww www wwww wwwww wwwww wwwwww
-    wwwwwww wwww
   w w wwwww ww wwww wwwww ww wwwwwwww ww wwwwwwwww wwwwww www wwwwwww
     wwwwwwwwwww
   . ... .... .... ....... . .... ....... .... ..... ... .... .... ... .......
@@ -43,7 +41,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrr
   tttttt ttttttt
   a aaaaaaa
 
-
+  ttt tttt ttttttt ttt tttt
+  .................. ...... .... ..... ....... .......... .
+  .... .....
 
 
   k dddd   k ddd dd ddddd   kk dddddd   k dddd   k dddd   k dddd

@@ -10,13 +10,14 @@ import os
 import re
 import tempfile
 
+from . import boots
 from .catalogue import BASE_FEATURES
 from .choice import Choice, faults, features, near
 from .options import DEFAULT as USUAL, NAMES
 
 DEFAULT = ".nonos-config"
 KEYS = ("NONOS_PROFILE", "NONOS_CUSTOM_SLUGS", "NONOS_CUSTOM_FEATURES", "NONOS_ATTEST", "NONOS_STARK_KERNEL_ATTEST",
-        "NONOS_ROLLBACK_INDEX", "NONOS_BOOT_SMP", "NONOS_BOOT_IOMMU", "NONOS_BOOT_GPU", "NONOS_DEV_FEATURES",
+        "NONOS_ROLLBACK_INDEX", *(f.config for f in boots.FIELDS), "NONOS_DEV_FEATURES",
         "BOOTLOADER_POLICY")
 LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?::|\?)?=\s*(.*?)\s*\Z")
 DEV = "nonos-dev-"
@@ -85,14 +86,13 @@ def choice_of(cfg, cat):
     if profile == "custom" and "NONOS_CUSTOM_FEATURES" in cfg:
         options = frozenset(asked) & set(NAMES)
     c = Choice(on | cat.mandatory, cfg.get("NONOS_ATTEST") or "1", cfg.get("NONOS_STARK_KERNEL_ATTEST") or "1",
-               cfg.get("NONOS_ROLLBACK_INDEX") or "1", cfg.get("NONOS_BOOT_SMP", ""),
-               cfg.get("NONOS_BOOT_IOMMU") or "off", cfg.get("NONOS_BOOT_GPU") or "virtio-gpu",
-               frozenset(f[len(DEV):] for f in dev if f.startswith(DEV)),
-               tuple(dict.fromkeys(f for f in asked if f not in known)), options,
-               cfg.get("BOOTLOADER_POLICY") or loader or "standard-qemu")
+               cfg.get("NONOS_ROLLBACK_INDEX") or "1",
+               dev=frozenset(f[len(DEV):] for f in dev if f.startswith(DEV)),
+               extra=tuple(dict.fromkeys(f for f in asked if f not in known)), options=options,
+               loader=cfg.get("BOOTLOADER_POLICY") or loader or "standard-qemu", **boots.of_file(cfg))
     bad += faults(c, cat)
     clean = Choice(c.on & set(cat.metas))
-    for field in ("attest", "kernel_attest", "rollback", "smp", "iommu", "gpu", "dev", "extra", "options", "loader"):
+    for field in ("attest", "kernel_attest", "rollback", *boots.BY_NAME, "dev", "extra", "options", "loader"):
         with_it = clean.but(**{field: getattr(c, field)})
         if not faults(with_it, cat):
             clean = with_it
@@ -107,7 +107,7 @@ def choice_of(cfg, cat):
 def render(choice, cat):
     """The bytes of the file for `choice`, as text."""
     cells = ("custom", " ".join(sorted(choice.on)), ",".join(features(choice, cat)), str(int(choice.attest)),
-             str(int(choice.kernel_attest)), choice.rollback, choice.smp, choice.iommu, choice.gpu,
+             str(int(choice.kernel_attest)), choice.rollback, *(getattr(choice, name) for name in boots.BY_NAME),
              " ".join(DEV + o for o in sorted(choice.dev)), choice.loader)
     return HEAD + "".join(f"{k} := {v}".rstrip() + "\n" for k, v in zip(KEYS, cells))
 

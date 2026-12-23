@@ -1475,16 +1475,16 @@ nonos-mk-from-config: $(FROM_CONFIG_DEPS) nonos-mk-check-deps nonos-mk-ensure-si
 	@echo "Boot it with:  make boot-image"
 
 # Boot the image from-config just packaged, without rebuilding a different one:
-# with its serial log in a file and no screen, or WINDOW=1 in a window.
-nonos-mk-run-from-config: $(QEMU_BLK_IMG) $(QEMU_OVMF_VARS_RW)
+# with its serial log in a file and no screen, or WINDOW=1 in a window. The
+# machine is the one of every other boot (BOOT_HW in the Makefile), with a TPM
+# and a folder of its own: a higher rollback index here refuses no other image.
+OWN_MACHINE := $(TARGET_DIR)/own-machine
+nonos-mk-run-from-config: $(QEMU_BLK_IMG)
 	@test -f $(ESP_DIR)/EFI/nonos/kernel.bin || { echo "no image; run make image first"; exit 1; }
 	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
 	@echo "Booting the from-config image in QEMU ($(if $(WINDOW),quit: Ctrl+A then X,serial log: $(QEMU_SERIAL_LOG)))..."
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
-		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
-		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
-		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
-		$(if $(WINDOW),-serial mon:stdio -vga none -display $(QEMU_DISPLAY),-serial "file:$(QEMU_SERIAL_LOG)" -display none) -no-reboot
+	@$(NONOS_PYTHON) tools/nonos-qemu --esp $(ESP_DIR) --data-disk $(QEMU_BLK_IMG) --state $(OWN_MACHINE) $(BOOT_TPM) $(strip $(BOOT_HW)) \
+		$(if $(WINDOW),,--headless --serial $(QEMU_SERIAL_LOG)) $(QEMU_ARGS)
 
 .PHONY: nonos-mk-run-from-config
 
