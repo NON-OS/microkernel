@@ -1,0 +1,49 @@
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run      saved
+─────────━━━━━──────────────────────────────────────────────────────────────────
+
+  Next   Make this machine ready
+         nix: every build runs in the flake; install Nix
+         (https://nixos.org/download), open a new terminal and see docs/build…
+         enter see every target
+
+  What you can do here
+  ○ make image       not here   nix: every build runs in the flake; install N…
+  ○ make boot-image  not here   nix: every build runs in the flake; install N…
+  ○ make dev-image   not here   nix: every build runs in the flake; install N…
+  ○ make dev-boot    not here   nix: every build runs in the flake; install N…
+  ○ make check       not here   nix: every build runs in the flake; install N…
+  ◇ make usb         not yet    a sealed image: make seal takes the release k…
+
+  This machine                          Your configuration
+  ● Linux-x86_64                        Components     3 of 13
+  ○ no nix: install it (https://nixos…  CPUs           4
+  ◇ 9 GB free where the checkout is     IOMMU          off
+  ● 32 GB of memory                     Display        virtio-gpu
+  ● 16 CPUs                             Rollback       1
+  ◇ QEMU emulates the CPU of an x86_6…
+  enter see every target   tab next page   s save   ? keys   q quit
+--------------------------------------------------------------------------------
+  ttttt  bbbbb  ddddddd  dddddddddd  ddddddd  dddddddd  dddddd  ddd      ddddd
+rrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  aaaa   tttt tttt ttttttt ttttt
+         .... ..... ..... .... .. ... ...... ....... ...
+         ............................. .... . ... ........ ... ... ...........
+         kkkkk ddd ddddd dddddd
+
+  tttt ttt ttt tt tttt
+  w .... .....       www wwww   .... ..... ..... .... .. ... ...... ....... ..
+  w .... ..........  www wwww   .... ..... ..... .... .. ... ...... ....... ..
+  w .... .........   www wwww   .... ..... ..... .... .. ... ...... ....... ..
+  w .... ........    www wwww   .... ..... ..... .... .. ... ...... ....... ..
+  w .... .....       www wwww   .... ..... ..... .... .. ... ...... ....... ..
+  . .... ...         ... ...    . ...... ...... .... .... ..... ... ....... ..
+
+  tttt ttttttt                          tttt ttttttttttttt
+  a ............                        dddddddddd     . .. ..
+  w .. .... ....... .. ...............  dddd           .
+  . . .. .... ..... ... ........ ..     ddddd          ...
+  a .. .. .. ......                     ddddddd        ..........
+  a .. ....                             dddddddd       .
+  . .... ........ ... ... .. .. ......
+  kkkkk ddd ddddd dddddd   kkk dddd dddd   k dddd   k dddd   k dddd

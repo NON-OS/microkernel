@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            3 unsaved
+───────────────────────────────────━━━━━━━━━━───────────────────────────────────────────────────────────────────────────
+
+  Components   6 of 13 on                                           ● on   ○ off   ◆ required, always on   + − changed
+
+    System capsules       3/4   System capsules                                     driver-ehci   on
+  ›  USB host controllers 1/2     ○ clock              Keeps the time of day fo…    capsule_driver_ehci is the USB 2
+     USB devices          0/1   + ● lab-probe          The lab probe asks net.r…    host-controller capsule.
+     VirtIO               0/1     ◆ policy             Decides what each capsul…
+     PCI devices          0/1     ◆ vfs                File store of the deskto…    Service       driver.ehci0
+    Network stack         1/2   Drivers: USB host controllers                       Capabilities  0x18
+    Applications          1/2   + ● driver-ehci        USB 2 host-controller ca…    Feature       nonos-capsule-driver
+                                  ○ driver-xhci        USB 3 host-controller ca…                  -ehci
+                                Drivers: USB devices                                From          userland/capsule_dri
+                                  ○ driver-usb-hid     USB HID class capsule.                     ver_ehci/Capsule.mk
+                                Drivers: VirtIO                                     In profiles   none
+                                  ○ driver-virtio-net  Network card of a virtua…
+                                Drivers: PCI devices
+                                  ○ driver-nvme        Reads and writes NVMe di…
+                                Network stack
+                                  ○ net-dns            Answers names with addre…
+                                + ● net-raw            Hands out raw sockets.
+                                Applications
+                                  ○ browser            Shows web pages, and ask…
+                                  ● terminal           Terminal of the desktop.
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   space on or off   / search   f filter   [ ] group   s save   u undo   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   ddddddd   bbbbbbbbbb   ddddddd   dddddddd   dddddd   ddd                            a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttttt   d dd dd dd                                           d dd   d ddd   d ddddddddd dddddd dd   d d ddddddd
+
+    dddddd dddddddd       ddd   aaaaaa aaaaaaaa                                     ttttttttttt   aa
+  a  aaa aaaa aaaaaaaaaaa aaa     d ddddd              ddddd ddd dddd dd ddd ddd    ................... .. ... ... .
+     ddd ddddddd          ddd   k a .........          ddd ddd ddddd dddd dddddd    ............... ........
+     dddddd               ddd     d ......             ddddddd dddd dddd ddddddd
+     ddd ddddddd          ddd     d ...                dddd ddddd dd ddd ddddddd    ddddddd       ............
+    ddddddd ddddd         ddd   aaaaaaaa aaa aaaa aaaaaaaaaaa                       dddddddddddd  ....
+    dddddddddddd          ddd   KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDS   ddddddd       ....................
+                                  d ddddddddddd        ddd d ddddddddddddddd ddd                  .....
+                                aaaaaaaa aaa aaaaaaa                                dddd          ....................
+                                  d dddddddddddddd     ddd ddd ddddd dddddddd                     ...................
+                                aaaaaaaa aaaaaa                                     dd dddddddd   ....
+                                  d ddddddddddddddddd  ddddddd dddd dd d ddddddd
+                                aaaaaaaa aaa aaaaaaa
+                                  d ddddddddddd        ddddd ddd dddddd dddd ddd
+                                aaaaaaa aaaaa
+                                  d ddddddd            ddddddd ddddd dddd dddddd
+                                k a .......            ddddd ddd ddd dddddddd
+                                aaaaaaaaaaaa
+                                  d ddddddd            ddddd ddd dddddd ddd dddd
+                                  a ........           dddddddd dd ddd dddddddd
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kkkkk dd dd ddd   k dddddd   k dddddd   k k ddddd   k dddd   k dddd   k dddd   k dddd

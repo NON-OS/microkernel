@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                                saved
+─────────────────────────━━━━━━━────────────────────────────────────────────────────────────────────────────────────────
+
+  Profile   a starting point; every component can still be changed
+
+     full      11  every component a production image can carry         full   turns 8 on and 0 off
+     minimal    2  the required components alone                        Every component a production image can carry.
+   ● qemu       3  the desktop for virtual machines
+     server     2  a machine with no screen                             System        3 of 4
+     mine       ?  written in this checkout                             Drivers       5 of 5
+                                                                        Network       1 of 2
+                                                                        Applications  2 of 2: browser, terminal
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   enter start from it   w write under a name   tab next page   s save   u undo   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   bbbbbbb   dddddddddd   ddddddd   dddddddd   dddddd   ddd                                ddddd
+rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  ttttttt   d dddddddd dddddd ddddd ddddddddd ddd ddddd dd ddddddd
+
+  SASSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSS    tttt   aaaaa a aa aaa a aaa
+     .......    .  ddd dddddddd dddddddddd ddddd                        ddddd ddddddddd d dddddddddd ddddd ddd dddddd
+   a ....       .  ddd ddddddd ddd ddddddd dddddddd
+     ......     .  d ddddddd dddd dd dddddd                             dddddd        . .. .
+     ....       .  ddddddd dd dddd dddddddd                             ddddddd       . .. .
+                                                                        ddddddd       . .. .
+                                                                        dddddddddddd  . .. .. ........ ........
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kkkkk ddddd dddd dd   k ddddd ddddd d dddd   kkk dddd dddd   k dddd   k dddd   k dddd   k dddd

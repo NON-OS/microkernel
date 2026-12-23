@@ -1,0 +1,49 @@
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  3 unsaved
+─────────────────────────━━━━━━━━━━─────────────────────────────────────────────
+
+  Components   6 of 13 on
+                                                                          ↓ 11
+  System capsules
+    ○ clock              Keeps the time of day for every other capsule.
+  + ● lab-probe          The lab probe asks net.raw for raw sockets.
+    ◆ policy             Decides what each capsule may ask for.
+    ◆ vfs                File store of the desktop, the vfs_pool service.
+  Drivers: USB host controllers
+  + ● driver-ehci        USB 2 host-controller capsule.
+    ○ driver-xhci        USB 3 host-controller capsule.
+  Drivers: USB devices
+
+  driver-ehci   on
+  capsule_driver_ehci is the USB 2 host-controller capsule.
+  Service       driver.ehci0
+
+
+
+
+
+  ↑↓ move   space on or off   / search   f filter   ? keys   q quit
+--------------------------------------------------------------------------------
+  ttttt  ddddd  ddddddd  bbbbbbbbbb  ddddddd  dddddddd  dddddd  ddd  a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttttt   d dd dd dd
+                                                                          d dd
+  aaaaaa aaaaaaaa
+    d ddddd              ddddd ddd dddd dd ddd ddd ddddd ddddd dddddddd
+  k a .........          ddd ddd ddddd dddd ddddddd ddd ddd dddddddd
+    d ......             ddddddd dddd dddd ddddddd ddd ddd dddd
+    d ...                dddd ddddd dd ddd dddddddd ddd dddddddd dddddddd
+  aaaaaaaa aaa aaaa aaaaaaaaaaa
+  KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSS
+    d ddddddddddd        ddd d ddddddddddddddd dddddddd
+  aaaaaaaa aaa aaaaaaa
+
+  ttttttttttt   aa
+  ................... .. ... ... . ............... ........
+  ddddddd       ............
+
+
+
+
+
+  kk dddd   kkkkk dd dd ddd   k dddddd   k dddddd   k dddd   k dddd

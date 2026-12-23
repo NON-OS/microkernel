@@ -1,0 +1,49 @@
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  1 unsaved
+────────────────────────────────────────────────────────━━━━━━──────────────────
+
+  Review   what make image builds once this is in .nonos-config
+
+  Verdict
+  The kernel refuses this choice:
+  raw sockets are for lab images (src/sample.rs:1)
+
+  Changes
+  + net-raw
+
+  The same without the menu
+  tools/nonos-config --seed qemu --add net-raw --boot-smp 4
+  make image
+
+
+
+
+
+
+
+
+  s save   ↑↓ scroll   u undo   w write under a name   ? keys   q quit
+--------------------------------------------------------------------------------
+  ttttt  ddddd  ddddddd  dddddddddd  ddddddd  dddddddd  bbbbbb  ddd  a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrr
+
+  tttttt   dddd dddd ddddd dddddd dddd dddd dd dd ddddddddddddd
+
+  ttttttt
+  www wwwwww wwwwwww wwww wwwwwww
+  ... ....... ... ... ... ...... .................
+
+  ttttttt
+  a aaaaaaa
+
+  ttt tttt ttttttt ttt tttt
+  .................. ...... .... ..... ....... .......... .
+  .... .....
+
+
+
+
+
+
+
+
+  k dddd   kk dddddd   k dddd   k ddddd ddddd d dddd   k dddd   k dddd

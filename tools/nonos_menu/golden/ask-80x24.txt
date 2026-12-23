@@ -1,24 +1,49 @@
- NØNOS 0.9.4   profile custom  ·  6 of 11 capsules on  ·  saved
-┌─ Sections ───────┐┌─ Drivers ──────────────────┐┌─ Help ─────────────────────┐
-│ Profile          ││ USB host controllers       ││ driver-usb-hid             │
-│ System capsules  ││ ○ driver-ehci              ││ now: on                    │
-│ Drivers      2/5 ││ ● driver-xhci              ││                            │
-│ Network      1/2 ││ USB devices                ││ capsule_driver_usb_hid is  │
-│ Applications 1/1 ││ ● driver-usb-hid           ││ the USB HID class capsule. │
-│ Hardware         ││ VirtIO                     ││                            │
-│ Security         │┌─ Turn off? ──────────────────────────┐ nonos-capsule-    │
-│ Proofs           ││ driver-xhci is needed by driver-usb- │-usb-hid           │
-│ Build            ││ hid.                                 │ driver.usb.hid    │
-│                  ││                                      │ties: 0x18         │
-│                  ││ y  turn driver-xhci off, and those   │LE_REQUIRED_CAPS)  │
-│                  ││ n  keep it on                        │ devices           │
-│                  │└──────────────────────────────────────┘e of: driver-xhci, │
-│                  ││                            ││   driver-ehci, driver-     │
-│                  ││                            ││   ohci, driver-uhci        │
-│                  ││                            ││ Source:                    │
-│                  ││                            ││   userland/capsule_driver… │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-└──────────────────┘└────────────────────────────┘└────────────────────────────┘
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  2 unsaved
+─────────────────────────━━━━━━━━━━─────────────────────────────────────────────
 
- Space toggle  / search  S save  q quit  ? keys  Tab pane  d diff  u undo
+  Components   5 of 13 on
+                                                                          ↓ 11
+  System capsules
+    ○ clock              Keeps the time of day for every other capsule.
+  + ● lab-probe          The lab probe asks net.raw for raw sockets.
+    ◆ policy             Decides what each capsule may ask for.
+    ◆ vfs                File store of the desktop, the vfs_pool service.
+  Drivers: USB host controllers
+    ○ driver-ehci        USB 2 host-controller capsule.
+    ○ driver-xhci        USB 3 host-controller capsule.
+  Drivers: USB devices
+
+  lab-probe   on
+  The lab probe asks net.raw for raw sockets.
+  Needs         net-raw
+  Service       lab.probe
+
+
+
+  Your choice is not saved.
+  s save it and quit   q quit without it   esc stay here
+--------------------------------------------------------------------------------
+  ttttt  ddddd  ddddddd  bbbbbbbbbb  ddddddd  dddddddd  dddddd  ddd  a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttttt   d dd dd dd
+                                                                          d dd
+  aaaaaa aaaaaaaa
+    d ddddd              ddddd ddd dddd dd ddd ddd ddddd ddddd dddddddd
+  KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSS
+    d ......             ddddddd dddd dddd ddddddd ddd ddd dddd
+    d ...                dddd ddddd dd ddd dddddddd ddd dddddddd dddddddd
+  aaaaaaaa aaa aaaa aaaaaaaaaaa
+    d ddddddddddd        ddd d ddddddddddddddd dddddddd
+    d ddddddddddd        ddd d ddddddddddddddd dddddddd
+  aaaaaaaa aaa aaaaaaa
+
+  ttttttttt   aa
+  ... ... ..... .... ....... ... ... ........
+  ddddd         .......
+  ddddddd       .........
+
+
+
+  tttt tttttt tt ttt tttttt
+  k dddd dd ddd dddd   k dddd ddddddd dd   kkk dddd dddd

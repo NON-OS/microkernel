@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            3 unsaved
+─────────────────────────────────────────────────────────────────────━━━━━━─────────────────────────────────────────────
+
+  Review   what make image builds once this is in .nonos-config
+
+  Changes                                                     Verdict
+  + lab-probe                                                 The kernel refuses this choice:
+  + net-raw                                                   raw sockets are for lab images (src/sample.rs:1)
+  · CPUs of a boot  4 → 8
+                                                              The same without the menu
+                                                              tools/nonos-config --seed qemu --add lab-probe,net-raw \
+                                                                --boot-smp 8
+                                                              make image
+
+                                                              In .nonos-config, beside the kernel features of the compo…
+                                                              NONOS_PROFILE := custom
+                                                              NONOS_CUSTOM_SLUGS := lab-probe net-raw policy terminal
+                                                              vfs
+                                                              NONOS_ATTEST := 1
+                                                              NONOS_STARK_KERNEL_ATTEST := 1
+                                                              NONOS_ROLLBACK_INDEX := 1
+                                                              NONOS_BOOT_SMP := 8
+                                                              NONOS_BOOT_IOMMU := off
+                                                              NONOS_BOOT_GPU := virtio-gpu
+                                                              NONOS_DEV_FEATURES :=
+
+
+
+
+
+
+
+
+
+
+  s save   ↑↓ scroll   u undo   w write under a name   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   ddddddd   dddddddddd   ddddddd   dddddddd   bbbbbb   ddd                            a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttt   dddd dddd ddddd dddddd dddd dddd dd dd ddddddddddddd
+
+  ttttttt                                                     ttttttt
+  a aaaaaaaaa                                                 www wwwwww wwwwwww wwww wwwwwww
+  a aaaaaaa                                                   ... ....... ... ... ... ...... .................
+  . .... .. . ....  . . .
+                                                              ttt tttt ttttttt ttt tttt
+                                                              .................. ...... .... ..... ................. .
+                                                                .......... .
+                                                              .... .....
+
+                                                              tt tttttttttttttt tttttt ttt tttttt tttttttt tt ttt tttttt
+                                                              ddddddddddddd dd dddddd
+                                                              dddddddddddddddddd dd ddddddddd ddddddd dddddd dddddddd
+                                                              ddd
+                                                              dddddddddddd dd d
+                                                              ddddddddddddddddddddddddd dd d
+                                                              dddddddddddddddddddd dd d
+                                                              dddddddddddddd dd d
+                                                              dddddddddddddddd dd ddd
+                                                              dddddddddddddd dd dddddddddd
+                                                              dddddddddddddddddd dd
+
+
+
+
+
+
+
+
+
+
+  k dddd   kk dddddd   k dddd   k ddddd ddddd d dddd   k dddd   k dddd

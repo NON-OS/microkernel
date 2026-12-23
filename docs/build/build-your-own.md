@@ -20,21 +20,23 @@ make menu
 
 The menu shows the component catalogue by area and saves your choice to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). On 2026-12-23 `tools/nonos-config --list` lists 163 components: 65 system capsules, 65 drivers, 12 network capsules and 21 applications. Eight stay on whatever you choose, because a system without them has no trust root, storage or policy: `proof-io`, `ramfs`, `keyring`, `entropy`, `crypto`, `vfs`, `policy` and `attest` ([`tools/nonos_config/catalogue.py:19`](../../tools/nonos_config/catalogue.py#L19 "MANDATORY")).
 
-The screen has the sections on the left, their items in the middle and the help of the selected item on the right: what it is, the first sentence of the Role of its README, its feature, service and capability mask, what it needs and the `Capsule.mk` it comes from ([`tools/nonos_menu/view.py`](../../tools/nonos_menu/view.py)). The header shows the profile, how many capsules are on and how many changes are not saved. No image size is shown: it is known only after a build.
+The top line names the pages and says how many changes are not saved; Tab goes to the next page and its number opens one ([`tools/nonos_menu/app.py:16`](../../tools/nonos_menu/app.py#L16 "PAGES")).
 
-| section | what it sets |
+| page | what it is for |
 |---|---|
-| Profile | start again from `full`, `minimal` or a profile of `tools/nix/config.nix`, by its kernel features |
-| System capsules, Network, Applications | each capsule on or off |
-| Drivers | each driver, grouped by bus: USB hosts and devices, VirtIO, hypervisor devices, I2C and SPI, display, platform and PCI |
-| Hardware | the machine a boot starts, below |
-| Security | the development opt-ins, below; the anti-rollback index is shown and kept |
-| Proofs | capsule attestation and kernel self-attestation |
-| Build | what `make image` and `make dev-image` build and sign with; shown only |
+| Start | the next sensible step, what this machine can do and the present choice |
+| Profile | start from `full`, `minimal`, a profile of `tools/nix/config.nix` or a named choice |
+| Components | each component on or off, with what it needs and what needs it |
+| Machine | the machine a boot starts, below |
+| Security | attestation, which every image has, the anti-rollback index and the development opt-ins, below |
+| Review | the exact changes, what the kernel refuses and why, and the commands that do the same |
+| Run | build, boot, test and write a USB stick, each with what it needs here and whose key signs it |
 
-Turning an item on turns on what it needs: the capsules its Cargo feature turns on, and a host controller for a USB, I2C or SPI device when none is on, since the kernel starts no such device without one. Turning off something others need asks first ([`tools/nonos_menu/catalogue.py`](../../tools/nonos_menu/catalogue.py)). Space toggles, `/` searches every item as you type, `d` shows the changes from the saved file, `u` undoes, `S` saves, `?` lists the keys and `q` quits, asking first when changes are unsaved.
+Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and a host controller for a USB, I2C or SPI device when none is on, since the kernel starts no such device without one. Turning one off names what loses its need, and `u` undoes ([`tools/nonos_menu/app.py:108`](../../tools/nonos_menu/app.py#L108 "turn")). Space toggles, `/` searches as you type, `f` shows only what is on, off or changed, `s` saves, `w` writes the choice under a name, `?` lists the keys and `q` quits, asking first when changes are unsaved.
 
-On a terminal without full-screen support, or with `make menu PLAIN=1`, the same choices are asked as numbered prompts. The menu writes nothing itself: it runs `tools/nonos-config` with flags, which checks every value and writes the file. A script can do the same without the menu ([configure-by-script.md](configure-by-script.md)):
+A target of the Run page leaves the full screen, runs as `make TARGET` with its own output, prints its exit status and comes back on Enter ([`tools/nonos_menu/loop.py:69`](../../tools/nonos_menu/loop.py#L69 "run")). `make usb` still shows the disk and asks before it writes. `make seal` needs the release keys and is not started from the menu ([`tools/nonos_menu/pages/run.py:128`](../../tools/nonos_menu/pages/run.py#L128 "start")).
+
+Colours follow the terminal: 24-bit, 256, 16 or none with `NO_COLOR`; `NONOS_MENU_THEME` set to `light` or `dark` and `NONOS_MENU_ASCII=1` decide where the terminal does not say ([`tools/nonos_menu/theme.py:51`](../../tools/nonos_menu/theme.py#L51 "light")). A terminal without a full screen, or `make menu PLAIN=1`, gets numbered prompts for the choice alone. A script can do the same without the menu ([configure-by-script.md](configure-by-script.md)):
 
 ```
 tools/nonos-config --seed minimal --add driver-nvme --boot-smp 8 --boot-iommu intel
@@ -93,7 +95,7 @@ The flake builds the kernel with both opt-ins and no production feature as one o
 
 ## What is not tested
 
-None of these images was booted for this page: the container it was written in has no KVM. The menu, the saved fields and the flags each boot target passes are held by `tools/nonos_menu` and `tools/nonos_make_help`.
+None of these images was booted for this page: the container it was written in has no KVM. The suites of `tools/nonos_menu`, `tools/nonos_config` and `tools/nonos_make_help` hold the menu, the saved fields and the flags each boot target passes; they start a stand-in for `make`, never a build or a write to a disk.
 
 ## See also
 

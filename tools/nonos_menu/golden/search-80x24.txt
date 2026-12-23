@@ -1,24 +1,49 @@
- NØNOS 0.9.4   profile custom  ·  6 of 11 capsules on  ·  saved
-┌─ Sections ───────┐┌─ Search: usb_  (3) ────────┐┌─ Help ─────────────────────┐
-│ Profile          ││ ○ driver-ehci  (Drivers)   ││ driver-ehci                │
-│ System capsules  ││ ● driver-xhci  (Drivers)   ││ now: off                   │
-│ Drivers      2/5 ││ ● driver-usb-hid  (Drive…  ││                            │
-│ Network      1/2 ││                            ││ Feature: nonos-capsule-    │
-│ Applications 1/1 ││                            ││   driver-ehci              │
-│ Hardware         ││                            ││ Service: driver.ehci       │
-│ Security         ││                            ││ Capabilities: 0x18         │
-│ Proofs           ││                            ││   (CAPSULE_REQUIRED_CAPS)  │
-│ Build            ││                            ││ Bus: USB host controllers  │
-│                  ││                            ││ Source:                    │
-│                  ││                            ││   userland/capsule_driver… │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-│                  ││                            ││                            │
-└──────────────────┘└────────────────────────────┘└────────────────────────────┘
- /usb_
- Space toggle  / search  S save  q quit  ? keys  Tab pane  d diff  u undo
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run      saved
+─────────────────────────━━━━━━━━━━─────────────────────────────────────────────
+
+  Components   3 of 13 on   showing “usb”  3 found, esc shows all
+
+  Drivers: USB host controllers
+    ○ driver-ehci        USB 2 host-controller capsule.
+    ○ driver-xhci        USB 3 host-controller capsule.
+  Drivers: USB devices
+    ○ driver-usb-hid     USB HID class capsule.
+
+
+
+
+
+  driver-ehci   off
+  capsule_driver_ehci is the USB 2 host-controller capsule.
+  Service       driver.ehci0
+
+
+
+
+  Search: usb
+  enter go to what is found   esc show all   ctrl-u empty the line
+--------------------------------------------------------------------------------
+  ttttt  ddddd  ddddddd  bbbbbbbbbb  ddddddd  dddddddd  dddddd  ddd      ddddd
+rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttttt   d dd dd dd   ddddddd aaaaa  d dddddd ddd ddddd ddd
+
+  aaaaaaaa aaa aaaa aaaaaaaaaaa
+  SSDSDDDDDDDDDDDSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSS
+    d ddddddddddd        ddd d ddddddddddddddd dddddddd
+  aaaaaaaa aaa aaaaaaa
+    d dddddddddddddd     ddd ddd ddddd dddddddd
+
+
+
+
+
+  ttttttttttt   ddd
+  ................... .. ... ... . ............... ........
+  ddddddd       ............
+
+
+
+
+  ttttttt aaaS
+  kkkkk dd dd dddd dd ddddd   kkk dddd ddd   kkkkkk ddddd ddd dddd
