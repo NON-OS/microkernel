@@ -6,6 +6,8 @@
 
 extern crate alloc;
 
+#[path = "../../capsule_acpi/src/aei/answer.rs"]
+pub mod aei_answer;
 #[path = "../../capsule_acpi/src/aei/list.rs"]
 pub mod aei_list;
 #[path = "../../capsule_acpi/src/serial/bus_key.rs"]
@@ -39,6 +41,10 @@ pub mod props;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;
+/// The server's numbers, where the mounted sources name them.
+pub mod server {
+    pub use crate::release::protocol;
+}
 #[path = "../../capsule_acpi/src/sys"]
 pub mod sys {
     pub mod thermal_word;
@@ -46,6 +52,8 @@ pub mod sys {
 #[path = "../../capsule_acpi/src/dpower/wake_sweep.rs"]
 pub mod wake_sweep;
 
+#[cfg(test)]
+mod aei_answer_tests;
 #[cfg(test)]
 mod aei_list_tests;
 #[cfg(test)]

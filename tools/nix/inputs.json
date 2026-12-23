@@ -2638,6 +2638,7 @@
    "src/hardware/broker/acpi/slot_wire.rs",
    "src/userspace/capsule_acpi",
    "userland/capsule_acpi/Capsule.mk",
+   "userland/capsule_acpi/src/aei/answer.rs",
    "userland/capsule_acpi/src/aei/list.rs",
    "userland/capsule_acpi/src/aei/rate.rs",
    "userland/capsule_acpi/src/backlight/engine_rule.rs",
