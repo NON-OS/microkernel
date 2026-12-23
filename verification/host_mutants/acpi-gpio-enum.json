@@ -52,5 +52,50 @@
     "test": "",
     "args": [],
     "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-hid-sideband-unmatched",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
+    "old": "!community_pids(hid).is_empty()\n",
+    "new": "community_pids(hid).is_empty() && false\n",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-hid-amd-unmatched",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
+    "old": ".chain(AMD.iter())",
+    "new": ".chain(AMD[..0].iter())",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-hid-static-unmatched",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
+    "old": "STATIC_ONLY.iter().chain(",
+    "new": "STATIC_ONLY[..0].iter().chain(",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-sbreg-type-bit-kept",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
+    "old": "u64::from(lo & !0xF)",
+    "new": "u64::from(lo & !0x7)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "hid-id-seven-without-nul",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "&hid[..7] == id && hid[7] == 0",
+    "new": "&hid[..7] == id",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
   }
 ]
