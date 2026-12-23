@@ -47,6 +47,11 @@ pub mod declared;
 pub mod exe;
 #[path = "../../../../capsule_linux/src/linux/file/flags.rs"]
 pub mod flags;
+/* The extended attribute table setxattr and its siblings keep. */
+#[path = "../../../../capsule_linux/src/linux/file/xattrs/xattr_table/mod.rs"]
+pub mod xattr_table;
+#[cfg(test)]
+mod xattr_table_tests;
 pub mod link;
 /* /proc as it is made from the view of the family (file/made). */
 pub mod made;

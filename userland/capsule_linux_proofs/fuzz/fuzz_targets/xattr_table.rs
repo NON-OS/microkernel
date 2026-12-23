@@ -65,13 +65,13 @@ fuzz_target!(|data: &[u8]| {
         let at = m.iter().position(|(p, n, _)| p == path && n == name);
         match kind % 6 {
             0 => {
-                // None, XATTR_CREATE, XATTR_REPLACE, or a bit setxattr does not
-                // have; both flags at once are not held here.
-                let flags = [0, 1, 2, 4, 8][usize::from(c % 5)];
+                // None, XATTR_CREATE, XATTR_REPLACE, both, or a bit setxattr
+                // does not have.
+                let flags = [0, 1, 2, 3, 4, 8][usize::from(c % 6)];
                 let value = vec![c; usize::from(a) * 300];
                 let got = xattr_table::set(path, name, value.clone(), flags);
                 let want = match (flags, at) {
-                    (f, _) if f > 2 => Err(22),
+                    (f, _) if f > 2 => Err(22), // both flags, or another bit
                     (_, _) if value.len() > 65536 => Err(7),
                     (1, Some(_)) => Err(17),
                     (2, None) => Err(61),

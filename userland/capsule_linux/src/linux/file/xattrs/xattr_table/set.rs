@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `set`: EINVAL for flags beyond XATTR_CREATE and XATTR_REPLACE, E2BIG past 64 KiB,
-//! EEXIST for CREATE on an existing name, ENODATA for REPLACE on a missing one.
+//! `set`: EINVAL for flags beyond XATTR_CREATE and XATTR_REPLACE or for both of
+//! them, E2BIG past 64 KiB, EEXIST for CREATE on an existing name, ENODATA for
+//! REPLACE on a missing one.
 
 /* An attribute set, as the flags of the setxattr allow. */
 
@@ -26,7 +27,9 @@ use crate::linux::abi::errno;
 use super::table::{ATTRS, SIZE_MAX, XATTR_CREATE, XATTR_REPLACE};
 
 pub fn set(path: &[u8], name: &[u8], value: Vec<u8>, flags: u64) -> Result<(), i64> {
-    if flags & !(XATTR_CREATE | XATTR_REPLACE) != 0 {
+    // One of CREATE and REPLACE at most: an attribute cannot be both new
+    // and already set.
+    if flags & !(XATTR_CREATE | XATTR_REPLACE) != 0 || flags == XATTR_CREATE | XATTR_REPLACE {
         return Err(errno::EINVAL);
     }
     if value.len() > SIZE_MAX {
