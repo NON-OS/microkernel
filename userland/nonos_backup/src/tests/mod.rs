@@ -25,7 +25,9 @@ use alloc::vec::Vec;
 use nonos_lock::argon2::Params;
 
 mod changed;
+mod jobs;
 mod kat;
+mod power;
 mod rules;
 
 /// The cost the tests save at: the bounds' memory, their fewest passes.

@@ -20,6 +20,7 @@ path = "src/lib.rs"
 [dependencies]
 nonos_lock = { path = "../nonos_lock" }
 nonos_seal = { path = "../nonos_seal" }
+nonos_hd = { path = "../nonos_hd" }
 
 # Argon2 at 64 MiB is slow unoptimised; the tests derive real keys.
 [profile.test]

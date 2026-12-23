@@ -29,7 +29,9 @@
 
 extern crate alloc;
 
+pub mod disk;
 pub mod format;
+pub mod job;
 pub mod password;
 pub mod seal;
 
