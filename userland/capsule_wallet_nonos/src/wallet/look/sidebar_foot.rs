@@ -18,6 +18,7 @@
 //! block the last whole read stopped at. Each says plainly when it is not
 //! known, never what the wallet would like it to be.
 
+use alloc::borrow::Cow;
 use alloc::format;
 use alloc::string::String;
 
@@ -25,7 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::ink::{AMBER, CYAN, DIM};
 use super::kind::Kind;
-use super::pen::{line, plain, px, text};
+use super::pen::{line, plain, px, text, width};
 use crate::wallet::net::wallet_route::WalletRoute;
 use crate::wallet::state::State;
 
@@ -59,7 +60,20 @@ pub fn top(fb: &PaintBuffer) -> u32 {
     fb.height.saturating_sub(px(30) + 3 * line(Kind::Foot))
 }
 
-pub fn draw(fb: &mut PaintBuffer, x: u32, f: &Foot) {
+/* The route and the block in fewer words, where `w` is too narrow. */
+fn fitted(w: u32, kind: Kind, words: &str) -> Cow<'_, str> {
+    if width(kind, words) <= w {
+        return Cow::Borrowed(words);
+    }
+    match words.strip_prefix("Read to block ") {
+        Some(block) => Cow::Owned(format!("Block {block}")),
+        None if words == "Route not checked yet" => Cow::Borrowed("Not checked"),
+        None => Cow::Borrowed(words),
+    }
+}
+
+/// `f` at the foot of the column, in lines no wider than `w`.
+pub fn draw(fb: &mut PaintBuffer, x: u32, w: u32, f: &Foot) {
     let l = line(Kind::Foot);
     let mut y = top(fb);
     let dot = match f.up {
@@ -69,8 +83,9 @@ pub fn draw(fb: &mut PaintBuffer, x: u32, f: &Foot) {
     };
     let d = px(8);
     fb.fill_round(x, y + (l - d) / 2, d, d, d / 2, dot);
-    text(fb, x + d + px(9), y, Kind::FootOn, f.route, super::ink::TEXT);
+    let route = fitted(w.saturating_sub(d + px(9)), Kind::FootOn, f.route);
+    text(fb, x + d + px(9), y, Kind::FootOn, &route, super::ink::TEXT);
     y += l;
     plain(fb, x, y, Kind::Foot, f.network);
-    plain(fb, x, y + l, Kind::Foot, &f.read);
+    plain(fb, x, y + l, Kind::Foot, &fitted(w, Kind::Foot, &f.read));
 }

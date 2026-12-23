@@ -18,6 +18,7 @@
 //! and one row for each thing the signature covers or the payment costs,
 //! in words a person checks before holding to sign.
 
+use alloc::format;
 use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
@@ -34,6 +35,13 @@ pub struct Row {
     pub name: &'static str,
     pub value: String,
     pub mono: bool,
+}
+
+/// The route and the network, the first row of every review, so it is in
+/// sight before the hold at every Text size.
+pub fn way(chain_id: u64, route: &str) -> Row {
+    let value = format!("{route}, {}", crate::wallet::chain::named(chain_id));
+    Row { name: "Leaves over", value, mono: false }
 }
 
 /// What the review says of the signature while `hold` stands.

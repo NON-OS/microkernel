@@ -52,29 +52,30 @@ pub fn sidebar(
     plain(fb, left, y, Kind::Mark, side.mark());
     y += line(Kind::Mark) + px(22);
     y = switch(fb, left, y, edge.saturating_sub(left + px(24)), side) + px(36);
-    /* Rows close up where the places would not fit the column, never
-     * tighter than the words themselves. */
+    /* The route, network and block stay in sight at every Text size, so the
+     * rows close up where the places would not fit above them. */
     let list = places(side);
-    let room = fb.height.saturating_sub(y + px(24)) / list.len().max(1) as u32;
-    let row_h = line(Kind::Nav).min(room).max(super::pen::size(Kind::Nav) * 5 / 4);
+    let room = super::sidebar_foot::top(fb).saturating_sub(y + px(16)) / list.len().max(1) as u32;
+    let row_h = line(Kind::Nav).min(room);
     for (i, place) in list.iter().enumerate() {
         let name = place.name();
         let row = Rect::new(0, y, edge, row_h);
         if lit_now == Some(*place) {
             let bar = px(24).min(row.h);
             fill(fb, Rect::new(0, y + (row.h - bar) / 2, px(4), bar), CYAN);
-            plain(fb, left, y + row_h.saturating_sub(line(Kind::NavOn)) / 2, Kind::NavOn, name);
+            centred(fb, left, row, Kind::NavOn, name);
         } else {
-            plain(fb, left, y + row_h.saturating_sub(line(Kind::Nav)) / 2, Kind::Nav, name);
+            centred(fb, left, row, Kind::Nav, name);
         }
         hits::put(Press::Place(i as u8), row);
         y += row.h;
     }
-    /* At the largest Text sizes the places reach down to the foot: its
-     * lines are left out, as Settings says the same. */
-    if y + px(24) <= super::sidebar_foot::top(fb) {
-        super::sidebar_foot::draw(fb, left, foot);
-    }
+    super::sidebar_foot::draw(fb, left, edge.saturating_sub(left + px(8)), foot);
+}
+
+/* A name in the middle of its row, also where its line is the taller. */
+fn centred(fb: &mut PaintBuffer, x: u32, row: Rect, kind: Kind, name: &str) {
+    plain(fb, x, (row.y + row.h / 2).saturating_sub(line(kind) / 2), kind, name);
 }
 
 /* The two halves, the side on show filled, side by side where both names
