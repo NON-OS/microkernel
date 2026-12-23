@@ -28,12 +28,6 @@ use super::regs::*;
 use super::table::{Space, Stale};
 pub use super::unit_types::{DartError, DartRegs, Fault, FLUSH_READS};
 
-/// Tables built for `a` walk as the DART of `b` walks: the same input
-/// width, so the same levels and indices.
-fn same_walk(a: &Geometry, b: &Geometry) -> bool {
-    a.ias == b.ias && a.levels == b.levels
-}
-
 pub struct Dart<R: DartRegs> {
     pub(super) regs: R,
     pub geometry: Geometry,
@@ -85,7 +79,7 @@ impl<R: DartRegs> Dart<R> {
     pub fn attach(&mut self, sid: u8, space: &Space) -> Result<(), DartError> {
         self.stream(sid)?;
         let root = space.root;
-        if !same_walk(&space.geometry, &self.geometry)
+        if !space.geometry.same_walk(&self.geometry)
             || !root.is_multiple_of(PAGE)
             || root >> (32 + TTBR_SHIFT - 2) != 0
         {
@@ -105,8 +99,18 @@ impl<R: DartRegs> Dart<R> {
         self.stream(sid)?;
         self.regs.write32(tcr(sid), 0);
         self.regs.write32(ttbr(sid), 0);
+        // Until the flush is done its TLB may hold pages, so `flush_root`
+        // still counts it.
+        self.flush(sid)?;
         self.attached[usize::from(sid)] = None;
-        self.flush(sid)
+        Ok(())
+    }
+
+    /// Flush every stream attached to `root`. One that sticks leaves none of
+    /// the others unflushed; the first failure is the answer.
+    pub fn flush_root(&self, root: u64) -> Result<(), DartError> {
+        let on_root = (0..=u8::MAX).filter(|&s| self.attached[usize::from(s)] == Some(root));
+        on_root.fold(Ok(()), |answer, sid| answer.and(self.flush(sid)))
     }
 
     /// The page `stale` names, once every stream attached to the space it
@@ -115,12 +119,9 @@ impl<R: DartRegs> Dart<R> {
     /// the page stays out of use. A stream detached since was flushed by
     /// its detach.
     pub fn retire(&self, stale: Stale) -> Result<u64, (DartError, Stale)> {
-        let on_root = (0..=u8::MAX).filter(|&s| self.attached[usize::from(s)] == Some(stale.root));
-        for sid in on_root {
-            if let Err(e) = self.flush(sid) {
-                return Err((e, stale));
-            }
+        match self.flush_root(stale.root) {
+            Ok(()) => Ok(stale.pa),
+            Err(e) => Err((e, stale)),
         }
-        Ok(stale.pa)
     }
 }

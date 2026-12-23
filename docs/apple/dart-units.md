@@ -5,9 +5,9 @@ the domains a device is confined to.
 
 ## One unit
 
-[`Dart::reset`](../../src/arch/aarch64/iommu/dart/unit.rs#L46 "reset") reads the geometry, then the PROTECT register. If firmware
+[`Dart::reset`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset") reads the geometry, then the PROTECT register. If firmware
 locked the TTBRs and TCRs (bit 0, [`regs.rs:50`](../../src/arch/aarch64/iommu/dart/regs.rs#L50 "PROTECT_TTBR_TCR")), it refuses and writes
-nothing. Otherwise, as Linux does, it ([`unit.rs:53-64`](../../src/arch/aarch64/iommu/dart/unit.rs#L53-L64 "sid")):
+nothing. Otherwise, as Linux does, it ([`unit.rs:47-58`](../../src/arch/aarch64/iommu/dart/unit.rs#L47-L58 "sid")):
 
 1. writes every stream TCR and TTBR to 0;
 2. enables every stream word;
@@ -27,13 +27,13 @@ sequenceDiagram
     D-->>K: TLB_CMD busy bit clears
 ```
 
-The diagram is [`Dart::attach`](../../src/arch/aarch64/iommu/dart/unit.rs#L85 "attach") and [`flush`](../../src/arch/aarch64/iommu/dart/unit.rs#L73 "flush"). A stream is either
-translated or off; none is ever in bypass. [`detach`](../../src/arch/aarch64/iommu/dart/unit.rs#L104 "detach") writes its TCR and TTBR
+The diagram is [`Dart::attach`](../../src/arch/aarch64/iommu/dart/unit.rs#L79 "attach") and [`flush`](../../src/arch/aarch64/iommu/dart/unit.rs#L67 "flush"). A stream is either
+translated or off; none is ever in bypass. [`detach`](../../src/arch/aarch64/iommu/dart/unit.rs#L98 "detach") writes its TCR and TTBR
 to 0 and flushes it. A flush waits on the busy bit for at most 100,000
 reads ([`FLUSH_READS`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L34 "FLUSH_READS")), then reports [`FlushStuck`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L46 "FlushStuck"). Linux
 allows 100 µs, polling each microsecond, and a register read is shorter.
 
-[`retire(stale)`](../../src/arch/aarch64/iommu/dart/unit.rs#L117 "retire") is the only way an unmapped page comes back. It flushes
+[`retire(stale)`](../../src/arch/aarch64/iommu/dart/unit.rs#L121 "retire") is the only way an unmapped page comes back. It flushes
 every stream the unit attached to the space of the token, then returns the
 physical address. A flush that sticks returns the token instead, and the
 page stays out of use. A stream detached since was flushed by its detach.
@@ -79,23 +79,27 @@ takes one unit and refuses a list of several
 
 ## Domains
 
-[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L83 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L61 "attach"), [`set_map.rs`](../../src/arch/aarch64/iommu/dart/set_map.rs#L58 "map")) is what the kernel
+[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L69 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [`set_map.rs`](../../src/arch/aarch64/iommu/dart/set_map.rs#L56 "map")) is what the kernel
 IOMMU contract drives. A DART is probed at boot without a write, and a
 firmware-locked one is refused ([`Unit::probe`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L35 "probe")). It is reset, every stream off, only when its
 first device attaches, so a DART firmware still uses keeps its streams
-until then ([`set.rs:24`](../../src/arch/aarch64/iommu/dart/set.rs#L24 "DART")).
+until then ([`set.rs:25`](../../src/arch/aarch64/iommu/dart/set.rs#L25 "DART")).
 
-A domain takes the walk of the first DART a device of it attaches to and
-serves that DART alone; a device behind another DART is refused, and a
-stream another domain holds is refused. A map before that first attach has
-no tables to go in and is refused ([`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_domain_serves_one_dart")). Maps are whole 16 KiB pages, device
+A domain has one set of tables, built for the first DART a device of it
+attaches to. A device behind two DARTs, as a USB controller of the M5 is,
+has both walk those tables; a DART of another walk, a fifth DART and a
+stream another domain holds are refused
+([`dart_pair_tests.rs:60`](../../userland/apple_proofs/src/dart_pair_tests.rs#L60 "a_dart_of_another_walk_is_refused_without_a_write")). A map before that first attach has
+no tables to go in and is refused. Maps are whole 16 KiB pages, device
 address, physical address and length alike: a smaller grant would hand the
 device the rest of the page around it. A map is all or none, and one whose
-rollback cannot be flushed is [`Stranded`](../../src/arch/aarch64/iommu/dart/set_map.rs#L57 "Stranded"). An unmap returns only once every
-stream on the space is flushed ([`dart_set_tests.rs:102`](../../userland/apple_proofs/src/dart_set_tests.rs#L102 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
-before its tables go; a stream that does not go off keeps both. A stream
-whose attach flush stuck is that of the domain, so it goes off with the domain
-([`dart_set_tests.rs:119`](../../userland/apple_proofs/src/dart_set_tests.rs#L119 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:138`](../../userland/apple_proofs/src/dart_set_tests.rs#L138 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
+rollback cannot be flushed is [`Stranded`](../../src/arch/aarch64/iommu/dart/set_map.rs#L55 "Stranded"). An unmap returns only once every
+stream on the space is flushed, in every DART ([`dart_set_tests.rs:101`](../../userland/apple_proofs/src/dart_set_tests.rs#L101 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
+before its tables go; a stream that does not go off keeps both. A flush
+that sticks turns every stream of the domain off, in every DART, and the
+domain takes no more maps
+([`dart_pair_tests.rs:91`](../../userland/apple_proofs/src/dart_pair_tests.rs#L91 "a_flush_stuck_in_either_dart_turns_the_device_off_in_both")). A stream whose attach flush stuck is off at once
+([`dart_set_tests.rs:118`](../../userland/apple_proofs/src/dart_set_tests.rs#L118 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:137`](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
 The set stands behind `memory::iommu` ([`backend/state.rs:46`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L46 "bring_up")). On aarch64 the
 backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs

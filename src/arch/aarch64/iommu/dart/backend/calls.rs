@@ -54,7 +54,7 @@ fn error(e: SetError) -> IommuError {
         SetError::Map(MapError::Mapped) => IommuError::AlreadyMapped,
         SetError::Map(MapError::OutOfRange | MapError::Unmappable) => IommuError::InvalidIova,
         SetError::Dart(DartError::NoStream(_)) => IommuError::InvalidDevice,
-        SetError::Dart(_) => IommuError::BackendFault,
+        SetError::Failed | SetError::Dart(_) => IommuError::BackendFault,
     }
 }
 

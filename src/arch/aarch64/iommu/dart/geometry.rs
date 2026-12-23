@@ -71,6 +71,12 @@ impl Geometry {
         self.ias > 36
     }
 
+    /// Whether tables built for one are walked alike by the other: the same
+    /// widths, so the same levels, indices and entries.
+    pub fn same_walk(&self, other: &Self) -> bool {
+        (self.ias, self.oas, self.levels) == (other.ias, other.oas, other.levels)
+    }
+
     /// The entry `iova` uses in a table at `level`, 0 the root.
     pub fn index(&self, iova: u64, level: u32) -> usize {
         let shift = PAGE_SHIFT + LEVEL_BITS * (self.levels - 1 - level);

@@ -3,7 +3,7 @@
 //! domain allocations, frees, attaches, detaches, maps and unmaps, with
 //! TLBs that may stick: it never panics, never reads or frees a table it
 //! freed, never frees one twice; a stream translates only through the root
-//! of a live domain; and the tables of each domain map exactly what its maps
+//! of a live domain, and through none of a domain a flush stuck under; and the tables of each domain map exactly what its maps
 //! and unmaps say, a refused map changing nothing.
 
 #![no_main]
@@ -30,6 +30,7 @@ fuzz_target!(|data: &[u8]| {
     let mut live = [false; MAX_DOMAINS];
     // What each domain has mapped, while it is known: None once a flush
     // stuck partway through an unmap or a map was stranded.
+    let mut stuck = [false; MAX_DOMAINS];
     let mut mapped: Vec<Option<HashSet<u64>>> = vec![Some(HashSet::new()); MAX_DOMAINS];
     for op in data.chunks_exact(3) {
         let d = usize::from(op[1] % 4);
@@ -41,7 +42,7 @@ fuzz_target!(|data: &[u8]| {
         match op[0] % 6 {
             0 => {
                 if let Ok(at) = s.allocate() {
-                    (live[at], mapped[at]) = (true, Some(HashSet::new()));
+                    (live[at], stuck[at], mapped[at]) = (true, false, Some(HashSet::new()));
                 }
             }
             1 => {
@@ -53,14 +54,14 @@ fuzz_target!(|data: &[u8]| {
             3 => drop(s.detach(d, unit, sid)),
             4 => match s.map(d, (iova, 0x9_0000_0000, len), RW, &mut m) {
                 Ok(()) => mapped[d].iter_mut().for_each(|k| k.extend(range.iter().copied())),
-                Err(SetError::Stranded) => mapped[d] = None,
+                Err(SetError::Stranded) => (stuck[d], mapped[d]) = (true, None),
                 Err(_) => {}
             },
             _ => match s.unmap(d, iova, len, &mut m) {
                 Ok(()) | Err(SetError::NotMapped) => {
                     mapped[d].iter_mut().for_each(|k| k.retain(|a| !range.contains(a)))
                 }
-                Err(SetError::Dart(_)) => mapped[d] = None,
+                Err(SetError::Dart(_)) => (stuck[d], mapped[d]) = (true, None),
                 Err(_) => {}
             },
         }
@@ -72,7 +73,7 @@ fuzz_target!(|data: &[u8]| {
             }
         }
         let roots: Vec<u32> = (0..MAX_DOMAINS)
-            .filter(|&at| live[at])
+            .filter(|&at| live[at] && !stuck[at])
             .filter_map(|at| s.space(at))
             .map(|sp| TTBR_VALID | (((sp.root >> TTBR_SHIFT) as u32) << TTBR_ADDR_FIELD_SHIFT))
             .collect();

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The DARTs behind the IOMMU contract of the kernel, against models of their
 //! registers and tables: a probe writes nothing; a DART is reset only for
-//! its first device; a domain serves one DART and a stream one domain; maps
+//! its first device; a stream is that of one domain; maps
 //! are whole 16 KiB pages after the first attach, all or none; an unmapped
 //! page is flushed before unmap returns; and freeing a domain turns its
 //! streams off before its tables go, or keeps both.
@@ -43,14 +43,13 @@ fn a_probe_writes_nothing_and_a_locked_dart_is_refused() {
 }
 
 #[test]
-fn a_dart_is_reset_for_its_first_device_only_and_a_domain_serves_one_dart() {
+fn a_dart_is_reset_for_its_first_device_only_and_a_stream_is_one_domains() {
     let (a, b, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
     let mut s = set(&a, &b);
     let d = s.allocate().unwrap();
     s.attach(d, 0x100, 2, &mut t).unwrap();
     s.attach(d, 0x100, 3, &mut t).unwrap();
     assert_eq!((resets(&a), resets(&b)), (1, 0));
-    assert_eq!(s.attach(d, 0x101, 2, &mut t), Err(SetError::OtherUnit));
     assert_eq!(s.attach(d, 0x102, 2, &mut t), Err(SetError::NoUnit));
     assert_eq!(s.attach(d, 0x100, 8, &mut t), Err(SetError::Dart(DartError::NoStream(8))));
     let other = s.allocate().unwrap();
@@ -135,17 +134,21 @@ fn freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both() {
 }
 
 #[test]
-fn a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it() {
+fn a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait() {
     let (a, b, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
     let mut s = set(&a, &b);
     let d = s.allocate().unwrap();
     s.attach(d, 0x100, 1, &mut t).unwrap();
     a.busy_reads.set(u32::MAX);
     assert_eq!(s.attach(d, 0x100, 4, &mut t), Err(SetError::Dart(DartError::FlushStuck(4))));
-    assert_eq!(a.get(tcr(4)), TCR_TRANSLATE_ENABLE, "the stream was turned on");
+    assert!(a.writes().contains(&(tcr(4), TCR_TRANSLATE_ENABLE)), "it had been turned on");
+    assert_eq!((a.get(tcr(4)), a.get(ttbr(4))), (0, 0), "and is off as the attach returns");
+    s.detach(d, 0x100, 1).unwrap_err();
+    assert!(s.free(d, &mut t).is_err(), "not flushed yet, so its tables stay");
+    assert!(t.tables.values().all(|v| !v.is_empty()));
     a.busy_reads.set(1);
     s.free(d, &mut t).unwrap();
-    assert_eq!((a.get(tcr(4)), a.get(ttbr(4))), (0, 0), "off before its tables went");
+    assert!(t.tables.values().all(Vec::is_empty));
 }
 
 #[test]

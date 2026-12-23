@@ -55,7 +55,7 @@ No `userland/capsule_driver_*` directory was added since 0.9.3.5; the 67 existin
 | Driver | Device class | What it drives |
 |---|---|---|
 | Apple AIC ([`aic.rs:39`](../../../src/arch/aarch64/apple/aic.rs#L39 "Aic")) | interrupt controller | AIC3 lines, the FIQ sources of each core, fast IPIs |
-| DART t8110 ([`unit.rs:37`](../../../src/arch/aarch64/iommu/dart/unit.rs#L37 "Dart")) | IOMMU | reset, attach, flush, faults, 16 KiB tables behind the IOMMU contract |
+| DART t8110 ([`unit.rs:31`](../../../src/arch/aarch64/iommu/dart/unit.rs#L31 "Dart")) | IOMMU | reset, attach, flush, faults, 16 KiB tables behind the IOMMU contract |
 | ASC mailbox and RTKit ([`rtkit_boot.rs:36`](../../../src/arch/aarch64/apple/rtkit_boot.rs#L36 "Phase")) | coprocessor | the boot handshake and the memory a coprocessor asks for, through its DART |
 | SMC ([`smc.rs:32`](../../../src/arch/aarch64/apple/smc.rs#L32 "Smc")) | system controller | keys over RTKit endpoint 0x20, power off and restart |
 | Watchdog ([`wdt.rs:42`](../../../src/arch/aarch64/apple/wdt.rs#L42 "Wdt")) | watchdog | arm, feed, disarm, restart |

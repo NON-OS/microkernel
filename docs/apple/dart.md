@@ -18,7 +18,7 @@ bypass ([`mod.rs:20`](../../src/arch/aarch64/iommu/dart/mod.rs#L20 "translates")
 | [`geometry.rs:51`](../../src/arch/aarch64/iommu/dart/geometry.rs#L51 "from_params") | Widths, stream count and table levels, from PARAMS3 and PARAMS4 |
 | [`pte.rs:51`](../../src/arch/aarch64/iommu/dart/pte.rs#L51 "page") | Page and table entries |
 | [`table.rs:34`](../../src/arch/aarch64/iommu/dart/table.rs#L34 "Space"), `table_types.rs` | One address space: map, unmap, walk |
-| [`unit.rs:46`](../../src/arch/aarch64/iommu/dart/unit.rs#L46 "reset"), `unit_types.rs`, `unit_fault.rs` | One DART: reset, attach, detach, flush, retire, faults |
+| [`unit.rs:40`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset"), `unit_types.rs`, `unit_fault.rs` | One DART: reset, attach, detach, flush, retire, faults |
 | [`window.rs:41`](../../src/arch/aarch64/iommu/dart/window.rs#L41 "new") | The registers over a device-memory mapping |
 
 All but `window.rs` only compute.
@@ -43,14 +43,14 @@ flowchart LR
 | Geometry and entries as Linux reads and writes them; refusals | [`dart_tests.rs:48`](../../userland/apple_proofs/src/dart_tests.rs#L48 "a_page_entry_holds_its_address_and_access"); fuzz target [`dart_entries`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_entries.rs#L30 "fuzz_target") |
 | The tables say exactly what was mapped, never alias, never lose a mapping | [`dart_table_tests.rs:51`](../../userland/apple_proofs/src/dart_table_tests.rs#L51 "a_page_maps_translates_and_unmaps"); fuzz target [`dart_table`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_table.rs#L59 "fuzz_target") |
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | [`dart_unit_tests.rs:47`](../../userland/apple_proofs/src/dart_unit_tests.rs#L47 "attach_orders_the_tables_then_the_ttbr_then_the_tcr_then_the_flush"); fuzz target [`dart_unit`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_unit.rs#L40 "fuzz_target") |
-| A domain serves one DART and a stream one domain; maps whole pages, all or none; no stream on a freed root; tables freed once, never touched after | [`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_domain_serves_one_dart"); fuzz target [`userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs:25`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs#L25 "fuzz_target") |
+| A stream is in one domain, whose DARTs walk one set of tables; maps whole pages, all or none; no stream on a freed root; tables freed once, never touched after | [`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_stream_is_one_domains"); fuzz target [`userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs:25`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs#L25 "fuzz_target") |
 
 Fuzz runs on the build host with `cargo fuzz run <target> --
 -max_total_time=60` in `userland/apple_proofs/fuzz`, at the commit that
 last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
-0.96 million and `dart_unit` 3.1 million, none failing. `dart_set` ran 0.28
+0.96 million and `dart_unit` 2.4 million, none failing. `dart_set` ran 0.19
 million inputs, none failing, after the stuck-attach case it found was
-fixed ([`set_domains.rs:61`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L61 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L138 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
+fixed ([`set_domains.rs:40`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
 Not yet shown:
 
@@ -59,7 +59,7 @@ Not yet shown:
   required to be 16 KiB ([`PAGE_SHIFT`](../../src/arch/aarch64/iommu/dart/geometry.rs#L23 "PAGE_SHIFT")), which the device map records, and bypass
   is never used;
 - grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
-  the set refuses them ([`dart_set_tests.rs:172`](../../userland/apple_proofs/src/dart_set_tests.rs#L172 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
+  the set refuses them ([`dart_set_tests.rs:175`](../../userland/apple_proofs/src/dart_set_tests.rs#L175 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
 - DARTs of several DART windows. The stage describes each window as a
   DART of its own but takes none of its mappers, since the ADT does not
   say which instance a mapper stream is on, so a device behind one gets
