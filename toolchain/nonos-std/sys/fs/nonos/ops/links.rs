@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Symbolic links through the vfs (capsule_vfs store/fdtable/links.rs): a link
-// stands only strictly below /tmp and outside the tool trees, and only the
-// process that made it follows, reads or moves it. The store keeps no hard
-// links, so `link` stays unsupported rather than copying or failing late.
+// Symbolic links through the vfs (capsule_vfs store/fdtable/links.rs), which
+// says where a link may stand and who may follow, read or move it. The store
+// keeps no hard links, so `link` stays unsupported rather than copying or
+// failing late.
 
 use crate::io;
 use crate::path::{Path, PathBuf};
@@ -31,7 +31,7 @@ const TARGET_MAX: usize = 255;
 
 /// The target text exactly as `symlink` was given it; a refusal is the
 /// errno of the store (EINVAL for a file or directory, EACCES for a link
-/// another process made).
+/// the caller may not use).
 pub fn readlink(p: &Path) -> io::Result<PathBuf> {
     // One extra byte keeps an oversized reply distinguishable after IPC clipping.
     let rx = call(vfs_port()?, OP_READLINK, &path_body(getpid(), p)?, TARGET_MAX + 1)?;

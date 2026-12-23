@@ -16,15 +16,15 @@
 
 // Canonicalize a path: the absolute path with every link on its way
 // replaced by its target, as realpath in the C library gives it
-// (canon_walk.rs). A component readlink answered for is known to exist;
-// only when one went unread is the result stat'd, so a path at or above
-// the file root, which a rooted caller may not stat, is still answered.
+// (canon_walk.rs). Every component below the file root is known to exist,
+// by its readlink or by a stat that does not follow, and none at or above
+// the root, which a rooted caller may not stat, is asked.
 
 use super::canon_walk::walk;
 use super::links::readlink;
 use crate::io;
 use crate::path::{Path, PathBuf};
-use crate::sys::fs::nonos::ops::stat;
+use crate::sys::fs::nonos::ops::lstat;
 use crate::sys::fs::nonos::transport::{cwd_bytes, file_root};
 
 pub fn canonicalize(p: &Path) -> io::Result<PathBuf> {
@@ -42,9 +42,5 @@ pub fn canonicalize(p: &Path) -> io::Result<PathBuf> {
         };
         base.join(p)
     };
-    let walked = walk(&abs, file_root().as_deref(), readlink)?;
-    if walked.unread {
-        stat(&walked.path)?;
-    }
-    Ok(walked.path)
+    walk(&abs, file_root().as_deref(), readlink, |p| Ok(lstat(p)?.file_type().is_symlink()))
 }

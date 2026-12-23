@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! canonicalize walks a path as realpath of the C library does: each prefix
-//! below the file root through readlink, a link replaced by its target, and
-//! no request for a prefix at or above the root.
+//! through readlink and a link replaced by its target. A rooted caller is in
+//! `vfs_canonicalize_rooted.rs`.
 
 #![feature(io_error_more)]
 
@@ -41,10 +41,6 @@ fn canon(p: &str) -> io::Result<PathBuf> {
 
 fn calls() -> Vec<(char, String)> {
     with(|m| m.calls.iter().map(|(c, p)| (*c, p.display().to_string())).collect())
-}
-
-fn rooted(root: &'static str, readlink: bool) {
-    with(|m| (m.root, m.rooted_readlink) = (Some(root), readlink));
 }
 
 #[test]
@@ -95,31 +91,5 @@ fn a_relative_path_starts_at_the_working_directory() -> io::Result<()> {
     plant(&TREE);
     with(|m| m.cwd = "/tmp/d");
     assert_eq!(canon("e/../e/f")?, PathBuf::from("/tmp/d/e/f"));
-    Ok(())
-}
-
-#[test]
-fn no_prefix_at_or_above_the_root_is_asked() -> io::Result<()> {
-    plant(&TREE);
-    plant(&[("/tmp/w/l", Node::Link("a", ME))]);
-    rooted("/tmp/w", true);
-    assert_eq!(canon("/tmp/w/l")?, PathBuf::from("/tmp/w/a"));
-    assert_eq!(canon("/tmp/w")?, PathBuf::from("/tmp/w"));
-    assert_eq!(canon("/tmp/w/..")?, PathBuf::from("/tmp"));
-    let asked: Vec<_> = calls().into_iter().map(|(_, p)| p).collect();
-    assert_eq!(asked, ["/tmp/w/l", "/tmp/w/a"]);
-    Ok(())
-}
-
-#[test]
-fn a_rooted_caller_refused_readlink_is_answered_by_a_stat() -> io::Result<()> {
-    plant(&TREE);
-    plant(&[("/tmp/w/theirs", Node::Link("a", ME + 1))]);
-    rooted("/tmp/w", false);
-    assert_eq!(canon("/tmp/w/a")?, PathBuf::from("/tmp/w/a"));
-    assert_eq!(canon("/tmp/w/none").unwrap_err().kind(), ErrorKind::NotFound);
-    assert_eq!(canon("/tmp/w/theirs").unwrap_err().kind(), ErrorKind::PermissionDenied);
-    assert_eq!(canon("/tmp/d").unwrap_err().kind(), ErrorKind::PermissionDenied);
-    assert!(calls().iter().all(|(_, p)| !["/", "/tmp", "/tmp/w"].contains(&p.as_str())));
     Ok(())
 }

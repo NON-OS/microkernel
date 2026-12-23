@@ -2,11 +2,12 @@
 //! The file service as canonicalize meets it: links followed for their
 //! maker alone (EACCES for others), readlink EINVAL at a file or directory,
 //! and a rooted caller held inside its root and refused readlink outright
-//! (capsule_vfs server/fs_gate/rooted_ops.rs). Every request is logged.
+//! (`capsule_vfs` `server/fs_gate/rooted_ops.rs`), with a stat that does not
+//! follow to say what stands there. Every request is logged.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::io::{Error, ErrorKind, Result};
+use std::io::{ErrorKind, Result};
 use std::path::{Path, PathBuf};
 
 pub const ME: u32 = 31;
@@ -61,49 +62,17 @@ impl Model {
         }
     }
 
-    // Follows links as link_walk.rs does, `..` in a target taking the
-    // component before it.
-    pub fn stat(&mut self, p: &Path) -> Result<()> {
-        self.calls.push(('s', p.to_path_buf()));
+    // A stat that does not follow: whether `p` is a link, of any maker, as a
+    // root that holds its stamp is answered; refused outside the root.
+    pub fn lstat(&mut self, p: &Path) -> Result<bool> {
+        self.calls.push(('l', p.to_path_buf()));
         if self.outside_root(p) {
             return Err(ErrorKind::PermissionDenied.into());
         }
-        let mut left = names(p);
-        let (mut at, mut hops) = (PathBuf::from("/"), 0);
-        while let Some(name) = left.pop() {
-            if name == ".." {
-                at.pop();
-                continue;
-            }
-            let next = at.join(&name);
-            match self.nodes.get(&next) {
-                Some(Node::Link(to, ME)) if hops < 40 => {
-                    hops += 1;
-                    if to.starts_with('/') {
-                        at = PathBuf::from("/");
-                    }
-                    left.extend(names(Path::new(to)));
-                }
-                Some(Node::Link(_, ME)) => return Err(ErrorKind::FilesystemLoop.into()),
-                Some(Node::Link(..)) => return Err(ErrorKind::PermissionDenied.into()),
-                Some(_) => at = next,
-                None => return Err(Error::from(ErrorKind::NotFound)),
-            }
+        match self.nodes.get(p) {
+            Some(Node::Link(..)) => Ok(true),
+            Some(_) => Ok(false),
+            None => Err(ErrorKind::NotFound.into()),
         }
-        Ok(())
     }
-}
-
-// The components of `p` last first, so the next is popped off the end.
-fn names(p: &Path) -> Vec<String> {
-    let mut v: Vec<String> = p
-        .components()
-        .filter_map(|c| match c {
-            std::path::Component::Normal(n) => n.to_str().map(String::from),
-            std::path::Component::ParentDir => Some("..".into()),
-            _ => None,
-        })
-        .collect();
-    v.reverse();
-    v
 }

@@ -1,8 +1,8 @@
 # ADR 0006, links units: the order of the work
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; L0 built, as
-[below](#l0-built), the rest not built. No unit lands before the review of this
+ADR 0006. Accepted with conditions, each met on these pages; L0 and K3
+built, as [below](#l0-built), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -70,6 +70,27 @@ client units K1 to K3 are on main.
   before the gate; the verdict or-ed with sender 0; `Unknown` read as
   unrooted; `refusal` passing sender 0; `Kernel` served; no second ask of
   a long root.
+
+## K3, built
+
+- The walk:
+  [`canon_walk.rs:77`](../toolchain/nonos-std/sys/fs/nonos/ops/canon_walk.rs#L77 "is_link")
+  answers a readlink refused to a rooted caller below its root by a stat
+  that does not follow: a link, or a refused stat, is the error; anything
+  else is no link. `canonicalize` gives it `lstat`
+  ([`canonicalize.rs:45`](../toolchain/nonos-std/sys/fs/nonos/ops/canonicalize.rs#L45 "is_symlink")),
+  so every component below the root is known to exist and the stat of the
+  result goes. The notes of `canon_walk.rs` and `ops/links.rs` that a
+  rooted caller makes no link go.
+- The tests:
+  [`vfs_canonicalize_rooted.rs:89`](../userland/std_pal_proofs/tests/vfs_canonicalize_rooted.rs#L89 "a_link_of_the_child_refused_to_the_tool_is_an_error_not_a_folder")
+  has the tool at `R` canonicalize `C/m/../x`, `C/m` a link of the
+  child: EACCES.
+  [`vfs_canonicalize_rooted.rs:100`](../userland/std_pal_proofs/tests/vfs_canonicalize_rooted.rs#L100 "with_readlink_shut_an_ordinary_path_below_the_root_resolves")
+  shuts readlink as L0 does: an ordinary path below the root resolves.
+- The reverts, each planted once and caught: the walk going on past a
+  refused readlink with no stat (answers `C/x`); EACCES taken as an
+  error with no stat (the ordinary path fails).
 
 ## What is not changed
 

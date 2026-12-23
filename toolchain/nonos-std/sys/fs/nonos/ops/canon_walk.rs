@@ -19,8 +19,8 @@
 // both runtimes name a path the same: every prefix below the file root is
 // asked of readlink and a link is replaced by its target, while a prefix at
 // or above the root is taken as it stands, as the file service refuses a
-// rooted caller every path outside its root. Pure over readlink, so the
-// host proofs walk every case.
+// rooted caller every path outside its root. Pure over readlink and a stat
+// that does not follow, so the host proofs walk every case.
 
 use crate::ffi::OsString;
 use crate::io;
@@ -35,26 +35,22 @@ enum Step {
     Name(OsString),
 }
 
-pub(super) struct Walked {
-    pub(super) path: PathBuf,
-    // A prefix readlink was refused for, so only a stat can say the path
-    // names something.
-    pub(super) unread: bool,
-}
-
 /// `abs` with every link on its way replaced, `root` the file root of the
-/// caller when it is held to one. A rooted caller is refused readlink by
-/// the file service (capsule_vfs server/fs_gate/rooted_ops.rs) and follows
-/// no link but its own, which it cannot make, so a refusal to it is not an
-/// answer about the path; to any other caller it is.
+/// caller when it is held to one. Below its root a rooted caller may be
+/// refused the readlink of a link it may not use, or of any link while the
+/// file service shuts the link ops to it, so a refusal is not yet an answer:
+/// a stat that does not follow decides. A link there, or a refused stat, is
+/// an error; anything else is no link and the walk goes on. To any other
+/// caller a refused readlink is the answer.
 pub(super) fn walk(
     abs: &Path,
     root: Option<&Path>,
     mut readlink: impl FnMut(&Path) -> io::Result<PathBuf>,
-) -> io::Result<Walked> {
+    mut is_link: impl FnMut(&Path) -> io::Result<bool>,
+) -> io::Result<PathBuf> {
     let mut left = Vec::new();
     push_front(&mut left, abs);
-    let (mut out, mut links, mut unread) = (PathBuf::from("/"), 0usize, false);
+    let (mut out, mut links) = (PathBuf::from("/"), 0usize);
     while let Some(step) = left.pop() {
         let Step::Name(name) = step else {
             out.pop();
@@ -78,13 +74,15 @@ pub(super) fn walk(
             }
             Err(e) if e.kind() == io::ErrorKind::InvalidInput => out = next,
             Err(e) if e.kind() == io::ErrorKind::PermissionDenied && root.is_some() => {
-                unread = true;
+                if is_link(&next)? {
+                    return Err(e);
+                }
                 out = next;
             }
             Err(e) => return Err(e),
         }
     }
-    Ok(Walked { path: out, unread })
+    Ok(out)
 }
 
 // `left` is taken from its end, so the first component of `p` goes last.
