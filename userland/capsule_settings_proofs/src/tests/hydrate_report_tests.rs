@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A pass that missed values reports it, so defaults on screen never pass
-//! for stored values, and only a silent pass is run again.
+//! for stored values, and only a pass that may do better is run again.
 
 use super::hydrate_rig::*;
 use crate::ipc::error::IpcError;
-use crate::ipc::hydrate_pass::{hydrate_final, hydrate_report};
+use crate::ipc::hydrate_pass::{hydrate_final, hydrate_report, is_passing_report};
+use nonos_policy_proto::E_NOT_READY;
 
 #[test]
 fn the_first_failure_is_the_one_reported() {
@@ -33,7 +34,12 @@ fn the_report_says_the_values_on_screen_are_not_stored() {
     let silent = hydrate_report(IpcError::RecvTimeout);
     assert!(silent.starts_with(b"Policy service did not answer"));
     assert!(silent.ends_with(b"values shown are not stored"));
-    for err in [IpcError::ShortReply, IpcError::BadHeader, IpcError::Status(1)] {
+    for err in [
+        IpcError::ShortReply,
+        IpcError::BadHeader,
+        IpcError::Status(1),
+        IpcError::Status(E_NOT_READY),
+    ] {
         assert!(hydrate_report(err).ends_with(b"those shown are defaults"));
     }
 }
@@ -46,12 +52,18 @@ fn every_report_fits_the_status_strip_whole() {
 }
 
 /* A window opened while the policy store was silent showed defaults for as
- * long as it stayed open: only silence is tried again, and soon. */
+ * long as it stayed open, and so did one opened before the store had put back
+ * what an earlier boot kept: those two are tried again, and soon. */
 #[test]
-fn only_a_silent_pass_is_run_again() {
+fn only_a_pass_that_may_do_better_is_run_again() {
     assert!(!hydrate_final(Some(IpcError::RecvTimeout)));
+    assert!(!hydrate_final(Some(IpcError::Status(E_NOT_READY))), "the store is still reading");
     assert!(hydrate_final(None));
     for err in [IpcError::ShortReply, IpcError::BadHeader, IpcError::Status(1)] {
         assert!(hydrate_final(Some(err)), "an answered error will answer the same way");
+        assert!(!is_passing_report(hydrate_report(err)), "its report stays");
+    }
+    for err in [IpcError::RecvTimeout, IpcError::Status(E_NOT_READY)] {
+        assert!(is_passing_report(hydrate_report(err)), "taken down by the pass that reads all");
     }
 }

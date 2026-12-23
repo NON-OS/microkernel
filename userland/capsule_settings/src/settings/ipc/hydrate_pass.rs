@@ -17,6 +17,8 @@
 //! The one pass that reads every stored value when the panel opens, kept free
 //! of IPC so its bound and its report can be proven on the host.
 
+use nonos_policy_proto::E_NOT_READY;
+
 use super::error::IpcError;
 
 /// Read each of `fields` with `get` and hand every value read to `store`, in
@@ -49,6 +51,9 @@ pub fn hydrate_fields<F: Copy, V>(
 pub fn hydrate_report(err: IpcError) -> &'static [u8] {
     match err {
         IpcError::RecvTimeout => b"Policy service did not answer - values shown are not stored",
+        IpcError::Status(E_NOT_READY) => {
+            b"The saved settings are not read yet - those shown are defaults"
+        }
         _ => b"Some stored values could not be read - those shown are defaults",
     }
 }
@@ -58,8 +63,17 @@ pub fn hydrate_report(err: IpcError) -> &'static [u8] {
 /// window opened then showed defaults for as long as it stayed open.
 pub const HYDRATE_RETRY_MS: i64 = 3_000;
 
-/// Whether a pass that ended with `err` is final. Only silence is tried again:
-/// a field the store answered with an error will be answered the same way.
+/// The errors a later pass may not get: silence, and a store that has not
+/// put back what an earlier boot kept.
+const PASSING: [IpcError; 2] = [IpcError::RecvTimeout, IpcError::Status(E_NOT_READY)];
+
+/// Whether a pass that ended with `err` is final. Any other error the store
+/// answered a field with will be its answer the next time too.
 pub fn hydrate_final(err: Option<IpcError>) -> bool {
-    err != Some(IpcError::RecvTimeout)
+    !err.is_some_and(|e| PASSING.contains(&e))
+}
+
+/// Whether `said` is the report of a pass that was to be run once more.
+pub fn is_passing_report(said: &[u8]) -> bool {
+    PASSING.iter().any(|&e| hydrate_report(e) == said)
 }
