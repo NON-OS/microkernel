@@ -70,6 +70,8 @@ mod kept_tests;
 #[cfg(test)]
 mod manager_tests;
 #[cfg(test)]
+mod nym_lookup_tests;
+#[cfg(test)]
 mod parked_tests;
 #[cfg(test)]
 mod reply_tests;
