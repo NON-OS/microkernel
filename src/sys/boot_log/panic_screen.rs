@@ -47,6 +47,19 @@ pub fn show(file: &str, line: u32) {
     draw_text(fb, 24 * s, 76 * s, b"details on the serial console", HINT_COLOR);
 }
 
+/// One line under the panic band, for a panicked machine that did not power
+/// off: the band above keeps saying why. As safe to call as `show`.
+pub fn note(line: &[u8]) {
+    let Some(fb) = screen() else {
+        return;
+    };
+    let fb = &fb;
+    let s = scale(fb);
+    let top = (BAND_HEIGHT * s).min(fb.height);
+    fill_rect(fb, 0, top, fb.width, (36 * s).min(fb.height - top), BAND_COLOR);
+    draw_text(fb, 24 * s, top + 8 * s, line, TITLE_COLOR);
+}
+
 pub(crate) fn draw_text(fb: &KernelFramebuffer, x0: u32, y: u32, text: &[u8], color: u32) -> u32 {
     let advance = 8 * scale(fb);
     let mut x = x0;

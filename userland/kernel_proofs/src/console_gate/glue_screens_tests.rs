@@ -25,6 +25,7 @@ use super::text_items::{at, flat, flat_body, naming};
 #[test]
 fn the_screens_are_shown_only_by_a_machine_that_halts() {
     let callers = [
+        ("arch/power/stranded.rs", "fn stranded(", "show_notice("),
         ("boot/stop.rs", "pub fn stop_with(", "show_notice("),
         ("kernel_core/init/entry/install_refusal.rs", "fn refuse_install", "show_notice("),
         ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unchecked_loader(", "show_notice("),

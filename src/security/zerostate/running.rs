@@ -21,7 +21,7 @@ use core::convert::Infallible;
 
 use super::end_order::Machine;
 use crate::arch::interrupt_controller::{broadcast_ipi, Ipi};
-use crate::arch::power::{enter, prepare_waiting, PowerOff, Prepared};
+use crate::arch::power::{enter, prepare_waiting, PowerOff, Prepared, Wiped};
 use crate::security::hardening::zerostate_shutdown_wipe;
 
 /// The machine `end_order` ends.
@@ -32,7 +32,7 @@ pub(super) struct Running {
 
 impl Machine for Running {
     type Way = Prepared;
-    type Wiped = bool;
+    type Wiped = Wiped;
     type Gone = Infallible;
 
     fn leave(&mut self) {
@@ -70,12 +70,12 @@ impl Machine for Running {
         unsafe { crate::smp::stop_done() };
     }
 
-    fn wipe(&mut self, halted: bool) -> bool {
+    fn wipe(&mut self, halted: bool) -> Wiped {
         zerostate_shutdown_wipe(halted)
     }
 
-    fn enter(&mut self, way: Prepared, _: bool) -> Infallible {
-        enter(self.off, way)
+    fn enter(&mut self, way: Prepared, wiped: Wiped) -> Infallible {
+        enter(self.off, way, wiped)
     }
 
     fn say(&mut self, line: &'static [u8]) {

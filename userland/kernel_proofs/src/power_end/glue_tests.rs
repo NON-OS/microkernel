@@ -22,6 +22,9 @@ use super::source::body;
 const SHUTDOWN: &str =
     include_str!("../../../../src/security/hardening/memory_sanitization/shutdown_wipe.rs");
 const RUNNING: &str = include_str!("../../../../src/security/zerostate/running.rs");
+const ENTER: &str = include_str!("../../../../src/arch/power/enter.rs");
+const STRANDED: &str = include_str!("../../../../src/arch/power/stranded.rs");
+const RESET: &str = include_str!("../../../../src/arch/x86_64/acpi/power_reboot.rs");
 
 #[test]
 fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
@@ -45,7 +48,7 @@ fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
     }
     let heap = body(SHUTDOWN, "heap");
     assert!(heap.contains("set+=unsafe{erase_seeded(start,size,seed)};}set==0"), "{heap}");
-    let whole = "wipe(&mutMachine,others_halted)";
+    let whole = "matchwipe(&mutMachine,others_halted){true=>Wiped::Whole,false=>Wiped::Partly,}";
     assert_eq!(body(SHUTDOWN, "zerostate_shutdown_wipe"), whole);
 }
 
@@ -61,9 +64,34 @@ fn each_step_of_the_way_out_is_its_own_call() {
         ("halt_by_nmi", "crate::smp::send_panic_ipi();"),
         ("all_halted", "unsafe{crate::smp::stop_done()};"),
         ("wipe", "zerostate_shutdown_wipe(halted)"),
-        ("enter", "enter(self.off,way)"),
+        ("enter", "enter(self.off,way,wiped)"),
         ("say", "crate::sys::serial::println(line);"),
     ] {
         assert_eq!(body(RUNNING, step), call, "{step}");
     }
+}
+
+#[test]
+fn a_machine_that_stays_on_says_why_and_that_it_is_safe_before_it_parks() {
+    let x86 = body(ENTER, "enter");
+    assert!(x86.contains(
+        "PowerOff::Shutdown=>matchway.off.as_ref(){Some(off)=>{let_=shutdown_prepared(off);\
+         stranded(NO_S5,wiped)}None=>stranded(NO_WAY,wiped),}"
+    ));
+    let reset = "PowerOff::Reboot=>reboot_from(way.fadt,||crate::sys::serial::println(NO_RESET)),";
+    assert!(x86.contains(reset));
+    assert!(x86.contains("crate::arch::aarch64::psci::system_off();stranded(NO_OFF,wiped)"));
+    let reboot = body(RESET, "reboot_from");
+    let order = ["cli();reset_sequence(&mutPortBus,fadt.as_ref());refused();", "lidt"];
+    assert!(
+        reboot.find(order[0]).expect("said before every way was tried")
+            < reboot.find(order[1]).unwrap()
+    );
+    let last = body(STRANDED, "stranded");
+    let line =
+        "println(why);Line::new().str(b\"[POWER]\").str(SAFE).str(b\"\").str(wiped.words()).end();";
+    assert!(last.starts_with(line), "{last}");
+    assert!(last.contains("Wiped::HeapOnly=>panic_note(SAFE),"));
+    assert!(last.contains("Wiped::Whole|Wiped::Partly=>show_notice(SAFE,&[wiped.words()]),"));
+    assert!(last.ends_with("crate::arch::halt_loop()"));
 }

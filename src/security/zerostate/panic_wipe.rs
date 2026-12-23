@@ -39,7 +39,7 @@
 
 use super::panic_plan::{plan, Span, MAX_SPANS};
 use super::panic_stack::stack_keep;
-use crate::arch::power::{enter, PowerOff};
+use crate::arch::power::{enter, PowerOff, Wiped};
 use crate::memory::layout::KSTACK_SIZE;
 use crate::security::hardening::memory_sanitization::zero::secure_zero;
 use crate::sys::serial::println;
@@ -81,5 +81,5 @@ pub(crate) fn panic_wipe_and_off() -> ! {
         }
     }
     println(b"[ZEROSTATE] panic: the wipe has finished; handing over to the firmware");
-    enter(PowerOff::Shutdown, off)
+    enter(PowerOff::Shutdown, off, Wiped::HeapOnly)
 }

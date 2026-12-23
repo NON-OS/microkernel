@@ -35,4 +35,4 @@ pub use init::{disable_display, has_screen, init_after_fb, on_screen, take_scree
 pub use notice_screen::show_notice;
 pub use output::{error, fatal_line, info, mirror, ok, stage, warn};
 pub(crate) use panic_screen::draw_text;
-pub use panic_screen::show as panic_screen;
+pub use panic_screen::{note as panic_note, show as panic_screen};

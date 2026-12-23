@@ -16,11 +16,13 @@
 
 //! The power-off run on the host: the kernel's own order of the way out
 //! (end_order.rs) and of the wipe (wipe_order.rs), on a machine whose parts
-//! can each fail; and the locks it takes once CPUs have halted
-//! (stop_phase.rs).
+//! can each fail; the locks it takes once CPUs have halted (stop_phase.rs);
+//! and what a machine that stays on says (last_words.rs).
 
 #[path = "../../../../src/security/zerostate/end_order.rs"]
 mod end_order;
+#[path = "../../../../src/arch/power/last_words.rs"]
+mod last_words;
 #[path = "../../../../src/smp/stop_phase.rs"]
 mod stop_phase;
 #[path = "../../../../src/security/hardening/memory_sanitization/wipe_order.rs"]

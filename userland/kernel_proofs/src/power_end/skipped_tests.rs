@@ -17,6 +17,7 @@
 //! A part of the wipe that was skipped always says so, at once and by name,
 //! never stops the parts after it, and never lets the wipe be called whole.
 
+use super::last_words::Wiped;
 use super::machine::{run, Rig};
 use super::wipe_order::PARTS;
 
@@ -43,7 +44,7 @@ fn each_part_that_fails_is_said_and_the_rest_still_run() {
         let at = want.iter().position(|s| s == part).expect(part);
         want.insert(at + 1, line.to_string());
         assert_eq!(out.steps, want, "{part}");
-        assert!(!out.whole, "{part}");
+        assert_eq!(out.wiped, Wiped::Partly, "{part}");
     }
 }
 
