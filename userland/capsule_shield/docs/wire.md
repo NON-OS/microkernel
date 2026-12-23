@@ -60,7 +60,10 @@ logs of the pool to the head over Tor, each node of the list tried in turn
 (`userland/capsule_shield/src/ops/pool_node.rs`), and answers the block read to, the transfers and
 waiting payments seen, and one `held` line per asset
 (`asset|spendable|pending|notes|unit`). `OP_POOL_STATE` (22) answers at once
-with what the last open or sync left, or `open=0`.
+with what the last open or sync left, or `open=0`. `OP_POOL_RECEIVED` (26)
+answers the same way with the newest 64 notes that reached the account, a
+`got` line each (`asset|units|unit|block|way|leaf`): its own notes only,
+without its change, with no memo and no key.
 
 A sync also asks the EntryPoint for the stake of the pool and the state
 names it (`stake`, in wei). The pool works unstaked; only bundlers refuse

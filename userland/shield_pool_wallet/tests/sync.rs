@@ -76,3 +76,24 @@ fn a_node_that_stops_answering_keeps_the_pages_read_and_the_rest_is_read_later()
     assert_eq!(alice.sync(&mut node, &|_, _| {}).unwrap().events, 1);
     assert_eq!(alice.held(), [held(ETH, 0, 12, 2), held(TOKEN, 0, 9, 1)]);
 }
+
+#[test]
+fn what_reached_a_wallet_is_listed_without_its_change_and_forgotten_with_the_view() {
+    let (mut node, mut alice, mut bob) = paid_pool();
+    alice.sync(&mut node, &|_, _| {}).unwrap();
+    assert!(alice.received().0.is_empty(), "a payment not in the tree is not listed");
+    settles(&mut node, 12_001, &alice, ETH, Action::Insert);
+    alice.sync(&mut node, &|_, _| {}).unwrap();
+    let to = Address::parse(&bob.address().unwrap()).unwrap();
+    settles(&mut node, 30_000, &alice, ETH, Action::Send { to, units: 4 });
+    alice.sync(&mut node, &|_, _| {}).unwrap();
+    let row = |r: &shield_pool_wallet::Received| (r.asset, r.units, r.block, r.public);
+    let got: Vec<_> = alice.received().0.iter().map(row).collect();
+    assert_eq!(got.len(), 3, "the two ETH payments and the token, no change");
+    assert!(got.iter().all(|g| g.2 == 12_001 && g.3));
+    alice.sync(&mut node, &|_, _| {}).unwrap();
+    assert_eq!(alice.received().0.len(), 3, "a second read lists nothing twice");
+    bob.sync(&mut node, &|_, _| {}).unwrap();
+    let last = bob.received().0.last().map(row);
+    assert_eq!(last, Some((ETH, 4, 30_000, false)));
+}

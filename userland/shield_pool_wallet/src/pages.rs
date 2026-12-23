@@ -54,7 +54,7 @@ fn logs(
     pool: &[u8; 20],
     signature: &str,
     (from, to): (u64, u64),
-) -> Result<Vec<Log>, Stop> {
+) -> Result<Vec<(u64, Log)>, Stop> {
     let topic = keccak256(signature.as_bytes());
     let reply = chain.ask(&request_logs(pool, &topic, from, to, 1)).map_err(Stop::Chain)?;
     let read = parse_logs(&reply).ok_or(Stop::Reply)?;
@@ -64,7 +64,7 @@ fn logs(
         if log.address != *pool || log.topics.first() != Some(&topic) || !within {
             return Err(Stop::Reply);
         }
-        out.push(Log { topics: log.topics, data: log.data });
+        out.push((log.block, Log { topics: log.topics, data: log.data }));
     }
     Ok(out)
 }
@@ -72,20 +72,20 @@ fn logs(
 /// The payments and then the transfers of the blocks `from..=to`, each in
 /// the order the node returned them, which is chain order. Reading every
 /// payment of a page before its transfers is sound: a payment only joins
-/// the queue, and a transfer only names notes already in it.
+/// the queue, and a transfer only names notes already in it. Each has its block.
 pub(crate) fn page(
     chain: &mut dyn Chain,
     pool: &[u8; 20],
     blocks: (u64, u64),
-) -> Result<Vec<Event>, Stop> {
+) -> Result<Vec<(u64, Event)>, Stop> {
     let pays = logs(chain, pool, PAY_TOPIC, blocks)?;
     let transfers = logs(chain, pool, TRANSFER_TOPIC, blocks)?;
     let mut out = Vec::with_capacity(pays.len().saturating_add(transfers.len()));
-    for log in &pays {
-        out.push(paid(log).map_err(Stop::Log)?);
+    for (block, log) in &pays {
+        out.push((*block, paid(log).map_err(Stop::Log)?));
     }
-    for log in &transfers {
-        out.push(settled(log).map_err(Stop::Log)?);
+    for (block, log) in &transfers {
+        out.push((*block, settled(log).map_err(Stop::Log)?));
     }
     Ok(out)
 }

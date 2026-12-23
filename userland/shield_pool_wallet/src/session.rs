@@ -20,6 +20,7 @@ use shielded_pool_core::keys::{Keys, Phrase};
 use shielded_pool_core::scan::{Event, View};
 use shielded_pool_core::Error;
 
+use crate::received::Kept;
 use crate::{Pool, Stop};
 
 /// One open wallet of the pool.
@@ -30,6 +31,7 @@ pub struct Session {
     pub(crate) deployed: u64,
     pub(crate) next: u64,
     pub(crate) paid: u64,
+    pub(crate) got: Kept,
 }
 
 impl Session {
@@ -40,7 +42,8 @@ impl Session {
             .and_then(|phrase| phrase.seed(""))
             .and_then(|seed| Keys::from_seed(&seed, 0))
             .map_err(|_| Stop::Keys)?;
-        Ok(Session { keys, view: View::default(), pool, deployed, next: deployed, paid: 0 })
+        let (view, got) = (View::default(), Kept::default());
+        Ok(Session { keys, view, pool, deployed, next: deployed, paid: 0, got })
     }
 
     /// The `nox1` address payments are sent to.
@@ -63,6 +66,12 @@ impl Session {
         crate::held::of(&self.view)
     }
 
+    /// The notes that reached this wallet, oldest first, and how many older
+    /// ones are no longer kept.
+    pub fn received(&self) -> (&[crate::Received], u64) {
+        self.got.all()
+    }
+
     /// The keys and the view, for a transfer to be planned and built on.
     pub fn parts(&self) -> (&Keys, &View) {
         (&self.keys, &self.view)
@@ -70,9 +79,9 @@ impl Session {
 
     /// Reads one page into the view. An event the view already holds is
     /// passed over, so a page read twice changes nothing.
-    pub(crate) fn read(&mut self, page: &[Event]) -> Result<u64, Stop> {
+    pub(crate) fn read(&mut self, page: &[(u64, Event)]) -> Result<u64, Stop> {
         let mut fresh = 0u64;
-        for event in page {
+        for (block, event) in page {
             let known = match event {
                 Event::Paid(p) => p.index < self.paid,
                 Event::Settled(s) => record_index(&s.record)? < self.view.tree().count(),
@@ -81,6 +90,7 @@ impl Session {
                 continue;
             }
             self.view.read(&self.keys, event).map_err(|_: Error| Stop::History)?;
+            self.got.read(&self.view, event, *block);
             if let Event::Paid(p) = event {
                 self.paid = p.index.saturating_add(1);
             }
@@ -101,5 +111,6 @@ impl Session {
     /// Forgets everything read: the next sync starts at the deployment.
     pub(crate) fn forget(&mut self) {
         (self.view, self.next, self.paid) = (View::default(), self.deployed, 0);
+        self.got = Kept::default();
     }
 }
