@@ -136,6 +136,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nvme_lent"
+path = "fuzz_targets/nvme_lent.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]
