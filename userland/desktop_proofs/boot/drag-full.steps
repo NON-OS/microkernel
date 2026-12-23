@@ -1,0 +1,113 @@
+# A window opened, dragged by its title bar, made full screen and back, and
+# closed, on the test image (make test-image) built with
+# nonos-capsule-calculator, at the drive's 1920x1080, driven with
+# tools/nonos-drive. Setup, the unlock, the Terminal and its console are the
+# steps of userland/nonos_musl/test/libc-test.steps, with its throwaway
+# passphrase. `calculator` at the console opens Calculator, and the shell
+# says `[WIN-OPEN] Calculator opened: pid <p> window <w> at <x>,<y>`, where
+# the window manager put it (capsule_desktop_shell/src/server/window_line.rs).
+# The pointer takes its title bar and drags it down and left in eight
+# steps of 25 by 12 or 13 pixels, shot halfway,
+# then presses its maximize control, and the shell says `[WIN-FULL]
+# Calculator full screen on`; the control again, in the full-screen title
+# bar, and `[WIN-FULL] Calculator full screen off`. Ctrl+Alt+T and `kill
+# calculator` close it: `[WIN-CLOSE] Calculator closed`.
+#
+# The pointer places are those of the cascade (capsule_wm window_open
+# cascade.rs) for Calculator, 880x596 at scale 1.25 on 1920x1080, opened
+# second after the Terminal: at 474,204, its title bar at y 238 and its
+# maximize control at x +1014 (toolkit decorations control_rect.rs). The
+# [WIN-OPEN] line says where it really opened; a boot that differs moves
+# these steps by the difference. That no drawn frame tears, a window at two
+# places or a stale pixel where it was, is the host proof
+# compositor_proofs scene/drag_full_tests.rs, step by step against a full
+# frame.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:calculator
+key:ret
+until:[WIN-OPEN] Calculator opened:60
+wait:10
+shot:calculator-open
+abs:874,238
+wait:1
+press
+abs:849,250
+abs:824,263
+abs:799,275
+abs:774,288
+shot:drag-half
+abs:749,300
+abs:724,313
+abs:699,325
+abs:674,338
+release
+wait:3
+shot:dragged
+abs:1288,339
+wait:1
+click
+until:[WIN-FULL] Calculator full screen on:20
+wait:5
+shot:full-screen
+abs:1847,80
+wait:1
+click
+until:[WIN-FULL] Calculator full screen off:20
+wait:5
+shot:full-screen-off
+key:ctrl+alt+t
+wait:10
+type:kill calculator
+key:ret
+until:[WIN-CLOSE] Calculator closed:60
+shot:closed
