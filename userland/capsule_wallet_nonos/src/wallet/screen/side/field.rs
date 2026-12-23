@@ -21,10 +21,11 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
-use crate::wallet::look::ink::{BORDER, CYAN, DIM, GROUND, TEXT};
+use super::chips::{chip_h, chips, chips_w};
+use crate::wallet::look::ink::{BORDER, CYAN, DIM, TEXT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, plain, px, right, text, width};
-use crate::wallet::look::shapes::{fill, frame};
+use crate::wallet::look::pen::{line, plain, px, right, text};
+use crate::wallet::look::shapes::frame;
 use crate::wallet::screen::hits::{self, Press};
 
 /// `name` over a line holding `value` (or `hint`, greyed, while empty), the
@@ -72,20 +73,7 @@ pub fn amount(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, a: &AmountBox, press
     text(fb, x + px(20), top + px(18), Kind::Amount, shown, ink);
     hits::put(press, Rect::new(x, top, w / 2, r.h));
     /* The coins sit at the right end, left to right as Tab reaches them. */
-    let wide = |coin: &str| width(Kind::Label, coin) + px(34);
-    let mut cx = (x + w - px(20)).saturating_sub(coins.iter().map(|c| wide(c)).sum::<u32>());
-    let chip_h = px(44).max(line(Kind::Label) + px(18));
-    for (i, coin) in coins.iter().enumerate() {
-        let chip = Rect::new(cx, top + (r.h - chip_h) / 2, wide(coin), chip_h);
-        let words = if i as u8 == picked {
-            fill(fb, chip, TEXT);
-            GROUND
-        } else {
-            DIM
-        };
-        text(fb, cx + px(17), chip.y + (chip.h - line(Kind::Label)) / 2, Kind::Label, coin, words);
-        hits::put(Press::Asset(i as u8), chip);
-        cx += chip.w;
-    }
+    let cx = (x + w - px(20)).saturating_sub(chips_w(coins));
+    chips(fb, cx, top + (r.h - chip_h()) / 2, coins, Some(picked), false, Press::Asset);
     top + r.h
 }
