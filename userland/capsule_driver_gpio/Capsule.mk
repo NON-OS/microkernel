@@ -21,6 +21,7 @@ CAPSULE_REQUIRED_CAPS    := 0x78018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/gpio_capsule
 
+CAPSULE_LABEL            := Laptop signal lines
 CAPSULE_SUMMARY          := Lines that laptop touchpads and lids report on.
 include nonos-mk/capsule.mk
 # Builds and is proven on the host. Its wire was never checked against the client, and it has no

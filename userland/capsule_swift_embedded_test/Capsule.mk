@@ -39,6 +39,7 @@ CAPSULE_PREBUILT_BIN       := $(SWIFT_TEST_OUT)/bin/swift-embedded-test
 CAPSULE_METADATA           := Embedded Swift tests, Swift on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Embedded Swift test
 CAPSULE_SUMMARY          := Runs Embedded Swift programs.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

@@ -41,7 +41,9 @@ class Meta:
         self.caps = fields.get("CAPSULE_REQUIRED_CAPS", "")
         self.optional_caps = fields.get("CAPSULE_OPTIONAL_CAPS", "")
         self.dev_only = fields.get("CAPSULE_DEV_ONLY", "") == "1"
+        self.label = fields.get("CAPSULE_LABEL", "") or slug
         self.about = fields.get("CAPSULE_SUMMARY", "")
+        self.without = fields.get("CAPSULE_WITHOUT", "")
         self.kind = fields.get("CAPSULE_KIND", "")
         # Each need as the names of which one will do.
         self.needs = tuple(tuple(n.split("|")) for n in fields.get("CAPSULE_NEEDS", "").split())

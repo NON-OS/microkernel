@@ -18,6 +18,8 @@ CAPSULE_REQUIRED_CAPS    := 0x1000000018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_input_router
 
 CAPSULE_IPC_PEERS        := app.* compositor desktop_shell net.dns net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := Keys and clicks
 CAPSULE_SUMMARY          := Sends key presses and clicks to the right window.
+CAPSULE_WITHOUT          := no key or click would reach an app
 CAPSULE_NEEDS            := keyboard|pointer
 include nonos-mk/capsule.mk

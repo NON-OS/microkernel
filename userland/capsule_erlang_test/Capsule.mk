@@ -40,6 +40,7 @@ CAPSULE_PREBUILT_BIN       := $(ERLANG_TEST_OUT)/bin/erlang-test
 CAPSULE_METADATA           := Erlang/OTP test suite, BEAM on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Erlang tests
 CAPSULE_SUMMARY          := Runs the test suite of Erlang/OTP.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

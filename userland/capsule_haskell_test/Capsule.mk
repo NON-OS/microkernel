@@ -37,6 +37,7 @@ CAPSULE_PREBUILT_BIN       := $(HASKELL_TEST_OUT)/bin/haskell-test
 CAPSULE_METADATA           := GHC test suite, Haskell on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Haskell tests
 CAPSULE_SUMMARY          := Runs the test suite of the Haskell compiler.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

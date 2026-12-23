@@ -22,6 +22,7 @@ CAPSULE_DEV_ONLY         := 1
 CAPSULE_DEV_CARGO_FEATURES := devnet
 
 CAPSULE_IPC_PEERS        := app.* installer market.index nox_settle payment power
+CAPSULE_LABEL            := NOX contract probe
 CAPSULE_SUMMARY          := Reads the NOX contracts once at boot, to test them.
 CAPSULE_NEEDS            := nox_settle
 CAPSULE_KIND             := test

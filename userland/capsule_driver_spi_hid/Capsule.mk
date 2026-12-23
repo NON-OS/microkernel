@@ -20,6 +20,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/spi_hid_capsule
 
 CAPSULE_IPC_PEERS        := acpi driver.spi0 net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Keyboards on SPI
 CAPSULE_SUMMARY          := Laptop keyboards and touchpads on the SPI bus.
 CAPSULE_NEEDS            := driver.spi0 acpi
 CAPSULE_PROVIDES         := keyboard pointer

@@ -42,6 +42,7 @@ CAPSULE_PREBUILT_BIN       := $(ELIXIR_TEST_OUT)/bin/elixir-test
 CAPSULE_METADATA           := Elixir ExUnit test suite, BEAM on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Elixir tests
 CAPSULE_SUMMARY          := Runs the ExUnit tests of Elixir.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

@@ -32,6 +32,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/bt_usb_capsule
 
 CAPSULE_IPC_PEERS        := app.* desktop_shell driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 keyring net.dns net.sockets policy power vfs_pool
+CAPSULE_LABEL            := Bluetooth input
 CAPSULE_SUMMARY          := Bluetooth keyboards and mice, on a USB adapter.
 CAPSULE_NEEDS            := usb-host keyring
 CAPSULE_PROVIDES         := keyboard pointer

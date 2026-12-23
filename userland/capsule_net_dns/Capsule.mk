@@ -18,6 +18,7 @@ CAPSULE_IPC_PEERS        := app.* net.dhcp.client net.sockets net.udp policy pow
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_LABEL            := Names alone
 CAPSULE_SUMMARY          := Looks up names (only without net-core).
 CAPSULE_NEEDS            := net.udp
 CAPSULE_IDLE_BESIDE      := net-core

@@ -22,6 +22,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/fido_capsule
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Security keys
 CAPSULE_SUMMARY          := FIDO2 security keys on a USB port.
 CAPSULE_NEEDS            := usb-host
 include nonos-mk/capsule.mk

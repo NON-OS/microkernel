@@ -59,7 +59,7 @@ The shell shows a notice: "Volume 45%", "Muted", or "No sound output" with the r
 
 ## Authority and privacy
 
-- `driver.hda0` holds the [capabilities](../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, [`userland/capsule_driver_hda/Capsule.mk:21-26`](../../userland/capsule_driver_hda/Capsule.mk#L21-L26 "CAPSULE_OPTIONAL_CAPS")).
+- `driver.hda0` holds the [capabilities](../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, [`userland/capsule_driver_hda/Capsule.mk:21-27`](../../userland/capsule_driver_hda/Capsule.mk#L21-L27 "CAPSULE_OPTIONAL_CAPS")).
 - `audio.server` holds IPC and Memory only, with the same optional Debug (`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_audio/Capsule.mk:16-19`](../../userland/capsule_audio/Capsule.mk#L16-L19 "CAPSULE_REQUIRED_CAPS")). It owns no hardware.
 - No sample and no stream state is stored. PCM lives in the queue and the DMA ring only while it plays.
 
@@ -70,7 +70,7 @@ With Debug granted the driver writes `[HDA]` lines and the server `[AUDIO]` line
 ## How this is checked
 
 - [Proof crates](../overview/glossary-peer-list.md#proof-crate), all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and the QEMU duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
-- The QEMU run target attaches an `intel-hda` controller with an `hda-duplex` codec (`QEMU_AUDIO`, [`mk/10-qemu.mk:110`](../../mk/10-qemu.mk#L110 "QEMU_AUDIO")).
+- The QEMU run target attaches an `intel-hda` controller with an `hda-duplex` codec (`QEMU_AUDIO`, [`mk/10-qemu.mk:125`](../../mk/10-qemu.mk#L125 "QEMU_AUDIO")).
 - Intel HD Audio and the volume keys have one real-hardware report. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 
 ## Parts

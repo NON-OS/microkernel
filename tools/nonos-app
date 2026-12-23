@@ -176,6 +176,7 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
 CAPSULE_PREBUILT_BIN       := target/upstream-$bin/bin/$bin
 CAPSULE_METADATA           := crates.io $crate publisher
+CAPSULE_LABEL              := $slug
 CAPSULE_SUMMARY            := $slug from crates.io, for the Terminal.
 CAPSULE_KIND               := tool
 

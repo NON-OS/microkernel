@@ -23,5 +23,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/smbus_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Intel SMBus
 CAPSULE_SUMMARY          := The Intel bus of sensors and memory modules.
 include nonos-mk/capsule.mk

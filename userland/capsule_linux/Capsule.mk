@@ -60,6 +60,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_linux
 # the relay of the host at 10.0.2.2:8080, dialled directly (docs/build/dev-mirror.md).
 CAPSULE_DEV_CARGO_FEATURES := dev-mirror,direct-route
 CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell input_router net.anon net.dns net.sockets net.socks5 policy power tool.model-fetch user_files vfs_pool wm
+CAPSULE_LABEL            := Linux programs
 CAPSULE_SUMMARY          := Runs Linux programs, each in a box of its own.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

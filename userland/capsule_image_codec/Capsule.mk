@@ -14,5 +14,6 @@ CAPSULE_REQUIRED_CAPS    := 0x3018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_image_codec
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Picture formats
 CAPSULE_SUMMARY          := Decodes pictures for the picture viewer.
 include nonos-mk/capsule.mk

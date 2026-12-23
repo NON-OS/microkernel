@@ -24,5 +24,6 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_proof_io
 # (src/tide_class.rs) runs the engine kernels over heap batches.
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := First program
 CAPSULE_SUMMARY          := The first program started: shows programs run.
 include nonos-mk/capsule.mk

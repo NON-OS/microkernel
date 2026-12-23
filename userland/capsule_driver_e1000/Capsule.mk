@@ -30,6 +30,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/e1000_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Intel virtual card
 CAPSULE_SUMMARY          := Intel gigabit network cards of virtual machines.
 CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

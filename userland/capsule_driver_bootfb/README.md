@@ -1,6 +1,6 @@
 # capsule_driver_bootfb
 
-Status: not in the image. The broker side is on main: the boot framebuffer is published as a firmware-bus display device at boot and `MkBootFramebuffer` answers its mode ([`src/kernel_core/init/entry/microkernel_init.rs:78`](../../src/kernel_core/init/entry/microkernel_init.rs#L78 "register_boot_framebuffer"), [`src/syscall/abi/registry/mk2.rs:48`](../../src/syscall/abi/registry/mk2.rs#L48 "MkBootFramebuffer")).
+Status: not in the image. The broker side is on main: the boot framebuffer is published as a firmware-bus display device at boot and `MkBootFramebuffer` answers its mode ([`src/kernel_core/init/entry/microkernel_init.rs:89`](../../src/kernel_core/init/entry/microkernel_init.rs#L89 "register_boot_framebuffer"), [`src/syscall/abi/registry/mk2.rs:48`](../../src/syscall/abi/registry/mk2.rs#L48 "MkBootFramebuffer")).
 What is missing is the capsule side of the kernel: `Capsule.mk` names the feature `nonos-capsule-driver-bootfb` and the mirror `src/hardware/bootfb_capsule`, neither of which exists yet, and it still sets `CAPSULE_NOT_IN_IMAGE` ([`userland/capsule_driver_bootfb/Capsule.mk:11`](Capsule.mk#L11 "CAPSULE_FEATURE"), [`userland/capsule_driver_bootfb/Capsule.mk:27`](Capsule.mk#L27 "CAPSULE_KERNEL_MIRROR"), [`userland/capsule_driver_bootfb/Capsule.mk:36`](Capsule.mk#L36 "CAPSULE_NOT_IN_IMAGE")).
 Nothing spawns it, so no image carries it.
 
@@ -91,4 +91,4 @@ No image carries it, so no boot runs it. Not tested in this release.
 
 ## Explicit non-goals today
 
-Mode setting, a hardware cursor, framebuffers other than 32-bit ([`userland/capsule_driver_bootfb/src/fb.rs:17-21`](src/fb.rs#L17-L21 "not served")).
+Mode setting, a hardware cursor, framebuffers other than 32-bit ([`userland/capsule_driver_bootfb/src/fb.rs:22-26`](src/fb.rs#L22-L26 "not served")).

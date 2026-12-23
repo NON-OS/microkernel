@@ -24,6 +24,7 @@ CAPSULE_REQUIRED_CAPS    := 0x198018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Realtek RTL8139
 CAPSULE_SUMMARY          := Realtek RTL8139 network cards.
 CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

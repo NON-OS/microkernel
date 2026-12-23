@@ -31,6 +31,7 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_shield_vectors
 CAPSULE_DEV_ONLY           := 1
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Private payment vectors
 CAPSULE_SUMMARY          := Checks private payments against known answers.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

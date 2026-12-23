@@ -38,6 +38,7 @@ CAPSULE_PREBUILT_BIN       := $(LUA_TEST_OUT)/bin/lua-test
 CAPSULE_METADATA           := Lua test suite, Lua on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Lua tests
 CAPSULE_SUMMARY          := Runs the test suite of Lua.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

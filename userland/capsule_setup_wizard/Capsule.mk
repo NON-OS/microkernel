@@ -33,6 +33,7 @@ CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.ax88
 # Direct, offered as a route: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_LABEL            := First setup
 CAPSULE_SUMMARY          := Asks language, passphrase and privacy at first.
 CAPSULE_NEEDS            := compositor input_router keyring
 include nonos-mk/capsule.mk

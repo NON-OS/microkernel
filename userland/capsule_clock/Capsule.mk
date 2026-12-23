@@ -16,6 +16,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_clock
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := Clock
 CAPSULE_SUMMARY          := Clock, alarms, timer and stopwatch.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

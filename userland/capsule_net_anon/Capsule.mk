@@ -30,6 +30,8 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_anon
 
 CAPSULE_IPC_PEERS        := app.* attest crypto_pool net.dns net.nym net.sockets net.tcp policy power vfs_pool
+CAPSULE_LABEL            := Tor
 CAPSULE_SUMMARY          := Sends traffic through Tor.
+CAPSULE_WITHOUT          := nothing would go through Tor
 CAPSULE_NEEDS            := net.tcp crypto_pool
 include nonos-mk/capsule.mk

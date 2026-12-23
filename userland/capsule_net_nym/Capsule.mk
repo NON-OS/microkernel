@@ -17,6 +17,8 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_nym
 
 CAPSULE_IPC_PEERS        := app.city attest crypto_pool net.anon net.dhcp.client net.dns net.sockets net.tcp power vfs_pool
+CAPSULE_LABEL            := Nym
 CAPSULE_SUMMARY          := Sends traffic through the Nym mixnet.
+CAPSULE_WITHOUT          := nothing would go through Nym
 CAPSULE_NEEDS            := net.tcp
 include nonos-mk/capsule.mk

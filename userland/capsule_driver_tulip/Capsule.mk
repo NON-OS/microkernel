@@ -22,6 +22,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/tulip_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := DEC 21140 network
 CAPSULE_SUMMARY          := DEC 21140 network cards, as in old Hyper-V.
 CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

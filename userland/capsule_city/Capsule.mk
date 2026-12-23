@@ -24,6 +24,7 @@ CAPSULE_DEV_ONLY         := 1
 CAPSULE_DEV_CARGO_FEATURES := city-frametime,city-recorder,city-agora
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router market.index net.dns net.nym net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := City
 CAPSULE_SUMMARY          := Draws the agents on this machine as a city.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

@@ -18,6 +18,8 @@ CAPSULE_REQUIRED_CAPS    := 0x80000000018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_power
 
 CAPSULE_IPC_PEERS        := acpi app.* desktop_shell net.dns net.sockets tool.install vfs_pool
+CAPSULE_LABEL            := Power
 CAPSULE_SUMMARY          := Turns the machine off and restarts it.
+CAPSULE_WITHOUT          := Power Off would do nothing
 CAPSULE_WANTS            := acpi
 include nonos-mk/capsule.mk

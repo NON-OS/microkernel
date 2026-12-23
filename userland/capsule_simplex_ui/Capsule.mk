@@ -23,6 +23,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_simplex_ui
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := Messages
 CAPSULE_SUMMARY          := SimpleX private messages.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

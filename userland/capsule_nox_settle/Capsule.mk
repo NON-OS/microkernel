@@ -27,6 +27,7 @@ CAPSULE_DEV_CARGO_FEATURES := devnet,direct-route
 # said on the serial log there, and nowhere on a release image.
 CAPSULE_DEV_OPTIONAL_CAPS := 0x100
 CAPSULE_IPC_PEERS        := app.* crypto_pool installer market.index net.anon net.dns net.sockets net.socks5 nox_probe payment policy power vfs_pool
+CAPSULE_LABEL            := Wallet payments
 CAPSULE_SUMMARY          := Reads the chain and sends payments for the wallet.
 CAPSULE_NEEDS            := net.sockets
 include nonos-mk/capsule.mk
