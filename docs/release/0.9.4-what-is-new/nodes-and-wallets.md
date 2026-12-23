@@ -50,7 +50,7 @@ flowchart LR
 - The pool is named once, by address, first block and the keccak-256 of its whole runtime; the wallet opens only that pool. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs:24`](../../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L24 "PoolAt")
 - Every read is asked of two hosts and taken only when both agree, the lower head of the two counting; after every read the tree built from the logs is held to the root, count and queue the pool keeps. [`userland/capsule_shield/src/ops/pool_agree.rs:31`](../../../userland/capsule_shield/src/ops/pool_agree.rs#L31 "agreed"), [`userland/capsule_shield/src/ops/pool_anchor.rs:17`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L17 "pool")
 - A sync reads to three blocks under the head and asks the pool counts at that block, so the counts and the logs are of one block. [`userland/nonos_eth_rpc/src/request_eth_call.rs:26`](../../../userland/nonos_eth_rpc/src/request_eth_call.rs#L26 "request_eth_call_at")
-- The wallet opens the pool account from the recovery words, zeroed once sent, only on a network that has the pool. [`userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs:65`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs#L65 "ensure")
+- The wallet opens the pool account from the recovery words, zeroed once sent, only on a network that has the pool. [`userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs:67`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs#L67 "ensure")
 
 ### The wallet and NOX
 

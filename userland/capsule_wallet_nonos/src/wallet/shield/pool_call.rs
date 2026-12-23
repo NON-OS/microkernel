@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use shield_wire::{OP_POOL_CALL, STATUS_OK};
 
 use super::client::call;
-use super::pool_check::{approve_ok, pay_ok, NOT_THE_DEPOSIT};
+use super::pool_check::{approve_ok, claim_ok, pay_ok, NOT_THE_CLAIM, NOT_THE_DEPOSIT};
 use super::pool_plan::{piece_into, NO_PLAN};
 use super::pool_spend_check::{spend_ok, Asked, NOT_THE_SPEND};
 use crate::wallet::act::Purpose;
@@ -69,6 +69,10 @@ fn asked(state: &State, pool: &[u8; 20], data: &[u8]) -> Result<(), &'static str
     let ok = match flow.kind {
         Kind::Deposit if flow.calls.len() == 2 && flow.at == 0 => approve_ok(data, pool, flow.base),
         Kind::Deposit => pay_ok(data, &flow.asset, flow.units),
+        Kind::Claim => {
+            let ok = claim_ok(data, &flow.receiver, &flow.asset);
+            return ok.then_some(()).ok_or(NOT_THE_CLAIM);
+        }
         kind => {
             let out = if kind == Kind::Withdraw { flow.units } else { 0 };
             let own = crate::wallet::accounts::settle(state).ok_or(NO_SETTLE_ACCOUNT)?.address;

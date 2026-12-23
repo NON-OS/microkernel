@@ -56,6 +56,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         Press::Pick(i) => ui.size = Some(i),
         Press::Dest(d) => (ui.payee.to_meter, ui.payee.to_deposit) = (d == 1, None),
         Press::Field(f) => ui.focus = f,
+        Press::Claim(i) => crate::wallet::shield::pool_claim::claim(state, i),
         Press::Footer(n) => return super::footer::footer(state, n),
         Press::Row(super::landed::ROW_SCAN) if ui.screen == SHIELD_HOME => scan_job::start(state),
         Press::Row(super::landed::ROW_FURTHER) if ui.screen == SHIELD_HOME => {

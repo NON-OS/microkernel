@@ -21,8 +21,8 @@ use alloc::format;
 use alloc::string::String;
 
 use shield_wire::{
-    field, hex, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_RECEIVED, OP_POOL_SPEND, OP_POOL_SYNC,
-    STATUS_OK,
+    field, hex, OP_POOL_CLAIM, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_OWED, OP_POOL_RECEIVED,
+    OP_POOL_SPEND, OP_POOL_SYNC, STATUS_OK,
 };
 
 use super::client::call;
@@ -41,7 +41,9 @@ pub fn there() -> bool {
 /// Whether the picked network runs `op`: the shield of that network, or
 /// the reading of the depth 26 pool where that pool is.
 pub fn serves(op: u16) -> bool {
-    super::open::here() || (matches!(op, OP_POOL_SYNC | OP_POOL_DEPOSIT | OP_POOL_SPEND) && there())
+    let pool =
+        matches!(op, OP_POOL_SYNC | OP_POOL_DEPOSIT | OP_POOL_SPEND | OP_POOL_OWED | OP_POOL_CLAIM);
+    super::open::here() || (pool && there())
 }
 
 fn open(state: &mut State) -> Result<(), String> {
@@ -92,6 +94,7 @@ pub fn read_done(state: &mut State, body: &str) {
                     crate::wallet::history::arrived(state, &a.body);
                 }
             }
+            super::pool_claim::read(state);
         }
         Err(why) => state.shield_ui.failure = Some(String::from(why)),
     }

@@ -87,6 +87,14 @@ the pool seam.
   `pool_spend_check.rs`). **Insert pending** proves queued notes of this
   account into the tree the same way. A proof survives leaving the screen
   and its call is reviewed when the Shield is next up (`pool_place.rs`).
+  A payout its account refused stays in the pool under that account's name.
+  After each reading of the pool the wallet has the service ask what is kept
+  (`OP_POOL_OWED`), lists it on Notes with its amount, coin and account, and
+  **Claim** has the call made (`OP_POOL_CLAIM`), which the wallet holds to the
+  receiver and the asset byte for byte before its review (`pool_claim.rs`,
+  `pool_check.rs`). A withdrawal is said to be paid only once the pool keeps
+  nothing for its account; until then Activity says the payout was refused or
+  not checked (`userland/capsule_wallet_nonos/src/wallet/screen/side/activity_payout.rs`).
   The pool takes no fee. Ethereum mainnet names the pool:
   `0xaFd32F7b0E40844257853473602F8Cb6570E21E2`, read from block 26,627,829,
   the block of its first deployment transaction.

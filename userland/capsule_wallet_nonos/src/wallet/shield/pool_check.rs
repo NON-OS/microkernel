@@ -21,10 +21,15 @@ use super::pool_plan::CallHead;
 
 pub const NOT_THE_DEPOSIT: &str =
     "The shield answered calls that are not this deposit, so nothing was signed.";
+pub const NOT_THE_CLAIM: &str =
+    "The shield answered a call that is not this claim, so nothing was signed.";
 
-/// The data of `approve(address,uint256)`: selector and two words.
-const APPROVE_LEN: usize = 68;
+/// The data of `approve(address,uint256)` and of a claim: selector and two
+/// words.
+const TWO_WORDS: usize = 68;
 pub const APPROVE: [u8; 4] = [0x09, 0x5e, 0xa7, 0xb3];
+/// `claim(address,address)`.
+pub const CLAIM: [u8; 4] = [0x21, 0xc0, 0xb3, 0x42];
 /// `pay(address,uint256,uint256[4],bytes)`.
 pub const PAY: [u8; 4] = [0xea, 0x3f, 0xd7, 0x7a];
 
@@ -45,7 +50,7 @@ pub fn deposit_ok(
             [approve, pay] if !eth => {
                 approve.to == *asset
                     && approve.wei == 0
-                    && approve.len == APPROVE_LEN
+                    && approve.len == TWO_WORDS
                     && pay.to == *pool
                     && pay.wei == 0
             }
@@ -57,7 +62,7 @@ pub fn deposit_ok(
 /// The data of the approval a token deposit sends first: the pool as the
 /// spender and exactly `base` as the amount.
 pub fn approve_ok(data: &[u8], pool: &[u8; 20], base: u128) -> bool {
-    let mut want = [0u8; APPROVE_LEN];
+    let mut want = [0u8; TWO_WORDS];
     want[..4].copy_from_slice(&APPROVE);
     want[16..36].copy_from_slice(pool);
     want[52..].copy_from_slice(&base.to_be_bytes());
@@ -73,4 +78,19 @@ pub fn pay_ok(data: &[u8], asset: &[u8; 20], units: u64) -> bool {
     let mut u = [0u8; 32];
     u[24..].copy_from_slice(&units.to_be_bytes());
     data.starts_with(&PAY) && word(0) == Some(&a[..]) && word(1) == Some(&u[..])
+}
+
+/// The one call of a claim: to the pool, with no wei, as long as a claim.
+pub fn claim_ok_head(calls: &[CallHead], pool: &[u8; 20]) -> bool {
+    matches!(calls, [c] if c.to == *pool && c.wei == 0 && c.len == TWO_WORDS)
+}
+
+/// The data of a claim: the receiver the pool pays and the asset, nothing
+/// else.
+pub fn claim_ok(data: &[u8], to: &[u8; 20], asset: &[u8; 20]) -> bool {
+    let mut want = [0u8; TWO_WORDS];
+    want[..4].copy_from_slice(&CLAIM);
+    want[16..36].copy_from_slice(to);
+    want[48..].copy_from_slice(asset);
+    data == want
 }

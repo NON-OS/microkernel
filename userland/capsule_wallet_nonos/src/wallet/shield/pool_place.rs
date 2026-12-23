@@ -27,7 +27,7 @@ pub fn screen(kind: Kind) -> u8 {
         Kind::Deposit => SHIELD_DEPOSIT,
         Kind::Send => SHIELD_SEND,
         Kind::Withdraw => SHIELD_WITHDRAW,
-        Kind::Insert => SHIELD_REVIEW,
+        Kind::Insert | Kind::Claim => SHIELD_REVIEW,
     }
 }
 

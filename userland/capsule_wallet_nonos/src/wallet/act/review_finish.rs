@@ -81,7 +81,10 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
             state.failure = None;
             state.scroll = 0;
         }
-        Err(why) => refuse(state, why),
+        Err(why) => {
+            let why = crate::wallet::shield::pool_claim::in_words(state, purpose, why);
+            refuse(state, why)
+        }
     }
 }
 

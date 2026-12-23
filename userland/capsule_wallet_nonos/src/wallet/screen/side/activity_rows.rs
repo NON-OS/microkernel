@@ -45,6 +45,7 @@ pub fn what(d: &Did) -> String {
         Act::Dispute => String::from("Dispute of an order"),
         Act::Refund => String::from("Refund of an order"),
         Act::Settle => String::from("Settlement of a private payment"),
+        Act::Claim => format!("Claim of {sum} the pool kept"),
     }
 }
 

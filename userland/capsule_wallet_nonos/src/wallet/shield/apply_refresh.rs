@@ -44,6 +44,13 @@ pub(super) fn refresh(state: &mut State) {
 }
 pub fn failed(state: &mut State, op: u16, why: String) {
     super::signed_first::answered(state, op, None);
+    match op {
+        /* Said where the payouts are listed; the pool itself was read. */
+        OP_POOL_OWED => return super::pool_claim::not_read(state, &why),
+        OP_POOL_SYNC => super::pool_claim::not_read(state, &why),
+        OP_POOL_CLAIM => super::pool_claim::stopped(state),
+        _ => {}
+    }
     let ui = &mut state.shield_ui;
     if matches!(op, OP_OPEN_WORDS | OP_OPEN_KEY) {
         ui.opened = false;

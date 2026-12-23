@@ -75,6 +75,8 @@ pub struct ShieldUi {
     /* The depth 26 pool account is open in the service, and its last reading. */
     pub pool_open: bool,
     pub pool: Option<crate::wallet::shield::pool_view::PoolView>,
+    /* What the pool keeps for accounts that refused a payout. */
+    pub owed: crate::wallet::shield::pool_owed::OwedRead,
     /* That account's nox1 and check code once asked for, or why not. */
     pub pool_address: Option<Result<crate::wallet::shield::pool_reply::PoolAddress, &'static str>>,
     /* The deposit under way on that pool (`shield_ui_pool`). */

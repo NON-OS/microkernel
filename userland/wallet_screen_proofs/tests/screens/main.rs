@@ -22,6 +22,7 @@ mod activity_states;
 mod armed_states;
 mod attest_state;
 mod backup_states;
+mod claim_states;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod faults;

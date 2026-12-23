@@ -36,12 +36,13 @@ pub fn did(state: &State, d: &Draft) -> Did {
             Kind::Send => Act::PayPrivately,
             Kind::Withdraw => Act::Withdraw,
             Kind::Insert => Act::Insert,
+            Kind::Claim => Act::Claim,
         },
     };
     let (amount, to) = match act {
         /* The call itself names neither: the proof hides them. */
         Act::PayPrivately => (flow.base, Payee::private(&flow.to)),
-        Act::Withdraw => (flow.base, Some(Payee::Account(flow.receiver))),
+        Act::Withdraw | Act::Claim => (flow.base, Some(Payee::Account(flow.receiver))),
         _ => (d.amount, None),
     };
     let to = to.unwrap_or(Payee::Account(d.recipient));

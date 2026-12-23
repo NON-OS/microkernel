@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The proof of a private payment while it is made: on this computer, as
-//! far as the prover says it has come, or for how long it has run. Nothing
-//! is signed or sent while it runs.
+//! What the shield does for this wallet now, and for how long: the proof of
+//! a payment made on this computer, as far as the prover says it has come,
+//! or a reading. Nothing is signed or sent while it runs.
 
 use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
+use shield_wire::{OP_POOL_CLAIM, OP_POOL_DEPOSIT, OP_POOL_OWED, OP_POOL_SPEND, OP_POOL_SYNC};
 
 use crate::wallet::look::ink::{OFF, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
@@ -41,13 +42,26 @@ pub fn stalled(state: &State) -> bool {
     crate::wallet::shield::pool_place::stalled(state)
 }
 
-/// The proof under way from `y`, `w` wide; the y under it, or `y`.
+/// What the job `op` does, over how long it has run.
+fn doing(op: u16) -> &'static str {
+    match op {
+        OP_POOL_SPEND => "Making the proof on this computer",
+        OP_POOL_SYNC => "Reading the pool",
+        OP_POOL_OWED => "Asking the pool for refused payouts",
+        OP_POOL_CLAIM => "Reading the payout to claim",
+        OP_POOL_DEPOSIT => "Preparing the deposit",
+        _ => "Working",
+    }
+}
+
+/// The job under way from `y`, `w` wide; the y under it, or `y`.
 pub fn proving(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) -> u32 {
     if state.shield_ui.waiting.is_none() {
         return y;
     }
     let job = &state.shield_ui.job;
-    plain(fb, x, y, Kind::Label, "Making the proof on this computer");
+    let op = state.shield_ui.waiting.map_or(0, |w| w.op);
+    plain(fb, x, y, Kind::Label, doing(op));
     let mut y = y + line(Kind::Label) + px(8);
     let said = match (&job.phase, job.permille) {
         (Some(p), Some(k)) => {
@@ -57,6 +71,9 @@ pub fn proving(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) -> u
     };
     text(fb, x, y, Kind::Body, &said, SOFT);
     y += line(Kind::Body) + px(10);
+    if op != OP_POOL_SPEND {
+        return y + px(14);
+    }
     let bar = Rect::new(x, y, w, px(6));
     fill(fb, bar, OFF);
     if let Some(k) = job.permille {

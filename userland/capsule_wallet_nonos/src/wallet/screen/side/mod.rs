@@ -19,6 +19,7 @@
 
 pub mod actions;
 pub mod activity;
+pub mod activity_payout;
 pub mod activity_press;
 pub mod activity_rows;
 mod activity_said;
@@ -35,6 +36,7 @@ pub mod home_absent;
 pub mod home_private;
 pub mod home_public;
 pub mod notes;
+mod notes_kept;
 pub mod notes_rows;
 pub mod notice;
 mod notices;

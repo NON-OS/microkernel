@@ -61,10 +61,16 @@ pub fn notes(state: &State, fb: &mut PaintBuffer) {
         hits::put(Press::Dismiss, Rect::new(c.x, y, c.w, end - y));
         y = end + px(20);
     }
+    if let Some(why) = state.failure {
+        let end = notice(fb, c.x, y, c.w, "Stopped before signing", why);
+        hits::put(Press::Dismiss, Rect::new(c.x, y, c.w, end - y));
+        y = end + px(20);
+    }
     if let Some(news) = state.shield_ui.news.as_deref() {
         y += wrapped(fb, c.x, y, c.w, Kind::Body, news, crate::wallet::look::ink::SOFT) + px(20);
     }
     y = super::proving::proving(state, fb, c.x, y, c.w);
+    y = super::notes_kept::kept(state, fb, c, y);
     let view = state.shield_ui.pool.as_ref();
     let cells: Vec<[Cell; 3]> = (0u8..3)
         .map(|a| {
@@ -76,7 +82,7 @@ pub fn notes(state: &State, fb: &mut PaintBuffer) {
         ["ETH", "NOX", "USDC"].iter().zip(&cells).map(|(n, c)| (*n, c.as_slice())).collect();
     let head = ["", "Notes", "Spendable", "Waiting"];
     y = table(fb, c.x, y, c.w, &[3, 2, 3, 3], &head, &rows) + px(20);
-    for said in facts(state) {
+    for said in facts(state).into_iter().chain(super::notes_kept::none(state)) {
         y += wrapped(fb, c.x, y, c.w, Kind::Hint, &said, DIM) + px(4);
     }
     let idle = super::proving::idle(state) && state.shield_ui.waiting.is_none();

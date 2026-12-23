@@ -42,4 +42,6 @@ pub enum Press {
     /* The two wallets (state::side) and the places of the one on show. */
     Side(u8),
     Place(u8),
+    /* A payout the pool keeps, by its place in the list of Notes. */
+    Claim(u8),
 }

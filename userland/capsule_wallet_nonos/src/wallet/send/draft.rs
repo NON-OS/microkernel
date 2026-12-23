@@ -26,7 +26,7 @@ mod draft_finish;
 mod draft_held;
 #[path = "draft_plan.rs"]
 mod draft_plan;
-pub use draft_finish::finish;
+pub use draft_finish::{finish, NO_ESTIMATE};
 pub use draft_held::held;
 use draft_held::transfer_data;
 pub use draft_plan::plan;

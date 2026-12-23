@@ -22,6 +22,10 @@ mod draft_fund;
 
 const NO_NONCE: &str = "This account has no nonce left to sign with, so nothing was signed.";
 
+/// The node would not estimate the payment.
+pub const NO_ESTIMATE: &str =
+    "The network would not estimate this payment, so it would likely fail.";
+
 /// The draft from a plan and the gas the node estimated for it, once the
 /// nonce and the fee in `state` are fresh. None for the estimate is a node
 /// that would not estimate the payment.
@@ -32,7 +36,7 @@ pub fn finish(
     own: super::super::Own,
 ) -> Result<Draft, &'static str> {
     let Some(estimate) = estimate else {
-        return Err("The network would not estimate this payment, so it would likely fail.");
+        return Err(NO_ESTIMATE);
     };
     let gas = super::super::gas::gas_limit(estimate, plan.data.is_empty());
     if let Some(why) = super::super::gas::fee_refusal(Some(state.reads.fee_wei)) {

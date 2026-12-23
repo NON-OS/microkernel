@@ -99,6 +99,10 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_67_restore_beside", crate::restore_states::beside()),
         ("side_68_restore_another", crate::restore_states::another()),
         ("side_50_notes_sepolia", crate::older_pool::notes()),
+        ("side_51_notes_kept", crate::claim_states::kept()),
+        ("side_52_review_claim", crate::claim_states::review()),
+        ("side_53_notes_kept_unread", crate::claim_states::unread()),
+        ("side_54_activity_payouts", crate::claim_states::activity()),
         ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
@@ -168,6 +172,7 @@ fn rules() {
     crate::activity_states::activity_presses();
     crate::activity_states::recorded();
     crate::notes_states::queue_words();
+    crate::claim_states::claim_rules();
     crate::private_states::review_rows();
     crate::finish_states::finish_presses();
     crate::backup_states::backup_presses();

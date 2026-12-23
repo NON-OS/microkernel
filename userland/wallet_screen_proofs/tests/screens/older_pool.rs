@@ -69,7 +69,7 @@ pub fn where_it_is() {
         for op in JOBS {
             assert_eq!(serves(op), there, "op {op}");
         }
-        for op in [OP_POOL_SYNC, OP_POOL_DEPOSIT, OP_POOL_SPEND] {
+        for op in [OP_POOL_SYNC, OP_POOL_DEPOSIT, OP_POOL_SPEND, OP_POOL_OWED, OP_POOL_CLAIM] {
             assert!(serves(op) != sepolia || there, "op {op}: the depth 26 pool is on mainnet");
         }
     }
