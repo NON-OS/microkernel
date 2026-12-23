@@ -41,17 +41,17 @@ client units K1 to K3 are on main.
 ## L0, built
 
 - The one root of a request:
-  [`caller_root.rs:54`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L54 "caller_root")
+  [`caller_root.rs:43`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root")
   reads `CallerRoot` for the sender, or for sender 0 the pid it names:
   pid 0 is `Kernel` and the kernel is not asked; a pid the kernel cannot
   answer, whose root does not fit 4096 bytes or is not text, is `Unknown`
   ([`kernel_root.rs:35`](../userland/capsule_vfs/src/server/fs_gate/kernel_root.rs#L35 "kernel_root")).
 - The gate:
-  [`caller_root.rs:85`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L85 "OP_SYMLINK")
+  [`caller_root.rs:74`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L74 "OP_SYMLINK")
   answers the two link ops before sender 0 is passed, and serves only
   `Unrooted`; `Rooted`, `Kernel` and `Unknown` are EACCES from the
   rooted gate, by every sender.
-  [`root_ask.rs:34`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L34 "held_by") is the whole of
+  [`root_ask.rs:32`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L32 "held_by") is the whole of
   `held`, so the host proofs run the gate the vfs runs, over the kernel
   answer of the shim
   ([`file_root.rs:32`](../userland/fs_proofs/libc_shim/src/file_root.rs#L32 "mk_file_root")).

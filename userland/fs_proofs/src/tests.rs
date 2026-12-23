@@ -58,7 +58,7 @@ mod link_tests;
 #[path = "vfs_link_tree_tests.rs"]
 mod link_tree_tests;
 #[path = "vfs_link_wire.rs"]
-mod link_wire;
+pub(crate) mod link_wire;
 #[path = "listing_tests.rs"]
 mod listing_tests;
 #[path = "net_tests.rs"]

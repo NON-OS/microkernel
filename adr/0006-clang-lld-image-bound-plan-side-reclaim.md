@@ -12,19 +12,19 @@ on the [child](0006-clang-lld-image-bound-plan-side-child.md) page.
 ## The rule. TRUST PATH
 
 In the mkdir handler, for a mkdir without parents,
-[`make_run`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L69 "make_run")
+[`make_run`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L78 "make_run")
 asks the pure
 [`run_start`](../userland/capsule_vfs/src/server/fs_gate/run_start.rs#L49 "run_start")
 what to remove before
-[`store.mkdir`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L100 "store.mkdir").
+[`store.mkdir`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L112 "store.mkdir").
 The root is the one
-[`caller_root_with`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L99 "caller_root_with")
+[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root")
 asks for the pid
 [`caller_of`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of")
 names (the sender, or for sender 0 the pid it names; pid 0 has no root),
 as [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "tool_served")
 does, answered by the kernel through
-[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L58 "caller_root").
+[`request_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root").
 A thread asks with the root of its process, which it copies
 ([`pcb_hold.rs:82`](../src/process/core/pcb_hold.rs#L82 "file_root")).
 It removes only when all four hold:
@@ -42,17 +42,17 @@ It removes only when all four hold:
 
 Then vfs enumerates the first component below the tree of every stored
 name, so a directory with no entry of its own counts, as
-[`parent_ready`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L55 "parent_ready")
+[`parent_ready`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L57 "parent_ready")
 reads one, and removes every such `<w>.<m>` that round-trips the same way,
 with the same `w` and `m < n`, by
-[`rmdir_run`](../userland/capsule_vfs/src/store/fdtable/rmdir.rs#L40 "rmdir_run"),
+[`rmdir_run`](../userland/capsule_vfs/src/store/fdtable/rmdir.rs#L43 "rmdir_run"),
 which takes a directory with an entry of its own or an implicit one, and
 closes their descriptors and zeroizes their bytes. Never the tree, a name
 that does not parse, another word, or `m >= n`. A failed removal is the
 errno of the mkdir, which then makes nothing; runs removed before it stay
 removed. When `k` runs go, vfs prints one line
 `[VFS] run reclaim <tree> <k>`
-([`mkdir.rs:110`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L110 "reclaim_line")),
+([`mkdir.rs:122`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L122 "reclaim_line")),
 as [`store_toc.rs:135`](../userland/capsule_vfs/src/blk/store_toc.rs#L135 "debug_line")
 prints. So a tree holds its live run and at most the ended runs before it
 until the next run. A boot empties the store in memory, but not a run

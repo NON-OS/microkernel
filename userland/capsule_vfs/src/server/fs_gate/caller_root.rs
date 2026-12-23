@@ -30,23 +30,12 @@ use crate::protocol::{OP_READLINK, OP_SYMLINK};
 mod kernel;
 pub use kernel::kernel_root;
 
+pub use crate::store::CallerRoot;
+
 /// The kernel gave no answer for a pid: no live process, a failed ask, or
 /// a root that is not text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unanswered;
-
-/// The root of the caller of one request.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum CallerRoot {
-    /// The kernel holds the caller to no root.
-    Unrooted,
-    /// The kernel holds the caller to this root.
-    Rooted(String),
-    /// Pid 0 acting for itself.
-    Kernel,
-    /// The kernel could not say; never read as unrooted.
-    Unknown,
-}
 
 /// The root of the caller of a request with `payload` (caller pid first)
 /// from `sender`: the sender, or for sender 0 the pid it names. `root_of`
