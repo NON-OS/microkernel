@@ -93,6 +93,7 @@ pub mod iommu_command;
 mod isolation;
 #[cfg(kani)]
 mod kani_proofs;
+pub mod refusal_tally;
 // The decision of MkJob, as the kernel makes it (docs/kernel/job-control-stop.md).
 #[cfg(any(test, kani))]
 mod job_control;

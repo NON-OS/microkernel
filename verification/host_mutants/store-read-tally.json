@@ -1,0 +1,26 @@
+[
+ {
+  "name": "store-refusal-said-each-time",
+  "file": "src/syscall/microkernel/refusal_tally.rs",
+  "old": "                    return false;",
+  "new": "                    return true;",
+  "test": "refusal_tally",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "store-refusals-never-start-over",
+  "file": "src/syscall/microkernel/refusal_tally.rs",
+  "old": "let seen = core::mem::replace(&mut self.seen, [const { None }; REASONS]);",
+  "new": "let seen = self.seen;",
+  "test": "refusal_tally",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "store-refusal-counted-once-said",
+  "file": "src/syscall/microkernel/refusal_tally.rs",
+  "old": "filter(|&(_, again)| again > 0)",
+  "new": "filter(|&(_, again)| again < u32::MAX)",
+  "test": "refusal_tally",
+  "crate": "userland/kernel_proofs"
+ }
+]
