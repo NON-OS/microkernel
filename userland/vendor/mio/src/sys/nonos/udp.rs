@@ -36,13 +36,14 @@ fn open_socket(kind: u16) -> io::Result<u32> {
 pub fn bind(addr: SocketAddr) -> io::Result<net::UdpSocket> {
     let (ip, port) = v4_parts(addr)?;
     let handle = open_socket(KIND_DGRAM)?;
-    if let Err(e) = bind_handle(handle, ip, port) {
-        // No descriptor owns the handle yet, so nothing else would close
-        // it; a close that fails leaves no more to do than the bind did.
-        let _ = sk(OP_CLOSE, &handle.to_le_bytes(), 0);
-        return Err(e);
-    }
-    let fd = std::os::fd::nonos_register_socket(handle)?;
+    let fd = bind_handle(handle, ip, port)
+        .and_then(|()| std::os::fd::nonos_register_socket(handle))
+        .map_err(|e| {
+            // No descriptor owns the handle yet, so nothing else would close
+            // it; a close that fails leaves no more to do than the error did.
+            let _ = sk(OP_CLOSE, &handle.to_le_bytes(), 0);
+            e
+        })?;
     // SAFETY: `fd` was just installed for `handle` and is owned by no other
     // value, so the returned socket takes sole ownership.
     Ok(unsafe { net::UdpSocket::from_raw_fd(fd) })
