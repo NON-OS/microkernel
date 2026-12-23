@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! No ACPI capsule reports a battery where the machine is not an ACPI
-//! platform: there is never a report to answer from.
+//! Neither an ACPI capsule nor an SMC reports a battery on this platform:
+//! there is never a report to answer from.
 
 pub(super) fn answer() -> Option<i64> {
     None

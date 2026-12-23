@@ -54,7 +54,7 @@ def syscall.microkernel.battery.report.answer : Result (Option Std.I64) := do
   ok none
 
 /-- [nonos_x_syscall_microkernel_battery::syscall::microkernel::battery::sys_battery_status]:
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/battery.rs', lines 54:0-67:1
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/battery.rs', lines 56:0-69:1
     Visibility: public -/
 def syscall.microkernel.battery.sys_battery_status
   (form : Std.U64) : Result Std.I64 := do
