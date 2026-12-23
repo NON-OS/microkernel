@@ -3,6 +3,34 @@
 The GNOME side of the CMP-APP row, each run with the machine, commit,
 command and date. The method is in [README.md](README.md).
 
+## 2026-12-22, c2a254065
+
+The same machine, image and command, the host load average 7.9 to 9.7
+over the run on 24 threads. Seconds, median of 5:
+
+| Step | Seconds |
+|---|---|
+| boot to the Welcome page | 19.53 |
+| each setup page | 0.22-0.67 |
+| Start Using to a desktop that holds 5 s | 5.56 |
+
+| Application | Seconds |
+|---|---|
+| Files | 1.13 |
+| Text Editor | 0.66 |
+| Calculator | 0.45 |
+| Settings | 0.67 |
+| System Monitor | 0.71 |
+| Image Viewer | 0.44 |
+| Videos | 0.56 |
+| Web | 1.60 |
+| Console | not yet timed |
+
+Console, the first application, stopped in all five boots: the tour and
+the overview were gone, but the Install GNOME OS window stood in front.
+The eight after it ran 5 of 5 after the same clearing steps, so that
+window comes up around the start of the first walk.
+
 ## 2026-12-22, c85f0f6b3
 
 GNOME OS 51.2 booted from its pinned image under KVM on an AMD Ryzen 9
