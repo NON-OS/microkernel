@@ -654,12 +654,14 @@ let
     profile-serial =
       let
         has = r: builtins.elem "capsule-serial-debug" r.enabled;
+        proof = r: builtins.elem "nonos-capsule-proof-io" r.enabled;
         res = p: dev: config.resolve (config.file // { profile = p; inherit dev; });
         onStandard = config.resolve (config.file // { profile = "qemu"; dev = false; loader = "standard"; });
       in
       assert has (res "standard" true) && has (res "hardened" true);
       assert !(has (res "standard" false)) && !(has (res "hardened" false)) && !(has (res "airgapped" false));
       assert has (res "core" true) == has (res "core" false);
+      assert lib.all (p: !(res p false).release || proof (res p false) == has (res p false)) (builtins.attrNames (removeAttrs config.profiles [ "lab" ]));
       assert !(builtins.tryEval (has onStandard)).success;
       pkgs.writeText "profile-serial" "a development twin keeps capsule serial output; a release loader never";
   };

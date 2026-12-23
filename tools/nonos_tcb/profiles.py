@@ -28,7 +28,7 @@ import tomllib
 CORE_X86 = ("x86_64-core", "x86_64-nonos.json", ["microkernel-core"], [])
 STANDARD = ("x86_64-standard", "x86_64-nonos.json",
             ["microkernel-full-gui", "nonos-server", "nonos-smp", "nonos-release"],
-            ["capsule-serial-debug", "nonos-shared-group-posture"])
+            ["capsule-serial-debug", "nonos-capsule-proof-io", "nonos-shared-group-posture"])
 CORE_ARM = ("aarch64-core", "aarch64-nonos.json",
             ["microkernel-core", "nonos-arch-preview"], [])
 PROFILES = (CORE_X86, STANDARD, CORE_ARM)

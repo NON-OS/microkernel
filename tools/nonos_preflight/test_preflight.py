@@ -20,10 +20,13 @@ ceiling without the development caps of a capsule (bits 48 and 49), a lane
 whose capsule is in no image (std_tests), and a release capsule built with
 Direct."""
 
+import json
+import os
 import unittest
 
-from nonos_preflight import checks, lanes, store_groups
+from nonos_preflight import checks, lanes, profiles, store_groups
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MB = 1024 * 1024
 
 
@@ -83,6 +86,17 @@ class Checks(unittest.TestCase):
         self.assertEqual(checks.no_direct("q-dev", caps, True), [], "a development twin may")
         self.assertEqual(checks.no_direct("q", [dict(cap("x", 1, 0, 1), cargo_features="direct-routes")], False), [])
         self.assertEqual(checks.no_direct("q", [cap("y", 1, 0, 1)], False), [], "no cargo features at all")
+
+    def test_no_release_profile_carries_a_development_capsule(self):
+        with open(os.path.join(ROOT, "tools/nix/capsules.json"), encoding="utf-8") as f:
+            dev = {e["feature"] for e in json.load(f) if e["dev_only"] and e["feature"]}
+        self.assertIn("nonos-capsule-attack", dev)
+        releases = {n: set(i["enabled"]) for n, i in profiles.images(profiles.load(ROOT)) if i["release"]}
+        self.assertLessEqual({"standard", "server", "hardened", "airgapped", "core"}, set(releases))
+        for name, on in releases.items():
+            self.assertEqual(on & dev, set(), name)
+            # Its one output is the line of capsule-serial-debug, which qemu keeps.
+            self.assertEqual("nonos-capsule-proof-io" in on, "capsule-serial-debug" in on, name)
 
     def test_shipped_follows_the_features_and_the_tool_registry(self):
         cat = [cap("a", 1, 0, 1, "fa"), cap("rg", 1, 0, 1, "fr", "target/upstream-rg/bin/rg")]
