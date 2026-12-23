@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Metadata types the VFS backend hands to std: file size and type, the
+// Metadata types the VFS backend hands to std: file size and type (a
+// directory, a file, or a link that a stat asked not to follow), the
 // readonly permission the store reports, and the three times the store keeps:
 // modified, accessed (relatime) and created, which no write moves. Built
 // through the pub(crate) constructors so the fields stay private to this file.
@@ -32,6 +33,7 @@ pub struct FileAttr {
     // The store writable flag: the mode owner-write bit, and not under a
     // read-only part of the store.
     writable: bool,
+    is_link: bool,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -42,11 +44,16 @@ pub struct FilePermissions {
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
 pub struct FileType {
     is_dir: bool,
+    is_link: bool,
 }
 
 impl FileAttr {
     pub(crate) fn new(size: u64, is_dir: bool, times: [u64; 3], writable: bool) -> FileAttr {
-        FileAttr { size, is_dir, times, writable }
+        FileAttr { size, is_dir, times, writable, is_link: false }
+    }
+    // What the store answered for the link itself, never for its target.
+    pub(crate) fn link(self) -> FileAttr {
+        FileAttr { is_dir: false, is_link: true, ..self }
     }
     pub fn size(&self) -> u64 {
         self.size
@@ -55,7 +62,7 @@ impl FileAttr {
         FilePermissions { readonly: !self.writable }
     }
     pub fn file_type(&self) -> FileType {
-        FileType { is_dir: self.is_dir }
+        FileType { is_dir: self.is_dir, is_link: self.is_link }
     }
     pub fn modified(&self) -> io::Result<SystemTime> {
         known(self.times[0])
@@ -79,16 +86,16 @@ impl FilePermissions {
 
 impl FileType {
     pub(crate) fn new(is_dir: bool) -> FileType {
-        FileType { is_dir }
+        FileType { is_dir, is_link: false }
     }
     pub fn is_dir(&self) -> bool {
         self.is_dir
     }
     pub fn is_file(&self) -> bool {
-        !self.is_dir
+        !self.is_dir && !self.is_link
     }
     pub fn is_symlink(&self) -> bool {
-        false
+        self.is_link
     }
 }
 
@@ -96,7 +103,10 @@ impl FileType {
 // file for older than everything.
 fn known(ms: u64) -> io::Result<SystemTime> {
     if ms == 0 {
-        return Err(io::const_error!(io::ErrorKind::Other, "the file service knows no such time for this file"));
+        return Err(io::const_error!(
+            io::ErrorKind::Other,
+            "the file service knows no such time for this file"
+        ));
     }
     Ok(SystemTime::from_unix_millis(ms))
 }

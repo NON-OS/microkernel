@@ -20,7 +20,7 @@
 // slash on its listed name.
 
 use super::attr::{FileAttr, FileType};
-use super::transport::{BODY_OFF, OP_LIST, OP_MKDIR, call, getpid, path_body, vfs_port};
+use super::transport::{call, getpid, path_body, vfs_port, BODY_OFF, OP_LIST, OP_MKDIR};
 use crate::ffi::OsString;
 use crate::fmt;
 use crate::io;
@@ -64,7 +64,7 @@ impl DirEntry {
         self.name.as_os_str().to_os_string()
     }
     pub fn metadata(&self) -> io::Result<FileAttr> {
-        super::ops::stat(&self.path())
+        super::ops::lstat(&self.path())
     }
     pub fn file_type(&self) -> io::Result<FileType> {
         Ok(FileType::new(self.is_dir))

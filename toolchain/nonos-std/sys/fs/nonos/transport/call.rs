@@ -28,7 +28,19 @@ const VFS_CALL_MS: u64 = 30_000;
 
 /// Issue one operation and preserve transport, framing and service errors.
 pub(crate) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> io::Result<Vec<u8>> {
-    let tx = frame(op, body);
+    call_flagged(port, op, 0, body, reply_cap)
+}
+
+/// `call` with request flags in the header, which the service echoes, so
+/// a reply to the same op without them is refused as another request.
+pub(crate) fn call_flagged(
+    port: u32,
+    op: u16,
+    flags: u16,
+    body: &[u8],
+    reply_cap: usize,
+) -> io::Result<Vec<u8>> {
+    let tx = frame(op, flags, body);
     let mut rx = crate::vec![0u8; BODY_OFF + reply_cap];
     let began = now_ms();
     // SAFETY: both buffers are live for the call and passed with their lengths.
