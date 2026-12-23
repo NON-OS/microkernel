@@ -46,6 +46,14 @@ pub(super) fn paint_status(fb: &mut PaintBuffer, doc: &State, width: u32, height
     Row::new(&left).value(&right).value_ink(Ink::Muted).draw(fb, band);
 }
 
+/// How many places the find bar's text is found, as a person says it.
+pub fn matches(n: usize) -> String {
+    match n {
+        1 => String::from("1 match"),
+        n => format!("{n} matches"),
+    }
+}
+
 fn status_text(doc: &State) -> (String, String) {
     let status = core::str::from_utf8(doc.status).unwrap_or("");
     if doc.find_active {
@@ -54,7 +62,7 @@ fn status_text(doc: &State) -> (String, String) {
         if doc.replace_active || !doc.replace_buf.is_empty() {
             left += &format!("  Replace: {}{}", doc.replace_buf, bar(doc.replace_active));
         }
-        return (left, format!("{} matches", doc.find_count()));
+        return (left, matches(doc.find_count()));
     }
     if doc.prompt.is_some() {
         let typed = core::str::from_utf8(&doc.prompt_path[..doc.prompt_len]).unwrap_or("");

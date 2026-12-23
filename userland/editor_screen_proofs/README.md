@@ -7,12 +7,14 @@ The text editor mounted on the host from its own source. Every module the capsul
 | File | Role |
 |---|---|
 | [`src/editor_mount/editor.rs`](src/editor_mount/editor.rs#L21 "part_a") | the mount, in three parts that keep each file short |
+| [`tests/screens/words.rs`](tests/screens/words.rs#L17 "one match") | the words a screen says, held to how a person says them |
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 
 ## What it proves
 
 | Property | Test |
 |---|---|
+| The find bar counts one match, and many matches | [`words.rs:23`](tests/screens/words.rs#L23 "the_find_count") |
 | The mount names each module of the editor once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
 
 ## Run it
