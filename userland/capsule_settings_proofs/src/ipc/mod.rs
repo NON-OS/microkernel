@@ -23,3 +23,5 @@
 pub mod error;
 #[path = "../../../capsule_settings/src/settings/ipc/hydrate_pass.rs"]
 pub mod hydrate_pass;
+#[path = "../../../capsule_settings/src/settings/ipc/save_report.rs"]
+pub mod save_report;

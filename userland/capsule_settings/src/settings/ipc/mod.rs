@@ -26,6 +26,7 @@ pub mod op_set_i8;
 pub mod op_set_str;
 pub mod op_set_u64;
 pub mod op_set_u8;
+pub mod save_report;
 pub mod timeout;
 
 pub use error::IpcError;
@@ -36,3 +37,4 @@ pub use op_set_i8::op_set_i8;
 pub use op_set_str::op_set_str;
 pub use op_set_u64::op_set_u64;
 pub use op_set_u8::op_set_u8;
+pub use save_report::save_report;
