@@ -3,6 +3,22 @@
 The GNOME side of the CMP-APP row, each run with the machine, commit,
 command and date. The method is in [README.md](README.md).
 
+## The row, GNOME side
+
+> GNOME OS 51.2 under KVM on an AMD Ryzen 9 7900, 4 CPUs and 4 GB, five
+> fresh boots at c85f0f6b3 on 2026-12-22, a second five at c2a254065
+> within 0.15 s of it. Setup: the installer Welcome page 15.6 s after
+> boot, each setup page 0.2 to 0.7 s after Next, the desktop held 5.4 s
+> after Start Using. From Return in the overview to the first frame of
+> the window that holds for 2 s: Image Viewer 0.45 s, Videos 0.45 s,
+> Calculator 0.57 s, Text Editor 0.67 s, Settings 0.67 s, System Monitor
+> 0.71 s, Files 1.27 s, Web 1.73 s; Console pending. The NONOS, macOS
+> and Windows sides are pending.
+
+An application start counts from Return in the overview, so it holds the
+overview closing as well as the window drawing; the NONOS side is to be
+timed from the same key.
+
 ## 2026-12-22, c2a254065
 
 The same machine, image and command, the host load average 7.9 to 9.7
