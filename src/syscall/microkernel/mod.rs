@@ -98,6 +98,7 @@ pub mod spawn_instance;
 mod stdout_deliver;
 pub mod stdout_write;
 mod store_errno;
+pub mod store_order;
 pub mod store_read;
 pub mod store_write;
 pub mod time;

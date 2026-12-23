@@ -122,6 +122,7 @@ pub mod spawn_bounds;
 pub mod stdio_route;
 pub mod store_copy_span;
 pub mod store_errno;
+pub mod store_order;
 /// The rename rule of the file service.
 pub mod vfs_rename;
 #[cfg(test)]
