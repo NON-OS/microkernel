@@ -15,7 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The SOAK load and its steps without a guest: an until: step of a cycle
 waits for a line of its own, not one an earlier cycle left; every line of
-setup.steps and load.steps is a step nonos-drive takes; the Terminal is
+setup.steps and load.steps is a step nonos-drive takes; the setup is the
+walk to the console that the rows of the one test image share; the Terminal is
 never sent its chord again before a command was typed into it, and gets
 the 6 s the media scenes give it after the chord; and the app the
 load opens and kills is the one the desktop launcher lists under that
@@ -23,6 +24,7 @@ label and service, so a rename there fails here first.
 
     python3 -m unittest benchmarks/soak/test_load.py"""
 
+import collections
 import os
 import re
 import sys
@@ -34,6 +36,7 @@ sys.path.insert(0, HERE)
 import fresh  # noqa: E402
 
 KINDS = {"key", "type", "wait", "until", "shot"}
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TABLE = os.path.join(HERE, "..", "..", "userland", "capsule_desktop_shell", "src", "state", "apps", "table.rs")
 
 
@@ -75,6 +78,15 @@ class Load(unittest.TestCase):
                 self.assertIn(kind, KINDS, (name, s))
                 if kind == "until":
                     self.assertRegex(arg, r".+:\d+$", (name, s))
+
+    def test_the_setup_is_the_walk_the_rows_of_the_test_image_share(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        from nonos_test_image.rows import load
+
+        with open(os.path.join(ROOT, "tools", "nonos_test_image", "rows.toml")) as f:
+            rows, _ = load(ROOT, f.read())
+        shared = collections.Counter(r.prelude for r in rows if r.body and not r.machine).most_common(1)
+        self.assertEqual(tuple(steps("setup.steps")), shared[0][0])
 
     def test_a_chord_is_never_pressed_twice_and_is_given_its_seconds(self):
         run = steps("setup.steps") + steps("load.steps") * 2

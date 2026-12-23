@@ -15,9 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Each rule of the soak verdict, broken (mutants.json), must fail the
 tests of this directory. Each mutant is applied to a copy of its Python
-files and steps, beside the launcher table they read, whose unmutated
-form must pass, and a mutant that no longer applies exactly once fails
-too, so none rots into testing nothing.
+files and steps, beside the launcher table and the test rows they read,
+whose unmutated form must pass, and a mutant that no longer applies
+exactly once fails too, so none rots into testing nothing.
 
     python3 -m unittest benchmarks/soak/test_mutants.py"""
 
@@ -47,7 +47,8 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d) / "benchmarks" / HERE.name
             tree.mkdir(parents=True)
-            (Path(d) / "userland").symlink_to(HERE.parent.parent / "userland")
+            for name in ("userland", "tools"):
+                (Path(d) / name).symlink_to(HERE.parent.parent / name)
             for path in [*HERE.glob("*.py"), *HERE.glob("*.steps")]:
                 if path.name != Path(__file__).name:
                     shutil.copyfile(path, tree / path.name)
