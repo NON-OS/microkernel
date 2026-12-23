@@ -61,10 +61,13 @@ pieces so far and the image hash, which every piece checks. A piece that
 fails, or a guest QEMU will not save, ends the soak there with its
 reason, and no later piece begins it again.
 
-The image of the row is the development image of the qemu profile,
-built with `nix develop -c make dev-image`
-([docs/build/README.md](../../docs/build/README.md)), sha256
-`fbb31836d6f84ec0fa44b8e9439de0b1c4701a139b70771af258734e439d2e7c`.
+The image of the row is the development image of the city profile,
+built with `make dev-image PROFILE=city` and written to
+`target/dev/tree/target/release/city-dev/nonos.img`
+([docs/userland/city/operations.md](../../docs/userland/city/operations.md)).
+The setup waits for the live session to offer the installer, and the
+image of the default qemu profile never offers it, so its soak ends in
+setup with no cycle run.
 
 ## Limits
 
@@ -87,7 +90,8 @@ time; `test_mutants.py` runs them.
 
 ```sh
 python3 -m unittest discover -s benchmarks/soak -p 'test_*.py'
-python3 benchmarks/soak/run.py --image IMG --setup benchmarks/soak/setup.steps \
+python3 benchmarks/soak/run.py --image target/dev/tree/target/release/city-dev/nonos.img \
+  --setup benchmarks/soak/setup.steps \
   --steps benchmarks/soak/load.steps --hours 24 [--piece-hours 1.75]
 cat target/soak/soak.log
 ```
