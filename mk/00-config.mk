@@ -18,7 +18,7 @@ USB_IMG        := $(TARGET_DIR)/nonos.img
 USB_IMG_MB     ?= 384
 KEYS_DIR       := $(BOOTLOADER_DIR)/keys
 
-export SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || date +%s)
+export SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || cat tools/nix/source-date-epoch)
 export CARGO_INCREMENTAL := 0
 
 # Capsules are independent targets and their shared inputs are real
