@@ -56,8 +56,14 @@ pub fn drain_ipc(
         };
         step(Step::Wait, now);
         let (mut sender_pid, mut queued_ms) = (0u32, 0u64);
-        let n =
-            mk_ipc_recv_from_at(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), timeout, &mut sender_pid, &mut queued_ms);
+        let n = mk_ipc_recv_from_at(
+            SERVICE_INBOX,
+            rx.as_mut_ptr(),
+            rx.len(),
+            timeout,
+            &mut sender_pid,
+            &mut queued_ms,
+        );
         if n <= 0 || sender_pid == 0 {
             return first;
         }

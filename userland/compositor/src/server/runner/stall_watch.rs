@@ -20,7 +20,7 @@
 //! on its stack, not the heap, whose lock the stuck loop may hold. Silence
 //! from it while callers go unanswered means the process is not running.
 
-use nonos_libc::{slice::bytes::debug_line, mk_idle_ms, mk_uptime_ms, WorkerSeat};
+use nonos_libc::{mk_idle_ms, mk_uptime_ms, slice::bytes::debug_line, WorkerSeat};
 
 use super::breadcrumb::read;
 use super::stall_line::line;
