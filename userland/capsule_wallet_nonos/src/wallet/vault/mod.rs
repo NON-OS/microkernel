@@ -33,6 +33,7 @@
 
 mod answer;
 pub mod backup_disk;
+pub mod backup_files;
 mod format;
 mod keyring;
 mod kind;

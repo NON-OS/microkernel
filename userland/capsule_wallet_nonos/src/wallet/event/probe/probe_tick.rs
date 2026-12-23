@@ -20,7 +20,7 @@ use crate::wallet::net::step::Job;
 use crate::wallet::state::State;
 
 use super::probe_finish::finish;
-pub(in crate::wallet::event) use super::probe_kick::probe_kick;
+pub(crate) use super::probe_kick::probe_kick;
 
 /// Refresh the account, a step per tick. The expensive network
 /// self-diagnostic (the Nym service, the full TLS check) runs once to confirm

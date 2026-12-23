@@ -81,6 +81,16 @@ fn power_lost_at_any_write_never_leaves_a_usable_unconfirmed_wallet() {
 }
 
 #[test]
+fn power_lost_while_a_backup_is_restored_leaves_no_wallet_or_the_whole_one() {
+    for left in 0..=5 {
+        let mut disk = Disk { left, kind: 0, vault: None };
+        let kept = keep_records(&mut disk, Came::Words);
+        assert_eq!(disk.boot(), (left == 5).then_some(("new", false)), "{left} writes landed");
+        assert_eq!(kept == Kept::Landed, left == 5);
+    }
+}
+
+#[test]
 fn a_confirmed_wallet_is_noted_before_its_address_is_drawn() {
     for left in [5, 6] {
         let mut disk = Disk { left, kind: 0, vault: None };

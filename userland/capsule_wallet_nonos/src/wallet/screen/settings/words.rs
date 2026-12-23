@@ -17,7 +17,7 @@
 //! The rows of the Settings key list, in press order.
 
 /// The rows of the key list, in press order.
-pub const ROWS: [&str; 7] = [
+pub const ROWS: [&str; 8] = [
     "Show the private key",
     "Restore from recovery words",
     "Import a private key",
@@ -25,4 +25,5 @@ pub const ROWS: [&str; 7] = [
     "The meter: its budget and channels",
     "Publish a listing: sign its binding and attests",
     "Save an encrypted backup of the words",
+    "Restore from a backup file",
 ];

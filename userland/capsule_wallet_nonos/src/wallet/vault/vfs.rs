@@ -32,6 +32,7 @@ pub(super) const OP_OPEN: u16 = 1;
 pub(super) const OP_CLOSE: u16 = 2;
 pub(super) const OP_READ: u16 = 3;
 pub(super) const OP_WRITE: u16 = 4;
+pub(super) const OP_LIST: u16 = 6;
 pub(super) const OP_MKDIR: u16 = 8;
 pub(super) const OP_RENAME: u16 = 10;
 pub(super) const OP_STORE_PERSIST: u16 = 17;

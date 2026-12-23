@@ -23,7 +23,7 @@ use nonos_backup::wire::{
     check_request, read_answer, seal_request, Check, Seal, OP_CHECK, OP_POLL, OP_SEAL,
 };
 
-use super::flow::{answered, Step, SILENT};
+use super::flow::{answered, Step};
 use crate::wallet::ipc::{keyring_call, HDR_LEN};
 use crate::wallet::state::State;
 use crate::wallet::vault::backup_disk::Vfs;
@@ -38,7 +38,7 @@ fn fingerprint(state: &State) -> [u8; 4] {
     [a[0], a[1], a[2], a[3]]
 }
 
-fn said(rc: i32) -> &'static str {
+pub(super) fn said(rc: i32) -> &'static str {
     match rc {
         -16 => BUSY,
         -2 => NO_WORDS,
@@ -83,10 +83,9 @@ pub fn tick(state: &mut State) -> bool {
         return false;
     }
     /* A keyring that stopped answering, or answers EAGAIN for ever, ends
-     * the save instead of the seconds counting on without end. */
+     * the wait instead of the seconds counting on without end. */
     if state.backup.overdue(nonos_libc::mk_uptime_ms()) {
-        state.backup.step = Step::Stopped(SILENT);
-        state.backup.wipe();
+        state.backup.silent();
         return true;
     }
     let (port, pid) = (state.vault.keyring_port, state.vault.owner_pid);

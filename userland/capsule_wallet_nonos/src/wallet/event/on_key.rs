@@ -55,6 +55,11 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
             return out;
         }
     }
+    if state.view == crate::wallet::state::VIEW_RESTORE {
+        if let Some(out) = crate::wallet::backup::restore_press::key(state, code) {
+            return out;
+        }
+    }
     if code == KEY_ENTER && super::hold_sign::on_review(state) {
         return super::hold_sign::start(state);
     }

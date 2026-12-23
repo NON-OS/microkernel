@@ -21,24 +21,38 @@ Keep an Ethereum account on NONOS: create it or restore it from recovery words, 
 
 - The keyring makes the file: Argon2id at 64 MiB with 16 passes, under a salt drawn fresh for each save, so each file has a key of its own, then ChaCha20-Poly1305 over the words with the whole header authenticated. The screen counts the seconds and the wallet answers meanwhile.
 - The wallet writes the file beside the last backup, keeps it on disk and reads it back, has the keyring open what it read once, and only then names it `/data/wallet-backup.nbak`. `Saved` is said after that, never before; the power going off at any step leaves the last backup or the new one.
-- A wrong password and a file changed after it was saved are one refusal: `The password is wrong, or the file was changed after it was saved.` A file that is cut, of a newer version or not a backup is said as such.
-- The passwords are wiped when the file is saved or the save stops, on Esc, and at the lock.
+- A wrong password and a file changed after it was saved are one refusal: `The password is wrong, or the file is damaged. Nothing can tell which.` A file that is cut, of a newer version or not a backup is said as such, before a password is asked for.
+- The passwords are wiped when the file is saved or the save stops, when the form is left, and at the lock. A file being made goes on when you go to another screen; the lock stops it and nothing is saved.
+- Right after a save, `Check it now` asks for the password again, reads the file from the disk as it lies there and opens it. `This backup opens` is said only when it holds this wallet's words.
+- The password may hold ASCII characters, accented letters and the euro sign. A letter typed as one key on one keyboard layout and as an accent and a letter on another is the same password.
+- The file can be opened without NONOS. [Its format](../../userland/nonos_backup/README.md) is written down byte by byte, with a short program and test vectors.
+
+### Restore from a backup file
+
+`Restore from a backup file`, on the first screen and in `Settings`, lists the files ending in `.nbak` under `/data`, the wallet's own backup first. Copy a file there with Files to restore it from another computer.
+
+- The keyring opens the file. The wallet then shows the first address of the wallet in it and the day it was saved, and stores nothing until you press `Restore it`. The words are never shown and never reach the wallet window.
+- A wrong password can be tried again at once, as often as you like: each try costs the full key derivation, and nothing locks you out.
+- A wallet that is open is never replaced from a file. If the file holds that same wallet, the screen says so and stores nothing twice.
+- If this computer stores a wallet that this boot could not open, that one stays as it is, and the restored wallet works until the computer is turned off.
+- The restored wallet then looks for its further accounts, as after typed words. If the power goes off during a restore, the next start finds no wallet or the whole one, and the file is untouched.
 
 ## Create, restore or import
 
-The first screen offers three buttons:
+The first screen offers four buttons:
 
 | Button | What happens |
 |---|---|
 | `Create a wallet` | The keyring draws 256 bits of randomness from the machine mixed hardware sources at a time and makes 24-word BIP39 phrases until one carries the tag of LONEWOLF, the terminal wallet of the shielded pool, so its restore takes these words too. The tag fixes 12 bits, so the phrase kept carries 244 bits of randomness. While the keyring looks, the screen counts the seconds and `Stop` pauses it. If the keyring does not answer, `Create a wallet` goes on with the same request: one request makes one wallet. A wallet made earlier with 12 words opens unchanged; LONEWOLF does not take those words. |
 | `Import a private key` | Type the key as 64 hex digits, `0x` optional. Each digit shows as a dot, and the key goes straight to the keyring. |
 | `Restore from recovery words` | Type 12, 15, 18, 21 or 24 words in order, separated by spaces. They show as dots unless you choose `Show the words`. The BIP39 checksum is checked before anything is derived, so a mistyped phrase is refused and never opens a wrong account. |
+| `Restore from a backup file` | Pick an encrypted backup and type its password, as said above. |
 
 The words derive the account at `m/44'/60'/0'/0/0`, the standard Ethereum path, with an empty BIP39 passphrase. Another wallet that uses this path and no passphrase derives the same account from the same words. A phrase that you used elsewhere with a BIP39 passphrase gives a different account here, because NONOS has no passphrase field.
 
 `Add account` opens further accounts of the same phrase, each on its own hardened branch, `m/44'/60'/1'/0/0` to `m/44'/60'/7'/0/0`: eight accounts in all. Accounts added before this release stay on `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`, and the account list remembers which path each one uses. After a restore from words the wallet looks for further accounts on both paths, indices 1 to 7, and keeps each address the chain shows was used; a path is left after two unused addresses in a row, and if a read does not come it says which accounts it could not look for. Each account in the list says whether its public key is known: `Public key not shown yet`, `Public key is now public` once it has signed anything (a transaction, a message or a permit), or `Unknown` when its history could not be read. An address is 160 bits and its signature is secp256k1.
 
-The `Settings` place of either side picks the network (`Ethereum mainnet` or `Sepolia`), lists the open account, whether its key is `sealed to this machine` or `in memory, gone at reboot`, what requests go over, the RPC host and the last block read on each network, and offers `Show the private key`, `Restore from recovery words`, `Import a private key`, `Lock the screen`, the meter and publishing a listing.
+The `Settings` place of either side picks the network (`Ethereum mainnet` or `Sepolia`), lists the open account, whether its key is `sealed to this machine` or `in memory, gone at reboot`, what requests go over, the RPC host and the last block read on each network, and offers `Show the private key`, `Restore from recovery words`, `Restore from a backup file`, `Import a private key`, `Lock the screen`, the meter and publishing a listing.
 
 ## Networks and assets
 
@@ -111,7 +125,7 @@ The code behind each section, at the commit in the footer.
   - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:20`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L20 "ROWS").
 - An encrypted backup of the words
   - The file, its cost and its bounds: [`userland/nonos_backup/README.md`](../../userland/nonos_backup/README.md).
-  - Saved only once read back and opened: `answered` in [`userland/capsule_wallet_nonos/src/wallet/backup/flow.rs:84`](../../userland/capsule_wallet_nonos/src/wallet/backup/flow.rs#L84 "answered").
+  - Saved only once read back and opened: `answered` in [`userland/capsule_wallet_nonos/src/wallet/backup/flow.rs:147`](../../userland/capsule_wallet_nonos/src/wallet/backup/flow.rs#L147 "answered").
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
   - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:41-43`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L41-L43 "PRIVATE"), and the fresh account offered once the account has sent: `fresh_offered` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:50`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L50 "fresh_offered").
