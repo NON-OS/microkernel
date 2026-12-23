@@ -27,7 +27,9 @@ use spin::Mutex;
 use super::asc_window::AscWindow;
 use super::rtkit_session::SessionError;
 use super::smc_link::{Link, LinkError, Told};
-use super::{smc_report as report, smc_window};
+use super::smc_report::{self as report, Button};
+use super::smc_window;
+use crate::hardware::broker::acpi::power_key;
 use crate::sys::boot_log;
 
 /// Turns one step takes: the two parts of smc_rounds.rs ending at once,
@@ -36,7 +38,7 @@ const TURNS_MAX: usize = 4;
 
 enum Service {
     New,
-    Held(Link<AscWindow>),
+    Held(Link<AscWindow>, Button),
     Off,
 }
 
@@ -51,24 +53,26 @@ pub fn step() {
     let mut service = SERVICE.lock();
     if matches!(*service, Service::New) {
         *service = match smc_window::mailbox() {
-            Some((regs, memory)) => Service::Held(Link::wake(regs, memory, now)),
+            Some((regs, memory)) => Service::Held(Link::wake(regs, memory, now), Button::default()),
             None => Service::Off,
         };
     }
-    let Service::Held(link) = &mut *service else { return };
-    if let Err(e) = turns(link, now) {
+    let Service::Held(link, button) = &mut *service else { return };
+    if let Err(e) = turns(link, button, now) {
         *service = Service::Off;
         boot_log::ok("SMC", why(e));
     }
 }
 
-fn turns(link: &mut Link<AscWindow>, now: u64) -> Result<(), LinkError> {
+fn turns(link: &mut Link<AscWindow>, button: &mut Button, now: u64) -> Result<(), LinkError> {
     for _ in 0..TURNS_MAX {
         match link.step(now)? {
             Told::Nothing => break,
             Told::Up => boot_log::ok("SMC", "up; its keys are read, none is written"),
             Told::Battery => report::battery(|k| link.got(k), crate::sys::clock::since_boot_ms()),
-            Told::LidButton => {}
+            Told::LidButton => {
+                report::lid_button(button, |k| link.got(k), power_key::lid, power_key::press)
+            }
         }
     }
     Ok(())

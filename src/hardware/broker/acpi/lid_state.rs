@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lid, as the ACPI capsule last read it from _LID (ACPI 6.5, 9.4.1),
-//! and told to the shell (F-91) for its lock. Nothing in the kernel acts on
+//! The lid as last read: by the ACPI capsule from _LID (ACPI 6.5, 9.4.1), or from
+//! an SMC. Told to the shell (F-91) for its lock. Nothing in the kernel acts on
 //! it: whether a close powers off is the project's open row.
 
 use core::sync::atomic::{AtomicU8, Ordering};
