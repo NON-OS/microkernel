@@ -22,6 +22,7 @@ mod cap_deny_line;
 pub mod column;
 pub mod core;
 pub mod fatal;
+mod init;
 pub mod line;
 mod line_who;
 mod lock_phase;
@@ -31,7 +32,7 @@ pub mod tail;
 mod who;
 
 pub use cap_deny::cap_deny;
-pub use core::init;
+pub use init::init;
 pub use line::Line;
 pub use print::{line, line_unkept, passthrough, print, println};
 

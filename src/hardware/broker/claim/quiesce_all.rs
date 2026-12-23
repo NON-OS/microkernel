@@ -15,35 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `quiesce_all`: stops bus mastering on every claimed device for the
-//! shutdown wipe, waiting at most a millisecond for the claim table.
-
-extern crate alloc;
+//! shutdown wipe, waiting for no lock another CPU may never let go of.
 
 use super::state::CLAIMS;
 
 /// Stop every claimed device from mastering the bus, for the shutdown wipe:
-/// a device still writing would put bytes back behind it. The claim table is
-/// waited for a millisecond at most, since a CPU stopped by IPI may hold it
-/// (`brief`); the claims themselves are left in place. The number of devices
-/// stopped, or `None` if the table stayed held.
+/// a device still writing would put bytes back behind it. The claim table and
+/// each table a stop reads are taken as `smp::lock_to_stop` takes them, and
+/// nothing is allocated, since a stopped CPU may hold the heap; the claims
+/// are left in place. The number of devices stopped, or `None` if a table
+/// stayed held, so that some device may still run.
 pub fn quiesce_all() -> Option<usize> {
-    let start = crate::time::now_ns();
-    let held: alloc::vec::Vec<u64> = {
-        let claims = loop {
-            if let Some(claims) = CLAIMS.try_lock() {
-                break claims;
-            }
-            if !super::super::brief::within_a_millisecond(start) {
-                return None;
-            }
-            // A holder may be in a shootdown round waiting on this CPU.
-            crate::smp::serve_shootdowns();
-            core::hint::spin_loop();
-        };
-        claims.iter().map(|c| c.device_id).collect()
-    };
-    for device_id in &held {
-        super::quiesce::stop_bus_master_quietly(*device_id);
-    }
-    Some(held.len())
+    let missed = crate::smp::missed_locks();
+    let claims = crate::smp::lock_to_stop(&CLAIMS)?;
+    claims.iter().for_each(|c| super::quiesce::stop_bus_master_quietly(c.device_id));
+    (crate::smp::missed_locks() == missed).then_some(claims.len())
 }

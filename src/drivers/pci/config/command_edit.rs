@@ -24,7 +24,7 @@
 use spin::Mutex;
 
 use super::super::constants::CFG_COMMAND;
-use super::super::error::Result;
+use super::super::error::{PciError, Result};
 use super::config_space::ConfigSpace;
 
 static COMMAND: Mutex<()> = Mutex::new(());
@@ -33,7 +33,14 @@ impl ConfigSpace {
     /// Command set to `edit` of what it holds, read and written under one
     /// lock; the value written.
     pub fn update_command(&self, edit: impl FnOnce(u16) -> u16) -> Result<u16> {
-        let _one = COMMAND.lock();
+        // Refused only when the machine is being stopped and another CPU
+        // keeps the lock: the caller then says the device was not stopped.
+        let _one = crate::smp::lock_to_stop(&COMMAND).ok_or(PciError::ConfigAccessFailed {
+            bus: self.address().bus,
+            device: self.address().device,
+            function: self.address().function,
+            offset: CFG_COMMAND,
+        })?;
         let value = edit(self.read16(CFG_COMMAND)?);
         self.write16(CFG_COMMAND, value)?;
         Ok(value)

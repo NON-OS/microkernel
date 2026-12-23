@@ -35,6 +35,8 @@ pub(crate) fn end(paint: impl FnOnce()) -> ! {
         paint();
         crate::arch::aarch64::cpu::halt()
     }
+    // Masked for good: a tick in the wipe would switch to another process.
+    crate::arch::cpu::disable_interrupts();
     let me = crate::arch::cpu::get_cpu_id() as u64 + 1;
     let claim =
         STAGE.compare_exchange(IDLE, word(STOPPING, me), Ordering::AcqRel, Ordering::Acquire);
@@ -69,6 +71,9 @@ fn wipe_and_off(me: u64) -> ! {
     STAGE.store(word(SIGNALLING, me), Ordering::Release);
     crate::smp::send_panic_ipi();
     if crate::smp::others_halted() {
+        // SAFETY: every other CPU has said it halted, this one is masked and
+        // never returns to whatever it held when it failed.
+        unsafe { crate::smp::stop_done() };
         say(b"[ZEROSTATE] panic: cpus halted, wiping, powering off\r\n");
     } else {
         say(b"[ZEROSTATE] panic: a cpu did not halt; wiping, powering off\r\n");

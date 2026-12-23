@@ -20,17 +20,18 @@ use core::sync::atomic::Ordering;
 
 use super::request::REQ_PENDING_ACKS;
 
-/// Acknowledge for each target the boot CPU gave up on after `select` read it
-/// as `Starting`: one that never claimed its start, or one that claimed,
-/// parked at a checkpoint and was reset (`ap_unit::park`). Either way INIT
-/// emptied its TLB, and it will never answer; without this the round waits to
-/// its deadline and stops the machine. Taking the mark is what makes exactly
-/// one side acknowledge: the cpu itself, had it got there, would have taken it
-/// first. Returns how many it paid.
+/// Acknowledge for each target that will never answer: one the boot CPU gave
+/// up on after `select` read it as `Starting`, which never claimed its start,
+/// or claimed, parked at a checkpoint and was reset (`ap_unit::park`), INIT
+/// having emptied its TLB; or one a power-off halted with the round's mark on
+/// it, which runs no more code. Without this the round waits to its deadline
+/// and stops the machine. Taking the mark is what makes exactly one side
+/// acknowledge: the cpu itself, had it got there, would have taken it first.
+/// Returns how many it paid.
 pub(super) fn answer_for_abandoned(selected: &[u64]) -> u32 {
     let mut answered = 0;
     for cpu in 0..crate::smp::MAX_CPUS {
-        if selected[cpu / 64] & (1u64 << (cpu % 64)) == 0 || !crate::smp::cpu_is_offline(cpu) {
+        if selected[cpu / 64] & (1u64 << (cpu % 64)) == 0 || !crate::smp::cpu_never_answers(cpu) {
             continue;
         }
         let Some(d) = crate::smp::percpu::get(cpu) else {

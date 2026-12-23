@@ -18,9 +18,9 @@ The debug console is the one byte sink every architecture brings up first; x86_6
 
 | Function | What it does | Called from |
 |---|---|---|
-| `init` | Configures the UART; safe to call more than once ([`src/arch/console.rs:31-39`](../../src/arch/console.rs#L31-L39 "init")) | `sys::serial` init ([`src/sys/serial/core.rs:59-60`](../../src/sys/serial/core.rs#L59-L60 "console::init")) |
-| `is_available` | True once the console accepts bytes; false on an architecture without one ([`src/arch/console.rs:41-51`](../../src/arch/console.rs#L41-L51 "is_available")) | `sys::serial` ([`src/sys/serial/core.rs:104-105`](../../src/sys/serial/core.rs#L104-L105 "is_available")) |
-| `write_byte` | Sends one byte, waiting a bounded time for room; aarch64 writes the boot panel first, then the UART ([`src/arch/console.rs:53-68`](../../src/arch/console.rs#L53-L68 "write_byte")) | `sys::serial` ([`src/sys/serial/core.rs:78-80`](../../src/sys/serial/core.rs#L78-L80 "write_byte_unkept")) and the development attestation dump ([`src/userspace/init/dev_attest.rs:60`](../../src/userspace/init/dev_attest.rs#L60 "write_byte")) |
+| `init` | Configures the UART; safe to call more than once ([`src/arch/console.rs:31-39`](../../src/arch/console.rs#L31-L39 "init")) | `sys::serial` init ([`src/sys/serial/init.rs:22`](../../src/sys/serial/init.rs#L22 "console::init")) |
+| `is_available` | True once the console accepts bytes; false on an architecture without one ([`src/arch/console.rs:41-51`](../../src/arch/console.rs#L41-L51 "is_available")) | `sys::serial` ([`src/sys/serial/core.rs:109-110`](../../src/sys/serial/core.rs#L109-L110 "is_available")) |
+| `write_byte` | Sends one byte, waiting a bounded time for room; aarch64 writes the boot panel first, then the UART ([`src/arch/console.rs:53-68`](../../src/arch/console.rs#L53-L68 "write_byte")) | `sys::serial` ([`src/sys/serial/core.rs:83-86`](../../src/sys/serial/core.rs#L83-L86 "write_byte_unkept")) and the development attestation dump ([`src/userspace/init/dev_attest.rs:60`](../../src/userspace/init/dev_attest.rs#L60 "write_byte")) |
 
 ## Cache flush
 
@@ -42,7 +42,7 @@ The hardware broker flushes a DMA range through the direct map with it ([`src/ha
 
 `idle::wait_for_interrupt` opens interrupts, waits for one and closes them again, using the one instruction pairing each architecture has that cannot lose a wake already pending ([`src/arch/idle.rs:19-26`](../../src/arch/idle.rs#L19-L26 "pending")). x86_64 calls its own idle routine; aarch64 enters a PSCI standby state where the device tree offers one, else `wfi`; any other target spins once ([`src/arch/idle.rs:28-46`](../../src/arch/idle.rs#L28-L46 "wait_for_interrupt")). The scheduler idle path calls it between its accounting marks ([`src/process/scheduler/preemption/yield_body/idle.rs:33-35`](../../src/process/scheduler/preemption/yield_body/idle.rs#L33-L35 "wait_for_interrupt")).
 
-`halt_loop` never returns: it calls `halt` of the active `ArchOps` backend ([`src/arch/halt.rs:24-27`](../../src/arch/halt.rs#L24-L27 "halt_loop"), [`src/arch/abi.rs:38`](../../src/arch/abi.rs#L38 "halt")). The boot stop screen ([`src/boot/stop.rs:52`](../../src/boot/stop.rs#L52 "halt_loop")), the panic path when it parks ([`src/boot/panic/end.rs:53`](../../src/boot/panic/end.rs#L53 "halt_loop")) and the early platform checks that cannot continue ([`src/kernel_core/init/platform/entropy.rs:43`](../../src/kernel_core/init/platform/entropy.rs#L43 "halt_loop")) end in it.
+`halt_loop` never returns: it calls `halt` of the active `ArchOps` backend ([`src/arch/halt.rs:24-27`](../../src/arch/halt.rs#L24-L27 "halt_loop"), [`src/arch/abi.rs:38`](../../src/arch/abi.rs#L38 "halt")). The boot stop screen ([`src/boot/stop.rs:52`](../../src/boot/stop.rs#L52 "halt_loop")), the panic path when it parks ([`src/boot/panic/end.rs:55`](../../src/boot/panic/end.rs#L55 "halt_loop")) and the early platform checks that cannot continue ([`src/kernel_core/init/platform/entropy.rs:43`](../../src/kernel_core/init/platform/entropy.rs#L43 "halt_loop")) end in it.
 
 ## The stack pointer
 

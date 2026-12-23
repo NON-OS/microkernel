@@ -25,7 +25,9 @@ use super::stop_regs::{halt_xhci, reset_ahci, reset_sdhci};
 /// PCI function, before its frames are freed. False for a device this
 /// module did not publish, which is the caller to stop.
 pub(in crate::hardware::broker) fn stop(device_id: u64) -> bool {
-    let all = DESCRIBED.read();
+    let Some(all) = crate::smp::read_to_stop(&DESCRIBED) else {
+        return false;
+    };
     let Some(entry) = all.iter().find(|e| e.device_id == device_id) else {
         return false;
     };

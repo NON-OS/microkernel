@@ -62,11 +62,20 @@ pub fn wake_idle_cpu() {
 }
 
 pub fn handle_panic_ipi() -> ! {
+    serve_last_round();
     current_cpu().set_state(CpuState::Halted);
     crate::arch::halt_loop()
 }
 
+/// The stop vector is above the shootdown vector, so a CPU with both pending
+/// takes the stop first: the round is served here, or its originator would
+/// wait on a CPU that is about to halt.
+fn serve_last_round() {
+    crate::memory::paging::manager::handle_shootdown_ipi();
+}
+
 pub fn handle_stop_ipi() -> ! {
+    serve_last_round();
     let cpu = current_cpu();
     cpu.set_state(CpuState::GoingOffline);
     cpu.set_state(CpuState::Halted);

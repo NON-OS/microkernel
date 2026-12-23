@@ -27,7 +27,7 @@
 //!
 
 use ::core::sync::atomic::AtomicBool;
-use spin::Mutex;
+use spin::{Mutex, MutexGuard};
 
 use super::lock_phase::lock_usable;
 
@@ -46,18 +46,23 @@ can refuse exclusive instructions, so neither lock is used.
 */
 pub fn with_serial_lock<R>(f: impl FnOnce() -> R) -> R {
     crate::arch::run_without_interrupts(|| {
-        let _guard = lock_usable().then(|| SERIAL_LOCK.lock());
+        // Once the machine is being stopped the holder may never run again,
+        // so the lock is waited for briefly and the bytes go out either way.
+        let _guard = if crate::smp::stop_begun() {
+            brief_lock()
+        } else {
+            lock_usable().then(|| SERIAL_LOCK.lock())
+        };
         f()
     })
 }
 
-/*
-Initialize COM1 UART at 115200 baud. Probes for hardware presence
-by checking for 0xFF on the scratch register - real UARTs won't
-return all-ones. Sets SERIAL_AVAILABLE flag for fast-path skip.
-*/
-pub fn init() {
-    crate::arch::console::init();
+/// Set while the lock has been waited for in vain (fatal.rs).
+static LOST: AtomicBool = AtomicBool::new(false);
+
+fn brief_lock() -> Option<MutexGuard<'static, ()>> {
+    let tries = if lock_usable() { super::fatal::TRIES } else { 0 };
+    super::fatal::brief(tries, &LOST, || SERIAL_LOCK.try_lock())
 }
 
 /*
@@ -112,7 +117,6 @@ all: its word is Device memory then, and exclusive access to Device memory
 is not guaranteed to work.
 */
 pub fn write_fatal_line(bytes: &[u8]) {
-    static LOST: AtomicBool = AtomicBool::new(false);
     let tries = if lock_usable() { super::fatal::TRIES } else { 0 };
     let parts = [super::column::opening(), bytes];
     let lock = || SERIAL_LOCK.try_lock();

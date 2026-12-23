@@ -49,7 +49,8 @@ pub(in crate::hardware::broker) fn install(handles: Vec<PciHandle>) {
 }
 
 pub(in crate::hardware::broker) fn lookup(device_id: u64) -> Option<PciHandle> {
-    INDEX.read().iter().find(|h| h.device_id == device_id).copied()
+    let index = crate::smp::read_to_stop(&INDEX)?;
+    index.iter().find(|h| h.device_id == device_id).copied()
 }
 
 /// Every handle, for a check that has to look across devices (the MMIO map

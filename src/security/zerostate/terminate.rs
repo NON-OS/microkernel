@@ -62,6 +62,10 @@ fn end(off: PowerOff, leave_ms: u64) -> ! {
         park()
     }
     super::leave::run(off, leave_ms);
+    // A tick or a device interrupt in the wipe would take locks, or switch to
+    // another process for good.
+    crate::arch::cpu::disable_interrupts();
+    crate::smp::stop_begins();
     let _ = broadcast_ipi(Ipi::Stop);
     // The stop is taken only where interrupts are let in; a CPU masked in a
     // long walk never took it and went on behind the wipe. So the wipe waits,
@@ -71,6 +75,11 @@ fn end(off: PowerOff, leave_ms: u64) -> ! {
         crate::smp::send_panic_ipi();
         crate::smp::others_halted()
     };
+    if halted {
+        // SAFETY: every other CPU has said it halted; interrupts are masked
+        // here and stay so, and no lock is held across the leave phase.
+        unsafe { crate::smp::stop_done() };
+    }
     zerostate_shutdown_wipe(halted);
     enter(off)
 }

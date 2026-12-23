@@ -19,6 +19,7 @@
 
 mod deref;
 mod drop;
+mod free;
 mod guard;
 mod lock;
 mod marker;

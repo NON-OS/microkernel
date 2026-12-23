@@ -10,7 +10,7 @@ The power and driver capsules need the machine to sleep and wake a hundred times
 
 ## What the code does today
 
-1. **The broker can stop a device.** `quiesce_all` stops bus mastering on every claimed device ([`src/hardware/broker/claim/quiesce_all.rs:29`](../src/hardware/broker/claim/quiesce_all.rs#L29 "quiesce_all")), today only for the shutdown wipe ([`:18`](../src/hardware/broker/claim/quiesce_all.rs#L18 "shutdown wipe")); `quiesce_held` stops one ([`src/hardware/broker/claim/release.rs:67`](../src/hardware/broker/claim/release.rs#L67 "quiesce_held")).
+1. **The broker can stop a device.** `quiesce_all` stops bus mastering on every claimed device ([`src/hardware/broker/claim/quiesce_all.rs:28`](../src/hardware/broker/claim/quiesce_all.rs#L28 "quiesce_all")), today only for the shutdown wipe ([`:18`](../src/hardware/broker/claim/quiesce_all.rs#L18 "shutdown wipe")); `quiesce_held` stops one ([`src/hardware/broker/claim/release.rs:67`](../src/hardware/broker/claim/release.rs#L67 "quiesce_held")).
 2. **The idle levels are known but unused.** The low-power idle levels `capsule_acpi` hands over are kept with the rule that a container state may be entered only when every processor in it asked for it ([`src/hardware/broker/acpi/idle_levels.rs:18`](../src/hardware/broker/acpi/idle_levels.rs#L18 "container")); no kernel idle path enters one yet.
 
 ## Decision

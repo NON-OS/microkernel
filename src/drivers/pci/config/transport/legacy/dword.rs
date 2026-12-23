@@ -19,18 +19,20 @@
 //! It is stateful, so the two accesses making up one operation have to be
 //! atomic against each other: the address of one CPU write landing between
 //! the address of another write and data read returns the register of the wrong device.
+//! `None` too when the machine is being stopped and the lock stays held.
 
 use spin::Mutex;
 
 use super::address::config_address;
 use crate::drivers::pci::constants::{PCI_CONFIG_ADDRESS, PCI_CONFIG_DATA};
+use crate::smp::lock_to_stop;
 use crate::sys::io::{inl, outl};
 
 static PORT_LOCK: Mutex<()> = Mutex::new(());
 
 pub(super) fn read(bus: u8, device: u8, function: u8, offset: u16) -> Option<u32> {
     let addr = config_address(bus, device, function, offset)?;
-    let _guard = PORT_LOCK.lock();
+    let _guard = lock_to_stop(&PORT_LOCK)?;
     // SAFETY: the config port pair belongs to this module and nothing else
     // drives it. The lock makes the address/data pair atomic.
     Some(unsafe {
@@ -41,7 +43,7 @@ pub(super) fn read(bus: u8, device: u8, function: u8, offset: u16) -> Option<u32
 
 pub(super) fn write(bus: u8, device: u8, function: u8, offset: u16, value: u32) -> Option<()> {
     let addr = config_address(bus, device, function, offset)?;
-    let _guard = PORT_LOCK.lock();
+    let _guard = lock_to_stop(&PORT_LOCK)?;
     // SAFETY: the same window and bounds as for `read`.
     unsafe {
         outl(PCI_CONFIG_ADDRESS, addr);
@@ -60,7 +62,7 @@ pub(super) fn modify(
     value: u32,
 ) -> Option<()> {
     let addr = config_address(bus, device, function, offset)?;
-    let _guard = PORT_LOCK.lock();
+    let _guard = lock_to_stop(&PORT_LOCK)?;
     // SAFETY: as for `read`. The lock also makes the read and write below one
     // indivisible modification.
     unsafe {
