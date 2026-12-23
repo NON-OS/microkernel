@@ -24,6 +24,7 @@ use std::fs::File;
 use std::os::unix::fs::OpenOptionsExt;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tide_engine::tide::{IoError, Prefetch, SpanBuf};
 
 /// Direct I/O alignment for offsets, lengths and memory.
@@ -47,6 +48,7 @@ pub struct Direct {
     free: Vec<SpanBuf>,
     read: Arc<AtomicU64>,
     scratch: SpanBuf,
+    waited: Duration,
 }
 
 impl Direct {
@@ -55,7 +57,20 @@ impl Direct {
         let parts = Arc::new(parts);
         let read = Arc::new(AtomicU64::new(0));
         let queue = Queue::new(parts.clone(), read.clone(), depth);
-        Direct { parts, queue, free: Vec::new(), read, scratch: SpanBuf::new() }
+        Direct {
+            parts,
+            queue,
+            free: Vec::new(),
+            read,
+            scratch: SpanBuf::new(),
+            waited: Duration::ZERO,
+        }
+    }
+
+    /// Seconds the tide spent waiting for spans it took, so a run tells
+    /// the drive holding it back from the compute holding it back.
+    pub fn waited(&self) -> f64 {
+        self.waited.as_secs_f64()
     }
 }
 
@@ -66,7 +81,10 @@ impl Prefetch for Direct {
     }
 
     fn take(&mut self) -> Result<SpanBuf, IoError> {
-        self.queue.take()
+        let t = Instant::now();
+        let got = self.queue.take();
+        self.waited += t.elapsed();
+        got
     }
 
     fn give(&mut self, buf: SpanBuf) {

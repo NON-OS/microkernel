@@ -73,8 +73,9 @@ impl Keeping {
         self.chain.set(Chain { more: k < n, ..self.chain.get() });
     }
 
-    /// What was kept and read, after a run that read `read` bytes.
-    pub fn said(&self, read: u64) -> String {
+    /// What was kept and read, after a run that read `read` bytes and
+    /// waited `waited` seconds for the drive.
+    pub fn said(&self, read: u64, waited: f64) -> String {
         let held = self.held.as_ref().map_or((0, 0), |h| (h.count(), h.bytes() >> 20));
         let mut out = format!("units held {} ({} MiB); read {} MiB", held.0, held.1, read >> 20);
         if let Some(r) = &self.recent {
@@ -88,6 +89,6 @@ impl Keeping {
                 r.predicted_used
             );
         }
-        out
+        out + &format!("; waited {waited:.2} s for the drive")
     }
 }
