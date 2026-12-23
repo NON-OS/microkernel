@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A controller taken and stopped before it may master the bus.
+
 use crate::controller::ControllerInfo;
 use crate::discover::Found;
 use crate::error::{NvmeError, NvmeResult};

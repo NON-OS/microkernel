@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_READ_BLOCKS: sectors of the served namespace read into the reply.
 
 use crate::protocol::{
-    encode_response_header, write_status, Request, E_MSGSIZE, E_NODEV, READ_REQ_LEN, RESP_HDR_LEN, STATUS_LEN,
+    encode_response_header, write_status, Request, E_MSGSIZE, E_NODEV, READ_REQ_LEN, RESP_HDR_LEN,
+    STATUS_LEN,
 };
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;

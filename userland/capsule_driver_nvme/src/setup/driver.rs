@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A controller brought up: the device, its admin and I/O queues, what it
+//! identified as, and its host memory buffer.
+
 use super::device::Device;
 use super::hmb::Hmb;
 use crate::admin::{AdminQueue, ControllerIdentity, NamespaceIdentity, SmartHealth};

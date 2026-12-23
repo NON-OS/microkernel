@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The namespace served, its health, and its I/O queue when it can be
+//! served.
+
 use crate::admin::hmb::ends_attempt;
 use crate::admin::{AdminQueue, ControllerIdentity, NamespaceIdentity, SmartHealth};
 use crate::controller::ControllerInfo;

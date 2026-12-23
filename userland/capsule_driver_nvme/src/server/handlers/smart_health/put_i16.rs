@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A little-endian i16 written into the reply.
+
 pub(super) fn put_i16(tx: &mut [u8], o: &mut usize, v: i16) {
     tx[*o..*o + 2].copy_from_slice(&v.to_le_bytes());
     *o += 2;

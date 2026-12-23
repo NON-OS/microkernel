@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SMART_HEALTH: the SMART / health snapshot.
 
 use super::put128::put128;
 use super::put16::put16;
 use super::put32::put32;
 use super::put_i16::put_i16;
 use crate::protocol::{
-    encode_response_header, write_status, Request, RESP_HDR_LEN,
-    SMART_HEALTH_PAYLOAD_LEN,
+    encode_response_header, write_status, Request, RESP_HDR_LEN, SMART_HEALTH_PAYLOAD_LEN,
 };
 use crate::setup::Driver;
 

@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_CAPACITY: the size of the served namespace.
 
 use crate::protocol::{
-    encode_response_header, write_status, Request, CAPACITY_PAYLOAD_LEN, E_NODEV,
-    RESP_HDR_LEN, STATUS_LEN,
+    encode_response_header, write_status, Request, CAPACITY_PAYLOAD_LEN, E_NODEV, RESP_HDR_LEN,
+    STATUS_LEN,
 };
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rest of bringing one controller up once it is stopped: the admin
+//! queue, the enable, and what is read once enabled.
+
 use super::after_enable::after_enable;
 use crate::admin::AdminQueue;
 use crate::discover::Found;

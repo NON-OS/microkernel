@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI Command word of the controller: Memory Space and Interrupt Disable
+//! to decode BAR0, and Bus Master with them once it is stopped.
+
 use nonos_libc::{
     mk_pci_config_write, MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_INTX_DISABLE,
     MK_PCI_CMD_MEMORY_SPACE,
