@@ -31,7 +31,7 @@ pub const NAV: &[Binding] = &[
     },
     Binding {
         key: b"Tab",
-        codes: &[0x1005],
+        codes: &[0x09],
         label: b"next screen",
         group: Group::Move,
         act: Act::NextScreen,
