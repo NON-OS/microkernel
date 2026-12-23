@@ -14,21 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The unified VM facade: init, mapping and unmapping, translation, page
-//! fault forwarding, TLB flushes and subsystem init.
+//! The unified VM facade: init, address translation and subsystem init.
 
 mod init;
-mod mapping;
-mod query;
 mod system;
-mod tlb;
 mod translate;
-mod types;
 
 pub use init::init_unified_vm;
-pub use mapping::{map_memory, unmap_memory};
-pub use query::{handle_unified_page_fault, is_address_mapped, translate_virtual};
 pub use system::init_all_memory_subsystems;
-pub use tlb::{flush_tlb_all, flush_tlb_range};
 pub use translate::{phys_to_virt, phys_to_virt_checked, virt_to_phys, virt_to_phys_checked};
-pub use types::{MemoryProtection, MemoryType};
