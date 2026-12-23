@@ -424,5 +424,11 @@
   "file": "tools/nonos_config/goals.py",
   "old": "loader=\"standard\" if c.loader == \"production\" else c.loader",
   "new": "loader=c.loader"
+ },
+ {
+  "name": "any-feature-name",
+  "file": "tools/nonos_config/choice.py",
+  "old": " for f in choice.extra if not FEATURE.match(f)]",
+  "new": " for f in choice.extra if not f]"
  }
 ]

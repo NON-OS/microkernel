@@ -220,6 +220,15 @@ class Files(unittest.TestCase):
             got = goals.choice_of(goals.Goal("x", "", ("server",), alone=alone), CAT)
             self.assertEqual(got.loader, "standard", alone)
 
+    def test_a_feature_by_hand_is_a_name_or_refused(self):
+        for bad in ("bad;name", "$(x)", "a b", "-x", "", "a=b", "a/b"):
+            c = BASE.but(extra=(bad,))
+            self.assertTrue(any("no kernel feature can have this name" in f for f in faults(c, CAT)), bad)
+        self.assertEqual(faults(BASE.but(extra=("nonos-x", "a_b.c+1")), CAT), [])
+        text = F.render(BASE, CAT).replace("NONOS_CUSTOM_FEATURES := ", "NONOS_CUSTOM_FEATURES := bad;name,")
+        got, bad, _ = F.choice_of(F.values(text), CAT)
+        self.assertEqual((got.extra, len(bad)), ((), 1), bad)
+
     def test_a_name_is_kept_and_a_wrong_one_refused(self):
         c = BASE.but(name="My laptop-2.1")
         self.assertEqual(self.back(c), (c, [], []))
