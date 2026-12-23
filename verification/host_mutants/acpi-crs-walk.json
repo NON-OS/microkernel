@@ -1,0 +1,110 @@
+[
+  {
+    "name": "crs-walk-end-tag-ignored",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "if lead == END_TAG {",
+    "new": "if lead == END_TAG && bytes.is_empty() {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-walk-small-length-masked",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "let small_len = (lead & 0x07) as usize;",
+    "new": "let small_len = (lead & 0x03) as usize;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-walk-length-high-byte-dropped",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "u16::from_le_bytes([len_lo, len_hi])",
+    "new": "u16::from_le_bytes([len_lo, 0])",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-walk-descriptor-cap-lifted",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "const MAX_DESCRIPTORS: usize = 4096;",
+    "new": "const MAX_DESCRIPTORS: usize = 1 << 20;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-scan-every-other-offset",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "        i += 1;\n",
+    "new": "        i += 2;\n",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-scan-length-high-byte-dropped",
+    "file": "src/arch/x86_64/acpi/aml/crs/walk.rs",
+    "old": "u16::from_le_bytes([region[i + 1], region[i + 2]])",
+    "new": "u16::from_le_bytes([region[i + 1], 0])",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-op-first-byte-only",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "region.iter().take(8)",
+    "new": "region.iter().take(1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-pkg-length-one-byte",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "let after_pkg = 1 + len_bytes;",
+    "new": "let after_pkg = 1 + len_bytes.min(1);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-size-zero-op-dropped",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "0x00 | 0x01 | 0xFF => Some(1)",
+    "new": "0x01 | 0xFF => Some(1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-size-byte-short",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "0x0A => Some(2)",
+    "new": "0x0A => Some(1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-size-word-short",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "0x0B => Some(3)",
+    "new": "0x0B => Some(2)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-buffer-size-dword-dropped",
+    "file": "src/arch/x86_64/acpi/aml/crs/buffer.rs",
+    "old": "0x0C => Some(5)",
+    "new": "0x0C => None",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
