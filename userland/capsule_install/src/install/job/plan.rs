@@ -24,7 +24,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_blk_client::{KernelTools, TargetDisk};
-use nonos_disk::{gather, plan_install, Planned, ENTROPY_BYTES};
+use nonos_disk::{gather, plan_install, plan_update, ENTROPY_BYTES};
 use nonos_libc::random_fill;
 
 use super::plan_keep::keep_plan;
@@ -55,7 +55,8 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
     let image = image.as_disk_image();
     if state.updating() {
         let (carried, plan) = keep_plan(target.device(), &image, entropy)?;
-        return Ok(Prepared { target, planned: Planned::update(plan), carried });
+        let planned = plan_update(plan, &mut target, &mut KernelTools);
+        return Ok(Prepared { target, planned, carried });
     }
     let carried = gather(&mut VfsSource::new());
     let store = carried.store.clone();

@@ -15,17 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every write of an install, with the disk swapped before it. Mounted
-//! beside `entropy`, `files`, `install_run`, `install_target`, `mem_disk`,
-//! `swap_disk`, `tools_started` and `tools_stick`.
+//! beside `install_run`, `install_target`, `mem_disk` and `swap_disk`.
 
-use crate::install_target::{target, TestTarget};
+use crate::install_run;
+use crate::install_target::TestTarget;
 use crate::mem_disk::MemDisk;
 use crate::swap_disk::SwapDisk;
-use crate::{entropy, files, install_run, tools_started, tools_stick};
-use nonos_disk::{BlockSink, Install, NoTools, Plan, Planned, StoreImage, ToolsSource, WriteError};
-use nonos_disk::{ToolsRefusal, MIN_DISK_SECTORS, TOOLS_SECTORS};
-
-pub const TOTAL: u64 = MIN_DISK_SECTORS + TOOLS_SECTORS;
+use nonos_disk::{Install, ToolsSource, WriteError};
 
 /// Each write of the install that `start` makes, with the disk swapped
 /// for `other` before it: refused, and `other` untouched.
@@ -57,34 +53,5 @@ pub fn every_swap(
         let swap = &install.target_mut().disk;
         assert_eq!(swap.writes, after, "the disk chosen took the writes before");
         assert!(swap.b.written == other().written, "the other disk took no byte at {after}");
-    }
-}
-
-/// A disk with bytes of its own in its first and last sectors.
-pub fn other() -> MemDisk {
-    let mut d = MemDisk::new(TOTAL);
-    d.write_at(0, &[0xEE; 512]).unwrap();
-    d.write_at(TOTAL - 1, &[0xEE; 512]).unwrap();
-    d
-}
-
-pub fn leak<T>(value: T) -> &'static T {
-    Box::leak(Box::new(value))
-}
-
-pub fn fresh(
-    tools: bool,
-    gates: Vec<Result<(), ToolsRefusal>>,
-) -> impl Fn(SwapDisk) -> Install<'static, TestTarget<SwapDisk>> {
-    let image = files::image(leak(files::files()));
-    move |disk| {
-        let mut t = target(disk);
-        t.gates = gates.clone();
-        if tools {
-            return tools_started::started(t, &image, &mut tools_stick::stick());
-        }
-        let plan = Plan::new(TOTAL, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
-        let planned = Planned { plan, tools: None, without: Some(NoTools::Unlisted) };
-        Install::new(planned, t).unwrap()
     }
 }

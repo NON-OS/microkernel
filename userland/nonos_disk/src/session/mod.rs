@@ -38,6 +38,9 @@ mod runs;
 mod start;
 mod step;
 mod tools;
+mod tools_keep;
+#[cfg(test)]
+mod tools_keep_tests;
 #[cfg(test)]
 mod tools_tests;
 mod verify;

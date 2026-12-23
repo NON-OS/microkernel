@@ -18,8 +18,10 @@
 //! one row each, read off the plan the write follows; or, for a disk that
 //! cannot take NONOS, why not. A removal shows its own card instead.
 
+use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
-use nonos_disk::{describe, describe_keep, Row};
+
+use nonos_disk::{describe, describe_keep, NoTools, Row};
 
 use crate::install::state::State;
 use crate::install::ui::metrics::Metrics;
@@ -45,9 +47,8 @@ pub fn written(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32,
             } else {
                 (describe(plan, &p.carried), "what is erased and written")
             };
-            if let (false, Some(why)) = (plan.keep, p.planned.without) {
-                let value = alloc::format!("{why}");
-                rows.insert(rows.len().saturating_sub(1), Row { label: "toolchains", value });
+            if let Some(why) = p.planned.without {
+                toolchains_row(&mut rows, plan.keep && plan.layout.tools.is_some(), why);
             }
             let lines = rows.len() as u32;
             let mut r = card(fb, m, x, y, w, m.card_h(lines), caption);
@@ -63,5 +64,18 @@ pub fn written(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32,
             REFUSED_LINES
         }
         None => 0,
+    }
+}
+
+// In the row the plan has for them, or a new one before the last: an
+// update over a tools partition clears its list.
+fn toolchains_row(rows: &mut Vec<Row>, clears: bool, why: NoTools) {
+    let value = match clears {
+        true => alloc::format!("the old ones cleared; {why}"),
+        false => alloc::format!("{why}"),
+    };
+    match rows.iter_mut().find(|r| r.label == "toolchains") {
+        Some(row) => row.value = value,
+        None => rows.insert(rows.len().saturating_sub(1), Row { label: "toolchains", value }),
     }
 }

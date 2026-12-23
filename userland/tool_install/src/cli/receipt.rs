@@ -28,6 +28,8 @@ pub fn print_receipt(r: &Receipt<'_>, verified: u64, tools: Toolchains) {
     match tools {
         Toolchains::Copied => println!("[INSTALL] toolchains copied and read back"),
         Toolchains::Without(why) => println!("[INSTALL] toolchains {why}"),
+        Toolchains::Cleared(why) => println!("[INSTALL] toolchains: the old ones cleared; {why}"),
+        Toolchains::Lost => println!("[INSTALL] toolchains: not settled; run the update again"),
         Toolchains::Pending => println!("[INSTALL] toolchains not settled"),
     }
     println!("[INSTALL] disk {}", text(&r.disk_guid.text()));

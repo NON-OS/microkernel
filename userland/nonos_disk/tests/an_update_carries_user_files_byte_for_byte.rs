@@ -29,6 +29,8 @@ mod fake_vfs;
 mod files;
 #[path = "common/install_target.rs"]
 mod install_target;
+#[path = "common/install_update.rs"]
+mod install_update;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
@@ -47,11 +49,10 @@ extern crate alloc;
 
 use std::collections::BTreeMap;
 
-use install_target::target;
 use mem_disk::MemDisk;
 use no_stick::NoStick;
 use nonos_disk::MIN_DISK_SECTORS;
-use nonos_disk::{gather, update, Carried, Install, InstallProgress, Plan, Planned, StoreImage};
+use nonos_disk::{gather, update, Carried, InstallProgress, Plan, StoreImage};
 use nonos_disk_map::STORE_BASE_LBA;
 use setup_answers::{answers, vfs_with, ANSWERS};
 
@@ -99,7 +100,7 @@ fn an_update_stopped_after_any_step_carries_the_same_bytes() {
     loop {
         let (disk, found) = keep_disk::installed(MIN_DISK_SECTORS, StoreImage::empty(), 2);
         let plan = Plan::keep(&found, &image, c.store.clone(), entropy::ENTROPY).unwrap();
-        let mut session = Install::new(Planned::update(plan), target(disk)).unwrap();
+        let mut session = install_update::updating(plan, disk, &mut NoStick);
         let mut finished = false;
         for _ in 0..stop {
             if let InstallProgress::Done(_) = session.step(&mut NoStick, 1 << 20).unwrap() {

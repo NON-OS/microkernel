@@ -27,6 +27,8 @@ mod files;
 mod install_run;
 #[path = "common/install_target.rs"]
 mod install_target;
+#[path = "common/install_update.rs"]
+mod install_update;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
@@ -38,8 +40,8 @@ mod no_stick;
 #[path = "common/swap_disk.rs"]
 mod swap_disk;
 
-use install_target::{target, TestTarget};
-use nonos_disk::{BlockSink, Install, Plan, Planned, StoreImage, WriteError, MIN_DISK_SECTORS};
+use install_target::TestTarget;
+use nonos_disk::{BlockSink, Install, Plan, StoreImage, WriteError, MIN_DISK_SECTORS};
 use swap_disk::SwapDisk;
 
 fn update(after: usize) -> Install<'static, TestTarget<SwapDisk>> {
@@ -51,7 +53,7 @@ fn update(after: usize) -> Install<'static, TestTarget<SwapDisk>> {
     let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
     let mut disk = SwapDisk::new(installed(), other, after);
     disk.fail_first = true;
-    let mut install = Install::new(Planned::update(plan), target(disk)).unwrap();
+    let mut install = install_update::updating(plan, disk, &mut no_stick::NoStick);
     install.target_mut().disk.armed = true;
     install
 }

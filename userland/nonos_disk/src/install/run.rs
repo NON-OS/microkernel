@@ -18,8 +18,8 @@
 //! the witness of the disk. The first error ends it: every later step
 //! answers it again and writes nothing.
 
+use super::decide::decide;
 use super::planned::{NoTools, Planned};
-use super::progress::Toolchains;
 use super::target::InstallTarget;
 use super::witness::Witness;
 use crate::session::{Attempt, Session};
@@ -31,6 +31,9 @@ pub(super) enum Tools {
     Copying(ToolsCopy),
     Copied,
     Without(NoTools),
+    /// An update that clears the list of its partition, for this reason.
+    Clear(NoTools),
+    Cleared(NoTools),
     /// Taken for a step, or lost with the error that ended the install.
     Spent,
 }
@@ -47,16 +50,10 @@ pub struct Install<'a, T: InstallTarget> {
 
 impl<'a, T: InstallTarget> Install<'a, T> {
     /// Refused before any write when the region does not go with the
-    /// plan: a fresh plan with a tools partition needs its region, and
-    /// any other plan none.
+    /// plan (`decide.rs`).
     pub fn new(planned: Planned<'a>, target: T) -> Result<Install<'a, T>, WriteError> {
         let plan = planned.plan;
-        let wants = !plan.keep && plan.layout.tools.is_some();
-        let tools = match (wants, planned.tools, planned.without) {
-            (true, Some(region), None) => Tools::Planned(region),
-            (false, None, Some(why)) => Tools::Without(why),
-            _ => return Err(WriteError::ToolsUndecided),
-        };
+        let tools = decide(&plan, planned.tools, planned.without)?;
         let witness = Witness::new(target.print(), plan.layout.total_sectors);
         let session = Session::new(plan);
         Ok(Install { session, tools, target, witness, checked: false, failed: None })
@@ -90,15 +87,6 @@ impl<'a, T: InstallTarget> Install<'a, T> {
     /// The error that ended the install, which every later step answers.
     pub fn stopped(&self) -> Option<WriteError> {
         self.failed
-    }
-
-    /// What became of the toolchains so far.
-    pub fn toolchains(&self) -> Toolchains {
-        match self.tools {
-            Tools::Copied => Toolchains::Copied,
-            Tools::Without(why) => Toolchains::Without(why),
-            Tools::Planned(_) | Tools::Copying(_) | Tools::Spent => Toolchains::Pending,
-        }
     }
 
     /// The request the install was on: the copy while it runs or after it
