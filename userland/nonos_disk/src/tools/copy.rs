@@ -69,7 +69,8 @@ impl ToolsCopy {
     /// One step: a MiB of a body written or read back, or one write of the
     /// list. Call until `Done`. The first error ends the copy: every later
     /// step answers it again and touches nothing, so a caller that steps on
-    /// can never reach the list.
+    /// can never reach the list. An error once the first sector of the list
+    /// may be down zeroes that sector again (place.rs).
     pub fn step(
         &mut self,
         source: &mut dyn ToolsSource,
@@ -80,6 +81,9 @@ impl ToolsCopy {
             Phase::Failed(e) => return Err(e),
             phase => self.advance(phase, source, sink),
         };
+        if next.is_err() && matches!(self.phase, Phase::ListHead | Phase::CheckList) {
+            self.unlist(sink);
+        }
         self.phase = next.unwrap_or_else(Phase::Failed);
         match self.phase {
             Phase::Done => Ok(ToolsProgress::Done),

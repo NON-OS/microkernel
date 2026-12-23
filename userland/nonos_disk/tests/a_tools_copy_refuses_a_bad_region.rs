@@ -92,6 +92,20 @@ fn a_list_that_reads_back_other_bytes_fails_the_copy() {
     let mut t = Target::new(FIRST + SECTORS);
     t.corrupt = Some(FIRST);
     assert_eq!(copy(&mut stick(), &mut t), Err(ToolsError::Mismatch { lba: FIRST }));
+    let got = served(&t.disk, FIRST, SECTORS, &stick().records());
+    assert_eq!(got, Err(RegionError::Magic), "the first sector of the list zeroed again");
+}
+
+#[test]
+fn a_flush_that_fails_after_the_list_leaves_no_list() {
+    let mut whole = Target::new(FIRST + SECTORS);
+    copy(&mut stick(), &mut whole).expect("the copy");
+    let flushes = whole.ops.iter().filter(|o| matches!(o, tools_target::Op::Flush)).count();
+    let mut t = Target::new(FIRST + SECTORS);
+    t.flushes_left = Some(flushes - 1);
+    assert_eq!(copy(&mut stick(), &mut t), Err(ToolsError::Sink(nonos_disk::SinkError(-5))));
+    let got = served(&t.disk, FIRST, SECTORS, &stick().records());
+    assert_eq!(got, Err(RegionError::Magic));
 }
 
 #[test]
