@@ -110,9 +110,43 @@ def findings(root, base):
             out.append(f"ALLOW {path}")
     if any(KEY.match(line) for line in git(root, "diff", since, "HEAD").splitlines()):
         out.append("KEY private key material in the unit's lines")
-    if not inputs_current(root):
+    if inputs_may_change(root, since) and not inputs_current(root):
         out.append("INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py")
     return out, notes
+
+
+# What tools/nix/inputs.py reads a crate's file set from: a module declared
+# out of line, a #[path], an include_*! or baked_trust! literal, any string
+# literal shaped like a path, a build script's rerun-if-changed, a Python
+# import. A changed line naming none of these cannot move inputs.json.
+INPUT_LINE = re.compile(r'\bmod\s+\w+\s*;|#\[path|include_\w*!|baked_trust!|rerun-if-changed'
+                        r'|"[\w./+@-]{1,300}"|^\s*(?:from|import)\s+\w')
+# Files whose content inputs.py reads as structure, not as a crate's text.
+INPUT_FILE = re.compile(r'(^|/)(Cargo\.toml|Cargo\.lock|build\.rs)$|(^|/)\.cargo/|^tools/nix/|\.(py|nix)$')
+# Files inputs.py never reads for structure: prose and pictures. A changed
+# file that is neither Rust nor one of these is not mapped, so it is held.
+INERT_FILE = re.compile(r'\.(md|txt|png|svg|jpg)$')
+
+
+def inputs_may_change(root, since):
+    """Whether the unit can move inputs.json, so the slow --check is worth
+    running: a file added, removed, renamed or retyped; a manifest, lock,
+    build script, .cargo file, tools/nix file, Python or Nix file touched;
+    or a changed Rust line that names a path or declares a module. Any
+    other changed file but prose and pictures, and NONOS_GATE_FULL=1, which
+    land.sh sets, hold the unit to the check (fail closed)."""
+    if os.environ.get("NONOS_GATE_FULL") == "1":
+        return True
+    for row in git(root, "diff", "--name-status", "--no-renames", since, "HEAD").splitlines():
+        status, path = row.split("\t", 1)
+        if status != "M" or INPUT_FILE.search(path):
+            return True
+        if not path.endswith(".rs") and not INERT_FILE.search(path):
+            return True
+    for line in git(root, "diff", "-U0", since, "HEAD", "--", "*.rs").splitlines():
+        if line[:1] in "+-" and not line.startswith(("+++", "---")) and INPUT_LINE.search(line[1:]):
+            return True
+    return False
 
 
 def inputs_current(root):
@@ -254,11 +288,55 @@ def self_test():
         if found or notes != [f"LONG {LIMIT + 15}->{LIMIT + 16} kept.rs"]:
             print(f"unit-check: self-test failed, a clean unit was refused or its note lost: {found} {notes}")
             return 1
+        if not inputs_self_test(root):
+            return 1
     if not reached_self_test():
         return 1
     print("unit-check: self-test passed, 4 findings and 2 notes made and caught, a long file passed,")
+    print("unit-check: inputs.json held wherever a unit can move it or is not mapped,")
     print("unit-check: and --reached found each crate a change reaches and no other")
     return 0
+
+
+def inputs_self_test(root):
+    """With inputs.json stale on main, a unit that edits a comment, a plain
+    line or a page is not held to it; one that adds a module, names a path,
+    adds a file or edits a file no rule maps is, and NONOS_GATE_FULL=1 holds
+    even the comment."""
+    git(root, "checkout", "-q", "main")
+    (root / "stale").write_text("")
+    (root / "plain.rs").write_text("// one\npub fn p() -> u8 {\n    1\n}\n")
+    (root / "page.md").write_text("one\n")
+    (root / "data.bin").write_text("one\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "main: inputs.json goes stale")
+    comment = {"plain.rs": "// two\npub fn p() -> u8 {\n    2\n}\n"}
+    cases = [("comment", comment, False, False),
+             ("page", {"page.md": "two\n"}, False, False),
+             ("module", {"plain.rs": "mod q;\npub fn p() -> u8 {\n    1\n}\n"}, False, True),
+             ("literal", {"plain.rs": "// one\npub fn p() -> &'static str {\n    \"a/b.bin\"\n}\n"}, False, True),
+             ("added", {"added.txt": "x\n"}, False, True),
+             ("unmapped", {"data.bin": "two\n"}, False, True),
+             ("full", comment, True, True)]
+    for name, files, full, want in cases:
+        git(root, "checkout", "-q", "-B", f"inputs-{name}", "main")
+        for path, text in files.items():
+            (root / path).write_text(text)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", name)
+        saved = os.environ.pop("NONOS_GATE_FULL", None)
+        if full:
+            os.environ["NONOS_GATE_FULL"] = "1"
+        try:
+            got = any(f.startswith("INPUTS ") for f in findings(root, "main")[0])
+        finally:
+            os.environ.pop("NONOS_GATE_FULL", None)
+            if saved is not None:
+                os.environ["NONOS_GATE_FULL"] = saved
+        if got != want:
+            print(f"unit-check: inputs self-test failed for the {name} unit: held {got}, want {want}")
+            return False
+    return True
 
 
 def reached_self_test():

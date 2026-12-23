@@ -5904,6 +5904,16 @@ else
     fail_with "nonos-unit-check: its self-test failed"
 fi
 unset uc_out
+# The scope rule of the gate (nonos-ci/gate_scope.sh): a slow step is skipped
+# only for a unit whose every file is known not to feed it, and never under
+# NONOS_GATE_FULL=1, which land.sh sets for the commit that lands.
+if gs_out="$(bash nonos-ci/gate_scope_test.sh 2>&1)"; then
+    note ok "the gate skips a slow step only where the unit cannot reach it (gate_scope_test)"
+else
+    tail -n 5 <<< "${gs_out}" >&2
+    fail_with "gate_scope_test: the gate scope rule skips a unit it should run"
+fi
+unset gs_out
 # The judge of the log of the shootdown boot proof: a full flush reaching every
 # AP and a user-asid round reaching only the AP that holds the asid. The boot
 # is local (no lane may build the proof); its judge is held here.
