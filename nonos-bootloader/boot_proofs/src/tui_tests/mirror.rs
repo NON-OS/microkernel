@@ -310,3 +310,22 @@ fn an_entry_that_boots_nothing_is_never_ready_or_refused() {
     assert_eq!(ENTRIES[1].ready(), Some(false));
     assert_eq!(ENTRIES[1].missing().collect::<Vec<_>>(), vec![&b"Secure Boot"[..], b"PK", b"db"]);
 }
+
+/// A line names the sign the display draws: every byte the fonts keep a sign
+/// of their own at has that sign on the serial line too.
+#[test]
+fn a_sign_of_the_fonts_is_the_same_on_a_line() {
+    let fonts = include_str!("../../../assets/fonts/make_outlines.py");
+    let from = fonts.find("EXTRA = {").expect("the table") + "EXTRA = {".len();
+    let table = &fonts[from..from + fonts[from..].find('}').expect("its end")];
+    let mut signs = 0;
+    for entry in table.split(',') {
+        let (code, sign) = entry.trim().split_once(": ").expect("code: sign");
+        let code = u8::from_str_radix(code.trim_start_matches("0x"), 16).expect("a byte");
+        let sign = sign.trim_matches('"').chars().next().expect("a sign");
+        assert_eq!(char::from_u32(text::code_point(code) as u32), Some(sign), "{code:#x}");
+        signs += 1;
+    }
+    assert_eq!(signs, 13);
+    assert!((0x20..0x7F).all(|b| text::code_point(b) == b as u16));
+}

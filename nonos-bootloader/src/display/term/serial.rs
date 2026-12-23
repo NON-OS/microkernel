@@ -19,21 +19,15 @@
 //! menu, the checks and a refusal. Only x86 has a fixed port for it
 //! (arch/x86_64/cpu/ports.rs); elsewhere the lines go nowhere.
 
-use crate::display::tui::text::Sink;
+use crate::display::tui::text::{code_point, Sink};
 
 pub struct Serial;
 
 impl Sink for Serial {
     fn line(&mut self, s: &[u8]) {
         for &b in s {
-            /* Loader strings are Latin-1: a byte above 0x7F is its code point,
-             * two bytes in UTF-8. */
-            if b < 0x80 {
-                out(b);
-            } else {
-                out(0xC0 | (b >> 6));
-                out(0x80 | (b & 0x3F));
-            }
+            let sign = char::from_u32(code_point(b) as u32).unwrap_or('?');
+            sign.encode_utf8(&mut [0; 4]).bytes().for_each(out);
         }
         out(b'\r');
         out(b'\n');

@@ -29,7 +29,7 @@ use uefi::{CStr16, Identify};
 
 use super::serial::{Serial, PRESENT};
 use crate::display::scenes;
-use crate::display::tui::text::Sink;
+use crate::display::tui::text::{code_point, Sink};
 use crate::log::{get_boot_services, get_system_table};
 
 pub struct Lines;
@@ -80,7 +80,8 @@ fn write(out: &mut Output, s: &[u8]) {
     let mut buf = [0u16; 66];
     for part in s.chunks(64) {
         for (to, &b) in buf.iter_mut().zip(part) {
-            *to = if (0x20..0x7F).contains(&b) || b >= 0xA0 { b as u16 } else { b'.' as u16 };
+            let sign = code_point(b);
+            *to = if (0x20..0x7F).contains(&sign) || sign >= 0xA0 { sign } else { b'.' as u16 };
         }
         buf[part.len()] = 0;
         put(out, &buf[..=part.len()]);
