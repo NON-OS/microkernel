@@ -8,3 +8,4 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
+nonos_aml = { path = "../nonos_aml" }

@@ -6,6 +6,8 @@
 
 extern crate alloc;
 
+#[path = "../../capsule_acpi/src/aei/list.rs"]
+pub mod aei_list;
 #[path = "../../capsule_acpi/src/serial/bus_key.rs"]
 pub mod bus_key;
 #[path = "../../capsule_acpi/src/cpu/caps.rs"]
@@ -44,6 +46,8 @@ pub mod sys {
 #[path = "../../capsule_acpi/src/dpower/wake_sweep.rs"]
 pub mod wake_sweep;
 
+#[cfg(test)]
+mod aei_list_tests;
 #[cfg(test)]
 mod bus_key_tests;
 #[cfg(test)]

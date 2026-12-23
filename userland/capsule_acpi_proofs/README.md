@@ -1,19 +1,20 @@
 # capsule_acpi_proofs
 
-Host tests for the pure parts of `userland/capsule_acpi`, the ACPI service on port 4530 ([`userland/capsule_acpi/src/server/run.rs:28`](../capsule_acpi/src/server/run.rs#L28 "SERVICE_PORT")), and for the kernel broker rules it writes through. Every module under test is mounted by `#[path]` from the shipping source, so the code tested is the code that runs [`userland/capsule_acpi_proofs/src/lib.rs:5`](src/lib.rs#L5 "//! Proofs for capsule_acpi"). The crate has no dependencies [`userland/capsule_acpi_proofs/Cargo.toml:10`](Cargo.toml#L10 "dependencies").
+Host tests for the pure parts of `userland/capsule_acpi`, the ACPI service on port 4530 ([`userland/capsule_acpi/src/server/run.rs:28`](../capsule_acpi/src/server/run.rs#L28 "SERVICE_PORT")), and for the kernel broker rules it writes through. Every module under test is mounted by `#[path]` from the shipping source, so the code tested is the code that runs [`userland/capsule_acpi_proofs/src/lib.rs:5`](src/lib.rs#L5 "//! Proofs for capsule_acpi"). Its one dependency is `nonos_aml`, for the types the mounted sources take from it [`userland/capsule_acpi_proofs/Cargo.toml:11`](Cargo.toml#L11 "nonos_aml").
 
 ## What it mounts
 
 | Shipping source | Mounted at |
 |---|---|
-| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:33`](src/lib.rs#L33 "server/policy.rs") |
-| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:37`](src/lib.rs#L37 "aei/rate.rs") |
+| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:35`](src/lib.rs#L35 "server/policy.rs") |
+| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:39`](src/lib.rs#L39 "aei/rate.rs") |
 | `capsule_acpi/src/props/wire*.rs`, the PROPERTIES op wire | [`userland/capsule_acpi_proofs/src/props.rs:19-25`](src/props.rs#L19-L25 "props/wire.rs") |
 | `capsule_acpi/src/hotplug/native/*.rs`, the native hot-plug slot | [`userland/capsule_acpi_proofs/src/native.rs:20-36`](src/native.rs#L20-L36 "hotplug/native/fault.rs") |
 | `src/hardware/broker/acpi/slot_rule.rs` and `slot_wire.rs`, the kernel MkAcpiSlot rule | [`userland/capsule_acpi_proofs/src/native.rs:28-30`](src/native.rs#L28-L30 "slot_rule.rs") |
-| `capsule_acpi/src/serial/bus_key.rs`, `cpu/caps.rs`, `cpu/caps_kernel.rs`, `sys/line_frame.rs`, `power/off/rule.rs`, `boot/pass.rs`, `dpower/wake_sweep.rs` | [`userland/capsule_acpi_proofs/src/lib.rs:9-45`](src/lib.rs#L9-L45 "serial/bus_key.rs") |
-| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:15-19`](src/lib.rs#L15-L19 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:40-43`](src/lib.rs#L40-L43 "thermal_word") |
-| `capsule_acpi/src/power/levels_rule.rs`, what a battery reading tells the kernel | [`userland/capsule_acpi_proofs/src/lib.rs:20-21`](src/lib.rs#L20-L21 "power/levels_rule.rs") |
+| `capsule_acpi/src/serial/bus_key.rs`, `cpu/caps.rs`, `cpu/caps_kernel.rs`, `sys/line_frame.rs`, `power/off/rule.rs`, `boot/pass.rs`, `dpower/wake_sweep.rs` | [`userland/capsule_acpi_proofs/src/lib.rs:11-47`](src/lib.rs#L11-L47 "serial/bus_key.rs") |
+| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:17-21`](src/lib.rs#L17-L21 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:42-45`](src/lib.rs#L42-L45 "thermal_word") |
+| `capsule_acpi/src/power/levels_rule.rs`, what a battery reading tells the kernel | [`userland/capsule_acpi_proofs/src/lib.rs:22-23`](src/lib.rs#L22-L23 "power/levels_rule.rs") |
+| `capsule_acpi/src/aei/list.rs`, the GPIO_EVENT LIST body | [`userland/capsule_acpi_proofs/src/lib.rs:9-10`](src/lib.rs#L9-L10 "aei/list.rs") |
 | `capsule_acpi/src/server/protocol.rs` and `release/rule.rs`, the power-only build | [`userland/capsule_acpi_proofs/src/release.rs:22-24`](src/release.rs#L22-L24 "server/protocol.rs") |
 | `capsule_acpi/src/cooling/ceilings.rs` | [`userland/capsule_acpi_proofs/src/ceilings_tests.rs:21`](src/ceilings_tests.rs#L21 "cooling/ceilings.rs") |
 | `capsule_acpi/src/host/spaces.rs` and `host/told.rs` | [`userland/capsule_acpi_proofs/src/spaces_tests.rs:21-23`](src/spaces_tests.rs#L21-L23 "host/spaces.rs") |
@@ -54,6 +55,7 @@ Some tests also read shipping source as text with `include_str!` and hold where 
 | The `\_S5` line says the path the kernel write takes, for every pair to 9/9 | [`userland/capsule_acpi_proofs/src/shutdown_say_tests.rs:33`](src/shutdown_say_tests.rs#L33 "fn the_line_says_the_path_the_write_takes") |
 | The thermal word is sent when it changes, once a minute when it does not, and at every reading while a zone is critical; said when the trip points reached change; a zone first critical powers off once | [`userland/capsule_acpi_proofs/src/report_rule_tests.rs:38-66`](src/report_rule_tests.rs#L38-L66 "fn an_unchanged_word_waits_a_minute_and_a_changed_one_does_not") |
 | A low battery is told once each time it starts; a critical one powers off as it starts, and is sent at every reading while it lasts and once as it ends | [`userland/capsule_acpi_proofs/src/levels_rule_tests.rs:28-45`](src/levels_rule_tests.rs#L28-L45 "fn low_is_told_once_each_time_it_starts") |
+| The GPIO_EVENT LIST body: a count, then five octets a pin with every flag in its own bit, and no more than 101 pins, which fill a 512-octet reply | [`userland/capsule_acpi_proofs/src/aei_list_tests.rs:28-60`](src/aei_list_tests.rs#L28-L60 "fn each_pin_is_five_octets_after_the_count") |
 | Power-only build: every one of the 17 parts is gated, every acting op answers EPERM, every image builds it | [`userland/capsule_acpi_proofs/src/release/tests.rs:33-69`](src/release/tests.rs#L33-L69 "fn every_part_is_gated_on_in_full") |
 
 Every image builds the capsule with the `release-power-only` feature [`userland/capsule_acpi/Capsule.mk:24`](../capsule_acpi/Capsule.mk#L24 "CAPSULE_CARGO_FEATURES").

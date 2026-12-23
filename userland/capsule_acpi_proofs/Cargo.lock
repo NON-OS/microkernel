@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "capsule_acpi_proofs"
 version = "0.1.0"
+dependencies = [
+ "nonos_aml",
+]
+
+[[package]]
+name = "nonos_aml"
+version = "0.1.0"
