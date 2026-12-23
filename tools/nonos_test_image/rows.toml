@@ -272,3 +272,9 @@ pass = ["line:[SHELL] lock screen up", "line:[SHELL] lock screen: unlocked", "li
 id = "power-none"
 steps = "userland/capsule_settings/test/power-none.steps"
 pass = ["line:[SETTINGS] Power: battery No battery"]
+
+[[row]]
+# The Power card of Settings says plainly that there is no airplane mode.
+id = "airplane-none"
+steps = "userland/capsule_settings/test/airplane-none.steps"
+pass = ["line:[SETTINGS] Power: airplane mode None: Wi-Fi has its own switch; Bluetooth has none"]
