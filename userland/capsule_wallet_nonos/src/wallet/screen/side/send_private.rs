@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Send on the Private side: a nox1 receiver, the amount and its coin, how
-//! much one payment can move as the pool was read, what anyone can see of
-//! it and what stays hidden, then the proof that leads to its review.
+//! The pool's three forms on the Private side, one layout: a payment to a
+//! nox1 address, a deposit from this account's public balance, and a
+//! withdrawal to a 0x account. Each takes the amount and its coin, says
+//! how much it can move as it was read, what anyone can see of it and what
+//! stays hidden, then leads to its proof or review.
 
 use alloc::format;
 use alloc::string::String;
@@ -27,71 +29,74 @@ use super::actions::actions;
 use super::cells::{figure, pool};
 use super::field::{amount, field, AmountBox, Field};
 use super::frame::begin;
+use super::pool_words::words;
 use crate::wallet::look::ink::{DIM, SUB};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px, wrapped};
 use crate::wallet::look::shapes::Style;
+use crate::wallet::screen::amounts;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::shield::pool_call::contract;
-use crate::wallet::state::shield_ui::{FIELD_AMOUNT, FIELD_TO};
+use crate::wallet::state::shield_ui::{FIELD_AMOUNT, FIELD_TO, SHIELD_DEPOSIT, SHIELD_WITHDRAW};
 use crate::wallet::state::State;
 
-const LEAD: &str = "A nox1 address is paid privately. For a 0x address, use the Ethereum side.";
+const COINS: [&str; 3] = ["ETH", "NOX", "USDC"];
 
-/// How much one payment of the coin picked can move, as the pool was read.
+/// How much the form can move of the coin picked, as it was read: the
+/// public balance for a deposit, the pool's spendable notes otherwise.
 fn up_to(state: &State, coin: &str) -> String {
     let a = state.shield_ui.asset;
+    if state.shield_ui.screen == SHIELD_DEPOSIT {
+        if crate::wallet::send::held(state, a).is_none() {
+            return format!("This account's {coin} is not read yet.");
+        }
+        let held = [amounts::eth, amounts::nox, amounts::usdc][usize::from(a.min(2))](state);
+        return format!("This account holds {held} {coin}.");
+    }
     let [spend, _] = pool(state.shield_ui.pool.as_ref(), contract(a), a);
+    let one =
+        if state.shield_ui.screen == SHIELD_WITHDRAW { "withdrawal" } else { "private payment" };
     match figure(&spend) {
-        Some(f) => format!("Up to {f} {coin} in one private payment."),
-        None => String::from("The pool is not read yet, so how much can be paid is not known."),
+        Some(f) => format!("Up to {f} {coin} in one {one}."),
+        None => String::from("The pool is not read yet, so how much can be moved is not known."),
     }
 }
 
 pub fn send_private(state: &State, fb: &mut PaintBuffer) {
     let c = begin(state, fb);
     let ui = &state.shield_ui;
-    plain(fb, c.x, c.y, Kind::Title, "Send privately");
+    let w = words(ui.screen);
+    plain(fb, c.x, c.y, Kind::Title, w.title);
     let mut y = c.y + line(Kind::Title) + px(6);
-    y += wrapped(fb, c.x, y, c.w, Kind::Sub, LEAD, SUB) + px(28);
+    y += wrapped(fb, c.x, y, c.w, Kind::Sub, w.lead, SUB) + px(28);
     let idle = super::proving::idle(state);
-    /* A nox1 address is 2,009 letters: its start and end stand for it. */
-    let to = crate::wallet::shield::pool_facts::short(&ui.to);
-    let f = Field {
-        name: "To",
-        value: &to,
-        hint: "a nox1 address (Ctrl+V pastes)",
-        tag: "Private payment",
-        focused: idle && ui.focus == FIELD_TO,
-    };
-    y = field(fb, c.x, y, c.w, &f, Press::Field(FIELD_TO)) + px(24);
-    let coins = ["ETH", "NOX", "USDC"];
+    if let Some((hint, tag)) = w.to {
+        /* A nox1 address is 2,009 letters: its start and end stand for it. */
+        let to = crate::wallet::shield::pool_facts::short(&ui.to);
+        let focused = idle && ui.focus == FIELD_TO;
+        let f = Field { name: "To", value: &to, hint, tag, focused };
+        y = field(fb, c.x, y, c.w, &f, Press::Field(FIELD_TO)) + px(24);
+    }
     let a = AmountBox {
         value: &ui.amount,
-        focused: idle && ui.focus == FIELD_AMOUNT,
-        coins: &coins,
+        focused: idle && (w.to.is_none() || ui.focus == FIELD_AMOUNT),
+        coins: &COINS,
         picked: ui.asset,
     };
     y = amount(fb, c.x, y, c.w, &a, Press::Field(FIELD_AMOUNT)) + px(10);
-    let coin = coins.get(usize::from(ui.asset)).copied().unwrap_or("ETH");
+    let coin = COINS.get(usize::from(ui.asset)).copied().unwrap_or("ETH");
     y += wrapped(fb, c.x, y, c.w, Kind::Hint, &up_to(state, coin), DIM) + px(24);
     y = super::stops::stops(state, fb, c.x, y, c.w);
     y = super::proving::proving(state, fb, c.x, y, c.w);
-    super::seen_by::seen_by(fb, c.x, y, c.w, actions_top(c));
-    let ready = idle && !ui.to.is_empty() && !ui.amount.is_empty() && state.agree.split.is_none();
+    let bottom = super::actions::top(c).saturating_sub(px(24));
+    super::seen_by::seen_by(fb, c.x, y, c.w, bottom, (w.seen, w.hidden));
+    let to_ok = w.to.is_none() || !ui.to.is_empty() || ui.screen == SHIELD_WITHDRAW;
+    let ready = idle && to_ok && !ui.amount.is_empty() && state.agree.split.is_none();
     let (label, style) = match super::proving::stalled(state) {
         true => ("Review again", Style::Primary),
-        false if ready => ("Prove payment", Style::Primary),
-        false => ("Prove payment", Style::Off),
+        false if ready => (w.press, Style::Primary),
+        false => (w.press, Style::Off),
     };
-    actions(
-        fb,
-        c,
-        &[(label, style, Press::Footer(0))],
-        &[("Tab", "Next field"), ("Enter", "Prove"), ("Esc", "Back")],
-    );
-}
-
-fn actions_top(c: nonos_toolkit::widgets::Rect) -> u32 {
-    super::actions::top(c).saturating_sub(px(24))
+    let keys = [("Tab", "Next field"), ("Enter", w.key), ("Esc", "Back")];
+    actions(fb, c, &[(label, style, Press::Footer(0))], &keys);
 }
