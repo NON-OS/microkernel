@@ -47,6 +47,8 @@ pub mod stolen_rule;
 #[cfg(test)]
 mod bringup_glue_tests;
 #[cfg(test)]
+mod claim_glue_tests;
+#[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
 mod kept_tests;

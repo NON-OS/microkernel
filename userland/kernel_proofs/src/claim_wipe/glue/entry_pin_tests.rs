@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A claim asks the wipe record, and with it the kept bound, of every PCI
 //! function: claim.rs `claim` enters with what the record is
 //! told, which holder.rs `fresh` gives for any function the PCI index knows.
@@ -26,10 +25,12 @@ use super::whole::{fns, whole};
 const CLAIM: &str = include_str!("../../../../../src/hardware/broker/claim/claim.rs");
 const FRESH: &str = include_str!("../../../../../src/hardware/broker/claim/wipe/holder.rs");
 
-/// claim.rs `claim` up to its entry, the firmware's flash refused first.
-const CLAIMS: [&str; 5] = [
+/// claim.rs `claim` up to its entry, the firmware's flash and a function
+/// the boot DMA pass blocked refused first.
+const CLAIMS: [&str; 6] = [
     "pub fn claim(pid: u32, device_id: u64) -> Result<u64, ClaimError> {",
     "if super::firmware::is_firmware(device_id) { return Err(ClaimError::Firmware); }",
+    "if super::boot_blocked::boot_blocked(device_id) { return Err(ClaimError::Refused); }",
     "hold::admits(pid, device_id)?; let fresh = super::wipe::fresh(pid, device_id);",
     "let covers = crate::hardware::broker::bootfb::covers(device_id);",
     "let epoch = super::enter::enter(pid, device_id, fresh.as_ref())?;",
