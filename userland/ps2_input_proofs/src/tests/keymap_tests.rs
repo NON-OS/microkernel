@@ -24,14 +24,17 @@
 //! is what these pin as much as the codes.
 
 use crate::keymap::flags::{FLAG_BREAK, FLAG_E0_PREFIX};
-use crate::keymap::set1::{KEYCODE_MUTE, KEYCODE_POWER, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP};
+use crate::keymap::set1::{
+    KEYCODE_MUTE, KEYCODE_POWER, KEYCODE_SLEEP, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP,
+};
 use crate::keymap::translate::translate;
 
-pub(super) const SYSTEM_KEYS: [(u8, u32); 4] = [
+pub(super) const SYSTEM_KEYS: [(u8, u32); 5] = [
     (0x20, KEYCODE_MUTE),
     (0x2E, KEYCODE_VOLUME_DOWN),
     (0x30, KEYCODE_VOLUME_UP),
     (0x5E, KEYCODE_POWER),
+    (0x5F, KEYCODE_SLEEP),
 ];
 
 /// What the driver posts for one byte after a prefix, as absorb builds the

@@ -16,8 +16,8 @@
 use super::set1::{
     KEYCODE_DEL, KEYCODE_DOWN, KEYCODE_END, KEYCODE_HOME, KEYCODE_INS, KEYCODE_LEFT, KEYCODE_LMETA,
     KEYCODE_MUTE, KEYCODE_PAUSE, KEYCODE_PGDN, KEYCODE_PGUP, KEYCODE_POWER, KEYCODE_PRINT,
-    KEYCODE_RALT, KEYCODE_RCTRL, KEYCODE_RIGHT, KEYCODE_RMETA, KEYCODE_UP, KEYCODE_VOLUME_DOWN,
-    KEYCODE_VOLUME_UP,
+    KEYCODE_RALT, KEYCODE_RCTRL, KEYCODE_RIGHT, KEYCODE_RMETA, KEYCODE_SLEEP, KEYCODE_UP,
+    KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP,
 };
 pub fn keycode_for(scan: u8) -> Option<u32> {
     let v = match scan {
@@ -47,8 +47,9 @@ pub fn keycode_for(scan: u8) -> Option<u32> {
         0x53 => KEYCODE_DEL,
         0x5B => KEYCODE_LMETA,
         0x5C => KEYCODE_RMETA,
-        // ACPI Power, from a keyboard with a power key of its own.
+        // ACPI Power and Sleep, from a keyboard with keys of their own.
         0x5E => KEYCODE_POWER,
+        0x5F => KEYCODE_SLEEP,
         _ => return None,
     };
     Some(v)
