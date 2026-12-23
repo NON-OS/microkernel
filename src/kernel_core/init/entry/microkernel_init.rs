@@ -44,7 +44,6 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     init_arch_firmware(handoff);
     init_core_services(handoff);
     init_vm_and_protection();
-    init_extended_state();
 
     // The choices made in kernel setup, once the directmap reads them and
     // before the first of them acts, the DMA posture just below.
@@ -58,6 +57,11 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     #[cfg(target_arch = "x86_64")]
     crate::arch::x86_64::dma_pass::run_boot_pass();
     init_dma_protection();
+    // After the IOMMU: the pass and the bring-up are soft-float and read
+    // neither the CPU feature cache nor the xstate record, so they follow
+    // paging at once. Before the process runtime and the APs, which use the
+    // extended state and mirror it.
+    init_extended_state();
 
     // After the heap, because the AEAD check allocates its output, and before
     // anything verifies a capsule signature. These primitives are what the
