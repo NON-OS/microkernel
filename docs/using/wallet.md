@@ -26,7 +26,7 @@ The first screen offers three buttons:
 
 The words derive the account at `m/44'/60'/0'/0/0`, the standard Ethereum path, with an empty BIP39 passphrase. Another wallet that uses this path and no passphrase derives the same account from the same words. A phrase that you used elsewhere with a BIP39 passphrase gives a different account here, because NONOS has no passphrase field.
 
-`Add account` opens further accounts of the same phrase, `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`: eight accounts in all.
+`Add account` opens further accounts of the same phrase, each on its own hardened branch, `m/44'/60'/1'/0/0` to `m/44'/60'/7'/0/0`: eight accounts in all. Accounts added before this release stay on `m/44'/60'/0'/0/1` to `m/44'/60'/0'/0/7`, and the account list remembers which path each one uses.
 
 The `Settings` screen of the wallet itself picks the network (`Ethereum mainnet` or `Sepolia`), says whether the key is `sealed to this machine` or `RAM only, gone at reboot`, and offers `Show the private key`, `Restore from recovery words`, `Import a private key` and `Lock the screen`.
 

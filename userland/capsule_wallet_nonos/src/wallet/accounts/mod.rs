@@ -29,6 +29,6 @@ mod words;
 
 pub use account::{ensure_root, reset_root, root_id, Account};
 pub use add::{add, Added};
-pub use open::{save, switch};
+pub use open::{listed, save, switch};
 pub use restore::{restore, resume};
 pub use words::words;

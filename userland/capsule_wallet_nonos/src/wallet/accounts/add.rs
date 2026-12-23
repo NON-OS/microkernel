@@ -44,8 +44,9 @@ pub fn add(state: &mut State) -> Added {
     if state.acct.words == crate::wallet::state::WORDS_UNREAD {
         words(state);
     }
+    /* A new address takes its own hardened branch. */
     let index = state.acct.list.len() as u8;
-    match derive(state, index) {
+    match derive(state, index, true) {
         Ok(account) => {
             state.acct.list.push(account);
             if switch(state, state.acct.list.len() - 1) && save(state) {

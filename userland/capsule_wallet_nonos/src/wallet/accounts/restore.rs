@@ -36,12 +36,15 @@ pub fn restore(state: &mut State) {
  * the tick asks again (`app`), so none is dropped without a word. */
 pub fn resume(state: &mut State) {
     use crate::wallet::state::WORDS_UNREAD;
-    let Some((count, open)) = state.acct.owed else { return };
+    let Some(owed) = state.acct.owed else { return };
+    let (count, open) = (owed.count, owed.open);
+    state.acct.shown |= owed.shown;
     if state.acct.words == WORDS_UNREAD {
         words(state);
     }
     while state.acct.list.len() < count as usize {
-        match derive(state, state.acct.list.len() as u8) {
+        let at = state.acct.list.len() as u8;
+        match derive(state, at, owed.branched & (1 << at) != 0) {
             Ok(account) => state.acct.list.push(account),
             Err(-2) if state.acct.words == crate::wallet::state::WORDS_NONE => {
                 state.acct.owed = None;

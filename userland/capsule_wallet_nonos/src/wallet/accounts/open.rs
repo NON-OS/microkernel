@@ -38,6 +38,17 @@ pub fn switch(state: &mut State, at: usize) -> bool {
 /* Keep the list across reboots, beside the vault. False when the store
  * would not take it. */
 pub fn save(state: &State) -> bool {
+    crate::wallet::vault::remember_accounts(&listed(state)).is_ok()
+}
+
+/* The list as the file keeps it: count, open, branch and signed masks. */
+pub fn listed(state: &State) -> crate::wallet::accounts::file::List {
     let count = state.acct.list.len().max(1) as u8;
-    crate::wallet::vault::remember_accounts(count, state.acct.open.min(count - 1)).is_ok()
+    let branched = state.acct.list.iter().filter(|a| a.branched).fold(0u8, |m, a| m | 1 << a.index);
+    crate::wallet::accounts::file::List {
+        count,
+        open: state.acct.open.min(count - 1),
+        branched,
+        shown: state.acct.shown,
+    }
 }

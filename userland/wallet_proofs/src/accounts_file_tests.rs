@@ -16,44 +16,74 @@
 
 /*
  * The account file the wallet keeps beside its vault: what it writes reads
- * back the same, and nothing else reads as a list of accounts, so a damaged
- * file opens account 0 alone rather than a wrong account.
+ * back the same, nothing else reads as a list of accounts, so a damaged file
+ * opens account 0 alone rather than a wrong account, and a version 1 file
+ * still opens every account on the old path.
  */
 
-use crate::accounts_file::{decode, encode, FILE_LEN, MAX_ACCOUNTS};
+use crate::accounts_file::{decode, encode, List, FILE_LEN, MAX_ACCOUNTS, OLD_LEN};
+
+fn list(count: u8, open: u8) -> List {
+    List { count, open, branched: 0, shown: 0 }
+}
 
 #[test]
 fn every_list_the_wallet_can_hold_reads_back() {
     for count in 1..=MAX_ACCOUNTS {
+        let all = (0xFFu16 >> (8 - count)) as u8;
         for open in 0..count {
-            assert_eq!(decode(&encode(count, open)), Some((count, open)));
+            let l = List { count, open, branched: all & !1, shown: all };
+            assert_eq!(decode(&encode(&l)), Some(l));
+            assert_eq!(decode(&encode(&list(count, open))), Some(list(count, open)));
         }
     }
 }
 
 #[test]
+fn a_version_1_file_opens_every_account_on_the_old_path() {
+    let old: [u8; OLD_LEN] = [b'N', b'X', b'A', 1, 3, 1];
+    assert_eq!(decode(&old), Some(list(3, 1)));
+    let mut wrong = old;
+    wrong[3] = 2;
+    assert_eq!(decode(&wrong), None, "six bytes are only version 1");
+}
+
+#[test]
 fn an_open_account_outside_the_list_is_refused() {
     for count in 1..=MAX_ACCOUNTS {
-        assert_eq!(decode(&encode(count, count)), None);
+        assert_eq!(decode(&encode(&list(count, count))), None);
     }
 }
 
 #[test]
 fn no_accounts_or_too_many_is_refused() {
-    assert_eq!(decode(&encode(0, 0)), None);
-    assert_eq!(decode(&encode(MAX_ACCOUNTS + 1, 0)), None);
-    assert_eq!(decode(&encode(255, 3)), None);
+    assert_eq!(decode(&encode(&list(0, 0))), None);
+    assert_eq!(decode(&encode(&list(MAX_ACCOUNTS + 1, 0))), None);
+    assert_eq!(decode(&encode(&list(255, 3))), None);
+}
+
+#[test]
+fn a_mark_past_the_list_or_a_branch_on_account_0_is_refused() {
+    assert_eq!(
+        decode(&encode(&List { branched: 1, ..list(2, 0) })),
+        None,
+        "account 0 has one path"
+    );
+    assert_eq!(decode(&encode(&List { branched: 0b100, ..list(2, 0) })), None);
+    assert_eq!(decode(&encode(&List { shown: 0b100, ..list(2, 0) })), None);
+    assert!(decode(&encode(&List { branched: 0b10, shown: 0b11, ..list(2, 0) })).is_some());
 }
 
 #[test]
 fn any_other_bytes_are_not_a_list() {
-    let good = encode(3, 1);
+    let good = encode(&list(3, 1));
     for at in 0..4 {
         let mut bad = good;
         bad[at] ^= 0x20;
         assert_eq!(decode(&bad), None, "byte {at} changed");
     }
     assert_eq!(decode(&[0u8; FILE_LEN]), None);
+    assert_eq!(decode(&good[..7]), None, "a cut file");
 }
 
 #[test]
