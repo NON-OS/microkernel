@@ -114,3 +114,9 @@ mod suites;
 mod tables;
 #[cfg(test)]
 pub(crate) use suites::{find_boxes, palette_boxes, rail_boxes, strip_boxes};
+
+// Which keys typed in the terminal's world go to the shell.
+#[path = "../../capsule_terminal/src/world/typed.rs"]
+pub mod world_typed;
+#[cfg(test)]
+mod world_typed_tests;

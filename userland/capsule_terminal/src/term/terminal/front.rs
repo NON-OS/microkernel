@@ -22,11 +22,17 @@ use super::types::Terminal;
 
 impl Terminal {
     pub(super) fn on_event_front(&mut self, event: InputEvent) -> EventOutcome {
+        let was_on = self.world.on;
         if let Some(outcome) = self.world.key(&event) {
             self.world_handoff();
             self.key_at = 0;
             (self.partial, self.whole_owed) = (false, true);
             return outcome;
+        }
+        // A key typed in the world brought the shell in front: draw it whole.
+        if was_on {
+            self.world_handoff();
+            (self.partial, self.whole_owed) = (false, true);
         }
         let before = self.frame_key();
         let key = event.kind == nonos_app_skeleton::InputKind::KeyDown;
@@ -38,7 +44,8 @@ impl Terminal {
         let repaint = outcome == EventOutcome::Repaint;
         self.key_at = super::key_timing::timed_from(was, now, key, repaint);
         // Palette keys change an overlay outside the shell input row.
-        self.line_only = key && repaint && !self.palette.open && self.frame_key() == before;
+        self.line_only =
+            key && repaint && !self.palette.open && self.frame_key() == before && !was_on;
         self.uptime_only = false;
         self.whole_owed |= outcome == EventOutcome::Repaint && !self.line_only;
         if outcome == EventOutcome::Close {

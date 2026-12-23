@@ -46,6 +46,17 @@ impl World {
         super::work::note::door(entering);
     }
 
+    /// Step into the shell at once, with no door to watch: a key typed in
+    /// the world is for the shell's line (`typed`), so the shell must be in
+    /// front before it lands.
+    pub(super) fn step_in_now(&mut self) {
+        self.close_pages();
+        super::work::note::door(true);
+        super::work::note::door_done(true);
+        (self.on, self.door, self.cells) = (false, None, alloc::vec::Vec::new());
+        self.held.clear();
+    }
+
     /// Some(true) while the door moves; at its end the shell is in front
     /// (stepping in) or the world is (stepping out). None with no door.
     pub(super) fn door_tick(&mut self, now_ms: i64) -> Option<bool> {

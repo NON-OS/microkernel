@@ -45,6 +45,7 @@ mod taps;
 mod text;
 mod tick;
 mod timing;
+mod typed;
 mod walk;
 pub(crate) mod work;
 
