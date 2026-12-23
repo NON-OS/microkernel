@@ -73,3 +73,6 @@ fn changed(a: &[u32], b: &[u32], w: u32) -> Vec<(i32, i32)> {
     let at = |n: usize| ((n as u32 % w) as i32, (n as u32 / w) as i32);
     a.iter().zip(b).enumerate().filter(|(_, (p, q))| p != q).map(|(n, _)| at(n)).collect()
 }
+
+#[path = "rail_text_tests.rs"]
+mod rail_text_lines;
