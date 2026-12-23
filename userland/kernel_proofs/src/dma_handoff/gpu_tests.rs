@@ -75,6 +75,7 @@ fn untrusted_the_owners_other_functions_are_stopped_and_the_rest_blocked() {
         subclass: 0,
         header: 0x80,
         vmd: false,
+        root: false,
     };
     let owner = Some(GPU);
     assert_eq!(action(&acc, &r, &at(0, 1, 1), owner), DmaAction::Stop);

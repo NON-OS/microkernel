@@ -24,8 +24,8 @@ pub mod types;
 pub(crate) use api::read_setup;
 pub use api::{
     boot_profile, chipset_bridge, get_handoff, hardened_boot, init_handoff, install_requested,
-    is_initialized, network_allowed, plausible, setup, total_memory, wipe_boot_seed, BootProfile,
-    HandoffError,
+    is_initialized, network_allowed, plausible, root_bus, setup, total_memory, wipe_boot_seed,
+    BootProfile, HandoffError,
 };
 pub use kernel_handoff::{
     ArchSpecificHandoff, CpuTopology, EarlyConsole, Framebuffer, KernelHandoff, Measurement,

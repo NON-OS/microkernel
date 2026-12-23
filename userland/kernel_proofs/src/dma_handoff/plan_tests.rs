@@ -24,7 +24,8 @@ use super::dma_scanout::{domain_ranges, inside_one, scanout_mapping, ScanoutPlac
 use super::tests::{good, master};
 
 fn ep(bus: u8, class: u8) -> Endpoint {
-    Endpoint { segment: 0, bus, devfn: 0x10, class, subclass: 0, header: 0, vmd: false }
+    let (segment, devfn, subclass, header, vmd, root) = (0, 0x10, 0, 0, false, false);
+    Endpoint { segment, bus, devfn, class, subclass, header, vmd, root }
 }
 
 fn acc(trusted: bool) -> DmaAccepted {

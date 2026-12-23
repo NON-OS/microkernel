@@ -41,6 +41,7 @@ pub(super) fn endpoint(d: &PciDevice) -> Endpoint {
         subclass: d.class_code.subclass,
         header: kind | if d.multifunction { 0x80 } else { 0 },
         vmd: is_intel_vmd(d.vendor_id, d.device_id),
+        root: a.segment == 0 && crate::boot::handoff::root_bus(a.bus),
     }
 }
 

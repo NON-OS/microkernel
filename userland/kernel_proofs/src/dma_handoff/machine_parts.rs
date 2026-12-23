@@ -22,7 +22,8 @@ use super::machines::{Function, Machine};
 
 /// A function of class `class` and header type `header`; subclass 0.
 pub(crate) fn f(seg: u16, bus: u8, devfn: u8, class: u8, header: u8) -> Function {
-    let ep = Endpoint { segment: seg, bus, devfn, class, subclass: 0, header, vmd: false };
+    let ep =
+        Endpoint { segment: seg, bus, devfn, class, subclass: 0, header, vmd: false, root: false };
     Function { ep, bars: vec![], stolen: None, rmrrs: vec![], stuck: false, via: None }
 }
 
