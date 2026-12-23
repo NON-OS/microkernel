@@ -72,6 +72,8 @@ On the Private side, on Ethereum mainnet, `Send` pays a `nox1` address from the 
 
 `Deposit` and `Withdraw`, from `Notes` or `Make private` on the Private home, use the same form. A deposit takes no receiver and says what the account holds in public; the form says the deposit itself is public. A withdrawal pays a `0x` account, this account when the field is left empty, and the form says to withdraw to a fresh account, never to the one that deposited. Each says what anyone can see of it and what stays hidden, and leads to the same review and the same hold.
 
+At the larger Text sizes a screen can be taller than the window. The main area then scrolls by the wheel, the arrow keys and Page Up and Page Down, under a left column and a row of buttons that stay where they are; a control scrolled out of sight takes no press until it is back. At the largest sizes the two sides of the switch sit one over the other, the places close up, and the route, network and last block at the foot of the column are left out, as `Settings` lists them.
+
 ## What the wallet does not do
 
 - No swap: it is hidden in this build because no liquidity pool is wired.

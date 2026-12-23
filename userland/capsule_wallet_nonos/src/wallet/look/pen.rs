@@ -30,19 +30,27 @@ pub fn px(v: u32) -> u32 {
     scale().px(v)
 }
 
-fn grow(v: f32) -> f32 {
-    scale().font(v) * text_scale() as f32 / ONE as f32
+/// `v` at the display's scale and, but for the wordmark, which is drawn as
+/// a sign at one size, the Text size.
+fn grow(kind: Kind, v: f32) -> f32 {
+    let text = if kind == Kind::Mark { ONE } else { text_scale() };
+    scale().font(v) * text as f32 / ONE as f32
 }
 
 /// The height of one line of `kind`.
 pub fn line(kind: Kind) -> u32 {
-    (grow(spec(kind).2) + 0.5) as u32
+    (grow(kind, spec(kind).2) + 0.5) as u32
+}
+
+/// The size of `kind`'s letters in pixels.
+pub fn size(kind: Kind) -> u32 {
+    (grow(kind, spec(kind).1) + 0.5) as u32
 }
 
 /// How wide `s` is set in `kind`.
 pub fn width(kind: Kind, s: &str) -> u32 {
     let Spec(face, size, _, track, _) = spec(kind);
-    let px = grow(size);
+    let px = grow(kind, size);
     font(face).map_or(0, |f| measure_tracked(f, s, px, px * track).max(0) as u32)
 }
 
@@ -50,10 +58,11 @@ pub fn width(kind: Kind, s: &str) -> u32 {
 pub fn text(fb: &mut PaintBuffer, x: u32, top: u32, kind: Kind, s: &str, ink: u32) -> u32 {
     let Spec(face, size, _, track, _) = spec(kind);
     let Some(f) = font(face) else { return x };
-    let px = grow(size);
+    let px = grow(kind, size);
     let lead = line(kind).saturating_sub((px + 0.5) as u32) / 2;
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
-    let y = top.saturating_add(lead) as i32;
+    super::scroll::note(top.saturating_add(line(kind)));
+    let y = top.saturating_add(lead) as i32 - super::scroll::shift() as i32;
     let end = draw_text_tracked(f, fb.pixels, stride, w, h, x as i32, y, s, ink, px, px * track);
     end.max(x as i32) as u32
 }
@@ -69,6 +78,31 @@ pub fn right(fb: &mut PaintBuffer, right: u32, top: u32, kind: Kind, s: &str, in
     text(fb, x, top, kind, s, ink);
 }
 
+/// The lines of `s` no wider than `w`, broken at word ends.
+fn lines(w: u32, kind: Kind, s: &str) -> alloc::vec::Vec<&str> {
+    let mut out = alloc::vec::Vec::new();
+    let (mut start, mut last_fit) = (0usize, 0usize);
+    let bytes = s.as_bytes();
+    for i in 0..=bytes.len() {
+        if i == bytes.len() || bytes[i] == b' ' {
+            if width(kind, &s[start..i]) > w && last_fit > start {
+                out.push(&s[start..last_fit]);
+                start = last_fit + 1;
+            }
+            last_fit = i;
+        }
+    }
+    if start < s.len() {
+        out.push(&s[start..]);
+    }
+    out
+}
+
+/// How tall `s` is broken into lines no wider than `w`.
+pub fn wrapped_h(w: u32, kind: Kind, s: &str) -> u32 {
+    lines(w, kind, s).len() as u32 * line(kind)
+}
+
 /// `s` broken into lines no wider than `w`, at word ends; the height used.
 pub fn wrapped(
     fb: &mut PaintBuffer,
@@ -80,24 +114,8 @@ pub fn wrapped(
     ink: u32,
 ) -> u32 {
     let mut y = top;
-    let mut start = 0usize;
-    let mut last_fit = 0usize;
-    let bytes = s.as_bytes();
-    let mut i = 0usize;
-    while i <= bytes.len() {
-        if i == bytes.len() || bytes[i] == b' ' {
-            let piece = &s[start..i];
-            if width(kind, piece) > w && last_fit > start {
-                text(fb, x, y, kind, &s[start..last_fit], ink);
-                y = y.saturating_add(line(kind));
-                start = last_fit + 1;
-            }
-            last_fit = i;
-        }
-        i += 1;
-    }
-    if start < s.len() {
-        text(fb, x, y, kind, &s[start..], ink);
+    for piece in lines(w, kind, s) {
+        text(fb, x, y, kind, piece, ink);
         y = y.saturating_add(line(kind));
     }
     y - top

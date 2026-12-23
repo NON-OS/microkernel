@@ -52,29 +52,43 @@ pub fn sidebar(
     plain(fb, left, y, Kind::Mark, side.mark());
     y += line(Kind::Mark) + px(22);
     y = switch(fb, left, y, edge.saturating_sub(left + px(24)), side) + px(36);
-    for (i, place) in places(side).iter().enumerate() {
+    /* Rows close up where the places would not fit the column, never
+     * tighter than the words themselves. */
+    let list = places(side);
+    let room = fb.height.saturating_sub(y + px(24)) / list.len().max(1) as u32;
+    let row_h = line(Kind::Nav).min(room).max(super::pen::size(Kind::Nav) * 5 / 4);
+    for (i, place) in list.iter().enumerate() {
         let name = place.name();
-        let row = Rect::new(0, y, edge, line(Kind::Nav));
+        let row = Rect::new(0, y, edge, row_h);
         if lit_now == Some(*place) {
             let bar = px(24).min(row.h);
             fill(fb, Rect::new(0, y + (row.h - bar) / 2, px(4), bar), CYAN);
-            plain(fb, left, y, Kind::NavOn, name);
+            plain(fb, left, y + row_h.saturating_sub(line(Kind::NavOn)) / 2, Kind::NavOn, name);
         } else {
-            plain(fb, left, y, Kind::Nav, name);
+            plain(fb, left, y + row_h.saturating_sub(line(Kind::Nav)) / 2, Kind::Nav, name);
         }
         hits::put(Press::Place(i as u8), row);
         y += row.h;
     }
-    super::sidebar_foot::draw(fb, left, foot);
+    /* At the largest Text sizes the places reach down to the foot: its
+     * lines are left out, as Settings says the same. */
+    if y + px(24) <= super::sidebar_foot::top(fb) {
+        super::sidebar_foot::draw(fb, left, foot);
+    }
 }
 
-/* The two halves, the side on show filled. Returns the y under it. */
+/* The two halves, the side on show filled, side by side where both names
+ * fit, else one over the other. Returns the y under it. */
 fn switch(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, side: Side) -> u32 {
     let h = line(Kind::Switch) + px(16);
     let half = w / 2;
-    frame(fb, Rect::new(x, y, half * 2, h), 1, SIDE_LINE);
+    let fits = width(Kind::Switch, Side::Ethereum.name()) + px(12) <= half;
+    let (cw, rows) = if fits { (half, 1) } else { (half * 2, 2) };
+    frame(fb, Rect::new(x, y, half * 2, h * rows), 1, SIDE_LINE);
     for s in [Side::Private, Side::Ethereum] {
-        let r = Rect::new(x + half * s.index() as u32, y, half, h);
+        let i = s.index() as u32;
+        let r =
+            if fits { Rect::new(x + half * i, y, half, h) } else { Rect::new(x, y + h * i, cw, h) };
         let words = if s == side {
             fill(fb, r, TEXT);
             GROUND
@@ -82,8 +96,8 @@ fn switch(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, side: Side) -> u32 {
             DIM
         };
         let tx = r.x + r.w.saturating_sub(width(Kind::Switch, s.name())) / 2;
-        text(fb, tx, y + px(8), Kind::Switch, s.name(), words);
+        text(fb, tx, r.y + px(8), Kind::Switch, s.name(), words);
         hits::put(Press::Side(s.index()), r);
     }
-    y + h
+    y + h * rows
 }

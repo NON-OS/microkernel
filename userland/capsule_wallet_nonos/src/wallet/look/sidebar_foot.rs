@@ -54,9 +54,14 @@ pub fn foot(state: &State) -> Foot {
     Foot { route, up, network: chain.name, read }
 }
 
+/// The foot's top in `fb`.
+pub fn top(fb: &PaintBuffer) -> u32 {
+    fb.height.saturating_sub(px(30) + 3 * line(Kind::Foot))
+}
+
 pub fn draw(fb: &mut PaintBuffer, x: u32, f: &Foot) {
     let l = line(Kind::Foot);
-    let mut y = fb.height.saturating_sub(px(30) + 3 * l);
+    let mut y = top(fb);
     let dot = match f.up {
         Some(true) => CYAN,
         Some(false) => AMBER,

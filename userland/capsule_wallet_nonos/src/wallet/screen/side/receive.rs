@@ -84,7 +84,10 @@ pub fn receive(state: &State, fb: &mut PaintBuffer) {
     let mut side = 0;
     if let Some(v) = &value {
         side = px(if private { QR_PRIVATE } else { QR_PUBLIC }).min(room);
-        if !qr(fb, c.x, y, side, v.as_bytes()) {
+        /* Scrolled, a QR is drawn whole or not at all. */
+        let s = crate::wallet::look::scroll::shift();
+        crate::wallet::look::scroll::note(y + side);
+        if y >= s && !qr(fb, c.x, y - s, side, v.as_bytes()) {
             side = 0;
         }
     }

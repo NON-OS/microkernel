@@ -44,7 +44,9 @@ pub fn home_private(state: &State, fb: &mut PaintBuffer) {
         hits::put(Press::Receive, r);
         let (size, step) = fit(c.w * 42 / 100, px(290));
         let (ww, _) = extent(size, step);
-        wolf(fb, c.x + c.w - ww + px(20), px(20), size, step);
+        if crate::wallet::look::scroll::shift() == 0 {
+            wolf(fb, c.x + c.w - ww + px(20), px(20), size, step);
+        }
         return;
     }
     let view = state.shield_ui.pool.as_ref();
@@ -77,7 +79,9 @@ pub fn home_private(state: &State, fb: &mut PaintBuffer) {
     /* The wolf right of the figure, above whatever follows the buttons. */
     let (size, step) = fit(c.w * 42 / 100, y.saturating_sub(px(20) + px(36)));
     let (ww, _) = extent(size, step);
-    wolf(fb, c.x + c.w - ww + px(20), px(20), size, step);
+    if crate::wallet::look::scroll::shift() == 0 {
+        wolf(fb, c.x + c.w - ww + px(20), px(20), size, step);
+    }
     y = super::notices::notices(state, fb, c.x, y, c.w, true);
     if let Some(s) = split {
         super::split::split(fb, c.x, y, c.w, s);

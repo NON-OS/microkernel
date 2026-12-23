@@ -17,11 +17,12 @@ The wallet drawn on the host through its own paint code. The `wallet` module of 
 | [`tests/screens/notes_states.rs`](tests/screens/notes_states.rs#L17 "Notes") | Notes of the Private side: its states and its presses |
 | [`tests/screens/pool_forms.rs`](tests/screens/pool_forms.rs#L17 "deposit") | the pool's deposit and withdrawal forms: their states and presses |
 | [`tests/screens/activity_states.rs`](tests/screens/activity_states.rs#L17 "Activity") | Activity as the ledger of sent transactions fills it |
+| [`tests/screens/scroll_rules.rs`](tests/screens/scroll_rules.rs#L17 "largest") | the two largest Text sizes: scrolling by wheel, and four frames scrolled |
 | [`tests/screens/hold_rules.rs`](tests/screens/hold_rules.rs#L17 "holding") | signing only by holding |
 | [`tests/screens/side_rules.rs`](tests/screens/side_rules.rs#L17 "rules") | the rules under the new screens: read states, places, figures |
 | [`tests/screens/purchase.rs`](tests/screens/purchase.rs#L17 "purchase") | a mainnet escrow purchase of 4 x 10^18 base units, built at each of its steps |
 | [`tests/screens/golden.rs`](tests/screens/golden.rs#L17 "golden") | the comparison: at most one pixel in twenty thousand off by more than 8 in a channel |
-| `tests/goldens/` | the frames: `wallet_*` at 1600x1000, 1920x1200 and 2560x1600, `side_*` at the four sizes above |
+| `tests/goldens/` | the frames: `wallet_*` at 1600x1000, 1920x1200 and 2560x1600, `side_*` at the four sizes above, `side_s*` at 1920x1080 with the two largest Text sizes |
 
 The tolerance is ten times tighter than the one of `setup_screen_proofs`, because a changed word of the small wallet text moves only a few hundred pixels ([`golden.rs:20`](tests/screens/golden.rs#L20 "tolerance")).
 
@@ -39,9 +40,10 @@ The tolerance is ten times tighter than the one of `setup_screen_proofs`, becaus
 | Settings offers the key's rows only once an account is open, after the network chips | [`settings_states.rs:48`](tests/screens/settings_states.rs#L48 "settings_presses") |
 | Notes offers Insert only while something waits and nothing while a proof runs; switching to Ethereum from it lands on Home | [`notes_states.rs:65`](tests/screens/notes_states.rs#L65 "notes_presses") |
 | A deposit takes no receiver; a withdrawal's comes first and may be left empty for this account | [`pool_forms.rs:64`](tests/screens/pool_forms.rs#L64 "form_presses") |
+| At the two largest Text sizes the main area scrolls by wheel to its end and no further, a control takes presses only in sight and none reaches into the row of buttons, the column stays, and nothing scrolls at the usual size | [`scroll_rules.rs:81`](tests/screens/scroll_rules.rs#L81 "scroll_all") |
 | A hold signs only after its time over the same transaction with focus kept; letting go, focus lost or any changed field signs nothing | [`hold_rules.rs:43`](tests/screens/hold_rules.rs#L43 "a_hold_signs_only_once_held_long_enough"), [`hold_rules.rs:57`](tests/screens/hold_rules.rs#L57 "letting_go_losing_focus_or_a_change_signs_nothing") |
 
-The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:34`](tests/screens/views.rs#L34 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:106`](tests/screens/sides.rs#L106 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:66`](tests/screens/views.rs#L66 "One test")).
+The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:34`](tests/screens/views.rs#L34 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:107`](tests/screens/sides.rs#L107 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:66`](tests/screens/views.rs#L66 "One test")).
 
 ## Run it
 
