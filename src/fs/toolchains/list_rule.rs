@@ -40,25 +40,27 @@ pub(crate) enum Outcome<T, E> {
     NotYet,
 }
 
-/// The list read for `records` baked records, the disk kept or not, and
-/// the tools partition `tools` (first sector, sectors) it names. `read`
-/// reads the page at a sector of the kept disk and is asked only for a
-/// partition that holds the page; `parse` gets the page and the partition
-/// length in bytes.
+/// The list read for `records` baked records. `kept` says whether a disk
+/// is kept, and may keep one; `tools` gives the tools partition (first
+/// sector, sectors) the kept disk names, and is asked only after `kept`,
+/// since the disk it names may be the one `kept` just kept. `read` reads
+/// the page at a sector of the kept disk and is asked only for a partition
+/// that holds the page; `parse` gets the page and the partition length in
+/// bytes.
 pub(crate) fn decide<P, T, E>(
     records: usize,
-    kept: bool,
-    tools: Option<(u64, u64)>,
+    kept: impl FnOnce() -> bool,
+    tools: impl FnOnce() -> Option<(u64, u64)>,
     read: impl FnOnce(u64) -> Option<P>,
     parse: impl FnOnce(P, u64) -> Result<T, E>,
 ) -> Outcome<T, E> {
     if records == 0 {
         return Outcome::NoRecords;
     }
-    if !kept {
+    if !kept() {
         return Outcome::NotYet;
     }
-    let Some((first, sectors)) = tools else { return Outcome::NoTools };
+    let Some((first, sectors)) = tools() else { return Outcome::NoTools };
     let Some(len) = sectors.checked_mul(SECTOR).filter(|&l| l >= PAGE) else {
         return Outcome::Short;
     };

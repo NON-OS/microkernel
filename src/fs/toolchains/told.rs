@@ -64,3 +64,9 @@ pub(crate) fn answered(name: &str, errno: Option<i64>) -> String {
         Some(e) => format!("[TOOLS] toolchain {name}: read answered errno {e}"),
     }
 }
+
+/// The last pass the list asks for kept no disk: the list asks no more this
+/// boot, and a store write may still keep one.
+pub(crate) fn spent(tries: u32) -> String {
+    format!("[TOOLS] no boot disk kept after {tries} passes; the list asks for none again")
+}

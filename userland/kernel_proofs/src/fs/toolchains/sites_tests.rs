@@ -113,10 +113,10 @@ fn the_call_checks_the_reader_before_it_reads_or_answers() {
 }
 
 #[test]
-fn the_list_never_probes_and_reads_the_kept_disk_alone() {
+fn the_list_reads_the_kept_disk_alone() {
     let list = code(LIST);
-    assert!(list.contains(&code("use crate::hardware::block_device::{chosen, read_kept, tools};")));
-    assert!(!list.contains("selected"), "the list read selects a disk");
+    let uses = "use crate::hardware::block_device::{chosen, read_kept, tools};";
+    assert!(list.contains(&code(uses)), "the list reads another disk");
     let kept = between(READ, "pub fn read_kept(", "pub(super) fn read_on(");
     let want = "pub fn read_kept(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> \
                 { super::gone_said::note(read_on(super::kept::chosen().ok_or(BlockDeviceError::Dead)?, \
