@@ -50,7 +50,8 @@ class Mutants(unittest.TestCase):
             tree.mkdir(parents=True)
             for name in ("tools", "userland"):
                 (Path(d) / name).symlink_to(HERE.parent.parent / name)
-            for path in [*HERE.glob("*.py"), *HERE.glob("*.json")]:
+            (Path(d) / "benchmarks" / "soak").symlink_to(HERE.parent / "soak")
+            for path in [*HERE.glob("*.py"), *HERE.glob("*.json"), *HERE.glob("*.steps")]:
                 if path.name != Path(__file__).name:
                     shutil.copyfile(path, tree / path.name)
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
