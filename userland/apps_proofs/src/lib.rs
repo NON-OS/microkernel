@@ -630,19 +630,13 @@ mod audio_stream_tests;
 #[cfg(test)]
 mod audio_time_tests;
 
-/// About: the Overview badge read from how the kernel admitted the window,
-/// the capability count from the word the kernel holds for it, and the
-/// The present path of Display screen, from About `data` as mounted below.
+/// About: how the kernel admitted the window, the capability count from the
+/// word the kernel holds for it, and the present path, from its `data` as
+/// mounted below.
 pub use about::data as about_data;
 
 #[cfg(test)]
-mod about_mono_tests;
-#[cfg(test)]
-mod about_old_wrap;
-#[cfg(test)]
 mod about_tests;
-#[cfg(test)]
-mod about_wrap_tests;
 
 /// About whole: its sidebar, its wheel, every screen and the frame that
 /// paints them, mounted as the modules of About so the files' `crate::about::`
@@ -652,28 +646,36 @@ mod about_wrap_tests;
 pub mod about {
     #[path = "about_double.rs"]
     pub mod data;
+    #[path = "../../capsule_about/src/about/event/mod.rs"]
+    pub mod event;
     #[path = "../../capsule_about/src/about/format.rs"]
     pub mod format;
-    #[path = "../../capsule_about/src/about/format_hex.rs"]
-    pub mod format_hex;
-    #[path = "../../capsule_about/src/about/log_words.rs"]
-    pub mod log_words;
     #[path = "../../capsule_about/src/about/scroll_wheel.rs"]
     pub mod scroll_wheel;
     #[path = "../../capsule_about/src/about/section.rs"]
     pub mod section;
+    #[path = "../../capsule_about/src/about/sheet/mod.rs"]
+    pub mod sheet;
     #[path = "../../capsule_about/src/about/state.rs"]
     pub mod state;
     #[path = "../../capsule_about/src/about/ui/mod.rs"]
     pub mod ui;
+    #[path = "../../capsule_about/src/about/view/mod.rs"]
+    pub mod view;
 }
 
 #[cfg(test)]
+mod about_event_tests;
+#[cfg(test)]
 mod about_hover_tests;
 #[cfg(test)]
-mod about_log_tests;
-#[cfg(test)]
 mod about_nav_tests;
+#[cfg(test)]
+mod about_page_tests;
+#[cfg(test)]
+mod about_sheet_tests;
+#[cfg(test)]
+mod about_view_tests;
 
 /// GUI Demo, the reference app built only from shared widgets, mounted as its
 /// own modules so the files' `super::` paths resolve.

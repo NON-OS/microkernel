@@ -44,3 +44,16 @@ pub struct Admitted {
     pub caps: u64,
     pub authority: u8,
 }
+
+/// Why a live process has no registry entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outside {
+    /// init, which starts inside the kernel image.
+    Init,
+    /// A Linux guest with an empty capability mask.
+    Guest,
+    /// Too young to have its entry yet.
+    Starting,
+    /// It holds authority and nothing admitted it.
+    Unadmitted,
+}

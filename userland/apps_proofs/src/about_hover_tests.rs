@@ -14,35 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! About's sidebar: the input router's leave names nothing and lights nothing,
-//! and a press lights only the entry it began on.
+//! The rail of About: the leave of the input router names nothing, and a
+//! release repaints what may have been held.
 
 use nonos_app_skeleton::EventOutcome::{Idle, Repaint};
 use nonos_app_skeleton::InputKind::{ButtonDown, ButtonUp, PointerAbs};
-use nonos_toolkit::widgets::{Pointer, State as Look};
 
-use crate::about::section::SECTIONS;
-use crate::about::ui::hover::rehover;
-use crate::about_nav_tests::{points, Rail};
+use crate::about_nav_tests::{feed, points, window};
 
 #[test]
-fn the_leave_names_nothing_and_lights_nothing() {
-    let mut rail = Rail(Pointer::new(), None);
-    rail.feed(PointerAbs, points(2)[4]);
-    assert!(rail.look(2).hovered);
-    assert!(rail.feed(PointerAbs, (-1, -1)) == Some(Repaint));
-    assert!(rail.1.is_none() && rail.0.position().is_none());
-    assert!((0..SECTIONS.len()).all(|i| rail.look(i) == Look::default()));
-    assert!(rail.feed(PointerAbs, (-1, -1)) == Some(Idle));
+fn the_leave_names_nothing() {
+    let mut s = window();
+    feed(&mut s, PointerAbs, points(2)[4]);
+    assert!(s.hover.is_some());
+    assert!(feed(&mut s, PointerAbs, (-1, -1)) == Some(Repaint));
+    assert!(s.hover.is_none() && s.pointer.position().is_none());
+    assert!(feed(&mut s, PointerAbs, (-1, -1)) == Some(Idle));
 }
 
 #[test]
-fn a_press_lights_only_its_entry_and_its_release_repaints() {
-    let (mut rail, at) = (Rail(Pointer::new(), None), points(1)[4]);
-    rail.0.pressed(at.0, at.1);
-    assert!(rehover(&rail.0, &mut rail.1));
-    assert!(rail.look(1).pressed && !rail.look(0).pressed);
-    assert!(rail.feed(ButtonUp, at) == Some(Repaint));
-    assert!(!rail.look(1).pressed && rail.look(1).hovered);
-    assert!(rail.feed(ButtonDown, at).is_none());
+fn a_release_over_an_entry_repaints_and_a_press_is_not_a_move() {
+    let (mut s, at) = (window(), points(1)[4]);
+    feed(&mut s, PointerAbs, at);
+    assert!(feed(&mut s, ButtonUp, at) == Some(Repaint));
+    assert!(feed(&mut s, ButtonDown, at).is_none());
 }

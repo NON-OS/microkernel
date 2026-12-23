@@ -73,7 +73,7 @@ These are the apps the shell opens, in the order of its table ([`userland/capsul
 | Editor | `app.text_editor` | A text and code editor. See [Everyday apps](apps-editor.md#editor). |
 | Settings | `app.settings` | The settings window. See [Settings](settings.md). |
 | Processes | `app.process_manager` | Every process with its CPU, memory, capabilities and state; it can end one. See [Everyday apps](apps-processes.md#processes). |
-| Proofs | `app.about` | What this boot proved, what it did not, and why. See [About and its Proofs screen](desktop-copy-and-paste.md#about-and-its-proofs-screen). |
+| Proofs | `app.about` | What this boot proved, what it did not, and why. See [the Proofs window](proofs-window.md). |
 | Marketplace | `app.store` | Browse and install signed apps. See [Marketplace](marketplace.md). |
 | Calculator | `app.calculator` | Arithmetic, scientific and programmer modes, and unit conversion. See [Everyday apps](apps-calculator.md#calculator). |
 | Wallet | `app.nonos_wallet` | Keys and payments. See [Wallet](wallet.md). |

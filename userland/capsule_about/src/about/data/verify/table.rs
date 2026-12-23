@@ -23,20 +23,20 @@ use alloc::vec::Vec;
 pub struct Tally {
     pub(super) masks: Vec<u64>,
     pub(super) names: Vec<Vec<u8>>,
-    pub total: u32,
-    pub unmasked: u32,
+    pub(super) pids: Vec<u32>,
     pub own_mask: u64,
 }
 
 impl Tally {
-    pub fn holders(&self, mask: u64) -> u32 {
-        self.masks.iter().filter(|m| *m & mask != 0).count() as u32
-    }
-
     /// Holders of `mask` whose name `named` does not list.
     pub fn beyond(&self, mask: u64, named: &[&[u8]]) -> u32 {
         let held = self.masks.iter().copied().zip(self.names.iter().map(|n| &n[..]));
         super::held_by::beyond(held, mask, named)
+    }
+
+    /// Admitted programs that show no capability.
+    pub fn blank(&self, admitted: &[(u32, u64)]) -> u32 {
+        super::held_by::blank(self.pids.iter().copied().zip(self.masks.iter().copied()), admitted)
     }
 
     /// Capsules that can log and also see keys, input or a secret.

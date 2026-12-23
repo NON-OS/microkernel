@@ -60,7 +60,7 @@ nonos_vt = { path = "../nonos_vt" }
 nonos_scene = { path = "../nonos_scene" }
 nonos_route_link = { path = "../nonos_route_link" }
 # The route a request leaves by, which the boot card names of About.
-nonos_route_choice = { path = "../route_choice" }
+nonos_route_choice = { package = "demo_screen_proofs_route_shim", path = "route_shim" }
 # The terminal dev command and its User-Agent, as capsule_terminal links them.
 nonos_dev = { path = "../nonos_dev" }
 # nonos dev publish, in the mounted Terminal: the listing and the keyring framing.
@@ -80,10 +80,16 @@ nonos_launch_proto = { path = "../launch_proto" }
 nonos_hwreport = { path = "../nonos_hwreport" }
 nonos_shell = { path = "../nonos_shell" }
 nonos_hash = { path = "../nonos_hash" }
+nonos_qr = { path = "../nonos_qr" }
+nsh_attest = { path = "../nsh_attest" }
 nonos_policy_client = { package = "demo_screen_proofs_policy_shim", path = "policy_shim" }
 # The game the 2048 palette proof mounts its painter against, as
 # capsule_game_2048 links it.
 tools_2048 = { package = "tools-2048", path = "../upstream-src/tools-2048" }
+
+[dev-dependencies]
+# The TPM that signs the documents the Proofs screens are drawn with.
+attest_doc_proofs = { path = "../attest_doc_proofs" }
 
 [features]
 # The terminal self-test build; never on here.

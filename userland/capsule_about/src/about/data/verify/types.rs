@@ -39,37 +39,12 @@ impl Verdict {
     }
 }
 
-/// What the bootloader measured before the kernel had control. Nothing in here
-/// is re-verified by the act of reading it.
-pub struct Recorded {
-    pub kernel_signature: Verdict,
-    pub secure_boot: Verdict,
-    pub attestation: Verdict,
-    pub proof: Verdict,
-    pub kernel_hash: [u8; 32],
-    pub program_hash: [u8; 32],
-}
-
-/// One claim tested against the live kernel, with the count that settled it so
-/// the reader can see the arithmetic rather than trust the tick.
+/// One rule tested against the live kernel, with the count that settled it.
 pub struct Check {
-    pub claim: &'static [u8],
+    pub claim: &'static str,
+    /// What it means when it did not hold.
+    pub broken: &'static str,
     pub verdict: Verdict,
-    /// How many processes matched the condition the claim forbids.
+    /// How many processes matched what the rule forbids.
     pub found: u32,
-    pub of: u32,
-}
-
-/// Counts that are true but untestable. Nothing here can be wrong, so nothing
-/// here gets a verdict.
-pub struct Census {
-    pub capsules: u32,
-    pub filesystem: u32,
-    pub raw_hardware: u32,
-    pub own_mask: u64,
-}
-
-pub struct Live {
-    pub checks: [Check; 4],
-    pub census: Census,
 }

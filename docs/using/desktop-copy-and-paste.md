@@ -25,26 +25,9 @@ What the clipboard holds, and for how long:
 - Memory only. The service holds IPC and Memory and nothing else, no FileSystem and no Debug, so it writes nothing to a disk or to the log ([`Capsule.mk:13`](../../userland/capsule_clipboard/Capsule.mk#L13 "CAPSULE_REQUIRED_CAPS")). What you copied is gone at power off.
 - Copy, paste and clear are answered only for the program that owns the focused window, or for the desktop shell ([`need.rs:32`](../../userland/capsule_clipboard/src/server/handlers/need.rs#L32 "needs_hand"), [`router.rs:30`](../../userland/capsule_clipboard/src/server/handlers/router.rs#L30 "needs_hand"), [`at_hand.rs:22`](../../userland/capsule_clipboard/src/server/handlers/at_hand.rs#L22 "at_hand")).
 
-## About and its Proofs screen
+## Proofs
 
-About is the machine account of itself. Its sidebar has seven sections: Overview, Proofs, System, Trust, Verify, Display and Licenses ([`section.rs:45-51`](../../userland/capsule_about/src/about/section.rs#L45-L51 "Overview")).
-
-- Overview shows the version and this window admission badge. The badge reads `Verified` only when the kernel admitted the window under a proof. `Signed, no proof`, `Not admitted` and `Unknown` are never drawn as a pass ([`admission.rs:60-63`](../../userland/capsule_about/src/about/data/admission.rs#L60-L63 "Verified")).
-- Proofs answers two questions in one headline: is this boot [attested](../overview/glossary-amnesic-boot.md#attestation), and does its traffic go through Tor or Nym. It reads the boot verdicts and the process table from the kernel, the chosen network from the policy store, and the latest route proof from the `attest` service ([`boot.rs:17`](../../userland/capsule_about/src/about/data/proofs/read/boot.rs#L17 "policy")).
-- System shows the build, memory and uptime ([`uptime.rs:19`](../../userland/capsule_about/src/about/data/uptime.rs#L19 "read_millis")). Trust decodes the [capability word](../overview/glossary-boot-root-record.md#capability-word) the kernel recorded for this window ([`caps.rs:17`](../../userland/capsule_about/src/about/data/caps.rs#L17 "CapDescriptor")). Verify runs the checks the machine can do on itself ([`mod.rs:17`](../../userland/capsule_about/src/about/data/verify/mod.rs#L17 "evidence")). Display names the framebuffer size and whether the compositor presents through a display driver or the firmware framebuffer ([`present.rs:28-30`](../../userland/capsule_about/src/about/data/present.rs#L28-L30 "display")). Licenses holds the text of the AGPL-3.0-or-later licence the image is under, and the third-party licences ([`license.rs:20`](../../userland/capsule_about/src/about/data/license.rs#L20 "SPDX")).
-
-The Proofs headline is one of six sentences ([`verdict.rs:22`](../../userland/capsule_about/src/about/data/proofs/words/verdict.rs#L22 "headline")):
-
-| Headline | When |
-|---|---|
-| `Attested, and anonymous over the Nym mixnet` | Every check holds and the route proof says Nym carries the traffic. ([`verdict.rs:42`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L42 "AttestedAndAnonymous")) |
-| `Attested, and anonymous over Tor` | The same, over Tor. |
-| `Attested, not anonymous: the direct route shows this machine` | Every check holds, and Direct is the chosen network. ([`verdict.rs:43`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L43 "Exposed")) |
-| `Attested; the anonymity route is not up, so nothing leaves` | Every check holds, and the chosen network is not carrying traffic yet. ([`verdict.rs:44`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L44 "NotEstablished")) |
-| `Not attested: a check below failed` | A check is broken. ([`verdict.rs:40`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L40 "Broken")) |
-| `Not established: something below could not be read` | A check, or the route proof, could not be read. | ([`verdict.rs:41`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L41 "Unknown"))
-
-A part that could not be read is shown as unknown, never as a pass ([`proofs_verdict.rs:35`](../../userland/capsule_about/src/about/ui/screens/proofs_verdict.rs#L35 "Unknown")). About writes nothing and asks no network anything ([`mod.rs:20`](../../userland/capsule_about/src/about/data/proofs/mod.rs#L20 "network")).
+The window named Proofs says what this boot proved and what it did not: [the Proofs window](proofs-window.md).
 
 ## Type
 

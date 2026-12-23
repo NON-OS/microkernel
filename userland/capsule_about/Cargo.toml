@@ -25,11 +25,16 @@ path = "src/main.rs"
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_hwreport = { path = "../nonos_hwreport" }
+nonos_hash = { path = "../nonos_hash" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 nonos_route_choice = { path = "../route_choice" }
 nonos_route_proof = { path = "../route_proof" }
+# The code for another screen, and the checks an nsh client makes of a host,
+# made here on the document of this machine.
+nonos_qr = { path = "../nonos_qr" }
+nsh_attest = { path = "../nsh_attest" }
 
 [profile.release]
 panic = "abort"

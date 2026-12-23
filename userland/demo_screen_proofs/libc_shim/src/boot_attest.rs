@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's verdict on the loader: measured, as on a TPM machine.
+//! The kernel's verdict on the loader, as the scene has it.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct AdmittedLoader {
@@ -33,7 +33,5 @@ pub enum BootAttest {
 }
 
 pub fn boot_attest() -> Option<BootAttest> {
-    let measurement = core::array::from_fn(|i| (i as u8).wrapping_mul(37) ^ 0x5C);
-    let root = core::array::from_fn(|i| (i as u8).wrapping_mul(91) ^ 0xA3);
-    Some(BootAttest::Measured(AdmittedLoader { measurement, root, epoch: 3 }))
+    crate::scene::get(|s| s.loader)
 }

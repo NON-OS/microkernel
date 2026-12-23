@@ -25,7 +25,7 @@ use nonos_libc::mk_attest_doc;
 
 use crate::failed::Failed;
 
-/// The largest document the kernel writes (capsule_about doc_parse/layout.rs).
+/// The largest document the kernel writes (MAX_DOC of nsh_attest).
 const DOC_CAP: usize = 1024 * 1024 + 64 * 1024;
 /// The fixed bytes of the bundle: magic, version, reserved and two lengths.
 const FRAME: usize = 16 + 2 + 2 + 4 + 4;

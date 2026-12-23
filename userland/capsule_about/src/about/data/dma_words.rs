@@ -14,24 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What About DMA row says. Device DMA is held only when the document says
-//! a unit enforces, no mapping goes around it and no device is left reaching
-//! all of memory (Doc::dma_held); every other document gets the words of the project,
-//! exactly: with no IOMMU in service, under the no-IOMMU posture, or with a
-//! unit in service and something beside it.
+//! The warning the System section shows on a boot without DMA protection.
 
-pub const CONFINED: &[u8] = b"device DMA held by the IOMMU";
-pub const UNCONFINED: &[u8] = b"device DMA not confined by hardware";
+use super::proofs::judge::facts::Dma;
 
-pub const fn words(held: bool) -> &'static [u8] {
-    if held {
-        CONFINED
-    } else {
-        UNCONFINED
+/// The reach of devices from the boot flags. The worst of them counts.
+pub const fn reach(open: bool, shared: bool) -> Dma {
+    match (open, shared) {
+        (true, _) => Dma::Open,
+        (false, true) => Dma::Shared,
+        (false, false) => Dma::Held,
     }
 }
 
-/// The Trust warning from boot flags. An exact label needs both bits.
+/// The warning from boot flags. An exact label needs both bits.
 pub const fn boot_warning(unconfined: bool, allowlist: bool) -> Option<&'static [u8]> {
     match (unconfined, allowlist) {
         (true, true) => Some(b"No DMA protection: dma-allowlist"),

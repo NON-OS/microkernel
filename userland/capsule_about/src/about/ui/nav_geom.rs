@@ -18,38 +18,19 @@ use nonos_toolkit::widgets::Rect;
 
 use crate::about::section::{Section, SECTIONS};
 
-use super::metrics::metrics;
+use super::metrics::Frame;
 
-pub fn row_y(index: usize) -> u32 {
-    let m = metrics();
-    m.nav_top + index as u32 * (m.nav_h + m.nav_gap)
+/// The band of entry `index`: the whole width of the rail, so a press beside
+/// a short word still lands on it.
+pub fn rect(f: &Frame, index: usize) -> Rect {
+    Rect { x: 0, y: f.nav_top + index as u32 * f.nav_h, w: f.rail_w, h: f.nav_h }
 }
 
-pub fn row_x() -> u32 {
-    metrics().nav_pad_x / 2
-}
-
-pub fn row_w() -> u32 {
-    let m = metrics();
-    m.sidebar_w - m.nav_pad_x
-}
-
-/// The box entry `index` is drawn in, inside the band `at` answers for it.
-pub fn rect(index: usize) -> Rect {
-    Rect { x: row_x(), y: row_y(index), w: row_w(), h: metrics().nav_h }
-}
-
-// Which nav entry covers `y`, in window coordinates. The painter walks the same
-// `row_y`, so a click cannot land on an entry other than the one drawn under
-// the pointer.
-pub fn at(x: i32, y: i32) -> Option<Section> {
-    let m = metrics();
-    if x < 0 || x >= m.sidebar_w as i32 || y < m.nav_top as i32 {
+/// The entry under a point of the window, by the bands the painter uses.
+pub fn at(f: &Frame, x: i32, y: i32) -> Option<Section> {
+    if x < 0 || x >= f.rail_w as i32 || y < f.nav_top as i32 {
         return None;
     }
-    let (offset, pitch) = ((y - m.nav_top as i32) as u32, m.nav_h + m.nav_gap);
-    if offset % pitch >= m.nav_h {
-        return None;
-    }
-    SECTIONS.get((offset / pitch) as usize).copied()
+    let row = (y - f.nav_top as i32) as u32 / f.nav_h;
+    SECTIONS.get(row as usize).copied()
 }

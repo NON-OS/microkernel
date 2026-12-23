@@ -65,6 +65,13 @@ pub fn mk_ipc_reply(_dest_pid: u32, _buf: *const u8, _len: usize) -> i64 {
 pub fn mk_ipc_recv_from(_: u64, _: *mut u8, _: usize, _: u64, _: *mut u32) -> i64 {
     -110
 }
-pub fn crypto_random(_out: *mut u8, _len: usize) -> i64 {
-    ENOSYS
+/// The same bytes on every run, in a scene that has workers; no other asks.
+pub fn crypto_random(out: *mut u8, len: usize) -> i64 {
+    if !crate::scene::get(|s| s.workers) {
+        return ENOSYS;
+    }
+    // SAFETY: the caller hands `len` writable bytes at `out`, as the real
+    // call requires.
+    (0..len).for_each(|i| unsafe { crate::user_mem::put(out as usize + i, i as u8 ^ 0x5A) });
+    len as i64
 }

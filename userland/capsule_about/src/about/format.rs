@@ -95,19 +95,3 @@ pub fn kib(kb: u64, dst: &mut [u8; 24]) -> &[u8] {
     let n = push(dst, n, unit);
     &dst[..n]
 }
-
-pub fn hex_u64(v: u64, dst: &mut [u8; 20]) -> &[u8] {
-    dst[0] = b'0';
-    dst[1] = b'x';
-    let mut n = 2;
-    let mut shift = 60i32;
-    while shift >= 0 {
-        let nibble = ((v >> shift) & 0xf) as u8;
-        if nibble != 0 || n > 2 || shift == 0 {
-            dst[n] = if nibble < 10 { b'0' + nibble } else { b'a' + nibble - 10 };
-            n += 1;
-        }
-        shift -= 4;
-    }
-    &dst[..n]
-}

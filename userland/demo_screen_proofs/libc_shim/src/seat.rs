@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A worker seat with no threads on the host: every spawn is refused, so a
-//! job the terminal would hand a worker reports that it could not start.
+//! A worker seat with no threads on the host. Every spawn is refused, so a
+//! job the terminal would hand a worker reports that it could not start; in a
+//! scene that has workers the job runs whole before the spawn returns.
 
 #[derive(Default)]
 pub struct WorkerSeat;
@@ -29,7 +30,11 @@ impl WorkerSeat {
         false
     }
 
-    pub fn spawn(&self, _job: fn(usize), _arg: usize) -> Result<u32, i64> {
-        Err(-38)
+    pub fn spawn(&self, job: fn(usize), arg: usize) -> Result<u32, i64> {
+        if !crate::scene::get(|s| s.workers) {
+            return Err(-38);
+        }
+        job(arg);
+        Ok(1)
     }
 }

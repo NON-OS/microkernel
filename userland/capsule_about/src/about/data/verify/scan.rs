@@ -22,48 +22,36 @@
 
 use nonos_libc::mk_getpid;
 
-use super::super::caps::{FILESYSTEM, MASK, RAW_HARDWARE};
-use super::held_by::{ADMIN, ADMIN_CLAIM, ADMIN_HOLDERS, LOG_CLAIM};
+use super::super::own_caps::declared;
+use super::super::proofs::admitted_caps;
+use super::held_by::{Rule, ADMIN, ADMIN_CLAIM, ADMIN_HOLDERS, LOG_CLAIM, OWN_CLAIM, RECORD_CLAIM};
 use super::own_mask::own_mask_verdict;
 use super::table::Tally;
 use super::table_read::read;
-use super::types::{Census, Check, Live, Verdict};
+use super::types::{Check, Verdict};
 
-pub fn live() -> Option<Live> {
+pub fn live() -> Option<[Check; 4]> {
     let me = mk_getpid();
     let t: Tally = read(me)?;
-
-    let mask = own_mask_verdict(me, t.own_mask);
-
-    Some(Live {
-        checks: [
-            check(LOG_CLAIM, t.secret_loggers(), t.total),
-            admin(&t),
-            check(b"every running capsule carries a capability mask", t.unmasked, t.total),
-            Check {
-                claim: b"this window holds exactly what its manifest declares",
-                verdict: mask,
-                found: u32::from(t.own_mask != MASK),
-                of: 1,
-            },
-        ],
-        census: Census {
-            capsules: t.total,
-            filesystem: t.holders(FILESYSTEM),
-            raw_hardware: t.holders(RAW_HARDWARE),
-            own_mask: t.own_mask,
+    Some([
+        check(LOG_CLAIM, t.secret_loggers()),
+        // The Admin holders are excluded by name and not by pid: the name is
+        // what the manifest and the kernel agree on.
+        check(ADMIN_CLAIM, t.beyond(ADMIN, ADMIN_HOLDERS)),
+        // Without the registry this one is not settled.
+        match admitted_caps() {
+            Some(admitted) => check(RECORD_CLAIM, t.blank(&admitted)),
+            None => rule(RECORD_CLAIM, Verdict::Unknown, 0),
         },
-    })
+        rule(OWN_CLAIM, own_mask_verdict(me, t.own_mask), u32::from(!declared(t.own_mask))),
+    ])
 }
 
-// `found` counts what the claim forbids, so zero is the passing value for every
-// check. A reader comparing them never has to know which way one runs.
-fn check(claim: &'static [u8], found: u32, of: u32) -> Check {
-    Check { claim, verdict: Verdict::from_bool(found == 0), found, of }
+// `found` counts what the rule forbids, so zero passes for every rule.
+fn check(of: Rule, found: u32) -> Check {
+    rule(of, Verdict::from_bool(found == 0), found)
 }
 
-// The Admin holders are excluded by name rather than by pid: the pid is an
-// implementation detail, the name is what the manifest and the kernel agree on.
-fn admin(t: &Tally) -> Check {
-    check(ADMIN_CLAIM, t.beyond(ADMIN, ADMIN_HOLDERS), t.total)
+fn rule((claim, broken): Rule, verdict: Verdict, found: u32) -> Check {
+    Check { claim, broken, verdict, found }
 }

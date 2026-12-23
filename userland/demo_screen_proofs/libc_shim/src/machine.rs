@@ -31,7 +31,7 @@ pub const PROCS: [(u32, &str, u64); 9] = [
     (14, "driver.virtio_gpu0", 0x3B018),
     (21, "desktop_shell", 0x19018),
     (33, "nonos-terminal", 0x18),
-    (OWN_PID, "nonos-about", 0x80019),
+    (OWN_PID, "nonos-about", 0x8000_1819),
     (52, "nonos-settings", 0x19018),
 ];
 
@@ -46,9 +46,17 @@ pub fn show(w: u32, h: u32, driver: &'static str) {
     DRIVER.with(|d| d.set(driver));
 }
 
+/// Every process of the scene, or of the fixed machine when none is set.
+pub(crate) fn procs() -> Vec<(u32, &'static str, u64)> {
+    crate::scene::get(|s| match s.procs.is_empty() {
+        true => PROCS.to_vec(),
+        false => s.procs.iter().map(|p| (p.0, p.1, p.2)).collect(),
+    })
+}
+
 /// A process's name, the shown driver standing in for whichever is listed.
 pub fn name_of(name: &'static str) -> &'static str {
-    if name.starts_with("driver.") {
+    if name.starts_with("driver.") && crate::scene::get(|s| s.procs.is_empty()) {
         DRIVER.with(Cell::get)
     } else {
         name

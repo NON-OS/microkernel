@@ -18,20 +18,19 @@
 //! fixed answer in place of each kernel read, so every screen paints the same
 //! content at every scale.
 
-#[path = "../../capsule_about/src/about/data/abi.rs"]
-pub mod abi;
 #[path = "../../capsule_about/src/about/data/admission.rs"]
 pub mod admission;
 #[path = "../../capsule_about/src/about/data/battery.rs"]
 pub mod battery;
+/// The boot the proofs of the judge start from.
+#[path = "../../attest_doc_proofs/src/boots.rs"]
+pub mod boots;
 #[path = "../../capsule_about/src/about/data/caps.rs"]
 pub mod caps;
 #[path = "../../capsule_about/src/about/data/census.rs"]
 pub mod census;
 #[path = "../../capsule_about/src/about/data/dma_words.rs"]
 pub mod dma_words;
-#[path = "about_double_doc.rs"]
-mod doc;
 #[path = "../../capsule_about/src/about/data/layout.rs"]
 pub mod layout;
 #[path = "../../capsule_about/src/about/data/license.rs"]
@@ -52,8 +51,5 @@ mod reads;
 pub mod third_party;
 #[path = "../../capsule_about/src/about/data/trust.rs"]
 pub mod trust;
-#[path = "about_double_verify.rs"]
-pub mod verify;
 
-pub use doc::{attest_doc, doc_parse};
 pub use reads::{build, display, own, runtime, uptime};

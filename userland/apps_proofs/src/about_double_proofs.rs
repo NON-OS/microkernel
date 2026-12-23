@@ -14,41 +14,75 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The live proof board, sampled as a session with a Nym route up and three
-//! capsules that hold Network.
+//! The Proofs window on a boot where everything held (`boots`), through the
+//! judge that ships. Nothing here asks a kernel or a TPM.
 
-#[path = "about_double_board.rs"]
-mod board;
 #[path = "../../capsule_about/src/about/data/proofs/census/mod.rs"]
 pub mod census;
+#[path = "../../capsule_about/src/about/data/proofs/evidence.rs"]
+pub mod evidence;
 #[path = "../../capsule_about/src/about/data/proofs/firmware.rs"]
 pub mod firmware;
-#[path = "../../capsule_about/src/about/data/proofs/session/mod.rs"]
-pub mod session;
+#[path = "../../capsule_about/src/about/data/proofs/judge/mod.rs"]
+pub mod judge;
 #[path = "../../capsule_about/src/about/data/proofs/words/mod.rs"]
 pub mod words;
 
-use alloc::vec::Vec;
+use alloc::string::String;
+use std::cell::{Cell, RefCell};
 
-use nonos_route_proof::{Latest, RouteVerdict};
+use super::boots;
+use judge::facts::Facts;
+use judge::signed::Signed;
+use judge::Board;
 
-pub use board::read;
-use session::Boot;
-
-#[derive(Clone, Copy)]
-pub struct Holder {
-    pub pid: u32,
-    pub name: [u8; 16],
-    pub name_len: usize,
-    pub measurement: [u8; 32],
-    pub authority: u8,
+/// The boot, a second older each time it is read.
+pub fn sample() -> Facts {
+    let now = NOW.with(|n| n.replace(n.get() + 1_000) + 1_000);
+    Facts { now_ms: Some(now), ..boots::good() }
 }
 
-pub struct Snapshot {
-    pub boot: Boot,
-    pub census: Option<census::Census>,
-    pub holders: Vec<Holder>,
-    pub chosen: Option<u8>,
-    pub board: Option<(Latest, Latest)>,
-    pub route: RouteVerdict,
+/// Lets `ms` pass.
+pub fn pass(ms: u64) {
+    NOW.with(|n| n.set(n.get() + ms));
+}
+
+pub fn board(f: &Facts, signed: &Signed) -> Board {
+    boots::judged(f, signed)
+}
+
+thread_local! {
+    /// The answer on its way, and what the next question will be answered.
+    static OUT: RefCell<Option<Signed>> = const { RefCell::new(None) };
+    static NEXT: RefCell<Option<Signed>> = const { RefCell::new(None) };
+    static SEATED: Cell<bool> = const { Cell::new(true) };
+    static NOW: Cell<u64> = const { Cell::new(boots::NOW) };
+}
+
+/// What the TPM of this thread answers from now on; the good document
+/// without it.
+pub fn will_answer(s: Signed) {
+    NEXT.with(|n| *n.borrow_mut() = Some(s));
+}
+
+/// Whether a worker can be started.
+pub fn seat(free: bool) {
+    SEATED.with(|s| s.set(free));
+}
+
+pub fn send() -> bool {
+    if !SEATED.with(Cell::get) {
+        return false;
+    }
+    let s = NEXT.with(|n| n.borrow().clone()).unwrap_or_else(boots::signed);
+    OUT.with(|o| *o.borrow_mut() = Some(s));
+    true
+}
+
+pub fn answer() -> Option<Signed> {
+    OUT.with(|o| o.borrow_mut().take())
+}
+
+pub fn clock() -> String {
+    String::from("10:00:00")
 }

@@ -43,8 +43,23 @@ pub const SECRETS: u64 = INPUT_SOURCE | KEYRING | DEVICE_SECRET | INPUT_CONSUMER
 /// The process names the kernel gives the Admin holders.
 pub const ADMIN_HOLDERS: &[&[u8]] = &[b"init"];
 
-pub const ADMIN_CLAIM: &[u8] = b"admin: only init";
-pub const LOG_CLAIM: &[u8] = b"nothing holding keys, input or secrets can log";
+/// A rule, and what it means when it is broken.
+pub type Rule = (&'static str, &'static str);
+
+pub const ADMIN_CLAIM: Rule =
+    ("Admin belongs to init alone", "A program other than init holds Admin.");
+pub const LOG_CLAIM: Rule = (
+    "No program that sees keys or secrets can log",
+    "A program that sees keys, input or secrets can also write to the log.",
+);
+pub const RECORD_CLAIM: Rule = (
+    "Every admitted program shows what it holds",
+    "A program the kernel admitted with capabilities shows none.",
+);
+pub const OWN_CLAIM: Rule = (
+    "This window holds exactly what it declares",
+    "This window holds other capabilities than its manifest declares.",
+);
 
 /// Holders of `mask` whose name is not in `named`.
 pub fn beyond<'a>(caps: impl Iterator<Item = (u64, &'a [u8])>, mask: u64, named: &[&[u8]]) -> u32 {
@@ -54,4 +69,11 @@ pub fn beyond<'a>(caps: impl Iterator<Item = (u64, &'a [u8])>, mask: u64, named:
 /// Capsules that can log and also see keys, input or a secret.
 pub fn secret_loggers(caps: impl Iterator<Item = u64>) -> u32 {
     caps.filter(|m| m & DEBUG != 0 && m & SECRETS != 0).count() as u32
+}
+
+/// Admitted programs whose row shows no capability at all. A Linux guest
+/// holds none and has no entry, so it is not one of them.
+pub fn blank(rows: impl Iterator<Item = (u32, u64)>, admitted: &[(u32, u64)]) -> u32 {
+    let with_some = |pid| admitted.iter().any(|&(of, caps)| of == pid && caps != 0);
+    rows.filter(|&(pid, caps)| caps == 0 && with_some(pid)).count() as u32
 }

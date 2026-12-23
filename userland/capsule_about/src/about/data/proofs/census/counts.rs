@@ -24,10 +24,12 @@ pub struct Census {
     pub admitted: u32,
     /// Admitted under a proof against the vendor's tree (authority 0).
     pub vendor: u32,
-    /// Admitted under a proof against a root enrolled on this machine.
+    /// Admitted under a root a person enrolled on this machine.
     pub enrolled: u32,
     /// Admitted on a publisher's signature alone.
     pub signed_only: u32,
+    /// Holding a capability now that the gate did not admit it with.
+    pub grown: u32,
     /// Capability-free processes outside the registry: hosted guests.
     pub sandboxed: u32,
     /// init.

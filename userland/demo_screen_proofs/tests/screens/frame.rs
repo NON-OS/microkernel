@@ -18,19 +18,35 @@
 //! frame and titlebar at the display's quarters, then the app in the content
 //! rectangle, at the size fit_rule opens it at on that display.
 
-use nonos_app_skeleton::runner::chrome::quarters_for;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for};
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::{App, AppManifest, PaintBuffer};
 use nonos_toolkit::decorations::{content_rect_at, draw_frame_at, DecorationHit, FrameState};
+use nonos_toolkit::design::scale::scale;
+
+/// One test at a time: the scale of the display and the answer slot of a
+/// worker belong to the process, as they do in a program, so two tests that
+/// draw at once would take each other's.
+static ONE: Mutex<()> = Mutex::new(());
+
+pub fn alone() -> MutexGuard<'static, ()> {
+    ONE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 pub struct Shot {
     pub at: AppManifest,
     pub pixels: Vec<u32>,
 }
 
-/// Open `app` on a `w` x `h` display and paint one frame of it.
+/// Open `app` on a `w` x `h` display and paint one frame of it. The size it
+/// asks for is logical and grows by the scale, as fit_display.rs has it.
 pub fn shoot<A: App>(app: &mut A, w: u32, h: u32) -> Shot {
-    let at = fit_manifest(app.manifest(), w, h, foot_band());
+    learn_display(w, h);
+    let mut asked = app.manifest();
+    (asked.width, asked.height) = (scale().px(asked.width), scale().px(asked.height));
+    let at = fit_manifest(asked, w, h, foot_band());
     let q = quarters_for(w, h);
     let mut pixels = vec![0u32; (at.width * at.height) as usize];
     let mut fb = PaintBuffer {

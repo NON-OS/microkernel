@@ -2,7 +2,7 @@
 //! Every named Admin holder is a name the kernel spawns, and every claim is
 //! short enough for the About screen to show whole.
 
-use crate::held_by::{ADMIN_CLAIM, ADMIN_HOLDERS, LOG_CLAIM};
+use crate::held_by::{ADMIN_CLAIM, ADMIN_HOLDERS, LOG_CLAIM, OWN_CLAIM, RECORD_CLAIM};
 
 #[test]
 fn every_named_holder_is_spawned_and_every_claim_fits() {
@@ -19,7 +19,10 @@ fn every_named_holder_is_spawned_and_every_claim_fits() {
         assert!(spawned.contains(&format!("\"{}\"", core::str::from_utf8(n).unwrap())), "{n:?}");
     }
     // The longest claim the screen showed whole before, in characters.
-    for claim in [ADMIN_CLAIM, LOG_CLAIM] {
-        assert!(claim.len() <= 52, "{}", String::from_utf8_lossy(claim));
+    let rules = [ADMIN_CLAIM, LOG_CLAIM, RECORD_CLAIM, OWN_CLAIM];
+    for (claim, broken) in rules {
+        assert!(claim.len() <= 52, "{claim}");
+        assert!(broken.ends_with('.'), "{broken}");
+        assert_eq!(rules.iter().filter(|r| r.1 == broken).count(), 1, "each its own reason");
     }
 }

@@ -40,12 +40,12 @@ fn about_rows(f: &Facts) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The Devices card of About, from the lines of the kernel: one row a class and
+/// The Devices lines of the Proofs window, from the lines of the kernel: one row a class and
 /// the verdict, a missing one with its reason, a held one as present.
 #[test]
 fn about_shows_each_class_and_why_from_the_kernels_lines() {
     let green = about_rows(&laptop());
-    assert_eq!(green.len(), about::ROWS);
+    assert_eq!(green.len(), 12, "eleven classes and the verdict");
     assert_eq!(green[0], ("Battery".into(), "Up".into()));
     assert_eq!(
         green[3],

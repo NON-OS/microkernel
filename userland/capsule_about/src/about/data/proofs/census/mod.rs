@@ -28,8 +28,8 @@
 
 mod counts;
 pub mod marks;
-mod rule;
+pub mod rule;
 
 pub use counts::Census;
-pub use marks::{Admitted, Proc, CAP_NETWORK};
-pub use rule::census;
+pub use marks::{Admitted, Outside, Proc};
+pub use rule::{census, is_thread, outside};

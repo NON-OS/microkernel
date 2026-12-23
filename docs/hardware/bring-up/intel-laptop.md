@@ -16,7 +16,7 @@ Gen 5: Meteor Lake (Core Ultra 100U/H); Intel I219-LM or -V Ethernet; Intel AX21
 4. Wi-Fi: Settings, Wi-Fi; `log iwlwifi > wifi.txt`. The driver carries an image for each card here: AX211 on 51f1 (Gen 4) takes an SO image ([`userland/capsule_driver_iwlwifi/src/firmware/gen3/select/transports.rs:46`](../../../userland/capsule_driver_iwlwifi/src/firmware/gen3/select/transports.rs#L46 "0x51F1")), AX211 on 7e40 (Gen 5) a Meteor Lake image and a BE200 (272b) a Gl image ([`userland/capsule_driver_iwlwifi/src/firmware/carried.rs:32-34`](../../../userland/capsule_driver_iwlwifi/src/firmware/carried.rs#L32-L34 "0x7E40")). None has run on this machine; the file records whether it lists and joins.
 5. Storage: the installer disk list. With RAID/RST on: `log VMD BLOCK > vmd.txt`, then switch to AHCI/NVMe and boot again.
 6. Input: type in the Terminal; move the pointer with the touchpad and the TrackPoint; click. `log i2c ps2 > input.txt`.
-7. Reboot with VT-d off: `log IOMMU > iommu-off.txt`, and a photo of the DMA row of About.
+7. Reboot with VT-d off: `log IOMMU > iommu-off.txt`, and a photo of the Device memory line of Proofs.
 8. Sound: the test sound in Settings, speakers and headphones; `log hda audio > audio.txt`. The internal microphone is expected silent (no SOF driver).
 9. USB: a stick in each Thunderbolt port, and through a hub or dock: `log xhci usb > usb.txt`.
 

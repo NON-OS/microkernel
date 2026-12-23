@@ -14,10 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attestation calls: every process admitted under a proof, the boot's
-//! checks passed, and no signed document on the host (no TPM to sign it).
+//! The attestation calls, as the scene of the test has them: by default every
+//! process admitted under a proof, the checks of the boot passed, and no
+//! signed document, since the host has no TPM to sign one.
 
-use crate::machine::PROCS;
+use crate::machine::procs;
+use crate::scene;
+
+#[path = "../../../libc/src/attest_policy.rs"]
+mod attest_policy;
+pub use attest_policy::{parse_attest_policy, AttestPolicy, PolicyTree, ATTEST_POLICY_LEN};
 
 pub const ATTEST_ENTRY_LEN: usize = 45;
 /// What `zk_verified` says the loader checked, as the real libc names it.
@@ -36,39 +42,55 @@ pub struct AttestStatus {
 }
 
 pub fn mk_attest_status(out: *mut AttestStatus) -> i64 {
-    let kernel_blake3 = core::array::from_fn(|i| (i as u8).wrapping_mul(53) ^ 0x1F);
-    let program_hash = core::array::from_fn(|i| (i as u8).wrapping_mul(29) ^ 0xE4);
-    let s = AttestStatus {
-        zk_verified: ZK_STARK,
-        kernel_sig_ok: 1,
-        secure_boot: 1,
-        zk_attestation_ok: 1,
-        kernel_blake3,
-        program_hash,
-    };
+    let Some(s) = scene::get(|s| s.status) else { return -1 };
     // SAFETY: the caller hands a writable AttestStatus, as the real call requires.
     unsafe { crate::user_mem::put(out as usize, s) };
     0
 }
 
+pub fn mk_attest_policy() -> Option<AttestPolicy> {
+    scene::get(|s| s.policy)
+}
+
 /// Pid big-endian, the measurement, the mask big-endian, the authority (0:
 /// admitted under a proof).
 pub fn mk_attest_entries(out: &mut [u8]) -> i64 {
-    let rows = PROCS.iter().zip(out.chunks_exact_mut(ATTEST_ENTRY_LEN));
-    let mut n = 0;
-    for (&(pid, _, mask), e) in rows {
-        e[0..4].copy_from_slice(&pid.to_be_bytes());
-        e[4..36]
-            .iter_mut()
-            .enumerate()
-            .for_each(|(i, b)| *b = (i as u8 ^ pid as u8).wrapping_mul(13));
-        e[36..44].copy_from_slice(&mask.to_be_bytes());
-        e[44] = 0;
-        n += ATTEST_ENTRY_LEN;
+    let all = entries();
+    if all.len() > out.len() {
+        return -12;
     }
-    n as i64
+    out[..all.len()].copy_from_slice(&all);
+    all.len() as i64
 }
 
-pub fn mk_attest_doc(_challenge: &[u8; 32], _out: &mut [u8]) -> i64 {
-    -19
+/// The registry of the scene: the firmware tables, then every process the
+/// scene gives an authority.
+pub fn entries() -> Vec<u8> {
+    let listed = scene::get(|s| s.procs.clone());
+    let admitted: Vec<(u32, u64, u8)> = match listed.is_empty() {
+        true => procs().iter().map(|p| (p.0, p.2, 0)).collect(),
+        false => {
+            let by = |p: &scene::Proc| p.3.map(|a| (p.0, p.2, a));
+            core::iter::once((0, 0, 0)).chain(listed.iter().filter_map(by)).collect()
+        }
+    };
+    admitted.into_iter().flat_map(|(pid, mask, by)| entry(pid, mask, by)).collect()
+}
+
+fn entry(pid: u32, mask: u64, authority: u8) -> [u8; ATTEST_ENTRY_LEN] {
+    let mut e = [0; ATTEST_ENTRY_LEN];
+    e[0..4].copy_from_slice(&pid.to_be_bytes());
+    e[4..36].copy_from_slice(&scene::digest(1000 + pid));
+    e[36..44].copy_from_slice(&mask.to_be_bytes());
+    e[44] = authority;
+    e
+}
+
+pub fn mk_attest_doc(challenge: &[u8; 32], out: &mut [u8]) -> i64 {
+    let doc = match scene::get(|s| s.document) {
+        Ok(make) => make(challenge),
+        Err(errno) => return errno,
+    };
+    out[..doc.len()].copy_from_slice(&doc);
+    doc.len() as i64
 }

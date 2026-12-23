@@ -24,7 +24,7 @@ with it off. With it off, the first boot must stop on the refusal card with
 `[IOMMU] posture=refused` and `consent=0`, naming No DMA protection; then set No DMA
 protection in the boot menu (it reads ON in red) and boot again. That boot must carry
 `[IOMMU] posture=dma-allowlist` with `consent=1`, reach the desktop on its disk and
-display, refuse every other DMA device by name, the DMA row of About must read red, the
+display, refuse every other DMA device by name, the Device memory line of Proofs must read `Open`, the
 splash must say `device DMA not confined by hardware` in red, and the band of the compositor must have a red edge.
 
 ## The stick

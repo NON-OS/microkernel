@@ -1,0 +1,210 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The boot chain up to the kernel. Each rule reads what the kernel holds
+//! for this boot and never assumes a check that no record names.
+
+use alloc::format;
+use alloc::string::ToString;
+
+use super::facts::{Facts, Loader, Record, Tree};
+use super::signed::Signed;
+use super::state::State::{Failed, NotChecked, NotCovered, Proven, Unread};
+use super::step::{Item, Step};
+use super::text::{hex, short};
+
+/// The loader verified a STARK proof of the kernel, or the tree path alone.
+pub const STARK: u8 = 1;
+pub const PATH_ONLY: u8 = 2;
+
+const SILENT: &str = "The kernel did not answer, so nothing is claimed.";
+
+fn enrolled(step: Step, measurement: &[u8; 32], tree: &Tree) -> Step {
+    step.value("Loader measurement", hex(measurement))
+        .value("Signed boot root", hex(&tree.root))
+        .value("Root epoch", tree.epoch.to_string())
+}
+
+/// The kernel checked the loader that started it.
+pub fn loader(f: &Facts) -> Step {
+    let step = |state, result: &str, why: &str| Step::new(Item::Loader, state, result, why);
+    match &f.loader {
+        Some(Loader::Measured { measurement, tree }) => {
+            let why = "The TPM measured the loader before it ran, and the kernel found that \
+                       measurement in the signed boot tree.";
+            enrolled(step(Proven, &short(measurement), why), measurement, tree)
+        }
+        Some(Loader::SelfReported { measurement, tree }) => {
+            let why = "The loader file is in the signed boot tree, but no TPM measured what \
+                       ran. The kernel has only the word of the loader.";
+            let step = step(NotCovered, &short(measurement), why).worded("Not measured");
+            enrolled(step, measurement, tree)
+        }
+        Some(Loader::Refused(code)) => {
+            let why = "The kernel had evidence about its loader and refused it.";
+            step(Failed, &format!("refused, code {code}"), why)
+                .value("Refusal code", code.to_string())
+        }
+        Some(Loader::NoEvidence) => {
+            let why = "No boot root or loader trailer reached the kernel, so it had nothing \
+                       to check the loader with.";
+            step(NotChecked, "no evidence", why)
+        }
+        Some(Loader::NotYet) => step(NotChecked, "", "The kernel has not run this check yet."),
+        None => step(Unread, "", SILENT),
+    }
+}
+
+/// The word of a line that has only what the loader wrote down.
+pub const LOADER_SAYS: &str = "Loader says so";
+/// The word of a line on a kernel that a development key signed.
+pub const DEVELOPMENT: &str = "Development key";
+
+/// Why the records of the loader do not count, or `None` when the TPM
+/// measured the loader that wrote them.
+fn unheard(f: &Facts) -> Option<(&'static str, &'static str)> {
+    match f.loader {
+        Some(Loader::Measured { .. }) => None,
+        Some(Loader::Refused(_)) => Some((
+            NotCovered.word(),
+            "The loader recorded this, and the kernel refused the loader.",
+        )),
+        Some(Loader::SelfReported { .. } | Loader::NoEvidence) => {
+            Some((LOADER_SAYS, "The loader recorded this, and nothing measured the loader."))
+        }
+        Some(Loader::NotYet) | None => {
+            Some((LOADER_SAYS, "The loader recorded this. Which loader ran is not known yet."))
+        }
+    }
+}
+
+/// `step` when the loader that recorded it was measured.
+fn heard(f: &Facts, step: Step) -> Step {
+    match unheard(f) {
+        Some((word, why)) if step.proven() => {
+            Step { state: NotCovered, reason: why.into(), ..step }.worded(word)
+        }
+        _ => step,
+    }
+}
+
+pub fn signature(f: &Facts) -> Step {
+    let step = |state, result: &str, why: &str| Step::new(Item::Signature, state, result, why);
+    let Some(r) = &f.record else { return step(Unread, "", SILENT) };
+    let said = match (r.signature, r.proof) {
+        (1, PATH_ONLY) => {
+            let why = "This is a development kernel. The key that signed it is not the one of a \
+                       release.";
+            step(NotCovered, "key in the loader", why).worded(DEVELOPMENT)
+        }
+        (1, _) => {
+            let why = "The loader checked the signature of the kernel image before it started it.";
+            step(Proven, "key in the loader", why)
+        }
+        _ => step(Failed, "no valid signature", "The loader recorded no valid kernel signature."),
+    };
+    heard(f, said)
+}
+
+/// Never more than this: the loader settles it before the kernel starts and
+/// no call gives the result to a program.
+pub fn rollback() -> Step {
+    let why = "Whether this is the newest release is not shown. The loader puts the result on \
+               its screen, and no program can read it.";
+    Step::new(Item::Rollback, NotChecked, "", why).worded("Not reported")
+}
+
+fn kernel_tree(f: &Facts) -> Option<Tree> {
+    f.trees.and_then(|t| t.kernel).filter(|t| t.root != [0; 32])
+}
+
+pub fn proof(f: &Facts) -> Step {
+    let step = |state, result: &str, why: &str| Step::new(Item::Proof, state, result, why);
+    let (Some(r), Some(trees)) = (&f.record, &f.trees) else { return step(Unread, "", SILENT) };
+    let said = match (r.proof, r.attested, kernel_tree(f)) {
+        (STARK, 1, Some(t)) => rooted(
+            step(
+                Proven,
+                &short(&t.root),
+                "The loader verified a STARK proof that this kernel is in the release tree.",
+            ),
+            &t,
+        ),
+        (PATH_ONLY, 1, Some(t)) => {
+            let why = "This is a development kernel. The loader checked its place in the tree \
+                       and no STARK proof came with it.";
+            rooted(step(NotCovered, &short(&t.root), why).worded("Path only"), &t)
+        }
+        (0, 0, None) if trees.kernel.is_none() => {
+            step(NotChecked, "none", "The loader recorded no proof of the kernel in this boot.")
+        }
+        _ => step(
+            Failed,
+            "records disagree",
+            "The records of this boot contradict each other about the proof of the kernel.",
+        ),
+    };
+    heard(f, said)
+}
+
+fn rooted(step: Step, t: &Tree) -> Step {
+    step.value("Kernel tree root", hex(&t.root)).value("Root epoch", t.epoch.to_string())
+}
+
+/// The kernel itself: proven only on top of its signature and its proof, and
+/// held against the value the TPM signed when there is one.
+pub fn kernel(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 32]) -> Step {
+    let step = |state, result: &str, why: &str| Step::new(Item::Kernel, state, result, why);
+    let Some(r) = &f.record else { return step(Unread, "", SILENT) };
+    if r.kernel == [0; 32] {
+        return step(NotChecked, "", "The loader handed over no measurement of the kernel.");
+    }
+    let shown = |s: Step| s.value("Kernel measurement (BLAKE3)", hex(&r.kernel));
+    let short = short(&r.kernel);
+    let under = [signature(f), proof(f)];
+    let says = under.iter().all(|s| s.word == LOADER_SAYS);
+    if !says && !under.iter().all(Step::proven) {
+        let why = "The measurement is the one the loader took. It counts as proven only when \
+                   the signature and the STARK proof both hold.";
+        return shown(step(NotCovered, &short, why));
+    }
+    // The register is read first: one that disagrees is a failure whoever
+    // measured the loader.
+    let register = match (signed, kernel_tree(f)) {
+        (Signed::Checked(c), Some(t)) => Some((c.pcr9, c.pcr9 == pcr9(r, &t))),
+        _ => None,
+    };
+    let (state, why) = match register {
+        Some((_, false)) => {
+            (Failed, "Register 9 of the TPM does not hold the value this kernel gives.")
+        }
+        _ if says => {
+            (NotCovered, "The signature and the STARK proof are on the word of the loader alone.")
+        }
+        Some((_, true)) => (
+            Proven,
+            "The signature and the STARK proof are over this measurement, and the TPM signed \
+             the same one.",
+        ),
+        None => (Proven, "The signature and the STARK proof are both over this measurement."),
+    };
+    let said = shown(step(state, &short, why));
+    let said = if state == NotCovered { said.worded(LOADER_SAYS) } else { said };
+    match register {
+        Some((held, _)) => said.value("TPM register 9", hex(&held)),
+        None => said,
+    }
+}

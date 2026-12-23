@@ -14,48 +14,33 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Feeds the pointer and names the sidebar entry under it, so an entry draws
-//! hover and press and a move repaints only on crossing to another entry. The
-//! entries are About's only controls; the pane is evidence to read.
+//! Feeds the pointer and names what is under it, so an entry draws hover and
+//! press and a move repaints only on crossing to another.
 
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
-use nonos_toolkit::widgets::{Pointer, State as Look};
 
-use crate::about::section::Section;
+use crate::about::state::State;
 
 use super::hit;
 
 /// Moves and releases, neither of which clicks; None for any other event. The
 /// input router says the pointer left with a move to (-1, -1), which lands
 /// left of and above the content. A release repaints what may have been held.
-pub fn on_pointer(
-    p: &mut Pointer,
-    hover: &mut Option<Section>,
-    ev: &InputEvent,
-) -> Option<EventOutcome> {
+pub fn on_pointer(state: &mut State, ev: &InputEvent) -> Option<EventOutcome> {
     match ev.kind {
-        InputKind::PointerAbs if ev.x < 0 && ev.y < 0 => p.left(),
-        InputKind::PointerAbs => p.moved(ev.x, ev.y),
-        InputKind::ButtonUp => p.released(),
+        InputKind::PointerAbs if ev.x < 0 && ev.y < 0 => state.pointer.left(),
+        InputKind::PointerAbs => state.pointer.moved(ev.x, ev.y),
+        InputKind::ButtonUp => state.pointer.released(),
         _ => return None,
     }
-    let held = ev.kind == InputKind::ButtonUp && hover.is_some();
-    let moved = rehover(p, hover);
+    let held = ev.kind == InputKind::ButtonUp && state.hover.is_some();
+    let moved = rehover(state);
     Some(if held || moved { EventOutcome::Repaint } else { EventOutcome::Idle })
 }
 
-/// Names the entry under the pointer again, by the test a click makes; true
+/// Names what is under the pointer again, by the test a press makes; true
 /// when that changed.
-pub fn rehover(p: &Pointer, hover: &mut Option<Section>) -> bool {
-    let next = p.position().and_then(|(x, y)| hit::at(x, y));
-    core::mem::replace(hover, next) != next
-}
-
-/// The hover and press the entry for `s` draws. Only the entry under the
-/// hover asks the pointer, so a paint walks the rail once more at most.
-pub fn look(p: &Pointer, hover: Option<Section>, s: Section) -> Look {
-    if hover != Some(s) {
-        return Look::default();
-    }
-    p.state(|x, y| hit::at(x, y) == Some(s))
+pub fn rehover(state: &mut State) -> bool {
+    let next = state.pointer.position().and_then(|(x, y)| hit::at(state, x, y));
+    core::mem::replace(&mut state.hover, next) != next
 }

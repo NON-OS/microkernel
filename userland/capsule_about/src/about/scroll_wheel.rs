@@ -20,11 +20,11 @@
 
 use nonos_app_skeleton::scroll::{wheel_px, WHEEL_LINES};
 
-use super::ui::metrics::metrics;
+use super::ui::metrics::scroll_step;
 
 /// Pixels one notch moves the screen, at the display scale.
 pub fn wheel_step() -> u32 {
-    metrics().scroll_step * WHEEL_LINES as u32
+    scroll_step() * WHEEL_LINES as u32
 }
 
 /// The scroll offset after a wheel `delta_y`, for a screen that scrolls as

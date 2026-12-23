@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What this capsule's own manifest asks for, apart from the table of every
-//! bit, so the one mask the Verify screen tests is read in one place.
+//! bit, so the one mask the rule about this window tests is read in one place.
 
-use super::caps::{ATTEST_READ, CORE_EXEC, GFX_DISPLAY_QUERY, GFX_SURFACE_CREATE, IPC, MEMORY};
+use super::caps::{
+    ATTEST_READ, CORE_EXEC, DEBUG, GFX_DISPLAY_QUERY, GFX_SURFACE_CREATE, IPC, MEMORY,
+};
 
 /*
  * A declaration, not a measurement: the kernel is the only party that knows
- * what was actually granted, and the Verify screen holds this constant up
+ * what was actually granted, and the rule about this window holds this constant up
  * against the mask the kernel recorded for our pid. If the two ever part, the
  * check fails and says so, which is the only way a hardcoded mask earns its
  * place in a build. AttestRead is for the attestation document and the list
@@ -29,3 +31,13 @@ use super::caps::{ATTEST_READ, CORE_EXEC, GFX_DISPLAY_QUERY, GFX_SURFACE_CREATE,
  */
 pub const MASK: u64 =
     CORE_EXEC | IPC | MEMORY | GFX_DISPLAY_QUERY | GFX_SURFACE_CREATE | ATTEST_READ;
+
+/// What the manifest offers and a build may add: Debug, on an image whose
+/// programs may write to the serial console.
+pub const OPTIONAL: u64 = DEBUG;
+
+/// Whether `held` is what the manifest declares, with or without what it
+/// offers.
+pub const fn declared(held: u64) -> bool {
+    held & !OPTIONAL == MASK
+}

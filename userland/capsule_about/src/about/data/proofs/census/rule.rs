@@ -18,24 +18,26 @@
 
 use super::super::firmware::is_firmware;
 use super::counts::Census;
-use super::marks::{Admitted, Proc, AUTHORITY_PUBLISHER, CAP_NETWORK, STARTING_MS};
+use super::marks::{Admitted, Outside, Proc, AUTHORITY_PUBLISHER, CAP_NETWORK, STARTING_MS};
 
 const STATE_NEW: u8 = 0;
 
 const STATE_ZOMBIE: u8 = 5;
 
-const INIT: &[u8] = b"init";
+/// The kernel makes init first, so the name counts on no other pid.
+const INIT: (u32, &[u8]) = (1, b"init");
 
 pub fn census(procs: &[Proc<'_>], admitted: &[Admitted]) -> Census {
     let mut c = Census::default();
     for p in procs {
-        if p.state == STATE_NEW || p.state == STATE_ZOMBIE {
+        if !runs(p) {
             continue;
         }
         c.running += 1;
         // The firmware entry shares pid 0 with no program; it admits nothing.
         if let Some(a) = admitted.iter().find(|a| a.pid == p.pid && !is_firmware(a.pid)) {
             c.admitted += 1;
+            c.grown += u32::from(grew(a.caps, p.caps));
             match a.authority {
                 0 => c.vendor += 1,
                 AUTHORITY_PUBLISHER => c.signed_only += 1,
@@ -44,18 +46,48 @@ pub fn census(procs: &[Proc<'_>], admitted: &[Admitted]) -> Census {
             if a.caps & CAP_NETWORK != 0 {
                 c.network += 1;
             }
-        } else if p.name == INIT {
-            c.kernel += 1;
-        } else if p.caps == 0 {
-            c.sandboxed += 1;
-        } else if p.uptime_ms < STARTING_MS {
-            c.starting += 1;
-        } else {
-            c.unadmitted += 1;
-            if c.first_unadmitted.is_none() {
-                c.first_unadmitted = Some(p.pid);
+            continue;
+        }
+        match outside(p) {
+            Outside::Init => c.kernel += 1,
+            Outside::Guest => c.sandboxed += 1,
+            Outside::Starting => c.starting += 1,
+            Outside::Unadmitted => {
+                c.unadmitted += 1;
+                c.first_unadmitted.get_or_insert(p.pid);
             }
         }
     }
     c
+}
+
+/// Whether a program holds a capability now that it was not admitted with.
+/// Fewer is no concern: a program may drop what it does not need.
+pub const fn grew(admitted: u64, now: u64) -> bool {
+    now & !admitted != 0
+}
+
+/// Whether the row `pid` is a thread and no program of its own: its group is
+/// led by another process of the table, `leader`, and it holds nothing that
+/// one does not. The kernel files a program under its leader alone.
+pub fn is_thread(pid: u32, caps: u64, leader: Option<(u32, u64)>) -> bool {
+    leader.is_some_and(|(of, held)| of != pid && !grew(held, caps))
+}
+
+/// Why a live process with no registry entry has none.
+pub fn outside(p: &Proc<'_>) -> Outside {
+    if (p.pid, p.name) == INIT {
+        Outside::Init
+    } else if p.caps == 0 {
+        Outside::Guest
+    } else if p.uptime_ms < STARTING_MS {
+        Outside::Starting
+    } else {
+        Outside::Unadmitted
+    }
+}
+
+/// Whether a table row is a program that runs: created whole, not exited.
+pub fn runs(p: &Proc<'_>) -> bool {
+    p.state != STATE_NEW && p.state != STATE_ZOMBIE
 }

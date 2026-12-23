@@ -23,7 +23,7 @@ One copy per machine and boot. Part of [the real-hardware kit](real-hardware-kit
 - [ ] Storage: the installer lists the internal disk (do not install unless that is the test).
 - [ ] USB: a stick and a keyboard work in a port on the machine and in a hub.
 - [ ] Battery level and charging state shown; the lid closes the screen (laptops).
-- [ ] About: the DMA row, and what it says. Photo.
+- [ ] Proofs: the Device memory line, and what it says. Photo.
 
 ## Afterwards
 

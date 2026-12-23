@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub const NAME: &[u8] = b"NONOS";
+pub const NAME: &[u8] = "NØNOS".as_bytes();
 pub const TAGLINE: &[u8] = b"Capability-based RAM-resident microkernel";
 pub const COPYRIGHT: &[u8] = b"(c) 2026 NONOS Contributors";
 pub const HOMEPAGE: &[u8] = b"https://nonos.systems";
