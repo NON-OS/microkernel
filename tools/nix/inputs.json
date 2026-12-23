@@ -12662,7 +12662,9 @@
   "signed": []
  },
  "userland/nsh_ek_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nsh_ek_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nsh_cvm",
