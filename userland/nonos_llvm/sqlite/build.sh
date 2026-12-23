@@ -34,6 +34,12 @@ MODE="${2:-nonos}"
 CACHE="$(mkdir -p "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}" && cd "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}" && pwd)"
 JOBS="${JOBS:-$(nproc)}"
 fail() { echo "nonos_llvm sqlite: $*" >&2; exit 1; }
+# The toolchain variables of the caller are not this build's: the stdenv
+# of nix exports CC, CXX, AR, LD and the rest, and nonos_llvm/build.sh
+# names the libc++ directory CXX. None reaches a configure here: each is
+# given its compiler below, and finds every other tool on PATH.
+unset CC CXX CPP AR AS LD NM RANLIB STRIP OBJCOPY OBJDUMP READELF SIZE STRINGS \
+	CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
 step() { # LOG COMMAND...: the command, its output in LOG, shown when it fails
 	local log="$1"; shift
 	"$@" > "$log" 2>&1 || { tail -n 30 "$log" >&2; fail "failed: $*"; }
@@ -67,7 +73,7 @@ TCL="$W/$(basename "$TCL_TAR" -src.tar.gz)"
 ZL="$W/$(basename "$ZLIB_TAR" .tar.gz)"
 
 # The tclsh the generators of the SQLite build run in, built by the cc of
-# this machine whatever CC the caller exports (stdenv of nix exports one).
+# this machine.
 mkdir -p "$W/gen-tcl" && cp -R "$TCL/." "$W/gen-tcl/"
 (cd "$W/gen-tcl/unix" && CC="${HOST_CC:-cc}" step "$W/gen-tcl.log" ./configure --prefix="$W/gen" --disable-shared &&
 	step "$W/gen-tcl-make.log" make -j"$JOBS" binaries libraries &&
