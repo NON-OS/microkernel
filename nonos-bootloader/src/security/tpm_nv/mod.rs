@@ -37,6 +37,7 @@ mod selftest;
 mod settings;
 mod settings_lock;
 mod settings_mac;
+mod settings_mark;
 mod submit;
 mod wire;
 
@@ -48,6 +49,8 @@ pub use pair_state::PairState;
 pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;
 pub use settings::{
-    begin_saves, close_settings, count_save, floor_state, save_counter, seal_settings,
+    begin_saves, close_settings, count_save, floor_state, mark_saved, save_counter, saved_mark,
+    seal_settings,
 };
 pub use settings_lock::Lock;
+pub use settings_mark::Mark;

@@ -203,7 +203,8 @@ fn facts(
         (false, false) => b"Not found",
     };
     let saved = match loaded {
-        Loaded::None => word(b"None yet"),
+        Loaded::None if super::store::notices(st.boot_services()) => word(b"None yet"),
+        Loaded::None => word(b"None found"),
         Loaded::Kept { sealed: true, .. } => word(b"Sealed to this machine"),
         Loaded::Kept { sealed: false, .. } => word(b"Not sealed: no TPM"),
         Loaded::Refused { why, .. } => word(why.words()),

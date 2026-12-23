@@ -29,6 +29,10 @@
 //! the boot stays Hardened until a person decides. That only raises the
 //! policy, whoever wrote it.
 //!
+//! A TPM also keeps a mark that settings were saved once. With the mark and
+//! no record, the record was deleted, and that is said instead of taking the
+//! machine for a new one.
+//!
 //! Pure: the seal and the counter come in, so the host proofs and the fuzz
 //! target run this file as it is.
 
@@ -78,6 +82,8 @@ pub enum Refused {
     /// Sealed, and no TPM answers for it now.
     NoTpm,
     Value,
+    /// Saved once, as the TPM knows, and gone.
+    Missing,
 }
 
 impl Refused {
@@ -90,6 +96,7 @@ impl Refused {
             Self::NotSealed => b"Refused: not sealed by the TPM",
             Self::NoTpm => b"Refused: the TPM does not answer",
             Self::Value => b"Refused: a value out of range",
+            Self::Missing => b"The saved settings are missing",
         }
     }
 
@@ -103,6 +110,8 @@ impl Refused {
             Self::NotSealed => b"Refused: not sealed. Hardened until you decide",
             Self::NoTpm => b"Refused: no TPM answers. Hardened until you decide",
             Self::Value => b"Refused: out of range. Hardened until you decide",
+            /* No bytes are left to ask for it. */
+            Self::Missing => self.words(),
         }
     }
 }
@@ -110,7 +119,7 @@ impl Refused {
 /// What the loader reads at the start of a boot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Loaded {
-    /// Nothing saved: the first boot of this machine.
+    /// Nothing saved, and no mark that anything was.
     None,
     Kept {
         settings: Settings,
@@ -172,6 +181,10 @@ pub trait Keeper {
     fn begin(&mut self) -> Option<u64>;
     /// Move the counter one step on; its new value.
     fn next(&mut self) -> Option<u64>;
+    /// Whether the TPM holds the mark that settings were saved.
+    fn marked(&mut self) -> bool;
+    /// Set it. A TPM that cannot is no reason to refuse a save.
+    fn mark(&mut self);
 }
 
 fn message(body: &[u8]) -> [u8; SEALED_LEN] {
@@ -209,7 +222,7 @@ impl Unsaved {
 }
 
 /// Save `settings`: the record under the next number to `write`, then the
-/// counter to that number. Whether the record is sealed.
+/// mark and the counter to that number. Whether the record is sealed.
 pub fn save(
     k: &mut impl Keeper,
     settings: &Settings,
@@ -220,6 +233,9 @@ pub fn save(
     let out = record(k, settings, sealed, number).ok_or(Unsaved::Seal)?;
     if !write(&out) {
         return Err(Unsaved::Write);
+    }
+    if sealed {
+        k.mark();
     }
     if sealed && k.next() != Some(number) {
         return Err(Unsaved::Count);
@@ -305,6 +321,7 @@ fn record(
 /// it covers is believed.
 pub fn load(k: &mut impl Keeper, raw: Option<&[u8]>) -> Loaded {
     match raw {
+        None if k.has_tpm() && k.marked() => Loaded::refused(Refused::Missing, &[]),
         None => Loaded::None,
         Some(raw) => match read(k, raw) {
             Ok((settings, sealed)) => Loaded::Kept { settings, sealed },
@@ -357,6 +374,9 @@ fn read(k: &mut impl Keeper, raw: &[u8]) -> Result<(Settings, bool), Refused> {
      * the older ones from here on. */
     if ahead {
         let _ = k.next();
+    }
+    if sealed && !k.marked() {
+        k.mark();
     }
     Ok((Settings { choices, dma: raw[DMA] == 1, by_menu: raw[BY_MENU] == 1 }, sealed))
 }

@@ -31,10 +31,29 @@ struct Tpm {
     key: u8,
     count: u64,
     stuck: bool,
+    /// Whether the mark of a save is set, and whether it can be.
+    marked: bool,
+    marks: bool,
 }
 
-const GOOD: Tpm = Tpm { present: true, answers: true, key: 1, count: 41, stuck: false };
-const NONE: Tpm = Tpm { present: false, answers: false, key: 0, count: 0, stuck: false };
+const GOOD: Tpm = Tpm {
+    present: true,
+    answers: true,
+    key: 1,
+    count: 41,
+    stuck: false,
+    marked: false,
+    marks: true,
+};
+const NONE: Tpm = Tpm {
+    present: false,
+    answers: false,
+    key: 0,
+    count: 0,
+    stuck: false,
+    marked: false,
+    marks: true,
+};
 
 impl Keeper for Tpm {
     fn has_tpm(&self) -> bool {
@@ -56,6 +75,12 @@ impl Keeper for Tpm {
     fn next(&mut self) -> Option<u64> {
         self.count += (self.answers && !self.stuck) as u64;
         self.counter()
+    }
+    fn marked(&mut self) -> bool {
+        self.marked
+    }
+    fn mark(&mut self) {
+        self.marked |= self.marks;
     }
 }
 
@@ -353,4 +378,39 @@ fn the_dma_consent_is_kept_under_the_seal() {
         }
     }
     assert!(!Loaded::None.dma() && !Loaded::refused(Refused::Shape, &[]).dma());
+}
+
+#[test]
+fn a_deleted_record_is_not_a_first_boot() {
+    let mut k = GOOD;
+    assert_eq!(load(&mut k, None), Loaded::None, "nothing was ever saved");
+    let raw = record(&mut k, &wired());
+    let l = load(&mut k, None);
+    assert_eq!(l, Loaded::Refused { why: Refused::Missing, hardened: false });
+    assert_eq!(Refused::Missing.words(), b"The saved settings are missing");
+    assert!(load(&mut k, Some(&raw)).choices().is_some(), "and back, they are taken");
+
+    /* Saved by a loader that set no mark: the next boot sets it. */
+    let mut older = Tpm { marked: false, ..k.clone() };
+    load(&mut older, Some(&raw));
+    assert!(older.marked);
+
+    /* A TPM that keeps no mark still saves, and cannot tell. */
+    let mut full = Tpm { marks: false, ..GOOD };
+    record(&mut full, &wired());
+    assert_eq!(load(&mut full, None), Loaded::None);
+    let mut bare = NONE;
+    record(&mut bare, &wired());
+    assert_eq!((bare.marked, load(&mut bare, None)), (false, Loaded::None));
+}
+
+#[test]
+fn none_yet_is_said_only_where_a_deleted_record_would_be_noticed() {
+    let choose = include_str!("../../../src/setup/choose.rs");
+    let yet = "Loaded::None if super::store::notices(st.boot_services()) => word(b\"None yet\"),";
+    let at = choose.find(yet).expect("None yet");
+    assert!(choose[at..].contains("Loaded::None => word(b\"None found\"),"));
+    let store = include_str!("../../../src/setup/store.rs");
+    let store = store.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(store.contains("Status::NOT_FOUND => { return saved::load(&mut Machine(bs), None) }"));
 }
