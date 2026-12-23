@@ -61,9 +61,14 @@ pub fn init() -> AcpiResult<()> {
         return Err(e);
     }
 
-    if let Err(e) = parse_fadt(&mut registry) {
-        INITIALIZED.store(false, Ordering::SeqCst);
-        return Err(e);
+    // Without a FADT that reads, the power button, sleep, reset and the PM
+    // timer stay with the firmware (each reader finds no FADT and says so),
+    // but the MADT and the other tables are still read: dropping them would
+    // leave the machine with no IO-APIC routing and one CPU for no reason.
+    if parse_fadt(&mut registry).is_err() {
+        crate::log_warn!(
+            "[ACPI] no FADT that reads: power button, sleep, reset and PM timer stay with the firmware; the other tables are read"
+        );
     }
     parse_madt(&mut registry);
     parse_other_tables(&mut registry);
