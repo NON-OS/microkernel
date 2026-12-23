@@ -12,6 +12,8 @@ through the driver source that [intel_display_proofs](../README.md) mounts by pa
 
 ## Limits
 
+- Run for 300 s on 2026-12-23, about 37 million inputs, no failure. With a VCP reply taken whatever
+  control it echoes as a planted fault, it failed within 6 s.
 - The I2C bus, the pacing of requests and the engine are not fuzzed here.
 - No seed script and no committed corpus. `.gitignore` keeps `corpus/` out of the tree.
 
