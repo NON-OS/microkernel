@@ -1,0 +1,98 @@
+[
+ {
+  "name": "net-anon-port-zero-let-out",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "    if port == 0 {\n        return false;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-range-top-excluded",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "    let listed = summary.ranges.iter().any(|&(low, high)| low <= port && port <= high);\n",
+  "new": "    let listed = summary.ranges.iter().any(|&(low, high)| low <= port && port < high);\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-cut-reject-lets-out",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "        !listed && !summary.cut\n",
+  "new": "        !listed\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-reject-read-as-accept",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "    if summary.reject {\n",
+  "new": "    if false {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-web-reject-one-port",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "        b\"reject\" => WEB_PORTS.iter().all(|port| !in_ranges(ranges, *port)),\n",
+  "new": "        b\"reject\" => WEB_PORTS.iter().any(|port| !in_ranges(ranges, *port)),\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-web-accept-one-port",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/policy.rs",
+  "old": "    let listed = WEB_PORTS.iter().all(|port| in_ranges(ranges, *port));\n",
+  "new": "    let listed = WEB_PORTS.iter().any(|port| in_ranges(ranges, *port));\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-summary-trailing-taken",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/summary.rs",
+  "old": "    if args(rest).count() != 2 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-summary-backwards-range",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/summary.rs",
+  "old": "    (low <= high).then_some((low, high))\n",
+  "new": "    Some((low, high))\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-summary-cut-unmarked",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/summary.rs",
+  "old": "            out.cut = true;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-summary-unbounded",
+  "file": "userland/capsule_net_anon/src/directory/microdesc/summary.rs",
+  "old": "        if out.ranges.len() < RANGES_MAX {\n",
+  "new": "        if true {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-other-port-by-web-flag",
+  "file": "userland/capsule_net_anon/src/path/ports.rs",
+  "old": "            _ => self.get(&exit.rsa_identity).is_some_and(|summary| exits_to(summary, port)),\n",
+  "new": "            _ => exit.exits_web,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-web-port-by-summary",
+  "file": "userland/capsule_net_anon/src/path/ports.rs",
+  "old": "            80 | 443 => exit.exits_web,\n",
+  "new": "            80 | 443 => self.get(&exit.rsa_identity).is_some_and(|summary| exits_to(summary, port)),\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
