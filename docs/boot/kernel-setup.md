@@ -21,11 +21,11 @@ A boot that times out saves nothing, so setup opens again on the next one. A `de
 | F10 | `s` | list the changes, then save and start |
 | Esc | `q` | start without saving |
 
-The same screen is written as lines to COM1, and to the text console of the firmware when there is no display ([`nonos-bootloader/src/setup/screen.rs:83`](../../nonos-bootloader/src/setup/screen.rs#L83 "lines")).
+The same screen is written as lines to COM1, and to the text console of the firmware when there is no display ([`nonos-bootloader/src/setup/screen.rs:90`](../../nonos-bootloader/src/setup/screen.rs#L90 "lines")).
 
 ## What each choice changes
 
-The defaults come first. Every line of the screen is in one table ([`nonos-bootloader/src/setup/table.rs:282`](../../nonos-bootloader/src/setup/table.rs#L282 "SECTIONS")).
+The defaults come first. Every line of the screen is in one table ([`nonos-bootloader/src/setup/table.rs:285`](../../nonos-bootloader/src/setup/table.rs#L285 "SECTIONS")).
 
 | Choice | Values | What acts on it |
 |---|---|---|
@@ -37,7 +37,7 @@ The defaults come first. Every line of the screen is in one table ([`nonos-bootl
 | Processor cores | All, 1, 2, 4, 8 | how many cores the kernel starts on x86_64 ([`src/smp/init/ap_start.rs:61`](../../src/smp/init/ap_start.rs#L61 "cores")) |
 | Resolution | Native, 1920 × 1080, 1280 × 720, 1024 × 768, 800 × 600 | the display mode, among those the firmware offers ([`nonos-bootloader/src/display/gop/change.rs:65`](../../nonos-bootloader/src/display/gop/change.rs#L65 "set")) |
 | Large text, high contrast | Off, On | the look of the start screens ([`nonos-bootloader/src/boot_entry/look.rs:38`](../../nonos-bootloader/src/boot_entry/look.rs#L38 "write_look")) |
-| Default entry, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:50`](../../nonos-bootloader/src/bootmenu/run.rs#L50 "start_index")) |
+| Starts by itself, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:50`](../../nonos-bootloader/src/bootmenu/run.rs#L50 "start_index")) |
 | Kernel serial log | On, Off | lines stay in memory; a stop on an error is still written ([`src/sys/serial/core.rs:79`](../../src/sys/serial/core.rs#L79 "quiet")) |
 
 With the network off the desktop hides the Browser and the Store ([`src/userspace/init/app_choice/profile.rs:38`](../../src/userspace/init/app_choice/profile.rs#L38 "unreachable")). The Recovery, Safe Mode and Air-Gapped entries have no network whatever is chosen here.
@@ -80,7 +80,7 @@ On a machine with a TPM the loader extends PCR 12 with the record and the DMA se
 
 ## Tests
 
-The model, the locks, the timeouts and both records are tested on the host from the loader source (`nonos-bootloader/boot_proofs/src/setup_tests`), the seal on a software TPM (`userland/tpm_enroll_proofs`), and what the kernel refuses in `userland/recovery_proofs`. Each rule has a mutant that a test must catch (`verification/host_mutants/kernel-setup.json`), and `setup_records` fuzzes the two parsers. No booted run has been recorded for this page yet (2026-12-23).
+The model, the locks, the timeouts and both records are tested on the host from the loader source (`nonos-bootloader/boot_proofs/src/setup_tests`), the seal on a software TPM (`userland/tpm_enroll_proofs`), and what the kernel refuses in `userland/recovery_proofs`. Each rule has a mutant that a test must catch (`verification/host_mutants/kernel-setup.json`), and `setup_records` fuzzes the two parsers. On 2026-12-23 the eight sections were booted in QEMU without KVM, with OVMF, a software TPM and a stand-in kernel: two choices were changed and saved, and the next boot read them back as sealed to the machine. Not booted: a machine with Secure Boot on, where Hardened can be chosen, a real TPM, and the full NØNOS kernel acting on the choices.
 
 ## See also
 

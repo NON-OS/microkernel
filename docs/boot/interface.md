@@ -1,10 +1,10 @@
 # The boot interface
 
-The loader shows three screens before the kernel runs: the boot menu, the checks of the kernel, and a refusal when one of them fails. A fourth, kernel setup, has its drawing and its interface here and no model yet. Each screen is one picture that fills the display, with text straight on it. The same facts go out as lines of text on the serial port, and on the text console of the firmware when no display can carry the picture.
+The loader shows three screens before the kernel runs: the boot menu, the checks of the kernel, and a refusal when one of them fails. A fourth, [kernel setup](kernel-setup.md), opens between the checks and the kernel. Each screen is one picture that fills the display, with text straight on it. The same facts go out as lines of text on the serial port, and on the text console of the firmware when no display can carry the picture.
 
 ## The boot menu
 
-The selected entry stands large, with a line that says what it does or what this machine lacks for it. The timer runs 10 seconds and starts the default entry ([`nonos-bootloader/src/bootmenu/run.rs:32`](../../nonos-bootloader/src/bootmenu/run.rs#L32 "TIMEOUT_S")); any key holds it.
+The selected entry stands large, with a line that says what it does or what this machine lacks for it. The timer runs 10 seconds, or as long as kernel setup says, and starts the default entry ([`nonos-bootloader/src/setup/early.rs:88`](../../nonos-bootloader/src/setup/early.rs#L88 "default_wait_s")); any key holds it.
 
 | Key | What it does |
 |---|---|
@@ -12,6 +12,7 @@ The selected entry stands large, with a line that says what it does or what this
 | 1 to 8 | jump to that entry |
 | Enter | start it, or switch it when it is a setting |
 | Tab | open its detail: checks, policy and each requirement ([`nonos-bootloader/src/bootmenu/nav.rs:30`](../../nonos-bootloader/src/bootmenu/nav.rs#L30 "Detail")) |
+| K | start it, and open kernel setup once the kernel is checked ([`nonos-bootloader/src/bootmenu/nav.rs:32`](../../nonos-bootloader/src/bootmenu/nav.rs#L32 "Setup")) |
 | T | larger text ([`nonos-bootloader/src/display/look.rs:24`](../../nonos-bootloader/src/display/look.rs#L24 "LARGE")) |
 | C | high contrast, on a plain ground ([`nonos-bootloader/src/display/look.rs:26`](../../nonos-bootloader/src/display/look.rs#L26 "CONTRAST")) |
 
@@ -42,7 +43,7 @@ The scene stays and the mark turns amber at the check that refused ([`nonos-boot
 
 ## Kernel setup
 
-`Source` is how a setup model plugs in: sections of rows, each with a value, its help, a reason when it is locked, and whether it differs from the kept value ([`nonos-bootloader/src/display/tui/setup.rs:37`](../../nonos-bootloader/src/display/tui/setup.rs#L37 "Source")). `draw` shows it with the cursor and, when a change needs a yes, one question ([`nonos-bootloader/src/display/tui/screen/setup.rs:60`](../../nonos-bootloader/src/display/tui/screen/setup.rs#L60 "draw")). Only a test model implements `Source` so far, so no boot shows this screen.
+The options, what they change and how they are kept are on [their own page](kernel-setup.md). `Source` is how they reach the screen: sections of rows, each with a value, its help, a reason when it is locked, and whether it differs from the kept value ([`nonos-bootloader/src/display/tui/setup.rs:37`](../../nonos-bootloader/src/display/tui/setup.rs#L37 "Source")). `draw` shows it with the cursor and, when a change needs a yes, one question ([`nonos-bootloader/src/display/tui/screen/setup.rs:60`](../../nonos-bootloader/src/display/tui/screen/setup.rs#L60 "draw")). The row under the cursor stands on a bar. A section with nothing to choose has no bar and names only the keys that work in it ([`nonos-bootloader/src/display/tui/setup.rs:121`](../../nonos-bootloader/src/display/tui/setup.rs#L121 "can_change")).
 
 ## Sizes
 
@@ -60,7 +61,7 @@ The pictures and their shades are painted once a scene. After that only the band
 
 ## Without a display
 
-The menu, the checks and a refusal are lines of at most 96 columns ([`nonos-bootloader/src/display/tui/text.rs:31`](../../nonos-bootloader/src/display/tui/text.rs#L31 "WIDTH")). They go to COM1 on x86. When no display can carry the picture they go to the text console of the firmware too, unless that is only a serial terminal ([`nonos-bootloader/src/display/term/lines.rs:43`](../../nonos-bootloader/src/display/term/lines.rs#L43 "console")). The menu has the same keys and timer there. With neither, the loader starts the default entry.
+The menu, the checks, kernel setup and a refusal are lines of at most 96 columns ([`nonos-bootloader/src/display/tui/text.rs:31`](../../nonos-bootloader/src/display/tui/text.rs#L31 "WIDTH")). They go to COM1 on x86. When no display can carry the picture they go to the text console of the firmware too, unless that is only a serial terminal ([`nonos-bootloader/src/display/term/lines.rs:43`](../../nonos-bootloader/src/display/term/lines.rs#L43 "console")). The menu has the same keys and timer there. With neither, the loader starts the default entry.
 
 A missing serial port costs nothing, and a stuck one a bounded wait once ([`nonos-bootloader/src/arch/x86_64/cpu/ports.rs:41`](../../nonos-bootloader/src/arch/x86_64/cpu/ports.rs#L41 "console_byte")). Arm has no fixed port, and its lines go to the text console alone.
 
@@ -68,12 +69,12 @@ A missing serial port costs nothing, and a stuck one a bounded wait once ([`nono
 
 `cargo test` in `nonos-bootloader/boot_proofs` mounts the drawing from its source and holds:
 
-- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:341`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L341 "every_shot_is_the_golden_one"));
-- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:524`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L524 "nothing_is_lit_before_its_check_has_passed"));
+- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:349`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L349 "every_shot_is_the_golden_one"));
+- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:532`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L532 "nothing_is_lit_before_its_check_has_passed"));
 - that text stays on the display, apart, and readable over the picture, for every refusal at nine sizes;
 - that damaged pictures decode to nothing; the fuzz target `nxa_decode` feeds it more.
 
-The menu, the checks and three refusals (no kernel, a changed kernel, a changed proof) were booted in QEMU with OVMF, on throwaway keys and a stand-in kernel. They have not been photographed on a real machine for this page, and the rollback floor of a TPM was not among them.
+The menu, the checks and three refusals (no kernel, a changed kernel, a changed proof) were booted in QEMU with OVMF, on throwaway keys and a stand-in kernel, and so was kernel setup. They have not been photographed on a real machine for this page, and the rollback floor of a TPM was not among them.
 
 ## See also
 
