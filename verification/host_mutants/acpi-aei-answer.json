@@ -1,0 +1,137 @@
+[
+ {
+  "name": "acpi-aei-answer-verb-at-0",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "(req.get(1), req.get(2..10))",
+  "new": "(req.get(0), req.get(2..10))",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-id-from-1",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "(req.get(1), req.get(2..10))",
+  "new": "(req.get(1), req.get(1..9))",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-id-big-endian",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "u64::from_le_bytes(id.try_into()",
+  "new": "u64::from_be_bytes(id.try_into()",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-pin-at-11",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "req.get(10..12).map(|p| u16::from_le_bytes([p[0], p[1]]))",
+  "new": "req.get(11..13).map(|p| u16::from_le_bytes([p[0], p[1]]))",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-pin-big-endian",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "u16::from_le_bytes([p[0], p[1]])",
+  "new": "u16::from_be_bytes([p[0], p[1]])",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-list-verb-1",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "const LIST: u8 = 0;",
+  "new": "const LIST: u8 = 2;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-signal-verb-2",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "const SIGNAL: u8 = 1;",
+  "new": "const SIGNAL: u8 = 2;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-signal-without-pin",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "(SIGNAL, Some(pin)) => Some(Ask::Signal(pin)),",
+  "new": "(SIGNAL, pin) => Some(Ask::Signal(pin.unwrap_or(0))),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-other-verb-listed",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "        _ => None,\n",
+  "new": "        _ => Some(Ask::List),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-edge-is-level",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Ok(Ran::Edge) => (0, [1].to_vec()),",
+  "new": "Ok(Ran::Edge) => (0, [2].to_vec()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-level-is-edge",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Ok(Ran::Level) => (0, [2].to_vec()),",
+  "new": "Ok(Ran::Level) => (0, [1].to_vec()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-evt-value",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Ok(Ran::Evt) => (0, [3].to_vec()),",
+  "new": "Ok(Ran::Evt) => (0, [0].to_vec()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-unlisted-is-eio",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Err(AeiError::NotListed) => (ENOENT, Vec::new()),",
+  "new": "Err(AeiError::NotListed) => (EIO, Vec::new()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-fault-is-ok",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Err(AeiError::NoMethod | AeiError::Fault(_)) => (EIO, Vec::new()),",
+  "new": "Err(AeiError::NoMethod) => (EIO, Vec::new()),\n        Err(AeiError::Fault(_)) => (0, Vec::new()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-answer-no-method-is-enoent",
+  "file": "userland/capsule_acpi/src/aei/answer.rs",
+  "old": "Err(AeiError::NoMethod | AeiError::Fault(_)) => (EIO, Vec::new()),",
+  "new": "Err(AeiError::NoMethod) => (ENOENT, Vec::new()),\n        Err(AeiError::Fault(_)) => (EIO, Vec::new()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
