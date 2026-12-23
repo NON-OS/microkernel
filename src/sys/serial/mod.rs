@@ -32,6 +32,7 @@ pub mod tail;
 mod who;
 
 pub use cap_deny::cap_deny;
+pub(crate) use core::{quiet, speak};
 pub use init::init;
 pub use line::Line;
 pub use print::{line, line_unkept, passthrough, print, println};

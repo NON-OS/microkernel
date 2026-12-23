@@ -26,7 +26,7 @@
 //! the boot process. Output is simply dropped if no UART is present.
 //!
 
-use ::core::sync::atomic::AtomicBool;
+use ::core::sync::atomic::{AtomicBool, Ordering};
 use spin::{Mutex, MutexGuard};
 
 use super::lock_phase::lock_usable;
@@ -72,7 +72,22 @@ on machines without serial hardware.
 */
 pub fn write_byte(ch: u8) {
     super::tail::keep(ch);
-    write_byte_unkept(ch);
+    if !QUIET.load(Ordering::Relaxed) {
+        write_byte_unkept(ch);
+    }
+}
+
+/// Kernel setup turned the serial log off: lines go to the tail alone, until
+/// the kernel stops on an error.
+static QUIET: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn quiet() {
+    QUIET.store(true, Ordering::Relaxed);
+}
+
+/// The kernel is stopping: what it says reaches the port whatever was chosen.
+pub(crate) fn speak() {
+    QUIET.store(false, Ordering::Relaxed);
 }
 
 /*
@@ -117,6 +132,7 @@ all: its word is Device memory then, and exclusive access to Device memory
 is not guaranteed to work.
 */
 pub fn write_fatal_line(bytes: &[u8]) {
+    speak();
     let tries = if lock_usable() { super::fatal::TRIES } else { 0 };
     let parts = [super::column::opening(), bytes];
     let lock = || SERIAL_LOCK.try_lock();
