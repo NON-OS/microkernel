@@ -29,8 +29,8 @@ pub fn collect_entropy(st: &mut SystemTable<Boot>, gop: bool) -> [u8; 32] {
             log_error("entropy", msg);
             if gop {
                 panel_error(b"Entropy collection failed");
-                show_error_screen(b"Insufficient entropy for secure boot");
             }
+            show_error_screen(b"Insufficient entropy for secure boot");
             fatal_reset(st, "entropy collection failed");
         }
     };

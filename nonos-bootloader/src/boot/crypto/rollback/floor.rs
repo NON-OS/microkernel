@@ -42,24 +42,22 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
         &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index),
     );
     match floor_rule(tpm, shadow, mode.requires_tpm()) {
-        Floor::Held(floor) => held(st, mode, gop, floor, index),
+        Floor::Held(floor) => held(st, mode, floor, index),
         Floor::ShadowOnly(floor) => {
             log_info_st(st, "rollback", "no TPM floor: held to the data volume's shadow");
             audit(AuditEvent::PolicyEnforced, 0, b"rollback floor from the shadow only");
             if gop {
                 log_warn(b"No TPM floor: rollback held by the record on the disk alone");
             }
-            held(st, mode, gop, floor, index);
+            held(st, mode, floor, index);
         }
         Floor::Refuse => {
             log_error("rollback", "this profile needs a TPM rollback floor; none could be read");
-            if gop {
-                let msg = format!(
-                    "{} needs a TPM: its rollback floor keeps an older signed kernel from booting",
-                    mode.label()
-                );
-                show_error_screen(msg.as_bytes());
-            }
+            let msg = format!(
+                "{} needs a TPM: its rollback floor keeps an older signed kernel from booting",
+                mode.label()
+            );
+            show_error_screen(msg.as_bytes());
             live::event(ROLLBACK, crate::display::StageStatus::Failed);
             fatal_reset(st, "profile requires a TPM rollback floor");
         }
@@ -91,26 +89,22 @@ fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
         }
         return;
     }
-    if gop {
-        show_error_screen(
-            b"The rollback record in the TPM was deleted. Clear the TPM in the firmware setup to start it again; the record on the disk keeps older kernels out.",
-        );
-    }
+    show_error_screen(
+        b"The rollback record in the TPM was deleted. Clear the TPM in the firmware setup to start it again; the record on the disk keeps older kernels out.",
+    );
     live::event(ROLLBACK, crate::display::StageStatus::Failed);
     fatal_reset(st, "rollback floor base deleted");
 }
 
 /* The index of the image against `floor`, refused below it when the profile signs. */
-fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, floor: u64, index: u64) {
+fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64) {
     let seen = Text::new().dec(index).push(if index < floor { b" < " } else { b" \xB3 " });
     live::note(ROLLBACK, seen.dec(floor));
     log_info_st(st, "rollback", &format!("floor {} index {}", floor, index));
     if index < floor && mode.requires_signature() {
         log_error("rollback", "rollback index below the floor");
-        if gop {
-            let msg = format!("Rollback: floor {} above image index {}", floor, index);
-            show_error_screen(msg.as_bytes());
-        }
+        let msg = format!("Rollback: floor {} above image index {}", floor, index);
+        show_error_screen(msg.as_bytes());
         live::event(ROLLBACK, crate::display::StageStatus::Failed);
         fatal_reset(st, "rollback index below the floor");
     }

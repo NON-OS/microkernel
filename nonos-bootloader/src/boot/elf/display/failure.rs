@@ -24,12 +24,8 @@ pub fn display_load_failure(
     elf: &[u8],
     crypto: &CryptoVerifyResult,
     full: &[u8],
-    gop: bool,
     e: &LoaderError,
 ) {
-    if !gop {
-        return;
-    }
     log_size(b"FAIL len  ", elf.len());
     log_size(b"FAIL code ", crypto.kernel_code_size);
     log_size(b"FAIL full ", full.len());

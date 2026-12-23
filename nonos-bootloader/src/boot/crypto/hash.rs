@@ -35,9 +35,7 @@ pub fn compute_hash(
         Ok(measured) => measured,
         Err(reason) => {
             update_stage(STAGE_BLAKE3_HASH, StageStatus::Failed);
-            if gop {
-                crate::display::show_error_screen(reason.as_bytes());
-            }
+            crate::display::show_error_screen(reason.as_bytes());
             crate::boot::util::fatal_reset(st, reason);
         }
     };

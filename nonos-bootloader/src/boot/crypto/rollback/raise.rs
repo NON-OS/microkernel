@@ -38,10 +38,8 @@ pub(super) fn raise_failed(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: 
         Raise::Raised | Raise::HeldUnapproved | Raise::Quiet => {}
         Raise::Stop => {
             log_error("rollback", "tpm rollback floor could not be raised");
-            if gop {
-                let msg = format!("Rollback floor could not be raised to index {}", index);
-                show_error_screen(msg.as_bytes());
-            }
+            let msg = format!("Rollback floor could not be raised to index {}", index);
+            show_error_screen(msg.as_bytes());
             fatal_reset(st, "tpm rollback floor not raised");
         }
         Raise::Warn => {
