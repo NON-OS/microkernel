@@ -1613,6 +1613,10 @@
     {
       "crate": "userland/hda_proofs",
       "target": "jack_follow"
+    },
+    {
+      "crate": "userland/nonos_backup",
+      "target": "header"
     }
   ],
   "not_in_ci": [
