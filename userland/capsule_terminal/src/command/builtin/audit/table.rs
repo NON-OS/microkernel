@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use super::format::{printable, NAME_W};
+use super::format::{printable, CAPS_AT, NAME_W};
 use super::join::Row;
 use super::names::names;
 use super::reach::{reaches, AREAS};
@@ -65,7 +65,7 @@ pub fn line(row: &Row) -> Vec<u8> {
     }
     pad(&mut line, 7 + NAME_W + 36);
     line.extend_from_slice(signer(c.authority));
-    pad(&mut line, 7 + NAME_W + 47);
+    pad(&mut line, CAPS_AT);
     list(&mut line, &names(c.caps));
     if row.debug_withheld {
         line.extend_from_slice(b"; ");

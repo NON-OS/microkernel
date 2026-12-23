@@ -30,4 +30,9 @@ impl Scrollback {
     pub fn end_capture(&mut self) -> Vec<Vec<u8>> {
         self.capture.take().unwrap_or_default()
     }
+
+    /// Whether what is written goes to a pipe or a file, not the screen.
+    pub fn capturing(&self) -> bool {
+        self.capture.is_some()
+    }
 }

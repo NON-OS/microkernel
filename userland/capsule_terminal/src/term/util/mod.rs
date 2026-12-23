@@ -16,8 +16,10 @@
 
 mod copy_into;
 mod format_u64;
+mod hang;
 mod is_space;
 
 pub use copy_into::copy_into;
 pub use format_u64::format_u64;
+pub use hang::hang;
 pub use is_space::is_space;

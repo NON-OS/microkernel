@@ -58,10 +58,11 @@ pub(super) fn row(out: &mut Output<'_>, e: &[u8], withheld: bool) {
     push_hex(&mut line, &e[4..10]);
     line.extend_from_slice(if caps & network_bit() != 0 { b"    YES    " } else { b"    no     " });
     signed_by(&mut line, e[44]);
+    let at = line.len();
     crate::command::builtin::audit::table::list(&mut line, &names(caps));
     if withheld {
         line.extend_from_slice(b"; ");
         line.extend_from_slice(&crate::command::builtin::audit::withheld::note(caps));
     }
-    out.writeln(&line);
+    out.writeln_list(&line, at);
 }

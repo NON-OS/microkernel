@@ -13,6 +13,7 @@
 
 mod format_tests;
 mod fuzz_tests;
+mod hang_tests;
 mod holders_tests;
 mod join_tests;
 mod model;

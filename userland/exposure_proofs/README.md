@@ -30,6 +30,7 @@ other crate depends on it. The user page is [audit](../../docs/using/audit.md).
 | `names_unknown_tests.rs` | every set bit prints once, by name or as `unknown bit N` | [unknown](src/tests/names_unknown_tests.rs#L11 "no_bit_is_dropped_and_the_unknown_are_said") |
 | `view_tests.rs` | the columns state verdicts; the agent view names the signer of the ceiling | [view](src/tests/view_tests.rs#L19 "each_column_says_its_verdict") |
 | `withheld_tests.rs` | a capsule the spawn gate withheld `Debug` from says so | [withheld](src/tests/withheld_tests.rs#L18 "a_withheld_debug_is_said_beside_the_capsule") |
+| `hang_tests.rs` | a row broken for a screen of any width loses no word and breaks none | [hang](src/tests/hang_tests.rs#L37 "a_right_is_never_broken_at_any_width") |
 | `format_tests.rs` | `audit` accepts two forms and refuses every other with the usage | [format](src/tests/format_tests.rs#L8 "only_the_two_forms_are_accepted") |
 | `fuzz_tests.rs` | hostile registries and process tables never panic or print control bytes | [fuzz](src/tests/fuzz_tests.rs#L18 "hostile_tables_never_panic_or_print_control_bytes") |
 

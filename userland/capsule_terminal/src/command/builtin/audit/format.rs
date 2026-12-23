@@ -31,6 +31,10 @@ pub const HEADING: [&[u8]; 2] = [
 ];
 /// The name column's width, its heading included.
 pub const NAME_W: usize = 22;
+/// Where a row's capabilities start.
+pub const CAPS_AT: usize = 7 + NAME_W + 47;
+/// Where the value of a line of the agent block starts.
+pub const VALUE_AT: usize = 13;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Mode<'a> {

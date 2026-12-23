@@ -17,3 +17,7 @@
 #[path = "../../../../capsule_terminal/src/term/util/format_u64.rs"]
 mod format_u64;
 pub use format_u64::format_u64;
+
+#[path = "../../../../capsule_terminal/src/term/util/hang.rs"]
+mod hang;
+pub use hang::hang;
