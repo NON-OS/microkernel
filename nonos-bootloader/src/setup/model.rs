@@ -87,22 +87,24 @@ impl Model {
         Choices::new(raw).unwrap_or(rec::DEFAULTS)
     }
 
-    fn words(&self, line: &'static Line, value: u8) -> &[u8] {
+    /// The word of `value`, and what it means.
+    fn words(&self, line: &'static Line, value: u8) -> (&[u8], &'static [u8]) {
         let slot = match line.kind {
             Kind::Choice(s) => s,
-            Kind::Fact(f) => return self.facts.word(f),
+            Kind::Fact(f) => return (self.facts.word(f), line.help),
         };
+        let (word, means) = line.values.get(value as usize).copied().unwrap_or((b"", b""));
         if slot == rec::MODE && !self.machine.has_display() {
-            return b"Text";
+            return (b"Text", b"The start screens are lines of text.");
         }
         if slot == rec::MODE && value == 0 && self.native.1 > 0 {
-            return &self.native.0[..self.native.1];
+            return (&self.native.0[..self.native.1], means);
         }
         /* A hardened build starts its Hardened entry (bootmenu/keys.rs). */
         if slot == rec::ENTRY && value == 0 && self.machine.hardened_build {
-            return b"Hardened";
+            return (b"Hardened", b"Hardened starts when no key is pressed.");
         }
-        line.values.get(value as usize).copied().unwrap_or(b"")
+        (word, means)
     }
 
     /// The slot under a section and row, when it is a choice.
@@ -144,8 +146,8 @@ impl Model {
             .filter_map(|s| line_of(s).map(|l| (s, l)))
             .map(|(s, l)| Change {
                 label: l.label,
-                from: self.words(l, self.kept[s]),
-                to: self.words(l, self.now[s]),
+                from: self.words(l, self.kept[s]).0,
+                to: self.words(l, self.now[s]).0,
             })
             .collect()
     }
@@ -174,7 +176,8 @@ impl Source for Model {
                 (value, lock.map(|l| l.why), self.now[slot] != self.kept[slot])
             }
         };
-        Row { name: line.label, value: self.words(line, value), help: line.help, lock, changed }
+        let (value, help) = self.words(line, value);
+        Row { name: line.label, value, help, lock, changed }
     }
 
     fn step(&mut self, s: usize, r: usize, forward: bool) -> bool {

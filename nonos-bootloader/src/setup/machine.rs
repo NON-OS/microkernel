@@ -90,13 +90,13 @@ impl Machine {
             rec::POLICY if self.entry == Entry::Hardened => at(1, b"Chosen in the boot menu"),
             /* Offered only where it would start; one already kept can go. */
             rec::POLICY if v[rec::POLICY] == 0 && !(self.meets_hardened && self.iommu) => {
-                at(0, b"Needs Secure Boot, a TPM and an IOMMU")
+                at(0, b"Hardened needs Secure Boot, a TPM and an IOMMU")
             }
             DMA if self.iommu => at(0, b"This machine has an IOMMU"),
             DMA if self.hardened_floor() || v[rec::POLICY] == 1 => {
-                at(0, b"Hardened never allows it")
+                at(0, b"Hardened never turns it off")
             }
-            DMA if self.entry == Entry::AirGapped => at(0, b"Air-Gapped never allows it"),
+            DMA if self.entry == Entry::AirGapped => at(0, b"Air-Gapped never turns it off"),
             /* It starts its Hardened entry and no other by itself. */
             rec::ENTRY if self.hardened_build => at(0, b"Fixed by this build"),
             rec::NETWORK if !self.entry.has_network() => {

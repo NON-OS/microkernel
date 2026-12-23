@@ -574,5 +574,13 @@
   "new": "i == at.row",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "tui_tests::screens::a_section_with"
+ },
+ {
+  "name": "every-value-means-the-first",
+  "file": "nonos-bootloader/src/setup/model.rs",
+  "old": "        (word, means)\n",
+  "new": "        let _ = means;\n        (word, line.values[0].1)\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::model"
  }
 ]

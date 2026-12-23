@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The table is whole: each choice once, as many words as the record has
-//! values, and help a person can read on one line.
+//! values, and for each value a line that says what it does.
 
 use crate::handoff::types::setup::{CHOICES, DEFAULTS, LIMITS};
 use crate::setup::table::*;
@@ -57,8 +57,26 @@ fn keys_are_distinct_and_the_words_fit_a_line() {
     for (i, l) in all.iter().enumerate() {
         assert!(all[..i].iter().all(|o| o.key != l.key), "{} twice", l.key);
         assert!(!l.label.is_empty() && l.label.len() <= 30, "{}", l.key);
-        assert!(!l.help.is_empty() && l.help.len() <= 92, "{} help {}", l.key, l.help.len());
-        assert!(l.values.iter().all(|v| !v.is_empty() && v.len() <= 32), "{}", l.key);
+        let fits = |s: &[u8]| !s.is_empty() && s.len() <= 92;
+        assert_eq!(fits(l.help), l.values.is_empty(), "{} help {}", l.key, l.help.len());
+        for (word, means) in l.values {
+            assert!(!word.is_empty() && word.len() <= 32 && fits(means), "{}", l.key);
+        }
+    }
+}
+
+/// "Off: ..." under a row that says On reads as a contradiction.
+#[test]
+fn every_value_has_a_line_of_its_own_that_names_no_other() {
+    for l in lines() {
+        for (i, (word, means)) in l.values.iter().enumerate() {
+            assert!(means.ends_with(b"."), "{} {i}", l.key);
+            for (other, (theirs, said)) in l.values.iter().enumerate() {
+                assert!(i == other || means != said, "{}: {i} and {other} say the same", l.key);
+                let names = means.starts_with(&[theirs, &b":"[..]].concat());
+                assert!(!names, "{}: {:?} speaks of another", l.key, word);
+            }
+        }
     }
 }
 
@@ -66,11 +84,12 @@ fn keys_are_distinct_and_the_words_fit_a_line() {
 fn waits_and_modes_match_the_words() {
     let line = |slot| line_of(slot).unwrap();
     for (s, word) in WAITS_S.iter().zip(line(crate::handoff::types::setup::WAIT).values) {
-        assert_eq!(&format!("{s} s").into_bytes(), word);
+        assert_eq!(&format!("{s} s").into_bytes(), word.0);
+        assert!(String::from_utf8_lossy(word.1).contains(&format!(" {s} seconds ")));
     }
     for ((w, h), word) in MODES.iter().zip(line(crate::handoff::types::setup::MODE).values).skip(1)
     {
-        let said: String = word.iter().map(|&b| b as char).collect();
+        let said: String = word.0.iter().map(|&b| b as char).collect();
         assert_eq!(said, format!("{w} \u{D7} {h}"));
     }
 }
