@@ -18,7 +18,8 @@
 // call takes. None maps to 0 ("no deadline"); a nonzero sub-millisecond
 // duration rounds up to 1 ms so it never collapses into "no deadline".
 
-use crate::time::Duration;
+use crate::io;
+use crate::time::{Duration, Instant};
 
 pub(crate) fn dur_to_ms(t: Option<Duration>) -> u64 {
     match t {
@@ -39,5 +40,17 @@ pub(crate) fn ms_to_dur(ms: u64) -> Option<Duration> {
         None
     } else {
         Some(Duration::from_millis(ms))
+    }
+}
+
+/// The ms left of `deadline` for the next call, at least 1: 0 with no
+/// deadline, and ETIMEDOUT once it has lapsed.
+pub(crate) fn left_of(deadline: Option<Instant>) -> io::Result<u64> {
+    let Some(deadline) = deadline else { return Ok(0) };
+    match deadline.checked_duration_since(Instant::now()) {
+        Some(left) if !left.is_zero() => {
+            Ok(u64::try_from(left.as_millis()).unwrap_or(u64::MAX).max(1))
+        }
+        _ => Err(super::status::lapsed()),
     }
 }

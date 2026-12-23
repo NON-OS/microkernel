@@ -15596,8 +15596,7 @@
    "userland/libc/src/thread/entry.rs",
    "userland/std_pal_proofs",
    "userland/vendor/mio/src/sys/nonos/refusal.rs",
-   "userland/vendor/socket2-shim/src/socket",
-   "userland/vendor/socket2-shim/src/status.rs"
+   "userland/vendor/socket2-shim/src"
   ],
   "md": [],
   "signed": []

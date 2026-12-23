@@ -16,11 +16,12 @@
 
 // The request/reply call to a net service: resolve the service port (MSVL),
 // frame magic+op+body, send it with MICL under a caller-chosen deadline, map
-// a lapsed deadline to TimedOut, and check the reply status. `sk`/`sk_timed`
-// are the net.sockets shorthands (unbounded, and with a timeout).
+// a lapsed deadline to ETIMEDOUT, and check the reply status. The
+// net.sockets shorthands are in sk_calls.rs.
 
-use super::consts::{BODY, ERRNO_TIMEDOUT, SK_MAGIC, SK_NAME};
+use super::consts::{BODY, ERRNO_TIMEDOUT, SK_NAME};
 use super::err::err;
+use super::status::lapsed;
 pub(crate) use super::status::{dns_error, status_error};
 use super::syscall::{sys5, sys6, tag4};
 use crate::io;
@@ -88,7 +89,7 @@ pub(crate) fn ipc_answer(
         )
     };
     if n == ERRNO_TIMEDOUT {
-        return Err(io::Error::from(io::ErrorKind::TimedOut));
+        return Err(lapsed());
     }
     if n < BODY as i64 {
         return Err(err("net ipc failed"));
@@ -96,29 +97,4 @@ pub(crate) fn ipc_answer(
     let status = u16::from_le_bytes([rx[8], rx[9]]);
     rx.truncate(n as usize);
     Ok((status, rx))
-}
-
-pub(crate) fn sk(op: u16, body: &[u8], cap: usize) -> io::Result<Vec<u8>> {
-    ipc(SK_NAME, SK_MAGIC, op, body, cap, 0)
-}
-
-// Like `sk`, but with a caller-chosen deadline for the recv/send paths that
-// carry a socket timeout or nonblocking mode.
-pub(crate) fn sk_timed(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io::Result<Vec<u8>> {
-    ipc(SK_NAME, SK_MAGIC, op, body, cap, timeout_ms)
-}
-
-// `sk_timed` with the reply's status returned instead of checked.
-pub(crate) fn sk_answer(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io::Result<(u16, Vec<u8>)> {
-    ipc_answer(SK_NAME, SK_MAGIC, op, body, cap, timeout_ms)
-}
-
-// Like `sk_answer`, but a nonzero status is the outer Ok's Err rather than
-// a tuple field, so a retryable status (E_NO_TRANSPORT, E_RX_EMPTY) matches
-// alongside the Ok(rx) case instead of needing its own tuple destructure.
-pub(crate) fn sk_status(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io::Result<Result<Vec<u8>, u16>> {
-    match ipc_answer(SK_NAME, SK_MAGIC, op, body, cap, timeout_ms)? {
-        (0, rx) => Ok(Ok(rx)),
-        (status, _) => Ok(Err(status)),
-    }
 }

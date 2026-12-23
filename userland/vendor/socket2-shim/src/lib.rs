@@ -15,11 +15,11 @@
 // This is NONOS's socket2, patched in only for target_vendor = "nonos"; every
 // other target uses the upstream crate.
 
-use std::fmt;
-use std::io;
 use std::net::SocketAddr;
+use std::{fmt, io};
 
 mod keepalive;
+mod lapse;
 mod options;
 mod sk;
 mod socket;

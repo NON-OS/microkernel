@@ -97,7 +97,7 @@ impl TcpListener {
             match sk_status(OP_ACCEPT, &handle.to_le_bytes(), 16, 0)? {
                 Ok(rx) => break rx,
                 Err(6 | 18) if self.nonblocking.load(Relaxed) => {
-                    return Err(io::Error::from(io::ErrorKind::WouldBlock));
+                    return Err(super::transport::not_ready());
                 }
                 Err(6 | 18) => {
                     crate::thread::sleep(crate::time::Duration::from_millis(nap));

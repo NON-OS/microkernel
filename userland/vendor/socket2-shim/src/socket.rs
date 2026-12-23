@@ -121,7 +121,7 @@ impl Socket {
             match sk::call_status(sk::OP_ACCEPT, &handle.to_le_bytes(), 10, BLOCKING_MS)? {
                 Ok(rx) => break rx,
                 Err(6) if self.nonblocking.load(Relaxed) => {
-                    return Err(io::Error::new(io::ErrorKind::WouldBlock, "no connection waiting"));
+                    return Err(crate::lapse::not_ready());
                 }
                 Err(6) => {
                     std::thread::sleep(Duration::from_millis(nap));
