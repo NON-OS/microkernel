@@ -36,12 +36,23 @@ pub struct Escrowing {
     pub gas_paid_s: Option<u64>,
     /// The raw the Shield signed, kept so a retry re-sends it unchanged.
     pub raw: Option<Vec<u8>>,
+    /// Its own hash, under which the history holds it.
+    pub hash: Option<[u8; 32]>,
 }
 
 impl Escrowing {
     pub fn new(kind: u8) -> Escrowing {
         let (step, gas_paid_s, raw) = (SendStep::Reading, None, None);
-        Escrowing { kind, step, next_ms: 0, signing: false, window_end: None, gas_paid_s, raw }
+        Escrowing {
+            kind,
+            step,
+            next_ms: 0,
+            signing: false,
+            window_end: None,
+            gas_paid_s,
+            raw,
+            hash: None,
+        }
     }
 
     /// "Try again": orderOf first, keeping the paid gas and the signed raw.

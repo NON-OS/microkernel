@@ -69,7 +69,7 @@ impl Ledger {
         chain: u64,
         from: &'a [u8; 20],
     ) -> impl Iterator<Item = &'a Sent> + 'a {
-        self.list.iter().filter(move |s| s.chain == chain && s.from == *from)
+        self.list.iter().filter(move |s| s.chain == chain && s.from == *from && s.signer.is_none())
     }
 
     /// The nonce the next transaction takes: the node's pending count, but

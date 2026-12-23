@@ -42,6 +42,9 @@ pub fn what(d: &Did) -> String {
         Act::Stake => format!("Stake of {sum}"),
         Act::Unstake => String::from("Close of a stake"),
         Act::Publish => String::from("Publisher call"),
+        Act::Dispute => String::from("Dispute of an order"),
+        Act::Refund => String::from("Refund of an order"),
+        Act::Settle => String::from("Settlement of a private payment"),
     }
 }
 
@@ -76,6 +79,11 @@ pub fn fate(s: &Sent) -> String {
         Fate::Replaced => String::from("Replaced by another with its nonce"),
         Fate::Dropped => String::from("Dropped: nothing was paid"),
     }
+}
+
+/// The once-only address that sent it, when the account did not.
+pub fn signer(s: &Sent) -> Option<String> {
+    s.signer.map(|a| format!("From {}, an address used once", checksummed_text(&a)))
 }
 
 /// The whole transaction id, as a block explorer takes it.

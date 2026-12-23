@@ -110,6 +110,14 @@ pub fn half_held() -> State {
     half(review(), Shown::PayReview)
 }
 
+/// The review after the disk would not take the row of this payment.
+pub fn unlisted() -> State {
+    let mut s = review();
+    let did = wallet_screen_proofs::wallet::send::did(&s, &draft());
+    s.history.told = Some((did.act, did.asset, did.amount, did.to));
+    s
+}
+
 /// `s` with the button of `shown` held half its time.
 pub fn half(mut s: State, shown: Shown) -> State {
     let (at, press) = (now().saturating_sub(750), Press::Footer(0));

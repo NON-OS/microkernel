@@ -284,9 +284,24 @@ pub fn pins_all() {
     crate::attest_state::attest_pins();
     crate::hold_all::every_review_is_held();
     crate::hold_older::older_presses_are_held();
+    unlisted();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);
     assert!(waits(), "the largest words have no room in a low window");
     draw(&(first.make)(), 720, USUAL);
     assert!(!waits());
+}
+
+/// The second press is never the first a person hears of it: while the disk
+/// takes no row, every review says so and can still be signed.
+fn unlisted() {
+    use wallet_screen_proofs::wallet::send::sent::{Act, Payee};
+    for case in cases().iter().filter(|c| c.name != "purchase") {
+        let was = draw(&(case.make)(), 720, USUAL);
+        let mut s = (case.make)();
+        s.history.told = Some((Act::Pay, 0, 1, Payee::Account([1; 20])));
+        let now = draw(&s, 720, USUAL);
+        assert!(signs(case.name).is_some(), "{}: signed all the same", case.name);
+        assert!(was.px != now.px, "{}: not said", case.name);
+    }
 }

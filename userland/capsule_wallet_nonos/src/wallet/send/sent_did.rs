@@ -33,6 +33,11 @@ pub enum Act {
     Unstake,
     /// A call of the publisher screen.
     Publish,
+    /// An order disputed, or taken back from its escrow.
+    Dispute,
+    Refund,
+    /// A private payment settled from the account itself.
+    Settle,
 }
 
 /// Who a transaction paid, or the contract it called.

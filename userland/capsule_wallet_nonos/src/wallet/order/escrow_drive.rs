@@ -24,7 +24,7 @@
 use nonos_libc::mk_uptime_ms;
 use nonos_nox_config::{address, Contract};
 
-use super::escrow_sign::sign;
+use super::escrow_sign::{answered, sign};
 use super::escrow_step::step;
 use super::escrowing::Ctx;
 use super::intake::Step;
@@ -54,5 +54,10 @@ pub fn poll(state: &mut State) -> bool {
         now_ms,
         now_s: crate::wallet::clock::now_s(),
     };
-    step(settle, e, &c) | timed
+    let sending = matches!(e.step, SendStep::Broadcasting(_));
+    let moved = step(settle, e, &c);
+    if sending && moved {
+        answered(state);
+    }
+    moved | timed
 }

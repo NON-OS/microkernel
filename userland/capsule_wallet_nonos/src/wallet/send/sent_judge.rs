@@ -23,6 +23,21 @@ impl Ledger {
         self.of(chain, from).filter(|s| s.fate.open()).map(|s| s.hash).collect()
     }
 
+    /// The next once-only address whose sends the chain may still change, after
+    /// `last` in turn, and their hashes.
+    pub fn open_once(
+        &self,
+        chain: u64,
+        from: &[u8; 20],
+        last: [u8; 20],
+    ) -> Option<([u8; 20], Vec<[u8; 32]>)> {
+        let mine = |s: &&Sent| s.chain == chain && s.from == *from && s.fate.open();
+        let all = || self.list.iter().filter(mine).filter_map(|s| Some((s.signer?, s.hash)));
+        let next = all().map(|a| a.0).filter(|a| *a > last).min();
+        let at = next.or_else(|| all().map(|a| a.0).min())?;
+        Some((at, all().filter(|a| a.0 == at).map(|a| a.1).collect()))
+    }
+
     /// What waiting payments may still take, in ETH and in `asset`: held
     /// back from the balance, since the balance read does not count them.
     pub fn held(&self, chain: u64, from: &[u8; 20], asset: u8) -> (u128, u128) {
@@ -50,8 +65,12 @@ impl Ledger {
     /// The host whose reading alone says a payment waiting on this network
     /// and account never lands: the next reading is asked of another one.
     pub fn doubted(&self, chain: u64, from: &[u8; 20]) -> Option<&'static str> {
-        let by = |s: &Sent| self.doubts.iter().find(|(h, _)| *h == s.hash).map(|(_, by)| *by);
-        self.of(chain, from).filter(|s| s.fate.open()).find_map(by)
+        self.doubted_of(&self.open(chain, from))
+    }
+
+    /// The same for the sends `hashes`.
+    pub fn doubted_of(&self, hashes: &[[u8; 32]]) -> Option<&'static str> {
+        self.doubts.iter().find(|(h, _)| hashes.contains(h)).map(|(_, by)| *by)
     }
 
     /// The broadcast of `hash` ended with `word`, or None when it did not

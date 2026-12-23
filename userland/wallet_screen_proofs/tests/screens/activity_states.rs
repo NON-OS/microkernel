@@ -46,6 +46,7 @@ pub fn sent(n: u8, ago_s: i64, act: Act, sum: (u8, u128), fate: Fate) -> Sent {
     Sent {
         chain: chain::current().id,
         from: [0x5a; 20],
+        signer: None,
         nonce: u64::from(n),
         hash: [n.wrapping_mul(37).wrapping_add(11); 32],
         at_ms: NOW_MS - ago_s * 1000,

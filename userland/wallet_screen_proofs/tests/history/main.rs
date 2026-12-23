@@ -42,6 +42,7 @@ fn sent(n: u8, act: Act, fate: Fate) -> Sent {
     Sent {
         chain: 1,
         from: ME,
+        signer: matches!(act, Act::Dispute | Act::PayPrivately).then_some([n ^ 9; 20]),
         nonce: u64::from(n),
         hash: [n; 32],
         at_ms: 5,
@@ -72,6 +73,9 @@ fn rows() -> Rows {
         (Act::Stake, Fate::Waiting),
         (Act::Unstake, Fate::Waiting),
         (Act::Publish, Fate::Waiting),
+        (Act::Dispute, Fate::Waiting),
+        (Act::Refund, Fate::Confirmed { ok: true }),
+        (Act::Settle, Fate::NotSent),
     ];
     let one = |(n, (act, fate)): (usize, (Act, Fate))| (sent(n as u8, act, fate), n == 9);
     let ways =

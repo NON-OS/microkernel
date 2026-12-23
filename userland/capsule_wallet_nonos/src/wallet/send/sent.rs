@@ -54,7 +54,12 @@ pub use sent_ledger::usable;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Sent {
     pub chain: u64,
+    /// The account it belongs to: the one that signed it, unless `signer`.
     pub from: [u8; 20],
+    /// The once-only address of this wallet that signed it in its place.
+    /// It has nonces and a balance of its own, so neither the next nonce nor
+    /// the balance of the account counts it.
+    pub signer: Option<[u8; 20]>,
     pub nonce: u64,
     pub hash: [u8; 32],
     /// When it went, by this boot's uptime.

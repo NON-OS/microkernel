@@ -20,10 +20,10 @@ use super::seen::{Seen, Way};
 use crate::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
 
 /// A sent transaction's record, and a row that was read.
-pub const SENT_LEN: usize = 192;
+pub const SENT_LEN: usize = 224;
 pub const SEEN_LEN: usize = 128;
 
-const ACTS: [Act; 10] = [
+const ACTS: [Act; 13] = [
     Act::Pay,
     Act::PayPrivately,
     Act::Withdraw,
@@ -34,6 +34,9 @@ const ACTS: [Act; 10] = [
     Act::Stake,
     Act::Unstake,
     Act::Publish,
+    Act::Dispute,
+    Act::Refund,
+    Act::Settle,
 ];
 
 const WORDS: [Word; 3] = [Word::Taken, Word::Unknown, Word::Sending];
@@ -141,8 +144,10 @@ pub fn sent_out(s: &Sent, publisher: bool, to: &mut [u8]) {
             p.bytes(&[1]);
             p.bytes(&head);
             p.bytes(&tail);
+            p.bytes(&[0; 3]);
         }
     }
+    p.bytes(&s.signer.unwrap_or_default());
 }
 
 /// The transaction of a record, or None for bytes that are not one. Its
@@ -162,12 +167,18 @@ pub fn sent_in(from: &[u8], now_ms: i64) -> Option<(Sent, bool)> {
     let fate = fate_in(t.byte()?, t.n64()?)?;
     let to = match t.byte()? {
         0 => Payee::Account(t.bytes()?),
-        1 => Payee::Private(t.bytes()?, t.bytes()?),
+        1 => {
+            let to = Payee::Private(t.bytes()?, t.bytes()?);
+            t.bytes::<3>()?;
+            to
+        }
         _ => return None,
     };
+    let signer = Some(t.bytes()?).filter(|a| *a != [0; 20]);
     let sent = Sent {
         chain,
         from: me,
+        signer,
         nonce,
         hash,
         at_ms: now_ms,
