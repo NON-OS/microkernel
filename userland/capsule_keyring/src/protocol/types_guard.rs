@@ -54,6 +54,8 @@ const _: () = {
         OP_BACKUP_SEAL,
         OP_BACKUP_CHECK,
         OP_BACKUP_POLL,
+        OP_BACKUP_OPEN,
+        OP_BACKUP_TAKE,
     ];
     let mut i = 0;
     while i < ops.len() {

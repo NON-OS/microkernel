@@ -79,6 +79,8 @@ mod replace_tests;
 mod retired_tests;
 #[path = "store_default_tests.rs"]
 mod store_default_tests;
+#[path = "take_backup_tests.rs"]
+mod take_backup_tests;
 #[path = "tests_custody_typed.rs"]
 mod tests_custody_typed;
 #[path = "vault_gate_tests.rs"]

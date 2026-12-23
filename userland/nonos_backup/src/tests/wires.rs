@@ -19,7 +19,7 @@
 use alloc::vec::Vec;
 
 use crate::format::Refused;
-use crate::job::Done;
+use crate::job::{Done, Offer};
 use crate::wire::*;
 
 #[test]
@@ -46,6 +46,24 @@ fn requests_read_back_as_written_and_are_refused_out_of_bounds() {
 }
 
 #[test]
+fn a_restore_is_asked_whole_and_its_answer_said_once() {
+    let file = super::file(21);
+    let p = open_request(7, b"twelve chars", &file);
+    assert_eq!(parse_open(&p), Some((7, &b"twelve chars"[..], &file[..])));
+    assert!(parse_open(&p[..18]).is_none(), "no file");
+    assert!(parse_open(&open_request(7, b"", &file)).is_none(), "no password");
+    assert!(parse_open(&[&p[..], &[0; MAX_FILE][..]].concat()).is_none(), "too long a file");
+    for life in [None, Some((3, 9))] {
+        assert_eq!(parse_take(&take_request(7, life)), Some((7, life)));
+    }
+    let yes = take_request(7, Some((3, 9)));
+    for n in 0..yes.len() {
+        assert!(parse_take(&yes[..n]).is_none(), "cut at {n}");
+    }
+    assert!(parse_take(&[&yes[..4], &[2][..], &yes[5..]].concat()).is_none(), "neither yes nor no");
+}
+
+#[test]
 fn every_answer_reads_back_and_a_wrong_one_does_not() {
     let all = [
         Done::File(alloc::vec![1, 2, 3]),
@@ -60,7 +78,12 @@ fn every_answer_reads_back_and_a_wrong_one_does_not() {
     for d in all {
         assert_eq!(read_answer(&answer(&d)), Some(d));
     }
-    for bad in [&[][..], &[0], &[1, 0], &[8], &[6, 6]] {
+    let offer = Done::Offer(Offer { address: [0xab; 20], day: super::DAY, tagged: true });
+    assert_eq!(read_answer(&answer(&offer)), Some(offer));
+    /* The words themselves are never on the wire. */
+    let words = Done::Words(crate::phrase::Phrase::read(&super::words()).unwrap(), super::DAY);
+    assert_eq!(answer(&words), answer(&Done::Failed));
+    for bad in [&[][..], &[0], &[1, 0], &[8], &[6, 6], &[8; 25], &[8; 27]] {
         assert_eq!(read_answer(bad), None, "{bad:?}");
     }
     let _: Vec<u8> = answer(&Done::Same);

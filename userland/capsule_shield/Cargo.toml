@@ -45,6 +45,9 @@ getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"
 # The pool address test pins its text by SHA-256.
 [dev-dependencies]
 sha2 = "=0.10.9"
+# The wallet's backup file, held to the address its words give.
+nonos_backup = { path = "../nonos_backup" }
+nonos_lock = { path = "../nonos_lock" }
 
 [profile.release]
 panic = "abort"

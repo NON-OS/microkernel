@@ -49,7 +49,7 @@ pub mod store;
 pub mod wallet;
 /// The errnos of the keyring, under the path its server files name.
 mod protocol {
-    pub use crate::server::protocol::errno::{EBUSY, EINPROGRESS, EINVAL};
+    pub use crate::server::protocol::errno::{EBUSY, EINPROGRESS, EINVAL, ENOENT};
 }
 /// The one scrub of the keyring, at the crate root where its store and server
 /// modules call it as `crate::wipe::wipe`.

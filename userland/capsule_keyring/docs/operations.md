@@ -30,7 +30,7 @@ the heap of keyring may grow to 16 MiB plus 68 MiB for this work area and 64 MiB
 ([`src/backup/mod.rs:40`](../src/backup/mod.rs#L40 "HEAP_WITH_BACKUP")), mapped only as it is used; when
 that much is not to be had it starts with 16 MiB and a set or check answers `E_NOMEM`.
 
-## The encrypted backup (70 to 72)
+## The encrypted backup (70 to 74)
 
 The wallet's backup of the recovery words ([nonos_backup](../../nonos_backup/README.md)). `OP_BACKUP_SEAL`
 takes the caller's pid, the wallet, a four-byte fingerprint and the password; the keyring reads the words it
@@ -42,7 +42,16 @@ worker thread ([`src/backup/slot.rs:61`](../src/backup/slot.rs#L61 "start")), so
 other caller are answered while it runs. `OP_BACKUP_POLL` answers `EAGAIN` until it is done, then the outcome,
 and the file when one was made, to the program that started it alone
 ([`src/backup/mod.rs:90`](../src/backup/mod.rs#L90 "poll")). One job runs at a time; another asked meanwhile
-answers `EBUSY`. All three are the wallet's alone, behind the vault gate and its three names. The words leave
+answers `EBUSY`.
+
+`OP_BACKUP_OPEN` starts opening a file to restore the wallet in it
+([`src/backup/restore.rs:35`](../src/backup/restore.rs#L35 "open")). When it opens, the keyring holds the words for the
+caller and the poll answers with their first address, the day of the save and whether they carry the LONEWOLF
+tag ([`src/backup/restore.rs:51`](../src/backup/restore.rs#L51 "offer")). `OP_BACKUP_TAKE` with 1 stores that wallet as one
+recovered from typed words, answering with the id it has when it is held already, so a repeated request makes no
+second one ([`src/server/take_backup.rs:30`](../src/server/take_backup.rs#L30 "take")); with 0 it wipes the words. They are
+wiped too when the caller ends. There is no count of wrong passwords and no lockout: each try costs the Argon2
+the file asks for. All five are the wallet's alone, behind the vault gate and its three names. The words leave
 the keyring only inside the file.
 
 ## Agent allowances (50 to 52)

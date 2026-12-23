@@ -18,6 +18,7 @@ use alloc::vec::Vec;
 
 use super::key_entry::KeyEntry;
 use crate::store::made::Made;
+use crate::store::offered::Offer;
 
 pub struct Store {
     pub(in crate::store) entries: BTreeMap<u32, KeyEntry>,
@@ -27,4 +28,7 @@ pub struct Store {
     pub(in crate::store) generation: u16,
     /// The last wallet made for each owner (`store/made.rs`).
     pub(in crate::store) made: Vec<Made>,
+    /// The words of a backup file each owner had opened, until it says
+    /// whether to restore them (`store/offered.rs`).
+    pub(in crate::store) offers: Vec<Offer>,
 }

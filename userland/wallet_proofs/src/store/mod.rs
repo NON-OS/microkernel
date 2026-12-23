@@ -41,6 +41,8 @@ mod made;
 mod metadata;
 #[path = "../../../capsule_keyring/src/store/named.rs"]
 mod named;
+#[path = "../../../capsule_keyring/src/store/offered.rs"]
+mod offered;
 #[path = "../../../capsule_keyring/src/store/retrieve.rs"]
 mod retrieve;
 #[path = "../../../capsule_keyring/src/store/state.rs"]

@@ -571,6 +571,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_backup"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd 0.3.0",
+ "nonos_lock",
+ "nonos_seal 0.3.0",
+]
+
+[[package]]
 name = "nonos_eth_rpc"
 version = "0.1.0"
 
@@ -589,6 +598,10 @@ dependencies = [
 name = "nonos_hd"
 version = "0.3.0"
 source = "git+https://github.com/NON-OS/shielded-pool.git?rev=cbbec04daee65275134fdd8813657434346b0a62#cbbec04daee65275134fdd8813657434346b0a62"
+
+[[package]]
+name = "nonos_lock"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_nox_config"
@@ -637,7 +650,9 @@ name = "nonos_shield"
 version = "0.1.0"
 dependencies = [
  "getrandom",
+ "nonos_backup",
  "nonos_eth_rpc",
+ "nonos_lock",
  "nonos_nox_config",
  "nonos_route_link",
  "nonos_shield_core",
