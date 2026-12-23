@@ -1,0 +1,63 @@
+# sleep-key: the Sleep key on the keyboard, on the one test image (make
+# test-image), driven with tools/nonos-drive. It opens on the walk every row
+# shares (userland/nonos_musl/test/libc-test.steps, up to its first Ctrl+`),
+# then presses QEMU's Sleep key. The keyboard driver posts KEY_SLEEP
+# (0x1309), the input router hands it to the shell over the focused Terminal,
+# and the shell says on screen that NONOS does not sleep, then writes
+# "[SHELL] sleep key: NONOS does not sleep; said on screen" to serial
+# (userland/capsule_desktop_shell/src/server/handlers/system_keys.rs). The
+# machine stays on: the console is still there after it.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+key:sleep
+until:[SHELL] sleep key: NONOS does not sleep; said on screen:30
+shot:sleep-notice
