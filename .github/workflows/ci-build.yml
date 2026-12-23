@@ -6,7 +6,7 @@ name: ci-build
 #              aarch64 and macOS, and inside the devcontainer, the Windows
 #              path for anyone without WSL2. A platform that cannot build
 #              fails this workflow.
-#   windows    `make build` and `make check` inside WSL2 on a Windows runner.
+#   windows    `make build` and `make check` inside WSL2, a Windows runner each.
 #   verify     the `nonos-verify build` lane: clippy, the capsule kernel, its
 #              section sizes and the symbol scan, run in the flake's shell.
 
@@ -74,37 +74,47 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Windows builds in WSL2, the way a Windows contributor does: the same two
-  # make commands inside a Linux distribution, from a checkout whose line
-  # endings Git left alone, so the source is byte for byte the one Linux sees.
+  # Windows builds in WSL2, the way a Windows contributor does: the same make
+  # command inside a Linux distribution, from a checkout whose line endings
+  # .gitattributes leaves alone, on a Nix no one configured. The build and the
+  # check each get a machine: the disk of the distribution is a file on C: that
+  # only grows, and the two together filled what C: has, on which Linux makes
+  # that disk read-only in the middle of a build.
   windows:
-    name: make build, make check (windows, WSL2)
+    name: make ${{ matrix.target }} (windows, WSL2)
+    strategy:
+      fail-fast: false
+      matrix:
+        # JOBS is how much of the build runs at once in the memory of the WSL2
+        # machine, which is half that of Windows.
+        include:
+          - { target: build, jobs: 1 }
+          - { target: check, jobs: 2 }
     runs-on: windows-latest
     timeout-minutes: 360
     defaults:
       run:
         shell: wsl-bash {0}
     steps:
-      - name: Keep line endings as committed
-        shell: pwsh
-        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Reclaim runner disk space
-        # The WSL2 disk image grows on C:, and make check ran C: out of space
-        # after make build had filled most of it. The image's preinstalled
-        # SDKs nothing here uses take the room back.
+        # The preinstalled SDKs nothing here uses. make doctor then judges what
+        # is left before the build starts.
         shell: pwsh
         run: |
-          Get-PSDrive C | Format-Table Used, Free
-          foreach ($d in 'C:\Android', 'C:\hostedtoolcache\windows\CodeQL', 'C:\hostedtoolcache\windows\go',
-                          'C:\hostedtoolcache\windows\PyPy', 'C:\hostedtoolcache\windows\Ruby',
-                          'C:\Program Files\dotnet', 'C:\ghcup', 'C:\Strawberry', 'C:\Miniconda',
-                          'C:\Program Files (x86)\Android') {
-            if (Test-Path $d) { cmd /c rmdir /s /q "$d" }
-          }
-          Get-PSDrive C | Format-Table Used, Free
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          'C:\Android', 'C:\Program Files (x86)\Android', 'C:\Program Files\dotnet', 'C:\ghcup', 'C:\Strawberry',
+          'C:\Miniconda', 'C:\hostedtoolcache\windows', 'C:\msys64', 'C:\vcpkg', 'C:\SeleniumWebDrivers', 'C:\Julia',
+          'C:\Program Files\Microsoft Visual Studio', 'C:\Program Files (x86)\Microsoft Visual Studio',
+          'C:\Program Files (x86)\Windows Kits', 'C:\Program Files (x86)\Microsoft SDKs',
+          'C:\Program Files\Microsoft SQL Server', 'C:\Program Files\PostgreSQL', 'C:\Program Files\MongoDB',
+          'C:\Program Files\LLVM', 'C:\Program Files\R', 'C:\Program Files\Azure Cosmos DB Emulator' |
+            Where-Object { Test-Path $_ } |
+            ForEach-Object -ThrottleLimit 8 -Parallel { cmd /c rmdir /s /q "$_" 2>$null }
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          exit 0
       - uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
           distribution: Ubuntu-24.04
@@ -123,43 +133,23 @@ jobs:
             done
           fi
           curl -fsSL https://nixos.org/nix/install | sh -s -- --no-daemon --yes
-          mkdir -p ~/.config/nix
-          echo "experimental-features = nix-command flakes" > ~/.config/nix/nix.conf
       - name: Copy the checkout into the Linux filesystem
         run: |
           set -euo pipefail
           git config --global --add safe.directory '*'
           git clone -q --no-hardlinks . ~/nonos
-      - name: make build
-        # Same reason as make check below: the default fan-out builds several
-        # kernel profiles' rustc at once, which overruns the WSL2 VM's memory
-        # and a build-script rustc takes SIGBUS (signal 7). One at a time stays
-        # within the VM. Only make check carried this cap before, so a heavier
-        # make build (production profiles) still crashed.
-        env:
-          NONOS_JOBS: "1"
-          CARGO_BUILD_JOBS: "1"
+      - name: make doctor, make ${{ matrix.target }}
         run: |
           set -euo pipefail
           . ~/.nix-profile/etc/profile.d/nix.sh
-          cd ~/nonos && make doctor && make build
-          df -h / | tail -1
-      - name: make check
-        # make check builds the kernel debug profiles (qemu, standard, hardened)
-        # with debug info and assertions on, and the default fan-out runs several
-        # of those rustc at once. In the WSL2 VM that overruns the memory a
-        # memory-mapped file needs faulted in, and rustc takes SIGBUS (signal 7),
-        # not the host OOM killer, so it reads as a compiler crash. One rustc at a
-        # time stays within the VM; the lane's budget is six hours, and on it
-        # finishing matters more than finishing fast. NONOS_JOBS and
-        # CARGO_BUILD_JOBS are ?= in mk/00-config.mk, so these win.
-        env:
-          NONOS_JOBS: "1"
-          CARGO_BUILD_JOBS: "1"
+          cd ~/nonos && make doctor FOR=${{ matrix.target }} && make ${{ matrix.target }} JOBS=${{ matrix.jobs }}
+      - name: The disk it left
+        if: always()
+        shell: pwsh
         run: |
-          set -euo pipefail
-          . ~/.nix-profile/etc/profile.d/nix.sh
-          cd ~/nonos && make check
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          wsl df -h /
+          exit 0
 
   container:
     name: nix build (devcontainer)
