@@ -57,9 +57,11 @@ pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
     /* SAFETY: ZeroOnFree::init wants `floor` at `base` writable, unaliased
      * and living the whole run. span::map returned fresh private anonymous
      * memory (PROT read|write) of exactly `floor`, each piece checked to
-     * follow the last; nothing else holds a pointer into it, and nothing
-     * unmaps it (grow gives back only a piece it could not add). The
-     * INITIALIZED swap above makes this the one init. */
+     * follow the last; nothing else holds a pointer into it, and no page
+     * the allocator may hand out is unmapped (grow gives back only a piece
+     * it could not add; park.rs unmaps only runs it holds as blocks, and
+     * maps them again before it frees them). The INITIALIZED swap above
+     * makes this the one init. */
     unsafe {
         ALLOCATOR.init(base, floor);
     }

@@ -29,10 +29,10 @@ use linked_list_allocator::LockedHeap;
 pub const MAX: usize = 32;
 
 pub struct Regions {
-    heaps: [LockedHeap; MAX],
+    pub(super) heaps: [LockedHeap; MAX],
     start: [AtomicUsize; MAX],
     end: [AtomicUsize; MAX],
-    count: AtomicUsize,
+    pub(super) count: AtomicUsize,
 }
 
 impl Default for Regions {
@@ -90,7 +90,10 @@ impl Regions {
 
     fn holding(&self, block: *mut u8) -> Option<&LockedHeap> {
         let at = block as usize;
+        // Newest first: a range may lie in pages an older region gave back
+        // and lost to another mapping (park.rs), which it never hands out.
         (0..self.count.load(Ordering::Acquire))
+            .rev()
             .find(|&i| {
                 self.start[i].load(Ordering::Relaxed) <= at
                     && at < self.end[i].load(Ordering::Acquire)
@@ -100,8 +103,8 @@ impl Regions {
 }
 
 // SAFETY: each block comes from the LockedHeap of one region, a sound GlobalAlloc,
-// and goes back to that same heap, found by the range that holds it; ranges
-// never overlap, since each is fresh memory from the kernel.
+// and goes back to that same heap, found by the newest range that holds it;
+// a range lies in an older one only over pages the older lost for good.
 unsafe impl GlobalAlloc for Regions {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         for heap in &self.heaps[..self.count.load(Ordering::Acquire)] {

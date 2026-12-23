@@ -26,6 +26,7 @@ const MIB: usize = 1 << 20;
 #[test]
 fn a_step_the_kernel_refuses_whole_is_made_of_a_smaller_piece() {
     let _s = serial();
+    let _ = said();
     let h = heap(8 * MIB, 128 * MIB);
     while !take(h, 512 << 10).is_null() && maps().is_empty() {}
     let grew = maps();

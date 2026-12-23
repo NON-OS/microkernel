@@ -35,7 +35,12 @@ Both are on by default.
   is a null when they do not. Threads that run out at once wait for the one
   growing the heap; a null means the cap, the kernel or the 32-region table
   refused. A free goes back to the region whose range holds the block, found
-  among at most 32. `heap_grow(bytes)` maps more by hand and raises the cap by
+  among at most 32. A freed block of 1 MiB or more may end a peak: whole
+  free pages past 16 MiB kept free go back to the kernel as runs of 1 to
+  64 MiB, each held as a block the allocator never touches, and the next
+  shortage maps every run again at its address before it maps a new range.
+  With memory short a run, or the rest of it, stays held until memory frees
+  (`src/heap/park.rs`). `heap_grow(bytes)` maps more by hand and raises the cap by
   as much. `heap_stats().size` is the cap, the room a capsule budgets
   against, and `.mapped` what is mapped of it now. The tests are in
   `userland/mechanism_proofs/src/heap/`.

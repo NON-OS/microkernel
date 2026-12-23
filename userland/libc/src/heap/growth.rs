@@ -26,6 +26,7 @@ use core::alloc::Layout;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::error::HeapError;
+use super::park::Back;
 use super::regions::Regions;
 use crate::mem::mk_munmap;
 
@@ -62,6 +63,7 @@ pub const fn need(layout: Layout) -> usize {
 pub(super) fn bound(mapped: usize, cap: usize) {
     MAPPED.store(mapped, Ordering::Relaxed);
     CAP.store(cap.max(mapped), Ordering::Relaxed);
+    super::park::none();
 }
 
 /// `grow`: map `bytes` and add them, raising the cap by as much.
@@ -69,7 +71,14 @@ pub(super) fn by_hand(regions: &Regions, bytes: usize) -> Result<(), HeapError> 
     while GROWING.swap(true, Ordering::Acquire) {
         crate::mk_yield();
     }
-    let r = match super::span::piece(bytes) {
+    // Every parked run first, as for_layout: no new range lands in one.
+    let all_back = loop {
+        match take_back(regions) {
+            Back::Bytes(_) => {}
+            other => break other == Back::Empty,
+        }
+    };
+    let r = match all_back.then(|| super::span::piece(bytes)).flatten() {
         None => Err(HeapError::MmapFailed),
         // SAFETY: as in grow_once: fresh memory for the run, GROWING held.
         Some(base) if !unsafe { regions.add(base, bytes) } => {
@@ -98,7 +107,35 @@ pub(super) fn for_layout(regions: &Regions, layout: Layout) -> bool {
         }
         return true;
     }
-    let grew = super::growth_map::grow_once(regions, layout);
+    // A run given back after a peak comes back before any new range.
+    let grew = match take_back(regions) {
+        Back::Bytes(_) => Ok(()),
+        Back::Short => Err(super::growth_map::Why::Kernel),
+        Back::Empty => super::growth_map::grow_once(regions, layout),
+    };
     GROWING.store(false, Ordering::Release);
     grew.map_err(|why| super::failed::say(regions, layout, why)).is_ok()
+}
+
+/// One parked run back in the heap (park.rs), counted as mapped again.
+fn take_back(regions: &Regions) -> Back {
+    let back = super::park::unpark(regions);
+    if let Back::Bytes(n) = back {
+        MAPPED.fetch_add(n, Ordering::Relaxed);
+        super::stats::grew(n);
+    }
+    back
+}
+
+/// Give whole free pages back past what the heap keeps (park.rs), unless a
+/// growth runs now; the bytes given.
+pub(super) fn trim(regions: &Regions) -> usize {
+    if GROWING.swap(true, Ordering::Acquire) {
+        return 0;
+    }
+    let given = super::park::park(regions);
+    MAPPED.fetch_sub(given, Ordering::Relaxed);
+    super::stats::gave_back(given);
+    GROWING.store(false, Ordering::Release);
+    given
 }

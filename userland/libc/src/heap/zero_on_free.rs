@@ -80,6 +80,11 @@ unsafe impl GlobalAlloc for ZeroOnFree {
         }
         // SAFETY: forwarded after the block was cleared in place, a small one kept.
         unsafe { self.small.free(&self.inner, block, layout) }
+        // A large block freed may end a peak: whole free pages past what
+        // the heap keeps go back to the kernel (park.rs).
+        if layout.size() >= super::park::RUN {
+            super::growth::trim(&self.inner);
+        }
     }
 }
 
