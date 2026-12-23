@@ -16,7 +16,8 @@
 
 //! Which block writes touch the tools partition (adr/0024), pure, so
 //! `kernel_proofs` holds it. The kernel refuses every write that touches
-//! it: no installer path writes the region yet, so none is let through.
+//! it, from every caller: the installers write the disk they install
+//! through the driver service, never here (adr/0024, copy).
 //! The sectors are the 512-byte sectors of `write`. A disk whose GPT names
 //! no tools partition, or more than one (gpt/tools.rs), has no extent and
 //! so no guard: nothing is served from such a disk, so a write to it
