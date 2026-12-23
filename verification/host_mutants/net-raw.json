@@ -1,0 +1,162 @@
+[
+ {
+  "name": "net-raw-ring-head",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "    pub fn head(&self) -> u64 {\n        self.next",
+  "new": "    pub fn head(&self) -> u64 {\n        0",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-stale-slot",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "        slot.clear();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-oldest",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "self.next.saturating_sub(FRAMES as u64)",
+  "new": "self.next.saturating_sub(FRAMES as u64 + 1)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-missed-none",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "let missed = oldest.saturating_sub(*cursor);",
+  "new": "let missed = 0;",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-no-skip",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "*cursor = (*cursor).max(oldest);",
+  "new": "*cursor = *cursor;",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-past-head",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "if *cursor >= self.next {",
+  "new": "if *cursor > self.next {",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-ring-no-advance",
+  "file": "userland/capsule_net_raw/src/ring.rs",
+  "old": "        *cursor += 1;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-handle-gen",
+  "file": "userland/capsule_net_raw/src/clients/mod.rs",
+  "old": "(generation << 8) | slot as u32",
+  "new": "slot as u32",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-open-gen-wrap",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "(self.generation % 0x00FF_FFFF) + 1",
+  "new": "self.generation.wrapping_add(1)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-open-gen-same",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "        self.generation = (self.generation % 0x00FF_FFFF) + 1;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-open-last",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "cursor, last_ms: now, bucket }",
+  "new": "cursor, last_ms: 0, bucket }",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-slot-any-pid",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "(c.pid == pid && handle(slot, self.opened[slot]) == h)",
+  "new": "(handle(slot, self.opened[slot]) == h)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-slot-any-gen",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "(c.pid == pid && handle(slot, self.opened[slot]) == h)",
+  "new": "(c.pid == pid)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-get-no-touch",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "        c.last_ms = now;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-close-kept",
+  "file": "userland/capsule_net_raw/src/clients/handles.rs",
+  "old": "        self.slots[slot] = None;\n        self.opened[slot] = 0;\n        true",
+  "new": "        self.opened[slot] = 0;\n        true",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-expire-dead-kept",
+  "file": "userland/capsule_net_raw/src/clients/lease.rs",
+  "old": "!alive(c.pid) || now.saturating_sub",
+  "new": "now.saturating_sub",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-expire-idle-kept",
+  "file": "userland/capsule_net_raw/src/clients/lease.rs",
+  "old": "!alive(c.pid) || now.saturating_sub(c.last_ms) >= LEASE_MS",
+  "new": "!alive(c.pid)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-expire-lease-past",
+  "file": "userland/capsule_net_raw/src/clients/lease.rs",
+  "old": ">= LEASE_MS)",
+  "new": "> LEASE_MS)",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-expire-silent",
+  "file": "userland/capsule_net_raw/src/clients/lease.rs",
+  "old": "                any = true;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ },
+ {
+  "name": "net-raw-capturing-all",
+  "file": "userland/capsule_net_raw/src/clients/lease.rs",
+  "old": ".flatten().filter(|c| c.capture)",
+  "new": ".flatten()",
+  "test": "",
+  "crate": "userland/net_raw_proofs"
+ }
+]
