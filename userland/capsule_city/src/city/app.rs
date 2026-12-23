@@ -68,6 +68,8 @@ pub struct CityApp {
     pub(super) deco: u64,
     pub(super) still: bool,
     pub(super) motion_said: Option<bool>,
+    /// The close that found the save refused, so the next close closes.
+    pub(super) close_refused: bool,
 }
 
 pub fn new_id() -> [u8; 16] {
@@ -101,6 +103,7 @@ impl CityApp {
             deco: 0,
             still: false,
             motion_said: None,
+            close_refused: false,
         };
         app.hud.look = app.look.name();
         match super::frametime::recorded() {

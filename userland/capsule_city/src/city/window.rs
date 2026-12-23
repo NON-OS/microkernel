@@ -69,6 +69,24 @@ impl App for CityApp {
         super::act::on_key(self, event.code)
     }
 
+    /// What was played since the last save is saved as the window closes.
+    /// A save the file service refuses keeps the window open and says why
+    /// (Fault::Save); closing again is the person's answer, and closes.
+    fn close_requested(&mut self) -> bool {
+        if self.close_refused {
+            return true;
+        }
+        let now = self.clock.now();
+        match self.store.closing(self.log.bytes(), now) {
+            Ok(()) => true,
+            Err(why) => {
+                self.hud.faults.raise(now, super::fault::Fault::Save(why));
+                self.close_refused = true;
+                false
+            }
+        }
+    }
+
     fn paint(&mut self, fb: &mut PaintBuffer) {
         let start = super::frametime::begin();
         super::paint::paint(self, fb);

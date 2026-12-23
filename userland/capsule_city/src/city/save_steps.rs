@@ -36,6 +36,19 @@ pub trait Files {
     fn persist(&mut self, path: &[u8]) -> Result<(), &'static str>;
 }
 
+/// Whether a log of `len` bytes is due to be saved, the last save having
+/// held `saved_len` bytes at `saved_at`: on the tick when it has grown and
+/// `every` has passed; as the window closes (`closing`) whenever it has
+/// grown, so closing the City loses nothing of what was played.
+pub fn due(
+    len: usize,
+    saved_len: usize,
+    (saved_at, now, every): (u64, u64, u64),
+    closing: bool,
+) -> bool {
+    len != saved_len && (closing || now >= saved_at.saturating_add(every))
+}
+
 /// What follows the name of a save being written.
 pub const PART: &[u8] = b".part";
 
