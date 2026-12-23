@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An NVM Flush issued on the I/O queue.
+
 use super::queue::IoQueue;
 use crate::admin::Submission;
 use crate::error::NvmeResult;

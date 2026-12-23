@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The memory of the I/O queue pair allocated: its rings, PRP list and data
+//! buffer.
+
 use super::constants::{CQ_BYTES, DATA_BYTES, IO_ENTRIES, PRP_LIST_BYTES, SQ_BYTES};
 use super::doorbell::{cq_head_doorbell, sq_tail_doorbell};
 use super::geometry::NamespaceGeometry;

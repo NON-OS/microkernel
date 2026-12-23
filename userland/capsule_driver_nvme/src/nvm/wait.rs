@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wait for one I/O command within the time the request in progress
+//! allows.
+
 use super::answer_by::wait_budget;
 use super::park::{parked, Park};
 use super::queue::IoQueue;

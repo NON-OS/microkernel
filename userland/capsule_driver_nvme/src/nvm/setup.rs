@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Queue pair 1 built for the namespace geometry, refused before anything is
+//! sent when CAP.MQES is too small.
+
 use super::constants::{IO_ENTRIES, IO_QID};
 use super::geometry::NamespaceGeometry;
 use super::queue::IoQueue;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The controller, its queues and its host memory buffer as a request is
+//! served on them.
+
 use super::plan::Stuck;
 use super::rebuild::rebuild;
 use crate::admin::AdminQueue;

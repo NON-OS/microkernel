@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The id and size of the I/O queue pair and its buffers.
+
 pub(crate) const IO_QID: u16 = 1;
 pub(super) const IO_ENTRIES: u16 = 8;
 pub(super) const SQ_BYTES: u64 = 4096;

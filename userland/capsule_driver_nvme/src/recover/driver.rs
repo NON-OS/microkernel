@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One read, write or flush on the I/O queue, with the controller reset and
+//! the queues rebuilt when the command stalls.
+
 use super::request::io_request;
 use super::stalled::Serving;
 use crate::error::NvmeResult;

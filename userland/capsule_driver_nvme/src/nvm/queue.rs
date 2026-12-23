@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O queue pair: its rings, cursors, buffers and the namespace it
+//! serves.
+
 use super::park::Park;
 use super::served::SERVED;
 use crate::admin::CqCursor;

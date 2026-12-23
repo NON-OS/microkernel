@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PRP entries of a transfer: the first page, then the rest in the one
+//! list page.
+
 use super::constants::{DATA_BYTES, PAGE, PRP_LIST_BYTES};
 use super::queue::IoQueue;
 
