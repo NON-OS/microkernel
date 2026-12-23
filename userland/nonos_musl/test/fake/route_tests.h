@@ -25,7 +25,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	priority_fixed(void), chroot_refused(void),
 	ppid_named(void), ppid_after_start(void), ppid_zero_parent(void), ppid_refusals(void),
 	pipe_signal_ends_read(void), pipe_signal_ends_write(void),
-	poll_signal_ends_wait(void), pipe_signal_ends_child_read(void),
+	poll_signal_ends_wait(void), pipe_signal_ends_child_read(void), sig_wait_counts_wakes(void), sig_wait_deadline(void),
 	map_whole_copies(void), map_whole_refusals(void), map_whole_short(void), map_whole_errors(void),
 	zone_pack_found(void), zone_pack_missing(void), zone_pack_lies(void), zone_pack_short(void), zone_pack_closed(void),
 	tzif_sound_passes(void), tzif_bounds(void), tzif_rules(void), tzif_through_map_file(void);
@@ -57,6 +57,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "ppid_zero_parent", ppid_zero_parent }, { "ppid_refusals", ppid_refusals }, \
 	{ "pipe_signal_ends_read", pipe_signal_ends_read }, { "pipe_signal_ends_write", pipe_signal_ends_write }, \
 	{ "poll_signal_ends_wait", poll_signal_ends_wait }, { "pipe_signal_ends_child_read", pipe_signal_ends_child_read }, \
+	{ "sig_wait_counts_wakes", sig_wait_counts_wakes }, { "sig_wait_deadline", sig_wait_deadline }, \
 	{ "map_whole_copies", map_whole_copies }, { "map_whole_refusals", map_whole_refusals }, \
 	{ "map_whole_short", map_whole_short }, { "zone_pack_found", zone_pack_found }, \
 	{ "zone_pack_missing", zone_pack_missing }, { "zone_pack_lies", zone_pack_lies }, \

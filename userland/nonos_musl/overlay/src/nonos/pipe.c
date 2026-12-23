@@ -79,7 +79,7 @@ hidden void __nonos_pipe_drop(struct nonos_pipe *p, int reader)
 	if (reader) p->readers--;
 	else if (!--p->writers && p->to_child)
 		__nonos_trap(MK_PROC_INPUT, p->to_child, 0, 0, 0, 0, 0);   /* the child's stdin ends */
-	pthread_cond_broadcast(&p->moved);
+	__nonos_cond_wake(&p->moved);
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
 }
@@ -204,7 +204,7 @@ hidden void __nonos_pipe_to_child(struct nonos_pipe *p, uint32_t pid)
 		to_child_put(p, 0, tmp, k);
 	}
 	if (!p->writers) __nonos_trap(MK_PROC_INPUT, pid, 0, 0, 0, 0, 0);
-	pthread_cond_broadcast(&p->moved);
+	__nonos_cond_wake(&p->moved);
 	pthread_mutex_unlock(&p->m);
 }
 
@@ -232,7 +232,7 @@ hidden long __nonos_pipe_get(struct nonos_pipe *p, int nonblock, void *buf, size
 	if (r <= 0) { pthread_mutex_unlock(&p->m); return r; }
 	size_t n = want < p->len ? want : p->len;
 	take(p, buf, n);
-	pthread_cond_broadcast(&p->moved);
+	__nonos_cond_wake(&p->moved);
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
 	return n;
@@ -265,7 +265,7 @@ hidden long __nonos_pipe_put(struct nonos_pipe *p, int nonblock, const void *buf
 		size_t k = n - done < room ? n - done : room;
 		put(p, from + done, k);
 		done += k;
-		pthread_cond_broadcast(&p->moved);
+		__nonos_cond_wake(&p->moved);
 	}
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
@@ -287,7 +287,7 @@ hidden long __nonos_pipe_put_msg(struct nonos_pipe *p, int nonblock, const void 
 	}
 	put(p, (const unsigned char *)&len, sizeof len);
 	put(p, buf, n);
-	pthread_cond_broadcast(&p->moved);
+	__nonos_cond_wake(&p->moved);
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
 	return n;
@@ -307,7 +307,7 @@ hidden long __nonos_pipe_get_msg(struct nonos_pipe *p, int nonblock, void *buf, 
 	take(p, buf, n);
 	take(p, 0, len - n);
 	if (whole) *whole = len;
-	pthread_cond_broadcast(&p->moved);
+	__nonos_cond_wake(&p->moved);
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
 	return n;
@@ -406,7 +406,7 @@ hidden long __nonos_pipe_size(struct nonos_pipe *p, long want)
 		} else {
 			p->cap = size;
 			rc = size;
-			pthread_cond_broadcast(&p->moved);
+			__nonos_cond_wake(&p->moved);
 		}
 	}
 	pthread_mutex_unlock(&p->m);
