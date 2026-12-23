@@ -31,12 +31,20 @@ mod fixed_tables;
 mod gpt_damage;
 #[path = "../common/gpt_sweep/mod.rs"]
 mod gpt_sweep;
+#[path = "../common/install_run.rs"]
+mod install_run;
+#[path = "../common/install_target.rs"]
+mod install_target;
 #[path = "../common/kernel_gpt/mod.rs"]
 mod kernel_gpt;
 #[path = "../common/mem_disk.rs"]
 mod mem_disk;
 #[path = "../common/tools_install.rs"]
 mod tools_install;
+#[path = "../common/tools_started.rs"]
+mod tools_started;
+#[path = "../common/tools_stick.rs"]
+mod tools_stick;
 #[path = "../common/written.rs"]
 mod written;
 

@@ -20,6 +20,7 @@
 
 use crate::fat32::WriteVolumeError;
 use crate::sink::SinkError;
+use crate::tools::ToolsError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WriteError {
@@ -37,6 +38,16 @@ pub enum WriteError {
     Mismatch {
         lba: u64,
     },
+    /// The copy of the tools partition stopped; the table is not written.
+    Tools(ToolsError),
+    /// A plan with a tools partition reached its store with the copy
+    /// neither landed nor dropped, or was started without its copy.
+    ToolsUndecided,
+    /// The disk under the install is not the one chosen: the sectors read
+    /// back before a write are not what was scanned or written there.
+    TargetChanged,
+    /// The disk chosen is now the one this boot runs from.
+    TargetKept,
 }
 
 impl From<WriteVolumeError> for WriteError {

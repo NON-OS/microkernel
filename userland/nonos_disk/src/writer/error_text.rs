@@ -42,6 +42,12 @@ impl fmt::Display for WriteError {
             WriteError::Mismatch { lba } => {
                 write!(f, "sector {lba} read back different from what was written")
             }
+            WriteError::Tools(e) => write!(f, "the toolchain copy stopped: {e}"),
+            WriteError::ToolsUndecided => {
+                f.write_str("the toolchain partition was neither copied nor left out")
+            }
+            WriteError::TargetChanged => f.write_str("the disk is no longer the one chosen"),
+            WriteError::TargetKept => f.write_str("the disk chosen is the one this boot runs from"),
         }
     }
 }

@@ -20,11 +20,13 @@
 //!    before 4 leaves nothing the kernel reads as NONOS. One that stops
 //!    after the first job alone leaves the old backup table, which firmware
 //!    restores; one that stops later and before 6 leaves no table, old or
-//!    new;
+//!    new. Sector 0 takes the marker of this install (`marker.rs`);
 //! 2. the ESP's volume, every byte;
 //! 3. the list of the tools partition, the data volume's header ring and
 //!    the key header, zeroed;
-//! 4. the store, its header sector last;
+//! 4. the store, its header sector last: a tools partition is copied or
+//!    dropped before it (`tools.rs`), so no copy runs on a disk a kernel
+//!    would take by its store;
 //! 5. the disk plan;
 //! 6. the partition table, backup first, primary header last.
 //!
@@ -36,11 +38,12 @@ use alloc::vec::Vec;
 use nonos_disk_map::{PLAN_LBA, STORE_BASE_LBA};
 
 use super::job::Job;
+use super::marker::marker;
 use super::plan::Plan;
 use super::queue_esp::esp_jobs;
 use super::queue_keep::keep_queue;
-use super::queue_state::state_jobs;
-use crate::gpt::table;
+use super::queue_state::{state_jobs, tail_jobs};
+use crate::sink::SECTOR_SIZE;
 
 pub struct Queue<'a> {
     pub jobs: Vec<Job<'a>>,
@@ -48,6 +51,10 @@ pub struct Queue<'a> {
     pub kept_from: usize,
     /// The first job of the partition table.
     pub table_from: usize,
+    /// The first job held while a tools partition is copied: the store.
+    pub tail_from: usize,
+    /// The job that zeroes the list of the tools partition.
+    pub list_job: Option<usize>,
 }
 
 pub fn queue<'a>(plan: &Plan<'a>) -> Queue<'a> {
@@ -55,18 +62,17 @@ pub fn queue<'a>(plan: &Plan<'a>) -> Queue<'a> {
         return keep_queue(plan);
     }
     let layout = &plan.layout;
-    let mut jobs = Vec::new();
-    for (lba, sectors) in
-        [(0, 2), (layout.backup_header_lba, 1), (STORE_BASE_LBA, 1), (PLAN_LBA, 1)]
-    {
-        jobs.push(Job::owned(lba, alloc::vec![0u8; sectors * crate::sink::SECTOR_SIZE]));
+    let mut head = alloc::vec![0u8; 2 * SECTOR_SIZE];
+    head[..SECTOR_SIZE].copy_from_slice(&marker(&plan.ids));
+    let mut jobs = alloc::vec![Job::owned(0, head)];
+    for lba in [layout.backup_header_lba, STORE_BASE_LBA, PLAN_LBA] {
+        jobs.push(Job::owned(lba, alloc::vec![0u8; SECTOR_SIZE]));
     }
     let kept_from = jobs.len();
     esp_jobs(plan, &mut jobs);
+    let list_job = layout.tools.map(|_| jobs.len());
     state_jobs(plan, &mut jobs);
-    let table_from = jobs.len();
-    for (lba, bytes) in table(layout, plan.ids.disk, &plan.ids.partitions) {
-        jobs.push(Job::shared(lba, bytes));
-    }
-    Queue { jobs, kept_from, table_from }
+    let tail_from = jobs.len();
+    let table_from = tail_jobs(plan, &mut jobs);
+    Queue { jobs, kept_from, table_from, tail_from, list_job }
 }

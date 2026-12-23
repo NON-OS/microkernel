@@ -52,6 +52,7 @@ mod fat32;
 mod gpt;
 mod guid;
 mod image;
+mod install;
 mod keep;
 mod layout;
 mod plan_sector;
@@ -72,6 +73,10 @@ pub use fat32::{Geometry, Node, PlanError, WriteVolumeError};
 pub use gpt::written_by_nonos;
 pub use guid::Guid;
 pub use image::{NonosImage, STARTUP_NSH};
+pub use install::{
+    fingerprint, plan_install, Install, InstallProgress, InstallTarget, NoTools, Planned,
+    Toolchains,
+};
 pub use keep::{names_a_volume, read_installed, DiskAnswers, Installed, Keep, NotKept};
 pub use layout::{
     Extent, Layout, Region, DATA_MIN_SECTORS, ESP_SECTORS, MIN_DISK_SECTORS, TOOLS_SECTORS,

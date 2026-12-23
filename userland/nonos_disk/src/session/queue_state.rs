@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The sectors the kernel reads at boot: the list of the tools partition,
-//! the data volume's header ring and the key header zeroed, the store, and
-//! the disk plan. An update writes the store alone (`queue_keep`).
+//! the data volume's header ring and the key header zeroed; then the tail,
+//! held back while a tools partition is copied: the store, whose header a
+//! kernel takes a disk by, the disk plan and the table. An update writes
+//! the store alone (`queue_keep`).
 
 use alloc::rc::Rc;
 use alloc::vec::Vec;
@@ -26,6 +28,7 @@ use nonos_toolchain_bundle::LIST_LEN;
 
 use super::job::Job;
 use super::plan::Plan;
+use crate::gpt::table;
 use crate::plan_sector::plan_sector;
 use crate::sink::SECTOR_SIZE;
 
@@ -49,8 +52,18 @@ pub fn state_jobs<'a>(plan: &Plan<'a>, jobs: &mut Vec<Job<'a>>) {
      * first boot that opens the volume writes the real header, then formats.
      */
     jobs.push(Job::part(KEY_LBA, zeros, 0..SECTOR_SIZE));
+}
+
+/// The store, the disk plan, then the table; answers the index of the
+/// first job of the table.
+pub fn tail_jobs<'a>(plan: &Plan<'a>, jobs: &mut Vec<Job<'a>>) -> usize {
     store_jobs(plan, jobs);
     jobs.push(Job::owned(PLAN_LBA, plan_sector(&plan.layout.data)));
+    let table_from = jobs.len();
+    for (lba, bytes) in table(&plan.layout, plan.ids.disk, &plan.ids.partitions) {
+        jobs.push(Job::shared(lba, bytes));
+    }
+    table_from
 }
 
 pub fn store_jobs<'a>(plan: &Plan<'a>, jobs: &mut Vec<Job<'a>>) {

@@ -22,6 +22,7 @@ use core::fmt;
 
 use nonos_toolchain_bundle::{BundleError, RegionError};
 
+use crate::describe::size_text;
 use crate::sink::SinkError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,7 +68,8 @@ impl fmt::Display for ToolsError {
             ToolsError::Bundle(i, e) => write!(f, "toolchain {i} refused: {e}"),
             ToolsError::Region(e) => write!(f, "the toolchain list: {e}"),
             ToolsError::TooLarge { needed, have } => {
-                write!(f, "the toolchains need {needed} bytes; the partition has {have}")
+                let over = size_text(needed.saturating_sub(*have));
+                write!(f, "the toolchains are {over} over the {} partition", size_text(*have))
             }
             ToolsError::Read(i, e) => write!(f, "toolchain {i} could not be read ({e})"),
             ToolsError::Root(i) => write!(f, "toolchain {i} did not hash to its root"),

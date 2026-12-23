@@ -24,6 +24,10 @@ mod crc;
 mod entropy;
 #[path = "common/files.rs"]
 mod files;
+#[path = "common/install_run.rs"]
+mod install_run;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
 #[path = "common/table_edit.rs"]
@@ -32,6 +36,10 @@ mod table_edit;
 mod tools_install;
 #[path = "common/tools_keep.rs"]
 mod tools_keep;
+#[path = "common/tools_started.rs"]
+mod tools_started;
+#[path = "common/tools_stick.rs"]
+mod tools_stick;
 
 use nonos_disk::{removal, remove, BlockSink, RemoveError, MIN_DISK_SECTORS, TOOLS_SECTORS};
 use table_edit::{edit, shift};

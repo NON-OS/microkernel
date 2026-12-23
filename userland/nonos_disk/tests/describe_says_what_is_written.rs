@@ -72,7 +72,8 @@ fn the_rows_say_what_the_plan_writes() {
 
 #[test]
 fn a_plan_with_tools_says_so() {
-    let carried = gather(&mut FakeVfs::default());
+    let mut carried = gather(&mut FakeVfs::default());
+    (carried.left_out, carried.skipped) = (2, 3);
     let f = files::files();
     let image = files::image(&f);
     let total = MIN_DISK_SECTORS + TOOLS_SECTORS;
@@ -81,7 +82,11 @@ fn a_plan_with_tools_says_so() {
     let rows: Vec<(&str, String)> =
         describe(&plan, &carried).into_iter().map(|r| (r.label, r.value)).collect();
     let first = plan.layout.esp.first - TOOLS_SECTORS;
-    let tools = ("toolchains", format!("6.4 GB at LBA {first}, list cleared"));
+    let copied = "copied if allowed again";
+    let tools = ("toolchains", format!("6.4 GB at LBA {first}, {copied}"));
     assert_eq!(rows[1], ("table", "GPT, 5 partitions, backup copy at the end".to_string()));
     assert_eq!(rows.get(rows.len() - 2), Some(&tools));
+    assert_eq!(rows.len(), 9, "the most the confirm screen of the window holds");
+    let both = "2 programs over the 100.7 MB store limit, 3 not whole";
+    assert_eq!(rows[4], ("left out", both.to_string()), "one row for both");
 }

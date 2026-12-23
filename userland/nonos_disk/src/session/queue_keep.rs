@@ -68,5 +68,5 @@ pub fn keep_queue<'a>(plan: &Plan<'a>) -> Queue<'a> {
      */
     let table_from = jobs.len();
     jobs.push(boot);
-    Queue { jobs, kept_from, table_from }
+    Queue { jobs, kept_from, table_from, tail_from: table_from, list_job: None }
 }

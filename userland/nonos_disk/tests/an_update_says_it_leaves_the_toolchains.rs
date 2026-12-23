@@ -23,6 +23,10 @@ mod entropy;
 mod fake_vfs;
 #[path = "common/files.rs"]
 mod files;
+#[path = "common/install_run.rs"]
+mod install_run;
+#[path = "common/install_target.rs"]
+mod install_target;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
@@ -31,6 +35,10 @@ mod mem_disk;
 mod tools_install;
 #[path = "common/tools_keep.rs"]
 mod tools_keep;
+#[path = "common/tools_started.rs"]
+mod tools_started;
+#[path = "common/tools_stick.rs"]
+mod tools_stick;
 
 use nonos_disk::{describe_keep, gather, Installed, Plan, StoreImage};
 use nonos_disk::{MIN_DISK_SECTORS, TOOLS_SECTORS};

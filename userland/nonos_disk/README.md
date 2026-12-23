@@ -32,6 +32,7 @@ smaller than `MIN_DISK_SECTORS` is refused.
 | `carry` | `gather`: what an install carries from the running system into the new store: first-boot setup answers and the signed programs under `/capsules/` and `/linux/` |
 | `plan_sector` | the disk plan naming the data volume; the key header is cleared so the first boot keys the volume with the TPM, and the header ring of the volume is zeroed so that boot formats it |
 | `session`, `writer` | `install` and `verify`: write every run, read it back, and report a `Receipt`; `update` writes the ESP and the store alone over an installed disk |
+| `install` | `plan_install` and `Install`, what both installers drive: the tools gate at the plan and at the copy, the copy of the tools partition before the store and the table, and the disk checked before every write (adr/0024) |
 | `keep` | `read_installed`: whether an update keeps the data of an installed disk, from its table, plan and key header; `DiskAnswers`: setup answers out of the store of that disk |
 | `boot_media` | `is_boot_media`: whether a disk is the medium this machine booted from, by its ESP GUID, an MBR signature, or the loader file |
 | `describe` | the rows the installer shows for what will be written, or kept and written |
@@ -43,7 +44,7 @@ the disk the tests read is the disk that gets written.
 
 ## Tests
 
-`tests/` holds 98 `#[test]` functions on 2026-12-21, one property per file: the GPT is valid
+`tests/` holds 174 `#[test]` functions on 2026-12-23, one property per file: the GPT is valid
 for firmware, the ESP reads back by the FAT specification and through
 `mtools`, every write is whole sectors, the layout fits every disk size, the
 kernel takes what is written, vfs loads the store, verify catches corruption,
@@ -53,7 +54,10 @@ leaves, and show it writes nothing outside the ESP and the store, can be
 stopped and run again, and carries the answers of the disk. The `a_removal_*`
 files show a removal clears only its runs and leaves a disk that installs
 again, refuses a Windows, blank, shared or damaged disk unwritten, and can be
-stopped at any write and run again. Run `cargo test` in this directory.
+stopped at any write and run again. The installs with a tools partition
+copy it before the store and the table, go on without it on any refusal,
+end before the table on a failed copy, and write nothing to a disk swapped
+in at any write. Run `cargo test` in this directory.
 
 See [storage](../../docs/drivers/storage/README.md) and
 [installer](../../docs/install/install-to-disk.md).

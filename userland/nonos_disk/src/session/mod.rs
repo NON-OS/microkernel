@@ -26,6 +26,7 @@
 mod finish;
 mod ids;
 mod job;
+mod marker;
 mod plan;
 mod plan_keep;
 mod progress;
@@ -36,6 +37,9 @@ mod queue_state;
 mod runs;
 mod start;
 mod step;
+mod tools;
+#[cfg(test)]
+mod tools_tests;
 mod verify;
 
 pub use ids::{Ids, ENTROPY_BYTES};

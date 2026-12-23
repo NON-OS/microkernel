@@ -45,7 +45,9 @@ pub fn describe(plan: &Plan<'_>, carried: &Carried) -> Vec<Row> {
         format!("{} at LBA {}, formatted on first boot", size_text(l.data.bytes()), l.data.first),
     );
     if let Some(t) = l.tools {
-        row("toolchains", format!("{} at LBA {}, list cleared", size_text(t.bytes()), t.first));
+        let size = size_text(t.bytes());
+        let copied = "copied if allowed again";
+        row("toolchains", format!("{size} at LBA {}, {copied}", t.first));
     }
     row("boot", boot_text(plan));
     rows
