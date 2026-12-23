@@ -257,7 +257,7 @@ def arch.x86_64.acpi.aml.scan.find_name_value
   arch.x86_64.acpi.aml.scan.find_name_value_loop body target 0#usize 0#usize
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::gpio_enumerate::uid::parse_decimal_string]: loop body 0:
-    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 42:4-53:1 -/
+    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 44:4-55:1 -/
 @[rust_loop_body]
 def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string_loop.body
   (iter : core.slice.iter.Iter Std.U8) (value : Std.U32) (digits : Std.Usize) :
@@ -303,7 +303,7 @@ def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string_loop.body
       else ok (done none)
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::gpio_enumerate::uid::parse_decimal_string]: loop 0:
-    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 42:4-53:1 -/
+    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 44:4-55:1 -/
 @[rust_loop]
 def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string_loop
   (iter : core.slice.iter.Iter Std.U8) (value : Std.U32) (digits : Std.Usize) :
@@ -316,7 +316,7 @@ def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string_loop
     (iter, value, digits)
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::gpio_enumerate::uid::parse_decimal_string]:
-    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 39:0-53:1 -/
+    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 41:0-55:1 -/
 def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string
   (bytes : Slice Std.U8) : Result (Option Std.U32) := do
   let iter ←
@@ -326,7 +326,7 @@ def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_decimal_string
     0#usize
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::gpio_enumerate::uid::parse_uid]:
-    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 23:0-35:1 -/
+    Source: 'src/arch/x86_64/acpi/aml/gpio_enumerate/../../../../../../../../../../src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs', lines 25:0-37:1 -/
 def arch.x86_64.acpi.aml.gpio_enumerate.uid.parse_uid
   (body : Slice Std.U8) : Result (Option Std.U32) := do
   let o ←
