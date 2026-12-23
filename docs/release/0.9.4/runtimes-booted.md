@@ -36,7 +36,7 @@ This is a measurement, not a gate: no row of
 | Erlang, `erlang-test` | total 4250, pass 2178, fail 57, skip 2015 | pass 2197, fail 37, skip 2016 ([`erlang-test.expected`](../../../userland/nonos_erlang/test/erlang-test.expected)) | the first booted run; most failures in `tar_SUITE` 12, `filelib_SUITE` 11, `y2k_SUITE` 7, `nif_SUITE` 5 |
 | Ruby, `ruby-test` | to case 149: pass 97, fail 26, crash 20, skip 6 | total 1716, pass 1532, fail 46, skip 138, written on 2026-12-20 ([`ruby-test.expected`](../../../userland/nonos_ruby/test/ruby-test.expected)) | no `SUMMARY`; see Limits |
 | Zig, `zig-std` | cases 0 to 314: all pass but the two that hung | total 3406, pass 3374, skip 32 ([`capsule_zig_std`](../../../userland/capsule_zig_std/README.md)) | hung at `Thread.test.setName,_getName` (209) and `heap.SafeAllocator fuzz_multi_threaded` (314); the run from case 315 on is not finished |
-| PHP, `php-test` | does not start | total 7120, pass 6840, skip 280 ([`php-test.expected`](../../../userland/nonos_php/test/php-test.expected)) | `could not write the suite under /tmp/php-test: No space left on device`, at 8 GB and at 16 GB of memory |
+| PHP, `php-test` | does not start | total 7120, pass 6840, skip 280 ([`php-test.expected`](../../../userland/nonos_php/test/php-test.expected)) | `could not write the suite under /tmp/php-test: No space left on device`, at 8 GB and at 16 GB of memory; a later image runs every case, the same as Linux ([`nonos_php`](../../../userland/nonos_php/README.md#not-done-yet)) |
 
 ## A second image, 2026-12-15
 
