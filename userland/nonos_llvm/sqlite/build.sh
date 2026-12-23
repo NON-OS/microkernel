@@ -41,13 +41,13 @@ step() { # LOG COMMAND...: the command, its output in LOG, shown when it fails
 case "$MODE" in
 nonos)
 	MUSL="$(cd "${NONOS_MUSL:-$ROOT/target/nonos_musl}" && pwd)"
-	CC="$MUSL/nonos-cc"
-	[ -x "$CC" ] || fail "$CC missing: build userland/nonos_musl first"
+	XCC="$MUSL/nonos-cc"
+	[ -x "$XCC" ] || fail "$XCC missing: build userland/nonos_musl first"
 	CHOST=x86_64-unknown-linux-musl
 	CROSS=(--host="$CHOST") ;;
 host)
 	# Position independent: cc-test links them into a static PIE.
-	CC="${HOST_CC:-cc} -fPIE"
+	XCC="${HOST_CC:-cc} -fPIE"
 	CHOST=
 	CROSS=() ;;
 *) fail "$MODE: not nonos or host" ;;
@@ -66,18 +66,19 @@ SQL="$W/$(basename "$SQL_ZIP" .zip)"
 TCL="$W/$(basename "$TCL_TAR" -src.tar.gz)"
 ZL="$W/$(basename "$ZLIB_TAR" .tar.gz)"
 
-# The tclsh the generators of the SQLite build run in.
+# The tclsh the generators of the SQLite build run in, built by the cc of
+# this machine whatever CC the caller exports (stdenv of nix exports one).
 mkdir -p "$W/gen-tcl" && cp -R "$TCL/." "$W/gen-tcl/"
-(cd "$W/gen-tcl/unix" && step "$W/gen-tcl.log" ./configure --prefix="$W/gen" --disable-shared &&
+(cd "$W/gen-tcl/unix" && CC="${HOST_CC:-cc}" step "$W/gen-tcl.log" ./configure --prefix="$W/gen" --disable-shared &&
 	step "$W/gen-tcl-make.log" make -j"$JOBS" binaries libraries &&
 	step "$W/gen-tcl-install.log" make install-binaries install-libraries)
 
 # zlib and Tcl for the target. Cross built, Tcl cannot test strtoul and would
 # carry its own, which the one of the C library then meets at the link; the
 # packages bundled with it build shared libraries, so only its core is built.
-(cd "$ZL" && CC="$CC" CHOST="$CHOST" step "$W/zlib.log" ./configure --static --prefix="$OUT" &&
+(cd "$ZL" && CC="$XCC" CHOST="$CHOST" step "$W/zlib.log" ./configure --static --prefix="$OUT" &&
 	step "$W/zlib-make.log" make -j"$JOBS" libz.a && step "$W/zlib-install.log" make install)
-(cd "$TCL/unix" && tcl_cv_strtoul_unbroken=ok CC="$CC" step "$W/tcl.log" \
+(cd "$TCL/unix" && tcl_cv_strtoul_unbroken=ok CC="$XCC" step "$W/tcl.log" \
 	./configure "${CROSS[@]}" --prefix="$OUT" --disable-shared &&
 	step "$W/tcl-make.log" make -j"$JOBS" binaries libraries &&
 	step "$W/tcl-install.log" make install-binaries install-libraries install-headers)
@@ -85,7 +86,7 @@ mkdir -p "$W/gen-tcl" && cp -R "$TCL/." "$W/gen-tcl/"
 # testfixture, built here by SQLite's own makefile with that Tcl and zlib:
 # the generators run in the tclsh above, the Tcl it links is the target one,
 # and its compile line is what clang on the target runs again.
-mkdir -p "$W/sql" && (cd "$W/sql" && CC="$CC" step "$W/sql.log" \
+mkdir -p "$W/sql" && (cd "$W/sql" && CC="$XCC" step "$W/sql.log" \
 	"$SQL/configure" "${CROSS[@]}" --with-tcl="$OUT/lib" --with-tclsh="$W/gen/bin/tclsh8.6" --disable-shared &&
 	step "$W/sql-make.log" make -j"$JOBS" testfixture TCL_CONFIG_SH="$OUT/lib/tclConfig.sh" \
 	CFLAGS="-I$OUT/include" LDFLAGS.zlib="-L$OUT/lib -lz")
