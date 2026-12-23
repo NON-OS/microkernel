@@ -1737,10 +1737,10 @@ static long remove_dir(const char *path)
  * replaces it cannot make alone: a file this process has open, whose
  * handles a replace would close, is first moved to a hidden name
  * (take_name), and a directory holding only such hidden names is cleared
- * first (remove_dir); for those a reader between the steps finds no entry.
- * A store older than the one-step replace refuses a taken name (EEXIST),
- * and the name is then taken away first in the same way. What is open
- * under the old name, or under a directory renamed, follows it. */
+ * first (remove_dir); for those a reader between the steps finds no entry,
+ * as for a store older than the one-step replace, which refuses EEXIST. A
+ * link at either name is the link itself, as on Linux: a dangling one
+ * moves, one to a directory is replaced. What is open follows its name. */
 static long do_rename(int odir, const char *op, int ndir, const char *np)
 {
 	char a[NONOS_PATH_MAX + 1], b[NONOS_PATH_MAX + 1];
@@ -1751,11 +1751,11 @@ static long do_rename(int odir, const char *op, int ndir, const char *np)
 	if ((rc = __nonos_resolve(ndir, np, b))) return rc;
 	if (!strcmp(a, "/") || !strcmp(b, "/")) return -EBUSY;
 	pthread_rwlock_wrlock(&names_lock);
-	if ((rc = vfs_stat(a, &va))) goto out;
+	if (__nonos_is_link(a) ? (va.flags = 0) : (rc = vfs_stat(a, &va))) goto out;
 	if (!strcmp(a, b)) goto out;          /* the same name: nothing to do */
 	size_t al = strlen(a);
 	if (!strncmp(b, a, al) && b[al] == '/') { rc = -EINVAL; goto out; }   /* into itself */
-	rc = vfs_stat(b, &vb);
+	rc = __nonos_is_link(b) ? (vb.flags = 0) : vfs_stat(b, &vb);
 	int bdir = 0;
 	if (rc == 0) {
 		int adir = va.flags & 1;
@@ -1814,12 +1814,11 @@ static long do_truncate_path(const char *path, long size)
 static long do_unlinkat(int dirfd, const char *upath, int flags)
 {
 	char path[NONOS_PATH_MAX + 1];
-	struct kstat k;
 	struct vstat v;
 	long rc = __nonos_resolve(dirfd, upath, path);
 	if (rc) return rc;
 	if (flags & ~AT_REMOVEDIR) return -EINVAL;
-	if (!(flags & AT_REMOVEDIR) && __nonos_lstat_link(path, &k) && !vfs_stat(path, &v) && (v.flags & 1))
+	if (!(flags & AT_REMOVEDIR) && !__nonos_is_link(path) && !vfs_stat(path, &v) && (v.flags & 1))
 		return -EISDIR;
 	pthread_rwlock_wrlock(&names_lock);
 	rc = flags & AT_REMOVEDIR ? remove_dir(path) : take_name(path);
