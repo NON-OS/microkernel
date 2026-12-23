@@ -86,6 +86,19 @@ create and remove their own temporary files. It holds no device, graphics or key
   passes, Linux passes, both, and the tests that pass on Linux and not on NONOS); the lines after
   name each such test with its NONOS verdict. `--json` gives the whole comparison.
 
+## Failures Linux shares
+
+The tests stock musl fails on Linux under this runner fail on NONOS too, and none is a NONOS gap:
+
+- the runner answers `fork` and the `exec` family ENOSYS on both
+  (`userland/nonos_musl/test/runner_stubs.h`): `ipc_msg`, `ipc_sem`, `ipc_shm`, `daemon-failure`,
+  `execle-env`, `fflush-exit`, `pthread_exit-dtor` and `raise-race`, and `wordexp`, which musl
+  runs through `/bin/sh`;
+- the runner sets only the soft limit, so it can restore it after the case
+  (`userland/nonos_musl/test/runner_session.h`): `rlimit-open-files`;
+- musl itself: `regex-backref-oob` and `regexec-backref` (its regex engine), and the precision of
+  `expl`, `fmaf`, `fmal`, `powf` and `powl`.
+
 ## Not done yet
 
 - A test that hangs on the main thread of the process cannot be stopped by the runner: the kernel has
