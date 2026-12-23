@@ -1,14 +1,17 @@
 # uvc_proofs fuzz
 
-cargo-fuzz target for what a UVC camera sends the driver: its configuration descriptors, its
+cargo-fuzz targets for what a UVC camera sends the driver: its configuration descriptors, its
 answer to the probe control, and the payloads of its stream, read by
 [nonos_uvc](../../nonos_uvc/src/lib.rs#L42 "camera")
-([`Cargo.toml:17`](Cargo.toml#L17 "UVC descriptor walk")).
+([`Cargo.toml:17`](Cargo.toml#L17 "UVC descriptor walk")); and for the camera wire of
+capsule_driver_uvc, mounted by its path
+([`uvc_wire.rs:27`](fuzz_targets/uvc_wire.rs#L27 "capsule_driver_uvc")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
+| [`uvc_wire`](fuzz_targets/uvc_wire.rs#L43 "assert") | Any bytes as a request and as the status and data of a reply: a request is taken only with the magic and version of the wire and a payload length that fits in the bytes after the header, its body exactly that many bytes; a reply decodes back as the op and id it answers, its body the status and as much of the data as one chunk and its header carry. | nightly ([list](../../../fuzz/targets.json)) |
 | [`uvc_stream`](fuzz_targets/uvc_stream.rs#L58 "assert") | Any bytes as descriptors, a probe answer and payloads: the walk and the probe read never panic; a frame bound taken is within the heap cap and what the agreed frame size can hold; the assembler, held to that bound or 512 bytes, hands out no frame past it and never holds more than twice it. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -20,12 +23,13 @@ AddressSanitizer, and a crash input lands in `artifacts/<target>/`.
 ```
 cd userland/uvc_proofs/fuzz
 cargo +nightly-2026-01-16 fuzz run uvc_stream
+cargo +nightly-2026-01-16 fuzz run uvc_wire
 ```
 
-CI names the target in `fuzz/targets.json` as crate `userland/uvc_proofs` plus the target name;
+CI names each target in `fuzz/targets.json` as crate `userland/uvc_proofs` plus its target name;
 [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from the list. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
-runs it through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
+runs them through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
 
 ## Seeds and corpus
 
@@ -36,7 +40,9 @@ libFuzzer runs, can carry a frame past its bound
 
 ## Limits
 
-- Run for 180 s on 2026-12-21, about 14 million inputs, no failure. With the assembler let take
+- `uvc_stream` run for 180 s on 2026-12-21, about 14 million inputs, no failure. With the assembler let take
   64 bytes past its bound as a planted fault, the run failed within 180 s.
-- The capsule side (isochronous batches, the IPC wire, the capture gate) is not fuzzed here; the
+- `uvc_wire` run for 300 s on 2026-12-23, about 72 million inputs, no failure. With the body of a
+  request cut one byte short as a planted fault, it failed within 1 s.
+- The rest of the capsule side (isochronous batches, the capture gate) is not fuzzed here; the
   proof crate tests it against a modelled webcam.
