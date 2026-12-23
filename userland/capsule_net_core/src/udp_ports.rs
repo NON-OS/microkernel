@@ -65,6 +65,12 @@ pub fn take_ended(alive: impl Fn(u32) -> bool) -> Vec<SocketHandle> {
     TABLE.lock().take_ended(alive)
 }
 
+/// Take out every port, for the caller to unbind: the route is no longer
+/// Direct, and a port takes datagrams in from anyone only on Direct.
+pub fn take_all() -> Vec<SocketHandle> {
+    TABLE.lock().take_ended(|_| false)
+}
+
 /// Forget every bound port. A rebuilt stack has a new socket set: a handle
 /// from the old one names some other client socket in it, or a socket of
 /// the wrong kind, or none, and smoltcp panics on the last two.

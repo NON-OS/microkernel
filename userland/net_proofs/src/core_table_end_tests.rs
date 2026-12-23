@@ -60,3 +60,16 @@ fn an_ended_client_s_ports_are_taken_out_and_a_living_one_s_kept() {
     assert_eq!(t.get(B, 5353), Some(8), "the port of B stays bound");
     assert!(t.take_ended(|_| true).is_empty());
 }
+
+/// What `udp_ports::take_all` asks of the table once the route is not
+/// Direct: every port of every living client, and none left bound.
+#[test]
+fn every_port_is_taken_out_when_no_owner_counts() {
+    let mut t = Binds::new();
+    assert!(t.insert(A, 123, 7));
+    assert!(t.insert(B, 5353, 8));
+    let mut gone = t.take_ended(|_| false);
+    gone.sort_unstable();
+    assert_eq!(gone, vec![7, 8]);
+    assert!(!t.holds(123) && !t.holds(5353), "no port stays bound");
+}

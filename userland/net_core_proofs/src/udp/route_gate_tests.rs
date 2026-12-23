@@ -26,6 +26,8 @@ use super::route_gate::clear_send_allowed;
 const DISPATCH: &str =
     include_str!("../../../capsule_net_core/src/server/handlers/udp/dispatch.rs");
 const SEND: &str = include_str!("../../../capsule_net_core/src/server/handlers/udp/send.rs");
+const REAP: &str = include_str!("../../../capsule_net_core/src/server/reap.rs");
+const PORTS: &str = include_str!("../../../capsule_net_core/src/udp_ports.rs");
 
 fn c(stored: Option<u8>) -> crate::route_choice::Choice {
     crate::route_choice::choice(stored).choice
@@ -53,4 +55,28 @@ fn send_asks_the_gate_too() {
     let gate = SEND.find("if !clear_send_allowed(route()) {");
     let refusal = SEND.find("reply(sender_pid, MAGIC_NUDP, OP_SEND, E_REFUSED");
     assert!(matches!((gate, refusal), (Some(g), Some(r)) if g < r));
+}
+
+#[test]
+fn recv_is_refused_off_direct_before_its_handler() {
+    let gate = DISPATCH.find("OP_RECV if !clear_send_allowed(route()) => {");
+    let refusal = DISPATCH.find("reply(sender_pid, MAGIC_NUDP, OP_RECV, E_REFUSED");
+    let handler = DISPATCH.find("OP_RECV => recv::handle(");
+    assert!(matches!((gate, refusal, handler), (Some(g), Some(r), Some(h)) if g < r && r < h));
+}
+
+#[test]
+fn the_reap_unbinds_every_port_off_direct() {
+    let chosen = REAP.find("let chosen = route();");
+    let gate = REAP.find("if !clear_send_allowed(chosen) {");
+    let taken = REAP.find("ports.extend(udp_ports::take_all());");
+    let unbound = REAP.find("for sock_handle in ports {");
+    let removed = REAP.find("sockets.remove(sock_handle);");
+    assert!(matches!(
+        (chosen, gate, taken, unbound, removed),
+        (Some(c), Some(g), Some(t), Some(u), Some(r)) if c < g && g < t && t < u && u < r
+    ));
+    assert!(REAP.contains("use crate::server::handlers::udp::route_gate::clear_send_allowed;"));
+    // take_all leaves no port behind: no owner counts as alive.
+    assert!(PORTS.contains("TABLE.lock().take_ended(|_| false)"));
 }

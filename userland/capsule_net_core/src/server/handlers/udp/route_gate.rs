@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A UDP datagram leaves in the clear, so net.core sends one only on the
-//! Direct route, as net.ip and net.dns send and resolve only there, and
-//! binds a port, which takes datagrams in from anyone, only there too.
+//! Direct route, as its ICMP and DNS handlers send and resolve only there.
+//! A port takes datagrams in from anyone, so one is bound, read and kept
+//! only there too: off Direct a RECV is refused and the reap unbinds every
+//! port (`server/reap.rs`).
 
 use crate::route_choice::Choice;
 
