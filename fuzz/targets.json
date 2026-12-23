@@ -1453,6 +1453,10 @@
       "crate": "nonos-bootloader/boot_proofs",
       "target": "nxa_decode",
       "seed": true
+    },
+    {
+      "crate": "nonos-bootloader/boot_proofs",
+      "target": "setup_records"
     }
   ],
   "not_in_ci": [

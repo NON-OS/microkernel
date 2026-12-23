@@ -32,4 +32,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "setup_records"
+path = "fuzz_targets/setup_records.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
