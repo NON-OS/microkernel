@@ -31,7 +31,15 @@ through URL, and the cases with fork steps also run them:
 
 Nothing is sent to mainnet and no real key is used: the keys are anvil's
 published development keys, and the node is stopped at the end. Without
-anvil, a fork step reads `SKIP`.
+a node, a fork step reads `SKIP` with the reason.
+
+Every call either runner makes goes through `fork.py`, which refuses any
+URL but `http://127.0.0.1:PORT` before a socket opens. anvil is started
+only on a free port, given up as soon as it exits or after 60 seconds
+without an answer, and taken only once it answers chain 31337; a node
+that dies or garbles an answer fails the case it was in, and a fork step
+is cut after 30 minutes. `--dry-run` on either runner prints each step
+and starts nothing.
 
 What the host cannot show is said on each line after `image only:`: the
 keyring and shield capsules over IPC, the route to a node, the disk under
@@ -55,5 +63,16 @@ through the QMP socket, and asks whether the screen showed it. It writes
 one line per case to `DIR/results.txt`. Two nodes that disagree are not
 run there: the development image reaches one node.
 
+The results file is written whole after each case, so a cut run keeps
+the lines of the cases done; a guest whose monitor does not answer within
+ten seconds fails its case, and the relay survives a node that goes and
+comes back.
+
 `python3 -I tools/wallet_e2e/test_image.py` checks the relay, the
-screendump and that every case has its steps, without an image or anvil.
+screendump and that every case has its steps, and
+`python3 -I tools/wallet_e2e/test_fork.py` drives both runners on
+`fake_anvil.py` and a fake monitor: an anvil that will not start, a port
+already taken, another chain on the port, a node that never answers, dies
+in the middle or garbles, a hung guest, a run or a write cut half way,
+the dry runs, and URLs that are not the local fork. Neither needs an image
+or anvil.
