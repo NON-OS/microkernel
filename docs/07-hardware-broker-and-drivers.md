@@ -88,7 +88,7 @@ IRQ, DMA and port grants, and drops the claim last
 - With no IOMMU unit in service, a device reaches all of memory whatever the
   kernel does. Such a boot stops on a refusal card unless the build carries
   the posture (standard and server release images do; hardened and
-  air-gapped images do not) and the person picks "No DMA protection" in the
+  air-gapped images do not) and the person sets DMA protection off in the
   boot menu. The loader hands that choice, kept in its
   settings record, to the kernel as `DMA_CONSENT`; a running system cannot grant it. Then one storage controller and one display controller,
   neither behind an external-facing port, may run unconfined, and every

@@ -19,7 +19,7 @@
 //! Many machines leave the firmware VT-d or AMD-Vi switch off. With no
 //! remapping unit in service a device reaches all of memory whatever the
 //! kernel does. Such a boot stops on the refusal card, whatever its profile,
-//! naming the reason and the red "No DMA protection" entry of the boot menu
+//! naming the reason and the "DMA protection" setting of the boot menu
 //! (no_iommu_refusal.rs). That entry is the person consent: the loader keeps
 //! it in a boot-service-only firmware variable and hands it over as
 //! DMA_CONSENT, so nothing a running system does can grant it

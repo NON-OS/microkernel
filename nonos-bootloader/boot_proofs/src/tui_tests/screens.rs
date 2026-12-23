@@ -110,7 +110,7 @@ fn entries() -> Vec<Entry<'static>> {
             policy: None,
             danger: true,
             ..entry(
-                b"No DMA protection",
+                b"DMA protection",
                 b"Devices may read and write all memory. Only with no IOMMU. Enter switches it.",
             )
         },
@@ -223,7 +223,7 @@ const ROWS: [Row<'static>; 5] = [
         changed: false,
     },
     Row {
-        name: b"No DMA protection",
+        name: b"DMA protection",
         value: b"On",
         help: b"",
         lock: Some(b"This machine has an IOMMU"),

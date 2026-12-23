@@ -26,7 +26,7 @@ const AIR_GAPPED: &str = "air-gapped needs an IOMMU to confine device DMA; this 
 const HARDENED: &str = "hardened needs an IOMMU to confine device DMA; this machine has none";
 const AGENTPROOF: &str = "AgentProof needs an IOMMU to confine device DMA; this machine has none";
 const CONSENT: &str = "no IOMMU is confining device DMA, so devices would reach all memory; \
-turn on VT-d or AMD-Vi in the firmware, or choose the red No DMA protection entry of the boot menu";
+turn on VT-d or AMD-Vi in the firmware, or switch DMA protection off in the boot menu";
 
 /// The promise that stops the boot.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

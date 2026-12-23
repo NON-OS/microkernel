@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The No DMA protection line: "off" by default, "on" once the consent is
+//! The DMA protection line: "on" by default, "off" once the consent is
 //! set, and nothing else on the frame moves with it.
 
 use boot_screen_proofs::bootmenu::{opening, paint, write, Held, Shows};
@@ -36,8 +36,8 @@ fn dma(w: u32, h: u32, dma: bool) -> Shot {
 #[test]
 fn the_consent_changes_one_band_of_rows() {
     for (w, h) in MODES {
-        let (off, on) = (dma(w, h, false), dma(w, h, true));
-        save("menu_dma_on", &on);
+        let (on, off) = (dma(w, h, false), dma(w, h, true));
+        save("menu_dma_off", &off);
         let rows: Vec<u32> =
             (0..h).filter(|&y| (0..w).any(|x| off.at(x, y) != on.at(x, y))).collect();
         let (top, bottom) = (rows[0], rows[rows.len() - 1]);
@@ -64,9 +64,10 @@ fn only_the_thread_that_draws_copies_the_display() {
 fn the_lines_say_the_consent() {
     let line = |dma| {
         write(&machine(), Shows { setup: held(dma), ..opening() });
-        take().into_iter().find(|l| l.contains("No DMA protection")).expect("its line")
+        take().into_iter().find(|l| l.contains("DMA protection")).expect("its line")
     };
-    let (off, on) = (line(false), line(true));
-    assert!(off.to_lowercase().trim_end().ends_with("off"), "{off}");
-    assert_ne!(off, on);
+    let (kept, given) = (line(false), line(true));
+    assert!(kept.trim_end().ends_with(" on"), "{kept}");
+    assert!(given.trim_end().ends_with(" off"), "{given}");
+    assert!(!kept.contains("No DMA") && !given.contains("No DMA"));
 }

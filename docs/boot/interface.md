@@ -69,8 +69,8 @@ A missing serial port costs nothing, and a stuck one a bounded wait once ([`nono
 
 `cargo test` in `nonos-bootloader/boot_proofs` mounts the drawing from its source and holds:
 
-- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:408`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L408 "every_shot_is_the_golden_one"));
-- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:593`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L593 "nothing_is_lit_before_its_check_has_passed"));
+- the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:448`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L448 "every_shot_is_the_golden_one"));
+- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:633`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L633 "nothing_is_lit_before_its_check_has_passed"));
 - that text stays on the display, apart, and readable over the picture, for every refusal at nine sizes;
 - that damaged pictures decode to nothing; the fuzz target `nxa_decode` feeds it more.
 

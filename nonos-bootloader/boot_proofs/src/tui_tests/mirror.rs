@@ -109,7 +109,7 @@ pub(super) const ENTRIES: [Entry<'static>; 8] = [
         &BASE,
     ),
     Entry {
-        label: b"No DMA protection",
+        label: b"DMA protection",
         about: b"Devices may read and write all memory. Only with no IOMMU. Enter switches it.",
         spec: b"OFF: ONE DISK AND ONE DISPLAY \xB7 KEPT ON THIS MACHINE",
         kind: EntryKind::Toggle { on: false },

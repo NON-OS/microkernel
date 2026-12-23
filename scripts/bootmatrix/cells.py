@@ -25,8 +25,8 @@ from .cell import Cell
 from .device_table import DEVICE_CELLS
 
 
-# With no IOMMU in service a boot stops unless the No DMA protection consent
-# was given, and with it only one storage and one display controller go
+# With no IOMMU in service a boot stops unless DMA protection was
+# switched off, and with it only one storage and one display controller go
 # unconfined (NKA-2026-030). Only the boot menu gives the consent to the
 # standard-qemu loader these cells boot, so every q35 cell runs under VT-d;
 # the two i440fx cells, which cannot carry one, and the AMD-Vi cell, whose

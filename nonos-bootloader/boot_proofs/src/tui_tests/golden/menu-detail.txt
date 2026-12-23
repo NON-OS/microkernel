@@ -5,7 +5,7 @@
    4   Air-Gapped           ready
    5   Recovery             ready
    6   Install NØNOS        ready
-   7   No DMA protection    off
+   7   DMA protection       off
    8   Shut down
     Standard, and refuses to boot without Secure Boot and a TPM.
     checks  STANDARD + SECURE BOOT · PK · DB · TPM 2.0

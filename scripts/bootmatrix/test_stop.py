@@ -27,8 +27,8 @@ AMD = Cell("q35-amdvi-up", "up", "q35", 1, iommu="amd-iommu", stops=True)
 REFUSED = ("[IOMMU] posture=refused reason=no-remapping-hardware-described profile=Standard "
            "built=1 consent=0; every bus-master claim is refused\n")
 STOP = ("[FATAL] IOMMU: no IOMMU is confining device DMA, so devices would reach all memory; "
-        "turn on VT-d or AMD-Vi in the firmware, or choose the red No DMA protection entry "
-        "of the boot menu\n")
+        "turn on VT-d or AMD-Vi in the firmware, or switch DMA protection off "
+        "in the boot menu\n")
 
 
 class Stop(unittest.TestCase):
@@ -37,7 +37,7 @@ class Stop(unittest.TestCase):
 
     def test_a_boot_that_goes_on_fails(self):
         went = REFUSED + "[INIT] Capsules spawned\n"
-        self.assertIn("the boot did not stop on the No DMA protection card", judge(PC, went, True, ""))
+        self.assertIn("the boot did not stop on the DMA protection card", judge(PC, went, True, ""))
         self.assertIn("the boot went on with no IOMMU and no consent", judge(PC, went, True, ""))
         taken = "[IOMMU] posture=dma-allowlist reason=x profile=Standard built=1 consent=1\n" + STOP
         self.assertIn("no refused posture line with consent=0", judge(PC, taken, False, ""))

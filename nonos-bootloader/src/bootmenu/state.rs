@@ -30,7 +30,7 @@ pub(super) enum Dirty {
 /// What kernel setup makes of the entries.
 #[derive(Clone, Copy, Default)]
 pub struct Held {
-    /// No DMA protection as it holds for this start.
+    /// DMA protection off, as it holds for this start.
     pub dma_consent: bool,
     /// The Standard entry is checked as Hardened: the saved policy says so.
     pub raised: bool,
@@ -49,7 +49,7 @@ pub(super) struct Frame<'a> {
     /// The kind of disk this loader was read from, read once before the menu.
     pub boot: BootDevice,
     pub setup: Held,
-    /// The last change to No DMA protection is not kept for the next start.
+    /// The last change to DMA protection is not kept for the next start.
     pub unkept: bool,
     /// The detail of the selected entry is open on the serial mirror.
     pub detail: bool,

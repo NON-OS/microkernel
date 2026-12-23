@@ -40,7 +40,7 @@ def memory.iommu.no_iommu_refusal.AGENTPROOF : Str :=
 @[global_simps, irreducible]
 def memory.iommu.no_iommu_refusal.CONSENT : Str :=
   toStr
-    "no IOMMU is confining device DMA, so devices would reach all memory; turn on VT-d or AMD-Vi in the firmware, or choose the red No DMA protection entry of the boot menu"
+    "no IOMMU is confining device DMA, so devices would reach all memory; turn on VT-d or AMD-Vi in the firmware, or switch DMA protection off in the boot menu"
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::clone::Clone for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::clone]:
     Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:9-32:14

@@ -48,12 +48,17 @@ fn lacks(e: &Entry<'_>) -> Vec<u8> {
     out
 }
 
+/// A setting, which stands apart from the entries that boot.
+fn setting(e: &Entry<'_>) -> bool {
+    matches!(e.kind, EntryKind::Toggle { .. })
+}
+
 /// The menu; `keys` are the ones that work.
 pub fn draw(c: &mut Canvas<'_>, s: &Sheet, m: &Menu<'_>, keys: &[Key<'_>]) {
     s.logo(c);
     let x = s.margin();
     let (item, on) = (s.face(Face::Entry, 38, -20), s.face(Face::Select, 60, -30));
-    let (small, body) = (s.face(Face::Text, 20, 0), s.face(Face::Text, 22, 0));
+    let body = s.face(Face::Text, 22, 0);
     let indent = s.px(46);
     let room = (cover(s).at(MARK_X, 0.0).0 as i32 - s.px(24) - x).min(s.px(640)) - indent;
     let missing = m.selected().map(lacks).unwrap_or_default();
@@ -62,7 +67,7 @@ pub fn draw(c: &mut Canvas<'_>, s: &Sheet, m: &Menu<'_>, keys: &[Key<'_>]) {
 
     /* The entries keep their pitch where there is room, and close up to
      * stay between the logo and the keys where there is not. */
-    let gaps = m.entries.iter().filter(|e| e.danger).count() as i32 * s.px(22);
+    let gaps = m.entries.iter().filter(|e| setting(e)).count() as i32 * s.px(22);
     let block = s.px(74) + s.px(4) + said * s.px(32) + s.px(26);
     let others = (m.entries.len() as i32 - 1).max(1);
     let (top, end) = (s.logo_foot() + s.px(20), s.foot_top() - s.px(20));
@@ -71,7 +76,7 @@ pub fn draw(c: &mut Canvas<'_>, s: &Sheet, m: &Menu<'_>, keys: &[Key<'_>]) {
     let mut y = s.px(252).min(end - high).max(top);
 
     for (i, e) in m.entries.iter().enumerate() {
-        y += if e.danger { s.px(22) } else { 0 };
+        y += if setting(e) { s.px(22) } else { 0 };
         let tint = |rgb: u32| if e.danger { AMBER } else { rgb };
         let state: &[u8] = match e.kind {
             EntryKind::Toggle { on: true } => b"on",
@@ -82,14 +87,14 @@ pub fn draw(c: &mut Canvas<'_>, s: &Sheet, m: &Menu<'_>, keys: &[Key<'_>]) {
             let dim = if e.danger { 1000 } else { 660 };
             let base = item.baseline(y, pitch);
             let w = item.draw(c, x, base, e.label, s.paint(tint(PAPER), dim));
-            small.draw(c, x + w + s.px(18), base, state, s.paint(tint(PAPER), 800));
+            item.draw(c, x + w + s.px(18), base, state, s.paint(tint(PAPER), dim));
             y += pitch;
             continue;
         }
         slash(c, s, x, y);
         let base = on.baseline(y, s.px(74));
         let w = on.draw(c, x + indent, base, e.label, s.paint(tint(WHITE), 1000));
-        small.draw(c, x + indent + w + s.px(18), base, state, s.paint(tint(PAPER), 800));
+        on.draw(c, x + indent + w + s.px(24), base, state, s.paint(tint(PAPER), 800));
         y += s.px(74) + s.px(4);
         for (text, p) in [(about, s.paint(PAPER, 800)), (&missing[..], s.paint(AMBER, 1000))] {
             y += s.px(32)
