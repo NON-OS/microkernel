@@ -1,0 +1,101 @@
+[
+  {
+    "name": "wdat-kind-read-value",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "0 => Kind::ReadValue,",
+    "new": "0 => Kind::ReadCountdown,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-kind-read-countdown",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "1 => Kind::ReadCountdown,",
+    "new": "1 => Kind::ReadValue,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-kind-write-countdown",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "3 => Kind::WriteCountdown,",
+    "new": "3 => Kind::WriteValue,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-kind-preserve-unmasked",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "match e[1] & 0x7F {",
+    "new": "match e[1] & 0xFF {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-preserve-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "preserve: e[1] & 0x80 != 0,",
+    "new": "preserve: e[1] & 0x40 != 0,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-address-high-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "u64::from(word(8)) | u64::from(word(12)) << 32",
+    "new": "u64::from(word(8))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-gas-width-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "bit_width: e[5],",
+    "new": "bit_width: e[6],",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-gas-access-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "access_size: e[7],",
+    "new": "access_size: e[6],",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-bit-offset-64-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "reg.bit_offset >= 64",
+    "new": "reg.bit_offset > 64",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-value-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "let (value, mask) = (word(16), word(20));",
+    "new": "let (value, mask) = (word(20), word(20));",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-action-from-flags",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "Some(Instruction { action: e[0],",
+    "new": "Some(Instruction { action: e[1],",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
