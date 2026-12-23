@@ -24,6 +24,8 @@ use crate::wallet::meter::job::{outcome, JobKind, MeterJob, Outcome};
 use crate::wallet::meter::topup::topup_request;
 use crate::wallet::state::State;
 
+const NO_ANSWER: &str = "The meter did not take it yet. Nothing was sent; try again soon.";
+
 fn picked(state: &State) -> Option<(u64, [u8; 32], [u8; 20])> {
     let a = state.meter.account.as_ref()?;
     let row = a.rows.get(state.meter.picked? as usize)?;
@@ -38,9 +40,11 @@ pub(super) fn begin(state: &mut State, kind: JobKind, op: u16, body: &[u8]) -> E
             state.status = b"sent to the meter; it answers when the network has";
         }
         Err(s) => {
-            if let Outcome::Failed(why) = outcome(kind, Err(s)) {
-                state.failure = Some(why);
-            }
+            state.failure = Some(match outcome(kind, Err(s)) {
+                Outcome::Failed(why) => why,
+                /* Not begun: a job asked for is never dropped without a word. */
+                _ => NO_ANSWER,
+            });
         }
     }
     EventOutcome::Repaint
