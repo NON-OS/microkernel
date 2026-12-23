@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A port the driver brought up: its command list, command table, FIS area
+//! and data buffer, and what it learned of its disk.
+
 use super::region::DmaRegion;
 use crate::clock::Deadline;
 use crate::identity::Names;

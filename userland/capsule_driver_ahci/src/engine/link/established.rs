@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether PxSSTS shows a device present with PHY communication up.
+
 use crate::constants::regs::{SSTS_DET_DETECTING, SSTS_DET_MASK, SSTS_DET_PRESENT};
 
 /// True once PxSSTS.DET reports a present device with PHY communication up (3h).

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One port of an HBA brought up and kept when it holds a disk the driver
+//! serves.
+
 use super::port::Port;
 use crate::constants::regs::{PORT_BASE, PORT_SIG, PORT_STRIDE};
 use crate::constants::timing::DEVICE_READY_MS;

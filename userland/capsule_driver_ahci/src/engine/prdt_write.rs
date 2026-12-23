@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One PRD entry written into a command table.
+
 use super::prdt::PrdtEntry;
 
 /// Write one PRD entry. `dbc` is the field as `prd_count::prd_dbc` gives it.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A port made at its register offset, with its regions mapped for the device
+//! and nothing known yet of its disk.
+
 use super::port::Port;
 use super::region::{dma_flags, DmaRegion};
 use crate::constants::ata::{DATA_BUF_BYTES, STRUCT_REGION_BYTES};

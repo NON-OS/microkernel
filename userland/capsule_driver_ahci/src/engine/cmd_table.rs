@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The command table of a slot (AHCI 1.3.1, 4.2.3): the command FIS and the
+//! PRD table.
+
 use super::prdt::PrdtEntry;
 
 #[repr(C, packed)]

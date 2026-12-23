@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_DMA32};
+//! A region of memory mapped for the HBA, with its physical address.
+
+use nonos_libc::{mk_dma_unmap, slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_DMA32};
 
 use crate::constants::regs::CAP_S64A;
 

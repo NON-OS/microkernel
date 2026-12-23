@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The register host-to-device FIS (SATA 3.x, 10.5.5) a command is sent in.
+
 use crate::constants::ata::{FIS_H2D_COMMAND, FIS_TYPE_REG_H2D};
 
 #[repr(C, packed)]

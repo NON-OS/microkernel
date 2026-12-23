@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SATA link brought up before any command: COMRESET, the wait for PHY
+//! communication, and the errors latched during it cleared.
+
 use super::established::{link_state, LinkState};
 use super::ready::device_ready;
 use crate::clock::{pause_ms, wait_until, Deadline, Pace};

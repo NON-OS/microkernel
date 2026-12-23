@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether PxTFD shows the device ready for a command: BSY and DRQ clear.
+
 use crate::constants::regs::{TFD_BSY, TFD_DRQ};
 
 /// True once PxTFD shows the device cleared BSY and DRQ, meaning it finished its

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Why a port is being recovered, which decides how hard the recovery goes.
+
 use super::verdict::SLOT0;
 use crate::constants::regs::{IS_ERR_MASK, IS_LINK_CHANGE, IS_OFS, IS_TFES};
 use crate::error::AhciError;

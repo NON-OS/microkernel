@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether a span of sectors lies inside the served disk and inside the 48
+//! bits a FIS carries, summed so that nothing wraps.
+
 use crate::constants::ata::LBA48_LIMIT;
 
 /// The sectors `lba..lba + sectors` are at least one, lie inside a disk of

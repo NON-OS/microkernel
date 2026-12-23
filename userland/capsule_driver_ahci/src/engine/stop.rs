@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The command list engine and FIS receive of a port stopped, within a
+//! bounded wait.
+
 use crate::clock::wait_until;
 use crate::constants::regs::{CMD_CR, CMD_FR, CMD_FRE, CMD_ST, PORT_CMD};
 use crate::constants::timing::ENGINE_STOP_MS;

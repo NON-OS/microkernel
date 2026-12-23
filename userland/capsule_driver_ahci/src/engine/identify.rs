@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IDENTIFY DEVICE issued and its block read, and the capacity it gives.
+
 use super::port::Port;
 use crate::constants::ata::{ATA_IDENTIFY, DATA_BUF_BYTES};
 use crate::constants::identify::IDENTIFY_WORDS;

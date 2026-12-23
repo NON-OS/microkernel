@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A port put back in order after a failure: errors cleared, the engine
+//! stopped, the device freed as the cause needs, and the engine restarted.
+
 use super::cause::Cause;
 use super::port::Port;
 use crate::constants::regs::{CMD_FRE, PORT_CMD, PORT_IS, PORT_SERR};

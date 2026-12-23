@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A port pointed at its regions: the command list, the FIS area and slot 0's
+//! command table, its latched errors cleared and FIS receive on.
+
 use super::cmd_header::CmdHeader;
 use super::port::Port;
 use crate::constants::regs::{
