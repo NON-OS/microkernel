@@ -21,11 +21,12 @@
 
 use super::super::state::TableRegistry;
 use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
+use crate::hardware::broker::acpi::TableError;
 
 pub(super) fn bytes(registry: &TableRegistry, sig: &[u8; 4]) -> Option<&'static [u8]> {
     let phys = *registry.tables.get(&u32::from_le_bytes(*sig))?;
     let addr = super::super::phys::directmap(phys).or_else(|| {
-        crate::log_warn!("[ACPI] {} refused, not read: Unmapped", name(sig));
+        crate::log_warn!("[ACPI] {} refused, not read: {}", name(sig), said(TableError::Unmapped));
         None
     })?;
     // SAFETY: the directmap covers what firmware published, and the slice
@@ -38,9 +39,21 @@ pub(super) fn bytes(registry: &TableRegistry, sig: &[u8; 4]) -> Option<&'static 
     match crate::hardware::broker::acpi::verify_table(table, *sig) {
         Ok(()) => Some(table),
         Err(e) => {
-            crate::log_warn!("[ACPI] {} refused, not read: {:?}", name(sig), e);
+            crate::log_warn!("[ACPI] {} refused, not read: {}", name(sig), said(e));
             None
         }
+    }
+}
+
+/// Why a table is refused, in plain words.
+fn said(e: TableError) -> &'static str {
+    match e {
+        TableError::Absent => "not listed",
+        TableError::Unmapped => "not mapped",
+        TableError::Memory => "not in firmware memory",
+        TableError::Length => "its length does not match its header",
+        TableError::Signature => "another signature",
+        TableError::Checksum => "its bytes do not sum to zero",
     }
 }
 

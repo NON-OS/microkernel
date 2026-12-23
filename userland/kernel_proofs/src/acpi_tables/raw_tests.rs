@@ -116,6 +116,27 @@ fn a_table_cut_short_or_declared_zero_bytes_long_is_refused_by_length() {
 #[test]
 fn a_refused_or_unmapped_table_is_said_on_serial() {
     let body = &RAW[RAW.find("pub(super) fn bytes(").unwrap()..];
-    assert!(body.contains("refused, not read: Unmapped"));
-    assert!(body.contains("refused, not read: {:?}"));
+    assert!(body.contains("refused, not read: {}\", name(sig), said(TableError::Unmapped))"));
+    assert!(body.contains("refused, not read: {}\", name(sig), said(e))"));
+}
+
+#[test]
+fn every_refusal_is_said_in_its_own_plain_words() {
+    let body = &RAW[RAW.find("fn said(").unwrap()..RAW.find("fn name(").unwrap()];
+    let all = [
+        TableError::Absent,
+        TableError::Unmapped,
+        TableError::Memory,
+        TableError::Length,
+        TableError::Signature,
+        TableError::Checksum,
+    ];
+    let mut words = Vec::new();
+    for e in all {
+        let arm = format!("TableError::{:?} => \"", e);
+        let at = body.find(&arm).unwrap_or_else(|| panic!("{e:?} has no words")) + arm.len();
+        let w = &body[at..at + body[at..].find('"').unwrap()];
+        assert!(!w.is_empty() && !words.contains(&w), "{e:?}: {w}");
+        words.push(w);
+    }
 }
