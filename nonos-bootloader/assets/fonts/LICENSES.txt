@@ -1,5 +1,4 @@
-Fonts and outlines embedded in the loader (screens.nxo, made by make_outlines.py, and
-nonos.nxf, made by make_atlas.py):
+Fonts and outlines embedded in the loader (screens.nxo, made by make_outlines.py):
 
 - Geist (GeistVariable.woff2): SIL Open Font License 1.1, Copyright 2024 The
   Geist Project Authors (https://github.com/vercel/geist-font).

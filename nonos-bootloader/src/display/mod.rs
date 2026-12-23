@@ -16,10 +16,7 @@
 
 pub mod boot;
 pub mod constants;
-pub mod font;
-pub mod fx;
 pub mod gop;
-pub mod ink;
 pub mod log_panel;
 pub mod look;
 pub mod scenes;

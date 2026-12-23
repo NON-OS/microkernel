@@ -23,21 +23,6 @@ use super::entries::Pick;
 use crate::menu::{MenuAction, SecurityMode};
 use crate::security::{SecurityContext, SecurityPolicy};
 
-/// Up to eight unmet requirements, as short names.
-pub(super) struct Missing {
-    pub names: [&'static [u8]; 8],
-    pub len: usize,
-}
-
-impl Missing {
-    fn add(&mut self, unmet: bool, name: &'static [u8]) {
-        if unmet && self.len < self.names.len() {
-            self.names[self.len] = name;
-            self.len += 1;
-        }
-    }
-}
-
 /// The policy `action` runs under: the menu can raise the build floor, never
 /// lower it. None for an entry that boots nothing.
 pub(super) fn policy_of(action: Pick) -> Option<SecurityPolicy> {
@@ -53,7 +38,7 @@ pub(super) fn policy_of(action: Pick) -> Option<SecurityPolicy> {
 }
 
 /// Every requirement of `policy`, and whether this machine meets it: the
-/// one list the menu and its serial mirror read.
+/// one list the menu reads, on the display and as lines.
 pub(super) fn needs(s: &SecurityContext, policy: SecurityPolicy) -> Needs {
     let mut n = Needs { list: [(b"" as &[u8], false); 8], len: 0 };
     n.add(s.blake3_health_ok && s.ed25519_health_ok, b"crypto self-test");
@@ -88,12 +73,4 @@ impl Needs {
     pub fn as_slice(&self) -> &[(&'static [u8], bool)] {
         &self.list[..self.len]
     }
-}
-
-pub(super) fn missing(s: &SecurityContext, policy: SecurityPolicy) -> Missing {
-    let mut m = Missing { names: [b""; 8], len: 0 };
-    for &(name, met) in needs(s, policy).as_slice() {
-        m.add(!met, name);
-    }
-    m
 }

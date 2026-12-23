@@ -7,10 +7,9 @@ is.
 
 - `palette`: the tokens on dark grounds (ground, surface, raised, rule,
   hilite, text at three strengths, NØNOS Cyan, amber for a missing check,
-  red for a refusal) and a high contrast set. The loader palette
-  (`nonos-bootloader/src/display/ink/palette.rs`) and the setup and
-  installer palette (`userland/capsule_install/brand/src/palette.rs`)
-  re-export these values under their own names.
+  red for a refusal) and a high contrast set. The setup and installer
+  palette (`userland/capsule_install/brand/src/palette.rs`) re-exports
+  these values under its own names.
 - `grid`: the spacing unit, 8 logical pixels on a capsule canvas scaled by
   its short side, and a third of the body size on the loader framebuffer.
 - `type_ramp`: Geist for text, JetBrains Mono for labels, sizes stepping by

@@ -16,16 +16,14 @@
 
 //! What the menu shows: the selection, the countdown, and what to repaint.
 
-use crate::display::look::still;
 use crate::loader::file::BootDevice;
 use crate::security::SecurityContext;
 
-/// What changed since the last frame, so a key press repaints only the card
-/// and the text under it, and a tick of the countdown only the footer.
+/// What changed since the last frame. The display writes only the pixels that
+/// differ; the lines are not written again for a tick of the countdown.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Dirty {
-    All,
-    Selection,
+    Menu,
     Timer,
 }
 
@@ -34,8 +32,6 @@ pub(super) struct Frame<'a> {
     pub default: usize,
     pub remaining_s: u32,
     pub total_s: u32,
-    /// The first frame leaves the emblem to the opening animation.
-    pub intro: bool,
     pub sec: &'a SecurityContext,
     /// The kind of disk this loader was read from, read once before the menu.
     pub boot: BootDevice,
@@ -58,7 +54,6 @@ impl<'a> Frame<'a> {
             default,
             remaining_s: total_s,
             total_s,
-            intro: !still(),
             sec,
             boot,
             dma_consent,
