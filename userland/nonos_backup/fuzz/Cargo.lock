@@ -73,6 +73,7 @@ dependencies = [
 name = "nonos_backup"
 version = "0.1.0"
 dependencies = [
+ "nonos_hd",
  "nonos_lock",
  "nonos_seal",
 ]
@@ -83,6 +84,17 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "nonos_backup",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_hd"
+version = "0.3.0"
+dependencies = [
+ "nonos_hash",
 ]
 
 [[package]]

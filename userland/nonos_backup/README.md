@@ -12,6 +12,10 @@ The wallet's encrypted backup file: the recovery words under a password the pers
 - A wrong password and a file changed after it was saved are one refusal: nothing can tell them apart. A file that is cut, padded, of another version or not a backup at all is told as such.
 - A password has at least 12 characters, typed twice alike ([`password.rs:20`](src/password.rs#L20 "MIN_CHARS")).
 
+## Saving it
+
+The keyring makes a file, or opens one and compares what it holds with the words it keeps, off its serving thread ([`job.rs:89`](src/job.rs#L89 "run")); the words and the password are wiped when the job goes. The wallet writes the file beside the old backup, keeps it and reads it back ([`disk.rs:64`](src/disk.rs#L64 "stage")), has the keyring open what it read, and only then names it over the old backup and keeps it again ([`disk.rs:79`](src/disk.rs#L79 "finish")). The power going off at any step leaves the old backup or the new one, whole.
+
 The Argon2 is the kernel's own, through `nonos_lock`; the AEAD is `nonos_seal`, held to the RFC 8439 vectors.
 
 ## What it proves
@@ -24,6 +28,10 @@ The Argon2 is the kernel's own, through `nonos_lock`; the AEAD is `nonos_seal`, 
 | A cost outside the bounds, another magic or version, is refused before any work | [`changed.rs:65`](src/tests/changed.rs#L65 "a_cost_outside_the_bounds_is_refused_before_any_work") |
 | A wrong password is refused and the output is wiped | [`changed.rs:89`](src/tests/changed.rs#L89 "a_wrong_password_is_refused_and_leaves_nothing_behind") |
 | Two saves share no salt, key or ciphertext | [`changed.rs:98`](src/tests/changed.rs#L98 "two_saves_share_no_salt_key_or_ciphertext") |
+| A file the keyring makes opens to its words; a check tells the wallet's own words from other words and from a refusal | [`jobs.rs:32`](src/tests/jobs.rs#L32 "a_made_file_opens_to_the_words_and_a_check_tells_what_it_holds") |
+| The words are kept as the phrase every wallet types, lower case with one space between | [`jobs.rs:73`](src/tests/jobs.rs#L73 "the_words_as_text_are_the_phrase_lower_case_one_space_between") |
+| The power going off after any step of a save keeps the old backup or the new one, and a save is said done only when it is | [`power.rs:96`](src/tests/power.rs#L96 "a_save_cut_at_any_step_keeps_the_old_backup_or_the_new_one") |
+| A step refused, or a file read back changed, stops the save with nothing named the backup | [`power.rs:122`](src/tests/power.rs#L122 "each_refused_step_stops_the_save_and_says_where") |
 | Any bytes read as a header without a panic, and a header read writes back the same | [`rules.rs:42`](src/tests/rules.rs#L42 "any_bytes_parse_without_a_panic_and_round_trip"), and the [`header`](fuzz/fuzz_targets/header.rs#L26 "fuzz_target!") fuzz target |
 
 ## Run it
@@ -32,4 +40,4 @@ The Argon2 is the kernel's own, through `nonos_lock`; the AEAD is `nonos_seal`, 
 cargo test --manifest-path userland/nonos_backup/Cargo.toml
 ```
 
-Run on 2026-12-23 on x86_64 Linux: 10 passed, 0 failed, in 13 s. The `header` fuzz target ran 18,456,950 inputs in 61 s with no failure.
+Run on 2026-12-23 on x86_64 Linux: 15 passed, 0 failed, in 11 s. The `header` fuzz target ran 18,456,950 inputs in 61 s with no failure.
