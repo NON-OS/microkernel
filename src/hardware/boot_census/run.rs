@@ -18,6 +18,7 @@
 //! `when::say_now` says so.
 
 use super::cpu_line::cpu_line;
+use super::plain::plain;
 use super::rule::{census, Census, Tally};
 use super::rule_render::{render, render_summary};
 use super::rule_words::reasons;
@@ -78,12 +79,15 @@ pub fn text() -> alloc::vec::Vec<u8> {
 
 fn say((c, why): &Said, after_ms: u64) {
     Line::new().str(b"[CENSUS] taken ").dec(after_ms).str(b" ms after init's spawns").end();
-    for (r, why) in c.rows.iter().zip(*why) {
+    for ((r, why), code) in c.rows.iter().zip(*why).zip(c.why) {
         let mut l = Line::new();
         render(r, why, &mut |b| {
             l.str(b);
         });
         l.end();
+        if let Some(words) = plain(r, code) {
+            Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
+        }
     }
     let (listed, planned, online) = cpus();
     let mut l = Line::new();
