@@ -60,7 +60,8 @@ pub fn contains(device_id: u64) -> bool {
 
 /// The device bus kind and class.
 pub(in crate::hardware::broker) fn kind_of(device_id: u64) -> Option<(u8, u32)> {
-    TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| (r.bus_kind, r.class))
+    let table = crate::smp::read_to_stop(&TABLE)?;
+    table.iter().find(|r| r.device_id == device_id).map(|r| (r.bus_kind, r.class))
 }
 
 pub(in crate::hardware::broker) fn flags_of(device_id: u64) -> Option<u32> {

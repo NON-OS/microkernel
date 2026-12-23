@@ -23,18 +23,20 @@
 //! warm reset leaves DRAM rows intact. Runs after every device has stopped
 //! mastering the bus (`claim::quiesce_all`), so nothing writes behind it.
 //!
-//! The grant table lock is waited for a millisecond at most (`brief`): the
-//! other CPUs were stopped by IPI at an arbitrary instruction, and one of them
-//! may hold it. Missing the wipe of these frames costs coverage; waiting on a
-//! stopped CPU without end would cost the shutdown.
+//! The other CPUs were stopped at an arbitrary instruction, and one of them may
+//! hold a table's lock. Once all have halted it is taken from them; while one
+//! may still run it is waited for a millisecond at most (`brief`), since
+//! waiting without end would cost the shutdown.
 
 use super::records::try_each;
 use super::scrub::scrub;
 
-/// Zero every frame a live grant holds. The grants stay recorded; the machine
-/// is about to stop. The number of grants wiped, or `None` if the table was
-/// held by a stopped CPU.
+/// Zero every frame a live grant holds and every run kept for a device's
+/// wipe. The grants stay recorded; the machine is about to stop. The number
+/// of grants wiped, or `None` if either table stayed held.
 pub fn wipe_live_grants() -> Option<usize> {
+    crate::smp::free_after_stop(&super::records::RECORDS);
+    crate::smp::free_after_stop(&super::kept::KEPT);
     let (mut wiped, start) = (0usize, crate::time::now_ns());
     // A holder may be in a shootdown round waiting on this CPU.
     let again = || {

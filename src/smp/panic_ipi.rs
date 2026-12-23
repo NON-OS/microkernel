@@ -66,6 +66,9 @@ pub fn others_halted() -> bool {
             return false;
         }
         spins += 1;
+        // A CPU not yet halted may be in a shootdown round waiting on this
+        // one, whose interrupts are masked by now.
+        super::serve::serve_shootdowns();
         core::hint::spin_loop();
     }
 }

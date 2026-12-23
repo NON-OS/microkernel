@@ -34,8 +34,10 @@ pub fn init() {
 
 /// The shutdown wipe's: overwrite what the logger holds in RAM. It never
 /// waits for the lock, since a holder may be the very CPU that is shutting
-/// down; a log held at that moment keeps its text until power goes.
+/// down: one left held by a halted CPU is taken from it, and one a running
+/// CPU holds keeps the text until power goes (false).
 pub fn wipe_ram_log() -> bool {
+    LOGGER.free_after_stop();
     match LOGGER.try_lock() {
         Some(mut l) => {
             if let Some(mgr) = l.as_mut() {

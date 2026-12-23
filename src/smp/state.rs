@@ -66,9 +66,7 @@ pub(crate) fn cpu_is_starting(cpu: usize) -> bool {
     cpu < MAX_CPUS && CPU_DESCRIPTORS[cpu].state() == super::types::CpuState::Starting
 }
 
-/// Never started, given up on before it claimed its start (`ap_unit::abandon`),
-/// or parked at a checkpoint and then reset (`ap_unit::park`): held by INIT,
-/// which emptied its TLB, and never running kernel code again.
-pub(crate) fn cpu_is_offline(cpu: usize) -> bool {
-    cpu < MAX_CPUS && CPU_DESCRIPTORS[cpu].state() == super::types::CpuState::Offline
+/// Whether `cpu` never runs kernel code again (`CpuState::never_answers`).
+pub(crate) fn cpu_never_answers(cpu: usize) -> bool {
+    cpu < MAX_CPUS && CPU_DESCRIPTORS[cpu].state().never_answers()
 }

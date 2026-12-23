@@ -54,6 +54,10 @@ pub mod panic_plan;
 pub mod panic_stage;
 #[path = "pio_reset/mod.rs"]
 pub mod pio_reset;
+/// The way out of a boot, from the disks' flush to the hand-off, run.
+#[path = "power_end/mod.rs"]
+#[cfg(test)]
+mod power_end;
 #[path = "proof_io_spawn_tests.rs"]
 #[cfg(test)]
 mod proof_io_spawn_tests;

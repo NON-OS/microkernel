@@ -53,7 +53,7 @@ fn an_acpi_sd_host_is_reset_and_one_still_running_keeps_its_frames() {
     assert!(s.contains("ifbus!=BUS_ACPI||acpi_stop(class)!=Stop::SdhciResetAll{returnfalse;}"));
     assert!(s.contains("regs.map_or(Outcome::Unreachable,|mutr|reset_all(&mutr))"), "{s}");
     assert!(
-        s.contains("running.retain(|&d|d!=device_id);if!frees(outcome){running.push(device_id);")
+        s.contains("running.retain(|&d|d!=device_id);if!frees(outcome){running.push(device_id);}")
     );
     let t = body(TEARDOWN, "teardown");
     let keep = "||(released&&super::sd_hosts::running(g.device_id));";

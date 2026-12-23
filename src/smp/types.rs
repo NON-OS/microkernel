@@ -30,6 +30,17 @@ pub enum CpuState {
     Halted = 4,
 }
 
+impl CpuState {
+    /// Never runs kernel code again, so no TLB entry of it matters. `Offline`:
+    /// never started, given up on before it claimed its start
+    /// (`ap_unit::abandon`), or parked at a checkpoint and then reset
+    /// (`ap_unit::park`), held by INIT, which emptied its TLB. `Halted`: stopped
+    /// for good by a power-off or a panic.
+    pub(crate) const fn never_answers(self) -> bool {
+        matches!(self, CpuState::Offline | CpuState::Halted)
+    }
+}
+
 impl From<u8> for CpuState {
     fn from(v: u8) -> Self {
         match v {

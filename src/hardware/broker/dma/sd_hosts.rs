@@ -56,12 +56,19 @@ pub(in crate::hardware::broker) fn stop_sd_host(device_id: u64) -> bool {
     if bus != BUS_ACPI || acpi_stop(class) != Stop::SdhciResetAll {
         return false;
     }
-    let regs = HOSTS.lock().iter().find(|h| h.0 == device_id).and_then(|h| h.1);
+    let regs = crate::smp::lock_to_stop(&HOSTS)
+        .and_then(|hosts| hosts.iter().find(|h| h.0 == device_id).and_then(|h| h.1));
     let outcome = regs.map_or(Outcome::Unreachable, |mut r| reset_all(&mut r));
-    let mut running = RUNNING.lock();
-    running.retain(|&d| d != device_id);
+    // Past the stop nothing is freed again, so nothing asks, and the heap
+    // may be held by a halted CPU: the list is not grown then.
+    if !crate::smp::stop_begun() {
+        let mut running = RUNNING.lock();
+        running.retain(|&d| d != device_id);
+        if !frees(outcome) {
+            running.push(device_id);
+        }
+    }
     if !frees(outcome) {
-        running.push(device_id);
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[DMA] SD host ").hex(device_id);
         l.str(b" did not stop; its released frames are kept").end();

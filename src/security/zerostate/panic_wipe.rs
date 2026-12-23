@@ -46,6 +46,7 @@ use crate::security::hardening::memory_sanitization::zero::secure_zero;
 /// it prints has been printed and the other CPUs have been stopped
 /// (`smp::others_halted` says whether they confirmed it).
 pub(crate) fn panic_wipe_and_off() -> ! {
+    crate::smp::stop_begins();
     let off = crate::arch::power::prepare();
     // The log ring and the serial tail are statics the heap span below
     // misses. The lines of a panic are already printed; a held lock leaves that
