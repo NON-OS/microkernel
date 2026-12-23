@@ -160,11 +160,11 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/tools.rs`.
 | `huniq` | `huniq` | the lines of stdin, each once, in the order first seen |
 | `dotenv-linter` | `dotenv-linter [path...]` | mistakes in .env files: duplicate, unordered or malformed keys |
 | `libc-test` | `libc-test [resume]` | the conformance suite of the C library, one line per test; resume goes on after the last |
-| `cpython` | `cpython [script.py] [args...]` | CPython 3.14 on the NONOS C library |
+| `cpython` | `cpython [script.py] [args...]` | CPython 3.14 on the NØNOS C library |
 | `wasm` | `wasm [--dir H[::G]]... module.wasm [args...]` | run a WebAssembly module |
 | `test262` | `test262 [options]` | QuickJS run-test262 over the test262 suite |
 | `libcxx-test` | `libcxx-test [resume]` | the libc++ tests, one line per test |
-| `zig-test` | `zig-test` | seven Zig programs over the NONOS C library |
+| `zig-test` | `zig-test` | seven Zig programs over the NØNOS C library |
 | `zig-std` | `zig-std [N \| resume]` | the Zig std test suite, one line per test |
 | `lua-test` | `lua-test [N \| resume]` | the Lua test suite, one line per file |
 | `ruby-test` | `ruby-test [N \| resume]` | the CRuby tests, one line per case |

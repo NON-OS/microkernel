@@ -71,7 +71,7 @@ A tool capsule is embedded and named by the kernel under its feature. For zig-te
 | [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs:76-77`](../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs#L76-L77 "tool.zig-test") | the service name and namespace among the development apps |
 | [`src/services/registry/system_names.txt:458`](../../../src/services/registry/system_names.txt#L458 "tool.zig-test") | the service name, and the reply endpoint at line 347 |
 | [`userland/capsule_terminal/src/command/builtin/tool.rs:50`](../../../userland/capsule_terminal/src/command/builtin/tool.rs#L50 "zig-test") | the Terminal command that starts it |
-| [`userland/capsule_terminal/src/command/builtin/help_usage/tools.rs:45`](../../../userland/capsule_terminal/src/command/builtin/help_usage/tools.rs#L45 "zig-test") | its line in the Terminal help |
+| [`userland/capsule_terminal/src/command/builtin/help_usage/tools.rs:49`](../../../userland/capsule_terminal/src/command/builtin/help_usage/tools.rs#L49 "zig-test") | its line in the Terminal help |
 | [`userland/kernel_proofs/src/dev_serial/world.rs:23-26`](../../../userland/kernel_proofs/src/dev_serial/world.rs#L23-L26 "tool.zig-test") | the name among the test tools of the proof crate, whose test asserts that the development tools a kernel builds are exactly these and `tool.wasm` ([`userland/kernel_proofs/src/dev_serial/tests.rs:16-19`](../../../userland/kernel_proofs/src/dev_serial/tests.rs#L16-L19 "TEST_TOOLS")) |
 
 The lists in `mod.rs` and `spec.rs` are `cfg(any(...))` lists, and a new capsule takes an entry in every one of them. A new test tool also takes an entry in `TEST_TOOLS` and a larger array length there, or the proof crate fails.

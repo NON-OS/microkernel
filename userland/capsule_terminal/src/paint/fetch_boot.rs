@@ -3,7 +3,7 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-/* The "os" row of the splash: NONOS and the boot profile chosen in the menu. */
+/* The "os" row of the splash: NØNOS and the boot profile chosen in the menu. */
 
 use core::mem::size_of;
 
@@ -17,21 +17,21 @@ const LEN: usize = size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>();
 pub fn os_line() -> &'static str {
     let mut buf = [0u8; LEN];
     if proc_stat_into(&mut buf[..]) < 0 {
-        return "NONOS";
+        return "NØNOS";
     }
     // SAFETY: `buf` is at least a header long and the kernel wrote one at
     // its start; read unaligned, and every field is an integer.
     let h = unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     let f = h.boot_flags;
     if f & BOOT_PROFILE_RECOVERY != 0 {
-        "NONOS, Recovery boot: no network"
+        "NØNOS, Recovery boot: no network"
     } else if f & BOOT_PROFILE_SAFE != 0 {
-        "NONOS, Safe Mode: no network, no audio"
+        "NØNOS, Safe Mode: no network, no audio"
     } else if f & BOOT_PROFILE_AIR_GAPPED != 0 {
-        "NONOS, Air-Gapped: no network runs"
+        "NØNOS, Air-Gapped: no network runs"
     } else if f & BOOT_PROFILE_HARDENED != 0 {
-        "NONOS, Hardened boot"
+        "NØNOS, Hardened boot"
     } else {
-        "NONOS, Standard boot"
+        "NØNOS, Standard boot"
     }
 }

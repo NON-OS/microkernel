@@ -17,8 +17,8 @@
 use crate::command::output::Output;
 
 pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
-    out.writeln(b"NONOS terminal capsule: signed CPL=3 user binary.");
+    out.writeln("NØNOS terminal capsule: signed CPL=3 user binary.".as_bytes());
     out.writeln(b"speaks NCMP wire to compositor + wm for window + input.");
     out.writeln(b"speaks tag4 syscalls (MISD/MIRC/MICL/MSVL/MEXT/MYLD).");
-    out.writeln(b"no shell fork. no fd. no ptys. native NONOS.");
+    out.writeln("no shell fork. no fd. no ptys. native NØNOS.".as_bytes());
 }

@@ -28,7 +28,7 @@ const VERSION: &str = include_str!("../../../../../VERSION");
  * the signer from the kernel's registry entry for this process.
  */
 pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
-    let mut head = Vec::from(&b"NONOS "[..]);
+    let mut head = Vec::from("NØNOS ".as_bytes());
     head.extend_from_slice(VERSION.trim_end().as_bytes());
     head.extend_from_slice(b" terminal");
     out.writeln(&head);
