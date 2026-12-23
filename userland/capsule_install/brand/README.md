@@ -9,11 +9,12 @@ The look of the installer and of first-boot setup: the faces, palette, mark and 
 | [`src/faces.rs`](src/faces.rs) | Geist at 400 and 500 for text, JetBrains Mono for labels, hashes and numbers ([`faces.rs:17`](src/faces.rs#L17 "Geist")) |
 | [`src/palette.rs`](src/palette.rs) | the palette on dark grounds, by the names setup and the installer use |
 | [`src/mark.rs`](src/mark.rs), [`src/pixels.rs`](src/pixels.rs) | the mark from `assets/mark-*.nxm`, lit in cyan with its glow or unlit in grey; header and blending |
+| [`src/logo.rs`](src/logo.rs) | the mark with the wordmark beside it, one flat colour, from `assets/logo-132.nxm` |
 | [`src/frame.rs`](src/frame.rs) | the 9 by 10 tile outline with a soft glow around the mark |
 | [`src/labels.rs`](src/labels.rs), [`src/type_set.rs`](src/type_set.rs) | mono capitals tracked wide, the section marker, text in the faces |
 | [`src/scale.rs`](src/scale.rs), [`src/scale_rule.rs`](src/scale_rule.rs) | one scale by the short side of the canvas: 1.25 from 1000, 1.5 from 1440, 2 from 2160 ([`scale.rs:21`](src/scale.rs#L21 "1.25")) |
 | [`src/release.rs`](src/release.rs) | the release label, from `VERSION` |
-| [`assets/`](assets) | static Geist and JetBrains Mono faces, six `NXM1` coverage marks, and the script that makes them from the loader assets |
+| [`assets/`](assets) | static Geist and JetBrains Mono faces, six `NXM1` coverage marks, the logo, and the script that makes them from the loader assets |
 
 ## How it works
 
