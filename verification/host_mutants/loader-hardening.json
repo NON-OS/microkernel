@@ -506,15 +506,15 @@
  {
   "name": "masters-display-stopped",
   "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
-  "old": "CLASS_DISPLAY | CLASS_BRIDGE)",
-  "new": "CLASS_BRIDGE)",
-  "test": "bus_masters",
+  "old": "|| scans(at, class) ",
+  "new": "",
+  "test": "dma_record",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
   "name": "masters-bridge-stopped",
-  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
   "old": "& 0x7F != 0",
   "new": "& 0x7F == 0x7F",
   "test": "bus_masters",
@@ -532,7 +532,7 @@
  },
  {
   "name": "masters-first-function-alone",
-  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
   "old": "{ 8 } else { 1 }",
   "new": "{ 1 } else { 1 }",
   "test": "bus_masters",
@@ -541,7 +541,7 @@
  },
  {
   "name": "masters-every-function-asked",
-  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
   "old": "{ 8 } else { 1 }",
   "new": "{ 8 } else { 8 }",
   "test": "bus_masters",
@@ -550,7 +550,7 @@
  },
  {
   "name": "masters-one-bus-short",
-  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
   "old": "0..256u32 * 32",
   "new": "0..255u32 * 32",
   "test": "bus_masters",
@@ -560,8 +560,8 @@
  {
   "name": "masters-not-read-back",
   "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
-  "old": "                still_on += (read(at | COMMAND) & BUS_MASTER != 0) as usize;\n",
-  "new": "",
+  "old": "if read(at | COMMAND) & BUS_MASTER != 0 {\n            list(&mut rec, at, DMA_REASON_UNSTOPPED)",
+  "new": "if false {\n            list(&mut rec, at, DMA_REASON_UNSTOPPED)",
   "test": "bus_masters",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
@@ -586,9 +586,9 @@
  },
  {
   "name": "masters-host-bridge-touched",
-  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
-  "old": "CLASS_DISPLAY | CLASS_BRIDGE)",
-  "new": "CLASS_DISPLAY)",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
+  "old": "class != HOST_BRIDGE && ",
+  "new": "",
   "test": "bus_masters",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
@@ -596,7 +596,7 @@
  {
   "name": "masters-vmd-stopped",
   "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
-  "old": "                || is_intel_vmd(id)\n",
+  "old": " || is_intel_vmd(read(at))",
   "new": "",
   "test": "bus_masters",
   "args": [],

@@ -16,6 +16,7 @@
 
 mod find;
 mod madt;
+pub mod mcfg;
 mod parse;
 mod rsdp;
 mod tables;

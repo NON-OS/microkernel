@@ -18,11 +18,19 @@
 mod bus_masters;
 mod cleanup;
 #[cfg(target_arch = "x86_64")]
+mod dma_facts;
+#[cfg(target_arch = "x86_64")]
+mod dma_record;
+#[cfg(target_arch = "x86_64")]
+mod endpoints;
+#[cfg(target_arch = "x86_64")]
 mod fb_probe;
 #[cfg(target_arch = "aarch64")]
 mod final_map;
 mod gather;
 mod handoff_init;
+#[cfg(target_arch = "x86_64")]
+mod lent_memory;
 mod modules;
 #[cfg(target_arch = "aarch64")]
 mod no_tree;
@@ -35,7 +43,11 @@ mod orchestrate_aarch64;
 #[cfg(target_arch = "x86_64")]
 mod own_image;
 mod params;
+#[cfg(target_arch = "x86_64")]
+mod scanout_owner;
 mod settle_kernel;
+#[cfg(target_arch = "x86_64")]
+mod stop_devices;
 #[cfg(target_arch = "x86_64")]
 mod validate;
 #[cfg(target_arch = "x86_64")]

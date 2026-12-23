@@ -31,9 +31,8 @@ pub fn require_checked_kernel(st: &SystemTable<Boot>, kernel: &KernelImage) {
     }
 }
 
-/// After boot services: stop the devices, then ask once more. POST code E5.
+/// After boot services, with the devices stopped: ask once more. POST code E5.
 pub fn settle_kernel(kernel: &KernelImage) {
-    stop_devices();
     // SAFETY: ExitBootServices leaves the mapping of the firmware in force,
     // and the CR3 write comes after this.
     if !unsafe { kernel.is_what_was_checked() } {
@@ -41,18 +40,3 @@ pub fn settle_kernel(kernel: &KernelImage) {
         crate::arch::cpu::halt_with_code(0xE5)
     }
 }
-
-#[cfg(target_arch = "x86_64")]
-fn stop_devices() {
-    use crate::arch::x86_64::cpu::{pci_config_read, pci_config_write};
-    use crate::arch::x86_64::serial::com1_marker;
-    let mut read = |at: u32| pci_config_read(at).unwrap_or(!0);
-    if super::bus_masters::bus_masters_off(&mut read, &mut pci_config_write) != 0 {
-        com1_marker(b"BME!");
-    }
-}
-
-/// The host bridge of an Arm board has no window known here; the kernel stops
-/// its devices in the boot pass.
-#[cfg(target_arch = "aarch64")]
-fn stop_devices() {}

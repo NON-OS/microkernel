@@ -17,6 +17,8 @@
 mod config;
 mod exit;
 mod jump;
+#[cfg(target_arch = "x86_64")]
+mod kernel_rules;
 pub mod prepare;
 mod timing;
 pub mod types;

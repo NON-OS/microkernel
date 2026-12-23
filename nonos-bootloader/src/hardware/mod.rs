@@ -23,6 +23,7 @@ mod memory;
 pub mod tpm;
 mod types;
 
+pub use acpi::mcfg::one_pci_segment;
 pub use acpi::{discover_acpi_rsdp, get_cpu_count_from_acpi};
 pub use cpu::detect_cpu_features;
 pub use devices::{

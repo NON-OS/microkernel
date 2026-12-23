@@ -18,7 +18,7 @@ mod boot_media;
 mod constants;
 mod crypto;
 mod disk_mirror;
-mod dma;
+pub mod dma;
 mod evidence;
 mod floor_approval;
 mod framebuffer;

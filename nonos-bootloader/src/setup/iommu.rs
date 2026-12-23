@@ -49,7 +49,7 @@ pub fn entries(length: u32, size: usize) -> usize {
 
 /// `rsdp` is the address the firmware gave in its configuration table, 0
 /// for none.
-pub(super) fn listed(rsdp: u64) -> bool {
+pub fn listed(rsdp: u64) -> bool {
     if rsdp == 0 {
         return false;
     }

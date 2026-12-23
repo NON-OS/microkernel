@@ -17,11 +17,13 @@
 use uefi::prelude::*;
 
 use super::cleanup::secure_cleanup_before_jump;
+use super::dma_facts::dma_facts;
 use super::fb_probe;
 use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::own_image::own;
 use super::settle_kernel::{require_checked_kernel, settle_kernel};
+use super::stop_devices::stop_devices;
 use super::validate::{halt_map_overflow, validate_and_jump, JumpAddresses};
 use super::way_out::require_way_out;
 use crate::arch::x86_64::serial::com1_marker;
@@ -53,6 +55,8 @@ pub fn exit_and_jump(
     // for it (4 KiB, at least size_of::<BootHandoffV1>()), identity mapped
     // while boot services run, and nothing else refers to it yet.
     unsafe { init_boothandoff(bh_ptr, &params, seed) };
+
+    let dma = dma_facts(&params);
 
     // Build the kernel paging contract while UEFI Boot Services
     // can still hand us page-table frames. The new PML4 carries
@@ -117,6 +121,10 @@ pub fn exit_and_jump(
     };
     finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count);
     com1_marker(b"MMAP1");
+    // SAFETY: the page init_boothandoff filled, still mapped by the tables of
+    // the firmware, and `finalize_mmap` above kept no reference to it.
+    unsafe { stop_devices(bh_ptr, &dma, &final_mmap) };
+    com1_marker(b"DMA1");
     settle_kernel(kernel);
     com1_marker(b"KSAME");
 

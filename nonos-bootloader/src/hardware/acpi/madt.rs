@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::find::find_madt_table;
+use super::find::find_table;
 use super::parse::parse_madt_cpu_count;
 
 pub fn get_cpu_count_from_acpi(rsdp_address: u64) -> usize {
-    let madt_addr = find_madt_table(rsdp_address);
+    let madt_addr = find_table(rsdp_address, b"APIC");
     if madt_addr == 0 {
         return 1;
     }

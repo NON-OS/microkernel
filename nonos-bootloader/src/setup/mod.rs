@@ -42,4 +42,5 @@ pub use early::{
     ask, asked, default_action, default_wait_s, dma_consent, early, harden, keeps_nothing,
     menu_always, raised, switch_dma, will_raise,
 };
+pub use iommu::listed as lists_iommu;
 pub use measure::measure;
