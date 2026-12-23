@@ -24,7 +24,7 @@ from steps import until
 from .caption import say
 from .dump import dump
 from .glide import glide
-from .plug import unplug
+from .plug import link, unplug
 from .steer import goto
 
 
@@ -198,6 +198,8 @@ def run(q, s, out, serial, film=None):
         dump(q, out, f"regs-{arg or 'now'}.txt")
     elif kind == "unplug":
         return unplug(q, arg)
+    elif kind == "link":
+        return link(q, arg)
     else:
         sys.exit(f"nonos-drive: unknown step {s!r}")
     return True
