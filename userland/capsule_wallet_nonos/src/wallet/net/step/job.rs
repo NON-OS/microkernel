@@ -23,6 +23,7 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
+use crate::wallet::history::chain::{answer, Stretch, Who};
 use crate::wallet::net::WalletRoute;
 
 use super::super::read_snapshot::{parse_snapshot, snapshot_request};
@@ -34,8 +35,24 @@ pub use super::job_finished::{Finished, Followed};
 
 pub enum Job {
     Probe(Probe),
-    Snapshot { exchange: Exchange, address: [u8; 20], chain: &'static crate::wallet::chain::Chain },
-    Follow { exchange: Exchange, hashes: Vec<[u8; 32]>, address: [u8; 20], chain: u64 },
+    Snapshot {
+        exchange: Exchange,
+        address: [u8; 20],
+        chain: &'static crate::wallet::chain::Chain,
+    },
+    /// Token payments of an account, read back for its history.
+    Logs {
+        exchange: Exchange,
+        who: Who,
+        stretch: Stretch,
+        page: u64,
+    },
+    Follow {
+        exchange: Exchange,
+        hashes: Vec<[u8; 32]>,
+        address: [u8; 20],
+        chain: u64,
+    },
 }
 
 impl Job {
@@ -48,6 +65,12 @@ impl Job {
         let body = snapshot_request(address, chain);
         let exchange = Exchange::begin(WalletRoute::for_wallet(), body);
         Job::Snapshot { exchange, address: *address, chain }
+    }
+
+    /// `body` asked, for the payments of `who` in `stretch`.
+    pub fn logs(body: Vec<u8>, who: Who, stretch: Stretch, page: u64) -> Job {
+        let exchange = Exchange::begin(WalletRoute::for_wallet(), body);
+        Job::Logs { exchange, who, stretch, page }
     }
 
     /// One step; the result once the job is finished.
@@ -63,6 +86,15 @@ impl Job {
                 };
                 let host = exchange.host;
                 Some(Finished::Snapshot { snap, address: *address, chain: chain.id, host })
+            }
+            Job::Logs { exchange, who, stretch, page } => {
+                let rows = match exchange.step()? {
+                    Ended::Answer(resp) => {
+                        answer(&resp, who, stretch, *page, crate::wallet::clock::now_s())
+                    }
+                    Ended::Failed(_) | Ended::Unknown(_) => None,
+                };
+                Some(Finished::Logs { rows, who: *who, stretch: *stretch, page: *page })
             }
             Job::Follow { exchange, hashes, address, chain } => {
                 let followed = match exchange.step()? {

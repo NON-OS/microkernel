@@ -19,6 +19,9 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
+use crate::wallet::history::chain::{Stretch, Who};
+use crate::wallet::history::Seen;
+
 use super::super::read_snapshot::Snapshot;
 use super::super::status::NetStatus;
 
@@ -48,6 +51,13 @@ pub enum Finished {
         chain: u64,
         /// The host that answered, or failed to.
         host: &'static str,
+    },
+    /// Rows of token payments; None when the batch did not come whole.
+    Logs {
+        rows: Option<Vec<Seen>>,
+        who: Who,
+        stretch: Stretch,
+        page: u64,
     },
     /// None when the reading did not come whole.
     Follow {

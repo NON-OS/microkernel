@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 
 use super::book::Amiss;
 use super::file::Span;
+use super::reading::Reading;
 use super::seen::Seen;
 
 /// Where the list stands with the disk.
@@ -54,6 +55,10 @@ pub struct Held {
     /// Sent by another wallet this window held before: never written here.
     pub others: Vec<[u8; 32]>,
     pub kept: Kept,
+    /// Token payments being read back from the chain (`reading`), and why
+    /// the last reading ended early.
+    pub reading: Option<Reading>,
+    pub said: Option<&'static str>,
     /// The last write is still owed.
     pub owed: bool,
     /// The rows as last written, so the same ones are not written twice.

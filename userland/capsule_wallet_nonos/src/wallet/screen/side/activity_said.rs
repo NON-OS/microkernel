@@ -22,7 +22,9 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::wallet::history::Kept;
+use crate::wallet::history::{reading, Kept};
+use crate::wallet::look::shapes::Style;
+use crate::wallet::net::last_read::grouped;
 use crate::wallet::state::State;
 
 pub const NONE: &str = "Nothing is listed for this account yet.";
@@ -36,7 +38,8 @@ pub const AMISS: [&str; 3] = [
     "The one on the disk was changed or is another wallet's, so it is not shown. The list \
      starts again from now.",
 ];
-pub const LIMIT: &str = "ETH that others send you shows in the balance, not here.";
+pub const LIMIT: &str = "Token payments can be read back from the chain, as one node lists them. \
+    ETH you received, and ETH sent before a restore, cannot.";
 const WHAT: &str = "What this account sent and received.";
 
 /// The lines under the title: what the list is, and where it is kept.
@@ -64,4 +67,32 @@ pub fn dropped(state: &State) -> Vec<String> {
         out.push(format!("{n} older arrivals in the pool are not listed."));
     }
     out
+}
+
+/// The button that reads token payments from the chain, or stops it.
+pub fn chain_button(state: &State) -> (&'static str, Style) {
+    let at = usize::from(crate::wallet::chain::picked());
+    let ready = state.acct.address_ready && state.net.last_read[at].is_some();
+    match (reading::on(state), reading::span(state)) {
+        (true, _) => ("Stop reading", Style::Plain),
+        (_, _) if !ready => ("Read token payments", Style::Off),
+        (_, None) => ("Read token payments", Style::Plain),
+        (_, Some(_)) => ("Read more payments", Style::Plain),
+    }
+}
+
+/// How far back the token payments were read, and why it stopped.
+pub fn read_back(state: &State) -> Option<String> {
+    let read = reading::span(state)
+        .map(|s| format!("Token payments read back to block {}.", grouped(s.low)));
+    let now = match (reading::on(state), state.history.said) {
+        (true, _) => Some("Reading further back now."),
+        (_, said) => said,
+    };
+    match (read, now) {
+        (Some(r), Some(n)) => Some(format!("{r} {n}")),
+        (Some(r), None) => Some(r),
+        (None, Some(n)) => Some(String::from(n)),
+        (None, None) => None,
+    }
 }

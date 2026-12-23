@@ -41,6 +41,55 @@ pub fn request_logs(address: &[u8; 20], topic0: &[u8; 32], from: u64, to: u64, i
     out
 }
 
+fn quoted(out: &mut Vec<u8>, hex: impl FnOnce(&mut Vec<u8>)) {
+    out.push(b'"');
+    hex(out);
+    out.push(b'"');
+}
+
+/// The logs with `topic` of any of `tokens` in the blocks `from..=to`, whose
+/// second and third topics are the payer and the paid where one is given:
+/// the ERC-20 transfers of one account, one way.
+pub fn request_transfers(
+    tokens: &[[u8; 20]],
+    topic: &[u8; 32],
+    (payer, paid): (Option<&[u8; 20]>, Option<&[u8; 20]>),
+    (from, to): (u64, u64),
+    id: u64,
+) -> Vec<u8> {
+    let mut out = Vec::with_capacity(420);
+    out.extend_from_slice(
+        b"{\"jsonrpc\":\"2.0\",\"method\":\"eth_getLogs\",\"params\":[{\"address\":[",
+    );
+    for (i, token) in tokens.iter().enumerate() {
+        if i > 0 {
+            out.push(b',');
+        }
+        quoted(&mut out, |o| append_hex20(o, token));
+    }
+    out.extend_from_slice(b"],\"topics\":[");
+    quoted(&mut out, |o| append_hex_bytes(o, topic));
+    for party in [payer, paid] {
+        out.push(b',');
+        match party {
+            Some(a) => {
+                let mut word = [0u8; 32];
+                word[12..].copy_from_slice(a);
+                quoted(&mut out, |o| append_hex_bytes(o, &word));
+            }
+            None => out.extend_from_slice(b"null"),
+        }
+    }
+    out.extend_from_slice(b"],\"fromBlock\":");
+    quoted(&mut out, |o| append_quantity(o, from));
+    out.extend_from_slice(b",\"toBlock\":");
+    quoted(&mut out, |o| append_quantity(o, to));
+    out.extend_from_slice(b"}],\"id\":");
+    super::append::append_dec_u64(&mut out, id);
+    out.push(b'}');
+    out
+}
+
 /// The most blocks one eth_getLogs asks for; public nodes refuse wider.
 pub const LOG_PAGE_BLOCKS: u64 = 10_000;
 

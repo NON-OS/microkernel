@@ -75,7 +75,7 @@ pub use request_block::{parse_block, request_block};
 pub use request_estimate_gas::request_estimate_gas;
 pub use request_eth_call::{request_eth_call, request_eth_call_at};
 pub use request_fee::{request_fee, request_fee_history};
-pub use request_logs::{block_pages, request_logs, LOG_PAGE_BLOCKS};
+pub use request_logs::{block_pages, request_logs, request_transfers, LOG_PAGE_BLOCKS};
 pub use request_nonce::{request_nonce, request_nonce_latest};
 pub use request_proof::{
     parse_proof, request_proof, Proofs, PROOF_NODES_MAX, PROOF_NODE_BYTES_MAX,

@@ -37,6 +37,14 @@ pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
     if state.net.job.is_none() {
         /* With the link down the scan waits for the refresh that is due. */
         let scanning = crate::wallet::accounts::scanning(state) && state.net.link.rpc_chain_ok;
+        /* A refresh that is due goes before the next batch of the history. */
+        let reading = !due && !scanning && state.net.link.rpc_chain_ok;
+        if reading {
+            state.net.job = crate::wallet::history::reading::job(state);
+            if state.net.job.is_some() {
+                return EventOutcome::Idle;
+            }
+        }
         if !due && !scanning {
             return EventOutcome::Idle;
         }
