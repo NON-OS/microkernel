@@ -51,7 +51,7 @@ proofs: 1 total, 0 from the cache, 1 proved, 1 workers, 0.7 s wall, peak RSS 315
 The format 7 column came from `getrusage(RUSAGE_CHILDREN)` after each call,
 before the tool reported its own. Run again with nothing changed, the
 build proves nothing: the records of the capsules and the loader are
-current, and the proof of the kernel comes from `target/proof-cache` ([mk/00-config.mk](../../mk/00-config.mk#L53 "NONOS_PROOF_CACHE")) in 3 ms
+current, and the proof of the kernel comes from `target/proof-cache` ([`mk/00-config.mk:54`](../../mk/00-config.mk#L54 "NONOS_PROOF_CACHE")) in 3 ms
 (`proof: slot 0 kind Kernel format 8 3 ms peak 7512 KiB cache`).
 
 ## The proofs a machine makes

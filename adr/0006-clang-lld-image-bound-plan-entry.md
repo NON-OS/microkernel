@@ -55,7 +55,7 @@ is not booted: every answer below is a host test or a prediction.
   `nonos-ci/run-static-checks.sh`
   ([`nonos-ci/run-static-checks.sh:5297`](../nonos-ci/run-static-checks.sh#L5297 "check_tool_start_caps"))
   and in the flake check `static-abi`
-  ([`tools/nix/checks.nix:434`](../tools/nix/checks.nix#L434 "check_tool_start_caps")).
+  ([`tools/nix/checks.nix:441`](../tools/nix/checks.nix#L441 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit
@@ -98,7 +98,7 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   ([`Capsule.mk:24`](../userland/capsule_libc_test/Capsule.mk#L24 "ProcessSpawn")),
   which the install mask takes on release; the kernel asks it only on a
   development kernel
-  ([`dev_tools.rs:96`](../src/userspace/tool_capsules/dev_tools.rs#L96 "configure_embedded")),
+  ([`src/userspace/tool_capsules/dev_tools.rs:107`](../src/userspace/tool_capsules/dev_tools.rs#L107 "configure_embedded")),
   so on release only that test is predicted to fail; not booted.
 - `check_tool_start_caps.py` pins the strip, each route, both bounds and
   the assert, and fails each `requested_caps` of the tool tree, in any

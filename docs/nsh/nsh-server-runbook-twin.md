@@ -28,7 +28,7 @@ the keys of that machine ([`tools/nonos_dev_image/devkit.py:43`](../../tools/non
 Boot it with a vTPM and the 127.0.0.1-only forward; `tools/nonos-drive`
 attaches the software TPM itself and walks setup by its steps
 ([`tools/nonos_drive/machine.py:28`](../../tools/nonos_drive/machine.py#L28 "tpm"); the forward binds
-127.0.0.1, [`tools/nonos_qemu/machine.py:170`](../../tools/nonos_qemu/machine.py#L170 "hostfwd")):
+127.0.0.1, [`tools/nonos_qemu/machine.py:171`](../../tools/nonos_qemu/machine.py#L171 "hostfwd")):
 
 ```
 tools/nonos-drive --image target/dev/tree/target/release/server-dev/nonos.img \

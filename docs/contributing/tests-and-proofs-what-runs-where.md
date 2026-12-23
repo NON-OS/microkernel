@@ -33,7 +33,7 @@ make check
 Not tested in this release.
 
 The `check` target runs `nix run .#check-report`, which builds every check for
-this machine and prints what each one proved (`Makefile:63-66`). One check can
+this machine and prints what each one proved ([`Makefile:103-104`](../../Makefile#L103-L104 "check-report")). One check can
 be built and its log streamed on its own:
 
 ```

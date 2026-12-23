@@ -65,7 +65,7 @@ source ([`found`](../../tools/nonos_egress_audit/scan.py#L71 "found")) and in
 - a place in the code that no table here lists;
 - a row here that the code no longer has.
 
-[`nonos-ci/run-static-checks.sh`](../../nonos-ci/run-static-checks.sh#L6177 "nonos") runs it on every change. The tables are read by
+[`nonos-ci/run-static-checks.sh:6176`](../../nonos-ci/run-static-checks.sh#L6176 "nonos") runs it on every change. The tables are read by
 their first column; the rest of each row is for people.
 
 What the check cannot see: an address put together at run time from parts, or

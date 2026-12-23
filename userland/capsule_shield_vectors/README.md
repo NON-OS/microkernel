@@ -25,7 +25,7 @@ shield_vectors -- nox_prover, vectors/ (transfer and withdraw, ETH and NOX)
 
 ## Source of the vectors
 
-The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:544-547`](../../tools/nix/checks.nix#L544-L547 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
+The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:549-552`](../../tools/nix/checks.nix#L549-L552 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
 
 ## What it checks, and what it prints
 
@@ -57,11 +57,11 @@ Only a development image. `tools/nix/config.nix` refuses the feature beside any 
 ## Build and boot
 
 1. Set `features = ["nonos-capsule-shield-vectors"]` in `nonos.toml`. Do not commit it.
-2. `make dev-image`, then `make dev-boot QEMU_ARGS="--smp 4"`; `QEMU_ARGS` reaches the QEMU runner [`mk/top/dev.mk:16-17`](../../mk/top/dev.mk#L16-L17 "dev-boot:").
+2. `make dev-image`, then `make dev-boot QEMU_ARGS="--smp 4"`; `QEMU_ARGS` reaches the QEMU runner [`mk/top/dev.mk:23-24`](../../mk/top/dev.mk#L23-L24 "dev-boot:").
 3. Read the serial log for the lines above.
 
 `dev-image` and `dev-boot` are described in [make-targets-boot.md](../../docs/build/make-targets-boot.md). A booted run: Not tested in this release.
 
 ## On the host
 
-`userland/shield_vectors_proofs` mounts these modules by `#[path]` and runs the same proofs on the host; see [its README](../shield_vectors_proofs/README.md). Its binary proves the four vectors in the `shield-vectors-prove` flake check [`tools/nix/checks.nix:571-577`](../../tools/nix/checks.nix#L571-L577 "shield-vectors-prove = "), and its tests run in `proofs-shield_vectors_proofs` with the shipped cache [`tools/nix/checks.nix:73`](../../tools/nix/checks.nix#L73 "needsPeriodic = "). No flake check boots this capsule.
+`userland/shield_vectors_proofs` mounts these modules by `#[path]` and runs the same proofs on the host; see [its README](../shield_vectors_proofs/README.md). Its binary proves the four vectors in the `shield-vectors-prove` flake check [`tools/nix/checks.nix:578-584`](../../tools/nix/checks.nix#L578-L584 "shield-vectors-prove = "), and its tests run in `proofs-shield_vectors_proofs` with the shipped cache [`tools/nix/checks.nix:75`](../../tools/nix/checks.nix#L75 "needsPeriodic = "). No flake check boots this capsule.

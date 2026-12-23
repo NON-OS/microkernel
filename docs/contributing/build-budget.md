@@ -22,7 +22,7 @@ The line is printed by [line.py](../../tools/nonos_build_budget/line.py#L52 "BUD
 Peak memory sums every process of the tree of the build and every nix build
 user process, so builds a nix daemon runs count too; disk is how far the
 filesystems holding the checkout and the nix store grew
-(`tools/nonos_build_budget/tree.py`, [tree.py](../../tools/nonos_build_budget/tree.py#L28 "nixbld"), `line.py`).
+(`tools/nonos_build_budget/tree.py`, [`tools/nonos_build_budget/tree.py:30`](../../tools/nonos_build_budget/tree.py#L30 "nixbld"), `line.py`).
 
 ## Measure it
 

@@ -6,7 +6,7 @@ would rest on. Nothing on this page has been booted on real hardware.
 ## What happens on any GPU today
 
 The standard image builds `microkernel-full-gui` ([`tools/nix/config.nix:114`](../../tools/nix/config.nix#L114 "kernel")), and so does the make target
-`nonos-mk-zerostate` ([`mk/20-build.mk:1666`](../../mk/20-build.mk#L1666 "zerostate")). That
+`nonos-mk-zerostate` ([`mk/20-build.mk:1667`](../../mk/20-build.mk#L1667 "zerostate")). That
 image carries no native driver for a real GPU: `nonos-capsule-driver-intel-display`
 is held out of it ([`scripts/baselines/display_profiles.txt:1`](../../scripts/baselines/display_profiles.txt#L1 "nonos-capsule-driver-intel-display")), `capsule_driver_bootfb`
 has no feature in Cargo.toml and so is in no image, and `nonos-capsule-driver-bga`
