@@ -47,3 +47,6 @@ fn a_set_side_is_bounded_and_the_other_follows() {
     assert_eq!(size("width:300px;max-width:100px", (200, 100)), [100, 50]);
     assert_eq!(size("height:80px;max-height:40px", (200, 100)), [80, 40]);
 }
+
+#[path = "layout_paint_edge_tests.rs"]
+mod layout_paint_edges;
