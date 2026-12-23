@@ -1,0 +1,128 @@
+[
+ {
+  "name": "acpi-aei-list-listed-102",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "pub const LISTED: usize = 101;",
+  "new": "pub const LISTED: usize = 102;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-count-uncapped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "(pins.len().min(LISTED) as u16)",
+  "new": "(pins.len() as u16)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-pins-uncapped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "for p in pins.iter().take(LISTED) {",
+  "new": "for p in pins.iter() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-edge-dropped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "let flags = u8::from(p.edge) | (p.polarity & 3) << 1",
+  "new": "let flags = (p.polarity & 3) << 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-polarity-uncut",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "(p.polarity & 3) << 1",
+  "new": "(p.polarity << 1)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-polarity-one-bit",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "(p.polarity & 3) << 1",
+  "new": "(p.polarity & 1) << 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-polarity-unshifted",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "(p.polarity & 3) << 1",
+  "new": "(p.polarity & 3)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-shared-at-bit-2",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "u8::from(p.shared) << 3;",
+  "new": "u8::from(p.shared) << 2;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-shared-dropped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "| u8::from(p.shared) << 3;",
+  "new": ";",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-wake-dropped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "b.push(flags | u8::from(p.wake) << 4);",
+  "new": "b.push(flags);",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-wake-at-bit-5",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "u8::from(p.wake) << 4",
+  "new": "u8::from(p.wake) << 5",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-pin-big-endian",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "b.extend_from_slice(&p.pin.to_le_bytes());",
+  "new": "b.extend_from_slice(&p.pin.to_be_bytes());",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-debounce-dropped",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "        b.extend_from_slice(&p.debounce_centi_ms.to_le_bytes());\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-aei-list-debounce-big-endian",
+  "file": "userland/capsule_acpi/src/aei/list.rs",
+  "old": "&p.debounce_centi_ms.to_le_bytes()",
+  "new": "&p.debounce_centi_ms.to_be_bytes()",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
