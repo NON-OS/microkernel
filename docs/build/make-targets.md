@@ -23,7 +23,7 @@ make -n build
 |---|---|
 | `make build` | the kernel, every capsule, the userland and the loader, unsigned, then the receipt |
 | `make seal` | enroll, sign and pack the build into a bootable image, with the release keys |
-| `make image` | the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with the local development key and proved |
+| `make image` | the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with development keys of this checkout and proved |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
 | `make full` | the full system, the development twin of the standard profile with every driver, sealed with throwaway keys |
 | `make test-image` | the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive |
@@ -83,7 +83,7 @@ make -n build
 | `check` | `nix run .#check-report`, with `JOBS=N` as its `--jobs`: builds every flake check for this host and prints what each proved (`check`, [`Makefile:103-104`](../../Makefile#L103-L104 "check")) |
 | `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, [`Makefile:116-117`](../../Makefile#L116-L117 "profiles")) |
 | `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, [`Makefile:120-121`](../../Makefile#L120-L121 "shell")) |
-| `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor"), [`tools/nonos_doctor/__init__.py:80`](../../tools/nonos_doctor/__init__.py#L80 "report")) |
+| `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor"), [`tools/nonos_doctor/__init__.py:82`](../../tools/nonos_doctor/__init__.py#L82 "report")) |
 | `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, [`Makefile:124-125`](../../Makefile#L124-L125 "clean")) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
 

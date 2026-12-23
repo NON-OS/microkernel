@@ -117,7 +117,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:$(3):endpoint.linux.userland.$(1).reply
 CAPSULE_REQUIRED_CAPS    := 0x0
 CAPSULE_PREBUILT_BIN     := $(4)
 CAPSULE_KEY_PUB_PREFIX   := $(NONOS_BAKED_TRUST_DIR)/keys/linux_userland_publisher
-CAPSULE_KEY_SEED_PREFIX  := .keys/linux_userland_publisher
+CAPSULE_KEY_SEED_PREFIX  := $(or $(NONOS_KEYS_DIR),.keys)/linux_userland_publisher
 CAPSULE_MK_FILE          := $(LINUX_USERLAND_DIR)/Userland.mk
 CAPSULE_METADATA         := NØNOS Linux userland $(1)
 include nonos-mk/capsule.mk

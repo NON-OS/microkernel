@@ -73,7 +73,7 @@ It needs the two publisher seeds for `hello` and the two trust anchor seeds in `
 
 Two front ends run the whole sequence:
 
-- `nix run .#seal` builds, signs, enrolls and packs an image (`tools/nonos-seal:18-19`, `nonos_seal`). Before it stages anything for git, it refuses a file that looks like a private key ([`tools/nonos_seal/keys.py:72-93`](../../tools/nonos_seal/keys.py#L72-L93 "guard"), `guard`). [The seal](../build/seal.md) describes it.
+- `nix run .#seal` builds, signs, enrolls and packs an image (`tools/nonos-seal:18-19`, `nonos_seal`). Before it stages anything for git, it refuses a file that looks like a private key ([`tools/nonos_seal/keys.py:97-119`](../../tools/nonos_seal/keys.py#L97-L119 "guard"), `guard`). [The seal](../build/seal.md) describes it.
 - `python3 tools/nonos-enroll --from <dir>` enrolls a set built by a reproducible builder: it checks the artifact is for this commit, verifies every binary against the manifest of the builder, places them, then signs and enrolls through `nonos-mk-all-capsules-attested` ([`tools/nonos_enroll/__main__.py:56-65`](../../tools/nonos_enroll/__main__.py#L56-L65 "run_make"), `run_make`).
 
 ```sh

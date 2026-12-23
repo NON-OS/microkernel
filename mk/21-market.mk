@@ -4,7 +4,7 @@
 # operator seed is present; empty otherwise, which the capsule reads as no
 # baseline. The serial is the commit time, so a later build never publishes
 # an index older than one already installed.
-MARKET_OPERATOR_SEED := .keys/marketplace_operator_ed25519.seed
+MARKET_OPERATOR_SEED := $(NONOS_KEYS_DIR)/marketplace_operator_ed25519.seed
 MARKET_OPERATOR_PUB  := .keys/marketplace_operator_ed25519.pub
 MARKET_LINUX_LIST    := userland/capsule_market/linux-packages.txt
 # Programs the image ships, the Qwen tiers among them, listed by the BLAKE3

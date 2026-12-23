@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Make the development keys make image signs with, and the trust set of their
+public halves.
+
+    tools/nonos-own-keys --signer CAPSULE_SIGN --trust DIR NAME...
+
+NAME is a publisher pair such as clock_publisher_ed25519. A key that is there
+is kept. It prints how many were made and where they lie, never a key."""
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_own_keys as keys  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--signer", required=True)
+    ap.add_argument("--trust", required=True)
+    ap.add_argument("names", nargs="*")
+    a = ap.parse_args(argv)
+    try:
+        made, point = keys.make(ROOT, Path(a.signer).resolve(), a.names)
+        keys.trust(ROOT, a.trust, point)
+    except (keys.KeySetError, OSError) as e:
+        print(f"make image: development keys: {e}", file=sys.stderr)
+        return 1
+    print(f"Development keys: {made} made in {keys.FOLDER}" if made else f"Development keys: those of {keys.FOLDER}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

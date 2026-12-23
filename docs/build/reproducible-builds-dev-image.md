@@ -42,7 +42,7 @@ Each output that differs is named with each file in it that does.
 Every key the copy signs with must be the same file in both builds. make
 makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default
 `kernel_mldsa65.seed` under `KEYS_DIR`
-([`mk/00-config.mk:86-87`](../../mk/00-config.mk#L86-L87 "KERNEL_MLDSA65_PREFIX")),
+([`mk/00-config.mk:106-107`](../../mk/00-config.mk#L106-L107 "KERNEL_MLDSA65_PREFIX")),
 whenever it is missing
 ([`mk/10-qemu.mk:185-188`](../../mk/10-qemu.mk#L185-L188 "KERNEL_MLDSA65_KEY")), so a clean that removes it, `git clean -x` for one,
 signs the kernel with a new key, the loader embeds the new public key, and

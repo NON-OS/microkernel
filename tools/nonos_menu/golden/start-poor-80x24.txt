@@ -20,7 +20,7 @@
   ◇ 9 GB free where the checkout is     IOMMU          intel
   ● 32 GB of memory                     Display        virtio-gpu
   ● 16 CPUs                             Rollback       1
-  ◇ QEMU emulates the CPU of an x86_6…
+
   enter see every target   tab next page   s save   ? keys   q quit
 --------------------------------------------------------------------------------
   ttttt  bbbbb  ddddddd  dddddddddd  ddddddd  dddddddd  dddddd  ddd      ddddd
@@ -45,5 +45,5 @@ rrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   . . .. .... ..... ... ........ ..     ddddd          .....
   a .. .. .. ......                     ddddddd        ..........
   a .. ....                             dddddddd       .
-  . .... ........ ... ... .. .. ......
+
   kkkkk ddd ddddd dddddd   kkk dddd dddd   k dddd   k dddd   k dddd

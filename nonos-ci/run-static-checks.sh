@@ -6175,6 +6175,17 @@ else
     fail_with "nonos_bad_runs: a checker passes a bad run, or has no bad runs fed to it"
 fi
 unset bad_out
+# The development keys make image signs with: made once, whole, for their owner
+# alone, never printed, never read from .keys/, and refused by the seal of a
+# release; the mutant of each rule fails the suite (tools/nonos_own_keys).
+if own_out="$( (cd tools && python3 -m unittest -q nonos_own_keys.test_keys \
+    nonos_own_keys.test_seal nonos_own_keys.test_mutants) 2>&1)"; then
+    note ok "make image makes development keys of its own, and no seal takes them (nonos_own_keys)"
+else
+    tail -n 8 <<< "${own_out}" >&2
+    fail_with "nonos_own_keys: a development key is lost, shown or replaced, or a seal would take one"
+fi
+unset own_out
 
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then

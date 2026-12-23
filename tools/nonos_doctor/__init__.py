@@ -61,6 +61,8 @@ def machine_lines(f, flake, ports):
     out.append(("ok", f"{f.cores} CPUs"))
     out.append(("ok", "an x86_64 guest runs on the CPU itself (KVM)") if virtualized(f) else
                ("note", "QEMU emulates the CPU of an x86_64 guest: a boot is many times slower"))
+    out.append(("ok", "development keys: made, in .nonos-keys; make image signs your own images with them") if f.own_keys else
+               ("ok", "development keys: none yet; make image makes them, to sign your own images"))
     taken = [str(p) for p, free in sorted(ports.items()) if not free]
     if taken:
         out.append(("note", f"port {', '.join(taken)} in use: make nonos-mk-run needs QEMU_HOST_SSH_PORT= and "

@@ -17,6 +17,26 @@ USB_IMG        := $(TARGET_DIR)/nonos.img
 # Total image size in MiB. The attested kernel alone is ~70 MB, so keep generous headroom.
 USB_IMG_MB     ?= 384
 KEYS_DIR       := $(BOOTLOADER_DIR)/keys
+# Where the seeds of the capsules and of the trust anchor are.
+NONOS_KEYS_DIR := .keys
+NONOS_TRUST_DIR := nonos-data/trust
+
+# An image of your own (NONOS_OWN_KEYS=1, set by the nonos-mk-own-* targets) is
+# signed with the development keys of this checkout, made once in .nonos-keys
+# (tools/nonos_own_keys). Its trust set is under target/, so a fresh clone builds
+# one, and neither .keys/ nor nonos-data/trust is read for it or written.
+NONOS_OWN_KEYS ?= 0
+ifeq ($(NONOS_OWN_KEYS),1)
+KEYS_DIR       := .nonos-keys
+NONOS_KEYS_DIR := .nonos-keys
+NONOS_TRUST_DIR := $(TARGET_DIR)/own-trust
+SIGNING_KEY    := $(KEYS_DIR)/signing_key_v1.bin
+KERNEL_MLDSA65_PREFIX := $(KEYS_DIR)/kernel_mldsa65
+DEVICE_POLICY_KEY := $(NONOS_KEYS_DIR)/device_policy_p256.pem
+NONOS_BAKED_TRUST_DIR := $(NONOS_TRUST_DIR)
+NONOS_ENROLL_KEY := $(abspath $(NONOS_KEYS_DIR)/enroll_key.bin)
+export NONOS_OWN_KEYS NONOS_BAKED_TRUST_DIR NONOS_ENROLL_KEY
+endif
 
 export SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || cat tools/nix/source-date-epoch)
 export CARGO_INCREMENTAL := 0
@@ -87,7 +107,6 @@ SIGNING_KEY ?= $(KEYS_DIR)/signing_key_v1.bin
 KERNEL_MLDSA65_PREFIX ?= $(KEYS_DIR)/kernel_mldsa65
 KERNEL_MLDSA65_KEY ?= $(KERNEL_MLDSA65_PREFIX).seed
 KERNEL_MLDSA65_PUB ?= $(KERNEL_MLDSA65_PREFIX).pub
-NONOS_TRUST_DIR := nonos-data/trust
 
 # Transparent post-quantum STARK enrollment. Produces the capsule policy root
 # and every capsule money-grade membership trailer, verified by the same
@@ -125,7 +144,7 @@ NONOS_TEST_IMAGE ?= 0
 ifeq ($(NONOS_TEST_IMAGE),1)
 BOOT_ROOT_APPROVAL := $(TARGET_DIR)/test-image/no-release-boot-root.approval
 endif
-DEVICE_POLICY_KEY  ?= .keys/device_policy_p256.pem
+DEVICE_POLICY_KEY  ?= $(NONOS_KEYS_DIR)/device_policy_p256.pem
 BOOTLOADER_ATTEST_TRAILER  ?= $(TARGET_DIR)/bootloader-attest/bootloader.zk_trailer.bin
 _boot_comma := ,
 EMBED_TOOL       := $(BOOTLOADER_DIR)/tools/embed-trailer/target/$(HOST_TARGET)/release/embed-trailer
@@ -146,8 +165,8 @@ NONOS_ROLLBACK_STAMP := $(TARGET_DIR)/.rollback-index.$(NONOS_ROLLBACK_INDEX)
 NONOS_BRANCH    := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo detached)
 NONOS_COMMIT    := $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 NONOS_DIRTY     := $(shell test -n "$$(git status --porcelain 2>/dev/null)" && echo '*' || echo '')
-NONOS_ATTESTED  := $(shell ls nonos-data/trust/capsules/*.zk_trailer.bin 2>/dev/null | wc -l | tr -d ' ')
-NONOS_SIGNED    := $(shell ls nonos-data/trust/capsules/*.manifest.bin 2>/dev/null | wc -l | tr -d ' ')
+NONOS_ATTESTED  := $(shell ls $(NONOS_TRUST_DIR)/capsules/*.zk_trailer.bin 2>/dev/null | wc -l | tr -d ' ')
+NONOS_SIGNED    := $(shell ls $(NONOS_TRUST_DIR)/capsules/*.manifest.bin 2>/dev/null | wc -l | tr -d ' ')
 NONOS_KERNEL_ROOT_FPR := $(shell test -f $(KERNEL_ATTEST_ROOT_BIN) && $(SHA256) $(KERNEL_ATTEST_ROOT_BIN) | cut -c1-16 || echo unenrolled)
 
 define NONOS_BANNER

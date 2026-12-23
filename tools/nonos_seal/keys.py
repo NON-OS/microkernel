@@ -43,6 +43,9 @@ ENROLL_KEY = os.environ.get("NONOS_ENROLL_KEY", ".keys/enroll_key.bin")
 KERNEL_ED25519_PUB = f"{TRUST}/keys/kernel_signing_ed25519.pub"
 KERNEL_MLDSA65_PUB = f"{TRUST}/keys/kernel_mldsa65.pub"
 
+# The development keys of make image (tools/nonos_own_keys), which no seal takes.
+OWN_KEYS = ".nonos-keys"
+
 SECRET = (".seed", ".pem", ".key", ".secret")
 
 
@@ -69,11 +72,34 @@ def enrollment(release):
     os.environ["NONOS_ENROLL_KEY"] = os.path.abspath(ENROLL_KEY)
 
 
+def refuse_own():
+    """Stop a seal that would sign with the development keys of make image:
+    by their place, by a copy of them elsewhere, or by their trust set."""
+    if os.environ.get("NONOS_OWN_KEYS", "0") not in ("", "0"):
+        sys.exit("  NONOS_OWN_KEYS builds an image of your own; a seal takes the release keys. Unset it.")
+    own = os.path.realpath(OWN_KEYS)
+    mine = set()
+    for d, _, names in os.walk(own):
+        for name in names:
+            if name.endswith(SECRET + (".bin",)):
+                with open(os.path.join(d, name), "rb") as f:
+                    mine.add(f.read())
+    for path in (SIGNING_KEY, MLDSA_PREFIX + ".seed", DEVICE_POLICY, ENROLL_KEY, OPERATOR_SEED, *TA_SEEDS.values()):
+        real = os.path.realpath(path)
+        copied = False
+        if os.path.isfile(real) and mine:
+            with open(real, "rb") as f:
+                copied = f.read() in mine
+        if copied or os.path.commonpath([real, own]) == own:
+            sys.exit(f"  {path} is a development key of make image ({OWN_KEYS}); a seal takes the release keys")
+
+
 def guard(release=None):
     """Fails if git would track a private key: the rule every commit keeps.
     Preflight supplies `release`, checks that the profile controls
     proof selection, and hands the enrollment key on."""
     if release is not None:
+        refuse_own()
         if os.environ.get("NONOS_ENROLL_PATHS") == "1":
             sys.exit("  path-only enrollment must come from the selected profile. Unset NONOS_ENROLL_PATHS.")
         enrollment(release)

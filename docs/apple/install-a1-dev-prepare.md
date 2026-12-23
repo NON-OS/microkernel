@@ -6,7 +6,7 @@ macOS, and adding the NONOS volume.
 ## 1. On the build host
 
 From the commit under test, in the repository (the target is
-[`mk/20-build.mk:1883`](../../mk/20-build.mk#L1883 "nonos-mk-apple-stage1"), its output [`mk/20-build.mk:1867`](../../mk/20-build.mk#L1867 "APPLE_STAGE1_OUT")):
+[`mk/20-build.mk:1898`](../../mk/20-build.mk#L1898 "nonos-mk-apple-stage1"), its output [`mk/20-build.mk:1882`](../../mk/20-build.mk#L1882 "APPLE_STAGE1_OUT")):
 
     nix develop -c make nonos-mk-apple-stage1 \
         SIGNING_KEY=<scratch seed> KERNEL_MLDSA65_PUB=<scratch .pub> \

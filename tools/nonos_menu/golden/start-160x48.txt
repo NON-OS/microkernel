@@ -14,8 +14,10 @@
   ● make dev-boot    ready      the development image                                      ● 32 GB of memory
   ● make check       ready      every proof crate and static check                         ● 16 CPUs
   ◇ make usb         not yet    a sealed image: make seal takes the release keys;          ● an x86_64 guest runs on the CPU itself (KVM)
-                                make dev-image takes none, and USB_IMG= names the
-                                image it prints                                            Your configuration
+                                make dev-image takes none, and USB_IMG= names the          ● development keys: none yet; make image makes them, to sign your
+                                image it prints                                              own images
+
+                                                                                           Your configuration
 
                                                                                            Components     5 of 17
                                                                                            CPUs           4
@@ -28,8 +30,6 @@
   System  3 of 4                              Drivers  1 of 6                             Network  0 of 3       Applications  1 of 2
   compositor            vfs                   bga                                                               terminal
   policy
-
-
 
 
 
@@ -63,8 +63,10 @@ rrrrrrrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   a .... ........    aaaaa      ddd ddddddddddd ddddd                                      a .. .. .. ......
   a .... .....       aaaaa      ddddd ddddd ddddd ddd dddddd ddddd                         a .. ....
   . .... ...         ... ...    . ...... ...... .... .... ..... ... ....... .....          a .. ...... ..... .... .. ... ... ...... .....
-                                .... ......... ..... ..... ... ........ ..... ...
-                                ..... .. ......                                            tttt ttttttttttttt
+                                .... ......... ..... ..... ... ........ ..... ...          a ........... ..... .... .... .... ..... ..... ..... .. .... ....
+                                ..... .. ......                                              ... ......
+
+                                                                                           tttt ttttttttttttt
 
                                                                                            dddddddddd     . .. ..
                                                                                            dddd           .
@@ -77,8 +79,6 @@ rrrrrrrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   aaaaaa  d dd d                              aaaaaaa  d dd d                             aaaaaaa  d dd d       aaaaaaaaaaaa  d dd d
   ..........            ...                   ...                                                               ........
   ......
-
-
 
 
 

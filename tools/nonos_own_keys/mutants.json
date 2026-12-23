@@ -1,0 +1,92 @@
+[
+ {
+  "name": "folder-open",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    folder.chmod(0o700)",
+  "new": "    folder.chmod(0o755)"
+ },
+ {
+  "name": "link-followed",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    if folder.is_symlink() or not folder.is_dir():",
+  "new": "    if not folder.is_dir():"
+ },
+ {
+  "name": "no-lock",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "            fcntl.flock(lock, fcntl.LOCK_EX)",
+  "new": "            pass"
+ },
+ {
+  "name": "remains-kept",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "            shutil.rmtree(old, ignore_errors=True)",
+  "new": "            pass"
+ },
+ {
+  "name": "replaced",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "        os.link(new, to)",
+  "new": "        os.replace(new, to)"
+ },
+ {
+  "name": "mode-of-the-maker",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    os.chmod(new, mode)",
+  "new": "    os.chmod(new, 0o644)"
+ },
+ {
+  "name": "seed-without-pub",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    if (folder / f\"{name}.seed\").exists():",
+  "new": "    if False:"
+ },
+ {
+  "name": "output-shown",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "{Path(str(words[0])).name} ended",
+  "new": "{r.stderr} ended"
+ },
+ {
+  "name": "release-trust-written",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    if to.resolve() == (root / RELEASE).resolve():",
+  "new": "    if False:"
+ },
+ {
+  "name": "policy-not-copied",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "        if source.is_file():",
+  "new": "        if False:"
+ },
+ {
+  "name": "date-renewed",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    if path.is_file() and path.read_bytes() == data:",
+  "new": "    if False:"
+ },
+ {
+  "name": "seal-takes-the-mode",
+  "file": "tools/nonos_seal/keys.py",
+  "old": "    if os.environ.get(\"NONOS_OWN_KEYS\", \"0\") not in (\"\", \"0\"):",
+  "new": "    if False:"
+ },
+ {
+  "name": "seal-takes-a-copy",
+  "file": "tools/nonos_seal/keys.py",
+  "old": "                copied = f.read() in mine",
+  "new": "                copied = False"
+ },
+ {
+  "name": "seal-takes-the-place",
+  "file": "tools/nonos_seal/keys.py",
+  "old": "        if copied or os.path.commonpath([real, own]) == own:",
+  "new": "        if copied:"
+ },
+ {
+  "name": "seal-does-not-ask",
+  "file": "tools/nonos_seal/keys.py",
+  "old": "        refuse_own()\n",
+  "new": "        pass\n"
+ }
+]

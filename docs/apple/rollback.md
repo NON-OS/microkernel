@@ -77,11 +77,11 @@ does not offer NØNOS.
   before the kernel proof runs ([`admitted.rs:50`](../../nonos-apple-stage1/src/admitted.rs#L50 "floor")). The floor is
   `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
   nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`,
-  [`mk/20-build.mk:1893`](../../mk/20-build.mk#L1893 "NONOS_APPLE_ROLLBACK_FLOOR")), and the stage console says it beside the
+  [`mk/20-build.mk:1908`](../../mk/20-build.mk#L1908 "NONOS_APPLE_ROLLBACK_FLOOR")), and the stage console says it beside the
   kernel index ([`stage/admit.rs:51`](../../nonos-apple-stage1/src/stage/admit.rs#L51 "floor")). Every build must name it: an unset or
   empty floor stops the build rather than meaning 0
   ([`build.rs:60`](../../nonos-apple-stage1/build.rs#L60 "named")), and `make nonos-mk-apple-stage1-check` proves that
-  refusal each run ([`mk/20-build.mk:2020`](../../mk/20-build.mk#L2020 "floor")).
+  refusal each run ([`mk/20-build.mk:2035`](../../mk/20-build.mk#L2035 "floor")).
 - Option 2: the header of the boot area carries the recorded floor, the
   highest signed rollback index a kernel from the area has come up at
   ([`slots.rs:37`](../../nonos-apple-stage1/src/slots.rs#L37 "FLOOR_AT"), at byte 16 of each header copy, under the hash of
