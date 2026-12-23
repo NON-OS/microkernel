@@ -14,26 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot as an instrument: a black field on the shared frame grid, the
-//! Ø whose stroke draws itself as the checks complete, and a ledger of the
-//! real checks with their real values. It only shows what the loader found;
-//! it decides nothing.
+//! The checks of the kernel as they run: a line for each, what it found and
+//! its measured time, on the display and as lines. It only shows what the
+//! loader found; it decides nothing.
 
 mod beat;
 mod clock;
-mod field;
-mod lines;
 pub mod live;
 mod mirror;
 mod model;
-mod render;
 mod state;
-mod stroke;
-mod tone;
-mod verdict;
+mod view;
 
-pub use beat::{settle, verified};
+pub use beat::settle;
 pub use clock::calibrate;
-pub use model::{Ledger, Line, Outcome, Status, ARRIVE_MS, FILL_MS, LINES};
-pub use render::{draw_band, draw_ledger};
 pub use state::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};

@@ -29,25 +29,20 @@ pub const ROLLBACK: usize = 2;
 pub const PROOF: usize = 3;
 pub const IMAGE: usize = 4;
 
-/// A line drawn settled: past its arrival and its fill.
-const SETTLED: u32 = u32::MAX;
-
 const fn line(label: &'static [u8]) -> Line {
-    Line { label, value: Text::new(), ms: 0, status: Status::Pending, age_ms: SETTLED }
+    Line { label, value: Text::new(), ms: None, status: Status::Pending }
 }
 
 pub(super) struct Live {
-    pub on: bool,
-    /// The checks are followed for the serial mirror, with or without a
-    /// screen: on a quiet boot and on a machine with no display too.
-    pub mirror: bool,
+    /// The checks are followed, on the display, as lines, or both.
+    pub started: bool,
     pub ledger: Ledger,
-    pub started: [u64; LINES],
+    /// The counter when each check started (clock.rs).
+    pub since: [Option<u64>; LINES],
 }
 
-pub(super) const INITIAL: Live = Live {
-    on: false,
-    mirror: false,
+pub(super) static LIVE: Mutex<Live> = Mutex::new(Live {
+    started: false,
     ledger: Ledger {
         lines: [
             line(b"MEASURE"),
@@ -57,14 +52,7 @@ pub(super) const INITIAL: Live = Live {
             line(b"IMAGE"),
         ],
         outcome: Outcome::Running,
-        elapsed_ms: 0,
-        compact: false,
-        telemetry: Text::new(),
-        remedy: b"",
-        code: b"",
-        sweep: None,
+        elapsed_ms: None,
     },
-    started: [0; LINES],
-};
-
-pub(super) static LIVE: Mutex<Live> = Mutex::new(INITIAL);
+    since: [None; LINES],
+});

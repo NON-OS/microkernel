@@ -17,7 +17,7 @@
 use super::action::resolve_action;
 use nonos_boot::boot::enforce_policy;
 use nonos_boot::bootmenu;
-use nonos_boot::display::{draw_status_line, init_boot_screen, set_quiet};
+use nonos_boot::display::{init_boot_screen, set_quiet};
 use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use uefi::prelude::*;
@@ -34,9 +34,6 @@ pub fn late_choice(
     let action = bootmenu::run(st, security);
     let mode = resolve_action(st, action).ok()?;
     enforce_policy(security, st, gop, mode);
-    if gop {
-        init_boot_screen();
-        draw_status_line(security.secure_boot_enabled, security.measured_boot_active, false);
-    }
+    init_boot_screen();
     Some((mode, BootIntent::of(action)))
 }

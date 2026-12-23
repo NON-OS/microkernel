@@ -15,12 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod advice;
-mod draw;
 mod hold;
 mod kernel;
 mod platform;
 mod policy;
 
 pub use advice::advice;
-pub use draw::draw_card;
 pub use hold::{hold, HOLD_S};

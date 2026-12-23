@@ -16,7 +16,7 @@
 
 //! Milliseconds for the ledger from the cycle counter, its rate taken once
 //! against a 2 ms firmware stall when the screen comes up. Before that, and
-//! on a counter that did not move, every time reads 0.
+//! on a counter that did not move, there is no time to give.
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
@@ -44,14 +44,12 @@ pub fn mark() -> u64 {
 }
 
 /// Milliseconds from counter value `from` to now.
-pub fn since(from: u64) -> u32 {
-    match PER_MS.load(Ordering::Relaxed) {
-        0 => 0,
-        per => (cycles().wrapping_sub(from) / per).min(u32::MAX as u64) as u32,
-    }
+pub fn since(from: u64) -> Option<u32> {
+    let ms = cycles().wrapping_sub(from).checked_div(PER_MS.load(Ordering::Relaxed))?;
+    Some(ms.min(u32::MAX as u64) as u32)
 }
 
 /// Milliseconds since the clock started.
-pub fn elapsed() -> u32 {
+pub fn elapsed() -> Option<u32> {
     since(START.load(Ordering::Relaxed))
 }

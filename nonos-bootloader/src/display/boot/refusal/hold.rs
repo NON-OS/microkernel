@@ -21,19 +21,14 @@
 use uefi::proto::console::text::Input;
 use uefi::table::boot::BootServices;
 
-use crate::display::fx::clear_region;
-use crate::display::gop::{get_dimensions, hline};
-use crate::display::ink::palette::{BAD, BORDER, TEXT_2, TEXT_3};
-use crate::display::ink::{label, label_width, metrics, round_rect, Scene, Style};
-use crate::display::text::Text;
 use crate::log::get_boot_services;
 
 /// How long a refusal is held before the restart, in seconds.
 pub const HOLD_S: u32 = 30;
 const TICK_US: usize = 100_000;
-const KEYS: &[u8] = b"ANY KEY RESTARTS NOW";
 
-pub fn hold(s: &Scene) {
+/// Hold the screen, `draw` given the seconds left as each begins.
+pub fn hold(draw: impl Fn(u32)) {
     let ptr = get_boot_services();
     if ptr.is_null() {
         return;
@@ -42,18 +37,9 @@ pub fn hold(s: &Scene) {
     // (checked above) and valid until ExitBootServices, which has not run
     // while a refusal screen is held.
     let bs: &BootServices = unsafe { &*ptr };
-    let (w, h) = get_dimensions();
-    let (u, mono) = (s.u, metrics(Style::Mono));
-    let (side, y) = (8 * u, s.footer_y + mono.line + 2 * u);
     for tick in 0..HOLD_S * 10 {
         if tick % 10 == 0 {
-            let left = HOLD_S - tick / 10;
-            clear_region(0, s.footer_y, w, h.saturating_sub(s.footer_y));
-            hline(0, s.footer_y, w, BORDER);
-            let t = Text::new().push(b"RESTART IN ").dec(left as u64).push(b" S");
-            let tw = label(side, y, t.as_bytes(), TEXT_2);
-            round_rect(side, y + mono.line + u, (tw * left / HOLD_S).max(2), 2, 1, BAD);
-            label(w.saturating_sub(side + label_width(KEYS)), y, KEYS, TEXT_3);
+            draw(HOLD_S - tick / 10);
         }
         if key_pressed(bs) {
             return;

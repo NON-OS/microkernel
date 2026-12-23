@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the proofs panel reports on, as this boot established it.
+//! What the proofs report on, as this boot established it.
 
 use crate::kernel_verify::CryptoVerifyResult;
 use crate::security::SecurityContext;

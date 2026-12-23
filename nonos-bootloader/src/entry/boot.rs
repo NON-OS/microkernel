@@ -21,7 +21,7 @@ use super::pipeline::run_verified_boot;
 use nonos_boot::boot::{
     enforce_policy, run_hardware_discovery, run_security_checks, run_uefi_init,
 };
-use nonos_boot::display::{draw_status_line, init_boot_screen};
+use nonos_boot::display::init_boot_screen;
 use uefi::prelude::*;
 
 pub fn boot_entry(_handle: Handle, mut st: SystemTable<Boot>) -> Status {
@@ -36,9 +36,6 @@ pub fn boot_entry(_handle: Handle, mut st: SystemTable<Boot>) -> Status {
         Err(status) => return status,
     };
     enforce_policy(&security, &mut st, gop, security_mode);
-    if gop {
-        init_boot_screen();
-        draw_status_line(security.secure_boot_enabled, security.measured_boot_active, false);
-    }
+    init_boot_screen();
     run_verified_boot(st, gop, security, security_mode, intent);
 }
