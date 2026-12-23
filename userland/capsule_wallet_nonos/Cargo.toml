@@ -19,6 +19,8 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 spin = "0.9"
 nonos_qr = { path = "../nonos_qr" }
 nonos_hd = { path = "../nonos_hd" }
+# The encrypted backup: its password rules, the keyring wire and the save steps.
+nonos_backup = { path = "../nonos_backup" }
 # The request format of nonos.shield, the on-device shield wallet.
 shield_wire = { path = "../shield_wire" }
 nonos_tls = { path = "../nonos_tls" }

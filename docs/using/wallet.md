@@ -14,6 +14,15 @@ Keep an Ethereum account on NONOS: create it or restore it from recovery words, 
 - The copy NONOS keeps is sealed to this machine, its firmware and its kernel. After a firmware or kernel update, or on another machine, the sealed copy does not open. A live boot keeps nothing past power off, and a failed seal keeps nothing past reboot. In each case only the words bring the account back. If you lose the words then, the account is gone. NONOS cannot recover it.
 - A wallet imported from a private key has no words. Keep the key itself written down, offline, before you import it.
 
+## An encrypted backup of the words
+
+`Settings` offers `Save an encrypted backup of the words` on a wallet that has words. The file holds the recovery words and nothing else, encrypted under a password typed twice, at least 12 characters; the screen says so, and says that nobody can recover the password. Anyone with the file and the password has the wallet, so the password is written down apart from the file.
+
+- The keyring makes the file: Argon2id at 64 MiB with 16 passes, under a salt drawn fresh for each save, so each file has a key of its own, then ChaCha20-Poly1305 over the words with the whole header authenticated. The screen counts the seconds and the wallet answers meanwhile.
+- The wallet writes the file beside the last backup, keeps it on disk and reads it back, has the keyring open what it read once, and only then names it `/data/wallet-backup.nbak`. `Saved` is said after that, never before; the power going off at any step leaves the last backup or the new one.
+- A wrong password and a file changed after it was saved are one refusal: `The password is wrong, or the file was changed after it was saved.` A file that is cut, of a newer version or not a backup is said as such.
+- The passwords are wiped when the file is saved or the save stops, on Esc, and at the lock.
+
 ## Create, restore or import
 
 The first screen offers three buttons:
@@ -97,6 +106,9 @@ The code behind each section, at the commit in the footer.
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
   - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:25`](../../userland/capsule_keyring/src/server/words_own.rs#L25 "MAX_ACCOUNT_INDEX").
   - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:20`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L20 "ROWS").
+- An encrypted backup of the words
+  - The file, its cost and its bounds: [`userland/nonos_backup/README.md`](../../userland/nonos_backup/README.md).
+  - Saved only once read back and opened: `answered` in [`userland/capsule_wallet_nonos/src/wallet/backup/flow.rs:73`](../../userland/capsule_wallet_nonos/src/wallet/backup/flow.rs#L73 "answered").
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
   - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:41-43`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L41-L43 "PRIVATE"), and the fresh account offered once the account has sent: `fresh_offered` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:50`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L50 "fresh_offered").

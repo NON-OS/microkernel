@@ -46,6 +46,11 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if let Some(out) = (code == KEY_ENTER).then(|| held_back(state, None)).flatten() {
         return out;
     }
+    if state.view == crate::wallet::state::VIEW_BACKUP {
+        if let Some(out) = crate::wallet::backup::press::key(state, code) {
+            return out;
+        }
+    }
     if code == KEY_ENTER && super::hold_sign::on_review(state) {
         return super::hold_sign::start(state);
     }

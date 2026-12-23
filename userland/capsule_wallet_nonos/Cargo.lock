@@ -355,6 +355,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_backup"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd",
+ "nonos_lock",
+ "nonos_seal",
+]
+
+[[package]]
 name = "nonos_equix"
 version = "0.1.0"
 
@@ -372,6 +381,10 @@ version = "0.3.0"
 dependencies = [
  "nonos_hash",
 ]
+
+[[package]]
+name = "nonos_lock"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_market_proto"
@@ -496,6 +509,7 @@ name = "nonos_wallet"
 version = "0.3.0"
 dependencies = [
  "nonos_app_skeleton",
+ "nonos_backup",
  "nonos_eth_rpc",
  "nonos_hd",
  "nonos_market_proto",

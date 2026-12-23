@@ -54,6 +54,11 @@ impl Wallet {
         if super::meter::poll::tick(&mut self.state) {
             return Some(true);
         }
+        // The backup's file, asked of the keyring after every tick while it
+        // is made: the call answers at once, so the screen never waits.
+        if crate::wallet::backup::tick(&mut self.state) {
+            return Some(true);
+        }
         if self.state.shield_ui.waiting.is_some() || self.state.shield_ui.opened {
             let mut shield = super::shield::job::poll(&mut self.state);
             shield |= super::shield::due(&mut self.state);

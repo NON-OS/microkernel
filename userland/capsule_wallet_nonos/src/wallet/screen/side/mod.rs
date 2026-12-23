@@ -20,6 +20,7 @@
 mod actions;
 pub mod activity;
 mod activity_rows;
+pub mod backup;
 pub mod cells;
 mod chips;
 mod field;

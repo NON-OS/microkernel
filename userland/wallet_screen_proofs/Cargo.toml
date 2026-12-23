@@ -38,6 +38,7 @@ nonos_seal = { path = "../nonos_seal" }
 spin = "0.9"
 nonos_qr = { path = "../nonos_qr" }
 nonos_hd = { path = "../nonos_hd" }
+nonos_backup = { path = "../nonos_backup" }
 shield_wire = { path = "../shield_wire" }
 nonos_tls = { path = "../nonos_tls" }
 nonos_route_link = { path = "../nonos_route_link" }

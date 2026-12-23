@@ -81,7 +81,8 @@ pub fn rows(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     let mut y = c.y + line(Kind::Label) + px(10);
     rule(fb, c.x, y, c.w, TEXT);
     let open = state.acct.address_ready;
-    let usable = [open, true, true, open, open, open];
+    let words = state.acct.words == crate::wallet::state::WORDS_HELD;
+    let usable = [open, true, true, open, open, open, open && words];
     for (i, name) in ROWS.iter().enumerate() {
         let on = usable[i];
         let top = y + (row_h() - line(Kind::Row)) / 2;
