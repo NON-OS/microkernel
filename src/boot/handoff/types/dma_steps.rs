@@ -24,11 +24,15 @@ use super::dma_plan::Endpoint;
 use super::dma_scanout::{domain_ranges, inside_one, scanout_mapping, ScanoutPlace};
 use super::dma_verdict::DmaAccepted;
 
-/// Every UNSTOPPED entry is kept out, whether or not the walk meets it.
-pub(super) fn listed_unstopped<H: DmaHw>(hw: &mut H, rec: &DmaHandoff) {
+/// Every UNSTOPPED entry is kept out, whether or not the walk meets it,
+/// but a chipset bridge the walk finds, which is always left.
+pub(super) fn listed_unstopped<H: DmaHw>(hw: &mut H, rec: &DmaHandoff, eps: &[Endpoint]) {
     let used = &rec.masters[..usize::from(rec.count).min(rec.masters.len())];
     for m in used.iter().filter(|m| m.reason == DMA_REASON_UNSTOPPED) {
-        hw.block((m.segment, m.bus, m.devfn));
+        let key = (m.segment, m.bus, m.devfn);
+        if !eps.iter().any(|e| e.key() == key && e.chipset_bridge()) {
+            hw.block(key);
+        }
     }
 }
 

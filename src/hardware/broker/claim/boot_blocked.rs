@@ -28,7 +28,8 @@ pub(super) fn boot_blocked(device_id: u64) -> bool {
     let r = crate::drivers::pci::vmd::dma_requester(a);
     let requester = (r.segment, r.bus, (r.device << 3) | (r.function & 7));
     let (aliases, group) = crate::hardware::broker::confine::reach_places(device_id);
-    claim_refused(own, requester, &aliases, &group, blocked)
+    let chipset = crate::boot::handoff::chipset_bridge;
+    claim_refused((own, requester), &aliases, &group, blocked, chipset)
 }
 
 #[cfg(target_arch = "x86_64")]

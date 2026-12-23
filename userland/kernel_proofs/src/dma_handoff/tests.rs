@@ -41,7 +41,7 @@ pub(super) fn refused(
     fb: Option<(u64, u64)>,
     hardened: bool,
 ) -> Option<DmaRefusal> {
-    match check(true, r, fb, hardened) {
+    match check(true, r, fb, hardened, |_| false) {
         DmaVerdict::Refused(why) => Some(why),
         _ => None,
     }
@@ -50,13 +50,13 @@ pub(super) fn refused(
 #[test]
 fn no_flag_is_absent_whatever_the_record() {
     let junk = DmaHandoff { magic: 7, count: 200, ..Default::default() };
-    assert_eq!(check(false, &junk, None, true), DmaVerdict::Absent);
+    assert_eq!(check(false, &junk, None, true, |_| false), DmaVerdict::Absent);
 }
 
 #[test]
 fn one_display_scanning_out_is_accepted() {
     let want = DmaAccepted { entries_trusted: true, unstopped: 0, scanout: Some(SCAN), preboot: 0 };
-    assert_eq!(check(true, &good(), Some(FB), true), DmaVerdict::Accepted(want));
+    assert_eq!(check(true, &good(), Some(FB), true, |_| false), DmaVerdict::Accepted(want));
 }
 
 #[test]
@@ -65,7 +65,7 @@ fn two_displays_and_no_known_owner_is_accepted_without_a_scanout() {
     r.count = 2;
     r.masters[1] = master(1, DMA_REASON_SCANOUT);
     (r.scanout_base, r.scanout_len) = (0, 0);
-    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false) else { panic!() };
+    let DmaVerdict::Accepted(a) = check(true, &r, Some(FB), false, |_| false) else { panic!() };
     assert_eq!(a.scanout, None);
 }
 

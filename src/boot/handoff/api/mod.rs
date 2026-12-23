@@ -18,6 +18,7 @@
 //! seed wipe, error types and the content checks run on the loader
 //! handoff.
 
+mod chipset;
 mod cleanup;
 mod error;
 mod init;
@@ -26,6 +27,7 @@ mod query;
 mod rollback;
 mod security;
 
+pub use chipset::chipset_bridge;
 pub use cleanup::wipe_boot_seed;
 pub use error::{FbGeometryReason, HandoffError};
 pub use init::{init_handoff, plausible};

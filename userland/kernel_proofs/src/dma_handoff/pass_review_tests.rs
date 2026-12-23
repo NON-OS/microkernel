@@ -35,7 +35,7 @@ fn a_function_that_will_not_read_back_stopped_is_blocked() {
 }
 
 #[test]
-fn the_record_is_read_before_any_bridge_is_left() {
+fn a_chipset_bridge_is_left_even_when_the_record_lists_it() {
     let mut isa = f(0, 0, 0xF8, 0x06, 0);
     isa.ep.subclass = 1;
     let mut other = f(0, 0, 0x08, 0x06, 0);
@@ -43,13 +43,13 @@ fn the_record_is_read_before_any_bridge_is_left() {
     let far = f(0, 5, 0, 0x06, 0);
     let seg = f(2, 0, 0, 0x06, 0);
     let host = f(0, 0, 0, 0x06, 0);
-    let rec = record(&[(0, 0, 0, 2)], (0, 0));
+    let rec = record(&[(0, 0, 0, 2), (0, 0, 0xF8, 2), (0, 5, 0, 2)], (0, 0));
     let mut m = machine(vec![host, isa, other, far, seg], vec![], None, rec);
     let p = pass(&mut m);
-    assert_eq!(m.blocked, vec![(0, 0, 0)], "the host bridge the record lists UNSTOPPED");
-    let stopped = vec![(0, 0, 0x08), (0, 5, 0), (2, 0, 0)];
-    assert_eq!(m.stopped(), stopped, "an other bridge, and host bridges off bus 0 of segment 0");
-    assert_eq!(p.left, 1, "the ISA bridge on bus 0");
+    assert_eq!(m.blocked, vec![(0, 5, 0)], "a host bridge off bus 0 the record lists UNSTOPPED");
+    let stopped = vec![(0, 0, 0x08), (2, 0, 0)];
+    assert_eq!(m.stopped(), stopped, "an other bridge, and a host bridge off segment 0");
+    assert_eq!(p.left, 2, "the host and ISA bridges on bus 0, listed UNSTOPPED");
 }
 
 #[test]

@@ -30,16 +30,19 @@ const PAGE: u64 = 4096;
 
 /// The verdict on `rec`. `present`: the DMA_HANDOFF flag. `fb`: the boot
 /// framebuffer, base and size, when there is one. `hardened`: the profile.
+/// `chipset`: whether a segment, bus and devfn is a chipset bridge, which
+/// no UNSTOPPED entry counts against (dma_plan.rs).
 pub fn check(
     present: bool,
     rec: &DmaHandoff,
     fb: Option<(u64, u64)>,
     hardened: bool,
+    chipset: impl Fn((u16, u8, u8)) -> bool,
 ) -> DmaVerdict {
     if !present {
         return DmaVerdict::Absent;
     }
-    match accepted(rec, fb, hardened) {
+    match accepted(rec, fb, hardened, chipset) {
         Ok(a) => DmaVerdict::Accepted(a),
         Err(r) => DmaVerdict::Refused(r),
     }
@@ -49,6 +52,7 @@ fn accepted(
     rec: &DmaHandoff,
     fb: Option<(u64, u64)>,
     hardened: bool,
+    chipset: impl Fn((u16, u8, u8)) -> bool,
 ) -> Result<DmaAccepted, DmaRefusal> {
     if rec.magic != DMA_HANDOFF_MAGIC {
         return Err(DmaRefusal::Magic);
@@ -76,7 +80,9 @@ fn accepted(
         }
         match m.reason {
             DMA_REASON_SCANOUT => owners += 1,
-            DMA_REASON_UNSTOPPED => unstopped += 1,
+            DMA_REASON_UNSTOPPED => {
+                unstopped += u8::from(!chipset((m.segment, m.bus, m.devfn)));
+            }
             _ => return Err(DmaRefusal::Reason),
         }
         let same =

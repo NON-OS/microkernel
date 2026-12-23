@@ -26,7 +26,9 @@ pub const MAX_DMA_MASTERS: usize = 16;
 /// `DmaMaster::reason`: the function scans out the boot framebuffer.
 pub const DMA_REASON_SCANOUT: u8 = 1;
 /// `DmaMaster::reason`: Bus Master still read back set after the loader
-/// cleared it.
+/// cleared it. The loader never lists a host or ISA bridge (class 0600h or
+/// 0601h) on bus 0 of segment 0 so: the kernel leaves those whatever the
+/// record says, and counts no such entry under the Hardened profile.
 pub const DMA_REASON_UNSTOPPED: u8 = 2;
 
 /// `DmaHandoff::preboot`: no firmware DMA protection seen.
