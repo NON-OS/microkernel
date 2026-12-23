@@ -20,6 +20,7 @@ pub mod handlers;
 mod orphans;
 mod parse_req;
 pub mod persist;
+pub mod readdress;
 mod respond;
 pub mod retransmit;
 pub mod room;

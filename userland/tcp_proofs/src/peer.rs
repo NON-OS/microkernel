@@ -113,12 +113,15 @@ struct Wire {
     inbound: VecDeque<([u8; 4], [u8; 4], Vec<u8>)>,
     outbound: Vec<Seg>,
     auto: Auto,
+    /// The address net.ip holds for this machine, as its GET_CONFIG answers.
+    address: [u8; 4],
 }
 
 static WIRE: Mutex<Wire> = Mutex::new(Wire {
     inbound: VecDeque::new(),
     outbound: Vec::new(),
     auto: Auto::plain(),
+    address: LOCAL,
 });
 
 fn wire() -> MutexGuard<'static, Wire> {
@@ -207,11 +210,13 @@ fn answer_on_its_own(w: &mut Wire, s: &Seg) {
         if let Some(seq) = w.auto.forged_rst {
             let mut rst = Seg::from_peer(s.sport, seq, 0, RST, &[]);
             rst.sport = s.dport;
+            rst.dst = s.src;
             w.inbound.push_back((rst.src, rst.dst, encode(&rst)));
         }
         if let Some(seq) = w.auto.refuse {
             let mut rst = Seg::from_peer(s.sport, seq, s.seq.wrapping_add(1), RST | ACK, &[]);
             rst.sport = s.dport;
+            rst.dst = s.src;
             w.inbound.push_back((rst.src, rst.dst, encode(&rst)));
             return;
         }
@@ -219,6 +224,7 @@ fn answer_on_its_own(w: &mut Wire, s: &Seg) {
     if syn_only && w.auto.answer_syn {
         let mut reply = Seg::from_peer(s.sport, PEER_ISS, s.seq.wrapping_add(1), SYN | ACK, &[]);
         reply.sport = s.dport;
+        reply.dst = s.src;
         if let Some(mss) = w.auto.mss {
             reply.options = vec![2, 4, (mss >> 8) as u8, mss as u8];
         }
@@ -227,6 +233,7 @@ fn answer_on_its_own(w: &mut Wire, s: &Seg) {
     if synack && w.auto.answer_synack {
         let mut reply = Seg::from_peer(s.sport, s.ack, s.seq.wrapping_add(1), ACK, &[]);
         reply.sport = s.dport;
+        reply.dst = s.src;
         w.inbound.push_back((reply.src, reply.dst, encode(&reply)));
     }
 }
@@ -252,7 +259,7 @@ fn ip_service(endpoint: u64, req: &[u8]) -> Vec<u8> {
             let mut dst = [0u8; 4];
             dst.copy_from_slice(&req[20..24]);
             assert_eq!(req[24], 6, "TCP rides protocol 6");
-            let s = decode(LOCAL, dst, &req[25..]);
+            let s = decode(w.address, dst, &req[25..]);
             answer_on_its_own(&mut w, &s);
             w.outbound.push(s);
             header(op, 0, 0)
@@ -260,7 +267,7 @@ fn ip_service(endpoint: u64, req: &[u8]) -> Vec<u8> {
         OP_GET_CONFIG => {
             let mut out = header(op, 0, 17);
             let mut body = [0u8; 17];
-            body[6..10].copy_from_slice(&LOCAL);
+            body[6..10].copy_from_slice(&w.address);
             out.extend_from_slice(&body);
             out
         }
@@ -297,6 +304,13 @@ pub fn reset() {
     w.inbound.clear();
     w.outbound.clear();
     w.auto = Auto::plain();
+    w.address = LOCAL;
+}
+
+/// Give this machine a new address, as a new lease does: net.ip answers
+/// GET_CONFIG with it, and what the capsule sends must come from it.
+pub fn set_address(address: [u8; 4]) {
+    wire().address = address;
 }
 
 pub fn set_auto(auto: Auto) {

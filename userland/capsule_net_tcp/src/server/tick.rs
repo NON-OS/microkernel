@@ -26,6 +26,7 @@ const IDLE_CAP_MS: u64 = 250;
 
 pub fn tick() {
     let now = now_ms();
+    crate::server::readdress::check(now);
     reap_timers(now);
     crate::server::orphans::reap_if_due(now);
     crate::server::retransmit::scan(now);
