@@ -1,8 +1,8 @@
 # ADR 0006, links units: the order of the work
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; L0, K2,
-K3 and part of K1 built, as [below](#l0-built), the rest not built. No unit lands before the review of this
+ADR 0006. Accepted with conditions, each met on these pages; L0, L1, K2,
+K3 and part of K1 built, as [below](#l0-built) and for L1 on its [own page](0006-clang-lld-image-bound-links-built-l1.md), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything

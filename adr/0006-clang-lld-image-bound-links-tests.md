@@ -1,7 +1,7 @@
 # ADR 0006, links tests: each test and the revert it catches
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; not built. Each test fails on main or under its planted
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1 built ([record](0006-clang-lld-image-bound-links-built-l1.md)), the rest not built. Each test fails on main or under its planted
 revert; each revert is planted once and run before its unit lands. Host
 tests live in `userland/fs_proofs/src/` beside `vfs_rooted_tests.rs` and
 `vfs_link_gate_tests.rs`. `R` is a run `/tmp/rustc/<w>.<n>`, `C` a child
