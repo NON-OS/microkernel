@@ -10013,7 +10013,9 @@
   ]
  },
  "userland/l2_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/l2_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_net_l2/src/protocol",
