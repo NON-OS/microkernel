@@ -32,8 +32,10 @@ if [ "$(cat "$B/.nonos-built" 2>/dev/null)" != "$STAMP" ]; then
 	bash "$HERE/prepare.sh" "$PRISTINE" "$B"
 	mapfile -t args < <(grep -v '^#' "$HERE/configure.args")
 	# -lm, -lpthread and -ldl are the empty archives of that musl, never
-	# the libraries of the build machine.
-	(cd "$B" && ERL_TOP="$B" ./configure CC="$HCC" CXX=false LD="$HCC" AR=llvm-ar RANLIB=llvm-ranlib \
+	# the libraries of the build machine. CC_FOR_BUILD names that musl too,
+	# so configure reads the machine as *-linux-musl, where build.sh finds
+	# yielding_c_fun, whatever compiler the calling shell exports.
+	(cd "$B" && ERL_TOP="$B" ./configure CC="$HCC" CC_FOR_BUILD="$HCC" CXX=false LD="$HCC" AR=llvm-ar RANLIB=llvm-ranlib \
 		LDFLAGS="-L$HOST/musl/sysroot/lib" LIBS="$RT" \
 		"${args[@]}") > "$HOST/configure.log" 2>&1 || { tail -n 30 "$HOST/configure.log" >&2; exit 1; }
 	ERL_TOP="$B" make -C "$B" -j"$JOBS" > "$HOST/make.log" 2>&1 || { tail -n 30 "$HOST/make.log" >&2; exit 1; }
