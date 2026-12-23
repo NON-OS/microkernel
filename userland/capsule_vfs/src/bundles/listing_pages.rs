@@ -38,7 +38,7 @@ impl Shelf {
             Ok(Spot::Top) => {
                 let mut names = shown(&mut st);
                 names.sort_unstable();
-                for name in names.into_iter().filter(|n| after.map_or(true, |a| *n > a)) {
+                for name in names.into_iter().filter(|n| after.is_none_or(|a| *n > a)) {
                     if !put(name, true) {
                         break;
                     }
