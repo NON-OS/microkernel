@@ -39,7 +39,7 @@ flowchart TD
    ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34 "attest_kernel"), [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset")).
 5. `jump_to_kernel` enters `kernel_entry`, which checks the handoff block:
    pointer, magic, version, size and security fields
-   ([`nonos-bootloader/src/handoff/jump/entry.rs:30`](../../nonos-bootloader/src/handoff/jump/entry.rs#L30 "jump_to_kernel"), [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"), [`src/boot/handoff/api/init.rs:51`](../../src/boot/handoff/api/init.rs#L51 "init_handoff")).
+   ([`nonos-bootloader/src/handoff/jump/entry.rs:30`](../../nonos-bootloader/src/handoff/jump/entry.rs#L30 "jump_to_kernel"), [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"), [`src/boot/handoff/api/init.rs:52`](../../src/boot/handoff/api/init.rs#L52 "init_handoff")).
 6. `microkernel_main` checks the loader that started it and refuses an
    unchecked one before init runs
    ([`src/kernel_core/init/entry/microkernel_main.rs:32`](../../src/kernel_core/init/entry/microkernel_main.rs#L32 "refuse_unchecked_loader"), [`src/security/boot/loader_check/run.rs:28`](../../src/security/boot/loader_check/run.rs#L28 "check_bootloader")).

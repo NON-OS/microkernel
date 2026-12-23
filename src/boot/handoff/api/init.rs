@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `init_handoff`: accepts the loader `BootHandoffV1` only if its
-//! magic, version, size, physical pointers and content checks hold, then
+//! magic, version, size, physical pointers, content and DMA record checks hold, then
 //! stores it once; `plausible` screens the raw pointer first.
 
 use core::mem::size_of;
 
+use super::super::types::dma_rule::{check, DmaVerdict};
 use super::super::types::{flags, BootHandoffV1, HANDOFF_MAGIC, HANDOFF_VERSION};
 use super::error::HandoffError;
 use super::query::BOOT_HANDOFF;
@@ -76,6 +77,7 @@ pub unsafe fn init_handoff(ptr: u64) -> Result<&'static BootHandoffV1, HandoffEr
 
     validate_pointers(handoff)?;
     validate_security(handoff)?;
+    validate_dma(handoff)?;
 
     if BOOT_HANDOFF.get().is_some() {
         return Err(HandoffError::AlreadyInitialized);
@@ -96,4 +98,15 @@ fn validate_pointers(handoff: &BootHandoffV1) -> Result<(), HandoffError> {
         return Err(HandoffError::InvalidData);
     }
     Ok(())
+}
+
+/// The DMA record, whole, before anything reads it (types/dma_rule.rs).
+fn validate_dma(handoff: &BootHandoffV1) -> Result<(), HandoffError> {
+    let fb = handoff.framebuffer().map(|f| (f.ptr, f.size));
+    let present = handoff.has_flag(flags::DMA_HANDOFF);
+    let hardened = handoff.has_flag(flags::PROFILE_HARDENED);
+    match check(present, &handoff.dma, fb, hardened) {
+        DmaVerdict::Refused(refusal) => Err(HandoffError::DmaRecord { refusal }),
+        DmaVerdict::Absent | DmaVerdict::Accepted(_) => Ok(()),
+    }
 }

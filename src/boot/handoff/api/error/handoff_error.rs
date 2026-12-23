@@ -16,9 +16,10 @@
 
 //! `HandoffError`: why a boot handoff is refused (null pointer, magic,
 //! version or size mismatch, zero entropy seed, memory map or framebuffer
-//! faults, entry point out of range), with messages.
+//! faults, entry point out of range, a DMA record refused), with messages.
 
 use super::fb_geometry_reason::FbGeometryReason;
+use crate::boot::handoff::types::dma_rule::DmaRefusal;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HandoffError {
@@ -32,6 +33,7 @@ pub enum HandoffError {
     MemoryMapEntrySize { expected: u32, got: u32 },
     FramebufferGeometry { reason: FbGeometryReason },
     EntryPointOutOfRange,
+    DmaRecord { refusal: DmaRefusal },
 }
 
 impl HandoffError {
@@ -47,6 +49,7 @@ impl HandoffError {
             Self::MemoryMapEntrySize { .. } => "Memory map entry size mismatch",
             Self::FramebufferGeometry { .. } => "Framebuffer geometry rejected",
             Self::EntryPointOutOfRange => "Kernel entry point outside NØNOS image window",
+            Self::DmaRecord { .. } => "DMA hand-off refused",
         }
     }
 }

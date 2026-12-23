@@ -21,6 +21,8 @@ pub mod boot_evidence;
 pub mod boot_media;
 pub mod constants;
 pub mod dma;
+pub mod dma_rule;
+mod dma_verdict;
 pub mod firmware;
 pub mod flag_names;
 pub mod floor_approval;
