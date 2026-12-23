@@ -52,6 +52,8 @@ pub fn new() -> State {
         wifi_network_count: 0,
         wifi_scan: WifiScan::Idle,
         wifi_diag: WifiDiag::new(),
+        wifi_absent: super::absent::Absent::new(),
+        bt_absent: super::absent::Absent::new(),
         wifi_pass: WifiPass::new(),
         wifi_connect: WifiConnect::Idle,
         wifi: WifiExtra::new(),

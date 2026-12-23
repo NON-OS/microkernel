@@ -57,6 +57,10 @@ pub struct State {
     pub wifi_scan: WifiScan,
     /// What the driver and net_core last said, for the panel to diagnose.
     pub wifi_diag: WifiDiag,
+    /// The Wi-Fi page's looks for a driver while none answers (absent.rs).
+    pub wifi_absent: super::absent::Absent,
+    /// The Bluetooth page's looks for an adapter while none is there.
+    pub bt_absent: super::absent::Absent,
     /// The passphrase editor for a secured network.
     pub wifi_pass: WifiPass,
     /// The outcome of the last connection attempt.

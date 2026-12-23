@@ -29,6 +29,12 @@ pub mod net_poll;
 #[path = "../../capsule_settings/src/settings/tick_view.rs"]
 pub mod tick_view;
 
+/* How often a page looks again for hardware that was not there. */
+#[path = "../../capsule_settings/src/settings/state/absent.rs"]
+pub mod absent;
+#[cfg(test)]
+mod absent_tests;
+
 /// The pure WiFi panel modules, grouped so their `super::` references resolve;
 /// adapter enumeration calls the broker and stays out.
 pub mod wifi;
