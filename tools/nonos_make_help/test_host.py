@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The host make runs on: a machine the flake does not build for is told so
 before any target starts, in the words that fit it, while the goals that build
-nothing still run. Every other host is a stand-in: HOST on the command line,
-or a uname and a sysctl on PATH."""
+nothing still run; and a tool of the tree runs on the python3 of the machine
+only when it is new enough, on that of the flake otherwise. Every other host
+is a stand-in: HOST on the command line, or a uname and a sysctl on PATH."""
 
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -64,6 +66,41 @@ class Hosts(StandIns):
         self.assertIn("Intel Mac", make("shell", path=self.bin).stderr)
         self.program("sysctl", '[ "$*" = "-n hw.optional.arm64" ] && echo 1')
         self.assertIn(WORK, make("shell", path=self.bin).stdout)
+
+
+class Python(StandIns):
+    """tools/nonos-python, whose own python3 and nix are the stand-ins."""
+
+    def run_it(self, *args, nix="nix"):
+        if not os.path.exists(os.path.join(self.bin, "sh")):
+            os.symlink(shutil.which("sh"), os.path.join(self.bin, "sh"))
+        return subprocess.run([shutil.which("sh"), "tools/nonos-python", *args], cwd=ROOT, capture_output=True,
+                              text=True, timeout=60, env={"PATH": self.bin, "NIX": nix})
+
+    # A python3 of `version`, which runs what -c gives it and else names its arguments.
+    def python(self, *version):
+        self.program("python3", f'if [ "$1" = -c ]; then exec {sys.executable} -c "import sys; '
+                                f'sys.version_info = {version}; $2"; fi; echo "host python: $*"')
+
+    def test_a_new_enough_python3_runs_the_tool_with_its_arguments(self):
+        self.program("nix", "echo nix")
+        for version in ((3, 9, 6), (3, 13, 0)):
+            self.python(*version)
+            self.assertEqual(self.run_it("tool", "a b").stdout, "host python: tool a b\n", version)
+
+    def test_an_old_or_missing_python3_leaves_it_to_the_flake(self):
+        self.program("nix", 'echo "nix: $*"')
+        self.assertEqual(self.run_it("tool", "x").stdout, "nix: develop --command python3 tool x\n")
+        self.python(3, 8, 20)
+        self.assertEqual(self.run_it("tool", "x").stdout, "nix: develop --command python3 tool x\n")
+        self.program("other", 'echo "other: $*"')
+        self.assertEqual(self.run_it("tool", nix="other --flag").stdout, "other: --flag develop --command python3 tool\n")
+
+    def test_with_neither_it_says_what_to_install(self):
+        r = self.run_it("tool")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("missing nix", r.stderr)
+        self.assertIn("nixos.org/download", r.stderr)
 
 
 if __name__ == "__main__":

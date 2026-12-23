@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# tools/nonos-python FILE [ARG]...: a tool of the tree on the python3 of this
+# machine when that is 3.9 or later, the version macOS ships, and on the
+# python3 of the flake otherwise. NIX names the nix command, as in make.
+# Exit status 2 when there is neither.
+
+if python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+	exec python3 "$@"
+fi
+nix=${NIX:-nix}
+if ! command -v "${nix%% *}" >/dev/null 2>&1; then
+	echo "missing nix, and no python3 of 3.9 or later: every build runs in the flake;" >&2
+	echo "install Nix (https://nixos.org/download) and run make again" >&2
+	exit 2
+fi
+# NIX may be a command with arguments, so it is split into words here.
+# shellcheck disable=SC2086
+exec $nix develop --command python3 "$@"

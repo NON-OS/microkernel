@@ -7,21 +7,19 @@
 
 ## Configure: choose capsules, drivers, attestation and the machine a boot starts (PLAIN=1 for prompts); writes .nonos-config
 menu:
-	@if command -v python3 >/dev/null; then python3 tools/nonos-menu $(if $(PLAIN),--plain); \
-	else $(NIX) develop --command python3 tools/nonos-menu $(if $(PLAIN),--plain); fi
+	@$(HOST_PY) tools/nonos-menu $(if $(PLAIN),--plain)
 
 # The device make gate needs and the gate it runs; tests point these, and
 # NONOS_CONFIG_FILE (the Makefile's), elsewhere to see each target refuse
 # or hand over without a build, a boot or a gate.
 KVM_DEV ?= /dev/kvm
 GATE ?= tools/kvm-host/gate.sh
-# What a target lacks, named before it starts (tools/nonos_need); without
-# python3 on the host there is nothing to ask, and the flake shell has it.
-# make passes NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
-NEED ?= $(if $(shell command -v python3 2>/dev/null),NIX='$(NIX)' python3 tools/nonos-need,true)
+# What a target lacks, named before it starts (tools/nonos_need). make passes
+# NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
+NEED ?= $(HOST_PY) tools/nonos-need
 # The kernel's own refusals of the chosen features, said before the build, and
 # the proof after it that the packed kernel is the one asked for (tools/nonos_own_image).
-OWN ?= NONOS_SMP=$(NONOS_SMP) python3 tools/nonos-own-image
+OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 
 # Each recipe is one shell line, so a refusal cannot fall through to the work.
 ## Build: the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with the local development key and proved

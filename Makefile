@@ -118,7 +118,7 @@ clean:
 
 ## Tools: this list, generated from the targets
 help:
-	@python3 tools/nonos-make-help 2>/dev/null || $(NIX) develop --command python3 tools/nonos-make-help
+	@$(HOST_PY) tools/nonos-make-help
 
 include mk/top/dev.mk mk/top/boot.mk mk/top/config.mk
 
