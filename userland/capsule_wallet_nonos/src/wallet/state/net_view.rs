@@ -37,6 +37,10 @@ pub struct Network {
     /// The last whole read of each network, in `chain::NETWORKS` order, for
     /// the screens.
     pub last_read: [Option<LastRead>; crate::wallet::chain::COUNT],
+    /// The once-only address the last refresh asked about, if it did, and
+    /// the last one before: they are asked about in turn.
+    pub once: Option<[u8; 20]>,
+    pub once_at: [u8; 20],
 }
 
 impl Network {
@@ -48,6 +52,8 @@ impl Network {
             probe_step: 0,
             job: None,
             last_read: [None; crate::wallet::chain::COUNT],
+            once: None,
+            once_at: [0; 20],
         }
     }
 }

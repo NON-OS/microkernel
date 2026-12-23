@@ -112,6 +112,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_30_review_stake", crate::armed_states::staking()),
         ("side_38_review_stake_held", crate::armed_states::staking_held()),
         ("side_39_export_held", crate::armed_states::export_held()),
+        ("side_40_review_unlisted", crate::send_states::unlisted()),
         ("side_31_review_unstake", crate::armed_states::unstaking()),
         ("side_32_review_bond", crate::armed_states::bond()),
         ("side_33_bond_sent", crate::armed_states::bond_sent()),

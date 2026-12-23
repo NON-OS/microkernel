@@ -60,13 +60,25 @@ pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
         let waiting = |a: &[u8; 20]| !sent.open(chain, a).is_empty();
         let (me, by_settle) = (&state.acct.address, settle.as_ref().map(|p| (p, waiting(p))));
         let from = crate::wallet::send::sender::follow_next(me, waiting(me), by_settle);
-        state.net.job = Some(match (scan, from) {
-            (Some(job), _) => job,
-            (None, None) => account_job(state),
-            (None, Some(from)) => {
-                let host = crate::wallet::net::step::follow_host(sent.doubted(chain, from));
-                Job::follow(sent.open(chain, from), from, host)
+        /* A once-only address is asked about by itself, every other refresh. */
+        let once = match state.net.once.take() {
+            Some(last) => {
+                state.net.once_at = last;
+                None
             }
+            None => sent.open_once(chain, me, state.net.once_at),
+        };
+        state.net.job = Some(if let Some(job) = scan {
+            job
+        } else if let Some((at, hashes)) = once {
+            let host = crate::wallet::net::step::follow_host(sent.doubted_of(&hashes));
+            state.net.once = Some(at);
+            Job::follow(hashes, &at, host)
+        } else if let Some(from) = from {
+            let host = crate::wallet::net::step::follow_host(sent.doubted(chain, from));
+            Job::follow(sent.open(chain, from), from, host)
+        } else {
+            account_job(state)
         });
     }
     let Some(finished) = state.net.job.as_mut().and_then(Job::step) else {

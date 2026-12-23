@@ -40,6 +40,7 @@ pub(super) fn entry(from: [u8; 20], nonce: u64, tag: u8) -> Sent {
     Sent {
         chain: 1,
         from,
+        signer: None,
         nonce,
         hash,
         at_ms: 0,

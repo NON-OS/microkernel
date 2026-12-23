@@ -39,6 +39,7 @@ fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
     Sent {
         chain,
         from: ME,
+        signer: None,
         nonce,
         hash: [tag; 32],
         at_ms: 1_000,

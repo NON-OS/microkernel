@@ -31,6 +31,7 @@ pub(super) fn noted(state: &mut State, chain: u64) -> bool {
     let sent = Sent {
         chain,
         from: state.tx.from,
+        signer: None,
         nonce: state.tx.nonce,
         hash: state.tx.hash,
         at_ms: nonos_libc::mk_uptime_ms(),

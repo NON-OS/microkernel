@@ -41,6 +41,10 @@ pub fn stops(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) -> u32
         hits::put(Press::Dismiss, Rect::new(x, y, w, end - y));
         y = end + px(20);
     }
+    if state.failure.is_none() && state.history.told.is_some() {
+        let (head, why) = crate::wallet::history::UNLISTED;
+        y = notice(fb, x, y, w, head, why) + px(20);
+    }
     if let Some(WalletRoute::Down(why)) = state.net.link.route {
         y = notice(fb, x, y, w, "No route", why) + px(20);
     }

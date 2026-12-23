@@ -26,7 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
 use super::actions::actions;
-use super::activity_rows::{ago, came, fate, fee, id, to, told, what, when};
+use super::activity_rows::{ago, came, fate, fee, id, signer, to, told, what, when};
 use super::activity_said::{
     chain_button, dropped, lead, read_back, ALONE, AMISS, FORGET, LIMIT, NONE,
 };
@@ -113,7 +113,8 @@ fn sent_lines(s: &Sent, (up, unix): (i64, u64)) -> Lines {
         None => ago(up.saturating_sub(s.at_ms).max(0) as u64 / 1000),
     };
     let lead = [(what(&s.did), fate(s)), (to(&s.did.to), day)];
-    (lead, Vec::from([fee(&s.did), id(&s.hash)]))
+    let under = [Some(fee(&s.did)), signer(s), Some(id(&s.hash))];
+    (lead, under.into_iter().flatten().collect())
 }
 
 fn seen_lines(s: &Seen, unix: u64) -> Lines {

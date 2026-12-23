@@ -19,10 +19,13 @@
 
 use alloc::vec::Vec;
 
-use shield_wire::{field, unhex, OP_SIGN_FROM_FRESH};
+use shield_wire::{field, unhex, FreshAsk, OP_SIGN_FROM_FRESH};
 
 use super::escrowing::Escrowing;
-use super::send_step::SendStep;
+use super::send_step::{SendStep, DISPUTE};
+use crate::wallet::history::{self, Signed};
+use crate::wallet::send::sent::{Act, Did, Payee, Word};
+use crate::wallet::send::ASSET_ETH;
 use crate::wallet::state::State;
 
 const NOT_SIGNED: &str = "The Shield did not sign the transaction from the refund address.";
@@ -54,10 +57,48 @@ pub fn sign(state: &mut State) -> bool {
     true
 }
 
-/// SIGN_FROM_FRESH's answer: the raw transaction, to broadcast.
+/// SIGN_FROM_FRESH's answer: the raw transaction, to broadcast once its row
+/// is on the disk (history::going).
 pub fn signed(state: &mut State, body: &str) {
+    let mut hash = [0u8; 32];
     let raw = field(body, "raw").and_then(unhex);
+    let raw = raw.filter(|raw| crate::wallet::tx_hash::tx_hash(raw, &mut hash));
+    taken(state, raw.map(|raw| (raw, hash)));
+}
+
+/// The same once hashed: the transaction and its own hash, or none signed.
+pub fn taken(state: &mut State, signed: Option<(Vec<u8>, [u8; 32])>) {
     let Some(e) = escrowing(state) else { return };
-    e.raw = raw.clone();
-    e.step = raw.map_or(SendStep::Failed(NOT_SIGNED), SendStep::Broadcasting);
+    let SendStep::Signing(ask) = &e.step else { return };
+    let (ask, kind) = (ask.clone(), e.kind);
+    let step = match signed {
+        Some((raw, hash)) => noted(state, &ask, kind, hash).map(|()| (raw, hash)),
+        None => Err(NOT_SIGNED),
+    };
+    let Some(e) = escrowing(state) else { return };
+    (e.raw, e.hash) = (step.as_ref().ok().map(|s| s.0.clone()), step.as_ref().ok().map(|s| s.1));
+    e.step = step.map_or_else(SendStep::Failed, |(raw, _)| SendStep::Broadcasting(raw));
+}
+
+fn noted(state: &mut State, ask: &FreshAsk, kind: u8, hash: [u8; 32]) -> Result<(), &'static str> {
+    let act = if kind == DISPUTE { Act::Dispute } else { Act::Refund };
+    let fee_cap = u128::from(ask.gas).saturating_mul(ask.max_fee);
+    let did = Did { act, asset: ASSET_ETH, amount: 0, to: Payee::Account(ask.to), fee_cap };
+    let tx = Signed { chain: ask.chain_id, nonce: ask.nonce, hash, value: ask.value };
+    let sent = history::row(state, Some(ask.address), tx, did);
+    if history::going(state, sent, false) {
+        return Ok(());
+    }
+    /* The purchase says it as its own step. */
+    state.failure = None;
+    Err(history::UNWRITTEN)
+}
+
+/// Its broadcast was answered: settle took it, or it is not known.
+pub fn answered(state: &mut State) {
+    let Some(e) = escrowing(state) else { return };
+    let Some(hash) = e.hash else { return };
+    let took = matches!(e.step, SendStep::Sent(h) if h == hash);
+    let word = if took { Word::Taken } else { Word::Unknown };
+    history::ended(state, &hash, Some(word));
 }

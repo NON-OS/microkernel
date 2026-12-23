@@ -52,6 +52,7 @@ pub fn after_sign(
             ledger.record_publisher(Sent {
                 chain: send.chain_id,
                 from: send.from,
+                signer: None,
                 nonce: q.nonce,
                 hash,
                 at_ms: now_ms,
