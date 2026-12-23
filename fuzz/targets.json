@@ -941,6 +941,10 @@
       "target": "ahci_reply"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "nvme_read"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
