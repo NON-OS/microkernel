@@ -53,6 +53,7 @@ mod tile_hover;
 pub mod toast_clock;
 pub mod trusted_band;
 pub mod wallpaper_policy;
+mod window_line;
 mod wm_notify;
 mod wm_notify_switch;
 mod wm_notify_toast;

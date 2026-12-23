@@ -70,3 +70,11 @@ pub fn decode_wm_notice(buf: &[u8]) -> Option<Option<WmNotice>> {
     };
     Some(Some(WmNotice { event, owner_pid, window_id }))
 }
+
+/// The two place words of a notification `decode_wm_notice` took: for an
+/// open, where the window manager put the window (x, y).
+pub fn place_of(buf: &[u8]) -> Option<(u32, u32)> {
+    let word =
+        |at: usize| buf.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    Some((word(20)?, word(24)?))
+}

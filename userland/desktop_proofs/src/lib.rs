@@ -73,6 +73,9 @@ pub mod switch_geometry;
 mod close_line_tests;
 #[path = "../../capsule_desktop_shell/src/server/close_line.rs"]
 pub mod shell_close_line;
+#[path = "../../capsule_desktop_shell/src/server/window_line.rs"]
+pub mod shell_window_line;
+mod window_line_tests;
 
 // The colours of the shell, from the roles of the theme.
 pub mod shell_palette;
