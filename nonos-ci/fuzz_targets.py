@@ -55,8 +55,8 @@ def tree_targets():
 
 def parser_targets(text, tree):
     """(crate, target) for each fuzz target the parser table names: in the
-    target column, a code span that is a crate followed by one that is a
-    target of that crate."""
+    target column, each code span that is a target of the crate named by the
+    last crate span before it, so one crate may head several targets."""
     out = set()
     table = text.split(PARSERS, 1)[1].split("\n## ", 1)[0] if PARSERS in text else ""
     for line in table.splitlines():
@@ -64,7 +64,7 @@ def parser_targets(text, tree):
         if len(cells) < 3:
             continue
         spans = re.findall(r"`([^`]+)`", cells[-1])
-        out |= {p for p in zip(spans, spans[1:]) if p in tree}
+        out |= headed(spans, tree)
     return out
 
 
@@ -117,6 +117,19 @@ def main():
             out.write(f"{len(ci)} fuzz targets run here; {len(left)} are not fuzzed in CI ({LIST}):\n\n")
             out.write("".join(f"- `{c}` `{t}`\n" for c, t in left))
     return 0
+
+
+def headed(spans, tree):
+    """(crate, target) for each of `spans` that is a target of the crate
+    named by the last crate span before it."""
+    out, crate = set(), None
+    crates = {c for c, _ in tree}
+    for span in spans:
+        if span in crates:
+            crate = span
+        elif (crate, span) in tree:
+            out.add((crate, span))
+    return out
 
 
 if __name__ == "__main__":

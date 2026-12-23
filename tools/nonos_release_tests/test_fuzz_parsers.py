@@ -26,8 +26,10 @@ SPEC = importlib.util.spec_from_file_location("fuzz_targets", os.path.join(HERE,
 fuzz_targets = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(fuzz_targets)
 
-PARSED = {("userland/kernel_proofs", "syscall_gate"), ("userland/edid_proofs", "edid")}
-TREE = PARSED | {("userland/other", "outside")}
+PARSED = {("userland/kernel_proofs", "syscall_gate"), ("userland/edid_proofs", "edid"),
+          ("userland/tls_proofs", "tls_cert"), ("userland/tls_proofs", "tls_record"),
+          ("userland/edid_proofs", "edid_ext")}
+TREE = PARSED | {("userland/other", "outside"), ("userland/edid_proofs", "unnamed")}
 TEXT = f"""# Fuzzing
 
 | crate | note |
@@ -40,6 +42,8 @@ TEXT = f"""# Fuzzing
 |---|---|---|
 | syscall number | `src/syscall/abi` decode | `userland/kernel_proofs` `syscall_gate` |
 | monitor EDID | `nonos_edid` base block | `userland/edid_proofs` `edid` |
+| TLS chain and records | `nonos_tls` | `userland/tls_proofs` `tls_cert`, `tls_record` |
+| two crates | `x` | `userland/other` `edid_ext`, `userland/edid_proofs` `edid_ext` |
 | a reader with no target yet | `src/x.rs` | `userland/none` `none` |
 
 ## Running one by hand
@@ -51,6 +55,12 @@ class ParserTable(unittest.TestCase):
     def test_only_the_target_column_of_the_parser_table_is_read(self):
         self.assertEqual(fuzz_targets.parser_targets(TEXT, TREE), PARSED)
         self.assertEqual(fuzz_targets.parser_targets(TEXT, set()), set())
+
+    def test_one_crate_heads_every_target_after_it(self):
+        found = fuzz_targets.parser_targets(TEXT, TREE)
+        self.assertIn(("userland/tls_proofs", "tls_record"), found)
+        self.assertNotIn(("userland/other", "edid_ext"), found)
+        self.assertNotIn(("userland/edid_proofs", "unnamed"), found)
 
     def test_a_page_without_the_table_names_nothing(self):
         self.assertEqual(fuzz_targets.parser_targets("# Fuzzing\n", TREE), set())
