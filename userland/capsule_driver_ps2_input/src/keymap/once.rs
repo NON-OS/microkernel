@@ -18,12 +18,13 @@
 //!
 //! The keyboard repeats a held key as more make codes. Mute held would flip
 //! the sound on and off at the repeat rate, and the power key held would ask
-//! for a shutdown thirty times a second, so their repeats are dropped here and
+//! for a shutdown thirty times a second, as the sleep key would ask to sleep,
+//! so their repeats are dropped here and
 //! each press acts once, as the USB driver's repeat leaves them out too.
 
-use super::set1::{KEYCODE_MUTE, KEYCODE_POWER};
+use super::set1::{KEYCODE_MUTE, KEYCODE_POWER, KEYCODE_SLEEP};
 
 /// Whether `keycode` acts once per press, its repeats posting nothing.
 pub fn acts_once(keycode: u32) -> bool {
-    matches!(keycode, KEYCODE_MUTE | KEYCODE_POWER)
+    matches!(keycode, KEYCODE_MUTE | KEYCODE_POWER | KEYCODE_SLEEP)
 }

@@ -20,14 +20,19 @@
 use super::keymap_tests::{decode, SYSTEM_KEYS};
 use crate::keymap::once::acts_once;
 use crate::keymap::set1::{
-    KEYCODE_F1, KEYCODE_MUTE, KEYCODE_POWER, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP,
+    KEYCODE_F1, KEYCODE_MUTE, KEYCODE_POWER, KEYCODE_SLEEP, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP,
 };
 
 #[test]
 fn the_system_keys_sit_in_a_block_of_their_own() {
     // 0x1001.. modifiers, 0x1101.. F keys, 0x1201.. navigation, 0x1301.. these.
-    let codes = [KEYCODE_MUTE, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP, KEYCODE_POWER];
-    assert_eq!(codes, [0x1301, 0x1302, 0x1303, 0x1304]);
+    let codes =
+        [KEYCODE_MUTE, KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP, KEYCODE_POWER, KEYCODE_SLEEP];
+    assert_eq!(
+        codes,
+        [0x1301, 0x1302, 0x1303, 0x1304, 0x1309],
+        "0x1305 to 0x1308 are the kernel's"
+    );
     for code in codes {
         assert!(code > KEYCODE_F1 && !(0x20..=0x7E).contains(&code));
     }
@@ -48,10 +53,11 @@ fn the_system_keys_sit_in_a_block_of_their_own() {
 }
 
 #[test]
-fn mute_and_power_act_once_and_the_volume_steps_repeat() {
+fn mute_power_and_sleep_act_once_and_the_volume_steps_repeat() {
     // A held key repeats as more make codes; the driver drops these two's.
     assert!(acts_once(KEYCODE_MUTE));
     assert!(acts_once(KEYCODE_POWER));
+    assert!(acts_once(KEYCODE_SLEEP), "held, Sleep asks once");
     assert!(!acts_once(KEYCODE_VOLUME_UP), "held, Volume Up keeps stepping");
     assert!(!acts_once(KEYCODE_VOLUME_DOWN));
     assert!(!acts_once(u32::from(b'a')));

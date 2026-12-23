@@ -50,9 +50,11 @@ pub const KEYCODE_DEL: u32 = 0x120A;
 // sequence, and Break, E0 46, with Ctrl held), at the end of the block.
 pub const KEYCODE_PRINT: u32 = 0x120B;
 pub const KEYCODE_PAUSE: u32 = 0x120C;
-// The system keys: the laptop's Fn volume keys and the power button. The
-// router hands them to the desktop shell whatever window has focus.
+// The system keys: the laptop's Fn volume keys, the power button and the
+// sleep key. The router hands them to the desktop shell whatever window has
+// focus. 0x1305 to 0x1308 are the lid and brightness keys the kernel posts.
 pub const KEYCODE_MUTE: u32 = 0x1301;
 pub const KEYCODE_VOLUME_DOWN: u32 = 0x1302;
 pub const KEYCODE_VOLUME_UP: u32 = 0x1303;
 pub const KEYCODE_POWER: u32 = 0x1304;
+pub const KEYCODE_SLEEP: u32 = 0x1309;
