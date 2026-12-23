@@ -65,7 +65,7 @@ fn each_line_says_who_needs_what_and_why() {
     for says in [
         "devices would reach all memory",
         "VT-d or AMD-Vi",
-        "red No DMA protection entry of the boot menu",
+        "switch DMA protection off in the boot menu",
     ] {
         assert!(consent.contains(says), "{says}");
     }

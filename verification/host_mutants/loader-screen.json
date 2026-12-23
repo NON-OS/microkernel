@@ -22,5 +22,13 @@
   "new": "lit(p, centre, share) + (on + part) * 0.0",
   "test": "no_edge_of_the_light",
   "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-line-says-the-consent",
+  "file": "nonos-bootloader/src/bootmenu/model.rs",
+  "old": "EntryKind::Toggle { on: !f.setup.dma_consent }",
+  "new": "EntryKind::Toggle { on: f.setup.dma_consent }",
+  "test": "the_lines_say_the_consent",
+  "crate": "userland/boot_screen_proofs"
  }
 ]

@@ -71,7 +71,7 @@ Paths in the table are under `src/memory/`. `init_all_memory_subsystems` brings 
 
 ## Limits
 
-- `encryption/` and `mmu/` are x86_64 only ([`src/memory/mod.rs:38`](../../src/memory/mod.rs#L38 "encryption"), [`src/memory/mod.rs:50`](../../src/memory/mod.rs#L50 "mmu")). With no remapping unit in service a device reaches all of memory, so such a boot stops on the refusal card unless the person chose the "No DMA protection" boot entry, and then only an allowlist of one storage and one display controller goes unconfined ([`src/memory/iommu/no_iommu_rule.rs:19`](../../src/memory/iommu/no_iommu_rule.rs#L19 "VT-d")).
+- `encryption/` and `mmu/` are x86_64 only ([`src/memory/mod.rs:38`](../../src/memory/mod.rs#L38 "encryption"), [`src/memory/mod.rs:50`](../../src/memory/mod.rs#L50 "mmu")). With no remapping unit in service a device reaches all of memory, so such a boot stops on the refusal card unless the person set DMA protection off in the boot menu, and then only an allowlist of one storage and one display controller goes unconfined ([`src/memory/iommu/no_iommu_rule.rs:19`](../../src/memory/iommu/no_iommu_rule.rs#L19 "VT-d")).
 - `nonos_*` aliases remain for drivers, storage and SMP callers ([`src/memory/mod.rs:23`](../../src/memory/mod.rs#L23 "aliases")).
 
 ## Check it yourself

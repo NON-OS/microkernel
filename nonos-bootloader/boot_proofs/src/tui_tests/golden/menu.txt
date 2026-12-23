@@ -5,7 +5,7 @@
    4   Air-Gapped           ready
    5   Recovery             ready
    6   Install NØNOS        ready
-   7   No DMA protection    off
+   7   DMA protection       off
    8   Shut down
     Boots when the kernel is signed, attested and current.
 machine  secure boot off · platform key absent · signature db not valid · tpm 2.0 measuring

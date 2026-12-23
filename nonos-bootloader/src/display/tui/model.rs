@@ -76,7 +76,7 @@ pub struct Entry<'a> {
     pub policy: Option<&'a [u8]>,
     /// What the policy needs from this machine (bootmenu/ready.rs).
     pub needs: &'a [Need<'a>],
-    /// A setting that weakens a protection, drawn as a danger.
+    /// A protection switched off, drawn as a danger.
     pub danger: bool,
 }
 

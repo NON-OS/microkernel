@@ -21,8 +21,8 @@ one kind.
 
 Every machine is booted twice: once with VT-d or AMD-Vi on in the firmware setup, and once
 with it off. With it off, the first boot must stop on the refusal card with
-`[IOMMU] posture=refused` and `consent=0`, naming No DMA protection; then set No DMA
-protection in the boot menu (it reads ON in red) and boot again. That boot must carry
+`[IOMMU] posture=refused` and `consent=0`, naming the DMA protection setting; then set DMA
+protection off in the boot menu (it reads `off` in amber) and boot again. That boot must carry
 `[IOMMU] posture=dma-allowlist` with `consent=1`, reach the desktop on its disk and
 display, refuse every other DMA device by name, the Device memory line of Proofs must read `Open`, the
 splash must say `device DMA not confined by hardware` in red, and the band of the compositor must have a red edge.

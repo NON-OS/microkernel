@@ -109,7 +109,10 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
             Some(Pick::DeviceMemory) => {
                 f.unkept = !setup::switch_dma(st, !setup::dma_consent());
                 if f.unkept {
-                    log_warn("menu", "No DMA protection was not kept: it holds for this start");
+                    log_warn(
+                        "menu",
+                        "the DMA protection setting was not kept: it holds for this start",
+                    );
                 }
                 f.setup.dma_consent = setup::dma_consent();
                 dirty = Some(Dirty::Menu);

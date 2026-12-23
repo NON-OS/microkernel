@@ -31,18 +31,18 @@ The entries, in order ([`ENTRIES`](../../nonos-bootloader/src/bootmenu/entries.r
 | 4 | Air-Gapped | No network driver or service starts. |
 | 5 | Recovery | A terminal and files. No network, no setup. |
 | 6 | `Install NØNOS` | Writes to the disk you choose, after you confirm. |
-| 7 | No DMA protection | Devices may read and write all memory. Only with no IOMMU. Enter switches it. |
+| 7 | DMA protection | Off: with no IOMMU, devices may read and write all memory. Enter switches it. |
 | 8 | Shut down | Power off. |
 
 The default entry is Standard, or the one chosen in kernel setup, and always Hardened on an image whose build floor is Hardened. The countdown runs on it, and the foot of the menu shows it, for example `Standard starts in 10 s`. Any key stops the countdown, and the line goes away.
 
-No DMA protection boots nothing. Enter switches the setting, reads it back
+DMA protection boots nothing. Enter switches the setting, reads it back
 from the firmware, and the menu stays open (`Pick::DeviceMemory`,
 [`nonos-bootloader/src/bootmenu/run.rs:107-110`](../../nonos-bootloader/src/bootmenu/run.rs#L107-L110 "DeviceMemory")).
 The loader keeps it in a firmware variable that only boot services can read or
 write, so no running system can grant it to itself
 ([`nonos-bootloader/src/boot_entry/vars.rs:18-23`](../../nonos-bootloader/src/boot_entry/vars.rs#L18-L23 "DMA")).
-While it is set, the line reads `on`, selected or not. It matters only on
+The line reads `on`, or `off` in amber, selected or not. It matters only on
 a machine with no IOMMU in service: see
 [Platform coverage](../hardware/coverage-platform.md).
 
@@ -54,7 +54,7 @@ a machine with no IOMMU in service: see
 | Home or Page Up | the first entry |
 | End or Page Down | the last entry |
 | `1` to `8` | jump to that entry |
-| Enter | start the selected entry, or switch No DMA protection |
+| Enter | start the selected entry, or switch DMA protection |
 | Tab | open or close the detail of the entry, in the text menu |
 | `t`, `c` | larger text, high contrast; kept for the next boot |
 | `k` | open [kernel setup](../boot/kernel-setup.md) once the kernel is checked |

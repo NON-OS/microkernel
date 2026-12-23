@@ -35,7 +35,7 @@ POSTURE = re.compile(r"\[IOMMU\] (\S+) present, enforcing=(\d), unconfined grant
 # The posture each IOMMU QEMU can present must produce: (vendor, enforcing).
 EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "0")}
 # The own line of the no-IOMMU posture, said once when the boot takes it:
-# dma-allowlist, only with the No DMA protection consent (the boot menu, or a
+# dma-allowlist, only with DMA protection switched off (the boot menu, or a
 # dev-qemu loader); without it the boot stops (NKA-2026-030).
 TAKEN = re.compile(r"\[IOMMU\] posture=dma-allowlist reason=(\S+) profile=")
 TAILS = (", posture=dma-allowlist",)
@@ -82,7 +82,7 @@ def judge_stop(cell, text):
     if not REFUSED.search(text):
         bad.append("no refused posture line with consent=0")
     if STOP not in text:
-        bad.append("the boot did not stop on the No DMA protection card")
+        bad.append("the boot did not stop on the DMA protection card")
     if "Capsules spawned" in text or TAKEN.search(text):
         bad.append("the boot went on with no IOMMU and no consent")
     if cell.iommu == "amd-iommu" and AMD_VI_NAMED not in text:

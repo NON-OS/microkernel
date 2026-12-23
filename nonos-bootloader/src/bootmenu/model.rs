@@ -45,7 +45,7 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
     let entries: [Entry<'_>; N] = core::array::from_fn(|i| {
         let e = &ENTRIES[i];
         let kind = match e.action {
-            Pick::DeviceMemory => EntryKind::Toggle { on: f.setup.dma_consent },
+            Pick::DeviceMemory => EntryKind::Toggle { on: !f.setup.dma_consent },
             Pick::Run(MenuAction::Shutdown) => EntryKind::Power,
             Pick::Run(_) => EntryKind::Boot,
         };
@@ -56,7 +56,7 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
             kind,
             policy: policy_of(e.action, f.setup.raised).map(word),
             needs: &lists[i][..lens[i]],
-            danger: e.action == Pick::DeviceMemory,
+            danger: kind == EntryKind::Toggle { on: false },
         }
     });
     let s = f.sec;

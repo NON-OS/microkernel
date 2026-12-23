@@ -68,7 +68,7 @@ AMD-Vi backend, since `microkernel-core` carries `nonos-iommu-amdvi`
 
 With no unit in service at all, a boot that is not Hardened, Air-Gapped or
 AgentProof stops on the refusal card unless the person consents: the card
-names the reason and the No DMA protection entry of the boot menu, which reads
+names the reason and the DMA protection entry of the boot menu, which reads
 ON in red when set (NKA-2026-030, `stops` and `wants_consent` in
 `src/memory/iommu/no_iommu_refusal.rs` and `src/memory/iommu/no_iommu_rule.rs`).
 Enter switches it, and so does [kernel setup](../boot/kernel-setup.md). The

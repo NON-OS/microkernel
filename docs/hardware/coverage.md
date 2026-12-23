@@ -46,7 +46,7 @@ date ([`coverage.py:41`](../../tools/hardware/coverage.py#L41 "argv")). "In Stan
 ## The P0 gaps, 25 October 2026
 
 1. **No IOMMU in service.** Firmware with VT-d or AMD-Vi off refuses every claim and the boot
-   stops at the splash. Now such a boot stops on the refusal card naming No DMA protection;
+   stops at the splash. Now such a boot stops on the refusal card naming the DMA protection setting;
    once the person sets it in the boot menu, the no-IOMMU posture boots it marked: one disk
    and one display controller unconfined and every other DMA device refused.
 2. **Drivers listed and not sealed.** e1000e (Intel I219, the onboard port of most Intel
