@@ -1,13 +1,15 @@
 # i2c_hid_proofs fuzz
 
-cargo-fuzz target for the report descriptor walks and the report decoders of the i2c-HID and
-SPI-HID drivers, mounted by [i2c_hid_proofs](../README.md)
-([`Cargo.toml:17`](Cargo.toml#L17 "HID report descriptor"), [`lib.rs:40`](../src/lib.rs#L40 "hid")).
+cargo-fuzz targets for the frames in the inbox of the i2c-HID driver and for the report descriptor
+walks and the report decoders of the i2c-HID and SPI-HID drivers, mounted by
+[i2c_hid_proofs](../README.md) ([`Cargo.toml:18`](Cargo.toml#L18 "HID report descriptor"),
+[`lib.rs:40`](../src/lib.rs#L40 "hid"), [`lib.rs:48`](../src/lib.rs#L48 "protocol")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
+| [`i2c_hid_wire`](fuzz_targets/i2c_hid_wire.rs#L49 "assert") | Any bytes as a frame in the inbox: a frame is taken only with the magic and version of the wire and a payload length that fits in the bytes after the header, its body exactly that many bytes; a frame refused is answered under the op and request id it names, or zeros when it is too short to name them; what any receive count leaves is never past the buffer, and none when it is negative. | nightly ([list](../../../fuzz/targets.json)) |
 | [`hid_report_desc`](fuzz_targets/hid_report_desc.rs#L51 "assert") | Any bytes as a descriptor, then a report: neither walk panics; every field a layout places is at most 32 bits and ends inside the 16 KiB report limit; a decoded touch stays inside its logical range; the mouse decoder takes any report. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -20,13 +22,14 @@ AddressSanitizer, and a crash input lands in `artifacts/<target>/`.
 cd userland/i2c_hid_proofs/fuzz
 python3 seed.py --out corpus/hid_report_desc
 cargo +nightly-2026-01-16 fuzz run hid_report_desc corpus/hid_report_desc
+cargo +nightly-2026-01-16 fuzz run i2c_hid_wire
 ```
 
-CI names the target in `fuzz/targets.json` as crate `userland/i2c_hid_proofs`, with `seed: true`
-so [`seed.py`](seed.py#L56 "SEEDS") fills the corpus before the first run;
+CI names each target in `fuzz/targets.json` as crate `userland/i2c_hid_proofs`;
+`hid_report_desc` has `seed: true` so [`seed.py`](seed.py#L56 "SEEDS") fills the corpus before the first run;
 [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from the list. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
-runs it through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
+runs them through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
 
 ## Seeds and corpus
 
@@ -34,12 +37,15 @@ Three seeds, written out in `seed.py` from HID 1.11 items: a boot mouse, a one-f
 same pad after a padding field that puts X and Y at the report limit
 ([`seed.py:38`](seed.py#L38 "def pad"),
 [`limits.rs:43`](../../capsule_driver_i2c_hid/src/hid/report_desc/parse/limits.rs#L43 "MAX_REPORT_BITS")).
-The corpus libFuzzer grows is kept out of the tree by `.gitignore`.
+`i2c_hid_wire` has no seeds and starts empty. The corpus libFuzzer grows is kept out of the tree by
+[`.gitignore`](.gitignore#L2 "corpus").
 
 ## Limits
 
-- Run for 240 s on 2026-12-20 from the seeds, about 6.9 million inputs, no failure. With the
+- `hid_report_desc` run for 240 s on 2026-12-20 from the seeds, about 6.9 million inputs, no failure. With the
   report limit raised eightfold as a planted fault, the seeded run failed in under 180 s; without
   seeds it did not.
+- `i2c_hid_wire` run for 300 s on 2026-12-23, about 71 million inputs, no failure. With the
+  version check dropped as a planted fault, it failed within 2 s.
 - The multitouch frame assembler and the gesture engine are not fuzzed here; the seeded hostile
   tests of the proof crate cover them.

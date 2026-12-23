@@ -14,8 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the HID report descriptor walks and report decoders of the
-# i2c-HID and SPI-HID drivers, mounted by i2c_hid_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the frames in the inbox of the i2c-HID driver and for the
+# HID report descriptor walks and report decoders of the i2c-HID and SPI-HID
+# drivers, mounted by i2c_hid_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "i2c_hid_proofs-fuzz"
@@ -33,6 +34,13 @@ i2c_hid_proofs = { path = ".." }
 [[bin]]
 name = "hid_report_desc"
 path = "fuzz_targets/hid_report_desc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "i2c_hid_wire"
+path = "fuzz_targets/i2c_hid_wire.rs"
 test = false
 doc = false
 bench = false

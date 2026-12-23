@@ -584,6 +584,10 @@
       "seed": true
     },
     {
+      "crate": "userland/i2c_hid_proofs",
+      "target": "i2c_hid_wire"
+    },
+    {
       "crate": "userland/fido_proofs",
       "target": "ctaphid_stream"
     },
