@@ -24,8 +24,14 @@ use crate::settings::schema::rows::Tone;
 
 use super::valbuf::ValBuf;
 
+/// Said once the pairing window this page opened has closed.
+pub const WINDOW_CLOSED: &str = "The window closed; P opens it again";
+
 pub(super) fn pairing(b: &mut ValBuf, p: &Panel) -> Tone {
     match window(p, mk_uptime_ms()) {
+        // A window this page opened has run out: say so, and how to open
+        // another, rather than read as if none was ever opened.
+        None if p.reach == Reach::Answered && p.window_closed => b.push_str(WINDOW_CLOSED),
         None if p.reach == Reach::Answered => b.push_str("Only paired devices connect"),
         None => b.push_str("--"),
         Some(left) => {

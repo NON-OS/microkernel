@@ -26,11 +26,12 @@ impl Panel {
         Health::read(data).map(|h| self.health = Some(h)).is_some()
     }
 
-    /// A window seen shut is no longer counted down.
+    /// A window seen shut is no longer counted down; one this page opened
+    /// is remembered as closed, so the page can say it ran out.
     pub fn took_link(&mut self, data: &[u8]) -> bool {
         let Some(l) = Link::read(data) else { return false };
-        if !l.has(Link::WINDOW) {
-            self.window_from_ms = None;
+        if !l.has(Link::WINDOW) && self.window_from_ms.take().is_some() {
+            self.window_closed = true;
         }
         self.link = Some(l);
         true

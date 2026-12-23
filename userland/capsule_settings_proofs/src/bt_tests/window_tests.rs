@@ -46,3 +46,31 @@ fn a_refusal_is_said_and_an_answer_wipes_its_digits() {
     assert_eq!(done(&Request::new(OP_SCAN, &[1])), "Scanning for keyboards and mice");
     assert_ne!(done(&Request::new(OP_SCAN, &[0])), done(&Request::new(OP_SCAN, &[1])));
 }
+
+#[test]
+fn a_window_this_page_opened_is_remembered_closed_until_the_next_pair() {
+    let shut = Link { state: SCANNING, flags: 0, place: 0xFF }.write();
+    let mut never = answered(SCANNING, 0);
+    assert!(never.took_link(&shut));
+    assert!(!never.window_closed, "no window opened here: nothing ran out");
+    let mut p = answered(SCANNING, Link::WINDOW);
+    p.did(&Request::new(OP_PAIR, &[]), E_OK, 1_000);
+    assert!(!p.window_closed);
+    assert!(p.took_link(&shut));
+    assert!(p.window_closed, "it ran out");
+    assert!(p.took_link(&shut));
+    assert!(p.window_closed, "and stays said");
+    p.did(&Request::new(OP_PAIR, &[]), E_OK, 70_000);
+    assert!(!p.window_closed, "a new window is a new try");
+}
+
+#[test]
+fn the_pairing_row_says_the_window_ran_out() {
+    let src = include_str!("../../../capsule_settings/src/settings/ui/live_bt_pair.rs");
+    assert!(
+        src.contains(r#"pub const WINDOW_CLOSED: &str = "The window closed; P opens it again";"#)
+    );
+    let closed = src.find("p.reach == Reach::Answered && p.window_closed =>").expect("closed");
+    let only = src.find(r#"b.push_str("Only paired devices connect")"#).expect("the rest");
+    assert!(closed < only);
+}

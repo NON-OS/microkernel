@@ -43,6 +43,9 @@ pub struct Panel {
     /// When this window's PAIR was taken, on the uptime clock, so the page
     /// can count the window down. Another window's PAIR leaves it unset.
     pub window_from_ms: Option<i64>,
+    /// The pairing window this page opened has closed since: shown until
+    /// the next PAIR.
+    pub window_closed: bool,
     /// When BONDS and BATTERY were last asked.
     pub listed_ms: Option<i64>,
     /// Why the last pairing failed, as FAILED says.
@@ -68,6 +71,7 @@ impl Panel {
             cursor: 0,
             notice: None,
             window_from_ms: None,
+            window_closed: false,
             listed_ms: None,
             failed: None,
             said_controller: None,
