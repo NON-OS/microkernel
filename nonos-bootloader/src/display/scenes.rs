@@ -57,11 +57,13 @@ struct Shown {
     ground: Vec<u32>,
     /// What the display shows; empty when nothing is known of it.
     front: Vec<u32>,
+    /// The bands the last frame drew on, over the bare ground, a bit each.
+    drawn: [u64; 2],
 }
 
 static SHOWN: Mutex<Option<Shown>> = Mutex::new(None);
 
-/// Rows drawn at a time.
+/// Rows drawn at a time. The largest display the art fits has 4320.
 const BAND: usize = 64;
 
 fn sheet() -> Option<Sheet> {
@@ -118,7 +120,7 @@ pub fn show(scene: Scene, draw: impl Fn(&mut Canvas<'_>, &Sheet)) -> bool {
         k => {
             /* The old ground goes before the new one comes. */
             let front = k.map(|k| k.front).unwrap_or_default();
-            Shown { scene, sheet: s, ground: ground(scene, &s), front }
+            Shown { scene, sheet: s, ground: ground(scene, &s), front, drawn: [!0; 2] }
         }
     };
     let mut band = pixels(w * BAND);
@@ -129,14 +131,25 @@ pub fn show(scene: Scene, draw: impl Fn(&mut Canvas<'_>, &Sheet)) -> bool {
     if !known {
         now.front = pixels(n);
     }
-    for y0 in (0..s.h as usize).step_by(BAND) {
+    for (i, y0) in (0..s.h as usize).step_by(BAND).enumerate() {
+        let (word, bit) = (i / 64 % 2, 1u64 << (i % 64));
         let at = y0 * w..(y0 * w + band.len()).min(n);
         let rows = &mut band[..at.len()];
-        match now.ground.get(at.clone()) {
-            Some(g) => rows.copy_from_slice(g),
-            None => rows.fill(SHADE),
+        let art = now.ground.get(at.clone());
+        let mut c = Canvas::over(w, y0, rows, art, SHADE);
+        draw(&mut c, &s);
+        /* A band bare now and bare before is on the display already. */
+        let (touched, before) = (c.touched(), now.drawn[word] & bit != 0);
+        now.drawn[word] = (now.drawn[word] & !bit) | if touched { bit } else { 0 };
+        if known && !touched && !before {
+            continue;
         }
-        draw(&mut Canvas::new(w, y0, rows), &s);
+        if !touched {
+            match art {
+                Some(g) => rows.copy_from_slice(g),
+                None => rows.fill(SHADE),
+            }
+        }
         let mut old = now.front.get_mut(at);
         for (i, row) in rows.chunks(w).enumerate() {
             let last = old.as_deref_mut().map(|o| &mut o[i * w..(i + 1) * w]);
