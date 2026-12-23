@@ -50,10 +50,12 @@ pub fn on_review(state: &State) -> bool {
     review(state).is_some()
 }
 
-/// Whether nothing can be signed now: a payment going out, no route, or
-/// two nodes that disagree. The button, the press and the tick all ask it.
+/// Whether nothing can be signed now: a payment going out, no route, two
+/// nodes that disagree, or an amount, receiver or cost not yet seen. The
+/// button, the press and the tick all ask it.
 pub fn stopped(state: &State) -> bool {
     crate::wallet::act::working(state).is_some()
+        || crate::wallet::screen::side::pinned::waits()
         || state.agree.split.is_some()
         || matches!(state.net.link.route, Some(WalletRoute::Down(_)) | None)
 }
