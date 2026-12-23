@@ -1467,9 +1467,10 @@ static long do_getdents(int fd, char *out, size_t cap)
 			o->list_pos += 1 + l;
 			continue;
 		}
-		/* A file unlinked while open (take_name) is no longer in its
-		 * directory; one whose process has gone is removed. */
-		if (type == DT_REG && nl > sizeof HIDDEN_PREFIX - 1
+		/* A file unlinked while open (take_name), or the link it was opened
+		 * by, is no longer in its directory; one whose process has gone is
+		 * removed. */
+		if (type != DT_DIR && nl > sizeof HIDDEN_PREFIX - 1
 		    && !memcmp(name, HIDDEN_PREFIX, sizeof HIDDEN_PREFIX - 1)) {
 			sweep_hidden(o->path, name, nl);
 			o->list_pos += 1 + l;
@@ -1807,22 +1808,21 @@ static long do_truncate_path(const char *path, long size)
 	return vfs_call(current_pid(), OP_TRUNCATE, body, bl + 8, 0, 0);
 }
 
+/* A link is a name of its own, as on Linux: unlink takes the link, never
+ * what it names, so a link to a directory is no EISDIR; the store refuses
+ * rmdir of a link ENOTDIR (capsule_vfs store/fdtable/rmdir.rs). */
 static long do_unlinkat(int dirfd, const char *upath, int flags)
 {
 	char path[NONOS_PATH_MAX + 1];
+	struct kstat k;
+	struct vstat v;
 	long rc = __nonos_resolve(dirfd, upath, path);
 	if (rc) return rc;
 	if (flags & ~AT_REMOVEDIR) return -EINVAL;
-	if (flags & AT_REMOVEDIR) {
-		pthread_rwlock_wrlock(&names_lock);
-		rc = remove_dir(path);
-		pthread_rwlock_unlock(&names_lock);
-		return rc;
-	}
-	struct vstat v;
-	if (vfs_stat(path, &v) == 0 && (v.flags & 1)) return -EISDIR;
+	if (!(flags & AT_REMOVEDIR) && __nonos_lstat_link(path, &k) && !vfs_stat(path, &v) && (v.flags & 1))
+		return -EISDIR;
 	pthread_rwlock_wrlock(&names_lock);
-	rc = take_name(path);
+	rc = flags & AT_REMOVEDIR ? remove_dir(path) : take_name(path);
 	pthread_rwlock_unlock(&names_lock);
 	return rc;
 }

@@ -23,6 +23,10 @@ void fake_links_reset(void);
 void fake_link_of(const char *path, const char *target, uint32_t owner);
 extern long fake_symlinks, fake_readlinks, fake_nofollow_stats;
 
+/* The path buffer of the link at p, 256 bytes to rename it in or empty to
+ * drop it, its target 256 bytes on, and whether this process made it; 0
+ * for no link there. */
+char *fake_link_find(const char *p, int *mine);
 /* The path of link i, and whether this process made it; 0 past the last. */
 const char *fake_link_nth(int i, int *mine);
 
@@ -36,5 +40,10 @@ extern char fake_list_after[256];   /* the name the last page was asked after */
 extern const unsigned char *fake_list_page[2];   /* the first two answers, when set */
 extern size_t fake_list_page_len[2];
 int fake_list_mine(const char *path, size_t len);
+
+/* OPEN, UNLINK, RENAME and RMDIR at a link (fake_link_moves.c). */
+int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *body, size_t *blen,
+                        fake_vfs_fn *vfs);
+extern long fake_link_unlinks;   /* the links UNLINK took away */
 
 #endif

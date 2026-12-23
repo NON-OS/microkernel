@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The link tests (link_tests.c, link_refusal_tests.c, link_stat_tests.c,
- * list_link_tests.c, list_link_page_tests.c), for the table of
- * tests.c by call_tests.h. link_lstat_none goes first: it holds that a
+ * list_link_tests.c, list_link_page_tests.c, link_unlink_tests.c), for
+ * the table of tests.c by call_tests.h. link_lstat_none goes first: it holds that a
  * process which has made no link asks no NOFOLLOW stat, and each test runs
  * in a process of its own under run.sh.
  */
@@ -17,7 +17,7 @@ int link_symlink(void), link_readlink(void), link_readlink_cut(void), link_readl
 int link_readlinkat(void), link_refusals(void), link_hard(void), link_rooted(void), link_foreign(void);
 int link_lstat_none(void), link_lstat(void), link_lost_reply(void), link_realpath(void);
 int list_link_type(void), list_link_nul(void), list_link_merge(void), list_link_old(void);
-int list_link_pages(void), list_link_full(void);
+int list_link_pages(void), list_link_full(void), link_unlink_dir(void), link_unlink_open(void);
 
 /* The children of dir as "name=k " with k one of l d f, and the d_off of
  * off_of; 0, or the errno of the open or a read. */
@@ -34,6 +34,7 @@ void list_serve(int i, const char *bytes, unsigned long len);
 	{ "link_realpath", link_realpath }, { "list_link_type", list_link_type }, \
 	{ "list_link_nul", list_link_nul }, { "list_link_merge", list_link_merge }, \
 	{ "list_link_old", list_link_old }, { "list_link_pages", list_link_pages }, \
-	{ "list_link_full", list_link_full },
+	{ "list_link_full", list_link_full }, { "link_unlink_dir", link_unlink_dir }, \
+	{ "link_unlink_open", link_unlink_open },
 
 #endif
