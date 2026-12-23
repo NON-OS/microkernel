@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The functions behind every VMD, as device records the broker can list.
+//! The functions behind every VMD, as device records the broker can list,
+//! each stopped from mastering the bus as it is found.
 
 extern crate alloc;
 
@@ -49,6 +50,7 @@ pub fn children(segment0: &[PciDevice]) -> Vec<PciDevice> {
                 for function in 0..if multi { 8 } else { 1 } {
                     let address = PciAddress::in_segment(d.segment, bus, device, function);
                     if let Some(dev) = probe(address) {
+                        stop_master(&dev);
                         child(&dev);
                         out.push(dev);
                     }
@@ -57,4 +59,12 @@ pub fn children(segment0: &[PciDevice]) -> Vec<PciDevice> {
         }
     }
     out
+}
+
+/// Bus Master off unless a display, as the boot pass leaves segment 0
+/// (bus/pci/assign/boot_command.rs): an endpoint behind a VMD masters
+/// nothing until its driver turns the bit on through its claim.
+fn stop_master(dev: &PciDevice) {
+    let cfg = ConfigSpace::new(dev.address);
+    let _ = cfg.update_command(|c| crate::bus::pci::boot_command(c, dev.class_code.class));
 }
