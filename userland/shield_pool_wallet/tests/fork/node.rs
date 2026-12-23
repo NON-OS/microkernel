@@ -118,10 +118,13 @@ impl Fork {
         number(&self.rpc("eth_getBalance", json!([hex(&who), "latest"])))
     }
 
-    /// The one word a view of `to` answers, as a number.
-    pub fn word(&mut self, to: [u8; 20], signature: &[u8], args: &[[u8; 20]]) -> u128 {
-        let call = json!({"to": hex(&to), "data": hex(&calldata(signature, args))});
-        number(&self.rpc("eth_call", json!([call, "latest"])))
+    /// The node estimates no gas for `call`: it would revert.
+    pub fn refuses(&mut self, from: [u8; 20], call: &Call) {
+        let tx = json!({"from": hex(&from), "to": hex(&call.to), "data": hex(&call.data)});
+        let body = json!({"jsonrpc": "2.0", "id": 1, "method": "eth_estimateGas", "params": [tx]});
+        let reply = self.ask(body.to_string().as_bytes()).expect("the node answers");
+        let reply: Value = serde_json::from_slice(&reply).expect("JSON");
+        assert!(reply.get("error").is_some(), "the claim would go through");
     }
 
     /// `call` from the impersonated `from`, mined and not reverted.

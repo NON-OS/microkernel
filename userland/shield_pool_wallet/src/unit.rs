@@ -23,15 +23,20 @@ use stark8::keccak::keccak256;
 
 use crate::{Chain, Stop};
 
-/// The one word `to` answers `data` with; None for an answer of any other
-/// length, as the pool reads `decimals()`: no word, or more than one.
-fn word_of(chain: &mut dyn Chain, to: &[u8; 20], data: &[u8]) -> Result<Option<[u8; 32]>, Stop> {
-    let reply = chain.ask(&request_eth_call(to, data, 1)).map_err(Stop::Chain)?;
-    let one = string_field(&reply, b"result").map(<[u8]>::len) == Some(66);
-    Ok(parse_call_word(&reply, 0).filter(|_| one))
+/// The one word of a reply; None for an answer of any other length, as the
+/// pool reads `decimals()`: no word, or more than one.
+pub(crate) fn one_word(reply: &[u8]) -> Option<[u8; 32]> {
+    let one = string_field(reply, b"result").map(<[u8]>::len) == Some(66);
+    parse_call_word(reply, 0).filter(|_| one)
 }
 
-fn low(word: &[u8; 32]) -> Option<u128> {
+/// The one word `to` answers `data` with, or None.
+fn word_of(chain: &mut dyn Chain, to: &[u8; 20], data: &[u8]) -> Result<Option<[u8; 32]>, Stop> {
+    let reply = chain.ask(&request_eth_call(to, data, 1)).map_err(Stop::Chain)?;
+    Ok(one_word(&reply))
+}
+
+pub(crate) fn low(word: &[u8; 32]) -> Option<u128> {
     let (high, low) = word.split_at(16);
     high.iter().all(|b| *b == 0).then(|| low.try_into().map(u128::from_be_bytes).ok()).flatten()
 }

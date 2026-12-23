@@ -24,17 +24,17 @@ use super::{dispatch, of_the_older_pool, NOT_IN_A_RELEASE};
 /// Every op of the older pool, by its number.
 const OLDER: [u16; 16] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 27];
 /// Every other op: the shared three, then those of the depth 26 pool.
-const SERVED: [u16; 11] = [14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26];
+const SERVED: [u16; 13] = [14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29];
 
 #[test]
 fn each_op_belongs_to_one_pool() {
-    for op in 1..=27 {
+    for op in 1..=29 {
         assert_eq!(of_the_older_pool(op), OLDER.contains(&op), "op {op}");
         assert_eq!(OLDER.contains(&op), !SERVED.contains(&op), "op {op}");
     }
-    assert_eq!(OP_REVIEW_SIGNED, 27, "the last op, so the loop sees each");
+    assert_eq!(OP_POOL_CLAIM, 29, "the last op, so the loop sees each");
     assert_eq!(dispatch(0, "").0, STATUS_MALFORMED);
-    assert_eq!(dispatch(28, "").0, STATUS_MALFORMED);
+    assert_eq!(dispatch(30, "").0, STATUS_MALFORMED);
 }
 
 /// Refused before anything is read or started, however it is asked.

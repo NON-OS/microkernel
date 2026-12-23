@@ -27,8 +27,18 @@
 # With --hold it funds ADDR, the account of the wallet in the guest, says how
 # to boot a development image on the fork, and waits for Ctrl-C.
 #
-# PORT (8545), FORK_URL and FORK_BLOCK (26627896) can be set. The proofs need
-# about 1 GB of memory and run on one build job.
+# PORT (8545), FORK_URL and FORK_BLOCK (26627896) can be set.
+#
+# It needs:
+#   anvil    Foundry 1.10.1, the version the pool's own tests name; it has to
+#            know --hardfork osaka.
+#   RPC      FORK_URL, a mainnet node that answers eth_getLogs, eth_call and
+#            eth_getProof at FORK_BLOCK. The run stops at the first read of a
+#            node that keeps no state that old: name an archive node then.
+#   disk     under 1 GB for the build in CARGO_TARGET_DIR, and what anvil
+#            keeps of the fork under ~/.foundry/cache, not measured yet.
+#   memory   about 1 GB while a proof is made; one build job.
+#   minutes  not measured yet: a release build, then five to eight proofs.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
