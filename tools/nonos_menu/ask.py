@@ -1,8 +1,8 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""What the menu asks on its message line: a line of text, or one key out of a
-few. Enter and the named keys answer, Escape leaves it as it was."""
+"""What the menu asks on the line of the keys: a line of text, or one of a few
+answers. Enter takes it, Escape leaves everything as it was."""
 
 
 class Prompt:
@@ -21,14 +21,17 @@ class Prompt:
             self.text = self.text[:-1]
         elif key == "ctrl-u":
             self.text = ""
-        elif len(key) == 1:
+        elif isinstance(key, str) and len(key) == 1:
             self.text += key
 
-    def parts(self):
-        return [(self.label + " ", "title"), (self.text, "accent"), (" ", "text+"), ("  " + self.hint, "dim")]
-
-    def hints(self):
-        return [("enter", "take it"), ("esc", "leave it"), ("ctrl-u", "empty the line")]
+    def draw(self, cv, x, y, end):
+        x = cv.put(x, y, self.label, "dim") + 1
+        room = end - x - 1
+        text = self.text if len(self.text) <= room else "…" + self.text[1 - room:]
+        at = cv.put(x, y, text, "paper", True)
+        cv.put(at, y, "█", "on")
+        if self.hint and at + 3 + len(self.hint) <= end:
+            cv.right(end, y, self.hint, "mute")
 
 
 class Question:
@@ -39,7 +42,7 @@ class Question:
 
     def key(self, app, key):
         for name, _, then in self.answers:
-            if key == name:
+            if isinstance(key, str) and key.lower() == name.lower():
                 app.asking = None
                 app.say("")
                 then(app)
@@ -48,8 +51,10 @@ class Question:
             app.asking = None
             app.say("")
 
-    def parts(self):
-        return [(self.text, "title")]
-
-    def hints(self):
-        return [(key, label) for key, label, _ in self.answers] + [("esc", "stay here")]
+    def draw(self, cv, x, y, end):
+        x = cv.put(x, y, self.text, "paper", True) + 3
+        for key, label in [(k.capitalize(), w) for k, w, _ in self.answers] + [("Esc", "Stay")]:
+            if x + len(key) + 1 + len(label) > end:
+                break
+            x = cv.put(x, y, key, "on", True)
+            x = cv.put(x + 1, y, label, "dim") + 3

@@ -370,5 +370,53 @@
   "file": "tools/nonos_config/file.py",
   "old": "choice.loader, choice.name)",
   "new": "choice.loader)"
+ },
+ {
+  "name": "agentproof-ignored",
+  "file": "tools/nonos_config/protection.py",
+  "old": "\"Can be opened\" if posture and not always else \"Protected\",",
+  "new": "\"Can be opened\" if posture else \"Protected\","
+ },
+ {
+  "name": "weaker-reversed",
+  "file": "tools/nonos_config/protection.py",
+  "old": "order.index(state) > order.index(least)",
+  "new": "order.index(state) < order.index(least)"
+ },
+ {
+  "name": "network-without-a-card",
+  "file": "tools/nonos_config/protection.py",
+  "old": "users(c, cat) if cat.gives((\"nic\",), c.on) else []",
+  "new": "users(c, cat)"
+ },
+ {
+  "name": "goal-keeps-serial",
+  "file": "tools/nonos_config/goals.py",
+  "old": "options=c.options - {\"capsule-serial-debug\"}",
+  "new": "options=c.options"
+ },
+ {
+  "name": "air-gap-mended",
+  "file": "tools/nonos_config/goals.py",
+  "old": "if goal.alone:",
+  "new": "if False:"
+ },
+ {
+  "name": "left-out-unsaid",
+  "file": "tools/nonos_config/goals.py",
+  "old": "sorted(rest - tests)",
+  "new": "[]"
+ },
+ {
+  "name": "optional-right-denied",
+  "file": "tools/nonos_config/capabilities.py",
+  "old": "if name in table and not (mask | optional) & table[name]",
+  "new": "if name in table and not mask & table[name]"
+ },
+ {
+  "name": "harm-unmarked",
+  "file": "tools/nonos_config/capabilities.py",
+  "old": "may.append((words, name in WARY))",
+  "new": "may.append((words, False))"
  }
 ]

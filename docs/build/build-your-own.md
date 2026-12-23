@@ -18,27 +18,23 @@ It says for each target whether this machine can run it, and what to do where it
 make menu
 ```
 
-The menu shows the component catalogue by area and saves your choice to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). On 2026-12-23 `tools/nonos-config --list` lists 167 components: 35 system capsules, 65 drivers, 12 network capsules, 21 applications, one language runtime and 33 tests and probes, which are closed until you open them. Eight stay on whatever you choose, because a system without them has no trust root, storage or policy: `proof-io`, `ramfs`, `keyring`, `entropy`, `crypto`, `vfs`, `policy` and `attest` ([`tools/nonos_config/catalogue.py:18`](../../tools/nonos_config/catalogue.py#L18 "MANDATORY")).
+The menu asks what you are building: a desktop, a private laptop, a server, an air-gapped machine, a small system, or everything ([`tools/nonos_config/goals.py:24`](../../tools/nonos_config/goals.py#L24 "GOALS")). Each is a whole choice, and Enter takes it. Your last choice and the ones you gave a name open from the same page. The choice is saved to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). Eight components stay on whatever you choose, because a system without them has no trust root, storage or policy ([`tools/nonos_config/catalogue.py:18`](../../tools/nonos_config/catalogue.py#L18 "MANDATORY")).
 
-The top line names the pages and says how many changes are not saved; Tab goes to the next page and its number opens one ([`tools/nonos_menu/app.py:17`](../../tools/nonos_menu/app.py#L17 "PAGES")).
+The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../../tools/nonos_menu/facts/index.py#L8 "RAIL")):
 
 | page | what it is for |
 |---|---|
-| Start | the next sensible step, what this machine can do and the present choice |
-| Profile | start from `full`, `minimal`, a profile of `tools/nix/config.nix` or a named choice |
-| Components | each component on or off, with what a person gets from it, what it may do, what it needs and what needs it |
-| Machine | the machine a boot starts, below |
-| Security | attestation, which every image has, the anti-rollback index and the development opt-ins, below |
-| Review | what the kernel refuses and why, what would start and not work, the changes, how the choice compares with `standard`, and the commands that do the same |
-| Run | build, boot, test and write a USB stick, each with what it needs here and whose key signs it |
+| Apps, System, Hardware, Network, AI | each component on or off, with what it may do, what it needs and what the kernel refuses it; Enter opens its details |
+| Personal | the name of the system, the first setup, and what that setup asks for |
+| Security | what protects the image and where it is weaker than a release, the loader, the oldest version that may start, your keys, and the options for development |
+| Try it | the machine a start in a window gets, below, and the starts |
+| Build | build, start, write to a USB stick, test, compare, and the same choice as a command |
 
-Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and the services its `Capsule.mk` says it cannot work without ([Putting a program into an image](../userland/sdk/capsules.md#1-the-capsulemk)). Turning one off names what loses its need, `u` undoes and `U` brings it back ([`tools/nonos_menu/app.py:130`](../../tools/nonos_menu/app.py#L130 "turn")).
+On Linux, Hardware also lists the devices of this computer with the driver of each, and can keep only those ([`tools/nonos_menu/devices.py:82`](../../tools/nonos_menu/devices.py#L82 "only")). Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and the services its `Capsule.mk` says it cannot work without ([Putting a program into an image](../userland/sdk/capsules.md#1-the-capsulemk)). Turning one off names what loses its need ([`tools/nonos_menu/app.py:140`](../../tools/nonos_menu/app.py#L140 "turn")).
 
-The kernel builds a desktop without its compositor, a wallet without a network and an image nobody can turn off. Review names each of these under "What works", with a start in QEMU that would stop or show nothing, and `f` turns on all that puts them right (`broken`, [`tools/nonos_config/jobs.py:106`](../../tools/nonos_config/jobs.py#L106 "broken")). Space toggles, `/` searches as you type, `f` shows only what is on, off or changed, `s` saves, `w` writes the choice under a name, `?` lists the keys and `q` quits, asking first when changes are unsaved.
+The kernel builds a desktop without its compositor and an image nobody can use. The menu stops before such a build with one sentence on what is lost, and Enter puts it right (`problems`, [`tools/nonos_menu/facts/problem.py:60`](../../tools/nonos_menu/facts/problem.py#L60 "problems")). Building runs behind the menu. The bar counts the parts the build has signed and the steps it has done, and moves for nothing else ([`tools/nonos_menu/facts/steps.py:94`](../../tools/nonos_menu/facts/steps.py#L94 "share")); the log is `target/make-image.log` ([`tools/nonos_menu/builder.py:14`](../../tools/nonos_menu/builder.py#L14 "LOG")). Any other target leaves the full screen and runs as `make TARGET` with its own output ([`tools/nonos_menu/loop.py:20`](../../tools/nonos_menu/loop.py#L20 "on_terminal")). `make usb` still shows the disk and asks before it writes, and the menu never fills the disk in. A release is not sealed from here.
 
-A target of the Run page leaves the full screen, runs as `make TARGET` with its own output, prints its exit status and comes back on Enter ([`tools/nonos_menu/loop.py:71`](../../tools/nonos_menu/loop.py#L71 "run")). `make usb` still shows the disk and asks before it writes. `make seal` needs the release keys and is not started from the menu ([`tools/nonos_menu/pages/run.py:128`](../../tools/nonos_menu/pages/run.py#L128 "start")).
-
-Colours follow the terminal: 24-bit, 256, 16 or none with `NO_COLOR`; `NONOS_MENU_THEME` set to `light` or `dark` and `NONOS_MENU_ASCII=1` decide where the terminal does not say ([`tools/nonos_menu/theme.py:51`](../../tools/nonos_menu/theme.py#L51 "light")). A terminal without a full screen, or `make menu PLAIN=1`, gets numbered prompts for the choice alone. A script can do the same without the menu ([configure-by-script.md](configure-by-script.md)):
+Space turns a row on or off, Enter opens it, `/` finds a component, a setting or a target, `u` undoes, `r` does it once more, `s` saves, `w` saves under a name, `?` explains the marked row and `q` leaves, asking first when a change is unsaved. The menu asks the terminal what it can show: pictures, 24-bit colours, a light background ([`tools/nonos_menu/able.py:66`](../../tools/nonos_menu/able.py#L66 "ask")). `NO_COLOR`, `NONOS_MENU_THEME` set to `light` or `dark`, and `NONOS_MENU_ASCII=1` decide for it. A terminal without a full screen, or `make menu PLAIN=1`, gets numbered prompts for the choice alone. A script can do the same without the menu ([configure-by-script.md](configure-by-script.md)):
 
 ```
 tools/nonos-config --seed minimal --add driver-nvme --boot-smp 8 --boot-iommu intel
@@ -62,7 +58,7 @@ Each row is a variable of `make boot`; with `NONOS_BOOT_` before it, a line of `
 | `SCREEN` | such as `1280x800` | the screen `virtio-gpu` offers |
 | `PACKAGE_DRIVE`, `MODEL_DRIVE` | a path | a [packages drive or a models drive](../userland/package-drive/README.md), read-only |
 
-`make boot-image`, `make boot`, `make qemu`, `make dev-boot` and `make boot-full` take all of them, and the command line wins over the file ([`Makefile:92-108`](../../Makefile#L92-L108 "BOOT_HW")):
+`make boot-image`, `make boot`, `make qemu`, `make dev-boot` and `make boot-full` take all of them, and the command line wins over the file ([`Makefile:92-116`](../../Makefile#L92-L116 "BOOT_HW")):
 
 ```
 make dev-boot SMP=8 IOMMU=amd GPU=bga

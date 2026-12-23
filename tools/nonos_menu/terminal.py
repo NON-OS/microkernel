@@ -13,10 +13,14 @@ import sys
 import termios
 import tty
 
+from . import able, paint
 from .keys import decode
+from .theme import Theme
 
-ENTER = "\x1b[?1049h\x1b[?25l\x1b[?7l"       # its own page, no cursor, no wrap
-LEAVE = "\x1b[0m\x1b[?7h\x1b[?25h\x1b[?1049l"
+# Its own page, no cursor, no wrap; the mouse; a frame shown whole.
+ENTER = "\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1000h\x1b[?1006h"
+LEAVE = "\x1b[0m\x1b[?1006l\x1b[?1000l\x1b[?7h\x1b[?25h\x1b[?1049l"
+FRAME = ("\x1b[?2026h", "\x1b[?2026l")
 ENDS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
 ESCAPE_WAIT = 0.05                          # a lone Escape is one after this
 
@@ -30,8 +34,9 @@ class Ended(BaseException):
 
 
 class Terminal:
-    def __init__(self, theme, stdin=None, stdout=None):
-        self.theme = theme
+    def __init__(self, stdin=None, stdout=None, plain=False):
+        self.plain, self.theme, self.way, self.cell = plain, Theme(0), "bare", (0, 0)
+        self.sent, self.placed = {}, []    # the pictures the terminal holds, and where they are
         self.fd = (stdin or sys.stdin).fileno()
         self.out = (stdout or sys.stdout).fileno()
         self.was = None                    # the mode found, while ours is on
@@ -71,6 +76,9 @@ class Terminal:
             self.was = termios.tcgetattr(self.fd)
             tty.setraw(self.fd, termios.TCSADRAIN)
             self.write(ENTER)
+            got = able.ask(self.fd, self.out, plain=self.plain)
+            self.theme, self.way, self.cell = Theme(got.colours, got.light), got.way, got.cell
+            self.bytes += got.typed
         self.shown = []
 
     def stop(self):
@@ -78,7 +86,8 @@ class Terminal:
         if self.was is not None:
             was, self.was = self.was, None
             try:
-                self.write(LEAVE)
+                self.write(paint.drop(self.sent) + LEAVE)
+                self.sent, self.placed = {}, []
             finally:
                 termios.tcsetattr(self.fd, termios.TCSADRAIN, was)
 
@@ -109,30 +118,33 @@ class Terminal:
         return (size.columns or 80, size.lines or 24)
 
     def draw(self, canvas):
-        """Show a canvas, writing only the lines that changed."""
-        lines = [self._line(row) for row in canvas.cells]
-        if len(lines) != len(self.shown) or (lines and len(canvas.cells[0]) != getattr(self, "width", 0)):
-            self.shown, self.width = [None] * len(lines), len(canvas.cells[0])
-            self.write(self.theme.codes["text"] + "\x1b[2J")
-        out = [f"\x1b[{y + 1};1H{line}" for y, line in enumerate(lines) if line != self.shown[y]]
+        """Show a canvas, writing only the rows and pictures that changed."""
+        out, spots = [], []
+        if self.way == "pictures":
+            for number, data, spot, what in paint.placements(canvas, self.theme, self.cell):
+                spots.append(spot)
+                if self.sent.get(number) != what:
+                    out.append(paint.drop([number]) + paint.send(number, data()))
+                    self.sent[number], self.placed = what, []
+        lines = paint.rows(canvas, self.theme, self.way)
+        if len(lines) != len(self.shown) or canvas.w != getattr(self, "width", 0):
+            self.shown, self.width, self.placed = [None] * len(lines), canvas.w, []
+            out.append("\x1b[0m\x1b[2J")
+        if spots != self.placed:
+            out += [f"{paint.APC}a=d,d=a,q=2{paint.ST}", *spots]
+            self.placed = spots
+        out += [f"\x1b[{y + 1};1H{line}" for y, line in enumerate(lines) if line != self.shown[y]]
         if out:
-            self.write("".join(out))
+            self.write(FRAME[0] + "".join(out) + FRAME[1])
         self.shown = lines
 
-    def _line(self, row):
-        out, last = [], None
-        for ch, role in row:
-            if role != last:
-                out.append(self.theme.codes[role])
-                last = role
-            out.append(ch)
-        return "".join(out)
-
-    def key(self):
-        """The next key; None when something else woke the menu; "eof" when
-        the terminal is gone."""
+    def key(self, wait=None):
+        """The next key; None when something else woke the menu or `wait`
+        seconds went by; "eof" when the terminal is gone."""
         while not self.keys:
-            ready, _, _ = select.select([self.fd, self.wake_r], [], [], ESCAPE_WAIT if self.bytes else None)
+            ready, _, _ = select.select([self.fd, self.wake_r], [], [], ESCAPE_WAIT if self.bytes else wait)
+            if not ready and not self.bytes:
+                return None
             if self.wake_r in ready:
                 os.read(self.wake_r, 4096)
                 return None

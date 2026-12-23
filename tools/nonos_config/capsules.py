@@ -27,7 +27,7 @@ FIELD = re.compile(r"^(CAPSULE_[A-Z_]+)\s*:?=\s*(.*?)\s*$")
 DRIVERS = (("display", "Screens"), ("keyboard", "Keyboards and mice"), ("pointer", "Keyboards and mice"),
            ("disk", "Disks and cards"), ("wifi", "Wi-Fi"), ("nic", "Wired network"), ("usb-host", "USB ports"), ("sound", "Sound"))
 OTHER_DRIVERS = "Buses and other devices"
-KINDS = ("test", "runtime", "tool", "app")
+KINDS = ("test", "runtime", "tool", "app", "ai")
 
 
 class Meta:
@@ -37,6 +37,7 @@ class Meta:
         self.slug = slug
         self.dir = directory
         self.feature = fields.get("CAPSULE_FEATURE", "")
+        self.program = fields.get("CAPSULE_BIN_NAME", "")
         self.handle = fields.get("CAPSULE_HANDLE", "")
         self.caps = fields.get("CAPSULE_REQUIRED_CAPS", "")
         self.optional_caps = fields.get("CAPSULE_OPTIONAL_CAPS", "")
@@ -57,9 +58,9 @@ class Meta:
 
     @property
     def group(self):
-        """test or runtime as declared; else app, driver, network or system,
-        by the handle and the slug."""
-        if self.kind in ("test", "runtime"):
+        """test, runtime, app or ai as declared; else app, driver, network or
+        system, by the handle and the slug."""
+        if self.kind in ("test", "runtime", "app", "ai"):
             return self.kind
         if self.handle.startswith("app."):
             return "app"
@@ -68,7 +69,7 @@ class Meta:
     @property
     def reach(self):
         """Whether a person can use the machine through it: a window, or a login from afar."""
-        return "remote-login" in self.provides or self.group == "app" and ("compositor",) in self.needs
+        return "remote-login" in self.provides or self.group in ("app", "ai") and ("compositor",) in self.needs
 
     @property
     def section(self):

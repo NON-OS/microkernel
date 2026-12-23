@@ -36,7 +36,7 @@ Eight more lines are for the person who chooses what an image carries, and `make
 | `CAPSULE_LABEL` | its name for a person, such as `Files`, which no other capsule has |
 | `CAPSULE_SUMMARY` | one sentence of at most 51 characters: what a person gets from it |
 | `CAPSULE_WITHOUT` | what is lost without it, as `no window would open`, for a service that others need |
-| `CAPSULE_KIND` | `app`, `tool`, `runtime` or `test`, where the group does not follow from the rest |
+| `CAPSULE_KIND` | `app`, `ai`, `tool`, `runtime` or `test`, where the group does not follow from the rest |
 | `CAPSULE_NEEDS` | the services it cannot work without; `a\|b` is either; a class such as `display`, `disk` or `nic` is any driver of it |
 | `CAPSULE_WANTS` | the services it does less without |
 | `CAPSULE_PROVIDES` | the class a driver belongs to, or a service it gives beyond its own endpoint |

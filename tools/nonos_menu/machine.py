@@ -6,8 +6,6 @@ each target needs (nonos_need and nonos_doctor), what the kernel refuses, and
 which image the last build made. The slow parts are read by a thread, so that
 the menu opens at once; a test hands in a made-up Machine instead."""
 
-import hashlib
-import json
 import os
 import shlex
 import signal
@@ -16,12 +14,17 @@ import threading
 from dataclasses import dataclass, field
 
 import nonos_need as need
-import nonos_own_image as own
 from nonos_config.verdict import refused
 from nonos_doctor import FLAKE, judge, machine_lines
 from nonos_own_image import guards
 
+from .devices import devices
 from .disks import written
+from .record import proof
+
+# Targets that need what another one needs, for which nonos_need answers.
+AS = {"selftest-capsule": "selftest", "selftest-attest": "selftest", "selftest-linux": "selftest",
+      "boot-install": "boot", "boot-installed": "boot"}
 
 
 @dataclass
@@ -32,14 +35,15 @@ class Machine:
     said: str = ""                                 # what nix said against it
     built: str = ""                                # the sha256 of the choice of the last own image
     read: bool = False
+    devices: object = None                         # [Device] of this computer, None where it lists none
 
     def state(self, target):
         """yes, first, no, or "" while it is not known."""
-        return self.targets.get(target, {}).get("state", "")
+        return self.targets.get(AS.get(target, target), {}).get("state", "")
 
     def says(self, target):
         """What stands in the way of a target, then what to know."""
-        t = self.targets.get(target, {})
+        t = self.targets.get(AS.get(target, target), {})
         return t.get("lacks", []) + t.get("first", []) + t.get("notes", [])
 
 
@@ -51,8 +55,8 @@ def number(name):
 class Reader:
     """Reads the machine again on ask(), and calls wake() at each step."""
 
-    def __init__(self, root, config_path, wake, nix=None, ask_flake=True):
-        self.root, self.config, self.wake = root, config_path, wake
+    def __init__(self, root, config_path, wake, cat=None, nix=None, ask_flake=True):
+        self.root, self.config, self.wake, self.cat = root, config_path, wake, cat
         self.nix = nix or os.environ.get("NIX") or "nix"
         self.ask_flake = ask_flake
         self.now, self.sites = Machine(), None
@@ -90,7 +94,7 @@ class Reader:
         if targets["usb"]["state"] == "first" and written(self.root):
             targets["usb"].update(state="yes", first=[])        # the menu asks which image
         self.now = Machine(lines, targets, flake, said,
-                           built(self.root), True)
+                           proof(self.root).get("config_sha256", ""), True, devices(self.root, self.cat) if self.cat else None)
         self.wake()
 
     def _flake(self):
@@ -117,20 +121,3 @@ class Reader:
         """The lines the kernel refuses `choice` with; None while its rules are
         still being read."""
         return None if self.sites is None else refused(self.root, choice, cat, self.sites)
-
-
-def built(root):
-    """The sha256 of the .nonos-config the last make image proved."""
-    try:
-        with open(os.path.join(root, own.PROOF), encoding="utf-8") as f:
-            return json.load(f).get("config_sha256", "")
-    except (OSError, ValueError, AttributeError):
-        return ""
-
-
-def digest(path):
-    try:
-        with open(path, "rb") as f:
-            return hashlib.sha256(f.read()).hexdigest()
-    except OSError:
-        return ""

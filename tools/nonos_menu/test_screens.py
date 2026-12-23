@@ -1,115 +1,161 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Every page at three sizes, cell for cell and role for role, against
-golden/. After a change that is meant, write them anew and read the diff:
+"""Every page a person can reach, at every size, on the components of this
+tree and with the longest texts: nothing cut, nothing over another text, and
+each thing in its own column."""
 
-    python3 tools/nonos_menu/test_screens.py --write"""
-
-import os
-import sys
-import tempfile
 import unittest
 
+from nonos_config.goals import GOALS
+from nonos_menu import sample as s
+from nonos_menu.facts.index import GAP, RAIL
+from nonos_menu.facts.steps import Steps
+from nonos_menu.screens.frame import LIST, Grid
+
+
+def busy(status=None, stopped=False):
+    """The steps of a build with long names, in its middle or at an end."""
+    b = Steps({"app.x": "A part with the longest name of the whole list there is here"}, now=lambda: 0)
+    for line in ("Parts to build: 171", "Building app.x capsule...", "Signing app.x capsule manifest...", "x" * 400):
+        b.feed(line)
+    b.stopped = stopped
+    if status is not None:
+        b.end(status)
+    return b
+
+
+class Pages(unittest.TestCase):
+    def faults(self, a, w, h, what, ascii_only=False):
+        cv = s.drawn(a, w, h, ascii_only)
+        cv.flat()
+        self.assertEqual(cv.faults, [], (what, w, h))
+        return cv.lines()
+
+    def test_no_page_of_any_goal_cuts_or_covers_a_text(self):
+        for g in GOALS:
+            a = s.app(g.name, s.bare() if g.name == GOALS[0].name else s.ready())
+            for path in s.reachable(a):
+                s.go(a, path)
+                n = len(a.page().rows) or 1
+                part = path[-1].startswith("part:")
+                for row in range(n) if path[-1] in dict(RAIL) and g is GOALS[0] else sorted({0, n - 1}):
+                    a.at[a.name] = row
+                    for w, h in s.SIZES[::4] if part else s.SIZES:
+                        self.faults(a, w, h, (g.name, path, row))
+
+    def test_the_pages_that_are_no_list(self):
+        a = s.app()
+        for i in range(8):
+            a.at["start"] = i
+            for w, h in s.SIZES:
+                self.faults(a, w, h, ("start", i))
+        a = s.app("Desktop")
+        a.log = "target/make-image.log"
+        for b in (busy(), busy(0), busy(2), busy(130, True)):
+            a.build = b
+            for a.stage in ("building", "log"):
+                for w, h in s.SIZES:
+                    self.faults(a, w, h, (a.stage, b.status))
+        a.stage = "page"
+        for name, _ in RAIL:
+            a.open(name)
+            a.help = True
+            for w, h in s.SIZES:
+                self.faults(a, w, h, ("help", name))
+            a.help = False
+
+    def test_what_would_not_work_has_room_with_every_part_turned_off(self):
+        for slug in sorted(s.CAT.metas):
+            a = s.app("Desktop")
+            a.turn(slug)
+            a.stage = "problem"
+            from nonos_menu.facts.problem import found
+            for i in range(len(found(a)[0].fixes) if found(a) else 0):
+                a.at["problem"] = i
+                for w, h in s.SIZES[::3]:
+                    self.faults(a, w, h, ("problem", slug, i))
+
+    def test_a_long_message_and_a_long_answer_stay_in_their_line(self):
+        a = s.app("Desktop")
+        for bad in (True, False):
+            for w, h in s.SIZES:
+                a.say(s.LONG * 2, bad)
+                self.faults(a, w, h, "message")
+        from nonos_menu import acts
+        for field in acts.ASKS:
+            a.say("")
+            acts.typed(a, field)
+            a.asking.text = "x" * 300
+            for w, h in s.SIZES:
+                self.faults(a, w, h, field)
+
+    def test_each_thing_has_its_column(self):
+        for w, h in s.SIZES:
+            g = Grid(w, h)
+            a = s.app("Desktop")
+            for name, label in RAIL:
+                a.open(name)
+                lines = self.faults(a, w, h, name)
+                for i, (_, entry) in enumerate(RAIL):
+                    self.assertEqual(lines[g.rail(i, i >= GAP)][g.margin:].split("  ")[0], entry, (name, w, h))
+                rows = a.page().rows
+                for i, r in enumerate(rows[:g.rows]):
+                    line = lines[g.first + i * g.step].ljust(w)
+                    self.assertTrue(line[g.list:].startswith(r.name), (name, r, w))
+                    self.assertTrue(line[:g.list + LIST].endswith(r.value), (name, r, w))
+                    if not g.small and r.about:
+                        self.assertEqual(lines[g.first + i * g.step + 1][g.list:g.list + LIST].rstrip(), r.about)
+                self.assertIn(label, "\n".join(lines[:g.first]))
+
+    def test_the_keys_end_with_help_at_every_size(self):
+        a = s.app("Desktop")
+        for w, h in s.SIZES:
+            for name, _ in RAIL:
+                a.open(name)
+                self.assertIn("? Help", self.faults(a, w, h, name)[Grid(w, h).keys], (name, w))
+
+    def test_a_small_window_says_so_and_ascii_is_ascii(self):
+        a = s.app("Desktop")
+        for w, h in ((79, 24), (80, 23), (20, 5), (1, 1)):
+            cv = s.drawn(a, w, h)
+            self.assertTrue(w < 20 or "larger" in " ".join(cv.lines()), (w, h))
+        for name, _ in RAIL:
+            a.open(name)
+            text = "".join(self.faults(a, 120, 34, name, True))
+            self.assertTrue(text.isascii(), name)
+
+    def test_colour_is_never_the_only_sign(self):
+        """A row that is on, off or a warning says so in a word of its own."""
+        a = s.app("Desktop")
+        for path in s.reachable(a):
+            if not path[-1].startswith("part:"):
+                s.go(a, path)
+                for r in a.page().rows:
+                    self.assertTrue(r.tone == "plain" or r.value, (path, r))
+
+
+class Words(unittest.TestCase):
+    """The texts themselves, whatever page shows them."""
+
+    def test_the_sentences_are_plain(self):
+        seen = {}
+        for g in GOALS:
+            a = s.app(g.name)
+            for path in s.reachable(a):
+                s.go(a, path)
+                page = a.page()
+                for r in page.rows:
+                    seen[r.name], seen[r.about], seen[r.more] = path, path, path
+                for t, _ in page.text:
+                    seen[t] = path
+        for text, path in seen.items():
+            self.assertNotRegex(text, r"!|\bplease\b|simply|just |—|  |\s$|^\s", (path, text))
+            self.assertNotRegex(text, r"NONOS\b(?!_)(?!-)", (path, text)) if "NONOS_" not in text else None
+        for text, path in seen.items():
+            if text and " " in text and not text.startswith(("tools/", "make ")):
+                self.assertFalse(text[0].isalpha() and text[0].islower() and "sha256" not in text and "." not in text.split()[0], (path, text))
+
+
 if __name__ == "__main__":
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from nonos_menu.app import PAGES
-from nonos_menu.canvas import Canvas
-from nonos_menu.draw import LEAST, screen
-from nonos_menu.loop import press
-from nonos_menu.sample import START, app, machine
-
-GOLDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
-SIZES = ((80, 24), (120, 36), (160, 48))
-# name: (keys, the arguments of app(), the sizes)
-SCENES = {
-    "start": ("", {}, SIZES),
-    "start-empty": ("", {"saved": None}, SIZES[:1]),
-    "start-poor": ("", {"now": machine(nix=False, free_gb=9, kvm=False)}, SIZES[:1]),
-    "profile": ("2", {"names": ["mine"]}, SIZES),
-    "components": ("3 down space down down down space", {}, SIZES),
-    "search": ("3 / u s b", {}, SIZES[:1]),
-    "machine": ("4 down right", {}, SIZES),
-    "security": ("5 down down down space", {}, SIZES),
-    "review": ("3 down space 4 right 6", {}, SIZES),
-    "refused": ("3 / n e t - r a w enter space 6", {}, SIZES[:1]),
-    "run": ("7 down down", {}, SIZES),
-    "help": ("?", {}, SIZES[:2]),
-    "ask": ("3 down space q", {}, SIZES[:1]),
-}
-assert {p.lower() for p in PAGES} <= set(SCENES)
-
-
-def shown(name, size, ascii_only=False):
-    keys, how, _ = SCENES[name]
-    with tempfile.TemporaryDirectory() as d:
-        a = app(d, **how)
-        for key in keys.split():
-            press(a, " " if key == "space" else key)
-        cv = Canvas(*size, ascii_only=ascii_only)
-        screen(cv, a)
-    return cv
-
-
-def text(cv):
-    return "\n".join(cv.lines() + ["-" * cv.w] + cv.roles()) + "\n"
-
-
-class Screens(unittest.TestCase):
-    def test_each_screen_is_the_golden_one(self):
-        wanted = set()
-        for name, (_, _, sizes) in SCENES.items():
-            for size in sizes:
-                file = f"{name}-{size[0]}x{size[1]}.txt"
-                wanted.add(file)
-                with self.subTest(file), open(os.path.join(GOLDEN, file), encoding="utf-8") as f:
-                    self.assertEqual(text(shown(name, size)).splitlines(), f.read().splitlines())
-        self.assertEqual(set(os.listdir(GOLDEN)), wanted, "a golden screen no scene draws")
-
-    def test_ascii_has_the_same_layout_and_no_other_character(self):
-        for name, (_, _, sizes) in SCENES.items():
-            plain = shown(name, sizes[0], True)
-            self.assertTrue(all(" " <= ch <= "~" for line in plain.lines() for ch in line), name)
-            if name not in ("help",):
-                full = shown(name, sizes[0])
-                self.assertEqual([len(l) for l in plain.lines()[:-1]], [len(l) for l in full.lines()[:-1]], name)
-
-    def test_every_size_draws_and_says_when_it_is_too_small(self):
-        for name in SCENES:
-            for size in ((1, 1), (LEAST[0] - 1, 40), LEAST, (109, 30), (110, 44), (131, 43), (132, 40), (300, 90)):
-                cv = shown(name, size)
-                small = size[0] < LEAST[0] or size[1] < LEAST[1]
-                if size[0] > 30:
-                    self.assertEqual(any("This window is" in l for l in cv.lines()), small, (name, size))
-
-    def test_every_state_is_a_word_or_a_mark_and_never_a_colour_alone(self):
-        cv = shown("components", (120, 36))
-        self.assertTrue(any("●" in l for l in cv.lines()) and any("○" in l for l in cv.lines()))
-        rows = [l for l in shown("run", (160, 48)).lines() if "make " in l]
-        for state in ("ready", "not yet"):
-            self.assertTrue(any(state in l for l in rows), state)
-
-    def test_help_and_quit_are_always_on_the_last_line(self):
-        for name in ("start", "profile", "components", "machine", "security", "review", "run"):
-            last = shown(name, (80, 24)).lines()[-1]
-            self.assertIn("? keys   q quit", last, name)
-
-
-class Sample(unittest.TestCase):
-    def test_the_scenes_start_from_a_saved_choice(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(app(d).saved, START)
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--write"]:
-        os.makedirs(GOLDEN, exist_ok=True)
-        for old in os.listdir(GOLDEN):
-            os.unlink(os.path.join(GOLDEN, old))
-        for scene, (_, _, sizes_) in SCENES.items():
-            for wh in sizes_:
-                with open(os.path.join(GOLDEN, f"{scene}-{wh[0]}x{wh[1]}.txt"), "w", encoding="utf-8") as out:
-                    out.write(text(shown(scene, wh)))
-    else:
-        unittest.main()
+    unittest.main()
