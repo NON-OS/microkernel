@@ -1329,6 +1329,11 @@
       "seed": true
     },
     {
+      "crate": "userland/nsh_ek_proofs",
+      "target": "ek_inputs",
+      "seed": true
+    },
+    {
       "crate": "userland/nonos_foreign_fs",
       "target": "volumes"
     },
