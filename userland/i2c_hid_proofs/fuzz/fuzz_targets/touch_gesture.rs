@@ -19,8 +19,9 @@
 //! descriptor names, any count of contacts, tips, clickpad presses and
 //! confidence. No frame panics the engine; no frame moves the cursor more
 //! than the motion cap on either axis; no frame scrolls more notches than
-//! the pad is tall in notches; and over the stream every press is released
-//! once, never twice, so the clicks it posts stay paired.
+//! the pad is tall in notches; over the stream every press is released
+//! once, never twice, so the clicks it posts stay paired; and no two-finger
+//! tap clicks while the clickpad button is held or changes.
 
 #![no_main]
 
@@ -66,6 +67,8 @@ fuzz_target!(|data: &[u8]| {
             assert!(dx.abs() <= MOTION_CAP && dy.abs() <= MOTION_CAP, "a jump of {dx},{dy}");
         }
         assert!(a.wheel.abs() <= NOTCHES, "{} notches in one frame", a.wheel);
+        let pressing = held || a.button_down || a.button_up;
+        assert!(!(a.secondary && pressing), "a secondary click under the clickpad press");
         match (a.button_down, a.button_up) {
             (true, true) => assert!(!held, "a click inside a press"),
             (true, false) => {

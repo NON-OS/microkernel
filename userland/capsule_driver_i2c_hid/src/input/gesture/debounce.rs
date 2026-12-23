@@ -33,8 +33,10 @@ impl TouchGesture {
         if self.button_run >= 2 {
             if button {
                 act.button_down = true;
-                // The press is the click; a tap under way is not a second.
+                // The press is the click; a tap of one finger or two under
+                // way is not a second.
                 self.tap_ok = false;
+                self.two_ok = false;
             } else {
                 act.button_up = true;
             }

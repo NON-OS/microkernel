@@ -56,12 +56,13 @@ with up to five buttons (`publish`,
 | One finger moves | Relative cursor motion with speed-dependent gain, capped at 36 units per report | `MOTION_CAP`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:34`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L34 "MOTION_CAP") |
 | Tap | Left click when the finger lifts within 40 reports and moved less than a sixteenth of the pad, and no clickpad press was held or posted during the touch | `TAP_MAX_FRAMES`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:43-44`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L43-L44 "TAP_MAX_FRAMES"); [`userland/capsule_driver_i2c_hid/src/input/gesture/tap.rs:45`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tap.rs#L45 "was_button") |
 | Clickpad press | Left button, after two reports agree | `on_touch`, [`userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs:24-46`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/on_touch.rs#L24-L46 "on_touch") |
+| Two fingers tap | Right click when both lift within the tap bound having scrolled no notch, and no clickpad press was held or posted during the touch | `two_begin`, [`userland/capsule_driver_i2c_hid/src/input/gesture/two_tap.rs:33`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/two_tap.rs#L33 "was_button") |
 | Two fingers move | Scroll, one wheel notch per 1/32 of the pad height, traditional direction | `SCROLL_NOTCHES_PER_PAD`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:49-53`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L49-L53 "SCROLL_NOTCHES_PER_PAD") |
 | Palm | A contact the pad marks not confident stops all motion until every finger lifts | `palm`, [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:49-56`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L49-L56 "SCROLL_NOTCHES_PER_PAD") |
 
-Both a tap and a clickpad press post button 1 (`publish_touch`,
+Both a tap and a clickpad press post button 1, and a two-finger tap button 2 (`publish_touch`,
 [`userland/capsule_driver_i2c_hid/src/input/publish_touch.rs:29-46`](../../../userland/capsule_driver_i2c_hid/src/input/publish_touch.rs#L29-L46 "publish_touch")). In touchpad
-mode there is no right click, no three-finger gesture and no pinch. Natural
+mode there is no three-finger gesture and no pinch. Natural
 scrolling is a constant in the source, off, and not a setting (`NATURAL_SCROLL`,
 [`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:56`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L56 "NATURAL_SCROLL")).
 
