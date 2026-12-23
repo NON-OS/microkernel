@@ -71,7 +71,6 @@ src/crypto/symmetric/aes/decrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/encrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/mod.rs:36 aes128_ctr_apply
 src/crypto/util/bigint/constructors.rs:40 from_u128
-src/crypto/util/bigint/conversion.rs:82 to_u64
 src/crypto/util/constant_time/barriers.rs:43 serialize_execution
 src/crypto/util/constant_time/barriers.rs:80 black_box_slice
 src/crypto/util/constant_time/barriers.rs:97 time_constant_execute
