@@ -2,6 +2,9 @@
 //! Host proofs for the riscv64 kernel. `kernel` is the kernel's own file; it
 //! assembles only for riscv64, where the tests run under qemu-riscv64.
 
+pub mod arch;
+pub mod hardware;
+
 #[cfg(target_arch = "riscv64")]
 #[path = "../../../src/arch/riscv64/context/kernel.rs"]
 pub mod kernel;
@@ -16,6 +19,8 @@ mod boot_tests;
 mod context_tests;
 #[cfg(test)]
 mod fence_tests;
+#[cfg(test)]
+mod irq_tests;
 #[cfg(test)]
 mod layout_tests;
 #[cfg(test)]
