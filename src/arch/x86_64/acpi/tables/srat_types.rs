@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed part of the SRAT: the header, the table revision and the
+//! reserved bytes before the first affinity structure.
+
 use super::sdt::SdtHeader;
 use core::mem;
 
