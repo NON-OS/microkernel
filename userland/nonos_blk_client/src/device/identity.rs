@@ -52,10 +52,10 @@ impl BlockDevice {
                 model.copy_from_slice(&page[MODEL_AT..MODEL_AT + 40]);
                 Ok(Some(Identity { model, serial, emmc: false }))
             }
-            Driver::Ahci => Ok(laid_out(Driver::Ahci, OP_AHCI_IDENTIFY, self.port)),
-            Driver::Rtsx => Ok(laid_out(Driver::Rtsx, OP_SD_IDENTIFY, self.port)),
+            Driver::Ahci => laid_out(Driver::Ahci, OP_AHCI_IDENTIFY, self.port),
+            Driver::Rtsx => laid_out(Driver::Rtsx, OP_SD_IDENTIFY, self.port),
             Driver::VirtioBlk => Ok(None),
-            _ => Ok(super::wire::identity(self.port, self.unit)),
+            _ => super::wire::identity(self.port, self.unit),
         }
     }
 }

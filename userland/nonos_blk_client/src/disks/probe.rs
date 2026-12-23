@@ -63,6 +63,7 @@ pub(super) fn unread(device: BlockDevice, status: i32) -> Disk {
         block: device.geometry.lba_size(),
         contents: Contents::Unread(status),
         identity: device.identity().ok().flatten(),
+        print: None,
         fault: Some(format!("its first sectors did not read: {}; not offered", describe(status))),
         keep: None,
     }

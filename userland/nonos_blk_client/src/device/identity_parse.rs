@@ -27,7 +27,7 @@ const AHCI_MODEL_AT: usize = 16;
 const AHCI_SERIAL_AT: usize = 56;
 const AHCI_MEDIUM_EMMC: u8 = 1;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Identity {
     pub model: [u8; 40],
     pub serial: [u8; 20],

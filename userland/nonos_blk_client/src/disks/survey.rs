@@ -44,6 +44,10 @@ pub struct Disk {
     pub block: u32,
     pub contents: Contents,
     pub identity: Option<Identity>,
+    /// For a target, what it holds where an install writes first
+    /// (`nonos_disk::fingerprint`), the same before and after the reads of
+    /// the scan; `None` for every other row.
+    pub print: Option<[u8; 32]>,
     /// Why this row is not a target, when it is not.
     pub fault: Option<String>,
     /// For a target that holds NONOS, what an update would keep of it, read

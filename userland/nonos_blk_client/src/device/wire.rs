@@ -48,10 +48,13 @@ pub fn geometry(port: u32, unit: u16) -> Result<Geometry, BlkError> {
 
 /// The part's name, or `None` when the driver has none to give (ENODEV) or
 /// sent one the wire's rules refuse: the disk is listed by bus and size.
-pub fn identity(port: u32, unit: u16) -> Option<Identity> {
+/// An error when the driver does not answer.
+pub fn identity(port: u32, unit: u16) -> Result<Option<Identity>, BlkError> {
     let magic = Driver::Wire.magic();
     let mut rx = [0u8; HDR_LEN + STATUS_LEN + WIRE_IDENTIFY_LEN];
-    let (n, id) = call(port, magic, OP_WIRE_IDENTIFY, unit, &[], &mut rx).ok()?;
-    let body = decode_reply(&rx, n, magic, OP_WIRE_IDENTIFY, id).ok()?;
-    parse_wire_identity(body)
+    let (n, id) = call(port, magic, OP_WIRE_IDENTIFY, unit, &[], &mut rx)?;
+    match decode_reply(&rx, n, magic, OP_WIRE_IDENTIFY, id) {
+        Ok(body) => Ok(parse_wire_identity(body)),
+        Err(e) => super::no_name::unnamed(e),
+    }
 }
