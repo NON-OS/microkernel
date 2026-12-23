@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::string::String;
+
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::{roles, Opaque, Roles};
@@ -48,7 +50,18 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     fb.fill_rect(x, y, w, scale().hair(), r.border.argb());
     let (fg, msg) = message(state, r);
     let top = text::centre_top(y, h, m.body_px);
-    text::left(fb, x + m.pane_pad_x, top, msg, fg, m.body_px);
+    let room = w.saturating_sub(m.pane_pad_x * 2);
+    text::left(fb, x + m.pane_pad_x, top, &fitted(msg, room, m.body_px), fg, m.body_px);
+}
+
+/// `msg` as it fits in `room`: whole, else the clause before its " - ",
+/// which still says what is wrong, else cut with an ellipsis.
+pub fn fitted(msg: &str, room: u32, px: f32) -> String {
+    if text::width(msg, px) <= room {
+        return String::from(msg);
+    }
+    let head = msg.split(" - ").next().unwrap_or(msg);
+    text::truncate(head, room, px)
 }
 
 fn message(state: &State, r: Roles) -> (Opaque, &str) {

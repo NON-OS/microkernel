@@ -7,12 +7,14 @@ The Settings window mounted on the host from its own source. Every module the ca
 | File | Role |
 |---|---|
 | [`src/settings_mount/settings.rs`](src/settings_mount/settings.rs#L17 "Settings modules") | the mount, one `#[path]` per module |
+| [`tests/screens/fit.rs`](tests/screens/fit.rs#L17 "keeps what is wrong") | the status line held to its strip |
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 
 ## What it proves
 
 | Property | Test |
 |---|---|
+| A status too long for its strip keeps its first clause, or is cut with an ellipsis | [`fit.rs:28`](tests/screens/fit.rs#L28 "a_long_status") |
 | The mount names each module of Settings once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
 
 ## Run it

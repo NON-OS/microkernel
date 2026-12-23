@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Settings window on the host: its modules as the capsule declares them.
+//! The Settings window on the host: its modules as the capsule declares them,
+//! and its text held to the strip it is drawn in.
 
 mod census;
+mod fit;
