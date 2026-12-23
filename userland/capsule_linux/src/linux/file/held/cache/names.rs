@@ -50,11 +50,16 @@ pub fn forget(path: &[u8]) {
     CACHE.0.borrow_mut().retain(|e| e.path != path);
 }
 
+/* The name moved, and the copies of everything below it with it. */
 pub fn renamed(from: &[u8], to: &[u8]) {
     let mut all = CACHE.0.borrow_mut();
     all.retain(|e| e.path != to);
-    if let Some(e) = all.iter_mut().find(|e| e.path == from) {
-        e.path = to.to_vec();
+    for e in all.iter_mut() {
+        if e.path.starts_with(from) && matches!(e.path.get(from.len()), None | Some(b'/')) {
+            let mut moved = to.to_vec();
+            moved.extend_from_slice(&e.path[from.len()..]);
+            e.path = moved;
+        }
     }
 }
 

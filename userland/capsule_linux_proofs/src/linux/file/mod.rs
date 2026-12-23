@@ -55,6 +55,8 @@ mod xattr_table_tests;
 /* The times utimensat set, kept per path. */
 #[path = "../../../../capsule_linux/src/linux/file/held/times.rs"]
 pub mod held_times;
+/* The family's file copies follow their names (held/cache/names.rs). */
+pub mod held_cache;
 pub mod link;
 #[cfg(test)]
 mod times_rename_tests;
