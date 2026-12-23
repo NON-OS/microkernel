@@ -49,7 +49,8 @@ fn plan_of(w: u16, h: u16, n: u8) -> Option<Plan> {
 
 #[test]
 fn no_plan_is_over_either_cap_for_any_declared_size() {
-    let sides = (1..=65_535u32).step_by(257).chain([1, 319, 320, 640, 2048, 16_384, 16_385, 65_535]);
+    let sides =
+        (1..=65_535u32).step_by(257).chain([1, 319, 320, 640, 2048, 16_384, 16_385, 65_535]);
     let sides: Vec<u16> = sides.map(|s| s as u16).collect();
     for &w in &sides {
         for &h in &sides {
@@ -79,3 +80,6 @@ fn the_player_plans_before_it_allocates_and_allocates_fallibly() {
     assert!(at("let p = plan(c.w, c.h, &c.coef)?;") < at("px.try_reserve_exact(w * h).ok()?;"));
     assert!(!COVER_ART.contains("vec![0u32; w.checked_mul(h)?]"));
 }
+
+#[path = "audio_peaks_edge_tests.rs"]
+mod peaks_edges;
