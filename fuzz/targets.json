@@ -1023,6 +1023,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "attest_shares"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "dma_handoff"
     },
     {
