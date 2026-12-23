@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `wait_for_lease`: poll net.dhcp.client LEASE_STATUS op every 250 ms until the
-//! lease is bound, failing with code 25 after 30 seconds.
+//! `lease_held`: one net.dhcp.client LEASE_STATUS call, code 25 unless the
+//! lease is bound. It does not wait for one: net.nym's loop serves its clients
+//! between directory tries, and the directory backoff spaces the next.
 
-use nonos_libc::{ipc_call, mk_idle_ms, mk_uptime_ms, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"net.dhcp.client";
 const MAGIC: u32 = 0x4E44_4843;
@@ -28,21 +29,14 @@ const BODY_MIN: usize = 18;
 const OP_LEASE_STATUS: u16 = 3;
 const STATE_BOUND: u8 = 3;
 const REPLY_TIMEOUT_MS: u64 = 64;
-const POLL_MS: i64 = 250;
-const DEADLINE_MS: i64 = 30_000;
 const E_NO_LEASE: u16 = 25;
 
-/// Block until DHCP binds: the directory is dialled by address, not via DNS.
-pub(super) fn wait_for_lease() -> Result<(), u16> {
-    let deadline = mk_uptime_ms().saturating_add(DEADLINE_MS);
-    loop {
-        if online() {
-            return Ok(());
-        }
-        if mk_uptime_ms().saturating_add(POLL_MS) > deadline {
-            return Err(E_NO_LEASE);
-        }
-        mk_idle_ms(POLL_MS as u64);
+/// Whether DHCP has bound: the directory is dialled by address, not via DNS.
+pub(super) fn lease_held() -> Result<(), u16> {
+    if online() {
+        Ok(())
+    } else {
+        Err(E_NO_LEASE)
     }
 }
 
