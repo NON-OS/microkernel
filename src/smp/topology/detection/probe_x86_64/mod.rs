@@ -24,6 +24,7 @@ extern crate alloc;
 
 mod leaves;
 mod plan;
+mod words;
 
 use alloc::vec::Vec;
 
@@ -57,8 +58,7 @@ pub(super) fn detect() -> (CpuTopology, Vec<u32>) {
 
     // The count is what will actually be started, plus this CPU: the MADT's
     // enabled entries after the planner has dropped duplicates, reserved-id entries,
-    // unaddressable ids and anything past MAX_CPUS. CPUID's count is only the
-    // answer on a machine with no MADT.
+    // unaddressable ids and anything past MAX_CPUS. With no MADT it is one.
     let aps = secondaries(topology.logical_cpus);
     topology.logical_cpus = (aps.len() + 1).min(MAX_CPUS);
 
@@ -66,13 +66,17 @@ pub(super) fn detect() -> (CpuTopology, Vec<u32>) {
 }
 
 /// Every processor the MADT says to start, by APIC id, except this one.
-/// Without a MADT the APIC IDs are assumed dense from zero, which is what a
-/// machine old enough to lack one does.
-fn secondaries(logical_cpus: usize) -> Vec<u32> {
+/// Without a MADT nothing says which APIC ids are processors the firmware
+/// enabled, so none is guessed: this CPU runs alone, and the line says so.
+fn secondaries(cpuid_cpus: usize) -> Vec<u32> {
     let own = crate::arch::interrupt_controller::local_id();
     let processors = crate::arch::x86_64::acpi::processors();
     if processors.is_empty() {
-        return (0..logical_cpus.min(MAX_CPUS) as u32).filter(|id| *id != own).collect();
+        let mut l = crate::sys::serial::Line::new();
+        l.str(words::ONE_CPU).str(b" (CPUID counts ");
+        l.dec(cpuid_cpus as u64).str(b"; none is started on a guessed APIC id)");
+        l.end();
+        return Vec::new();
     }
     let entries: Vec<plan::MadtCpu> = processors
         .iter()

@@ -42,6 +42,8 @@ pub mod core_kind;
 pub mod hybrid;
 #[path = "../../../../src/smp/topology/detection/probe_x86_64/plan.rs"]
 pub mod madt_plan;
+#[path = "../../../../src/smp/topology/detection/probe_x86_64/words.rs"]
+pub mod probe_words;
 // Only the timer band is checked; the TSC band and the cache are kernel-side.
 #[allow(dead_code)]
 #[path = "../../../../src/sys/apic/local_calibrate/consts.rs"]
