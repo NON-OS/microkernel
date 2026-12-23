@@ -33,7 +33,6 @@ pub struct Parts<'a> {
 }
 
 /// EXP(Y,x) || EXP(B,x) || ID || B || X || Y || PROTOID
-///
 pub fn secret_input(parts: &Parts<'_>) -> [u8; SECRET_INPUT_BYTES] {
     let mut out = [0u8; SECRET_INPUT_BYTES];
     let fields: [&[u8]; 7] =

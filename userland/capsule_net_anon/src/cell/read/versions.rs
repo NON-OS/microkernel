@@ -21,7 +21,6 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 /// Read the first cell of a link.
-///
 pub fn parse_versions(bytes: &[u8]) -> Option<(Vec<u8>, usize)> {
     if bytes.len() < 5 {
         return None;

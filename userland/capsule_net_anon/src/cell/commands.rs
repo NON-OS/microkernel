@@ -43,7 +43,6 @@ pub const RELAY_EXTENDED2: u8 = 15;
 pub const HANDSHAKE_NTOR: u16 = 0x0002;
 
 /// True for the commands that arrive as variable length cells.
-///
 pub fn is_variable(command: u8) -> bool {
     command == CELL_VERSIONS || command >= CELL_VPADDING
 }

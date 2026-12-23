@@ -20,7 +20,6 @@ use super::types::{Sha256, BLOCK_BYTES, DIGEST_BYTES};
 
 impl Sha256 {
     /// The digest of everything absorbed so far.
-    ///
     pub fn finish(mut self) -> [u8; DIGEST_BYTES] {
         /*
          * A single 1 bit, then zeroes, then the length in bits as a 64 bit big

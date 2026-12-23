@@ -37,7 +37,6 @@ impl Handshake {
     }
 
     /// The onion skin to put in a CREATE2 or EXTEND2 cell.
-    ///
     pub fn onionskin(&self) -> [u8; ONIONSKIN_BYTES] {
         let mut out = [0u8; ONIONSKIN_BYTES];
         out[..IDENTITY_BYTES].copy_from_slice(&self.identity);

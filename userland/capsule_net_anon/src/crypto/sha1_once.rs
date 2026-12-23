@@ -19,7 +19,6 @@
 use super::sha1::Sha1;
 
 /// The SHA-1 of `data`.
-///
 pub fn sha1_digest(data: &[u8]) -> [u8; 20] {
     let mut hash = Sha1::new();
     hash.update(data);

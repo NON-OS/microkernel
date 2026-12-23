@@ -19,7 +19,6 @@
 use super::super::geometry::{PAYLOAD_BYTES, RELAY_DIGEST_AT, RELAY_DIGEST_BYTES};
 
 /// Take the integrity bytes out and zero the field.
-///
 pub fn take_digest(payload: &mut [u8; PAYLOAD_BYTES]) -> [u8; RELAY_DIGEST_BYTES] {
     let mut held = [0u8; RELAY_DIGEST_BYTES];
     let at = RELAY_DIGEST_AT..RELAY_DIGEST_AT + RELAY_DIGEST_BYTES;
@@ -29,7 +28,6 @@ pub fn take_digest(payload: &mut [u8; PAYLOAD_BYTES]) -> [u8; RELAY_DIGEST_BYTES
 }
 
 /// Write the leading four bytes of `digest` into the integrity field.
-///
 pub fn put_digest(payload: &mut [u8; PAYLOAD_BYTES], digest: &[u8]) {
     if digest.len() < RELAY_DIGEST_BYTES {
         return;

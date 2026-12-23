@@ -57,7 +57,6 @@ pub fn unpack(payload: &[u8; PAYLOAD_BYTES]) -> RelayHeader {
 }
 
 /// The message body, or `None` when the stated length runs past the cell.
-///
 pub fn body(payload: &[u8; PAYLOAD_BYTES]) -> Option<&[u8]> {
     let length = unpack(payload).length as usize;
     if length > RELAY_BODY_BYTES {

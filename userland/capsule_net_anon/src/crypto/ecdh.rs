@@ -43,7 +43,6 @@ impl Ephemeral {
     }
 
     /// The shared point with `peer`.
-    ///
     pub fn shared(&self, peer: &[u8; POINT_BYTES]) -> Result<[u8; POINT_BYTES], CryptoError> {
         let mut out = [0u8; POINT_BYTES];
         let n = x25519_shared_into(&self.secret, peer, &mut out);

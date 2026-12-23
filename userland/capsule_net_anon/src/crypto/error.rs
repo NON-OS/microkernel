@@ -17,7 +17,6 @@
 //! Why a primitive refused, one value per cause.
 
 /// A failure from one of the primitives below `crypto`.
-///
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CryptoError {
     Random,

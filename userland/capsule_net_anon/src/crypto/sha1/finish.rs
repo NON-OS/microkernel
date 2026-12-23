@@ -46,7 +46,6 @@ impl Sha1 {
     }
 
     /// The digest the hash would produce now, leaving it able to absorb more.
-    ///
     pub fn peek(&self) -> [u8; DIGEST_BYTES] {
         self.clone().finish()
     }
