@@ -1,0 +1,77 @@
+# Extended attributes in the Linux personality on the one test image (make
+# test-image; no nonos-capsule-* feature beyond the defaults, which carry
+# capsule_linux and the Linux python3 of userland/linux_userland), driven
+# with tools/nonos-drive. Setup, the unlock, the Terminal and its console
+# are the steps of userland/nonos_musl/test/libc-test.steps, with the same
+# throwaway passphrase that only this disposable image ever sees. Two runs
+# of python3 in the personality follow, each saying how it went by its exit
+# status, which the personality writes to serial.log as
+# `[LINUX] process N exited, status C`
+# (userland/capsule_linux/src/linux/serve/family_reap_end.rs):
+#   - setxattr with XATTR_CREATE and XATTR_REPLACE together exits 41 when
+#     it is refused with EINVAL (22), 2 on another errno, 1 when it is taken;
+#   - a file's attribute set, then the directory above it renamed, exits 42
+#     when the file reads the attribute back at its new path, 3 when it
+#     reads another value, 1 when it cannot read it.
+# What a guest prints never reaches serial, so its text is only on the
+# screen: xattr-both-flags.png shows the shell prompt again with no
+# Traceback, and xattr-rename.png the same.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:linux python3 -c "import os, sys; f = '/tmp/b02x'; open(f, 'w').close(); n = 'user.a'; exec('try:\n os.setxattr(f, n, bytes(1), 3)\nexcept OSError as e:\n sys.exit(41 if e.errno == 22 else 2)\nsys.exit(1)')"
+key:ret
+wait:30
+shot:xattr-both-flags
+type:linux python3 -c "import os, sys; os.makedirs('/tmp/b02d/sub', exist_ok=True); open('/tmp/b02d/sub/f', 'w').close(); os.setxattr('/tmp/b02d/sub/f', 'user.k', b'kept'); os.rename('/tmp/b02d', '/tmp/b02e'); sys.exit(42 if os.getxattr('/tmp/b02e/sub/f', 'user.k') == b'kept' else 3)"
+key:ret
+wait:30
+shot:xattr-rename
