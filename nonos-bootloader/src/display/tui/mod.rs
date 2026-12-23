@@ -20,8 +20,12 @@
 //! firmware call, no global state, so the host proofs mount it as it is
 //! (boot_proofs/src/lib.rs).
 
+pub mod canvas;
+pub mod face;
+pub mod fill;
 pub mod model;
 pub mod nxa;
+pub mod scene;
 pub mod setup;
 pub mod text;
 pub mod widget;
