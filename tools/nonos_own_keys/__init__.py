@@ -79,6 +79,9 @@ def place(new, to, mode):
         os.link(new, to)
     except FileExistsError:
         raise KeySetError(f"{to.name} is there already and stays as it is") from None
+    except OSError as e:
+        raise KeySetError(f"{to.name} cannot be put in place: {e.strerror}. The keys need a filesystem with hard links; exFAT and "
+                          "some network drives have none, so keep the checkout elsewhere") from None
 
 
 def run(words, what):

@@ -106,5 +106,11 @@
   "file": "tools/nonos_own_keys/__init__.py",
   "old": "EARLIER = (\"target/own-image.json\", ",
   "new": "EARLIER = ("
+ },
+ {
+  "name": "no-hard-link-unsaid",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    except OSError as e:\n        raise KeySetError(f\"{to.name} cannot",
+  "new": "    except ZeroDivisionError as e:\n        raise KeySetError(f\"{to.name} cannot"
  }
 ]
