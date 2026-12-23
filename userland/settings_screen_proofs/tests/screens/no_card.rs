@@ -18,7 +18,7 @@
 //! it is waiting for an address.
 
 use settings_screen_proofs::settings::ui::live_net::{
-    NO_CARD, NO_LEASE, WAITING_ADDRESS, WAITING_LINK,
+    NOT_ANSWERING, NO_CARD, NO_LEASE, NO_NETWORK, WAITING_ADDRESS, WAITING_LINK,
 };
 use settings_screen_proofs::wifi::lease_read::decode;
 use settings_screen_proofs::wifi::NetStatus;
@@ -57,9 +57,25 @@ fn waiting_for_a_link_for_an_address_and_no_lease_read_apart() {
     assert!(decode(&bound_to(1, 0)) == NetStatus::Unbound { port: 0 });
     assert!(decode(&bound_to(1, 7)) == NetStatus::Unbound { port: 7 });
     assert!(decode(&bound_to(2, 7)) == NetStatus::NoLease { port: 7 });
-    for said in [WAITING_LINK, WAITING_ADDRESS, NO_LEASE] {
+    for said in [WAITING_LINK, WAITING_ADDRESS, NO_LEASE, NOT_ANSWERING, NO_NETWORK, NO_CARD] {
         assert!(said.len() <= 72, "the row holds 72 bytes: {said}");
         assert!(!said.contains("No address"), "{said}");
     }
     assert_ne!(WAITING_LINK, WAITING_ADDRESS);
+}
+
+/*
+ * "Not responding" did not say what, and "Offline" read as a cable pulled
+ * on a boot with no network at all. Each state of the page says what it is,
+ * in words and not in a protocol's terms.
+ */
+#[test]
+fn every_network_state_is_said_in_plain_words() {
+    for said in [WAITING_LINK, WAITING_ADDRESS, NO_LEASE, NOT_ANSWERING, NO_NETWORK, NO_CARD] {
+        let low = said.to_lowercase();
+        for jargon in ["dhcp", "lease", "dns", "ipc", "errno", "timeout", "offline", "responding"] {
+            assert!(!low.contains(jargon), "{said}: {jargon}");
+        }
+        assert!(!said.chars().any(|c| c.is_ascii_digit()), "{said}");
+    }
 }

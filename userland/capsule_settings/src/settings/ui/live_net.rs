@@ -26,6 +26,10 @@ pub const NO_CARD: &str = "No network card NØNOS can start on this computer";
 pub const WAITING_LINK: &str = "Waiting for a cable or a Wi-Fi network";
 /// The link is up and DHCP is asking.
 pub const WAITING_ADDRESS: &str = "Waiting for an address from the network";
+/// The network service did not answer in time.
+pub const NOT_ANSWERING: &str = "The network service is not answering";
+/// No network service is running on this boot.
+pub const NO_NETWORK: &str = "No network is running on this boot";
 /// The link is up and DHCP got no answer.
 pub const NO_LEASE: &str = "Connected, but the network gave no address";
 
@@ -53,11 +57,11 @@ pub fn link_state(state: &State) -> (ValBuf, Tone) {
             Tone::Warn
         }
         NetStatus::NoReply => {
-            b.push_str("Not responding");
+            b.push_str(NOT_ANSWERING);
             Tone::Warn
         }
         NetStatus::NoService => {
-            b.push_str("Offline");
+            b.push_str(NO_NETWORK);
             Tone::Idle
         }
     };
