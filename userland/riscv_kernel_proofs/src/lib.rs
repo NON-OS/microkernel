@@ -6,6 +6,7 @@ pub mod arch;
 pub mod handlers;
 pub mod hardware;
 pub mod plic;
+pub mod sys;
 
 #[cfg(target_arch = "riscv64")]
 #[path = "../../../src/arch/riscv64/context/kernel.rs"]
@@ -25,6 +26,8 @@ mod fence_tests;
 mod irq_tests;
 #[cfg(test)]
 mod layout_tests;
+#[cfg(test)]
+mod release_tests;
 #[cfg(test)]
 mod source;
 #[cfg(test)]
