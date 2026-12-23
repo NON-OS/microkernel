@@ -116,10 +116,11 @@ fn two(a: &str, b: &str) -> Vec<u8> {
     out
 }
 
-const OWNED_PATHS: [(&str, u32); 16] = [
+const OWNED_PATHS: [(&str, u32); 17] = [
     ("/data/wallet.vault", WALLET),
     ("/data/wallet.words", WALLET),
     ("/data/wallet.accounts", WALLET),
+    ("/data/wallet.history", WALLET),
     ("/data/wallet.kind", WALLET),
     ("/data/wallet.network", WALLET),
     ("/data/wallet.attests", WALLET),
