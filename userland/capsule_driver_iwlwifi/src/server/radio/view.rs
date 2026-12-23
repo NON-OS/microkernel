@@ -24,6 +24,9 @@ use super::state::{Radio, State};
 /// The client's stage code for a firmware restart under way; the step is
 /// the try.
 const STAGE_RESTARTING: u8 = 9;
+/// The client's stage code for a radio whose firmware restarts are spent;
+/// the detail is the stage of the failure that ended the last try.
+const STAGE_GAVE_UP: u8 = 13;
 
 impl Radio {
     /// The hardware RF-kill switch has the radio off, read from the card
@@ -47,6 +50,7 @@ impl Radio {
             State::Up(_) => (STAGE_READY, 0, 0),
             State::Restarting(r) => (STAGE_RESTARTING, r.restarts.tries(), 0),
             State::Down(f) => (f.stage(), f.step(), f.detail()),
+            State::Spent(f) => (STAGE_GAVE_UP, 0, u32::from(f.stage())),
         }
     }
 

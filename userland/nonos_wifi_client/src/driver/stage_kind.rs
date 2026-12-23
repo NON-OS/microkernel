@@ -28,13 +28,14 @@ pub enum DriverStage {
     PackageMissing,
     PackageMismatch,
     ChipInit,
+    GaveUp,
     Unknown,
 }
 
 impl DriverStage {
     pub(super) fn from_code(code: u8) -> Self {
         use DriverStage::*;
-        const ALL: [DriverStage; 13] = [
+        const ALL: [DriverStage; 14] = [
             Ready,
             NotClaimed,
             PowerFailed,
@@ -48,6 +49,7 @@ impl DriverStage {
             PackageMissing,
             PackageMismatch,
             ChipInit,
+            GaveUp,
         ];
         ALL.get(code as usize).copied().unwrap_or(Unknown)
     }
@@ -70,6 +72,7 @@ impl DriverStage {
             DriverStage::PackageMissing => "The firmware package is missing from the boot medium",
             DriverStage::PackageMismatch => "The firmware package does not match this build",
             DriverStage::ChipInit => "The card did not finish setting up its radio",
+            DriverStage::GaveUp => "The card's firmware kept stopping; restart the computer",
             DriverStage::Unknown => "The driver reported an unknown stage",
         }
     }

@@ -41,7 +41,7 @@ The code behind [Requirements](requirements.md), section by section.
 - Network
   - The two Wi-Fi drivers: `SERVICES` in [`userland/nonos_wifi_client/src/driver/services.rs:34-36`](../../userland/nonos_wifi_client/src/driver/services.rs#L34-L36 "SERVICES").
   - PCI ids 10ec:b821 and 10ec:c821: `RTL8821CE_DEVICE_IDS` in `userland/capsule_driver_rtl8821ce/src/constants/pci.rs`.
-  - `card not supported yet`: `NoAirPath` in [`userland/nonos_wifi_client/src/driver/stage_kind.rs:66`](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L66 "NoAirPath").
+  - `card not supported yet`: `NoAirPath` in [`userland/nonos_wifi_client/src/driver/stage_kind.rs:70`](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L70 "NoAirPath").
   - The wired drivers, used once a cable is in: `WIRED` in `userland/capsule_setup_wizard/src/network/wired.rs:3-14`.
 
 ## See also

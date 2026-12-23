@@ -36,7 +36,7 @@ impl Radio {
             }
             None => {
                 Line::new().text(b"firmware restarts spent; the radio stays down").send();
-                self.state = State::Down(why);
+                self.state = State::Spent(why);
             }
         }
     }
