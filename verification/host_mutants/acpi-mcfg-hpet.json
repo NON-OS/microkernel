@@ -1,0 +1,92 @@
+[
+  {
+    "name": "mcfg-declared-length-ignored",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "let t = &t[..declared.min(t.len())];",
+    "new": "let t = &t[..t.len().max(declared * 0)];",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "mcfg-window-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": ".take(MAX_WINDOWS)",
+    "new": ".take(MAX_WINDOWS + 1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "mcfg-window-cap-value",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "pub(crate) const MAX_WINDOWS: usize = 256;",
+    "new": "pub(crate) const MAX_WINDOWS: usize = 255;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "mcfg-zero-base-kept",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "w.base != 0 && w.start_bus",
+    "new": "w.base != u64::MAX && w.start_bus",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "mcfg-one-bus-refused",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "w.start_bus <= w.end_bus",
+    "new": "w.start_bus < w.end_bus",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "mcfg-segment-bytes-swapped",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "segment: u16::from_le_bytes([w[8], w[9]]),",
+    "new": "segment: u16::from_le_bytes([w[9], w[8]]),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hpet-io-space-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+    "old": "t[40] == SPACE_MEMORY",
+    "new": "t[40] <= 1",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hpet-zero-base-kept",
+    "file": "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+    "old": "base != 0).then_some",
+    "new": "base != u64::MAX).then_some",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hpet-short-table-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+    "old": ".filter(|t| t.len() >= HPET_LEN)?;",
+    "new": ".filter(|t| t.len() >= HPET_LEN - 4)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hpet-declared-length-ignored",
+    "file": "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+    "old": "let t = t.get(..declared.min(t.len()))",
+    "new": "let t = t.get(..t.len().max(declared * 0))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]

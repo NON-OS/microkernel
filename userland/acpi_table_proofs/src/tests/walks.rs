@@ -1,13 +1,16 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The bounds of the structure walks: MADT, SRAT and HMAT each stop at
-//! their cap, an HMAT structure shorter than its own header ends the walk,
-//! its type is the whole u16, and SLIT takes its largest locality count.
+//! The bounds of the structure walks: MADT, SRAT, HMAT and MCFG each stop
+//! at their cap, an HMAT structure shorter than its own header ends the
+//! walk, its type is the whole u16, SLIT takes its largest locality count,
+//! and HPET is read only as far as its declared length.
 
 use alloc::vec::Vec;
 
 use super::build::{le16, le32, le64, table};
 use crate::arch::x86_64::acpi::parser::madt::walk::{structures as madt, MAX_STRUCTURES};
 use crate::arch::x86_64::acpi::parser::other::hmat_entry::{self, structures as hmat};
+use crate::arch::x86_64::acpi::parser::other::hpet_decode::hpet_base;
+use crate::arch::x86_64::acpi::parser::other::mcfg_decode::windows;
 use crate::arch::x86_64::acpi::parser::other::slit_matrix::{matrix, LOCAL, MAX_LOCALITIES};
 use crate::arch::x86_64::acpi::parser::other::srat_entry::{entries, MAX_ENTRIES};
 
@@ -61,4 +64,19 @@ fn slit_takes_its_largest_locality_count() {
     let m: Vec<u8> = (0..n * n).map(|i| if i / n == i % n { LOCAL } else { 20 }).collect();
     let t = table(b"SLIT", &[&le64(n as u64)[..], &m].concat());
     assert_eq!(matrix(&t).map(|(count, _)| count), Some(n));
+}
+
+#[test]
+fn mcfg_keeps_two_hundred_and_fifty_six_windows() {
+    let w = [&le64(0xE000_0000)[..], &[0, 0, 0, 0xFF, 0, 0, 0, 0]].concat();
+    let body = [&[0u8; 8][..], &w.repeat(257)].concat();
+    assert_eq!(windows(&table(b"MCFG", &body)).len(), 256);
+}
+
+#[test]
+fn hpet_is_read_only_as_far_as_its_declared_length() {
+    let mut t = table(b"HPET", &[[0u8; 8].as_slice(), &le64(0xFED0_0000), &[0; 4]].concat());
+    assert_eq!(hpet_base(&t), Some(0xFED0_0000));
+    t[4..8].copy_from_slice(&le32(52));
+    assert_eq!(hpet_base(&t), None);
 }
