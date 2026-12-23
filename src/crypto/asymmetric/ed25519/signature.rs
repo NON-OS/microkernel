@@ -19,14 +19,9 @@ use alloc::vec::Vec;
 
 use crate::crypto::sha512::sha512;
 
-use crate::crypto::asymmetric::ed25519::field::ct_eq_32;
-use crate::crypto::asymmetric::ed25519::point::{
-    ge_add, ge_has_large_order, ge_p1p1_to_p3, ge_pack, ge_scalarmult_base_ct, ge_to_cached,
-    ge_unpack, scalarmult_vartime,
-};
-use crate::crypto::asymmetric::ed25519::scalar::{
-    clamp_scalar, sc_addmul_mod_l, sc_ge, sc_reduce_mod_l, L,
-};
+use crate::crypto::asymmetric::ed25519::equation::verify_equation;
+use crate::crypto::asymmetric::ed25519::point::{ge_pack, ge_scalarmult_base_ct};
+use crate::crypto::asymmetric::ed25519::scalar::{clamp_scalar, sc_addmul_mod_l, sc_reduce_mod_l};
 
 #[derive(Clone)]
 pub struct KeyPair {
@@ -117,26 +112,6 @@ pub fn sign(kp: &KeyPair, msg: &[u8]) -> Signature {
 }
 
 pub fn verify(public: &[u8; 32], msg: &[u8], sig: &Signature) -> bool {
-    if sc_ge(&sig.s, &L) {
-        return false;
-    }
-
-    let a_point = match ge_unpack(public) {
-        Some(p) => p,
-        None => return false,
-    };
-    let r_point = match ge_unpack(&sig.r) {
-        Some(p) => p,
-        None => return false,
-    };
-
-    if !ge_has_large_order(&a_point) {
-        return false;
-    }
-    if !ge_has_large_order(&r_point) {
-        return false;
-    }
-
     let mut kin = Vec::with_capacity(32 + 32 + msg.len());
     kin.extend_from_slice(&sig.r);
     kin.extend_from_slice(public);
@@ -144,12 +119,5 @@ pub fn verify(public: &[u8; 32], msg: &[u8], sig: &Signature) -> bool {
     let mut k64 = sha512(&kin);
     let k = sc_reduce_mod_l(&mut k64);
 
-    let sb = ge_scalarmult_base_ct(&sig.s);
-    let k_a = scalarmult_vartime(&a_point, &k);
-
-    let rc = ge_to_cached(&k_a);
-    let rp = ge_add(&r_point, &rc);
-    let rp3 = ge_p1p1_to_p3(&rp);
-
-    ct_eq_32(&ge_pack(&sb), &ge_pack(&rp3))
+    verify_equation(public, &sig.r, &sig.s, &k)
 }

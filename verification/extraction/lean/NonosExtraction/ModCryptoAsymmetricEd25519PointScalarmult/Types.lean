@@ -20,32 +20,32 @@ namespace nonos_m_crypto_asymmetric_ed25519_point_scalarmult
 @[reducible]
 def crypto.asymmetric.ed25519.field.types.Fe := Array Std.I32 10#usize
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 20:0-25:1 -/
-structure crypto.asymmetric.ed25519.point.types.GeP3 where
-  x : crypto.asymmetric.ed25519.field.types.Fe
-  y : crypto.asymmetric.ed25519.field.types.Fe
-  z : crypto.asymmetric.ed25519.field.types.Fe
-  t : crypto.asymmetric.ed25519.field.types.Fe
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeCached]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 35:0-40:1 -/
-structure crypto.asymmetric.ed25519.point.types.GeCached where
-  y_plus_x : crypto.asymmetric.ed25519.field.types.Fe
-  y_minus_x : crypto.asymmetric.ed25519.field.types.Fe
-  z : crypto.asymmetric.ed25519.field.types.Fe
-  t2d : crypto.asymmetric.ed25519.field.types.Fe
-
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP1P1]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 53:0-58:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 53:0-58:1 -/
 structure crypto.asymmetric.ed25519.point.types.GeP1P1 where
   x : crypto.asymmetric.ed25519.field.types.Fe
   y : crypto.asymmetric.ed25519.field.types.Fe
   z : crypto.asymmetric.ed25519.field.types.Fe
   t : crypto.asymmetric.ed25519.field.types.Fe
 
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeCached]
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 35:0-40:1 -/
+structure crypto.asymmetric.ed25519.point.types.GeCached where
+  y_plus_x : crypto.asymmetric.ed25519.field.types.Fe
+  y_minus_x : crypto.asymmetric.ed25519.field.types.Fe
+  z : crypto.asymmetric.ed25519.field.types.Fe
+  t2d : crypto.asymmetric.ed25519.field.types.Fe
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3]
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 20:0-25:1 -/
+structure crypto.asymmetric.ed25519.point.types.GeP3 where
+  x : crypto.asymmetric.ed25519.field.types.Fe
+  y : crypto.asymmetric.ed25519.field.types.Fe
+  z : crypto.asymmetric.ed25519.field.types.Fe
+  t : crypto.asymmetric.ed25519.field.types.Fe
+
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP2]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 28:0-32:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 28:0-32:1 -/
 structure crypto.asymmetric.ed25519.point.types.GeP2 where
   x : crypto.asymmetric.ed25519.field.types.Fe
   y : crypto.asymmetric.ed25519.field.types.Fe
