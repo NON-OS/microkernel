@@ -27,7 +27,7 @@ def arch.x86_64.acpi.tables.sdt.entry_count.MAX_TABLE_BYTES : Result Std.U64 :=
   1#u64 <<< 20#i32
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::fmt]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 23:9-23:14
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 26:9-26:14
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.acpi.tables.sdt.header.SdtHeader)
@@ -62,7 +62,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_fields_finish f (toStr "SdtHeader") s values
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 23:9-23:14 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 26:9-26:14 -/
 @[reducible]
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreFmtDebug :
   core.fmt.Debug arch.x86_64.acpi.tables.sdt.header.SdtHeader := {
@@ -70,7 +70,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::clone]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 23:16-23:21
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 26:16-26:21
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreCloneClone.clone
   (self : arch.x86_64.acpi.tables.sdt.header.SdtHeader) :
@@ -79,7 +79,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 23:16-23:21 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 26:16-26:21 -/
 @[reducible]
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.acpi.tables.sdt.header.SdtHeader := {
@@ -88,7 +88,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 23:23-23:27 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 26:23-26:27 -/
 @[reducible]
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.acpi.tables.sdt.header.SdtHeader := {
@@ -97,7 +97,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::signature_bytes]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 37:4-39:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 40:4-42:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.signature_bytes
   (self : arch.x86_64.acpi.tables.sdt.header.SdtHeader) :
@@ -132,7 +132,7 @@ def arch.x86_64.acpi.tables.sdt.span.table_span
         else ok none
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 59:35-59:64 -/
 def
   arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
   (c : arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure)
@@ -145,7 +145,7 @@ def
   ok (i, c)
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure}::call_once]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 59:35-59:64 -/
 def
   arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once
   (c : arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure)
@@ -158,7 +158,7 @@ def
   ok i
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure}]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 59:35-59:64 -/
 @[reducible]
 def
   arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8
@@ -170,7 +170,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure}]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 59:35-59:64 -/
 @[reducible]
 def
   arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8
@@ -184,7 +184,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 48:4-58:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 51:4-61:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum
   (self : arch.x86_64.acpi.tables.sdt.header.SdtHeader)
@@ -209,7 +209,7 @@ def arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum
     ok (i3 = 0#u8)
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::data_length]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 60:4-62:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 63:4-65:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.data_length
   (self : arch.x86_64.acpi.tables.sdt.header.SdtHeader) : Result Std.U32 := do

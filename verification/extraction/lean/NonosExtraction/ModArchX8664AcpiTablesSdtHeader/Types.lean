@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_tables_sdt_header
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 24:0-34:1
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 27:0-37:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   signature : Std.U32
@@ -29,7 +29,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::{nonos_m_arch_x86_64_acpi_tables_sdt_header::arch::x86_64::acpi::tables::sdt::header::SdtHeader}::validate_checksum::closure]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 56:35-56:64 -/
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/header.rs', lines 59:35-59:64 -/
 @[reducible]
 def arch.x86_64.acpi.tables.sdt.header.SdtHeader.validate_checksum.closure :=
 Unit
