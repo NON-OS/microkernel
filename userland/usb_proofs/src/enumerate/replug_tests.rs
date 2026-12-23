@@ -46,7 +46,9 @@ fn a_thousand_unplugs_each_let_go_of_their_own_and_nothing_else() {
             _ => (HidKind::Report, &[0x04, 0, 0x40, 0, 0x40, 0], (BUTTON_UP, 3)),
         };
         eps.push(ep(port, slot, 3, kind));
-        eps.last_mut().map(|e| e.dev.feed(report));
+        if let Some(e) = eps.last_mut() {
+            e.dev.feed(report);
+        }
         let _ = posted();
         assert_eq!(drop_port(&mut eps, port), vec![slot], "cycle {i}");
         assert_eq!(posted(), vec![held], "cycle {i}");
