@@ -39,6 +39,7 @@ mod ls_flags;
 mod ls_list;
 mod ls_long;
 mod ls_meta;
+mod ls_missing;
 mod ls_num;
 mod ls_total;
 mod mkdir;
