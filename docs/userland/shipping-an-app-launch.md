@@ -47,7 +47,7 @@ A [development image](../overview/glossary-claim-epoch.md#development-image) nee
 
 ## 8. Build a development image and see it run
 
-`make dev-image` builds the qemu profile development twin unless `PROFILE` names another, and `make dev-boot` boots it (`Makefile:73-78`, `DEV_ATTR`). The twin keeps the profile features and adds the `features` list of `nonos.toml` (`nonos.toml:31-32`, `features`). An app in `microkernel-desktop-offline` is in the qemu image already. hello is not, so to try hello there, set this in `nonos.toml` for a local test:
+`make dev-image` builds the qemu profile development twin unless `PROFILE` names another, and `make dev-boot` boots it ([`mk/top/dev.mk:9-24`](../../mk/top/dev.mk#L9-L24 "DEV_ATTR"), `DEV_ATTR`). The twin keeps the profile features and adds the `features` list of `nonos.toml` (`nonos.toml:31-32`, `features`). An app in `microkernel-desktop-offline` is in the qemu image already. hello is not, so to try hello there, set this in `nonos.toml` for a local test:
 
 ```toml
 features = ["nonos-capsule-hello"]

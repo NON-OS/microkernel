@@ -8,14 +8,14 @@ A new `dev_scope.py` in `tools/nonos_seal` holds:
 
 - `dev_rows()`: the `dev_only` rows of `tools/nix/capsules.json`, read in full.
 - `slugs(step, attr)`: `<attr>.devCapsuleSlugs` by `nix_json`, as a set; it exits on a value that is not a list or on a slug that is no `dev_only` row.
-- `require(capsules_out, catalogue, cfg)`: the slugs of the farm equal the catalogue; the list holds every `dev_only` capsule whose feature is in `cfg["enabled"]` and every one a group of `store_groups.packed(cfg, cfg["enabled"])` names ([`tools/nonos_preflight/store_groups.py:35`](../tools/nonos_preflight/store_groups.py#L35 "packed")).
+- `require(capsules_out, catalogue, cfg)`: the slugs of the farm equal the catalogue; the list holds every `dev_only` capsule whose feature is in `cfg["enabled"]` and every one a group of `store_groups.packed(cfg, cfg["enabled"])` names ([`tools/nonos_preflight/store_groups.py:38`](../tools/nonos_preflight/store_groups.py#L38 "packed")).
 - `prune()`: removes the certificate, manifest and trailer of each `dev_only` capsule not in `SCOPE`, then stages the removal with `keys.stage(f"{keys.TRUST}/capsules")` before it returns, so a seal that stops later leaves it staged.
 - `release_clean()`: walks `nonos-data/trust/capsules` and exits on the first record of a `dev_only` row, with the message of the [plan](0007-dev-set-scoped-plan.md).
 - `refuse_store(groups, wanted, rows)`: the refusal of the [trust](0007-dev-set-scoped-trust.md) page; the scope is `SCOPE` on a development seal and the empty set on a release.
 
 ## Host tests
 
-`scripts/check_seal_dev_refusal.py` is unchanged and must still pass its 7 cases and 3 mutants: the carried farm keeps the name it refuses. The new tests go in a new `test_dev_scope.py` in [`tools/nonos_dev_image_tests`](../tools/nonos_dev_image_tests), with the seal rig in a second new file, `test_dev_scope_seal.py`, both run by the flake check that runs that directory ([`tools/nix/checks.nix:375`](../tools/nix/checks.nix#L375 "nonos_dev_image_tests")). Each catches the mutant or change named beside it.
+`scripts/check_seal_dev_refusal.py` is unchanged and must still pass its 7 cases and 3 mutants: the carried farm keeps the name it refuses. The new tests go in a new `test_dev_scope.py` in [`tools/nonos_dev_image_tests`](../tools/nonos_dev_image_tests), with the seal rig in a second new file, `test_dev_scope_seal.py`, both run by the flake check that runs that directory ([`tools/nix/checks.nix:380`](../tools/nix/checks.nix#L380 "nonos_dev_image_tests")). Each catches the mutant or change named beside it.
 
 | Test | What it catches |
 |---|---|

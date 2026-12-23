@@ -1,6 +1,6 @@
 # spi_hid_proofs
 
-Host proofs for HID over SPI: the protocol core [`nonos_spi_hid`](../nonos_spi_hid/README.md) ([`Cargo.toml:16`](Cargo.toml#L16 "nonos_spi_hid")), and how [`capsule_driver_spi_hid`](../capsule_driver_spi_hid/README.md) reads the firmware serial-bus record and shapes a report for the shared HID poll. The driver files `retry.rs`, `shape.rs` and `acpi/` are mounted by `#[path]` ([`lib.rs:7`](src/lib.rs#L7 "retry"), [`acpi/mod.rs:2`](src/acpi/mod.rs#L2 "acpi")). Reports, descriptors and frames are checked against values from the specification as recalled ([`Cargo.toml:6`](Cargo.toml#L6 "recalled")). No other crate depends on it; the flake runs it as `proofs-spi_hid_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
+Host proofs for HID over SPI: the protocol core [`nonos_spi_hid`](../nonos_spi_hid/README.md) ([`Cargo.toml:16`](Cargo.toml#L16 "nonos_spi_hid")), and how [`capsule_driver_spi_hid`](../capsule_driver_spi_hid/README.md) reads the firmware serial-bus record and shapes a report for the shared HID poll. The driver files `retry.rs`, `shape.rs` and `acpi/` are mounted by `#[path]` ([`lib.rs:7`](src/lib.rs#L7 "retry"), [`userland/spi_hid_proofs/src/acpi/mod.rs:5`](src/acpi/mod.rs#L5 "acpi")). Reports, descriptors and frames are checked against values from the specification as recalled ([`Cargo.toml:6`](Cargo.toml#L6 "recalled")). No other crate depends on it; the flake runs it as `proofs-spi_hid_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
 
 ## What it holds
 
