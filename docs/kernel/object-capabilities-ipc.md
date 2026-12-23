@@ -52,7 +52,7 @@ send is refused and nothing changes. The copy in the receiver table is
 derived from the slot of the sender, so a revoke by the sender reaches it
 ([`src/capabilities/core/ipc/transfer.rs:27-34`](../../src/capabilities/core/ipc/transfer.rs#L27-L34 "transfer")).
 A send with a capability and no receiver waiting fails with `EAGAIN`
-([`src/syscall/microkernel/capability/endpoint.rs:50-52`](../../src/syscall/microkernel/capability/endpoint.rs#L50-L52 "EAGAIN")).
+([`src/syscall/microkernel/capability/endpoint.rs:56-58`](../../src/syscall/microkernel/capability/endpoint.rs#L56-L58 "EAGAIN")).
 
 ## Notifications
 
@@ -91,6 +91,10 @@ nothing it held or waited on outlives it
 | `EINVAL` | a handle, kind or landing slot that does not fit, or a message over 64 bytes |
 | `EBUSY` | the thread is inside another call |
 | `ESRCH` | the caller or the other side has ended |
+| `ENOENT` | nothing is held at the handle |
+| `ENOMEM` | the kernel had no memory to list the wait or keep the message |
+| `EFAULT` | a message, reply or answer buffer could not be read or written |
 
 From `ipc` in [`src/syscall/microkernel/capability/errno_of.rs:46-59`](../../src/syscall/microkernel/capability/errno_of.rs#L46-L59 "OwesReply") and `fail` in [`src/syscall/microkernel/capability/refusal.rs:26-34`](../../src/syscall/microkernel/capability/refusal.rs#L26-L34 "fail"),
-and the length check of `take` in [`src/syscall/microkernel/capability/message.rs:35-36`](../../src/syscall/microkernel/capability/message.rs#L35-L36 "ERRNO_INVAL").
+the length check of `take` in [`src/syscall/microkernel/capability/message.rs:35-36`](../../src/syscall/microkernel/capability/message.rs#L35-L36 "ERRNO_INVAL"),
+and the buffer copies in [`src/syscall/microkernel/capability/message.rs:39-81`](../../src/syscall/microkernel/capability/message.rs#L39-L81 "ERRNO_FAULT").

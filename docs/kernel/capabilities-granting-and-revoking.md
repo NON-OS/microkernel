@@ -41,6 +41,12 @@ Part of [Capabilities](capabilities.md).
   (`grant_rule::revoke_decision`, `capability/revoke_target.rs`). `revoke` raises the
   revocation epoch of the target and mints a token without the bits, so any copy of the old
   token fails `check_revocation_epoch` ([`src/process/caps/calls.rs:52-61`](../../src/process/caps/calls.rs#L52-L61 "revoke")).
+- A grant or revoke that is refused, or that names a process that does not
+  exist, answers `EPERM` and changes nothing
+  ([`src/syscall/microkernel/capability/handlers.rs:36`](../../src/syscall/microkernel/capability/handlers.rs#L36 "sys_cap_grant"),
+  [`src/syscall/microkernel/capability/handlers.rs:59`](../../src/syscall/microkernel/capability/handlers.rs#L59 "sys_cap_revoke")).
+  `call_refusal` in nonos_libc puts what each call needed in plain words
+  ([`userland/libc/src/caps/call_refusal.rs:49`](../../userland/libc/src/caps/call_refusal.rs#L49 "call_refusal")).
 - `MkCapCheck(pid, mask)`, served by `sys_cap_check`, returns 1 when that pid
   holds every bit of the mask and 0 otherwise. It answers a caller only about
   its own thread group, about a process it has taken a message from (a server
