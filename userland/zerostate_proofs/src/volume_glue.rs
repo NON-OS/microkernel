@@ -45,10 +45,16 @@ pub(crate) fn before(src: &str, first: &str, then: &str) {
 #[test]
 fn the_disk_s_volume_is_keyed_only_after_the_rule_said_disk() {
     before(OPEN, "keep_switch::in_memory(plan.is_live())", "open_into::open_into(");
-    assert!(flat(INTO).contains("set_window(plan.volume_base"), "open_into no longer keys the volume");
+    assert!(
+        flat(INTO).contains("set_window(plan.volume_base"),
+        "open_into no longer keys the volume"
+    );
     // The key is picked (key_pick.rs) only inside open_into, which the line
     // above places after the rule.
-    assert!(flat(INTO).contains("usesuper::super::key_pick::{fresh,legacy};"), "open_into no longer picks the key");
+    assert!(
+        flat(INTO).contains("usesuper::super::key_pick::{fresh,legacy};"),
+        "open_into no longer picks the key"
+    );
     before(
         SWITCH,
         "ifplace(!live,keeping())==Place::Disk{returnNone;}",
@@ -76,4 +82,15 @@ fn no_sector_reaches_the_disk_before_the_boot_keeps() {
         "if!may_write(false,crate::security::zerostate::keeping()){",
         "write_plan_sector(KEY_INDEX",
     );
+}
+
+/// Whichever key opens the volume of the disk, the rollback index of the boot
+/// goes into its floor shadow, and only once the volume is open and its hold
+/// is given back.
+#[test]
+fn every_way_to_open_the_disk_s_volume_records_the_floor_shadow() {
+    for (src, opens) in [(OPEN, "open_into::open_into(&mutv,"), (PASS, "open_keyed(&mutv,")] {
+        before(src, opens, "drop(v);ifopened.is_ok(){super::floor_shadow::record();}opened}");
+    }
+    before(PASS, "create_keyed(&mutv,", "drop(v);");
 }

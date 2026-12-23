@@ -56,12 +56,12 @@ pub fn read_floor(bs: &BootServices, policy: Option<&Policy>, shadow: Option<u64
 }
 
 /// Raise the floor to `target`; false without a TPM or when an increment fails.
-pub fn commit_floor(bs: &BootServices, policy: &Policy, target: u64) -> bool {
+pub fn commit_floor(bs: &BootServices, policy: &Policy, target: u64, shadow: Option<u64>) -> bool {
     if !tpm_present(bs) {
         return false;
     }
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
-    raise_pair(submit, policy, BOOT, target)
+    raise_pair(submit, policy, boot_pair(shadow), target)
 }
 
 /// PCR 4 now, the value the approvals of the floor must name; `None` without a TPM.

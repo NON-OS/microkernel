@@ -34,7 +34,9 @@ mod tpm_types;
 mod types;
 mod verify;
 
-pub use anti_rollback::{disk_alone, floor_rule, raise_rule, Floor, NoFloor, Raise, TpmFloor};
+pub use anti_rollback::{
+    disk_alone, floor_rule, raise_rule, raise_target, Floor, NoFloor, Raise, TpmFloor,
+};
 pub use audit::{
     audit, audit_alert, get_audit_hash, seal_audit_log, verify_audit_integrity, AuditEvent,
 };
