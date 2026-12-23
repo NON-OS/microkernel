@@ -15,12 +15,14 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Test the proof crates a unit reaches, or every one.
 
-    python3 -m tools.nonos_proofs_affected [--base origin/main] [--list]
+    python3 -m tools.nonos_proofs_affected [--base origin/main] [--list] [--fresh]
     python3 -m tools.nonos_proofs_affected --all        (the nightly run)
 
 Each crate runs `cargo test --quiet --locked` in its own directory, all in
 one target directory (NONOS_PROOFS_TARGET, by default target/proofs-host),
-so what they share builds once. Exit 1 when any crate fails."""
+so what they share builds once. A crate that passed within a day on the same
+inputs is named and not run again (passed.py); --fresh and --all run every
+one. Exit 1 when any crate fails."""
 
 import argparse
 import os
@@ -32,6 +34,7 @@ import time
 from pathlib import Path
 
 from . import affected, discover
+from .passed import Passes
 
 
 def needs_tpm(root):
@@ -63,7 +66,7 @@ def roomy(target, floor=3 << 30):
         shutil.rmtree(target, ignore_errors=True)
 
 
-def run(root, crates):
+def run(root, crates, fresh=True):
     env = dict(os.environ)
     env.setdefault("NONOS_PROOFS_TARGET", str(root / "target" / "proofs-host"))
     env["CARGO_TARGET_DIR"] = env["NONOS_PROOFS_TARGET"]
@@ -79,8 +82,16 @@ def run(root, crates):
     env.setdefault("CARGO_PROFILE_DEV_OPT_LEVEL", "1")
     env.setdefault("CARGO_PROFILE_TEST_OPT_LEVEL", "1")
     failed, start, tpm = [], time.monotonic(), needs_tpm(root)
+    store = Path(env["CARGO_TARGET_DIR"] + "-passed")
+    passes = None if fresh else Passes(root, store, os.environ, never=tpm)
     for crate in crates:
         t = time.monotonic()
+        key = passes.key(crate) if passes else None
+        at = passes.held(key) if key else None
+        if at:
+            print(f"proofs: same {crate.relative_to(root)} "
+                  f"(passed at {time.strftime('%H:%M', time.localtime(at))} on the same inputs)")
+            continue
         done = subprocess.run(command(root, crate, tpm), cwd=crate, env=env,
                               stdin=subprocess.DEVNULL, capture_output=True, text=True)
         name = crate.relative_to(root)
@@ -90,6 +101,8 @@ def run(root, crates):
         if done.returncode != 0:
             failed.append(name)
             print("\n".join((done.stdout + done.stderr).splitlines()[-15:]))
+        elif key:
+            passes.keep(key)
     print(f"proofs: {len(crates) - len(failed)} of {len(crates)} crates pass "
           f"in {time.monotonic() - start:.0f} s")
     return 1 if failed else 0
@@ -100,6 +113,7 @@ def main(argv=None):
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--list", action="store_true", help="name the crates, run none")
     ap.add_argument("--all", action="store_true", help="every proof crate in the tree")
+    ap.add_argument("--fresh", action="store_true", help="run a crate that passed already")
     a = ap.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
     if a.all:
@@ -109,7 +123,7 @@ def main(argv=None):
     if a.list:
         print("\n".join(str(c.relative_to(root)) for c in crates))
         return 0
-    return run(root, crates)
+    return run(root, crates, fresh=a.all or a.fresh)
 
 
 if __name__ == "__main__":

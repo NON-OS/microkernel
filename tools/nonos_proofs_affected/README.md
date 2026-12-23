@@ -5,7 +5,7 @@ and builds and tests them. `nonos-ci/local-checks.sh` runs it on each change, an
 (`.github/workflows/ci-proofs-all.yml`) runs it on every crate.
 
 ```
-python3 -m tools.nonos_proofs_affected [--base origin/main] [--list]
+python3 -m tools.nonos_proofs_affected [--base origin/main] [--list] [--fresh]
 python3 -m tools.nonos_proofs_affected --all
 ```
 
@@ -29,6 +29,13 @@ while GitHub Actions is off on this repository.
   exits 1 when any crate fails. Builds carry no incremental state and no
   debug info, and the shared directory is emptied whenever its disk falls
   under 3 GiB free.
+
+- `passed.py` names a crate that passed within a day on the same inputs
+  instead of running it again: the same git blob for every file
+  `tools/nix/inputs.json` lists or `inputs.py` finds for the crate, the
+  same compiler and the same variables. A crate with an uncommitted change in the tree, one that
+  needs a TPM and one the table does not list always run, and so does every
+  crate under `--fresh` and `--all`.
 
 What a scan cannot name the nightly run covers: a test that joins names to
 the repository root or to a whole top-level directory (`tools/`) at run
