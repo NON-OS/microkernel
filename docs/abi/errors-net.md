@@ -1,7 +1,7 @@
 # Errors: every errno the kernel defines, 88 to 133
 
 This page lists the values [`src/syscall/types/errnos/net.rs`](../../src/syscall/types/errnos/net.rs#L21 "ENOTSOCK") defines; the columns are those of [1 to 40](errors-posix.md).
-None of them is in the `[errors]` table of [`abi/syscalls.toml:21`](../../abi/syscalls.toml#L21 "errors"), so the Published column reads no on every row.
+Only `EOPNOTSUPP`, which `MkProcSpawn` answers for a copy whose parent registers its service, is in the `[errors]` table of [`abi/syscalls.toml:21`](../../abi/syscalls.toml#L21 "errors"); the Published column reads no on every other row.
 
 ## Values 88 to 133, from `net.rs`
 
@@ -14,7 +14,7 @@ None of them is in the `[errors]` table of [`abi/syscalls.toml:21`](../../abi/sy
 | [`ENOPROTOOPT`](../../src/syscall/types/errnos/net.rs#L25 "ENOPROTOOPT") | -92 | no | Protocol not available. |
 | [`EPROTONOSUPPORT`](../../src/syscall/types/errnos/net.rs#L26 "EPROTONOSUPPORT") | -93 | no | Protocol not supported. |
 | [`ESOCKTNOSUPPORT`](../../src/syscall/types/errnos/net.rs#L27 "ESOCKTNOSUPPORT") | -94 | no | Socket type not supported. |
-| [`EOPNOTSUPP`](../../src/syscall/types/errnos/net.rs#L28 "EOPNOTSUPP") | -95 | no | Operation not supported. |
+| [`EOPNOTSUPP`](../../src/syscall/types/errnos/net.rs#L28 "EOPNOTSUPP") | -95 | yes | Operation not supported. |
 | [`EPFNOSUPPORT`](../../src/syscall/types/errnos/net.rs#L29 "EPFNOSUPPORT") | -96 | no | Protocol family not supported. |
 | [`EAFNOSUPPORT`](../../src/syscall/types/errnos/net.rs#L30 "EAFNOSUPPORT") | -97 | no | Address family not supported by protocol. |
 | [`EADDRINUSE`](../../src/syscall/types/errnos/net.rs#L31 "EADDRINUSE") | -98 | no | Address already in use. |

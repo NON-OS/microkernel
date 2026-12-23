@@ -71,6 +71,7 @@ syscalls.errors ENOTDIR -20
 syscalls.errors ENOTEMPTY -39
 syscalls.errors ENOTTY -25
 syscalls.errors ENXIO -6
+syscalls.errors EOPNOTSUPP -95
 syscalls.errors EPERM -1
 syscalls.errors ERANGE -34
 syscalls.errors ESRCH -3

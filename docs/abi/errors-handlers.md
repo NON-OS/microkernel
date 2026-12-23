@@ -4,7 +4,7 @@ This page lists the 24 constants the microkernel handlers return, and the calls 
 
 ## The codes handlers return
 
-The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `ENOTEMPTY`; 10 of its 25 entries are not in this set ([`abi/syscalls.toml:22-47`](../../abi/syscalls.toml#L22-L47 "EPERM")). Where the source gives a reason beside a constant, the meaning here is that reason.
+The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `EOPNOTSUPP`; 11 of its 27 entries are not in this set ([`abi/syscalls.toml:22-48`](../../abi/syscalls.toml#L22-L48 "EPERM")). Where the source gives a reason beside a constant, the meaning here is that reason.
 
 | Constant | Name | Value | Published | Meaning |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE
 | `ERRNO_RANGE` | `ERANGE` | -34 | yes | A DMA map whose device address a 32-bit descriptor cannot carry. |
 | `ERRNO_NOSYS` | `ENOSYS` | -38 | yes | Not available here: port I/O and the foreign-process calls on aarch64 and riscv64. |
 | `ERRNO_BADMSG` | `EBADMSG` | -74 | no | The file to import is not the one its digest pins. |
-| `ERRNO_NOTSUP` | `EOPNOTSUPP` | -95 | no | Unsupported flags or mode, or a battery charge the kernel cannot read. |
+| `ERRNO_NOTSUP` | `EOPNOTSUPP` | -95 | yes | Unsupported flags or mode, a battery charge the kernel cannot read, or a copy spawned by a parent that registers its service. |
 | `ERRNO_NETDOWN` | `ENETDOWN` | -100 | no | A network tool was asked for, and the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) runs no network: Air-Gapped, Safe Mode or Recovery. |
 | `ERRNO_TIMEDOUT` | `ETIMEDOUT` | -110 | no | A receive, call or wait ran out its timeout, or a block device did not answer. |
 | `ERRNO_ALREADY` | `EALREADY` | -114 | no | The file was imported and verified before; nothing to feed. |
