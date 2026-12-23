@@ -36,10 +36,19 @@ pub(super) fn listed_unstopped<H: DmaHw>(hw: &mut H, rec: &DmaHandoff, eps: &[En
     }
 }
 
-/// A function whose DMA carries a blocked function's requester id is
-/// blocked too: a VMD child of a blocked VMD. How many were added.
+/// The requester id of a blocked function is blocked too, since a sibling's
+/// domain would carry its DMA (a VMD child's VMD); then every function
+/// whose DMA carries a blocked requester id: the VMD's children. How many
+/// were added.
 pub(super) fn behind_blocked<H: DmaHw>(hw: &mut H, eps: &[Endpoint]) -> u16 {
     let mut added = 0;
+    for ep in eps {
+        let up = hw.requester(ep).filter(|&r| hw.blocked(ep.key()) && !hw.blocked(r));
+        if let Some(r) = up {
+            hw.block(r);
+            added += 1;
+        }
+    }
     for ep in eps {
         let via = hw.requester(ep).is_some_and(|r| hw.blocked(r));
         if via && !hw.blocked(ep.key()) {

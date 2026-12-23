@@ -53,3 +53,5 @@ mod plan_tests;
 mod scanout_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod vmd_tests;
