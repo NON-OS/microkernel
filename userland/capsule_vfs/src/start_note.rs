@@ -51,7 +51,7 @@ pub fn smaller(budget: usize) {
     let (mut line, mut at) = ([0u8; 96], 0);
     put(&mut line, &mut at, b"[VFS] memory short at start: client budget ");
     put_dec(&mut line, &mut at, (budget >> 20) as u64);
-    put(&mut line, &mut at, b" MiB, grown as it frees\n");
+    put(&mut line, &mut at, b" MiB\n");
     let _ = debug_line(&line[..at]);
 }
 
