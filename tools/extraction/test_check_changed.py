@@ -23,6 +23,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -118,6 +119,14 @@ class FixedPoint(unittest.TestCase):
             "src/n/n.rs": "",
         })
         self.assertTrue(cc.reaches(ms, "src/n/n.rs"))
+
+    def test_the_mounts_of_a_crate_are_walked_once_for_all_files(self):
+        with mock.patch.object(cc, "mounts", return_value={"src/a.rs"}) as walk:
+            self.assertTrue(cc.reaches_any("crate", ["src/x.rs", "src/y.rs", "src/a.rs"]))
+            self.assertFalse(cc.reaches_any("crate", ["src/x.rs", "src/y.rs"]))
+            self.assertEqual(walk.call_count, 2)
+            self.assertFalse(cc.reaches_any("crate", []))
+            self.assertEqual(walk.call_count, 2)
 
 
 if __name__ == "__main__":

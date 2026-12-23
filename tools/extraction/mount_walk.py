@@ -15,6 +15,7 @@ inline module resolves below it, and a file that calls a macro not known
 safe takes its whole directory and the paths its literals name
 (mount_scope.py)."""
 
+import functools
 import os
 import re
 
@@ -29,13 +30,19 @@ MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*;")
 INCLUDE = re.compile(r'\binclude\s*!\s*\(\s*"([^"]+)"\s*\)')
 
 
+@functools.lru_cache(maxsize=8192)
+def _masked(text):
+    """TEXT masked; many crates mount one file, so it is masked once."""
+    return masked(text)
+
+
 def _targets(root, rel, rules):
     """The #[path] and include! targets of one file, relative to ROOT."""
     p = root / rel
     if not p.is_file():
         return set()
     text = p.read_text(errors="replace")
-    here, mk = os.path.dirname(rel), masked(text)
+    here, mk = os.path.dirname(rel), _masked(text)
     out = mount_scope.generated(root, rel, text, mk, rules[0] if rules else rust_macros.STD)
     for m in PATH.finditer(text):
         ts = [os.path.normpath(os.path.join(b, m.group(2))) for b in mount_scope.bases(text, mk, m.start(), rel)]
