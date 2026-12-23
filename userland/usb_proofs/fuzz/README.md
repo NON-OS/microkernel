@@ -1,6 +1,7 @@
 # usb_proofs fuzz
 
-cargo-fuzz target for the configuration descriptor a USB device answers with, walked by the USB
+cargo-fuzz targets for the frames in the inbox of driver.usb_hid0 and for the configuration
+descriptor a USB device answers with, walked by the USB
 HID driver for the HID interrupt IN endpoints it binds
 ([`parse.rs:33`](../../capsule_driver_usb_hid/src/descriptors/parse.rs#L33 "hid_bindings")), as
 [usb_proofs](../README.md) mounts it ([`Cargo.toml:31`](Cargo.toml#L31 "usb_proofs"),
@@ -10,6 +11,7 @@ HID driver for the HID interrupt IN endpoints it binds
 
 | Target | Property checked | CI list |
 |---|---|---|
+| [`usb_hid_wire`](fuzz_targets/usb_hid_wire.rs#L45 "assert") | Any bytes as a frame in the inbox: a frame is taken only with the magic and version of the wire and a payload length that names exactly the bytes after the header, its body that tail; a frame refused is answered under the op, flags and request id it names, or zeros when it is too short to name them. | nightly ([list](../../../fuzz/targets.json)) |
 | [`usb_hid_config`](fuzz_targets/usb_hid_config.rs#L43 "assert") | Any bytes as a configuration descriptor: the walk never panics; a configuration it accepts names its own total length within the bytes; it binds at most [`MAX_HID_BINDINGS`](../../capsule_driver_usb_hid/src/protocol/limits.rs#L25 "MAX_HID_BINDINGS") endpoints, each an interrupt IN endpoint other than endpoint 0 with a polling interval, a packet size of at most 2047 bytes and an endpoint record of that address in the bytes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -20,10 +22,11 @@ AddressSanitizer, and a crash input lands in `artifacts/<target>/`.
 
 ```
 cd userland/usb_proofs/fuzz
+cargo +nightly-2026-01-16 fuzz run usb_hid_wire
 cargo +nightly-2026-01-16 fuzz run usb_hid_config
 ```
 
-CI names the target in `fuzz/targets.json` as crate `userland/usb_proofs` plus the target name;
+CI names the target in `fuzz/targets.json` as crate `userland/usb_proofs` plus each target name;
 [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from the list. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs it through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
@@ -37,5 +40,8 @@ endpoints from an empty corpus, and `.gitignore` keeps the corpus out of the tre
 
 - Run for 120 s on 2026-12-22, about 14 million inputs, no failure. With the check that refuses a
   polling interval of zero taken out as a planted fault, the run failed within 150 s.
+- `usb_hid_wire` run for 300 s on 2026-12-23, about 77 million inputs, no failure. With a payload
+  length shorter than the bytes after the header let through as a planted fault, it failed
+  within 150 s.
 - The report descriptor walk is fuzzed by [input_proofs](../../input_proofs/fuzz/README.md); the
   enumeration and the interrupt polling are covered by the tests of the proof crate.
