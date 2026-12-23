@@ -42,9 +42,13 @@ pub(super) fn saved() -> Result<MutexGuard<'static, Option<SavedList>>, Step> {
             Ok(list) => *saved = Some(list),
             Err(SavedError::NoStore) => return Err(Step::NotYet),
             Err(e) => {
-                say(b"[NET-CORE] saved Wi-Fi networks not opened: ");
-                say(e.text().as_bytes());
-                say(b"\n");
+                let mut line = [0u8; super::said::LINE_MAX];
+                let why = e.text().as_bytes();
+                say(super::said::compose(
+                    &mut line,
+                    b"[NET-CORE] saved Wi-Fi networks not opened: ",
+                    why,
+                ));
                 return Err(Step::Done);
             }
         }

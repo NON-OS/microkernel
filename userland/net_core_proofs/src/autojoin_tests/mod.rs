@@ -19,5 +19,6 @@ mod leave;
 mod outcome;
 mod refuse;
 mod rejoin;
+mod said_tests;
 mod spoof;
 mod watch;

@@ -47,6 +47,9 @@ pub mod dns_verdict;
 // When autojoin scans, hands a join to the driver, or watches one run.
 #[path = "../../capsule_net_core/src/autojoin/machine.rs"]
 pub mod autojoin_machine;
+// How an autojoin line and its reason reach the serial log.
+#[path = "../../capsule_net_core/src/autojoin/said.rs"]
+pub mod autojoin_said;
 
 // When to say DHCP has not given the bound interface a lease.
 #[path = "../../capsule_net_core/src/iface/lease_wait.rs"]
