@@ -92,6 +92,7 @@ STOPS = {
     "gate": {"nix", "kvm", "git", "clean", "disk"},
     "test-image": {"nix"},
     "test-rows": {"nix", "test_image"},
+    "twice": {"nix"},
 }
 
 

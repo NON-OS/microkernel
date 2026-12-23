@@ -35,7 +35,7 @@ FULL_ATTR = "standard-dev"
 FULL_IMAGE = f"target/dev/tree/target/release/{FULL_ATTR}/nonos.img"
 # The stamp make test-image writes beside the test image (tools/nonos_test_image).
 TEST_STAMP = "target/dev/test-image.json"
-TARGETS = ("image", "full", "boot-full", "gate", "test-image", "test-rows")
+TARGETS = ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice")
 
 
 @dataclass(frozen=True)

@@ -118,5 +118,23 @@
   "file": "mk/top/config.mk",
   "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE)\n",
   "new": "$(OWN) prove\n"
+ },
+ {
+  "name": "twice-falls-through",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) twice && $(NIX)",
+  "new": "\t@$(NEED) twice; $(NIX)"
+ },
+ {
+  "name": "twice-asks-nothing",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) twice && ",
+  "new": "\t@"
+ },
+ {
+  "name": "twice-other-profile",
+  "file": "mk/top/dev.mk",
+  "old": "tools/nonos-image-twice $(if $(PROFILE),--profile $(PROFILE))",
+  "new": "tools/nonos-image-twice --profile standard"
  }
 ]

@@ -25,17 +25,26 @@ deterministic mode, and every P-256 approval takes the RFC 6979 nonce
 With the same commit, keys and inputs, a sealed image rebuilds to the same
 bytes; what no build reproduces is the enrollment of a machine at install
 time.
-`tools/nonos-image-twice` builds a profile development image twice and,
-when the two differ, names each region that does (the GPT, a partition by
-name, or the space outside them); `--compare A B` does the same for two
-images already built.
+`make twice PROFILE=<profile>` runs `tools/nonos-image-twice`, which seals a
+profile development image twice and, when the two differ, names each region
+that does (the GPT, a partition by name, or the space outside them);
+`--compare A B` does the same for two images already built. A second seal
+alone would take every artifact from the Nix store, where the first build
+left it under its input hash, and compare the first build with itself. So
+between the two seals every derivation of the image that this machine
+built, or fetched from a cache other than the public one, is built again by
+`nix-store --realise --check`, which fails when an output comes out other
+bytes; the walk stops at fixed-output derivations and at outputs the public
+cache signed (`plan`,
+[`tools/nonos_image_twice/rebuild.py:66`](../../tools/nonos_image_twice/rebuild.py#L66 "plan")).
+Each output that differs is named with each file in it that does.
 
 Every key the copy signs with must be the same file in both builds. make
 makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default
 `kernel_mldsa65.seed` under `KEYS_DIR`
 ([`mk/00-config.mk:86-87`](../../mk/00-config.mk#L86-L87 "KERNEL_MLDSA65_PREFIX")),
 whenever it is missing
-([`mk/10-qemu.mk:180-183`](../../mk/10-qemu.mk#L180-L183 "KERNEL_MLDSA65_KEY")), so a clean that removes it, `git clean -x` for one,
+([`mk/10-qemu.mk:185-188`](../../mk/10-qemu.mk#L185-L188 "KERNEL_MLDSA65_KEY")), so a clean that removes it, `git clean -x` for one,
 signs the kernel with a new key, the loader embeds the new public key, and
 the loader root changes with it. Keep that seed with `.keys`, or name one
 with `KERNEL_MLDSA65_KEY`. `tools/nonos-image-twice` hashes every file under

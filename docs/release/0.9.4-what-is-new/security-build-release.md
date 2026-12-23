@@ -39,9 +39,9 @@ flowchart LR
 
 ### Gates and CI
 
-- **The release gate for one commit.** `tools/kvm-host/gate.sh <commit>` runs the static checks, `make dev-image`, `make selftest` and the city image booted under KVM with screendumps at 1920x1080 and 3840x2160, each with its own log; it exits 0 only when every step passed, and stops when the disk holding the checkout has less than 70 GB free. [`tools/kvm-host/gate.sh:14`](../../../tools/kvm-host/gate.sh#L14 "selftest"), [`tools/kvm-host/gate.sh:33`](../../../tools/kvm-host/gate.sh#L33 "min_free_gb")
-- **Local checks before review.** `nonos-ci/local-checks.sh` refuses an added `todo!`, `unimplemented!`, `sorry` or `admit`, an unsafe block without a SAFETY reason in a touched file, a lock that names another STARKs commit than `flake.lock`, and a stale extraction; it changes nothing. [`nonos-ci/local-checks.sh:34`](../../../nonos-ci/local-checks.sh#L34 "stubs")
-- **The STARKs red team on a pin change.** A unit that moves the `starks` input runs `tools/starks-redteam`: every bit flip of the pinned proof, the forgery families, verifier fuzz, forged transactions on a local chain and the four-verifier cross-test (PF-2, PF-3). [`nonos-ci/local-checks.sh:85`](../../../nonos-ci/local-checks.sh#L85 "redteam"), [`tools/starks-redteam:88`](../../../tools/starks-redteam#L88 "main")
+- **The release gate for one commit.** `tools/kvm-host/gate.sh <commit>` runs the static checks, `make dev-image`, `make selftest` and the city image booted under KVM with screendumps at 1920x1080 and 3840x2160, each with its own log; it exits 0 only when every step passed, and stops when the disk holding the checkout has less than 70 GB free. [`tools/kvm-host/gate.sh:14`](../../../tools/kvm-host/gate.sh#L14 "selftest"), [`tools/kvm-host/gate.sh:34`](../../../tools/kvm-host/gate.sh#L34 "min_free_gb")
+- **Local checks before review.** `nonos-ci/local-checks.sh` refuses an added `todo!`, `unimplemented!`, `sorry` or `admit`, an unsafe block without a SAFETY reason in a touched file, a lock that names another STARKs commit than `flake.lock`, and a stale extraction; it changes nothing. [`nonos-ci/local-checks.sh:37`](../../../nonos-ci/local-checks.sh#L37 "stubs")
+- **The STARKs red team on a pin change.** A unit that moves the `starks` input runs `tools/starks-redteam`: every bit flip of the pinned proof, the forgery families, verifier fuzz, forged transactions on a local chain and the four-verifier cross-test (PF-2, PF-3). [`nonos-ci/local-checks.sh:88`](../../../nonos-ci/local-checks.sh#L88 "redteam"), [`tools/starks-redteam:88`](../../../tools/starks-redteam#L88 "main")
 - **CI on one machine, and a landing lane.** `ci-local.sh` runs the local checks, then every Linux job of the workflow files; `land.sh` pushes a unit to main only as a plain fast-forward of the main it was gated on, rebasing and gating again when main moved. [`nonos-ci/ci-local.sh:8`](../../../nonos-ci/ci-local.sh#L8 "ci"), [`nonos-ci/land.sh:6`](../../../nonos-ci/land.sh#L6 "main")
 
 ### Attack suite and nonos-selftest
@@ -64,7 +64,7 @@ flowchart LR
 
 ### Reproducible builds and receipts
 
-- **Two builds compared.** `tools/nonos-image-twice` builds a development image twice and names each GPT region or partition that differs. [`tools/nonos-image-twice:68`](../../../tools/nonos-image-twice#L68 "differing")
+- **Two builds compared.** `tools/nonos-image-twice` builds a development image twice and names each GPT region or partition that differs. [`tools/nonos-image-twice:77`](../../../tools/nonos-image-twice#L77 "differing")
 - **Receipts with no host data.** `nonos-receipt` format 2 records the full commit, `dirty=false` and a source date from the commit time; a changed tracked file or a host path in a value stops the writer, and `--show-only` prints without writing. Receipts verify only under the release signers, in the `nonos-receipt` namespace. [`tools/nonos_receipt_kit/pin.py:54`](../../../tools/nonos_receipt_kit/pin.py#L54 "source"), [`tools/nonos_receipt_kit/verify.py:43`](../../../tools/nonos_receipt_kit/verify.py#L43 "NAMESPACE")
 - **`nonos-verify <file>`.** Given a receipt or proof bundle, it checks each step offline and exits 0, 1, or 3 on an error. [`nonos-verify/src/main.rs:17`](../../../nonos-verify/src/main.rs#L17 "receipt")
 

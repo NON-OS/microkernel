@@ -49,6 +49,7 @@ make -n build
 | `make check` | every proof crate and static check, with the record in receipts/ |
 | `make gate` | the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh |
 | `make test-rows` | every row waiting for a boot, walked on the test image in the fewest boots, one result per row (ROWS_OUT=) |
+| `make twice` | the same source gives the same image bytes: two builds of the image and of every derivation in it, compared (PROFILE=) |
 | `make selftest` | the capsule, attest and linux attack boots, and the verdict on every attempt |
 | `make selftest-capsule` | one lane of the self-test alone |
 | `make selftest-attest` | one lane of the self-test alone |

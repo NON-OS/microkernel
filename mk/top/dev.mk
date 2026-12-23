@@ -49,6 +49,14 @@ test-image:
 test-rows:
 	@$(NEED) test-rows && $(ROWS) --out "$(ROWS_OUT)"
 
+# Two builds of one source: the development image sealed, every derivation
+# of it this machine built made again by Nix from the same inputs, the image
+# sealed again, and the two images compared byte for byte; each output, file
+# or region that differs is named (tools/nonos-image-twice).
+## Test: the same source gives the same image bytes: two builds of the image and of every derivation in it, compared (PROFILE=)
+twice:
+	@$(NEED) twice && $(NIX) develop --command python3 tools/nonos-image-twice $(if $(PROFILE),--profile $(PROFILE))
+
 # The self-test: the development image of the selftest profile and the attest
 # and Linux guest lanes of make, each boot bounded, then the checker of the
 # attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.

@@ -1,0 +1,128 @@
+[
+ {
+  "name": "fixed-walked",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "            if fixed or (outs and all(",
+  "new": "            if (outs and all("
+ },
+ {
+  "name": "public-walked",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "all(public(local.get(o)) or o in held for o in outs)",
+  "new": "all(o in held for o in outs)"
+ },
+ {
+  "name": "cache-answer-ignored",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "all(public(local.get(o)) or o in held for o in outs)",
+  "new": "all(public(local.get(o)) for o in outs)"
+ },
+ {
+  "name": "one-output-enough",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "(outs and all(public(local.get(o))",
+  "new": "(outs and any(public(local.get(o))"
+ },
+ {
+  "name": "no-descent",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "            below.extend(inputs)\n",
+  "new": "            pass\n"
+ },
+ {
+  "name": "nothing-first",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "    first = sorted(d for d in check if any(local.get(o) is None for o in g[d][1]))",
+  "new": "    first = []"
+ },
+ {
+  "name": "any-signer-public",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "any(s.startswith(PUBLIC) for s in",
+  "new": "any(PUBLIC.split(\"-\")[0] in s for s in"
+ },
+ {
+  "name": "cache-asked-everything",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "for o in g[d][1] if local.get(o) is None})",
+  "new": "for o in g[d][1]})"
+ },
+ {
+  "name": "second-copy-lost",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "differs from '(/nix/store/[^']+)'\")",
+  "new": "differs from '/nix/store/[^']+'\")"
+ },
+ {
+  "name": "change-unnamed",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "        elif a[rel] != b[rel]:",
+  "new": "        elif False:"
+ },
+ {
+  "name": "links-followed",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "        if os.path.islink(p):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "old-form-unread",
+  "file": "tools/nonos_image_twice/rebuild.py",
+  "old": "d.get(\"inputs\", {}).get(\"drvs\", d.get(\"inputDrvs\", {}))",
+  "new": "d.get(\"inputs\", {}).get(\"drvs\", {})"
+ },
+ {
+  "name": "not-built-again",
+  "file": "tools/nonos-image-twice",
+  "old": "    built = again(attr(a.profile))",
+  "new": "    built = 0"
+ },
+ {
+  "name": "verdict-dropped",
+  "file": "tools/nonos-image-twice",
+  "old": "    return 1 if built or same else 0",
+  "new": "    return same"
+ },
+ {
+  "name": "failed-build-passes",
+  "file": "tools/nonos-image-twice",
+  "old": "    return 1 if r.returncode or pairs else 0",
+  "new": "    return 1 if pairs else 0"
+ },
+ {
+  "name": "check-stops-early",
+  "file": "tools/nonos-image-twice",
+  "old": "\"--check\", \"--keep-going\", \"--keep-failed\"",
+  "new": "\"--check\", \"--keep-failed\""
+ },
+ {
+  "name": "absent-not-built",
+  "file": "tools/nonos-image-twice",
+  "old": "    if first:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "dev-twin-path",
+  "file": "tools/nonos-image-twice",
+  "old": "    return TREE / f\"target/release/{attr(profile)}/nonos.img\"",
+  "new": "    return TREE / f\"target/release/{profile}-dev/nonos.img\""
+ },
+ {
+  "name": "silent-store",
+  "file": "tools/nonos-image-twice",
+  "old": "        except ValueError:\n            raise SystemExit",
+  "new": "        except ValueError:\n            continue\n            raise SystemExit"
+ },
+ {
+  "name": "nothing-built-passes",
+  "file": "tools/nonos-image-twice",
+  "old": "    if not check:\n        print(f\"image-twice: nothing of",
+  "new": "    if False:\n        print(f\"image-twice: nothing of"
+ },
+ {
+  "name": "empty-images-compared",
+  "file": "tools/nonos-image-twice",
+  "old": "        if not os.path.isfile(p) or os.path.getsize(p) == 0:",
+  "new": "        if False:"
+ }
+]
