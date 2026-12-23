@@ -31,6 +31,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 net_proofs = { path = ".." }
 nonos_policy_proto = { path = "../../policy_proto" }
+# The stand-in nonos_libc net.udp polls net.ip through.
+nonos_libc = { package = "net_proofs_shim", path = "../shim" }
 # The address type the listener gate names of the net.core (listeners/gate.rs).
 smoltcp = { version = "0.13", default-features = false, features = ["proto-ipv4"] }
 
@@ -77,6 +79,13 @@ bench = false
 [[bin]]
 name = "net_udp"
 path = "fuzz_targets/net_udp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_udp_poll"
+path = "fuzz_targets/net_udp_poll.rs"
 test = false
 doc = false
 bench = false
