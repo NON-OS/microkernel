@@ -44,22 +44,28 @@ Direct included.
 
 Pick `Air-Gapped` in the boot menu. That boot takes the Network capability from
 every capsule, so none of them can reach a network service, and nothing above is
-sent (`profile_gate.rs` in `src/kernel_core/process_spawn/capsule_spawn/runner/`).
-`Safe Mode` and `Recovery` do the same. The `airgapped` build profile compiles
-no network driver or stack at all (`nonos.toml`).
+sent ([`caps`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52-L60 "caps"), [`check`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L40 "check")).
+`Safe Mode` and `Recovery` do the same
+([`network`](../../src/boot/handoff/api/profile.rs#L45 "network")). The `airgapped`
+build profile compiles no network driver or stack at all
+([`nonos.toml`](../../nonos.toml#L10 "airgapped"),
+[`networkFeatures`](../../tools/nix/config.nix#L140 "networkFeatures")).
 
 ## How this list is checked
 
 `python3 tools/nonos-egress-audit` reads each `userland/*/Capsule.mk` for the
-Network bit, follows every crate those capsules build from, and finds each host
-name, URL, four-byte IPv4 address and build-time endpoint setting in their
-source and in `tools/nonos_qwen_tier`. It fails on:
+Network bit ([`networked`](../../tools/nonos_egress_audit/caps.py#L37 "networked")), follows every crate
+those capsules build from ([`crates`](../../tools/nonos_egress_audit/caps.py#L43 "crates")), and finds each
+host name, URL, four-byte IPv4 address and build-time endpoint setting in their
+source ([`found`](../../tools/nonos_egress_audit/scan.py#L71 "found")) and in
+[`tools/nonos_qwen_tier`](../../tools/nonos_egress_audit/__main__.py#L30 "TOOLS"). It fails on
+([`findings`](../../tools/nonos_egress_audit/check.py#L22-L32 "findings")):
 
 - a capsule that holds Network and is not in the capsule table;
 - a place in the code that no table here lists;
 - a row here that the code no longer has.
 
-`nonos-ci/run-static-checks.sh` runs it on every change. The tables are read by
+[`nonos-ci/run-static-checks.sh`](../../nonos-ci/run-static-checks.sh#L6177 "nonos") runs it on every change. The tables are read by
 their first column; the rest of each row is for people.
 
 What the check cannot see: an address put together at run time from parts, or

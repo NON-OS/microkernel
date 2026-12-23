@@ -19,11 +19,14 @@ GATE ?= tools/kvm-host/gate.sh
 # python3 on the host there is nothing to ask, and the flake shell has it.
 # make passes NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
 NEED ?= $(if $(shell command -v python3 2>/dev/null),python3 tools/nonos-need,true)
+# The kernel's own refusals of the chosen features, said before the build, and
+# the proof after it that the packed kernel is the one asked for (tools/nonos_own_image).
+OWN ?= NONOS_SMP=$(NONOS_SMP) python3 tools/nonos-own-image
 
 # Each recipe is one shell line, so a refusal cannot fall through to the work.
-## Build: the image .nonos-config describes (make menu writes it), signed with the local development key
+## Build: the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with the local development key and proved
 image:
-	@$(NEED) image && $(MAKE) --no-print-directory nonos-mk-from-config
+	@$(NEED) image && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-from-config && $(OWN) prove --config $(NONOS_CONFIG_FILE)
 
 ## Test: the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh
 gate:

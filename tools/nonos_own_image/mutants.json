@@ -1,0 +1,188 @@
+[
+ {
+  "name": "not-ignored",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "        return None if v is None else not v",
+  "new": "        return v"
+ },
+ {
+  "name": "all-is-any",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "            return False if False in vals else (None if None in vals else True)",
+  "new": "            return True if True in vals else (None if None in vals else False)"
+ },
+ {
+  "name": "unknown-is-true",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "    if name in FLAGS and value is None:\n        return FLAGS[name]\n    return None",
+  "new": "    if name in FLAGS and value is None:\n        return FLAGS[name]\n    return True"
+ },
+ {
+  "name": "other-arch-true",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "        return TARGET[name] == value",
+  "new": "        return True"
+ },
+ {
+  "name": "tests-on",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "FLAGS = {\"test\": False,",
+  "new": "FLAGS = {\"test\": True,"
+ },
+ {
+  "name": "not-arity",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "                if len(items) != 1:\n                    raise CfgError",
+  "new": "                if False:\n                    raise CfgError"
+ },
+ {
+  "name": "trailing-kept",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "    if pos != len(toks):\n        raise CfgError",
+  "new": "    if False:\n        raise CfgError"
+ },
+ {
+  "name": "bare-value",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "            if not value.startswith('\"'):\n                raise CfgError",
+  "new": "            if False:\n                raise CfgError"
+ },
+ {
+  "name": "line-comments-kept",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "        if tok == \"//\":\n            j = text.find(\"\\n\", i)\n            j = n if j < 0 else j\n            blank(i, j)",
+  "new": "        if tok == \"//\":\n            j = text.find(\"\\n\", i)\n            j = n if j < 0 else j"
+ },
+ {
+  "name": "block-comments-flat",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "                depth += 1 if k.group(0) == \"/*\" else -1",
+  "new": "                depth -= 1"
+ },
+ {
+  "name": "strings-scanned",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "            if not keep_strings:\n                blank(i + 1, j)",
+  "new": "            pass"
+ },
+ {
+  "name": "continuation-kept",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "re.sub(r\"\\\\\\n\\s*\", \"\", m.group(1))",
+  "new": "m.group(1)"
+ },
+ {
+  "name": "inner-cfg-lost",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "            if tok == \"#![\" and tree is not None and not stack:\n                here.append(tree)",
+  "new": "            if tok == \"#![\" and tree is not None and not stack:\n                pass"
+ },
+ {
+  "name": "attr-sticks",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "        pending, path_attr = [], None\n",
+  "new": "        path_attr = None\n"
+ },
+ {
+  "name": "mod-cfg-lost",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "                        walk_file(root, cand, conds, sites, seen)",
+  "new": "                        walk_file(root, cand, tuple(here), sites, seen)"
+ },
+ {
+  "name": "no-mod-rs",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "[mod_dir / f\"{name}.rs\", mod_dir / name / \"mod.rs\"]",
+  "new": "[mod_dir / f\"{name}.rs\"]"
+ },
+ {
+  "name": "path-ignored",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "                for cand in ([base / path_attr] if path_attr else",
+  "new": "                for cand in ([] if path_attr else"
+ },
+ {
+  "name": "child-dir-flat",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "    child_dir = path.parent if path.name in (\"lib.rs\", \"main.rs\", \"mod.rs\") else path.parent / path.stem",
+  "new": "    child_dir = path.parent"
+ },
+ {
+  "name": "inline-cfg-lost",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "                stack.append((pending, mod_dir / name))",
+  "new": "                stack.append(([], mod_dir / name))"
+ },
+ {
+  "name": "leaf-skip-wrong",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "    if \"compile_error\" not in raw and not re.search(r\"\\bmod\\s\", raw):",
+  "new": "    if \"compile_error\" not in raw:"
+ },
+ {
+  "name": "closure-flat",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "        todo += [x for x in table.get(n, []) if \"/\" not in x and not x.startswith(\"dep:\")]",
+  "new": "        pass"
+ },
+ {
+  "name": "maybe-refuses",
+  "file": "tools/nonos_own_image/guards.py",
+  "old": "    return [s for s in found if all(holds(c, features) is True for c in s.conditions)]",
+  "new": "    return [s for s in found if all(holds(c, features) is not False for c in s.conditions)]"
+ },
+ {
+  "name": "unknown-silent",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    if lines:\n        return lines\n    found =",
+  "new": "    if False:\n        return lines\n    found ="
+ },
+ {
+  "name": "smp-forgotten",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    features = with_smp(asked(cfg), smp)\n    lines =",
+  "new": "    features = asked(cfg)\n    lines ="
+ },
+ {
+  "name": "profile-ignored",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    if not profile or profile == \"custom\":",
+  "new": "    if True:"
+ },
+ {
+  "name": "bad-name-kept",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "        if not NAME.match(f):\n            raise ConfigError",
+  "new": "        if False:\n            raise ConfigError"
+ },
+ {
+  "name": "built-unchecked",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    if set(built) - {SMP} != set(want) - {SMP}:",
+  "new": "    if False:"
+ },
+ {
+  "name": "smp-unchecked",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    if smp and SMP not in built:",
+  "new": "    if False:"
+ },
+ {
+  "name": "unpacked-ok",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "        if not (root / f).is_file():\n            problems.append",
+  "new": "        if False:\n            problems.append"
+ },
+ {
+  "name": "wrong-digest",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "\"kernel_sha256\": sha256(root / KERNEL)",
+  "new": "\"kernel_sha256\": sha256(root / LOADER)"
+ },
+ {
+  "name": "no-record-ok",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "    if not rec.is_file():\n        return [f\"no {RECORD}",
+  "new": "    if False:\n        return [f\"no {RECORD}"
+ }
+]

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Check an image of your own before make image builds it, and prove it after.
+
+    tools/nonos-own-image check [--config FILE] [--features A,B]   refused before the build?
+    tools/nonos-own-image prove [--config FILE]                    built and packed as asked?
+
+check reads .nonos-config (or the features given) and names each feature
+Cargo.toml lacks and each compile_error! of the kernel it would set off, in
+the kernel's own words; it exits 1 when there is one. prove holds the last
+kernel build to the config and writes target/own-image.json; it exits 1
+when the image is not what was asked. NONOS_SMP=0 in the environment, as
+make passes it, leaves nonos-smp out of both."""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_own_image as own  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("check", "prove"))
+    ap.add_argument("--config", default=os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config")
+    ap.add_argument("--features", help="check these features instead of the config's (comma-separated)")
+    a = ap.parse_args(argv)
+    smp = os.environ.get("NONOS_SMP", "") != "0"
+    name = "make image"
+    try:
+        if a.features is not None:
+            cfg = {"NONOS_CUSTOM_FEATURES": a.features}
+            data = a.features.encode()
+        else:
+            path = ROOT / a.config
+            data = path.read_bytes()
+            cfg = own.read_config(data.decode("utf-8"))
+        if a.what == "check":
+            lines = own.check(ROOT, cfg, smp)
+            for line in lines:
+                print(f"{name}: {line}")
+            if not lines:
+                print(f"{name}: {len(own.with_smp(own.asked(cfg), smp))} features, no kernel guard refuses them")
+            return 1 if lines else 0
+        lines, record = own.prove(ROOT, cfg, data, smp)
+        for line in lines:
+            print(f"{name}: not proved: {line}")
+        if record:
+            print(f"{name}: proved: the packed kernel was built with the {len(record['asked'])} features asked; "
+                  f"{own.write(ROOT, record).relative_to(ROOT)}")
+        return 1 if lines else 0
+    except FileNotFoundError as e:
+        print(f"{name}: missing {a.config if a.features is None else e.filename}: run make menu first", file=sys.stderr)
+        return 1
+    except (own.ConfigError, UnicodeDecodeError) as e:
+        print(f"{name}: {a.config}: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
