@@ -30,7 +30,8 @@ Every capsule cargo builds from source with no std is built in each tree;
 the kernel ELF too when NONOS_SIGNING_KEY names a key file, since a release
 kernel signs its manifest as it builds. Prints `REPRO: <n> files identical`
 and exits 0 when every file came out twice and the same; else names each file
-that differs or was built once and exits 1. Each tree and its target are
+that differs or was built once, and each capsule that does not build from a
+bare tree (one that reads a file make generates), and exits 1. Each tree and its target are
 removed once its files are hashed, so the disk holds one build at a time,
 and the second starts with no cargo state of the first."""
 
@@ -65,9 +66,11 @@ def export(rev, dest):
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
 
 
-def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TREES):
-    """Export tree `i`, build into work/out-i, return the {file: sha256} map
-    or None when a build failed."""
+def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TREES, unbuilt=None):
+    """Export tree `i`, build into work/out-i, return the {file: sha256} map,
+    or None when the kernel did not build. A capsule that does not build goes
+    into `unbuilt`, from the first tree only: one that builds once and not
+    twice is a failure, not a capsule left out."""
     tree, target, out = work / "tree" / trees[i], work / "target", work / f"out-{i}"
     export(rev, tree)
     env = env_for(i, when, {k: v for k, v in os.environ.items() if k != "NONOS_SIGNING_KEY"})
@@ -84,6 +87,9 @@ def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TR
         print(f"repro: tree {i}: {e['slug']}", flush=True)
         if run(cmd, tree / e["dir"], cap_env, umask):
             print(f"repro: tree {i}: {e['slug']} did not build", file=sys.stderr)
+            if i == 0:
+                unbuilt.add(e["slug"])
+                continue
             return None
         dest = out / "capsules" / e["slug"]
         dest.mkdir(parents=True, exist_ok=True)
@@ -129,9 +135,11 @@ def main():
           f"{'built' if key else 'left out: NONOS_SIGNING_KEY names no key file'}")
     if a.work.exists():
         shutil.rmtree(a.work)
-    maps = []
+    maps, unbuilt = [], set()
     for i in (0, 1):
-        got = build_tree(i, rev, when, picked, a.work, key, a.kernel_features, APART if a.apart else TREES)
+        todo = [e for e in picked if e["slug"] not in unbuilt]
+        got = build_tree(i, rev, when, todo, a.work, key, a.kernel_features,
+                         APART if a.apart else TREES, unbuilt)
         if not a.keep or i == 0:
             shutil.rmtree(a.work / "tree", ignore_errors=True)
             shutil.rmtree(a.work / "target", ignore_errors=True)
@@ -139,7 +147,7 @@ def main():
             print("REPRO: a build failed, nothing compared")
             return 1
         maps.append(got)
-    status, lines = verdict(*maps)
+    status, lines = verdict(*maps, unbuilt)
     print("\n".join(lines))
     return status
 

@@ -84,14 +84,19 @@ def compare(first, second):
     return same, differ, once
 
 
-def verdict(first, second):
+def verdict(first, second, unbuilt=()):
     """(exit status, lines to print): 0 and `REPRO: <n> files identical` when
-    every file was built twice to the same bytes, else 1 and what was not."""
+    every file was built twice to the same bytes, else 1 and what was not.
+    A capsule in `unbuilt` did not build from a bare tree, so it was never
+    compared: it fails the run, named, though it is no difference."""
     same, differ, once = compare(first, second)
     lines = [f"differs: {n} {first[n][:16]} {second[n][:16]}" for n in differ]
     lines += [f"built once: {n}" for n in once]
+    lines += [f"not built from a bare tree: {s}" for s in sorted(unbuilt)]
     if not first or differ or once:
         return 1, lines + [f"REPRO: {len(differ)} differ, {len(once)} built once, {len(same)} identical"]
+    if unbuilt:
+        return 1, lines + [f"REPRO: {len(same)} files identical, {len(unbuilt)} capsules not built"]
     return 0, lines + [f"REPRO: {len(same)} files identical"]
 
 

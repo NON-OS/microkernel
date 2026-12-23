@@ -71,6 +71,12 @@ class Verdict(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("built once: y", lines)
 
+    def test_a_capsule_not_built_fails_named_but_counts_the_rest(self):
+        status, lines = verdict({"x": "1"}, {"x": "1"}, ("m",))
+        self.assertEqual(status, 1)
+        self.assertIn("not built from a bare tree: m", lines)
+        self.assertEqual(lines[-1], "REPRO: 1 files identical, 1 capsules not built")
+
     def test_nothing_built_is_no_pass(self):
         self.assertEqual(verdict({}, {})[0], 1)
 
