@@ -36,7 +36,7 @@ pub fn setup_timer(frequency_hz: u32) {
     // One line. Every AP runs this during bring-up while the boot CPU is
     // printing its own progress, and the two used to interleave.
     let mut l = serial::Line::new();
-    l.str(b"[APIC] Setting up timer at ").dec(frequency_hz as u64).str(b" Hz");
+    l.str(b"[APIC] Setting up timer at ").dec(frequency_hz as u64).str(b" Hz, the clock tick");
     l.end();
 
     let ticks_per_ms = crate::sys::apic::local_calibrate::calibrate_lapic_ticks_per_ms();

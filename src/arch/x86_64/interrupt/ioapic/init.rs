@@ -74,9 +74,9 @@ pub unsafe fn init(ioapics: &[MadtIoApic], iso: &[MadtIso], nmis: &[MadtNmi]) ->
             );
 
             crate::log::logger::log_info!(
-                "[IOAPIC] gsi_base={} redirs={}",
-                desc.gsi_base,
-                maxredir
+                "[IOAPIC] interrupt router (I/O APIC) mapped: {} interrupt lines from line {}",
+                maxredir,
+                desc.gsi_base
             );
         }
 
