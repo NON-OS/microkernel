@@ -5,17 +5,18 @@
  *
  * The realpath of musl 1.2.6, its comments and blank lines left out, but for
  * a rooted process: no readlink at or above its root, and below it an EACCES
- * read as a folder and the path looked up (src/nonos/root_prefix.c).
+ * of readlink decided by a stat that does not follow (src/nonos/root_prefix.c).
  */
 #include <stdlib.h>
 #include <limits.h>
 #include <errno.h>
 #include <unistd.h>
 #include <string.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 
 hidden size_t __nonos_file_root(char *root, size_t cap);
 hidden int __nonos_root_holds(const char *p, size_t q, const char *root, size_t rl);
-hidden int __nonos_root_found(const char *path);
 
 static size_t slash_len(const char *s)
 {
@@ -23,13 +24,24 @@ static size_t slash_len(const char *s)
 	while (*s == '/') s++;
 	return s-s0;
 }
+/* Whether a prefix below the root whose readlink was refused EACCES is no
+ * link: the root gate may refuse a rooted caller every READLINK, and the
+ * store shows a link only to its maker, so a stat that does not follow
+ * decides. A link, or a refused stat, is the error of the walk. */
+static int not_a_link(const char *path)
+{
+	struct stat st;
+	if (fstatat(AT_FDCWD, path, &st, AT_SYMLINK_NOFOLLOW)) return 0;
+	if (S_ISLNK(st.st_mode)) return errno = EACCES, 0;
+	return 1;
+}
 char *realpath(const char *restrict filename, char *restrict resolved)
 {
 	char stack[PATH_MAX+1];
 	char output[PATH_MAX];
 	char root[PATH_MAX];
 	size_t p, q, l, l0, cnt=0, nup=0, rl;
-	int check_dir=0, took=0;
+	int check_dir=0;
 	if (!filename) { errno = EINVAL; return 0; }
 	l = strnlen(filename, sizeof stack);
 	if (!l) { errno = ENOENT; return 0; }
@@ -81,7 +93,7 @@ restart:
 		if (k==p) goto toolong;
 		if (!k) { errno = ENOENT; return 0; }
 		if (k<0) {
-			if (errno != EINVAL && !(rl && errno == EACCES && (took = 1))) return 0;
+			if (errno != EINVAL && !(rl && errno == EACCES && not_a_link(output))) return 0;
 skip_readlink:
 			check_dir = 0;
 			if (up) {
@@ -116,7 +128,6 @@ skip_readlink:
 		memcpy(output, stack, l);
 		q = l + q-p;
 	}
-	if (took && !__nonos_root_found(output)) return 0;
 	if (resolved) return memcpy(resolved, output, q+1);
 	else return strdup(output);
 toolong:

@@ -3,8 +3,9 @@
  * whose gate refuses a STAT above the root EACCES (fake_stat_root.c), as for
  * cargo in a rooted rustc: no prefix at or above the root asks readlink, and
  * every other one still does, so a link below it is followed, and an
- * EACCES there is a folder whose path is looked up at the end. The walk of
- * an unrooted process is in realpath_unrooted_tests.c.
+ * EACCES there is decided by a stat that does not follow. The walk of an
+ * unrooted process is in realpath_unrooted_tests.c, links met with readlink
+ * refused in realpath_link_tests.c.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -45,12 +46,11 @@ size_t t_file_root(char *root, size_t cap)
 	memcpy(root, fake_stat_root ? fake_stat_root : "", n + 1);
 	return n;
 }
-/* The lookup a rooted walk ends with, through the library. */
-static int t_root_found(const char *p)
+/* The stat that decides an EACCES of readlink, through the library. */
+static int t_fstatat(int d, const char *p, struct stat *st, int flags)
 {
-	struct stat st;
-	long r = fs(SYS_newfstatat, AT_FDCWD, (long)p, (long)&st, 0);
-	return r < 0 ? (errno = (int)-r, 0) : 1;
+	long r = fs(SYS_newfstatat, d, (long)p, (long)st, flags);
+	return r < 0 ? (errno = (int)-r, -1) : 0;
 }
 #ifndef SYMLOOP_MAX
 #define SYMLOOP_MAX 40      /* musl limits.h; glibc has none */
@@ -60,7 +60,7 @@ static int t_root_found(const char *p)
 #define getcwd t_getcwd
 #define __strchrnul t_strchrnul
 #define __nonos_file_root t_file_root
-#define __nonos_root_found t_root_found
+#define fstatat t_fstatat
 #define realpath t_realpath
 #include REALPATH_SOURCE
 #undef realpath
@@ -94,8 +94,8 @@ int realpath_rooted(void)
 	return 0;
 }
 
-/* A link below the root is still followed. An EACCES there is a folder the
- * process may read no link in, and the path it gives is then looked up. */
+/* A link below the root is still followed. An EACCES there is no link when
+ * a stat that does not follow finds none, and a missing name is ENOENT. */
 int realpath_link(void)
 {
 	char buf[PATH_MAX];
