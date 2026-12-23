@@ -40,10 +40,10 @@ impl SimAp {
             // of any session before are gone, and the handshake starts.
             (0, sub @ (0 | 2)) => {
                 self.tk = None;
-                vec![
-                    mgmt_from(me, sub + 1, sta, &[0x11, 4, 0, 0, 1, 0xc0]),
-                    eapol_from(me, sta, &message1(Akm::Psk, 1, &ANONCE)),
-                ]
+                let mut out = vec![mgmt_from(me, sub + 1, sta, &[0x11, 4, 0, 0, 1, 0xc0])];
+                out.extend(self.quirks.before_msg1.iter().cloned());
+                out.push(eapol_from(me, sta, &message1(Akm::Psk, 1, &ANONCE)));
+                out
             }
             (0, 4)
                 if f.get(24..26) == Some(&[0, self.ssid.len() as u8])

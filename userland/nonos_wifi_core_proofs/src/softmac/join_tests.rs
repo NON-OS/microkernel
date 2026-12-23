@@ -66,3 +66,38 @@ fn a_wrong_passphrase_ends_with_the_aps_reason() {
     assert_eq!(control(&mut st, 5, &[])[0], 0, "no link");
     assert_eq!(st.radio().unwrap().bss, None, "the filter is open again");
 }
+
+/// The connect reply's counters: sent, received, data, EAPOL, the first
+/// other data frame's control and length, leaving frames, data to us.
+fn counters(r: &[u8]) -> [u32; 7] {
+    core::array::from_fn(|i| u32::from_le_bytes(r[4 + 4 * i..8 + 4 * i].try_into().unwrap()))
+}
+
+#[test]
+fn the_connect_reply_counts_what_the_join_saw() {
+    let mut st = rig(SimAp::new(SSID, PASS, 6, &RSNE_PSK));
+    let r = connect(&mut st, SSID, PASS, 0);
+    assert_eq!(counters(&r), [4, 4, 2, 2, 0, 0, 2], "messages 1 and 3, both to us");
+    let mut st = rig(SimAp::new(SSID, PASS, 6, &RSNE_PSK));
+    let r = connect(&mut st, SSID, b"not the passphrase", 0);
+    assert_eq!(counters(&r)[2..], [1, 1, 0, 1, 1], "message 1, then the AP's deauthentication");
+}
+
+#[test]
+fn a_disassociation_and_other_data_heard_in_a_join_are_counted() {
+    let mut ap = SimAp::new(SSID, PASS, 6, &RSNE_PSK);
+    let other = [0x02, 0, 0, 0, 0, 0x77];
+    let disassoc = [&[0xa0, 0, 0, 0][..], &other, &AA, &AA, &[0, 0, 8, 0]].concat();
+    let group = from_ds([0xff; 6], &[0xaa, 0xaa, 3, 0, 0, 0, 0x08, 0x06, 1]);
+    let probe = u32::from(u16::from_le_bytes([group[0], group[1]])) | (group.len() as u32) << 16;
+    let longer = from_ds([0xff; 6], &[0xaa, 0xaa, 3, 0, 0, 0, 0x08, 0x06, 1, 2, 3]);
+    // A control frame, a Block Ack Request, is not data whatever its length.
+    let control = [&[0x84, 0, 0, 0][..], &AA, &other, &[0; 4]].concat();
+    ap.quirks.before_msg1 = vec![disassoc, group, longer, control];
+    let mut st = rig(ap);
+    let r = connect(&mut st, SSID, PASS, 0);
+    assert_eq!(code(&r), 0, "the join went on");
+    let [_, _, data, eapol, first, leaving, to_us] = counters(&r);
+    assert_eq!((data, eapol, leaving, to_us), (4, 2, 1, 2), "group data not to us");
+    assert_eq!(first, probe, "the first other data frame, kept");
+}
