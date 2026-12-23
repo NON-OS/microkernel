@@ -14,11 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""make image and make gate refuse in one line where they cannot run, and
-otherwise hand over to what does the work. The paths they check are pointed
-at files that do or do not exist, and the work itself is an echo in every
-case (MAKE and GATE), so nothing here builds, boots or runs the gate, even
-when a target is wrong."""
+"""make image, full, boot-full and gate say what is missing on this machine
+(tools/nonos-need) and stop, or else hand over to what does the work. Nix and
+git are stand-ins on PATH, the files they check are pointed at files that do
+or do not exist, and the work itself is an echo in every case (MAKE, GATE,
+NIX), so nothing here builds, boots or runs the gate, even when a target is
+wrong."""
 
 import os
 import shutil
@@ -28,12 +29,27 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HANDED = "handed over:"
+FULL_IMAGE = "target/dev/tree/target/release/standard-dev/nonos.img"
 
 
-def make(*args):
+def stand_ins(tools=("nix", "git")):
+    """A directory of programs that do nothing, named `tools`."""
+    d = tempfile.mkdtemp()
+    for tool in tools:
+        path = os.path.join(d, tool)
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(path, 0o755)
+    return d
+
+
+def make(*args, path=None):
     env = dict(os.environ)
     env.pop("NONOS_IN_FLAKE", None)
-    cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate", *args]
+    if path is not None:
+        env["PATH"] = path
+    cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate",
+           f"NIX=echo {HANDED} nix", *args]
     return subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
 
 
@@ -46,28 +62,73 @@ class Targets(unittest.TestCase):
         self.there = os.path.join(d, "there")
         with open(self.there, "w") as f:
             f.write("NONOS_PROFILE := custom\n")
+        bins = stand_ins()
+        self.addCleanup(shutil.rmtree, bins)
+        self.path = bins + os.pathsep + os.environ["PATH"]
+        bare = stand_ins(("git",))
+        self.addCleanup(shutil.rmtree, bare)
+        # python3, make and a shell, linked one by one: their own directories
+        # may hold a nix too.
+        for tool in ("python3", "make", "sh"):
+            os.symlink(shutil.which(tool), os.path.join(bare, tool))
+        self.no_nix = bare
 
     def test_image_without_a_config_says_to_run_the_menu(self):
-        r = make("image", f"NONOS_CONFIG_FILE={self.missing}")
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("run make menu first", r.stdout)
+        r = make("image", f"NONOS_CONFIG_FILE={self.missing}", path=self.path)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(f"make image: missing {self.missing}: make image builds what it describes; "
+                      "run make menu first", r.stdout)
         self.assertNotIn(HANDED, r.stdout)
 
     def test_image_with_a_config_builds_it_through_the_from_config_lane(self):
-        r = make("image", f"NONOS_CONFIG_FILE={self.there}")
-        self.assertEqual(r.returncode, 0)
+        r = make("image", f"NONOS_CONFIG_FILE={self.there}", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-from-config", r.stdout)
 
-    def test_gate_off_a_kvm_host_refuses_in_one_line(self):
-        r = make("gate", f"KVM_DEV={self.missing}")
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("runs on a KVM host", r.stdout)
+    def test_each_target_without_nix_names_it_and_stops(self):
+        for target in ("image", "full", "boot-full", "gate"):
+            r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", path=self.no_nix)
+            self.assertIn(f"make {target}: missing nix", r.stdout, target)
+            self.assertNotIn(HANDED, r.stdout, target)
+            self.assertNotEqual(r.returncode, 0, target)
+
+    def test_full_builds_the_twin_of_the_standard_profile(self):
+        r = make("full", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"{HANDED} nix develop --command python3 tools/nonos-dev-image --profile standard", r.stdout)
+        self.assertNotIn("--with-feature", r.stdout, "the opt-ins never reach a kernel with nonos-production")
+
+    def test_boot_full_without_the_image_says_to_build_it(self):
+        if os.path.exists(os.path.join(ROOT, FULL_IMAGE)):
+            self.skipTest("this checkout holds a full image")
+        r = make("boot-full", path=self.path)
+        self.assertIn(f"make boot-full: missing {FULL_IMAGE}: run make full first", r.stdout)
         self.assertNotIn(HANDED, r.stdout)
 
-    def test_gate_on_a_kvm_host_runs_the_gate_of_the_commit(self):
-        r = make("gate", f"KVM_DEV={self.there}", "COMMIT=abc123")
+    def test_boot_full_boots_that_image_with_the_machine_asked(self):
+        r = make("boot-full", "NEED=echo asked", "SMP=8", "IOMMU=intel", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("asked boot-full", r.stdout)
+        self.assertIn(f"{HANDED} nix run .#qemu -- --image {FULL_IMAGE} --tpm --smp 8 --lane iommu=intel", r.stdout)
+        self.assertIn("SMP=0", make("boot-full", "NEED=echo asked", "SMP=0", path=self.path).stdout,
+                      "a machine no boot takes is refused before anything is asked")
+
+    def test_gate_off_a_kvm_host_names_the_device(self):
+        r = make("gate", f"KVM_DEV={self.missing}", path=self.path)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(f"make gate: missing {self.missing} (readable and writable)", r.stdout)
+        self.assertNotIn(HANDED, r.stdout)
+
+    def test_gate_asks_first_then_runs_the_gate_of_the_commit(self):
+        r = make("gate", "NEED=echo asked", "COMMIT=abc123", path=self.path)
         self.assertEqual(r.returncode, 0)
-        self.assertIn(f"{HANDED} gate abc123", r.stdout)
+        self.assertEqual(r.stdout.splitlines()[:2], ["asked gate", f"{HANDED} gate abc123"])
+
+    def test_a_refusal_never_falls_through_to_the_work(self):
+        for target in ("image", "full", "boot-full", "gate"):
+            r = make(target, "NEED=false", path=self.path)
+            self.assertNotEqual(r.returncode, 0, target)
+            self.assertNotIn(HANDED, r.stdout, target)
 
 
 @unittest.skipUnless(shutil.which("make"), "the targets are read by make")

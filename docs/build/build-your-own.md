@@ -62,7 +62,7 @@ A value no boot takes, such as `SMP=300` or `IOMMU=arm`, is refused on the line 
 make image
 ```
 
-`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:19-23`](../../mk/top/config.mk#L19-L23 "image")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1443-1449`](../../mk/20-build.mk#L1443-L1449 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). Its boot is `make nonos-mk-run-from-config`, a headless boot with the serial log in `target/qemu-serial.log`; it takes `QEMU_SMP`, not the machine fields above ([`mk/20-build.mk:1453-1461`](../../mk/20-build.mk#L1453-L1461 "nonos-mk-run-from-config")).
+`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:24-26`](../../mk/top/config.mk#L24-L26 "image")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1443-1449`](../../mk/20-build.mk#L1443-L1449 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). Its boot is `make nonos-mk-run-from-config`, a headless boot with the serial log in `target/qemu-serial.log`; it takes `QEMU_SMP`, not the machine fields above ([`mk/20-build.mk:1453-1461`](../../mk/20-build.mk#L1453-L1461 "nonos-mk-run-from-config")).
 
 The development image takes your machine and the opt-ins:
 
@@ -70,6 +70,16 @@ The development image takes your machine and the opt-ins:
 make dev-image PROFILE=qemu
 make dev-boot
 ```
+
+The whole system, every capsule and driver of the `standard` profile, is one command to build, one to boot and one to gate:
+
+```
+make full
+make boot-full SMP=8
+make gate
+```
+
+Each first asks `tools/nonos-need` what it lacks on this machine, Nix, the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:53-76`](../../tools/nonos_need/__init__.py#L53-L76 "needs")).
 
 ## 5. The development IOMMU opt-ins
 

@@ -1,0 +1,68 @@
+[
+ {
+  "name": "image-falls-through",
+  "file": "mk/top/config.mk",
+  "old": "\t@$(NEED) image && $(MAKE)",
+  "new": "\t@$(NEED) image; $(MAKE)"
+ },
+ {
+  "name": "image-asks-nothing",
+  "file": "mk/top/config.mk",
+  "old": "\t@$(NEED) image && ",
+  "new": "\t@"
+ },
+ {
+  "name": "gate-falls-through",
+  "file": "mk/top/config.mk",
+  "old": "\t@$(NEED) gate && $(GATE)",
+  "new": "\t@$(NEED) gate; $(GATE)"
+ },
+ {
+  "name": "gate-without-commit",
+  "file": "mk/top/config.mk",
+  "old": "$(GATE) $(or $(COMMIT),$$(git rev-parse HEAD))",
+  "new": "$(GATE) $$(git rev-parse HEAD)"
+ },
+ {
+  "name": "full-falls-through",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) full && $(NIX)",
+  "new": "\t@$(NEED) full; $(NIX)"
+ },
+ {
+  "name": "full-wrong-profile",
+  "file": "mk/top/dev.mk",
+  "old": "tools/nonos-dev-image --profile standard\n",
+  "new": "tools/nonos-dev-image --profile qemu\n"
+ },
+ {
+  "name": "full-takes-opt-ins",
+  "file": "mk/top/dev.mk",
+  "old": "tools/nonos-dev-image --profile standard\n",
+  "new": "tools/nonos-dev-image --profile standard --with-feature x\n"
+ },
+ {
+  "name": "boot-full-falls-through",
+  "file": "mk/top/dev.mk",
+  "old": "$(NEED) boot-full && $(NIX)",
+  "new": "$(NEED) boot-full; $(NIX)"
+ },
+ {
+  "name": "boot-full-wrong-image",
+  "file": "mk/top/dev.mk",
+  "old": "FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img",
+  "new": "FULL_IMAGE = target/dev/tree/target/release/qemu-dev/nonos.img"
+ },
+ {
+  "name": "boot-full-unchecked-machine",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(BOOT_HW_CHECK); $(NEED) boot-full",
+  "new": "\t@$(NEED) boot-full"
+ },
+ {
+  "name": "boot-full-no-machine",
+  "file": "mk/top/dev.mk",
+  "old": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW))",
+  "new": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK)"
+ }
+]

@@ -1,0 +1,45 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""tools/nonos-need TARGET: the lines of what make TARGET lacks here; exit 2
+when one of them is missing, else 0. NONOS_CONFIG_FILE and KVM_DEV name the
+files it reads, as make passes them, and NONOS_GATE_MIN_FREE_GB the floor
+of free disk the gate keeps (tools/kvm-host/gate.sh)."""
+
+import os
+import sys
+
+from . import GATE_FREE_GB, TARGETS, gather, needs
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1 or argv[0] not in TARGETS:
+        print(f"usage: nonos-need {{{'|'.join(TARGETS)}}}", file=sys.stderr)
+        return 64
+    root = os.getcwd()
+    config = os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config"
+    kvm = os.environ.get("KVM_DEV") or "/dev/kvm"
+    floor = os.environ.get("NONOS_GATE_MIN_FREE_GB", "")
+    floor = int(floor) if floor.isdigit() else GATE_FREE_GB
+    lines = needs(argv[0], gather(root, os.path.join(root, config), kvm), config, kvm, floor)
+    for line in lines:
+        print(f"make {argv[0]}: {line}")
+    return 2 if any(l.startswith("missing") for l in lines) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

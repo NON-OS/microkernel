@@ -22,6 +22,19 @@ dev-image:
 dev-boot:
 	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
+# The full system: every capsule and driver of the standard profile, in its
+# development twin (tools/nix/config.nix), sealed with throwaway keys like
+# dev-image. The opt-ins of .nonos-config stay out: the standard kernel
+# carries nonos-production, which refuses them.
+FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img
+## Build: the full system, the development twin of the standard profile with every driver, sealed with throwaway keys
+full:
+	@$(NEED) full && $(NIX) develop --command python3 tools/nonos-dev-image --profile standard
+
+## Boot: the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
+boot-full:
+	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+
 # The self-test: the development image of the selftest profile and the attest
 # and Linux guest lanes of make, each boot bounded, then the checker of the
 # attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.

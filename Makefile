@@ -68,7 +68,7 @@ BOOT_HW_CHECK = case "$(IOMMU)" in ""|off|intel|amd) ;; *) echo "IOMMU=$(IOMMU):
 	case "$(SMP)" in "") ;; *[!0-9]*) echo "SMP=$(SMP): a count of CPUs, 1 to 256"; exit 2;; \
 	*) [ "$(SMP)" -ge 1 ] && [ "$(SMP)" -le 256 ] || { echo "SMP=$(SMP): 1 to 256, the MAX_CPUS of the kernel"; exit 2; };; esac
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate
+.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the

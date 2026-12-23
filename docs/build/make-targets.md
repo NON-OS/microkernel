@@ -25,6 +25,7 @@ make -n build
 | `make seal` | enroll, sign and pack the build into a bootable image, with the release keys |
 | `make image` | the image .nonos-config describes (make menu writes it), signed with the local development key |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
+| `make full` | the full system, the development twin of the standard profile with every driver, sealed with throwaway keys |
 
 **Boot**
 
@@ -38,6 +39,7 @@ make -n build
 | `make qemu-install` | the older name of boot-install |
 | `make qemu-installed` | the older name of boot-installed |
 | `make dev-boot` | the development image under QEMU |
+| `make boot-full` | the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
 
 **Test**
 
