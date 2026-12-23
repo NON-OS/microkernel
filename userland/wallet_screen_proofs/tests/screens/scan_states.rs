@@ -32,6 +32,8 @@ const MAINNET: u64 = 1;
 fn begun() -> State {
     let mut s = routed(opened(VIEW_ACCOUNTS));
     s.acct.words = WORDS_HELD;
+    /* The chain counts nothing sent. */
+    (s.reads.nonce_ready, s.reads.live_nonce) = (true, 0);
     (s.net.link.rpc_chain_ok, s.acct.list) = (true, vec![account(0)]);
     s.acct.scan = Some(Scan::new(MAINNET));
     s
