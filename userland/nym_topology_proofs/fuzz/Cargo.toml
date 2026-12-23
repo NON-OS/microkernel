@@ -25,4 +25,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nym_tls_entry"
+path = "fuzz_targets/nym_tls_entry.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
