@@ -21,7 +21,7 @@ use uefi::table::boot::BootServices;
 use uefi::table::runtime::RuntimeServices;
 use uefi::{cstr16, CStr16};
 
-use super::saved::{self, Keeper, Loaded, Refused, Unsaved, SEALED_LEN};
+use super::saved::{self, Keeper, Keeping, Loaded, Refused, Unsaved, SEALED_LEN};
 use crate::boot_entry::kept::{keep, Variable, KEPT};
 use crate::boot_entry::{Own, NONOS_VENDOR};
 use crate::handoff::types::setup::Choices;
@@ -66,6 +66,11 @@ pub(super) fn load(bs: &BootServices, rt: &RuntimeServices) -> Loaded {
         Some((raw, _)) => Loaded::refused(Refused::Shape, &raw),
         None => Loaded::refused(Refused::Shape, &[]),
     }
+}
+
+/// What a save would come to here.
+pub(super) fn keeping(bs: &BootServices) -> Keeping {
+    Keeping::of(&mut Machine(bs))
 }
 
 /// Keep `choices`; whether they are sealed, or what of it did not hold.

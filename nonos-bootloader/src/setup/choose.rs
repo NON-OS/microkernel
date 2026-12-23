@@ -87,6 +87,7 @@ pub fn choose(
             Loaded::Refused { why, hardened: true } => why.words_hardened(),
             _ => b"",
         };
+        model.keeping = super::store::keeping(st.boot_services());
         if super::run::run(st, &mut model, by_itself, note) {
             if let Some(trouble) = save(st, &mut model) {
                 super::run::tell(st, &model, trouble);

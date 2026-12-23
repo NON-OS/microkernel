@@ -24,6 +24,7 @@ use alloc::vec::Vec;
 
 use super::facts::Facts;
 use super::machine::{Machine, Values};
+use super::saved::Keeping;
 use super::table::{line_of, Kind, Line, MODES, SECTIONS, SLOTS};
 use crate::display::tui::setup::{Row, Source};
 use crate::handoff::types::setup::{self as rec, Choices, CHOICES};
@@ -38,6 +39,8 @@ pub struct Change<'a> {
 
 pub struct Model {
     pub machine: Machine,
+    /// What a save comes to on this machine: the least, until it was asked.
+    pub keeping: Keeping,
     facts: Facts,
     kept: Values,
     now: Values,
@@ -57,6 +60,7 @@ impl Model {
     pub fn new(machine: Machine, facts: Facts, kept: Values) -> Self {
         Self {
             machine,
+            keeping: Keeping::ThisStart,
             facts,
             kept,
             now: kept,

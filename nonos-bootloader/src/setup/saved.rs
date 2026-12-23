@@ -203,6 +203,55 @@ pub fn save(
     Ok(sealed)
 }
 
+/// What a save would come to on this machine, for the screen to say before
+/// a person decides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Keeping {
+    Sealed,
+    /// Kept by the firmware alone: there is no TPM.
+    Unsealed,
+    /// A TPM that gives no seal: `save` writes nothing.
+    ThisStart,
+}
+
+impl Keeping {
+    /// Asks for one seal, over a body no save writes, and keeps nothing.
+    pub fn of(k: &mut impl Keeper) -> Self {
+        if !k.has_tpm() {
+            return Self::Unsealed;
+        }
+        match k.seal(&message(&[0; BODY])) {
+            Some(_) => Self::Sealed,
+            None => Self::ThisStart,
+        }
+    }
+
+    /// At the foot of the options.
+    pub const fn note(self) -> &'static [u8] {
+        match self {
+            Self::Sealed => b"Saved on this machine only",
+            Self::Unsealed => b"Saved, not sealed: no TPM",
+            Self::ThisStart => b"Not saved: no TPM seal",
+        }
+    }
+
+    /// Over the list of changes. DMA protection and the look of the screens
+    /// are variables of their own, which no seal covers.
+    pub const fn review(self) -> &'static [u8] {
+        match self {
+            Self::Sealed => b"They hold from this start on, until they are changed here again.",
+            Self::Unsealed => {
+                b"They hold from this start on. With no TPM they are not sealed, so setup cannot tell \
+                  if something else changes them."
+            }
+            Self::ThisStart => {
+                b"The TPM cannot seal them, so they hold for this start only. DMA protection, large \
+                  text and high contrast are still kept."
+            }
+        }
+    }
+}
+
 fn next_number(k: &mut impl Keeper) -> Option<u64> {
     k.begin()?.checked_add(1)
 }

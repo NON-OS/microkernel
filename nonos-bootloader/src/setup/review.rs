@@ -18,7 +18,7 @@
 
 use super::model::Model;
 use crate::display::text::Text;
-use crate::display::tui::text::Sink;
+use crate::display::tui::text::{wrapped, Sink};
 
 pub fn review(out: &mut impl Sink, m: &Model) {
     out.line(b"== kernel setup \xB7 changes ==");
@@ -26,5 +26,6 @@ pub fn review(out: &mut impl Sink, m: &Model) {
         let line = Text::new().push(b"   ").push(c.label).push(b": ");
         out.line(line.push(c.from).push(b" -> ").push(c.to).as_bytes());
     }
+    wrapped(out, b"", 0, m.keeping.review());
     out.line(b"enter or f10 save and start \xB7 esc back");
 }

@@ -94,7 +94,7 @@ fn heading(out: &mut impl Sink, r: Option<&Release<'_>>, what: &[u8]) {
 }
 
 /// `text` after `lead`, wrapped at spaces, later lines indented to `indent`.
-fn wrapped(out: &mut impl Sink, lead: &[u8], indent: usize, text: &[u8]) {
+pub fn wrapped(out: &mut impl Sink, lead: &[u8], indent: usize, text: &[u8]) {
     let mut l = Line::new();
     l.push(lead);
     let mut rest = text;

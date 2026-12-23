@@ -168,6 +168,28 @@ fn a_tpm_that_does_not_answer_writes_nothing() {
 /// A save cut at every point, then the next boot: the settings before it or
 /// the settings of it, never the defaults, and never the older ones after.
 #[test]
+fn the_screen_says_beforehand_what_a_save_comes_to() {
+    let silent = Tpm { answers: false, ..GOOD };
+    let saves = |k: &Tpm| save(&mut k.clone(), &wired(), |_| true);
+    for (k, keeping, saved) in [
+        (GOOD, Keeping::Sealed, Ok(true)),
+        (NONE, Keeping::Unsealed, Ok(false)),
+        (silent, Keeping::ThisStart, Err(Unsaved::Seal)),
+    ] {
+        let mut asked = k.clone();
+        assert_eq!(Keeping::of(&mut asked), keeping);
+        assert_eq!(asked.count, k.count, "asking counts no save");
+        assert_eq!(saves(&k), saved);
+    }
+    let all = [Keeping::Sealed, Keeping::Unsealed, Keeping::ThisStart];
+    let said = |f: fn(Keeping) -> &'static [u8]| all.map(|k| String::from_utf8_lossy(f(k)));
+    let (note, review) = (said(Keeping::note), said(Keeping::review));
+    assert_eq!(note[0], "Saved on this machine only");
+    assert!(note[1].contains("no TPM") && review[1].contains("not sealed"));
+    assert!(note[2].starts_with("Not saved") && review[2].contains("this start only"));
+}
+
+#[test]
 fn power_lost_during_a_save_leaves_one_whole_choice() {
     let mut k = GOOD;
     let old = record(&mut k, &DEFAULTS);
