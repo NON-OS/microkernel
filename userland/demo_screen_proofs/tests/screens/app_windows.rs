@@ -45,6 +45,7 @@ fixed! {
 
 #[test]
 fn a_fixed_layout_app_gets_its_whole_layout_on_every_mode() {
+    let _alone = super::frame::alone();
     for &(app, manifest, w, h) in FIXED {
         for (dw, dh) in [(1920, 1080), (2560, 1440), (1280, 800), (1024, 768)] {
             let at = fit_manifest(manifest(), dw, dh, super::frame::foot_band());
@@ -56,6 +57,7 @@ fn a_fixed_layout_app_gets_its_whole_layout_on_every_mode() {
 
 #[test]
 fn the_window_for_a_content_area_frames_exactly_that_area() {
+    let _alone = super::frame::alone();
     for (w, h) in [(360, 480), (1, 1), (760, 380), (2000, 1200)] {
         let (ww, wh) = window_for(w, h);
         let c = content_rect(ww, wh, false);

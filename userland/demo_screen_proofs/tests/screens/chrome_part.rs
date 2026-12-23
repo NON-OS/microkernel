@@ -59,6 +59,7 @@ fn on_row(
 
 #[test]
 fn a_row_lit_in_the_desktop_menu_changes_its_panel_only() {
+    let _alone = super::frame::alone();
     for (w, h) in SIZES {
         let open = |hover: Option<usize>| {
             paint_seen(
@@ -89,6 +90,7 @@ fn a_row_lit_in_the_desktop_menu_changes_its_panel_only() {
 
 #[test]
 fn a_row_lit_in_a_menubar_drop_down_changes_its_panel_only() {
+    let _alone = super::frame::alone();
     for (w, h) in SIZES {
         for title in 1..3 {
             let open = |hover: Option<usize>| {
@@ -130,6 +132,7 @@ fn dragging(c: &mut Context, at: (u32, u32)) {
 /// where it is drawn now (render/desktop_icons/ghost.rs).
 #[test]
 fn a_dragged_icon_changes_only_where_it_was_and_is() {
+    let _alone = super::frame::alone();
     for (w, h) in SIZES {
         let steps =
             [((w / 2, h / 2), (w / 2 + 9, h / 2 + 4)), ((w / 3, h / 4), (w / 3 + 200, h / 4))];
@@ -157,6 +160,7 @@ fn a_dragged_icon_changes_only_where_it_was_and_is() {
 /// refresh_after), whether its window closed or a dock click forgot it.
 #[test]
 fn what_a_taskbar_refresh_shows_changes_only_the_dock_area() {
+    let _alone = super::frame::alone();
     let two = |c: &mut Context| {
         c.taskbar.visible = true;
         track_window_opened(&mut c.taskbar, 7, 70, 0);
@@ -196,6 +200,7 @@ fn what_a_taskbar_refresh_shows_changes_only_the_dock_area() {
 /// (render/toasts/layer.rs).
 #[test]
 fn a_toast_changes_only_the_toasts_rectangle() {
+    let _alone = super::frame::alone();
     let now = demo_screen_proofs::server::toast_clock::now;
     for (w, h) in SIZES {
         let r = toast_rect(w, h);
@@ -221,6 +226,7 @@ fn a_toast_changes_only_the_toasts_rectangle() {
 /// shows for it.
 #[test]
 fn the_desktop_menu_opening_changes_only_its_panel_and_shadow() {
+    let _alone = super::frame::alone();
     for (w, h) in SIZES {
         let icons = |c: &mut Context| dragging(c, (0, 0));
         let still = |c: &mut Context| (icons(c), c.desk_ui.drag_from = None).1;

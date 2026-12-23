@@ -80,6 +80,7 @@ fn every_theme() -> impl Iterator<Item = (String, Roles)> {
 
 #[test]
 fn every_tiles_digits_read_on_it() {
+    let _alone = super::frame::alone();
     for (at, r) in every_theme() {
         for v in VALUES {
             let (tile, ink) = paint::tile(&r, v);
@@ -91,6 +92,7 @@ fn every_tiles_digits_read_on_it() {
 
 #[test]
 fn a_tile_is_painted_in_the_colour_the_palette_gives_it() {
+    let _alone = super::frame::alone();
     for v in [0].into_iter().chain(VALUES) {
         let (drawn, palette) = paint::top_left_tile(v);
         assert_eq!(drawn, palette, "tile {v}: drawn {drawn:08X}, palette {palette:08X}");
@@ -99,6 +101,7 @@ fn a_tile_is_painted_in_the_colour_the_palette_gives_it() {
 
 #[test]
 fn the_digits_are_drawn_in_their_tiles_ink_and_game_over_on_the_ground() {
+    let _alone = super::frame::alone();
     let flat: String = PAINT.split_whitespace().collect();
     assert!(flat.contains("digits,tile_ink(&theme,tile),"), "the digits use tile_ink");
     assert!(flat.contains("s.px(OVER_BAND.2),s.px(OVER_BAND.3),theme.bg.argb());"), "a band");
