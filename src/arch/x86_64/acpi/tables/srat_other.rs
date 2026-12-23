@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SRAT GICC affinity (type 3) and generic initiator affinity (type 5)
+//! structures: an Arm processor by its UID, or a device that starts memory
+//! accesses, each placed in a proximity domain.
+
 #[repr(C, packed)]
 #[derive(Debug, Clone, Copy)]
 pub struct SratGiccAffinity {
