@@ -12,4 +12,4 @@ machine  secure boot off · platform key absent · signature db not valid · tpm
          rollback tpm counter · hardware rng yes · release keys 2 · crypto self-test passed
          umip yes · build floor STANDARD · starting from THIS DISK · display 1920x1080
 Standard in 7 s · any key holds the timer
-keys  up/down select · enter start · 1-8 jump · tab detail
+keys  up/down select · enter start · 1-8 jump · k kernel setup · tab detail

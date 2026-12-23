@@ -231,7 +231,7 @@ pub fn menu(out: &mut impl Sink, m: &Menu<'_>) {
     l.emit(out);
     let mut l = Line::new();
     l.push(b"keys  up/down select \xB7 enter start \xB7 1-");
-    l.num(m.entries.len().min(9) as u64).push(b" jump \xB7 tab detail");
+    l.num(m.entries.len().min(9) as u64).push(b" jump \xB7 k kernel setup \xB7 tab detail");
     l.emit(out);
 }
 
