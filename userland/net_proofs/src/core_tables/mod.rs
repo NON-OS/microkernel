@@ -22,6 +22,8 @@
 #[allow(clippy::new_without_default)]
 #[path = "../../../capsule_net_core/src/handles/table.rs"]
 pub mod handles;
+#[cfg(test)]
+mod passive_tests;
 #[allow(clippy::new_without_default, clippy::unnecessary_map_or)]
 #[path = "../../../capsule_net_core/src/udp_ports/table.rs"]
 pub mod ports;
