@@ -18,6 +18,8 @@ The constant-time ladder always adds and keeps the sum through `ge_cmov`,
 which returns exactly one of its two points as the mask says.
 Three doublings give [8]P, so `ge_has_large_order` says no exactly when [8]P
 is the identity: the points of small order.
+`ge_basepoint` decodes to the point B with y = 4/5 and x even, so the
+constant-time base ladder gives [k]B.
 -/
 import NonosExtraction.PointLadderRefinement
 import NonosExtraction.EdwardsGroup
@@ -500,5 +502,121 @@ theorem large_order_value (p : GeP3) (P0 : Point) (hp : Rep p P0.1) :
   · rename_i hx0
     simp only [bind_tc_ok, WP.spec_ok, decide_eq_true_eq, Bool.false_eq_true, not_false_eq_true, true_iff]
     exact fun hab => hx0 (ex.mpr hab.1)
+
+/-- The affine coordinates of the Ed25519 base point: y = 4/5 and the even x. -/
+def Bx : Int := 15112221349535400772501151409588531511454012693041857206046113283949847762202
+def By : Int := 46316835694926478169428394003475163141307993866256225615783033603165251855960
+
+abbrev baseEnc : Array Std.U8 32#usize :=
+  Array.make 32#usize [88#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8,
+    102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8,
+    102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8, 102#u8,
+    102#u8, 102#u8, 102#u8, 102#u8, 102#u8]
+
+theorem enc_y : FieldTobytes.leval baseEnc.val % 2 ^ 255 = By := by
+  simp [FieldTobytes.leval, Array.make, By]
+
+theorem base_curve_int :
+    (By * By - Bx * Bx) % P = (1 + feV nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D *
+      (Bx * Bx) * (By * By)) % P := by
+  unfold nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D
+  simp [feV, Array.make, Bx, By]; unfold P; norm_num
+
+theorem base_on_curve : OnCurve dD ((Bx : F), (By : F)) := by
+  have h := (modP_iff _ _).mp base_curve_int
+  push_cast at h
+  simp only [OnCurve]; linear_combination h
+
+/-- The base point as a point of the curve group. -/
+def B : EdwardsGroup.Point := ⟨((Bx : F), (By : F)), base_on_curve⟩
+
+/-- The point of the decoder crate, read in the ladder crate. -/
+def conv (p : nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.GeP3) :
+    GeP3 := { x := p.x, y := p.y, z := p.z, t := p.t }
+
+theorem ite_bind {α β : Type} (c : Prop) [Decidable c] (a b : Result α) (k : α → Result β) :
+    Bind.bind (ite c a b) k = ite c (Bind.bind a k) (Bind.bind b k) := by
+  split <;> rfl
+
+set_option maxRecDepth 100000 in
+theorem unpack_same (s : Array Std.U8 32#usize) :
+    crypto.asymmetric.ed25519.point.pack.ge_unpack s =
+      (do let o ← nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.pack.ge_unpack s
+          ok (o.map conv)) := by
+  unfold crypto.asymmetric.ed25519.point.pack.ge_unpack
+    nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.pack.ge_unpack
+  simp only [bind_assoc_eq, ite_bind, bind_tc_ok, Option.map_some, Option.map_none]
+  congr!
+  unfold crypto.asymmetric.ed25519.point.types.D
+    nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D
+  rfl
+
+theorem base_x (x : Int) (hc : (By * By - x * x) % P = (1 +
+      feV nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D * (x * x) *
+        (By * By)) % P)
+    (hp : x % P % 2 = 0) : (x : F) = Bx := by
+  have h1 := (modP_iff _ _).mp hc
+  have h0 := (modP_iff _ _).mp base_curve_int
+  push_cast at h1 h0
+  have hk : (1 + dD * (By : F) ^ 2) ≠ 0 := by
+    intro h
+    have : ((1 + feV nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D *
+        (By * By)) : Int) % P = 0 % P := (modP_iff _ _).mpr (by push_cast; linear_combination h)
+    revert this
+    unfold nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D
+    simp [feV, Array.make, By]; unfold P; norm_num
+  have hsq : ((x : F) - Bx) * ((x : F) + Bx) = 0 :=
+    mul_right_cancel₀ hk (by linear_combination h0 - h1)
+  rcases mul_eq_zero.mp hsq with h | h
+  · linear_combination h
+  · exfalso
+    have : x % P = (-Bx) % P := (modP_iff _ _).mpr (by push_cast; linear_combination h)
+    rw [this] at hp
+    revert hp; unfold P Bx; norm_num
+
+set_option maxRecDepth 100000 in
+/-- `ge_basepoint` returns the base point B, with limbs within 2^25. -/
+theorem basepoint_rep : crypto.asymmetric.ed25519.point.pack.ge_basepoint ⦃ r => Rep r B.1 ⦄ := by
+  unfold crypto.asymmetric.ed25519.point.pack.ge_basepoint
+  rw [unpack_same]
+  obtain ⟨o, ho, hs⟩ := WP.spec_imp_exists (PointDecode.ge_unpack_spec baseEnc)
+  obtain ⟨o', ho', hn⟩ := WP.spec_imp_exists
+    (PointDecodeComplete.ge_unpack_complete baseEnc Bx (by rw [enc_y]; unfold By P; norm_num)
+      (by rw [enc_y]; exact base_curve_int) (fun h => by revert h; unfold Bx P; norm_num))
+  rw [ho] at ho'; cases ho'
+  rw [ho]
+  rcases o with _ | p
+  · exact absurd rfl hn
+  simp only [bind_tc_ok, Option.map_some, WP.spec_ok]
+  obtain ⟨hy, hc, hz, ht, hpar, bx, by', bz, bt⟩ := hs p rfl
+  rw [enc_y] at hy
+  have h31 : ((baseEnc.val[31]!).val : Int) / 128 = 0 := by simp [Array.make]
+  rw [h31] at hpar
+  have ey : (feV p.y : F) = By := by
+    rw [← modP_iff, hy]; unfold By P; norm_num
+  have hc' : (By * By - feV p.x * feV p.x) % P = (1 +
+      feV nonos_m_crypto_asymmetric_ed25519_point_pack.crypto.asymmetric.ed25519.point.types.D *
+        (feV p.x * feV p.x) * (By * By)) % P := by
+    have := (modP_iff _ _).mp hc
+    rw [modP_iff]; push_cast at this ⊢; rw [ey] at this; exact this
+  have ex := base_x _ hc' hpar
+  have et := (modP_iff _ _).mp ht
+  push_cast at et
+  have hz' : (feV p.z : F) = 1 := by rw [hz]; simp
+  refine ⟨⟨bx, by', bz, bt⟩, ?_, ?_, ?_, ?_⟩ <;> dsimp only [conv, B] <;> rw [hz']
+  · exact one_ne_zero
+  · rw [mul_one]; exact ex
+  · rw [mul_one]; exact ey
+  · rw [mul_one]; exact et
+
+open EdwardsGroup in
+/-- `ge_scalarmult_base_ct` returns [k]B for the little-endian k the scalar
+    bytes encode. -/
+theorem base_ct_value (scalar : Array Std.U8 32#usize) :
+    crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_base_ct scalar
+      ⦃ r => Rep r (kN scalar • B).1 ⦄ := by
+  unfold crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_base_ct
+  step with basepoint_rep as ⟨b, hb⟩
+  exact ct_value b B scalar hb
 
 end NonosExtraction.PointLadderValue

@@ -13,8 +13,8 @@ extracted code of src/crypto/asymmetric/ed25519/point/pack.rs.
 `ge_unpack_spec`: `ge_unpack` never fails, and any point it returns lies on
 the curve -x^2 + y^2 = 1 + d x^2 y^2 mod p, carries y as the encoding
 writes it (below p), has Z = 1 and T = XY, and has x of the parity the
-sign bit gives, so x = 0 never comes back with the sign bit set. The
-limbs of x and y are within 2^25 of zero, the bound the scalar ladders
+sign bit gives, so x = 0 never comes back with the sign bit set. Every
+limb of X, Y, Z and T is within 2^25 of zero, the bound the scalar ladders
 take. `D_value`: the constant `D`
 is d = -121665/121666 mod p.
 
@@ -224,7 +224,7 @@ theorem sqrtm1_fit : Fit (Array.make 10#usize [
 theorem parity_neg (X Y : Int) (hY : Y = -X) (hz : X % P ≠ 0) : Y % P % 2 = 1 - X % P % 2 := by
   subst hY; unfold P at *; omega
 
-theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : Fit y) :
+theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : Fit y) (hf : Tight f) :
     (do
       let i ← Array.index_usize s 31#usize
       let i1 ← i >>> 7#i32
@@ -250,7 +250,8 @@ theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : 
           let f4 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul x1 y
           ok (some ({ x := x1, y := y, z := f, t := f4 } : crypto.asymmetric.ed25519.point.types.GeP3))) ⦃ r => ∀ p, r = some p →
       p.y = y ∧ p.z = f ∧ feV p.t % P = feV p.x * feV y % P ∧
-        (feV p.x = feV c ∨ feV p.x = -feV c) ∧ feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ⦄ := by
+        (feV p.x = feV c ∨ feV p.x = -feV c) ∧ feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ∧
+        Tight p.z ∧ Tight p.t ⦄ := by
   have hcf := tight_fit hc
   have hcl := fit_limbs hcf
   have h31 : (s.val[31]!).val < 256 := by scalar_tac
@@ -278,7 +279,7 @@ theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : 
         have hx1 : feV x1 = -feV c := by rw [x1_post1, f4_post1]; ring
         have hxt : Tight x1 := fun i hi => by
           have := hc i hi; rw [x1_post4 i hi, f4_post4 i hi]; omega
-        refine ⟨rfl, rfl, f5_post1, Or.inr hx1, ?_, hxt⟩
+        refine ⟨rfl, rfl, f5_post1, Or.inr hx1, ?_, hxt, hf, f5_post2⟩
         have hp := parity_neg _ _ hx1 hz
         cases b3 <;> simp at b3_post i2_post <;> omega
       · step
@@ -286,7 +287,7 @@ theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : 
         rename_i hs hb2 hne
         have hs' : sign.val = 1 := by rw [hs]; rfl
         have heq : i2.val = sign.val := by simpa using hne
-        refine ⟨rfl, rfl, x1_post1, Or.inl rfl, ?_, hc⟩
+        refine ⟨rfl, rfl, x1_post1, Or.inl rfl, ?_, hc, hf, x1_post2⟩
         cases b3 <;> simp at b3_post i2_post <;> omega
   · step
     step
@@ -301,7 +302,7 @@ theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : 
       have hx1 : feV x1 = -feV c := by rw [x1_post1, hz1]; ring
       have hxt : Tight x1 := fun i hi => by
         have := hc i hi; rw [x1_post4 i hi, hz4 i hi]; omega
-      refine ⟨rfl, rfl, f4_post1, Or.inr hx1, ?_, hxt⟩
+      refine ⟨rfl, rfl, f4_post1, Or.inr hx1, ?_, hxt, hf, f4_post2⟩
       cases b2 <;> simp at b2_post i2_post
       · omega
       · have hp := parity_neg _ _ hx1 (fun h => by rw [h] at b2_post; simp at b2_post); omega
@@ -310,7 +311,7 @@ theorem tail_spec (s : Array Std.U8 32#usize) (c y f : Fe) (hc : Tight c) (hy : 
       rename_i hs hne
       have hs' : sign.val ≠ 1 := fun h => hs (UScalar.eq_of_val_eq (by rw [h]; rfl))
       have heq : i2.val = sign.val := by simpa using hne
-      refine ⟨rfl, rfl, x1_post1, Or.inl rfl, ?_, hc⟩
+      refine ⟨rfl, rfl, x1_post1, Or.inl rfl, ?_, hc, hf, x1_post2⟩
       cases b2 <;> simp at b2_post i2_post <;> omega
 
 
@@ -345,14 +346,16 @@ theorem sq_of_sign (a c : Int) (h : a = c ∨ a = -c) : a * a = c * c := by
 
 /-- A point `ge_unpack` returns lies on the curve -x^2 + y^2 = 1 + d x^2 y^2,
     has y as written in the encoding, Z = 1 and T = XY, and the parity of x
-    is the sign bit, so x = 0 never comes back with the sign bit set. -/
+    is the sign bit, so x = 0 never comes back with the sign bit set; every
+    limb of X, Y, Z and T is within 2^25 of zero. -/
 theorem ge_unpack_spec (s : Array Std.U8 32#usize) :
     crypto.asymmetric.ed25519.point.pack.ge_unpack s ⦃ r => ∀ p, r = some p →
       feV p.y % P = leval s.val % 2 ^ 255 ∧
       (feV p.y * feV p.y - feV p.x * feV p.x) % P =
         (1 + feV crypto.asymmetric.ed25519.point.types.D * (feV p.x * feV p.x) * (feV p.y * feV p.y)) % P ∧
       feV p.z = 1 ∧ feV p.t % P = feV p.x * feV p.y % P ∧
-      feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ∧ Tight p.y ⦄ := by
+      feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ∧ Tight p.y ∧
+      Tight p.z ∧ Tight p.t ⦄ := by
   have hD := D_fit
   have hS := sqrtm1_fit
   unfold crypto.asymmetric.ed25519.point.pack.ge_unpack
@@ -383,19 +386,20 @@ theorem ge_unpack_spec (s : Array Std.U8 32#usize) :
         ∀ r : Option crypto.asymmetric.ed25519.point.types.GeP3, (∀ p, r = some p →
           p.y = y ∧ p.z = f ∧ feV p.t % P = feV p.x * feV y % P ∧
           (feV p.x = feV c ∨ feV p.x = -feV c) ∧ feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧
-          Tight p.x) → ∀ p, r = some p →
+          Tight p.x ∧ Tight p.z ∧ Tight p.t) → ∀ p, r = some p →
       feV p.y % P = leval s.val % 2 ^ 255 ∧
       (feV p.y * feV p.y - feV p.x * feV p.x) % P =
         (1 + feV crypto.asymmetric.ed25519.point.types.D * (feV p.x * feV p.x) * (feV p.y * feV p.y)) % P ∧
       feV p.z = 1 ∧ feV p.t % P = feV p.x * feV p.y % P ∧
-      feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ∧ Tight p.y := by
+      feV p.x % P % 2 = ((s.val[31]!).val : Int) / 128 ∧ Tight p.x ∧ Tight p.y ∧
+      Tight p.z ∧ Tight p.t := by
       intro c hc r hr p hp
-      obtain ⟨hpy, hpz, hpt, hpx, hpar, hfx⟩ := hr p hp
+      obtain ⟨hpy, hpz, hpt, hpx, hpar, hfx, hfz, hft⟩ := hr p hp
       rw [hpy, hpz, sq_of_sign _ _ hpx]
-      exact ⟨hy' _ y_post1, hc, f_post1, hpt, hpar, hfx, y_post2⟩
+      exact ⟨hy' _ y_post1, hc, f_post1, hpt, hpar, hfx, y_post2, hpz ▸ hfz, hft⟩
     split
     · rename_i hb1
-      exact WP.spec_mono (tail_spec s x y f x_post2 y_post3) (fin x (curve _ _ _ _ _ _ _ _ _ _
+      exact WP.spec_mono (tail_spec s x y f x_post2 y_post3 f_post2) (fin x (curve _ _ _ _ _ _ _ _ _ _
         y2_post1 f_post1 u_post1 f1_post1 v_post1 f3_post1 x2v_post1 (b1_post.mp hb1)))
     · step
       step
@@ -403,7 +407,7 @@ theorem ge_unpack_spec (s : Array Std.U8 32#usize) :
       step
       split
       · rename_i hb2
-        exact WP.spec_mono (tail_spec s x1 y f x1_post2 y_post3) (fin x1 (curve _ _ _ _ _ _ _ _ _ _
+        exact WP.spec_mono (tail_spec s x1 y f x1_post2 y_post3 f_post2) (fin x1 (curve _ _ _ _ _ _ _ _ _ _
           y2_post1 f_post1 u_post1 f1_post1 v_post1 f4_post1 x2v1_post1 (b2_post.mp hb2)))
       · simp
   · simp
