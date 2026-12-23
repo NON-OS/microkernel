@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod attention;
+pub mod back_refused;
 mod blit;
 mod blit_mean;
 mod blit_over;

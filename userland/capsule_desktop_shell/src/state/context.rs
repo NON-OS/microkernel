@@ -40,6 +40,8 @@ pub struct Context {
     /// The off-screen frame the paint of each surface is drawn in before it is
     /// copied over the surface (render/whole_frame.rs), kept between paints.
     pub back: alloc::vec::Vec<u32>,
+    /// Whether the heap last refused that frame (render/back_refused.rs).
+    pub back_refused: crate::render::back_refused::BackRefused,
     pub tray: TrayTable,
     pub taskbar: TaskbarState,
     #[cfg(feature = "desktop-dock")]

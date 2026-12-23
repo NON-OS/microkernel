@@ -18,9 +18,12 @@
 //! chrome over them, each drawn off-screen whole and copied over its
 //! surface, the painters pointed at each frame in turn.
 
+use crate::render::back_refused::Note;
 use crate::render::changed_rows::rows_apart;
 use crate::state::ctx::flip::Flip;
 use crate::state::Context;
+use nonos_app_skeleton::log_line::Line;
+use nonos_libc::slice::debug_held::debug_line_if_held;
 
 use super::sent::Painted;
 use super::show::Changed;
@@ -46,8 +49,10 @@ pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
     // Every painter draws on `backing_va`; it points at the off-screen frame
     // for each pass, and at the chrome again after them.
     let mut back = core::mem::take(&mut ctx.back);
+    let mut refused = ctx.back_refused;
     let desk_new = super::super::whole_frame::draw_whole(
         &mut back,
+        &mut refused,
         desk,
         desk_shown,
         words,
@@ -59,6 +64,7 @@ pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
     );
     let chrome_new = super::super::whole_frame::draw_whole(
         &mut back,
+        &mut refused,
         chrome,
         chrome_shown,
         words,
@@ -69,6 +75,8 @@ pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
         },
     );
     ctx.back = back;
+    say(refused.take_note());
+    ctx.back_refused = refused;
     let rows = |new: bool, f: Flip| {
         let on_two = new && f.flips();
         on_two.then(|| rows_apart(f.next_va(), f.shown_va(), words, row_words)).flatten()
@@ -84,4 +92,18 @@ pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
 fn paint_desk(ctx: &mut Context) {
     super::clear_overlay::clear_overlay(ctx);
     super::super::desktop_icons::paint_desktop_icons(ctx);
+}
+
+/// One line when the heap refused the back frame, or gave it again.
+fn say(note: Note) {
+    let line = Line::new(b"SHELL");
+    let line = match note {
+        Note::Nothing => return,
+        Note::Refused(words) => line
+            .text(b"no room for a back frame of ")
+            .num(i64::try_from(words / 256).unwrap_or(i64::MAX))
+            .text(b" KiB: the desktop is drawn straight on the screen and may flicker"),
+        Note::Given => line.text(b"a back frame again: the desktop is drawn off screen"),
+    };
+    let _ = debug_line_if_held(line.bytes());
 }

@@ -46,6 +46,7 @@ pub fn build_context(
         desk: crate::state::ctx::flip::Flip::single(desk.backing_va),
         chrome: crate::state::ctx::flip::Flip::single(overlay.backing_va),
         back: alloc::vec::Vec::new(),
+        back_refused: Default::default(),
         tray: TrayTable::new(),
         taskbar: new_taskbar_state(),
         #[cfg(feature = "desktop-dock")]
