@@ -20,11 +20,11 @@
 // 65 or more overflowed that shift: a panic in an overflow-checked build where
 // the module promises `None`.
 
-use super::aggregate::{parse_header, AGGREGATE_MAGIC, ENTRY, HEADER, NODE};
+use super::aggregate::{digest_from_bytes, parse_header, AGGREGATE_MAGIC, ENTRY, HEADER, NODE};
 use super::aggregate_verify::verify_aggregate;
 use super::poseidon::{Poseidon, RATE};
 use crate::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
-use crate::field::Fp;
+use crate::field::{Fp, P};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -75,4 +75,12 @@ fn a_count_past_the_leaves_of_its_depth_is_refused() {
     assert!(parse_header(&blob(3, 1, 0)).is_none());
     assert!(parse_header(&blob(1024, 10, 0)).is_some());
     assert!(parse_header(&blob(1025, 10, 0)).is_none());
+}
+
+#[test]
+fn an_empty_table_and_a_word_past_the_modulus_are_refused() {
+    assert!(parse_header(&blob(0, 1, 0)).is_none(), "a table of no entries parsed");
+    let mut lanes = [0u8; 32];
+    lanes[8..16].copy_from_slice(&P.to_le_bytes());
+    assert!(digest_from_bytes(&lanes).is_none(), "a lane equal to the modulus parsed");
 }
