@@ -21,10 +21,13 @@
 
 use alloc::vec::Vec;
 
-use super::abspath;
+use nonos_app_skeleton::clients::vfs;
+
 use super::ls_emit::emit;
 use super::ls_flags::{parse, LsFlags};
 use super::ls_list::{children, visible};
+use super::ls_missing::missing_line;
+use super::{abspath, pid};
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -66,10 +69,25 @@ fn walk(state: &mut State, mut queue: Vec<Vec<u8>>, flags: &LsFlags, header: boo
         if header && i > 1 {
             Output::new(&mut state.scrollback).writeln(b"");
         }
-        let Some(names) = children(state, &dir).map(|n| visible(n, flags.all)) else { continue };
+        let Some(found) = children(state, &dir) else { continue };
+        if found.is_empty() && missing(state, &dir) {
+            continue;
+        }
+        let names = visible(found, flags.all);
         let subs = emit(state, &dir, names, flags, header);
         if flags.recurse {
             queue.extend(subs);
         }
     }
+}
+
+/// Whether `dir`, which listed nothing, is not there: said, with the exit
+/// status 2 of an operand ls cannot access.
+fn missing(state: &mut State, dir: &[u8]) -> bool {
+    let owner = pid(state);
+    let path = dir.strip_suffix(b"/").filter(|p| !p.is_empty()).unwrap_or(dir);
+    let Some(line) = missing_line(dir, vfs::lookup(owner, path)) else { return false };
+    Output::new(&mut state.scrollback).writeln(&line);
+    state.last_status = 2;
+    true
 }

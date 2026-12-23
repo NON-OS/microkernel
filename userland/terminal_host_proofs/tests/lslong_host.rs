@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 // Host-side harness for the `ls -l` columns: the mtime stamp, the byte total
-// and the `.`/`..` rows.
+// the `.`/`..` rows and the line for an operand that is not there.
 //
 // The modules are pulled in by path so this cannot pass against a copy that
 // has drifted from what the capsule runs.
@@ -25,6 +25,8 @@ extern crate alloc;
 mod calendar;
 #[path = "lslong_host/dots.rs"]
 mod dots;
+#[path = "lslong_host/missing.rs"]
+mod missing;
 #[path = "lslong_host/mounts.rs"]
 mod mounts;
 #[path = "lslong_host/stamps.rs"]
@@ -34,4 +36,4 @@ mod support;
 #[path = "lslong_host/totals.rs"]
 mod totals;
 
-use mounts::{format_u64, ls_date, ls_dots, ls_long, ls_total, term};
+use mounts::{format_u64, ls_date, ls_dots, ls_long, ls_missing, ls_total, term};

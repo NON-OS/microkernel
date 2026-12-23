@@ -39,3 +39,6 @@ pub mod ls_num;
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs/ls_total.rs"]
 pub mod ls_total;
+
+#[path = "../../../capsule_terminal/src/command/builtin/fs/ls_missing.rs"]
+pub mod ls_missing;
