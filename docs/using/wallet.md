@@ -77,7 +77,7 @@ The app list of setup has a `Wallet` switch. When it is turned off, the wallet d
 The code behind each section, at the commit in the footer.
 
 - Create, restore or import
-  - The three buttons: `welcome` in [`userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:37-44`](../../userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs#L37-L44 "welcome").
+  - The three buttons: `ways` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs:58-62`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs#L58-L62 "ways").
   - 24 words carrying the LONEWOLF tag: `lonewolf_tagged` in [`userland/nonos_hd/src/bip39/tag.rs:30`](../../userland/nonos_hd/src/bip39/tag.rs#L30 "lonewolf_tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:35`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L35 "WORDS").
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
@@ -100,7 +100,7 @@ The code behind each section, at the commit in the footer.
   - Nym or Tor for the wallet, never direct: `for_wallet` in [`userland/nonos_route_link/src/chosen.rs:41-43`](../../userland/nonos_route_link/src/chosen.rs#L41-L43 "for_wallet").
   - No shield connection under a Direct default: `anonymous_route` in [`userland/shield_core/src/net/tor/route.rs:24-28`](../../userland/shield_core/src/net/tor/route.rs#L24-L28 "anonymous_route").
 - What the wallet does not do
-  - Swap hidden: `SWAP_OFFERED` in [`userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs:38`](../../userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs#L38 "SWAP_OFFERED").
+  - Swap hidden: the Ethereum home's actions, with no Swap among them, in [`userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs:63-67`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs#L63-L67 "Stake NOX").
   - The `Wallet` switch, and no wallet on Safe Mode or Recovery boots: `BootProfile` in [`src/userspace/init/app_choice/profile.rs:41-42`](../../src/userspace/init/app_choice/profile.rs#L41-L42 "BootProfile").
   - Host tests that passed on 2026-12-21: `wallet_proofs` (612 tests), `nonos_secp256k1` (12), `shield_wire_proofs` (12) and `tpm_key_proofs` (56).
 

@@ -22,6 +22,8 @@ pub fn new_state() -> State {
         acct: super::account_set::AccountSet::new(),
         reads: super::chain_reads::ChainReads::default(),
         view: super::types::VIEW_HOME,
+        side: super::side::Side::Private,
+        agree: super::agree::Agree::default(),
         scroll: 0,
         failure: None,
         status: b"keyring pending",

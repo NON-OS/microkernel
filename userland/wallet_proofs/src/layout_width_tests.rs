@@ -18,7 +18,6 @@
 
 use super::layout_frame::SIDE;
 use crate::layout::{content, layout, MARGIN, MAX_COLUMN, PHOTO_W, TWO_UP_FROM};
-use crate::status_words::unread_balances;
 
 #[test]
 fn every_width_lays_a_column_inside_the_window() {
@@ -47,13 +46,6 @@ fn the_column_and_its_type_never_shrink_as_the_window_grows() {
         assert!(l.scale_pct >= last.scale_pct, "{w}");
         last = l;
     }
-}
-
-#[test]
-fn unread_balances_are_one_honest_line() {
-    assert_eq!(unread_balances(false, false), "offline, balance not checked");
-    assert_eq!(unread_balances(false, true), "not read yet");
-    assert_eq!(unread_balances(true, false), "reading the network");
 }
 
 #[test]

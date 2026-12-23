@@ -14,22 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::PaintBuffer;
+//! The screens of the two wallets on the new frame (look/): the welcome,
+//! and the home, send and review of each side.
 
-// Real brand mark, from the shared icon source, rasterized from wallet_logos/
-// nonos-icon-teal.svg at 512x556. Rendered anti-aliased at any size, so it
-// stays crisp instead of the old hand-traced 1-bit bitmap.
-const ICON: &[u8] = include_bytes!("../../../../assets/icons/nonos_logo.rgba");
-const ICON_W: u32 = 512;
-const ICON_H: u32 = 556;
-
-pub fn logo(fb: &mut PaintBuffer, x: u32, y: u32, s: u32) {
-    if s == 0 {
-        return;
-    }
-    // Preserve the mark's 512:556 aspect inside an s-tall box, centred.
-    let dh = s;
-    let dw = (s * ICON_W / ICON_H).max(1);
-    let dx = x + s.saturating_sub(dw) / 2;
-    fb.blit_rgba8_scaled(dx, y, dw, dh, ICON, ICON_W, ICON_H);
-}
+pub mod cells;
+mod figure;
+pub mod frame;
+mod home_absent;
+pub mod home_private;
+pub mod home_public;
+mod notice;
+mod notices;
+mod split;
+pub mod table;
+pub mod welcome;

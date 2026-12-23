@@ -38,4 +38,8 @@ pub struct VaultState {
     /// reboots: drawn on the phrase screen and on home, where the person
     /// decides whether to write the words down (`event::keep_plan`).
     pub kept_note: Option<&'static str>,
+    /// Whether this wallet's words carry the LONEWOLF tag, as far as this
+    /// session knows: true for words made here, the restored words' own
+    /// answer, None for a key with no words or a wallet opened from disk.
+    pub lonewolf: Option<bool>,
 }

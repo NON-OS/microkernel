@@ -1,0 +1,8 @@
+Picture: "Wolf head" by Lorc, from game-icons.net, CC BY 3.0
+https://game-icons.net
+Licence: https://creativecommons.org/licenses/by/3.0/
+Changes: drawn in ASCII with a joint, its ember and smoke added, by art/ascii.py
+of NON-OS/lonewolf-wallet; the wallet draws the characters of
+capsule_wallet_nonos/src/wallet/look/wolf_art.rs.
+Wherever the picture is published, carry this credit line:
+"Wolf head by Lorc, CC BY 3.0"

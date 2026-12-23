@@ -31,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from etna_png import decode, encode, shrink  # noqa: E402
 
-NAMES = ["welcome", "home", "send", "receive", "deposit", "withdraw", "proving",
+NAMES = ["welcome", "send", "receive", "deposit", "withdraw", "proving",
          "history", "settings", "backup"]
 
 

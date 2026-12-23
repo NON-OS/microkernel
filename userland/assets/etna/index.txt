@@ -1,5 +1,4 @@
 welcome etna-387f21b9dbd2.png
-home etna-90380f7829df.png
 send etna-4bb30d031341.png
 receive etna-fcb6fdda9325.png
 deposit etna-460f26b9c468.png

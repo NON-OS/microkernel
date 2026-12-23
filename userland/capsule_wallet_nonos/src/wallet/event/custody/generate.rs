@@ -36,6 +36,7 @@ pub fn generate(state: &mut State) -> EventOutcome {
     match wallet_address(state.vault.keyring_port, state.vault.owner_pid, id) {
         Ok(addr) => {
             state.vault.wallet_id = id;
+            state.vault.lonewolf = Some(true);
             state.acct.address = addr;
             state.acct.address_ready = true;
             state.view = crate::wallet::state::VIEW_RECEIVE;

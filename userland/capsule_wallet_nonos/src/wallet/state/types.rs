@@ -24,7 +24,11 @@ pub struct State {
     pub acct: super::account_set::AccountSet,
     /// What the chain last said of this account (`chain_reads`).
     pub reads: super::chain_reads::ChainReads,
+    /// Which of those reads two nodes agreed on (`agree`).
+    pub agree: super::agree::Agree,
     pub view: u8,
+    /// Which of the two wallets of the phrase is on show (`side`).
+    pub side: super::side::Side,
     /// How far an Etna screen has scrolled, reset when the view changes.
     pub scroll: u32,
     /// What an Etna screen refused, in one sentence, until dismissed.

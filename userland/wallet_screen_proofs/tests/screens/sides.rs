@@ -1,0 +1,74 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The screens of the two wallets on the new frame, each at the three
+//! sizes a display gives the 1280 by 720 window (4, 6 and 12 quarters:
+//! 1280x720, 1920x1080, 3840x2160) and at the Large Text size on 1080p.
+//! States are built in side_states.rs; no node is reached.
+
+use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::{scale, set_scale};
+use nonos_toolkit::ttf::text_scale::set_steps;
+use wallet_screen_proofs::wallet::paint::paint;
+use wallet_screen_proofs::wallet::state::State;
+
+use crate::golden::check;
+use crate::shot::Shot;
+use crate::side_states::{self, private_home, public_home, split, untagged, welcome};
+
+const WIDTH: u32 = 1280;
+const HEIGHT: u32 = 720;
+/// The Text size steps of the usual and the Large size (text_scale).
+pub const USUAL: u8 = 1;
+const LARGE: u8 = 3;
+
+pub fn shot(state: &State, quarters: u32, steps: u8) -> Shot {
+    set_scale(quarters);
+    set_steps(steps);
+    let (w, h) = (scale().px(WIDTH), scale().px(HEIGHT));
+    let mut px = vec![0u32; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    paint(state, &mut fb);
+    set_steps(USUAL);
+    Shot { w, h, px }
+}
+
+/// Every screen of the new frame, by golden name.
+fn screens() -> Vec<(&'static str, State)> {
+    vec![
+        ("side_01_welcome", welcome()),
+        ("side_02_home_private", private_home()),
+        ("side_03_home_public", public_home()),
+        ("side_04_home_unread", side_states::unread()),
+        ("side_90_home_split", split(private_home())),
+        ("side_91_home_untagged", untagged()),
+        ("side_92_home_no_route", side_states::no_route(public_home())),
+        ("side_93_home_live", side_states::live(private_home())),
+    ]
+}
+
+/// Each screen at each size and at Large Text; called from the one test
+/// of views.rs, as the scale is one setting for the process.
+pub fn check_all() {
+    crate::side_keys::home_presses();
+    crate::side_keys::column_keys();
+    for (name, state) in &screens() {
+        for q in [4, 6, 12] {
+            check(name, &shot(state, q, USUAL));
+        }
+        check(&format!("{name}_large"), &shot(state, 6, LARGE));
+    }
+}

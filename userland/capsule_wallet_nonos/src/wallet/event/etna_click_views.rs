@@ -22,8 +22,7 @@ use super::etna_click::go;
 use crate::wallet::screen;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::{
-    State, VIEW_ACCOUNTS, VIEW_IMPORT, VIEW_NOX, VIEW_RECEIVE, VIEW_RECOVER, VIEW_SETTINGS,
-    VIEW_SWAP,
+    State, VIEW_ACCOUNTS, VIEW_IMPORT, VIEW_NOX, VIEW_RECEIVE, VIEW_RECOVER,
 };
 
 /// The first screen: make a wallet, import a key, or restore from words.
@@ -55,15 +54,12 @@ pub(super) fn home(state: &mut State, press: Press) -> EventOutcome {
             crate::wallet::shield::open::ensure(state);
             go(state, VIEW_RECEIVE)
         }
-        Press::Swap => go(state, VIEW_SWAP),
         Press::Shield => screen::shield::click::open(state),
         Press::Row(0) => go(state, VIEW_NOX),
         Press::Accounts => {
             crate::wallet::accounts::ensure_root(state);
             go(state, VIEW_ACCOUNTS)
         }
-        Press::Settings | Press::Row(1) => go(state, VIEW_SETTINGS),
-        Press::Network(_) => go(state, VIEW_SETTINGS),
         _ => EventOutcome::Idle,
     }
 }

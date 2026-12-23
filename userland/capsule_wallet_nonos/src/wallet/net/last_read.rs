@@ -43,8 +43,8 @@ pub fn read_line(read: Option<LastRead>, now: i64) -> String {
     format!("block {} from {} over {}, {ago}", grouped(r.block), r.host, r.route)
 }
 
-/* 23456789 as 23,456,789. */
-fn grouped(n: u64) -> String {
+/// 23456789 as 23,456,789.
+pub fn grouped(n: u64) -> String {
     let digits = format!("{n}");
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (i, c) in digits.chars().enumerate() {

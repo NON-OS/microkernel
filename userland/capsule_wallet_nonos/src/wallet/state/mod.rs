@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod account_set;
+pub mod agree;
 mod broadcast;
 mod chain_reads;
 mod custody;
@@ -44,6 +45,7 @@ mod shield_ui_parts;
 mod shield_ui_pool;
 mod shield_ui_spend;
 mod shield_ui_types;
+pub mod side;
 mod signed_tx;
 mod stake_form;
 mod swap_form;

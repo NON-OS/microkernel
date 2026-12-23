@@ -30,6 +30,7 @@ mod on_pointer;
 pub(crate) mod probe;
 mod receive_key;
 mod recipient;
+mod side_click;
 pub(crate) mod stake;
 pub(crate) mod swap;
 

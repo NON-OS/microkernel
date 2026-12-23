@@ -18,8 +18,8 @@
 //! the window less a margin up to a readable width, the type grows with it,
 //! a wide window is two columns, and content never meets the edges.
 
-use super::layout_frame::{GAP, ROOM, SIDE};
-use crate::layout::{content, content_bottom, halves, layout, MAX_COLUMN};
+use super::layout_frame::{ROOM, SIDE};
+use crate::layout::{content, content_bottom, layout, MAX_COLUMN};
 
 #[test]
 fn a_small_window_is_one_column_inside_its_margins() {
@@ -42,11 +42,7 @@ fn full_screen_is_two_columns_at_a_readable_width_with_larger_type() {
     assert!(l.two_up);
     assert_eq!(l.scale_pct, 125);
     let (cx, cw) = content(&l, SIDE);
-    let ((lx, lw), (rx, rw)) = halves(cx, cw, 2 * GAP);
-    assert_eq!(lx, cx);
-    assert_eq!(rx + rw, cx + cw, "the right column ends where the content does");
-    assert_eq!(rx - (lx + lw), 2 * GAP, "the gap between them is kept");
-    assert!(lw.abs_diff(rw) <= 1, "the two columns are the same width");
-    assert!(lw >= 400, "each column holds a tile of balances");
+    assert!(cw >= 800, "the content holds two columns");
+    assert_eq!(cx + cw + SIDE, l.x + l.column);
     assert_eq!(content_bottom(1080, 44, ROOM), 1008);
 }

@@ -29,6 +29,7 @@ pub fn forget_live(state: &mut State) {
     state.reads.live_nonce = 0;
     state.reads.fee_ready = false;
     state.reads.fee_wei = 0;
+    state.agree = super::agree::Agree::default();
     state.nox = crate::wallet::nox::NoxStatus::empty();
     state.tx.ready = false;
     state.tx.raw.clear();
