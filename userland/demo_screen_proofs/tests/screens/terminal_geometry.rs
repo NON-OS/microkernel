@@ -27,6 +27,7 @@ use super::frame::foot_band;
 
 #[test]
 fn it_is_centred_where_the_fit_rule_has_to_shrink_it() {
+    let _alone = super::frame::alone();
     for (w, h) in [(1024, 768), (1280, 720)] {
         let at = fit_manifest(Terminal::new().manifest(), w, h, foot_band());
         let right = w - (at.initial_x + at.width);
@@ -46,6 +47,7 @@ fn laid(body_h: u32) -> Layout {
 
 #[test]
 fn the_prompt_follows_short_output() {
+    let _alone = super::frame::alone();
     let l = follow(laid(600), 3, 20);
     assert_eq!((l.body.h, l.input.y), (60, 100), "the row under the third line");
     let empty = follow(laid(600), 0, 20);
@@ -54,6 +56,7 @@ fn the_prompt_follows_short_output() {
 
 #[test]
 fn a_full_body_keeps_the_prompt_at_the_foot() {
+    let _alone = super::frame::alone();
     for used in [30, 31, 500] {
         let l = follow(laid(600), used, 20);
         assert_eq!((l.body.h, l.input.y), (600, 640), "{used} rows");

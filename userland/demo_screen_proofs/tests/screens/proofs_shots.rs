@@ -1,0 +1,82 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Proofs screens through the painter that ships, at the window the app
+//! opens at and enlarged, on every mode from 1280x720 to 3840x2160.
+
+use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC};
+
+use super::frame::shoot;
+use super::png_file::save;
+use super::proofs_scenes as scenes;
+use super::proofs_steps::{enlarged, opened, press};
+
+const SIZES: [(u32, u32); 4] = [(1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)];
+
+#[test]
+fn the_board_draws_in_a_window_and_enlarged_on_every_size() {
+    let _alone = super::frame::alone();
+    scenes::verified();
+    for (w, h) in SIZES {
+        let mut app = opened(w, h);
+        let shot = shoot(&mut app, w, h);
+        save(&format!("proofs-window-{w}x{h}"), &shot.pixels, shot.at.width);
+        let large = enlarged(&mut app, w, h - h / 27);
+        save(&format!("proofs-enlarged-{w}x{h}"), &large, w);
+    }
+}
+
+#[test]
+fn every_kind_of_boot_and_every_page_draws() {
+    let _alone = super::frame::alone();
+    let boots: [(&str, fn()); 6] = [
+        ("verified", scenes::verified),
+        ("no-tpm", scenes::no_tpm),
+        ("development", scenes::development),
+        ("refused", scenes::refused),
+        ("crowded", scenes::crowded),
+        ("silent", scenes::silent),
+    ];
+    let (w, h) = (1920, 1080);
+    for (name, scene) in boots {
+        scene();
+        let mut app = opened(w, h);
+        save(&format!("proofs-boot-{name}"), &enlarged(&mut app, w, h - 40), w);
+        press(&mut app, &[KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER]);
+        save(&format!("proofs-list-{name}"), &enlarged(&mut app, w, h - 40), w);
+    }
+    scenes::verified();
+    for line in 0..11 {
+        let mut app = opened(w, h);
+        press(&mut app, &vec![KEY_DOWN; line]);
+        press(&mut app, &[KEY_ENTER]);
+        let shot = shoot(&mut app, w, h);
+        save(&format!("proofs-page-{line:02}"), &shot.pixels, shot.at.width);
+    }
+    let mut app = opened(w, h);
+    press(&mut app, &[u32::from(b'q')]);
+    let shot = shoot(&mut app, w, h);
+    save("proofs-code", &shot.pixels, shot.at.width);
+    press(&mut app, &[KEY_ESC, KEY_END]);
+    let shot = shoot(&mut app, w, h);
+    save("proofs-board-end", &shot.pixels, shot.at.width);
+    press(&mut app, &[KEY_ESC]);
+    let mut app = opened(w, h);
+    press(&mut app, &[KEY_DOWN; 5]);
+    press(&mut app, &[KEY_ENTER, KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER]);
+    let shot = shoot(&mut app, w, h);
+    save("proofs-program", &shot.pixels, shot.at.width);
+}

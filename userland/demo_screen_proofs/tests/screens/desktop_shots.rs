@@ -25,7 +25,7 @@ use nonos_libc::show;
 use super::compose::screen;
 use super::frame::{shoot, Shot};
 use super::modes::{tag, DRIVERS, MODES};
-use super::png::save;
+use super::png_file::save;
 use super::wallpaper_mount::wallpaper;
 
 fn check_and_save(name: &str, w: u32, h: u32, shot: &Shot, d: &desk::Desk, wall: &[u32]) {
@@ -45,6 +45,7 @@ fn check_and_save(name: &str, w: u32, h: u32, shot: &Shot, d: &desk::Desk, wall:
 
 #[test]
 fn every_demo_screen_composes_with_the_window_clear_of_the_chrome() {
+    let _alone = super::frame::alone();
     for driver in DRIVERS {
         for (w, h) in MODES {
             show(w, h, driver);

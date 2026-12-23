@@ -16,7 +16,7 @@
 
 //! The windows a recording shows, at each display mode it may use
 //! (`modes`), framed as app_skeleton frames them (`frame`), and written as
-//! pictures to look at when DEMO_SHOTS names a directory (`png`). An
+//! pictures to look at when DEMO_SHOTS names a directory (`png_file`). An
 //! integration test, so the apps build as they ship, without cfg(test).
 
 extern crate alloc;
@@ -32,13 +32,26 @@ mod compose;
 mod console;
 #[path = "../../../capsule_wm/src/server/handlers/window_open/constants.rs"]
 mod constants;
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
 mod desktop_shots;
 mod frame;
 mod game_2048_palette;
 #[path = "geometry_mount.rs"]
 mod geometry;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
 mod modes;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
+#[path = "png.rs"]
+mod png_file;
+mod proofs_golden;
+mod proofs_scenes;
+mod proofs_shots;
+mod proofs_steps;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
 mod terminal_damage;
 mod terminal_geometry;
 mod terminal_placed;

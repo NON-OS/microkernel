@@ -23,7 +23,7 @@ use nonos_libc::show;
 
 use super::frame::{foot_top, shoot};
 use super::modes::{tag, DRIVERS, MODES};
-use super::png::save;
+use super::png_file::save;
 use demo_screen_proofs::about::About;
 
 const SECTIONS: [&str; 4] = ["proofs", "system", "window", "licenses"];

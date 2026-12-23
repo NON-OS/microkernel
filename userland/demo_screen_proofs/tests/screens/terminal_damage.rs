@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A key that changes only the input line repaints the input row alone, and
 //! the window it leaves is pixel for pixel the one a whole repaint draws; any
 //! other change asks for the whole frame.
@@ -26,7 +25,16 @@ const W: u32 = 1240;
 const H: u32 = 700;
 
 fn key(code: u32) -> InputEvent {
-    InputEvent { kind: InputKind::KeyDown, flags: 0, code, x: 0, y: 0, delta_x: 0, delta_y: 0, timestamp_ns: 0 }
+    InputEvent {
+        kind: InputKind::KeyDown,
+        flags: 0,
+        code,
+        x: 0,
+        y: 0,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    }
 }
 
 fn paint(t: &mut Terminal, px: &mut [u32]) {
@@ -39,6 +47,7 @@ fn typed(t: &mut Terminal, s: &[u8]) {
 
 #[test]
 fn the_row_alone_draws_what_the_whole_frame_draws() {
+    let _alone = super::frame::alone();
     nonos_libc::show(1920, 1080, "driver.virtio_gpu0");
     let (mut a, mut b) = (Terminal::new(), Terminal::new());
     let (mut pa, mut pb) = (vec![0u32; (W * H) as usize], vec![0u32; (W * H) as usize]);
@@ -62,6 +71,7 @@ fn the_row_alone_draws_what_the_whole_frame_draws() {
 
 #[test]
 fn enter_and_other_changes_draw_the_whole_frame() {
+    let _alone = super::frame::alone();
     nonos_libc::show(1920, 1080, "driver.virtio_gpu0");
     let mut t = Terminal::new();
     let mut px = vec![0u32; (W * H) as usize];

@@ -35,6 +35,7 @@ const CAPSULE_SOURCES: &str = "userland/capsule_*/src";
 
 #[test]
 fn every_app_with_a_manifest_is_fixed_here_or_adaptive() {
+    let _alone = super::frame::alone();
     let mut seen: Vec<String> = Vec::new();
     for entry in fs::read_dir("..").expect("userland").flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -62,6 +63,7 @@ fn has_manifest(dir: &Path) -> bool {
 
 #[test]
 fn adaptive_apps_paint_to_the_buffer_not_their_manifest_size() {
+    let _alone = super::frame::alone();
     let fm = |f: &str| fs::read_to_string(format!("../capsule_file_manager/src/fm/{f}")).unwrap();
     for f in ["help.rs", "layout.rs"] {
         assert!(!fm(f).contains("manifest::"), "file_manager {f} reads the window it is given");

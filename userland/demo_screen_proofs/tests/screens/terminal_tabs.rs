@@ -38,6 +38,7 @@ fn strip(t: &mut Terminal, w: u32, h: u32) -> Vec<u32> {
 
 #[test]
 fn pointing_at_an_inactive_tabs_close_mark_shows_the_tab_round_it() {
+    let _alone = super::frame::alone();
     nonos_libc::show(1920, 1080, "driver.virtio_gpu0");
     let mut t = Terminal::new();
     crate::console::step_in(&mut t);

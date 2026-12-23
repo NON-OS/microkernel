@@ -29,6 +29,7 @@ use super::frame::{foot_band, foot_top};
 /// the foot (the dock's, or the bottom edge with no dock).
 #[test]
 fn it_opens_centred_and_roomy_on_a_1080p_screen() {
+    let _alone = super::frame::alone();
     let (w, h) = (1920, 1080);
     let at = fit_manifest(Terminal::new().manifest(), w, h, foot_band());
     let asked = crate::geometry::Rect {

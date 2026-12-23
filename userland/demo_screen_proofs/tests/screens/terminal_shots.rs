@@ -24,11 +24,12 @@ use nonos_libc::show;
 
 use super::frame::{foot_top, shoot};
 use super::modes::{tag, DRIVERS, MODES};
-use super::png::save;
+use super::png_file::save;
 use demo_screen_proofs::term::Terminal;
 
 #[test]
 fn the_terminal_opens_whole_on_every_demo_mode() {
+    let _alone = super::frame::alone();
     for driver in DRIVERS {
         for (w, h) in MODES {
             show(w, h, driver);
