@@ -57,12 +57,12 @@ fn the_lease_status_says_no_card_after_the_wait_and_not_once_a_driver_runs() {
     let mut w = CardWait::new();
     w.observe(500, false);
     assert!(!w.no_card(500 + NO_CARD_SAY_MS - 1));
-    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS - 1)), STATE_UNBOUND);
+    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS - 1), false), STATE_UNBOUND);
     assert!(w.no_card(500 + NO_CARD_SAY_MS));
-    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS)), STATE_NO_CARD);
+    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS), false), STATE_NO_CARD);
     w.observe(500 + 2 * NO_CARD_SAY_MS, true);
     assert!(!w.no_card(500 + 3 * NO_CARD_SAY_MS), "a driver runs");
-    assert_eq!(lease_state(true, true), STATE_BOUND);
+    assert_eq!(lease_state(true, true, true), STATE_BOUND);
 }
 
 // No card is read as not bound by every reader that takes `>= 3` as bound.
@@ -80,5 +80,29 @@ const STORE: &str = include_str!("../../capsule_net_core/src/state/store.rs");
 fn dhcp_is_made_only_with_a_started_card_and_the_status_reads_the_wait() {
     assert!(STORE.contains("pub fn store((iface, device): (Interface, NicDevice))"));
     assert_eq!(STORE.matches("dhcp::create(").count(), 1);
-    assert!(DHCP_STATUS.contains("lease_state(false, crate::setup::no_card("));
+    assert!(DHCP_STATUS.contains("lease_state(false, no_card, crate::iface::no_lease::overdue())"));
 }
+
+/*
+ * A link that came up and got no answer from DHCP read the same as one still
+ * asking, and the Network page said "No address" for both, and for a machine
+ * whose link was not up yet. A link that has waited the lease wait now says
+ * no lease, and goes back once one is held.
+ */
+#[test]
+fn a_link_with_no_lease_after_the_wait_says_so_and_a_lease_ends_it() {
+    use crate::card_wait::{lease_state, STATE_BOUND, STATE_NO_LEASE, STATE_UNBOUND};
+    use crate::lease_wait::{LeaseWait, NO_LEASE_SAY_MS};
+    let mut w = LeaseWait::new();
+    w.observe(1_000, 7, false);
+    assert!(!w.overdue(1_000 + NO_LEASE_SAY_MS - 1, 7));
+    assert_eq!(lease_state(false, false, w.overdue(1_000 + NO_LEASE_SAY_MS - 1, 7)), STATE_UNBOUND);
+    assert!(w.overdue(1_000 + NO_LEASE_SAY_MS, 7));
+    assert_eq!(lease_state(false, false, w.overdue(1_000 + NO_LEASE_SAY_MS, 7)), STATE_NO_LEASE);
+    assert!(!w.overdue(1_000 + NO_LEASE_SAY_MS, 0), "no link bound is waiting, not no lease");
+    w.observe(30_000, 7, true);
+    assert!(!w.overdue(30_000, 7), "a lease is held");
+    assert_eq!(lease_state(true, false, true), STATE_BOUND);
+}
+
+const _: () = assert!(crate::card_wait::STATE_NO_LEASE < crate::card_wait::STATE_BOUND);

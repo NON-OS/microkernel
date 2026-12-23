@@ -22,19 +22,22 @@
 
 pub const NO_CARD_SAY_MS: i64 = 60_000;
 
-/// The lease-status state byte: no card NØNOS can start, none bound yet,
-/// bound. A reader that takes `>= STATE_BOUND` as bound reads no card as
-/// not bound.
+/// The lease-status state byte: no card NØNOS can start, no lease yet, a
+/// link that has waited too long for one, bound. A reader that takes
+/// `>= STATE_BOUND` as bound reads every other state as not bound.
 pub const STATE_NO_CARD: u8 = 0;
 pub const STATE_UNBOUND: u8 = 1;
+pub const STATE_NO_LEASE: u8 = 2;
 pub const STATE_BOUND: u8 = 3;
 
-/// The state a lease status reports.
-pub fn lease_state(bound: bool, no_card: bool) -> u8 {
-    match (bound, no_card) {
-        (true, _) => STATE_BOUND,
-        (false, true) => STATE_NO_CARD,
-        (false, false) => STATE_UNBOUND,
+/// The state a lease status reports: `overdue` is a bound link that has gone
+/// the lease wait without one.
+pub fn lease_state(bound: bool, no_card: bool, overdue: bool) -> u8 {
+    match (bound, no_card, overdue) {
+        (true, _, _) => STATE_BOUND,
+        (false, true, _) => STATE_NO_CARD,
+        (false, false, true) => STATE_NO_LEASE,
+        (false, false, false) => STATE_UNBOUND,
     }
 }
 
