@@ -24,3 +24,4 @@ mod numa;
 mod power;
 mod random;
 mod walks;
+mod wdat;
