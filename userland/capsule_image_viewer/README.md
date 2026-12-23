@@ -86,7 +86,7 @@ vfs, so rotations and flips are never saved, and it holds no Network bit
 - `make nonos-mk-image-viewer` and `make nonos-mk-image-viewer-sign` (the slug is `image-viewer`,
   [Capsule.mk](Capsule.mk#L1 "CAPSULE_SLUG")).
 - `make nonos-mk-image-viewer-test` rebuilds it with `nonos-image-viewer-smoketest`
-  ([`mk/20-build.mk:1500-1502`](../../mk/20-build.mk#L1500-L1502 "nonos")), whose `src/selftest.rs`
+  ([`mk/20-build.mk:1496-1498`](../../mk/20-build.mk#L1496-L1498 "nonos")), whose `src/selftest.rs`
   runs transforms and the gallery grid on baked pixels and prints `[IMG-VIEWER] PASS` or `FAIL`
   ([`selftest.rs:82`](src/selftest.rs#L82 "PASS")).
 

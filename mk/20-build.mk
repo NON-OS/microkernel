@@ -1159,19 +1159,20 @@ nonos_embed_copy = { [ ! -e $(lastword $(subst =, ,$(1))) ] || install -D -m 064
 # of other capsules under it refuses to start those it does not cover.
 IMAGE_CEILING := $(TARGET_DIR)/image_capability_ceiling.bin
 
-# Written for the features given, and named to the cargo of the same shell line.
-nonos_with_ceiling = $(NONOS_PYTHON) tools/nonos-own-image ceiling --features $(1) --out $(IMAGE_CEILING) && \
-	{ [ ! -f $(IMAGE_CEILING) ] || export NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING)); } &&
+# Written for the features given by a recipe line of its own, then named to the
+# cargo that follows; no file, no name, and the sealed one is read.
+nonos_make_ceiling = $(NONOS_PYTHON) tools/nonos-own-image ceiling --features $(1) --out $(IMAGE_CEILING)
+nonos_with_ceiling = env $$([ ! -f $(IMAGE_CEILING) ] || echo NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING)))
 
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."
 	@$(foreach e,$(NONOS_PREBUILT_EMBEDS),$(call nonos_embed_copy,$(e))) true
 	@$(call nonos_boot_aggregate,$(2))
-	@$(call nonos_with_ceiling,$(2)) \
-	NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+	@$(call nonos_make_ceiling,$(2))
+	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		NONOS_BOOT_AGGREGATE_DIR=$(abspath $(BOOT_AGGREGATE_DIR)) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(CARGO) build $(KERNEL_BUILD_FLAGS) \
+		$(nonos_with_ceiling) $(CARGO) build $(KERNEL_BUILD_FLAGS) \
 		--no-default-features --features $(2)$(NONOS_SMP_FEATURE)
 	@printf '%s\n' '$(1)' '$(2)$(NONOS_SMP_FEATURE)' > $(KERNEL_PROFILE_RECORD)
 	@$(NONOS_PYTHON) scripts/check_unenforced.py --list
@@ -1274,11 +1275,11 @@ nonos-mk-arm: | $(SIGNING_KEY)
 	@$(if $(strip $(ARM_CAPSULES)),$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_ENROLLED_CAPSULES="$(ARM_CAPSULES)" nonos-mk-arm-capsules,true)
 	@echo "Building kernel (aarch64, $(ARM_KERNEL_FEATURES))..."
-	@$(call nonos_with_ceiling,$(ARM_KERNEL_FEATURES)) \
-	NONOS_USER_TARGET=aarch64-nonos-user \
+	@$(call nonos_make_ceiling,$(ARM_KERNEL_FEATURES))
+	@NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
+		$(nonos_with_ceiling) $(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
 		--no-default-features --features $(ARM_KERNEL_FEATURES)
 
 # The same kernel as an arm64 Image, for loaders that hand over a device tree.
@@ -1517,10 +1518,10 @@ nonos-mk-ntp-test: $(proof-io_ARTIFACTS) $(driver-virtio-net_ARTIFACTS) \
 		$(net-dhcp_ARTIFACTS) $(net-ntp_ARTIFACTS) \
 		nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@echo "Building kernel (nonos-ntp-smoketest)..."
-	@$(call nonos_with_ceiling,nonos-ntp-smoketest) \
-	NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+	@$(call nonos_make_ceiling,nonos-ntp-smoketest)
+	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(CARGO) build $(KERNEL_BUILD_FLAGS) \
+		$(nonos_with_ceiling) $(CARGO) build $(KERNEL_BUILD_FLAGS) \
 		--no-default-features --features nonos-ntp-smoketest
 
 nonos-mk-image-viewer-test: $(proof-io_ARTIFACTS) \
@@ -1667,11 +1668,11 @@ nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@$(MAKE) NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_ENROLLED_CAPSULES="$(DESKTOP_BASE_SLUGS)" nonos-mk-arm-gui-capsules
 	@echo "Building kernel (aarch64, microkernel-desktop-base)..."
-	@$(call nonos_with_ceiling,microkernel-desktop-base$(_boot_comma)nonos-arch-preview) \
-	NONOS_USER_TARGET=aarch64-nonos-user \
+	@$(call nonos_make_ceiling,microkernel-desktop-base$(_boot_comma)nonos-arch-preview)
+	@NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
+		$(nonos_with_ceiling) $(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
 		--no-default-features \
 		--features microkernel-desktop-base$(_boot_comma)nonos-arch-preview
 
@@ -1719,9 +1720,9 @@ nonos-mk-terminal-only-prod: $(proof-io_ARTIFACTS) $(ramfs_ARTIFACTS) $(keyring_
 		$(compositor_ARTIFACTS) $(wm_ARTIFACTS) $(toolkit_ARTIFACTS) \
 		$(terminal_ARTIFACTS) nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@echo "Building kernel (microkernel-terminal-only)..."
-	@$(call nonos_with_ceiling,microkernel-terminal-only) \
-	RUSTUP_TOOLCHAIN=$(TOOLCHAIN) NONOS_SIGNING_KEY=$(NONOS_SIGNING_KEY) \
-		$(CARGO) build --release --target $(TARGET_TRIPLE) -Zbuild-std=core,alloc \
+	@$(call nonos_make_ceiling,microkernel-terminal-only)
+	@RUSTUP_TOOLCHAIN=$(TOOLCHAIN) NONOS_SIGNING_KEY=$(NONOS_SIGNING_KEY) \
+		$(nonos_with_ceiling) $(CARGO) build --release --target $(TARGET_TRIPLE) -Zbuild-std=core,alloc \
 		-Zbuild-std-features=compiler-builtins-mem \
 		--no-default-features --features microkernel-terminal-only
 

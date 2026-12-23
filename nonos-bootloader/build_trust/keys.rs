@@ -33,7 +33,6 @@ fn generate_keys() {
     let mut file = fs::File::create(&dest_path).expect("Cannot create keys_generated.rs");
 
     write_key_bytes(&mut file, "pub const NONOS_PUBLIC_KEY: [u8; 32]", &public_key);
-    writeln!(file, "#[allow(dead_code)]").unwrap();
     write_key_bytes(&mut file, "pub const NONOS_MLDSA65_PUBLIC_KEY: [u8; 1952]", &mldsa65_key);
     write_key_bytes(&mut file, "pub const NONOS_KEY_ID: [u8; 32]", &key_id);
 
@@ -42,7 +41,6 @@ fn generate_keys() {
     }
     let published = fs::read(PUBLISHED_ED25519).ok().zip(fs::read(PUBLISHED_MLDSA65).ok());
     let release = is_release_key(&public_key, &mldsa65_key, published);
-    writeln!(file, "#[allow(dead_code)]").unwrap();
     writeln!(file, "pub const KERNEL_KEY_IS_RELEASE: Option<bool> = {release:?};").unwrap();
 
     writeln!(file, "pub const KEY_FINGERPRINT: &str = \"{}\";", fingerprint).unwrap();

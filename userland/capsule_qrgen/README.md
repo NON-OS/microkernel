@@ -57,7 +57,7 @@ writes nothing, and holds no FileSystem, Network or Debug bit.
 ## Build and test
 
 - `make nonos-mk-qrgen` builds the ELF (the include is in `mk/20-build.mk`,
-  [`mk/20-build.mk:756`](../../mk/20-build.mk#L756 "capsule_qrgen")); `make nonos-mk-qrgen-sign` produces the certificate, manifest and
+  [`mk/20-build.mk:760`](../../mk/20-build.mk#L760 "capsule_qrgen")); `make nonos-mk-qrgen-sign` produces the certificate, manifest and
   trailer.
 
 No proof crate or host test covers this capsule.

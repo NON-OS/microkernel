@@ -19,9 +19,8 @@
 
 #[path = "../../src/handoff/exit/lent_memory.rs"]
 mod lent_memory;
-#[allow(dead_code)]
 #[path = "../../src/hardware/acpi/mcfg.rs"]
-mod mcfg;
+pub mod mcfg;
 
 /// What mcfg.rs reads the tables of a real machine with.
 mod find {

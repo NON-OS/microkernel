@@ -19,12 +19,10 @@
 
 #[path = "../../src/boot/crypto/rollback/held.rs"]
 mod held;
-#[allow(dead_code)]
 #[path = "../../../src/boot/handoff/types/rollback.rs"]
-mod rollback;
-#[allow(dead_code)]
+pub mod rollback;
 #[path = "../../../src/boot/handoff/types/rollback_rule.rs"]
-mod rollback_rule;
+pub mod rollback_rule;
 
 use crate::handoff::types::rollback::{rollback_module, HeldTo, RollbackRecord};
 use crate::security::anti_rollback::floor_rule;

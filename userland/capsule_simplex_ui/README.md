@@ -104,8 +104,8 @@ database are those of the core, in the home of the core.
 ## Wiring
 
 `Capsule.mk` declares `simplex-ui`; `mk/20-build.mk` includes it
-([`mk/20-build.mk:763`](../../mk/20-build.mk#L763 "capsule_simplex_ui")), `microkernel-desktop-offline` turns on `nonos-capsule-simplex-ui`
-([`Cargo.toml:1210`](../../Cargo.toml#L1210 "nonos-capsule-simplex-ui")), and the kernel mirror in `src/userspace/capsule_simplex_ui` starts one
+([`mk/20-build.mk:767`](../../mk/20-build.mk#L767 "capsule_simplex_ui")), `microkernel-desktop-offline` turns on `nonos-capsule-simplex-ui`
+([`Cargo.toml:279`](../../Cargo.toml#L279 "nonos-capsule-simplex-ui")), and the kernel mirror in `src/userspace/capsule_simplex_ui` starts one
 window when a person opens SimpleX, never at boot
 ([`src/userspace/capsule_simplex_ui/instance.rs:17-22`](../../src/userspace/capsule_simplex_ui/instance.rs#L17-L22 "never at boot")). The publisher keys, the signed certificate,
 manifest and trailer and their key manifest entries are in `nonos-data/trust/`

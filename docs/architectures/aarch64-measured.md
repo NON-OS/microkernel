@@ -8,7 +8,7 @@ holds the port itself.
 
 The `esp-capsules` cell, built and booted from the repository root with
 throwaway keys (`nonos-ci/setup-signing-key.sh`, then
-`nonos-ci/scratch-trust-bootstrap.sh`), with the capsule list in `ARM_CAPSULES` ([`mk/20-build.mk:1257`](../../mk/20-build.mk#L1257 "ARM_CAPSULES")) and the cell in [check_aarch64_boot.py](../../scripts/check_aarch64_boot.py#L61 "esp-capsules"):
+`nonos-ci/scratch-trust-bootstrap.sh`), with the capsule list in `ARM_CAPSULES` ([`mk/20-build.mk:1258`](../../mk/20-build.mk#L1258 "ARM_CAPSULES")) and the cell in [check_aarch64_boot.py](../../scripts/check_aarch64_boot.py#L61 "esp-capsules"):
 
 ```
 make nonos-mk-arm-esp SIGNING_KEY=.keys/signing_key_v1.bin \
