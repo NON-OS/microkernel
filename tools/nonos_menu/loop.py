@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 
-from . import record, runs
+from . import acts, record, runs
 from .builder import LOG, Builder, environment
 from .canvas import Canvas
 from .facts.steps import Steps
@@ -82,9 +82,13 @@ def loop(app, terminal, ascii_only=False):
             if key is None:
                 continue
             if key == "ctrl-c" and not app.asking:
-                if not running:
+                if running:
+                    key = "esc"
+                elif not app.unsaved or app.stage == "start":
                     raise KeyboardInterrupt
-                key = "esc"
+                else:
+                    acts.quit_or_ask(app)
+                    continue
             if key == "ctrl-z":
                 terminal.suspend()
             elif key == "ctrl-l":

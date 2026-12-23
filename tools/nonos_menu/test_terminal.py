@@ -315,6 +315,17 @@ class Menu(unittest.TestCase):
         self.assertEqual(os.listdir(self.dir), ["make"])
         self.assertIn("\x1b[?2004l", self.out)
 
+    def test_ctrl_c_asks_before_a_change_is_lost(self):
+        self.begin()
+        self.send(b"\r")
+        self.see("18 of 21 on")
+        self.send(b"\x1bOB\x1bOB\x1bOB ")
+        self.see("19 of 21 on")
+        self.send(b"\x03")
+        self.see("Save your choice?")
+        self.send(b"n")
+        self.left(0)
+
     def test_a_signal_or_a_broken_page_gives_the_terminal_back(self):
         for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             with self.subTest(number):

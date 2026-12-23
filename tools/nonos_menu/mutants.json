@@ -355,5 +355,12 @@
   "old": "\\x1b[?1006h\\x1b[?2004h",
   "new": "\\x1b[?1006h",
   "by": "test_terminal"
+ },
+ {
+  "name": "ctrl-c-drops-a-change",
+  "file": "tools/nonos_menu/loop.py",
+  "old": "elif not app.unsaved or app.stage == \"start\":",
+  "new": "elif True:",
+  "by": "test_terminal"
  }
 ]
