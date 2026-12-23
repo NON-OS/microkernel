@@ -18,10 +18,12 @@
 //! pages): where one may stand, how its target is read, and how it is made
 //! and read under that root.
 
+pub mod budget;
 mod fold;
 mod make;
 pub mod place;
 mod stamp;
+pub mod sweep;
 
 pub use fold::fold_within;
 pub use place::hidden_trees;

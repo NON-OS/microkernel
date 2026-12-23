@@ -42,8 +42,8 @@ weighed again when that table lands.
 
 - **Its maker ends.** The reaper drops every link of an ended maker,
   stamped or not, within `REAP_GAP_MS` as today
-  ([`reap.rs:40`](../userland/capsule_vfs/src/server/reap.rs#L40 "drop_links_of_ended"),
-  [`reap.rs:28`](../userland/capsule_vfs/src/server/reap.rs#L28 "REAP_GAP_MS")).
+  ([`reap.rs:38`](../userland/capsule_vfs/src/server/reap.rs#L38 "drop_links_of_ended"),
+  [`sweep.rs:28`](../userland/capsule_vfs/src/store/fdtable/rooted/sweep.rs#L28 "REAP_GAP_MS")).
   **Cost:** a link made by a short-lived process goes with it, even for a
   process that shares its root; a tool makes its links in its own process.
   Until the reap, a pid given to another process gains nothing: a stamped

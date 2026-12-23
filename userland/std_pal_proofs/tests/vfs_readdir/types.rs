@@ -49,6 +49,7 @@ impl Absent {
 pub struct Store {
     pub files: Vec<File>,
     pub(super) links: super::links::Links,
+    pub(super) link_swept: Option<i64>,
     pub pkg: Absent,
     pub bundles: Absent,
 }

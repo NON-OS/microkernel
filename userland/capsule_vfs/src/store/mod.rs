@@ -20,4 +20,4 @@ pub(crate) mod owned;
 pub(crate) mod toolchains;
 
 pub(crate) use fdtable::budget_size;
-pub use fdtable::{CallerRoot, Lock, OpenMode, SeekWhence, Store, StoreError};
+pub use fdtable::{CallerRoot, Lock, OpenMode, SeekWhence, Store, StoreError, REAP_GAP_MS};
