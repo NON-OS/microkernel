@@ -22,7 +22,7 @@ mod capsule;
 mod region;
 mod tags;
 
-pub use audit::{AuditEntry, ProofStats};
-pub use capsule::{CapsuleInfo, CapsulePermissions, CryptographicCapsule};
+pub use audit::AuditEntry;
+pub use capsule::{CapsulePermissions, CryptographicCapsule};
 pub use region::{MemoryProof, MemoryRegion};
 pub use tags::{AuditOperation, AuditResult, CapTag};

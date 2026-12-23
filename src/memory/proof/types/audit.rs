@@ -14,17 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `ProofStats` (capsule, proof and audit entry counts) and `AuditEntry`,
-//! one logged capsule operation with its result and time.
+//! `AuditEntry`, one logged capsule operation with its result and time.
 
 use super::tags::{AuditOperation, AuditResult};
-
-#[derive(Debug)]
-pub struct ProofStats {
-    pub total_capsules: usize,
-    pub total_proofs: usize,
-    pub audit_entries: usize,
-}
 
 #[derive(Debug, Clone)]
 pub struct AuditEntry {

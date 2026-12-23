@@ -19,7 +19,6 @@
 //! the public API.
 
 mod api;
-mod api_info;
 mod audit;
 mod capsule;
 mod hash;
@@ -30,4 +29,3 @@ mod state;
 mod verify;
 
 pub use api::*;
-pub use api_info::*;

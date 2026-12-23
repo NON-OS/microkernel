@@ -15,11 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Capsule types: `CapsulePermissions`, `CryptographicCapsule` (region,
-//! integrity hash, access key, permissions, creation time) and the
-//! `CapsuleInfo` summary.
+//! integrity hash, access key, permissions, creation time).
 
 use super::region::MemoryRegion;
-use super::tags::CapTag;
 
 #[derive(Debug, Clone, Copy)]
 pub struct CapsulePermissions {
@@ -36,15 +34,5 @@ pub struct CryptographicCapsule {
     pub integrity_hash: [u8; 32],
     pub access_key: [u8; 32],
     pub permissions: CapsulePermissions,
-    pub creation_time: u64,
-}
-
-#[derive(Debug)]
-pub struct CapsuleInfo {
-    pub id: u64,
-    pub start: u64,
-    pub end: u64,
-    pub tag: CapTag,
-    pub sealed: bool,
     pub creation_time: u64,
 }
