@@ -44,8 +44,11 @@ The full page, with the codes and the JSON schema, is
 `wasm/` compiles this crate to a WebAssembly module with no imports and no
 bindings. It runs the `cli` of the command line over files the page hands it,
 so for the same arguments and files it prints the same report and exit code.
-`web/` is the page: pick the files, and it shows the verdict, the root, each
-trailer, the v1 JSON and the equivalent command. Nothing leaves the tab.
+`web/` is the page: pick or drop the files, and it shows the verdict, the root,
+each trailer, the v1 JSON and the equivalent command, and saves the report
+byte for byte as the command line prints it. The module runs in a worker, so
+a long STARK check never freezes the tab. Nothing leaves the tab: the page
+loads only its own files, with no inline script or style.
 
 ```sh
 nix build .#proof-verify-web     # the module and the page, ready to serve
