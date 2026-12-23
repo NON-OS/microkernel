@@ -56,6 +56,17 @@ pub fn not_built_here(language: Language) -> String {
     alloc::format!("a {} app is not built on this machine yet; a rust one is", language.word())
 }
 
+/// The line the run says when the packages drive is not attached, so
+/// `tool` is not in TOOLCHAIN_BIN: what is missing, and how to add it. It
+/// holds no quote, so the shell takes it whole between single quotes.
+pub fn no_toolchain(tool: &str) -> String {
+    alloc::format!(
+        "build: {tool} is not here: the Rust toolchain comes on a packages drive at /pkg, \
+         and none is attached. Make one with tools/nonos-dev-image --rust-drive and boot \
+         with it as the package drive (docs/using/build-an-app.md)"
+    )
+}
+
 /// The shell the run executes for `language`, building the program `name`;
 /// None for a language whose build makes no NONOS program here yet, or a
 /// name that is not the manifest lower-case letters, digits and `-`.
@@ -71,8 +82,11 @@ pub fn script(language: Language, name: &str) -> Option<String> {
     for (k, v) in &recipe.env {
         env.push_str(&alloc::format!(" {k}={v}"));
     }
+    let tool = recipe.argv.first().map_or("cargo", String::as_str);
+    let missing = no_toolchain(tool);
     Some(alloc::format!(
-        "set -e; mkdir -p {WORK}; cd {WORK}; tar -xf -; \
+        "set -e; [ -x {TOOLCHAIN_BIN}/{tool} ] || {{ echo '{missing}' 1>&2; exit 127; }}; \
+         mkdir -p {WORK}; cd {WORK}; tar -xf -; \
          export PATH={TOOLCHAIN_BIN}:$PATH LD_LIBRARY_PATH=/pkg/lib CARGO_HOME=/tmp/cargo{env}; \
          {} 1>&2; cat {built}",
         recipe.argv.join(" ")

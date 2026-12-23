@@ -49,7 +49,8 @@ mod words;
 
 pub use ask::{ask, NotAsked};
 pub use build::{
-    built_here, is_source, not_built_here, script, SOURCES_MAX, TARGET, TOOLCHAIN_BIN, WORK,
+    built_here, is_source, no_toolchain, not_built_here, script, SOURCES_MAX, TARGET,
+    TOOLCHAIN_BIN, WORK,
 };
 pub use check::{check_build, manifest_line, misnamed, too_large, Checked};
 pub use kept::{judge, NotKept, NO_LOCAL_SIGN};
