@@ -46,6 +46,12 @@ pub(super) fn note_chosen(console: &[bool], index: usize) {
     CONSOLE_MASK.store(mask, Ordering::SeqCst);
 }
 
+/// The handle the display came up on, by its place in the buffer of the
+/// firmware.
+pub(super) fn chosen() -> usize {
+    CHOSEN.load(Ordering::Relaxed)
+}
+
 /// One line naming the GOP latched, so a photo of a two-GPU laptop's log
 /// says which one the splash and the kernel scan out through.
 pub fn report_gop_handle() {
