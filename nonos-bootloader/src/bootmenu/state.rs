@@ -22,7 +22,7 @@ use crate::security::SecurityContext;
 /// What changed since the last frame. The display writes only the pixels that
 /// differ; the lines are not written again for a tick of the countdown.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Dirty {
+pub enum Dirty {
     Menu,
     Timer,
 }

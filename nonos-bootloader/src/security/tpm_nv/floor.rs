@@ -22,8 +22,8 @@ use super::pair::{Pair, BOOT, DRIVE_MODELS, DRIVE_PACKAGES};
 use super::pair_read::{pair_read_with, PairRead};
 use super::pcr4::pcr4_with;
 use crate::log::logger::log_info;
-use crate::security::{audit, AuditEvent};
 use crate::security::tpm_extend::{submit_tpm_command, tpm_present};
+use crate::security::{audit, AuditEvent};
 use uefi::table::boot::BootServices;
 
 /// The base of the protected pair is gone while its counter has been written: it
@@ -89,7 +89,9 @@ fn say_drive(role: &str, pair: Pair, read: PairRead) {
             pair.counter,
             if set { ", base set" } else { "" }
         ),
-        PairRead::BaseDeleted => alloc::format!("{role} drive floor: base at {:#x} deleted", pair.base),
+        PairRead::BaseDeleted => {
+            alloc::format!("{role} drive floor: base at {:#x} deleted", pair.base)
+        }
         PairRead::Unreadable => alloc::format!("{role} drive floor unreadable; kept at 0"),
     };
     log_info("drive-floor", &line);
