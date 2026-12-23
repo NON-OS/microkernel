@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::mk_time_millis;
+use nonos_shell::glob::glob_line;
 
 use super::assignments::{self, Lead};
 use super::print_started::print_started;
@@ -46,7 +47,16 @@ pub(super) fn run_line(state: &mut State, line: &[u8]) -> command::Outcome {
         let aliased = command::alias_expand(rest, &state.aliases);
         let expanded = command::expand(&aliased, &state.vars, prev_status);
         state.last_status = 0;
-        let argv = command::parse(&expanded);
+        let globbed = glob_line(&expanded, &mut |dir| command::builtin::fs::glob_dir(state, dir));
+        let globbed = match globbed {
+            Ok(line) => line,
+            Err(why) => {
+                state.scrollback.push_error(why);
+                (state.last_status, prev_status) = (1, 1);
+                continue;
+            }
+        };
+        let argv = command::parse(&globbed);
         if argv.cut {
             state.scrollback.push_error(command::parse::TOO_MANY);
             (state.last_status, prev_status) = (1, 1);

@@ -26,6 +26,7 @@ mod cp;
 mod filter_file;
 mod find;
 mod glob;
+mod glob_dir;
 mod grep;
 mod grep_match;
 mod grep_paint;
@@ -56,8 +57,8 @@ pub mod tree_render;
 mod wc;
 
 pub use self::{
-    cat::cat, cd::cd, cp::cp, filter_file::filter_file, find::find, grep::grep, head::head, ls::ls,
-    mkdir::mkdir, mv::mv, pwd::pwd, rm::rm, rmdir::rmdir, stat::stat, tail::tail, touch::touch,
-    tree::tree, wc::wc,
+    cat::cat, cd::cd, cp::cp, filter_file::filter_file, find::find, glob_dir::glob_dir, grep::grep,
+    head::head, ls::ls, mkdir::mkdir, mv::mv, pwd::pwd, rm::rm, rmdir::rmdir, stat::stat,
+    tail::tail, touch::touch, tree::tree, wc::wc,
 };
 pub(super) use caller::{abspath, pid};

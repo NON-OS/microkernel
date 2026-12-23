@@ -24,6 +24,8 @@ pub mod suggest;
 pub mod open_name;
 
 #[cfg(test)]
+mod glob_tests;
+#[cfg(test)]
 mod install_env_tests;
 #[cfg(test)]
 mod open_name_tests;

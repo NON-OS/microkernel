@@ -20,6 +20,7 @@ builtins tied to the terminal `State` and the GUI stay in
 | `parse` | Tokenize a line into words, quote-aware. `parse::parse`, `parse::Argv`. |
 | `flags` | Short/long flag tables (`-n`, clustered, `--`). `flags::{parse, parse_usize, Spec, Parsed}`. |
 | `expand` | `$NAME` / `$?` substitution over a caller-supplied var set + status. `expand::expand(line, vars, last_status)`. |
+| `glob` | Pathname expansion of unquoted `*`, `?` and `[...]` words over a caller-supplied directory lister, bounded in entries and names. `glob::glob_line(line, list)`. |
 | `alias_expand` | Alias substitution over a caller-supplied alias set. `alias_expand::alias_expand(stmt, aliases)`. |
 | `statements` | Split a line on `;`, `&&`, `||`, `&`, quote-aware. `statements::{split_program, Conn, Stmt}`. |
 | `redirect` | The redirect plan (`<`, `>`, `>>`, `2>&1`). `redirect::{plan, is_operator, Sink, Source, Plan}`. |

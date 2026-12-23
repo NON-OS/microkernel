@@ -66,6 +66,10 @@ pub mod flags;
 /// `$NAME` and `$?` substitution over a caller-supplied variable set and status.
 pub mod expand;
 
+/// Pathname expansion of the unquoted words of a line (`*`, `?`, `[...]`),
+/// against the directory listings a caller supplies.
+pub mod glob;
+
 /// Alias substitution over a caller-supplied alias set.
 pub mod alias_expand;
 
