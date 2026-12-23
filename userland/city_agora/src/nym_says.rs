@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 //! What the reply codes of net.nym mean, in words the Agora panel shows. The codes
 //! are net.nym (capsule_net_nym/src/protocol/errno.rs). "Refused" is
 //! said only where net.nym says no: a mixnet not reached yet, a directory
@@ -38,20 +39,20 @@ pub const E_BUSY: u16 = 24;
 /// whoever reads a reply handles them before asking.
 pub fn says(code: u16) -> &'static str {
     match code {
-        1..=4 => "net.nym could not read the city's request",
-        E_NO_TCP => "net.nym has no network to reach the mixnet",
-        E_NO_GATEWAY => "net.nym has not reached a mixnet gateway yet",
-        E_TABLE_FULL => "net.nym has no session free",
-        E_NO_SESSION => "net.nym no longer knows this city's session",
-        E_CRYPTO => "net.nym could not seal or open a packet",
-        E_NO_TOPOLOGY => "net.nym has no mixnet directory yet",
-        E_NO_CREDENTIAL => "net.nym holds no gateway credential",
-        E_NO_ROUTE => "net.nym has no route to that city",
-        E_CREDENTIAL_EXPIRED => "net.nym's gateway credential expired",
-        E_GATEWAY_PROTO => "a mixnet gateway answered net.nym wrongly",
-        16..=22 => "net.nym's mixnet directory could not be trusted or read",
-        E_PERM => "net.nym refused: the city is not let use it",
-        E_BUSY => "another app holds the mixnet line",
-        _ => "net.nym failed for a reason this city does not know",
+        1..=4 => "the mixnet service could not read the City's request",
+        E_NO_TCP => "there is no network yet to reach the mixnet",
+        E_NO_GATEWAY => "no mixnet gateway has been reached yet",
+        E_TABLE_FULL => "the mixnet has no room for another session",
+        E_NO_SESSION => "the mixnet lost this City's session",
+        E_CRYPTO => "a message could not be sealed or opened",
+        E_NO_TOPOLOGY => "the list of mixnet nodes has not come yet",
+        E_NO_CREDENTIAL => "no mixnet gateway has let this machine in",
+        E_NO_ROUTE => "there is no way through the mixnet to that City",
+        E_CREDENTIAL_EXPIRED => "the mixnet gateway's entry ran out",
+        E_GATEWAY_PROTO => "a mixnet gateway answered wrongly",
+        16..=22 => "the list of mixnet nodes could not be read or trusted",
+        E_PERM => "the mixnet refused: the City is not allowed to use it",
+        E_BUSY => "another app is using the mixnet",
+        _ => "the mixnet failed for a reason the City does not know",
     }
 }

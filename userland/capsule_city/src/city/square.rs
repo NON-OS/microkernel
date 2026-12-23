@@ -82,7 +82,7 @@ fn paste(app: &mut CityApp, t: u64) {
         return;
     };
     let Ok(text) = core::str::from_utf8(&buf[..n]) else {
-        app.square.status = "the clipboard holds text that is not UTF-8";
+        app.square.status = "the clipboard's text could not be read";
         return;
     };
     match Address::from_hex(text) {

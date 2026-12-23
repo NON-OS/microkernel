@@ -40,9 +40,9 @@ impl Fault {
     pub fn what(self) -> &'static str {
         match self {
             Fault::Write(_) => "The log refused a record",
-            Fault::Fold(_) => "The tape could not fold the log",
+            Fault::Fold(_) => "The log could not be played back",
             Fault::Look(_) => "Looking at the machine failed",
-            Fault::Fork(_) => "Forking the tape failed",
+            Fault::Fork(_) => "Forking the recording failed",
             Fault::Save(_) => "Saving the log failed",
             Fault::Recordings(_) => "Opening the recordings failed",
             Fault::Unread(_) => "The kernel said something the city could not read",
