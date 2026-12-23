@@ -108,8 +108,19 @@ def smp.types.CpuState.Insts.CoreCmpEq : core.cmp.Eq smp.types.CpuState := {
     smp.types.CpuState.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
+/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuState}::never_answers]:
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 39:4-41:5 -/
+def smp.types.CpuState.never_answers
+  (self : smp.types.CpuState) : Result Bool := do
+  match self with
+  | smp.types.CpuState.Offline => ok true
+  | smp.types.CpuState.Starting => ok false
+  | smp.types.CpuState.Online => ok false
+  | smp.types.CpuState.GoingOffline => ok false
+  | smp.types.CpuState.Halted => ok true
+
 /-- [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}::from]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 34:4-43:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 45:4-54:5
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreConvertFromU8.from
   (v : Std.U8) : Result smp.types.CpuState := do
@@ -122,7 +133,7 @@ def smp.types.CpuState.Insts.CoreConvertFromU8.from
   | _ => ok smp.types.CpuState.Offline
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 33:0-44:1 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 44:0-55:1 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreConvertFromU8 : core.convert.From
   smp.types.CpuState Std.U8 := {

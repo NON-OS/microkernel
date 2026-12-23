@@ -36,7 +36,7 @@ def memory.iommu.no_iommu_refusal.AGENTPROOF : Str :=
     "AgentProof needs an IOMMU to confine device DMA; this machine has none"
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::CONSENT]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 28:0-29:100 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 28:0-29:87 -/
 @[global_simps, irreducible]
 def memory.iommu.no_iommu_refusal.CONSENT : Str :=
   toStr
