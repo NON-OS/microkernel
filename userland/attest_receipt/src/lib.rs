@@ -40,6 +40,7 @@ mod entries;
 #[path = "../../capsule_about/src/about/data/proofs/firmware.rs"]
 pub mod firmware;
 mod hexcode;
+pub mod listing;
 mod render;
 mod root;
 mod summary;

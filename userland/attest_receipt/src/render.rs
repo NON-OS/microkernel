@@ -22,8 +22,9 @@
 
 use crate::decode::{capability_names, reaches_network};
 use crate::entries::Entry;
-use crate::firmware::{firmware, programs, FIRMWARE_LABEL, FIRMWARE_WHEN};
+use crate::firmware::FIRMWARE_LABEL;
 use crate::hexcode::hex;
+use crate::listing::{firmware, programs, FIRMWARE_WHEN};
 use crate::summary::summary;
 
 /// Enough to compare against a published build by eye, not enough to mistake
