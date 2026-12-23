@@ -107,18 +107,15 @@ impl MerkleTree {
 
     /// Build the tree above a power-of-two leaf-digest level. Shared by both
     /// commit paths so node hashing has a single implementation.
-    fn build(mut level: Vec<[u8; 32]>) -> MerkleTree {
-        let mut layers = Vec::new();
-        layers.push(level.clone());
-        while level.len() > 1 {
-            let mut next = Vec::with_capacity(level.len() / 2);
-            let mut i = 0;
-            while i + 1 < level.len() {
-                next.push(hash_node(&level[i], &level[i + 1]));
-                i += 2;
-            }
-            level = next;
-            layers.push(level.clone());
+    /// Each level is an indexed map over node pairs, across cores under
+    /// `parallel` and in order either way, so the tree is the same.
+    fn build(level: Vec<[u8; 32]>) -> MerkleTree {
+        let mut layers = alloc::vec![level];
+        while let Some(prev) = layers.last().filter(|l| l.len() > 1) {
+            let next = crate::par::map_index(prev.len() / 2, |i| {
+                hash_node(&prev[2 * i], &prev[2 * i + 1])
+            });
+            layers.push(next);
         }
 
         let root = layers.last().and_then(|top| top.first()).copied().unwrap_or([0u8; 32]);

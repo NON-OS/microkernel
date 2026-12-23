@@ -37,6 +37,19 @@ pub fn fri_prove_ext(
     n_queries: usize,
     grind_bits: u32,
 ) -> FriProofExt {
+    fri_prove_ext_tree(codeword, shift, log_blowup, n_queries, grind_bits).0
+}
+
+/// As `fri_prove_ext`, also handing back the tree of the first layer, which is
+/// `MerkleTree::commit_ext(codeword)`, so a prover opening the codeword itself
+/// does not build the same tree twice.
+pub fn fri_prove_ext_tree(
+    codeword: &[Fp2],
+    shift: Fp,
+    log_blowup: u32,
+    n_queries: usize,
+    grind_bits: u32,
+) -> (FriProofExt, MerkleTree) {
     let n = codeword.len();
     let log_n = n.trailing_zeros();
     let n_folds = (log_n - log_blowup) as usize;
@@ -93,5 +106,6 @@ pub fn fri_prove_ext(
         queries.push(QueryProofExt { layers: opened });
     }
 
-    FriProofExt { roots, final_layer, queries, pow_nonce }
+    let first = trees.into_iter().next().unwrap_or_else(|| MerkleTree::commit_ext(codeword));
+    (FriProofExt { roots, final_layer, queries, pow_nonce }, first)
 }
