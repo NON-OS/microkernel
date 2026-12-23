@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI 1.0 Root System Description Pointer and where firmware may put
+//! it: the EBDA pointer and the BIOS ROM range searched on 16-byte steps.
+
 pub const RSDP_SIGNATURE: [u8; 8] = *b"RSD PTR ";
 pub const RSDP_ALIGNMENT: usize = 16;
 pub const EBDA_PTR_ADDR: usize = 0x040E;
