@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The page-info API over `PAGE_INFO_MANAGER`: init, add and remove pages,
-//! lookup, flag updates, reference counts, and statistics queries.
+//! lookup, flag updates, reference counts, and the page count.
 
 use super::super::error::PageInfoResult;
-use super::super::types::{PageFlags, PageInfo, PageStatsSnapshot};
+use super::super::types::{PageFlags, PageInfo};
 use super::state::{PAGE_INFO_MANAGER, PAGE_STATS};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use core::sync::atomic::Ordering;
@@ -47,26 +47,6 @@ pub fn increment_ref_count(pa: PhysAddr) -> PageInfoResult<u32> {
 }
 pub fn decrement_ref_count(pa: PhysAddr) -> PageInfoResult<u32> {
     PAGE_INFO_MANAGER.lock().decrement_ref_count(pa)
-}
-
-pub fn get_page_stats() -> (usize, usize, usize, usize, u64) {
-    (
-        PAGE_STATS.total_pages.load(Ordering::Relaxed),
-        PAGE_STATS.mapped_pages.load(Ordering::Relaxed),
-        PAGE_STATS.dirty_pages.load(Ordering::Relaxed),
-        PAGE_STATS.locked_pages.load(Ordering::Relaxed),
-        PAGE_STATS.page_accesses.load(Ordering::Relaxed),
-    )
-}
-
-pub fn get_stats_snapshot() -> PageStatsSnapshot {
-    PageStatsSnapshot {
-        total_pages: PAGE_STATS.total_pages.load(Ordering::Relaxed),
-        mapped_pages: PAGE_STATS.mapped_pages.load(Ordering::Relaxed),
-        dirty_pages: PAGE_STATS.dirty_pages.load(Ordering::Relaxed),
-        locked_pages: PAGE_STATS.locked_pages.load(Ordering::Relaxed),
-        page_accesses: PAGE_STATS.page_accesses.load(Ordering::Relaxed),
-    }
 }
 
 pub fn page_count() -> usize {

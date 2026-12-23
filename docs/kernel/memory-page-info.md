@@ -33,7 +33,7 @@ The manager keys records by frame number, the physical address divided by the pa
 | `update_page_flags` | Replaces the flags, keeps the dirty and locked counts in step and records an access ([`src/memory/page_info/manager/update.rs:29-55`](../../src/memory/page_info/manager/update.rs#L29-L55 "update_flags")) |
 | `increment_ref_count` | Raises the count, saturating at `u32::MAX` ([`src/memory/page_info/manager/update.rs:57-66`](../../src/memory/page_info/manager/update.rs#L57-L66 "increment_ref_count")) |
 | `decrement_ref_count` | Lowers the count through `dec_checked`; `RefCountUnderflow` at zero ([`src/memory/page_info/manager/update.rs:68-82`](../../src/memory/page_info/manager/update.rs#L68-L82 "decrement_ref_count")) |
-| `get_page_stats`, `get_stats_snapshot`, `page_count` | Read the `PageStats` counters ([`src/memory/page_info/manager/api.rs:52-74`](../../src/memory/page_info/manager/api.rs#L52-L74 "get_page_stats")) |
+| `page_count` | Reads the `PageStats` count of tracked pages ([`src/memory/page_info/manager/api.rs:52-54`](../../src/memory/page_info/manager/api.rs#L52-L54 "page_count")) |
 
 The decrement rule is factored out so it holds no page table ([`src/memory/page_info/manager/refcount.rs:17-21`](../../src/memory/page_info/manager/refcount.rs#L17-L21 "decrement_ref_count")). The Lean model `Nonos.Refcount` states the same rule for its own count: a decrement of zero stays zero ([`verification/lean/Nonos/Refcount.lean:46`](../../verification/lean/Nonos/Refcount.lean#L46 "dec_zero_stays_zero")).
 
