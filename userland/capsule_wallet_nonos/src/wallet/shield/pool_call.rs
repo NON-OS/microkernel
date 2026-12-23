@@ -27,7 +27,7 @@ use super::pool_check::{approve_ok, pay_ok, NOT_THE_DEPOSIT};
 use super::pool_plan::{piece_into, NO_PLAN};
 use super::pool_spend_check::{spend_ok, Asked, NOT_THE_SPEND};
 use crate::wallet::act::Purpose;
-use crate::wallet::send::{Plan, ASSET_ETH, ASSET_NOX};
+use crate::wallet::send::{Plan, ASSET_ETH, ASSET_NOX, ASSET_USDC};
 use crate::wallet::state::shield_ui::Kind;
 use crate::wallet::state::State;
 
@@ -39,6 +39,13 @@ pub fn contract(asset: u8) -> [u8; 20] {
         ASSET_NOX => chain.nox,
         _ => chain.usdc,
     }
+}
+
+/// The asset the flow under way was asked for: the form's own pick can
+/// change while the proof is made.
+pub fn flow_asset(state: &State) -> u8 {
+    let all = [ASSET_ETH, ASSET_NOX, ASSET_USDC].map(|a| (a, contract(a)));
+    super::pool_facts::asset_of(&state.shield_ui.flow.asset, &all).unwrap_or(state.shield_ui.asset)
 }
 
 /* The data of call `at`, read from the service in pieces. */
@@ -81,7 +88,7 @@ pub(super) fn plan(state: &State) -> Result<Plan, &'static str> {
     let data = data(flow.at, head.len)?;
     asked(state, &pool.address, &data)?;
     let paid = matches!(flow.kind, Kind::Deposit | Kind::Withdraw);
-    let (asset, amount) = (state.shield_ui.asset, if paid { flow.base } else { 0 });
+    let (asset, amount) = (flow_asset(state), if paid { flow.base } else { 0 });
     let (purpose, to, value) = (Purpose::Shield, head.to, head.wei);
     Ok(Plan { purpose, asset, recipient: to, amount, to, value, data, chain_id: chain.id })
 }

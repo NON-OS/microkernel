@@ -70,7 +70,9 @@ pub fn spend(state: &mut State) {
         Err(why) => return state.shield_ui.failure = Some(String::from(why)),
     };
     let (kind, word) = if withdraw { (Kind::Withdraw, "withdraw") } else { (Kind::Send, "send") };
-    state.shield_ui.flow = PoolFlow { kind, asset, units, base, receiver, ..Default::default() };
+    let flow =
+        PoolFlow { kind, asset, units, base, receiver, to: to.clone(), ..Default::default() };
+    state.shield_ui.flow = flow;
     let (asset, units, own) = (hex(&asset), format!("{units}"), hex(&state.acct.address));
     super::job::start(state, OP_POOL_SPEND, &[word, &asset, &units, &to, &own]);
 }

@@ -20,9 +20,13 @@ use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::consts::ticker;
 use crate::wallet::etna::parts::fact::fact;
 use crate::wallet::screen::receive_address::checksummed_text;
-use crate::wallet::send::{fee_text, Draft};
+use crate::wallet::send::exact::exact_text;
+use crate::wallet::send::{decimals, fee_text, Draft};
+use crate::wallet::shield::pool_call::flow_asset;
+use crate::wallet::shield::pool_facts::{facts, Asked, Spend};
 use crate::wallet::state::shield_ui::Kind;
 use crate::wallet::state::State;
 
@@ -56,10 +60,34 @@ pub(super) fn review(
     };
     let step = format!("{} of {}, {what}", flow.at + 1, flow.calls.len());
     let mut h = fact(fb, x, y, w, "step", &step);
-    h += fact(fb, x, y + h, w, "to", &checksummed_text(&d.to));
-    if flow.kind == Kind::Withdraw {
-        h += fact(fb, x, y + h, w, "pool pays", &checksummed_text(&flow.receiver));
+    let spend = match flow.kind {
+        Kind::Send => Spend::Pay,
+        Kind::Withdraw => Spend::Withdraw,
+        _ => {
+            h += fact(fb, x, y + h, w, "to", &checksummed_text(&d.to));
+            h += fact(fb, x, y + h, w, "sends", &fee_text(d.value));
+            return h + fact(fb, x, y + h, w, "network fee, at most", &fee_text(d.fee_cap_wei()));
+        }
+    };
+    let asset = flow_asset(state);
+    let amount = format!("{} {}", exact_text(flow.base, decimals(asset)), ticker(asset));
+    let to = match spend {
+        Spend::Pay => flow.to.clone(),
+        Spend::Withdraw => checksummed_text(&flow.receiver),
+    };
+    let (from, contract) = (checksummed_text(&state.acct.address), checksummed_text(&d.to));
+    let asked = Asked {
+        spend,
+        amount: &amount,
+        to: &to,
+        from: &from,
+        contract: &contract,
+        gas: d.gas,
+        value_wei: d.value,
+        fee_cap_wei: d.fee_cap_wei(),
+    };
+    for (label, text) in facts(&asked, |wei| exact_text(wei, 18)) {
+        h += fact(fb, x, y + h, w, label, &text);
     }
-    h += fact(fb, x, y + h, w, "sends", &format!("{} ETH", fee_text(d.value)));
-    h + fact(fb, x, y + h, w, "network fee, at most", &format!("{} ETH", fee_text(d.fee_cap_wei())))
+    h
 }
