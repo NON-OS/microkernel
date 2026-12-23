@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MCFG table and one of its allocations: the ECAM base of a PCI
+//! segment group and the bus range it covers.
+
 use super::sdt::{sdt_entry_count, SdtHeader};
 use core::mem;
 
