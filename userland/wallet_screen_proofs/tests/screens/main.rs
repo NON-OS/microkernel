@@ -30,6 +30,7 @@ mod pool_forms;
 mod private_states;
 mod purchase;
 mod receive_states;
+mod scroll_rules;
 mod send_keys;
 mod send_states;
 mod settings_states;

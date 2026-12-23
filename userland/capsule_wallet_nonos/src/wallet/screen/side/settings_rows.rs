@@ -27,7 +27,7 @@ use crate::wallet::chain;
 use crate::wallet::etna::groups::shortened;
 use crate::wallet::look::ink::{DIM, OFF, ROW_LINE, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, plain, px, right, text};
+use crate::wallet::look::pen::{line, plain, px, right, text, width, wrapped, wrapped_h};
 use crate::wallet::look::shapes::rule;
 use crate::wallet::net::last_read::read_line;
 use crate::wallet::screen::hits::{self, Press};
@@ -62,7 +62,12 @@ pub fn facts(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     for (name, value) in &pairs {
         let top = y + (row_h() - line(Kind::Row)) / 2;
         text(fb, c.x, top, Kind::Row, name, DIM);
-        right(fb, c.x + c.w, top, Kind::Row, value, SOFT);
+        /* A value that does not fit beside its name goes under it. */
+        if width(Kind::Row, name) + px(24) + width(Kind::Row, value) <= c.w {
+            right(fb, c.x + c.w, top, Kind::Row, value, SOFT);
+        } else {
+            y += wrapped(fb, c.x, top + line(Kind::Row), c.w, Kind::Row, value, SOFT);
+        }
         y += row_h();
         rule(fb, c.x, y, c.w, ROW_LINE);
     }
@@ -80,12 +85,14 @@ pub fn rows(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     for (i, name) in ROWS.iter().enumerate() {
         let on = usable[i];
         let top = y + (row_h() - line(Kind::Row)) / 2;
-        text(fb, c.x, top, Kind::Row, name, if on { TEXT } else { OFF });
+        let words = c.w.saturating_sub(px(28));
+        let h = row_h() + wrapped_h(words, Kind::Row, name).saturating_sub(line(Kind::Row));
+        wrapped(fb, c.x, top, words, Kind::Row, name, if on { TEXT } else { OFF });
         right(fb, c.x + c.w, top, Kind::Row, "\u{203a}", if on { DIM } else { OFF });
         if on {
-            hits::put(Press::Row(i as u8), Rect::new(c.x, y, c.w, row_h()));
+            hits::put(Press::Row(i as u8), Rect::new(c.x, y, c.w, h));
         }
-        y += row_h();
+        y += h;
         rule(fb, c.x, y, c.w, ROW_LINE);
     }
     y

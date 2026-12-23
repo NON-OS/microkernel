@@ -35,6 +35,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
         screen::backup::backup(state, fb);
     } else {
         screen_for(state, fb);
+        crate::wallet::look::scroll::finish(fb);
     }
     if !screen::hits::complete() {
         fb.clear(0xff000000);

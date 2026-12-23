@@ -102,6 +102,7 @@ pub fn check_all() {
     crate::notes_states::notes_presses();
     crate::pool_forms::form_presses();
     crate::activity_states::activity_presses();
+    crate::scroll_rules::scroll_all();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));

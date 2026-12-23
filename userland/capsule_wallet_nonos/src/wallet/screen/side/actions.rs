@@ -40,6 +40,7 @@ pub fn actions(
     keys: &[(&str, &str)],
 ) {
     let y = top(c);
+    crate::wallet::look::scroll::close(fb, y.saturating_sub(px(12)));
     let mut x = c.x;
     for (label, style, press) in buttons {
         let r = button(fb, x, y, label, *style);

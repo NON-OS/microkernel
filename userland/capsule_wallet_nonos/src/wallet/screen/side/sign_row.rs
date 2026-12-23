@@ -43,6 +43,7 @@ pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Dra
         Step::Held(k) => Some(k),
         _ => None,
     });
+    crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
     let r = hold_button(fb, c.x, top(c), LABEL, share, on);
     if on {
         hits::put(Press::Footer(0), r);

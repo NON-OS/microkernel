@@ -23,6 +23,7 @@ pub mod face;
 pub mod ink;
 pub mod kind;
 pub mod pen;
+pub mod scroll;
 pub mod shapes;
 pub mod sidebar;
 pub mod sidebar_foot;

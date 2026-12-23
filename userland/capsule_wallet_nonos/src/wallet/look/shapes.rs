@@ -35,21 +35,23 @@ pub enum Style {
 }
 
 pub fn fill(fb: &mut PaintBuffer, r: Rect, ink: u32) {
-    fb.fill_rect(r.x, r.y, r.w, r.h, ink);
+    if let Some(r) = super::scroll::moved(r) {
+        fb.fill_rect(r.x, r.y, r.w, r.h, ink);
+    }
 }
 
 /// A one-pixel (at this scale, a hairline) rule under `y`.
 pub fn rule(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, ink: u32) {
-    fb.fill_rect(x, y, w, scale().hair(), ink);
+    fill(fb, Rect::new(x, y, w, scale().hair()), ink);
 }
 
 /// A frame `t` logical pixels thick around `r`.
 pub fn frame(fb: &mut PaintBuffer, r: Rect, t: u32, ink: u32) {
     let t = px(t).max(scale().hair());
-    fb.fill_rect(r.x, r.y, r.w, t, ink);
-    fb.fill_rect(r.x, r.y + r.h.saturating_sub(t), r.w, t, ink);
-    fb.fill_rect(r.x, r.y, t, r.h, ink);
-    fb.fill_rect(r.x + r.w.saturating_sub(t), r.y, t, r.h, ink);
+    fill(fb, Rect::new(r.x, r.y, r.w, t), ink);
+    fill(fb, Rect::new(r.x, r.y + r.h.saturating_sub(t), r.w, t), ink);
+    fill(fb, Rect::new(r.x, r.y, t, r.h), ink);
+    fill(fb, Rect::new(r.x + r.w.saturating_sub(t), r.y, t, r.h), ink);
 }
 
 /// How wide a button with `label` is.
