@@ -69,7 +69,7 @@ pub fn opening() -> Shows {
     Shows {
         sel: keys::default_index(),
         left: 10,
-        setup: Held { dma_consent: false },
+        setup: Held { dma_consent: false, raised: false },
         detail: false,
     }
 }

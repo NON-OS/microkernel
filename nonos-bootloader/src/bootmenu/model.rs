@@ -24,7 +24,7 @@ use super::state::Frame;
 use crate::display::gop::{get_dimensions, is_initialized};
 use crate::display::tui::model::{Entry, EntryKind, Machine, Menu, Need, Release};
 use crate::display::version::{version, CHANNEL};
-use crate::menu::MenuAction;
+use crate::menu::{MenuAction, SecurityMode};
 use crate::security::SecurityPolicy;
 
 const N: usize = ENTRIES.len();
@@ -34,7 +34,7 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
     let mut lists = [[Need { name: b"", met: false }; 8]; N];
     let mut lens = [0usize; N];
     for (i, e) in ENTRIES.iter().enumerate() {
-        if let Some(p) = policy_of(e.action) {
+        if let Some(p) = policy_of(e.action, f.setup.raised) {
             for (j, &(name, met)) in needs(f.sec, p).as_slice().iter().enumerate() {
                 lists[i][j] = Need { name, met };
                 lens[i] = j + 1;
@@ -53,7 +53,7 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
             about: about(f, e.action).unwrap_or(e.about),
             spec: e.spec,
             kind,
-            policy: policy_of(e.action).map(word),
+            policy: policy_of(e.action, f.setup.raised).map(word),
             needs: &lists[i][..lens[i]],
             danger: e.action == Pick::DeviceMemory,
         }
@@ -91,6 +91,9 @@ fn about(f: &Frame<'_>, action: Pick) -> Option<&'static [u8]> {
     match action {
         Pick::DeviceMemory if f.unkept => {
             Some(b"The change was not kept. It holds for this start only.")
+        }
+        Pick::Run(MenuAction::Boot(SecurityMode::Standard)) if f.setup.raised => {
+            Some(b"Checked as Hardened: the saved policy asks for it. K changes it.")
         }
         _ => None,
     }

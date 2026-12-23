@@ -35,6 +35,8 @@ static LOADED: Mutex<Loaded> = Mutex::new(Loaded::None);
 static ASKED: AtomicBool = AtomicBool::new(false);
 /// The DMA consent of this boot, kept or not.
 static DMA: AtomicBool = AtomicBool::new(false);
+/// Hardened came from the saved policy, not from the menu entry.
+static RAISED: AtomicBool = AtomicBool::new(false);
 
 /// Read the saved settings, say on serial when they are refused, and set
 /// the resolution they name.
@@ -149,8 +151,26 @@ pub fn default_action() -> Option<MenuAction> {
 /// Not when setup was asked for, or a machine that no longer meets Hardened
 /// could never be set back.
 pub fn harden(mode: SecurityMode) -> SecurityMode {
-    if mode == SecurityMode::Standard && loaded().hardened() && !asked() {
-        return SecurityMode::Hardened;
+    let raised = mode == SecurityMode::Standard && loaded().hardened() && !asked();
+    RAISED.store(raised, Ordering::Relaxed);
+    if raised {
+        SecurityMode::Hardened
+    } else {
+        mode
     }
-    mode
+}
+
+/// Hardened is asked for by the policy of setup, on a Standard entry.
+pub(super) fn raise() {
+    RAISED.store(true, Ordering::Relaxed);
+}
+
+/// Whether the checks of this boot are Hardened because of setup alone.
+pub fn raised() -> bool {
+    RAISED.load(Ordering::Relaxed)
+}
+
+/// Whether the Standard entry will be checked as Hardened.
+pub fn will_raise() -> bool {
+    loaded().hardened()
 }

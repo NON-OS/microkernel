@@ -58,6 +58,7 @@ fn a_consent_kept_before_does_not_outlive_a_stricter_boot() {
         Machine { entry: Entry::AirGapped, ..m },
         Machine { entry: Entry::Hardened, ..m },
         Machine { hardened_build: true, ..m },
+        Machine { raised: true, ..m },
     ] {
         assert_eq!(strict.effective(&v)[DMA], 0, "{strict:?}");
     }

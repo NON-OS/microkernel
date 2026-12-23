@@ -38,7 +38,7 @@ use crate::display::tui::screen::load;
 
 /// The refusal for `reason` over the checks as they stand.
 pub fn paint(reason: &'static [u8]) {
-    let a = advice(reason);
+    let a = advice(reason, false);
     refused(|v| {
         let r = Refusal {
             title: a.title,

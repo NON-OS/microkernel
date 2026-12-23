@@ -138,6 +138,21 @@ fn a_check_stands_as_the_loader_found_it() {
     }
 }
 
+/// A saved Hardened held this start, so Standard chosen now starts later.
+#[test]
+fn standard_after_a_raised_hardened_says_from_when() {
+    let mut v = defaults();
+    v[rec::POLICY] = 1;
+    let mut m = Model::new(Machine { raised: true, ..laptop() }, Facts::empty(), v);
+    let (s, r) = place(rec::POLICY);
+    let hardened = m.row(s, r).help.to_vec();
+    assert!(m.step(s, r, true));
+    assert_eq!(m.effective()[rec::POLICY], 0);
+    assert!(m.row(s, r).help.starts_with(b"From the next start on."));
+    assert_ne!(m.row(s, r).help, hardened);
+    assert!(!model(laptop()).row(s, r).help.starts_with(b"From the next"));
+}
+
 #[test]
 fn any_run_of_changes_undoes_to_the_start() {
     let mut b = Bytes(11);

@@ -57,7 +57,7 @@ fn every_refusal_draws_its_own_words_at_every_mode() {
 #[test]
 fn every_refusal_says_what_happened_and_what_to_do() {
     for reason in reasons() {
-        let a = advice(reason);
+        let a = advice(reason, false);
         for (part, text) in [("title", a.title), ("what", a.what), ("remedy", a.remedy)] {
             assert!(!text.is_empty(), "{}: no {part}", name_of(reason));
         }

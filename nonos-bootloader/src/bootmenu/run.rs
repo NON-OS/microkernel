@@ -67,7 +67,7 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
         return MenuAction::Timeout;
     }
     let (default, wait_s) = (start_index(), setup::default_wait_s());
-    let held = Held { dma_consent: setup::dma_consent() };
+    let held = Held { dma_consent: setup::dma_consent(), raised: setup::will_raise() };
     let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), held);
     let (mut passed, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
     let mut watch = Watch::start();

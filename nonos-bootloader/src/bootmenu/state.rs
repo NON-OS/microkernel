@@ -32,6 +32,8 @@ pub(super) enum Dirty {
 pub struct Held {
     /// No DMA protection as it holds for this start.
     pub dma_consent: bool,
+    /// The Standard entry is checked as Hardened: the saved policy says so.
+    pub raised: bool,
 }
 
 pub(super) struct Frame<'a> {

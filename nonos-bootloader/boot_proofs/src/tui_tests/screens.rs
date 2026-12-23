@@ -452,9 +452,11 @@ fn refusals() -> Vec<[&'static [u8]; 4]> {
         KERNEL.iter().chain(PLATFORM.iter()).chain(POLICY.iter()).map(|(reason, _)| *reason);
     known
         .chain([&b"something no table names"[..]])
-        .map(|reason| {
-            let a = advice(reason);
-            [a.title, a.what, a.remedy, reason]
+        .flat_map(|reason| {
+            [false, true].map(|raised| {
+                let a = advice(reason, raised);
+                [a.title, a.what, a.remedy, reason]
+            })
         })
         .collect()
 }

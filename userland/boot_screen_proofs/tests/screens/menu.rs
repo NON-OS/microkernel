@@ -16,7 +16,9 @@
 
 //! The boot menu on the display and as lines, for the keys a person presses.
 
-use boot_screen_proofs::bootmenu::{navigate, opening, paint, write, Nav, Shows, ENTRY_COUNT};
+use boot_screen_proofs::bootmenu::{
+    navigate, opening, paint, write, Held, Nav, Shows, ENTRY_COUNT,
+};
 use boot_screen_proofs::display::term::lines::take;
 use boot_screen_proofs::screen::{shoot, Shot};
 use boot_screen_proofs::security::SecurityContext;
@@ -124,4 +126,22 @@ fn framebuffer_masks_count_distinct_bits() {
 
     assert_eq!(mask_bits(0xf800, 0x07e0, 0x001f, 0), 16);
     assert_eq!(mask_bits(0xff, 0xff, 0xff, 0), 8);
+}
+
+/// Standard under a saved Hardened policy is checked as Hardened: the menu
+/// calls it ready only where that check would pass, and says what to press.
+#[test]
+fn a_saved_hardened_policy_counts_for_the_standard_entry() {
+    let setup = Held { raised: true, ..Held::default() };
+    let bare = SecurityContext { secure_boot_enabled: false, ..machine() };
+    let line = |sec: &SecurityContext, setup| {
+        write(sec, Shows { sel: 0, setup, ..opening() });
+        let lines = take();
+        assert_eq!(lines.iter().any(|l| l.contains("K changes it")), setup.raised);
+        lines.iter().find(|l| l.contains("Standard")).expect("its line").clone()
+    };
+    assert!(!line(&bare, Held::default()).contains("refused here"));
+    let refused = line(&bare, setup);
+    assert!(refused.contains("refused here") && refused.contains("Secure Boot"), "{refused}");
+    assert!(!line(&machine(), setup).contains("refused here"));
 }

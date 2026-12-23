@@ -24,14 +24,16 @@ use crate::menu::{MenuAction, SecurityMode};
 use crate::security::{SecurityContext, SecurityPolicy};
 
 /// The policy `action` runs under: the menu can raise the build floor, never
-/// lower it. None for an entry that boots nothing.
-pub(super) fn policy_of(action: Pick) -> Option<SecurityPolicy> {
+/// lower it, and so can the saved policy of setup, for Standard alone
+/// (`raised`). None for an entry that boots nothing.
+pub(super) fn policy_of(action: Pick, raised: bool) -> Option<SecurityPolicy> {
     let Pick::Run(action) = action else {
         return None;
     };
     let asked = match action {
         MenuAction::Shutdown => return None,
         MenuAction::Boot(SecurityMode::Hardened) => SecurityPolicy::Hardened,
+        MenuAction::Boot(SecurityMode::Standard) if raised => SecurityPolicy::Hardened,
         _ => SecurityPolicy::Standard,
     };
     Some(SecurityPolicy::from_build().stricter(asked))
