@@ -6,7 +6,8 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::disks::{Partition, BOOT_TYPE};
+use crate::area::Area;
+use crate::disks::Partition;
 use crate::flow::Stop;
 use crate::flow_partition::partition;
 use crate::guard::Refusal;
@@ -49,7 +50,7 @@ fn a_nonos_partition_on_another_disk_is_never_taken_for_the_added_one() {
     mac.arrives_on_add = Some(Partition {
         device: "disk9s1".into(),
         size: 1 << 30,
-        content: BOOT_TYPE.into(),
+        content: Area::Boot.kind().into(),
         uuid: "11111111-2222-4333-8444-555555555555".into(),
     });
     assert_eq!(partition(&mut mac, REC, NOW), Ok(()));
@@ -65,10 +66,10 @@ fn two_new_partitions_of_the_type_on_the_disk_stop_the_run() {
     mac.arrives_on_add = Some(Partition {
         device: "disk0s9".into(),
         size: 1 << 30,
-        content: BOOT_TYPE.into(),
+        content: Area::Boot.kind().into(),
         uuid: "11111111-2222-4333-8444-555555555555".into(),
     });
     let r = partition(&mut mac, REC, NOW);
     assert_eq!(r, Err(Stop::Command("diskutil addPartition")));
-    assert!(!mac.ran.iter().any(|c| c.contains("%183E2CB4")), "no data area after the stop");
+    assert_eq!(mac.ran.iter().filter(|c| c.contains("addPartition")).count(), 1);
 }

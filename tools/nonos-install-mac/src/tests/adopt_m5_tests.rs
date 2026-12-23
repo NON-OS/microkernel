@@ -75,7 +75,7 @@ fn without_a_store_line_macos_must_be_back_to_its_size() {
     let mut mac = Recorded::m5();
     partition(&mut mac, REC, 1_796_472_000).unwrap();
     let root = parse(&mac.files[ROOT_RECORD]).unwrap();
-    mac.parts.retain(|p| p.content != crate::disks::BOOT_TYPE);
+    mac.parts.retain(|p| p.content != crate::area::Area::Boot.kind());
     let store = Record { store: None, store_size: None, boot: None, ..root.clone() };
     mac.files.insert(REC.into(), render(&store).into_bytes());
     mac.files.insert(ROOT_RECORD.into(), render(&Record { store: None, ..root }).into_bytes());

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The NONOS partitions on the M5 of the owner: the container shrunk of macOS only by
 //! resizeContainer and only with a backup from today or yesterday and 60 GB
-//! left free; the boot area and the data area added after it and
+//! left free; the four areas added after it and
 //! recorded by GPT UUID; every volume, the decoy and the user volume among
 //! them, as it was; a resize diskutil refuses changes nothing; uninstall
 //! erases exactly the recorded partitions, each still of the type of NONOS, and
@@ -9,9 +9,8 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::disks::{
-    fresh_backup, local_seconds, plan, Partition, ALIGN, BOOT_SIZE, BOOT_TYPE, DATA_SIZE, DATA_TYPE,
-};
+use crate::area::{Area, AREAS};
+use crate::disks::{fresh_backup, local_seconds, plan, Partition, ALIGN};
 use crate::flow::Stop;
 use crate::flow_partition::partition;
 use crate::flow_uninstall::uninstall;
@@ -21,6 +20,8 @@ use crate::record::{parse, render, Record};
 /// 2026-12-05 12:00 UTC; the backup of the fixture is that of 2026-12-04.
 const NOW: u64 = 1_796_472_000;
 const GIB: u64 = 1 << 30;
+/// The four areas, and a MiB to spare for each.
+const TAKE: u64 = (4 + 1 + 128) * GIB + (8 << 20) + 4 * ALIGN;
 
 fn store(mac: &Recorded) -> Partition {
     mac.parts.iter().find(|p| p.device == "disk0s2").unwrap().clone()
@@ -67,21 +68,25 @@ fn a_backup_is_complete_and_dated_in_the_macs_own_time_zone() {
 }
 
 #[test]
-fn the_plan_takes_the_boot_area_and_the_data_area_and_keeps_60_gb() {
+fn the_plan_takes_the_four_areas_and_keeps_60_gb() {
     let mac = Recorded::m5();
     let s = store(&mac);
     let new = plan(&s, mac.free, MIN_FREE).unwrap();
-    assert_eq!(new, (s.size - BOOT_SIZE - DATA_SIZE - 2 * ALIGN) & !(ALIGN - 1));
+    assert_eq!(new, (s.size - TAKE) & !(ALIGN - 1));
     assert_eq!(new % ALIGN, 0);
-    assert!(s.size - new >= BOOT_SIZE + DATA_SIZE + 2 * ALIGN, "a MiB to spare for each area");
+    assert!(s.size - new >= TAKE);
     assert!(plan(&s, s.size + 1, MIN_FREE).is_none(), "more free than the store holds");
-    let need = BOOT_SIZE + DATA_SIZE + 2 * ALIGN + MIN_FREE;
+    let need = TAKE + MIN_FREE;
     assert!(plan(&s, need, MIN_FREE).is_some());
     assert!(plan(&s, need - 1, MIN_FREE).is_none(), "under 60 GB left");
     // A store diskutil reports smaller than its own free space is refused,
     // never wrapped round to a size near 2^64.
-    let small = Partition { size: BOOT_SIZE, ..s.clone() };
+    let small = Partition { size: 4 * GIB, ..s.clone() };
     assert!(plan(&small, mac.free, MIN_FREE).is_none());
+}
+
+fn added(after: &str, area: Area, size: u64) -> String {
+    format!("diskutil addPartition {after} %{}% %noformat% {size}B", area.kind())
 }
 
 #[test]
@@ -91,26 +96,30 @@ fn partition_shrinks_macos_adds_and_records_the_areas_and_touches_no_volume() {
     assert_eq!(partition(&mut mac, REC, NOW), Ok(()));
     let changes: Vec<&String> =
         mac.ran.iter().filter(|c| c.starts_with("diskutil") && !c.contains("-plist")).collect();
-    let new = (store(&Recorded::m5()).size - BOOT_SIZE - DATA_SIZE - 2 * ALIGN) & !(ALIGN - 1);
+    let new = (store(&Recorded::m5()).size - TAKE) & !(ALIGN - 1);
     assert_eq!(
         changes,
         [
             &format!("diskutil apfs resizeContainer disk0s2 {new}B"),
-            &format!("diskutil addPartition disk0s2 %{BOOT_TYPE}% %noformat% {BOOT_SIZE}B"),
             // diskutil numbers slices in on-disk order: the boot area,
             // right after the store, is disk0s3, and Recovery moves on.
-            &format!("diskutil addPartition disk0s3 %{DATA_TYPE}% %noformat% {DATA_SIZE}B"),
+            &added("disk0s2", Area::Boot, 4 * GIB),
+            &added("disk0s3", Area::Store, GIB),
+            &added("disk0s4", Area::Plan, 8 << 20),
+            &added("disk0s5", Area::Data, 128 * GIB),
         ]
     );
     let r = parse(&mac.files[REC]).unwrap();
     assert_eq!(r.store.as_deref(), Some(before[1].uuid.as_str()));
     let ours: Vec<&str> = mac.parts.iter().map(|p| p.content.as_str()).collect();
     assert_eq!(
-        ours[..5],
-        ["Apple_APFS_ISC", "Apple_APFS", BOOT_TYPE, DATA_TYPE, "Apple_APFS_Recovery"]
+        ours[..7],
+        [&["Apple_APFS_ISC", "Apple_APFS"], &AREAS.map(Area::kind)[..], &["Apple_APFS_Recovery"]]
+            .concat()
     );
-    assert_eq!(r.boot.as_deref(), Some(mac.parts[2].uuid.as_str()));
-    assert_eq!(r.data.as_deref(), Some(mac.parts[3].uuid.as_str()));
+    for (i, a) in AREAS.into_iter().enumerate() {
+        assert_eq!(r.area(a).as_deref(), Some(mac.parts[2 + i].uuid.as_str()), "{a:?}");
+    }
     assert_eq!(mac.vols, vols, "every volume, the decoy and the user volume among them, as it was");
 }
 
@@ -120,7 +129,7 @@ fn no_fresh_backup_too_little_room_or_a_second_run_changes_nothing() {
     let r = partition(&mut stale, REC, NOW + 2 * 86_400);
     assert_eq!(r, Err(Stop::Refused(Refusal::NoBackup)));
     let mut full = Recorded::m5();
-    full.free = BOOT_SIZE + DATA_SIZE + 2 * ALIGN + MIN_FREE - 1;
+    full.free = TAKE + MIN_FREE - 1;
     let r = partition(&mut full, REC, NOW);
     assert!(matches!(r, Err(Stop::Refused(Refusal::TooLittleFree { .. }))));
     let mut twice = Recorded::m5();
@@ -225,12 +234,14 @@ fn an_unrecorded_step_names_exactly_what_to_undo() {
     mac.writes_ok = Some(2);
     assert_eq!(partition(&mut mac, REC, NOW), unrecorded);
     assert_eq!(steps(&mac), ["eraseVolume free free disk0s3", "apfs resizeContainer disk0s2 0"]);
-    // The boot area on record, the data area added but not.
+    // All but the last area on record, and the last added but not.
     let mut mac = Recorded::m5();
-    mac.writes_ok = Some(4);
+    mac.writes_ok = Some(8);
     assert_eq!(partition(&mut mac, REC, NOW), unrecorded);
-    let data = ["eraseVolume free free disk0s4", "eraseVolume free free disk0s3"];
-    assert_eq!(steps(&mac), [&data[..], &["apfs resizeContainer disk0s2 0"]].concat());
+    let mut undo: Vec<String> =
+        (3..=6).rev().map(|n| format!("eraseVolume free free disk0s{n}")).collect();
+    undo.push("apfs resizeContainer disk0s2 0".into());
+    assert_eq!(steps(&mac), undo);
     // One hint, not two that disagree: the record cannot hold it, so no
     // uninstall is offered.
     assert!(!mac.logged.iter().any(|l| l.contains("uninstall")), "{:?}", mac.logged);
@@ -246,16 +257,17 @@ fn uninstall_erases_the_recorded_areas_and_grows_macos_back() {
     let mut mac = Recorded::m5();
     let (vols, before) = (mac.vols.clone(), mac.parts.clone());
     partition(&mut mac, REC, NOW).unwrap();
-    let (boot, data) = (mac.parts[2].device.clone(), mac.parts[3].device.clone());
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     let tail: Vec<&String> =
         mac.ran.iter().filter(|c| c.contains("eraseVolume") || c.ends_with(" 0")).collect();
     assert_eq!(
         tail,
         [
-            &format!("diskutil eraseVolume free free {data}"),
-            &format!("diskutil eraseVolume free free {boot}"),
-            &"diskutil apfs resizeContainer disk0s2 0".to_owned(),
+            "diskutil eraseVolume free free disk0s6",
+            "diskutil eraseVolume free free disk0s5",
+            "diskutil eraseVolume free free disk0s4",
+            "diskutil eraseVolume free free disk0s3",
+            "diskutil apfs resizeContainer disk0s2 0",
         ]
     );
     assert_eq!((mac.parts.clone(), mac.vols.clone()), (before, vols));
@@ -285,7 +297,7 @@ fn a_partition_made_but_not_seen_is_found_by_type_and_recorded() {
     let (vols, before) = (mac.vols.clone(), mac.parts.clone());
     mac.list_fails_after_add = true;
     assert!(partition(&mut mac, REC, NOW).is_err());
-    let boot = mac.parts.iter().find(|p| p.content == BOOT_TYPE).unwrap().uuid.clone();
+    let boot = mac.parts.iter().find(|p| p.content == Area::Boot.kind()).unwrap().uuid.clone();
     assert_eq!(parse(&mac.files[REC]).unwrap().boot, Some(boot));
     let said = "macOS's container is shrunk; run `sudo nonos-install-mac uninstall` to restore it";
     assert!(mac.logged.iter().any(|l| l == said), "{:?}", mac.logged);
@@ -302,7 +314,7 @@ fn an_unrecorded_nonos_partition_stops_partition_before_anything_runs() {
     let mut mac = Recorded::m5();
     mac.foreign_after("disk0s2");
     let at = mac.parts.iter().position(|p| p.device == "disk0s3").unwrap();
-    mac.parts[at].content = DATA_TYPE.into();
+    mac.parts[at].content = Area::Data.kind().into();
     let before = mac.parts.clone();
     let r = partition(&mut mac, REC, NOW);
     assert_eq!(r, Err(Stop::Refused(Refusal::AlreadyThere("disk0s3".into()))));

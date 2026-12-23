@@ -36,7 +36,7 @@ fn a_disk_that_changes_between_erases_stops_before_the_next() {
     mac.foreign_on_erase = Some("disk0s2".into());
     let r = uninstall(&mut mac, REC);
     assert_eq!(r, Err(Stop::Refused(Refusal::NotOurs("disk0s4".into()))));
-    assert_eq!(erased(&mac), ["diskutil eraseVolume free free disk0s4"]);
+    assert_eq!(erased(&mac), ["diskutil eraseVolume free free disk0s6"]);
     assert!(mac.parts.iter().any(|p| p.uuid == FOREIGN), "the other partition stays");
     assert!(mac.parts.iter().any(|p| p.uuid == boot), "the boot area stays, on record");
     assert!(!mac.ran.iter().any(|c| c.ends_with("resizeContainer disk0s2 0")));

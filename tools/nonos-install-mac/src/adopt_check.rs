@@ -10,7 +10,7 @@
 //!   never taken for those of the installer.
 //! - The store is the physical store of the container of macOS, and its
 //!   recorded size is not below what the store holds now.
-//! - The boot and data areas, while there, are of their NONOS type on the
+//! - The areas `partition` added, while there, are of their NONOS type on the
 //!   the disk of the store.
 //! - The copy of every line root has is in the copy of the person, unless what it
 //!   names is gone from the disk; and without a store line, macOS store
@@ -19,7 +19,8 @@
 
 use crate::apfs::Container;
 use crate::apfs_groups::Member;
-use crate::disks::{whole, Partition, BOOT_TYPE, DATA_TYPE};
+use crate::area::{Area, AREAS};
+use crate::disks::{whole, Partition};
 use crate::flow::group_of;
 use crate::record::Record;
 
@@ -87,10 +88,10 @@ fn on_disk(r: &Record, root: Option<&Record>, d: &Disk) -> Option<String> {
             return Some(format!("store-size {size}"));
         }
     }
-    for (u, kind) in [(&r.boot, BOOT_TYPE), (&r.data, DATA_TYPE)] {
-        let Some(p) = u.as_deref().and_then(|u| d.part(u)) else { continue };
+    for area in AREAS {
+        let Some(p) = r.area(area).as_deref().and_then(|u| d.part(u)) else { continue };
         let disk = store.map(|s| whole(&s.device));
-        if !p.content.eq_ignore_ascii_case(kind) || disk != Some(whole(&p.device)) {
+        if Area::of(&p.content) != Some(area) || disk != Some(whole(&p.device)) {
             return Some(p.device.clone());
         }
     }

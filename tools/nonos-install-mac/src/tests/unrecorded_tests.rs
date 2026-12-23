@@ -5,7 +5,8 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::disks::{Partition, BOOT_TYPE, DATA_TYPE};
+use crate::area::{Area, AREAS, OLD_DATA_TYPE};
+use crate::disks::Partition;
 use crate::flow_partition::partition;
 use crate::flow_uninstall::uninstall;
 use crate::record::{parse, render, Record};
@@ -21,20 +22,23 @@ fn cut_off(keep: impl Fn(Record) -> Record) -> (Recorded, Record) {
     (mac, full)
 }
 
+/// `r` with the first `kept` areas on record and no more.
+fn only(kept: usize, mut r: Record) -> Record {
+    AREAS.into_iter().skip(kept).for_each(|a| *r.area_mut(a) = None);
+    r
+}
+
 fn nonos_left(mac: &Recorded) -> Vec<&Partition> {
-    let ours = |p: &&Partition| p.content == BOOT_TYPE || p.content == DATA_TYPE;
-    mac.parts.iter().filter(ours).collect()
+    mac.parts.iter().filter(|p| Area::of(&p.content).is_some()).collect()
 }
 
 #[test]
 fn areas_added_but_never_recorded_are_found_after_the_store_and_removed() {
-    let cuts: [fn(Record) -> Record; 2] =
-        [|r| Record { boot: None, data: None, ..r }, |r| Record { data: None, ..r }];
-    for cut in cuts {
-        let (mut mac, full) = cut_off(cut);
+    for kept in 0..AREAS.len() {
+        let (mut mac, full) = cut_off(|r| only(kept, r));
         let size = full.store_size.unwrap();
         assert_eq!(uninstall(&mut mac, REC), Ok(()));
-        assert!(nonos_left(&mac).is_empty(), "both areas erased");
+        assert!(nonos_left(&mac).is_empty(), "every area erased");
         let store = mac.parts.iter().find(|p| Some(&p.uuid) == full.store.as_ref()).unwrap();
         assert_eq!(store.size, size, "macOS back to its size");
     }
@@ -42,17 +46,45 @@ fn areas_added_but_never_recorded_are_found_after_the_store_and_removed() {
 
 #[test]
 fn a_nonos_type_partition_anywhere_but_after_the_store_is_never_taken() {
-    let (mut mac, _) = cut_off(|r| Record { boot: None, data: None, ..r });
+    let (mut mac, _) = cut_off(|r| only(0, r));
     // The areas are gone by hand and one of the type sits after Recovery.
-    mac.parts.retain(|p| p.content != BOOT_TYPE && p.content != DATA_TYPE);
+    mac.parts.retain(|p| Area::of(&p.content).is_none());
     mac.parts.push(Partition {
         device: "disk0s9".into(),
         size: 1 << 30,
-        content: BOOT_TYPE.into(),
+        content: Area::Boot.kind().into(),
         uuid: "B0B0B0B0-0000-4000-8000-000000000001".into(),
     });
     mac.renumber("disk0");
     let _ = uninstall(&mut mac, REC);
     assert!(!mac.ran.iter().any(|c| c.contains("eraseVolume")), "{:?}", mac.ran);
     assert_eq!(nonos_left(&mac).len(), 1);
+}
+
+/// The disk as an earlier build left it: the boot area, then one data area
+/// of the old type, both on record or the second cut off before it was.
+#[test]
+fn the_one_data_area_of_an_earlier_build_is_still_removed() {
+    for recorded in [true, false] {
+        let (mut mac, full) = cut_off(|r| only(1, r));
+        let [store, plan, data] = [Area::Store, Area::Plan, Area::Data].map(Area::kind);
+        mac.parts.retain(|p| p.content != store && p.content != plan);
+        let old = mac.parts.iter_mut().find(|p| p.content == data).unwrap();
+        old.content = OLD_DATA_TYPE.into();
+        let data = recorded.then(|| old.uuid.clone());
+        mac.renumber("disk0");
+        mac.put_record(REC, render(&Record { data, ..only(1, full) }));
+        assert_eq!(uninstall(&mut mac, REC), Ok(()), "recorded {recorded}");
+        assert!(nonos_left(&mac).is_empty(), "recorded {recorded}");
+    }
+}
+
+/// An area out of its order is not one the stopped run added there.
+#[test]
+fn an_area_out_of_order_after_the_store_is_never_taken() {
+    let (mut mac, _) = cut_off(|r| only(1, r));
+    mac.parts.retain(|p| p.content != Area::Store.kind());
+    mac.renumber("disk0");
+    let _ = uninstall(&mut mac, REC);
+    assert_eq!(nonos_left(&mac).len(), 2, "{:?}", mac.ran);
 }

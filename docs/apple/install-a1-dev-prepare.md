@@ -61,9 +61,9 @@ drive or by any other means, and write down the SHA-256. The two `.seed` files s
 
 The installer is `~/nonos-a1/tools/nonos-install-mac/target/release/nonos-install-mac`;
 the steps below run it from that folder. Its log is
-`~/Library/Logs/nonos-install-mac.log` ([`main.rs:97`](../../tools/nonos-install-mac/src/main.rs#L97 "path")); keep it with the run. It
+`~/Library/Logs/nonos-install-mac.log` ([`main.rs:98`](../../tools/nonos-install-mac/src/main.rs#L98 "path")); keep it with the run. It
 records what it makes twice, in `~/Library/Application Support/NONOS/`
-([`main.rs:98`](../../tools/nonos-install-mac/src/main.rs#L98 "state")) and in the root copy,
+([`main.rs:99`](../../tools/nonos-install-mac/src/main.rs#L99 "state")) and in the root copy,
 `/private/var/db/nonos-install/install-record.txt` ([`ROOT_RECORD`](../../tools/nonos-install-mac/src/records.rs#L18 "ROOT_RECORD")), and
 acts only when the two are the same record ([`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
 

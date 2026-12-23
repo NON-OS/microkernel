@@ -3,6 +3,7 @@
 
 mod adopt_m5_tests;
 mod adopt_tests;
+mod area_tests;
 mod files_tests;
 mod fixture;
 mod flow_tests;

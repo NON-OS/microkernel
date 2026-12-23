@@ -16,7 +16,7 @@ the support of kernel for each part of the M5 is in
 | Build | Adds to the Mac | Page |
 |---|---|---|
 | Development | the `NONOS` APFS volume, macOS installed onto it, the stage | [install-a1-dev.md](install-a1-dev.md) |
-| Partition | the same, then a 4 GiB boot area and a 128 GiB data area as GPT partitions beside macOS ([`disks.rs:20-24`](../../tools/nonos-install-mac/src/disks.rs#L20-L24 "BOOT_SIZE")) | [install-partition.md](install-partition.md) |
+| Partition | the same, then the boot, store, plan and data areas as GPT partitions beside macOS ([`area.rs:21`](../../tools/nonos-install-mac/src/area.rs#L21 "AREAS")) | [install-partition.md](install-partition.md) |
 
 The development build is the one for row A1. Its stage is signed with keys
 made for that run, and the installer says so in red each time it runs
@@ -28,15 +28,15 @@ release stage is signed by the release signer
 
 - A Time Machine backup that has completed (today or yesterday for the
   partition build). The installer reads `tmutil latestbackup` and stops
-  without one ([`flow_prepare.rs:25`](../../tools/nonos-install-mac/src/flow_prepare.rs#L25 "latestbackup"), [`flow_partition.rs:37`](../../tools/nonos-install-mac/src/flow_partition.rs#L37 "latestbackup")); `prepare`
+  without one ([`flow_prepare.rs:25`](../../tools/nonos-install-mac/src/flow_prepare.rs#L25 "latestbackup"), [`flow_partition.rs:38`](../../tools/nonos-install-mac/src/flow_partition.rs#L38 "latestbackup")); `prepare`
   goes on without one only when given `--go-on-without-backup`
   ([`main.rs:5`](../../tools/nonos-install-mac/src/main.rs#L5 "prepare")).
 - The charger plugged in, and FileVault settled (`fdesetup status` says On
   or Off, not converting). The partition build checks both
-  ([`preflight.rs:27`](../../tools/nonos-install-mac/src/preflight.rs#L27 "check"), [`flow_partition.rs:57`](../../tools/nonos-install-mac/src/flow_partition.rs#L57 "converting")).
+  ([`preflight.rs:27`](../../tools/nonos-install-mac/src/preflight.rs#L27 "check"), [`flow_partition.rs:58`](../../tools/nonos-install-mac/src/flow_partition.rs#L58 "converting")).
 - Free space in the macOS container: 60 GB for the development build
-  ([`MIN_FREE`](../../tools/nonos-install-mac/src/guard.rs#L15 "MIN_FREE")), 202 GB for the partition build, which keeps 60 GB
-  free after the two areas ([`flow_partition.rs:85`](../../tools/nonos-install-mac/src/flow_partition.rs#L85 "MIN_FREE")).
+  ([`MIN_FREE`](../../tools/nonos-install-mac/src/guard.rs#L15 "MIN_FREE")), 203 GB for the partition build, which keeps 60 GB
+  free after the four areas ([`flow_partition.rs:86`](../../tools/nonos-install-mac/src/flow_partition.rs#L86 "MIN_FREE")).
 - A USB drive, and time for a full macOS reinstall onto the new volume.
 - The three published hashes of the build being installed (`boot.bin`, its
   signature and the tarball), checked before the stage is placed.
@@ -61,7 +61,7 @@ release stage is signed by the release signer
 7. **Check macOS is intact.** Back in macOS, run the commands under "After
    the install" in [macos-intact.md](macos-intact.md); the output must read
    the same as step 1.
-8. **Partition build only:** add the boot area and the data area
+8. **Partition build only:** add the four areas
    ([install-partition.md](install-partition.md), step 3).
 
 ## Going back

@@ -5,7 +5,8 @@
 //! from the copy of the root too.
 
 use crate::adopt_check::Disk;
-use crate::disks::{whole, Partition, BOOT_TYPE, DATA_TYPE};
+use crate::area::{Area, AREAS};
+use crate::disks::{whole, Partition};
 use crate::record::Record;
 
 /// The copy of a line root has that the person lacks or changes, while what
@@ -26,9 +27,8 @@ pub fn dropped(user: &Record, root: &Record, d: &Disk) -> Option<String> {
             return Some(g.clone());
         }
     }
-    for (mine, theirs) in
-        [(&user.store, &root.store), (&user.boot, &root.boot), (&user.data, &root.data)]
-    {
+    let areas = AREAS.into_iter().map(|a| (user.area(a), root.area(a)));
+    for (mine, theirs) in areas.chain([(&user.store, &root.store)]) {
         if let Some(u) = theirs.as_ref().filter(|_| !same(mine, theirs)) {
             if d.part(u).is_some() {
                 return Some(u.clone());
@@ -42,7 +42,7 @@ pub fn dropped(user: &Record, root: &Record, d: &Disk) -> Option<String> {
     if user.store.is_none() {
         let shrunk = root.store_size.zip(d.macos()).is_some_and(|(n, s)| s.size < n);
         let on_disk = |p: &&Partition| {
-            let nonos = [BOOT_TYPE, DATA_TYPE].iter().any(|t| p.content.eq_ignore_ascii_case(t));
+            let nonos = Area::of(&p.content).is_some();
             nonos && d.macos().is_some_and(|s| whole(&s.device) == whole(&p.device))
         };
         if let Some(p) = d.parts.iter().find(on_disk) {

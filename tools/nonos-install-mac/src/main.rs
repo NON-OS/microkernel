@@ -17,11 +17,12 @@
 // drive the flows through a recorded Mac (src/tests).
 #![cfg_attr(test, allow(dead_code))]
 
-mod apfs;
 mod adopt;
 mod adopt_check;
 mod adopt_dropped;
+mod apfs;
 mod apfs_groups;
+mod area;
 mod boot_object;
 mod boot_policy;
 #[cfg(not(test))]
@@ -69,10 +70,10 @@ mod recovery;
 mod tests;
 mod verify;
 
-#[cfg(not(test))]
-use cli::{choose_trust, fetch, value};
 #[cfg(all(feature = "partition", not(test)))]
 use cli::local_now;
+#[cfg(not(test))]
+use cli::{choose_trust, fetch, value};
 #[cfg(not(test))]
 use mac::{Mac, System};
 #[cfg(not(test))]
@@ -113,9 +114,11 @@ fn main() {
     let trust = choose_trust(&mut mac, &args);
     mac.log(&format!("boot.bin is checked against {}", trust.source));
     let done = match args.first().map(String::as_str) {
-        Some("prepare") => {
-            flow_prepare::prepare(&mut mac, args.iter().any(|a| a == "--go-on-without-backup"), &record_at)
-        }
+        Some("prepare") => flow_prepare::prepare(
+            &mut mac,
+            args.iter().any(|a| a == "--go-on-without-backup"),
+            &record_at,
+        ),
         Some(cmd @ ("stage" | "verify")) => {
             let (Some(from), Some(sha)) = (value(&args, "--from"), value(&args, "--sha256")) else {
                 eprintln!("{USAGE}");

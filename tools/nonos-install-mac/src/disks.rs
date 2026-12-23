@@ -10,18 +10,8 @@
 use plist::Value;
 
 use crate::apfs::Unreadable;
+use crate::area::AREAS;
 
-/// GPT partition types for the NONOS boot area and the NONOS data area,
-/// fixed here so that uninstall knows its own partitions by type as well
-/// as by recorded UUID.
-pub const BOOT_TYPE: &str = "E50AD0D6-B66B-4852-8A35-3EA49017E627";
-pub const DATA_TYPE: &str = "183E2CB4-0EF3-4FDC-81E1-328AE5BFE722";
-/// The boot area: two kernel slots of at most 512 MiB each (the stage
-/// MAX_IMAGE) and their headers, with room for the kernels to grow.
-pub const BOOT_SIZE: u64 = 4 << 30;
-/// The data area: 128 GiB (137.4 GB), the NONOS data the M5 install
-/// carries. Like the boot area, a fixed size, never the input of a person.
-pub const DATA_SIZE: u64 = 128 << 30;
 /// Sizes are whole MiB, as diskutil aligns partitions.
 pub const ALIGN: u64 = 1 << 20;
 
@@ -72,7 +62,7 @@ pub fn whole(device: &str) -> &str {
 }
 
 /// How far to shrink the container whose physical store is `store`, with
-/// `free` bytes free in it, to make the boot area and the data area; None
+/// `free` bytes free in it, to make the areas; None
 /// if macOS would keep less than `floor` free, or if what diskutil reports
 /// is inconsistent (more free than the store holds). The store need not
 /// start on a MiB boundary (the M5 does not), so a partition added after
@@ -81,7 +71,7 @@ pub fn plan(store: &Partition, free: u64, floor: u64) -> Option<u64> {
     if free > store.size {
         return None;
     }
-    let take = BOOT_SIZE.checked_add(DATA_SIZE)?.checked_add(2 * ALIGN)?;
+    let take: u64 = AREAS.iter().map(|a| a.size() + ALIGN).sum();
     let left = free.checked_sub(take)?;
     let size = store.size.checked_sub(take)? & !(ALIGN - 1);
     (left >= floor && size > 0).then_some(size)

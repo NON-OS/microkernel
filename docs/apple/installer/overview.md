@@ -54,7 +54,7 @@ flowchart LR
 - **Partition** (`--features partition`): adds `partition` and the
   partition half of `uninstall`. A build of it, debug or release, stops at
   compile time unless `RUSTFLAGS="--cfg release_partition_reviewed"` is
-  given ([`main.rs:56`](../../../tools/nonos-install-mac/src/main.rs#L56 "release_partition_reviewed")). A build without the feature carries no code that
+  given ([`main.rs:57`](../../../tools/nonos-install-mac/src/main.rs#L57 "release_partition_reviewed")). A build without the feature carries no code that
   resizes a container or erases a partition.
 
 ## Where it sits

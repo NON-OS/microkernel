@@ -705,6 +705,7 @@
    "nonos-bootloader/build_trust",
    "nonos-bootloader/build_trust.rs",
    "nonos-mldsa65",
+   "src/hardware/block_device/gpt/places.rs",
    "third_party/pqclean",
    "tools/nonos-install-mac"
   ],
@@ -16338,6 +16339,7 @@
    "src/crypto/hash/sha512",
    "src/crypto/util/constant_time",
    "src/fs/blockfs_volume/shadow_field.rs",
+   "src/hardware/block_device/gpt/places.rs",
    "src/security/admission_cache",
    "src/security/attest_doc/binding.rs",
    "src/security/attest_doc/document.rs",

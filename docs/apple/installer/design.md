@@ -70,7 +70,7 @@ syncs it (`F_FULLFSYNC` on macOS), renames it over the target and syncs the
 folder ([`files.rs`](../../../tools/nonos-install-mac/src/files.rs#L49 "write_in")). Folders made in the home of the person are theirs, mode
 0700; the person is `SUDO_UID` and `SUDO_GID` ([`files_at.rs:21`](../../../tools/nonos-install-mac/src/files_at.rs#L21 "SUDO_UID")).
 
-The install record ([`record.rs`](../../../tools/nonos-install-mac/src/record.rs#L10 "Record")) is kept twice: in the Library of the person,
+The install record ([`record.rs`](../../../tools/nonos-install-mac/src/record.rs#L12 "Record")) is kept twice: in the Library of the person,
 and as the copy of the root at `/private/var/db/nonos-install/install-record.txt`,
 mode 0600 ([`records.rs`](../../../tools/nonos-install-mac/src/records.rs#L4 "ROOT_RECORD")). Each update writes the copy of the root first
 ([`records.rs:46`](../../../tools/nonos-install-mac/src/records.rs#L46 "write_private")). Every
