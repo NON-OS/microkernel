@@ -67,6 +67,8 @@ mod quota_tests;
 #[cfg(test)]
 mod race_tests;
 #[cfg(test)]
+mod refusal_tests;
+#[cfg(test)]
 mod rendezvous_end_tests;
 #[cfg(test)]
 mod rendezvous_gone_tests;
@@ -80,6 +82,8 @@ mod reparent_index_tests;
 mod revoke_index_tests;
 #[cfg(test)]
 mod revoke_loop_tests;
+#[cfg(test)]
+mod revoke_reach_tests;
 #[cfg(test)]
 mod sized_tests;
 #[cfg(test)]
