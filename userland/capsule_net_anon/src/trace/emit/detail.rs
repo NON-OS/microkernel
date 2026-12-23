@@ -21,7 +21,6 @@ use nonos_libc::slice::bytes::debug_line;
 use super::super::write::Line;
 
 /// Report an IPv4 address and port.
-///
 pub fn say_addr(stage: &[u8], address: [u8; 4], port: u16) {
     let mut line = Line::new(stage);
     line.text(b" ");

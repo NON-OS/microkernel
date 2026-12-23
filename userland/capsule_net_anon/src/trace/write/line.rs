@@ -28,7 +28,6 @@ pub struct Line {
 
 impl Line {
     /// Start a line under the shared prefix.
-    ///
     pub fn new(stage: &[u8]) -> Self {
         let mut line = Self { buf: [0u8; LINE_MAX], at: 0 };
         line.text(b"[ANON] ");

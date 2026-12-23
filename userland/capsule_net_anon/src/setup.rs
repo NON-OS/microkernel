@@ -27,7 +27,6 @@ pub enum SetupError {
 }
 
 /// Find net.tcp.
-///
 pub fn run() -> Result<(), SetupError> {
     let mut port = 0u32;
     let mut pid = 0u32;

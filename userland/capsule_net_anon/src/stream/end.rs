@@ -23,13 +23,11 @@ pub const REASON_NOROUTE: u8 = 8;
 pub const REASON_HIBERNATING: u8 = 9;
 
 /// True when the far end finished cleanly, which is not a failure at all.
-///
 pub fn is_clean(reason: u8) -> bool {
     reason == REASON_DONE
 }
 
 /// The reason byte an END body carries, or `MISC` when it carries none.
-///
 pub fn reason(body: &[u8]) -> u8 {
     body.first().copied().unwrap_or(REASON_MISC)
 }

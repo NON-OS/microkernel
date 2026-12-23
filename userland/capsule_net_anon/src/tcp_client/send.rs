@@ -29,7 +29,6 @@ const SEGMENT_MAX: usize = 1460;
 const SEND_DEADLINE_MS: i64 = 10_000;
 
 /// Write every byte, offering again whatever the socket did not take.
-///
 pub fn send_all(port: u32, handle: u32, payload: &[u8]) -> Result<(), u16> {
     let deadline = mk_uptime_ms().saturating_add(SEND_DEADLINE_MS);
     let mut sent = 0usize;

@@ -26,7 +26,6 @@ pub enum StreamStage {
 
 impl StreamStage {
     /// Whether the far end may still send on this stream.
-    ///
     pub fn is_live(self) -> bool {
         matches!(self, StreamStage::Opening | StreamStage::Open)
     }
