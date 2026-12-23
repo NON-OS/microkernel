@@ -933,6 +933,10 @@
       "target": "driver_reply"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "hda_reply"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
