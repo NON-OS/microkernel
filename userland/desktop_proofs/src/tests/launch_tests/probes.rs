@@ -49,6 +49,20 @@ fn unanswered_probes_back_off_and_hold_few_places() {
 }
 
 #[test]
+fn no_wait_between_probes_is_longer_than_the_cap() {
+    let mut l = fresh();
+    let mut last_probe = 1_000;
+    for now in (1_000..1_000 + DEADLINE_MS).step_by(10) {
+        if l.step(Uptime(now), None) == Step::Probe {
+            assert!(now - last_probe <= PROBE_GAP_MAX_MS, "a {} ms wait", now - last_probe);
+            last_probe = now;
+            l.probed(Uptime(now), None);
+        }
+    }
+    assert!(1_000 + DEADLINE_MS - last_probe <= PROBE_GAP_MAX_MS, "the last wait");
+}
+
+#[test]
 fn the_registry_is_asked_at_most_every_look_gap() {
     let mut l = fresh();
     assert!(l.due(Uptime(1_000)));
