@@ -11,8 +11,8 @@ and the proof ABI ([`Cargo.toml:32`](Cargo.toml#L32 "nonos-proof-verify"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`trailer`](fuzz_targets/trailer.rs#L68 "assert") | Against a real enrollment (capsule A of the test fixture, a real STARK), the whole check admits only the honest trailer, and the slot reader never panics; most inputs flip, extend or cut the honest v4 trailer or the honest development path. | not fuzzed in CI ([list](../../fuzz/targets.json#L130 "trailer")) |
-| [`transcript`](fuzz_targets/transcript.rs#L49 "assert") | `read_transcript` never panics, and an accepted transcript names a root its own slots rebuild; an edit of the real fixture transcript is accepted only when the slots still give the recorded root. | not fuzzed in CI ([list](../../fuzz/targets.json#L737 "transcript")) |
+| [`trailer`](fuzz_targets/trailer.rs#L68 "assert") | Against a real enrollment (capsule A of the test fixture, a real STARK), the whole check admits only the honest trailer, and the slot reader never panics; most inputs flip, extend or cut the honest v4 trailer or the honest development path. | not fuzzed in CI ([list](../../fuzz/targets.json#L1457 "trailer")) |
+| [`transcript`](fuzz_targets/transcript.rs#L49 "assert") | `read_transcript` never panics, and an accepted transcript names a root its own slots rebuild; an edit of the real fixture transcript is accepted only when the slots still give the recorded root. | not fuzzed in CI ([list](../../fuzz/targets.json#L1461 "transcript")) |
 | [`device`](fuzz_targets/device.rs#L26 "assert") | Raw device entries: what `decode_device` accepts, `encode_device` writes back to the same bytes. | nightly, 1 min, seeded ([list](../../fuzz/targets.json#L6 "device")) |
 
 ## Run it

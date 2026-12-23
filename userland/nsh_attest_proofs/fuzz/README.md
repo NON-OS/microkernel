@@ -10,11 +10,11 @@ nonos-boot-measure ([`Cargo.toml:21`](Cargo.toml#L21 "nonos-boot-measure")).
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`attest_doc`](fuzz_targets/attest_doc.rs#L33 "assert") | A parsed document is within `MAX_DOC`, is exactly as long as its fields say, carries the PCR list of K1, and every field lies inside the input. | not fuzzed in CI ([list](../../../fuzz/targets.json#L785 "attest_doc")) |
-| [`attest_tcg_log`](fuzz_targets/attest_tcg_log.rs#L35 "assert") | A log that replays is within both caps, and the kernel replay gives the same PCR 4, last application and event count. | not fuzzed in CI ([list](../../../fuzz/targets.json#L797 "attest_tcg_log")) |
-| [`attest_quote`](fuzz_targets/attest_quote.rs#L27 "assert") | A parsed quote is TPM-generated (magic and type) with every field inside the input and its caps. | not fuzzed in CI ([list](../../../fuzz/targets.json#L789 "attest_quote")) |
-| [`attest_publish`](fuzz_targets/attest_publish.rs#L30 "assert") | A parsed publish document (ADR 0003) is within `MAX_PUB` with its magic and version; one that passes the check names as signer the qualified name of the key it carries. | not fuzzed in CI ([list](../../../fuzz/targets.json#L793 "attest_publish")) |
-| [`attest_client_policy`](fuzz_targets/attest_client_policy.rs#L27 "assert") | `nsh-client-policy/1` under a key id no input can match: every input refused at its shape or at the anchor, never opened. | nightly ([list](../../../fuzz/targets.json#L675 "attest_client_policy")) |
+| [`attest_doc`](fuzz_targets/attest_doc.rs#L33 "assert") | A parsed document is within `MAX_DOC`, is exactly as long as its fields say, carries the PCR list of K1, and every field lies inside the input. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1485 "attest_doc")) |
+| [`attest_tcg_log`](fuzz_targets/attest_tcg_log.rs#L35 "assert") | A log that replays is within both caps, and the kernel replay gives the same PCR 4, last application and event count. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1497 "attest_tcg_log")) |
+| [`attest_quote`](fuzz_targets/attest_quote.rs#L27 "assert") | A parsed quote is TPM-generated (magic and type) with every field inside the input and its caps. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1489 "attest_quote")) |
+| [`attest_publish`](fuzz_targets/attest_publish.rs#L30 "assert") | A parsed publish document (ADR 0003) is within `MAX_PUB` with its magic and version; one that passes the check names as signer the qualified name of the key it carries. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1493 "attest_publish")) |
+| [`attest_client_policy`](fuzz_targets/attest_client_policy.rs#L27 "assert") | `nsh-client-policy/1` under a key id no input can match: every input refused at its shape or at the anchor, never opened. | nightly ([list](../../../fuzz/targets.json#L1310 "attest_client_policy")) |
 
 ## Run it
 

@@ -10,8 +10,8 @@ HOST_PROOF and during the session, and the NONOS shell a session runs
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nsh_server_feed`](fuzz_targets/nsh_server_feed.rs#L24 "fuzz_target") | The first byte picks the stage; the oracle in `kit::noise` checks what must hold at each stage ([`Cargo.toml:20`](Cargo.toml#L20 "kit::noise")). | not fuzzed in CI ([list](../../../fuzz/targets.json#L817 "nsh_server_feed")) |
-| [`nsh_shell_line`](fuzz_targets/nsh_shell_line.rs#L82 "assert") | Lines against a host whose registry, resolver and echoes the input chooses: only valid service names asked, only DNS names resolved, only ping echoes 1 to `PING_COUNT`. | not fuzzed in CI ([list](../../../fuzz/targets.json#L821 "nsh_shell_line")) |
+| [`nsh_server_feed`](fuzz_targets/nsh_server_feed.rs#L24 "fuzz_target") | The first byte picks the stage; the oracle in `kit::noise` checks what must hold at each stage ([`Cargo.toml:20`](Cargo.toml#L20 "kit::noise")). | not fuzzed in CI ([list](../../../fuzz/targets.json#L1517 "nsh_server_feed")) |
+| [`nsh_shell_line`](fuzz_targets/nsh_shell_line.rs#L82 "assert") | Lines against a host whose registry, resolver and echoes the input chooses: only valid service names asked, only DNS names resolved, only ping echoes 1 to `PING_COUNT`. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1402 "nsh_shell_line")) |
 
 ## Run it
 

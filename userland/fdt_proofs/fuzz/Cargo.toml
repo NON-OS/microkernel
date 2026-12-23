@@ -37,4 +37,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "aic_irq"
+path = "fuzz_targets/aic_irq.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

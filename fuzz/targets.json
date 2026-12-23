@@ -582,6 +582,10 @@
     },
     {
       "crate": "userland/fdt_proofs",
+      "target": "aic_irq"
+    },
+    {
+      "crate": "userland/fdt_proofs",
       "target": "fdt",
       "seed": true
     },

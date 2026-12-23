@@ -8,7 +8,7 @@ device and the verifier share ([`Cargo.toml:17`](Cargo.toml#L17 "NPSB1")). It li
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`parse`](fuzz_targets/parse.rs#L31 "assert") | Any bytes: `parse` never panics, and an accepted bundle is canonical, so writing its entries again with its nonce gives the same bytes. Half the inputs start from a valid bundle with a fresh SHA-256 digest, so the search reaches past the digest check. | nightly ([list](../../fuzz/targets.json#L671 "parse")) |
+| [`parse`](fuzz_targets/parse.rs#L31 "assert") | Any bytes: `parse` never panics, and an accepted bundle is canonical, so writing its entries again with its nonce gives the same bytes. Half the inputs start from a valid bundle with a fresh SHA-256 digest, so the search reaches past the digest check. | nightly ([list](../../fuzz/targets.json#L1306 "parse")) |
 
 ## Run it
 

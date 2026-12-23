@@ -9,7 +9,7 @@ It links the crate itself ([`Cargo.toml:32`](Cargo.toml#L32 "nonos_dev_release_c
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`listed`](fuzz_targets/listed.rs#L37 "assert_eq") | Any bytes are read whole or refused, never a panic; a listing that reads also decodes as an index, names the operator key of that index as its publisher, and both the index and its one release verify under that key with the same package hash. | nightly ([list](../../../fuzz/targets.json#L711 "listed")) |
+| [`listed`](fuzz_targets/listed.rs#L37 "assert_eq") | Any bytes are read whole or refused, never a panic; a listing that reads also decodes as an index, names the operator key of that index as its publisher, and both the index and its one release verify under that key with the same package hash. | nightly ([list](../../../fuzz/targets.json#L1364 "listed")) |
 
 ## Run it
 

@@ -3,6 +3,7 @@
 //! its own SPIs only, and a line taken with no handler is reported.
 
 use crate::arch::aarch64::interrupt_controller::lines;
+use crate::arch::fdt::find::platform::IrqSource;
 use crate::hardware::broker::irq::aarch64::poll;
 use crate::irq_bench::{bench, bind_line, gic, is_open, SPI, SSD, SSD_IRQ};
 
@@ -17,6 +18,8 @@ fn a_gic_keeps_its_calls_and_its_range() {
     assert!(lines::is_shared(32) && lines::is_shared(1019));
     assert!([31, 1020, 1024, SSD].iter().all(|&l| !lines::is_shared(l)));
     assert!(!is_open(SSD_IRQ));
+    assert_eq!(lines::line_of(IrqSource::Spi(41)), Some(41));
+    assert_eq!(lines::line_of(IrqSource::Aic { die: 0, number: 9 }), None);
 }
 
 #[test]

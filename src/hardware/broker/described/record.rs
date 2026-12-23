@@ -16,7 +16,7 @@
 
 //! `record`: the FDT-bus `DeviceRecord` for a described device, with MMIO
 //! bars from its windows, the clock in bar 0 `aux`, PCI-style class codes
-//! and the SPI as `irq_source`.
+//! and the interrupt line as `irq_source`.
 
 use crate::hardware::broker::device::{
     Bar, BarKind, BusKind, DeviceRecord, DEVICE_FLAG_DMA_NONCOHERENT,
@@ -25,7 +25,7 @@ use crate::hardware::broker::device::{
 use super::register::Described;
 
 /// The record a capsule lists: no vendor, the interface in `device`, its
-/// windows as memory BARs in tree order, and the SPI as `irq_source`.
+/// windows as memory BARs in tree order, and the line as `irq_source`.
 pub(super) fn record(d: &Described) -> DeviceRecord {
     let (class, pci_class, pci_subclass, pci_progif) = d.interface.class();
     let mut bars = [Bar::empty(); 6];

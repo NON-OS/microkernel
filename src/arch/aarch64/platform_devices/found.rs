@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The allowlisted platform devices found in the device tree at boot, their
-//! publication to the broker, and the trigger mode of the SPI of each one.
+//! publication to the broker, and the trigger mode of the line of each one.
 
 // Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
 use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
-use crate::arch::fdt::find::platform::{self, PlatformDevice, MAX_PLATFORM};
+use crate::arch::aarch64::interrupt_controller::lines;
+use crate::arch::fdt::find::platform::{self, PlatformDevice, PlatformIrq, MAX_PLATFORM};
 use crate::arch::fdt::{Fdt, FdtError};
 use crate::hardware::broker::described;
 
@@ -44,9 +45,10 @@ pub fn publish() -> usize {
     all[..*n].iter().filter_map(described_from).filter_map(|d| described::register(&d)).count()
 }
 
-/// Whether `intid` is the SPI of a platform device, and if so its trigger. The
+/// Whether `line` is the interrupt of a platform device, and if so its trigger. The
 /// bind path configures the line from this, never from the capsule.
-pub fn trigger(intid: u32) -> Option<bool> {
+pub fn trigger(line: u32) -> Option<bool> {
     let (all, n) = FOUND.get()?;
-    all[..*n].iter().find_map(|p| p.irq.filter(|irq| irq.intid == intid)).map(|irq| irq.edge)
+    let named = |irq: &PlatformIrq| lines::line_of(irq.source) == Some(line);
+    all[..*n].iter().find_map(|p| p.irq.filter(named)).map(|irq| irq.edge)
 }

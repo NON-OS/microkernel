@@ -24,5 +24,6 @@ mod compatible;
 mod find;
 mod info;
 
+pub(in crate::arch::fdt::find) use compatible::NEEDLES;
 pub use find::find;
 pub use info::{AicInfo, AicVersion};

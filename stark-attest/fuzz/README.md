@@ -9,9 +9,9 @@ out-of-bounds read.
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`trailer`](fuzz_targets/trailer.rs#L11 "fuzz_target") | No panic in `verify_attestation_trailer` on any root (the first 32 bytes) and any trailer; the comment calls it the entry point every consumer runs on attacker bytes. | nightly ([list](../../fuzz/targets.json#L130 "trailer")) |
-| [`proof_ext`](fuzz_targets/proof_ext.rs#L7 "fuzz_target") | No panic in `deserialize_proof_ext` on any bytes: length fields, nested paths and field element canonicality all attacker controlled. | not fuzzed in CI ([list](../../fuzz/targets.json#L745 "proof_ext")) |
-| [`aggregate`](fuzz_targets/aggregate.rs#L10 "fuzz_target") | No panic in `verify_aggregate` on any root and blob: the header and entry framing carry counts and offsets the input chooses, and the parse must refuse them without reading past the blob. | not fuzzed in CI ([list](../../fuzz/targets.json#L741 "aggregate")) |
+| [`trailer`](fuzz_targets/trailer.rs#L11 "fuzz_target") | No panic in `verify_attestation_trailer` on any root (the first 32 bytes) and any trailer; the comment calls it the entry point every consumer runs on attacker bytes. | nightly ([list](../../fuzz/targets.json#L226 "trailer")) |
+| [`proof_ext`](fuzz_targets/proof_ext.rs#L7 "fuzz_target") | No panic in `deserialize_proof_ext` on any bytes: length fields, nested paths and field element canonicality all attacker controlled. | not fuzzed in CI ([list](../../fuzz/targets.json#L1473 "proof_ext")) |
+| [`aggregate`](fuzz_targets/aggregate.rs#L10 "fuzz_target") | No panic in `verify_aggregate` on any root and blob: the header and entry framing carry counts and offsets the input chooses, and the parse must refuse them without reading past the blob. | not fuzzed in CI ([list](../../fuzz/targets.json#L1469 "aggregate")) |
 
 ## Run it
 

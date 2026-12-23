@@ -30,7 +30,7 @@ pub mod aarch64 {
             }
 
             pub(super) use crate::irq_bench::setup::active;
-            pub(super) use lines::{close, close_unclaimed, open, reaches, take_irq};
+            pub(super) use lines::{close, close_unclaimed, line_of, open, reaches, take_irq};
             pub(super) use service::{complete, enter, leave};
         }
 
@@ -51,6 +51,18 @@ pub mod aarch64 {
         /// that lands between the two.
         pub fn after_no_handler(line: u32) -> bool {
             apple_aic::close_unclaimed(line)
+        }
+    }
+}
+
+pub mod fdt {
+    pub mod find {
+        pub mod platform {
+            #[derive(Clone, Copy)]
+            pub enum IrqSource {
+                Spi(u32),
+                Aic { die: u32, number: u32 },
+            }
         }
     }
 }
