@@ -58,8 +58,9 @@ mod ipc_tests;
 mod memory_space_tests;
 #[cfg(test)]
 mod order;
-#[cfg(test)]
-mod part;
+/// The modelled part behind the port grant, for the tests and the fuzz crate.
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod part;
 #[cfg(test)]
 mod predecessor_tests;
 #[cfg(test)]
