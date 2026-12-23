@@ -6,13 +6,14 @@
 # keeps cases.zig built with the patched library there and refuses it built
 # with the stock one, whose Zig code traps into the kernel itself. The
 # leak, the logged error, a test that ends the process resumed as a CRASH,
-# the batch stop, the done mark and the summary are each held. It uses
-# /tmp/zig-std.at and /tmp/zig-std.done, as the runner does on NONOS.
+# the batch stop, the done mark, the summary and the working directory are
+# each held. It uses /tmp/zig-std.at, /tmp/zig-std.done and /tmp/zig-std,
+# as the runner does on NONOS.
 set -euo pipefail
 ZIG="$1" LIB="$2"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK" /tmp/zig-std.at /tmp/zig-std.done' EXIT
+trap 'rm -rf "$WORK" /tmp/zig-std.at /tmp/zig-std.done /tmp/zig-std' EXIT
 fail() { echo "zig std runner check: $*" >&2; exit 1; }
 export ZIG_GLOBAL_CACHE_DIR="$WORK/cache" ZIG_LOCAL_CACHE_DIR="$WORK/cache"
 "$ZIG" test --zig-lib-dir "$LIB" -target x86_64-linux-musl -lc -static \
@@ -32,7 +33,8 @@ has "RUN 5 cases.test.ends_the_process" one
 "$WORK/cases" resume > "$WORK/two" 2>/dev/null && fail "a run with failures exited 0"
 has "CRASH cases.test.ends_the_process (it ended the process or was stopped)" two
 has "PASS cases.test.after_the_end" two
-has "SUMMARY total 7 pass 2 fail 3 crash 1 timeout 0 skip 1" two
+has "PASS cases.test.runs_in_/tmp/zig-std" two
+has "SUMMARY total 8 pass 3 fail 3 crash 1 timeout 0 skip 1" two
 [ -e /tmp/zig-std.done ] || fail "no done mark"
 "$WORK/cases" resume > "$WORK/three" 2>/dev/null
 has "SUMMARY already complete in this boot" three
@@ -55,4 +57,4 @@ if [ $# -ge 4 ]; then
 	grep -q "traps outside the NONOS C library" "$WORK/kept" || fail "the stock build was refused for another reason"
 	echo "zig std runner check: check-built keeps the patched build and refuses the stock one"
 fi
-echo "zig std runner check: verdicts, leak, logged error, crash resumed, batch and done mark held"
+echo "zig std runner check: verdicts, leak, logged error, crash resumed, batch, done mark and place held"

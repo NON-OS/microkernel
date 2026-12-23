@@ -28,8 +28,8 @@ does under the Zig runner.
 `CAPSULE_CAPS_CEILING := 0x15D`:
 
 - `0x01` CoreExec, `0x10` Memory: run, the heap and the threads the tests start.
-- `0x08` IPC, `0x40` FileSystem: the vfs service, for the runner place under `/tmp` and the
-  files the tests make.
+- `0x08` IPC, `0x40` FileSystem: the vfs service, for the runner place under `/tmp`, the
+  files the tests make and `/tmp/zig-std`, the directory they run in.
 - `0x04` Network: the `Io.net` tests, over loopback sockets of net.sockets (MkIpc calls
   through the C library). Zig resolves names itself over those sockets; net.dns is listed
   because the C library it links names it (`nonos-ci/ipc_peers.py`).
@@ -75,14 +75,16 @@ its `/`), and a test removes its own as it ends. It holds no device, graphics or
   serial log sha256 `1ba74e83bc886daa6861d0ec307d0c46a24b0822624f961c86e92ac720e653b3`)
   passes 209 and 314, the two that hung, once each. Cases 315 to 2283 give
   1890 passes and 58 failures, none a crash: 46 in `fs.test`, most on
-  symbolic links, which the store refuses; 11 in `Io.net.test`; and
+  symbolic links, which the store refused then; 11 in `Io.net.test`; and
   `getppid`, `futex_v1` and `memfd_create`. The run then hung at 2284,
   `os.linux.test.test.sysinfo`: the C library cleared the 368 bytes of the
   struct of musl in the 112 that Zig passes, as the Linux kernel writes, and
   so wrote over its stack. It now clears only those 112
   ([`sysinfo.c:34`](../nonos_musl/overlay/src/nonos/sysinfo.c#L34 "KERNEL_SYSINFO_SIZE")),
-  `FUTEX_WAKE_OP` and `memfd_create` are now answered, and `getppid`
-  gives the parent the kernel records. Not yet confirmed by a booted run.
+  `FUTEX_WAKE_OP` and `memfd_create` are now answered, `getppid`
+  gives the parent the kernel records, the store keeps symbolic links below
+  `/tmp`, where the runner now works (`userland/nonos_zig/std/place.zig`),
+  and the capsule holds Network. Not yet confirmed by a booted run.
 - x86_64 only; the aarch64 suite is not built.
 - The suite has not been run over only the calls the NONOS C library answers. The library
   answers ENOSYS to io_uring_setup and futex_waitv (`userland/nonos_musl/README.md`), so the

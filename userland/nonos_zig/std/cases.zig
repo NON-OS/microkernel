@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Tests the std runner is checked against (check.sh): a pass, a skip, a
-//! failure, a leak, a logged error, and a test that ends the process the
-//! first time it runs, as a crash on NONOS would.
+//! failure, a leak, a logged error, a test that ends the process the first
+//! time it runs, as a crash on NONOS would, and the place the tests run in.
 
 const std = @import("std");
 
@@ -40,4 +40,9 @@ test "ends the process" {
 }
 test "after the end" {
     try std.testing.expect(true);
+}
+test "runs in /tmp/zig-std" {
+    var buf: [64]u8 = undefined;
+    const at = std.c.getcwd(&buf, buf.len) orelse return error.NoCwd;
+    try std.testing.expectEqualStrings("/tmp/zig-std", std.mem.sliceTo(at, 0));
 }
