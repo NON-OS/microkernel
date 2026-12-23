@@ -1,0 +1,539 @@
+[
+  {
+    "name": "setup-art-too-light",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "const UNDER_TEXT: u32 = 11;",
+    "new": "const UNDER_TEXT: u32 = 120;",
+    "crate": "userland/setup_screen_proofs",
+    "test": "contrast::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-art-under-keys",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "let below = under(&l, y as u32);",
+    "new": "let below = 256; let _ = under(&l, y as u32);",
+    "crate": "userland/setup_screen_proofs",
+    "test": "contrast::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-art-never-calm",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "Some(art) if calm =>",
+    "new": "Some(art) if calm && art.is_empty() =>",
+    "crate": "userland/setup_screen_proofs",
+    "test": "contrast::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-art-wrong-size-shown",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "art.filter(|art| art.len() == out.len())",
+    "new": "art.filter(|art| art.len() <= out.len())",
+    "crate": "userland/setup_screen_proofs",
+    "test": "picture::no_picture",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-art-no-ground",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "None => out.fill(BACKDROP),",
+    "new": "None => {}",
+    "crate": "userland/setup_screen_proofs",
+    "test": "picture::no_picture",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-bar-too-short",
+    "file": "userland/capsule_install/brand/src/screen/rows.rs",
+    "old": "self.w + 2 * l.reach, h, BAR)",
+    "new": "self.w + 2 * l.reach, self.row_h, BAR)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "bar::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-bar-text-light",
+    "file": "userland/capsule_install/brand/src/screen/rows.rs",
+    "old": "(true, _) => (ON_BAR, ON_BAR),",
+    "new": "(true, _) => (ON_BAR, HINT),",
+    "crate": "userland/setup_screen_proofs",
+    "test": "bar::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-help-not-counted",
+    "file": "userland/capsule_install/brand/src/screen/rows.rs",
+    "old": "n => 2 * l.pad + Style::Body.step(l) + n * Style::Hint.step(l),",
+    "new": "_ => self.row_h,",
+    "crate": "userland/setup_screen_proofs",
+    "test": "bar::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-list-past-room",
+    "file": "userland/capsule_install/brand/src/screen/scroll.rs",
+    "old": "1 + room.saturating_sub(tallest)",
+    "new": "3 + room.saturating_sub(tallest)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "bar::a_long_list",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-window-loses-choice",
+    "file": "userland/capsule_install/brand/src/screen/layout_rules.rs",
+    "old": "sel.saturating_sub(shown / 2).min(rows - shown)",
+    "new": "sel.saturating_sub(shown).min(rows - shown)",
+    "crate": "userland/setup_layout_proofs",
+    "test": "a_window_on_a_list",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "setup-body-too-small",
+    "file": "userland/capsule_install/brand/src/screen/layout_rules.rs",
+    "old": "const BODY_LEAST: f32 = 17.0;",
+    "new": "const BODY_LEAST: f32 = 9.0;",
+    "crate": "userland/setup_screen_proofs",
+    "test": "type_fit::text_is_as_large",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-of-another",
+    "file": "userland/capsule_setup_wizard/src/render/previews.rs",
+    "old": "self.held.iter().find(|h| h.0 == index)",
+    "new": "self.held.iter().find(|h| h.0 >= index)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-neighbour-first",
+    "file": "userland/capsule_setup_wizard/src/render/previews.rs",
+    "old": "[Some(sel), sel.checked_add(1), sel.checked_sub(1)]",
+    "new": "[sel.checked_add(1), Some(sel), sel.checked_sub(1)]",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::the_highlighted",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-previews-never-let-go",
+    "file": "userland/capsule_setup_wizard/src/render/previews.rs",
+    "old": "if self.held.len() < HELD {",
+    "new": "if self.held.len() < HELD * 9 {",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::the_highlighted",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-drops-nearest",
+    "file": "userland/capsule_setup_wizard/src/render/previews.rs",
+    "old": ".max_by_key(",
+    "new": ".min_by_key(",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::the_highlighted",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-says-nothing",
+    "file": "userland/capsule_setup_wizard/src/render/screens/appearance_preview.rs",
+    "old": "if seen.is_some() {",
+    "new": "if seen.is_none() {",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::a_wallpaper_that_cannot",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-from-the-corner",
+    "file": "userland/capsule_install/brand/src/screen/picture.rs",
+    "old": "let at = i / w * 2 * row + i % w * 2;",
+    "new": "let at = i / w * row + i % w;",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::the_small",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-picture-not-pinned",
+    "file": "userland/capsule_install/brand/src/pictures.rs",
+    "old": " && nonos_hash::sha256(bytes) == pin.sha256",
+    "new": "",
+    "crate": "userland/setup_screen_proofs",
+    "test": "previews::every_label",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-backdrop-other-picture",
+    "file": "userland/capsule_install/brand/src/pictures.rs",
+    "old": "b\"nonos-processor-night\"",
+    "new": "b\"nonos-chip\"",
+    "crate": "userland/setup_screen_proofs",
+    "test": "picture::a_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-art-ends-early",
+    "file": "userland/capsule_install/brand/src/screen/art.rs",
+    "old": "l.px(1478), l.px(1670)",
+    "new": "l.px(1300), l.px(1400)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "picture::a_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-failed-commit-forgotten",
+    "file": "userland/capsule_install/brand/src/screen/commits.rs",
+    "old": "self.owed = !bands",
+    "new": "self.owed = false & !bands",
+    "crate": "userland/setup_layout_proofs",
+    "test": "commits_tests::",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "setup-owed-commit-not-whole",
+    "file": "userland/capsule_install/brand/src/screen/commits.rs",
+    "old": "if self.owed { Bands::whole(rows) } else { bands }",
+    "new": "if self.owed && rows == 0 { Bands::whole(rows) } else { bands }",
+    "crate": "userland/setup_layout_proofs",
+    "test": "commits_tests::",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "setup-owed-commit-not-waited-for",
+    "file": "userland/capsule_setup_wizard/src/server/wait.rs",
+    "old": "ctx.commits.owed().then_some(RETRY_MS)",
+    "new": "(ctx.commits.owed() && ctx.width == 0).then_some(RETRY_MS)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "shown::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-owed-commit-not-redrawn",
+    "file": "userland/capsule_setup_wizard/src/server/wait.rs",
+    "old": " || art || ctx.commits.owed()",
+    "new": " || art",
+    "crate": "userland/setup_screen_proofs",
+    "test": "shown::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-preview-before-store",
+    "file": "userland/capsule_setup_wizard/src/render/previews.rs",
+    "old": ".filter(|_| settled())",
+    "new": ".filter(|_| settled() || true)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "shown::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-passphrase-copy-left",
+    "file": "userland/capsule_install/brand/src/screen/letters.rs",
+    "old": "core::ptr::write_volatile(b, 0)",
+    "new": "core::ptr::write_volatile(b, *b)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "wiped::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-passphrase-copy-moved",
+    "file": "userland/capsule_install/brand/src/screen/letters.rs",
+    "old": "String::with_capacity(2 * typed.len())",
+    "new": "String::new()",
+    "crate": "userland/setup_screen_proofs",
+    "test": "wiped::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-name-not-cut",
+    "file": "userland/capsule_install/brand/src/screen/ink.rs",
+    "old": "let room = span.end.saturating_sub(span.start + l.px(12));",
+    "new": "let room = span.end.saturating_sub(span.start + l.px(12)).max(9000);",
+    "crate": "userland/setup_screen_proofs",
+    "test": "wide::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-subtitle-not-cut",
+    "file": "userland/capsule_install/brand/src/screen/chrome.rs",
+    "old": "cut(sub, l.col_w,",
+    "new": "cut(sub, 9000,",
+    "crate": "userland/setup_screen_proofs",
+    "test": "wide::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-narrow-canvas-too-short",
+    "file": "userland/capsule_install/brand/src/screen/layout_rules.rs",
+    "old": "NARROW: u32 = 720",
+    "new": "NARROW: u32 = 0",
+    "crate": "userland/setup_screen_proofs",
+    "test": "bounds::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-name-without-stroke",
+    "file": "userland/capsule_setup_wizard/src/render/screens/review_lines.rs",
+    "old": "Only N\\xD8NOS software runs",
+    "new": "Only NONOS software runs",
+    "crate": "userland/setup_layout_proofs",
+    "test": "name_tests::",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "setup-store-without-stroke",
+    "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+    "old": "SavedError::NoStore =>",
+    "new": "SavedError::NoStore if false =>",
+    "crate": "userland/setup_screen_proofs",
+    "test": "wide::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-name-refusal-kept",
+    "file": "userland/capsule_setup_wizard/src/render/screens/name.rs",
+    "old": "n.refused.take()",
+    "new": "n.refused",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-host-refusal-kept",
+    "file": "userland/capsule_setup_wizard/src/render/screens/host.rs",
+    "old": "n.refused.take()",
+    "new": "n.refused",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-lock-refusal-kept",
+    "file": "userland/capsule_setup_wizard/src/lock/mod.rs",
+    "old": "        self.refused = None;\n        match (self.stage, code) {",
+    "new": "        match (self.stage, code) {",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-lock-failure-kept",
+    "file": "userland/capsule_setup_wizard/src/lock/mod.rs",
+    "old": "(self.refused, self.failed) = (None, false);",
+    "new": "self.refused = None;",
+    "crate": "userland/setup_layout_proofs",
+    "test": "lock_step_tests::",
+    "args": [
+      "--release",
+      "--lib"
+    ]
+  },
+  {
+    "name": "setup-refused-finish-kept",
+    "file": "userland/capsule_setup_wizard/src/render/screens/review/key.rs",
+    "old": "Outcome::Edit(_) | Outcome::Back",
+    "new": "Outcome::Edit(_)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-join-answer-unnamed",
+    "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+    "old": "&[net, b\": \", join_text(code).as_bytes()]",
+    "new": "&[join_text(code).as_bytes()]",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-open-network-said-remembered",
+    "file": "userland/capsule_setup_wizard/src/network/state.rs",
+    "old": "(self.remember && self.pass_len > 0)",
+    "new": "self.remember",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-lost-passphrase-said-remembered",
+    "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+    "old": "n.joined.is_some() && n.pass_len == 0",
+    "new": "n.joined.is_none() && n.pass_len == 0",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-unremembered-not-named",
+    "file": "userland/capsule_setup_wizard/src/render/screens/review/told.rs",
+    "old": "if let Some(why) = ctx.net.unkept {",
+    "new": "if let (Some(why), true) = (ctx.net.unkept, false) {",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "setup-r-offered-while-typing",
+    "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+    "old": "mode::keeps(ctx) && !n.typing",
+    "new": "mode::keeps(ctx)",
+    "crate": "userland/setup_screen_proofs",
+    "test": "stale::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  }
+]
