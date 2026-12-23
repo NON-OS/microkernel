@@ -22,7 +22,7 @@
 const PROCESS_CONTROL: u64 = 1 << 25;
 
 fn read(path: &str) -> String {
-    std::fs::read_to_string(format!("{}/../../{path}", env!("CARGO_MANIFEST_DIR")))
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
         .unwrap_or_else(|_| panic!("{path}"))
 }
 
@@ -35,7 +35,7 @@ fn caps(entry: &str, key: &str) -> u64 {
 
 #[test]
 fn of_the_development_capsules_the_reaper_alone_holds_process_control() {
-    let catalogue = read("tools/nix/capsules.json");
+    let catalogue = read("../../tools/nix/capsules.json");
     let entries: Vec<&str> = catalogue.split("\n  \"slug\": ").skip(1).collect();
     assert!(entries.len() > 100, "{} entries", entries.len());
     let holders: Vec<&str> = entries
@@ -45,19 +45,18 @@ fn of_the_development_capsules_the_reaper_alone_holds_process_control() {
         .map(|e| &e[..e.find(',').expect("the slug")])
         .collect();
     assert_eq!(holders, ["\"stage-reaper\""]);
-    let proof = read("userland/capsule_spawn_proof/Capsule.mk");
+    let proof = read("../../userland/capsule_spawn_proof/Capsule.mk");
     assert!(proof.contains("CAPSULE_OPTIONAL_CAPS      := 0x100208000124\n"));
-    assert!(!read("src/userspace/capsule_spawn_proof/spawn.rs").contains("ProcessControl"));
-    let reaper = read("src/userspace/capsule_stage_reaper/spawn.rs");
+    assert!(!read("../../src/userspace/capsule_spawn_proof/spawn.rs").contains("ProcessControl"));
+    let reaper = read("../../src/userspace/capsule_stage_reaper/spawn.rs");
     assert!(reaper.contains("| Capability::ProcessControl.bit(),"));
 }
 
 #[test]
 fn only_the_stage_lane_names_the_reaper_and_only_beside_the_staged_load() {
     let mut named = Vec::new();
-    let root = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
-    for dir in ["mk", "nonos-mk"] {
-        for e in std::fs::read_dir(format!("{root}/{dir}")).expect(dir) {
+    for dir in ["../../mk", "../../nonos-mk"] {
+        for e in std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).expect(dir) {
             let path = e.expect("an entry").path();
             let text = std::fs::read_to_string(&path).unwrap_or_default();
             if text.contains("stage_reaper") || text.contains("stage-reaper") {
@@ -66,13 +65,15 @@ fn only_the_stage_lane_names_the_reaper_and_only_beside_the_staged_load() {
         }
     }
     assert_eq!(named, ["43-store-stage.mk"]);
-    let stage = read("mk/43-store-stage.mk");
+    let stage = read("../../mk/43-store-stage.mk");
     assert!(!stage[stage.find("NONOS_STORE_STAGE_ENTRIES :=").expect("the entries")..]
         .contains("stage_reaper."));
-    for list in ["tools/nix/store.json", "mk/41-store-launcher.mk", "mk/40-boot-disk.mk"] {
+    for list in
+        ["../../tools/nix/store.json", "../../mk/41-store-launcher.mk", "../../mk/40-boot-disk.mk"]
+    {
         assert!(!read(list).contains("stage_reaper"), "{list}");
     }
-    let nix = read("tools/nix/config.nix");
+    let nix = read("../../tools/nix/config.nix");
     let (before, list) = nix.split_once("testOnlyFeatures = [").expect("testOnlyFeatures");
     let (list, after) = list.split_once("];").expect("testOnlyFeatures ends");
     assert!(list.contains("\"nonos-capsule-stage-reaper\""), "not refused beside release");
@@ -80,9 +81,9 @@ fn only_the_stage_lane_names_the_reaper_and_only_beside_the_staged_load() {
         !before.contains("stage-reaper") && !after.contains("stage-reaper"),
         "a profile names it"
     );
-    let kernel = read("Cargo.toml");
+    let kernel = read("../../Cargo.toml");
     assert!(kernel.contains("nonos-capsule-stage-reaper = [\"nonos-staged-load\"]"));
-    let userspace = read("src/userspace/mod.rs");
+    let userspace = read("../../src/userspace/mod.rs");
     assert!(userspace.contains(
         "#[cfg(feature = \"nonos-capsule-stage-reaper\")]\npub mod capsule_stage_reaper;"
     ));
