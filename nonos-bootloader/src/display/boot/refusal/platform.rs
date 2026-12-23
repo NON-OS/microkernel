@@ -18,11 +18,52 @@
 
 use super::advice::Advice;
 
-pub const PLATFORM: [(&[u8], Advice); 7] = [
+/// A clear ends every key the TPM holds, those of another system too, hence the
+/// words to have ready first.
+const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TPM in the firmware settings. That ends every key in it: first have ready your passphrase or recovery words, and the recovery key of any other system here, such as BitLocker. Recovery in the boot menu starts without it.";
+
+const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
+
+pub const PLATFORM: [(&[u8], Advice); 14] = [
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
         what: b"Its rollback index is below the floor this machine keeps, so a newer release already booted here. Older releases stay refused so known flaws cannot come back.",
         remedy: b"Boot a release at least as new as the last one used on this machine.",
+    }),
+    (b"TPM rollback floor missing: this loader has no release key", Advice {
+        title: b"This loader has no release key",
+        what: b"Hardened and Air-Gapped keep older kernels out by a record in the TPM. This loader was built without the release key that guards it, so it can neither read nor start one.",
+        remedy: b"Restart and choose Standard, or use a release of N\xD8NOS whose loader has the key.",
+    }),
+    (b"TPM rollback floor missing", Advice {
+        title: b"This entry needs a rollback floor in the TPM",
+        what: b"Hardened and Air-Gapped keep older kernels out by a record in the TPM. This machine has no TPM 2.0 turned on, or the release does not cover the way it boots.",
+        remedy: b"Restart and choose Standard, or turn the TPM on in the firmware settings.",
+    }),
+    (b"TPM does not answer", Advice {
+        title: b"The TPM does not answer",
+        what: b"The machine has a TPM, and it did not answer when asked for the oldest release allowed here. An older kernel could pass, so nothing was started.",
+        remedy: b"Power off fully, wait a minute and try again. If it stays, turn the TPM off and on in the firmware settings or update the firmware. Recovery in the boot menu starts without it.",
+    }),
+    (b"TPM rollback record of another", Advice {
+        title: b"The place of the rollback record is taken",
+        what: b"Another system, or a loader with another release key, uses the place in the TPM where the oldest allowed release is kept. An older kernel could pass, so nothing was started.",
+        remedy: REPAIR,
+    }),
+    (b"TPM rollback record unreadable", Advice {
+        title: b"The rollback record cannot be read",
+        what: b"The TPM holds a record of the oldest allowed release, and what is left of it gives none. An older kernel could pass, so nothing was started.",
+        remedy: REPAIR,
+    }),
+    (b"TPM rollback record deleted; the one on the disk remains", Advice {
+        title: b"The rollback record was deleted",
+        what: DELETED,
+        remedy: b"Clear the TPM in the firmware settings. That ends every key in it: first have ready your passphrase or recovery words, and the recovery key of any other system here, such as BitLocker. The record on the disk keeps older kernels out meanwhile.",
+    }),
+    (b"TPM rollback record deleted", Advice {
+        title: b"The rollback record was deleted",
+        what: DELETED,
+        remedy: b"Clear the TPM in the firmware settings. That ends every key in it: first have ready your passphrase or recovery words, and the recovery key of any other system here, such as BitLocker. Then start the newest release you have.",
     }),
     (b"Security policy enforcement failed", Advice {
         title: b"This machine lacks what the entry requires",

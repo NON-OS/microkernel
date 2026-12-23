@@ -567,6 +567,150 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "floor-silent-tpm-absent",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "Found::Silent => PairRead::Broken,",
+  "new": "Found::Silent => PairRead::NotStarted,",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-squatted-index-goes-on",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "Found::Foreign => PairRead::Taken,",
+  "new": "Found::Foreign => PairRead::NotStarted,",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-lost-counter-not-started",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "none(counter_written || base_written)",
+  "new": "none(counter_written)",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-firmware-index-taken",
+  "file": "nonos-bootloader/src/security/tpm_nv/name_check.rs",
+  "old": "if firmware { Found::Firmware } else",
+  "new": "if firmware { Found::Foreign } else",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-half-pair-not-started",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "        None => PairRead::Broken,",
+  "new": "        None => PairRead::NotStarted,",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-taken-boots-standard",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "Self::Taken | Self::Broken | Self::Silent if recovery || !signs => Ok(None),",
+  "new": "Self::Taken | Self::Broken | Self::Silent => Ok(None),",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-recovery-locked-out",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "if recovery || !signs => Ok(None),",
+  "new": "if !signs => Ok(None),",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-deleted-base-in-recovery",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "Self::BaseDeleted if !signs",
+  "new": "Self::BaseDeleted if recovery || !signs",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-broken-said-as-no-tpm",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "the tpm floor was written and cannot be read",
+  "new": "no TPM floor",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-silent-boots-over-a-shadow",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "Self::Silent if shadow.is_none()",
+  "new": "Self::Silent",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-disk-record-always-named",
+  "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
+  "old": "if matches!(shadow, Some(1..)) {",
+  "new": "if true {",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-silent-said-as-broken",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "        Found::Silent if !started => PairRead::Silent,\n",
+  "new": "",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-disk-alone-passed",
+  "file": "nonos-bootloader/src/boot/crypto/rollback/floor.rs",
+  "old": "if index < floor || disk {",
+  "new": "if index < floor {",
+  "test": "floor_rule",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-zero-in-the-tpm-counted",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "(Some(0), Some(s)) => s > 0,",
+  "new": "(Some(0), Some(_)) => false,",
+  "test": "floor_rule",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-clear-without-the-other-keys",
+  "file": "nonos-bootloader/src/display/boot/refusal/platform.rs",
+  "old": ", and the recovery key of any other system here, such as BitLocker. Recovery",
+  "new": ". Recovery",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-no-key-without-a-card",
+  "file": "nonos-bootloader/src/display/boot/refusal/platform.rs",
+  "old": "TPM rollback floor missing: this loader has no release key",
+  "new": "TPM without a key",
+  "test": "tpm_floor",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",

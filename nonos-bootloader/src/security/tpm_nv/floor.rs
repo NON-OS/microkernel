@@ -23,22 +23,17 @@ use super::pair_read::{pair_read_with, PairRead};
 use super::pcr4::pcr4_with;
 use crate::log::logger::log_info;
 use crate::security::tpm_extend::{submit_tpm_command, tpm_present};
-use crate::security::{audit, AuditEvent};
+use crate::security::{audit, AuditEvent, TpmFloor};
 use uefi::table::boot::BootServices;
 
-/// The base of the protected pair is gone while its counter has been written: it
-/// was deleted, and the floor is not begun again (NKA-2026-006).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct BaseDeleted;
-
-/// The rollback floor of the TPM, `Ok(None)` without a TPM or a readable protected
-/// pair, `Err(BaseDeleted)` when its base was deleted. A base set on this
-/// read is said and audited: a new TPM, a cleared one, or the first boot
-/// after the old pair.
-pub fn read_floor(bs: &BootServices, policy: &Policy) -> Result<Option<u64>, BaseDeleted> {
+/// The rollback floor of the TPM, or why there is none. Without a release key
+/// nothing can be read or started. A base set on this read is said and audited: a new
+/// TPM, a cleared one, or the first boot after the old pair.
+pub fn read_floor(bs: &BootServices, policy: Option<&Policy>) -> TpmFloor {
     if !tpm_present(bs) {
-        return Ok(None);
+        return TpmFloor::Absent;
     }
+    let Some(policy) = policy else { return TpmFloor::NoKey };
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
     match pair_read_with(submit, policy, BOOT) {
         PairRead::Floor { floor, set } => {
@@ -46,10 +41,13 @@ pub fn read_floor(bs: &BootServices, policy: &Policy) -> Result<Option<u64>, Bas
                 log_info("rollback", "floor base set on the protected tpm pair");
                 audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base set");
             }
-            Ok(Some(floor))
+            TpmFloor::Read(floor)
         }
-        PairRead::BaseDeleted => Err(BaseDeleted),
-        PairRead::Unreadable => Ok(None),
+        PairRead::NotStarted => TpmFloor::NotStarted,
+        PairRead::Taken => TpmFloor::Taken,
+        PairRead::Broken => TpmFloor::Broken,
+        PairRead::BaseDeleted => TpmFloor::BaseDeleted,
+        PairRead::Silent => TpmFloor::Silent,
     }
 }
 
@@ -58,7 +56,8 @@ pub fn commit_floor(bs: &BootServices, policy: &Policy, target: u64) -> bool {
     if !tpm_present(bs) {
         return false;
     }
-    raise_with(|cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok(), policy, target)
+    let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
+    raise_with(submit, policy, target)
 }
 
 /// PCR 4 now, the value the approvals of the floor must name; `None` without a TPM.
@@ -92,7 +91,13 @@ fn say_drive(role: &str, pair: Pair, read: PairRead) {
         PairRead::BaseDeleted => {
             alloc::format!("{role} drive floor: base at {:#x} deleted", pair.base)
         }
-        PairRead::Unreadable => alloc::format!("{role} drive floor unreadable; kept at 0"),
+        PairRead::NotStarted => alloc::format!("{role} drive floor not started; kept at 0"),
+        PairRead::Taken => {
+            alloc::format!("{role} drive floor replaced by another system; kept at 0")
+        }
+        PairRead::Broken | PairRead::Silent => {
+            alloc::format!("{role} drive floor unreadable; kept at 0")
+        }
     };
     log_info("drive-floor", &line);
 }

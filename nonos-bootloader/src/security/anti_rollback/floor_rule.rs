@@ -42,6 +42,16 @@ pub enum Floor {
     Unprotected,
 }
 
+/// Whether the shadow is all that holds a kernel back: the TPM gives no floor,
+/// or one still at 0, which refuses nothing.
+pub fn disk_alone(tpm: Option<u64>, shadow: Option<u64>) -> bool {
+    match (tpm, shadow) {
+        (None, Some(_)) => true,
+        (Some(0), Some(s)) => s > 0,
+        _ => false,
+    }
+}
+
 /// `tpm` is what the protected pair gave, `None` without a TPM or when the
 /// read failed; `shadow` is the data volume's floor shadow, `None` when the
 /// disk holds none.

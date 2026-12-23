@@ -72,6 +72,8 @@ mod floor_rule_tests;
 #[cfg(test)]
 mod floor_shadow_tests;
 #[cfg(test)]
+mod floor_state_tests;
+#[cfg(test)]
 mod gpt_entry_tests;
 #[cfg(test)]
 mod image_format_tests;
@@ -110,11 +112,19 @@ mod recheck_tests;
 #[cfg(test)]
 pub mod rollback_record_tests;
 #[cfg(test)]
+mod scripted_nv;
+#[cfg(test)]
+mod scripted_policy;
+#[cfg(test)]
+mod scripted_tpm;
+#[cfg(test)]
 mod segment_fit_tests;
 #[cfg(test)]
 mod serial_wait_tests;
 #[cfg(test)]
 mod setup_tests;
+#[cfg(test)]
+mod tpm_floor_tests;
 #[cfg(test)]
 mod tpm_later_tests;
 #[cfg(test)]

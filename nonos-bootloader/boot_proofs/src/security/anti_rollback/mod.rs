@@ -20,6 +20,10 @@ pub mod floor_rule;
 // The rule for a floor that was not raised, unchanged (NKA-2026-006).
 #[path = "../../../../src/security/anti_rollback/raise_rule.rs"]
 pub mod raise_rule;
+// What a TPM without a floor means, unchanged.
+#[path = "../../../../src/security/anti_rollback/tpm_floor.rs"]
+pub mod tpm_floor;
 
-pub use floor_rule::{floor_rule, Floor};
+pub use floor_rule::{disk_alone, floor_rule, Floor};
 pub use raise_rule::{raise_rule, Raise};
+pub use tpm_floor::TpmFloor;

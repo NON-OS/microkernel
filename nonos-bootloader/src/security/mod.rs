@@ -34,7 +34,7 @@ mod tpm_types;
 mod types;
 mod verify;
 
-pub use anti_rollback::{floor_rule, raise_rule, Floor, Raise};
+pub use anti_rollback::{disk_alone, floor_rule, raise_rule, Floor, NoFloor, Raise, TpmFloor};
 pub use audit::{
     audit, audit_alert, get_audit_hash, seal_audit_log, verify_audit_integrity, AuditEvent,
 };
@@ -59,8 +59,7 @@ pub use tpm_extend::{extend_pcr_measurement, measure_boot_components, tpm_presen
 pub use tpm_nv::{
     begin_saves, close_settings, commit_floor, count_save, floor_kept, floor_state, mark_saved,
     pcr4_note, read_floor, read_pcr4, release_policy, save_counter, saved_mark, seal_settings,
-    start_drive_floors, tpm_counter_selftest, Approvals, BaseDeleted, Lock, Mark, PairState,
-    Policy, RC_NO_TPM,
+    start_drive_floors, tpm_counter_selftest, Approvals, Lock, Mark, PairState, Policy, RC_NO_TPM,
 };
 pub use tpm_types::{EV_POST_CODE, PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL, PCR_SETUP};
 pub use types::SecurityContext;
