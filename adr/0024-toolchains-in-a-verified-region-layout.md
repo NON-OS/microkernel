@@ -59,3 +59,13 @@ put it, and the data partition ending at it
 - The installers lay the partition out only with the copy and the kernel
   check, and refuse the kept disk as a target.
 - Until T6d, an update says that it leaves the toolchains as they are.
+
+## Open, for the kernel owner
+
+- The kernel takes the one tools entry wherever a table puts it. A table
+  written by a holder of the block driver service, which reaches the GPT
+  sectors too, can move it over the data partition: the write refusal
+  then refuses the kernel writes there. What is served stays checked by
+  the chunk hashes, so the cost is availability. Whether the kernel holds
+  the tools entry to the place this page gives it, and refuses writes to
+  the GPT sectors, is a kernel decision.
