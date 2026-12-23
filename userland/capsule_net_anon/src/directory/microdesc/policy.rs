@@ -40,7 +40,6 @@ pub fn exits_to(summary: &Summary, port: u16) -> bool {
 }
 
 /// Whether the summary lets every web port out.
-///
 pub fn exits_web(rest: &[u8]) -> bool {
     let Some(verb) = arg(rest, 0) else { return false };
     let Some(ranges) = arg(rest, 1) else { return false };

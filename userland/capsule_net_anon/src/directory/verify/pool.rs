@@ -29,7 +29,6 @@ pub const HASH_SHA256: u8 = 0;
 pub const HASH_SHA1: u8 = 3;
 
 /// Verify `signature` over `digest` under `spki`.
-///
 pub fn rsa_verify(hashid: u8, spki: &[u8], signature: &[u8], digest: &[u8]) -> bool {
     let Some(port) = port() else { return false };
     let mut body = Vec::with_capacity(6 + spki.len() + signature.len() + digest.len());

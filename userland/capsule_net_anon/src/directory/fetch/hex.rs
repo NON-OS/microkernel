@@ -17,7 +17,6 @@
 //! Writing a fingerprint back out as hex for a URL.
 
 /// Uppercase hex of `bytes` into `out`, returning what was written.
-///
 pub fn upper(out: &mut [u8], bytes: &[u8]) -> usize {
     const DIGITS: &[u8; 16] = b"0123456789ABCDEF";
     let mut at = 0usize;

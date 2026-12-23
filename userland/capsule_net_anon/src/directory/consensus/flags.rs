@@ -21,7 +21,6 @@ use crate::directory::number::decimal;
 use crate::path::Flags;
 
 /// Read the flags off an `s` line.
-///
 pub fn parse(rest: &[u8]) -> Flags {
     let mut flags = Flags::default();
     for name in args(rest) {
@@ -41,7 +40,6 @@ pub fn parse(rest: &[u8]) -> Flags {
 }
 
 /// Read the consensus weight off a `w` line.
-///
 pub fn bandwidth(rest: &[u8]) -> u32 {
     for field in args(rest) {
         if let Some(value) = field.strip_prefix(b"Bandwidth=") {

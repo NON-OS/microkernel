@@ -21,7 +21,6 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 /// Decode base64, with or without padding.
-///
 pub fn decode(text: &[u8]) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len() * 3 / 4 + 3);
     let mut acc = 0u32;

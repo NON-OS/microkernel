@@ -26,7 +26,6 @@ const BEGIN: &[u8] = b"-----BEGIN ";
 const END: &[u8] = b"-----END ";
 
 /// The decoded object that follows the line starting at `at`.
-///
 pub fn object_after(body: &[u8], at: usize) -> Option<Vec<u8>> {
     let after_line = at + body.get(at..)?.iter().position(|b| *b == b'\n')? + 1;
     let tail = body.get(after_line..)?;

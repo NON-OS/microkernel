@@ -21,7 +21,6 @@ use crate::directory::number::decimal;
 use crate::path::Weights;
 
 /// Read the eight weights this capsule uses off a `bandwidth-weights` line.
-///
 pub fn parse(rest: &[u8]) -> Weights {
     let mut weights = Weights::default();
     for field in args(rest) {

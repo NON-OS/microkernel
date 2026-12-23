@@ -89,14 +89,12 @@ impl Consensus {
     }
 
     /// Whether `now` is inside the document's validity window.
-    ///
     pub fn valid_at(&self, now: u64) -> bool {
         now >= self.valid_after && now < self.valid_until
     }
 }
 
 /// Whether a newer consensus should be fetched.
-///
 pub fn is_stale(fresh_until: u64, now: u64) -> bool {
     now >= fresh_until
 }
