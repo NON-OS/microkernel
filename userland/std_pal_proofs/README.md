@@ -1,6 +1,6 @@
 # std_pal_proofs
 
-Host proofs for the NONOS platform layer of the std toolchain ([nonos-std](../../toolchain/nonos-std/README.md)) and for the thread entry of [libc](../libc/README.md). The thread trampolines are entered on a fresh stack the way the kernel enters a spawned thread ([`enter.rs`](src/enter.rs#L2 "running")), and the std rules for spawn refusals, `PATH` search, start directory, waits and file-service replies run against the kernel and capsule source they depend on. No crate depends on it; std cites it as the holder of its search and refusal rules ([search.rs](../../toolchain/nonos-std/sys/process/nonos/search.rs#L21 "std_pal_proofs")).
+Host proofs for the NONOS platform layer of the std toolchain ([nonos-std](../../toolchain/nonos-std/README.md)) and for the thread entry of [libc](../libc/README.md). The thread trampolines are entered on a fresh stack the way the kernel enters a spawned thread ([`enter.rs`](src/enter.rs#L2 "running")), and the std rules for spawn refusals, `PATH` search, start directory, waits, file-service replies and symbolic links run against the kernel and capsule source they depend on. No crate depends on it; std cites it as the holder of its search and refusal rules ([search.rs](../../toolchain/nonos-std/sys/process/nonos/search.rs#L21 "std_pal_proofs")).
 
 ## What it holds
 
@@ -8,9 +8,9 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (13 files) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search") and 10 more |
+| `toolchain/nonos-std/sys` (27 files: 12 from `src`, 15 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 22 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
-| `userland/capsule_vfs` (2 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat") |
+| `userland/capsule_vfs` (7 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:8`](tests/vfs_links/store.rs#L8 "fdtable/links.rs"), [`store.rs:11`](tests/vfs_links/store.rs#L11 "tool_trees.rs") and 2 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
 The crate adds its own model and tests:
@@ -20,6 +20,8 @@ The crate adds its own model and tests:
 | [`lib.rs`](src/lib.rs#L2 "registers") | Mounts the std, libc and spawn-proof files and declares the tests |
 | [`enter.rs`](src/enter.rs#L2 "running") | The kernel side of a thread spawn played on Linux: jump to the entry on a bare stack, end with the bare exit |
 | [`support.rs`](tests/vfs_open/support.rs#L2 "descriptor"), [`server.rs`](tests/vfs_stat/server.rs#L2 "Produce") | File-service fixtures: a local descriptor table, and stat replies made by the real `capsule_vfs` handler and encoder |
+| [`server.rs`](tests/vfs_links/server.rs#L2 "link handlers"), [`store.rs`](tests/vfs_links/store.rs#L2 "link store"), [`transport.rs`](tests/vfs_links/transport.rs#L2 "IPC call replaced") | The link handlers and link store of `capsule_vfs` as shipped over a small table of files, reached by std through the shipped path body and errno map |
+| [`model.rs`](tests/vfs_canonicalize/model.rs#L2 "canonicalize meets it"), [`store.rs`](tests/vfs_remove_tree/store.rs#L2 "remove_dir_all") | Models of the file service: links followed for their maker alone, a rooted caller refused readlink, and a tree a listing follows a link into |
 
 ## What it proves
 
@@ -36,8 +38,13 @@ The crate adds its own model and tests:
 - [`copy_verdict_tests.rs`](src/copy_verdict_tests.rs#L17 "copy form") (3 tests): the copy form check reads EACCES from the kind and the line std gives for -13 alone, and each line names the exact or the flipped copy
 - [`datagram_refusal_tests.rs`](src/datagram_refusal_tests.rs#L17 "datagram") (2 tests): a send_to refused ENOTCONN at once off Direct is a SKIP that says why; a slow refusal or another error fails
 - [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
-- [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (3 tests): a file call checks the complete reply before taking the status
-- [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (5 tests): an existence check tells absence from refusal, transport failure and malformed metadata
+- [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (4 tests): a file call checks the complete reply before taking the status, and carries request flags the reply must echo
+- [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (6 tests): an existence check tells absence from refusal, transport failure and malformed metadata; `lstat` reports a link where `stat` follows it
+- [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (2 tests): each errno of the file service reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them
+- [`vfs_links.rs`](tests/vfs_links.rs#L2 "Symbolic links") (9 tests): `symlink` and `read_link` send what the shipped handlers parse; a link outside `/tmp` or in a tool tree, over a name, under a missing or file parent, or read by another process is refused by its kind; a reply is checked; a hard link stays unsupported
+- [`vfs_canonicalize.rs`](tests/vfs_canonicalize.rs#L2 "realpath") (7 tests): `canonicalize` replaces each link on the way, climbs `..` from a target, stops at the fortieth link, asks nothing at or above the file root, and answers a rooted caller with a stat
+- [`vfs_remove_tree.rs`](tests/vfs_remove_tree.rs#L2 "remove_dir_all") (3 tests): `remove_dir_all` removes a link given or met, never its target
+- [`vfs_times_nofollow.rs`](tests/vfs_times_nofollow.rs#L2 "set_times_nofollow") (2 tests): `set_times_nofollow` asks the file service not to follow, and a link there is a loop
 - [`vfs_open_reply.rs`](tests/vfs_open_reply.rs#L2 "descriptor") (3 tests): an open installs a descriptor only after one whole VFS handle arrives
 - [`vfs_read_reply.rs`](tests/vfs_read_reply.rs#L2 "standard") (3 tests): a read reply larger than the buffer or the transfer limit is refused before any copy
 - [`vfs_write_reply.rs`](tests/vfs_write_reply.rs#L2 "standard") (3 tests): a write count that is missing, short, too large or followed by extra bytes is refused
@@ -48,7 +55,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-22 with `--offline` and a scratch `CARGO_TARGET_DIR`: 86 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 111 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.
@@ -57,4 +64,5 @@ The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs
 
 - Threads here are Linux threads entered by `enter.rs`; the real kernel spawn path, scheduler and futex are not exercised.
 - The file-service tests check reply parsing and refusal; they do not run `capsule_vfs` as a capsule or reach a disk.
+- `attr.rs` and `dir.rs` of std use macros only std has, so `FileType::is_symlink` and the metadata of a directory entry are checked on a boot by [spawn_proof](../capsule_spawn_proof/README.md), not here.
 - Only std and libc code that is mounted is covered; the rest of the platform layer is listed in the [nonos-std](../../toolchain/nonos-std/README.md) table, not proved here.
