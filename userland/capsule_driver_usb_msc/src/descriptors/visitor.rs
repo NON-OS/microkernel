@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One descriptor record of a configuration: an interface opens a binding, a
+//! bulk endpoint fills it, and a SuperSpeed companion gives that endpoint its
+//! burst.
+
 use super::types::{MscBinding, ProbeResult};
 use super::wire::*;
 use crate::protocol::MAX_BINDINGS;

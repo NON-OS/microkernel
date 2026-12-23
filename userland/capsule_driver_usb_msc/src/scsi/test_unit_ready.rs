@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TEST UNIT READY (SPC-4, 6.37): whether the medium is present and ready.
+
 /// TEST UNIT READY (SPC opcode 0x00): a zero-data command that reports whether
 /// the medium is present and spun up. A CHECK CONDITION here is how removable
 /// media announces "no medium" or "not ready yet". Returns the 16-byte CDB and

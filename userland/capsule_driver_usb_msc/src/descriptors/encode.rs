@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mass storage bindings found in a configuration, written out as the
+//! reply to a probe.
+
 use super::types::ProbeResult;
 
 pub fn encode_probe(result: &ProbeResult, out: &mut [u8]) -> usize {

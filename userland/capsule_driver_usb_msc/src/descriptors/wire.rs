@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The descriptor types and class codes the configuration walk reads (USB 3.2,
+//! 9.6; USB MSC overview 1.4).
+
 pub const DESC_CONFIGURATION: u8 = 0x02;
 pub const DESC_INTERFACE: u8 = 0x04;
 pub const DESC_ENDPOINT: u8 = 0x05;
