@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The partition table: a protective MBR, a primary header and entry array
-//! at the front of the disk, a backup pair at the end, and four partitions.
+//! at the front of the disk, a backup pair at the end, and four partitions,
+//! or five with the tools partition.
 
 mod entry;
 pub(crate) mod header;

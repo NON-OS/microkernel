@@ -21,7 +21,9 @@
 //!   256 .. 245760       NONOS-STORE  the package store
 //!   245760 .. 262144    NONOS-PLAN   the disk plan, then the key header
 //!   262144 .. E         NONOS-DATA   the data volume the plan names
-//!   E .. end - 33       NONOS-ESP    bootloader, kernel image, boot.cfg
+//!   E .. T              NONOS-TOOLS  the toolchains, on a disk laid out
+//!                                    with them (adr/0024)
+//!   T .. end - 33       NONOS-ESP    bootloader, kernel image, boot.cfg
 //! ```
 //!
 //! The kernel reads the store, the plan and the key header at fixed sectors

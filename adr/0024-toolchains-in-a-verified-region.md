@@ -14,6 +14,7 @@ kernel calls). Nothing here is built.
 | [trust](0024-toolchains-in-a-verified-region-trust.md) | what is checked, where, against what; the kernel call; the start route |
 | [marks](0024-toolchains-in-a-verified-region-marks.md) | who may read the region, and how the kernel marks and clears them |
 | [copy](0024-toolchains-in-a-verified-region-copy.md) | how an installer writes the region (T6): by which process, what is checked, what fails closed |
+| [layout](0024-toolchains-in-a-verified-region-layout.md) | the tools partition of an installed disk (T6b): where it sits, the table, install, update and removal |
 | [plan](0024-toolchains-in-a-verified-region-plan.md) | the units in order, the tests of each, what belongs to the owner |
 | [review](0024-toolchains-in-a-verified-region-review.md) | each finding of both reviews and where it is met |
 | [start](0024-toolchains-in-a-verified-region-start.md) | the amendment for T8, accepted with conditions, not built: the release route that starts a program from a bundle by name |

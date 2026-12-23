@@ -18,7 +18,7 @@
 //! another system and the disk can be used again.
 //!
 //! Only a disk whose primary table is exactly the one this writer lays down,
-//! the four NØNOS partitions and nothing else, is touched (`plan`): a disk
+//! the NØNOS partitions and nothing else, is touched (`plan`): a disk
 //! that holds another system, or shares one, is refused before any write.
 //! Removal clears what makes the disk boot and open as NØNOS and leaves the
 //! rest; it is not a secure wipe (`run`).

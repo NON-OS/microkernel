@@ -35,7 +35,7 @@ smaller than `MIN_DISK_SECTORS` is refused.
 | `keep` | `read_installed`: whether an update keeps the data of an installed disk, from its table, plan and key header; `DiskAnswers`: setup answers out of the store of that disk |
 | `boot_media` | `is_boot_media`: whether a disk is the medium this machine booted from, by its ESP GUID, an MBR signature, or the loader file |
 | `describe` | the rows the installer shows for what will be written, or kept and written |
-| `remove` | `remove`: clear both tables, the head of the ESP, the store header, the plan and key header and the data volume header ring of a disk whose table holds the four installer partitions and nothing else, primary table last; any other disk is refused unwritten |
+| `remove` | `remove`: clear both tables, the head of the ESP, the store header, the plan and key header, the data volume header ring and the list of a tools partition of a disk whose table holds the installer partitions and nothing else, primary table last; any other disk is refused unwritten |
 
 A `BlockSink` takes `(lba, bytes)` in whole 512-byte sectors: a block driver in
 the installers (`nonos_blk_client::DeviceSink`), memory in the host tests, so
