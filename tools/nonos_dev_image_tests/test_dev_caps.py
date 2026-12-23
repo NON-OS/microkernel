@@ -20,14 +20,15 @@ adds it to that capsule optional caps and ceiling, and to those of no other; a
 release seal never reads it. The vfs DrivePackages (bit 48), for /pkg, and
 the DriveModels of engine.tide (bit 49), for the models drive, until the release
 trust set is sealed again with them; and the LocalSign of the Terminal (bit 33)
-and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, which a
-release terminal never holds (test_terminal_dev_caps.py); and the
+and ProcessSpawn (bit 44), for `nonos dev build` and `nonos dev run`, and its
+Keyring (bit 28), for `nonos dev publish`, which a release terminal never holds (test_terminal_dev_caps.py); and the
 ThreadRedirect of libc-test (bit 50, ADR 0002), which no release image grants
 (scripts/check_thread_redirect_cap.py); and the LocalSign and ProcessSpawn of
 cc-test, rustc-test and go-test, which their registry entries ask on a
 development kernel alone (test_cc_test_dev_caps.py, test_go_test_dev_caps.py,
 ADR 0006); and the ProcessSpawn of test262 and cpython
-(test_test262_dev_caps.py, test_cpython_dev_caps.py)."""
+(test_test262_dev_caps.py, test_cpython_dev_caps.py); and the Debug of settle
+(bit 8), for its line on a reply the kernel refused."""
 
 import json
 import sys
@@ -43,11 +44,12 @@ DRIVE_PACKAGES = 1 << 48
 DRIVE_MODELS = 1 << 49
 LOCAL_SIGN, PROCESS_SPAWN = 1 << 33, 1 << 44
 THREAD_REDIRECT = 1 << 50
+KEYRING, DEBUG = 1 << 28, 1 << 8
 # Each capsule a development seal grants more, and what.
-DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN,
+DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN | KEYRING,
             "libc-test": THREAD_REDIRECT, "cc-test": LOCAL_SIGN | PROCESS_SPAWN,
             "rustc-test": LOCAL_SIGN | PROCESS_SPAWN, "go-test": LOCAL_SIGN | PROCESS_SPAWN,
-            "test262": PROCESS_SPAWN, "cpython": PROCESS_SPAWN}
+            "test262": PROCESS_SPAWN, "cpython": PROCESS_SPAWN, "nox-settle": DEBUG}
 
 
 def sealed(development):
