@@ -15,7 +15,7 @@ The measurement moves when any input moves:
   the device pack format);
 - the files the image ships, or the GTK caches, change;
 - a file the NONOS image itself carries in its Linux tree (the "linux"
-  group of [`tools/nix/store.json:220`](../../tools/nix/store.json#L220 "linux")) is in the closure, or stops being one:
+  group of [`tools/nix/store.json:219`](../../tools/nix/store.json#L219 "linux")) is in the closure, or stops being one:
   the device refuses any package that would replace one of those files
   ([install/place/check.rs](../../userland/capsule_linux/src/linux/install/place/check.rs#L52 "member_refused")) and fails the whole install, so the image is
   built without that entry, said by name as `<package>: <path> left out:
