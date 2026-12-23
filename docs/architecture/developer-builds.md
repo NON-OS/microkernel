@@ -19,7 +19,7 @@ capability and takes no grant, so it is not what the gate kind-3 network app
 or the editor round trip need. `nonos dev build` therefore builds a native
 program: the Terminal tars the app sources to an offline Linux run that calls
 cargo for the NØNOS target with the toolchain on the packages drive at `/pkg`
-([dev/build.rs](../../userland/capsule_terminal/src/command/builtin/dev/mod.rs#L33 "build")), keeps what it
+([`userland/capsule_terminal/src/command/builtin/dev/mod.rs:34`](../../userland/capsule_terminal/src/command/builtin/dev/mod.rs#L34 "build")), keeps what it
 wrote under `out/` and tags it (`built.rs` beside it). Grant, confirm and the
 start of a tagged build follow it; [Build an app on this machine](../using/build-an-app.md)
 walks through all four.

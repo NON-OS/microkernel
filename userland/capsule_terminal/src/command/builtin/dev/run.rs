@@ -22,11 +22,12 @@ use super::confirm::confirm;
 use super::grant::grant;
 use super::import::import;
 use super::new::new;
+use super::prove::prove;
 use crate::command::output::Output;
 use crate::term::state::State;
 
 const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev build NAME   (compile it here, then tag it)\n       nonos dev run NAME [ARGS...]   (start what it built)\n       nonos dev ask NAME PHRASE   (ask for it at the console, not from the start)
-       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)\n       nonos dev publish NAME [DESCRIPTION]   (list it in the Agora)\n       nonos dev import NAME   (list one published on another machine)";
+       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)\n       nonos dev prove NAME   (what its build proves, and what not)\n       nonos dev publish NAME [DESCRIPTION]   (list it in the Agora)\n       nonos dev import NAME   (list one published on another machine)";
 
 /// Run `nonos ...` as typed; false when it did not do what was asked.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
@@ -36,6 +37,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
         Some([b"dev", b"grant"]) => grant(state, &args[3..]),
         Some([b"dev", b"confirm"]) => confirm(state, &args[3..]),
         Some([b"dev", b"import"]) => import(state, &args[3..]),
+        Some([b"dev", b"prove"]) => prove(state, &args[3..]),
         /* A build, a run and a publish are jobs (jobs/classify_builtin.rs);
          * here only when the line is more than the command, as in a pipe. */
         Some([b"dev", b"build" | b"run" | b"publish"]) => {

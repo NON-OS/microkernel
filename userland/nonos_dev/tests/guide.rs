@@ -92,6 +92,14 @@ fn the_publish_lines_are_what_the_terminal_says() {
 }
 
 const RUN: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/run.rs");
+const BUILDING: &str = include_str!("../../../docs/using/build-an-app.md");
+
+#[test]
+fn the_guide_shows_the_proof_command_the_terminal_knows() {
+    assert!(BUILDING.contains("## See what it proves\n\n```\nnonos dev prove hello\n```"));
+    assert!(RUN.contains("nonos dev prove NAME   (what its build proves, and what not)"));
+    assert!(RUN.contains("Some([b\"dev\", b\"prove\"]) => prove(state, &args[3..]),"));
+}
 
 /*
  * The section on another machine names the four files a publish leaves

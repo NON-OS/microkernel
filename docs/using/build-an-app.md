@@ -71,6 +71,24 @@ unpacks anything and says that the toolchain is missing and how to make and
 attach the drive
 ([`build.rs:88`](../../userland/nonos_dev/src/build.rs#L88 "exit 127")).
 
+## See what it proves
+
+```
+nonos dev prove hello
+```
+
+The Terminal reads what the build left under `out/` and checks it as
+`nonos dev publish` and an importing machine do, changing nothing
+([`prove.rs:59`](../../userland/capsule_terminal/src/command/builtin/dev/prove.rs#L59 "proven")).
+It says that the trailer folds to the developer root for exactly this
+program and the capabilities its manifest needs, that the receipt names
+this program, its recipe and this trailer, and what is not proven: how
+many sealed tests the receipt holds, and whether it carries a TPM quote
+([`proven.rs:39`](../../userland/nonos_dev_release_check/src/proven.rs#L39 "proven")).
+The fold is a hash path checked in the clear, not a zero-knowledge proof,
+and the line says so. A program changed since its build, or a receipt of
+another build, gets a line of its own and nothing is said proven.
+
 ## Run it
 
 ```
