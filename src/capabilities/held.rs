@@ -49,19 +49,21 @@ pub fn key_of(pcb: &ProcessControlBlock) -> usize {
 /// Open `pid` table for the process `key` under the class mask
 /// `classes`, the capability word of the process: the 44-bit catalogue is the
 /// the class mask of target model.
-/// Without the room for it (core::room) the table stays closed, so every
-/// object call of the process is refused (ESRCH), and serial says why.
-pub fn open_process(pid: Pid, key: usize, classes: u64) {
+/// False, the table left closed and serial saying why, when there is no
+/// room for it (core::room): the spawn is then refused.
+#[must_use]
+pub fn open_process(pid: Pid, key: usize, classes: u64) -> bool {
     let mut g = HELD.lock();
     let held = g.get_or_insert_with(|| Held::new(0, 0));
     if !super::core::room::room_open(held, pid, OPEN_SLOTS) {
         drop(g);
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[CAP] no memory for the capability table of pid ").dec(pid as u64);
-        l.str(b": its object calls are refused").end();
-        return;
+        l.str(b": the spawn is refused").end();
+        return false;
     }
     open(held, pid, key, classes, OPEN_SLOTS);
+    true
 }
 
 /// The process `key`, whose table is at `group`, now holds the capability
@@ -81,18 +83,22 @@ pub fn set_class_mask(group: Pid, key: usize, classes: u64) {
     wake(woken.unwrap_or_default());
 }
 
-/// Thread `tid` joins its process `key`, whose table is at `group`.
-pub fn join_thread(group: Pid, key: usize, tid: Pid) {
+/// Thread `tid` joins its process `key`, whose table is at `group`. False,
+/// serial saying why, when there is no room for it (core::room): the thread
+/// is then not started.
+#[must_use]
+pub fn join_thread(group: Pid, key: usize, tid: Pid) -> bool {
     let mut g = HELD.lock();
-    let Some(held) = g.as_mut() else { return };
+    let Some(held) = g.as_mut() else { return true };
     if !super::core::room::room_join(held, group, tid) {
         drop(g);
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[CAP] no memory for thread ").dec(tid as u64);
-        l.str(b" in the capability table: its object calls are refused").end();
-        return;
+        l.str(b" in the capability table: it is not started").end();
+        return false;
     }
     join(held, group, key, tid);
+    true
 }
 
 /// `pid`, of the process `key` whose table is at `group`, ends. The table

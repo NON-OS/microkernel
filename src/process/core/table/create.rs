@@ -114,6 +114,20 @@ pub(super) fn create_flagged(
     super::enter::enter(pcb, parent_override.map(|_| parent_pid))?;
     #[cfg(not(feature = "nonos-staged-load"))]
     PROCESS_TABLE.add(pcb);
-    crate::capabilities::held::open_process(pid, key, caps);
+    crate::capabilities::held::open_process(pid, key, caps)
+        .then_some(())
+        .ok_or_else(|| no_table(pid))?;
     Ok((pid, parent_pid))
+}
+
+/// A process whose capability table could not open (no memory for it) is
+/// not left to run without one: it is ended before it starts, and the
+/// spawn refused.
+fn no_table(pid: Pid) -> Refused {
+    crate::process::exit::teardown(
+        pid,
+        crate::syscall::microkernel::errnos::ERRNO_NOMEM as i32,
+        false,
+    );
+    "no memory for the capability table".into()
 }

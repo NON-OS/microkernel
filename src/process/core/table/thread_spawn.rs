@@ -101,7 +101,9 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
      * fails ends the thread, and its teardown leaves the table again.
      */
     let key = crate::capabilities::held::key_of(&thread);
-    crate::capabilities::held::join_thread(thread.thread_group_id(), key, tid);
+    if !crate::capabilities::held::join_thread(thread.thread_group_id(), key, tid) {
+        return Err(unstarted(tid, "no memory for the thread in the capability table"));
+    }
     /*
      * Where the IPC calls of the thread are answered. A process has
      * `proc.<pid>` from its spawn; a thread had none, so every call it made
