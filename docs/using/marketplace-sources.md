@@ -23,7 +23,7 @@ The code behind each section, at the commit in the footer.
   - The kernel second ask and the hand-off to `app.linux.install`: `install` in [`src/userspace/init/linux_jobs/service.rs:47-73`](../../src/userspace/init/linux_jobs/service.rs#L47-L73 "install").
   - The chat program held to its BLAKE3: `install` in [`userland/capsule_linux/src/linux/install/tier/install.rs:40-54`](../../userland/capsule_linux/src/linux/install/tier/install.rs#L40-L54 "install"), with `pinned` in [`userland/capsule_linux/src/linux/install/tier/program.rs:29`](../../userland/capsule_linux/src/linux/install/tier/program.rs#L29 "pinned").
   - A Linux package and what it depends on: `closure` and `fetch` in `install_all` at [`userland/capsule_linux/src/linux/install/run.rs:45-69`](../../userland/capsule_linux/src/linux/install/run.rs#L45-L69 "install_all").
-  - The two `Installed software` answers: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/local_software.rs:24`](../../userland/capsule_setup_wizard/src/render/screens/local_software.rs#L24 "MODES").
+  - The two `Installed software` answers: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/local_software.rs:25`](../../userland/capsule_setup_wizard/src/render/screens/local_software.rs#L25 "MODES").
 - What needs a network
   - Linux packages over Tor: `for_installs` in [`userland/nonos_route_link/src/chosen.rs:46-48`](../../userland/nonos_route_link/src/chosen.rs#L46-L48 "for_installs").
 - Where installs are kept

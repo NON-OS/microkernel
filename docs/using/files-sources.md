@@ -7,7 +7,7 @@ Where each fact on the pages of [Files](files.md) comes from in the code.
 The code behind each section, at the commit in the footer.
 
 - The short version
-  - The setup modes, the amnesic one first: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:17-18`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L17-L18 "MODES").
+  - The setup modes, the amnesic one first: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:18-40`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18-L40 "MODES").
 - What Files shows
   - Files browses only the file store: `capsule_file_manager` in [`userland/capsule_file_manager/README.md:5-7`](../../userland/capsule_file_manager/README.md#L5-L7 "capsule_file_manager").
   - The sidebar rows: `side_rows` in [`userland/capsule_file_manager/src/fm/sidebar_rows.rs:28-47`](../../userland/capsule_file_manager/src/fm/sidebar_rows.rs#L28-L47 "side_rows"), with the places in `PLACES` in [`userland/capsule_file_manager/src/fm/sidebar_model.rs:35-36`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L35-L36 "PLACES").

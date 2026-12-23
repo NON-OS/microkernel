@@ -13,7 +13,7 @@ The code behind each section, at the commit in the footer.
   - The four cards: `WIFI` in [`userland/capsule_settings/src/settings/schema/blocks/wifi.rs:21-46`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L21-L46 "WIFI").
   - The keys of the page: `wifi_key` in [`userland/capsule_settings/src/settings/event/wifi_key.rs:42-63`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L42-L63 "wifi_key").
   - The network commands of the Terminal: `GROUPS` in [`userland/capsule_terminal/src/command/builtin/help_layout.rs:33-41`](../../../userland/capsule_terminal/src/command/builtin/help_layout.rs#L33-L41 "GROUPS").
-  - Setup starts on no network: `NO_NETWORK` in [`userland/capsule_setup_wizard/src/render/screens/network.rs:10`](../../../userland/capsule_setup_wizard/src/render/screens/network.rs#L10 "NO_NETWORK"), and the wired-card line is in `userland/capsule_setup_wizard/src/render/screens/network_lines.rs`.
+  - Setup starts on no network: `LIST` in [`userland/capsule_setup_wizard/src/render/screens/network.rs:36`](../../../userland/capsule_setup_wizard/src/render/screens/network.rs#L36 "No network"), and the wired-card line is in `userland/capsule_setup_wizard/src/render/screens/network_lines.rs`.
 - Which networks can be joined
   - The join engine `nonos_wifi_core` and its WPA2, WPA3 and CCMP-128 choice: `select` in [`userland/nonos_wifi_core/src/rsn/select/choose.rs:23-40`](../../../userland/nonos_wifi_core/src/rsn/select/choose.rs#L23-L40 "select").
   - Open networks refused: `OpenNetwork` in [`userland/nonos_wifi_core/src/mlme/judge.rs:50`](../../../userland/nonos_wifi_core/src/mlme/judge.rs#L50 "OpenNetwork").
