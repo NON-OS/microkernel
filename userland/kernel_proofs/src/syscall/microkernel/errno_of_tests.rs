@@ -37,7 +37,7 @@ fn each_capability_refusal_has_its_errno() {
         (CapError::NotMintable, ERRNO_PERM),
         (CapError::ClassDenied, ERRNO_PERM),
         (CapError::ClockExhausted, ERRNO_AGAIN),
-        (CapError::IndexBroken, ERRNO_FAULT),
+        (CapError::IndexBroken, ERRNO_IO),
     ];
     for (e, errno) in table {
         assert_eq!(cap(e), errno, "{e:?}");
