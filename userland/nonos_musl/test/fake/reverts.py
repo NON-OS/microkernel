@@ -154,7 +154,7 @@ REVERTS = {
         (FD, "\to->kind = kind;\n\treturn o;",
              "\to->kind = kind;\n\to->owner = (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);\n\treturn o;"),
         (FD, "vfs_call(current_pid(), OP_CLOSE,", "vfs_call(o->owner, OP_CLOSE,"),
-        (FD, "vfs_call(current_pid(), OP_OPEN,", "vfs_call(o->owner, OP_OPEN,"),
+        (FD, "vfs_call(current_pid(), OP_OPEN |", "vfs_call(o->owner, OP_OPEN |"),
         (FD, "vfs_call(current_pid(), OP_READ,", "vfs_call(o->owner, OP_READ,"),
         (FD, "vfs_call(current_pid(), OP_WRITE,", "vfs_call(o->owner, OP_WRITE,"),
         (FD, "vfs_call(current_pid(), OP_SEEK,", "vfs_call(o->owner, OP_SEEK,"),
