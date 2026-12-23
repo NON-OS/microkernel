@@ -17,7 +17,7 @@
 //! script that unpacks the sources from stdin, runs the recipe with its
 //! messages on stderr and writes the program alone to stdout.
 
-use nonos_dev::{is_source, script, Language, Recipe, TARGET};
+use nonos_dev::{is_source, no_toolchain, script, Language, Recipe, TARGET};
 
 #[test]
 fn sources_are_all_but_what_builds_leave() {
@@ -60,5 +60,20 @@ fn no_script_for_what_makes_no_program_here_or_a_name_the_shell_would_read() {
     }
     for name in ["", "a b", "a;rm", "$(x)", "A"] {
         assert_eq!(script(Language::Rust, name), None, "{name}");
+    }
+}
+
+#[test]
+fn with_no_packages_drive_the_run_says_what_is_missing_and_how_to_add_it() {
+    let s = script(Language::Rust, "hello").unwrap();
+    let line = no_toolchain("cargo");
+    let check = s.find("[ -x /pkg/bin/cargo ] ||").expect("the toolchain is looked for");
+    let said = s.find(&format!("echo '{line}' 1>&2; exit 127;")).expect("the line is said");
+    let unpacked = s.find("tar -xf -").unwrap();
+    assert!(check < said && said < unpacked, "before anything runs: {s}");
+    assert!(!line.contains('\''), "the shell takes it whole");
+    for words in ["cargo is not here", "packages drive", "/pkg", "--rust-drive", "build-an-app.md"]
+    {
+        assert!(line.contains(words), "{words}");
     }
 }

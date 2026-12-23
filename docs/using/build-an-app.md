@@ -66,8 +66,10 @@ messages appear on the screen. When the build succeeds the Terminal writes ([lay
 
 A build that fails, or that writes no program, leaves `out/` as it was ([built.rs:21](../../userland/capsule_terminal/src/command/builtin/dev/built.rs#L21-L22 "keeps nothing")). The
 sources may total 1 MiB ([build.rs:32](../../userland/nonos_dev/src/build.rs#L32 "SOURCES_MAX")). The build needs the packages
-drive with the Rust toolchain attached; without it the run says that
-`cargo` is not found.
+drive with the Rust toolchain attached; without it the run stops before it
+unpacks anything and says that the toolchain is missing and how to make and
+attach the drive
+([`build.rs:88`](../../userland/nonos_dev/src/build.rs#L88 "exit 127")).
 
 ## Run it
 
