@@ -41,7 +41,7 @@ fn key_header(way: u8) -> [u8; 512] {
 fn the_kernel_takes_the_plan_for_every_disk_size() {
     let powers = (23..=48).map(|k| 1u64 << k);
     for total in (MIN_DISK_SECTORS..MIN_DISK_SECTORS + (1 << 20)).chain(powers) {
-        let l = Layout::plan(total, 50_000).unwrap();
+        let l = Layout::plan(total, 50_000, 0).unwrap();
         let sector: [u8; 512] = plan_sector(&l.data).try_into().unwrap();
         assert_eq!(plan_of(&sector, total), Ok((l.data.first, l.data.sectors, 0)), "{total}");
         assert_eq!(plan_of(&sector, l.data.end() - 1), Err(PlanError::PastEnd));

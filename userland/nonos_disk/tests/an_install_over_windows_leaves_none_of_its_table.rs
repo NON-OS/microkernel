@@ -74,12 +74,11 @@ fn an_install_over_windows_leaves_none_of_its_table() {
         let r = r.unwrap();
         let (_, _, _, array) = header(&disk, 1);
         assert_eq!(header(&disk, total - 1).3, array, "{total}");
-        let want: Vec<Row> = (Region::ALL.iter().enumerate())
-            .map(|(i, &region)| {
-                let x = r.layout.extent(region);
+        let want: Vec<Row> = (r.layout.regions().enumerate())
+            .map(|(i, (region, x))| {
                 let attributes = if region == Region::Esp { 0 } else { 1 << 1 };
                 let (kind, name) = (NONOS_TYPES[i].into(), NAMES[i].into());
-                (kind, name, x.first, x.last(), r.partitions[i].0, attributes)
+                (kind, name, x.first, x.last(), r.partitions[region.index()].0, attributes)
             })
             .collect();
         assert_eq!(rows(&array), want, "the NONOS table alone on a disk of {total}");

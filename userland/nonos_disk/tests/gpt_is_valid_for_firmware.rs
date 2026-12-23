@@ -55,14 +55,13 @@ fn the_table_is_one_firmware_accepts() {
         assert_eq!(guid, r.disk_guid.0);
         let entries = gpt_entry::entries(&array);
         assert_eq!(entries.len(), 4);
-        for (i, (e, region)) in entries.iter().zip(Region::ALL).enumerate() {
-            let x = r.layout.extent(region);
+        for (i, (e, (region, x))) in entries.iter().zip(r.layout.regions()).enumerate() {
             assert_eq!((e.first, e.last), (x.first, x.last()), "{}", e.name);
             assert!(first <= e.first && e.first <= e.last && e.last <= end);
             assert!(i == 0 || entries[i - 1].last < e.first, "disk order, no overlap");
             assert_eq!((e.type_text.as_str(), e.name.as_str()), (TYPES[i], NAMES[i]));
             assert_eq!(e.attributes, if region == Region::Esp { 0 } else { 1 << 1 });
-            assert_eq!(e.unique, r.partitions[i].0);
+            assert_eq!(e.unique, r.partitions[region.index()].0);
         }
         let mbr = disk.read_sectors(0, 1);
         assert!(mbr[..446].iter().chain(&mbr[462..510]).all(|&b| b == 0));

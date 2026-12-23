@@ -71,7 +71,9 @@ pub use gpt::written_by_nonos;
 pub use guid::Guid;
 pub use image::{NonosImage, STARTUP_NSH};
 pub use keep::{names_a_volume, read_installed, DiskAnswers, Installed, Keep, NotKept};
-pub use layout::{Extent, Layout, Region, DATA_MIN_SECTORS, ESP_SECTORS, MIN_DISK_SECTORS};
+pub use layout::{
+    Extent, Layout, Region, DATA_MIN_SECTORS, ESP_SECTORS, MIN_DISK_SECTORS, TOOLS_SECTORS,
+};
 pub use plan_sector::plan_sector;
 pub use remove::{removal, remove, Removal, RemoveError, Removed};
 pub use session::{Attempt, Ids, Plan, Progress, Session, Verifier, ENTROPY_BYTES};

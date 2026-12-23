@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The four partitions, in the order they sit on the disk and in the table.
+//! The partitions, in the order they sit on the disk and in the table. The
+//! tools partition is there only on a disk laid out with it.
 
 use super::extent::Extent;
 use super::plan::Layout;
@@ -24,11 +25,25 @@ pub enum Region {
     Store,
     Plan,
     Data,
+    Tools,
     Esp,
 }
 
 impl Region {
-    pub const ALL: [Region; 4] = [Region::Store, Region::Plan, Region::Data, Region::Esp];
+    pub const COUNT: usize = 5;
+    pub const ALL: [Region; Region::COUNT] =
+        [Region::Store, Region::Plan, Region::Data, Region::Tools, Region::Esp];
+
+    /// Its place in `ALL`, where the identifiers of a disk keep its GUID.
+    pub fn index(self) -> usize {
+        match self {
+            Region::Store => 0,
+            Region::Plan => 1,
+            Region::Data => 2,
+            Region::Tools => 3,
+            Region::Esp => 4,
+        }
+    }
 
     /// What it holds, in the words the screens use.
     pub fn what(self) -> &'static str {
@@ -36,18 +51,26 @@ impl Region {
             Region::Store => "the store",
             Region::Plan => "the disk plan",
             Region::Data => "the data volume",
+            Region::Tools => "the toolchains",
             Region::Esp => "the boot partition",
         }
     }
 }
 
 impl Layout {
-    pub fn extent(&self, region: Region) -> Extent {
+    /// Where `region` lies, `None` for a tools partition this disk has not.
+    pub fn extent(&self, region: Region) -> Option<Extent> {
         match region {
-            Region::Store => self.store,
-            Region::Plan => self.plan,
-            Region::Data => self.data,
-            Region::Esp => self.esp,
+            Region::Store => Some(self.store),
+            Region::Plan => Some(self.plan),
+            Region::Data => Some(self.data),
+            Region::Tools => self.tools,
+            Region::Esp => Some(self.esp),
         }
+    }
+
+    /// The partitions this disk has, in disk order, with where each lies.
+    pub fn regions(&self) -> impl Iterator<Item = (Region, Extent)> + '_ {
+        Region::ALL.into_iter().filter_map(|r| Some((r, self.extent(r)?)))
     }
 }

@@ -22,8 +22,8 @@ use crate::layout::Region;
 
 /// Attribute bit 1, "No Block IO Protocol" (UEFI 2.10, section 5.3.3, the
 /// partition entry attributes): firmware must not produce a Block IO device
-/// for the partition, so it does not probe the store, the plan or the
-/// sealed volume for a filesystem.
+/// for the partition, so it does not probe the store, the plan, the sealed
+/// volume or the toolchain region for a filesystem.
 const NO_BLOCK_IO: u64 = 1 << 1;
 
 impl Region {
@@ -34,6 +34,7 @@ impl Region {
             Region::Store => "NONOS-STORE",
             Region::Plan => "NONOS-PLAN",
             Region::Data => "NONOS-DATA",
+            Region::Tools => "NONOS-TOOLS",
             Region::Esp => "NONOS-ESP",
         }
     }
@@ -43,6 +44,7 @@ impl Region {
             Region::Store => Guid::NONOS_STORE,
             Region::Plan => Guid::NONOS_PLAN,
             Region::Data => Guid::NONOS_DATA,
+            Region::Tools => Guid::NONOS_TOOLS,
             Region::Esp => Guid::ESP,
         }
     }

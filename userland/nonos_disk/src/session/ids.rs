@@ -17,16 +17,18 @@
 //! The identifiers a disk is given, drawn from the caller's entropy.
 
 use crate::guid::Guid;
+use crate::layout::{Layout, Region};
 
-/// The disk GUID, a unique GUID for each of the four partitions, and the
-/// FAT volume id.
-pub const ENTROPY_BYTES: usize = 16 + 4 * 16 + 4;
+/// The disk GUID, a unique GUID for each partition a disk may have, and
+/// the FAT volume id.
+pub const ENTROPY_BYTES: usize = 16 + Region::COUNT * 16 + 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ids {
     pub disk: Guid,
-    /// In `Region::ALL` order: store, plan, data, ESP.
-    pub partitions: [Guid; 4],
+    /// In `Region::ALL` order: store, plan, data, tools, ESP. The tools
+    /// GUID is zero on a disk without tools, as its table reads back.
+    pub partitions: [Guid; Region::COUNT],
     pub volume_id: u32,
 }
 
@@ -39,8 +41,23 @@ impl Ids {
         };
         Ids {
             disk: guid(0),
-            partitions: [guid(16), guid(32), guid(48), guid(64)],
+            // The tools GUID takes the last bytes, so every other one keeps
+            // the bytes it took before a disk could have tools.
+            partitions: [guid(16), guid(32), guid(48), guid(84), guid(64)],
             volume_id: u32::from_le_bytes([e[80], e[81], e[82], e[83]]),
         }
+    }
+}
+
+impl Ids {
+    /// The identifiers for `layout`: no GUID for a partition it has not, so
+    /// they equal what an update reads from the table written.
+    pub fn for_layout(mut self, layout: &Layout) -> Ids {
+        for region in Region::ALL {
+            if layout.extent(region).is_none() {
+                self.partitions[region.index()] = Guid([0; 16]);
+            }
+        }
+        self
     }
 }
