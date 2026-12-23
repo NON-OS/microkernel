@@ -47,16 +47,17 @@ L3 changes this test on purpose: the `R/l` case becomes a made link.
 | an unstamped link of pid P met by P rooted at `R`: EACCES | the rooted caller let through an unstamped link |
 | a rename of a link, of a directory that holds one, onto one, each by a caller whose root is not the stamp, the same pid among them: EACCES | `foreign_links` comparing the pid alone |
 | `OP_SYMLINK` and an `OP_MKDIR` through a link, with a fake root source that answers another root at its second ask: the gate, the walk and the handler use the first; `Unknown` EACCES | the link or mkdir handler asks again; `Unknown` folded into `Unrooted` |
-| `canonicalize` of `nonos-std`, through `canon_walk`, and `realpath` of the C library after K1, each over a `readlink` that returns link texts, driven over the store as the tool at `R`: `C/m` naming `d/e/f`, `C/d/e/f/l` naming `../../../tool/x`, the tool canonicalizes `C/m/l` and `C/out/lib.rs`: each answers EACCES, never a path in `R/tool` | readlink served to a root that holds the stamp (the pack path is returned) |
+| `canonicalize` of `nonos-std`, through `canon_walk`, over a `readlink` that returns link texts, driven over the store as the tool at `R`: `C/m` naming `d/e/f`, `C/d/e/f/l` naming `../../../tool/x`, the tool canonicalizes `C/m/l` and `C/out/lib.rs`: each answers EACCES, never a path in `R/tool`; the same for `realpath` in tests K1 | readlink served to a root that holds the stamp (the pack path is returned) |
+| sender 0 for a pid at `R` stats `<tree>/<w>.<m>/a` of another run, once with a link there and once without: ENOENT both times, and the store is not asked | the walk run before the gates as sent (EACCES with the link, ENOENT without) |
 | `Kernel` unlinks a link: served; `Unknown` unlinks one: EACCES; root `/`, from `/tmp/a/l`, the absolute `/tmp/x` made | the removal held to `Kernel` like a use; the prefix rule read literally for `/` (refused) |
 
 ## K1 to K3, the clients
 
 | Test | Planted revert it catches |
 |---|---|
-| K1, the C library tests: `symlink` then `readlink` answer the text; `lstat` of a link is `S_IFLNK` with the length of its text; `rm_tree` over a link of a child removes the link; over an own link `R/d` naming the directory `e`, it removes the link and `R/e` keeps its contents; `realpath` over a link | `lstat` sent with flags 0 (`rm_tree` empties `R/e`); `readlink` left answering EINVAL |
+| K1, the C library tests: `symlink` then `readlink` answer the text; `lstat` of a link is `S_IFLNK` with the length of its text; `rm_tree` over a link of a child removes the link; over an own link `R/d` naming the directory `e`, it removes the link and `R/e` keeps its contents; a rename of a dangling link is made; a rename of a file onto an own link to a directory replaces the link; an `O_NOFOLLOW` open of a link is ELOOP; `realpath` over a link, and with `OP_READLINK` refused as under L0, `realpath` of an ordinary path below the root resolves | `lstat` sent with flags 0 (`rm_tree` empties `R/e`); `unlinkat` stat that follows (EISDIR at `R/d`); `renameat` stat that follows (the dangling rename fails); `O_NOFOLLOW` dropped (the open follows); `readlink` left answering EINVAL; EACCES of a readlink taken as an error with no stat (the ordinary path fails under L0) |
 | K2, `test_runner_ends.py` of each tool: a link dropped between the listing and the `lstat`, and between the `lstat` and the `unlink`: the run is removed, exit 0 | ENOENT taken as a failure (exit 2) |
-| K3, `canon_walk` tests: the tool at `R` canonicalizes `C/m/../x`, `C/m` a link of the child: EACCES | goes on past a refused readlink (answers `C/x`) |
+| K3, `canon_walk` tests: the tool at `R` canonicalizes `C/m/../x`, `C/m` a link of the child: EACCES; with `OP_READLINK` refused as under L0, an ordinary path below the root resolves | goes on past a refused readlink with no stat (answers `C/x`); EACCES taken as an error with no stat (the ordinary path fails) |
 
 ## L3, the gate open: `vfs_rooted_link_gate_tests.rs`
 

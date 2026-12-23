@@ -22,13 +22,14 @@ below the path of a removal, either path of a rename, or either path of
 a copy:
 
 - `Unknown` is refused EACCES, sender 0 included;
-- `Kernel` makes no link and uses none, EACCES; a removal of a link, or
-  of a tree that holds one, is served to `Kernel`, as removal names
-  nothing, and refused to `Unknown`;
+- `Kernel` makes no link and uses none, EACCES; it may remove one;
 - `Rooted(R)` holds every path of the request to `within`, as sent and as
   landed, the second path of a rename too, for sender 0 as for any
   sender, though `held` passes sender 0 today
   ([`root_ask.rs:39`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L39 "held"));
+  the four gates run on the paths as sent before the walk looks up any
+  link, so a path in a tool tree outside the root is ENOENT from the tool
+  gate whether or not a link stands there;
 - the same answer reaches the rooted gate, the tool gate, the walk and the
   handler, the mkdir handler included, which asks again today
   ([`dispatch.rs:62`](../userland/capsule_vfs/src/server/dispatch.rs#L62 "caller_root")),
@@ -93,9 +94,8 @@ is refused, not taken as `R/x`. The text is stored as written, so readlink
 answers what was given. A target may name a path that does not exist; it
 is read again at every follow.
 
-A target never names the own toolchain under `/toolchains/B`, though the
-run may read it there through the rooted gate of ADR 0024: that path is
-outside `R`. A tool passes its sysroot by path, as `--sysroot=/toolchains/B`.
+A target never names the own toolchain under `/toolchains/B`, outside
+`R`, though the run may read it; a tool passes `--sysroot=/toolchains/B`.
 
 ## The tool trees
 

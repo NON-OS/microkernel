@@ -90,3 +90,19 @@ maker (bounds), a path a child hands the tool (use), the tightenings for
 `Kernel` (errors), the notes of `root_prefix.c` and `ops/links.rs` (K1,
 K3), and the overtaken responses above. Condition 1 for go is met by
 naming it out of scope: a go run makes no link, as before.
+
+## Round 5, confirmation: ACCEPT WITH CONDITIONS
+
+Each of the eight conditions of round 4 was found met. No path was found
+that lets a rooted process reach, name or alias anything outside its
+root. Four conditions remain, each met as below.
+
+| Condition | Where met |
+|---|---|
+| 1. `realpath` and `canonicalize` of an ordinary rooted path work at every step of the order, readlink still refused under L0: on EACCES from a readlink below the root, a no-follow stat decides; a test with readlink refused | [units](0006-clang-lld-image-bound-links-units.md), K1, K3 and their rule; [tests](0006-clang-lld-image-bound-links-tests.md), K1, K3 |
+| 2. Sender 0 for a rooted pid gets one errno for a path in a tool tree outside its root, link or none, and the store is not asked first | [place](0006-clang-lld-image-bound-links-place.md#the-root-of-a-request), [errors](0006-clang-lld-image-bound-links-errors.md), tests L2 |
+| 3. K1 names `unlinkat`, `renameat`, `open` with `O_NOFOLLOW` and `utimensat` with `AT_SYMLINK_NOFOLLOW`, with tests for a dangling rename, a rename onto an own link to a directory and an `O_NOFOLLOW` open | units K1, tests K1 |
+| 4. The go tool no longer said to make links; "a go run makes no link" describes the port, and a raw request in a `/tmp/go` run is held to every rule | [use](0006-clang-lld-image-bound-links-use.md), units, out of scope |
+
+The `realpath` case of the L2 row moved to the tests of K1, which it
+needs (note 5).
