@@ -13,7 +13,7 @@ The code behind each section, at the commit in the footer.
   - The sidebar rows: `side_rows` in [`userland/capsule_file_manager/src/fm/sidebar_rows.rs:28-47`](../../userland/capsule_file_manager/src/fm/sidebar_rows.rs#L28-L47 "side_rows"), with the places in `PLACES` in [`userland/capsule_file_manager/src/fm/sidebar_model.rs:35-36`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L35-L36 "PLACES").
   - What a fresh boot holds, with no Downloads folder: `seed` in [`userland/capsule_vfs/src/store/fdtable/seed.rs:27-47`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L27-L47 "seed").
   - Ordinary writes refused under Capsules: `is_read_only` in [`userland/capsule_vfs/src/server/handlers/path/is_read_only.rs:25-26`](../../userland/capsule_vfs/src/server/handlers/path/is_read_only.rs#L25-L26 "is_read_only").
-  - The sample films: `NONOS_STORE_MEDIA_ENTRIES` in [`mk/40-boot-disk.mk:68-71`](../../mk/40-boot-disk.mk#L68-L71 "NONOS_STORE_MEDIA_ENTRIES").
+  - The sample media: `NONOS_STORE_MEDIA_ENTRIES` in [`mk/40-boot-disk.mk:75-78`](../../mk/40-boot-disk.mk#L75-L78 "NONOS_STORE_MEDIA_ENTRIES"), made by `tools/nonos-sample-media`.
   - One store, and no reader for other file systems: `vfs_pool` in [`userland/capsule_vfs/README.md:5-20`](../../userland/capsule_vfs/README.md#L5-L20 "vfs_pool").
 - Opening a file
   - Which app opens which extension: `TABLE` in [`userland/capsule_file_manager/src/fm/open_with_table.rs:45-61`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L45-L61 "TABLE").

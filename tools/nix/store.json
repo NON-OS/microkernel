@@ -97,7 +97,20 @@
    "file": "target/upstream-cpython/pip.conf"
   }
  ],
- "media": [],
+ "media": [
+  {
+   "path": "/Movies/test-pattern.avi",
+   "file": "target/sample-media/test-pattern.avi"
+  },
+  {
+   "path": "/home/nonos/music/a440.wav",
+   "file": "target/sample-media/a440.wav"
+  },
+  {
+   "path": "/home/nonos/music/c-major-scale.wav",
+   "file": "target/sample-media/c-major-scale.wav"
+  }
+ ],
  "cpython_tests": [
   {
    "path": "/usr/lib/nonos_regrtest.py",

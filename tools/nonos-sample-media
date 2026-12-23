@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The sample media a fresh image carries, so Videos and Music have
+something to play: a moving test pattern and two tones, made here from
+nothing. No file is fetched and none holds third-party material; what this
+writes is the project's own, under the licence of the tree
+(AGPL-3.0-or-later).
+
+    tools/nonos-sample-media pack OUT   write the files under OUT
+    tools/nonos-sample-media list       print each store path, file and size
+
+The output is the same bytes on every run: the sound is integer arithmetic
+over one sine table rounded once, and the test pattern is made of flat 8 by
+8 blocks, so every JPEG block is its DC term alone and no floating-point
+transform runs.
+"""
+
+import math
+import os
+import struct
+import sys
+
+# Store path, then the file under OUT.
+FILES = (
+    ("/Movies/test-pattern.avi", "test-pattern.avi"),
+    ("/home/nonos/music/a440.wav", "a440.wav"),
+    ("/home/nonos/music/c-major-scale.wav", "c-major-scale.wav"),
+)
+
+WIDTH, HEIGHT, FPS, FRAMES = 320, 240, 12, 48
+RATE = 44_100
+BARS = ((235, 235, 235), (235, 235, 16), (16, 235, 235), (16, 235, 16),
+        (235, 16, 235), (235, 16, 16), (16, 16, 235), (16, 16, 16))
+
+# ITU T.81 Annex K: the example quantisation and Huffman tables.
+LUMA_Q = (16, 11, 10, 16, 24, 40, 51, 61)
+CHROMA_Q = (17, 18, 24, 47, 99, 99, 99, 99)
+DC_LUMA = ((0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0), tuple(range(12)))
+DC_CHROMA = ((0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0), tuple(range(12)))
+# Every block is flat, so its only AC symbol is EOB (0x00); a table of that one
+# symbol is a whole and valid Huffman table.
+AC_EOB = ((1,) + (0,) * 15, (0x00,))
+
+
+def codes(table):
+    """Symbol -> (code, length), as T.81 Annex C builds them."""
+    counts, symbols = table
+    out, code, k = {}, 0, 0
+    for length, n in enumerate(counts, 1):
+        for _ in range(n):
+            out[symbols[k]] = (code, length)
+            code, k = code + 1, k + 1
+        code <<= 1
+    return out
+
+
+class Bits:
+    def __init__(self):
+        self.out, self.acc, self.n = bytearray(), 0, 0
+
+    def put(self, value, length):
+        self.acc, self.n = (self.acc << length) | value, self.n + length
+        while self.n >= 8:
+            self.n -= 8
+            byte = (self.acc >> self.n) & 0xFF
+            self.out.append(byte)
+            if byte == 0xFF:
+                self.out.append(0)
+
+    def flush(self):
+        if self.n:
+            self.put((1 << (8 - self.n)) - 1, 8 - self.n)
+        return bytes(self.out)
+
+
+def magnitude(v):
+    size = abs(v).bit_length()
+    return size, (v if v >= 0 else v + (1 << size) - 1)
+
+
+def ycbcr(rgb):
+    """JFIF's YCbCr, rounded, in integers."""
+    r, g, b = rgb
+    y = (77 * r + 150 * g + 29 * b + 128) >> 8
+    cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128
+    cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128
+    return tuple(min(255, max(0, c)) for c in (y, cb, cr))
+
+
+def segment(marker, body):
+    return struct.pack(">HH", marker, len(body) + 2) + body
+
+
+def huffman(cls_id, table):
+    counts, symbols = table
+    return bytes([cls_id]) + bytes(counts) + bytes(symbols)
+
+
+def jpeg(blocks_w, blocks_h, colour):
+    """A baseline 4:4:4 JPEG of flat 8x8 blocks; `colour(bx, by)` is RGB."""
+    # Only the DC step is ever used; the AC steps are 1, never read.
+    qtab = [bytes([0]) + bytes(LUMA_Q[0:1]) + bytes([1] * 63),
+            bytes([1]) + bytes(CHROMA_Q[0:1]) + bytes([1] * 63)]
+    head = b"\xff\xd8" + segment(0xFFE0, b"JFIF\0\x01\x01\0\0\x01\0\x01\0\0")
+    head += segment(0xFFDB, qtab[0] + qtab[1])
+    sof = struct.pack(">BHHB", 8, blocks_h * 8, blocks_w * 8, 3)
+    sof += bytes([1, 0x11, 0, 2, 0x11, 1, 3, 0x11, 1])
+    head += segment(0xFFC0, sof)
+    head += segment(0xFFC4, huffman(0x00, DC_LUMA) + huffman(0x10, AC_EOB)
+                    + huffman(0x01, DC_CHROMA) + huffman(0x11, AC_EOB))
+    head += segment(0xFFDA, bytes([3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]))
+    dc = (codes(DC_LUMA), codes(DC_CHROMA), codes(DC_CHROMA))
+    eob = codes(AC_EOB)[0]
+    steps = (LUMA_Q[0], CHROMA_Q[0], CHROMA_Q[0])
+    bits, prev = Bits(), [0, 0, 0]
+    for by in range(blocks_h):
+        for bx in range(blocks_w):
+            for c, level in enumerate(ycbcr(colour(bx, by))):
+                # A flat block's DC coefficient is 8 times its level shift.
+                q = 8 * (level - 128)
+                q = (q + steps[c] // 2) // steps[c] if q >= 0 else -((-q + steps[c] // 2) // steps[c])
+                size, value = magnitude(q - prev[c])
+                prev[c] = q
+                bits.put(*dc[c][size])
+                if size:
+                    bits.put(value, size)
+                bits.put(*eob)
+    return head + bits.flush() + b"\xff\xd9"
+
+
+def pattern(frame):
+    """Colour bars over 3/4 of the height; below, a white block crossing one
+    block a frame, and the frame number in binary, lit block by block."""
+    bw, bh = WIDTH // 8, HEIGHT // 8
+    bars_to = bh * 3 // 4
+
+    def colour(bx, by):
+        if by < bars_to:
+            return BARS[bx * len(BARS) // bw]
+        if by == bars_to + 2:
+            return (235, 235, 235) if bx == frame % bw else (16, 16, 16)
+        if by == bh - 3 and bx < 8:
+            return (235, 235, 16) if frame >> (7 - bx) & 1 else (40, 40, 40)
+        return (16, 16, 16)
+    return jpeg(bw, bh, colour)
+
+
+def chunk(fourcc, body):
+    pad = b"\0" if len(body) & 1 else b""
+    return fourcc + struct.pack("<I", len(body)) + body + pad
+
+
+def riff_list(kind, body):
+    return chunk(b"LIST", kind + body)
+
+
+def avi(frames):
+    """MJPEG in AVI, one video stream, every frame a key frame, with idx1."""
+    usec = 1_000_000 // FPS
+    biggest = max(len(f) for f in frames)
+    avih = struct.pack("<10I4I", usec, biggest * FPS, 0, 0x10, len(frames), 0, 1, biggest,
+                       WIDTH, HEIGHT, 0, 0, 0, 0)
+    strh = b"vidsMJPG" + struct.pack("<IHHIIIIIIIIhhhh", 0, 0, 0, 0, 1, FPS, 0, len(frames),
+                                     biggest, 0xFFFFFFFF, 0, 0, 0, WIDTH, HEIGHT)
+    strf = struct.pack("<IiiHH4sIiiII", 40, WIDTH, HEIGHT, 1, 24, b"MJPG", WIDTH * HEIGHT * 3,
+                       0, 0, 0, 0)
+    hdrl = riff_list(b"hdrl", chunk(b"avih", avih) + riff_list(b"strl", chunk(b"strh", strh)
+                                                                + chunk(b"strf", strf)))
+    movi, index, at = b"", b"", 4
+    for f in frames:
+        c = chunk(b"00dc", f)
+        index += b"00dc" + struct.pack("<III", 0x10, at, len(f))
+        movi, at = movi + c, at + len(c)
+    body = b"AVI " + hdrl + riff_list(b"movi", movi) + chunk(b"idx1", index)
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def sine_table(n):
+    """One period of a sine of `n` samples, as 16-bit integers, a third of
+    full scale; rounded once here so the samples are the same on every host."""
+    return [round(10_922 * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def tone(hz_num, hz_den, samples):
+    """`samples` of a tone of hz_num/hz_den Hz, with a 10 ms ramp at each end
+    so it starts and stops without a click."""
+    table = sine_table(4096)
+    ramp = RATE // 100
+    out = []
+    for k in range(samples):
+        phase = (k * hz_num * 4096 // (hz_den * RATE)) % 4096
+        gain = min(k, samples - 1 - k, ramp)
+        out.append(table[phase] * gain // ramp)
+    return out
+
+
+def wav(samples):
+    data = struct.pack(f"<{len(samples)}h", *samples)
+    fmt = struct.pack("<HHIIHH", 1, 1, RATE, RATE * 2, 2, 16)
+    return b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + len(data)) + b"WAVE" \
+        + chunk(b"fmt ", fmt) + chunk(b"data", data)
+
+
+def scale():
+    """C major from middle C, 0.4 s a note, by just ratios of 264 Hz."""
+    ratios = ((1, 1), (9, 8), (5, 4), (4, 3), (3, 2), (5, 3), (15, 8), (2, 1))
+    out = []
+    for num, den in ratios:
+        out += tone(264 * num, den, RATE * 2 // 5)
+    return out
+
+
+def contents():
+    return {
+        "test-pattern.avi": avi([pattern(f) for f in range(FRAMES)]),
+        "a440.wav": wav(tone(440, 1, RATE * 3)),
+        "c-major-scale.wav": wav(scale()),
+    }
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "pack":
+        os.makedirs(sys.argv[2], exist_ok=True)
+        for name, data in contents().items():
+            with open(os.path.join(sys.argv[2], name), "wb") as f:
+                f.write(data)
+        return 0
+    if len(sys.argv) == 2 and sys.argv[1] == "list":
+        made = contents()
+        for path, name in FILES:
+            print(f"{path} {name} {len(made[name])}")
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

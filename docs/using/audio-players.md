@@ -6,7 +6,7 @@ How to play music and video and look at pictures on NONOS.
 
 Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 
-- The library is the MP3 and WAV files in `/home/nonos/music`. Nothing ships in it: add files by downloading them in Music or by copying them there.
+- The library is the MP3 and WAV files in `/home/nonos/music`. A fresh image carries two there, `a440.wav` (a 440 Hz tone, 3 s) and `c-major-scale.wav` (8 notes), made by `tools/nonos-sample-media`; add more by downloading them in Music or by copying them there.
 - Formats: MP3, decoded by the vendored minimp3 library, and WAV with 8, 16 or 24-bit samples. Every track is converted to 48 kHz for the driver. Any other file is refused with the reason.
 - A track may be at most 32 MiB.
 - Title, artist and album come from ID3v2.2 to 2.4 and ID3v1 tags. A file without tags shows its file name.
@@ -33,7 +33,7 @@ Video (`app.video_player`) plays Motion-JPEG AVI files and nothing else.
 
 - It has no sound. The audio stream of the AVI is not read, and the player shows `Picture only, no sound` where a volume control would be.
 - The library lists the `.avi` files in `/`, `/Movies`, `/Series`, `/Downloads` and `/Clips`, up to 256. MP4, MKV and MOV files are not listed, since they would only refuse to play.
-- An image built from this tree carries sample films under `/Movies`: five AVI files Video plays, and one MP4 it does not list.
+- An image built from this tree carries one sample film, `/Movies/test-pattern.avi`: colour bars, a block crossing the screen and a frame counter, 4 s at 12 frames a second, made by `tools/nonos-sample-media`.
 - Where you stopped in a video is remembered while the window stays open, and forgotten when it closes.
 
 | Key | What it does |

@@ -45,7 +45,8 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     """Resolve the selected store groups to files used by the image packer.
 
     Refuse development-only suites in a release profile and propagate packing
-    errors. Include the wallpaper collection when its capsule is enabled.
+    errors. Include the wallpaper collection when its capsule is enabled, and
+    make the sample media (tools/nonos-sample-media) the media group names.
     """
     by_bin = {f"{e['dir']}/target/{e['target']}/release/{e['bin']}": os.path.join(capsules_out, e["slug"], e["bin"])
               for e in catalogue}
@@ -93,6 +94,11 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
                 src = upstream_file(capsules_out, src)
             elif src.startswith("target/linux-userland/"):
                 src = os.path.join(linux_out, os.path.relpath(src, "target/linux-userland"))
+            elif src.startswith("target/sample-media/"):
+                made = os.path.join(out, "sample-media")
+                if not os.path.isdir(made):
+                    subprocess.run(["python3", "tools/nonos-sample-media", "pack", made], check=True)
+                src = os.path.join(made, os.path.basename(src))
             elif src == "target/wallpapers/collection":
                 src = os.path.join(out, "wallpapers", "collection")
                 subprocess.run(["python3", "tools/nonos-wallpaper-pack", "pack", src], check=True)
