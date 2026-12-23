@@ -14,21 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! CNTKCTL_EL1: lets EL0 read the physical and virtual counters.
+//! CNTKCTL_EL1: lets EL0 read the physical and virtual counters, and nothing
+//! else of the timer.
 
 use core::arch::asm;
 
+/// EL0PCTEN and EL0VCTEN: EL0 reads the counters, as a vDSO clock does.
+const EL0_COUNTERS: u64 = 0b11;
+
 pub(super) fn enable_timer_access() {
-    // SAFETY: EL1 sets CNTKCTL_EL1 EL0PCTEN and EL0VCTEN, letting EL0 read
-    // the counters (as a vDSO clock does); x0 is declared clobbered and no
-    // memory is touched.
-    unsafe {
-        asm!(
-            "mrs x0, cntkctl_el1",
-            "orr x0, x0, #3",
-            "msr cntkctl_el1, x0",
-            out("x0") _,
-            options(nostack)
-        );
-    }
+    // Written whole: its reset value is UNKNOWN (DDI 0487, CNTKCTL_EL1), and
+    // EL0PTEN or EL0VTEN left set would hand EL0 the timer that ticks here.
+    // SAFETY: EL1 sets its own CNTKCTL_EL1; no memory is touched.
+    unsafe { asm!("msr cntkctl_el1, {}", "isb", in(reg) EL0_COUNTERS, options(nostack)) };
 }
