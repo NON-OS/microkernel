@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sizes the wire and the transport are bounded by.
+
 pub const STATUS_LEN: usize = 4;
 pub const MAX_BINDINGS: usize = 8;
 pub const CBW_LEN: usize = 31;
