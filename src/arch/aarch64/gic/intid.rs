@@ -19,7 +19,8 @@
 //!
 //! SGIs, PPIs and SPIs run 0 to 1019. 1020 to 1023 are special values the CPU
 //! interface returns instead of an interrupt. LPIs start at 8192, past a
-//! reserved gap, and only an ITS raises them.
+//! reserved gap, and only an ITS raises them. The gap holds the lines of an
+//! Apple AIC past 1019, which no GIC raises.
 
 /// SGIs, PPIs and SPIs: everything below the special values.
 pub const LINES: u32 = 1020;
@@ -28,8 +29,12 @@ pub const LPI_BASE: u32 = 8192;
 /// LPIs the kernel hands out, from `LPI_BASE` on: enough for every vector the
 /// broker binds, few enough that a handler slot apiece stays small.
 pub const LPI_COUNT: u32 = 1024;
-/// One handler slot per line, then one per LPI.
-pub const SLOTS: usize = (LINES + LPI_COUNT) as usize;
+/// The lines an Apple AIC has past `LINES` (`aic_event::line_of`), from
+/// `AIC_BASE` up to `AIC_END`.
+pub const AIC_BASE: u32 = 1024;
+pub const AIC_END: u32 = 4132;
+/// One handler slot per line, then one per LPI, then one per AIC line.
+pub const SLOTS: usize = (LINES + LPI_COUNT + AIC_END - AIC_BASE) as usize;
 
 /// The INTID an acknowledge returned, `None` for the special values, which
 /// activate nothing and take no end of interrupt. Anything else was
@@ -57,6 +62,8 @@ pub const fn slot(intid: u32) -> Option<usize> {
         Some(intid as usize)
     } else if is_lpi(intid) {
         Some((LINES + (intid - LPI_BASE)) as usize)
+    } else if intid >= AIC_BASE && intid < AIC_END {
+        Some((LINES + LPI_COUNT + (intid - AIC_BASE)) as usize)
     } else {
         None
     }

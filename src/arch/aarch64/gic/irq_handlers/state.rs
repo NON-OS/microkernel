@@ -21,7 +21,8 @@ use core::sync::atomic::{AtomicPtr, AtomicU8};
 
 use super::super::intid::SLOTS;
 
-// Indexed by `intid::slot`: the lines, then the LPIs the kernel hands out.
+// Indexed by `intid::slot`: the lines, the LPIs the kernel hands out, then
+// the lines only an Apple AIC has.
 pub(super) static IRQ_HANDLERS: [AtomicPtr<()>; SLOTS] =
     [const { AtomicPtr::new(core::ptr::null_mut()) }; SLOTS];
 

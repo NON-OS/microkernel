@@ -94,8 +94,8 @@ fn every_interrupt_has_one_mask_bit_of_its_own() {
 
 #[test]
 fn lines_are_one_to_one_and_stay_in_the_shared_range() {
-    for (nr_irq, nr_die) in [(0x380, 1), (0x3a0, 2), (0x200, 1), (900, 2), (1, 1)] {
-        let c = Counts { nr_irq, max_irq: 0x400, nr_die, max_die: nr_die };
+    for (nr_irq, nr_die) in [(0x380, 1), (0x3a0, 2), (1615, 1), (4096, 1), (3000, 2), (1, 1)] {
+        let c = Counts { nr_irq, max_irq: 0x1000, nr_die, max_die: nr_die };
         let mut lines = std::collections::HashSet::new();
         for die in 0..nr_die + 1 {
             for irq in 0..nr_irq + 1 {
@@ -103,24 +103,34 @@ fn lines_are_one_to_one_and_stay_in_the_shared_range() {
                     Some(line) => {
                         assert!(die < nr_die && irq < nr_irq);
                         assert!((FIRST_SHARED_LINE..LINE_END).contains(&line));
+                        assert!(!(1020..=1023).contains(&line), "an answer of a GIC");
                         assert!(lines.insert(line));
                         assert_eq!(source_of(&c, line), Some((die, irq)));
                     }
-                    None => assert!(
-                        die >= nr_die
-                            || irq >= nr_irq
-                            || FIRST_SHARED_LINE + die * nr_irq + irq >= LINE_END
-                    ),
+                    None => assert!(die >= nr_die || irq >= nr_irq || die * nr_irq + irq >= 4096),
                 }
             }
         }
         for line in 0..FIRST_SHARED_LINE {
             assert_eq!(source_of(&c, line), None, "IPI and per-CPU lines are not the AIC's");
         }
-        assert_eq!(source_of(&c, LINE_END), None);
+        for line in (1020..1024).chain([LINE_END, u32::MAX]) {
+            assert_eq!(source_of(&c, line), None, "line {line}");
+        }
     }
     let none = Counts { nr_irq: 0, max_irq: 0x400, nr_die: 1, max_die: 1 };
     assert_eq!(source_of(&none, 40), None);
+}
+
+#[test]
+fn the_devices_of_an_m5_have_lines() {
+    let c = Counts { nr_irq: 1615, max_irq: 0x800, nr_die: 1, max_die: 1 };
+    // Interrupts docs/hardware/apple-m5-j813-adt.tsv names: smc, the last of the
+    // low lines, the first past it, ans, dockchannel-mtp and the highest one.
+    let named = [(633, 665), (987, 1019), (988, 1024), (1143, 1179), (1277, 1313), (1614, 1650)];
+    for (irq, line) in named {
+        assert_eq!(line_of(&c, 0, irq), Some(line), "interrupt {irq}");
+    }
 }
 
 #[test]

@@ -6,6 +6,7 @@
 use crate::aic_model::{Model, Window, V3_DIE_STRIDE, V3_MASK_CLR, V3_MASK_SET};
 use crate::aic_model_regs::{v1, v3, Handle};
 use crate::apple::aic::{Aic, Taken};
+use crate::apple::aic_event::LINE_END;
 use crate::apple::aic_layout::Revision;
 
 #[test]
@@ -25,7 +26,7 @@ fn a_line_masks_and_unmasks_exactly_its_own_bit() {
 fn lines_no_aic_interrupt_is_behind_are_left_alone() {
     let (m, aic) = v3();
     let before = m.borrow().writes.len();
-    for line in [0, 15, 27, 30, 31, 32 + 80, 1019] {
+    for line in [0, 15, 27, 30, 31, 32 + 80, 1019, 1020, 1023, 1024, LINE_END] {
         assert!(!aic.mask(line) && !aic.unmask(line), "line {line}");
     }
     assert_eq!(m.borrow().writes.len(), before);
@@ -49,8 +50,8 @@ fn a_taken_interrupt_stays_masked_until_it_is_finished() {
 
 #[test]
 fn an_interrupt_with_no_line_stays_masked() {
-    // One die of 0x3f0 interrupts: lines run out at 1019, interrupt 987.
-    let m = Model::new(Revision::V3, 0x3f0, 0x400 | (1 << 24));
+    // One die of 0x1020 interrupts: lines run out at interrupt 4095.
+    let m = Model::new(Revision::V3, 0x1020, 0x1020 | (1 << 24));
     let aic = Aic::probe(
         Revision::V3,
         Handle(m.clone(), Window::Core),
@@ -59,10 +60,12 @@ fn an_interrupt_with_no_line_stays_masked() {
         4,
     )
     .unwrap();
-    m.borrow_mut().pending.push((0, 988));
-    assert_eq!(aic.take(), Taken::Stranded { die: 0, irq: 988 });
-    assert!(m.borrow().is_masked(0, 988));
-    assert!(!aic.unmask(32 + 988), "no line reaches it to unmask it");
+    m.borrow_mut().pending.push((0, 4095));
+    assert_eq!(aic.take(), Taken::Line(LINE_END - 1));
+    m.borrow_mut().pending.push((0, 4096));
+    assert_eq!(aic.take(), Taken::Stranded { die: 0, irq: 4096 });
+    assert!(m.borrow().is_masked(0, 4096));
+    assert!(!aic.unmask(LINE_END), "no line reaches it to unmask it");
 }
 
 #[test]

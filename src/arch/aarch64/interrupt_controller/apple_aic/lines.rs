@@ -22,6 +22,11 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::setup::AIC;
 use crate::arch::aarch64::apple::aic::Taken;
+use crate::arch::aarch64::apple::aic_event::{HIGH_BASE, LINE_END, LOW_END};
+use crate::arch::aarch64::gic::intid::{AIC_BASE, AIC_END, LINES};
+
+// Every line the AIC numbers has a handler slot in the table of the GIC driver.
+const _: () = assert!(LOW_END == LINES && HIGH_BASE == AIC_BASE && LINE_END == AIC_END);
 
 pub(in super::super) fn take_irq() -> Option<u32> {
     let aic = AIC.get()?;
