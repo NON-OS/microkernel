@@ -23,6 +23,10 @@ edit, each test run, the close and the build.
 
 `tests/run.rs` holds the loop with stand-ins.
 
+A box that ends before the sealed test does (killed at its time limit, or
+dead) costs the try, not the run: the log keeps a box record with its exit,
+and the next ask is told why.
+
 `tide.rs` asks engine.tide through three ports of its own: the IPC call,
 the tokenizer of the model, and a clock. Each failure ends the ask with one
 line the run keeps: the model is missing, the engine is busy or out of

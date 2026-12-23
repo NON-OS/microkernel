@@ -144,14 +144,13 @@ impl Run {
         self.log.edit(t, &self.target, text.len() as u64);
         let files: Vec<(String, Vec<u8>)> =
             alloc::vec![(self.target.clone(), text.clone().into_bytes())];
+        // A box that ends early costs this try, not the run: a small model
+        // often writes a loop that never returns, and the next try is told.
         let v = match tbox.run(&files) {
             Ok(v) => v,
-            Err(why) => {
-                return self.end(
-                    t,
-                    Outcome::Failed,
-                    &format!("the box did not run the test: {why}"),
-                )
+            Err(end) => {
+                self.log.box_ended(t, &end);
+                return self.again(t, format!("the sealed test did not finish: {}", end.why));
             }
         };
         self.log.tested(t, &v, &self.sealed.path);

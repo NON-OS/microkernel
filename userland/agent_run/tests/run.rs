@@ -19,7 +19,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
-use agent_run::{Answer, Ended, Engine, Folder, Run, Sealed, Step, TestBox, Verdict};
+use agent_run::{Answer, BoxEnd, Ended, Engine, Folder, Run, Sealed, Step, TestBox, Verdict};
 use nonos_eventlog::{Event, Kind, LogHeader, LogReader, Outcome};
 
 const TEST: &str = "import unittest\nfrom solution import add\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n";
@@ -51,11 +51,26 @@ struct Box1 {
     digest: [u8; 32],
 }
 impl TestBox for Box1 {
-    fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, &'static str> {
+    fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
         let adds = files.iter().any(|(_, b)| String::from_utf8_lossy(b).contains("a + b"));
         let said = if adds { String::new() } else { "AssertionError: -1 != 5".into() };
         let (passed, failed) = if adds { (1, 0) } else { (0, 1) };
         Ok(Verdict { passed, failed, duration_ms: 40, said, sealed_digest: self.digest })
+    }
+}
+
+/// Killed at its time limit on the first run, then the same as `Box1`.
+struct Slow {
+    killed: bool,
+    then: Box1,
+}
+impl TestBox for Slow {
+    fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
+        if !self.killed {
+            self.killed = true;
+            return Err(BoxEnd { why: "killed at its time limit", started: true, exit: -9 });
+        }
+        self.then.run(files)
     }
 }
 
@@ -199,4 +214,29 @@ fn an_answer_without_a_file_costs_a_try() {
     r.approve(1, true);
     assert_eq!(r.step(&mut m, &mut d, &mut b, 2), Step::Again);
     assert!(matches!(r.step(&mut m, &mut d, &mut b, 3), Step::Ended(Ended::Shipped { .. })));
+}
+
+#[test]
+fn a_box_killed_at_its_limit_costs_a_try_not_the_run() {
+    let (mut r, mut m, mut d) = (run(2), model(&[Ok(BAD.into()), Ok(GOOD.into())]), Dir::default());
+    let mut b = Slow { killed: false, then: Box1 { digest: sealed().digest } };
+    r.approve(1, true);
+    assert_eq!(r.step(&mut m, &mut d, &mut b, 2), Step::Again);
+    assert!(m.asked.len() == 1 && r.tries_left == 1);
+    assert!(matches!(r.step(&mut m, &mut d, &mut b, 3), Step::Ended(Ended::Shipped { .. })));
+    assert!(m.asked[1].contains("killed at its time limit"), "the next ask is told");
+    let boxed =
+        LogReader::new(r.log.w.bytes()).unwrap().find_map(|rec| match rec.unwrap().event() {
+            Ok(Event::BoxRun(b)) => Some((b.started, b.exit, b.preset.to_string())),
+            _ => None,
+        });
+    assert_eq!(boxed, Some((true, -9, "killed at its time limit".to_string())));
+
+    let (mut r, mut m) = (run(1), model(&[Ok(GOOD.into())]));
+    let mut b = Slow { killed: false, then: Box1 { digest: sealed().digest } };
+    r.approve(1, true);
+    let Step::Ended(Ended::NotShipped(why)) = r.step(&mut m, &mut d, &mut b, 2) else {
+        panic!("the last try ends the run")
+    };
+    assert!(why.contains("no try is left"), "{why}");
 }
