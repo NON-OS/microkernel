@@ -55,6 +55,23 @@ fn every_revision_starts_where_linux_puts_it() {
     assert_eq!((l3.event, l3.target_cpu, l3.sw_set), (0, None, 0x10000 + 4 * 0x200));
 }
 
+/// The `aic` node of a MacBook Air M5 (J813), read by ioreg under macOS on
+/// 2026-12-23: cap0-offset, maxnumirq-offset, extint-baseaddress, and one
+/// value for extintrcfg-stride, intmaskset-stride and intmaskclear-stride.
+#[test]
+fn the_layout_is_the_one_an_m5_states() {
+    assert_eq!((AIC2_INFO1, AIC2_INFO3), (0x4, 0xc));
+    let at = |max_irq| layout(Revision::V3, v2_counts(1615, 0, max_irq, 1).unwrap());
+    let l = at(0x1000);
+    assert_eq!((l.sw_set - 4 * 0x1000, l.die_stride), (0x10000, 0x4a00));
+    // Its window is 0x1cc000 long and its events come from 0x40000 in, a
+    // window of their own, past the registers of the one die.
+    assert_eq!((l.event, l.end), (0, 0x14a00));
+    // No other table size gives that stride, so this is what it must report.
+    let sizes = (1632..=0xffe0).step_by(32);
+    assert_eq!(sizes.filter(|&m| at(m).die_stride == 0x4a00).collect::<Vec<_>>(), [0x1000]);
+}
+
 #[test]
 fn a_dies_tables_follow_in_order_and_fill_its_stride() {
     for rev in [Revision::V1, Revision::V2, Revision::V3] {
@@ -124,7 +141,7 @@ fn lines_are_one_to_one_and_stay_in_the_shared_range() {
 
 #[test]
 fn the_devices_of_an_m5_have_lines() {
-    let c = Counts { nr_irq: 1615, max_irq: 0x800, nr_die: 1, max_die: 1 };
+    let c = Counts { nr_irq: 1615, max_irq: 0x1000, nr_die: 1, max_die: 1 };
     // Interrupts docs/hardware/apple-m5-j813-adt.tsv names: smc, the last of the
     // low lines, the first past it, ans, dockchannel-mtp and the highest one.
     let named = [(633, 665), (987, 1019), (988, 1024), (1143, 1179), (1277, 1313), (1614, 1650)];

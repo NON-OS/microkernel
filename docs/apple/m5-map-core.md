@@ -21,6 +21,8 @@ states, which go through the power manager and `pmp@70E00000`.
 ([`machine.rs:125`](../../nonos-apple-stage1/src/machine.rs#L125 "is_compatible")) and hands the kernel its window; `src/arch/aarch64/apple`
 drives AIC3 ([`aic.rs`](../../src/arch/aarch64/apple/aic.rs#L17 "AIC")), with the register layout and FIQ sources tested in
 `userland/apple_proofs` ([`aic_layout_tests.rs:14`](../../userland/apple_proofs/src/aic_layout_tests.rs#L14 "aic1_counts_come_from_info_alone")).
+That layout is the one the node states (stride 0x4a00 a die, ioreg, 2026-12-23), which takes tables of
+4096 interrupts ([`aic_layout_tests.rs:62`](../../userland/apple_proofs/src/aic_layout_tests.rs#L62 "the_layout_is_the_one_an_m5_states")).
 Every interrupt the ADT names, up to 1614, has a kernel line ([`aic_event.rs:69`](../../src/arch/aarch64/apple/aic_event.rs#L69 "line_of")).
 The broker binds, masks and acknowledges a line through the controller in service
 ([`lines.rs:79`](../../src/arch/aarch64/interrupt_controller/lines.rs#L79 "set_trigger")).

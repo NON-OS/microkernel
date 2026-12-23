@@ -7,12 +7,12 @@ use std::sync::Mutex;
 
 use crate::apple::aic::Regs;
 
-// 0x800 interrupts a table, by hand: IRQ_CFG at 0x10000 for 0x2000, SW_SET and
-// SW_CLR for 0x100 each, then MASK_SET, MASK_CLR and HW_STATE.
-const MASK_SET: u32 = 0x12200;
-const MASK_CLR: u32 = 0x12300;
-const TABLE: u32 = 0x100;
-pub const CORE_SIZE: u64 = 0x12500;
+// 0x1000 interrupts a table, by hand: IRQ_CFG at 0x10000 for 0x4000, SW_SET and
+// SW_CLR for 0x200 each, then MASK_SET, MASK_CLR and HW_STATE.
+const MASK_SET: u32 = 0x14400;
+const MASK_CLR: u32 = 0x14600;
+const TABLE: u32 = 0x200;
+pub const CORE_SIZE: u64 = 0x14a00;
 const NR_IRQ: u32 = 1615;
 
 pub struct Chip {
@@ -33,7 +33,7 @@ impl Regs for Window {
         let mut chip = CHIP.lock().unwrap();
         match (self, offset) {
             (Window::Core, 0x4) => NR_IRQ,
-            (Window::Core, 0xc) => 0x800 | (1 << 24),
+            (Window::Core, 0xc) => 0x1000 | (1 << 24),
             (Window::Events, 0) => {
                 // The read masks what it names; a level stays up.
                 let next = chip.raised.intersection(&chip.open).next().copied();
