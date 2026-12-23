@@ -9,6 +9,7 @@ the docs use. Nothing here starts QEMU."""
 import contextlib
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ import unittest.mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from nonos_qemu import __main__ as launcher, install_target, machine  # noqa: E402
+from nonos_qemu import __main__ as launcher, install_target, machine, pkg_drive  # noqa: E402
 
 
 def parsed(*argv):
@@ -73,6 +74,21 @@ class TargetFile(unittest.TestCase):
         stop = install_target.attach(self.path, 16)
         self.assertIn(f"{8 << 30} bytes, not 16 GiB", stop)
         self.assertEqual(os.path.getsize(self.path), 8 << 30, "the kept disk is left alone")
+
+
+class TargetIommu(unittest.TestCase):
+    """The boot disk takes the one storage controller the kernel admits
+    without an IOMMU, so a target with none is never brought up."""
+
+    def test_a_target_brings_an_iommu_unless_one_was_asked_for(self):
+        self.assertEqual(pkg_drive.iommu(target=16), "intel")
+        self.assertEqual(pkg_drive.iommu(target=16, asked="amd"), "amd")
+        self.assertIsNone(pkg_drive.iommu(target=None))
+
+    def test_the_launcher_hands_the_target_to_the_iommu_choice(self):
+        with open(os.path.join(HERE, "x86.py")) as f:
+            source = f.read()
+        self.assertRegex(source, re.compile(r"unit = pkg_drive\.iommu\([^\n]*\n?[^\n]*a\.install_target\)"))
 
 
 if __name__ == "__main__":

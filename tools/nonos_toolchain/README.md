@@ -74,6 +74,11 @@ enough for the tools partition, 9 GiB at least (`MIN_DISK_SECTORS` and
 nix run .#qemu -- --image <the dev image> --install-target 16
 ```
 
+Without an IOMMU the kernel brings up one storage controller beside the
+display, and the boot disk takes it, so the launcher puts the target
+behind an Intel IOMMU unless a lane names another
+([`pkg_drive.py:56`](../nonos_qemu/pkg_drive.py#L56 "iommu")).
+
 Install from the window ([`docs/install/install-to-disk.md`](../../docs/install/install-to-disk.md))
 or with `install-cli write <word>` ([`userland/tool_install/README.md`](../../userland/tool_install/README.md)),
 then boot the written disk alone with `nix run .#qemu -- --installed`.
