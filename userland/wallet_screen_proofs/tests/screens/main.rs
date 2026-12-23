@@ -34,6 +34,7 @@ mod receive_states;
 mod scroll_rules;
 mod send_keys;
 mod send_states;
+mod senders;
 mod settings_states;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;

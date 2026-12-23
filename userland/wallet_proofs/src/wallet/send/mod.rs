@@ -8,3 +8,5 @@ pub mod gas;
 pub mod outcome;
 /* The ledger, mounted at the crate root, where the intent files name it. */
 pub use crate::sent;
+#[path = "../../../../capsule_wallet_nonos/src/wallet/send/sender.rs"]
+pub mod sender;

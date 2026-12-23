@@ -84,8 +84,11 @@ pub fn took(state: &mut State, address: &[u8; 20], snap: Option<&Snapshot>) -> b
     }
     let was = snap.and_then(|s| used(s.nonce, &[s.eth_balance, s.nox_balance, s.usdc_balance]));
     let (port, owner) = (state.vault.keyring_port, state.vault.owner_pid);
+    /* The settle account is looked at like any path, so the scan goes on
+     * past it, but it is never listed: the Ethereum side does not show it. */
+    let listed = !crate::wallet::send::sender::is_settle_path(at.index, at.branched);
     match was {
-        Some(true) => state.acct.list.push(at),
+        Some(true) if listed => state.acct.list.push(at),
         _ => {
             let _ = forget_key(port, owner, at.id);
         }

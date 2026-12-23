@@ -27,6 +27,8 @@ pub struct AccountSet {
     /// open. Empty until a wallet exists.
     pub list: Vec<Account>,
     pub open: u8,
+    /// The settle account of these words (send::sender), once derived.
+    pub settle: Option<Account>,
     /// The account list read at boot, while some of its accounts are not
     /// derived yet: how many, which was open, and the path of each.
     pub owed: Option<crate::wallet::accounts::file::List>,
@@ -48,6 +50,7 @@ impl AccountSet {
             address_ready: false,
             list: Vec::new(),
             open: 0,
+            settle: None,
             owed: None,
             shown: 0,
             scan: None,

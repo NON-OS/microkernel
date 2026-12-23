@@ -45,7 +45,7 @@ pub use hex_digit::hex_digit;
 pub use locking::lock::lock;
 pub use on_event::on_event;
 pub use probe::probe_tick::probe_tick;
-pub use probe::tx_freshen::take_nonce_and_fee;
+pub use probe::tx_freshen::{take_fee, take_nonce_and_fee};
 pub use recipient::recipient;
 pub use stake::stake_guard::refusal as stake_refusal;
 pub use stake::stake_input::stake_input;

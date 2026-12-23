@@ -60,5 +60,15 @@ pub fn plan(state: &State) -> Result<Plan, &'static str> {
 }
 
 fn stake_plan(purpose: Purpose, to: [u8; 20], amount: u128, data: Vec<u8>, chain_id: u64) -> Plan {
-    Plan { purpose, asset: ASSET_NOX, recipient: to, amount, to, value: 0, data, chain_id }
+    Plan {
+        purpose,
+        asset: ASSET_NOX,
+        recipient: to,
+        amount,
+        to,
+        value: 0,
+        data,
+        chain_id,
+        from: super::Sender::Open,
+    }
 }

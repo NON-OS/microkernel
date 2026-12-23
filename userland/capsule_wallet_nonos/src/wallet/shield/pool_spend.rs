@@ -15,8 +15,9 @@
 //! A private payment, a withdrawal or an insert on the depth 26 pool. The
 //! shield proves it on this machine and answers one settle call; the
 //! wallet checks that call against what was asked (pool_spend_check),
-//! reviews it like any payment and signs it with this account, which sends
-//! it itself: no relayer and no bundler stands between it and the pool.
+//! reviews it like any payment and signs it with the settle account
+//! (send::sender), which sends it itself: no relayer and no bundler stands
+//! between it and the pool.
 
 use alloc::format;
 use alloc::string::String;
@@ -69,11 +70,15 @@ pub fn spend(state: &mut State) {
         Ok(asked) => asked,
         Err(why) => return state.shield_ui.failure = Some(String::from(why)),
     };
+    let own = match crate::wallet::accounts::ensure_settle(state) {
+        Ok(pool) => hex(&pool.address),
+        Err(why) => return state.shield_ui.failure = Some(String::from(why)),
+    };
     let (kind, word) = if withdraw { (Kind::Withdraw, "withdraw") } else { (Kind::Send, "send") };
     let flow =
         PoolFlow { kind, asset, units, base, receiver, to: to.clone(), ..Default::default() };
     state.shield_ui.flow = flow;
-    let (asset, units, own) = (hex(&asset), format!("{units}"), hex(&state.acct.address));
+    let (asset, units) = (hex(&asset), format!("{units}"));
     super::job::start(state, OP_POOL_SPEND, &[word, &asset, &units, &to, &own]);
 }
 
@@ -81,9 +86,12 @@ pub fn spend(state: &mut State) {
 pub fn insert(state: &mut State) {
     let pending = state.shield_ui.pool.as_ref().and_then(|v| v.held.iter().find(|h| h.pending > 0));
     let Some(asset) = pending.map(|h| h.asset) else { return };
+    let own = match crate::wallet::accounts::ensure_settle(state) {
+        Ok(pool) => hex(&pool.address),
+        Err(why) => return state.shield_ui.failure = Some(String::from(why)),
+    };
     state.shield_ui.flow = PoolFlow { kind: Kind::Insert, asset, ..Default::default() };
     (state.shield_ui.screen, state.shield_ui.from) = (SHIELD_REVIEW, SHIELD_HOME);
-    let own = hex(&state.acct.address);
     super::job::start(state, OP_POOL_SPEND, &["insert", &hex(&asset), &own]);
 }
 

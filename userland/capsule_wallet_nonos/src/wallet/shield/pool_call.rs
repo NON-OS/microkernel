@@ -27,6 +27,7 @@ use super::pool_check::{approve_ok, pay_ok, NOT_THE_DEPOSIT};
 use super::pool_plan::{piece_into, NO_PLAN};
 use super::pool_spend_check::{spend_ok, Asked, NOT_THE_SPEND};
 use crate::wallet::act::Purpose;
+use crate::wallet::send::sender::{for_pool, NO_SETTLE_ACCOUNT};
 use crate::wallet::send::{Plan, ASSET_ETH, ASSET_NOX, ASSET_USDC};
 use crate::wallet::state::shield_ui::Kind;
 use crate::wallet::state::State;
@@ -70,7 +71,8 @@ fn asked(state: &State, pool: &[u8; 20], data: &[u8]) -> Result<(), &'static str
         Kind::Deposit => pay_ok(data, &flow.asset, flow.units),
         kind => {
             let out = if kind == Kind::Withdraw { flow.units } else { 0 };
-            let (asset, receiver, own) = (flow.asset, flow.receiver, state.acct.address);
+            let own = crate::wallet::accounts::settle(state).ok_or(NO_SETTLE_ACCOUNT)?.address;
+            let (asset, receiver) = (flow.asset, flow.receiver);
             return spend_ok(data, &Asked { asset, out, receiver, own })
                 .then_some(())
                 .ok_or(NOT_THE_SPEND);
@@ -90,5 +92,6 @@ pub(super) fn plan(state: &State) -> Result<Plan, &'static str> {
     let paid = matches!(flow.kind, Kind::Deposit | Kind::Withdraw);
     let (asset, amount) = (flow_asset(state), if paid { flow.base } else { 0 });
     let (purpose, to, value) = (Purpose::Shield, head.to, head.wei);
-    Ok(Plan { purpose, asset, recipient: to, amount, to, value, data, chain_id: chain.id })
+    let from = for_pool(flow.kind == Kind::Deposit);
+    Ok(Plan { purpose, asset, recipient: to, amount, to, value, data, chain_id: chain.id, from })
 }

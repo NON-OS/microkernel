@@ -84,7 +84,9 @@ pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
         Spend::Pay => flow.to.clone(),
         Spend::Withdraw => checksummed_text(&flow.receiver),
     };
-    let (from, contract) = (checksummed_text(&state.acct.address), checksummed_text(&d.to));
+    let sender = crate::wallet::accounts::signer(state, d.from);
+    let from = sender.map_or_else(String::from, |s| checksummed_text(&s.address));
+    let contract = checksummed_text(&d.to);
     let asked = Asked {
         spend,
         amount: &amount,
@@ -103,8 +105,8 @@ pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
     (amount, rows)
 }
 
-const FROM: &str = "This call and its fee are paid by the 0x account the Ethereum side \
-    shows, so anyone can see that account used the pool.";
+const FROM: &str = "This call and its fee are paid by the Private side's own 0x account, \
+    m/44'/60'/0'/0/1 of these words. The account the Ethereum side shows does not appear in it.";
 
 pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     let c = super::frame::begin(state, fb);
@@ -112,11 +114,17 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     plain(fb, c.x, c.y, Kind::Title, title(flow.kind));
     let mut y = c.y + line(Kind::Title) + px(22);
     y = super::stops::stops(state, fb, c.x, y, c.w);
-    /* Until each side has an account of its own, a spend leaves from the
-     * public one, and the person is told so before confirming. */
-    if flow.kind != Call::Deposit {
-        y = super::notice::notice(fb, c.x, y, c.w, "Sent from your Ethereum account", FROM)
-            + px(20);
+    /* A settle leaves from the settle account, and the person is told so
+     * before confirming. */
+    if d.from == crate::wallet::send::Sender::Settle {
+        y = super::notice::notice(
+            fb,
+            c.x,
+            y,
+            c.w,
+            "Sent from the Private side's own account",
+            FROM,
+        ) + px(20);
     }
     let (amount, mut all) = rows(state, d);
     let step = format!("{} of {}", flow.at + 1, flow.calls.len());

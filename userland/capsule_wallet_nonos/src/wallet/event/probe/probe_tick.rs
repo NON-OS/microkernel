@@ -46,15 +46,18 @@ pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
             false => None,
         };
         let chain = crate::wallet::chain::current().id;
-        let (sent, from) = (&state.broadcast.sent, &state.acct.address);
-        let open = sent.open(chain, from);
-        state.net.job = Some(if let Some(job) = scan {
-            job
-        } else if open.is_empty() {
-            account_job(state)
-        } else {
-            let host = crate::wallet::net::step::follow_host(sent.doubted(chain, from));
-            Job::follow(open, from, host)
+        let sent = &state.broadcast.sent;
+        let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
+        let waiting = |a: &[u8; 20]| !sent.open(chain, a).is_empty();
+        let (me, by_settle) = (&state.acct.address, settle.as_ref().map(|p| (p, waiting(p))));
+        let from = crate::wallet::send::sender::follow_next(me, waiting(me), by_settle);
+        state.net.job = Some(match (scan, from) {
+            (Some(job), _) => job,
+            (None, None) => account_job(state),
+            (None, Some(from)) => {
+                let host = crate::wallet::net::step::follow_host(sent.doubted(chain, from));
+                Job::follow(sent.open(chain, from), from, host)
+            }
         });
     }
     let Some(finished) = state.net.job.as_mut().and_then(Job::step) else {

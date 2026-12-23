@@ -41,7 +41,9 @@ pub(super) fn finish(
     state.status = said(purpose, result);
     /* Sent from an account or a network no longer open: said, and its
      * receipt is not followed against the one open now. */
-    if address != state.acct.address || chain != crate::wallet::chain::current().id {
+    let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
+    let ours = crate::wallet::send::sender::ours(&address, &state.acct.address, settle.as_ref());
+    if !ours || chain != crate::wallet::chain::current().id {
         return;
     }
     record(state, purpose, result, chain, address);

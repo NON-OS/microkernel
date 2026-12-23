@@ -48,3 +48,16 @@ pub fn take_nonce_and_fee(
         None => Ok(()),
     }
 }
+
+/// The same for a transaction sent from another account than the open one
+/// (send::sender): only the fee is taken, and the open account's nonce is
+/// left as the refresh read it.
+pub fn take_fee(state: &mut State, fee: Option<u64>) -> Result<(), &'static [u8]> {
+    let Some(f) = fee else { return Err(b"cannot reach network for the fee, try again") };
+    state.reads.fee_wei = f;
+    state.reads.fee_ready = true;
+    match fee_refusal(Some(f)) {
+        Some(why) => Err(why),
+        None => Ok(()),
+    }
+}

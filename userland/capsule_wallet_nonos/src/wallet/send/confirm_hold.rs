@@ -37,8 +37,14 @@ pub fn held_back(state: &State) -> Option<&'static str> {
 /// payment's: the other path's sends still waiting for a block hold it, so
 /// the two never take one nonce.
 pub fn held_for(state: &State, publisher: bool) -> Option<&'static str> {
+    held_by(state, publisher, &state.acct.address)
+}
+
+/// The same for a transaction sent from `me`: each account has its own
+/// nonces, so only its own sends hold it.
+pub fn held_by(state: &State, publisher: bool, me: &[u8; 20]) -> Option<&'static str> {
     let now = nonos_libc::mk_uptime_ms();
-    let (chain, me) = (chain::current().id, &state.acct.address);
+    let chain = chain::current().id;
     if state.broadcast.sent.unknown_waiting(chain, me, now, HOLD_MS) {
         return Some(
             "The last transaction may still land. A new one waits for its receipt, \

@@ -26,13 +26,15 @@ pub mod fees;
 pub mod gas;
 pub mod hold;
 pub mod outcome;
+pub mod sender;
 pub mod sent;
 pub mod stake;
 mod stake_calls;
 mod steps;
 pub mod text;
 
-pub use confirm::{awaiting, follow, held_back, held_for, sign, sign_draft};
+pub use confirm::{awaiting, follow, held_back, held_by, held_for, sign, sign_draft};
 pub use draft::{finish, held, plan, Draft, Plan};
+pub use sender::{Own, Sender};
 pub use steps::*;
 pub use text::{amount_text, asset_name, decimals, fee_text};
