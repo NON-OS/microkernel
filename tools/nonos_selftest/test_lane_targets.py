@@ -36,10 +36,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 class LaneTargets(unittest.TestCase):
     def test_every_lane_has_a_target_that_runs_it_alone(self):
         for name in boots.NAMES:
-            out = subprocess.run(["make", "-n", "-f", "mk/top/dev.mk", "NIX=nix", f"selftest-{name}"],
+            # NEED stands in for tools/nonos-need, which each target asks first.
+            out = subprocess.run(["make", "-n", "-f", "mk/top/dev.mk", "NIX=nix", "NEED=need", f"selftest-{name}"],
                                  cwd=ROOT, capture_output=True, text=True, check=True).stdout
-            self.assertEqual(out.split(), ["nix", "develop", "--command", "python3", "tools/nonos-selftest",
-                                           "--only", name], out)
+            self.assertEqual(out.split(), ["need", "selftest", "nix", "develop", "--command", "python3",
+                                           "tools/nonos-selftest", "--only", name], out)
 
 
 if __name__ == "__main__":
