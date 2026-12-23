@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The toolchain bundles of the tools partition (adr/0024): only the vfs
-//! the kernel spawned and marked may make either call; any other caller is
-//! EPERM.
+//! the kernel spawned and marked, and the two disk installers, may make
+//! either call; any other caller is EPERM.
 
 use crate::syscall::{call_raw, N_MK_TOOLCHAIN_LIST, N_MK_TOOLCHAIN_READ};
 
