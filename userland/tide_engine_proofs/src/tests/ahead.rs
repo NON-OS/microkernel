@@ -57,8 +57,7 @@ fn a_model_ridden_through_reads_ahead_gives_the_file_s_logits() {
         let want = run(&mut held, &cfg);
         let (io, reader) = ahead(io, Sleep::default());
         let thread = std::thread::spawn(move || reader.serve());
-        let mut riding =
-            Riding { pool: Serial, kernels: &SCALAR, cfg, refs, plan, io, experts: None };
+        let mut riding = Riding::new((Serial, &SCALAR), (cfg, refs, plan), io, None);
         assert_eq!(run(&mut riding, &cfg), want, "{arch}");
         if let Some(x) = cfg.experts {
             let keep = Fitted { keep: vec![(0..x.count).collect(); cfg.n_layer] };

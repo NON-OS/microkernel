@@ -21,6 +21,7 @@
 use super::super::forward::{bits, open};
 use crate::memory::Memory;
 use core::cell::Cell;
+use tide_engine::engine::{Riding, Runner};
 use tide_engine::forward::Row;
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
@@ -62,4 +63,38 @@ fn chained_waves_read_ahead_and_give_the_same_bits() {
     assert_eq!(read, read_alone, "no byte read twice or left unread");
     assert_eq!(waiting_alone, [0, 0, 0]);
     assert_eq!(waiting, [1, 1, 0], "the next wave's first unit started, none after the last");
+}
+
+#[test]
+fn the_engine_runner_chains_its_waves() {
+    let m = open("qwen3");
+    let steps = [
+        (Row { slot: 0, pos: 0 }, 5u32),
+        (Row { slot: 0, pos: 1 }, 9),
+        (Row { slot: 0, pos: 2 }, 13),
+    ];
+    let mut io = Memory::new(&m.file);
+    let plan = Plan::new(&m.refs, &mut io).unwrap();
+    let t = Tide {
+        pool: &Serial,
+        kernels: &SCALAR,
+        cfg: &m.cfg,
+        refs: &m.refs,
+        plan: &plan,
+        hooks: Hooks::default(),
+    };
+    let mut kv = [KvCache::f16(&m.cfg)];
+    let want: Vec<_> = steps
+        .iter()
+        .map(|(r, k)| bits(&wave(&t, &mut io, &[*r], &[*k], &mut kv, &[0]).unwrap()))
+        .collect();
+
+    let mut io = Memory::new(&m.file);
+    let plan = Plan::new(&m.refs, &mut io).unwrap();
+    let mut r = Riding::new((Serial, &SCALAR), (m.cfg, m.refs.clone(), plan), io, None);
+    let mut kv = [KvCache::f16(&m.cfg)];
+    for ((row, token), want) in steps.iter().zip(want) {
+        assert_eq!(bits(&r.run(&[*row], &[*token], &mut kv, &[0]).unwrap()), want);
+        assert_eq!(r.io.waiting(), 1, "the first unit of the next wave started");
+    }
 }

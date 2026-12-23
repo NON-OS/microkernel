@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Runners that own their model, for a host that opens models as it is
 //! asked and keeps each beside its engine: the weights in memory (`Held`),
-//! or the plan and reader that stream them through the tide (`Riding`),
-//! with the experts of a fitted model kept in memory beside them.
+//! or the plan and reader that stream them through the tide (`Riding`, in
+//! `riding`).
 
 use super::runner::{Resident, Runner};
 use crate::adapt::{night, Head, Lesson, Night};
@@ -25,7 +25,7 @@ use crate::kernels::Kernels;
 use crate::kv::KvCache;
 use crate::model::{Config, ModelRefs, Resident as Whole};
 use crate::pool::Pool;
-use crate::tide::{wave, ExpertCache, Hooks, IoError, Plan, Prefetch, Tide};
+use crate::tide::IoError;
 use alloc::vec::Vec;
 
 pub struct Held<P> {
@@ -78,40 +78,5 @@ impl<P: Pool> Runner for Held<P> {
             n.kept = self.head.clone();
         }
         Some(n)
-    }
-}
-
-pub struct Riding<P, R> {
-    pub pool: P,
-    pub kernels: &'static Kernels,
-    pub cfg: Config,
-    pub refs: ModelRefs,
-    pub plan: Plan,
-    pub io: R,
-    /// The experts of a fitted model, kept in memory and never read again.
-    pub experts: Option<ExpertCache>,
-}
-
-impl<P: Pool, R: Prefetch> Runner for Riding<P, R> {
-    fn run(
-        &mut self,
-        rows: &[Row],
-        tokens: &[u32],
-        kvs: &mut [KvCache],
-        logits_for: &[usize],
-    ) -> Result<Vec<f32>, IoError> {
-        let t = Tide {
-            pool: &self.pool,
-            kernels: self.kernels,
-            cfg: &self.cfg,
-            refs: &self.refs,
-            plan: &self.plan,
-            hooks: Hooks { experts: self.experts.as_ref(), ..Hooks::default() },
-        };
-        wave(&t, &mut self.io, rows, tokens, kvs, logits_for)
-    }
-
-    fn bytes_streamed(&self) -> u64 {
-        self.io.bytes_read()
     }
 }

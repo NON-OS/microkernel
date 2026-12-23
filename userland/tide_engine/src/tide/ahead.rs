@@ -36,8 +36,8 @@ pub struct Ahead<P: Park> {
     free: Vec<SpanBuf>,
 }
 
-/// The two sides over `parts`those of : the tide, a `Prefetch`, and those of the reader,
-/// for a host thread to run.
+/// The two sides of reads over `parts`: the tide, a `Prefetch`, and the
+/// reader, for a host thread to run.
 pub fn ahead<R: PartRead, P: Park>(parts: Parts<R>, park: P) -> (Ahead<P>, Reader<R, P>) {
     let shared = Arc::new(Shared::new(park));
     let reader = Reader { shared: Arc::clone(&shared), parts };
