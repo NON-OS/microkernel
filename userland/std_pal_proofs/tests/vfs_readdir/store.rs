@@ -39,7 +39,7 @@ pub mod guarded {
     pub const GUARDED: [&str; 0] = [];
 }
 
-pub use caller_root::CallerRoot;
+pub use caller_root::{CallerRoot, OneRoot};
 pub use types::{Store, StoreError};
 
 #[path = "types.rs"]

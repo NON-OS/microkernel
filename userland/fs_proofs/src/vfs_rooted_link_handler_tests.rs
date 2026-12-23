@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! L1 of the rooted links, held behind L0: the link handlers ask the
-//! kernel again after the gate, and hand the store no root but `Unrooted`
-//! until the gate opens, so a pid reused between the two asks makes and
-//! reads nothing as a rooted caller.
+//! L1 of the rooted links, held behind L0: the link handlers take the one
+//! answer of the request and hand the store no root but `Unrooted` until
+//! the gate opens, so no rooted caller makes or reads a link.
 
 use super::caller_root::shut_to_rooted;
 use super::links::{readlink, symlink};
@@ -26,8 +25,8 @@ use crate::protocol::{Request, EACCES, HDR_LEN, OP_READLINK, OP_SYMLINK};
 use crate::store::CallerRoot::{Kernel, Unknown, Unrooted};
 use crate::tests::rooted_link_store_tests::{at, store, R};
 
-const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
+const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 const LINKS: &str = include_str!("../../capsule_vfs/src/server/handlers/links.rs");
 const RENAME: &str = include_str!("../../capsule_vfs/src/server/handlers/rename.rs");
 
@@ -61,10 +60,17 @@ fn a_root_that_turns_rooted_after_the_gate_makes_and_reads_no_link() {
 
 #[test]
 fn the_link_ops_take_the_shut_root_and_no_request_names_its_trees() {
-    assert!(DISPATCH.contains("let root = || super::fs_gate::link_root(req.payload, sender_pid);"));
+    assert!(DISPATCH.contains("let root = || shut_to_rooted(one.get().clone());"));
     assert!(DISPATCH.contains("OP_READLINK => handlers::readlink(store, req, sender_pid, root),"));
-    assert!(ASK.contains("super::caller_root::shut_to_rooted(request_root(payload, sender_pid))"));
+    assert_eq!(DISPATCH.matches("request_root(").count(), 1, "the kernel asked twice a request");
     for text in [DISPATCH, LINKS, RENAME] {
         assert!(!text.contains("_among("), "only the tests name the trees");
     }
+}
+
+#[test]
+fn the_gates_ask_the_kernel_through_the_one_root_alone() {
+    // Named by its use line and by `request_root`, the one ask of a request.
+    assert_eq!(ASK.matches("kernel_root").count(), 2, "a gate asks the kernel again");
+    assert_eq!(ASK.matches("request_root(").count(), 1, "a gate asks the kernel again");
 }

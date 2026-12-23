@@ -29,7 +29,7 @@ pub mod guarded {
     pub const GUARDED: [&str; 0] = [];
 }
 
-pub use caller_root::CallerRoot;
+pub use caller_root::{CallerRoot, OneRoot};
 
 // Only the refusals links.rs gives; store_error.rs holds the rest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

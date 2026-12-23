@@ -20,7 +20,7 @@
 //! pass of dispatch and the real handlers.
 
 use super::admit::admit;
-use super::caller_root::{caller_root, held_by, kernel_root, shut_to_rooted, CallerRoot};
+use super::caller_root::{caller_root, held_by, kernel_root, shut_to_rooted, CallerRoot, OneRoot};
 use super::links::{readlink, symlink};
 use super::tests::pair;
 use crate::protocol::{encode_response, Request, EACCES, HDR_LEN, OP_READLINK, OP_SYMLINK};
@@ -35,17 +35,18 @@ const ESRCH: i64 = -3;
 const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
 
-/// The status and body of `op` sent by `sender` for `pid`, through the
-/// rooted gate, the link pass and the handler, as dispatch runs them.
+/// The status and body of `op` by `sender` for `pid`, gated, walked and handled as dispatch does.
 fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, Vec<u8>) {
     let tail: Vec<u8> = parts.iter().flat_map(|p| pair(p)).collect();
     let payload = [&pid.to_le_bytes()[..], &tail].concat();
     let req = Request { op, flags: 0, request_id: 1, payload: &payload };
+    let ask = || caller_root(&payload, sender, kernel_root);
+    let one = OneRoot::new(&ask);
     let gate = |r: &Request<'_>| {
-        let held = held_by(r.op, r.payload, sender, crate::normalize, kernel_root);
+        let held = held_by(r.op, r.payload, sender, crate::normalize, || one.get());
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
-    let root = || shut_to_rooted(caller_root(&payload, sender, kernel_root));
+    let root = || shut_to_rooted(one.get().clone());
     let rx = match admit(s, &req, gate, || Ok(pid)) {
         Err(reply) => reply,
         Ok(Some(_)) => panic!("no link on the way of {parts:?}"),
@@ -97,9 +98,8 @@ fn the_root_of_a_request_is_asked_once_and_never_for_pid_0() {
         kernel_root(pid)
     };
     let (long, bad) = (format!("/tmp/{}", "a".repeat(300)), [b'/', 0xff]);
-    for (pid, root) in [(ROOTED, Ok(R.as_bytes())), (44, Ok(long.as_bytes())), (45, Ok(&bad))] {
-        set_file_root(pid, root);
-    }
+    let roots = [(ROOTED, Ok(R.as_bytes())), (44, Ok(long.as_bytes())), (45, Ok(&bad[..]))];
+    roots.into_iter().for_each(|(pid, root)| set_file_root(pid, root));
     set_file_root(UNKNOWN, Err(ESRCH));
     set_file_root(46, Ok(&[b'a'; 5000]));
     let for_pid = |pid: u32| pid.to_le_bytes().to_vec();
@@ -119,7 +119,7 @@ fn the_root_of_a_request_is_asked_once_and_never_for_pid_0() {
 #[test]
 fn held_is_the_rooted_gate_and_refusal_answers_its_no() {
     let held = &ASK[ASK.find("pub(super) fn held(").expect("held moved")..];
-    assert!(held.starts_with("pub(super) fn held(req: &Request<'_>, sender_pid: u32) -> bool {\n    // Named in full, so the text a proof pins is the gate it runs.\n    super::caller_root::held_by(\n        req.op,\n        req.payload,\n        sender_pid,\n        super::normalize,\n        super::caller_root::kernel_root,\n    )\n}\n"));
+    assert!(held.starts_with("pub(super) fn held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> bool {\n    // Named in full, so the text a proof pins is the gate it runs.\n    super::caller_root::held_by(req.op, req.payload, sender_pid, super::normalize, || root.get())\n}\n"));
     let refusal = &GATE[GATE.find("pub fn refusal(").expect("refusal moved")..];
-    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid)\n        && root_ask::held(req, sender_pid)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
+    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid)\n        && root_ask::held(req, sender_pid, root)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
 }

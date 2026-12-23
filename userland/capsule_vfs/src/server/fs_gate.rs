@@ -38,7 +38,7 @@ pub(super) mod run_start;
 mod scope;
 mod tool_tree;
 
-pub(super) use root_ask::{link_root, request_root};
+pub(super) use {caller_root::shut_to_rooted, caller_root::OneRoot, root_ask::request_root};
 
 use alloc::vec::Vec;
 
@@ -53,10 +53,10 @@ pub const CAP_FILE_SYSTEM: u64 = 1 << 6;
 pub const CAP_FOREIGN_EXEC: u64 = 1 << 32;
 
 /// The reply that refuses `req`, or None when its sender is served.
-pub fn refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
+pub fn refusal(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> Option<Vec<u8>> {
     if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))
         && reaches(req, sender_pid)
-        && root_ask::held(req, sender_pid)
+        && root_ask::held(req, sender_pid, root)
     {
         return None;
     }
@@ -102,8 +102,8 @@ pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
 /// The reply that refuses `req` because it names a path in a tool tree its
 /// caller is not rooted in, or outside that root (tool_tree.rs), or None.
 /// ENOENT, as for an owned tree: a run is not told to a stranger.
-pub fn tool_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
-    if root_ask::tool_held(req, sender_pid) {
+pub fn tool_refusal(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> Option<Vec<u8>> {
+    if root_ask::tool_held(req, sender_pid, root) {
         return None;
     }
     Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))
