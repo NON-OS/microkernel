@@ -39,20 +39,33 @@ def steps(name, search, still=200):
 OPENED = 5
 
 
+LATE_S = 15
+
+
+def clear(g):
+    """Escape, then Alt+F4 twice: the overview left, or the tour answered,
+    and whatever window is open closed."""
+    for k in (["esc"], ["alt", "f4"], ["alt", "f4"]):
+        g.send(k, (1280, 800))
+        g.sleep(1.5)
+
+
 def run_all(g, apps, out):
     """Each of `apps`, (name, search, still), walked in turn on guest `g`:
     (figures, why each that stopped stopped). GNOME's welcome tour and its
     Install window come up at their own time after setup, and a session
     starts in the overview, where Alt+F4 closes nothing; so before each one
-    Escape leaves the overview, or answers the tour, and Alt+F4 twice
-    closes whatever window is still open. One that stops keeps
+    the screen is cleared, and before the first twice, LATE_S apart. One that stops keeps
     its frame in OUT and is left: the overview closed, and the application
     too if it opened."""
     figures, stops = [], []
-    for name, search, still in apps:
-        for k in (["esc"], ["alt", "f4"], ["alt", "f4"]):
-            g.send(k, (1280, 800))
-            g.sleep(1.5)
+    for i, (name, search, still) in enumerate(apps):
+        # The Install window comes up late, around the first walk, so the
+        # first is cleared twice, LATE_S apart.
+        for _ in range(2 if i == 0 else 1):
+            clear(g)
+            if i == 0:
+                g.sleep(LATE_S)
         got, at = walk.run(g, steps(name, search, still))
         figures += got
         if at is not None:
