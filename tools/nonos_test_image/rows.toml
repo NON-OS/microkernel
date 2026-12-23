@@ -170,3 +170,22 @@ alone = true
 id = "term-open-calculator"
 steps = "userland/capsule_terminal/test/term-open.steps"
 pass = ["line:[TERM-OPEN] Calculator opened:", "none:[TERM-OPEN] Calculator not opened:"]
+
+[[row]]
+id = "app-open"
+steps = "benchmarks/app-start/app-open.steps"
+pass = ["line:[APP] File Manager: first frame at",
+        "line:[WIN-CLOSE] Files closed",
+        "line:[APP] Text Editor: first frame at",
+        "line:[WIN-CLOSE] Editor closed",
+        "line:[APP] Calculator: first frame at",
+        "line:[WIN-CLOSE] Calculator closed",
+        "line:[APP] NØNOS Settings: first frame at",
+        "line:[WIN-CLOSE] Settings closed",
+        "line:[APP] NØNOS Processes: first frame at",
+        "line:[WIN-CLOSE] Processes closed",
+        "line:[APP] Video: first frame at",
+        "line:[WIN-CLOSE] Video closed",
+        "line:[APP] NONOS Browser: first frame at",
+        "line:[WIN-CLOSE] Browser closed"]
+# Kills each app it opens, so its console is as it found it.
