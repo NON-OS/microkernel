@@ -110,7 +110,7 @@ pub(super) fn read(base: &Path, file_root: impl FnOnce() -> Vec<u8>) -> io::Resu
         Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(base)?,
         Err(e) => return Err(e),
     };
-    request::lengths([elf.len(), 0, 0, 0, 0]).map_err(|rc| errno(rc, request::unsent(rc)))?;
+    request::lengths([elf.len(), 0, 0, 0, 0]).map_err(|rc| errno(rc, "not sent"))?;
     let (none, caps) = (Vec::new, local_spawn::caps);
     let (manifest, trailer, requested) = match form {
         Form::Tool => (file_root(), none(), caps()),

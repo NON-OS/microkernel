@@ -16,9 +16,7 @@ pub mod name_map;
 pub mod thread_regs;
 
 #[cfg(test)]
-use sys::process::{refusal, search};
-#[cfg(test)]
-mod refusal_arms_tests;
+use sys::process::search;
 
 // The start of a program by std: its files read, the form MkProcSpawn is
 // asked in and the one request, mounted at the paths std names them and run
@@ -29,8 +27,6 @@ pub(crate) use std::{ffi, fs, io, path, sync};
 mod fake_kernel;
 #[cfg(test)]
 mod form_tests;
-#[cfg(test)]
-mod refusal_tests;
 #[cfg(test)]
 mod sys;
 

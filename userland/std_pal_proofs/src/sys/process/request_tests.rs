@@ -3,13 +3,14 @@
 //! anything is asked, as the C library reads the files (spawn_form.c
 //! read_all): a part past 32 bits is E2BIG and is never sent cut short, an
 //! empty image is ENOEXEC in every form, E2BIG first, and an empty file of
-//! a signed program is ENOEXEC; the image is measured before MkLocalSign.
+//! a signed program is ENOEXEC, each the raw OS error; the image is
+//! measured before MkLocalSign.
 
+use super::errno_tests::is_raw;
 use super::prog_dir::Dir;
 use super::start_tests::start;
 use crate::fake_kernel::{MLSG, MSPN};
 use crate::sys::process::request;
-use std::io::ErrorKind;
 
 const E2BIG: i64 = -7;
 const ENOEXEC: i64 = -8;
@@ -32,7 +33,6 @@ fn an_empty_image_is_enoexec_after_e2big() {
     assert_eq!(request::lengths([0, 1, 1, 1, 1]), Err(ENOEXEC));
     assert_eq!(request::lengths([0, 0, 0, 0, 0]), Err(ENOEXEC));
     assert_eq!(request::lengths([0, 0, 0, 0, WIDE]), Err(E2BIG));
-    assert_ne!(request::unsent(E2BIG), request::unsent(ENOEXEC));
 }
 
 #[test]
@@ -43,7 +43,7 @@ fn an_empty_image_is_never_sent_in_any_form() {
         std::fs::write(dir.0.join("prog.elf"), b"").unwrap();
         let (got, k) = start(&dir, held, root, 600);
         let e = got.expect_err("an empty image started");
-        assert_eq!((e.kind(), e.to_string()), (ErrorKind::Other, request::unsent(ENOEXEC).into()));
+        assert!(is_raw(&e, 8), "{e:?}");
         assert!(!k.calls.contains(&MSPN), "an empty image sent, holding {held:#x}");
     }
 }
@@ -55,7 +55,7 @@ fn an_empty_file_of_a_signed_program_is_enoexec_and_never_sent() {
         std::fs::write(dir.0.join(format!("prog.{ext}")), b"").unwrap();
         let (got, k) = start(&dir, 0x51, 0, 600);
         let e = got.expect_err("a signed program with an empty file started");
-        assert_eq!(e.to_string(), "a file of the signed program is empty", "{ext} empty");
+        assert!(is_raw(&e, 8), "{ext} empty: {e:?}");
         assert!(!k.calls.contains(&MSPN), "{ext} empty, sent");
     }
 }
@@ -65,7 +65,7 @@ fn an_empty_image_is_refused_before_mklocalsign_is_asked() {
     let dir = Dir::new("local-empty", false, false);
     std::fs::write(dir.0.join("prog.elf"), b"").unwrap();
     let (got, k) = start(&dir, 0x59 | 1 << 33, 0, 600);
-    assert_eq!(got.expect_err("an empty image started").to_string(), request::unsent(ENOEXEC));
+    assert!(is_raw(&got.expect_err("an empty image started"), 8));
     assert!(!k.calls.contains(&MLSG), "MkLocalSign asked over an empty image");
     assert!(!k.calls.contains(&MSPN));
 }

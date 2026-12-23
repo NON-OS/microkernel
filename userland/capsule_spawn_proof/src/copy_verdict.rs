@@ -16,19 +16,19 @@
 
 //! What the copy form check (copy_form.rs) makes of each of its two cases,
 //! each line naming the case it is about. Pure, so std_pal_proofs holds it.
-//! std answers a refused MkProcSpawn with an ErrorKind and a line of its own
-//! (nonos-std sys/process/nonos/refusal.rs), not a raw errno, so EACCES is
-//! PermissionDenied with the line of -13: -1, EPERM, is PermissionDenied too.
+//! std answers a refused MkProcSpawn with the errno as the raw OS error
+//! (nonos-std sys/process/nonos/calls.rs), so EACCES is told from EPERM,
+//! which is PermissionDenied too, by its number alone.
 
-use std::io::{Error, ErrorKind};
+use std::io::Error;
 use std::process::ExitStatus;
 
-/// Part of the line std gives for -13 alone.
-pub const EACCES_LINE: &str = "not admitted on this boot";
+/// EACCES, the errno MkProcSpawn answers a program not admitted.
+pub const EACCES: i32 = 13;
 
 /// Whether `e` is the EACCES of MkProcSpawn.
 pub fn is_eacces(e: &Error) -> bool {
-    e.kind() == ErrorKind::PermissionDenied && e.to_string().contains(EACCES_LINE)
+    e.raw_os_error() == Some(EACCES)
 }
 
 /// The exact copy, which must run and exit 0 before the flipped one is tried.

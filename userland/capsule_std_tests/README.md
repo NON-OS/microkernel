@@ -28,7 +28,7 @@ The capsule asks CoreExec, IPC, Memory, FileSystem and ProcessSpawn, all require
 | `NONOS std tests START` | the suite is about to start |
 | libtest output, ending `test result: ...` | the result: the pass, fail and ignore counts of libtest |
 | `NONOS std tests DONE: exit status: N` | the exit status of the suite |
-| `NONOS std tests DONE: not started: <reason>` | the spawn was refused; the reason is what std gives for the errno (`toolchain/nonos-std/sys/process/nonos/refusal.rs`) |
+| `NONOS std tests DONE: not started: <reason>` | the spawn was refused; the reason is what std gives for the errno, its raw OS error in the words of glibc (`toolchain/nonos-std/sys/process/nonos/calls.rs`) |
 
 `process_spawning::issue_15149` copies its own ELF into a new directory and runs the copy by a bare name with that directory on `PATH` [`userland/capsule_std_tests/src/process_spawning.rs:12-31`](src/process_spawning.rs#L12-L31 "fn issue_15149"). std looks a bare name up in the `PATH` the child will see [`toolchain/nonos-std/sys/process/nonos/search.rs:17`](../../toolchain/nonos-std/sys/process/nonos/search.rs#L17 "//! A bare program name found as a Unix shell finds it"), [`toolchain/nonos-std/sys/process/nonos/program.rs:39`](../../toolchain/nonos-std/sys/process/nonos/program.rs#L39 "a bare name is looked for in `path`"). Two tests stay ignored by their upstream attributes: `env_home_dir` on targets that are neither `unix` nor `windows` [`userland/capsule_std_tests/src/env_modify.rs:102`](src/env_modify.rs#L102 "not(any(unix, windows))"), and `test_env_get_set_multithreaded` everywhere but under Miri [`userland/capsule_std_tests/src/env_modify.rs:170`](src/env_modify.rs#L170 "any(not(miri)").
 
