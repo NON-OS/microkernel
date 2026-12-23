@@ -35,6 +35,10 @@ pub(super) fn give_reserved(ids: impl Iterator<Item = u16>) -> usize {
     let mut made: Vec<(Vec<Reserved>, u16)> = Vec::new();
     let mut given = 0;
     for id in ids {
+        // Kept out of every domain by the boot DMA pass: no reserved memory.
+        if crate::arch::x86_64::dma_pass::kept::blocked((0, (id >> 8) as u8, id as u8)) {
+            continue;
+        }
         let ranges: Vec<Reserved> = amd_reserved_for(id).into_iter().collect();
         if ranges.is_empty() {
             continue;
