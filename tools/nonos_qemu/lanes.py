@@ -22,12 +22,14 @@ line in lane_disks.py or lane_devices.py. Lanes combine."""
 import collections
 import os
 
+from .lane_battery import BATTERIES, table
 from .lane_devices import PLAIN, SWAPS
 from .lane_disks import DISKS
 
-NAMES = (*DISKS, *PLAIN, *SWAPS)
+NAMES = (*DISKS, *PLAIN, *SWAPS, *BATTERIES)
 
-# args: lines to add. images: (path, bytes) to make. swaps: device kind
+# args: lines to add. images: (path, size) of a blank disk to make, or
+# (path, bytes) of a table to write. swaps: device kind
 # ("nic", "tpm", "gpu") to the model that takes its place.
 Plan = collections.namedtuple("Plan", "args images swaps")
 
@@ -52,6 +54,12 @@ def plan(names, root, audio="none"):
             swaps[kind] = model
         elif name in PLAIN:
             args += lines(PLAIN[name], audio=audio)
+        elif name in BATTERIES:
+            if any(n != name and n in BATTERIES for n in names):
+                raise LaneError("one battery lane a machine: it has one battery")
+            path = os.path.join(root, "lane-battery.aml")
+            images.append((path, table(name)))
+            args += ["-acpitable", f"file={path}"]
         elif name in DISKS:
             size, template = DISKS[name]
             path = os.path.join(root, f"lane-{name}.img")
@@ -66,9 +74,14 @@ def plan(names, root, audio="none"):
 
 
 def make_images(images):
-    """Blank the first time, then kept, so a second boot sees what a first wrote."""
+    """A disk blank the first time, then kept, so a second boot sees what a
+    first wrote; a table written each time, as the lane says it."""
     for path, size in images:
-        if not os.path.exists(path):
+        if isinstance(size, bytes):
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(size)
+        elif not os.path.exists(path):
             os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
             with open(path, "wb") as f:
                 f.truncate(size)

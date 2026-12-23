@@ -27,8 +27,9 @@ sys.path.insert(0, os.path.dirname(HERE))
 from nonos_qemu import lanes  # noqa: E402
 from nonos_qemu.lane_disks import DISKS  # noqa: E402
 
-ALL = [n for n in lanes.NAMES if not n.startswith(("nic=", "iommu=", "gpu=")) and n != "bochs-display"]
-ALL += ["nic=igb", "iommu=intel"]
+ALL = [n for n in lanes.NAMES if not n.startswith(("nic=", "iommu=", "gpu=", "battery="))
+       and n != "bochs-display"]
+ALL += ["nic=igb", "iommu=intel", "battery=low"]
 
 
 def ids(args):
@@ -48,6 +49,28 @@ class Lanes(unittest.TestCase):
                                    "iommu": "intel", "audio": "beside-nic",
                                    "data": "nvme,serial=NONOS-DATA",
                                    "target": "virtio-blk-pci,serial=NONOS-TARGET"})
+
+    def test_a_battery_lane_writes_its_table_and_adds_it(self):
+        from nonos_qemu import battery
+        p = lanes.plan(["battery=low"], "/a dir")
+        self.assertEqual(p.args, ["-acpitable", "file=/a dir/lane-battery.aml"])
+        self.assertEqual(p.images, [("/a dir/lane-battery.aml", battery.ssdt(5, False, False))])
+        with self.assertRaises(lanes.LaneError):
+            lanes.plan(["battery=low", "battery=full"], "/d")
+        self.assertEqual(len(lanes.plan(["battery=full", "battery=full"], "/d").images), 1)
+
+    def test_a_table_is_written_each_time_and_a_disk_kept(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            disk, aml = os.path.join(d, "x.img"), os.path.join(d, "lane-battery.aml")
+            lanes.make_images([(disk, 4096), (aml, b"one")])
+            with open(disk, "r+b") as f:
+                f.write(b"kept")
+            lanes.make_images([(disk, 4096), (aml, b"two")])
+            with open(disk, "rb") as f:
+                self.assertEqual(f.read(4), b"kept")
+            with open(aml, "rb") as f:
+                self.assertEqual(f.read(), b"two")
 
     def test_a_lanes_disk_is_its_own_and_a_power_of_two(self):
         p = lanes.plan([*DISKS, "emmc"], "/a dir")
