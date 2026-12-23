@@ -37,6 +37,7 @@ from reverts_realpath import REALPATH_REVERTS
 from reverts_rand import RAND_REVERTS
 from reverts_console import CONSOLE_REVERTS
 from reverts_map_table import MAP_TABLE_REVERTS
+from reverts_sock import SOCK_REVERTS
 
 FD, FDH = "src/nonos/fd.c", "src/nonos/fd.h"
 PIPE = "src/nonos/pipe.c"
@@ -379,13 +380,6 @@ REVERTS = {
     "statfs-free-past-budget": ("statfs_lies", "tests", [
         (FD, "\tif (free_bytes > budget) return -EIO;\n", ""),
     ]),
-    "loop-rx-empty": ("loop_rx_empty", "tests", [
-        (SOCK, " && !is_status(r, S_RX_EMPTY))\n\t\t\t\treturn sk_result(OP_RECV, r);",
-              ")\n\t\t\t\treturn sk_result(OP_RECV, r);"),
-    ]),
-    "loop-refused": ("loop_refused", "tests", [
-        (SOCK, "\tcase S_CONN_REFUSED: return -ECONNREFUSED;", ""),
-    ]),
     "utime-zero-access": ("utime_times", "tests", [
         (FD, "\tk->st_atime_sec = v->atime_ms / 1000;\n\tk->st_atime_nsec = (v->atime_ms % 1000) * 1000000;",
              "\tuint64_t a = v->atime_ms ? v->atime_ms : v->mtime_ms;\n"
@@ -547,7 +541,7 @@ TSAN = {
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG | CONSOLE_REVERTS
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS | EXIT_REVERTS | SEM_REVERTS
-REVERTS |= REALPATH_REVERTS | RAND_REVERTS | MAP_TABLE_REVERTS
+REVERTS |= REALPATH_REVERTS | RAND_REVERTS | MAP_TABLE_REVERTS | SOCK_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN
 
 
