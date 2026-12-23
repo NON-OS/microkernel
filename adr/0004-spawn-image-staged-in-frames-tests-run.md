@@ -24,17 +24,17 @@ nix run .#qemu -- --image target/dev/tree/target/stage/selftest-dev/nonos.img \
 
 - The first brings the copy under `target/dev/tree` up to date with its
   throwaway keys; no key of the checkout is read.
-- The second, under `--build-timeout` (7200 s by default), seals the
-  selftest profile in the copy with the kernel features
-  `nonos-staged-load`, `nonos-capsule-stage-reaper` and
-  `nonos-capsule-spawn-proof`
-  ([`features.py:61`](../tools/nonos_dev_image/features.py#L61 "STAGE_FEATURES")),
-  beside the `nonos-capsule-attack` of the profile. In the copy alone the
-  installer is built with its own `nonos-staged-load`. The store packs
-  `stage_pad` and `stage_page` wherever the kernel starts the stage reaper
-  ([`store.py:41`](../tools/nonos_seal/store.py#L41 "STAGE_FEATURE")), and
-  `spawn_proof` its own files. It seals into `target/stage` of the copy, so
-  the selftest image under `target/release` stays as it was, in any order.
+- The second, under `--build-timeout` (7200 s by default), seals the selftest
+  profile in the copy with the kernel features `nonos-staged-load`,
+  `nonos-capsule-stage-reaper` and `nonos-capsule-spawn-proof`
+  ([`tools/nonos_dev_image/features.py:62`](../tools/nonos_dev_image/features.py#L62 "STAGE_FEATURES")),
+  beside the `nonos-capsule-attack` of the profile; in the copy alone the
+  installer with its own `nonos-staged-load`. The store packs `stage_pad`
+  and `stage_page` where the kernel starts the stage reaper
+  ([`store.py:41`](../tools/nonos_seal/store.py#L41 "STAGE_FEATURE")),
+  `spawn_proof` its own files, and no Linux tool, to fit its 96 MiB
+  ([`stage_store.py:25`](../tools/nonos_dev_image/stage_store.py#L25 "STAGE_STORE_OFF")).
+  It seals into `target/stage` of the copy, the selftest image left as it was.
 - The third, under `--timeout` (3600 s by default), boots it on 4 CPUs
   ([`stage_lane.py:31`](../tools/nonos_selftest/stage_lane.py#L31 "CPUS")),
   4 GiB and an isolated network: `stage_kill` and `stage_parent_death` need
