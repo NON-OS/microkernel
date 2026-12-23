@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wire header every request and reply opens with.
+
 pub const MAGIC: u32 = 0x4e4e_564d;
 pub const VERSION: u16 = 1;
 pub const HDR_LEN: usize = 20;

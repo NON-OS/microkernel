@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The doorbells of an I/O queue pair, at the controller's stride.
+
 use crate::constants::REG_DOORBELL_BASE;
 
 // NVMe places queue y's submission tail doorbell at 0x1000 + (2y) * (4 << DSTRD)

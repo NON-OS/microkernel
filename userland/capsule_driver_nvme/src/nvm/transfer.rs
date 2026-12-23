@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One NVM Read or Write of the data buffer, its PRPs built and its completion
+//! waited on.
+
 use super::prp::build_prp_at;
 use super::queue::IoQueue;
 use crate::admin::Submission;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The I/O queue started over in its own memory after a disable dropped every
+//! command.
+
 use super::constants::{CQ_BYTES, IO_ENTRIES};
 use super::queue::IoQueue;
 use crate::admin::CqCursor;
