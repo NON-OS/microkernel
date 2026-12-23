@@ -25,7 +25,7 @@ The code behind [Requirements](requirements.md), section by section.
   - 256 MiB free for a volume in RAM, and the `[DATA] live boot:` line: `LEAST` in [`src/fs/blockfs_volume/session.rs:37-47`](../../src/fs/blockfs_volume/session.rs#L37-L47 "LEAST").
   - The system share, the larger of 1 GiB and a quarter: `reserve` in [`src/fs/cryptoblock/ram.rs:58-61`](../../src/fs/cryptoblock/ram.rs#L58-L61 "reserve").
   - The Qwen install refusal: `WHY_NO_MEMORY` in [`userland/market_proto/src/reason/volume.rs:54-58`](../../userland/market_proto/src/reason/volume.rs#L54-L58 "WHY_NO_MEMORY").
-  - 8G by default, and the help on 2G: `mem` in [`tools/nonos_qemu/__main__.py:64`](../../tools/nonos_qemu/__main__.py#L64 "args").
+  - 8G by default, and the help on 2G: `mem` in [`tools/nonos_qemu/__main__.py:66`](../../tools/nonos_qemu/__main__.py#L66 "args").
 - USB stick
   - 384 MiB for the table, store, plan and ESP: `USB_MB` in [`tools/nonos_seal/media.py:30`](../../tools/nonos_seal/media.py#L30 "USB_MB").
   - The Qwen3 0.6B tier laid past the ESP: `STICK_TIER` in [`tools/nonos_seal/media.py:36`](../../tools/nonos_seal/media.py#L36 "STICK_TIER").
@@ -34,7 +34,7 @@ The code behind [Requirements](requirements.md), section by section.
 - A disk to install to
   - The drivers the installer asks: `ALL` in `userland/nonos_blk_client/src/driver/table.rs`.
   - The capsules an image carries: `shipped` in [`tools/nix/image.nix:64-67`](../../tools/nix/image.nix#L64-L67 "shipped"), every capsule of `tools/nix/capsules.json` whose feature the kernel enables; `microkernel-full-gui` in `Cargo.toml`, which the `standard` profile builds, enables `nonos-capsule-driver-sdhci` and `nonos-capsule-driver-ufs`.
-  - 2177 MiB: `MIN_DISK_SECTORS` in [`userland/nonos_disk/src/layout/sizes.rs:38`](../../userland/nonos_disk/src/layout/sizes.rs#L38 "MIN_DISK_SECTORS").
+  - 2177 MiB: `MIN_DISK_SECTORS` in [`userland/nonos_disk/src/layout/sizes.rs:39`](../../userland/nonos_disk/src/layout/sizes.rs#L39 "MIN_DISK_SECTORS").
   - 4096-byte blocks refused: `refusal` in [`userland/nonos_blk_client/src/disks/describe.rs:50-58`](../../userland/nonos_blk_client/src/disks/describe.rs#L50-L58 "refusal").
   - RST in RAID mode taken by the SATA driver: `is_ahci_function` in [`userland/capsule_driver_ahci/src/discover/rule.rs:49-58`](../../userland/capsule_driver_ahci/src/discover/rule.rs#L49-L58 "is_ahci_function").
   - The installer word on RST or VMD: `raid_hides_disks` in [`userland/nonos_blk_client/src/disks/survey_count.rs:31-37`](../../userland/nonos_blk_client/src/disks/survey_count.rs#L31-L37 "raid_hides_disks").

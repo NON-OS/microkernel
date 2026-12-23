@@ -29,7 +29,7 @@ Beside the TPM floor the data volume keeps a floor shadow, the highest index thi
 The tests that pin this:
 
 - `nonos-bootloader/boot_proofs`, on the host: the definition of the pair and authPolicy (`floor_pair_tests.rs`), the place of the shadow and format (`floor_shadow_tests.rs`), and the rule that combines the two floors for each profile (`floor_rule_tests.rs`).
-- `userland/tpm_enroll_proofs`, against swtpm with the code of the loader itself: `floor_tests.rs`, `floor_authorisation_tests.rs`, `floor_shadow_tests.rs` and `owner_state_tests.rs` under `src/security/tpm/live/`. The flake check fails when a live TPM test is skipped (`needsTpm`, [`tools/nix/checks.nix:32-34`](../../tools/nix/checks.nix#L32-L34 "needsX86Linux")).
+- `userland/tpm_enroll_proofs`, against swtpm with the code of the loader itself: `floor_tests.rs`, `floor_authorisation_tests.rs`, `floor_shadow_tests.rs` and `owner_state_tests.rs` under `src/security/tpm/live/`. The flake check fails when a live TPM test is skipped (`needsTpm`, [`tools/nix/checks.nix:35-37`](../../tools/nix/checks.nix#L35-L37 "needsX86Linux")).
 
 ## How the loader uses it
 

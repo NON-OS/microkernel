@@ -39,7 +39,7 @@ A driver serves its device raw, so the kernel makes most driver endpoints [held 
 
 | Step | Endpoints | Who may send |
 |---|---|---|
-| `DISPLAYS` | every display driver | `DISPLAY_CALLERS`, the compositor alone ([`held_table.rs:70`](../../src/services/registry/held_table.rs#L70 "DISPLAY_CALLERS")) |
+| `DISPLAYS` | every display driver | `DISPLAY_CALLERS`, the compositor alone ([`src/services/registry/held_table.rs:73`](../../src/services/registry/held_table.rs#L73 "DISPLAY_CALLERS")) |
 | `card_callers` | every network card in `NICS` | `net.core` and `net.l2` for a wired card; `net.core`, Settings and the setup wizard for Wi-Fi ([`held_cards.rs:23`](../../src/services/registry/held_cards.rs#L23 "card_callers")) |
 | `HELD` | input, USB, bus, audio, Bluetooth and other drivers | the list beside each name ([`held_table.rs:30`](../../src/services/registry/held_table.rs#L30 "HELD")) |
 

@@ -4,7 +4,7 @@ Findings: NKA-2026-015 (low), NKA-2026-049 (low). Both are A1 findings: a hostil
 
 ## Current state
 
-`userland/capsule_vfs` (6,666 lines) serves every file a capsule keeps, from one store. The store is three flat vectors: every file in the system, every open descriptor and the recent-files journal ([`userland/capsule_vfs/src/store/fdtable/types.rs:116-120`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L116-L120 "Store")), up to 8,192 files ([`userland/capsule_vfs/src/store/fdtable/types.rs:20`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES")). Paths are global; there is no per-client root.
+`userland/capsule_vfs` (6,666 lines) serves every file a capsule keeps, from one store. The store is three flat vectors: every file in the system, every open descriptor and the recent-files journal ([`userland/capsule_vfs/src/store/fdtable/types.rs:103-107`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L103-L107 "Store")), up to 8,192 files ([`userland/capsule_vfs/src/store/fdtable/types.rs:20`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES")). Paths are global; there is no per-client root.
 
 Three gates decide whether a request is served:
 
@@ -89,7 +89,7 @@ To make "cannot walk outside a root" structural, the flat `files: Vec<File>` bec
 
 1. **Fix the two findings in place.** This is done: a scope table classifies every operation as acting on a named path, a subtree, a handle or the whole store, and an operation with no class is refused; and guarded nodes are removed from a walk before any count, sort or cap.
    *Invariant*: a caller without ForeignExec learns nothing about guarded trees from any path or subtree operation. *Test*: the harnesses of the audit for both findings, as host tests in `userland/fs_proofs`. The whole-store `OP_USAGE` stays open after this step and is closed by step 5.
-2. **Delete the sender-0 trust path.** Remove `src/fs/vfs_capsule/client` and the `sender_pid == 0` branches ([`userland/capsule_vfs/src/server/fs_gate/rule.rs:28-30`](../../../userland/capsule_vfs/src/server/fs_gate/rule.rs#L28-L30 "allows"), [`userland/capsule_vfs/src/server/handlers/util.rs:55-58`](../../../userland/capsule_vfs/src/server/handlers/util.rs#L55-L58 "resolve_caller")).
+2. **Delete the sender-0 trust path.** Remove `src/fs/vfs_capsule/client` and the `sender_pid == 0` branches ([`userland/capsule_vfs/src/server/fs_gate/rule.rs:28-30`](../../../userland/capsule_vfs/src/server/fs_gate/rule.rs#L28-L30 "allows"), [`userland/capsule_vfs/src/server/handlers/util.rs:62-65`](../../../userland/capsule_vfs/src/server/handlers/util.rs#L62-L65 "resolve_caller")).
    *Invariant*: every request is attributed to a ring-3 sender. *Test*: a request stamped as sender 0 is refused.
 3. **Move each run directories out of the store.** The personality keeps `/tmp`, `/dev/shm`, `/run` and the other private directories in a per-run ramfs instance or its own memory. `/linux-private` disappears from the store.
    *Invariant*: guests see the same private directories, with the same limits. *Test*: `capsule_linux_proofs` private-directory tests; the GTK mime-database build that needs 1,068 names.
