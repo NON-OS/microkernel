@@ -19,5 +19,8 @@ use super::key_entry::KeyEntry;
 
 pub struct Store {
     pub(in crate::store) entries: BTreeMap<u32, KeyEntry>,
+    /// The low half of the next id (insert.rs).
     pub(in crate::store) next_id: u32,
+    /// This run's generation, the top half of every id it makes.
+    pub(in crate::store) generation: u16,
 }

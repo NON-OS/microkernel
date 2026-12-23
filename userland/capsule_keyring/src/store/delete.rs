@@ -18,7 +18,7 @@ use super::types::{KeyType, Store, StoreError};
 
 impl Store {
     pub fn delete(&mut self, id: u32, caller_pid: u32) -> Result<(), StoreError> {
-        let entry = self.entries.get(&id).ok_or(StoreError::NotFound)?;
+        let entry = self.entries.get(&id).ok_or_else(|| self.missing(id))?;
         if entry.owner_pid != caller_pid {
             return Err(StoreError::AccessDenied);
         }

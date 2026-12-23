@@ -27,6 +27,8 @@ mod delete;
 mod ended;
 #[path = "../../../capsule_keyring/src/store/eth_valid.rs"]
 mod eth_valid;
+#[path = "../../../capsule_keyring/src/store/generation.rs"]
+mod generation;
 #[path = "../../../capsule_keyring/src/store/insert.rs"]
 mod insert;
 #[path = "../../../capsule_keyring/src/store/list.rs"]

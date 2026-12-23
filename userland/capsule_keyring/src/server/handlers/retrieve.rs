@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EBUSY, EINVAL, ENOENT};
 use crate::store::{Store, StoreError};
 
@@ -32,6 +33,7 @@ pub fn retrieve(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
     let id = u32::from_le_bytes([p[4], p[5], p[6], p[7]]);
     match store.retrieve(id, caller_pid) {
         Ok(data) => encode_response(req.seq, 0, &data),
+        Err(StoreError::Stale) => encode_response(req.seq, ESTALE, &[]),
         Err(StoreError::NotFound) => encode_response(req.seq, ENOENT, &[]),
         Err(StoreError::AccessDenied) => encode_response(req.seq, EACCES, &[]),
         Err(StoreError::Locked) => encode_response(req.seq, EBUSY, &[]),

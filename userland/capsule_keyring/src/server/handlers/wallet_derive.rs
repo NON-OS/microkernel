@@ -29,6 +29,7 @@ use alloc::vec::Vec;
 
 use nonos_hd::wipe;
 
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOENT, ENOSPC};
 use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
 
@@ -58,6 +59,7 @@ pub fn wallet_derive(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
     }
     let words = match store.shield_words(root, pid) {
         Ok(w) => w,
+        Err(StoreError::Stale) => return encode_response(req.seq, ESTALE, &[]),
         Err(StoreError::AccessDenied) => return encode_response(req.seq, EACCES, &[]),
         Err(StoreError::NotFound) => return encode_response(req.seq, ENOENT, &[]),
         Err(_) => return encode_response(req.seq, EINVAL, &[]),

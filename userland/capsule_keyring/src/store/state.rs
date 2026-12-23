@@ -20,6 +20,6 @@ use super::types::Store;
 
 impl Store {
     pub const fn new() -> Self {
-        Self { entries: BTreeMap::new(), next_id: 1 }
+        Self { entries: BTreeMap::new(), next_id: 1, generation: 0 }
     }
 }

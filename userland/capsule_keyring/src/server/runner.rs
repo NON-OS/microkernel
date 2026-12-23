@@ -34,6 +34,14 @@ const TURN_MS: u64 = 1_000;
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let mut store = Store::new();
+    /* A generation of this run's own: an id a capsule kept from an earlier
+     * run is refused as stale, never read as one of this run's keys. */
+    let mut seed = [0u8; 32];
+    let drawn =
+        crate::entropy::gather_secret(&mut seed).then(|| u16::from_le_bytes([seed[0], seed[1]]));
+    crate::wipe::wipe(&mut seed[..]);
+    let fallback = nonos_libc::mk_getpid() ^ nonos_libc::mk_uptime_ms() as u32;
+    store.set_generation(Store::pick_generation(drawn, fallback));
     let mut reaper = Reaper::new();
     let mut lock = crate::lock::Lock::default();
     let mut creds = crate::gitcred::Table::default();

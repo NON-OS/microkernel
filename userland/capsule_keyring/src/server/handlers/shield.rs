@@ -22,6 +22,7 @@
 
 use alloc::vec::Vec;
 
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOENT, ENOSPC};
 use crate::store::{Store, StoreError, Words, SHIELD_MAX_WORDS};
 use crate::vault::{open_seed, seal_seed, Sealed, VaultError, SEED_BLOB_LEN};
@@ -57,6 +58,7 @@ fn refused(seq: u32, e: StoreError) -> Vec<u8> {
     match e {
         StoreError::AccessDenied => encode_response(seq, EACCES, &[]),
         StoreError::NotFound => encode_response(seq, ENOENT, &[]),
+        StoreError::Stale => encode_response(seq, ESTALE, &[]),
         _ => encode_response(seq, EINVAL, &[]),
     }
 }

@@ -31,6 +31,7 @@ use alloc::vec::Vec;
 use super::super::zeroize::zeroize32;
 use super::sign_tx_parse::parse;
 use super::sign_tx_rlp::{digest, signed};
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL};
 use crate::store::{Store, StoreError};
 
@@ -44,12 +45,18 @@ pub fn sign_tx(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> 
 /// The signed transaction `payload` asks for, or the status it is refused
 /// with. The payment of an agent is signed here too, once its allowance has
 /// covered it (agent.rs).
-pub(super) fn sign_frame(store: &mut Store, payload: &[u8], sender_pid: u32) -> Result<Vec<u8>, i32> {
+pub(super) fn sign_frame(
+    store: &mut Store,
+    payload: &[u8],
+    sender_pid: u32,
+) -> Result<Vec<u8>, i32> {
     let tx = parse(payload).ok_or(EINVAL)?;
-    let caller_pid = crate::server::caller::resolve_caller(tx.payload_pid, sender_pid).ok_or(EACCES)?;
+    let caller_pid =
+        crate::server::caller::resolve_caller(tx.payload_pid, sender_pid).ok_or(EACCES)?;
     let digest = digest(&tx).ok_or(EINVAL)?;
     let mut secret = match store.eth_secret(tx.id, caller_pid) {
         Ok(s) => s,
+        Err(StoreError::Stale) => return Err(ESTALE),
         Err(StoreError::AccessDenied) => return Err(EACCES),
         Err(_) => return Err(EINVAL),
     };

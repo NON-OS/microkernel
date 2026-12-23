@@ -16,6 +16,8 @@
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum StoreError {
     NotFound,
+    /// The id was made by an earlier run of the keyring (generation.rs).
+    Stale,
     AccessDenied,
     Locked,
     Full,
