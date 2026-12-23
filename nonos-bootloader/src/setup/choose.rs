@@ -43,7 +43,7 @@ use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::file::{boot_device, BootDevice};
 use crate::log::logger::log_info;
 use crate::menu::SecurityMode;
-use crate::security::{SecurityContext, SecurityPolicy};
+use crate::security::{floor_state, tpm_present, PairState, SecurityContext, SecurityPolicy};
 
 /// What this boot runs with.
 pub struct Chosen {
@@ -78,7 +78,7 @@ pub fn choose(
 ) -> Chosen {
     let loaded = loaded();
     let machine = machine(st, sec, mode);
-    let mut model = Model::new(machine, facts(sec, crypto, &loaded), start(st, &loaded));
+    let mut model = Model::new(machine, facts(st, sec, crypto, &loaded), start(st, &loaded));
     /* An emulator of a developer has no first boot worth stopping for. */
     let by_itself = !asked() && loaded.choices().is_none() && !EMULATION_CONSENT;
     if (asked() || by_itself) && (usable() || any()) {
@@ -178,7 +178,25 @@ fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) ->
     }
 }
 
-fn facts(sec: &SecurityContext, crypto: &CryptoVerifyResult, loaded: &Loaded) -> Facts {
+/// The rollback floor as the TPM has it now, read and never written.
+fn floor(st: &SystemTable<Boot>) -> Text {
+    let bs = st.boot_services();
+    if !tpm_present(bs) {
+        return Text::new().push(b"No TPM to keep it");
+    }
+    match floor_state(bs).map(PairState::words) {
+        Some((words, Some(floor))) => Text::new().push(words).dec(floor),
+        Some((words, None)) => Text::new().push(words),
+        None => Text::new().push(b"No release key to keep it under"),
+    }
+}
+
+fn facts(
+    st: &SystemTable<Boot>,
+    sec: &SecurityContext,
+    crypto: &CryptoVerifyResult,
+    loaded: &Loaded,
+) -> Facts {
     let word = |s: &[u8]| Text::new().push(s);
     let pick = |yes: bool, a: &[u8], b: &[u8]| word(if yes { a } else { b });
     let saved = match loaded {
@@ -189,10 +207,7 @@ fn facts(sec: &SecurityContext, crypto: &CryptoVerifyResult, loaded: &Loaded) ->
     };
     Facts::empty()
         .with(Fact::SelfAttestation, word(b"Required"))
-        .with(
-            Fact::RollbackFloor,
-            pick(sec.tpm_counter_ok, b"Kept in the TPM", b"No TPM to keep it"),
-        )
+        .with(Fact::RollbackFloor, floor(st))
         .with(Fact::ReleaseKeys, Text::new().dec(sec.key_count as u64))
         .with(Fact::SecureBoot, pick(sec.secure_boot_enabled, b"On", b"Off"))
         .with(Fact::Tpm, pick(sec.measured_boot_active, b"Measuring", b"Not measuring"))
