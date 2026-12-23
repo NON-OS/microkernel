@@ -18,7 +18,7 @@
 //! BURST + span / REFILL_MS documents in a span, and a caller that keeps
 //! asking still gets one each REFILL_MS.
 
-use super::pace::{Pace, BURST, REFILL_MS};
+use super::pace::{Pace, Shares, BURST, OWN_BURST, OWN_REFILL_MS, REFILL_MS};
 
 const HANDLER: &str = include_str!("../../../../src/syscall/microkernel/attest_doc.rs");
 const SPAN_MS: u64 = 20_000;
@@ -67,7 +67,57 @@ fn a_clock_that_reads_earlier_earns_nothing() {
 
 #[test]
 fn the_handler_paces_before_any_tpm_command() {
-    let pace = HANDLER.find("if !PACE.lock().take(").expect("the pace");
+    let buffer = HANDLER.find("validate_user_write(out_ptr, reach)").expect("the buffer");
+    let turn = HANDLER.find("if !turn() {").expect("the turn");
     let attest = HANDLER.find("match attest(&challenge)").expect("the document");
-    assert!(pace < attest);
+    assert!(buffer < turn && turn < attest, "a buffer that cannot take it spends no turn");
+    assert!(HANDLER.contains("SHARES.lock().take(group, now, &mut PACE.lock())"));
+}
+
+#[test]
+fn one_process_asking_all_the_time_leaves_half_to_the_others() {
+    let (mut pace, mut shares) = (Pace::new(), Shares::<4>::new());
+    let (mut mine, mut theirs) = (0u64, 0u64);
+    for t in 0..SPAN_MS {
+        mine += u64::from(shares.take(7, t, &mut pace));
+        if t % OWN_REFILL_MS == 500 {
+            theirs += u64::from(shares.take(8, t, &mut pace));
+        }
+    }
+    assert!(mine <= OWN_BURST + SPAN_MS / OWN_REFILL_MS, "{mine}");
+    let asked = SPAN_MS / OWN_REFILL_MS;
+    assert_eq!(theirs, asked, "another asking within its share is never refused");
+}
+
+#[test]
+fn a_refused_turn_spends_neither_share() {
+    let (mut pace, mut shares) = (Pace::new(), Shares::<2>::new());
+    for _ in 0..OWN_BURST {
+        assert!(shares.take(7, 0, &mut pace));
+    }
+    assert!(!shares.take(7, 0, &mut pace), "its own share is spent");
+    // The machine's pace kept what the refusal did not take.
+    for _ in OWN_BURST..BURST {
+        assert!(shares.take(8, 0, &mut pace) || shares.take(9, 0, &mut pace));
+    }
+    // Machine spent: a share with turns left keeps them.
+    let mut dry = Pace::new();
+    for t in 0..BURST {
+        assert!(dry.take(t));
+    }
+    let mut own = Shares::<1>::new();
+    assert!(!own.take(5, BURST, &mut dry));
+    let mut refilled = Pace::new();
+    for _ in 0..OWN_BURST {
+        assert!(own.take(5, BURST, &mut refilled), "both of its turns are still there");
+    }
+}
+
+#[test]
+fn a_new_process_takes_only_a_whole_share_slot() {
+    let (mut pace, mut shares) = (Pace::new(), Shares::<1>::new());
+    assert!(shares.take(7, 0, &mut pace));
+    assert!(!shares.take(8, 0, &mut pace), "the one slot is 7's, not yet whole");
+    let later = OWN_REFILL_MS * OWN_BURST;
+    assert!(shares.take(8, later, &mut pace), "7's share is whole again: its slot is free");
 }

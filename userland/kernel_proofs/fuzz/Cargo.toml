@@ -215,6 +215,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "attest_shares"
+path = "fuzz_targets/attest_shares.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false
