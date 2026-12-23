@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-anon-given-up-unbounded",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "    if given_up.len() >= GIVEN_UP_MAX {\n        given_up.remove(0);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-given-up-drops-newest",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "        given_up.remove(0);\n",
+  "new": "        given_up.pop();\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-given-up-takes-family",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "        family: Family::NONE,\n",
+  "new": "        family: relay.family,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-redraw-avoids-nothing",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "    if let Some(relay) = choose(relays, weights, Position::Guard, given_up, roll) {\n",
+  "new": "    if let Some(relay) = choose(relays, weights, Position::Guard, &[], roll) {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-no-guard-after-all-failed",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "    given_up.clear();\n    choose(relays, weights, Position::Guard, given_up, roll)\n",
+  "new": "    None\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-young-link-window-closed",
+  "file": "userland/capsule_net_anon/src/path/guard_pick.rs",
+  "old": "    now < opened_at.saturating_add(LINK_YOUNG_SECONDS)\n",
+  "new": "    now <= opened_at.saturating_add(LINK_YOUNG_SECONDS)\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
