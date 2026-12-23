@@ -198,7 +198,7 @@
  {
   "name": "escape-half-read",
   "file": "tools/nonos_menu/keys.py",
-  "old": "            if n == 0 and not final:",
+  "old": "            if n == 0 and (not final or data.startswith(PASTE[0])):",
   "new": "            if False:",
   "by": "test_look"
  },
@@ -327,5 +327,33 @@
   "old": "shlex.join([\"tools/nonos-config\", *words(app.choice, app.cat)])",
   "new": "\" \".join([\"tools/nonos-config\", *words(app.choice, app.cat)])",
   "by": "test_hands"
+ },
+ {
+  "name": "paste-is-keys",
+  "file": "tools/nonos_menu/keys.py",
+  "old": "    if data.startswith(PASTE[0]):\n",
+  "new": "    if False:\n",
+  "by": "test_look"
+ },
+ {
+  "name": "paste-ends-early",
+  "file": "tools/nonos_menu/keys.py",
+  "old": "(not final or data.startswith(PASTE[0]))",
+  "new": "not final",
+  "by": "test_look"
+ },
+ {
+  "name": "paste-answers",
+  "file": "tools/nonos_menu/hands.py",
+  "old": "elif isinstance(app.asking, Prompt):",
+  "new": "elif app.asking:",
+  "by": "test_hands"
+ },
+ {
+  "name": "paste-mode-never-asked",
+  "file": "tools/nonos_menu/terminal.py",
+  "old": "\\x1b[?1006h\\x1b[?2004h",
+  "new": "\\x1b[?1006h",
+  "by": "test_terminal"
  }
 ]

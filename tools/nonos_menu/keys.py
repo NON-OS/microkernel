@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The names of the keys a terminal sends: "up", "enter", "ctrl-c", "esc"...,
-the character itself, or ("click", x, y) of a mouse. An answer to a question
+the character itself, ("click", x, y) of a mouse or ("paste", text). An answer to a question
 the menu asked the terminal is taken out of what was typed."""
 
 SEQUENCES = {
@@ -14,6 +14,7 @@ SEQUENCES = {
 }
 CONTROL = {b"\r": "enter", b"\n": "enter", b"\t": "tab", b"\x7f": "backspace", b"\x08": "backspace",
            b"\x03": "ctrl-c", b"\x1a": "ctrl-z", b"\x0c": "ctrl-l", b"\x12": "ctrl-r", b"\x15": "ctrl-u", b"\x04": "ctrl-d"}
+PASTE = (b"\x1b[200~", b"\x1b[201~")
 STRINGS = b"_P]^X"          # what starts an answer that ends with ST or BEL
 
 
@@ -25,7 +26,7 @@ def decode(data, final=False, answers=None):
     while data:
         if data[:1] == b"\x1b":
             n, name = _sequence(data, answers)
-            if n == 0 and not final:
+            if n == 0 and (not final or data.startswith(PASTE[0])):
                 break
             if n == 0:
                 n, name = (1, "esc") if len(data) == 1 else (len(data), None)
@@ -57,6 +58,13 @@ def _sequence(data, answers):
         if answers is not None:
             answers.append(data[:min(ends)])
         return min(ends), None
+    if data.startswith(PASTE[0]):
+        end = data.find(PASTE[1])
+        if end < 0:         # still arriving; Ctrl-C gives up on one that never ends
+            stop = data.find(b"\x03")
+            return (stop + 1, "ctrl-c") if stop >= 0 else (0, None)
+        text = data[len(PASTE[0]):end].decode("utf-8", "ignore")
+        return end + len(PASTE[1]), ("paste", "".join(c for c in text.replace("\r", "\n").split("\n")[0] if c.isprintable()))
     if data[1:2] not in b"[O":
         return 1, "esc"
     if data[1:2] == b"O":

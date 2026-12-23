@@ -302,6 +302,19 @@ class Menu(unittest.TestCase):
         self.send(b"\x03")
         self.left(130)
 
+    def test_a_paste_changes_nothing_and_does_not_leave(self):
+        self.begin()
+        self.assertIn("\x1b[?2004h", self.out)
+        self.send(b"\r")
+        self.see("18 of 21 on")
+        self.send(b"\x1b[200~ make clean\rsq\r\x1b[201~")
+        self.send(b"\x1b[B")
+        self.see("18 of 21 on")
+        self.send(b"q")
+        self.left(0)
+        self.assertEqual(os.listdir(self.dir), ["make"])
+        self.assertIn("\x1b[?2004l", self.out)
+
     def test_a_signal_or_a_broken_page_gives_the_terminal_back(self):
         for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             with self.subTest(number):

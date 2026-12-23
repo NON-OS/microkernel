@@ -6,6 +6,7 @@
 from nonos_config.goals import GOALS
 
 from . import acts, runs
+from .ask import Prompt
 from .facts import Row, problem, start
 from .facts.index import GAP, RAIL
 from .screens.frame import LIST, Grid
@@ -13,7 +14,13 @@ from .screens.frame import LIST, Grid
 
 def press(app, key):
     """One key, by what is open: a question, the help, the search, then the page."""
-    if app.asking:
+    if isinstance(key, tuple) and key[0] == "paste":
+        if app.query is not None and not app.asking:
+            for one in key[1]:
+                search(app, one)
+        elif isinstance(app.asking, Prompt):
+            app.asking.text += key[1]
+    elif app.asking:
         app.asking.key(app, key)
     elif app.help:
         app.help = False
