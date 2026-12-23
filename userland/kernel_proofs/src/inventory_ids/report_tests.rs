@@ -60,7 +60,9 @@ fn the_devices_without_a_family_are_named_by_their_driver() {
     };
     let unknown = HardwareFamily::Unknown;
     assert_eq!(name(extra(true, false, (0x1AF4, 0x1005), unknown)), "driver_virtio_rng");
-    assert_eq!(name(extra(false, true, (0x0001, 0x0303), unknown)), "driver_ps2_input");
+    assert_eq!(name(extra(false, true, (0x0001, 0x0304), unknown)), "driver_ps2_input");
+    let ps2 = HardwareFamily::InputPs2;
+    assert!(extra(false, true, (0x0001, 0x0303), ps2).is_none(), "the keyboard has its family");
     assert_eq!(name(extra(false, true, (0x0001, 0x0C08), unknown)), "acpi");
     assert_eq!(
         name(extra(true, false, (0x8086, 0x29C0), HardwareFamily::BridgePci)),

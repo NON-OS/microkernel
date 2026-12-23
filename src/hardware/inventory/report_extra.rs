@@ -22,8 +22,9 @@ use super::report_text::Verdict;
 
 /// QEMU's virtio entropy device, transitional and modern.
 const VIRTIO_RNG: [u16; 2] = [0x1005, 0x1044];
-/// The PNP ids of the PS/2 keyboard and mouse, and of the ACPI device.
-const PNP_PS2: [u16; 2] = [0x0303, 0x0304];
+/// The PNP id of the PS/2 pointer, whose keyboard has a family of its own
+/// (platform_ps2.rs), and of the ACPI device.
+const PNP_PS2_AUX: u16 = 0x0304;
 const PNP_ACPI: u16 = 0x0C08;
 
 /// The verdict for a device the family tables do not decide, or None.
@@ -37,7 +38,7 @@ pub(super) fn extra(
     if pci && vendor == 0x1AF4 && VIRTIO_RNG.contains(&device) {
         return Some(Verdict::Driver("driver_virtio_rng"));
     }
-    if pnp && PNP_PS2.contains(&device) {
+    if pnp && device == PNP_PS2_AUX {
         return Some(Verdict::Driver("driver_ps2_input"));
     }
     if pnp && device == PNP_ACPI {
