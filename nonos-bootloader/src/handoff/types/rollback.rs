@@ -25,15 +25,40 @@ use alloc::boxed::Box;
 
 use super::system::Module;
 
-/// The signed rollback index of the kernel this loader verified and boots.
+/// Version 2; the kernel refuses any other (types/rollback_rule.rs there).
 #[repr(C)]
 #[derive(Copy, Clone, Default)]
 pub struct RollbackRecord {
+    /// The signed rollback index of the kernel the loader verified.
     pub index: u64,
+    /// The floor the index was held against.
+    pub floor: u64,
+    /// ROLLBACK_STATE_*: where the floor was kept.
+    pub state: u8,
+    /// ROLLBACK_SCHEME_*: the signatures the image carried and passed.
+    pub scheme: u8,
+    pub version: u8,
+    /// ROLLBACK_KEY_*: the class of key that signed the image.
+    pub key_class: u8,
+    pub reserved: [u8; 4],
 }
 
-pub const ROLLBACK_LEN: usize = 8;
+pub const ROLLBACK_LEN: usize = 24;
+pub const ROLLBACK_VERSION: u8 = 2;
 pub const MODULE_KIND_ROLLBACK: u32 = 9;
+
+pub const ROLLBACK_STATE_UNPROTECTED: u8 = 0;
+pub const ROLLBACK_STATE_DISK: u8 = 1;
+pub const ROLLBACK_STATE_TPM: u8 = 2;
+
+pub const ROLLBACK_SCHEME_UNREPORTED: u8 = 0;
+pub const ROLLBACK_SCHEME_ED25519: u8 = 1;
+pub const ROLLBACK_SCHEME_MLDSA65: u8 = 2;
+pub const ROLLBACK_SCHEME_BOTH: u8 = 3;
+
+pub const ROLLBACK_KEY_UNREPORTED: u8 = 0;
+pub const ROLLBACK_KEY_RELEASE: u8 = 1;
+pub const ROLLBACK_KEY_DEVELOPMENT: u8 = 2;
 
 const _: () = assert!(core::mem::size_of::<RollbackRecord>() == ROLLBACK_LEN);
 
@@ -42,7 +67,11 @@ const _: () = assert!(core::mem::size_of::<RollbackRecord>() == ROLLBACK_LEN);
 pub fn rollback_module(accepted: Option<u64>) -> Module {
     match accepted {
         Some(index) => Module {
-            base: Box::leak(Box::new(RollbackRecord { index })) as *const _ as u64,
+            base: Box::leak(Box::new(RollbackRecord {
+                index,
+                version: ROLLBACK_VERSION,
+                ..RollbackRecord::default()
+            })) as *const _ as u64,
             size: ROLLBACK_LEN as u64,
             kind: MODULE_KIND_ROLLBACK,
             reserved: 0,

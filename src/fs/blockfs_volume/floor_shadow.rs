@@ -26,24 +26,17 @@
 
 use super::key_header_io::{read_key_sector, write_key_sector};
 use super::shadow_field::raised;
-use crate::boot::handoff::types::{RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
-use crate::memory::addr::PhysAddr;
-use crate::memory::unified::phys_to_virt;
-use crate::syscall::microkernel::install_source_modules::find;
 
-/// The rollback index the loader accepted, from its module record.
+/// The rollback index the loader accepted, from its record; a refused
+/// record is said and raises nothing.
 fn accepted() -> Option<u64> {
-    let m = find(u64::from(MODULE_KIND_ROLLBACK))?;
-    if m.size != ROLLBACK_LEN as u64 {
-        return None;
+    match crate::boot::handoff::api::rollback_facts()? {
+        Ok(facts) => Some(facts.index),
+        Err(refusal) => {
+            crate::log::warn!("[DATA] floor shadow not raised: {}", refusal.as_str());
+            None
+        }
     }
-    phys_to_virt(PhysAddr::new(m.base.checked_add(m.size - 1)?))?;
-    let virt = phys_to_virt(PhysAddr::new(m.base))?;
-    // SAFETY: the loader wrote this record into loader
-    // memory before the jump, the kernel never frees loader memory, both ends
-    // were just checked to lie under the directmap, and the read is unaligned.
-    let r = unsafe { core::ptr::read_unaligned(virt.as_u64() as *const RollbackRecord) };
-    Some(r.index)
 }
 
 /// Raise the shadow to the accepted index of this boot, if it is higher.

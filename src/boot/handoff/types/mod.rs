@@ -40,6 +40,7 @@ mod memory_read;
 pub mod refusal;
 mod refusal_says;
 pub mod rollback;
+pub mod rollback_rule;
 pub mod security;
 
 pub use boot_evidence::{
