@@ -34,7 +34,7 @@ inductive smp.types.CpuState where
 | Halted : smp.types.CpuState
 
 /-- [nonos_m_smp_types::smp::types::CpuDescriptor]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 47:0-96:1
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 58:0-107:1
     Visibility: public -/
 structure smp.types.CpuDescriptor where
   cpu_id : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4
