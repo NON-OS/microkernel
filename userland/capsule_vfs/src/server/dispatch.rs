@@ -30,6 +30,9 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
     // The links on its way, followed for their maker; the gates are asked
     // of it, of each link it passes and of the paths the links lead to.
     let caller = || super::handlers::split_caller(req.payload, sender_pid).map(|(pid, _)| pid);
+    // The root of the caller, for the handlers that read it.
+    let payload = req.payload;
+    let ask = || super::fs_gate::request_root(payload, sender_pid);
     let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid);
     let led = match super::admit::admit(store, &req, refused, caller) {
         Ok(led) => led,
@@ -55,13 +58,8 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_PREAD => handlers::pread(store, req, sender_pid),
         OP_PWRITE => handlers::pwrite(store, req, sender_pid),
         OP_STAT => handlers::stat(store, req, sender_pid),
-        OP_LIST => handlers::list(store, req, sender_pid),
-        OP_MKDIR => {
-            let payload = req.payload;
-            handlers::mkdir(store, req, sender_pid, || {
-                super::fs_gate::request_root(payload, sender_pid)
-            })
-        }
+        OP_LIST => handlers::list(store, req, sender_pid, ask),
+        OP_MKDIR => handlers::mkdir(store, req, sender_pid, ask),
         OP_UNLINK => handlers::unlink(store, req, sender_pid),
         OP_RENAME => handlers::rename(store, req, sender_pid),
         OP_RMDIR => handlers::rmdir(store, req, sender_pid),

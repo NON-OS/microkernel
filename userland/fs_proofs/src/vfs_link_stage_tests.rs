@@ -42,7 +42,7 @@ fn staging_puts_nothing_at_through_or_above_a_link() {
     s.unlink("/tmp/q/f").unwrap();
     staged(&mut s, &["/tmp/q"]);
     assert!(!s.exists("/tmp/q"));
-    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER, None)));
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn a_directory_only_links_hold_up_takes_no_rename_or_copy() {
     s.mkdir("/tmp/src", 0).unwrap();
     assert_eq!(s.rename("/tmp/src", "/tmp/u"), Err(StoreError::NotEmpty));
     assert_eq!(s.copy("/tmp/src", "/tmp/u", true, MAKER), Err(StoreError::Exists));
-    assert_eq!(s.link_at("/tmp/u/l"), Some(("/x", MAKER)));
+    assert_eq!(s.link_at("/tmp/u/l"), Some(("/x", MAKER, None)));
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn a_refused_rename_keeps_the_link_it_was_aimed_at() {
     s.mkdir("/tmp/e", 0).unwrap();
     assert_eq!(s.rename("/tmp/e", "/tmp/d/l"), Err(StoreError::NotDir));
     assert_eq!(s.rename("/tmp/none", "/tmp/d/l"), Err(StoreError::NotFound));
-    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER, None)));
 }
 
 #[test]
@@ -72,7 +72,7 @@ fn a_directory_of_links_never_leaves_tmp() {
     let mut s = store();
     s.mkdir("/data", 0).unwrap();
     assert_eq!(s.rename("/tmp/d", "/data/d"), Err(StoreError::NotPermitted));
-    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER, None)));
 }
 
 #[test]

@@ -19,6 +19,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::borrow::Borrow;
 
+use super::caller_root::CallerRoot;
 use super::query::PRIVATE;
 use super::shown::page;
 use super::types::Store;
@@ -42,7 +43,7 @@ impl Store {
         max_bytes: usize,
         viewer: u32,
         after: Option<&str>,
-        marks: bool,
+        marks: Option<&CallerRoot>,
     ) -> Vec<u8> {
         let base = dir.trim_end_matches('/');
         let mark = |name: &str| self.mark(name, viewer, marks);

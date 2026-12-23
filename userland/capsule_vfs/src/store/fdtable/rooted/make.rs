@@ -99,13 +99,7 @@ impl Store {
                 StoreError::NotFound
             });
         };
-        let usable = match (&link.stamp, root) {
-            (None, CallerRoot::Unrooted) => link.owner == caller,
-            (Some(stamp), CallerRoot::Rooted(r)) => stamp.as_str() == r,
-            (None, CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown) => false,
-            (Some(_), CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown) => false,
-        };
-        if usable {
+        if root.may_use(link.stamp.as_ref(), link.owner, caller) {
             Ok(link.target.as_str())
         } else {
             Err(StoreError::AccessDenied)

@@ -48,7 +48,7 @@ pub fn walk(
         return Ok(None);
     }
     let caller = caller()?;
-    let link = |p: &str| store.link_at(p).map(|(target, maker)| (String::from(target), maker));
+    let link = |p: &str| store.link_at(p).map(|(target, maker, _)| (String::from(target), maker));
     let mut led = Vec::new();
     for raw in paths.iter().flatten() {
         // A path that does not normalize is its handler to refuse.
@@ -82,8 +82,8 @@ pub fn walk(
         // Only its maker moves or looks at a link, so no process can set
         // another one down where its maker will follow it.
         let foreign = match req.op {
-            OP_RENAME => store.foreign_links(&to, caller),
-            OP_STAT => store.link_at(&to).is_some_and(|(_, maker)| maker != caller),
+            OP_RENAME => store.foreign_links(&to, |_, maker| maker == caller),
+            OP_STAT => store.link_at(&to).is_some_and(|(_, maker, _)| maker != caller),
             _ => false,
         };
         if foreign {

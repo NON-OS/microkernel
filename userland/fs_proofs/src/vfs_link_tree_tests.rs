@@ -37,8 +37,8 @@ pub(super) fn store() -> Store {
 #[test]
 fn both_listings_show_a_link_as_a_name() {
     let s = store();
-    assert!(names(&s.list("/tmp", 4096, MAKER, false)).contains(&String::from("/tmp/d/l")));
-    assert_eq!(names(&s.children("/tmp/d", 4096, MAKER, None, false)), ["/tmp/d/l"]);
+    assert!(names(&s.list("/tmp", 4096, MAKER, None)).contains(&String::from("/tmp/d/l")));
+    assert_eq!(names(&s.children("/tmp/d", 4096, MAKER, None, None)), ["/tmp/d/l"]);
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn a_renamed_link_stays_where_links_may_stand() {
     assert_eq!(s.rename("/tmp/d/l", "/tmp/cc/l"), Err(StoreError::NotPermitted));
     assert_eq!(s.rename("/tmp/d/l", "/tmp/d"), Err(StoreError::IsDir));
     assert_eq!(s.rename("/tmp/d/l", "/tmp/m"), Ok(()));
-    assert_eq!(s.link_at("/tmp/m"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/m"), Some(("/tmp/f", MAKER, None)));
     assert_eq!(s.link_at("/tmp/d/l"), None);
 }
 
@@ -77,7 +77,7 @@ fn a_link_renamed_onto_a_file_takes_its_place() {
     let mut s = store();
     assert_eq!(s.rename("/tmp/d/l", "/tmp/f"), Ok(()));
     assert!(!s.exists("/tmp/f"));
-    assert_eq!(s.link_at("/tmp/f"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/f"), Some(("/tmp/f", MAKER, None)));
 }
 
 #[test]
@@ -92,9 +92,9 @@ fn a_file_renamed_onto_a_link_replaces_it() {
 fn a_directory_carries_its_links_but_never_into_a_tool_tree() {
     let mut s = store();
     assert_eq!(s.rename("/tmp/d", "/tmp/cc/d"), Err(StoreError::NotPermitted));
-    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER, None)));
     assert_eq!(s.rename("/tmp/d", "/tmp/e"), Ok(()));
-    assert_eq!(s.link_at("/tmp/e/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/e/l"), Some(("/tmp/f", MAKER, None)));
     assert_eq!(s.link_at("/tmp/d/l"), None);
 }
 
@@ -103,7 +103,7 @@ fn a_directory_of_links_is_not_empty_to_a_rename_onto_it() {
     let mut s = store();
     s.mkdir("/tmp/x", 0).unwrap();
     assert_eq!(s.rename("/tmp/x", "/tmp/d"), Err(StoreError::NotEmpty));
-    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER)));
+    assert_eq!(s.link_at("/tmp/d/l"), Some(("/tmp/f", MAKER, None)));
 }
 
 #[test]

@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The stamp of a link: the root its maker was held to, and the reading
-//! of "at or below" by whole components that every rooted rule asks.
+//! The stamp of a link: the root its maker was held to, the reading of
+//! "at or below" by whole components that every rooted rule asks, and who
+//! may use a link (the use page).
 
 use alloc::string::String;
+
+use super::super::caller_root::CallerRoot;
 
 /// The root a rooted link records. Only a normalized absolute path is
 /// kept, so a byte compare of two stamps, or of a stamp and a path, is a
@@ -51,4 +54,20 @@ pub(super) fn under(root: &str, path: &str) -> bool {
 /// Whether the normalized `path` lies strictly below `root`.
 pub(super) fn strictly_under(root: &str, path: &str) -> bool {
     path != root && under(root, path)
+}
+
+impl CallerRoot {
+    /// Whether `caller`, held to this root, may use the link of `owner`
+    /// with `stamp`: follow it, read its text or move it. A stamped link
+    /// only under exactly its stamp, so no text a caller is handed or folds
+    /// was made under another root; an unstamped one only by its unrooted
+    /// maker. The walk and the store ask this one rule.
+    pub fn may_use(&self, stamp: Option<&Stamp>, owner: u32, caller: u32) -> bool {
+        match (stamp, self) {
+            (None, CallerRoot::Unrooted) => owner == caller,
+            (Some(stamp), CallerRoot::Rooted(root)) => stamp.as_str() == root,
+            (None, CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown) => false,
+            (Some(_), CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown) => false,
+        }
+    }
 }

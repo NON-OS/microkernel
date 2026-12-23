@@ -19,6 +19,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::borrow::Borrow;
 
+use super::caller_root::CallerRoot;
 use super::types::{File, Store};
 use crate::store::owned::hidden;
 
@@ -49,17 +50,22 @@ impl Store {
         self.links.keys().map(String::as_str).filter(move |name| inside || !hidden(name))
     }
 
-    /// What follows `name` in its entry: a NUL for a link `viewer` made when
-    /// `marks` asks, as only its maker follows it (links.rs). None leaves a
-    /// name holding NUL out of such a listing, so no name reads as marked.
-    pub(super) fn mark(&self, name: &str, viewer: u32, marks: bool) -> Option<&'static [u8]> {
-        if !marks {
-            return Some(b"");
-        }
+    /// What follows `name` in its entry: a NUL for a link `viewer` may use
+    /// when `marks` asks, with the root of the viewer, as the walk follows
+    /// it for that root alone (rooted/stamp.rs). None leaves a name holding
+    /// NUL out of such a listing, so no name reads as marked.
+    pub(super) fn mark(
+        &self,
+        name: &str,
+        viewer: u32,
+        marks: Option<&CallerRoot>,
+    ) -> Option<&'static [u8]> {
+        let Some(root) = marks else { return Some(b"") };
         if name.contains('\0') {
             return None;
         }
-        let own = self.link_at(name).is_some_and(|(_, owner)| owner == viewer);
+        let own =
+            self.link_at(name).is_some_and(|(_, owner, stamp)| root.may_use(stamp, owner, viewer));
         Some(if own { b"\0" } else { b"" })
     }
 }

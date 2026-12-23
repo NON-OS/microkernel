@@ -63,10 +63,11 @@ pub(super) fn at_or_below(name: &str, dir: &str) -> bool {
 }
 
 impl Store {
-    /// The link at `path`, if one stands there.
-    pub fn link_at(&self, path: &str) -> Option<(&str, u32)> {
+    /// The target, maker and stamp of the link at `path`, if one stands
+    /// there: what the rule of use asks of it (rooted/stamp.rs).
+    pub fn link_at(&self, path: &str) -> Option<(&str, u32, Option<&Stamp>)> {
         let link = self.links.get(path)?;
-        Some((link.target.as_str(), link.owner))
+        Some((link.target.as_str(), link.owner, link.stamp.as_ref()))
     }
 
     /// The target length, birth time and inode number of the link at
@@ -76,10 +77,10 @@ impl Store {
         Some((l.target.len() as u64, l.born, l.ino))
     }
 
-    /// Whether a link at or below `dir` was made by another process than
-    /// `caller`: what only its maker may move or remove.
-    pub fn foreign_links(&self, dir: &str, caller: u32) -> bool {
-        self.links.iter().any(|(name, l)| l.owner != caller && at_or_below(name, dir))
+    /// Whether a link at or below `dir` is one `may` refuses, asked with
+    /// its stamp and maker: what a rename may not move or replace.
+    pub fn foreign_links(&self, dir: &str, may: impl Fn(Option<&Stamp>, u32) -> bool) -> bool {
+        self.links.iter().any(|(name, l)| at_or_below(name, dir) && !may(l.stamp.as_ref(), l.owner))
     }
 
     /// Whether `name`, or any directory above it, is a link: where no file

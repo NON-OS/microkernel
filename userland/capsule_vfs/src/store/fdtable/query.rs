@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use super::caller_root::CallerRoot;
 use super::dirstat::in_subtree;
 use super::types::{Store, StoreError};
 
@@ -58,10 +59,15 @@ impl Store {
     /// (dirstat.rs `in_subtree`), that `viewer` may see, from what `shown`
     /// leaves, so a guarded name never spends the budget. A Linux family
     /// scratch directories are its own: listed to the process that made
-    /// them, and to no file manager, editor or other capsule.
-    ///
-    /// With `marks`, the LIST_LINKS form: each entry ends as `mark` ends it.
-    pub fn list(&self, prefix: &str, max_bytes: usize, viewer: u32, marks: bool) -> Vec<u8> {
+    /// them, and to no file manager, editor or other capsule. With `marks`,
+    /// the LIST_LINKS form: each entry ends as `mark` ends it.
+    pub fn list(
+        &self,
+        prefix: &str,
+        max_bytes: usize,
+        viewer: u32,
+        marks: Option<&CallerRoot>,
+    ) -> Vec<u8> {
         if let Some(rel) = crate::pkg::rel(prefix.trim_end_matches('/')) {
             return self.pkg.list(rel, max_bytes);
         }
