@@ -115,4 +115,7 @@ lists a bundle updates a virtio disk installed with tools from an earlier
 image. Then the same update is cut off by killing QEMU during the copy,
 and the disk is booted again: the old kernel boots and serves nothing from
 the partition; run again, the update says the toolchains were copied and
-read back, and the updated disk serves the new bundles.
+read back, and the updated disk serves the new bundles. The cut is timed
+by the serial line `[INSTALL] toolchains copying: <bytes> B`, which the
+installer prints as the copy starts, before an update writes the ESP
+(userland/capsule_install/src/install/job/advance.rs:93).
