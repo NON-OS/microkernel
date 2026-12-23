@@ -1,0 +1,20 @@
+[package]
+name = "agent_run"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+# The agent loop that runs inside NONOS: a goal and a sealed test in, one
+# file written in one folder, the sealed test run in a box, shipped or not,
+# every step a record of the event log. No I/O of its own: the model, the
+# folder and the box are ports the capsule fills.
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_hash = { path = "../nonos_hash" }
+
+[package.metadata.nonos]
+test-lane = true

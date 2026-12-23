@@ -25,6 +25,7 @@
  "tools/nonos_toolchain": "",
  "tools/nsh-enrol": "",
  "tools/nsh-roles": "",
+ "userland/agent_run": "",
  "userland/attest_receipt": "",
  "userland/capsule_browser_proofs+direct-route": "--features direct-route",
  "userland/capsule_echo": "",
