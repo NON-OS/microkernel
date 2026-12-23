@@ -51,3 +51,6 @@ fn a_fixed_track_beside_a_fraction_keeps_its_size() {
 
 #[path = "grid_names_tests.rs"]
 mod names;
+
+#[path = "grid_token_tests.rs"]
+mod tokens;

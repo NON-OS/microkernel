@@ -23,6 +23,7 @@ mod font_face_tests;
 mod font_src_tests;
 mod image_scale_tests;
 mod image_tests;
+mod image_wide_tests;
 mod inline_sheet_tests;
 mod jpeg_scale_tests;
 mod jpeg_tests;
@@ -36,8 +37,10 @@ mod store_tests;
 mod svg_box_tests;
 mod svg_paint_tests;
 mod svg_ref_tests;
-mod woff2_bad_tests;
 mod weight_tests;
+mod woff2_bad_tests;
 mod woff2_tests;
 mod woff_overlap_tests;
-mod image_wide_tests;
+
+#[path = "../dib_tests.rs"]
+mod dib;
