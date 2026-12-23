@@ -9,7 +9,7 @@ parsers of the TPM anti-rollback floor, `tpm_nv/floor_cmd.rs`
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`tpm_nv_answer`](fuzz_targets/tpm_nv_answer.rs#L40 "assert") | Over any bytes and any claimed length: an NV_Increment, NV_Write or NV_WriteLock succeeds only for a whole header with response code 0; an NV_Read gives a value only for code 0, parameter size 10 and an 8-byte TPM2B, and uninitialized only for `TPM_RC_NV_UNINITIALIZED`; never a panic and never a byte read past the length the transport gave. | nightly ([list](../../../fuzz/targets.json#L1270 "tpm_nv_answer")) |
+| [`tpm_nv_answer`](fuzz_targets/tpm_nv_answer.rs#L40 "assert") | Over any bytes and any claimed length: an NV_Increment, NV_Write or NV_WriteLock succeeds only for a whole header with response code 0; an NV_Read gives a value only for code 0, parameter size 10 and an 8-byte TPM2B, and uninitialized only for `TPM_RC_NV_UNINITIALIZED`; never a panic and never a byte read past the length the transport gave. | nightly ([list](../../../fuzz/targets.json#L1278 "tpm_nv_answer")) |
 
 ## Run it
 

@@ -80,10 +80,16 @@ pub mod rtkit_system;
 pub mod smc;
 #[path = "../../../../src/arch/aarch64/apple/smc_battery.rs"]
 pub mod smc_battery;
+#[path = "../../../../src/arch/aarch64/apple/smc_events.rs"]
+pub mod smc_events;
 #[path = "../../../../src/arch/aarch64/apple/smc_keys.rs"]
 pub mod smc_keys;
 #[path = "../../../../src/arch/aarch64/apple/smc_lid_button.rs"]
 pub mod smc_lid_button;
+#[path = "../../../../src/arch/aarch64/apple/smc_link.rs"]
+pub mod smc_link;
+#[path = "../../../../src/arch/aarch64/apple/smc_own_memory.rs"]
+pub mod smc_own_memory;
 #[path = "../../../../src/arch/aarch64/apple/smc_poll.rs"]
 pub mod smc_poll;
 #[path = "../../../../src/arch/aarch64/apple/smc_power.rs"]

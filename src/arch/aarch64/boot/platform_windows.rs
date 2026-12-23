@@ -52,7 +52,10 @@ pub(super) fn publish(boot_info: &BootInfo) {
     }
     crate::arch::aarch64::apple::mtp::describe(boot_info.mtp);
     crate::arch::aarch64::apple::wdt_window::describe(boot_info.wdt);
-    crate::arch::aarch64::apple::smc_window::describe(boot_info.smc);
+    crate::arch::aarch64::apple::smc_window::describe(
+        boot_info.smc,
+        boot_info.memory_map().iter().map(|r| (r.base, r.size)),
+    );
     if let Some((ctrl, map)) = boot_info.msi {
         // SAFETY: the controller and its window come from the device tree
         // msi-parent, reachable in the boot device window.

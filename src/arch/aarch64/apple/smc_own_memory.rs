@@ -1,0 +1,50 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the SMC gets when its RTKit asks for a buffer: nothing. No IOMMU
+//! stands before the SMC (no DART of the M5 ADT names it), so memory of this
+//! machine would be open to it unconfined; a request for some is refused,
+//! and with it the session. A buffer at an address the SMC names itself is its
+//! own memory and is agreed to, unless it touches the RAM of the machine.
+//! The kernel neither maps nor reads those buffers. Pure.
+
+use super::rtkit_session::Buffers;
+
+#[derive(Clone, Copy, Debug)]
+pub struct OwnMemory {
+    /// The RAM of the machine, from its first byte to one past its last.
+    ram: (u64, u64),
+}
+
+impl OwnMemory {
+    /// On a machine with the RAM `regions`, each a base and a size. The holes
+    /// between them count as RAM, and with none given so does everything.
+    pub fn beside(regions: impl Iterator<Item = (u64, u64)>) -> Self {
+        let ram = regions
+            .filter(|r| r.1 != 0)
+            .map(|(base, size)| (base, base.saturating_add(size)))
+            .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)));
+        OwnMemory { ram: ram.unwrap_or((0, u64::MAX)) }
+    }
+}
+
+impl Buffers for OwnMemory {
+    fn give(&mut self, _endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
+        // One of no bytes still names an address, and that is not to be RAM.
+        let end = at?.checked_add(bytes.max(1))?;
+        at.filter(|&at| end <= self.ram.0 || at >= self.ram.1)
+    }
+}

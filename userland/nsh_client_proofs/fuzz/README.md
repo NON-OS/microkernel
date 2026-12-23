@@ -10,8 +10,8 @@ with the right keys where a stage needs them, and the record checker
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nsh_client_feed`](fuzz_targets/nsh_client_feed.rs#L35 "assert") | The first byte picks the stage: a credential is sent exactly when the oracle says every host check passed; at most one `USER_AUTH`, never before the attestation check said yes. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1501 "nsh_client_feed")) |
-| [`nsh_record_verify`](fuzz_targets/nsh_record_verify.rs#L67 "assert") | A record, or a good record edited by position and XOR: a changed record is never complete; the unchanged ones give their known verdicts. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1505 "nsh_record_verify")) |
+| [`nsh_client_feed`](fuzz_targets/nsh_client_feed.rs#L35 "assert") | The first byte picks the stage: a credential is sent exactly when the oracle says every host check passed; at most one `USER_AUTH`, never before the attestation check said yes. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1509 "nsh_client_feed")) |
+| [`nsh_record_verify`](fuzz_targets/nsh_record_verify.rs#L67 "assert") | A record, or a good record edited by position and XOR: a changed record is never complete; the unchanged ones give their known verdicts. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1513 "nsh_record_verify")) |
 
 ## Run it
 

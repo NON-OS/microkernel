@@ -15,42 +15,53 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The mailbox of the SMC at its device alias: the boot mapped it as device
 //! memory (`mmu::boot_devices`), at +0x8000 in the ASC window the stage
-//! described. Built with nonos-apple-smc-probe, for a first boot on a new
-//! machine, `probe_and_report` wakes the SMC and shows on the panel and
-//! the serial port where its shared buffer and RTKit buffers lie, which is how the SMC SRAM of the M5 is found;
-//! nothing else wakes the SMC until power-off through it is proven.
+//! described. smc_service.rs holds it. Built with nonos-apple-smc-probe, for a
+//! first boot on a new machine, `probe_and_report` holds it instead: it
+//! wakes the SMC and shows on the panel and the serial port where its shared
+//! buffer and RTKit buffers lie, which is how the SMC SRAM of the M5 is
+//! found.
 
 // Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
 use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
+use super::asc_window::AscWindow;
+use super::smc_own_memory::OwnMemory;
+use crate::arch::aarch64::mmu::pointer::device;
 use crate::arch::fdt::FdtError;
 
 /// The mailbox in the ASC window: its offset and length.
 pub const MAILBOX: (u64, u64) = (0x8000, 0x4000);
 
-static BASE: Once<u64> = Once::new();
+static FOUND: Once<(u64, OwnMemory)> = Once::new();
 
-/// Keep the ASC window base of the SMC from boot. Set once.
-pub fn describe(smc: Result<Option<(u64, u64)>, FdtError>) {
+/// Keep the ASC window base of the SMC from boot, and where the RAM lies,
+/// each region a base and a size. Set once.
+pub fn describe(smc: Result<Option<(u64, u64)>, FdtError>, ram: impl Iterator<Item = (u64, u64)>) {
     if let Ok(Some((base, _))) = smc {
-        BASE.call_once(|| base);
+        FOUND.call_once(|| (base, OwnMemory::beside(ram)));
     }
+}
+
+/// The registers of the mailbox and what its RTKit may have; None when the
+/// device tree names no SMC. For one holder: two would take each other's
+/// messages.
+pub fn mailbox() -> Option<(AscWindow, OwnMemory)> {
+    let &(base, memory) = FOUND.get()?;
+    let va = device::<u8>(base + MAILBOX.0, 0) as u64;
+    // SAFETY: the boot mapped the mailbox as device memory at this alias
+    // (`mmu::boot_devices`), MAILBOX.1 bytes long, and it stays mapped.
+    let regs = unsafe { AscWindow::new(va, MAILBOX.1) }?;
+    Some((regs, memory))
 }
 
 #[cfg(feature = "nonos-apple-smc-probe")]
 pub fn probe_and_report() {
-    use super::asc_window::AscWindow;
     use super::smc_probe::probe;
-    use crate::arch::aarch64::mmu::pointer::device;
 
-    let Some(&base) = BASE.get() else {
+    let Some((regs, _)) = mailbox() else {
         crate::sys::boot_log::ok("SMC", "the device tree names no SMC");
         return;
     };
-    let va = device::<u8>(base + MAILBOX.0, 0) as u64;
-    // SAFETY: the boot mapped the mailbox as device memory at this alias
-    // (`mmu::boot_devices`), MAILBOX.1 bytes long, and it stays mapped.
-    let Some(regs) = (unsafe { AscWindow::new(va, MAILBOX.1) }) else { return };
     let deadline = crate::time::monotonic_ns().saturating_add(2_000_000_000);
     match probe(regs, || crate::time::monotonic_ns() >= deadline) {
         Ok(p) => {
