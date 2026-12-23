@@ -47,7 +47,7 @@ pub const SITES: [(Part, &str, &str, &str); 21] = [
     (Platform, FIRST, "ifon(Part::Platform){", "platform::publish("),
     (BatteryTrip, BTP, "BatteryTrip){return;", ""),
     (PowerOff, OFF, "PowerOff){", "return"),
-    (FixedButton, BUTTON, "fixed_button(fadt)&&taken_here()", ""),
+    (FixedButton, BUTTON, "(fixed_button(fadt),taken_here());Policy{power_button:fixed&&here", ""),
     (FixedButton, BUTTON, "if!fixed_button(fadt)||!taken_here(){", "return;"),
     (Cooling, LATE, "ifon(Part::Cooling){", "cooling::find("),
     (Cpu, LATE, "ifon(Part::Cpu){", "cpu::find("),
