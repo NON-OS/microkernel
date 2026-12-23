@@ -27,10 +27,12 @@ fn arms() -> Vec<(String, String)> {
 }
 
 /// What the line of an errno must say for each load error it stands for.
-const SAYS: [(&str, &str); 15] = [
+const SAYS: [(&str, &str); 17] = [
     ("Manifest", "manifest"),
     ("EmptyImage", "an empty"),
     ("FileRoot", "file root"),
+    ("Args", "arguments"),
+    ("Spawn(SpawnError::Argv)", "arguments"),
     ("ReservedName", "a reserved name"),
     ("BeyondParent", "past this process"),
     ("BeyondCeiling", "the local ceiling"),

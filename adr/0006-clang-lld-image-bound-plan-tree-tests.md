@@ -42,7 +42,7 @@ not booted: every answer below is a host test or a prediction.
   by [`is_tool_name`](../src/security/local_build/tool_trees.rs#L70 "is_tool_name"),
   with one `[CAP-DENY] names:` line; `ReservedName` is EPERM to the
   signed form and to a load
-  ([`errno.rs:32`](../src/syscall/microkernel/proc_spawn/errno.rs#L32 "ReservedName"),
+  ([`errno.rs:37`](../src/syscall/microkernel/proc_spawn/errno.rs#L37 "ReservedName"),
   [`errno.rs:41`](../src/syscall/microkernel/capsule_load/errno.rs#L41 "ReservedName")).
   The line is an addition to the tree page: the judge of
   `test_cc_test_unregistered.py` reads it.

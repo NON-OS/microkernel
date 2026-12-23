@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod ambient;
 mod argv_bound;
+mod argv_text;
 mod asked;
 mod bound;
 mod broker;

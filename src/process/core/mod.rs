@@ -20,6 +20,7 @@
 pub mod api;
 mod argv;
 pub mod argv_bound;
+pub mod argv_text;
 pub(crate) mod copy_mark;
 pub mod cpu_time;
 pub(crate) mod ending;

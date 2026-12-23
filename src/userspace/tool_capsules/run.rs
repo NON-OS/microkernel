@@ -6,12 +6,15 @@
 
 use super::linux_terminal::spawn_errno;
 use super::registry::{embedded_tools, LINUX_TOOL};
-use crate::kernel_core::process_spawn::capsule_spawn::{tool_parent, SpawnError};
-use crate::process::core::start_env::StartEnv;
+use crate::kernel_core::process_spawn::capsule_spawn::tool_parent;
+use crate::process::core::argv_bound::joined_len;
+use crate::process::core::start_env::{EnvRefused, StartEnv};
 use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::tree_of_name;
 use crate::sys::boot_log;
-use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_NOENT, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{
+    ERRNO_ACCES, ERRNO_EXIST, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM,
+};
 use crate::userspace::capsule_linux::{LINUX_CAPS, LINUX_MANIFEST_BYTES};
 
 /// The name a terminal starts a Qwen tier by. It names no embedded tool: it
@@ -110,9 +113,12 @@ fn spawn(
     env: StartEnv,
     by: StartedBy,
 ) -> Result<u32, i64> {
-    // The header is the kernel alone: a caller blob in its form is refused.
-    let words = super::tool_argv::tool_words(argv).map_err(|_| SpawnError::StartHeader);
-    words.and_then(|w| tool.spawn_with_args(env.start_words(w), by)).map_err(|e| {
+    // The header is the kernel alone, the words text, the bound on them.
+    let words = super::tool_argv::tool_words(argv).map_err(|_| ERRNO_INVAL)?;
+    if !env.fits_beside(joined_len(&words)) {
+        return Err(EnvRefused::TooBig.errno());
+    }
+    tool.spawn_with_args(env.start_words(words), by).map_err(|e| {
         boot_log::error("tool capsule spawn failed");
         spawn_errno(&e)
     })

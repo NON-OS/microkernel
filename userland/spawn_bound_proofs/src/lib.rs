@@ -44,6 +44,8 @@ pub mod capabilities {
 mod ambient;
 #[path = "../../../src/process/core/argv_bound.rs"]
 mod argv_bound;
+#[path = "../../../src/process/core/argv_text.rs"]
+mod argv_text;
 #[path = "../../../src/security/capsule_manifest/verify/caps_bits.rs"]
 mod spawn_caps;
 #[path = "../../../src/process/core/start_env.rs"]

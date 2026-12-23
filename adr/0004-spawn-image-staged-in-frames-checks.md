@@ -28,7 +28,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    `MkCapsuleLoad`, the manifest decode, the endpoint slot, the names,
    the asked caps against the manifest and the bound against the parent,
    with the errnos of
-   [`errno.rs:31`](../src/syscall/microkernel/proc_spawn/errno.rs#L31 "Manifest"):
+   [`errno.rs:32`](../src/syscall/microkernel/proc_spawn/errno.rs#L32 "Manifest"):
    EINVAL, EBUSY, EPERM. On the local and release forms, ProcessSpawn
    held, the asked caps within `LOCAL_CEILING` and the caller, and the
    asked file root inside that of the caller: EPERM, EINVAL.

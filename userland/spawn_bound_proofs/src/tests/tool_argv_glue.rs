@@ -25,11 +25,13 @@ fn spawn_with_args_takes_its_words_from_the_header_test() {
     let run = flat(RUN);
     let fun = run.find("fnspawn(").expect("run.rs lost spawn");
     let body = &run[fun..];
-    let test = "letwords=super::tool_argv::tool_words(argv).map_err(|_|SpawnError::StartHeader);";
+    let test = "letwords=super::tool_argv::tool_words(argv).map_err(|_|ERRNO_INVAL)?;";
     let at = body.find(test).expect("spawn lost the header test");
-    let spawn = "words.and_then(|w|tool.spawn_with_args(env.start_words(w),by))";
+    let fits = "if!env.fits_beside(joined_len(&words)){returnErr(EnvRefused::TooBig.errno());}";
+    let fits = body.find(fits).expect("spawn lost the bound on the words");
+    let spawn = "tool.spawn_with_args(env.start_words(words),by)";
     let spawn = body.find(spawn).expect("spawn lost the kernel header");
-    assert!(at < spawn, "the test comes before the header and the spawn");
+    assert!(at < fits && fits < spawn, "the test and the bound come before the spawn");
     assert_eq!(run.matches("tool_words(").count(), 1);
     assert!(!flat(SPEC).contains("tool_words(") && !flat(SPEC).contains(".split("));
 }
@@ -56,10 +58,23 @@ fn every_tool_start_takes_its_words_from_tool_words() {
 #[test]
 fn the_refusal_is_einval() {
     let errno = flat(TERMINAL);
-    let arm = errno.find("SpawnError::StartHeader=>ERRNO_INVAL,").expect("no EINVAL arm");
+    let arm = errno
+        .find("SpawnError::StartHeader|SpawnError::Argv=>ERRNO_INVAL,")
+        .expect("no EINVAL arm");
     assert!(arm < errno.find("_=>ERRNO_ACCES,").unwrap_or(0));
     let fetch = flat(FETCH);
-    let arm = fetch.find("SpawnError::StartHeader=>ERRNO_INVAL,").expect("no fetcher arm");
+    let arm = fetch.find("SpawnError::StartHeader|SpawnError::Argv=>ERRNO_INVAL,");
+    let arm = arm.expect("no fetcher arm");
     assert!(arm < fetch.find("_=>ERRNO_NOMEM,").unwrap_or(0), "not the ENOMEM wildcard");
     assert!(ERRNOS.contains("pub const ERRNO_INVAL: i64 = -22;"));
+}
+
+#[test]
+fn the_linux_terminal_reads_its_words_as_text() {
+    let terminal = flat(TERMINAL);
+    let words = "letargv=crate::process::core::argv_text::text_words(&raw).ok_or(ERRNO_INVAL)?;";
+    assert!(terminal.contains(words), "the terminal lost its text words");
+    for src in [TERMINAL, RUN, FETCH_SPAWN] {
+        assert!(!src.contains("from_utf8_lossy"), "a word rewritten past its bound");
+    }
 }

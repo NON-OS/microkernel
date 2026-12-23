@@ -56,4 +56,6 @@ pub enum LoadError {
     CopyEndpoint,
     /// The `env=` words of a start header break the environment rule.
     StartEnv(crate::process::core::start_env::EnvRefused),
+    /// A word of the arguments is not text (`argv_text.rs`): EINVAL.
+    Args,
 }

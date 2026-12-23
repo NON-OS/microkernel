@@ -101,7 +101,7 @@ copies every field of `LocalHold` save `sign_holder` (condition 1,
 record of the process, `current_process_id`, so a window thread of the
 Terminal is held as the Terminal.
 A kernel module may name the token
-([`admit.rs:31`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs#L31 "crate::userspace"))
+([`admit.rs:34`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs#L34 "crate::userspace"))
 but cannot make one, so `copy.rs` and `local_finish.rs`, holding none,
 can pass only `None`. The pure `sign_mask::cleared` (unit 4b) and the
 pure clause `tool_parent` asks,

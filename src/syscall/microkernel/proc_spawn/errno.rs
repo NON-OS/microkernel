@@ -28,7 +28,12 @@ pub(super) const ERRNO_NOEXEC: i64 = -8;
 
 pub(super) fn errno(e: LoadError) -> i64 {
     match e {
-        LoadError::Manifest | LoadError::EmptyImage | LoadError::FileRoot => ERRNO_INVAL,
+        // The last two: arguments that are not text, or not held by the install.
+        LoadError::Manifest
+        | LoadError::EmptyImage
+        | LoadError::FileRoot
+        | LoadError::Args
+        | LoadError::Spawn(SpawnError::Argv) => ERRNO_INVAL,
         LoadError::ReservedName | LoadError::BeyondParent | LoadError::BeyondCeiling => ERRNO_PERM,
         LoadError::Busy => ERRNO_BUSY,
         LoadError::Limit => ERRNO_AGAIN,

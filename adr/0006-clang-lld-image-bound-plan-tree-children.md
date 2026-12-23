@@ -111,7 +111,7 @@ The kernel answers that form EACCES in two places alone: no developer
 authority enrolled
 ([`tool_again.rs:87`](../src/security/local_build/tool_again.rs#L87 "ok_or(EACCES)")),
 which prints nothing, and a failed install
-([`errno.rs:45`](../src/syscall/microkernel/proc_spawn/errno.rs#L45 "Spawn(_)")).
+([`errno.rs:50`](../src/syscall/microkernel/proc_spawn/errno.rs#L50 "Spawn(_)")).
 The serial log of boot (d) tells the two apart; neither is in vfs.
 
 ## Tests and reverts

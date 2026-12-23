@@ -24,7 +24,7 @@ main. All hold; one condition carries a correction.
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp"),
 [`caller_root.rs:95`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L95 "Ok(None) => true"),
 [`Capsule.mk:26`](../userland/capsule_cc_test/Capsule.mk#L26 "/tmp/cc"),
-[`local_finish.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L56 "record_attested")).
+[`local_finish.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L58 "record_attested")).
 Response: an owned tree per tool, a root per run, and only a tool roots a
 process inside it (root page).
 
@@ -53,7 +53,7 @@ each step states its errno (routes page).
 Response: `None` is rooted, a missing record is no tool (routes page).
 
 **N6, minor: the self-test starts a tool with no act of the person.**
-Holds ([`run.rs:99`](../src/userspace/tool_capsules/run.rs#L99 "run_embedded_for_kernel")).
+Holds ([`run.rs:102`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel")).
 Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 
 **N7, minor: a machine tag minted for nothing.** Holds

@@ -45,18 +45,19 @@ pub(super) fn finish(
         let _ = crate::sys::clock::page::map_into(asid);
     }
     setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
+    // The argv the install holds, or the spawn fails (admit.rs).
+    super::admit::argv_held(crate::process::set_argv(pid, params.argv.clone()))?;
     /*
      * Nothing below can fail. Attested under this machine's local-build
      * root's slot, never the vendor's, so no receipt says the project signed
      * it; no namespace is recorded, so it derives no bound machine key. Then
-     * the mark and the root, then its arguments and routes, all before the
+     * the mark and the root, then its routes, all before the
      * pid is queued.
      */
     let (measurement, caps, authority) = (*verdict.measurement(), params.caps, verdict.authority());
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
     crate::process::mark_local_build(pid, params.root.clone());
     crate::process::mark_tool_namespace(pid, false);
-    let _ = crate::process::set_argv(pid, params.argv.clone());
     crate::process::set_stdio_routes(pid, params.stdio);
     super::install_caps::deny_lines(pid, taken);
     crate::sched::add_to_run_queue(pid);

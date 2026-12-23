@@ -109,6 +109,7 @@ fn finish(
         let _ = crate::sys::clock::page::map_into(asid);
     }
     setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
+    super::admit::argv_held(crate::process::set_argv(pid, params.argv.clone()))?;
     // Nothing below can fail; all of it before the pid is queued.
     let (measurement, caps, authority) = (*verdict.measurement(), params.caps, verdict.authority());
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
@@ -117,7 +118,6 @@ fn finish(
     if let Some(peers) = &params.ipc_peers {
         crate::process::set_ipc_peers(pid, peers.clone());
     }
-    let _ = crate::process::set_argv(pid, params.argv.clone());
     crate::process::set_stdio_routes(pid, params.stdio);
     super::install_caps::deny_lines(pid, taken);
     crate::sched::add_to_run_queue(pid);

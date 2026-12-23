@@ -119,7 +119,7 @@ on it; each failed one to three tests, and the tree was restored:
   admitted them, trimmed by the profile alone
   ([`preflighted.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L60 "record_attested");
   a copy,
-  [`copy.rs:113`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L113 "params.caps"));
+  [`copy.rs:114`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L114 "params.caps"));
   [`identity.rs:26`](../src/process/foreign/seal/identity.rs#L26 "e.caps")
   passes them on, so a receipt may name a bit the mask or the workbench
   rule took; carried to the unit that owns attestation.
