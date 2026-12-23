@@ -52,19 +52,48 @@ pub(super) fn policy_of(action: Pick) -> Option<SecurityPolicy> {
     Some(SecurityPolicy::from_build().stricter(asked))
 }
 
+/// Every requirement of `policy`, and whether this machine meets it: the
+/// one list the menu and its serial mirror read.
+pub(super) fn needs(s: &SecurityContext, policy: SecurityPolicy) -> Needs {
+    let mut n = Needs { list: [(b"" as &[u8], false); 8], len: 0 };
+    n.add(s.blake3_health_ok && s.ed25519_health_ok, b"crypto self-test");
+    n.add(s.production_keys_loaded && s.key_count > 0, b"signing keys");
+    if policy == SecurityPolicy::Development {
+        return n;
+    }
+    n.add(s.hardware_rng_available, b"hardware RNG");
+    if policy == SecurityPolicy::Hardened {
+        n.add(s.secure_boot_enabled, b"Secure Boot");
+        n.add(s.platform_key_present, b"PK");
+        n.add(s.signature_database_valid, b"db");
+        n.add(s.measured_boot_active, b"TPM 2.0");
+    }
+    n
+}
+
+/// Up to eight requirements, each with whether it is met.
+pub(super) struct Needs {
+    pub list: [(&'static [u8], bool); 8],
+    pub len: usize,
+}
+
+impl Needs {
+    fn add(&mut self, met: bool, name: &'static [u8]) {
+        if self.len < self.list.len() {
+            self.list[self.len] = (name, met);
+            self.len += 1;
+        }
+    }
+
+    pub fn as_slice(&self) -> &[(&'static [u8], bool)] {
+        &self.list[..self.len]
+    }
+}
+
 pub(super) fn missing(s: &SecurityContext, policy: SecurityPolicy) -> Missing {
     let mut m = Missing { names: [b""; 8], len: 0 };
-    m.add(!s.blake3_health_ok || !s.ed25519_health_ok, b"crypto self-test");
-    m.add(!s.production_keys_loaded || s.key_count == 0, b"signing keys");
-    if policy == SecurityPolicy::Development {
-        return m;
-    }
-    m.add(!s.hardware_rng_available, b"hardware RNG");
-    if policy == SecurityPolicy::Hardened {
-        m.add(!s.secure_boot_enabled, b"Secure Boot");
-        m.add(!s.platform_key_present, b"PK");
-        m.add(!s.signature_database_valid, b"db");
-        m.add(!s.measured_boot_active, b"TPM 2.0");
+    for &(name, met) in needs(s, policy).as_slice() {
+        m.add(!met, name);
     }
     m
 }

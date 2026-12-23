@@ -20,12 +20,14 @@ use super::entries::{Pick, ENTRIES};
 use super::input::poll;
 use super::intro::intro;
 use super::keys::{apply, default_index};
+use super::mirror::mirror;
 use super::nav::Nav;
 use super::render::render;
 use super::state::{Dirty, Frame};
 use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
 use crate::display::gop::is_initialized;
 use crate::display::look::toggle;
+use crate::display::term::serial::PRESENT;
 use crate::menu::MenuAction;
 use crate::{loader::file::boot_device, security::SecurityContext};
 
@@ -41,15 +43,23 @@ pub fn default_action() -> MenuAction {
     }
 }
 
+/*
+ * With no display the menu still runs when the serial mirror has a port:
+ * a machine without GOP, or one watched over a serial cable, gets the same
+ * menu, countdown and keys (firmware ConIn includes the serial terminal).
+ */
 pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
-    if !is_initialized() {
+    let gop = is_initialized();
+    if !gop && !PRESENT {
         return MenuAction::Timeout;
     }
     let default = default_index();
     let consent = dma_consent(st.runtime_services());
     let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
-    render(&f, Dirty::All);
-    if f.intro {
+    if gop {
+        render(&f, Dirty::All);
+    }
+    if f.intro && gop {
         intro(st.boot_services());
     }
     f.intro = false;
@@ -68,7 +78,12 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
             }
         }
         if let Some(d) = dirty.take() {
-            render(&f, d);
+            if gop {
+                render(&f, d);
+            }
+            if d != Dirty::Timer || f.remaining_s == 0 {
+                mirror(&f);
+            }
         }
         let before = f.sel;
         let nav = poll(st.boot_services());
@@ -87,6 +102,10 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
                 dirty = Some(Dirty::All);
             }
             None => {}
+        }
+        if let Nav::Detail = nav {
+            f.detail = !f.detail;
+            dirty = dirty.or(Some(Dirty::Selection));
         }
         /* The look belongs to the person too: kept if the firmware keeps it. */
         if let Nav::Look(bit) = nav {

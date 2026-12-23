@@ -47,6 +47,7 @@ fn special(code: ScanCode) -> Nav {
 fn printable(ch: u16) -> Nav {
     match char::from_u32(ch as u32) {
         Some('\r') | Some('\n') => Nav::Enter,
+        Some('\t') => Nav::Detail,
         Some('w') | Some('W') | Some('k') | Some('K') => Nav::Up,
         Some('s') | Some('S') | Some('j') | Some('J') => Nav::Down,
         Some(d @ '1'..='9') => Nav::Jump(d as usize - '1' as usize),

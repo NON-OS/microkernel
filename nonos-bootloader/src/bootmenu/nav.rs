@@ -26,6 +26,8 @@ pub enum Nav {
     Enter,
     /// A look bit to flip (display/look.rs).
     Look(u8),
+    /// Tab: open or close the detail of the selected entry.
+    Detail,
     /// A key that only stops the countdown.
     Stop,
     None,

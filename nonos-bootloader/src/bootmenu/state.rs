@@ -41,6 +41,8 @@ pub(super) struct Frame<'a> {
     pub boot: BootDevice,
     /// The No DMA protection setting as the firmware keeps it.
     pub dma_consent: bool,
+    /// The detail of the selected entry is open on the serial mirror.
+    pub detail: bool,
 }
 
 impl<'a> Frame<'a> {
@@ -60,6 +62,7 @@ impl<'a> Frame<'a> {
             sec,
             boot,
             dma_consent,
+            detail: false,
         }
     }
 }
