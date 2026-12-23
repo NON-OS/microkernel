@@ -34,6 +34,7 @@ mod error;
 mod refusal;
 mod sink;
 mod status_text;
+mod tools;
 mod wire;
 
 pub use device::{controllers, discover, BlockDevice, Found, Geometry, Identity};
@@ -43,3 +44,4 @@ pub use error::BlkError;
 pub use refusal::{last_refusal, Op as RefusedOp, Refusal};
 pub use sink::DeviceSink;
 pub use status_text::describe as describe_status;
+pub use tools::KernelTools;
