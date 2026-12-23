@@ -22,6 +22,7 @@ every row of the cut has a step that checks it or a hand that does it."""
 
 from . import checks_bench as bench
 from . import checks_image as image
+from . import checks_rebuilt as rebuilt
 from . import checks_rows as rows
 from . import checks_tree as tree
 from . import hands
@@ -47,6 +48,7 @@ STEPS = (
     Step("floor", "REL-5", CHECK, "the rollback floor approval of the image", image.floor),
     Step("sums", "REL-5", CHECK, "the image sums, as a user checks them", image.sums),
     Step("sbom", "SC-3", CHECK, "the bill of materials of the image", image.sbom),
+    Step("rebuilt", "SC-4", CHECK, "the artifact tree rebuilt to the same bytes elsewhere", rebuilt.rebuilt),
     Step("run", "REL-6", BENCH, "the recorded run of the release image", hand=hands.RUN),
     Step("assets", "REL-5", BENCH, "the published assets, as a person checks them", bench.assets, hands.ASSETS),
     Step("bundle", "REL-4", CHECK, "the table, notes and sums for the release", image.bundle),

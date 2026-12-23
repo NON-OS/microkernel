@@ -1,0 +1,191 @@
+[
+ {
+  "name": "no-tree-passes",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "return Result(BLOCKED, [\"no --artifacts",
+  "new": "return Result(PASSED, [\"no --artifacts",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "fault-passes",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "        return Result(FAILED, [f\"exit {code}\"] + tail(text, 2))\n    return Result(PASSED, tail(text, 1))",
+  "new": "        pass\n    return Result(PASSED, tail(text, 1))",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "media-left-out",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "        argv += [\"--image\", m] if os.path.isfile(m) else []",
+  "new": "        pass",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "bill-outside-bundle",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "out = os.path.join(into, IMAGE_BOM)",
+  "new": "out = os.path.join(ctx.out, IMAGE_BOM)",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "subject-is-media",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "\"--image\", img]",
+  "new": "\"--image\", media[0]]",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "old-bill-kept",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    if os.path.lexists(out):\n        os.remove(out)\n",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "bill-without-commit",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    if not ctx.commit:\n        return Result(BLOCKED, [\"no commit: the bill",
+  "new": "    if False:\n        return Result(BLOCKED, [\"no commit: the bill",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "bill-any-commit",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    argv += [\"--commit\", ctx.commit,",
+  "new": "    argv += [\"--commit\", ctx.commit[:0] + \"c\" * 40,",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "bill-live-unheld",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    argv += [\"--release\"] if getattr(ctx.opts, \"live\", False) else []",
+  "new": "    argv += []",
+  "suite": "nonos_release_tests.test_procedure_sbom"
+ },
+ {
+  "name": "own-manifest-taken",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "        if os.path.samefile(mine, ctx.opts.rebuilt):",
+  "new": "        if False:",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "rebuilder-unnamed",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if not who:\n",
+  "new": "    if False:\n",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "rebuilt-without-commit",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if not ctx.commit:\n        return Result(BLOCKED, [\"no commit: both",
+  "new": "    if False:\n        return Result(BLOCKED, [\"no commit: both",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "rebuilt-live-unheld",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "        if getattr(ctx.opts, \"live\", False):\n            check_release(here)",
+  "new": "        if False:\n            check_release(here)",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "caveat-dropped",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": ",\n                           f\"taken as given: that {who} built it, which no manifest shows\"]",
+  "new": "]",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "no-rebuild-passes",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "return Result(BLOCKED, [\"no --rebuilt",
+  "new": "return Result(PASSED, [\"no --rebuilt",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "no-tree-passes",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "return Result(BLOCKED, [\"no --artifacts",
+  "new": "return Result(PASSED, [\"no --artifacts",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "format-unchecked",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "or m.get(\"format\") != \"nonos-build/1\"",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "config-optional",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if not isinstance(m.get(\"config\"), dict):\n",
+  "new": "    if False:\n",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "artifacts-optional",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "not isinstance(arts, dict) or not arts or not all",
+  "new": "not isinstance(arts, dict) or not all",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "config-ignored",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if a[\"config\"] != b[\"config\"]:",
+  "new": "    if False:",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "only-here-ignored",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "set(a[\"artifacts\"]) | set(b[\"artifacts\"])",
+  "new": "set(b[\"artifacts\"])",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "count-dropped",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if len(files) > SHOWN:",
+  "new": "    if False:",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "dirty-accepted",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "SHORT.match(rev) is not None and ",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "other-commit-accepted",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "and commit.startswith(rev)",
+  "new": "and True",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "commit-unchecked",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "        if not of_commit(m, ctx.commit):",
+  "new": "            if False:",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "tree-unchecked",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "        check_tree(ctx.opts.artifacts, here)\n",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "difference-passes",
+  "file": "nonos-ci/release_procedure/checks_rebuilt.py",
+  "old": "    if diff:\n        return Result(FAILED, diff)",
+  "new": "    if diff:\n        return Result(PASSED, diff)",
+  "suite": "nonos_release_tests.test_procedure_rebuilt"
+ }
+]
