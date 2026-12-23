@@ -2,8 +2,9 @@
 //! The `_CRS` fields a touchpad is bound by, each read from where its
 //! descriptor puts it: a 10-bit address cut to seven bits, a serial bus of
 //! another type read for nothing, a host controller after a longer
-//! type-specific block, the GPIO community a GpioInt names, the first
-//! GpioInt winning, and the byte scan filling what the walk left unset.
+//! type-specific block and named up to its NUL, the GPIO community a
+//! GpioInt names, a GpioIo lending no pin, the first GpioInt winning, and
+//! the byte scan filling what the walk left unset.
 
 use crate::arch::x86_64::acpi::aml::crs::parse_crs;
 use crate::arch::x86_64::acpi::aml::types::I2cHidDevice;
@@ -68,6 +69,18 @@ fn scan(region: &[u8]) -> I2cHidDevice {
 fn a_gpio_int_names_its_community_from_the_lead_byte() {
     let dev = read(&gpio_int(7));
     assert_eq!((dev.has_gpio, dev.gpio_pin, dev.gpio_controller), (true, 7, *b"GPO0"));
+}
+
+#[test]
+fn the_host_name_stops_at_its_nul() {
+    assert_eq!(read(&serial_bus(1, 0x15, b"", b"I2C4\0.XYZ")).controller, *b"I2C4");
+}
+
+#[test]
+fn a_gpio_io_lends_no_pin() {
+    let mut io = gpio_int(3);
+    io[3 + 1] = 1;
+    assert_eq!(read(&[io, gpio_int(7)].concat()).gpio_pin, 7);
 }
 
 #[test]
