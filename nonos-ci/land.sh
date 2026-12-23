@@ -45,8 +45,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
+# What lands is what the image is built from, so the gate runs every step.
 gate() {
-    if $LAND_GATE >>"$log" 2>&1; then return 0; fi
+    if NONOS_GATE_FULL=1 $LAND_GATE >>"$log" 2>&1; then return 0; fi
     tail -n 30 "$log"
     say "the gate failed (whole log: $log)"
     return 1

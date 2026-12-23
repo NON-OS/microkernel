@@ -23,6 +23,8 @@ set -uo pipefail
 
 base="${1:-origin/main}"
 fail=0
+# shellcheck source=nonos-ci/gate_scope.sh
+. "$(dirname "$0")/gate_scope.sh"
 step() { # NAME COMMAND...
     local name="$1"
     shift
@@ -106,6 +108,9 @@ families() {
 # on PATH; without them a unit that reaches an extracted module fails.
 extracted() {
     local t v d
+    # A unit of prose, pictures and baselines alone cannot make an extracted
+    # module stale, so the slow walk is skipped (nonos-ci/gate_scope.sh).
+    extraction_inert "$base" && return 0
     for t in charon aeneas; do
         command -v "$t" > /dev/null && continue
         v="$(grep -A1 "pname = \"$t\"" tools/nix/proof-tools.nix | sed -n 's/.*version = "\(.*\)";/\1/p')"
