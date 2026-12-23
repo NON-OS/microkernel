@@ -11,6 +11,7 @@ use crate::state::Context;
 
 use super::order::{APPEARANCE, DONE};
 use super::say::say;
+use super::screen_said;
 use super::step;
 
 pub fn run(mut ctx: Context) -> ! {
@@ -26,6 +27,7 @@ pub fn run(mut ctx: Context) -> ! {
     let mut held = false;
     let mut rid = 2u32;
     redraw(&mut ctx);
+    let mut said = announce(ctx.step, u8::MAX);
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
         if !held {
@@ -67,10 +69,21 @@ pub fn run(mut ctx: Context) -> ! {
             mk_exit(screens::mode::exit_code(&ctx));
         }
         redraw(&mut ctx);
+        said = announce(ctx.step, said);
     }
 }
 
 fn redraw(ctx: &mut Context) {
     screens::draw(ctx);
     crate::render::show::show(ctx, 9);
+}
+
+/* Say the screen now shown, once; `said` is the last one said. */
+fn announce(step: u8, said: u8) -> u8 {
+    if step != said {
+        if let Some(line) = screen_said::line(step) {
+            say(&line);
+        }
+    }
+    step
 }

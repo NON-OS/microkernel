@@ -5,6 +5,11 @@
 
 #[path = "../../capsule_setup_wizard/src/server/order.rs"]
 pub mod order;
+#[path = "../../capsule_setup_wizard/src/server/screen_said.rs"]
+pub mod screen_said;
+#[cfg(test)]
+#[path = "screen_said_tests.rs"]
+mod screen_said_tests;
 #[path = "../../capsule_setup_wizard/src/server/step.rs"]
 pub mod step;
 
