@@ -77,11 +77,10 @@ passphrase held by setup. The installed system asks for one on its first
 start. Setup has no network, store-write, hardware, DMA, PIO or IRQ
 authority.
 
-The capsule is turned on by `nonos-capsule-setup-wizard` in the
-`microkernel-setup-wizard` profile: the offline desktop, the tool registry and
-setup, with no network or serial console. `microkernel-full-gui` includes that
-profile, and `nonos-mk-desktop-gui-prod` builds it beside
-`microkernel-desktop-gui`.
+The capsule is turned on by `nonos-capsule-setup-wizard`, and the feature
+`microkernel-setup-wizard` turns it on and has the kernel start it on the first
+start. `microkernel-full-gui` includes that feature, and
+`nonos-mk-desktop-gui-prod` builds it beside `microkernel-desktop-gui`.
 
 ## Persistence
 

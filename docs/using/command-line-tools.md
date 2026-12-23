@@ -22,7 +22,7 @@ Each tool is a program from crates.io, built for NONOS from source kept in the N
 | `huniq` | 2.7.0 | Prints each line once and drops the repeats. | None: it reads only the keyboard |
 | `csview` | 1.3.4 | Draws a CSV file as an aligned table. | The file name |
 
-The tools are baked into the kernel image by the `nonos-tool-capsules` feature. `microkernel-desktop-gui` and `microkernel-setup-wizard` both turn it on, and every [build profile](../overview/glossary-boot-root-record.md#build-profile) except `core` builds on one of them. In a build without the feature the Terminal answers `grex: not installed in this build`.
+The tools are baked into the kernel image by the `nonos-tool-capsules` feature. `microkernel-desktop-gui` turns it on, and every [build profile](../overview/glossary-boot-root-record.md#build-profile) except `core` builds on that. In a build without the feature the Terminal answers `grex: not installed in this build`.
 
 ## Start a tool
 

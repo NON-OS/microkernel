@@ -9,7 +9,7 @@ cleared key header, then reads every written sector back (`Cargo.toml`,
 [docs/install/install-to-disk.md](../../docs/install/install-to-disk.md).
 
 The capsule is turned on by `nonos-capsule-install` in `microkernel-desktop-offline`, so every
-desktop image carries it, the hardened `microkernel-setup-wizard` image included. The kernel
+desktop image carries it. The kernel
 spawns it on demand, or first and full screen when setup or the boot menu asks for an install.
 
 ## Role

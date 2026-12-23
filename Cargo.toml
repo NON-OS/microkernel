@@ -1540,12 +1540,12 @@ microkernel-input-probe = [
   "nonos-capsule-input-probe",
 ]
 
-# First-boot setup and the installer on the offline desktop. It carries no
-# network and no serial console, so a hardened or air-gapped image can have
-# it; the standard images add microkernel-desktop-gui beside it.
+# First-boot setup: the desktop and the apps wait for it (src/userspace/init
+# tests this name). It turns on its own capsule alone, so an image of any set
+# of components can have it, a hardened or air-gapped one too: it carries no
+# network and no serial console. The profiles name the desktop beside it, and
+# the installer is a component of its own.
 microkernel-setup-wizard = [
-  "microkernel-desktop-offline",
-  "nonos-tool-capsules",
   "nonos-capsule-setup-wizard",
 ]
 
