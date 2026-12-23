@@ -1,0 +1,47 @@
+[
+ {
+  "name": "seed-collection-kept",
+  "file": "nonos-bootloader/src/entropy/seed.rs",
+  "old": "        scrub(collected);\n",
+  "new": "",
+  "test": "a_seed",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "seed-copy-kept",
+  "file": "nonos-bootloader/src/entropy/seed.rs",
+  "old": "        to.copy_from_slice(&self.0);\n        scrub(&mut self.0);\n",
+  "new": "        to.copy_from_slice(&self.0);\n",
+  "test": "handing_a_seed",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "seed-drop-kept",
+  "file": "nonos-bootloader/src/entropy/seed.rs",
+  "old": "impl Drop for Seed {\n    fn drop(&mut self) {\n        scrub(&mut self.0);\n",
+  "new": "impl Drop for Seed {\n    fn drop(&mut self) {\n",
+  "test": "a_dropped_seed",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "seed-accumulator-kept",
+  "file": "nonos-bootloader/src/entropy/squeeze.rs",
+  "old": "    acc.zeroize();\n",
+  "new": "",
+  "test": "the_accumulator",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "scrub-writes-nothing",
+  "file": "nonos-bootloader/src/entropy/util.rs",
+  "old": "            core::ptr::write_volatile(x, 0);\n",
+  "new": "            let _ = x;\n",
+  "test": "entropy_seed",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ }
+]

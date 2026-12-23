@@ -23,6 +23,7 @@ extern crate alloc;
 
 pub mod boot_entry;
 pub mod display;
+pub mod entropy;
 pub mod handoff;
 pub mod image_format;
 pub mod loader;
@@ -51,6 +52,8 @@ mod display_mode_tests;
 mod display_order_tests;
 #[cfg(test)]
 mod drive_pair_tests;
+#[cfg(test)]
+mod entropy_seed_tests;
 #[cfg(test)]
 mod fb_window_tests;
 #[cfg(test)]

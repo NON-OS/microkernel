@@ -22,6 +22,7 @@ use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::validate::{halt_map_overflow, validate_and_jump, JumpAddresses};
 use crate::arch::x86_64::serial::com1_marker;
+use crate::entropy::Seed;
 use crate::firmware::FirmwareHandoff;
 use crate::handoff::jump::{copy_memory_map, finalize_mmap, settle_delay};
 use crate::handoff::prepare::allocate_handoff_resources;
@@ -36,7 +37,7 @@ pub fn exit_and_jump(
     cmdline: Option<&str>,
     crypto: CryptoHandoff,
     firmware: FirmwareHandoff,
-    rng_seed: [u8; 32],
+    seed: &mut Seed,
     tpm_measured: bool,
     install: InstallHandoff,
 ) -> ! {
@@ -50,14 +51,13 @@ pub fn exit_and_jump(
         firmware,
         tpm_measured,
         &allocs,
-        rng_seed,
         install,
     );
     let bh_ptr = allocs.boothandoff_addr as *mut BootHandoffV1;
     // SAFETY: `boothandoff_addr` is the page allocate_handoff_resources took
     // for it (4 KiB, at least size_of::<BootHandoffV1>()), identity mapped
     // while boot services run, and nothing else refers to it yet.
-    unsafe { init_boothandoff(bh_ptr, &params) };
+    unsafe { init_boothandoff(bh_ptr, &params, seed) };
 
     // Build the kernel paging contract while UEFI Boot Services
     // can still hand us page-table frames. The new PML4 carries

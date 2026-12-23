@@ -35,7 +35,6 @@ pub fn gather_system_info(
     firmware: FirmwareHandoff,
     tpm_measured: bool,
     allocs: &HandoffAllocations,
-    rng_seed: [u8; 32],
     install: InstallHandoff,
 ) -> HandoffInitParams {
     let fb_info = get_framebuffer_info(bs);
@@ -81,7 +80,6 @@ pub fn gather_system_info(
         cmdline_addr: allocs.cmdline_addr,
         crypto: *crypto,
         firmware,
-        rng_seed,
         modules_addr: allocs.modules_addr,
         install,
     }

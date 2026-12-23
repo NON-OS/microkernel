@@ -50,6 +50,7 @@ pub unsafe extern "C" fn getrandom(buf: *mut u8, len: usize, _flags: u32) -> isi
     let mut hasher = blake3::Hasher::new();
     hasher.update(&entropy);
     hasher.finalize_xof().fill(slice);
+    super::util::scrub(&mut entropy);
 
     len as isize
 }

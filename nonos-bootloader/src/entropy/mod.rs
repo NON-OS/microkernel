@@ -15,33 +15,29 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod collector;
-mod core;
 mod getrandom;
 mod rdrand;
+mod seed;
 mod sources;
+mod squeeze;
 mod strong;
 mod strong_rule;
 mod types;
 mod util;
 mod vouch;
-mod wipe;
 
 pub use types::{
     DS_ENTROPY_ACCUM, DS_ENTROPY_OUTPUT, ENTROPY_POOL_SIZE, HW_RNG_ITERATIONS, TSC_JITTER_ROUNDS,
 };
 
-pub use collector::{
-    collect_boot_entropy, collect_boot_entropy_64_with_st, get_rtc_timestamp_with_st, seed_entropy,
-};
-
-pub use core::{collect_boot_entropy_64, collect_entropy_no_st, get_rtc_timestamp};
+pub use collector::collect_boot_entropy_64;
 
 pub use getrandom::getrandom;
 
 pub use vouch::{keep_for_seed, seed_from_firmware};
 
+pub use seed::Seed;
 pub use sources::{rdrand64, rdseed64, rdtsc_serialized};
 pub use strong::efi_rng_word;
 
 pub use util::{is_weak_entropy, scrub};
-pub use wipe::wipe_entropy_state;

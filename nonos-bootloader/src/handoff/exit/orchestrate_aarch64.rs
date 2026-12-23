@@ -26,6 +26,7 @@ use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::no_tree::refuse_no_tree;
 use crate::arch::aarch64::exit::{device_tree, enter_kernel};
+use crate::entropy::Seed;
 use crate::firmware::FirmwareHandoff;
 use crate::handoff::jump::settle_delay;
 use crate::handoff::prepare::allocate_handoff_resources;
@@ -39,7 +40,7 @@ pub fn exit_and_jump(
     cmdline: Option<&str>,
     crypto: CryptoHandoff,
     firmware: FirmwareHandoff,
-    rng_seed: [u8; 32],
+    seed: &mut Seed,
     tpm_measured: bool,
     install: InstallHandoff,
 ) -> ! {
@@ -54,12 +55,11 @@ pub fn exit_and_jump(
         firmware,
         tpm_measured,
         &allocs,
-        rng_seed,
         install,
     );
     let bh_ptr = allocs.boothandoff_addr as *mut BootHandoffV1;
     // SAFETY: `allocate_handoff_resources` gave a page of loader data here.
-    unsafe { init_boothandoff(bh_ptr, &params) };
+    unsafe { init_boothandoff(bh_ptr, &params, seed) };
 
     crate::display::scenes::forget();
     crate::display::gop::shutdown_for_exit();

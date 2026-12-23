@@ -28,7 +28,6 @@ pub struct HandoffInitParams {
     pub cmdline_addr: u64,
     pub crypto: CryptoHandoff,
     pub firmware: FirmwareHandoff,
-    pub rng_seed: [u8; 32],
     /// One loader-data page that receives the module array the handoff
     /// points at.
     pub modules_addr: u64,
