@@ -70,9 +70,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5227,
             "../../../target/upstream-zig-std/bin/zig-std",
             "zig-std",
-            super::spec::SANDBOX_CAPS
-                | crate::capabilities::Capability::Network.bit()
-                | crate::capabilities::serial_debug_cap()
+            super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
         // lua-test, the Lua test suite on the NONOS C library (userland/capsule_lua_test).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-lua-test"))]
