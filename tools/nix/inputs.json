@@ -1297,6 +1297,20 @@
   "md": [],
   "signed": []
  },
+ "userland/agent_run": {
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/agent_run",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/agent_tokens_proofs": {
   "exclude": [
    "userland/tide_engine/fuzz"

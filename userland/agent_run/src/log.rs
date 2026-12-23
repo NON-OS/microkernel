@@ -1,0 +1,81 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The records a run writes, in the forms abi/event_log.md gives them.
+
+use nonos_eventlog::{
+    BuildDone, Edit, Event, LogHeader, LogWriter, Outcome, Role, SealedApproval, TaskClose,
+    TaskOpen, TestRun, TestSealed,
+};
+
+use crate::ports::Verdict;
+
+/// The one task of a run and the one agent on it.
+pub const TASK: u32 = 1;
+pub const AGENT: u16 = 1;
+
+/// The run's log, with the time of each record given by the caller.
+pub struct Log {
+    pub w: LogWriter,
+}
+
+impl Log {
+    pub fn new(header: LogHeader) -> Log {
+        Log { w: LogWriter::new(header) }
+    }
+
+    fn put(&mut self, t_ms: u64, e: &Event) {
+        // A record the codec refuses (a text over MAX_TEXT) is cut, never lost.
+        if self.w.append(t_ms, e).is_err() {
+            let _ = self.w.append(t_ms, &Event::Unknown { kind: 0, body: &[] });
+        }
+    }
+
+    pub fn sealed(&mut self, t: u64, digest: [u8; 32], suite: &str) {
+        self.put(t, &Event::TestSealed(TestSealed { digest, suite }));
+    }
+
+    pub fn approval(&mut self, t: u64, approved: bool, digest: [u8; 32], suite: &str) {
+        self.put(t, &Event::SealedApproval(SealedApproval { approved, digest, suite }));
+    }
+
+    pub fn open(&mut self, t: u64, title: &str) {
+        let e = TaskOpen { task: TASK, agent: AGENT, role: Role::Builder, parent: TASK, title };
+        self.put(t, &Event::TaskOpen(e));
+    }
+
+    pub fn edit(&mut self, t: u64, path: &str, size: u64) {
+        let added = u32::try_from(size).unwrap_or(u32::MAX);
+        self.put(t, &Event::Edit(Edit { task: TASK, agent: AGENT, added, removed: 0, size, path }));
+    }
+
+    pub fn tested(&mut self, t: u64, v: &Verdict, suite: &str) {
+        let (passed, failed, duration_ms) = (v.passed, v.failed, v.duration_ms);
+        let e =
+            TestRun { task: TASK, passed, failed, ignored: 0, duration_ms, sealed: true, suite };
+        self.put(t, &Event::TestRun(e));
+    }
+
+    pub fn close(&mut self, t: u64, outcome: Outcome) {
+        self.put(t, &Event::TaskClose(TaskClose { task: TASK, agent: AGENT, outcome }));
+    }
+
+    /// The end of the run: shipped with the digest of the file, or not, with why.
+    pub fn done(&mut self, t: u64, ok: bool, artifact: [u8; 32], target: &str) {
+        let e = BuildDone { task: TASK, ok, duration_ms: 0, artifact, receipt: [0; 32], target };
+        self.put(t, &Event::BuildDone(e));
+    }
+}
