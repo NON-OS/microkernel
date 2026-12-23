@@ -47,7 +47,7 @@ Its one caller is the capsule measurement, which maps the TPM algorithm identifi
 | Boot entropy | BLAKE3 derive-key | [`src/arch/common/boot_entropy.rs:61`](../../src/arch/common/boot_entropy.rs#L61 "blake3_derive_key") |
 | RNG seed mix | BLAKE3 `Hasher` | [`src/crypto/util/rng/global/mix.rs:25`](../../src/crypto/util/rng/global/mix.rs#L25 "Hasher") |
 | BlockFS digest | `blake3_hash` | [`src/fs/blockfs/digest.rs:20`](../../src/fs/blockfs/digest.rs#L20 "blake3_hash") |
-| Ed25519 signing | `sha512` | [`src/crypto/asymmetric/ed25519/signature.rs:82`](../../src/crypto/asymmetric/ed25519/signature.rs#L82 "sha512") |
+| Ed25519 signing | `sha512` | [`src/crypto/asymmetric/ed25519/signature.rs:77`](../../src/crypto/asymmetric/ed25519/signature.rs#L77 "sha512") |
 | Keccak-256 system call | `keccak256` | [`src/syscall/dispatch/crypto/keccak/handler.rs:32`](../../src/syscall/dispatch/crypto/keccak/handler.rs#L32 "handle_crypto_keccak256") |
 | SPHINCS+ | `shake256` | [`src/crypto/pqc/sphincs/hash.rs:35`](../../src/crypto/pqc/sphincs/hash.rs#L35 "shake256") |
 | P-256 nonce of RFC 6979 | `hmac_sha256` | [`src/crypto/asymmetric/p256/ecdsa.rs:21-30`](../../src/crypto/asymmetric/p256/ecdsa.rs#L21-L30 "rfc6979_generate_k") |

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC message micro benchmark: build a message (key and checksum) and
+//! validate one.
+
 use super::sample::Sample;
 
 /// Building one IPC message: derive the channel key and checksum the payload.
@@ -25,11 +28,8 @@ pub fn build(rounds: usize, payload: &[u8]) -> Sample {
     let mut sample = Sample::new();
     for _ in 0..rounds.min(Sample::CAPACITY) {
         let start = crate::arch::read_time_counter();
-        let message = crate::ipc::nonos_channel::IpcMessage::new(
-            "bench.source",
-            "bench.sink",
-            payload,
-        );
+        let message =
+            crate::ipc::nonos_channel::IpcMessage::new("bench.source", "bench.sink", payload);
         let end = crate::arch::read_time_counter();
         // Keep the result observable so the work cannot be folded away.
         if message.is_ok() {
@@ -42,11 +42,9 @@ pub fn build(rounds: usize, payload: &[u8]) -> Sample {
 /// Validating a received message, which is what the receiving side pays.
 pub fn validate(rounds: usize, payload: &[u8]) -> Sample {
     let mut sample = Sample::new();
-    let Ok(message) = crate::ipc::nonos_channel::IpcMessage::new(
-        "bench.source",
-        "bench.sink",
-        payload,
-    ) else {
+    let Ok(message) =
+        crate::ipc::nonos_channel::IpcMessage::new("bench.source", "bench.sink", payload)
+    else {
         return sample;
     };
     for _ in 0..rounds.min(Sample::CAPACITY) {

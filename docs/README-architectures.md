@@ -1,6 +1,6 @@
 # Architectures
 
-NONOS ships on x86_64. aarch64 is a preview that boots under QEMU `virt` into userspace and carries the Apple silicon path, and riscv64 boots under QEMU `virt` as far as the kernel check of its loader. A kernel for any architecture but x86_64 stops at `compile_error!` unless `nonos-arch-preview` is on, so a release cannot ship another architecture by accident ([`src/lib.rs:30`](../src/lib.rs#L30 "compile_error")). Part of [NONOS documentation](README.md); the full pages are under [architectures/](architectures/README.md).
+NONOS ships on x86_64. aarch64 is a preview that boots under QEMU `virt` into userspace and carries the Apple silicon path, and riscv64 boots under QEMU `virt` as far as the kernel check of its loader. A kernel for any architecture but x86_64 stops at `compile_error!` unless `nonos-arch-preview` is on, so a release cannot ship another architecture by accident ([`src/lib.rs:34`](../src/lib.rs#L34 "compile_error")). Part of [NONOS documentation](README.md); the full pages are under [architectures/](architectures/README.md).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

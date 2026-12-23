@@ -1,6 +1,6 @@
 # Hardware
 
-What hardware NONOS runs on, how the tree decides how far each device is supported, and what evidence each claim rests on. The release target is x86_64 with UEFI firmware ([0.9.3 supported hardware](../release/0.9.3-supported-hardware.md)); a kernel for another architecture builds only with `nonos-arch-preview` ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")). No claim on these pages is rounded up: a part is said to work on a real machine only where a hardware report says so, and every 0.9.4 hardware row is still open or built, not passed.
+What hardware NONOS runs on, how the tree decides how far each device is supported, and what evidence each claim rests on. The release target is x86_64 with UEFI firmware ([0.9.3 supported hardware](../release/0.9.3-supported-hardware.md)); a kernel for another architecture builds only with `nonos-arch-preview` ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")). No claim on these pages is rounded up: a part is said to work on a real machine only where a hardware report says so, and every 0.9.4 hardware row is still open or built, not passed.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

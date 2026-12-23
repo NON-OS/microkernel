@@ -82,7 +82,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 
 ## A map of src
 
-`src/` holds 26 folders and three files on 2026-12-20. `src/lib.rs` declares every folder as a module, from `arch` to `userspace` ([`src/lib.rs:105`](../../src/lib.rs#L105 "userspace")), and `profile_guards.rs`, the refusals of the lab and development profiles, as a private one ([`src/lib.rs:41`](../../src/lib.rs#L41 "profile_guards")). `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder on 2026-12-20.
+`src/` holds 26 folders and three files on 2026-12-20. `src/lib.rs` declares every folder as a module, from `arch` to `userspace` ([`src/lib.rs:109`](../../src/lib.rs#L109 "userspace")), and `profile_guards.rs`, the refusals of the lab and development profiles, as a private one ([`src/lib.rs:45`](../../src/lib.rs#L45 "profile_guards")). `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder on 2026-12-20.
 
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|

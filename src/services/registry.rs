@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The service registry: which capsule serves which endpoint, who may send
+//! to it and under what reply name, with the peer and policy rules.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

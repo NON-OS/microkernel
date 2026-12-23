@@ -54,10 +54,10 @@ Then `kernel_entry` logs the security status, converts the handoff with `KernelH
 | Item | Where | What it does |
 |---|---|---|
 | `handle_oom` | [`src/entry/oom.rs:28`](../../src/entry/oom.rs#L28 "handle_oom") | Without allocating, reports the failed layout and the mmap and surface accounting, then takes the panic path: wipe, power off ([`src/entry/oom.rs:41`](../../src/entry/oom.rs#L41 "fatal")). |
-| `#[alloc_error_handler]` | [`src/lib.rs:75`](../../src/lib.rs#L75 "alloc_error_handler") | Routes allocation failure to `handle_oom`. |
+| `#[alloc_error_handler]` | [`src/lib.rs:80`](../../src/lib.rs#L80 "alloc_error_handler") | Routes allocation failure to `handle_oom`. |
 | `vga_fallback` | [`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback") | No usable handoff: text at `0xB8000`, then halt. |
-| `log_security_status` | [`src/entry/security.rs:17`](../../src/entry/security.rs#L17 "log_security_status") | Logs the secure-boot and signature status. |
-| `apply_boot_seed` | [`src/entry/security.rs:36`](../../src/entry/security.rs#L36 "apply_boot_seed") | Applies the loader `rng.seed32` before the baseline draws, then wipes it. |
+| `log_security_status` | [`src/entry/security.rs:20`](../../src/entry/security.rs#L20 "log_security_status") | Logs the secure-boot and signature status. |
+| `apply_boot_seed` | [`src/entry/security.rs:39`](../../src/entry/security.rs#L39 "apply_boot_seed") | Applies the loader `rng.seed32` before the baseline draws, then wipes it. |
 
 ## Key types
 
@@ -73,7 +73,7 @@ Paths are under `src/boot/handoff/`. `is_valid` repeats the magic, version and s
 ## Limits
 
 - `vga_fallback` writes a buffer that no UEFI machine shows; on such a machine only the breadcrumb bar and serial say why the boot stopped.
-- aarch64 and riscv64 enter elsewhere, with a device tree, and are preview targets ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")).
+- aarch64 and riscv64 enter elsewhere, with a device tree, and are preview targets ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")).
 
 ## Check it yourself
 
