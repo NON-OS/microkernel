@@ -22,3 +22,16 @@ pub fn flat(src: &str) -> String {
     let code = src.lines().map(|l| l.split("//").next().unwrap_or(""));
     code.flat_map(str::split_whitespace).collect()
 }
+
+/// The flat body of `fn name(`.
+pub fn body(src: &str, name: &str) -> String {
+    let src = flat(src);
+    let at = src.find(&format!("fn{name}(")).unwrap_or_else(|| panic!("{name} is gone"));
+    let open = at + src[at..].find('{').expect("no body");
+    let mut depth = 0;
+    let close = src[open..].char_indices().find(|&(_, c)| {
+        depth += i32::from(c == '{') - i32::from(c == '}');
+        depth == 0
+    });
+    src[open + 1..open + close.expect("never closes").0].to_string()
+}

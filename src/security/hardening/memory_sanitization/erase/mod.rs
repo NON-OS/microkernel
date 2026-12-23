@@ -23,6 +23,7 @@ mod level;
 mod paranoid;
 
 pub use dod::dod_5220_erase;
+pub(super) use dod::erase_seeded;
 pub use gutmann::gutmann_erase;
 pub use level::{sanitize, sanitize_slice};
 pub use paranoid::paranoid_erase;

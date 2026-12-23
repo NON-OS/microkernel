@@ -85,6 +85,12 @@ impl ProcessTable {
     pub fn each(&self, mut f: impl FnMut(&ProcessControlBlock)) {
         self.inner.read().iter().for_each(|p| f(p));
     }
+    /// `each` on the way to power-off: false, and nothing visited, when a CPU
+    /// still running keeps the table.
+    pub(crate) fn each_to_stop(&self, mut f: impl FnMut(&ProcessControlBlock)) -> bool {
+        let table = crate::smp::read_to_stop(&self.inner);
+        table.map(|t| t.iter().for_each(|p| f(p))).is_some()
+    }
     pub fn get_children_of(&self, parent_pid: Pid) -> Vec<Arc<ProcessControlBlock>> {
         self.inner.read().iter().filter(|p| p.parent_pid() == parent_pid).cloned().collect()
     }

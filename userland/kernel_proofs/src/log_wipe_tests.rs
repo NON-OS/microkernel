@@ -15,12 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Both wipes clear the serial tail MkLogTail reads as well as the log ring,
-//! never wait for either lock, and the shutdown wipe says when one was held
-//! (NKA-2026-044).
+//! never wait for either lock, and say when one was held (NKA-2026-044). The
+//! power-off wipe's own order is run in power_end.
 
 const TAIL: &str = include_str!("../../../src/sys/serial/tail.rs");
-const SHUTDOWN: &str =
-    include_str!("../../../src/security/hardening/memory_sanitization/shutdown_wipe.rs");
 const PANIC: &str = include_str!("../../../src/security/zerostate/panic_wipe.rs");
 
 fn at(src: &str, s: &str) -> usize {
@@ -36,13 +34,11 @@ fn the_tail_wipe_takes_no_lock_it_would_wait_for_and_zeroes_both_buffers() {
 }
 
 #[test]
-fn both_wipes_clear_the_ring_then_the_tail() {
-    for (name, src) in [("shutdown", SHUTDOWN), ("panic", PANIC)] {
-        let ring = at(src, "crate::log::wipe_ram_log()");
-        let tail = at(src, "crate::sys::serial::tail::wipe()");
-        assert!(ring < tail && tail < usize::MAX, "{name}");
-    }
-    let said = at(SHUTDOWN, "[ZS] kernel log not wiped");
-    assert!(said < at(SHUTDOWN, "crate::sys::serial::tail::wipe()"));
-    assert!(SHUTDOWN.contains("[ZS] serial tail not wiped"));
+fn the_panic_clears_the_ring_then_the_tail_and_says_what_it_could_not() {
+    let ring = at(PANIC, "if !crate::log::wipe_ram_log() {");
+    let tail = at(PANIC, "if !crate::sys::serial::tail::wipe() {");
+    assert!(ring < tail && tail < usize::MAX);
+    let said = at(PANIC, "panic: kernel log not wiped: its lock was held");
+    assert!(ring < said && said < tail);
+    assert!(PANIC[tail..].contains("panic: serial tail not wiped: its lock was held"));
 }

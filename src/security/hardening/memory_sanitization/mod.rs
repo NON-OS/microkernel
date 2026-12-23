@@ -30,12 +30,13 @@ mod shutdown_wipe;
 pub mod state;
 pub mod types;
 mod user_range;
+mod wipe_order;
 pub mod zero;
 
-pub use api::{get_level, init, sanitize_process_memory, set_level};
+pub use api::{get_level, init, set_level};
 pub use canary::{get_stack_canary, init_stack_canary, stack_canary_failed, verify_stack_canary};
 pub use containers::{SecureString, SensitiveData};
 pub use erase::{dod_5220_erase, gutmann_erase, paranoid_erase, sanitize, sanitize_slice};
-pub use shutdown_wipe::zerostate_shutdown_wipe;
+pub(crate) use shutdown_wipe::zerostate_shutdown_wipe;
 pub use types::{SanitizationLevel, SanitizationStats, StackCanaryConfig};
 pub use zero::{secure_zero, secure_zero_slice};

@@ -34,6 +34,8 @@ fn each_lock_a_device_stop_needs_goes_by_the_phase() {
         (src!("hardware/broker/table/list.rs"), "read_to_stop(&TABLE)?"),
         (src!("hardware/broker/described/quiesce.rs"), "read_to_stop(&DESCRIBED)"),
         (src!("hardware/broker/dma/sd_hosts.rs"), "lock_to_stop(&HOSTS)"),
+        (src!("process/core/table/access.rs"), "read_to_stop(&self.inner)"),
+        (src!("security/hardening/memory_sanitization/api.rs"), "lock_to_stop(&pcb.memory)"),
     ]
     .map(|((path, text), take)| (path, text, take))
     {

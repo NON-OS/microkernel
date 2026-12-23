@@ -14,16 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The power-off run on the host: the locks it takes once CPUs have halted
-//! (stop_phase.rs), and the CPUs a shootdown round no longer waits for.
+//! The power-off run on the host: the kernel's own order of the way out
+//! (end_order.rs) and of the wipe (wipe_order.rs), on a machine whose parts
+//! can each fail; and the locks it takes once CPUs have halted
+//! (stop_phase.rs).
 
+#[path = "../../../../src/security/zerostate/end_order.rs"]
+mod end_order;
 #[path = "../../../../src/smp/stop_phase.rs"]
 mod stop_phase;
+#[path = "../../../../src/security/hardening/memory_sanitization/wipe_order.rs"]
+mod wipe_order;
 
 pub mod cpu;
 
+mod end_tests;
 mod glue_locks_tests;
 mod glue_tables_tests;
+mod glue_tests;
 mod lock_tests;
+mod machine;
+mod machine_parts;
+mod skipped_tests;
 mod source;
 mod words_tests;

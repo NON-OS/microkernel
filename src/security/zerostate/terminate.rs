@@ -21,10 +21,9 @@
 use core::sync::atomic::AtomicBool;
 
 use super::once::first;
-use crate::arch::interrupt_controller::{broadcast_ipi, Ipi};
-use crate::arch::power::{enter, PowerOff};
+use super::running::Running;
+use crate::arch::power::PowerOff;
 use crate::hardware::block_device::leave::{CRITICAL_TOTAL_MS, TOTAL_MS};
-use crate::security::hardening::zerostate_shutdown_wipe;
 
 /// Taken by the first terminate().
 static ENDING: AtomicBool = AtomicBool::new(false);
@@ -44,6 +43,11 @@ static ENDING: AtomicBool = AtomicBool::new(false);
 /// 3. Wipe. Process memory, the kernel heap, the key vault.
 /// 4. Hand the machine to the firmware, which never returns.
 ///
+/// A CPU stops at any instruction, so it may hold any lock for good. Past the
+/// stop interrupts are masked, nothing is logged or allocated, and each lock
+/// still needed is taken over or tried (smp::stop_phase); a part that could
+/// not be wiped is said on serial.
+///
 /// The stop is best effort by design. On a uniprocessor boot there is nobody
 /// to stop, and on a controller that refuses the broadcast the honest choice
 /// is to wipe what this core can reach rather than to stay up holding
@@ -61,27 +65,7 @@ fn end(off: PowerOff, leave_ms: u64) -> ! {
     if crate::boot::panic::panic_stage_taken() || !first(&ENDING) {
         park()
     }
-    super::leave::run(off, leave_ms);
-    // A tick or a device interrupt in the wipe would take locks, or switch to
-    // another process for good.
-    crate::arch::cpu::disable_interrupts();
-    crate::smp::stop_begins();
-    let _ = broadcast_ipi(Ipi::Stop);
-    // The stop is taken only where interrupts are let in; a CPU masked in a
-    // long walk never took it and went on behind the wipe. So the wipe waits,
-    // bounded, for every CPU to say it halted, and halts by NMI any that has
-    // not (NKA-2026-077).
-    let halted = crate::smp::others_halted() || {
-        crate::smp::send_panic_ipi();
-        crate::smp::others_halted()
-    };
-    if halted {
-        // SAFETY: every other CPU has said it halted; interrupts are masked
-        // here and stay so, and no lock is held across the leave phase.
-        unsafe { crate::smp::stop_done() };
-    }
-    zerostate_shutdown_wipe(halted);
-    enter(off)
+    match super::end_order::end(&mut Running { off, leave_ms }) {}
 }
 
 /// The process of a later caller given up, a tick at a time, interrupts on: a CPU

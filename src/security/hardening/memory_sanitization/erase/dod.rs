@@ -26,6 +26,20 @@ use core::sync::atomic::Ordering;
 /// it while it is erased.
 #[inline(never)]
 pub unsafe fn dod_5220_erase(ptr: *mut u8, len: usize) {
+    // SAFETY: the same range under the same contract.
+    let set = unsafe { erase_seeded(ptr, len, crate::crypto::rng::random_u64()) };
+    if set != 0 {
+        crate::log::error!("[SANITIZE] Memory verification failed: {} bytes set", set);
+    }
+}
+
+/// The passes of `dod_5220_erase` from a seed the caller has, with no lock
+/// taken and nothing logged; how many bytes read back set.
+///
+/// # Safety
+/// As for `dod_5220_erase`.
+#[inline(never)]
+pub(in super::super) unsafe fn erase_seeded(ptr: *mut u8, len: usize, seed: u64) -> usize {
     for i in 0..len {
         // SAFETY: i < len, inside the range the contract of this function
         // makes writable.
@@ -40,8 +54,8 @@ pub unsafe fn dod_5220_erase(ptr: *mut u8, len: usize) {
     }
     memory_fence();
 
-    let random_seed = crate::crypto::rng::random_u64();
-    let mut rng_state = random_seed;
+    // A xorshift state of zero would stay zero.
+    let mut rng_state = seed | 1;
     for i in 0..len {
         rng_state ^= rng_state << 13;
         rng_state ^= rng_state >> 7;
@@ -59,15 +73,11 @@ pub unsafe fn dod_5220_erase(ptr: *mut u8, len: usize) {
     }
     memory_fence();
 
-    for i in 0..len {
-        // SAFETY: i < len, inside the range the contract of this function
-        // makes readable.
-        let value = unsafe { volatile_read_u8(ptr.add(i)) };
-        if value != 0 {
-            crate::log::error!("[SANITIZE] Memory verification failed at offset {}", i);
-        }
-    }
+    // SAFETY: i < len, inside the range the contract of this function makes
+    // readable.
+    let set = (0..len).filter(|&i| unsafe { volatile_read_u8(ptr.add(i)) } != 0).count();
 
     BYTES_SANITIZED.fetch_add(len * 4, Ordering::Relaxed);
     SANITIZATION_CALLS.fetch_add(1, Ordering::Relaxed);
+    set
 }

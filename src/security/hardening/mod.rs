@@ -38,11 +38,12 @@ pub use spectre_mitigations::{
 
 pub use memory_sanitization::{
     dod_5220_erase, get_level, get_stack_canary, gutmann_erase, init as memory_sanitization_init,
-    init_stack_canary, paranoid_erase, sanitize, sanitize_process_memory, sanitize_slice,
-    secure_zero, secure_zero_slice, set_level, stack_canary_failed, verify_stack_canary,
-    zerostate_shutdown_wipe, SanitizationLevel, SanitizationStats, SecureString, SensitiveData,
-    StackCanaryConfig,
+    init_stack_canary, paranoid_erase, sanitize, sanitize_slice, secure_zero, secure_zero_slice,
+    set_level, stack_canary_failed, verify_stack_canary, SanitizationLevel, SanitizationStats,
+    SecureString, SensitiveData, StackCanaryConfig,
 };
+
+pub(crate) use memory_sanitization::zerostate_shutdown_wipe;
 
 pub use memory_encryption::{
     decrypt_region, encrypt_region, get_protected_regions, init as memory_encryption_init,

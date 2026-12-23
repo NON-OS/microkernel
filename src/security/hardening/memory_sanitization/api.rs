@@ -23,28 +23,28 @@ use super::canary::init_stack_canary;
 use super::state::{INITIALIZED, SANITIZATION_LEVEL};
 use super::types::SanitizationLevel;
 use super::user_range::wipe_user_range;
+use crate::process::ProcessControlBlock;
 use core::sync::atomic::Ordering;
 
-pub fn sanitize_process_memory(pid: u64) {
-    crate::log::info!("[SANITIZE] Sanitizing memory for process {}", pid);
-
+/// Zero what the code and VMA ranges of `pcb` map; false when its memory
+/// record stayed held. For the power-off wipe, once the paging lock has been
+/// taken from any halted holder.
+pub(super) fn sanitize_process_memory(pcb: &ProcessControlBlock) -> bool {
     // The ranges below are user virtual addresses in the target process, which
-    // is not the address space this runs in. They are resolved in the project
+    // is not the address space this runs in. They are resolved in that
     // address space and wiped through the directmap; dereferencing them here
     // would fault, or hit the pages of the caller at the same addresses.
-    let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid as u32) else {
-        return;
+    let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pcb.pid) else {
+        return true;
     };
-
-    if let Some(pcb) = crate::process::get_process_table().find_by_pid(pid as u32) {
-        let memory = pcb.memory.lock();
-
-        wipe_user_range(asid, memory.code_start.as_u64(), memory.code_end.as_u64());
-
-        for vma in &memory.vmas {
-            wipe_user_range(asid, vma.start.as_u64(), vma.end.as_u64());
-        }
+    let Some(memory) = crate::smp::lock_to_stop(&pcb.memory) else {
+        return false;
+    };
+    wipe_user_range(asid, memory.code_start.as_u64(), memory.code_end.as_u64());
+    for vma in &memory.vmas {
+        wipe_user_range(asid, vma.start.as_u64(), vma.end.as_u64());
     }
+    true
 }
 
 pub fn init() -> Result<(), &'static str> {

@@ -54,3 +54,6 @@ mod leg_tests;
 
 #[cfg(test)]
 mod critical_tests;
+
+#[cfg(test)]
+mod faults_tests;

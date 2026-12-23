@@ -27,6 +27,7 @@
 //! Its other half is `keep`: until the person chooses to keep things, the
 //! store write refuses every write, so a boot leaves nothing behind.
 
+mod end_order;
 mod keep;
 mod keep_rule;
 mod leave;
@@ -34,6 +35,7 @@ mod once;
 mod panic_plan;
 mod panic_stack;
 mod panic_wipe;
+mod running;
 pub(crate) mod terminate;
 pub(crate) mod volume_rule;
 
