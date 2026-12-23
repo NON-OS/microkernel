@@ -21,9 +21,7 @@ Each round is the bound specs of `ge_to_cached`, `ge_add`, `ge_double` and
 `ge_p1p1_to_p3` chained (`Ok3`), with the loop proved once per ladder by
 `loop.spec_decr_nat`.
 
-What this does not say: that the ladders compute [k]P, which needs the
-group law over the formulas of `PointAddRefinement.lean` and
-`PointDoubleRefinement.lean`.
+That both ladders compute [k]P is `PointLadderValueRefinement.lean`.
 -/
 import NonosExtraction.ModCryptoAsymmetricEd25519PointScalarmult.Funs
 import NonosExtraction.PointAddRefinement
