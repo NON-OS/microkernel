@@ -39,7 +39,7 @@ with the compositor ([`userland/capsule_wallpaper/src/setup/prime/run.rs:26-64`]
 the backing ([`userland/capsule_wallpaper/src/setup/prime/register.rs:41-57`](src/setup/prime/register.rs#L41-L57 "give_back")).
 
 First paint fills `0xFF0A0B0D` and decodes the built-in
-`nonos-data/wallpapers/nonos-canyon-neon.jpg` on a worker thread, or inline when
+`nonos-data/wallpapers/nonos-chip.jpg` on a worker thread, or inline when
 no worker starts ([`userland/capsule_wallpaper/src/first_paint/job.rs:26-45`](src/first_paint/job.rs#L26-L45 "DEFAULT_ARGB"), [`userland/capsule_wallpaper/src/first_paint/embedded.rs:22-23`](src/first_paint/embedded.rs#L22-L23 "EMBEDDED"), [`userland/capsule_wallpaper/src/first_paint/step.rs:31-40`](src/first_paint/step.rs#L31-L40 "start")).
 It then submits the surface at z 0 with a 250 ms budget; a timeout counts as
 taken, a refusal is retried with a backoff from 8 to 256 loop turns

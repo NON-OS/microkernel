@@ -19,5 +19,4 @@
 //! wallpaper_catalog_proofs mounts this file and checks its bytes against
 //! that wallpaper's pin.
 
-pub const EMBEDDED: &[u8] =
-    include_bytes!("../../../../nonos-data/wallpapers/nonos-canyon-neon.jpg");
+pub const EMBEDDED: &[u8] = include_bytes!("../../../../nonos-data/wallpapers/nonos-chip.jpg");

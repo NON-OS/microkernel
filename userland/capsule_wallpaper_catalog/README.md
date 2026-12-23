@@ -18,7 +18,7 @@ wallpaper_catalog -- pins from nonos_wallpapers, bytes read through vfs
 ## The catalogue
 
 The pins (slug, offset, length, SHA-256) are built in from `nonos_wallpapers`, written by
-`tools/nonos-wallpaper-pack`; this release pins 4 wallpapers
+`tools/nonos-wallpaper-pack`; this release pins 19 wallpapers
 ([`userland/nonos_wallpapers/src/pins.rs:17-23`](../nonos_wallpapers/src/pins.rs#L17-L23 "PINS")).
 The bytes live in the store entry `/Wallpapers/collection`, every wallpaper end to end in catalogue
 order, or, on an installed disk that kept only some, one file each at `/Wallpapers/<slug>.jpg`

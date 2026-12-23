@@ -62,5 +62,5 @@ fn an_earlier_era_keeps_everything_but_its_wallpaper_choice() {
 fn the_era_entry_is_no_field_and_fits_the_record() {
     assert!(decode_field(0x7F01).is_none(), "an older build skips it");
     assert!(encode([]).len() <= VALUES_MAX);
-    assert_eq!(WALLPAPER_LABELS.len(), 4);
+    assert_eq!(WALLPAPER_LABELS.len(), 19);
 }

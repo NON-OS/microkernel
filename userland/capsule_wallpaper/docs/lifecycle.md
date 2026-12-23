@@ -11,7 +11,7 @@ How `capsule_wallpaper` starts, serves and fails, and what it implements today; 
    backing, registers and shares the surface, and hands the backing to a
    worker thread ([`src/first_paint`](../src/first_paint)), which fills it with ink (`0xFF0A_0B0D`)
    and paints the linked-in picture
-   (`nonos-data/wallpapers/nonos-canyon-neon.jpg`, the catalog default, in
+   (`nonos-data/wallpapers/nonos-chip.jpg`, the catalog default, in
    [`src/first_paint/embedded.rs`](../src/first_paint/embedded.rs)) over it. The service
    answers from then on: painting a whole screen took over a second under
    emulation, and the first call of the desktop shell went unanswered while setup
