@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of 512-byte sectors on a device with larger blocks: the bytes read
+//! and written are those a 512-byte device would hold.
+
 // Sectors read and written through the span on a device of 4 KiB blocks kept
 // in memory come out as a 512-byte device would give them, and an aligned
 // write is not read first.

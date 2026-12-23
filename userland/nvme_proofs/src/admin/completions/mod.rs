@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The admin completion path of the driver, mounted from its own files: the
+//! queue cursor, the entry read and the wait for a command's own completion.
+
 // The driver's completion entry, the order it is read in, the cursor over
 // the ring and the wait both queues share, mounted together so each file's
 // `super::` names its neighbours as in the driver.

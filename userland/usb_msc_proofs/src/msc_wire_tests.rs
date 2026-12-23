@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the driver wire: a frame is taken only exactly framed, its
+//! payload stays in bounds, and a reply header parses back.
+
 // The wire header frames its payload exactly, whatever bytes arrive.
 
 extern crate alloc;

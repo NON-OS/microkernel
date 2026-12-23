@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the command status wrapper and the probe encoding: only the
+//! exact CSW shape is taken, and a probe writes the bindings parsed.
+
 // The probe encoding of the bindings parsed, and the 13-byte command status
 // wrapper, accepted only in its exact shape whatever bytes the device sends.
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the driver reads off the controller registers, mounted from its own
+//! files: the register block test, doorbell stride and queue depth.
+
 // The real controller register snapshot, read from the register block the
 // test's controller lives in, and the checks bring-up makes on it.
 #[path = "../../../capsule_driver_nvme/src/controller/info/doorbell_stride.rs"]
