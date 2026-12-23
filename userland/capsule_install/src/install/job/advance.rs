@@ -85,9 +85,14 @@ fn write(job: &mut Job, now: u64) -> Result<Advanced, String> {
 }
 
 // The copy counts on its own: the screen says which count it shows, and
-// the rate restarts with each.
+// the rate restarts with each. The serial line marks the copy start, before
+// an update writes the ESP, so a test can cut the power inside the copy.
 fn counted(job: &mut Job, copying: bool, done: u64, total: u64, now: u64) -> Advanced {
     if job.copying != copying {
+        if copying {
+            let line = alloc::format!("[INSTALL] toolchains copying: {total} B\n");
+            let _ = debug_line(line.as_bytes());
+        }
         let from = if copying { 0 } else { done };
         (job.copying, job.count_ms, job.count_from) = (copying, now, from);
     }
