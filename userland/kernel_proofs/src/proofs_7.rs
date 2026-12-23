@@ -51,6 +51,9 @@ pub mod claim_wipe;
 pub mod confine_map_fail;
 #[path = "console_gate/mod.rs"]
 pub mod console_gate;
+/// The boot DMA pass as the kernel runs it on x86_64.
+#[path = "dma_boot/mod.rs"]
+pub mod dma_boot;
 #[path = "dma_direction/mod.rs"]
 pub mod dma_direction;
 /// The DMA hand-off record and the rule the kernel checks it by.
