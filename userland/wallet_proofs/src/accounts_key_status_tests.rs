@@ -22,6 +22,8 @@
 use crate::accounts_key_status::{status, words, KeyStatus};
 
 const CONFIRM: &str = include_str!("../../capsule_wallet_nonos/src/wallet/send/confirm_sign.rs");
+const ACCOUNTS: &str =
+    include_str!("../../capsule_wallet_nonos/src/wallet/screen/accounts/show.rs");
 const SEND: &str = include_str!("../../capsule_wallet_nonos/src/wallet/publish/send_sign.rs");
 const TYPED: &str = include_str!("../../capsule_wallet_nonos/src/wallet/publish/sign.rs");
 
@@ -32,7 +34,11 @@ fn the_status_follows_what_is_known() {
     assert_eq!(status(true, Some(0)), KeyStatus::Public, "a message or permit signed here");
     assert_eq!(status(true, None), KeyStatus::Public);
     assert_eq!(status(false, None), KeyStatus::Unknown);
-    assert_eq!(words(KeyStatus::NotShown), "Public key not shown yet");
+    assert_eq!(words(KeyStatus::NotShown), "Public key not shown by this wallet");
+    assert!(
+        ACCOUNTS.contains("was shown before a restore is unknown."),
+        "the screen says the rest"
+    );
     assert_eq!(words(KeyStatus::Public), "Public key is now public");
     assert!(words(KeyStatus::Unknown).starts_with("Unknown"));
 }

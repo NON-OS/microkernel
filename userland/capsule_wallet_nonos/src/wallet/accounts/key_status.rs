@@ -17,7 +17,8 @@
 //! Whether an account's public key is known to others. Any signature shows
 //! it, a transaction, a message or a permit alike: the wallet marks the
 //! account when it asks the keyring to sign anything with it, and a chain
-//! that counts a sent transaction shows it too. Pure, for the host proofs.
+//! that counts a sent transaction shows it too. A message signed elsewhere
+//! before a restore leaves no trace, so the words speak of this wallet alone. Pure, for the host proofs.
 
 /// What an account's public key is, as the account details say it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,7 +40,7 @@ pub fn status(signed_here: bool, sent: Option<u64>) -> KeyStatus {
 
 pub fn words(s: KeyStatus) -> &'static str {
     match s {
-        KeyStatus::NotShown => "Public key not shown yet",
+        KeyStatus::NotShown => "Public key not shown by this wallet",
         KeyStatus::Public => "Public key is now public",
         KeyStatus::Unknown => "Unknown: the history could not be read",
     }

@@ -44,7 +44,8 @@ use crate::wallet::etna::Role;
 use crate::wallet::state::{State, WORDS_NONE};
 
 const LEAD: &str = "Every account here comes from the same recovery words, numbered as \
-     every Ethereum wallet numbers them. Open one to send, receive, stake and shield from it.";
+     every Ethereum wallet numbers them. Open one to send, receive, stake and shield from it. \
+     Whether a public key was shown before a restore is unknown.";
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
