@@ -295,6 +295,10 @@
       "target": "net_dhcp_l2_calls"
     },
     {
+      "crate": "userland/net_proofs",
+      "target": "net_dhcp_ip_config"
+    },
+    {
       "crate": "userland/netvsc_proofs",
       "target": "netvsc_rx"
     },
