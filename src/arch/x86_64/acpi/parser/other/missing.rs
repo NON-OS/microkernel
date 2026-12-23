@@ -26,6 +26,11 @@ pub(crate) const NO_SRAT: &str = "[ACPI] no SRAT that reads: one memory node";
 pub(crate) const NO_SLIT: &str =
     "[ACPI] no SLIT that reads: the distance between memory nodes is not known";
 
+/// The root tables: the XSDT that does not read gives way to the RSDT,
+/// and with neither no table is read at all.
+pub(crate) const XSDT_NOT_READ: &str = "[ACPI] XSDT not read; trying the RSDT";
+pub(crate) const NO_ROOT: &str = "[ACPI] no XSDT or RSDT that reads: no ACPI table is read";
+
 /// Which of the tables gave the kernel something it uses.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Read {

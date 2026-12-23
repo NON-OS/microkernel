@@ -21,7 +21,7 @@ use core::sync::atomic::Ordering;
 
 use super::fadt::parse_fadt;
 use super::madt::parse_madt;
-use super::other::parse_other_tables;
+use super::other::{missing, parse_other_tables};
 use super::rsdp::find_rsdp;
 use super::state::{TableRegistry, INITIALIZED, STATS, TABLES};
 use super::{parse_rsdt, parse_xsdt};
@@ -47,7 +47,8 @@ pub fn init() -> AcpiResult<()> {
     let mut root = Err(AcpiError::NoRootTable);
     if rsdp.has_xsdt() {
         root = parse_xsdt(&mut registry, rsdp.xsdt_address);
-        if root.is_err() {
+        if let Err(e) = root {
+            crate::log_warn!("{} ({})", missing::XSDT_NOT_READ, e);
             registry = TableRegistry::new();
             registry.data.revision = rsdp.base.revision;
             registry.data.oem_id = rsdp.base.oem_id;
@@ -57,6 +58,7 @@ pub fn init() -> AcpiResult<()> {
         root = parse_rsdt(&mut registry, rsdp.rsdt_address() as u64);
     }
     if let Err(e) = root {
+        crate::log_warn!("{} ({})", missing::NO_ROOT, e);
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(e);
     }
