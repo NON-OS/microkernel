@@ -102,6 +102,11 @@ pub fn landed(state: &mut State, ok: bool) {
         return;
     }
     if !ok {
+        if state.shield_ui.flow.kind == Kind::Claim {
+            fail(state, super::pool_claim::REVERTED);
+            state.shield_ui.news = state.shield_ui.failure.take();
+            return super::pool_open::read(state);
+        }
         return fail(state, "The transaction reverted, so nothing moved.");
     }
     if at + 1 < calls {
@@ -111,7 +116,14 @@ pub fn landed(state: &mut State, ok: bool) {
     let news = match state.shield_ui.flow.kind {
         Kind::Deposit => "Deposit confirmed. It shows as pending until it is inserted.",
         Kind::Send => "Private payment confirmed. Only its receiver can read it.",
-        Kind::Withdraw => "Withdrawal confirmed. The amount is in the account it named.",
+        /* The pool keeps a payout its account refused, so this is not said
+         * to be paid before the pool was asked. */
+        Kind::Withdraw => {
+            let flow = &state.shield_ui.flow;
+            state.shield_ui.owed.settled = Some((flow.receiver, flow.asset));
+            super::pool_claim::READING
+        }
+        Kind::Claim => super::pool_claim::PAID,
         Kind::Insert => "Inserted. What was pending can be spent now.",
     };
     state.shield_ui.flow = Default::default();

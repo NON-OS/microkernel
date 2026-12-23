@@ -196,6 +196,7 @@ pub fn recorded() {
     for (kind, act, to, amount) in [
         (Kind::Send, Act::PayPrivately, Payee::Private(*b"nox1bgfdm", *b"ui4crrow"), ODD.1),
         (Kind::Withdraw, Act::Withdraw, Payee::Account([7; 20]), ODD.1),
+        (Kind::Claim, Act::Claim, Payee::Account([7; 20]), ODD.1),
         (Kind::Insert, Act::Insert, Payee::Account(d.recipient), d.amount),
     ] {
         s.shield_ui.flow.kind = kind;

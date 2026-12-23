@@ -26,6 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
 use super::actions::actions;
+use super::activity_payout;
 use super::activity_rows::{ago, came, fate, fee, id, signer, to, told, what, when};
 use super::activity_said::{
     chain_button, dropped, lead, read_back, ALONE, AMISS, FORGET, LIMIT, NONE,
@@ -93,7 +94,7 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     let now = (nonos_libc::mk_uptime_ms(), crate::wallet::clock::now_s());
     for r in &rows {
         let lines = match r {
-            Row::Sent(s) => sent_lines(s, now),
+            Row::Sent(s) => sent_lines(state, s, now),
             Row::Seen(s) => seen_lines(s, now.1),
             Row::Shield(e) => activity_shield::lines(e, now.1),
         };
@@ -116,13 +117,15 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
 /* What and its fate, who and when, then the small lines under them. */
 type Lines = ([(String, String); 2], Vec<String>);
 
-fn sent_lines(s: &Sent, (up, unix): (i64, u64)) -> Lines {
+fn sent_lines(state: &State, s: &Sent, (up, unix): (i64, u64)) -> Lines {
     let day = match s.at_s {
         Some(at) => when(at, unix),
         None => ago(up.saturating_sub(s.at_ms).max(0) as u64 / 1000),
     };
-    let lead = [(what(&s.did), fate(s)), (to(&s.did.to), day)];
-    let under = [Some(fee(&s.did)), signer(s), Some(id(&s.hash))];
+    let payout = activity_payout::payout(state, s);
+    let (end, more) = payout.unwrap_or_else(|| (fate(s), None));
+    let lead = [(what(&s.did), end), (to(&s.did.to), day)];
+    let under = [more, Some(fee(&s.did)), signer(s), Some(id(&s.hash))];
     (lead, under.into_iter().flatten().collect())
 }
 

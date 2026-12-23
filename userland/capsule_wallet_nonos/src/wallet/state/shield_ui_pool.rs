@@ -31,6 +31,7 @@ pub enum Kind {
     Send,
     Withdraw,
     Insert,
+    Claim,
 }
 
 #[derive(Default)]
@@ -40,7 +41,7 @@ pub struct PoolFlow {
     pub asset: [u8; 20],
     pub units: u64,
     pub base: u128,
-    /* Who a withdrawal pays out of the pool. */
+    /* Who a withdrawal or a claim pays out of the pool. */
     pub receiver: [u8; 20],
     /* The receiver as typed: the nox1 address paid, or the account. */
     pub to: String,

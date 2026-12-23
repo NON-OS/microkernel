@@ -35,7 +35,7 @@ const WAITING: &str = "Your private address appears here once the shield has der
 const WHOLE: &str = "2,009 letters. Copy puts the whole address on the clipboard; the QR \
     holds all of it. Whoever pays you sees the same check code before signing.";
 const FEES: &str = "m/44'/60'/0'/0/1 of these words sends your private payments, \
-    withdrawals and inserts, and pays their fee in ETH. ETH sent to it from your Ethereum \
+    withdrawals, inserts and claims, and pays their fee in ETH. ETH sent to it from your Ethereum \
     account ties the two together in public.";
 const FRESH: &str = "Anyone who saw a payment from it can follow what arrives here. A fresh \
     account of this wallet keeps new payments apart.";

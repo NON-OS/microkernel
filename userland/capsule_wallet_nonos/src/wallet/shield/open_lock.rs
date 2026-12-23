@@ -36,6 +36,7 @@ pub fn lock(state: &mut State) {
     ui.held = [None, None];
     ui.pool_open = false;
     ui.pool = None;
+    ui.owed = Default::default();
     ui.pool_address = None;
     ui.flow = Default::default();
     /* The pool form may have picked a third asset the other screens lack. */

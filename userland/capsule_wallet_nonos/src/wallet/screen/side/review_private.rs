@@ -46,6 +46,7 @@ pub fn title(kind: Call) -> &'static str {
         Call::Send => "Review private payment",
         Call::Withdraw => "Review withdrawal",
         Call::Insert => "Review insert",
+        Call::Claim => "Review claim",
     }
 }
 
@@ -71,6 +72,7 @@ pub fn does(kind: Call, at: usize, calls: usize) -> &'static str {
         Call::Send => "settles the private payment",
         Call::Withdraw => "settles the withdrawal",
         Call::Insert => "inserts what is waiting",
+        Call::Claim => "pays what the pool keeps",
     }
 }
 
@@ -81,7 +83,7 @@ pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
     let amount = format!("{} {}", exact_text(flow.base, decimals(asset)), coin(asset));
     let spend = match flow.kind {
         Call::Send => Spend::Pay,
-        Call::Withdraw => Spend::Withdraw,
+        Call::Withdraw | Call::Claim => Spend::Withdraw,
         kind => {
             let row = |name, value| Row { name, value, mono: true };
             let rows = Vec::from([
@@ -135,6 +137,7 @@ pub fn onlooker(kind: Call) -> (&'static str, &'static str) {
         Call::Insert => {
             ("the Private side's own 0x account, and what it inserts", "whose payments they are")
         }
+        Call::Claim => ("who sent it, who is paid, the amount and when", "nothing"),
     }
 }
 
@@ -148,10 +151,15 @@ pub fn pinned(state: &State, d: &Draft, amount: String) -> Pinned {
             let code = code.unwrap_or_else(|| String::from("not known"));
             format!("{}, check code {code}", short(&flow.to))
         }
-        Call::Withdraw => checksummed_text(&flow.receiver),
+        Call::Withdraw | Call::Claim => checksummed_text(&flow.receiver),
         Call::Deposit | Call::Insert => checksummed_text(&d.to),
     };
     let asset = flow_asset(state);
+    /* The pool pays the amount: the sender pays the fee alone. */
+    if flow.kind == Call::Claim {
+        let most = super::cost::figure(coin(asset), false, 0, 0, d.fee_cap_wei());
+        return Pinned { amount, to, most };
+    }
     let allows = flow.kind == Call::Deposit && flow.at + 1 < flow.calls.len();
     let (asset, moved) = match flow.kind {
         Call::Insert => (ASSET_ETH, d.value),
@@ -174,6 +182,10 @@ pub fn review_all(state: &State, d: &Draft) -> (Pinned, Vec<Row>) {
     let calls = flow.calls.len();
     let step = format!("{} of {calls}, {}", flow.at + 1, does(flow.kind, flow.at, calls));
     all.push(Row { name: "Call", value: step, mono: false });
+    if flow.kind == Call::Claim {
+        let value = String::from("anyone, and the pool pays only the receiver");
+        all.push(Row { name: "Who can claim", value, mono: false });
+    }
     all.insert(0, way(d.chain_id, state.net.link.route.map_or("no route", |r| r.label())));
     /* What a person decides by comes first, where larger words cut the
      * rows off; the contract and the gas are read by scrolling. */

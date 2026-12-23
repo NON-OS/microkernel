@@ -38,6 +38,8 @@ pub enum Act {
     Refund,
     /// A private payment settled from the account itself.
     Settle,
+    /// A payout the pool kept, claimed for the account it is for.
+    Claim,
 }
 
 /// Who a transaction paid, or the contract it called.

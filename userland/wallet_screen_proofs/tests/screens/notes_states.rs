@@ -46,7 +46,7 @@ pub fn notes() -> State {
 pub fn inserting() -> State {
     let mut s = notes();
     (s.shield_ui.screen, s.shield_ui.from) = (SHIELD_REVIEW, SHIELD_HOME);
-    s.shield_ui.waiting = Some(Waiting { op: 0, since_ms: 0 });
+    s.shield_ui.waiting = Some(Waiting { op: shield_wire::OP_POOL_SPEND, since_ms: 0 });
     s.shield_ui.job.elapsed_s = 12;
     s.shield_ui.job.phase = Some(String::from("Proof"));
     s.shield_ui.job.permille = Some(300);

@@ -23,7 +23,7 @@ use crate::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
 pub const SENT_LEN: usize = 224;
 pub const SEEN_LEN: usize = 128;
 
-const ACTS: [Act; 13] = [
+const ACTS: [Act; 14] = [
     Act::Pay,
     Act::PayPrivately,
     Act::Withdraw,
@@ -37,6 +37,7 @@ const ACTS: [Act; 13] = [
     Act::Dispute,
     Act::Refund,
     Act::Settle,
+    Act::Claim,
 ];
 
 const WORDS: [Word; 3] = [Word::Taken, Word::Unknown, Word::Sending];

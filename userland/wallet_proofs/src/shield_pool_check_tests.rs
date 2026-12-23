@@ -17,7 +17,9 @@
 //! the target, the wei, the spender and amount of the approval, and the
 //! asset and units of the payment. Anything else is refused.
 
-use crate::shield::pool_check::{approve_ok, deposit_ok, pay_ok, APPROVE, NOT_THE_DEPOSIT, PAY};
+use crate::shield::pool_check::{
+    approve_ok, claim_ok, claim_ok_head, deposit_ok, pay_ok, APPROVE, CLAIM, NOT_THE_DEPOSIT, PAY,
+};
 use crate::shield::pool_plan::CallHead;
 
 const POOL: [u8; 20] = [0x26; 20];
@@ -87,4 +89,30 @@ fn the_payment_names_the_asset_and_the_units() {
     let mut other = data.clone();
     other[0] ^= 1;
     assert!(!pay_ok(&other, &TOKEN, 25_000));
+}
+
+#[test]
+fn a_claim_names_its_receiver_and_asset_and_nothing_else() {
+    let to = [0x3c; 20];
+    let mut data = CLAIM.to_vec();
+    for word in [&to, &TOKEN] {
+        data.extend([0u8; 12]);
+        data.extend(word);
+    }
+    assert!(claim_ok(&data, &to, &TOKEN));
+    assert!(!claim_ok(&data, &TOKEN, &to) && !claim_ok(&data, &to, &ETH));
+    for i in 0..data.len() {
+        let mut other = data.clone();
+        other[i] ^= 1;
+        assert!(!claim_ok(&other, &to, &TOKEN), "byte {i}");
+    }
+    assert!(
+        !claim_ok(&data[..67], &to, &TOKEN) && !claim_ok(&[&data[..], &[0]].concat(), &to, &TOKEN)
+    );
+
+    assert!(claim_ok_head(&[head(POOL, 0, 68)], &POOL));
+    let two = [head(POOL, 0, 68), head(POOL, 0, 68)];
+    for bad in [&[][..], &two, &[head(TOKEN, 0, 68)], &[head(POOL, 1, 68)], &[head(POOL, 0, 67)]] {
+        assert!(!claim_ok_head(bad, &POOL));
+    }
 }

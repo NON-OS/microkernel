@@ -135,6 +135,11 @@ pub fn cases() -> Vec<Case> {
             make: withdraw,
             changes: [more, |s| s.shield_ui.flow.receiver[9] ^= 1, dearer],
         },
+        Case {
+            name: "claim",
+            make: crate::claim_states::review,
+            changes: [more, |s| s.shield_ui.flow.receiver[9] ^= 1, dearer],
+        },
         Case { name: "insert", make: insert, changes: [|s| call(s).value += 1, contract, dearer] },
         Case { name: "approval", make: || crate::pool_forms::nox_call(0), changes: deposit },
         Case { name: "deposit", make: || crate::pool_forms::nox_call(1), changes: deposit },

@@ -58,7 +58,7 @@ pub fn filled() -> State {
 /// The proof of the payment under way, 62% through its last phase.
 pub fn proving() -> State {
     let mut s = filled();
-    s.shield_ui.waiting = Some(Waiting { op: 0, since_ms: 0 });
+    s.shield_ui.waiting = Some(Waiting { op: shield_wire::OP_POOL_SPEND, since_ms: 0 });
     s.shield_ui.job.elapsed_s = 41;
     s.shield_ui.job.phase = Some(String::from("Proof"));
     s.shield_ui.job.permille = Some(620);

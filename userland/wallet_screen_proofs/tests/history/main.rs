@@ -76,6 +76,7 @@ fn rows() -> Rows {
         (Act::Dispute, Fate::Waiting),
         (Act::Refund, Fate::Confirmed { ok: true }),
         (Act::Settle, Fate::NotSent),
+        (Act::Claim, Fate::InBlock { block: 7, ok: true }),
     ];
     let one = |(n, (act, fate)): (usize, (Act, Fate))| (sent(n as u8, act, fate), n == 9);
     let ways =
