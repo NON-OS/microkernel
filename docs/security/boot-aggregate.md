@@ -46,12 +46,17 @@ Today the check binds the manifests the image carries to one proof, and init sta
 
 ## Numbers
 
-Over the 167 manifests of the trust set, on a 4-core host, release build:
+Measured on one 4-core host (a 2.30 GHz Xeon under a hypervisor), release build, 23 Dec 2026, over the 167 manifests of the trust set. Each prover figure is the median of three runs interleaved with the prover before the change that made it faster, on the same machine; both write the same blob at every thread count. `python3 -m tools.nonos_proving_bench --only aggregate --threads 1,2,3,4 --manifests 0` measures the prover in the tree.
 
 | | |
 |---|---|
-| measure, verify and compare, timed as the kernel runs it, one thread on the host | 138 ms |
-| blob | 747,655 bytes |
+| prove, 4 threads | 37.5 s, was 133.4 s |
+| prove, 1 thread | 121.0 s, was 292.8 s |
+| prove again with the same manifests | 3 ms, kept |
+| blob | 747,655 bytes, of which the proof 698 KB |
+| measure the manifests | 104 ms on the host |
+| verify | 53 to 68 ms on the host |
+| measure, verify and compare, as the kernel does | 0.14 to 0.20 s on the host |
 | kernel text without an aggregate | unchanged, the check compiles out |
 
 The booted figures are the two timings `MkBootAggregate` returns; no booted figure is given here.
