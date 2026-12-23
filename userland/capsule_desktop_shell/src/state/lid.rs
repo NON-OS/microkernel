@@ -41,15 +41,28 @@ pub fn dark(closed: bool, on_close: OnClose) -> bool {
     }
 }
 
-/// The darkness last asked for, and which compositor answered for what.
 /// Whether closing the lid locks the screen: the person's setting, and a
 /// passphrase set to lock with.
 pub fn locks(lock_on_lid: bool, offered: bool) -> bool {
     lock_on_lid && offered
 }
 
+/// Said when the lid opens after it was shut. NONOS has no sleep state,
+/// so the machine ran on the whole time with only the screen dark.
+pub const STAYED_ON: &[u8] = b"The lid was shut; N\xD8NOS stayed on";
+
+/// Whether a lid key `closed` that follows the reading `before` opens a
+/// lid that was shut. The first reading at boot follows none, and a lid
+/// already open that is read open again says nothing.
+pub fn says_stayed_on(before: Option<bool>, closed: bool) -> bool {
+    before == Some(true) && !closed
+}
+
+/// The lid last read, the darkness last asked for, and which compositor
+/// answered for what.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LidTold {
+    closed: Option<bool>,
     dark: Option<bool>,
     told: Option<(bool, u32)>,
 }
@@ -57,9 +70,15 @@ pub struct LidTold {
 impl LidTold {
     /// A lid key: the darkness it asks for, kept until a compositor has it.
     pub fn heard(&mut self, closed: bool, on_close: OnClose) -> bool {
+        self.closed = Some(closed);
         let d = dark(closed, on_close);
         self.dark = Some(d);
         d
+    }
+
+    /// The lid last read, if any lid key came.
+    pub fn closed(&self) -> Option<bool> {
+        self.closed
     }
 
     /// What to tell compositor `pid`, if it does not yet have it. Nothing
