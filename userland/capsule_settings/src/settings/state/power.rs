@@ -58,10 +58,17 @@ pub fn battery(rc: i64) -> Battery {
 }
 
 /// The battery row: its charge, if any, and the words around it.
+/// At or under this charge, off the charger, the row warns: NONOS
+/// does not sleep, so a machine left running empties and stops.
+pub const LOW: u8 = 10;
+
 pub fn battery_said(b: Battery) -> (Option<u8>, &'static str, Tone) {
     match b {
         Battery::Unasked => (None, "--", Tone::Idle),
+        Battery::Percent(p) if p <= LOW => (Some(p), "%, low: plug in the charger", Tone::Warn),
         Battery::Percent(p) => (Some(p), "%", Tone::Ok),
+        // Firmware can keep the charging bit set on a full battery.
+        Battery::Charging(100) => (Some(100), "%, full", Tone::Ok),
         Battery::Charging(p) => (Some(p), "%, charging", Tone::Ok),
         Battery::None => (None, "No battery", Tone::Idle),
         Battery::Unreadable => (None, "A battery whose charge cannot be read", Tone::Warn),
