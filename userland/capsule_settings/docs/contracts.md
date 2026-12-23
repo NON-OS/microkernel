@@ -55,7 +55,8 @@ capsule, which holds it.
 ## Privacy and persistence
 
 Settings holds no state of its own beyond the window. The values live in
-the policy store, which is RAM only: a change made here is gone at reboot,
-except the answers first-boot setup kept, which the policy capsule restores
-on a persistent install. Saved Wi-Fi networks are the exception: they are
-sealed under a TPM-derived key and kept through vfs.
+the policy store, which is RAM: on an amnesic boot a change made here is
+gone at reboot. On an install that keeps data the policy capsule keeps the
+fields `keep_of` names (`userland/policy_proto/src/settings_record/keep_of.rs`)
+and puts them back after the answers of first-boot setup. Saved Wi-Fi
+networks are sealed under a TPM-derived key and kept through vfs.

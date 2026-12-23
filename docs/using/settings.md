@@ -58,6 +58,8 @@ The policy store keeps its values in memory.
 
 - On an amnesic boot, the default, every change is gone at power off.
 - On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after the answers of setup. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
+- The values kept are the ones a panel lets you set: your name and the name of the computer, the model, the clock, the theme, high contrast, text size, animations, the wallpaper, the pointer, sound, notifications, the network choices, the lock and the scheduler switch. The keyboard layout and the apps setup turned off are kept too ([`userland/policy_proto/src/settings_record/keep_of.rs:34-72`](../../userland/policy_proto/src/settings_record/keep_of.rs#L34-L72 "keep_of")).
+- A record that is damaged, or that a later version wrote, is not read. The answers of setup and the defaults stand, and the next change writes a new one ([`userland/capsule_policy/src/restore/values.rs:28`](../../userland/capsule_policy/src/restore/values.rs#L28 "refused")).
 
 ## Where this comes from
 
@@ -98,7 +100,7 @@ The source behind the facts above, at the commit in the footer.
   - The fields Settings lists: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24 "ALL_FIELDS").
 - How long a change lasts
   - Written about a second after the last change: `QUIET_MS` in [`userland/capsule_policy/src/keep/tick.rs:30-32`](../../userland/capsule_policy/src/keep/tick.rs#L30-L32 "QUIET_MS").
-  - The kept fields and `/nonos/settings/values`: `KEPT` in [`userland/policy_proto/src/settings_record.rs:47-53`](../../userland/policy_proto/src/settings_record.rs#L47-L53 "VALUES_PATH").
+  - The kept fields and `/nonos/settings/values`: `KEPT` in [`userland/policy_proto/src/settings_record.rs:53-60`](../../userland/policy_proto/src/settings_record.rs#L53-L60 "VALUES_PATH").
 
 ## See also
 

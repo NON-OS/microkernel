@@ -17,14 +17,15 @@
 //! Putting back what Settings changed after setup (settings_record).
 
 use nonos_policy_proto::kept_values::kept_values;
-use nonos_policy_proto::settings_record::Value;
+use nonos_policy_proto::settings_record::{Refused, Value};
 
 use crate::push;
 use crate::store::{set_bool, set_i8, set_str, set_u64, set_u8};
 
 pub(super) fn apply(raw: &[u8]) {
-    let Some(values) = kept_values(raw) else {
-        return super::apply::say(b"[POLICY] kept settings refused: not one whole record\n");
+    let values = match kept_values(raw) {
+        Ok(values) => values,
+        Err(why) => return refused(why),
     };
     // Each value goes through the setter Settings' own change went through,
     // so one the store would refuse now is refused here too.
@@ -43,4 +44,11 @@ pub(super) fn apply(raw: &[u8]) {
         }
     }
     super::apply::say(b"[POLICY] restored what Settings kept on an earlier boot\n");
+}
+
+/// Nothing of the record is applied, and the boot goes on.
+fn refused(why: Refused) {
+    super::apply::say(b"[POLICY] kept settings refused: ");
+    super::apply::say(why.name().as_bytes());
+    super::apply::say(b"; the answers of setup and the defaults stand\n");
 }

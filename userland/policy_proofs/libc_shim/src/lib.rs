@@ -78,6 +78,19 @@ pub fn mk_service_lookup(name: *const u8, name_len: usize, port: *mut u32, pid: 
     0
 }
 
+thread_local! {
+    static UPTIME: core::cell::Cell<i64> = const { core::cell::Cell::new(0) };
+}
+
+/// Set the clock `mk_uptime_ms` reads, for this thread.
+pub fn set_uptime_ms(ms: i64) {
+    UPTIME.with(|u| u.set(ms));
+}
+
+pub fn mk_uptime_ms() -> i64 {
+    UPTIME.with(|u| u.get())
+}
+
 /// The pid of the service, which the wallpaper catalog opens its vfs stream as.
 pub fn mk_getpid() -> u32 {
     SERVICE_PID

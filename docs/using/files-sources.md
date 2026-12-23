@@ -30,7 +30,7 @@ The code behind each section, at the commit in the footer.
   - A live stick volume stays in memory: `is_live` in [`src/fs/blockfs_volume/plan_types.rs:57`](../../src/fs/blockfs_volume/plan_types.rs#L57 "is_live"), and `open_session_volume` in [`src/fs/blockfs_volume/open_machine.rs:58-59`](../../src/fs/blockfs_volume/open_machine.rs#L58-L59 "open_session_volume").
   - The answers of Setup handed to the installer: `stage` in [`userland/capsule_setup_wizard/src/keep/save.rs:52`](../../userland/capsule_setup_wizard/src/keep/save.rs#L52 "stage").
   - The answers of Setup kept: `record_of` in [`userland/capsule_setup_wizard/src/keep/save.rs:68`](../../userland/capsule_setup_wizard/src/keep/save.rs#L68 "record_of").
-  - The Settings values kept: `KEPT` in [`userland/policy_proto/src/settings_record.rs:53`](../../userland/policy_proto/src/settings_record.rs#L53 "KEPT").
+  - The Settings values kept: `KEPT` in [`userland/policy_proto/src/settings_record.rs:60`](../../userland/policy_proto/src/settings_record.rs#L60 "KEPT").
   - Packages kept only on a boot that keeps data: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:62`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L62 "may_persist").
   - Kept files written to the store as they are: `append` in [`userland/capsule_vfs/src/blk/store_write.rs:39-84`](../../userland/capsule_vfs/src/blk/store_write.rs#L39-L84 "append").
   - Linux packages held in memory until restart: `installed_line` in [`userland/market_proto/src/reason/line.rs:25-32`](../../userland/market_proto/src/reason/line.rs#L25-L32 "installed_line").
