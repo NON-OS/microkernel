@@ -150,4 +150,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "cache_names"
+path = "fuzz_targets/cache_names.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

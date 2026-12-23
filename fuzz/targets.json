@@ -850,6 +850,10 @@
       "target": "xattr_table"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "cache_names"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
