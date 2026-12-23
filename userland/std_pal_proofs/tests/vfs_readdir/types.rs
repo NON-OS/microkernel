@@ -13,6 +13,7 @@ pub enum StoreError {
     NotDir,
     Inval,
     NotPermitted,
+    NameTooLong,
 }
 
 pub type StoreResult<T> = Result<T, StoreError>;

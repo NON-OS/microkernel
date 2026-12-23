@@ -24,16 +24,17 @@ use super::super::caller_root::CallerRoot;
 use super::super::links::{at_or_below, Link, MAX_TARGET};
 use super::super::types::{Store, StoreError, StoreResult};
 use super::fold::parent_of;
+use super::moves::MAX_NAME;
 use super::place::may_stand;
 use super::{fold_within, hidden_trees, Stamp};
 
 impl Store {
     /// Make a link at `path` naming `target` for `owner`, whose caller has
     /// `root`. EACCES for the kernel acting for itself or a root it cannot
-    /// say; EPERM where the link may not stand or for a target that reads
-    /// out of the root; EINVAL for a bad target; EEXIST over any entry,
-    /// link or name below; ENOENT or ENOTDIR for a parent that is not a
-    /// directory.
+    /// say; ENAMETOOLONG for a name past 255 bytes; EPERM where the link
+    /// may not stand or for a target that reads out of the root; EINVAL for
+    /// a bad target; EEXIST over any entry, link or name below; ENOENT or
+    /// ENOTDIR for a parent that is not a directory.
     pub fn make_link(
         &mut self,
         path: &str,
@@ -59,6 +60,9 @@ impl Store {
             CallerRoot::Rooted(r) => Some(Stamp::new(r).ok_or(StoreError::AccessDenied)?),
             CallerRoot::Kernel | CallerRoot::Unknown => return Err(StoreError::AccessDenied),
         };
+        if path.len() > MAX_NAME {
+            return Err(StoreError::NameTooLong);
+        }
         if !may_stand(stamp.as_ref(), path, trees.clone()) {
             return Err(StoreError::NotPermitted);
         }

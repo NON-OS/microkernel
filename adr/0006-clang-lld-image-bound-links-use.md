@@ -89,16 +89,16 @@ costs at most 40 hops of at most 128 components each.
 
 A relative target is read from where its link stands, so a move changes
 where it leads: `R/a/b/l` naming `../../x` reads `R/x`, and moved to `R/l`
-it would read above `R`. A rename that moves a link, alone
-([`link_moves.rs:32`](../userland/capsule_vfs/src/store/fdtable/link_moves.rs#L32 "link_place"))
-or in a directory
-([`rename.rs:34`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L34 "link_place")),
-asks for each moved link with stamp `S` the rule of use for the caller,
+it would read above `R`. A rename that moves a link, alone or in a
+directory, asks before anything moves
+([`rename.rs:41`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L41 "links_may_move")),
+for each moved link with stamp `S`, the rule of use for the caller,
 `rooted_place(S, new)` and `fold_within(S, new parent, target)`, and for
-an unstamped one `link_place` and the maker, as today. Every moved link
-name, stamped or not, is at most 255 bytes: `move_names` builds the new names
-with no bound today
-([`rename.rs:105`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L105 "concat")).
+an unstamped one `link_place` and the maker, as before roots
+([`moves.rs:40`](../userland/capsule_vfs/src/store/fdtable/rooted/moves.rs#L40 "links_may_move")).
+Every moved link name, stamped or not, is at most 255 bytes, held there
+before `move_names` builds the new names
+([`moves.rs:49`](../userland/capsule_vfs/src/store/fdtable/rooted/moves.rs#L49 "MAX_NAME")).
 One failure refuses the whole rename and moves nothing: EACCES for the
 rule of use, EPERM for place or reading, ENAMETOOLONG for length. A copy
 that holds a link is refused as today

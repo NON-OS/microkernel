@@ -20,17 +20,15 @@
 
 use alloc::string::String;
 
-use super::links::{at_or_below, link_place};
+use super::links::at_or_below;
 use super::types::{Store, StoreError, StoreResult};
 
 impl Store {
-    /// The link at `old` takes `new`, over a file or link there, as rename(2).
+    /// The link at `old` takes `new`, over a file or link there, as rename(2);
+    /// `rename_among` has asked where it may stand.
     pub(super) fn rename_link(&mut self, old: &str, new: &str) -> StoreResult<()> {
         if old == new {
             return Ok(());
-        }
-        if !link_place(new) {
-            return Err(StoreError::NotPermitted);
         }
         if self.has_entries(new) || self.find(new).is_some_and(|i| self.files[i].is_dir) {
             return Err(StoreError::IsDir);

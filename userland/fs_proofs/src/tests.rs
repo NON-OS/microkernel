@@ -75,6 +75,8 @@ mod reap;
 mod recents_tests;
 #[path = "vfs_rooted_link_budget_tests.rs"]
 mod rooted_link_budget_tests;
+#[path = "vfs_rooted_link_move_tests.rs"]
+mod rooted_link_move_tests;
 #[path = "vfs_rooted_link_store_tests.rs"]
 mod rooted_link_store_tests;
 #[path = "vfs_rooted_link_sweep_tests.rs"]

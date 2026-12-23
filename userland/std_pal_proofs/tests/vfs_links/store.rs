@@ -41,6 +41,7 @@ pub enum StoreError {
     NotDir,
     Inval,
     NotPermitted,
+    NameTooLong,
 }
 
 mod types {
