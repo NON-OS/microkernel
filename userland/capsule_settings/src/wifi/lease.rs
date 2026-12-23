@@ -36,6 +36,8 @@ pub enum NetStatus {
     NoService,
     /// The service resolved but the lease-status call got no reply in time.
     NoReply,
+    /// No network card NØNOS can start: no address will ever come.
+    NoCard,
     Unbound {
         port: u32,
     },

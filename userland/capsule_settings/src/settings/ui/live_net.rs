@@ -20,6 +20,9 @@ use crate::wifi::{Lease, NetStatus};
 
 use super::valbuf::ValBuf;
 
+/// What a person is told when no address can ever come.
+pub const NO_CARD: &str = "No network card NØNOS can start on this computer";
+
 pub fn link_state(state: &State) -> (ValBuf, Tone) {
     let mut b = ValBuf::new();
     let tone = match state.wifi_diag.net {
@@ -29,6 +32,10 @@ pub fn link_state(state: &State) -> (ValBuf, Tone) {
         }
         NetStatus::Unbound { .. } => {
             b.push_str("No address");
+            Tone::Warn
+        }
+        NetStatus::NoCard => {
+            b.push_str(NO_CARD);
             Tone::Warn
         }
         NetStatus::NoReply => {
