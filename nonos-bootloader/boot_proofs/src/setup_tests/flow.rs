@@ -149,6 +149,11 @@ fn the_keys_typed_before_a_page_are_dropped_with_it() {
     assert!(f.came_up(), "the list");
     press(&mut f, &mut m, Key::Esc);
     assert!(f.came_up(), "back");
+    let run = include_str!("../../../src/setup/run.rs");
+    let looped = &run[run.find("let save = loop {").expect("the loop")..];
+    let came = looped.find("if flow.came_up() {").expect("asks");
+    let drops = looped.find("drop_typed(bs);").expect("drops");
+    assert!(came < drops && drops < looped.find("let key = poll(bs);").expect("then reads"));
 }
 
 #[test]

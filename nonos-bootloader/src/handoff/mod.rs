@@ -23,6 +23,7 @@ mod timing;
 pub mod types;
 
 pub use bootinfo::{build_bootinfo, BootInfoParams, BootModeFlags, ZeroStateBootInfo};
+pub use config::get_acpi_rsdp;
 pub use exit::exit_and_jump;
 #[cfg(target_arch = "x86_64")]
 pub use jump::jump_to_kernel;

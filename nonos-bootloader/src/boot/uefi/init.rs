@@ -38,6 +38,7 @@ pub fn run_uefi_init(st: &mut SystemTable<Boot>) -> UefiInitResult {
     let _config = load_bootloader_config(st);
     let _quirks = detect_firmware_quirks(st);
     log_info("firmware", "detected firmware quirks");
+    crate::setup::early(st);
     crate::bootmenu::plan(st);
     crate::display::boot::ledger::calibrate(|us| {
         st.boot_services().stall(us);

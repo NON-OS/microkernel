@@ -25,6 +25,7 @@ mod record;
 mod saved;
 mod seal;
 mod table;
+mod time;
 
 use crate::display::text::Text;
 use crate::handoff::types::setup::DEFAULTS;

@@ -32,7 +32,7 @@ pub fn late_choice(
     }
     set_quiet(false);
     let action = bootmenu::run(st, security);
-    let mode = resolve_action(st, action).ok()?;
+    let mode = nonos_boot::setup::harden(resolve_action(st, action).ok()?);
     enforce_policy(security, st, gop, mode);
     init_boot_screen();
     Some((mode, BootIntent::of(action)))

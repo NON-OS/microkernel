@@ -28,4 +28,4 @@ mod watch;
 
 pub use run::{default_action, run};
 pub use start_rule::{start_for, Start};
-pub use watch::{asked, plan, started_quiet, watch};
+pub use watch::{asked, menu_left, plan, started_quiet, watch};

@@ -48,8 +48,9 @@ fn printable(ch: u16) -> Nav {
     match char::from_u32(ch as u32) {
         Some('\r') | Some('\n') => Nav::Enter,
         Some('\t') => Nav::Detail,
-        Some('w') | Some('W') | Some('k') | Some('K') => Nav::Up,
-        Some('s') | Some('S') | Some('j') | Some('J') => Nav::Down,
+        Some('w') | Some('W') => Nav::Up,
+        Some('s') | Some('S') => Nav::Down,
+        Some('k') | Some('K') => Nav::Setup,
         Some(d @ '1'..='9') => Nav::Jump(d as usize - '1' as usize),
         Some('t') | Some('T') => Nav::Look(look::LARGE),
         Some('c') | Some('C') => Nav::Look(look::CONTRAST),

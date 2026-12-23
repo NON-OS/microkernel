@@ -19,10 +19,11 @@
 //! loader found; it decides nothing.
 
 mod beat;
-mod clock;
+pub mod clock;
 pub mod live;
 mod mirror;
 mod model;
+mod passed;
 mod state;
 mod view;
 

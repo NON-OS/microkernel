@@ -20,6 +20,7 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
+use super::passed::Passed;
 use crate::arch::cpu::cycles;
 
 static START: AtomicU64 = AtomicU64::new(0);
@@ -52,4 +53,22 @@ pub fn since(from: u64) -> Option<u32> {
 /// Milliseconds since the clock started.
 pub fn elapsed() -> Option<u32> {
     since(START.load(Ordering::Relaxed))
+}
+
+/// The time a loop takes, for what it counts down.
+pub struct Watch {
+    from: u64,
+    passed: Passed,
+}
+
+impl Watch {
+    pub fn start() -> Self {
+        Self { from: mark(), passed: Passed::default() }
+    }
+
+    /// Milliseconds since the last call, or since the start. `waited`: those
+    /// the caller stalled meanwhile.
+    pub fn more(&mut self, waited: u32) -> u32 {
+        self.passed.more(since(self.from), waited)
+    }
 }
