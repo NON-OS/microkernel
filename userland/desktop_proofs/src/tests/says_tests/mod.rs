@@ -19,5 +19,6 @@
 //! percent, no battery is "No battery", and an unreadable one says so.
 
 mod apps;
+mod bar_words;
 mod battery;
 mod launches;

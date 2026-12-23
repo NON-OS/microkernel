@@ -19,6 +19,7 @@ mod drain;
 mod on_tick;
 mod refresh_clock;
 mod run;
+mod say_status;
 pub(crate) mod tick;
 mod timed;
 
