@@ -187,5 +187,173 @@
   "old": "    if diff:\n        return Result(FAILED, diff)",
   "new": "    if diff:\n        return Result(PASSED, diff)",
   "suite": "nonos_release_tests.test_procedure_rebuilt"
+ },
+ {
+  "name": "title-unchecked",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    if first.strip() not in (f\"# N\u00d8NOS {version}\", f\"# NONOS {version}\"):",
+  "new": "    if False:",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "unknown-section-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "        if h not in SECTIONS:",
+  "new": "        if False:",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "twice-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    if len(set(known)) != len(known):\n        out.append(\"a section comes twice\")\n    elif",
+  "new": "    if False:\n        pass\n    elif",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "order-unchecked",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    elif known != sorted(known, key=SECTIONS.index):",
+  "new": "    elif False:",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "empty-section-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "x == h and n > 0",
+  "new": "x == h",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "fence-read",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "        if fenced:\n            continue\n",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "missing-link-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": " or not exists(target):",
+  "new": ":",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "parent-link-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": " or \"..\" in target.split(\"/\")",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "absolute-link-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": " or target.startswith(\"/\")",
+  "new": "",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "anchor-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "        out.append(target.split(\"#\", 1)[0])",
+  "new": "        out.append(target)",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "web-link-read",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "        if re.match(r\"[a-z][a-z0-9+.-]*:\", target) or target.startswith(\"#\"):",
+  "new": "        if target.startswith(\"#\"):",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "no-changelog-passes",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "return Result(BLOCKED, [f\"no {name(version)}",
+  "new": "return Result(PASSED, [f\"no {name(version)}",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "any-version",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    if not VERSION.match(version):",
+  "new": "    if False:",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "faults-pass",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "        return Result(FAILED, [f\"{name(version)}: {l}\" for l in found[:5]])",
+  "new": "        return Result(PASSED, [])",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "title-breaks-link",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "(?:\\s+(?:\\\"[^\\\"]*\\\"|'[^']*'|\\([^)]*\\)))?\\s*\\)\")",
+  "new": "\\)\")",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "definitions-unread",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": " + [t for _, t in DEFINITION.findall(body)] + HTML",
+  "new": " + HTML",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "references-unheld",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    for r in undefined(text):\n",
+  "new": "    for r in []:\n",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "html-links-unread",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": " + HTML.findall(body):",
+  "new": ":",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "unread-links-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    for u in unread(text):\n",
+  "new": "    for u in []:\n",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "collapsed-unread",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    used = [ref if ref.strip() else shown for shown, ref in REFERENCE.findall(body)]",
+  "new": "    used = [ref for shown, ref in REFERENCE.findall(body) if ref.strip()]",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "labels-case-kept",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    return \" \".join(text.lower().split())",
+  "new": "    return text",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "code-spans-read",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    return CODE.sub(lambda m: \" \" * len(m.group(0)), \"\\n\".join(kept))",
+  "new": "    return \"\\n\".join(kept)",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "fences-in-links-read",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "    out, body = [], prose(text)",
+  "new": "    out, body = [], text",
+  "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "indented-fence-read",
+  "file": "nonos-ci/release_procedure/checks_changelog.py",
+  "old": "FENCE = re.compile(r\"^ {0,3}(```|~~~)\")",
+  "new": "FENCE = re.compile(r\"^(```|~~~)\")",
+  "suite": "nonos_release_tests.test_procedure_changelog"
  }
 ]

@@ -21,6 +21,7 @@ the sealed image come after the seal. Each step names the rows it serves, so
 every row of the cut has a step that checks it or a hand that does it."""
 
 from . import checks_bench as bench
+from . import checks_changelog as changelog
 from . import checks_image as image
 from . import checks_rebuilt as rebuilt
 from . import checks_rows as rows
@@ -41,6 +42,7 @@ STEPS = (
     Step("advisories", "REL-2", CHECK, "every advisory holds against git", rows.advisories),
     Step("preflight", "REL-9", CHECK, "no capsule awaiting the release seal", rows.preflight),
     Step("notes", "REL-3", CHECK, "every commit since the last release has an area", rows.notes),
+    Step("changelog", "REL-3", CHECK, "the plain-English changelog of the version", changelog.changelog),
     Step("gate", "REL-8", BENCH, "the full gate at this commit", bench.gate, hands.GATE),
     Step("soak", "REL-7", BENCH, "24 hours under load", hand=hands.SOAK),
     Step("cut", "REL-3", OWNER, "the tag on a green commit", hand=hands.CUT),

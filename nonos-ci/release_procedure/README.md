@@ -18,15 +18,17 @@ python3 nonos-ci/release_procedure.py --image <sealed nonos.img> --live --from f
 ## How it works
 
 The steps and the rows each serves are one table,
-[`plan.py:30`](plan.py#L30 "STEPS"): the tree at origin/main, the
+[`plan.py:32`](plan.py#L32 "STEPS"): the tree at origin/main, the
 version (owner), S3, S4, S1, S2 (bench), the release table, the holes
 ledger (SEC-6), the fuzz triage (SEC-4), the advisories (REL-2), the
-seal drift (REL-9), the changelog (REL-3), the full gate and the soak
-(bench), the cut and the seal (owner), the floor approval and the sums
-of the image (REL-5), the bill of materials of the image (SC-3, from the
-artifact tree given with `--artifacts`), the same tree rebuilt by a
-second machine (SC-4, its `nonos-build.json` given with `--rebuilt`),
-the recorded run (bench), the published assets (REL-5, read back with
+seal drift (REL-9), the notes and the plain-English changelog of the
+version in `VERSION` (REL-3), the full gate and the soak (bench), the
+cut and the seal (owner), the floor approval and the sums of the image
+(REL-5), the bill of materials of the image (SC-3, from the artifact
+tree given with `--artifacts`), the same tree rebuilt by a second
+machine (SC-4, its `nonos-build.json` given with `--rebuilt` and the
+machine named with `--rebuilder`), the
+recorded run (bench), the published assets (REL-5, read back with
 `--assets`), the bundle of the table (REL-4) and the publish (owner).
 
 Each step ends in one verdict ([`walk.py:33`](walk.py#L33 "verdict")):
@@ -36,14 +38,14 @@ never does. A dry run goes through every step and exits 1 only on a failed
 check; a live run stops at the first failed, blocked, owner or bench step
 ([`walk.py:45`](walk.py#L45 "walk")) and goes on with `--from`. A live run
 refuses `--dev-image` and `--skip`
-([`options.py:50`](options.py#L50 "parse")).
+([`options.py:53`](options.py#L53 "parse")).
 
 A row of the table passes only by the word passed on every page that names
 it ([`table.py:53`](table.py#L53 "passed")). A finding of the ledger is high
 when its severity starts with high or critical, and open until it is fixed
 in this tree ([`holes.py:40`](holes.py#L40 "open_high")). On a development
 image the floor check has to refuse
-([`checks_image.py:33`](checks_image.py#L33 "floor")).
+([`checks_image.py:36`](checks_image.py#L36 "floor")).
 
 Every command writes its whole output to a log in the run directory,
 `target/release-procedure/<commit>/` unless `--out` names another, beside

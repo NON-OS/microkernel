@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Each rule of the SC-3 and SC-4 steps (procedure_mutants.json), broken in
-a copy of the procedure, must fail the suite the mutant names; the unmutated
-copy must pass each suite, and a mutant that no longer applies exactly once
-fails too, so none rots into testing nothing."""
+"""Each rule of the SC-3, SC-4 and REL-3 steps (procedure_mutants.json),
+broken in a copy of the procedure, must fail the suite the mutant names; the
+unmutated copy must pass each suite, and a mutant that no longer applies
+exactly once fails too, so none rots into testing nothing."""
 
 import json
 import shutil
@@ -34,7 +34,8 @@ PROCEDURE = ROOT / "nonos-ci" / "release_procedure"
 COPY = tuple(f"nonos-ci/release_procedure/{p.name}" for p in sorted(PROCEDURE.glob("*.py"))) + (
     "tools/nonos_sbom/__init__.py", "tools/nonos_sbom/image.py", "tools/nonos_sbom/test_image.py",
     "tools/nonos_release_tests/__init__.py", "tools/nonos_release_tests/test_procedure_sbom.py",
-    "tools/nonos_release_tests/test_procedure_rebuilt.py")
+    "tools/nonos_release_tests/test_procedure_rebuilt.py", "tools/nonos_release_tests/test_procedure_changelog.py",
+    "CHANGELOG-0.9.3.md", "CHANGELOG-0.9.4.md")
 
 
 SUITES = sorted({m["suite"] for m in MUTANTS})
@@ -56,6 +57,8 @@ class Mutants(unittest.TestCase):
             for rel in COPY:
                 (tree / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / rel, tree / rel)
+            # The changelogs link into docs/, read and never mutated.
+            (tree / "docs").symlink_to(ROOT / "docs", target_is_directory=True)
             for name in SUITES:
                 self.assertEqual(suite(tree, name), 0, f"the unmutated copy fails {name}")
             stale, survivors = [], []
