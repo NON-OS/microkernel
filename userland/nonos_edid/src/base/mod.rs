@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The readers of the 128-byte base block: its identity, size, timings of
+//! every kind, and the 18-byte descriptors.
+
 pub mod cvt3;
 pub mod descriptor;
 pub mod dtd;

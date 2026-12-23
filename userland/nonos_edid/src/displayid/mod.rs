@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The readers of a DisplayID extension block: its sections and the timing
+//! and range data blocks they carry.
+
 pub mod dmt_id;
 pub mod params;
 pub mod range;

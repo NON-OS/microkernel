@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The detailed timing descriptor, as the base block, a CTA-861 extension
+//! and a DisplayID type VII descriptor share it.
+
 /// One detailed timing: E-EDID 1.4 section 3.10.2 (Table 3.21), a CTA-861
 /// extension's own descriptors in the same layout, or a DisplayID 2.0
 /// type VII descriptor. Blanking includes the porches and sync; a field's
