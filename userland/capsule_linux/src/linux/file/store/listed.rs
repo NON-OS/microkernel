@@ -51,7 +51,10 @@ pub fn ask<T>(at: &Key, ask: fn(u32, &[u8]) -> Result<T, Fail>) -> Result<T, Fai
 pub fn below(at: &Key) -> Result<Vec<String>, Fail> {
     match holds(at) {
         Some(false) => Ok(Vec::new()),
-        _ => vfs::list_paths(mk_getpid(), at.as_bytes()),
+        _ => vfs::list_paths_why(mk_getpid(), at.as_bytes()).map_err(|e| match e {
+            vfs::ListFail::Status(status) => super::list_fail::reason(status),
+            vfs::ListFail::Local(why) => why,
+        }),
     }
 }
 

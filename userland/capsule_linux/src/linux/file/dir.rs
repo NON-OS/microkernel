@@ -33,8 +33,9 @@ use super::{cache, desc, resolve, slot, store, synth};
 
 pub fn open(guest: &mut Guest, path: Vec<u8>) -> u64 {
     let at = resolve::key(&path);
-    let Ok(keys) = store::list(&at) else {
-        return errno::fail(errno::EACCES);
+    let keys = match store::list(&at) {
+        Ok(keys) => keys,
+        Err(why) => return errno::fail(store::dir_errno(why)),
     };
     /*
      * Cut against the store key, not against the path the guest named.

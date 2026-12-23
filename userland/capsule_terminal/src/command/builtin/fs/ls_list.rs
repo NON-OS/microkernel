@@ -22,6 +22,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
 
+use super::ls_missing::missing_line;
 use super::pid;
 use crate::command::output::Output;
 use crate::term::state::State;
@@ -31,7 +32,13 @@ pub fn children(state: &mut State, base: &[u8]) -> Option<Vec<Vec<u8>>> {
     let paths = match vfs::list_paths(owner, base) {
         Ok(p) => p,
         Err(e) => {
-            Output::new(&mut state.scrollback).writeln(e.as_bytes());
+            // vfs refuses a listing under /toolchains with its errno, which
+            // this client folds into one string: the stat says which.
+            let path = base.strip_suffix(b"/").filter(|p| !p.is_empty()).unwrap_or(base);
+            let line = missing_line(base, vfs::lookup(owner, path));
+            let line = line.unwrap_or_else(|| e.as_bytes().to_vec());
+            Output::new(&mut state.scrollback).writeln(&line);
+            state.last_status = 2;
             return None;
         }
     };

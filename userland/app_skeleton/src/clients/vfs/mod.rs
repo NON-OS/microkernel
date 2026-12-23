@@ -53,7 +53,7 @@ pub use deadline::{set_deadline_ms, TIMEOUT};
 pub use dirstat::dirstat;
 pub use journal_list::journal_list;
 pub use journal_touch::journal_touch;
-pub use list_paths::list_paths;
+pub use list_paths::{list_paths, list_paths_why, ListFail};
 pub use mkdir::{mkdir, mkdir_one};
 pub use persist::persist;
 pub use read_file::{read_file, read_file_within};
