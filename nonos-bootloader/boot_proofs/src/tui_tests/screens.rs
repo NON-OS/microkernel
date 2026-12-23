@@ -22,7 +22,7 @@ use crate::tui::model::*;
 use crate::tui::nxa::{decode, Art};
 use crate::tui::scene::{paint, Cover, Shade};
 use crate::tui::screen::{load, menu, setup, Key, Look, Sheet};
-use crate::tui::setup::{Cursor, Row, Source};
+use crate::tui::setup::{Cursor, Kind, Row, Source};
 use std::sync::OnceLock;
 
 const SIZES: [(i32, i32); 9] = [
@@ -199,7 +199,8 @@ fn refused_on(
     })
 }
 
-struct Sample;
+/// Kernel setup, with this in place of what was proven.
+struct Sample(bool);
 
 const SECTIONS: [&[u8]; 8] = [
     b"Security",
@@ -218,6 +219,7 @@ const ROWS: [Row<'static>; 5] = [
         value: b"Standard",
         help: b"N\xD8NOS starts when the kernel is signed, attested and current.",
         lock: None,
+        kind: Kind::Option,
         changed: false,
     },
     Row {
@@ -225,6 +227,7 @@ const ROWS: [Row<'static>; 5] = [
         value: b"On",
         help: b"",
         lock: Some(b"This machine has an IOMMU"),
+        kind: Kind::Option,
         changed: false,
     },
     Row {
@@ -232,6 +235,7 @@ const ROWS: [Row<'static>; 5] = [
         value: b"On",
         help: b"",
         lock: Some(b"Fixed by the seal"),
+        kind: Kind::Option,
         changed: false,
     },
     Row {
@@ -239,6 +243,7 @@ const ROWS: [Row<'static>; 5] = [
         value: b"9",
         help: b"",
         lock: Some(b"Raised only by a release"),
+        kind: Kind::Option,
         changed: false,
     },
     Row {
@@ -246,6 +251,43 @@ const ROWS: [Row<'static>; 5] = [
         value: b"Ed25519, ML-DSA-65",
         help: b"",
         lock: Some(b"Built into the loader"),
+        kind: Kind::Option,
+        changed: false,
+    },
+];
+
+/// The section that is only read.
+const PROOFS: [Row<'static>; 4] = [
+    Row {
+        name: b"Kernel signature",
+        value: b"Valid",
+        help: b"",
+        lock: Some(b"Checked on this boot"),
+        kind: Kind::Checked(true),
+        changed: false,
+    },
+    Row {
+        name: b"Kernel proof",
+        value: b"Valid",
+        help: b"",
+        lock: Some(b"Checked on this boot"),
+        kind: Kind::Checked(true),
+        changed: false,
+    },
+    Row {
+        name: b"Proven under root",
+        value: b"8743fbf5c005d25b",
+        help: b"",
+        lock: Some(b"Checked on this boot"),
+        kind: Kind::Checked(true),
+        changed: false,
+    },
+    Row {
+        name: b"Saved settings",
+        value: b"Sealed to this machine",
+        help: b"",
+        lock: Some(b"Read on this boot"),
+        kind: Kind::Read,
         changed: false,
     },
 ];
@@ -260,11 +302,19 @@ impl Source for Sample {
         SECTIONS[s]
     }
     fn rows(&self, s: usize) -> usize {
-        ROWS.len() - s / READ
+        if s == READ {
+            PROOFS.len()
+        } else {
+            ROWS.len()
+        }
     }
     /// The last section holds only what is read, and never changes.
     fn row(&self, s: usize, r: usize) -> Row<'_> {
-        ROWS[r + s / READ]
+        let row = if s == READ { PROOFS[r] } else { ROWS[r] };
+        match row.kind {
+            Kind::Checked(_) => Row { kind: Kind::Checked(self.0), ..row },
+            _ => row,
+        }
     }
     fn step(&mut self, _: usize, _: usize, _: bool) -> bool {
         false
@@ -284,6 +334,15 @@ fn setup_shot(
     (section, row): (usize, usize),
     ask: Option<setup::Ask<'_>>,
 ) -> Shot {
+    setup_of(&Sample(true), size, (section, row), ask)
+}
+
+fn setup_of(
+    src: &Sample,
+    size: (i32, i32),
+    (section, row): (usize, usize),
+    ask: Option<setup::Ask<'_>>,
+) -> Shot {
     let s = sheet(size);
     let v = setup::View {
         at: Cursor { section, row },
@@ -292,7 +351,7 @@ fn setup_shot(
         note: b"Saved on this machine only",
         seconds: b"",
     };
-    shoot(&s, Some(art(2)), setup::cover(&s), &setup::SHADES, |c| setup::draw(c, &s, &Sample, &v))
+    shoot(&s, Some(art(2)), setup::cover(&s), &setup::SHADES, |c| setup::draw(c, &s, src, &v))
 }
 
 /// Every shot by name, at one size.
@@ -605,8 +664,42 @@ fn a_section_with_nothing_to_choose_marks_no_row() {
     let bar = |s: &Shot| s.texts.iter().filter(|t| t.paint.rgb == 0xFF05_0608).count();
     assert_eq!(bar(&plain), 0, "a row looks as if it could be changed");
     assert!(bar(&setup_shot((1920, 1080), (0, 1), None)) > 0, "the cursor is lost");
-    assert!(!Cursor { section: READ, row: 0 }.can_change(&Sample));
-    assert!(Cursor { section: 0, row: 1 }.can_change(&Sample));
+    assert!(!Cursor { section: READ, row: 0 }.can_change(&Sample(true)));
+    assert!(Cursor { section: 0, row: 1 }.can_change(&Sample(true)));
+}
+
+/// The line at the foot goes when there is no room, so what a save comes to
+/// has to fit beside every key.
+#[test]
+fn what_a_save_comes_to_is_never_left_out() {
+    use crate::setup::saved::Keeping;
+    let at = Cursor { section: 0, row: 0 };
+    for size in SIZES {
+        let s = sheet(size);
+        for keeping in [Keeping::Sealed, Keeping::Unsealed, Keeping::ThisStart] {
+            let note = keeping.note();
+            let v = setup::View { at, ask: None, keys: &SETUP_KEYS, note, seconds: b"" };
+            let shot =
+                shoot(&s, None, setup::cover(&s), &[], |c| setup::draw(c, &s, &Sample(true), &v));
+            assert!(shot.texts.iter().any(|t| t.text == note), "{size:?} {keeping:?}");
+        }
+    }
+}
+
+/// What was proven stands in whole white with the mark of the checks, and
+/// what did not hold never carries it.
+#[test]
+fn a_proof_is_white_and_marked_as_on_the_checks() {
+    let [held, not] = [true, false].map(|p| setup_of(&Sample(p), (1920, 1080), (READ, 0), None));
+    let paint = |s: &Shot, name: &[u8]| s.texts.iter().find(|t| t.text == name).unwrap().paint;
+    for r in PROOFS {
+        assert_eq!((paint(&held, r.name).a, paint(&held, r.value).a), (255, 255), "{:?}", r.name);
+    }
+    let options = setup_shot((1920, 1080), (0, 0), None);
+    assert!(paint(&options, b"Release keys").a < 255, "an option out of reach is dimmed");
+    let count = |s: &Shot, rgb: u32| s.px.iter().filter(|p| **p == rgb).count();
+    assert_eq!(count(&held, CYAN) - count(&not, CYAN), 3 * 14 * 14);
+    assert_eq!((count(&held, AMBER), count(&not, AMBER)), (0, 3 * 14 * 2));
 }
 
 #[test]

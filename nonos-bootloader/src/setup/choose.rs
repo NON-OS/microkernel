@@ -208,6 +208,7 @@ fn facts(
         Loaded::Refused { why, .. } => word(why.words()),
     };
     Facts::empty()
+        .checked(crypto.signature_valid, crypto.kernel_attested())
         .with(Fact::SelfAttestation, word(b"On"))
         .with(Fact::RollbackFloor, floor(st))
         .with(Fact::ReleaseKeys, pick(sec.key_count > 0, b"Ed25519, ML-DSA-65", b"None"))

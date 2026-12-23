@@ -19,21 +19,44 @@
 
 use super::table::{Fact, FACTS};
 use crate::display::text::Text;
+use crate::display::tui::setup::Kind;
 
-pub struct Facts(pub [Text; FACTS]);
+pub struct Facts {
+    words: [Text; FACTS],
+    /// Whether the kernel signature and the kernel proof held.
+    signed: bool,
+    proven: bool,
+}
 
 impl Facts {
     pub fn empty() -> Self {
-        Self([Text::new(); FACTS])
+        Self { words: [Text::new(); FACTS], signed: false, proven: false }
     }
 
     pub fn with(mut self, f: Fact, words: Text) -> Self {
-        self.0[f as usize] = words;
+        self.words[f as usize] = words;
         self
     }
 
     pub fn word(&self, f: Fact) -> &[u8] {
-        self.0[f as usize].as_bytes()
+        self.words[f as usize].as_bytes()
+    }
+
+    /// What the loader found of the kernel's signature and its proof.
+    pub fn checked(mut self, signed: bool, proven: bool) -> Self {
+        (self.signed, self.proven) = (signed, proven);
+        self
+    }
+
+    /// How the line of `f` stands. The kernel was proven under its root when
+    /// its proof held.
+    pub fn kind(&self, f: Fact) -> Kind {
+        match f {
+            Fact::Signature => Kind::Checked(self.signed),
+            Fact::KernelProof | Fact::KernelRoot => Kind::Checked(self.proven),
+            Fact::SavedSettings => Kind::Read,
+            _ => Kind::Option,
+        }
     }
 }
 

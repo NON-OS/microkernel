@@ -20,6 +20,17 @@
 //! in through `Source`; this side only moves a cursor and asks the source
 //! to step a value, and never asks for a locked row.
 
+/// What kind of line a row is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    /// Something to choose, or fixed with its reason.
+    Option,
+    /// What this boot read, with nothing to choose.
+    Read,
+    /// What this boot checked, and whether it held.
+    Checked(bool),
+}
+
 /// One option as a screen shows it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Row<'a> {
@@ -30,6 +41,7 @@ pub struct Row<'a> {
     /// Why the row cannot change here (fixed by the seal, release only,
     /// forced by the hardware); None when it can.
     pub lock: Option<&'a [u8]>,
+    pub kind: Kind,
     /// The value differs from the one kept for this machine.
     pub changed: bool,
 }
