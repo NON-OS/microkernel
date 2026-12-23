@@ -39,6 +39,18 @@ pub(in crate::air) fn over_domain(
     // z * g^k once per window row, not once per point.
     let zks: Vec<Fp2> = (0..d.window).map(|k| z * Fp2::from_base(d.g.pow(k as u64))).collect();
     let e = deep_coeffs[d.width * d.window];
+    // Sum_col a_kc (f_c(x) - v_kc) / (x - z g^k) is (Sum_col a_kc f_c(x) - C_k) /
+    // (x - z g^k) with C_k = Sum_col a_kc v_kc, the same field element: the inner
+    // sum scales base-field values, and C_k is taken once.
+    let claimed: Vec<Fp2> = (0..zks.len())
+        .map(|k| {
+            let at = k * d.width..(k + 1) * d.width;
+            deep_coeffs[at.clone()]
+                .iter()
+                .zip(&ood_frame[at])
+                .fold(Fp2::ZERO, |s, (a, v)| s + *a * *v)
+        })
+        .collect();
 
     let mut deep_d = alloc::vec![Fp2::ZERO; d.n];
     for c in 0..d.blowup {
@@ -67,14 +79,11 @@ pub(in crate::air) fn over_domain(
                 let j = c + d.blowup * i;
                 let base = (i - lo) * stride;
                 let mut acc = Fp2::ZERO;
-                for k in 0..zks.len() {
-                    let inv_x_zk = invs[base + k];
-                    for (col, column) in cols.iter().enumerate() {
-                        let claimed = ood_frame[k * d.width + col];
-                        acc = acc
-                            + deep_coeffs[k * d.width + col]
-                                * ((Fp2::from_base(column[i]) - claimed) * inv_x_zk);
-                    }
+                for (k, c_k) in claimed.iter().enumerate() {
+                    let a = &deep_coeffs[k * d.width..(k + 1) * d.width];
+                    let f =
+                        a.iter().zip(&cols).fold(Fp2::ZERO, |s, (a, col)| s + a.mul_base(col[i]));
+                    acc = acc + (f - *c_k) * invs[base + k];
                 }
                 acc = acc + e * ((comp_d[j] - comp_z) * invs[base + zks.len()]);
                 out.push(acc);

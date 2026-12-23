@@ -22,11 +22,15 @@
 //! are public (a FRI proof reveals its openings), and every root is pinned at
 //! its checkpoint.
 
-use super::super::field::{Felt, Fp, Fp2};
+use super::super::field::{Felt, Fp};
 use super::poseidon::{Poseidon, RATE, WIDTH};
 use super::shared_root;
-use super::spec::{Air, AirExt};
+use super::spec::Air;
 use alloc::vec::Vec;
+
+// The AirExt impl, with the base-field composition it allows.
+#[path = "multi_membership_ext.rs"]
+mod ext;
 
 /// One opening: a public leaf digest, its committed root, and the sibling path.
 #[derive(Clone)]
@@ -278,12 +282,6 @@ impl MultiMembership {
             out.extend(shared_root::constraints(window, periodic));
         }
         out
-    }
-}
-
-impl AirExt for MultiMembership {
-    fn transition_ext(&self, window: &[Fp2], periodic: &[Fp2]) -> Vec<Fp2> {
-        self.transition_impl(window, periodic)
     }
 }
 
