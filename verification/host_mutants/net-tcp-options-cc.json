@@ -1,0 +1,138 @@
+[
+ {
+  "name": "net-tcp-opt-mss-len",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "if kind == MSS && body.len() == 2 {",
+  "new": "if kind == MSS && body.len() >= 2 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-mss-order",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "mss = Some(u16::from_be_bytes([body[0], body[1]]));",
+  "new": "mss = Some(u16::from_le_bytes([body[0], body[1]]));",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-ws-len",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "if kind == WSCALE && body.len() == 1 {",
+  "new": "if kind == WSCALE && !body.is_empty() {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-ws-uncapped",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "shift = Some(body[0].min(WSCALE_MAX));",
+  "new": "shift = Some(body[0]);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-end-ignored",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "            END => break,\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-nop-stops",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "            NOP => at += 1,",
+  "new": "            NOP => break,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-opt-short-len",
+  "file": "userland/capsule_net_tcp/src/tcp/options.rs",
+  "old": "                if len < 2 {\n                    break;",
+  "new": "                if len < 1 {\n                    break;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-slow-past",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "if self.cwnd < self.ssthresh {",
+  "new": "if self.cwnd <= self.ssthresh {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-ca-fast",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "self.cwnd.saturating_add((mss * mss / self.cwnd.max(1)).max(1))",
+  "new": "self.cwnd.saturating_add(mss)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-ca-floor",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "(mss * mss / self.cwnd.max(1)).max(1)",
+  "new": "mss * mss / self.cwnd.max(1)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-ack-dups-kept",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "    pub fn on_new_ack(&mut self) {\n        self.dupacks = 0;",
+  "new": "    pub fn on_new_ack(&mut self) {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-rto-cwnd",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "        self.cwnd = mss;\n        self.dupacks = 0;",
+  "new": "        self.cwnd = 2 * mss;\n        self.dupacks = 0;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-rto-dups-kept",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "        self.cwnd = mss;\n        self.dupacks = 0;",
+  "new": "        self.cwnd = mss;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-fr-inflate",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "self.cwnd = self.ssthresh.saturating_add(3 * mss);",
+  "new": "self.cwnd = self.ssthresh;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-fr-thresh",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "if self.dupacks == crate::tcp::DUP_ACK_THRESH {",
+  "new": "if self.dupacks == crate::tcp::DUP_ACK_THRESH + 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-dup-no-grow",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "                self.cwnd = self.cwnd.saturating_add(MSS as u32);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-cc-dup-grow-early",
+  "file": "userland/capsule_net_tcp/src/tcp/cc.rs",
+  "old": "            if self.dupacks > crate::tcp::DUP_ACK_THRESH {",
+  "new": "            if self.dupacks >= 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
