@@ -63,3 +63,6 @@ fn writes_what_it_reads() {
     assert_eq!(out, "\"quote \\\" back \\\\ line\\nnul \\u0001 tab\\té\"");
     assert_eq!(parse(&out).unwrap().str(), Some(text));
 }
+
+#[path = "edge_tests.rs"]
+mod edges;
