@@ -18,17 +18,25 @@ throwaway keys of that image, and the kernel names it only with
 `nonos-dev-attest` and `nonos-capsule-go-std` (`tools/nix/config.nix`
 refuses the feature outside a development image).
 
-An image carries one batch: batch K of
-`userland/nonos_go/std/batches.txt`, by `[store] go_std = K` in
-`nonos.toml` for the Nix build and `GO_STD_BATCH=K` for make (default 1).
-The runner writes the directory of a package under `/tmp/go-std`, enters
-it and runs the tests of the package as `go test -short -v` would, the
-output of the tests into `/tmp/go-std.out`. The records go to the
+`[store] go_std` in `nonos.toml` names the batches of
+`userland/nonos_go/std/batches.txt` an image carries: `go_std = 3` (or
+`"3"`) one, `go_std = "5-10"` a range, `go_std = [5, 6, 7]` a list
+(`tools/nonos_go_std/spec.py:41`; make takes one, `GO_STD_BATCH=K`,
+default 1). The first batch is the tool `go-std`; each further batch K is
+the store capsule `go-std-K`, a variant of go-std with its certificate,
+capabilities and one endpoint pair (`tools/nonos_seal/go_std.py:54`),
+started with `install go-std-K resume`. One go-std program runs at a
+time. More than one batch is for a development image with
+`nonos-capsule-go-std` alone; a batch outside `batches.txt`, a batch
+named twice or an empty list stops the build with its reason. The runner
+of batch K writes the directory of a package under `/tmp/go-std-K`,
+enters it and runs the tests of the package as `go test -short -v`
+would, the output of the tests into `/tmp/go-std-K.out`. The records go to the
 Terminal: `RUN N PACKAGE`, then `PASS PACKAGE (P passed, S skipped)` or
 `FAIL PACKAGE (exit E, ..., failed: NAMES)`, a `CRASH PACKAGE` for a
 package that ended the process or was stopped, `BATCH` where a batch of
 about 240 s stops, and a final `SUMMARY total ... pass ... fail ... crash
-... timeout 0 skip ...`. Batch 1 also prints, on its first round, a `SKIP
+... timeout 0 skip ... (batch K)`. Batch 1 also prints, on its first round, a `SKIP
 PACKAGE: REASON` for each package left out
 (`userland/nonos_go/std/skips.txt`).
 
@@ -75,9 +83,12 @@ graphics or key authority.
 - On the build machine: `userland/nonos_go/std/check.sh` holds the runner
   to its fixture and `userland/nonos_go/std/host.sh` writes the Linux
   reference, `userland/nonos_go/test/go-std.expected`.
-- On NONOS, one boot per batch:
-  `tools/nonos-drive --steps userland/nonos_go/test/go-std.steps`, setup
-  then rounds of `go-std resume`. `python3 -m nonos_libc_compare LINUX_LOG
+- On NONOS: `tools/nonos-drive --steps userland/nonos_go/test/go-std.steps`
+  for one batch, setup then rounds of `go-std resume`; for several, the
+  steps `python3 -m nonos_go_std steps userland/nonos_go/test/go-std.steps
+  userland/nonos_go/std/batches.txt 5-10` writes (run from `tools`), each
+  batch in turn until its `(batch K)` summary
+  (`tools/nonos_go_std/steps.py:43`). `python3 -m nonos_libc_compare LINUX_LOG
   SERIAL_LOGS --suite go`, with the serial logs of every batch joined,
   holds the NONOS verdicts against the Linux ones by package.
 

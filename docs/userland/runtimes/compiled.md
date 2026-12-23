@@ -66,6 +66,7 @@ userland/nonos_go/test-std.sh 1 2 3
 
 - `go-proof` prints a pass or fail line for threads, futexes, files, sockets, names and `os/exec` ([`main.go:125`](../../../userland/capsule_go_proof/src/main.go#L125 "main")).
 - `go-tests` runs each package test binary as its own child ([`main.go:74`](../../../userland/capsule_go_tests/src/main.go#L74 "main")); `test-std.sh [K...]` boots one development image per batch and reports over the serial logs ([`test-std.sh:24`](../../../userland/nonos_go/test-std.sh#L24 "test-std.sh")). `go-std` links the packages that need no network or spawn a batch at a time into one program ([`Capsule.mk:5`](../../../userland/capsule_go_std/Capsule.mk#L5 "go-std")).
+- `[store] go_std` names the `go-std` batches of a development image: `3`, `"5-10"` or `[5, 6, 7]`; the first is the tool `go-std`, each further batch K the store capsule `go-std-K`, started with `install go-std-K resume`, one at a time ([`go_std.py:54`](../../../tools/nonos_seal/go_std.py#L54 "prepare")). A batch outside `batches.txt`, a batch named twice or an empty list stops the build ([`spec.py:41`](../../../tools/nonos_go_std/spec.py#L41 "parse")); `python3 -m nonos_go_std steps` writes the steps of one boot that runs them all ([`steps.py:43`](../../../tools/nonos_go_std/steps.py#L43 "steps")).
 - O-R4 is open: batches 1-3 of 22, 4,795 tests pass, 13 fail, 216 skip. `go build` on a booted NONOS is not possible yet: `compile.elf` is over the 16 MiB image bound ([`tests.md:46`](../../../userland/nonos_go/docs/tests.md#L46 "go build")); O-R11 is open.
 
 ## Zig

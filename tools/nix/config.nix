@@ -262,8 +262,8 @@ let
     # to start; development images only (userland/capsule_std_tests/run.sh).
     # wasm_spec = true: the wasm spec tests, wasm and the suite, likewise
     # (userland/capsule_wasm_spec/run.sh).
-    # go_std = K: the batch of userland/nonos_go/std/batches.txt the go-std
-    # tool of a development image is built from (capsules.nix).
+    # go_std = 3, "5-10" or [5, 6]: the go-std batches of a development
+    # image (go-std.nix, tools/nonos_seal/go_std.py).
     store = { linux = true; media = true; cpython_tests = false; std_tests = false; wasm_spec = false; go_tests = ""; go_std = 1; };
   };
 
