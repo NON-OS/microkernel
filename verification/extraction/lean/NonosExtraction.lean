@@ -68,6 +68,7 @@ import NonosExtraction.PointAddRefinement
 import NonosExtraction.PointDoubleRefinement
 import NonosExtraction.PointLadderRefinement
 import NonosExtraction.PointLadderValueRefinement
+import NonosExtraction.PointVerifyRefinement
 import NonosExtraction.FieldTobytesRefinement
 import NonosExtraction.PointCanonRefinement
 import NonosExtraction.PointUnpackRefinement
