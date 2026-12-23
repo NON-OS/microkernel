@@ -17,14 +17,35 @@
 
 import os
 import platform
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
+def cpu():
+    """The processor model, and whether it runs under a hypervisor."""
+    try:
+        info = Path("/proc/cpuinfo").read_text()
+    except OSError:
+        return platform.processor() or "unknown processor"
+    model = next((ln.split(":", 1)[1].strip() for ln in info.splitlines()
+                  if ln.startswith(("model name", "Model"))), "unknown processor")
+    flags = next((ln for ln in info.splitlines() if ln.startswith(("flags", "Features"))), "")
+    under = "under a hypervisor" if " hypervisor" in flags else "no hypervisor flag"
+    return f"{model}, {under}"
+
+
+def commit():
+    """The commit of the tree the bench runs from, or why there is none."""
+    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() or "no git commit"
+
+
 def machine():
-    """System, CPU type, cores and memory, as one line."""
+    """System, CPU, cores, memory and commit, as one line."""
     mem = ""
     if hasattr(os, "sysconf") and "SC_PHYS_PAGES" in os.sysconf_names:
         mem = f", {os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE') >> 30} GiB"
-    return f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores{mem}"
+    return (f"{platform.system()} {platform.machine()}, {cpu()}, {os.cpu_count()} cores{mem}, "
+            f"commit {commit()}")

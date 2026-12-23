@@ -15,15 +15,19 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """tools/nonos-proving-bench: the proofs NONOS makes, timed on this machine.
 
-    tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules]
+    tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules|aggregate]
                               [--threads 1,4] [--simd best,neon,scalar]
-                              [--reps 5] [--slots 170]
+                              [--reps 5] [--slots 170] [--manifests 16]
 
 transfer  stark8 proving one T1 transfer, in a STARKs checkout (--starks),
           at each thread count and SIMD level (NONOS_PROVER_SIMD; best is
           the fastest the processor has), the median of --reps runs.
 device    one anonymous device proof and its check (nonos-device-attest).
 capsules  N capsule slots cold, as a comparison; 170 is the x86_64 set.
+aggregate the boot aggregate over the first --manifests manifests of the
+          trust set (0 for all), proved and checked at each thread count,
+          --reps runs each, interleaved; median and p95, and the blobs of
+          every run compared byte for byte. A figure to record takes 20 runs.
 
 Without --only, transfer and device run, and transfer only with --starks.
 Exit 0 when every run proves and verifies, else 1."""
@@ -32,18 +36,19 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import capsules, device, transfer
+from . import aggregate, capsules, device, transfer
 from .host import machine
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--starks", type=Path, help="a NON-OS/STARKs checkout, for transfer")
-    ap.add_argument("--only", choices=["transfer", "device", "capsules"])
+    ap.add_argument("--only", choices=["transfer", "device", "capsules", "aggregate"])
     ap.add_argument("--threads", default="1,4", help="thread counts, comma-separated")
     ap.add_argument("--simd", default="best", help="transfer SIMD levels: best, neon, scalar")
     ap.add_argument("--reps", type=int, default=1, help="transfer runs per level, interleaved")
     ap.add_argument("--slots", type=int, default=170, help="capsule slots for capsules")
+    ap.add_argument("--manifests", type=int, default=16, help="manifests for aggregate, 0 all")
     a = ap.parse_args()
     threads = [int(t) for t in a.threads.split(",") if t]
     modes = [a.only] if a.only else ["transfer", "device"]
@@ -59,6 +64,8 @@ def main():
             ok &= transfer.run(a.starks.resolve(), threads, levels, max(a.reps, 1))
         elif m == "device":
             ok &= device.run(threads)
+        elif m == "aggregate":
+            ok &= aggregate.run(threads, max(a.reps, 1), max(a.manifests, 0))
         else:
             ok &= capsules.run(max(a.slots, 1))
     return 0 if ok else 1
