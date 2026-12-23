@@ -2,10 +2,12 @@
  * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c, opath_tests.c,
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
  * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c,
- * list_tests.c, realpath_tests.c, console_tests.c), for the table of
- * tests.c. */
+ * list_tests.c, realpath_tests.c, console_tests.c, link_tests.h), for the
+ * table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
+
+#include "link_tests.h"
 
 int epoll_timer(void), epoll_level_turns(void), epoll_closed_dropped(void), epoll_refusals(void);
 int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), mempolicy_cases(void), sysinfo_cases(void);
@@ -42,6 +44,7 @@ int console_full_waits(void), console_nonblock(void), console_broken(void);
 	{ "tool_form_elf_unread", tool_form_elf_unread }, { "spawn_form_tool_no_routes", spawn_form_tool_no_routes }, \
 	{ "realpath_rooted", realpath_rooted }, { "realpath_unrooted", realpath_unrooted }, \
 	{ "realpath_link", realpath_link }, { "console_full_waits", console_full_waits }, \
-	{ "console_nonblock", console_nonblock }, { "console_broken", console_broken },
+	{ "console_nonblock", console_nonblock }, { "console_broken", console_broken }, \
+	LINK_TESTS
 
 #endif

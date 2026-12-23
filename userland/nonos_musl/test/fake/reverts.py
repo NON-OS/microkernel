@@ -38,10 +38,10 @@ from reverts_rand import RAND_REVERTS
 from reverts_console import CONSOLE_REVERTS
 from reverts_map_table import MAP_TABLE_REVERTS
 from reverts_sock import SOCK_REVERTS
+from reverts_links import LINK_REVERTS
 
 FD, FDH = "src/nonos/fd.c", "src/nonos/fd.h"
-PIPE = "src/nonos/pipe.c"
-TIMER = "src/nonos/timer.c"
+PIPE, TIMER = "src/nonos/pipe.c", "src/nonos/timer.c"
 SIG, SIGC = "src/nonos/sig.c", "src/nonos/sig_calls.h"
 SYS = "src/nonos/sys.c"
 ASYNC = "src/nonos/cancel_async.c"
@@ -541,7 +541,7 @@ TSAN = {
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG | CONSOLE_REVERTS
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS | EXIT_REVERTS | SEM_REVERTS
-REVERTS |= REALPATH_REVERTS | RAND_REVERTS | MAP_TABLE_REVERTS | SOCK_REVERTS
+REVERTS |= REALPATH_REVERTS | RAND_REVERTS | MAP_TABLE_REVERTS | SOCK_REVERTS | LINK_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN
 
 

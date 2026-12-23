@@ -2,7 +2,7 @@
  * Descriptors, paths, files, directories and the console, over vfs_pool
  * (abi/services.toml [vfs]) and the stdin/stdout calls (MSRD, MSOW).
  *
- * Operations outside the store model are refused: links and owner
+ * Operations outside the store model are refused: hard links and owner
  * changes, and modes that cannot be represented. Advisory locks belong
  * to the process (locks.c). O_EXCL checks STAT before creation; another
  * process may create the same name between the two calls.
@@ -65,8 +65,8 @@ hidden struct nonos_ofd *__nonos_ofd_new(int kind)
 	return o;
 }
 
-static long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
-                     void *out, size_t outcap);
+#include "vfs_call.h"
+#include "links.h"
 
 /* The pid every vfs_pool request carries: the calling thread, which
  * the service checks against the sender of the kernel and refuses (EACCES) if it
@@ -335,7 +335,7 @@ hidden int __nonos_resolve(int dirfd, const char *path, char out[NONOS_PATH_MAX 
 
 /* ------------------------------------------------------------ vfs_pool */
 
-static long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
+hidden long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
                      void *out, size_t outcap)
 {
 	size_t txn = VFS_HDR + 4 + blen, rxn = VFS_BODY + outcap;
@@ -2085,20 +2085,17 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		__nonos_ofd_put(o);
 		return rc;
 #ifdef SYS_readlink
-	case SYS_readlink:
-		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
-		if ((rc = vfs_path_op(OP_STAT, path)) < 0) return rc;
-		return -EINVAL;     /* exists, and is not a link: there are none */
+	case SYS_readlink: return __nonos_readlinkat(AT_FDCWD, (const char *)a, (char *)b, c);
 #endif
-	case SYS_readlinkat:
-		if ((rc = __nonos_resolve(a, (const char *)b, path))) return rc;
-		if ((rc = vfs_path_op(OP_STAT, path)) < 0) return rc;
-		return -EINVAL;
+	case SYS_readlinkat: return __nonos_readlinkat(a, (const char *)b, (char *)c, d);
+#ifdef SYS_symlink
+	case SYS_symlink: return __nonos_symlinkat((const char *)a, AT_FDCWD, (const char *)b);
+#endif
+	case SYS_symlinkat: return __nonos_symlinkat((const char *)a, b, (const char *)c);
 #ifdef SYS_link
-	case SYS_link: case SYS_symlink:
+	case SYS_link:
 #endif
-	case SYS_linkat: case SYS_symlinkat:
-		return -EPERM;      /* the store has no links */
+	case SYS_linkat: return -EPERM;      /* the store has no hard links */
 #ifdef SYS_chown
 	case SYS_chown: case SYS_lchown:
 #endif
