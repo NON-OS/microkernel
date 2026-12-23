@@ -20,7 +20,7 @@
 //! search and types a character there.
 
 use nonos_app_skeleton::{
-    KEY_BRIGHTNESS_DOWN, KEY_BRIGHTNESS_UP, KEY_LID_CLOSED, KEY_LID_OPENED, KEY_POWER,
+    KEY_BRIGHTNESS_DOWN, KEY_BRIGHTNESS_UP, KEY_LID_CLOSED, KEY_LID_OPENED, KEY_POWER, KEY_SLEEP,
 };
 
 use super::volume::{volume_key, VolumeKey};
@@ -37,6 +37,8 @@ pub enum SystemKey {
     /// Brightness Up (true) or Down: the focused output's panel
     /// (state/brightness.rs).
     Brightness(bool),
+    /// The sleep button, from the kernel: NONOS does not sleep, and says so.
+    Sleep,
 }
 
 /// The system key `code` names, or None for any other key.
@@ -47,6 +49,7 @@ pub fn system_key(code: u32) -> Option<SystemKey> {
         KEY_BRIGHTNESS_UP | KEY_BRIGHTNESS_DOWN => {
             Some(SystemKey::Brightness(code == KEY_BRIGHTNESS_UP))
         }
+        KEY_SLEEP => Some(SystemKey::Sleep),
         _ => volume_key(code).map(SystemKey::Volume),
     }
 }
@@ -56,3 +59,8 @@ pub fn system_key(code: u32) -> Option<SystemKey> {
 /// (state/power_off.rs). Said rather than nothing, so a person who asked is
 /// not left wondering whether it was heard.
 pub const POWER_OFF_UNAVAILABLE: &[u8] = b"Power off is not available from the desktop";
+
+/// What the shell says when the sleep button is pressed: this system has no
+/// sleep state, so the machine stays on rather than appearing to sleep and
+/// leaving the person to wonder.
+pub const SLEEP_NOT_SUPPORTED: &[u8] = b"N\xD8NOS does not sleep; it stays on";

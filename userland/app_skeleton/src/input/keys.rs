@@ -50,3 +50,6 @@ pub const KEY_LID_OPENED: u32 = 0x1306;
  * the firmware's brightness notifications. */
 pub const KEY_BRIGHTNESS_UP: u32 = 0x1307;
 pub const KEY_BRIGHTNESS_DOWN: u32 = 0x1308;
+/* The sleep button, posted by the kernel on the same path: NONOS does not
+ * sleep, and the shell says so. */
+pub const KEY_SLEEP: u32 = 0x1309;
