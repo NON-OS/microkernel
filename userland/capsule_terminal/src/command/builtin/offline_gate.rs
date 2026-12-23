@@ -32,6 +32,9 @@ pub enum LeaseSeen {
     NoClient,
     /// The client answered: it holds no address.
     Unbound,
+    /// The client answered: there is no network card NØNOS can start, so no
+    /// address will ever come.
+    NoCard,
     /// The client answered with an address.
     Bound,
     /// The client did not answer in time (busy getting an address, say):
@@ -39,11 +42,20 @@ pub enum LeaseSeen {
     Silent,
 }
 
+/// What a person is told when no address can ever come.
+pub const NO_CARD: &[u8] = "no network card NØNOS can start on this computer".as_bytes();
+
+/// The lease-status state of no card.
+pub const STATE_NO_CARD: u8 = 0;
+
 /// Why nothing is sent, said as `command: why`, or None when it may go ahead.
 pub fn offline_line(command: &[u8], seen: LeaseSeen) -> Option<Vec<u8>> {
     let why: &[u8] = match seen {
         LeaseSeen::Bound | LeaseSeen::Silent => return None,
         LeaseSeen::NoClient => b"no network is running on this boot, so nothing was sent",
+        LeaseSeen::NoCard => {
+            "no network card NØNOS can start on this computer, so nothing was sent".as_bytes()
+        }
         LeaseSeen::Unbound => {
             b"not connected to a network (no address yet). Plug in a cable or join a \
               Wi-Fi network in Settings, then try again; nothing was sent"

@@ -37,11 +37,22 @@ fn a_boot_with_no_network_says_so() {
 #[test]
 fn every_command_is_named_and_no_line_shows_a_code() {
     for cmd in [&b"ping"[..], b"nslookup", b"pull", b"push"] {
-        for seen in [LeaseSeen::Unbound, LeaseSeen::NoClient] {
+        for seen in [LeaseSeen::Unbound, LeaseSeen::NoClient, LeaseSeen::NoCard] {
             let line = said(cmd, seen);
             assert!(line.as_bytes().starts_with(cmd));
             assert!(!line.contains("servfail") && !line.contains("errno"), "{line}");
             assert!(!line.chars().any(|c| c.is_ascii_digit()), "{line}");
         }
     }
+}
+
+/*
+ * With no card NØNOS can start, the lease status read as no address and
+ * `ping` said to plug in a cable or join Wi-Fi, which would never help.
+ */
+#[test]
+fn no_card_says_so_and_does_not_send_a_person_to_the_cable() {
+    let line = said(b"ping", LeaseSeen::NoCard);
+    assert_eq!(line, "ping: no network card NØNOS can start on this computer, so nothing was sent");
+    assert!(!line.contains("cable") && !line.contains("address"), "{line}");
 }
