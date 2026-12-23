@@ -25,4 +25,4 @@ pub use parts::AddressParts;
 pub use preview::{address_of_key, address_of_words};
 pub use seconds::format_seconds;
 pub use shield_types::PublicShield;
-pub use wallet::Wallet;
+pub use wallet::{ReviewedAct, ReviewedTx, Wallet};
