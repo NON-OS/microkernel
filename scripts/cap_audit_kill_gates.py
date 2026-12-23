@@ -29,6 +29,7 @@ STD_PROCESS = "toolchain/nonos-std/sys/process/nonos/"
 VFS_PKG = "userland/capsule_vfs/src/pkg/"
 TIDE = "userland/capsule_tide/src/"
 TERMINAL_DEV = "userland/capsule_terminal/src/command/builtin/dev/"
+ATTACK_TAIL = "userland/capsule_attack/src/stage_tail.rs"
 
 REVIEWED = {
     "toolchain/nonos-std/sys/process/nonos/": (
@@ -44,6 +45,9 @@ REVIEWED = {
     TERMINAL_DEV: (
         {"terminal"}, "nonos dev run spawns and nonos dev build signs only after MkCapCheck "
                       "says ProcessSpawn or LocalSign is held, and says which is missing"),
+    ATTACK_TAIL: (
+        {"attack"}, "the stage lane's tail is read with MkLogTail only after MkCapCheck says "
+                    "AttestRead is held; without it the lane reads the tail from the serial log"),
 }
 
 STD_PROCESS = "toolchain/nonos-std/sys/process/nonos/"
@@ -88,6 +92,8 @@ GUARDS = {
     TERMINAL_DEV: lambda root: (
         asked_first(root, TERMINAL_DEV, r"\b(proc_spawn|release_spawn)\(", "if !holds_spawn()")
         and asked_first(root, TERMINAL_DEV, r"\bmk_local_sign(_len)?\(", "mk_cap_check(mk_getpid(), LOCAL_SIGN)")),
+    ATTACK_TAIL: lambda root: asked_first(
+        root, "userland/capsule_attack/src", r"\bmk_log_tail\(", "mk_cap_check(mk_getpid(), ATTEST_READ)"),
 }
 
 
