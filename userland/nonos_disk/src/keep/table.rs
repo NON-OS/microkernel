@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An installed disk's primary partition table, held to what this writer
-//! writes (`crate::gpt`): the header as `header_holds` checks it, then the
-//! four entries in `Region::ALL` order with their types, names and
-//! attributes, each on the usable sectors, and nothing in the other 124.
+//! writes (`crate::gpt`): the header as `header_holds` checks it, then an
+//! entry for each partition in `Region::ALL` order, the tools partition
+//! there or not, with their types, names and attributes, each on the
+//! usable sectors, and nothing in the entries after the ESP.
 
 use super::header::{header_holds, last_usable};
 use super::why::NotKept;
@@ -35,8 +36,18 @@ pub struct Table {
     pub extents: [Option<Extent>; Region::COUNT],
 }
 
-/// The partitions a table this writer reads names, in entry order.
-const NAMED: [Region; 4] = [Region::Store, Region::Plan, Region::Data, Region::Esp];
+/// The region entry `e` must be, the next of `Region::ALL` from `*next`:
+/// the tools partition only when `e` has its type, since a disk may have
+/// none. `None` past the ESP, the last.
+fn slot(next: &mut usize, e: &[u8]) -> Option<Region> {
+    let mut region = *Region::ALL.get(*next)?;
+    if region == Region::Tools && e.get(..16) != Some(&Region::Tools.type_guid().0[..]) {
+        *next += 1;
+        region = *Region::ALL.get(*next)?;
+    }
+    *next += 1;
+    Some(region)
+}
 
 /// `head` is sectors 0 to 33 of a disk of `total` sectors.
 pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
@@ -48,9 +59,9 @@ pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
     }
     let guid = |b: &[u8]| Guid(b.try_into().unwrap_or([0; 16]));
     let mut unique = [Guid([0; 16]); Region::COUNT];
-    let mut extents = [None; Region::COUNT];
-    for (i, e) in array.chunks_exact(ENTRY_SIZE as usize).enumerate() {
-        let Some(&region) = NAMED.get(i) else {
+    let (mut extents, mut next) = ([None; Region::COUNT], 0);
+    for e in array.chunks_exact(ENTRY_SIZE as usize) {
+        let Some(region) = slot(&mut next, e) else {
             if e[..16] != [0; 16] {
                 return Err(NotKept::Table);
             }
