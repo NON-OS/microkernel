@@ -49,6 +49,8 @@ struct Wire {
     queries: usize,
     /// Whether the resolver says the name does not exist.
     nxdomain: bool,
+    /// Frames that left for anything but the server's port 53.
+    elsewhere: usize,
 }
 
 impl Wire {
@@ -61,7 +63,8 @@ impl Wire {
 
     fn sent(&mut self, frame: &[u8]) {
         let ihl = usize::from(frame[0] & 0x0F) * 4;
-        if frame[9] != 17 || frame[16..20] != SERVER {
+        if frame[9] != 17 || frame[16..20] != SERVER || frame[ihl + 2..ihl + 4] != [0, 53] {
+            self.elsewhere += 1;
             return;
         }
         self.queries += 1;
@@ -153,6 +156,7 @@ fn link(loss: u64) -> (Wire, Interface, SocketSet<'static>, SocketHandle) {
         inbound: VecDeque::new(),
         queries: 0,
         nxdomain: false,
+        elsewhere: 0,
     };
     let mut iface =
         Interface::new(Config::new(HardwareAddress::Ip), &mut wire, Instant::from_millis(0));
@@ -244,4 +248,30 @@ fn a_server_that_says_no_such_name_is_not_asked_again() {
     }
     assert_eq!(failed_at, Some(2 * ONE_WAY_MS), "failed when the answer came");
     assert_eq!(wire.queries, 2, "the second ask went before the answer, none after");
+}
+
+/*
+ * Every query of a lookup, the first and every one asked again, leaves for
+ * the server the lease named and its port 53, and for nothing else.
+ */
+#[test]
+fn every_query_goes_to_the_server_the_lease_named_and_nowhere_else() {
+    let (mut wire, mut iface, mut sockets, dns) = link(30);
+    for i in 0..50 {
+        let name = format!("h{i}.example.com");
+        let t0 = wire.now;
+        let mut asks = Asks::new();
+        while wire.now - t0 <= DEADLINE_MS {
+            let now = wire.now;
+            asks.ask(&mut iface, sockets.get_mut::<DnsSocket>(dns), &name, due(t0, now));
+            iface.poll(Instant::from_millis(now), &mut wire, &mut sockets);
+            if matches!(asks.read(sockets.get_mut::<DnsSocket>(dns)), Found::Address(_)) {
+                break;
+            }
+            wire.now += POLL_MS;
+        }
+        asks.cancel(sockets.get_mut::<DnsSocket>(dns));
+    }
+    assert!(wire.queries > 50, "lookups were asked again: {}", wire.queries);
+    assert_eq!(wire.elsewhere, 0);
 }
