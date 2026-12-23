@@ -8,9 +8,9 @@
 -export([all/0, groups/0, init_per_suite/1, end_per_suite/1, init_per_group/2, end_per_group/2,
          init_per_testcase/2, end_per_testcase/2]).
 -export([passes/1, fails/1, skips/1, in_group/1, data/1, moves/1, after_move/1, prints/1,
-         ends/1, after_end/1, exits/1]).
+         ends/1, after_end/1, exits/1, home/1]).
 
-all() -> [passes, fails, skips, {group, g}, data, moves, after_move, prints, exits, ends, after_end].
+all() -> [passes, fails, skips, {group, g}, data, moves, after_move, prints, exits, ends, after_end, home].
 
 groups() -> [{g, [], [in_group]}].
 
@@ -66,3 +66,8 @@ ends(_Config) ->
 
 after_end(_Config) ->
     ok.
+
+%% check.sh starts the emulator without HOME, as the NONOS shell does.
+home(_Config) ->
+    {ok, [[Home] | _]} = init:get_argument(home),
+    Home = os:getenv("HOME").

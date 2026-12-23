@@ -53,7 +53,9 @@ T pass P fail F crash C timeout X skip S`. The place of a run, its next
 case and counts, is kept in `$ERLANG_TEST_ROOT/erlang-test.at`
 (`erlang_test_place.erl`), written before each case, and a finished run
 leaves `erlang-test.done`; `erlang-test resume` after it prints that the
-summary is complete.
+summary is complete. The NONOS shell exports no `HOME`, so the runner
+sets it to the `-home` of the emulator when it is unset
+(`erlang_test_home.erl`), as a Linux login would have it.
 
 ## Checks
 
@@ -61,6 +63,7 @@ summary is complete.
   `fixture/records.expected` over the cases of `fixture/fixture_SUITE.erl`:
   each verdict, a group, the data and private directories, a case that
   moves the working directory, one that prints, one that ends the
-  emulator and the CRASH a resume records for it, a start from N, a start
-  past the last case and a batch.
+  emulator and the CRASH a resume records for it, one that reads `HOME`
+  in an emulator started without it, a start from N, a start past the
+  last case and a batch.
 - `host.sh`: the Linux reference, `../test/erlang-test.expected`.

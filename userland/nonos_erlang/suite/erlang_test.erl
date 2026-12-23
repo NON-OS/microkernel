@@ -26,6 +26,7 @@ main(Args) ->
     erlang:halt(status(Args), [{flush, true}]).
 
 status(Args) ->
+    erlang_test_home:fill(),
     Root = root(),
     case erlang_test_cases:read("cases.txt") of
         {ok, Cases} ->

@@ -11,3 +11,4 @@ run fixture_SUITE/prints
 run fixture_SUITE/exits
 run fixture_SUITE/ends
 run fixture_SUITE/after_end
+run fixture_SUITE/home
