@@ -45,7 +45,17 @@ pub struct Verdict {
     pub sealed_digest: [u8; 32],
 }
 
+/// A box that ended before the sealed test did: it never started, it was
+/// killed at its time limit, or it died. `exit` is its status, as the box's
+/// `[BOX]` report gives it; `-9` for a kill.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BoxEnd {
+    pub why: &'static str,
+    pub started: bool,
+    pub exit: i32,
+}
+
 /// The box that runs the sealed test against the files written so far.
 pub trait TestBox {
-    fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, &'static str>;
+    fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd>;
 }

@@ -17,11 +17,11 @@
 //! The records a run writes, in the forms abi/event_log.md gives them.
 
 use nonos_eventlog::{
-    BuildDone, Edit, Event, LogHeader, LogWriter, Outcome, Role, SealedApproval, TaskClose,
+    BoxRun, BuildDone, Edit, Event, LogHeader, LogWriter, Outcome, Role, SealedApproval, TaskClose,
     TaskOpen, TestRun, TestSealed,
 };
 
-use crate::ports::Verdict;
+use crate::ports::{BoxEnd, Verdict};
 
 /// The one task of a run and the one agent on it.
 pub const TASK: u32 = 1;
@@ -67,6 +67,18 @@ impl Log {
         let e =
             TestRun { task: TASK, passed, failed, ignored: 0, duration_ms, sealed: true, suite };
         self.put(t, &Event::TestRun(e));
+    }
+
+    /// A box that ended before the sealed test did.
+    pub fn box_ended(&mut self, t: u64, end: &BoxEnd) {
+        let e = BoxRun {
+            started: end.started,
+            exit: end.exit,
+            refused: [0; nonos_eventlog::BOX_KINDS],
+            policy: [0; 32],
+            preset: end.why,
+        };
+        self.put(t, &Event::BoxRun(e));
     }
 
     pub fn close(&mut self, t: u64, outcome: Outcome) {

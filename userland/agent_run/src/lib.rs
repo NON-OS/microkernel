@@ -38,6 +38,6 @@ pub mod sealed;
 pub mod tide;
 mod tide_wire;
 
-pub use ports::{Answer, Engine, Folder, TestBox, Verdict};
+pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
 pub use run::{Ended, Run, Step};
 pub use sealed::Sealed;
