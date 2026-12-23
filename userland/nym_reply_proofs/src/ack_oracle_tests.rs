@@ -22,7 +22,7 @@
 use sphinx_packet::SphinxPacket as Reference;
 
 use crate::ack::build::build_surb_ack;
-use crate::ack::plaintext::ack_plaintext;
+use crate::ack::open::open_ack;
 use crate::ack::types::PADDED_ADDRESS_BYTES;
 use crate::sphinx_oracle_tests::{delays, peel, route};
 
@@ -40,7 +40,6 @@ fn the_reference_carries_an_ack_of_net_nym_home() {
         assert!(Reference::from_bytes(packet).is_ok(), "{hops} hops: a packet the reference reads");
         let (home, identifier, got) = peel(packet.to_vec(), &route, &delays);
         assert_eq!((home, identifier), (HOME, [0; 16]), "{hops} hops: addressed home");
-        let want = ack_plaintext(&KEY, frag).ok().expect("plaintext");
-        assert_eq!(got, want, "{hops} hops: the fragment id as sealed");
+        assert_eq!(open_ack(&KEY, &got), Some(frag), "{hops} hops: the fragment id as sealed");
     }
 }

@@ -49,6 +49,7 @@ pub mod ack_ledger;
 #[path = "../../capsule_net_nym/src/ack"]
 pub mod ack {
     pub mod build;
+    pub mod open;
     pub mod plaintext;
     pub mod types;
 }
