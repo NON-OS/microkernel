@@ -25,6 +25,7 @@ mod entry_reasm;
 mod fin_order;
 mod half_open;
 mod half_open_window;
+mod handler_reads;
 mod handlers;
 mod handshake;
 mod hostile;
