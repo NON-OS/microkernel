@@ -1,0 +1,65 @@
+# sleep-facts: the ACPI capsule's boot line on what this machine offers for
+# sleep, on the one test image (make test-image) with nonos-capsule-acpi,
+# driven with tools/nonos-drive. The line is printed once at boot, after the
+# first publish pass (userland/capsule_acpi/src/suspend/seen.rs), before any
+# console opens. The row opens on the walk every row shares
+# (userland/nonos_musl/test/libc-test.steps, up to its first Ctrl+`), and
+# `log LPIT` in the console says the line again on serial as `[LOG] <line>`,
+# inside the row's span. NONOS enters no sleep state, and the line says so:
+# "entered never".
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:log LPIT
+key:ret
+until:[LOG] [ACPI] sleep: S3:60
+wait:3
+shot:sleep-facts
