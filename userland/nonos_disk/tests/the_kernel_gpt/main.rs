@@ -35,10 +35,13 @@ mod gpt_sweep;
 mod kernel_gpt;
 #[path = "../common/mem_disk.rs"]
 mod mem_disk;
+#[path = "../common/tools_install.rs"]
+mod tools_install;
 #[path = "../common/written.rs"]
 mod written;
 
 mod the_kernel_finds_its_partitions_in_the_table;
+mod the_kernel_finds_the_tools_partition_the_installer_writes;
 mod the_kernel_gpt_holds_under_seeded_lies;
 mod the_kernel_keeps_fixed_sectors_only_clear_of_foreign_partitions;
 mod the_kernel_places_nothing_without_one_of_each;

@@ -45,6 +45,8 @@ pub mod mbr;
 pub mod places;
 #[path = "../../../../../src/hardware/block_device/gpt/table.rs"]
 mod table;
+#[path = "../../../../../src/hardware/block_device/gpt/tools.rs"]
+pub mod tools;
 #[path = "../../../../../src/hardware/block_device/gpt/which.rs"]
 pub mod which;
 #[path = "../../../../../src/hardware/block_device/gpt/window.rs"]
