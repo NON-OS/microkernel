@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut};
+//! A region of memory granted for the controller, starting on a page.
+
+use nonos_libc::{mk_dma_unmap, slice::into::dma_map_into, DmaMapOut};
 
 use crate::error::{NvmeError, NvmeResult};
 

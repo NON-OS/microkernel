@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The controller registers and their bits (NVMe 2.0, 3.1.3).
+
 pub const REG_CAP: u32 = 0x0000;
 pub const REG_VS: u32 = 0x0008;
 pub const REG_INTMS: u32 = 0x000c;

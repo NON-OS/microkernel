@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether every doorbell the driver rings lies inside the mapped BAR0.
+
 use super::info_type::ControllerInfo;
 use crate::nvm::{cq_head_doorbell, IO_QID};
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The first 0x40 bytes of the register block read from the mapped BAR0.
+
 use super::info_type::ControllerInfo;
 use crate::constants::{
     REG_AQA, REG_CAP, REG_CC, REG_CMBLOC, REG_CMBSZ, REG_CSTS, REG_INTMC, REG_INTMS, REG_VS,

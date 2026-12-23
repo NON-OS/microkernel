@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The registers of a controller read once: CAP, VS, CC and CSTS.
+
 #[derive(Clone, Copy)]
 pub struct ControllerInfo {
     pub cap: u64,

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 4 KiB memory page the driver builds its queues and PRPs in.
+
 /// The memory page the driver builds its queues and PRPs in, 4 KiB. A
 /// controller whose smallest page is larger cannot be served until the page
 /// size is a runtime value end to end.

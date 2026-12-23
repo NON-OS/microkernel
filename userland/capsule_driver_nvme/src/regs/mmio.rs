@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mapped BAR0 of the controller and its register reads and writes.
+
 use super::lo_hi::{join_lo_hi, split_lo_hi};
 
 #[derive(Clone, Copy)]

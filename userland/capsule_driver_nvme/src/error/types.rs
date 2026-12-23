@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What can go wrong in the driver, each named for what the controller did.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NvmeError {
     ClaimFailed,

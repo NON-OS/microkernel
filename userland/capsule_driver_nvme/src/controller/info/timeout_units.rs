@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CAP.TO: the worst case the controller takes to become ready, in units of
+//! 500 ms.
+
 use super::info_type::ControllerInfo;
 use crate::constants::cap_to;
 
