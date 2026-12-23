@@ -1,0 +1,74 @@
+[
+  {
+    "name": "wdat-entry-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "pub const MAX_ENTRIES: usize = 128;",
+    "new": "pub const MAX_ENTRIES: usize = 129;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-count-ignored",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": ".chunks_exact(ENTRY_LEN).take(count)",
+    "new": ".chunks_exact(ENTRY_LEN).take(MAX_ENTRIES + 0 * count)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-enabled-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "enabled: t[60] & 1 != 0,",
+    "new": "enabled: t[60] & 2 != 0,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-sleep-stop-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "stopped_in_sleep: t[60] & 0x80 != 0,",
+    "new": "stopped_in_sleep: t[60] & 0x40 != 0,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-malformed-uncounted",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "None => w.malformed += 1,",
+    "new": "None => w.malformed += 0,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-period-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "period_ms: u32_at(t, 48),",
+    "new": "period_ms: u32_at(t, 44),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-min-count-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "min_count: u32_at(t, 56),",
+    "new": "min_count: u32_at(t, 52),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-pci-bus-device-swapped",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+    "old": "t[42], t[43], t[44]),",
+    "new": "t[43], t[42], t[44]),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
