@@ -22,6 +22,7 @@
 
 extern crate alloc;
 
+use super::stolen_rule::Bdsm;
 use super::stop_rule;
 use super::walk::{address, config, endpoint, Cmd};
 use super::{kept, memory_rule, stolen_rule};
@@ -62,8 +63,11 @@ impl DmaHw for KernelHw<'_> {
             return None;
         }
         let c = config(ep);
-        let wide = u64::from(c.read32(0xC0).ok()?) | (u64::from(c.read32(0xC4).ok()?) << 32);
-        stolen_rule::window(d.device_id, c.read16(0x50).ok()?, c.read32(0x5C).ok()?, wide)
+        let bdsm = match stolen_rule::generation(d.device_id)? {
+            Bdsm::Low => u64::from(c.read32(0x5C).ok()?),
+            Bdsm::Wide => u64::from(c.read32(0xC0).ok()?) | u64::from(c.read32(0xC4).ok()?) << 32,
+        };
+        stolen_rule::window(c.read16(0x50).ok()?, bdsm)
     }
 
     // The DMAR names functions of segment 0; a VMD child reaches memory

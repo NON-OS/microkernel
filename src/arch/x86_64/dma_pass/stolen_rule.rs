@@ -15,21 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The stolen memory an Intel integrated display scans out of, from its
-//! GGC and BDSM registers. Only parts of the eighth generation on, whose GGC
-//! keeps the size in bits 15:8, are read; an older part answers none and
-//! its owner is found from its aperture BAR, where firmware's framebuffer
-//! lies on those parts.
+//! GGC and BDSM registers, read only for the generations listed here, by
+//! the high byte of the device id as Intel's datasheets give the families:
+//! the eighth to tenth (Broadwell, Braswell, Skylake, Apollo and Gemini
+//! Lake, Kaby, Coffee, Comet and Cannon Lake), whose BDSM is 32 bits at
+//! 0x5C, and the eleventh and twelfth (Ice, Elkhart and Jasper Lake, Tiger,
+//! Rocket, Alder and Raptor Lake), whose BDSM is 64 bits at 0xC0. Any other
+//! part answers none, and its owner is found from its BARs alone.
 
 const MIB: u64 = 1 << 20;
+
+/// Where a part keeps its BDSM.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bdsm {
+    /// 32 bits at 0x5C.
+    Low,
+    /// 64 bits at 0xC0 and 0xC4.
+    Wide,
+}
 
 /// The integrated display of an Intel part sits at 00:02.0 of segment 0.
 pub const fn candidate(vendor: u16, class: u8, segment: u16, bus: u8, devfn: u8) -> bool {
     vendor == 0x8086 && class == 0x03 && segment == 0 && bus == 0 && devfn == 0x10
 }
 
-/// Parts before the eighth generation, by the high byte of their id.
-pub const fn before_gen8(device: u16) -> bool {
-    matches!(device >> 8, 0x00 | 0x01 | 0x04 | 0x0A | 0x0C | 0x0D | 0x0F)
+/// The BDSM a listed generation keeps; none for any other part.
+pub const fn generation(device: u16) -> Option<Bdsm> {
+    match device >> 8 {
+        0x16 | 0x22 | 0x19 | 0x59 | 0x5A | 0x31 | 0x3E | 0x9B => Some(Bdsm::Low),
+        0x8A | 0x45 | 0x4E | 0x9A | 0x4C | 0x46 | 0xA7 => Some(Bdsm::Wide),
+        _ => None,
+    }
 }
 
 /// The size GGC's graphics memory field names: 32 MiB steps below 0xF0,
@@ -43,15 +59,12 @@ pub const fn size(ggc: u16) -> u64 {
     }
 }
 
-/// Base and length: the 64-bit BDSM of the eleventh generation on when it
-/// holds a base, the 32-bit one before; none when either is empty, the base
-/// is not 1 MiB aligned in its low bits, or the end would not fit.
-pub fn window(device: u16, ggc: u16, bdsm32: u32, bdsm64: u64) -> Option<(u64, u64)> {
-    if before_gen8(device) {
-        return None;
-    }
-    let wide = bdsm64 & !(MIB - 1);
-    let base = if wide != 0 { wide } else { u64::from(bdsm32) & 0xFFF0_0000 };
+/// Base and length from the BDSM read where the generation keeps it. Bit
+/// 0 is the lock bit; any other bit below 1 MiB set refuses the window, as
+/// do an empty base, an empty size, or an end that would not fit.
+pub fn window(ggc: u16, bdsm: u64) -> Option<(u64, u64)> {
+    let base = bdsm & !1;
     let len = size(ggc);
-    (base != 0 && len != 0 && base.checked_add(len).is_some()).then_some((base, len))
+    let fits = base.checked_add(len).is_some();
+    (base != 0 && base & (MIB - 1) == 0 && len != 0 && fits).then_some((base, len))
 }
