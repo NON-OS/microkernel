@@ -22,7 +22,6 @@ use super::super::state::Manager;
 use super::send_relay::{send_relay, SendError};
 
 /// Send a RELAY_END for `id` with `reason`.
-///
 pub fn send_end(state: &mut Manager, index: usize, id: u16, reason: u8) -> Result<(), SendError> {
     send_relay(state, index, RELAY_END, id, &[reason])
 }

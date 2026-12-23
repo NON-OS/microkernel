@@ -22,7 +22,6 @@ use crate::cell::{Cell, CELL_NETINFO};
 const ADDRESS_IPV4: u8 = 4;
 
 /// The NETINFO of the client, sent on circuit zero to finish the handshake.
-///
 pub fn ours(their_address: [u8; 4]) -> Cell {
     let mut cell = Cell::new(0, CELL_NETINFO);
     /* timestamp, four bytes of zero, then the address we reached them at. */

@@ -27,7 +27,6 @@ use super::through::took;
 use super::weights::{Position, Weights};
 
 /// A whole path: guard, middle, exit, in that order.
-///
 pub fn draw_path(relays: &[Relay], weights: &Weights) -> Option<Vec<Relay>> {
     let mut taken: Vec<Taken> = Vec::with_capacity(3);
     let exit = choose(relays, weights, Position::Exit, &taken, roll()?)?.clone();

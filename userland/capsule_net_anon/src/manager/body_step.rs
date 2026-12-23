@@ -42,7 +42,6 @@ pub enum Step {
  */
 
 /// What to do, given what the last read returned and what net.tcp says.
-///
 pub fn step(read: usize, closed: bool, expired: bool) -> Step {
     if read > 0 {
         return if expired { Step::Late } else { Step::Keep };

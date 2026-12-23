@@ -53,7 +53,6 @@ pub fn batch_entries(entries: &[Entry], index: usize) -> &[Entry] {
 }
 
 /// The request for batch `index`, or `None` past the end of the list.
-///
 pub fn batch_at(entries: &[Entry], start: usize, index: usize) -> Option<([u8; 4], u16, Vec<u8>)> {
     let chunk = entries.chunks(PER_REQUEST).nth(index)?;
     let mut joined: Vec<u8> = Vec::with_capacity(chunk.len() * 44);

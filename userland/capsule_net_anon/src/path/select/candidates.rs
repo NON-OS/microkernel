@@ -26,7 +26,6 @@ use super::super::weights::{weight_for, Position, Weights};
 use super::eligible::{eligible, excluded, Taken};
 
 /// The relays that may fill `position`, and the weight of each.
-///
 pub fn candidates<'a>(
     relays: &'a [Relay],
     weights: &Weights,
