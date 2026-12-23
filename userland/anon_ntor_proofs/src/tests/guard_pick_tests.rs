@@ -30,7 +30,8 @@ fn a_given_up_guard_is_never_redrawn() {
 
 #[test]
 fn two_dead_guards_do_not_take_turns() {
-    let mut relays: Vec<Relay> = vec![relay([10, 1, 0, 1], 1), relay([10, 2, 0, 1], 2), relay([10, 3, 0, 1], 3)];
+    let mut relays: Vec<Relay> =
+        vec![relay([10, 1, 0, 1], 1), relay([10, 2, 0, 1], 2), relay([10, 3, 0, 1], 3)];
     relays[0].weight = 1_000_000;
     relays[1].weight = 1_000_000;
     let mut given_up = Vec::new();
@@ -85,4 +86,19 @@ fn only_a_young_link_counts_against_the_guard() {
     assert!(!died_young(opened, opened + 3_600), "an hour of service is not the guard failing");
     assert!(!died_young(u64::MAX - 5, u64::MAX), "no overflow at the top of the clock");
     assert!(died_young(u64::MAX - 5, u64::MAX - 1));
+}
+
+#[test]
+fn a_guard_given_up_does_not_shut_out_its_family() {
+    let family = crate::path::Family::of(&[7]).expect("one id");
+    let mut relays = vec![relay([10, 1, 0, 1], 1), relay([10, 2, 0, 1], 2)];
+    relays[0].family = family;
+    relays[1].family = family;
+    let mut given_up = Vec::new();
+    give_up(&mut given_up, &relays[0]);
+    for roll in rolls() {
+        let got = draw_guard(&relays, &flat(), &mut given_up, roll).expect("the sibling");
+        assert_eq!(got.rsa_identity, [2; 20], "roll {roll:#x}");
+        assert_eq!(given_up.len(), 1, "drawn without starting over");
+    }
 }
