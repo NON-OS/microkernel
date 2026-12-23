@@ -28,6 +28,7 @@ use crate::memory::paging::constants::{
     pte_address, pte_is_huge, pte_is_present, PAGE_TABLE_ENTRIES,
 };
 use crate::memory::paging::entry_store::store;
+use crate::memory::paging::table_frames;
 
 const KERNEL_HALF_START: usize = PAGE_TABLE_ENTRIES / 2;
 
@@ -88,7 +89,7 @@ unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u
             // SAFETY: a present non-block entry names the next table of the
             // same unreachable space, at the next level down.
             unsafe { free_subtree(next_phys, level - 1, keep, va) };
-            let _ = frame_alloc::deallocate_frame(PhysAddr::new(next_phys));
+            table_frames::give(PhysAddr::new(next_phys));
         }
         store(entry, 0);
     }
@@ -115,7 +116,7 @@ pub(super) unsafe fn teardown_user_half(cr3_value: PhysAddr, keep: &[PhysAddr]) 
             }
             let pdpt_phys = pte_address(value);
             free_subtree(pdpt_phys, 3, keep, i as u64 * (1u64 << 39));
-            let _ = frame_alloc::deallocate_frame(PhysAddr::new(pdpt_phys));
+            table_frames::give(PhysAddr::new(pdpt_phys));
             store(&mut pml4[i], 0);
         }
     }

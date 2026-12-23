@@ -53,3 +53,24 @@ pub fn write(slot: &mut u64, value: u64) {
         }
     }
 }
+
+/// Set every word of `table` to `value` inside one window.
+#[cfg(feature = "nonos-ro-page-tables")]
+pub fn write_all(table: &mut [u64; 512], value: u64) {
+    use core::arch::asm;
+    let (rflags, cr0): (u64, u64);
+    // SAFETY: as for `write`: interrupts are off before CR0 changes, the
+    // stores are the only memory accesses in the window, and CR0 and IF are
+    // restored to the values read here.
+    unsafe {
+        asm!("pushfq", "pop {f}", "cli", "mov {c}, cr0", f = out(reg) rflags, c = out(reg) cr0);
+        asm!("mov cr0, {}", in(reg) opened(cr0), options(nostack));
+        for slot in table.iter_mut() {
+            core::ptr::write_volatile(slot, value);
+        }
+        asm!("mov cr0, {}", in(reg) cr0, options(nostack));
+        if reenables(rflags) {
+            asm!("sti", options(nostack));
+        }
+    }
+}

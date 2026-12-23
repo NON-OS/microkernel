@@ -18,9 +18,9 @@
 
 use super::descend::{last_table, Stop, Tables, ENTRIES};
 use crate::memory::addr::PhysAddr;
-use crate::memory::paging::constants::{PAGE_SIZE_4K, PAGE_TABLE_ENTRIES};
+use crate::memory::layout;
+use crate::memory::paging::constants::PAGE_TABLE_ENTRIES;
 use crate::memory::paging::error::{PagingError, PagingResult};
-use crate::memory::{frame_alloc, layout};
 
 /// The directmap view of the table at `pa`.
 pub(super) fn table_at(pa: PhysAddr) -> *mut [u64; PAGE_TABLE_ENTRIES] {
@@ -56,13 +56,9 @@ unsafe impl Tables for Direct {
         unsafe { &mut *table_at(PhysAddr::new(pa)) }
     }
 
+    // Zeroed by table_frames before it is linked; none when it cannot grow.
     fn fresh(&mut self) -> Option<u64> {
-        let new = frame_alloc::allocate_frame()?;
-        let at = (layout::DIRECTMAP_BASE + new.as_u64()) as *mut u8;
-        // SAFETY: the frame came from the allocator just now, is 4 KiB and
-        // used by nobody else, and the directmap maps it writable at `at`.
-        unsafe { core::ptr::write_bytes(at, 0, PAGE_SIZE_4K) };
-        Some(new.as_u64())
+        crate::memory::paging::table_frames::take().map(|f| f.as_u64())
     }
 }
 

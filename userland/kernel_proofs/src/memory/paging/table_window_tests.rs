@@ -51,3 +51,14 @@ fn the_store_sits_inside_the_window_in_order() {
     assert!(cli < open && open < store && store < close && close < sti);
     assert!(!body.contains("nomem"), "an asm the store could move across");
 }
+
+#[test]
+fn a_whole_table_is_written_inside_one_window_in_order() {
+    let body = &WINDOW[WINDOW.find("pub fn write_all(").expect("write_all")..];
+    let at = |s: &str| body.find(s).unwrap_or_else(|| panic!("{s}"));
+    let (cli, open) = (at("\"cli\""), at("in(reg) opened(cr0)"));
+    let (store, close, sti) =
+        (at("write_volatile(slot, value)"), at("in(reg) cr0,"), at("\"sti\""));
+    assert!(cli < open && open < store && store < close && close < sti);
+    assert!(at("for slot in table.iter_mut()") < store && !body.contains("nomem"));
+}

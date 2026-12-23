@@ -22,7 +22,6 @@ use super::super::core::PagingManager;
 use super::super::directory;
 use super::teardown::teardown_user_half;
 use crate::memory::addr::PhysAddr;
-use crate::memory::frame_alloc;
 use crate::memory::paging::constants::KERNEL_ASID;
 use crate::memory::paging::error::{PagingError, PagingResult};
 
@@ -69,5 +68,5 @@ pub(in crate::memory::paging::manager) unsafe fn free_taken(cr3: PhysAddr, keep:
     unsafe { teardown_user_half(cr3, keep) };
     // Its TLB tag goes first: freed, the frame can be the next root.
     crate::arch::paging::retire_root(cr3.as_u64());
-    let _ = frame_alloc::deallocate_frame(cr3);
+    crate::memory::paging::table_frames::give(cr3);
 }

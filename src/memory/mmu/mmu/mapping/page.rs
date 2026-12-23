@@ -52,11 +52,6 @@ impl MMU {
             let pml4_entry_ptr = pml4_table.add(pml4_idx);
             let pdpt_phys = if !pte_is_present(*pml4_entry_ptr) {
                 let f = self.allocate_page_table_frame()?;
-                core::ptr::write_bytes(
-                    self.frame_to_virt(f).as_mut_ptr::<u64>(),
-                    0,
-                    PAGE_TABLE_ENTRIES,
-                );
                 store(&mut *pml4_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else {
@@ -66,11 +61,6 @@ impl MMU {
             let pdpt_entry_ptr = pdpt_virt.as_mut_ptr::<u64>().add(pdpt_idx);
             let pd_phys = if !pte_is_present(*pdpt_entry_ptr) {
                 let f = self.allocate_page_table_frame()?;
-                core::ptr::write_bytes(
-                    self.frame_to_virt(f).as_mut_ptr::<u64>(),
-                    0,
-                    PAGE_TABLE_ENTRIES,
-                );
                 store(&mut *pdpt_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else if *pdpt_entry_ptr & PTE_HUGE_PAGE != 0 {
@@ -82,11 +72,6 @@ impl MMU {
             let pd_entry_ptr = pd_virt.as_mut_ptr::<u64>().add(pd_idx);
             let pt_phys = if !pte_is_present(*pd_entry_ptr) {
                 let f = self.allocate_page_table_frame()?;
-                core::ptr::write_bytes(
-                    self.frame_to_virt(f).as_mut_ptr::<u64>(),
-                    0,
-                    PAGE_TABLE_ENTRIES,
-                );
                 store(&mut *pd_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else if *pd_entry_ptr & PTE_HUGE_PAGE != 0 {
