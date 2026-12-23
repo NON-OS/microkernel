@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sockets: held, closed, run out and lapsed.
+//! The sockets: held, closed, run out and lapsed, their handles unique as
+//! the generation wraps, and only capturing ones fed the ring.
 
 use crate::clients::{Clients, LEASE_MS, MAX};
 
@@ -52,4 +53,26 @@ fn sockets_run_out_and_an_unused_one_lapses() {
         d.expire(1, |p| p != 77) && d.get(h, 77, 1).is_none(),
         "its holder ended: closed at once"
     );
+}
+
+#[test]
+fn a_lease_runs_from_the_open_and_only_capturers_are_fed() {
+    let mut c = Clients::default();
+    let inject = c.open(50, true, false, 0, 50_000).unwrap();
+    c.open(51, false, true, 0, 50_000).unwrap();
+    assert!(!c.expire(50_001, |_| true), "a socket just opened has its lease");
+    assert!(c.get(inject, 50, 50_002).is_some());
+    assert_eq!(c.capturing().map(|s| s.pid).collect::<Vec<_>>(), vec![51]);
+}
+
+/// The generation wraps within its 24 bits, so every handle carries one and
+/// a live handle is never the bare slot number.
+#[test]
+fn a_handle_never_loses_its_generation_as_it_wraps() {
+    let mut c = Clients::default();
+    for _ in 0..=0x00FF_FFFF {
+        let h = c.open(60, false, false, 0, 0).unwrap();
+        assert_ne!(h >> 8, 0, "{h:#x}");
+        c.close(h, 60);
+    }
 }
