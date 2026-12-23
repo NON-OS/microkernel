@@ -55,19 +55,19 @@ def judge(case, results):
     return "PASS", ""
 
 
-def anvil_up(url):
-    """anvil on PORT as a fork of mainnet through url, or None without it."""
+def anvil_up(url, port=PORT):
+    """anvil on `port` as a fork of mainnet through url, or None without it."""
     anvil = os.environ.get("NOX_ANVIL") or shutil.which("anvil")
     if not anvil:
         return None
     node = subprocess.Popen(
-        [anvil, "--port", str(PORT), "--chain-id", "31337", "--hardfork", "osaka",
+        [anvil, "--port", str(port), "--chain-id", "31337", "--hardfork", "osaka",
          "--fork-url", url, "--fork-block-number", FORK_BLOCK],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     body = b'{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
     for _ in range(120):
         try:
-            ask = urllib.request.Request(f"http://127.0.0.1:{PORT}", body,
+            ask = urllib.request.Request(f"http://127.0.0.1:{port}", body,
                                          {"content-type": "application/json"})
             if b"0x7a69" in urllib.request.urlopen(ask, timeout=2).read():
                 return node

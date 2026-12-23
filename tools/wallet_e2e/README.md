@@ -36,3 +36,24 @@ anvil, a fork step reads `SKIP`.
 What the host cannot show is said on each line after `image only:`: the
 keyring and shield capsules over IPC, the route to a node, the disk under
 `/data`, and the window itself.
+
+## On a started image
+
+```
+python3 -I tools/wallet_e2e/image.py --fork URL --qmp TARGET/qmp.sock \
+    [--usdc-holder 0x...] [--out DIR]
+```
+
+`image.py` walks the same cases on a development image, for the build
+machine. It forks mainnet on port 8555 and serves the fork on 8545, where
+`nix run .#qemu -- --dev-chain` dials, through a relay it can stop or
+slow. Before each case it makes the node do what the case needs (fund the
+wallet's accounts with ETH, NOX and, given a holder, USDC; stop; slow;
+stop mining; raise the base fee), says what to do in the wallet and what
+the screen must show (`image_steps.py`), keeps a screendump of the window
+through the QMP socket, and asks whether the screen showed it. It writes
+one line per case to `DIR/results.txt`. Two nodes that disagree are not
+run there: the development image reaches one node.
+
+`python3 -I tools/wallet_e2e/test_image.py` checks the relay, the
+screendump and that every case has its steps, without an image or anvil.
