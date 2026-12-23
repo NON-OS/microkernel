@@ -55,7 +55,7 @@ date ([`coverage.py:41`](../../tools/hardware/coverage.py#L41 "argv")). "In Stan
    feature at all. The USB hub driver joined Standard on 25 October. Since then igc joined
    Standard (27 October), and all of these drivers were sealed on 30 October 2026; none
    has run on a real part. On main e1000e, igb and igc are in full-gui
-   ([`Cargo.toml:308-310`](../../Cargo.toml#L308-L310 "nonos-capsule-driver-igb")) and sdhci in desktop-offline ([`Cargo.toml:327`](../../Cargo.toml#L327 "nonos-capsule-driver-sdhci")).
+   ([`Cargo.toml:314-316`](../../Cargo.toml#L314-L316 "nonos-capsule-driver-igb")) and sdhci in desktop-offline ([`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci")).
 3. **Intel Wi-Fi.** AX200, AX201 and 9560, in most Intel laptops from 2018 to 2022, were
    recognised and never claimed. On main the driver carries images for the AX200 and the
    AX201 and still not for the 9560, whose JF radio image is not carried

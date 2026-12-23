@@ -10,7 +10,7 @@ The standard image builds `microkernel-full-gui` ([`tools/nix/config.nix:114`](.
 image carries no native driver for a real GPU: `nonos-capsule-driver-intel-display`
 is held out of it ([`scripts/baselines/display_profiles.txt:1`](../../scripts/baselines/display_profiles.txt#L1 "nonos-capsule-driver-intel-display")), `capsule_driver_bootfb`
 has no feature in Cargo.toml and so is in no image, and `nonos-capsule-driver-bga`
-([`Cargo.toml:329`](../../Cargo.toml#L329 "nonos-capsule-driver-bga")), which it does carry since 27 October
+([`Cargo.toml:335`](../../Cargo.toml#L335 "nonos-capsule-driver-bga")), which it does carry since 27 October
 2026, drives only the Bochs and QEMU virtual display (1234:1111, [`userland/capsule_driver_bga/src/constants.rs:25`](../../userland/capsule_driver_bga/src/constants.rs#L25 "DEVICE_BGA")).
 So on every real machine the desktop takes one of two paths:
 
@@ -35,7 +35,7 @@ framebuffer only` ([`src/hardware/inventory/missing.rs:28`](../../src/hardware/i
 
 "Takeover": the native driver serves the mode of the firmware with flips, a hardware cursor and
 hot plug; "mode set": it can change the mode too. The Intel profile is
-`microkernel-driver-intel-display` ([`Cargo.toml:826`](../../Cargo.toml#L826 "microkernel-driver-intel-display")), which no release ships yet.
+`microkernel-driver-intel-display` ([`Cargo.toml:832`](../../Cargo.toml#L832 "microkernel-driver-intel-display")), which no release ships yet.
 
 | Family | Shipped image | Intel profile | Vendor display documents | Page |
 |---|---|---|---|---|

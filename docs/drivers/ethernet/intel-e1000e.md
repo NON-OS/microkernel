@@ -1,6 +1,6 @@
 # Intel e1000e (82574, 82583, I217, I218, I219)
 
-Since 27 October 2026 the Standard image carries it ([`Cargo.toml:310`](../../../Cargo.toml#L310 "nonos-capsule-driver-e1000e")), started only when the PCI inventory finds one of its ids, and the Air-Gapped image drops it ([`tools/nix/config.nix:55`](../../../tools/nix/config.nix#L55 "nonos-capsule-driver-e1000e")). The e1000 driver for the older 8254x family is on the [Intel Ethernet](intel.md) page.
+Since 27 October 2026 the Standard image carries it ([`Cargo.toml:316`](../../../Cargo.toml#L316 "nonos-capsule-driver-e1000e")), started only when the PCI inventory finds one of its ids, and the Air-Gapped image drops it ([`tools/nix/config.nix:55`](../../../tools/nix/config.nix#L55 "nonos-capsule-driver-e1000e")). The e1000 driver for the older 8254x family is on the [Intel Ethernet](intel.md) page.
 
 ## Device ids
 
