@@ -2,8 +2,8 @@
 
 Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
 Unit T6 of the [plan](0024-toolchains-in-a-verified-region-plan.md); the
-copy, the layout and the gate are built and tested on the host, and
-nothing of them runs in an installer yet.
+copy, the layout and the gate are built and tested on the host, and both
+installers drive them ([install](0024-toolchains-in-a-verified-region-install.md)).
 
 ## Who writes, and with what
 
@@ -65,7 +65,7 @@ the gaps, are not read back; the kernel reads none of them.
 | T6a | the copy, `userland/nonos_disk/src/tools`, and its source over the two calls, `userland/nonos_blk_client/src/tools.rs` | built, host tests |
 | T6b | the installed layout ([layout](0024-toolchains-in-a-verified-region-layout.md)): `NONOS-TOOLS` between the data volume and the ESP, sized to the ceiling, in the table only when the stick lists a bundle | built, host tests |
 | T6c | the gate ([the kernel identity](#the-kernel-identity)): the running kernel is the kernel written to the ESP, the target on no backend of the kept disk | built, host tests |
-| T6c, installers | both installers asking the gate, the copy before the table | not built |
+| T6c, installers | both installers asking the gate, the copy before the table ([install](0024-toolchains-in-a-verified-region-install.md)) | built, host tests; booted install not run |
 | T6d | the update: the list zeroed, the bundles, the list, then the ESP | not built |
 
 ## The kernel identity

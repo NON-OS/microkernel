@@ -2,8 +2,9 @@
 
 Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
 Unit T6b of the [plan](0024-toolchains-in-a-verified-region-plan.md),
-built and tested on the host. No installer lays the partition out yet:
-that is T6c, with the [copy](0024-toolchains-in-a-verified-region-copy.md).
+built and tested on the host. Both installers lay it out with the
+[copy](0024-toolchains-in-a-verified-region-copy.md)
+([install](0024-toolchains-in-a-verified-region-install.md)).
 
 ## Where it sits
 
@@ -37,7 +38,7 @@ disk without tools it is zero, as its table reads back.
 
 | Path | The tools partition |
 |---|---|
-| install | the list zeroed after the ESP and before the table, and read back; the rest left to the copy |
+| install | the list zeroed after the ESP, then the copy before the store and the table, and the list it wrote read back |
 | update | kept as the table places it: from the end of the data partition to the ESP, whole MiBs, no more than the ceiling, the data partition no smaller than its least; nothing written into it |
 | removal | the list zeroed before the tables, only when the entry is where an update would keep it |
 
