@@ -1,0 +1,73 @@
+# Keys reach the Terminal, an app opens from it and closes, on the test
+# image (make test-image) built with nonos-capsule-calculator, driven with
+# tools/nonos-drive. Setup, the unlock,
+# the Terminal and its console are the steps of
+# userland/nonos_musl/test/libc-test.steps, with its throwaway passphrase.
+# Typing `calculator` at the console opens Calculator through the shell, and
+# leaves `[TERM-OPEN] Calculator opened` on the serial line: the keys reached
+# the Terminal. Ctrl+Alt+T brings the Terminal back in front, `kill
+# calculator` ends the app, and the shell says
+# `[WIN-CLOSE] Calculator closed: pid <p> window <w>` when the window manager
+# tells it the window is gone (capsule_desktop_shell/src/server/close_line.rs).
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:calculator
+key:ret
+until:[TERM-OPEN] Calculator opened:60
+wait:10
+shot:calculator
+key:ctrl+alt+t
+wait:10
+type:kill calculator
+key:ret
+until:[WIN-CLOSE] Calculator closed:60
+shot:closed
