@@ -45,4 +45,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "touch_gesture"
+path = "fuzz_targets/touch_gesture.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

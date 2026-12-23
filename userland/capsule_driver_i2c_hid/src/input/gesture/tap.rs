@@ -39,9 +39,10 @@ impl TouchGesture {
             self.tap_ok = true;
         }
         self.tip_frames = self.tip_frames.saturating_add(1);
-        // A physical clickpad press during the touch is its own click, so it
-        // disqualifies the tap and never double-clicks.
-        if button {
+        // A physical clickpad press during the touch, or one still held as
+        // the debounce has it, is its own click, so it disqualifies the tap
+        // and never double-clicks.
+        if button || self.was_button {
             self.tap_ok = false;
         }
         if self.was_tip {
