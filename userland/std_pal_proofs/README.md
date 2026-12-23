@@ -10,7 +10,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 |---|---|
 | `toolchain/nonos-std/sys` (36 files: 18 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
-| `userland/capsule_vfs` (24 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 19 more |
+| `userland/capsule_vfs` (25 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 20 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
 The crate adds its own model and tests:
@@ -23,6 +23,7 @@ The crate adds its own model and tests:
 | [`server.rs`](tests/vfs_links/server.rs#L2 "link handlers"), [`store.rs`](tests/vfs_links/store.rs#L2 "link store"), [`transport.rs`](tests/vfs_links/transport.rs#L2 "IPC call replaced") | The link handlers and link store of `capsule_vfs` as shipped over a small table of files, reached by std through the shipped path body and errno map |
 | [`server.rs`](tests/vfs_readdir/server.rs#L2 "list handler"), [`store.rs`](tests/vfs_readdir/store.rs#L2 "listing store"), [`types.rs`](tests/vfs_readdir/types.rs#L2 "table of files"), [`transport.rs`](tests/vfs_readdir/transport.rs#L2 "IPC call of std replaced") | The list handler, its wire types and the listing store of `capsule_vfs` as shipped, reached by std through the shipped path body and errno map |
 | [`model.rs`](tests/vfs_canonicalize/model.rs#L2 "canonicalize meets it"), [`store.rs`](tests/vfs_remove_tree/store.rs#L2 "remove_dir_all") | Models of the file service: links followed for their maker alone, a rooted caller refused readlink, and a tree a listing follows a link into |
+| [`sys.rs`](tests/vfs_canon_store/sys.rs#L2 "reaches of the file service") | What `canonicalize` reaches as the tool at the run root: its root, an empty working directory and a stat that does not follow, over the link store as shipped |
 
 ## What it proves
 
@@ -49,6 +50,7 @@ The crate adds its own model and tests:
 - [`vfs_links.rs`](tests/vfs_links.rs#L2 "Symbolic links") (9 tests): `symlink` and `read_link` send what the shipped handlers parse; a link outside `/tmp` or in a tool tree, over a name, under a missing or file parent, or read by another process is refused by its kind; a reply is checked; a hard link stays unsupported
 - [`vfs_readdir.rs`](tests/vfs_readdir.rs#L2 "read_dir") (4 tests): `read_dir` asks for the link marks with the flag the server reads, a link reads as a symlink to its maker and as a file to another process, a mark counts only at the end of a child named whole, and a directory through `..` stays refused
 - [`vfs_canonicalize.rs`](tests/vfs_canonicalize.rs#L2 "realpath") (7 tests): `canonicalize` replaces each link on the way, climbs `..` from a target, stops at the fortieth link, asks nothing at or above the file root, and answers a rooted caller with a stat
+- [`vfs_canon_store.rs`](tests/vfs_canon_store.rs#L2 "link store as shipped") (1 test): `canonicalize` over the link store as shipped, as the tool at the run root: a link of its child leads it to no path of its pack, and its own link resolves
 - [`vfs_remove_tree.rs`](tests/vfs_remove_tree.rs#L2 "remove_dir_all") (3 tests): `remove_dir_all` removes a link given or met, never its target
 - [`vfs_times_nofollow.rs`](tests/vfs_times_nofollow.rs#L2 "set_times_nofollow") (2 tests): `set_times_nofollow` asks the file service not to follow, and a link there is a loop
 - [`vfs_open_reply.rs`](tests/vfs_open_reply.rs#L2 "descriptor") (3 tests): an open installs a descriptor only after one whole VFS handle arrives

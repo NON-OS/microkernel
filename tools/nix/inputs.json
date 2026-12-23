@@ -15544,6 +15544,7 @@
    "userland/capsule_vfs/src/server/handlers/path/normalize.rs",
    "userland/capsule_vfs/src/server/handlers/path/normalize_to_buffer.rs",
    "userland/capsule_vfs/src/server/handlers/stat.rs",
+   "userland/capsule_vfs/src/server/link_rules.rs",
    "userland/capsule_vfs/src/store/fdtable",
    "userland/capsule_vfs/src/store/owned/tool_trees.rs",
    "userland/capsule_vfs/src/store/toolchains.rs",

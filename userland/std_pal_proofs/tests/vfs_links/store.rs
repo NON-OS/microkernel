@@ -91,6 +91,10 @@ impl Store {
         ];
         Store { files, links: Default::default(), link_swept: None }
     }
+
+    pub fn plant(&mut self, name: &str, is_dir: bool) {
+        self.files.push(types::File { name: name.into(), is_dir });
+    }
 }
 
 mod time {
