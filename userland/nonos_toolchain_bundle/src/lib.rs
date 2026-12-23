@@ -10,6 +10,7 @@
 
 extern crate alloc;
 
+mod ceiling;
 mod check;
 mod chunk_hash;
 mod entry;
@@ -31,6 +32,7 @@ mod table;
 mod table_budget;
 mod write;
 
+pub use ceiling::REGION_CEILING;
 pub use chunk_hash::chunk_hash;
 pub use entry::Entry;
 pub use error::BundleError;
