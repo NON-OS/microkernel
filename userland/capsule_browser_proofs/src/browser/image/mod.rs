@@ -53,6 +53,8 @@ pub mod webp;
 #[cfg(test)]
 mod ico_svg_edge_tests;
 #[cfg(test)]
+mod image_plan_edge_tests;
+#[cfg(test)]
 mod plan_side_tests;
 #[cfg(test)]
 mod stroke_join_tests;
