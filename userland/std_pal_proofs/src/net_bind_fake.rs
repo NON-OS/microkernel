@@ -4,7 +4,7 @@
 //! the status table of std, and every port asked for kept in order.
 
 use std::cell::RefCell;
-use std::io::{Error, ErrorKind, Result};
+use std::io::{Error, Result};
 
 use crate::net_status::consts::OP_BIND;
 use crate::net_status::status::status_error;
@@ -36,7 +36,7 @@ pub fn endpoint(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
 }
 
 pub fn err(msg: &'static str) -> Error {
-    Error::new(ErrorKind::Other, msg)
+    Error::other(msg)
 }
 
 pub fn sk(op: u16, body: &[u8], _cap: usize) -> Result<Vec<u8>> {
