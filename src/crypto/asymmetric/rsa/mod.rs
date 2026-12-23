@@ -42,6 +42,6 @@ pub use pkcs1::{
     verify_signature,
 };
 
-pub use pss::{sign_pss, verify_pss, verify_pss_sha384};
+pub use pss::{sign_pss, verify_pss};
 
 pub(crate) use mgf::mgf1;

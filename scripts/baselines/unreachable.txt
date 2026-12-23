@@ -53,7 +53,6 @@ src/boot/handoff/types/constants.rs:25 validate_cmdline_len
 src/boot/handoff/types/constants.rs:29 truncate_cmdline
 src/boot/main/mode.rs:24 get_boot_mode
 src/capabilities/token/validate.rs:24 is_token_signature_valid
-src/crypto/asymmetric/rsa/pss.rs:191 verify_pss_sha384
 src/crypto/core/aead.rs:104 aead_wrap
 src/crypto/core/aead.rs:117 aead_unwrap
 src/crypto/core/api/random/api.rs:38 generate_secure_key_checked
