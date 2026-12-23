@@ -22,6 +22,8 @@
 //! keeps each reply for the tests to read.
 
 // The values a setter writes and a reader gets back, behind one lock.
+extern crate alloc;
+
 #[path = "../../capsule_policy/src/store/mod.rs"]
 pub mod store;
 
@@ -34,6 +36,8 @@ pub mod server;
 
 // Which reads wait for the restore, and the steps of the restore.
 pub mod restore;
+
+pub mod keep;
 
 // A job passes and its first late ask.
 #[path = "../../capsule_policy/src/progress.rs"]
@@ -49,13 +53,13 @@ pub mod deadline;
 pub mod write_steps;
 
 #[cfg(test)]
-mod serve_tests;
-#[cfg(test)]
 mod deadline_tests;
+#[cfg(test)]
+mod not_ready_tests;
 #[cfg(test)]
 mod route_store_tests;
 #[cfg(test)]
-mod not_ready_tests;
+mod serve_tests;
 #[cfg(test)]
 mod stage_tests;
 #[cfg(test)]

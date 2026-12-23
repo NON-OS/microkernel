@@ -28,7 +28,9 @@
 //! kind, the value length, the value. The first entry is the wallpaper
 //! the era of the catalog (`era`), which no field has the id of. A record that does not frame whole is
 //! refused whole; an entry for a field this build does not keep is skipped,
-//! so a record from a later build still restores what this one knows.
+//! so a record from a later build still restores what this one knows. A later
+//! build that changes the framing itself writes another digit after `NSV`,
+//! and this one refuses the whole of it as `Refused::Newer`.
 
 use alloc::vec::Vec;
 
@@ -39,8 +41,12 @@ use crate::kind::{KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8};
 use crate::limits::STR_MAX;
 
 mod era;
+mod keep_of;
+mod refused;
 mod value;
 
+pub use keep_of::{keep_of, Keep};
+pub use refused::Refused;
 pub use value::Value;
 
 pub const SETTINGS_DIR: &[u8] = b"/nonos/settings";
@@ -48,7 +54,8 @@ pub const VALUES_PATH: &[u8] = b"/nonos/settings/values";
 
 const MAGIC: [u8; 4] = *b"NSV1";
 
-/// The fields a person sets in Settings or setup and expects to stay set.
+/// The fields a person sets in Settings or setup and expects to stay set:
+/// those `keep_of` answers `Kept` for, in the order the record has them.
 /// Persistent is not among them: it is what decides whether any are kept.
 pub const KEPT: &[Field] = &[
     Field::Username,
@@ -60,6 +67,10 @@ pub const KEPT: &[Field] = &[
     Field::WifiRadio,
     Field::Wallpaper,
     Field::WallpapersKept,
+    Field::Theme,
+    Field::HighContrast,
+    Field::FontSize,
+    Field::AnimationsEnabled,
     Field::MouseSensitivity,
     Field::SoundEnabled,
     Field::Volume,

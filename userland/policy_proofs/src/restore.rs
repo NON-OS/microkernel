@@ -26,6 +26,24 @@ pub mod awaits;
 #[path = "../../capsule_policy/src/restore/stage.rs"]
 pub mod stage;
 
+#[path = "../../capsule_policy/src/restore/apply.rs"]
+mod apply;
+#[path = "../../capsule_policy/src/restore/values.rs"]
+mod values;
+
+/// Put back a settings record read from the disk, as the restore does.
+pub fn put_back(raw: &[u8]) {
+    values::apply(raw);
+}
+
+/// Put back the answers setup kept, which come first.
+pub fn put_back_answers(raw: &[u8]) {
+    match nonos_policy_proto::setup_record::check_record(raw) {
+        Ok(record) => apply::apply(record),
+        Err(why) => apply::refused(why.name()),
+    }
+}
+
 thread_local! {
     static SETTLED: Cell<bool> = const { Cell::new(true) };
 }
@@ -37,4 +55,13 @@ pub fn set_settled(settled: bool) {
 
 pub fn awaits_restore(field: Field) -> bool {
     awaits::awaits(field, SETTLED.with(|s| s.get()))
+}
+
+pub fn settled() -> bool {
+    SETTLED.with(|s| s.get())
+}
+
+/// The stand-in store has no other files to walk.
+pub fn store_whole() -> bool {
+    true
 }

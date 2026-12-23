@@ -63,13 +63,23 @@ PIO, network, display, or focus-routing authority.
 ## Privacy and persistence
 
 The policy table lives in capsule memory and is seeded from the bootstrap
-defaults on every boot. Values set at runtime do not persist across a
-reboot, with one exception: when first-boot setup chose a mode that keeps
+defaults on every boot. On an amnesic boot nothing set at runtime outlives
+it, and nothing is written. When first-boot setup chose a mode that keeps
 state, it kept its answers in the vfs store, and `src/restore/` reads them
 back through vfs once the store has loaded and sets `Persistent`, the apps
 switched off, the network route, the keyboard layout, the wallpaper, the
 user name, the model tier, the time zone and the hostname from them
 (`src/restore/apply.rs`).
+
+What Settings changes after that is written to `/nonos/settings/values`
+about a second after the last change (`src/keep/tick.rs`) and put back
+after the answers (`src/restore/values.rs`). Which fields those are is
+decided one by one, each with its reason, in `keep_of`
+(`userland/policy_proto/src/settings_record/keep_of.rs`); a field without
+a decision does not compile. A record of an earlier build is read, and
+what it does not name keeps its default. One of a later version, or one
+that is damaged, is refused whole: the answers and the defaults stand, the
+boot goes on, and a `[POLICY]` line says why.
 
 ## Verification
 
