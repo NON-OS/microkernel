@@ -40,6 +40,8 @@ pub enum RollbackRefusal {
     Scheme,
     KeyClass,
     Reserved,
+    /// Either end of the module outside the memory the kernel maps.
+    Place,
 }
 
 impl RollbackRefusal {
@@ -51,8 +53,26 @@ impl RollbackRefusal {
             Self::Scheme => "rollback record names an unknown signature scheme",
             Self::KeyClass => "rollback record names an unknown key class",
             Self::Reserved => "rollback record has a reserved byte set",
+            Self::Place => "rollback record lies outside mapped memory",
         }
     }
+}
+
+/// Where a rollback module of `size` bytes at `base` is read, through
+/// `translate` (a physical address to its virtual one): refused when its
+/// length is not the record's, an empty one too, or when an end does not
+/// translate.
+pub fn place(
+    base: u64,
+    size: u64,
+    translate: impl Fn(u64) -> Option<u64>,
+) -> Result<u64, RollbackRefusal> {
+    if size != ROLLBACK_LEN as u64 {
+        return Err(RollbackRefusal::Length);
+    }
+    let last = base.checked_add(size - 1).ok_or(RollbackRefusal::Place)?;
+    translate(last).ok_or(RollbackRefusal::Place)?;
+    translate(base).ok_or(RollbackRefusal::Place)
 }
 
 fn u64_at(b: &[u8], at: usize) -> u64 {
