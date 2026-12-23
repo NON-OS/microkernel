@@ -1,8 +1,8 @@
 # ADR 0006, links units: the order of the work
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; L0, L1, K2,
-K3 and part of K1 built, as [below](#l0-built) and for L1 on its [own page](0006-clang-lld-image-bound-links-built-l1.md), the rest not built. No unit lands before the review of this
+ADR 0006. Accepted with conditions, each met on these pages; L0, L1, L2,
+K2, K3 and part of K1 built, as [below](#l0-built) and for L1 and L2 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -41,27 +41,27 @@ client units K1 to K3 are on main.
 ## L0, built
 
 - The one root of a request:
-  [`caller_root.rs:43`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root")
+  [`caller_root.rs:51`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root")
   reads `CallerRoot` for the sender, or for sender 0 the pid it names:
   pid 0 is `Kernel` and the kernel is not asked; a pid the kernel cannot
   answer, whose root does not fit 4096 bytes or is not text, is `Unknown`
   ([`kernel_root.rs:35`](../userland/capsule_vfs/src/server/fs_gate/kernel_root.rs#L35 "kernel_root")).
 - The gate:
-  [`caller_root.rs:74`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L74 "OP_SYMLINK")
+  [`caller_root.rs:86`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L86 "OP_SYMLINK")
   answers the two link ops before sender 0 is passed, and serves only
   `Unrooted`; `Rooted`, `Kernel` and `Unknown` are EACCES from the
   rooted gate, by every sender.
-  [`root_ask.rs:32`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L32 "held_by") is the whole of
+  [`root_ask.rs:33`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L33 "held_by") is the whole of
   `held`, so the host proofs run the gate the vfs runs, over the kernel
   answer of the shim
   ([`file_root.rs:32`](../userland/fs_proofs/libc_shim/src/file_root.rs#L32 "mk_file_root")).
 - The tests:
-  [`vfs_rooted_link_shut_tests.rs:71`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L71 "the_link_ops_are_shut_to_a_rooted_unknown_or_kernel_caller")
+  [`vfs_rooted_link_shut_tests.rs:72`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L72 "the_link_ops_are_shut_to_a_rooted_unknown_or_kernel_caller")
   sends both ops through the gate, the link pass and the handlers, by
   sender 0 for a pid at `R`, an `Unknown` pid and pid 0, and by the
   rooted and the unknown pid themselves: EACCES, no link made; by an
   unrooted pid, from sender 0 and itself, made and read as today.
-  [`vfs_rooted_link_shut_tests.rs:93`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L93 "the_root_of_a_request_is_asked_once_and_never_for_pid_0")
+  [`vfs_rooted_link_shut_tests.rs:94`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L94 "the_root_of_a_request_is_asked_once_and_never_for_pid_0")
   holds the four values to the kernel answer, and
   [`vfs_rooted_link_shut_tests.rs:120`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L120 "held_is_the_rooted_gate_and_refusal_answers_its_no")
   holds `held` and `refusal` to their text.

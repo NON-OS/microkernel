@@ -18,13 +18,13 @@ asks the pure
 what to remove before
 [`store.mkdir`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L112 "store.mkdir").
 The root is the one
-[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root")
+[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root")
 asks for the pid
 [`caller_of`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of")
 names (the sender, or for sender 0 the pid it names; pid 0 has no root),
 as [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "tool_served")
 does, answered by the kernel through
-[`request_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L55 "request_root").
+[`request_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L52 "request_root").
 A thread asks with the root of its process, which it copies
 ([`pcb_hold.rs:82`](../src/process/core/pcb_hold.rs#L82 "file_root")).
 It removes only when all four hold:

@@ -9,7 +9,7 @@ security review, the first three rejecting, the fourth and a fifth that
 confirmed it accepting with conditions; each condition is met on
 these pages and listed on the
 [review](0006-clang-lld-image-bound-links-review.md) page. A change to a
-trust path: the vfs gate, the link walk and the link store. L0 and L1 are built
+trust path: the vfs gate, the link walk and the link store. L0 to L2 are built
 ([units](0006-clang-lld-image-bound-links-units.md#l0-built)); nothing
 else here is.
 
@@ -23,6 +23,7 @@ else here is.
 | [tests](0006-clang-lld-image-bound-links-tests.md) | each test and the planted revert it catches |
 | [units](0006-clang-lld-image-bound-links-units.md) | the implementation units in order, the review class of each |
 | [built-l1](0006-clang-lld-image-bound-links-built-l1.md) | the record of L1, the store, as built |
+| [built-l2](0006-clang-lld-image-bound-links-built-l2.md) | the record of L2, the walk, as built |
 | [review](0006-clang-lld-image-bound-links-review.md) | the review rounds, each finding, each condition and where it is met |
 
 ## Context
@@ -96,7 +97,7 @@ page: four answers tighten, none widens.
 
 - **root**: the normalized path the kernel answers for the caller of a
   request: the sender, or for the client of the kernel (sender 0) the pid
-  it names ([`caller_root.rs:43`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L43 "caller_root")).
+  it names ([`caller_root.rs:51`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root")).
 - **tool tree**: an entry of `TOOL_TREES`, a child of `/tmp` with no owner,
   where the runs of one tool live; a run is `<tree>/<boot>.<n>`.
 - **at or below** and **strictly below**: by whole components, as
