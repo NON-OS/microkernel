@@ -17,62 +17,64 @@
 //! Starting every secondary CPU in the roster, each on its own kernel stack,
 //! then waiting a bounded time for them to check in and reporting the count.
 
-use core::sync::atomic::Ordering;
-
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::aarch64::boot::stack::get_kernel_stack;
+use crate::arch::aarch64::timer::current_time_ns;
 use crate::sys::serial;
 
-use super::state::CPUS_ONLINE;
-use super::{roster, start_one};
+use super::state::{online_cpu_count, ROLL};
+use super::{left_out, roster, start_one};
 
-/// How long to wait for a released CPU to check in before giving up on it.
-const CHECKIN_SPINS: u64 = 200_000_000;
+/// How long the released CPUs have to check in. A CPU that is there takes far
+/// less; one left out stays out, so a busy host under QEMU gets its share too.
+const CHECKIN_NS: u64 = 3_000_000_000;
 
 /// Power on every CPU the device tree listed except the one running this.
 ///
-/// A CPU that will not start is reported and skipped rather than halting the
+/// A CPU that will not start is reported and left out rather than halting the
 /// machine: the boot CPU is enough to run the system, and taking the whole
 /// kernel down because one core of many refused to come up turns a degraded
 /// boot into no boot at all.
 pub fn start_secondary_cpus(boot_info: &BootInfo) {
     crate::arch::aarch64::mmu::publish_for_secondaries();
-    let mut released = 0u32;
 
     for index in 1..roster::len() {
         let Some(affinity) = roster::affinity_of(index) else {
             continue;
         };
-        let Some(stack_top) = get_kernel_stack(index) else {
-            serial::println(b"[SMP] no stack for secondary, skipping");
-            continue;
-        };
-        match start_one::start(boot_info, index, affinity, stack_top) {
-            Ok(()) => released += 1,
-            Err(reason) => {
-                let mut line_out = serial::Line::new();
-                line_out.str(b"[SMP] a secondary did not start: ").str(reason).end();
-            }
+        let started = get_kernel_stack(index)
+            .ok_or(&b"no stack for it"[..])
+            .and_then(|stack_top| start_one::start(boot_info, index, affinity, stack_top));
+        if let Err(reason) = started {
+            leave_out(index, reason);
         }
     }
 
-    wait_for_checkin(released + 1);
+    wait_for_checkin();
 }
 
-fn wait_for_checkin(expected: u32) {
-    let mut spins = 0u64;
-    while CPUS_ONLINE.load(Ordering::Acquire) < expected {
-        if spins >= CHECKIN_SPINS {
-            serial::println(b"[SMP] timed out waiting for a secondary to check in");
-            break;
+fn wait_for_checkin() {
+    let start = current_time_ns();
+    for index in 1..roster::len() {
+        while !ROLL.is_settled(index) {
+            // Past the time, whoever has not answered is left out. One that is
+            // checking in just now is not, and has only stores left to make.
+            if current_time_ns().saturating_sub(start) >= CHECKIN_NS {
+                leave_out(index, b"it did not check in");
+            }
+            core::hint::spin_loop();
         }
-        spins += 1;
-        core::hint::spin_loop();
     }
     // Said either way, so a boot where every core came up says so rather than
     // saying nothing, and a boot check can read the count.
     let mut l = serial::Line::new();
-    l.str(b"[SMP] online=").dec(u64::from(CPUS_ONLINE.load(Ordering::Acquire)));
-    l.str(b" of ").dec(u64::from(expected));
+    l.str(b"[SMP] online=").dec(u64::from(online_cpu_count()));
+    l.str(b" of ").dec(roster::len() as u64);
     l.end();
+}
+
+fn leave_out(index: usize, reason: &[u8]) {
+    if ROLL.leave_out(index) {
+        left_out::say(index, roster::affinity_of(index).unwrap_or(0), reason);
+    }
 }

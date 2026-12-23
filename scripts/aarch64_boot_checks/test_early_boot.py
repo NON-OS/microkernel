@@ -33,6 +33,7 @@ def early_boot_cases():
         ("core", good_core[:3], False),
         ("core", [good_core[1], good_core[0]] + good_core[2:], False),
         ("core", good_core + ["[BOOT] refused: interrupt controller: x, mpidr=0x0000000000000000"], False),
+        ("core", good_core + ["[SMP] cpu 1 (affinity 0x0000000000000001) is left out: it did not check in"], False),
         ("core", good_core + ["!!! KERNEL PANIC !!!"], False),
         ("core", good_core + ["[UKERNEL] Entering userspace"], False),
         ("core", good_core[:2] + ["[UKERNEL] Entering userspace", "[INIT] Starting"], False),

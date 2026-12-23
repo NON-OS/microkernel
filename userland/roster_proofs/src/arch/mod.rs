@@ -1,0 +1,143 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The bring-up of the secondary CPUs, the index of a CPU, its tick and the
+//! fast IPI of an Apple core: the files of the kernel, unmodified, over the
+//! model cores of `cores`.
+
+pub mod cpu {
+    pub use crate::cores::idle_cpu;
+}
+
+#[path = "../../../../src/arch/aarch64"]
+pub mod aarch64 {
+    pub mod boot {
+        pub use crate::cores::{info, stack};
+
+        pub mod multicore {
+            mod ap_entry;
+            mod left_out;
+            pub mod roll;
+            pub mod roster;
+            mod roster_fill;
+            pub mod roster_order;
+            mod start_cpus;
+            mod state;
+            mod outside {
+                pub use crate::cores::{park, park_outside_roster};
+            }
+            mod start_one {
+                pub use crate::cores::start;
+            }
+
+            pub use ap_entry::aarch64_ap_entry;
+            pub use outside::park_outside_roster;
+            pub use start_cpus::start_secondary_cpus;
+            pub use state::{is_left_out, online_cpu_count};
+
+            /// The start of a machine: this tree latched, nobody checked in.
+            pub fn latch(tree: &[u64]) {
+                let roll: *const _ = &state::ROLL;
+                // SAFETY: a roll is atomics and nothing else, so it may be
+                // written behind a shared reference, and no core of an
+                // earlier machine asks for its place once that one has ended.
+                unsafe { roll.cast_mut().write(roll::Roll::new()) };
+                roster::populate(tree);
+            }
+        }
+    }
+
+    pub mod cpu {
+        pub mod percpu;
+
+        pub mod id {
+            pub mod affinity;
+            mod index;
+            mod mpidr {
+                pub use crate::cores::mpidr;
+            }
+            pub use affinity::{cpu_affinity, mpidr_affinity, pack_affinity};
+            pub use index::cpu_id;
+        }
+
+        pub use id::{cpu_affinity, cpu_id, mpidr_affinity};
+
+        pub fn init_cpu() {}
+    }
+
+    pub mod apple {
+        pub mod fast_ipi;
+        pub mod fiq_sources;
+        pub use crate::cores::sysregs;
+    }
+
+    pub mod interrupt_controller {
+        pub use crate::cores::{bring_up, lines};
+
+        mod apple_aic {
+            mod fiq;
+            mod ipi;
+
+            pub(super) use fiq::{take_fiq, Fiq};
+            pub(super) use ipi::{broadcast_ipi, send_ipi};
+        }
+
+        pub fn send(target: u32, line: u32) {
+            apple_aic::send_ipi(target, line).unwrap();
+        }
+
+        pub fn broadcast(line: u32) {
+            apple_aic::broadcast_ipi(line).unwrap();
+        }
+
+        /// The line of one FIQ, `None` when it named none.
+        pub fn take_fiq() -> Option<u32> {
+            match apple_aic::take_fiq() {
+                apple_aic::Fiq::Line(line) => Some(line),
+                apple_aic::Fiq::Withdrawn | apple_aic::Fiq::Unexplained => None,
+            }
+        }
+    }
+
+    pub mod timer {
+        pub mod preemption {
+            mod install;
+            pub mod state;
+            mod handler {
+                pub use crate::cores::{timer_tick, TICK_PERIOD_NS};
+            }
+
+            pub use install::{arm_on_secondary, install_on_cpu};
+            pub use state::{configure, tick_line};
+        }
+
+        pub use crate::cores::{current_time_ns, set_timer};
+        pub use preemption::{arm_on_secondary, tick_line};
+
+        pub fn init_timer_cpu() {}
+    }
+
+    pub mod exceptions {
+        pub fn install_vbar_el1() {}
+    }
+
+    pub mod mmu {
+        pub fn publish_for_secondaries() {}
+    }
+
+    pub mod security {
+        pub fn init_all() {}
+
+        pub mod pac {
+            pub fn secondary_key() -> Result<Option<[u64; 2]>, &'static str> {
+                Ok(None)
+            }
+            pub fn bind_this_cpu() {}
+
+            macro_rules! install_kernel_key {
+                ($key:expr) => {{
+                    let _: [u64; 2] = $key;
+                }};
+            }
+            pub(crate) use install_kernel_key;
+        }
+    }
+}

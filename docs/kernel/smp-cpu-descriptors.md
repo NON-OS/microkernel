@@ -80,7 +80,7 @@ The rows are in the order a CPU passes them ([`src/smp/cpu_stage.rs:21-39`](../.
 
 ## aarch64 secondaries
 
-On x86_64 the boot CPU fills the descriptor of each AP before it starts it. On aarch64 the arch layer starts the secondaries, and each fills in its own: `register_secondary` takes the roster index and the packed affinity as hardware id, refuses an index past the table, and marks the slot `Online` ([`src/smp/register_secondary.rs:30-36`](../../src/smp/register_secondary.rs#L30-L36 "register_secondary")). The secondary entry calls it before it counts itself online ([`src/arch/aarch64/boot/multicore/ap_entry.rs:68-71`](../../src/arch/aarch64/boot/multicore/ap_entry.rs#L68-L71 "register_secondary")).
+On x86_64 the boot CPU fills the descriptor of each AP before it starts it. On aarch64 the arch layer starts the secondaries, and each fills in its own: `register_secondary` takes the roster index and the packed affinity as hardware id, refuses an index past the table, and marks the slot `Online` ([`src/smp/register_secondary.rs:30-36`](../../src/smp/register_secondary.rs#L30-L36 "register_secondary")). The secondary entry calls it inside its check-in, before it counts as online ([`src/arch/aarch64/boot/multicore/ap_entry.rs:69`](../../src/arch/aarch64/boot/multicore/ap_entry.rs#L69 "register_secondary")). A CPU the boot CPU has gone on without fails that check-in, registers nothing and parks ([`src/arch/aarch64/boot/multicore/roll.rs`](../../src/arch/aarch64/boot/multicore/roll.rs#L39 "check_in")).
 
 ## The sole CPU shortcut
 

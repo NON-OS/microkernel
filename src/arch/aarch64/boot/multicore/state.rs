@@ -14,22 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `CPUS_ONLINE`: how many CPUs have checked in, with queries and a wait on it.
+//! The roll of this machine: how many CPUs are running, and which the kernel
+//! went on without.
 
-use core::sync::atomic::{AtomicU32, Ordering};
+use super::super::stack::MAX_CPUS;
+use super::roll::Roll;
 
-pub(super) static CPUS_ONLINE: AtomicU32 = AtomicU32::new(1);
+pub(super) static ROLL: Roll<MAX_CPUS> = Roll::new();
 
+/// The boot CPU, which never checks in, and every secondary that has.
 pub fn online_cpu_count() -> u32 {
-    CPUS_ONLINE.load(Ordering::Acquire)
+    1 + ROLL.up()
 }
 
-pub fn is_cpu_online(cpu: u32) -> bool {
-    cpu < CPUS_ONLINE.load(Ordering::Acquire)
-}
-
-pub fn wait_for_cpus(count: u32) {
-    while CPUS_ONLINE.load(Ordering::Acquire) < count {
-        core::hint::spin_loop();
-    }
+/// Whether the kernel went on without the CPU at roster index `index`: it is
+/// off, or parked with its interrupts masked.
+pub fn is_left_out(index: usize) -> bool {
+    ROLL.is_left_out(index)
 }

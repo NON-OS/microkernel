@@ -5,7 +5,8 @@
 # CPU list laid out with the boot CPU first (generated trees with gaps in
 # MPIDR, duplicates, a missing boot CPU and more CPUs than the roster
 # holds), and a sweep of the kernel's source for every per-CPU index on
-# aarch64. The kernel's own source is included via #[path].
+# aarch64; and the bring-up of the secondary CPUs of a machine numbered as
+# an M5, over model cores. The kernel's own source is included via #[path].
 [package]
 name = "roster_proofs"
 version = "0.1.0"
@@ -15,3 +16,6 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("nonos-trap-proof-stack-overflow", "nonos-proof-timer-fiq"))'] }
