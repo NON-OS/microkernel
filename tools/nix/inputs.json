@@ -5999,6 +5999,7 @@
    "userland/capsule_driver_iwlwifi/src/firmware/family.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_settings/src/bluetooth/panel",
+   "userland/capsule_settings/src/bluetooth/service/poll.rs",
    "userland/capsule_settings/src/settings/access/knobs.rs",
    "userland/capsule_settings/src/settings/access/shell.rs",
    "userland/capsule_settings/src/settings/access/text.rs",
