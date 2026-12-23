@@ -14,7 +14,8 @@ this file to one definition.
 The blocks follow the kernel in the boot object as
 nonos-apple-stage1/src/carry_evidence.rs reads them, and the stage hands
 each over as a handoff module: the trailer (kind 5) and record (kind 6)
-where iBoot loaded them, the measurement (kind 11) from inside the stage.
+as copies clear of the stage and the placed kernel, which may lie over what
+iBoot loaded, and the measurement (kind 11) from inside the stage.
 """
 import hashlib
 import struct
@@ -39,26 +40,33 @@ def measure(raw, rela, load_end):
 
 
 def append(obj, trailer, record):
-    """`obj` with the blocks after it; where each payload starts in it."""
-    out, at = bytearray(obj), []
+    """`obj` with the blocks after it."""
+    out = bytearray(obj)
     for magic, block in ((TRAILER, trailer), (RECORD, record)):
         out += bytes(-len(out) % 8) + magic + struct.pack("<Q", len(block))
-        at.append(len(out))
         out += block
-    return bytes(out), at
+    return bytes(out)
 
 
-def check(tmp, load, at, trailer, record, measured):
+def check(tmp, ram_base, in_use, trailer, record, measured):
     """What is wrong with the modules the stage handed over, if anything:
-    `load` where the object lay, `at` where each payload began in it."""
+    each must hold the bytes carried, read back from the RAM of the guest,
+    and touch no (start, end) of `in_use`, the stage and the placed kernel."""
     bad = []
     path = Path(tmp) / "stage1-handoff-modules.bin"
     table = path.read_bytes() if path.exists() else b""
     got = {k: (b, s) for b, s, k, _ in struct.iter_unpack("<QQII", table)}
-    want = {KIND_TRAILER: (load + at[0], len(trailer)), KIND_RECORD: (load + at[1], len(record))}
-    for kind, where in want.items():
-        if got.get(kind) != where:
-            bad.append(f"module {kind}: handed {got.get(kind)}, carried at {where}")
+    for kind, block in ((KIND_TRAILER, trailer), (KIND_RECORD, record)):
+        base, size = got.get(kind, (0, 0))
+        if size != len(block) or base < ram_base:
+            bad.append(f"module {kind}: handed {size} bytes at {base:#x}, carried {len(block)}")
+            continue
+        if any(s < base + size and base < e for s, e in in_use):
+            bad.append(f"module {kind} at {base:#x} lies in the stage or the placed kernel")
+        with open(Path(tmp) / "ram.img", "rb") as f:
+            f.seek(base - ram_base)
+            if f.read(size) != block:
+                bad.append(f"module {kind} at {base:#x} does not hold the bytes carried")
     if got.get(KIND_MEASUREMENT, (0, 0))[1] != 32:
         bad.append(f"no 32-byte measurement module: {sorted(got)}")
     path = Path(tmp) / "stage1-measurement.bin"

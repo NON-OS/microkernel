@@ -31,7 +31,7 @@ must be the root this build printed, or the target stops. The tool then
 appends the trailer and the record after the kernel, each as a block of
 a magic (`NONOSBTR`, `NONOSBRR`), a length and the bytes, eight-aligned
 ([`carry_evidence.rs:30`](../../nonos-apple-stage1/src/carry_evidence.rs#L30 "TRAILER")), and prints the
-measurement. The stage hands both over where iBoot loaded them, as
+measurement. The stage hands both over as copies it took, as
 modules 5 and 6 ([`boot_evidence.rs:26`](../../src/boot/handoff/types/boot_evidence.rs#L26 "MODULE_KIND_BOOT_TRAILER")), and keeps them out of the memory the kernel may reuse.
 
 Without a record the target stops: an object with no evidence boots to
