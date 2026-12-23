@@ -20,18 +20,18 @@
 //! and again before the copy; the record is set once a boot, so both
 //! answers agree unless no disk was kept at the first.
 
-use nonos_disk::{tools_gate, ToolsFacts, ToolsRefusal};
+use nonos_disk::{tools_gate, NonosImage, ToolsFacts, ToolsRefusal};
 use nonos_libc::attest_status;
 
 use super::chosen::{ask, backend_code};
 use crate::device::BlockDevice;
 
-/// `kernel_file` must be the slice the install writes to the ESP, so the
-/// bytes judged are the bytes written.
-pub fn tools_gate_for(target: &BlockDevice, kernel_file: &[u8]) -> Result<(), ToolsRefusal> {
+/// Judges the kernel of the very image the install writes, so the bytes
+/// judged are the bytes written.
+pub fn tools_gate_for(target: &BlockDevice, image: &NonosImage<'_>) -> Result<(), ToolsRefusal> {
     let facts = ToolsFacts {
         measured: attest_status().map(|a| a.kernel_blake3),
-        kernel_file,
+        kernel_file: image.kernel_bin,
         kept_backend: ask().map(|(code, _)| code),
         target_backend: backend_code(target.driver),
     };
