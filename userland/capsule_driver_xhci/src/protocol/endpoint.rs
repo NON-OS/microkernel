@@ -13,4 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The endpoint replies to the kernel go to.
+
 pub const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_000B;
