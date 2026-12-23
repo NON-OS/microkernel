@@ -9712,6 +9712,35 @@
   "md": [],
   "signed": []
  },
+ "userland/image_viewer_screen_proofs": {
+  "exclude": [
+   "userland/toolkit/image_tests"
+  ],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/app_skeleton",
+   "userland/assets/icons",
+   "userland/capsule_image_viewer/src/viewer",
+   "userland/capsule_install/brand/src/scale_rule.rs",
+   "userland/demo_screen_proofs/libc_shim",
+   "userland/image_viewer_screen_proofs",
+   "userland/inflate",
+   "userland/libc",
+   "userland/nonos_surface/src/present.rs",
+   "userland/nonos_surface/src/swap_driver.rs",
+   "userland/nonos_surface/src/swap_present.rs",
+   "userland/nonos_surface/src/swapchain.rs",
+   "userland/nonos_surface/src/swapchain_damage.rs",
+   "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/policy_client",
+   "userland/policy_proto",
+   "userland/toolkit"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/inflate": {
   "exclude": [],
   "include": [
