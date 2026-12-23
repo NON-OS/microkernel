@@ -19,8 +19,14 @@
 //! person opens an app from the dock, the launcher, a menu, a key or the
 //! terminal: the app woken or started for it opens focused, and nothing else.
 
-/// How long a grant waits to be used before it is gone.
+/// How long a grant waits to be used before it is gone; for an app about to
+/// start, how soon after the grant its instance must start.
 pub const GRANT_MS: u64 = 2_000;
+/// How long an instance started for a grant may take to open its first
+/// window: the time the shell follows a launch for (its launch DEADLINE_MS).
+/// A Terminal on one core under emulation takes longer than GRANT_MS to reach
+/// its window, and would open with the keys still going to the last window.
+pub const STARTING_OPEN_MS: u64 = 30_000;
 pub use super::asker::{Asker, NAME_MAX};
 use super::target::is_instance;
 pub use super::target::Target;
@@ -74,7 +80,11 @@ impl Grants {
     /// expired grant is gone.
     pub fn take(&mut self, asker: &Asker, now_ms: u64) -> bool {
         let Some((target, issued)) = self.held else { return false };
-        if now_ms < issued || now_ms - issued > GRANT_MS {
+        let good_for = match target {
+            Target::Running { .. } => GRANT_MS,
+            Target::Starting { .. } => STARTING_OPEN_MS,
+        };
+        if now_ms < issued || now_ms - issued > good_for {
             self.held = None;
             return false;
         }
@@ -85,7 +95,7 @@ impl Grants {
             Target::Starting { name, len } => {
                 asker.group.is_some()
                     && is_instance(asker.name(), &name[..usize::from(len)])
-                    && asker.started_ms.is_some_and(|s| s >= issued)
+                    && asker.started_ms.is_some_and(|s| s >= issued && s - issued <= GRANT_MS)
             }
         };
         if fits {
