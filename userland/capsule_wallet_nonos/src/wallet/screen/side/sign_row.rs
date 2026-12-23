@@ -33,7 +33,9 @@ use crate::wallet::state::State;
 
 const LABEL: &str = "Hold to sign and send";
 
-pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Draft>) {
+/// The row under a review; `back` names the second button: Go back keeps
+/// the form, Cancel drops a proved call.
+pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Draft>, back: &str) {
     let routed = !matches!(state.net.link.route, Some(WalletRoute::Down(_)) | None);
     let free = crate::wallet::act::working(state).is_none() && state.agree.split.is_none();
     let on = draft.is_some() && routed && free;
@@ -46,6 +48,6 @@ pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Dra
         hits::put(Press::Footer(0), r);
     }
     let rest = Rect::new(c.x + r.w + px(12), c.y, c.w.saturating_sub(r.w + px(12)), c.h);
-    let back = [("Go back", Style::Plain, Press::Footer(1))];
-    actions(fb, rest, &back, &[("Hold Enter", "Sign"), ("Esc", "Back")]);
+    let second = [(back, Style::Plain, Press::Footer(1))];
+    actions(fb, rest, &second, &[("Hold Enter", "Sign"), ("Esc", "Back")]);
 }

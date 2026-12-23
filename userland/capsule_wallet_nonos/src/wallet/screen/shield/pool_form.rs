@@ -58,21 +58,26 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     let Some((title, lead, press)) = form(state.shield_ui.screen) else {
         return super::pool_home::pool_home(state, fb);
     };
+    /* A call under review, and the private payment's form, are on the
+     * new frame; the deposit, withdrawal and insert forms are not yet. */
+    if let Some(d) = state.shield_ui.flow.draft.as_ref() {
+        return crate::wallet::screen::side::review_private::review_private(state, fb, d);
+    }
+    if state.shield_ui.screen == SHIELD_SEND {
+        return crate::wallet::screen::side::send_private::send_private(state, fb);
+    }
     hits::clear();
     let status = super::status::parts(state);
-    let draft = state.shield_ui.flow.draft.as_ref();
     let open = super::pool_review::idle(state);
     let stalled = pool_place::stalled(state);
     let ask = [(if stalled { "Review again" } else { press }, Weight::Primary, open || stalled)];
-    let confirm = [("Confirm", Weight::Primary, true), ("Cancel", Weight::Secondary, true)];
-    let footer: &[(&str, Weight, bool)] = if draft.is_some() { &confirm } else { &ask };
     let spec = FrameSpec {
         number: "04",
         title,
         back: true,
         backdrop: Some(Backdrop::Deposit),
         failure: state.shield_ui.failure.as_deref().or(state.failure),
-        footer,
+        footer: &ask,
         status: &status,
         scroll: state.scroll,
     };
@@ -81,15 +86,11 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     let mut y = c.y
         + wrapped(fb, c.x as i32, c.y as i32, c.w as i32, Role::Lead, lead, TEXT_3) as u32
         + GAP;
-    y += match draft {
-        Some(d) => super::pool_review::review(state, fb, d, c.x, y, c.w),
-        None => super::pool_fields::fields(state, fb, c, y, open),
-    };
+    y += super::pool_fields::fields(state, fb, c, y, open);
     hits::reach(y, state.scroll, l.content_bottom);
     end(fb, &spec, &mut l);
     super::edges::put(&l);
-    let on: &[bool] = if draft.is_some() { &[true, true] } else { &[open || stalled] };
-    super::edges::footer(&l, on);
+    super::edges::footer(&l, &[open || stalled]);
 }
 
 pub fn footer(state: &mut State, n: u8) -> EventOutcome {

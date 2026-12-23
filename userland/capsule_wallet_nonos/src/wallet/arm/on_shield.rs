@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Shield's guarded screens (moves.rs): a review, Proving with Take
-//! back, and home with a landed row offering its approval or deposits.
+//! The Shield's guarded screens (moves.rs): a review, a call of the pool
+//! under review, Proving with Take back, and home with a landed row
+//! offering its approval or deposits.
 
 use super::moves::Shown;
 use crate::wallet::screen::shield::landed_move::{landed, ROW_MOVE};
@@ -27,6 +28,10 @@ use crate::wallet::state::State;
 /// As the Shield's footer and landed rows read (screen/shield/click.rs).
 pub fn shield(state: &State) -> Option<Shown> {
     let ui = &state.shield_ui;
+    /* A call of the depth 26 pool under review, whatever form it came from. */
+    if ui.flow.draft.is_some() {
+        return Some(Shown::ShieldReview);
+    }
     match ui.screen {
         SHIELD_REVIEW => Some(Shown::ShieldReview),
         SHIELD_PROVING => {

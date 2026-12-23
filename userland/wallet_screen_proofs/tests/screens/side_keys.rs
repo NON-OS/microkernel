@@ -55,7 +55,7 @@ pub fn home_presses() {
     assert_eq!(presses(&welcome()), [Press::Footer(0), Press::Footer(2), Press::Footer(1)]);
 }
 
-fn key(state: &mut State, code: u32) {
+pub fn key(state: &mut State, code: u32) {
     let e = InputEvent {
         kind: InputKind::KeyDown,
         flags: 0,

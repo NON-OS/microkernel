@@ -23,6 +23,7 @@ mod golden;
 mod hold_rules;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod private_states;
 mod purchase;
 mod send_keys;
 mod send_states;
