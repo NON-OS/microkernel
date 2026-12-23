@@ -36,6 +36,8 @@ pub mod dma_steps;
 pub mod dma_verdict;
 
 #[cfg(test)]
+mod gpu_tests;
+#[cfg(test)]
 mod hardened_tests;
 #[cfg(test)]
 mod machine_parts;

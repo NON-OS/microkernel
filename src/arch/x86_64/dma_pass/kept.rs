@@ -19,7 +19,7 @@
 //! the owner is (a record that could not be trusted), the framebuffer's
 //! owner, and the ranges mapped for it.
 
-use super::MAX_RMRRS;
+use super::{same_device, MAX_RMRRS};
 use spin::Mutex;
 
 /// Segment, bus and devfn.
@@ -32,8 +32,8 @@ pub const MAX_RANGES: usize = MAX_RMRRS + 1;
 struct Kept {
     blocked: [Key; MAX_BLOCKED],
     count: usize,
-    /// More were blocked than kept, or the record could not be trusted:
-    /// every function but the owner reads as blocked, later ones too.
+    /// More were blocked than kept, or the record could not be trusted: every
+    /// function off the owner's device reads as blocked, later ones too.
     all_but_owner: bool,
     owner: Option<Key>,
     ranges: [(u64, u64); MAX_RANGES],
@@ -49,8 +49,7 @@ static KEPT: Mutex<Kept> = Mutex::new(Kept {
     mapped: 0,
 });
 
-/// What `block` did: kept the key by name, had it already, or had no room,
-/// so every function but the owner reads as blocked from now on.
+/// What `block` did: named the key, had it, or had no room (`all_but_owner`).
 pub(super) enum Added {
     Named,
     Again,
@@ -110,7 +109,8 @@ pub fn any_blocked() -> bool {
 /// Whether the pass kept `key` out of every domain.
 pub fn blocked(key: Key) -> bool {
     let kept = KEPT.lock();
-    kept.blocked[..kept.count].contains(&key) || (kept.all_but_owner && kept.owner != Some(key))
+    let named = kept.blocked[..kept.count].contains(&key);
+    named || (kept.all_but_owner && !same_device(kept.owner, key))
 }
 
 /// The `[start, end)` ranges the pass gave `key`'s domain, and how many;

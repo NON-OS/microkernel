@@ -32,3 +32,9 @@ holds, is not trusted: every function but the framebuffer's owner is kept
 out of every domain. A claim on a function, or on one whose isolation group
 or requester-id aliases reach a function kept out, is refused, so such a
 boot has no disk; the framebuffer stays on screen.
+
+The framebuffer owner's other functions, such as the HDMI audio of a
+discrete GPU, are stopped rather than kept out under an overflowed record,
+so the GPU's isolation group still admits its driver. One that will not
+read back stopped is kept out by name, and the GPU's claim is then refused
+with a line naming it; the boot framebuffer stays.

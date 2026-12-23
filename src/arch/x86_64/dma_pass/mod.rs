@@ -21,6 +21,7 @@
 //! `kept.rs` holds what it decided for the bring-up that follows.
 
 use crate::boot::handoff::types::dma_pass::MAX_RMRRS;
+use crate::boot::handoff::types::dma_plan::same_device;
 use crate::boot::handoff::types::memory;
 
 mod hw;

@@ -21,7 +21,7 @@
 
 use super::dma::DmaHandoff;
 use super::dma_pass::DmaHw;
-use super::dma_plan::Endpoint;
+use super::dma_plan::{same_device, Endpoint};
 pub(super) use super::machine_parts::{f, machine, pages, record};
 
 pub(super) type Key = (u16, u8, u8);
@@ -102,7 +102,7 @@ impl DmaHw for Machine {
         }
     }
     fn blocked(&self, key: Key) -> bool {
-        self.blocked.contains(&key) || (self.all_but && self.owner != Some(key))
+        self.blocked.contains(&key) || (self.all_but && !same_device(self.owner, key))
     }
     fn block_all_but(&mut self, owner: Option<Key>) {
         self.all_but = true;

@@ -60,6 +60,12 @@ pub const fn bridge_of_chipset(segment: u16, bus: u8, class: u8, subclass: u8) -
     class == CLASS_BRIDGE && subclass <= 1 && segment == 0 && bus == 0
 }
 
+/// Whether `key` is a function of the same device as `owner`: the other
+/// functions of a discrete GPU, such as its HDMI audio.
+pub fn same_device(owner: Option<(u16, u8, u8)>, key: (u16, u8, u8)) -> bool {
+    owner.is_some_and(|o| (o.0, o.1, o.2 >> 3) == (key.0, key.1, key.2 >> 3))
+}
+
 /// What the kernel does with a function before the first domain is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DmaAction {
@@ -88,8 +94,13 @@ pub fn action(
     }
     let owns = owner == Some(ep.key());
     let kept = owns || ep.vmd;
+    // Untrusted: the owner's other functions are stopped, so its group admits it.
     if !acc.entries_trusted {
-        return if kept { DmaAction::Leave } else { DmaAction::Block };
+        return match (kept, same_device(owner, ep.key())) {
+            (true, _) => DmaAction::Leave,
+            (false, true) => DmaAction::Stop,
+            (false, false) => DmaAction::Block,
+        };
     }
     match listed(rec, ep) {
         Some(DMA_REASON_UNSTOPPED) => DmaAction::Block,

@@ -57,6 +57,8 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     assert!(!blocked(display), "but the owner");
     block_all_but(Some(disk));
     assert!(!blocked(display), "the owner stays the one set first");
+    assert!(!blocked((0, 0, 0x11)), "another function of the owner's device");
+    assert!(blocked((0, 0, 0x18)) && blocked((0, 1, 0x10)), "the next device, the next bus");
 }
 
 #[test]
