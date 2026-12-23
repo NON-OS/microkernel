@@ -27,3 +27,6 @@ fn a_grid_value_with_a_wide_char_at_byte_seven_renders() {
 fn a_track_with_a_wide_char_at_byte_seven_renders() {
     renders("display:grid;grid-template-columns:repeat(auto-fill,minmax\u{e9}(1px,2px))");
 }
+
+#[path = "css_edge_tests.rs"]
+mod edges;

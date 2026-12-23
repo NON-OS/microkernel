@@ -15,3 +15,11 @@ fn a_bound_holds_at_its_own_value() {
     assert!(!media_query_matches("(max-height: 720px)", 1280, 721));
     assert!(!media_query_matches("(min-height: 720px)", 1280, 719));
 }
+
+#[test]
+fn a_range_bound_holds_at_its_own_value() {
+    assert!(media_query_matches("(width <= 768px)", 768, 720));
+    assert!(media_query_matches("(width >= 768px)", 768, 720));
+    assert!(!media_query_matches("(width < 768px)", 768, 720));
+    assert!(!media_query_matches("(width > 768px)", 768, 720));
+}

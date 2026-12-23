@@ -67,3 +67,6 @@ fn an_address_of_another_scheme_is_refused_as_not_a_web_address() {
 
 #[path = "classify_host_tests.rs"]
 mod host_tests;
+
+#[path = "scroll_rescale_tests.rs"]
+mod rescale;
