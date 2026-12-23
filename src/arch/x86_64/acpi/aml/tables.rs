@@ -57,7 +57,7 @@ fn copy_aml_block(phys: u64, name: &[u8; 4], say: bool) -> Option<Vec<u8>> {
     let name = core::str::from_utf8(name).unwrap_or("????");
     let Some(virt) = directmap(phys) else {
         if say {
-            crate::log_warn!("[ACPI] {} not read: unmapped", name);
+            crate::log_warn!("[ACPI] {} (firmware device code) not read: it is not mapped", name);
         }
         return None;
     };
@@ -70,7 +70,7 @@ fn copy_aml_block(phys: u64, name: &[u8; 4], say: bool) -> Option<Vec<u8>> {
         Ok(n) => n,
         Err(r) => {
             if say {
-                crate::log_warn!("[ACPI] {} not read: {}", name, why(r));
+                crate::log_warn!("[ACPI] {} (firmware device code) not read: {}", name, why(r));
             }
             return None;
         }

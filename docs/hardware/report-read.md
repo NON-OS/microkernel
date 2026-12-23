@@ -9,7 +9,7 @@ What each log line means, and how to read the device ids from another operating 
 | `driver-` | `[DRIVER-HDA] capsule spawned`, `[DRIVER-NVME] no controller present, not spawned` | the kernel, for each driver it starts or skips at boot |
 | `exit` | `[EXIT] driver.<name> status 2: no device present, not started`, or status 6: `device present, bring-up failed and was given up` | the kernel, when a driver ends |
 | `touchpad` | `[INFO] touchpad <id> on I2C bus <bus> addr <address> <speed> kHz, ...` | the kernel, from the ACPI tables |
-| `acpi` | `[ACPI] power button: fixed feature, polled; a press goes to the desktop as the Power key` | the kernel |
+| `acpi` | `[ACPI] power button: read by NONOS; a press goes to the desktop as the Power key` | the kernel |
 | `hda`, `audio` | `[HDA] controller 8086:<id>`, `[HDA] no playable output: <reason>` | the sound driver and server |
 | `i2chid` | `[i2chid] bind addr=<address> ...` | the touchpad driver |
 | `rtl8821ce`, `nvme` | the Wi-Fi and NVMe drivers' own lines | those drivers |

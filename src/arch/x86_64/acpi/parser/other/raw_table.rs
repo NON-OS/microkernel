@@ -48,12 +48,12 @@ pub(super) fn bytes(registry: &TableRegistry, sig: &[u8; 4]) -> Option<&'static 
 /// Why a table is refused, in plain words.
 fn said(e: TableError) -> &'static str {
     match e {
-        TableError::Absent => "not listed",
-        TableError::Unmapped => "not mapped",
-        TableError::Memory => "not in firmware memory",
+        TableError::Absent => "it is not listed",
+        TableError::Unmapped => "it is not mapped",
+        TableError::Memory => "it lies outside firmware memory",
         TableError::Length => "its length does not match its header",
-        TableError::Signature => "another signature",
-        TableError::Checksum => "its bytes do not sum to zero",
+        TableError::Signature => "the bytes there carry another name",
+        TableError::Checksum => "its bytes do not add up (a bad checksum)",
     }
 }
 

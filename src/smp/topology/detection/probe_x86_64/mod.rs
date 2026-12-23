@@ -73,8 +73,8 @@ fn secondaries(cpuid_cpus: usize) -> Vec<u32> {
     let processors = crate::arch::x86_64::acpi::processors();
     if processors.is_empty() {
         let mut l = crate::sys::serial::Line::new();
-        l.str(words::ONE_CPU).str(b" (CPUID counts ");
-        l.dec(cpuid_cpus as u64).str(b"; none is started on a guessed APIC id)");
+        l.str(words::ONE_CPU).str(b" (the processor reports ");
+        l.dec(cpuid_cpus as u64).str(b"; none is started that the firmware does not name)");
         l.end();
         return Vec::new();
     }

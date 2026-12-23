@@ -20,8 +20,8 @@ fn each_case_has_its_own_line_and_says_what_is_missing() {
         assert!(text(a).starts_with("[ACPI] power button: "), "{}", text(a));
         assert!(all[i + 1..].iter().all(|b| b != a), "{}", text(a));
     }
-    assert!(text(NO_FADT).contains("no FADT"));
-    assert!(text(ACPI_OFF).contains("SCI_EN clear"));
+    assert!(text(NO_FADT).contains("(FADT) is missing"));
+    assert!(text(ACPI_OFF).contains("(ACPI mode off)"));
 }
 
 #[test]
@@ -30,4 +30,13 @@ fn a_button_nonos_cannot_read_points_to_power_off() {
         assert!(text(said(&b)).contains("use Power Off in the desktop's menu"), "{b:?}");
     }
     assert_eq!(said(&Button::Fixed { sts_a: 0x400, sts_b: 0 }), POLLED);
+}
+
+#[test]
+fn no_power_button_line_leans_on_a_register_or_device_id() {
+    for line in [NO_FADT, ACPI_OFF, POLLED, AML, REDUCED, NOT_PORT] {
+        for word in ["SCI_EN", "PNP0C0C", "AML", "fixed feature", "polled", "I/O port"] {
+            assert!(!text(line).contains(word), "{}: {word}", text(line));
+        }
+    }
 }
