@@ -325,14 +325,14 @@ userland/vendor/socket2-shim/src/options.rs:82
 userland/vendor/socket2-shim/src/options.rs:99
 userland/vendor/socket2-shim/src/options.rs:102
 userland/vendor/socket2-shim/src/options.rs:105
-userland/vendor/socket2-shim/src/sk.rs:74
-userland/vendor/socket2-shim/src/sk.rs:75
 userland/vendor/socket2-shim/src/sk.rs:137
 userland/vendor/socket2-shim/src/socket.rs:43
 userland/vendor/socket2-shim/src/socket.rs:48
 userland/vendor/socket2-shim/src/socket.rs:205
 userland/vendor/socket2-shim/src/socket.rs:218
 userland/vendor/socket2-shim/src/socket.rs:441
+userland/vendor/socket2-shim/src/status.rs:18
+userland/vendor/socket2-shim/src/status.rs:19
 userland/vendor/tokio/src/fs/file.rs:998
 userland/vendor/tokio/src/io/bsd/poll_aio.rs:32
 userland/vendor/tokio/src/lib.rs:418

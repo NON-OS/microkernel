@@ -23,6 +23,7 @@ mod keepalive;
 mod options;
 mod sk;
 mod socket;
+mod status;
 
 pub use keepalive::TcpKeepalive;
 pub use socket::{SockRef, Socket};
@@ -123,8 +124,7 @@ impl fmt::Debug for Protocol {
     }
 }
 
-/// A socket address. `None` where the stack does not report one: an accepted
-/// connection's peer, which net.sockets does not return.
+/// A socket address, `None` where net.sockets returns none: an accepted peer.
 #[derive(Clone)]
 pub struct SockAddr(Option<SocketAddr>);
 

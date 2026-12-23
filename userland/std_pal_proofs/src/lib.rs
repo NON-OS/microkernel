@@ -78,6 +78,11 @@ mod net_status_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+#[path = "../../vendor/socket2-shim/src/status.rs"]
+mod socket2_status;
+#[cfg(test)]
+mod socket2_status_tests;
+#[cfg(test)]
 mod unistd {
     /// the thread exit of libc, here the bare Linux one.
     pub fn mk_exit(_status: i32) -> ! {

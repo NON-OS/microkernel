@@ -15539,6 +15539,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "abi/services.toml",
    "abi/syscalls.toml",
    "nonos-data/trust/capsules/hello.manifest.bin",
    "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
@@ -15574,7 +15575,8 @@
    "userland/capsule_vfs/testassets",
    "userland/capsule_vfs/testimages",
    "userland/libc/src/thread/entry.rs",
-   "userland/std_pal_proofs"
+   "userland/std_pal_proofs",
+   "userland/vendor/socket2-shim/src/status.rs"
   ],
   "md": [],
   "signed": []

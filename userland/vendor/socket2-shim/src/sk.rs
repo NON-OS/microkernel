@@ -52,8 +52,15 @@ fn port() -> io::Result<u32> {
     let (mut port, mut owner) = (0u32, 0u32);
     // SAFETY: two u32 out-slots and the service name.
     let rc = unsafe {
-        sys6(tag4(b"MSVL"), SK_NAME.as_ptr() as u64, SK_NAME.len() as u64,
-            &mut port as *mut u32 as u64, &mut owner as *mut u32 as u64, 0, 0)
+        sys6(
+            tag4(b"MSVL"),
+            SK_NAME.as_ptr() as u64,
+            SK_NAME.len() as u64,
+            &mut port as *mut u32 as u64,
+            &mut owner as *mut u32 as u64,
+            0,
+            0,
+        )
     };
     if rc == 0 {
         Ok(port)
@@ -62,29 +69,7 @@ fn port() -> io::Result<u32> {
     }
 }
 
-// The service's error codes (capsule_net_sockets/src/protocol/errno.rs), mapped
-// as std's NONOS transport and the C library map them (abi/services.toml).
-pub(crate) fn error(code: u16) -> io::Error {
-    let (kind, what) = match code {
-        5 => (io::ErrorKind::InvalidInput, "no such socket"),
-        // One code for a reset, a dead link and the handshake deadline alike,
-        // so neither ConnectionRefused nor TimedOut would be true of it.
-        6 => (io::ErrorKind::NotConnected, "the connection was not established (refused, reset or timed out)"),
-        7 => (io::ErrorKind::QuotaExceeded, "the socket table is full"),
-        8 => (io::ErrorKind::Unsupported, "address family not supported"),
-        9 => (io::ErrorKind::Unsupported, "socket type not supported"),
-        10 => (io::ErrorKind::InvalidInput, "socket not bound"),
-        12 => (io::ErrorKind::NotConnected, "socket not connected"),
-        13 => (io::ErrorKind::InvalidInput, "the socket is already bound"),
-        14 => (io::ErrorKind::AddrNotAvailable, "bad address"),
-        15 => (io::ErrorKind::PermissionDenied, "name refused"),
-        16 => (io::ErrorKind::HostUnreachable, "no DNS service to resolve the name"),
-        18 => (io::ErrorKind::ConnectionRefused, "the peer refused the connection"),
-        19 => (io::ErrorKind::TimedOut, "the connection was not established in time"),
-        _ => (io::ErrorKind::Other, "net.sockets refused the request"),
-    };
-    io::Error::new(kind, what)
-}
+pub(crate) use crate::status::error;
 
 pub(crate) fn call(op: u16, body: &[u8], reply: usize, timeout_ms: u64) -> io::Result<Vec<u8>> {
     match call_status(op, body, reply, timeout_ms)? {
@@ -94,7 +79,12 @@ pub(crate) fn call(op: u16, body: &[u8], reply: usize, timeout_ms: u64) -> io::R
 }
 
 /// `call`, handing back a refusal's status for the callers that act on it.
-pub(crate) fn call_status(op: u16, body: &[u8], reply: usize, timeout_ms: u64) -> io::Result<Result<Vec<u8>, u16>> {
+pub(crate) fn call_status(
+    op: u16,
+    body: &[u8],
+    reply: usize,
+    timeout_ms: u64,
+) -> io::Result<Result<Vec<u8>, u16>> {
     let port = port()?;
     let mut tx = Vec::with_capacity(BODY + body.len());
     tx.extend_from_slice(&SK_MAGIC.to_le_bytes());
@@ -107,8 +97,15 @@ pub(crate) fn call_status(op: u16, body: &[u8], reply: usize, timeout_ms: u64) -
     let mut rx = vec![0u8; BODY + reply];
     // SAFETY: tx and rx outlive the call.
     let n = unsafe {
-        sys6(tag4(b"MICL"), port as u64, tx.as_ptr() as u64, tx.len() as u64,
-            rx.as_mut_ptr() as u64, rx.len() as u64, timeout_ms)
+        sys6(
+            tag4(b"MICL"),
+            port as u64,
+            tx.as_ptr() as u64,
+            tx.len() as u64,
+            rx.as_mut_ptr() as u64,
+            rx.len() as u64,
+            timeout_ms,
+        )
     };
     if n == -110 {
         return Err(io::Error::new(io::ErrorKind::TimedOut, "net.sockets did not answer in time"));
@@ -134,7 +131,10 @@ pub(crate) fn u32_at(rx: &[u8], off: usize) -> u32 {
 
 pub(crate) fn endpoint(handle: u32, addr: SocketAddr) -> io::Result<[u8; 10]> {
     let SocketAddr::V4(a) = addr else {
-        return Err(io::Error::new(io::ErrorKind::Unsupported, "the NONOS network stack is IPv4 only"));
+        return Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "the NONOS network stack is IPv4 only",
+        ));
     };
     let mut b = [0u8; 10];
     b[0..4].copy_from_slice(&handle.to_le_bytes());
