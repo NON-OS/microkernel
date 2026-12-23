@@ -300,3 +300,10 @@ steps = "userland/nonos_musl/test/user-rendezvous.steps"
 pass = ["line:PASS nonos/user_rendezvous", "none:FAIL nonos/user_rendezvous"]
 # libc-test 3 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.
 alone = true
+
+[[row]]
+# A laptop's battery at 5% off the charger: the Power card warns to plug in.
+id = "battery-low"
+steps = "userland/capsule_settings/test/battery-low.steps"
+pass = ["line:[SETTINGS] Power: battery 5%, low: plug in the charger"]
+machine = ["--lane", "battery=low"]
