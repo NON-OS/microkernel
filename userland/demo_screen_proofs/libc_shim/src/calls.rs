@@ -16,7 +16,7 @@
 
 //! The plain calls: who and when, capabilities, lookups, the display.
 
-use crate::machine::{name_of, MODE, OWN_PID, PROCS};
+use crate::machine::{name_of, procs, MODE, OWN_PID};
 use crate::user_mem::{bytes, put};
 
 pub fn mk_getpid() -> u32 {
@@ -44,26 +44,37 @@ pub fn mk_time_millis() -> i64 {
     1_792_836_000_000
 }
 
-/// The demo machine keeps nothing written: it is a still of one screen.
+/// Whether the scene keeps what is written; the demo machine does not.
 pub fn mk_keeping() -> bool {
-    false
+    crate::scene::get(|s| s.keeps)
+}
+
+/// The same, or `None` from a kernel that does not answer.
+pub fn keeping() -> Option<bool> {
+    crate::scene::get(|s| s.answers.then_some(s.keeps))
+}
+
+/// The process that leads `pid`: itself, unless the scene has it a thread.
+pub fn mk_thread_group(pid: u32) -> i64 {
+    let leader = |s: &crate::scene::Scene| s.threads.iter().find(|t| t.0 == pid).map(|t| t.1);
+    i64::from(crate::scene::get(leader).unwrap_or(pid))
 }
 
 pub fn mk_cap_check(pid: u32, mask: u64) -> bool {
-    PROCS.iter().any(|&(p, _, m)| p == pid && m & mask == mask)
+    procs().iter().any(|&(p, _, m)| p == pid && m & mask == mask)
 }
 
 /// Every process's name is announced, the shown driver's among them.
 pub fn mk_service_lookup(name: *const u8, len: usize, port: *mut u32, pid: *mut u32) -> i64 {
     // SAFETY: the caller hands `len` bytes at `name`, as the real call does.
     let name = unsafe { bytes(name as usize, len) };
-    let Some(&(p, _, _)) = PROCS.iter().find(|e| name_of(e.1).as_bytes() == name) else {
+    let Some((p, _, _)) = procs().into_iter().find(|e| name_of(e.1).as_bytes() == name) else {
         return -2;
     };
     // SAFETY: each out pointer is null or a u32 the caller holds.
     unsafe {
         if !port.is_null() {
-            put(port as usize, 4000 + p);
+            put(port as usize, PORT_BASE + p);
         }
         if !pid.is_null() {
             put(pid as usize, p);
@@ -72,9 +83,30 @@ pub fn mk_service_lookup(name: *const u8, len: usize, port: *mut u32, pid: *mut 
     0
 }
 
-/// No service answers a call on the host: the proof board reads as unknown.
-pub fn mk_ipc_call_timeout(_: u64, _: *const u8, _: usize, _: *mut u8, _: usize, _: u64) -> i64 {
-    -110
+/// The port of a process is its pid over this.
+const PORT_BASE: u32 = 4000;
+
+/// A service answers what the scene says it does; on the fixed machine none
+/// does, so the proof board reads as unknown.
+pub fn mk_ipc_call_timeout(
+    port: u64,
+    ask: *const u8,
+    ask_len: usize,
+    reply: *mut u8,
+    room: usize,
+    _: u64,
+) -> i64 {
+    let of_port = |e: &(u32, &'static str, u64)| u64::from(PORT_BASE + e.0) == port;
+    let Some((_, name, _)) = procs().into_iter().find(of_port) else { return -110 };
+    // SAFETY: the caller hands `ask_len` bytes at `ask`, as the real call does.
+    let ask = unsafe { bytes(ask as usize, ask_len) };
+    let answer = crate::scene::get(|s| s.answer);
+    let Some(said) = answer(name, ask).filter(|a| a.len() <= room) else { return -110 };
+    // SAFETY: the caller hands `room` bytes at `reply`, and `said` fits them.
+    unsafe {
+        said.iter().enumerate().for_each(|(i, b)| put(reply as usize + i, *b));
+    }
+    said.len() as i64
 }
 
 pub fn nonos_display_dimensions(display: u32, w: *mut u32, h: *mut u32) -> i64 {

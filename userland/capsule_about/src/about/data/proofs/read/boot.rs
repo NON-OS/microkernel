@@ -14,31 +14,41 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot chain marks and the route the policy store chose.
+//! What the kernel holds about how it was started.
 
-use super::super::session::{Boot, Mark};
-use crate::about::data::verify::{recorded, Verdict};
-use nonos_route_choice::How;
+use nonos_libc::boot_attest::{boot_attest, AdmittedLoader, BootAttest};
+use nonos_libc::{attest_status_into, mk_attest_policy, AttestStatus, PolicyTree};
 
-pub(super) fn boot() -> Boot {
-    let mark = |v: Verdict| match v {
-        Verdict::Holds => Mark::Holds,
-        Verdict::Broken => Mark::Broken,
-        Verdict::Unknown => Mark::Unknown,
-    };
-    match recorded() {
-        Some(r) => Boot {
-            signature: mark(r.kernel_signature),
-            attestation: mark(r.attestation),
-            proof: mark(r.proof),
-        },
-        None => Boot { signature: Mark::Unknown, attestation: Mark::Unknown, proof: Mark::Unknown },
-    }
+use super::super::judge::facts::{Loader, Record, Tree, Trees};
+
+pub(super) fn loader() -> Option<Loader> {
+    let under = |a: &AdmittedLoader| Tree { root: a.root, epoch: a.epoch };
+    Some(match boot_attest()? {
+        BootAttest::Measured(a) => Loader::Measured { measurement: a.measurement, tree: under(&a) },
+        BootAttest::SelfReported(a) => {
+            Loader::SelfReported { measurement: a.measurement, tree: under(&a) }
+        }
+        BootAttest::Refused(code) => Loader::Refused(code),
+        BootAttest::NoEvidence => Loader::NoEvidence,
+        BootAttest::NotYet => Loader::NotYet,
+    })
 }
 
-/// The route the person chose, as nonos_route_choice reads and maps it;
-/// None when the store did not answer.
-pub(super) fn chosen_route() -> Option<u8> {
-    let chosen = nonos_route_choice::read();
-    (chosen.how != How::Unread).then(|| chosen.choice.byte())
+pub(super) fn record() -> Option<Record> {
+    let mut a = AttestStatus::default();
+    if attest_status_into(&mut a) != 0 {
+        return None;
+    }
+    Some(Record {
+        proof: a.zk_verified,
+        signature: a.kernel_sig_ok,
+        attested: a.zk_attestation_ok,
+        secure_boot: a.secure_boot,
+        kernel: a.kernel_blake3,
+    })
+}
+
+pub(super) fn trees() -> Option<Trees> {
+    let tree = |t: PolicyTree| Tree { root: t.root, epoch: t.epoch };
+    mk_attest_policy().map(|p| Trees { kernel: p.kernel.map(tree), capsule: p.capsule.map(tree) })
 }

@@ -48,53 +48,53 @@ pub const DMA: u64 = 1 << 19;
 pub const PIO: u64 = 1 << 20;
 pub const ATTEST_READ: u64 = 1 << 31;
 
-// Reach that lets a capsule drive physical devices without going through a
-// broker. Grouped here because it is asked for as one question far more often
-// than one bit at a time.
-pub const RAW_HARDWARE: u64 = HARDWARE | DRIVER | MMIO | IRQ | DMA | PIO;
 pub const ALL_CAPS: &[CapDescriptor] = &[
-    CapDescriptor { bit: CORE_EXEC, name: b"CoreExec", role: b"run user code" },
-    CapDescriptor { bit: IO, name: b"IO", role: b"raw port + console io" },
-    CapDescriptor { bit: NETWORK, name: b"Network", role: b"open sockets" },
-    CapDescriptor { bit: IPC, name: b"IPC", role: b"toolkit calls + event recv" },
-    CapDescriptor { bit: MEMORY, name: b"Memory", role: b"mmap the paint buffer" },
-    CapDescriptor { bit: CRYPTO, name: b"Crypto", role: b"call crypto primitives" },
-    CapDescriptor { bit: FILESYSTEM, name: b"FileSystem", role: b"vfs read/write" },
-    CapDescriptor { bit: HARDWARE, name: b"Hardware", role: b"raw hardware register access" },
-    CapDescriptor { bit: DEBUG, name: b"Debug", role: b"proof markers via MkDebug" },
-    CapDescriptor { bit: ADMIN, name: b"Admin", role: b"reboot/shutdown" },
+    CapDescriptor { bit: CORE_EXEC, name: b"CoreExec", role: b"Run" },
+    CapDescriptor { bit: IO, name: b"IO", role: b"Use the raw console" },
+    CapDescriptor { bit: NETWORK, name: b"Network", role: b"Open network connections" },
+    CapDescriptor { bit: IPC, name: b"IPC", role: b"Exchange messages with other programs" },
+    CapDescriptor { bit: MEMORY, name: b"Memory", role: b"Get memory for itself" },
+    CapDescriptor { bit: CRYPTO, name: b"Crypto", role: b"Use the cryptography of the kernel" },
+    CapDescriptor { bit: FILESYSTEM, name: b"FileSystem", role: b"Read and write files" },
+    CapDescriptor { bit: HARDWARE, name: b"Hardware", role: b"Reach hardware registers" },
+    CapDescriptor { bit: DEBUG, name: b"Debug", role: b"Write marks to the kernel log" },
+    CapDescriptor { bit: ADMIN, name: b"Admin", role: b"Restart and switch off" },
     CapDescriptor {
         bit: REGISTER_SERVICE,
         name: b"RegisterService",
-        role: b"publish an IPC endpoint",
+        role: b"Offer a service to other programs",
     },
     CapDescriptor {
         bit: GFX_DISPLAY_QUERY,
         name: b"GraphicsDisplayQuery",
-        role: b"learn display dimensions",
+        role: b"Ask how large the display is",
     },
     CapDescriptor {
         bit: GFX_SURFACE_CREATE,
         name: b"GraphicsSurfaceCreate",
-        role: b"register the paint surface",
+        role: b"Have a surface to draw in",
     },
     CapDescriptor {
         bit: GFX_SURFACE_MAP,
         name: b"GraphicsSurfaceMap",
-        role: b"map a registered surface",
+        role: b"Map a registered surface",
     },
     CapDescriptor {
         bit: GFX_PRESENT,
         name: b"GraphicsPresent",
-        role: b"flush a surface for scanout",
+        role: b"Put a surface on the display",
     },
-    CapDescriptor { bit: DEVICE_ENUM, name: b"DeviceEnum", role: b"enumerate broker devices" },
-    CapDescriptor { bit: DRIVER, name: b"Driver", role: b"claim a broker device" },
-    CapDescriptor { bit: MMIO, name: b"Mmio", role: b"map device mmio" },
-    CapDescriptor { bit: IRQ, name: b"Irq", role: b"bind a device irq" },
-    CapDescriptor { bit: DMA, name: b"Dma", role: b"grant a dma window" },
-    CapDescriptor { bit: PIO, name: b"Pio", role: b"raw port io" },
-    CapDescriptor { bit: ATTEST_READ, name: b"AttestRead", role: b"read the attestation registry" },
+    CapDescriptor { bit: DEVICE_ENUM, name: b"DeviceEnum", role: b"List the devices" },
+    CapDescriptor { bit: DRIVER, name: b"Driver", role: b"Take over a device" },
+    CapDescriptor { bit: MMIO, name: b"Mmio", role: b"Map the registers of a device" },
+    CapDescriptor { bit: IRQ, name: b"Irq", role: b"Receive the interrupts of a device" },
+    CapDescriptor { bit: DMA, name: b"Dma", role: b"Let a device reach its memory" },
+    CapDescriptor { bit: PIO, name: b"Pio", role: b"Use the ports of a device" },
+    CapDescriptor {
+        bit: ATTEST_READ,
+        name: b"AttestRead",
+        role: b"Read the record of what was admitted",
+    },
 ];
 
 pub use super::own_caps::MASK;

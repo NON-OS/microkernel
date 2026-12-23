@@ -15,10 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::text::{left, mono_left};
-use nonos_toolkit::widgets::{NavItem, Rect, Separator};
+use nonos_toolkit::widgets::text::{centre_top, left, mono_left};
 
 use crate::about::data::build::VERSION;
 use crate::about::data::product::NAME;
@@ -26,41 +24,35 @@ use crate::about::format::trimmed;
 use crate::about::section::SECTIONS;
 use crate::about::state::State;
 
-use super::hover::look;
-use super::metrics::metrics;
+use super::hit::Target;
+use super::metrics::{frame, Frame};
 use super::mono::valid;
-use super::nav_geom::{rect, row_w, row_x};
+use super::nav_geom::rect;
 
-/// The footer band, its text's top inside it and its second line's step, in
-/// logical pixels.
-const SIDE_FOOT_H: u32 = 64;
-const SIDE_FOOT_TOP: u32 = 12;
-const SIDE_FOOT_LINE: u32 = 24;
-
-/// The sidebar down the window's left side, `h` tall: a shared entry per
-/// section in the box `nav_geom` gives it, each drawing the pointer's hover.
-pub fn paint(fb: &mut PaintBuffer, state: &State, h: u32) {
-    let (r, side, hair) = (roles(), metrics().sidebar_w, scale().hair());
-    fb.fill_rect(0, 0, side, h, r.sunken.argb());
-    fb.fill_rect(side - hair, 0, hair, h, r.border.argb());
+/// The rail: the sections as plain words on the ground of the window, the
+/// open one in the accent and the one under the pointer in white.
+pub fn paint(fb: &mut PaintBuffer, state: &State) {
+    let (r, f) = (roles(), frame(state.fb_w, state.fb_h));
     for (i, section) in SECTIONS.iter().enumerate() {
-        let item = NavItem::new(valid(section.nav_label())).icon(section.icon());
-        let look = look(&state.pointer, state.hover, *section);
-        item.active(*section == state.section).state(look).draw(fb, rect(i));
+        let ink = if *section == state.section {
+            r.accent
+        } else if state.hover == Some(Target::Nav(*section)) {
+            r.text
+        } else {
+            r.text_2
+        };
+        let top = centre_top(rect(&f, i).y, f.nav_h, f.nav_px);
+        left(fb, f.nav_x, top, valid(section.nav_label()), ink, f.nav_px);
     }
-    paint_foot(fb, h);
+    paint_foot(fb, &f, state.fb_h);
 }
 
-// The footer mark is the window's provenance in two lines: which system this is
-// and which image of it, taken from the same VERSION file the build embeds.
-fn paint_foot(fb: &mut PaintBuffer, h: u32) {
-    let (r, m, s) = (roles(), metrics(), scale());
-    let px = m.body_px;
-    let y = h.saturating_sub(s.px(SIDE_FOOT_H));
-    Separator::new().draw(fb, Rect { x: row_x(), y, w: row_w(), h: s.hair() });
-    let (x, top) = (row_x() + m.nav_pad_x, y + s.px(SIDE_FOOT_TOP));
-    left(fb, x, top as i32, valid(NAME), r.accent, px);
-    let line = (top + s.px(SIDE_FOOT_LINE)) as i32;
-    let advance = left(fb, x, line, "v", r.muted, px);
-    mono_left(fb, advance.max(0) as u32, line, valid(trimmed(VERSION)), r.muted, px);
+// Which system this is and which image of it, from the VERSION file the
+// build embeds.
+fn paint_foot(fb: &mut PaintBuffer, f: &Frame, h: u32) {
+    let r = roles();
+    let y = h.saturating_sub(f.foot_h + f.name_up) as i32;
+    left(fb, f.nav_x, y, valid(NAME), r.text_2, f.foot_px);
+    let version = valid(trimmed(VERSION));
+    mono_left(fb, f.nav_x, y + f.name_step as i32, version, r.muted, f.foot_px);
 }

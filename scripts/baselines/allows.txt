@@ -15,9 +15,6 @@ userland/ahci_link_proofs/src/clock/mod.rs:13
 userland/anon_onion_proofs/shim/src/lib.rs:26
 userland/anon_onion_proofs/src/lib.rs:34
 userland/arch_paging_proofs/src/lib.rs:9
-userland/attest_doc_proofs/src/doc_parse/mod.rs:6
-userland/attest_doc_proofs/src/doc_parse/mod.rs:9
-userland/attest_doc_proofs/src/doc_parse/mod.rs:12
 userland/audio_proto_proofs/src/lib.rs:32
 userland/audio_proto_proofs/src/server/mod.rs:21
 userland/audio_proto_proofs/src/server/mod.rs:29

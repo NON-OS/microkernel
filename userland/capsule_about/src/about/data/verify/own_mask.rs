@@ -19,6 +19,7 @@
 use nonos_libc::mk_cap_check;
 
 use super::super::caps::MASK;
+use super::super::own_caps::declared;
 use super::types::Verdict;
 
 /// Two independent kernel paths must agree: the mask in the process table,
@@ -32,5 +33,5 @@ pub fn own_mask_verdict(me: u32, from_table: u64) -> Verdict {
     if from_table == 0 {
         return Verdict::Unknown;
     }
-    Verdict::from_bool(from_table == MASK && mk_cap_check(me, MASK))
+    Verdict::from_bool(declared(from_table) && mk_cap_check(me, MASK))
 }

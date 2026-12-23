@@ -21,8 +21,6 @@
 
 use nonos_hwreport::census::{parse, Census, State};
 
-/// The classes and the verdict.
-pub const ROWS: usize = 12;
 /// A value's room: the state and its reason, cut to fit.
 pub const VALUE: usize = 96;
 

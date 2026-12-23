@@ -15,10 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! How the kernel admitted this window, as its attestation registry records
-//! it, and the badge the Overview draws for it. Pure, so the rule is proven on
+//! it, and the words the window has for it. Pure, so the rule is proven on
 //! the host (apps_proofs about_tests).
-
-use super::trust::HYBRID_SCHEME;
 
 /// The registry's authority byte for a capsule that ran on a publisher's
 /// signature with no proof behind it.
@@ -26,8 +24,12 @@ const PUBLISHER: u8 = 255;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Admission {
-    /// Listed, admitted under a proof (the vendor's tree or an enrolled root).
+    /// Listed, found in the signed tree of the release.
     Proved,
+    /// Listed, let in under a root a person enrolled on this machine.
+    Enrolled,
+    /// Listed under a proof by a kernel this boot did not prove itself.
+    Unbacked,
     /// Listed, admitted on a publisher's signature alone.
     SignedOnly,
     /// The registry answered and this window's pid is not in it.
@@ -47,8 +49,18 @@ pub fn of(me: u32, entries: Option<&[(u32, u8)]>) -> Admission {
     }
     match entries.iter().find(|(pid, _)| *pid == me) {
         Some((_, PUBLISHER)) => Admission::SignedOnly,
-        Some(_) => Admission::Proved,
+        Some((_, 0)) => Admission::Proved,
+        Some(_) => Admission::Enrolled,
         None => Admission::Missing,
+    }
+}
+
+/// The same admission in this boot: the word of a kernel that is not proven
+/// proves nothing about a program.
+pub fn under(a: Admission, kernel_proven: bool) -> Admission {
+    match a {
+        Admission::Proved if !kernel_proven => Admission::Unbacked,
+        other => other,
     }
 }
 
@@ -57,9 +69,15 @@ pub fn of(me: u32, entries: Option<&[(u32, u8)]>) -> Admission {
 /// never drawn as one.
 pub fn badge(a: Admission) -> (&'static [u8], bool, &'static [u8]) {
     match a {
-        Admission::Proved => (b"Verified", true, HYBRID_SCHEME),
-        Admission::SignedOnly => (b"Signed, no proof", false, HYBRID_SCHEME),
-        Admission::Missing => (b"Not admitted", false, b"not in the attestation registry"),
-        Admission::Unread => (b"Unknown", false, b"attestation registry not readable"),
+        Admission::Proved => (b"Verified", true, b"A proven kernel found it in the release"),
+        Admission::Enrolled => {
+            (b"Enrolled here", false, b"A person let it in, and it is not in the release")
+        }
+        Admission::Unbacked => (b"Not proven", false, b"The kernel itself is not proven"),
+        Admission::SignedOnly => {
+            (b"Signed, no proof", false, b"A publisher signed it and no proof covers it")
+        }
+        Admission::Missing => (b"Not admitted", false, b"Not in the attestation registry"),
+        Admission::Unread => (b"Unknown", false, b"The attestation registry is not readable"),
     }
 }

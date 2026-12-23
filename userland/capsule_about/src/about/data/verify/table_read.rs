@@ -22,14 +22,11 @@ use super::procs::{each, name_of};
 use super::table::Tally;
 
 pub fn read(me: u32) -> Option<Tally> {
-    let mut t = Tally { masks: Vec::new(), names: Vec::new(), total: 0, unmasked: 0, own_mask: 0 };
+    let mut t = Tally { masks: Vec::new(), names: Vec::new(), pids: Vec::new(), own_mask: 0 };
     let answered = each(|e| {
         t.masks.push(e.caps);
         t.names.push(name_of(e).to_vec());
-        t.total += 1;
-        if e.caps == 0 {
-            t.unmasked += 1;
-        }
+        t.pids.push(e.pid);
         // 0 is the kernel's "unknown" answer for a pid, and no process has it.
         if me != 0 && e.pid == me {
             t.own_mask = e.caps;

@@ -21,6 +21,7 @@ and [docs/using/audio.md](../../docs/using/audio.md).
 | video player | why the library is empty | `video_tests.rs` (5) |
 | process manager | the table and status-strip notes | `pm_tests.rs` (8) |
 | audio player | the WAV decoder, resampler, waveform peaks, track limit, the play, pause and feed state machine, and its trouble messages | `audio_tests.rs` (13), `audio_load_tests.rs` (7) |
+| Proofs (`capsule_about`) | the admission, the pages, the lines of each section, the mark, the view, the keys and the pointer, on a boot of `attest_doc_proofs` | `about_tests.rs` (8) and `about_*_tests.rs` (35), and `tests/about_*.rs` at each scale and text size |
 
 The file manager, the text editor and settings have proof crates of their
 own and are not mounted here.

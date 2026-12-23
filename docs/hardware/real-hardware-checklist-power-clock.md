@@ -9,7 +9,7 @@ embedded controller; every image runs its power-only build ([`Capsule.mk:22-23`]
 nothing else on the machine. It has never
 run on this laptop: QEMU has no battery. The `[ACPI]` lines of the capsule
 print on a development image only (`standard-dev`, `Debug` granted to the
-capsule); on Standard, the bar and About are the test.
+capsule); on Standard, the bar and Proofs are the test.
 
 - [ ] What to boot: `standard-dev` from the same commit as the result you
       report, on battery, AC unplugged, lid open.
@@ -17,12 +17,12 @@ capsule); on Standard, the bar and About are the test.
       ("57%"), not "Battery status unavailable" and not "No battery". Note
       the percentage, and what the setup screen of the firmware or another
       OS says it is (a few points apart is fine).
-- [ ] About, System: the Power card says Battery `57%` (the same number),
-      State `Discharging`, AC `Offline`.
+- [ ] Proofs, System: the Power line says `57%, discharging, off mains`
+      (the same number).
 - [ ] Plug the AC in. Within a minute the bar says "57% Charging" and
-      About says State `Charging`, AC `Online`. A full battery on AC says
-      the number alone and State `Not charging`. Unplug: within a minute
-      the word Charging goes and About says `Discharging`, `Offline`.
+      Proofs says `charging, on mains`. A full battery on AC says the
+      number and `not charging`. Unplug: within a minute the word Charging
+      goes and Proofs says `discharging, off mains`.
       Note how many seconds each change took: under a few is the EC
       event; up to a minute is the poll.
 - [ ] Close the lid for five seconds, then open it: the screen goes dark
@@ -38,7 +38,7 @@ capsule); on Standard, the bar and About are the test.
       plus the kernel `[ACPI] region ...` grants and its posture line.
       Then `log driver- exit > drivers.txt` as usual.
 - [ ] Send back: `acpi.txt`, `drivers.txt`, photos of the bar on battery
-      and on AC, and the About Power card. Say if any line reads `faulted`,
+      and on AC, and the Power line of Proofs. Say if any line reads `faulted`,
       `refused`, `SCI not bound` ([`sci.rs:97`](../../userland/capsule_acpi/src/boot/sci.rs#L97 "Line")) or `no usable`, and quote it. The lines
       carry no serial number: the serial string of the battery is never logged.
 

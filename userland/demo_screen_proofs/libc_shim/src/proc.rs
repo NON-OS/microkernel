@@ -17,7 +17,7 @@
 //! MkProcStat over the fixed machine: a null buffer counts the processes,
 //! a buffer gets the header and up to `max` rows.
 
-use crate::machine::{name_of, PROCS};
+use crate::machine::{name_of, procs};
 pub use crate::proc_types::{ProcStatEntry, PROC_FLAG_DEBUG_WITHHELD, PROC_NAME_LEN};
 pub use crate::procstat_header::ProcStatHeader;
 
@@ -25,7 +25,8 @@ const GIB_KB: u64 = 1024 * 1024;
 
 fn header() -> ProcStatHeader {
     ProcStatHeader {
-        count: PROCS.len() as u32,
+        count: procs().len() as u32,
+        boot_flags: crate::scene::get(|s| s.boot_flags),
         version: 4,
         mem_total_kb: 4 * GIB_KB,
         mem_free_kb: 3 * GIB_KB + 211_000,
@@ -37,20 +38,22 @@ fn header() -> ProcStatHeader {
 }
 
 fn entry(i: usize) -> ProcStatEntry {
-    let (pid, name, caps) = PROCS[i];
+    let (pid, name, caps) = procs()[i];
     let name = name_of(name).as_bytes();
     let mut e = ProcStatEntry { pid, state: 3, priority: 2, caps, ..ProcStatEntry::default() };
     e.name_len = name.len().min(PROC_NAME_LEN) as u8;
     e.name[..e.name_len as usize].copy_from_slice(&name[..e.name_len as usize]);
+    // The first ones start with the kernel, the later ones a little after.
+    e.uptime_ms = 8_049_000 - 400 * i as u64;
     e.mem_kb = 2048 + 512 * i as u64;
     e
 }
 
 pub fn mk_proc_stat(buf: *mut u8, max: u32) -> i64 {
     if buf.is_null() {
-        return PROCS.len() as i64;
+        return procs().len() as i64;
     }
-    let rows = (max as usize).min(PROCS.len());
+    let rows = (max as usize).min(procs().len());
     let (head, row) = (size_of::<ProcStatHeader>(), size_of::<ProcStatEntry>());
     // SAFETY: the caller hands room for a header and `max` rows, as the
     // real call requires; both are plain integers written unaligned.

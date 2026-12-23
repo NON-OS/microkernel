@@ -14,17 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod card;
-pub mod chrome;
-pub mod gauge;
-pub mod gauge_value;
 pub mod hit;
 pub mod hover;
-pub mod kv;
 pub mod metrics;
 pub mod mono;
 pub mod nav_geom;
-pub mod screens;
+pub mod proofs;
+pub mod sheet;
 pub mod sidebar;
 pub mod status_bar;
 

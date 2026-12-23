@@ -61,3 +61,11 @@ fn both_checks_count_what_the_model_forbids() {
     println!("tables with a stray Admin {}, with a secret logger {}", red[0], red[1]);
     assert!(red[0] >= 1_290 && red[1] >= 1_990, "{red:?}");
 }
+
+#[test]
+fn a_linux_guest_breaks_no_rule_and_an_admitted_program_with_a_blank_row_does() {
+    let admitted = [(0, 0), (2, 0x19), (3, 0x1D), (4, 0)];
+    let rows = |vfs| [(1, 0x7FFF), (2, vfs), (3, 0x1D), (4, 0), (50, 0), (51, 0)];
+    assert_eq!(blank(rows(0x19).into_iter(), &admitted), 0, "two guests, and one admitted bare");
+    assert_eq!(blank(rows(0).into_iter(), &admitted), 1);
+}

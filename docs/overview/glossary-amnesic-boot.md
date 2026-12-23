@@ -32,13 +32,12 @@ Evidence that what runs is what was enrolled. The loader checks the
 trailer of the kernel before the jump, the kernel checks the loader against the boot-root
 record, and the spawn gate checks every capsule trailer; the kernel records
 each running capsule measurement and the authority whose tree proved it, which
-a holder of `AttestRead` can read. The Proofs screen of About marks each part with a
-tick when it holds, a cross when it is broken and a dash when it could not be
-read, and never draws an unread part as a pass. Explained in [STARK
+a holder of `AttestRead` can read. The window
+named Proofs draws a step in cyan only when a check in this boot covers it, and
+says of every other step why it does not. Explained in [STARK
 attestation](../security/stark-attestation-checks.md#who-checks-them). Code:
 [`src/security/attest_registry/mod.rs:39`](../../src/security/attest_registry/mod.rs#L39 "authority_of"),
-[`userland/capsule_about/src/about/data/proofs/session/mod.rs:24`](../../userland/capsule_about/src/about/data/proofs/session/mod.rs#L24 "verdict"),
-[`userland/capsule_about/src/about/ui/screens/verify_mark.rs:33`](../../userland/capsule_about/src/about/ui/screens/verify_mark.rs#L33 "MARK").
+[`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L96-L134 "verdict").
 
 ## Attestation trailer
 

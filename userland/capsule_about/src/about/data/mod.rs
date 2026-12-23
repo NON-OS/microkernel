@@ -14,17 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod abi;
 pub mod admission;
 pub mod attest_challenge;
-pub mod attest_doc;
 pub mod battery;
 pub mod build;
 pub mod caps;
 pub mod census;
 pub mod display;
 pub mod dma_words;
-pub mod doc_parse;
 pub mod layout;
 pub mod license;
 pub mod machine;

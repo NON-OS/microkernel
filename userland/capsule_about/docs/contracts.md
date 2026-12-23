@@ -24,22 +24,29 @@ services:
 
 - `MkCapCheck` on its own pid compares the word it holds with the one it was
   built to ask for ([`src/about/data/verify/own_mask.rs`](../src/about/data/verify/own_mask.rs)).
-- `MkAttestStatus` gives the boot verdicts and `MkAttestEntries` the attested
-  capsules with their measurements; `MkProcStat` and `MkGetPid` feed System,
-  Trust and the live process board.
-- On open, `MkAttestDoc` asks once for a TPM-signed attestation document over a
-  fresh challenge ([`src/about/data/attest_doc.rs`](../src/about/data/attest_doc.rs)); a machine without a TPM shows
-  the refusal as a refusal.
-- `MkServiceLookup` with `MkIpcCall` reaches `policy` and `attest` for the Proofs
-  board and the chosen route; a lookup of `driver.virtio_gpu0` (no call) tells
-  Display which present path is live. `MkTimeMillis` and `MkTimeMonotonic` give
-  the clock and uptime.
+- `MkBootAttest` gives what the kernel found about its loader, `MkAttestStatus`
+  the record of the loader about the kernel, and `MkAttestPolicy` the roots and
+  epochs both were held against ([`src/about/data/proofs/read/boot.rs`](../src/about/data/proofs/read/boot.rs)).
+- `MkAttestEntries` gives the admitted programs with their measurements, and
+  `MkProcStat` the processes they are held against; System and This window read
+  the second too. `MkThreadGroup` tells a thread from a program.
+- `MkAttestDoc` asks for a TPM-signed document over 32 bytes of `CryptoRandom`
+  after the first frame, on `R`, when the list of programs is no longer the
+  signed one and before the document is five minutes old
+  ([`src/about/data/proofs/read/ask.rs`](../src/about/data/proofs/read/ask.rs)). A worker thread (`MkThreadSpawn`)
+  makes the call, and the window looks for the answer on each tick. The kernel
+  signs one a second at most and gives no reason for a refusal, so the window
+  names both causes a refusal can have.
+- `MkServiceLookup` with `MkIpcCall` reaches `policy` and `attest` for the
+  chosen route and the last report of its transport, and the clipboard for `C`;
+  a lookup of `driver.virtio_gpu0` (no call) tells System which present path is
+  live. `MkTimeMillis` and `MkTimeMonotonic` give the clock and uptime.
 
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS = 0x80001819` is the whole authority the window asks for.
-CoreExec runs user code; IPC reaches policy, attest and the window services;
-Memory is the heap; GraphicsDisplayQuery reads the framebuffer size for Display;
+CoreExec runs user code; IPC reaches policy, attest, the clipboard and the window services;
+Memory is the heap; GraphicsDisplayQuery reads the framebuffer size for System;
 GraphicsSurfaceCreate makes its window surface; AttestRead reads the attestation
 entries and the mask of every live capsule from `MkProcStat`. No Network, FileSystem,
 Crypto, Driver, Admin or RegisterService capability is requested: the window
@@ -49,5 +56,11 @@ it.
 
 ## Privacy and persistence
 
-The capsule reads no user data and writes nothing. The attestation challenge is
-fresh each time the window opens. Nothing is persisted between runs.
+The capsule reads no user data and writes nothing. Each request to the TPM
+carries a random challenge. Nothing is persisted between runs.
+
+`C` copies every line, reason and value. After the TPM answered, the copy holds
+the key of the TPM, which names this machine for as long as the TPM keeps it, and
+the window says so at the foot and copies on the second press. The code of `Q`
+holds the version, the measurements and the roots. Machines that run the same
+image show the same code, apart from whether the loader was measured.

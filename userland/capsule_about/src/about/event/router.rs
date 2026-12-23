@@ -14,55 +14,44 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{
-    EventOutcome, InputEvent, InputKind, KEY_DOWN, KEY_END, KEY_ESC, KEY_HOME, KEY_PAGE_DOWN,
-    KEY_PAGE_UP, KEY_TAB, KEY_UP, MOD_SHIFT,
-};
+use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
 
-use super::on_arrow_down::on_arrow_down;
-use super::on_arrow_up::on_arrow_up;
-use super::on_end::on_end;
-use super::on_esc::on_esc;
-use super::on_home::on_home;
-use super::on_page_down::on_page_down;
-use super::on_page_up::on_page_up;
-use super::on_pointer_button::on_pointer_button;
-use super::on_shift_tab::on_shift_tab;
-use super::on_tab::on_tab;
-use crate::about::scroll_wheel::wheel_to;
+use super::{keys, proofs, scroll};
+use crate::about::section::Section;
 use crate::about::state::State;
-use crate::about::ui::hover::on_pointer;
+use crate::about::ui::hit::{self, Target};
+use crate::about::ui::hover::{on_pointer, rehover};
 
 pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
-    if let Some(out) = on_pointer(&mut state.pointer, &mut state.hover, &event) {
+    if let Some(out) = on_pointer(state, &event) {
         return out;
     }
-    if event.kind == InputKind::ButtonDown {
-        return on_pointer_button(state, event.x, event.y);
-    }
-    // The wheel was delivered and dropped, so the longer screens (Licenses,
-    // Proofs, Trust) could only be read with the keys.
-    if event.kind == InputKind::Wheel {
-        let next = wheel_to(state.scroll, state.max_scroll(), event.delta_y);
-        if next == state.scroll {
-            return EventOutcome::Idle;
-        }
-        state.scroll = next;
-        return EventOutcome::Repaint;
-    }
-    if !event.is_key_down() {
-        return EventOutcome::Idle;
-    }
-    match event.code {
-        KEY_ESC => on_esc(),
-        KEY_TAB if event.flags & MOD_SHIFT != 0 => on_shift_tab(state),
-        KEY_TAB => on_tab(state),
-        KEY_UP => on_arrow_up(state),
-        KEY_DOWN => on_arrow_down(state),
-        KEY_PAGE_UP => on_page_up(state),
-        KEY_PAGE_DOWN => on_page_down(state),
-        KEY_HOME => on_home(state),
-        KEY_END => on_end(state),
+    match event.kind {
+        InputKind::ButtonDown => pressed(state, event.x, event.y),
+        InputKind::Wheel => scroll::wheel(state, event.delta_y),
+        _ if event.is_key_down() => keys::on_key(state, event.code, event.flags),
         _ => EventOutcome::Idle,
+    }
+}
+
+// The router owns no geometry: it asks the functions the frame was painted
+// with, so a press can only act on what was drawn under it. A line is chosen
+// by the first press and opened by the same one, as a tile is.
+fn pressed(state: &mut State, x: i32, y: i32) -> EventOutcome {
+    state.pointer.pressed(x, y);
+    let out = match hit::at(state, x, y) {
+        Some(Target::Nav(section)) if state.select(section) => EventOutcome::Repaint,
+        Some(Target::Nav(Section::Proofs)) if state.proofs.back() => EventOutcome::Repaint,
+        Some(Target::Line(at)) => {
+            state.proofs.choose(at);
+            state.proofs.open();
+            EventOutcome::Repaint
+        }
+        Some(Target::Key(key)) => proofs::act(state, key),
+        _ => EventOutcome::Idle,
+    };
+    match rehover(state) && out == EventOutcome::Idle {
+        true => EventOutcome::Repaint,
+        false => out,
     }
 }

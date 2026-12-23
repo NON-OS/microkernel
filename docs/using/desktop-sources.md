@@ -48,9 +48,11 @@ The code behind each section, at the commit in the footer.
   - IPC and Memory only: `CAPSULE_REQUIRED_CAPS` in [`userland/capsule_clipboard/Capsule.mk:13`](../../userland/capsule_clipboard/Capsule.mk#L13 "CAPSULE_REQUIRED_CAPS").
   - No check on who reads: `route` in [`userland/capsule_clipboard/src/server/handlers/router.rs:25`](../../userland/capsule_clipboard/src/server/handlers/router.rs#L25 "route").
 - About and its Proofs screen
-  - The seven sections: `SECTIONS` in [`userland/capsule_about/src/about/section.rs:32`](../../userland/capsule_about/src/about/section.rs#L32 "SECTIONS").
-  - The six headlines: `headline` in [`userland/capsule_about/src/about/data/proofs/words/verdict.rs:22-29`](../../userland/capsule_about/src/about/data/proofs/words/verdict.rs#L22-L29 "headline").
-  - Unknown never drawn as a pass: `Mark` in [`userland/capsule_about/src/about/data/proofs/session/verdict.rs:37-48`](../../userland/capsule_about/src/about/data/proofs/session/verdict.rs#L37-L48 "headline").
+  - The four sections: `SECTIONS` in [`userland/capsule_about/src/about/section.rs:28-43`](../../userland/capsule_about/src/about/section.rs#L28-L43 "SECTIONS").
+  - The titles and the two lines under them: `verdict` in [`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L96-L134 "verdict").
+  - The states, of which one alone is cyan: `State` in [`userland/capsule_about/src/about/data/proofs/judge/state.rs:21-34`](../../userland/capsule_about/src/about/data/proofs/judge/state.rs#L21-L34 "State").
+  - Rollback is never claimed: `rollback` in [`userland/capsule_about/src/about/data/proofs/judge/chain.rs:124-128`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L128 "rollback").
+  - The copy and the code: `text` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:32-57`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L32-L57 "text") and `code` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:66-80`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L66-L80 "code").
 - What draws the screen
   - The compositor and its two ways to the display: `MkSurfacePresent` in [`userland/compositor/README.md:12-17`](../../userland/compositor/README.md#L12-L17 "MkSurfacePresent").
   - The window manager owns no pixels: `capsule_wm` in [`userland/capsule_wm/README.md:5-7`](../../userland/capsule_wm/README.md#L5-L7 "capsule_wm").

@@ -14,18 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The live proof board: the session's attestation and its anonymity route,
-//! read from the kernel and the attest service each time the screen is drawn.
+//! What this boot proved, read from the kernel and judged in one place.
 //!
-//! This window holds AttestRead and nothing that touches the network. The
-//! route comes from the attest service's board, where only the transports may
-//! post; the window reads it and draws conclusions, it never asks a transport
-//! anything itself.
+//! `read` takes one sample and has a worker ask the TPM; `check` settles the document it
+//! signs; `judge` turns both into the board, and is the only place a state
+//! is decided. This window holds AttestRead and nothing that touches the
+//! network: the route comes from the attest service, where only the
+//! transports may post.
 
 pub mod census;
+pub mod check;
+pub mod evidence;
 pub mod firmware;
+pub mod judge;
 mod read;
-pub mod session;
 pub mod words;
 
-pub use read::{read, Snapshot};
+pub use read::{admissions, admitted_caps, answer, board, clock, sample, send};

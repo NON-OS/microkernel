@@ -18,12 +18,12 @@ mod app;
 mod data;
 mod event;
 mod format;
-mod format_hex;
-mod log_words;
 mod manifest;
 mod scroll_wheel;
 mod section;
+mod sheet;
 mod state;
 mod ui;
+mod view;
 
 pub use app::About;

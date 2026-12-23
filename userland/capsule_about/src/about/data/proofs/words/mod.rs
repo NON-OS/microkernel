@@ -14,17 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The board's words. Pure, so what the screen says is proven against what
-//! was concluded (attest_doc_proofs): no headline can claim more than the
-//! verdict under it.
+//! The words for a network route: which one, and why it is not up.
 
-mod duration;
-mod report;
 mod route;
-mod verdict;
-mod writer;
 
-pub use duration::{duration, of};
-pub use report::{directory, hops};
-pub use route::*;
-pub use verdict::{headline, network, stage};
+pub use route::{network, why};

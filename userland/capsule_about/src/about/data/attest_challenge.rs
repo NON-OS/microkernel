@@ -14,24 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The nonce sent with an attestation request.
+//! The challenge sent with a request to the TPM.
 
-use nonos_libc::{mk_getpid, mk_time_millis, mk_uptime_ms};
+use nonos_libc::random_fill;
 
-// A challenge this capsule mixes from the clock, the uptime and its own pid. It
-// is not from the entropy pool: this window holds no Crypto capability, and
-// reaching for one to seed a display would be a worse trade than the weaker
-// challenge. It is fresh enough for its one local job, which is to prove the TPM
-// signed this request rather than replaying an earlier one. A remote verifier
-// must supply its own, and the card says so.
-pub(super) fn challenge() -> [u8; 32] {
+/// Thirty-two bytes from the generator of the kernel, which any program may
+/// ask for, or `None` when it gave none. Nothing weaker takes their place: an
+/// answer to a challenge that can be guessed may be an old one.
+pub fn challenge() -> Option<[u8; 32]> {
     let mut c = [0u8; 32];
-    let millis = mk_time_millis().max(0) as u64;
-    let uptime = mk_uptime_ms().max(0) as u64;
-    let pid = mk_getpid() as u64;
-    c[0..8].copy_from_slice(&millis.to_be_bytes());
-    c[8..16].copy_from_slice(&uptime.to_be_bytes());
-    c[16..24].copy_from_slice(&pid.to_be_bytes());
-    c[24..32].copy_from_slice(&(millis ^ uptime.rotate_left(17)).to_be_bytes());
-    c
+    (random_fill(&mut c) == c.len() as i64).then_some(c)
 }

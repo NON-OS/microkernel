@@ -27,5 +27,7 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_audio_proto = { path = "../audio_proto" }
 # About's proof board judges a route by the transports' own reports.
 nonos_route_proof = { path = "../route_proof" }
+# The Proofs screen of About shows its release as a code.
+nonos_qr = { path = "../nonos_qr" }
 # About's Devices card reads the boot census through hwreport's parser.
 nonos_hwreport = { path = "../nonos_hwreport" }

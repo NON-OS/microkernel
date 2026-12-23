@@ -16,7 +16,7 @@ Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 B
 4. Pull the cable for ten seconds, put it back: `log igc net-core dhcp > igc-2.txt`.
 5. Storage: the installer disk list (do not install). If firmware had VMD on: `log VMD BLOCK > vmd.txt`, then turn VMD off, boot again, and save the disk list again.
 6. Wi-Fi: Settings, Wi-Fi. `log iwlwifi > wifi.txt`. The driver carries the Bz image for 8086:7740 ([`userland/capsule_driver_iwlwifi/src/firmware/carried.rs:34`](../../../userland/capsule_driver_iwlwifi/src/firmware/carried.rs#L34 "0x7740")); this card has not run, so the file records whether it lists and joins, or the line that says why not.
-7. Reboot with VT-d off in the firmware: `log IOMMU > iommu-off.txt`, and a photo of the DMA row of About.
+7. Reboot with VT-d off in the firmware: `log IOMMU > iommu-off.txt`, and a photo of the Device memory line of Proofs.
 8. Sound: play the test sound in Settings through HDMI or the headphone jack; `log hda audio > audio.txt`.
 9. USB: a stick and a keyboard in a Thunderbolt port, then through a hub: `log xhci usb > usb.txt`.
 

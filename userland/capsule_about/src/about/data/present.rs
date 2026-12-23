@@ -20,25 +20,13 @@
 //! the framebuffer the firmware left (compositor `setup/discover.rs`,
 //! `setup/prime_gop.rs`). Pure, so the choice is proven on the host.
 
-pub struct Path {
-    pub hops: [&'static [u8]; 3],
-    pub backend: &'static [u8],
-}
-
 /// The path through `display`, the announced display driver's service, or
 /// through the firmware framebuffer when none has announced.
-pub fn path(display: Option<&'static str>) -> Path {
-    if let Some(name) = display {
-        let (hop, backend): (&'static [u8], &'static [u8]) = match name {
-            "driver.virtio_gpu0" => (b"driver.virtio_gpu", b"compositor + driver.virtio_gpu"),
-            "driver.bga0" => (b"driver.bga", b"compositor + driver.bga"),
-            _ => (name.as_bytes(), b"compositor + display driver"),
-        };
-        Path { hops: [b"capsule_about", b"compositor", hop], backend }
-    } else {
-        Path {
-            hops: [b"capsule_about", b"compositor", b"kernel blit"],
-            backend: b"compositor + firmware framebuffer",
-        }
+pub fn path(display: Option<&'static str>) -> &'static [u8] {
+    match display {
+        Some("driver.virtio_gpu0") => b"compositor + driver.virtio_gpu",
+        Some("driver.bga0") => b"compositor + driver.bga",
+        Some(_) => b"compositor + display driver",
+        None => b"compositor + firmware framebuffer",
     }
 }

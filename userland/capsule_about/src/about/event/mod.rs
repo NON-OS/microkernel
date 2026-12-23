@@ -14,16 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod on_arrow_down;
-mod on_arrow_up;
-mod on_end;
-mod on_esc;
-mod on_home;
-mod on_page_down;
-mod on_page_up;
-mod on_pointer_button;
-mod on_shift_tab;
-mod on_tab;
+mod keys;
+mod proofs;
 mod router;
+mod scroll;
 
 pub use router::on_event;

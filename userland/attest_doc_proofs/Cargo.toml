@@ -1,10 +1,10 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for the attestation document parser the About window
-# uses to read what the machine signed about itself. Builds for the host so
-# `cargo test` drives the real capsule source, included via `#[path]`, against
-# documents that are truncated, overlong, mistyped and replayed.
+# Host proofs for what the Proofs window says about a boot: the rules behind
+# each line, over every combination of answers, and the check of the document
+# the TPM signs, over documents cut, changed and replayed. The library is the
+# TPM that signs them, which demo_screen_proofs draws its screens with.
 [package]
 name = "attest_doc_proofs"
 version = "0.1.0"
@@ -17,3 +17,5 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_route_proof = { path = "../route_proof" }
+nonos_hash = { path = "../nonos_hash" }
+nsh_attest = { path = "../nsh_attest" }

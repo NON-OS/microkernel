@@ -16,12 +16,14 @@
 
 use nonos_toolkit::widgets::Pointer;
 
-use super::data::admission::Admission;
-use super::data::attest_doc::{request, Attestation};
+use super::data::admission::{under, Admission};
 use super::data::own;
-use super::data::proofs::{read as read_proofs, Snapshot};
+use super::data::proofs::judge::step::Item;
 use super::section::{Section, SECTIONS};
-use super::ui::metrics::metrics;
+use super::ui::hit::Target;
+use super::ui::proofs::sizes::{pane, Sizes};
+use super::ui::proofs::{extent, lines};
+use super::view::Proofs;
 
 // The frame records the active pane extent and pixel scroll position.
 pub struct State {
@@ -31,34 +33,30 @@ pub struct State {
     pub fb_h: u32,
     pub view_h: u32,
     pub content_h: u32,
-    // The signed statement of what this machine is running. Asking costs a TPM
-    // signature, so it is asked when the user opens the Verify screen and held
-    // until the window closes: a document re-signed on every repaint would put
-    // the TPM on the paint path for no gain in truth.
-    pub attest: Attestation,
-    // The live proof board, sampled when the screen opens and once a second
-    // while it stays open, so painting it never waits on IPC.
-    pub proofs: Option<Snapshot>,
+    /// What this boot proved. Sampled when the window opens and once a second
+    /// while it is on show, so painting it never waits on IPC or the TPM.
+    pub proofs: Proofs,
     // Process grants, admission and boot posture are sampled at open.
     pub held: Option<u64>,
     pub admission: Admission,
     pub dma_warning: Option<&'static [u8]>,
-    /// The pointer over the window, and the sidebar entry under it.
+    /// The pointer over the window, and what is under it.
     pub pointer: Pointer,
-    pub hover: Option<Section>,
+    pub hover: Option<Target>,
 }
 
 impl State {
     pub fn new() -> Self {
+        let mut proofs = Proofs::new();
+        proofs.refresh();
         State {
-            section: Section::Overview,
+            section: Section::Proofs,
             scroll: 0,
             fb_w: 0,
             fb_h: 0,
             view_h: 0,
             content_h: 0,
-            attest: Attestation::NotAsked,
-            proofs: None,
+            proofs,
             held: own::held_mask(),
             admission: own::admission(),
             dma_warning: own::dma_warning(),
@@ -71,6 +69,12 @@ impl State {
         self.content_h = content_h;
         self.scroll = self.scroll.min(self.max_scroll());
     }
+    /// How this window was admitted, on the word of the kernel of this boot:
+    /// one that is not proven proves nothing about a program.
+    pub fn admission_now(&self) -> Admission {
+        let kernel = self.proofs.board.as_ref().and_then(|b| b.step(Item::Kernel));
+        under(self.admission, kernel.is_some_and(|k| k.proven()))
+    }
     pub fn max_scroll(&self) -> u32 {
         self.content_h.saturating_sub(self.view_h)
     }
@@ -80,25 +84,32 @@ impl State {
         }
         self.section = section;
         self.scroll = 0;
-        // Opening the screen is the act that asks the machine to attest itself,
-        // and it is asked once: a second visit shows the document from the first,
-        // which is the honest thing since nothing about it has been re-checked.
-        if section == Section::Verify && matches!(self.attest, Attestation::NotAsked) {
-            self.attest = request();
-        }
         if section == Section::Proofs {
-            self.proofs = Some(read_proofs());
+            self.proofs.refresh();
         }
         true
     }
-    /// Take a fresh sample when the proof board is on screen. True when the
-    /// window should repaint.
+    /// Take a fresh sample while the proofs are on screen, and ask the TPM
+    /// when that is due. True when the window should repaint.
     pub fn refresh_proofs(&mut self) -> bool {
         if self.section != Section::Proofs {
             return false;
         }
-        self.proofs = Some(read_proofs());
+        self.proofs.tick();
         true
+    }
+    /// How far the open Proofs screen can scroll.
+    pub fn proofs_max_scroll(&self) -> u32 {
+        let sizes = Sizes::of(self.fb_w, self.fb_h);
+        let pane = pane(self.fb_w, self.fb_h, &sizes);
+        let (content, view) = extent(&self.proofs, &pane, &sizes);
+        content.saturating_sub(view)
+    }
+    /// Scroll so that the chosen line shows whole.
+    pub fn reveal_line(&mut self) {
+        let sizes = Sizes::of(self.fb_w, self.fb_h);
+        let pane = pane(self.fb_w, self.fb_h, &sizes);
+        self.proofs.scroll = lines::reveal(&self.proofs, &pane, &sizes);
     }
     pub fn select_next_section(&mut self) {
         let next = (self.section.index() + 1) % SECTIONS.len();
@@ -107,18 +118,5 @@ impl State {
     pub fn select_prev_section(&mut self) {
         let prev = (self.section.index() + SECTIONS.len() - 1) % SECTIONS.len();
         self.select(SECTIONS[prev]);
-    }
-    pub fn scroll_line_up(&mut self) {
-        self.scroll = self.scroll.saturating_sub(metrics().scroll_step);
-    }
-    pub fn scroll_line_down(&mut self) {
-        self.scroll = (self.scroll + metrics().scroll_step).min(self.max_scroll());
-    }
-    pub fn scroll_page_up(&mut self) {
-        self.scroll = self.scroll.saturating_sub(self.view_h.max(metrics().scroll_step));
-    }
-    pub fn scroll_page_down(&mut self) {
-        let page = self.view_h.max(metrics().scroll_step);
-        self.scroll = (self.scroll + page).min(self.max_scroll());
     }
 }

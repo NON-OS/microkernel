@@ -27,31 +27,7 @@
 pub const FIRMWARE_PID: u32 = 0;
 /// What the entry is called wherever it is shown.
 pub const FIRMWARE_LABEL: &[u8] = b"firmware tables";
-/// When it was taken, which is what makes it worth trusting.
-pub const FIRMWARE_WHEN: &[u8] = b"measured before any _INI";
 
 pub fn is_firmware(pid: u32) -> bool {
     pid == FIRMWARE_PID
-}
-
-/// The entries that are running programs, in the order given.
-pub fn programs<T>(list: &[T], pid: impl Fn(&T) -> u32) -> impl Iterator<Item = &T> {
-    list.iter().filter(move |e| !is_firmware(pid(e)))
-}
-
-/// The firmware entry, if the registry lists one.
-pub fn firmware<T>(list: &[T], pid: impl Fn(&T) -> u32) -> Option<&T> {
-    list.iter().find(|e| is_firmware(pid(e)))
-}
-
-/// The number to print for a signed document's entry count and the words
-/// after it. `listed` is whether the registry read now holds the firmware
-/// entry, `None` when it could not be read; then the count is given as
-/// entries, since calling all of them capsules might be false.
-pub fn counted(count: u32, listed: Option<bool>) -> (u32, &'static [u8]) {
-    match listed {
-        Some(true) if count > 0 => (count - 1, b" capsules and the firmware tables over "),
-        Some(false) => (count, b" capsules over "),
-        _ => (count, b" registry entries over "),
-    }
 }

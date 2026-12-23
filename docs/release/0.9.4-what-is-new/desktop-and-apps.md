@@ -57,6 +57,14 @@ flowchart LR
 - A cookie whose Domain is a public suffix is refused, and new fuzz targets cover the document, address, response, cookie and regular expression parsers. [`capsule_browser/src/browser/cookie/suffix.rs:28`](../../../userland/capsule_browser/src/browser/cookie/suffix.rs#L28 "is_public_suffix"), [`capsule_browser_proofs/fuzz/fuzz_targets/html.rs:40`](../../../userland/capsule_browser_proofs/fuzz/fuzz_targets/html.rs#L40 "fuzz_target")
 - The script engine is QuickJS-ng vendored at v0.18.0 with its upstream record and patch. [`nonos_qjs/vendor/UPSTREAM.md:9`](../../../userland/nonos_qjs/vendor/UPSTREAM.md#L9 "v0.18.0")
 
+### Proofs
+
+- The About window is now named Proofs and opens on one sentence that says whether this machine runs a proven kernel and only release programs, with what is not shown and why. [`capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L96-L134 "verdict")
+- Each step of the boot, the TPM document, the network route and the device memory has a page: what was checked, against which root, the whole value, what it does not cover and how to check it elsewhere. [`capsule_about/src/about/view/pages.rs:36-48`](../../../userland/capsule_about/src/about/view/pages.rs#L36-L48 "step_page")
+- The window checks the TPM document itself, by the steps of the nsh client. [`capsule_about/src/about/data/proofs/check/document.rs:40-73`](../../../userland/capsule_about/src/about/data/proofs/check/document.rs#L40-L73 "check")
+- A step is drawn as a pass only when a check in this boot covers it. The rollback check of the loader reaches no program and is shown as not reported. [`capsule_about/src/about/data/proofs/judge/chain.rs:124-128`](../../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L128 "rollback")
+- `proofs` in the Terminal opens it, and `open about` still does. [`capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")
+
 ### Terminal, store and keyring
 
 - `nonos dev publish` in the terminal lists an app built here in the Agora: the keyring holds a developer key per app and seals the listing only after approval on the kernel strip. [`userland/capsule_terminal/src/command/builtin/dev/devkey.rs:27`](../../../userland/capsule_terminal/src/command/builtin/dev/devkey.rs#L27 "publish_request"), [`capsule_keyring/src/devkey/publish.rs:25`](../../../userland/capsule_keyring/src/devkey/publish.rs#L25 "publish")

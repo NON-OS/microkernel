@@ -98,7 +98,7 @@ let
   #             only the library)
   #   lintNone  never linted before the flake, and not clean
   lintLib = [
-    "attest_doc_proofs" "capsule_browser_proofs" "crypto_proofs" "fs_proofs" "http_proofs"
+    "capsule_browser_proofs" "crypto_proofs" "fs_proofs" "http_proofs"
     "nym_reply_proofs" "route_proof_proofs"
   ];
   lintNone = [ "editor_proofs" "input_proofs" ];

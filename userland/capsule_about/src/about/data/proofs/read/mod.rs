@@ -14,13 +14,46 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One sample of everything the board shows.
+//! Everything the board needs, read with the calls this window already has.
 
-mod board;
+mod ask;
 mod boot;
-mod entries;
-mod sample;
-mod snapshot;
+mod clock;
+mod programs;
+mod registry;
+mod route;
+mod rules;
+mod transport;
 
-pub use sample::read;
-pub use snapshot::Snapshot;
+use super::check::pcr9;
+use super::judge::facts::Facts;
+use super::judge::signed::Signed;
+use super::judge::Board;
+use crate::about::data::own;
+
+pub use ask::{answer, send};
+pub use clock::clock;
+pub use registry::{admissions, admitted_caps};
+
+/// One sample. The boot values do not change while the machine runs; they
+/// are read again all the same, so the board never shows a remembered one.
+pub fn sample() -> Facts {
+    let (route, report) = route::route();
+    Facts {
+        loader: boot::loader(),
+        record: boot::record(),
+        trees: boot::trees(),
+        programs: programs::programs(),
+        registry: registry::root(),
+        route,
+        report,
+        dma: own::dma(),
+        keeps: nonos_libc::keeping(),
+        live: rules::live(),
+        now_ms: clock::uptime(),
+    }
+}
+
+pub fn board(f: &Facts, signed: &Signed) -> Board {
+    super::judge::board(f, signed, |r, t| pcr9(&r.kernel, &t.root))
+}

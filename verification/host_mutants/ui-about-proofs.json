@@ -1,0 +1,816 @@
+[
+  {
+    "name": "board-title-ignores-the-chain",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "if whole && document.proven() {",
+    "new": "if document.proven() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "title-ignores-the-document",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "if whole && document.proven() {",
+    "new": "if whole {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "failed-is-only-open",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "match failed.is_empty() {\n        true => title",
+    "new": "match failed.len() < 2 {\n        true => title",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-failed-fact-is-not-named",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "filter(|s| s.state == State::Failed && !open_memory(s))",
+    "new": "filter(|s| s.state == State::Unread && !open_memory(s))",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-word-of-the-loader-is-proof",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "step(NotCovered, &short(measurement), why).worded(\"Not measured\")",
+    "new": "step(Proven, &short(measurement), why).worded(\"Not measured\")",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-refused-loader-still-vouches",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "Some(Loader::Measured { .. }) => None,\n        Some(Loader::Refused(_)) => Some((",
+    "new": "Some(Loader::Measured { .. } | Loader::Refused(3)) => None,\n        Some(Loader::Refused(_)) => Some((",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "path-only-is-a-stark-proof",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "rooted(step(NotCovered, &short(&t.root), why).worded(\"Path only\"), &t)",
+    "new": "rooted(step(Proven, &short(&t.root), why).worded(\"Path only\"), &t)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "rollback-is-claimed",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "Step::new(Item::Rollback, NotChecked, \"\", why)",
+    "new": "Step::new(Item::Rollback, Proven, \"\", why)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-zero-root-is-a-tree",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": ".filter(|t| t.root != [0; 32])",
+    "new": "",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-kernel-needs-no-proof",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "if !says && !under.iter().all(Step::proven) {",
+    "new": "if !says && !under.iter().any(Step::proven) {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "another-kernel-signed",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "c.pcr9 == pcr9(r, &t)",
+    "new": "(c.pcr9 == pcr9(r, &t) || c.log)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-old-document-stays-good",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/document.rs",
+    "old": "if step.proven() && !s.current(f.registry, f.now_ms) {",
+    "new": "if step.proven() && f.registry.is_none() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-refusal-is-a-document",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/document.rs",
+    "old": "        Signed::Refused => step(\n            NotChecked,",
+    "new": "        Signed::Refused => step(\n            Proven,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-unproven-kernel-is-believed",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/step.rs",
+    "old": "if !self.proven() || kernel_proven {",
+    "new": "if !self.proven() || !kernel_proven {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "any-program-carries-the-route",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "r.name == carrier && r.state == Proven",
+    "new": "r.state == Proven",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-carrier-needs-no-proof",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "r.name == carrier && r.state == Proven",
+    "new": "r.name == carrier",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "one-rule-that-holds-is-enough",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "} else if held < live.len() {",
+    "new": "} else if held == 0 {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-full-list-is-whole",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "} else if p.full {",
+    "new": "} else if p.full && c.admitted == 0 {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "no-tree-is-no-matter",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "} else if tree.is_none() {",
+    "new": "} else if tree.is_none() && c.vendor == 0 {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-signature-is-a-proof",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "    if l.authority == AUTHORITY_PUBLISHER {",
+    "new": "    if l.authority == AUTHORITY_PUBLISHER && l.live.is_none() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-program-on-an-unproven-kernel",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "    if !kernel_proven {\n        let why = \"The kernel admitted it,",
+    "new": "    if !kernel_proven && l.authority != 0 {\n        let why = \"The kernel admitted it,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-unadmitted-are-not-first",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "(r.state != Failed, r.pid)",
+    "new": "(false, r.pid)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "init-by-name-alone",
+    "file": "userland/capsule_about/src/about/data/proofs/census/rule.rs",
+    "old": "(p.pid, p.name) == INIT",
+    "new": "p.name == INIT.1",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "any-challenge",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "    if doc.challenge != sent {",
+    "new": "    if doc.challenge.len() != sent.len() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-incomplete-list",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "    if !doc.registry_complete {",
+    "new": "    if !doc.registry_complete && t.after.is_empty() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-list-that-does-not-fold",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "            true => Signed::Failed(\"the list of programs\"),",
+    "new": "            true => Signed::Changed,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-set-is-not-compared",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "    if steps::set_of(t.after) != *doc.release_set {",
+    "new": "    if t.after.is_empty() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-count-is-not-compared",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "    if doc.capsule_count as usize != t.after.len() / ENTRY_LEN {",
+    "new": "    if t.after.is_empty() {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-log-that-disagrees",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "        false => Err(\"the log of the firmware\"),",
+    "new": "        false => Ok(false),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-identity-device-is-held",
+    "file": "userland/capsule_about/src/about/data/proofs/check/document.rs",
+    "old": "            && doc.identity_devices == 0\n",
+    "new": "",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-register-of-the-root-first",
+    "file": "userland/capsule_about/src/about/data/proofs/check/register.rs",
+    "old": "composite[..32].copy_from_slice(kernel);\n    composite[32..].copy_from_slice(root);",
+    "new": "composite[..32].copy_from_slice(root);\n    composite[32..].copy_from_slice(kernel);",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-code-hides-the-measurer",
+    "file": "userland/capsule_about/src/about/data/proofs/evidence.rs",
+    "old": "\", not measured\"",
+    "new": "\"\"",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-badge-trusts-any-kernel",
+    "file": "userland/capsule_about/src/about/data/admission.rs",
+    "old": "Admission::Proved if !kernel_proven =>",
+    "new": "Admission::Unread if !kernel_proven =>",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-changed-list-is-not-asked-again",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/signed.rs",
+    "old": "!self.current(registry, now) || c.age",
+    "new": "c.age",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-bar-passes-the-foot",
+    "file": "userland/capsule_about/src/about/ui/proofs/bar.rs",
+    "old": "u64::from(scroll).min(max)",
+    "new": "u64::from(scroll)",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-line-runs-off-the-column",
+    "file": "userland/capsule_about/src/about/ui/proofs/page.rs",
+    "old": "(w as usize * RUN.len() / run as usize)",
+    "new": "(w as usize * RUN.len() / run as usize + 1)",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-mark-counts-every-step",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/share.rs",
+    "old": "proven: count(State::Proven),",
+    "new": "proven: steps.len() as u32 - count(State::Failed),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-failed-part-is-cyan",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/share.rs",
+    "old": "within(x, y, self.proven, self.of)",
+    "new": "within(x, y, self.proven + self.failed, self.of)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-fill-runs-over",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/share.rs",
+    "old": "quarter < last ||",
+    "new": "quarter <= last ||",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-route-reads-as-safe-traffic",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": ".worded(\"Route checked\")",
+    "new": "",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-bit-nobody-asked-for-is-plain",
+    "file": "userland/capsule_about/src/about/sheet/window.rs",
+    "old": "(MASK | OPTIONAL) & c.bit != 0",
+    "new": "mask & c.bit != 0",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-old-badge-outlives-the-kernel",
+    "file": "userland/capsule_about/src/about/state.rs",
+    "old": "kernel.is_some_and(|k| k.proven())",
+    "new": "kernel.is_none_or(|k| k.proven())",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-missing-device-is-plain",
+    "file": "userland/capsule_about/src/about/sheet/system.rs",
+    "old": "if value.contains(\"issing\")",
+    "new": "if value.contains(\"no such\")",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-loader-nobody-measured-vouches",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "Some(Loader::SelfReported { .. } | Loader::NoEvidence) => {\n            Some((LOADER_SAYS",
+    "new": "Some(Loader::SelfReported { .. }) => None,\n        Some(Loader::NoEvidence) => {\n            Some((LOADER_SAYS",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-development-key-is-a-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "(1, PATH_ONLY) =>",
+    "new": "(1, 3) =>",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-loader-line-over-any-kernel",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/board.rs",
+    "old": "chain::loader(f).backed(proven)",
+    "new": "chain::loader(f)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-document-line-over-any-kernel",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/board.rs",
+    "old": "document::step(f, signed).backed(proven)",
+    "new": "document::step(f, signed)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-register-that-differs-waits-for-the-loader",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "Some((_, false)) =>",
+    "new": "_ if says => (NotCovered, \"\"),\n        Some((_, false)) =>",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "memory-without-a-current-document",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "if signed.current(f.registry, f.now_ms) =>",
+    "new": "if f.now_ms.is_some() =>",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-old-open-is-forgotten",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "if !c.dma_held {",
+    "new": "if !c.dma_held && signed.current(f.registry, f.now_ms) {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-shared-group-is-held",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "        (Some(Dma::Shared), _) => step(NotCovered,",
+    "new": "        (Some(Dma::Shared), _) => step(Proven,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-flag-of-a-shared-group-is-lost",
+    "file": "userland/capsule_about/src/about/data/dma_words.rs",
+    "old": "(false, true) => Dma::Shared",
+    "new": "(false, true) => Dma::Held",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-document-never-lapses",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/signed.rs",
+    "old": "age < LAPSES_MS",
+    "new": "age < u64::MAX",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-enrolled-program-is-of-the-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "    if l.authority != 0 {",
+    "new": "    if l.authority == 1 {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-enrolled-program-counts-as-one",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "} else if c.signed_only > 0 || c.enrolled > 0 {",
+    "new": "} else if c.signed_only > 0 {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-program-that-gained-is-as-admitted",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "if grew(l.caps, live.caps) {",
+    "new": "if grew(live.caps, l.caps) {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-gained-capability-is-not-counted",
+    "file": "userland/capsule_about/src/about/data/proofs/census/rule.rs",
+    "old": "now & !admitted != 0",
+    "new": "admitted & !now != 0",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-thread-with-more-is-hidden",
+    "file": "userland/capsule_about/src/about/data/proofs/census/rule.rs",
+    "old": "of != pid && !grew(held, caps)",
+    "new": "of != pid",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "open-memory-keeps-the-title",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": ".chain(facts.iter().filter(open_memory))",
+    "new": ".chain(facts.iter().filter(open_memory).take(0))",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-program-outside-is-not-said",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "s.word == OUTSIDE",
+    "new": "s.word.is_empty()",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-loader-that-did-not-answer-says-so",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": ".is_some_and(|s| s.state != State::Unread)",
+    "new": ".is_some()",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "silence-is-nothing-kept",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "None => {\n            let why = \"The kernel did not answer, so nothing is claimed.\";\n            return Step::new(Item::Kept, Unread,",
+    "new": "None => {\n            let why = \"The kernel did not answer, so nothing is claimed.\";\n            return Step::new(Item::Kept, Stated,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "every-broken-rule-one-reason",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "(Failed, c.broken)",
+    "new": "(Failed, c.claim)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-guest-breaks-the-record",
+    "file": "userland/capsule_about/src/about/data/verify/held_by.rs",
+    "old": "caps == 0 && with_some(pid)",
+    "new": "caps == 0",
+    "crate": "userland/exposure_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "debug-is-never-declared",
+    "file": "userland/capsule_about/src/about/data/own_caps.rs",
+    "old": "held & !OPTIONAL == MASK",
+    "new": "held == MASK",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "nym-hops-prove-themselves",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/machine.rs",
+    "old": "Network::Nym => step,",
+    "new": "Network::Nym => step.value(\"Hops that proved themselves\", r.hops.to_string()),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-refusal-takes-the-document",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/signed.rs",
+    "old": "self.settles() && !answer.settles()",
+    "new": "self.settles() && answer.settles()",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-wrong-moment-ends-the-question",
+    "file": "userland/capsule_about/src/about/view/actions.rs",
+    "old": "                self.ask = true;\n                None",
+    "new": "                None",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-question-is-lost-without-a-worker",
+    "file": "userland/capsule_about/src/about/view/actions.rs",
+    "old": "self.rested() && send() {",
+    "new": "self.rested() {\n            send();",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-refusal-is-called-a-check",
+    "file": "userland/capsule_about/src/about/view/actions.rs",
+    "old": "Some(\"No document at\")",
+    "new": "Some(\"Checked at\")",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-copy-without-a-word",
+    "file": "userland/capsule_about/src/about/view/actions.rs",
+    "old": "if names && !self.warned {",
+    "new": "if names && self.warned {",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "an-enrolled-window-is-a-pass",
+    "file": "userland/capsule_about/src/about/data/admission.rs",
+    "old": "Some((_, 0)) => Admission::Proved",
+    "new": "Some((_, 0..=254)) => Admission::Proved",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-page-shows-the-admitted-mask",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/programs.rs",
+    "old": "caps: l.live.as_ref().map(|n| n.caps)",
+    "new": "caps: Some(l.caps)",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "the-foot-drops-esc-last",
+    "file": "userland/capsule_about/src/about/ui/status_bar.rs",
+    "old": "room = room.checked_sub(note).unwrap_or(room);",
+    "new": "room += note;",
+    "crate": "userland/apps_proofs",
+    "test": "about",
+    "args": [
+      "--release"
+    ]
+  }
+]

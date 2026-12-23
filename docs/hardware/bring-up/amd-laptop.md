@@ -15,7 +15,7 @@ Ryzen 7040 (Phoenix); Realtek RTL8111EPV Ethernet (10ec:8168, in the rtl8169 tab
 4. Wi-Fi: Settings, Wi-Fi; `log wifi mt7921 > wifi.txt`. The RZ616 (14c3:0616) is in the table of the mt7921 driver ([`userland/capsule_driver_mt7921/src/ids.rs:22`](../../../userland/capsule_driver_mt7921/src/ids.rs#L22 "VENDOR_MEDIATEK")); no Qualcomm driver exists, so a WCN6855 gives no Wi-Fi. The file records what the boot said about it.
 5. Storage: the installer disk list.
 6. Input: type; move the pointer with the touchpad and TrackPoint; `log i2c ps2 > input.txt`.
-7. Reboot with AMD-Vi off: `log IOMMU > iommu-off.txt`, and the DMA row of About.
+7. Reboot with AMD-Vi off: `log IOMMU > iommu-off.txt`, and the Device memory line of Proofs.
 8. Sound: the test sound, speakers and headphones; `log hda audio > audio.txt`. The microphone is expected silent: no driver claims the ACP, and the HDA scope refuses it ([`userland/kernel_proofs/src/driver_scope/hostile.rs:56`](../../../userland/kernel_proofs/src/driver_scope/hostile.rs#L56 "admits")).
 9. USB: a stick in the USB4 port and through a hub: `log xhci usb > usb.txt`.
 
