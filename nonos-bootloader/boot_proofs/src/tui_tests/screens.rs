@@ -250,6 +250,8 @@ const ROWS: [Row<'static>; 5] = [
     },
 ];
 
+const READ: usize = SECTIONS.len() - 1;
+
 impl Source for Sample {
     fn sections(&self) -> usize {
         SECTIONS.len()
@@ -257,11 +259,12 @@ impl Source for Sample {
     fn section(&self, s: usize) -> &[u8] {
         SECTIONS[s]
     }
-    fn rows(&self, _: usize) -> usize {
-        ROWS.len()
+    fn rows(&self, s: usize) -> usize {
+        ROWS.len() - s / READ
     }
-    fn row(&self, _: usize, r: usize) -> Row<'_> {
-        ROWS[r]
+    /// The last section holds only what is read, and never changes.
+    fn row(&self, s: usize, r: usize) -> Row<'_> {
+        ROWS[r + s / READ]
     }
     fn step(&mut self, _: usize, _: usize, _: bool) -> bool {
         false
@@ -276,10 +279,14 @@ const SETUP_KEYS: [Key<'static>; 5] = [
     (b"F10", b"Save and start"),
 ];
 
-fn setup_shot(size: (i32, i32), row: usize, ask: Option<setup::Ask<'_>>) -> Shot {
+fn setup_shot(
+    size: (i32, i32),
+    (section, row): (usize, usize),
+    ask: Option<setup::Ask<'_>>,
+) -> Shot {
     let s = sheet(size);
     let v = setup::View {
-        at: Cursor { section: 0, row },
+        at: Cursor { section, row },
         ask,
         keys: &SETUP_KEYS,
         note: b"Saved on this machine only",
@@ -305,15 +312,16 @@ fn all(size: (i32, i32)) -> Vec<(String, Shot)> {
         ("load-5".into(), load_shot(size, &checks(5, State::Pending))),
         ("refused-3".into(), refused_shot(size, Some(&checks(3, State::Refused)), words)),
         ("refused".into(), refused_shot(size, None, words)),
-        ("setup-0".into(), setup_shot(size, 0, None)),
-        ("setup-4".into(), setup_shot(size, 4, None)),
+        ("setup-0".into(), setup_shot(size, (0, 0), None)),
+        ("setup-4".into(), setup_shot(size, (0, 4), None)),
+        ("setup-read".into(), setup_shot(size, (READ, 0), None)),
     ];
     let ask = setup::Ask {
         title: b"Start with these changes?",
         text: b"They are saved on this machine and measured before the kernel starts.",
         changes: &[(b"Camera", b"Off", b"On"), (b"Network", b"On", b"Off")],
     };
-    out.push(("setup-ask".into(), setup_shot(size, 0, Some(ask))));
+    out.push(("setup-ask".into(), setup_shot(size, (0, 0), Some(ask))));
     out
 }
 
@@ -589,6 +597,16 @@ fn the_ledger_never_lies_on_the_mark() {
             assert!(first.at.1 >= foot, "{size:?} large {large}: {} on {foot}", first.at.1);
         }
     }
+}
+
+#[test]
+fn a_section_with_nothing_to_choose_marks_no_row() {
+    let plain = setup_shot((1920, 1080), (READ, 0), None);
+    let bar = |s: &Shot| s.texts.iter().filter(|t| t.paint.rgb == 0xFF05_0608).count();
+    assert_eq!(bar(&plain), 0, "a row looks as if it could be changed");
+    assert!(bar(&setup_shot((1920, 1080), (0, 1), None)) > 0, "the cursor is lost");
+    assert!(!Cursor { section: READ, row: 0 }.can_change(&Sample));
+    assert!(Cursor { section: 0, row: 1 }.can_change(&Sample));
 }
 
 #[test]
