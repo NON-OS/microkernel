@@ -25,6 +25,10 @@ pub mod cooling {
 pub mod levels_rule;
 #[cfg(test)]
 mod levels_rule_tests;
+#[path = "../../capsule_acpi/src/buttons/lid_rule.rs"]
+pub mod lid_rule;
+#[cfg(test)]
+mod lid_rule_tests;
 #[path = "../../capsule_acpi/src/sys/line_frame.rs"]
 pub mod line_frame;
 #[cfg(test)]

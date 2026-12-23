@@ -6,16 +6,17 @@ Host tests for the pure parts of `userland/capsule_acpi`, the ACPI service on po
 
 | Shipping source | Mounted at |
 |---|---|
-| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:37`](src/lib.rs#L37 "server/policy.rs") |
-| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:41`](src/lib.rs#L41 "aei/rate.rs") |
+| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:41`](src/lib.rs#L41 "server/policy.rs") |
+| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:45`](src/lib.rs#L45 "aei/rate.rs") |
 | `capsule_acpi/src/props/wire*.rs`, the PROPERTIES op wire | [`userland/capsule_acpi_proofs/src/props.rs:19-25`](src/props.rs#L19-L25 "props/wire.rs") |
 | `capsule_acpi/src/hotplug/native/*.rs`, the native hot-plug slot | [`userland/capsule_acpi_proofs/src/native.rs:20-36`](src/native.rs#L20-L36 "hotplug/native/fault.rs") |
 | `src/hardware/broker/acpi/slot_rule.rs` and `slot_wire.rs`, the kernel MkAcpiSlot rule | [`userland/capsule_acpi_proofs/src/native.rs:28-30`](src/native.rs#L28-L30 "slot_rule.rs") |
-| `capsule_acpi/src/serial/bus_key.rs`, `cpu/caps.rs`, `cpu/caps_kernel.rs`, `sys/line_frame.rs`, `power/off/rule.rs`, `boot/pass.rs`, `dpower/wake_sweep.rs` | [`userland/capsule_acpi_proofs/src/lib.rs:13-53`](src/lib.rs#L13-L53 "serial/bus_key.rs") |
-| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:19-23`](src/lib.rs#L19-L23 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:48-51`](src/lib.rs#L48-L51 "thermal_word") |
+| `capsule_acpi/src/serial/bus_key.rs`, `cpu/caps.rs`, `cpu/caps_kernel.rs`, `sys/line_frame.rs`, `power/off/rule.rs`, `boot/pass.rs`, `dpower/wake_sweep.rs` | [`userland/capsule_acpi_proofs/src/lib.rs:13-57`](src/lib.rs#L13-L57 "serial/bus_key.rs") |
+| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:19-23`](src/lib.rs#L19-L23 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:52-55`](src/lib.rs#L52-L55 "thermal_word") |
 | `capsule_acpi/src/power/levels_rule.rs`, what a battery reading tells the kernel | [`userland/capsule_acpi_proofs/src/lib.rs:24-25`](src/lib.rs#L24-L25 "power/levels_rule.rs") |
 | `capsule_acpi/src/aei/answer.rs`, the GPIO_EVENT request read and the answer to a signal | [`userland/capsule_acpi_proofs/src/lib.rs:9-10`](src/lib.rs#L9-L10 "aei/answer.rs") |
 | `capsule_acpi/src/aei/list.rs`, the GPIO_EVENT LIST body | [`userland/capsule_acpi_proofs/src/lib.rs:11-12`](src/lib.rs#L11-L12 "aei/list.rs") |
+| `capsule_acpi/src/buttons/lid_rule.rs`, when the lids are read and what the kernel is told | [`userland/capsule_acpi_proofs/src/lib.rs:28-29`](src/lib.rs#L28-L29 "buttons/lid_rule.rs") |
 | `capsule_acpi/src/server/protocol.rs` and `release/rule.rs`, the power-only build | [`userland/capsule_acpi_proofs/src/release.rs:22-24`](src/release.rs#L22-L24 "server/protocol.rs") |
 | `capsule_acpi/src/cooling/ceilings.rs` | [`userland/capsule_acpi_proofs/src/ceilings_tests.rs:21`](src/ceilings_tests.rs#L21 "cooling/ceilings.rs") |
 | `capsule_acpi/src/host/spaces.rs` and `host/told.rs` | [`userland/capsule_acpi_proofs/src/spaces_tests.rs:21-23`](src/spaces_tests.rs#L21-L23 "host/spaces.rs") |
@@ -58,6 +59,7 @@ Some tests also read shipping source as text with `include_str!` and hold where 
 | A low battery is told once each time it starts; a critical one powers off as it starts, and is sent at every reading while it lasts and once as it ends | [`userland/capsule_acpi_proofs/src/levels_rule_tests.rs:28-45`](src/levels_rule_tests.rs#L28-L45 "fn low_is_told_once_each_time_it_starts") |
 | The GPIO_EVENT LIST body: a count, then five octets a pin with every flag in its own bit, and no more than 101 pins, which fill a 512-octet reply | [`userland/capsule_acpi_proofs/src/aei_list_tests.rs:28-60`](src/aei_list_tests.rs#L28-L60 "fn each_pin_is_five_octets_after_the_count") |
 | A GPIO_EVENT request: the verb and controller first, LIST with or without a pin, SIGNAL only with one; each outcome of the method of the pin answered with what ran, ENOENT or EIO | [`userland/capsule_acpi_proofs/src/aei_answer_tests.rs:34-60`](src/aei_answer_tests.rs#L34-L60 "fn the_verb_and_controller_come_first_and_a_short_request_is_none") |
+| The lids read every two seconds while there is one; open when any lid reads open, an unread lid counting for nothing; the kernel told only a state it does not have | [`userland/capsule_acpi_proofs/src/lid_rule_tests.rs:24-48`](src/lid_rule_tests.rs#L24-L48 "fn a_lid_is_read_every_two_seconds_and_no_lid_never") |
 | Power-only build: every one of the 17 parts is gated, every acting op answers EPERM, every image builds it | [`userland/capsule_acpi_proofs/src/release/tests.rs:33-69`](src/release/tests.rs#L33-L69 "fn every_part_is_gated_on_in_full") |
 
 Every image builds the capsule with the `release-power-only` feature [`userland/capsule_acpi/Capsule.mk:24`](../capsule_acpi/Capsule.mk#L24 "CAPSULE_CARGO_FEATURES").

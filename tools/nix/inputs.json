@@ -2650,6 +2650,7 @@
    "userland/capsule_acpi/src/boot/pass.rs",
    "userland/capsule_acpi/src/boot/sci.rs",
    "userland/capsule_acpi/src/boot/sci_claim.rs",
+   "userland/capsule_acpi/src/buttons/lid_rule.rs",
    "userland/capsule_acpi/src/cooling",
    "userland/capsule_acpi/src/cpu/caps.rs",
    "userland/capsule_acpi/src/cpu/caps_kernel.rs",
