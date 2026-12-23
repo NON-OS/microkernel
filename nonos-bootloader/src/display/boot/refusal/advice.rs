@@ -18,6 +18,8 @@
 //! short reason; this names what it means and what to do about it. It reads
 //! the reason only: it never decides, retries or softens a refusal.
 
+use super::policy::{FIRMWARE, SAVED_POLICY};
+
 /// What the screen says about one refusal.
 pub struct Advice {
     pub title: &'static [u8],
@@ -25,13 +27,17 @@ pub struct Advice {
     pub remedy: &'static [u8],
 }
 
-/// The advice for `reason`, matched on how the reason starts.
-pub fn advice(reason: &[u8]) -> Advice {
+/// The advice for `reason`, matched on how the reason starts. `raised`: this
+/// boot is held to Hardened by the saved policy, and only a change of that
+/// starts the machine as it is.
+pub fn advice(reason: &[u8], raised: bool) -> Advice {
     let all = super::kernel::KERNEL.iter().chain(super::platform::PLATFORM.iter());
     let all = all.chain(super::policy::POLICY.iter());
     for (prefix, a) in all {
         if starts_with_ignoring_case(reason, prefix) {
-            return Advice { title: a.title, what: a.what, remedy: a.remedy };
+            let saved = raised && a.remedy == FIRMWARE;
+            let remedy = if saved { SAVED_POLICY } else { a.remedy };
+            return Advice { title: a.title, what: a.what, remedy };
         }
     }
     Advice {

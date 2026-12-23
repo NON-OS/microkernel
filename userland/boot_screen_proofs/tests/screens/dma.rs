@@ -26,7 +26,7 @@ use crate::modes::{MODES, PAD};
 use crate::png::save;
 
 fn held(dma_consent: bool) -> Held {
-    Held { dma_consent }
+    Held { dma_consent, ..Held::default() }
 }
 
 fn dma(w: u32, h: u32, dma: bool) -> Shot {

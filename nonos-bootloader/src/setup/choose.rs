@@ -23,7 +23,7 @@ extern crate alloc;
 use alloc::boxed::Box;
 use uefi::prelude::*;
 
-use super::early::{asked, dma_consent, loaded};
+use super::early::{asked, dma_consent, loaded, raise, raised};
 use super::facts::Facts;
 use super::machine::{Entry, Machine, Values};
 use super::model::{values_of, Model};
@@ -99,6 +99,9 @@ pub fn choose(
     }
     let values = model.effective();
     let choices = Model::record(&values);
+    if choices.hardened() && mode == SecurityMode::Standard {
+        raise();
+    }
     Chosen { choices, hardened: choices.hardened(), dma: values[DMA] == 1 }
 }
 
@@ -163,6 +166,7 @@ fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) ->
             SecurityMode::NetworkIsolated => Entry::AirGapped,
             SecurityMode::Recovery => Entry::Recovery,
         },
+        raised: raised(),
         emulation: EMULATION_CONSENT,
         meets_hardened: sec.secure_boot_enabled
             && sec.platform_key_present

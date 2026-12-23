@@ -23,12 +23,14 @@ use crate::setup::machine::{Entry, Machine, Values};
 use crate::setup::table::{CONTRAST, DMA, LARGE, SLOTS};
 
 fn machines() -> impl Iterator<Item = Machine> {
-    (0u32..128 * 5).map(|n| {
+    /* Raised belongs to Standard alone, so the rest leave it out. */
+    (0u32..256 * 5).filter(|n| *n < 256 || n & 1 << 6 == 0).map(|n| {
         let bit = |b: u32| n & (1 << b) != 0;
         Machine {
             hardened_build: bit(0),
-            entry: ENTRIES[(n / 128) as usize],
-            emulation: bit(6),
+            entry: ENTRIES[(n / 256) as usize],
+            raised: bit(6),
+            emulation: bit(7),
             meets_hardened: bit(1),
             iommu: bit(2),
             from_usb: bit(3),
@@ -70,7 +72,7 @@ fn no_setting_loosens_what_the_build_and_the_entry_fixed() {
             let policy = out[rec::POLICY] == 1;
             assert!(policy || !loader_floor(&m), "{m:?} {v:?}");
             assert!(policy || v[rec::POLICY] == 0, "a kept Hardened is never dropped");
-            let strict = policy || m.entry == Entry::AirGapped;
+            let strict = policy || m.raised || m.entry == Entry::AirGapped;
             let dma = if strict { 0 } else { v[DMA].max(m.emulation as u8) };
             assert_eq!(out[DMA], dma, "{m:?} {v:?}");
             let networked = matches!(m.entry, Entry::Standard | Entry::Hardened);
@@ -139,6 +141,8 @@ fn dma_off_is_refused_where_it_may_never_be() {
     assert_eq!(why(&entry(Entry::AirGapped), DMA, &v), fixed(0, b"Air-Gapped never turns it off"));
     let build = Machine { hardened_build: true, ..m };
     assert_eq!(why(&build, DMA, &v), fixed(0, b"Hardened never turns it off"));
+    let raised = Machine { raised: true, ..m };
+    assert_eq!(why(&raised, DMA, &v), fixed(0, b"Hardened never turns it off"));
     v[rec::POLICY] = 1;
     assert_eq!(why(&m, DMA, &v), fixed(0, b"Hardened never turns it off"));
     v[rec::POLICY] = 0;

@@ -299,6 +299,7 @@ fn refused_settings_only_ever_raise_the_policy() {
 fn the_loader_holds_an_unattended_boot_to_what_was_asked() {
     let early = include_str!("../../../src/setup/early.rs");
     assert!(early.contains("mode == SecurityMode::Standard && loaded().hardened() && !asked()"));
+    assert!(early.contains("RAISED.store(raised, Ordering::Relaxed);"));
     let choose = include_str!("../../../src/setup/choose.rs");
     assert!(choose.contains("choices.set(POLICY, loaded.hardened() as u8);"));
     assert!(choose.contains("SecurityMode::Hardened if !loaded().hardened() => Entry::Hardened"));

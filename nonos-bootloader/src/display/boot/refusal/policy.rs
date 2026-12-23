@@ -23,8 +23,11 @@ const fn a(title: &'static [u8], what: &'static [u8], remedy: &'static [u8]) -> 
     Advice { title, what, remedy }
 }
 
-const FIRMWARE: &[u8] =
+pub const FIRMWARE: &[u8] =
     b"Turn it on in the firmware settings, or choose an entry the menu shows as ready.";
+/// The same, when the saved policy of kernel setup asks for Hardened.
+pub const SAVED_POLICY: &[u8] =
+    b"Turn it on in the firmware settings, or press K in the boot menu to change the saved policy.";
 
 pub const POLICY: [(&[u8], Advice); 9] = [
     (b"SecureBoot required", a(b"Secure Boot is off", b"Hardened boots only under UEFI Secure Boot.", FIRMWARE)),

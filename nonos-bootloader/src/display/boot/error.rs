@@ -28,7 +28,7 @@ const KEYS: [Key<'static>; 1] = [(b"Any key", b"Restart now")];
 /// then hold it where a person can read it until a key or 30 s. The caller
 /// then restarts; nothing here changes that.
 pub fn show_error_screen(msg: &[u8]) {
-    let a = advice(msg);
+    let a = advice(msg, crate::setup::raised());
     let seen = (usable() || console()) && !crate::log::get_boot_services().is_null();
     let r = Refusal {
         title: a.title,

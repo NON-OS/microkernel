@@ -104,6 +104,9 @@ impl Model {
         if slot == rec::MODE && value == 0 && self.native.1 > 0 {
             return (&self.native.0[..self.native.1], means);
         }
+        if slot == rec::POLICY && value == 0 && self.machine.raised {
+            return (word, b"From the next start on. This start keeps the checks of Hardened.");
+        }
         /* The kernel turns to the consent only when no unit is in service. */
         if slot == DMA && value == 1 && self.machine.iommu {
             return (
