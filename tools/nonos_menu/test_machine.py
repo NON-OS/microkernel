@@ -113,6 +113,20 @@ class Build(Case):
             time.sleep(0.05)
         self.assertTrue(not state or state.startswith("Z"), state)
 
+    def test_two_menus_never_build_at_once(self):
+        first, _ = self.run_("echo one; sleep 600\n")
+        limit = time.time() + 20
+        while not first.steps.last and time.time() < limit:
+            time.sleep(0.01)
+        _, steps = self.run_("echo two\n")
+        self.assertEqual((steps.status, steps.last), (1, [builder.BUSY]))
+        with open(os.path.join(self.dir, builder.LOG), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "one\n", "the log of the first is left alone")
+        first.stop()
+        last, steps = self.run_("echo two\n")
+        last.thread.join(20)
+        self.assertEqual((steps.status, steps.last), (0, ["two"]))
+
     def test_a_program_that_is_not_there_is_an_end(self):
         steps = Steps()
         builder.Builder(["/no/such/make"], self.dir, steps, lambda: None)

@@ -6,6 +6,8 @@ the seeds, every way a file can be wrong, and the same bytes each time."""
 
 import itertools
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -290,6 +292,20 @@ class Writing(unittest.TestCase):
         self.assertTrue(F.write(self.path, "b\n"))
         self.assertEqual(F.read_text(self.path), "b\n")
         self.assertEqual(os.listdir(os.path.dirname(self.path)), ["cfg"], "no temporary file is left")
+
+    def test_a_disk_that_fills_up_half_way_leaves_the_old_file(self):
+        """A real write that stops after 40 bytes, by the limit the system sets on a file."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, ".nonos-config")
+            F.write(path, "NONOS_NAME := old\n")
+            script = ("import resource, signal, sys\nfrom nonos_config import file\nsignal.signal(signal.SIGXFSZ, signal.SIG_IGN)\n"
+                      "resource.setrlimit(resource.RLIMIT_FSIZE, (40, 40))\n"
+                      "try:\n    file.write(sys.argv[1], 'x' * 5000)\nexcept file.ConfigError as e:\n    print(e)\n")
+            tools = os.path.dirname(os.path.dirname(os.path.abspath(F.__file__)))
+            out = subprocess.run([sys.executable, "-B", "-c", script, path], cwd=tools, capture_output=True, text=True, check=True).stdout
+            self.assertIn("cannot write", out)
+            self.assertEqual(os.listdir(d), [".nonos-config"])
+            self.assertEqual(F.read_text(path), "NONOS_NAME := old\n")
 
     def test_a_read_only_file_is_left_alone(self):
         F.write(self.path, "a\n")

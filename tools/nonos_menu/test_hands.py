@@ -173,6 +173,19 @@ class Keys(Case):
         self.assertEqual((a.quit, a.bad, a.unsaved), (False, True, True))
         self.assertIn("No space left", a.message)
 
+    def test_two_menus_never_replace_each_others_file_unasked(self):
+        a, b = self.app(), self.app()
+        a.turn("clock")
+        b.turn("calculator")
+        keys(a, "s")
+        keys(b, "s")
+        self.assertEqual((b.unsaved, b.bad, self.again()), (True, True, a.choice))
+        self.assertIn("Something else changed", b.message)
+        keys(b, "s")
+        self.assertEqual((b.unsaved, self.again()), (False, b.choice))
+        keys(b, "s")
+        self.assertFalse(b.bad, "its own file is no surprise")
+
     def test_a_damaged_file_opens_and_is_not_written_unasked(self):
         with open(self.path, "w", encoding="utf-8") as f:
             f.write("NONOS_CUSTOM_SLUGS := clock no-such-part\nbroken line\n")
