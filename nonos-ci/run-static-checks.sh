@@ -6127,6 +6127,17 @@ else
 fi
 unset suites_out
 
+# What make runs before it enters the flake runs on the tools macOS ships too:
+# GNU make 3.81, bash 3.2, the BSD tools and Python 3.9 (its self-test first).
+if host_out="$(python3 scripts/check_host_portable.py --self-test 2>&1 \
+    && python3 scripts/check_host_portable.py 2>&1)"; then
+    note ok "what make runs outside the flake runs on every host of the docs (check_host_portable)"
+else
+    tail -n 8 <<< "${host_out}" >&2
+    fail_with "check_host_portable: a line make runs on the host needs a tool macOS or dash has not"
+fi
+unset host_out
+
 # A drive whose `until` step times out leaves every CPU registers and the
 # code at the PC of each one behind, read from that CPU; an unplug step pulls a
 # device out or fails the run; a drive filmed (--record) stops ffmpeg, then
