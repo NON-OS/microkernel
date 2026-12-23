@@ -59,7 +59,7 @@ pub(super) fn draw(flow: &Flow, m: &Model, whole: bool) {
         Page::Options => None,
         Page::Review => Some(art::Ask {
             title: b"Save these changes",
-            text: b"They hold from this start on, until they are changed here again.",
+            text: m.keeping.review(),
             changes: &changes,
         }),
         Page::KeepMode { .. } => Some(art::Ask {
@@ -79,7 +79,7 @@ pub(super) fn draw(flow: &Flow, m: &Model, whole: bool) {
     };
     let gap: &[u8] = if flow.note.is_empty() || left.is_empty() { b"" } else { b"   " };
     let note = match flow.page {
-        Page::Options if flow.note.is_empty() && left.is_empty() => b"Saved on this machine only",
+        Page::Options if flow.note.is_empty() && left.is_empty() => m.keeping.note(),
         _ => flow.note,
     };
     let note = Text::new().push(note).push(gap);
@@ -93,6 +93,7 @@ fn lines(flow: &Flow, m: &Model, left: &[u8]) {
         Page::Options => {
             setup(out, m, &flow.at);
             out.line(b"enter change \xB7 u undo \xB7 f10 or s save and start \xB7 esc start without saving");
+            out.line(m.keeping.note());
         }
         Page::Review => review(out, m),
         Page::KeepMode { .. } => {

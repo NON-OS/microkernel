@@ -582,5 +582,21 @@
   "new": "        let _ = means;\n        (word, line.values[0].1)\n",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::model"
+ },
+ {
+  "name": "a-tpm-that-seals-nothing-said-to-save",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "            None => Self::ThisStart,",
+  "new": "            None => Self::Sealed,",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "no-tpm-said-to-seal",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "return Self::Unsealed;",
+  "new": "return Self::Sealed;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
  }
 ]

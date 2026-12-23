@@ -165,7 +165,10 @@ fn the_list_says_what_was_and_what_becomes() {
     }
     let mut out = Lines(vec![]);
     review(&mut out, &m);
-    assert_eq!(out.0.len(), 4);
+    /* A model nobody asked the TPM for promises the least. */
+    assert!(out.0[3].starts_with(b"The TPM cannot seal them"), "{:?}", out.0[3]);
+    assert!(out.0.iter().all(|l| l.len() <= 96));
+    assert_eq!(out.0.last().unwrap(), b"enter or f10 save and start \xB7 esc back");
     assert_eq!(out.0[2], b"   Network: Off -> Wired only");
     m.saved();
     assert!(m.changes().is_empty() && m.undo().is_none());
