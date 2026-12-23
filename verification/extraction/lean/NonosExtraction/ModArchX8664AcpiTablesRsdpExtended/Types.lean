@@ -25,7 +25,7 @@ structure arch.x86_64.acpi.tables.rsdp_base.Rsdp where
   rsdt_address : Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_extended::RsdpExtended]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_extended.rs', lines 23:0-29:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_extended.rs', lines 26:0-32:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended where
   base : arch.x86_64.acpi.tables.rsdp_base.Rsdp
