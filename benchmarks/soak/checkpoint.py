@@ -71,7 +71,7 @@ def resume(q, wait=600, clock=time.monotonic, sleep=time.sleep):
 
 def suspend(q, out, wait=600, clock=time.monotonic, sleep=time.sleep):
     """Pause the guest and write its state for the next piece; a device
-    that cannot be migrated stops the soak here with QEMU's reason."""
+    that cannot be migrated stops the soak here, with the reason QEMU gives."""
     q.cmd("stop")
     reply = q.cmd("migrate", uri=f"exec:cat > {Path(out) / VM}")
     if "error" in reply:
