@@ -7,6 +7,11 @@ license = "AGPL-3.0"
 
 [package.metadata.nonos]
 test-lane = true
+# The order reads again on a build with the older pool and its policy.
+feature-lanes = ["devnet"]
+
+[features]
+devnet = ["nonos_nox_config/devnet"]
 
 [lib]
 crate-type = ["rlib"]
