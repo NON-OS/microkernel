@@ -214,5 +214,41 @@
   "file": "tools/nonos_own_image/cargo.py",
   "old": "    if name is not None:\n        raise",
   "new": "    if False:\n        raise"
+ },
+ {
+  "name": "ceiling-every-capsule",
+  "file": "tools/nonos_own_image/ceiling.py",
+  "old": "return [e for e in catalogue if e[\"feature\"] in on], RELEASE in on",
+  "new": "return [e for e in catalogue], RELEASE in on"
+ },
+ {
+  "name": "ceiling-last-capsule-only",
+  "file": "tools/nonos_own_image/ceiling.py",
+  "old": "        bits |= int(e[\"caps_ceiling\"], 16)",
+  "new": "        bits = int(e[\"caps_ceiling\"], 16)"
+ },
+ {
+  "name": "ceiling-required-only",
+  "file": "tools/nonos_own_image/ceiling.py",
+  "old": "e[\"caps_ceiling\"]",
+  "new": "e[\"required_caps\"]"
+ },
+ {
+  "name": "ceiling-for-a-release",
+  "file": "tools/nonos_own_image/ceiling.py",
+  "old": "    if release or not capsules:",
+  "new": "    if not capsules:"
+ },
+ {
+  "name": "ceiling-stale-file-left",
+  "file": "tools/nonos_own_image/ceiling.py",
+  "old": "        out.unlink(missing_ok=True)\n",
+  "new": "        pass\n"
+ },
+ {
+  "name": "ceiling-not-given-to-the-build",
+  "file": "mk/20-build.mk",
+  "old": "export NONOS_IMAGE_CEILING=",
+  "new": "export NONOS_IMAGE_CEILING_OFF="
  }
 ]

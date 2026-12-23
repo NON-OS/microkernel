@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Each rule of the guard reader, the check and the proof (mutants.json),
-broken in a copy of guards.py or __init__.py, must fail the suite; the
+"""Each rule of the guard reader, the check, the proof and the ceiling (mutants.json),
+broken in a copy of the tool or its make rule, must fail the suite; the
 unmutated copy must pass, and a mutant that no longer applies exactly once
 fails too, so none rots into testing nothing."""
 
@@ -32,8 +32,10 @@ ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 COPY = ("tools/nonos_own_image/__init__.py", "tools/nonos_own_image/guards.py",
         "tools/nonos_own_image/cargo.py", "tools/nonos_own_image/test_cargo.py",
+        "tools/nonos_own_image/ceiling.py", "tools/nonos_own_image/test_ceiling.py",
         "tools/nonos_own_image/test_guards.py", "tools/nonos_own_image/test_own.py",
-        "tools/nonos-own-image", "tools/nix/profiles.json", "Cargo.toml")
+        "tools/nonos-own-image", "tools/nix/profiles.json", "tools/nix/capsules.json",
+        "mk/20-build.mk", "Cargo.toml")
 # Read by the suite, never mutated.
 LINKED = ("src",)
 
@@ -41,7 +43,8 @@ LINKED = ("src",)
 def suite(tree: Path) -> int:
     try:
         return subprocess.run([sys.executable, "-m", "unittest", "nonos_own_image.test_guards",
-                               "nonos_own_image.test_own", "nonos_own_image.test_cargo"],
+                               "nonos_own_image.test_own", "nonos_own_image.test_cargo",
+                               "nonos_own_image.test_ceiling"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

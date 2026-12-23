@@ -6,12 +6,15 @@
 
     tools/nonos-own-image check [--config FILE] [--features A,B]   refused before the build?
     tools/nonos-own-image prove [--config FILE]                    built and packed as asked?
+    tools/nonos-own-image ceiling --features A,B --out FILE        the ceiling of those capsules
 
 check reads .nonos-config (or the features given) and names each feature
 Cargo.toml lacks and each compile_error! of the kernel it would set off, in
 the kernel's own words; it exits 1 when there is one. prove holds the last
 kernel build to the config and writes target/own-image.json; it exits 1
-when the image is not what was asked. NONOS_SMP=0 in the environment, as
+when the image is not what was asked. ceiling writes the capabilities the
+capsules of the features declare, which the kernel build bakes as the most any
+capsule of the image may hold (ceiling.py). NONOS_SMP=0 in the environment, as
 make passes it, leaves nonos-smp out of both."""
 
 import argparse
@@ -22,15 +25,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_own_image as own  # noqa: E402
+from nonos_own_image import ceiling  # noqa: E402
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("check", "prove"))
+    ap.add_argument("what", choices=("check", "prove", "ceiling"))
     ap.add_argument("--config", default=os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config")
     ap.add_argument("--features", help="check these features instead of the config's (comma-separated)")
+    ap.add_argument("--out", help="where ceiling writes its 8 bytes")
     a = ap.parse_args(argv)
+    if (a.what == "ceiling") != (a.out is not None):
+        ap.error("--out goes with ceiling, and ceiling needs it")
     smp = os.environ.get("NONOS_SMP", "") != "0"
     name = "make image"
     try:
@@ -48,6 +55,11 @@ def main(argv=None):
             if not lines:
                 print(f"{name}: {len(own.with_smp(own.asked(cfg), smp))} features, no kernel guard refuses them")
             return 1 if lines else 0
+        if a.what == "ceiling":
+            made = ceiling.write(ROOT, own.asked(cfg), a.out)
+            print("image ceiling: the sealed one" if made is None else
+                  f"image ceiling: {made[0]:#x}, what its {made[1]} capsules declare")
+            return 0
         lines, record = own.prove(ROOT, cfg, data, smp)
         for line in lines:
             print(f"{name}: not proved: {line}")

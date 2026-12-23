@@ -6122,6 +6122,7 @@ unset rows_out
 # passes, and the mutant of each rule fails the suite (tools/nonos_own_image).
 if own_out="$( (cd tools && python3 -m unittest -q nonos_own_image.test_guards \
     nonos_own_image.test_own nonos_own_image.test_cargo nonos_own_image.test_mutants) 2>&1)"; then
+    nonos_own_image.test_own nonos_own_image.test_ceiling nonos_own_image.test_mutants) 2>&1)"; then
     note ok "make image refuses what the kernel would refuse, before building, and proves what it built (nonos_own_image)"
 else
     tail -n 8 <<< "${own_out}" >&2

@@ -3,7 +3,8 @@
 # sealed trust set (its hash is in MANIFEST.sha256, which the kernel bakes), so
 # it cannot change before the next seal. It was written when Admin was one bit
 # and capabilities stopped at bit 39; the nix build writes its own ceiling per
-# profile and is not affected, a make-built desktop kernel would refuse the four
+# profile and is not affected, and make writes one for the capsules it
+# builds in. A kernel built with the sealed value itself would refuse the four
 # capsules below, and the eight that ask for ProcessSpawn (44), RawNetInject
 # (46) or RawNetCapture (47), or nsh-attest for Enrol (51), bits added after
 # it was sealed.

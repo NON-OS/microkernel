@@ -1154,11 +1154,18 @@ nonos_boot_aggregate = $(if $(filter nonos-dev-twin nonos-boot-aggregate,$(subst
 # include_bytes by name, as before.
 nonos_embed_copy = { [ ! -e $(lastword $(subst =, ,$(1))) ] || install -D -m 0644 $(lastword $(subst =, ,$(1))) $(firstword $(subst =, ,$(1))); } &&
 
+# The capability ceiling of what is built: what its capsules declare, as nix
+# writes one per profile. The sealed one belongs to the sealed set, and a kernel
+# of other capsules under it refuses to start those it does not cover.
+IMAGE_CEILING := $(TARGET_DIR)/image_capability_ceiling.bin
+
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."
 	@$(foreach e,$(NONOS_PREBUILT_EMBEDS),$(call nonos_embed_copy,$(e))) true
 	@$(call nonos_boot_aggregate,$(2))
-	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+	@$(NONOS_PYTHON) tools/nonos-own-image ceiling --features $(2) --out $(IMAGE_CEILING)
+	@[ ! -f $(IMAGE_CEILING) ] || export NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING)); \
+	NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		NONOS_BOOT_AGGREGATE_DIR=$(abspath $(BOOT_AGGREGATE_DIR)) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(KERNEL_BUILD_FLAGS) \

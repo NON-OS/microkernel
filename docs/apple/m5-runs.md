@@ -60,7 +60,7 @@ image hash, which change whenever macOS updates. File: both files.
 A boot of the stage carrying a kernel built with the
 `nonos-apple-smc-probe` feature. The kernel is built, signed and carried
 by the three steps of [release-signing.md](release-signing.md) under the
-scratch keys of the A1 run, with the build of step 1 as ([`mk/20-build.mk:1252`](../../mk/20-build.mk#L1252 "ARM_KERNEL_EXTRA_FEATURES"))
+scratch keys of the A1 run, with the build of step 1 as ([`mk/20-build.mk:1259`](../../mk/20-build.mk#L1259 "ARM_KERNEL_EXTRA_FEATURES"))
 
     make nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-apple-smc-probe
 
