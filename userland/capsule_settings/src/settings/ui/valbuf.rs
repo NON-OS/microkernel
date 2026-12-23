@@ -16,6 +16,8 @@
 
 //! A fixed on-stack string for values the panel formats at paint time. The paint
 //! path runs on every frame, so it formats into this rather than allocating.
+//! A line can hold a Wi-Fi passphrase shown as typed, so it is cleared as it
+//! drops.
 
 pub const CAP: usize = 72;
 
@@ -27,6 +29,15 @@ pub struct ValBuf {
 impl Default for ValBuf {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl Drop for ValBuf {
+    fn drop(&mut self) {
+        self.bytes.fill(0);
+        self.len = 0;
+        // Kept as a read of the cleared bytes, so the stores are not left out.
+        core::hint::black_box(&self.bytes);
     }
 }
 
