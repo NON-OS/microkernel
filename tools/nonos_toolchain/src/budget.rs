@@ -8,10 +8,10 @@
 
 const MIB: u64 = 1 << 20;
 
-/// Bytes the `NONOS-TOOLS` partition may take, the list included. An
-/// installed region is sized to it, so raising it means a new install;
-/// it holds every budget at once, with a boundary of slack per bundle.
-pub const CEILING: u64 = 6144 * MIB;
+/// Bytes the `NONOS-TOOLS` partition may take, the list included: the
+/// installed partition is sized to the same constant. It holds every
+/// budget at once, with a boundary of slack per bundle.
+pub const CEILING: u64 = nonos_toolchain_bundle::REGION_CEILING;
 
 /// Each toolchain an image may ship and the most bytes its bundle file
 /// may take. Go is measured: 283 MB as built
