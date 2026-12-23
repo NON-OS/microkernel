@@ -47,10 +47,10 @@ pub const NEXT: &str = "Next";
 pub const NOT_NOW: &str = "Not now";
 pub const CANCEL: &str = "Cancel";
 
-pub const SET_FIRST: &[u8] = b"Choose a lock screen passphrase in Settings to lock the screen";
+/// Toasts, each short enough that a toast shows it whole (server/lock).
+pub const SET_FIRST: &[u8] = b"To lock the screen, set a passphrase in Settings";
 pub const CHANGED: &[u8] = b"Lock screen passphrase saved";
-pub const KEPT_THIS_BOOT: &[u8] =
-    b"Passphrase saved for this session; this boot keeps nothing on disk";
+pub const KEPT_THIS_BOOT: &[u8] = b"Passphrase kept for this boot only, not on disk";
 
 /// On serial when the lock screen covers the outputs, and when the right
 /// passphrase lets it go, so a boot check sees the lock come and go. Neither

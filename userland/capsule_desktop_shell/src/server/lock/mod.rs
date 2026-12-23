@@ -35,7 +35,15 @@ pub use tick::tick;
 
 use crate::state::lock::geometry::fields;
 use crate::state::lock::words;
+use crate::state::toast::TOAST_TEXT_MAX;
 use crate::state::{Context, NotifyLevel};
+
+// A toast keeps its first TOAST_TEXT_MAX bytes: the lock's toasts fit whole.
+const _: () = assert!(
+    words::SET_FIRST.len() <= TOAST_TEXT_MAX
+        && words::CHANGED.len() <= TOAST_TEXT_MAX
+        && words::KEPT_THIS_BOOT.len() <= TOAST_TEXT_MAX
+);
 
 /// Lock now: Super+L, the lid, the idle count. Without a passphrase set
 /// nothing is locked, and the shell says how to set one.
