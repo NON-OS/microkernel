@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The receive and transmit rings: descriptor size and count, ring and
-//! buffer pool bytes, and the checks that the pool fits one DMA grant.
+//! buffer pool bytes, and the checks that the pool fits one DMA grant and
+//! a frame fits one buffer.
 
 pub const DESC_BYTES: usize = 16;
 
@@ -48,6 +49,9 @@ const _: () = assert!(RX_RING_BYTES.is_multiple_of(128) && TX_RING_BYTES.is_mult
 const _: () = assert!(RX_DESC_COUNT <= u16::MAX as usize && TX_DESC_COUNT <= u16::MAX as usize);
 const _: () = assert!(RX_BUFFER_POOL_BYTES <= NETWORK_GRANT_BYTES);
 const _: () = assert!(TX_BUFFER_POOL_BYTES <= NETWORK_GRANT_BYTES);
+// A frame the RX path hands up is copied out of one slot (rx_consume,
+// rx_batch), so the largest it reports must fit a slot.
+const _: () = assert!(super::frame::MAX_ETHERNET_FRAME <= RX_BUFFER_LEN);
 
 /// E1000_RXD_STAT_DD and _EOP (defines.h), the status byte of a legacy
 /// receive descriptor.
