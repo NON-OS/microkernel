@@ -35,7 +35,6 @@ mod shot;
 
 /// The menu bar's rows, under the `super::action` path they name.
 #[path = "../../capsule_desktop_shell/src/render/menubar_menu"]
-#[allow(dead_code)]
 mod menubar_menu {
     pub mod action;
     mod rows;
@@ -44,6 +43,18 @@ mod menubar_menu {
     /// the focused app's (the desktop's are as long, one row named apart).
     pub fn app() -> &'static [action::Row] {
         rows::APP_ITEMS
+    }
+
+    /// Every title's rows, in the menu bar's order.
+    pub fn every() -> [&'static [action::Row]; 6] {
+        [
+            rows::APP_ITEMS,
+            rows::DESKTOP_ITEMS,
+            rows::FILE_ITEMS,
+            rows::VIEW_ITEMS,
+            rows::GO_ITEMS,
+            rows::HELP_ITEMS,
+        ]
     }
 }
 
@@ -87,7 +98,17 @@ fn dropdown(rows: &[menubar_menu::action::Row], x: u32, (w, h): (u32, u32)) -> S
     Shot { w: cw, h: ch, px: words.into_iter().map(|p| 0xFF00_0000 | p).collect() }
 }
 
-/* One test: the scale and the text size are one setting for the process. */
+/// The app's drop-down is the one drawn against goldens because no title
+/// drops down more rows; a longer one would need its own golden.
+#[test]
+fn no_title_drops_down_more_rows_than_the_apps() {
+    let app = menubar_menu::app().len();
+    for rows in menubar_menu::every() {
+        assert!(rows.len() <= app, "{:?} has more rows than the app's", rows[0]);
+    }
+}
+
+/* One golden test: the scale and the text size are one setting for the process. */
 #[test]
 fn the_menu_bars_drop_downs_match_their_goldens_at_every_size_and_canvas() {
     for (w, h, q) in CANVASES {
