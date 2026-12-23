@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The wallet's encrypted backup file: the recovery words under a password
+# the person chooses, Argon2id into a key of its own for each file and
+# ChaCha20-Poly1305 over the words, the header authenticated whole. no_std.
+[package]
+name = "nonos_backup"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_lock = { path = "../nonos_lock" }
+nonos_seal = { path = "../nonos_seal" }
+
+# Argon2 at 64 MiB is slow unoptimised; the tests derive real keys.
+[profile.test]
+opt-level = 3
