@@ -115,6 +115,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "ahci_reply"
+path = "fuzz_targets/ahci_reply.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]
