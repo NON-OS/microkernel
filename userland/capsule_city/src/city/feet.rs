@@ -35,6 +35,9 @@ pub struct Feet {
     pub owner: Owner,
     /// West, east.
     held: [bool; 2],
+    /// West, east pressed since the last tick, so a tap let go before the
+    /// tick still takes its step.
+    tapped: [bool; 2],
     last: Option<u64>,
     /// What a step fell short of a sixteenth by, in thousandths, carried
     /// to the next so the pace holds at any tick rate.
@@ -43,24 +46,26 @@ pub struct Feet {
 
 impl Feet {
     pub fn new() -> Feet {
-        Feet { owner: Owner::new(), held: [false; 2], last: None, carry: 0 }
+        Feet { owner: Owner::new(), held: [false; 2], tapped: [false; 2], last: None, carry: 0 }
     }
 
     /// Takes a walking key going down or up; false for any other key.
     pub fn key(&mut self, code: u32, down: bool) -> bool {
         let letter = char::from_u32(code).map(|c| c.to_ascii_lowercase());
-        match (code, letter) {
-            (KEY_LEFT, _) | (_, Some('a')) => self.held[0] = down,
-            (KEY_RIGHT, _) | (_, Some('d')) => self.held[1] = down,
-            (KEY_UP | KEY_DOWN, _) | (_, Some('w' | 's')) => {}
+        let side = match (code, letter) {
+            (KEY_LEFT, _) | (_, Some('a')) => 0,
+            (KEY_RIGHT, _) | (_, Some('d')) => 1,
+            (KEY_UP | KEY_DOWN, _) | (_, Some('w' | 's')) => return true,
             _ => return false,
-        }
+        };
+        self.held[side] = down;
+        self.tapped[side] |= down;
         true
     }
 
     /// Lets go of every key, as when Street is left with one still down.
     pub fn release(&mut self) {
-        self.held = [false; 2];
+        (self.held, self.tapped) = ([false; 2], [false; 2]);
         (self.last, self.carry) = (None, 0);
     }
 
@@ -68,7 +73,9 @@ impl Feet {
     pub fn tick(&mut self, street: &Street, now: u64) {
         let dt = self.last.map_or(0, |t| now.saturating_sub(t).min(MAX_DT)) as i64;
         self.last = Some(now);
-        let [west, east] = self.held.map(i64::from);
+        // A key down now, or pressed since the last tick and let go before it.
+        let [west, east] = [0, 1].map(|i| i64::from(self.held[i] || self.tapped[i]));
+        self.tapped = [false; 2];
         let go = (east - west) * PACE * 16 * dt + self.carry;
         self.carry = go % 1000;
         self.owner = self.owner.step(go / 1000, street);
