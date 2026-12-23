@@ -47,3 +47,15 @@ fn with_only_on_screen_rasters_left_the_least_recent_goes() {
     assert!(s.ready("a").is_none(), "a was painted least recently");
     assert!(["b", "c", "d", "e"].iter().all(|u| s.ready(u).is_some()));
 }
+
+#[test]
+fn the_oldest_raster_goes_whatever_its_name() {
+    let mut s = Store::new();
+    for url in ["e", "d", "c", "b", "a"] {
+        note_size(&mut s, url, 1024, 1024);
+        s.note_near(url);
+        ingest(&mut s, url, &bmp(1024, 1024, [9, 90, 200]));
+    }
+    assert!(s.ready("e").is_none(), "the first decoded made room, though its name sorts last");
+    assert!(["d", "c", "b", "a"].iter().all(|u| s.ready(u).is_some()));
+}
