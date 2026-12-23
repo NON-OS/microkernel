@@ -22,8 +22,13 @@ use crate::wallet::send::{self, STAGE_FORM, STAGE_REVIEW};
 use crate::wallet::state::{State, VIEW_HOME};
 
 use super::click_all::use_all;
-use super::click_step::confirm;
-pub use super::click_step::{back, review};
+pub use super::click_step::{back, confirm, review};
+
+/// Whether the form holds a whole payment: a receiver of 40 hex digits and
+/// an amount above zero.
+pub fn ready(state: &State) -> bool {
+    state.send.to_len == 40 && !state.send.amount.is_zero()
+}
 
 pub fn open(state: &mut State) -> EventOutcome {
     state.view = crate::wallet::state::VIEW_SEND;
@@ -53,7 +58,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         (Press::Field(f), STAGE_FORM) => state.send.focus = f,
         (Press::Footer(0), STAGE_FORM) => return review(state),
         (Press::Footer(1), STAGE_FORM) => use_all(state),
-        (Press::Footer(0), STAGE_REVIEW) => return confirm(state),
+        (Press::Footer(0), STAGE_REVIEW) => return crate::wallet::event::hold_sign::start(state),
         (Press::Footer(1), STAGE_REVIEW) => return back(state),
         (Press::Footer(0), _) => {
             state.send.stage = STAGE_FORM;

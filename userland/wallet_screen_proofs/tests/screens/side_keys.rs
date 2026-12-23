@@ -22,14 +22,14 @@ use nonos_app_skeleton::{InputEvent, InputKind, KEY_ENTER, KEY_F6, KEY_TAB};
 use wallet_screen_proofs::wallet::event::on_event;
 use wallet_screen_proofs::wallet::screen::hits::{self, Press};
 use wallet_screen_proofs::wallet::state::shield_ui::{SHIELD_DEPOSIT, SHIELD_SEND};
-use wallet_screen_proofs::wallet::state::side::Side;
-use wallet_screen_proofs::wallet::state::{State, VIEW_HOME, VIEW_SHIELD};
+use wallet_screen_proofs::wallet::state::side::{lit, Place, Side};
+use wallet_screen_proofs::wallet::state::{State, VIEW_HOME, VIEW_SEND, VIEW_SHIELD};
 
 use crate::side_states::{self, private_home, public_home, split, welcome};
 use crate::sides::{shot, USUAL};
 
 /// The presses `state` draws, in the order Tab reaches them.
-fn presses(state: &State) -> Vec<Press> {
+pub fn presses(state: &State) -> Vec<Press> {
     shot(state, 4, USUAL);
     (0..hits::count()).filter_map(|i| hits::nth(i).map(|(p, _)| p)).collect()
 }
@@ -72,6 +72,17 @@ fn key(state: &mut State, code: u32) {
 
 /// The column by keyboard alone: F6 lands on Private, Tab walks to the
 /// places, Enter opens one; switching side keeps the place.
+pub fn column() -> [Press; 6] {
+    [
+        Press::Side(0),
+        Press::Side(1),
+        Press::Place(0),
+        Press::Place(1),
+        Press::Place(2),
+        Press::Place(3),
+    ]
+}
+
 pub fn column_keys() {
     let mut s = side_states::public_home();
     presses(&s);
@@ -90,6 +101,12 @@ pub fn column_keys() {
     }
     key(&mut s, KEY_ENTER);
     assert_eq!((s.side, s.view), (Side::Ethereum, VIEW_HOME));
+    s.view = VIEW_SEND;
+    presses(&s);
+    key(&mut s, KEY_F6);
+    key(&mut s, KEY_ENTER);
+    assert_eq!((s.side, s.view, s.shield_ui.screen), (Side::Private, VIEW_SHIELD, SHIELD_SEND));
+    assert_eq!(lit(s.view, s.shield_ui.screen), Some(Place::Send), "Send kept on the other side");
     let mut s = private_home();
     presses(&s);
     for _ in 0..7 {

@@ -20,9 +20,12 @@
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod golden;
+mod hold_rules;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod purchase;
+mod send_keys;
+mod send_states;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod side_keys;

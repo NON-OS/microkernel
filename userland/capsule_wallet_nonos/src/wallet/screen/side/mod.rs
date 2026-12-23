@@ -17,7 +17,9 @@
 //! The screens of the two wallets on the new frame (look/): the welcome,
 //! and the home, send and review of each side.
 
+mod actions;
 pub mod cells;
+mod field;
 mod figure;
 pub mod frame;
 mod home_absent;
@@ -25,6 +27,11 @@ pub mod home_private;
 pub mod home_public;
 mod notice;
 mod notices;
+pub mod review_box;
+pub mod review_public;
+pub mod send_public;
+mod sign_row;
 mod split;
+mod stops;
 pub mod table;
 pub mod welcome;

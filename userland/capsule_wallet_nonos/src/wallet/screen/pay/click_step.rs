@@ -56,7 +56,7 @@ pub fn review(state: &mut State) -> EventOutcome {
 
 /// Sign the reviewed payment and begin sending it, once. What the network
 /// said shows when it ends (`act::broadcast`).
-pub(super) fn confirm(state: &mut State) -> EventOutcome {
+pub fn confirm(state: &mut State) -> EventOutcome {
     if crate::wallet::act::running(state) {
         return EventOutcome::Idle;
     }

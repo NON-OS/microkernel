@@ -38,12 +38,15 @@ pub enum Kind {
     Over,
     Big,
     Unit,
+    Amount,
     Button,
     Label,
     Body,
     Row,
     RowMono,
+    Field,
     Hint,
+    HintKey,
 }
 
 /// Face, size, line, tracking in ems, colour.
@@ -64,11 +67,14 @@ pub fn spec(kind: Kind) -> Spec {
         Kind::Over => Spec(Sans, 18.0, 26.0, 0.0, SOFT),
         Kind::Big => Spec(Semi, 84.0, 88.0, -0.045, TEXT),
         Kind::Unit => Spec(Medium, 44.0, 88.0, -0.02, UNIT),
+        Kind::Amount => Spec(Semi, 54.0, 60.0, -0.04, TEXT),
         Kind::Button => Spec(Semi, 17.0, 24.0, 0.0, TEXT),
         Kind::Label => Spec(Semi, 17.0, 26.0, 0.0, TEXT),
         Kind::Body => Spec(Sans, 17.0, 26.0, 0.0, SOFT),
         Kind::Row => Spec(Sans, 16.0, 24.0, 0.0, DIM),
         Kind::RowMono => Spec(Mono, 15.0, 24.0, 0.0, TEXT),
+        Kind::Field => Spec(Mono, 18.0, 26.0, 0.0, TEXT),
         Kind::Hint => Spec(Sans, 15.0, 22.0, 0.0, DIM),
+        Kind::HintKey => Spec(Semi, 15.0, 22.0, 0.0, TEXT),
     }
 }

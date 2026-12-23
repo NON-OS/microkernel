@@ -51,7 +51,10 @@ impl App for Wallet {
     }
 
     fn tick_interval_ms(&self) -> i64 {
-        if self.stepping() || crate::wallet::arm::gate::looking(&self.state) {
+        if self.stepping()
+            || crate::wallet::arm::gate::looking(&self.state)
+            || self.state.hold.holding()
+        {
             STEP_TICK_MS
         } else {
             REST_TICK_MS

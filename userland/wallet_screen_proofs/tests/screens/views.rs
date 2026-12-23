@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Receive and send of one account on the Etna frame, and a purchase at
+//! Receive of one account on the Etna frame, and a purchase at
 //! its consent, its funding, its failure and its delivery, whole or with a
 //! bad chunk. Each is drawn at the scale of a 1080p, 1440p
 //! and 2160p panel (5, 6 and 8 quarters, as the shell picks them), at the
@@ -23,9 +23,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::{scale, set_scale};
 use wallet_screen_proofs::wallet::paint::paint;
-use wallet_screen_proofs::wallet::state::{
-    new_state, State, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_SEND,
-};
+use wallet_screen_proofs::wallet::state::{new_state, State, VIEW_PURCHASE, VIEW_RECEIVE};
 
 use crate::golden::check;
 use crate::purchase::{consent, delivered, failed, funding};
@@ -70,7 +68,6 @@ fn shot(state: &State, quarters: u32) -> Shot {
 fn the_wallet_screens_match_their_goldens_at_each_scale() {
     let screens = [
         ("wallet_03_receive", wallet(VIEW_RECEIVE, true)),
-        ("wallet_04_send", wallet(VIEW_SEND, true)),
         ("wallet_05_purchase_consent", buying(consent())),
         ("wallet_06_purchase_fund", buying(funding())),
         ("wallet_07_purchase_failed", buying(failed())),

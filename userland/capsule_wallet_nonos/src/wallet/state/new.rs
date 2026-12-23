@@ -24,6 +24,7 @@ pub fn new_state() -> State {
         view: super::types::VIEW_HOME,
         side: super::side::Side::Private,
         agree: super::agree::Agree::default(),
+        hold: crate::wallet::send::hold::Hold::default(),
         scroll: 0,
         failure: None,
         status: b"keyring pending",

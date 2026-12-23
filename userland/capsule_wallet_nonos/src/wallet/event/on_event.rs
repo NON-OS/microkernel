@@ -36,6 +36,7 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
             super::on_key::on_key(state, event.code)
         }
         InputKind::ButtonDown => super::on_pointer::on_pointer(state, event.x, event.y),
+        InputKind::KeyUp | InputKind::ButtonUp => super::hold_sign::release(state),
         InputKind::Wheel => super::etna_scroll::scroll(state, event.delta_y),
         _ => EventOutcome::Idle,
     }

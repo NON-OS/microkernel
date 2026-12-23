@@ -21,12 +21,8 @@ mod click_all;
 mod click_step;
 mod done;
 mod done_said;
-mod form;
-mod form_fields;
 pub mod key;
 mod key_address;
-mod review;
-mod review_rows;
 mod show;
 
 pub use show::show;

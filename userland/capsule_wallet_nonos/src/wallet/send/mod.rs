@@ -24,6 +24,7 @@ mod draft;
 pub mod exact;
 pub mod fees;
 pub mod gas;
+pub mod hold;
 pub mod outcome;
 pub mod sent;
 pub mod stake;
