@@ -47,9 +47,6 @@ impl PageInfo {
     pub fn is_mapped(&self) -> bool {
         self.virtual_addr.is_some()
     }
-    pub fn is_dirty(&self) -> bool {
-        self.flags.contains(PageFlags::DIRTY)
-    }
     pub fn is_locked(&self) -> bool {
         self.flags.contains(PageFlags::LOCKED)
     }

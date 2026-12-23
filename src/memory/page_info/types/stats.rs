@@ -66,12 +66,3 @@ impl PageStats {
         self.page_accesses.fetch_add(1, Ordering::Relaxed);
     }
 }
-
-#[derive(Debug, Clone, Copy)]
-pub struct PageStatsSnapshot {
-    pub total_pages: usize,
-    pub mapped_pages: usize,
-    pub dirty_pages: usize,
-    pub locked_pages: usize,
-    pub page_accesses: u64,
-}

@@ -130,9 +130,6 @@ src/memory/mmio/manager/api.rs:63 is_mmio_region
 src/memory/mmu/error/methods.rs:36 is_fatal
 src/memory/mmu/mmu/api.rs:32 map_kernel_memory
 src/memory/page_info/error/methods.rs:35 is_recoverable
-src/memory/page_info/manager/api.rs:52 get_page_stats
-src/memory/page_info/manager/api.rs:62 get_stats_snapshot
-src/memory/page_info/types/info.rs:50 is_dirty
 src/memory/paging/error/impls.rs:46 is_fatal
 src/memory/paging/manager/api/protection.rs:50 update_page_protection
 src/memory/paging/manager/api/protection.rs:69 protect_pages_range

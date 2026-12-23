@@ -24,7 +24,6 @@ mod state;
 mod update;
 
 pub use api::{
-    add_page, decrement_ref_count, get_page_info, get_page_stats, get_stats_snapshot,
-    get_timestamp, increment_ref_count, init, is_initialized, page_count, remove_page,
-    update_page_flags,
+    add_page, decrement_ref_count, get_page_info, get_timestamp, increment_ref_count, init,
+    is_initialized, page_count, remove_page, update_page_flags,
 };

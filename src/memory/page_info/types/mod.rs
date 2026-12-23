@@ -23,4 +23,4 @@ mod stats;
 
 pub use flags::PageFlags;
 pub use info::PageInfo;
-pub use stats::{PageStats, PageStatsSnapshot};
+pub use stats::PageStats;
