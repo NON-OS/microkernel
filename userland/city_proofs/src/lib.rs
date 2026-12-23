@@ -24,6 +24,7 @@ pub mod city {
     pub mod grade;
     pub mod looks;
     mod looks_neon;
+    pub mod save_steps;
 }
 
 use nonos_city::{render, City, Frame};

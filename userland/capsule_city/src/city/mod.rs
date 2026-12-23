@@ -43,6 +43,7 @@ mod mode;
 mod paint;
 mod recorder_lines;
 mod recordings;
+mod save_steps;
 mod square;
 mod store;
 mod timeline;

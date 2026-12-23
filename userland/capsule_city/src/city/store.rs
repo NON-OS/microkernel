@@ -24,6 +24,8 @@ use nonos_app_skeleton::clients::vfs;
 use nonos_eventlog::LogHeader;
 use nonos_libc::{mk_getpid, mk_keeping};
 
+use super::save_steps::{save_steps, Files};
+
 pub const DIR: &[u8] = b"/home/.city";
 pub const SAVE_EVERY_MS: u64 = 30_000;
 
@@ -77,23 +79,37 @@ impl Store {
     }
 }
 
-/// Writes `log` whole at its path and persists it. The file is removed
-/// first so it is created again as this process.
 /// Writes `log` under DIR, and keeps it past this boot when the boot keeps
-/// anything. On an amnesic boot it is written for this session recordings
-/// and not asked to be kept: the vfs would refuse, rightly, and that refusal
-/// is the choice of the boot, not a failure to report.
+/// anything (save_steps.rs: beside the last save, then over it). On an
+/// amnesic boot it is written for this session recordings and not asked to
+/// be kept: the vfs would refuse, rightly, and that refusal is the choice of
+/// the boot, not a failure to report.
 pub fn save(log: &[u8]) -> Result<(), &'static str> {
-    let pid = mk_getpid();
     let id = LogHeader::decode(log).map_err(|_| "not a NEVL log")?.log_id;
-    let path = path_of(&id);
-    vfs::mkdir(pid, DIR).or_else(|e| if vfs::stat(pid, DIR).is_ok() { Ok(()) } else { Err(e) })?;
-    if vfs::stat(pid, &path).is_ok() {
-        vfs::unlink(pid, &path)?;
+    let mut files = Vfs(mk_getpid());
+    save_steps(&mut files, DIR, &path_of(&id), log, mk_keeping())
+}
+
+/// The file service, as this process.
+struct Vfs(u32);
+
+impl Files for Vfs {
+    fn exists(&mut self, path: &[u8]) -> bool {
+        vfs::stat(self.0, path).is_ok()
     }
-    vfs::write_file(pid, &path, log)?;
-    if !mk_keeping() {
-        return Ok(());
+    fn make_dir(&mut self, dir: &[u8]) -> Result<(), &'static str> {
+        vfs::mkdir(self.0, dir)
     }
-    vfs::persist(pid, &path)
+    fn unlink(&mut self, path: &[u8]) -> Result<(), &'static str> {
+        vfs::unlink(self.0, path)
+    }
+    fn write(&mut self, path: &[u8], data: &[u8]) -> Result<(), &'static str> {
+        vfs::write_file(self.0, path, data)
+    }
+    fn rename(&mut self, from: &[u8], to: &[u8]) -> Result<(), &'static str> {
+        vfs::rename(self.0, from, to)
+    }
+    fn persist(&mut self, path: &[u8]) -> Result<(), &'static str> {
+        vfs::persist(self.0, path)
+    }
 }

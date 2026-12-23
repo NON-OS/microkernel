@@ -17,6 +17,10 @@ The city drawn on the host through the shipping code (`nonos_city`).
   - An empty city is one frame at every moment.
   - Each kind the city draws changes the frame.
   - Seals, forks and unknown kinds change nothing.
+- `tests/save_cut.rs`: a save cut off at each of its steps keeps the last
+  good save (`capsule_city/src/city/save_steps.rs`). The save's name holds
+  the last good log or the new one, whole, and the recordings list holds it
+  once, never the part being written.
 - `tests/frames/bounds.rs`: frames down to 1x1 and padded strides draw
   without touching the padding. A frame that does not fit is refused.
 - `tests/frames/neon_hash.rs`: the neon and ASCII looks of the fixture,
