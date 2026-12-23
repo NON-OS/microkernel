@@ -26,6 +26,7 @@ mod err;
 mod frame;
 mod path;
 mod port;
+mod slow;
 mod syscall;
 
 pub(crate) use call::{call, read_u32};

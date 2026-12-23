@@ -7,6 +7,8 @@ use std::{io, vec};
 mod call;
 #[path = "../../../toolchain/nonos-std/sys/fs/nonos/transport/frame.rs"]
 mod frame;
+#[path = "../../../toolchain/nonos-std/sys/fs/nonos/transport/slow.rs"]
+mod slow;
 
 mod consts {
     pub const STATUS_OFF: usize = 20;
