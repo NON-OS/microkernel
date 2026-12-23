@@ -1,0 +1,186 @@
+[
+ {
+  "name": "net-tcp-table-owned-any-owner",
+  "file": "userland/capsule_net_tcp/src/state/table/lookup.rs",
+  "old": ".find(|e| e.owner_pid == owner && e.handle == handle)",
+  "new": ".find(|e| e.handle == handle)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-listener-any-state",
+  "file": "userland/capsule_net_tcp/src/state/table/lookup.rs",
+  "old": ".find(|e| e.tcb.state == State::Listen && e.tcb.local.port == port)",
+  "new": ".find(|e| e.tcb.local.port == port)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-listener-any-port",
+  "file": "userland/capsule_net_tcp/src/state/table/lookup.rs",
+  "old": ".find(|e| e.tcb.state == State::Listen && e.tcb.local.port == port)",
+  "new": ".find(|e| e.tcb.state == State::Listen)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-conn-listener",
+  "file": "userland/capsule_net_tcp/src/state/table/lookup.rs",
+  "old": ".find(|e| e.tcb.state != State::Listen && e.tcb.matches(&local, &remote))",
+  "new": ".find(|e| e.tcb.matches(&local, &remote))",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-any-parent",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "if e.parent != parent || e.tcb.state != State::SynReceived {",
+  "new": "if e.tcb.state != State::SynReceived {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-any-state",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "if e.parent != parent || e.tcb.state != State::SynReceived {",
+  "new": "if e.parent != parent {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-newest",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "            if oldest.is_none_or(|(d, _)| ends < d) {\n                oldest = Some((ends, e.handle));\n            }\n        }\n        (count",
+  "new": "            if oldest.is_none_or(|(d, _)| ends > d) {\n                oldest = Some((ends, e.handle));\n            }\n        }\n        (count",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-room-past",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "if count < HALF_OPEN_MAX {",
+  "new": "if count <= HALF_OPEN_MAX {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-timer-kept",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "            self.remove_by_handle(oldest);\n            self.timers.cancel_all(oldest);",
+  "new": "            self.remove_by_handle(oldest);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-arm-now",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": "now_ms.saturating_add(HALF_OPEN_MS)",
+  "new": "now_ms",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-half-expire-finished",
+  "file": "userland/capsule_net_tcp/src/state/table/half_open.rs",
+  "old": ".any(|e| e.handle == handle && e.tcb.state == State::SynReceived);",
+  "new": ".any(|e| e.handle == handle);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-tw-newest",
+  "file": "userland/capsule_net_tcp/src/state/table/linger.rs",
+  "old": "            if oldest.is_none_or(|(d, _)| ends < d) {\n                oldest = Some((ends, e.handle));\n            }\n        }\n        let Some",
+  "new": "            if oldest.is_none_or(|(d, _)| ends > d) {\n                oldest = Some((ends, e.handle));\n            }\n        }\n        let Some",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-tw-none-reclaimed",
+  "file": "userland/capsule_net_tcp/src/state/table/linger.rs",
+  "old": "        let Some((_, handle)) = oldest else { return false };\n",
+  "new": "        let Some((_, handle)) = oldest else { return true };\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-fw2-any-state",
+  "file": "userland/capsule_net_tcp/src/state/table/linger.rs",
+  "old": ".any(|e| e.handle == handle && e.tcb.state == State::FinWait2);",
+  "new": ".any(|e| e.handle == handle);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-quota-past",
+  "file": "userland/capsule_net_tcp/src/state/table/mutate.rs",
+  "old": "    owner_count < cap\n",
+  "new": "    owner_count <= cap\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-count-tw",
+  "file": "userland/capsule_net_tcp/src/state/table/mutate.rs",
+  "old": ".filter(|e| e.owner_pid == owner && e.tcb.state != State::TimeWait)",
+  "new": ".filter(|e| e.owner_pid == owner)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-insert-cap-past",
+  "file": "userland/capsule_net_tcp/src/state/table/mutate.rs",
+  "old": "if self.entries.len() >= TABLE_CAP && !self.reclaim_time_wait() {",
+  "new": "if self.entries.len() > TABLE_CAP && !self.reclaim_time_wait() {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-insert-no-reclaim",
+  "file": "userland/capsule_net_tcp/src/state/table/mutate.rs",
+  "old": "if self.entries.len() >= TABLE_CAP && !self.reclaim_time_wait() {",
+  "new": "if self.entries.len() >= TABLE_CAP {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-remove-any-owner",
+  "file": "userland/capsule_net_tcp/src/state/table/mutate.rs",
+  "old": ".position(|e| e.owner_pid == owner && e.handle == handle)",
+  "new": ".position(|e| e.handle == handle)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-orphan-tw",
+  "file": "userland/capsule_net_tcp/src/state/table/orphans.rs",
+  "old": "if e.tcb.state == State::TimeWait || alive(e.owner_pid) {",
+  "new": "if alive(e.owner_pid) {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-orphan-alive",
+  "file": "userland/capsule_net_tcp/src/state/table/orphans.rs",
+  "old": "if e.tcb.state == State::TimeWait || alive(e.owner_pid) {",
+  "new": "if e.tcb.state == State::TimeWait {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-orphan-reset-unopened",
+  "file": "userland/capsule_net_tcp/src/state/table/orphans.rs",
+  "old": "if !matches!(e.tcb.state, State::Listen | State::SynSent) {",
+  "new": "if true {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-table-orphan-timers-kept",
+  "file": "userland/capsule_net_tcp/src/state/table/orphans.rs",
+  "old": "            self.remove_by_handle(h);\n            self.timers.cancel_all(h);",
+  "new": "            self.remove_by_handle(h);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
