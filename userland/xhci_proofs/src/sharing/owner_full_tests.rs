@@ -21,7 +21,11 @@ fn configures_on_slots_nobody_enabled_are_refused() {
     let mut s = Sharing::default();
     for slot in 1..=32u8 {
         for ep in (0x01..=0x0F).chain(0x81..=0x8F) {
-            assert_eq!(ask(&mut s, STRANGER, OP_ALLOC_TRANSFER_RING, &configure(slot, ep)), Err(E_PERM), "{slot} {ep:#x}");
+            assert_eq!(
+                ask(&mut s, STRANGER, OP_ALLOC_TRANSFER_RING, &configure(slot, ep)),
+                Err(E_PERM),
+                "{slot} {ep:#x}"
+            );
         }
     }
 }
@@ -44,7 +48,11 @@ fn a_full_table_refuses_an_unshared_pipe_and_a_claimant_cannot_take_it() {
     }
     assert_eq!(taken, 128, "the table holds 128 pipes");
     s.holders.set(20, HID);
-    assert_eq!(ask(&mut s, HID, OP_ALLOC_TRANSFER_RING, &configure(20, 0x81)), Err(E_BUSY), "refused, not unrecorded");
+    assert_eq!(
+        ask(&mut s, HID, OP_ALLOC_TRANSFER_RING, &configure(20, 0x81)),
+        Err(E_BUSY),
+        "refused, not unrecorded"
+    );
     s.claims.claim(20, 3, 0, HID).unwrap();
     s.claims.claim(20, 3, 7, STRANGER).unwrap();
     assert_eq!(ask(&mut s, STRANGER, OP_ALLOC_TRANSFER_RING, &configure(20, 0x81)), Err(E_BUSY));

@@ -43,7 +43,9 @@ pub fn gate(
         _ if !shared && !s.holders.admits(slot, pid, &alive) => Err(E_PERM),
         // A pipe is configured only on a slot someone enabled: configures on
         // ids nobody holds filled the owner table (NKA-2026-114).
-        Some((_, Use::Configure(_))) if pid != 0 && !shared && s.holders.holder(slot).is_none() => Err(E_PERM),
+        Some((_, Use::Configure(_))) if pid != 0 && !shared && s.holders.holder(slot).is_none() => {
+            Err(E_PERM)
+        }
         // Unshared too, so a pipe configured before the device is shared
         // stays its configurer once it is.
         Some((slot, u)) => s.owners.admit(slot, u, Asker { pid, shared, holds }),
