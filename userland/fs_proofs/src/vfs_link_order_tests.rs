@@ -23,7 +23,7 @@ use crate::files_fixture::PID;
 use crate::protocol::{
     Request, ELOOP, ENOENT, OP_MKDIR, OP_OPEN, OP_STAT, O_CREATE, O_EXCL, REQ_NOFOLLOW,
 };
-use crate::store::CallerRoot::Unrooted;
+use crate::store::{CallerRoot::Unrooted, OneRoot};
 
 #[test]
 fn where_a_link_led_is_gated_before_anything_is_told_of_it() {
@@ -33,7 +33,7 @@ fn where_a_link_led_is_gated_before_anything_is_told_of_it() {
     let run = |op: u16, flags: u16, tail: &[u8]| {
         let payload = [&PID.to_le_bytes()[..], &pair("/tmp/l/own"), tail].concat();
         let req = Request { op, flags, request_id: 1, payload: &payload };
-        walk(&s, &req, || Ok(PID), hidden)
+        walk(&s, &req, || Ok(PID), &OneRoot::new(&|| Unrooted), hidden)
     };
     assert_eq!(run(OP_MKDIR, 0, &[]), Err(ENOENT));
     assert_eq!(run(OP_OPEN, REQ_NOFOLLOW, &[0; 4]), Err(ENOENT));
@@ -41,7 +41,7 @@ fn where_a_link_led_is_gated_before_anything_is_told_of_it() {
     let target = |p: &str| (p == "/tmp/e").then_some(ENOENT);
     let payload = [&PID.to_le_bytes()[..], &pair("/tmp/l/own")].concat();
     let req = Request { op: OP_STAT, flags: 0, request_id: 1, payload: &payload };
-    assert_eq!(walk(&s, &req, || Ok(PID), target), Err(ENOENT));
+    assert_eq!(walk(&s, &req, || Ok(PID), &OneRoot::new(&|| Unrooted), target), Err(ENOENT));
 }
 
 #[test]

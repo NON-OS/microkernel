@@ -16,7 +16,7 @@
 
 //! The stamp of a link: the root its maker was held to, the reading of
 //! "at or below" by whole components that every rooted rule asks, and who
-//! may use a link (the use page).
+//! may use or look at a link (the use page).
 
 use alloc::string::String;
 
@@ -69,5 +69,18 @@ impl CallerRoot {
             (None, CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown) => false,
             (Some(_), CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown) => false,
         }
+    }
+
+    /// Whether it may look at that link with a stat that does not follow,
+    /// which tells its length and never its text: a user of it, or a root
+    /// that holds its stamp, so the runner of a run sees the links of its
+    /// children and removes them.
+    pub fn may_look(&self, stamp: Option<&Stamp>, owner: u32, caller: u32) -> bool {
+        let holds = match (stamp, self) {
+            (Some(stamp), CallerRoot::Rooted(root)) => under(root, stamp.as_str()),
+            (None, _)
+            | (Some(_), CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown) => false,
+        };
+        holds || self.may_use(stamp, owner, caller)
     }
 }

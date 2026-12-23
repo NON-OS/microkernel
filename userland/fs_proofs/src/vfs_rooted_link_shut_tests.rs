@@ -47,7 +47,7 @@ fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, 
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
     let root = || shut_to_rooted(one.get().clone());
-    let rx = match admit(s, &req, gate, || Ok(pid)) {
+    let rx = match admit(s, &req, gate, || Ok(pid), &one) {
         Err(reply) => reply,
         Ok(Some(_)) => panic!("no link on the way of {parts:?}"),
         Ok(None) if op == OP_SYMLINK => symlink(s, req, sender, root),

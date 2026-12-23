@@ -21,5 +21,5 @@ pub(crate) mod toolchains;
 
 pub(crate) use fdtable::budget_size;
 pub use fdtable::{
-    CallerRoot, Lock, OneRoot, OpenMode, SeekWhence, Store, StoreError, REAP_GAP_MS,
+    CallerRoot, Lock, OneRoot, OpenMode, SeekWhence, Stamp, Store, StoreError, REAP_GAP_MS,
 };

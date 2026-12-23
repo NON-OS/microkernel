@@ -21,8 +21,17 @@
 
 use alloc::string::String;
 
-use super::place::in_other_tree;
+use super::place::{hidden_trees, in_other_tree};
 use super::stamp::{under, Stamp};
+
+impl Stamp {
+    /// Where the link at the normalized `path` naming `target` leads, read
+    /// under this stamp against the hidden trees of today, or None for a
+    /// reading that leaves the stamp: what the walk follows a stamped link to.
+    pub fn lead(&self, path: &str, target: &str) -> Option<String> {
+        fold_within(self, parent_of(path), target, hidden_trees())
+    }
+}
 
 /// The directory the normalized `path` stands in.
 pub(in super::super) fn parent_of(path: &str) -> &str {

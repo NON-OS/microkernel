@@ -60,7 +60,7 @@ fn send(op: u16, answers: [Answer; 2]) -> (i32, usize, Store) {
         let held = held_by(r.op, r.payload, P, crate::normalize, || one.get());
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
-    let rx = match admit(&s, &req, gate, || Ok(P)) {
+    let rx = match admit(&s, &req, gate, || Ok(P), &one) {
         Err(reply) => reply,
         Ok(led) => {
             let payload = led.expect("a link on the way");

@@ -14,33 +14,42 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A path with the links on its way replaced by their targets, for the
-//! process that made them alone. Pure over the link lookup and the gate, so
-//! the host proofs walk every case.
+//! A path with the links on its way replaced by where they lead, for a
+//! caller that may use each (the use page): a stamped link under exactly
+//! its stamp, read so that it never leaves it; an unstamped one by its
+//! unrooted maker alone. Pure over the link lookup, the one root of the
+//! request and the gate, so the host proofs walk every case.
 
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::protocol::{EACCES, ELOOP, ENAMETOOLONG};
+use crate::store::{OneRoot, Stamp};
 
-/// The most links one path passes through, as Linux allows.
+/// The most links one request passes through, as Linux allows one path.
 pub const MAX_HOPS: usize = 40;
 /// The longest path a request may name, so the longest a link may give.
 const MAX_PATH: usize = 255;
 
+/// What `link` gives of a link: its target, maker and stamp.
+pub type Seen = (String, u32, Option<Stamp>);
+
 /// `path` (normalized, absolute) with every link on its way replaced by
-/// its target, and the last component too when `last` says so. `link`
-/// gives the target and maker of a link at a path. `gate` is asked of each
-/// link path before it is read, and its refusal is the answer, so no error
-/// here tells a caller anything about a path the gate keeps from it.
-/// Another process's link answers EACCES; a link past the `hops` a whole
-/// request may still pass ELOOP; a result past `MAX_PATH` ENAMETOOLONG.
+/// where it leads, and the last component too when `last` says so. `link`
+/// gives the link at a path; `root` is the one root of the request and
+/// `caller` the process it acts for. `gate` is asked of each link path
+/// before it is read, and its refusal is the answer, so no error here
+/// tells a caller anything about a path the gate keeps from it. A link the
+/// caller may not use, or a stamped reading that leaves its stamp, answers
+/// EACCES; a link past the `hops` the whole request may still pass ELOOP;
+/// a path past `MAX_PATH` after any hop ENAMETOOLONG.
 pub fn follow(
     path: &str,
     last: bool,
     caller: u32,
+    root: &OneRoot<'_>,
     hops: &mut usize,
-    link: impl Fn(&str) -> Option<(String, u32)>,
+    link: impl Fn(&str) -> Option<Seen>,
     gate: impl Fn(&str) -> Option<i32>,
 ) -> Result<String, i32> {
     let mut at = String::from(path);
@@ -50,16 +59,30 @@ pub fn follow(
             if end == at.len() && !last {
                 break;
             }
-            let Some((target, maker)) = link(&at[..end]) else { continue };
-            if let Some(errno) = gate(&at[..end]) {
+            let (name, rest) = at.split_at(end);
+            let Some((target, maker, stamp)) = link(name) else { continue };
+            if let Some(errno) = gate(name) {
                 return Err(errno);
             }
-            if maker != caller {
+            if !root.get().may_use(stamp.as_ref(), maker, caller) {
                 return Err(EACCES);
             }
             *hops = hops.checked_sub(1).ok_or(ELOOP)?;
-            let base = if target.starts_with('/') { "" } else { parent(&at[..end]) };
-            at = fold(&[base, "/", &target, &at[end..]].concat());
+            let led = match &stamp {
+                Some(stamp) => {
+                    fold(&[stamp.lead(name, &target).ok_or(EACCES)?.as_str(), rest].concat())
+                }
+                None => {
+                    let base = if target.starts_with('/') { "" } else { parent(name) };
+                    fold(&[base, "/", &target, rest].concat())
+                }
+            };
+            // Held at each hop, so no path a walk holds passes the bound
+            // and its cost stays what the use page states.
+            if led.len() > MAX_PATH {
+                return Err(ENAMETOOLONG);
+            }
+            at = led;
             continue 'walk;
         }
         return if at.len() > MAX_PATH { Err(ENAMETOOLONG) } else { Ok(at) };

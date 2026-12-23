@@ -15,31 +15,32 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The links a request names a path through, asked once the gates have let
-//! it through as sent. Each is followed for its maker alone (`link_follow.rs`),
-//! and the request is rebuilt over the paths they lead to, which the gates
-//! are asked of again, so a link never reaches more than its target path
-//! would. A link at the last component of an op that acts on the link
-//! itself is left there for its handler.
+//! it through as sent. Each is followed for a caller that may use it
+//! (`link_follow.rs`), and the request is rebuilt over the paths they lead
+//! to, which the gates are asked of again, so a link never reaches more
+//! than its target path would. A link at the last component of an op that
+//! acts on the link itself is left there for its handler.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::fs_gate::named;
 use super::handlers::path::normalize;
 use super::link_follow::{follow, MAX_HOPS};
 use super::link_rules::{excl, follows_last, refuse_at_link};
-use crate::protocol::{Request, EACCES, EEXIST, ELOOP, OP_OPEN, OP_RENAME, OP_STAT};
-use crate::store::Store;
+use crate::protocol::{Request, EACCES, EEXIST, ELOOP, OP_OPEN, OP_READLINK, OP_RENAME, OP_STAT};
+use crate::store::{OneRoot, Store};
 
 /// The payload of `req` over the paths its links lead to, None when it
 /// names no link, or the errno that refuses it. `caller` is asked, as the
 /// handlers ask it, only when the request names a path: a payload pid that
-/// is not the sender is refused before any link is looked at. `gate` is
+/// is not the sender is refused before any link is looked at. `root` is
+/// the one root of the request, read at the first link met. `gate` is
 /// asked of each link passed through (gates.rs `hop`).
 pub fn walk(
     store: &Store,
     req: &Request<'_>,
     caller: impl FnOnce() -> Result<u32, i32>,
+    root: &OneRoot<'_>,
     gate: impl Fn(&str) -> Option<i32>,
 ) -> Result<Option<Vec<u8>>, i32> {
     let rest = req.payload.get(4..).unwrap_or(&[]);
@@ -48,7 +49,11 @@ pub fn walk(
         return Ok(None);
     }
     let caller = caller()?;
-    let link = |p: &str| store.link_at(p).map(|(target, maker, _)| (String::from(target), maker));
+    let link =
+        |p: &str| store.link_at(p).map(|(to, maker, stamp)| (to.into(), maker, stamp.cloned()));
+    // One count for the whole request, so two paths pass no more links
+    // than one may.
+    let mut hops = MAX_HOPS;
     let mut led = Vec::new();
     for raw in paths.iter().flatten() {
         // A path that does not normalize is its handler to refuse.
@@ -57,8 +62,7 @@ pub fn walk(
         };
         // The directories on the way first, so the rules of the last
         // component meet a link however it was reached.
-        let mut hops = MAX_HOPS;
-        let dir = follow(&path, false, caller, &mut hops, link, &gate)?;
+        let dir = follow(&path, false, caller, root, &mut hops, link, &gate)?;
         // What a link on the way led to is gated before anything about it is
         // told: no EEXIST or ELOOP comes back for a path the caller may not see.
         if dir != path {
@@ -73,17 +77,23 @@ pub fn walk(
             return Err(EEXIST);
         }
         let to = if at_link && last {
-            let to = follow(&dir, true, caller, &mut hops, link, &gate)?;
+            let to = follow(&dir, true, caller, root, &mut hops, link, &gate)?;
             gate(&to).map_or(Ok(()), Err)?;
             to
         } else {
             dir
         };
-        // Only its maker moves or looks at a link, so no process can set
-        // another one down where its maker will follow it.
+        // A link is moved, replaced or read only by a caller that may use
+        // it, so none is set down where another root follows it; it is
+        // looked at unfollowed by one that may use it or holds its stamp.
+        let may = |stamp: Option<&_>, maker| root.get().may_use(stamp, maker, caller);
+        let at = store.link_at(&to);
         let foreign = match req.op {
-            OP_RENAME => store.foreign_links(&to, |_, maker| maker == caller),
-            OP_STAT => store.link_at(&to).is_some_and(|(_, maker, _)| maker != caller),
+            OP_RENAME => store.foreign_links(&to, may),
+            OP_READLINK => at.is_some_and(|(_, maker, stamp)| !may(stamp, maker)),
+            OP_STAT => {
+                at.is_some_and(|(_, maker, stamp)| !root.get().may_look(stamp, maker, caller))
+            }
             _ => false,
         };
         if foreign {

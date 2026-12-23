@@ -29,6 +29,11 @@ const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs
 const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 const LINKS: &str = include_str!("../../capsule_vfs/src/server/handlers/links.rs");
 const RENAME: &str = include_str!("../../capsule_vfs/src/server/handlers/rename.rs");
+const WALK: [&str; 3] = [
+    include_str!("../../capsule_vfs/src/server/admit.rs"),
+    include_str!("../../capsule_vfs/src/server/link_walk.rs"),
+    include_str!("../../capsule_vfs/src/server/link_follow.rs"),
+];
 
 fn status(rx: &[u8]) -> i32 {
     i32::from_le_bytes(rx[HDR_LEN..HDR_LEN + 4].try_into().expect("a status"))
@@ -63,7 +68,7 @@ fn the_link_ops_take_the_shut_root_and_no_request_names_its_trees() {
     assert!(DISPATCH.contains("let root = || shut_to_rooted(one.get().clone());"));
     assert!(DISPATCH.contains("OP_READLINK => handlers::readlink(store, req, sender_pid, root),"));
     assert_eq!(DISPATCH.matches("request_root(").count(), 1, "the kernel asked twice a request");
-    for text in [DISPATCH, LINKS, RENAME] {
+    for text in [DISPATCH, LINKS, RENAME].iter().chain(&WALK) {
         assert!(!text.contains("_among("), "only the tests name the trees");
     }
 }
