@@ -21,6 +21,7 @@ pub mod boot_evidence;
 pub mod boot_media;
 pub mod constants;
 pub mod dma;
+pub mod dma_pass;
 pub mod dma_plan;
 pub mod dma_rule;
 pub mod dma_scanout;
