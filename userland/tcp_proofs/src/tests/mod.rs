@@ -21,6 +21,7 @@ mod broadcast;
 mod cc;
 mod close_wait;
 mod drill;
+mod entry_reasm;
 mod fin_order;
 mod half_open;
 mod half_open_window;
