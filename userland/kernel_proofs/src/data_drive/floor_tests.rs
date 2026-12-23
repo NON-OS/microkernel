@@ -36,18 +36,26 @@ fn the_kernel_reads_the_pairs_the_loader_defines() {
     for (role, name) in [(1, "DRIVE_PACKAGES"), (2, "DRIVE_MODELS")] {
         let (c, b) = loader_pair(name);
         let arm = format!("{role} => Some(({c}, {b})),");
-        assert!(FLOOR.contains(&arm), "role {role}: kernel and loader name different indices ({arm})");
+        assert!(
+            FLOOR.contains(&arm),
+            "role {role}: kernel and loader name different indices ({arm})"
+        );
     }
     assert!(FLOOR.contains("_ => None,"));
 }
 
 #[test]
 fn a_signed_header_below_its_roles_floor_is_refused() {
-    let signed = PASS.find("Ok((role, serial)) if verify::signed_by_anchor(&block) => {").expect("signed first");
+    let signed = PASS
+        .find("Ok((role, serial)) if verify::signed_by_anchor(&block) => {")
+        .expect("signed first");
     let below = PASS.find("if serial < super::floor::floor(role) {").expect("the floor");
     let refused = PASS.find("refused(b, Refused::Rollback);").expect("a rollback");
     assert!(signed < below && below < refused);
-    assert!(PASS.contains("match shape(&block, 0) {"), "shape no longer leaves the floor to the role");
+    assert!(
+        PASS.contains("match shape(&block, 0) {"),
+        "shape no longer leaves the floor to the role"
+    );
 }
 
 #[test]
@@ -59,4 +67,19 @@ fn without_a_pair_the_floor_is_zero_and_it_is_read_once() {
     // missing or above the counter is an error.
     let f = &READS[READS.find("pub fn pair_floor(").expect("pair_floor")..];
     assert!(f.contains("return Ok(0);") && f.contains("checked_sub(base)"));
+}
+
+/// A drive is taken only once its header verifies, and taking or passing
+/// one over is said on serial, not only in the RAM log, where info lines
+/// stay: a boot report asks which drives were taken and why one was not.
+#[test]
+fn a_drive_taken_or_passed_over_is_said_on_serial() {
+    let signed = PASS.find("if verify::signed_by_anchor(&block) => {").unwrap();
+    let offer = PASS.find("DRIVES.lock().offer(role, b, sectors, nonos)").unwrap();
+    let said = PASS.find("read-only, header verified").unwrap();
+    assert!(signed < offer && offer < said);
+    let kept = &PASS[said..PASS.find("Offer::Duplicate =>").unwrap()];
+    assert!(kept.contains("crate::sys::serial::println(line.as_bytes());"));
+    let refused = &PASS[PASS.find("fn refused(").unwrap()..];
+    assert!(refused.contains("crate::sys::serial::println(line.as_bytes());"));
 }

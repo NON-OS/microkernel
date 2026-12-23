@@ -22,10 +22,10 @@
 //! that show capsule output on serial
 //! (`capsule-serial-debug`, which no release loader carries: config.nix
 //! and checks.nix `profile-serial`). Each tag's echo is budgeted
-//! (serial_budget.rs); the RAM log keeps every line. Two lines are also
-//! written to serial by their sites, block_device/kept.rs and data/errno.rs:
-//! on a dev image they show twice, and on a release image that println is
-//! their only serial line, so neither copy is to be removed.
+//! (serial_budget.rs); the RAM log keeps every line. Some lines are also
+//! written to serial by their sites, block_device/kept.rs, data/errno.rs and
+//! data_drive/pass.rs: on a dev image they show twice, and on a release image
+//! that println is their only serial line, so neither copy is to be removed.
 
 #[path = "serial_budget.rs"]
 mod serial_budget;
