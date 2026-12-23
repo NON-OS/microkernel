@@ -30,8 +30,7 @@ use super::dma_verdict::DmaAccepted;
 /// The most memory windows a function is asked for: its BARs and stolen
 /// memory.
 pub const MAX_WINDOWS: usize = 8;
-/// The most RMRRs kept for the owner, as many as the DMAR parse names
-/// for one function.
+/// The most RMRRs kept for the owner, as many as the DMAR parse keeps for one.
 pub const MAX_RMRRS: usize = 16;
 
 /// What the pass reads and does, by function.
@@ -60,7 +59,8 @@ pub trait DmaHw {
     fn block_all_but(&mut self, owner: Option<(u16, u8, u8)>);
     /// Record the framebuffer owner.
     fn own(&mut self, ep: &Endpoint);
-    fn map(&mut self, ep: &Endpoint, base: u64, len: u64);
+    /// Keep `[base, base + len)` for the owner's domain; whether it was kept.
+    fn map(&mut self, ep: &Endpoint, base: u64, len: u64) -> bool;
 }
 
 /// What the pass did, for the boot log.

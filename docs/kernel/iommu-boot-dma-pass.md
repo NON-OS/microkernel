@@ -18,11 +18,18 @@ Each step is said on serial:
 
 ```
 [DMA] DMA record refused, <rule>; pass not run
-[DMA] blocked <segment>:<bus>:<device>.<function>
+[DMA] kept out of every domain <segment>:<bus>:<device>.<function>
 [DMA] no room to name <segment>:<bus>:<device>.<function>; every function but the owner is now kept out
 [DMA] record overflowed: all but the owner kept out, no disk
 [BROKER] claim refused: reaches <segment>:<bus>:<device>.<function>, kept out by the boot DMA pass
+[DMA] no unit enforcing: a function kept out but not stopped still masters
 ```
+
+Kept out means no domain is given to it: that holds once a remapping unit
+is in service. With none enforcing, a function that would not stop keeps
+mastering, and the last line says so. The summary line counts the
+functions left, stopped and kept out, and the ranges kept for the owner's
+domain, which bring-up maps.
 
 A record refused at the hand-off stops the boot, and the line
 `[NONOS] DMA rule broken: <rule>` names the rule it broke.

@@ -34,19 +34,19 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     assert!(blocked(disk) && blocked(child) && !blocked(display));
 
     assert_eq!(owner_ranges(display).1, 0, "no owner yet");
-    map(display, 0x7C00_0000, 0x1000);
-    assert_eq!(owner_ranges(display).1, 0, "nothing mapped for a function not the owner");
+    assert!(!map(display, 0x7C00_0000, 0x1000), "nothing kept for a function not the owner");
+    assert_eq!(owner_ranges(display).1, 0);
     own(display);
     own(disk);
-    map(display, 0x7C00_0000, 0x1000);
-    map(display, u64::MAX, 2);
-    map(disk, 0x1000, 0x1000);
+    assert!(map(display, 0x7C00_0000, 0x1000), "the owner's range is kept");
+    assert!(!map(display, u64::MAX, 2), "an end that does not fit");
+    assert!(!map(disk, 0x1000, 0x1000));
     let (ranges, n) = owner_ranges(display);
     assert_eq!(&ranges[..n], &[(0x7C00_0000, 0x7C00_1000)], "one range, one owner");
     assert_eq!(owner_ranges(disk).1, 0, "a second owner is never recorded");
-    for i in 1..MAX_RANGES as u64 + 4 {
-        map(display, i << 20, 0x1000);
-    }
+    let kept: Vec<bool> =
+        (1..MAX_RANGES as u64 + 4).map(|i| map(display, i << 20, 0x1000)).collect();
+    assert_eq!(kept.iter().filter(|&&k| k).count(), MAX_RANGES - 1, "kept while there is room");
     assert_eq!(owner_ranges(display).1, MAX_RANGES, "the ranges stop at their room");
 
     let added: Vec<Added> = (0..=255u16).map(|i| block((0x2000 + i, 0, 0))).collect();

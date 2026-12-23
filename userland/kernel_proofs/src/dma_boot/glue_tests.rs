@@ -104,3 +104,11 @@ fn the_windows_are_memory_bars_and_rmrrs_only_on_segment_zero() {
     assert!(rmrrs.contains("ifep.segment!=0{return0;}"));
     assert!(rmrrs.contains("let(d,f)=(ep.devfn>>3,ep.devfn&7);letranges=reserved_for(ep.bus,d,f);"));
 }
+
+#[test]
+fn only_ranges_the_record_kept_are_counted() {
+    let steps = include_str!("../../../../src/boot/handoff/types/dma_steps.rs");
+    let text: String = steps.chars().filter(|c| !c.is_whitespace()).collect();
+    assert!(text.contains("out.mapped+=u16::from(hw.map(o,b,l));"));
+    assert!(flat(body(HW, "fn map(")).contains("kept::map(ep.key(),base,len)"));
+}

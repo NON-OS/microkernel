@@ -83,7 +83,6 @@ pub(super) fn owner_domain<H: DmaHw>(
     let r = named.min(MAX_RMRRS);
     let m = domain_ranges(&rm[..r], scanout_mapping(acc.scanout, place), &mut ranges);
     for &(b, l) in &ranges[..m] {
-        hw.map(o, b, l);
-        out.mapped += 1;
+        out.mapped += u16::from(hw.map(o, b, l));
     }
 }

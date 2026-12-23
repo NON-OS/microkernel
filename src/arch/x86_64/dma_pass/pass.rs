@@ -67,8 +67,8 @@ fn say(done: DmaPassed) {
     let mut line = Line::new();
     line.str(b"[DMA] boot pass left=").hex(u64::from(done.left));
     line.str(b" stopped=").hex(u64::from(done.stopped));
-    line.str(b" blocked=").hex(u64::from(done.blocked));
-    line.str(b" mapped=").hex(u64::from(done.mapped));
+    line.str(b" kept_out=").hex(u64::from(done.blocked));
+    line.str(b" owner_ranges=").hex(u64::from(done.mapped));
     line.str(if done.owner_found { b" owner found" } else { b" no owner" }).end();
     if done.scanout_mismatch != 0 {
         let mut line = Line::new();
@@ -85,7 +85,10 @@ fn say(done: DmaPassed) {
 
 pub(super) fn say_blocked((segment, bus, devfn): (u16, u8, u8)) {
     let mut line = Line::new();
-    line.str(b"[DMA] blocked ").hex(u64::from(segment)).str(b":").hex(u64::from(bus));
+    line.str(b"[DMA] kept out of every domain ")
+        .hex(u64::from(segment))
+        .str(b":")
+        .hex(u64::from(bus));
     line.str(b":").hex(u64::from(devfn >> 3)).str(b".").hex(u64::from(devfn & 7)).end();
 }
 
