@@ -22,7 +22,8 @@
 use super::TcpStream;
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut};
 use crate::sys::net::connection::nonos::transport::{
-    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, peek, sk_answer, sk_timed, status_error,
+    lapsed, not_ready, peek, sk_answer, sk_timed, status_error, BODY, E_RX_EMPTY, MAX_PAYLOAD,
+    OP_RECV, OP_SEND,
 };
 use crate::time::Instant;
 use crate::vec::Vec;
@@ -39,9 +40,7 @@ impl TcpStream {
         let _one = self.reading.lock().unwrap_or_else(|e| e.into_inner());
         let seq = self.recv_seq.load(Relaxed);
         match peek(handle, &mut buf[..cap], seq, t, true) {
-            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
-                Err(io::Error::from(io::ErrorKind::WouldBlock))
-            }
+            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => Err(not_ready()),
             r => r,
         }
     }
@@ -84,10 +83,10 @@ impl TcpStream {
                 Err(e) => return Err(e),
             }
             if nb {
-                return Err(io::Error::from(io::ErrorKind::WouldBlock));
+                return Err(not_ready());
             }
             if limit_ms != 0 && elapsed_ms(began) >= limit_ms {
-                return Err(io::Error::from(io::ErrorKind::TimedOut));
+                return Err(lapsed());
             }
             crate::thread::yield_now();
         }
@@ -126,9 +125,7 @@ impl TcpStream {
         body.extend_from_slice(&buf[..n]);
         match sk_timed(OP_SEND, &body, 0, t) {
             Ok(_) => Ok(n),
-            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
-                Err(io::Error::from(io::ErrorKind::WouldBlock))
-            }
+            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => Err(not_ready()),
             Err(e) => Err(e),
         }
     }
@@ -154,5 +151,5 @@ fn elapsed_ms(began: Instant) -> u64 {
 // The deadline for one call: none when the stream has no read timeout,
 // otherwise what is left of it, at least 1 ms.
 fn left_ms(limit_ms: u64, began: Instant) -> u64 {
-    if limit_ms == 0 { 0 } else { limit_ms.saturating_sub(elapsed_ms(began)).max(1) }
+    (limit_ms != 0).then(|| limit_ms.saturating_sub(elapsed_ms(began)).max(1)).unwrap_or(0)
 }

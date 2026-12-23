@@ -19,12 +19,14 @@
 // types build their operations on these.
 
 use super::consts::{BODY, MAX_PAYLOAD, OP_CLOSE, OP_POLL, OP_RECV, OP_SEND, OP_SOCKET};
+use super::duration::left_of;
 use super::err::read_u32;
-use super::ipc::{sk, sk_status, sk_timed, status_error};
+use super::ipc::status_error;
+use super::sk_calls::{sk, sk_status, sk_timed};
 use crate::io;
-use crate::time::{Duration, Instant};
-use crate::sync::Mutex;
 use crate::sync::atomic::{AtomicU32, Ordering::Relaxed};
+use crate::sync::Mutex;
+use crate::time::{Duration, Instant};
 use crate::vec::Vec;
 
 pub(crate) fn open_socket(kind: u16) -> io::Result<u32> {
@@ -43,8 +45,6 @@ pub(crate) fn send_timed(handle: u32, buf: &[u8], timeout_ms: u64) -> io::Result
     sk_timed(OP_SEND, &body, 0, timeout_ms)?;
     Ok(n)
 }
-
-
 
 // The most one read is handed (capsule_net_sockets recv_cap.rs RECV_MAX).
 pub(crate) const RECV_MAX: usize = 32 * 1024;
@@ -78,7 +78,12 @@ static OWED: Mutex<Vec<Owed>> = Mutex::new(Vec::new());
 /// OP_POLL says the peer has finished (end of stream, Ok(0)). A reset reads
 /// as nothing yet until net.sockets reports one; a datagram socket has no
 /// poll and waits for data or its deadline.
-pub(crate) fn recv_numbered(handle: u32, buf: &mut [u8], timeout_ms: u64, stream: bool) -> io::Result<usize> {
+pub(crate) fn recv_numbered(
+    handle: u32,
+    buf: &mut [u8],
+    timeout_ms: u64,
+    stream: bool,
+) -> io::Result<usize> {
     if buf.is_empty() {
         return Ok(0);
     }
@@ -130,14 +135,7 @@ fn answer(
     // nothing yet asks again, 1 ms apart at first and 10 ms at most.
     let mut nap = 1u64;
     let reply = loop {
-        let left = match deadline {
-            Some(d) => match d.checked_duration_since(Instant::now()) {
-                Some(left) if !left.is_zero() => left.as_millis().max(1) as u64,
-                _ => break Err(io::Error::from(io::ErrorKind::TimedOut)),
-            },
-            None => 0,
-        };
-        match sk_status(OP_RECV, &body, want, left) {
+        match left_of(deadline).and_then(|left| sk_status(OP_RECV, &body, want, left)) {
             Ok(Ok(rx)) if rx.len() > BODY => break Ok(rx),
             Ok(Ok(_)) | Ok(Err(E_NO_TRANSPORT | E_RX_EMPTY)) => {}
             Ok(Err(status)) => break Err(status_error(OP_RECV, status)),

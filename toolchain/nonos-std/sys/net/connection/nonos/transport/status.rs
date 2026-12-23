@@ -27,6 +27,7 @@ use crate::io::{self, ErrorKind::*};
 use crate::sys::pal::errno::{
     EACCES, EADDRINUSE, EADDRNOTAVAIL, EAFNOSUPPORT, EAGAIN, EBADF, ECONNABORTED, ECONNREFUSED,
     ECONNRESET, EHOSTUNREACH, EINVAL, EIO, ENFILE, ENOTCONN, EPIPE, EPROTO, EPROTONOSUPPORT,
+    ETIMEDOUT,
 };
 
 /// A net.sockets status. `NO_TRANSPORT` (6) is folded together in the service
@@ -66,4 +67,15 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
 /// in use. A refusal by the route, or anything else, meets every port alike.
 pub(crate) fn another_port_may_bind(e: &io::Error) -> bool {
     e.kind() == AddrInUse
+}
+
+/// A deadline that lapsed: ETIMEDOUT, as a connect that timed out reads on
+/// Linux, so `raw_os_error` reads it and its kind stays `TimedOut`.
+pub(crate) fn lapsed() -> io::Error {
+    io::Error::from_raw_os_error(ETIMEDOUT)
+}
+
+/// Nothing ready on a nonblocking socket: EAGAIN, so `WouldBlock`.
+pub(crate) fn not_ready() -> io::Error {
+    io::Error::from_raw_os_error(EAGAIN)
 }

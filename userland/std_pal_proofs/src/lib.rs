@@ -77,6 +77,8 @@ mod net_bind_tests;
 #[cfg(test)]
 mod net_consts_tests;
 #[cfg(test)]
+mod net_lapse_tests;
+#[cfg(test)]
 mod net_status;
 #[cfg(test)]
 mod net_status_tests;

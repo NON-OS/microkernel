@@ -108,7 +108,7 @@ pub(crate) fn call_status(
         )
     };
     if n == -110 {
-        return Err(io::Error::new(io::ErrorKind::TimedOut, "net.sockets did not answer in time"));
+        return Err(crate::lapse::lapsed());
     }
     if n < BODY as i64 {
         return Err(io::Error::new(io::ErrorKind::Other, "net.sockets call failed"));

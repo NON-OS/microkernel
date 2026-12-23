@@ -9,7 +9,9 @@
 // stream, and net.sockets answers the peek with those.
 
 use super::consts::{BODY, OP_PEEK, OP_POLL};
-use super::ipc::{sk, sk_status, status_error};
+use super::duration::left_of;
+use super::ipc::status_error;
+use super::sk_calls::{sk, sk_status};
 use crate::io;
 use crate::time::{Duration, Instant};
 
@@ -36,13 +38,7 @@ pub(crate) fn peek(
     let deadline = (timeout_ms != 0).then(|| Instant::now() + Duration::from_millis(timeout_ms));
     let mut nap = 1u64;
     loop {
-        let left = match deadline {
-            Some(d) => match d.checked_duration_since(Instant::now()) {
-                Some(left) if !left.is_zero() => left.as_millis().max(1) as u64,
-                _ => return Err(io::Error::from(io::ErrorKind::TimedOut)),
-            },
-            None => 0,
-        };
+        let left = left_of(deadline)?;
         match sk_status(OP_PEEK, &body, buf.len(), left)? {
             Ok(rx) if rx.len() > BODY => {
                 let data = &rx[BODY..];

@@ -31,8 +31,8 @@ use crate::fmt;
 use crate::net::SocketAddr;
 use crate::sync::Arc;
 use crate::sys::FromInner;
-use core::sync::atomic::Ordering::Relaxed;
 use core::ops::Deref;
+use core::sync::atomic::Ordering::Relaxed;
 
 pub struct UdpSocket {
     pub(super) socket: Socket,
@@ -56,18 +56,28 @@ impl UdpSocket {
 
     // The wait for a receive, and for a send.
     pub(super) fn read_wait(&self) -> u64 {
-        if self.nonblocking.load(Relaxed) { 1 } else { self.read_timeout_ms.load(Relaxed) }
+        if self.nonblocking.load(Relaxed) {
+            1
+        } else {
+            self.read_timeout_ms.load(Relaxed)
+        }
     }
 
     pub(super) fn write_wait(&self) -> u64 {
-        if self.nonblocking.load(Relaxed) { 1 } else { self.write_timeout_ms.load(Relaxed) }
+        if self.nonblocking.load(Relaxed) {
+            1
+        } else {
+            self.write_timeout_ms.load(Relaxed)
+        }
     }
 
     // A lapse in nonblocking mode is WouldBlock, as on every other platform.
     pub(super) fn lapse<T>(&self, r: crate::io::Result<T>) -> crate::io::Result<T> {
         match r {
-            Err(e) if self.nonblocking.load(Relaxed) && e.kind() == crate::io::ErrorKind::TimedOut => {
-                Err(crate::io::Error::from(crate::io::ErrorKind::WouldBlock))
+            Err(e)
+                if self.nonblocking.load(Relaxed) && e.kind() == crate::io::ErrorKind::TimedOut =>
+            {
+                Err(super::transport::not_ready())
             }
             other => other,
         }
