@@ -98,3 +98,6 @@ fn a_resampled_stereo_source_keeps_its_two_channels_apart() {
     assert!(out.len() > 2 && out.len() % 2 == 0);
     assert!(out.chunks(2).all(|f| f == [1000, -1000]), "left and right stay apart");
 }
+
+#[path = "audio_index_tests.rs"]
+mod index_edges;
