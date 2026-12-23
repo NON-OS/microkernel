@@ -33,6 +33,9 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
             changed
         }
         Finished::Snapshot { snap, address, chain, host } => {
+            if crate::wallet::accounts::scan_took(state, &address, snap.as_deref()) {
+                return true;
+            }
             /* Asked for an account or a network no longer open. */
             if address != state.acct.address || chain != crate::wallet::chain::current().id {
                 return false;
