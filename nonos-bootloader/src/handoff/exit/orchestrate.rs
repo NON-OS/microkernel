@@ -97,6 +97,7 @@ pub fn exit_and_jump(
 
     fb_probe::latch();
     fb_probe::dot(0);
+    crate::display::scenes::forget();
     crate::display::gop::shutdown_for_exit();
     secure_cleanup_before_jump();
     settle_delay();

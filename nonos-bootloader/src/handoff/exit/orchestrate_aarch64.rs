@@ -61,6 +61,7 @@ pub fn exit_and_jump(
     // SAFETY: `allocate_handoff_resources` gave a page of loader data here.
     unsafe { init_boothandoff(bh_ptr, &params) };
 
+    crate::display::scenes::forget();
     crate::display::gop::shutdown_for_exit();
     secure_cleanup_before_jump();
     settle_delay();
