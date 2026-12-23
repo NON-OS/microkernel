@@ -24,6 +24,7 @@ pub mod log_panel;
 pub mod look;
 pub mod security;
 pub mod text;
+pub mod tui;
 pub mod version;
 
 pub use boot::{

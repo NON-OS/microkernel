@@ -31,6 +31,10 @@ pub mod paging;
 pub mod reloc_bounds;
 pub mod security;
 
+/// The terminal of the boot screens (src/display/tui), the real source.
+#[path = "../../src/display/tui/mod.rs"]
+pub mod tui;
+
 #[cfg(test)]
 mod boot_device_tests;
 #[cfg(test)]
@@ -67,6 +71,8 @@ mod ph_slot_tests;
 mod pk_rule_tests;
 #[cfg(test)]
 mod raise_rule_tests;
+#[cfg(test)]
+mod tui_tests;
 
 #[cfg(kani)]
 mod kani_proofs;
