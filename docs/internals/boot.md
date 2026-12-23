@@ -34,7 +34,7 @@ flowchart LR
 2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (3), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
 3. the framebuffer, memory map and RSDP addresses are below 2^48 (`InvalidData`);
 4. `validate_security`: the RNG seed is not all zero (`WeakEntropy`), then the memory map, framebuffer geometry and entry point ([`src/boot/handoff/api/security/orchestrator.rs:25`](../../src/boot/handoff/api/security/orchestrator.rs#L25 "validate_security"), [`src/boot/handoff/api/security/entropy.rs:25`](../../src/boot/handoff/api/security/entropy.rs#L25 "WeakEntropy"));
-5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); the loader of this release leaves the flag clear ([`src/boot/handoff/types/dma_rule.rs:35`](../../src/boot/handoff/types/dma_rule.rs#L35 "check"));
+5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); a loader leaves the flag clear on aarch64 and on a machine with more than one PCI segment ([`src/boot/handoff/types/dma_rule.rs:33`](../../src/boot/handoff/types/dma_rule.rs#L33 "check"));
 6. no handoff was accepted before (`AlreadyInitialized`).
 
 A null pointer or any refusal ends in `vga_fallback`, which writes the legacy text buffer at `0xB8000` and halts ([`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback")).
