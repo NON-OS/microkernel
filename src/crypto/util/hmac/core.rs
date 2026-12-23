@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! HMAC: `hmac_sha256` over a generic block-size
-//! construction that hashes long keys, and `hmac_verify`.
+//! construction that hashes long keys.
 
 extern crate alloc;
 use crate::crypto::hash::{sha256, Hash256};
@@ -68,17 +68,4 @@ where
     crate::crypto::util::constant_time::secure_zero(&mut outer_pad[..]);
 
     result
-}
-
-pub fn hmac_verify(mac1: &[u8], mac2: &[u8]) -> bool {
-    if mac1.len() != mac2.len() {
-        return false;
-    }
-
-    let mut result = 0u8;
-    for (a, b) in mac1.iter().zip(mac2.iter()) {
-        result |= a ^ b;
-    }
-
-    result == 0
 }

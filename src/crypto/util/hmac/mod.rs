@@ -21,6 +21,6 @@ mod core;
 mod hkdf;
 mod streaming;
 
-pub use self::core::{hmac_sha256, hmac_verify};
+pub use self::core::hmac_sha256;
 pub use hkdf::{hkdf, hkdf_expand, hkdf_extract};
 pub use streaming::HmacSha256;
