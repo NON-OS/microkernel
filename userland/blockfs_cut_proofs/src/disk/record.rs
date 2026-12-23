@@ -39,13 +39,20 @@ pub struct Disk {
     /// What a read sees: every write applied, flushed or not.
     pub image: HashMap<u64, Sector>,
     pub events: Vec<Event>,
+    /// A device pulled out: once this many requests were sent, every
+    /// request fails as a device that is gone, and nothing more lands.
+    pub dies_at: Option<usize>,
 }
 
 static DISK: Mutex<Option<Disk>> = Mutex::new(None);
 
 fn with<R>(f: impl FnOnce(&mut Disk) -> R) -> Result<R, BlockDeviceError> {
     let mut held = DISK.lock().map_err(|_| BlockDeviceError::DeviceFailure)?;
-    held.as_mut().map(f).ok_or(BlockDeviceError::Dead)
+    let disk = held.as_mut().ok_or(BlockDeviceError::Dead)?;
+    if disk.dies_at.is_some_and(|n| disk.events.len() >= n) {
+        return Err(BlockDeviceError::Dead);
+    }
+    Ok(f(disk))
 }
 
 pub fn install(disk: Disk) {
@@ -107,4 +114,13 @@ pub fn sent() -> usize {
 
 pub fn flush() -> Result<(), BlockDeviceError> {
     with(|d| d.events.push(Event::Flush))
+}
+
+/// Pull the device out once `n` more requests have been sent.
+pub fn dies_after(n: usize) {
+    if let Ok(mut held) = DISK.lock() {
+        if let Some(d) = held.as_mut() {
+            d.dies_at = Some(d.events.len() + n);
+        }
+    }
 }

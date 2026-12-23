@@ -28,6 +28,8 @@ pub mod volume;
 #[cfg(test)]
 mod at_rest;
 #[cfg(test)]
+mod pull_tests;
+#[cfg(test)]
 mod room_tests;
 #[cfg(test)]
 mod tests;

@@ -24,4 +24,6 @@ mod record;
 
 pub use after_cut::{after_cut, Cut};
 pub use mix::Mix;
-pub use record::{flush, install, read, sectors, sent, take, write, Disk, Event, Sector, SECTOR};
+pub use record::{
+    dies_after, flush, install, read, sectors, sent, take, write, Disk, Event, Sector, SECTOR,
+};

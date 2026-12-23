@@ -38,7 +38,12 @@ pub fn scene(setup: impl FnOnce(&mut BlockFsMount), act: impl FnOnce(&mut BlockF
     forget_reclaim(&mount);
     setup(&mut mount);
     let base = disk::take().image;
-    disk::install(Disk { sectors: SECTORS, image: base.clone(), events: Vec::new() });
+    disk::install(Disk {
+        sectors: SECTORS,
+        image: base.clone(),
+        events: Vec::new(),
+        ..Disk::default()
+    });
     act(&mut mount);
     Scene { base, events: disk::take().events }
 }
@@ -56,7 +61,7 @@ pub fn every_cut(
             let cut = Cut { at, seed: seed ^ ((at as u64) << 8) ^ draw, torn: false };
             count += 1;
             let image = after_cut(&s.base, &s.events, cut);
-            restart(Disk { sectors: SECTORS, image, events: Vec::new() });
+            restart(Disk { sectors: SECTORS, image, events: Vec::new(), ..Disk::default() });
             let judged =
                 blockfs::mount(&KEY).map_err(|e| format!("mount: {e:?}")).and_then(|mut m| {
                     forget_reclaim(&m);

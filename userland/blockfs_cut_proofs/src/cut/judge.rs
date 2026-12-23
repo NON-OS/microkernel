@@ -39,7 +39,7 @@ pub fn allowed(run: &Run, at: usize) -> (usize, usize) {
 
 pub fn judge(run: &Run, cut: Cut) -> Result<(), String> {
     let image = after_cut(&run.base, &run.events, cut);
-    restart(Disk { sectors: SECTORS, image, events: Vec::new() });
+    restart(Disk { sectors: SECTORS, image, events: Vec::new(), ..Disk::default() });
     let mut mount = blockfs::mount(&KEY).map_err(|e| format!("{cut:?}: mount: {e:?}"))?;
     forget_reclaim(&mount);
     let got = read_tree(&mount).map_err(|e| format!("{cut:?}: read: {e:?}"))?;

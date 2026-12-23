@@ -71,12 +71,21 @@ The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
   the 39 cuts of each order mounts the file as it was or as one writer left
   it, whole.
 
+- `a_stick_pulled_at_any_request_fails_plainly_and_mounts_again`
+  ([`src/cut/pull_tests.rs`](src/cut/pull_tests.rs#L85 "pulled")): the
+  disk is pulled out at each of the 38 requests of a run of six calls, as a
+  USB stick is. From the pull on, every call fails as a device that is gone
+  (`DeviceUnavailable`), never as anything else and never as done. Plugged
+  back in, with its unflushed sectors lost, the volume mounts with every call
+  that returned still there and then takes a new file.
+
 Four orderings were broken by hand in the kernel source to check the judge.
 Each made cuts fail, and each was put back: no flush in a cryptoblock write,
 the node before the commit in a file close, no commit before a create links
 its node, and data blocks sent before the index without the held run. The
-node before the commit also fails 6 cuts of the full volume and 13 of the
-two writers.
+node before the commit also fails 6 cuts of the full volume, 13 of the two
+writers and 18 checks of the pulled stick; a pulled stick reported as a device
+failure rather than one gone fails 134.
 
 ## Limits
 
