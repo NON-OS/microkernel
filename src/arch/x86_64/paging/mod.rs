@@ -17,12 +17,14 @@
 //! x86_64 paging helpers: CR3 read and write, removal of the boot identity
 //! map and its liveness flag, and the PCID/INVPCID support check.
 
+mod adopt_root;
 mod boot_identity;
 mod clear_low_half;
 mod read_cr3;
 mod tagged_tlb;
 mod write_cr3;
 
+pub use adopt_root::adopt_root;
 pub use boot_identity::boot_identity_live;
 pub use clear_low_half::clear_low_half;
 pub use read_cr3::read_cr3;

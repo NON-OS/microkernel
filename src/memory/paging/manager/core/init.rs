@@ -32,6 +32,13 @@ impl PagingManager {
         // the physical base of the table. It is not an entry: on riscv64 an entry
         // address sits at bit 10, so descriptor::address would misread it.
         let root = read_root();
+        // Under the switch the loader's tables are copied into the table
+        // pool first and the copy runs from here on (table_takeover.rs).
+        #[cfg(all(feature = "nonos-ro-page-tables", target_arch = "x86_64"))]
+        // SAFETY: paging init runs once, on the boot CPU before any other
+        // starts, interrupts off (api/init.rs); `root` is the running root.
+        let root = unsafe { crate::memory::paging::table_takeover::adopt(root) }
+            .ok_or(crate::memory::paging::error::PagingError::FrameAllocationFailed)?;
         self.active_page_table = Some(PhysAddr::new(root));
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[VM] adopted root ").hex(root).end();
