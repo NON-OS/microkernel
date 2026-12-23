@@ -18,9 +18,6 @@ src/arch/x86_64/idt/ops/handlers.rs:34 unregister_irq_handler
 src/arch/x86_64/idt/ops/handlers.rs:42 register_syscall_handler
 src/arch/x86_64/idt/ops/handlers.rs:46 register_handler
 src/arch/x86_64/iommu/unit/invalidate/every.rs:39 invalidate_iotlb_all_units
-src/arch/x86_64/multiboot/info.rs:67 has_acpi
-src/arch/x86_64/multiboot/memory_map.rs:49 type_name
-src/arch/x86_64/multiboot/structures_memory.rs:45 type_name
 src/arch/x86_64/smm/advanced/mitigations.rs:44 apply_mitigations
 src/arch/x86_64/smm/advanced/mitigations.rs:70 minimize_smi_surface
 src/arch/x86_64/smm/advanced/runtime.rs:26 enable_runtime_protection
