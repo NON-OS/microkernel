@@ -42,6 +42,8 @@ pub mod pair;
 pub mod pair_cmd;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/pair_read.rs"]
 pub mod pair_read;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/pair_state.rs"]
+pub mod pair_state;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/pcr4.rs"]
 pub mod pcr4;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/policy_cmd.rs"]

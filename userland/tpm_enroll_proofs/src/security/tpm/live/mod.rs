@@ -36,6 +36,7 @@ mod hardened_raise_tests;
 mod kernel_shadow;
 mod nsh_ek_tests;
 mod owner_state_tests;
+mod pair_state_tests;
 mod pcr_extend_tests;
 mod pcrs_quote_tests;
 mod pcrs_tests;
