@@ -5,7 +5,9 @@ on the disk, and what an update writes instead.
 
 ## What is written
 
-The disk gets a GPT with four partitions, laid out in 512-byte sectors:
+The disk gets a GPT with four partitions, laid out in 512-byte sectors,
+and a fifth, `NONOS-TOOLS`, when the stick carries toolchains and the
+kernel allows the copy (below):
 
 | Sectors | Partition | What it holds |
 |---|---|---|
@@ -22,7 +24,9 @@ The store carries, in this order, while it has room: the answers of setup and th
 
 The data volume is the encrypted part. The installer clears its key header and zeroes its header ring, so the first boot from the disk keys the volume with the TPM and formats it.
 
-The installer is not a secure wipe. It first wipes the old partition tables and the kernel markers, then writes the ESP, the zeroed header ring and key header, the store, the disk plan and the new tables, in that order. The rest of the data region is not overwritten: what the disk held there stays on it until the new volume writes over it. NONOS never reads those old bytes, but they are not destroyed.
+The installer is not a secure wipe. It first wipes the old partition tables and the kernel markers, then writes the ESP, the zeroed header ring and key header, the toolchains when they are copied, the store, the disk plan and the new tables, in that order.
+
+The toolchains go into `NONOS-TOOLS`, between the data volume and the ESP, only when the kernel says, at the plan and again just before the copy, that this boot may copy them to this disk. Each is read back as it is written. On any refusal the disk is laid out without them and the install goes on; a copy that fails ends the install before the new tables. The receipt says which. [ADR 0024](../../adr/0024-toolchains-in-a-verified-region-install.md) has the checks. The rest of the data region is not overwritten: what the disk held there stays on it until the new volume writes over it. NONOS never reads those old bytes, but they are not destroyed.
 
 ### What an update writes
 

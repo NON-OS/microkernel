@@ -71,7 +71,7 @@ but only from an image built into the kernel.
 |---|---|---|
 | T4 | `MkToolchainList`, `MkToolchainRead`, the chunk check, the cache | built |
 | T5 | vfs serving `/toolchains`, and the list read at the start of vfs | not built: vfs refuses every write there and serves nothing yet |
-| T6 | the region on an installed disk | not built; the route works on a live stick without it |
+| T6 | the region on an installed disk | the installers copy it (T6a to T6c, host tests; booted install not run); the route works on a live stick without it |
 | T7 | the programs of a bundle signed as capsules, the table written | not built |
 | ADR 0004 | C0 run and passed, then `nonos-staged-load` on for every build | the books are built behind the feature; the booted tests are not run |
 | ADR 0006 | the tool trees, the tool mark, the run root, the release strip | built; the tool form and named form are for a development kernel alone |
