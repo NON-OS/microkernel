@@ -55,10 +55,11 @@ fn verdict(out: &mut dyn ShellOut, label: &[u8], ok: bool) {
     out.styled(&[(Tone::Quiet, &padded), said]);
 }
 
-fn proof_line(proof: u8) -> &'static [u8] {
+/// What the loader checked of the kernel, the words Terminal prints as well.
+pub fn proof_line(proof: u8) -> &'static [u8] {
     match proof {
-        PROOF_STARK => b"proof             stark",
-        PROOF_PATH_ONLY => b"proof             merkle path (development kernel)",
+        PROOF_STARK => b"proof             STARK",
+        PROOF_PATH_ONLY => b"proof             path only, no STARK",
         _ => b"proof             none recorded",
     }
 }

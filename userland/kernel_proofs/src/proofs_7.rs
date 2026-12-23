@@ -59,6 +59,9 @@ pub mod dma_direction;
 /// The DMA hand-off record and the rule the kernel checks it by.
 #[path = "dma_handoff/mod.rs"]
 pub mod dma_handoff;
+/// What the loader checked of the kernel, from its verdict to every reader.
+#[path = "handoff_proof/mod.rs"]
+pub mod handoff_proof;
 /// why there is no boot framebuffer, loader to kernel to userland.
 #[path = "handoff_refusal/mod.rs"]
 pub mod handoff_refusal;

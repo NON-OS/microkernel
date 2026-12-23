@@ -49,13 +49,13 @@ fn attest_prints_the_verdicts_the_proof_and_the_digests() {
             "kernel signature  yes",
             "secure boot       no",
             "attestation       yes",
-            "proof             merkle path (development kernel)",
+            "proof             path only, no STARK",
             kernel.as_str(),
             program.as_str(),
             "0",
         ]
     );
-    assert_eq!(run(&mut booted(PROOF_STARK), "attest")[3], "proof             stark");
+    assert_eq!(run(&mut booted(PROOF_STARK), "attest")[3], "proof             STARK");
     assert_eq!(run(&mut booted(0), "attest")[3], "proof             none recorded");
     assert_eq!(run(&mut booted(9), "attest")[3], "proof             none recorded");
 }

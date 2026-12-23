@@ -112,6 +112,17 @@ fn a_path_without_a_stark_is_not_a_proof() {
 }
 
 #[test]
+fn the_row_shows_what_the_loader_checked() {
+    use crate::loader_proof::KernelProof;
+    for (proof, state) in [(KernelProof::PathOnly, NotCovered), (KernelProof::Stark, Proven)] {
+        let proof = crate::proof_said::proof_said(1, proof.handed());
+        assert_eq!(with(Record { proof, ..RECORD }, Item::Proof).state, state);
+    }
+    let unsaid = crate::proof_said::proof_said(1, 0);
+    assert_eq!(says(&with(Record { proof: unsaid, ..RECORD }, Item::Proof)).1, "Path only");
+}
+
+#[test]
 fn no_proof_at_all_is_not_checked_and_records_that_disagree_fail() {
     let none = Record { proof: 0, attested: 0, ..RECORD };
     let no_tree = Some(Trees { kernel: None, capsule: Some(tree(PROGRAM_ROOT)) });

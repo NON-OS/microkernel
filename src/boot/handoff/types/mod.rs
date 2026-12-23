@@ -40,6 +40,7 @@ pub mod loader_measurement;
 pub mod map_window;
 pub mod memory;
 mod memory_read;
+pub mod proof_said;
 pub mod refusal;
 mod refusal_says;
 pub mod rollback;

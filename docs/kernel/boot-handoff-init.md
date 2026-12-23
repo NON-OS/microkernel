@@ -32,7 +32,7 @@ Only a kernel built with `nonos-bringup-trace` paints the milestones (`MILESTONE
 
 `paint` writes the value as it is, without converting it to the panel pixel format, so the colour seen depends on that format. Read the position of the segment, then its colour.
 
-Inside `init_core_systems`, just before `init_platform_baseline` draws the boot session nonce and the token signing key, `apply_boot_seed` feeds the 32-byte seed to the kernel random generator through `seed_from_bootloader`, then `wipe_boot_seed` overwrites the seed in the handoff page ([`src/entry/security.rs:50-68`](../../src/entry/security.rs#L50-L68 "seed_from_bootloader"), [`src/boot/handoff/api/cleanup.rs:35-49`](../../src/boot/handoff/api/cleanup.rs#L35-L49 "wipe_boot_seed")). After `init_core_systems`, `log_security_status` prints whether the kernel signature was verified and whether Secure Boot is on. The seed itself is never printed. The measurements stay readable for the life of the system; only the seed is secret.
+Inside `init_core_systems`, just before `init_platform_baseline` draws the boot session nonce and the token signing key, `apply_boot_seed` feeds the 32-byte seed to the kernel random generator through `seed_from_bootloader`, then `wipe_boot_seed` overwrites the seed in the handoff page ([`src/entry/security.rs:52-70`](../../src/entry/security.rs#L52-L70 "seed_from_bootloader"), [`src/boot/handoff/api/cleanup.rs:35-49`](../../src/boot/handoff/api/cleanup.rs#L35-L49 "wipe_boot_seed")). After `init_core_systems`, `log_security_status` prints whether the kernel signature was verified and whether Secure Boot is on. The seed itself is never printed. The measurements stay readable for the life of the system; only the seed is secret.
 
 ## Core systems
 

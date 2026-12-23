@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::security::AttestPolicy;
+use crate::kernel_verify::KernelProof;
 
 /// Cryptographic verification results from boot process.
 #[derive(Clone, Copy)]
@@ -23,6 +24,7 @@ pub struct CryptoHandoff {
     pub secure_boot: bool,
     pub kernel_hash: [u8; 32],
     pub zk_attested: bool,
+    pub zk_proof: KernelProof,
     pub zk_program_hash: [u8; 32],
     pub zk_capsule_commitment: [u8; 32],
     pub policy: AttestPolicy,
@@ -35,6 +37,7 @@ impl Default for CryptoHandoff {
             secure_boot: false,
             kernel_hash: [0u8; 32],
             zk_attested: false,
+            zk_proof: KernelProof::Refused,
             zk_program_hash: [0u8; 32],
             zk_capsule_commitment: [0u8; 32],
             policy: AttestPolicy {

@@ -40,4 +40,14 @@ impl KernelProof {
             Self::Stark => b"Valid",
         }
     }
+
+    /// In `zk.proof` of the hand-off, as the kernel reads it
+    /// (src/boot/handoff/types/proof_said.rs).
+    pub const fn handed(self) -> u8 {
+        match self {
+            Self::Refused => 0,
+            Self::Stark => 1,
+            Self::PathOnly => 2,
+        }
+    }
 }

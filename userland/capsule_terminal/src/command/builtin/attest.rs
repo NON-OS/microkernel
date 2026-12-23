@@ -25,7 +25,8 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{attest_status_into, AttestStatus, ZK_PATH_ONLY, ZK_STARK};
+use nonos_libc::{attest_status_into, AttestStatus};
+use nonos_shell::builtin::attest::proof_line;
 
 use crate::command::output::Output;
 
@@ -74,16 +75,6 @@ fn verdict(out: &mut Output<'_>, label: &[u8], ok: bool) {
     line.resize(18, b' ');
     line.extend_from_slice(if ok { b"yes" } else { b"no" });
     out.writeln(&line);
-}
-
-/// What checked the proof of the kernel: a full STARK, a development Merkle path, or
-/// nothing recorded.
-fn proof_line(zk: u8) -> &'static [u8] {
-    match zk {
-        ZK_STARK => b"proof             stark",
-        ZK_PATH_ONLY => b"proof             merkle path (development kernel)",
-        _ => b"proof             none recorded",
-    }
 }
 
 fn labelled(out: &mut Output<'_>, label: &[u8], hash: &[u8]) {
