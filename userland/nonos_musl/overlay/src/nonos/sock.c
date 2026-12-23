@@ -73,7 +73,7 @@ static long sk_errno(uint16_t op, uint16_t s)
 	case S_NOT_CONNECTED: return -ENOTCONN;
 	case S_ALREADY_BOUND: return -EINVAL;
 	case S_BAD_ADDR: return -EADDRNOTAVAIL;
-	case S_NAME_REFUSED: return -EACCES;
+	case S_NAME_REFUSED: return -EACCES;   /* also a datagram bind off Direct */
 	case S_NO_DNS: return -EHOSTUNREACH;   /* no DNS server is reachable */
 	case S_RX_EMPTY: return -EAGAIN;       /* nothing queued yet (raw_recv waits on it) */
 	case S_CONN_REFUSED: return -ECONNREFUSED;   /* no loopback listener on the port */

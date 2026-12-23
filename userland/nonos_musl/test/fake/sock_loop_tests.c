@@ -2,7 +2,9 @@
  * Loopback sockets as net.sockets answers them (capsule_net_sockets
  * loopback/): a stream read answered RX_EMPTY is "nothing yet", so the
  * read waits for what comes next instead of failing, and a connect to a
- * port no loopback listener holds is ECONNREFUSED.
+ * port no loopback listener holds is ECONNREFUSED. A datagram bind the
+ * chosen network refuses (status 15, capsule_net_sockets bind.rs) is
+ * EACCES, and a bind to port 0 stops there instead of trying another port.
  */
 #include <errno.h>
 #include <netinet/in.h>
@@ -44,5 +46,23 @@ int loop_refused(void)
 	fake_lie((struct fake_lie){ .sockets = 1, .op = 6, .status = 19, .set_status = 1 });
 	long r = stream_to(0x7f000001);
 	CHECK(r == -ECONNREFUSED, "a connect to a port no listener holds returned %ld", r);
+	return 0;
+}
+
+static long bind_refused(long s, uint16_t port)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(port) };
+	fake_lie((struct fake_lie){ .sockets = 1, .op = 3, .status = 15, .set_status = 1 });
+	return sk(SYS_bind, s, (long)&a, sizeof a, 0, 0, 0);
+}
+
+int bind_route_refused(void)
+{
+	long s = sk(SYS_socket, AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
+	CHECK(s >= 0, "socket: %ld", s);
+	long r = bind_refused(s, 4600);
+	CHECK(r == -EACCES, "a bind the route refuses returned %ld, not EACCES", r);
+	r = bind_refused(s, 0);
+	CHECK(r == -EACCES, "a bind to port 0 the route refuses returned %ld, not EACCES", r);
 	return 0;
 }

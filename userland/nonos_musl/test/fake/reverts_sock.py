@@ -1,0 +1,23 @@
+"""The reverts of sock.c the loopback and route tests catch
+(sock_loop_tests.c), in the form of reverts.py:
+name -> (test, binary, [(file, fixed, before)])."""
+
+SOCK = "src/nonos/sock.c"
+
+SOCK_REVERTS = {
+    "loop-rx-empty": ("loop_rx_empty", "tests", [
+        (SOCK, " && !is_status(r, S_RX_EMPTY))\n\t\t\t\treturn sk_result(OP_RECV, r);",
+              ")\n\t\t\t\treturn sk_result(OP_RECV, r);"),
+    ]),
+    "loop-refused": ("loop_refused", "tests", [
+        (SOCK, "\tcase S_CONN_REFUSED: return -ECONNREFUSED;", ""),
+    ]),
+    # A bind the chosen network refuses read as a protocol fault (EPROTO).
+    "bind-route-eacces": ("bind_route_refused", "tests", [
+        (SOCK, "\tcase S_NAME_REFUSED: return -EACCES;   /* also a datagram bind off Direct */\n", ""),
+    ]),
+    # A bind to port 0 trying another port after a refusal no port escapes.
+    "bind-route-stops": ("bind_route_refused", "tests", [
+        (SOCK, "\t\tif (r != -EADDRINUSE) return r;", "\t\tif (!r) return r;"),
+    ]),
+}
