@@ -19,6 +19,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::theme::roles;
+use nonos_toolkit::ttf::text_scale;
 use nonos_toolkit::widgets::{draw, Ink, Label, Rect, Separator};
 
 #[path = "hint_sets.rs"]
@@ -35,10 +36,10 @@ pub fn footer_h() -> u32 {
 /// The key and label boxes of each of `set` that fits whole in `at`, from
 /// `SPACE.lg` in. A key sits `SPACE.xs` from its label and pairs `SPACE.lg`
 /// apart, so the pairs group before they read left to right; a pair that would
-/// run under the right edge is left off rather than cut.
+/// run under the right edge is left off rather than cut. Both gaps grow with
+/// the text size, as the words do, so a key never runs into its label.
 pub fn hint_boxes(at: Rect, set: &[Hint]) -> Vec<(Rect, Rect)> {
-    let s = scale();
-    let (pad, near) = (s.px(u32::from(SPACE.lg)), s.px(u32::from(SPACE.xs)));
+    let (pad, near) = (grown(SPACE.lg), grown(SPACE.xs));
     let right = at.x.saturating_add(at.w).saturating_sub(pad);
     let mut x = at.x.saturating_add(pad);
     let mut out = Vec::new();
@@ -53,6 +54,13 @@ pub fn hint_boxes(at: Rect, set: &[Hint]) -> Vec<(Rect, Rect)> {
         x = end.saturating_add(pad);
     }
     out
+}
+
+/// `space` at the display scale, then at the chosen text size.
+fn grown(space: u16) -> u32 {
+    let px = u64::from(scale().px(u32::from(space)));
+    let grown = px * u64::from(text_scale::scale()) / u64::from(text_scale::ONE);
+    u32::try_from(grown).unwrap_or(u32::MAX)
 }
 
 /// The bar on the window's chrome under a hairline, naming the keys of
