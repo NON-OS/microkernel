@@ -20,6 +20,7 @@ pub(crate) const N_MK_DEVICE_CLAIM: i64 = tag4(b"MDCL");
 pub(crate) const N_MK_DEVICE_RELEASE: i64 = tag4(b"MDRL");
 pub(crate) const N_MK_BOOT_FRAMEBUFFER: i64 = tag4(b"MBFB");
 pub(crate) const N_MK_CONSENT_BAND: i64 = tag4(b"MCBD");
+pub(crate) const N_MK_APPLE_HID_READ: i64 = tag4(b"MAHR");
 pub(crate) const N_MK_MMIO_MAP: i64 = tag4(b"MMMP");
 pub(crate) const N_MK_MMIO_UNMAP: i64 = tag4(b"MMUM");
 pub(crate) const N_MK_IRQ_BIND: i64 = tag4(b"MIRB");

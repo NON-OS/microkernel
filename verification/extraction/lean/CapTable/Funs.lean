@@ -970,6 +970,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::crypto::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/crypto.rs', lines 20:0-40:1 -/
@@ -1237,6 +1238,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::graphics::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/graphics.rs', lines 24:0-33:1 -/
@@ -1489,6 +1491,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
     | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+    | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
@@ -1836,6 +1839,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkBootFacts =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_attest_read caps
     ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-109:1 -/
@@ -2267,6 +2271,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_ipc::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-89:1 -/
@@ -2564,6 +2569,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_platform::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_platform.rs', lines 24:0-75:1 -/
@@ -2904,6 +2910,7 @@ def syscall.contract.cap_table.mk_platform.check
       capabilities.token.types.authority_broker.CapabilityToken.can_mmio caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_proc::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-76:1 -/
@@ -3247,9 +3254,10 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_surface::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_surface.rs', lines 22:0-66:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_surface.rs', lines 22:0-69:1 -/
 def syscall.contract.cap_table.mk_surface.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -3535,6 +3543,11 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead =>
+    let b ←
+      capabilities.token.types.authority_broker.CapabilityToken.can_input_source
+        caps
+    ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_trust::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-72:1 -/
@@ -3821,6 +3834,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok none
   | syscall.numbers.defs.SyscallNumber.MkBootFacts => ok none
+  | syscall.numbers.defs.SyscallNumber.MkAppleHidRead => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::is_allowed::{impl core::ops::function::FnOnce<(), core::option::Option<bool>> for nonos_x_cap_table::syscall::contract::cap_table::is_allowed::closure#8<'_0, '_1>}::call_once]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mod.rs', lines 52:17-52:49 -/

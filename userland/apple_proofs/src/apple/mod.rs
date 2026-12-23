@@ -47,8 +47,16 @@ pub mod firmware_hidf;
 pub mod firmware_manifest;
 #[path = "../../../../src/arch/aarch64/apple/firmware_manifest_types.rs"]
 pub mod firmware_manifest_types;
+#[path = "../../../../src/arch/aarch64/apple/hid_record.rs"]
+pub mod hid_record;
 #[path = "../../../../src/arch/aarch64/apple/hid_relay.rs"]
 pub mod hid_relay;
+#[path = "../../../../src/arch/aarch64/apple/hid_take.rs"]
+pub mod hid_take;
+/// Where the kernel keeps the relay, under the path it has there.
+pub mod mtp {
+    pub use crate::hid_call::lock::RELAY;
+}
 #[path = "../../../../src/arch/aarch64/cpu/hwcap.rs"]
 pub mod hwcap;
 #[path = "../../../../src/arch/aarch64/cpu/hwcap_rules.rs"]

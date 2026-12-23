@@ -4,7 +4,7 @@ This page covers the owner and lockout authorisations of the TPM and what each a
 
 ## Owner and lockout authorisations
 
-With the pair under policy, only the empty owner and lockout authorisations remain open: with them a party can `TPM2_NV_UndefineSpace` the pair or run `TPM2_Clear` through the lockout hierarchy, and the floor starts again at 0. The interim system call `MkTpmOwner` ([`abi/syscalls.toml:293`](../../abi/syscalls.toml#L293 "MTOW"), [`sys_tpm_owner`](../../src/syscall/microkernel/tpm_owner.rs#L67 "sys_tpm_owner")) closes both. It is removed once the TPM service exists (step 3).
+With the pair under policy, only the empty owner and lockout authorisations remain open: with them a party can `TPM2_NV_UndefineSpace` the pair or run `TPM2_Clear` through the lockout hierarchy, and the floor starts again at 0. The interim system call `MkTpmOwner` ([`abi/syscalls.toml:294`](../../abi/syscalls.toml#L294 "MTOW"), [`sys_tpm_owner`](../../src/syscall/microkernel/tpm_owner.rs#L67 "sys_tpm_owner")) closes both. It is removed once the TPM service exists (step 3).
 
 **STATE**, any valid token: bit 0 ownerAuthSet, bit 1 lockoutAuthSet (TPMA_PERMANENT through `TPM2_GetCapability`), bit 2 the protected pair exists and passes the name check ([`word`](../../src/security/tpm/owner/state.rs#L39-L40 "word")).
 

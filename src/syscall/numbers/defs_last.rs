@@ -75,6 +75,7 @@ macro_rules! syscall_numbers_last {
             MkToolchainRead = crate::syscall::abi::tag4(b"MTCR"),
             MkConsentBand = crate::syscall::abi::tag4(b"MCBD"),
             MkBootFacts = crate::syscall::abi::tag4(b"MBFC"),
+            MkAppleHidRead = crate::syscall::abi::tag4(b"MAHR"),
         }
     };
 }

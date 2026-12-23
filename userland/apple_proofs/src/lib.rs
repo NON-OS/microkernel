@@ -10,6 +10,7 @@ pub mod hardware;
 // The interrupt broker of the kernel over a model AIC, at the paths its files name.
 #[cfg(test)]
 pub mod arch;
+pub mod hid_call;
 #[cfg(test)]
 pub mod irq_bench;
 #[cfg(test)]
@@ -22,6 +23,24 @@ mod irq_broker_tests;
 pub mod process;
 #[cfg(test)]
 pub mod sys;
+/// What MkAppleHidRead names from the root of the kernel.
+#[cfg(not(test))]
+pub mod arch {
+    pub use crate::apple::hid_take::{open as apple_hid_open, take as apple_hid_take};
+}
+pub mod services {
+    pub mod registry {
+        pub use crate::hid_call::user::caller_owns;
+    }
+}
+pub mod syscall {
+    pub mod microkernel {
+        pub use crate::hid_call::errnos;
+    }
+}
+pub mod usercopy {
+    pub use crate::hid_call::user::{validate_user_write, write_user_bytes};
+}
 
 #[cfg(test)]
 mod aic_layout_tests;

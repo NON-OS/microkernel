@@ -20,7 +20,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 | `dchid_start` | the start of the HID transport under any sequence of events, replies, timeouts and sends |
 | `dockchannel` | A DockChannel over registers that answer anything |
 | `firmware` | A firmware manifest and a multi-touch file from any bytes |
-| `hid_relay` | The HID relay under any pushes and pops |
+| `hid_relay` | The HID relay under any pushes and takes |
 | `hwcap` | AT_HWCAP and AT_HWCAP2 from any ID register values |
 | `mtp_bring_up` | A coprocessor bring-up over a mailbox and coprocessor that say anything, a domain whose maps and unmaps may fail, and any deadline |
 | `rtkit_boot` | RTKit boot handshake fed any sequence of management messages |

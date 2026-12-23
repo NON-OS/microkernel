@@ -218,6 +218,7 @@ MDCL = 0x4C43444D
 MDRL = 0x4C52444D
 MBFB = 0x4246424D
 MCBD = 0x4442434D
+MAHR = 0x5248414D
 MNNO = 0x4F4E4E4D
 MNDS = 0x53444E4D
 MDNN = 0x4E4E444D
@@ -568,6 +569,16 @@ ret  = {type="i64"}
 nr   = 0x4442434D
 caps = ["Mmio"]
 args = [{name="width",type="u64",dir="in"},{name="height",type="u64",dir="in"},{name="flags",type="u64",dir="in"},{name="out",type="u8*",dir="out"},{name="out_len",type="usize",dir="in"}]
+ret  = {type="i64"}
+
+# One HID record of the keyboard of an Apple silicon Mac, whole: ENODEV with
+# no such keyboard up, EPERM for any but the process serving
+# driver.apple_hid0, EAGAIN with none waiting, ERANGE for a buffer shorter
+# than the record, which stays.
+[desc.MAHR]
+nr   = 0x5248414D
+caps = ["InputSource"]
+args = [{name="out",type="u8*",dir="out"},{name="out_len",type="usize",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MMMP]

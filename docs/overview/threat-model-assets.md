@@ -66,7 +66,7 @@ A Linux program holds no NONOS capabilities. The kernel parks each of its Linux
 syscalls for the [Linux personality](glossary-linux-personality.md#linux-personality) to answer
 (`redirect` in [`src/process/foreign/trap.rs:28-56`](../../src/process/foreign/trap.rs#L28-L56 "redirect")), and refuses every NONOS
 syscall it tries except `MkTtyQuery`, which only describes its own streams
-(`MkTtyQuery` in [`src/syscall/contract/cap_table/mk_surface.rs:62`](../../src/syscall/contract/cap_table/mk_surface.rs#L62 "MkTtyQuery")). The
+(`MkTtyQuery` in [`src/syscall/contract/cap_table/mk_surface.rs:65`](../../src/syscall/contract/cap_table/mk_surface.rs#L65 "MkTtyQuery")). The
 run and terminal roles of the personality hold no Network, and every network service
 requires it (`RUN` and `TERMINAL` in
 [`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL")). The personality is itself a

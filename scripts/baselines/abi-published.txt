@@ -115,6 +115,7 @@ syscalls.numbers MAFO 1330004301
 syscalls.numbers MAFP 1346781517
 syscalls.numbers MAHE 1162363213
 syscalls.numbers MAHO 1330135373
+syscalls.numbers MAHR 1380467021
 syscalls.numbers MAIN 1313423693
 syscalls.numbers MAIS 1397309773
 syscalls.numbers MALD 1145848141

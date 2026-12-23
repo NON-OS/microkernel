@@ -19,6 +19,7 @@ pub mod app_install;
 pub mod app_install_status;
 pub mod app_launch;
 pub mod app_uninstall;
+pub mod apple_hid_read;
 pub mod attest;
 pub mod attest_doc;
 pub mod attest_entries;

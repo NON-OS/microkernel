@@ -36,7 +36,7 @@ holds `Admin`.
 | 18 | `Irq` | `MkIrqBind`, `MkIrqUnbind`, `MkIrqAck`, `MkIrqPoll`, `MkIrqWait`. |
 | 19 | `Dma` | `MkDmaMap`, `MkDmaUnmap`; with `GraphicsSurfaceMap`, `MkDmaImportSurface`, `MkDmaUnimportSurface`. |
 | 20 | `Pio` | `MkPioGrant`, `MkPioRead`, `MkPioWrite`, `MkPioRelease`. |
-| 21 | `InputSource` | `MkInputEventPost`. |
+| 21 | `InputSource` | `MkInputEventPost`, and `MkAppleHidRead` for the process serving `driver.apple_hid0` alone. |
 | 22 | `TimeSet` | `MkTimeAdjust`. `Admin` does not stand in for it. |
 | 23 | `SpawnBroker` | `MkCapsuleLoad`, and naming another live pid as the parent of the load. |
 | 24 | `SpawnWindow` | `MkSpawnInstance`; launching a capsule for the user beyond the capabilities of the launcher itself (`MkCapsuleLoad`, `MkToolRun`). `Admin` does not stand in. |
