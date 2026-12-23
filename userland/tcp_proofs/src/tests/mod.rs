@@ -44,6 +44,7 @@ mod rst;
 mod rst_window;
 mod rtt;
 mod seq_window;
+mod server_scans;
 mod syn_profile;
 mod table_rules;
 mod timers_retx;
