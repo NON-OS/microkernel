@@ -19,6 +19,7 @@
 //! the surface must still hold the whole previous frame, and once it returns
 //! the whole new one.
 
+use crate::back_refused::{BackRefused, Note};
 use crate::whole_frame::draw_whole;
 
 const W: usize = 16;
@@ -33,7 +34,7 @@ fn the_surface_is_untouched_until_the_frame_is_whole() {
     let target = surface.as_mut_ptr() as u64;
     let mut back = Vec::new();
     let mut during = Vec::new();
-    draw_whole(&mut back, target, None, W * H, W, |va| {
+    draw_whole(&mut back, &mut BackRefused::default(), target, None, W * H, W, |va| {
         // SAFETY: draw_whole hands the painter its back frame of W * H words,
         // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
@@ -60,7 +61,7 @@ fn only_changed_rows_are_written_and_the_frame_is_reused() {
     let mut surface = vec![DOCK; W * H];
     let target = surface.as_mut_ptr() as u64;
     let mut back = Vec::new();
-    draw_whole(&mut back, target, None, W * H, W, |va| {
+    draw_whole(&mut back, &mut BackRefused::default(), target, None, W * H, W, |va| {
         // SAFETY: draw_whole hands the painter its back frame of W * H words,
         // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
@@ -68,7 +69,7 @@ fn only_changed_rows_are_written_and_the_frame_is_reused() {
     });
     let kept = back.as_ptr();
     // A clock tick: only the top row changes.
-    draw_whole(&mut back, target, None, W * H, W, |va| {
+    draw_whole(&mut back, &mut BackRefused::default(), target, None, W * H, W, |va| {
         // SAFETY: draw_whole hands the painter its back frame of W * H words,
         // a Vec it owns and no other reference reaches while this runs.
         let px = unsafe { core::slice::from_raw_parts_mut(va as *mut u32, W * H) };
@@ -114,7 +115,15 @@ fn a_part_frame_the_same_as_the_one_on_screen_is_not_shown() {
     let mut next = backing(9);
     let mut back = Vec::new();
     let on = va(&mut shown);
-    let new = draw_whole(&mut back, va(&mut next), Some(on), WORDS, W, frame(1, 7));
+    let new = draw_whole(
+        &mut back,
+        &mut BackRefused::default(),
+        va(&mut next),
+        Some(on),
+        WORDS,
+        W,
+        frame(1, 7),
+    );
     assert!(!new, "the same picture: nothing to show");
     assert_eq!(next, backing(9), "the hidden backing is left as it was");
 }
@@ -125,7 +134,15 @@ fn a_part_frame_that_differs_is_copied_and_shown() {
     let mut next = backing(7);
     let mut back = Vec::new();
     let on = va(&mut shown);
-    let new = draw_whole(&mut back, va(&mut next), Some(on), WORDS, W, frame(2, 7));
+    let new = draw_whole(
+        &mut back,
+        &mut BackRefused::default(),
+        va(&mut next),
+        Some(on),
+        WORDS,
+        W,
+        frame(2, 7),
+    );
     assert!(new);
     assert_eq!(&next[..W], &[2; W], "the changed row is written");
     assert_eq!(&next[W..], &[7; WORDS - W]);
@@ -141,7 +158,15 @@ fn a_frame_the_hidden_backing_holds_but_the_screen_does_not_is_shown() {
     let mut back = Vec::new();
     let on = va(&mut shown);
     let before = next.clone();
-    let new = draw_whole(&mut back, va(&mut next), Some(on), WORDS, W, frame(7, 7));
+    let new = draw_whole(
+        &mut back,
+        &mut BackRefused::default(),
+        va(&mut next),
+        Some(on),
+        WORDS,
+        W,
+        frame(7, 7),
+    );
     assert!(new, "no row written, and still to be shown");
     assert_eq!(next, before);
 }
@@ -150,7 +175,15 @@ fn a_frame_the_hidden_backing_holds_but_the_screen_does_not_is_shown() {
 fn a_whole_frame_is_always_copied_and_shown() {
     let mut next = backing(5);
     let mut back = Vec::new();
-    let new = draw_whole(&mut back, va(&mut next), None, WORDS, W, frame(3, 5));
+    let new = draw_whole(
+        &mut back,
+        &mut BackRefused::default(),
+        va(&mut next),
+        None,
+        WORDS,
+        W,
+        frame(3, 5),
+    );
     assert!(new, "the same as before, and shown all the same");
     assert_eq!(&next[..W], &[3; W]);
 }
@@ -160,8 +193,14 @@ fn a_single_surface_is_drawn_in_place_and_new_only_where_a_row_changed() {
     let mut only = backing(4);
     let mut back = Vec::new();
     let at = va(&mut only);
-    assert!(!draw_whole(&mut back, at, Some(at), WORDS, W, frame(4, 4)), "nothing changed");
-    assert!(draw_whole(&mut back, at, Some(at), WORDS, W, frame(6, 4)), "a row changed");
+    assert!(
+        !draw_whole(&mut back, &mut BackRefused::default(), at, Some(at), WORDS, W, frame(4, 4)),
+        "nothing changed"
+    );
+    assert!(
+        draw_whole(&mut back, &mut BackRefused::default(), at, Some(at), WORDS, W, frame(6, 4)),
+        "a row changed"
+    );
     assert_eq!(&only[..W], &[6; W]);
 }
 
@@ -179,4 +218,21 @@ fn the_clock_commits_only_a_frame_that_was_shown() {
         ),
         "a whole frame is held to the one on screen as a part frame is"
     );
+}
+
+/* A heap too short for the frame: the paint goes on the surface itself, and
+ * the refusal is noted for the paint to say, once. */
+#[test]
+fn a_frame_the_heap_refuses_is_drawn_on_the_surface_and_noted() {
+    let mut surface = vec![DOCK; W * H];
+    let target = surface.as_mut_ptr() as u64;
+    let (mut back, mut refused) = (Vec::new(), BackRefused::default());
+    // More than any heap gives: try_reserve_exact refuses it.
+    let words = usize::MAX / 8;
+    let mut drew_at = 0;
+    assert!(draw_whole(&mut back, &mut refused, target, None, words, W, |va| drew_at = va));
+    assert_eq!(drew_at, target, "drawn straight on the surface");
+    assert_eq!(refused.take_note(), Note::Refused(words));
+    let _ = draw_whole(&mut back, &mut refused, target, None, words, W, |_| {});
+    assert_eq!(refused.take_note(), Note::Nothing, "not said again");
 }

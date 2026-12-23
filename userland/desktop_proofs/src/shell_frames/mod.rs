@@ -26,6 +26,10 @@ pub mod whole_frame;
 #[path = "../../../capsule_desktop_shell/src/heap_size.rs"]
 pub mod shell_heap_size;
 
+// When the heap would not hold that back frame: said once, asked again later.
+#[path = "../../../capsule_desktop_shell/src/render/back_refused.rs"]
+pub mod back_refused;
+
 // What became of the desk's frame and the chrome's once shown, and whether a
 // damage commit is owed after them.
 #[path = "../../../capsule_desktop_shell/src/render/changed_rows.rs"]

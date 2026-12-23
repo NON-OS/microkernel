@@ -60,3 +60,75 @@ fn a_desktop_capsule_with_no_heap_says_so_before_it_ends() {
         assert!(then.contains("\\n\""), "{who}'s line ends in a newline");
     }
 }
+
+use crate::back_refused::{BackRefused, Note, ASK_AGAIN_AFTER};
+
+const WHOLE: &str = include_str!("../../../capsule_desktop_shell/src/render/whole_frame.rs");
+const FRAME: &str = include_str!("../../../capsule_desktop_shell/src/render/chrome/frame.rs");
+
+/* A shell short of memory, run for a thousand paints of a 4K desktop: its
+ * back frame is refused. It used to ask the heap on every paint, and the
+ * heap logged a refusal for each; and it said nothing of drawing on screen. */
+#[test]
+fn a_refused_back_frame_is_said_once_and_asked_for_rarely() {
+    let words = FRAME_4K / 4;
+    let mut r = BackRefused::default();
+    let (mut asked, mut said) = (0, 0);
+    for _ in 0..1000 {
+        if r.ask(words) {
+            asked += 1;
+            said += usize::from(r.refused(words));
+        }
+    }
+    assert_eq!(said, 1, "said once for the size");
+    assert_eq!(asked, 1 + 1000 / ASK_AGAIN_AFTER as usize - usize::from(1000 % 256 == 0));
+    assert!(asked <= 4, "asked {asked} times in 1000 paints");
+}
+
+#[test]
+fn a_new_size_is_asked_for_at_once_and_said_again() {
+    let mut r = BackRefused::default();
+    assert!(r.ask(100) && r.refused(100));
+    assert!(!r.ask(100), "the same size waits");
+    assert!(r.ask(200), "another size is asked at once");
+    assert!(r.refused(200), "and its refusal is said");
+}
+
+#[test]
+fn a_frame_given_after_a_refusal_is_said_and_forgets_it() {
+    let mut r = BackRefused::default();
+    assert!(!r.given(), "a frame given with none refused says nothing");
+    assert!(r.ask(100) && r.refused(100));
+    for _ in 1..ASK_AGAIN_AFTER {
+        assert!(!r.ask(100));
+    }
+    assert!(r.ask(100), "asked again after ASK_AGAIN_AFTER paints");
+    assert!(r.given(), "the frame given is said");
+    assert_eq!(r.take_note(), Note::Given);
+    assert_eq!(r, BackRefused::default(), "and the refusal is forgotten");
+}
+
+#[test]
+fn each_note_is_taken_once() {
+    let mut r = BackRefused::default();
+    assert_eq!(r.take_note(), Note::Nothing);
+    r.refused(100);
+    assert_eq!(r.take_note(), Note::Refused(100));
+    assert_eq!(r.take_note(), Note::Nothing, "said once");
+    r.refused(100);
+    assert_eq!(r.take_note(), Note::Nothing, "the same size is not said again");
+    r.given();
+    assert_eq!(r.take_note(), Note::Given);
+}
+
+#[test]
+fn the_paint_asks_through_the_refusal_and_says_both_ways() {
+    let at = WHOLE.find("if row_words == 0 || !refused.ask(words) {").expect("asks first");
+    let rest = &WHOLE[at..];
+    assert!(rest.find("try_reserve_exact").unwrap() > 0);
+    assert!(rest.contains("refused.refused(words);"));
+    assert!(rest.contains("refused.given();"));
+    assert!(FRAME.contains("say(refused.take_note());"));
+    assert!(FRAME.contains("KiB: the desktop is drawn straight on the screen and may flicker"));
+    assert!(FRAME.contains("a back frame again: the desktop is drawn off screen"));
+}

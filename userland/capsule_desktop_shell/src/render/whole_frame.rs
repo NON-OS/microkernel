@@ -38,10 +38,13 @@
 
 use alloc::vec::Vec;
 
+use super::back_refused::BackRefused;
+
 /// Draw one frame of `words` pixels with `draw`, which is handed the address
 /// to draw at, and leave it on the surface at `target`. `back` is kept by
 /// the caller and reused from frame to frame. When the heap cannot hold a
-/// frame, `draw` draws on the surface itself, as before. `shown` is the
+/// frame, `draw` draws on the surface itself, as before, and `refused` notes
+/// it once and keeps the heap from being asked on every paint. `shown` is the
 /// backing on screen, given for a frame that may be left unshown when it is
 /// the same; None for a frame that is shown whatever it holds.
 ///
@@ -50,6 +53,7 @@ use alloc::vec::Vec;
 /// which leaves `target` as it was.
 pub fn draw_whole(
     back: &mut Vec<u32>,
+    refused: &mut BackRefused,
     target: u64,
     shown: Option<u64>,
     words: usize,
@@ -58,10 +62,16 @@ pub fn draw_whole(
 ) -> bool {
     if back.len() != words {
         back.clear();
-        if row_words == 0 || back.try_reserve_exact(words).is_err() {
+        if row_words == 0 || !refused.ask(words) {
             draw(target);
             return true;
         }
+        if back.try_reserve_exact(words).is_err() {
+            refused.refused(words);
+            draw(target);
+            return true;
+        }
+        refused.given();
         back.resize(words, 0);
     }
     draw(back.as_mut_ptr() as u64);
