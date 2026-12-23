@@ -108,7 +108,6 @@
   },
   "image": {
    "enabled": [
-    "microkernel-desktop-offline",
     "microkernel-core",
     "kernel",
     "standalone",
@@ -120,7 +119,6 @@
     "nonos-iommu-intremap",
     "nonos-iommu-amdvi",
     "nonos-production",
-    "nonos-capsule-proof-io",
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-capsule-entropy",
@@ -451,7 +449,6 @@
   },
   "image": {
    "enabled": [
-    "microkernel-capsules",
     "microkernel-core",
     "kernel",
     "standalone",
@@ -462,7 +459,6 @@
     "nonos-iommu-enforce",
     "nonos-iommu-intremap",
     "nonos-iommu-amdvi",
-    "nonos-capsule-proof-io",
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-smp",
@@ -1033,7 +1029,6 @@
   },
   "image": {
    "enabled": [
-    "microkernel-desktop-offline",
     "microkernel-core",
     "kernel",
     "standalone",
@@ -1045,7 +1040,6 @@
     "nonos-iommu-intremap",
     "nonos-iommu-amdvi",
     "nonos-production",
-    "nonos-capsule-proof-io",
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-capsule-entropy",
@@ -2636,7 +2630,6 @@
   },
   "image": {
    "enabled": [
-    "microkernel-desktop-offline",
     "microkernel-core",
     "kernel",
     "standalone",
@@ -2648,7 +2641,6 @@
     "nonos-iommu-intremap",
     "nonos-iommu-amdvi",
     "nonos-production",
-    "nonos-capsule-proof-io",
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-capsule-entropy",
@@ -2923,7 +2915,6 @@
   },
   "image": {
    "enabled": [
-    "microkernel-desktop-offline",
     "microkernel-core",
     "kernel",
     "standalone",
@@ -2935,7 +2926,6 @@
     "nonos-iommu-intremap",
     "nonos-iommu-amdvi",
     "nonos-production",
-    "nonos-capsule-proof-io",
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-capsule-entropy",

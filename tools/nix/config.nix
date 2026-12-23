@@ -71,9 +71,9 @@ let
   # take it out, as Air-Gapped takes out every network driver.
   radioFeatures = [ "nonos-capsule-driver-bt-usb" ];
 
-  # Lets service capsules write to the serial console, which a hardened image
-  # must not (Cargo.toml says why).
-  debugFeatures = [ "capsule-serial-debug" ];
+  # Lets service capsules write to the serial console, which a hardened image must
+  # not (Cargo.toml says why), and proof_io, whose one output is a line there.
+  debugFeatures = [ "capsule-serial-debug" "nonos-capsule-proof-io" ];
 
   # Kernel features for tests alone: they inject input, trace to the serial
   # line or run a self-test from the kernel. No release resolve carries one,
@@ -234,7 +234,7 @@ let
       privacy = "amnesic; no network and no desktop, so nothing to install or keep";
       kernel = [ "microkernel-capsules" ];
       loader = "standard-qemu";
-      drop = [ ];
+      drop = debugFeatures;
     };
   };
 

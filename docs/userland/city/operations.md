@@ -4,7 +4,7 @@ The City is built only into development images, through the `city` profile, with
 
 ## Build
 
-- `tools/nonos-dev-image --profile city` builds the development twin `city-dev`, whose feature list enables `nonos-capsule-city`, and prints `make dev-boot PROFILE=city` to boot it. [`tools/nonos-dev-image:51`](../../../tools/nonos-dev-image#L51 "attr") [`tools/nix/profiles.json:302`](../../../tools/nix/profiles.json#L302 "city-dev")
+- `tools/nonos-dev-image --profile city` builds the development twin `city-dev`, whose feature list enables `nonos-capsule-city`, and prints `make dev-boot PROFILE=city` to boot it. [`tools/nonos-dev-image:51`](../../../tools/nonos-dev-image#L51 "attr") [`tools/nix/profiles.json:300`](../../../tools/nix/profiles.json#L300 "city-dev")
 - A development image builds the capsule with `city-frametime`, `city-recorder` and `city-agora`. [`Capsule.mk:24`](../../../userland/capsule_city/Capsule.mk#L24 "CAPSULE_DEV_CARGO_FEATURES")
 - `city-frametime` opens the 16-agent load fixture `city_proofs/vectors/terminal16.nevl`, built in, held at its last record; that log is `capsule_terminal` files dealt to 16 builders by `city_feed`, not a record of who wrote them. [`frametime.rs:37`](../../../userland/capsule_city/src/city/frametime.rs#L37 "RECORDED")
 
