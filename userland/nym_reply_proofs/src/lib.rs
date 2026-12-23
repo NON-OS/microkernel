@@ -87,6 +87,7 @@ mod frame_refusal_tests;
 mod frame_tests;
 #[cfg(test)]
 mod gateway_binary_tests;
+#[cfg(test)]
 mod gateway_wire_tests;
 #[cfg(test)]
 mod gcm_siv_tests;
