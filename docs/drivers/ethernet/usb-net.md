@@ -3,7 +3,7 @@
 Five USB network driver [capsules](../../overview/glossary-boot-root-record.md#capsule) (CDC-ECM,
 CDC-NCM, RNDIS, and ASIX AX88179 and Realtek RTL8153, both written again) sit in the tree on
 one shared core, `nonos_usbnet`. The Standard image carries CDC-ECM, CDC-NCM and RNDIS
-([`Cargo.toml:340-342`](../../../Cargo.toml#L340-L342 "nonos-capsule-driver-cdc-ecm")); AX88179
+([`Cargo.toml:346-348`](../../../Cargo.toml#L346-L348 "nonos-capsule-driver-cdc-ecm")); AX88179
 and RTL8153 build only through their own profiles. None has been booted on an adapter. This page
 says what kept them out of 0.9.2 and what changed; [what each binds](usb-net-binding.md) has its own page.
 

@@ -20,7 +20,7 @@ Part of [Hardware support matrix](MATRIX.md).
 | Class | Chip and id | Driver capsule | State | How verified | Release |
 |---|---|---|---|---|---|
 | USB | xHCI host controller, class 0c/03 prog-if 30 | `capsule_driver_xhci` | Works | proof crate `xhci_proofs` (298, 2026-12-21); QEMU `qemu-xhci` | 0.9.2 |
-| USB | EHCI, OHCI and UHCI host controllers, class 0c/03 prog-if 20, 10 and 00 | `capsule_driver_ehci`, `capsule_driver_ohci`, `capsule_driver_uhci` | Partial: in the Standard image ([`Cargo.toml:350-352`](../../Cargo.toml#L350-L352 "nonos-capsule-driver-uhci")), EHCI handing full- and low-speed devices to its companions ([USB](../drivers/usb/README.md)); no boot on a controller recorded | proof crates `ehci_proofs`, `ohci_proofs`, `uhci_proofs` | 0.9.3 |
+| USB | EHCI, OHCI and UHCI host controllers, class 0c/03 prog-if 20, 10 and 00 | `capsule_driver_ehci`, `capsule_driver_ohci`, `capsule_driver_uhci` | Partial: in the Standard image ([`Cargo.toml:356-358`](../../Cargo.toml#L356-L358 "nonos-capsule-driver-uhci")), EHCI handing full- and low-speed devices to its companions ([USB](../drivers/usb/README.md)); no boot on a controller recorded | proof crates `ehci_proofs`, `ohci_proofs`, `uhci_proofs` | 0.9.3 |
 | USB | Hubs, class 09 | `capsule_driver_usb_hub` over `nonos_usb_hub` | Partial: in the Standard image, hubs on every host through ops 0x20 to 0x22 (xHCI; EHCI with split transactions through the TT; UHCI and OHCI behind full-speed hubs), each child a virtual port every class driver claims ([USB hubs](../drivers/usb/hubs.md)) | proof crates `usb_hub_proofs` (24), hub lanes in `uhci_proofs`, `ohci_proofs`, `ehci_proofs`; not booted | 0.9.3 |
 
 ## Input

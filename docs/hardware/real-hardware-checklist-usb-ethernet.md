@@ -11,7 +11,7 @@ granted to the capsule); on another image, Settings' Network page says
 whether the wired interface came up.
 
 - [ ] What to boot: a development image with `microkernel-driver-ax88179`
-      added ([`Cargo.toml:873`](../../Cargo.toml#L873 "microkernel-driver-ax88179"); it is not in Standard until the project decides whether
+      added ([`Cargo.toml:879`](../../Cargo.toml#L879 "microkernel-driver-ax88179"); it is not in Standard until the project decides whether
       Linux-derived register programming may ship), with an AX88179 or
       AX88178A dongle (ASIX 0b95:1790 or 0b95:178a, [`ax/ids.rs:26-27`](../../userland/capsule_driver_ax88179/src/ax/ids.rs#L26-L27 "0x1790"), or a rebrand listed in
       [BINDING.md](../../userland/capsule_driver_ax88179/BINDING.md)) and a
@@ -54,7 +54,7 @@ leave its cable out, so the lease can only come through the adapter.
       ids are in [BINDING.md](../../userland/capsule_driver_rtl8153/BINDING.md)), with a
       cable to a network that serves DHCP. If the machine also runs Linux,
       save `lsusb` and `dmesg | grep r8152` (its `Detected version` line).
-- [ ] Boot a development image with `microkernel-driver-rtl8153` added ([`Cargo.toml:841`](../../Cargo.toml#L841 "microkernel-driver-rtl8153"); it
+- [ ] Boot a development image with `microkernel-driver-rtl8153` added ([`Cargo.toml:847`](../../Cargo.toml#L847 "microkernel-driver-rtl8153"); it
       is not in Standard until the project decides whether Linux-derived register
       programming may ship), then plug
       the adapter into a USB 3 port on the machine (not a hub) once the
