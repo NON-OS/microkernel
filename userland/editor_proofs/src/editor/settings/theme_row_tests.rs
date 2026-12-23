@@ -28,7 +28,7 @@ fn drawn(name: &str) -> Vec<u32> {
 #[test]
 fn the_theme_row_names_the_theme_in_force() {
     let _g = lock();
-    let names = ["System", "NONOS Docs", "Light", "Dracula", "Nord"];
+    let names = ["System", "NØNOS Docs", "Light", "Dracula", "Nord"];
     for q in [4, 5, 6, 8] {
         (set_scale(q), select_nav(1));
         let (c, at) = (&mut Controls::acting_on_press(), card_rect(W, "Appearance", 1));

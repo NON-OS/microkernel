@@ -42,8 +42,8 @@ pub(super) const SHORTCUTS: &str = concat!(
 );
 
 pub(super) const ABOUT: &str = concat!(
-    "# About NONOS Docs\n\n",
-    "The NONOS text editor capsule: a userland document editor running at\n",
+    "# About NØNOS Docs\n\n",
+    "The NØNOS text editor capsule: a userland document editor running at\n",
     "CPL=3, reaching files only through the vfs service.\n\n",
     "The text buffer is the document. Headings are stored as a leading # so\n",
     "they are in the file. Bold, italic, underline, strike, colour, font, size\n",

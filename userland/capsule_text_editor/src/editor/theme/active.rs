@@ -44,7 +44,7 @@ pub fn active() -> Theme {
     }
 }
 
-/// Advance to the next choice, wrapping: System, NONOS Docs, Light, Dracula,
+/// Advance to the next choice, wrapping: System, NØNOS Docs, Light, Dracula,
 /// Nord, then System again. Driven by the theme button, View > Toggle Theme and
 /// Ctrl+K T.
 pub fn cycle() {

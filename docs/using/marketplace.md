@@ -14,7 +14,7 @@ What the Marketplace and the Terminal command `market` can install on NONOS, how
 |---|---|---|
 | `Models` | The Qwen tiers | 20 tiers. Installing one puts its model files on the [data volume](../overview/glossary-claim-epoch.md#data-volume); the chat program is part of the image. See [Local AI](local-ai.md). |
 | `Linux` | Linux apps the signed catalogue lists | The apps of the catalogue from Alpine (editors, git, age, minisign, Monero, KeePassXC, Telegram, zathura and more; `docs/userland/marketplace-catalogue.md`). 25 come from Alpine and six are built from source or pinned: the SimpleX Chat terminal client and its core, and the DarkFi `drk`, `darkirc`, `darkfid` and chat app. The six list only on an image built with a NONOS package mirror. |
-| `NONOS` | NONOS apps | None. NONOS apps ship in the image, so the catalogue lists none and the tab says `this catalogue lists no NONOS apps`. A NONOS app from elsewhere comes as a package file; see [Install a package file](marketplace-install-a-package-file.md). |
+| `NØNOS` | NØNOS apps | None. NONOS apps ship in the image, so the catalogue lists none and the tab says `this catalogue lists no NØNOS apps`. A NONOS app from elsewhere comes as a package file; see [Install a package file](marketplace-install-a-package-file.md). |
 | `Community` | Apps from other publishers | None yet: `this catalogue lists no community apps yet`. |
 | `All` | Everything above | |
 

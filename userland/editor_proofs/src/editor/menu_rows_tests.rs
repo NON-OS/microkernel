@@ -18,7 +18,7 @@ const KEPT: [&[(&str, MenuCmd)]; 8] = [
     &[("Bold", Ctrl(0x42, true)), ("Italic", Ctrl(0x49, false))],
     &[("Duplicate Line", Ctrl(0x44, false)), ("Delete Line", Ctrl(0x4B, true))],
     &[("Insert Table", Table(0)), ("Insert Row", Table(1)), ("Insert Column", Table(2))],
-    &[("Keyboard Shortcuts", Info(0)), ("About NONOS Docs", Info(1))],
+    &[("Keyboard Shortcuts", Info(0)), ("About NØNOS Docs", Info(1))],
 ];
 #[rustfmt::skip]
 const LATER: [(usize, usize, &str, MenuCmd); 17] = [

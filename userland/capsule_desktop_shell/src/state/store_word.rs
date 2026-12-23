@@ -36,7 +36,7 @@ use super::NotifyLevel;
 /// The line for store status `code`, if the desktop should say one.
 pub fn store_word(code: u32) -> Option<(&'static [u8], NotifyLevel)> {
     match code {
-        1 => Some((b"No NONOS disk found: no Linux programs this boot", NotifyLevel::Info)),
+        1 => Some(("No NØNOS disk: no Linux programs this boot".as_bytes(), NotifyLevel::Info)),
         2 => Some((b"Store disk did not answer; restart to try again", NotifyLevel::Warn)),
         7 => Some((b"The store's disk refused reads; restart to retry", NotifyLevel::Warn)),
         9 => Some((b"A damaged store entry left out; the rest loaded", NotifyLevel::Warn)),

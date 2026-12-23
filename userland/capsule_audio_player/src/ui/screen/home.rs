@@ -66,7 +66,7 @@ pub fn paint(
         ),
     };
     let looks = [lit.of(Target::Hero(0)), lit.of(Target::Hero(1))];
-    hero(fb, icons, banner, eyebrow, title, copy, ("NONOS AUDIO", format), actions, looks);
+    hero(fb, icons, banner, eyebrow, title, copy, ("NØNOS AUDIO", format), actions, looks);
 
     let n = lib.tracks.len();
     for shelf in 0..shelves(r) {

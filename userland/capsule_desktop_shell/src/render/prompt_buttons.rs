@@ -35,7 +35,7 @@ pub const UNTRUST: Buttons = [("Stop trusting", Kind::Primary), ("Keep", Kind::S
 pub const REVIEW: Buttons = [("Post", Kind::Primary), ("Cancel", Kind::Secondary)];
 
 /// The offer of the live session to install NONOS.
-pub const INSTALL: Buttons = [("Install NONOS", Kind::Primary), ("Not now", Kind::Secondary)];
+pub const INSTALL: Buttons = [("Install NØNOS", Kind::Primary), ("Not now", Kind::Secondary)];
 
 /// A desktop Delete: the button that loses the item is a `Danger` one, so
 /// it does not read as the safe one.
