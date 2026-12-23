@@ -17,13 +17,18 @@
 //! UDP through std on NONOS: timeouts, nonblocking reads and options, and
 //! datagrams to and from the host echo.
 
-use crate::datagram_refusal::{sent, Checked};
+use crate::datagram_refusal::{bound, sent, Checked};
 
 /// A UDP receive honours its timeout and nonblocking mode, and each option
-/// either does what the stack does or says Unsupported.
-pub fn udp_options() -> Result<String, String> {
+/// either does what the stack does or says Unsupported. Off Direct the bind
+/// is refused at once, by design, and the check says SKIP
+/// (datagram_refusal.rs).
+pub fn udp_options() -> Result<Checked, String> {
     use std::io::ErrorKind::{TimedOut, Unsupported, WouldBlock};
-    let sock = std::net::UdpSocket::bind("0.0.0.0:4600").map_err(|e| format!("bind: {e:?}"))?;
+    let sock = match bound(|| std::net::UdpSocket::bind("0.0.0.0:4600")) {
+        Ok(sock) => sock,
+        Err(found) => return found,
+    };
     let mut buf = [0u8; 64];
     sock.set_read_timeout(Some(std::time::Duration::from_millis(300)))
         .map_err(|e| format!("{e:?}"))?;
@@ -52,9 +57,9 @@ pub fn udp_options() -> Result<String, String> {
             other => return Err(format!("{what} gave {other:?}, not Unsupported")),
         }
     }
-    Ok(format!(
+    Ok(Checked::Pass(format!(
         "timeout waited {waited:?}; nonblocking WouldBlock; ttl 64 kept, others Unsupported"
-    ))
+    )))
 }
 
 /// Datagrams to the UDP echo on the host (10.0.2.2:4591 under QEMU) and back. The
@@ -62,14 +67,17 @@ pub fn udp_options() -> Result<String, String> {
 /// the UDP service puts ahead of it, and recv_from must name the echo as its
 /// sender. A datagram longer than the buffer is cut, and none of it is left
 /// for the next read. A connected socket sends and receives without
-/// addresses; an unconnected one refuses send. Off Direct the first send_to
-/// is refused at once, by design, and the check says SKIP
+/// addresses; an unconnected one refuses send. Off Direct the bind, or the
+/// first send_to, is refused at once, by design, and the check says SKIP
 /// (datagram_refusal.rs).
 pub fn udp_datagrams() -> Result<Checked, String> {
     use std::io::ErrorKind::{NotConnected, TimedOut, WouldBlock};
     use std::net::{SocketAddr, UdpSocket};
     let echo: SocketAddr = "10.0.2.2:4591".parse().expect("address");
-    let s = UdpSocket::bind("0.0.0.0:0").map_err(|e| format!("bind: {e:?}"))?;
+    let s = match bound(|| UdpSocket::bind("0.0.0.0:0")) {
+        Ok(s) => s,
+        Err(found) => return found,
+    };
     s.set_read_timeout(Some(std::time::Duration::from_secs(5))).map_err(|e| format!("{e:?}"))?;
     match s.send(b"nowhere") {
         Err(e) if e.kind() == NotConnected => {}

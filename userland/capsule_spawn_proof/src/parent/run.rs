@@ -110,7 +110,7 @@ fn checks() {
     report("rename and modified time", rename_and_mtime());
     report("symbolic links", symbolic_links());
     report("create_new is exclusive", create_new_exclusive());
-    report("udp timeouts and options", crate::net_udp::udp_options());
+    report_checked("udp timeouts and options", crate::net_udp::udp_options());
     report_checked("udp datagrams", crate::net_udp::udp_datagrams());
     report_checked("socket2 datagrams and timeouts", socket2_datagrams());
     tcp_stream_intact();
