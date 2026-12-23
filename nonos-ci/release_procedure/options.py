@@ -34,6 +34,8 @@ def parser():
     ap.add_argument("--skip", action="append", default=[], choices=ids(), metavar="STEP", help="a step not run, reported as skipped (a dry run only)")
     ap.add_argument("--from", dest="start", default=ids()[0], choices=ids(), metavar="STEP", help="the step to start at")
     ap.add_argument("--artifacts", help="the artifact tree the image was built from, nix build .#PROFILE (SC-3)")
+    ap.add_argument("--rebuilt", help="the nonos-build.json a second machine wrote for this commit (SC-4)")
+    ap.add_argument("--rebuilder", help="the machine that wrote it, named in the verdict (SC-4)")
     ap.add_argument("--assets", help="the directory of the published release assets (REL-5)")
     ap.add_argument("--gate-summary", help="the summary.txt of tools/kvm-host/gate.sh at this commit (REL-8)")
     ap.add_argument("--live", action="store_true", help="stop at every owner step, bench job, blocked row and failure")

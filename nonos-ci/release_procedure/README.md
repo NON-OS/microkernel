@@ -18,13 +18,15 @@ python3 nonos-ci/release_procedure.py --image <sealed nonos.img> --live --from f
 ## How it works
 
 The steps and the rows each serves are one table,
-[`plan.py:30`](plan.py#L30 "STEPS"): the tree at origin/main, the version
-(owner), S3, S4, S1, S2 (bench), the release table, the holes ledger
-(SEC-6), the fuzz triage (SEC-4), the advisories (REL-2), the seal drift
-(REL-9), the changelog (REL-3), the full gate and the soak (bench), the cut
-and the seal (owner), the floor approval and the sums of the image (REL-5),
-the bill of materials of the image (SC-3, from the artifact tree given with
-`--artifacts`), the recorded run (bench), the published assets (REL-5, read back with
+[`plan.py:30`](plan.py#L30 "STEPS"): the tree at origin/main, the
+version (owner), S3, S4, S1, S2 (bench), the release table, the holes
+ledger (SEC-6), the fuzz triage (SEC-4), the advisories (REL-2), the
+seal drift (REL-9), the changelog (REL-3), the full gate and the soak
+(bench), the cut and the seal (owner), the floor approval and the sums
+of the image (REL-5), the bill of materials of the image (SC-3, from the
+artifact tree given with `--artifacts`), the same tree rebuilt by a
+second machine (SC-4, its `nonos-build.json` given with `--rebuilt`),
+the recorded run (bench), the published assets (REL-5, read back with
 `--assets`), the bundle of the table (REL-4) and the publish (owner).
 
 Each step ends in one verdict ([`walk.py:33`](walk.py#L33 "verdict")):

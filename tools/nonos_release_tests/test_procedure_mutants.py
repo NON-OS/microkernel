@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Each rule of the SC-3 step (sbom_mutants.json), broken in a copy of
-checks_image.py, must fail test_procedure_sbom.py; the unmutated copy must
-pass, and a mutant that no longer applies exactly once fails too, so none
-rots into testing nothing."""
+"""Each rule of the SC-3 and SC-4 steps (procedure_mutants.json), broken in
+a copy of the procedure, must fail the suite the mutant names; the unmutated
+copy must pass each suite, and a mutant that no longer applies exactly once
+fails too, so none rots into testing nothing."""
 
 import json
 import shutil
@@ -29,16 +29,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-MUTANTS = json.loads((HERE / "sbom_mutants.json").read_text())
+MUTANTS = json.loads((HERE / "procedure_mutants.json").read_text())
 PROCEDURE = ROOT / "nonos-ci" / "release_procedure"
 COPY = tuple(f"nonos-ci/release_procedure/{p.name}" for p in sorted(PROCEDURE.glob("*.py"))) + (
     "tools/nonos_sbom/__init__.py", "tools/nonos_sbom/image.py", "tools/nonos_sbom/test_image.py",
-    "tools/nonos_release_tests/__init__.py", "tools/nonos_release_tests/test_procedure_sbom.py")
+    "tools/nonos_release_tests/__init__.py", "tools/nonos_release_tests/test_procedure_sbom.py",
+    "tools/nonos_release_tests/test_procedure_rebuilt.py")
 
 
-def suite(tree: Path) -> int:
+SUITES = sorted({m["suite"] for m in MUTANTS})
+
+
+def suite(tree: Path, name: str) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_release_tests.test_procedure_sbom"],
+        return subprocess.run([sys.executable, "-m", "unittest", name],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:
@@ -46,13 +50,14 @@ def suite(tree: Path) -> int:
 
 
 class Mutants(unittest.TestCase):
-    def test_each_mutant_applies_once_and_the_sbom_step_suite_kills_it(self):
+    def test_each_mutant_applies_once_and_its_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d)
             for rel in COPY:
                 (tree / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / rel, tree / rel)
-            self.assertEqual(suite(tree), 0, "the unmutated copy fails")
+            for name in SUITES:
+                self.assertEqual(suite(tree, name), 0, f"the unmutated copy fails {name}")
             stale, survivors = [], []
             for m in MUTANTS:
                 path = tree / m["file"]
@@ -61,7 +66,7 @@ class Mutants(unittest.TestCase):
                     stale.append(m["name"])
                     continue
                 path.write_text(text.replace(m["old"], m["new"]))
-                survivors += [m["name"]] if suite(tree) == 0 else []
+                survivors += [m["name"]] if suite(tree, m["suite"]) == 0 else []
                 path.write_text(text)
             self.assertEqual((stale, survivors), ([], []), "(no longer apply once, survive)")
 
