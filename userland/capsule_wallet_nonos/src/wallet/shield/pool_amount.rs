@@ -20,8 +20,6 @@
 use alloc::format;
 use alloc::string::String;
 
-pub const UNREAD: &str = "\u{2013}";
-
 /// `units` of `unit` base units each, for an asset of `decimals`, to at
 /// most `places` places. None when the product does not fit.
 pub fn shown(units: u64, unit: u128, decimals: u32, places: u32) -> Option<String> {

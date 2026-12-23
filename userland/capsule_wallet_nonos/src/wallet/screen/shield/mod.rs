@@ -49,7 +49,6 @@ mod network_rows;
 pub mod parts;
 pub mod paste;
 mod pick;
-mod pool_fields;
 pub mod pool_form;
 mod pool_home;
 pub mod pool_review;

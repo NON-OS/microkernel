@@ -68,6 +68,8 @@ On the Private side, on Ethereum mainnet, `Send` pays a `nox1` address from the 
 2. `Prove payment` makes the proof on this computer; the form shows how far it has come, and nothing is signed or sent while it runs.
 3. The review of the call shows the amount, the receiver, the account that sends and pays the fee, the pool contract, the gas limit, the most the fee and the whole call can cost, and how it leaves. It signs only while `Hold to sign and send` is held, as on the Ethereum side. `Cancel` drops the proved call.
 
+`Deposit` and `Withdraw`, from `Notes` or `Make private` on the Private home, use the same form. A deposit takes no receiver and says what the account holds in public; the form says the deposit itself is public. A withdrawal pays a `0x` account, this account when the field is left empty, and the form says to withdraw to a fresh account, never to the one that deposited. Each says what anyone can see of it and what stays hidden, and leads to the same review and the same hold.
+
 ## What the wallet does not do
 
 - No swap: it is hidden in this build because no liquidity pool is wired.

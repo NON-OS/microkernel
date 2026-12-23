@@ -30,6 +30,7 @@ pub mod notes;
 mod notes_rows;
 mod notice;
 mod notices;
+mod pool_words;
 mod proving;
 pub mod receive;
 mod receive_col;
