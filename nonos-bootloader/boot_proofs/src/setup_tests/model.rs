@@ -20,7 +20,7 @@
 use super::{defaults, laptop, model, Bytes};
 use crate::handoff::types::setup as rec;
 use crate::setup::facts::Facts;
-use crate::setup::machine::Machine;
+use crate::setup::machine::{Entry, Machine};
 use crate::setup::model::{mode_size, Change, Model};
 use crate::setup::review::review;
 use crate::setup::table::{line_of, Fact, Kind, DMA, SECTIONS, SLOTS};
@@ -107,7 +107,7 @@ fn a_resolution_not_offered_is_passed_over() {
 
 #[test]
 fn a_locked_line_and_a_fact_never_step() {
-    let mut m = model(laptop());
+    let mut m = model(Machine { entry: Entry::AirGapped, ..laptop() });
     assert!(!step(&mut m, DMA, true));
     for (s, section) in SECTIONS.iter().enumerate() {
         for (r, l) in section.lines.iter().enumerate() {
