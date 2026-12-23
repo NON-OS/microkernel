@@ -6113,7 +6113,7 @@ unset suite suite_out
 # What a make target lacks: each rule of tools/nonos-need, every mix of the
 # facts it reads, and the mutant of each rule fails its suite
 # (tools/nonos_need/mutants.json).
-if need_out="$( (cd tools && python3 -m unittest -q nonos_need.test_need \
+if need_out="$( (cd tools && python3 -m unittest -q nonos_need.test_need nonos_need.test_install \
     nonos_need.test_mutants) 2>&1)"; then
     note ok "make image, full, boot-full and gate name what this machine lacks before they start (nonos_need)"
 else

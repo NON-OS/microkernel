@@ -223,6 +223,7 @@ class Computer(Case):
             r.thread.join(60)
             self.assertIs(r.now.flake, flake)
             self.assertIn(line, r.now.lines)
+            self.assertEqual(r.now.install[0][0][:4], "curl", "the command that installs Nix on this machine")
             if flake is False:
                 self.assertEqual(r.now.said, "no flakes")
                 self.assertIn(FLAKE, " ".join(r.now.says("build")))

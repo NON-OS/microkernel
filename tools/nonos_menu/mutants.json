@@ -383,5 +383,12 @@
   "old": "if line == NIX:",
   "new": "if False:",
   "by": "test_hands"
+ },
+ {
+  "name": "nix-command-of-any-machine",
+  "file": "tools/nonos_menu/machine.py",
+  "old": "True, install_nix(f), devices",
+  "new": "True, ((), \"\"), devices",
+  "by": "test_machine"
  }
 ]
