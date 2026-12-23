@@ -1,0 +1,194 @@
+[
+ {
+  "name": "net-tcp-stall-open-wnd",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "snd_wnd == 0 && snd_una == snd_nxt && queued > 0",
+  "new": "snd_una == snd_nxt && queued > 0",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-stall-in-flight",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "snd_wnd == 0 && snd_una == snd_nxt && queued > 0",
+  "new": "snd_wnd == 0 && queued > 0",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-stall-nothing",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "snd_wnd == 0 && snd_una == snd_nxt && queued > 0",
+  "new": "snd_wnd == 0 && snd_una == snd_nxt",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-wait-first-floor",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "let first = rto_ms.clamp(1, PERSIST_MAX_MS);",
+  "new": "let first = rto_ms.min(PERSIST_MAX_MS);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-wait-first-cap",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "let first = rto_ms.clamp(1, PERSIST_MAX_MS);",
+  "new": "let first = rto_ms.max(1);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-wait-no-double",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "last => last.saturating_mul(2).min(PERSIST_MAX_MS),",
+  "new": "last => last.min(PERSIST_MAX_MS),",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-wait-uncapped",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "last => last.saturating_mul(2).min(PERSIST_MAX_MS),",
+  "new": "last => last.saturating_mul(2),",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-probe-una",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "snd_una.wrapping_sub(1)",
+  "new": "snd_una",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-worth-step-mss",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "let step = (mss as u32).min(u32::from(buffer) / 2).max(1);",
+  "new": "let step = (mss as u32).max(1);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-worth-step-buf",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "let step = (mss as u32).min(u32::from(buffer) / 2).max(1);",
+  "new": "let step = (u32::from(buffer) / 2).max(1);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-worth-step-short",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "now - advertised >= step",
+  "new": "now - advertised > step",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-worth-no-double",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": " && now >= advertised.saturating_mul(2)\n",
+  "new": "\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-worth-no-step",
+  "file": "userland/capsule_net_tcp/src/tcp/persist.rs",
+  "old": "now > advertised && now - advertised >= step &&",
+  "new": "now > advertised &&",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-opts-align",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "if !opts.is_multiple_of(4) || opts > 40 {",
+  "new": "if opts > 40 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-opts-long",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "if !opts.is_multiple_of(4) || opts > 40 {",
+  "new": "if !opts.is_multiple_of(4) || opts > 44 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-short",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "if out.len() < total {",
+  "new": "if out.len() < total - 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-offset",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "out[12] = ((hdr / 4) as u8) << 4;",
+  "new": "out[12] = (5u8) << 4;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-urgent",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "    out[18..20].copy_from_slice(&0u16.to_be_bytes());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-build-stale-sum",
+  "file": "userland/capsule_net_tcp/src/tcp/build.rs",
+  "old": "    out[CHECKSUM_OFFSET] = 0;\n    out[CHECKSUM_OFFSET + 1] = 0;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-sum-odd",
+  "file": "userland/capsule_net_tcp/src/tcp/checksum.rs",
+  "old": "        add(sum, u16::from_be_bytes([bytes[i], 0]));",
+  "new": "        add(sum, u16::from_be_bytes([0, bytes[i]]));",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-sum-no-proto",
+  "file": "userland/capsule_net_tcp/src/tcp/checksum.rs",
+  "old": "    add(&mut sum, u16::from(IPPROTO_TCP));\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-sum-no-len",
+  "file": "userland/capsule_net_tcp/src/tcp/checksum.rs",
+  "old": "    add(&mut sum, tcp_segment.len() as u16);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-sum-no-dst",
+  "file": "userland/capsule_net_tcp/src/tcp/checksum.rs",
+  "old": "    add_bytes(&mut sum, dst);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-sum-no-fold",
+  "file": "userland/capsule_net_tcp/src/tcp/checksum.rs",
+  "old": "    while sum >> 16 != 0 {",
+  "new": "    while false {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
