@@ -38,6 +38,10 @@ pub enum ObjectCall {
     Delete,
     Revoke,
     Identify,
+    /// mk_cap_grant: give another program powers this one holds.
+    CapGrant,
+    /// mk_cap_revoke: take powers back from a program.
+    CapRevoke,
 }
 
 /// What the refusal `errno` (negative, as the call returns it) of `call`
@@ -74,12 +78,23 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
         (Copy, -1) | (Mint, -1) => {
             "rights only narrow, a badge is set once, and only on an endpoint or notification"
         }
+        (Copy, -11) | (Mint, -11) | (Move, -11) | (Delete, -11) | (Revoke, -11) => {
+            "the kernel has counted all the capability changes it can make until it restarts"
+        }
         (Move, -1) => "the table it would move to does not take this kind",
         (Move, -12) | (Delete, -12) | (Revoke, -12) => {
             "the kernel has no memory to wake the threads this would release"
         }
         (Revoke, -5) | (Move, -5) | (Delete, -5) => {
             "the kernel found its capability records inconsistent and refused"
+        }
+        (CapGrant, -1) => {
+            "this program may give only powers it holds, with Admin, and only those the other \
+             program's manifest allows; or that program does not exist"
+        }
+        (CapRevoke, -1) => {
+            "this program may take powers back from itself, or with Admin from a program it \
+             started; some system services answer to init alone; or that program does not exist"
         }
         _ => refusal_words(errno),
     }
