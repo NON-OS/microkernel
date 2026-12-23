@@ -129,6 +129,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nvme_write"
+path = "fuzz_targets/nvme_write.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]

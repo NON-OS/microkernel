@@ -945,6 +945,10 @@
       "target": "nvme_read"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "nvme_write"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
