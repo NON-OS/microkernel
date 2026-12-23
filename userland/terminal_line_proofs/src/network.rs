@@ -22,6 +22,10 @@ pub mod git_ask;
 #[path = "../../capsule_terminal/src/git/transport/with_credential.rs"]
 pub mod with_credential;
 
+// What nslookup says when a name gets no address.
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/command/builtin/nox/nslookup_words.rs"]
+pub mod nslookup_words;
 // What ping says when it cannot ping.
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/command/builtin/ping/words.rs"]
@@ -31,6 +35,8 @@ pub mod ping_words;
 mod direct_gate_tests;
 #[cfg(test)]
 mod network_job_tests;
+#[cfg(test)]
+mod nslookup_words_tests;
 #[cfg(test)]
 mod offline_gate_tests;
 #[cfg(test)]
