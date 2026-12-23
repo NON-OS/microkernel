@@ -20,6 +20,8 @@
 
 use crate::arch::power::PowerOff;
 use crate::hardware::broker::acpi::critical_watch::Action;
+use crate::hardware::broker::acpi::leave::DESKTOP;
+use crate::hardware::broker::acpi::leave_rule::press_in_gap;
 use crate::hardware::broker::acpi::power_key::press;
 use crate::security::zerostate::terminate::terminate_with;
 use crate::syscall::microkernel::errnos::ERRNO_AGAIN;
@@ -34,6 +36,16 @@ pub(super) fn pressed() -> i64 {
     } else {
         ERRNO_AGAIN
     }
+}
+
+/// A press of a control-method button: the Power key to the desktop, or the
+/// power-off from init's loop where the image has none.
+pub(super) fn button() -> i64 {
+    if DESKTOP {
+        return pressed();
+    }
+    press_in_gap();
+    0
 }
 
 pub(super) fn act(action: Action, what: &[u8]) -> i64 {

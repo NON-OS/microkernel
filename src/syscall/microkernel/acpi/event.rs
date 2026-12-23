@@ -16,12 +16,13 @@
 
 //! `MkAcpiEvent(kind, value) -> 0`: the ACPI capsule reports a control-method
 //! button, the lid, its hottest thermal zone, or a battery running low or
-//! critical. A power button press goes to the desktop as the Power key. A
+//! critical. A power button press goes to the desktop as the Power key, or
+//! powers off in an image with no desktop. A
 //! critical zone or battery asks the desktop to shut down, then, if it
 //! stays critical, powers off through the same path as the admin shutdown.
 //! EAGAIN when the input ring would not take the key.
 
-use super::event_act::{act, pressed, say};
+use super::event_act::{act, button, say};
 use event_owner::{lock, taken};
 
 #[path = "event_owner.rs"]
@@ -39,7 +40,7 @@ pub fn sys_acpi_event(kind: u64, value: u64) -> i64 {
     let Some(event) = decode(kind, value) else { return ERRNO_INVAL };
     let now = crate::sys::clock::since_boot_ms();
     match event {
-        Event::PowerButton => pressed(),
+        Event::PowerButton => button(),
         Event::SleepButton => {
             say(b"[ACPI] sleep button pressed; NONOS does not sleep");
             // The shell says so on screen; a busy ring is asked again.

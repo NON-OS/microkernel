@@ -37,11 +37,14 @@ fn the_poll_stands_down_only_for_the_live_taker() {
 }
 
 /// F-107: before any capsule served the button a press is the desktop's
-/// Power key; after, the power-off it would have run.
+/// Power key; after, the power-off it would have run. An image with no
+/// desktop has nobody to ask, so every press is the power-off.
 #[test]
 fn a_press_before_any_capsule_is_the_desktops() {
-    assert_eq!(press_rule(false), Press::Desktop);
-    assert_eq!(press_rule(true), Press::PowerOff);
+    assert_eq!(press_rule(false, true), Press::Desktop);
+    assert_eq!(press_rule(true, true), Press::PowerOff);
+    assert_eq!(press_rule(false, false), Press::PowerOff);
+    assert_eq!(press_rule(true, false), Press::PowerOff);
 }
 
 #[path = "s5_choice_tests.rs"]

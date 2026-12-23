@@ -1,5 +1,13 @@
 [
  {
+  "name": "press-with-no-desktop-is-lost",
+  "file": "src/hardware/broker/acpi/button_owner.rs",
+  "old": "if served || !desktop {",
+  "new": "if served {",
+  "test": "button_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
   "name": "left-button-loses-its-enable",
   "file": "userland/nonos_aml/src/events/left_button.rs",
   "old": "if self.left == Left::Armed { PWRBTN } else { 0 }",
