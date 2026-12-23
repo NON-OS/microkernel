@@ -259,3 +259,10 @@ pass = ["line:[LOG] [ACPI] power battery=no"]
 id = "linux-xattr"
 steps = "userland/capsule_linux/test/xattr.steps"
 pass = ["regex:\\[LINUX\\] process [0-9]+ exited, status 41\\n", "regex:\\[LINUX\\] process [0-9]+ exited, status 42\\n"]
+
+[[row]]
+# Lock the screen and wake it: the Terminal keeps focus and takes keys after
+# the unlock.
+id = "lock-wake"
+steps = "userland/capsule_desktop_shell/test/lock-wake.steps"
+pass = ["line:[SHELL] lock screen up", "line:[SHELL] lock screen: unlocked", "line:[LOG] [SHELL] lock screen: unlocked"]
