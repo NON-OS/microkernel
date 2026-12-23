@@ -299,5 +299,26 @@
   "old": "if found and app.choice.loader",
   "new": "if not found and app.choice.loader",
   "by": "test_hands"
+ },
+ {
+  "name": "older-image-unasked",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "elif target == \"boot-image\" and not app.same_image():",
+  "new": "elif False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "start-noted-for-another",
+  "file": "tools/nonos_menu/loop.py",
+  "old": "status == 0 and app.same_image():",
+  "new": "status == 0:",
+  "by": "test_hands"
+ },
+ {
+  "name": "build-noted-for-a-later-choice",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "app.of or app.saved or app.choice",
+  "new": "app.saved or app.choice",
+  "by": "test_machine"
  }
 ]

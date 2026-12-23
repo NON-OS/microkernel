@@ -49,6 +49,7 @@ def act(app, terminal):
         app.say("")
         names = {word: m.label for m in app.cat.metas.values() for word in (m.handle, m.program, m.slug) if word}
         app.build, app.stage = Steps(names), "building"
+        app.of = app.saved or app.choice
         app.builder = Builder(commands[0], app.root, app.build, terminal.wake)
         return
     terminal.stop()
@@ -58,8 +59,8 @@ def act(app, terminal):
         terminal.start()
     if target:
         app.results[target] = status
-    if target == "boot-image" and status == 0:
-        record.note(app.root, record.key(app.choice, app.cat), "started")
+    if target == "boot-image" and status == 0 and app.same_image():
+        record.note(app.root, record.key(app.choice, app.cat), "opened")
     app.say("" if status == 0 else f"It ended with exit status {status}.", bad=status != 0)
     app.look()
 

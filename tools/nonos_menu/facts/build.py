@@ -96,7 +96,7 @@ def result(app):
     if proof.get("kernel_sha256"):
         text += [("The kernel in it, SHA-256", "dim"), (proof["kernel_sha256"], "soft")]
     text += [("Built from", "dim"), ("This choice" if app.same_image() else "Another choice than the one on the screen", "soft"),
-             ("Started", "dim"), (app.tested() or "Never started here", "soft")]
+             ("Tested", "dim"), (app.tested() or "Never opened from this menu", "soft")]
     stick = size(os.path.join(app.root, STICK))
     if stick:
         text += [("The file for a USB stick", "dim"), (f"{STICK}, {stick / 1e6:.1f} MB", "soft")]

@@ -309,6 +309,31 @@ class Asked(Case):
             keys(a, "/dev/sdz", "enter")
         self.assertEqual(a.action[0][0], ["make", "nonos-mk-own-usb-img"])
 
+    def test_an_image_of_another_choice_is_not_started_unasked(self):
+        a = self.app()
+        with mock.patch.object(type(a), "same_image", lambda _: False):
+            runs.run(a, "boot-image")
+            self.assertIsNone(a.action)
+            self.assertIn("another choice", a.asking.text)
+            keys(a, "s")
+            self.assertEqual(a.action[1], "boot-image")
+            a.action = None
+            runs.run(a, "boot-image")
+            keys(a, "b")
+            self.assertEqual(a.action[1], "image")
+        a.action = None
+        with mock.patch.object(type(a), "same_image", lambda _: True):
+            runs.run(a, "boot-image")
+            self.assertEqual((a.asking, a.action[1]), (None, "boot-image"))
+
+    def test_a_start_is_noted_for_the_choice_the_image_is_of(self):
+        a = self.app()
+        for same, status, said in ((False, 0, ""), (True, 1, ""), (True, 0, "Opened in a window on")):
+            a.root, a.action = self.dir, ([["make", "boot-image"]], "boot-image")
+            with mock.patch.object(type(a), "same_image", lambda _, same=same: same), mock.patch.object(loop, "on_terminal", lambda *_, s=status: s):
+                loop.act(a, mock.Mock())
+            self.assertTrue(record.says(self.dir, record.key(a.choice, a.cat)).startswith(said) and (said or not a.tested()), (same, status))
+
     def test_the_loader_nobody_signs_is_no_choice_that_works(self):
         a = self.app()
         for g in GOALS:
