@@ -1019,6 +1019,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "reply_world"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "space_claims"
     },
     {

@@ -157,6 +157,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "reply_world"
+path = "fuzz_targets/reply_world.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]
