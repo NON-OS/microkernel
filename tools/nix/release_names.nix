@@ -30,6 +30,18 @@ let
   # development wallet must.
   walletNames = [ "Local dev chain" ];
   walletCarriers = [ "wallet-nonos" ];
+  # The older Shield pool on Sepolia (nonos_nox_config SEPOLIA_SHIELD) and its
+  # landers: no release capsule carries them, the development ones must.
+  olderPool = [ "0xaEe51E82965Ec1DeD870F3f4c248Ad4AdDc3e1cb" ];
+  olderPoolCarriers = [ "shield" "wallet-nonos" ];
+  landers = [
+    "mforujillfk4w5h2zqgxdzendn3qb2zes4r2h57ownojshhmtcdzgdyd.onion"
+    "lfpw5uoslfiqmwsc7o2d2qts3grmfnixrhae3hkgkv6x4dlxpvafp4yd.onion"
+    "7ywwruseitmycfjwh2upbecetm6edej7pkxpp4xtzmtioes4ubs63kad.onion"
+    "g7uyxmffgim7sneprrkdp4ecshupvd3kuaadho6f7e2gcd3gazimriyd.onion"
+    "ewjq3ue43pclh6qyx3triup7org64nykbjgy7tmderlzzx27kstfdiqd.onion"
+  ];
+  landerCarriers = [ "shield" ];
   # The throwaway chain of the std proof (tools/std-tls), which the
   # development spawn_proof alone compiles in (its std-tls-chain feature): the
   # the name of the leaf, the root name, and the public key of the root, the 65 bytes of
@@ -71,11 +83,11 @@ let
       ${f.test} || { echo "development ${slug} lacks ${f.what}: the search finds nothing" >&2; exit 1; }
     '') (map (name: { test = holds name "${capsules.bySlugDev.${slug}}/*"; what = name; }) (names ++ twinNames)
       ++ [ { test = holdsPin "${capsules.bySlugDev.${slug}}/*"; what = "the root's pin"; } ]);
-  presentWallet =
-    slug:
+  presentNames =
+    wanted: slug:
     lib.concatMapStrings (name: ''
       ${holds name "${capsules.bySlugDev.${slug}}/*"} || { echo "development ${slug} lacks ${name}: the search finds nothing" >&2; exit 1; }
-    '') walletNames;
+    '') wanted;
   presentStd =
     slug:
     lib.concatMapStrings (f: ''
@@ -89,7 +101,10 @@ pkgs.runCommand "release-names" { } ''
   ${lib.concatMapStrings (n: absent (holds n) n twins) twinNames}
   ${lib.concatMapStrings present carriers}
   ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) walletNames}
-  ${lib.concatMapStrings presentWallet walletCarriers}
+  ${lib.concatMapStrings (presentNames walletNames) walletCarriers}
+  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) (olderPool ++ landers)}
+  ${lib.concatMapStrings (presentNames olderPool) olderPoolCarriers}
+  ${lib.concatMapStrings (presentNames landers) landerCarriers}
   ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) stdNames}
   ${absent holdsStdKey "the std throwaway root's key" capsules.catalogue}
   ${lib.concatMapStrings presentStd stdTwins}
