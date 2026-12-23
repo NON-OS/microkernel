@@ -57,10 +57,17 @@ The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
   16-byte run on the disk the volume wrote, and the disk will not mount
   under another key.
 
+- `a_write_refused_for_room_changes_nothing_and_a_removal_makes_it`
+  ([`src/cut/room_tests.rs`](src/cut/room_tests.rs#L69 "refused")): files
+  fill the volume until a write is refused even after a reclaim. Recorded:
+  the refused write again, which changes neither the tree nor the files, then
+  a removal, a reclaim and the write once more. Each of the 42 cuts mounts a
+  tree those calls passed through and then takes a new file.
 Four orderings were broken by hand in the kernel source to check the judge.
 Each made cuts fail, and each was put back: no flush in a cryptoblock write,
 the node before the commit in a file close, no commit before a create links
-its node, and data blocks sent before the index without the held run.
+its node, and data blocks sent before the index without the held run. The
+node before the commit also fails 6 cuts of the full volume.
 
 ## Limits
 

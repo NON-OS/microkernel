@@ -21,11 +21,14 @@
 pub mod judge;
 pub mod plan;
 pub mod run;
+pub mod scene;
 pub mod tree;
 pub mod volume;
 
 #[cfg(test)]
 mod at_rest;
+#[cfg(test)]
+mod room_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
