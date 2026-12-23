@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An Abort sent for an I/O command whose own wait ran out, and whether the
+//! controller aborted it.
+
 use super::types::AdminQueue;
 use crate::admin::Submission;
 use crate::error::NvmeResult;
