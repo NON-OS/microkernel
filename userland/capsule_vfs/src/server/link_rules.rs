@@ -16,13 +16,15 @@
 
 //! What a link at the last component of a request meets: followed by the
 //! ops that name a file or directory, refused to those asked not to follow
-//! and to an exclusive create, left to the ops that act on the link itself.
+//! and to an exclusive create, left to the ops that act on the link itself
+//! for a caller that may use it, or look at it.
 
 use crate::protocol::{
     EEXIST, ELOOP, OP_CHMOD, OP_COPY, OP_DIRSTAT, OP_LIST, OP_MKDIR, OP_OPEN, OP_READLINK,
     OP_RENAME, OP_RMDIR, OP_SETTIMES, OP_STAT, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, O_CREATE,
     O_EXCL, REQ_NOFOLLOW,
 };
+use crate::store::{OneRoot, Store};
 
 /// Whether `op` acts on what a link at its last component names: the ops
 /// that name a file or directory, unless the request asks not to follow.
@@ -49,4 +51,29 @@ pub fn excl(rest: &[u8]) -> bool {
     let at = rest.first().map(|&len| 1 + usize::from(len));
     let word = at.and_then(|at| rest.get(at..at + 4)).and_then(|b| b.try_into().ok());
     word.is_some_and(|w| u32::from_le_bytes(w) & (O_CREATE | O_EXCL) == O_CREATE | O_EXCL)
+}
+
+/// Whether the link `op` acts on at `to`, or one below it, is refused to
+/// `caller` under the one root `root`: a link is moved, replaced or read
+/// only by a caller that may use it, so none is set down where another
+/// root follows it, and looked at unfollowed by one that may use it or
+/// holds its stamp. A removal names nothing, so it is held to no maker.
+pub fn refused_use(store: &Store, op: u16, to: &str, caller: u32, root: &OneRoot<'_>) -> bool {
+    let at = store.link_at(to);
+    match op {
+        OP_RENAME => {
+            store.foreign_links(to, |stamp, maker| root.get().may_use(stamp, maker, caller))
+        }
+        OP_READLINK => {
+            at.is_some_and(|(_, maker, stamp)| !root.get().may_use(stamp, maker, caller))
+        }
+        OP_STAT => at.is_some_and(|(_, maker, stamp)| !root.get().may_look(stamp, maker, caller)),
+        _ => false,
+    }
+}
+
+/// Whether `op` meets a link at or below a path it names, not only on its
+/// way: a removal, a rename and a copy act on what lies below.
+pub fn meets_below(op: u16) -> bool {
+    matches!(op, OP_UNLINK | OP_RMDIR | OP_RENAME | OP_COPY)
 }

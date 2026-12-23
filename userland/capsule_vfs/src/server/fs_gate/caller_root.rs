@@ -32,6 +32,14 @@ pub use kernel::kernel_root;
 
 pub use crate::store::{CallerRoot, OneRoot};
 
+/// What the rooted gate reads of a request beside its bytes: the one root
+/// of the request, and whether its walk met a link (link_walk.rs).
+#[derive(Clone, Copy)]
+pub struct Met<'r, 'a> {
+    pub root: &'r OneRoot<'a>,
+    pub met: bool,
+}
+
 /// The kernel gave no answer for a pid: no live process, a failed ask, or
 /// a root that is not text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,12 +69,15 @@ pub fn caller_root(
 /// Whether a request `op` with `payload` from `sender` stays inside the
 /// root of its caller, `root` the one answer of the request (rooted.rs).
 /// Only an unrooted caller makes or reads a link, by every sender, until
-/// the rooted rule of the store and the walk stands; for any other op
-/// sender 0 is held to no root here.
+/// the rooted rule of the store and the walk stands. Sender 0 is held to
+/// the root of the pid it names only for a request that `met` a link (the
+/// place page): `within` for a rooted pid, refused for one the kernel
+/// cannot answer; pid 0 itself is held by the walk, which lets it remove
+/// a link and use none.
 pub fn held_by<'r>(
     op: u16,
     payload: &[u8],
-    sender: u32,
+    (sender, met): (u32, bool),
     normalize: impl Fn(&str) -> Option<String>,
     root: impl FnOnce() -> &'r CallerRoot,
 ) -> bool {
@@ -78,13 +89,14 @@ pub fn held_by<'r>(
             CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown => false,
         };
     }
-    if sender == 0 {
+    if sender == 0 && !met {
         return true;
     }
     match root() {
         CallerRoot::Unrooted => true,
         CallerRoot::Rooted(root) => within(op, payload.get(4..).unwrap_or(&[]), root, normalize),
-        CallerRoot::Kernel | CallerRoot::Unknown => false,
+        CallerRoot::Kernel => sender == 0,
+        CallerRoot::Unknown => false,
     }
 }
 

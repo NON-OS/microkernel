@@ -56,8 +56,8 @@ fn send(op: u16, answers: [Answer; 2]) -> (i32, usize, Store) {
         caller_root(&payload, P, |_| queue.borrow_mut().remove(0))
     };
     let one = OneRoot::new(&ask);
-    let gate = |r: &Request<'_>| {
-        let held = held_by(r.op, r.payload, P, crate::normalize, || one.get());
+    let gate = |r: &Request<'_>, met| {
+        let held = held_by(r.op, r.payload, (P, met), crate::normalize, || one.get());
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
     let rx = match admit(&s, &req, gate, || Ok(P), &one) {

@@ -42,7 +42,7 @@ fn run(
     let asked = RefCell::new(Vec::new());
     let payload = [&PID.to_le_bytes()[..], &pair(path), &[0, 0, 0, 0][..]].concat();
     let req = Request { op: OP_OPEN, flags: 0, request_id: 1, payload: &payload };
-    let gates = |r: &Request<'_>| {
+    let gates = |r: &Request<'_>, _met: bool| {
         asked.borrow_mut().push((r.op, r.payload.to_vec()));
         let len = usize::from(r.payload[4]);
         let named = r.op == op && &r.payload[5..5 + len] == refuse.as_bytes();

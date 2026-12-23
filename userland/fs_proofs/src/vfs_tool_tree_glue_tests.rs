@@ -110,7 +110,7 @@ fn dispatch_asks_the_tool_gate_before_any_handler() {
     crate::tests::vfs_gate_tests::asked_before_any_handler("tool_refusal(req,");
     let refusal = &GATE[GATE.find("pub fn tool_refusal(").expect("tool_refusal moved")..];
     assert!(
-        refusal.contains("root_ask::tool_held(req, sender_pid, root)")
+        refusal.contains("root_ask::tool_held(req, sender_pid, at.root)")
             && refusal.contains("ENOENT")
     );
     let held = &ASK[ASK.find("pub(super) fn tool_held(").expect("tool_held moved")..];
