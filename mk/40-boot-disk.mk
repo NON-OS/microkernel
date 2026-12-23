@@ -130,12 +130,13 @@ NONOS_STORE_DEMO_ENTRIES += \
 		--entry /usr/lib/python3.14/site-packages/pip.pth=target/upstream-cpython/lib/python3.14/site-packages/pip.pth \
 		--entry /usr/pip.conf=target/upstream-cpython/pip.conf
 
-# The test suite of CPython, one zip, and nonos_regrtest.py, which unpacks it under
-# /tmp and runs it a module at a time (userland/nonos_cpython). Some 10 MiB
-# the desktop has no use for: the seal packs it only when nonos.toml [store]
-# asks for cpython_tests, and the QEMU disk only with NONOS_CPYTHON_TESTS=1.
+# nonos_regrtest.py, which unpacks the test suite of CPython under /tmp and
+# runs it a module at a time (userland/nonos_cpython). The zip of the suite
+# rides the packages drive (tools/nonos_dev_drive.py): some 8 MB more would
+# put a development store past its cap. The seal packs these only when
+# nonos.toml [store] asks for cpython_tests, and the QEMU disk only with
+# NONOS_CPYTHON_TESTS=1.
 NONOS_STORE_CPYTHON_TEST_ENTRIES := \
-		--entry /usr/lib/python314-tests.zip=target/upstream-cpython/lib/python314-tests.zip \
 		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython/lib/nonos_regrtest.py \
 		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython/lib/nonos-regrtest.pth
 
