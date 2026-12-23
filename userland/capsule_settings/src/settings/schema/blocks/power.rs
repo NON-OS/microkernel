@@ -27,6 +27,7 @@ pub const POWER: Block = Block {
         Row::Live("Battery", Live::Battery),
         Row::Live("Power profile", Live::PowerProfile),
         Row::Live("Sleep", Live::Sleep),
+        Row::Live("Airplane mode", Live::Airplane),
         Row::Live("Closing the lid", Live::Lid),
     ],
 };

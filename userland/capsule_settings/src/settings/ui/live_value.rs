@@ -60,6 +60,7 @@ pub fn resolve(state: &State, live: Live) -> (ValBuf, Tone) {
         }
         Live::PowerProfile => text(&mut b, power::PROFILE),
         Live::Sleep => text(&mut b, power::SLEEP),
+        Live::Airplane => text(&mut b, power::AIRPLANE),
         Live::Lid => text(&mut b, power::LID),
         Live::AudioOutput => {
             let (words, tone, _) = audio_output::said(state.audio_output);

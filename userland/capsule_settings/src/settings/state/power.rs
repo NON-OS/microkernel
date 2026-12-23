@@ -73,6 +73,11 @@ pub fn battery_said(b: Battery) -> (Option<u8>, &'static str, Tone) {
 pub const PROFILE: &str = "None: the CPU runs at the speed firmware sets";
 /// NØNOS enters no sleep state; the sleep key and button say so too.
 pub const SLEEP: &str = "N\u{d8}NOS does not sleep; it stays on";
+/// There is no airplane mode: no one switch turns every radio off. Wi-Fi
+/// has its own switch on the Wi-Fi page (it leaves the network and stops
+/// scanning and joining); Bluetooth has none, and keeps its passive scan
+/// and its bonded devices.
+pub const AIRPLANE: &str = "None: Wi-Fi has its own switch; Bluetooth has none";
 /// Closing the lid darkens the screen (and locks it, when chosen in
 /// Security); the machine runs on.
 pub const LID: &str = "Darkens the screen; the machine stays on";

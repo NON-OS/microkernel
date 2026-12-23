@@ -22,7 +22,7 @@ use crate::settings::schema::blocks_for;
 use crate::settings::schema::rows::{Live, Row, Tone};
 use crate::settings::section::Section;
 use crate::settings::state::power::{
-    battery, battery_said, Battery, LID, PROFILE, SLEEP, STATUS_NO_BATTERY,
+    battery, battery_said, Battery, AIRPLANE, LID, PROFILE, SLEEP, STATUS_NO_BATTERY,
 };
 
 const PRESENT: i64 = 1 << 8;
@@ -54,14 +54,15 @@ fn the_page_says_what_nonos_does_not_do() {
     assert_eq!(PROFILE, "None: the CPU runs at the speed firmware sets");
     assert_eq!(SLEEP, "N\u{d8}NOS does not sleep; it stays on");
     assert_eq!(LID, "Darkens the screen; the machine stays on");
-    for words in [PROFILE, SLEEP, LID, battery_said(Battery::Unreadable).1] {
+    assert_eq!(AIRPLANE, "None: Wi-Fi has its own switch; Bluetooth has none");
+    for words in [PROFILE, SLEEP, AIRPLANE, LID, battery_said(Battery::Unreadable).1] {
         assert!(words.len() <= 72, "cut in a row: {words}");
         assert!(!words.contains("yet") && !words.contains("later"), "{words}");
     }
 }
 
 #[test]
-fn the_general_page_shows_the_power_card_and_its_four_rows() {
+fn the_general_page_shows_the_power_card_and_its_five_rows() {
     let card = blocks_for(Section::General).iter().find(|b| b.title == "Power");
     let rows: Vec<Live> = card
         .expect("a Power card on General")
@@ -72,7 +73,10 @@ fn the_general_page_shows_the_power_card_and_its_four_rows() {
             _ => None,
         })
         .collect();
-    assert!(matches!(rows[..], [Live::Battery, Live::PowerProfile, Live::Sleep, Live::Lid]));
+    assert!(matches!(
+        rows[..],
+        [Live::Battery, Live::PowerProfile, Live::Sleep, Live::Airplane, Live::Lid]
+    ));
 }
 
 #[test]
@@ -85,4 +89,7 @@ fn opening_general_reads_the_battery_and_says_it_on_serial() {
     let say = include_str!("../../../capsule_settings/src/settings/state/power_say.rs");
     assert!(say.contains("Line::new(b\"SETTINGS\").text(b\"Power: battery \")"));
     assert!(say.contains("battery_said(b)"), "the card's own words");
+    assert!(
+        say.contains("text(b\"Power: airplane mode \")") && say.contains("AIRPLANE.as_bytes()")
+    );
 }

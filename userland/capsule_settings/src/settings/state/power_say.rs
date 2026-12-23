@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Power card's battery row on serial each time the General page
-//! opens, `[SETTINGS] Power: battery No battery` for one, so a boot check
-//! reads what the card tells the person.
+//! The Power card's battery and airplane rows on serial each time the
+//! General page opens, `[SETTINGS] Power: battery No battery` for one, so a
+//! boot check reads what the card tells the person.
 
-use super::power::{battery_said, Battery};
+use super::power::{battery_said, Battery, AIRPLANE};
 use nonos_app_skeleton::log_line::{say as log, Line};
 
 pub fn say(b: Battery) {
@@ -29,4 +29,6 @@ pub fn say(b: Battery) {
         None => line,
     };
     let _ = log(&line.text(words.as_bytes()));
+    let line = Line::new(b"SETTINGS").text(b"Power: airplane mode ");
+    let _ = log(&line.text(AIRPLANE.as_bytes()));
 }

@@ -40,6 +40,7 @@ pub enum Live {
     Battery,
     PowerProfile,
     Sleep,
+    Airplane,
     Lid,
 }
 
