@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The tests of the EDID readers, one module per block kind and feature.
+
 mod base_tests;
 mod cta_tests;
 mod displayid_tests;

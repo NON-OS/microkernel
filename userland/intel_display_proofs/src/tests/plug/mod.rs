@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The tests of monitors plugged and pulled, with the rig they share.
+
 mod back_tests;
 mod line_tests;
 mod midset_tests;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The tests of the display driver, one module per path and feature.
+
 mod aux_ch_fail_tests;
 mod aux_ch_tests;
 mod aux_sink;
