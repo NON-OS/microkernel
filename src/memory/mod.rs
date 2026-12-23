@@ -68,8 +68,4 @@ pub use iommu::{DeviceAddress, DomainId, IommuDomain, IommuError, IommuProtectio
 pub use layout as nonos_layout;
 #[cfg(target_arch = "x86_64")]
 pub use paging as nonos_paging;
-pub use unified::{
-    flush_tlb_all, flush_tlb_range, handle_unified_page_fault, init_all_memory_subsystems,
-    init_unified_vm, is_address_mapped, map_memory, phys_to_virt, translate_virtual, unmap_memory,
-    virt_to_phys, MemoryProtection, MemoryType,
-};
+pub use unified::{init_all_memory_subsystems, init_unified_vm, phys_to_virt, virt_to_phys};

@@ -72,7 +72,7 @@ pub use span_reprotect_in_asid::reprotect_span_in_asid;
 pub use stats::{get_memory_usage, get_paging_stats};
 pub use tables_asid::lookup_asid_for_tables;
 pub use tlb_ops::{
-    disable_write_protection, enable_write_protection, flush_tlb, get_current_cr3,
-    invalidate_all_pages, invalidate_page, set_cr3,
+    disable_write_protection, enable_write_protection, flush_tlb, get_current_cr3, invalidate_page,
+    set_cr3,
 };
 pub use with_page_in_asid::with_page_in_asid;

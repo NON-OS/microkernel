@@ -36,11 +36,6 @@ pub fn invalidate_page(va: VirtAddr) {
     PAGING_STATS.record_tlb_flush();
 }
 
-pub fn invalidate_all_pages() {
-    tlb::invalidate_all();
-    PAGING_STATS.record_tlb_flush();
-}
-
 pub fn get_current_cr3() -> PhysAddr {
     tlb::get_cr3()
 }
