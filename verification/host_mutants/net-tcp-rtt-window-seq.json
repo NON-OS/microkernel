@@ -1,0 +1,178 @@
+[
+ {
+  "name": "net-tcp-rtt-first-var",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "self.rttvar = r_ms / 2;",
+  "new": "self.rttvar = r_ms;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-var-weight",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "self.rttvar = (self.rttvar * 3 + delta) / 4;",
+  "new": "self.rttvar = (self.rttvar + delta) / 2;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-srtt-weight",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "self.srtt = (self.srtt * 7 + r_ms) / 8;",
+  "new": "self.srtt = (self.srtt * 3 + r_ms) / 4;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-k",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "(4 * self.rttvar).max(1)",
+  "new": "(2 * self.rttvar).max(1)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-no-min",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "candidate.clamp(RTO_MIN_MS, RTO_MAX_MS)",
+  "new": "candidate.min(RTO_MAX_MS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-no-max",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "candidate.clamp(RTO_MIN_MS, RTO_MAX_MS)",
+  "new": "candidate.max(RTO_MIN_MS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-backoff-cap",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "self.rto.saturating_mul(2).min(RTO_MAX_MS)",
+  "new": "self.rto.saturating_mul(2)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rtt-backoff-none",
+  "file": "userland/capsule_net_tcp/src/tcp/rtt.rs",
+  "old": "self.rto.saturating_mul(2).min(RTO_MAX_MS)",
+  "new": "self.rto.min(RTO_MAX_MS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-newer-seq",
+  "file": "userland/capsule_net_tcp/src/tcp/window.rs",
+  "old": "seq::lt(snd_wl1, seg_seq) ||",
+  "new": "seq::leq(snd_wl1, seg_seq) ||",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-same-seq-any-ack",
+  "file": "userland/capsule_net_tcp/src/tcp/window.rs",
+  "old": "(snd_wl1 == seg_seq && seq::leq(snd_wl2, seg_ack))",
+  "new": "(snd_wl1 == seg_seq)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-same-seq-newer-ack",
+  "file": "userland/capsule_net_tcp/src/tcp/window.rs",
+  "old": "seq::leq(snd_wl2, seg_ack))",
+  "new": "seq::lt(snd_wl2, seg_ack))",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-min",
+  "file": "userland/capsule_net_tcp/src/tcp/window.rs",
+  "old": "let allowed = snd_wnd.min(cwnd);",
+  "new": "let allowed = snd_wnd;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-min-cwnd",
+  "file": "userland/capsule_net_tcp/src/tcp/window.rs",
+  "old": "let allowed = snd_wnd.min(cwnd);",
+  "new": "let allowed = cwnd;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-seq-lt-eq",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "    (a.wrapping_sub(b) as i32) < 0\n",
+  "new": "    (a.wrapping_sub(b) as i32) <= 0\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-seq-leq-eq",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "    (a.wrapping_sub(b) as i32) <= 0\n",
+  "new": "    (a.wrapping_sub(b) as i32) < 0\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-seq-unwrapped",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "    (a.wrapping_sub(b) as i32) < 0\n",
+  "new": "    a < b\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-between-hi",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "leq(lo, x) && lt(x, hi)",
+  "new": "leq(lo, x) && leq(x, hi)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-between-lo",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "leq(lo, x) && lt(x, hi)",
+  "new": "lt(lo, x) && lt(x, hi)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-acc-zero-zero",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "            seg_seq == rcv_nxt\n",
+  "new": "            true\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-acc-data-zero-wnd",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "    } else if wnd == 0 {\n        false",
+  "new": "    } else if wnd == 0 {\n        seg_seq == rcv_nxt",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-acc-tail",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "            || between(seg_seq.wrapping_add(seg_len).wrapping_sub(1), rcv_nxt, end)",
+  "new": "            || between(seg_seq.wrapping_add(seg_len), rcv_nxt, end)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-acc-no-tail",
+  "file": "userland/capsule_net_tcp/src/tcp/seq.rs",
+  "old": "        between(seg_seq, rcv_nxt, end)\n            || between(seg_seq.wrapping_add(seg_len).wrapping_sub(1), rcv_nxt, end)",
+  "new": "        between(seg_seq, rcv_nxt, end)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
