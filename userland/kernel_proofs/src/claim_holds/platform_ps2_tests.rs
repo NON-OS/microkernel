@@ -20,7 +20,8 @@
 use super::hold_platform::*;
 use super::hold_rule::Hold;
 use crate::hardware::platform_ps2::{
-    is_platform_ps2_keyboard, CLASS_INPUT, PNP as INV_PNP, PNP_PS2_KBD,
+    is_platform_ps2_keyboard, is_platform_ps2_pointer, CLASS_INPUT, PNP as INV_PNP, PNP_PS2_AUX,
+    PNP_PS2_KBD,
 };
 
 const PLATFORM: &str = include_str!("../../../../src/hardware/broker/platform.rs");
@@ -46,4 +47,14 @@ fn neither_the_pointer_nor_another_record_is_the_keyboard() {
     assert!(!is_platform_ps2_keyboard(1, INPUT, PNP, PS2_KBD), "a PCI record");
     assert!(!is_platform_ps2_keyboard(BUS_ACPI, SERIAL, PNP, PS2_KBD), "another class");
     assert!(!is_platform_ps2_keyboard(BUS_ACPI, INPUT, 0x8086, PS2_KBD), "another vendor");
+}
+
+#[test]
+fn the_pointer_the_census_counts_is_the_aux_record_the_broker_holds() {
+    assert_eq!(PNP_PS2_AUX, PS2_AUX, "the broker id");
+    let held = hold_for_platform(BUS_ACPI, INPUT, 0, PNP, PS2_AUX);
+    assert_eq!(held, Some(Hold::ForService(PS2_SERVICE)), "held for driver.ps2_kbd0");
+    assert!(is_platform_ps2_pointer(BUS_ACPI, INPUT, PNP, PS2_AUX));
+    assert!(!is_platform_ps2_pointer(BUS_ACPI, INPUT, PNP, PS2_KBD), "the keyboard is no pointer");
+    assert!(PLATFORM.contains("pub(super) const PNP_DEVICE_PS2_AUX: u16 = 0x0304;"));
 }

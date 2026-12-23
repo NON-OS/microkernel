@@ -56,6 +56,7 @@ pub use intel_ethernet_ids::{
     E1000E_DEVICE_IDS, E1000_DEVICE_IDS, IGB_DEVICE_IDS, IGC_DEVICE_IDS, IXGBE_DEVICE_IDS,
 };
 pub use missing::missing_path;
+pub(crate) use platform_ps2::is_platform_ps2_pointer;
 pub use present::{count, present};
 pub use realtek_ids::RTL8852BE_DEVICE_IDS;
 pub use realtek_ids::{
