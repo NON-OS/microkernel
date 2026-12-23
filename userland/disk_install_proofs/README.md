@@ -23,7 +23,7 @@ Host proofs for the confirm screen of the disk installer, [`capsule_install`](..
 
 ## Limits
 
-- The handler compares the typed word with the word of the selected disk. With no disk selected that word is empty, so the handler alone would take an empty word. That state is not reached: Confirm opens only on Enter over a disk with a device, or on X over a NONOS disk with one ([`router.rs:61`](../capsule_install/src/install/event/router.rs#L61 "selected_disk"), [`:67`](../capsule_install/src/install/event/router.rs#L67 "offers_removal")), and the list is looked at again only on the Disks screen ([`survey.rs:48`](../capsule_install/src/install/survey.rs#L48 "Screen::Disks")). This crate does not mount those two files.
+- The handler compares the typed word with the word of the selected disk. With no disk selected that word is empty, so the handler alone would take an empty word. That state is not reached: Confirm opens only on Enter over a disk with a device, or on X over a NONOS disk with one ([`router.rs:61`](../capsule_install/src/install/event/router.rs#L61 "selected_disk"), [`:67`](../capsule_install/src/install/event/router.rs#L67 "offers_removal")), and the list is looked at again only on the Disks screen ([`survey.rs:53`](../capsule_install/src/install/survey.rs#L53 "Screen::Disks")). This crate does not mount those two files.
 - The word rule of a disk is held in `blk_client_proofs`, not here; a disk here is its word.
 - `ready` of the stand-in repeats the rule of the installer state ([`state.rs:100`](src/state.rs#L100 "ready")): a removal the table allows, or a plan made. Whether the table allows a removal is held in `nonos_disk` tests.
 - What a started write does to the disk is held in `nonos_disk` tests.

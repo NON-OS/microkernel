@@ -18,8 +18,6 @@ extern crate alloc;
 extern crate self as nonos_brand;
 #[path = "../../capsule_install/brand/src/faces.rs"]
 mod faces;
-#[path = "../../capsule_install/brand/src/labels.rs"]
-mod labels;
 #[path = "../../capsule_install/brand/src/logo.rs"]
 mod logo;
 #[path = "../../capsule_install/brand/src/palette.rs"]
@@ -28,14 +26,11 @@ pub mod palette;
 mod pixels;
 #[path = "../../capsule_install/brand/src/release.rs"]
 mod release;
-#[path = "../../capsule_install/brand/src/scale.rs"]
-pub mod scale;
 #[path = "../../capsule_install/brand/src/screen/mod.rs"]
 pub mod screen;
 #[path = "../../capsule_install/brand/src/type_set.rs"]
 mod type_set;
 pub use faces::Face;
-pub use labels::{label, label_w, marker};
 pub use logo::{logo, logo_w};
 pub use release::release;
 pub use screen::layout as wizard_layout;
@@ -89,8 +84,6 @@ pub mod setup_mapped;
 #[cfg(test)]
 mod setup_mapped_tests;
 
-pub mod installer;
-
 #[cfg(test)]
 mod displays;
 #[cfg(test)]
@@ -98,15 +91,7 @@ mod glyph_edge_tests;
 #[cfg(test)]
 mod hidpi_tests;
 #[cfg(test)]
-mod installer_cut_tests;
-#[cfg(test)]
-mod installer_fit_tests;
-#[cfg(test)]
-mod installer_layout_tests;
-#[cfg(test)]
 mod installer_rescan_tests;
-#[cfg(test)]
-mod installer_wrap_tests;
 #[cfg(test)]
 mod keyboard_live_tests;
 #[cfg(test)]

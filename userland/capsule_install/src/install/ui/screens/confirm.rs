@@ -14,53 +14,43 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The last stop before the erase: the disk named again with what is on it,
-//! everything the install erases and writes with its size, and the word to
+//! The last stop before the erase: the disk named again with what is on it
+//! and what becomes of that, everything the install writes, and the word to
 //! type. Enter does nothing until the word matches, and nothing at all for
-//! a disk that cannot take NONOS. On a disk an update could keep, the top
-//! card offers updating or erasing instead (`confirm_choice.rs`).
+//! a disk that cannot take NØNOS. On a disk an update could keep, two rows
+//! choose between updating it and erasing it.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::rows::{Row, Rows};
 
-use super::confirm_choice::choices;
-use super::confirm_disk::{disk_rows, not_ready};
-use super::confirm_rows::written;
-use super::confirm_word::word_field;
-use crate::install::state::State;
-use crate::install::ui::frame::Body;
-use crate::install::ui::metrics::confirm_stack;
-use crate::install::ui::widgets::card;
-use crate::install::ui::{text, theme};
+use super::confirm_fate::fate;
+use super::confirm_plan::plan;
+use super::confirm_word::{height as word_height, word};
+use crate::install::state::{Choice, State};
+use crate::install::ui::disk::block;
+use crate::install::ui::latin::latin;
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
+/// Each row, and what it does to the data on the disk.
+const ROWS: [(&str, &str); 2] = [
+    ("Update NØNOS (keep my data)", "Keeps your data"),
+    ("Erase everything and install", "Erases your data"),
+];
+
+pub fn paint(state: &State, cv: &mut Canvas) {
     let Some(d) = state.selected_disk() else { return };
-    let m = &b.m;
-    let inner = card(fb, m, b.x, b.y, b.w, m.card_h(4), "this disk");
-    let (x, w) = (b.x + m.inset, b.w - 2 * m.inset);
-    let plan_at = confirm_stack(m, 0)[0];
+    let l = cv.l;
+    let mut y = block(cv, d, &fate(state, d)) + l.pad;
     if state.offers_update() {
-        choices(state, d, fb, m, x, inner, w);
-    } else {
-        disk_rows(state, d, fb, m, x, inner, w);
+        let said = ROWS.map(|(name, does)| (latin(name), latin(does)));
+        let rows = said.each_ref().map(|(name, does)| Row { name, value: does, ..Row::default() });
+        let sel = usize::from(state.choice != Choice::Update);
+        y = Rows { y, row_h: l.tight_h, ..Rows::column(&l) }.draw(cv, &rows, sel) + l.pad;
     }
-    if state.on_update_row() && !state.keep_ready() {
-        return not_ready(fb, m, b.x, b.y + plan_at, b.w);
+    y = plan(state, cv, y);
+    if state.ready() {
+        // The space above the word, with part of the air the last row left
+        // below it, gives way before the word runs into the keys.
+        let last = l.body_end.saturating_sub(word_height(&l));
+        word(state, d, cv, (y + l.gap).min(last.max(y - l.pad / 2)));
     }
-    let rows = written(state, fb, m, b.x, b.y + plan_at, b.w);
-    let [_, ask_at, field_at, _] = confirm_stack(m, rows);
-    // With no plan yet there is no card, and the line takes its place.
-    let y = b.y + if rows == 0 { plan_at } else { ask_at };
-    if !state.ready() {
-        text::line(fb, b.x, y, "Press Esc to choose another disk.", theme::MUTED, m.body_px);
-        return;
-    }
-    let ask = if state.removing() {
-        "Type the word below, then press Enter to remove NØNOS from this disk."
-    } else if state.updating() {
-        "Type the word below, then press Enter to update NØNOS and keep your data."
-    } else {
-        "Type the word below, then press Enter to erase it and install."
-    };
-    text::line(fb, b.x, y, ask, theme::FOREGROUND, m.body_px);
-    word_field(state, fb, m, b.x, b.y + field_at, &d.confirm_word());
 }

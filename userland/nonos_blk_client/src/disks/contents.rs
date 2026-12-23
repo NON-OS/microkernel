@@ -29,6 +29,8 @@ pub const HEAD: usize = 3 * 512;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Contents {
+    /// Those sectors are all zeros. Not an empty disk: Btrfs, mdadm 1.2 and
+    /// bcache on a whole disk write nothing this early.
     Blank,
     Nonos,
     OtherGpt,

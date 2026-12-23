@@ -14,36 +14,50 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The word field: the typed text as typed, its border green when it
-//! matches and amber while it does not, and the word beside it.
+//! The word: what to type and what it starts, and the text as typed. Once
+//! it matches, the line says what Enter does now, in amber when that
+//! destroys something.
 
-use nonos_app_skeleton::PaintBuffer;
+use alloc::format;
+
+use nonos_blk_client::Disk;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::field;
+use nonos_brand::screen::ink::Style;
+use nonos_brand::screen::layout::Layout;
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{FG, REFUSED};
 
 use crate::install::state::State;
-use crate::install::ui::metrics::Metrics;
-use crate::install::ui::text::top_of;
-use crate::install::ui::{text, theme};
 
-pub fn word_field(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32, word: &str) {
-    let typed = core::str::from_utf8(&state.typed).unwrap_or("");
-    let border = if typed == word {
-        theme::OK
-    } else if typed.is_empty() {
-        theme::CARD_BORDER
+/// Enter starts it: there is something to start and its word is typed.
+pub fn word_right(state: &State) -> bool {
+    let word = state.selected_disk().map(Disk::confirm_word);
+    state.ready() && word.is_some_and(|w| state.typed == w.as_bytes())
+}
+
+/// One line and the bar under it.
+pub fn height(l: &Layout) -> u32 {
+    Style::Strong.step(l) + l.pad / 2 + field::height(l)
+}
+
+pub fn word(state: &State, d: &Disk, cv: &mut Canvas, y: u32) {
+    let l = cv.l;
+    let does = if state.removing() {
+        "remove NØNOS from this disk"
+    } else if state.updating() {
+        "update NØNOS and keep your data"
     } else {
-        theme::WARN
+        "erase this disk and install NØNOS"
     };
-    let (fw, fh) = (m.field_w, m.field_h);
-    fb.panel(x, y, fw, fh, m.radius, theme::CARD_BG, border);
-    let top = top_of(y, fh, m.mono_px);
-    text::mono(fb, x + m.inset, top, typed, theme::TITLE, m.mono_px);
-    /*
-     * The caret: a thin bar after the text, so it is clear the field is live.
-     */
-    let caret_x = x + m.inset + text::width(fb, typed, m.mono_px) + m.scale.px(2);
-    let caret_h = fh.saturating_sub(2 * m.unit + m.unit / 2).max(m.unit);
-    fb.fill_rect(caret_x, y + (fh - caret_h) / 2, m.scale.px(2), caret_h, theme::ACCENT);
-    let hint = alloc::format!("the word is  {word}");
-    let hx = x + fw + m.inset;
-    text::line(fb, hx, top_of(y, fh, m.body_px), &hint, theme::MUTED, m.body_px);
+    let word = d.confirm_word();
+    let (line, colour) = if !word_right(state) {
+        (format!("Type \"{word}\" to {does}."), FG)
+    } else if state.updating() {
+        (format!("Enter will {does}."), FG)
+    } else {
+        (format!("Enter will {does}."), REFUSED)
+    };
+    let y = flow(cv, (l.col_x, y), l.col_w, &line, Style::Strong, colour);
+    field::draw(cv, y + l.pad / 2, &state.typed, "");
 }

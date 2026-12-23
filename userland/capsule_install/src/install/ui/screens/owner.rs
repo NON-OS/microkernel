@@ -18,25 +18,29 @@
 //! does, what it costs another system, and why a clear does not undo
 //! NØNOS's rollback protection.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::theme::HINT;
 
-use crate::install::state::State;
-use crate::install::ui::frame::Body;
-use crate::install::ui::{text, theme};
+use super::section::section;
 
-const SAID: [&str; 3] = [
-    "NØNOS will take ownership of this computer's TPM.",
-    "Another operating system will then need a TPM clear in the firmware settings to use it.",
-    "A TPM clear will not lower NØNOS's rollback protection: the disk's record restores it.",
+const SAID: [(&str, &str); 3] = [
+    (
+        "Shall NØNOS take ownership of this computer's TPM?",
+        "It holds the record that stops an older NØNOS from starting here. Until the TPM has an owner, any system that starts on this computer can delete that record.",
+    ),
+    (
+        "What it costs",
+        "Another operating system will then need a TPM clear in the firmware settings to use it.",
+    ),
+    (
+        "After a TPM clear",
+        "A clear will not lower NØNOS's rollback protection: the disk's record restores it.",
+    ),
 ];
 
-pub fn paint(_state: &State, fb: &mut PaintBuffer, b: Body) {
-    let m = &b.m;
-    let mut y = b.y;
-    for line in SAID {
-        text::line(fb, b.x, y, line, theme::FOREGROUND, m.body_px);
-        y += m.line_h;
+pub fn paint(cv: &mut Canvas) {
+    let mut y = cv.l.body_y;
+    for (head, text) in SAID {
+        y = section(cv, y, head, text, HINT);
     }
-    y += m.gap;
-    text::line(fb, b.x, y, "Press Y to take ownership, or N to leave the TPM as it is.", theme::MUTED, m.body_px);
 }

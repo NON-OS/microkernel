@@ -43,7 +43,7 @@ pub use disks::{
 };
 pub use driver::{classify, Controller, Driver};
 pub use error::BlkError;
-pub use refusal::{last_refusal, Op as RefusedOp, Refusal};
+pub use refusal::{forget_refusal, last_refusal, Op as RefusedOp, Refusal};
 pub use sink::DeviceSink;
 pub use status_text::describe as describe_status;
 pub use tools::KernelTools;

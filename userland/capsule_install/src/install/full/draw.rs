@@ -16,18 +16,22 @@
 
 /* A frame of the full-screen installer, and the request ids it is sent under. */
 
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::layout::layout;
+
 use super::surface::Surface;
 use crate::install::state::{Screen, State};
-use crate::install::ui::full::paint;
+use crate::install::ui::paint_full;
 
 /* A disk is being written or read back. */
 pub(super) fn busy(state: &State) -> bool {
     matches!(state.screen, Screen::Writing | Screen::Verifying)
 }
 
-pub(super) fn draw(state: &mut State, s: &Surface, rid: &mut u32) {
-    paint(state, &mut s.buffer());
-    s.commit(next(rid));
+pub(super) fn draw(state: &State, s: &mut Surface, rid: &mut u32) {
+    let (l, art) = (layout(s.width, s.height), s.art);
+    paint_full(state, &mut Canvas::new(s.frame(), l.width as usize, l), art);
+    s.show(next(rid));
 }
 
 pub(super) fn next(rid: &mut u32) -> u32 {

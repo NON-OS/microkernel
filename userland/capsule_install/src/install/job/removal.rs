@@ -23,7 +23,7 @@
 use alloc::string::{String, ToString};
 
 use nonos_blk_client::DeviceSink;
-use nonos_disk::{removal, remove, SECTOR_SIZE};
+use nonos_disk::{removal, remove, RemoveError, SECTOR_SIZE};
 use nonos_libc::mk_time_millis;
 use nonos_libc::slice::bytes::debug_line;
 
@@ -56,11 +56,30 @@ pub fn remove_now(state: &mut State) -> Result<Screen, String> {
         Err(e) => alloc::format!("[INSTALL] removal failed after {ms} ms: {e}\n"),
     };
     let _ = debug_line(line.as_bytes());
-    let removed = removed.map_err(|e| e.to_string())?;
-    state.outcome = Some(Outcome {
+    let (outcome, next) = match removed {
+        Ok(r) => (ended(r.sectors_cleared * SECTOR_SIZE as u64, ms), Screen::Done),
+        Err(e) => (stopped(e, ms), Screen::Failed),
+    };
+    state.outcome = Some(outcome);
+    Ok(next)
+}
+
+/// A removal that ended on `e`. A write that was refused was sent: the disk
+/// may have taken a part of it, or one before it.
+pub fn stopped(e: RemoveError, ms: u64) -> Outcome {
+    let sent = match e {
+        RemoveError::Unread | RemoveError::NotNonos => false,
+        RemoveError::Sink(_) => true,
+    };
+    Outcome { error: Some(e.to_string()), sent, ..ended(0, ms) }
+}
+
+/// A removal that cleared `bytes` in `ms`.
+fn ended(bytes: u64, ms: u64) -> Outcome {
+    Outcome {
         disk_guid: [b'-'; 36],
         partition_guid: [b'-'; 36],
-        bytes_written: removed.sectors_cleared * SECTOR_SIZE as u64,
+        bytes_written: bytes,
         bytes_verified: 0,
         store_files: 0,
         seconds: ms / 1000,
@@ -70,6 +89,6 @@ pub fn remove_now(state: &mut State) -> Result<Screen, String> {
         toolchains: None,
         stopped_by: None,
         sent: true,
-    });
-    Ok(Screen::Done)
+        old_system: false,
+    }
 }

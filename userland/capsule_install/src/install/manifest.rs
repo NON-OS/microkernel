@@ -19,7 +19,7 @@
 
 use nonos_app_skeleton::{AppManifest, WindowKind};
 
-use super::ui::metrics::{WIN_H, WIN_W, WIN_X, WIN_Y};
+use super::ui::window::{WIN_H, WIN_W, WIN_X, WIN_Y};
 
 const WINDOW_ID: u32 = 0x494E_5354;
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;

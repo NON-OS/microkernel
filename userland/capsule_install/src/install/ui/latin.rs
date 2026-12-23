@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The full-screen ground, the brand's black, shared with setup's hand-over. */
+//! Text for a row of a list, which the brand crate takes as Latin-1.
 
-pub const BACKDROP: u32 = nonos_brand::palette::GROUND;
+use alloc::vec::Vec;
+
+/// `s` in Latin-1, a character it has no byte for as `?`.
+pub fn latin(s: &str) -> Vec<u8> {
+    s.chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).collect()
+}

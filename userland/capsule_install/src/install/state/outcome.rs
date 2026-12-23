@@ -43,4 +43,7 @@ pub struct Outcome {
     pub stopped_by: Option<WriteError>,
     /// Whether any write reached the driver, one that failed included.
     pub sent: bool,
+    /// An update stopped at the toolchains, before a write to the boot
+    /// partition or the store: the disk starts as it did before.
+    pub old_system: bool,
 }

@@ -71,9 +71,14 @@ fn one_band_refused_owes_the_whole_surface() {
     assert!(!c.owed());
 }
 
-/// Setup goes through it.
+/// Both loops go through it, and come back while something is owed.
 #[test]
-fn setup_commits_what_is_owed() {
+fn setup_and_the_installer_come_back_for_an_owed_commit() {
+    const PAINT: &str = include_str!("../../capsule_install/src/install/full/surface_paint.rs");
+    const RUN: &str = include_str!("../../capsule_install/src/install/full/run.rs");
     const SHOW: &str = include_str!("../../capsule_setup_wizard/src/render/show.rs");
+    assert!(PAINT.contains("self.commits.send(bands, rows, |b| {"));
+    assert!(RUN.contains("commit: s.commits.owed(),"));
+    assert!(RUN.contains("| art | s.commits.owed();"));
     assert!(SHOW.contains("ctx.commits.send(bands, ctx.height as usize, |b| {"));
 }

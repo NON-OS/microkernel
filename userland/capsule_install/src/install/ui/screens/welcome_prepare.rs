@@ -19,28 +19,30 @@
 //! release can keep the data (`install/handover`): what it is for, and
 //! under it what the kernel answered when P was pressed.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::ink::{put, width, Style};
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{ACCENT, FG, HINT, REFUSED, RULE};
 
 use crate::install::handover::answer;
 use crate::install::state::State;
-use crate::install::ui::metrics::Metrics;
-use crate::install::ui::text::{right, top_of};
-use crate::install::ui::wrap::{paragraph, Ink};
-use crate::install::ui::{text, theme};
 
 const ROW: &str = "Prepare this computer for an update";
 const WHY: &str = "So an update from a new NØNOS stick can keep your data volume.";
 
-/// Paints the row from `y` across `w`.
-pub fn prepare_row(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32, w: u32) {
-    fb.fill_round(x, y, w, m.row_h, m.radius, theme::SELECTED_BG);
-    let top = top_of(y + m.unit / 2, m.line_h, m.body_px);
-    text::line(fb, x + m.inset, top, ROW, theme::TITLE, m.body_px);
-    right(fb, x + w - m.inset, top, "press P", theme::MUTED, m.body_px);
-    let under = top_of(y + m.unit / 2 + m.line_h, m.line_h, m.body_px);
-    text::line(fb, x + m.inset, under, WHY, theme::MUTED, m.body_px);
+/// Paints the row from `y`, under a hairline.
+pub fn prepare_row(state: &State, cv: &mut Canvas, y: u32) {
+    let l = cv.l;
+    cv.fill(l.col_x, y, l.col_w, l.hair, RULE);
+    let y = y + l.pad;
+    put(cv, l.col_x, y, ROW, Style::Strong, FG);
+    let key = "Press P";
+    let right = l.col_x + l.col_w - width(&l, key, Style::Strong);
+    put(cv, right, y, key, Style::Strong, ACCENT);
+    let y = y + Style::Strong.step(&l);
+    let y = flow(cv, (l.col_x, y), l.col_w, WHY, Style::Hint, HINT);
     if let Some((said, done)) = state.handover.map(answer) {
-        let ink = Ink::body(m, if done { theme::OK } else { theme::WARN });
-        paragraph(fb, x, y + m.row_h + m.unit, w, &said, ink);
+        let colour = if done { FG } else { REFUSED };
+        flow(cv, (l.col_x, y + l.pad), l.col_w, &said, Style::Hint, colour);
     }
 }

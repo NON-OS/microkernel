@@ -31,6 +31,7 @@ mod run;
 mod start;
 mod surface;
 mod surface_paint;
+mod wait;
 
 pub use active::{active, setup_kept, wanted};
 pub use run::run;

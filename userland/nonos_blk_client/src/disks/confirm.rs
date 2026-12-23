@@ -32,7 +32,20 @@ impl Disk {
         if let Some(word) = self.identity.as_ref().and_then(|id| serial_word(id.serial_str())) {
             return word;
         }
-        let bus = match self.driver {
+        bus_word(self.bus(), self.instance, self.unit)
+    }
+
+    /// Where the disk is attached, for one that gives no serial: "nvme1",
+    /// "ide0-2". Unlike the word it always carries the instance.
+    pub fn port(&self) -> String {
+        match self.instance {
+            0 => bus_word(&alloc::format!("{}0", self.bus()), 0, self.unit),
+            n => bus_word(self.bus(), n, self.unit),
+        }
+    }
+
+    fn bus(&self) -> &'static str {
+        match self.driver {
             Driver::Nvme => "nvme",
             Driver::Ahci => "sata",
             Driver::VirtioBlk => "virtio",
@@ -41,7 +54,6 @@ impl Disk {
             Driver::Rtsx => "sd",
             Driver::Ide => "ide",
             Driver::Scsi => "scsi",
-        };
-        bus_word(bus, self.instance, self.unit)
+        }
     }
 }

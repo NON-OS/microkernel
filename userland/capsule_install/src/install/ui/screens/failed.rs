@@ -17,81 +17,72 @@
 //! Why it stopped, in the words the writer gave, what state the disk is in,
 //! and what to do. A write that stopped before the table was complete left
 //! a disk that must not be booted; a read-back that failed left a complete
-//! disk whose contents cannot be trusted. Both are said. An update that
-//! stopped left the data as it was, and is run again (`failed_text.rs`).
+//! disk whose contents cannot be trusted. Both are said, in amber; a stop
+//! before the first write is not, for the disk holds what it held. An
+//! update that stopped left the data as it was, and is run again
+//! (`failed_advice.rs`, `failed_text.rs`).
 
 use alloc::format;
 use alloc::string::String;
 
-use nonos_app_skeleton::PaintBuffer;
 use nonos_blk_client::last_refusal;
-use nonos_disk::{ToolsError, WriteError};
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::facts::capital;
+use nonos_brand::screen::theme::{FG, HINT, REFUSED};
 
 use crate::install::format::bytes;
-use crate::install::state::State;
-use crate::install::ui::frame::Body;
-use crate::install::ui::theme;
-use crate::install::ui::widgets::section;
-use crate::install::ui::wrap::Ink;
+use crate::install::state::{Outcome, State};
 
-use super::failed_request::{attempt_text, request_text};
-use super::failed_text::{advice, Advice, Stop, KEPT, RETRY_SWAPPED, SWAPPED, SWAPPED_BEFORE};
-use super::failed_text::{LOST, UNTOUCHED};
-use super::failed_text::{RETRY_OTHER, RETRY_READBACK, RETRY_TABLE, RETRY_UPDATE};
-use super::failed_text::{RETRY_UPDATE_READBACK, UPDATE_READBACK, UPDATE_STOPPED};
+use super::failed_advice::{advice, Stop, Update};
+use super::failed_request::{attempt_text, disk_text, request_text};
+use super::failed_text::{REMOVAL_STOPPED, RETRY_OTHER, UNTOUCHED};
+use super::reason::reason;
+use super::section::section;
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
-    let why = state
-        .outcome
-        .as_ref()
-        .and_then(|o| o.error.as_deref())
-        .or(state.notice.as_deref())
-        .unwrap_or("stopped for a reason the writer did not name");
-    let m = &b.m;
-    let red = (theme::DANGER, theme::DANGER);
-    let fg = Ink::body(m, theme::FOREGROUND);
-    let mut y = section(fb, m, b.x, b.y, b.w, ("01", "WHAT HAPPENED", red.0), why, fg);
-    let Some(o) = state.outcome.as_ref() else {
-        section(fb, m, b.x, y, b.w, ("02", "WHAT TO DO", red.1), RETRY_OTHER, fg);
-        return;
+pub fn paint(state: &State, cv: &mut Canvas) {
+    let outcome = state.outcome.as_ref();
+    let why = outcome.and_then(|o| o.error.as_deref()).or(state.notice.as_deref());
+    let why = why.unwrap_or("stopped for a reason the writer did not name");
+    let y = section(cv, cv.l.body_y, "What happened", &reason(why), FG);
+    let (now, retry) = left(state, outcome);
+    /* Amber once a write was sent, and not before: `sent` is what the job
+     * counted. Without an outcome nothing was started. */
+    let colour = if outcome.is_some_and(|o| o.sent) { REFUSED } else { HINT };
+    let mut y = section(cv, y, "The disk now", &now, colour);
+    /* The one request the disk refused, as the driver answered it: on a
+     * machine with no serial port this screen is the whole report. */
+    let refused = last_refusal()
+        .map(request_text)
+        .or_else(|| outcome.and_then(|o| Some(attempt_text(o.request.as_deref()?, o.status))));
+    if let Some(text) = refused.as_deref() {
+        y = section(cv, y, "The request", &capital(text), HINT);
+    }
+    section(cv, y, "What to do", retry, FG);
+}
+
+/// What the disk holds now, by its name, and what to do.
+fn left(state: &State, outcome: Option<&Outcome>) -> (String, &'static str) {
+    let disk = disk_text(state).unwrap_or_else(|| "The disk".into());
+    let Some(o) = outcome else {
+        return (format!("{disk}. {UNTOUCHED}"), RETRY_OTHER);
     };
+    if state.removing() {
+        let left = if o.sent { REMOVAL_STOPPED } else { UNTOUCHED };
+        return (format!("{disk}. {left}"), RETRY_OTHER);
+    }
     /* A receipt exists only once the table and the flush went down. */
     let table_written = o.disk_guid[0] != b'-';
-    let stop = match o.stopped_by {
-        Some(WriteError::TargetChanged) => Stop::Swapped,
-        Some(WriteError::TargetKept) => Stop::Kept,
-        Some(WriteError::Mismatch { .. } | WriteError::Tools(ToolsError::Mismatch { .. })) => {
-            Stop::Lost
-        }
-        _ => Stop::Other,
+    let update = match (state.updating(), o.old_system) {
+        (false, _) => Update::No,
+        (true, true) => Update::AtTools,
+        (true, false) => Update::AtSystem,
     };
-    let (disk, retry) = match advice(stop, o.sent, table_written, state.updating()) {
-        Advice::Swapped => (SWAPPED, RETRY_SWAPPED),
-        Advice::SwappedBefore => (SWAPPED_BEFORE, RETRY_SWAPPED),
-        Advice::Kept => (KEPT, RETRY_OTHER),
-        Advice::Untouched => (UNTOUCHED, RETRY_OTHER),
-        Advice::Lost => (LOST, RETRY_READBACK),
-        Advice::Readback => ("It has a complete table, but its contents did not read back as written. Do not boot it.", RETRY_READBACK),
-        Advice::Table => ("The write stopped before the partition table was complete. Do not boot it.", RETRY_TABLE),
-        Advice::UpdateReadback => (UPDATE_READBACK, RETRY_UPDATE_READBACK),
-        Advice::UpdateStopped => (UPDATE_STOPPED, RETRY_UPDATE),
+    let advice = advice(Stop::of(o.stopped_by), o.sent, table_written, update);
+    let (left, retry) = advice.said();
+    let chosen = if advice.gone() { "The disk chosen was " } else { "" };
+    let written = match o.sent {
+        true => format!(" {} were written before it stopped.", bytes(o.bytes_written)),
+        false => String::new(),
     };
-    let now = match o.sent {
-        true => format!("{disk} {} were written before it stopped.", bytes(o.bytes_written)),
-        false => String::from(disk),
-    };
-    let muted = Ink::body(m, theme::MUTED);
-    y = section(fb, m, b.x, y, b.w, ("02", "THE DISK NOW", red.0), &now, muted);
-    /* The disk and the one request it refused, as the driver answered it:
-     * on a machine with no serial port this screen is the whole report. */
-    let refused = last_refusal()
-        .map(|r| request_text(state, r))
-        .or_else(|| o.request.as_deref().map(|req| attempt_text(state, req, o.status)));
-    let step = if let Some(text) = refused.as_deref() {
-        y = section(fb, m, b.x, y, b.w, ("03", "THE REQUEST", red.0), text, muted);
-        "04"
-    } else {
-        "03"
-    };
-    section(fb, m, b.x, y, b.w, (step, "WHAT TO DO", red.1), retry, fg);
+    (format!("{chosen}{disk}. {left}{written}"), retry)
 }

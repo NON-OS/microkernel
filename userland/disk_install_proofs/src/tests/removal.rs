@@ -63,4 +63,5 @@ fn escape_forgets_the_removal_check() {
     on_confirm_key(&mut s, KEY_ESC);
     assert_eq!((s.screen, s.typed.len()), (Screen::Disks, 0));
     assert!(s.removal.is_none());
+    assert_eq!(s.choice, Choice::Erase, "the next disk is not asked about a removal");
 }

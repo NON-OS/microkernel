@@ -26,7 +26,7 @@ use super::row::Row;
 use crate::install::format::hex_prefix;
 use crate::install::source::Boot;
 
-const NAME: &str = "CAPSULE POLICY ROOT";
+const NAME: &str = "Capsule policy root";
 
 pub(super) fn capsule_root(b: &Boot, kernel: Mark) -> Row {
     let Some(p) = b.policy else {

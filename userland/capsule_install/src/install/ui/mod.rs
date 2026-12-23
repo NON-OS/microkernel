@@ -14,20 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window: a header with the step, the screen's body, a footer with
-//! the keys that work right now.
+//! What the installer draws, in the look of first-boot setup
+//! (`nonos_brand::screen`): the whole screen over the picture when no
+//! desktop runs, or a window of the desktop, plain and without the rail.
 
-mod footer;
+pub mod disk;
 mod frame;
-pub mod full;
-mod header;
-mod hints;
 mod keep_text;
-pub mod metrics;
-mod screens;
-mod text;
-mod theme;
-mod widgets;
-pub mod wrap;
+pub mod keys;
+mod latin;
+mod proofs_subtitle;
+pub mod screens;
+pub mod steps;
+pub mod subtitle;
+pub mod window;
 
-pub use frame::paint;
+pub use frame::{paint, paint_full};

@@ -14,79 +14,92 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The receipt: what was written, what was read back, and the identifiers
-//! a firmware boot menu will show for this disk, after an update the ones
-//! it already had. Then the one instruction that matters: take the stick
-//! out before restarting.
+//! The receipt: the disk, what was written, what was read back, and the
+//! identifiers a firmware boot menu will show for it, after an update the
+//! ones it already had. A removal makes no identifiers and reads nothing
+//! back. Then the one instruction that matters: what to do before Enter.
 
-use nonos_app_skeleton::PaintBuffer;
+use alloc::format;
+use alloc::string::String;
+
+use nonos_brand::screen::canvas::Canvas;
+use nonos_brand::screen::facts::{capital, fact};
+use nonos_brand::screen::ink::Style;
+use nonos_brand::screen::lines::flow;
+use nonos_brand::screen::theme::{FG, HINT, REFUSED};
 
 use crate::install::format::{bytes, hex_prefix};
-use crate::install::state::State;
+use crate::install::state::{Outcome, State};
 use crate::install::tpm_owner::Owned;
-use crate::install::ui::frame::Body;
-use crate::install::ui::widgets::{card, kv};
-use crate::install::ui::{text, theme};
+use crate::install::ui::disk::name_and_size;
 
-/// Lines in the receipt card.
-pub const RECEIPT_LINES: u32 = 8;
+/// What was done, what to do now, and what the next start does.
+type Said = [&'static str; 3];
+const UNPLUG: &str = "Remove the USB stick, then press Enter to restart.";
+const REMOVED: Said = [
+    "NØNOS is removed. The rest of the disk is as it was.",
+    "Press Enter to restart.",
+    "The firmware passes over the boot entry NØNOS added and starts the next one.",
+];
+const UPDATED: Said = [
+    "NØNOS is updated, and your data volume is as it was.",
+    UNPLUG,
+    "The computer starts the new NØNOS from its own disk from now on.",
+];
+const INSTALLED: Said =
+    ["NØNOS is on this disk.", UNPLUG, "The computer starts NØNOS from its own disk from now on."];
 
-pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
-    if state.removing() {
-        return super::done_removed::paint(state, fb, b);
-    }
+pub fn paint(state: &State, cv: &mut Canvas) {
     let Some(o) = state.outcome.as_ref() else { return };
-    let m = &b.m;
-    let said = if state.updating() {
-        "NØNOS is updated, its data volume is as it was, and every sector read back."
+    let l = cv.l;
+    let mut y = l.body_y;
+    if let Some(d) = state.selected_disk() {
+        y = flow(cv, (l.col_x, y), l.col_w, &name_and_size(d), Style::Lead, FG);
+    }
+    let [done, now, next] = match (state.removing(), state.updating()) {
+        (true, _) => REMOVED,
+        (_, true) => UPDATED,
+        _ => INSTALLED,
+    };
+    y = flow(cv, (l.col_x, y), l.col_w, done, Style::Body, FG) + l.gap;
+    y = if state.removing() {
+        fact(cv, y, "cleared", &bytes(o.bytes_written), Style::Hint)
     } else {
-        "NØNOS is on the disk, and every sector read back as written."
+        receipt(state, o, cv, y)
     };
-    text::line(fb, b.x, b.y, said, theme::OK, m.body_px);
-
-    let card_y = b.y + m.line_h + m.gap;
-    let inner = card(fb, m, b.x, card_y, b.w, m.card_h(RECEIPT_LINES), "receipt");
-    let (x, w) = (b.x + m.inset, b.w - 2 * m.inset);
-    let mut r = kv(fb, m, x, inner, w, "written", &bytes(o.bytes_written), false);
-    r = kv(fb, m, x, r, w, "read back", &bytes(o.bytes_verified), false);
-    r = kv(fb, m, x, r, w, "write time", &alloc::format!("{} s", o.seconds), false);
-    r = kv(fb, m, x, r, w, "store", &alloc::format!("{} files", o.store_files), false);
-    r = kv(fb, m, x, r, w, "toolchains", o.toolchains.as_deref().unwrap_or("-"), false);
-    r = kv(fb, m, x, r, w, "kernel measurement", &hex_prefix(&state.boot.kernel_blake3), true);
-    let disk = core::str::from_utf8(&o.disk_guid).unwrap_or("");
-    let part = core::str::from_utf8(&o.partition_guid).unwrap_or("");
-    r = kv(fb, m, x, r, w, "disk", disk, true);
-    kv(fb, m, x, r, w, "boot partition", part, true);
-
-    let y = card_y + m.card_h(RECEIPT_LINES) + m.gap;
-    text::line(
-        fb,
-        b.x,
-        y,
-        "Remove the USB stick, then press Enter to restart.",
-        theme::FOREGROUND,
-        m.body_px,
-    );
+    y = flow(cv, (l.col_x, y + l.gap), l.col_w, now, Style::Strong, FG);
     // A refused restart says so here (event/after.rs), never silently.
-    let (said, tone) = match state.notice.as_deref() {
-        Some(why) => (why, theme::WARN),
-        None => ("The computer boots NØNOS from its own disk from now on.", theme::MUTED),
+    let (said, colour) = match state.notice.as_deref() {
+        Some(why) => (why, REFUSED),
+        None => (next, HINT),
     };
-    text::line(fb, b.x, y + m.line_h, said, tone, m.body_px);
+    y = flow(cv, (l.col_x, y), l.col_w, &capital(said), Style::Hint, colour);
     if let Some(owned) = state.owned {
-        let (said, tone) = owned_text(owned);
-        text::line(fb, b.x, y + 2 * m.line_h, &said, tone, m.body_px);
+        let (said, colour) = owned_text(owned);
+        flow(cv, (l.col_x, y), l.col_w, &said, Style::Hint, colour);
     }
 }
 
+fn receipt(state: &State, o: &Outcome, cv: &mut Canvas, y: u32) -> u32 {
+    let mut y = fact(cv, y, "written", &bytes(o.bytes_written), Style::Hint);
+    y = fact(cv, y, "read back", &bytes(o.bytes_verified), Style::Hint);
+    y = fact(cv, y, "write time", &format!("{} s", o.seconds), Style::Hint);
+    y = fact(cv, y, "store", &format!("{} files", o.store_files), Style::Hint);
+    y = fact(cv, y, "toolchains", o.toolchains.as_deref().unwrap_or("-"), Style::Hint);
+    let measured = hex_prefix(&state.boot.kernel_blake3);
+    y = fact(cv, y, "kernel measurement", &measured, Style::Code);
+    let guid = |g| core::str::from_utf8(g).unwrap_or("");
+    y = fact(cv, y, "disk", guid(&o.disk_guid), Style::Code);
+    fact(cv, y, "boot partition", guid(&o.partition_guid), Style::Code)
+}
+
 /// What became of the TPM ownership question.
-fn owned_text(owned: Owned) -> (alloc::string::String, u32) {
+fn owned_text(owned: Owned) -> (String, u32) {
     match owned {
-        Owned::Sealed => ("NØNOS owns this computer's TPM.".into(), theme::OK),
-        Owned::Declined => ("The TPM was left as it was.".into(), theme::MUTED),
-        Owned::Stopped { errno, done } => (
-            alloc::format!("The TPM was not taken over ({errno}, steps done {done:#x})."),
-            theme::WARN,
-        ),
+        Owned::Sealed => ("NØNOS owns this computer's TPM.".into(), HINT),
+        Owned::Declined => ("The TPM was left as it was.".into(), HINT),
+        Owned::Stopped { errno, done } => {
+            (format!("The TPM was not taken over ({errno}, steps done {done:#x})."), REFUSED)
+        }
     }
 }

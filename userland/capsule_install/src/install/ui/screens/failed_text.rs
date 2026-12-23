@@ -14,17 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What to do after each way an install or an update can stop, and what
-//! an update that stopped left of the disk; and which of them a stop
-//! gets (`advice`), pure, for the host proofs.
+//! What each way an install, an update or a removal can stop left of the
+//! disk, and what to do about it. Which of them a stop gets is
+//! `failed_advice.rs`.
 
 pub const RETRY_TABLE: &str = "Choose this disk again to start over, or another disk. Nothing else changed, and the drive you started from still boots.";
 pub const RETRY_READBACK: &str =
     "Install onto this disk again. If the read-back fails twice, the disk is failing: use another.";
 pub const RETRY_UPDATE: &str = "Choose this disk again and update it once more to finish. Until then your data volume stays as it was, and NØNOS does not start from this disk.";
+pub const READBACK: &str =
+    "It has a complete table, but its contents were not read back as written. Do not boot it.";
+pub const STOPPED: &str =
+    "The write stopped before the partition table was complete. Do not boot it.";
+pub const REMOVAL_STOPPED: &str = "NØNOS may be removed from it in part. Do not boot it.";
 pub const UPDATE_STOPPED: &str =
     "The update stopped before the new system was complete. Your data volume was not touched.";
-pub const UPDATE_READBACK: &str = "Your data volume was not touched, but the new system did not read back as written. Do not boot it.";
+pub const UPDATE_TOOLS: &str = "The update stopped at the toolchains, before it changed the system: this disk starts as it did before, perhaps without its toolchains. Your data volume was not touched.";
+pub const RETRY_UPDATE_TOOLS: &str = "Choose this disk again and update it once more to finish. If it stops here again, the stick or the disk may be failing.";
+pub const UPDATE_READBACK: &str = "Your data volume was not touched, but the new system was not read back as written. Do not boot it.";
 pub const RETRY_UPDATE_READBACK: &str =
     "Update this disk again. If the read-back fails twice, the disk is failing.";
 pub const SWAPPED: &str = "The disk in place now is not the one chosen, or it does not keep what is written to it; the install stopped there. Do not boot either disk.";
@@ -36,46 +43,3 @@ pub const KEPT: &str = "Nothing was written: the disk chosen is the one this sys
 pub const UNTOUCHED: &str = "Nothing was written to it: it holds what it held before.";
 pub const RETRY_OTHER: &str =
     "Choose a disk again. If it repeats, photograph this screen and report it.";
-
-/// How a job stopped, as the advice depends on it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Stop {
-    /// The disk under the install was no longer the one chosen.
-    Swapped,
-    /// The disk chosen is the one this system runs from.
-    Kept,
-    /// A sector the install wrote did not read back as written.
-    Lost,
-    Other,
-}
-
-/// What the disk holds now and what to do, by how the job stopped, whether
-/// a write was sent, whether the table is complete, and whether it was an
-/// update.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Advice {
-    Swapped,
-    SwappedBefore,
-    Kept,
-    Untouched,
-    Lost,
-    Readback,
-    Table,
-    UpdateReadback,
-    UpdateStopped,
-}
-
-pub fn advice(stop: Stop, sent: bool, table: bool, update: bool) -> Advice {
-    match (stop, sent, table, update) {
-        (Stop::Swapped, false, _, _) => Advice::SwappedBefore,
-        (Stop::Swapped, true, _, _) => Advice::Swapped,
-        (Stop::Kept, _, _, _) => Advice::Kept,
-        (Stop::Lost | Stop::Other, false, _, _) => Advice::Untouched,
-        (Stop::Lost, true, _, false) => Advice::Lost,
-        (Stop::Lost, true, _, true) => Advice::UpdateReadback,
-        (Stop::Other, true, true, false) => Advice::Readback,
-        (Stop::Other, true, false, false) => Advice::Table,
-        (Stop::Other, true, true, true) => Advice::UpdateReadback,
-        (Stop::Other, true, false, true) => Advice::UpdateStopped,
-    }
-}
