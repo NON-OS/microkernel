@@ -2033,6 +2033,7 @@ APPLE_KERNEL_CHECK := $(APPLE_STAGE1_OUT)/kernel-check
 nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN)
 	@rm -rf $(APPLE_KERNEL_CHECK) && mkdir -p $(APPLE_KERNEL_CHECK)
 	@head -c 32 /dev/urandom > $(APPLE_KERNEL_CHECK)/ed25519.seed
+	@(umask 077 && head -c 32 /dev/urandom > $(APPLE_KERNEL_CHECK)/enroll_key.bin)
 	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_KERNEL_CHECK)/mldsa65 >/dev/null
 	@NONOS_FBCONSOLE=1 $(MAKE) --no-print-directory nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-log-tail \
 		SIGNING_KEY=$(abspath $(APPLE_KERNEL_CHECK)/ed25519.seed)
@@ -2041,7 +2042,8 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@python3 -I tools/nonos-apple-premmu/nonos_apple_premmu.py $(APPLE_KERNEL_CHECK)/kernel.elf \
 		--accept tools/nonos-apple-premmu/accept.txt
 	@echo "Enrolling the kernel (about a minute)..."
-	@$(NONOS_STARK_ENROLL) kernel $(APPLE_KERNEL_CHECK)/kernel.elf \
+	@NONOS_ENROLL_KEY=$(abspath $(APPLE_KERNEL_CHECK)/enroll_key.bin) \
+		$(NONOS_STARK_ENROLL) kernel $(APPLE_KERNEL_CHECK)/kernel.elf \
 		$(APPLE_KERNEL_CHECK)/root.bin $(APPLE_KERNEL_CHECK)/trailer.bin
 	@$(SIGN_TOOL) --key $(APPLE_KERNEL_CHECK)/ed25519.seed \
 		--mldsa65-key $(APPLE_KERNEL_CHECK)/mldsa65.seed --mldsa65-pub $(APPLE_KERNEL_CHECK)/mldsa65.pub \
@@ -2067,7 +2069,8 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@# The stage enrolled under the measurement it takes of itself. QEMU stops
 	@# the kernel at its first IPI, before its check of the stage, so the
 	@# record only has to be carried and handed over, never signed.
-	@$(NONOS_STARK_ENROLL) apple-stage1 $(APPLE_KERNEL_CHECK)/stage.elf $(APPLE_KERNEL_CHECK)/stage.bin \
+	@NONOS_ENROLL_KEY=$(abspath $(APPLE_KERNEL_CHECK)/enroll_key.bin) \
+		$(NONOS_STARK_ENROLL) apple-stage1 $(APPLE_KERNEL_CHECK)/stage.elf $(APPLE_KERNEL_CHECK)/stage.bin \
 		$(APPLE_KERNEL_CHECK)/stage-root.bin $(APPLE_KERNEL_CHECK)/stage-trailer.bin
 	@printf 'a boot-root record the kernel never reaches under QEMU' > $(APPLE_KERNEL_CHECK)/record.bin
 	@python3 scripts/check_apple_kernel.py --stage $(APPLE_KERNEL_CHECK)/stage.bin \
