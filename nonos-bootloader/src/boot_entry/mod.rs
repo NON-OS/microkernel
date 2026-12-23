@@ -20,6 +20,7 @@
 //! of the path it placed.
 
 pub mod boot_order;
+pub mod kept;
 pub mod load_option;
 mod look;
 mod menu_next;

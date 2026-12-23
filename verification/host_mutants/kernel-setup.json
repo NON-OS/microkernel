@@ -398,5 +398,45 @@
   "new": "    }\n    /*",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "kernel_pcr_tests"
+ },
+ {
+  "name": "kept-with-any-attributes",
+  "file": "nonos-bootloader/src/boot_entry/kept.rs",
+  "old": "filter(|(_, attributes)| *attributes == KEPT)",
+  "new": "filter(|_| true)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kept_tests"
+ },
+ {
+  "name": "kept-with-runtime-access-too",
+  "file": "nonos-bootloader/src/boot_entry/kept.rs",
+  "old": "filter(|(_, attributes)| *attributes == KEPT)",
+  "new": "filter(|(_, attributes)| *attributes & KEPT == KEPT)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kept_tests"
+ },
+ {
+  "name": "keep-leaves-the-odd-variable",
+  "file": "nonos-bootloader/src/boot_entry/kept.rs",
+  "old": "attributes != KEPT) && !v.delete()",
+  "new": "attributes != KEPT) && false",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kept_tests"
+ },
+ {
+  "name": "keep-believes-the-write",
+  "file": "nonos-bootloader/src/boot_entry/kept.rs",
+  "old": "v.set(value) && taken(v).as_deref() == Some(value)",
+  "new": "v.set(value)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kept_tests"
+ },
+ {
+  "name": "menu-hides-a-failed-write",
+  "file": "nonos-bootloader/src/bootmenu/run.rs",
+  "old": "f.unkept = !write_dma_consent(rt, !f.dma_consent);",
+  "new": "let _ = write_dma_consent(rt, !f.dma_consent);",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kept_tests"
  }
 ]
