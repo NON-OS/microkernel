@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The loading screen and a refusal, on the monolith seen straight on. The
-//! mark on the slab lights clockwise from the top as checks pass, by the
-//! share of them that have, and the ledger stands under it: a line for each
+//! mark on the slab lights as checks pass, by the share of them that have:
+//! its ring clockwise from the top, its slash along its length from the foot,
+//! and the ledger stands under it: a line for each
 //! check the loader reached, what it found, its measured time, and a square
 //! that fills once it has passed. A refusal stops the light where the checks
 //! stopped and turns it amber, with the reason and the remedy at the left.
@@ -33,6 +34,9 @@ use super::{Key, Sheet, AMBER, CYAN, PAPER};
 /// pixels of the art, and the centre the light turns about.
 const TILE: (Point, f32) = ((640.6, 129.7), 710.2);
 const CENTRE: Point = (958.0, 485.0);
+/// The slash of that mark: the middle of its foot and of its head, and half its
+/// width across.
+const SLASH: (Point, Point, f32) = ((837.6, 618.5), (1081.35, 351.0), 16.6);
 /// The left edge and the foot of that mark, the first line under it, and the
 /// lit edge of the floor the lines end above.
 const MARK_X: f32 = 825.0;
@@ -80,11 +84,39 @@ pub fn lit(p: Point, centre: Point, share: f32) -> f32 {
     v.clamp(0.0, 1.0)
 }
 
+/// The slash in display pixels: its foot, its head and half its width.
+pub fn slash(s: &Sheet) -> (Point, Point, f32) {
+    let (cv, (foot, head, half)) = (cover(s), SLASH);
+    (cv.at(foot.0, foot.1), cv.at(head.0, head.1), half * cv.scale)
+}
+
+/// How much of the pixel at `p` of the mark is lit at `share`: on the slash by
+/// how far along it the pixel lies, whole across its width, so no edge of the
+/// turning light shows where the slash crosses the centre; on the ring by the
+/// circle about `centre`.
+pub fn glow(p: Point, centre: Point, (foot, head, half): (Point, Point, f32), share: f32) -> f32 {
+    let (ax, ay) = (head.0 - foot.0, head.1 - foot.1);
+    let (dx, dy) = (p.0 - foot.0, p.1 - foot.1);
+    let square = (ax * ax + ay * ay).max(1.0);
+    /* The length, by Newton from above it: core has no square root here. */
+    let mut long = ax.abs() + ay.abs();
+    for _ in 0..5 {
+        long = (long + square / long.max(1.0)) * 0.5;
+    }
+    let (along, across) = ((dx * ax + dy * ay) / long, ((dx * ay - dy * ax) / long).abs());
+    let on = (half + 0.5 - across).clamp(0.0, 1.0);
+    let part =
+        if share >= 1.0 { 1.0 } else { (share.max(0.0) * long - along + 0.5).clamp(0.0, 1.0) };
+    let part = if share <= 0.0 { 0.0 } else { part };
+    on * part + (1.0 - on) * lit(p, centre, share)
+}
+
 fn light(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, rgb: u32) {
     let cv = cover(s);
     let (at, centre) = (cv.at(TILE.0 .0, TILE.0 .1), cv.at(CENTRE.0, CENTRE.1));
     let share = v.passed() as f32 / v.checks.len().max(1) as f32;
-    mark(c, at, TILE.1 * cv.scale, s.paint(rgb, 1000), |p| lit(p, centre, share));
+    let slash = slash(s);
+    mark(c, at, TILE.1 * cv.scale, s.paint(rgb, 1000), |p| glow(p, centre, slash, share));
 }
 
 /// The lines the loader has reached: up to the last check that is not still
