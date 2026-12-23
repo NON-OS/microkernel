@@ -57,7 +57,7 @@ GOOS=$GOOS GOARCH=$GOARCH GO_STD_SKIPS="$skips" "$OUT/gen" "$GOROOT_NONOS" "$wor
 # timetzdata: the time zone database in the program, as NONOS has no
 # /usr/share/zoneinfo and the time tests load zones in their start.
 GOOS=$GOOS GOARCH=$GOARCH "$GO" build -overlay "$work/overlay.json" -trimpath -tags timetzdata \
-	-ldflags='-w -X testing.testBinary=1' -o "$OUT/$BIN.part" testing/nonosstd
+	-ldflags="-w -X testing.testBinary=1 -X main.batch=$K" -o "$OUT/$BIN.part" testing/nonosstd
 size="$(stat -c %s "$OUT/$BIN.part")"
 if [ "$size" -gt "$ELF_MAX" ]; then
 	echo "build.sh: batch $K is $size bytes, over the $ELF_MAX the kernel loads" >&2
