@@ -6,9 +6,10 @@
 // built into this one program by ../gen, one package after another, and
 // prints one record a package: RUN, then PASS, FAIL or a CRASH that the
 // next resume reports, a BATCH line where a batch of about 240 s stops,
-// and a SUMMARY line. It is run as go-std, go-std N or go-std resume;
-// GO_STD_ROOT names the directory of its files (default /tmp) and
-// GO_STD_BATCH_SECONDS the length of a batch.
+// and a SUMMARY line that ends "(batch K)", K its batch of batches.txt.
+// It is run as go-std, go-std N or go-std resume; GO_STD_ROOT names the
+// directory of its files (default /tmp), GO_STD_BATCH_SECONDS the length
+// of a batch.
 package main
 
 import (
@@ -20,6 +21,9 @@ import (
 )
 
 const batchSeconds = 240
+
+// batch, set by build.sh, names the files: two batches share no place.
+var batch = "0"
 
 // console is the standard output the program started with: the records go
 // there, the output of the tests to a file.
@@ -51,10 +55,10 @@ func runAll() int {
 		record("go-std: a test started this program again, which go-std does not serve")
 		return 2
 	}
-	pl := &place{at: root + "/go-std.at", done: root + "/go-std.done"}
+	pl := &place{at: root + "/go-std-" + batch + ".at", done: root + "/go-std-" + batch + ".done"}
 	resume := len(os.Args) == 2 && os.Args[1] == "resume"
 	if _, err := os.Stat(pl.done); resume && err == nil {
-		record("SUMMARY already complete in this boot")
+		record("SUMMARY already complete in this boot (batch %s)", batch)
 		return 0
 	}
 	from, first := 0, true
@@ -82,14 +86,14 @@ func runAll() int {
 		record("SKIP %s: %s", skips[i].path, skips[i].why)
 	}
 	setUpTesting()
-	batch := batchSeconds * time.Second
+	span := batchSeconds * time.Second
 	if n, err := strconv.Atoi(os.Getenv("GO_STD_BATCH_SECONDS")); err == nil && n >= 0 {
-		batch = time.Duration(n) * time.Second
+		span = time.Duration(n) * time.Second
 	}
 	began := time.Now()
 	for i := from; i < len(packages); i++ {
 		p := &packages[i]
-		if i > from && time.Since(began) >= batch {
+		if i > from && time.Since(began) >= span {
 			pl.mark(i, 'n')
 			record("BATCH stops before %d %s: run go-std resume", i, p.Path)
 			return 0
@@ -109,8 +113,8 @@ func runAll() int {
 		}
 	}
 	pl.mark(len(packages), 'd')
-	record("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d", len(packages)+len(skips),
-		pl.counts[cPass], pl.counts[cFail], pl.counts[cCrash], len(skips))
+	record("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d (batch %s)", len(packages)+len(skips),
+		pl.counts[cPass], pl.counts[cFail], pl.counts[cCrash], len(skips), batch)
 	if err := os.WriteFile(pl.done, nil, 0o644); err != nil {
 		record("DONE mark not written: %v", err)
 	}

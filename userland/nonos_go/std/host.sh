@@ -48,7 +48,7 @@ for k in $(seq 1 "$n"); do
 	grep -q '^SUMMARY total' "$run/console" || { echo "host.sh: batch $k did not end" >&2; exit 1; }
 	grep -E '^(RUN|PASS|FAIL|CRASH|SKIP) ' "$run/console" >> "$work/records"
 	echo "host.sh: batch $k of $n: $(grep '^SUMMARY total' "$run/console")"
-	rm -rf "$run/go-std"
+	rm -rf "$run/go-std-$k"
 done
 awk '$1 == "PASS" { p++ } $1 == "FAIL" { f++ } $1 == "CRASH" { c++ } $1 == "SKIP" { s++ }
 	{ print }

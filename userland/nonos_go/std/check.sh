@@ -56,8 +56,8 @@ go_std() { # ENV... -- ARG...
 {
 	go_std --
 	go_std -- resume
-	printf '%6d r %6d %6d %6d\n' 1 1 0 0 > "$root/go-std.at"
-	rm -f "$root/go-std.done"
+	printf '%6d r %6d %6d %6d\n' 1 1 0 0 > "$root/go-std-1.at"
+	rm -f "$root/go-std-1.done"
 	go_std -- resume
 	go_std GO_STD_BATCH_SECONDS=0 -- 0
 	go_std -- resume

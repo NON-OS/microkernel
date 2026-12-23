@@ -54,17 +54,17 @@ func stayHook() {
 }
 
 // run runs the tests of p in its unpacked directory under root, with the
-// output of the tests in root/go-std.out, and answers the verdict, what
+// output of the tests in root/go-std-K.out, and answers the verdict, what
 // the record says of it and, for a failure, the tails of the failed.
 func run(p *pkg, root string) (bool, string, string) {
-	work := filepath.Join(root, "go-std")
+	work := filepath.Join(root, "go-std-"+batch)
 	if err := unpack(p.Path, work); err != nil {
 		return false, "the package directory was not written: " + err.Error(), ""
 	}
 	if err := os.Chdir(filepath.Join(work, filepath.FromSlash(p.Path))); err != nil {
 		return false, err.Error(), ""
 	}
-	outName := filepath.Join(root, "go-std.out")
+	outName := filepath.Join(root, "go-std-"+batch+".out")
 	out, err := os.Create(outName)
 	if err != nil {
 		return false, "the test output file was not written: " + err.Error(), ""
