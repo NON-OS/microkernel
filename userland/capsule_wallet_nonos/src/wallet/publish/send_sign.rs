@@ -41,6 +41,12 @@ const NO_HASH: &str = "the signed transaction could not be hashed; not sending i
 /// GAS's answer after Sign: its nonce is the chain's pending one.
 pub fn nonce_read(state: &mut State, gas: Option<Gas>) -> bool {
     let made = gas.ok_or(NO_NONCE).and_then(|g| signed(state, g.tx_nonce));
+    taken(state, made)
+}
+
+/// What the keyring signed, at its quote and with its own hash, or why
+/// nothing was: broadcast next, once its row is written.
+pub fn taken(state: &mut State, made: Result<(Vec<u8>, Quote, [u8; 32]), &'static str>) -> bool {
     let Some(s) = state.publisher.sending.as_mut() else { return true };
     let at = made.as_ref().map(|(_, q, h)| (*q, *h)).map_err(|w| *w);
     let now = (nonos_libc::mk_uptime_ms(), crate::wallet::clock::known_s());

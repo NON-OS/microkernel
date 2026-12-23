@@ -38,6 +38,7 @@ mod pins;
 mod png;
 mod pool_forms;
 mod private_states;
+mod publish_stops;
 mod purchase;
 mod receive_states;
 mod restore_states;
