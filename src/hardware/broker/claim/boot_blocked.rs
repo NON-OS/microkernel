@@ -32,7 +32,16 @@ pub(super) fn boot_blocked(device_id: u64) -> bool {
     let requester = (r.segment, r.bus, (r.device << 3) | (r.function & 7));
     let (aliases, group) = crate::hardware::broker::confine::reach_places(device_id);
     let chipset = crate::boot::handoff::chipset_bridge;
-    claim_refused((own, requester), &aliases, &group, blocked, chipset)
+    let Some((segment, bus, devfn)) =
+        claim_refused((own, requester), &aliases, &group, blocked, chipset)
+    else {
+        return false;
+    };
+    let mut line = crate::sys::serial::Line::new();
+    line.str(b"[BROKER] claim refused: reaches ").hex(u64::from(segment)).str(b":");
+    line.hex(u64::from(bus)).str(b":").hex(u64::from(devfn >> 3)).str(b".");
+    line.hex(u64::from(devfn & 7)).str(b", kept out by the boot DMA pass").end();
+    true
 }
 
 #[cfg(target_arch = "x86_64")]

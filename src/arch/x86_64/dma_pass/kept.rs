@@ -49,18 +49,27 @@ static KEPT: Mutex<Kept> = Mutex::new(Kept {
     mapped: 0,
 });
 
-pub(super) fn block(key: Key) {
+/// What `block` did: kept the key by name, had it already, or had no room,
+/// so every function but the owner reads as blocked from now on.
+pub(super) enum Added {
+    Named,
+    Again,
+    Full,
+}
+
+pub(super) fn block(key: Key) -> Added {
     let mut kept = KEPT.lock();
     let n = kept.count;
     if kept.blocked[..n].contains(&key) {
-        return;
+        return Added::Again;
     }
     if n == MAX_BLOCKED {
         kept.all_but_owner = true;
-        return;
+        return Added::Full;
     }
     kept.blocked[n] = key;
     kept.count = n + 1;
+    Added::Named
 }
 
 /// Every function but the owner reads as blocked from now on.

@@ -31,17 +31,17 @@ fn key0((bus, device, function): (u8, u8, u8)) -> Key {
 
 /// Aliases and group members are bus, device and function on segment 0,
 /// where the isolation walk runs.
-/// `chipset`: whether a key is a chipset bridge.
+/// `chipset`: whether a key is a chipset bridge. The blocked function the
+/// claim reaches first, if it reaches one.
 pub(super) fn claim_refused(
     (own, requester): (Key, Key),
     aliases: &[(u8, u8, u8)],
     group: &[(u8, u8, u8)],
     blocked: impl Fn(Key) -> bool,
     chipset: impl Fn(Key) -> bool,
-) -> bool {
-    let reaches = |k: Key| blocked(k) && !chipset(k);
-    blocked(own)
-        || blocked(requester)
-        || aliases.iter().any(|&a| reaches(key0(a)))
-        || group.iter().any(|&m| reaches(key0(m)))
+) -> Option<Key> {
+    let reaches = |k: &Key| blocked(*k) && !chipset(*k);
+    let near = [own, requester].into_iter().find(|&k| blocked(k));
+    let far = aliases.iter().chain(group).map(|&a| key0(a)).find(reaches);
+    near.or(far)
 }

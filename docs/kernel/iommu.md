@@ -8,6 +8,7 @@ not.
 ## Parts
 
 - [What the kernel does; Which IOMMU](iommu-what-the-kernel.md)
+- [The boot DMA pass](iommu-boot-dma-pass.md)
 - [When VT-d comes into service](iommu-when-vt-d.md)
 - [Per capsule domains; When remapping is not in
   service](iommu-per-capsule-domains.md)
