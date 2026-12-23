@@ -124,7 +124,8 @@ in
         cargo build --frozen --release --target wasm32-unknown-unknown
         mkdir -p $out
         cp target/wasm32-unknown-unknown/release/nonos_proof_verify_wasm.wasm $out/
-        cp ../web/index.html ../web/app.js ../web/npv.mjs $out/
+        cp ../web/index.html ../web/app.css ../web/app.js ../web/fields.js \
+          ../web/view.js ../web/worker.js ../web/npv.mjs $out/
       '';
     };
     # The periodic cache nonos.shield embeds, built and checked by nox_bench
