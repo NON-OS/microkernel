@@ -25,6 +25,9 @@ pub struct WifiDiag {
     pub stage: Option<DriverStage>,
     /// Why bring-up stopped, when the driver says (`Driver::stop_why`).
     pub stop: Option<StopWhy>,
+    /// The hardware radio switch has Wi-Fi off, when the driver says so
+    /// (`Driver::radio_switch_off`, the Intel driver alone).
+    pub radio_switch_off: bool,
     /// The driver's receive-pipeline counters from the last scan, so the panel can
     /// show where reception stops when no networks come back.
     pub stats: ScanStats,
@@ -47,6 +50,7 @@ impl WifiDiag {
         WifiDiag {
             stage: None,
             stop: None,
+            radio_switch_off: false,
             stats: ScanStats::default(),
             datapath: None,
             net: NetStatus::NoService,

@@ -22,6 +22,10 @@ mod intel_stop_tests;
 pub mod reply;
 #[cfg(test)]
 mod reply_tests;
+#[path = "../../nonos_wifi_client/src/driver/rf_kill.rs"]
+pub mod rf_kill;
+#[cfg(test)]
+mod rf_kill_tests;
 #[path = "../../nonos_wifi_client/src/driver/stop.rs"]
 pub mod stop;
 #[cfg(test)]

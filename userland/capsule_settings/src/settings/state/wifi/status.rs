@@ -45,6 +45,7 @@ pub fn refresh_wifi_status(state: &mut State) {
         (Some(d), Some(stage)) if stage != DriverStage::Ready => d.stop_why(stage),
         _ => None,
     };
+    state.wifi_diag.radio_switch_off = driver.and_then(|d| d.radio_switch_off()) == Some(true);
     state.wifi.link = driver.and_then(|d| d.link());
     state.wifi.keeps = keeps_state();
     state.wifi.remember &= state.wifi.keeps;
