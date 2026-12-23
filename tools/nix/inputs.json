@@ -9406,6 +9406,7 @@
    ".cargo",
    "src/hardware/boot_census/cpu_line.rs",
    "src/hardware/boot_census/dma_hold.rs",
+   "src/hardware/boot_census/plain.rs",
    "src/hardware/boot_census/rule.rs",
    "src/hardware/boot_census/rule_render.rs",
    "src/hardware/boot_census/rule_tally.rs",

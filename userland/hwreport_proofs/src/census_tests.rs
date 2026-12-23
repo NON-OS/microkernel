@@ -23,6 +23,10 @@
 mod dma;
 #[path = "../../../src/hardware/boot_census/dma_hold.rs"]
 mod dma_hold;
+#[path = "../../../src/hardware/boot_census/plain.rs"]
+mod plain;
+#[path = "census_plain_tests.rs"]
+mod plain_tests;
 #[path = "../../../src/hardware/boot_census/rule.rs"]
 mod rule;
 #[path = "../../../src/hardware/boot_census/when.rs"]

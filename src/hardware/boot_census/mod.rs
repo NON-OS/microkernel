@@ -23,6 +23,7 @@
 mod cpu_line;
 mod dma_hold;
 mod gather;
+mod plain;
 pub mod rule;
 mod rule_render;
 mod rule_words;
