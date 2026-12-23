@@ -1,0 +1,202 @@
+[
+ {
+  "name": "net-tcp-rx-acc-resend-nxt",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "            resend.send.nxt = resend.send.iss;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-repeat-ignored",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "        if e.tcb.state == State::SynReceived {\n            let mut resend",
+  "new": "        if false {\n            let mut resend",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-no-room",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "    table.make_half_open_room(parent);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-rcv-nxt",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "tcb.recv.nxt = seq.wrapping_add(1);",
+  "new": "tcb.recv.nxt = seq;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-mss",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "    tcb.send.mss = crate::tcp::send_mss(mss);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-nxt-past-syn",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "    tcb.send.nxt = iss.wrapping_add(1);\n    let handle",
+  "new": "    let handle",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-no-timer",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/accept.rs",
+  "old": "    table.arm_half_open(handle, crate::clock::now_ms());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-sr-una",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/syn_received.rs",
+  "old": "    e.tcb.send.una = hdr.ack;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-sr-wl1",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/syn_received.rs",
+  "old": "    e.tcb.send.wl1 = hdr.seq;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-sr-wl2",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/syn_received.rs",
+  "old": "    e.tcb.send.wl2 = hdr.ack;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-sr-data-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/syn_received.rs",
+  "old": "    if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {",
+  "new": "    if true {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-sr-fin-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/syn_received.rs",
+  "old": "    if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {",
+  "new": "    if payload.is_empty() {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-rst-answered",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "    if hdr.has_flag(FLAG_RST) {\n        return RxAction::None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-syn-reset",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "if hdr.has_flag(FLAG_SYN) && !hdr.has_flag(FLAG_ACK) && has_listener {",
+  "new": "if false {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-synack-taken",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "if hdr.has_flag(FLAG_SYN) && !hdr.has_flag(FLAG_ACK) && has_listener {",
+  "new": "if hdr.has_flag(FLAG_SYN) && has_listener {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-ack-seq",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "return RxAction::Rst { local, remote, seq: hdr.ack, ack: 0 };",
+  "new": "return RxAction::Rst { local, remote, seq: 0, ack: 0 };",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-syn-len",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "let flags = u32::from(hdr.has_flag(FLAG_SYN)) + u32::from(hdr.has_flag(FLAG_FIN));",
+  "new": "let flags = u32::from(hdr.has_flag(FLAG_FIN));",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-fin-len",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "let flags = u32::from(hdr.has_flag(FLAG_SYN)) + u32::from(hdr.has_flag(FLAG_FIN));",
+  "new": "let flags = u32::from(hdr.has_flag(FLAG_SYN));",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-nm-payload-len",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/no_match.rs",
+  "old": "let seg_len = (payload_len as u32).wrapping_add(flags);",
+  "new": "let seg_len = flags;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-src",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "unicast(src) && unicast(dst) && src != local",
+  "new": "unicast(dst) && src != local",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-dst",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "unicast(src) && unicast(dst) && src != local",
+  "new": "unicast(src) && src != local",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-self",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "unicast(src) && unicast(dst) && src != local",
+  "new": "unicast(src) && unicast(dst)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-zero",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "a[0] != 0 && a[0] != 127",
+  "new": "a[0] != 127",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-loop",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "a[0] != 0 && a[0] != 127 &&",
+  "new": "a[0] != 0 &&",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-uni-multicast",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/unicast.rs",
+  "old": "a[0] < 224",
+  "new": "a[0] <= 224",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
