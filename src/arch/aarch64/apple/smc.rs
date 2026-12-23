@@ -24,14 +24,18 @@
 //!
 //! One command is out at a time, and an answer counts only if it carries
 //! the id of that command; a result other than 0 is a refusal. Notifications
-//! are told apart by their command. Pure: the caller moves the messages
-//! and the bytes of the shared buffer.
+//! are told apart by their command. A value of four bytes or less comes in
+//! the answer itself (macsmc.c at 8488d50bbc52, `apple_smc_rw_locked`), so an
+//! SMC whose shared buffer is at an address no window is known for, as on
+//! the M5, still gives those: `without_buffer` takes nothing else. Pure: the
+//! caller moves the messages and the bytes of the shared buffer.
 
 pub use super::smc_types::*;
 
 pub struct Smc {
-    /// The SRAM window, as the SMC addresses it: (start, length).
-    sram: (u64, u64),
+    /// The SRAM window, as the SMC addresses it: (start, length); None when
+    /// it is not known.
+    sram: Option<(u64, u64)>,
     ready: bool,
     id: u8,
     waiting: bool,
@@ -39,7 +43,16 @@ pub struct Smc {
 
 impl Smc {
     pub const fn new(sram: (u64, u64)) -> Self {
-        Smc { sram, ready: false, id: 0, waiting: false }
+        Smc { sram: Some(sram), ready: false, id: 0, waiting: false }
+    }
+
+    /// An SMC whose shared buffer cannot be reached.
+    pub const fn without_buffer() -> Self {
+        Smc { sram: None, ready: false, id: 0, waiting: false }
+    }
+
+    const fn has_buffer(&self) -> bool {
+        self.sram.is_some()
     }
 
     pub const fn initialize() -> u64 {
@@ -62,6 +75,9 @@ impl Smc {
         }
         if size > SIZE_MAX || wsize > SIZE_MAX {
             return Err(SmcError::Size);
+        }
+        if !self.has_buffer() && (cmd != MSG_READ_KEY || size > INLINE_MAX) {
+            return Err(SmcError::NoBuffer);
         }
         self.id = (self.id + 1) & 0xf;
         self.waiting = true;
@@ -93,7 +109,10 @@ impl Smc {
     /// One message from the endpoint of the SMC.
     pub fn inbound(&mut self, msg: u64) -> Result<Inbound, SmcError> {
         if !self.ready {
-            let (start, len) = self.sram;
+            let Some((start, len)) = self.sram else {
+                self.ready = true;
+                return Ok(Inbound::Unplaced);
+            };
             let end = msg.checked_add(SHMEM_SIZE).ok_or(SmcError::Shmem(msg))?;
             if msg < start || end > start.saturating_add(len) {
                 return Err(SmcError::Shmem(msg));

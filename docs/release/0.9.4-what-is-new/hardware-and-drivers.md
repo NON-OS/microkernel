@@ -57,7 +57,7 @@ No `userland/capsule_driver_*` directory was added since 0.9.3.5; the 67 existin
 | Apple AIC ([`aic.rs:38`](../../../src/arch/aarch64/apple/aic.rs#L38 "Aic")) | interrupt controller | AIC3 lines, the FIQ sources of each core, fast IPIs |
 | DART t8110 ([`unit.rs:31`](../../../src/arch/aarch64/iommu/dart/unit.rs#L31 "Dart")) | IOMMU | reset, attach, flush, faults, 16 KiB tables behind the IOMMU contract |
 | ASC mailbox and RTKit ([`rtkit_boot.rs:36`](../../../src/arch/aarch64/apple/rtkit_boot.rs#L36 "Phase")) | coprocessor | the boot handshake and the memory a coprocessor asks for, through its DART |
-| SMC ([`smc.rs:32`](../../../src/arch/aarch64/apple/smc.rs#L32 "Smc")) | system controller | keys over RTKit endpoint 0x20, power off and restart |
+| SMC ([`smc.rs:35`](../../../src/arch/aarch64/apple/smc.rs#L35 "Smc")) | system controller | keys over RTKit endpoint 0x20, power off and restart |
 | Watchdog ([`wdt.rs:42`](../../../src/arch/aarch64/apple/wdt.rs#L42 "Wdt")) | watchdog | arm, feed, disarm, restart |
 | DockChannel and MTP ([`driver.rs:57`](../../../src/arch/aarch64/apple/mtp/driver.rs#L57 "start")) | keyboard and trackpad | HID over MTP in its own DART domain; bytes relayed to the HID capsule |
 | net.raw ([`main.rs:45`](../../../userland/capsule_net_raw/src/main.rs#L45 "_start")) | lab network | raw IPv4 inject and capture on the lab card, lab build only |
