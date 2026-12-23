@@ -26,7 +26,7 @@ All the flake rows sit in the `static-hygiene` check
 
 | Tool | What it does | Who runs it |
 |---|---|---|
-| `tools/nonos_agent_learn` | trains a LoRA adapter offline on the examples of forge runs that merged green; the loss is on the answer alone and the order is shuffled from a fixed seed, so a run repeats ([README](../../tools/nonos_agent_learn/README.md)) | the static checks run its examples suite ([`nonos-ci/run-static-checks.sh:6189`](../../nonos-ci/run-static-checks.sh#L6189 "nonos_agent_learn")) |
+| `tools/nonos_agent_learn` | trains a LoRA adapter offline on the examples of forge runs that merged green; the loss is on the answer alone and the order is shuffled from a fixed seed, so a run repeats ([README](../../tools/nonos_agent_learn/README.md)) | the static checks run its examples suite ([`nonos-ci/run-static-checks.sh:6193`](../../nonos-ci/run-static-checks.sh#L6193 "nonos_agent_learn")) |
 | `tools/nonos-linux-keymap` | regenerates `userland/linux_userland/keymap-us.xkb`, the keymap a Wayland guest is given, and prints its new sha256 | nobody: regenerating is a deliberate step. The static checks hold the file to its pin with `scripts/check_keymap.py`, which needs neither tool ([`nonos-ci/run-static-checks.sh:5627-5629`](../../nonos-ci/run-static-checks.sh#L5627-L5629 "check_keymap")) |
 
 ## Build steps

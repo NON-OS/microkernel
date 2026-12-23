@@ -66,7 +66,7 @@ flowchart LR
 ### Files and vfs
 
 - Advisory locks held by an open handle (`OP_LOCK`), and access and birth times with `OP_SETTIMES`. [`capsule_vfs/src/protocol/types.rs:53`](../../../userland/capsule_vfs/src/protocol/types.rs#L53 "OP_LOCK"), [`capsule_vfs/src/protocol/types.rs:49`](../../../userland/capsule_vfs/src/protocol/types.rs#L49 "OP_SETTIMES")
-- The package drive is mounted read-only at `/pkg`, and statvfs reports the byte budget of the store and what is free of it. [`capsule_vfs/src/store/fdtable/query.rs:84`](../../../userland/capsule_vfs/src/store/fdtable/query.rs#L84 "pkg"), [`capsule_vfs/src/store/fdtable/usage.rs:72`](../../../userland/capsule_vfs/src/store/fdtable/usage.rs#L72 "space")
+- The package drive is mounted read-only at `/pkg`, and statvfs reports the byte budget of the store and what is free of it. [`capsule_vfs/src/store/fdtable/query.rs:99`](../../../userland/capsule_vfs/src/store/fdtable/query.rs#L99 "pkg"), [`capsule_vfs/src/store/fdtable/usage.rs:72`](../../../userland/capsule_vfs/src/store/fdtable/usage.rs#L72 "space")
 
 ### Settings and wallet
 

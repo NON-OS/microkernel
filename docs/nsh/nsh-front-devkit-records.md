@@ -87,9 +87,12 @@ can reach the guest, with the client files generated above:
 ```
 nsh --connect <guest-ip>:2222 --host db-1.eu.example \
     --fleet f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1 \
-    --authority authority.public --releases releases.txt \
+    --authority authority.public --releases releases.txt --files-sha256 PIN_HEX \
     --key user.secret --grant grant
 ```
+
+`--files-sha256` pins the trust files ([`userland/nsh_client/src/connect/files.rs:94`](../../userland/nsh_client/src/connect/files.rs#L94 "pinned")) as
+[the log-in runbook](nsh-vps-runbook-enrol-and-log-in.md) describes.
 
 The client checks the hybrid signature of the host, its enrolment, and its
 attestation **before** sending the user credential, then logs in and runs a
