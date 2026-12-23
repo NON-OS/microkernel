@@ -20,6 +20,7 @@ under `src/runner/tests/`.
 | `frame_scale_tests` | the frame of a window at the display scale of the shell: title bar, buttons, border and title grow by the rounding of the shell, each button answers where it is painted, the drag still tells the bar from the border, and a window grows by the frame so its content keeps its size |
 | `delivery_tests` | app_skeleton `parse_delivery` takes any frame without a panic and yields an event only from a whole NINP frame with a known kind |
 | `tray_share_tests` | the tray of the desktop shell holds each client to half and removes the items of clients that ended (`capsule_desktop_shell/src/state/tray/`) |
+| `close_line_tests` | the `[WIN-CLOSE]` line the shell says on the serial when a window closes, by its own button or the end of its app (`capsule_desktop_shell/src/server/close_line.rs`): the label, pid and window, and always one line |
 
 Run: `cargo test` in this directory. The desktop is described in
 [Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md)

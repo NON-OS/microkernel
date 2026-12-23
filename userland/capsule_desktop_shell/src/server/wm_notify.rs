@@ -16,7 +16,8 @@
 
 use super::dock_hooks;
 use crate::state::wm_notice::{decode_wm_notice, WmEvent};
-use crate::state::{app_of_window, focus_moved, Context, TOAST_WINDOW_ID};
+use crate::state::{app_of_window, focus_moved, Context, LAUNCHER_APPS, TOAST_WINDOW_ID};
+use nonos_app_skeleton::log_line::say;
 
 pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
     let Some(notice) = decode_wm_notice(buf) else {
@@ -40,6 +41,10 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
         }
         WmEvent::Closed => {
             dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, false);
+            // Named before the track below forgets the window.
+            let app = app_of_window(&ctx.taskbar, owner_pid, window_id);
+            let label = app.and_then(|i| LAUNCHER_APPS.get(i)).map(|a| a.label);
+            let _ = say(&super::close_line::closed(label, owner_pid, window_id));
         }
         WmEvent::Focused => {
             // A window the shell saw open is named by its open; any other

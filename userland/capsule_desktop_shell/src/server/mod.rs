@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod backoff;
+mod close_line;
 pub mod desktop;
 mod dispatch;
 mod display_replay;
