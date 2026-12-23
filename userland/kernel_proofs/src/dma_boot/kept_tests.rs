@@ -17,7 +17,7 @@
 //! The record is one static, so its behaviour is shown in one test, in the
 //! order a boot reaches it.
 
-use super::kept::{block, blocked, map, owner_ranges, MAX_RANGES};
+use super::kept::{block, block_all_but, blocked, map, own, owner_ranges, MAX_RANGES};
 
 #[test]
 fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
@@ -31,6 +31,10 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     assert!(blocked(disk) && blocked(child) && !blocked(display));
 
     assert_eq!(owner_ranges(display).1, 0, "no owner yet");
+    map(display, 0x7C00_0000, 0x1000);
+    assert_eq!(owner_ranges(display).1, 0, "nothing mapped for a function not the owner");
+    own(display);
+    own(disk);
     map(display, 0x7C00_0000, 0x1000);
     map(display, u64::MAX, 2);
     map(disk, 0x1000, 0x1000);
@@ -48,4 +52,11 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     assert!(blocked((0x2000 + 255, 0, 0)), "past the room");
     assert!(blocked((0, 9, 0)), "every function once the room is full");
     assert!(!blocked(display), "but the owner");
+    block_all_but(Some(disk));
+    assert!(!blocked(display), "the owner stays the one set first");
+}
+
+#[test]
+fn the_room_holds_sixteen_rmrrs_and_the_scanout() {
+    assert_eq!(MAX_RANGES, 17);
 }

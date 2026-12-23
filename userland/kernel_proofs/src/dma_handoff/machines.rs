@@ -19,25 +19,43 @@
 //! the loader writes it there. `Machine` is the pass's `DmaHw`, and keeps
 //! every stop, block and map the pass asks for.
 
-use super::dma::*;
+use super::dma::DmaHandoff;
 use super::dma_pass::DmaHw;
 use super::dma_plan::Endpoint;
+pub(super) use super::machine_parts::{f, machine, pages, record};
+
+pub(super) type Key = (u16, u8, u8);
 
 pub(super) struct Function {
     pub ep: Endpoint,
     pub bars: Vec<(u64, u64)>,
     pub stolen: Option<(u64, u64)>,
     pub rmrrs: Vec<(u64, u64)>,
+    /// Bus Master will not read back clear.
+    pub stuck: bool,
+    /// The function whose requester id its DMA carries.
+    pub via: Option<Key>,
 }
 
 pub(super) struct Machine {
     pub funcs: Vec<Function>,
+    /// Reserved memory, base and length.
     pub ram: Vec<(u64, u64)>,
     pub fb: Option<(u64, u64)>,
     pub rec: DmaHandoff,
-    pub stopped: Vec<Endpoint>,
-    pub blocked: Vec<Endpoint>,
+    pub cleared: Vec<Endpoint>,
+    pub blocked: Vec<Key>,
+    pub all_but: bool,
+    pub owner: Option<Key>,
     pub mapped: Vec<(Endpoint, u64, u64)>,
+}
+
+impl Machine {
+    /// The functions stopped and not blocked.
+    pub fn stopped(&self) -> Vec<Key> {
+        let keys = self.cleared.iter().map(|e| e.key());
+        keys.filter(|k| !self.blocked.contains(k)).collect()
+    }
 }
 
 fn find<'a>(m: &'a Machine, ep: &Endpoint) -> &'a Function {
@@ -47,7 +65,7 @@ fn find<'a>(m: &'a Machine, ep: &Endpoint) -> &'a Function {
 fn put(src: &[(u64, u64)], out: &mut [(u64, u64)]) -> usize {
     let n = src.len().min(out.len());
     out[..n].copy_from_slice(&src[..n]);
-    n
+    src.len()
 }
 
 impl DmaHw for Machine {
@@ -57,7 +75,7 @@ impl DmaHw for Machine {
         n
     }
     fn bars(&self, ep: &Endpoint, out: &mut [(u64, u64)]) -> usize {
-        put(&find(self, ep).bars, out)
+        put(&find(self, ep).bars, out).min(out.len())
     }
     fn stolen(&self, ep: &Endpoint) -> Option<(u64, u64)> {
         find(self, ep).stolen
@@ -65,46 +83,35 @@ impl DmaHw for Machine {
     fn rmrrs(&self, ep: &Endpoint, out: &mut [(u64, u64)]) -> usize {
         put(&find(self, ep).rmrrs, out)
     }
-    fn ram_or_reserved(&self, base: u64, len: u64) -> bool {
+    fn reserved(&self, base: u64, len: u64) -> bool {
         self.ram.iter().any(|&(b, l)| b <= base && base + len <= b + l)
     }
-    fn stop(&mut self, ep: &Endpoint) {
-        self.stopped.push(*ep);
+    fn requester(&self, ep: &Endpoint) -> Option<Key> {
+        find(self, ep).via
     }
-    fn block(&mut self, ep: &Endpoint) {
-        self.blocked.push(*ep);
+    fn stop(&mut self, ep: &Endpoint) -> bool {
+        if find(self, ep).stuck {
+            return false;
+        }
+        self.cleared.push(*ep);
+        true
+    }
+    fn block(&mut self, key: Key) {
+        if !self.blocked.contains(&key) {
+            self.blocked.push(key);
+        }
+    }
+    fn blocked(&self, key: Key) -> bool {
+        self.blocked.contains(&key) || (self.all_but && self.owner != Some(key))
+    }
+    fn block_all_but(&mut self, owner: Option<Key>) {
+        self.all_but = true;
+        self.owner = self.owner.or(owner);
+    }
+    fn own(&mut self, ep: &Endpoint) {
+        self.owner = self.owner.or(Some(ep.key()));
     }
     fn map(&mut self, ep: &Endpoint, base: u64, len: u64) {
         self.mapped.push((*ep, base, len));
     }
-}
-
-pub(super) fn f(seg: u16, bus: u8, devfn: u8, class: u8, header: u8) -> Function {
-    let ep = Endpoint { segment: seg, bus, devfn, class, header };
-    Function { ep, bars: vec![], stolen: None, rmrrs: vec![] }
-}
-
-pub(super) fn record(masters: &[(u16, u8, u8, u8)], scanout: (u64, u64)) -> DmaHandoff {
-    let mut r = DmaHandoff { magic: DMA_HANDOFF_MAGIC, ..Default::default() };
-    for (i, &(segment, bus, devfn, reason)) in masters.iter().enumerate() {
-        r.masters[i] = DmaMaster { segment, bus, devfn, reason, reserved: [0; 3] };
-    }
-    r.count = masters.len() as u8;
-    (r.scanout_base, r.scanout_len) = scanout;
-    r
-}
-
-pub(super) fn machine(
-    funcs: Vec<Function>,
-    ram: Vec<(u64, u64)>,
-    fb: Option<(u64, u64)>,
-    rec: DmaHandoff,
-) -> Machine {
-    Machine { funcs, ram, fb, rec, stopped: vec![], blocked: vec![], mapped: vec![] }
-}
-
-/// Round `fb` out to whole pages, as the loader writes the scanout.
-pub(super) fn pages(fb: (u64, u64)) -> (u64, u64) {
-    let base = fb.0 & !0xFFF;
-    (base, ((fb.0 + fb.1 + 0xFFF) & !0xFFF) - base)
 }

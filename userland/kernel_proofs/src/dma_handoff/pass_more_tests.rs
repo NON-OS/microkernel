@@ -19,7 +19,7 @@
 
 use super::dma::*;
 use super::machines::{f, machine, pages, record};
-use super::pass_tests::{keys, pass};
+use super::pass_tests::pass;
 
 /// A server whose loader overflowed the table: all but the BMC display that
 /// owns the framebuffer are blocked.
@@ -35,8 +35,9 @@ fn a_server_with_several_units_and_an_overflowed_record() {
     rec.flags = DMA_FLAG_OVERFLOW;
     let mut m = machine(funcs, vec![], Some(fb), rec);
     let p = pass(&mut m);
-    assert!(p.owner_found && m.stopped.is_empty());
+    assert!(p.owner_found && m.stopped().is_empty());
     assert_eq!(p.blocked, 20, "every NIC, listed or not");
+    assert!(m.all_but && m.owner == Some((0, 3, 0)), "and every function found later");
     assert_eq!(p.left, 2, "the host bridge and the owner");
 }
 
@@ -47,7 +48,7 @@ fn a_machine_with_no_display() {
     let mut m = machine(funcs, vec![], None, record(&[], (0, 0)));
     let p = pass(&mut m);
     assert!(!p.owner_found && m.mapped.is_empty() && m.blocked.is_empty());
-    assert_eq!(keys(&m.stopped), vec![(0, 2, 0), (0, 4, 0)]);
+    assert_eq!(m.stopped(), vec![(0, 2, 0), (0, 4, 0)]);
 }
 
 /// Two functions whose windows both hold the framebuffer: no owner, so no
@@ -75,4 +76,5 @@ fn a_scanout_outside_ram_is_not_mapped() {
     let mut m = machine(vec![igpu], vec![], Some(fb), record(&[(0, 0, 0x10, 1)], pages(fb)));
     let p = pass(&mut m);
     assert!(p.owner_found && m.mapped.is_empty());
+    assert!(p.scanout_elsewhere, "and the log says so");
 }

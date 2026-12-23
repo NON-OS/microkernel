@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The DMA hand-off record and the rule the kernel checks it by: the kernel
-//! types/dma.rs, dma_rule.rs, dma_verdict.rs, dma_plan.rs, dma_scanout.rs and
-//! dma_pass.rs, mounted side by side as there.
+//! types/dma.rs, dma_rule.rs, dma_verdict.rs, dma_plan.rs, dma_scanout.rs,
+//! dma_owner.rs, dma_steps.rs and dma_pass.rs, mounted side by side as there.
 
 #[path = "../../../../src/boot/handoff/types/dma.rs"]
 pub mod dma;
+#[path = "../../../../src/boot/handoff/types/dma_owner.rs"]
+pub mod dma_owner;
 #[path = "../../../../src/boot/handoff/types/dma_pass.rs"]
 pub mod dma_pass;
 #[path = "../../../../src/boot/handoff/types/dma_plan.rs"]
@@ -28,13 +30,19 @@ pub mod dma_plan;
 pub mod dma_rule;
 #[path = "../../../../src/boot/handoff/types/dma_scanout.rs"]
 pub mod dma_scanout;
+#[path = "../../../../src/boot/handoff/types/dma_steps.rs"]
+pub mod dma_steps;
 #[path = "../../../../src/boot/handoff/types/dma_verdict.rs"]
 pub mod dma_verdict;
 
 #[cfg(test)]
+mod machine_parts;
+#[cfg(test)]
 mod machines;
 #[cfg(test)]
 mod pass_more_tests;
+#[cfg(test)]
+mod pass_review_tests;
 #[cfg(test)]
 mod pass_tests;
 #[cfg(test)]

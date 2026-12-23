@@ -20,7 +20,7 @@
 //! rules it leans on are `stolen_rule.rs` and `memory_rule.rs`, and
 //! `kept.rs` holds what it decided for the bring-up that follows.
 
-use crate::boot::handoff::types::dma_pass::MAX_WINDOWS;
+use crate::boot::handoff::types::dma_pass::MAX_RMRRS;
 use crate::boot::handoff::types::memory;
 
 mod hw;
@@ -28,5 +28,7 @@ pub mod kept;
 pub mod memory_rule;
 mod pass;
 pub mod stolen_rule;
+pub mod stop_rule;
+mod walk;
 
 pub use pass::run_boot_pass;

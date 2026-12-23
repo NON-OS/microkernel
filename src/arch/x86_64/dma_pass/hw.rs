@@ -16,46 +16,26 @@
 
 //! `DmaHw` over this machine: the functions are the PCI walk, VMD children
 //! included; their windows are their memory BARs and Intel stolen memory;
-//! their RMRRs come from the DMAR; RAM or reserved is the loader's map. A
-//! stop clears bus mastering in config space; a block clears it as well,
-//! keeps the function out of every domain (kept.rs) and names it.
+//! their RMRRs come from the DMAR; reserved is the loader's map. A stop
+//! clears Bus Master and reads it back (stop_rule.rs); a block keeps the
+//! function out of every domain (kept.rs) and names it.
 
 extern crate alloc;
 
+use super::stop_rule;
+use super::walk::{address, config, endpoint, Cmd};
 use super::{kept, memory_rule, stolen_rule};
 use crate::arch::x86_64::iommu::unit::coverage::reserved_for;
 use crate::boot::handoff::types::dma_pass::DmaHw;
 use crate::boot::handoff::types::dma_plan::Endpoint;
 use crate::boot::handoff::MemoryMapEntry;
-use crate::drivers::pci::constants::CMD_BUS_MASTER;
-use crate::drivers::pci::types::{HeaderType, PciAddress, PciDevice};
-use crate::drivers::pci::ConfigSpace;
+use crate::drivers::pci::types::PciDevice;
+use crate::drivers::pci::vmd::dma_requester;
 use alloc::vec::Vec;
 
 pub(super) struct KernelHw<'a> {
     pub devices: Vec<PciDevice>,
     pub map: &'a [MemoryMapEntry],
-}
-
-pub(super) fn endpoint(d: &PciDevice) -> Endpoint {
-    let kind = match d.header_type {
-        HeaderType::Standard => 0,
-        HeaderType::PciToPciBridge => 1,
-        HeaderType::CardBusBridge => 2,
-        HeaderType::Unknown(raw) => raw & 0x7F,
-    };
-    let a = d.address;
-    Endpoint {
-        segment: a.segment,
-        bus: a.bus,
-        devfn: (a.device << 3) | (a.function & 7),
-        class: d.class_code.class,
-        header: kind | if d.multifunction { 0x80 } else { 0 },
-    }
-}
-
-fn config(ep: &Endpoint) -> ConfigSpace {
-    ConfigSpace::new(PciAddress::in_segment(ep.segment, ep.bus, ep.devfn >> 3, ep.devfn & 7))
 }
 
 impl KernelHw<'_> {
@@ -93,11 +73,12 @@ impl DmaHw for KernelHw<'_> {
             return 0;
         }
         let ranges = reserved_for(ep.bus, ep.devfn >> 3, ep.devfn & 7);
-        let ranges = ranges.into_iter().map(|(b, e)| (b, e - b));
-        out.iter_mut().zip(ranges).map(|(slot, r)| *slot = r).count()
+        let named = ranges.len();
+        out.iter_mut().zip(ranges.into_iter().map(|(b, e)| (b, e - b))).for_each(|(o, r)| *o = r);
+        named
     }
 
-    fn ram_or_reserved(&self, base: u64, len: u64) -> bool {
+    fn reserved(&self, base: u64, len: u64) -> bool {
         let regions = self.map.iter().map(|e| {
             let end = e.physical_start.saturating_add(e.page_count.saturating_mul(4096));
             (e.physical_start, end, memory_rule::memory(e.memory_type))
@@ -105,17 +86,36 @@ impl DmaHw for KernelHw<'_> {
         memory_rule::covered(regions, base, len)
     }
 
-    fn stop(&mut self, ep: &Endpoint) {
-        let _ = config(ep).update_command(|c| c & !CMD_BUS_MASTER);
+    fn requester(&self, ep: &Endpoint) -> Option<(u16, u8, u8)> {
+        let r = dma_requester(address(ep));
+        let key = (r.segment, r.bus, (r.device << 3) | (r.function & 7));
+        (key != ep.key()).then_some(key)
     }
 
-    fn block(&mut self, ep: &Endpoint) {
-        self.stop(ep);
-        kept::block((ep.segment, ep.bus, ep.devfn));
-        super::pass::say_blocked(ep);
+    fn stop(&mut self, ep: &Endpoint) -> bool {
+        stop_rule::stop(&mut Cmd(config(ep)))
+    }
+
+    fn block(&mut self, key: (u16, u8, u8)) {
+        if !kept::blocked(key) {
+            super::pass::say_blocked(key);
+        }
+        kept::block(key);
+    }
+
+    fn blocked(&self, key: (u16, u8, u8)) -> bool {
+        kept::blocked(key)
+    }
+
+    fn block_all_but(&mut self, owner: Option<(u16, u8, u8)>) {
+        kept::block_all_but(owner);
+    }
+
+    fn own(&mut self, ep: &Endpoint) {
+        kept::own(ep.key());
     }
 
     fn map(&mut self, ep: &Endpoint, base: u64, len: u64) {
-        kept::map((ep.segment, ep.bus, ep.devfn), base, len);
+        kept::map(ep.key(), base, len);
     }
 }

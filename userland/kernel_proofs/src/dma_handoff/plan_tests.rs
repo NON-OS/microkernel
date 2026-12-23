@@ -24,7 +24,7 @@ use super::dma_scanout::{domain_ranges, inside_one, scanout_mapping, ScanoutPlac
 use super::tests::{good, master};
 
 fn ep(bus: u8, class: u8) -> Endpoint {
-    Endpoint { segment: 0, bus, devfn: 0x10, class, header: 0 }
+    Endpoint { segment: 0, bus, devfn: 0x10, class, subclass: 0, header: 0, vmd: false }
 }
 
 fn acc(trusted: bool) -> DmaAccepted {
@@ -35,14 +35,14 @@ const NIC: u8 = 0x02;
 const DISPLAY: u8 = 0x03;
 
 #[test]
-fn bridges_are_never_touched() {
+fn bridges_and_the_chipset_are_left_when_unlisted() {
     let r = good();
     for header in [0x01u8, 0x81, 0x02] {
         let e = Endpoint { header, ..ep(9, NIC) };
         assert_eq!(action(&acc(true), &r, &e, None), DmaAction::Leave, "header {header:#x}");
         assert_eq!(action(&acc(false), &r, &e, None), DmaAction::Leave, "header {header:#x}");
     }
-    let host = ep(0, CLASS_BRIDGE);
+    let host = Endpoint { devfn: 0, ..ep(0, CLASS_BRIDGE) };
     assert_eq!(action(&acc(true), &r, &host, None), DmaAction::Leave);
     assert_eq!(
         action(&acc(false), &r, &host, None),

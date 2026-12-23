@@ -32,4 +32,6 @@ fn bring_up_starts_each_function_as_the_boot_pass_left_it() {
     let picked = text.find("ranges_for(pass_blocked").expect("pick");
     let filtered = text.find("ranges.retain(").expect("filter");
     assert!(picked < filtered, "the usable-RAM filter applies to the pass's ranges too");
+    assert_eq!(text.matches("ranges=").count(), 0, "never replaced after it is chosen");
+    assert_eq!(text.matches("letmutranges").count(), 1, "and chosen once");
 }
