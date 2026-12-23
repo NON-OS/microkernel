@@ -16,15 +16,15 @@
 
 //! UDP datagrams through socket2.
 
-use crate::datagram_refusal::{sent, Checked};
+use crate::datagram_refusal::{bound, sent, Checked};
 
 /// The UDP echo on the host through socket2, as tokio and other crates reach
 /// sockets. The socket says it is DGRAM; recv_from returns the payload as
 /// sent, without the six-byte sender the service puts ahead of it, and names
 /// the echo; and a read timeout set on the socket holds, on the socket
 /// itself rather than on a borrowed std socket, so a read never waits
-/// forever. Off Direct send_to is refused at once, by design, and the check
-/// says SKIP (datagram_refusal.rs).
+/// forever. Off Direct the bind, or send_to, is refused at once, by design,
+/// and the check says SKIP (datagram_refusal.rs).
 pub(super) fn socket2_datagrams() -> Result<Checked, String> {
     use socket2::{Domain, Protocol, SockAddr, Socket, Type};
     use std::mem::MaybeUninit;
@@ -36,7 +36,9 @@ pub(super) fn socket2_datagrams() -> Result<Checked, String> {
         return Err("type() is not DGRAM".into());
     }
     let any: std::net::SocketAddr = "0.0.0.0:0".parse().expect("address");
-    s.bind(&SockAddr::from(any)).map_err(|e| format!("bind: {e:?}"))?;
+    if let Err(found) = bound(|| s.bind(&SockAddr::from(any))) {
+        return found;
+    }
     s.set_read_timeout(Some(Duration::from_secs(5))).map_err(|e| format!("{e:?}"))?;
     if let Err(found) = sent(echo, || s.send_to(b"socket2-nonos", &SockAddr::from(echo))) {
         return found;

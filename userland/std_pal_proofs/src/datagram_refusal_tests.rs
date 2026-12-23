@@ -16,9 +16,11 @@
 
 //! The datagram checks of spawn_proof (capsule_spawn_proof/src/
 //! datagram_refusal.rs): the refusal of the route, ENOTCONN at once, is a
-//! SKIP that says why; any other failure of send_to fails the check.
+//! SKIP that says why; any other failure of send_to fails the check. A bind
+//! the route refuses, PermissionDenied, is a SKIP as well; any other failure
+//! of the bind still fails the check.
 
-use crate::datagram_refusal::{refused, sent, Checked, AT_ONCE};
+use crate::datagram_refusal::{bind_refused, bound, refused, sent, Checked, AT_ONCE};
 use std::io::{Error, ErrorKind};
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -50,4 +52,23 @@ fn a_slow_enotconn_or_another_error_fails_the_check() {
         assert!(matches!(&failed, Err(Err(why)) if why.starts_with("send_to:")), "{failed:?}");
     }
     assert_eq!(sent(echo(), || Ok(11)), Ok(()));
+}
+
+#[test]
+fn a_bind_the_route_refuses_is_a_skip_that_says_why() {
+    let e = Error::new(ErrorKind::PermissionDenied, "the chosen network takes no datagrams");
+    let why = bind_refused(&e).expect("the route refused it");
+    assert!(why.contains("in the clear") && why.contains("EACCES"), "{why}");
+    let skip = bound(|| Err::<(), _>(e));
+    assert!(matches!(&skip, Err(Ok(Checked::Skip(said))) if said.contains("EACCES")), "{skip:?}");
+}
+
+#[test]
+fn any_other_bind_failure_fails_the_check() {
+    for kind in [ErrorKind::AddrInUse, ErrorKind::NotConnected, ErrorKind::Other] {
+        assert_eq!(bind_refused(&Error::new(kind, "x")), None, "{kind:?}");
+        let failed = bound(|| Err::<(), _>(Error::new(kind, "x")));
+        assert!(matches!(&failed, Err(Err(why)) if why.starts_with("bind:")), "{failed:?}");
+    }
+    assert_eq!(bound(|| Ok::<_, Error>(7)), Ok(7));
 }

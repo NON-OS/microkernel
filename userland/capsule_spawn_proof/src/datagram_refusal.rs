@@ -22,7 +22,11 @@
 //! the clear off Direct. That refusal is by design and answered at once, so
 //! a check meeting it says SKIP and why, as the TCP checks do
 //! (local_peer.rs); a NotConnected that took AT_ONCE or longer is not it.
-//! Pure, so std_pal_proofs holds it.
+//! Off Direct net.core binds no UDP port either, as one takes datagrams in
+//! from anyone in the clear, and std says so on the bind as
+//! PermissionDenied (EACCES, abi/services.toml): a SKIP too, where any
+//! other failure of the bind fails the check. Pure, so std_pal_proofs holds
+//! it.
 
 use std::io::{Error, ErrorKind};
 use std::net::SocketAddr;
@@ -62,4 +66,19 @@ pub fn sent(
             .map(Checked::Skip)
             .ok_or(format!("send_to: {e:?}"))),
     }
+}
+
+/// The SKIP reason for a bind that failed with `e`, or None when that is
+/// not the refusal of the route.
+pub fn bind_refused(e: &Error) -> Option<String> {
+    (e.kind() == ErrorKind::PermissionDenied).then(|| {
+        "off Direct, no UDP port is bound, as one takes datagrams in the clear; bind refused EACCES"
+            .to_string()
+    })
+}
+
+/// The check `bind` makes: what it bound, else the Skip of a refused route
+/// or the error that fails the check.
+pub fn bound<T>(bind: impl FnOnce() -> std::io::Result<T>) -> Result<T, Result<Checked, String>> {
+    bind().map_err(|e| bind_refused(&e).map(Checked::Skip).ok_or(format!("bind: {e:?}")))
 }
