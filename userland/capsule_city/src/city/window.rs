@@ -93,5 +93,8 @@ impl App for CityApp {
         let moving = super::deco::moving(self.still);
         super::look_lines::motion_painted(&mut self.motion_said, moving, (fb.width, fb.height));
         super::frametime::end(start, (fb.width, fb.height));
+        if let Some(line) = self.heap_said.at(self.clock.now(), nonos_libc::heap_stats().used) {
+            nonos_libc::slice::bytes::debug_line(line.as_ref());
+        }
     }
 }

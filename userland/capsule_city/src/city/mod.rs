@@ -33,6 +33,7 @@ mod frame_slow;
 mod frame_spread;
 mod frametime;
 mod grade;
+mod heap_say;
 mod hud;
 mod look;
 mod look_lines;

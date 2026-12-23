@@ -1,16 +1,15 @@
-# The City opened from a clean start and played, on the test image (make
-# test-image), built with nonos-capsule-city and the City's development
-# features (city-frametime), driven with tools/nonos-drive. Setup, the
-# unlock, the Terminal and its console are the steps of
+# The City opened from a clean start and run, on the one test image (make
+# test-image) built with nonos-capsule-city, driven with tools/nonos-drive.
+# Setup, the unlock, the Terminal and its console are the steps of
 # userland/nonos_musl/test/libc-test.steps. `city` at the console opens the
 # City (tools/nonos_city_gate/README.md opens it the same way); its first
-# frame says `[APP] City: first frame at`. It plays the 16-agent recorded log
-# for five minutes, and every 60 paints it says `[CITY-FRAMES]` with the
-# p50, p99 and max of its paint times, and `[CITY-FT]` the paints, the
-# paint rate and the heap (capsule_city/src/city/frametime.rs). Z holds the
-# decoration still and says `[CITY-MOTION] off`. Ctrl+Alt+T and
+# frame says `[APP] City: first frame at`. Every five minutes open it says
+# `[CITY-HEAP] minute M used_kb=U` (capsule_city/src/city/heap_say.rs). Z
+# holds the decoration still and says `[CITY-MOTION] off`. Ctrl+Alt+T and
 # `kill city` close it, and the shell says `[WIN-CLOSE] City closed`.
-# benchmarks/city/one_core.py runs the same steps on one core without a GPU.
+# benchmarks/city/one_core.py runs the same steps on one core without a GPU,
+# on a build with the City's development feature city-frametime, which also
+# plays the 16-agent recorded log and says `[CITY-FT]` and `[CITY-FRAMES]`.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -67,8 +66,7 @@ key:ret
 until:[APP] City: first frame at:180
 wait:60
 shot:city-open
-until:[CITY-FT]:300
-wait:240
+until:[CITY-HEAP] minute 5:420
 shot:city-5min
 key:z
 until:[CITY-MOTION] off:30

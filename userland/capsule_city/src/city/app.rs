@@ -68,6 +68,8 @@ pub struct CityApp {
     pub(super) deco: u64,
     pub(super) still: bool,
     pub(super) motion_said: Option<bool>,
+    /// The heap lines said (heap_say.rs).
+    pub(super) heap_said: super::heap_say::HeapSay,
     /// The close that found the save refused, so the next close closes.
     pub(super) close_refused: bool,
 }
@@ -103,6 +105,7 @@ impl CityApp {
             deco: 0,
             still: false,
             motion_said: None,
+            heap_said: Default::default(),
             close_refused: false,
         };
         app.hud.look = app.look.name();
