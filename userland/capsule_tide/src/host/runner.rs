@@ -80,8 +80,8 @@ pub(super) fn runner(
         let kept = experts.as_ref().map_or(0, |c| c.bytes());
         // Read ahead on a thread of its own, or in place where none starts.
         let runner: Box<dyn Runner> = match crate::reading::reading(parts) {
-            Ok(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io, experts }),
-            Err(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: *io, experts }),
+            Ok(io) => Box::new(Riding::new((Hands, kernels), (cfg, refs, plan), io, experts)),
+            Err(io) => Box::new(Riding::new((Hands, kernels), (cfg, refs, plan), *io, experts)),
         };
         Ok((runner, kept, mib))
     }

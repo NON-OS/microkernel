@@ -84,8 +84,7 @@ fn owned_runners_on_parts() {
             head: None,
         };
         assert_eq!(run(&mut joined, &cfg), want, "{arch} held");
-        let mut riding =
-            Riding { pool: Serial, kernels: &SCALAR, cfg, refs, plan, io, experts: None };
+        let mut riding = Riding::new((Serial, &SCALAR), (cfg, refs, plan), io, None);
         assert_eq!(run(&mut riding, &cfg), want, "{arch} riding");
         let streamed = riding.bytes_streamed();
         assert!(streamed > 0 && held.bytes_streamed() == 0);
