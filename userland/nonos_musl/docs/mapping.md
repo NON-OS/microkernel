@@ -7,6 +7,7 @@ This page covers which C library calls map onto which NONOS calls and services, 
 | Area | Backed by |
 |---|---|
 | files, directories, cwd | vfs_pool (`abi/services.toml [vfs]`); cwd kept in the library |
+| realpath | the walk of musl, a readlink of each prefix, which follows any link readlink reads (the readlink of this library reads none yet: it answers EINVAL for every path that exists), but none of a prefix that is the root of a rooted process (MkFileRoot) or a folder above it ([`overlay/src/misc/realpath.c`](../overlay/src/misc/realpath.c), [`overlay/src/nonos/root_prefix.c`](../overlay/src/nonos/root_prefix.c)): the root gate of vfs_pool refuses those EACCES and serves the paths below the root by their text, so to that process they are folders. An EACCES on any other prefix is still an error, and a process with no root walks as musl does |
 | stdin, stdout, stderr | MSRD, MSOW |
 | IPv4 TCP and UDP | net.sockets (`[sockets]`) |
 | pipes, `AF_UNIX` socketpairs | buffers in this process (`pipe.c`, `unix.c`) |
