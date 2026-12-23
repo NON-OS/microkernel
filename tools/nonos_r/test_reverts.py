@@ -41,8 +41,8 @@ REVERTS = (
      STARTS + "test_another_program_is_refused"),
     ("nonos_r.starts", 'out += [f"{pid} ran no program (a fork)" for pid in made if pid not in ran]', "pass",
      STARTS + "test_a_process_that_runs_no_program_is_refused"),
-    ("nonos_seal.store", "(JAVA_TEST_FEATURE, JAVA_TEST_GROUP),\n                           (R_TEST_FEATURE, R_TEST_GROUP)):",
-     "(JAVA_TEST_FEATURE, JAVA_TEST_GROUP)):",
+    ("nonos_seal.store", "(R_TEST_FEATURE, R_TEST_GROUP), (STAGE_FEATURE, STAGE_GROUP)):",
+     "(STAGE_FEATURE, STAGE_GROUP)):",
      "nonos_dev_image_tests.test_store_r_test.RTestPackInStore.test_a_release_with_the_feature_is_refused"),
 )
 # Runs TEST with MODULE changed: the new code is run over the module, and
