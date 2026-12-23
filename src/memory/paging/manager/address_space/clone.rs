@@ -27,6 +27,7 @@
 use super::super::core::PagingManager;
 use crate::memory::addr::PhysAddr;
 use crate::memory::paging::constants::{KERNEL_ASID, PAGE_TABLE_ENTRIES};
+use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::{PagingError, PagingResult};
 use crate::memory::unified::phys_to_virt_checked;
 
@@ -40,7 +41,10 @@ impl PagingManager {
     /// `page_table_pa` is a frame allocated as the root of a new space and
     /// named by no table, directory entry or cpu yet, so its entries are this
     /// call to write.
-    pub(super) unsafe fn clone_kernel_half_into(&self, page_table_pa: PhysAddr) -> PagingResult<()> {
+    pub(super) unsafe fn clone_kernel_half_into(
+        &self,
+        page_table_pa: PhysAddr,
+    ) -> PagingResult<()> {
         let page_table_va =
             phys_to_virt_checked(page_table_pa).ok_or(PagingError::NoActivePageTable)?;
         // SAFETY: the directmap view of the new root, a whole 4 KiB frame
@@ -48,7 +52,7 @@ impl PagingManager {
         let page_table =
             unsafe { &mut *(page_table_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
         for entry in page_table.iter_mut() {
-            *entry = 0;
+            store(entry, 0);
         }
         crate::arch::paging::seed_user_root(page_table);
         if !crate::arch::paging::USER_ROOT_HOLDS_KERNEL {
@@ -64,7 +68,7 @@ impl PagingManager {
             unsafe { &*(kernel_table_va.as_u64() as *const [u64; PAGE_TABLE_ENTRIES]) };
         let mut populated = 0usize;
         for i in PML4_KERNEL_HALF_START..PAGE_TABLE_ENTRIES {
-            page_table[i] = kernel_table[i];
+            store(&mut page_table[i], kernel_table[i]);
             if kernel_table[i] != 0 {
                 populated += 1;
             }

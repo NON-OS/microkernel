@@ -18,3 +18,8 @@
 pub mod constants;
 
 pub mod types;
+
+#[path = "../../../../../src/memory/paging/entry_store.rs"]
+pub mod entry_store;
+#[cfg(test)]
+mod one_writer_tests;

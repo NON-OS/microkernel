@@ -22,6 +22,7 @@ use super::super::super::tlb_scope::mutation_asid;
 use crate::arch::paging::descriptor;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::constants::pte_address;
+use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::PagingResult;
 
 impl PagingManager {
@@ -36,7 +37,7 @@ impl PagingManager {
         // the running root, through the directmap; the manager lock held
         // with &self means no other walker writes it meanwhile.
         unsafe {
-            *entry = descriptor::leaf(pte_address(*entry), new_flags | size_bit);
+            store(&mut *entry, descriptor::leaf(pte_address(*entry), new_flags | size_bit));
         }
         /*
          * One invalidation for one write, owed whatever the change: the entry

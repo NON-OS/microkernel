@@ -116,6 +116,6 @@ fn the_kernels_mmap_installs_fresh_leaves_only() {
     assert!(KERNEL_MAP.contains("map_page_fresh(va, frame, self.perms)"));
     assert!(!KERNEL_MAP.contains("map_page(va, frame"));
     let refuse = INSTALL.find("if fresh && pte_is_present(old) {").expect("the refusal");
-    let write = INSTALL.find("l1[l1_idx] = descriptor::leaf(").expect("the write");
+    let write = INSTALL.find("store(&mut l1[l1_idx], descriptor::leaf(").expect("the write");
     assert!(refuse < write, "the leaf is written before the refusal");
 }

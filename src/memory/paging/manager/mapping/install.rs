@@ -25,6 +25,7 @@ use super::tables::{direct, last_at};
 use crate::arch::paging::descriptor;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
+use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::{PagingError, PagingResult};
 
 // CR3 holds the PML4 physical address in bits [51:12]; the low 12 bits are
@@ -59,7 +60,7 @@ impl PagingManager {
             if fresh && pte_is_present(old) {
                 return Err(PagingError::AlreadyMapped);
             }
-            l1[l1_idx] = descriptor::leaf(pa.as_u64(), flags);
+            store(&mut l1[l1_idx], descriptor::leaf(pa.as_u64(), flags));
             pte_is_present(old)
         };
         /*

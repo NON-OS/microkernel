@@ -23,6 +23,7 @@ use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 use super::boot_identity::mark_boot_identity_gone;
 use super::read_cr3::read_cr3;
 use super::write_cr3::write_cr3;
+use crate::memory::paging::entry_store::store;
 
 const PML4_INDEX_LOW_IDENTITY: usize = 0;
 // First kernel-half PML4 slot: everything below is the low half.
@@ -58,7 +59,7 @@ pub fn clear_low_half() -> Result<(), &'static str> {
     unsafe {
         let pml4 = pml4_virt as *mut u64;
         for idx in PML4_INDEX_LOW_IDENTITY..PML4_INDEX_KERNEL_HALF {
-            pml4.add(idx).write(0);
+            store(&mut *pml4.add(idx), 0);
         }
         write_cr3(cr3);
     }

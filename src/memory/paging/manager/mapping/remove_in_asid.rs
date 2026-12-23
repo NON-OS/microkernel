@@ -25,6 +25,7 @@ use super::super::tlb_scope::is_kernel_half;
 use super::tables::{direct, last_at};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
+use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::{PagingError, PagingResult};
 
 impl PagingManager {
@@ -53,7 +54,7 @@ impl PagingManager {
                 return Err(PagingError::PtNotPresent);
             }
             let pa = PhysAddr::new(pte_address(l1[l1_idx]));
-            l1[l1_idx] = 0;
+            store(&mut l1[l1_idx], 0);
             pa
         };
 

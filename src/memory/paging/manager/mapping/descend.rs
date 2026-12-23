@@ -23,6 +23,7 @@
 //! entries, then write a leaf into it or clear one there.
 
 use crate::arch::paging::descriptor;
+use crate::memory::paging::entry_store::store;
 
 /// Entries in one table.
 pub(super) const ENTRIES: usize = 512;
@@ -77,7 +78,7 @@ pub(super) fn last_table<T: Tables>(
                 return Err(Stop::Absent(level));
             }
             let new = t.fresh().ok_or(Stop::NoFrame)?;
-            t.table(pa)[i] = descriptor::table(new, true);
+            store(&mut t.table(pa)[i], descriptor::table(new, true));
             new
         } else if level < 4 && descriptor::is_block(e) {
             return Err(Stop::Block(level));

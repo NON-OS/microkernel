@@ -28,6 +28,7 @@ use crate::arch::paging::descriptor;
 use crate::memory::addr::PhysAddr;
 use crate::memory::frame_alloc;
 use crate::memory::paging::constants::{pte_is_present, PAGE_TABLE_ENTRIES};
+use crate::memory::paging::entry_store::store;
 use crate::memory::paging::error::{PagingError, PagingResult};
 use crate::memory::unified::phys_to_virt_checked;
 
@@ -54,9 +55,9 @@ pub(super) unsafe fn seed_kernel_half_pdpts(kernel_cr3: PhysAddr) -> PagingResul
         // below is written: its directmap view is this loop alone.
         let pdpt = unsafe { &mut *(pdpt_va.as_u64() as *mut [u64; PAGE_TABLE_ENTRIES]) };
         for entry in pdpt.iter_mut() {
-            *entry = 0;
+            store(entry, 0);
         }
-        pml4[i] = descriptor::table(pdpt_frame.as_u64(), false);
+        store(&mut pml4[i], descriptor::table(pdpt_frame.as_u64(), false));
     }
     Ok(())
 }

@@ -5,6 +5,7 @@
 extern crate alloc;
 
 pub mod constants;
+pub mod entry_store;
 pub mod error;
 pub mod manager;
 mod stats;
@@ -15,5 +16,3 @@ pub use constants::*;
 pub use error::{PageFaultInfo, PagingError, PagingResult};
 pub use manager::*;
 pub use types::{PageMapping, PagePermissions, PageSize, PagingStats};
-
-

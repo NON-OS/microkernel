@@ -27,7 +27,7 @@ const RELRO: &str = include_str!("../../../src/elf/loader/core/relro.rs");
 #[test]
 fn the_installer_refuses_a_present_leaf_before_it_writes() {
     let refuse = INSTALL.find("if fresh && pte_is_present(old) {").expect("the refusal");
-    let write = INSTALL.find("l1[l1_idx] = descriptor::leaf(").expect("the write");
+    let write = INSTALL.find("store(&mut l1[l1_idx], descriptor::leaf(").expect("the write");
     assert!(refuse < write);
 }
 
