@@ -35,9 +35,9 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/judge.py",
         "tools/nonos_test_image/rows.toml", "tools/nonos_test_image/test_rows.py",
         "tools/nonos_test_image/test_walk.py", "tools/nonos_test_image/test_judge.py", "tools/nonos-drive-rows", "tools/nonos-test-image",
-        "tools/nonos_need/__init__.py", "Cargo.toml")
+        "Cargo.toml")
 # Read by the registry test, never mutated.
-LINKED = ("userland", "tools/nonos_boot_lanes")
+LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need")
 
 
 def suite(tree: Path) -> int:

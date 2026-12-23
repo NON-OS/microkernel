@@ -242,8 +242,8 @@
  {
   "name": "main-stack-shares",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "alone = true\n",
-  "new": ""
+  "old": "# libc-test 0 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.\nalone = true\n",
+  "new": "# libc-test 0 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.\n"
  },
  {
   "name": "unjudged",
