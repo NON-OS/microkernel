@@ -1,0 +1,114 @@
+[
+ {
+  "name": "net-tcp-accept-past",
+  "file": "userland/capsule_net_tcp/src/state/entry/push_accept.rs",
+  "old": "if self.accept.len() >= RX_DEPTH {",
+  "new": "if self.accept.len() > RX_DEPTH {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rwnd-full",
+  "file": "userland/capsule_net_tcp/src/state/entry/rwnd.rs",
+  "old": "let used = (self.rx.len() * crate::tcp::MSS).min(crate::tcp::RWND_MAX as usize);",
+  "new": "let used = 0usize.min(self.rx.len());",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-take-zero",
+  "file": "userland/capsule_net_tcp/src/state/entry/take_rx.rs",
+  "old": "        if max == 0 {\n            return None;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-take-uncut",
+  "file": "userland/capsule_net_tcp/src/state/entry/take_rx.rs",
+  "old": "        if front.len() > max {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-take-rest-lost",
+  "file": "userland/capsule_net_tcp/src/state/entry/take_rx.rs",
+  "old": "            self.rx.push_front(rest);",
+  "new": "            self.rx.push_back(rest);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-send-past",
+  "file": "userland/capsule_net_tcp/src/state/entry/enqueue_send.rs",
+  "old": "if self.snd_buf.len() + data.len() > crate::tcp::SND_BUF_MAX {",
+  "new": "if self.snd_buf.len() + data.len() > crate::tcp::SND_BUF_MAX + 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-unstamped",
+  "file": "userland/capsule_net_tcp/src/state/entry/retx_push.rs",
+  "old": "            sent_ms: crate::clock::now_ms(),",
+  "new": "            sent_ms: 0,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reasm-empty-held",
+  "file": "userland/capsule_net_tcp/src/state/reasm/insert.rs",
+  "old": "if data.is_empty() || self.segs.len() >= REASM_MAX_SEGS {",
+  "new": "if self.segs.len() >= REASM_MAX_SEGS {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reasm-past",
+  "file": "userland/capsule_net_tcp/src/state/reasm/insert.rs",
+  "old": "self.segs.len() >= REASM_MAX_SEGS",
+  "new": "self.segs.len() > REASM_MAX_SEGS",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reasm-shorter-wins",
+  "file": "userland/capsule_net_tcp/src/state/reasm/insert.rs",
+  "old": "if data.len() > held.len() {",
+  "new": "if true {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-drain-numeric",
+  "file": "userland/capsule_net_tcp/src/state/reasm/drain_contiguous.rs",
+  "old": "self.segs.keys().copied().min_by_key(|k| k.wrapping_sub(rcv_nxt) as i32)",
+  "new": "self.segs.keys().copied().min()",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-drain-gap",
+  "file": "userland/capsule_net_tcp/src/state/reasm/drain_contiguous.rs",
+  "old": "            if !seq::leq(key, rcv_nxt) {\n                break;\n            }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-drain-overlap-dup",
+  "file": "userland/capsule_net_tcp/src/state/reasm/drain_contiguous.rs",
+  "old": "let skip = (rcv_nxt.wrapping_sub(key) as usize).min(data.len());",
+  "new": "let skip = 0;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-drain-stale-kept",
+  "file": "userland/capsule_net_tcp/src/state/reasm/drain_contiguous.rs",
+  "old": "            if seq::gt(end, rcv_nxt) {\n",
+  "new": "            if true {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
