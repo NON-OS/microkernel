@@ -24,6 +24,7 @@ use super::gate::{accept, capsule_serves};
 use super::{PENDING, STS_A, STS_B};
 use crate::arch::x86_64::port::{inw, outw};
 use crate::hardware::broker::acpi::button_owner::Press;
+use crate::hardware::broker::acpi::leave::DESKTOP;
 
 /// The paced tick runs at 100 Hz.
 const MS_PER_TICK: u64 = 10;
@@ -52,8 +53,9 @@ pub fn poll(ticks: u64) {
     };
     if hit && accept(now_ms) {
         // Once a capsule has served the button, a press while none does is
-        // its power-off still; before that, the desktop's Power key.
-        match crate::hardware::broker::acpi::button_owner::kernel_press() {
+        // its power-off still; before that, the desktop's Power key where
+        // the image has a desktop, and the power-off where it has none.
+        match crate::hardware::broker::acpi::button_owner::kernel_press(DESKTOP) {
             Press::Desktop => PENDING.store(true, Ordering::Release),
             Press::PowerOff => crate::hardware::broker::acpi::leave_rule::press_in_gap(),
         }

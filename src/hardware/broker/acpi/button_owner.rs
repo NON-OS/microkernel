@@ -31,9 +31,11 @@ static SERVED: AtomicBool = AtomicBool::new(false);
 /// What a press the kernel's own poll reads is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {
-    /// The Power key, to the desktop: no capsule has served the button.
+    /// The Power key, to the desktop: the image has one, and no capsule has
+    /// served the button.
     Desktop,
-    /// The wiped power-off, as the capsule would have run it.
+    /// The wiped power-off, as the capsule would have run it, or because
+    /// nothing in the image reads the Power key.
     PowerOff,
 }
 
@@ -55,8 +57,9 @@ pub fn stands_down(alive: u32) -> bool {
     rule(TAKEN_BY.load(Ordering::Acquire), alive)
 }
 
-pub fn kernel_press() -> Press {
-    press_rule(SERVED.load(Ordering::Acquire))
+/// `desktop`: the image carries a desktop shell to ask.
+pub fn kernel_press(desktop: bool) -> Press {
+    press_rule(SERVED.load(Ordering::Acquire), desktop)
 }
 
 /// The rule, pure: a capsule that took the button and is still the live one.
@@ -65,9 +68,10 @@ pub fn rule(taken_by: u32, alive: u32) -> bool {
 }
 
 /// Pure: once a capsule served the button, a press while none does is
-/// still the power-off it would have run.
-pub fn press_rule(served: bool) -> Press {
-    if served {
+/// still the power-off it would have run, and so is every press on a machine
+/// with no desktop to put the question to.
+pub fn press_rule(served: bool, desktop: bool) -> Press {
+    if served || !desktop {
         Press::PowerOff
     } else {
         Press::Desktop

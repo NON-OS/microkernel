@@ -26,6 +26,7 @@ use super::super::parser;
 use super::words;
 use super::{say, EN_A, EN_B, STS_A, STS_B};
 use crate::arch::x86_64::port::outw;
+use crate::hardware::broker::acpi::leave::DESKTOP;
 
 /// Decide once, after the ACPI tables are parsed, whether the button can be
 /// polled, and say in one line what the power button will do.
@@ -57,7 +58,7 @@ pub fn init() {
             );
             STS_B.store(sts_b, Ordering::Relaxed);
             STS_A.store(sts_a, Ordering::Release);
-            say(words::POLLED);
+            say(if DESKTOP { words::POLLED } else { words::POLLED_OFF });
         }
         other => say(words::said(&other)),
     }

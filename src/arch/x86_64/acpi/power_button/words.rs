@@ -29,6 +29,8 @@ pub(super) const ACPI_OFF: &[u8] = b"[ACPI] power button: the firmware kept its 
     itself (ACPI mode off), so the button stays with the firmware";
 pub(super) const POLLED: &[u8] =
     b"[ACPI] power button: read by NONOS; a press goes to the desktop as the Power key";
+pub(super) const POLLED_OFF: &[u8] =
+    b"[ACPI] power button: read by NONOS; a press powers off, as this image has no desktop";
 pub(super) const AML: &[u8] = b"[ACPI] power button: the firmware reports it through code NONOS \
     cannot run; use Power Off in the desktop's menu, or hold the button to force power off";
 pub(super) const REDUCED: &[u8] = b"[ACPI] power button: on this kind of machine the firmware \

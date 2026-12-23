@@ -61,7 +61,7 @@ fn every_restart_gives_back_and_takes_again() {
             }
             _ => {
                 assert!(m.taken == 0 || m.taken != m.alive, "the kernel reads only without one");
-                assert_eq!(kernel_press(), Press::PowerOff);
+                assert_eq!(kernel_press(true), Press::PowerOff);
                 press_in_gap();
                 assert!(take_gap_press() && !take_gap_press(), "acted on once");
                 gap += 1;

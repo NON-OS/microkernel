@@ -48,12 +48,19 @@ pub fn on_exit(pid: u32) -> Option<bool> {
     Some(lock)
 }
 
-/// From init's loop: the wiped power-off for a press in the gap, or for a
+/// Whether this image carries the desktop shell, which a press asks first.
+pub const DESKTOP: bool = cfg!(feature = "nonos-capsule-desktop-shell");
+
+/// From init's loop: the wiped power-off for a press no desktop is asked about, or for a
 /// zone or battery whose grace ran out with no reading since (F-108).
 pub fn serve_from_init() {
     if take_gap_press() {
-        let why = b"[ACPI] power button pressed while the ACPI capsule restarts";
-        Line::new().str(why).str(b"; _PTS(5) not run, no interpreter serves").end();
+        let why: &[u8] = if DESKTOP {
+            b"[ACPI] power button pressed while the ACPI capsule restarts; no interpreter serves"
+        } else {
+            b"[ACPI] power button pressed, no desktop to ask: powering off"
+        };
+        Line::new().str(why).str(b"; _PTS(5) not run").end();
         terminate(PowerOff::Shutdown)
     }
     let now = crate::sys::clock::since_boot_ms();
