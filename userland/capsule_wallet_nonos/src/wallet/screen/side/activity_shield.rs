@@ -33,7 +33,7 @@ const KEPT: &str = "The Shield keeps its own rows: forgetting this list leaves t
 
 /// The service's rows this wallet does not already list as its own.
 pub fn listed(state: &State) -> Vec<&Entry> {
-    if !crate::wallet::chain::current().shield {
+    if !crate::wallet::shield::open::here() {
         return Vec::new();
     }
     state.shield_ui.history.iter().filter(|e| !own(state, e)).collect()
@@ -83,7 +83,7 @@ pub fn lines(e: &Entry, now: u64) -> ([(String, String); 2], Vec<String>) {
 /// What the list says of the service's rows, on the network that has it.
 pub fn said(state: &State) -> Vec<String> {
     let mut out = Vec::new();
-    if !crate::wallet::chain::current().shield {
+    if !crate::wallet::shield::open::here() {
         return out;
     }
     if !listed(state).is_empty() {

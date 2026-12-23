@@ -26,7 +26,7 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
         if crate::wallet::shield::pool_open::there() {
             return super::pool_form::show(state, fb);
         }
-        return super::elsewhere::elsewhere(state, fb);
+        return crate::wallet::screen::side::home_absent::page(state, fb);
     }
     match state.shield_ui.screen {
         SHIELD_DEPOSIT => super::deposit::deposit(state, fb),

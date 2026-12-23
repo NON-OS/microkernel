@@ -56,8 +56,12 @@ fn wheel(state: &mut State, steps: u8, notches: i32) {
     set_steps(USUAL);
 }
 
-/// The screens drawn scrolled, by golden name, at 1920x1080.
+/// The screens drawn scrolled, by golden name, at 1920x1080, as a release has
+/// them: a development build lists one more network.
 fn screens() -> Vec<(&'static str, State, u8, i32)> {
+    if nonos_nox_config::SEPOLIA_SHIELD {
+        return Vec::new();
+    }
     vec![
         ("side_s6_settings", crate::settings_states::refused(), 6, 0),
         ("side_s7_settings_end", crate::settings_states::settings(), 7, 50),

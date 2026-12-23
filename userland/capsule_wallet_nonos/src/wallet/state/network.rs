@@ -30,15 +30,11 @@ pub use super::forget_live::forget_live;
 pub const SWITCH_BUSY: &str = "A payment or a shield job is under way on this network. \
      Let it finish, then change the network.";
 
-/* Ok(false) when the network picked is already this one. A broadcast or a
- * shield job under way holds the network: its answer belongs to the old
- * one, so the switch waits for it rather than leave it half followed. */
-pub fn switch_network(state: &mut State, sepolia: bool) -> Result<bool, &'static str> {
-    switch_to(state, u8::from(sepolia))
-}
-
-/* As `switch_network`, to the network at `at` in chain::NETWORKS. A place
- * past the table is no network, and changes nothing. */
+/* Moves to the network at `at` in chain::NETWORKS. Ok(false) when that is
+ * the one picked already, or when it is past the table and so no network.
+ * A broadcast or a shield job under way holds the network: its answer
+ * belongs to the old one, so the switch waits for it rather than leave it
+ * half followed. */
 pub fn switch_to(state: &mut State, at: u8) -> Result<bool, &'static str> {
     if crate::wallet::chain::picked() == at || usize::from(at) >= crate::wallet::chain::COUNT {
         return Ok(false);
@@ -59,10 +55,10 @@ pub fn switch_to(state: &mut State, at: u8) -> Result<bool, &'static str> {
         let _ = crate::wallet::vault::remember_network(at == 1);
     }
     forget_live(state);
-    /* The shield runs on one network: its store is closed on leaving it, and
-     * opened at once on arriving where it runs, so its address is ready. */
+    /* The older pool runs on one network: its store is closed on leaving it,
+     * and opened at once on arriving there, so its address is ready. */
     crate::wallet::shield::open::forget_network(state);
-    if crate::wallet::chain::current().shield {
+    if crate::wallet::shield::open::here() {
         crate::wallet::shield::open::ensure(state);
     }
     Ok(true)

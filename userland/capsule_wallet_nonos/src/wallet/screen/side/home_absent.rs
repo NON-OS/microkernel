@@ -30,6 +30,18 @@ pub fn absent(state: &State) -> Option<&'static str> {
     None
 }
 
+/// Send and Notes on a network with no pool: the place, and why it is empty.
+pub fn page(state: &State, fb: &mut nonos_app_skeleton::PaintBuffer) {
+    use crate::wallet::look::{kind::Kind, pen};
+    let c = super::frame::begin(state, fb);
+    let sending = state.shield_ui.screen == crate::wallet::state::shield_ui::SHIELD_SEND;
+    pen::plain(fb, c.x, c.y, Kind::Title, if sending { "Send privately" } else { "Notes" });
+    let y = c.y + pen::line(Kind::Title) + pen::px(34);
+    if let Some(why) = absent(state) {
+        draw(fb, c.x, y, c.w * 56 / 100, why);
+    }
+}
+
 /// The home of a side with no pool, from `y`; the y under it.
 pub fn draw(fb: &mut nonos_app_skeleton::PaintBuffer, x: u32, y: u32, w: u32, why: &str) -> u32 {
     use crate::wallet::look::{kind::Kind, pen};

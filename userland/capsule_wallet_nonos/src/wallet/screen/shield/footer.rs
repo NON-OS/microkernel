@@ -24,7 +24,6 @@
 use nonos_app_skeleton::EventOutcome;
 
 use super::check::{deposit_ready, send_ready, withdraw_ready};
-use super::footer_away::elsewhere;
 use crate::wallet::shield::{actions, job};
 use crate::wallet::state::shield_ui::*;
 use crate::wallet::state::State;
@@ -34,7 +33,7 @@ pub fn footer(state: &mut State, n: u8) -> EventOutcome {
         if crate::wallet::shield::pool_open::there() {
             return super::pool_form::footer(state, n);
         }
-        return elsewhere(state, n);
+        return EventOutcome::Idle;
     }
     let screen = state.shield_ui.screen;
     state.shield_ui.news = None;
