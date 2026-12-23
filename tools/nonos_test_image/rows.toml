@@ -148,3 +148,10 @@ why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image do
 [[skip]]
 steps = "userland/nonos_node/test/node-test.steps"
 why = "needs a capsule carrying node and a packages drive with its source tree, neither built (its README)"
+
+[[row]]
+id = "user-objects"
+steps = "userland/nonos_musl/test/user-objects.steps"
+pass = ["line:PASS nonos/user_objects", "none:FAIL nonos/user_objects"]
+# libc-test 3 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.
+alone = true
