@@ -1,0 +1,101 @@
+[
+ {
+  "name": "acpi-notify-buttons-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::buttons::notified(buttons, aml, host, id, value)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-cooling-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::cooling::notified(cooling, aml, host, id, value)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-cpu-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::cpu::notified(cpus, aml, host, id, value)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-backlight-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::backlight::notified(backlight, aml, id, value)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-hotkeys-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::hotkeys::notified(hotkeys, aml, host, id, value)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-apei-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::apei::notified(apei, id)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-typec-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::typec::notified(typec, aml, host, id);",
+  "new": "            ;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-power-dropped",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "let served = crate::power::notified(power, aml, host, id, value)\n            ||",
+  "new": "let served = false\n            ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-chain-all-run",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "            || crate::buttons::notified(buttons, aml, host, id, value)\n",
+  "new": "            | crate::buttons::notified(buttons, aml, host, id, value)\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-served-logged",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "if !served && !(on(Part::Hotplug)",
+  "new": "if !(on(Part::Hotplug)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-notify-never-logged",
+  "file": "userland/capsule_acpi/src/server/notify.rs",
+  "old": "if !served && !(on(Part::Hotplug)",
+  "new": "if false && !served && !(on(Part::Hotplug)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
