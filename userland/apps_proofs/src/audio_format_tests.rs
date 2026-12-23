@@ -76,3 +76,42 @@ fn a_wav_is_labelled_wav_with_the_rate_in_its_header() {
 fn a_track_with_no_known_rate_is_labelled_by_its_format_alone() {
     assert_eq!(format_of(&Mp3Like { rate: 0 }), "MP3");
 }
+
+fn chunk(id: &[u8; 4], body: &[u8], claimed: u32) -> Vec<u8> {
+    let mut c = id.to_vec();
+    c.extend_from_slice(&claimed.to_le_bytes());
+    c.extend_from_slice(body);
+    c
+}
+
+/// 16-bit stereo at 44.1 kHz: the 16 bytes of a `fmt ` chunk.
+fn fmt_body() -> Vec<u8> {
+    let mut f = vec![1, 0, 2, 0];
+    f.extend_from_slice(&44_100u32.to_le_bytes());
+    f.extend_from_slice(&(44_100u32 * 4).to_le_bytes());
+    f.extend_from_slice(&[4, 0, 16, 0]);
+    f
+}
+
+fn riff(chunks: &[Vec<u8>]) -> Vec<u8> {
+    let body: Vec<u8> = chunks.concat();
+    let mut b = b"RIFF".to_vec();
+    b.extend_from_slice(&(body.len() as u32 + 4).to_le_bytes());
+    b.extend_from_slice(b"WAVE");
+    b.extend_from_slice(&body);
+    b
+}
+
+#[test]
+fn a_data_chunk_claiming_more_than_the_file_reads_what_is_there() {
+    let file = riff(&[chunk(b"fmt ", &fmt_body(), 16), chunk(b"data", &[0; 8], 1_000_000)]);
+    let info = WavDecoder::new(file).expect("a wav").info();
+    assert_eq!(info.total_frames, Some(2), "8 bytes of 4-byte frames");
+}
+
+#[test]
+fn a_format_chunk_that_ends_the_file_is_read() {
+    let file = riff(&[chunk(b"data", &[0; 8], 8), chunk(b"fmt ", &fmt_body(), 16)]);
+    let info = WavDecoder::new(file).expect("fmt last still reads").info();
+    assert_eq!((info.rate, info.channels), (44_100, 2));
+}
