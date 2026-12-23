@@ -1,0 +1,139 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Every row waiting for a boot, in the fewest boots, one result per row.
+
+Each boot of the plan (rows.plan) runs its prelude once, then each row's
+body on the same machine, through nonos_drive.batch.run_rows: a row that
+fails does not stop the next. When the machine is gone, the row that was
+running is recorded as an error, since it ended the machine, and the rows not
+yet run get a fresh boot, at most RETRIES more times; a row is never run
+twice. A row whose unlock (the steps typed before it) went wrong has not
+run, and takes the next boot. A row whose steps all happened passes
+only when its own span of the serial log holds what its tests print when
+they pass (judge.py). A prelude that fails on a machine still up fails the same way again,
+so its rows are recorded as skipped, with the step it stopped at, and the
+walk goes on to the next boot.
+
+Each boot writes into its own folder (boot-N: serial.log, evidence.jsonl as
+run_rows writes it, a folder per row) and every row's final record goes to
+results.jsonl with the boot that ran it."""
+
+import json
+from pathlib import Path
+
+from nonos_drive.batch import GONE, Row as BatchRow, run_rows, since
+
+from .judge import verdict
+from .rows import bodies, lead
+
+RETRIES = 1
+PRELUDE = "prelude"
+
+
+def prelude(q, steps, folder, serial, step):
+    """(status, index of the step it stopped at, reason) of a prelude: pass,
+    fail (a step did not happen), error (a step raised) or gone (the
+    machine went away)."""
+    for i, s in enumerate(steps):
+        try:
+            ok = step(q, s, folder, serial)
+        except GONE as e:
+            return "gone", i, f"{type(e).__name__}: {e}"
+        except (Exception, SystemExit) as e:
+            return "error", i, f"{type(e).__name__}: {e}"
+        if not ok:
+            return "fail", i, "did not happen"
+    return "pass", None, ""
+
+
+def final(record, boot):
+    return dict(record, boot=boot)
+
+
+def judged(rec, row, serial):
+    """A record that passed its steps, held to what the row must have
+    printed in its own span of the serial log."""
+    ok, why = verdict(row.judge, since(serial, rec["serial"]["from"], rec["serial"]["to"]))
+    if ok:
+        return dict(rec, judged=True)
+    return dict(rec, judged=True, status="fail", reason=f"its tests did not pass: {why}",
+                failed_step={"n": rec["steps"], "step": "pass: " + ", ".join(row.judge)})
+
+
+def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
+    """Run the plan. open_boot(boot, n, folder) gives (q, serial, close) for
+    a machine booted for `boot`, or raises when none comes up; `results` is
+    an open file that gets one JSON line per row. Returns the records."""
+    done, n = [], 0
+
+    def record(rec):
+        results.write(json.dumps(rec, sort_keys=True) + "\n")
+        results.flush()
+        done.append(rec)
+
+    for boot in boots:
+        pending, why = list(boot.rows), ""
+        for _ in range(retries + 1):
+            if not pending:
+                break
+            n += 1
+            folder = Path(out) / f"boot-{n}"
+            folder.mkdir(parents=True, exist_ok=True)
+            try:
+                q, serial, close = open_boot(boot, n, folder)
+            except Exception as e:  # the machine never came up: the next boot may
+                why = f"no machine came up: {type(e).__name__}: {e}"
+                continue
+            try:
+                with open(folder / "evidence.jsonl", "w") as ev:
+                    if any(r.body for r in pending):
+                        status, at, reason = prelude(q, boot.prelude, folder, serial, step)
+                        with open(folder / "prelude.json", "w") as f:
+                            json.dump({"status": status, "step": at, "reason": reason}, f, sort_keys=True)
+                        if status == "gone":
+                            why = f"the machine was gone in the prelude ({reason})"
+                            continue
+                        if status != "pass":
+                            for r in pending:
+                                record(final({"row": r.id, "title": "", "status": "skipped",
+                                              "reason": f"the prelude stopped at step {at + 1} "
+                                                        f"({boot.prelude[at]}): {reason}",
+                                              "failed_step": None, "steps": len(r.body), "files": []}, n))
+                            pending = []
+                            break
+                    shown = type(boot)(boot.prelude, boot.machine, pending)
+                    batch = [BatchRow(rid, "", 0, steps) for rid, steps in bodies(shown)]
+                    recs = run_rows(q, batch, folder, serial, step, ev, **clocks)
+            finally:
+                close()
+            by_id = {r.id: r for r in pending}
+            first = {r.id: lead(shown, i) for i, r in enumerate(shown.rows)}
+            pending = []
+            for rec in recs:
+                row, at = by_id[rec["row"]], rec["failed_step"]
+                if rec["status"] == "skipped":
+                    pending.append(row)
+                    why = rec["reason"]
+                elif rec["status"] == "error" and at and at["n"] <= first[row.id]:
+                    # The unlock before the row went wrong, not the row: it
+                    # has not run. It is first in the next boot, with no
+                    # unlock before it.
+                    pending.append(row)
+                    why = f"the unlock before it went wrong: {rec['reason']}"
+                elif rec["status"] == "pass":
+                    record(final(judged(rec, row, serial), n))
+                else:
+                    record(final(rec, n))
+        for r in pending:
+            record(final({"row": r.id, "title": "", "status": "skipped", "reason": why or "not run",
+                          "failed_step": None, "steps": len(r.body or r.prelude), "files": []}, n))
+    return done
+
+
+def summary(records):
+    """Counts by status, and whether every row passed and was judged."""
+    counts = {}
+    for r in records:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    return counts, bool(records) and all(r["status"] == "pass" and r.get("judged") for r in records)

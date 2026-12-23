@@ -33,7 +33,9 @@ GATE_FREE_GB = 70
 # standard profile (tools/nix/config.nix), sealed by tools/nonos-dev-image.
 FULL_ATTR = "standard-dev"
 FULL_IMAGE = f"target/dev/tree/target/release/{FULL_ATTR}/nonos.img"
-TARGETS = ("image", "full", "boot-full", "gate")
+# The stamp make test-image writes beside the test image (tools/nonos_test_image).
+TEST_STAMP = "target/dev/test-image.json"
+TARGETS = ("image", "full", "boot-full", "gate", "test-image", "test-rows")
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,7 @@ class Facts:
     clean: bool        # no change to a tracked file
     config: bool       # the .nonos-config make menu writes
     full_image: bool   # the image make full writes
+    test_image: bool   # the stamp make test-image writes
 
 
 NIX = "missing nix: every build runs in the flake; install Nix and see docs/build/README.md"
@@ -55,13 +58,15 @@ def needs(target, f, config_name=".nonos-config", kvm_dev="/dev/kvm", min_free_g
     if target not in TARGETS:
         raise ValueError(f"no rules for make {target}; known: {', '.join(TARGETS)}")
     missing, notes = [], []
-    if target in ("image", "full", "boot-full", "gate") and not f.nix:
+    if not f.nix:
         missing.append(NIX)
     if target == "image" and not f.config:
         missing.append(f"missing {config_name}: make image builds what it describes; run make menu first")
-    if target == "boot-full":
-        if not f.full_image:
-            missing.append(f"missing {FULL_IMAGE}: run make full first")
+    if target == "boot-full" and not f.full_image:
+        missing.append(f"missing {FULL_IMAGE}: run make full first")
+    if target == "test-rows" and not f.test_image:
+        missing.append(f"missing {TEST_STAMP}: run make test-image first")
+    if target in ("boot-full", "test-rows"):
         if not f.kvm:
             notes.append(f"note {kvm_dev} is not usable here: the boot runs under TCG, many times slower")
     if target == "gate":
@@ -92,4 +97,5 @@ def gather(root, config_path, kvm_dev="/dev/kvm"):
         clean=clean,
         config=os.path.isfile(config_path),
         full_image=os.path.isfile(os.path.join(root, FULL_IMAGE)),
+        test_image=os.path.isfile(os.path.join(root, TEST_STAMP)),
     )

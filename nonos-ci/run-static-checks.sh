@@ -6092,6 +6092,19 @@ else
 fi
 unset need_out
 
+# The rows waiting for a boot: every steps file of userland is a row or left
+# out with why, rows of one prelude and machine share a boot, a lost machine
+# costs a boot and never a row, and the mutant of each rule fails the suite
+# (tools/nonos_test_image/mutants.json).
+if rows_out="$( (cd tools && python3 -m unittest -q nonos_test_image.test_rows \
+    nonos_test_image.test_walk nonos_test_image.test_judge nonos_test_image.test_mutants) 2>&1)"; then
+    note ok "every row waiting for a boot has its place in the fewest boots, and a judged result (nonos_test_image)"
+else
+    tail -n 8 <<< "${rows_out}" >&2
+    fail_with "nonos_test_image: a row is missed, run twice or lost, or the test image falls behind its rows"
+fi
+unset rows_out
+
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then
     note ok "every tools/ test file runs in a lane (check_tool_suites)"

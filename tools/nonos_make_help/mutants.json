@@ -64,5 +64,35 @@
   "file": "mk/top/dev.mk",
   "old": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW))",
   "new": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK)"
+ },
+ {
+  "name": "test-image-falls-through",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) test-image && $(NIX)",
+  "new": "\t@$(NEED) test-image; $(NIX)"
+ },
+ {
+  "name": "test-image-other-tool",
+  "file": "mk/top/dev.mk",
+  "old": "--command python3 tools/nonos-test-image\n",
+  "new": "--command python3 tools/nonos-dev-image --profile standard\n"
+ },
+ {
+  "name": "test-rows-falls-through",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) test-rows && $(ROWS)",
+  "new": "\t@$(NEED) test-rows; $(ROWS)"
+ },
+ {
+  "name": "test-rows-asks-nothing",
+  "file": "mk/top/dev.mk",
+  "old": "\t@$(NEED) test-rows && ",
+  "new": "\t@"
+ },
+ {
+  "name": "test-rows-other-folder",
+  "file": "mk/top/dev.mk",
+  "old": "$(ROWS) --out \"$(ROWS_OUT)\"",
+  "new": "$(ROWS) --out target/rows"
  }
 ]

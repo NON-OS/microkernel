@@ -1,0 +1,150 @@
+# The rows that wait for a boot of the test image (make test-image), each a
+# steps file of tools/nonos-drive, and the steps files left out with why.
+# Rows with the same prelude and machine share a boot (rows.py); a row named
+# earlier runs earlier in its boot, so the short ones come first. `pass` says
+# what a row prints when its tests pass, read on its own span of the serial
+# log (judge.py): "summary" holds the suite's SUMMARY line to no failure.
+
+[[row]]
+id = "main-stack"
+steps = "userland/nonos_musl/test/main-stack.steps"
+pass = ["line:PASS nonos/main_stack", "line:PASS nonos/thread_stack", "none:FAIL nonos/"]
+# libc-test 0 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.
+alone = true
+
+[[row]]
+id = "zig-test"
+steps = "userland/nonos_zig/test/zig-test.steps"
+pass = ["line:zig-test: 7/7"]
+
+[[row]]
+id = "swift-embedded-test"
+steps = "userland/nonos_swift/test/swift-embedded-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "qjs"
+steps = "userland/nonos_js/test262/qjs.steps"
+pass = ["regex:Result: 0/[1-9][0-9]* errors"]
+
+[[row]]
+id = "go-test"
+steps = "userland/nonos_go/test/go-test.steps"
+pass = ["line:hello: ok"]
+
+[[row]]
+id = "lua-test"
+steps = "userland/nonos_lua/test/lua-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "ocaml-test"
+steps = "userland/nonos_ocaml/test/ocaml-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "haskell-test"
+steps = "userland/nonos_haskell/test/haskell-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "kotlin-test"
+steps = "userland/nonos_kotlin/test/kotlin-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "java-test"
+steps = "userland/nonos_java/test/java-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "go-std"
+steps = "userland/nonos_go/test/go-std.steps"
+pass = ["summary"]
+
+[[row]]
+id = "perl-test"
+steps = "userland/nonos_perl/test/perl-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "php-test"
+steps = "userland/nonos_php/test/php-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "zig-std"
+steps = "userland/nonos_zig/std/zig-std.steps"
+pass = ["summary"]
+
+[[row]]
+id = "libcxx-test"
+steps = "userland/nonos_libcxx/test/libcxx-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "elixir-test"
+steps = "userland/nonos_elixir/test/elixir-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "erlang-test"
+steps = "userland/nonos_erlang/test/erlang-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "ruby-test"
+steps = "userland/nonos_ruby/test/ruby-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "libc-test"
+steps = "userland/nonos_musl/test/libc-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "r-test"
+steps = "userland/nonos_r/test/r-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "cpython-smoke"
+steps = "userland/nonos_cpython/test/cpython-smoke.steps"
+pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35", "line:No matching distribution", "none:Traceback"]
+
+[[row]]
+id = "loopback-rate"
+steps = "userland/nonos_cpython/test/loopback-rate.steps"
+pass = ["regex:\\[LOOPBACK-RATE\\] [1-9][0-9]* MiB in [0-9]+\\.[0-9]+ s"]
+
+[[row]]
+id = "cc-test"
+steps = "userland/nonos_llvm/test/cc-test.steps"
+pass = ["summary"]
+
+[[row]]
+id = "rustc-test"
+steps = "userland/nonos_rustc/test/rustc-test.steps"
+pass = ["summary"]
+
+# The boot lanes, each on the machine its README names
+# (tools/nonos_boot_lanes/README.md).
+[[row]]
+id = "lane-coherence"
+steps = "tools/nonos_boot_lanes/coherence.steps"
+pass = ["line:P next_run HELLO WORLD BEYOND size 9006", "line:P over refused", "line:P exec refused"]
+machine = ["--lane", "iommu=intel", "--fresh"]
+
+[[row]]
+id = "lane-group"
+steps = "tools/nonos_boot_lanes/group.steps"
+pass = ["line:[VT-D] shared:", "none:[VT-D] refused:", "line:[HDA] ready: ", "line:e1000e: link up "]
+machine = ["--lane", "iommu=intel", "--lane", "hda-beside-nic", "--lane", "nic=e1000e", "--fresh"]
+
+[[skip]]
+steps = "userland/nonos_cpython/test/regrtest.steps"
+why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set"
+
+[[skip]]
+steps = "userland/nonos_node/test/node-test.steps"
+why = "needs a capsule carrying node and a packages drive with its source tree, neither built (its README)"

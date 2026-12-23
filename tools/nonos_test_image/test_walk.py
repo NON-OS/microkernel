@@ -1,0 +1,341 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The walk of every row with no machine: a stand-in machine prints each
+step to a serial log, and fails, raises, goes away or never comes up where
+a test says. Every row gets exactly one record, no row runs twice, a lost
+machine costs a boot and not the rows after, and one row's output never
+satisfies another's wait."""
+
+import io
+import json
+import os
+import random
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from nonos_test_image.judge import verdict  # noqa: E402
+from nonos_test_image.rows import BETWEEN, Row, bodies, load, plan  # noqa: E402
+from nonos_test_image.walk import RETRIES, summary, walk  # noqa: E402
+
+PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
+
+
+class Machine:
+    """Boots a stand-in machine per open_boot; `fail`, `boom` and `gone`
+    name steps that do not happen, raise, or end the machine; `dead` names
+    boot numbers that never come up; `once` makes a `gone` step end the
+    machine on its first take only."""
+
+    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False):
+        self.out, self.fail, self.boom, self.gone, self.dead, self.once = out, set(fail), set(boom), set(gone), set(dead), once
+        self.taken, self.boots, self.closed = [], 0, 0
+        self.serial = None
+
+    def open_boot(self, boot, n, folder):
+        self.boots += 1
+        if n in self.dead:
+            raise TimeoutError("no QMP socket")
+        self.serial = os.path.join(folder, "serial.log")
+        open(self.serial, "w").close()
+        return "q", self.serial, self.close
+
+    def close(self):
+        self.closed += 1
+
+    def alive(self, q):
+        return None
+
+    def step(self, q, s, rowdir, serial):
+        assert isinstance(rowdir, Path), "a folder is a Path, as nonos-drive's steps take it"
+        self.taken.append(s)
+        with open(serial, "a") as f:
+            f.write(f"did {s}\n")
+        if s in self.gone:
+            if self.once:
+                self.gone.discard(s)
+            raise ConnectionResetError("monitor closed")
+        if s in self.boom:
+            raise RuntimeError("the step broke")
+        return s not in self.fail
+
+
+def rows(*ids, pre=PRE, machine=()):
+    return [Row(i, f"{i}.steps", tuple(machine), tuple(pre), (f"type:{i}",), judge=(f"line:did type:{i}",)) for i in ids]
+
+
+def lone(rid, steps):
+    return Row(rid, f"{rid}.steps", ("--fresh",), tuple(steps), (), judge=("line:did ",))
+
+
+class Walk(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.top = d.name
+        self.out = tempfile.mkdtemp(dir=self.top)
+        self.tick = [0.0]
+
+    def run_walk(self, boots, m, retries=RETRIES):
+        res = io.StringIO()
+        clock = lambda: self.tick[0]
+        sleep = lambda s: self.tick.__setitem__(0, self.tick[0] + s)
+        recs = walk(boots, m.open_boot, m.step, res, self.out, retries=retries,
+                    clock=clock, sleep=sleep, monotonic=clock, alive=m.alive)
+        self.assertEqual([json.loads(l) for l in res.getvalue().splitlines()], recs)
+        self.assertEqual(m.closed, m.boots - len(m.dead & set(range(1, m.boots + 1))), "every machine up is closed")
+        return {r["row"]: r for r in recs}
+
+    def test_one_boot_runs_the_prelude_once_and_every_row(self):
+        m = Machine(self.out)
+        recs = self.run_walk(plan(rows("a", "b", "c")), m)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
+                         {"a": ("pass", 1), "b": ("pass", 1), "c": ("pass", 1)})
+        self.assertEqual(m.taken.count(PRE[0]), 1)
+        self.assertEqual(m.boots, 1)
+        self.assertEqual(m.taken.count(BETWEEN[3]), 2, "the unlock comes before every row but the first")
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "boot-1", "prelude.json")))
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "boot-1", "evidence.jsonl")))
+
+    def test_a_failing_row_leaves_the_rest_to_run(self):
+        recs = self.run_walk(plan(rows("a", "b", "c")), Machine(self.out, fail={"type:b"}))
+        self.assertEqual([recs[k]["status"] for k in "abc"], ["pass", "fail", "pass"])
+
+    def test_a_lost_machine_costs_a_boot_and_no_row_runs_twice(self):
+        m = Machine(self.out, gone={"type:b"})
+        recs = self.run_walk(plan(rows("a", "b", "c", "d")), m)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
+                         {"a": ("pass", 1), "b": ("error", 1), "c": ("pass", 2), "d": ("pass", 2)})
+        self.assertEqual(m.taken.count("type:b"), 1)
+        self.assertEqual(m.taken.count("type:a"), 1)
+        self.assertEqual(m.taken.count(PRE[0]), 2, "the second boot walks the prelude again")
+
+    def test_rows_left_when_the_retries_run_out_are_skipped_with_why(self):
+        m = Machine(self.out, gone={"type:a", "type:b"})
+        recs = self.run_walk(plan(rows("a", "b", "c")), m)
+        self.assertEqual({k: v["status"] for k, v in recs.items()}, {"a": "error", "b": "error", "c": "skipped"})
+        self.assertIn("machine was gone", recs["c"]["reason"])
+        self.assertEqual(m.boots, RETRIES + 1)
+
+    def test_a_machine_that_never_comes_up_gets_one_more_boot(self):
+        recs = self.run_walk(plan(rows("a")), Machine(self.out, dead={1}))
+        self.assertEqual((recs["a"]["status"], recs["a"]["boot"]), ("pass", 2))
+        recs = self.run_walk(plan(rows("b")), Machine(self.out, dead={1, 2}))
+        self.assertEqual(recs["b"]["status"], "skipped")
+        self.assertIn("no machine came up: TimeoutError", recs["b"]["reason"])
+
+    def test_a_prelude_that_fails_skips_its_rows_without_another_boot(self):
+        m = Machine(self.out, fail={PRE[0]})
+        boots = plan(rows("a", "b") + [lone("e", ["shot:e"])])
+        recs = self.run_walk(boots, m)
+        self.assertEqual({k: v["status"] for k, v in recs.items()}, {"a": "skipped", "b": "skipped", "e": "pass"})
+        self.assertIn("the prelude stopped at step 1 (until:Capsules spawned:600)", recs["a"]["reason"])
+        self.assertEqual(m.boots, 2)
+
+    def test_a_prelude_that_loses_the_machine_is_booted_again(self):
+        m = Machine(self.out, gone={PRE[1]}, once=True)
+        recs = self.run_walk(plan(rows("a")), m)
+        self.assertEqual((recs["a"]["status"], recs["a"]["boot"]), ("pass", 2))
+
+    def test_a_row_alone_on_its_machine_runs_its_whole_steps(self):
+        m = Machine(self.out)
+        recs = self.run_walk(plan([lone("e", ["until:x:5", "shot:e"])]), m)
+        self.assertEqual(recs["e"]["status"], "pass")
+        self.assertEqual(m.taken, ["until:x:5", "shot:e"])
+
+    def test_one_rows_output_never_meets_another_rows_wait(self):
+        a = Row("a", "a.steps", (), PRE, ("type:SUMMARY total",), judge=("line:did type",))
+        b = Row("b", "b.steps", (), PRE, ("type:quiet", "expect:SUMMARY total:5"), judge=("line:did type",))
+        recs = self.run_walk(plan([a, b]), Machine(self.out))
+        self.assertEqual((recs["a"]["status"], recs["b"]["status"]), ("pass", "fail"))
+
+    def test_random_walks_give_each_row_one_record_and_run_none_twice(self):
+        rnd = random.Random(31)
+        for _ in range(150):
+            ids = [f"r{i}" for i in range(rnd.randrange(1, 9))]
+            rs = []
+            for i in ids:
+                pre = PRE if rnd.random() < .7 else PRE + ("shot:other",)
+                rs.append(Row(i, f"{i}.steps", (), pre, () if rnd.random() < .15 else (f"type:{i}",),
+                              judge=("line:did ",)))
+            steps = [f"type:{i}" for i in ids]
+            m = Machine(tempfile.mkdtemp(dir=self.top), fail={s for s in steps if rnd.random() < .2},
+                        boom={s for s in steps if rnd.random() < .1}, gone={s for s in steps if rnd.random() < .15},
+                        dead={n for n in range(1, 30) if rnd.random() < .1})
+            self.out = m.out
+            boots = plan(rs)
+            recs = self.run_walk(boots, m)
+            self.assertEqual(sorted(recs), sorted(ids))
+            for s in steps:
+                self.assertLessEqual(m.taken.count(s), 1, s)
+            self.assertLessEqual(m.boots, len(boots) * (RETRIES + 1))
+            for r in recs.values():
+                self.assertIn(r["status"], ("pass", "fail", "error", "skipped"))
+            counts, ok = summary(list(recs.values()))
+            self.assertEqual(ok, all(r["status"] == "pass" and r["judged"] for r in recs.values()))
+            self.assertEqual(sum(counts.values()), len(ids))
+
+
+class Judged(Walk):
+    def test_a_row_passes_only_on_what_its_own_span_printed(self):
+        a = Row("a", "a.steps", (), PRE, ("type:a",), judge=("line:did type:a",))
+        b = Row("b", "b.steps", (), PRE, ("type:b",), judge=("line:did type:a",))
+        recs = self.run_walk(plan([a, b]), Machine(self.out))
+        self.assertEqual((recs["a"]["status"], recs["b"]["status"]), ("pass", "fail"))
+        self.assertIn("its tests did not pass: 'did type:a' was not printed", recs["b"]["reason"])
+        self.assertEqual(recs["b"]["failed_step"]["step"], "pass: line:did type:a")
+
+    def test_a_row_judged_failed_fails_the_walk(self):
+        recs = self.run_walk(plan(rows("a")), Machine(self.out))
+        self.assertEqual(summary(list(recs.values())), ({"pass": 1}, True))
+        self.assertEqual(summary([dict(recs["a"], judged=False)])[1], False, "a row not judged passes nothing")
+        self.assertEqual(summary([])[1], False)
+
+    def test_a_row_whose_unlock_lost_the_machine_takes_the_next_boot(self):
+        m = Machine(self.out, gone={BETWEEN[1]}, once=True)
+        recs = self.run_walk(plan(rows("a", "b", "c")), m)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
+                         {"a": ("pass", 1), "b": ("pass", 2), "c": ("pass", 2)})
+        self.assertEqual(m.taken.count("type:b"), 1)
+
+    def test_an_unlock_that_always_loses_the_machine_costs_a_boot_per_row(self):
+        m = Machine(self.out, gone={BETWEEN[1]})
+        recs = self.run_walk(plan(rows("a", "b", "c", "d")), m, retries=5)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
+                         {"a": ("pass", 1), "b": ("pass", 2), "c": ("pass", 3), "d": ("pass", 4)})
+        m = Machine(self.out, gone={BETWEEN[1]})
+        recs = self.run_walk(plan(rows("e", "f", "g")), m, retries=1)
+        self.assertEqual({k: v["status"] for k, v in recs.items()}, {"e": "pass", "f": "pass", "g": "skipped"})
+        self.assertIn("the unlock before it went wrong", recs["g"]["reason"])
+
+
+class Guest:
+    """A machine for the real registry: every prelude step happens, and on
+    each command typed the guest prints `says`."""
+
+    def __init__(self, says):
+        self.says, self.boots = says, 0
+
+    def open_boot(self, boot, n, folder):
+        self.boots += 1
+        serial = Path(folder) / "serial.log"
+        serial.write_text("")
+        self.serial = str(serial)
+        return "q", self.serial, lambda: None
+
+    def alive(self, q):
+        return None
+
+    def step(self, q, s, folder, serial):
+        if s.startswith("type:") and self.says:
+            with open(serial, "a") as f:
+                f.write(self.says + "\n")
+        return True
+
+
+class TheRegistry(unittest.TestCase):
+    """The rows of rows.toml, walked against guests that ran nothing or
+    failed every test: not one row may pass."""
+
+    def walk(self, says):
+        rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
+        tick = [0.0]
+        clock = lambda: tick[0]
+        sleep = lambda s: tick.__setitem__(0, tick[0] + s)
+        g = Guest(says)
+        with tempfile.TemporaryDirectory() as d:
+            recs = walk(plan(rows), g.open_boot, g.step, io.StringIO(), d,
+                        clock=clock, sleep=sleep, monotonic=clock, alive=g.alive)
+        self.assertEqual(sorted(r["row"] for r in recs), sorted(r.id for r in rows))
+        return recs
+
+    def test_suites_that_fail_every_test_pass_no_row(self):
+        recs = self.walk("SUMMARY total 10 pass 0 fail 10 crash 0 timeout 0 skip 0")
+        self.assertEqual([r["row"] for r in recs if r["status"] == "pass"], [])
+        self.assertFalse(summary(recs)[1])
+
+    def test_suites_with_failures_among_passes_pass_no_row(self):
+        recs = self.walk("SUMMARY total 10 pass 9 fail 1 crash 0 timeout 0 skip 0")
+        self.assertEqual([r["row"] for r in recs if r["status"] == "pass"], [])
+
+    def test_a_guest_that_runs_nothing_passes_no_row(self):
+        recs = self.walk("")
+        self.assertEqual([r["row"] for r in recs if r["status"] == "pass"], [])
+
+    def held(self, rid, lines):
+        """The row passes on LINES, and on no copy that lacks one of them."""
+        rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
+        conds = next(r.judge for r in rows if r.id == rid)
+        self.assertEqual(verdict(conds, "\n".join(lines)), (True, ""))
+        for lost in lines:
+            self.assertFalse(verdict(conds, "\n".join(l for l in lines if l != lost))[0], lost)
+
+    def test_a_shared_group_needs_both_drivers_up(self):
+        self.held("lane-group", ["[VT-D] shared: 00:02 each in its own domain", "e1000e: link up 1000 full",
+                                 "[HDA] ready: outputs muted, no stream until a player opens one"])
+
+    def test_the_cpython_row_needs_its_last_step(self):
+        digest = "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+        self.held("cpython-smoke", ['{"1": 2} 2212294583 ' + digest,
+                                    "ERROR: No matching distribution found for nothing-installed-here"])
+
+    def test_a_dead_machine_passes_no_row(self):
+        rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
+
+        def never(boot, n, folder):
+            raise TimeoutError("no QMP socket")
+        with tempfile.TemporaryDirectory() as d:
+            recs = walk(plan(rows), never, None, io.StringIO(), d)
+        self.assertEqual({r["status"] for r in recs}, {"skipped"})
+
+    def test_a_suite_that_passes_passes_its_row(self):
+        recs = {r["row"]: r for r in self.walk("SUMMARY total 10 pass 9 fail 0 crash 0 timeout 0 skip 1")}
+        self.assertEqual(recs["lua-test"]["status"], "pass")
+        self.assertTrue(recs["lua-test"]["judged"])
+
+
+class Command(unittest.TestCase):
+    def test_the_plan_of_the_tree_is_printed_without_a_boot(self):
+        import subprocess
+        root = HERE.parents[1]
+        r = subprocess.run([sys.executable, str(root / "tools/nonos-drive-rows"), "--plan"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("boot 1: the default machine", r.stdout)
+        r = subprocess.run([sys.executable, str(root / "tools/nonos-drive-rows"), "--plan", "--only", "nope"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no row nope", r.stderr)
+        r = subprocess.run([sys.executable, str(root / "tools/nonos-test-image"), "--print"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("tools/nonos-dev-image --profile standard --tide --rust-drive"))
+
+    def test_an_out_folder_holding_files_is_refused_before_any_boot(self):
+        import subprocess
+        root = HERE.parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "results.jsonl"), "w").close()
+            r = subprocess.run([sys.executable, str(root / "tools/nonos-drive-rows"), "--out", d],
+                               capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not an empty folder", r.stderr)
+
+    def test_every_boot_starts_fresh(self):
+        import importlib.machinery
+        import importlib.util
+        path = str(HERE.parents[1] / "tools/nonos-drive-rows")
+        loader = importlib.machinery.SourceFileLoader("drive_rows", path)
+        tool = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
+        loader.exec_module(tool)
+        self.assertEqual(tool.fresh(()), ["--fresh"])
+        self.assertEqual(tool.fresh(("--lane", "iommu=intel", "--fresh")), ["--lane", "iommu=intel", "--fresh"])
+
+
+if __name__ == "__main__":
+    unittest.main()

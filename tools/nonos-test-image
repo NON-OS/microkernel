@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Build the shared test image, the one every row waiting for a boot runs on.
+
+    tools/nonos-test-image            build it with tools/nonos-dev-image, then stamp it
+    tools/nonos-test-image --print    the tools/nonos-dev-image command, and build nothing
+
+What it holds and why: tools/nonos_test_image/__init__.py. The stamp,
+target/dev/test-image.json, names the image by sha256; tools/nonos-drive-rows
+runs only on that image."""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_test_image as ti  # noqa: E402
+from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--print", action="store_true", help="print the build command and build nothing")
+    a = ap.parse_args(argv)
+    try:
+        rows, skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+    except RegistryError as e:
+        print(f"nonos-test-image: {e}", file=sys.stderr)
+        return 1
+    missing = unlisted(ROOT, rows, skipped)
+    if missing:
+        print(f"nonos-test-image: {missing[0]} is neither a row nor left out in {ti.REGISTRY}", file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(ROOT / "tools/nonos-dev-image")] + ti.build_args(rows)
+    if a.print:
+        print(" ".join(["tools/nonos-dev-image"] + ti.build_args(rows)))
+        return 0
+    if subprocess.run(cmd, cwd=ROOT).returncode:
+        print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)
+        return 1
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    record = ti.stamp(ROOT, rows, commit)
+    path = ROOT / ti.STAMP
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    print(f"nonos-test-image: {ti.IMAGE}, sha256 {record['sha256']}, stamped in {ti.STAMP}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

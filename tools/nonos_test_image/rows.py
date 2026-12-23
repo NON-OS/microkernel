@@ -1,0 +1,192 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The rows that wait for a boot of the test image, and the fewest boots
+that run them all.
+
+A row is a steps file of tools/nonos-drive. Most begin with the same walk
+from power-on to the Terminal's console: setup, the unlock, the Terminal,
+Ctrl+` (userland/nonos_musl/test/libc-test.steps). That walk, up to its
+first Ctrl+` and the wait after it, is the row's prelude, and what follows
+is its body, which starts and ends at the console. Rows whose preludes and
+machines are the same share one boot: the prelude runs once, then each body
+in turn. A row that never opens the console is all prelude and takes a boot
+of its own, as does a row on a machine no other row asks for.
+
+In a shared boot the serial log holds what the rows before printed, so an
+`until:` of a body, which looks at the whole log, would be met by another
+row's line. Each body's `until:` becomes `expect:`, which looks only at what
+was printed since the row began, with the same bound.
+
+The registry (rows.toml) lists every row and every steps file left out, with
+why; a steps file under userland/ that is in neither is an error, so a new
+runner cannot be missed. The features a row needs are those its header
+names, so the test image is made from the rows and cannot fall behind them.
+Each row says what it prints when its tests pass (`pass`, judge.py); a row
+without it is refused, so no row passes because its steps only waited. A row
+marked `alone` gets a boot of its own: what it leaves behind would reach the
+rows after it."""
+
+import re
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .judge import JudgeError, check
+
+CONSOLE = "key:ctrl+grave_accent"
+# What libc-test.steps does at the console before each round: the passphrase
+# and Enter (which unlocks a locked screen, and is a harmless "not found" at
+# the prompt), then Ctrl-C (which ends a run still going, and is nothing at
+# a prompt). Typed before every body but the first of a boot.
+BETWEEN = ("type:libctest1", "key:ret", "wait:40", "key:ctrl+c", "wait:5")
+FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
+ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
+GLOBS = ("userland/**/*.steps",)
+
+
+class RegistryError(ValueError):
+    pass
+
+
+@dataclass
+class Row:
+    id: str
+    steps: str
+    machine: tuple = ()
+    prelude: tuple = ()
+    body: tuple = ()
+    features: tuple = ()
+    drive: bool = False
+    judge: tuple = ()
+    alone: bool = False
+
+
+@dataclass
+class Boot:
+    prelude: tuple
+    machine: tuple
+    rows: list = field(default_factory=list)
+
+
+def lines(text):
+    """The steps of a steps file: no blank lines, no comments."""
+    return [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith("#")]
+
+
+def header(text):
+    return "\n".join(l for l in text.splitlines() if l.strip().startswith("#"))
+
+
+def scoped(step):
+    """A body step as it runs in a shared boot: until becomes expect."""
+    kind, colon, arg = step.partition(":")
+    return f"expect:{arg}" if kind == "until" and colon else step
+
+
+def split(steps):
+    """(prelude, body) of a row's steps; the body is () when the row never
+    opens the console, and the whole row then runs as its own prelude."""
+    if CONSOLE not in steps:
+        return tuple(steps), ()
+    at = steps.index(CONSOLE) + 1
+    if at < len(steps) and steps[at].startswith("wait:"):
+        at += 1
+    return tuple(steps[:at]), tuple(scoped(s) for s in steps[at:])
+
+
+def load(root, text):
+    """The rows of a registry, and the steps files it leaves out."""
+    try:
+        reg = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        raise RegistryError(f"rows.toml: {e}") from None
+    rows, seen, out = [], set(), {}
+    for n, entry in enumerate(reg.get("row", []), 1):
+        if not isinstance(entry, dict):
+            raise RegistryError(f"row {n}: not a table")
+        rid, steps = entry.get("id"), entry.get("steps")
+        if not isinstance(rid, str) or not ID.match(rid):
+            raise RegistryError(f"row {n}: {rid!r} is not a row id")
+        if rid == "prelude":
+            raise RegistryError(f"row {n}: prelude is the name of each boot's shared walk")
+        if rid in seen:
+            raise RegistryError(f"row {rid}: named twice")
+        seen.add(rid)
+        if not isinstance(steps, str) or not steps.endswith(".steps") or ".." in steps.split("/"):
+            raise RegistryError(f"row {rid}: {steps!r} is not a steps file of the tree")
+        machine = entry.get("machine", [])
+        if not isinstance(machine, list) or not all(isinstance(a, str) and a and not re.search(r"\s", a) for a in machine) \
+                or (machine and not machine[0].startswith("--")):
+            raise RegistryError(f"row {rid}: machine is not a list of QEMU app options")
+        judge = entry.get("pass")
+        if not isinstance(judge, list) or not judge or not all(isinstance(c, str) for c in judge):
+            raise RegistryError(f"row {rid}: no pass list, so nothing says its tests passed")
+        for c in judge:
+            try:
+                check(c)
+            except JudgeError as e:
+                raise RegistryError(f"row {rid}: pass: {e}") from None
+        alone = entry.get("alone", False)
+        if not isinstance(alone, bool):
+            raise RegistryError(f"row {rid}: alone is true or false")
+        path = Path(root) / steps
+        if not path.is_file():
+            raise RegistryError(f"row {rid}: no {steps}")
+        body_text = path.read_text()
+        prelude, body = split(lines(body_text))
+        if not prelude:
+            raise RegistryError(f"row {rid}: {steps} has no steps")
+        head = header(body_text)
+        rows.append(Row(rid, steps, tuple(machine), prelude, body,
+                        tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone))
+    for n, entry in enumerate(reg.get("skip", []), 1):
+        if not isinstance(entry, dict) or not isinstance(entry.get("steps"), str) \
+                or not isinstance(entry.get("why"), str) or not entry["why"].strip():
+            raise RegistryError(f"skip {n}: needs steps and why")
+        out[entry["steps"]] = entry["why"]
+    for r in rows:
+        if r.steps in out:
+            raise RegistryError(f"row {r.id}: {r.steps} is also left out")
+    return rows, out
+
+
+def unlisted(root, rows, skipped):
+    """Steps files under userland/ that the registry neither runs nor leaves out."""
+    named = {r.steps for r in rows} | set(skipped)
+    found = {str(p.relative_to(root)) for g in GLOBS for p in Path(root).glob(g)}
+    return sorted(found - named)
+
+
+def plan(rows):
+    """The boots: rows that open the console and have the same prelude and
+    machine share a boot, in registry order; every other row, and every row
+    marked alone, has its own."""
+    boots, shared = [], {}
+    for r in rows:
+        if not r.body or r.alone:
+            boots.append(Boot(r.prelude, r.machine, [r]))
+            continue
+        key = (r.prelude, r.machine)
+        if key not in shared:
+            shared[key] = Boot(r.prelude, r.machine, [])
+            boots.append(shared[key])
+        shared[key].rows.append(r)
+    return boots
+
+
+def lead(boot, i):
+    """How many steps before row i's own: the unlock typed before every body
+    but the first of a boot."""
+    return len(BETWEEN) if i and boot.rows[i].body else 0
+
+
+def bodies(boot):
+    """(row id, steps) for each row of a boot, as the walker runs them."""
+    out = []
+    for i, r in enumerate(boot.rows):
+        if not r.body:
+            out.append((r.id, list(r.prelude)))
+        else:
+            out.append((r.id, list(BETWEEN[:lead(boot, i)]) + list(r.body)))
+    return out

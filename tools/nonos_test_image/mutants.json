@@ -1,0 +1,356 @@
+[
+ {
+  "name": "until-kept",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    return f\"expect:{arg}\" if kind == \"until\" and colon else step",
+  "new": "    return step"
+ },
+ {
+  "name": "console-wait-in-body",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    if at < len(steps) and steps[at].startswith(\"wait:\"):\n        at += 1\n",
+  "new": ""
+ },
+ {
+  "name": "no-console-shared",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    if CONSOLE not in steps:\n        return tuple(steps), ()",
+  "new": "    if CONSOLE not in steps:\n        return tuple(steps), tuple(steps)"
+ },
+ {
+  "name": "prelude-scoped",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    return tuple(steps[:at]), tuple(scoped(s) for s in steps[at:])",
+  "new": "    return tuple(scoped(s) for s in steps[:at]), tuple(scoped(s) for s in steps[at:])"
+ },
+ {
+  "name": "any-id",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not isinstance(rid, str) or not ID.match(rid):",
+  "new": "        if not isinstance(rid, str):"
+ },
+ {
+  "name": "prelude-id-allowed",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if rid == \"prelude\":",
+  "new": "        if False:"
+ },
+ {
+  "name": "twice-allowed",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if rid in seen:",
+  "new": "        if False:"
+ },
+ {
+  "name": "parent-path",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": " or \"..\" in steps.split(\"/\")",
+  "new": ""
+ },
+ {
+  "name": "any-machine",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not isinstance(machine, list) or not all(isinstance(a, str) and a and not re.search(r\"\\s\", a) for a in machine) \\\n                or (machine and not machine[0].startswith(\"--\")):",
+  "new": "        if not isinstance(machine, list):"
+ },
+ {
+  "name": "missing-file-kept",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not path.is_file():",
+  "new": "        if False:"
+ },
+ {
+  "name": "features-from-body",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        head = header(body_text)",
+  "new": "        head = body_text"
+ },
+ {
+  "name": "no-drive",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "\"--rust-drive\" in head, tuple(judge), alone))",
+  "new": "False, tuple(judge), alone))"
+ },
+ {
+  "name": "skip-without-why",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": " or not entry[\"why\"].strip():",
+  "new": ":"
+ },
+ {
+  "name": "row-and-skip",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if r.steps in out:",
+  "new": "        if False:"
+ },
+ {
+  "name": "unlisted-blind",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    return sorted(found - named)",
+  "new": "    return []"
+ },
+ {
+  "name": "machine-ignored",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        key = (r.prelude, r.machine)",
+  "new": "        key = r.prelude"
+ },
+ {
+  "name": "prelude-ignored",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        key = (r.prelude, r.machine)",
+  "new": "        key = r.machine"
+ },
+ {
+  "name": "lone-shared",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not r.body or r.alone:\n            boots.append(Boot(r.prelude, r.machine, [r]))\n            continue\n",
+  "new": ""
+ },
+ {
+  "name": "no-unlock",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "            out.append((r.id, list(BETWEEN[:lead(boot, i)]) + list(r.body)))",
+  "new": "            out.append((r.id, list(r.body)))"
+ },
+ {
+  "name": "unlock-first-too",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "            out.append((r.id, list(BETWEEN[:lead(boot, i)]) + list(r.body)))",
+  "new": "            out.append((r.id, list(BETWEEN) + list(r.body)))"
+ },
+ {
+  "name": "no-tide",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    args = [\"--profile\", PROFILE, \"--tide\"]",
+  "new": "    args = [\"--profile\", PROFILE]"
+ },
+ {
+  "name": "no-drive-arg",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if drive_needed(rows):\n        args.append(\"--rust-drive\")",
+  "new": "    if False:\n        args.append(\"--rust-drive\")"
+ },
+ {
+  "name": "extra-only",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    return sorted(set(EXTRA).union(*(r.features for r in rows)))",
+  "new": "    return sorted(EXTRA)"
+ },
+ {
+  "name": "stale-image-ok",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if sha256(img) != record[\"sha256\"]:",
+  "new": "    if False:"
+ },
+ {
+  "name": "drive-unchecked",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "        if drive != DRIVE or not (root / DRIVE).is_file():",
+  "new": "        if False:"
+ },
+ {
+  "name": "prelude-gone-final",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                        if status == \"gone\":\n                            why = f\"the machine was gone in the prelude ({reason})\"\n                            continue",
+  "new": "                        if status == \"gone\":\n                            status = \"fail\""
+ },
+ {
+  "name": "prelude-fail-retried",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                            pending = []\n                            break",
+  "new": "                            continue"
+ },
+ {
+  "name": "prelude-twice",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                    if any(r.body for r in pending):",
+  "new": "                    if True:"
+ },
+ {
+  "name": "skipped-final",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                if rec[\"status\"] == \"skipped\":\n                    pending.append(row)",
+  "new": "                if False:\n                    pending.append(row)"
+ },
+ {
+  "name": "no-retry",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        for _ in range(retries + 1):",
+  "new": "        for _ in range(1):"
+ },
+ {
+  "name": "dead-boot-fatal",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                why = f\"no machine came up: {type(e).__name__}: {e}\"\n                continue",
+  "new": "                why = f\"no machine came up: {type(e).__name__}: {e}\"\n                break"
+ },
+ {
+  "name": "left-rows-dropped",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        for r in pending:\n            record(final({\"row\": r.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why or \"not run\",",
+  "new": "        for r in []:\n            record(final({\"row\": r.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why or \"not run\","
+ },
+ {
+  "name": "never-closed",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "            finally:\n                close()",
+  "new": "            finally:\n                pass"
+ },
+ {
+  "name": "boot-number-lost",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "    return dict(record, boot=boot)",
+  "new": "    return dict(record, boot=1)"
+ },
+ {
+  "name": "gone-is-error",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        except GONE as e:\n            return \"gone\", i, f\"{type(e).__name__}: {e}\"\n",
+  "new": ""
+ },
+ {
+  "name": "ok-with-fails",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "    return counts, bool(records) and all(r[\"status\"] == \"pass\" and r.get(\"judged\") for r in records)",
+  "new": "    return counts, bool(records)"
+ },
+ {
+  "name": "no-pass-needed",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not isinstance(judge, list) or not judge or not all(isinstance(c, str) for c in judge):",
+  "new": "        if judge is not None and not isinstance(judge, list):"
+ },
+ {
+  "name": "pass-unchecked",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "                check(c)\n",
+  "new": "                pass\n"
+ },
+ {
+  "name": "alone-shared",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not r.body or r.alone:",
+  "new": "        if not r.body:"
+ },
+ {
+  "name": "alone-any-type",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not isinstance(alone, bool):",
+  "new": "        if False:"
+ },
+ {
+  "name": "main-stack-shares",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "alone = true\n",
+  "new": ""
+ },
+ {
+  "name": "unjudged",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                    record(final(judged(rec, row, serial), n))",
+  "new": "                    record(final(dict(rec, judged=True), n))"
+ },
+ {
+  "name": "judged-whole-log",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "since(serial, rec[\"serial\"][\"from\"], rec[\"serial\"][\"to\"])",
+  "new": "since(serial, 0)"
+ },
+ {
+  "name": "judged-ok-needless",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "all(r[\"status\"] == \"pass\" and r.get(\"judged\") for r in records)",
+  "new": "all(r[\"status\"] == \"pass\" for r in records)"
+ },
+ {
+  "name": "unlock-blamed",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                elif rec[\"status\"] == \"error\" and at and at[\"n\"] <= first[row.id]:",
+  "new": "                elif False:"
+ },
+ {
+  "name": "any-error-retried",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                elif rec[\"status\"] == \"error\" and at and at[\"n\"] <= first[row.id]:",
+  "new": "                elif rec[\"status\"] == \"error\":"
+ },
+ {
+  "name": "folder-a-string",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "            folder = Path(out) / f\"boot-{n}\"\n            folder.mkdir(parents=True, exist_ok=True)",
+  "new": "            folder = os.path.join(out, f\"boot-{n}\")\n            os.makedirs(folder, exist_ok=True)"
+ },
+ {
+  "name": "summary-any-pass",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if counts[\"pass\"] == 0:",
+  "new": "    if False:"
+ },
+ {
+  "name": "summary-fails-ok",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if bad:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "summary-first-line",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    total, rest = found[-1]",
+  "new": "    total, rest = found[0]"
+ },
+ {
+  "name": "summary-sum-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if sum(counts.values()) != int(total):",
+  "new": "    if False:"
+ },
+ {
+  "name": "summary-none-ok",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "        return \"no SUMMARY total line\"",
+  "new": "        return None"
+ },
+ {
+  "name": "line-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            why = None if arg in text else f\"{arg!r} was not printed\"",
+  "new": "            why = None"
+ },
+ {
+  "name": "none-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            why = f\"{arg!r} was printed\" if arg in text else None",
+  "new": "            why = None"
+ },
+ {
+  "name": "regex-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            why = None if re.search(arg, text) else f\"nothing printed matches {arg!r}\"",
+  "new": "            why = None"
+ },
+ {
+  "name": "first-cond-only",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "        if why:\n            return False, why\n    return True, \"\"",
+  "new": "        return (False, why) if why else (True, \"\")\n    return True, \"\""
+ },
+ {
+  "name": "empty-judge-passes",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "        return False, \"nothing says what this row prints when it passes\"",
+  "new": "        return True, \"\""
+ },
+ {
+  "name": "not-fresh",
+  "file": "tools/nonos-drive-rows",
+  "old": "    return list(machine) + ([] if \"--fresh\" in machine else [\"--fresh\"])",
+  "new": "    return list(machine)"
+ },
+ {
+  "name": "old-out-taken",
+  "file": "tools/nonos-drive-rows",
+  "old": "    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):",
+  "new": "    if False:"
+ }
+]

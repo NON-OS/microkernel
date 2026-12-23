@@ -79,7 +79,7 @@ make boot-full SMP=8
 make gate
 ```
 
-Each first asks `tools/nonos-need` what it lacks on this machine, Nix, the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:53-76`](../../tools/nonos_need/__init__.py#L53-L76 "needs")).
+Each first asks `tools/nonos-need` what it lacks on this machine, Nix, the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:56-81`](../../tools/nonos_need/__init__.py#L56-L81 "needs")).
 
 ## 5. The development IOMMU opt-ins
 

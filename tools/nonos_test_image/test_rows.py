@@ -1,0 +1,309 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The registry of rows waiting for a boot, the split of each row into its
+prelude and body, the plan of boots, and the test image made from the rows:
+on the tree's own registry, on made-up ones, and on random ones."""
+
+import json
+import os
+import random
+import shutil
+import string
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import nonos_test_image as ti  # noqa: E402
+from nonos_drive.batch import RowsError, check_step  # noqa: E402
+from nonos_test_image.rows import (BETWEEN, CONSOLE, RegistryError, Row, bodies, load, plan, scoped,  # noqa: E402
+                                   split, unlisted)
+
+PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
+
+
+MADE = []
+
+
+def tearDownModule():
+    for d in MADE:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def tree(files, registry):
+    d = tempfile.mkdtemp()
+    MADE.append(d)
+    for rel, text in files.items():
+        os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+        Path(d, rel).write_text(text)
+    return d, registry
+
+
+class Split(unittest.TestCase):
+    def test_the_prelude_ends_at_the_console_and_its_wait(self):
+        pre, body = split(PRELUDE + ["type:go", "until:done:30"])
+        self.assertEqual(list(pre), PRELUDE)
+        self.assertEqual(list(body), ["type:go", "expect:done:30"])
+
+    def test_a_console_with_no_wait_after_it_ends_there(self):
+        pre, body = split(["key:ret", CONSOLE, "type:go"])
+        self.assertEqual((list(pre), list(body)), (["key:ret", CONSOLE], ["type:go"]))
+
+    def test_a_row_that_never_opens_the_console_is_all_prelude(self):
+        pre, body = split(["until:a:9", "shot:x"])
+        self.assertEqual((list(pre), body), (["until:a:9", "shot:x"], ()))
+
+    def test_only_a_body_until_is_scoped(self):
+        self.assertEqual(scoped("until:SUMMARY total:900"), "expect:SUMMARY total:900")
+        self.assertEqual(scoped("untilx:a"), "untilx:a")
+        self.assertEqual(scoped("until"), "until")
+        self.assertEqual(scoped("type:until:x"), "type:until:x")
+
+
+REG = """
+[[row]]
+id = "a"
+steps = "u/a.steps"
+pass = ["summary"]
+
+[[row]]
+id = "b"
+steps = "u/b.steps"
+machine = ["--lane", "iommu=intel"]
+pass = ["line:b ok", "none:panic"]
+
+[[skip]]
+steps = "u/c.steps"
+why = "needs a thing"
+"""
+FILES = {"u/a.steps": "# built with nonos-capsule-lua-test and --rust-drive\n" + "\n".join(PRELUDE + ["type:a"]),
+         "u/b.steps": "# nonos-capsule-zig-test\n" + "\n".join(PRELUDE + ["type:b"]),
+         "u/c.steps": "shot:c\n"}
+
+
+class Load(unittest.TestCase):
+    def test_a_registry_reads_into_rows_with_their_needs(self):
+        d, reg = tree(FILES, REG)
+        rows, skipped = load(d, reg)
+        self.assertEqual([r.id for r in rows], ["a", "b"])
+        self.assertEqual(rows[0].features, ("nonos-capsule-lua-test",))
+        self.assertTrue(rows[0].drive)
+        self.assertFalse(rows[1].drive)
+        self.assertEqual(rows[1].machine, ("--lane", "iommu=intel"))
+        self.assertEqual(skipped, {"u/c.steps": "needs a thing"})
+        self.assertEqual((rows[0].judge, rows[1].judge), (("summary",), ("line:b ok", "none:panic")))
+
+    def test_only_the_header_names_what_a_row_needs(self):
+        files = dict(FILES, **{"u/a.steps": "# nonos-capsule-lua-test\n" + "\n".join(PRELUDE + ["type:nonos-capsule-attack"])})
+        d, reg = tree(files, REG)
+        rows, _ = load(d, reg)
+        self.assertEqual(rows[0].features, ("nonos-capsule-lua-test",))
+
+    def bad(self, reg, said, files=FILES):
+        d, _ = tree(files, reg)
+        with self.assertRaisesRegex(RegistryError, said):
+            load(d, reg)
+
+    def test_registries_it_refuses(self):
+        self.bad("[[row]\n", "rows.toml")
+        self.bad('[[row]]\nid = "A"\nsteps = "u/a.steps"\n', "not a row id")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\n', "no pass list")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = []\n', "no pass list")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = "summary"\n', "no pass list")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = ["line:"]\n', "pass:")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = ["regex:("]\n', "pass:")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = ["ok"]\n', "pass:")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = ["summary"]\nalone = 1\n', "alone")
+        self.bad('[[row]]\nid = "prelude"\nsteps = "u/a.steps"\n', "prelude is the name")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\n[[row]]\nid = "a"\nsteps = "u/b.steps"\n', "named twice")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/../a.steps"\npass = [\"summary\"]\n', "not a steps file")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.txt"\npass = [\"summary\"]\n', "not a steps file")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/gone.steps"\npass = [\"summary\"]\n', "no u/gone.steps")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["iommu=intel"]\n', "machine")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["--lane", "a b"]\n', "machine")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = "--fresh"\n', "machine")
+        self.bad('[[skip]]\nsteps = "u/c.steps"\nwhy = " "\n', "needs steps and why")
+        self.bad('[[skip]]\nwhy = "x"\n', "needs steps and why")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\n[[skip]]\nsteps = "u/a.steps"\nwhy = "x"\n', "also left out")
+        self.bad('[[row]]\nid = "a"\nsteps = "u/e.steps"\npass = [\"summary\"]\n', "has no steps", dict(FILES, **{"u/e.steps": "# x\n"}))
+
+    def test_a_steps_file_in_neither_list_is_named(self):
+        files = dict(FILES, **{"userland/x/new.steps": "shot:n\n", "userland/x/a.steps": "shot:a\n"})
+        d, reg = tree(files, REG.replace("u/a.steps", "userland/x/a.steps"))
+        rows, skipped = load(d, reg)
+        self.assertEqual(unlisted(Path(d), rows, skipped), ["userland/x/new.steps"])
+
+    def test_fuzzed_registries_read_or_are_refused(self):
+        rnd = random.Random(5)
+        d, _ = tree(FILES, REG)
+        pieces = list(REG) + ["[[row]]\n", '"', "=", "\n", "id", "steps", "machine", "[", "]", "u/a.steps", ",", "#"]
+        for _ in range(2000):
+            t = list(REG)
+            for _ in range(rnd.randrange(1, 6)):
+                t.insert(rnd.randrange(len(t) + 1), rnd.choice(pieces))
+            try:
+                rows, skipped = load(d, "".join(t))
+            except RegistryError:
+                continue
+            self.assertEqual(len({r.id for r in rows}), len(rows))
+            for r in rows:
+                self.assertTrue(r.prelude)
+
+
+def row(rid, pre, machine=(), body=("type:x",), alone=False):
+    return Row(rid, f"{rid}.steps", tuple(machine), tuple(pre), tuple(body), judge=("summary",), alone=alone)
+
+
+class Plan(unittest.TestCase):
+    def test_rows_of_one_prelude_and_machine_share_a_boot_in_order(self):
+        rs = [row("a", PRELUDE), row("b", PRELUDE + ["x"]), row("c", PRELUDE), row("d", PRELUDE, ["--fresh"]),
+              row("e", ["shot:e"], body=())]
+        boots = plan(rs)
+        self.assertEqual([[r.id for r in b.rows] for b in boots], [["a", "c"], ["b"], ["d"], ["e"]])
+
+    def test_a_row_marked_alone_has_a_boot_of_its_own(self):
+        boots = plan([row("a", PRELUDE), row("b", PRELUDE, alone=True), row("c", PRELUDE)])
+        self.assertEqual([[r.id for r in b.rows] for b in boots], [["a", "c"], ["b"]])
+
+    def test_rows_with_no_console_never_share(self):
+        boots = plan([row("a", ["shot:a"], body=()), row("b", ["shot:a"], body=())])
+        self.assertEqual(len(boots), 2)
+
+    def test_every_body_after_the_first_starts_by_unlocking_and_interrupting(self):
+        b = plan([row("a", PRELUDE, body=("type:a",)), row("c", PRELUDE, body=("type:c",))])[0]
+        self.assertEqual(bodies(b), [("a", ["type:a"]), ("c", list(BETWEEN) + ["type:c"])])
+        lone = plan([row("e", ["shot:e"], body=())])[0]
+        self.assertEqual(bodies(lone), [("e", ["shot:e"])])
+
+    def test_random_rows_take_the_fewest_boots_each_row_once(self):
+        rnd = random.Random(12)
+        preludes = [tuple(PRELUDE), tuple(PRELUDE + ["a"]), ("shot:x",)]
+        machines = [(), ("--fresh",), ("--lane", "nic=e1000e")]
+        for _ in range(400):
+            rs = []
+            for i in range(rnd.randrange(1, 15)):
+                pre = rnd.choice(preludes)
+                rs.append(row(f"r{i}", pre, rnd.choice(machines), () if rnd.random() < .2 else ("type:x",),
+                              rnd.random() < .1))
+            boots = plan(rs)
+            ran = [r.id for b in boots for r in b.rows]
+            self.assertEqual(sorted(ran), sorted(r.id for r in rs))
+            want = len({(r.prelude, r.machine) for r in rs if r.body and not r.alone}) + sum(1 for r in rs if not r.body or r.alone)
+            self.assertEqual(len(boots), want)
+            for b in boots:
+                self.assertEqual([r.id for r in b.rows], [r.id for r in rs if r in b.rows])
+                if len(b.rows) > 1:
+                    self.assertTrue(all(r.body and not r.alone and r.prelude == b.prelude and r.machine == b.machine
+                                        for r in b.rows))
+
+
+class TreeRegistry(unittest.TestCase):
+    def setUp(self):
+        self.rows, self.skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+
+    def test_every_steps_file_of_userland_is_a_row_or_left_out(self):
+        self.assertEqual(unlisted(ROOT, self.rows, self.skipped), [])
+        for p in self.skipped:
+            self.assertTrue((ROOT / p).is_file(), p)
+
+    def test_every_step_is_one_the_drive_takes(self):
+        for r in self.rows:
+            for s in list(r.prelude) + list(r.body):
+                try:
+                    check_step(s)
+                except RowsError as e:
+                    self.fail(f"{r.id}: {e}")
+
+    def test_every_row_says_what_it_prints_when_it_passes(self):
+        for r in self.rows:
+            self.assertTrue(r.judge, r.id)
+
+    def test_main_stack_boots_alone_since_it_leaves_its_marker_behind(self):
+        boots = plan(self.rows)
+        self.assertIn(["main-stack"], [[r.id for r in b.rows] for b in boots])
+
+    def test_the_unlock_between_rows_is_what_libc_test_does_at_the_console(self):
+        libc = next(r for r in self.rows if r.id == "libc-test")
+        self.assertEqual(list(libc.body[1:1 + len(BETWEEN)]), list(BETWEEN))
+
+    def test_the_runtimes_share_one_boot(self):
+        boots = plan(self.rows)
+        first = next([r.id for r in b.rows] for b in boots if any(r.id == "lua-test" for r in b.rows))
+        for rid in ("lua-test", "perl-test", "erlang-test", "libc-test", "cpython-smoke"):
+            self.assertIn(rid, first)
+        self.assertLess(len(boots), len(self.rows) / 4)
+
+    def test_the_test_image_carries_every_row_it_serves(self):
+        args = ti.build_args(self.rows)
+        for r in self.rows:
+            for f in r.features:
+                self.assertIn(f, args, r.id)
+        self.assertIn("--tide", args)
+        self.assertIn("--rust-drive", args)
+        self.assertEqual(args[:2], ["--profile", "standard"])
+        known = tomllib.loads((ROOT / "Cargo.toml").read_text())["features"]
+        for f in ti.features(self.rows):
+            self.assertIn(f, known)
+
+    def test_the_stamp_is_the_one_make_reads(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import nonos_need
+        self.assertEqual(ti.STAMP, nonos_need.TEST_STAMP)
+        self.assertEqual(ti.IMAGE, nonos_need.FULL_IMAGE)
+
+
+class Stamp(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, True)
+        (self.d / ti.IMAGE).parent.mkdir(parents=True)
+        (self.d / ti.IMAGE).write_bytes(b"img")
+        (self.d / ti.DRIVE).parent.mkdir(parents=True, exist_ok=True)
+        (self.d / ti.DRIVE).write_bytes(b"drive")
+        self.rows = [Row("a", "a.steps", (), ("x",), ("y",), ("nonos-capsule-lua-test",), True)]
+
+    def test_a_fresh_stamp_names_the_image_and_its_drive(self):
+        rec = ti.stamp(self.d, self.rows, "c" * 40)
+        self.assertEqual(ti.check(self.d, json.loads(json.dumps(rec))), (self.d / ti.IMAGE, self.d / ti.DRIVE))
+        self.assertIn("nonos-capsule-lua-test", rec["features"])
+
+    def test_an_image_rebuilt_since_the_stamp_is_refused(self):
+        rec = ti.stamp(self.d, self.rows, "c")
+        (self.d / ti.IMAGE).write_bytes(b"other")
+        with self.assertRaisesRegex(ti.StampError, "not the test image"):
+            ti.check(self.d, rec)
+
+    def test_a_missing_image_or_drive_or_stamp_is_refused(self):
+        rec = ti.stamp(self.d, self.rows, "c")
+        (self.d / ti.DRIVE).unlink()
+        with self.assertRaisesRegex(ti.StampError, "packages drive"):
+            ti.check(self.d, rec)
+        with self.assertRaisesRegex(ti.StampError, "packages drive"):
+            ti.check(self.d, dict(rec, drive="elsewhere.img"))
+        (self.d / ti.IMAGE).unlink()
+        with self.assertRaisesRegex(ti.StampError, "no target"):
+            ti.check(self.d, rec)
+        with self.assertRaisesRegex(ti.StampError, "not a test image stamp"):
+            ti.check(self.d, [])
+        with self.assertRaisesRegex(ti.StampError, "run make test-image"):
+            ti.read(self.d)
+        (self.d / ti.STAMP).write_text("{")
+        with self.assertRaisesRegex(ti.StampError, "test-image.json"):
+            ti.read(self.d)
+
+    def test_an_image_with_no_drive_needs_none(self):
+        rows = [Row("a", "a.steps", (), ("x",), ("y",), (), False)]
+        rec = ti.stamp(self.d, rows, "c")
+        self.assertIsNone(rec["drive"])
+        self.assertNotIn("--rust-drive", ti.build_args(rows))
+        self.assertEqual(ti.check(self.d, rec), (self.d / ti.IMAGE, None))
+
+
+if __name__ == "__main__":
+    unittest.main()
