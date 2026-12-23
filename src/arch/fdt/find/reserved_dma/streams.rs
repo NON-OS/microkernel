@@ -25,11 +25,18 @@ use crate::arch::fdt::parser::Fdt;
 use super::entry::Owner;
 use super::owner::Found;
 
-/// A platform device keyed by its `iommus` stream ids.
+/// A platform device keyed by its `iommus` stream ids. The key has no unit, so
+/// streams on two units are refused: an id would match on the other one too.
 pub(super) fn streams(fdt: &Fdt, device: &NodeRef) -> Result<Found, FdtError> {
     Ok(match iommus(fdt, device)? {
         Iommus::None => Err(b"a device with no iommus to key it by"),
-        Iommus::Streams { sids, count, .. } => Ok(Owner::Streams { sids, count }),
+        Iommus::Streams { entries, count } => {
+            let named = &entries[..usize::from(count)];
+            if named.iter().any(|e| e.0 != entries[0].0) {
+                return Ok(Err(b"iommus naming more than one IOMMU"));
+            }
+            Ok(Owner::Streams { sids: entries.map(|e| e.1), count })
+        }
         Iommus::Unreadable(why) => Err(why),
     })
 }

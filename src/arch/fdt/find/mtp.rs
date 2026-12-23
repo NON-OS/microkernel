@@ -64,8 +64,8 @@ fn window(fdt: &Fdt, node: &NodeRef, i: usize, least: u64) -> Result<(u64, u64),
 
 fn stream(fdt: &Fdt, node: &NodeRef) -> Result<(u32, u8), FdtError> {
     match iommus(fdt, node)? {
-        Iommus::Streams { unit, sids, count: 1 } => {
-            Ok((unit, u8::try_from(sids[0]).map_err(|_| FdtError::BadCells)?))
+        Iommus::Streams { entries: [(unit, sid), ..], count: 1 } => {
+            Ok((unit, u8::try_from(sid).map_err(|_| FdtError::BadCells)?))
         }
         _ => Err(FdtError::BadCells),
     }

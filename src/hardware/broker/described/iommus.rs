@@ -25,18 +25,18 @@ pub const MAX_DESCRIBED_STREAMS: usize = 4;
 pub enum DescribedIommus {
     /// Nothing says a unit translates its DMA: it is left unconfined, said.
     None,
-    /// The unit, as the description names it, and the device's streams.
-    Streams { unit: u32, sids: [u32; MAX_DESCRIBED_STREAMS], count: u8 },
+    /// The streams of the device: the unit, as the description names it, and
+    /// the stream id on it.
+    Streams { entries: [(u32, u32); MAX_DESCRIBED_STREAMS], count: u8 },
     /// A description the kernel cannot honour: the claim is refused.
     Unreadable(&'static [u8]),
 }
 
 impl DescribedIommus {
-    pub fn sids(&self) -> &[u32] {
+    /// The streams, none for a count past those kept: never cut short.
+    pub fn entries(&self) -> &[(u32, u32)] {
         match self {
-            Self::Streams { sids, count, .. } => {
-                &sids[..usize::from(*count).min(MAX_DESCRIBED_STREAMS)]
-            }
+            Self::Streams { entries, count } => entries.get(..usize::from(*count)).unwrap_or(&[]),
             _ => &[],
         }
     }

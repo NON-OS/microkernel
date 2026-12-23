@@ -29,25 +29,32 @@ pub(super) enum Verdict {
 }
 
 /// Never `Unconfined` for a device the description puts behind a unit:
-/// `Attach` only when that unit is the one in service (`in_service`) and
-/// covers every one of its streams (`covered`).
+/// `Attach` only when every unit it names is in service (`in_service`) and
+/// covers the stream named on it (`covered`). Several units serve one device
+/// only when each can walk the tables of another (`shares`).
 pub(super) fn verdict(
     iommus: &DescribedIommus,
     in_service: impl Fn(u32) -> bool,
-    covered: impl Fn(u32) -> bool,
+    shares: impl Fn(u32) -> bool,
+    covered: impl Fn(u32, u32) -> bool,
 ) -> Verdict {
-    match *iommus {
-        DescribedIommus::None => Verdict::Unconfined,
-        DescribedIommus::Unreadable(why) => Verdict::Refuse(why),
-        DescribedIommus::Streams { unit, .. } if !in_service(unit) => {
-            Verdict::Refuse(b"refused: its IOMMU is not one in service")
-        }
-        DescribedIommus::Streams { count: 0, .. } => {
-            Verdict::Refuse(b"refused: iommus with no stream")
-        }
-        _ if iommus.sids().iter().any(|sid| !covered(*sid)) => {
-            Verdict::Refuse(b"refused: a stream id its IOMMU does not cover")
-        }
-        _ => Verdict::Attach,
+    let entries = match iommus {
+        DescribedIommus::None => return Verdict::Unconfined,
+        DescribedIommus::Unreadable(why) => return Verdict::Refuse(why),
+        DescribedIommus::Streams { .. } => iommus.entries(),
+    };
+    let Some(&(first, _)) = entries.first() else {
+        return Verdict::Refuse(b"refused: iommus with no stream");
+    };
+    if entries.iter().any(|&(unit, _)| !in_service(unit)) {
+        return Verdict::Refuse(b"refused: its IOMMU is not one in service");
     }
+    let several = entries.iter().any(|&(unit, _)| unit != first);
+    if several && entries.iter().any(|&(unit, _)| !shares(unit)) {
+        return Verdict::Refuse(b"refused: behind IOMMUs that cannot share tables");
+    }
+    if entries.iter().any(|&(unit, sid)| !covered(unit, sid)) {
+        return Verdict::Refuse(b"refused: a stream id its IOMMU does not cover");
+    }
+    Verdict::Attach
 }

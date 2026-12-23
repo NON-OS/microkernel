@@ -68,6 +68,8 @@ mod msi_refusal_tests;
 #[cfg(test)]
 mod msi_tests;
 #[cfg(test)]
+mod mtp_tests;
+#[cfg(test)]
 mod mutate_tests;
 #[cfg(test)]
 mod node_tests;

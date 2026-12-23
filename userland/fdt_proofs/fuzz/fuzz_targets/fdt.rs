@@ -24,6 +24,7 @@
 
 #![no_main]
 
+use fdt_proofs::arch::fdt::find::iommus::{iommus, Iommus};
 use fdt_proofs::arch::fdt::find::{
     cpus, dart, framebuffer, gic, memory, msi, mtp, pci, psci, rtc, smc, smmu, timer, uart, wdt,
 };
@@ -57,6 +58,17 @@ fn node(fdt: &Fdt, n: &NodeRef) {
     let _ = (fdt.dma_window(n), fdt.chain(n).map(|c| c.as_slice().len()));
     if let Ok(Some(spec)) = fdt.interrupt(n, 0) {
         let _ = (gic_intid(spec.cells), gic_edge(spec.cells));
+    }
+    // Streams are kept whole: one to four, none twice, each on a node there is.
+    if let Ok(Iommus::Streams { entries, count }) = iommus(fdt, n) {
+        let named = &entries[..usize::from(count)];
+        let given = fdt.property(n, b"iommus").unwrap().unwrap().data;
+        assert_eq!(given.len(), named.len() * 8);
+        assert!(!named.is_empty());
+        for (i, e) in named.iter().enumerate() {
+            assert!(!named[..i].contains(e) && fdt.by_phandle(e.0).is_ok());
+            assert_eq!(given[i * 8..][..8], [e.0.to_be_bytes(), e.1.to_be_bytes()].concat());
+        }
     }
     if let Ok(children) = fdt.children(n) {
         for child in children.take(256).flatten() {

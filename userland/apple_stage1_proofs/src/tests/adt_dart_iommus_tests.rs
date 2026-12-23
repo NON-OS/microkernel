@@ -42,10 +42,10 @@ fn the_kernel_reads_a_written_iommus_as_that_dart_and_stream() {
     let len = w.finish().unwrap();
     let fdt = Fdt::from_bytes(&out[..len]).unwrap();
     let hid = fdt.find_path(b"/hid").unwrap().unwrap();
-    let Iommus::Streams { unit, sids, count } = kernel_iommus(&fdt, &hid).unwrap() else {
+    let Iommus::Streams { entries, count } = kernel_iommus(&fdt, &hid).unwrap() else {
         panic!("no streams read back");
     };
-    assert_eq!((unit, sids[0], count), (PHANDLE_BASE + 1, 5, 1));
+    assert_eq!((entries[0], count), ((PHANDLE_BASE + 1, 5), 1));
     let darts = kernel_dart::find(&fdt).unwrap();
-    assert_eq!(darts.by_phandle(unit).map(|i| i.base), Some(0x2_8480_0000));
+    assert_eq!(darts.by_phandle(entries[0].0).map(|i| i.base), Some(0x2_8480_0000));
 }
