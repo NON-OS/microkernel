@@ -32,8 +32,7 @@ pub use crate::crypto::util::bigint::BigUint;
 pub use constants::{RSA_2048, RSA_3072, RSA_4096};
 
 pub use keys::{
-    create_public_key, extract_public_key, generate_keypair, generate_keypair_with_bits,
-    RsaPrivateKey, RsaPublicKey,
+    create_public_key, generate_keypair, generate_keypair_with_bits, RsaPrivateKey, RsaPublicKey,
 };
 
 pub use oaep::{decrypt, encrypt, oaep_decrypt, oaep_encrypt};

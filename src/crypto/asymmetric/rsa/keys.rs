@@ -118,10 +118,6 @@ fn generate_prime(bits: usize) -> Result<BigUint, CryptoError> {
     Err(CryptoError::SigError)
 }
 
-pub fn extract_public_key(private: &RsaPrivateKey) -> RsaPublicKey {
-    RsaPublicKey { n: private.n.clone(), e: BigUint::from_u64(65537), bits: private.bits }
-}
-
 pub fn create_public_key(n_bytes: Vec<u8>, e_bytes: Vec<u8>) -> RsaPublicKey {
     // DER integers have a leading 0x00 when the MSB is set; strip it
     // so that `bits` reflects the true modulus size (e.g. 2048 not 2056).

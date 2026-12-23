@@ -15,14 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `Aes128`: AES-128 with 11 round keys wiped on drop, providing block
-//! encrypt and decrypt and CTR mode.
+//! encrypt and decrypt.
 
 use super::core::{
     add_round_key, inv_mix_columns, inv_shift_rows, inv_sub_bytes, mix_columns, shift_rows,
     sub_bytes,
 };
 use super::key_schedule::expand_key_128;
-use super::modes::increment_be128;
 use super::AES128_ROUNDS;
 use crate::crypto::constant_time::{compiler_fence, secure_zero};
 
@@ -83,20 +82,5 @@ impl Aes128 {
         add_round_key(&mut state, &self.round_keys[0]);
 
         state
-    }
-
-    pub fn ctr_apply(&self, nonce_counter: &mut [u8; 16], data: &mut [u8]) {
-        let mut offset = 0;
-        while offset < data.len() {
-            let mut keystream = self.encrypt_block(nonce_counter);
-            let chunk = (data.len() - offset).min(16);
-            for i in 0..chunk {
-                data[offset + i] ^= keystream[i];
-            }
-            secure_zero(&mut keystream);
-            offset += chunk;
-            increment_be128(nonce_counter);
-        }
-        compiler_fence();
     }
 }
