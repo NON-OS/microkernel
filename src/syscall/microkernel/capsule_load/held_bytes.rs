@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The bytes each call that copies capsule artifacts holds (hold.rs), one
-//! record per call: the thread that made it, its bytes, and a ticket no
-//! other record has had. A `Held` gives back the record of its ticket
+//! record per call: the thread that made it, the process it is part of, its
+//! bytes, and a ticket no other record has had. A `Held` gives back the record of its ticket
 //! alone. The teardown of a thread gives back every record it holds
 //! (`forget`): a thread killed while its copy yields never drops its
 //! `Held`, and the bytes would stay counted until the machine restarts.
@@ -30,6 +30,7 @@ pub(crate) const CALLS: usize = 256;
 #[derive(Clone, Copy)]
 struct Record {
     thread: u32,
+    group: u32,
     bytes: usize,
     ticket: u64,
 }
@@ -48,6 +49,11 @@ impl Ledger {
     /// The bytes held now, by every call.
     pub(crate) fn sum(&self) -> usize {
         self.at.iter().flatten().map(|r| r.bytes).sum()
+    }
+
+    /// The bytes the threads of process `group` hold now, all its calls.
+    pub(crate) fn held_by_group(&self, group: u32) -> usize {
+        self.at.iter().flatten().filter(|r| r.group == group).map(|r| r.bytes).sum()
     }
 
     /// The bytes `thread` holds now.
@@ -85,20 +91,22 @@ impl Drop for Held<'_> {
     }
 }
 
-/// Hold `bytes` for `thread`, unless it is no longer `alive`,
-/// `admitted` refuses the bytes the others hold, or every record is held;
-/// each is asked under the lock. None is a refusal.
+/// Hold `bytes` for `thread` of process `group`, unless it is no longer
+/// `alive`, `admitted` refuses the bytes every call holds and those its
+/// process holds, or every record is held; each is asked under the lock.
+/// None is a refusal.
 pub(crate) fn reserve(
     ledger: &Mutex<Ledger>,
     thread: u32,
+    group: u32,
     alive: impl FnOnce() -> bool,
     bytes: usize,
-    admitted: impl FnOnce(usize) -> bool,
+    admitted: impl FnOnce(usize, usize) -> bool,
 ) -> Option<Held<'_>> {
     let mut held = ledger.lock();
     // A teardown gives back after the thread is a zombie: one before this
     // is seen here, one after finds the record taken here.
-    if !alive() || !admitted(held.sum()) {
+    if !alive() || !admitted(held.sum(), held.held_by_group(group)) {
         return None;
     }
     if bytes == 0 {
@@ -106,7 +114,7 @@ pub(crate) fn reserve(
     }
     let ticket = held.next;
     let free = held.at.iter_mut().find(|e| e.is_none())?;
-    *free = Some(Record { thread, bytes, ticket });
+    *free = Some(Record { thread, group, bytes, ticket });
     // One a call: 2^64 calls never pass, so no ticket comes twice.
     held.next = ticket.wrapping_add(1);
     Some(Held { ledger, ticket: Some(ticket) })

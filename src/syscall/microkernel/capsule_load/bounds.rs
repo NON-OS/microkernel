@@ -77,6 +77,16 @@ pub(crate) const CALL_MAX: usize = ELF_MAX + 2 * RECORD_MAX + TRAILER_MAX + ARGS
 /// threads of one capsule took the heap to its floor (NKA-2026-001).
 pub(crate) const IN_FLIGHT_MAX: usize = 2 * CALL_MAX;
 
+/// What the calls of one process may hold at once: one call at its bound,
+/// half of IN_FLIGHT_MAX, so another process always has a call's room.
+pub(crate) const OWN_MAX: usize = CALL_MAX;
+
+/// Whether a call of `total` bytes may start while its own process holds
+/// `own`: the two stay within OWN_MAX.
+pub(crate) fn own_admitted(own: usize, total: usize) -> bool {
+    own.checked_add(total).is_some_and(|sum| sum <= OWN_MAX)
+}
+
 /// The bytes a call holds for `blobs`, each counted at most to its bound:
 /// a length past it is refused by the copy, with EINVAL, not here.
 pub(crate) fn call_bytes(blobs: &[(Artifact, u32)]) -> usize {
