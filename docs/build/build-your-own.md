@@ -58,7 +58,7 @@ Each row is a variable of `make boot`; with `NONOS_BOOT_` before it, a line of `
 | `SCREEN` | such as `1280x800` | the screen `virtio-gpu` offers |
 | `PACKAGE_DRIVE`, `MODEL_DRIVE` | a path | a [packages drive or a models drive](../userland/package-drive/README.md), read-only |
 
-`make boot-image`, `make boot`, `make qemu`, `make dev-boot` and `make boot-full` take all of them, and the command line wins over the file ([`Makefile:92-116`](../../Makefile#L92-L116 "BOOT_HW")):
+`make boot-image`, `make boot`, `make qemu`, `make dev-boot` and `make boot-full` take all of them, and the command line wins over the file ([`Makefile:82-108`](../../Makefile#L82-L108 "BOOT_HW")):
 
 ```
 make dev-boot SMP=8 IOMMU=amd GPU=bga

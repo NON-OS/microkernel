@@ -31,7 +31,7 @@ image:
 
 ## Boot: the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=)
 boot-image:
-	@$(BOOT_HW_CHECK); $(NEED) boot-image && $(MAKE) --no-print-directory nonos-mk-run-own-image WINDOW=1
+	@$(BOOT_HW_CHECK); $(NEED) boot-image && $(if $(wildcard $(NONOS_CONFIG_FILE)),$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && )$(MAKE) --no-print-directory nonos-mk-run-own-image WINDOW=1
 
 ## Test: the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh
 gate:

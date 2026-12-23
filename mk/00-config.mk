@@ -6,9 +6,7 @@
 # operating system it is on.
 
 # The component selection tools/nonos-config writes, for the from-config lane.
-# Optional: the leading dash keeps an absent file from being an error.
-NONOS_CONFIG_FILE ?= .nonos-config
--include $(NONOS_CONFIG_FILE)
+include mk/top/choice.mk
 
 BOOTLOADER_DIR := nonos-bootloader
 TARGET_DIR     := target

@@ -64,21 +64,11 @@ include mk/top/host.mk
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 # What make menu chose (tools/nonos-config writes it): its NONOS_BOOT_* fields
-# are the defaults of the variables below, and the command line wins over them.
-NONOS_CONFIG_FILE ?= .nonos-config
--include $(NONOS_CONFIG_FILE)
-SMP ?= $(NONOS_BOOT_SMP)
-IOMMU ?= $(NONOS_BOOT_IOMMU)
-GPU ?= $(NONOS_BOOT_GPU)
-MEM ?= $(NONOS_BOOT_MEM)
-TPM ?= $(NONOS_BOOT_TPM)
-NET ?= $(NONOS_BOOT_NET)
-CAPTURE ?= $(NONOS_BOOT_CAPTURE)
-DATA ?= $(NONOS_BOOT_DATA)
-BLANK ?= $(NONOS_BOOT_BLANK)
-SCREEN ?= $(NONOS_BOOT_SCREEN)
-PACKAGE_DRIVE ?= $(NONOS_BOOT_PACKAGE_DRIVE)
-MODEL_DRIVE ?= $(NONOS_BOOT_MODEL_DRIVE)
+# are the defaults of the variables below. The command line wins over them, and
+# a variable of the environment that has such a name by chance does not count.
+include mk/top/choice.mk
+$(foreach v,SMP IOMMU GPU MEM TPM NET CAPTURE DATA BLANK SCREEN PACKAGE_DRIVE MODEL_DRIVE,\
+	$(if $(filter command,$(origin $v)),,$(eval $v := $(NONOS_BOOT_$v))))
 # The machine a boot is given (tools/nonos_qemu): SMP CPUs, 1 to the 256 of
 # MAX_CPUS (src/smp/constants.rs); IOMMU intel or amd, an emulated VT-d or
 # AMD-Vi with interrupt remapping (tools/nonos_qemu/iommu.py), or off; GPU
@@ -98,22 +88,24 @@ BOOT_HW = $(if $(SMP),--smp $(SMP)) $(if $(filter intel amd,$(IOMMU)),--lane iom
 	$(if $(BLANK),$(if $(findstring --install,$(QEMU_ARGS)),,--install-target $(BLANK)))
 BOOT_TPM = $(if $(filter none,$(TPM)),,--tpm$(if $(filter tis,$(TPM)), --lane tpm-tis))
 # A boot recipe runs this first, on the same line, so a value it refuses
-# never reaches QEMU.
-BOOT_HW_CHECK = case "$(IOMMU)" in ""|off|intel|amd) ;; *) echo "IOMMU=$(IOMMU): intel, amd or off"; exit 2;; esac; \
-	case "$(GPU)" in ""|virtio-gpu|gop|bga) ;; *) echo "GPU=$(GPU): virtio-gpu, gop or bga"; exit 2;; esac; \
-	case "$(SMP)" in "") ;; *[!0-9]*) echo "SMP=$(SMP): a count of CPUs, 1 to 256"; exit 2;; \
-	*) [ "$(SMP)" -ge 1 ] && [ "$(SMP)" -le 256 ] || { echo "SMP=$(SMP): 1 to 256, the MAX_CPUS of the kernel"; exit 2; };; esac; \
-	case "$(MEM)" in "") ;; 0*|*[!0-9GM]*|*[GM]?*|[GM]|*[!GM]) echo "MEM=$(MEM): memory such as 8G or 4096M"; exit 2;; esac; \
-	case "$(TPM)" in ""|none|crb|tis) ;; *) echo "TPM=$(TPM): crb, tis or none"; exit 2;; esac; \
-	case "$(NET)" in ""|nat|isolated|off) ;; *) echo "NET=$(NET): nat, isolated or off"; exit 2;; esac; \
-	case "$(CAPTURE)" in ""|off|on) ;; *) echo "CAPTURE=$(CAPTURE): on or off"; exit 2;; esac; \
-	case "$(DATA)" in ""|virtio|nvme|ahci) ;; *) echo "DATA=$(DATA): virtio, nvme or ahci"; exit 2;; esac; \
-	case "$(BLANK)" in "") ;; 0*|*[!0-9]*) echo "BLANK=$(BLANK): 3 to 2048 GiB"; exit 2;; \
-	*) [ "$(BLANK)" -ge 3 ] && [ "$(BLANK)" -le 2048 ] || { echo "BLANK=$(BLANK): 3 to 2048 GiB"; exit 2; };; esac; \
-	for drive in "$(PACKAGE_DRIVE)" "$(MODEL_DRIVE)"; do case "$$drive" in *[!A-Za-z0-9._/~+-]*) \
+# never reaches QEMU. The shell is given each value in quotes, so none is run.
+BOOT_HW_CHECK = $(foreach v,IOMMU GPU SMP MEM TPM NET CAPTURE \
+	DATA BLANK SCREEN PACKAGE_DRIVE MODEL_DRIVE,$v='$(subst ','\'',$($v))';) \
+	case "$$IOMMU" in ""|off|intel|amd) ;; *) echo "IOMMU=$$IOMMU: intel, amd or off"; exit 2;; esac; \
+	case "$$GPU" in ""|virtio-gpu|gop|bga) ;; *) echo "GPU=$$GPU: virtio-gpu, gop or bga"; exit 2;; esac; \
+	case "$$SMP" in "") ;; *[!0-9]*) echo "SMP=$$SMP: a count of CPUs, 1 to 256"; exit 2;; \
+	*) [ "$$SMP" -ge 1 ] && [ "$$SMP" -le 256 ] || { echo "SMP=$$SMP: 1 to 256, the MAX_CPUS of the kernel"; exit 2; };; esac; \
+	case "$$MEM" in "") ;; 0*|*[!0-9GM]*|*[GM]?*|[GM]|*[!GM]) echo "MEM=$$MEM: memory such as 8G or 4096M"; exit 2;; esac; \
+	case "$$TPM" in ""|none|crb|tis) ;; *) echo "TPM=$$TPM: crb, tis or none"; exit 2;; esac; \
+	case "$$NET" in ""|nat|isolated|off) ;; *) echo "NET=$$NET: nat, isolated or off"; exit 2;; esac; \
+	case "$$CAPTURE" in ""|off|on) ;; *) echo "CAPTURE=$$CAPTURE: on or off"; exit 2;; esac; \
+	case "$$DATA" in ""|virtio|nvme|ahci) ;; *) echo "DATA=$$DATA: virtio, nvme or ahci"; exit 2;; esac; \
+	case "$$BLANK" in "") ;; 0*|*[!0-9]*) echo "BLANK=$$BLANK: 3 to 2048 GiB"; exit 2;; \
+	*) [ "$$BLANK" -ge 3 ] && [ "$$BLANK" -le 2048 ] || { echo "BLANK=$$BLANK: 3 to 2048 GiB"; exit 2; };; esac; \
+	for drive in "$$PACKAGE_DRIVE" "$$MODEL_DRIVE"; do case "$$drive" in *[!A-Za-z0-9._/~+-]*) \
 	echo "$$drive: the path of a drive image, of letters, digits and . _ / ~ + -"; exit 2;; esac; done; \
-	case "$(SCREEN)" in "") ;; [1-9]*[0-9]x[1-9]*[0-9]) case "$(SCREEN)" in *[!0-9x]*|*x*x*) echo "SCREEN=$(SCREEN): a size such as 1280x800"; exit 2;; esac;; \
-	*) echo "SCREEN=$(SCREEN): a size such as 1280x800"; exit 2;; esac
+	case "$$SCREEN" in "") ;; [1-9]*[0-9]x[1-9]*[0-9]) case "$$SCREEN" in *[!0-9x]*|*x*x*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac;; \
+	*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac
 
 .PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image
 
