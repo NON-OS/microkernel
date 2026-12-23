@@ -33,9 +33,6 @@ impl MemoryMapEntry {
     pub const fn is_available(&self) -> bool {
         self.entry_type == memory_type::AVAILABLE
     }
-    pub const fn is_acpi_reclaimable(&self) -> bool {
-        self.entry_type == memory_type::ACPI_RECLAIMABLE
-    }
     pub fn start_addr(&self) -> PhysAddr {
         PhysAddr::new(self.base_addr)
     }

@@ -40,10 +40,6 @@ impl MultibootManager {
         *self.platform.read()
     }
 
-    pub fn set_platform(&self, platform: Platform) {
-        *self.platform.write() = platform;
-    }
-
     pub fn info(&self) -> Option<ParsedMultibootInfo> {
         self.parsed_info.read().clone()
     }
