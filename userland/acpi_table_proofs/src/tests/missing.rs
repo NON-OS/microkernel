@@ -18,7 +18,8 @@
 //! with what stands in for it; a table that reads is not.
 
 use crate::arch::x86_64::acpi::parser::other::missing::{
-    lines, Read, NO_HPET, NO_MCFG, NO_ROOT, NO_SLIT, NO_SRAT, XSDT_NOT_READ,
+    lines, Read, NO_HPET, NO_MCFG, NO_ROOT, NO_RSDP, NO_SLIT, NO_SRAT, RSDP_HINT_NOT_READ,
+    XSDT_NOT_READ,
 };
 use alloc::vec::Vec;
 
@@ -74,4 +75,12 @@ fn every_line_names_its_table_under_the_acpi_tag() {
 fn a_root_table_that_does_not_read_is_said_and_so_is_the_last() {
     assert!(XSDT_NOT_READ.starts_with("[ACPI] XSDT not read") && XSDT_NOT_READ.contains("RSDT"));
     assert!(NO_ROOT.contains("XSDT or RSDT") && NO_ROOT.ends_with("no ACPI table is read"));
+}
+
+#[test]
+fn an_rsdp_that_does_not_read_is_said_and_so_is_none_at_all() {
+    assert!(
+        RSDP_HINT_NOT_READ.starts_with("[ACPI] RSDP") && RSDP_HINT_NOT_READ.contains("low memory")
+    );
+    assert!(NO_RSDP.starts_with("[ACPI] no RSDP") && NO_RSDP.ends_with("no ACPI table is read"));
 }

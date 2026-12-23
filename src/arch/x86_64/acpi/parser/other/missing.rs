@@ -26,6 +26,12 @@ pub(crate) const NO_SRAT: &str = "[ACPI] no SRAT that reads: one memory node";
 pub(crate) const NO_SLIT: &str =
     "[ACPI] no SLIT that reads: the distance between memory nodes is not known";
 
+/// The RSDP the loader handed over does not read, so low memory is
+/// searched; with none there either, no table is read.
+pub(crate) const RSDP_HINT_NOT_READ: &str =
+    "[ACPI] RSDP the loader gave does not read; searching low memory";
+pub(crate) const NO_RSDP: &str = "[ACPI] no RSDP that reads: no ACPI table is read";
+
 /// The root tables: the XSDT that does not read gives way to the RSDT,
 /// and with neither no table is read at all.
 pub(crate) const XSDT_NOT_READ: &str = "[ACPI] XSDT not read; trying the RSDT";
