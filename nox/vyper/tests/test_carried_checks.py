@@ -93,8 +93,17 @@ def test_every_carrier_theorem_is_proved_on_standard_axioms():
             assert set(by_name[t]["axioms"]) <= STANDARD, (t, by_name[t]["axioms"])
 
 
+def verification_pages():
+    """docs/verification.md and every page it links to, the way a reader
+    reaches them."""
+    docs = os.path.join(VYPER, "docs")
+    index = open(os.path.join(docs, "verification.md")).read()
+    linked = re.findall(r"\]\((verification-[\w-]+\.md)\)", index)
+    return index + "".join(open(os.path.join(docs, f)).read() for f in linked)
+
+
 def test_the_verification_page_names_each_carrier():
-    page = open(os.path.join(VYPER, "docs", "verification.md")).read()
+    page = verification_pages()
     for check, (companion, theorems) in {**WIDE, **CARRIED}.items():
         assert check in page and companion in page, check
         for t in theorems:
