@@ -32,6 +32,7 @@ mod orphans;
 mod overlap;
 mod passive_open;
 mod persist;
+mod reasm_room;
 mod recv_bound;
 mod refusal;
 mod rst;
