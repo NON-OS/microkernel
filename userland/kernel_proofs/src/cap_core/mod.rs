@@ -123,6 +123,8 @@ mod transfer_tests;
 #[cfg(test)]
 mod wait_inv;
 #[cfg(test)]
+mod wait_load_tests;
+#[cfg(test)]
 mod walk_ops;
 #[cfg(test)]
 mod walk_tests;
