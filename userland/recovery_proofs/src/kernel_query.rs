@@ -19,6 +19,8 @@
 
 use std::cell::Cell;
 
+use super::super::types::setup::{Choices, DEFAULTS, NETWORK, NETWORK_ON};
+
 thread_local! {
     static WORD: Cell<Option<u64>> = const { Cell::new(None) };
 }
@@ -41,4 +43,27 @@ pub fn get_handoff() -> Option<&'static Handoff> {
 /// What the loader left this thread: `None` is a kernel with no handoff.
 pub fn leave(word: Option<u64>) {
     WORD.with(|w| w.set(word));
+}
+
+thread_local! {
+    static CHOICES: Cell<Option<Choices>> = const { Cell::new(None) };
+}
+
+/// The kernel setup choices of this thread; before any are left, every
+/// choice open and the network on.
+pub fn setup() -> Choices {
+    CHOICES.with(|c| c.get()).unwrap_or_else(|| {
+        let mut all = DEFAULTS;
+        all.set(NETWORK, NETWORK_ON);
+        all
+    })
+}
+
+pub fn choose(c: Option<Choices>) {
+    CHOICES.with(|s| s.set(c));
+}
+
+/// As `api/setup.rs` of the kernel has it (setup_glue.rs holds the line).
+pub fn network_allowed() -> bool {
+    super::profile::boot_profile().network() && setup().network()
 }

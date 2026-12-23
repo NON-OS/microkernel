@@ -23,3 +23,4 @@ pub mod api;
 pub mod types;
 
 pub use api::profile::{boot_profile, BootProfile};
+pub use api::query::{network_allowed, setup};

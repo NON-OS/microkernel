@@ -18,8 +18,8 @@
 //! `Capability::StoreWrite`; writes are scoped to `lba >= STORE_BASE_LBA`
 //! so blockfs's 0..256 header ring is unreachable, and must end below the
 //! disk plan, so the plan and the sealed data volume past it are too. On a
-//! boot that keeps nothing, only a write that erases passes
-//! (`zerostate::keep`).
+//! boot that keeps nothing, only a write that erases passes, and none at all
+//! where kernel setup says to keep nothing (`zerostate::keep`).
 
 use super::errnos::{ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 

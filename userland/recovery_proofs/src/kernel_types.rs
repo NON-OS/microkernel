@@ -21,4 +21,6 @@
 pub mod constants;
 #[path = "../../../src/boot/handoff/types/flag_names.rs"]
 pub mod flag_names;
+#[path = "../../../src/boot/handoff/types/setup.rs"]
+pub mod setup;
 pub use constants::flags;

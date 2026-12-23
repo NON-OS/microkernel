@@ -31,7 +31,8 @@ fn the_claim_asks_before_it_refuses_and_an_alias_is_never_shared() {
     assert!(alias > at && !JOIN[alias..].contains("shares("), "an alias is shared");
     assert!(SHARE.contains("let reaches = matches!(b, Blocked::Reaches(..));"));
     assert!(
-        SHARE.contains("matches!(boot_profile(), BootProfile::Hardened | BootProfile::AirGapped)")
+        SHARE.contains("hardened_boot() || boot_profile() == BootProfile::AirGapped"),
+        "Hardened as an entry or as a choice, or Air-Gapped"
     );
     assert!(
         SHARE.contains(".iter().all(|&p| authority_of(p) == Some(Authority::Vendor))"),
