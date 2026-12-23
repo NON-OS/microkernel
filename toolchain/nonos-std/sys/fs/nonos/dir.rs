@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Directory reads and creation over the VFS: readdir issues OP_LIST and keeps
-// the entries of the directory (listing.rs), DirBuilder issues OP_MKDIR.
+// the entries of the directory (listing.rs), DirBuilder issues OP_MKDIR, a
+// refusal at a folder that holds the file root read as EEXIST (root_dir.rs).
 
 use super::attr::{FileAttr, FileType};
 use super::listing::{self, Kind};
-use super::transport::{call, getpid, path_body, vfs_port, BODY_OFF, OP_LIST, OP_MKDIR};
+use super::ops::root_dir;
+use super::transport::{call, file_root, getpid, path_body, vfs_port, BODY_OFF, OP_LIST, OP_MKDIR};
 use crate::ffi::OsString;
 use crate::fmt;
 use crate::io;
@@ -79,7 +81,8 @@ impl DirBuilder {
     }
     pub fn mkdir(&self, p: &Path) -> io::Result<()> {
         let port = vfs_port()?;
-        call(port, OP_MKDIR, &path_body(getpid(), p)?, 0).map(|_| ())
+        let asked = call(port, OP_MKDIR, &path_body(getpid(), p)?, 0).map(|_| ());
+        root_dir::made(&crate::sys::pal::cwd::absolute(p), asked, file_root)
     }
 }
 

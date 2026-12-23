@@ -26,6 +26,11 @@ pub mod fs {
             pub const OP_STAT: u16 = 5;
             pub const REQ_NOFOLLOW: u16 = 1;
 
+            /// No file root: the caller is not rooted.
+            pub fn file_root() -> Option<std::path::PathBuf> {
+                None
+            }
+
             pub fn getpid() -> u32 {
                 31
             }
@@ -73,6 +78,17 @@ pub mod fs {
             pub fn err(message: &'static str) -> io::Error {
                 io::Error::other(message)
             }
+        }
+    }
+}
+
+pub mod pal {
+    pub use crate::errno;
+
+    pub mod cwd {
+        /// The paths these tests name are taken as they stand.
+        pub fn absolute(p: &std::path::Path) -> std::path::PathBuf {
+            p.to_path_buf()
         }
     }
 }

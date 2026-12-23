@@ -8,6 +8,10 @@ use std::{io, path};
 mod server;
 use server::{protocol, store};
 
+#[path = "../../../toolchain/nonos-std/sys/pal/nonos/errno.rs"]
+pub mod errno;
+#[path = "../../../toolchain/nonos-std/sys/fs/nonos/ops/root_dir.rs"]
+mod root_dir;
 #[path = "../../../toolchain/nonos-std/sys/fs/nonos/ops/stat.rs"]
 mod stat;
 
@@ -61,4 +65,15 @@ fn rejects_metadata_with_trailing_bytes() {
 fn check_error(path: &str, expected: io::ErrorKind) {
     let error = stat::exists(path::Path::new(path)).unwrap_err();
     assert_eq!(error.kind(), expected);
+}
+
+#[test]
+fn with_no_root_a_refusal_stays_a_refusal() {
+    use sys::fs::nonos::transport::file_root;
+
+    let denied = stat::exists(path::Path::new("denied")).expect_err("refused");
+    assert_eq!(denied.kind(), io::ErrorKind::PermissionDenied);
+    let asked = Err(io::Error::from(io::ErrorKind::PermissionDenied));
+    let made = root_dir::made(path::Path::new("/tmp"), asked, file_root).expect_err("refused");
+    assert_eq!(made.kind(), io::ErrorKind::PermissionDenied);
 }

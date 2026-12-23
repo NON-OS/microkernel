@@ -27,6 +27,7 @@ mod meta;
 mod remove_dir_all;
 mod rename;
 mod rmdir;
+pub(super) mod root_dir;
 mod stat;
 mod unlink;
 

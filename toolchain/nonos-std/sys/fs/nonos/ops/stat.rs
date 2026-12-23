@@ -14,26 +14,36 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! File service metadata and existence queries over OP_STAT: following a
-//! link at the last component, or with REQ_NOFOLLOW, describing the link.
+//! File service metadata and existence queries over `OP_STAT`: following a
+//! link at the last component, or with `REQ_NOFOLLOW`, describing the link.
+//! A refusal at a folder that holds the file root is that folder
+//! (`root_dir.rs`).
 
+use super::root_dir;
 use crate::io;
 use crate::path::Path;
 use crate::sys::fs::nonos::attr::FileAttr;
 use crate::sys::fs::nonos::transport::{
-    call_flagged, err, getpid, path_body, read_u32, vfs_port, BODY_OFF, OP_STAT, REQ_NOFOLLOW,
+    call_flagged, err, file_root, getpid, path_body, read_u32, vfs_port, BODY_OFF, OP_STAT,
+    REQ_NOFOLLOW,
 };
+use crate::sys::pal::cwd::absolute;
 
 // OP_STAT returns size, flags, three times, inode number and permission bits.
 const STAT_BODY_BYTES: usize = 48;
 
 /// Read current metadata, refusing an incomplete or oversized file service reply.
 pub fn stat(p: &Path) -> io::Result<FileAttr> {
-    query(p, 0)
+    held(p, 0)
 }
 
 pub fn lstat(p: &Path) -> io::Result<FileAttr> {
-    query(p, REQ_NOFOLLOW)
+    held(p, REQ_NOFOLLOW)
+}
+
+fn held(p: &Path, req_flags: u16) -> io::Result<FileAttr> {
+    let folder = || FileAttr::new(0, true, [0; 3], false);
+    root_dir::found(&absolute(p), query(p, req_flags), file_root, folder)
 }
 
 fn query(p: &Path, req_flags: u16) -> io::Result<FileAttr> {

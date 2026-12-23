@@ -36,7 +36,7 @@ returns `Unsupported` loudly; nothing pretends.
 | fs open/read/write/close | real | `vfs_pool` IPC (`OP_OPEN/READ/WRITE/CLOSE`) |
 | fs seek/tell | real | `OP_SEEK` (added with this layer) |
 | fs stat/metadata, `File::metadata` | real | `OP_STAT` (by path; open files re-stat their path) |
-| fs mkdir/rmdir/unlink/truncate | real | `OP_MKDIR/RMDIR/UNLINK/TRUNCATE` |
+| fs mkdir/rmdir/unlink/truncate | real | `OP_MKDIR/RMDIR/UNLINK/TRUNCATE`. For a rooted caller the root gate refuses each folder at or above its file root, yet each is a folder: a mkdir of one the service refuses is EEXIST and a stat of one is a folder (`sys/fs/nonos/ops/root_dir.rs`), so `create_dir_all` walks past them as on Linux; the service is asked first and a refusal anywhere else stays a refusal |
 | fs rename | real | `OP_RENAME` with rename(2) rules: a taken name is replaced in the same step (a file by a file, an empty directory by a directory), so a write to a temporary renamed over the real name is atomic; a directory never moves inside itself (`InvalidInput`), nor a file below its own name (`NotADirectory`); a file onto a directory is `IsADirectory`, a directory onto a file `NotADirectory`, onto a non-empty one `DirectoryNotEmpty` |
 | file handles across threads | real | the file service keys a handle to the process (`MTGR`), not the thread that opened it, so a `File` opened on one thread is read, written and sought on any other; it is closed when the process ends, not when the opening thread does |
 | sockets across threads | real | net.sockets keys a socket to the process (`MTGR`), so a `TcpStream`, `TcpListener` or `UdpSocket` made on one thread is used on any other, and lasts until the process ends |
