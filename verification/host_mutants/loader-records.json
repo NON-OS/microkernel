@@ -1,0 +1,101 @@
+[
+ {
+  "name": "record-shadow-as-tpm",
+  "file": "nonos-bootloader/src/boot/crypto/rollback/held.rs",
+  "old": "HeldTo { floor, state: ROLLBACK_STATE_DISK }",
+  "new": "HeldTo { floor, state: ROLLBACK_STATE_TPM }",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-floor-left-out",
+  "file": "nonos-bootloader/src/boot/crypto/rollback/held.rs",
+  "old": "Floor::Held(floor) => HeldTo { floor, state",
+  "new": "Floor::Held(_) => HeldTo { floor: 0, state",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-refusal-as-held",
+  "file": "nonos-bootloader/src/boot/crypto/rollback/held.rs",
+  "old": "Floor::Refuse | Floor::Unprotected => HeldTo::default()",
+  "new": "_ => HeldTo { floor: 0, state: ROLLBACK_STATE_DISK }",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-index-for-floor",
+  "file": "nonos-bootloader/src/handoff/types/rollback.rs",
+  "old": "floor: held.floor",
+  "new": "floor: index",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-key-without-signature",
+  "file": "nonos-bootloader/src/handoff/types/rollback.rs",
+  "old": "            _ if scheme == ROLLBACK_SCHEME_UNREPORTED => ROLLBACK_KEY_UNREPORTED,\n",
+  "new": "",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-other-key-as-release",
+  "file": "nonos-bootloader/src/handoff/types/rollback.rs",
+  "old": "Some(false) => ROLLBACK_KEY_DEVELOPMENT",
+  "new": "Some(false) => ROLLBACK_KEY_RELEASE",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-unknown-key-as-development",
+  "file": "nonos-bootloader/src/handoff/types/rollback.rs",
+  "old": "None => ROLLBACK_KEY_UNREPORTED",
+  "new": "None => ROLLBACK_KEY_DEVELOPMENT",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "record-scheme-of-a-failed-check",
+  "file": "nonos-bootloader/src/kernel_verify/signature_hybrid.rs",
+  "old": "if pq_ok {\n        result.scheme",
+  "new": "if true {\n        result.scheme",
+  "test": "rollback_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "key-class-ed25519-alone",
+  "file": "nonos-bootloader/build_trust/key_class.rs",
+  "old": "ed.ends_with(ed25519) && pq.ends_with(mldsa65)",
+  "new": "{ let _ = mldsa65; ed.ends_with(ed25519) }",
+  "test": "key_class",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "key-class-either-key",
+  "file": "nonos-bootloader/build_trust/key_class.rs",
+  "old": "ed.ends_with(ed25519) && pq",
+  "new": "ed.ends_with(ed25519) || pq",
+  "test": "key_class",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "key-class-of-an-empty-file",
+  "file": "nonos-bootloader/build_trust/key_class.rs",
+  "old": "ed.len() < 32 || pq.len() < 1952",
+  "new": "false",
+  "test": "key_class",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ }
+]
