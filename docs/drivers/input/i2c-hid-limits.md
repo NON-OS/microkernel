@@ -17,7 +17,7 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
   [`userland/capsule_driver_i2c_pci/src/protocol/limits.rs:8-9`](../../../userland/capsule_driver_i2c_pci/src/protocol/limits.rs#L8-L9 "TRANSFER_WRITE_MAX")).
 - `driver.i2c_hid0` looks the controller service up 100 times, 20 ms apart, then
   exits with status 2 (`LOOKUP_ATTEMPTS`,
-  [`userland/capsule_driver_i2c_hid/src/i2c_client/service.rs:10-11`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/service.rs#L10-L11 "LOOKUP_ATTEMPTS")). After 3
+  [`userland/capsule_driver_i2c_hid/src/i2c_client/service.rs:29-30`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/service.rs#L29-L30 "LOOKUP_ATTEMPTS")). After 3
   unanswered calls in a row it pauses its calls for 1 s, doubling to 30 s
   (`UNANSWERED_LIMIT`,
   [`userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs:21-23`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs#L21-L23 "UNANSWERED_LIMIT")).
