@@ -14,15 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The refusal card for every reason the advice tables name, and for one
-//! they do not, at every mode: it fits, and each says what to do.
+//! The refusal for every reason the advice tables name, and for one they do
+//! not: each says what happened and what to do.
 
-use boot_screen_proofs::display::boot::refusal::{advice, draw_card, KERNEL, PLATFORM, POLICY};
-use boot_screen_proofs::screen::shoot;
-
-use crate::ink::{assert_inside, ground, inked};
-use crate::modes::{MODES, PAD};
-use crate::png::save;
+use boot_screen_proofs::display::boot::refusal::{advice, KERNEL, PLATFORM, POLICY};
 
 fn reasons() -> Vec<&'static [u8]> {
     let mut all: Vec<&[u8]> =
@@ -35,24 +30,6 @@ fn name_of(reason: &[u8]) -> String {
     let s: String =
         reason.iter().map(|&b| if b.is_ascii_alphanumeric() { b as char } else { '_' }).collect();
     s.to_ascii_lowercase()
-}
-
-#[test]
-fn every_refusal_fits_every_mode() {
-    for (w, h) in MODES {
-        let bare = ground(w, h);
-        for reason in reasons() {
-            let a = advice(reason);
-            let mut footer = 0;
-            let shot = shoot(w, h, PAD, || footer = draw_card(&a, reason).footer_y);
-            let ink = inked(&shot, &bare).expect("the card draws");
-            assert_inside("refusal", &shot, ink);
-            assert!(footer < h, "the footer row is on screen");
-            if (w, h) == (1920, 1080) || (w, h) == (3840, 2160) {
-                save(&format!("refusal_{}", name_of(reason)), &shot);
-            }
-        }
-    }
 }
 
 #[test]

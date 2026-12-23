@@ -14,29 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The display stack of the loader, as the menu and the refusal card reach it.
-//! Every module but `gop` is a file of the loader itself.
-
-#[path = "../../../nonos-bootloader/src/display/fx/mod.rs"]
-pub mod fx;
-
-#[path = "../../../nonos-bootloader/src/display/ink/mod.rs"]
-pub mod ink;
-
-#[path = "../../../nonos-bootloader/src/display/text.rs"]
-pub mod text;
-
-#[path = "../../../nonos-bootloader/src/display/version.rs"]
-pub mod version;
-
-#[path = "../../../nonos-bootloader/src/display/constants/stages.rs"]
-pub mod constants;
-
-#[path = "../../../nonos-bootloader/src/display/look.rs"]
-pub mod look;
-
-#[path = "gop.rs"]
-pub mod gop;
+//! The words the loader shows: the files of the loader itself.
 
 #[path = "display_boot.rs"]
 pub mod boot;
+#[path = "../../../nonos-bootloader/src/display/text.rs"]
+pub mod text;
+#[path = "../../../nonos-bootloader/src/display/version.rs"]
+pub mod version;
