@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_tables_srat_processor
 
 /-- [nonos_x_tables_srat_processor::srat_processor::SratProcessorAffinity]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 19:0-28:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 22:0-31:1
     Visibility: public -/
 structure srat_processor.SratProcessorAffinity where
   entry_type : Std.U8
@@ -28,14 +28,14 @@ structure srat_processor.SratProcessorAffinity where
   clock_domain : Std.U32
 
 /-- [nonos_x_tables_srat_processor::srat_processor::{nonos_x_tables_srat_processor::srat_processor::SratProcessorAffinity}::ENABLED]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 31:4-31:36
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 34:4-34:36
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_processor.SratProcessorAffinity.ENABLED : Result Std.U32 :=
   1#u32 <<< 0#i32
 
 /-- [nonos_x_tables_srat_processor::srat_processor::{nonos_x_tables_srat_processor::srat_processor::SratProcessorAffinity}::proximity_domain]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 32:4-37:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 35:4-40:5
     Visibility: public -/
 def srat_processor.SratProcessorAffinity.proximity_domain
   (self : srat_processor.SratProcessorAffinity) : Result Std.U32 := do
@@ -54,7 +54,7 @@ def srat_processor.SratProcessorAffinity.proximity_domain
   ok (i8 ||| i11)
 
 /-- [nonos_x_tables_srat_processor::srat_processor::{nonos_x_tables_srat_processor::srat_processor::SratProcessorAffinity}::is_enabled]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 38:4-40:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 41:4-43:5
     Visibility: public -/
 def srat_processor.SratProcessorAffinity.is_enabled
   (self : srat_processor.SratProcessorAffinity) : Result Bool := do
@@ -63,7 +63,7 @@ def srat_processor.SratProcessorAffinity.is_enabled
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_processor::srat_processor::SratX2ApicAffinity]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 45:0-54:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 48:0-57:1
     Visibility: public -/
 structure srat_processor.SratX2ApicAffinity where
   entry_type : Std.U8
@@ -76,14 +76,14 @@ structure srat_processor.SratX2ApicAffinity where
   reserved2 : Std.U32
 
 /-- [nonos_x_tables_srat_processor::srat_processor::{nonos_x_tables_srat_processor::srat_processor::SratX2ApicAffinity}::ENABLED]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 57:4-57:36
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 60:4-60:36
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_processor.SratX2ApicAffinity.ENABLED : Result Std.U32 :=
   1#u32 <<< 0#i32
 
 /-- [nonos_x_tables_srat_processor::srat_processor::{nonos_x_tables_srat_processor::srat_processor::SratX2ApicAffinity}::is_enabled]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 58:4-60:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_processor.rs', lines 61:4-63:5
     Visibility: public -/
 def srat_processor.SratX2ApicAffinity.is_enabled
   (self : srat_processor.SratX2ApicAffinity) : Result Bool := do
