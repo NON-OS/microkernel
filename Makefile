@@ -46,6 +46,13 @@
 PROFILE ?=
 ATTR := $(if $(PROFILE),$(PROFILE),default)
 NIX ?= nix
+# Every nix make starts, and every nix those start, has flakes on, whatever
+# nix.conf says; what NIX_CONFIG held already is kept.
+define NIX_FLAKES
+$(NIX_CONFIG)
+extra-experimental-features = nix-command flakes
+endef
+export NIX_CONFIG := $(NIX_FLAKES)
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 # What make menu chose (tools/nonos-config writes it): its NONOS_BOOT_* fields
