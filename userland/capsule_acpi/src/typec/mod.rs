@@ -25,6 +25,7 @@ mod ppm;
 mod say;
 mod serve;
 mod state;
+mod words;
 
 pub use find::find;
 pub use serve::{notified, tick};

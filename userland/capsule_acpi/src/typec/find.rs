@@ -38,7 +38,7 @@ fn is_ucsi(d: &DeviceInfo) -> bool {
 }
 
 fn no(why: &[u8]) -> Option<TypeC> {
-    Line::new(b"ucsi: ").str(why).end();
+    Line::new(super::words::PREFIX).str(why).end();
     None
 }
 
@@ -46,12 +46,12 @@ pub fn find(devices: &[DeviceInfo], aml: &mut Aml, host: &mut CapsuleHost) -> Op
     let d = devices.iter().find(|d| d.sta & PRESENT != 0 && is_ucsi(d))?;
     let crs = match child(aml, &mut evaluator(host), d.id, *b"_CRS", Vec::new()) {
         Some(Ok(Object::Buffer(b))) => b.borrow().clone(),
-        _ => return no(b"no _CRS"),
+        _ => return no(super::words::NO_CRS),
     };
     let Some(w) = windows(&crs).into_iter().find(|w| w.len >= MAILBOX_MIN) else {
-        return no(b"no mailbox window in _CRS");
+        return no(super::words::NO_WINDOW);
     };
-    let Some(revision) = query(aml, host, d.id) else { return no(b"_DSM lacks read or write") };
+    let Some(revision) = query(aml, host, d.id) else { return no(super::words::NO_DSM) };
     let (dev, mailbox) = (d.id, (w.base, w.len));
     let mut ppm = AcpiPpm { aml, host, dev, mailbox, revision };
     match Session::start(&mut ppm) {
@@ -60,6 +60,6 @@ pub fn find(devices: &[DeviceInfo], aml: &mut Aml, host: &mut CapsuleHost) -> Op
             super::say::started(&t);
             Some(t)
         }
-        Err(_) => no(b"the PPM did not reset or answer; not started"),
+        Err(_) => no(super::words::NO_ANSWER),
     }
 }

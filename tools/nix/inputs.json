@@ -2647,6 +2647,7 @@
    "userland/capsule_acpi/src/aei/list.rs",
    "userland/capsule_acpi/src/aei/rate.rs",
    "userland/capsule_acpi/src/backlight/engine_rule.rs",
+   "userland/capsule_acpi/src/backlight/words.rs",
    "userland/capsule_acpi/src/boot/bringup.rs",
    "userland/capsule_acpi/src/boot/cooling_words.rs",
    "userland/capsule_acpi/src/boot/first.rs",
@@ -2685,6 +2686,7 @@
    "userland/capsule_acpi/src/server/reply.rs",
    "userland/capsule_acpi/src/sleep",
    "userland/capsule_acpi/src/sys",
+   "userland/capsule_acpi/src/typec/words.rs",
    "userland/capsule_acpi_proofs",
    "userland/capsule_power/Capsule.mk",
    "userland/nonos_aml"

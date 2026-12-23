@@ -50,11 +50,14 @@ pub fn set_all(
         let level = nearest(&o.levels, percent);
         if set(o, aml, host, level).is_err() {
             all = false;
-            Line::new(b"brightness: _BCM refused").end();
+            Line::new(super::words::REFUSED).end();
         }
     }
     if all && !b.outputs.is_empty() {
-        Line::new(b"brightness ").dec(u64::from(percent.min(100))).str(b"% asked").end();
+        Line::new(b"screen brightness: ")
+            .dec(u64::from(percent.min(100)))
+            .str(super::words::ASKED)
+            .end();
     }
     all
 }
