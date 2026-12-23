@@ -66,12 +66,16 @@ pub(super) fn pass() {
                 super::generation::bump(role);
                 CHECKED_MS[usize::from(role) - 1]
                     .store(crate::time::timestamp_millis(), Ordering::Release);
-                crate::log::info!(
+                // On serial as well as in the RAM log: info lines reach no
+                // serial, and a boot report asks which drives were taken.
+                let line = alloc::format!(
                     "[DRIVE] role {} on {}: {} sectors, read-only, header verified",
                     role,
                     b.shown(),
                     sectors
                 );
+                crate::log::info!("{line}");
+                crate::sys::serial::println(line.as_bytes());
             }
             Offer::Duplicate => crate::log::warn!(
                 "[DRIVE] role {} on {} refused: the role has a drive",
@@ -84,5 +88,8 @@ pub(super) fn pass() {
 }
 
 fn refused(b: Backend, why: Refused) {
-    crate::log::warn!("[DRIVE] {} passed over: its header is refused ({:?})", b.shown(), why);
+    let line =
+        alloc::format!("[DRIVE] {} passed over: its header is refused ({:?})", b.shown(), why);
+    crate::log::warn!("{line}");
+    crate::sys::serial::println(line.as_bytes());
 }
