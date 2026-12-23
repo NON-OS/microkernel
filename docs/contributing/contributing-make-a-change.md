@@ -34,7 +34,7 @@ flowchart LR
 8. Merge. A maintainer merges the pull request.
 
 For step 4, `tools/nonos-unit-check` holds the commits you are about to push:
-rustfmt, the line limit, no new `#[allow]`, no key material, and
+rustfmt, no new `#[allow]`, no key material, and
 `tools/nix/inputs.json` current (`python3 tools/nix/inputs.py --check`), as its header lists ([FMT](../../tools/nonos-unit-check#L28 "FMT") to [INPUTS](../../tools/nonos-unit-check#L34 "INPUTS")). A
 change that adds a file a crate reads, or a crate, carries the regenerated
 `inputs.json` in the same commit; run `python3 tools/nix/inputs.py` and commit

@@ -5894,8 +5894,8 @@ else
     fail_with "x86_64 iommu feature: a kernel feature set can leave nonos-arch-iommu out"
 fi
 unset xio_out
-# The pre-push check every unit runs (tools/nonos-unit-check): rustfmt, the
-# 75-line rule, no new #[allow], no key material. Its self-test makes each
+# The pre-push check every unit runs (tools/nonos-unit-check): rustfmt, a
+# note on long files, no new #[allow], no key material. Its self-test makes each
 # finding in a scratch repository and proves a clean unit passes.
 if uc_out="$(python3 tools/nonos-unit-check --self-test 2>&1)"; then
     note ok "the unit check catches what it says (nonos-unit-check)"

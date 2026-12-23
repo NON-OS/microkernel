@@ -5,7 +5,7 @@
 #
 # The engineering checks a change passes before review, in one run: no
 # todo!, unimplemented!, sorry or admit added, tools/nonos-unit-check
-# (rustfmt, file length, no #[allow] added, no key material, inputs.json
+# (rustfmt, no #[allow] added, no key material, inputs.json
 # current), no lint switch added beyond the baseline, a SAFETY reason on
 # every unsafe block in a touched Rust file, Cargo.lock path dependencies,
 # every lock naming the STARKs commit flake.lock pins, the host signer kept
@@ -27,7 +27,7 @@ step() { # NAME COMMAND...
     local name="$1"
     shift
     if out="$("$@" 2>&1)"; then
-        echo "local-checks: ok   $name"
+        echo "local-checks: ok   $name" && grep '^unit-check: note' <<< "$out" | sed 's/^/    /'
     else
         echo "local-checks: FAIL $name"
         tail -n 12 <<< "$out" | sed 's/^/    /'

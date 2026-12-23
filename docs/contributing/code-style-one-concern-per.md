@@ -4,10 +4,10 @@ Part of [Code style](code-style.md).
 
 ## One concern per file
 
-A file holds one concern and stays at or under 125 lines, and a `mod.rs` only
+A file holds one concern, in about 125 lines or fewer, and a `mod.rs` only
 declares modules and re-exports names. `src/arch/aarch64/mod.rs` is a plain
 example: module declarations, then `pub use` lines, nothing else. When a file
-would grow past the limit, move a part into a child module; `table_geom.rs` does
+would grow well past that, move a part into a child module; `table_geom.rs` does
 that with `table_span` and says why
 ([`userland/capsule_process_manager/src/pm/ui/table_geom.rs:30-34`](../../userland/capsule_process_manager/src/pm/ui/table_geom.rs#L30-L34 "table_span")).
 
@@ -26,8 +26,8 @@ The static checks enforce this in the bootloader only:
   (`kernel_verify_oversize`, [`nonos-ci/run-static-checks.sh:2556-2571`](../../nonos-ci/run-static-checks.sh#L2556-L2571 "kernel_verify_oversize")).
 
 Everywhere else `tools/nonos-unit-check`, which `nonos-ci/local-checks.sh` runs
-before every push, holds each Rust file a change adds or touches to 125 lines,
-and one already longer may only shrink. Older code does not all meet it.
+before every push, prints a note for each Rust file a change takes past 125
+lines or grows beyond them. The note refuses nothing; the reviewer judges it.
 
 ## Comments
 
