@@ -20,6 +20,7 @@
 
 mod answer;
 mod check;
+mod clear;
 mod copy;
 mod error;
 mod gate;

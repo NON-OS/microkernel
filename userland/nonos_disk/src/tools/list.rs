@@ -14,22 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The list of the region: zeroed before any bundle byte, and written
-//! after every bundle has read back, its first sector last. The first
-//! sector holds the magic and the count, so a list cut off anywhere before
-//! that write is no list (adr/0024, region, "On an installed disk").
+//! The list of the region: its first sector zeroed before any bundle byte,
+//! and the list written after every bundle has read back, its first sector
+//! last. The first sector holds the magic and the count, so a list cut off
+//! anywhere before that write is no list (adr/0024, region, "On an
+//! installed disk").
 
 use nonos_toolchain_bundle::LIST_LEN;
 
+use super::clear::zero_head;
 use super::copy::ToolsCopy;
 use super::error::ToolsError;
 use super::phase::Phase;
 use crate::sink::{BlockSink, SECTOR_SIZE};
 
 impl ToolsCopy {
+    // The first sector alone: the kernel refuses a list without its magic,
+    // whatever the sectors after it hold.
     pub(super) fn clear(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
-        sink.write_at(self.place(0, LIST_LEN)?, &[0u8; LIST_LEN])?;
-        sink.flush()?;
+        zero_head(sink, self.place(0, SECTOR_SIZE)?)?;
         Ok(Phase::Body { b: 0, offset: 0 })
     }
 
@@ -41,14 +44,16 @@ impl ToolsCopy {
         Ok(Phase::ListHead)
     }
 
+    // The read-back in the same step, so no copy left between steps has a
+    // first sector down unread.
     pub(super) fn list_head(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         let head = self.plan.list.get(..SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
         sink.write_at(self.place(0, head.len())?, head)?;
         sink.flush()?;
-        Ok(Phase::CheckList)
+        self.check_list(sink)
     }
 
-    pub(super) fn check_list(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
+    fn check_list(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         let mut got = [0u8; LIST_LEN];
         sink.read_at(self.place(0, LIST_LEN)?, &mut got)?;
         let want = self.plan.list.get(..LIST_LEN).ok_or(ToolsError::Overflow)?;

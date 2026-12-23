@@ -57,11 +57,12 @@ impl ToolsCopy {
     }
 
     /// The first sector of the list zeroed again, for a copy that failed
-    /// after it may have been written: a flush that failed, or a list read
-    /// back other than it was sent. Best effort: a target that refuses this
-    /// too refused the step before it.
+    /// where it may hold a list: a clear that did not land, a flush that
+    /// failed, or a list read back other than it was sent. Best effort: a
+    /// target that refuses this too refused the step before it.
     pub(super) fn unlist(&mut self, sink: &mut dyn BlockSink) {
-        if sink.write_at(self.first, &[0u8; SECTOR_SIZE]).is_ok() {
+        let Ok(head) = self.place(0, SECTOR_SIZE) else { return };
+        if sink.write_at(head, &[0u8; SECTOR_SIZE]).is_ok() {
             let _ = sink.flush();
         }
     }

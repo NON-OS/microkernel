@@ -17,8 +17,9 @@
 //! A tools partition an installer copies from the stick is the partition
 //! the kernel of the installed disk serves: the list it parses against
 //! its baked records, each bundle whole under its root (adr/0024, region,
-//! "On an installed disk"). The list is cleared first and written last,
-//! its first sector after the rest, and nothing lands outside the region.
+//! "On an installed disk"). The first sector of the list is cleared first,
+//! the list written last, its first sector after the rest, and nothing
+//! lands outside the region.
 
 #[path = "common/mem_disk.rs"]
 mod mem_disk;
@@ -56,7 +57,7 @@ fn every_bundle_is_served_from_the_copy() {
 fn the_list_is_cleared_first_and_its_first_sector_written_last() {
     let (_, t, _) = copied();
     let list_sectors = LIST_LEN / SECTOR_SIZE;
-    assert_eq!(t.ops[0], Op::Write(FIRST, LIST_LEN));
+    assert_eq!(t.ops[0], Op::Write(FIRST, SECTOR_SIZE));
     assert_eq!(t.ops[1], Op::Flush);
     let writes = t.writes();
     let n = writes.len();
