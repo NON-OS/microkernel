@@ -1481,6 +1481,10 @@
     {
       "crate": "userland/kernel_proofs",
       "target": "attest_v5_path"
+    },
+    {
+      "crate": "userland/nvme_proofs",
+      "target": "nvme_completion"
     }
   ],
   "not_in_ci": [

@@ -44,4 +44,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nvme_completion"
+path = "fuzz_targets/nvme_completion.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
