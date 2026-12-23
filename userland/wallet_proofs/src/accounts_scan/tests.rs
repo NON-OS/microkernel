@@ -88,7 +88,9 @@ fn the_scan_starts_after_a_restore_keeps_what_was_used_and_frees_the_rest() {
     assert!(RECOVER.contains("crate::wallet::accounts::begin_scan(state);"));
     assert!(FINISH
         .contains("if crate::wallet::accounts::scan_took(state, &address, snap.as_deref()) {"));
-    assert!(RUN.contains("Some(true) => state.acct.list.push(at),"));
+    assert!(RUN.contains("Some(true) if listed => state.acct.list.push(at),"));
+    /* The settle account is never listed on the Ethereum side. */
+    assert!(RUN.contains("let listed = !crate::wallet::send::sender::is_settle_path("));
     assert!(RUN.contains("let _ = forget_key(port, owner, at.id);"));
     assert!(RUN.contains("super::reset_root(state);"), "account 0 first");
     assert!(RUN.contains("state.status = UNCHECKED;"), "a read that did not come is said");

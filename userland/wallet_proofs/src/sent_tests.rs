@@ -64,3 +64,5 @@ mod sent_hosts_tests;
 mod sent_nonce_tests;
 #[path = "sent_other_tests.rs"]
 mod sent_other_tests;
+#[path = "sent_settle_tests.rs"]
+mod sent_settle_tests;

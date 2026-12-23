@@ -34,8 +34,9 @@ const SEND: Words = Words {
     title: "Send privately",
     lead: "A nox1 address is paid privately. For a 0x address, use the Ethereum side.",
     to: Some(("a nox1 address (Ctrl+V pastes)", "Private payment")),
-    seen: "This 0x account sent a pool transfer and paid its fee. Every private payment \
-        sent from here leaves from this account, so they can be linked to each other.",
+    seen: "The Private side's own 0x account sent a pool transfer and paid its fee. Every \
+        private payment sent from here leaves from that account, so they can be linked to \
+        each other. The account the Ethereum side shows is not in them.",
     hidden: "Who was paid, and how much.",
     press: "Prove payment",
     key: "Prove",
@@ -56,8 +57,9 @@ const WITHDRAW: Words = Words {
     title: "Withdraw",
     lead: "A withdrawal pays an Ethereum account out of the pool. Withdraw to a fresh \
         account, never to the one that deposited.",
-    to: Some(("0x and 40 hex digits; empty pays this account", "Public payment")),
-    seen: "The receiving account and the amount, and that this 0x account sent the call.",
+    to: Some(("0x and 40 hex digits; empty pays the Ethereum side's account", "Public payment")),
+    seen: "The receiving account and the amount, and that the Private side's own 0x account \
+        sent the call.",
     hidden: "Which notes paid for it, and where they came from.",
     press: "Prove withdrawal",
     key: "Prove",

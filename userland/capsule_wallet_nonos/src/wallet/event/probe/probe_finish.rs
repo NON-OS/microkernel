@@ -67,7 +67,10 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
             }
         }
         Finished::Follow { followed, address, chain } => {
-            let here = address == state.acct.address && chain == crate::wallet::chain::current().id;
+            let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
+            let ours =
+                crate::wallet::send::sender::ours(&address, &state.acct.address, settle.as_ref());
+            let here = ours && chain == crate::wallet::chain::current().id;
             let changed = match followed {
                 Some(f) if here => followed_now(state, f),
                 _ => false,

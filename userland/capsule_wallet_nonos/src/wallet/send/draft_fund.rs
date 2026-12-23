@@ -17,9 +17,12 @@
 
 use super::super::*;
 
+const SETTLE_SHORT: &str =
+    "The Private side's 0x account holds too little ETH for this network fee.";
+
 /// The draft once the ETH held is known to cover its amount and its fee.
-pub(super) fn fund(state: &State, draft: Draft) -> Result<Draft, &'static str> {
-    let eth = held(state, ASSET_ETH)
+pub(super) fn fund(state: &State, draft: Draft, eth: Option<u128>) -> Result<Draft, &'static str> {
+    let eth = eth
         .ok_or("The ETH balance has not been read, so the network fee cannot be checked. Try again shortly.")?;
     let mut draft = draft;
     /* Everything held, in ETH: the amount is what is left once this
@@ -33,7 +36,12 @@ pub(super) fn fund(state: &State, draft: Draft) -> Result<Draft, &'static str> {
         draft.value = left;
     }
     if draft.value.saturating_add(draft.fee_cap_wei()) > eth {
-        return Err("Not enough ETH for the amount and the network fee.");
+        return Err(match draft.from {
+            crate::wallet::send::Sender::Settle => SETTLE_SHORT,
+            crate::wallet::send::Sender::Open => {
+                "Not enough ETH for the amount and the network fee."
+            }
+        });
     }
     Ok(draft)
 }

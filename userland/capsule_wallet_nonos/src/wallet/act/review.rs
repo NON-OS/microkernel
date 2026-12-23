@@ -33,7 +33,7 @@ use crate::wallet::send::Plan;
 use crate::wallet::state::State;
 
 pub(super) use super::review_finish::finish;
-use super::review_finish::{ID_FEE, ID_GAS, ID_HISTORY, ID_NONCE};
+use super::review_finish::{ID_BALANCE, ID_FEE, ID_GAS, ID_HISTORY, ID_NONCE};
 
 /// Begin reading the network for the payment on the form, or say why it
 /// cannot be made. Does nothing while an action runs.
@@ -63,17 +63,22 @@ pub fn review_plan(state: &mut State, plan: Plan) -> Result<(), &'static str> {
 }
 
 fn begin(state: &mut State, plan: Plan) -> Result<(), &'static str> {
-    if let Some(why) = crate::wallet::send::held_back(state) {
+    let from = crate::wallet::accounts::signer(state, plan.from)?.address;
+    if let Some(why) = crate::wallet::send::held_by(state, false, &from) {
         return Err(why);
     }
-    let gas =
-        rpc::request_estimate_gas(&state.acct.address, &plan.to, plan.value, &plan.data, ID_GAS);
+    let gas = rpc::request_estimate_gas(&from, &plan.to, plan.value, &plan.data, ID_GAS);
     let mut parts: Vec<Vec<u8>> = alloc::vec![
-        rpc::request_nonce(&state.acct.address, ID_NONCE),
+        rpc::request_nonce(&from, ID_NONCE),
         rpc::request_fee(ID_FEE),
         gas,
         rpc::request_fee_history(ID_HISTORY),
     ];
+    /* The open account's balance is read by the refresh; the pool
+     * account's only here, for the fee of the call it sends. */
+    if plan.from == crate::wallet::send::Sender::Settle {
+        parts.push(rpc::request_balance(&from, ID_BALANCE));
+    }
     parts.extend(super::review_gate::gate_reads(plan.chain_id, &plan.to));
     let refs: Vec<&[u8]> = parts.iter().map(Vec::as_slice).collect();
     let body = rpc::request_batch(&refs);

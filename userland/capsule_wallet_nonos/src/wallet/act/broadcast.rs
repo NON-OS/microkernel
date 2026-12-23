@@ -59,7 +59,7 @@ pub fn broadcast(state: &mut State, purpose: Purpose) -> bool {
         purpose,
         hash: state.tx.hash,
         chain,
-        address: state.acct.address,
+        address: state.tx.from,
         exchange,
     });
     state.status = b"sending";

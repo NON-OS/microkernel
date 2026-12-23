@@ -25,7 +25,12 @@ const NO_NONCE: &str = "This account has no nonce left to sign with, so nothing 
 /// The draft from a plan and the gas the node estimated for it, once the
 /// nonce and the fee in `state` are fresh. None for the estimate is a node
 /// that would not estimate the payment.
-pub fn finish(state: &State, plan: Plan, estimate: Option<u64>) -> Result<Draft, &'static str> {
+pub fn finish(
+    state: &State,
+    plan: Plan,
+    estimate: Option<u64>,
+    own: super::super::Own,
+) -> Result<Draft, &'static str> {
     let Some(estimate) = estimate else {
         return Err("The network would not estimate this payment, so it would likely fail.");
     };
@@ -54,11 +59,12 @@ pub fn finish(state: &State, plan: Plan, estimate: Option<u64>) -> Result<Draft,
         nonce: state
             .broadcast
             .sent
-            .next_nonce(plan.chain_id, &state.acct.address, state.reads.live_nonce)
+            .next_nonce(plan.chain_id, &own.address, own.pending)
             .ok_or(NO_NONCE)?,
         tip,
         max_fee,
         chain_id: plan.chain_id,
+        from: plan.from,
     };
-    draft_fund::fund(state, draft)
+    draft_fund::fund(state, draft, own.eth)
 }

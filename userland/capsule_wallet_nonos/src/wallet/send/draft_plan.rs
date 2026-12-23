@@ -64,5 +64,15 @@ pub fn plan(state: &State) -> Result<Plan, &'static str> {
         ASSET_NOX => (c.nox, 0, transfer_data(&recipient, amount)),
         _ => (c.usdc, 0, transfer_data(&recipient, amount)),
     };
-    Ok(Plan { purpose: Purpose::Pay, asset, recipient, amount, to, value, data, chain_id: c.id })
+    Ok(Plan {
+        purpose: Purpose::Pay,
+        asset,
+        recipient,
+        amount,
+        to,
+        value,
+        data,
+        chain_id: c.id,
+        from: crate::wallet::send::Sender::Open,
+    })
 }

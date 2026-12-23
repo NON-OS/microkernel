@@ -49,6 +49,8 @@ pub struct Draft {
     pub tip: u128,
     pub max_fee: u128,
     pub chain_id: u64,
+    /// The account it is sent from.
+    pub from: super::Sender,
 }
 
 impl Draft {
@@ -70,4 +72,5 @@ pub struct Plan {
     pub value: u128,
     pub data: Vec<u8>,
     pub chain_id: u64,
+    pub from: super::Sender,
 }

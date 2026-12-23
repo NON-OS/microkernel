@@ -23,6 +23,8 @@ pub struct SignedTx {
     /// The signed transaction's nonce, the most ETH it can take, and the
     /// token it moves, for the ledger once it goes.
     pub nonce: u64,
+    /// The account that signed it.
+    pub from: [u8; 20],
     pub cost: u128,
     pub token: Option<(u8, u128)>,
     /// The tip and the cap per gas the last review read from the network's
@@ -39,6 +41,7 @@ impl SignedTx {
         Self {
             hash: [0; 32],
             nonce: 0,
+            from: [0; 20],
             cost: 0,
             token: None,
             offered_fees: None,

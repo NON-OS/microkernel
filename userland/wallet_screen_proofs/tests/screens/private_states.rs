@@ -18,8 +18,9 @@
 //! an empty form, a whole one, its proof under way, the call under review,
 //! and that review while two nodes disagree.
 
+use wallet_screen_proofs::wallet::accounts::Account;
 use wallet_screen_proofs::wallet::act::Purpose;
-use wallet_screen_proofs::wallet::send::Draft;
+use wallet_screen_proofs::wallet::send::{Draft, Sender};
 use wallet_screen_proofs::wallet::shield::pool_plan::CallHead;
 use wallet_screen_proofs::wallet::state::shield_ui::{
     Kind, Waiting, FIELD_AMOUNT, FIELD_TO, SHIELD_SEND,
@@ -27,6 +28,9 @@ use wallet_screen_proofs::wallet::state::shield_ui::{
 use wallet_screen_proofs::wallet::state::{State, VIEW_SHIELD};
 
 use crate::side_states::private_home;
+
+/// The pool account of the words the goldens draw.
+pub const SETTLE_ACCOUNT: [u8; 20] = [0x3c; 20];
 
 /// A nox1 address of the length the pool gives (2,009 letters).
 fn nox1() -> String {
@@ -90,7 +94,9 @@ pub fn review() -> State {
         tip: 1_000_000_000,
         max_fee: 30_000_000_000,
         chain_id: 1,
+        from: Sender::Settle,
     });
+    s.acct.settle = Some(Account { index: 1, id: 9, address: SETTLE_ACCOUNT, branched: false });
     s
 }
 
