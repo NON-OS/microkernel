@@ -115,17 +115,17 @@ impl Socket {
     /// empty (`as_socket()` is `None`).
     /// net.sockets answers an accept with no connection waiting at once with
     /// `NO_TRANSPORT` (6), so a blocking accept waits and asks again and a
-    /// nonblocking one answers `WouldBlock`; 17 is `BAD_WAITER`, never an accept.
+    /// nonblocking one answers `WouldBlock`.
     pub fn accept(&self) -> io::Result<(Socket, SockAddr)> {
         let handle = handle_of(self.as_raw_fd())?;
         let mut nap = 1u64;
         let rx = loop {
             match sk::call_status(sk::OP_ACCEPT, &handle.to_le_bytes(), 8, BLOCKING_MS)? {
                 Ok(rx) => break rx,
-                Err(6 | 17) if self.nonblocking.load(Relaxed) => {
+                Err(6) if self.nonblocking.load(Relaxed) => {
                     return Err(io::Error::new(io::ErrorKind::WouldBlock, "no connection waiting"));
                 }
-                Err(6 | 17) => {
+                Err(6) => {
                     std::thread::sleep(Duration::from_millis(nap));
                     nap = (nap * 2).min(10);
                 }
