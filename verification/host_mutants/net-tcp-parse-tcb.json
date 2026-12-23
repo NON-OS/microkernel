@@ -1,0 +1,154 @@
+[
+ {
+  "name": "net-tcp-parse-offset-min",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "if data_offset_words < 5 {",
+  "new": "if data_offset_words < 4 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-offset-room",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "    if segment.len() < header_len {\n",
+  "new": "    if segment.len() < header_len - 4 {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-no-sum",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "if compute(src, dst, segment) != 0 {",
+  "new": "if false {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-ports-swapped",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "        src_port: u16::from_be_bytes([segment[0], segment[1]]),\n        dst_port: u16::from_be_bytes([segment[2], segment[3]]),",
+  "new": "        src_port: u16::from_be_bytes([segment[2], segment[3]]),\n        dst_port: u16::from_be_bytes([segment[0], segment[1]]),",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-ack-at-seq",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "ack: be32(segment, 8),",
+  "new": "ack: be32(segment, 4),",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-window-order",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "window: u16::from_be_bytes([segment[14], segment[15]]),",
+  "new": "window: u16::from_le_bytes([segment[14], segment[15]]),",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-parse-payload-options",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "Ok((hdr, &segment[header_len..]))",
+  "new": "Ok((hdr, &segment[HDR_LEN_MIN..]))",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-be32-order",
+  "file": "userland/capsule_net_tcp/src/tcp/parse.rs",
+  "old": "u32::from_be_bytes([buf[off], buf[off + 1], buf[off + 2], buf[off + 3]])",
+  "new": "u32::from_le_bytes([buf[off], buf[off + 1], buf[off + 2], buf[off + 3]])",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-msl-once",
+  "file": "userland/capsule_net_tcp/src/tcp/msl_2_ms.rs",
+  "old": "    2 * MSL_MS\n",
+  "new": "    MSL_MS\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-unscaled",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "            u32::from(raw) << self.scale\n",
+  "new": "            u32::from(raw)\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-win-always-scaled",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "        if self.scaling {\n            u32::from(raw) << self.scale",
+  "new": "        if true {\n            u32::from(raw) << self.scale",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-agree-unoffered",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "self.scaling = offered && peer.is_some();",
+  "new": "self.scaling = peer.is_some();",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-agree-unanswered",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "self.scaling = offered && peer.is_some();",
+  "new": "self.scaling = offered;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-agree-scale-kept",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "self.scale = if self.scaling { peer.unwrap_or(0) } else { 0 };",
+  "new": "self.scale = peer.unwrap_or(0);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-match-any-local-ip",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "        self.local.ip == local.ip\n            && self.local.port",
+  "new": "        self.local.port",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-match-any-local-port",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "            && self.local.port == local.port\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-match-listen-only",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "(self.state == State::Listen\n                || (self",
+  "new": "(false\n                || (self",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-match-any-remote-ip",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "(self.remote.ip == remote.ip && self.remote.port == remote.port)",
+  "new": "(self.remote.port == remote.port)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-match-any-remote-port",
+  "file": "userland/capsule_net_tcp/src/tcp/tcb.rs",
+  "old": "(self.remote.ip == remote.ip && self.remote.port == remote.port)",
+  "new": "(self.remote.ip == remote.ip)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
