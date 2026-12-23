@@ -7,6 +7,7 @@ anti-rollback index and the machine a boot starts. It never changes; a new
 one is made from it, so undo and difference are plain comparisons."""
 
 import difflib
+import re
 from dataclasses import dataclass, replace
 
 from . import boots, options
@@ -15,6 +16,7 @@ from .jobs import broken
 
 # The index of a signed image is 32 bits (footer.rs of the loader).
 MAX_ROLLBACK = 2 ** 32 - 1
+NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,30}[A-Za-z0-9._-])?\Z")
 # The development IOMMU opt-ins, for make dev-image alone: the kernel refuses
 # both beside nonos-production (src/memory/iommu/dev_unconfined.rs and
 # dev_unremapped.rs), which every make image carries.
@@ -43,6 +45,7 @@ class Choice:
     screen: str = ""
     packages: str = ""
     models: str = ""
+    name: str = ""             # what its owner calls it; no build reads it
 
     def but(self, **fields):
         return replace(self, **fields)
@@ -76,6 +79,8 @@ def faults(choice, cat):
     if not (choice.rollback.isascii() and choice.rollback.isdigit() and 1 <= int(choice.rollback) <= MAX_ROLLBACK):
         out.append(f"the anti-rollback index must be a number from 1 to {MAX_ROLLBACK}: {choice.rollback}")
     out += boots.faults(choice)
+    if choice.name and not NAME.match(choice.name):
+        out.append(f"the name must be 1 to 32 letters, digits, spaces, dots, - or _: {choice.name}")
     if choice.loader not in options.LOADERS:
         out.append(f"the loader must be {', '.join(options.LOADERS[:-1])} or {options.LOADERS[-1]}: {choice.loader}")
     out += [f"no such option: {o}{near(o, options.NAMES)}" for o in sorted(choice.options - set(options.NAMES))]

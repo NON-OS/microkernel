@@ -9,7 +9,7 @@ from . import boots
 from .options import BY_FEATURE
 
 # What make reads of a choice beside its components.
-NAMES = {"rollback": "anti-rollback index", "loader": "loader", **{f.name: f.label for f in boots.FIELDS}}
+NAMES = {"rollback": "anti-rollback index", "loader": "loader", **{f.name: f.label for f in boots.FIELDS}, "name": "name"}
 # Written in every file and read by no build: every image is attested.
 UNREAD = {"attest": "NONOS_ATTEST", "kernel_attest": "NONOS_STARK_KERNEL_ATTEST"}
 MARKS = {"add": "+", "remove": "-", "set": "~"}

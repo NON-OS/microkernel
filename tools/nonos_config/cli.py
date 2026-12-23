@@ -23,6 +23,7 @@ CHANGE:
   --attest 0|1             kept for old scripts: every image attests its
   --kernel-attest 0|1      capsules and its kernel, whatever these say
   --rollback N             anti-rollback index
+  --name NAME              what you call it; no build reads it
   --boot-smp N             CPUs a boot gives the machine, 1 to 256
   --boot-iommu intel|amd|off   no image starts with it off, unless it
                            carries nonos-dma-unconfined-posture
@@ -81,7 +82,7 @@ from .diff import changes
 from .file import ConfigError, choice_of, read_text, render, values, write
 from .verdict import refused
 
-FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback",
+FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback", "--name": "name",
           "--dev-optin": "dev", "--options": "options", "--loader": "loader", **{f.flag: f.name for f in boots.FIELDS}}
 LISTS = ("--dev-optin", "--options")
 SETS = ("--seed", "--components", "--import", "--add", "--remove")
