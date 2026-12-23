@@ -14,35 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Error mapping for the VFS backend: a plain local error, and the
-// translation of the service negative unix errnos into the ErrorKind
-// std callers match on (fs::exists, create_new, and friends), each the kind
-// the unix std decodes that errno to, so a program reads a refusal here as
-// it would on Linux.
+// Error mapping for the VFS backend: a plain local error, and a refusal of
+// the service, whose status is a negative Linux errno (abi/services.toml
+// [vfs.status]), as the io::Error carrying that errno as its raw OS error,
+// so its kind and its text are those of Linux and raw_os_error answers it.
 
-use crate::io::{Error, ErrorKind};
+use crate::io::Error;
+
+// The store found itself inconsistent: the runtimes report it as EIO.
+const EUCLEAN: i32 = 117;
+const EIO: i32 = 5;
+// The most a status may say as an errno: past it, a status is no errno.
+const ERRNO_MAX: i32 = 4095;
 
 pub(crate) fn err(msg: &'static str) -> Error {
-    Error::new(ErrorKind::Other, msg)
+    Error::other(msg)
 }
 
 pub(crate) fn vfs_err(status: i32) -> Error {
-    let kind = match status {
-        -1 => ErrorKind::PermissionDenied,
-        -2 => ErrorKind::NotFound,
-        -11 => ErrorKind::WouldBlock,
-        -13 => ErrorKind::PermissionDenied,
-        -16 => ErrorKind::ResourceBusy,
-        -17 => ErrorKind::AlreadyExists,
-        -20 => ErrorKind::NotADirectory,
-        -21 => ErrorKind::IsADirectory,
-        -22 => ErrorKind::InvalidInput,
-        -28 => ErrorKind::StorageFull,
-        -30 => ErrorKind::ReadOnlyFilesystem,
-        -36 => ErrorKind::InvalidFilename,
-        -39 => ErrorKind::DirectoryNotEmpty,
-        -40 => ErrorKind::FilesystemLoop,
-        _ => ErrorKind::Other,
-    };
-    Error::new(kind, "vfs op rejected")
+    match status.checked_neg() {
+        Some(EUCLEAN) => Error::from_raw_os_error(EIO),
+        Some(errno @ 1..=ERRNO_MAX) => Error::from_raw_os_error(errno),
+        _ => Error::other("vfs op rejected"),
+    }
 }

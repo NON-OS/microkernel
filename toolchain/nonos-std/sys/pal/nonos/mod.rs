@@ -4,6 +4,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub mod cwd;
+pub mod errno;
 pub mod fatal_line;
 pub mod futex;
 pub mod local_spawn;

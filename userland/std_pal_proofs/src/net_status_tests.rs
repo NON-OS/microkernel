@@ -1,32 +1,37 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The net.sockets statuses of std (toolchain/nonos-std transport/
-//! status.rs): a datagram bind the chosen network refuses (15) is
-//! PermissionDenied with a word that says so, never AddrInUse, and ends a
-//! search for a free port; a port in use (6 on a bind) goes on to the next;
-//! and every status reads as the errno abi/services.toml names for it.
+//! status.rs): a datagram bind the chosen network refuses (15) is EACCES,
+//! never EADDRINUSE, and ends a search for a free port; a port in use (6 on
+//! a bind) goes on to the next; and every status is the `io::Error` carrying
+//! the errno abi/services.toml names for it as its raw OS error.
 
-use crate::net_consts_tests::{kind_of, section};
+use crate::net_consts_tests::section;
 use crate::net_status::consts::{
     OP_ACCEPT, OP_BIND, OP_CLOSE, OP_CONNECT, OP_CONNECT_HOST, OP_LISTEN, OP_PEEK, OP_POLL,
     OP_RECV, OP_SEND, OP_SHUTDOWN, OP_SOCKET,
 };
 use crate::net_status::status::{another_port_may_bind, dns_error, status_error};
-use std::io::ErrorKind;
+use crate::os_error_tests::number;
+use std::io::{self, ErrorKind};
+
+/// That `e` is the raw OS error `errno` names, read as Linux reads it.
+fn is_errno(e: &io::Error, errno: &str) -> bool {
+    e.raw_os_error() == Some(number(errno))
+        && e.kind() == io::Error::from_raw_os_error(number(errno)).kind()
+}
 
 #[test]
-fn a_bind_the_route_refuses_is_permission_denied_and_says_why() {
+fn a_bind_the_route_refuses_is_eacces_and_ends_the_search() {
     let e = status_error(OP_BIND, 15);
+    assert!(is_errno(&e, "EACCES"), "{e:?}");
     assert_eq!(e.kind(), ErrorKind::PermissionDenied);
-    assert!(e.to_string().contains("takes no datagrams in the clear"), "{e}");
     assert!(!another_port_may_bind(&e), "every port meets the same refusal");
 }
 
 #[test]
-fn a_refused_name_keeps_its_own_word() {
+fn a_refused_name_is_eacces() {
     for op in [OP_CONNECT_HOST, OP_CONNECT] {
-        let e = status_error(op, 15);
-        assert_eq!(e.kind(), ErrorKind::PermissionDenied);
-        assert!(e.to_string().contains("name is refused"), "{op}: {e}");
+        assert!(is_errno(&status_error(op, 15), "EACCES"), "{op}");
     }
 }
 
@@ -79,12 +84,13 @@ fn every_status_reads_as_the_abi_names_it_at_every_op() {
         let code: u16 = digits.parse().expect(name);
         for op in OPS {
             let e = status_error(op, code);
-            assert_eq!(e.kind(), kind_of(errno), "{} ({code}) at op {op}: {e}", name.trim());
+            assert!(is_errno(&e, errno), "{} ({code}) at op {op}: {e:?}", name.trim());
         }
         seen += 1;
     }
     assert!(seen >= 17, "the ABI names 17 refusals of one errno, read {seen}");
-    assert_eq!(status_error(OP_BIND, 11).kind(), ErrorKind::Other, "11 is unassigned: EPROTO");
+    let unassigned = status_error(OP_BIND, 11);
+    assert_eq!((unassigned.kind(), unassigned.raw_os_error()), (ErrorKind::Other, None), "11");
 }
 
 /// `NO_TRANSPORT` (6) reads as the ABI names it for each op, and as `other`
@@ -105,10 +111,10 @@ fn no_transport_reads_as_the_abi_names_it_per_op() {
     ];
     for (key, op) in named {
         let errno = quoted(line, key).expect(key);
-        assert_eq!(status_error(op, 6).kind(), kind_of(errno), "{key}");
+        assert!(is_errno(&status_error(op, 6), errno), "{key}");
     }
     let other = quoted(line, " other").expect("other");
     for op in [OP_SOCKET, OP_CLOSE, OP_CONNECT_HOST, OP_PEEK] {
-        assert_eq!(status_error(op, 6).kind(), kind_of(other), "op {op}");
+        assert!(is_errno(&status_error(op, 6), other), "op {op}");
     }
 }

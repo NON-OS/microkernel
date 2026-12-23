@@ -5,6 +5,8 @@
 //! layer table of names off Direct is mounted as it is; it names std
 //! collections through the crate root, which re-exports them here.
 
+#![cfg_attr(test, feature(io_error_more, io_error_inprogress, io_error_uncategorized))]
+
 pub(crate) use std::{collections, string, vec};
 
 #[path = "../../../toolchain/nonos-std/sys/net/connection/nonos/name_map.rs"]
@@ -80,6 +82,8 @@ mod net_consts_tests;
 mod net_status;
 #[cfg(test)]
 mod net_status_tests;
+#[cfg(test)]
+mod os_error_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
