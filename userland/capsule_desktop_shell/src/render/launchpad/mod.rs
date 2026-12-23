@@ -10,6 +10,8 @@
 mod cells;
 #[cfg(feature = "desktop-dock")]
 mod dots;
+#[cfg(feature = "desktop-dock")]
+mod find;
 pub(crate) mod gen_icon;
 #[cfg(feature = "desktop-dock")]
 mod grid;

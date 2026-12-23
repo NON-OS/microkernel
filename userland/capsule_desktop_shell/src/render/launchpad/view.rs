@@ -6,20 +6,9 @@
 //! painter and the hit-test can never disagree about what a cell holds.
 
 use super::cells::{cols, per_page};
+use super::find::found;
 use super::hit::{target, Target};
 use crate::state::{Context, LAUNCHER_APPS, TOOL_APPS};
-
-fn matches(label: &[u8], query: &str) -> bool {
-    if query.is_empty() {
-        return true;
-    }
-    let q = query.as_bytes();
-    if q.len() > label.len() {
-        return false;
-    }
-    let fold = |b: u8| b.to_ascii_lowercase();
-    label.windows(q.len()).any(|w| w.iter().map(|&b| fold(b)).eq(q.iter().map(|&b| fold(b))))
-}
 
 pub(crate) fn label_of(ctx: &Context, t: Target) -> &[u8] {
     match t {
@@ -39,7 +28,7 @@ pub(crate) fn rebuild(ctx: &mut Context) {
     let mut next = alloc::vec::Vec::with_capacity(total);
     for i in 0..total {
         let t = target(i, installed, packages);
-        if matches(label_of(ctx, t), &ctx.launchpad_ui.launchpad_query) {
+        if found(label_of(ctx, t), &ctx.launchpad_ui.launchpad_query) {
             next.push(t);
         }
     }
