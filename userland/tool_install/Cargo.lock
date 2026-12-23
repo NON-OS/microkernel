@@ -79,6 +79,7 @@ dependencies = [
 name = "nonos_disk"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "nonos_disk_map",
  "nonos_hash",
  "nonos_policy_proto",
