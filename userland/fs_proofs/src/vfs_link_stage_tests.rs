@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The links against what else changes the store: staging from the disk,
-//! directories that only links hold up, a refused rename, and the link
-//! limits.
+//! directories that only links hold up, a refused rename, a mkdir or create
+//! onto a link, and the link limits.
 
 use super::link_tree_tests::store;
 use crate::blk::store::StoreEntry;
-use crate::vfs_store::{Store, StoreError};
+use crate::vfs_store::{OpenMode, Store, StoreError};
 
 const MAKER: u32 = 7;
 
@@ -87,4 +87,12 @@ fn the_store_holds_1024_links_and_one_process_128() {
         s.make_link(&format!("/tmp/m{i}"), "/x", 100 + i / 128).unwrap();
     }
     assert_eq!(s.make_link("/tmp/one-more", "/x", 999), Err(StoreError::Full));
+}
+
+#[test]
+fn nothing_is_made_under_the_name_of_a_link() {
+    let mut s = store();
+    assert_eq!(s.mkdir("/tmp/d/l", 0), Err(StoreError::Exists));
+    assert_eq!(s.mkdir_all("/tmp/d/l/x", 0), Err(StoreError::Exists));
+    assert_eq!(s.open("/tmp/d/l", MAKER, OpenMode::CREATE).err(), Some(StoreError::Exists));
 }

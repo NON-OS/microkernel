@@ -30,6 +30,8 @@ use rule::allows;
 
 /// The request dispatch, as vfs ships it.
 const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
+const GATES: &str = include_str!("../../capsule_vfs/src/server/gates.rs");
+const ADMIT: &str = include_str!("../../capsule_vfs/src/server/admit.rs");
 
 #[test]
 fn the_kernel_client_is_served_without_asking() {
@@ -79,14 +81,26 @@ fn each_request_asks_once_and_no_verdict_outlives_it() {
     assert_eq!(asked.get(), 5, "one question per request");
 }
 
+/// That `call` is one of the gates gates.rs answers with, in its order,
+/// that admit.rs asks them of a request before anything else, and that
+/// dispatch.rs returns a refusal from admit before any handler or bump.
+pub(crate) fn asked_before_any_handler(call: &str) {
+    let order =
+        ["refusal(req,", "owned_refusal(req,", "tool_refusal(req,", "read_only_refusal(req)"];
+    let at: Vec<usize> = order.iter().map(|c| GATES.find(c).expect(c)).collect();
+    assert!(at.windows(2).all(|w| w[0] < w[1]), "the gates out of order");
+    assert!(order.contains(&call) && GATES.contains(call), "{call} not a gate");
+    let first = ADMIT.find("if let Some(reply) = refused(req) {").expect("admit asks first");
+    assert!(first < ADMIT.find("walk(store, req").expect("the link walk"));
+    let body = &DISPATCH[DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved")..];
+    let admit = body.find("super::admit::admit(store, &req,").expect("dispatch admits");
+    assert!(body[admit..].contains("Err(reply) => return reply,"), "a refusal is not returned");
+    for later in ["generation::bump", "match req.op", "handlers::open("] {
+        assert!(admit < body.find(later).expect(later), "{later} runs before the gate refuses");
+    }
+}
+
 #[test]
 fn dispatch_asks_the_gate_before_anything_else() {
-    let start = DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved");
-    let body = &DISPATCH[start..];
-    let gate = body.find("fs_gate::refusal(&req, sender_pid)").expect("dispatch no longer asks the gate");
-    let refused = body[gate..].find("return refused;").expect("a refusal is not returned");
-    for later in ["generation::bump", "match req.op", "handlers::"] {
-        let at = body.find(later).expect(later);
-        assert!(gate + refused < at, "{later} runs before the gate refuses");
-    }
+    asked_before_any_handler("refusal(req,");
 }

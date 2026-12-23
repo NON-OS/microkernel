@@ -80,7 +80,7 @@ PREAD = 29         # pid u32, handle u32, want u32, offset u64 -> bytes; the han
 PWRITE = 30        # pid u32, handle u32, offset u64, bytes -> written u32; the position stays
                    # (pwrite(2)); an append handle writes at the end, as Linux has it.
 SYMLINK = 31       # pid u32, link path, target (len u8, text): only below /tmp, outside the
-                   # tool trees (EPERM elsewhere); no request passes through a link: ELOOP
+                   # tool trees (EPERM elsewhere); followed for its maker alone (EACCES)
 READLINK = 32      # pid u32, path -> target; only its maker reads or moves a link
 # 17..21, 23..25 are store and journal operations no runtime issues.
 
@@ -104,7 +104,7 @@ WRITE = 0x10
 # name never both succeed (O_CREAT|O_EXCL, lock files, mkstemp). EXCL alone is EINVAL.
 
 [vfs.request_flags]
-NOFOLLOW = 0x1    # STAT shows a link at the last component, not what it names
+NOFOLLOW = 0x1    # STAT shows a link at the last component; every other op refuses one (ELOOP)
 
 [vfs.mkdir_flags]
 PARENTS = 0x1
@@ -133,7 +133,7 @@ EISDIR = -21
 EINVAL = -22
 ENOSPC = -28
 ENOTEMPTY = -39
-ELOOP = -40       # a link on the way, which no request passes through
+ELOOP = -40       # past 40 links, or an OPEN with NOFOLLOW at a link
 EMSGSIZE = -90
 EUCLEAN = -117     # the store found itself inconsistent; a runtime reports EIO
 

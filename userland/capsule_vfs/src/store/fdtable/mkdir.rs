@@ -24,7 +24,8 @@ impl Store {
     /// directory already (NotFound when it is missing, NotDir when it is a
     /// file), so a typo in a parent name is an error and not a new tree.
     pub fn mkdir(&mut self, path: &str, owner: u32) -> StoreResult<()> {
-        if self.find(path).is_some() {
+        // A link holds its name as a file does (links.rs).
+        if self.find(path).is_some() || self.link_at(path).is_some() {
             return Err(StoreError::Exists);
         }
         self.parent_ready(path)?;
@@ -42,6 +43,7 @@ impl Store {
             match self.find(&acc) {
                 Some(i) if self.files[i].is_dir => {}
                 Some(_) => return Err(StoreError::NotDir),
+                None if self.link_at(&acc).is_some() => return Err(StoreError::Exists),
                 None => self.push_dir(&acc, owner)?,
             }
         }

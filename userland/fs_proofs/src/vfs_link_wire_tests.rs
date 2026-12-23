@@ -17,17 +17,16 @@
 //! OP_SYMLINK and OP_READLINK over the wire, the stat of a link a request
 //! asks not to follow, the link pass of dispatch and the gate tables.
 
-use super::link_walk::refusal;
+use super::link_walk::walk;
 use super::links::{readlink, symlink};
 use crate::files_fixture::PID;
 use crate::protocol::{
-    Request, EACCES, EEXIST, ELOOP, EPERM, HDR_LEN, OP_COPY, OP_LIST, OP_MKDIR, OP_OPEN,
-    OP_READLINK, OP_RENAME, OP_STAT, OP_SYMLINK, OP_UNLINK, REQ_NOFOLLOW,
+    Request, EACCES, EPERM, HDR_LEN, OP_READLINK, OP_STAT, OP_SYMLINK, REQ_NOFOLLOW,
 };
 use crate::server::stat::stat;
 use crate::store::Store;
 
-fn pair(text: &str) -> Vec<u8> {
+pub(super) fn pair(text: &str) -> Vec<u8> {
     [&[u8::try_from(text.len()).expect("a short path")][..], text.as_bytes()].concat()
 }
 
@@ -89,35 +88,28 @@ pub(super) fn walk_as(
     op: u16,
     flags: u16,
     paths: &[&str],
-) -> Option<i32> {
+) -> Result<Option<Vec<u8>>, i32> {
     let rest: Vec<u8> = paths.iter().flat_map(|p| pair(p)).collect();
-    refusal(s, op, flags, &rest, || caller)
+    let payload = [&PID.to_le_bytes()[..], &rest, &[0, 0, 0, 0][..]].concat();
+    let req = Request { op, flags, request_id: 1, payload: &payload };
+    walk(s, &req, || caller, |_| None)
 }
 
-pub(super) fn walk(s: &Store, op: u16, flags: u16, paths: &[&str]) -> Option<i32> {
-    walk_as(s, Ok(PID), op, flags, paths)
+/// The errno the link pass answers PID with, or None when it lets it on.
+pub(super) fn refused(s: &Store, op: u16, flags: u16, paths: &[&str]) -> Option<i32> {
+    walk_as(s, Ok(PID), op, flags, paths).err()
 }
 
-#[test]
-fn no_request_goes_through_a_link() {
-    let s = linked();
-    for op in [OP_OPEN, OP_LIST, OP_STAT] {
-        assert_eq!(walk(&s, op, 0, &["/tmp/l"]), Some(ELOOP), "op {op}");
+/// The paths a request of PID reaches once its links are followed.
+pub(super) fn led(s: &Store, op: u16, flags: u16, paths: &[&str]) -> Vec<String> {
+    let payload = walk_as(s, Ok(PID), op, flags, paths).unwrap().expect("a link on its way");
+    let mut rest = &payload[4..];
+    let mut out = Vec::new();
+    for _ in paths {
+        let len = usize::from(rest[0]);
+        out.push(String::from_utf8(rest[1..=len].to_vec()).unwrap());
+        rest = &rest[1 + len..];
     }
-    assert_eq!(walk(&s, OP_OPEN, REQ_NOFOLLOW, &["/tmp/l"]), Some(ELOOP));
-    assert_eq!(walk(&s, OP_UNLINK, 0, &["/tmp/l/x"]), Some(ELOOP));
-    assert_eq!(walk(&s, OP_MKDIR, 0, &["/tmp/l/a/b"]), Some(ELOOP));
-    assert_eq!(walk(&s, OP_RENAME, 0, &["/tmp/d", "/tmp/l/d"]), Some(ELOOP));
-    assert_eq!(walk(&s, OP_MKDIR, 0, &["/tmp/l"]), Some(EEXIST));
-}
-
-#[test]
-fn the_ops_on_a_link_itself_reach_their_handlers() {
-    let s = linked();
-    for op in [OP_UNLINK, OP_READLINK, OP_SYMLINK, OP_COPY] {
-        assert_eq!(walk(&s, op, 0, &["/tmp/l"]), None, "op {op}");
-    }
-    assert_eq!(walk(&s, OP_RENAME, 0, &["/tmp/l", "/tmp/m"]), None);
-    assert_eq!(walk(&s, OP_STAT, REQ_NOFOLLOW, &["/tmp/l"]), None);
-    assert_eq!(walk(&s, OP_OPEN, 0, &["/tmp/d"]), None);
+    assert_eq!(rest, [0, 0, 0, 0], "what follows the paths is kept");
+    out
 }
