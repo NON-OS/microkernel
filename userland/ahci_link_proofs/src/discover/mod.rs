@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! How the driver finds controllers, mounted from its own files, with the
+//! kernel VMD reader it is held to.
+
 #[path = "../../../capsule_driver_ahci/src/discover/found.rs"]
 mod found;
 /// The kernel's Intel VMD list, which the driver's rule must agree with.

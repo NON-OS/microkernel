@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The ATA, IDENTIFY, PCI and budget constants of the driver, mounted from
+//! its own files.
+
 #[path = "../../../capsule_driver_ahci/src/constants/ata.rs"]
 pub mod ata;
 #[path = "../../../capsule_driver_ahci/src/constants/budget.rs"]

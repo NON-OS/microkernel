@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The controller side of the driver, mounted from its own files: enable,
+//! BIOS handoff, and what the HBA and its ports report.
+
 #[path = "../../../capsule_driver_ahci/src/controller/enable.rs"]
 mod enable;
 #[path = "../../../capsule_driver_ahci/src/controller/handoff.rs"]

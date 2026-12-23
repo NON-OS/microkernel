@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The link bring-up of a port, mounted from the driver files: the device
+//! signature, an established link, and ready.
+
 #[path = "../../../../capsule_driver_ahci/src/engine/link/disk_sig.rs"]
 pub mod disk_sig;
 #[path = "../../../../capsule_driver_ahci/src/engine/link/established.rs"]
