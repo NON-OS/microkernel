@@ -54,6 +54,8 @@ mod i2c_name_tests;
 #[cfg(test)]
 mod i2c_resource_tests;
 #[cfg(test)]
+mod i2c_scope_tests;
+#[cfg(test)]
 mod madt_cpu_tests;
 #[cfg(test)]
 mod pci_host_enum_tests;
