@@ -70,5 +70,68 @@
     "test": "",
     "args": [],
     "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-enabled-flag-ignored",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "let enabled = flags & MADT_FLAG_ENABLED != 0;",
+    "new": "let enabled = flags & MADT_FLAG_ENABLED == flags & 0;",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-lapic-uid-from-apic-id",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "        entry.processor_id as u32,\n        entry.flags,",
+    "new": "        entry.apic_id as u32,\n        entry.flags,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-override-source-from-bus",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "source_irq: entry.source,",
+    "new": "source_irq: entry.bus,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-override-polarity-trigger-swapped",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "polarity: entry.polarity(),",
+    "new": "polarity: entry.trigger_mode(),",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-nmi-all-processors-missed",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "entry.processor_id == 0xFF",
+    "new": "entry.processor_id == 0xFE",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-x2apic-uid-from-id",
+    "file": "src/arch/x86_64/acpi/parser/madt/x2apic.rs",
+    "old": "entry.x2apic_id, entry.processor_uid, entry.flags",
+    "new": "entry.x2apic_id, entry.x2apic_id, entry.flags",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-x2apic-recorded-as-xapic",
+    "file": "src/arch/x86_64/acpi/parser/madt/x2apic.rs",
+    "old": "entry.processor_uid, entry.flags, true);",
+    "new": "entry.processor_uid, entry.flags, false);",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
   }
 ]
