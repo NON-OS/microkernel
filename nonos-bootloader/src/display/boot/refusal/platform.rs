@@ -18,7 +18,7 @@
 
 use super::advice::Advice;
 
-pub const PLATFORM: [(&[u8], Advice); 6] = [
+pub const PLATFORM: [(&[u8], Advice); 7] = [
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
         what: b"Its rollback index is below the floor this machine keeps, so a newer release already booted here. Older releases stay refused so known flaws cannot come back.",
@@ -43,6 +43,11 @@ pub const PLATFORM: [(&[u8], Advice); 6] = [
         title: b"The firmware layout is not supported",
         what: b"The loader checked the way into the kernel before leaving the firmware, and one part of it would not be in reach. Going on would have reset the machine without a word.",
         remedy: b"Turn off 5-level paging (LA57) in the firmware if it is on, or update the firmware. Report the reason below with the model of the machine.",
+    }),
+    (b"The kernel in memory", Advice {
+        title: b"The kernel changed after it was checked",
+        what: b"The kernel passed every check, and what lies in memory now is not that kernel. A device may have written there, or the memory is failing. Nothing of it was run.",
+        remedy: b"Unplug devices you do not trust and restart. If it comes back, test the memory of the machine.",
     }),
     (b"Not enough memory", Advice {
         title: b"Not enough memory to start",

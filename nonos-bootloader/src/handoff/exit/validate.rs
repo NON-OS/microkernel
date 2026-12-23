@@ -25,7 +25,7 @@ pub struct JumpAddresses {
 }
 
 /// Validate addresses and jump to kernel. POST codes on failure: E1=entry, E2=stack, E3=handoff
-/// (E4 is `halt_map_overflow`).
+/// (E4 is `halt_map_overflow`, E5 is in settle_kernel.rs).
 pub fn validate_and_jump(addrs: JumpAddresses) -> ! {
     com1_byte(b'V');
     if !validate_entry_address(addrs.entry) {

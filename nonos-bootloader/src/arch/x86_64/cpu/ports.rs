@@ -86,3 +86,23 @@ pub fn pci_config_read(addr: u32) -> Option<u32> {
     }
     Some(data)
 }
+
+/// Write a dword of PCI configuration space through the legacy window.
+pub fn pci_config_write(addr: u32, value: u32) {
+    // SAFETY: 0xCF8 selects a register and 0xCFC writes it. The one caller
+    // clears bus mastering, after the firmware gave up its devices.
+    unsafe {
+        core::arch::asm!(
+            "out dx, eax",
+            in("dx") 0xCF8u16,
+            in("eax") addr & 0xFFFF_FFFC,
+            options(nomem, nostack, preserves_flags)
+        );
+        core::arch::asm!(
+            "out dx, eax",
+            in("dx") 0xCFCu16,
+            in("eax") value,
+            options(nomem, nostack, preserves_flags)
+        );
+    }
+}

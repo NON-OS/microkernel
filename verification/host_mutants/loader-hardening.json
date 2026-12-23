@@ -459,6 +459,114 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "recheck-of-the-file-alone",
+  "file": "nonos-bootloader/src/loader/image/recheck.rs",
+  "old": "        hasher.update(part.loaded);",
+  "new": "        hasher.update(&file[part.offset..part.offset + part.loaded.len()]);",
+  "test": "recheck",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "recheck-rest-unread",
+  "file": "nonos-bootloader/src/loader/image/recheck.rs",
+  "old": " || parts.iter().any(|p| p.rest.iter().any(|&b| b != 0))",
+  "new": "",
+  "test": "recheck",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "recheck-between-unread",
+  "file": "nonos-bootloader/src/loader/image/recheck.rs",
+  "old": "        hasher.update(before);",
+  "new": "        let _ = before;",
+  "test": "recheck",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "recheck-nothing-loaded-passes",
+  "file": "nonos-bootloader/src/loader/image/recheck.rs",
+  "old": "parts.is_empty() || ",
+  "new": "",
+  "test": "recheck",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "recheck-hash-not-compared",
+  "file": "nonos-bootloader/src/loader/image/recheck.rs",
+  "old": "hasher.finalize().as_bytes() == hash",
+  "new": "hasher.finalize().as_bytes().len() == hash.len()",
+  "test": "recheck",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-display-stopped",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "CLASS_DISPLAY | CLASS_BRIDGE)",
+  "new": "CLASS_BRIDGE)",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-bridge-stopped",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "& 0x7F != 0",
+  "new": "& 0x7F == 0x7F",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-status-cleared",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "command & 0xFFFF & !BUS_MASTER",
+  "new": "command & !BUS_MASTER",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-first-function-alone",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "{ 8 } else { 1 }",
+  "new": "{ 1 } else { 1 }",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-every-function-asked",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "{ 8 } else { 1 }",
+  "new": "{ 8 } else { 8 }",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-one-bus-short",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "0..256u32 * 32",
+  "new": "0..255u32 * 32",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-not-read-back",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "                still_on += (read(at | COMMAND) & BUS_MASTER != 0) as usize;\n",
+  "new": "",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
@@ -473,6 +581,15 @@
   "old": "left.chain(blobs)",
   "new": "left",
   "test": "readable",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-host-bridge-touched",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "CLASS_DISPLAY | CLASS_BRIDGE)",
+  "new": "CLASS_DISPLAY)",
+  "test": "bus_masters",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
  },

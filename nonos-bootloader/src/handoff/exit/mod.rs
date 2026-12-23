@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(target_arch = "x86_64")]
+mod bus_masters;
 mod cleanup;
 #[cfg(target_arch = "x86_64")]
 mod fb_probe;
@@ -30,10 +32,10 @@ mod no_tree;
 mod orchestrate;
 #[cfg(target_arch = "aarch64")]
 mod orchestrate_aarch64;
-mod params;
-#[cfg(target_arch = "x86_64")]
 #[cfg(target_arch = "x86_64")]
 mod own_image;
+mod params;
+mod settle_kernel;
 #[cfg(target_arch = "x86_64")]
 mod validate;
 #[cfg(target_arch = "x86_64")]

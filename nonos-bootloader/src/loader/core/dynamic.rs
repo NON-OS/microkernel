@@ -97,6 +97,7 @@ pub fn load_dyn_kernel(
         },
         allocations: [(0, 0); memory::MAX_ALLOCATIONS],
         alloc_count: 0,
+        file: Default::default(),
     };
 
     log_info("loader", &format!("ET_DYN loaded: size=0x{:x}", image.size));

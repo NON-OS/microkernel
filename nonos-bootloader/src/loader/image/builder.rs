@@ -98,6 +98,7 @@ impl KernelImageBuilder {
             metadata: self.metadata,
             allocations: self.allocations,
             alloc_count: self.alloc_count,
+            file: Default::default(),
         }
     }
 }

@@ -90,6 +90,8 @@ pub fn load_segments(
             virt,
             size: seg.p_memsz as u64,
             flags: seg.p_flags,
+            file_offset: seg.p_offset,
+            file_size: seg.p_filesz,
         };
     }
 

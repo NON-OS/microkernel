@@ -17,6 +17,7 @@
 use crate::crypto::sig::CapsuleMetadata;
 use crate::loader::types::memory;
 
+use super::checked_file::CheckedFile;
 use super::segment_layout::{KernelSegmentLayout, MAX_KERNEL_SEGMENTS};
 
 #[derive(Debug, Clone)]
@@ -38,21 +39,13 @@ pub struct KernelImage {
     pub metadata: CapsuleMetadata,
     pub allocations: [(u64, usize); memory::MAX_ALLOCATIONS],
     pub alloc_count: usize,
+    /// The file this was loaded from, as it was checked.
+    pub file: CheckedFile,
 }
 
 impl KernelImage {
     pub fn new(address: usize, size: usize, entry_point: usize, metadata: CapsuleMetadata) -> Self {
-        Self {
-            address,
-            size,
-            entry_point,
-            virt_base: 0,
-            segments: [KernelSegmentLayout::default(); MAX_KERNEL_SEGMENTS],
-            segment_count: 0,
-            metadata,
-            allocations: [(0, 0); memory::MAX_ALLOCATIONS],
-            alloc_count: 0,
-        }
+        Self { address, size, entry_point, metadata, ..Self::default() }
     }
 
     pub fn with_allocations(
@@ -73,6 +66,7 @@ impl KernelImage {
             metadata,
             allocations,
             alloc_count,
+            file: CheckedFile::default(),
         }
     }
 
@@ -148,6 +142,7 @@ impl Default for KernelImage {
             metadata: CapsuleMetadata::default(),
             allocations: [(0, 0); memory::MAX_ALLOCATIONS],
             alloc_count: 0,
+            file: CheckedFile::default(),
         }
     }
 }

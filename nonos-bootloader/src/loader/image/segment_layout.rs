@@ -24,6 +24,9 @@ pub struct KernelSegmentLayout {
     pub virt: u64,
     pub size: u64,
     pub flags: u32,
+    /// Where its bytes lie in the ELF file, and how many of `size` they are.
+    pub file_offset: usize,
+    pub file_size: usize,
 }
 
 // Maximum number of PT_LOAD segments tracked per kernel image.
