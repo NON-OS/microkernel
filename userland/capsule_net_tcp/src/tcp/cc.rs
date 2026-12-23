@@ -15,19 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `Cc`: Reno-style congestion window; slow start then additive increase, halving
-//! on RTO to one MSS, fast retransmit and window inflation on duplicate ACKs.
+//! on RTO to one MSS, fast retransmit and window inflation on duplicate ACKs,
+//! and the NewReno recovery point that tells a partial ACK (RFC 6582).
 
-use super::{INIT_CWND, MSS};
+use super::{seq, INIT_CWND, MSS};
 
 pub struct Cc {
     cwnd: u32,
     ssthresh: u32,
     dupacks: u8,
+    recover: Option<u32>,
 }
 
 impl Cc {
     pub const fn new() -> Self {
-        Cc { cwnd: INIT_CWND, ssthresh: u32::MAX, dupacks: 0 }
+        Cc { cwnd: INIT_CWND, ssthresh: u32::MAX, dupacks: 0, recover: None }
     }
     pub fn cwnd(&self) -> u32 {
         self.cwnd
@@ -59,6 +61,24 @@ impl Cc {
                 self.cwnd = self.cwnd.saturating_add(MSS as u32);
             }
             false
+        }
+    }
+    /// A loss found with `nxt` the next byte to send: recovery lasts until
+    /// all of what was sent before it is acknowledged.
+    pub fn enter_recovery(&mut self, nxt: u32) {
+        self.recover = Some(nxt);
+    }
+    /// Whether an ACK of new data up to `ack` is partial: in recovery and
+    /// short of its point, so the next hole is to be resent at once. The
+    /// ACK that reaches the point ends recovery.
+    pub fn partial(&mut self, ack: u32) -> bool {
+        match self.recover {
+            Some(point) if seq::lt(ack, point) => true,
+            Some(_) => {
+                self.recover = None;
+                false
+            }
+            None => false,
         }
     }
 }

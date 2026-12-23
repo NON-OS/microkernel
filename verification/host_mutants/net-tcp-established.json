@@ -89,7 +89,7 @@
  },
  {
   "name": "net-tcp-est-dup-seq",
-  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/resend.rs",
   "old": "        t.send.nxt = seg.seq;\n",
   "new": "",
   "test": "",
@@ -97,7 +97,7 @@
  },
  {
   "name": "net-tcp-est-dup-uncounted",
-  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/resend.rs",
   "old": "        seg.xmits = seg.xmits.saturating_add(1);\n",
   "new": "",
   "test": "",

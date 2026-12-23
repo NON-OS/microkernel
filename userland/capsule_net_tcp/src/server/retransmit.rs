@@ -45,6 +45,7 @@ pub fn scan(now: u64) {
         }
         e.retx.restart(now);
         e.cc.on_rto();
+        e.cc.enter_recovery(e.tcb.send.nxt);
         e.rtt.backoff();
     }
     for h in abort {

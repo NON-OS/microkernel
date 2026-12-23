@@ -38,6 +38,9 @@ pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
         e.tcb.send.una = hdr.ack;
         e.retx.ack(hdr.ack, crate::clock::now_ms());
         e.cc.on_new_ack();
+        if e.cc.partial(hdr.ack) {
+            super::resend::resend_oldest(e);
+        }
     }
     /*
      * SND.UNA =< SEG.ACK =< SND.NXT updates the window (RFC 9293 3.10.7.4),
