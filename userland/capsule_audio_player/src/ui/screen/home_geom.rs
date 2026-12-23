@@ -61,8 +61,11 @@ fn shelf_top(r: Rect, shelf: usize) -> i32 {
     grid_top(r) + shelf as i32 * (shelf_h(r) + m.s6 + line_h(m.section) + m.s3)
 }
 
+/// The shelves that fit on the page. A page too short to hold any part of a
+/// shelf holds none, rather than one of no height drawn below it.
 pub fn shelves(r: Rect) -> usize {
-    (0..3).take_while(|&n| shelf_top(r, n) + shelf_h(r) <= r.bottom()).count()
+    let h = shelf_h(r);
+    (0..3).take_while(|&n| h > 0 && shelf_top(r, n) + h <= r.bottom()).count()
 }
 
 pub fn card_rect(r: Rect, shelf: usize, col: i32) -> Rect {
