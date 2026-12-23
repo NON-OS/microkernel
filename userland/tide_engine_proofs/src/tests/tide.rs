@@ -16,6 +16,8 @@
 //! A wave through the streamed model gives every row the bits the resident
 //! forward pass gives it, reads each unit once, and holds two at a time.
 
+mod chain;
+
 use super::forward::{bits, open};
 use crate::memory::Memory;
 use tide_engine::forward::{forward, logits, Ctx, Row};

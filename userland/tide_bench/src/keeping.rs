@@ -16,15 +16,18 @@
 //! What a streamed run keeps in memory, from its words after "streamed".
 
 use crate::direct::Direct;
-use std::cell::RefCell;
-use tide_engine::tide::{Held, Hooks, Plan, Recent};
+use std::cell::{Cell, RefCell};
+use tide_engine::tide::{Chain, Held, Hooks, Plan, Recent};
 
 /// What a streamed run keeps in memory: whole units held (`held=<MiB>`)
 /// and routed experts kept across waves (`cache=<MiB>`), predicted and
-/// read ahead with `predict`, weighed by use with `lfu=<half-life>`.
+/// read ahead with `predict`, weighed by use with `lfu=<half-life>`; and
+/// its waves chained, each reading the first unit of the next in its head.
 pub struct Keeping {
     pub held: Option<Held>,
     pub recent: Option<RefCell<Recent>>,
+    chain: Cell<Chain>,
+    waves: Cell<usize>,
 }
 
 /// The MiB a `<key>=<MiB>` word among `words` names, as bytes.
@@ -53,11 +56,21 @@ impl Keeping {
                 None => r,
             }
         });
-        Ok(Keeping { held, recent: recent.map(RefCell::new) })
+        let (chain, waves) = (Cell::new(Chain::default()), Cell::new(0));
+        Ok(Keeping { held, recent: recent.map(RefCell::new), chain, waves })
     }
 
     pub fn hooks(&self) -> Hooks<'_> {
-        Hooks { held: self.held.as_ref(), recent: self.recent.as_ref(), ..Hooks::default() }
+        let (held, recent, chain) = (self.held.as_ref(), self.recent.as_ref(), Some(&self.chain));
+        Hooks { held, recent, chain, ..Hooks::default() }
+    }
+
+    /// Called before each of `n` waves: all but the last read ahead into
+    /// the next, so nothing is read that no wave takes.
+    pub fn next_wave(&self, n: usize) {
+        let k = self.waves.get().saturating_add(1);
+        self.waves.set(k);
+        self.chain.set(Chain { more: k < n, ..self.chain.get() });
     }
 
     /// What was kept and read, after a run that read `read` bytes.

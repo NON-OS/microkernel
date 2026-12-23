@@ -46,7 +46,7 @@ pub use cache::{ExpertCache, ReadOrKept};
 pub use fitted::{Fitted, Profile};
 pub use fitted_file::FittedError;
 pub use held::Held;
-pub use hooks::Hooks;
+pub use hooks::{Chain, Hooks};
 pub use parts::{HeadError, PartRead, Parts};
 pub use plan::{Plan, Unit, UnitKind};
 pub use prefetch::{IoError, Prefetch};

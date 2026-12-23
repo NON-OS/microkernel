@@ -15,10 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What a host may add to a wave besides its rows: a lane to run between
 //! units, whole units held in memory, the experts of a fitted model kept in
-//! memory, routed experts kept across waves, a profile to record.
+//! memory, routed experts kept across waves, a profile to record, and the
+//! first unit of the next wave read while the last of this one computes.
 
 use super::{ExpertCache, Held, Profile, Recent};
-use core::cell::RefCell;
+use core::cell::{Cell, RefCell};
+
+/// Waves that follow one another: a wave told `more` starts the first unit
+/// of the next while it computes its last, so the drive does not wait out
+/// the head, and marks it `started` for the next wave to take as it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Chain {
+    /// Another wave follows this one.
+    pub more: bool,
+    /// The wave before started the first unit of this one.
+    pub started: bool,
+}
 
 #[derive(Clone, Copy, Default)]
 pub struct Hooks<'a> {
@@ -33,4 +45,7 @@ pub struct Hooks<'a> {
     pub recent: Option<&'a RefCell<Recent>>,
     /// Where the wave records which experts its rows chose.
     pub profile: Option<&'a RefCell<Profile>>,
+    /// Waves chained one to the next (`Chain`); without it each wave starts
+    /// its own first unit and leaves none started behind it.
+    pub chain: Option<&'a Cell<Chain>>,
 }
