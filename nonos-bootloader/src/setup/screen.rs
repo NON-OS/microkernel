@@ -34,8 +34,10 @@ const OPTIONS: [Key<'static>; 5] = [
     (b"\x11\x10", b"Change"),
     (b"Tab", b"Section"),
     (b"U", b"Undo"),
-    (b"F10", b"Save"),
+    (b"F10", b"Save and start"),
 ];
+/// A section that is only read.
+const READ: [Key<'static>; 2] = [(b"Tab", b"Section"), (b"F10", b"Save and start")];
 const REVIEW: [Key<'static>; 2] = [(b"Enter", b"Save and start"), (b"Esc", b"Back")];
 const KEEP: [Key<'static>; 2] = [(b"Enter", b"Keep"), (b"Esc", b"Go back")];
 
@@ -70,12 +72,17 @@ pub(super) fn draw(flow: &Flow, m: &Model, whole: bool) {
         /* Why the saved settings were refused stands beside the countdown,
          * so it takes the room of the last two keys. */
         Page::Options if !flow.note.is_empty() && !left.is_empty() => &OPTIONS[..3],
+        Page::Options if !flow.at.can_change(m) => &READ,
         Page::Options => &OPTIONS,
         Page::Review => &REVIEW,
         Page::KeepMode { .. } => &KEEP,
     };
     let gap: &[u8] = if flow.note.is_empty() || left.is_empty() { b"" } else { b"   " };
-    let note = Text::new().push(flow.note).push(gap);
+    let note = match flow.page {
+        Page::Options if flow.note.is_empty() && left.is_empty() => b"Saved on this machine only",
+        _ => flow.note,
+    };
+    let note = Text::new().push(note).push(gap);
     let view = art::View { at: flow.at, ask, keys, note: note.as_bytes(), seconds: left };
     show(Scene::Setup, |c, s| art::draw(c, s, m, &view));
 }

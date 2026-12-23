@@ -195,21 +195,26 @@ fn facts(
 ) -> Facts {
     let word = |s: &[u8]| Text::new().push(s);
     let pick = |yes: bool, a: &[u8], b: &[u8]| word(if yes { a } else { b });
+    let tpm: &[u8] = match (sec.measured_boot_active, tpm_present(st.boot_services())) {
+        (true, _) => b"Present",
+        (false, true) => b"Present, not measuring",
+        (false, false) => b"Not found",
+    };
     let saved = match loaded {
         Loaded::None => word(b"None yet"),
-        Loaded::Kept { sealed: true, .. } => word(b"Sealed by the TPM"),
+        Loaded::Kept { sealed: true, .. } => word(b"Sealed to this machine"),
         Loaded::Kept { sealed: false, .. } => word(b"Not sealed: no TPM"),
         Loaded::Refused { why, .. } => word(why.words()),
     };
     Facts::empty()
-        .with(Fact::SelfAttestation, word(b"Required"))
+        .with(Fact::SelfAttestation, word(b"On"))
         .with(Fact::RollbackFloor, floor(st))
-        .with(Fact::ReleaseKeys, Text::new().dec(sec.key_count as u64))
+        .with(Fact::ReleaseKeys, pick(sec.key_count > 0, b"Ed25519, ML-DSA-65", b"None"))
         .with(Fact::SecureBoot, pick(sec.secure_boot_enabled, b"On", b"Off"))
-        .with(Fact::Tpm, pick(sec.measured_boot_active, b"Measuring", b"Not measuring"))
+        .with(Fact::Tpm, word(tpm))
         .with(Fact::HardwareRng, pick(sec.hardware_rng_available, b"Present", b"Not found"))
         .with(Fact::Signature, pick(crypto.signature_valid, b"Valid", b"Not signed"))
-        .with(Fact::KernelProof, pick(crypto.kernel_attested(), b"Verified", b"Not verified"))
+        .with(Fact::KernelProof, pick(crypto.kernel_attested(), b"Valid", b"Not valid"))
         .with(Fact::KernelRoot, Text::new().hex(&crypto.attest_policy().kernel_root[..8]))
         .with(Fact::SavedSettings, saved)
 }
