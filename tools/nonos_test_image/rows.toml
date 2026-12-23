@@ -279,3 +279,11 @@ pass = ["line:[SETTINGS] Power: battery No battery"]
 id = "airplane-none"
 steps = "userland/capsule_settings/test/airplane-none.steps"
 pass = ["line:[SETTINGS] Power: airplane mode None: Wi-Fi has its own switch; Bluetooth has none"]
+
+[[row]]
+# Calculator opened, dragged by its title bar, made full screen and back by
+# its maximize control, and closed, each said by the shell; the pointer
+# places assume the cascade's place at 1920x1080 (see the steps).
+id = "desktop-drag-full"
+steps = "userland/desktop_proofs/boot/drag-full.steps"
+pass = ["regex:\\[WIN-OPEN\\] Calculator opened: pid [0-9]+ window [0-9]+ at [0-9]+,[0-9]+", "line:[WIN-FULL] Calculator full screen on: pid ", "line:[WIN-FULL] Calculator full screen off: pid ", "line:[WIN-CLOSE] Calculator closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
