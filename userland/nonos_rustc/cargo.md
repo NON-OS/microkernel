@@ -118,3 +118,11 @@ the path of `-Clinker` as given, under the carried sysroot: it checks
 neither that the file is there nor `access` with `X_OK`, which the NONOS
 C library answers EACCES for any file that is not a directory
 ([`fd.c:1715`](../nonos_musl/overlay/src/nonos/fd.c#L1715 "do_access")).
+
+A build script links as a static PIE of the musl triple, with the start
+files of the carried sysroot. Its `rcrt1.o` is the `crt1.o` of the NONOS
+C library, as nonos-cc links: the `rcrt1.o` musl builds relocates the
+program itself, which the loader of NONOS has done, and defines none of
+the start state `libc.a` reads, so the link failed on an undefined
+`__nonos_start_cwd`
+([`startfile.py:35`](../../tools/nonos_rustc/startfile.py#L35 "place")).
