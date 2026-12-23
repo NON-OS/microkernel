@@ -53,6 +53,33 @@ pub fn controller_news(p: &mut Panel) -> Option<&'static str> {
     Some(text)
 }
 
+/// Said on serial when the window has closed with nothing paired.
+pub const WINDOW_CLOSED_SAID: &str = "the pairing window closed";
+
+/// A pairing that failed, or a window that ran out, said once on serial as
+/// the page shows it: a prefix and the words. Said again only after it
+/// clears (the next PAIR), so the log gets one line a pairing, not a poll.
+pub fn pairing_news(p: &mut Panel) -> Option<(&'static str, &'static str)> {
+    if p.reach != Reach::Answered {
+        return None;
+    }
+    if p.failed.is_none() {
+        p.said_failed = None;
+    }
+    if !p.window_closed {
+        p.said_closed = false;
+    }
+    if let Some(f) = p.failed.filter(|f| p.said_failed != Some(*f)) {
+        p.said_failed = Some(f);
+        return Some((failed_by(f.by_peer), failed_words(f.reason)));
+    }
+    if p.window_closed && !p.said_closed {
+        p.said_closed = true;
+        return Some(("", WINDOW_CLOSED_SAID));
+    }
+    None
+}
+
 /// The link, as LINK's state and flags give it.
 pub fn status(p: &Panel) -> (&'static str, Tone) {
     let Some(l) = p.link.filter(|_| p.reach == Reach::Answered) else { return controller(p) };
