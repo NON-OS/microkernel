@@ -83,6 +83,8 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 | [m5-map.md](m5-map.md) | The ADT of the M5, 288 nodes, mapped node by node to the roadmap rows |
 | [coprocessors.md](coprocessors.md) | The ASC mailbox, RTKit messages and the boot handshake |
 | [dart.md](dart.md) | The DART t8110: geometry, page tables, the unit, and how an unmapped page comes back |
+| [power-domains.md](power-domains.md) | The power domains behind a device: read from the Apple tree, held on by its driver, switched off after |
+| [sart.md](sart.md) | The SART of the internal SSD: what is known, what one read could show, and why its DMA stays off |
 | [firmware.md](firmware.md) | Firmware read from the macOS of the user at install, its manifest, and the check at boot |
 | [input.md](input.md) | The keyboard and trackpad: MTP and the DockChannel that carries HID |
 | [sme.md](sme.md) | SME for tasks: per-task state, lazy opening, switches, TPIDR2_EL0, signals, exec and power-down |

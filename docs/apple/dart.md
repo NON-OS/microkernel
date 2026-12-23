@@ -71,7 +71,8 @@ Not yet shown:
   ([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_instance_tests.rs#L40 "several_dart_windows_are_each_described_and_no_mapper_taken")), so that row waits on them.
 
 ANS has no DART: its DMA is bounded by a SART (`sart,coastguard`), whose
-layout is not sourced (release row A-SART). ANS DMA stays off until it is.
+layout is not sourced (release row A-SART, [sart.md](sart.md)). ANS DMA stays
+off until it is.
 
 ## Parts
 
