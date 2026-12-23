@@ -20,7 +20,7 @@ The first screen offers three buttons:
 
 | Button | What happens |
 |---|---|
-| `Create a wallet` | The keyring draws 128 bits of entropy from the machine mixed hardware sources and makes a 12-word BIP39 phrase. The phrase is shown once. |
+| `Create a wallet` | The keyring draws 256 bits of randomness from the machine mixed hardware sources and makes a 24-word BIP39 phrase. The phrase is shown once. A wallet made earlier with 12 words opens unchanged. |
 | `Import a private key` | Type the key as 64 hex digits, `0x` optional. Each digit shows as a dot, and the key goes straight to the keyring. |
 | `Restore from recovery words` | Type 12, 15, 18, 21 or 24 words in order, separated by spaces. They show as dots unless you choose `Show the words`. The BIP39 checksum is checked before anything is derived, so a mistyped phrase is refused and never opens a wrong account. |
 
@@ -78,7 +78,7 @@ The code behind each section, at the commit in the footer.
 
 - Create, restore or import
   - The three buttons: `welcome` in [`userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:37-44`](../../userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs#L37-L44 "welcome").
-  - 128 bits of entropy, 12 words: `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:32`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L32 "WORDS").
+  - 24 words, 256 bits of randomness: `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:35`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L35 "WORDS").
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
   - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:24`](../../userland/capsule_keyring/src/server/words_own.rs#L24 "MAX_ACCOUNT_INDEX").
