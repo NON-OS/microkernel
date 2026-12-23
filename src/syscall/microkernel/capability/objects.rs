@@ -23,7 +23,9 @@
 
 use crate::capabilities::core::Call;
 use crate::capabilities::held;
-use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_SRCH};
+use crate::syscall::microkernel::errnos::{
+    ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_SRCH,
+};
 use crate::usercopy::copy_to_user;
 
 /// The calling process: its thread group (or the pid of the thread) and the
@@ -39,7 +41,11 @@ pub(super) fn caller() -> Option<(u32, usize)> {
 
 fn run(call: Call) -> i64 {
     match caller() {
-        Some((c, key)) => held::run(c, key, call).map_or_else(super::errno_of::refused, |()| 0),
+        Some((c, key)) => match held::run(c, key, call) {
+            Ok(()) => 0,
+            Err(held::RunFail::Refused(e)) => super::errno_of::refused(e),
+            Err(held::RunFail::NoMemory) => ERRNO_NOMEM,
+        },
         None => ERRNO_SRCH,
     }
 }

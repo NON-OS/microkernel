@@ -71,7 +71,7 @@ fn ended(tid: Pid) -> bool {
 /// `deadline` is in milliseconds of `time::timestamp_millis`; None waits
 /// until the call ends.
 fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, Fail> {
-    wake(went.wake.into_iter().collect());
+    wake(went.wake);
     if let Now::Done(d) = went.now {
         return Ok(d);
     }
@@ -120,7 +120,7 @@ pub fn receive(c: Caller, ep: Handle, land: Handle, deadline: Option<u64>) -> Re
 /// `reply` to the call the process took.
 pub fn reply(c: Caller, msg: Msg) -> Result<(), Fail> {
     let to = with(|h| rendezvous::reply(h, c.group, c.key, c.tid, msg)).ok_or_else(no_table)?;
-    wake(to.map_err(Fail::Refused)?.into_iter().collect());
+    wake(to.map_err(Fail::Refused)?);
     Ok(())
 }
 

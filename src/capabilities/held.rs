@@ -118,13 +118,24 @@ pub fn leave_process(group: Pid, key: usize, pid: Pid) {
 /// Carry out `call` on `caller` table for the process `key`, through the
 /// the one entry of core. NoCaller when that process holds no open table. A
 /// thread whose call a delete, move or revoke cancelled is woken.
-pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), Refused> {
+/// Why a table step did not run: the core refused it, or a step that
+/// empties slots had no room for the list of threads it wakes (core::room).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunFail {
+    Refused(Refused),
+    NoMemory,
+}
+
+pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), RunFail> {
     let (done, woken) = with(|h| {
-        let done = run_as(h, caller, key, call);
+        if empties(call) && !super::core::room::room_woken(h) {
+            return (Err(RunFail::NoMemory), Vec::new());
+        }
+        let done = run_as(h, caller, key, call).map_err(RunFail::Refused);
         let woken = if done.is_ok() && empties(call) { stir(h) } else { Vec::new() };
         (done, woken)
     })
-    .unwrap_or((Err(Refused::Cap(CapError::NoCaller)), Vec::new()));
+    .unwrap_or((Err(RunFail::Refused(Refused::Cap(CapError::NoCaller))), Vec::new()));
     wake(woken);
     done
 }
@@ -137,7 +148,7 @@ pub(super) fn with<R>(f: impl FnOnce(&mut Held) -> R) -> Option<R> {
 }
 
 /// Wake each thread, outside the lock.
-pub(super) fn wake(threads: Vec<Pid>) {
+pub(super) fn wake(threads: impl IntoIterator<Item = Pid>) {
     for t in threads {
         crate::sched::wake_process(t);
     }

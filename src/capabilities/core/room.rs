@@ -135,3 +135,11 @@ pub fn room_wait(h: &mut Held, group: Pid, tid: Pid, n: Handle) -> bool {
     let more = w.len() + 1;
     one_more(w, more)
 }
+
+/// Whether a step that empties slots could list every thread it wakes
+/// (core::notice::released): at most each thread inside a call and each
+/// listed on a notification, allocated once and freed here first.
+pub fn room_woken(h: &Held) -> bool {
+    let mut woken: Vec<Pid> = Vec::new();
+    woken.try_reserve_exact(h.waits.actor.len() + h.waits.via.len()).is_ok()
+}
