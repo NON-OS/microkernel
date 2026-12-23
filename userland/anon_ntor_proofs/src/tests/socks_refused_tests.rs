@@ -32,6 +32,22 @@ fn an_ipv6_destination_is_refused_by_address_type() {
 }
 
 #[test]
+fn a_request_this_front_does_not_carry_is_refused_by_its_code() {
+    let port = 443u16.to_be_bytes();
+    let cases: [(Vec<u8>, u8); 3] = [
+        ([&[5u8, 2, 0, 1, 10, 0, 0, 1][..], &port].concat(), 7),
+        ([&[4u8, 1, 0, 1, 10, 0, 0, 1][..], &port].concat(), 1),
+        ([&[5u8, 1, 0, 3, 0][..], &port].concat(), 1),
+    ];
+    for (req, rep) in cases {
+        let (mut front, mut t) = (Front::default(), fake());
+        front.serve(&mut t, PID, &bytes(&HELLO));
+        assert_eq!(front.serve(&mut t, PID, &bytes(&req)), [1, 5, rep, 0, 1, 0, 0, 0, 0, 0, 0]);
+        assert!(t.opened.is_empty(), "{req:?}");
+    }
+}
+
+#[test]
 fn a_network_not_ready_is_answered_as_unreachable() {
     let (mut front, mut t) = (Front::default(), fake());
     t.refuse = Some(3);
