@@ -25,7 +25,8 @@ use super::fixture::of_kind;
 #[test]
 fn two_fingers_moving_down_scroll_the_view_down() {
     let (r, mut s) = bound();
-    let two = |y| Touch { x: 300, y, tip: true, confidence: true, contacts: 2, button: false, id: 0 };
+    let two =
+        |y| Touch { x: 300, y, tip: true, confidence: true, contacts: 2, button: false, id: 0 };
     frame(&r, &mut s, two(400));
     frame(&r, &mut s, two(450));
     let wheel = of_kind(&take_events(), INPUT_KIND_WHEEL);
@@ -39,7 +40,15 @@ fn a_hybrid_mode_pad_scrolls_through_the_shipping_parse_and_decode() {
     // finger told apart by its Contact Identifier: what precision touchpads
     // such as the HP 15s's send.
     let (r, mut s) = bound();
-    let f = |id, y, contacts| Touch { x: 300 + 200 * id as u16, y, tip: true, confidence: true, contacts, button: false, id };
+    let f = |id, y, contacts| Touch {
+        x: 300 + 200 * id as u16,
+        y,
+        tip: true,
+        confidence: true,
+        contacts,
+        button: false,
+        id,
+    };
     for step in 0..6u16 {
         let y = 300 + step * 10;
         frame(&r, &mut s, f(0, y, 2));
@@ -54,7 +63,8 @@ fn a_hybrid_mode_pad_scrolls_through_the_shipping_parse_and_decode() {
 #[test]
 fn a_palm_moves_nothing() {
     let (r, mut s) = bound();
-    let palm = |x| Touch { x, y: 400, tip: true, confidence: false, contacts: 1, button: false, id: 0 };
+    let palm =
+        |x| Touch { x, y: 400, tip: true, confidence: false, contacts: 1, button: false, id: 0 };
     frame(&r, &mut s, palm(300));
     frame(&r, &mut s, palm(340));
     let events = take_events();

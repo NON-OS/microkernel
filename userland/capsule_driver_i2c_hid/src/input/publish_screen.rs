@@ -19,7 +19,8 @@
 //! as button 1 up, positions in the router 0 to 7FFFh range.
 
 use nonos_libc::{
-    slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_TOUCH,
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS,
+    INPUT_KIND_TOUCH,
 };
 
 use crate::hid::ScreenEvent;
