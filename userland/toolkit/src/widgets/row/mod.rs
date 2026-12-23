@@ -22,9 +22,9 @@
 mod build;
 mod chevron;
 mod geometry;
+mod lanes;
 mod lead;
 mod leading;
-mod lanes;
 mod measure;
 mod options;
 mod paint;

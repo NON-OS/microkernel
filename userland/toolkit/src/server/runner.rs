@@ -18,7 +18,7 @@ extern crate alloc;
 
 use alloc::vec;
 
-use nonos_libc::{mk_exit, ipc_recv_from, ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_exit};
 
 use crate::protocol::{
     decode, encode, refusal, Header, HDR_LEN, IPC_PAYLOAD_MAX, TOOLKIT_ENDPOINT,

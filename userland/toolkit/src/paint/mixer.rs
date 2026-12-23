@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 pub fn mix(dst: u32, src: u32, a: u32) -> u32 {
     let ia = 255 - a;
     let dr = (dst >> 16) & 0xFF;
