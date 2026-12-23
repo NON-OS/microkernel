@@ -1,0 +1,17 @@
+[
+ {"name": "splice-skipped", "file": "tools/nonos_test262/parse.py", "old": "line = line[:m.start()] + \"\\n\" + line[m.end():]", "new": "continue"},
+ {"name": "strict-merged", "file": "tools/nonos_test262/parse.py", "old": "(\" [strict]\" if e.group(2) else \"\")", "new": "\"\""},
+ {"name": "lost-reversed", "file": "tools/nonos_test262/compare.py", "old": "\"lost\": sorted(non_fail - lin_fail),", "new": "\"lost\": sorted(lin_fail - non_fail),"},
+ {"name": "unfinished-read", "file": "tools/nonos_test262/__main__.py", "old": "        if totals is None:", "new": "        if False:"},
+ {"name": "any-path-embedded", "file": "tools/nonos_test262/embed.py", "old": "if not all(c.isalnum() or c in \"._-\" for c in part):", "new": "if False:"},
+ {"name": "no-nul", "file": "tools/nonos_test262/embed.py", "old": "out.append(\"\\t0};\")", "new": "out.append(\"\\t};\")"},
+ {"name": "qjs-command", "file": "tools/nonos_test262/steps.py", "old": "QJS_COMMAND = \"test262 qjs\"", "new": "QJS_COMMAND = \"test262\""},
+ {"name": "digest-nameless", "file": "tools/nonos_test262/tree.py", "old": "  {rel}\\n", "new": "\\n"},
+ {"name": "no-parents", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "if (make_parents(f->path)) return -1;", "new": ""},
+ {"name": "path-forced", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "setenv(\"PATH\", SHELL_PATH, 0)", "new": "setenv(\"PATH\", SHELL_PATH, 1)"},
+ {"name": "args-unbounded", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "if (argc - 2 > MAX_ARGS) {", "new": "if (0) {"},
+ {"name": "rewrite-always", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "if (!same_bytes(f->path, f) && write_file(f))", "new": "if (write_file(f))"},
+ {"name": "size-only", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "return at == f->size;", "new": "return 1;"},
+ {"name": "root-unbounded", "file": "userland/nonos_js/test262/qjs_suite.c", "old": ">= (int)sizeof work) {", "new": ">= 100000) {"},
+ {"name": "every-line-qjs", "file": "userland/nonos_js/test262/qjs_suite.c", "old": "if (argc < 2 || strcmp(argv[1], \"qjs\")) return run262_main(argc, argv);", "new": "if (argc < 2) return run262_main(argc, argv);"}
+]
