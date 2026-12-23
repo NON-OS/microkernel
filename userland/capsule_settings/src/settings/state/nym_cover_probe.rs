@@ -13,10 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What the audio service said when the Sound page asked whether this
-//! Ask net.nym for its cover profile when the Network page opens.
 
-use core::ptr;
+//! Ask net.nym for its cover profile when the Network page opens.
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
