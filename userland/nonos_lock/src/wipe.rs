@@ -26,6 +26,15 @@ pub fn secure_zero(buf: &mut [u8]) {
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }
 
+/// The same for the 16-bit numbers of a recovery phrase.
+pub fn secure_zero_words(buf: &mut [u16]) {
+    for w in buf.iter_mut() {
+        /* SAFETY: `w` is a valid, aligned and exclusive reference. */
+        unsafe { core::ptr::write_volatile(w, 0) };
+    }
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+}
+
 /// Whether two byte strings are equal, in time that depends on their
 /// lengths only.
 pub fn ct_eq(a: &[u8], b: &[u8]) -> bool {

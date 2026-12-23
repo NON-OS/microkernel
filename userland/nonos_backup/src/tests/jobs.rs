@@ -55,6 +55,39 @@ fn a_made_file_opens_to_the_words_and_a_check_tells_what_it_holds() {
     assert_eq!(f[..43], file(7)[..43], "the salt drawn for it, beside the cost");
 }
 
+fn open(f: &[u8], password: &[u8]) -> Done {
+    run(Job::Open { file: f.to_vec(), password: password.to_vec() }, TEST, &mut || {})
+}
+
+#[test]
+fn a_file_opened_to_be_restored_gives_its_words_and_its_day() {
+    let good = file(9);
+    let Done::Words(p, day) = open(&good, PASSWORD) else { panic!("it opens") };
+    assert_eq!((text(p.words()).unwrap(), day), (words(), DAY));
+    assert_eq!(alloc::format!("{p:?}"), "24 words", "a debug print shows no word");
+    assert_eq!(open(&good, b"not the password"), Done::Refused(Refused::Locked));
+    let mut changed = good.clone();
+    changed[60] ^= 1;
+    assert_eq!(open(&changed, PASSWORD), Done::Refused(Refused::Locked), "the same answer");
+    assert_eq!(open(&good[..good.len() - 1], PASSWORD), Done::Refused(Refused::Damaged));
+    let huge = [&good[..], &[0; 4096][..]].concat();
+    assert_eq!(open(&huge, PASSWORD), Done::Refused(Refused::Damaged));
+}
+
+#[test]
+fn a_file_that_opens_to_no_phrase_is_not_restored() {
+    let mut unchecked = words();
+    unchecked.truncate(unchecked.len() - 3);
+    unchecked.extend_from_slice(b"zoo");
+    let upper = words().to_ascii_uppercase();
+    let double = [&b"abandon "[..], &words()].concat();
+    let longer = [&words()[..], b" "].concat();
+    for bad in [&unchecked, &upper, &double, &longer, &b"".to_vec()] {
+        let f = crate::seal(bad, PASSWORD, &salt(10), (&[1; 4], 0), TEST, &mut || {}).unwrap();
+        assert_eq!(open(&f, PASSWORD), Done::Refused(Refused::Damaged), "{bad:?}");
+    }
+}
+
 #[test]
 fn each_outcome_has_its_own_code() {
     let all = [

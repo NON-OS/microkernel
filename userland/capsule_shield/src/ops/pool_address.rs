@@ -47,5 +47,9 @@ pub fn pool_address(f: &[&str]) -> Answer {
 mod tests;
 
 #[cfg(test)]
+#[path = "pool_backup_test.rs"]
+mod backup;
+
+#[cfg(test)]
 #[path = "pool_lonewolf_test.rs"]
 mod lonewolf;

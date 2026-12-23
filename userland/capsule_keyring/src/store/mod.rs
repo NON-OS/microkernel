@@ -26,6 +26,7 @@ mod lock;
 mod made;
 mod metadata;
 mod named;
+mod offered;
 mod retrieve;
 mod shield_seed;
 mod state;

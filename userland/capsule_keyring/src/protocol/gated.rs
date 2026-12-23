@@ -16,15 +16,17 @@
 
 //! The ops the wallet alone may ask, whatever key they name: sealing and
 //! opening its vault record and its shield seeds, reading the recovery
-//! words, and making and checking their encrypted backup. Each also checks that the caller owns the key; this asks who the
+//! words, and making, checking and restoring their encrypted backup. Each also checks that the caller owns the key; this asks who the
 //! caller is as well, so a capsule that came to own a words entry still
 //! cannot read the words out.
 
-use super::types::{OP_BACKUP_CHECK, OP_BACKUP_POLL, OP_BACKUP_SEAL};
+use super::types::{
+    OP_BACKUP_CHECK, OP_BACKUP_OPEN, OP_BACKUP_POLL, OP_BACKUP_SEAL, OP_BACKUP_TAKE,
+};
 use super::types::{OP_SHIELD_MATERIAL, OP_SHIELD_OPEN, OP_SHIELD_SEAL};
 use super::types::{OP_VAULT_OPEN, OP_VAULT_SEAL};
 
-pub const WALLET_ONLY: [u16; 8] = [
+pub const WALLET_ONLY: [u16; 10] = [
     OP_VAULT_SEAL,
     OP_VAULT_OPEN,
     OP_SHIELD_MATERIAL,
@@ -33,6 +35,8 @@ pub const WALLET_ONLY: [u16; 8] = [
     OP_BACKUP_SEAL,
     OP_BACKUP_CHECK,
     OP_BACKUP_POLL,
+    OP_BACKUP_OPEN,
+    OP_BACKUP_TAKE,
 ];
 
 /// Whether `op` is asked of the vault gate before it is served.

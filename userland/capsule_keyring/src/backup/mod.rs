@@ -16,16 +16,20 @@
 
 //! The wallet's encrypted backup (nonos_backup): the keyring makes the file
 //! of the recovery words it holds under the password the wallet passes, or
-//! opens a file once and says whether it holds those words. The Argon2 runs
+//! opens a file once and says whether it holds those words, or opens one to
+//! restore it (restore.rs). The Argon2 runs
 //! on a worker thread (slot.rs), so the keyring answers everything else,
 //! the lock screen included, while it runs, and the wallet polls for it.
 //! The words never leave here except inside the file.
 
+mod restore;
 mod slot;
+
+pub use restore::{open, take};
 
 use alloc::vec::Vec;
 
-use nonos_backup::job::{text, Job};
+use nonos_backup::job::{text, Done, Job};
 use nonos_backup::wire::{answer, parse_check, parse_seal};
 
 use crate::protocol::{encode_response, Request, EACCES, EBUSY, EINVAL, ENODEV, ENOENT};
@@ -72,7 +76,13 @@ pub fn seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if !crate::entropy::gather_secret(&mut salt) {
         return encode_response(req.seq, ENODEV, &[]);
     }
-    let job = Job::Seal { words, password: s.password.to_vec(), salt, fingerprint: s.fingerprint, day: today() };
+    let job = Job::Seal {
+        words,
+        password: s.password.to_vec(),
+        salt,
+        fingerprint: s.fingerprint,
+        day: today(),
+    };
     crate::wipe::wipe(&mut salt[..]);
     started(req.seq, slot::start(job, pid))
 }
@@ -92,7 +102,7 @@ pub fn check(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
 }
 
 /// What the caller's job came to, or EAGAIN while it runs.
-pub fn poll(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+pub fn poll(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(p) = req.payload.get(..4).filter(|_| req.payload.len() == 4) else {
         return encode_response(req.seq, EINVAL, &[]);
     };
@@ -100,6 +110,9 @@ pub fn poll(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         return encode_response(req.seq, EACCES, &[]);
     };
     match slot::poll(pid) {
+        slot::Poll::Done(Done::Words(phrase, day)) => {
+            encode_response(req.seq, 0, &answer(&restore::offer(store, pid, phrase, day)))
+        }
         slot::Poll::Done(done) => encode_response(req.seq, 0, &answer(&done)),
         slot::Poll::Running => encode_response(req.seq, EAGAIN, &[]),
         slot::Poll::Another => encode_response(req.seq, EBUSY, &[]),

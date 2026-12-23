@@ -25,7 +25,7 @@ use nonos_hd::{derive_eth_key_at, derive_eth_key_branch, wipe};
 
 /// Uncompressed SEC1 public key for a secret. `None` when the scalar is not
 /// on the curve's order, which the derivation retries past.
-pub(super) fn syscall_pubkey(sk: &[u8; 32]) -> Option<[u8; 65]> {
+pub(crate) fn syscall_pubkey(sk: &[u8; 32]) -> Option<[u8; 65]> {
     let mut out = [0u8; 65];
     if crate::server::secp::pubkey(sk, &mut out) == 65 {
         Some(out)
@@ -38,18 +38,18 @@ pub(super) fn syscall_pubkey(sk: &[u8; 32]) -> Option<[u8; 65]> {
 /// wordlist indices, empty passphrase, path m/44'/60'/0'/0/0. The 64-byte
 /// seed is wiped before returning. None when derivation fails; the caller
 /// treats that as a failed request, never as a partial key.
-pub(super) fn account_key_from_words(indices: &[u16]) -> Option<[u8; 32]> {
+pub(crate) fn account_key_from_words(indices: &[u16]) -> Option<[u8; 32]> {
     account_key_at(indices, 0)
 }
 
 /// The key of account `index` of the phrase, m/44'/60'/0'/0/index.
-pub(super) fn account_key_at(indices: &[u16], index: u32) -> Option<[u8; 32]> {
+pub(crate) fn account_key_at(indices: &[u16], index: u32) -> Option<[u8; 32]> {
     account_key_on(indices, index, false)
 }
 
 /// Account `index` on the old path, or on its own hardened branch
 /// m/44'/60'/index'/0/0 when `branched`. Index 0 is the same key either way.
-pub(super) fn account_key_on(indices: &[u16], index: u32, branched: bool) -> Option<[u8; 32]> {
+pub(crate) fn account_key_on(indices: &[u16], index: u32, branched: bool) -> Option<[u8; 32]> {
     let mut seed = [0u8; 64];
     if !seed_from_words(indices, b"", &mut seed) {
         return None;
@@ -70,7 +70,7 @@ pub(super) fn account_key_on(indices: &[u16], index: u32, branched: bool) -> Opt
 
 /// Keep the words beside the account key `id`, or take the key back out: a
 /// wallet from words always has its words for the shield, never not.
-pub(super) fn keep_seed(
+pub(crate) fn keep_seed(
     store: &mut crate::store::Store,
     id: u32,
     indices: &[u16],

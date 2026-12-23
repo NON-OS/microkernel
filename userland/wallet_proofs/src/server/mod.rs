@@ -42,6 +42,9 @@ pub mod rlp;
 pub mod roots_kept;
 #[path = "../../../capsule_keyring/src/server/secp.rs"]
 pub mod secp;
+/// Restoring the wallet a backup file held.
+#[path = "../../../capsule_keyring/src/server/take_backup.rs"]
+pub mod take_backup;
 /// The keyring's typed-data allowlist and the checks around it.
 #[path = "../../../capsule_keyring/src/server/typed/mod.rs"]
 pub mod typed;

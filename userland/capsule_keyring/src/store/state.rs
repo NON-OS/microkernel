@@ -21,6 +21,12 @@ use super::types::Store;
 
 impl Store {
     pub const fn new() -> Self {
-        Self { entries: BTreeMap::new(), next_id: 1, generation: 0, made: Vec::new() }
+        Self {
+            entries: BTreeMap::new(),
+            next_id: 1,
+            generation: 0,
+            made: Vec::new(),
+            offers: Vec::new(),
+        }
     }
 }

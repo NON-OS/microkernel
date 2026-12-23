@@ -35,6 +35,7 @@ pub mod format;
 pub mod job;
 pub mod normal;
 pub mod password;
+pub mod phrase;
 pub mod seal;
 pub mod wire;
 

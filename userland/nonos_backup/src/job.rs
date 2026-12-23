@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The work the keyring does off its serving thread: make a file of the
-//! words it holds, or open a file once and compare what it holds with
-//! them. The words and the password are wiped when the job goes, whatever
+//! words it holds, open a file once and compare what it holds with them, or
+//! open one to restore the words in it. The words and the password are wiped when the job goes, whatever
 //! way it ends.
 
 use alloc::vec::Vec;
@@ -24,7 +24,8 @@ use alloc::vec::Vec;
 use nonos_lock::argon2::Params;
 use nonos_lock::wipe::{ct_eq, secure_zero};
 
-use crate::format::{Refused, FINGERPRINT_LEN, MAX_WORDS_LEN, SALT_LEN};
+use crate::format::{Header, Refused, FINGERPRINT_LEN, MAX_WORDS_LEN, SALT_LEN};
+use crate::phrase::Phrase;
 
 pub enum Job {
     Seal {
@@ -38,6 +39,11 @@ pub enum Job {
         file: Vec<u8>,
         password: Vec<u8>,
         words: Vec<u8>,
+    },
+    /// Open a file for the words in it.
+    Open {
+        file: Vec<u8>,
+        password: Vec<u8>,
     },
 }
 
@@ -53,8 +59,18 @@ impl Drop for Job {
                 secure_zero(words);
                 secure_zero(password);
             }
+            Job::Open { password, .. } => secure_zero(password),
         }
     }
+}
+
+/// The wallet a file holds: its first 0x address, the day the file was
+/// saved (0 not known), and whether its words carry the LONEWOLF tag.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Offer {
+    pub address: [u8; 20],
+    pub day: u32,
+    pub tagged: bool,
 }
 
 /// What a job came to, as the wire carries it: a file made, or a check.
@@ -68,6 +84,11 @@ pub enum Done {
     Refused(Refused),
     /// The file could not be made: no memory for the key, or words too long.
     Failed,
+    /// What a file opened to be restored holds, and the day it was saved.
+    /// It stays in the keyring: on the wire it is `Failed`.
+    Words(Phrase, u32),
+    /// Whose words those are, as the wallet is told.
+    Offer(Offer),
 }
 
 impl Done {
@@ -81,7 +102,8 @@ impl Done {
             Done::Refused(Refused::Version) => 4,
             Done::Refused(Refused::Damaged) => 5,
             Done::Refused(Refused::Locked) => 6,
-            Done::Failed => 7,
+            Done::Failed | Done::Words(..) => 7,
+            Done::Offer(_) => 8,
         }
     }
 }
@@ -100,6 +122,19 @@ pub fn run(job: Job, params: Params, between: &mut dyn FnMut()) -> Done {
             let done = match crate::open(file, password, &mut out, between) {
                 Ok(n) if n == words.len() && ct_eq(&out[..n], words) => Done::Same,
                 Ok(_) => Done::Other,
+                Err(r) => Done::Refused(r),
+            };
+            secure_zero(&mut out);
+            done
+        }
+        Job::Open { file, password } => {
+            let mut out = [0u8; MAX_WORDS_LEN];
+            /* A file whose words are no phrase was not made by a wallet. */
+            let done = match crate::open(file, password, &mut out, between) {
+                Ok(n) => match (Phrase::read(&out[..n]), Header::parse(file)) {
+                    (Some(p), Ok(h)) => Done::Words(p, h.day),
+                    _ => Done::Refused(Refused::Damaged),
+                },
                 Err(r) => Done::Refused(r),
             };
             secure_zero(&mut out);

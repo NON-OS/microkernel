@@ -40,6 +40,7 @@ impl Store {
             false
         });
         self.made.retain(|m| alive(m.owner));
+        self.offers.retain(|o| alive(o.owner));
         before.saturating_sub(self.entries.len())
     }
 
