@@ -351,6 +351,33 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "pcr4-said-by-every-loader",
+  "file": "nonos-bootloader/src/security/tpm_nv/pcr4_note.rs",
+  "old": "if approvals.empty() || approvals.dev() {",
+  "new": "if !approvals.empty() || approvals.dev() || !covered {",
+  "test": "pcr4_note",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "pcr4-not-said-to-a-release-being-measured",
+  "file": "nonos-bootloader/src/security/tpm_nv/pcr4_note.rs",
+  "old": "approvals.empty() || ",
+  "new": "",
+  "test": "pcr4_note",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "pcr4-uncovered-as-covered",
+  "file": "nonos-bootloader/src/security/tpm_nv/pcr4_note.rs",
+  "old": "let covered = approvals.cover(pcr4);",
+  "new": "let covered = !approvals.empty();",
+  "test": "pcr4_note",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
