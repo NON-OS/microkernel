@@ -1,0 +1,66 @@
+[
+ {
+  "name": "wm-popup-any-owner",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "let child = w.owner_pid == owner_pid && w.parent == parent && w.is_popup();",
+  "new": "let child = w.owner_pid == owner_pid || w.parent == parent && w.is_popup();",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-other-owner",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "let child = w.owner_pid == owner_pid && w.parent == parent && w.is_popup();",
+  "new": "let child = w.owner_pid != owner_pid && w.parent == parent && w.is_popup();",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-list-overrun",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "if child && n < out.len() && !out[..n].contains(&w.window_id) {",
+  "new": "if child && n <= out.len() && !out[..n].contains(&w.window_id) {",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-walk-past",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "            if next >= n {\n                return n;",
+  "new": "            if next > n {\n                return n;",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-cycle-within",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "            }\n        }\n        false\n    }",
+  "new": "            }\n        }\n        true\n    }",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-closed-with-itself",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "let own = itself && self.find(owner_pid, window_id)",
+  "new": "let own = itself || self.find(owner_pid, window_id)",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-told-past-list",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "if self.remove(owner_pid, id).is_some() && k < out.len() {",
+  "new": "if self.remove(owner_pid, id).is_some() || k < out.len() {",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ },
+ {
+  "name": "wm-popup-told-list-overrun",
+  "file": "userland/capsule_wm/src/window/table/subtree.rs",
+  "old": "if self.remove(owner_pid, id).is_some() && k < out.len() {",
+  "new": "if self.remove(owner_pid, id).is_some() && k <= out.len() {",
+  "crate": "userland/wm_proofs",
+  "test": "subtree_tests"
+ }
+]
