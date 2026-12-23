@@ -5,7 +5,7 @@
 use crate::arch::x86_64::acpi::hw::fadt_decode::*;
 use crate::arch::x86_64::acpi::hw::gas::*;
 use crate::arch::x86_64::acpi::hw::power_button::*;
-use crate::fadt_tests::{gemini_lake_fadt, FadtBuilder};
+use crate::fadt_fixture::{gemini_lake_fadt, FadtBuilder};
 
 fn decoded(bytes: &[u8]) -> FadtInfo {
     decode_fadt(bytes).expect("FACP")
@@ -34,7 +34,13 @@ fn a_hardware_reduced_platform_has_no_pm1_button() {
 #[test]
 fn a_memory_mapped_pm1_block_is_not_polled_from_the_tick() {
     let mut f = decoded(&gemini_lake_fadt());
-    f.pm1a_evt = Gas { space: SPACE_SYSTEM_MEMORY, bit_width: 32, bit_offset: 0, access_size: 2, address: 0xFED0_3000 };
+    f.pm1a_evt = Gas {
+        space: SPACE_SYSTEM_MEMORY,
+        bit_width: 32,
+        bit_offset: 0,
+        access_size: 2,
+        address: 0xFED0_3000,
+    };
     assert_eq!(classify(&f), Button::Unreachable);
     f.pm1a_evt = Gas::empty();
     assert_eq!(classify(&f), Button::Unreachable, "no PM1 event block at all");
@@ -43,7 +49,13 @@ fn a_memory_mapped_pm1_block_is_not_polled_from_the_tick() {
 #[test]
 fn a_second_pm1_block_is_polled_too() {
     let mut f = decoded(&gemini_lake_fadt());
-    f.pm1b_evt = Gas { space: SPACE_SYSTEM_IO, bit_width: 32, bit_offset: 0, access_size: 2, address: 0x500 };
+    f.pm1b_evt = Gas {
+        space: SPACE_SYSTEM_IO,
+        bit_width: 32,
+        bit_offset: 0,
+        access_size: 2,
+        address: 0x500,
+    };
     assert_eq!(classify(&f), Button::Fixed { sts_a: 0x400, sts_b: 0x500 });
 }
 

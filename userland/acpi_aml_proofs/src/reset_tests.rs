@@ -5,7 +5,7 @@ use crate::arch::x86_64::acpi::hw::fadt_decode::*;
 use crate::arch::x86_64::acpi::hw::gas::Gas;
 use crate::arch::x86_64::acpi::hw::reset::*;
 use crate::bus_fake::{FakeBus, Op};
-use crate::fadt_tests::{gemini_lake_fadt, FadtBuilder};
+use crate::fadt_fixture::{gemini_lake_fadt, FadtBuilder};
 
 #[test]
 fn the_sequence_is_acpi_kbd_acpi_kbd_cf9_with_delays() {
