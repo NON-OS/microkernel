@@ -1,0 +1,370 @@
+[
+ {
+  "name": "policy-unlocked-by-build",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::POLICY if self.hardened_build =>",
+  "new": "rec::POLICY if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "policy-unlocked-by-entry",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::POLICY if self.entry == Entry::Hardened =>",
+  "new": "rec::POLICY if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "hardened-offered-with-no-iommu",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "!(self.meets_hardened && self.iommu)",
+  "new": "!self.meets_hardened",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "kept-hardened-dropped",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::POLICY if v[rec::POLICY] == 0 && ",
+  "new": "rec::POLICY if ",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "dma-off-beside-an-iommu",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "DMA if self.iommu =>",
+  "new": "DMA if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "dma-off-under-hardened-floor",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "self.hardened_floor() || v[rec::POLICY] == 1",
+  "new": "v[rec::POLICY] == 1",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "dma-off-under-chosen-hardened",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "self.hardened_floor() || v[rec::POLICY] == 1",
+  "new": "self.hardened_floor()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "dma-off-air-gapped",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "DMA if self.entry == Entry::AirGapped =>",
+  "new": "DMA if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "network-on-in-recovery",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "matches!(self, Self::Standard | Self::Hardened)",
+  "new": "matches!(self, Self::Standard | Self::Hardened | Self::Recovery)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "usb-off-under-its-own-disk",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::USB_DISKS if self.from_usb =>",
+  "new": "rec::USB_DISKS if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "mode-not-offered-kept",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "} else if !self.offers(slot, out[slot]) {",
+  "new": "} else if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "locked-line-steps",
+  "file": "nonos-bootloader/src/setup/model.rs",
+  "old": "        if self.machine.lock(slot, &self.now).is_some() {\n            return false;\n        }\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "undo-forgets-the-value",
+  "file": "nonos-bootloader/src/setup/model.rs",
+  "old": "        self.now[slot] = was;\n        Some(slot)",
+  "new": "        let _ = was;\n        Some(slot)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "escape-keeps-the-changes",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "                m.discard();\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "mode-never-goes-back",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "        self.left = Some(MODE_S * TICKS_PER_S);\n",
+  "new": "        self.left = None;\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "open-never-times-out",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "left: by_itself.then_some(OPEN_S * TICKS_PER_S)",
+  "new": "left: None",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "save-without-the-list",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "Key::Save => return self.show(Page::Review),",
+  "new": "Key::Save => return Act::Save,",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "refused-mode-kept",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "self.close(m, back, undone, b\"The firmware refused that resolution\");",
+  "new": "let _ = (back, undone);",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "saved-tag-unchecked",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if !same(&tag, &raw[BODY..]) {",
+  "new": "    if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-tag-half-compared",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "fold(0u8, |d, (x, y)| d | (x ^ y))",
+  "new": "take(16).fold(0u8, |d, (x, y)| d | (x ^ y))",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-replay-taken",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if u64::from_le_bytes(counter) != expected {",
+  "new": "    if u64::from_le_bytes(counter) > expected {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-unsealed-beside-a-tpm",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "        (false, true) => return Err(Refused::NotSealed),\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-with-a-silent-tpm",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "let counter = if sealed { k.next()? } else { 0 };",
+  "new": "let counter = if sealed { k.next().unwrap_or(0) } else { 0 };\n    let sealed = sealed && counter != 0;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-length-unchecked",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "raw.len() != LEN || raw[6..8]",
+  "new": "raw[6..8]",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "seal-not-bound-to-pcr-12",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "3, 0x80, 0x10, 0x00]",
+  "new": "3, 0x80, 0x00, 0x00]",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "seal-key-opens-by-password",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "0x0004_0032;",
+  "new": "0x0004_0072;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "seal-session-left-open",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "    let _ = send(submit, &flush(session));\n    mac",
+  "new": "    mac",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "seal-key-left-loaded",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "    let _ = send(submit, &flush(key));\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "seal-pcr-12-on-a-real-tpm",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "3, 0x80, 0x10, 0x00]",
+  "new": "3, 0x80, 0x00, 0x00]",
+  "crate": "userland/tpm_enroll_proofs",
+  "test": "settings_seal_tests"
+ },
+ {
+  "name": "record-values-unchecked",
+  "file": "nonos-bootloader/src/handoff/types/setup.rs",
+  "old": "raw.iter().zip(LIMITS).all(|(v, limit)| *v < limit)",
+  "new": "raw.iter().zip(LIMITS).all(|(v, limit)| *v <= limit)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::record"
+ },
+ {
+  "name": "record-version-unchecked",
+  "file": "nonos-bootloader/src/handoff/types/setup.rs",
+  "old": "        if raw[4..6] != SETUP_VERSION.to_le_bytes() {\n            return Err(Refused::Version);\n        }\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::record"
+ },
+ {
+  "name": "kernel-record-values-unchecked",
+  "file": "src/boot/handoff/types/setup.rs",
+  "old": "*v < limit",
+  "new": "*v <= limit",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::record"
+ },
+ {
+  "name": "kernel-bad-record-keeps-the-network",
+  "file": "src/boot/handoff/api/setup_rule.rs",
+  "old": "            Err(why) => (DEFAULTS, Some(why)),",
+  "new": "            Err(why) => (taken(Found::Nothing).0, Some(why)),",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "kernel-unreadable-is-nothing",
+  "file": "src/boot/handoff/api/setup_rule.rs",
+  "old": "        Found::Unreadable => (DEFAULTS, ",
+  "new": "        Found::Unreadable => (taken(Found::Nothing).0, ",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "network-off-starts-a-card",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs",
+  "old": "let network = card.is_some() || name",
+  "new": "let network = name",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "wired-only-starts-wifi",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs",
+  "old": "card == Some(Link::Wifi) && !c.wifi()",
+  "new": "card == Some(Link::Wifi) && !c.network()",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "sound-off-keeps-a-microphone",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs",
+  "old": "\"driver.usb_audio0\", \"driver.usb_mic0\", \"audio.server\"];",
+  "new": "\"driver.usb_audio0\", \"driver.usb_audio0\", \"audio.server\"];",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "camera-off-starts-it",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs",
+  "old": "!c.camera() && is(CAMERA)",
+  "new": "!c.camera() && false",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "spawn-gate-never-asks",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs",
+  "old": "super::setup_refuse::refused(&setup(), name)",
+  "new": "None::<&str>",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "caps-keep-the-network",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs",
+  "old": "if network_allowed() {",
+  "new": "if boot_profile().network() {",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "keep-nothing-keeps",
+  "file": "src/security/zerostate/keep.rs",
+  "old": "let granted = chosen && may_arm(",
+  "new": "let granted = may_arm(",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "hardened-policy-unread",
+  "file": "src/boot/handoff/api/setup.rs",
+  "old": " || setup().hardened()",
+  "new": "",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "serial-off-mutes-a-stop",
+  "file": "src/sys/serial/core.rs",
+  "old": "pub fn write_fatal_line(bytes: &[u8]) {\n    speak();\n",
+  "new": "pub fn write_fatal_line(bytes: &[u8]) {\n",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "dock-shows-what-has-no-network",
+  "file": "src/userspace/init/app_choice/profile.rs",
+  "old": "if network { 0 } else { BROWSER | STORE }",
+  "new": "if network { 0 } else { 0 }",
+  "crate": "userland/recovery_proofs",
+  "test": "app_choice"
+ },
+ {
+  "name": "rsdp-old-revision-reads-the-wide-root",
+  "file": "nonos-bootloader/src/setup/iommu.rs",
+  "old": "rsdp[15] >= 2 && xsdt != 0",
+  "new": "xsdt != 0",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::iommu"
+ },
+ {
+  "name": "root-table-length-unbounded",
+  "file": "nonos-bootloader/src/setup/iommu.rs",
+  "old": ".unwrap_or(0).min(MOST)",
+  "new": ".unwrap_or(0)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::iommu"
+ }
+]
