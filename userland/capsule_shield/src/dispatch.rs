@@ -50,6 +50,14 @@ pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
             let f = owned(&fields);
             job("pool prove", move || ops::pool_spend(&borrowed(&f)))
         }
+        OP_POOL_OWED => {
+            let f = owned(&fields);
+            job("pool owed", move || ops::pool_owed(&borrowed(&f)))
+        }
+        OP_POOL_CLAIM => {
+            let f = owned(&fields);
+            job("pool claim", move || ops::pool_claim(&borrowed(&f)))
+        }
         OP_POOL_CALL => now(ops::pool_call(&fields)),
         _ if !of_the_older_pool(op) => (STATUS_MALFORMED, String::new()),
         _ if SEPOLIA_SHIELD => older(op, &fields),

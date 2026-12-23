@@ -50,6 +50,8 @@ pub(super) struct World {
     pub(super) logs: Vec<Entry>,
     pub(super) root: [u8; 32],
     pub(super) queue: BTreeMap<u64, [u8; 32]>,
+    /// What the pool keeps: receiver, asset and amount.
+    pub(super) owed: Vec<([u8; 20], [u8; 20], u64)>,
     /// The queue indices asked, in order.
     pub(super) asked: Vec<u64>,
 }
@@ -106,6 +108,12 @@ impl World {
             _ if is("queued(uint256)") => {
                 self.asked.push(arg);
                 self.queue.get(&arg).copied().unwrap_or_default()
+            }
+            _ if is("owed(address,address)") => {
+                let of = |e: &&([u8; 20], [u8; 20], u64)| {
+                    data.get(34..74) == hex(&e.0).get(2..) && data.get(98..) == hex(&e.1).get(2..)
+                };
+                word(self.owed.iter().find(of).map_or(0, |e| e.2))
             }
             _ => return String::from("\"0x\""),
         };

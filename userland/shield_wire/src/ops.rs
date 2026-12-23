@@ -123,3 +123,17 @@ pub const OP_POOL_CALL: u16 = 25;
 /// account alone, without its change; no memo and no key. Read only,
 /// answered at once.
 pub const OP_POOL_RECEIVED: u16 = 26;
+/// What the pool keeps for receivers that refused a payout. Fields: the 0x
+/// assets, comma separated, then the 0x accounts of the wallet, the one on
+/// show first. That account is asked for in each asset, another of the
+/// wallet where the logs show a payout to it, and every receiver these
+/// words withdrew to, each at two hosts. A job; its RESULT holds `asked`
+/// (how many receivers and assets), one `owed` value for each that is kept
+/// something, `0x receiver|0x asset|base units`, at most 64, and `more`,
+/// how many beyond those. One that cannot be read ends the job.
+pub const OP_POOL_OWED: u16 = 28;
+/// The call that pays a receiver all the pool keeps for it, which anyone
+/// may send and which pays that receiver alone. Fields: the 0x receiver and
+/// the 0x asset. A job; its RESULT holds `amount` (base units kept now, at
+/// two hosts) and the one `call`. Refused when nothing is kept.
+pub const OP_POOL_CLAIM: u16 = 29;

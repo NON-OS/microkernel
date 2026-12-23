@@ -27,7 +27,7 @@ mod node;
 
 use node::Fork;
 use nonos_nox_config::{address, Contract, MAINNET_SHIELD_POOL};
-use shield_pool_wallet::{prove, Built, Call, Chain, Pool, Session};
+use shield_pool_wallet::{claim, owed, prove, Built, Chain, Pool, Session};
 use shielded_pool_core::note::{Asset, ETH};
 
 const HERE: Pool = Pool { chain_id: node::CHAIN, address: MAINNET_SHIELD_POOL.address };
@@ -131,19 +131,25 @@ fn the_pool_of_mainnet_takes_every_move_of_the_wallet() {
     assert_eq!(again.received().0, payer.received().0);
 }
 
-/// A withdrawal its receiver refuses is credited, and `claim` pays it.
+/// A withdrawal its receiver refuses is kept by the pool, the wallet finds it
+/// from its own logs, and the claim it makes pays the receiver.
 fn claims(payer: &mut Session, fork: &mut Fork, unit: u128) {
     fork.set_code(REFUSES, "0x60006000fd");
-    let owed = |fork: &mut Fork| fork.word(HERE.address, b"owed(address,address)", &[REFUSES, ETH]);
-    let was = owed(fork);
+    let payee = (REFUSES, ETH);
+    let kept = |fork: &mut Fork| owed(fork, &HERE.address, &payee).expect("a figure");
+    assert!(!payer.payees(&[SENDER], &[ETH]).contains(&payee), "not withdrawn to yet");
+    let was = kept(fork);
     let built = payer.withdraw(REFUSES, &ETH, 100, SENDER).expect("a withdrawal");
     settle(payer, fork, built);
-    assert_eq!(owed(fork), was + 100 * unit, "kept for its receiver");
+    assert_eq!(payer.payees(&[SENDER], &[ETH]).last(), Some(&payee), "asked from now on");
+    assert_eq!(kept(fork), was + 100 * unit, "kept for its receiver");
+    let call = claim(&HERE, &payee).expect("a claim");
+    fork.refuses(SENDER, &call);
     fork.set_code(REFUSES, "0x00");
     let before = fork.balance(REFUSES);
-    let data = node::calldata(b"claim(address,address)", &[REFUSES, ETH]);
-    fork.send(SENDER, &Call { to: HERE.address, value: 0, data });
-    assert_eq!((owed(fork), fork.balance(REFUSES)), (0, before + was + 100 * unit));
+    fork.send(SENDER, &call);
+    assert_eq!((kept(fork), fork.balance(REFUSES)), (0, before + was + 100 * unit));
+    fork.refuses(SENDER, &call);
 }
 
 /// A node that is not the local fork is never sent anything.

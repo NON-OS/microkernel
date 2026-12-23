@@ -86,6 +86,18 @@ proof ends the job with no call (`userland/capsule_shield/src/ops/pool_spend.rs`
 bytes. The capsule signs and sends nothing on this path: the account of the
 wallet sends the calls, and any account can.
 
+The pool pays with a bounded call and keeps, in the name of the receiver,
+what that receiver did not take. It logs nothing of it, so `OP_POOL_OWED`
+(28), a job, asks the pool for `owed(receiver, asset)`: the account on show
+in each asset named, another account of the wallet only where the logs show
+a payout to it, and every receiver the open account withdrew to, which the
+records it sealed bring back from the words alone. Each is asked of two
+hosts; one figure that cannot be read, or on which they differ, ends the job,
+so a list is never short without saying so. `OP_POOL_CLAIM` (29) asks for one
+of them again and answers `amount` and the call `claim(receiver, asset)`,
+which any account can send and which pays that receiver alone
+(`userland/capsule_shield/src/ops/pool_owed.rs`).
+
 | Status | Meaning |
 |---|---|
 | `0` OK | the answer is in the body |

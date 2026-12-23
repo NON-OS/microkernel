@@ -20,6 +20,7 @@ use shielded_pool_core::keys::{Keys, Phrase};
 use shielded_pool_core::scan::{Event, View};
 use shielded_pool_core::Error;
 
+use crate::owed::Payouts;
 use crate::received::Kept;
 use crate::{Pool, Stop};
 
@@ -32,6 +33,7 @@ pub struct Session {
     pub(crate) next: u64,
     pub(crate) paid: u64,
     pub(crate) got: Kept,
+    pub(crate) paid_out: Payouts,
 }
 
 impl Session {
@@ -42,8 +44,8 @@ impl Session {
             .and_then(|phrase| phrase.seed(""))
             .and_then(|seed| Keys::from_seed(&seed, 0))
             .map_err(|_| Stop::Keys)?;
-        let (view, got) = (View::default(), Kept::default());
-        Ok(Session { keys, view, pool, deployed, next: deployed, paid: 0, got })
+        let (view, got, paid_out) = (View::default(), Kept::default(), Payouts::default());
+        Ok(Session { keys, view, pool, deployed, next: deployed, paid: 0, got, paid_out })
     }
 
     /// The `nox1` address payments are sent to.
@@ -91,6 +93,7 @@ impl Session {
             }
             self.view.read(&self.keys, event).map_err(|_: Error| Stop::History)?;
             self.got.read(&self.view, event, *block);
+            self.paid_out.read(event);
             if let Event::Paid(p) = event {
                 self.paid = p.index.saturating_add(1);
             }
@@ -111,6 +114,6 @@ impl Session {
     /// Forgets everything read: the next sync starts at the deployment.
     pub(crate) fn forget(&mut self) {
         (self.view, self.next, self.paid) = (View::default(), self.deployed, 0);
-        self.got = Kept::default();
+        (self.got, self.paid_out) = (Kept::default(), Payouts::default());
     }
 }
