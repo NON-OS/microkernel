@@ -19,7 +19,7 @@ mod appearance;
 mod bluetooth;
 mod developer;
 mod general;
-mod network;
+pub mod network;
 mod power;
 mod privacy;
 mod security;
