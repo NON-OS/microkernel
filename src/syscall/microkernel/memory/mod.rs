@@ -20,6 +20,7 @@
 
 mod accounting;
 mod consts;
+mod frame_share;
 mod mmap;
 mod mprotect;
 mod munmap;
@@ -35,6 +36,7 @@ mod space_lock;
 mod va;
 
 pub use accounting::dump_mmap_accounting;
+pub use frame_share::forget as forget_frame_share;
 pub use mmap::sys_mmap;
 pub use mprotect::sys_mprotect;
 pub use munmap::sys_munmap;

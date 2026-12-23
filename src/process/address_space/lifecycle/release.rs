@@ -58,6 +58,8 @@ pub fn release(pcb: &Arc<ProcessControlBlock>) {
     if cleaned.is_err() {
         crate::sys::serial::println(b"[EXIT] address_space_cleanup_failed");
     }
+    // Its frames are back, and so is the share MkMmap counted for it.
+    crate::syscall::microkernel::memory::forget_frame_share(asid);
     // The views of the group went with its tables: only now are its attach
     // records forgotten and the orphans it held last freed.
     let group = crate::hardware::broker::holder_of(pcb.pid);

@@ -84,9 +84,23 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     if !allocator_owned && !reserve_fixed(base, pages) {
         return ERRNO_INVAL;
     }
+    // The pages are charged to the space before they are taken, and refused
+    // past its share (frame_share): the range goes back, nothing is mapped.
+    let asid = held.as_ref().map(|(asid, _)| *asid);
+    if let Some(asid) = asid {
+        if !super::frame_share::charge(asid, pages) {
+            if !release_va(base, pages) && allocator_owned {
+                crate::sys::serial::println(b"[MMAP] release_va_failed");
+            }
+            return ERRNO_NOMEM;
+        }
+    }
     let mapped = map_fresh(base, pages, perms);
     drop(held);
     if let Err(errno) = mapped {
+        if let Some(asid) = asid {
+            super::frame_share::uncharge(asid, pages);
+        }
         // A fixed range outside the window of the allocator was never recorded,
         // so only an allocator-chosen one owes a release.
         if !release_va(base, pages) && allocator_owned {

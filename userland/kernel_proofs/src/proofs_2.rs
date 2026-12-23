@@ -22,6 +22,8 @@
 pub mod acs_group;
 #[path = "firmware_iommu/mod.rs"]
 pub mod firmware_iommu;
+#[path = "frame_share/mod.rs"]
+pub mod frame_share;
 #[path = "futex_waiters/mod.rs"]
 pub mod futex_waiters;
 #[path = "guest_room/mod.rs"]
