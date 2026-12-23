@@ -21,7 +21,9 @@
 //! the shield opens it from the same phrase and deleting it deletes them.
 //!
 //! Payload: caller pid (4) | root account id (4) | index (4) | now (8) |
-//! expires_at (8). Answer: the new account's id (4).
+//! expires_at (8) | path (1, optional): 0 or absent for m/44'/60'/0'/0/index,
+//! 1 for the account's own hardened branch m/44'/60'/index'/0/0. Answer:
+//! the new account's id (4).
 
 use alloc::vec::Vec;
 
@@ -34,9 +36,12 @@ use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
 /// and its words), so eight of them are an owner's whole share of sixteen.
 pub fn wallet_derive(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let p = req.payload;
-    if p.len() != 28 {
-        return encode_response(req.seq, EINVAL, &[]);
-    }
+    let branched = match p.get(28..) {
+        Some([]) => false,
+        Some([0]) => false,
+        Some([1]) => true,
+        _ => return encode_response(req.seq, EINVAL, &[]),
+    };
     let le32 = |at: usize| u32::from_le_bytes([p[at], p[at + 1], p[at + 2], p[at + 3]]);
     let le64 = |at: usize| {
         let mut b = [0u8; 8];
@@ -58,7 +63,7 @@ pub fn wallet_derive(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
     let used = &words.indices[..(words.count as usize).min(words.indices.len())];
-    let Some(mut key) = super::super::hd::account_key_at(used, index) else {
+    let Some(mut key) = super::super::hd::account_key_on(used, index, branched) else {
         return encode_response(req.seq, EINVAL, &[]);
     };
     if !eth_secret_valid(&key) {

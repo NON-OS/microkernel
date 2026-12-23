@@ -18,9 +18,10 @@
 //! the host proves the very same source.
 
 use nonos_hd::bip39::seed_from_words;
-use nonos_hd::{derive_eth_key_at, wipe};
+use nonos_hd::{derive_eth_key_at, derive_eth_key_branch, wipe};
 
-/// The highest account a wallet's words derive (m/44'/60'/0'/0/n).
+/// The highest account a wallet's words derive, on m/44'/60'/0'/0/n or on
+/// its own branch m/44'/60'/n'/0/0.
 pub const MAX_ACCOUNT_INDEX: u32 = 7;
 
 /*
@@ -38,6 +39,9 @@ pub fn words_derive(indices: &[u16], key: &[u8; 32]) -> bool {
     for index in 0..=MAX_ACCOUNT_INDEX {
         let mut k = [0u8; 32];
         if derive_eth_key_at(&seed, pubkey, index, &mut k) {
+            found |= same(&k, key);
+        }
+        if derive_eth_key_branch(&seed, pubkey, index, &mut k) {
             found |= same(&k, key);
         }
         wipe(&mut k);

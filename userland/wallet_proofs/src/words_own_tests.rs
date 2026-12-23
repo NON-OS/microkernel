@@ -38,6 +38,11 @@ const ACCOUNT_0: [u8; 32] = [
 ];
 
 fn key_at(index: u32) -> [u8; 32] {
+    key_on(index, false)
+}
+
+/// The key of `index` on the old path, or on its own branch m/44'/60'/i'/0/0.
+fn key_on(index: u32, branched: bool) -> [u8; 32] {
     let mut seed = [0u8; 64];
     assert!(nonos_hd::bip39::seed_from_words(&vector(), b"", &mut seed));
     let mut key = [0u8; 32];
@@ -45,7 +50,11 @@ fn key_at(index: u32) -> [u8; 32] {
         let mut out = [0u8; 65];
         (crate::server::secp::pubkey(sk, &mut out) == 65).then_some(out)
     };
-    assert!(nonos_hd::derive_eth_key_at(&seed, pubkey, index, &mut key));
+    let derived = match branched {
+        true => nonos_hd::derive_eth_key_branch(&seed, pubkey, index, &mut key),
+        false => nonos_hd::derive_eth_key_at(&seed, pubkey, index, &mut key),
+    };
+    assert!(derived);
     key
 }
 
@@ -59,6 +68,7 @@ fn the_vector_derives_its_well_known_account() {
 fn every_account_the_wallet_derives_is_its_own() {
     for index in 0..=MAX_ACCOUNT_INDEX {
         assert!(words_derive(&vector(), &key_at(index)), "account {index}");
+        assert!(words_derive(&vector(), &key_on(index, true)), "branch {index}");
     }
 }
 
@@ -68,6 +78,7 @@ fn words_beside_another_key_are_refused() {
     other[31] ^= 1;
     assert!(!words_derive(&vector(), &other));
     assert!(!words_derive(&vector(), &key_at(MAX_ACCOUNT_INDEX + 1)), "past the last account");
+    assert!(!words_derive(&vector(), &key_on(MAX_ACCOUNT_INDEX + 1, true)), "past the last branch");
     let mut wrong = vector();
     wrong[0] = 1;
     assert!(!words_derive(&wrong, &ACCOUNT_0), "other words");
