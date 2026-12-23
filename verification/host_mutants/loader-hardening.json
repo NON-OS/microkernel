@@ -594,6 +594,33 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "masters-vmd-stopped",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "                || is_intel_vmd(id)\n",
+  "new": "",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-vmd-id-missing",
+  "file": "nonos-bootloader/src/handoff/exit/vmd.rs",
+  "old": "0xb06f",
+  "new": "0xb06e",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "masters-vmd-of-any-vendor",
+  "file": "nonos-bootloader/src/handoff/exit/vmd.rs",
+  "old": "id & 0xFFFF == INTEL && ",
+  "new": "",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "reason-menu-only-with-a-screen",
   "file": "nonos-bootloader/src/display/boot/error.rs",
   "old": "    ask_menu_next();\n    if !seen {\n        return;\n    }",

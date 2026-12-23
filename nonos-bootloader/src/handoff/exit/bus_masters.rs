@@ -19,8 +19,11 @@
 //! one the boot pass of the kernel uses (src/bus/pci/assign/boot_command.rs):
 //! every endpoint, but a display, whose scanout may read through the bit, and
 //! no bridge: a host or ISA bridge has the header of an endpoint, and its bit
-//! is often fixed on. A driver turns the bit on through its claim. Pure over the reads
-//! and writes of configuration space.
+//! is often fixed on. An Intel VMD keeps it too (vmd.rs). A driver turns the
+//! bit on through its claim. Pure over the reads and writes of configuration
+//! space.
+
+use super::vmd::is_intel_vmd;
 
 const ENABLE: u32 = 1 << 31;
 const COMMAND: u32 = 0x04;
@@ -46,7 +49,9 @@ pub fn bus_masters_off(
         let functions = if read(first | HEADER) >> 16 & 0x80 != 0 { 8 } else { 1 };
         for function in 0..functions {
             let at = first | function << 8;
-            if read(at) & 0xFFFF == NOTHING
+            let id = read(at);
+            if id & 0xFFFF == NOTHING
+                || is_intel_vmd(id)
                 || read(at | HEADER) >> 16 & 0x7F != 0
                 || matches!(read(at | CLASS) >> 24, CLASS_DISPLAY | CLASS_BRIDGE)
             {
