@@ -53,6 +53,7 @@ $(NIX_CONFIG)
 extra-experimental-features = nix-command flakes
 endef
 export NIX_CONFIG := $(NIX_FLAKES)
+include mk/top/host.mk
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 # What make menu chose (tools/nonos-config writes it): its NONOS_BOOT_* fields
