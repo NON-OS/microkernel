@@ -21,6 +21,12 @@
 #[path = "../../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs"]
 pub mod profile_refuse;
 
+#[path = "../../../src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs"]
+pub mod setup_refuse;
+
+#[cfg(test)]
+#[path = "tests/setup.rs"]
+mod setup_tests;
 #[cfg(test)]
 #[path = "tests/spawn.rs"]
 mod tests;

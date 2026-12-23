@@ -50,6 +50,7 @@ pub(super) fn start_aps() -> Result<usize, &'static str> {
     let mut next_cpu_id = 1;
     let bsp_apic = BSP_APIC_ID.load(Ordering::Acquire);
     let ap_list = topology::get_ap_list();
+    let cores = crate::boot::handoff::setup().cores(usize::MAX);
 
     for &apic_id in &ap_list {
         if apic_id == bsp_apic {
@@ -57,6 +58,10 @@ pub(super) fn start_aps() -> Result<usize, &'static str> {
         }
 
         let cpu_id = next_cpu_id;
+        if cpu_id >= cores {
+            crate::log_info!("[SMP] {} cores chosen in kernel setup, rest left offline", cores);
+            break;
+        }
         if cpu_id >= MAX_CPUS {
             crate::log_warn!(
                 "[SMP] NONOS runs at most {} processors; the others found stay off",

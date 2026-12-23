@@ -20,8 +20,9 @@
 
 use super::bits::{BROWSER, CALCULATOR, EDITOR, FILES, LINUX, MEDIA, STORE, WALLET};
 use super::{gate, profile};
-use crate::boot::handoff::api::query::leave;
+use crate::boot::handoff::api::query::{choose, leave};
 use crate::boot::handoff::types::flags;
+use crate::boot::handoff::types::setup::DEFAULTS;
 use crate::sys::serial;
 
 const OPTIONAL: [u32; 8] = [BROWSER, WALLET, STORE, FILES, EDITOR, CALCULATOR, MEDIA, LINUX];
@@ -42,4 +43,13 @@ fn standard_withholds_no_app() {
     profile::apply();
     assert_eq!(gate::take(), 0);
     assert_eq!(serial::last(), b"[INIT] boot profile: Standard");
+}
+
+#[test]
+fn a_boot_whose_network_was_left_off_hides_what_needs_one() {
+    leave(Some(0));
+    choose(Some(DEFAULTS));
+    profile::apply();
+    choose(None);
+    assert_eq!(gate::take(), BROWSER | STORE);
 }

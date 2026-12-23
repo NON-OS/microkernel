@@ -32,6 +32,7 @@ mod profile_refuse;
 mod publisher_gate;
 pub(crate) use publisher_gate::takes_system_name;
 mod secret_log;
+mod setup_refuse;
 mod start;
 mod tier;
 mod verified;

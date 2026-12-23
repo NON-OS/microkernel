@@ -23,7 +23,7 @@ use super::no_iommu_refusal::{stops, Needs};
 use super::no_iommu_rule::{enters, reason, refusing_boot, wants_consent};
 use super::query::capabilities;
 use super::vendor::IommuVendor;
-use crate::boot::handoff::{boot_profile, flags, get_handoff, BootProfile};
+use crate::boot::handoff::{boot_profile, flags, get_handoff, hardened_boot, BootProfile};
 use crate::sys::serial::Line;
 
 pub(crate) const BUILT: bool = cfg!(feature = "nonos-dma-unconfined-posture");
@@ -38,8 +38,7 @@ pub fn decide(vendor: IommuVendor) {
         return;
     }
     let profile = boot_profile();
-    let (hardened, air_gapped) =
-        (profile == BootProfile::Hardened, profile == BootProfile::AirGapped);
+    let (hardened, air_gapped) = (hardened_boot(), profile == BootProfile::AirGapped);
     let refusing = refusing_boot(hardened, air_gapped) || AGENTPROOF;
     let why = reason(vendor != IommuVendor::Absent);
     let consent = get_handoff().is_some_and(|h| h.has_flag(flags::DMA_CONSENT));

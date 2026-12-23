@@ -20,3 +20,5 @@
 pub mod profile;
 #[path = "kernel_query.rs"]
 pub mod query;
+#[path = "../../../src/boot/handoff/api/setup_rule.rs"]
+pub mod setup_rule;

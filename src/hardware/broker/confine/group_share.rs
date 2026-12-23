@@ -33,7 +33,7 @@ use super::acs_refusal::shared_line;
 use super::group_rule::may_share;
 use super::port_only::Blocked;
 use super::say::say;
-use crate::boot::handoff::{boot_profile, BootProfile};
+use crate::boot::handoff::{boot_profile, hardened_boot, BootProfile};
 use crate::security::attest_registry::authority_of;
 use crate::security::dev_roots::Authority;
 
@@ -44,7 +44,7 @@ static SHARED: AtomicBool = AtomicBool::new(false);
 /// Whether `claimer`'s claim goes ahead beside `holder`, whose device
 /// blocks it as `b`: said, and kept for MkProcStat, when it does.
 pub(super) fn shares(claimer: u32, holder: u32, b: &Blocked) -> bool {
-    let hardened = matches!(boot_profile(), BootProfile::Hardened | BootProfile::AirGapped);
+    let hardened = hardened_boot() || boot_profile() == BootProfile::AirGapped;
     let vendor = [claimer, holder].iter().all(|&p| authority_of(p) == Some(Authority::Vendor));
     let reaches = matches!(b, Blocked::Reaches(..));
     if !may_share(BUILT, hardened, vendor, reaches) {

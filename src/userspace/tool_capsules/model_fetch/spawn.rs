@@ -47,8 +47,8 @@ pub(crate) fn run_for_caller(argv: &[u8]) -> Result<u32, i64> {
     if ELF.is_empty() {
         return Err(ERRNO_NOENT);
     }
-    /* The boot profile runs no network; say that, not that the caller lacks it. */
-    if !crate::boot::handoff::boot_profile().network() {
+    /* This boot runs no network; say that, not that the caller lacks it. */
+    if !crate::boot::handoff::network_allowed() {
         return Err(ERRNO_NETDOWN);
     }
     let anchor = decode(BAKED_TRUST_ANCHOR_POLICY).map_err(|_| ERRNO_PERM)?;

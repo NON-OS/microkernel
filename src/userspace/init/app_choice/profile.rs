@@ -20,24 +20,27 @@
 //! starting on these boots; this keeps the dock honest about what can run.
 //! Safe Mode runs no optional app, Recovery only Files and the text editor
 //! beside the Terminal and Settings every boot has, Air-Gapped no Browser
-//! and no store, which have nothing to reach.
+//! and no store, which have nothing to reach; nor does a boot whose network
+//! was left off in kernel setup.
 //!
 
 use super::bits::{BROWSER, EDITOR, FILES, STORE};
-use crate::boot::handoff::{boot_profile, BootProfile};
+use crate::boot::handoff::{boot_profile, network_allowed, BootProfile};
 
 pub(crate) fn apply() {
     let profile = boot_profile();
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[INIT] boot profile: ").str(profile.name().as_bytes()).end();
-    super::gate::withhold(withheld(profile));
+    super::gate::withhold(withheld(profile, network_allowed()));
 }
 
-fn withheld(profile: BootProfile) -> u32 {
-    match profile {
-        BootProfile::Standard | BootProfile::Hardened => 0,
-        BootProfile::AirGapped => BROWSER | STORE,
-        BootProfile::Safe => u32::MAX,
-        BootProfile::Recovery => !(FILES | EDITOR),
-    }
+fn withheld(profile: BootProfile, network: bool) -> u32 {
+    let unreachable = if network { 0 } else { BROWSER | STORE };
+    unreachable
+        | match profile {
+            BootProfile::Standard | BootProfile::Hardened => 0,
+            BootProfile::AirGapped => BROWSER | STORE,
+            BootProfile::Safe => u32::MAX,
+            BootProfile::Recovery => !(FILES | EDITOR),
+        }
 }

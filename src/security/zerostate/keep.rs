@@ -20,7 +20,8 @@
 //! nothing, but any holder of StoreWrite can call the store write directly.
 //! This check sits in that call, so the promise no longer rests on one
 //! capsule behaving. Keeping starts off at every boot and is turned on only
-//! by the policy capsule, the moment `Persistent` becomes true.
+//! by the policy capsule, the moment `Persistent` becomes true, and never on
+//! a boot whose kernel setup says to keep nothing.
 
 use alloc::vec;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -39,7 +40,8 @@ pub(crate) fn keeping() -> bool {
 pub(crate) fn arm(on: bool) -> bool {
     let state = crate::userspace::capsule_policy::shared_state();
     let policy = Policy { pid: state.pid(), alive: state.is_alive() };
-    let granted = may_arm(crate::process::current_pid().unwrap_or(0), policy, on);
+    let chosen = !crate::boot::handoff::setup().keeps_nothing();
+    let granted = chosen && may_arm(crate::process::current_pid().unwrap_or(0), policy, on);
     let was = ARMED.load(Ordering::Acquire);
     ARMED.store(after(was, granted), Ordering::Release);
     if granted && !was {
@@ -48,6 +50,7 @@ pub(crate) fn arm(on: bool) -> bool {
     crate::sys::serial::line(match (granted, was) {
         (true, false) => b"[ZS] keeping turned on: the person chose it, the policy service says",
         (true, true) => b"[ZS] keeping already on",
+        (false, _) if !chosen => b"[ZS] keep refused: kernel setup keeps nothing on this boot",
         (false, _) if on => b"[ZS] keep refused: only the policy service turns keeping on",
         (false, _) => b"[ZS] keep refused: keeping is not turned off within a boot",
     });
@@ -57,11 +60,17 @@ pub(crate) fn arm(on: bool) -> bool {
 /// True when `new` may be written at store sector `lba`. Before keeping is
 /// on, the sectors are read first, from the disk the write will land on, and
 /// only an erase passes; a read that fails refuses. Each answer that is not
-/// a plain kept write is said on serial, so a boot test can find it.
+/// a plain kept write is said on serial, so a boot test can find it. Where
+/// kernel setup keeps nothing not even an erase passes: every write is
+/// refused, as its screen says.
 pub(crate) fn store_write_allowed(lba: u64, new: &[u8]) -> bool {
     let armed = ARMED.load(Ordering::Acquire);
     if armed {
         return true;
+    }
+    if crate::boot::handoff::setup().keeps_nothing() {
+        crate::sys::serial::line(b"[ZS] store write refused: kernel setup keeps nothing");
+        return false;
     }
     let mut old = vec![0u8; new.len()];
     let read = crate::hardware::block_device::read_store(lba, &mut old).is_ok();
