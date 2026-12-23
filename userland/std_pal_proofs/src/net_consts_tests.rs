@@ -4,6 +4,7 @@
 //! table the net_status tests hold reads the ops the service sends.
 
 use crate::net_status::consts::*;
+use std::io::ErrorKind;
 
 const ABI: &str = include_str!("../../../abi/services.toml");
 
@@ -31,6 +32,28 @@ fn number(body: &str, key: &str) -> i64 {
 fn text(body: &str, key: &str) -> String {
     let at = body.split(&format!("{key} = \"")).nth(1).expect(key);
     at.split('"').next().expect(key).to_string()
+}
+
+/// The `ErrorKind` std gives each errno `abi/services.toml` names
+/// (`toolchain/nonos-std` `transport/status.rs`).
+pub(crate) fn kind_of(errno: &str) -> ErrorKind {
+    match errno {
+        "EPROTO" | "EIO" => ErrorKind::Other,
+        "EINVAL" | "EBADF" => ErrorKind::InvalidInput,
+        "ENFILE" => ErrorKind::QuotaExceeded,
+        "EAFNOSUPPORT" | "EPROTONOSUPPORT" => ErrorKind::Unsupported,
+        "ENOTCONN" => ErrorKind::NotConnected,
+        "EADDRINUSE" => ErrorKind::AddrInUse,
+        "ECONNABORTED" => ErrorKind::ConnectionAborted,
+        "EPIPE" => ErrorKind::BrokenPipe,
+        "ECONNRESET" => ErrorKind::ConnectionReset,
+        "EADDRNOTAVAIL" => ErrorKind::AddrNotAvailable,
+        "EACCES" => ErrorKind::PermissionDenied,
+        "EHOSTUNREACH" => ErrorKind::HostUnreachable,
+        "EAGAIN" => ErrorKind::WouldBlock,
+        "ECONNREFUSED" => ErrorKind::ConnectionRefused,
+        other => panic!("no ErrorKind for {other}"),
+    }
 }
 
 #[test]

@@ -10,7 +10,7 @@ use std::io::ErrorKind;
 
 #[test]
 fn a_refused_bind_reads_as_std_reads_it() {
-    for code in (1..=18).chain([99]) {
+    for code in (1..=19).chain([99]) {
         let e = bind_refusal(Some(code));
         assert_eq!(e.kind(), status_error(OP_BIND, code).kind(), "{code}: {e}");
     }
