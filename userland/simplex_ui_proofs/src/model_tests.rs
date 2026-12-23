@@ -56,3 +56,13 @@ fn new_items_count_unread_and_move_their_chat_up() {
     let bob = &m.chats[m.find(ChatRef::direct(3)).unwrap()];
     assert_eq!(bob.last().unwrap().status, Status::Delivered);
 }
+
+#[test]
+fn an_item_for_a_chat_not_yet_listed_opens_it_at_the_top() {
+    let mut m = crate::model::state::Model::new();
+    m.outbox.clear();
+    let s = script(SESSION);
+    assert!(m.apply(event(s.events[1])));
+    assert_eq!(m.chats.len(), 1);
+    assert_eq!((m.chats[0].chat, m.chats[0].unread), (OPS, 1));
+}
