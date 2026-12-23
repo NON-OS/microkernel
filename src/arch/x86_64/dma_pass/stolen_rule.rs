@@ -17,11 +17,13 @@
 //! The stolen memory an Intel integrated display scans out of, from its
 //! GGC and BDSM registers, read only for the generations listed here, by
 //! the high byte of the device id as Intel's datasheets give the families:
-//! the eighth to tenth (Broadwell, Braswell, Skylake, Apollo and Gemini
-//! Lake, Kaby, Coffee, Comet and Cannon Lake), whose BDSM is 32 bits at
-//! 0x5C, and the eleventh and twelfth (Ice, Elkhart and Jasper Lake, Tiger,
-//! Rocket, Alder and Raptor Lake), whose BDSM is 64 bits at 0xC0. Any other
-//! part answers none, and its owner is found from its BARs alone.
+//! the eighth to tenth (Broadwell, Skylake, Broxton, Apollo and Gemini
+//! Lake, Kaby, Amber, Coffee, Comet and Cannon Lake), whose BDSM is 32 bits
+//! at 0x5C, and the eleventh and twelfth (Ice, Elkhart and Jasper Lake, Tiger,
+//! Rocket, Alder and Raptor Lake), whose BDSM is 64 bits at 0xC0. Broxton's
+//! and Amber Lake's ids share a high byte with older parts, so they are
+//! listed whole. Any other part, Cherryview among them (its GGC counts in
+//! other steps), answers none, and its owner is found from its BARs alone.
 
 const MIB: u64 = 1 << 20;
 
@@ -41,8 +43,11 @@ pub const fn candidate(vendor: u16, class: u8, segment: u16, bus: u8, devfn: u8)
 
 /// The BDSM a listed generation keeps; none for any other part.
 pub const fn generation(device: u16) -> Option<Bdsm> {
+    if matches!(device, 0x0A84 | 0x1A84 | 0x87C0 | 0x87CA) {
+        return Some(Bdsm::Low);
+    }
     match device >> 8 {
-        0x16 | 0x22 | 0x19 | 0x59 | 0x5A | 0x31 | 0x3E | 0x9B => Some(Bdsm::Low),
+        0x16 | 0x19 | 0x59 | 0x5A | 0x31 | 0x3E | 0x9B => Some(Bdsm::Low),
         0x8A | 0x45 | 0x4E | 0x9A | 0x4C | 0x46 | 0xA7 => Some(Bdsm::Wide),
         _ => None,
     }
