@@ -204,6 +204,24 @@
   "new": "note:"
  },
  {
+  "name": "usb-any-answer-writes",
+  "file": "mk/top/boot.mk",
+  "old": "if [ \"$$confirm\" != \"$(DISK)\" ]; then",
+  "new": "if [ -z \"$$confirm\" ]; then"
+ },
+ {
+  "name": "usb-any-path",
+  "file": "mk/top/boot.mk",
+  "old": "\t@test -b \"$(DISK)\" || test -c \"$(DISK)\" ||",
+  "new": "\t@true ||"
+ },
+ {
+  "name": "usb-no-disk-goes-on",
+  "file": "mk/top/boot.mk",
+  "old": "DISK=/dev/...\"; exit 1; }",
+  "new": "DISK=/dev/...\"; exit 0; }"
+ },
+ {
   "name": "build-unasked",
   "file": "Makefile",
   "old": "\t@$(NEED) build\n",
