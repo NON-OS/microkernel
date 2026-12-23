@@ -20,6 +20,7 @@
 pub mod boot_evidence;
 pub mod boot_media;
 pub mod constants;
+pub mod dma;
 pub mod firmware;
 pub mod flag_names;
 pub mod floor_approval;
@@ -43,6 +44,10 @@ pub use boot_evidence::{
 pub use boot_media::{BootMedia, BOOT_MEDIA_LEN, BOOT_MEDIA_USB, MODULE_KIND_BOOT_MEDIA};
 pub use constants::{flags, pixel_format, HANDOFF_MAGIC, HANDOFF_VERSION};
 pub use constants::{truncate_cmdline, validate_cmdline_len};
+pub use dma::{
+    DmaHandoff, DmaMaster, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_PREBOOT_NONE, DMA_PREBOOT_ON,
+    DMA_PREBOOT_UNREADABLE, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED, MAX_DMA_MASTERS,
+};
 pub use firmware::{FirmwareEntry, FirmwareHandoff, FirmwareType, MAX_FIRMWARE_ENTRIES};
 pub use floor_approval::{floor_approval_shaped, MODULE_KIND_FLOOR_APPROVAL};
 pub use framebuffer::FramebufferInfo;

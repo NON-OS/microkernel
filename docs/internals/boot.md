@@ -31,7 +31,7 @@ flowchart LR
 `kernel_entry` first paints a breadcrumb bar from the raw handoff if the pointer is `plausible` (non-null, 8-byte aligned, canonical), writes `R` to COM1, and then calls `init_handoff` ([`src/boot/handoff/api/init.rs:47`](../../src/boot/handoff/api/init.rs#L47 "plausible")). `init_handoff` checks, in order, and returns the first `HandoffError` ([`src/boot/handoff/api/error/handoff_error.rs:24`](../../src/boot/handoff/api/error/handoff_error.rs#L24 "HandoffError")):
 
 1. the pointer is plausible (`NullPointer`);
-2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (2), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
+2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (3), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
 3. the framebuffer, memory map and RSDP addresses are below 2^48 (`InvalidData`);
 4. `validate_security`: the RNG seed is not all zero (`WeakEntropy`), then the memory map, framebuffer geometry and entry point ([`src/boot/handoff/api/security/orchestrator.rs:25`](../../src/boot/handoff/api/security/orchestrator.rs#L25 "validate_security"), [`src/boot/handoff/api/security/entropy.rs:25`](../../src/boot/handoff/api/security/entropy.rs#L25 "WeakEntropy"));
 5. no handoff was accepted before (`AlreadyInitialized`).

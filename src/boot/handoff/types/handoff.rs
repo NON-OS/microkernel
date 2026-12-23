@@ -17,6 +17,7 @@
 use core::mem::size_of;
 
 use super::constants::{flags, HANDOFF_MAGIC, HANDOFF_VERSION, MAX_CMDLINE_LEN};
+use super::dma::DmaHandoff;
 use super::firmware::FirmwareHandoff;
 use super::framebuffer::FramebufferInfo;
 use super::info::{AcpiInfo, Modules, SmbiosInfo, Timing};
@@ -43,6 +44,7 @@ pub struct BootHandoffV1 {
     pub firmware: FirmwareHandoff,
     pub cmdline_ptr: u64,
     pub policy: AttestPolicy,
+    pub dma: DmaHandoff,
 }
 
 impl BootHandoffV1 {
@@ -79,11 +81,7 @@ impl BootHandoffV1 {
     pub unsafe fn cmdline(&self) -> Option<&'static str> {
         const MAX_PHYS_ADDR: u64 = 0x0000_FFFF_FFFF_FFFF;
 
-        if self.cmdline_ptr == 0 {
-            return None;
-        }
-
-        if self.cmdline_ptr > MAX_PHYS_ADDR {
+        if self.cmdline_ptr == 0 || self.cmdline_ptr > MAX_PHYS_ADDR {
             return None;
         }
 
@@ -148,6 +146,7 @@ impl Default for BootHandoffV1 {
             firmware: FirmwareHandoff::default(),
             cmdline_ptr: 0,
             policy: AttestPolicy::default(),
+            dma: DmaHandoff::default(),
         }
     }
 }

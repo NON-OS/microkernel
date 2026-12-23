@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub const HANDOFF_MAGIC: u32 = 0x4E_4F_4E_4F;
-pub const HANDOFF_VERSION: u16 = 2;
+pub const HANDOFF_VERSION: u16 = 3;
 
 pub mod flags {
     pub const WX: u64 = 1 << 0;
@@ -63,4 +63,6 @@ pub mod flags {
      * generator answered when the loader drew it. Without it the seed is
      * mixed in and never counted (crypto::util::rng::entropy::vouched). */
     pub const RNG_FIRMWARE: u64 = 1 << 18;
+    /* `BootHandoffV1::dma` holds the DMA state at the jump (dma.rs). */
+    pub const DMA_HANDOFF: u64 = 1 << 19;
 }

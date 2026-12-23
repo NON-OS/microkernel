@@ -18,13 +18,14 @@ mod boot_media;
 mod constants;
 mod crypto;
 mod disk_mirror;
+mod dma;
 mod evidence;
+mod floor_approval;
 mod framebuffer;
 mod handoff;
 mod install;
 mod layout;
 mod memory;
-mod floor_approval;
 mod rollback;
 mod security;
 mod system;
@@ -36,12 +37,16 @@ pub use disk_mirror::{
     DiskMirror, MirrorExtent, DISK_MIRROR_LEN, DISK_MIRROR_MAGIC, MIRROR_EXTENTS,
     MODULE_KIND_DISK_MIRROR,
 };
+pub use dma::{
+    DmaHandoff, DmaMaster, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_PREBOOT_NONE, DMA_PREBOOT_ON,
+    DMA_PREBOOT_UNREADABLE, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED, MAX_DMA_MASTERS,
+};
 pub use evidence::{MODULE_KIND_BOOT_ROOT_RECORD, MODULE_KIND_BOOT_TRAILER, MODULE_KIND_TCG_LOG};
+pub use floor_approval::MODULE_KIND_FLOOR_APPROVAL;
 pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
 pub use install::InstallHandoff;
 pub use memory::MemoryMap;
-pub use floor_approval::MODULE_KIND_FLOOR_APPROVAL;
 pub use rollback::{rollback_module, RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
 pub use system::{
