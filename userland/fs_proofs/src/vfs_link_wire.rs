@@ -21,6 +21,8 @@
 
 pub(crate) use crate::vfs_path as path;
 pub(crate) use crate::vfs_util as util;
+// The siblings caller_root.rs names, as fs_gate holds them.
+use crate::server::{reach, rooted};
 mod fs_gate {
     pub(crate) use crate::server::paths::named;
 }
@@ -31,6 +33,8 @@ mod handlers {
 mod admit;
 #[path = "vfs_link_admit_tests.rs"]
 mod admit_tests;
+#[path = "../../capsule_vfs/src/server/fs_gate/caller_root.rs"]
+mod caller_root;
 #[path = "vfs_link_follow_tests.rs"]
 mod follow_tests;
 #[path = "vfs_link_led_tests.rs"]
@@ -47,5 +51,7 @@ mod links;
 mod maker_tests;
 #[path = "vfs_link_order_tests.rs"]
 mod order_tests;
+#[path = "vfs_rooted_link_shut_tests.rs"]
+mod rooted_link_shut_tests;
 #[path = "vfs_link_wire_tests.rs"]
 mod tests;

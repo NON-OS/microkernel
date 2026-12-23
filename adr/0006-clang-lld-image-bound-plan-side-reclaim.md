@@ -24,7 +24,7 @@ asks for the pid
 names (the sender, or for sender 0 the pid it names; pid 0 has no root),
 as [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "tool_served")
 does, answered by the kernel through
-[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L66 "caller_root").
+[`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L58 "caller_root").
 A thread asks with the root of its process, which it copies
 ([`pcb_hold.rs:82`](../src/process/core/pcb_hold.rs#L82 "file_root")).
 It removes only when all four hold:

@@ -20,7 +20,7 @@ the process holds IPC, ask `MkFileRoot` of the own pid
 IPC by [`abi/syscalls.toml:828`](../abi/syscalls.toml#L828 "desc.MFRT")), and
 take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
-([`root_ask.rs:77`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L77 "mk_file_root")).
+([`kernel_root.rs:44`](../userland/capsule_vfs/src/server/fs_gate/kernel_root.rs#L44 "mk_file_root")).
 Built in C as
 [`crt1.c:99`](../userland/nonos_musl/overlay/crt/crt1.c#L99 "start_root") and
 [`start_root.h:16`](../userland/nonos_musl/overlay/crt/start_root.h#L16 "start_root"),
