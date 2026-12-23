@@ -77,6 +77,8 @@ mod loopback_dgram_tests;
 #[cfg(test)]
 mod loopback_held_tests;
 #[cfg(test)]
+mod loopback_listen_tests;
+#[cfg(test)]
 mod loopback_rate;
 #[cfg(test)]
 mod loopback_rules_tests;
