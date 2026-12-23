@@ -34,7 +34,6 @@ use super::result::BootAttestationResult;
 pub fn attest_kernel(
     st: &mut SystemTable<Boot>,
     crypto: &CryptoVerifyResult,
-    gop: bool,
     tpm: bool,
 ) -> BootAttestationResult {
     use crate::boot::uefi::TOTAL_BOOT_STAGES;
@@ -54,9 +53,7 @@ pub fn attest_kernel(
     /* Every mode, development included: a kernel that is not enrolled does not boot. */
     log_error("attest", "kernel self-attestation missing or invalid");
     update_stage(STAGE_ZK_VERIFY, StageStatus::Failed);
-    if gop {
-        show_error_screen(b"kernel attestation required");
-    }
+    show_error_screen(b"kernel attestation required");
     fatal_reset(st, "kernel self-attestation missing")
 }
 

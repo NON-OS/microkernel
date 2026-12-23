@@ -30,8 +30,8 @@ pub fn handle_no_signature(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: 
         update_stage(STAGE_ED25519_VERIFY, StageStatus::Failed);
         if gop {
             crate::display::log_error(b"Kernel UNSIGNED");
-            show_error_screen(b"Kernel not signed");
         }
+        show_error_screen(b"Kernel not signed");
         fatal_reset(st, "kernel not signed");
     } else {
         if gop {
@@ -51,8 +51,8 @@ pub fn handle_invalid_signature(st: &mut SystemTable<Boot>, mode: SecurityMode, 
         update_stage(STAGE_ED25519_VERIFY, StageStatus::Failed);
         if gop {
             crate::display::log_error(b"Ed25519 INVALID");
-            show_error_screen(b"Signature invalid");
         }
+        show_error_screen(b"Signature invalid");
         fatal_reset(st, "kernel signature invalid");
     } else {
         if gop {
@@ -76,7 +76,7 @@ pub fn handle_failed_attestation(st: &mut SystemTable<Boot>, gop: bool) {
     update_stage(STAGE_ZK_VERIFY, StageStatus::Failed);
     if gop {
         crate::display::log_error(b"STARK attestation INVALID");
-        show_error_screen(b"Kernel self-attestation invalid");
     }
+    show_error_screen(b"Kernel self-attestation invalid");
     fatal_reset(st, "kernel self-attestation invalid");
 }

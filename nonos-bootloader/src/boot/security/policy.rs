@@ -35,9 +35,7 @@ pub fn enforce_policy(
     if !enforcement.allow_boot {
         log_error("security", enforcement.reason);
         update_stage(STAGE_SECURITY, StageStatus::Failed);
-        if gop {
-            show_error_screen(b"Security policy enforcement failed");
-        }
+        show_error_screen(b"Security policy enforcement failed");
         fatal_reset(st, enforcement.reason);
     }
     if gop {

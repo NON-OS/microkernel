@@ -34,7 +34,7 @@ pub fn run_security_checks(st: &mut SystemTable<Boot>, gop: bool) -> SecurityCon
     update_stage(STAGE_SECURITY, StageStatus::Running);
     draw_boot_progress(2, TOTAL_BOOT_STAGES);
     init_security_primitives(st.boot_services());
-    let hw_caps = verify_hardware_requirements(st, gop);
+    let hw_caps = verify_hardware_requirements(st);
     verify_platform(&hw_caps, gop);
     let mut security = init_subsystems(st, gop);
     security.umip_available = cfg!(target_arch = "x86_64").then_some(hw_caps.cpu.umip);

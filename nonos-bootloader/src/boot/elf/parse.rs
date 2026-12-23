@@ -49,7 +49,7 @@ pub fn run_elf_parse(
         Err(e) => {
             log_error("loader", &format!("ELF parsing failed: {}", e));
             update_stage(STAGE_ELF_PARSE, StageStatus::Failed);
-            display_load_failure(elf, crypto, data, gop, &e);
+            display_load_failure(elf, crypto, data, &e);
             fatal_reset(st, "kernel ELF parsing failed");
         }
     }

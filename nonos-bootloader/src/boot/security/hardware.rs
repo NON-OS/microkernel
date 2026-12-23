@@ -24,7 +24,7 @@ use crate::security::{
 
 use super::super::util::fatal_reset;
 
-pub fn verify_hardware_requirements(st: &mut SystemTable<Boot>, gop: bool) -> HardwareCapabilities {
+pub fn verify_hardware_requirements(st: &mut SystemTable<Boot>) -> HardwareCapabilities {
     let hw_caps = detect_hardware_capabilities();
     let hw_reqs = check_minimum_requirements(&hw_caps);
     if !hw_reqs.passed {
@@ -35,9 +35,7 @@ pub fn verify_hardware_requirements(st: &mut SystemTable<Boot>, gop: bool) -> Ha
         };
         log_error("security", "Hardware requirements not met");
         update_stage(STAGE_SECURITY, StageStatus::Failed);
-        if gop {
-            show_error_screen(why);
-        }
+        show_error_screen(why);
         fatal_reset(st, "Hardware requirements not met");
     }
     hw_caps

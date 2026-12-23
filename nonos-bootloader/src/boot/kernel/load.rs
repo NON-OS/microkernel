@@ -45,8 +45,8 @@ pub fn run_kernel_load(st: &mut SystemTable<Boot>, gop: bool) -> Vec<u8> {
             update_stage(STAGE_KERNEL_LOAD, StageStatus::Failed);
             if gop {
                 panel_error(b"FATAL: kernel.bin not found");
-                show_error_screen(b"Kernel not found");
             }
+            show_error_screen(b"Kernel not found");
             fatal_reset(st, "kernel not found");
         }
     }
