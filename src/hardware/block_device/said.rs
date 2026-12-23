@@ -15,16 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Saying what each disk showed while the block layer chose, once per
-//! change.
+//! change, and at most said_rule.rs LINES lines a boot.
 
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use super::backend::Backend;
+use super::said_rule::{next, spend, Spend};
 
 /// The last line a driver's own report said, by its hash. Each disk keeps
 /// its own in its row: a disk asked on every store read is said only when
 /// what it shows changes.
 static REPORT: AtomicU64 = AtomicU64::new(0);
+/// Disk lines said this boot.
+static SAID: AtomicU32 = AtomicU32::new(0);
 
 pub(super) fn say(b: Backend, line: &str) {
     once((b.disk.said)(b.key), line);
@@ -38,7 +41,13 @@ fn once(slot: &AtomicU64, text: &str) {
     let hash = text
         .bytes()
         .fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
-    if slot.swap(hash, Ordering::Relaxed) != hash {
-        crate::sys::serial::println(text.as_bytes());
+    if slot.swap(hash, Ordering::Relaxed) == hash {
+        return;
+    }
+    let (Ok(said) | Err(said)) = SAID.fetch_update(Ordering::Relaxed, Ordering::Relaxed, next);
+    match spend(said) {
+        Spend::Line => crate::sys::serial::println(text.as_bytes()),
+        Spend::Last => crate::sys::serial::println(b"[BLOCK] more disk lines this boot withheld"),
+        Spend::Quiet => {}
     }
 }
