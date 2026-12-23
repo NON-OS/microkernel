@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_policy_proto::{enum_table, kind_of, Field, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8};
+use nonos_policy_proto::{
+    enum_table, kind_of, Field, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8,
+};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::{Rect, Slider, Switch};
 

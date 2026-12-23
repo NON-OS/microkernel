@@ -33,8 +33,7 @@ pub fn probe_nym_cover() -> NymCover {
     }
     let req = request();
     let mut resp = [0u8; HDR_LEN + STATUS_LEN];
-    let got =
-        ipc_call(port as u64, &req, &mut resp[..], CALL_TIMEOUT_MS);
+    let got = ipc_call(port as u64, &req, &mut resp[..], CALL_TIMEOUT_MS);
     if got <= 0 {
         return NymCover::NoService;
     }

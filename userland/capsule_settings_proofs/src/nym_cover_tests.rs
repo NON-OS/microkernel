@@ -44,7 +44,10 @@ fn the_request_is_a_bare_timing_status_header() {
 
 #[test]
 fn an_answer_reads_as_its_profile_and_ceilings() {
-    assert_eq!(read(&answer(0, 7, 23, 0, 20)), NymCover::Rates { profile: 0, out_kib: 7, in_kib: 23 });
+    assert_eq!(
+        read(&answer(0, 7, 23, 0, 20)),
+        NymCover::Rates { profile: 0, out_kib: 7, in_kib: 23 }
+    );
     assert_eq!(said(read(&answer(0, 7, 23, 0, 20))).0, "Low rate, about ");
     assert_eq!(said(read(&answer(1, 78, 234, 0, 20))).0, "Nym rate, about ");
 }

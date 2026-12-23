@@ -42,7 +42,9 @@ fn every_stop_is_found_by_its_own_words_at_its_own_place() {
         for index in 0..field_count(section) {
             stops += 1;
             let label = said.get(&(section.index(), index));
-            let label = label.unwrap_or_else(|| panic!("section {} stop {index} found by nothing", section.index()));
+            let label = label.unwrap_or_else(|| {
+                panic!("section {} stop {index} found by nothing", section.index())
+            });
             let whole = core::str::from_utf8(label).expect("a label is text");
             assert!(
                 results(whole).iter().any(|(at, _)| *at == (section.index(), index)),

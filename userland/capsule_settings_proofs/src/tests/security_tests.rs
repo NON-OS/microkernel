@@ -22,8 +22,8 @@
 use crate::settings::machine_key::{classify, said, MachineKey, NO_TPM, WRONG_STATE};
 use crate::settings::schema::blocks_for;
 use crate::settings::schema::rows::{Action, Live, Row, Tone};
-use nonos_policy_proto::Field;
 use crate::settings::section::Section;
+use nonos_policy_proto::Field;
 
 #[test]
 fn each_kernel_answer_is_its_own_state() {
@@ -38,7 +38,13 @@ fn each_kernel_answer_is_its_own_state() {
 #[test]
 fn only_a_key_given_reads_as_good() {
     assert!(said(MachineKey::Ready).1 == Tone::Ok);
-    for k in [MachineKey::NoTpm, MachineKey::BootChanged, MachineKey::TimedOut, MachineKey::Refused, MachineKey::Failed] {
+    for k in [
+        MachineKey::NoTpm,
+        MachineKey::BootChanged,
+        MachineKey::TimedOut,
+        MachineKey::Refused,
+        MachineKey::Failed,
+    ] {
         let (words, tone) = said(k);
         assert!(tone == Tone::Warn, "{words}");
         assert!(!words.is_empty());
