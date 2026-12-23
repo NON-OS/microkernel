@@ -30,7 +30,7 @@ pub fn measure_aa(text: &str, px: f32) -> u32 {
 /// Rendered width of `text` at `px` in the bold face.
 pub fn measure_aa_bold(text: &str, px: f32) -> u32 {
     match ttf::builtin_face(false, true) {
-        Some(face) => ttf::measure_with(face, text, super::ui_font::scaled(px)).max(0) as u32,
+        Some(face) => ttf::measure_with(face, text, super::ui_font::bold_px(px)).max(0) as u32,
         None => measure_aa(text, px),
     }
 }
