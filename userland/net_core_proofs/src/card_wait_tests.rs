@@ -44,3 +44,41 @@ fn a_driver_that_came_up_then_went_starts_the_wait_again() {
     assert!(!w.observe(6_000 + NO_CARD_SAY_MS - 1, false));
     assert!(w.observe(6_000 + NO_CARD_SAY_MS, false));
 }
+
+/*
+ * With no card NØNOS can start, the lease status said "not bound", the same
+ * as a cable waiting for DHCP, and every screen told a person to wait for an
+ * address that could never come. It now says no card, as a state every
+ * reader of "bound" takes as not bound, and goes back once a driver runs.
+ */
+#[test]
+fn the_lease_status_says_no_card_after_the_wait_and_not_once_a_driver_runs() {
+    use crate::card_wait::{lease_state, STATE_BOUND, STATE_NO_CARD, STATE_UNBOUND};
+    let mut w = CardWait::new();
+    w.observe(500, false);
+    assert!(!w.no_card(500 + NO_CARD_SAY_MS - 1));
+    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS - 1)), STATE_UNBOUND);
+    assert!(w.no_card(500 + NO_CARD_SAY_MS));
+    assert_eq!(lease_state(false, w.no_card(500 + NO_CARD_SAY_MS)), STATE_NO_CARD);
+    w.observe(500 + 2 * NO_CARD_SAY_MS, true);
+    assert!(!w.no_card(500 + 3 * NO_CARD_SAY_MS), "a driver runs");
+    assert_eq!(lease_state(true, true), STATE_BOUND);
+}
+
+// No card is read as not bound by every reader that takes `>= 3` as bound.
+const _: () = assert!(crate::card_wait::STATE_NO_CARD < crate::card_wait::STATE_BOUND);
+
+const DHCP_STATUS: &str = include_str!("../../capsule_net_core/src/server/handlers/dhcp_status.rs");
+const STORE: &str = include_str!("../../capsule_net_core/src/state/store.rs");
+
+/*
+ * Nothing leaves and DHCP never asks with no card: its socket is made only
+ * where a started card's interface and device are stored, and the status
+ * reads the state from the wait above.
+ */
+#[test]
+fn dhcp_is_made_only_with_a_started_card_and_the_status_reads_the_wait() {
+    assert!(STORE.contains("pub fn store((iface, device): (Interface, NicDevice))"));
+    assert_eq!(STORE.matches("dhcp::create(").count(), 1);
+    assert!(DHCP_STATUS.contains("lease_state(false, crate::setup::no_card("));
+}

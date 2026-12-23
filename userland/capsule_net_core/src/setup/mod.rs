@@ -19,12 +19,12 @@
 
 mod bound;
 mod candidates;
-mod card_wait;
+pub mod card_wait;
 mod discover;
 mod log;
 mod no_card;
 mod reevaluate;
 
 pub use bound::bound_port;
-pub use no_card::check as no_card_check;
+pub use no_card::{check as no_card_check, no_card};
 pub use reevaluate::reevaluate;

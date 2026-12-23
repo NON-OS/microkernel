@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.dhcp.client OP_LEASE_STATUS: a 22-byte body of state (3 bound, 1 not),
+//! net.dhcp.client OP_LEASE_STATUS: a 22-byte body of state (3 bound, 1 not,
+//! 0 no network card NØNOS can start),
 //! address, prefix, gateway, DNS, lease seconds and the bound NIC port.
 
 use crate::protocol::errno::{E_BAD_OP, E_OK};
 use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
+use crate::setup::card_wait::lease_state;
 use crate::state;
 
 pub fn dispatch(sender_pid: u32, req: &Request, tx: &mut [u8]) {
@@ -36,7 +38,7 @@ pub fn encode_body(body: &mut [u8; 22]) {
     let lease = state::lease();
     match lease {
         Some(l) if l.bound => {
-            body[0] = 3;
+            body[0] = lease_state(true, false);
             body[1..5].copy_from_slice(&l.ip);
             body[5] = l.prefix;
             body[6..10].copy_from_slice(&l.gw);
@@ -44,7 +46,7 @@ pub fn encode_body(body: &mut [u8; 22]) {
             body[14..18].copy_from_slice(&l.secs.to_le_bytes());
         }
         _ => {
-            body[0] = 1;
+            body[0] = lease_state(false, crate::setup::no_card(nonos_libc::mk_uptime_ms()));
         }
     }
     // The bound interface port trails the lease so a panel can tell which NIC the

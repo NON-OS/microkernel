@@ -32,6 +32,11 @@ fn any_driver() -> bool {
     (0..count()).any(|i| service_lookup_into(candidate(i).as_ref(), None, None) == 0)
 }
 
+/// Whether there is no card NØNOS can start, as the last check found it.
+pub fn no_card(now_ms: i64) -> bool {
+    WAIT.lock().no_card(now_ms)
+}
+
 pub fn check(now_ms: i64) {
     if WAIT.lock().observe(now_ms, any_driver()) {
         debug_line(LINE);

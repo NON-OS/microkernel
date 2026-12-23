@@ -22,6 +22,22 @@
 
 pub const NO_CARD_SAY_MS: i64 = 60_000;
 
+/// The lease-status state byte: no card NØNOS can start, none bound yet,
+/// bound. A reader that takes `>= STATE_BOUND` as bound reads no card as
+/// not bound.
+pub const STATE_NO_CARD: u8 = 0;
+pub const STATE_UNBOUND: u8 = 1;
+pub const STATE_BOUND: u8 = 3;
+
+/// The state a lease status reports.
+pub fn lease_state(bound: bool, no_card: bool) -> u8 {
+    match (bound, no_card) {
+        (true, _) => STATE_BOUND,
+        (false, true) => STATE_NO_CARD,
+        (false, false) => STATE_UNBOUND,
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct CardWait {
     since_ms: Option<i64>,
@@ -31,6 +47,12 @@ pub struct CardWait {
 impl CardWait {
     pub const fn new() -> Self {
         Self { since_ms: None, said: false }
+    }
+
+    /// Whether no driver has run for NO_CARD_SAY_MS up to the last look, so
+    /// there is no card NØNOS can start; false again once one runs.
+    pub fn no_card(&self, now_ms: i64) -> bool {
+        self.since_ms.is_some_and(|since| now_ms - since >= NO_CARD_SAY_MS)
     }
 
     /// Whether to say it now: `driver` is whether any NIC driver is running.
