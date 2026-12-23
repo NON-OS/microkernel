@@ -20,10 +20,12 @@ use alloc::format;
 
 use crate::loader::core::constants::elf_flags;
 use crate::loader::core::types::ValidationResult;
+use crate::loader::errors::{LoaderError, LoaderResult};
 use crate::loader::image::{KernelSegmentLayout, MAX_KERNEL_SEGMENTS};
-use crate::log::logger::{log_info, log_warn};
+use crate::log::logger::{log_error, log_info};
 
 use super::copy_payload::copy_payload;
+use super::segment_fit::lies_aligned;
 use super::zero_tail::zero_tail;
 
 // Walk every PT_LOAD recorded by the validator and stage it into
@@ -34,23 +36,26 @@ use super::zero_tail::zero_tail;
 //   3. zeros the BSS tail (`p_memsz - p_filesz`);
 //   4. records (phys, virt, size, flags) into the layout array
 //      for the paging stage to consume.
+// Every segment is held to its alignment before the first is copied.
 pub fn load_segments(
     payload: &[u8],
     v: &ValidationResult,
     phys_base: u64,
     virt_min: u64,
-) -> ([KernelSegmentLayout; MAX_KERNEL_SEGMENTS], usize) {
+) -> LoaderResult<([KernelSegmentLayout; MAX_KERNEL_SEGMENTS], usize)> {
     let mut out = [KernelSegmentLayout::default(); MAX_KERNEL_SEGMENTS];
-    let mut count: usize = 0;
+    for seg in &v.loads[..v.load_count] {
+        let dst_phys = phys_base + (seg.target - virt_min);
+        if !lies_aligned(dst_phys, seg.target, seg.p_align as u64) {
+            log_error("loader", &format!("Segment misaligned at phys 0x{:x}", dst_phys));
+            return Err(LoaderError::InvalidSegmentAlignment);
+        }
+    }
 
     for i in 0..v.load_count {
         let seg = &v.loads[i];
         let virt = seg.target;
         let dst_phys = phys_base + (virt - virt_min);
-
-        if seg.p_align > 1 && (dst_phys as usize & (seg.p_align - 1)) != 0 {
-            log_warn("loader", &format!("Segment misaligned at phys 0x{:x}", dst_phys));
-        }
 
         let rwx = format!(
             "{}{}{}",
@@ -92,21 +97,14 @@ pub fn load_segments(
             );
         }
 
-        if count < MAX_KERNEL_SEGMENTS {
-            out[count] = KernelSegmentLayout {
-                phys: dst_phys,
-                virt,
-                size: seg.p_memsz as u64,
-                flags: seg.p_flags,
-            };
-            count += 1;
-        } else {
-            log_warn(
-                "loader",
-                "PT_LOAD count exceeds MAX_KERNEL_SEGMENTS; trailing segment dropped",
-            );
-        }
+        // The validator holds load_count to the size of this table.
+        out[i] = KernelSegmentLayout {
+            phys: dst_phys,
+            virt,
+            size: seg.p_memsz as u64,
+            flags: seg.p_flags,
+        };
     }
 
-    (out, count)
+    Ok((out, v.load_count))
 }

@@ -324,6 +324,33 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "segment-any-place",
+  "file": "nonos-bootloader/src/loader/core/exec/segment_fit.rs",
+  "old": " && (phys ^ virt) & (a - 1) == 0",
+  "new": "",
+  "test": "segment_fit",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "segment-start-of-a-unit-alone",
+  "file": "nonos-bootloader/src/loader/core/exec/segment_fit.rs",
+  "old": "(phys ^ virt) & (a - 1)",
+  "new": "phys & (a - 1)",
+  "test": "segment_fit",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "segment-odd-alignment",
+  "file": "nonos-bootloader/src/loader/core/exec/segment_fit.rs",
+  "old": "a.is_power_of_two() && ",
+  "new": "",
+  "test": "segment_fit",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",

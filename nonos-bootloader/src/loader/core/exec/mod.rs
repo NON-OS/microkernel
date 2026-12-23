@@ -25,6 +25,7 @@ pub mod image_rules;
 mod load_exec_kernel;
 mod load_segments;
 mod placement;
+mod segment_fit;
 mod zero_tail;
 
 pub use load_exec_kernel::load_exec_kernel;

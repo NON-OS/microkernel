@@ -23,6 +23,7 @@ mod load;
 mod segment_check;
 mod types;
 
+pub use constants::MAX_LOADS;
 pub use elf_validate::validate_elf;
 pub use load::load_kernel;
 pub use types::{ValidatedSegment, ValidationResult};
