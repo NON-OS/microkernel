@@ -14,7 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The refusal half of the display, as far as it needs no firmware.
+//! The checks and the refusal of the loader.
 
+#[path = "../../../nonos-bootloader/src/display/boot/ledger/mod.rs"]
+pub mod ledger;
+#[path = "../../../nonos-bootloader/src/display/boot/quiet.rs"]
+pub mod quiet;
 #[path = "display_refusal.rs"]
 pub mod refusal;
+#[path = "stage.rs"]
+pub mod stage;

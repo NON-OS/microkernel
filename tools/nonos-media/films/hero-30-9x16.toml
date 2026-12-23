@@ -23,7 +23,7 @@ fade = 20
 
 [[shot]]
 still = "userland/boot_screen_proofs/tests/goldens/ledger_6_verified_3840x2160.png"
-sha256 = "bdb47f83018a16dd1c20c9a5323d02df87850c17e5f3ef402cc580f0281857e1"
+sha256 = "07bdbfdd3c56a14c498321f2169473b130dde11841b4e701098bc02ca0f9ee71"
 frames = 300
 crop = [1312, 0, 1215, 2160]
 caption = "media.hero.boot"

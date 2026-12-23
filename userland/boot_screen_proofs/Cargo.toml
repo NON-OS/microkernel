@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # The loader screens drawn on the host through the loader paint code: the boot
-# menu and the refusal card, at every display mode a machine may latch.
+# menu, the checks and a refusal, at every display mode a machine may latch.
 [package]
 name = "boot_screen_proofs"
 version = "0.1.0"
@@ -27,8 +27,6 @@ license = "AGPL-3.0-or-later"
 path = "src/lib.rs"
 
 [dependencies]
-# The tokens the loader palette re-exports.
-nonos-brand-spec = { path = "../../nonos-brand-spec" }
 # The lock the live ledger keeps its state under, as in the loader.
 spin = "0.9.9"
 

@@ -15,9 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The refusal for every reason the advice tables name, and for one they do
-//! not: each says what happened and what to do.
+//! not, at every mode: each draws its own words, and each says what to do.
+//! That the words stay on the display and apart is held in
+//! nonos-bootloader/boot_proofs.
 
-use boot_screen_proofs::display::boot::refusal::{advice, KERNEL, PLATFORM, POLICY};
+use boot_screen_proofs::display::boot::refusal::{advice, paint, KERNEL, PLATFORM, POLICY};
+use boot_screen_proofs::screen::shoot;
+
+use crate::menu::changed;
+use crate::modes::{MODES, PAD};
+use crate::png::save;
 
 fn reasons() -> Vec<&'static [u8]> {
     let mut all: Vec<&[u8]> =
@@ -30,6 +37,21 @@ fn name_of(reason: &[u8]) -> String {
     let s: String =
         reason.iter().map(|&b| if b.is_ascii_alphanumeric() { b as char } else { '_' }).collect();
     s.to_ascii_lowercase()
+}
+
+#[test]
+fn every_refusal_draws_its_own_words_at_every_mode() {
+    for (w, h) in MODES {
+        let mut last = None;
+        for reason in reasons() {
+            let shot = shoot(w, h, PAD, || paint(reason));
+            save(&format!("refusal_{}", name_of(reason)), &shot);
+            if let Some(l) = &last {
+                assert!(changed(l, &shot) > 0, "{w}x{h}: {} draws nothing new", name_of(reason));
+            }
+            last = Some(shot);
+        }
+    }
 }
 
 #[test]

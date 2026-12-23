@@ -26,15 +26,14 @@ HERE = Path(__file__).resolve().parent
 LICENCE = "CC-BY-4.0"
 TITLE = "NØNOS 0.9.4"
 DESK = "@shot:desktop"
-# The boot ledger instrument (the official mark filling with the checks,
-# the ledger, VERIFIED and the time), held as a still of its screen golden
-# until the loader draws it; (path from the repository root, sha256), or
+# The loader once every check has passed (the official mark filled, the lines
+# of the checks), held as a still of its screen golden; (path from the repository root, sha256), or
 # None while the golden is not in the tree.
 LEDGER = {
     "1080p60": ("userland/boot_screen_proofs/tests/goldens/ledger_6_verified_1920x1080.png",
-                "b5bb11d355aa73db5014fb5b10bad4ab7efb8123595719932e88da7388a10d91"),
+                "92b168c1ff4d0ecff3682ae0a7454f5e7515e3c921962bc81c322da7b17eeaeb"),
     "2160p60": ("userland/boot_screen_proofs/tests/goldens/ledger_6_verified_3840x2160.png",
-                "bdb47f83018a16dd1c20c9a5323d02df87850c17e5f3ef402cc580f0281857e1"),
+                "07bdbfdd3c56a14c498321f2169473b130dde11841b4e701098bc02ca0f9ee71"),
 }
 # Why a shielded payment cannot be filmed yet (PRIVATE): the shield service
 # is not on the depth-26 pool, the Local dev chain has no pool or recipient
