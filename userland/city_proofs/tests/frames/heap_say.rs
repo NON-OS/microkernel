@@ -16,7 +16,7 @@
 
 //! The City's heap line (capsule_city/src/city/heap_say.rs): said once each
 //! five minutes, growth counted from the first line of minute 30 or more,
-//! and growth counted below zero when the heap gives back.
+//! and the line city-hour reads at minute 60 matches that row's bound.
 
 use crate::city::heap_say::HeapSay;
 
@@ -61,4 +61,36 @@ fn a_minute_missed_is_said_at_the_next_frame() {
     assert_eq!(at(&mut say, 33).unwrap(), "[CITY-HEAP] minute 33 used_kb=64 grew_kb=0\n");
     assert!(at(&mut say, 34).is_none());
     assert!(at(&mut say, 35).unwrap().starts_with("[CITY-HEAP] minute 35 "));
+}
+
+/// The city-hour row's pass for the growth at minute 60, as rows.toml has it.
+#[test]
+fn the_row_bound() {
+    let rows = include_str!("../../../../tools/nonos_test_image/rows.toml");
+    let pass = rows
+        .split("\"regex:")
+        .map(|r| r.split('"').next().unwrap())
+        .find(|r| r.contains("CITY-HEAP"))
+        .expect("city-hour reads [CITY-HEAP]")
+        .replace("\\\\", "\\");
+    // Under 100 KiB grown passes, 100 or more does not; giving back passes.
+    let ok = |g: i64| matches(&pass, &format!("[CITY-HEAP] minute 60 used_kb=900 grew_kb={g}\n"));
+    for g in [0, 4, 99, -3, -2000] {
+        assert!(ok(g), "{g} KiB grown should pass {pass}");
+    }
+    for g in [100, 512, 4096] {
+        assert!(!ok(g), "{g} KiB grown should not pass {pass}");
+    }
+}
+
+/// The one regex the row uses, read without a regex crate:
+/// `\[CITY-HEAP\] minute 60 used_kb=[0-9]+ grew_kb=(-[0-9]+|[0-9]{1,2})\s`.
+fn matches(pass: &str, line: &str) -> bool {
+    assert_eq!(pass, r"\[CITY-HEAP\] minute 60 used_kb=[0-9]+ grew_kb=(-[0-9]+|[0-9]{1,2})\s");
+    let Some(rest) = line.strip_prefix("[CITY-HEAP] minute 60 used_kb=") else { return false };
+    let Some((used, grew)) = rest.split_once(" grew_kb=") else { return false };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let Some(grew) = grew.strip_suffix('\n') else { return false };
+    digits(used)
+        && (grew.strip_prefix('-').is_some_and(digits) || (digits(grew) && grew.len() <= 2))
 }
