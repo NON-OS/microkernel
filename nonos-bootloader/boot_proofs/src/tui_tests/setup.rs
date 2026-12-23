@@ -153,6 +153,24 @@ fn a_source_with_nothing_does_nothing() {
     }
 }
 
+/// The value and the reason of the longest row stay apart and whole.
+#[test]
+fn a_long_value_and_its_reason_never_run_together() {
+    const VALUES: &[&[u8]] = &[b"Ed25519, ML-DSA-65", b"The TPM refused what was saved here"];
+    let why: &[u8] = b"Needs Secure Boot, a TPM and an IOMMU";
+    for v in 0..VALUES.len() {
+        let mut src = stub();
+        src.rows[0][1] = (b"Hardware random numbers", v, VALUES, Some(why));
+        let mut out = Lines(Vec::new());
+        text::setup(&mut out, &src, &Cursor::default());
+        let all = out.0.join("\n");
+        let locked = format!("locked: {}", String::from_utf8_lossy(why));
+        assert!(all.contains(&locked), "{all}");
+        assert!(!all.contains(&format!("{}locked", String::from_utf8_lossy(VALUES[v]))), "{all}");
+        assert!(out.0.iter().all(|l| l.chars().count() <= text::WIDTH), "{all}");
+    }
+}
+
 #[test]
 fn setup_on_the_serial_console() {
     let mut src = stub();
