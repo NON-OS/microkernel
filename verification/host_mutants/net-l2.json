@@ -1,0 +1,210 @@
+[
+ {
+  "name": "net-l2-eth-short",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "    pub fn parse(bytes: &[u8]) -> Option<Self> {\n        if bytes.len() < HDR_LEN {",
+  "new": "    pub fn parse(bytes: &[u8]) -> Option<Self> {\n        if bytes.len() < HDR_LEN - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-eth-type-order",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "u16::from_be_bytes([bytes[12], bytes[13]])",
+  "new": "u16::from_le_bytes([bytes[12], bytes[13]])",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-eth-swap",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "        dst.copy_from_slice(&bytes[0..6]);\n        src.copy_from_slice(&bytes[6..12]);",
+  "new": "        dst.copy_from_slice(&bytes[6..12]);\n        src.copy_from_slice(&bytes[0..6]);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-eth-write-short",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "        if out.len() < HDR_LEN {\n            return false;",
+  "new": "        if out.len() < HDR_LEN - 1 {\n            return false;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-eth-write-type",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "out[12..14].copy_from_slice(&self.ethertype.to_be_bytes());",
+  "new": "out[12..14].copy_from_slice(&self.ethertype.to_le_bytes());",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-eth-payload-short",
+  "file": "userland/capsule_net_l2/src/ethernet/frame.rs",
+  "old": "    if bytes.len() < HDR_LEN {\n        None",
+  "new": "    if bytes.len() < HDR_LEN - 1 {\n        None",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-short",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "if bytes.len() < PACKET_LEN {",
+  "new": "if bytes.len() < PACKET_LEN - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-any-hw",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "        if u16::from_be_bytes([bytes[0], bytes[1]]) != HW_ETHERNET {\n            return None;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-any-proto",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "        if u16::from_be_bytes([bytes[2], bytes[3]]) != PROTO_IPV4 {\n            return None;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-any-hlen",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "bytes[4] != HLEN_MAC || bytes[5] != PLEN_IPV4",
+  "new": "bytes[5] != PLEN_IPV4",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-any-plen",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "bytes[4] != HLEN_MAC || bytes[5] != PLEN_IPV4",
+  "new": "bytes[4] != HLEN_MAC",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-oper",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "let oper = u16::from_be_bytes([bytes[6], bytes[7]]);",
+  "new": "let oper = u16::from_le_bytes([bytes[6], bytes[7]]);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-ips-swapped",
+  "file": "userland/capsule_net_l2/src/arp/packet/parse.rs",
+  "old": "        sender_ip.copy_from_slice(&bytes[14..18]);\n        target_mac.copy_from_slice(&bytes[18..24]);\n        target_ip.copy_from_slice(&bytes[24..28]);",
+  "new": "        sender_ip.copy_from_slice(&bytes[24..28]);\n        target_mac.copy_from_slice(&bytes[18..24]);\n        target_ip.copy_from_slice(&bytes[14..18]);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-write-short",
+  "file": "userland/capsule_net_l2/src/arp/packet/write.rs",
+  "old": "if out.len() < PACKET_LEN {",
+  "new": "if out.len() < PACKET_LEN - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-write-hlen",
+  "file": "userland/capsule_net_l2/src/arp/packet/write.rs",
+  "old": "out[4] = HLEN_MAC;",
+  "new": "out[4] = 0;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-write-oper",
+  "file": "userland/capsule_net_l2/src/arp/packet/write.rs",
+  "old": "out[6..8].copy_from_slice(&self.oper.to_be_bytes());",
+  "new": "out[6..8].copy_from_slice(&self.oper.to_le_bytes());",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-arp-write-target-mac",
+  "file": "userland/capsule_net_l2/src/arp/packet/write.rs",
+  "old": "out[18..24].copy_from_slice(&self.target_mac);",
+  "new": "out[18..24].copy_from_slice(&self.sender_mac);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-insert-dup",
+  "file": "userland/capsule_net_l2/src/arp/cache/insert.rs",
+  "old": "                e.mac = mac;\n                e.seq = seq;\n                return;",
+  "new": "                e.seq = seq;\n                return;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-insert-no-age",
+  "file": "userland/capsule_net_l2/src/arp/cache/insert.rs",
+  "old": "                e.mac = mac;\n                e.seq = seq;",
+  "new": "                e.mac = mac;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-insert-twice",
+  "file": "userland/capsule_net_l2/src/arp/cache/insert.rs",
+  "old": "            if e.ipv4 == ipv4 {",
+  "new": "            if false && e.ipv4 == ipv4 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-insert-no-evict",
+  "file": "userland/capsule_net_l2/src/arp/cache/insert.rs",
+  "old": "        self.evict_oldest();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-evict-first",
+  "file": "userland/capsule_net_l2/src/arp/cache/evict_oldest.rs",
+  "old": "                if e.seq < oldest_seq {\n                    oldest_seq = e.seq;",
+  "new": "                if oldest_idx.is_none() {\n                    oldest_seq = e.seq;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-lookup-first",
+  "file": "userland/capsule_net_l2/src/arp/cache/lookup.rs",
+  "old": ".find(|e| e.ipv4 == *ipv4)",
+  "new": ".next()",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-pending-dup",
+  "file": "userland/capsule_net_l2/src/arp/cache/pending.rs",
+  "old": "        if self.pending.contains(&Some(ipv4)) {\n            return;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-pending-head-stuck",
+  "file": "userland/capsule_net_l2/src/arp/cache/pending.rs",
+  "old": "self.pending_head = (self.pending_head + 1) % PENDING_CAP;",
+  "new": "self.pending_head = self.pending_head % PENDING_CAP;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-l2-pending-kept",
+  "file": "userland/capsule_net_l2/src/arp/cache/pending.rs",
+  "old": "            *slot = None;\n            return true;",
+  "new": "            return true;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ }
+]
