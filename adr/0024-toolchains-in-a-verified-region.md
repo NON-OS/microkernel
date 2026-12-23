@@ -16,6 +16,7 @@ kernel calls). Nothing here is built.
 | [copy](0024-toolchains-in-a-verified-region-copy.md) | how an installer writes the region (T6): by which process, what is checked, what fails closed |
 | [layout](0024-toolchains-in-a-verified-region-layout.md) | the tools partition of an installed disk (T6b): where it sits, the table, install, update and removal |
 | [install](0024-toolchains-in-a-verified-region-install.md) | both installers with the gate and the copy (T6c), and the disk checked under every write |
+| [update](0024-toolchains-in-a-verified-region-update.md) | the tools partition under an update (T6d): rewritten or its list cleared before the ESP |
 | [plan](0024-toolchains-in-a-verified-region-plan.md) | the units in order, the tests of each, what belongs to the owner |
 | [review](0024-toolchains-in-a-verified-region-review.md) | each finding of both reviews and where it is met |
 | [start](0024-toolchains-in-a-verified-region-start.md) | the amendment for T8, accepted with conditions, not built: the release route that starts a program from a bundle by name |

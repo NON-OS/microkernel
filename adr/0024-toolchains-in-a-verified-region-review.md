@@ -71,3 +71,16 @@ with the release, so anyone can check what a release kernel trusts; a
 build override is for development only, refused by a release.
 
 Each unit from T4 on is reviewed as a diff before it lands.
+
+## T6d, the update
+
+The design review accepted with conditions, met as the
+[update](0024-toolchains-in-a-verified-region-update.md) page records. The
+first diff review accepted with three conditions, all met: the fault
+sweeps fail when a target failure is taken for a stick failure and clears
+the list; the text of a stopped update says the list is not settled, and
+the page names a disk that refuses the clear; doc comments on private
+items became plain comments. Its advice is taken too: the clear is swept
+at every request and sent once more when it fails, and a fresh plan with
+an update reason is refused, both under test. The second diff review
+accepted, with two wording fixes to the tests and a doc comment, made.

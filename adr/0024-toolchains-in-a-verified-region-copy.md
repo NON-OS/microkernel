@@ -34,16 +34,19 @@ is refused (`userland/nonos_disk/src/tools/place.rs`).
 
 ## The order
 
-1. The list is zeroed and flushed before any bundle byte, so a region of
-   an earlier install names no bundle from then on.
+1. The first sector of the list, which holds the magic and the count, is
+   zeroed, flushed and read back before any bundle byte, so a region of an
+   earlier install or update names no bundle from then on.
 2. Each bundle: its body, its hashes, a flush, its read-back.
 3. The list, every sector but the first, a flush, then the first sector,
-   which holds the magic and the count, a flush, and its read-back.
+   a flush, and the read-back of the list, in one step.
 
-A copy stopped before 3 leaves a zero list, which the kernel refuses whole:
-nothing is served and the boot goes on. A failure once the first sector
-may be down zeroes it again. The first error ends the copy: a caller that
-steps on reaches nothing more. Bytes outside the records, the padding and
+A copy stopped before 3 leaves a zero first sector, which the kernel
+refuses whole: nothing is served and the boot goes on. A failure where the
+first sector may hold a list, its clear or its own write, zeroes it again.
+No step ends with a first sector down and not read back, so a copy left
+between steps holds no list it did not check. The first error ends the
+copy: a caller that steps on reaches nothing more. Bytes outside the records, the padding and
 the gaps, are not read back; the kernel reads none of them.
 
 ## What fails closed
@@ -66,7 +69,7 @@ the gaps, are not read back; the kernel reads none of them.
 | T6b | the installed layout ([layout](0024-toolchains-in-a-verified-region-layout.md)): `NONOS-TOOLS` between the data volume and the ESP, sized to the ceiling, in the table only when the stick lists a bundle | built, host tests |
 | T6c | the gate ([the kernel identity](#the-kernel-identity)): the running kernel is the kernel written to the ESP, the target on no backend of the kept disk | built, host tests |
 | T6c, installers | both installers asking the gate, the copy before the table ([install](0024-toolchains-in-a-verified-region-install.md)) | built, host tests; booted install not run |
-| T6d | the update: the list zeroed, the bundles, the list, then the ESP | not built |
+| T6d | the update ([update](0024-toolchains-in-a-verified-region-update.md)): the list rewritten or cleared before the ESP | built, host tests; booted update not run |
 
 ## The kernel identity
 
