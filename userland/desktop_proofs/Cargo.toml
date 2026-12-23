@@ -30,6 +30,10 @@ nonos_launch_proto = { path = "../launch_proto" }
 
 # The toolkit measures text with the TrueType fonts at every scale the
 # proofs sweep; build the dependencies optimised.
+[dev-dependencies]
+# The PNG goldens of tests/chrome_goldens.rs (setup_screen_proofs png.rs).
+nonos_inflate = { path = "../inflate" }
+
 [profile.dev.package."*"]
 opt-level = 3
 
