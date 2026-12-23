@@ -27,3 +27,23 @@ fn every_device_starts_blocked_or_in_its_reserved_memory_only() {
     assert_eq!(start_for(true, true), Start::Reserved, "graphics stolen memory, USB legacy");
     assert_eq!(start_for(true, false), Start::Blocked, "no domain left: blocked, not identity");
 }
+
+mod boot_pass {
+    use super::super::start::ranges_for;
+
+    const RMRR: [(u64, u64); 1] = [(0x7B00_0000, 0x7F00_0000)];
+    const OWNED: [(u64, u64); 2] = [(0x7B00_0000, 0x7F00_0000), (0x8000_0000, 0x8080_0000)];
+
+    #[test]
+    fn a_blocked_function_starts_with_nothing_even_with_rmrrs() {
+        assert!(ranges_for(true, &[], &RMRR).is_empty());
+        assert!(ranges_for(true, &OWNED, &RMRR).is_empty());
+    }
+
+    #[test]
+    fn the_owner_starts_with_the_pass_ranges_and_others_with_firmwares() {
+        assert_eq!(ranges_for(false, &OWNED, &RMRR), &OWNED);
+        assert_eq!(ranges_for(false, &[], &RMRR), &RMRR);
+        assert!(ranges_for(false, &[], &[]).is_empty());
+    }
+}

@@ -45,6 +45,8 @@ pub mod memory_rule;
 pub mod stolen_rule;
 
 #[cfg(test)]
+mod bringup_glue_tests;
+#[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
 mod kept_tests;
