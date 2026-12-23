@@ -199,12 +199,13 @@ pass = ["line:[TERM-OPEN] Calculator opened", "line:[WIN-CLOSE] Calculator close
 [[row]]
 id = "city-run"
 steps = "userland/city_proofs/boot/city-run.steps"
-pass = ["line:[APP] City: first frame at", "regex:\\[CITY-FT\\] .*paint_fps=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+pass = ["line:[APP] City: first frame at", "line:[CITY-HEAP] minute 5 used_kb=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 
 [[row]]
 id = "city-hour"
 steps = "userland/city_proofs/boot/city-hour.steps"
-pass = ["line:[APP] City: first frame at", "regex:\\[CITY-FT\\] .*heap_used_kb=", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+pass = ["line:[APP] City: first frame at", "regex:\\[CITY-HEAP\\] minute 60 used_kb=[0-9]+ grew_kb=(-[0-9]+|[0-9]{1,2})\\s", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+# Passes on under 100 KiB of heap grown from minute 30 to minute 60.
 # An hour of the City's saved state is left in /home/.city.
 alone = true
 
