@@ -61,16 +61,29 @@ impl Neon {
             }
             let sw = sw.min(w - x);
             let (ink, ground) = (0xFF00_0000 | t.ink, 0xFF00_0000 | t.ground);
+            // Scaled up, a glyph row covers several screen rows: a row whose
+            // bits are the row above's is that row copied, not worked out
+            // again a pixel at a time.
+            let mut above: Option<(u32, usize)> = None;
             for dy in 0..sh {
                 let y = oy + cy * k + dy;
                 if y >= h {
                     break;
                 }
                 let bits = glyph[dy * 16 / (ch * k)] as u32;
-                let Some(row) = px.get_mut(y * stride + x..y * stride + x + sw) else { break };
-                for (p, s) in row.iter_mut().zip(&shift) {
+                let at = y * stride + x;
+                if at + sw > px.len() {
+                    break;
+                }
+                if let Some((was, from)) = above.filter(|&(was, _)| was == bits) {
+                    px.copy_within(from..from + sw, at);
+                    above = Some((was, at));
+                    continue;
+                }
+                for (p, s) in px[at..at + sw].iter_mut().zip(&shift) {
                     *p = if bits >> s & 1 == 1 { ink } else { ground };
                 }
+                above = Some((bits, at));
             }
         }
     }

@@ -63,9 +63,12 @@ fn the_ink_is_the_brightest_pixel_s_hue_and_never_darker_than_the_ground() {
 /// where lit, ground elsewhere; nothing outside the screen is written.
 #[test]
 fn present_ascii_draws_each_cell_s_glyph_k_times_larger_and_clips() {
-    for (pw, ph, k, (w, h), off) in
-        [(8, 16, 2, (16, 32), (0, 0)), (12, 10, 2, (21, 17), (1, 1)), (4, 8, 4, (16, 32), (0, 0))]
-    {
+    for (pw, ph, k, (w, h), off) in [
+        (8, 16, 2, (16, 32), (0, 0)),
+        (12, 10, 2, (21, 17), (1, 1)),
+        (4, 8, 4, (16, 32), (0, 0)),
+        (12, 10, 4, (45, 37), (2, 3)),
+    ] {
         let mut n = Neon::new();
         n.g.w = pw;
         n.g.h = ph;
