@@ -27,7 +27,6 @@ use super::span::signed_range;
 use super::{flags, protocols, router, weights};
 
 /// Parse a microdescriptor flavour consensus.
-///
 pub fn parse(body: &[u8]) -> Option<Consensus> {
     let signed = signed_range(body)?;
     let mut out = Consensus::empty(signed);

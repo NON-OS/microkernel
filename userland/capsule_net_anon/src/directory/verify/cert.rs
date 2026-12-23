@@ -45,7 +45,6 @@ pub struct AuthorityCert {
 }
 
 /// Parse one certificate out of `body`.
-///
 pub fn parse(body: &[u8]) -> Option<AuthorityCert> {
     let mut identity = None;
     let mut signing = None;

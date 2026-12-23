@@ -26,7 +26,6 @@ pub struct Line<'a> {
 }
 
 /// Iterate the lines of a document.
-///
 pub fn lines(body: &[u8]) -> impl Iterator<Item = Line<'_>> {
     let mut at = 0usize;
     core::iter::from_fn(move || {

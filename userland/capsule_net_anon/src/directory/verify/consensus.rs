@@ -40,7 +40,6 @@ pub enum QuorumError {
 }
 
 /// Verify the consensus and report how many authorities signed it.
-///
 pub fn quorum(
     doc: &Consensus,
     body: &[u8],

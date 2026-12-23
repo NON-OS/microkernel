@@ -43,7 +43,6 @@ pub fn port(text: &[u8]) -> Option<u16> {
 }
 
 /// Parse a dotted quad IPv4 address.
-///
 pub fn ipv4(text: &[u8]) -> Option<[u8; 4]> {
     let mut out = [0u8; 4];
     let mut parts = text.split(|b| *b == b'.');

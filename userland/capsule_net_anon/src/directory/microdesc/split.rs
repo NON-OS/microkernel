@@ -31,7 +31,6 @@ use alloc::vec::Vec;
 const BOUNDARY: &[u8] = b"onion-key";
 
 /// The byte ranges of each microdescriptor in a fetched batch.
-///
 pub fn pieces(body: &[u8]) -> Vec<(usize, usize)> {
     let mut starts = Vec::new();
     let mut at = 0usize;

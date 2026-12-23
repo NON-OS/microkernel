@@ -45,7 +45,6 @@ pub enum ResponseError {
 pub const INFLATED_MAX: usize = 8 * 1024 * 1024;
 
 /// The decompressed body of a `200` response.
-///
 pub fn body(raw: &[u8]) -> Result<Vec<u8>, ResponseError> {
     let head_end = find(raw, b"\r\n\r\n").ok_or(ResponseError::NoHeaders)?;
     let status = raw.get(..head_end).ok_or(ResponseError::NoHeaders)?;
