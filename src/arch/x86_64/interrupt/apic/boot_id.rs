@@ -42,7 +42,7 @@ pub fn latch_boot_id() -> Result<u32, &'static str> {
         }
         Err((cpuid, lapic)) => {
             crate::log::logger::log_info!(
-                "[APIC] boot CPU: CPUID id {} but local APIC id {}",
+                "[APIC] boot CPU: CPUID id {} but local APIC id {} (the processor gives two numbers for itself that disagree)",
                 cpuid,
                 lapic
             );

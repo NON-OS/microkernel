@@ -34,7 +34,7 @@ pub(super) static LATE_ACCESSES: AtomicU64 = AtomicU64::new(0);
 fn window() -> Option<(*mut u32, *mut u32)> {
     if !crate::arch::paging::boot_identity_live() {
         if LATE_ACCESSES.fetch_add(1, Ordering::Relaxed) == 0 {
-            crate::sys::serial::println(b"[APIC] I/O APIC access after the identity map went");
+            crate::sys::serial::println(b"[APIC] the interrupt router (I/O APIC) was used after its boot mapping went; that use was skipped");
         }
         debug_assert!(false, "boot I/O APIC access after the identity map went");
         return None;

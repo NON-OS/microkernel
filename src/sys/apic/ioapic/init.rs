@@ -32,7 +32,7 @@ pub fn init_ioapic() {
         return;
     }
 
-    serial::println(b"[APIC] Initializing I/O APIC...");
+    serial::println(b"[APIC] setting up the interrupt router (I/O APIC)");
     disable_pic();
     adopt_madt_ioapic_base();
 
@@ -60,7 +60,10 @@ pub fn init_ioapic() {
     let gsi_base = IOAPIC_GSI_BASE.load(Ordering::Relaxed);
 
     let mut l = serial::Line::new();
-    l.str(b"[APIC] I/O APIC enabled, ID=").dec(id as u64).str(b" base=0x").hex(base);
-    l.str(b" gsi_base=").dec(gsi_base as u64).str(b" Max redirections=").dec(max_redir as u64);
+    l.str(b"[APIC] interrupt router (I/O APIC) on: ID=").dec(id as u64).str(b" at 0x").hex(base);
+    l.str(b", ")
+        .dec(max_redir as u64)
+        .str(b" interrupt lines starting at line ")
+        .dec(gsi_base as u64);
     l.end();
 }

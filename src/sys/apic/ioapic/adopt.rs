@@ -32,7 +32,7 @@ pub(super) fn adopt_madt_ioapic_base() {
     let discovered = match crate::sys::apic::ioapic_madt::discover_ioapics() {
         Some(d) => d,
         None => {
-            serial::println(b"[APIC] MADT IOAPIC table empty; using default 0xFEC00000");
+            serial::println(b"[APIC] the firmware's processor table (MADT) names no interrupt router (I/O APIC); using the usual one at 0xFEC00000");
             return;
         }
     };
@@ -44,11 +44,14 @@ pub(super) fn adopt_madt_ioapic_base() {
     IOAPIC_GSI_BASE.store(primary.gsi_base, Ordering::SeqCst);
     if discovered.ioapics.len() > 1 {
         let mut l = serial::Line::new();
-        l.str(b"[APIC] MADT reports ").dec(discovered.ioapics.len() as u64);
-        l.str(b" IOAPICs; only primary is driven").end();
+        l.str(b"[APIC] the firmware lists ").dec(discovered.ioapics.len() as u64);
+        l.str(b" interrupt routers (I/O APICs); only the first is used, so devices wired to the others get no interrupts").end();
     }
     if !discovered.isos.is_empty() {
         let mut l = serial::Line::new();
-        l.str(b"[APIC] MADT ISOs=").dec(discovered.isos.len() as u64).end();
+        l.str(b"[APIC] the firmware moves ")
+            .dec(discovered.isos.len() as u64)
+            .str(b" of the old interrupt lines to other inputs (MADT overrides)")
+            .end();
     }
 }

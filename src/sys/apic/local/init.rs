@@ -30,7 +30,7 @@ pub fn init_local_apic() {
     if LAPIC_INIT.load(Ordering::Relaxed) {
         return;
     }
-    serial::println(b"[APIC] Initializing Local APIC...");
+    serial::println(b"[APIC] setting up the processor's interrupt controller (local APIC)");
 
     // Detect x2APIC hand-off before touching any register: if firmware left
     // the APIC in x2APIC mode the accessors below must use MSRs, not MMIO.
@@ -55,6 +55,8 @@ pub fn init_local_apic() {
     let x2 = super::x2apic::is_x2(Ordering::Acquire);
     let id = if x2 { raw_id } else { raw_id >> 24 };
     let mut l = serial::Line::new();
-    l.str(b"[APIC] Local APIC enabled, ID=").dec(id as u64).str(b" Version=0x");
+    l.str(b"[APIC] processor's interrupt controller (local APIC) on: ID=")
+        .dec(id as u64)
+        .str(b" version 0x");
     l.hex((version & 0xFF) as u64).str(if x2 { b" mode=x2APIC" } else { b" mode=xAPIC" }).end();
 }
