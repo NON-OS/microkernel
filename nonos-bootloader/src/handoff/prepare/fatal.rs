@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::log::logger::log_error;
+use crate::boot::util::fatal_reset;
+use crate::display::show_error_screen;
 use uefi::prelude::*;
-use uefi::table::runtime::ResetType;
 
-/// Log allocation failure and cold reset. Called when critical handoff allocation fails.
-pub fn fatal_alloc_error(st: &SystemTable<Boot>, resource: &str) -> ! {
-    log_error("handoff", resource);
-    for _ in 0..1_000_000 {
-        core::hint::spin_loop();
-    }
-    st.runtime_services().reset(ResetType::COLD, Status::OUT_OF_RESOURCES, None);
+/// Stop the boot over the hand-off: `reason` is for the person at the machine.
+pub fn fatal_handoff(st: &SystemTable<Boot>, reason: &str) -> ! {
+    show_error_screen(reason.as_bytes());
+    // SAFETY: boot services run until the restart this ends in, and nothing
+    // else uses the table meanwhile: the caller never runs again.
+    let mut st = unsafe { st.unsafe_clone() };
+    fatal_reset(&mut st, reason)
 }

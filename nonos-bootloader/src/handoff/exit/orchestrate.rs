@@ -26,7 +26,7 @@ use crate::entropy::Seed;
 use crate::firmware::FirmwareHandoff;
 use crate::handoff::jump::{copy_memory_map, finalize_mmap, settle_delay};
 use crate::handoff::prepare::allocate_handoff_resources;
-use crate::handoff::prepare::fatal_alloc_error;
+use crate::handoff::prepare::fatal_handoff;
 use crate::handoff::types::{BootHandoffV1, CryptoHandoff, InstallHandoff};
 use crate::loader::KernelImage;
 use crate::paging::{build_kernel_pml4, phys_to_directmap_virt, switch_to_kernel_pml4};
@@ -74,7 +74,7 @@ pub fn exit_and_jump(
     let fb_frame = (fb.ptr != 0).then(|| (fb.ptr, fb.stride as u64 * fb.height as u64));
     let new_pml4 = match build_kernel_pml4(bs, kernel, fb_frame) {
         Ok(p) => p,
-        Err(e) => fatal_alloc_error(&st, e),
+        Err(e) => fatal_handoff(&st, e),
     };
     com1_marker(b"PT1");
     if kernel.is_upper_half() {
@@ -88,11 +88,11 @@ pub fn exit_and_jump(
     // worlds.
     let stack_va = match phys_to_directmap_virt(allocs.stack_top as u64) {
         Ok(v) => v,
-        Err(e) => fatal_alloc_error(&st, e),
+        Err(e) => fatal_handoff(&st, e),
     };
     let handoff_va = match phys_to_directmap_virt(allocs.boothandoff_addr) {
         Ok(v) => v,
-        Err(e) => fatal_alloc_error(&st, e),
+        Err(e) => fatal_handoff(&st, e),
     };
 
     fb_probe::latch();

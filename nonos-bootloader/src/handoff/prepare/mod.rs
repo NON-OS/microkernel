@@ -21,6 +21,6 @@ mod flags;
 mod security;
 
 pub use alloc::{allocate_handoff_resources, HandoffAllocations};
-pub use fatal::fatal_alloc_error;
+pub use fatal::fatal_handoff;
 pub use flags::build_handoff_flags;
 pub use security::{detect_cpu_security_features, estimate_tsc_frequency};

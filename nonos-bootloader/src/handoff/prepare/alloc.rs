@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::cmdline::allocate_cmdline;
-use super::fatal::fatal_alloc_error;
+use super::fatal::fatal_handoff;
 use crate::handoff::jump::{mmap_capacity, mmap_pages};
 use uefi::prelude::*;
 use uefi::table::boot::{AllocateType, MemoryType};
@@ -40,11 +40,11 @@ pub fn allocate_handoff_resources(
     let bs = st.boot_services();
     let bh_addr = bs
         .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
-        .unwrap_or_else(|_| fatal_alloc_error(st, "BootHandoff"));
+        .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the handoff record"));
     let stack_pages: usize = 16;
     let stack_addr = bs
         .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, stack_pages)
-        .unwrap_or_else(|_| fatal_alloc_error(st, "stack"));
+        .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the kernel stack"));
     let stack_top = (stack_addr as usize) + (stack_pages * 0x1000) - 16;
     // Sized from the firmware's map as it stands, with room for what the
     // allocations still to come add to it.
@@ -52,13 +52,13 @@ pub fn allocate_handoff_resources(
     let mmap_capacity = mmap_capacity(size.map_size, size.entry_size);
     let mmap_addr = bs
         .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, mmap_pages(mmap_capacity))
-        .unwrap_or_else(|_| fatal_alloc_error(st, "mmap"));
+        .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the memory map"));
     let cmdline_addr = allocate_cmdline(bs, cmdline);
     // The module array outlives boot services like everything else here:
     // loader data, which the kernel never hands to its allocator.
     let modules_addr = bs
         .allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
-        .unwrap_or_else(|_| fatal_alloc_error(st, "modules"));
+        .unwrap_or_else(|_| fatal_handoff(st, "Not enough memory for the module list"));
     HandoffAllocations {
         boothandoff_addr: bh_addr,
         stack_addr,
