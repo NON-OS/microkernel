@@ -67,6 +67,10 @@ pub fn sys_munmap(addr: u64, length: usize) -> i64 {
         Err(errno) => return errno,
     };
     let gone = unmap_range(pid, addr, pages);
+    // What came off the tables comes off the share of the space (frame_share).
+    if let Some((asid, _)) = &held {
+        super::frame_share::uncharge(*asid, gone);
+    }
     // A RELRO span unmapped is RELRO no more: what is mapped there next is
     // judged as any page (relro_trim.rs).
     if let Some((asid, _)) = &held {

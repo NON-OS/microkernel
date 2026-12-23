@@ -201,6 +201,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "frame_share"
+path = "fuzz_targets/frame_share.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false
