@@ -46,6 +46,10 @@ class Machine:
         t = self.targets.get(AS.get(target, target), {})
         return t.get("lacks", []) + t.get("first", []) + t.get("notes", [])
 
+    def lacking(self, target):
+        """How many lines of says() are about this computer itself."""
+        return len(self.targets.get(AS.get(target, target), {}).get("lacks", []))
+
 
 def number(name):
     text = os.environ.get(name, "")

@@ -15,7 +15,7 @@ def run(app, target, anyway=False):
         app.say("A release is sealed by hand, with keys only the maintainers hold.")
         return
     if app.machine.state(target) == "no":
-        app.say(sentence(app.machine.says(target)[0]), bad=True)
+        app.show(build.lacking(app, target))
         return
     if target in build.SAVES and not anyway:
         app.trouble = "build" if target == "image" else "start"
@@ -36,11 +36,6 @@ def run(app, target, anyway=False):
         app.asking = Question("Delete everything under target?", [("y", "Delete it", lambda a: go(a, "clean"))])
     else:
         go(app, target)
-
-
-def sentence(text):
-    text = text[:1].upper() + text[1:]
-    return text if text.endswith(".") else text + "."
 
 
 def go(app, target):
