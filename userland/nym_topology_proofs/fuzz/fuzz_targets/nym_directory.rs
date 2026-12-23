@@ -18,13 +18,15 @@
 //! capsule by nym_topology_proofs. None of its readers panics. Every object
 //! it splits out is a braced piece of the text, no more of them than asked;
 //! every node it admits has a public address, ports in range and a layer
-//! fitting its role; an exit filter that refuses all admits no exit; and
+//! fitting its role, a mix no TLS entry and a gateway the one its record
+//! names; an exit filter that refuses all admits no exit; and
 //! the HTTP reader gives a body no longer than the answer it came in.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 use nym_topology_proofs::directory_sync::api::node::parse_node;
+use nym_topology_proofs::directory_sync::api::tls_entry::tls_entry;
 use nym_topology_proofs::directory_sync::api::{node_objects, objects};
 use nym_topology_proofs::directory_sync::described::parse_described;
 use nym_topology_proofs::directory_sync::exit_address::parse_address;
@@ -77,9 +79,9 @@ fn admitted(obj: &[u8]) {
         assert!(!special(n.ip), "a node admitted at a special-purpose address");
         assert!(n.port != 0, "a node admitted with port zero");
         if role == Role::Mix {
-            assert!((1..=3).contains(&n.layer) && n.ws_port == 0, "a mix out of its layers");
+            assert!((1..=3).contains(&n.layer) && n.tls.is_none(), "a mix out of its layers");
         } else {
-            assert!(n.layer == 0 && n.ws_port != 0, "a gateway with no session port");
+            assert!(n.layer == 0 && n.tls == tls_entry(obj), "a gateway's layer or TLS entry");
         }
     }
 }
