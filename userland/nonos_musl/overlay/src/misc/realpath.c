@@ -4,10 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The realpath of musl 1.2.6, its comments and blank lines left out, but for
- * one change: no readlink of a prefix that is the root of a rooted process or
- * above it, which the root gate would refuse EACCES (src/nonos/root_prefix.c
- * says why such a prefix is a folder). Every other prefix still asks
- * readlink and an EACCES there is still an error; with no root, as musl.
+ * a rooted process: no readlink at or above its root, and below it an EACCES
+ * read as a folder and the path looked up (src/nonos/root_prefix.c).
  */
 #include <stdlib.h>
 #include <limits.h>
@@ -17,6 +15,7 @@
 
 hidden size_t __nonos_file_root(char *root, size_t cap);
 hidden int __nonos_root_holds(const char *p, size_t q, const char *root, size_t rl);
+hidden int __nonos_root_found(const char *path);
 
 static size_t slash_len(const char *s)
 {
@@ -30,7 +29,7 @@ char *realpath(const char *restrict filename, char *restrict resolved)
 	char output[PATH_MAX];
 	char root[PATH_MAX];
 	size_t p, q, l, l0, cnt=0, nup=0, rl;
-	int check_dir=0;
+	int check_dir=0, took=0;
 	if (!filename) { errno = EINVAL; return 0; }
 	l = strnlen(filename, sizeof stack);
 	if (!l) { errno = ENOENT; return 0; }
@@ -82,7 +81,7 @@ restart:
 		if (k==p) goto toolong;
 		if (!k) { errno = ENOENT; return 0; }
 		if (k<0) {
-			if (errno != EINVAL) return 0;
+			if (errno != EINVAL && !(rl && errno == EACCES && (took = 1))) return 0;
 skip_readlink:
 			check_dir = 0;
 			if (up) {
@@ -117,6 +116,7 @@ skip_readlink:
 		memcpy(output, stack, l);
 		q = l + q-p;
 	}
+	if (took && !__nonos_root_found(output)) return 0;
 	if (resolved) return memcpy(resolved, output, q+1);
 	else return strdup(output);
 toolong:
