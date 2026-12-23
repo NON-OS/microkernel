@@ -34,9 +34,13 @@ pub fn save_counter(bs: &BootServices) -> Option<u64> {
     nv_read_counter(bs).ok()
 }
 
-/// Count one save; the value the record saved with it carries.
-pub fn next_save(bs: &BootServices) -> Option<u64> {
-    let before = tpm_counter_selftest(bs).ok()?;
+/// The counter a save starts from, defined when the TPM has none.
+pub fn begin_saves(bs: &BootServices) -> Option<u64> {
+    tpm_counter_selftest(bs).ok()
+}
+
+/// Count one save; the counter after it.
+pub fn count_save(bs: &BootServices) -> Option<u64> {
     nv_increment(bs).ok()?;
-    nv_read_counter(bs).ok().filter(|now| *now > before)
+    nv_read_counter(bs).ok()
 }

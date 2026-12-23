@@ -36,12 +36,12 @@ use crate::display::scenes::usable;
 use crate::display::term::lines::any;
 use crate::display::text::Text;
 use crate::handoff::types::setup::{
-    Choices, DEFAULTS, MODULE_KIND_SETUP, NETWORK, NETWORK_ON, SETUP_LEN,
+    Choices, DEFAULTS, MODULE_KIND_SETUP, NETWORK, NETWORK_ON, POLICY, SETUP_LEN,
 };
 use crate::handoff::types::Module;
 use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::file::{boot_device, BootDevice};
-use crate::log::logger::{log_info, log_warn};
+use crate::log::logger::log_info;
 use crate::menu::SecurityMode;
 use crate::security::{SecurityContext, SecurityPolicy};
 
@@ -82,9 +82,15 @@ pub fn choose(
     /* An emulator of a developer has no first boot worth stopping for. */
     let by_itself = !asked() && loaded.choices().is_none() && !EMULATION_CONSENT;
     if (asked() || by_itself) && (usable() || any()) {
-        let note = if let Loaded::Refused(r) = loaded { r.words() } else { b"" };
+        let note = match loaded {
+            Loaded::Refused { why, hardened: false } => why.words(),
+            Loaded::Refused { why, hardened: true } => why.words_hardened(),
+            _ => b"",
+        };
         if super::run::run(st, &mut model, by_itself, note) {
-            save(st, &mut model);
+            if let Some(trouble) = save(st, &mut model) {
+                super::run::tell(st, &model, trouble);
+            }
         }
     }
     let values = model.effective();
@@ -95,6 +101,7 @@ pub fn choose(
 /// The values setup opens with: what is kept, or the defaults.
 fn start(st: &SystemTable<Boot>, loaded: &Loaded) -> Values {
     let mut choices = loaded.choices().unwrap_or(DEFAULTS);
+    choices.set(POLICY, loaded.hardened() as u8);
     /* The lanes of a developer reach the network of the emulator, as their
      * loader gives the DMA consent itself. */
     if EMULATION_CONSENT && loaded.choices().is_none() {
@@ -112,13 +119,15 @@ fn start(st: &SystemTable<Boot>, loaded: &Loaded) -> Values {
     values_of(&choices, beside)
 }
 
-fn save(st: &mut SystemTable<Boot>, model: &mut Model) {
+/// What did not hold, in words for the person.
+fn save(st: &mut SystemTable<Boot>, model: &mut Model) -> Option<&'static [u8]> {
     let (was, now) = (*model.kept(), *model.values());
     let (bs, rt) = (st.boot_services(), st.runtime_services());
+    let mut trouble: Option<&'static [u8]> = None;
     match super::store::save(bs, rt, &Model::record(&now)) {
-        Some(true) => log_info("setup", "settings saved, sealed by the TPM"),
-        Some(false) => log_info("setup", "settings saved, not sealed: no TPM"),
-        None => log_warn("setup", "settings not saved; they hold for this boot only"),
+        Ok(true) => log_info("setup", "settings saved, sealed by the TPM"),
+        Ok(false) => log_info("setup", "settings saved, not sealed: no TPM"),
+        Err(why) => trouble = Some(why.words()),
     }
     let mut kept = true;
     if now[DMA] != was[DMA] {
@@ -132,9 +141,10 @@ fn save(st: &mut SystemTable<Boot>, model: &mut Model) {
         kept &= write_look(rt, bits);
     }
     if !kept {
-        log_warn("setup", "the firmware did not keep the DMA or the screen setting");
+        trouble = trouble.or(Some(b"The firmware did not keep the DMA or the screen setting"));
     }
     model.saved();
+    trouble
 }
 
 fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) -> Machine {
@@ -148,7 +158,7 @@ fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) ->
     Machine {
         hardened_build: SecurityPolicy::from_build() == SecurityPolicy::Hardened,
         entry: match mode {
-            SecurityMode::Hardened if !super::early::kept().hardened() => Entry::Hardened,
+            SecurityMode::Hardened if !loaded().hardened() => Entry::Hardened,
             SecurityMode::Hardened | SecurityMode::Standard | SecurityMode::Development => {
                 Entry::Standard
             }
@@ -175,7 +185,7 @@ fn facts(sec: &SecurityContext, crypto: &CryptoVerifyResult, loaded: &Loaded) ->
         Loaded::None => word(b"None yet"),
         Loaded::Kept { sealed: true, .. } => word(b"Sealed by the TPM"),
         Loaded::Kept { sealed: false, .. } => word(b"Not sealed: no TPM"),
-        Loaded::Refused(r) => word(r.words()),
+        Loaded::Refused { why, .. } => word(why.words()),
     };
     Facts::empty()
         .with(Fact::SelfAttestation, word(b"Required"))

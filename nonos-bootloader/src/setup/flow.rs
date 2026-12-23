@@ -121,6 +121,11 @@ impl Flow {
         }
     }
 
+    /// The options with one message under them for `seconds`.
+    pub fn telling(note: &'static [u8], seconds: u32) -> Self {
+        Self { left: Some(seconds * 1000), note, ..Self::new(false) }
+    }
+
     /// Whole seconds left on the screen now, when it is counting.
     pub fn seconds(&self) -> Option<u32> {
         self.left.map(|ms| ms.div_ceil(1000))
