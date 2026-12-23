@@ -953,6 +953,10 @@
       "target": "nvme_write"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "nvme_lent"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
