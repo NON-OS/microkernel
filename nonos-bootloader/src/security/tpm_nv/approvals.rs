@@ -78,6 +78,11 @@ impl Approvals {
         Some(out)
     }
 
+    /// Whether nothing is approved: no file, or one with no entry.
+    pub fn empty(&self) -> bool {
+        self.entries.iter().all(Option::is_none)
+    }
+
     /// Whether a development image's scratch key signed these.
     pub fn dev(&self) -> bool {
         self.dev

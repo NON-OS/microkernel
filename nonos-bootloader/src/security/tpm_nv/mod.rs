@@ -29,6 +29,7 @@ mod pair_cmd;
 mod pair_read;
 mod pair_state;
 mod pcr4;
+mod pcr4_note;
 mod policy_cmd;
 mod policy_digest;
 mod policy_key;
@@ -46,6 +47,7 @@ pub use authorize::Policy;
 pub use consts::RC_NO_TPM;
 pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors, BaseDeleted};
 pub use pair_state::PairState;
+pub use pcr4_note::pcr4_note;
 pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;
 pub use settings::{

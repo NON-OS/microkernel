@@ -81,6 +81,8 @@ mod mmap_copy_tests;
 #[cfg(test)]
 mod mmap_size_tests;
 #[cfg(test)]
+mod pcr4_note_tests;
+#[cfg(test)]
 mod ph_slot_tests;
 #[cfg(test)]
 mod pk_rule_tests;

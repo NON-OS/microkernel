@@ -41,6 +41,8 @@ pub mod pair_read;
 pub mod pair_state;
 #[path = "../../../../src/security/tpm_nv/pcr4.rs"]
 pub mod pcr4;
+#[path = "../../../../src/security/tpm_nv/pcr4_note.rs"]
+pub mod pcr4_note;
 #[path = "../../../../src/security/tpm_nv/policy_cmd.rs"]
 pub mod policy_cmd;
 #[path = "../../../../src/security/tpm_nv/policy_digest.rs"]
