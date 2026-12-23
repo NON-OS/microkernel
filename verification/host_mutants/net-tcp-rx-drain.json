@@ -1,0 +1,90 @@
+[
+ {
+  "name": "net-tcp-rx-drain-bad-stops",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/drain.rs",
+  "old": "let Ok((hdr, payload)) = parse(&pkt.src, &pkt.dst, &pkt.segment) else { return true };",
+  "new": "let Ok((hdr, payload)) = parse(&pkt.src, &pkt.dst, &pkt.segment) else { return false };",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-drain-any-pair",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/drain.rs",
+  "old": "    if !super::unicast::usable_pair(pkt.src, pkt.dst, local_ip()) {\n        return true;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-drain-reply-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/drain.rs",
+  "old": "            let _ = tcp_tx::send(tcb, flags, &payload);\n            return true;",
+  "new": "            let _ = (tcb, flags, payload);\n            return true;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-drain-rst-dropped",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/drain.rs",
+  "old": "            let _ = tcp_tx::send_rst(local, remote, seq, ack);\n",
+  "new": "            let _ = (local, remote, seq, ack);\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-drain-synack-unsent",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/drain.rs",
+  "old": "            let _ = tcp_tx::send(plan, FLAG_SYN | FLAG_ACK, &[]);",
+  "new": "            let _ = plan;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-upd-no-arm",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/update.rs",
+  "old": "        table.timers.arm(h, kind, d);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-upd-full-replied",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/update.rs",
+  "old": "        if !apply_accept::apply_accept(parent, child) {\n            return RxAction::None;\n        }",
+  "new": "        let _ = apply_accept::apply_accept(parent, child);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-upd-reap-kept",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/update.rs",
+  "old": "        apply_reap::apply_reap(h);\n        return RxAction::None;",
+  "new": "        let _ = h;\n        return RxAction::None;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-full-kept",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/apply_accept.rs",
+  "old": "    table.remove_by_handle(child);\n    table.timers.cancel_all(child);\n    false",
+  "new": "    false",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-acc-full-timers",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/apply_accept.rs",
+  "old": "    table.remove_by_handle(child);\n    table.timers.cancel_all(child);\n    false",
+  "new": "    table.remove_by_handle(child);\n    false",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-rx-reap-timers",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/apply_reap.rs",
+  "old": "    table.remove_by_handle(handle);\n    table.timers.cancel_all(handle);",
+  "new": "    table.remove_by_handle(handle);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
