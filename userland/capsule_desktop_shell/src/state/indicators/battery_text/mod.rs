@@ -14,11 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menu bar's battery label, apart from the syscall so the rule is
-//! proven on the host (desktop_proofs).
+//! The menu bar's battery label, and the lines a tooltip or a screen reader
+//! says for its battery and network icons, apart from the syscall so the
+//! rules are proven on the host (desktop_proofs).
 
 mod label;
 mod reading;
+mod spoken;
 
 pub use label::{label, LABEL_MAX};
-pub use reading::Battery;
+pub use reading::{Ac, Battery};
+pub use spoken::{battery_spoken, net_spoken, SPOKEN_MAX};
+#[cfg(test)]
+pub use spoken::{LOW_PERCENT, NET_OFFLINE, NET_ONLINE};

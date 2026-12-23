@@ -34,6 +34,8 @@ pub struct Readings {
     pub lid: crate::state::lid::LidTold,
     /// Whether the compositor's frame trace was last turned on.
     pub frame_trace: bool,
+    /// The network and battery the held log last said (server/runner/say_status.rs).
+    pub status_said: Option<crate::state::indicators::battery::StatusSaid>,
 }
 
 impl Default for Readings {
@@ -52,6 +54,7 @@ impl Readings {
             displays: crate::state::display_told::Replay::default(),
             lid: crate::state::lid::LidTold::default(),
             frame_trace: false,
+            status_said: None,
         }
     }
 }

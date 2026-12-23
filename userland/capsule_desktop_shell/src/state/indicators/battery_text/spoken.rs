@@ -1,0 +1,82 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What a tooltip or a screen reader says for the bar's battery and network
+//! icons: one plain line each, never longer than `SPOKEN_MAX`, never a number
+//! the kernel did not give. The drawn labels (`label`) stay as they are.
+
+use super::reading::{Ac, Battery};
+
+/// The longest line a tooltip holds.
+pub const SPOKEN_MAX: usize = 72;
+
+/// At or below this charge, with no charger, the battery is low.
+pub const LOW_PERCENT: u32 = 10;
+
+pub const NET_ONLINE: &[u8] = b"Network: connected";
+pub const NET_OFFLINE: &[u8] = b"Network: not connected; open Settings, Network to see why";
+
+/// The network icon's line.
+pub fn net_spoken(online: bool) -> &'static [u8] {
+    if online {
+        NET_ONLINE
+    } else {
+        NET_OFFLINE
+    }
+}
+
+fn put(buf: &mut [u8; SPOKEN_MAX], at: usize, words: &[u8]) -> usize {
+    buf[at..at + words.len()].copy_from_slice(words);
+    at + words.len()
+}
+
+fn percent(buf: &mut [u8; SPOKEN_MAX], p: u32) -> usize {
+    let mut n = put(buf, 0, b"Battery ");
+    if p >= 100 {
+        n = put(buf, n, b"100");
+    } else {
+        if p >= 10 {
+            buf[n] = b'0' + (p / 10) as u8;
+            n += 1;
+        }
+        buf[n] = b'0' + (p % 10) as u8;
+        n += 1;
+    }
+    put(buf, n, b"%")
+}
+
+/// The battery icon's line, from the reading and what firmware says of the
+/// charger: "Battery 57%", "Battery 8%, low: plug in the charger",
+/// "Battery 57%, charging", "Battery 100%, full", "Battery 57%, plugged in,
+/// not charging", "No battery" or "Battery status unavailable".
+pub fn battery_spoken(b: Battery, ac: Ac, buf: &mut [u8; SPOKEN_MAX]) -> usize {
+    let (p, charging) = match b {
+        Battery::None => return put(buf, 0, b"No battery"),
+        Battery::Unavailable => return put(buf, 0, b"Battery status unavailable"),
+        Battery::Percent(p) => (p.min(100), false),
+        Battery::Charging(p) => (p.min(100), true),
+    };
+    let n = percent(buf, p);
+    let plugged = charging || ac == Ac::Online;
+    let tail: &[u8] = match (p >= 100, plugged, charging) {
+        (true, true, _) => b", full",
+        (false, _, true) => b", charging",
+        (false, true, false) => b", plugged in, not charging",
+        (_, false, _) if p <= LOW_PERCENT => b", low: plug in the charger",
+        _ => b"",
+    };
+    put(buf, n, tail)
+}

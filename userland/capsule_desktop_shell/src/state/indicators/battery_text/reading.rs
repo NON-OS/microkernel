@@ -22,6 +22,27 @@ pub const STATUS_NO_BATTERY: i64 = -19;
 /// The report word's bits (`power_report.rs`, MkBatteryStatus form 1).
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
+const AC_ONLINE: i64 = 1 << 11;
+const AC_KNOWN: i64 = 1 << 12;
+
+/// What the same word says of the charger: plugged in, not, or not known
+/// (firmware with no AC device, or an answer that is an errno).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ac {
+    Online,
+    Offline,
+    Unknown,
+}
+
+impl Ac {
+    pub fn from_state(rc: i64) -> Self {
+        match (rc < 0, rc & AC_KNOWN != 0, rc & AC_ONLINE != 0) {
+            (true, _, _) | (_, false, _) => Self::Unknown,
+            (_, _, true) => Self::Online,
+            _ => Self::Offline,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Battery {
