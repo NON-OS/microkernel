@@ -29,6 +29,7 @@ mod gas;
 mod gpe_block;
 mod handlers;
 mod io;
+mod left_button;
 mod native;
 mod pending;
 mod pm1;

@@ -35,7 +35,7 @@ impl Events {
         let ok = self.blocks.iter().all(|b| quiet(b, io))
             && self.pm1.set_enable(io, 0)
             && self.pm1.clear(io, stale(self.fixed))
-            && self.pm1.set_enable(io, self.fixed);
+            && self.pm1.set_enable(io, self.enables());
         if !ok {
             return Err(EventsError::Io);
         }

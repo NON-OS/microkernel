@@ -21,6 +21,7 @@ use super::error::EventsError;
 use super::fadt::Fadt;
 use super::gpe_block::GpeBlock;
 use super::handlers::Handler;
+use super::left_button::Left;
 use super::pm1::{Pm1, GBL, PWRBTN, SLPBTN};
 use super::policy::Policy;
 use super::storm::Storms;
@@ -39,6 +40,8 @@ pub struct Events {
     /// PM1 enables: the Global Lock's release always, buttons by policy. The
     /// timer and RTC alarm are never enabled; the RTC is a wake source.
     pub fixed: u16,
+    /// The power button when it is the kernel poll's.
+    pub(super) left: Left,
     pub storms: Storms,
 }
 
@@ -68,7 +71,8 @@ impl Events {
             .collect();
         let buttons = [(policy.power_button, PWRBTN), (policy.sleep_button, SLPBTN)];
         let fixed = buttons.iter().filter(|(on, _)| *on).fold(GBL, |acc, (_, bit)| acc | bit);
+        let left = if policy.left_to_poll && !policy.power_button { Left::Armed } else { Left::No };
         let (native, storms) = (BTreeSet::new(), Storms::default());
-        Ok(Events { pm1, blocks, handlers, armed, native, fixed, storms })
+        Ok(Events { pm1, blocks, handlers, armed, native, fixed, left, storms })
     }
 }

@@ -22,4 +22,6 @@
 pub struct Policy {
     pub power_button: bool,
     pub sleep_button: bool,
+    /// The power button is fixed and the kernel polls it (`left_button`).
+    pub left_to_poll: bool,
 }

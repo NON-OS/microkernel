@@ -21,7 +21,7 @@ use super::super::sci_rig::{bits, gpes, SciRig};
 use crate::events::{Policy, PWRBTN};
 use crate::fadt_enc::PM1_STS;
 
-const BUTTON: Policy = Policy { power_button: true, sleep_button: false };
+const BUTTON: Policy = Policy { power_button: true, sleep_button: false, left_to_poll: false };
 
 /// `scis` SCIs `step_ms` apart, `gpe` asserting and the button pressed in
 /// each: how many runs, the SCI that stormed it (after which `gpe` must be
