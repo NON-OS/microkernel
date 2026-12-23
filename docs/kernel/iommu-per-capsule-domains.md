@@ -71,14 +71,15 @@ AgentProof stops on the refusal card unless the person consents: the card
 names the reason and the No DMA protection entry of the boot menu, which reads
 ON in red when set (NKA-2026-030, `stops` and `wants_consent` in
 `src/memory/iommu/no_iommu_refusal.rs` and `src/memory/iommu/no_iommu_rule.rs`).
-Enter switches it, the loader keeps it in the `NonosDmaConsent` firmware
-variable, non-volatile and readable and writable only while boot services run,
-and hands it over as the `DMA_CONSENT` handoff flag
-(`nonos-bootloader/src/boot_entry/vars.rs`,
+Enter switches it, and so does [kernel setup](../boot/kernel-setup.md). The
+loader keeps it in its settings record, a firmware variable readable and
+writable only while boot services run and sealed where there is a TPM, and
+hands it over as the `DMA_CONSENT` handoff flag
+(`nonos-bootloader/src/setup/early.rs`,
 `src/boot/handoff/types/constants.rs`). Nothing a running system does can set
 it. A development emulation loader (`dev-qemu`, never sealed for release)
 gives it itself and says so on the splash; every other loader, `standard-qemu`
-included, takes it from the menu alone. With it, an image that carries
+included, takes it from the person alone. With it, an image that carries
 `nonos-dma-unconfined-posture` (the standard, qemu and dev profiles) takes the
 no-IOMMU posture, and only as an allowlist: one storage controller and one
 display controller may be claimed unconfined, one slot each, each of which may

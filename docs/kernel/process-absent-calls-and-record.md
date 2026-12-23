@@ -13,7 +13,7 @@ This page covers the stand-in modules that answer the foreign, peer, seal and th
 
 `foreign_absent.rs` mounts the three files on this page as its submodules `peer`, `query` and `seal`, and re-exports all of `peer` and `query` ([`src/process/foreign_absent.rs:32-39`](../../src/process/foreign_absent.rs#L32-L39 "peer")). Callers name the same paths on every architecture, such as `process::foreign::is_foreign` or `process::foreign::seal::measured`, so only the module behind the name changes. The foreign calls are described in [Foreign processes](../abi/syscalls-foreign-processes.md#foreign-processes).
 
-Every call that would act on a guest returns `ERRNO_NOSYS`, -38 ([`src/syscall/microkernel/errnos.rs:47`](../../src/syscall/microkernel/errnos.rs#L47 "ERRNO_NOSYS")).
+Every call that would act on a guest returns `ERRNO_NOSYS`, -38 ([`src/syscall/microkernel/errnos.rs:49`](../../src/syscall/microkernel/errnos.rs#L49 "ERRNO_NOSYS")).
 
 ## The peer calls
 

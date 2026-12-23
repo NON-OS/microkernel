@@ -89,8 +89,8 @@ IRQ, DMA and port grants, and drops the claim last
   kernel does. Such a boot stops on a refusal card unless the build carries
   the posture (standard and server release images do; hardened and
   air-gapped images do not) and the person picks "No DMA protection" in the
-  boot menu. The loader hands that choice, kept in a boot-service-only
-  variable, to the kernel as `DMA_CONSENT`; a running system cannot grant it. Then one storage controller and one display controller,
+  boot menu. The loader hands that choice, kept in its
+  settings record, to the kernel as `DMA_CONSENT`; a running system cannot grant it. Then one storage controller and one display controller,
   neither behind an external-facing port, may run unconfined, and every
   other bus-master claim is refused. A Hardened or Air-Gapped boot and an
   AgentProof build never take this posture ([`no_iommu.rs:42`](../src/memory/iommu/no_iommu.rs#L42 "AGENTPROOF")).
