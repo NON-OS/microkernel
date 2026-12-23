@@ -8,6 +8,8 @@ extern crate alloc;
 pub mod crypto;
 
 #[cfg(test)]
+mod aggregate_bytes_bound_tests;
+#[cfg(test)]
 mod aggregate_bytes_tests;
 #[cfg(test)]
 mod aggregate_tests;
