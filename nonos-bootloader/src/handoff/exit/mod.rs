@@ -39,6 +39,8 @@ mod settle_kernel;
 #[cfg(target_arch = "x86_64")]
 mod validate;
 #[cfg(target_arch = "x86_64")]
+mod vmd;
+#[cfg(target_arch = "x86_64")]
 mod way_out;
 
 #[cfg(target_arch = "x86_64")]

@@ -18,6 +18,10 @@
 
 #[path = "../../src/handoff/exit/bus_masters.rs"]
 mod bus_masters;
+#[path = "../../../src/hardware/inventory/vmd.rs"]
+mod inventory;
+#[path = "../../src/handoff/exit/vmd.rs"]
+mod vmd;
 
 use bus_masters::bus_masters_off;
 use std::cell::RefCell;
@@ -28,6 +32,8 @@ use std::collections::HashMap;
 struct Pci {
     at: HashMap<u32, [u32; 3]>,
     wrote: Vec<(u32, u32)>,
+    /// The ids of a function, where they matter.
+    ids: HashMap<u32, u32>,
     stuck: bool,
 }
 
@@ -50,7 +56,7 @@ impl Pci {
             &mut |a| match pci.borrow().at.get(&(a & !0xFF)) {
                 None => !0,
                 Some(f) => match a & 0xFF {
-                    0 => 0x1234_8086,
+                    0 => *pci.borrow().ids.get(&a).unwrap_or(&0x1234_8086),
                     4 => f[0],
                     8 => f[1],
                     12 => f[2],
@@ -108,4 +114,26 @@ fn a_bit_that_stays_on_is_counted() {
     let mut p = Pci::with(&[(addr(0, 3, 0), NVME, 0), (addr(4, 0, 0), 2, 0)]);
     p.stuck = true;
     assert_eq!(p.run().1, 2);
+}
+
+#[test]
+fn an_intel_vmd_keeps_the_way_to_the_disks_behind_it() {
+    const RAID: u32 = 0x01;
+    for id in inventory::INTEL_VMD_DEVICE_IDS {
+        let (vmd, nic) = (addr(0, 14, 0), addr(0, 3, 0));
+        let mut p = Pci::with(&[(vmd, RAID, 0), (nic, 2, 0)]);
+        p.ids.insert(vmd, u32::from(id) << 16 | 0x8086);
+        let (p, on) = p.run();
+        assert_eq!((p.wrote.iter().map(|w| w.0).collect::<Vec<_>>(), on), (vec![nic], 0), "{id:x}");
+    }
+}
+
+#[test]
+fn the_ids_of_a_vmd_are_the_ones_of_the_kernel() {
+    for device in 0..=u16::MAX {
+        for vendor in [0x8086, 0x1022] {
+            let id = u32::from(device) << 16 | u32::from(vendor);
+            assert_eq!(vmd::is_intel_vmd(id), inventory::is_intel_vmd(vendor, device), "{id:x}");
+        }
+    }
 }
