@@ -107,6 +107,16 @@ pub fn run(job: Job, params: Params, between: &mut dyn FnMut()) -> Done {
     }
 }
 
+/// How long a finished job is kept for the program that started it.
+pub const KEPT_MS: i64 = 300_000;
+
+/// Whether a finished job is dropped and wiped rather than kept: the
+/// program that started it ended, as a restarted wallet's did, or it was
+/// not taken in KEPT_MS. A job still running is never dropped here.
+pub fn left(finished_ms: i64, now_ms: i64, owner_alive: bool) -> bool {
+    !owner_alive || now_ms.saturating_sub(finished_ms) >= KEPT_MS
+}
+
 /// The words of `indices` as the file holds them: lower case, one space
 /// between, as LONEWOLF and every BIP39 wallet type them.
 pub fn text(indices: &[u16]) -> Option<Vec<u8>> {

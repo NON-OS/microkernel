@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use super::{file, salt, words, PASSWORD, TEST};
 use crate::format::Refused;
-use crate::job::{run, text, Done, Job};
+use crate::job::{left, run, text, Done, Job, KEPT_MS};
 
 fn check(f: Vec<u8>, password: &[u8], words: Vec<u8>) -> Done {
     run(Job::Check { file: f, password: password.to_vec(), words }, TEST, &mut || {})
@@ -76,4 +76,12 @@ fn the_words_as_text_are_the_phrase_lower_case_one_space_between() {
     indices.push(art);
     assert_eq!(text(&indices).unwrap(), words());
     assert_eq!(text(&[2048]), None, "no such word");
+}
+
+#[test]
+fn a_finished_job_whose_owner_ended_or_waited_too_long_is_dropped() {
+    assert!(left(1_000, 1_001, false), "a restarted wallet's old job");
+    assert!(left(1_000, 1_000 + KEPT_MS, true), "kept no longer than KEPT_MS");
+    assert!(!left(1_000, 1_000 + KEPT_MS - 1, true), "its owner may still take it");
+    assert!(!left(1_000, 900, true), "a clock read before it finished keeps it");
 }
