@@ -27,7 +27,9 @@ use nonos_toolkit::widgets::Rect;
 
 use super::actions::actions;
 use super::activity_rows::{ago, came, fate, fee, id, to, told, what, when};
-use super::activity_said::{dropped, lead, ALONE, AMISS, FORGET, LIMIT, NONE};
+use super::activity_said::{
+    chain_button, dropped, lead, read_back, ALONE, AMISS, FORGET, LIMIT, NONE,
+};
 use super::frame::begin;
 use super::notice::notice;
 use crate::wallet::history::Seen;
@@ -75,6 +77,9 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     if let Some(why) = state.history.amiss {
         y = notice(fb, c.x, y, c.w, ALONE, AMISS[why as usize]) + px(20);
     }
+    if let Some(said) = read_back(state) {
+        y += wrapped(fb, c.x, y, c.w, Kind::Hint, &said, DIM) + px(12);
+    }
     let rows = listed(state);
     if rows.is_empty() {
         y += wrapped(fb, c.x, y, c.w, Kind::Body, NONE, SOFT) + px(8);
@@ -92,9 +97,11 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     for said in dropped(state).iter().map(String::as_str).chain([LIMIT]) {
         y += wrapped(fb, c.x, y, c.w, Kind::Hint, said, DIM) + px(4);
     }
+    let (read, how) = chain_button(state);
     let any = !rows.is_empty() || state.history.amiss.is_some();
     let style = if any { Style::Plain } else { Style::Off };
-    actions(fb, c, &[(FORGET, style, Press::Footer(0))], &[("Esc", "Back")]);
+    let buttons = [(read, how, Press::Footer(1)), (FORGET, style, Press::Footer(0))];
+    actions(fb, c, &buttons, &[("Esc", "Back")]);
 }
 
 /* What and its fate, who and when, then the small lines under them. */

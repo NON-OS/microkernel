@@ -52,6 +52,25 @@ fn get_logs_names_one_address_one_topic_and_a_range() {
 }
 
 #[test]
+fn get_transfers_names_the_tokens_and_one_side_of_the_payment() {
+    let tokens = [[0xaa; 20], [0xbb; 20]];
+    let r = |sides| request_transfers(&tokens, &[0x0f; 32], sides, (1, 0x20), 7);
+    let (aa, bb, me) = ("aa".repeat(20), "bb".repeat(20), "0".repeat(24) + &"cc".repeat(20));
+    let topic = "0f".repeat(32);
+    let want = |sides: String| {
+        format!(
+            "{{\"jsonrpc\":\"2.0\",\"method\":\"eth_getLogs\",\"params\":[{{\"address\":[\"0x{aa}\",\
+             \"0x{bb}\"],\"topics\":[\"0x{topic}\",{sides}],\"fromBlock\":\"0x1\",\"toBlock\":\"0x20\"\
+             }}],\"id\":7}}"
+        )
+    };
+    let sent = r((Some(&[0xcc; 20]), None));
+    assert_eq!(String::from_utf8(sent).unwrap(), want(format!("\"0x{me}\",null")));
+    let got = r((None, Some(&[0xcc; 20])));
+    assert_eq!(String::from_utf8(got).unwrap(), want(format!("null,\"0x{me}\"")));
+}
+
+#[test]
 fn a_post_and_a_batch_are_framed() {
     let post = http_post(b"ethereum-rpc.publicnode.com", b"{}");
     assert!(post.starts_with(b"POST / HTTP/1.1\r\nHost: ethereum-rpc.publicnode.com"));

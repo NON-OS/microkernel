@@ -20,7 +20,8 @@
 
 use wallet_screen_proofs::wallet::chain;
 use wallet_screen_proofs::wallet::history::book::Amiss;
-use wallet_screen_proofs::wallet::history::{Kept, Seen, Way};
+use wallet_screen_proofs::wallet::history::file::Span;
+use wallet_screen_proofs::wallet::history::{reading, Kept, Seen, Way};
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::screen::side::activity;
 use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Payee, Sent};
@@ -131,10 +132,17 @@ pub fn received() -> State {
         row(Way::TokenIn([0x3c; 20]), 2, 25_500_000, 26_500_000, 1_542_540, 0x4d),
         row(Way::TokenOut([0x21; 20]), 2, 9_000_000, 26_400_000, 2_742_540, 0x5e),
     ]);
+    let (chain, me) = (chain::current().id, [0x5a; 20]);
+    s.history.spans = vec![Span { chain, me, low: 25_628_533, high: 26_628_533 }];
     let mut old = sent(8, 0, Act::Pay, ODD, Fate::Confirmed { ok: true });
     old.at_s = Some(day(200_000));
     s.broadcast.sent.list.push(old);
     s
+}
+
+/// The buttons of Activity: reading from the chain, and forgetting.
+fn both() -> Vec<Press> {
+    vec![Press::Footer(1), Press::Footer(0)]
 }
 
 /// The history on the disk is an older copy, and Forget was pressed once.
@@ -147,13 +155,17 @@ pub fn older() -> State {
 /// Forget the history is the one press; it asks once more, says so, and
 /// then every settled row is gone and the one on its way stays.
 pub fn activity_presses() {
-    let forget = vec![Press::Footer(0)];
-    assert_eq!(presses(&empty()), column(Side::Ethereum), "nothing to forget");
-    assert_eq!(presses(&failed()), [column(Side::Private), forget.clone()].concat());
+    let read = vec![Press::Footer(1)];
+    assert_eq!(presses(&empty()), [column(Side::Ethereum), read].concat(), "nothing to forget");
+    assert_eq!(presses(&failed()), [column(Side::Private), both()].concat());
     let mut s = received();
     s.vault.saved = false;
-    assert_eq!(presses(&s), [column(Side::Ethereum), forget].concat());
+    assert_eq!(presses(&s), [column(Side::Ethereum), both()].concat());
     assert_eq!(activity::listed(&s).len(), 8);
+    crate::side_keys::click(&mut s, Press::Footer(1));
+    assert!(reading::on(&s), "a reading starts");
+    crate::side_keys::click(&mut s, Press::Footer(1));
+    assert!(!reading::on(&s), "and stops");
     crate::side_keys::click(&mut s, Press::Footer(0));
     assert_eq!(activity::listed(&s).len(), 8, "the first press only asks");
     assert!(s.failure.is_some());

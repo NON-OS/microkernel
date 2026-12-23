@@ -20,10 +20,12 @@
 //! the window holds of it.
 
 pub mod book;
+pub mod chain;
 mod disk;
 pub mod file;
 pub mod held;
 pub mod pool;
+pub mod reading;
 mod record;
 pub mod seen;
 

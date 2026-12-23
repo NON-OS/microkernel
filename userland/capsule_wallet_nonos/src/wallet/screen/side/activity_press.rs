@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one press on Activity: forget the history, at the second press.
+//! The presses on Activity: read token payments from the chain, or stop,
+//! and forget the history, at the second press.
 
 use nonos_app_skeleton::EventOutcome;
 
+use crate::wallet::history::reading;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::State;
 
@@ -38,6 +40,8 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
             state.history.asked = true;
             state.failure = Some(SURE);
         }
+        Press::Footer(1) if reading::on(state) => state.history.reading = None,
+        Press::Footer(1) => reading::start(state),
         Press::Dismiss => {
             state.history.asked = false;
             state.failure = None;

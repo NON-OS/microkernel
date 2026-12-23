@@ -20,6 +20,8 @@
 //! list that is trusted, nothing is written on a boot that keeps nothing,
 //! and what is forgotten is gone from the disk.
 
+mod chain;
+
 use wallet_screen_proofs::wallet::history::book::{forget, put, take, Amiss, Shelf, Wrote};
 use wallet_screen_proofs::wallet::history::file::{body, opened, sealed, Rows, Span, FILE_LEN};
 use wallet_screen_proofs::wallet::history::seen::{dated, merge, SEEN_MAX};

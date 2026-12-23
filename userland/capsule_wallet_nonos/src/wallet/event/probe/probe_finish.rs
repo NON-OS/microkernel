@@ -69,6 +69,10 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
                 }
             }
         }
+        Finished::Logs { rows, who, stretch, page } => {
+            crate::wallet::history::reading::took(state, &who, &stretch, page, rows.as_deref());
+            true
+        }
         Finished::Follow { followed, address, chain } => {
             let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
             let ours =
