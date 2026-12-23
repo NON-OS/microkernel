@@ -19,7 +19,7 @@ pub fn describe(ctx: &Context, say: &mut impl FnMut(&[u8], Style, u32)) {
     say(driver_line(n, &mut line), Style::Hint, HINT);
     // No driver answering is not a wait: say what to do instead.
     if n.driver.is_none() && !crate::setup::machine::network_off_boot() {
-        say(b"Use Ethernet or a USB Wi-Fi adapter; Settings names the chip.", Style::Hint, HINT);
+        say(b"Use Ethernet or USB tethering; Settings names the chip.", Style::Hint, HINT);
     }
     if n.joining {
         say(b"Joining. This takes up to 30 seconds.", Style::Body, FG);
