@@ -39,6 +39,7 @@ pub mod publish_document;
 #[cfg(feature = "nonos-dev-attest")]
 mod publish_produce;
 mod quote_shape;
+pub mod reason;
 
 pub use attest::attest;
 pub use binding::{qualifying_data, DmaPosture};

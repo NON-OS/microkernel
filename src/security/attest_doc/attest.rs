@@ -28,6 +28,7 @@ use crate::security::tpm::ak::load_ak;
 /// asks does not need to occupy a TPM object slot, and the derivation is
 /// deterministic so it costs the same whenever it happens.
 pub fn attest(challenge: &[u8; 32]) -> Result<AttestationDoc, AttestDocError> {
-    let handle = load_ak().map_err(AttestDocError::Tpm)?;
-    produce(handle, challenge)
+    let outcome = load_ak().map_err(AttestDocError::Tpm).and_then(|h| produce(h, challenge));
+    super::reason::note(&outcome);
+    outcome
 }

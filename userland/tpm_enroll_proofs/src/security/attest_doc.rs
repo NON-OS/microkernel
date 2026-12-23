@@ -34,8 +34,11 @@ pub mod publish_document;
 pub mod publish_produce;
 #[path = "../../../../src/security/attest_doc/quote_shape.rs"]
 pub mod quote_shape;
+#[path = "../../../../src/security/attest_doc/reason.rs"]
+pub mod reason;
 
 mod judge_tests;
 mod log_cap_tests;
 mod publish_tests;
+mod reason_tests;
 mod tests;
