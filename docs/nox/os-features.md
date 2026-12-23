@@ -76,7 +76,7 @@ Fixed at deployment: bond, jury, jury fee, challenge stake ([registry_state.vy](
 | | |
 |---|---|
 | Purpose | Private NOX transfers with one proof and one transaction, and the source the meter is funded from. |
-| Called by | `userland/capsule_shield` and `userland/shield_core`; the CLAIM of the meter, op 16, against the ABI of the Sepolia pool (kind 20, views 60, 61 and 70 to 75). |
+| Called by | `userland/capsule_shield` and `userland/shield_core`; the CLAIM of the meter, op 16, against the ABI of the older Sepolia pool (kind 20, views 60, 61 and 70 to 75), which development images alone name. |
 | Contract | `NoxShieldPool.vy` (`settle`, `claim`, `owed`, `spent`, `root`; [settle](../../nox/vyper/src/NoxShieldPool.vy#L59 "settle"), [claim](../../nox/vyper/src/NoxShieldPool.vy#L127 "claim"), [exports](../../nox/vyper/src/NoxShieldPool.vy#L25 "exports")). Its transfer proof and verifier are not built (`docs/security/private-transfers.md`). |
 | NOX flows | The deposit of the sender enters the pool on `settle`; the amount is paid to the counterparty, or credited when the payment fails and claimed later; the fee and tip are paid in ETH to the payee the submitter names. No NOX fee split. Amounts are multiples of `UNIT` ([UNIT](../../nox/vyper/src/shield_record.vy#L21 "UNIT")). |
 | Trust | The verifier pinned by code hash is sound; no contract moves funds on a verifier below `FUNDS_THRESHOLD_BITS` ([RELEASES_FUNDS](../../nox/vyper/src/NoxV4Verifier.vy#L35 "RELEASES_FUNDS")). |

@@ -70,7 +70,11 @@ refused before the pool core sees it: a payment of 1186 bytes, a record of
 [`IDX`](../../userland/shield_pool_chain/src/transfer.rs#L27 "IDX")); one hour of fuzz, corpus in
 `userland/shield_pool_chain/fuzz/corpus/logs`.
 
-The older Shield pool on Sepolia verifies a 37-limb STARK of about 95 KB per
+No release has the older Shield pool on Sepolia: its address, its landers and
+its requests are in development images alone
+([`SEPOLIA_SHIELD`](../../userland/nonos_nox_config/src/deploy/sepolia.rs#L24 "SEPOLIA_SHIELD")), and the service of a release refuses
+each of those requests
+([`NOT_IN_A_RELEASE`](../../userland/capsule_shield/src/dispatch.rs#L30 "NOT_IN_A_RELEASE")). That pool verifies a 37-limb STARK of about 95 KB per
 spend, reaches the chain through landers (Tor onion services that submit
 for a fee) and passes withdrawals through an `AmountPolicy` whose guardian
 can pause them for up to 14 days (`userland/shield_core/src/net/pools.rs`,

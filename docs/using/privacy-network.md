@@ -62,7 +62,7 @@ Every program that opens its own connections asks one library, `nonos_route_link
 | Terminal `ping`, `nslookup`, `push` | Run only when Direct is the default. Otherwise they print why and send nothing. |
 | Terminal `pull` | Direct when that is the default; over Tor otherwise, as model downloads go. With Tor not running it prints why and sends nothing. |
 | Wallet | Never Direct. Under a Direct default it uses Nym, or Tor when Nym is not running. |
-| Wallet NOX Shield | Only Nym or Tor, as the default names them. Under a Direct default it does not connect. |
+| Private pool of the wallet | Only Nym or Tor, as the default names them. Under a Direct default it does not connect. |
 | Qwen model downloads | Over Tor, whatever the default. You can choose Direct for one download. |
 | Linux package installs | Over Tor, whatever the default, except a mirror on a private address, which is dialled directly. |
 | Linux programs run with `linux` | No connection off the machine. |

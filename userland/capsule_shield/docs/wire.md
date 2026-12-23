@@ -42,7 +42,9 @@ a reply is the sequence number, a status and a body of `key=value` lines
 (`shield_wire`). Answers are immediate. Long work (open, sync, review,
 confirm, quote, send, withdraw, follow, self-settle, take back) starts as one
 background job and answers `STATUS_STARTED`; the window polls `OP_RESULT`
-each tick and may `OP_CANCEL` a proof. A second job while one runs is
+each tick and may `OP_CANCEL` a proof. A release answers the ops of the
+older pool on Sepolia (1 to 13, 17, 18 and 27) with `STATUS_REFUSED`
+(`userland/capsule_shield/src/dispatch.rs`). A second job while one runs is
 answered `STATUS_BUSY` with the name of the running job (`userland/capsule_shield/src/jobs.rs`).
 
 `OP_POOL_ADDRESS` (19) answers at once with the address of the shielded pool

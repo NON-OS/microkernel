@@ -48,5 +48,6 @@ passes through a shielded pool. Three shielded pools exist apart from them:
   (`userland/capsule_wallet_nonos/src/wallet/shield/`). No other network
   names one (`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`).
 - The Shield pool on Sepolia, in Solidity, reached through landers and with
-  a guardian that can pause withdrawals, both operators
+  a guardian that can pause withdrawals, both operators; development images
+  alone have it
   (`docs/security/private-transfers.md`).

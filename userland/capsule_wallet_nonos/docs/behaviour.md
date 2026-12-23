@@ -29,8 +29,8 @@ the pool seam.
   the blob back and asks the keyring to open it. The keyring answers either
   request only for a sender that owns one of the endpoints of the wallet.
 - **Networks.** `userland/capsule_wallet_nonos/src/wallet/chain.rs` holds Ethereum mainnet and Sepolia: the
-  RPC host, the NOX and USDC contracts, staking (mainnet) and the shield pool
-  (Sepolia). A switch drops every reading and review from the other network,
+  RPC host, the NOX and USDC contracts, staking and the shielded pool (both
+  mainnet). A switch drops every reading and review from the other network,
   closes the shield store, and is held while a broadcast or shield job runs.
 - **Local dev chain.** A development or lab image (the `dev-chain` feature,
   through `CAPSULE_DEV_CARGO_FEATURES`) adds a third network, chain 31337, the
@@ -52,8 +52,9 @@ the pool seam.
 - **Shield.** The shield keys and notes live in `capsule_shield`
   (`nonos.shield`), which runs shield_core. The wallet starts its jobs and
   polls their result (`src/wallet/shield`); the screens are
-  `src/wallet/screen/shield`. On mainnet the screens say the pool is not
-  deployed there and offer Sepolia. On the receive screen P copies the
+  `src/wallet/screen/shield`. The pool is on mainnet; on Sepolia the screens
+  say the network has none, and only a development image has the older pool
+  there. On the receive screen P copies the
   shielded pool address at tree depth 26: the recovery words go from the
   keyring to the shield (`OP_POOL_ADDRESS`), only a whole `nox1` address
   reaches the clipboard, and its fingerprint is shown to compare the pasted

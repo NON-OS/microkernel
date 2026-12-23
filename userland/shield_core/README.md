@@ -4,6 +4,9 @@ The NOX Shield wallet core the `nonos.shield` capsule runs: NON-OS/shield-core
 at `210adf4`, the Rust core both phone apps run, taken whole with its tests
 and pinned vectors, so the capsule makes the same bytes the phones make.
 
+Its `Wallet` works the older pool on Sepolia, which only a development image
+opens (`nonos_nox_config::SEPOLIA_SHIELD`).
+
 What differs from the phones:
 
 | Phones | Here |
