@@ -36,7 +36,7 @@ Unless the NONOS db certificate is enrolled in your firmware, turn Secure Boot o
 
 A Standard boot runs without a TPM, with these things missing:
 
-- No rollback floor. The menu shows `ROLLBACK` with `NO COUNTER`, the loader notes `No TPM: rollback protection is off`, and an older signed kernel would boot.
+- No rollback floor. The text menu shows `rollback no counter`, the loader shows the rollback check as `not checked`, and an older signed kernel would boot.
 - No measured check of the loader. The kernel checks the loader file the loader handed over, on the word of the loader itself, and its log says `self-reported, not measured`.
 - No key for an installed disk [data volume](../overview/glossary-claim-epoch.md#data-volume). The kernel derives that key from the TPM ([kernel_label.rs](../../src/security/tpm/machine_key/kernel_label.rs#L37 "derive_for_kernel")), and without one it leaves the volume closed.
 - No remembered Wi-Fi networks. A remembered passphrase is sealed with ChaCha20-Poly1305 under a key the TPM derives ([file.rs](../../userland/nonos_wifi_client/src/saved/file.rs#L29 "seal_file")), and is never written in the clear. Without a TPM, remembering a network fails with `No TPM to seal the passphrase with` ([error.rs](../../userland/nonos_wifi_client/src/saved/error.rs#L44 "NoTpm")).

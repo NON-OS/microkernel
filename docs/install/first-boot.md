@@ -4,7 +4,7 @@ Answer the fourteen steps of first-boot setup, in order: what each answer change
 
 ## What starts before setup
 
-After the boot menu, the loader checks the kernel, shows its proofs panel for a moment and hands over. The kernel starts the compositor and the input router, and setup runs on them before any desktop app.
+After the boot menu, the loader checks the kernel, shows each check as it passes and hands over. The kernel starts the compositor and the input router, and setup runs on them before any desktop app.
 
 Setup does not run:
 

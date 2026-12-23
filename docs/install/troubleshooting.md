@@ -9,10 +9,10 @@ Find the last thing the machine showed, then read its section.
 | Last thing you saw | Read |
 |---|---|
 | no NONOS screen at all | [The firmware does not start the stick](#the-firmware-does-not-start-the-stick) |
-| `REFUSED HERE: NO` under a boot menu entry | [The boot menu says REFUSED HERE](#the-boot-menu-says-refused-here) |
-| `BOOT REFUSED` and a title | [The loader stops](#the-loader-stops) |
+| `Refused here, missing:` under a boot menu entry | [The boot menu says Refused here](#the-boot-menu-says-refused-here) |
+| the Ø in amber and a title beside it, or `boot refused` | [The loader stops](#the-loader-stops) |
 | a notice band, such as `NONOS BOOT STOPPED` | [The kernel stops](#the-kernel-stops) |
-| the boot menu or the loader proofs panel, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
+| the boot menu or the checks of the loader, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
 | a `[PROFILE]` line, or an app that does not open | [Programs that do not start](#programs-that-do-not-start) |
 | a message in setup, or a Wi-Fi join that fails | [Setup and Wi-Fi](troubleshooting-setup.md#setup-and-wi-fi) |
 | a message in the installer | [The installer](troubleshooting-setup.md#the-installer) |
@@ -22,7 +22,7 @@ Find the last thing the machine showed, then read its section.
 
 Before you change anything, keep what the machine told you:
 
-- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([hold.rs](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31 "HOLD_S")). Write down its title and the text under `REASON FROM THE LOADER` ([draw.rs](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L48 "section")).
+- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([hold.rs](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31 "HOLD_S")). Write down its title and the reason, the last line of the words, in amber.
 - The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines ([log.rs](../../userland/capsule_terminal/src/command/builtin/log.rs#L30 "NEWEST")), `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
 - The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log` ([options.py](../../tools/nonos_qemu/options.py#L79 "add_argument")).
 
@@ -46,23 +46,23 @@ If no NONOS screen appears at all, either the firmware did not start the loader,
 - With [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on, the firmware starts the loader only if it trusts the NONOS db certificate, because the seal signs the loader with that key alone. Turn Secure Boot off and boot Standard ([Requirements](requirements.md#secure-boot-and-the-tpm)). Not tested in this release.
 - Write the stick again and compare it with the image ([Check the write](usb-stick.md#check-the-write)).
 
-## The boot menu says REFUSED HERE
+## The boot menu says Refused here
 
-Under each entry the menu says whether this machine meets what that entry needs. After `REFUSED HERE: NO` it names what is missing ([about.rs](../../nonos-bootloader/src/bootmenu/about.rs#L106 "REFUSED"), [ready.rs](../../nonos-bootloader/src/bootmenu/ready.rs#L55 "missing")):
+Under the selected entry the menu says when this machine does not meet what that entry needs. After `Refused here, missing:` it names what that is ([ready.rs](../../nonos-bootloader/src/bootmenu/ready.rs#L36 "needs")):
 
 | Name | What to do |
 |---|---|
-| `CRYPTO SELF-TEST` | the BLAKE3 or Ed25519 of the loader itself gave a wrong answer; write the stick again |
-| `SIGNING KEYS` | this loader carries no key to check the kernel with; use a sealed image |
-| `HARDWARE RNG` | turn on RDRAND or the TPM in the firmware; a virtual machine needs virtio-rng |
-| `SECURE BOOT`, `PK`, `DB` | Hardened, or any entry on a `hardened` or `airgapped` image: turn Secure Boot on, with its keys enrolled, or pick Standard on a `standard` image |
+| `crypto self-test` | the BLAKE3 or Ed25519 of the loader itself gave a wrong answer; write the stick again |
+| `signing keys` | this loader carries no key to check the kernel with; use a sealed image |
+| `hardware RNG` | turn on RDRAND or the TPM in the firmware; a virtual machine needs virtio-rng |
+| `Secure Boot`, `PK`, `db` | Hardened, or any entry on a `hardened` or `airgapped` image: turn Secure Boot on, with its keys enrolled, or pick Standard on a `standard` image |
 | `TPM 2.0` | Hardened, or any entry on a `hardened` or `airgapped` image: turn the TPM on in the firmware, or pick Standard on a `standard` image |
 
 Air-Gapped also needs a TPM, though the menu does not list it there ([Boot modes](boot-modes.md)).
 
 ## The loader stops
 
-A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT HAPPENED`, `WHAT TO DO` and `REASON FROM THE LOADER` ([draw.rs](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L43 "BOOT")). The title comes from the start of the reason. The titles this release shows ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L24 "title"), [platform.rs](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21 "PLATFORM")):
+A loader refusal shows a title, what happened, what to do, and the reason of the loader in amber. Beside it stand the checks, the one that refused in amber too. The title comes from the start of the reason. The titles this release shows ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L24 "title"), [platform.rs](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21 "PLATFORM")):
 
 | Title | Meaning | What to do |
 |---|---|---|
@@ -73,7 +73,7 @@ A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT
 | The kernel has no STARK attestation | this loader boots only an enrolled kernel | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
 | This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
-| This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the `REFUSED HERE` line of the menu names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
+| This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the `Refused here` line of the menu names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
 | Not enough randomness | the hardware gave too little randomness for the keys of the boot | turn on RDRAND or the TPM |
 | Boot stopped | any other reason; the reason itself says what stopped | keep the reason and report it |
 

@@ -16,7 +16,7 @@ This page holds the diagrams of the whole system, the start-up path, trust and r
 
 ![The boot, stage by stage](../media/diagram-boot-steps.svg)
 
-*Figure 3. The boot, stage by stage. Sources: [`nonos-bootloader/src/entry/pipeline.rs:28`](../../nonos-bootloader/src/entry/pipeline.rs#L28 "run_verified_boot"), [`nonos-bootloader/src/display/boot/steps.rs:45`](../../nonos-bootloader/src/display/boot/steps.rs#L45 "set").*
+*Figure 3. The boot, stage by stage. Source: [`nonos-bootloader/src/entry/pipeline.rs:28`](../../nonos-bootloader/src/entry/pipeline.rs#L28 "run_verified_boot").*
 
 ![The boot chain and the TPM registers each stage uses](../media/diagram-boot-chain.svg)
 

@@ -5,18 +5,18 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
 ## The sources
 
 - The menu
-  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:45-48`](../../nonos-bootloader/src/bootmenu/run.rs#L45-L48 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
+  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:51-54`](../../nonos-bootloader/src/bootmenu/run.rs#L51-L54 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
   - The entries, in order: `ENTRIES`, [`nonos-bootloader/src/bootmenu/entries.rs:41-70`](../../nonos-bootloader/src/bootmenu/entries.rs#L41-L70 "ENTRIES").
   - The default entry: `default_index`, [`nonos-bootloader/src/bootmenu/keys.rs:42-47`](../../nonos-bootloader/src/bootmenu/keys.rs#L42-L47 "default_index").
   - The countdown: `TIMEOUT_S`, `nonos-bootloader/src/bootmenu/run.rs`.
   - Quiet or menu first: `start_for` and `QUIET_EVERYWHERE`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
   - The keys: `special` and `printable`, [`nonos-bootloader/src/bootmenu/input.rs:37-58`](../../nonos-bootloader/src/bootmenu/input.rs#L37-L58 "printable"), and `apply`, [`nonos-bootloader/src/bootmenu/keys.rs:23-35`](../../nonos-bootloader/src/bootmenu/keys.rs#L23-L35 "apply").
-  - The four machine facts: `secure_boot_enabled` and `measured_boot_active`, [`nonos-bootloader/src/bootmenu/platform.rs:41-58`](../../nonos-bootloader/src/bootmenu/platform.rs#L41-L58 "measured_boot_active").
-  - What the verdict can name: `missing`, [`nonos-bootloader/src/bootmenu/ready.rs:55-69`](../../nonos-bootloader/src/bootmenu/ready.rs#L55-L69 "missing").
+  - The facts of the machine: `Machine`, [`nonos-bootloader/src/bootmenu/model.rs:62`](../../nonos-bootloader/src/bootmenu/model.rs#L62 "Machine").
+  - What the verdict can name: `missing`, [`nonos-bootloader/src/display/tui/model.rs:89-103`](../../nonos-bootloader/src/display/tui/model.rs#L89-L103 "missing").
 - What each entry changes
   - The checks lines: `STD`, [`nonos-bootloader/src/bootmenu/entries.rs:73`](../../nonos-bootloader/src/bootmenu/entries.rs#L73 "STD"), and `SecurityMode::Hardened`, [`nonos-bootloader/src/bootmenu/entries.rs:49-54`](../../nonos-bootloader/src/bootmenu/entries.rs#L49-L54 "Hardened").
-  - The build floor is raised, never lowered: `policy_of`, [`nonos-bootloader/src/bootmenu/ready.rs:43-52`](../../nonos-bootloader/src/bootmenu/ready.rs#L43-L52 "policy_of").
-  - The loader column of the table rests on the checks lines and on `missing`, which mirrors the loader policy check, [`nonos-bootloader/src/bootmenu/ready.rs:55-69`](../../nonos-bootloader/src/bootmenu/ready.rs#L55-L69 "missing"). The signature, Secure Boot and RNG checks themselves run in the loader verification module, which these pages do not cover; the TPM and rollback rules are read from the code.
+  - The build floor is raised, never lowered: `policy_of`, [`nonos-bootloader/src/bootmenu/ready.rs:28-37`](../../nonos-bootloader/src/bootmenu/ready.rs#L28-L37 "policy_of").
+  - The loader column of the table rests on the checks lines and on `missing`, which mirrors the loader policy check, [`nonos-bootloader/src/display/tui/model.rs:89-103`](../../nonos-bootloader/src/display/tui/model.rs#L89-L103 "missing"). The signature, Secure Boot and RNG checks themselves run in the loader verification module, which these pages do not cover; the TPM and rollback rules are read from the code.
   - The modes that need a TPM: `requires_tpm`, [`nonos-bootloader/src/menu/types/mode.rs:57-60`](../../nonos-bootloader/src/menu/types/mode.rs#L57-L60 "requires_tpm").
   - Air-Gapped without a readable floor: `Floor::Refuse`, [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:52-62`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L52-L62 "Refuse").
   - A floor above the kernel index: `Floor::Held`, `nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`.

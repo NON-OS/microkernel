@@ -57,14 +57,14 @@ corners, a thin outline and a shadow, with nothing drawn over what they show.
 
 ## What a reader should know
 
-- **No DMA protection reads `ON` on every menu frame.** A `dev-qemu` loader
+- **No DMA protection reads `on` on every menu frame.** A `dev-qemu` loader
   gives that consent itself, since no person sits at the menu of a virtual
   machine (`EMULATION_CONSENT`,
   [`nonos-bootloader/src/boot_entry/vars.rs:73-78`](../../../nonos-bootloader/src/boot_entry/vars.rs#L73-L78 "EMULATION_CONSENT")).
   Every other loader takes it from the menu alone
   ([`nonos-bootloader/src/boot_entry/vars.rs:75-77`](../../../nonos-bootloader/src/boot_entry/vars.rs#L75-L77 "nonos-release"))
   and shows `off` until then
-  ([`nonos-bootloader/src/bootmenu/list.rs:55-60`](../../../nonos-bootloader/src/bootmenu/list.rs#L55-L60 "dma_consent")).
+  ([`nonos-bootloader/src/bootmenu/model.rs:47`](../../../nonos-bootloader/src/bootmenu/model.rs#L47 "Toggle")).
 - **Hardened is refused** because the firmware has no Secure Boot keys.
 - **The desktop folders** `workspace`, `documents`, `readme.txt` and `recon`
   are seeded by the development image; `recon` is the scope of the recon

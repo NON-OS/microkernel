@@ -28,7 +28,7 @@ flowchart TD
    handoff ([`nonos-bootloader/src/main.rs:27`](../../nonos-bootloader/src/main.rs#L27 "efi_main"), [`nonos-bootloader/src/entry/pipeline.rs:28`](../../nonos-bootloader/src/entry/pipeline.rs#L28 "run_verified_boot")).
 2. `verify_kernel_crypto` checks the size and footer, hashes the kernel,
    checks the signature and then the attestation trailer
-   ([`nonos-bootloader/src/kernel_verify/verify.rs:32`](../../nonos-bootloader/src/kernel_verify/verify.rs#L32 "verify_kernel_crypto")).
+   ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")).
    A hybrid signature is valid only when both halves are
    ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:41`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid")).
 3. `attests_under` refuses a zero root, parses the v4 trailer, folds the
@@ -36,7 +36,7 @@ flowchart TD
    ([`nonos-bootloader/src/kernel_verify/self_attest_check.rs:20`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L20 "attests_under"), [`nonos-bootloader/src/kernel_verify/self_attest.rs:20`](../../nonos-bootloader/src/kernel_verify/self_attest.rs#L20 "DEPTH")).
 4. `attest_kernel` resets the machine when the trailer is missing or
    refused, in every build mode
-   ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34 "attest_kernel"), [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset")).
+   ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34 "attest_kernel"), [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:57`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L57 "fatal_reset")).
 5. `jump_to_kernel` enters `kernel_entry`, which checks the handoff block:
    pointer, magic, version, size and security fields
    ([`nonos-bootloader/src/handoff/jump/entry.rs:30`](../../nonos-bootloader/src/handoff/jump/entry.rs#L30 "jump_to_kernel"), [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"), [`src/boot/handoff/api/init.rs:52`](../../src/boot/handoff/api/init.rs#L52 "init_handoff")).
@@ -53,6 +53,6 @@ says that nothing in the kernel calls it
 The verified-boot ledger is the loader screen for these checks: five lines,
 one per check, in the order the loader runs them, that only show what the
 loader found and decide nothing
-([`nonos-bootloader/src/display/boot/ledger/model.rs:51`](../../nonos-bootloader/src/display/boot/ledger/model.rs#L51 "LINES")). On this
+([`nonos-bootloader/src/display/boot/ledger/model.rs:44`](../../nonos-bootloader/src/display/boot/ledger/model.rs#L44 "LINES")). On this
 commit the loader does not fill it (`tools/nonos-media/README.md`, open
 items).
