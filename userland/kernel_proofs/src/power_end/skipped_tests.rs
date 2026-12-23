@@ -21,8 +21,9 @@ use super::last_words::Wiped;
 use super::machine::{run, Rig};
 use super::wipe_order::PARTS;
 
-const SAID: [(&str, &str); 11] = [
+const SAID: [(&str, &str); 12] = [
     ("devices", "[ZS] devices not all stopped: a table's lock was held"),
+    ("volume key", "[ZS] volume key not wiped: its lock was held"),
     ("key vault", "[ZS] key vault held: its keys go with the heap, not before"),
     ("dma", "[ZS] DMA frames not all wiped: a table's lock was held"),
     ("frame", "[ZS] boot framebuffer not wiped: its driver holds it"),
@@ -60,5 +61,5 @@ fn a_cpu_still_running_is_said_for_each_part_it_costs() {
     };
     let redraw = "[ZS] boot framebuffer may be drawn again: a cpu did not halt";
     assert_eq!(between("frame", "spaces, tried"), [redraw]);
-    assert_eq!(between("spaces, tried", "names"), [SAID[5].1, SAID[6].1]);
+    assert_eq!(between("spaces, tried", "names"), [SAID[6].1, SAID[7].1]);
 }

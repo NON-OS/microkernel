@@ -23,15 +23,16 @@
 //!
 //! 1. Stop the other CPUs (the panic handler NMI or IPI) and wait, for a
 //!    bounded time, for each to say it has halted.
-//! 2. Read what soft-off needs (`arch::power::prepare`), and drop the RAM log:
-//!    the last locks this path tries, and it never waits for one.
+//! 2. Read what soft-off needs (`arch::power::prepare`), zero the key of the
+//!    data volume and drop the RAM log: the last locks this path tries, and
+//!    it never waits for one.
 //! 3. Wipe: the kernel heap, by the extent the allocator keeps in two
 //!    atomics, minus the stack of the panic path and the kernel image
 //!    (`panic_plan`). No lock, no allocation and no log from here on.
 //! 4. Soft-off from what step 2 read (`arch::power::enter`).
 //!
 //! The heap is where the map of the key vault, IPC payloads and the file caches
-//! live, so they go with it. Process memory is not
+//! live, so they go with it; the key of the data volume is in a static. Process memory is not
 //! reached: its frames come from the page allocator, and finding them takes
 //! the locks above (docs/security/privacy-guarantees.md says what that
 //! leaves). Page tables come from the page allocator too, never the heap, so
@@ -53,6 +54,10 @@ pub(crate) fn panic_wipe_and_off() -> ! {
     // The log ring and the serial tail are statics the heap span below
     // misses. The lines of a panic are already printed; a held lock leaves that
     // buffer as it is (NKA-2026-044).
+    // The volume key goes first: it opens what stays on the disk.
+    if !crate::fs::blockfs_volume::state::wipe_key_now() {
+        println(b"[ZEROSTATE] panic: volume key not wiped: its lock was held");
+    }
     if !crate::log::wipe_ram_log() {
         println(b"[ZEROSTATE] panic: kernel log not wiped: its lock was held");
     }

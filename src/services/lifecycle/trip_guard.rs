@@ -37,6 +37,37 @@ impl<T> TripLock<T> {
     pub fn write(&self) -> TripWrite<'_, T> {
         TripGuard { lock: self, me: self.wait(true) }
     }
+
+    /// `f` on the data now, as its writer, or None without waiting: when the
+    /// rows are held, or anyone is inside. For a path that may not wait at
+    /// all, the power-off wipe once the other CPUs have stopped.
+    pub fn try_now<R>(&self, f: impl FnOnce(&mut T) -> R) -> Option<R> {
+        let rows = self.rows.try_lock()?;
+        if !rows.free() {
+            return None;
+        }
+        // SAFETY: no one is inside and the rows stay held across `f`, so no
+        // guard can be granted until it returns.
+        Some(f(unsafe { &mut *self.data.get() }))
+    }
+}
+
+impl<T> TripLock<T> {
+    /// Every byte of the data zeroed, whoever is inside: what is left of a
+    /// secret in it goes too. Nothing may read the data again.
+    ///
+    /// # Safety
+    /// No holder or waiter of this lock ever runs again, as once a power-off
+    /// has halted every other CPU and masked this one, and the caller never
+    /// takes the lock after.
+    pub(crate) unsafe fn erase(&self) {
+        let data = self.data.get().cast::<u8>();
+        for i in 0..core::mem::size_of::<T>() {
+            // SAFETY: i lies inside the T the cell owns, and by the contract
+            // no one else reaches it now or reads it as a T again.
+            unsafe { core::ptr::write_volatile(data.add(i), 0) };
+        }
+    }
 }
 
 impl<T, const WHOLE: bool> Deref for TripGuard<'_, T, WHOLE> {

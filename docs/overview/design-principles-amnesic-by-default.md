@@ -33,17 +33,20 @@ both run the [ZeroState](glossary-stark-proof.md#zerostate) wipe first (`shutdow
 [`src/syscall/dispatch/router/admin/shutdown.rs:28-30`](../../src/syscall/dispatch/router/admin/shutdown.rs#L28-L30 "shutdown"), `reboot` in
 [`src/syscall/dispatch/router/admin/reboot.rs:29-31`](../../src/syscall/dispatch/router/admin/reboot.rs#L29-L31 "reboot")): the other CPUs are
 stopped, then memory is wiped, then the firmware is called (`terminate` in
-[`src/security/zerostate/terminate.rs:51-69`](../../src/security/zerostate/terminate.rs#L51-L69 "terminate")). The wipe stops claimed devices and
-wipes their DMA buffers before it wipes process memory, kernel stacks,
-filesystem caches, the kernel key vault, the RAM log and the heap
-(`zerostate_shutdown_wipe` in
-[`src/security/hardening/memory_sanitization/shutdown_wipe.rs:30-80`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L30-L80 "zerostate_shutdown_wipe")).
+[`src/security/zerostate/terminate.rs:56-58`](../../src/security/zerostate/terminate.rs#L56-L58 "terminate")). The wipe stops claimed devices,
+then wipes the data volume key, the kernel key vault, the DMA buffers, the
+runs held for them, the boot framebuffer, process memory, kernel stacks, the
+RAM log and the heap, the filesystem caches with it, and says on serial each
+part it could not reach (`wipe` in
+[`src/security/hardening/memory_sanitization/wipe_order.rs:50-77`](../../src/security/hardening/memory_sanitization/wipe_order.rs#L50-L77 "wipe")).
 
 The limits: stopping the other CPUs is best effort. On an interrupt controller
 that refuses the broadcast, the wipe covers what the running core can reach
-(`terminate` in [`src/security/zerostate/terminate.rs:51-55`](../../src/security/zerostate/terminate.rs#L51-L55 "terminate")). Kernel statics
-outside the heap are not wiped, the data volume key in `VOLUME` among them
-([`src/fs/blockfs_volume/state.rs:35-40`](../../src/fs/blockfs_volume/state.rs#L35-L40 "VOLUME")). A live stick in-memory volume is not
+(`terminate` in [`src/security/zerostate/terminate.rs:56-58`](../../src/security/zerostate/terminate.rs#L56-L58 "terminate")). Kernel statics
+outside the heap are not wiped, apart from the host name, the data volume key
+in `VOLUME` and the RAM log; the key is left when its lock is held
+while a CPU that did not halt may still run, and the line says so
+([`src/fs/blockfs_volume/state.rs:60-68`](../../src/fs/blockfs_volume/state.rs#L60-L68 "wipe_key_now")). A live stick in-memory volume is not
 wiped either: `Ram` keeps its sealed sectors in frames outside the heap
 (`src/fs/cryptoblock/ram.rs:41-47`).
 

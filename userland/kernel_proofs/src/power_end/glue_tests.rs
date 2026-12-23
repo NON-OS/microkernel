@@ -31,6 +31,7 @@ const FRAME: &str = include_str!("../../../../src/kernel_core/init/framebuffer/w
 fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
     for (part, call) in [
         ("devices", "crate::hardware::broker::quiesce_all_devices().is_some()"),
+        ("volume_key", "crate::fs::blockfs_volume::state::wipe_key_now()"),
         ("key_vault", "crate::crypto::vault::zeroize_all_keys()"),
         ("dma_frames", "crate::hardware::broker::dma_wipe_live_grants().is_some()"),
         ("boot_frame", "crate::kernel_core::init::framebuffer::wipe_boot_frame()"),

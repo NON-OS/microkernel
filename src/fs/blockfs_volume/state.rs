@@ -19,6 +19,7 @@
 //! `READS` is the read cache of the volume.
 
 use crate::fs::blockfs::{BlockFsMount, ReadCache};
+use crate::security::hardening::memory_sanitization::zero::secure_zero_slice;
 use crate::services::lifecycle::TripLock;
 
 pub(super) struct VolumeState {
@@ -50,3 +51,18 @@ pub(crate) fn forget_holder(pid: u32) {
 /// writes made to it, so another volume, a moved window or any write leaves
 /// nothing to reuse.
 pub(super) static READS: ReadCache = ReadCache::new();
+
+/// The key of the open volume zeroed, for the power-off and the panic, without
+/// waiting. A holder keeps the lock while it sleeps for the disk, so on the
+/// last CPU running the state is zeroed whoever is inside. While another CPU
+/// may still run, only a free lock lets it: a writer whose key went to zero
+/// under it would write sectors anyone can read. False when it was held.
+pub(crate) fn wipe_key_now() -> bool {
+    if crate::smp::last_cpu() {
+        // SAFETY: `last_cpu` says every other CPU has halted and this one is
+        // masked on its way to power-off, which never takes the volume again.
+        unsafe { VOLUME.erase() };
+        return true;
+    }
+    VOLUME.try_now(|v| v.iter_mut().for_each(|s| secure_zero_slice(&mut s.key))).is_some()
+}

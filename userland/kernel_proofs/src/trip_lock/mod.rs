@@ -34,6 +34,8 @@ mod glue_marks_tests;
 #[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
+mod glue_try_tests;
+#[cfg(test)]
 mod rule_more_tests;
 #[cfg(test)]
 mod rule_tests;
