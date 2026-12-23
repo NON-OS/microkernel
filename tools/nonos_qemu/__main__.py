@@ -29,8 +29,10 @@
   The data disk is kept between boots, and the encrypted volume with it; a
   new seal or --fresh starts it again from the sealed image.
   nix run .#qemu -- --install-target      with a blank NVMe disk to install to
-  nix run .#qemu -- --install-target 16   that disk at 16 GiB, room for a
-                                          tools partition (install_target.py)
+  nix run .#qemu -- --stick --install-target 16
+                                          that disk at 16 GiB beside the whole
+                                          stick, whose tools partition the
+                                          installer copies (install_target.py)
   nix run .#qemu -- --installed           the installed disk alone
   nix run .#qemu -- --lane nic=e1000e --lane emmc
                                           device lanes, to boot a driver (lanes.py)

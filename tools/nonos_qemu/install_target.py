@@ -21,3 +21,29 @@ def attach(target, gb):
     if have != want:
         return f"install target {target} is {have} bytes, not {gb} GiB: remove it first"
     return None
+
+
+SECTOR = 512
+# d2f862a1-c9ef-4427-b765-b5abdb9e9002 as the GPT stores it
+# (src/hardware/block_device/gpt/tools.rs).
+TOOLS_TYPE = bytes.fromhex("a162f8d2efc92744b765b5abdb9e9002")
+ENTRIES_MAX = 256
+
+
+def carries_tools(image):
+    """Whether the primary GPT of image names a NONOS-TOOLS partition. Only
+    --stick boots that table: the other boot copies the store alone and drops
+    the table, so its toolchains would never reach the installer."""
+    with open(image, "rb") as f:
+        f.seek(SECTOR)
+        head = f.read(92)
+        if len(head) < 92 or head[:8] != b"EFI PART":
+            return False
+        lba = int.from_bytes(head[72:80], "little")
+        count = min(int.from_bytes(head[80:84], "little"), ENTRIES_MAX)
+        size = int.from_bytes(head[84:88], "little")
+        if size < 16:
+            return False
+        f.seek(lba * SECTOR)
+        table = f.read(count * size)
+    return any(table[i:i + 16] == TOOLS_TYPE for i in range(0, len(table) - 15, size))
