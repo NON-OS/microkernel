@@ -26,7 +26,7 @@ Absorbing appends the suffix byte, pads with zeros to a multiple of the rate, se
 | `Shake128` | 256 bits | 168 bytes | chosen at `finalize` | `0x1f` | [`src/crypto/hash/sha3/shake.rs:32`](../../src/crypto/hash/sha3/shake.rs#L32 "Keccak::new") |
 | `Shake256` | 512 bits | 136 bytes | chosen at `finalize` | `0x1f` | [`src/crypto/hash/sha3/shake.rs:63`](../../src/crypto/hash/sha3/shake.rs#L63 "Keccak::new") |
 
-`Keccak256` is the original Keccak padding, suffix `0x01`, not SHA3-256. A SHAKE output length is written into the sponge just before it finalizes, and the result is a heap vector of that many bytes ([`src/crypto/hash/sha3/shake.rs:39-42`](../../src/crypto/hash/sha3/shake.rs#L39-L42 "output_len")). Each type also has a one-shot function: `sha3_256`, `sha3_512`, `keccak256`, `shake128` and `shake256` ([`src/crypto/hash/sha3/mod.rs:25-29`](../../src/crypto/hash/sha3/mod.rs#L25-L29 "shake256")).
+`Keccak256` is the original Keccak padding, suffix `0x01`, not SHA3-256. A SHAKE output length is written into the sponge just before it finalizes, and the result is a heap vector of that many bytes ([`src/crypto/hash/sha3/shake.rs:39-42`](../../src/crypto/hash/sha3/shake.rs#L39-L42 "output_len")). Each type but `Shake128` also has a one-shot function: `sha3_256`, `sha3_512`, `keccak256` and `shake256` ([`src/crypto/hash/sha3/mod.rs:25-29`](../../src/crypto/hash/sha3/mod.rs#L25-L29 "shake256")).
 
 ## BLAKE3 parameters
 

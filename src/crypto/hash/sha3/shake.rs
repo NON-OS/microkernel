@@ -16,7 +16,7 @@
 
 //! The SHAKE extendable-output functions: `Shake128` and `Shake256` over
 //! the Keccak sponge with caller-chosen output length, and the one-shot
-//! `shake128`/`shake256`.
+//! `shake256`.
 
 extern crate alloc;
 use alloc::vec::Vec;
@@ -83,10 +83,6 @@ impl Default for Shake256 {
     fn default() -> Self {
         Self::new()
     }
-}
-
-pub fn shake128(data: &[u8], output_len: usize) -> Vec<u8> {
-    Shake128::digest(data, output_len)
 }
 
 pub fn shake256(data: &[u8], output_len: usize) -> Vec<u8> {
