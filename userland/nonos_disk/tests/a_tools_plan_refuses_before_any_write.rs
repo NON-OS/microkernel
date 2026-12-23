@@ -23,7 +23,7 @@
 #[path = "common/tools_stick.rs"]
 mod tools_stick;
 
-use nonos_disk::{Listed, ToolsError, ToolsPlan, ToolsSource};
+use nonos_disk::{Listed, ToolsCopy, ToolsError, ToolsPlan, ToolsSource};
 use nonos_toolchain_bundle::BundleError;
 use tools_stick::{bundle, stick, Stick, EINVAL};
 
@@ -36,6 +36,14 @@ const PARTITION: u64 = 8 << 20;
 fn a_partition_too_small_is_refused_before_any_write() {
     let err = ToolsPlan::read(&mut stick(), 2 << 20).err().expect("refused");
     assert!(matches!(err, ToolsError::TooLarge { have, .. } if have == 2 << 20));
+}
+
+#[test]
+fn a_copy_into_a_partition_smaller_than_its_plan_is_refused() {
+    let plan = ToolsPlan::read(&mut stick(), PARTITION).expect("plan").expect("some");
+    let needed = plan.region_len();
+    let err = ToolsCopy::new(plan, 2048, 4096).err().expect("refused");
+    assert_eq!(err, ToolsError::TooLarge { needed, have: 4096 * 512 });
 }
 
 #[test]

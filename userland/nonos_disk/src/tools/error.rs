@@ -44,6 +44,8 @@ pub enum ToolsError {
     Root(u64),
     /// The target refused a transfer.
     Sink(SinkError),
+    /// A transfer at this offset would reach past the partition.
+    Outside { offset: u64 },
     /// A sector read back is not what was written.
     Mismatch { lba: u64 },
     /// A sector or byte count past what 64 bits hold.
@@ -69,6 +71,7 @@ impl fmt::Display for ToolsError {
             ToolsError::Read(i, e) => write!(f, "toolchain {i} could not be read ({e})"),
             ToolsError::Root(i) => write!(f, "toolchain {i} did not hash to its root"),
             ToolsError::Sink(e) => write!(f, "the disk refused a transfer ({})", e.0),
+            ToolsError::Outside { offset } => write!(f, "a write at {offset} past the partition"),
             ToolsError::Mismatch { lba } => write!(f, "sector {lba} read back differs"),
             ToolsError::Overflow => f.write_str("a toolchain size past 64 bits"),
         }

@@ -24,6 +24,9 @@ mod copy;
 mod error;
 mod list;
 mod phase;
+mod place;
+#[cfg(test)]
+mod place_tests;
 mod plan;
 mod source;
 mod stream;

@@ -32,7 +32,7 @@ pub fn partition_bytes() -> u64 {
 /// The copy of what `stick` lists into a target of `FIRST + SECTORS`.
 pub fn copy(stick: &mut dyn ToolsSource, target: &mut Target) -> Result<(u64, u64), ToolsError> {
     let plan = ToolsPlan::read(stick, partition_bytes())?.expect("the stick lists bundles");
-    let mut copy = ToolsCopy::new(plan, FIRST)?;
+    let mut copy = ToolsCopy::new(plan, FIRST, SECTORS)?;
     let mut last = (0, 0);
     for _ in 0..100_000 {
         match copy.step(stick, target)? {
