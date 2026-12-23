@@ -49,6 +49,10 @@ class Mutants(unittest.TestCase):
             tree.mkdir(parents=True)
             for name in ("userland", "tools"):
                 (Path(d) / name).symlink_to(HERE.parent.parent / name)
+            # The rows name steps files of other benchmarks too.
+            for other in HERE.parent.iterdir():
+                if other.is_dir() and other.name != HERE.name:
+                    (Path(d) / "benchmarks" / other.name).symlink_to(other)
             for path in [*HERE.glob("*.py"), *HERE.glob("*.steps")]:
                 if path.name != Path(__file__).name:
                     shutil.copyfile(path, tree / path.name)

@@ -16,9 +16,11 @@
 """The SOAK load and its steps without a guest: an until: step of a cycle
 waits for a line of its own, not one an earlier cycle left; every line of
 setup.steps and load.steps is a step nonos-drive takes; the setup is the
-walk to the console that the rows of the one test image share; the Terminal is
-never sent its chord again before a command was typed into it, and gets
-the 6 s the media scenes give it after the chord; and the app the
+walk to the console that the rows of the one test image share, its last
+keys Esc and Ctrl+` after the Terminal opens, so the load types into the
+console and not the WORLD intro; the Terminal is never sent its chord
+again before a command was typed into it, and gets the 6 s the media
+scenes give it after the chord; and the app the
 load opens and kills is the one the desktop launcher lists under that
 label and service, so a rename there fails here first.
 
@@ -87,6 +89,15 @@ class Load(unittest.TestCase):
             rows, _ = load(ROOT, f.read())
         shared = collections.Counter(r.prelude for r in rows if r.body and not r.machine).most_common(1)
         self.assertEqual(tuple(steps("setup.steps")), shared[0][0])
+
+    def test_the_load_types_into_the_console_not_the_world(self):
+        # A Terminal just opened shows its WORLD intro, which takes every key
+        # until Esc, then Ctrl+` brings the console forward.
+        setup = steps("setup.steps")
+        opened = max(i for i, s in enumerate(setup) if s == "key:ctrl+alt+t")
+        after = [s for s in setup[opened + 1:] if s.startswith("key:")]
+        self.assertEqual(after, ["key:esc", "key:ctrl+grave_accent"])
+        self.assertEqual(setup[-1].split(":")[0], "wait")
 
     def test_a_chord_is_never_pressed_twice_and_is_given_its_seconds(self):
         run = steps("setup.steps") + steps("load.steps") * 2
