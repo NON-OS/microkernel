@@ -40,13 +40,20 @@ failed, 4 the read-back failed.
 3. Gathers what this boot carries into the store of the new disk through `std::fs`, which on NONOS
    is the vfs (`src/cli/carry.rs`).
 4. Takes entropy for the disk identifiers from `crypto_random` and plans the whole disk with
-   `nonos_disk::Plan::new`. A disk too small is refused here, before anything is typed.
+   `nonos_disk::plan_install`, which asks the tools gate: on a pass the plan adds the toolchains
+   partition, on a refusal the disk is planned without it and the reason is printed. A disk too
+   small is refused here, before anything is typed.
 5. Prints the disk and every region the plan erases and writes, then asks for the word typed
    back (`src/cli/confirm.rs`). `--yes` skips the prompt.
 6. Writes the plan in 4 MiB steps and reads it all back, printing a line every ten percent
-   (`src/cli/run.rs`). A read-back mismatch names the region it fell in.
+   (`src/cli/run.rs`), through `nonos_disk::Install`. It checks the disk under it before every
+   write, so a disk swapped after the confirm takes no more bytes. It asks the tools gate again
+   before the copy: on a pass it copies the toolchains and reads them back before the store and
+   the table, on a refusal it drops the partition and goes on. A read-back mismatch names the
+   region it fell in; a stop says whether anything was written (`src/cli/stopped.rs`).
 7. Prints the receipt: bytes written and verified, the disk and partition GUIDs, where each
-   partition lies, the store file count and the FAT32 geometry (`src/cli/receipt.rs`).
+   partition lies, the store file count, the FAT32 geometry and whether the toolchains were
+   copied (`src/cli/receipt.rs`).
    `--reboot` then asks capsule_power `power` service for the wiped restart
    (`power_restart`, `src/cli/receipt.rs`); only a refusal comes back.
 
@@ -94,4 +101,5 @@ certificate, manifest and trailer. The kernel embeds them under the feature
 - Nothing in the tree runs `tool.install` at this commit. The terminal `install` builtin goes
   to the market installer (`userland/capsule_terminal/src/jobs/classify.rs`), and no other
   capsule names the service.
-- No host test covers this crate. The layout and plan it writes are `nonos_disk`.
+- The one host test covers what a stop says (`src/cli/stopped.rs`). The layout, the plan and the
+  install it drives are `nonos_disk`.
