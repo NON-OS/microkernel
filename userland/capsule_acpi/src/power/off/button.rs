@@ -47,9 +47,11 @@ pub fn press(p: &mut Presses, now: u64) {
 }
 
 /// The fixed buttons this capsule's SCI serves: the power button, unless
-/// the FADT names a control-method one; never the sleep button.
+/// the FADT names a control-method one or the build leaves it to the
+/// kernel's poll; never the sleep button.
 pub fn policy(fadt: &[u8]) -> Policy {
-    Policy { power_button: fixed_button(fadt) && taken_here(), sleep_button: false }
+    let (fixed, here) = (fixed_button(fadt), taken_here());
+    Policy { power_button: fixed && here, sleep_button: false, left_to_poll: fixed && !here }
 }
 
 /// A power-only build leaves the fixed button to the kernel's poll.

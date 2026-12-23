@@ -1,0 +1,34 @@
+[
+ {
+  "name": "left-button-loses-its-enable",
+  "file": "userland/nonos_aml/src/events/left_button.rs",
+  "old": "if self.left == Left::Armed { PWRBTN } else { 0 }",
+  "new": "if self.left == Left::No { PWRBTN } else { 0 }",
+  "test": "sci_left_button",
+  "crate": "userland/nonos_aml_proofs"
+ },
+ {
+  "name": "left-press-keeps-the-line-up",
+  "file": "userland/nonos_aml/src/events/left_button.rs",
+  "old": "return self.turn(io, Left::Waiting);",
+  "new": "return Ok(());",
+  "test": "sci_left_button",
+  "crate": "userland/nonos_aml_proofs"
+ },
+ {
+  "name": "left-button-armed-over-a-press",
+  "file": "userland/nonos_aml/src/events/left_button.rs",
+  "old": "            _ => Ok(()),",
+  "new": "            _ => self.turn(io, Left::Armed),",
+  "test": "sci_left_button",
+  "crate": "userland/nonos_aml_proofs"
+ },
+ {
+  "name": "left-button-reported-here",
+  "file": "userland/nonos_aml/src/events/quiet.rs",
+  "old": "let fixed = status & self.fixed;",
+  "new": "let fixed = status & self.enables();\n        let fixed = fixed | status & super::pm1::PWRBTN;",
+  "test": "sci_left_button",
+  "crate": "userland/nonos_aml_proofs"
+ }
+]

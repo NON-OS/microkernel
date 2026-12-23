@@ -39,9 +39,11 @@ pub fn said(r: &SciReport) {
 }
 
 /// Arms again each GPE whose back-off window has passed; a level source
-/// still asserting is then served on the next SCI.
+/// still asserting is then served on the next SCI. And the power button left
+/// to the kernel's poll, once the poll has taken a press.
 pub fn rearm(acpi: &mut Acpi) {
     let Some(ev) = acpi.events.as_mut() else { return };
+    let _ = ev.press_taken(&mut PortIo);
     match ev.rearm_due(&mut PortIo) {
         Ok(back) => back.iter().for_each(|n| {
             Line::new(b"GPE ").hex(u64::from(*n)).str(b" armed again after its window").end()

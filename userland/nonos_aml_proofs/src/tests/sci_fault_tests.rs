@@ -62,7 +62,7 @@ fn unarmed_status_is_left_alone() {
 #[test]
 fn fixed_events_are_served_by_policy_and_cleared_one_by_one() {
     let aml = gpes();
-    let both = Policy { power_button: true, sleep_button: false };
+    let both = Policy { power_button: true, sleep_button: false, left_to_poll: false };
     let mut rig = SciRig::new(&aml, &[], both);
     rig.start();
     assert_eq!(rig.pm1(PM1_EN), GBL | PWRBTN);

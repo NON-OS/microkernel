@@ -31,7 +31,9 @@ impl Events {
 
     /// The fixed events asserting now, each one this capsule serves cleared.
     pub fn take_fixed(&mut self, io: &mut impl EventIo) -> Result<u16, EventsError> {
-        let fixed = self.pm1.status(io).ok_or(EventsError::Io)? & self.fixed;
+        let status = self.pm1.status(io).ok_or(EventsError::Io)?;
+        self.leave_press(io, status)?;
+        let fixed = status & self.fixed;
         if fixed != 0 && !self.pm1.clear(io, fixed) {
             return Err(EventsError::Io);
         }
