@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::actions::top;
+use super::pinned::Pinned;
 use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
@@ -35,7 +35,7 @@ use crate::wallet::send::{decimals, fee_text, Draft, ASSET_ETH};
 use crate::wallet::shield::actions::coin;
 use crate::wallet::shield::pool_call::flow_asset;
 use crate::wallet::shield::pool_code::code;
-use crate::wallet::shield::pool_facts::{facts, Asked, Spend};
+use crate::wallet::shield::pool_facts::{facts, short, Asked, Spend};
 use crate::wallet::state::shield_ui::Kind as Call;
 use crate::wallet::state::State;
 
@@ -138,14 +138,36 @@ pub fn onlooker(kind: Call) -> (&'static str, &'static str) {
     }
 }
 
-/// The amount and every row of the review of `d`, in order.
-pub fn review_all(state: &State, d: &Draft) -> (String, Vec<Row>) {
+/// The amount, who receives it and the most the call `d` can cost. The
+/// first call of a token's deposit moves only its fee.
+pub fn pinned(state: &State, d: &Draft, amount: String) -> Pinned {
+    let flow = &state.shield_ui.flow;
+    let to = match flow.kind {
+        Call::Send => {
+            let code = code(&flow.to, nonos_hd::sha256);
+            let code = code.unwrap_or_else(|| String::from("not known"));
+            format!("{}, check code {code}", short(&flow.to))
+        }
+        Call::Withdraw => checksummed_text(&flow.receiver),
+        Call::Deposit | Call::Insert => checksummed_text(&d.to),
+    };
+    let asset = flow_asset(state);
+    let allows = flow.kind == Call::Deposit && flow.at + 1 < flow.calls.len();
+    let (asset, moved) = match flow.kind {
+        Call::Insert => (ASSET_ETH, d.value),
+        Call::Deposit if asset == ASSET_ETH => (asset, d.value),
+        _ if allows => (asset, 0),
+        _ => (asset, flow.base),
+    };
+    let most = super::cost::named(asset, coin(asset), moved, d.fee_cap_wei());
+    Pinned { amount, to, most }
+}
+
+/// What is pinned and every row of the review of `d`, in order.
+pub fn review_all(state: &State, d: &Draft) -> (Pinned, Vec<Row>) {
     let flow = &state.shield_ui.flow;
     let (amount, mut all) = rows(state, d);
-    if flow.kind == Call::Send {
-        let code = code(&flow.to, nonos_hd::sha256).unwrap_or_else(|| String::from("not known"));
-        all.insert(1, Row { name: "Check code", value: code, mono: true });
-    }
+    all.retain(|r| !matches!(r.name, "To" | "This account pays, at most"));
     let (anyone, nobody) = onlooker(flow.kind);
     let from = all.iter().position(|r| r.name == "From").map_or(all.len(), |i| i + 1);
     all.splice(from..from, seen(anyone, nobody));
@@ -156,7 +178,7 @@ pub fn review_all(state: &State, d: &Draft) -> (String, Vec<Row>) {
     /* What a person decides by comes first, where larger words cut the
      * rows off; the contract and the gas are read by scrolling. */
     all.sort_by_key(|r| matches!(r.name, "Pool contract" | "Gas limit"));
-    (amount, all)
+    (pinned(state, d, amount), all)
 }
 
 pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
@@ -165,11 +187,13 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     plain(fb, c.x, c.y, Kind::Title, title(flow.kind));
     let mut y = c.y + line(Kind::Title) + px(22);
     y = super::stops::stops(state, fb, c.x, y, c.w);
+    let (p, all) = review_all(state, d);
+    y = p.first(fb, c, y);
     if flow_asset(state) == ASSET_ETH {
         y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), flow.base);
     }
-    let (amount, all) = review_all(state, d);
-    let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
-    review_box(fb, &room, &amount, signed(state.hold), &all);
+    let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
+    review_box(fb, &room, &p.amount, signed(state.hold), &all);
+    p.foot(fb, c);
     super::sign_row::sign_row(state, fb, c, Some(d), "Cancel");
 }

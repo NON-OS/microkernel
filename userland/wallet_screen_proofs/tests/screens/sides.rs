@@ -134,6 +134,7 @@ pub fn check_all() {
     crate::restore_states::restore_flow();
     crate::restore_states::restore_rules();
     crate::scroll_rules::scroll_all();
+    crate::pins::pins_all();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));

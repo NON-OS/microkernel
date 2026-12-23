@@ -93,6 +93,25 @@ fn lines(w: u32, kind: Kind, s: &str) -> alloc::vec::Vec<&str> {
     out
 }
 
+/// The pieces of `s` no wider than `w`, broken at word ends and inside a
+/// word that is wider than a line, so no letter of it is left out.
+pub fn broken(w: u32, kind: Kind, s: &str) -> alloc::vec::Vec<alloc::string::String> {
+    let mut out = alloc::vec::Vec::new();
+    for piece in lines(w, kind, s) {
+        let mut now = alloc::string::String::new();
+        for c in piece.chars() {
+            now.push(c);
+            if width(kind, &now) > w && now.chars().count() > 1 {
+                now.pop();
+                out.push(core::mem::take(&mut now));
+                now.push(c);
+            }
+        }
+        out.push(now);
+    }
+    out
+}
+
 /// How tall `s` is broken into lines no wider than `w`.
 pub fn wrapped_h(w: u32, kind: Kind, s: &str) -> u32 {
     lines(w, kind, s).len() as u32 * line(kind)

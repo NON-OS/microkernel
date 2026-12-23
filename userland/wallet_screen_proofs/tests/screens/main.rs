@@ -27,6 +27,7 @@ mod golden;
 mod hold_rules;
 mod input;
 mod notes_states;
+mod pins;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod pool_forms;

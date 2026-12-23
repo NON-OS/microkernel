@@ -117,22 +117,14 @@ pub fn review_rows() {
     use wallet_screen_proofs::wallet::screen::side::review_private::{onlooker, review_all};
     use wallet_screen_proofs::wallet::shield::pool_code::code;
     let s = review();
-    let (amount, all) = review_all(&s, s.shield_ui.flow.draft.as_ref().expect("a draft"));
-    assert_eq!(amount, "0.003 ETH");
+    let (pinned, all) = review_all(&s, s.shield_ui.flow.draft.as_ref().expect("a draft"));
     let names: Vec<_> = all.iter().map(|r| r.name).collect();
-    let first = ["Leaves over", "To", "Check code", "From", "Anyone can see", "Stays hidden"];
-    assert_eq!(names[..6], first);
-    assert_eq!(
-        names[6..],
-        [
-            "Network fee, at most",
-            "This account pays, at most",
-            "Call",
-            "Pool contract",
-            "Gas limit"
-        ]
-    );
-    assert_eq!(Some(&all[2].value), code(&nox1(), nonos_hd::sha256).as_ref());
+    let first = ["Leaves over", "From", "Anyone can see", "Stays hidden"];
+    assert_eq!(names[..4], first);
+    assert_eq!(names[4..], ["Network fee, at most", "Call", "Pool contract", "Gas limit"]);
+    assert_eq!(pinned.amount, "0.003 ETH");
+    let code = code(&nox1(), nonos_hd::sha256).expect("a whole address");
+    assert!(pinned.to.starts_with("nox1") && pinned.to.ends_with(&code), "{}", pinned.to);
     /* The amount is hidden in a private payment alone. */
     for kind in [Kind::Deposit, Kind::Withdraw] {
         assert!(onlooker(kind).0.contains("the amount"));

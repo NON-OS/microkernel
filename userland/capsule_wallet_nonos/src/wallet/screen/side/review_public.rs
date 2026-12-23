@@ -24,8 +24,8 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::actions::top;
 use super::cells::eth6;
+use super::pinned::Pinned;
 use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
@@ -38,11 +38,7 @@ use crate::wallet::state::State;
 /// over the route `route`.
 pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Row> {
     let row = |name, value: String, mono| Row { name, value, mono };
-    let mut out = Vec::from([
-        way(d.chain_id, route),
-        row("Receiver", checksummed_text(&d.recipient), true),
-        row("From", checksummed_text(from), true),
-    ]);
+    let mut out = Vec::from([way(d.chain_id, route), row("From", checksummed_text(from), true)]);
     out.extend(seen("both accounts, the amount and when", "nothing"));
     if d.asset != ASSET_ETH {
         out.push(row("Token contract", checksummed_text(&d.to), true));
@@ -53,11 +49,15 @@ pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Ro
     };
     out.push(row("Network fee, likely", likely, true));
     out.push(row("Network fee, at most", fee_text(d.fee_cap_wei()), true));
-    if d.asset == ASSET_ETH {
-        out.push(row("Total, at most", fee_text(d.amount.saturating_add(d.fee_cap_wei())), true));
-    }
     out.push(row("Gas limit and nonce", format!("{} and {}", d.gas, d.nonce), true));
     out
+}
+
+/// The amount, who receives it and the most the payment `d` can cost.
+pub fn pinned(d: &Draft) -> Pinned {
+    let amount = format!("{} {}", exact_text(d.amount, decimals(d.asset)), asset_name(d.asset));
+    let most = super::cost::most(d.asset, d.amount, d.fee_cap_wei());
+    Pinned { amount, to: checksummed_text(&d.recipient), most }
 }
 
 pub fn review_public(state: &State, fb: &mut PaintBuffer) {
@@ -68,13 +68,15 @@ pub fn review_public(state: &State, fb: &mut PaintBuffer) {
     if let Some(d) = &state.send.draft {
         let fee = state.reads.fee_ready.then_some(state.reads.fee_wei);
         let route = state.net.link.route.map_or("no route", |r| r.label());
-        let amount = format!("{} {}", exact_text(d.amount, decimals(d.asset)), asset_name(d.asset));
+        let p = pinned(d);
+        y = p.first(fb, c, y);
         if d.asset == ASSET_ETH {
             y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), d.amount);
         }
         let all = rows(d, &state.acct.address, fee, route);
-        let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
-        review_box(fb, &room, &amount, signed(state.hold), &all);
+        let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
+        review_box(fb, &room, &p.amount, signed(state.hold), &all);
+        p.foot(fb, c);
     }
     super::sign_row::sign_row(state, fb, c, state.send.draft.as_ref(), "Go back");
 }
