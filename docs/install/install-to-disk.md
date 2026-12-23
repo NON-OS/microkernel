@@ -30,21 +30,21 @@ stateDiagram-v2
 
 The screens run in a fixed order. Nothing touches the disk before you press Enter on Confirm.
 
-1. Welcome, titled `Install NØNOS on this computer`. Read what will be written: the loader and kernel sizes, the kernel measurement, the boot verdict, the firmware [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) state and the [TPM](../overview/glossary-stark-proof.md#tpm). Press Enter. On a boot from an installed NØNOS, a row under them offers `Prepare this computer for an update`, which P runs ([Update](update.md#update-and-keep-your-data)).
+1. Welcome, titled `Install NØNOS`. Read what will be written: the loader and kernel sizes, the kernel measurement, the boot verdict, the firmware [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) state and the [TPM](../overview/glossary-stark-proof.md#tpm). Press Enter. On a boot from an installed NØNOS, a line under them offers `Prepare this computer for an update`, which P runs, and gives its answer; it is there too when this boot has nothing to install ([Update](update.md#update-and-keep-your-data)).
 2. Proofs, titled `What this boot proved`. Read what each proof found. `VERIFIED` and `FAILED` are verdicts a check reached. `SELF-REPORTED` is a pass on the loader word alone, with nothing measuring it. `NOT VERIFIED`, `NOT CHECKED` and `UNKNOWN` are not passes. Press Enter to list the disks.
 3. Disks, titled `Choose the disk`. Choose a disk with Up and Down, press `r` to look again, and press Enter.
-4. Confirm, titled `Everything on this disk will be erased`. Read what is erased and written, type the disk word, and press Enter. On a NØNOS disk whose data an update can keep, Confirm offers `Update NØNOS (keep my data)` and `Erase everything and install` instead, and on the update row it is titled `Your data volume will be kept` ([Update](update.md#update-and-keep-your-data)).
-5. Writing, titled `Writing`. Watch the bar. Escape stops the write only until the new partition table starts, and leaves a disk with no partition table. An update writes no table: Escape stops it until its last write, and leaves the data as it was.
+4. Confirm, titled `Erase this disk`. The first block names the disk by model, size, bus and serial, or by where it is attached when it gives no serial, and says what is on it and what becomes of that. It is solid amber when something on the disk will be lost, which is every erase, even of a disk whose first sectors are empty. Read it and what is written, type the disk word, and press Enter. On a NØNOS disk whose data an update can keep, Confirm offers `Update NØNOS (keep my data)` and `Erase everything and install` instead, and on the update row it is titled `Update this disk` ([Update](update.md#update-and-keep-your-data)). When X on the Disks screen asked to remove NØNOS, it is titled `Remove NØNOS`.
+5. Writing, titled `Writing`. Watch the bar. When toolchains go down with the system, they are copied from the stick before the table, and the screen says so and gives their own rate. Escape stops the write only until the new partition table starts, and leaves a disk with no partition table. An update writes no table: over a disk installed with toolchains it settles those first, and Escape stops it until its last write and leaves the data as it was. The key line says `Do not power off` for as long as the disk is written or read back, and names Escape only while it stops the write.
 6. Verifying, titled `Reading back`. Every sector written is read back and compared. This cannot be stopped.
 7. Done, titled `Installed`, or `Updated` after an update. Remove the USB stick, then press Enter to restart.
 
-The Failed screen, titled `Stopped`, says what happened and what to do. Enter there looks at the disks again and goes back to them.
+The Failed screen, titled `Stopped`, says what happened, which disk it happened to and what state that disk is in, and what to do. The state is in amber when a write was sent to the disk, and not when nothing was. An update that stopped at the toolchains says that the disk starts as it did before, perhaps without them. When another disk stands where the one you chose was, the screen gives the name and serial as those of the disk chosen. Enter there looks at the disks again and goes back to them.
 
 Escape steps back. On Welcome and on Stopped it closes the installer, and on Done it closes a windowed installer. While the disk is written, Escape only stops the write early; during the read-back no key does anything.
 
 ## Which disks are offered
 
-The Disks screen lists every disk the NVMe, SATA, virtio-blk, eMMC (Intel SDHCI) and UFS drivers serve. The installer has listed an eMMC and a UFS disk under QEMU; no install onto either is recorded in this release ([storage coverage](../hardware/coverage-storage.md)). Each row gives the model or the bus, the size, the serial, the block size when it is not 512 bytes, and what the disk holds now: `blank`, `NONOS installed`, `another system (GPT)`, `another system (MBR)`, `holds data, but no partition table NONOS knows` or `did not answer a read`.
+The Disks screen lists every disk the NVMe, SATA, virtio-blk, eMMC (Intel SDHCI), UFS, IDE, virtual SCSI and Realtek SD card reader drivers serve. The installer has listed an eMMC and a UFS disk under QEMU; no install onto either is recorded in this release ([storage coverage](../hardware/coverage-storage.md)). Each row gives the model or the bus, the size, the serial or, without one, where the disk is attached (`nvme0`, `nvme1`), the block size when it is not 512 bytes, and what the disk holds now: `first sectors empty`, `NØNOS installed`, `another system (GPT)`, `another system (MBR)`, `holds data, but no partition table NØNOS knows` or `did not answer a read`. Empty first sectors are not an empty disk: Btrfs, mdadm and bcache on a whole disk write further in, so the Confirm screen warns of such a disk as of any other.
 
 Some rows are not targets, and say why:
 
@@ -53,11 +53,11 @@ Some rows are not targets, and say why:
 - A controller that gave no disk reads, for example, `SATA controller found, no disk on it (empty, or its driver did not start)`. Many laptops have a SATA controller with nothing on it beside an NVMe disk; that line is then expected and harmless.
 - A disk whose first sectors do not read reads `its first sectors did not read:` with the driver status, and `not offered`.
 
-USB disks never appear: the list asks those three drivers only. While the list has nothing to install to, or a driver is missing, it looks again every two seconds, or after four times as long as the last look took when that is longer. Press `r` to look at once. With no disk and an Intel RST or VMD controller on the bus, the screen says `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again.` It adds that a Windows already on the computer may need switching to AHCI first, or it will not start after the change.
+USB disks never appear: the list asks the drivers named above, and the USB storage driver is not one of them. While the list has nothing to install to, or a driver is missing, it looks again every two seconds, or after four times as long as the last look took when that is longer. Press `r` to look at once. With no disk and an Intel RST or VMD controller on the bus, the screen says `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again.` It adds that a Windows already on the computer may need switching to AHCI first, or it will not start after the change.
 
 ## The confirmation word
 
-The Confirm screen names the disk again, says what erasing it destroys, lists every region it erases and writes, and shows the word to type beside the field: `the word is` and the word. The word is the last four characters of the disk serial, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata` or `virtio`, with the instance number after it past the first, as in `sata1`.
+The Confirm screen shows the word to type above the field, with what it does: `Type "817k" to erase this disk and install NØNOS.` The word is the last four characters of the disk serial, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata` or `virtio`, with the instance number after it past the first, as in `sata1`. Once the word is right the line reads `Enter will erase this disk and install NØNOS.`, in amber when data on the disk will be lost, and only then does the key line at the foot of the screen name Enter.
 
 What you type is turned to lower case. Enter does nothing until the word matches and the plan for the disk is made, so no single key can start an erase.
 
@@ -67,7 +67,7 @@ The installer makes the whole plan when you choose the disk, and says on the Con
 
 | Message | Why |
 |---|---|
-| `the disk holds ...; NONOS needs a disk of at least ... (2177 MiB)` | the disk is smaller than 2177 MiB, the floor for every image whose boot files fit in 1 GiB |
+| `the disk holds ...; NØNOS needs a disk of at least ... (2177 MiB)` | the disk is smaller than 2177 MiB, the floor for every image whose boot files fit in 1 GiB |
 | `this disk uses 4096-byte blocks, and NONOS lays its partition table out in 512-byte ones, which firmware would not find here` | the disk logical blocks are not 512 bytes |
 | `this boot store is still loading; choose the disk again` | the running store is not loaded yet, so what it carries is not all there |
 | `the kernel gave no entropy for the identifiers` and an errno | no randomness for the disk and partition GUIDs |

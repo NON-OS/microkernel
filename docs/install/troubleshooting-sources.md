@@ -40,13 +40,13 @@ section by section.
   - Why a network was not remembered: `text` in [`userland/nonos_wifi_client/src/saved/error.rs:40-45`](../../userland/nonos_wifi_client/src/saved/error.rs#L40-L45 "text").
 - The installer
   - The Welcome messages: `load` in [`userland/capsule_install/src/install/source/load.rs:52-65`](../../userland/capsule_install/src/install/source/load.rs#L52-L65 "load").
-  - No disk, and RST or VMD: `NO_DISK` and `RAID` in [`userland/capsule_install/src/install/ui/screens/disks.rs:34-36`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L34-L36 "NO_DISK").
+  - No disk, and RST or VMD: `NO_DISK` in [`userland/capsule_install/src/install/ui/screens/disks.rs:38`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L38 "NO_DISK") and `RAID` in [`userland/capsule_install/src/install/ui/screens/disks.rs:40`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L40 "RAID").
   - The boot disk not offered: `withheld` in [`userland/nonos_blk_client/src/disks/rows.rs:67-81`](../../userland/nonos_blk_client/src/disks/rows.rs#L67-L81 "withheld").
   - Too small, a refused transfer, a failed read-back: `WriteError` in [`userland/nonos_disk/src/writer/error_text.rs:26-41`](../../userland/nonos_disk/src/writer/error_text.rs#L26-L41 "WriteError").
   - 4096-byte blocks: `refusal` in [`userland/nonos_blk_client/src/disks/describe.rs:50-58`](../../userland/nonos_blk_client/src/disks/describe.rs#L50-L58 "refusal").
   - The store still loading: `store_settled` in [`userland/capsule_install/src/install/job/plan.rs:47-49`](../../userland/capsule_install/src/install/job/plan.rs#L47-L49 "store_settled").
-  - Stopped by you: `Outcome` in [`userland/capsule_install/src/install/event/cancel.rs:44-61`](../../userland/capsule_install/src/install/event/cancel.rs#L44-L61 "Outcome").
-  - The Stopped screen: `paint` in [`userland/capsule_install/src/install/ui/screens/failed.rs:43-95`](../../userland/capsule_install/src/install/ui/screens/failed.rs#L43-L95 "paint").
+  - Stopped by you: `Outcome` in [`userland/capsule_install/src/install/event/cancel.rs:47-65`](../../userland/capsule_install/src/install/event/cancel.rs#L47-L65 "Outcome").
+  - The Stopped screen: `paint` in [`userland/capsule_install/src/install/ui/screens/failed.rs:42`](../../userland/capsule_install/src/install/ui/screens/failed.rs#L42 "paint"), the disk by `disk_text` in [`userland/capsule_install/src/install/ui/screens/failed_request.rs:31`](../../userland/capsule_install/src/install/ui/screens/failed_request.rs#L31 "disk_text").
 - After installing
   - `[DATA] no machine key` and `MachineKey`: `open_machine_volume` in [`src/fs/blockfs_volume/open_machine.rs:36-40`](../../src/fs/blockfs_volume/open_machine.rs#L36-L40 "open_machine_volume").
   - `Unopenable`, and `[DATA] formatted a volume of` on the console: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:76-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L76-L80 "Unopenable").

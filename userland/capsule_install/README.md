@@ -21,7 +21,7 @@ whose data an update can keep, Confirm offers to update it in place, writing the
 alone (`src/install/state/choice.rs`, `nonos_disk::read_installed`); on a boot from an installed
 NØNOS, Welcome offers to prepare it for that update (`src/install/handover/`).
 X on a disk that holds NØNOS asks to remove it: Confirm then names what is cleared and takes the
-same word, and the removal runs at once to Done (`src/install/job/removal.rs`,
+same word, and the removal runs at once to Done, or to Failed (`src/install/job/removal.rs`,
 `nonos_disk::remove`). A disk whose table holds anything beside the four installer partitions is
 refused there, unwritten.
 
@@ -40,6 +40,18 @@ refused there, unwritten.
   did not come up gets a row saying so. With no disk and an Intel RST or VMD controller on the
   bus, the screen says to set the storage mode of the firmware to AHCI.
 
+## The screens
+
+Drawn with the parts of [`brand/`](brand/README.md) that first-boot setup draws with (`src/install/ui/`).
+Full screen, the picture behind them is `nonos-processor-night`, the one behind setup, read from the store
+through vfs once the store has settled; in a window there is none. The disk a step is about is named by
+model, size, bus and serial (`src/install/ui/disk.rs`), and stands on solid amber when something on it
+will be lost (`src/install/ui/screens/confirm_fate.rs`). Enter is offered on Confirm only for the right
+word (`src/install/ui/screens/confirm_word.rs`). What Failed says of the disk follows from whether a write
+was sent and which error ended the job (`src/install/ui/screens/failed_advice.rs`). The reasons of the disk
+crates are in ASCII, and only those get the Ø (`src/install/ui/screens/reason.rs`): a disk is shown by the name
+it gives itself.
+
 ## Capabilities
 
 From `Capsule.mk`:
@@ -52,7 +64,8 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 The comment above it reads
 `CoreExec|IPC|Memory|Crypto|FileSystem|GraphicsDisplayQuery|GraphicsSurfaceCreate|`
 `DeviceEnum|StoreWrite|AttestRead`, which matches the bits set; the optional bit is Debug.
-FileSystem is for what it carries, which it reads from vfs, and vfs serves only a holder of FileSystem.
+FileSystem is for what it carries and the picture behind its screens, which it reads from vfs, and vfs
+serves only a holder of FileSystem.
 
 The header comment gives the reasons: the graphics pair for a window, DeviceEnum to list disks
 and read the boot image, Crypto for the GUIDs it mints (`crypto_random` in `prepare.rs`),
@@ -83,8 +96,9 @@ not used (`src/install/source/tpm.rs`). All install state lives in capsule memor
 ## Build and test
 
 - Build: `make nonos-mk-install`, with `-sign` and `-verify` variants (`nonos-mk/capsule.mk`).
-- The rescan timing is tested in `userland/setup_layout_proofs/src/installer_rescan_tests.rs`,
-  the screens' text and layout in the other `installer_*` tests there.
+- The screens are drawn and held by `userland/install_screen_proofs`: goldens, contrast, the disk
+  named on every step, and amber where data is lost.
+- The rescan timing is tested in `userland/setup_layout_proofs/src/installer_rescan_tests.rs`.
 - The capsule has no other tests of its own. The disk writer it drives has integration tests in
   `userland/nonos_disk/tests/` (for example `verify_reads_back_and_catches_corruption.rs`);
   no CI job runs that crate (neither `.github/workflows/verify.yml` nor `tools/nix/checks.nix`
