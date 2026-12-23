@@ -17,12 +17,14 @@
 //! `set_cbit_on_pte`: ORs the C-bit mask into one entry and reports
 //! whether it changed.
 
+use crate::memory::paging::entry_store::store;
+
 pub(super) fn set_cbit_on_pte(pte_slot: &mut u64, c_bit_mask: u64) -> bool {
     let current = *pte_slot;
     let new = current | c_bit_mask;
     if new == current {
         return false;
     }
-    *pte_slot = new;
+    store(pte_slot, new);
     true
 }

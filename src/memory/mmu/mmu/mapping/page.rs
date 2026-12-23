@@ -23,6 +23,7 @@ use super::super::super::error::{MmuError, MmuResult};
 use super::super::super::types::PagePermissions;
 use super::super::core::MMU;
 use crate::memory::addr::{PhysAddr, VirtAddr};
+use crate::memory::paging::entry_store::store;
 
 impl MMU {
     pub(super) fn map_single_page(
@@ -56,7 +57,7 @@ impl MMU {
                     0,
                     PAGE_TABLE_ENTRIES,
                 );
-                *pml4_entry_ptr = f.as_u64() | PTE_PRESENT | PTE_WRITABLE;
+                store(&mut *pml4_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else {
                 PhysAddr::new(pte_address(*pml4_entry_ptr))
@@ -70,7 +71,7 @@ impl MMU {
                     0,
                     PAGE_TABLE_ENTRIES,
                 );
-                *pdpt_entry_ptr = f.as_u64() | PTE_PRESENT | PTE_WRITABLE;
+                store(&mut *pdpt_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else if *pdpt_entry_ptr & PTE_HUGE_PAGE != 0 {
                 return Err(MmuError::BlockMapped);
@@ -86,7 +87,7 @@ impl MMU {
                     0,
                     PAGE_TABLE_ENTRIES,
                 );
-                *pd_entry_ptr = f.as_u64() | PTE_PRESENT | PTE_WRITABLE;
+                store(&mut *pd_entry_ptr, f.as_u64() | PTE_PRESENT | PTE_WRITABLE);
                 f
             } else if *pd_entry_ptr & PTE_HUGE_PAGE != 0 {
                 return Err(MmuError::BlockMapped);
@@ -94,8 +95,10 @@ impl MMU {
                 PhysAddr::new(pte_address(*pd_entry_ptr))
             };
             let pt_virt = self.frame_to_virt(pt_phys);
-            *pt_virt.as_mut_ptr::<u64>().add(pt_idx) =
-                permissions.to_pte(phys_addr.as_u64()).to_raw();
+            store(
+                &mut *pt_virt.as_mut_ptr::<u64>().add(pt_idx),
+                permissions.to_pte(phys_addr.as_u64()).to_raw(),
+            );
         }
         self.page_tables.lock().insert(virt_addr.as_u64(), permissions.to_pte(phys_addr.as_u64()));
         Ok(())
