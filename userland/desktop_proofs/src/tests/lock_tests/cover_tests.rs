@@ -88,3 +88,24 @@ fn the_prompt_sits_inside_the_first_output() {
         assert!(p.primary.0 + p.primary.2 <= p.secondary.0, "the two buttons apart");
     }
 }
+
+/// The lock coming and going is said on serial, after the router is told,
+/// and the line says nothing of what was typed.
+#[test]
+fn the_lock_coming_and_going_is_said_on_serial() {
+    let words = include_str!("../../../../capsule_desktop_shell/src/state/lock/words.rs");
+    assert!(words.contains(r#"UP_LINE: &[u8] = b"[SHELL] lock screen up\n";"#));
+    assert!(words.contains(r#"UNLOCKED_LINE: &[u8] = b"[SHELL] lock screen: unlocked\n";"#));
+    let cover = include_str!("../../../../capsule_desktop_shell/src/server/lock/mod.rs");
+    let at = cover.find("pub(crate) fn cover(").expect("cover");
+    let lock = cover[at..].find("ctx.lock.screen.lock();").expect("locks");
+    let told = cover[at..].find("router::tell(ctx);").expect("tells the router");
+    let said = cover[at..].find("debug_line_if_held(words::UP_LINE)").expect("says it");
+    assert!(lock < told && told < said);
+    let check = include_str!("../../../../capsule_desktop_shell/src/server/lock/check.rs");
+    let at = check.find("fn release(").expect("release");
+    let told = check[at..].find("super::router::tell(ctx);").expect("lets the router go");
+    let said = check[at..].find("debug_line_if_held(line)").expect("says it");
+    assert!(told < said);
+    assert!(check[at..].contains("words::UNLOCKED_LINE"));
+}
