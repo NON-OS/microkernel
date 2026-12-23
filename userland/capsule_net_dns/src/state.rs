@@ -74,6 +74,12 @@ pub fn upstream() -> [u8; 4] {
     *UPSTREAM.lock()
 }
 
+/// Ask `addr` from now on. A new resolver is a new network, and what the
+/// old one answered (names only it knew, addresses only it handed out) is
+/// not kept for the next: the cache is cleared when the resolver changes.
 pub fn set_upstream(addr: [u8; 4]) {
-    *UPSTREAM.lock() = addr;
+    let changed = core::mem::replace(&mut *UPSTREAM.lock(), addr) != addr;
+    if changed {
+        CACHE.lock().clear();
+    }
 }

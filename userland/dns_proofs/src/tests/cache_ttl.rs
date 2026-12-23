@@ -61,3 +61,25 @@ fn an_answer_is_kept_for_its_ttl() {
     nonos_libc::advance(200_000);
     assert_eq!(resolve_a("example.com"), (0, Some([192, 0, 2, 2])), "expired");
 }
+
+/*
+ * A lease from another network named another resolver, and what the old one
+ * had answered stayed for up to a day: an address only the old network
+ * handed out, or a name only it knew, was given on the new one without
+ * asking. A resolver that changes now clears the cache; one set again to
+ * itself keeps it.
+ */
+#[test]
+fn a_new_resolver_clears_what_the_old_one_answered() {
+    let _g = fresh();
+    let ip = serve(3_600);
+    assert_eq!(resolve_a("example.com"), (0, Some([192, 0, 2, 1])));
+    ip.store(u32::from_be_bytes([192, 0, 2, 2]), Ordering::SeqCst);
+    crate::state::set_upstream(crate::upstream::SERVER);
+    assert_eq!(resolve_a("example.com"), (0, Some([192, 0, 2, 1])), "the same resolver keeps it");
+    let asked = crate::upstream::queries();
+    crate::state::set_upstream([198, 51, 100, 53]);
+    crate::state::set_upstream(crate::upstream::SERVER);
+    assert_eq!(resolve_a("example.com"), (0, Some([192, 0, 2, 2])), "asked anew");
+    assert_eq!(crate::upstream::queries(), asked + 1);
+}
