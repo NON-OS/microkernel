@@ -22,4 +22,5 @@ mod exchange;
 mod lookup_route;
 mod onion;
 mod refusal;
+mod slow_link;
 mod status;

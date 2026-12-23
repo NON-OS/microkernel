@@ -63,12 +63,20 @@ impl Datagram {
 type Script = Box<dyn FnMut(&Query) -> Vec<Datagram> + Send>;
 
 struct Net {
-    inbound: VecDeque<Datagram>,
+    /// Each datagram with the clock time it arrives.
+    inbound: VecDeque<(i64, Datagram)>,
     queries: Vec<Query>,
     script: Option<Script>,
+    /// How long a query's replies take to come back.
+    round_trip_ms: i64,
 }
 
-static NET: Mutex<Net> = Mutex::new(Net { inbound: VecDeque::new(), queries: Vec::new(), script: None });
+static NET: Mutex<Net> = Mutex::new(Net {
+    inbound: VecDeque::new(),
+    queries: Vec::new(),
+    script: None,
+    round_trip_ms: 0,
+});
 
 fn net() -> MutexGuard<'static, Net> {
     NET.lock().unwrap_or_else(|e| e.into_inner())
@@ -101,19 +109,21 @@ fn udp_service(endpoint: u64, req: &[u8]) -> Vec<u8> {
                 Some(script) => script(&q),
                 None => Vec::new(),
             };
-            n.inbound.extend(replies);
+            let at = nonos_libc::mk_time_millis() + n.round_trip_ms;
+            n.inbound.extend(replies.into_iter().map(|d| (at, d)));
             n.queries.push(q);
             header(op, 0, 0)
         }
-        OP_RECV => match n.inbound.pop_front() {
-            Some(d) => {
+        OP_RECV => match n.inbound.front() {
+            Some(&(at, _)) if at <= nonos_libc::mk_time_millis() => {
+                let (_, d) = n.inbound.pop_front().expect("the front was there");
                 let mut out = header(op, 0, 6 + d.payload.len());
                 out.extend_from_slice(&d.src);
                 out.extend_from_slice(&d.sport.to_le_bytes());
                 out.extend_from_slice(&d.payload);
                 out
             }
-            None => header(op, E_RX_EMPTY, 0),
+            _ => header(op, E_RX_EMPTY, 0),
         },
         OP_BIND => header(op, 0, 0),
         _ => header(op, 3, 0),
@@ -133,12 +143,18 @@ pub fn fresh() -> MutexGuard<'static, ()> {
     n.inbound.clear();
     n.queries.clear();
     n.script = None;
+    n.round_trip_ms = 0;
     guard
 }
 
 /// What the upstream answers each query with.
 pub fn script(f: impl FnMut(&Query) -> Vec<Datagram> + Send + 'static) {
     net().script = Some(Box::new(f));
+}
+
+/// How long every reply takes, from its query to the capsule's receive.
+pub fn set_round_trip(ms: i64) {
+    net().round_trip_ms = ms;
 }
 
 /// How many queries have gone out.
