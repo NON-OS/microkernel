@@ -38,7 +38,7 @@ pub struct Committed {
 
 fn pair_tree(layer: &[Fp4]) -> MerkleTree {
     let half = layer.len() / 2;
-    let leaves = (0..half).map(|i| pair_leaf(layer[i], layer[i + half])).collect();
+    let leaves = crate::par::map_index(half, |i| pair_leaf(layer[i], layer[i + half]));
     MerkleTree::from_leaf_digests(leaves, [0u8; 32])
 }
 

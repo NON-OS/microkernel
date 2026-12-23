@@ -1485,6 +1485,10 @@
       "target": "proof_ext"
     },
     {
+      "crate": "stark-attest",
+      "target": "nox_proof"
+    },
+    {
       "crate": "userland/agentproof_proofs",
       "target": "policy_file"
     },
