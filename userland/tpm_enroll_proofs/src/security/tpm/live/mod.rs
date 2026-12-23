@@ -44,6 +44,7 @@ mod raw_access_tests;
 mod release;
 mod resend_tests;
 mod seal_tests;
+mod settings_seal_tests;
 mod sign_tests;
 pub(crate) mod steps;
 pub(crate) mod swtpm;

@@ -33,6 +33,8 @@ mod policy_digest;
 mod policy_key;
 mod read;
 mod selftest;
+mod settings;
+mod settings_mac;
 mod submit;
 mod wire;
 
@@ -42,3 +44,4 @@ pub use consts::RC_NO_TPM;
 pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors, BaseDeleted};
 pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;
+pub use settings::{next_save, save_counter, seal_settings};

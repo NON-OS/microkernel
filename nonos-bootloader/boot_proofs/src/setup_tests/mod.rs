@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host tests of kernel setup: the hand-off record.
+//! Host tests of kernel setup: the hand-off record and the
+//! seal of what is saved.
 
 mod record;
+mod seal;
 
 /// Bytes that look random and are the same every run.
 pub struct Bytes(pub u64);

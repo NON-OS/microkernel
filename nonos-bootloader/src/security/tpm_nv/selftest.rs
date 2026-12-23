@@ -27,7 +27,8 @@ use uefi::table::boot::BootServices;
  * every boot, readable by anyone who can read the TPM: a record an amnesic
  * system must not leave. It now only reads. A counter defined and never
  * incremented cannot be read, so on that first boot alone it is incremented
- * once; after that no boot writes it.
+ * once; after that no boot writes it. Saving kernel setup does, once a save
+ * (settings.rs), so it counts what a person saved and never what was started.
  *
  * The counter is read first and defined only when the TPM has no index
  * there: the define is authorised by the owner, and once MkTpmOwner has
