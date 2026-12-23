@@ -57,6 +57,10 @@ pub fn parse_signature_lists(data: &[u8]) -> Result<Vec<SignatureList>, UefiErro
         if list_size == 0 || list_size < SIGNATURE_LIST_HEADER_SIZE {
             return Err(UefiError::SignatureListParseError { offset });
         }
+        // The list's own header data lies inside the list.
+        if header_size > list_size - SIGNATURE_LIST_HEADER_SIZE {
+            return Err(UefiError::SignatureListParseError { offset });
+        }
         if sig_size < SIGNATURE_DATA_HEADER_SIZE {
             return Err(UefiError::SignatureListParseError { offset });
         }
