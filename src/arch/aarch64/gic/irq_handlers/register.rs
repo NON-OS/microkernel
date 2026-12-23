@@ -55,6 +55,11 @@ pub fn holds_kernel_handler(intid: u32, handler: fn(u32)) -> bool {
         && IRQ_HANDLERS[at].load(Ordering::Acquire) == handler as *mut ()
 }
 
+/// Whether anyone holds `intid` with a handler in place.
+pub fn is_handled(intid: u32) -> bool {
+    slot(intid).is_some_and(|at| !IRQ_HANDLERS[at].load(Ordering::Acquire).is_null())
+}
+
 fn claim(intid: u32, handler: fn(u32), owner: u8) -> Result<(), GicIrqError> {
     let at = slot(intid).ok_or(GicIrqError::OutOfRange)?;
     IRQ_OWNERS[at]

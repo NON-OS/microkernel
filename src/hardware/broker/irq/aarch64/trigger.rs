@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 `configure`: sets the trigger mode of an SPI from the device tree
+//! aarch64 `configure`: sets the trigger mode of a line from the device tree
 //! interrupt-map or described device, refusing a line neither names.
 
-use crate::arch::aarch64::{gic, pci_intx, platform_devices};
+use crate::arch::aarch64::interrupt_controller::lines;
+use crate::arch::aarch64::{pci_intx, platform_devices};
 use crate::hardware::broker::irq::types::IrqBindError;
 
 /// Set the trigger of the line from the device tree, never from the capsule: a
@@ -27,5 +28,5 @@ use crate::hardware::broker::irq::types::IrqBindError;
 pub(super) fn configure(intid: u32) -> Result<(), IrqBindError> {
     let edge = pci_intx::trigger(intid).or_else(|| platform_devices::trigger(intid));
     let edge = edge.ok_or(IrqBindError::NotDeviceIrq)?;
-    gic::configure_spi(intid, edge).map_err(|_| IrqBindError::PlatformError)
+    lines::set_trigger(intid, edge).map_err(|_| IrqBindError::PlatformError)
 }

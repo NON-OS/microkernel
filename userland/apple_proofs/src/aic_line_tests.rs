@@ -8,6 +8,7 @@ use crate::aic_model_regs::{v1, v3, Handle};
 use crate::apple::aic::{Aic, Taken};
 use crate::apple::aic_event::LINE_END;
 use crate::apple::aic_layout::Revision;
+use crate::apple::aic_open::OpenLines;
 
 #[test]
 fn a_line_masks_and_unmasks_exactly_its_own_bit() {
@@ -26,8 +27,10 @@ fn a_line_masks_and_unmasks_exactly_its_own_bit() {
 fn lines_no_aic_interrupt_is_behind_are_left_alone() {
     let (m, aic) = v3();
     let before = m.borrow().writes.len();
+    let mut open = OpenLines::new();
     for line in [0, 15, 27, 30, 31, 32 + 80, 1019, 1020, 1023, 1024, LINE_END] {
-        assert!(!aic.mask(line) && !aic.unmask(line), "line {line}");
+        assert!(!aic.mask(line) && !aic.unmask(line) && !aic.reaches(line), "line {line}");
+        assert!(!open.open(&aic, line) && !open.close(&aic, line) && !open.is_open(line));
     }
     assert_eq!(m.borrow().writes.len(), before);
 }
@@ -38,14 +41,20 @@ fn a_taken_interrupt_stays_masked_until_it_is_finished() {
     aic.reset();
     m.borrow_mut().pending.push((0, 7));
     assert_eq!(aic.take(), Taken::Nothing, "masked, so not delivered");
-    aic.unmask(39);
+    let mut open = OpenLines::new();
+    assert!(open.open(&aic, 39));
     assert_eq!(aic.take(), Taken::Line(39));
     assert!(m.borrow().is_masked(0, 7));
     // Raised again while being served: held until the end of interrupt.
     m.borrow_mut().pending.push((0, 7));
     assert_eq!(aic.take(), Taken::Nothing);
-    aic.finish(39);
+    open.finish(&aic, 39);
     assert_eq!(aic.take(), Taken::Line(39));
+    // Closed while it is served: the end of interrupt leaves it masked.
+    assert!(open.close(&aic, 39) && !open.is_open(39));
+    m.borrow_mut().pending.push((0, 7));
+    open.finish(&aic, 39);
+    assert!(m.borrow().is_masked(0, 7));
 }
 
 #[test]

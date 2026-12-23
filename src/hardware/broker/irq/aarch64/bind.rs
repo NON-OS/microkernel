@@ -15,20 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! aarch64 IRQ `bind`: checks the claim and epoch, hands message binds to
-//! the MSI path, and binds an SPI (32..1019) that matches the device
+//! the MSI path, and binds a shared line that matches the device
 //! published IRQ to a pending slot and the trampoline.
 
 use crate::arch::aarch64::gic;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::hardware::broker::claim;
 use crate::hardware::broker::irq::types::{IrqBindError, IrqBindRequest, IrqBindResult};
 use crate::hardware::broker::table;
 
 use super::{pending_alloc, pending_find, trampoline};
-
-// SPI range: 32..1019 inclusive. PPIs (16..31) and SGIs (0..15) are
-// kernel-owned. 1020..1023 are special IAR values, never bound.
-const SPI_MIN: u32 = 32;
-const SPI_MAX: u32 = 1019;
 
 pub fn bind(pid: u32, req: IrqBindRequest) -> Result<IrqBindResult, IrqBindError> {
     let claim = claim::lookup(req.device_id).ok_or(IrqBindError::NotClaimed)?;
@@ -45,7 +41,8 @@ pub fn bind(pid: u32, req: IrqBindRequest) -> Result<IrqBindResult, IrqBindError
     if req.vector_count != 0 {
         return Err(IrqBindError::BadVectorCount);
     }
-    if req.irq_source < SPI_MIN || req.irq_source > SPI_MAX {
+    // IPIs and what a CPU owns, below 32, are the kernel's.
+    if !lines::is_shared(req.irq_source) {
         return Err(IrqBindError::NotDeviceIrq);
     }
 
@@ -71,13 +68,13 @@ pub fn bind(pid: u32, req: IrqBindRequest) -> Result<IrqBindResult, IrqBindError
         return Err(err);
     }
 
-    // Capsule-scoped claim on the GIC slot. Fails closed if a kernel
+    // Capsule-scoped claim on the handler slot. Fails closed if a kernel
     // driver already owns the line; rolls back the pending slot.
     if gic::register_irq_handler_for_capsule(req.irq_source, trampoline::handle).is_err() {
         pending_find::free(e);
         return Err(IrqBindError::PlatformError);
     }
-    gic::enable_irq(req.irq_source);
+    lines::open(req.irq_source);
     super::line_live::keep(pid, req.device_id, claim.epoch, req.irq_source, grant_id)?;
     Ok(IrqBindResult { grant_id, vector: 0, grants: 1 })
 }

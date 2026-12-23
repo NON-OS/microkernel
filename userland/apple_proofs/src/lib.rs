@@ -6,6 +6,24 @@ extern crate alloc;
 pub mod apple;
 pub mod dart;
 
+// The interrupt broker of the kernel over a model AIC, at the paths its files name.
+#[cfg(test)]
+pub mod arch;
+#[cfg(test)]
+pub mod hardware;
+#[cfg(test)]
+pub mod irq_bench;
+#[cfg(test)]
+pub mod irq_bench_chip;
+#[cfg(test)]
+mod irq_broker_gic_tests;
+#[cfg(test)]
+mod irq_broker_tests;
+#[cfg(test)]
+pub mod process;
+#[cfg(test)]
+pub mod sys;
+
 #[cfg(test)]
 mod aic_layout_tests;
 #[cfg(test)]

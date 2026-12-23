@@ -1,0 +1,101 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! A device interrupt from an AIC of the size of that of an M5, through the
+//! broker of the kernel: bound, delivered once, held until its driver
+//! acknowledges it, and masked for good once let go of.
+
+use crate::arch::aarch64::interrupt_controller::{after_no_handler, deliver, lines};
+use crate::hardware::broker::irq::aarch64::{ack, poll, release};
+use crate::hardware::broker::irq::errors::{IrqBindError, IrqError};
+use crate::irq_bench::{bench, bind_line, is_open, SSD, SSD_IRQ, TICK, USB, USB_IRQ};
+use crate::irq_bench_chip::CHIP;
+
+fn raise(irq: u32) {
+    CHIP.lock().unwrap().raised.insert(irq);
+}
+
+#[test]
+fn an_interrupt_is_counted_once_and_held_until_it_is_acknowledged() {
+    let _turn = bench(true);
+    let grant = bind_line(1, SSD).unwrap();
+    assert!(is_open(SSD_IRQ));
+    raise(SSD_IRQ);
+    assert_eq!(deliver(|| ()), Some(true));
+    assert!(!is_open(SSD_IRQ), "the end of interrupt must not open a line held for its driver");
+    assert_eq!(deliver(|| ()), None, "still raised, and masked");
+    assert_eq!(poll::poll(71, grant).unwrap().seq, 1);
+    ack::ack_grant(71, grant).unwrap();
+    assert_eq!(deliver(|| ()), Some(true));
+    assert_eq!(poll::poll(71, grant).unwrap().seq, 2);
+}
+
+#[test]
+fn only_the_holder_acknowledges() {
+    let _turn = bench(true);
+    let grant = bind_line(1, SSD).unwrap();
+    raise(SSD_IRQ);
+    deliver(|| ());
+    assert_eq!(ack::ack_grant(72, grant), Err(IrqError::NotHolder));
+    assert!(!is_open(SSD_IRQ));
+}
+
+#[test]
+fn a_line_let_go_of_while_it_is_served_stays_masked() {
+    let _turn = bench(true);
+    let grant = bind_line(1, SSD).unwrap();
+    raise(SSD_IRQ);
+    let released = || release::unmap_grant(71, grant).unwrap();
+    assert_eq!(deliver(released), Some(true), "not a stray interrupt");
+    assert!(!is_open(SSD_IRQ));
+    assert_eq!(ack::ack_grant(71, grant), Err(IrqError::UnknownGrant));
+    // The next holder starts from a line of its own.
+    let next = bind_line(1, SSD).unwrap();
+    assert!(is_open(SSD_IRQ));
+    assert_eq!(poll::poll(71, next).unwrap().seq, 0);
+}
+
+#[test]
+fn letting_go_of_a_quiet_line_masks_it() {
+    let _turn = bench(true);
+    let grant = bind_line(1, SSD).unwrap();
+    assert!(is_open(SSD_IRQ));
+    release::unmap_grant(71, grant).unwrap();
+    assert!(!is_open(SSD_IRQ));
+}
+
+#[test]
+fn a_line_claimed_since_no_handler_was_found_is_left_to_its_new_holder() {
+    let _turn = bench(true);
+    bind_line(2, USB).unwrap();
+    assert!(after_no_handler(USB));
+    assert!(is_open(USB_IRQ));
+}
+
+#[test]
+fn an_open_line_no_one_holds_is_closed_and_an_ipi_no_one_holds_is_not_excused() {
+    let _turn = bench(true);
+    lines::open(USB);
+    raise(USB_IRQ);
+    assert_eq!(deliver(|| ()), Some(true));
+    assert!(!is_open(USB_IRQ));
+    assert!(!lines::serve(3) && !lines::serve(TICK), "nothing lets go of these");
+}
+
+#[test]
+fn a_device_is_given_its_own_line_and_no_other() {
+    let _turn = bench(true);
+    // The line of another device, one no device has, one past the AIC, the
+    // tick, an IPI and an answer of a GIC.
+    for line in [USB, SSD + 1, 1024 + 1615, TICK, 3, 1020] {
+        assert_eq!(bind_line(1, line), Err(IrqBindError::NotDeviceIrq), "line {line}");
+    }
+    assert_eq!(bind_line(3, TICK), Err(IrqBindError::NotDeviceIrq), "a record naming the tick");
+    assert!(CHIP.lock().unwrap().open.is_empty());
+}
+
+#[test]
+fn a_second_bind_is_refused_and_leaves_the_first_open() {
+    let _turn = bench(true);
+    bind_line(1, SSD).unwrap();
+    assert_eq!(bind_line(1, SSD), Err(IrqBindError::AlreadyBound));
+    assert!(is_open(SSD_IRQ));
+}

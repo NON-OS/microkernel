@@ -19,12 +19,12 @@
 
 use core::sync::atomic::Ordering;
 
-use crate::arch::aarch64::gic;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::process::scheduler::dispatch::try_wake::try_wake_process;
 
 use super::pending_find;
 
-// Called from the GIC dispatch path with the live intid. Bumps the
+// Called from the dispatch path of the controller with the live line. Bumps the
 // per-grant pending counter and wakes the waiter of the grant.
 pub(super) fn handle(intid: u32) {
     let Some(e) = pending_find::find_by_intid(intid) else { return };
@@ -36,7 +36,7 @@ pub(super) fn handle(intid: u32) {
     // until `MkIrqAck`; a message is an edge, and masking an LPI is a
     // command to the ITS, which no interrupt handler waits on.
     if !e.message.load(Ordering::Acquire) {
-        gic::disable_irq(intid);
+        lines::mask(intid);
     }
     // Try only: the code this interrupt cut into may hold the waiter
     // scheduler state. A wake that cannot land now goes back for the

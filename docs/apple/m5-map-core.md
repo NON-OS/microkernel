@@ -22,9 +22,10 @@ states, which go through the power manager and `pmp@70E00000`.
 drives AIC3 ([`aic.rs`](../../src/arch/aarch64/apple/aic.rs#L17 "AIC")), with the register layout and FIQ sources tested in
 `userland/apple_proofs` ([`aic_layout_tests.rs:14`](../../userland/apple_proofs/src/aic_layout_tests.rs#L14 "aic1_counts_come_from_info_alone")).
 Every interrupt the ADT names, up to 1614, has a kernel line ([`aic_event.rs:69`](../../src/arch/aarch64/apple/aic_event.rs#L69 "line_of")).
+The broker binds, masks and acknowledges a line through the controller in service
+([`lines.rs:68`](../../src/arch/aarch64/interrupt_controller/lines.rs#L68 "set_trigger")).
 Missing: a run on the machine; the interrupts of devices, which the stage
-does not write into the kernel tree and the broker cannot open on an AIC
-([`trigger.rs:30`](../../src/hardware/broker/irq/aarch64/trigger.rs#L30 "configure_spi")).
+does not write into the kernel tree and the kernel does not decode.
 
 **A-DART.** 29 nodes `dart,t8110` (for one, [`adt.tsv:56`](../hardware/apple-m5-j813-adt.tsv#L56 "dart")), one per DMA master, among them
 `dart-apcie0@78000000`, `dart-usb0@2F00000`, `dart-usb1@AF00000`,

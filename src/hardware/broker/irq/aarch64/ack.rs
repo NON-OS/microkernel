@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 `ack_grant` (`MkIrqAck`): for the holder of the grant, re-enables the
-//! SPI the trampoline masked; a message vector needs nothing undone.
+//! aarch64 `ack_grant` (`MkIrqAck`): for the holder of the grant, opens the
+//! line the trampoline masked; a message vector needs nothing undone.
 
 use core::sync::atomic::Ordering;
 
-use crate::arch::aarch64::gic;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::hardware::broker::irq::types::IrqError;
 
 use super::pending_find;
 
-// Re-enable the SPI line that the trampoline masked. Owner check is
+// Open the line that the trampoline masked. Owner check is
 // the grant→pid match; non-owners hit `NotHolder`.
 pub fn ack_grant(pid: u32, grant_id: u64) -> Result<(), IrqError> {
     let e = pending_find::find_by_grant(grant_id).ok_or(IrqError::UnknownGrant)?;
@@ -37,7 +37,7 @@ pub fn ack_grant(pid: u32, grant_id: u64) -> Result<(), IrqError> {
     }
     // The trampoline never masked a message vector; there is nothing to undo.
     if !e.message.load(Ordering::Acquire) {
-        gic::enable_irq(intid);
+        lines::open(intid);
     }
     Ok(())
 }

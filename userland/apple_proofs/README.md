@@ -15,6 +15,11 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   the kernel line of each interrupt, one to one and inside the shared range;
   the event register fields; and which fast IPI register a request goes
   through, with only the CPU and cluster set.
+- `aic_open.rs` and the interrupt broker (`src/hardware/broker/irq/aarch64`,
+  `interrupt_controller/lines.rs`), over a chip of the size of that of an M5
+  or a recorded GIC: a device interrupt is counted once and stays masked past
+  its end until its driver acknowledges it, a line let go of while it is
+  served stays masked, and a device gets no line but its own.
 - `aic.rs`: the driver itself, against a model AIC whose offsets are worked
   out by hand rather than taken from `aic_layout.rs`. An AIC is refused
   unless its registers fit the windows it was given, and probing writes
