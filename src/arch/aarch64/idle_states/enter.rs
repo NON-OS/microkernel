@@ -30,29 +30,32 @@ use crate::arch::aarch64::cpu::mpidr_affinity;
 
 /// Wait for an interrupt and take it. Called and returns with IRQs masked.
 pub fn wait() {
-    let Some(chosen) = chosen() else {
-        // `wfi` with IRQs and FIQs open: a no-op when a wake is already
-        // pending, so none is lost between unmasking and waiting.
-        // SAFETY: IRQ and FIQ open only across the WFI and are masked again
-        // after; any interrupt taken there runs its installed handler.
-        unsafe { asm!("msr daifclr, #3", "wfi", "msr daifset, #3", options(nostack)) };
-        return;
-    };
-    // Entered masked, as a WFI may be: an IRQ pending at the GIC still ends
-    // it (recalled, unverified), and is taken below.
-    if enter_state(&chosen).is_err() {
-        if let Some(refused) = REFUSED.get(chosen.cpu) {
-            let bit = 1u8.checked_shl(chosen.index.into()).unwrap_or(0);
-            refused.fetch_or(bit, Ordering::Relaxed);
-        }
-        // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
-        unsafe { asm!("wfi", options(nomem, nostack)) };
+    if !chosen().is_some_and(|state| enter(&state)) {
+        // Masked: WFI ends for an interrupt that is pending though masked
+        // (DDI 0487, Wait for Interrupt). Opened before it instead, the wake
+        // could be taken between the two and the WFI then wait for the next.
+        // SAFETY: WFI only waits. No `nomem`: what the caller published
+        // before the wait must not move past it.
+        unsafe { asm!("wfi", options(nostack)) };
     }
     // The ISB is a context synchronization event, at which a pending,
     // now unmasked interrupt is taken before the mask goes back.
     // SAFETY: IRQ and FIQ open only for the ISB, where a pending interrupt
     // is taken by its installed handler, and are masked again after.
     unsafe { asm!("msr daifclr, #3", "isb", "msr daifset, #3", options(nostack)) };
+}
+
+/// Whether the firmware took this CPU into `chosen` and it came back. A state
+/// refused is not asked for again.
+fn enter(chosen: &Chosen) -> bool {
+    if enter_state(chosen).is_ok() {
+        return true;
+    }
+    if let Some(refused) = REFUSED.get(chosen.cpu) {
+        let bit = 1u8.checked_shl(chosen.index.into()).unwrap_or(0);
+        refused.fetch_or(bit, Ordering::Relaxed);
+    }
+    false
 }
 
 /// The state this CPU may enter now, if any beats a plain WFI.
