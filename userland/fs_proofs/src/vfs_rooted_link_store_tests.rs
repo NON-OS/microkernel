@@ -45,7 +45,7 @@ pub(super) fn store() -> Store {
 fn a_rooted_link_stands_strictly_below_its_root_below_tmp_in_no_other_tree() {
     let mut s = store();
     let (cc, sibling) = (format!("/tmp/cc/{W}.1"), format!("/tmp/rustc/{W}.2"));
-    [&cc, &sibling].map(|run| s.mkdir(run, 0).expect(run));
+    [&cc, &sibling].into_iter().for_each(|run| s.mkdir(run, 0).expect(run));
     assert_eq!(s.make_link(&format!("{R}/a/l"), "x", 1, &at(R)), Ok(()));
     let (sib, in_cc) = (format!("{sibling}/a"), format!("{cc}/l"));
     let refused = [(R, R), (R, &sib), (R, "/tmp/x"), ("/ws/r", "/ws/r/a"), ("/tmp", &in_cc)];

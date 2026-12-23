@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! L1 of the rooted links: a listing shows a link in a hidden tree only to
-//! a walk that starts inside that tree, as it shows a file.
+//! L1 of the rooted links: what a link shows to others. Its text reads only
+//! to a caller held to its stamp, or unstamped to its unrooted maker; its
+//! name lists in a hidden tree only to a walk that starts inside it.
 
-use super::rooted_link_store_tests::{at, store, R};
+use super::rooted_link_store_tests::{at, store, C, D, R};
+use crate::store::CallerRoot::{Kernel, Unknown, Unrooted};
+use crate::store::StoreError::AccessDenied;
 
 /// Every name in a listing, each `<u8 len><name>`.
 fn names(listing: &[u8]) -> Vec<String> {
@@ -35,7 +38,7 @@ fn names(listing: &[u8]) -> Vec<String> {
 fn a_listing_names_nothing_below_a_tool_tree_from_outside() {
     let mut s = store();
     s.make_link(&format!("{R}/l"), "x", 1, &at(R)).expect("a link in the run");
-    // An unrooted pid and one rooted at /tmp: the store answers both alike.
+    // Two pids, neither the maker: a listing is by path, never by viewer.
     for viewer in [5, 6] {
         for dir in ["/tmp", "/"] {
             for marks in [false, true] {
@@ -54,4 +57,19 @@ fn a_listing_names_nothing_below_a_tool_tree_from_outside() {
     assert!(names(&s.list(R, 65536, 1, false)).contains(&link), "the tool lists its link");
     let kids = names(&s.children(R, 65536, 1, None, false));
     assert!(kids.contains(&link), "and as a child of R: {kids:?}");
+}
+
+#[test]
+fn a_link_reads_to_its_stamp_alone_never_to_a_root_that_holds_it() {
+    let mut s = store();
+    let link = format!("{C}/l");
+    s.make_link(&link, "x", 1, &at(C)).expect("stamped C");
+    s.make_link("/tmp/u", "x", 2, &Unrooted).expect("unstamped");
+    assert_eq!(s.read_link(&link, 3, &at(C)), Ok("x"), "another pid at C");
+    for root in [at(R), at(D), Kernel, Unknown, Unrooted] {
+        assert_eq!(s.read_link(&link, 1, &root), Err(AccessDenied), "{root:?}");
+    }
+    for root in [at("/tmp"), Kernel, Unknown] {
+        assert_eq!(s.read_link("/tmp/u", 2, &root), Err(AccessDenied), "{root:?}");
+    }
 }

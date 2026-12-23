@@ -25,7 +25,7 @@ use crate::store::StoreError::{NameTooLong, NotPermitted};
 #[test]
 fn a_move_is_read_again_from_where_the_link_lands() {
     let mut s = store();
-    ["b", "a/b", "z"].map(|d| s.mkdir(&format!("{R}/{d}"), 0).expect(d));
+    ["b", "a/b", "z"].into_iter().for_each(|d| s.mkdir(&format!("{R}/{d}"), 0).expect(d));
     s.make_link(&format!("{R}/a/l"), "x", 1, &at(R)).expect("a link");
     s.make_link(&format!("{R}/a/b/l"), "../../x", 1, &at(R)).expect("a deep link");
     assert_eq!(s.rename(&format!("{R}/a/l"), &format!("{R}/b/l")), Ok(()), "inside R");

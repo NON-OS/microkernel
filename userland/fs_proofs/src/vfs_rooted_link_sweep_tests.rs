@@ -32,7 +32,7 @@ fn a_full_pool_sweeps_once_a_gap_on_its_own_clock() {
     let mut s = store();
     full_pool(&mut s);
     reap_if_due(&mut s);
-    take_alive_asks();
+    assert!(take_alive_asks() > 0, "the reaper ran, on its own clock");
     end_pid(14);
     let fifth = run(&mut s, 5);
     assert_eq!(s.make_link(&format!("{fifth}/l"), "x", 15, &at(&fifth)), Ok(()), "swept");
@@ -75,7 +75,7 @@ fn the_reaper_drops_every_link_of_an_ended_maker() {
     fill(&mut s, "/tmp/o", 22, 0, 1);
     s.make_link("/tmp/u", "x", 23, &Unrooted).expect("an unrooted link");
     fill(&mut s, R, 24, 1, 1);
-    [21, 22, 23].map(end_pid);
+    [21, 22, 23].into_iter().for_each(end_pid);
     reap_now(&mut s);
     for gone in [format!("{R}/l0"), "/tmp/o/l0".into(), "/tmp/u".into()] {
         assert!(s.link_at(&gone).is_none(), "{gone}");
