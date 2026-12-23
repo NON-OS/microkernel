@@ -26,7 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::top;
 use super::cells::eth6;
-use super::review_box::{review_box, signed, Room, Row};
+use super::review_box::{review_box, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
@@ -39,9 +39,9 @@ use crate::wallet::state::State;
 pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Row> {
     let row = |name, value: String, mono| Row { name, value, mono };
     let mut out = Vec::from([
+        way(d.chain_id, route),
         row("Receiver", checksummed_text(&d.recipient), true),
         row("From", checksummed_text(from), true),
-        row("Network", String::from(crate::wallet::chain::named(d.chain_id)), false),
     ]);
     if d.asset != ASSET_ETH {
         out.push(row("Token contract", checksummed_text(&d.to), true));
@@ -56,7 +56,6 @@ pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Ro
         out.push(row("Total, at most", fee_text(d.amount.saturating_add(d.fee_cap_wei())), true));
     }
     out.push(row("Gas limit and nonce", format!("{} and {}", d.gas, d.nonce), true));
-    out.push(row("Leaves through", format!("{route}, to one node"), false));
     out
 }
 

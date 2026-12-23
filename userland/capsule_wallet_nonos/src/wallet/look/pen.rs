@@ -42,11 +42,6 @@ pub fn line(kind: Kind) -> u32 {
     (grow(kind, spec(kind).2) + 0.5) as u32
 }
 
-/// The size of `kind`'s letters in pixels.
-pub fn size(kind: Kind) -> u32 {
-    (grow(kind, spec(kind).1) + 0.5) as u32
-}
-
 /// How wide `s` is set in `kind`.
 pub fn width(kind: Kind, s: &str) -> u32 {
     let Spec(face, size, _, track, _) = spec(kind);

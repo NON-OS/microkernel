@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::top;
-use super::review_box::{review_box, signed, Room, Row};
+use super::review_box::{review_box, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
@@ -144,8 +144,7 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     let calls = flow.calls.len();
     let step = format!("{} of {calls}, {}", flow.at + 1, does(flow.kind, flow.at, calls));
     all.push(Row { name: "Call", value: step, mono: false });
-    let route = state.net.link.route.map_or("no route", |r| r.label());
-    all.push(Row { name: "Leaves through", value: format!("{route}, to one node"), mono: false });
+    all.insert(0, way(d.chain_id, state.net.link.route.map_or("no route", |r| r.label())));
     let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
     review_box(fb, &room, &amount, signed(state.hold), &all);
     super::sign_row::sign_row(state, fb, c, Some(d), "Cancel");

@@ -76,11 +76,13 @@ pub fn home_private(state: &State, fb: &mut PaintBuffer) {
         x += r.w + px(12);
     }
     y += button_h() + px(36);
-    /* The wolf right of the figure, above whatever follows the buttons. */
+    /* The wolf right of the figure, above whatever follows the buttons, and
+     * left out where larger words bring the buttons to it. */
     let (size, step) = fit(c.w * 42 / 100, y.saturating_sub(px(20) + px(36)));
     let (ww, _) = extent(size, step);
-    if crate::wallet::look::scroll::shift() == 0 {
-        wolf(fb, c.x + c.w - ww + px(20), px(20), size, step);
+    let left = (c.x + c.w + px(20)).saturating_sub(ww);
+    if crate::wallet::look::scroll::shift() == 0 && x <= left {
+        wolf(fb, left, px(20), size, step);
     }
     y = super::notices::notices(state, fb, c.x, y, c.w, true);
     if let Some(s) = split {

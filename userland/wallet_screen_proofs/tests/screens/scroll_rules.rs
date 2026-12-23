@@ -62,8 +62,33 @@ fn screens() -> Vec<(&'static str, State, u8, i32)> {
         ("side_s6_settings", crate::settings_states::refused(), 6, 0),
         ("side_s7_settings_end", crate::settings_states::settings(), 7, 50),
         ("side_s7_send_private_end", crate::private_states::filled(), 7, 50),
+        ("side_s7_review_private", crate::private_states::review(), 7, 0),
+        ("side_s7_review_public", crate::send_states::review(), 7, 0),
+        ("side_s7_home_unread", crate::side_states::unread(), 7, 0),
         ("side_s7_notes_end", crate::notes_states::notes(), 7, 50),
     ]
+}
+
+/// The route, network and block stand under the last place at every Text
+/// size, and no place reaches into them.
+fn foot_in_sight(state: &State) {
+    use wallet_screen_proofs::wallet::look::kind::Kind;
+    use wallet_screen_proofs::wallet::look::pen::line;
+    for steps in 0..=7 {
+        let s = shot(state, 6, steps);
+        set_steps(steps);
+        let l = line(Kind::Foot);
+        set_steps(USUAL);
+        let top = s.h - scale().px(30) - 3 * l;
+        let places = (0..hits::count()).filter_map(hits::nth);
+        let low = places.filter(|(p, _)| matches!(p, Press::Place(_))).map(|(_, r)| r.y + r.h);
+        assert!(low.max().expect("places") <= top, "a place reaches the foot at {steps}");
+        for n in 0..3 {
+            let mut band = (top + n * l)..(top + (n + 1) * l);
+            let lit = |y: u32| (0..scale().px(224)).any(|x| s.px[(y * s.w + x) as usize] != GROUND);
+            assert!(band.any(lit), "line {n} of the foot is missing at {steps}");
+        }
+    }
 }
 
 /// No control of the content reaches into the row of buttons, where the
@@ -79,6 +104,9 @@ fn above_buttons(state: &State, steps: u8) {
 }
 
 pub fn scroll_all() {
+    for state in [crate::private_states::review(), crate::side_states::unread()] {
+        foot_in_sight(&state);
+    }
     for steps in LARGEST {
         above_buttons(&crate::private_states::filled(), steps);
         above_buttons(&crate::pool_forms::withdraw(), steps);
