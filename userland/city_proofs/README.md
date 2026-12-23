@@ -25,6 +25,10 @@ The city drawn on the host through the shipping code (`nonos_city`).
   without touching the padding. A frame that does not fit is refused.
 - `tests/frames/neon_hash.rs`: the neon and ASCII looks of the fixture,
   three frames each on a 1920x1080 screen, held to one SHA-256 per look.
+- `tests/frames/heap_hour.rs`: an hour of the City, a frame every five
+  seconds of its clock, so its buildings age and its kept towers are drawn
+  again: the heap of the ASCII and neon looks holds within 4 KiB over the
+  second half hour, once its caches have filled.
 - `tests/frames/motion_off.rs`: with the Motion setting off, frames of
   every look 60 apart are the same; with it on, the neon city changes.
 - `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
