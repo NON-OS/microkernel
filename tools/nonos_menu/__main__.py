@@ -9,7 +9,7 @@ usage: nonos-menu [--plain]
 --plain asks the choice as numbered questions instead; so does a terminal
 without full-screen support (TERM is dumb or unset), or an input or output
 that is no terminal. --capture prints one page as text and needs no terminal;
-PAGE is start, profile, components, machine, security, review or run.
+PAGE is start, apps, system, hardware, network, ai, personal, security, try or build.
 
 environment: NO_COLOR for no colour, NONOS_MENU_THEME=light or dark,
              NONOS_MENU_ASCII=1 for plain characters alone
@@ -37,23 +37,25 @@ def plain():
 
 def capture(size, page):
     """One page as text, with the machine as it is."""
-    from .app import PAGES, App
+    from .app import App
     from .canvas import Canvas
-    from .draw import screen
+    from .facts.index import RAIL
     from .machine import Reader
+    from .screens import screen
     from .theme import ascii_only
     m = re.match(r"(\d{1,3})x(\d{1,3})\Z", size)
-    names = [p.lower() for p in PAGES]
-    if not m or page not in names:
+    if not m or page not in ["start"] + [n for n, _ in RAIL]:
         return usage()
-    reader = Reader(ROOT, store.saved(ROOT), lambda: None, ask_flake=False)
+    cat = catalogue.read(ROOT)
+    reader = Reader(ROOT, store.saved(ROOT), lambda: None, cat, ask_flake=False)
     reader.ask()
     reader.thread.join()
-    app = App(catalogue.read(ROOT), ROOT, capsules.version(ROOT), refused=reader.refused, machine=lambda: reader.now)
-    app.open(names.index(page))
+    app = App(cat, ROOT, capsules.version(ROOT), refused=reader.refused, machine=lambda: reader.now)
+    if page != "start":
+        app.open(page)
     canvas = Canvas(int(m.group(1)), int(m.group(2)), ascii_only(os.environ))
     screen(canvas, app)
-    print("\n".join(canvas.lines()))
+    print("\n".join(canvas.flat().lines()))
     return 0
 
 
@@ -62,10 +64,10 @@ def full_screen():
     from .loop import loop
     from .machine import Reader
     from .terminal import Ended, Terminal
-    from .theme import Theme, ascii_only
-    terminal = Terminal(Theme.of())
-    reader = Reader(ROOT, store.saved(ROOT), terminal.wake)
-    app = App(catalogue.read(ROOT), ROOT, capsules.version(ROOT), refused=reader.refused, machine=lambda: reader.now)
+    from .theme import ascii_only
+    terminal, cat = Terminal(), catalogue.read(ROOT)
+    reader = Reader(ROOT, store.saved(ROOT), terminal.wake, cat)
+    app = App(cat, ROOT, capsules.version(ROOT), refused=reader.refused, machine=lambda: reader.now)
     app.look = reader.ask
     status = 0
     try:
@@ -78,8 +80,7 @@ def full_screen():
         status = 130
     finally:
         reader.close()
-    kept = "holds your choice" if not app.unsaved else "is as it was" if app.saved or app.problems else "is not written"
-    print(f"{app.file} {kept}")
+    print(f"Your choice is in {app.file}." if app.saved and not app.unsaved else f"{app.file} was not changed.")
     return status
 
 

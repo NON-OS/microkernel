@@ -38,4 +38,5 @@ CAPSULE_DEV_OPTIONAL_CAPS := 0x2000000000000
 CAPSULE_IPC_PEERS        := power
 CAPSULE_LABEL            := Tide
 CAPSULE_SUMMARY          := Runs AI models on this machine, with no server.
+CAPSULE_KIND             := ai
 include nonos-mk/capsule.mk

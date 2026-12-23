@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MUTANTS = json.loads((HERE / "mutants.json").read_text(encoding="utf-8"))
-SUITES = ("nonos_config.test_choice", "nonos_config.test_cli")
+SUITES = ("nonos_config.test_choice", "nonos_config.test_cli", "nonos_config.test_protection")
 
 
 def suite(tree):
@@ -31,6 +31,11 @@ class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_the_suites_kill_it(self):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d)
+            # The profiles, the capsules and Cargo.toml of the checkout, for the suite that reads them.
+            for name in ("Cargo.toml", "VERSION", "abi", "userland", "src", "mk", "nonos-mk"):
+                (tree / name).symlink_to(HERE.parents[1] / name)
+            (tree / "tools").mkdir()
+            (tree / "tools" / "nix").symlink_to(HERE.parent / "nix")
             for package in ("nonos_config", "nonos_own_image"):
                 shutil.copytree(HERE.parent / package, tree / "tools" / package,
                                 ignore=shutil.ignore_patterns("__pycache__"))

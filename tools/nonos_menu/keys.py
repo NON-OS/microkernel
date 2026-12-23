@@ -1,8 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The bytes a terminal sends as names of keys: "up", "enter", "esc", "ctrl-c",
-or the character itself."""
+"""The names of the keys a terminal sends: "up", "enter", "ctrl-c", "esc"...,
+the character itself, or ("click", x, y) of a mouse. An answer to a question
+the menu asked the terminal is taken out of what was typed."""
 
 SEQUENCES = {
     b"\x1b[A": "up", b"\x1b[B": "down", b"\x1b[C": "right", b"\x1b[D": "left",
@@ -12,17 +13,18 @@ SEQUENCES = {
     b"\x1b[5~": "pgup", b"\x1b[6~": "pgdn", b"\x1b[3~": "delete", b"\x1b[Z": "backtab",
 }
 CONTROL = {b"\r": "enter", b"\n": "enter", b"\t": "tab", b"\x7f": "backspace", b"\x08": "backspace",
-           b"\x03": "ctrl-c", b"\x1a": "ctrl-z", b"\x0c": "ctrl-l", b"\x15": "ctrl-u", b"\x04": "ctrl-d"}
+           b"\x03": "ctrl-c", b"\x1a": "ctrl-z", b"\x0c": "ctrl-l", b"\x12": "ctrl-r", b"\x15": "ctrl-u", b"\x04": "ctrl-d"}
+STRINGS = b"_P]^X"          # what starts an answer that ends with ST or BEL
 
 
-def decode(data, final=False):
+def decode(data, final=False, answers=None):
     """([key], the bytes left over). An escape sequence or a character that
     may still be arriving is left over, unless `final`: then a lone Escape is
-    the key and a broken sequence is dropped."""
+    the key and a broken sequence is dropped. Answers go to `answers`."""
     out = []
     while data:
         if data[:1] == b"\x1b":
-            n, name = _sequence(data)
+            n, name = _sequence(data, answers)
             if n == 0 and not final:
                 break
             if n == 0:
@@ -42,16 +44,39 @@ def decode(data, final=False):
     return out, data
 
 
-def _sequence(data):
+def _sequence(data, answers):
     """(length, key) of the escape sequence `data` starts with; length 0 while
     it is not whole. One no key of ours sends has no name."""
     if len(data) < 2:
         return 0, None
+    if data[1] in STRINGS:
+        ends = [(data.find(mark, 2), len(mark)) for mark in (b"\x1b\\", b"\x07")]
+        ends = [at + size for at, size in ends if at >= 0]
+        if not ends:
+            return 0, None
+        if answers is not None:
+            answers.append(data[:min(ends)])
+        return min(ends), None
     if data[1:2] not in b"[O":
         return 1, "esc"
     if data[1:2] == b"O":
         return (3, SEQUENCES.get(data[:3])) if len(data) >= 3 else (0, None)
     for i in range(2, len(data)):
         if 0x40 <= data[i] <= 0x7E:
-            return i + 1, SEQUENCES.get(data[:i + 1])
+            whole = data[:i + 1]
+            if whole[:3] == b"\x1b[<" and whole[-1:] in b"Mm":
+                return i + 1, _mouse(whole)
+            if whole[-1:] in b"ct" and answers is not None:
+                answers.append(whole)
+            return i + 1, SEQUENCES.get(whole)
     return 0, None
+
+
+def _mouse(whole):
+    try:
+        button, x, y = (int(n) for n in whole[3:-1].split(b";"))
+    except ValueError:
+        return None
+    if button in (64, 65):
+        return "up" if button == 64 else "down"
+    return ("click", x - 1, y - 1) if button == 0 and whole.endswith(b"M") else None

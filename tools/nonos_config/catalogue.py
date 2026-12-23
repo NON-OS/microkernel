@@ -12,7 +12,7 @@ from nonos_own_image import cargo
 
 from . import capabilities, capsules, options
 
-GROUPS = (("system", "System"), ("driver", "Drivers"), ("network", "Network"), ("app", "Applications"),
+GROUPS = (("system", "System"), ("driver", "Drivers"), ("network", "Network"), ("app", "Applications"), ("ai", "AI"),
           ("runtime", "Languages and runtimes"), ("test", "Tests and probes"))
 BASE_FEATURES = ("microkernel-core", "nonos-production")
 MANDATORY = ("proof-io", "ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
@@ -33,6 +33,8 @@ class Catalogue:
         self.metas = {s: m for s, m in there.items() if m.feature in table}
         # A capsule only the store of an image carries: no kernel feature turns it on.
         self.store_only = frozenset(there) - frozenset(self.metas)
+        # The languages an image has only from a drive beside it.
+        self.beside_image = {s: m for s, m in sorted(metas.items()) if m.kind == "runtime" and not m.feature}
         self.table = table
         self.caps = caps or {}                 # {capability: its bit}
         self.profiles = list(profiles)

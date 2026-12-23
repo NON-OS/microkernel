@@ -1,0 +1,66 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""What a person may want to build, and the choice each makes: a profile of
+the flake or a feature of Cargo.toml, less what the goal does not ask for, and
+with all that its parts need."""
+
+from dataclasses import dataclass
+
+from .choice import of_seed
+from .jobs import mended
+
+
+@dataclass(frozen=True)
+class Goal:
+    name: str
+    about: str
+    seeds: tuple        # the first of these the tree has
+    less: tuple = ()    # the components the goal leaves out
+    more: tuple = ()    # and those it adds
+    alone: bool = False # nothing is added to it, whatever its parts would do more with
+
+
+GOALS = (
+    Goal("Desktop", "Browser, files, music, wallet.", ("standard", "qemu"), ("nsh-front", "nsh-attest")),
+    Goal("Private laptop", "The desktop, for a real machine.", ("hardened",)),
+    Goal("Server", "The desktop, and remote login.", ("server",)),
+    Goal("Air-gapped", "Keys and papers. It has no network.", ("airgapped",), alone=True),
+    Goal("Small system", "A screen, a keyboard and a Terminal.", ("microkernel-terminal-only", "minimal"), (),
+         ("driver-usb-hid", "power", "acpi")),
+    Goal("Everything", "Every app and every driver.", ("full",)),
+)
+
+
+def choice_of(goal, cat):
+    """The choice of a goal, or None where the tree has none of its seeds."""
+    for name in goal.seeds:
+        try:
+            c = of_seed(cat, name)
+        except KeyError:
+            continue
+        on = c.on - set(goal.less) | set(goal.more) & set(cat.metas)
+        c = c.but(on=on, options=c.options - {"capsule-serial-debug"})
+        if goal.alone:
+            return c
+        # The loader stays what the goal says: a laptop is not a virtual machine.
+        return mended(c.but(loader="standard"), cat).but(loader=c.loader)
+    return None
+
+
+def has(choice, cat):
+    """What a person asks first about a system: a line on what it has, one on what it has not."""
+    on = lambda handle: cat.gives((handle,), choice.on)
+    facts = (("Wi-Fi", on("wifi")), ("remote login", on("remote-login")), ("Tide", on("tide")), ("an installer", on("app.install")))
+    yes = [name for name, there in facts if there]
+    no = [name.replace("an ", "") for name, there in facts if not there]
+    listed = lambda some, word: " and ".join([", ".join(some[:-1])] * (len(some) > 1) + some[-1:]) if word else ""
+    has_ = "With " + listed(yes, True) + "." if yes else ""
+    return [line for line in (has_, "No " + ", no ".join(no) + "." if no else "") if line]
+
+
+def left_out(cat):
+    """What Everything leaves out: (tests, parts another component replaces or only a lab image takes)."""
+    rest = set(cat.metas) - cat.seed("full")
+    tests = {s for s in rest if cat.metas[s].group == "test"}
+    return sorted(tests), sorted(rest - tests)

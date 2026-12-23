@@ -17,5 +17,6 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_image_viewer
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell image_codec input_router net.dns net.sockets policy power vfs_pool wm
 CAPSULE_LABEL            := Pictures
 CAPSULE_SUMMARY          := Shows pictures.
+CAPSULE_KIND             := app
 CAPSULE_NEEDS            := compositor wm input_router image_codec
 include nonos-mk/capsule.mk

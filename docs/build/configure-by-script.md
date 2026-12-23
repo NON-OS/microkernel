@@ -38,7 +38,7 @@ Reading is strict. A line that is no assignment, a name the file does not have, 
 | `--keep` | the saved file |
 | `--import NAME`, a path or `-` | a named choice, a file, or standard input |
 
-Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:170-185`](../../tools/nonos_config/cli.py#L170-L185 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:141-154`](../../tools/nonos_config/catalogue.py#L141-L154 "seed")).
+Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:170-185`](../../tools/nonos_config/cli.py#L170-L185 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:143-156`](../../tools/nonos_config/catalogue.py#L143-L156 "seed")).
 
 ## What changes it
 

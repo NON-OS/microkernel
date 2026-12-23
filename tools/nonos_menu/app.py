@@ -2,19 +2,19 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The state of the menu: the choice, the saved one, the page in front and
-what waits for an answer. The pages draw it and change it; nothing here knows
-a terminal, so a test drives it key by key."""
+what waits for an answer. facts/ says what each page holds and screens/ draws
+it; nothing here knows a terminal, so a test drives it key by key."""
 
 import os
 
 from nonos_config import file, store
-from nonos_config.choice import notes, of_seed
+from nonos_config.choice import of_seed
 from nonos_config.diff import changes
-from nonos_config.jobs import broken, mended
+from nonos_config.goals import GOALS, choice_of
 
+from . import record
+from .facts import Page, index, parts, start
 from .machine import Machine
-
-PAGES = ("Start", "Profile", "Components", "Machine", "Security", "Review", "Run")
 
 
 class App:
@@ -25,17 +25,27 @@ class App:
         self.path = path or store.saved(root)
         self._refused, self._machine = refused or (lambda *_: []), machine or Machine
         self._names = names or (lambda: store.names(root))
-        self.page, self.at, self.top = 0, {}, {}        # the page; per list its row and its first row
+        self.stage = "start"            # start, page, problem, building or log
+        self.rail, self.under = 0, []   # the page of the rail, and those opened from it
+        self.at, self.top = {}, {}      # per page its row and its first row
         self.history, self.future, self.message, self.bad = [], [], "", False
         self.asking = None              # a Prompt or a Question while one is open
         self.help = self.quit = False
-        self.action = None              # (words of a command, its target) for the loop to run
-        self.results = {}               # {target: exit status} of this session
-        self.query, self.only, self.opened = "", "all", frozenset()
-        self.verdict = {}
+        self.query = None               # what is looked for, while the search is open
+        self.search = (None, [])
+        self.shown = None               # a Page made on the spot, such as a comparison
+        self.trouble = "build"          # what the problem page is about: build or start
+        self.action = None              # [words] of the commands for the loop to run, and their target
+        self.build = None               # the Steps of a running or ended build
+        self.builder, self.log = None, ""
+        self.size, self.reading = (120, 34), 0      # of the terminal; how far a page of text scrolls
+        self.results, self.verdict, self.goals = {}, {}, {}
         self.problems, self.saved = [], None
-        self.choice = of_seed(cat, "full")
+        self.title = "Desktop"
+        self.choice = self.goal(GOALS[0]) or of_seed(cat, "full")
         self.reload()
+        if self.saved or self.problems:
+            self.at["start"] = len(start.answers(self)) - 2
 
     @property
     def machine(self):
@@ -49,6 +59,11 @@ class App:
     def file(self):
         return store.shown(self.root, self.path)
 
+    def goal(self, goal):
+        if goal.name not in self.goals:
+            self.goals[goal.name] = choice_of(goal, self.cat)
+        return self.goals[goal.name]
+
     def reload(self):
         """The saved choice as the file has it; what is wrong with the file is
         kept for the pages to say, and the menu still opens."""
@@ -60,16 +75,12 @@ class App:
         except file.ConfigError as e:
             self.problems = list(e.lines)
             return
-        self.problems = bad + stale
-        self.choice = choice
+        self.problems, self.choice = bad + stale, choice
+        self.title = choice.name or "Yours"
         if not self.problems:
             self.saved = choice
 
     # what differs
-
-    def changes(self):
-        """What saving would change; with no saved choice, nothing to compare."""
-        return changes(self.saved, self.choice) if self.saved else []
 
     @property
     def unsaved(self):
@@ -84,13 +95,18 @@ class App:
             self.verdict = {self.choice: got}
         return self.verdict[self.choice]
 
-    def notes(self):
-        said = {b.text for b in self.broken()}
-        return [n for n in notes(self.choice, self.cat) if n not in said]
+    def same_image(self):
+        """Whether the image of this checkout was built from this choice."""
+        mine = record.key(self.choice, self.cat)
+        if self.machine.built and self.saved and self.machine.built == record.digest(self.path):
+            return record.key(self.saved, self.cat) == mine
+        return record.built(self.root) == mine
 
-    def broken(self):
-        """What of the choice does not work, or works less."""
-        return broken(self.choice, self.cat)
+    def proof(self):
+        return record.proof(self.root)
+
+    def tested(self):
+        return record.says(self.root, record.key(self.choice, self.cat))
 
     # what changes it
 
@@ -109,36 +125,30 @@ class App:
         if self.history:
             self.future.append(self.choice)
             self.choice = self.history.pop()
-            self.say("undone; U brings it back")
+            self.say("Undone. R does it again.")
         else:
-            self.say("nothing to undo")
+            self.say("Nothing to undo.")
 
     def redo(self):
         if self.future:
             self.history.append(self.choice)
             self.choice = self.future.pop()
-            self.say("done as before")
+            self.say("Done again.")
         else:
-            self.say("nothing to bring back")
-
-    def mend(self):
-        """Turn on all that puts right what does not work."""
-        good = mended(self.choice, self.cat)
-        n = len(changes(self.choice, good))
-        self.change(good, f"{n} change{'s' * (n != 1)} made; u brings the choice before it back" if n else "nothing to put right")
+            self.say("Nothing to do again.")
 
     def turn(self, slug):
         """Turn a component on with what it needs, or off."""
         c, cat = self.choice, self.cat
+        name = parts.label(self, slug)
         if slug in cat.mandatory:
-            self.say(f"{slug} is required: a system without it has no trust root, storage or policy")
+            self.say(f"{name} is part of every system.")
         elif slug in c.on:
             others = cat.needed_by(slug, c.on)
-            self.change(c.but(on=c.on - {slug}),
-                        f"{slug} is off. Off with it, u brings it back: {', '.join(others)} needs it" if others else "")
+            self.change(c.but(on=c.on - {slug}), f"{parts.names(self, others, 2)} need{'s' * (len(others) == 1)} it. U brings it back." if others else "")
         else:
             also = cat.wanted(slug, c.on)
-            self.change(c.but(on=c.on | {slug, *also}), f"{slug} is on, and what it needs: {', '.join(also)}" if also else "")
+            self.change(c.but(on=c.on | {slug, *also}), f"On with it: {parts.names(self, also, 2)}." if also else "")
 
     def save(self, path=None):
         """Write the choice; whether that worked."""
@@ -148,7 +158,7 @@ class App:
             self.say(str(e), bad=True)
             return False
         shown = store.shown(self.root, path or self.path)
-        self.say(f"saved to {shown}" if wrote else f"{shown} holds this choice already")
+        self.say(f"Saved in {shown}." if wrote else f"{shown} has this already.")
         if not path:
             self.saved, self.problems = self.choice, []
         return True
@@ -156,8 +166,63 @@ class App:
     def look(self):
         """Read the machine again; the loop sets how."""
 
-    def open(self, page):
-        self.page = PAGES.index(page) if isinstance(page, str) else page % len(PAGES)
+    # pages
+
+    @property
+    def name(self):
+        """The name of the page in front."""
+        return self.under[-1] if self.under else index.RAIL[self.rail][0]
+
+    @property
+    def listing(self):
+        """The name the marked row of the page in front is kept under."""
+        return "find" if self.query is not None else self.name
+
+    def found(self):
+        """[(path, Row)] of the search."""
+        if self.search[0] != (self.query, self.choice):
+            self.search = (self.query, self.choice), index.find(self, self.query)
+        return self.search[1]
+
+    def marked(self):
+        """The marked row of the page in front, or None."""
+        rows = self.page().rows if self.stage == "page" else []
+        return rows[self.row(self.listing, len(rows))] if rows else None
+
+    def stop_build(self):
+        if self.builder:
+            self.builder.stop()
+
+    def page(self):
+        if self.query is not None:
+            found = self.found()
+            some = [r for _, r in found]
+            return Page("Find", some, f"{len(some)} found" if self.query.strip() else "",
+                              empty="Nothing is called that." if self.query.strip() else "Type a name, such as Tor or a disk.")
+        return self.shown if self.shown and self.name == "shown" else index.page(self, self.name)
+
+    def open(self, name):
+        """Open a page from the one in front, or one of the rail."""
+        rail = [n for n, _ in index.RAIL]
+        self.stage, self.query = "page", None
+        if name in rail:
+            self.rail, self.under = rail.index(name), []
+        else:
+            self.under = self.under + [name]
+        self.say("")
+
+    def show(self, page):
+        self.shown = page
+        self.at["shown"] = self.top["shown"] = 0
+        self.under = [n for n in self.under if n != "shown"]
+        self.open("shown")
+
+    def back(self):
+        """One page back; from a page of the rail, to the first question."""
+        if self.under:
+            self.under = self.under[:-1]
+        else:
+            self.stage = "start"
         self.say("")
 
     # lists
@@ -175,8 +240,11 @@ class App:
         return max(0, min(self.at.get(name, 0), count - 1))
 
     def window(self, name, row, count, room):
-        """The first row to draw so that `row` is on the screen, two from its edge."""
-        edge = 2 if room > 6 else 0
+        """The first row to draw so that `row` is on the screen, one from its edge."""
+        edge = 1 if room > 3 else 0
         top = max(min(self.top.get(name, 0), row - edge), row + edge - room + 1)
         self.top[name] = top = max(0, min(top, count - room))
         return top
+
+    def differs(self, other):
+        return changes(other, self.choice)

@@ -2141,3 +2141,8 @@ nonos-mk-apple-bench: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE
 		--embed $(EMBED_TOOL) --object $(APPLE_BOOT_OBJECT_TOOL) --capsule-sign $(CAPSULE_SIGN_BIN) \
 		--objcopy $(LLVM_OBJCOPY) --accel $(BENCH_ACCEL) --seconds $(BENCH_SECONDS) \
 		$(if $(BENCH_OUT),--out "$(BENCH_OUT)")
+
+# The number make menu counts the signatures of a build against.
+ifneq ($(filter nonos-mk-from-config,$(MAKECMDGOALS)),)
+$(info Parts to build: $(words $(sort $(NONOS_VERIFIED_CAPSULES) $(NONOS_CHOSEN_DEV))))
+endif

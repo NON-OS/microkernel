@@ -11,7 +11,7 @@ from pathlib import Path
 # (name, what it may do): with these a component could harm the person or the machine.
 STRONG = (
     ("ADMIN", "act as the administrator of the system"),
-    ("FOREIGN_EXEC", "run programs nobody signed, with no rights of their own"),
+    ("FOREIGN_EXEC", "run unsigned programs, shut in with no rights"),
     ("ENROL_DEV_ROOT", "admit programs built on this machine"),
     ("WORKBENCH", "admit what the workbench on this machine built"),
     ("LOCAL_SIGN", "let this machine sign programs it installed itself"),
@@ -65,6 +65,31 @@ PLAIN = (
     ("MEMORY", "use memory"),
     ("CORE_EXEC", "run"),
 )
+# The same in a word or two, for a narrow place; those that reach past the
+# program itself come first, and WARY marks what can do harm at once.
+SHORT = (
+    ("ADMIN", "Administer the system"), ("FOREIGN_EXEC", "Run unsigned code"), ("INPUT_CONSUMER", "Read every key press"),
+    ("SCREEN_CAPTURE", "Read the screen"), ("CAMERA_CAPTURE", "Use the camera"), ("MICROPHONE_CAPTURE", "Use the microphone"),
+    ("KEYRING", "Use your keys"), ("DEVICE_SECRET", "Read machine secrets"), ("ENROL", "Read TPM identity"),
+    ("STORE_WRITE", "Write to disks"), ("USER_FILES", "Keep your files"), ("POLICY_PUSH", "Change permissions"),
+    ("ENROL_DEV_ROOT", "Admit local programs"), ("WORKBENCH", "Admit built programs"), ("LOCAL_SIGN", "Sign local programs"),
+    ("APP_INSTALL", "Install programs"), ("ACPI_OWNER", "Run firmware code"), ("RAW_NET_CAPTURE", "Read lab packets"),
+    ("RAW_NET_INJECT", "Send lab packets"), ("NETWORK", "Use the network"), ("PROCESS_CONTROL", "Stop other programs"),
+    ("POWER_CONTROL", "Turn the machine off"), ("SPAWN_BROKER", "Start programs"), ("SPAWN_WINDOW", "Start programs"),
+    ("TIME_SET", "Set the clock"), ("FILE_SYSTEM", "Open files"), ("DRIVE_PACKAGES", "Read the app drive"),
+    ("DRIVE_MODELS", "Read the model drive"), ("GRAPHICS_SURFACE_CREATE", "Open windows"), ("DMA", "Share device memory"),
+    ("DRIVER", "Drive its device"), ("INPUT_SOURCE", "Report keys it reads"), ("DEBUG", "Write to the console"),
+    ("CRYPTO", "Encrypt and sign"),
+)
+WARY = ("ADMIN", "FOREIGN_EXEC", "INPUT_CONSUMER", "SCREEN_CAPTURE", "KEYRING", "DEVICE_SECRET", "STORE_WRITE", "POLICY_PUSH",
+        "ACPI_OWNER", "RAW_NET_CAPTURE", "RAW_NET_INJECT")
+# What the kernel refuses a caller without the bit, and where it does: the
+# network (syscall/caps/checks/system.rs), the queue of all key presses
+# (capabilities/token/types/authority_broker.rs), writing to a disk below the
+# files (syscall/microkernel/store_write.rs), stopping another program
+# (syscall/microkernel/kill.rs), power off (syscall/caps/checks/system.rs).
+REFUSED = (("INPUT_CONSUMER", "Read every key press"), ("NETWORK", "Use the network"), ("PROCESS_CONTROL", "Stop other programs"),
+           ("STORE_WRITE", "Write to disks itself"), ("POWER_CONTROL", "Turn the machine off"))
 # Every program has these; a list that names them hides the others.
 COMMON = ("CORE_EXEC", "IPC", "MEMORY")
 ROW = re.compile(r"^([A-Z_]+)\s*=\s*0x([0-9A-Fa-f_]+)\s*$", re.M)
@@ -90,3 +115,16 @@ def held(mask, table):
         known |= bit
     more = [f"bits no name stands for: 0x{mask & ~known:x}"] if mask & ~known and table else []
     return has(STRONG), has(PLAIN) + more
+
+
+def brief(mask, table, optional=0):
+    """([(what it may do, whether that can do harm)], [what the kernel refuses it]), in a word or two each."""
+    mask, optional = (int(m or "0", 16) if isinstance(m, str) else m for m in (mask, optional))
+    may, seen = [], set()
+    for name, words in SHORT:
+        if mask & table.get(name, 0) and words not in seen:
+            seen.add(words)
+            may.append((words, name in WARY))
+    admin = mask & table.get("ADMIN", 0)
+    cannot = [words for name, words in REFUSED if name in table and not (mask | optional) & table[name]]
+    return may, [] if admin else cannot

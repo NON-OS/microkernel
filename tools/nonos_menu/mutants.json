@@ -1,248 +1,275 @@
 [
  {
-  "name": "ends-uncaught",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "ENDS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)",
-  "new": "ENDS = (signal.SIGTERM, signal.SIGINT)"
- },
- {
-  "name": "mode-not-restored",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "                termios.tcsetattr(self.fd, termios.TCSADRAIN, was)",
-  "new": "                pass"
- },
- {
-  "name": "cursor-stays-hidden",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "LEAVE = \"\\x1b[0m\\x1b[?7h\\x1b[?25h",
-  "new": "LEAVE = \"\\x1b[0m\\x1b[?7h"
- },
- {
-  "name": "resize-not-woken",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "signal.signal(signal.SIGWINCH, lambda *_: None)",
-  "new": "signal.getsignal(signal.SIGWINCH)"
- },
- {
-  "name": "resize-draws-over",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "if len(lines) != len(self.shown) or",
-  "new": "if not self.shown and"
- },
- {
-  "name": "suspend-keeps-screen",
-  "file": "tools/nonos_menu/terminal.py",
-  "old": "        self.stop()\n        os.killpg",
-  "new": "        os.killpg"
- },
- {
-  "name": "escape-swallows-key",
-  "file": "tools/nonos_menu/keys.py",
-  "old": "        return 1, \"esc\"",
-  "new": "        return 2, \"esc\""
- },
- {
-  "name": "application-arrows-lost",
-  "file": "tools/nonos_menu/keys.py",
-  "old": "b\"\\x1bOA\": \"up\", ",
-  "new": ""
- },
- {
-  "name": "ctrl-c-ends-the-menu-in-a-run",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "signal.signal(signal.SIGINT, lambda *_: None)",
-  "new": "signal.getsignal(signal.SIGINT)"
- },
- {
-  "name": "run-on-the-full-screen",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "    terminal.stop()\n    try:\n        app.results",
-  "new": "    try:\n        app.results"
- },
- {
-  "name": "run-says-done",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "if status else \"done, exit status 0\"",
-  "new": "if False else \"done, exit status 0\""
- },
- {
-  "name": "makeflags-passed-on",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "if k not in MAKE_ENV}",
-  "new": "}"
- },
- {
-  "name": "quit-without-asking",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "if app.unsaved and (app.saved is not None or app.history):",
-  "new": "if False:"
- },
- {
-  "name": "save-and-leave-always",
-  "file": "tools/nonos_menu/loop.py",
-  "old": "    app.quit = app.save()",
-  "new": "    app.save()\n    app.quit = True"
- },
- {
-  "name": "needs-left-off",
+  "name": "back-keeps-page",
   "file": "tools/nonos_menu/app.py",
-  "old": "c.on | {slug, *also}",
-  "new": "c.on | {slug}"
- },
- {
-  "name": "required-turned-off",
-  "file": "tools/nonos_menu/app.py",
-  "old": "if slug in cat.mandatory:",
-  "new": "if False:"
+  "old": "            self.under = self.under[:-1]\n        else:",
+  "new": "            pass\n        else:",
+  "by": "test_hands"
  },
  {
   "name": "undo-forgets",
   "file": "tools/nonos_menu/app.py",
-  "old": "            self.history.append(self.choice)\n            self.future = []\n",
-  "new": "            self.future = []\n"
+  "old": "            self.future.append(self.choice)",
+  "new": "            pass",
+  "by": "test_hands"
  },
  {
-  "name": "named-counts-as-saved",
+  "name": "change-unrecorded",
   "file": "tools/nonos_menu/app.py",
-  "old": "        if not path:\n            self.saved",
-  "new": "        if True:\n            self.saved"
+  "old": "            self.history.append(self.choice)\n            self.future = []",
+  "new": "            self.future = []",
+  "by": "test_facts"
  },
  {
-  "name": "stale-file-counts-as-saved",
+  "name": "needs-left-off",
   "file": "tools/nonos_menu/app.py",
-  "old": "        if not self.problems:\n",
-  "new": "        if True:\n"
+  "old": "self.change(c.but(on=c.on | {slug, *also})",
+  "new": "self.change(c.but(on=c.on | {slug})",
+  "by": "test_hands"
+ },
+ {
+  "name": "mandatory-turned-off",
+  "file": "tools/nonos_menu/app.py",
+  "old": "        if slug in cat.mandatory:",
+  "new": "        if False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "save-failure-silent",
+  "file": "tools/nonos_menu/app.py",
+  "old": "            self.say(str(e), bad=True)\n            return False",
+  "new": "            return True",
+  "by": "test_hands"
+ },
+ {
+  "name": "quit-unasked",
+  "file": "tools/nonos_menu/acts.py",
+  "old": "    if app.unsaved and app.history:",
+  "new": "    if False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "quit-though-unsaved",
+  "file": "tools/nonos_menu/acts.py",
+  "old": "            a.quit = a.save()",
+  "new": "            a.save()\n            a.quit = True",
+  "by": "test_hands"
+ },
+ {
+  "name": "wrong-value-taken",
+  "file": "tools/nonos_menu/acts.py",
+  "old": "        if faults(choice, a.cat):",
+  "new": "        if False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "keys-copied-open",
+  "file": "tools/nonos_menu/acts.py",
+  "old": "            os.chmod(to, 0o700)",
+  "new": "            os.chmod(to, 0o755)",
+  "by": "test_hands"
+ },
+ {
+  "name": "problem-not-asked",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "        if problem.found(app):\n            app.stage, app",
+  "new": "        if False:\n            app.stage, app",
+  "by": "test_hands"
+ },
+ {
+  "name": "built-unsaved",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "    if target in build.SAVES and app.unsaved and not app.save():",
+  "new": "    if False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "clean-unasked",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "    elif target == \"clean\":",
+  "new": "    elif target == \"tidy\":",
+  "by": "test_hands"
+ },
+ {
+  "name": "disk-filled-in",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "app.asking = Prompt(\"Disk to overwrite:\", then, \"\",",
+  "new": "app.asking = Prompt(\"Disk to overwrite:\", then, seen[0][0] if seen else \"\",",
+  "by": "test_hands"
+ },
+ {
+  "name": "stick-not-packed",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "ask_disk(app, build.STICK, [[\"make\", \"nonos-mk-own-usb-img\"]])",
+  "new": "ask_disk(app, build.STICK)",
+  "by": "test_hands"
+ },
+ {
+  "name": "failed-build-recorded",
+  "file": "tools/nonos_menu/runs.py",
+  "old": "    if status == 0:\n        record.note",
+  "new": "    if True:\n        record.note",
+  "by": "test_machine"
+ },
+ {
+  "name": "part-counted-when-begun",
+  "file": "tools/nonos_menu/facts/steps.py",
+  "old": "        elif builds:\n            self.go(1)",
+  "new": "        elif builds:\n            self.go(1)\n            self.parts.add(builds.group(1))",
+  "by": "test_machine"
+ },
+ {
+  "name": "time-moves-the-bar",
+  "file": "tools/nonos_menu/facts/steps.py",
+  "old": "        done = min(len(self.parts), self.total) + self.at",
+  "new": "        done = self.passed / 1e6 + min(len(self.parts), self.total) + self.at",
+  "by": "test_machine"
+ },
+ {
+  "name": "total-guessed",
+  "file": "tools/nonos_menu/facts/steps.py",
+  "old": "            if i == 1 and self.total and state",
+  "new": "            if i == 1 and state",
+  "by": "test_machine"
+ },
+ {
+  "name": "group-left-running",
+  "file": "tools/nonos_menu/builder.py",
+  "old": "            except OSError:\n                return True\n            number = 0",
+  "new": "            except OSError:\n                return True\n            return True\n            number = 0",
+  "by": "test_machine"
+ },
+ {
+  "name": "make-flags-passed",
+  "file": "tools/nonos_menu/builder.py",
+  "old": "if k not in MAKE_ENV}",
+  "new": "}",
+  "by": "test_terminal"
+ },
+ {
+  "name": "record-of-any-choice",
+  "file": "tools/nonos_menu/record.py",
+  "old": "    mine = mine.get(choice_key, {}) if isinstance(mine, dict) else {}",
+  "new": "    mine = next(iter(mine.values()), {}) if isinstance(mine, dict) else {}",
+  "by": "test_machine"
+ },
+ {
+  "name": "picture-unasked",
+  "file": "tools/nonos_menu/able.py",
+  "old": "    if \"\\x1b_Gi=7999;OK\" in text and",
+  "new": "    if",
+  "by": "test_look"
+ },
+ {
+  "name": "typed-lost",
+  "file": "tools/nonos_menu/able.py",
+  "old": "        able.typed += \"\".join(",
+  "new": "        \"\".join(",
+  "by": "test_look"
+ },
+ {
+  "name": "light-unheard",
+  "file": "tools/nonos_menu/able.py",
+  "old": "        able.light = 0.299",
+  "new": "        light = 0.299",
+  "by": "test_look"
+ },
+ {
+  "name": "picture-left-behind",
+  "file": "tools/nonos_menu/terminal.py",
+  "old": "self.write(paint.drop(self.sent) + LEAVE)",
+  "new": "self.write(LEAVE)",
+  "by": "test_terminal"
+ },
+ {
+  "name": "mode-kept-raw",
+  "file": "tools/nonos_menu/terminal.py",
+  "old": "                termios.tcsetattr(self.fd, termios.TCSADRAIN, was)",
+  "new": "                pass",
+  "by": "test_terminal"
+ },
+ {
+  "name": "resize-half-drawn",
+  "file": "tools/nonos_menu/terminal.py",
+  "old": "        if len(lines) != len(self.shown) or canvas.w != getattr(self, \"width\", 0):",
+  "new": "        if not self.shown:",
+  "by": "test_terminal"
+ },
+ {
+  "name": "escape-half-read",
+  "file": "tools/nonos_menu/keys.py",
+  "old": "            if n == 0 and not final:",
+  "new": "            if False:",
+  "by": "test_look"
+ },
+ {
+  "name": "help-dropped",
+  "file": "tools/nonos_menu/screens/frame.py",
+  "old": "        del wide[-2]\n        keys = keys[:len(wide) - 1] + keys[-1:]",
+  "new": "        del wide[-1]\n        keys = keys[:-1]",
+  "by": "test_screens"
+ },
+ {
+  "name": "value-off-its-column",
+  "file": "tools/nonos_menu/screens/listing.py",
+  "old": "        cv.right(g.list + LIST, y, r.value,",
+  "new": "        cv.right(g.list + LIST - 1, y, r.value,",
+  "by": "test_screens"
+ },
+ {
+  "name": "cut-unnoticed",
+  "file": "tools/nonos_menu/canvas.py",
+  "old": "            self.faults.append(f\"cut at",
+  "new": "            str(f\"cut at",
+  "by": "test_look"
+ },
+ {
+  "name": "search-by-name-alone",
+  "file": "tools/nonos_menu/facts/index.py",
+  "old": "fields = (r.name.lower(), ident, ",
+  "new": "fields = (r.name.lower(), \"\", ",
+  "by": "test_facts"
+ },
+ {
+  "name": "bridge-needs-driver",
+  "file": "tools/nonos_menu/devices.py",
+  "old": "        if what:\n            out",
+  "new": "        if True:\n            out",
+  "by": "test_machine"
+ },
+ {
+  "name": "only-drops-usb",
+  "file": "tools/nonos_menu/devices.py",
+  "old": "((\"keyboard\",), (\"pointer\",), (\"usb-host\",))",
+  "new": "()",
+  "by": "test_machine"
  },
  {
   "name": "seal-started",
-  "file": "tools/nonos_menu/pages/run.py",
-  "old": "if target.name == \"seal\":\n        app.say",
-  "new": "if False:\n        app.say"
+  "file": "tools/nonos_menu/runs.py",
+  "old": "    if target == \"seal\":",
+  "new": "    if target == \"sealed\":",
+  "by": "test_hands"
  },
  {
-  "name": "started-where-it-cannot",
-  "file": "tools/nonos_menu/pages/run.py",
-  "old": "if app.machine.state(target.name) == \"no\":",
-  "new": "if False:"
- },
- {
-  "name": "runs-an-unsaved-choice",
-  "file": "tools/nonos_menu/pages/run.py",
-  "old": "if target.config and app.unsaved and",
-  "new": "if False and"
- },
- {
-  "name": "usb-without-a-disk",
-  "file": "tools/nonos_menu/pages/run.py",
-  "old": "        if disk:\n",
-  "new": "        if True:\n"
- },
- {
-  "name": "usb-confirmed-for-you",
-  "file": "tools/nonos_menu/pages/run.py",
-  "old": "f\"USB_IMG={image}\"]",
-  "new": "f\"USB_IMG={image}\", \"YES=1\"]"
- },
- {
-  "name": "review-passes-a-refusal",
-  "file": "tools/nonos_menu/pages/review.py",
-  "old": "        if app.refusals():\n            app.say",
-  "new": "        if False:\n            app.say"
- },
- {
-  "name": "older-image-booted",
-  "file": "tools/nonos_menu/pages/start.py",
-  "old": "m.built and m.built == digest(app.path)",
-  "new": "m.built"
- },
- {
-  "name": "fixed-disks-offered",
-  "file": "tools/nonos_menu/disks.py",
-  "old": "(usb or read(os.path.join(path, \"removable\")) == \"1\")",
-  "new": "True"
- },
- {
-  "name": "no-color-ignored",
-  "file": "tools/nonos_menu/theme.py",
-  "old": "if env.get(\"NO_COLOR\") or",
-  "new": "if"
- },
- {
-  "name": "amber-for-more",
-  "file": "tools/nonos_menu/theme.py",
-  "old": "\"tab\": (\"cyan\", \"ink\", BOLD), \"key\"",
-  "new": "\"tab\": (\"amber\", \"ink\", BOLD), \"key\""
- },
- {
-  "name": "release-keys-unsaid",
-  "file": "tools/nonos_menu/targets.py",
-  "old": "\"needs the release keys\", \"This one",
-  "new": "\"signs nothing\", \"This one"
- },
- {
-  "name": "flake-not-heard",
+  "name": "other-targets-nameless",
   "file": "tools/nonos_menu/machine.py",
-  "old": "return self.process.returncode == 0,",
-  "new": "return True,"
+  "old": "\"boot-install\": \"boot\", ",
+  "new": "",
+  "by": "test_facts"
  },
  {
-  "name": "broken-flake-hidden",
-  "file": "tools/nonos_menu/machine.py",
-  "old": "targets = {t: judge(t, f, flake is not False, **kw)",
-  "new": "targets = {t: judge(t, f, True, **kw)"
- },
- {
-  "name": "wide-text-kept",
-  "file": "tools/nonos_menu/canvas.py",
-  "old": "in \"WF\" or unicodedata.combining(ch)",
-  "new": "in \"\" or False"
- },
- {
-  "name": "selection-without-colour",
+  "name": "few-colours-hide-the-mark",
   "file": "tools/nonos_menu/theme.py",
-  "old": "\"text+\": (\"7\", \"7\")",
-  "new": "\"text+\": (\"7\", \"\")"
+  "old": "            out.append(\"7\")",
+  "new": "            pass",
+  "by": "test_look"
  },
  {
-  "name": "redo-after-a-change",
-  "file": "tools/nonos_menu/app.py",
-  "old": "            self.future = []\n",
-  "new": "            pass\n"
- },
- {
-  "name": "redo-forgets",
-  "file": "tools/nonos_menu/app.py",
-  "old": "            self.future.append(self.choice)\n",
-  "new": "            pass\n"
- },
- {
-  "name": "mend-says-only",
-  "file": "tools/nonos_menu/app.py",
-  "old": "        good = mended(self.choice, self.cat)\n",
-  "new": "        good = self.choice\n"
- },
- {
-  "name": "tests-shown-open",
-  "file": "tools/nonos_menu/pages/components.py",
-  "old": "return title in CLOSED and",
-  "new": "return False and"
- },
- {
-  "name": "search-skips-the-closed",
-  "file": "tools/nonos_menu/pages/components.py",
-  "old": " and not app.query and",
-  "new": " and"
- },
- {
-  "name": "profile-loses-its-loader",
-  "file": "tools/nonos_menu/pages/profile.py",
-  "old": "return {\"options\": with_it, \"loader\": loader}",
-  "new": "return {}"
- },
- {
-  "name": "danger-without-a-sign",
-  "file": "tools/nonos_menu/pages/components.py",
-  "old": "[\"! \" + strong[0], *strong[1:]]",
-  "new": "strong"
+  "name": "near-colours-as-glyphs",
+  "file": "tools/nonos_menu/pictures.py",
+  "old": "EVEN = 300 ",
+  "new": "EVEN = 0 ",
+  "by": "test_look"
  }
 ]
