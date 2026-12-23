@@ -24,10 +24,11 @@ use crate::endpoints::posted;
 use crate::hid::ReportDevice;
 use nonos_libc::{reset, INPUT_KIND_KEY_DOWN as DOWN, INPUT_KIND_KEY_UP as UP};
 
-/// The PS/2 keycode table's mute, volume and power codes.
+/// The PS/2 keycode table's mute, volume, power and sleep codes.
 const MUTE: u32 = 0x1301;
 const VOLUME_UP: u32 = 0x1303;
 const POWER: u32 = 0x1304;
+const SLEEP: u32 = 0x1309;
 
 #[test]
 fn volume_up_held_repeats_and_comes_up() {
@@ -67,4 +68,18 @@ fn reports_of_other_ids_or_cut_short_are_nothing() {
     dev.feed(&[2, 0xe9, 0]);
     dev.release_all();
     assert_eq!(posted(), vec![(DOWN, VOLUME_UP), (UP, VOLUME_UP)], "unplugged mid press");
+}
+
+#[test]
+fn sleep_comes_from_either_collection_and_acts_once() {
+    reset();
+    let mut dev = ReportDevice::new(layout(MEDIA_KEYS));
+    dev.feed(&[3, 0x02]);
+    for t in 0..=2000 {
+        dev.tick(t);
+    }
+    dev.feed(&[3, 0x00]);
+    dev.feed(&[2, 0x32, 0x00]);
+    dev.feed(&[2, 0, 0]);
+    assert_eq!(posted(), vec![(DOWN, SLEEP), (UP, SLEEP), (DOWN, SLEEP), (UP, SLEEP)]);
 }

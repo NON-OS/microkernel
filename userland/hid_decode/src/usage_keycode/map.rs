@@ -19,8 +19,8 @@
 use super::codes::{
     KEYCODE_CAPS, KEYCODE_DEL, KEYCODE_DOWN, KEYCODE_END, KEYCODE_F1, KEYCODE_F11, KEYCODE_F12,
     KEYCODE_HOME, KEYCODE_INS, KEYCODE_LEFT, KEYCODE_MUTE, KEYCODE_NUMLK, KEYCODE_PGDN,
-    KEYCODE_PGUP, KEYCODE_POWER, KEYCODE_RIGHT, KEYCODE_SCROLL, KEYCODE_UP, KEYCODE_VOLUME_DOWN,
-    KEYCODE_VOLUME_UP,
+    KEYCODE_PGUP, KEYCODE_POWER, KEYCODE_RIGHT, KEYCODE_SCROLL, KEYCODE_SLEEP, KEYCODE_UP,
+    KEYCODE_VOLUME_DOWN, KEYCODE_VOLUME_UP,
 };
 
 /// The code for `usage`, or None for a key the layout resolves (letters,
@@ -61,6 +61,9 @@ pub fn usage_keycode(usage: u8) -> Option<u32> {
         0x7f => KEYCODE_MUTE,
         0x80 => KEYCODE_VOLUME_UP,
         0x81 => KEYCODE_VOLUME_DOWN,
+        // The Sleep key of a consumer or system control interface
+        // (descriptors/report/media.rs).
+        0xf8 => KEYCODE_SLEEP,
         _ => return None,
     };
     Some(code)

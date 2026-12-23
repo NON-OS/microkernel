@@ -55,8 +55,9 @@ fn a_rollover_report_keeps_the_keys_held_and_makes_no_event() {
 #[test]
 fn a_usage_the_keyboard_page_names_no_key_makes_no_event() {
     // Reserved usages, and the modifiers, which a boot report carries as
-    // bits in its first byte rather than in a key slot.
-    for key in (0xA5u8..=0xAF).chain(0xDE..=0xFF) {
+    // bits in its first byte rather than in a key slot; 0xF8 is the Sleep
+    // key a media interface comes out as.
+    for key in (0xA5u8..=0xAF).chain(0xDE..=0xFF).filter(|&k| k != 0xF8) {
         let (ev, held, _) = step([0; 6], &report(0, &[key, A]));
         assert_eq!(ev, vec![(A, true)], "usage {key:#x}");
         let (ev, _, _) = step(held, &report(0, &[]));
@@ -67,7 +68,7 @@ fn a_usage_the_keyboard_page_names_no_key_makes_no_event() {
 #[test]
 fn every_byte_in_a_key_slot_is_a_key_only_when_the_keyboard_page_says_so() {
     for key in 0..=u8::MAX {
-        let is_key = matches!(key, 0x04..=0xA4 | 0xB0..=0xDD);
+        let is_key = matches!(key, 0x04..=0xA4 | 0xB0..=0xDD | 0xF8);
         let (ev, held, _) = step([0; 6], &report(0, &[key]));
         let want = if is_key { vec![(key, true)] } else { vec![] };
         assert_eq!(ev, want, "usage {key:#x} pressed");

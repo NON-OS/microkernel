@@ -29,8 +29,9 @@ fn media_keys_come_under_their_own_report_ids() {
     assert_eq!((consumer.id, system.id, l.ids, l.longest), (2, 3, true, 3));
     let s = consumer.slots.expect("one usage slot");
     assert_eq!((s.at, s.size, s.count), (0, 16, 1));
-    assert_eq!(consumer.values, [Some(0xe2), Some(0xe9), Some(0xea), None]);
-    assert_eq!(system.bits, [NONE, NONE, NONE, 0], "Power Down is the first system bit");
+    assert_eq!(consumer.values, [Some(0xe2), Some(0xe9), Some(0xea), None, Some(0x32), None]);
+    let bits = [NONE, NONE, NONE, 0, NONE, 1];
+    assert_eq!(system.bits, bits, "Power Down is the first system bit, Sleep the second");
 }
 
 #[test]

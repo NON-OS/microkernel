@@ -19,10 +19,10 @@
 
 use crate::rng::Rng;
 
-/// A key as the HID keyboard page defines one, stated here apart from the
-/// driver's own rule.
+/// A key as the HID keyboard page defines one, and 0xF8, the Sleep key a
+/// media interface comes out as, stated here apart from the driver's own rule.
 pub fn is_key(usage: u8) -> bool {
-    matches!(usage, 0x04..=0xA4 | 0xB0..=0xDD)
+    matches!(usage, 0x04..=0xA4 | 0xB0..=0xDD | 0xF8)
 }
 
 /// A keyboard report a hostile device might send: mostly whole, slots

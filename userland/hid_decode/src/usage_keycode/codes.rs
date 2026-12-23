@@ -36,3 +36,4 @@ pub(super) const KEYCODE_MUTE: u32 = 0x1301;
 pub(super) const KEYCODE_VOLUME_DOWN: u32 = 0x1302;
 pub(super) const KEYCODE_VOLUME_UP: u32 = 0x1303;
 pub(super) const KEYCODE_POWER: u32 = 0x1304;
+pub(super) const KEYCODE_SLEEP: u32 = 0x1309;
