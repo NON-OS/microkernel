@@ -21,21 +21,25 @@ fn after<'a>(src: &'a str, mark: &str) -> &'a str {
 
 #[test]
 fn suspend_is_entered_masked_and_its_wake_taken() {
-    let wait = code(after(ENTER, "pub fn wait()").split("\nfn chosen").next().unwrap());
-    let suspend = after(&wait, "return;");
-    let (before, rest) = suspend.split_once("if enter_state(&chosen).is_err()").expect("no entry");
+    let file = code(ENTER);
+    let wait = after(&file, "pub fn wait()").split("\nfn enter(").next().unwrap();
+    let (before, rest) = wait.split_once("enter(&state)").expect("no entry");
     assert!(!before.contains("daifclr"), "IRQs opened before CPU_SUSPEND");
     let call = code(CALL);
     assert!(
         call.contains("psci::cpu_suspend(") && call.contains("powerdown::enter(cpu, state.param)")
     );
     assert!(!call.contains("daif"), "IRQs opened around the call");
-    let (refusal, tail) = rest.split_once("unsafe { asm!(\"wfi\"").expect("no WFI on refusal");
-    assert!(refusal.contains("fetch_or("));
-    let tail = after(tail, "}");
+    let enter = after(&file, "\nfn enter(").split("\nfn chosen").next().unwrap();
+    assert!(enter.contains("fetch_or(") && !enter.contains("daif"));
+    // No state, or one refused: a WFI, entered masked so that a wake which
+    // comes before it ends it, and taken only after.
+    let (wfi, tail) = rest.split_once("asm!(\"wfi\"").expect("no WFI without a state");
+    assert!(!wfi.contains("daif"), "a wake could be taken before the WFI");
     // IRQ and FIQ together: a Group 0 interrupt, and on Apple silicon the
     // timer and IPIs, arrive as FIQs, so both are opened for the wake.
-    assert!(tail.contains(r#"asm!("msr daifclr, #3", "isb", "msr daifset, #3""#), "{tail}");
+    assert!(after(tail, "}").contains(r#"asm!("msr daifclr, #3", "isb", "msr daifset, #3""#));
+    assert_eq!(file.matches("daifclr").count(), 1);
 }
 
 #[test]
