@@ -18,8 +18,7 @@
 #include "fake_links.h"
 
 struct link { char path[256], target[256]; uint32_t owner; };
-static struct link links[16];
-static int nlinks;
+static struct link links[16]; static int nlinks;
 long fake_symlinks, fake_readlinks, fake_nofollow_stats;
 
 void fake_links_reset(void) { nlinks = 0; fake_symlinks = fake_readlinks = fake_nofollow_stats = 0; }
@@ -31,13 +30,14 @@ void fake_link_of(const char *path, const char *target, uint32_t owner)
 	links[nlinks++].owner = owner;
 }
 
-const char *fake_link_nth(int i, int *mine) { return i < nlinks ? *mine = links[i].owner == __nonos_pid, links[i].path : 0; }
-
 static struct link *link_at(const char *path)
 {
 	for (int i = 0; i < nlinks; i++) if (!strcmp(links[i].path, path)) return &links[i];
 	return 0;
 }
+
+const char *fake_link_nth(int i, int *mine) { return i < nlinks ? *mine = links[i].owner == __nonos_pid, links[i].path : 0; }
+char *fake_link_find(const char *p, int *mine) { struct link *l = link_at(p); return l ? *mine = l->owner == __nonos_pid, l->path : 0; }
 
 static int below(const char *path, const char *dir)
 {
@@ -83,11 +83,11 @@ int32_t fake_links_call(const unsigned char *tx, size_t tx_len, unsigned char *b
 	uint32_t pid;
 	char path[256];
 	int dir;
-	memcpy(&op, tx + 6, 2);
-	memcpy(&flags, tx + 8, 2);
+	memcpy(&op, tx + 6, 2), memcpy(&flags, tx + 8, 2);
 	memcpy(&pid, tx + 20, 4);
 	const unsigned char *a = tx + 24;
 	if (op == 6) return fake_list_marks(tx, tx_len, body, blen, vfs);   /* fake_list_marks.c */
+	if (op == 1 || (op >= 9 && op <= 11)) return fake_link_moves(tx, tx_len, body, blen, vfs);   /* fake_link_moves.c */
 	if (op != 5 && op != 31 && op != 32) return vfs(op, tx + 20, tx_len - 20, body, blen);
 	*blen = 0;
 	if (pid != (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return -EACCES;

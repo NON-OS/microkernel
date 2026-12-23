@@ -1,0 +1,53 @@
+/*
+ * NONOS Operating System
+ * Copyright (C) 2026 NONOS Contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * OPEN, UNLINK, RENAME and RMDIR at a link of the fake vfs. OPEN follows
+ * it for its maker, as STAT does (fake_links.c); the others act on the
+ * link itself (capsule_vfs server/link_rules.rs refuse_at_link): UNLINK
+ * takes the link away, whoever made it (store/fdtable/unlink.rs), RENAME
+ * moves it for its maker alone, EACCES to any other (server/link_walk.rs),
+ * and RMDIR is ENOTDIR (store/fdtable/rmdir.rs). Any other path goes on
+ * to the store of fake.c.
+ */
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include "fake.h"
+#include "fake_links.h"
+
+long fake_link_unlinks;
+
+int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *body, size_t *blen,
+                        fake_vfs_fn *vfs)
+{
+	uint16_t op;
+	const unsigned char *a = tx + 24, *b = a + 1 + a[0];
+	char path[256], to[256], *l;
+	int mine, other;
+	memcpy(&op, tx + 6, 2);
+	snprintf(path, sizeof path, "%.*s", a[0], (const char *)a + 1);
+	if (!(l = fake_link_find(path, &mine))) return vfs(op, tx + 20, tx_len - 20, body, blen);
+	*blen = 0;
+	if (op == 1) {
+		unsigned char pl[600];
+		char *t = l + 256;
+		size_t n = t[0] == '/' ? (size_t)snprintf(to, sizeof to, "%s", t)
+		                       : (size_t)snprintf(to, sizeof to, "%.*s/%s", (int)(strrchr(path, '/') - path), path, t);
+		if (!mine) return -EACCES;
+		memcpy(pl, tx + 20, 4);
+		pl[4] = n;
+		memcpy(pl + 5, to, n);
+		memcpy(pl + 5 + n, b, tx_len - (b - tx));
+		return vfs(op, pl, 5 + n + tx_len - (b - tx), body, blen);
+	}
+	if (op == 11) return -ENOTDIR;
+	if (op == 9) return fake_link_unlinks++, l[0] = 0, 0;
+	if (!mine) return -EACCES;
+	snprintf(to, sizeof to, "%.*s", b[0], (const char *)b + 1);
+	char *there = fake_link_find(to, &other);
+	if (there) there[0] = 0;
+	snprintf(l, 256, "%s", to);
+	return 0;
+}
