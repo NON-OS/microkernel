@@ -14,10 +14,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Seed image_decode with the real images the decode proofs start from. A
-fuzzer seldom builds a PNG's chunks or a JPEG's markers on its own; each seed
-is the op byte image_decode reads first (PNG 0, BMP 1, GIF 2, JPEG 3, raw LZ4
-4), then a whole image of that kind."""
+"""Seed image_decode and jpeg_coef with the real images the decode proofs
+start from. A fuzzer seldom builds a PNG's chunks or a JPEG's markers on its
+own; each seed is the op byte image_decode reads first (PNG 0, BMP 1, GIF 2,
+JPEG 3, raw LZ4 4), which jpeg_coef reads as its shift and bound, then a whole
+image of that kind."""
 
 import argparse
 import pathlib
