@@ -24,6 +24,7 @@ mod face;
 mod face_weight;
 mod faces;
 mod lookup;
+mod sfnt_bound;
 
 use face::Face;
 
@@ -41,10 +42,12 @@ const MAX_FONTS: usize = 12;
 pub(super) const MAX_FONT_BYTES: usize = 2 * 1024 * 1024;
 
 /* Validate and install a fetched face under its family key, parsing it once
-here: every measure and draw after this reuses the parsed face. Returns true
-when the face parsed and text using it should relayout. */
+here: every measure and draw after this reuses the parsed face. A face is
+parsed only when its table directory and every table it names lie inside
+it (sfnt_bound). Returns true when the face parsed and text using it should
+relayout. */
 pub fn install(key: u32, bytes: Vec<u8>) -> bool {
-    if key == 0 || bytes.len() > MAX_FONT_BYTES {
+    if key == 0 || bytes.len() > MAX_FONT_BYTES || !sfnt_bound::fits(&bytes) {
         return false;
     }
     let mut fonts = FONTS.lock();
