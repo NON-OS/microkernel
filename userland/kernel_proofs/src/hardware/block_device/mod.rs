@@ -28,6 +28,11 @@ mod wait_since;
 #[path = "../../../../../src/hardware/block_device/boot_rule.rs"]
 mod boot_rule;
 
+// How many disk lines a boot says.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/said_rule.rs"]
+mod said_rule;
+
 // What a pass's end does with a NONOS disk that is not the boot disk.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/other_disk.rs"]
@@ -45,6 +50,8 @@ mod other_disk_tests;
 mod other_disk_usb_tests;
 #[cfg(test)]
 mod pass_tests;
+#[cfg(test)]
+mod said_rule_tests;
 
 // Who the block clients serve: a driver, the store's holder, or the data
 // volume's own I/O.
