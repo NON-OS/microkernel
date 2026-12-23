@@ -14,5 +14,13 @@
   "new": "feature = \"dev-mode\"",
   "test": "bringup_trace",
   "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "slash-lit-by-the-circle",
+  "file": "nonos-bootloader/src/display/tui/screen/load.rs",
+  "old": "on * part + (1.0 - on) * lit(p, centre, share)",
+  "new": "lit(p, centre, share) + (on + part) * 0.0",
+  "test": "no_edge_of_the_light",
+  "crate": "nonos-bootloader/boot_proofs"
  }
 ]

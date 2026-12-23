@@ -223,7 +223,7 @@ const ROWS: [Row<'static>; 5] = [
         changed: false,
     },
     Row {
-        name: b"DMA protection",
+        name: b"No DMA protection",
         value: b"On",
         help: b"",
         lock: Some(b"This machine has an IOMMU"),
@@ -393,6 +393,46 @@ fn shots_to_look_at() {
             let mut b = format!("P6 {} {} 255\n", shot.w, shot.h).into_bytes();
             b.extend(shot.px.iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8]));
             std::fs::write(format!("{dir}/{}x{}-{name}.ppm", size.0, size.1), b).unwrap();
+        }
+    }
+    for percent in [10, 25, 50, 80, 99] {
+        let shot = held_at(percent);
+        let mut b = format!("P6 {} {} 255\n", shot.w, shot.h).into_bytes();
+        b.extend(shot.px.iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8]));
+        std::fs::write(format!("{dir}/held-{percent}.ppm"), b).unwrap();
+    }
+}
+
+/// The mark with `percent` of a hundred checks passed.
+fn held_at(percent: usize) -> Shot {
+    let one = |state| Check { label: b"", value: b"", state, ms: None, at_ms: None };
+    let k: Vec<_> =
+        (0..100).map(|i| one(if i < percent { State::Passed } else { State::Pending })).collect();
+    let (s, v) = (sheet((1920, 1080)), verify(&k));
+    shoot(&s, Some(art(1)), load::cover(&s), &load::shades(&s), |c| {
+        load::draw(c, &s, &v, false, &[], b"")
+    })
+}
+
+#[test]
+fn the_slash_on_the_display_has_no_notch_at_the_centre() {
+    let s = sheet((1920, 1080));
+    let (foot, head, half) = load::slash(&s);
+    for percent in [10, 25, 50, 80, 99] {
+        let shot = held_at(percent);
+        for step in 0..100 {
+            let t = (step as f32 + 0.5) / 100.0;
+            /* The pixel where the light ends is part lit. */
+            if (t - percent as f32 / 100.0).abs() < 0.02 {
+                continue;
+            }
+            for across in [-0.6 * half, 0.0, 0.6 * half] {
+                let x = foot.0 + (head.0 - foot.0) * t + across;
+                let y = foot.1 + (head.1 - foot.1) * t + across * 0.9;
+                let lit = shot.px[y as usize * shot.w as usize + x as usize] & 0xFF_FFFF
+                    == CYAN & 0xFF_FFFF;
+                assert_eq!(lit, t < percent as f32 / 100.0, "{percent} %: {step} along, {across}");
+            }
         }
     }
 }
@@ -640,6 +680,40 @@ fn the_light_is_the_part_of_the_circle_asked_for() {
             }
         }
         assert!((sum / n - share as f64).abs() < 0.004, "{share}: {}", sum / n);
+    }
+}
+
+/// Every share a boot can show, and those a person would look at.
+#[test]
+fn no_edge_of_the_light_crosses_the_slash_at_any_share() {
+    let s = sheet((1920, 1080));
+    let (centre, slash) = (load::cover(&s).at(958.0, 485.0), load::slash(&s));
+    let (foot, head, half) = slash;
+    let long = ((head.0 - foot.0).powi(2) + (head.1 - foot.1).powi(2)).sqrt();
+    let (ux, uy) = ((head.0 - foot.0) / long, (head.1 - foot.1) / long);
+    for percent in [0, 10, 20, 25, 40, 50, 60, 75, 80, 90, 99, 100] {
+        let share = percent as f32 / 100.0;
+        let mut whole = 0;
+        for along in 0..long as i32 {
+            let at = |across: f32| {
+                let t = along as f32;
+                let p = (foot.0 + ux * t - uy * across, foot.1 + uy * t + ux * across);
+                load::glow(p, centre, slash, share)
+            };
+            let middle = at(0.0);
+            for across in -(half as i32)..=half as i32 {
+                let v = at(across as f32);
+                assert!((v - middle).abs() < 0.01, "{percent} %: {along} along, {across} across");
+            }
+            whole += (middle > 0.5) as i32;
+        }
+        let want = share * long;
+        assert!((whole as f32 - want).abs() <= 1.5, "{percent} %: {whole} of {want} lit");
+        /* The ring turns as before: a point clear of the slash. */
+        for (x, y) in [(958.0, 355.0), (1070.0, 485.0), (958.0, 614.0), (845.0, 485.0)] {
+            let p = load::cover(&s).at(x, y);
+            assert_eq!(load::glow(p, centre, slash, share), load::lit(p, centre, share));
+        }
     }
 }
 
