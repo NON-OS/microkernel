@@ -33,9 +33,13 @@ mod invariants;
 #[cfg(test)]
 mod ipc_edge_tests;
 #[cfg(test)]
+mod ipc_model_tests;
+#[cfg(test)]
 mod ipc_stale_tests;
 #[cfg(test)]
 mod ipc_tests;
+#[cfg(test)]
+mod ipc_world;
 #[cfg(test)]
 mod life_tests;
 #[cfg(test)]
