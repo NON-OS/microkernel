@@ -24,6 +24,7 @@
 pub mod args;
 mod dial;
 pub mod explain;
+mod explain_attest;
 mod explain_host;
 mod explain_reason;
 /// The trust files of Files mode, read once under their pin.

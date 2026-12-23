@@ -32,6 +32,7 @@ mod connect_files_pin;
 mod connect_policy;
 mod enrol;
 mod enrol_time;
+mod explain_version;
 mod fuzzed;
 mod hello;
 mod hello_raw;
