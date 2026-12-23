@@ -108,6 +108,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "hda_reply"
+path = "fuzz_targets/hda_reply.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]

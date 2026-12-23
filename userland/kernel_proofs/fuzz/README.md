@@ -5,9 +5,9 @@ capsule ELF header reader, the syscall gate and allowlist, the peer layout and p
 allocator, the capability IPC core, the thread redirect decision, the FADT and MADT readers, the GPT
 reader, the MkData name checks, the launch word, feed piece and artifact bounds, the capability
 grant, revoke and check rules, the futex waiter lists, the IRQ and receive wait rules, the reply
-inbox rule, the address-space lock slots, the launch and ACPI owner gates and the ledger of bytes
-capsule loads hold ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"),
-[`Cargo.toml:37`](Cargo.toml#L37 "kernel_proofs")).
+inbox rule, the address-space lock slots, the launch and ACPI owner gates, the ledger of bytes
+capsule loads hold and the HDA client's reading of its driver's replies
+([`Cargo.toml:17`](Cargo.toml#L17 "ELF"), [`Cargo.toml:37`](Cargo.toml#L37 "kernel_proofs")).
 
 ## Targets
 
@@ -23,6 +23,7 @@ capsule loads hold ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"),
 | [`cap_ipc`](fuzz_targets/cap_ipc.rs#L58 "assert") | Any sequence of capability core calls (`src/capabilities/core`): after every step the invariants of `cap_core/invariants.rs` hold. | nightly ([list](../../../fuzz/targets.json)) |
 | [`msg_wire`](fuzz_targets/msg_wire.rs#L30 "fuzz_target!(") | Any bytes through `msg_wire.rs` of the capability core: bytes that fit a message are taken and come back byte for byte, longer ones are refused, and any length field encodes without reading past the words. | nightly ([list](../../../fuzz/targets.json)) |
 | [`driver_reply`](fuzz_targets/driver_reply.rs#L38 "fuzz_target!(") | Any bytes as the reply a driver capsule sends a client in the kernel, through the v1 frame decoder they all share ([`decode_v1_response`](../../../src/services/lifecycle/transport/frame.rs#L63 "pub fn decode_v1_response")): a reply is taken only under the magic and version asked, with a payload of its status and at most the most body bytes, all inside what came back; its fields are the bytes at their places ([`driver_reply.rs:53`](fuzz_targets/driver_reply.rs#L53 "the body")); and a reply framed by them reads back the same. | nightly ([list](../../../fuzz/targets.json)) |
+| [`hda_reply`](fuzz_targets/hda_reply.rs#L98 "fuzz_target!(") | Any status and body as the reply the HDA driver capsule sends the kernel, through the client calls of `src/hardware/hda_capsule/client` mounted by path with only the transport and caller gate stood in for: a nonzero status is lifted as `status_map.rs` says; a reply is taken exactly when it holds the bytes its call reads, and every field is then the bytes at its place ([`hda_reply_check.rs:66`](fuzz_targets/hda_reply_check.rs#L66 "every field the bytes at its place")); a codec or stream list is no longer than its cap or what it declares. | nightly ([list](../../../fuzz/targets.json)) |
 | [`thread_redirect`](fuzz_targets/thread_redirect.rs#L44 "assert") | MkThreadRedirect `decide.rs`: only ops 0 to 2, only a user-half handler, and a thread marked only when an independent reading of ADR 0002 allows it. | nightly ([list](../../../fuzz/targets.json)) |
 | [`acpi_tables`](fuzz_targets/acpi_tables.rs#L60 "fuzz_target!(") | Any bytes as a FADT and a MADT, through `fadt_decode.rs` and `madt/walk.rs` mounted by path: a FADT is taken only for a FACP table, and bytes past its length change nothing; every MADT structure follows the last and ends inside the table. | nightly ([list](../../../fuzz/targets.json)) |
 | [`gpt_table`](fuzz_targets/gpt_table.rs#L95 "fuzz_target!(") | The first sectors, last sector and entry array of a disk through the GPT reader of `src/hardware/block_device/gpt`, mounted by path: a believed table names partitions on the disk, none sharing a sector. | nightly ([list](../../../fuzz/targets.json)) |
