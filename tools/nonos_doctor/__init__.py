@@ -59,7 +59,7 @@ def machine_lines(f, flake, ports):
     out.append(("ok" if f.built or gb >= BUILDS["check"] else "note", f"{gb} GB free {place}"))
     out.append(("ok" if f.mem_gb >= 8 else "note", f"{f.mem_gb} GB of memory"))
     out.append(("ok", f"{f.cores} CPUs"))
-    out.append(("ok", "an x86_64 guest runs on the CPU itself (KVM)") if virtualized(f) else
+    out.append(("ok", "x86_64 guests run on the CPU (KVM)") if virtualized(f) else
                ("note", "QEMU emulates the CPU of an x86_64 guest: a boot is many times slower"))
     out.append(("ok", "development keys: made, in .nonos-keys; make image signs your own images with them") if f.own_keys else
                ("ok", "development keys: none yet; make image makes them, to sign your own images"))
