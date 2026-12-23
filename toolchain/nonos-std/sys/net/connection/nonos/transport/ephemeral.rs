@@ -23,6 +23,7 @@
 // binds. The caller then knows the port it got, so local_addr names it.
 
 use super::consts::OP_BIND;
+use super::status::another_port_may_bind;
 use super::{endpoint, err, sk};
 use crate::io;
 use crate::sys::random::fill_bytes;
@@ -54,7 +55,8 @@ pub(crate) fn bind_port(handle: u32, ip: [u8; 4], port: u16) -> io::Result<u16> 
     for p in candidates(port) {
         match sk(OP_BIND, &endpoint(handle, ip, p), 0) {
             Ok(_) => return Ok(p),
-            Err(e) => last = e,
+            Err(e) if another_port_may_bind(&e) => last = e,
+            Err(e) => return Err(e),
         }
     }
     Err(last)
