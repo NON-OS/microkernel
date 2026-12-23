@@ -738,8 +738,8 @@ def sysMkToolchainRead : Nat := 1380144205 -- MTCR
 def sysMkConsentBand : Nat := 1145193293 -- MCBD
 def sysMkBootFacts : Nat := 1128677965 -- MBFC
 
-/-- Syscalls in the ABI: 235; claimed by the table: 235. -/
-def abiCount : Nat := 235
-def claimedCount : Nat := 235
+/-- Syscalls in the ABI: 236; claimed by the table: 236. -/
+def abiCount : Nat := 236
+def claimedCount : Nat := 236
 
 end Formal.Data

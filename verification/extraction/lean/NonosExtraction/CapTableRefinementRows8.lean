@@ -70,6 +70,13 @@ theorem row_MkBootAttest (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkBootAggregate (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkBootAggregate l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootAggregate)) := by
+  have e : Formal.lookupReq (tag .MkBootAggregate) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkDeviceSecret (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDeviceSecret l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDeviceSecret)) := by
@@ -81,13 +88,6 @@ theorem row_MkBootSlots (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkBootSlots l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootSlots)) := by
   have e : Formal.lookupReq (tag .MkBootSlots) = some ((.and (.has 35) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkEnroll (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkEnroll l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkEnroll)) := by
-  have e : Formal.lookupReq (tag .MkEnroll) = some ((.or (.and (.has 35) .valid) (.and (.has 51) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

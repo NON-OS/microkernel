@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkProveJob (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkProveJob l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProveJob)) := by
+  have e : Formal.lookupReq (tag .MkProveJob) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkLocalSign (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkLocalSign l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkLocalSign)) := by
@@ -81,13 +88,6 @@ theorem row_MkWorkbenchOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkWorkbenchOf l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkWorkbenchOf)) := by
   have e : Formal.lookupReq (tag .MkWorkbenchOf) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkWorkbenchConsent (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkWorkbenchConsent l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkWorkbenchConsent)) := by
-  have e : Formal.lookupReq (tag .MkWorkbenchConsent) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

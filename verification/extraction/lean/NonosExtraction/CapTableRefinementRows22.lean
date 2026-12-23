@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAcpiLpit (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiLpit l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiLpit)) := by
+  have e : Formal.lookupReq (tag .MkAcpiLpit) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkBootLogo (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkBootLogo l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootLogo)) := by
@@ -81,13 +88,6 @@ theorem row_MkSendConsentRedeem (t : Token) (h : t.expires_at_ms = none) (l : Bo
     syscall.contract.is_allowed t .MkSendConsentRedeem l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSendConsentRedeem)) := by
   have e : Formal.lookupReq (tag .MkSendConsentRedeem) = some ((.and (.has 31) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSendConsentTake (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSendConsentTake l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSendConsentTake)) := by
-  have e : Formal.lookupReq (tag .MkSendConsentTake) = some ((.and (.has 2) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

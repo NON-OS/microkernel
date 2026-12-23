@@ -107,6 +107,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkBootCensus => ok true
   | syscall.numbers.defs.SyscallNumber.MkAttestPolicy => ok false
   | syscall.numbers.defs.SyscallNumber.MkBootAttest => ok false
+  | syscall.numbers.defs.SyscallNumber.MkBootAggregate => ok false
   | syscall.numbers.defs.SyscallNumber.MkDeviceSecret => ok false
   | syscall.numbers.defs.SyscallNumber.MkBootSlots => ok false
   | syscall.numbers.defs.SyscallNumber.MkEnroll => ok false
