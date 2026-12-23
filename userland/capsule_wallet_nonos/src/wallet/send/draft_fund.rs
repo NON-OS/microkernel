@@ -17,8 +17,8 @@
 
 use super::super::*;
 
-const SETTLE_SHORT: &str =
-    "The Private side's 0x account holds too little ETH for this network fee.";
+const SETTLE_SHORT: &str = "The Private side's 0x account holds too little ETH for this \
+    network fee. Its address is on Receive, on the Private side.";
 
 /// The draft once the ETH held is known to cover its amount and its fee.
 pub(super) fn fund(state: &State, draft: Draft, eth: Option<u128>) -> Result<Draft, &'static str> {

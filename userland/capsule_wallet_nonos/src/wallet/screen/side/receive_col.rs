@@ -26,7 +26,7 @@ use super::notice::notice;
 use crate::wallet::look::ink::{AMBER, DIM, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, px, text, wrapped};
-use crate::wallet::screen::receive_address::address_text;
+use crate::wallet::screen::receive_address::{address_text, checksummed_text};
 use crate::wallet::screen::shield::review_text::short;
 use crate::wallet::state::State;
 
@@ -34,6 +34,9 @@ const WAITING: &str = "Your private address appears here once the shield has der
     your recovery words.";
 const WHOLE: &str = "2,009 letters. Copy puts the whole address on the clipboard; the QR \
     holds all of it. Compare the fingerprint after pasting.";
+const FEES: &str = "m/44'/60'/0'/0/1 of these words sends your private payments, \
+    withdrawals and inserts, and pays their fee in ETH. ETH sent to it from your Ethereum \
+    account ties the two together in public.";
 const FRESH: &str = "Anyone who saw a payment from it can follow what arrives here. A fresh \
     account of this wallet keeps new payments apart.";
 
@@ -63,7 +66,18 @@ pub fn private_col(state: &State, fb: &mut PaintBuffer, c: Rect) {
     y += line(Kind::Label) + px(6);
     y += wrapped(fb, c.x, y, c.w, Kind::RowMono, &short(&pool.text), TEXT) + px(12);
     y = pair(fb, c.x, y, "Fingerprint", &pool.fingerprint, Kind::RowMono) + px(12);
-    wrapped(fb, c.x, y, c.w, Kind::Hint, WHOLE, DIM);
+    y += wrapped(fb, c.x, y, c.w, Kind::Hint, WHOLE, DIM) + px(24);
+    fees(state, fb, c, y);
+}
+
+/* The settle account, which sends the pool's calls and pays their fee. */
+fn fees(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) {
+    let Some(settle) = crate::wallet::accounts::settle(state) else { return };
+    let mut y = y;
+    text(fb, c.x, y, Kind::Label, "The Private side's 0x account, for network fees", DIM);
+    y += line(Kind::Label) + px(6);
+    y += wrapped(fb, c.x, y, c.w, Kind::RowMono, &checksummed_text(&settle.address), TEXT) + px(8);
+    wrapped(fb, c.x, y, c.w, Kind::Hint, FEES, DIM);
 }
 
 /// The Ethereum side's column: the account, its address whole, where it

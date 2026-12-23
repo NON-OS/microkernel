@@ -56,6 +56,8 @@ pub(super) fn enter(state: &mut State, place: Place) -> EventOutcome {
     let (view, shield) = place.view(state.side);
     if place == Place::Receive && state.side == Side::Private {
         crate::wallet::shield::pool_address::fetch(state);
+        /* Its column shows the settle account too, for ETH for the fees. */
+        let _ = crate::wallet::accounts::ensure_settle(state);
     }
     let out = go(state, view);
     if let Some(screen) = shield {
