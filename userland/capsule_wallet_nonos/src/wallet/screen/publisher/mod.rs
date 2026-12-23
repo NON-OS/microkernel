@@ -16,7 +16,7 @@
 
 mod acts;
 mod acts_rows;
-mod attest_screen;
+pub mod attest_screen;
 pub mod click;
 mod click_acts;
 mod click_attest;

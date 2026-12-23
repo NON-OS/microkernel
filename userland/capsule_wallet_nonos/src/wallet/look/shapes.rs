@@ -112,5 +112,14 @@ pub fn hold_button(
     r
 }
 
+/// How far a hold of the button `r` is, over its foot, in thousandths: a
+/// dark track with the part done in white, seen on a button of any ink.
+pub fn hold_bar(fb: &mut PaintBuffer, r: Rect, share: u32) {
+    let h = px(6).min(r.h);
+    let y = r.y + r.h - h;
+    fb.fill_rect(r.x, y, r.w, h, GROUND);
+    fb.fill_rect(r.x, y, r.w * share.min(1000) / 1000, h.saturating_sub(px(1)), TEXT);
+}
+
 /// The sign button's ground while it is held.
 const DIM_CYAN: u32 = 0xFF2A_6B6B;

@@ -33,5 +33,5 @@ fn the_button_names_eth_only_when_eth_moves() {
     assert_eq!(label_of(Act::Move, true), "Move the ETH to the Shield");
     assert_eq!(label_of(Act::Move, false), "Move to the Shield");
     let deposits = Act::Confirm { approval: false };
-    assert_eq!(label_of(deposits, true), "Confirm the deposits");
+    assert_eq!(label_of(deposits, true), "Hold to confirm the deposits");
 }

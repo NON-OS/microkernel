@@ -42,7 +42,7 @@ pub fn row(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
         c.x,
         y,
         c.w,
-        &[("Claim NOX the Shield pool credited the meter", idle)],
+        &[("Hold to claim NOX the Shield pool credited the meter", idle)],
         &mut at,
     );
     if idle {

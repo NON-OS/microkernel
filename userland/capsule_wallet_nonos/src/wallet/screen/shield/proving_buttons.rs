@@ -48,7 +48,7 @@ pub fn buttons(ui: &ShieldUi) -> Vec<(&'static str, u8)> {
             out.push(("Settle it myself", SETTLE));
         }
         if !s.published || s.refusal.is_some() {
-            out.push(("Take back", TAKE_BACK));
+            out.push(("Hold to take back", TAKE_BACK));
         }
     }
     if earlier_to_settle(ui).is_some() {

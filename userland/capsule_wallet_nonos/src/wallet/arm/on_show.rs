@@ -18,11 +18,14 @@
 //! none while the lock or the backup words are up, or before an account.
 
 use super::moves::Shown;
+use super::rows::ROW_TOPUP;
 use crate::wallet::intent::IntentStep;
 use crate::wallet::order::escrow_offer::Offer;
 use crate::wallet::order::guard::poll::guarding;
 use crate::wallet::order::intake::Step;
 use crate::wallet::order::voucher_form::Budgeted;
+use crate::wallet::screen::hits::Press;
+use crate::wallet::screen::meter::channels::FIELD_TOPUP;
 use crate::wallet::screen::purchase::escrow_words::offered;
 use crate::wallet::send::STAGE_REVIEW;
 use crate::wallet::state::{State, VIEW_EXPORT, VIEW_METER, VIEW_NOX, VIEW_PUBLISHER};
@@ -65,5 +68,16 @@ fn publisher(state: &State) -> Option<Shown> {
         Some(s) => matches!(s.step, IntentStep::Review { .. }).then_some(Shown::PublisherReview),
         None if state.publisher.attest_ask.is_some() => Some(Shown::AttestReview),
         None => state.publisher.entry.is_some().then_some(Shown::Publish),
+    }
+}
+
+/// The press Enter holds on `shown` (`moves` with None): a review's button,
+/// a purchase's, or on the meter what its focused field is for.
+pub fn enter(state: &State, shown: Shown) -> Press {
+    let m = &state.meter;
+    match shown {
+        Shown::Meter if m.picked.is_some() && m.focus == FIELD_TOPUP => Press::Row(ROW_TOPUP),
+        Shown::Meter | Shown::Consent => Press::Footer(1),
+        _ => Press::Footer(0),
     }
 }

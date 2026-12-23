@@ -41,7 +41,7 @@ pub fn lead(step: &Step) -> (&'static str, Option<&'static str>) {
         Step::Buying(..) => (BUYING, None),
         Step::BuyConfirming(..) => (CONFIRMING, None),
         Step::Bought(_) => (BOUGHT, None),
-        _ => (CONSENT, Some("Buy")),
+        _ => (CONSENT, Some("Hold to buy")),
     }
 }
 

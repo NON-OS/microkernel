@@ -63,9 +63,12 @@ pub(super) fn pressed(state: &mut State, press: Press) -> EventOutcome {
     if state.vault.unfinished {
         return super::etna_click_views::unfinished(state, press);
     }
-    if let Some(out) = crate::wallet::arm::gate::held_back(state, Some(press)) {
-        return out;
-    }
+    super::hold_sign::begin(state, Some(press)).unwrap_or_else(|| act(state, press))
+}
+
+/// What `press` does: at once, or once its hold ended (hold_sign.rs). Only
+/// those two call it, so no press that signs comes here unheld.
+pub(super) fn act(state: &mut State, press: Press) -> EventOutcome {
     if let Some(out) = super::side_click::column(state, press) {
         return out;
     }

@@ -50,7 +50,7 @@ pub fn footer(state: &mut State, n: u8) -> EventOutcome {
     }
     state.shield_ui.failure = None;
     match (state.shield_ui.flow.draft.is_some(), n) {
-        (true, 0) => return crate::wallet::event::hold_sign::start(state),
+        (true, 0) => pool_flow::confirm(state),
         (true, _) => state.shield_ui.flow = Default::default(),
         (false, 0) if pool_place::stalled(state) => pool_place::resume(state),
         (false, 0) if !super::pool_review::idle(state) => return EventOutcome::Idle,

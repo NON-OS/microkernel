@@ -47,7 +47,7 @@ pub fn entry(state: &State, e: &MarketplaceEntry, fb: &mut PaintBuffer, c: Rect,
     let confirm =
         if confirmed { "Publisher key confirmed" } else { "Confirm: this publisher key is mine" };
     let mut actions: Vec<(String, bool)> =
-        Vec::from([(confirm.into(), true), ("Sign the binding".into(), confirmed)]);
+        Vec::from([(confirm.into(), true), ("Hold to sign the binding".into(), confirmed)]);
     for (i, rel) in e.releases.iter().take(16).enumerate() {
         match attest_of(&Kec, e, i, chain::current().id) {
             Ok(a) => {
@@ -55,7 +55,7 @@ pub fn entry(state: &State, e: &MarketplaceEntry, fb: &mut PaintBuffer, c: Rect,
             }
             Err(r) => h += fact(fb, c.x, y + h, c.w, "release", why(r)),
         }
-        actions.push((format!("Sign the attest of {}", rel.release_id), true));
+        actions.push((format!("Review the attest of {}", rel.release_id), true));
     }
     let on = |i: usize, on: bool| on && !greyed(state, Press::Row(i as u8));
     let rows: Vec<(&str, bool)> =

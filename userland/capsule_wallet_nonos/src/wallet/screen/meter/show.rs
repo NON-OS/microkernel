@@ -40,7 +40,8 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
     let status = crate::wallet::screen::status::parts(state);
     let ready = budget::ready(state) && !crate::wallet::arm::gate::greyed(state, Press::Footer(1));
-    let footer = [("Refresh", Weight::Secondary, true), ("Set budget", Weight::Primary, ready)];
+    let footer =
+        [("Refresh", Weight::Secondary, true), ("Hold to set budget", Weight::Primary, ready)];
     let spec = FrameSpec {
         number: "10",
         title: "Meter",

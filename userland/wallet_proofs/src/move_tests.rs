@@ -65,5 +65,5 @@ fn each_state_shows_its_one_button_and_the_gas_is_held() {
     assert_eq!(act(Some(&paid(100)), 100 + 599), Act::GasWaiting, "a second press pays nothing");
     assert_eq!(act(Some(&paid(100)), 100 + 600), Act::PayGas, "ten minutes on");
     assert_eq!(act(Some(&paid(u64::MAX)), 0), Act::GasWaiting, "no wrap");
-    assert_eq!(Act::Confirm { approval: true }.label(), "Approve exactly their sum");
+    assert_eq!(Act::Confirm { approval: true }.label(), "Hold to approve exactly their sum");
 }

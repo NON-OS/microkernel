@@ -36,8 +36,8 @@ impl Act {
     pub fn label(self) -> &'static str {
         match self {
             Act::Move => "Move to the Shield",
-            Act::Confirm { approval: true } => "Approve exactly their sum",
-            Act::Confirm { approval: false } => "Confirm the deposits",
+            Act::Confirm { approval: true } => "Hold to approve exactly their sum",
+            Act::Confirm { approval: false } => "Hold to confirm the deposits",
             Act::PayGas => "Pay the gas from the Shield",
             Act::GasWaiting => "Waiting for the gas withdraw; review again",
         }

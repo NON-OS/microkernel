@@ -19,8 +19,10 @@
 //! that review half held.
 
 use wallet_screen_proofs::wallet::act::Purpose;
+use wallet_screen_proofs::wallet::arm::covers::covers;
+use wallet_screen_proofs::wallet::arm::moves::Shown;
 use wallet_screen_proofs::wallet::order::guard::poll::now;
-use wallet_screen_proofs::wallet::send::hold::of;
+use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::send::{Draft, STAGE_FORM, STAGE_REVIEW};
 use wallet_screen_proofs::wallet::state::{State, SEND_FIELD_AMOUNT, SEND_FIELD_TO, VIEW_SEND};
 
@@ -105,8 +107,13 @@ pub fn review() -> State {
 
 /// The review with the sign button held half its time.
 pub fn half_held() -> State {
-    let mut s = review();
-    let at = now().saturating_sub(750);
-    s.hold = s.hold.press(at, of(&draft()));
+    half(review(), Shown::PayReview)
+}
+
+/// `s` with the button of `shown` held half its time.
+pub fn half(mut s: State, shown: Shown) -> State {
+    let (at, press) = (now().saturating_sub(750), Press::Footer(0));
+    s.hold = s.hold.press(at, covers(&s, shown, press));
+    s.holding = Some((shown, press));
     s
 }

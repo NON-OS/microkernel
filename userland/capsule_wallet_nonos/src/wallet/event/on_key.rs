@@ -16,12 +16,12 @@
 
 //! A key, given first to whatever owns the keyboard: the backup words, a
 //! key screen, a field on the screen on show. Only what none of them takes
-//! moves between screens; Enter that moves value acts only armed (arm/).
+//! moves between screens; Enter that moves value is held (hold_sign.rs).
 
 use nonos_app_skeleton::{EventOutcome, KEY_ENTER, KEY_ESC};
 
+use crate::wallet::screen;
 use crate::wallet::state::{State, VIEW_SWAP};
-use crate::wallet::{arm::gate::held_back, screen};
 
 pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if !screen::hits::complete() {
@@ -40,6 +40,10 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
         }
         return EventOutcome::Idle;
     }
+    /* Enter repeats while it is held down; the hold it began goes on. */
+    if code == KEY_ENTER && state.holding.is_some() {
+        return EventOutcome::Idle;
+    }
     if let Some(out) = super::focus_key::first(state, code) {
         return out;
     }
@@ -47,7 +51,7 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if state.vault.unfinished || state.vault.making.is_some_and(|m| m.running) {
         return super::focus_key::last(state, code).unwrap_or(EventOutcome::Idle);
     }
-    if let Some(out) = (code == KEY_ENTER).then(|| held_back(state, None)).flatten() {
+    if let Some(out) = (code == KEY_ENTER).then(|| super::hold_sign::begin(state, None)).flatten() {
         return out;
     }
     if state.view == crate::wallet::state::VIEW_BACKUP {
@@ -59,9 +63,6 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
         if let Some(out) = crate::wallet::backup::restore_press::key(state, code) {
             return out;
         }
-    }
-    if code == KEY_ENTER && super::hold_sign::on_review(state) {
-        return super::hold_sign::start(state);
     }
     if let Some(out) = screen::custody::click::key(state, code) {
         return out;

@@ -18,7 +18,7 @@ mod body;
 mod budget;
 mod buy;
 mod click;
-mod consent;
+pub(crate) mod consent;
 mod consent_screen;
 mod escrow_click;
 mod escrow_rows;

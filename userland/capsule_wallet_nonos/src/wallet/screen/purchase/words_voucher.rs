@@ -38,8 +38,8 @@ const KEPT: &str = "Nothing new was opened. Install the app again from the store
 pub fn consent(held: Held) -> (&'static str, Option<&'static str>) {
     match held {
         Held::Asking(_) => (ASKING, None),
-        Held::Open(_) => (HELD, Some("Use it")),
-        Held::Free | Held::Another => (VOUCHER, Some("Open channel")),
+        Held::Open(_) => (HELD, Some("Hold to use it")),
+        Held::Free | Held::Another => (VOUCHER, Some("Hold to open channel")),
     }
 }
 
@@ -49,7 +49,7 @@ pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
         Step::Opening(..) => (OPENING, None),
         Step::Confirming(..) => (CONFIRMING, None),
         Step::Opened(_) if p.form.budgeted == Budgeted::NoBudget => {
-            (NO_BUDGET, Some("Set budget for 30 days"))
+            (NO_BUDGET, Some("Hold to set budget for 30 days"))
         }
         Step::Kept(_) => (KEPT, None),
         _ => (OPENED, None),

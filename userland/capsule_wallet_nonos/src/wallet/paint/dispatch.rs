@@ -46,6 +46,13 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
     if state.locked || state.keys.backup_active {
         return;
     }
+    /* The hold under way, over a button that does not fill by itself. */
+    if let Some((press, share)) = crate::wallet::event::hold_sign::bar(state) {
+        let held = (0..screen::hits::count()).filter_map(screen::hits::nth);
+        for (_, r) in held.filter(|(p, _)| *p == press) {
+            crate::wallet::look::shapes::hold_bar(fb, r, share);
+        }
+    }
     /* The keyboard focus, around the control it is on, once a key moved it. */
     if state.focus.selected.is_some() && state.focus.view == state.view {
         let at = state.focus.at;

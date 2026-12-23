@@ -18,6 +18,7 @@
 //! chooses, copies or leaves, and acts at once, unarmed.
 
 use crate::wallet::arm::moves::{moves, Shown};
+use crate::wallet::arm::rows::ROW_ATTEST;
 use crate::wallet::screen::hits::Press;
 
 const ENTER: Option<Press> = None;
@@ -35,7 +36,6 @@ fn presses_that_read_review_choose_or_leave_act_at_once() {
         (Shown::Consent, at(Field(0)), "a field of the form"),
         (Shown::Escrow, at(Footer(0)), "Close"),
         (Shown::PayReview, at(Footer(1)), "back to edit"),
-        (Shown::PayReview, ENTER, "Enter on a review"),
         (Shown::StakeReview, at(Back), "back"),
         (Shown::ShieldReview, at(Footer(1)), "back to edit"),
         (Shown::ShieldReview, at(Dismiss), "a reason put away"),
@@ -44,6 +44,7 @@ fn presses_that_read_review_choose_or_leave_act_at_once() {
         (Shown::Meter, at(Footer(0)), "Refresh"),
         (Shown::Meter, at(Row(0)), "pick a channel"),
         (Shown::Publish, at(Row(0)), "the confirm box"),
+        (Shown::Publish, at(Row(ROW_ATTEST)), "an attest's row: its review"),
         (Shown::Publish, at(Footer(0)), "Open the document"),
         (Shown::Export, ENTER, "a key on the export screen"),
     ];

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A publisher transaction's review: the decoded call in full, then
-//! Sign and send, lit only at the review, once its rows read back and the
+//! the button held to sign, lit only at the review, once its rows read back and the
 //! guard is armed (arm::gate::greyed, as the press asks it).
 
 use alloc::vec::Vec;
@@ -52,7 +52,7 @@ pub fn review(state: &State, s: &Sending, fb: &mut PaintBuffer) {
         stop: echo.as_deref().map(|why| ("The node answered another hash", why)),
         pinned: page.as_ref().and_then(|p| pinned(s, p)),
         rows: page.as_ref().map_or(sent, rows),
-        sign: review.then_some(("Sign and send", Press::Footer(0), sign)),
+        sign: review.then_some(("Hold to sign and send", Press::Footer(0), sign)),
         back: (if ended { "Close" } else { "Cancel" }, Press::Footer(1), true),
     };
     review_call(state, fb, &call);

@@ -16,9 +16,9 @@
 
 /* The publisher's presses under the guard (as press_grey.rs): a
  * transaction's Sign and send is held to the arming and drawn greyed until
- * armed; Cancel and Enter are not; the Bond's and a release's rows only ask
- * for a quote and act at once, while the binding and attests stay signed
- * under the guard. */
+ * armed, by Enter too; Cancel is not; the Bond's and a release's rows only ask
+ * for a quote and act at once, an attest's opens its review, and the
+ * binding is signed under the guard. */
 
 use super::super::order_tests::press_grey::{LOOKS, T};
 use crate::order::terms::arming::ARM_MS;
@@ -30,8 +30,9 @@ use crate::wallet::screen::hits::Press::{Back, Field, Footer, Row};
 
 #[test]
 fn sign_and_send_is_guarded_and_nothing_else_on_the_review() {
-    assert!(moves(Shown::PublisherReview, Some(Footer(0))), "Sign and send");
-    let free = [Some(Footer(1)), Some(Back), Some(Field(1)), Some(Row(ROW_INTENT)), None];
+    assert!(moves(Shown::PublisherReview, Some(Footer(0))), "the button");
+    assert!(moves(Shown::PublisherReview, None), "Enter holds it too");
+    let free = [Some(Footer(1)), Some(Back), Some(Field(1)), Some(Row(ROW_INTENT))];
     for (i, press) in free.into_iter().enumerate() {
         assert!(!moves(Shown::PublisherReview, press), "case {i} acts at once");
     }
@@ -44,7 +45,7 @@ fn the_rows_that_only_quote_are_not_guarded_and_the_signing_rows_are() {
     }
     assert!(moves(Shown::Publish, Some(Row(ROW_BINDING))));
     for r in ROW_ATTEST..ROW_ATTEST + 16 {
-        assert!(moves(Shown::Publish, Some(Row(r))), "attest row {r}");
+        assert!(!moves(Shown::Publish, Some(Row(r))), "attest row {r} opens its review");
     }
     for f in 0..4 {
         assert!(!moves(Shown::Publish, Some(Field(f))), "typing into field {f}");

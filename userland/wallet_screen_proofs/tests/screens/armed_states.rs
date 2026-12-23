@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reviews signed by a press once armed, as the goldens and pins.rs
+//! The reviews of review_call.rs, armed, as the goldens and pins.rs
 //! draw them: staking, the shield service, a publisher's bond, the consent
 //! of a purchase and a swap that has a price.
 
 use nonos_settle_proto::{Quote, KINDS};
 use wallet_screen_proofs::wallet::act::Purpose;
 use wallet_screen_proofs::wallet::arm::look::Arm;
+use wallet_screen_proofs::wallet::arm::moves::Shown;
 use wallet_screen_proofs::wallet::arm::on_show::on_show;
 use wallet_screen_proofs::wallet::intent::{IntentStep, Publisher, PublisherSend};
 use wallet_screen_proofs::wallet::order::fees::Fees;
@@ -32,9 +33,10 @@ use wallet_screen_proofs::wallet::state::shield_ui::{
     self as ui, SHIELD_DEPOSIT, SHIELD_REVIEW, SHIELD_SEND, SHIELD_WITHDRAW,
 };
 use wallet_screen_proofs::wallet::state::{
-    State, VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_SHIELD, VIEW_SWAP,
+    State, VIEW_EXPORT, VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_SHIELD, VIEW_SWAP,
 };
 
+use crate::send_states::half;
 use crate::side_states::{private_home, public_home};
 
 const NOX: u128 = 1_000_000_000_000_000_000;
@@ -62,6 +64,17 @@ fn stake(purpose: Purpose, amount: u128) -> State {
 
 pub fn staking() -> State {
     stake(Purpose::Stake, 1_500 * NOX)
+}
+
+pub fn staking_held() -> State {
+    half(staking(), Shown::StakeReview)
+}
+
+/// The private key asked for, on a screen of the older frame.
+pub fn export_held() -> State {
+    let mut s = public_home();
+    s.view = VIEW_EXPORT;
+    half(armed(s), Shown::Export)
 }
 
 pub fn allowing() -> State {

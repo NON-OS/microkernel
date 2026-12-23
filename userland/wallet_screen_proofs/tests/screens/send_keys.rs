@@ -77,11 +77,4 @@ pub fn private_presses() {
     assert!(!presses(&split(review())).contains(&Press::Footer(0)), "no hold while split");
     assert!(presses(&stalled()).contains(&Press::Footer(0)), "a held call is reviewed again");
     assert!(presses(&refused()).contains(&Press::Dismiss), "the shield's refusal is put away");
-    /* The pool's Confirm only starts a hold, and that needs focus held:
-     * with no window manager to say so, it is held back, nothing tried. */
-    let mut s = review();
-    wallet_screen_proofs::wallet::screen::shield::pool_form::footer(&mut s, 0);
-    assert!(s.shield_ui.flow.draft.is_some(), "the call under review is kept");
-    assert!(!s.hold.holding() && s.shield_ui.failure.is_none(), "nothing signed or tried");
-    assert!(core::str::from_utf8(s.status).unwrap_or("").starts_with("held back"));
 }

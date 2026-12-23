@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A voucher channel's form on the purchase screen: the deposit, the days
-//! it runs and the listing's cap; digits, Tab, Backspace, Enter to open.
+//! it runs and the listing's cap; digits, Tab, Backspace; Enter is held to open it.
 
-use nonos_app_skeleton::{EventOutcome, PaintBuffer, KEY_BACKSPACE, KEY_ENTER, KEY_TAB};
+use nonos_app_skeleton::{EventOutcome, PaintBuffer, KEY_BACKSPACE, KEY_TAB};
 use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::etna::tokens::GAP;
@@ -62,7 +62,6 @@ pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
     };
     match code {
         KEY_TAB => f.focus = (f.focus + 1) % 3,
-        KEY_ENTER => return Some(super::click::open_channel(state)),
         KEY_BACKSPACE => {
             text.pop();
         }

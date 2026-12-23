@@ -41,7 +41,7 @@ pub fn review(state: &State, fb: &mut PaintBuffer) {
         stop: stop.map(|why| (STOPPED, why)),
         pinned: Some(pinned(ui)),
         rows: rows(ui),
-        sign: Some(("Confirm", Press::Footer(0), ready)),
+        sign: Some(("Hold to confirm", Press::Footer(0), ready)),
         back: ("Edit", Press::Footer(1), true),
     };
     review_call(state, fb, &call);

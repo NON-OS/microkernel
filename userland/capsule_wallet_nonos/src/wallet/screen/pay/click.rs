@@ -58,7 +58,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
         (Press::Field(f), STAGE_FORM) => state.send.focus = f,
         (Press::Footer(0), STAGE_FORM) => return review(state),
         (Press::Footer(1), STAGE_FORM) => use_all(state),
-        (Press::Footer(0), STAGE_REVIEW) => return crate::wallet::event::hold_sign::start(state),
+        (Press::Footer(0), STAGE_REVIEW) => return confirm(state),
         (Press::Footer(1), STAGE_REVIEW) => return back(state),
         (Press::Footer(0), _) => {
             state.send.stage = STAGE_FORM;
