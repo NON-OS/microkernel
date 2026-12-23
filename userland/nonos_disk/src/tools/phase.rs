@@ -17,20 +17,34 @@
 //! Where a tools copy is: the order of its steps (copy.rs), and how far it
 //! reports it got.
 
+use super::error::ToolsError;
+
 /// The most MkToolchainRead answers in one call.
 pub(super) const STREAM: usize = 1 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Phase {
     Clear,
-    Body { b: usize, offset: u64 },
-    Hashes { b: usize },
-    CheckBody { b: usize, offset: u64 },
-    CheckHashes { b: usize },
+    Body {
+        b: usize,
+        offset: u64,
+    },
+    Hashes {
+        b: usize,
+    },
+    CheckBody {
+        b: usize,
+        offset: u64,
+    },
+    CheckHashes {
+        b: usize,
+    },
     ListTail,
     ListHead,
     CheckList,
     Done,
+    /// The copy stopped here, for good.
+    Failed(ToolsError),
 }
 
 /// How far a copy got.

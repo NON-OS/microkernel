@@ -29,7 +29,7 @@ mod tools_stick;
 #[path = "common/tools_target.rs"]
 mod tools_target;
 
-use nonos_disk::{ToolsError, ToolsPlan, ToolsSource, SECTOR_SIZE};
+use nonos_disk::{ToolsCopy, ToolsError, ToolsPlan, ToolsSource, SECTOR_SIZE};
 use nonos_toolchain_bundle::RegionError;
 use tools_run::{copy, partition_bytes, FIRST, SECTORS};
 use tools_served::served;
@@ -92,4 +92,24 @@ fn a_list_that_reads_back_other_bytes_fails_the_copy() {
     let mut t = Target::new(FIRST + SECTORS);
     t.corrupt = Some(FIRST);
     assert_eq!(copy(&mut stick(), &mut t), Err(ToolsError::Mismatch { lba: FIRST }));
+}
+
+#[test]
+fn a_copy_that_failed_answers_its_error_and_writes_nothing_more() {
+    let mut s = stick();
+    s.lie = Some((0, 1_500_000));
+    let plan = ToolsPlan::read(&mut s, partition_bytes()).expect("plan").expect("some");
+    let mut copy = ToolsCopy::new(plan, FIRST).expect("copy");
+    let mut t = Target::new(FIRST + SECTORS);
+    let err = loop {
+        if let Err(e) = copy.step(&mut s, &mut t) {
+            break e;
+        }
+    };
+    s.lie = None;
+    let ops = t.ops.len();
+    for _ in 0..64 {
+        assert_eq!(copy.step(&mut s, &mut t), Err(err));
+    }
+    assert_eq!(t.ops.len(), ops, "nothing touched after the error");
 }
