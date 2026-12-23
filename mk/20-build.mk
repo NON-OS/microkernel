@@ -2077,3 +2077,19 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		--elf $(APPLE_KERNEL_CHECK)/stage.elf --kernel $(APPLE_KERNEL_CHECK)/attested.bin \
 		--kernel-elf $(APPLE_KERNEL_CHECK)/kernel.elf \
 		--trailer $(APPLE_KERNEL_CHECK)/stage-trailer.bin --record $(APPLE_KERNEL_CHECK)/record.bin
+
+# The boot object on the Apple cores of this Mac, inside macOS, by QEMU over
+# Hypervisor.framework (tools/nonos_apple_bench): kernel and stage patched
+# where a guest may not touch a register of Apple, then enrolled and signed
+# under keys made outside the repository for this run, and the panel read
+# back as text. BENCH_ACCEL=tcg boots it with no Apple core, on any machine.
+# The kernel under target/aarch64-nonos is rebuilt to trust those keys.
+BENCH_ACCEL ?= hvf
+BENCH_SECONDS ?= 45
+BENCH_OUT ?=
+.PHONY: nonos-mk-apple-bench
+nonos-mk-apple-bench: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN) $(APPLE_BOOT_OBJECT_TOOL)
+	@python3 tools/nonos-apple-bench run --enroll $(NONOS_STARK_ENROLL) --sign $(SIGN_TOOL) \
+		--embed $(EMBED_TOOL) --object $(APPLE_BOOT_OBJECT_TOOL) --capsule-sign $(CAPSULE_SIGN_BIN) \
+		--objcopy $(LLVM_OBJCOPY) --accel $(BENCH_ACCEL) --seconds $(BENCH_SECONDS) \
+		$(if $(BENCH_OUT),--out "$(BENCH_OUT)")
