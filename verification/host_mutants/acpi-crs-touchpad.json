@@ -1,0 +1,47 @@
+[
+  {
+    "name": "crs-touchpad-no-scan-fallback",
+    "file": "src/arch/x86_64/acpi/aml/crs/touchpad.rs",
+    "old": "if dev.slave_addr == 0 || !dev.has_gpio {",
+    "new": "if dev.slave_addr == 0 && !dev.has_gpio {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-touchpad-later-bus-wins",
+    "file": "src/arch/x86_64/acpi/aml/crs/touchpad.rs",
+    "old": "LEAD_SERIAL_BUS if dev.slave_addr == 0 =>",
+    "new": "LEAD_SERIAL_BUS =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-touchpad-later-gpio-wins",
+    "file": "src/arch/x86_64/acpi/aml/crs/touchpad.rs",
+    "old": "LEAD_GPIO if !dev.has_gpio =>",
+    "new": "LEAD_GPIO =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-touchpad-gpio-flag-unset",
+    "file": "src/arch/x86_64/acpi/aml/crs/touchpad.rs",
+    "old": "dev.has_gpio = true;",
+    "new": "dev.has_gpio = dev.gpio_pin == u16::MAX;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-touchpad-scan-stops-early",
+    "file": "src/arch/x86_64/acpi/aml/crs/touchpad.rs",
+    "old": "dev.slave_addr != 0 && dev.has_gpio\n",
+    "new": "dev.slave_addr != 0 || dev.has_gpio\n",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
