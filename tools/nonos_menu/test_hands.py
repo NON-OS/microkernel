@@ -6,11 +6,12 @@ what is asked before anything is lost, and that every setting is the same
 after it was saved and opened once more."""
 
 import os
+import shlex
 import tempfile
 import unittest
 from unittest import mock
 
-from nonos_config import boots, store
+from nonos_config import boots, flags, store
 from nonos_config.goals import GOALS
 from nonos_config.options import OPTIONS
 from nonos_menu import acts, loop, record, runs, sample
@@ -346,6 +347,12 @@ class Asked(Case):
         self.assertEqual((a.stage, a.action), ("problem", None))
         keys(a, "enter")
         self.assertEqual((a.choice.loader, build.verdict(a).value), ("standard", "Works"))
+
+    def test_the_command_can_be_typed_as_it_is(self):
+        a = self.app()
+        a.change(a.choice.but(name="My OS"))
+        line = build.command(a).text[1][0]
+        self.assertEqual(shlex.split(line), ["tools/nonos-config", *flags.words(a.choice, a.cat)])
 
     def test_clean_and_a_release_ask_or_refuse(self):
         a = self.app()

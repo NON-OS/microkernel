@@ -4,6 +4,7 @@
 """Building the choice, what came out of it, and every other target of make."""
 
 import os
+import shlex
 
 from . import Page, Row
 from .problem import less, problems, refused
@@ -146,5 +147,5 @@ def works_less(app):
 def command(app):
     from nonos_config.flags import words
     return Page("As a command", text=[("These two lines make the same image.", "dim"),
-                                      ("tools/nonos-config " + " ".join(words(app.choice, app.cat)), "soft"), ("make image", "soft"),
+                                      (shlex.join(["tools/nonos-config", *words(app.choice, app.cat)]), "soft"), ("make image", "soft"),
                                       ("The choice is in this file.", "dim"), (app.file, "soft")])

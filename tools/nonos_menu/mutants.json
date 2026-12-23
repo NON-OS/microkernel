@@ -320,5 +320,12 @@
   "old": "app.of or app.saved or app.choice",
   "new": "app.saved or app.choice",
   "by": "test_machine"
+ },
+ {
+  "name": "command-unquoted",
+  "file": "tools/nonos_menu/facts/build.py",
+  "old": "shlex.join([\"tools/nonos-config\", *words(app.choice, app.cat)])",
+  "new": "\" \".join([\"tools/nonos-config\", *words(app.choice, app.cat)])",
+  "by": "test_hands"
  }
 ]
