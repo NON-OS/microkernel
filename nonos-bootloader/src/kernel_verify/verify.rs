@@ -47,6 +47,7 @@ pub fn verify_kernel_crypto(
         Err(e) => {
             log_error("kernel_verify", "Image validation failed");
             log_error("kernel_verify", e.as_str());
+            result.lacks_stark = e.lacks_stark();
             compute_and_display_hash(kernel_data, &mut result, st);
             return Ok(result);
         }

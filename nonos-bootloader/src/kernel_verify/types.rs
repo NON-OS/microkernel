@@ -33,6 +33,8 @@ pub struct CryptoVerifyResult {
     /// What was checked of the proof of the kernel.
     pub proof: KernelProof,
     pub proof_present: bool,
+    /// The image was refused for what it carries in place of a STARK.
+    pub lacks_stark: bool,
     pub(crate) native_path: bool,
     pub proof_len: usize,
 }
@@ -49,6 +51,7 @@ impl Default for CryptoVerifyResult {
             signature_present: false,
             proof: KernelProof::Refused,
             proof_present: false,
+            lacks_stark: false,
             native_path: false,
             proof_len: 0,
         }
