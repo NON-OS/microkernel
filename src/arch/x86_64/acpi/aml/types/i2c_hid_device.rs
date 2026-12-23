@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An I2C-HID device found in the AML namespace, with what a driver needs
+//! to bind it.
+
 /// A touchpad (or other I2C-HID peripheral) enumerated from the ACPI AML
 /// namespace. The fields carry the firmware-declared parameters a driver needs
 /// to bind the device without blind probing.

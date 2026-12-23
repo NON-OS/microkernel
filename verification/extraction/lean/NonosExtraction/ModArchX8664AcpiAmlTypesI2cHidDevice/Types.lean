@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 21:0-47:1
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 24:0-50:1
     Visibility: public -/
 structure arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice where
   slave_addr : Std.U16

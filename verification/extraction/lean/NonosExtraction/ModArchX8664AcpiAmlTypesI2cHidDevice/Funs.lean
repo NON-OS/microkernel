@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}::fmt]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 20:9-20:14
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 23:9-23:14
     Visibility: public -/
 def
   arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreFmtDebug.fmt
@@ -49,7 +49,7 @@ def
     values
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 20:9-20:14 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 23:9-23:14 -/
 @[reducible]
 def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreFmtDebug :
   core.fmt.Debug arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice := {
@@ -58,7 +58,7 @@ def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}::clone]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 20:16-20:21
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 23:16-23:21
     Visibility: public -/
 def
   arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreCloneClone.clone
@@ -68,7 +68,7 @@ def
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 20:16-20:21 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 23:16-23:21 -/
 @[reducible]
 def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreCloneClone
   : core.clone.Clone arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice
@@ -78,7 +78,7 @@ def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreCloneClone
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 20:23-20:27 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 23:23-23:27 -/
 @[reducible]
 def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreMarkerCopy
   : core.marker.Copy arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice
@@ -88,7 +88,7 @@ def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.Insts.CoreMarkerCopy
 }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}::DEFAULT_HID_DESC_REG]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 51:4-51:49
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 54:4-54:49
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.DEFAULT_HID_DESC_REG
@@ -96,7 +96,7 @@ def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.DEFAULT_HID_DESC_REG
   1#u16
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::{nonos_m_arch_x86_64_acpi_aml_types_i2c_hid_device::arch::x86_64::acpi::aml::types::i2c_hid_device::I2cHidDevice}::new]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 53:4-63:5
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/i2c_hid_device.rs', lines 56:4-66:5
     Visibility: public -/
 def arch.x86_64.acpi.aml.types.i2c_hid_device.I2cHidDevice.new
   (hid : Array Std.U8 8#usize) :
