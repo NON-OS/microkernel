@@ -38,6 +38,8 @@ pub enum ObjectCall {
     Call,
     Receive,
     Reply,
+    /// ep_reply_receive: answer the call taken, then wait for the next.
+    ReplyReceive,
     Signal,
     Wait,
     Copy,
@@ -78,6 +80,18 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
         }
         (Receive, -114) => "this thread still owes a reply to the call it took",
         (Reply, -1) => or_spent!("this thread holds no call to answer"),
+        (ReplyReceive, -1) => or_spent!(
+            "this thread holds no call to answer, or the endpoint is not held with the right \
+             to receive"
+        ),
+        (ReplyReceive, -22) => {
+            "that is not an endpoint, the reply is over 64 bytes, or the slot to land a \
+             capability in is not free"
+        }
+        (ReplyReceive, -32) => {
+            "the reply was sent, but the wait for the next message was cancelled: the endpoint \
+             was taken back"
+        }
         (Signal, -1) => or_spent!("the notification is not held with the right to signal"),
         (Signal, -22) | (Wait, -22) => "that is not a notification",
         (Wait, -11) => "no bits were pending",

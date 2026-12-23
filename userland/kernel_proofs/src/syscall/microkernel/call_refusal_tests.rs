@@ -50,6 +50,7 @@ fn answers(call: ObjectCall) -> &'static [i64] {
         Call => &[SRCH, INVAL, NOENT, PERM, AGAIN, BUSY, FAULT, PIPE, NOMEM],
         Receive => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, ALREADY, BUSY, FAULT, PIPE, NOMEM],
         Reply => &[SRCH, PERM, BUSY, FAULT, INVAL, NOMEM],
+        ReplyReceive => &[SRCH, INVAL, NOENT, PERM, BUSY, FAULT, PIPE, NOMEM],
         Signal => &[SRCH, INVAL, NOENT, PERM, BUSY, NOMEM],
         Wait => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, BUSY, FAULT, NOMEM],
         Copy | Mint => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN, NOMEM],
@@ -60,9 +61,23 @@ fn answers(call: ObjectCall) -> &'static [i64] {
     }
 }
 
-const CALLS: [ObjectCall; 15] = [
-    New, Send, Call, Receive, Reply, Signal, Wait, Copy, Mint, Move, Delete, Revoke, Identify,
-    CapGrant, CapRevoke,
+const CALLS: [ObjectCall; 16] = [
+    New,
+    Send,
+    Call,
+    Receive,
+    Reply,
+    ReplyReceive,
+    Signal,
+    Wait,
+    Copy,
+    Mint,
+    Move,
+    Delete,
+    Revoke,
+    Identify,
+    CapGrant,
+    CapRevoke,
 ];
 
 #[test]
@@ -139,4 +154,11 @@ fn every_call_refused_before_it_runs_says_so() {
             call_refusal(call, PERM)
         );
     }
+}
+
+#[test]
+fn a_reply_receive_cut_off_after_its_reply_says_the_reply_went() {
+    assert!(call_refusal(ReplyReceive, PIPE).contains("reply was sent"));
+    assert!(call_refusal(ReplyReceive, PERM).contains("no call to answer"));
+    assert!(call_refusal(ReplyReceive, PERM).contains("right to receive"));
 }

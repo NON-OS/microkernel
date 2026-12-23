@@ -46,7 +46,7 @@ Part of [Capabilities](capabilities.md).
   ([`src/syscall/microkernel/capability/handlers.rs:36`](../../src/syscall/microkernel/capability/handlers.rs#L36 "sys_cap_grant"),
   [`src/syscall/microkernel/capability/handlers.rs:59`](../../src/syscall/microkernel/capability/handlers.rs#L59 "sys_cap_revoke")).
   `call_refusal` in nonos_libc puts what each call needed in plain words
-  ([`userland/libc/src/caps/call_refusal.rs:57`](../../userland/libc/src/caps/call_refusal.rs#L57 "call_refusal")).
+  ([`userland/libc/src/caps/call_refusal.rs:59`](../../userland/libc/src/caps/call_refusal.rs#L59 "call_refusal")).
 - `MkCapCheck(pid, mask)`, served by `sys_cap_check`, returns 1 when that pid
   holds every bit of the mask and 0 otherwise. It answers a caller only about
   its own thread group, about a process it has taken a message from (a server
