@@ -70,8 +70,7 @@ impl DmaHw for KernelHw<'_> {
         stolen_rule::window(c.read16(0x50).ok()?, bdsm)
     }
 
-    // The DMAR names functions of segment 0; a VMD child reaches memory
-    // through its VMD's requester id, which the walk lists on its own.
+    // The DMAR names segment 0; a VMD child's DMA carries its VMD's id.
     fn rmrrs(&self, ep: &Endpoint, out: &mut [(u64, u64)]) -> usize {
         if ep.segment != 0 {
             return 0;
@@ -101,10 +100,11 @@ impl DmaHw for KernelHw<'_> {
     }
 
     fn block(&mut self, key: (u16, u8, u8)) {
-        if !kept::blocked(key) {
-            super::pass::say_blocked(key);
+        match kept::block(key) {
+            kept::Added::Named => super::pass::say_blocked(key),
+            kept::Added::Again => {}
+            kept::Added::Full => super::pass::say_full(key),
         }
-        kept::block(key);
     }
 
     fn blocked(&self, key: (u16, u8, u8)) -> bool {

@@ -17,17 +17,20 @@
 //! The record is one static, so its behaviour is shown in one test, in the
 //! order a boot reaches it.
 
-use super::kept::{block, block_all_but, blocked, map, own, owner_ranges, MAX_RANGES};
+use super::kept::{
+    any_blocked, block, block_all_but, blocked, map, own, owner_ranges, Added, MAX_RANGES,
+};
 
 #[test]
 fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     let disk = (0, 3, 0);
     let display = (0, 0, 0x10);
     let child = (0x1000, 1, 0);
-    assert!(!blocked(disk) && !blocked(child));
-    block(disk);
-    block(disk);
+    assert!(!blocked(disk) && !blocked(child) && !any_blocked());
+    assert!(matches!(block(disk), Added::Named), "said once");
+    assert!(matches!(block(disk), Added::Again), "not said again");
     block(child);
+    assert!(any_blocked());
     assert!(blocked(disk) && blocked(child) && !blocked(display));
 
     assert_eq!(owner_ranges(display).1, 0, "no owner yet");
@@ -46,9 +49,9 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     }
     assert_eq!(owner_ranges(display).1, MAX_RANGES, "the ranges stop at their room");
 
-    for i in 0..=255u16 {
-        block((0x2000 + i, 0, 0));
-    }
+    let added: Vec<Added> = (0..=255u16).map(|i| block((0x2000 + i, 0, 0))).collect();
+    assert!(added[..254].iter().all(|a| matches!(a, Added::Named)));
+    assert!(added[254..].iter().all(|a| matches!(a, Added::Full)), "said when the room is full");
     assert!(blocked((0x2000 + 255, 0, 0)), "past the room");
     assert!(blocked((0, 9, 0)), "every function once the room is full");
     assert!(!blocked(display), "but the owner");

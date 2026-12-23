@@ -68,6 +68,8 @@ fn the_pass_runs_whole_on_an_accepted_record() {
     assert!(tail.contains(
         "letmutroom=vec![blank;devices.len()];\
          letmuthw=KernelHw{devices,map};\
+         if!acc.entries_trusted{\
+         crate::sys::serial::println(b\"[DMA]recordoverflowed:allbuttheownerkeptout,nodisk\",);}\
          say(run(&muthw,&acc,&h.dma,fb,&mutroom));}"
     ));
     assert_eq!(
@@ -85,9 +87,10 @@ fn stop_reads_back_block_is_kept_and_named() {
     assert!(walk.contains("fnclear(&mutself,bits:u16){let_=self.0.update_command(|c|c&!bits);}"));
     assert!(walk.contains("fnread(&self)->Option<u16>{self.0.read16(CFG_COMMAND).ok()}"));
     let block = flat(body(HW, "fn block("));
-    for step in ["super::pass::say_blocked(key);", "kept::block(key);"] {
-        assert!(block.contains(step), "{step}");
-    }
+    assert!(block.contains(
+        "matchkept::block(key){kept::Added::Named=>super::pass::say_blocked(key),\
+         kept::Added::Again=>{}kept::Added::Full=>super::pass::say_full(key),}"
+    ));
     let requester = flat(body(HW, "fn requester("));
     assert!(requester.contains("letr=dma_requester(address(ep));"));
 }

@@ -39,8 +39,10 @@ pub fn run_boot_pass() {
             crate::sys::serial::println(b"[DMA] no DMA record from the loader; pass not run");
             return;
         }
-        DmaVerdict::Refused(_) => {
-            crate::sys::serial::println(b"[DMA] DMA record refused; pass not run");
+        DmaVerdict::Refused(why) => {
+            let mut line = Line::new();
+            line.str(b"[DMA] DMA record refused, ").str(why.as_str().as_bytes());
+            line.str(b"; pass not run").end();
             return;
         }
     };
@@ -53,6 +55,11 @@ pub fn run_boot_pass() {
         Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
     let mut room = vec![blank; devices.len()];
     let mut hw = KernelHw { devices, map };
+    if !acc.entries_trusted {
+        crate::sys::serial::println(
+            b"[DMA] record overflowed: all but the owner kept out, no disk",
+        );
+    }
     say(run(&mut hw, &acc, &h.dma, fb, &mut room));
 }
 
@@ -80,4 +87,11 @@ pub(super) fn say_blocked((segment, bus, devfn): (u16, u8, u8)) {
     let mut line = Line::new();
     line.str(b"[DMA] blocked ").hex(u64::from(segment)).str(b":").hex(u64::from(bus));
     line.str(b":").hex(u64::from(devfn >> 3)).str(b".").hex(u64::from(devfn & 7)).end();
+}
+
+pub(super) fn say_full((segment, bus, devfn): (u16, u8, u8)) {
+    let mut line = Line::new();
+    line.str(b"[DMA] no room to name ").hex(u64::from(segment)).str(b":").hex(u64::from(bus));
+    line.str(b":").hex(u64::from(devfn >> 3)).str(b".").hex(u64::from(devfn & 7));
+    line.str(b"; every function but the owner is now kept out").end();
 }

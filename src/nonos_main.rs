@@ -91,6 +91,10 @@ extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
             serial::println(b"[NONOS] Handoff FAIL");
             let mut l = serial::Line::new();
             l.str(b"[NONOS] Handoff ERR: ").str(err.as_str().as_bytes()).end();
+            if let nonos_kernel::boot::handoff::HandoffError::DmaRecord { refusal } = err {
+                let mut l = serial::Line::new();
+                l.str(b"[NONOS] DMA rule broken: ").str(refusal.as_str().as_bytes()).end();
+            }
             if plausible(handoff_ptr) {
                 // SAFETY: as for the entry breadcrumb above: plausible, and
                 // the mapped handoff of the loader; paint reads its fields only.
