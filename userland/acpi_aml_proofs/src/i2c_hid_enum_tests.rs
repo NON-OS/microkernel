@@ -2,8 +2,8 @@
 //! Proofs for the HID-over-I2C enumeration (src/arch/x86_64/acpi/devices/i2c)
 //! against AML laid out the way laptop firmware writes it: a vendor `_HID`
 //! with the PNP0C50 compatible id, Intel reference code's "XXXX0000"
-//! placeholder, a `_DSM` naming the descriptor register, GpioInt and APIC
-//! interrupts, and an AMD platform controller.
+//! placeholder, a `_DSM` naming the descriptor register, a `_CID` package,
+//! a static `_STA` of zero, and bytes no firmware wrote.
 
 use alloc::vec::Vec;
 
@@ -11,30 +11,8 @@ use crate::arch::x86_64::acpi::devices::i2c::{
     parse_hid_devices, parse_platform_controllers, HidInterrupt, I2cHidDeviceType,
 };
 use crate::i2c_aml::{
-    buffer, cat, device, eisa, ext_irq, gpio_int, i2c_bus, large, name, pkg, scope, string,
-    template, PNP0C50,
+    cat, device, dsm, eisa, gpio_int, i2c_bus, name, pkg, scope, string, template, PNP0C50,
 };
-
-const GUID: [u8; 16] = [
-    0xF7, 0xF6, 0xDF, 0x3C, 0x67, 0x42, 0x55, 0x45, 0xAD, 0x05, 0xB3, 0x0A, 0x3D, 0x89, 0x38, 0xDE,
-];
-
-fn method(seg: &[u8; 4], flags: u8, body: &[u8]) -> Vec<u8> {
-    cat(&[&[0x14], &pkg(&cat(&[seg, &[flags], body]))])
-}
-
-fn if_(pred: &[u8], body: &[u8]) -> Vec<u8> {
-    cat(&[&[0xA0], &pkg(&cat(&[pred, body]))])
-}
-
-/// `_DSM` with the HID-over-I2C GUID returning `function_one` for Arg2 == 1.
-fn dsm(function_one: &[u8]) -> Vec<u8> {
-    let guid = buffer(&GUID);
-    let zero = if_(&[0x93, 0x6A, 0x00], &[0xA4, 0x11, 0x03, 0x01, 0x03]);
-    let one = if_(&[0x93, 0x6A, 0x01], &cat(&[&[0xA4], function_one]));
-    let branch = if_(&cat(&[&[0x93, 0x68], &guid]), &cat(&[&zero, &one]));
-    method(b"_DSM", 0x0C, &branch)
-}
 
 fn hp_style_touchpad() -> Vec<u8> {
     let crs =
@@ -112,45 +90,6 @@ fn a_cid_package_is_searched_and_a_static_sta_of_zero_hides_the_device() {
     let found = parse_hid_devices(&aml);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].speed_hz, 100_000);
-}
-
-#[test]
-fn a_device_on_an_apic_line_reports_its_gsi_trigger_and_polarity() {
-    let body = cat(&[
-        &name(b"_HID", &string("MSFT0001")),
-        &name(b"_CID", &eisa(PNP0C50)),
-        // Level, active low: mode bit 1 clear, polarity bit 2 set.
-        &name(b"_CRS", &template(&[i2c_bus(0x10, 1_000_000, "\\_SB.I2CA"), ext_irq(0x33, 0x05)])),
-    ]);
-    let found = parse_hid_devices(&device(b"TPNL", &body));
-    assert_eq!(
-        found[0].interrupt,
-        HidInterrupt::Apic { gsi: 0x33, level: true, active_high: false }
-    );
-    assert_eq!(&found[0].controller, b"I2CA");
-}
-
-#[test]
-fn devices_that_are_not_hid_over_i2c_are_ignored() {
-    let body = cat(&[
-        &name(b"_HID", &string("INT33D5")),
-        &name(b"_CRS", &template(&[i2c_bus(0x2C, 400_000, "\\_SB.PCI0.I2C1")])),
-    ]);
-    assert!(parse_hid_devices(&device(b"HIDD", &body)).is_empty());
-}
-
-#[test]
-fn an_amd_platform_controller_is_named_with_its_window() {
-    let mem = {
-        let mut d = alloc::vec![0x01];
-        d.extend_from_slice(&0xFEDC_3000u32.to_le_bytes());
-        d.extend_from_slice(&0x1000u32.to_le_bytes());
-        large(0x86, &d)
-    };
-    let body = cat(&[&name(b"_HID", &string("AMDI0010")), &name(b"_CRS", &template(&[mem]))]);
-    let hosts = parse_platform_controllers(&scope(b"_SB_", &device(b"I2CA", &body)));
-    assert_eq!(hosts.len(), 1);
-    assert_eq!((&hosts[0].name, hosts[0].mmio_base), (b"I2CA", 0xFEDC_3000));
 }
 
 #[test]

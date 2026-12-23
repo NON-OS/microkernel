@@ -56,6 +56,8 @@ mod i2c_id_tests;
 #[cfg(test)]
 mod i2c_name_tests;
 #[cfg(test)]
+mod i2c_platform_tests;
+#[cfg(test)]
 mod i2c_resource_tests;
 #[cfg(test)]
 mod i2c_scope_tests;

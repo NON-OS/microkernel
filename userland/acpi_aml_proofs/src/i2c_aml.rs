@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! AML builders for the HID-over-I2C proofs: package lengths, names,
-//! strings, EISA ids, Buffers, Devices and Scopes, and the I2cSerialBus,
-//! GpioInt and Extended IRQ descriptors a touchpad's `_CRS` carries.
+//! strings, EISA ids, Buffers, Devices and Scopes, the I2cSerialBus,
+//! GpioInt and Extended IRQ descriptors a touchpad's `_CRS` carries, and the
+//! HID-over-I2C `_DSM` that names its descriptor register.
 
 use alloc::vec::Vec;
 
@@ -89,4 +90,25 @@ pub fn template(descs: &[Vec<u8>]) -> Vec<u8> {
     let mut b = descs.concat();
     b.extend_from_slice(&[0x79, 0x00]);
     buffer(&b)
+}
+
+pub const GUID: [u8; 16] = [
+    0xF7, 0xF6, 0xDF, 0x3C, 0x67, 0x42, 0x55, 0x45, 0xAD, 0x05, 0xB3, 0x0A, 0x3D, 0x89, 0x38, 0xDE,
+];
+
+pub fn method(seg: &[u8; 4], flags: u8, body: &[u8]) -> Vec<u8> {
+    cat(&[&[0x14], &pkg(&cat(&[seg, &[flags], body]))])
+}
+
+pub fn if_(pred: &[u8], body: &[u8]) -> Vec<u8> {
+    cat(&[&[0xA0], &pkg(&cat(&[pred, body]))])
+}
+
+/// `_DSM` with the HID-over-I2C GUID returning `function_one` for Arg2 == 1.
+pub fn dsm(function_one: &[u8]) -> Vec<u8> {
+    let guid = buffer(&GUID);
+    let zero = if_(&[0x93, 0x6A, 0x00], &[0xA4, 0x11, 0x03, 0x01, 0x03]);
+    let one = if_(&[0x93, 0x6A, 0x01], &cat(&[&[0xA4], function_one]));
+    let branch = if_(&cat(&[&[0x93, 0x68], &guid]), &cat(&[&zero, &one]));
+    method(b"_DSM", 0x0C, &branch)
 }
