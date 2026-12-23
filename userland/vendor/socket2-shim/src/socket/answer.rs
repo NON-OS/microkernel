@@ -1,6 +1,7 @@
-// The new handle and the peer an accept answer names, as the server writes
-// them (capsule_net_sockets protocol/accept_body.rs): the handle, then the
-// IPv4 address and port of the peer, little endian.
+// What a net.sockets answer names: the handle of a SOCKET or an ACCEPT, and
+// after it for an accept the peer, as the server writes them
+// (capsule_net_sockets protocol/accept_body.rs): the handle, then the IPv4
+// address and port of the peer, little endian.
 
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
@@ -12,7 +13,7 @@ pub(crate) fn handle(reply: &[u8], body: usize) -> io::Result<u32> {
     let named = body.checked_add(4).and_then(|end| reply.get(body..end));
     match named.and_then(|b| <[u8; 4]>::try_from(b).ok()).map(u32::from_le_bytes) {
         Some(0) | None => {
-            Err(io::Error::new(io::ErrorKind::InvalidData, "net.sockets named no accepted handle"))
+            Err(io::Error::new(io::ErrorKind::InvalidData, "net.sockets named no handle"))
         }
         Some(h) => Ok(h),
     }

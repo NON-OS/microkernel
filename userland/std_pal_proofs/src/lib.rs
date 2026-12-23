@@ -83,7 +83,7 @@ mod net_status_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
-mod socket2_accepted_tests;
+mod socket2_answer_tests;
 #[cfg(test)]
 mod socket2_bind_tests;
 #[cfg(test)]
