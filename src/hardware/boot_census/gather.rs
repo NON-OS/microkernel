@@ -16,14 +16,17 @@
 
 //! The census's facts on this machine: the firmware tables' declarations,
 //! the ACPI capsule's latest report, the lid, and each device in the
-//! broker's table with whether a driver holds it.
+//! broker's table with whether a driver holds it, and what the boot lets a
+//! bus master without an IOMMU do.
 
+use super::dma_hold::{hold_unconfined, Dma};
 use super::rule::{Battery, Class, Count, Declared, Facts};
 use crate::hardware::broker::acpi::{lid_state, power_report as pr};
 use crate::hardware::broker::claim::claimed;
 use crate::hardware::broker::list;
 use crate::hardware::inventory::{
-    classify_device, family_driver, missing_path, present, HardwareFamily as F,
+    classify_device, family_driver, is_platform_ps2_pointer, missing_path, present,
+    HardwareFamily as F,
 };
 
 /// The census class of a device-table family; None for those it leaves to
@@ -105,9 +108,18 @@ pub(super) fn facts(now_ms: u64) -> Facts {
         ..Facts::default()
     };
     for rec in list() {
-        let family = classify_device(&rec);
         let held = claimed(rec.device_id);
-        let c = match class_of(family) {
+        // The PS/2 pointer has no family of its own; its driver is the
+        // keyboard's, and its row the pointer's.
+        let pointer = is_platform_ps2_pointer(rec.bus_kind, rec.class, rec.vendor, rec.device);
+        let (family, class) = match pointer {
+            true => (F::InputPs2, Some(Class::Pointer)),
+            false => {
+                let family = classify_device(&rec);
+                (family, class_of(family))
+            }
+        };
+        let c = match class {
             Some(Class::Keyboard) => &mut f.keyboard,
             Some(Class::Pointer) => &mut f.pointer,
             Some(Class::Display) => &mut f.display,
@@ -119,5 +131,16 @@ pub(super) fn facts(now_ms: u64) -> Facts {
         };
         add(c, family, held);
     }
+    hold_unconfined(&mut f, dma());
     f
+}
+
+/// What this boot lets a bus master without an IOMMU do (memory/iommu).
+fn dma() -> Dma {
+    match (crate::memory::iommu::capabilities().enforcing, crate::memory::iommu::no_iommu::holds())
+    {
+        (true, _) => Dma::Confined,
+        (false, true) => Dma::OneEach,
+        (false, false) => Dma::NoneMay,
+    }
 }

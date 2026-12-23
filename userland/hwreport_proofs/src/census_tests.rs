@@ -19,6 +19,10 @@
 //! it, read back by the report `census` parser and carried in a report
 //! that `parse::check` accepts.
 
+#[path = "census_dma_tests.rs"]
+mod dma;
+#[path = "../../../src/hardware/boot_census/dma_hold.rs"]
+mod dma_hold;
 #[path = "../../../src/hardware/boot_census/rule.rs"]
 mod rule;
 #[path = "../../../src/hardware/boot_census/when.rs"]
