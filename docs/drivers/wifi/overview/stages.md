@@ -12,7 +12,7 @@ The status operation returns a stage byte, and the panel shows its text ([`userl
 | `NoDma` | 5 | `No DMA memory for the radio` |
 | `EfuseFailed` | 6 | `The card calibration did not read` |
 | `NoStationAddress` | 7 | `No random address could be drawn` |
-| `NoAirPath` | 8 | `card not supported yet; use Ethernet or USB Wi-Fi` |
+| `NoAirPath` | 8 | `This card is not supported; use Ethernet or USB tethering` |
 | `Restarting` | 9 | `The card firmware stopped; restarting it` |
 | `PackageMissing` | 10 | `The firmware package is missing from the boot medium` |
 | `PackageMismatch` | 11 | `The firmware package does not match this build` |
@@ -23,7 +23,7 @@ After `NotClaimed` the status reply of the RTL8821CE also carries the claim step
 
 The RTL8821CE also serves `DeadMmio` once its card reads back all ones while serving; its radio is down from then on.
 
-The suggestions in the `NoAirPath` line help little on real hardware: there is no driver for a USB Wi-Fi adapter, and the wired drivers take a DHCP lease on QEMU but have no report from a real card ([the receive fault](../../ethernet/README.md#the-receive-fault)). See [what to use instead](../not-supported.md#what-to-use-instead).
+The `NoAirPath` line points at what this build has a driver for: a wired card, or a phone or adapter on USB through the CDC-ECM, CDC-NCM and RNDIS drivers. The wired drivers take a DHCP lease on QEMU but have no report from a real card ([the receive fault](../../ethernet/README.md#the-receive-fault)). See [what to use instead](../not-supported.md#what-to-use-instead).
 
 When no Wi-Fi driver answers at all, the panel names the chip by its PCI ids and says whether NONOS has a driver for it ([`userland/capsule_settings/src/settings/ui/live_no_driver.rs:21-36`](../../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L21-L36 "no_driver"), `no_driver`). The lines it can show are listed under [how to tell](../not-supported.md#how-to-tell).
 

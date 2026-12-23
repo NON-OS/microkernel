@@ -12,23 +12,23 @@ flowchart TD
   Stage -- Ready --> Join["scan and join"]
   Stage -- NoAirPath --> Refused["card not supported yet"]
   Answers -- no --> Rule{"has_driver"}
-  Rule -- no --> None["has no NONOS driver"]
+  Rule -- no --> None["has no NØNOS driver"]
   Rule -- yes --> NotStarted["driver did not start"]
 ```
 
-Open Settings and read the Wi-Fi row. When a Wi-Fi driver answers, the row shows its stage. A card whose driver reaches `Ready` can scan and join. An Intel card the iwlwifi driver takes but cannot run stops at `NoAirPath`, shown as `card not supported yet; use Ethernet or USB Wi-Fi`; the cards that end there are listed on the [iwlwifi page](iwlwifi.md#which-cards-do-what).
+Open Settings and read the Wi-Fi row. When a Wi-Fi driver answers, the row shows its stage. A card whose driver reaches `Ready` can scan and join. An Intel card the iwlwifi driver takes but cannot run stops at `NoAirPath`, shown as `This card is not supported; use Ethernet or USB tethering`; the cards that end there are listed on the [iwlwifi page](iwlwifi.md#which-cards-do-what).
 
 When no Wi-Fi driver answers, the panel takes the first Wi-Fi chip on the PCI bus and asks `has_driver` whether NONOS has a driver for it ([`userland/capsule_settings/src/wifi/driver_ids.rs:27-48`](../../../userland/capsule_settings/src/wifi/driver_ids.rs#L27-L48 "has_driver"), `no_driver`). The row then reads one of these, with the vendor and device ids as four lowercase hex digits each:
 
 | Wi-Fi row | What it means |
 |---|---|
 | `No Wi-Fi hardware found` | The PCI bus lists no Wi-Fi function. |
-| `Wi-Fi chip` 14c3:7925 `has no NONOS driver; use Ethernet or USB Wi-Fi` | NONOS has no driver for this chip. No wait or reboot changes that. |
+| `Wi-Fi chip` 14c3:7925 `has no NØNOS driver; use Ethernet or USB tethering` | NONOS has no driver for this chip. No wait or reboot changes that. |
 | `Wi-Fi driver did not start for` 10ec:b821 or 10ec:c821 | NONOS has a driver for this chip, but none is running: it did not start, it left, or the image carries no Wi-Fi driver, as in the `qemu` and air-gapped profiles. |
 
 `has_driver` is a fixed list, not a look at the running image: it is true for two Realtek ids, 10ec:b821 and 10ec:c821, and for the Intel ids the iwlwifi driver takes, and false for every other vendor and every other Realtek id ([`userland/capsule_settings/src/wifi/driver_ids.rs:27-75`](../../../userland/capsule_settings/src/wifi/driver_ids.rs#L27-L75 "has_driver"), `has_driver`).
 
-NONOS 0.9.2 has no driver for any USB Wi-Fi adapter. The `USB Wi-Fi` suggestion in these texts does not apply to this release.
+NONOS has no driver for any USB Wi-Fi adapter, so these texts point at USB tethering instead: a phone or adapter on USB, through the CDC-ECM, CDC-NCM and RNDIS drivers the standard image carries.
 
 ## Chips the code names
 
