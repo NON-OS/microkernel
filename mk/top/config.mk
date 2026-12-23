@@ -26,6 +26,10 @@ OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 image:
 	@$(NEED) image && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-from-config && $(OWN) prove --config $(NONOS_CONFIG_FILE)
 
+## Boot: the image make image built, in a window (SMP=)
+boot-image:
+	@$(BOOT_HW_CHECK); $(NEED) boot-image && $(MAKE) --no-print-directory nonos-mk-run-from-config WINDOW=1 $(if $(SMP),QEMU_SMP=$(SMP))
+
 ## Test: the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh
 gate:
 	@$(NEED) gate && $(GATE) $(or $(COMMIT),$$(git rev-parse HEAD))

@@ -202,5 +202,35 @@
   "file": "tools/nonos-python",
   "old": "missing nix, and",
   "new": "note:"
+ },
+ {
+  "name": "build-unasked",
+  "file": "Makefile",
+  "old": "\t@$(NEED) build\n",
+  "new": ""
+ },
+ {
+  "name": "boot-unasked",
+  "file": "Makefile",
+  "old": "$(NEED) boot && )",
+  "new": ")"
+ },
+ {
+  "name": "jobs-dropped",
+  "file": "Makefile",
+  "old": "$(if $(JOBS),max-jobs = $(JOBS))\n",
+  "new": ""
+ },
+ {
+  "name": "check-jobs-dropped",
+  "file": "Makefile",
+  "old": "$(if $(JOBS), -- --jobs $(JOBS))",
+  "new": ""
+ },
+ {
+  "name": "dry-run-asks",
+  "file": "mk/top/dev.mk",
+  "old": "selftest:\n\t@$(if $(findstring --dry-run,$(SELFTEST_ARGS)),,$(NEED) selftest)",
+  "new": "selftest:\n\t@$(NEED) selftest"
  }
 ]

@@ -39,6 +39,7 @@ make -n build
 | `make qemu-tpm` | the older name of boot |
 | `make qemu-install` | the older name of boot-install |
 | `make qemu-installed` | the older name of boot-installed |
+| `make boot-image` | the image make image built, in a window (SMP=) |
 | `make dev-boot` | the development image under QEMU |
 | `make boot-full` | the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
 
@@ -70,7 +71,7 @@ make -n build
 | `make clean` | remove result links and target/ |
 | `make help` | this list, generated from the targets |
 | `make usb` | write the sealed image to DISK=..., asking twice |
-| `make doctor` | what this machine needs: Nix, KVM, free disk, cores and ports |
+| `make doctor` | which targets this machine can run, and what is missing for the others (FOR=build usb, JSON=1) |
 
 <!-- end of make help -->
 

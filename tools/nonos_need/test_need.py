@@ -25,8 +25,11 @@ import sys
 import tempfile
 import unittest
 from dataclasses import replace
+from unittest import mock
 
-from nonos_need import FULL_IMAGE, GATE_FREE_GB, TARGETS, TEST_STAMP, Facts, found, gather, needs
+from nonos_need import (AGAIN_FREE_GB, BOOTS, BUILDS, CHECK_AGAIN_FREE_GB, FULL_IMAGE, GATE_FREE_GB, HOSTS,
+                        LEAST_MEM_GB, TARGETS, TEST_STAMP, Facts, found, gather, needs)
+from nonos_need import facts as machine
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GOOD = Facts(nix=True, git=True, kvm=True, free_gb=500, clean=True, config=True, full_image=True, test_image=True)
@@ -41,8 +44,9 @@ class Rules(unittest.TestCase):
         for t in TARGETS:
             self.assertEqual(needs(t, GOOD), [], t)
 
-    def test_every_target_needs_nix(self):
-        for t in TARGETS:
+    def test_every_target_needs_nix_but_the_copy_to_a_stick(self):
+        self.assertEqual(missing("usb", replace(GOOD, nix=False)), [])
+        for t in set(TARGETS) - {"usb"}:
             self.assertEqual(len(missing(t, replace(GOOD, nix=False))), 1, t)
             self.assertIn("missing nix", missing(t, replace(GOOD, nix=False))[0])
 
@@ -74,6 +78,64 @@ class Rules(unittest.TestCase):
         self.assertTrue(needs("test-rows", replace(GOOD, kvm=False))[0].startswith("note"))
         self.assertEqual(missing("test-image", replace(GOOD, test_image=False, full_image=False)), [])
 
+    def test_a_first_build_needs_its_disk_and_the_next_one_little(self):
+        for t, gb in BUILDS.items():
+            self.assertEqual(missing(t, replace(GOOD, free_gb=gb)), [], (t, "the floor itself is enough"))
+            again = CHECK_AGAIN_FREE_GB if t == "check" else AGAIN_FREE_GB
+            self.assertEqual(missing(t, replace(GOOD, free_gb=again, built=True)), [], t)
+            self.assertEqual(len(missing(t, replace(GOOD, free_gb=again - 1, built=True))), 1, t)
+            for fact, where in (("free_gb", "the checkout"), ("store_gb", "/nix"), ("windows_gb", "Windows drive")):
+                line, = missing(t, replace(GOOD, **{fact: gb - 1}))
+                self.assertIn(f"missing disk: {gb - 1} GB free", line, (t, fact))
+                self.assertIn(where, line, (t, fact))
+            self.assertEqual(missing(t, replace(GOOD, free_gb=1), least_gb=0), [], t)
+        self.assertGreater(BUILDS["check"], BUILDS["build"])
+
+    def test_little_memory_stops_a_build_and_some_is_noted(self):
+        for t in BUILDS:
+            self.assertIn("missing memory: 3 GB", missing(t, replace(GOOD, mem_gb=LEAST_MEM_GB - 1))[0])
+            self.assertEqual(missing(t, replace(GOOD, mem_gb=LEAST_MEM_GB)), [])
+            self.assertIn("JOBS=1", needs(t, replace(GOOD, mem_gb=7))[0])
+            self.assertEqual(needs(t, replace(GOOD, mem_gb=8)), [])
+
+    def test_a_host_the_flake_has_no_system_for_can_do_nothing(self):
+        for t in TARGETS:
+            for host in HOSTS:
+                self.assertNotIn("a host", " ".join(missing(t, replace(GOOD, host=host))))
+            self.assertIn("this is Darwin-x86_64", missing(t, replace(GOOD, host="Darwin-x86_64"))[0])
+
+    def test_kvm_counts_on_an_x86_64_host_alone(self):
+        for host, why in (("Darwin-arm64", "Apple silicon"), ("Linux-aarch64", "aarch64 guests only")):
+            for t in BOOTS:
+                self.assertIn(why, needs(t, replace(GOOD, host=host))[0], (t, host))
+                self.assertEqual(missing(t, replace(GOOD, host=host)), [], (t, host))
+            self.assertIn("/dev/kvm", missing("gate", replace(GOOD, host=host))[0])
+            self.assertEqual(needs("build", replace(GOOD, host=host)), [])
+
+    def test_a_guest_larger_than_the_machine_is_noted_but_for_the_small_one(self):
+        self.assertIn("--mem 4G", needs("boot", replace(GOOD, mem_gb=8))[0])
+        self.assertEqual(needs("boot", replace(GOOD, mem_gb=9)), [])
+        self.assertEqual(needs("boot-image", replace(GOOD, mem_gb=8)), [])
+
+    def test_a_stick_is_written_where_the_disks_are_seen(self):
+        for f in (replace(GOOD, wsl=True), replace(GOOD, container=True)):
+            self.assertIn("USB disk", missing("usb", f)[0])
+            self.assertEqual(missing("build", f), [])
+
+    def test_a_space_stops_the_lane_make_itself_builds_and_no_other(self):
+        for t in TARGETS:
+            self.assertEqual(len(missing(t, replace(GOOD, space_in_path=True))), int(t == "image"), t)
+
+    def test_a_checkout_on_a_windows_drive_is_noted(self):
+        self.assertIn("inside WSL2", needs("build", replace(GOOD, wsl=True, windows_files=True))[0])
+
+    def test_what_another_target_makes_names_it(self):
+        for t, fact, first in (("boot-image", "own_image", "make image"), ("dev-boot", "dev_image", "make dev-image"),
+                               ("boot", "sealed_image", "make seal"), ("usb", "sealed_image", "make seal")):
+            self.assertIn(first, missing(t, replace(GOOD, **{fact: False}))[0])
+        for t in ("boot", "usb"):
+            self.assertIn("release keys", missing(t, replace(GOOD, sealed_image=False))[0])
+
     def test_missing_lines_come_before_notes(self):
         lines = needs("boot-full", replace(GOOD, kvm=False, full_image=False, nix=False))
         kinds = [l.split()[0] for l in lines]
@@ -86,23 +148,33 @@ class Rules(unittest.TestCase):
 
 # The same rules once more, as a table: target -> the facts whose absence stops it.
 STOPS = {
-    "image": {"nix", "config"},
-    "full": {"nix"},
+    "build": {"nix", "checkout", "disk"},
+    "check": {"nix", "checkout", "disk"},
+    "image": {"nix", "checkout", "disk", "config"},
+    "dev-image": {"nix", "checkout", "disk"},
+    "full": {"nix", "checkout", "disk"},
+    "test-image": {"nix", "checkout", "disk"},
+    "twice": {"nix", "checkout", "disk"},
+    "selftest": {"nix", "checkout", "disk"},
+    "boot": {"nix", "sealed_image"},
+    "dev-boot": {"nix", "dev_image"},
     "boot-full": {"nix", "full_image"},
-    "gate": {"nix", "kvm", "git", "clean", "disk"},
-    "test-image": {"nix"},
+    "boot-image": {"nix", "own_image"},
     "test-rows": {"nix", "test_image"},
-    "twice": {"nix"},
+    "gate": {"nix", "kvm", "git", "clean", "disk"},
+    "usb": {"sealed_image"},
 }
 
 
 class EveryFact(unittest.TestCase):
     def test_every_combination_stops_exactly_when_the_table_says(self):
-        bools = ("nix", "git", "kvm", "clean", "config", "full_image", "test_image")
+        self.assertEqual(set(STOPS), set(TARGETS))
+        bools = ("nix", "git", "kvm", "clean", "config", "full_image", "test_image", "own_image", "dev_image",
+                 "sealed_image", "checkout")
         for values in itertools.product((True, False), repeat=len(bools)):
-            for free in (0, GATE_FREE_GB - 1, GATE_FREE_GB, 10_000):
+            for free in (0, 10_000):
                 f = Facts(free_gb=free, **dict(zip(bools, values)))
-                absent = {b for b, v in zip(bools, values) if not v} | ({"disk"} if free < GATE_FREE_GB else set())
+                absent = {b for b, v in zip(bools, values) if not v} | (set() if free else {"disk"})
                 for t in TARGETS:
                     lines = needs(t, f)
                     want = absent & STOPS[t]
@@ -127,6 +199,46 @@ class Machine(unittest.TestCase):
             self.assertEqual((f.config, f.kvm, f.full_image, f.test_image), (True, True, True, True))
             self.assertGreaterEqual(f.free_gb, 0)
 
+    def test_an_earlier_build_and_each_image_are_found_where_make_leaves_them(self):
+        for rel, facts in (("result", {"built"}), ("target/dev/tree/target/release/qemu-dev/nonos.img", {"built", "dev_image"}),
+                           ("target/esp/EFI/nonos/kernel.bin", {"built", "own_image"}),
+                           ("target/release/default/nonos.img", {"sealed_image"})):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                open(os.path.join(d, rel), "w").close()
+                f = gather(d, os.path.join(d, "cfg"))
+                there = {n for n in ("built", "dev_image", "own_image", "sealed_image") if getattr(f, n)}
+                self.assertEqual(there, facts, rel)
+
+    def test_this_machine_is_measured(self):
+        with tempfile.TemporaryDirectory(prefix="with space ") as d:
+            f = gather(d, os.path.join(d, "cfg"))
+            self.assertTrue(f.space_in_path)
+            self.assertTrue(1 <= f.mem_gb < 1 << 10, f.mem_gb)
+            self.assertEqual(f.cores, os.cpu_count())
+            self.assertEqual(machine.free_gb(os.path.join(d, "not/yet")), machine.free_gb(d))
+            self.assertLess(f.store_gb, 1 << 20)
+
+    def test_wsl2_is_known_by_its_kernel_and_its_drive_is_measured(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(machine, "WINDOWS_DRIVE", d):
+            with mock.patch.object(machine, "in_wsl", return_value=True):
+                f = gather(d, os.path.join(d, "cfg"))
+                self.assertEqual((f.wsl, f.windows_gb), (True, machine.free_gb(d)))
+                self.assertTrue(gather("/mnt/c/x", "cfg").windows_files)
+            f = gather(d, os.path.join(d, "cfg"))
+            self.assertEqual((f.wsl, f.windows_gb, f.windows_files), (False, 1 << 20, False))
+        with mock.patch("builtins.open", mock.mock_open(read_data="5.15.167.4-microsoft-standard-WSL2")):
+            self.assertTrue(machine.in_wsl())
+        with mock.patch("builtins.open", side_effect=OSError):
+            self.assertFalse(machine.in_wsl())
+
+    def test_a_shell_under_rosetta_is_apple_silicon(self):
+        for said, want in (("1\n", "Darwin-arm64"), ("0\n", "Darwin-x86_64"), ("", "Darwin-x86_64")):
+            with mock.patch("platform.system", return_value="Darwin"), \
+                    mock.patch("platform.machine", return_value="x86_64"), \
+                    mock.patch("subprocess.run", return_value=mock.Mock(stdout=said)):
+                self.assertEqual(machine.host(), want)
+
     def test_the_nix_looked_for_is_the_one_make_runs(self):
         self.assertTrue(found(sys.executable + " -c pass"))
         self.assertTrue(found("sh -c 'echo handed over: nix'"))
@@ -141,8 +253,33 @@ class Machine(unittest.TestCase):
             r = self.run_need("full", d, NIX="/no/such/nix")
             self.assertEqual(r.returncode, 2)
             self.assertIn("make full: missing nix", r.stdout)
-            r = self.run_need("full", d, NIX=f"{sys.executable} -c pass")
-            self.assertEqual((r.returncode, r.stdout), (0, ""))
+            path = self.stand_ins(d, "git") + os.pathsep + os.environ["PATH"]
+            r = self.run_need("full", d, NIX=f"{sys.executable} -c pass", NONOS_MIN_FREE_GB="0", PATH=path)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            r = self.run_need("full", d, NIX=f"{sys.executable} -c pass", NONOS_MIN_FREE_GB="999999999", PATH=path)
+            self.assertIn("make full fills up to 999999999 GB\nmake full: NONOS_MIN_FREE_GB=0", r.stdout)
+            self.assertEqual(r.returncode, 2)
+
+    def test_a_checkout_is_what_git_answers_for(self):
+        with tempfile.TemporaryDirectory() as d:
+            for code in (0, 1):
+                path = self.stand_ins(d, "git", code=code) + os.pathsep + os.environ["PATH"]
+                with mock.patch.dict(os.environ, PATH=path):
+                    f = gather(d, os.path.join(d, "cfg"))
+                self.assertEqual((f.checkout, f.clean), (code == 0, True))
+            with mock.patch.dict(os.environ, PATH="/nowhere"):
+                self.assertFalse(gather(d, os.path.join(d, "cfg")).checkout)
+
+    def stand_ins(self, d, *tools, code=0):
+        """A directory below `d` of programs that only exit with `code`."""
+        bin_dir = os.path.join(d, "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        for tool in tools:
+            path = os.path.join(bin_dir, tool)
+            with open(path, "w") as f:
+                f.write(f"#!/bin/sh\nexit {code}\n")
+            os.chmod(path, 0o755)
+        return bin_dir
 
     def run_need(self, target, cwd, **env):
         e = dict(os.environ, **env)
@@ -163,19 +300,12 @@ class Machine(unittest.TestCase):
 
     def test_a_note_alone_lets_the_target_run(self):
         with tempfile.TemporaryDirectory() as d:
-            bin_dir = os.path.join(d, "bin")
-            os.makedirs(bin_dir)
-            for tool in ("nix", "git"):
-                path = os.path.join(bin_dir, tool)
-                with open(path, "w") as f:
-                    f.write("#!/bin/sh\nexit 0\n")
-                os.chmod(path, 0o755)
+            bin_dir = self.stand_ins(d, "nix", "git")
             os.makedirs(os.path.dirname(os.path.join(d, FULL_IMAGE)))
             open(os.path.join(d, FULL_IMAGE), "w").close()
             r = self.run_need("boot-full", d, PATH=bin_dir + os.pathsep + os.environ["PATH"],
                               KVM_DEV=os.path.join(d, "no-kvm"))
-            self.assertEqual(r.stdout.splitlines(), [f"make boot-full: note {os.path.join(d, 'no-kvm')} is not usable "
-                                                     "here: the boot runs under TCG, many times slower"])
+            self.assertRegex(r.stdout.splitlines()[0], "make boot-full: note .*: the boot runs under TCG, many times slower")
             self.assertEqual(r.returncode, 0)
 
     def test_a_target_it_has_no_rules_for_is_a_usage_error(self):

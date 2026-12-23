@@ -16,11 +16,12 @@ DEV_DESKTOP = $(if $(PROFILE)$(BARE),,--tide --with-feature nonos-capsule-city)
 DEV_OPTINS = $(foreach f,$(filter nonos-dev-unconfined-dma nonos-dev-unremapped-interrupts,$(NONOS_DEV_FEATURES)),--with-feature $(f))
 ## Build: the development twin of a profile, sealed with throwaway keys in target/dev
 dev-image:
+	@$(NEED) dev-image
 	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP) $(DEV_OPTINS)
 
 ## Boot: the development image under QEMU
 dev-boot:
-	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The full system: every capsule and driver of the standard profile, in its
 # development twin (tools/nix/config.nix), sealed with throwaway keys like
@@ -62,6 +63,7 @@ twice:
 # attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.
 ## Test: the capsule, attest and linux attack boots, and the verdict on every attempt
 selftest:
+	@$(if $(findstring --dry-run,$(SELFTEST_ARGS)),,$(NEED) selftest)
 	$(NIX) develop --command python3 tools/nonos-selftest $(SELFTEST_ARGS)
 
 # One lane of the self-test, judged for its own attacks alone, so each runs
@@ -72,4 +74,5 @@ SELFTEST_LANES = selftest-capsule selftest-attest selftest-linux
 .PHONY: $(SELFTEST_LANES)
 ## Test [selftest-capsule selftest-attest selftest-linux]: one lane of the self-test alone
 $(SELFTEST_LANES):
+	@$(if $(findstring --dry-run,$(SELFTEST_ARGS)),,$(NEED) selftest)
 	$(NIX) develop --command python3 tools/nonos-selftest --only $(@:selftest-%=%) $(SELFTEST_ARGS)

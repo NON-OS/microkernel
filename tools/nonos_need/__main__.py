@@ -17,13 +17,14 @@
 """tools/nonos-need TARGET: the lines of what make TARGET lacks here; exit 2
 when one of them is missing, else 0. NONOS_CONFIG_FILE and KVM_DEV name the
 files it reads, as make passes them, NIX the command make runs for nix,
-and NONOS_GATE_MIN_FREE_GB the floor of free disk the gate keeps
-(tools/kvm-host/gate.sh)."""
+NONOS_GATE_MIN_FREE_GB the floor of free disk the gate keeps
+(tools/kvm-host/gate.sh), and NONOS_MIN_FREE_GB that of a target that builds,
+in place of its own."""
 
 import os
 import sys
 
-from . import GATE_FREE_GB, TARGETS, gather, needs
+from . import BUILDS, GATE_FREE_GB, TARGETS, gather, needs
 
 
 def main(argv=None):
@@ -34,12 +35,14 @@ def main(argv=None):
     root = os.getcwd()
     config = os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config"
     kvm = os.environ.get("KVM_DEV") or "/dev/kvm"
-    floor = os.environ.get("NONOS_GATE_MIN_FREE_GB", "")
-    floor = int(floor) if floor.isdigit() else GATE_FREE_GB
+    number = lambda name, default: int(os.environ[name]) if os.environ.get(name, "").isdigit() else default
     nix = os.environ.get("NIX") or "nix"
-    lines = needs(argv[0], gather(root, os.path.join(root, config), kvm, nix), config, kvm, floor)
+    lines = needs(argv[0], gather(root, os.path.join(root, config), kvm, nix), config_name=config, kvm_dev=kvm,
+                  min_free_gb=number("NONOS_GATE_MIN_FREE_GB", GATE_FREE_GB), least_gb=number("NONOS_MIN_FREE_GB", None))
     for line in lines:
         print(f"make {argv[0]}: {line}")
+    if any(l.startswith("missing disk") for l in lines) and argv[0] in BUILDS:
+        print(f"make {argv[0]}: NONOS_MIN_FREE_GB=0 starts it all the same")
     return 2 if any(l.startswith("missing") for l in lines) else 0
 
 
