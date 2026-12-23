@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The chosen port and its controller kept, and every other port stopped and
+//! every other controller released.
+
 use alloc::vec::Vec;
 
 use super::walked::Walk;

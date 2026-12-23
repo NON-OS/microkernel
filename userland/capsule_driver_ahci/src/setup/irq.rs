@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The controller interrupt bound when it can be; the driver polls each
+//! command and works without it.
+
 use nonos_libc::{slice::into::irq_bind_into, IrqBindOut};
 
 use crate::discover::Found;

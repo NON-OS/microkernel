@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A console line when Intel RST has hidden NVMe drives behind the
+//! controller, so a missing internal disk says why.
+
 use crate::controller::remap::{
     may_remap, remapped_nvme, MAX_REMAP, REMAP_CAP, REMAP_DCC, REMAP_DCC_STRIDE, VSCAP,
 };

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_WRITE_BLOCKS: sectors of the served disk written from the request body.
+
 use crate::constants::ata::SECTOR_SIZE;
 use crate::engine::transfer;
 use crate::protocol::{Request, E_MSGSIZE, E_NODEV, RW_HEADER_LEN};

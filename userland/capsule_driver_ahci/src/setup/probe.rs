@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether the disk of a port carries the store header or the disk plan, read
+//! in the order the kernel block layer checks them.
+
 use crate::choose::{holds, starts_with_magic, PLAN_LBA, PLAN_MAGIC, STORE_LBA, STORE_MAGIC};
 use crate::engine::{transfer, Port};
 use crate::regs::Regs;

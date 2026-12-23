@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_PORT_LIST: every port the HBA implements and what it read at bring-up.
+
 use nonos_libc::ipc_send;
 
 use crate::constants::MAX_PORTS;

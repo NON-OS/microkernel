@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_IDENTIFY: the size, sector size, model and serial of the served disk,
+//! as its IDENTIFY block gave them at bring-up.
+
 use nonos_libc::ipc_send;
 
 use crate::constants::ata::SECTOR_SIZE;

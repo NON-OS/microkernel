@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver once it came up: its broker handles, the ABAR, the controller
+//! read, and the port it serves.
+
 use crate::constants::MAX_PORTS;
 use crate::controller::{ControllerInfo, PortInfo};
 use crate::engine::Port;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The walk of every AHCI controller and every SATA port on each, and the one
+//! disk chosen to serve.
+
 use super::serve::serve;
 use super::walk::walk;
 use crate::discover::Found;
