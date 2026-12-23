@@ -42,6 +42,8 @@ pub mod links_load;
 pub mod links_room;
 #[path = "../../../../capsule_linux/src/linux/guest/mem.rs"]
 pub mod mem;
+#[path = "../../../../capsule_linux/src/linux/guest/mem_code.rs"]
+pub mod mem_code;
 #[path = "../../../../capsule_linux/src/linux/guest/memory.rs"]
 pub mod memory;
 #[path = "../../../../capsule_linux/src/linux/guest/sigalt/mod.rs"]

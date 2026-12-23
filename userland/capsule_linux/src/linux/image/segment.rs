@@ -47,7 +47,7 @@ pub(super) fn segment(
         return Ok(());
     }
     let body = bytes.get(ph.file_range().ok_or(LoadError::NotElf)?).ok_or(LoadError::NotElf)?;
-    if guest.write(at, body) < 0 {
+    if guest.fill(at, body) < 0 {
         return Err(LoadError::Copy);
     }
     Ok(())

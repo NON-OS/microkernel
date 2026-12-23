@@ -18,6 +18,7 @@
 //! Linux refuses, with Linux's errno, before any mapping is looked at; and
 //! whatever span one accepts lies inside the guest's area without wrapping.
 
+mod code;
 mod mmap;
 mod protect;
 mod remap;

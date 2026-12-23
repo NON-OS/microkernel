@@ -66,7 +66,7 @@ fn zero(guest: &Guest, p: &Region, zeros: &[u8]) -> i64 {
     let mut at = p.at;
     while at < p.at + p.len {
         let n = (p.at + p.len - at).min(zeros.len() as u64);
-        if guest.write(at, &zeros[..n as usize]) < 0 {
+        if guest.fill(at, &zeros[..n as usize]) < 0 {
             return -1;
         }
         at += n;
