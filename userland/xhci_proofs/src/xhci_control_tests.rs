@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the control transfer TRBs: the setup, data and status stages
+//! encode as xHCI gives them.
+
 // The control-transfer stages, against xHCI spec section 6.4.1 and the USB
 // GET_DESCRIPTOR request layout, and the cycle bit that hands each TRB over.
 

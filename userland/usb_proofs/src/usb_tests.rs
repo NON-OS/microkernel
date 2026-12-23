@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of the HID bindings read from a configuration descriptor: no
+//! hostile configuration panics the reader, and bindings stay under the cap.
+
 use crate::descriptors::hid_bindings;
 use crate::descriptors::types::DT_CONFIGURATION;
 use crate::protocol::MAX_HID_BINDINGS;

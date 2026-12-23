@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of a bulk poll on an event ring armed at every place: a command
+//! completion nobody waits for does not hold it up, and with every place
+//! taken it arms nothing.
+
 use super::super::bulk_poll_tests::LEN;
 use super::super::events::{command, transfer, CC_SUCCESS};
 use super::super::fixture::{Fixture, BULK_IN_DCI, SLOT};
