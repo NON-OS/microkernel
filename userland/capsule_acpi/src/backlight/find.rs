@@ -44,15 +44,18 @@ pub fn find(aml: &mut Aml, host: &mut CapsuleHost) -> Backlight {
     let mut b = Backlight::default();
     for id in backlights(aml) {
         let Some(levels) = call(aml, host, id, *b"_BCL").and_then(|o| parse_bcl(&o)) else {
-            Line::new(b"backlight ").str(path(aml, id).as_bytes()).str(b": _BCL unusable").end();
+            Line::new(super::words::BACKLIGHT)
+                .str(path(aml, id).as_bytes())
+                .str(super::words::NO_LEVELS)
+                .end();
             continue;
         };
         let now = current(aml, host, id);
-        let l = Line::new(b"backlight ").str(path(aml, id).as_bytes());
-        let l = l.str(b" levels=").dec(levels.steps.len() as u64).str(b" now=");
+        let l = Line::new(super::words::BACKLIGHT).str(path(aml, id).as_bytes()).str(b": ");
+        let l = l.dec(levels.steps.len() as u64);
         match now {
-            Some(n) => l.dec(u64::from(n)).end(),
-            None => l.str(b"unknown").end(),
+            Some(n) => l.str(super::words::LEVELS).dec(u64::from(n)).end(),
+            None => l.str(super::words::NOW_UNKNOWN).end(),
         }
         let adr = call(aml, host, id, *b"_ADR").and_then(|o| match o {
             Object::Integer(v) => u32::try_from(v).ok(),

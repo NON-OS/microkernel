@@ -33,7 +33,7 @@ pub fn notified(t: &mut Option<TypeC>, aml: &mut Aml, host: &mut CapsuleHost, id
     let storms = t.session.storm.storms;
     t.session.notified(&mut ppm, now_ms());
     if t.session.storm.storms != storms {
-        state(b"notification storm: notifications set aside, every port read after");
+        state(super::words::STORM);
     }
     true
 }

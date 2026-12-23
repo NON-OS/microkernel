@@ -49,6 +49,8 @@ pub mod props;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;
+#[cfg(test)]
+mod typec_backlight_words_tests;
 /// The server's numbers, where the mounted sources name them.
 pub mod server {
     pub use crate::release::protocol;
