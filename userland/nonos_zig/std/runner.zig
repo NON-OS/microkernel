@@ -29,6 +29,8 @@ const testing = std.testing;
 const hooks = @import("hooks.zig");
 const out = @import("out.zig");
 const place = @import("place.zig");
+/// The rule for a missing Network, public so cases.zig can hold it.
+pub const denied = @import("denied.zig");
 
 comptime {
     if (builtin.fuzz) @compileError("the std runner runs no fuzzing build");
@@ -49,9 +51,10 @@ fn now() i64 {
     return ts.sec;
 }
 
-fn verdict(err: ?anyerror, logged: u32) enum { pass, fail, skip } {
+fn verdict(name: []const u8, err: ?anyerror, logged: u32) enum { pass, fail, skip, no_network } {
     const e = err orelse return if (logged == 0) .pass else .fail;
-    return if (e == error.SkipZigTest) .skip else .fail;
+    if (e == error.SkipZigTest) return .skip;
+    return if (denied.noNetwork(name, e)) .no_network else .fail;
 }
 
 pub fn main(init: std.process.Init.Minimal) void {
@@ -93,10 +96,14 @@ pub fn main(init: std.process.Init.Minimal) void {
         const logged = hooks.errors_logged;
         testing.io_instance.deinit();
         const leaked = testing.allocator_instance.deinit() != 0;
-        switch (verdict(err, logged)) {
+        switch (verdict(t.name, err, logged)) {
             .skip => {
                 p.counts.skip += 1;
                 out.record("SKIP {s}", .{name});
+            },
+            .no_network => {
+                p.counts.skip += 1;
+                out.record("SKIP {s} ({s})", .{ name, denied.reason });
             },
             .pass => if (leaked) {
                 p.counts.fail += 1;
