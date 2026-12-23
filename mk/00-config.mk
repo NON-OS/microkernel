@@ -7,7 +7,8 @@
 
 # The component selection tools/nonos-config writes, for the from-config lane.
 # Optional: the leading dash keeps an absent file from being an error.
--include .nonos-config
+NONOS_CONFIG_FILE ?= .nonos-config
+-include $(NONOS_CONFIG_FILE)
 
 BOOTLOADER_DIR := nonos-bootloader
 TARGET_DIR     := target
