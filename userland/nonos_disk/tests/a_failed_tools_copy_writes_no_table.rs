@@ -46,7 +46,7 @@ use tools_target::Target;
 const TOTAL: u64 = MIN_DISK_SECTORS + TOOLS_SECTORS;
 
 fn failed(mut install: Install<'_, TestTarget<Target>>, stick: &mut Stick) -> WriteError {
-    let e = install_run::run(&mut install, stick).err().expect("the install fails");
+    let e = install_run::run(&mut install, stick).expect_err("the install fails");
     assert_eq!(install.last_attempt(), Some(Attempt::Tools));
     let t = install.target_mut();
     let ops = t.disk.ops.len();

@@ -44,6 +44,7 @@ pub const TOOLS_SECTORS: u64 = REGION_CEILING / SECTOR_SIZE as u64;
 
 // The MiB of slack in `MIN_DISK_SECTORS` covers the backup table and the
 // ESP rounding only while the data volume starts and ends on a MiB.
-const _: () = assert!(DATA_FLOOR % MIB_SECTORS == 0 && DATA_MIN_SECTORS % MIB_SECTORS == 0);
-const _: () = assert!(REGION_CEILING % (SECTOR_SIZE as u64) == 0);
-const _: () = assert!(TOOLS_SECTORS % MIB_SECTORS == 0);
+const _: () =
+    assert!(DATA_FLOOR.is_multiple_of(MIB_SECTORS) && DATA_MIN_SECTORS.is_multiple_of(MIB_SECTORS));
+const _: () = assert!(REGION_CEILING.is_multiple_of(SECTOR_SIZE as u64));
+const _: () = assert!(TOOLS_SECTORS.is_multiple_of(MIB_SECTORS));

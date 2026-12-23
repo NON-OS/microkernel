@@ -50,6 +50,9 @@ use table_edit::{edit, shift};
 use table_mirror::mirror;
 use tools_keep::tools_disk;
 
+/* One edit of the partition entries, in place. */
+type Change<'a> = &'a dyn Fn(&mut [u8]);
+
 #[test]
 fn a_table_with_the_partition_out_of_its_place_is_refused() {
     let (mut disk, found) = tools_disk(MIN_DISK_SECTORS + TOOLS_SECTORS);
@@ -59,7 +62,7 @@ fn a_table_with_the_partition_out_of_its_place_is_refused() {
         a[j * 128..j * 128 + 128].copy_from_slice(&entry);
     };
     let tools_type: [u8; 16] = disk.read_sectors(2, 32)[384..400].try_into().unwrap();
-    let changes: [&dyn Fn(&mut [u8]); 5] = [
+    let changes: [Change; 5] = [
         &|a| swap(a, 2, 3),
         &|a| swap(a, 3, 4),
         &|a| a[4 * 128..4 * 128 + 16].copy_from_slice(&tools_type),

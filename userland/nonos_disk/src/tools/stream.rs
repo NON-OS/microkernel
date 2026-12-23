@@ -31,7 +31,7 @@ use crate::sink::{BlockSink, SECTOR_SIZE};
  * chunks, and the chunks of a read are the chunks of the body. A stream is
  * also whole sectors, so every write but the last of a body is too.
  */
-const _: () = assert!(STREAM as u64 % CHUNK == 0 && STREAM % SECTOR_SIZE == 0);
+const _: () = assert!((STREAM as u64).is_multiple_of(CHUNK) && STREAM.is_multiple_of(SECTOR_SIZE));
 
 impl ToolsCopy {
     pub(super) fn body(
