@@ -22,3 +22,10 @@ pub mod pick;
 
 #[path = "../../src/display/gop/order.rs"]
 pub mod order;
+
+/// The short lines of the loader.
+#[path = "../../src/display/text.rs"]
+pub mod text;
+
+/// Where the loader has the terminal.
+pub use crate::tui;
