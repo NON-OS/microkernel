@@ -1,0 +1,51 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The record is one static, so its behaviour is shown in one test, in the
+//! order a boot reaches it.
+
+use super::kept::{block, blocked, map, owner_ranges, MAX_RANGES};
+
+#[test]
+fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
+    let disk = (0, 3, 0);
+    let display = (0, 0, 0x10);
+    let child = (0x1000, 1, 0);
+    assert!(!blocked(disk) && !blocked(child));
+    block(disk);
+    block(disk);
+    block(child);
+    assert!(blocked(disk) && blocked(child) && !blocked(display));
+
+    assert_eq!(owner_ranges(display).1, 0, "no owner yet");
+    map(display, 0x7C00_0000, 0x1000);
+    map(display, u64::MAX, 2);
+    map(disk, 0x1000, 0x1000);
+    let (ranges, n) = owner_ranges(display);
+    assert_eq!(&ranges[..n], &[(0x7C00_0000, 0x7C00_1000)], "one range, one owner");
+    assert_eq!(owner_ranges(disk).1, 0, "a second owner is never recorded");
+    for i in 1..MAX_RANGES as u64 + 4 {
+        map(display, i << 20, 0x1000);
+    }
+    assert_eq!(owner_ranges(display).1, MAX_RANGES, "the ranges stop at their room");
+
+    for i in 0..=255u16 {
+        block((0x2000 + i, 0, 0));
+    }
+    assert!(blocked((0x2000 + 255, 0, 0)), "past the room");
+    assert!(blocked((0, 9, 0)), "every function once the room is full");
+    assert!(!blocked(display), "but the owner");
+}

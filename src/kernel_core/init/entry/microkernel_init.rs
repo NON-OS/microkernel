@@ -49,6 +49,10 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     // Immediately after paging, because reaching a remapping unit means
     // mapping its register window, and long before any driver capsule is in
     // a position to ask a device for DMA.
+    // The loader's DMA record acted on before any unit is probed, so the
+    // bring-up below starts from the stops, blocks and scanout it decided.
+    #[cfg(target_arch = "x86_64")]
+    crate::arch::x86_64::dma_pass::run_boot_pass();
     init_dma_protection();
 
     // After the heap, because the AEAD check allocates its output, and before

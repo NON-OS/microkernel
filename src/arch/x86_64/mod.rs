@@ -32,6 +32,7 @@ pub mod context;
 pub mod cpu;
 pub mod cpu_random;
 pub mod diag;
+pub mod dma_pass;
 pub(crate) mod early_screen;
 pub mod gdt;
 pub mod guest;
