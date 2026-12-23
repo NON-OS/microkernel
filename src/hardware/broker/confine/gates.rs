@@ -61,13 +61,16 @@ pub(super) fn peer(device_id: u64) -> Option<Peer> {
 
 /// The bus, device and function of the device's requester-id aliases and
 /// of its group's members, for the boot pass check of a claim; empty where
-/// the walk cannot place it.
+/// the walk cannot place it. Only read: no ACS control is written here.
 pub(in crate::hardware::broker) fn reach_places(
     device_id: u64,
 ) -> (Vec<(u8, u8, u8)>, Vec<(u8, u8, u8)>) {
-    let Some((group, aliases)) = reach(device_id) else { return (Vec::new(), Vec::new()) };
-    let aliases = aliases.iter().filter_map(|a| a.bdf()).collect();
-    (aliases, group.iter().map(|m| m.at).collect())
+    #[cfg(target_arch = "x86_64")]
+    if let Some(r) = super::acs_walk::acs::reach_read_only(device_id) {
+        return (r.aliases, r.group.iter().map(|m| m.at).collect());
+    }
+    let _ = device_id;
+    (Vec::new(), Vec::new())
 }
 
 /// The device's group and its DMA's requester ids; None where the walk cannot

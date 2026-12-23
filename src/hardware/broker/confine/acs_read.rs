@@ -20,7 +20,7 @@
 use super::acs_kind::pcie_type;
 use super::acs_layout::layout;
 use super::acs_tree::Bdf;
-use super::acs_words::words;
+use super::acs_words::{predicted, words};
 use crate::drivers::pci::config::{read32_unchecked, read_extended32, write_extended32};
 
 const ACS_ID: u32 = 0x000D;
@@ -45,6 +45,16 @@ pub(super) fn redirect(at: Bdf, needed: u16) -> Option<(u16, u16)> {
         let _ = write_extended32(b, d, f, header + o, v);
     };
     words(layout, needed, base.is_some(), read, write)
+}
+
+/// The ACS words as `redirect` would leave them, read without a write.
+pub(super) fn redirect_read(at: Bdf, needed: u16) -> Option<(u16, u16)> {
+    let (b, d, f) = at;
+    let ids = read32_unchecked(b, d, f, 0x00);
+    let layout = layout(ids as u16, (ids >> 16) as u16, pcie_type(at), b);
+    let base = acs_offset(at);
+    let header = base.unwrap_or(0x100);
+    predicted(layout, needed, base.is_some(), |o| read_extended32(b, d, f, header + o))
 }
 
 /// The ACS extended capability's offset, walking at most 64 headers.
