@@ -32,4 +32,6 @@ CAPSULE_IPC_PEERS        := app.* crypto_pool net.anon net.dns net.sockets net.s
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Downloads AI models over Tor and checks each one.
+CAPSULE_NEEDS            := net.sockets net.anon
 include nonos-mk/capsule.mk

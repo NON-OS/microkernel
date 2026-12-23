@@ -59,7 +59,7 @@ The shell shows a notice: "Volume 45%", "Muted", or "No sound output" with the r
 
 ## Authority and privacy
 
-- `driver.hda0` holds the [capabilities](../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, [`userland/capsule_driver_hda/Capsule.mk:21-24`](../../userland/capsule_driver_hda/Capsule.mk#L21-L24 "CAPSULE_OPTIONAL_CAPS")).
+- `driver.hda0` holds the [capabilities](../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, [`userland/capsule_driver_hda/Capsule.mk:21-26`](../../userland/capsule_driver_hda/Capsule.mk#L21-L26 "CAPSULE_OPTIONAL_CAPS")).
 - `audio.server` holds IPC and Memory only, with the same optional Debug (`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_audio/Capsule.mk:16-19`](../../userland/capsule_audio/Capsule.mk#L16-L19 "CAPSULE_REQUIRED_CAPS")). It owns no hardware.
 - No sample and no stream state is stored. PCM lives in the queue and the DMA ring only while it plays.
 

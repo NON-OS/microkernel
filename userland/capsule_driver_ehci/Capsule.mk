@@ -21,4 +21,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/ehci_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := USB 2.0 ports on machines without USB 3.
+CAPSULE_PROVIDES         := usb-host
 include nonos-mk/capsule.mk

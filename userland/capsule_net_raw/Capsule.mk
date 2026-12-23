@@ -22,4 +22,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_raw
 CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := compositor driver.virtio_net1 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Raw packets on a lab network, for research alone.
 include nonos-mk/capsule.mk

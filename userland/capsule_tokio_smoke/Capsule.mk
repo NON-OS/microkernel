@@ -31,4 +31,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-tokio-smoke/tokio-smoke
 CAPSULE_METADATA           := nonos tokio-smoke v0.0.0 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Shows that async Rust programs run.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

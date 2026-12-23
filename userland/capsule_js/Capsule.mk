@@ -34,6 +34,8 @@ JS_MUSL                    := target/nonos_musl$(JS_SUFFIX)
 CAPSULE_PREBUILT_BIN       := $(JS_OUT)/bin/js
 CAPSULE_METADATA           := js, QuickJS-ng on the NONOS C library
 
+CAPSULE_SUMMARY          := Runs JavaScript programs.
+CAPSULE_KIND             := runtime
 include nonos-mk/capsule.mk
 
 # The C library comes from its one rule in mk/24-nonos-musl.mk.

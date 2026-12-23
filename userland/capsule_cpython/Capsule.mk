@@ -37,6 +37,8 @@ CAPSULE_PREBUILT_BIN       := $(CPYTHON_OUT)/bin/cpython
 CAPSULE_METADATA           := CPython 3.14, NONOS C library
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Runs Python programs.
+CAPSULE_KIND             := runtime
 include nonos-mk/capsule.mk
 
 # Outside Nix: the C library, then CPython against it. The standard library

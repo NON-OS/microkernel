@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-pastel/bin/pastel
 CAPSULE_METADATA           := crates.io pastel publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Shows and converts colours, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

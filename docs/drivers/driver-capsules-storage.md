@@ -9,7 +9,7 @@ The 13 storage driver capsules in the tree: SATA, NVMe, SD and eMMC, UFS, USB ma
 | `capsule_driver_ahci` | SATA: AHCI, Intel RST | [`Cargo.toml:332`](../../Cargo.toml#L332 "nonos-capsule-driver-ahci") | [`Cargo.toml:332`](../../Cargo.toml#L332 "nonos-capsule-driver-ahci") | [README](../../userland/capsule_driver_ahci/README.md) |
 | `capsule_driver_nvme` | NVMe | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-nvme") | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-nvme") | [README](../../userland/capsule_driver_nvme/README.md) |
 | `capsule_driver_sdhci` | SD host, Intel eMMC | [`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci") | [`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci") | [README](../../userland/capsule_driver_sdhci/README.md) |
-| `capsule_driver_rtsx` | SD card reader: Realtek PCIe | none ([`Capsule.mk`](../../userland/capsule_driver_rtsx/Capsule.mk#L26 "CAPSULE_NOT_IN_IMAGE")) | no | [README](../../userland/capsule_driver_rtsx/README.md) |
+| `capsule_driver_rtsx` | SD card reader: Realtek PCIe | none ([`userland/capsule_driver_rtsx/Capsule.mk:28`](../../userland/capsule_driver_rtsx/Capsule.mk#L28 "CAPSULE_NOT_IN_IMAGE")) | no | [README](../../userland/capsule_driver_rtsx/README.md) |
 | `capsule_driver_ufs` | UFS host (UFSHCI) | [`Cargo.toml:334`](../../Cargo.toml#L334 "nonos-capsule-driver-ufs") | [`Cargo.toml:334`](../../Cargo.toml#L334 "nonos-capsule-driver-ufs") | [README](../../userland/capsule_driver_ufs/README.md) |
 | `capsule_driver_usb_msc` | USB mass storage | [`Cargo.toml:312`](../../Cargo.toml#L312 "nonos-capsule-driver-usb-msc") | [`Cargo.toml:312`](../../Cargo.toml#L312 "nonos-capsule-driver-usb-msc") | [README](../../userland/capsule_driver_usb_msc/README.md) |
 | `capsule_driver_virtio_blk` | Block: virtio | [`Cargo.toml:305`](../../Cargo.toml#L305 "nonos-capsule-driver-virtio-blk") | [`Cargo.toml:305`](../../Cargo.toml#L305 "nonos-capsule-driver-virtio-blk") | [README](../../userland/capsule_driver_virtio_blk/README.md) |
@@ -31,7 +31,7 @@ Every storage driver is in the image because which disk a machine keeps NONOS on
 ## Limits
 
 - The disk confinement rests on the check in each driver; the host test only names the drivers that must make it ([`classified.rs:59-66`](../../userland/kernel_proofs/src/ipc_held_tests/classified.rs#L59-L66 "GATED_IN_DRIVER")).
-- No SD card reader driver is in any image: rtsx is built and tested on the host only ([`userland/capsule_driver_rtsx/Capsule.mk:26`](../../userland/capsule_driver_rtsx/Capsule.mk#L26 "CAPSULE_NOT_IN_IMAGE")). See [SD cards and eMMC](storage/sd-and-emmc.md).
+- No SD card reader driver is in any image: rtsx is built and tested on the host only ([`userland/capsule_driver_rtsx/Capsule.mk:28`](../../userland/capsule_driver_rtsx/Capsule.mk#L28 "CAPSULE_NOT_IN_IMAGE")). See [SD cards and eMMC](storage/sd-and-emmc.md).
 
 ## Check it yourself
 

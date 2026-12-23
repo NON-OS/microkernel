@@ -40,4 +40,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-go-proof$(if $(filter amd64,$(GO_P
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_proof
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Shows that a Go program runs and keeps its limits.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

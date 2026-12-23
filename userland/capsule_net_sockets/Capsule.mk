@@ -21,4 +21,6 @@ CAPSULE_IPC_PEERS        := app.* net.anon net.dns net.nym net.socks5 net.tcp ne
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := devnet,direct-route
 
+CAPSULE_SUMMARY          := Gives programs their network connections.
+CAPSULE_NEEDS            := net.tcp net.udp net.dns
 include nonos-mk/capsule.mk

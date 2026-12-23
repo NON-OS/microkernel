@@ -46,4 +46,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-go-tests$(if $(filter amd64,$(GO_T
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_tests
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Runs the tests of the Go port.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

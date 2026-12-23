@@ -29,7 +29,7 @@ Counted in the tree on 2026-12-14 with the commands under [Check it yourself](#c
 | driver `Capsule.mk` files the build includes | 64 | from [`mk/20-build.mk:784`](../../mk/20-build.mk#L784 "capsule_driver_virtio_rng") to [`mk/20-build.mk:849`](../../mk/20-build.mk#L849 "capsule_driver_ehci") |
 | drivers `microkernel-full-gui` carries | 52 | [`Cargo.toml:1286`](../../Cargo.toml#L1286 "microkernel-full-gui") and the sets it builds on |
 
-`capsule_driver_bootfb`, `capsule_driver_gpio` and `capsule_driver_rtsx` set `CAPSULE_NOT_IN_IMAGE`, and the build includes none of their `Capsule.mk` files ([`userland/capsule_driver_gpio/Capsule.mk:28`](../../userland/capsule_driver_gpio/Capsule.mk#L28 "CAPSULE_NOT_IN_IMAGE")). Of them only gpio has a feature, which no profile names. Every other directory has a feature and an included `Capsule.mk`.
+`capsule_driver_bootfb`, `capsule_driver_gpio` and `capsule_driver_rtsx` set `CAPSULE_NOT_IN_IMAGE`, and the build includes none of their `Capsule.mk` files ([`userland/capsule_driver_gpio/Capsule.mk:29`](../../userland/capsule_driver_gpio/Capsule.mk#L29 "CAPSULE_NOT_IN_IMAGE")). Of them only gpio has a feature, which no profile names. Every other directory has a feature and an included `Capsule.mk`.
 
 ## Driver capsules by device class
 

@@ -16,4 +16,6 @@ CAPSULE_CAPS_CEILING     := 0x3959
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_video_player
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Plays AVI films.
+CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

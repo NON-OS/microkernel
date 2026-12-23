@@ -25,4 +25,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/rtl8852be_capsule
 
 CAPSULE_IPC_PEERS        := net.core net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Realtek RTL8852BE Wi-Fi cards.
+CAPSULE_PROVIDES         := nic wifi
 include nonos-mk/capsule.mk

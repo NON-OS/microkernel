@@ -21,4 +21,6 @@ CAPSULE_REQUIRED_CAPS    := 0x10001018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_login
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router keyring net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := Opens and ends a session with a key of the keyring.
+CAPSULE_NEEDS            := compositor keyring
 include nonos-mk/capsule.mk

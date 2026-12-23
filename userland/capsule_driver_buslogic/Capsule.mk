@@ -26,4 +26,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/buslogic_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Disks on the BusLogic cards of old VMware machines.
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

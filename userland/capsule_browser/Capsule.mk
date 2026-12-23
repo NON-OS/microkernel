@@ -25,4 +25,6 @@ CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := A web browser that can go through Tor or Nym.
+CAPSULE_NEEDS            := compositor wm input_router net.sockets
 include nonos-mk/capsule.mk

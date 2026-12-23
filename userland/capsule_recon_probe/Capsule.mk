@@ -44,4 +44,7 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_recon_probe
 CAPSULE_DEV_CARGO_FEATURES := traccia
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Checks a network scan against a lab server.
+CAPSULE_NEEDS            := net.sockets
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

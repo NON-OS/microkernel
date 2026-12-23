@@ -32,4 +32,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-sd/sd
 CAPSULE_METADATA           := crates.io sd v1.0.0 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Finds and replaces text, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

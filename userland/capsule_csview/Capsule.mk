@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-csview/bin/csview
 CAPSULE_METADATA           := crates.io csview publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Shows CSV files as a table in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

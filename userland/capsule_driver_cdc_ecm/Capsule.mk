@@ -29,4 +29,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/cdc_ecm_capsule
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := USB network adapters and phones that speak CDC ECM.
+CAPSULE_NEEDS            := usb-host
+CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

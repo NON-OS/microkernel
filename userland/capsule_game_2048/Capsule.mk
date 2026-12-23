@@ -9,4 +9,6 @@ CAPSULE_REPLY_ENDPOINT   := reply:4921:endpoint.com.example.game_2048.reply
 CAPSULE_REQUIRED_CAPS    := 0x1819
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_SUMMARY          := The game 2048.
+CAPSULE_KIND             := app
 include nonos-mk/capsule.mk

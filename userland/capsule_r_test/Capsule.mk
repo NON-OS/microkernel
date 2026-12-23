@@ -36,6 +36,8 @@ CAPSULE_PREBUILT_BIN       := $(R_TEST_OUT)/bin/r-test
 CAPSULE_METADATA           := R regression tests, R on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs the regression tests of R.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of what the Nix build makes in tools/nix/r-test.nix: the C

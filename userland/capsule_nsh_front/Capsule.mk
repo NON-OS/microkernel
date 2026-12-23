@@ -27,4 +27,7 @@ CAPSULE_IPC_PEERS        := app.* attest net.anon net.dns net.ip net.sockets net
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Remote login over the network, for a server.
+CAPSULE_NEEDS            := net.sockets nsh.attest
+CAPSULE_PROVIDES         := remote-login
 include nonos-mk/capsule.mk

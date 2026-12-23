@@ -19,4 +19,6 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/audio_capsule
 CAPSULE_IPC_PEERS        := driver.ac97_0 driver.hda0 driver.usb_audio0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Mixes the sound of programs for the speakers.
+CAPSULE_NEEDS            := sound
 include nonos-mk/capsule.mk

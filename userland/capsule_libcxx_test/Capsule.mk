@@ -38,6 +38,8 @@ CAPSULE_PREBUILT_BIN       := $(LIBCXX_TEST_OUT)/bin/libcxx-test
 CAPSULE_METADATA           := libc++ std/containers tests, libc++ on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs the tests of the C++ standard library.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix: the C

@@ -28,6 +28,8 @@ CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_DEV_ONLY           := 1
 
 CAPSULE_IPC_PEERS          := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Runs the WebAssembly conformance tests.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The suite as one file (tools/nonos_wasm_spec bundle), from the checkout

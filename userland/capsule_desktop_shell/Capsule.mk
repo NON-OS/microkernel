@@ -41,4 +41,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_desktop_shell
 
 CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor input_router installer keyring market.index net.dhcp.client net.dns net.sockets policy power power.off tool.* vfs_pool wallpaper wm
+CAPSULE_SUMMARY          := Menu bar, icons, notices, lock screen, Power Off.
+CAPSULE_NEEDS            := compositor wm input_router power.off
+CAPSULE_WANTS            := wallpaper
 include nonos-mk/capsule.mk

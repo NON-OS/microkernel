@@ -21,4 +21,6 @@ CAPSULE_REQUIRED_CAPS    := 0x2B8018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := app.* net.dns net.sockets policy power vfs_pool
+CAPSULE_SUMMARY          := Keyboard, mouse and tablet of a QEMU machine.
+CAPSULE_PROVIDES         := keyboard pointer
 include nonos-mk/capsule.mk

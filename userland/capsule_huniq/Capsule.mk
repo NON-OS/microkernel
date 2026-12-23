@@ -23,4 +23,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-huniq/bin/huniq
 CAPSULE_METADATA           := crates.io huniq publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Removes repeated lines, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

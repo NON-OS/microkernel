@@ -19,4 +19,6 @@ CAPSULE_IPC_PEERS        := app.* attest clipboard compositor desktop_shell driv
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_SUMMARY          := Shows version, hardware and proof of this start.
+CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

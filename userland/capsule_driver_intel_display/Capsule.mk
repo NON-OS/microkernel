@@ -34,4 +34,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/intel_display_capsule
 
 CAPSULE_IPC_PEERS        := compositor net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := The screen of a laptop with Intel graphics.
+CAPSULE_PROVIDES         := display
 include nonos-mk/capsule.mk

@@ -20,4 +20,7 @@ CAPSULE_REQUIRED_CAPS    := 0x200018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 CAPSULE_IPC_PEERS        := app.* driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets policy power vfs_pool
+CAPSULE_SUMMARY          := USB keyboards and mice.
+CAPSULE_NEEDS            := usb-host
+CAPSULE_PROVIDES         := keyboard pointer
 include nonos-mk/capsule.mk

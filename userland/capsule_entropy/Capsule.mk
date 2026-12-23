@@ -18,4 +18,5 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/security/entropy_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Gives random numbers to every other part.
 include nonos-mk/capsule.mk

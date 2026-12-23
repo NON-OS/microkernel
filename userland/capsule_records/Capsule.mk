@@ -29,4 +29,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_records
 CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := net.sockets power
+CAPSULE_SUMMARY          := Measures speed at boot for the published figures.
+CAPSULE_NEEDS            := net.sockets disk
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

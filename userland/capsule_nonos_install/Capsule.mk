@@ -18,4 +18,5 @@ CAPSULE_REQUIRED_CAPS    := 0x00008019
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nonos_install
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := A small text installer, in no released image.
 include nonos-mk/capsule.mk

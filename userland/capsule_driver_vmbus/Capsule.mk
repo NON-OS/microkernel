@@ -23,4 +23,5 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/vmbus_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := The device bus of Hyper-V and Azure machines.
 include nonos-mk/capsule.mk

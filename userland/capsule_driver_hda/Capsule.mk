@@ -21,4 +21,6 @@ CAPSULE_REQUIRED_CAPS    := 0xF8018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/hda_capsule
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Sound on most laptops and desktops.
+CAPSULE_PROVIDES         := sound
 include nonos-mk/capsule.mk

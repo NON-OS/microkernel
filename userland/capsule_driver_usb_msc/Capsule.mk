@@ -18,4 +18,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4225:endpoint.4294967315
 CAPSULE_REQUIRED_CAPS    := 0x19
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := USB sticks and USB disks.
+CAPSULE_NEEDS            := usb-host
+CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

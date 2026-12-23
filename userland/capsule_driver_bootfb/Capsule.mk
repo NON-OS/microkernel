@@ -26,6 +26,8 @@ CAPSULE_REQUIRED_CAPS    := 0x39018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/bootfb_capsule
 
+CAPSULE_SUMMARY          := The screen as the firmware left it, on any card.
+CAPSULE_PROVIDES         := display
 include nonos-mk/capsule.mk
 # Builds and is proven on the host, but the kernel it needs is not on main:
 # the boot framebuffer record , MkBootFramebuffer  and

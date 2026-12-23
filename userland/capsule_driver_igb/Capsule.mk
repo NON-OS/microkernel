@@ -31,4 +31,6 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/igb_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Intel network cards of servers and workstations.
+CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

@@ -32,4 +32,6 @@ CAPSULE_PREBUILT_BIN       := target/upstream-ripgrep/rg
 CAPSULE_METADATA           := crates.io ripgrep v14.1.1 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_SUMMARY          := Searches files fast, in the Terminal.
+CAPSULE_KIND             := tool
 include nonos-mk/capsule.mk

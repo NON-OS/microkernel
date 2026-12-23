@@ -12,4 +12,5 @@ CAPSULE_REQUIRED_CAPS    := 0x19
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_toolkit
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_SUMMARY          := Buttons, lists and text for windows.
 include nonos-mk/capsule.mk

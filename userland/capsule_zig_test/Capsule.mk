@@ -36,6 +36,8 @@ CAPSULE_PREBUILT_BIN       := $(ZIG_TEST_OUT)/bin/zig-test
 CAPSULE_METADATA           := Zig std checks, Zig on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_SUMMARY          := Runs checks written in Zig.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix: the C

@@ -14,4 +14,6 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_clipboard
 
 CAPSULE_IPC_PEERS        := desktop_shell net.dns net.sockets power vfs_pool wm
+CAPSULE_SUMMARY          := Lets you copy and paste between windows.
+CAPSULE_NEEDS            := wm
 include nonos-mk/capsule.mk

@@ -41,4 +41,6 @@ CAPSULE_DEV_ONLY           := 1
 # load by name to any sender; its package ops ask SpawnWindow or AppInstall,
 # which this capsule never holds.
 CAPSULE_IPC_PEERS        := installer net.dns net.sockets std_tests tool.cc-test tool.install vfs_pool wasm_spec
+CAPSULE_SUMMARY          := Checks how programs start other programs.
+CAPSULE_KIND             := test
 include nonos-mk/capsule.mk
