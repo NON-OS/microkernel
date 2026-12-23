@@ -1,8 +1,10 @@
 # Every route on the wire, for the one test image (make test-image; no
 # nonos-capsule-* feature is needed): the boot captured from power-on, every
 # frame the guest sends judged afterwards. Its row in
-# tools/nonos_test_image/rows.toml gives the machine the capture; by hand,
+# tools/nonos_test_image/rows.toml gives the machine the capture and an
+# IOMMU, without which virtio_net is never brought up; by hand,
 #   tools/nonos-drive --image IMG --out OUT \
+#     --qemu-arg=--lane --qemu-arg=iommu=intel \
 #     --qemu-arg=--capture --qemu-arg=OUT/egress.pcap \
 #     --steps userland/capsule_net_core/test/route-capture.steps
 # and after either,
@@ -21,8 +23,10 @@
 # Pass: the drive ends "done", and its serial log holds [DHCP] lease,
 # [NET-NYM] gateway bound, [ANON] state Up and [NTP] time sync skipped, and
 # no [NTP] SYNC ok; and tools/nonos-pcap-egress exits 0, its report naming
-# no leak. Any other exit is a fail with the reason it prints: 1 a frame
-# outside the allow-list, 3 nothing captured, 4 no DHCP or no pinned peer.
+# no leak; and dns-refused.png shows nslookup refused, as a lookup would
+# leave in the clear. Any other exit of the judge is a fail with the reason
+# it prints: 1 a frame outside the allow-list, 3 nothing captured, 4 no DHCP
+# or no pinned peer.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -80,6 +84,10 @@ type:nym
 key:ret
 wait:30
 shot:route-nym
+type:nslookup example.com
+key:ret
+wait:10
+shot:dns-refused
 type:run settings
 key:ret
 wait:20
