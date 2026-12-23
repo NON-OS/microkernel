@@ -61,3 +61,42 @@ fn a_device_reads_its_address_and_its_lowest_level() {
     assert!(p.took_levels(&list(&[vec![1, 0, 80], vec![1, 1, 35], vec![0xFF, 0, 5]])));
     assert_eq!((level_of(&p, 1), level_of(&p, 0)), (Some(35), None));
 }
+
+#[test]
+fn the_controller_row_goes_to_serial_once_a_change() {
+    use crate::bluetooth::panel::controller_news;
+    use nonos_bt_proto::VERSION;
+    let mut p = Panel::new();
+    assert_eq!(controller_news(&mut p), None, "nothing before the page asked");
+    let mut p = answered(IDLE, 0);
+    assert!(p.took_health(&Health { version: VERSION, controller: false }.write()));
+    assert_eq!(controller_news(&mut p), Some("No Bluetooth controller found"));
+    assert_eq!(controller_news(&mut p), None, "said once");
+    assert!(p.took_health(&Health { version: VERSION, controller: true }.write()));
+    assert_eq!(controller_news(&mut p), Some("Controller ready"));
+    assert_eq!(controller_news(&mut p), None);
+}
+
+#[test]
+fn a_page_that_cannot_reach_the_service_says_so_on_serial() {
+    use crate::bluetooth::panel::controller_news;
+    let mut p = Panel::new();
+    p.lost(Reach::NoService);
+    assert_eq!(controller_news(&mut p), Some("Bluetooth is not running"));
+    // Each later look that finds no service loses it again: said once.
+    for _ in 0..3 {
+        p.lost(Reach::NoService);
+        assert_eq!(controller_news(&mut p), None);
+    }
+}
+
+#[test]
+fn the_poll_says_the_row_after_it_looks() {
+    let src = include_str!("../../../capsule_settings/src/bluetooth/service/poll.rs");
+    let poll = src.find("pub fn poll(").expect("poll");
+    let look = src[poll..].find("look(p, full);").expect("looks first");
+    let news = src[poll..].find("controller_news(p)").expect("then the news");
+    let line =
+        src[poll..].find("Line::new(b\"SETTINGS\").text(b\"Bluetooth: \")").expect("the line");
+    assert!(look < news && news < line);
+}

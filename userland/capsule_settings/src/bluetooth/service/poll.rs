@@ -18,19 +18,29 @@
 //! a question pairing asks shows at once; HEALTH, BONDS and BATTERY when
 //! the page opens, after a change it asked for, when LINK moved, and every
 //! `LIST_MS` besides, since a battery level changes with nothing else.
+//! After each look, the controller row goes to serial when it changed:
+//! `[SETTINGS] Bluetooth: No Bluetooth controller found`, for one.
 
 use nonos_bt_proto::ops::{E_OK, OP_BATTERY, OP_BONDS, OP_HEALTH, OP_LINK, OP_PASSKEY};
 use nonos_bt_proto::{DATA_AT, REPLY_MAX};
 use nonos_libc::mk_uptime_ms;
 
 use super::call::call;
-use crate::bluetooth::panel::{refused, Panel, Reach};
+use crate::bluetooth::panel::{controller_news, refused, Panel, Reach};
+use nonos_app_skeleton::log_line::{say, Line};
 
 const LIST_MS: i64 = 5000;
 
 type Take = fn(&mut Panel, &[u8]) -> bool;
 
 pub fn poll(p: &mut Panel, full: bool) {
+    look(p, full);
+    if let Some(text) = controller_news(p) {
+        let _ = say(&Line::new(b"SETTINGS").text(b"Bluetooth: ").text(text.as_bytes()));
+    }
+}
+
+fn look(p: &mut Panel, full: bool) {
     let now = mk_uptime_ms();
     let before = p.link;
     let mut rx = [0u8; REPLY_MAX];
