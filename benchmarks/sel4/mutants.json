@@ -1,0 +1,18 @@
+[
+ {"name": "no-cpu-feature-stop", "file": "parse.py", "old": "STOPS = (\"not supported by the processor\", ", "new": "STOPS = ("},
+ {"name": "no-boot-failure-stop", "file": "parse.py", "old": "\"failed for some reason\", ", "new": ""},
+ {"name": "no-fail-call-stop", "file": "parse.py", "old": "\"seL4 called fail\",", "new": ""},
+ {"name": "no-assertion-stop", "file": "parse.py", "old": "\"seL4 failed assertion\", ", "new": ""},
+ {"name": "no-lower-halt-stop", "file": "parse.py", "old": "\"halting...\", ", "new": ""},
+ {"name": "stop-at-line-start", "file": "parse.py", "old": "if any(s in line for s in STOPS):", "new": "if any(line.startswith(s) for s in STOPS):"},
+ {"name": "stop-line-unstripped", "file": "parse.py", "old": "return line.strip()", "new": "return line"},
+ {"name": "cut-block-read", "file": "parse.py", "old": "if start < 0 or end < start:", "new": "if start < 0:"},
+ {"name": "carriage-returns-kept", "file": "parse.py", "old": "    serial = serial.replace(\"\\r\\n\", \"\\n\")\n", "new": ""},
+ {"name": "bool-median-read", "file": "parse.py", "old": " and not isinstance(median, bool)", "new": ""},
+ {"name": "stats-in-row-name", "file": "parse.py", "old": "for k in row if k not in STATS)", "new": "for k in row if k != \"Median\")"},
+ {"name": "benchmark-unnamed", "file": "parse.py", "old": "str(s.get(\"Benchmark\", \"?\"))", "new": "\"?\""},
+ {"name": "unsorted-boots", "file": "parse.py", "old": "        v = sorted(v)\n", "new": ""},
+ {"name": "low-median", "file": "parse.py", "old": "{v[len(v) // 2]:.0f}", "new": "{v[(len(v) - 1) // 2]:.0f}"},
+ {"name": "boots-of-row", "file": "parse.py", "old": "{len(v)} of {len(boots)}", "new": "{len(v)} of {len(v)}"},
+ {"name": "unnamed-row-blank", "file": "parse.py", "old": "{name or 'all'}", "new": "{name}"}
+]

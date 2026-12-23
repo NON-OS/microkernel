@@ -98,8 +98,11 @@ space cost no more than the call within one.
 
 ## Check it yourself
 
+Each rule of the reader (`mutants.json`) is broken in turn in a copy of the
+directory, and the tests must fail every time.
+
 ```sh
-python3 -m unittest benchmarks/sel4/test_sel4.py benchmarks/sel4/test_boot.py
+python3 -m unittest discover -s benchmarks/sel4 -p 'test_*.py'
 bash benchmarks/sel4/fetch_pins.sh <pins>
 nix-shell benchmarks/sel4/shell.nix --run 'python3 benchmarks/sel4/run.py --pins <pins> --reps 5'
 cat target/sel4/summary.md
