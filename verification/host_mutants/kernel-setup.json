@@ -32,26 +32,26 @@
   "test": "setup_tests::locks"
  },
  {
-  "name": "dma-off-beside-an-iommu",
+  "name": "dma-held-loose-by-an-emulator-under-air-gapped",
   "file": "nonos-bootloader/src/setup/machine.rs",
-  "old": "DMA if self.iommu =>",
-  "new": "DMA if false =>",
+  "old": "            DMA if self.entry == Entry::AirGapped => at(0, b\"Air-Gapped never turns it off\"),\n            DMA if self.emulation",
+  "new": "            DMA if self.emulation => at(1, b\"Fixed by this emulation build\"),\n            DMA if self.entry == Entry::AirGapped => at(0, b\"Air-Gapped never turns it off\"),\n            DMA if self.emulation",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::locks"
  },
  {
   "name": "dma-off-under-hardened-floor",
   "file": "nonos-bootloader/src/setup/machine.rs",
-  "old": "self.hardened_floor() || v[rec::POLICY] == 1",
-  "new": "v[rec::POLICY] == 1",
+  "old": "self.hardened_floor() || self.raised || v[rec::POLICY] == 1",
+  "new": "self.raised || v[rec::POLICY] == 1",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::locks"
  },
  {
   "name": "dma-off-under-chosen-hardened",
   "file": "nonos-bootloader/src/setup/machine.rs",
-  "old": "self.hardened_floor() || v[rec::POLICY] == 1",
-  "new": "self.hardened_floor()",
+  "old": "self.hardened_floor() || self.raised || v[rec::POLICY] == 1",
+  "new": "self.hardened_floor() || self.raised",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::locks"
  },
@@ -114,7 +114,7 @@
  {
   "name": "mode-never-goes-back",
   "file": "nonos-bootloader/src/setup/flow.rs",
-  "old": "        self.left = Some(MODE_S * TICKS_PER_S);\n",
+  "old": "        self.left = Some(MODE_S * 1000);\n",
   "new": "        self.left = None;\n",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::flow"
@@ -122,7 +122,7 @@
  {
   "name": "open-never-times-out",
   "file": "nonos-bootloader/src/setup/flow.rs",
-  "old": "left: by_itself.then_some(OPEN_S * TICKS_PER_S)",
+  "old": "left: by_itself.then_some(OPEN_S * 1000)",
   "new": "left: None",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::flow"
@@ -394,8 +394,8 @@
  {
   "name": "hardened-check-not-attested",
   "file": "nonos-bootloader/src/entry/pipeline.rs",
-  "old": "        attestation = attest_kernel(&mut st, &crypto_result);\n    }\n    /*",
-  "new": "    }\n    /*",
+  "old": "        attestation = attest_kernel(&mut st, &crypto_result);\n        kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);\n    }\n    /*",
+  "new": "        kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);\n    }\n    /*",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "kernel_pcr_tests"
  },
@@ -434,16 +434,16 @@
  {
   "name": "menu-hides-a-failed-write",
   "file": "nonos-bootloader/src/bootmenu/run.rs",
-  "old": "f.unkept = !write_dma_consent(rt, !f.dma_consent);",
-  "new": "let _ = write_dma_consent(rt, !f.dma_consent);",
+  "old": "f.unkept = !setup::switch_dma(st, !setup::dma_consent());",
+  "new": "let _ = setup::switch_dma(st, !setup::dma_consent());",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "kept_tests"
  },
  {
   "name": "saved-counts-before-the-write",
   "file": "nonos-bootloader/src/setup/saved.rs",
-  "old": "    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n",
-  "new": "    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n",
+  "old": "    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n    if sealed {\n        k.mark();\n    }\n    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n",
+  "new": "    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n    if sealed {\n        k.mark();\n    }\n",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
  },
@@ -538,7 +538,7 @@
  {
   "name": "lock-not-read-back",
   "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
-  "old": "    let _ = send(submit, &extend(digest));\n    lock_state(submit)\n",
+  "old": "    let _ = send(submit, &extend(digest));\n    settled(submit)\n",
   "new": "    let _ = send(submit, &extend(digest));\n    Lock::Closed\n",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::seal"
@@ -546,7 +546,7 @@
  {
   "name": "lock-extended-twice",
   "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
-  "old": "if lock_state(submit) == Lock::Closed {",
+  "old": "if state != Lock::Open {",
   "new": "if false {",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::seal"
@@ -622,5 +622,309 @@
   "new": "        if held || true {",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "tui_tests::screens::a_proof"
+ },
+ {
+  "name": "hardened-check-leaves-the-image-open",
+  "file": "nonos-bootloader/src/entry/pipeline.rs",
+  "old": "        kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);\n    }\n    /*",
+  "new": "    }\n    /*",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_pcr_tests"
+ },
+ {
+  "name": "dma-off-under-a-raised-policy",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "self.hardened_floor() || self.raised || v[rec::POLICY] == 1",
+  "new": "self.hardened_floor() || v[rec::POLICY] == 1",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "dma-flag-from-the-raw-choice",
+  "file": "nonos-bootloader/src/setup/choose.rs",
+  "old": "dma: values[DMA] == 1",
+  "new": "dma: dma_consent()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-measured-from-the-raw-choice",
+  "file": "nonos-bootloader/src/setup/measure.rs",
+  "old": "chosen.dma as u8",
+  "new": "super::early::dma_consent() as u8",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-switch-waits-for-the-record",
+  "file": "nonos-bootloader/src/setup/early.rs",
+  "old": "    DMA.store(on, Ordering::Relaxed);\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-switch-replaces-refused-settings",
+  "file": "nonos-bootloader/src/setup/early.rs",
+  "old": "Loaded::Refused { .. } => return !on,",
+  "new": "Loaded::Refused { .. } => Settings { choices: DEFAULTS, dma: on, by_menu: true },",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-moves-over-a-record",
+  "file": "nonos-bootloader/src/setup/early.rs",
+  "old": "if on && *loaded == Loaded::None && !switch_dma(st, true) {",
+  "new": "if on && !switch_dma(st, true) {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-on-shown-beside-an-iommu",
+  "file": "nonos-bootloader/src/setup/model.rs",
+  "old": "if slot == DMA && value == 1 && self.machine.iommu {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::dma"
+ },
+ {
+  "name": "dma-kept-with-any-byte",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "if raw[DMA] > 1 || ",
+  "new": "if ",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "menu-record-taken-for-a-visit",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "settings, .. } if !settings.by_menu)",
+  "new": ".. })",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "raised-hardened-forgotten",
+  "file": "nonos-bootloader/src/setup/early.rs",
+  "old": "    RAISED.store(raised, Ordering::Relaxed);\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "refusal-sends-back-to-the-menu-entry",
+  "file": "nonos-bootloader/src/display/boot/refusal/advice.rs",
+  "old": "if saved { SAVED_POLICY } else { a.remedy }",
+  "new": "a.remedy",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "refusal"
+ },
+ {
+  "name": "menu-calls-a-raised-standard-ready",
+  "file": "nonos-bootloader/src/bootmenu/ready.rs",
+  "old": "MenuAction::Boot(SecurityMode::Standard) if raised =>",
+  "new": "MenuAction::Boot(SecurityMode::Standard) if false =>",
+  "crate": "userland/boot_screen_proofs",
+  "test": "a_saved_hardened"
+ },
+ {
+  "name": "held-key-keeps-the-resolution",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "Key::Enter if settled => {\n                    self.left = None;",
+  "new": "Key::Enter => {\n                    self.left = None;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "held-key-saves-the-list",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "Key::Enter | Key::Save if settled => Act::Save",
+  "new": "Key::Enter | Key::Save => Act::Save",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "held-key-answers-as-setup-opens",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "if !settled && confirms(m, key) {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "page-settles-between-repeats",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "        if !settled {\n            self.0 = SETTLE_MS;\n        }\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "page-settles-before-a-keyboard-repeats",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "pub const SETTLE_MS: u32 = 700;",
+  "new": "pub const SETTLE_MS: u32 = 400;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "typed-ahead-is-kept",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "        self.settle = Settle::new();\n        self.fresh = true;\n",
+  "new": "        self.settle = Settle::new();\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "time-stops-while-a-key-is-held",
+  "file": "nonos-bootloader/src/setup/flow.rs",
+  "old": "let timed = self.pass(m, ms);",
+  "new": "let timed = if key.is_none() { self.pass(m, ms) } else { Act::Nothing };",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::flow"
+ },
+ {
+  "name": "countdown-ignores-the-clock",
+  "file": "nonos-bootloader/src/display/boot/ledger/passed.rs",
+  "old": "clock.unwrap_or(0).max(self.waited)",
+  "new": "self.waited",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::time"
+ },
+ {
+  "name": "countdown-trusts-a-slow-clock",
+  "file": "nonos-bootloader/src/display/boot/ledger/passed.rs",
+  "old": "clock.unwrap_or(0).max(self.waited)",
+  "new": "clock.unwrap_or(self.waited)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::time"
+ },
+ {
+  "name": "deleted-record-is-a-first-boot",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "        None if k.has_tpm() && k.marked() => Loaded::refused(Refused::Missing, &[]),\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "save-sets-no-mark",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if sealed {\n        k.mark();\n    }\n    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n",
+  "new": "    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "older-record-gets-no-mark",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if sealed && !k.marked() {\n        k.mark();\n    }\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "mark-taken-from-any-index",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mark.rs",
+  "old": "if ours && a == ATTRIBUTES | WRITTEN",
+  "new": "if a & WRITTEN != 0",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::mark"
+ },
+ {
+  "name": "mark-believed-unread",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mark.rs",
+  "old": "    let _ = send(submit, &write());\n    mark_state(submit) == Mark::Set",
+  "new": "    send(submit, &write()).is_some()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::mark"
+ },
+ {
+  "name": "mark-written-on-every-save",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mark.rs",
+  "old": "if prepare(submit) != Mark::Ready {\n        return mark_state(submit) == Mark::Set;\n    }",
+  "new": "prepare(submit);",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::mark"
+ },
+ {
+  "name": "mark-attributes-on-a-real-tpm",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mark.rs",
+  "old": "1 << 2 | 1 << 18 | 1 << 25",
+  "new": "1 << 2 | 1 << 18",
+  "crate": "userland/tpm_enroll_proofs",
+  "test": "settings_seal_tests::the_mark"
+ },
+ {
+  "name": "lock-extended-when-unknown",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
+  "old": "if state != Lock::Open {",
+  "new": "if state == Lock::Closed {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "lock-asked-only-once",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
+  "old": "Lock::Unknown => lock_state(submit),\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "standard-said-to-start-now",
+  "file": "nonos-bootloader/src/setup/model.rs",
+  "old": "if slot == rec::POLICY && value == 0 && self.machine.raised {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::model"
+ },
+ {
+  "name": "install-held-to-keeping-nothing",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::STORAGE if self.installing =>",
+  "new": "rec::STORAGE if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "serial-stuck-port-waited-for-again",
+  "file": "nonos-bootloader/src/arch/x86_64/cpu/transmit.rs",
+  "old": "if self.stuck.load(Ordering::Relaxed) { 1 } else { TRIES }",
+  "new": "TRIES",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "serial_wait_tests"
+ },
+ {
+  "name": "installer-starts-while-nothing-is-kept",
+  "file": "src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs",
+  "old": "c.keeps_nothing() && ",
+  "new": "false && ",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "erase-passes-while-nothing-is-kept",
+  "file": "src/security/zerostate/keep.rs",
+  "old": "    if crate::boot::handoff::setup().keeps_nothing() {\n",
+  "new": "    if false {\n",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "installer-refused-without-words",
+  "file": "src/syscall/microkernel/spawn_instance.rs",
+  "old": "        return ERRNO_ROFS;\n",
+  "new": "        return ERRNO_ACCES;\n",
+  "crate": "userland/recovery_proofs",
+  "test": "setup_tests"
+ },
+ {
+  "name": "wizard-offers-an-installer-that-cannot-start",
+  "file": "userland/capsule_setup_wizard/src/keep/choice.rs",
+  "old": "        INSTALL if keeps_nothing => None,\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "test": "setup_outcome"
  }
 ]
