@@ -18,9 +18,9 @@
 //! BootOrder under the global vendor, and the record of the loader that it
 //! placed its entry, under the NØNOS vendor GUID. The record is
 //! non-volatile and boot-service only, so nothing after ExitBootServices
-//! reads or writes it. The No DMA protection setting of the boot menu is kept the
-//! same way, for the same reason: no running system can grant it to
-//! itself.
+//! reads or writes it. The DMA consent of an earlier loader was kept the same
+//! way; it is read here once more, to move it into the record of kernel setup
+//! (setup/early.rs).
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -37,8 +37,7 @@ pub const NONOS_VENDOR: VariableVendor =
 /// The record (record.rs): the option number and the path it boots.
 const RECORD: &CStr16 = cstr16!("NonosBootEntry");
 const BOOT_ORDER: &CStr16 = cstr16!("BootOrder");
-/// The No DMA protection setting: one byte, 1 allowed. Anything else, an absent
-/// variable among it, is not allowed.
+/// The DMA consent before kernel setup kept it: one byte, 1 allowed.
 const DMA_CONSENT: &CStr16 = cstr16!("NonosDmaConsent");
 
 /// Boot#### and BootOrder as the specification sets them (UEFI 2.10, 3.3).
@@ -110,16 +109,15 @@ pub fn write_record(rt: &RuntimeServices, record: &[u8]) -> bool {
 /// (NKA-2026-030).
 pub const EMULATION_CONSENT: bool = cfg!(feature = "dev-qemu");
 
-/// Whether the person allowed devices full memory access on a machine with
-/// no IOMMU in service. Only the exact value [1] counts, and only as the loader
-/// kept it.
-pub fn dma_consent(rt: &RuntimeServices) -> bool {
-    EMULATION_CONSENT || kept(rt, DMA_CONSENT).as_deref() == Some(&[1u8][..])
+/// The consent as an earlier loader kept it, None when it left nothing. Only
+/// the exact value [1] allows, and only as the loader kept it.
+pub fn old_consent(rt: &RuntimeServices) -> Option<bool> {
+    let own = Own(rt, DMA_CONSENT);
+    own.get().map(|_| kept::taken(&own).as_deref() == Some(&[1u8][..]))
 }
 
-/// Keep the setting. Non-volatile and boot-service only, as the record is.
-pub fn write_dma_consent(rt: &RuntimeServices, allowed: bool) -> bool {
-    keep(rt, DMA_CONSENT, &[allowed as u8])
+pub fn drop_old_consent(rt: &RuntimeServices) {
+    let _ = Own(rt, DMA_CONSENT).delete();
 }
 
 /// Every Boot#### number that exists under the global vendor.

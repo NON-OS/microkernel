@@ -50,7 +50,7 @@ pub fn measure(st: &mut SystemTable<Boot>, chosen: &Chosen) {
     let mut config = [0u8; DOMAIN.len() + SETUP_LEN + 1];
     config[..DOMAIN.len()].copy_from_slice(DOMAIN);
     config[DOMAIN.len()..DOMAIN.len() + SETUP_LEN].copy_from_slice(&chosen.record());
-    config[DOMAIN.len() + SETUP_LEN] = crate::boot_entry::dma_consent(st.runtime_services()) as u8;
+    config[DOMAIN.len() + SETUP_LEN] = chosen.dma as u8;
     if !extend_pcr_measurement(st, PCR_SETUP, &config) {
         log_warn("setup", "the firmware did not log the measurement of the settings");
     }

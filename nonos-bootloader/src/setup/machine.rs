@@ -46,6 +46,8 @@ pub struct Machine {
     /// The loader was built to refuse anything but a hardened boot.
     pub hardened_build: bool,
     pub entry: Entry,
+    /// A development emulation build, which gives the DMA consent itself.
+    pub emulation: bool,
     /// Secure Boot, its keys and a TPM that measures are all there.
     pub meets_hardened: bool,
     /// The firmware lists an IOMMU.
@@ -92,11 +94,11 @@ impl Machine {
             rec::POLICY if v[rec::POLICY] == 0 && !(self.meets_hardened && self.iommu) => {
                 at(0, b"Hardened needs Secure Boot, a TPM and an IOMMU")
             }
-            DMA if self.iommu => at(0, b"This machine has an IOMMU"),
             DMA if self.hardened_floor() || v[rec::POLICY] == 1 => {
                 at(0, b"Hardened never turns it off")
             }
             DMA if self.entry == Entry::AirGapped => at(0, b"Air-Gapped never turns it off"),
+            DMA if self.emulation => at(1, b"Fixed by this emulation build"),
             /* It starts its Hardened entry and no other by itself. */
             rec::ENTRY if self.hardened_build => at(0, b"Fixed by this build"),
             rec::NETWORK if !self.entry.has_network() => {

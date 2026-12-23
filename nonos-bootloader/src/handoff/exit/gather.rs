@@ -52,12 +52,11 @@ pub fn gather_system_info(
         .as_bytes(),
     );
     let (smep, smap, umip) = detect_cpu_security_features();
-    let dma_consent = crate::boot_entry::dma_consent(st.runtime_services());
-    if dma_consent {
+    if install.dma_consent {
         crate::display::log_panel::log_ok(if crate::boot_entry::EMULATION_CONSENT {
             b"no DMA protection: allowed by this development emulation build"
         } else {
-            b"no DMA protection: allowed in the boot menu"
+            b"no DMA protection: allowed by a person at this machine"
         });
     }
     let acpi_rsdp = get_acpi_rsdp(st);
@@ -75,7 +74,7 @@ pub fn gather_system_info(
             smep,
             smap,
             umip,
-            dma_consent,
+            install.dma_consent,
             crate::entropy::seed_from_firmware(),
         ),
         entry_point: kernel.entry_point as u64,

@@ -44,6 +44,7 @@ pub fn install_source(
         rollback: Module::default(),
         floor_approval: Module::default(),
         setup: Module::default(),
+        dma_consent: false,
         requested: intent == BootIntent::Install,
         profile: 0,
     }

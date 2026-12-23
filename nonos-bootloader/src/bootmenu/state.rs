@@ -27,6 +27,13 @@ pub(super) enum Dirty {
     Timer,
 }
 
+/// What kernel setup makes of the entries.
+#[derive(Clone, Copy, Default)]
+pub struct Held {
+    /// No DMA protection as it holds for this start.
+    pub dma_consent: bool,
+}
+
 pub(super) struct Frame<'a> {
     pub sel: usize,
     pub default: usize,
@@ -35,9 +42,8 @@ pub(super) struct Frame<'a> {
     pub sec: &'a SecurityContext,
     /// The kind of disk this loader was read from, read once before the menu.
     pub boot: BootDevice,
-    /// The No DMA protection setting as the firmware keeps it.
-    pub dma_consent: bool,
-    /// The firmware did not keep the last change to it.
+    pub setup: Held,
+    /// The last change to No DMA protection is not kept for the next start.
     pub unkept: bool,
     /// The detail of the selected entry is open on the serial mirror.
     pub detail: bool,
@@ -49,7 +55,7 @@ impl<'a> Frame<'a> {
         total_s: u32,
         sec: &'a SecurityContext,
         boot: BootDevice,
-        dma_consent: bool,
+        setup: Held,
     ) -> Self {
         Frame {
             sel: default,
@@ -58,7 +64,7 @@ impl<'a> Frame<'a> {
             total_s,
             sec,
             boot,
-            dma_consent,
+            setup,
             unkept: false,
             detail: false,
         }

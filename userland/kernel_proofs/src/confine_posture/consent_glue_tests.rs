@@ -16,9 +16,9 @@
 
 //! The consent to the no-IOMMU posture is that of the person, given at the boot
 //! menu, and nothing a running system does can give it (NKA-2026-030): the
-//! loader keeps it in a firmware variable readable and writable only while
-//! boot services run, sets DMA_CONSENT from that alone, and a development
-//! emulation build (dev-qemu, never sealed for release) is the only one that
+//! loader keeps it in the record of kernel setup, a firmware variable
+//! readable and writable only while boot services run, sets DMA_CONSENT from
+//! the value this boot holds, and a development emulation build (dev-qemu, never sealed for release) is the only one that
 //! gives it without the menu.
 
 const VARS: &str = include_str!("../../../../nonos-bootloader/src/boot_entry/vars.rs");
@@ -26,6 +26,11 @@ const FLAGS: &str = include_str!("../../../../nonos-bootloader/src/handoff/prepa
 const GATHER: &str = include_str!("../../../../nonos-bootloader/src/handoff/exit/gather.rs");
 const KEPT: &str = include_str!("../../../../nonos-bootloader/src/boot_entry/kept.rs");
 const MENU: &str = include_str!("../../../../nonos-bootloader/src/bootmenu/run.rs");
+const STORE: &str = include_str!("../../../../nonos-bootloader/src/setup/store.rs");
+const SAVED: &str = include_str!("../../../../nonos-bootloader/src/setup/saved.rs");
+const EARLY: &str = include_str!("../../../../nonos-bootloader/src/setup/early.rs");
+const PIPELINE: &str = include_str!("../../../../nonos-bootloader/src/entry/pipeline.rs");
+const CHOOSE: &str = include_str!("../../../../nonos-bootloader/src/setup/choose.rs");
 const LOADER: &str = include_str!("../../../../nonos-bootloader/Cargo.toml");
 const CONFIG: &str = include_str!("../../../../tools/nix/config.nix");
 
@@ -36,8 +41,10 @@ fn body<'a>(text: &'a str, start: &str) -> &'a str {
 
 #[test]
 fn the_setting_lives_only_while_boot_services_run() {
-    let write = body(VARS, "pub fn write_dma_consent(");
-    assert!(write.contains("keep(rt, DMA_CONSENT, &[allowed as u8])"));
+    let load = body(STORE, "pub(super) fn load(");
+    assert!(load.contains("Some((raw, KEPT)) => saved::load("), "with other attributes, refused");
+    let save = body(STORE, "pub(super) fn save(");
+    assert!(save.contains("keep(&mut Own(rt, NAME), record)"));
     /* NV | BS, exactly: a running system could grant itself the posture. */
     assert!(KEPT.contains("pub const KEPT: u32 = 0x1 | 0x2;"));
     assert!(VARS.contains("VariableAttributes::from_bits_retain(kept::KEPT)"));
@@ -46,11 +53,13 @@ fn the_setting_lives_only_while_boot_services_run() {
 }
 
 #[test]
-fn only_the_exact_value_one_or_an_emulation_build_consents() {
-    let read = body(VARS, "pub fn dma_consent(");
-    assert!(
-        read.contains("EMULATION_CONSENT || kept(rt, DMA_CONSENT).as_deref() == Some(&[1u8][..])")
-    );
+fn only_a_record_that_holds_or_an_emulation_build_consents() {
+    let dma = &SAVED[SAVED.find("pub fn dma(").expect("the kept consent")..];
+    assert!(dma.contains("matches!(self, Self::Kept { settings, .. } if settings.dma)"));
+    let now = body(EARLY, "pub fn dma_consent(");
+    assert!(now.contains("EMULATION_CONSENT || DMA.load(Ordering::Relaxed)"));
+    let old = body(VARS, "pub fn old_consent(");
+    assert!(old.contains("kept::taken(&own).as_deref() == Some(&[1u8][..])"));
     assert!(VARS.contains("pub const EMULATION_CONSENT: bool = cfg!(feature = \"dev-qemu\");"));
 }
 
@@ -58,18 +67,18 @@ fn only_the_exact_value_one_or_an_emulation_build_consents() {
 fn the_flag_comes_from_the_setting_alone() {
     assert!(body(FLAGS, "pub fn build_handoff_flags(")
         .contains("if dma_consent {\n        f |= flags::DMA_CONSENT;\n    }"));
-    assert!(
-        GATHER.contains("let dma_consent = crate::boot_entry::dma_consent(st.runtime_services());")
-    );
-    assert_eq!(GATHER.matches("dma_consent,").count(), 1);
+    assert_eq!(GATHER.matches("install.dma_consent,").count(), 1);
+    assert!(!GATHER.contains("dma_consent("), "no value of its own");
+    assert!(PIPELINE.contains("install.dma_consent = chosen.dma;"));
+    assert!(CHOOSE.contains("dma: values[DMA] == 1"), "with every lock applied");
 }
 
 #[test]
-fn the_menu_switches_it_and_shows_what_the_firmware_kept() {
+fn the_menu_switches_it_and_says_when_it_was_not_kept() {
     let pick = &MENU[MENU.find("Some(Pick::DeviceMemory) => {").expect("the switch")..];
     let pick = &pick[..pick.find("None => {}").expect("its end")];
-    assert!(pick.contains("write_dma_consent(rt, !f.dma_consent)"));
-    assert!(pick.contains("f.dma_consent = dma_consent(rt);"), "read back, not assumed");
+    assert!(pick.contains("f.unkept = !setup::switch_dma(st, !setup::dma_consent());"));
+    assert!(pick.contains("f.setup.dma_consent = setup::dma_consent();"), "read back");
 }
 
 #[test]

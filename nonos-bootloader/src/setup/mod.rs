@@ -38,5 +38,7 @@ mod store;
 pub mod table;
 
 pub use choose::{choose, Chosen};
-pub use early::{ask, asked, default_action, default_wait_s, early, harden, menu_always};
+pub use early::{
+    ask, asked, default_action, default_wait_s, dma_consent, early, harden, menu_always, switch_dma,
+};
 pub use measure::measure;

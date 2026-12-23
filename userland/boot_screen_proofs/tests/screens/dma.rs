@@ -17,7 +17,7 @@
 //! The No DMA protection line: "off" by default, "on" once the consent is
 //! set, and nothing else on the frame moves with it.
 
-use boot_screen_proofs::bootmenu::{opening, paint, write, Shows};
+use boot_screen_proofs::bootmenu::{opening, paint, write, Held, Shows};
 use boot_screen_proofs::display::term::lines::{shown, take};
 use boot_screen_proofs::screen::{shoot, Shot};
 
@@ -25,8 +25,12 @@ use crate::menu::machine;
 use crate::modes::{MODES, PAD};
 use crate::png::save;
 
+fn held(dma_consent: bool) -> Held {
+    Held { dma_consent }
+}
+
 fn dma(w: u32, h: u32, dma: bool) -> Shot {
-    shoot(w, h, PAD, || paint(&machine(), Shows { dma, ..opening() }))
+    shoot(w, h, PAD, || paint(&machine(), Shows { setup: held(dma), ..opening() }))
 }
 
 #[test]
@@ -59,7 +63,7 @@ fn only_the_thread_that_draws_copies_the_display() {
 #[test]
 fn the_lines_say_the_consent() {
     let line = |dma| {
-        write(&machine(), Shows { dma, ..opening() });
+        write(&machine(), Shows { setup: held(dma), ..opening() });
         take().into_iter().find(|l| l.contains("No DMA protection")).expect("its line")
     };
     let (off, on) = (line(false), line(true));
