@@ -88,5 +88,23 @@
   "file": "tools/nonos_seal/keys.py",
   "old": "        refuse_own()\n",
   "new": "        pass\n"
+ },
+ {
+  "name": "earlier-unsaid",
+  "file": "tools/nonos-own-keys",
+  "old": "    if earlier:",
+  "new": "    if False:"
+ },
+ {
+  "name": "earlier-said-each-time",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    return not there(root) and any(",
+  "new": "    return any("
+ },
+ {
+  "name": "earlier-record-unread",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "EARLIER = (\"target/own-image.json\", ",
+  "new": "EARLIER = ("
  }
 ]
