@@ -17,8 +17,9 @@
 //! A spawn that cannot have its capability table is refused
 //! (process/core/table): a process whose table cannot open is ended before
 //! it starts and the spawn returns an error, and a thread that cannot join
-//! the table is not started. Read from the sources, which build only in the
-//! kernel.
+//! the table is not started; and a delete, move or revoke without room for
+//! the list of threads it wakes is refused before it runs. Read from the
+//! sources, which build only in the kernel.
 
 const CREATE: &str = include_str!("../../../../src/process/core/table/create.rs");
 const THREAD: &str = include_str!("../../../../src/process/core/table/thread_spawn.rs");
@@ -53,4 +54,13 @@ fn opening_and_joining_say_whether_they_did() {
     let h = flat(HELD);
     assert!(h.contains("#[must_use]pubfnopen_process(pid:Pid,key:usize,classes:u64)->bool{"));
     assert!(h.contains("#[must_use]pubfnjoin_thread(group:Pid,key:usize,tid:Pid)->bool{"));
+}
+
+#[test]
+fn a_step_that_empties_slots_takes_its_room_before_it_runs() {
+    let h = flat(HELD);
+    let run = h.find("pubfnrun(caller:Pid,key:usize,call:Call)->Result<(),RunFail>{").expect("run");
+    let room = h[run..].find("ifempties(call)&&!super::core::room::room_woken(h){return(Err(RunFail::NoMemory),Vec::new());}");
+    let step = h[run..].find("run_as(h,caller,key,call)").expect("the step");
+    assert!(room.is_some_and(|r| r < step), "the room comes first");
 }
