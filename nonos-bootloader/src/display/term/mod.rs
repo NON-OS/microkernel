@@ -17,4 +17,5 @@
 //! The boot screens as lines (display/tui/text.rs): to COM1, and to the
 //! text console when there is no display for the pictures.
 
+pub mod lines;
 pub mod serial;

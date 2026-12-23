@@ -72,6 +72,33 @@ pub fn fill_rect(x: u32, y: u32, w: u32, h: u32, color: u32) {
     }
 }
 
+/// Write `px` to row `y` from `x`, as far as the row goes.
+pub fn put_row(x: u32, y: u32, px: &[u32]) {
+    if !is_initialized() {
+        return;
+    }
+    let (w, h, s) = (
+        FB_WIDTH.load(Ordering::Relaxed),
+        FB_HEIGHT.load(Ordering::Relaxed),
+        FB_STRIDE.load(Ordering::Relaxed),
+    );
+    if x >= w || y >= h {
+        return;
+    }
+    let fb = FB_PTR.load(Ordering::Relaxed) as *mut u32;
+    let at = y as usize * s as usize + x as usize;
+    for (i, &c) in px.iter().take((w - x) as usize).enumerate() {
+        // SAFETY: FB_PTR is the GOP frame buffer, set with FB_WIDTH, FB_HEIGHT and
+        // FB_STRIDE when it was initialized (is_initialized); the row is inside the
+        // visible rectangle, checked above, the pixels stop at its width, and the
+        // stride is at least the width (GOP PixelsPerScanLine), so each 32-bit pixel
+        // lies in the buffer.
+        unsafe {
+            fb.add(at + i).write_volatile(convert_color(c));
+        }
+    }
+}
+
 pub fn hline(x: u32, y: u32, w: u32, color: u32) {
     fill_rect(x, y, w, 1, color);
 }
