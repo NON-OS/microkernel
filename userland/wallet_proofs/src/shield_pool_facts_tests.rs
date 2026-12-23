@@ -87,7 +87,8 @@ fn the_amount_is_named_in_the_asset_it_was_asked_in() {
     assert_eq!(asset_of(&[0; 20], &all), Some(0));
     assert_eq!(asset_of(&[0x33; 20], &all), None);
     // The review and the plan read the flow, not the pick on the form.
-    let review = include_str!("../../capsule_wallet_nonos/src/wallet/screen/shield/pool_review.rs");
+    let review =
+        include_str!("../../capsule_wallet_nonos/src/wallet/screen/side/review_private.rs");
     let call = include_str!("../../capsule_wallet_nonos/src/wallet/shield/pool_call.rs");
     assert!(
         review.contains("let asset = flow_asset(state);") && !review.contains("shield_ui.asset")

@@ -73,5 +73,5 @@ pub fn review_public(state: &State, fb: &mut PaintBuffer) {
         let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
         review_box(fb, &room, &amount, signed(state.hold), &all);
     }
-    super::sign_row::sign_row(state, fb, c, state.send.draft.as_ref());
+    super::sign_row::sign_row(state, fb, c, state.send.draft.as_ref(), "Go back");
 }

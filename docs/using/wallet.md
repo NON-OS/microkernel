@@ -62,6 +62,12 @@ The result reads `Sent. Waiting for the network to put it in a block.`, then `Co
 
 The wallet refuses to sign when the node gives no fee, a fee of zero, or a fee above 1000 gwei. A plain transfer to an account is signed at 21,000 gas; a contract call gets the estimate of the node plus 20 percent.
 
+On the Private side, on Ethereum mainnet, `Send` pays a `nox1` address from the depth 26 pool:
+
+1. Type or paste the `nox1` address and the amount, and choose the coin. The form says how much one private payment can move, as the pool was read, what anyone can see (this `0x` account sent a pool transfer and paid its fee, and every private payment from it can be linked to the others), and what stays hidden: who was paid, and how much.
+2. `Prove payment` makes the proof on this computer; the form shows how far it has come, and nothing is signed or sent while it runs.
+3. The review of the call shows the amount, the receiver, the account that sends and pays the fee, the pool contract, the gas limit, the most the fee and the whole call can cost, and how it leaves. It signs only while `Hold to sign and send` is held, as on the Ethereum side. `Cancel` drops the proved call.
+
 ## What the wallet does not do
 
 - No swap: it is hidden in this build because no liquidity pool is wired.

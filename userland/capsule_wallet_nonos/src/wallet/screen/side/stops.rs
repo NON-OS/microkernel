@@ -30,6 +30,12 @@ use crate::wallet::state::State;
 /// The stops from `y`, `w` wide; the y under them.
 pub fn stops(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) -> u32 {
     let mut y = y;
+    let pool = state.view == crate::wallet::state::VIEW_SHIELD;
+    if let Some(why) = state.shield_ui.failure.as_deref().filter(|_| pool) {
+        let end = notice(fb, x, y, w, "Stopped before signing", why);
+        hits::put(Press::Dismiss, Rect::new(x, y, w, end - y));
+        y = end + px(20);
+    }
     if let Some(why) = state.failure {
         let end = notice(fb, x, y, w, "Stopped before signing", why);
         hits::put(Press::Dismiss, Rect::new(x, y, w, end - y));

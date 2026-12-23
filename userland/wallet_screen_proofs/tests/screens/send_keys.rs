@@ -51,3 +51,36 @@ pub fn send_presses() {
     let refused = presses(&crate::send_states::no_fee());
     assert!(refused.contains(&Press::Dismiss), "the refusal can be put away");
 }
+
+/// The Private Send and its review by keyboard: the same order, Prove only
+/// with a receiver and an amount and no proof under way, the hold only
+/// while it may be held.
+pub fn private_presses() {
+    use crate::private_states::{empty, filled, proving, refused, review, stalled};
+    use wallet_screen_proofs::wallet::state::shield_ui::{FIELD_AMOUNT, FIELD_TO};
+    let fields = [
+        Press::Field(FIELD_TO),
+        Press::Field(FIELD_AMOUNT),
+        Press::Asset(0),
+        Press::Asset(1),
+        Press::Asset(2),
+    ];
+    let column = column();
+    assert_eq!(presses(&empty()), [column.as_slice(), &fields].concat(), "nothing to prove");
+    let ready = [fields.as_slice(), &[Press::Footer(0)]].concat();
+    assert_eq!(presses(&filled()), [column.as_slice(), &ready].concat());
+    assert!(!presses(&proving()).contains(&Press::Footer(0)), "one proof at a time");
+    assert!(!presses(&split(filled())).contains(&Press::Footer(0)), "no proof while split");
+    let reviewed = [Press::Footer(0), Press::Footer(1)];
+    assert_eq!(presses(&review()), [column.as_slice(), &reviewed].concat());
+    assert!(!presses(&split(review())).contains(&Press::Footer(0)), "no hold while split");
+    assert!(presses(&stalled()).contains(&Press::Footer(0)), "a held call is reviewed again");
+    assert!(presses(&refused()).contains(&Press::Dismiss), "the shield's refusal is put away");
+    /* The pool's Confirm only starts a hold, and that needs focus held:
+     * with no window manager to say so, it is held back, nothing tried. */
+    let mut s = review();
+    wallet_screen_proofs::wallet::screen::shield::pool_form::footer(&mut s, 0);
+    assert!(s.shield_ui.flow.draft.is_some(), "the call under review is kept");
+    assert!(!s.hold.holding() && s.shield_ui.failure.is_none(), "nothing signed or tried");
+    assert!(core::str::from_utf8(s.status).unwrap_or("").starts_with("held back"));
+}
