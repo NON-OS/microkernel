@@ -56,6 +56,7 @@ mod types {
     pub struct Store {
         pub(super) files: Vec<File>,
         pub(super) links: super::links::Links,
+        pub(super) link_swept: Option<i64>,
     }
 
     impl Store {
@@ -87,13 +88,26 @@ impl Store {
             file("/tmp/d", true),
             file("/tmp/f", false),
         ];
-        Store { files, links: Default::default() }
+        Store { files, links: Default::default(), link_swept: None }
     }
 }
 
 mod time {
     pub fn now_ms() -> u64 {
         1
+    }
+}
+
+// Every maker lives here, so no sweep drops a link. The clock stands at 1,
+// so a store sweeps once and never again: no test here may count on a
+// second sweep.
+mod liveness {
+    pub fn uptime_ms() -> i64 {
+        1
+    }
+
+    pub fn pid_alive(_: u32) -> bool {
+        true
     }
 }
 

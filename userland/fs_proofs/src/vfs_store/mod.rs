@@ -48,6 +48,8 @@ mod journal;
 mod link_moves;
 #[path = "../../../capsule_vfs/src/store/fdtable/links.rs"]
 mod links;
+#[path = "../../../capsule_vfs/src/store/fdtable/liveness.rs"]
+mod liveness;
 #[path = "../../../capsule_vfs/src/store/fdtable/lock.rs"]
 mod lock;
 #[path = "../../../capsule_vfs/src/store/fdtable/lookup.rs"]
@@ -117,6 +119,7 @@ pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use caller_root::CallerRoot;
 pub use lock::{conflicts, Lock};
 pub use open_mode::OpenMode;
+pub use rooted::sweep::REAP_GAP_MS;
 pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};
 pub use usage::FULL_STEP;

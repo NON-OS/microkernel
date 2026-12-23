@@ -23,9 +23,7 @@ use core::sync::atomic::{AtomicI64, Ordering};
 
 use nonos_libc::{mk_pid_alive, mk_uptime_ms};
 
-use crate::store::Store;
-
-const REAP_GAP_MS: i64 = 2_000;
+use crate::store::{Store, REAP_GAP_MS};
 
 static LAST_REAP: AtomicI64 = AtomicI64::new(i64::MIN);
 

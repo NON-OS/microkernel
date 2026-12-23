@@ -21,7 +21,7 @@
 use alloc::string::String;
 
 use super::super::caller_root::CallerRoot;
-use super::super::links::{at_or_below, Link, MAX_LINKS, MAX_TARGET, OWNER_LINKS};
+use super::super::links::{at_or_below, Link, MAX_TARGET};
 use super::super::types::{Store, StoreError, StoreResult};
 use super::fold::parent_of;
 use super::place::may_stand;
@@ -76,10 +76,7 @@ impl Store {
             return Err(StoreError::Exists);
         }
         self.parent_ready(path)?;
-        let held = self.links.values().filter(|l| l.owner == owner).count();
-        if self.links.len() >= MAX_LINKS || held >= OWNER_LINKS {
-            return Err(StoreError::Full);
-        }
+        self.link_room(stamp.as_ref(), owner)?;
         let (target, born, ino) =
             (String::from(target), super::super::time::now_ms(), super::super::ino::next());
         self.links.insert(String::from(path), Link { target, owner, stamp, born, ino });

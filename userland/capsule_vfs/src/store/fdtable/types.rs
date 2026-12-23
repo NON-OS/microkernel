@@ -110,4 +110,6 @@ pub struct Store {
     pub(super) bundles: crate::bundles::Shelf,
     /// The symbolic links, apart from `files` (links.rs).
     pub(super) links: super::links::Links,
+    /// The uptime of the last sweep of a full rooted pool (rooted/sweep.rs).
+    pub(super) link_swept: Option<i64>,
 }

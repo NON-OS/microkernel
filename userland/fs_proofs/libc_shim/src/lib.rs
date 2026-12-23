@@ -32,6 +32,7 @@ pub mod disk;
 pub mod drive;
 mod file_root;
 mod keeping;
+mod liveness;
 mod store;
 mod thread;
 pub mod toolchain;
@@ -42,6 +43,7 @@ pub use debug::{mk_debug, take_debug_lines};
 pub use drive::{mk_cap_check, mk_drive_read, mk_getpid, mk_time_millis};
 pub use file_root::{mk_file_root, set_file_root};
 pub use keeping::{mk_keeping, set_keeping};
+pub use liveness::{end_pid, mk_pid_alive, take_alive_asks};
 pub use store::{mk_store_read, mk_store_write};
 pub use thread::mk_syscall_raw;
 

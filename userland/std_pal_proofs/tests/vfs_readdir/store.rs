@@ -52,14 +52,27 @@ impl Store {
             types::File { name, data, is_dir, mtime, mode, owner }
         };
         let files = vec![file("/tmp", true), file("/tmp/d", true), file("/tmp/f", false)];
-        let (pkg, bundles) = (types::Absent, types::Absent);
-        Store { files, links: Default::default(), pkg, bundles }
+        let (pkg, bundles, link_swept) = (types::Absent, types::Absent, None);
+        Store { files, links: Default::default(), link_swept, pkg, bundles }
     }
 }
 
 mod time {
     pub fn now_ms() -> u64 {
         1
+    }
+}
+
+// Every maker lives here, so no sweep drops a link. The clock stands at 1,
+// so a store sweeps once and never again: no test here may count on a
+// second sweep.
+mod liveness {
+    pub fn uptime_ms() -> i64 {
+        1
+    }
+
+    pub fn pid_alive(_: u32) -> bool {
+        true
     }
 }
 

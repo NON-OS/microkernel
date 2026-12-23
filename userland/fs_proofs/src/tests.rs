@@ -69,10 +69,16 @@ mod open_with_tests;
 mod prefs_tests;
 #[path = "protocol_tests.rs"]
 mod protocol_tests;
+#[path = "../../capsule_vfs/src/server/reap.rs"]
+mod reap;
 #[path = "recents_tests.rs"]
 mod recents_tests;
+#[path = "vfs_rooted_link_budget_tests.rs"]
+mod rooted_link_budget_tests;
 #[path = "vfs_rooted_link_store_tests.rs"]
 mod rooted_link_store_tests;
+#[path = "vfs_rooted_link_sweep_tests.rs"]
+mod rooted_link_sweep_tests;
 #[path = "search_limit_tests.rs"]
 mod search_limit_tests;
 #[path = "search_tests.rs"]
