@@ -71,6 +71,7 @@ pub(crate) mod path_pool;
 mod path_short_tests;
 mod path_through_tests;
 mod refresh_tests;
+mod relay_digest_tests;
 mod sendme_pin_more_tests;
 mod sendme_pin_tests;
 mod sendme_tests;
