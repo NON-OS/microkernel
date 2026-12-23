@@ -18,6 +18,7 @@
 //! release, quiesce, scanout and wipe modules and re-exports `claim`,
 //! `release`, lookups and `quiesce_all`.
 
+mod boot_blocked;
 mod claim;
 mod claimed;
 mod enter;
