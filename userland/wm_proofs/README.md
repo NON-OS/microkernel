@@ -19,6 +19,7 @@ through `#[path]`: geometry, the z stack and `raise`, focus and
 | `reopen_tests` | a window opened again takes the asked size, on screen, and is hit |
 | `full_screen_tests` | the rect of the green button reaches the bottom edge at every scale; restore, minimise, reopen and close end full screen; the zero flag of an old client never covers the band kept for a dock; the notification keeps the envelope |
 | `geometry_tests` (resize) | a resize keeps the origin and takes the room left right of and below it |
+| `subtree_tests` | the popups over a window are its owner's, parents first; `within` holds a window and its popups only, and ends on a cycle; a close takes them topmost first, the window itself only when asked, every one however short the list kept (`window/table/subtree.rs`) |
 
 `window.rs`, `window_table.rs`, `server.rs` and `server_handlers.rs` give
 the included files the module tree they expect. `userland/desktop_proofs`
