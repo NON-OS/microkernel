@@ -59,6 +59,8 @@ mod keyring_roots_tests;
 mod keyring_tx_fields_tests;
 #[path = "keyring_words24_tests.rs"]
 mod keyring_words24_tests;
+#[path = "keyring_words_tag_tests.rs"]
+mod keyring_words_tag_tests;
 #[path = "layout_frame.rs"]
 mod layout_frame;
 #[path = "layout_tests.rs"]

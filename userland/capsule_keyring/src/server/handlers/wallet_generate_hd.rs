@@ -30,8 +30,8 @@ use super::super::hd::keep_seed;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOSPC};
 use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
 
-/// 24 words, 256 bits of randomness; 12-word wallets still open. The LONEWOLF
-/// word tag, when it comes, takes 12 of these bits before `entropy_to_words`.
+/// 24 words carrying the LONEWOLF tag (words_tag.rs); 12-word wallets still
+/// open, and recovery takes every BIP39 length.
 const WORDS: usize = 24;
 
 pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
@@ -51,7 +51,8 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
     let mut words = [0u16; MAX_WORDS];
     let mut key = [0u8; 32];
     let mut ok = false;
-    for attempt in 0..64 {
+    // About 4,096 draws find the tag; this many without one means no randomness.
+    for attempt in 0..1_000_000u32 {
         // 256-bit entropy from the mixed hardware sources; the checksum is
         // computed by the crate, so the phrase always validates on entry.
         let mut entropy = [0u8; 32];
@@ -65,7 +66,7 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
         }
         let derived = entropy_to_words(&entropy, &mut words) == Some(WORDS);
         wipe(&mut entropy);
-        if !derived {
+        if !derived || !super::super::words_tag::tagged(&words[..WORDS]) {
             continue;
         }
         match super::super::hd::account_key_from_words(&words[..WORDS]) {
