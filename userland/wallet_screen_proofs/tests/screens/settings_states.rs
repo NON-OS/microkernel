@@ -19,6 +19,7 @@
 //! switch refused.
 
 use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_SETTINGS};
 
 use crate::side_keys::{column, presses};
@@ -47,9 +48,18 @@ pub fn refused() -> State {
 pub fn settings_presses() {
     let chips = [Press::Network(0), Press::Network(1)];
     let rows: Vec<Press> = (0..6).map(Press::Row).collect();
-    assert_eq!(presses(&settings()), [column().as_slice(), &chips, &rows].concat());
+    assert_eq!(
+        presses(&settings()),
+        [column(Side::Private), chips.to_vec(), rows.clone()].concat()
+    );
     let made = [Press::Row(1), Press::Row(2)];
-    assert_eq!(presses(&no_account()), [column().as_slice(), &chips, &made].concat());
+    assert_eq!(
+        presses(&no_account()),
+        [column(Side::Private), chips.to_vec(), made.to_vec()].concat()
+    );
     let dismiss = [Press::Dismiss];
-    assert_eq!(presses(&refused()), [column().as_slice(), &dismiss, &chips, &rows].concat());
+    assert_eq!(
+        presses(&refused()),
+        [column(Side::Private), dismiss.to_vec(), chips.to_vec(), rows].concat()
+    );
 }

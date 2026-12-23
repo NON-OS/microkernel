@@ -1,0 +1,80 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Notes, and its presses: the pool read with a payment waiting to be
+//! inserted, an insert being proved, and the shield's refusal.
+
+use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::shield::pool_view::PoolView;
+use wallet_screen_proofs::wallet::state::shield_ui::{
+    Waiting, SHIELD_DEPOSIT, SHIELD_HOME, SHIELD_REVIEW, SHIELD_WITHDRAW,
+};
+use wallet_screen_proofs::wallet::state::side::Side;
+use wallet_screen_proofs::wallet::state::{State, VIEW_HOME, VIEW_SHIELD};
+
+use crate::side_keys::{click, column, presses};
+use crate::side_states::{holding, private_home};
+
+/// The pool read to a block: ETH in three notes with a payment of 0.0012
+/// waiting, and NOX in one note, as the shield gave them.
+pub fn notes() -> State {
+    let mut s = private_home();
+    s.view = VIEW_SHIELD;
+    s.shield_ui.screen = SHIELD_HOME;
+    let mut eth = holding([0; 20], 3_000, 1_200);
+    eth.notes = 3;
+    let nox = wallet_screen_proofs::wallet::shield::pool_call::contract(1);
+    let held = vec![eth, holding(nox, 150_000_000, 0)];
+    s.shield_ui.pool = Some(PoolView { read_to: Some(26_628_545), waiting: 2, stake: None, held });
+    s
+}
+
+/// The insert of what waits, proved on this computer.
+pub fn inserting() -> State {
+    let mut s = notes();
+    (s.shield_ui.screen, s.shield_ui.from) = (SHIELD_REVIEW, SHIELD_HOME);
+    s.shield_ui.waiting = Some(Waiting { op: 0, since_ms: 0 });
+    s.shield_ui.job.elapsed_s = 12;
+    s.shield_ui.job.phase = Some(String::from("Proof"));
+    s.shield_ui.job.permille = Some(300);
+    s
+}
+
+/// The shield refused the last step.
+pub fn refused() -> State {
+    let mut s = notes();
+    s.shield_ui.failure = Some("The shield did not open the pool account: no reason".into());
+    s
+}
+
+/// Insert first while something waits, then the forms and a new reading;
+/// none while a proof runs, and Insert not when nothing waits.
+pub fn notes_presses() {
+    let all =
+        [Press::Footer(0), Press::Go(SHIELD_DEPOSIT), Press::Go(SHIELD_WITHDRAW), Press::Footer(1)];
+    assert_eq!(presses(&notes()), [column(Side::Private), all.to_vec()].concat());
+    assert_eq!(presses(&inserting()), column(Side::Private), "nothing while a proof runs");
+    let mut s = notes();
+    s.shield_ui.pool.as_mut().map(|v| v.held.iter_mut().for_each(|h| h.pending = 0));
+    assert!(!presses(&s).contains(&Press::Footer(0)), "nothing waits to be inserted");
+    assert_eq!(presses(&refused())[column(Side::Private).len()], Press::Dismiss);
+    let mut s = notes();
+    click(&mut s, Press::Side(1));
+    assert_eq!((s.side, s.view), (Side::Ethereum, VIEW_HOME), "no notes in public: Home");
+    click(&mut s, Press::Side(0));
+    click(&mut s, Press::Place(3));
+    assert_eq!((s.view, s.shield_ui.screen), (VIEW_SHIELD, SHIELD_HOME), "Notes by the column");
+}

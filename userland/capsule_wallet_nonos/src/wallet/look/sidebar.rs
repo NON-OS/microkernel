@@ -26,7 +26,7 @@ use super::kind::Kind;
 use super::pen::{line, plain, px, text, width};
 use super::shapes::{fill, frame};
 use crate::wallet::screen::hits::{self, Press};
-use crate::wallet::state::side::{Place, Side, PLACES};
+use crate::wallet::state::side::{places, Place, Side};
 
 /// The column's width in logical pixels, as the design sets it.
 pub const WIDTH: u32 = 232;
@@ -52,7 +52,7 @@ pub fn sidebar(
     plain(fb, left, y, Kind::Mark, side.mark());
     y += line(Kind::Mark) + px(22);
     y = switch(fb, left, y, edge.saturating_sub(left + px(24)), side) + px(36);
-    for (i, place) in PLACES.iter().enumerate() {
+    for (i, place) in places(side).iter().enumerate() {
         let name = place.name();
         let row = Rect::new(0, y, edge, line(Kind::Nav));
         if lit_now == Some(*place) {

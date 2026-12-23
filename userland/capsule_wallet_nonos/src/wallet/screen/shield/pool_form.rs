@@ -56,7 +56,7 @@ fn form(screen: u8) -> Option<(&'static str, &'static str, &'static str)> {
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     let Some((title, lead, press)) = form(state.shield_ui.screen) else {
-        return super::pool_home::pool_home(state, fb);
+        return crate::wallet::screen::side::notes::notes(state, fb);
     };
     /* A call under review, and the private payment's form, are on the
      * new frame; the deposit, withdrawal and insert forms are not yet. */
@@ -65,6 +65,9 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     }
     if state.shield_ui.screen == SHIELD_SEND {
         return crate::wallet::screen::side::send_private::send_private(state, fb);
+    }
+    if state.shield_ui.screen == SHIELD_REVIEW {
+        return crate::wallet::screen::side::notes::notes(state, fb);
     }
     hits::clear();
     let status = super::status::parts(state);

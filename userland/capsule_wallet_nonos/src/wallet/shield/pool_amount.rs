@@ -20,8 +20,6 @@
 use alloc::format;
 use alloc::string::String;
 
-use super::pool_view::Holding;
-
 pub const UNREAD: &str = "\u{2013}";
 
 /// `units` of `unit` base units each, for an asset of `decimals`, to at
@@ -37,16 +35,4 @@ pub fn shown(units: u64, unit: u128, decimals: u32, places: u32) -> Option<Strin
     } else {
         format!("{whole}.{part:0width$}", width = places as usize)
     })
-}
-
-/// The balance line of one asset: what can be spent, and what is still
-/// waiting to be inserted beside it. A dash until the unit is known.
-pub fn line(h: &Holding, decimals: u32, places: u32) -> String {
-    let Some(unit) = h.unit else { return String::from(UNREAD) };
-    let amount = |units| shown(units, unit, decimals, places);
-    match (amount(h.spendable), amount(h.pending)) {
-        (Some(have), Some(wait)) if h.pending > 0 => format!("{have} (+{wait} pending)"),
-        (Some(have), Some(_)) => have,
-        _ => String::from(UNREAD),
-    }
 }

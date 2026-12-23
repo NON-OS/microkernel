@@ -21,6 +21,8 @@
 mod deflate;
 mod golden;
 mod hold_rules;
+mod input;
+mod notes_states;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod private_states;

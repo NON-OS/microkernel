@@ -53,7 +53,6 @@ mod pool_fields;
 pub mod pool_form;
 mod pool_home;
 pub mod pool_review;
-mod pool_rows;
 pub mod proving;
 mod proving_buttons;
 mod proving_earlier;

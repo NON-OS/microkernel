@@ -18,6 +18,7 @@
 //! in Tab order, and none that signs or reviews while it is stopped.
 
 use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::state::side::Side;
 
 use crate::side_keys::{column, presses};
 use crate::side_states::{self, split};
@@ -26,7 +27,7 @@ use crate::side_states::{self, split};
 /// to right, then the buttons; the sign button only while it may be held.
 pub fn send_presses() {
     use wallet_screen_proofs::wallet::state::{SEND_FIELD_AMOUNT, SEND_FIELD_TO};
-    let column = column();
+    let column = column(Side::Ethereum);
     let form = [
         Press::Field(SEND_FIELD_TO),
         Press::Field(SEND_FIELD_AMOUNT),
@@ -65,7 +66,7 @@ pub fn private_presses() {
         Press::Asset(1),
         Press::Asset(2),
     ];
-    let column = column();
+    let column = column(Side::Private);
     assert_eq!(presses(&empty()), [column.as_slice(), &fields].concat(), "nothing to prove");
     let ready = [fields.as_slice(), &[Press::Footer(0)]].concat();
     assert_eq!(presses(&filled()), [column.as_slice(), &ready].concat());

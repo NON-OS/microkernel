@@ -20,7 +20,7 @@ use nonos_app_skeleton::EventOutcome;
 
 use super::etna_click::go;
 use crate::wallet::screen::hits::Press;
-use crate::wallet::state::side::{lit, Place, Side, PLACES};
+use crate::wallet::state::side::{lit, places, Place, Side};
 use crate::wallet::state::{State, VIEW_HOME, VIEW_SHIELD};
 
 /// The column's answer to `press`, or None when it is not the column's.
@@ -28,8 +28,10 @@ pub(super) fn column(state: &mut State, press: Press) -> Option<EventOutcome> {
     match press {
         Press::Side(i) => {
             let side = Side::from_index(i);
-            let place = lit(state.view, state.shield_ui.screen).unwrap_or(Place::Home);
+            let ui = &state.shield_ui;
+            let place = lit(state.view, ui.screen, ui.from).filter(|p| places(side).contains(p));
             state.side = side;
+            let place = place.unwrap_or(Place::Home);
             Some(enter(state, place))
         }
         /* From the Private home: its Send is the pool's, and a deposit
@@ -42,7 +44,7 @@ pub(super) fn column(state: &mut State, press: Press) -> Option<EventOutcome> {
             Some(crate::wallet::screen::shield::click::click(state, Press::Go(screen)))
         }
         Press::Place(i) => {
-            let place = *PLACES.get(usize::from(i))?;
+            let place = *places(state.side).get(usize::from(i))?;
             Some(enter(state, place))
         }
         _ => None,
