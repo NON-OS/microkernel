@@ -63,6 +63,17 @@ class GoStd(unittest.TestCase):
             "bytes": "fail",
         })
 
+    def test_a_batch_summary_and_its_replay_read_as_summaries(self):
+        line = "[serial] [go-std] SUMMARY total 20 pass 19 fail 0 crash 1 timeout 0 skip 0 (batch 3)\n"
+        self.assertEqual(parse.report(NONOS + line)[1].total, 20)
+        replay = "[serial] [go-std] SUMMARY already complete in this boot (batch 3)\n"
+        self.assertEqual(parse.report(NONOS + line + replay)[1].total, 20)
+
+    def test_the_tail_of_a_failed_test_reads_as_no_verdict(self):
+        tail = "[serial] [go-std]   | FAIL x (exit 1)\n[serial]   | --- FAIL: TestGrow (0.00s)\n"
+        self.assertEqual(parse.verdicts(NONOS + tail)[0]["bytes"], "fail")
+        self.assertNotIn("x", parse.verdicts(NONOS + tail)[0])
+
     def test_the_linux_summary_holds_and_the_report_names_the_suite(self):
         with tempfile.TemporaryDirectory() as d:
             lin, non = Path(d) / "linux", Path(d) / "nonos"
