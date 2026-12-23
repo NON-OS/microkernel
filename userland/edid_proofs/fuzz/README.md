@@ -37,4 +37,6 @@ header is written and each checksum sealed, so mutations reach the readers behin
 
 ## Limits
 
-- Not run for this page (2026-12-14); a target checks only what its assertions name.
+- Run for 300 s on 2026-12-23, about 6.9 million inputs, no failure. With an extension block
+  handed out without its checksum tested as a planted fault, it failed within 3 s; a target checks
+  only what its assertions name.

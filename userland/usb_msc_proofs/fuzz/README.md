@@ -39,7 +39,9 @@ No seed script and no committed corpus: libFuzzer starts empty and grows `corpus
 
 ## Limits
 
-- `usb_msc` not run for this page (2026-12-14); a target checks only what its assertions name.
+- `usb_msc` run for 300 s on 2026-12-23, about 38 million inputs, no failure. With the bytes a
+  passed CSW moved rounded down to even as a planted fault, it failed within 3 s; a target checks
+  only what its assertions name.
 - `usb_msc_wire` run for 300 s on 2026-12-23, about 76 million inputs, no failure. With a payload
   length shorter than the bytes after the header let through as a planted fault, it failed within
   3 s.

@@ -37,4 +37,6 @@ modules of `xhci_event_ring`.
 
 ## Limits
 
-- Not run for this page (2026-12-14); a target checks only what its assertions name.
+- Run for 300 s on 2026-12-23, about 1.8 million rounds, no failure. With the consumer cycle kept
+  when the event ring wraps as a planted fault, it failed within 12 s; a target checks only what
+  its assertions name.
