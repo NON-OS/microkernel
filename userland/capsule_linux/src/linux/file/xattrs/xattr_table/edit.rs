@@ -49,10 +49,15 @@ pub fn forget(path: &[u8]) {
     ATTRS.0.borrow_mut().retain(|(p, _, _)| p != path);
 }
 
+/* The name moved, and everything below it with it, as modes.rs moves them. */
 pub fn renamed(from: &[u8], to: &[u8]) {
     let mut all = ATTRS.0.borrow_mut();
     all.retain(|(p, _, _)| p != to);
-    for (p, _, _) in all.iter_mut().filter(|(p, _, _)| p == from) {
-        *p = to.to_vec();
+    for (p, _, _) in all.iter_mut() {
+        if p.starts_with(from) && matches!(p.get(from.len()), None | Some(b'/')) {
+            let mut moved = to.to_vec();
+            moved.extend_from_slice(&p[from.len()..]);
+            *p = moved;
+        }
     }
 }

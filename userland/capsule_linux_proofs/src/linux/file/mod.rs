@@ -52,7 +52,12 @@ pub mod flags;
 pub mod xattr_table;
 #[cfg(test)]
 mod xattr_table_tests;
+/* The times utimensat set, kept per path. */
+#[path = "../../../../capsule_linux/src/linux/file/held/times.rs"]
+pub mod held_times;
 pub mod link;
+#[cfg(test)]
+mod times_rename_tests;
 /* /proc as it is made from the view of the family (file/made). */
 pub mod made;
 /* What /proc reads from behind a syscall: use of the machine, offsets. */
