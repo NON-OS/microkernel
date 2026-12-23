@@ -88,3 +88,6 @@ fn the_wrap_width_is_bounded_whatever_the_pane() {
     assert_eq!(wrap_cols(1 << 20, GLYPH_ADVANCE), 400);
     assert_eq!(wrap_cols(1024, 0), 400, "a zero advance does not divide by zero");
 }
+
+#[path = "doc_hit_tests.rs"]
+mod doc_hit;
