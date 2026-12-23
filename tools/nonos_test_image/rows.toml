@@ -250,3 +250,12 @@ pass = ["line:[SETTINGS] Wi-Fi: No Wi-Fi hardware found", "none:USB Wi-Fi"]
 id = "battery-none"
 steps = "userland/capsule_acpi/test/battery-none.steps"
 pass = ["line:[LOG] [ACPI] power battery=no"]
+
+# Extended attributes in the Linux personality: setxattr refuses both
+# flags at once, and a renamed directory keeps the attributes under it.
+# Its exit codes are on serial; what python3 prints is on xattr-both-flags.png
+# and xattr-rename.png only, each the console prompt again with no Traceback.
+[[row]]
+id = "linux-xattr"
+steps = "userland/capsule_linux/test/xattr.steps"
+pass = ["regex:\\[LINUX\\] process [0-9]+ exited, status 41\\n", "regex:\\[LINUX\\] process [0-9]+ exited, status 42\\n"]
