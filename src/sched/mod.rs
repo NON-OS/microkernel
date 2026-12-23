@@ -34,7 +34,7 @@ pub use api::{current_cpu_id, current_scheduler};
 pub use cpu_stats::CpuStats;
 pub use deadline::{
     get_stats as get_deadline_stats, init as deadline_init, run_deadline_tasks, spawn_deadline,
-    task_count as deadline_task_count, AdmissionError, DeadlineStatsSnapshot,
+    AdmissionError, DeadlineStatsSnapshot,
 };
 pub use realtime::{has_realtime_tasks, init as realtime_init, run_realtime_tasks, spawn_realtime};
 pub use runqueue::RunQueue;

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Deadline queue operations: `pick_next` pops the earliest deadline,
-//! counting misses and requeuing throttled tasks; enqueue, removal,
-//! runnable check and task count.
+//! counting misses and requeuing throttled tasks; enqueue, removal and
+//! runnable check.
 
 extern crate alloc;
 use super::super::task::{DeadlineFlags, Task};
@@ -73,8 +73,4 @@ pub fn remove_task(task_id: u64) {
     if removed_bw > 0 {
         s.active_count = s.active_count.saturating_sub(1);
     }
-}
-
-pub fn task_count() -> u64 {
-    get_scheduler().lock().active_count
 }
