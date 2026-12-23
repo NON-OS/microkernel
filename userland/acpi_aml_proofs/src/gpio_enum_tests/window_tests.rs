@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The window parse, against coreboot gpio.asl, Broxton and AMD templates:
 //! a zero base or length drops the template, the first interrupt is kept,
-//! and windows outside a Buffer are found by the byte scan.
+//! windows outside a Buffer are found by the byte scan, and any bytes keep
+//! only whole windows inside the record.
 
 use alloc::vec::Vec;
 
@@ -76,4 +77,23 @@ fn windows_outside_a_buffer_are_found_by_the_scan() {
     let mut ctl = GpioController::new(*b"AMDI0030");
     parse_gpio_crs(&memory32_fixed(0xFED8_1500, 0x400), &mut ctl);
     assert_eq!((ctl.window_count, ctl.windows[0]), (1, (0xFED8_1500, 0x400)));
+}
+
+#[test]
+fn any_bytes_keep_only_whole_windows_inside_the_record() {
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    for len in 0..2000usize {
+        let raw: Vec<u8> = (0..len % 96)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                [0x86, 0x89, 0x11, 0x79, x as u8][(x >> 40) as usize % 5]
+            })
+            .collect();
+        let mut ctl = GpioController::new(*b"INT34C5\0");
+        parse_gpio_crs(&raw, &mut ctl);
+        assert!(ctl.window_count <= ctl.windows.len());
+        assert!(ctl.windows[..ctl.window_count].iter().all(|&(b, l)| b != 0 && l != 0));
+    }
 }

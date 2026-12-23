@@ -1,4 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel's AML readers, mounted by path: the namespace scan, `_CRS`
+//! descriptors, sleep packages, power devices, thermal zones, and the I2C
+//! and GPIO controller parts that read only bytes.
+
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/crs/mod.rs"]
 pub mod crs;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/power_devices.rs"]
@@ -15,6 +19,6 @@ pub mod thermal_zones;
 pub mod types;
 
 pub mod controller;
-// Its parsers are pub(super), reached only by the proofs nested inside it.
-#[cfg(test)]
+// Its parsers are pub(super): the proofs nested inside it reach them all,
+// and the fuzz target the two it lends.
 pub mod gpio_enumerate;
