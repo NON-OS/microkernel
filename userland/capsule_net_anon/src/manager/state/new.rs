@@ -67,7 +67,6 @@ impl Manager {
     }
 
     /// Whether the relay set may still be used to build a circuit.
-    ///
     pub fn usable_at(&self, now: u64) -> bool {
         let ready = self.bootstrap == Bootstrap::Ready;
         usable(ready, self.refreshing, self.relays.len(), now, self.valid_until)

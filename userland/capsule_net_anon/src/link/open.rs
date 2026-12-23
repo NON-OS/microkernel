@@ -19,9 +19,9 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
+use nonos_libc::random_fill;
 use nonos_tls::stream::connect_unauthenticated;
 use nonos_tls::SessionError;
-use nonos_libc::random_fill;
 
 use crate::cell::parse_versions;
 use crate::path::Relay;
@@ -37,7 +37,6 @@ use super::versions::{negotiate, offer};
 use super::versions_read::read_until_versions;
 
 /// Dial `relay`, prove it is the relay the consensus named, and hand back a link.
-///
 pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
     let mut socket =
         Socket::open(tcp_port, relay.address, relay.or_port).ok_or(LinkError::Connect)?;
@@ -74,7 +73,8 @@ pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
             let _ = tls_fault(SessionError::PeerAlert(description));
             trace::say(b"link relay refused tls 1.3, trying tls 1.2");
             drop(socket);
-            socket = Socket::open(tcp_port, relay.address, relay.or_port).ok_or(LinkError::Connect)?;
+            socket =
+                Socket::open(tcp_port, relay.address, relay.or_port).ok_or(LinkError::Connect)?;
             let s = super::tls12::connect(&mut socket, sni).map_err(|why| {
                 trace::say(why.said());
                 if let super::tls12::Tls12Error::PeerAlert(d) = why {

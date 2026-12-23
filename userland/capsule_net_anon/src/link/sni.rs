@@ -17,7 +17,6 @@
 //! The server name sent in the ClientHello.
 
 /// Write `address` as dotted quad into `scratch` and return it as a str.
-///
 pub fn write(scratch: &mut [u8; 15], address: [u8; 4]) -> &[u8] {
     let mut at = 0usize;
     for (index, octet) in address.iter().enumerate() {

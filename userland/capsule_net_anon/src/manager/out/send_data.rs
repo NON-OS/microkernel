@@ -24,7 +24,6 @@ use super::send_relay::{send_relay, SendError};
 use super::window::{room, spend};
 
 /// Send `data` on stream `id` and report how many bytes went.
-///
 pub fn send_data(state: &mut Manager, id: u16, data: &[u8]) -> Result<usize, SendError> {
     let stream = state.streams.iter().find(|s| s.id == id).ok_or(SendError::NoStream)?;
     if let StreamStage::Ended(reason) = stream.stage {

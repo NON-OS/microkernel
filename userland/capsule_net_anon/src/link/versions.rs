@@ -34,7 +34,6 @@ pub fn offer() -> Vec<u8> {
 }
 
 /// The highest version both ends offer, or `None` if there is no overlap.
-///
 pub fn negotiate(body: &[u8]) -> Option<u16> {
     let mut best = None;
     for pair in body.chunks_exact(2) {
