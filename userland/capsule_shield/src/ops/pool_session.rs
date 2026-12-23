@@ -25,7 +25,8 @@ use shield_pool_wallet::Session;
 use shield_wire::Values;
 
 static SESSION: Mutex<Option<Session>> = Mutex::new(None);
-static SEEN: Mutex<Option<String>> = Mutex::new(None);
+/// The state, and what reached the account.
+static SEEN: Mutex<Option<(String, String)>> = Mutex::new(None);
 /// A lock asked while a job held the session.
 static LOCKED: AtomicBool = AtomicBool::new(false);
 /// One test at a time opens the one session.
@@ -68,13 +69,21 @@ fn forget() {
 /// Keeps what `session` holds now, for the state to answer.
 pub(super) fn remember(session: &Session, read: bool) -> Result<Values, String> {
     let v = super::pool_state::values(session, read)?;
-    *SEEN.lock().map_err(|_| String::from(BUSY))? = Some(String::from(v.text()));
+    let got = if read { super::pool_received::values(session) } else { Values::new() };
+    let got = String::from(got.text());
+    *SEEN.lock().map_err(|_| String::from(BUSY))? = Some((String::from(v.text()), got));
     Ok(v)
 }
 
 /// What was last kept, or none when no account is open.
 pub(super) fn seen() -> Result<Option<String>, String> {
-    Ok(SEEN.lock().map_err(|_| String::from(BUSY))?.clone())
+    Ok(SEEN.lock().map_err(|_| String::from(BUSY))?.as_ref().map(|s| s.0.clone()))
+}
+
+/// What reached the open account, as of the last read, or none when no
+/// account is open.
+pub(super) fn received() -> Result<Option<String>, String> {
+    Ok(SEEN.lock().map_err(|_| String::from(BUSY))?.as_ref().map(|s| s.1.clone()))
 }
 
 /// Drops the keys, the view and the calls. A job that holds the session

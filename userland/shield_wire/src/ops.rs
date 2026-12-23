@@ -115,3 +115,11 @@ pub const OP_POOL_SPEND: u16 = 24;
 /// with `data` (0x hex, at most 6,000 bytes) and `left`, the bytes after
 /// this piece. The calls are forgotten at LOCK and at the next open.
 pub const OP_POOL_CALL: u16 = 25;
+/// What reached the open account of the depth 26 pool, as of the last sync:
+/// `open` (0 or 1), then `read_to` (absent before the first), `older` (how
+/// many before those listed are no longer kept) and one `got` value a note,
+/// oldest first, at most 64: `0x asset|units|unit|block|way|leaf`, `way`
+/// being `public` (paid to the pool in public) or `private`. Notes of this
+/// account alone, without its change; no memo and no key. Read only,
+/// answered at once.
+pub const OP_POOL_RECEIVED: u16 = 26;
