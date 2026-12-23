@@ -1,0 +1,74 @@
+[
+ {
+  "name": "net-tcp-connect-body-any-ip",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/body.rs",
+  "old": "if ip == [0, 0, 0, 0] || port == 0 {",
+  "new": "if port == 0 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-body-any-port",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/body.rs",
+  "old": "if ip == [0, 0, 0, 0] || port == 0 {",
+  "new": "if ip == [0, 0, 0, 0] {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-open-fixed-port",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/open.rs",
+  "old": "let local = Endpoint4 { ip: local_ip(), port: next_ephemeral() };",
+  "new": "let local = Endpoint4 { ip: local_ip(), port: 49152 };",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-open-iss-zero",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/open.rs",
+  "old": "    tcb.send.iss = iss;\n    tcb.send.nxt = iss;",
+  "new": "    tcb.send.iss = 0;\n    tcb.send.nxt = 0;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-open-iss-unrecorded",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/open.rs",
+  "old": "    tcb.send.iss = iss;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-open-nxt-past-syn",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/open.rs",
+  "old": "    tcb.send.nxt = iss.wrapping_add(1);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-open-window",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/open.rs",
+  "old": "    tcb.recv.wnd = crate::tcp::syn_profile::syn_window(crate::tcp::syn_profile::NORMALISED);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-reply-entry-kept",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/reply.rs",
+  "old": "        crate::state::TABLE.lock().remove_by_handle(handle);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-connect-reply-handle-unsent",
+  "file": "userland/capsule_net_tcp/src/server/handlers/connect/reply.rs",
+  "old": "    tx[20..24].copy_from_slice(&handle.to_le_bytes());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
