@@ -16,9 +16,9 @@
 
 // NONOS std fs: files over the kernel VFS service (vfs_pool) via IPC.
 // Wires open/read/write/close, seek/tell, stat, truncate, rename, unlink,
-// mkdir/rmdir, and readdir to the VFS protocol. Symlinks, hard links,
-// per-file times, and locks are unsupported (the VFS does not model
-// them); those paths return an error or no-op.
+// mkdir/rmdir, readdir, times, locks and symbolic links to the VFS
+// protocol. Hard links are unsupported, as the store keeps none, so that
+// call answers an error rather than a copy that would drift apart.
 //
 // The wire protocol lives in `transport`; the std-facing types and
 // functions are split by concern into `file`, `attr`, `dir`,
@@ -35,11 +35,11 @@ mod transport;
 pub use crate::sys::fs::common::Dir;
 
 pub use attr::{FileAttr, FilePermissions, FileType};
-pub use dir::{DirBuilder, DirEntry, ReadDir, readdir};
+pub use dir::{readdir, DirBuilder, DirEntry, ReadDir};
 pub use file::File;
 pub use open_options::OpenOptions;
-pub use times::FileTimes;
 pub use ops::{
     canonicalize, copy, exists, link, lstat, readlink, remove_dir_all, rename, rmdir, set_perm,
     set_times, set_times_nofollow, stat, symlink, unlink,
 };
+pub use times::FileTimes;

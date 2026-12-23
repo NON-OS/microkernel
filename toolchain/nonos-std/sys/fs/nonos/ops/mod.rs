@@ -17,7 +17,7 @@
 // The by-path filesystem operations std exposes as free functions, one to a
 // file: stat and its relatives, unlink/rmdir/rename, the recursive
 // remove_dir_all the store has no native form of, canonicalize, copy, the
-// unsupported link operations, and the no-op metadata setters.
+// link operations, and the metadata setters.
 
 mod canonicalize;
 mod copy;
