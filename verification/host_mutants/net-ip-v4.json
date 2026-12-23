@@ -1,0 +1,242 @@
+[
+ {
+  "name": "net-ip-v4-prefix-cap",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "let bits = if prefix > 32 { 32 } else { prefix };",
+  "new": "let bits = prefix;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-prefix-zero",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "let mask = if bits == 0 { 0 } else {",
+  "new": "let mask = if bits == 0 { !0 } else {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-prefix-shift",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "(!0u32).wrapping_shl(32 - bits as u32)",
+  "new": "(!0u32).wrapping_shl(31 - bits as u32)",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-src-zero",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "src[0] != 0 && src[0] != 127",
+  "new": "src[0] != 127",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-src-loop",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "src[0] != 0 && src[0] != 127 &&",
+  "new": "src[0] != 0 &&",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-src-multicast",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": "src[0] < 224",
+  "new": "src[0] <= 224",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-src-self",
+  "file": "userland/capsule_net_ip/src/ipv4/addr.rs",
+  "old": " && src != local\n",
+  "new": "\n",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-too-large",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "if total_len > u16::MAX as usize {",
+  "new": "if total_len > u16::MAX as usize + 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-ihl",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "out[0] = (VERSION_4 << 4) | 5;",
+  "new": "out[0] = (VERSION_4 << 4) | 6;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-tos",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "    out[1] = 0;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-id-order",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "    out[4] = id[0];\n    out[5] = id[1];",
+  "new": "    out[4] = id[1];\n    out[5] = id[0];",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-no-df",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "out[6] = 0x40;",
+  "new": "out[6] = 0;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-ttl-default",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "out[8] = if req.ttl == 0 { DEFAULT_TTL } else { req.ttl };",
+  "new": "out[8] = req.ttl;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-ttl-forced",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "out[8] = if req.ttl == 0 { DEFAULT_TTL } else { req.ttl };",
+  "new": "out[8] = DEFAULT_TTL;",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-build-unsealed",
+  "file": "userland/capsule_net_ip/src/ipv4/build.rs",
+  "old": "    seal_at(&mut out[..HDR_LEN_MIN], CHECKSUM_OFFSET);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-fold-odd",
+  "file": "userland/capsule_net_ip/src/ipv4/checksum.rs",
+  "old": "sum += u32::from(bytes[i]) << 8;",
+  "new": "sum += u32::from(bytes[i]);",
+  "test": "",
+  "crate": "userland/ip_proofs"
+ },
+ {
+  "name": "net-ip-v4-fold-no-carry",
+  "file": "userland/capsule_net_ip/src/ipv4/checksum.rs",
+  "old": "    while sum >> 16 != 0 {",
+  "new": "    while false {",
+  "test": "",
+  "crate": "userland/ip_proofs"
+ },
+ {
+  "name": "net-ip-v4-seal-stale",
+  "file": "userland/capsule_net_ip/src/ipv4/checksum.rs",
+  "old": "    header[checksum_offset] = 0;\n    header[checksum_offset + 1] = 0;\n    let s",
+  "new": "    let s",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-short",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if bytes.len() < HDR_LEN_MIN {",
+  "new": "if bytes.len() < HDR_LEN_MIN - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-version",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "    if v != VERSION_4 {\n",
+  "new": "    if v == 0 {\n",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-ihl-min",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if (ihl_words as usize) < 5 {",
+  "new": "if (ihl_words as usize) < 4 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-ihl-room",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "    if bytes.len() < header_len {\n        return Err(ParseError::BadIhl);",
+  "new": "    if bytes.len() < header_len - 4 {\n        return Err(ParseError::BadIhl);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-total-under",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if (total_length as usize) < header_len || (total_length as usize) > bytes.len() {",
+  "new": "if (total_length as usize) > bytes.len() {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-no-sum",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if checksum::fold(&bytes[..header_len]) != 0 {",
+  "new": "if false {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-sum-no-options",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if checksum::fold(&bytes[..header_len]) != 0 {",
+  "new": "if checksum::fold(&bytes[..HDR_LEN_MIN]) != 0 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-df-refused",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if flags_frag & 0x3FFF != 0 {",
+  "new": "if flags_frag & 0x7FFF != 0 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-mf-ok",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if flags_frag & 0x3FFF != 0 {",
+  "new": "if flags_frag & 0x1FFF != 0 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-offset-ok",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "if flags_frag & 0x3FFF != 0 {",
+  "new": "if flags_frag & 0x2000 != 0 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-options-kept",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "&bytes[header_len..total_length as usize]",
+  "new": "&bytes[HDR_LEN_MIN..total_length as usize]",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ip-v4-parse-to-end",
+  "file": "userland/capsule_net_ip/src/ipv4/parse.rs",
+  "old": "&bytes[header_len..total_length as usize]",
+  "new": "&bytes[header_len..]",
+  "test": "",
+  "crate": "userland/net_proofs"
+ }
+]
