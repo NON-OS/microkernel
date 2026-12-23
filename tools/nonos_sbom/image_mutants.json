@@ -1,0 +1,260 @@
+[
+ {
+  "name": "format-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "m.get(\"format\") != FORMAT",
+  "new": "False"
+ },
+ {
+  "name": "parent-path-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"..\" in rel.split(\"/\")",
+  "new": "False"
+ },
+ {
+  "name": "absolute-path-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "rel.startswith(\"/\") or ",
+  "new": ""
+ },
+ {
+  "name": "digest-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not isinstance(digest, str) or not HEX.match(digest)",
+  "new": "False"
+ },
+ {
+  "name": "tree-bill-optional",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if TREE_BOM not in arts:",
+  "new": "    if False:"
+ },
+ {
+  "name": "name-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not NAME.match(cfg[k])",
+  "new": "False"
+ },
+ {
+  "name": "commit-optional",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not isinstance(cfg.get(\"commit\"), str) or not cfg[\"commit\"]",
+  "new": "False"
+ },
+ {
+  "name": "features-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not all(isinstance(f, str) for f in cfg.get(\"enabled\", []))",
+  "new": "False"
+ },
+ {
+  "name": "any-spec-version",
+  "file": "tools/nonos_sbom/image.py",
+  "old": " or b.get(\"specVersion\") != \"1.5\"",
+  "new": ""
+ },
+ {
+  "name": "empty-components",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not comps or not all",
+  "new": "not all"
+ },
+ {
+  "name": "version-optional",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "or not isinstance(meta[\"component\"].get(\"version\"), str)",
+  "new": "or False"
+ },
+ {
+  "name": "extra-file-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if extra:",
+  "new": "    if False:"
+ },
+ {
+  "name": "missing-file-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        if not os.path.isfile(path):",
+  "new": "        if False:"
+ },
+ {
+  "name": "changed-file-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        if sha256(path) != arts[rel]:",
+  "new": "        if False:"
+ },
+ {
+  "name": "no-image-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if not images:",
+  "new": "    if False:"
+ },
+ {
+  "name": "twice-kept",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "len(set(names)) != len(names)",
+  "new": "False"
+ },
+ {
+  "name": "image-name-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "not NAME.match(n) or not HEX.match(d)",
+  "new": "False"
+ },
+ {
+  "name": "subject-wrong-digest",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"content\": digest}],",
+  "new": "\"content\": manifest[\"artifacts\"][TREE_BOM]}],"
+ },
+ {
+  "name": "always-release",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"true\" if cfg.get(\"release\") else \"false\"",
+  "new": "\"true\""
+ },
+ {
+  "name": "features-dropped",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "for f in sorted(set(cfg.get(\"enabled\", [])))]",
+  "new": "for f in []]"
+ },
+ {
+  "name": "files-dropped",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"components\": media + files + firmware(pin, manifest) + tree_bom[\"components\"]",
+  "new": "\"components\": media + firmware(pin, manifest) + tree_bom[\"components\"]"
+ },
+ {
+  "name": "inputs-dropped",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"components\": media + files + firmware(pin, manifest) + tree_bom[\"components\"]",
+  "new": "\"components\": media + files + firmware(pin, manifest)"
+ },
+ {
+  "name": "media-not-depended",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"dependsOn\": [c[\"bom-ref\"] for c in media + files]",
+  "new": "\"dependsOn\": [c[\"bom-ref\"] for c in files]"
+ },
+ {
+  "name": "tree-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    check_tree(artifacts, manifest)\n",
+  "new": ""
+ },
+ {
+  "name": "media-wrong-digest",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"content\": d}]} for n, d in others]",
+  "new": "\"content\": digest}]} for n, d in others]"
+ },
+ {
+  "name": "fault-exits-zero",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        return 1\n    write",
+  "new": "        return 0\n    write"
+ },
+ {
+  "name": "firmware-dropped",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"components\": media + files + firmware(pin, manifest) + tree_bom[\"components\"]",
+  "new": "\"components\": media + files + tree_bom[\"components\"]"
+ },
+ {
+  "name": "firmware-bytes-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        if arts.get(held) != f[\"sha256\"]:",
+  "new": "        if False:"
+ },
+ {
+  "name": "firmware-pin-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "            or not isinstance(pin.get(\"files\"), list) or not pin[\"files\"]:\n        raise ImageBomError(\"firmware.json: no commit and files\")",
+  "new": "            or not isinstance(pin.get(\"files\"), list):\n        raise ImageBomError(\"firmware.json: no commit and files\")"
+ },
+ {
+  "name": "firmware-short-commit",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "COMMIT = re.compile(r\"[0-9a-f]{40}\\Z\")",
+  "new": "COMMIT = re.compile(r\"[0-9a-f]{7,40}\\Z\")"
+ },
+ {
+  "name": "firmware-no-source",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"url\": f\"{UPSTREAM}/{f['path']}?id={pin['commit']}\"",
+  "new": "\"url\": UPSTREAM"
+ },
+ {
+  "name": "firmware-other-version",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "\"name\": f[\"path\"], \"version\": pin[\"commit\"],",
+  "new": "\"name\": f[\"path\"], \"version\": \"\","
+ },
+ {
+  "name": "any-commit",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if not of_commit(manifest, commit):",
+  "new": "    if False:"
+ },
+ {
+  "name": "commit-prefix-only",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "and commit.startswith(rev)",
+  "new": "and rev.startswith(commit[:7])"
+ },
+ {
+  "name": "release-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if release:\n        check_release(manifest)",
+  "new": "    if False:\n        check_release(manifest)"
+ },
+ {
+  "name": "loader-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    for part in (\"kernel\", \"bootloader\"):",
+  "new": "    for part in (\"kernel\",):"
+ },
+ {
+  "name": "release-false-ok",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    if cfg.get(\"release\") is not True:",
+  "new": "    if False:"
+ },
+ {
+  "name": "links-followed",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "            if os.path.islink(os.path.join(base, n)):",
+  "new": "            if False:"
+ },
+ {
+  "name": "dir-links-followed",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        for n in dirs + names:",
+  "new": "        for n in names:"
+ },
+ {
+  "name": "release-flag-dropped",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        bom = build(a.artifacts, a.image, a.commit, a.firmware, a.release)",
+  "new": "        bom = build(a.artifacts, a.image, a.commit, a.firmware)"
+ },
+ {
+  "name": "old-bill-left",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "        os.remove(out)\n",
+  "new": "        pass\n"
+ },
+ {
+  "name": "image-replaced",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "real in [os.path.realpath(p) for p in inputs] or ",
+  "new": ""
+ },
+ {
+  "name": "tree-replaced",
+  "file": "tools/nonos_sbom/image.py",
+  "old": " or os.path.commonpath([real, tree]) == tree",
+  "new": ""
+ }
+]

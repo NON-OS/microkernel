@@ -14,20 +14,23 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The checks of the image once it exists: its rollback floor approval, its
-sums (REL-5) and the bundle of the release table (REL-4)."""
+sums (REL-5), its bill of materials (SC-3) and the bundle of the release
+table (REL-4)."""
 
 import glob
 import os
 import shutil
 
 from .shell import run, tail
-from .step import FAILED, PASSED, Result
+from .step import BLOCKED, FAILED, PASSED, Result
 from .table import PAGES
 
 SUMS = (("IMAGE-SHA256SUMS", "sha256sum"), ("IMAGE-BLAKE3SUMS", "b3sum"))
 # The files the seal sums (tools/nonos_seal/__main__.py, sums.write): a sums
 # file that leaves one out would pass `-c` without checking it.
 SUMMED = ("nonos.img", "nonos.iso")
+# The bill of the image, written into the bundle (tools/nonos_sbom/image.py).
+IMAGE_BOM = "nonos-image.cdx.json"
 
 
 def floor(ctx):
@@ -61,6 +64,37 @@ def sums(ctx):
             return Result(FAILED, [f"{tool} -c {name}: exit {code}"] + tail(out, 2))
         lines.append(f"{name}: {len(out.splitlines())} files OK")
     return Result(PASSED, lines)
+
+
+def sbom(ctx):
+    """The bill of materials of the image: the image and the media beside it
+    by sha256, each file of the artifact tree it was built from, the
+    firmware package and every pinned input, written into the bundle. A tree
+    built at another commit, or that differs from its manifest, gets no
+    bill, and in a live run the tree must be a release's with its kernel and
+    loader built. The bill of an earlier run is removed first, so no step
+    that stops short leaves one behind."""
+    into = os.path.join(ctx.out, "bundle")
+    out = os.path.join(into, IMAGE_BOM)
+    if os.path.lexists(out):
+        os.remove(out)
+    if not getattr(ctx.opts, "artifacts", None):
+        return Result(BLOCKED, ["no --artifacts: the artifact tree the image was built from (nix build .#PROFILE)"])
+    if not ctx.commit:
+        return Result(BLOCKED, ["no commit: the bill ties the artifact tree to the commit of the run"])
+    img = os.path.abspath(ctx.opts.image)
+    where = os.path.dirname(img)
+    media = [os.path.join(where, n) for n in SUMMED if n != os.path.basename(img)]
+    os.makedirs(into, exist_ok=True)
+    argv = ["python3", "-m", "nonos_sbom.image", "--artifacts", os.path.abspath(ctx.opts.artifacts), "--image", img]
+    argv += ["--commit", ctx.commit, "--firmware", os.path.join(ctx.root, "tools/nix/firmware.json")]
+    argv += ["--release"] if getattr(ctx.opts, "live", False) else []
+    for m in media:
+        argv += ["--image", m] if os.path.isfile(m) else []
+    code, text = run(ctx, "sbom", argv + ["--out", out], cwd=os.path.join(ctx.root, "tools"))
+    if code != 0:
+        return Result(FAILED, [f"exit {code}"] + tail(text, 2))
+    return Result(PASSED, tail(text, 1))
 
 
 def bundle(ctx):
