@@ -31,7 +31,9 @@ mod run_view;
 mod work;
 
 pub use account::StageAccount;
+pub(crate) use account::Token;
 pub(crate) use calls::{check_reused, orphan, step_dying};
 pub(crate) use calls::{claim, finish, imprint, keep_record, pace, records_back, take, usable};
 pub(crate) use entry::Ticket;
+pub(crate) use flow_take::AccountOf;
 pub(crate) use run_view::with_run;

@@ -60,7 +60,7 @@ for every build and raises `MAX_ARTIFACT` from `ELF_MAX`, 16 MiB, to the
 - A call zeroes the dying runs of its own account only at the take of
   step 4, when the class or the account has no entry left, and at most
   `RUN_STEPS` steps for each entry the account may hold (`take_tests.rs`)
-  ([`flow_take.rs:49`](../src/syscall/microkernel/capsule_load/stage/flow_take.rs#L49 "DyingOf")), never when the
+  ([`flow_take.rs:71`](../src/syscall/microkernel/capsule_load/stage/flow_take.rs#L71 "DyingOf")), never when the
   frames of step 8 are refused: at step 8 it holds the search gate of its
   class, and zeroing up to 256 MiB there would hold the gate of every other
   call of the class.
@@ -84,7 +84,13 @@ so no drain settles it while the call runs. A thread killed in the yields
 of the search never returns to record a run or give the charge back:
 `orphan` makes its entry `Dying` and ends that ownership
 ([`books.rs:83`](../src/syscall/microkernel/capsule_load/stage/books.rs#L83 "if e.owner == Some(Worker::Call(pid))")), and the drain
-gives the entry and its charge back (`claim_tests.rs`). A run claimed for
+gives the entry and its charge back (`claim_tests.rs`). Nothing of the call
+it never returns to owns heap: the call names the account of the parent by
+its token, and the take asks for the account at each admit and drops it
+with that hold, never across a pause of its reclaim
+([`flow_take.rs:84`](../src/syscall/microkernel/capsule_load/stage/flow_take.rs#L84 "fn admit")),
+and the values the checks of step 6 clear are built again at step 11, past
+the last yield ([`over_run.rs:88`](../src/syscall/microkernel/capsule_load/staged/over_run.rs#L88 "staged_refusals")), as `take_pause_tests.rs` and `staged_residue_tests.rs` hold. A run claimed for
 an entry made `Dying` before its record is handed to that entry and so to
 the drain, which zeroes and frees it
 ([`books_claim.rs:88`](../src/syscall/microkernel/capsule_load/stage/books_claim.rs#L88 "pub(crate) fn adopt")); counted

@@ -26,7 +26,7 @@ use super::class::class_of;
 use super::route::Kept;
 use super::sequence::OverRun;
 use crate::kernel_core::process_spawn::capsule_spawn::{
-    staged_start, AttestedParent, Cleared, StagedRecords, StagedRun,
+    staged_refusals, staged_start, AttestedParent, StagedRecords, StagedRun,
 };
 use crate::security::capsule_attest::{MeasuredImage, Staging};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_PERM};
@@ -38,7 +38,6 @@ pub(super) struct Over<'r> {
     staged: StagedRun,
     call: Call,
     records: Kept,
-    cleared: Option<Cleared>,
     staging: Option<Staging>,
     image: Option<MeasuredImage<'r>>,
     digest: [u8; 32],
@@ -49,10 +48,10 @@ impl<'r> Over<'r> {
         req: &'r CapsuleLoadRequest,
         run: &'r [u8],
         staged: StagedRun,
-        (call, records, cleared, staging): (Call, Kept, Cleared, Staging),
+        (call, records, (), staging): (Call, Kept, (), Staging),
     ) -> Self {
-        let (cleared, staging) = (Some(cleared), Some(staging));
-        Over { req, run, staged, call, records, cleared, staging, image: None, digest: [0; 32] }
+        let staging = Some(staging);
+        Over { req, run, staged, call, records, staging, image: None, digest: [0; 32] }
     }
 
     /// The digest of the image once measured, which a quarantine line names.
@@ -84,8 +83,10 @@ impl OverRun for Over<'_> {
     fn spawn(&mut self, parent: Self::Parent) -> Result<u32, i64> {
         let [cert, manifest, trailer, args] = &self.records;
         let records = StagedRecords { cert, manifest, trailer, args };
-        let (image, cleared) = (self.image.as_ref(), self.cleared.take());
-        let (image, cleared) = image.zip(cleared).ok_or(ERRNO_FAULT)?;
+        let image = self.image.as_ref().ok_or(ERRNO_FAULT)?;
+        // The values step 6 cleared, built again past the last yield.
+        let cleared = staged_refusals(&records, self.req.requested_caps, parent);
+        let cleared = cleared.map_err(load_errno)?;
         let asked = (self.req.requested_caps, parent);
         staged_start(&records, image, asked, self.staged, cleared).map_err(load_errno)
     }

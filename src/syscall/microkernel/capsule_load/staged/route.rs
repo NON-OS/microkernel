@@ -17,8 +17,8 @@
 //! checks page): the kernel answer to each step of `sequence.rs`. The image
 //! goes into a run of frames of the stage books, never the heap, measured as
 //! it is copied; the call is charged to the class and the account of the
-//! parent it is attested for, never a pid; every resource it takes is in its
-//! entry from the take, and `finish` gives the entry back on every return.
+//! parent it is attested for, never a pid; what it takes is in its entry from
+//! the take, which `finish` gives back on every return; no heap across a yield.
 
 use alloc::vec::Vec;
 
@@ -29,9 +29,7 @@ use super::call::Call;
 use super::over_run::Over;
 use super::sequence::{Begun, Steps};
 use super::{records, stage_in};
-use crate::kernel_core::process_spawn::capsule_spawn::{
-    staged_refusals, Cleared, StagedRecords, StagedRun,
-};
+use crate::kernel_core::process_spawn::capsule_spawn::{staged_refusals, StagedRecords, StagedRun};
 use crate::security::capsule_attest::Staging;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
@@ -53,7 +51,8 @@ impl Steps for Route<'_> {
     type Call = Call;
     type Ticket = Ticket;
     type Records = Kept;
-    type Cleared = Cleared;
+    /// None: step 11 clears again past the last yield (`over_run.rs`).
+    type Cleared = ();
     type Staged = Staging;
 
     fn admit(&mut self) -> Result<Call, i64> {
@@ -63,17 +62,19 @@ impl Steps for Route<'_> {
     }
 
     fn take(&mut self, call: &Call) -> Result<Ticket, i64> {
-        stage::take(&call.account, call.class, call.pages)
+        // The account of the parent is asked for at each admit (call.rs).
+        stage::take(call, call.class, call.pages)
     }
 
     fn copy(&mut self) -> Result<Kept, i64> {
         records::copy(self.req)
     }
 
-    fn refusals(&mut self, call: &Call, r: &Kept) -> Result<Cleared, i64> {
+    fn refusals(&mut self, call: &Call, r: &Kept) -> Result<(), i64> {
         let [cert, manifest, trailer, args] = r;
         let records = StagedRecords { cert, manifest, trailer, args };
-        staged_refusals(&records, self.req.requested_caps, Some(call.parent)).map_err(load_errno)
+        let cleared = staged_refusals(&records, self.req.requested_caps, Some(call.parent));
+        cleared.map(drop).map_err(load_errno)
     }
 
     fn keep(&mut self, t: &Ticket, r: Kept) -> Result<(), i64> {

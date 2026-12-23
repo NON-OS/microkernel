@@ -13,8 +13,8 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    page: EPERM.
 3. Every length against its bound, the image not 0 and at most the bound
    of the class of the parent: EINVAL, before anything is reserved.
-4. An entry of the books for the class and the account: ENOMEM. From here
-   on every resource of the call is in the entry.
+4. An entry of the books for the class and the account: ENOMEM, or EPERM
+   once the account is gone. From here on the entry holds every resource.
 5. The records (certificate, manifest or root, trailer, arguments) are
    copied each in one piece with no yield, at most 260 KiB, into a buffer
    moved into the entry before the call next yields: EINVAL, EFAULT,
@@ -93,8 +93,8 @@ module, so the pairing is held by types:
 
 | Entry | Before | Now |
 |---|---|---|
-| attestation | `verify_capsule_digest`, `verify_capsule_attestation`, bare digest or bytes | [`verify_measured(trailer, &MeasuredImage, caps)`](../src/security/capsule_attest/verify.rs#L39 "verify_measured") returns `Proved` |
-| answer only | the same, from `local_verify.rs` | [`answer_digest(trailer, &digest, caps)`](../src/security/capsule_attest/verify.rs#L54 "answer_digest"), no verdict |
+| attestation | `verify_capsule_digest`, `verify_capsule_attestation`, bare digest or bytes | [`src/security/capsule_attest/verify.rs:42`](../src/security/capsule_attest/verify.rs#L42 "verify_measured") returns `Proved` |
+| answer only | the same, from `local_verify.rs` | [`src/security/capsule_attest/verify.rs:57`](../src/security/capsule_attest/verify.rs#L57 "answer_digest"), no verdict |
 | publisher | `verify_with_publisher_measured`, bare digest | [takes `&MeasuredImage`](../src/security/capsule_manifest/verify/publisher.rs#L34 "verify_with_publisher_measured"); no verdict (differs, below) |
 | local tag | `local_build::verify`, bare digest | [takes `&MeasuredImage`](../src/security/local_build/sign.rs#L53 "verify"), returns `Admitted` of the developer slot of the root it checked |
 | release fold | `release_for`, bare digest | [takes `&MeasuredImage`](../src/security/dev_roots/release.rs#L67 "release_for"), returns `Admitted` |

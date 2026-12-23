@@ -58,7 +58,7 @@ read through `list::held`, a new accessor that answers the list only when
 | 10 | the image and the scratch fit the broker class, 256 MiB ([`stage_bounds.rs:23`](../src/syscall/microkernel/capsule_load/stage_bounds.rs#L23 "IMAGE_BYTES_MAX")), and its share | EINVAL, ENOMEM |
 
 Then the steps of a staged load in the order of `sequence.rs`
-([`sequence.rs:82`](../src/syscall/microkernel/capsule_load/staged/sequence.rs#L82 "fn steps")),
+([`sequence.rs:83`](../src/syscall/microkernel/capsule_load/staged/sequence.rs#L83 "fn steps")),
 by a second `Steps`, `BundleRoute` of `route.rs`:
 
 | Step | What is checked | Refusal |

@@ -31,5 +31,5 @@ pub(crate) use load::{
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use load::{spawn_tool_child, tool_step_one};
 #[cfg(feature = "nonos-staged-load")]
-pub(crate) use load::{staged_refusals, staged_start, Cleared, StagedRecords};
+pub(crate) use load::{staged_refusals, staged_start, StagedRecords};
 pub(crate) use validity_clock::validity_now_ms;
