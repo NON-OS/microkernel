@@ -23,6 +23,7 @@ pub mod ink;
 pub mod log_panel;
 pub mod look;
 pub mod security;
+pub mod term;
 pub mod text;
 pub mod tui;
 pub mod version;
