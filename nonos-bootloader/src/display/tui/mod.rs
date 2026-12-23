@@ -21,6 +21,7 @@
 //! (boot_proofs/src/lib.rs).
 
 pub mod model;
+pub mod nxa;
 pub mod setup;
 pub mod text;
 pub mod widget;
