@@ -59,6 +59,7 @@ fn every_reply_goes_through_the_one_choice() {
         assert!(!text.contains("KERNEL_REPLY_ENDPOINT"), "{path} names the kernel endpoint");
     }
     let runner = &all.iter().find(|(p, _)| p.ends_with("runner.rs")).expect("the runner").1;
-    let serving = runner.find("super::reply_to::serving(sender_pid);").expect("the sender recorded");
+    let serving =
+        runner.find("super::reply_to::serving(sender_pid);").expect("the sender recorded");
     assert!(serving < runner.find("decode_request(").expect("the decode"), "before any reply");
 }

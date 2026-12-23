@@ -16,7 +16,11 @@ pub(super) fn slot(old: Completion, new: Completion, flip: u32) -> impl Fn() -> 
     move || {
         let n = loads.get();
         loads.set(n + 1);
-        if n < flip { old } else { new }
+        if n < flip {
+            old
+        } else {
+            new
+        }
     }
 }
 

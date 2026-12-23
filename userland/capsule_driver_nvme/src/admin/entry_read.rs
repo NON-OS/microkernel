@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! One completion entry, read while the controller may still be writing it.
 //! The phase tag sits in the status half-word, so that is read first and the
 //! rest only after a read barrier. Read the other way round, the command id
