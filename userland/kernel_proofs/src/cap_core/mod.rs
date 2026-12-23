@@ -65,6 +65,8 @@ mod objects_edge_tests;
 #[cfg(test)]
 mod own_only_tests;
 #[cfg(test)]
+mod queue_inv;
+#[cfg(test)]
 mod quota_reuse_tests;
 #[cfg(test)]
 mod quota_tests;

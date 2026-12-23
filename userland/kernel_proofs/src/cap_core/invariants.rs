@@ -17,15 +17,13 @@
 //! What must hold of the state of the core after every step, whatever came
 //! before: the checks the random-sequence test (walk_tests.rs) applies.
 
-use std::collections::BTreeSet;
-
 use super::core_rule::ipc::{ix, TState, NO_TABLE};
 use super::core_rule::life::Held;
 
 /// Every way the state is broken, empty when it is whole.
 pub fn broken(h: &Held) -> Vec<String> {
     let mut out = Vec::new();
-    queues(h, &mut out);
+    super::queue_inv::check(h, &mut out);
     replies(h, &mut out);
     super::wait_inv::check(h, &mut out);
     objects(h, &mut out);
@@ -54,53 +52,6 @@ fn spaces(h: &Held, out: &mut Vec<String>) {
                 out.push(format!("thread {t} has ended and still acts on table {s}"))
             }
             None => {}
-        }
-    }
-}
-
-/// Each queue a list from head to tail without a cycle, every pid on it
-/// blocked on that endpoint, and every blocked pid on its endpoint queue
-/// exactly once.
-fn queues(h: &Held, out: &mut Vec<String>) {
-    let mut on = BTreeSet::new();
-    for (e, q) in h.ipc.queues.iter().enumerate() {
-        let mut at = q.head;
-        let mut last = None;
-        let mut n = 0;
-        while let Some(p) = at {
-            n += 1;
-            if n > h.ipc.th.len() || !on.insert(p) {
-                out.push(format!("queue {e}: pid {p} twice or a cycle"));
-                return;
-            }
-            match h.ipc.th[p as usize] {
-                TState::SendBlocked { ep, .. } | TState::RecvBlocked { ep, .. } if ix(ep) == e => {}
-                other => out.push(format!("queue {e}: pid {p} is {other:?}")),
-            }
-            last = at;
-            at = h.ipc.next[p as usize];
-        }
-        if q.tail != last {
-            out.push(format!("queue {e}: tail {:?}, list ends at {last:?}", q.tail));
-        }
-    }
-    for (p, t) in h.ipc.th.iter().enumerate() {
-        let blocked = matches!(t, TState::SendBlocked { .. } | TState::RecvBlocked { .. });
-        if blocked != on.contains(&(p as u32)) {
-            out.push(format!("pid {p} is {t:?} and on a queue: {}", on.contains(&(p as u32))));
-        }
-        // Formal.Cap.cancelGone: no thread stays blocked through a slot
-        // that no longer holds a capability.
-        if let TState::SendBlocked { h: slot, .. } | TState::RecvBlocked { h: slot, .. } = t {
-            let s = h.ipc.space_of(p as u32) as usize;
-            let held = h
-                .tables
-                .get(s)
-                .and_then(|x| x.slots.get(*slot as usize))
-                .is_some_and(|k| k.is_some());
-            if !held {
-                out.push(format!("pid {p} blocked through its slot {slot}, which is empty"));
-            }
         }
     }
 }
