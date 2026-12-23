@@ -4,21 +4,21 @@ Set up a machine to build NONOS, and look up the one pinned version of each comp
 
 ## On your machine
 
-The build needs Nix with flakes turned on. Beyond Nix, you need `git` to fetch the source and GNU `make` to type the short commands of the [Makefile](../../Makefile). Every compiler and tool the build runs comes from the flake, and the development shell brings its own copy of each tool it lists rather than taking one from the host (`tools`, [`tools/nix/shell.nix:14-27`](../../tools/nix/shell.nix#L14-L27 "tools")).
+The build needs Nix. Beyond it, you need `git` to fetch the source and GNU `make` to type the short commands of the [Makefile](../../Makefile). Every compiler and tool the build runs comes from the flake, and the development shell brings its own copy of each tool it lists rather than taking one from the host (`tools`, [`tools/nix/shell.nix:14-27`](../../tools/nix/shell.nix#L14-L27 "tools")).
 
 | host | how |
 |---|---|
-| Linux on x86_64 or aarch64 | install Nix, turn on flakes |
-| macOS on Apple silicon | install Nix, turn on flakes |
+| Linux on x86_64 or aarch64 | install Nix |
+| macOS on Apple silicon | install Nix; the `git`, `make` and `python3` of the Command Line Tools are enough |
 | Windows | WSL2 with a Linux distribution in it, then the Linux steps; or the devcontainer |
 
-The flake evaluates for the hosts its `systems` list names: `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (`flake.nix:38-39`). An Intel Mac is not a host, because nixpkgs no longer builds for it. CI builds on Windows inside WSL2 with Ubuntu 24.04, installing only `curl`, `xz-utils`, `git`, `make` and `ca-certificates` before Nix (`additional-packages`, `.github/workflows/ci-build.yml:92-95`).
+The flake evaluates for the hosts its `systems` list names: `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (`flake.nix:38-39`). An Intel Mac is not a host, because nixpkgs no longer builds for it. `make` reads the host first and says so before it starts anything, and in a Windows shell outside WSL2 it names WSL2 (`HOSTS`, [`mk/top/host.mk:7-22`](../../mk/top/host.mk#L7-L22 "HOSTS")). CI builds on Windows inside WSL2 with Ubuntu 24.04, installing only `curl`, `xz-utils`, `git`, `make` and `ca-certificates` before Nix (`additional-packages`, [`.github/workflows/ci-build.yml:122`](../../.github/workflows/ci-build.yml#L122 "additional-packages")).
 
 The devcontainer in `.devcontainer/` is a pinned Debian bookworm image with `git`, `make`, `curl` and Nix; every build tool still comes from the flake (`apt-get`, `.devcontainer/Dockerfile:6-10`). It runs `privileged`, because the Nix sandbox needs namespaces a default container does not grant (`.devcontainer/devcontainer.json:5`).
 
 ## Nix
 
-Install Nix from [nixos.org](https://nixos.org/download), then turn on flakes in your Nix configuration. The Makefile runs plain `nix`, with no flag for them (`NIX`, `Makefile:44`):
+Install Nix from [nixos.org](https://nixos.org/download) and open a new terminal. `make` turns flakes on for every `nix` it starts, through `NIX_CONFIG`, and keeps what that variable already held (`NIX_FLAKES`, [`Makefile:57-62`](../../Makefile#L57-L62 "NIX_FLAKES")). To type `nix` commands by hand, turn them on in your Nix configuration too:
 
 ```
 mkdir -p ~/.config/nix
@@ -35,7 +35,18 @@ Check the machine:
 make doctor
 ```
 
-It says `ok    nix, with flakes` when Nix can read the flake, then reports hardware virtualization, and ends with `This machine can build NONOS: make` (`doctor`, `Makefile:124-136`). It turns flakes on for that one check, so it passes on a machine whose configuration lacks the line above, and `make` then fails there. When the check fails, it prints the line to add (`doctor`, `Makefile:127-129`).
+It prints a line for the host, Nix, the free disk, the memory, the CPUs and hardware virtualization, then one for each target: `yes`, `first` when another target has to make something before it, or `no`, with what to do. It ends with `This machine can build NONOS: make` when `make build` can start (`report`, [`tools/nonos_doctor/__init__.py:80`](../../tools/nonos_doctor/__init__.py#L80 "report")).
+
+| what a target needs | value |
+|---|---|
+| free disk of a first build | 35 GB, where the checkout and `/nix` are, and on drive `C:` under WSL2 (`BUILD_FREE_GB`, [`tools/nonos_need/__init__.py:34`](../../tools/nonos_need/__init__.py#L34 "BUILD_FREE_GB")) |
+| free disk of a first `make check` | 60 GB, or 25 GB after a build (`CHECK_FREE_GB`, [`tools/nonos_need/__init__.py:35-37`](../../tools/nonos_need/__init__.py#L35-L37 "CHECK_FREE_GB")) |
+| memory | 4 GB; below 8 GB, `JOBS=1` builds one thing at a time (`LEAST_MEM_GB`, [`tools/nonos_need/__init__.py:39-40`](../../tools/nonos_need/__init__.py#L39-L40 "LEAST_MEM_GB")) |
+| a path | without a space for `make image`, whose lane make itself builds (`space_in_path`, [`tools/nonos_need/__init__.py:76`](../../tools/nonos_need/__init__.py#L76 "space_in_path")) |
+
+The disk figures come from one WSL2 build, which held 32 GB when it ended; `NONOS_MIN_FREE_GB=0` starts a target below them. Each target asks the same rules before it starts, so none stops for a missing tool or a full disk after an hour. `make doctor FOR=usb` judges one target, and `make doctor JSON=1` prints the whole report for a script. `tools/nonos-doctor` exits 0 when each target asked for can start, 1 when the machine lacks something, 3 when another target comes first and 64 on a wrong word ([`tools/nonos_doctor/__main__.py:8-12`](../../tools/nonos_doctor/__main__.py#L8-L12 "exit status")); `make` turns any of those but 0 into its own 2.
+
+The tools `make` runs before the flake shell take the `python3` of the host from 3.9 on, and that of the flake otherwise ([`tools/nonos-python:9-20`](../../tools/nonos-python#L9-L20 "python3")). `scripts/check_host_portable.py` holds them, the Makefiles and their recipes to GNU make 3.81, bash 3.2, the BSD tools and Python 3.9, which macOS ships ([`scripts/check_host_portable.py:7-10`](../../scripts/check_host_portable.py#L7-L10 "macOS")).
 
 ## Rust
 
@@ -91,13 +102,13 @@ make shell
 
 Not tested in this release.
 
-`make shell` runs `nix develop` (`shell`, `Makefile:104-105`). The shell carries the pinned Rust with its standard library layer, Zig, CMake, Python, clang and LLVM, QEMU, swtpm, the image tools (`xorriso`, `mtools`, `gptfdisk`, `dosfstools`), the signing and hashing tools (`osslsigncode`, `openssl`, `b3sum`), Node.js, `cargo-audit`, `cargo-deny`, `cargo-cyclonedx`, GNU make, git, jq and perl (`tools`, [`tools/nix/shell.nix:14-49`](../../tools/nix/shell.nix#L14-L49 "tools")). On Linux it adds `sbsigntool` and `tpm2-tools` (`linuxOnly`, [`tools/nix/shell.nix:8`](../../tools/nix/shell.nix#L8 "linuxOnly")).
+`make shell` runs `nix develop` (`shell`, [`Makefile:120-121`](../../Makefile#L120-L121 "shell")). The shell carries the pinned Rust with its standard library layer, Zig, CMake, Python, clang and LLVM, QEMU, swtpm, the image tools (`xorriso`, `mtools`, `gptfdisk`, `dosfstools`), the signing and hashing tools (`osslsigncode`, `openssl`, `b3sum`), Node.js, `cargo-audit`, `cargo-deny`, `cargo-cyclonedx`, GNU make, git, jq and perl (`tools`, [`tools/nix/shell.nix:14-49`](../../tools/nix/shell.nix#L14-L49 "tools")). On Linux it adds `sbsigntool` and `tpm2-tools` (`linuxOnly`, [`tools/nix/shell.nix:8`](../../tools/nix/shell.nix#L8 "linuxOnly")).
 
 It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and `OVMF_VARS` for the firmware, so the make targets in `mk/` take these from the flake instead of searching the host (`NONOS_IN_FLAKE`, [`tools/nix/shell.nix:83-89`](../../tools/nix/shell.nix#L83-L89 "NONOS_IN_FLAKE")).
 
 ## Hardware virtualization
 
-A QEMU boot uses KVM when `/dev/kvm` opens read and write, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`doctor`, `Makefile:124-135`). Under TCG the runner gives each guest CPU its own host thread.
+A QEMU boot uses KVM when `/dev/kvm` opens read and write, on an x86_64 host, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`boot_notes`, [`tools/nonos_need/__init__.py:109`](../../tools/nonos_need/__init__.py#L109 "Apple silicon")). Under TCG the runner gives each guest CPU its own host thread.
 
 ## See also
 

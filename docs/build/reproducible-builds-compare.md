@@ -40,7 +40,7 @@ flowchart LR
     c[macOS build] --> cmp
 ```
 
-The `ci-reproducible` workflow builds the default package on Linux x86_64, Linux aarch64 and macOS, with no binary cache, so no machine can take the output of another (`matrix`, `.github/workflows/ci-reproducible.yml:36-55`). It hands the three `nonos-build.json` files to `nonos-verify reproducible`, which fails unless every manifest names the same files with the same hashes and the same `config` (`compare`, [`nonos-verify/src/reproducible/manifests.rs:26-51`](../../nonos-verify/src/reproducible/manifests.rs#L26-L51 "compare")). `ci.yml` runs it on every pull request and on pushes to `main` and `develop`, and the nightly and release workflows run it too.
+The `ci-reproducible` workflow builds the default package on Linux x86_64, Linux aarch64 and macOS, with no binary cache, so no machine can take the output of another (`matrix`, [`.github/workflows/ci-reproducible.yml:40-44`](../../.github/workflows/ci-reproducible.yml#L40-L44 "matrix")). It hands the three `nonos-build.json` files to `nonos-verify reproducible`, which fails unless every manifest names the same files with the same hashes and the same `config` (`compare`, [`nonos-verify/src/reproducible/manifests.rs:26-51`](../../nonos-verify/src/reproducible/manifests.rs#L26-L51 "compare")). `ci.yml` runs it on every pull request and on pushes to `main` and `develop`, and the nightly and release workflows run it too.
 
 ### A published release
 

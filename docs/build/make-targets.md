@@ -4,7 +4,7 @@ Look up any `make` target here: what each top-level target runs, the options a Q
 
 ## How the Makefile works
 
-The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them (`Makefile:3-4`). With no target, `make` runs `build` (`.DEFAULT_GOAL`, `Makefile:44`). Try the read-only ones first:
+The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them ([`Makefile:3-4`](../../Makefile#L3-L4 "nix")). With no target, `make` runs `build` (`.DEFAULT_GOAL`, [`Makefile:49`](../../Makefile#L49 "DEFAULT_GOAL")). Try the read-only ones first:
 
 ```
 make help
@@ -71,7 +71,7 @@ make -n build
 | `make clean` | remove result links and target/ |
 | `make help` | this list, generated from the targets |
 | `make usb` | write the sealed image to DISK=..., asking twice |
-| `make doctor` | which targets this machine can run, and what is missing for the others (FOR=build usb, JSON=1) |
+| `make doctor` | which targets this machine can run, and what is missing for the others (FOR=usb for one of them, JSON=1) |
 
 <!-- end of make help -->
 
@@ -79,13 +79,15 @@ make -n build
 
 | target | what it does |
 |---|---|
-| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, `Makefile:79-82`) |
-| `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:87-88`) |
-| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:100-101`) |
-| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:104-105`) |
-| `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, whether QEMU has hardware virtualization, then free disk against the 70 GB floor of the release gate, the cores a boot takes and the host ports of a forwarded boot (`doctor`, [`mk/top/boot.mk:52-65`](../../mk/top/boot.mk#L52-L65 "doctor"), [`tools/nonos_doctor/__init__.py:34-68`](../../tools/nonos_doctor/__init__.py#L34-L68 "disk_line")) |
-| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:108-109`) |
+| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, [`Makefile:94-98`](../../Makefile#L94-L98 "build")) |
+| `check` | `nix run .#check-report`, with `JOBS=N` as its `--jobs`: builds every flake check for this host and prints what each proved (`check`, [`Makefile:103-104`](../../Makefile#L103-L104 "check")) |
+| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, [`Makefile:116-117`](../../Makefile#L116-L117 "profiles")) |
+| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, [`Makefile:120-121`](../../Makefile#L120-L121 "shell")) |
+| `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor"), [`tools/nonos_doctor/__init__.py:80`](../../tools/nonos_doctor/__init__.py#L80 "report")) |
+| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, [`Makefile:124-125`](../../Makefile#L124-L125 "clean")) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
+
+Each target that builds or boots first asks `tools/nonos-need` what this machine lacks and stops on a line naming it ([toolchain.md](toolchain.md#nix)). `JOBS=N` holds Nix to `N` derivations at once (`max-jobs`, [`Makefile:60`](../../Makefile#L60 "max-jobs")).
 
 `make clean` also removes what lives under `target`: sealed images, the development checkout and its throwaway keys, the QEMU data disk, the software [TPM](../overview/glossary-stark-proof.md#tpm) state and the Qwen files fetched into `target/models/files`.
 

@@ -28,7 +28,7 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 
 ## From clone to boot
 
-Install Nix with flakes turned on ([toolchain.md](toolchain.md) says how), then get the source:
+Install Nix ([toolchain.md](toolchain.md) says how), then get the source:
 
 ```
 git clone https://github.com/NON-OS/microkernel
@@ -43,7 +43,7 @@ Check that the machine can build:
 make doctor
 ```
 
-The `doctor` target checks that Nix is installed and can read the flake, and whether QEMU will have hardware virtualization, then ends with `This machine can build NONOS: make` (`doctor`, `Makefile:124-136`). It turns flakes on for its own check only, so it can pass on a machine where `make` then fails: turn them on first, as [toolchain.md](toolchain.md#nix) says.
+The `doctor` target says for each target whether this machine can run it and what to do where it cannot, then ends with `This machine can build NONOS: make` when the build can start (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor")). [toolchain.md](toolchain.md#nix) lists what each target needs.
 
 Build, make an image you can boot, and boot it:
 
@@ -55,9 +55,9 @@ make dev-boot
 
 Not tested in this release.
 
-- `make` runs the `build` target: `nix build` for the profile `nonos.toml` names, then the build receipt (`build`, `Makefile:53-56`). The receipt ends with a verdict, `REPRODUCED` when every artifact has the bytes of the receipt committed for that profile and `CHANGED` when other sources built it (`compare`, `tools/nonos-receipt:167-183`). It is written to `receipts/<profile>.json`, a committed file, so `git status` can show that file changed after a build.
+- `make` runs the `build` target: `nix build` for the profile `nonos.toml` names, then the build receipt (`build`, [`Makefile:94-98`](../../Makefile#L94-L98 "build")). The receipt ends with a verdict, `REPRODUCED` when every artifact has the bytes of the receipt committed for that profile and `CHANGED` when other sources built it (`compare`, `tools/nonos-receipt:167-183`). It is written to `receipts/<profile>.json`, a committed file, so `git status` can show that file changed after a build.
 - `make dev-image` builds the qemu profile development twin and seals it with throwaway keys, in a copy of the checkout under `target/dev/tree` (`TREE`, `tools/nonos-dev-image:43`). It runs its own build there through the seal and never reads `result/`, so it does not need the `make` before it (`main`, `tools/nonos-dev-image:146-160`). It prints the image path and `boot it: make dev-boot` when it is done.
-- `make dev-boot` boots that image under QEMU with a software [TPM](../overview/glossary-stark-proof.md#tpm); `BOOT_DISK` and `QEMU_ARGS` pass more options (`Makefile:77-78`). It opens a QEMU window, GTK on Linux and Cocoa on macOS (`display`, [`tools/nonos_qemu/machine.py:56-60`](../../tools/nonos_qemu/machine.py#L56-L60 "display")), and prints the serial console in the terminal you ran it from (`serial`, [`tools/nonos_qemu/__main__.py:45`](../../tools/nonos_qemu/__main__.py#L45 "serial")). The window shows the NONOS boot menu, which starts `Standard` after a 10 second countdown ([Boot modes](../install/boot-modes.md)); a first boot then runs setup ([First boot](../install/first-boot.md)).
+- `make dev-boot` boots that image under QEMU with a software [TPM](../overview/glossary-stark-proof.md#tpm); `BOOT_DISK` and `QEMU_ARGS` pass more options ([`Makefile:65`](../../Makefile#L65 "BOOT_DISK")). It opens a QEMU window, GTK on Linux and Cocoa on macOS (`display`, [`tools/nonos_qemu/machine.py:56-60`](../../tools/nonos_qemu/machine.py#L56-L60 "display")), and prints the serial console in the terminal you ran it from (`serial`, [`tools/nonos_qemu/__main__.py:47`](../../tools/nonos_qemu/__main__.py#L47 "serial")). The window shows the NONOS boot menu, which starts `Standard` after a 10 second countdown ([Boot modes](../install/boot-modes.md)); a first boot then runs setup ([First boot](../install/first-boot.md)).
 
 The first build fetches every pinned source. Every [seal](../overview/glossary-rollback-index.md#seal), a development one included, lays the `qwen3-0.6b` Qwen tier on the stick and downloads its pinned files unless they are already in `target/models/files` and match their pins (`STICK_TIER`, [`tools/nonos_seal/media.py:36-42`](../../tools/nonos_seal/media.py#L36-L42 "STICK_TIER")). Both steps need a network the first time ([seal.md](seal.md)).
 
@@ -102,7 +102,7 @@ nix build .#hardened
 
 Not tested in this release.
 
-Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, `Makefile:43`). [profiles.md](profiles.md) lists the thirteen profiles and what each takes out.
+Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, [`Makefile:52`](../../Makefile#L52 "ATTR")). [profiles.md](profiles.md) lists the thirteen profiles and what each takes out.
 
 ## See also
 

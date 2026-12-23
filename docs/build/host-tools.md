@@ -4,11 +4,11 @@ Look up what each program under `tools/` does, what runs it and how to call it y
 
 ## How to run them
 
-Run every tool from the root of the checkout. The Python tools run as `python3 tools/<name>`, the shell tools as `tools/<name>`. Tools that need the pinned toolchain run inside the flake shell, which `make shell` opens with `nix develop` (`shell`, `Makefile:104-105`).
+Run every tool from the root of the checkout. The Python tools run as `python3 tools/<name>`, the shell tools as `tools/<name>`. Tools that need the pinned toolchain run inside the flake shell, which `make shell` opens with `nix develop` (`shell`, [`Makefile:120-121`](../../Makefile#L120-L121 "shell")).
 
 The tables below say what runs each tool:
 
-- a make target, such as `make check`. The `nonos-mk-*` targets live in `mk/` and enter `nix develop` on their own when you are outside it (`NONOS_IN_FLAKE`, `Makefile:144-150`);
+- a make target, such as `make check`. The `nonos-mk-*` targets live in `mk/` and enter `nix develop` on their own when you are outside it (`NONOS_IN_FLAKE`, [`Makefile:140-145`](../../Makefile#L140-L145 "NONOS_IN_FLAKE"));
 - a flake app (`nix run .#<app>`) or a flake check (`nix flake check`, or `make check`);
 - a GitHub workflow under `.github/workflows`;
 - the [seal](../overview/glossary-rollback-index.md#seal), which calls several of them in turn;
