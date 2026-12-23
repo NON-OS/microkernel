@@ -207,3 +207,10 @@ steps = "userland/city_proofs/boot/city-hour.steps"
 pass = ["line:[APP] City: first frame at", "regex:\\[CITY-FT\\] .*heap_used_kb=", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 # An hour of the City's saved state is left in /home/.city.
 alone = true
+
+[[row]]
+# The Sleep key: the shell says on screen that NONOS does not sleep, and the
+# machine stays on.
+id = "sleep-key"
+steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
+pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
