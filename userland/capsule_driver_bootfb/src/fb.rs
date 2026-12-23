@@ -17,16 +17,19 @@
 //! The framebuffer firmware left: a linear run of 32-bit pixels at a
 //! fixed mode, laid out blue first (UEFI's PixelBlueGreenRedReserved8Bit
 //! PerColor, and the usual simple-framebuffer a8r8g8b8 or x8r8g8b8) or
-//! red first (PixelRedGreenBlueReserved8BitPerColor, x8b8g8r8). Other
-//! layouts (16-bit, bit masks wider than a byte) are not served.
+//! red first (PixelRedGreenBlueReserved8BitPerColor, x8b8g8r8), or ten bits
+//! a channel with red highest (x2r10g10b10), as an Apple panel is left at
+//! depth 30. Other layouts (16-bit, other bit masks) are not served.
 
-/// Which byte of a pixel holds blue.
+/// How a pixel lies in its 32-bit word.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Layout {
     /// Blue in byte 0: the wire's own ARGB8888 order, copied as it is.
     BlueFirst,
     /// Red in byte 0: red and blue swap on the way in.
     RedFirst,
+    /// Ten bits a channel, red highest: each pixel repacked (`ten_bit`).
+    TenBit,
 }
 
 /// A mapped framebuffer, checked once when the driver maps it.

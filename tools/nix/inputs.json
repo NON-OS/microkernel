@@ -2452,6 +2452,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/kernel_core/init/framebuffer/packing.rs",
    "userland/bootfb_proofs",
    "userland/capsule_driver_bootfb/src",
    "userland/gfx_serve_proofs/src/sweep/asks.rs",

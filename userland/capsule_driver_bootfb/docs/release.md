@@ -25,7 +25,7 @@ claim. Three-byte pixels are refused with one line. It runs over the
 compositor --NVGP v1--> driver.bootfb0 (planned)
                           | nonos_gfx_serve::Server
                           v
-            shadow (ARGB8888) --copy, swap R/B if red first--> framebuffer
+            shadow (ARGB8888) --copy, in the layout of the panel--> framebuffer
 ```
 
 ## State ownership

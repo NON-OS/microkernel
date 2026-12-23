@@ -16,9 +16,9 @@
 
 //! The mode the kernel gives the holder (lead L31, libc
 //! `mk_boot_framebuffer`, 24 bytes, repr(C) u32s): width, height, stride
-//! in bytes, format (0 RGB, 1 BGR, 2 RGBX, 3 BGRX), offset of the first
-//! pixel into bar 0, phys_mm (w low 16, h high 16, 0 unknown). Three-byte
-//! pixels are not served; the kernel console keeps those.
+//! in bytes, format (0 RGB, 1 BGR, 2 RGBX, 3 BGRX, 4 XRGB2101010), offset
+//! of the first pixel into bar 0, phys_mm (w low 16, h high 16, 0 unknown).
+//! Three-byte pixels are not served; the kernel console keeps those.
 
 use super::fb::Layout;
 
@@ -27,6 +27,7 @@ pub const RGB: u32 = 0;
 pub const BGR: u32 = 1;
 pub const RGBX: u32 = 2;
 pub const BGRX: u32 = 3;
+pub const XRGB2101010: u32 = 4;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Geometry {
@@ -51,6 +52,7 @@ pub fn layout_of(format: u32) -> Option<Layout> {
     match format {
         BGRX => Some(Layout::BlueFirst),
         RGBX => Some(Layout::RedFirst),
+        XRGB2101010 => Some(Layout::TenBit),
         RGB | BGR => None,
         _ => None,
     }
