@@ -49,16 +49,18 @@ fn the_record_keeps_blocks_and_one_owner_then_fails_closed_when_full() {
     assert_eq!(kept.iter().filter(|&&k| k).count(), MAX_RANGES - 1, "kept while there is room");
     assert_eq!(owner_ranges(display).1, MAX_RANGES, "the ranges stop at their room");
 
-    let added: Vec<Added> = (0..=255u16).map(|i| block((0x2000 + i, 0, 0))).collect();
-    assert!(added[..254].iter().all(|a| matches!(a, Added::Named)));
-    assert!(added[254..].iter().all(|a| matches!(a, Added::Full)), "said when the room is full");
-    assert!(blocked((0x2000 + 255, 0, 0)), "past the room");
-    assert!(blocked((0, 9, 0)), "every function once the room is full");
-    assert!(!blocked(display), "but the owner");
+    assert!(!blocked((0, 9, 0)), "a function never named");
     block_all_but(Some(disk));
+    assert!(blocked((0, 9, 0)), "every function off the owner's device, untrusted");
     assert!(!blocked(display), "the owner stays the one set first");
     assert!(!blocked((0, 0, 0x11)), "another function of the owner's device");
     assert!(blocked((0, 0, 0x18)) && blocked((0, 1, 0x10)), "the next device, the next bus");
+
+    let added: Vec<Added> = (0..=255u16).map(|i| block((0x2000 + i, 0, 0))).collect();
+    assert!(added[..254].iter().all(|a| matches!(a, Added::Named)));
+    assert!(added[254..].iter().all(|a| matches!(a, Added::Full)), "said when the room is full");
+    assert!(blocked((0x2000 + 253, 0, 0)), "named");
+    assert!(!blocked(display), "but the owner");
 }
 
 #[test]

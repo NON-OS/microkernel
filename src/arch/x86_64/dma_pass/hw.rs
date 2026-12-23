@@ -22,10 +22,9 @@
 
 extern crate alloc;
 
-use super::stolen_rule::Bdsm;
 use super::stop_rule;
 use super::walk::{address, config, endpoint, Cmd};
-use super::{kept, memory_rule, stolen_rule};
+use super::{hw_rule, kept, memory_rule, stolen_rule};
 use crate::arch::x86_64::iommu::unit::coverage::{reserved_for, reserved_named};
 use crate::boot::handoff::types::dma_pass::DmaHw;
 use crate::boot::handoff::types::dma_plan::Endpoint;
@@ -63,11 +62,7 @@ impl DmaHw for KernelHw<'_> {
             return None;
         }
         let c = config(ep);
-        let bdsm = match stolen_rule::generation(d.device_id)? {
-            Bdsm::Low => u64::from(c.read32(0x5C).ok()?),
-            Bdsm::Wide => u64::from(c.read32(0xC0).ok()?) | u64::from(c.read32(0xC4).ok()?) << 32,
-        };
-        stolen_rule::window(c.read16(0x50).ok()?, bdsm)
+        hw_rule::stolen(d.device_id, |o| c.read32(o).ok(), |o| c.read16(o).ok())
     }
 
     // The DMAR names segment 0; a VMD child's DMA carries its VMD's id.
@@ -77,22 +72,21 @@ impl DmaHw for KernelHw<'_> {
         }
         let (d, f) = (ep.devfn >> 3, ep.devfn & 7);
         let ranges = reserved_for(ep.bus, d, f);
-        out.iter_mut().zip(ranges.into_iter().map(|(b, e)| (b, e - b))).for_each(|(o, r)| *o = r);
+        out.iter_mut().zip(ranges.into_iter().map(hw_rule::rmrr)).for_each(|(o, r)| *o = r);
         reserved_named(ep.bus, d, f)
     }
 
     fn reserved(&self, base: u64, len: u64) -> bool {
         let regions = self.map.iter().map(|e| {
-            let end = e.physical_start.saturating_add(e.page_count.saturating_mul(4096));
-            (e.physical_start, end, memory_rule::memory(e.memory_type))
+            let (start, end) = hw_rule::region(e.physical_start, e.page_count);
+            (start, end, memory_rule::memory(e.memory_type))
         });
         memory_rule::covered(regions, base, len)
     }
 
     fn requester(&self, ep: &Endpoint) -> Option<(u16, u8, u8)> {
         let r = dma_requester(address(ep));
-        let key = (r.segment, r.bus, (r.device << 3) | (r.function & 7));
-        (key != ep.key()).then_some(key)
+        hw_rule::requester(ep.key(), (r.segment, r.bus, r.device, r.function))
     }
 
     fn stop(&mut self, ep: &Endpoint) -> bool {

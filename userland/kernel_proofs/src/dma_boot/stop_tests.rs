@@ -24,6 +24,8 @@ struct Reg {
     stuck: bool,
     /// Reads as all ones: a function gone.
     gone: bool,
+    /// Will not read at all: config space unreachable.
+    unread: bool,
     writes: u32,
 }
 
@@ -35,12 +37,12 @@ impl Command for Reg {
         }
     }
     fn read(&self) -> Option<u16> {
-        Some(if self.gone { 0xFFFF } else { self.value })
+        (!self.unread).then_some(if self.gone { 0xFFFF } else { self.value })
     }
 }
 
 fn reg(value: u16) -> Reg {
-    Reg { value, stuck: false, gone: false, writes: 0 }
+    Reg { value, stuck: false, gone: false, unread: false, writes: 0 }
 }
 
 #[test]
@@ -52,5 +54,7 @@ fn a_stop_counts_only_when_bus_master_reads_back_clear() {
     assert!(!stop(&mut stuck), "a bit that will not clear");
     let mut gone = Reg { gone: true, ..reg(0x0006) };
     assert!(!stop(&mut gone), "a function that reads all ones");
+    let mut unread = Reg { unread: true, ..reg(0x0002) };
+    assert!(!stop(&mut unread), "a register that will not read, though the write took");
     assert_eq!(BUS_MASTER, 1 << 2);
 }

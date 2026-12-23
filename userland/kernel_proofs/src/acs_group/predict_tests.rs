@@ -57,6 +57,7 @@ fn the_claim_check_walks_with_reads_alone() {
     let at = &gates[gates.find("fnreach_places(").expect("reach_places")..];
     let body = &at[..at.find("fnreach(device_id:u64)").expect("the next fn")];
     assert!(body.contains("acs::reach_read_only(device_id)"));
+    assert!(body.contains("return(r.aliases,r.group.iter().map(|m|m.at).collect());"), "places");
     assert!(!body.contains("reach(device_id)"), "the walk that turns ACS on");
     let acs = flat(include_str!("../../../../src/hardware/broker/confine/acs.rs"));
     assert!(acs.contains(
