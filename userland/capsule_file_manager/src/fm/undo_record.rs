@@ -28,7 +28,13 @@ use super::undo::Op;
 /// A delete has no inverse: the vfs keeps neither a trash namespace nor a
 /// content journal, so instead of pushing an op that would fail on replay the
 /// whole stack is dropped, since the ops below it may name paths that are gone.
-pub fn record(state: &mut State, kind: PromptKind, target: &str, name: &str, prior: Option<String>) {
+pub fn record(
+    state: &mut State,
+    kind: PromptKind,
+    target: &str,
+    name: &str,
+    prior: Option<String>,
+) {
     match kind {
         PromptKind::NewFile => state.undo.push(Op::Unlink { path: String::from(target) }),
         PromptKind::MkDir => state.undo.push(Op::Rmdir { path: String::from(target) }),

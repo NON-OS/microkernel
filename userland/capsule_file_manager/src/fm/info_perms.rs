@@ -43,8 +43,7 @@ const HEADING: &str = "Permissions";
 /// The label the toggle carries, which names both the direction and the mode it
 /// will chmod to, because the store reports no mode of its own.
 pub fn perm_label(writable: bool) -> String {
-    let (verb, mode) =
-        if writable { ("read-only", MODE_RO) } else { ("writable", MODE_RW) };
+    let (verb, mode) = if writable { ("read-only", MODE_RO) } else { ("writable", MODE_RW) };
     alloc::format!("Make {verb} ({mode:04o})")
 }
 

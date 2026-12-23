@@ -18,8 +18,8 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use nonos_toolkit::icons::IconId;
 use super::layout::px;
+use nonos_toolkit::icons::IconId;
 
 // The strip is 236px inside its padding, which is under two measured labels
 // wide at the size labels are drawn at, so the tiles carry glyphs only
