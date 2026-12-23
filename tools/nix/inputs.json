@@ -6929,6 +6929,21 @@
   "md": [],
   "signed": []
  },
+ "userland/chrome_screen_proofs": {
+  "exclude": [
+   "userland/toolkit/image_tests"
+  ],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/assets/icons",
+   "userland/chrome_screen_proofs",
+   "userland/libc",
+   "userland/toolkit"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/city_agora": {
   "exclude": [
    "userland/city_agora/fuzz",
