@@ -73,6 +73,8 @@ mod held_reply_tests;
 #[cfg(test)]
 mod loopback_bounds_tests;
 #[cfg(test)]
+mod loopback_dgram_edge_tests;
+#[cfg(test)]
 mod loopback_dgram_tests;
 #[cfg(test)]
 mod loopback_held_tests;
