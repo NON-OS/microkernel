@@ -17,9 +17,9 @@ path = "src/lib.rs"
 [dependencies]
 isolation_stark = { path = "../isolation_stark", features = ["parallel", "forge"] }
 nonos_proof_abi = { path = "../nonos_proof_abi" }
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
-stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
+stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
 
 [profile.dev.package."*"]
 opt-level = 3

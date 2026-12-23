@@ -22,8 +22,8 @@ path = "src/lib.rs"
 [dependencies]
 # STARKs from main, at the commit the starks input names of the flake, which
 # tools/nonos-starks-sync writes into the lock.
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
 nonos-device-attest = { path = "../../nonos-device-attest", default-features = false }
 blake3 = { version = "1.5", default-features = false, features = ["pure"] }
 # NPSB1, the one bundle format of a proof of this machine.

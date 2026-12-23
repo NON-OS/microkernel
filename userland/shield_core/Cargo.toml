@@ -20,9 +20,9 @@ name = "nox_shield_core"
 path = "src/lib.rs"
 
 [dependencies]
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8", "parallel"] }
-stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["not_before", "parallel"] }
-nox_prover = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["not_before", "parallel"] }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8", "parallel"] }
+stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["not_before", "parallel"] }
+nox_prover = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["not_before", "parallel"] }
 # The prover proves on every core, as on the phones, through std threads.
 rayon = "=1.12.0"
 nox_verified = { path = "verified" }

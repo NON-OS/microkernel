@@ -2,9 +2,9 @@ name: starks-bump
 
 # STARKs is the trust path, pinned once: the `starks` input in flake.lock.
 # Each day this looks at STARKs main. When it has moved, it moves the input,
-# writes the new commit into every Cargo.lock (tools/nonos-starks-sync), runs
-# nix flake check, and opens a pull request with the result. It never merges:
-# A maintainer reads the STARKs change and merges it, or does not.
+# writes the new commit into every Cargo.toml and Cargo.lock
+# (tools/nonos-starks-sync), runs nix flake check, and opens a pull request
+# with the result. It never merges: a maintainer reads the STARKs change and merges it, or does not.
 #
 # A pull request opened with the workflow's token does not start other
 # workflows, so ci.yml runs on it when a maintainer pushes to it or reruns it.
@@ -52,7 +52,7 @@ jobs:
             echo "moved=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Write the commit into every lock
+      - name: Write the commit into every manifest and lock
         if: steps.move.outputs.moved == 'true'
         run: nix develop --command python3 tools/nonos-starks-sync 2>&1 | tee sync.log
 
@@ -88,7 +88,7 @@ jobs:
             echo "STARKs main moved from \`${OLD:0:9}\` to \`${NEW:0:9}\`:"
             echo "https://github.com/NON-OS/STARKs/compare/${OLD}...${NEW}"
             echo
-            echo "flake.lock moves the \`starks\` input; tools/nonos-starks-sync wrote the commit into every Cargo.lock."
+            echo "flake.lock moves the \`starks\` input; tools/nonos-starks-sync wrote the commit into every Cargo.toml and Cargo.lock."
             echo
             echo "nix flake check: **${VERDICT}**"
             echo

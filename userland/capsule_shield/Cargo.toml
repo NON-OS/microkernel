@@ -18,7 +18,7 @@ path = "src/main.rs"
 # The phones' wallet core, with nox_prover unchanged inside it.
 nox_shield_core = { package = "nonos_shield_core", path = "../shield_core" }
 # The same nox_prover shield_core links, to check the periodic cache it ships.
-nox_prover = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["not_before", "parallel"] }
+nox_prover = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["not_before", "parallel"] }
 # The pool the parallel phases of the prover run on, sized and stacked here.
 rayon = "=1.12.0"
 shield_wire = { path = "../shield_wire" }

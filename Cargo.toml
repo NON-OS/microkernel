@@ -1612,8 +1612,8 @@ nonos_receipt = { path = "userland/nonos_receipt", optional = true }
 # writes them with (adr/0024).
 nonos_toolchain_bundle = { path = "userland/nonos_toolchain_bundle" }
 # The gate verifier of the STARK project, no_std: the proof of the kernel slot,
-# and the v4 capsule trailers a development image still takes. Cargo.lock pins it.
-nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
+# and the v4 capsule trailers a development image still takes. Pinned by rev.
+nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
 # The format 7 aggregate verifier of the boot aggregate (nonos-boot-aggregate).
 nonos_stark_set = { package = "nonos-stark", path = "stark-attest/crates/stark-core", optional = true }
 # Synchronization. spin is the kernel-wide lock primitive (no_std,

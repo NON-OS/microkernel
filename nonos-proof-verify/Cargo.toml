@@ -64,7 +64,7 @@ required-features = ["release-roots"]
 nonos-attest-path = { path = "../nonos-attest-path", features = ["alloc"] }
 nonos-boot-measure = { path = "../nonos-boot-measure" }
 # The gates' verifier, from the same STARK project the enroll tool pins.
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
 blake3 = "1"
 constant_time_eq = { version = "0.4.2", optional = true }
 nonos-device-attest = { path = "../nonos-device-attest", default-features = false, optional = true }
