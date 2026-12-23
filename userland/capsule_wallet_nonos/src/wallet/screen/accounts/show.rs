@@ -58,7 +58,8 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
         number: "10",
         title: "Accounts",
         back: true,
-        backdrop: Some(Backdrop::Settings),
+        /* What a look says takes the room of the picture. */
+        backdrop: state.acct.scan.is_none().then_some(Backdrop::Settings),
         failure: state.failure,
         footer: &footer,
         status: &status,
