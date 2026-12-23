@@ -25,6 +25,7 @@ mod reference;
 mod reference_tests;
 mod size_tests;
 mod two_client_tests;
+mod two_save_crash_tests;
 mod user_dirs_tests;
 mod wire_tests;
 
