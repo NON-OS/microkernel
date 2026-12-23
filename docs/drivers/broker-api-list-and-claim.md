@@ -47,4 +47,4 @@ other attach failure refuses the claim.
 
 Every later call on the device carries the epoch, and calls on a grant name the
 grant id. A call with an old epoch fails with -116, `ERRNO_STALE`
-([`src/syscall/microkernel/errnos.rs:57`](../../src/syscall/microkernel/errnos.rs#L57 "ERRNO_INPROGRESS")).
+([`src/syscall/microkernel/errnos.rs:59`](../../src/syscall/microkernel/errnos.rs#L59 "ERRNO_INPROGRESS")).

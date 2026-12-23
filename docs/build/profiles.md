@@ -102,7 +102,7 @@ A build profile decides what an image can ever do. A [boot mode](../overview/glo
 | boot mode | network | what the kernel does differently |
 |---|---|---|
 | Standard | yes | nothing |
-| Hardened | yes | nothing beyond reporting the mode to programs, as it does for every mode (`BOOT_PROFILE_HARDENED`, [`src/syscall/microkernel/procstat_boot.rs:29`](../../src/syscall/microkernel/procstat_boot.rs#L29 "BOOT_PROFILE_HARDENED")) |
+| Hardened | yes | nothing beyond reporting the mode to programs, as it does for every mode (`BOOT_PROFILE_HARDENED`, [`src/syscall/microkernel/procstat_boot.rs:30`](../../src/syscall/microkernel/procstat_boot.rs#L30 "BOOT_PROFILE_HARDENED")) |
 | Safe Mode | no | starts no audio driver and no optional app |
 | Air-Gapped | no | starts no network driver or network service |
 | Recovery | no | goes straight to its desktop; setup does not run |

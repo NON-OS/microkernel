@@ -4,7 +4,7 @@ The loader shows three screens before the kernel runs: the boot menu, the checks
 
 ## The boot menu
 
-The selected entry stands large, with a line that says what it does or what this machine lacks for it. The timer runs 10 seconds, or as long as kernel setup says, and starts the default entry ([`nonos-bootloader/src/setup/early.rs:88`](../../nonos-bootloader/src/setup/early.rs#L88 "default_wait_s")); any key holds it.
+The selected entry stands large, with a line that says what it does or what this machine lacks for it. The timer runs 10 seconds, or as long as kernel setup says, and starts the default entry ([`nonos-bootloader/src/setup/early.rs:135`](../../nonos-bootloader/src/setup/early.rs#L135 "default_wait_s")); any key holds it.
 
 | Key | What it does |
 |---|---|
@@ -18,7 +18,7 @@ The selected entry stands large, with a line that says what it does or what this
 
 The look is kept between boots when the firmware keeps it. The M key still sets the bit for no motion, and nothing changes with it, because no screen moves.
 
-What an entry needs comes from `needs`, the same list the policy refusal names ([`nonos-bootloader/src/bootmenu/ready.rs:42`](../../nonos-bootloader/src/bootmenu/ready.rs#L42 "needs")).
+What an entry needs comes from `needs`, the same list the policy refusal names ([`nonos-bootloader/src/bootmenu/ready.rs:44`](../../nonos-bootloader/src/bootmenu/ready.rs#L44 "needs")).
 
 ## The checks
 
@@ -33,7 +33,7 @@ The mark fills clockwise from the top as checks pass, one part for each of the f
 | Image | the size | the kernel was loaded to its addresses |
 
 - A row is drawn as passed only after its check has passed. The loader reports each one where the work is done ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")), and the time is that work without the drawing.
-- The time comes from the cycle counter, measured once against a 2 ms firmware stall. With a counter that did not move there is no time, and the row leaves it out ([`nonos-bootloader/src/display/boot/ledger/clock.rs:47`](../../nonos-bootloader/src/display/boot/ledger/clock.rs#L47 "since")).
+- The time comes from the cycle counter, measured once against a 2 ms firmware stall. With a counter that did not move there is no time, and the row leaves it out ([`nonos-bootloader/src/display/boot/ledger/clock.rs:48`](../../nonos-bootloader/src/display/boot/ledger/clock.rs#L48 "since")).
 - A check this machine cannot make is shown as not checked, in amber, and its part of the mark stays dark. Without a TPM that is the rollback floor. The verdict on the serial port then says how many passed, and not that the kernel is verified ([`nonos-bootloader/src/display/tui/text.rs:274`](../../nonos-bootloader/src/display/tui/text.rs#L274 "summary")).
 - A development loader checks the path and not the proof, and its row says so ([`nonos-bootloader/src/kernel_verify/verify.rs:92`](../../nonos-bootloader/src/kernel_verify/verify.rs#L92 "proof_value")).
 
@@ -70,7 +70,7 @@ A missing serial port costs nothing, and a stuck one a bounded wait once ([`nono
 `cargo test` in `nonos-bootloader/boot_proofs` mounts the drawing from its source and holds:
 
 - the picture of every state at 800x600, 1920x1080 and 3840x2160 against kept hashes ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:408`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L408 "every_shot_is_the_golden_one"));
-- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:591`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L591 "nothing_is_lit_before_its_check_has_passed"));
+- that no row and no part of the mark is lit before its check has passed ([`nonos-bootloader/boot_proofs/src/tui_tests/screens.rs:593`](../../nonos-bootloader/boot_proofs/src/tui_tests/screens.rs#L593 "nothing_is_lit_before_its_check_has_passed"));
 - that text stays on the display, apart, and readable over the picture, for every refusal at nine sizes;
 - that damaged pictures decode to nothing; the fuzz target `nxa_decode` feeds it more.
 

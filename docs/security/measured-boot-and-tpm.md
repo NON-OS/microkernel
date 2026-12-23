@@ -16,7 +16,7 @@ The firmware hashes every UEFI application it starts with the PE Authenticode SH
 
 ## PCR 9: the admitted kernel
 
-The loader extends PCR 9 once, in `measure_kernel`, after the kernel STARK trailer has passed and no choice of the person can change the kernel any more, and only when it found measured boot active ([`nonos-bootloader/src/entry/pipeline.rs:59`](../../nonos-bootloader/src/entry/pipeline.rs#L59 "measure_kernel")). The data is 64 bytes, the kernel BLAKE3 hash then the kernel root the loader was built with. The loader hashes it with SHA-256 and the firmware TCG2 extend hashes it again, so on a PCR 9 that starts at zero, as `measure_kernel` documents ([`nonos-bootloader/src/boot/attestation/kernel_pcr.rs:37`](../../nonos-bootloader/src/boot/attestation/kernel_pcr.rs#L37 "measure_kernel")):
+The loader extends PCR 9 once, in `measure_kernel`, after the kernel STARK trailer has passed and no choice of the person can change the kernel any more, and only when it found measured boot active ([`nonos-bootloader/src/entry/pipeline.rs:60`](../../nonos-bootloader/src/entry/pipeline.rs#L60 "measure_kernel")). The data is 64 bytes, the kernel BLAKE3 hash then the kernel root the loader was built with. The loader hashes it with SHA-256 and the firmware TCG2 extend hashes it again, so on a PCR 9 that starts at zero, as `measure_kernel` documents ([`nonos-bootloader/src/boot/attestation/kernel_pcr.rs:37`](../../nonos-bootloader/src/boot/attestation/kernel_pcr.rs#L37 "measure_kernel")):
 
 ```text
 PCR9 = SHA-256(0^32 || SHA-256(SHA-256(kernel_blake3 || kernel_attest_root)))
