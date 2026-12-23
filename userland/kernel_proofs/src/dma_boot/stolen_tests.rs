@@ -30,14 +30,18 @@ fn only_the_intel_display_at_its_place_has_stolen_memory() {
 
 #[test]
 fn the_listed_generations_say_where_their_bdsm_is() {
-    for device in [0x1616, 0x22B0, 0x1912, 0x5917, 0x5A84, 0x3184, 0x3E92, 0x9BC5] {
+    for device in
+        [0x1616, 0x1912, 0x5917, 0x5A84, 0x3184, 0x3E92, 0x9BC5, 0x0A84, 0x1A84, 0x87C0, 0x87CA]
+    {
         assert_eq!(generation(device), Some(Bdsm::Low), "{device:#x}");
     }
     for device in [0x8A52, 0x4571, 0x4E55, 0x9A49, 0x4C8A, 0x4680, 0xA7A0] {
         assert_eq!(generation(device), Some(Bdsm::Wide), "{device:#x}");
     }
-    for device in [0x0042, 0x0102, 0x0166, 0x0412, 0x0A16, 0x0D26, 0x0F31, 0x7D55, 0x56A0] {
-        assert_eq!(generation(device), None, "{device:#x}: older, newer or discrete");
+    for device in
+        [0x0042, 0x0102, 0x0166, 0x0412, 0x0A16, 0x0D26, 0x0F31, 0x7D55, 0x56A0, 0x22B0, 0x87C1]
+    {
+        assert_eq!(generation(device), None, "{device:#x}: older, newer, Cherryview or discrete");
     }
 }
 
