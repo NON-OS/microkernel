@@ -6,5 +6,13 @@
   "new": "    if true {",
   "test": "bringup_trace",
   "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "loader-dots-in-a-development-build",
+  "file": "nonos-bootloader/src/handoff/exit/fb_probe.rs",
+  "old": "feature = \"exit-dots\"",
+  "new": "feature = \"dev-mode\"",
+  "test": "bringup_trace",
+  "crate": "userland/kernel_proofs"
  }
 ]
