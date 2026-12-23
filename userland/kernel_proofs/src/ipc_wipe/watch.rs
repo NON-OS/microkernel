@@ -16,7 +16,10 @@
 
 //! A pass-through allocator that, for the one block a test names, keeps
 //! what the block held at the moment it was freed, and counts each thread
-//! allocations so a test can show a path makes none.
+//! allocations so a test can show a path makes none. A thread can also
+//! give itself a heap that is nearly full (`with_heap_left`): past the
+//! bytes it allows, an allocation fails, as it does in a kernel whose heap
+//! is spent.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -33,6 +36,10 @@ static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 std::thread_local! {
     static ALLOCS: Cell<u64> = const { Cell::new(0) };
+    /// Bytes this thread has allocated and not freed.
+    static LIVE: Cell<i64> = const { Cell::new(0) };
+    /// The most `LIVE` may reach; i64::MAX for no limit.
+    static LIMIT: Cell<i64> = const { Cell::new(i64::MAX) };
 }
 
 // SAFETY: every block comes from System and goes back to it with the
@@ -40,8 +47,17 @@ std::thread_local! {
 unsafe impl GlobalAlloc for Watching {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         ALLOCS.with(|n| n.set(n.get() + 1));
+        let size = layout.size() as i64;
+        let live = LIVE.with(Cell::get);
+        if live.saturating_add(size) > LIMIT.with(Cell::get) {
+            return core::ptr::null_mut();
+        }
         // SAFETY: the `alloc` request of the caller, passed to System unchanged.
-        unsafe { System.alloc(layout) }
+        let p = unsafe { System.alloc(layout) };
+        if !p.is_null() {
+            LIVE.with(|n| n.set(live + size));
+        }
+        p
     }
     unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
         if WATCHED.compare_exchange(p as usize, 0, SeqCst, SeqCst).is_ok() {
@@ -51,6 +67,7 @@ unsafe impl GlobalAlloc for Watching {
             unsafe { core::ptr::copy_nonoverlapping(p, seen.0.as_mut_ptr(), n) };
             seen.1 = n;
         }
+        LIVE.with(|n| n.set(n.get() - layout.size() as i64));
         // SAFETY: `p` came from System through `alloc` above, with this layout,
         // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, layout) }
@@ -77,4 +94,19 @@ pub fn allocs_during<R>(f: impl FnOnce() -> R) -> (u64, R) {
     let before = ALLOCS.with(Cell::get);
     let r = f();
     (ALLOCS.with(Cell::get) - before, r)
+}
+
+/// Bytes this thread holds allocated, counted from its start.
+pub fn live_bytes() -> i64 {
+    LIVE.with(Cell::get)
+}
+
+/// `f` with a heap that has `left` bytes free for this thread: an
+/// allocation past them fails.
+pub fn with_heap_left<R>(left: usize, f: impl FnOnce() -> R) -> R {
+    let before = LIMIT.with(Cell::get);
+    LIMIT.with(|l| l.set(LIVE.with(Cell::get).saturating_add(left as i64)));
+    let r = f();
+    LIMIT.with(|l| l.set(before));
+    r
 }
