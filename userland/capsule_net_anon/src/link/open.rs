@@ -39,7 +39,7 @@ use super::versions_read::read_until_versions;
 /// Dial `relay`, prove it is the relay the consensus named, and hand back a link.
 pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
     let mut socket = Socket::open(tcp_port, relay.address, relay.or_port).map_err(connect_error)?;
-    trace::say_addr(b"link tcp up", relay.address, relay.or_port);
+    trace::say(b"link tcp up");
 
     /*
      * Relays accept any name, and a fixed string would make every client of

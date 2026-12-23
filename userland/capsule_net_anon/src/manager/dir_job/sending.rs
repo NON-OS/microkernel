@@ -33,7 +33,7 @@ impl Job {
             }
         }
         if self.sent < self.request.len() {
-            trace::say_addr(b"dir request not sent", self.address, self.dir_port);
+            trace::say(b"dir request not sent");
             return Progress::Fail;
         }
         self.stage = Stage::Reading;

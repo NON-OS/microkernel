@@ -74,6 +74,8 @@ mod nym_lookup_tests;
 #[cfg(test)]
 mod parked_tests;
 #[cfg(test)]
+mod relay_lines_tests;
+#[cfg(test)]
 mod reply_tests;
 #[cfg(test)]
 mod request_fuzz_tests;

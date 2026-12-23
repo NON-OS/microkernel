@@ -39,8 +39,6 @@ pub(super) enum Stage {
 
 pub struct Job {
     pub(super) handle: u32,
-    pub(super) address: [u8; 4],
-    pub(super) dir_port: u16,
     pub(super) request: Vec<u8>,
     pub(super) sent: usize,
     pub(super) stage: Stage,

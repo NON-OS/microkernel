@@ -43,7 +43,7 @@ impl Job {
             _ => true,
         };
         if refused || now >= self.deadline {
-            trace::say_addr(b"dir never established", self.address, self.dir_port);
+            trace::say(b"dir never established");
             return Progress::Fail;
         }
         Progress::Wait

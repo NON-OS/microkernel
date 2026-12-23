@@ -48,11 +48,7 @@ impl Job {
                 return Progress::Fail;
             };
             if !fits(self.raw.len(), read) {
-                trace::say_addr(
-                    b"dir answer longer than any directory document",
-                    self.address,
-                    self.dir_port,
-                );
+                trace::say(b"dir answer longer than any directory document");
                 return Progress::Fail;
             }
             let closed = read == 0 && finished(tcp_port, self.handle);
@@ -60,7 +56,7 @@ impl Job {
                 Step::Keep => self.raw.extend_from_slice(&chunk[..read]),
                 Step::Late => {
                     let line = b"dir answer still arriving past its deadline";
-                    trace::say_addr(line, self.address, self.dir_port);
+                    trace::say(line);
                     return Progress::Fail;
                 }
                 /*

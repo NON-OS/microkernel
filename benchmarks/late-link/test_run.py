@@ -28,7 +28,7 @@ import run  # noqa: E402
 DESKTOP = "[KERNEL] spawn name=desktop_shell pid 12\n"
 BIND = "[NET-CORE] bind: interface up on virtio_net\n"
 LEASE = "[DHCP] lease 10.0.2.15/24 gw 10.0.2.2 from 10.0.2.2\n"
-GATEWAY = "[NET-NYM] gateway bound 1.2.3.4\n"
+GATEWAY = "[NET-NYM] gateway bound\n"
 
 
 class Verdict(unittest.TestCase):

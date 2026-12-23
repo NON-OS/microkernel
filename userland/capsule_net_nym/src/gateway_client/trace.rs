@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `[NET-NYM] gateway` debug lines: the stage and code of a failed connection, and
-//! the IPv4 address a session bound to.
+//! that a session bound, without the gateway's address.
 
 use nonos_libc::slice::bytes::debug_line;
 
@@ -41,23 +41,10 @@ pub fn fail(stage: &[u8], code: u16) {
     debug_line(&line[..n + 1]);
 }
 
-/// Report the gateway a session was established with.
-pub fn bound(ip: [u8; 4]) {
-    let mut line = [0u8; 64];
-    let mut n = 0;
-    for &b in b"[NET-NYM] gateway bound " {
-        line[n] = b;
-        n += 1;
-    }
-    for (i, &octet) in ip.iter().enumerate() {
-        if i > 0 {
-            line[n] = b'.';
-            n += 1;
-        }
-        n += write_u16(&mut line[n..], octet as u16);
-    }
-    line[n] = b'\n';
-    debug_line(&line[..n + 1]);
+/// Report that a session was established. The gateway's address stays off
+/// the log: a person did not ask to see it.
+pub fn bound() {
+    debug_line(b"[NET-NYM] gateway bound\n");
 }
 
 fn write_u16(out: &mut [u8], mut v: u16) -> usize {

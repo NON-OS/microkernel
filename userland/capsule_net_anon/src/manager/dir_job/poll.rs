@@ -63,8 +63,7 @@ impl Job {
                 Progress::Fail => break,
                 Progress::Done => {
                     let _ = close(tcp_port, self.handle);
-                    return finish(&self.raw, self.address, self.dir_port)
-                        .map_or(Poll::Failed, Poll::Done);
+                    return finish(&self.raw).map_or(Poll::Failed, Poll::Done);
                 }
             }
         }
