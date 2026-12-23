@@ -1,0 +1,178 @@
+[
+ {
+  "name": "net-tcp-est-ack-old-new",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "let new = seq::gt(hdr.ack, e.tcb.send.una);",
+  "new": "let new = seq::leq(e.tcb.send.una, hdr.ack);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-rtt-resent",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "            if oldest.xmits == 1 {",
+  "new": "            if oldest.xmits >= 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-no-retx",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "        e.retx.ack(hdr.ack, crate::clock::now_ms());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-no-cc",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "        e.cc.on_new_ack();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-win-old",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "    if seq::leq(e.tcb.send.una, hdr.ack)\n        && crate",
+  "new": "    if true\n        && crate",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-probe-count",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "        e.persist.unanswered = 0;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-wl-kept",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "        e.tcb.send.wl1 = hdr.seq;\n        e.tcb.send.wl2 = hdr.ack;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-ack-no-drain",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_ack.rs",
+  "old": "    if new || opened {",
+  "new": "    if new {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-dup-any-ack",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "old": "        && hdr.ack == e.tcb.send.una\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-dup-data",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "old": "        && payload.is_empty())",
+  "new": "        && true)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-dup-nothing-out",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "old": "if e.retx.is_empty() || !e.cc.on_dup_ack() {",
+  "new": "if !e.cc.on_dup_ack() {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-dup-seq",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "old": "        t.send.nxt = seg.seq;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-dup-uncounted",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_dup_ack.rs",
+  "old": "        seg.xmits = seg.xmits.saturating_add(1);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-range-future",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/ack_range.rs",
+  "old": "seq::leq(ack, e.tcb.send.nxt) && seq::leq",
+  "new": "seq::leq(ack, e.tcb.send.nxt.wrapping_add(1)) && seq::leq",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-range-ancient",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/ack_range.rs",
+  "old": "&& seq::leq(e.tcb.send.una.wrapping_sub(MAX_SND_WND), ack)",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-reply-stale-wnd",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/reply_ack.rs",
+  "old": "    e.tcb.recv.wnd = e.rwnd();\n    RxAction::Reply",
+  "new": "    RxAction::Reply",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-step-no-ack-flag",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/step.rs",
+  "old": "    if !hdr.has_flag(FLAG_ACK) {\n        return RxAction::None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-step-dup-on-window",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/step.rs",
+  "old": "if !handle_ack::handle_ack(e, hdr) && e.tcb.send.window_of(hdr.window) == window_before {",
+  "new": "if !handle_ack::handle_ack(e, hdr) {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-step-ack-every",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/step.rs",
+  "old": "    if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {\n        e.tcb.recv.wnd",
+  "new": "    if false {\n        e.tcb.recv.wnd",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-step-fin-silent",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/step.rs",
+  "old": "    if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {\n        e.tcb.recv.wnd",
+  "new": "    if payload.is_empty() {\n        e.tcb.recv.wnd",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-fin-gap",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_fin.rs",
+  "old": "hdr.has_flag(FLAG_FIN) && e.reasm.is_empty() && seq::leq",
+  "new": "hdr.has_flag(FLAG_FIN) && seq::leq",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-est-fin-ahead",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/established/handle_fin.rs",
+  "old": "&& seq::leq(hdr.seq, e.tcb.recv.nxt) {",
+  "new": "{",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
