@@ -21,6 +21,8 @@ use nonos_boot::boot::{
     attest_kernel, commit_rollback, enforce_policy, measure_kernel, run_crypto_verification,
     run_elf_parse, run_handoff_prepare, run_kernel_load,
 };
+use nonos_boot::crypto::keys::KERNEL_KEY_IS_RELEASE;
+use nonos_boot::handoff::types::{rollback_module, RollbackRecord};
 use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use nonos_boot::setup;
@@ -69,7 +71,10 @@ pub fn run_verified_boot(
     let evidence = boot_evidence(&st);
     let mut install = install_source(&st, &kernel_data, intent, evidence.modules());
     install.profile = mode.handoff_flag();
-    install.rollback = nonos_boot::handoff::types::rollback_module(accepted);
+    install.rollback = rollback_module(accepted.map(|index| {
+        let (held, scheme) = (crypto_result.held, crypto_result.scheme);
+        RollbackRecord::new(index, held, scheme, KERNEL_KEY_IS_RELEASE)
+    }));
     install.setup = chosen.module();
     install.dma_consent = chosen.dma;
     install.floor_approval = super::floor_approval::floor_approval_module(&st);

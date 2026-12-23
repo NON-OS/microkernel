@@ -16,23 +16,32 @@
 
 use uefi::prelude::*;
 
+use crate::handoff::types::HeldTo;
 use crate::image_format::{has_production_footer, parse_image_footer};
 
 use crate::menu::SecurityMode;
 
-pub fn check_rollback(st: &mut SystemTable<Boot>, data: &[u8], mode: SecurityMode, gop: bool) {
+/// The floor the image is held to; the boot stops here when it is below it.
+pub fn check_rollback(
+    st: &mut SystemTable<Boot>,
+    data: &[u8],
+    mode: SecurityMode,
+    gop: bool,
+) -> HeldTo {
     use crate::display::boot::ledger::{live, ROLLBACK};
     use crate::display::{text::Text, StageStatus};
     live::event(ROLLBACK, StageStatus::Running);
     if !has_production_footer(data) {
         live::note(ROLLBACK, Text::new().push(b"no footer: development image"));
-        return live::event(ROLLBACK, StageStatus::Unchecked);
+        live::event(ROLLBACK, StageStatus::Unchecked);
+        return HeldTo::default();
     }
     let parsed = match parse_image_footer(data) {
         Ok(parsed) => parsed,
         Err(_) => {
             live::note(ROLLBACK, Text::new().push(b"footer unreadable"));
-            return live::event(ROLLBACK, StageStatus::Unchecked);
+            live::event(ROLLBACK, StageStatus::Unchecked);
+            return HeldTo::default();
         }
     };
     // Gate on rollback_index, the field bound into the kernel signature
@@ -41,5 +50,5 @@ pub fn check_rollback(st: &mut SystemTable<Boot>, data: &[u8], mode: SecurityMod
     // the floor; rollback_index cannot be altered without breaking the
     // signature that was already verified before this runs.
     let rollback_index = parsed.footer.rollback_index as u64;
-    super::floor::enforce_floor(st, mode, gop, rollback_index);
+    super::floor::enforce_floor(st, mode, gop, rollback_index)
 }

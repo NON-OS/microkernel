@@ -26,7 +26,7 @@ pub use init::{init_nonos_keys, init_production_keys, is_initialized};
 pub use query::{
     get_build_timestamp, get_key_fingerprint, get_nonos_key, get_nonos_key_id, key_count,
 };
-pub use state::{KEYSTORE, NONOS_MLDSA65_PUBLIC_KEY, NONOS_SIGNING_KEY};
+pub use state::{KERNEL_KEY_IS_RELEASE, KEYSTORE, NONOS_MLDSA65_PUBLIC_KEY, NONOS_SIGNING_KEY};
 pub use store::KeyStore;
 pub use types::{KeyId, MAX_KEYS, PK_LEN};
 pub use util::{constant_time_eq, derive_keyid};

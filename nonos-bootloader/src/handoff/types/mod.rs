@@ -48,7 +48,10 @@ pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
 pub use install::InstallHandoff;
 pub use memory::MemoryMap;
-pub use rollback::{rollback_module, RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
+pub use rollback::{
+    rollback_module, HeldTo, RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN,
+    ROLLBACK_SCHEME_ED25519, ROLLBACK_SCHEME_MLDSA65, ROLLBACK_STATE_DISK, ROLLBACK_STATE_TPM,
+};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
 pub use system::{
     AcpiInfo, Module, Modules, SmbiosInfo, Timing, MODULE_KIND_BOOT_MEDIA,

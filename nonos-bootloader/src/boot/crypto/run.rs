@@ -34,13 +34,13 @@ pub fn run_crypto_verification(
     mode: SecurityMode,
 ) -> (CryptoVerifyResult, BootCryptoState) {
     let mut state = BootCryptoState::new();
-    let result = compute_hash(st, data, &mut state, gop);
+    let mut result = compute_hash(st, data, &mut state, gop);
     update_stage(STAGE_ED25519_VERIFY, StageStatus::Running);
     draw_boot_progress(6, TOTAL_BOOT_STAGES);
     extract_signature_for_display(data, &mut state, gop);
     state.signature_valid = Some(result.signature_valid);
     verify_signature(st, &result, mode, gop);
-    check_rollback(st, data, mode, gop);
+    result.held = check_rollback(st, data, mode, gop);
     draw_boot_progress(7, TOTAL_BOOT_STAGES);
     (result, state)
 }

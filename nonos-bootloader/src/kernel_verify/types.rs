@@ -14,11 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::handoff::types::HeldTo;
+
 pub const SIGNATURE_SIZE: usize = 64;
 
 #[derive(Debug, Clone)]
 pub struct CryptoVerifyResult {
     pub signature_valid: bool,
+    /// ROLLBACK_SCHEME_*: the signatures that passed, each on its own.
+    pub scheme: u8,
+    /// The floor the image was held to, once the check of it ran.
+    pub held: HeldTo,
     pub kernel_hash_preview: [u8; 8],
     pub kernel_hash_full: [u8; 32],
     pub kernel_code_size: usize,
@@ -33,6 +39,8 @@ impl Default for CryptoVerifyResult {
     fn default() -> Self {
         Self {
             signature_valid: false,
+            scheme: 0,
+            held: HeldTo::default(),
             kernel_hash_preview: [0u8; 8],
             kernel_hash_full: [0u8; 32],
             kernel_code_size: 0,

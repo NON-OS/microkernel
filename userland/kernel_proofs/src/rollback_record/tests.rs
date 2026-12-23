@@ -94,11 +94,16 @@ fn every_reserved_byte_must_be_zero() {
 #[test]
 fn the_loader_writes_version_two() {
     let text: String = LOADER.chars().filter(|c| !c.is_whitespace()).collect();
-    assert!(
-        text.contains("RollbackRecord{index,version:ROLLBACK_VERSION,..RollbackRecord::default()}")
-    );
-    let loader =
-        RollbackRecord { index: 9, version: ROLLBACK_VERSION, ..RollbackRecord::default() };
+    assert!(text.contains("scheme,version:ROLLBACK_VERSION,key_class,reserved:[0;4],}"));
+    let loader = RollbackRecord {
+        index: 9,
+        floor: 7,
+        state: 2,
+        scheme: 3,
+        version: ROLLBACK_VERSION,
+        key_class: 1,
+        reserved: [0; 4],
+    };
     assert!(read(&bytes(&loader)).is_ok(), "what the loader sends today is accepted");
 }
 

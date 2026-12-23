@@ -19,3 +19,5 @@
 pub mod anti_rollback;
 // The rollback counter's commands and sequences (REVIEW R20).
 pub mod tpm_nv;
+
+pub use anti_rollback::Floor;
