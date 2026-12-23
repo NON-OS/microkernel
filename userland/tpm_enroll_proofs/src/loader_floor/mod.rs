@@ -52,6 +52,8 @@ pub mod policy_cmd;
 pub mod policy_digest;
 #[path = "../../../../nonos-bootloader/src/security/anti_rollback/raise_rule.rs"]
 pub mod raise_rule;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/settings_lock.rs"]
+pub mod settings_lock;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/settings_mac.rs"]
 pub mod settings_mac;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/submit.rs"]

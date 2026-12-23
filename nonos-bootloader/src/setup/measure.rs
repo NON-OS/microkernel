@@ -24,16 +24,20 @@
 //! (userland/nsh_attest); a choice of one person in it would fail them all.
 //! Nothing the kernel seals binds PCR 12, so no key it holds moves with a
 //! setting. The seal on the saved settings does bind it, at zero, which is
-//! why this runs after the save and before the hand-off.
+//! why this runs after the save and before the hand-off. The PCR is read back:
+//! when the firmware did not extend it the command is sent to the TPM, and if
+//! PCR 12 still stands at zero the saved record is given up, since the
+//! running system could then make its seal.
 //!
 //!   PCR12 = SHA-256(0^32 || SHA-256(SHA-256(domain || record || dma)))
 
+use sha2::{Digest, Sha256};
 use uefi::prelude::*;
 
 use super::choose::Chosen;
 use crate::handoff::types::setup::SETUP_LEN;
 use crate::log::logger::log_warn;
-use crate::security::{extend_pcr_measurement, tpm_present, PCR_SETUP};
+use crate::security::{close_settings, extend_pcr_measurement, tpm_present, Lock, PCR_SETUP};
 
 const DOMAIN: &[u8; 22] = b"NONOS:SETUP:CONFIG:v1\0";
 
@@ -48,6 +52,16 @@ pub fn measure(st: &mut SystemTable<Boot>, chosen: &Chosen) {
     config[DOMAIN.len()..DOMAIN.len() + SETUP_LEN].copy_from_slice(&chosen.record());
     config[DOMAIN.len() + SETUP_LEN] = crate::boot_entry::dma_consent(st.runtime_services()) as u8;
     if !extend_pcr_measurement(st, PCR_SETUP, &config) {
-        log_warn("setup", "the TPM did not take the measurement of the settings");
+        log_warn("setup", "the firmware did not log the measurement of the settings");
+    }
+    /* The value the firmware would have extended with. */
+    let digest = Sha256::digest(Sha256::digest(config));
+    match close_settings(st.boot_services(), &digest.into()) {
+        Lock::Closed => {}
+        Lock::Unknown => log_warn("setup", "the TPM does not say what PCR 12 holds"),
+        Lock::Open => {
+            log_warn("setup", "PCR 12 was not extended: the saved settings are given up");
+            super::store::give_up(st.boot_services(), st.runtime_services());
+        }
     }
 }

@@ -26,6 +26,7 @@ use super::pair_state::{pair_state_with, PairState};
 use super::policy_key::release_policy;
 use super::read::nv_read_counter;
 use super::selftest::tpm_counter_selftest;
+use super::settings_lock::{close, Lock};
 use super::settings_mac::settings_mac;
 use crate::security::tpm_extend::submit_tpm_command;
 use uefi::table::boot::BootServices;
@@ -33,6 +34,11 @@ use uefi::table::boot::BootServices;
 pub fn seal_settings(bs: &BootServices, data: &[u8]) -> Option<[u8; 32]> {
     let mut submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
     settings_mac(&mut submit, data)
+}
+
+/// Close the lock on the seal with `digest`, unless it is closed.
+pub fn close_settings(bs: &BootServices, digest: &[u8; 32]) -> Lock {
+    close(&mut |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok(), digest)
 }
 
 pub fn save_counter(bs: &BootServices) -> Option<u64> {
