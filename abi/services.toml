@@ -281,7 +281,7 @@ BAD_VERSION = { code = 2, errno = "EPROTO" }
 BAD_OP = { code = 3, errno = "EPROTO" }
 BAD_LEN = { code = 4, errno = "EINVAL" }
 NO_HANDLE = { code = 5, errno = "EBADF" }
-NO_TRANSPORT = { code = 6, errno = { CONNECT = "ENOTCONN", CONNECT_NB = "ENOTCONN", BIND = "EADDRINUSE", LISTEN = "EADDRINUSE", ACCEPT = "ECONNABORTED", SEND = "EPIPE", RECV = "ECONNRESET", POLL = "ENOTCONN", other = "EIO" } }
+NO_TRANSPORT = { code = 6, errno = { CONNECT = "ENOTCONN", CONNECT_NB = "ENOTCONN", BIND = "EADDRINUSE", LISTEN = "EADDRINUSE", ACCEPT = "ECONNABORTED", SEND = "EPIPE", RECV = "ECONNRESET", POLL = "ENOTCONN", SHUTDOWN = "ENOTCONN", other = "EIO" } }
 TABLE_FULL = { code = 7, errno = "ENFILE" }
 BAD_FAMILY = { code = 8, errno = "EAFNOSUPPORT" }
 BAD_KIND = { code = 9, errno = "EPROTONOSUPPORT" }

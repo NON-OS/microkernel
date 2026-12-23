@@ -87,8 +87,8 @@ fn every_status_reads_as_the_abi_names_it_at_every_op() {
     assert_eq!(status_error(OP_BIND, 11).kind(), ErrorKind::Other, "11 is unassigned: EPROTO");
 }
 
-/// `NO_TRANSPORT` (6) reads as the ABI names it for each op. SHUTDOWN, which
-/// the ABI leaves to `other` (EIO), std reads as `NotConnected`, as POLL.
+/// `NO_TRANSPORT` (6) reads as the ABI names it for each op, and as `other`
+/// for the ops it names no errno for.
 #[test]
 fn no_transport_reads_as_the_abi_names_it_per_op() {
     let status = section("sockets.status");
@@ -101,6 +101,7 @@ fn no_transport_reads_as_the_abi_names_it_per_op() {
         (" SEND", OP_SEND),
         (" RECV", OP_RECV),
         (" POLL", OP_POLL),
+        (" SHUTDOWN", OP_SHUTDOWN),
     ];
     for (key, op) in named {
         let errno = quoted(line, key).expect(key);
