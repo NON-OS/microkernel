@@ -30,9 +30,15 @@ pub fn handle_syscall(id: u64, a0: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: 
     let Some(number) = SyscallNumber::from_u64(id) else {
         return ret_errno(errnos::ENOSYS);
     };
+    count_syscall();
+    contract_dispatch(number, SyscallArgs::new([a0, a1, a2, a3, a4, a5])).value as u64
+}
+
+/// Counts a call the kernel is about to serve: for its caller, for the launch
+/// trace and in the total.
+pub fn count_syscall() {
     let pid = crate::process::current_pid().unwrap_or(0);
     crate::process::accounting::bump(pid, crate::process::accounting::Kind::Syscall);
     crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_syscall(pid);
     crate::process::accounting::bump_total(crate::process::accounting::Total::Syscalls);
-    contract_dispatch(number, SyscallArgs::new([a0, a1, a2, a3, a4, a5])).value as u64
 }

@@ -16,7 +16,7 @@
 
 //! The machine's tick count and the work paced by it.
 //!
-//! Every CPU takes the timer interrupt, each from its own LAPIC timer, but
+//! Every CPU takes the timer interrupt, each from a timer of its own, but
 //! the tick count is the machine's clock: counted on all of them it ran as
 //! many times fast as there were CPUs online. So only the boot CPU calls
 //! these. The rest of the tick handler is per CPU: its time slice, its
@@ -27,12 +27,12 @@ use super::state;
 
 /*
  * The load average's weights are worked for a five-second sample
- * (`process/scheduler/loadavg/math.rs`); the LAPIC preemption timer runs at 100 Hz.
+ * (`process/scheduler/loadavg/math.rs`); the preemption timer runs at 100 Hz.
  */
 const LOAD_SAMPLE_TICKS: u64 = 500;
 
 /// Count one tick of the machine's clock.
-pub(super) fn advance() {
+pub(crate) fn advance() {
     state::increment_ticks();
     if option_env!("NONOS_FBCONSOLE").is_some() {
         super::heartbeat::on_tick(state::get_ticks());
@@ -40,7 +40,7 @@ pub(super) fn advance() {
 }
 
 /// The work that runs every so many ticks of the machine's clock.
-pub(super) fn paced_work() {
+pub(crate) fn paced_work() {
     if state::get_ticks() % 10 == 0 {
         crate::arch::acpi_power_button_tick(state::get_ticks());
     }

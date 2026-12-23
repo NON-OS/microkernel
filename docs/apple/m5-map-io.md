@@ -105,7 +105,7 @@ task has its own TPIDR2_EL0, and a foreign exec starts with none of it
 ([`fresh_image`](../../src/arch/aarch64/fpu/sme_tpidr2.rs#L52 "fresh_image")). A foreign signal is refused while streaming mode or ZA
 is live ([`guest.rs:34`](../../src/arch/aarch64/fpu/guest.rs#L34 "refuse_if_sme_live")). HWCAP2 names SME, SME2 and SME2p1 at spawn
 ([`hwcap.rs:69`](../../src/arch/aarch64/cpu/hwcap.rs#L69 "sme"), [`src/arch/aarch64/cpu/start_words.rs:34`](../../src/arch/aarch64/cpu/start_words.rs#L34 "put")). A
-core without SME refuses, and says why ([`refuse_sme`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L90 "refuse_sme")). Tide `sme` class
+core without SME refuses, and says why ([`refuse_sme`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L98 "refuse_sme")). Tide `sme` class
 tiles sixteen rows and sixteen activations an instruction through the
 streaming unit outer products ([`arm_sme.rs:19`](../../userland/tide_engine/src/kernels/arm_sme.rs#L19 "sixteen")), and on macOS the
 bench declares it from sysctl ([`macos.rs:19`](../../userland/tide_bench/src/macos.rs#L19 "FEAT_SME"),

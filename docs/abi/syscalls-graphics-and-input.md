@@ -59,7 +59,7 @@ the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
 - `AbiStatus::Unavailable` is declared and never used: every entry is routed
   ([`src/syscall/abi/status.rs:23-24`](../../src/syscall/abi/status.rs#L23-L24 "Unavailable")).
 - `handle_syscall` in `src/syscall/entry.rs` is a second entry point that no
-  architecture calls ([`src/syscall/entry.rs:29-38`](../../src/syscall/entry.rs#L29-L38 "handle_syscall")).
+  architecture calls ([`src/syscall/entry.rs:29-35`](../../src/syscall/entry.rs#L29-L35 "handle_syscall")).
 
 ## See also
 

@@ -20,6 +20,8 @@ pub mod arch {
 }
 
 #[cfg(test)]
+mod counter_tests;
+#[cfg(test)]
 mod level_tests;
 #[cfg(test)]
 mod order_tests;

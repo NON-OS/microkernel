@@ -18,38 +18,35 @@
 //! tick of the scheduler and wakes the sleepers whose deadline has passed.
 
 use crate::arch::aarch64::timer::set_timer;
+use crate::interrupts::timer::{clock, tick_count};
 use crate::process::scheduler::preemption::tick;
-use core::sync::atomic::{AtomicU64, Ordering};
 
 pub(super) const TICK_PERIOD_NS: u64 = 10_000_000;
 
-/// Ticks of the boot CPU, for its tick lines and the bring-up heartbeat.
-static BEATS: AtomicU64 = AtomicU64::new(0);
-
 pub(super) fn timer_tick(_intid: u32) {
     set_timer(TICK_PERIOD_NS);
+    // Only the boot CPU keeps the clock of the machine, and counts before
+    // the tick is charged, as on x86_64 (interrupts::timer::clock).
+    let counts = crate::arch::aarch64::cpu::id::cpu_id() == 0;
+    if counts {
+        clock::advance();
+    }
     tick();
     // The periodic tick is also when a timed sleep ends (arch::wake_timer):
     // a sleeper past its deadline wakes here, and one that outranks what
     // runs switches in at the return to EL0 (exceptions::handlers::el0_return).
     crate::interrupts::timer::wake_due();
-    // The heartbeat a NONOS_FBCONSOLE=1 build draws, from the boot CPU as
-    // x86_64 draws it from its clock (interrupts::timer::clock): with no
-    // serial in reach, a square that changes color is the proof the tick runs.
-    if crate::arch::aarch64::cpu::id::cpu_id() != 0 {
+    if !counts {
         return;
     }
-    let beat = BEATS.fetch_add(1, Ordering::Relaxed) + 1;
+    clock::paced_work();
     // A line for the first tick and the hundredth, a second on at 100 Hz:
     // on the panel, proof the timer interrupt reaches the kernel and keeps
     // coming. The serial lock masks interrupts, so this tick never waits
     // on a line its own CPU is writing.
-    match beat {
+    match tick_count() {
         1 => crate::sys::boot_log::ok("TICK", "first preemption tick on the boot CPU"),
         100 => crate::sys::boot_log::ok("TICK", "100 preemption ticks, 1 s at 100 Hz"),
         _ => {}
-    }
-    if option_env!("NONOS_FBCONSOLE").is_some() {
-        crate::interrupts::timer::heartbeat::on_tick(beat);
     }
 }

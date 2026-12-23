@@ -12,7 +12,7 @@ This page covers what each process costs the kernel, counted where it happens: t
 
 | Kind | Column | Counted at |
 |---|---|---|
-| `Syscall` | 0 | syscall entry ([`src/syscall/entry.rs:34`](../../src/syscall/entry.rs#L34 "Syscall"), [`src/arch/x86_64/syscall/manager/entry.rs:64-68`](../../src/arch/x86_64/syscall/manager/entry.rs#L64-L68 "Syscall")) |
+| `Syscall` | 0 | syscall entry ([`src/syscall/entry.rs:41`](../../src/syscall/entry.rs#L41 "Syscall"), [`src/arch/x86_64/syscall/manager/entry.rs:64-68`](../../src/arch/x86_64/syscall/manager/entry.rs#L64-L68 "Syscall")) |
 | `IpcTx` | 1 | send, call and reply ([`src/syscall/microkernel/ipc/send.rs:36`](../../src/syscall/microkernel/ipc/send.rs#L36 "IpcTx"), [`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:70`](../../src/syscall/microkernel/ipc/call/sys_ipc_call.rs#L70 "IpcTx")) |
 | `IpcRx` | 2 | a message copied out ([`src/syscall/microkernel/ipc/recv_take.rs:39`](../../src/syscall/microkernel/ipc/recv_take.rs#L39 "IpcRx")) |
 | `Fault` | 3 | the fault trampoline shim ([`src/interrupts/isr/trampolines/shims/errors.rs:56-60`](../../src/interrupts/isr/trampolines/shims/errors.rs#L56-L60 "Fault")) |
@@ -43,7 +43,7 @@ The scheduler tick table uses the same `Owners` type ([`src/process/scheduler/pr
 
 ## System totals
 
-`Total` names seven counters in one array of `AtomicU64` ([`src/process/accounting/totals.rs:22-38`](../../src/process/accounting/totals.rs#L22-L38 "Total")): `Syscalls`, `IpcMessages`, `Faults`, `Interrupts`, `Switches`, `UserTicks` and `KernelTicks`. `bump_total` is one relaxed add ([`src/process/accounting/totals.rs:51-54`](../../src/process/accounting/totals.rs#L51-L54 "bump_total")); `totals` reads all seven into `Totals` ([`src/process/accounting/totals.rs:56-67`](../../src/process/accounting/totals.rs#L56-L67 "totals")). The interrupt count is bumped by both APIC EOI paths ([`src/interrupts/apic/eoi.rs:22`](../../src/interrupts/apic/eoi.rs#L22 "bump_total"), [`src/arch/x86_64/interrupt/apic/ops_core.rs:71`](../../src/arch/x86_64/interrupt/apic/ops_core.rs#L71 "bump_total")). The `MkProcStat` header carries the totals and the idle ticks ([`src/syscall/microkernel/procstat_header_fill.rs:24-33`](../../src/syscall/microkernel/procstat_header_fill.rs#L24-L33 "totals")).
+`Total` names seven counters in one array of `AtomicU64` ([`src/process/accounting/totals.rs:22-38`](../../src/process/accounting/totals.rs#L22-L38 "Total")): `Syscalls`, `IpcMessages`, `Faults`, `Interrupts`, `Switches`, `UserTicks` and `KernelTicks`. `bump_total` is one relaxed add ([`src/process/accounting/totals.rs:51-54`](../../src/process/accounting/totals.rs#L51-L54 "bump_total")); `totals` reads all seven into `Totals` ([`src/process/accounting/totals.rs:56-67`](../../src/process/accounting/totals.rs#L56-L67 "totals")). The interrupt count is bumped by both APIC EOI paths ([`src/interrupts/apic/eoi.rs:22`](../../src/interrupts/apic/eoi.rs#L22 "bump_total"), [`src/arch/x86_64/interrupt/apic/ops_core.rs:71`](../../src/arch/x86_64/interrupt/apic/ops_core.rs#L71 "bump_total")) and, on aarch64, as each interrupt is served ([`src/arch/aarch64/exceptions/handlers/irq.rs:77`](../../src/arch/aarch64/exceptions/handlers/irq.rs#L77 "bump_total")). The `MkProcStat` header carries the totals and the idle ticks ([`src/syscall/microkernel/procstat_header_fill.rs:24-33`](../../src/syscall/microkernel/procstat_header_fill.rs#L24-L33 "totals")).
 
 ## Ticks: idle, user and kernel
 
