@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A link for the TCP proofs: every frame sent comes back to the same
-//! interface, and `cut` drops every frame, as a rebooting router does.
+//! interface, and `cut` drops every frame, as a rebooting router does. A
+//! lossy link drops a share of frames and swaps neighbours, from a fixed
+//! seed, so a run is the same every time.
 
 use std::collections::VecDeque;
 
@@ -29,6 +31,42 @@ pub struct Link {
     /// Drop every TCP segment to this port: a peer that sent a SYN and
     /// never hears the SYN-ACK.
     pub drop_to_port: Option<u16>,
+    /// Frames in a thousand dropped at random.
+    pub loss_per_mille: u32,
+    /// Frames in a thousand held back behind the next one.
+    pub reorder_per_mille: u32,
+    /// Every frame handed to the link, kept or not.
+    pub sent: usize,
+    seed: u64,
+}
+
+impl Link {
+    /// A link that drops and reorders, with `seed` choosing which frames.
+    pub fn lossy(loss_per_mille: u32, reorder_per_mille: u32, seed: u64) -> Link {
+        Link { loss_per_mille, reorder_per_mille, seed: seed | 1, ..Link::default() }
+    }
+
+    /// The next draw, 0 to 999 (xorshift64).
+    fn draw(&mut self) -> u32 {
+        self.seed ^= self.seed << 13;
+        self.seed ^= self.seed >> 7;
+        self.seed ^= self.seed << 17;
+        (self.seed % 1000) as u32
+    }
+
+    fn keep(&mut self, frame: Vec<u8>) {
+        if self.loss_per_mille > 0 && self.draw() < self.loss_per_mille {
+            return;
+        }
+        if self.reorder_per_mille > 0 && self.draw() < self.reorder_per_mille {
+            if let Some(last) = self.queue.pop_back() {
+                self.queue.push_back(frame);
+                self.queue.push_back(last);
+                return;
+            }
+        }
+        self.queue.push_back(frame);
+    }
 }
 
 fn tcp_dst_port(frame: &[u8]) -> Option<u16> {
@@ -76,8 +114,9 @@ impl TxToken for Tx<'_> {
         let mut frame = vec![0u8; len];
         let r = f(&mut frame);
         let dropped = self.0.drop_to_port.is_some_and(|p| tcp_dst_port(&frame) == Some(p));
+        self.0.sent += 1;
         if !self.0.cut && !dropped {
-            self.0.queue.push_back(frame);
+            self.0.keep(frame);
         }
         r
     }

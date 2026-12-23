@@ -17,6 +17,7 @@
 mod connect_gate_tests;
 mod dev_chain_gate_tests;
 mod direct_cut_tests;
+mod download_tests;
 #[path = "../../../capsule_net_core/src/handles/table.rs"]
 pub mod handles_table;
 pub(crate) mod link;
