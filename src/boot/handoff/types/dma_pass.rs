@@ -14,36 +14,52 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The DMA pass at boot: every endpoint the walk found is given its action
+//! The DMA pass at boot: every function the walk found is given its action
 //! (dma_plan.rs), the framebuffer owner is found from its BARs or stolen
 //! memory, and the owner's domain gets its RMRRs and the scanout where that
-//! lies in RAM or reserved memory (dma_scanout.rs). All hardware is behind
+//! lies in reserved memory (dma_scanout.rs); dma_steps.rs holds its steps. All hardware is behind
 //! `DmaHw`, so a host test runs the whole pass over recorded machines
 //! (kernel_proofs::dma_handoff).
 
 use super::dma::DmaHandoff;
-use super::dma_plan::{action, DmaAction, Endpoint};
-use super::dma_scanout::{domain_ranges, inside_one, scanout_mapping, ScanoutPlace};
+use super::dma_owner::owner_of;
+use super::dma_plan::{action, scanout_mismatch, DmaAction, Endpoint};
+use super::dma_steps::{behind_blocked, listed_unstopped, owner_domain};
 use super::dma_verdict::DmaAccepted;
 
 /// The most memory windows a function is asked for: its BARs and stolen
-/// memory, or its RMRRs.
+/// memory.
 pub const MAX_WINDOWS: usize = 8;
+/// The most RMRRs kept for the owner, as many as the DMAR parse names
+/// for one function.
+pub const MAX_RMRRS: usize = 16;
 
 /// What the pass reads and does, by function.
 pub trait DmaHw {
-    /// The functions of every segment, bridges included, at most `out.len()`.
+    /// Up to `out.len()` of the functions the walk found, VMD children too.
     fn endpoints(&self, out: &mut [Endpoint]) -> usize;
     /// Its memory BARs, base and length each.
     fn bars(&self, ep: &Endpoint, out: &mut [(u64, u64)]) -> usize;
     /// The stolen memory an integrated display scans out of, if any.
     fn stolen(&self, ep: &Endpoint) -> Option<(u64, u64)>;
-    /// The RMRRs the DMAR names for it.
+    /// The RMRRs the DMAR names for it, at most `out.len()` written; the
+    /// answer is how many it names.
     fn rmrrs(&self, ep: &Endpoint, out: &mut [(u64, u64)]) -> usize;
-    /// Whether `[base, base + len)` lies wholly in RAM or reserved memory.
-    fn ram_or_reserved(&self, base: u64, len: u64) -> bool;
-    fn stop(&mut self, ep: &Endpoint);
-    fn block(&mut self, ep: &Endpoint);
+    /// Whether `[base, base + len)` lies wholly in reserved or NVS memory.
+    fn reserved(&self, base: u64, len: u64) -> bool;
+    /// The function whose requester id `ep`'s DMA carries, when that is not
+    /// its own: a VMD child's VMD.
+    fn requester(&self, ep: &Endpoint) -> Option<(u16, u8, u8)>;
+    /// Clear Bus Master; whether it then reads back clear.
+    fn stop(&mut self, ep: &Endpoint) -> bool;
+    /// Keep `key` out of every domain and name it.
+    fn block(&mut self, key: (u16, u8, u8));
+    /// Whether `key` is kept out of every domain.
+    fn blocked(&self, key: (u16, u8, u8)) -> bool;
+    /// Every function but `owner` is kept out, ones found later included.
+    fn block_all_but(&mut self, owner: Option<(u16, u8, u8)>);
+    /// Record the framebuffer owner.
+    fn own(&mut self, ep: &Endpoint);
     fn map(&mut self, ep: &Endpoint, base: u64, len: u64);
 }
 
@@ -56,27 +72,12 @@ pub struct DmaPassed {
     pub mapped: u16,
     /// The framebuffer owner was found, exactly one function.
     pub owner_found: bool,
-}
-
-/// The one function whose window holds the framebuffer whole; None when
-/// none does or more than one does.
-pub fn owner_of<H: DmaHw>(hw: &H, eps: &[Endpoint], fb: (u64, u64)) -> Option<Endpoint> {
-    let mut found = None;
-    for ep in eps {
-        let mut w = [(0u64, 0u64); MAX_WINDOWS];
-        let mut n = hw.bars(ep, &mut w[..MAX_WINDOWS - 1]).min(MAX_WINDOWS - 1);
-        if let Some(stolen) = hw.stolen(ep) {
-            w[n] = stolen;
-            n += 1;
-        }
-        if inside_one(fb.0, fb.1, &w[..n]) {
-            if found.is_some() {
-                return None;
-            }
-            found = Some(*ep);
-        }
-    }
-    found
+    /// SCANOUT entries naming neither a display nor the owner.
+    pub scanout_mismatch: u16,
+    /// A scanout the owner's domain could not take.
+    pub scanout_elsewhere: bool,
+    /// The owner has more RMRRs than are kept.
+    pub rmrrs_cut: bool,
 }
 
 /// The pass, over every function `hw` lists (at most `room.len()`).
@@ -90,36 +91,35 @@ pub fn run<H: DmaHw>(
     let n = hw.endpoints(room).min(room.len());
     let eps = &room[..n];
     let owner = fb.and_then(|f| owner_of(hw, eps, f));
+    let key = owner.map(|o| o.key());
     let mut out = DmaPassed { owner_found: owner.is_some(), ..Default::default() };
-    let key = owner.map(|o| (o.segment, o.bus, o.devfn));
+    if let Some(o) = owner {
+        hw.own(&o);
+    }
+    if acc.entries_trusted {
+        listed_unstopped(hw, rec);
+    } else {
+        hw.block_all_but(key);
+    }
     for ep in eps {
+        out.scanout_mismatch += u16::from(acc.entries_trusted && scanout_mismatch(rec, ep, key));
         match action(acc, rec, ep, key) {
             DmaAction::Leave => out.left += 1,
+            DmaAction::Stop if hw.stop(ep) => out.stopped += 1,
+            // One that will not read back stopped is blocked instead.
             DmaAction::Stop => {
-                hw.stop(ep);
-                out.stopped += 1;
+                hw.block(ep.key());
+                out.blocked += 1;
             }
             DmaAction::Block => {
-                hw.block(ep);
+                let _ = hw.stop(ep);
+                hw.block(ep.key());
                 out.blocked += 1;
             }
         }
     }
+    out.blocked += behind_blocked(hw, eps);
     let Some(o) = owner else { return out };
-    let mut w = [(0u64, 0u64); MAX_WINDOWS];
-    let bars = hw.bars(&o, &mut w).min(MAX_WINDOWS);
-    let place = match acc.scanout {
-        Some((b, l)) if inside_one(b, l, &w[..bars]) => ScanoutPlace::OwnBar,
-        Some((b, l)) if hw.ram_or_reserved(b, l) => ScanoutPlace::RamOrReserved,
-        _ => ScanoutPlace::Elsewhere,
-    };
-    let mut rm = [(0u64, 0u64); MAX_WINDOWS];
-    let r = hw.rmrrs(&o, &mut rm).min(MAX_WINDOWS);
-    let mut ranges = [(0u64, 0u64); MAX_WINDOWS + 1];
-    let m = domain_ranges(&rm[..r], scanout_mapping(acc.scanout, place), &mut ranges);
-    for &(b, l) in &ranges[..m] {
-        hw.map(&o, b, l);
-        out.mapped += 1;
-    }
+    owner_domain(hw, acc, &o, &mut out);
     out
 }

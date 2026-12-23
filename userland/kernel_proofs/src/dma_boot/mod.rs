@@ -18,7 +18,7 @@
 //! memory map rules and the record kept for bring-up (arch/x86_64/dma_pass),
 //! mounted from the kernel, and the hardware side read as text.
 
-pub use super::dma_handoff::dma_pass::MAX_WINDOWS;
+pub use super::dma_handoff::dma_pass::MAX_RMRRS;
 
 /// The memory types of the hand-off map, numbered as UEFI numbers them.
 pub mod memory {
@@ -43,6 +43,8 @@ pub mod kept;
 pub mod memory_rule;
 #[path = "../../../../src/arch/x86_64/dma_pass/stolen_rule.rs"]
 pub mod stolen_rule;
+#[path = "../../../../src/arch/x86_64/dma_pass/stop_rule.rs"]
+pub mod stop_rule;
 
 #[cfg(test)]
 mod bringup_glue_tests;
@@ -54,3 +56,5 @@ mod glue_tests;
 mod kept_tests;
 #[cfg(test)]
 mod rule_tests;
+#[cfg(test)]
+mod stop_tests;

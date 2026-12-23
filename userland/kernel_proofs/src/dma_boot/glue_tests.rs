@@ -21,6 +21,7 @@
 const INIT: &str = include_str!("../../../../src/kernel_core/init/entry/microkernel_init.rs");
 const HW: &str = include_str!("../../../../src/arch/x86_64/dma_pass/hw.rs");
 const PASS: &str = include_str!("../../../../src/arch/x86_64/dma_pass/pass.rs");
+const WALK: &str = include_str!("../../../../src/arch/x86_64/dma_pass/walk.rs");
 
 fn flat(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
@@ -40,24 +41,54 @@ fn the_pass_runs_right_before_dma_protection() {
 }
 
 #[test]
-fn the_pass_acts_only_on_an_accepted_record() {
-    let pass = flat(PASS);
-    assert!(pass.contains("DmaVerdict::Accepted(acc)=>acc,_=>{"));
-    assert!(pass.contains("say(run(&muthw,&acc,&h.dma,fb,&mutroom));"));
-    assert!(pass.contains("vec![blank;devices.len()]"), "room for every function");
+fn the_pass_runs_whole_on_an_accepted_record() {
+    // Pinned whole, comments aside: a return before the pass is seen.
+    let text: String = PASS
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .collect::<String>()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    let at = &text[text.find("pubfnrun_boot_pass(){").expect("run_boot_pass")..];
+    assert!(at.starts_with(
+        "pubfnrun_boot_pass(){\
+         letSome(h)=crate::boot::handoff::get_handoff()else{return};\
+         letfb=h.framebuffer().map(|f|(f.ptr,f.size));\
+         letpresent=h.has_flag(flags::DMA_HANDOFF);\
+         letacc=matchcheck(present,&h.dma,fb,h.has_flag(flags::PROFILE_HARDENED)){\
+         DmaVerdict::Accepted(acc)=>acc,"
+    ));
+    let tail = &at[at.find("letmap=unsafe{h.mmap.entries()};").expect("the map")..];
+    assert!(tail.starts_with(
+        "letmap=unsafe{h.mmap.entries()};\
+         letdevices=crate::drivers::pci::scan_and_collect();"
+    ));
+    assert!(tail.contains(
+        "letmutroom=vec![blank;devices.len()];\
+         letmuthw=KernelHw{devices,map};\
+         say(run(&muthw,&acc,&h.dma,fb,&mutroom));}"
+    ));
+    assert_eq!(
+        at[..at.find("letmap=").unwrap()].matches("return").count(),
+        3,
+        "absent, refused, no hand-off"
+    );
 }
 
 #[test]
-fn stop_and_block_clear_bus_mastering_and_block_is_kept_and_named() {
+fn stop_reads_back_block_is_kept_and_named() {
     let stop = flat(body(HW, "fn stop("));
-    assert!(stop.contains("update_command(|c|c&!CMD_BUS_MASTER)"));
+    assert!(stop.contains("stop_rule::stop(&mutCmd(config(ep)))"));
+    let walk = flat(WALK);
+    assert!(walk.contains("fnclear(&mutself,bits:u16){let_=self.0.update_command(|c|c&!bits);}"));
+    assert!(walk.contains("fnread(&self)->Option<u16>{self.0.read16(CFG_COMMAND).ok()}"));
     let block = flat(body(HW, "fn block("));
-    for step in ["self.stop(ep);", "kept::block((ep.segment,ep.bus,ep.devfn));", "say_blocked(ep);"]
-    {
+    for step in ["super::pass::say_blocked(key);", "kept::block(key);"] {
         assert!(block.contains(step), "{step}");
     }
-    let map = flat(body(HW, "fn map("));
-    assert!(map.contains("kept::map((ep.segment,ep.bus,ep.devfn),base,len);"));
+    let requester = flat(body(HW, "fn requester("));
+    assert!(requester.contains("letr=dma_requester(address(ep));"));
 }
 
 #[test]
@@ -68,4 +99,5 @@ fn the_windows_are_memory_bars_and_rmrrs_only_on_segment_zero() {
     let rmrrs = flat(body(HW, "fn rmrrs("));
     assert!(rmrrs.contains("ifep.segment!=0{return0;}"));
     assert!(rmrrs.contains("reserved_for(ep.bus,ep.devfn>>3,ep.devfn&7)"));
+    assert!(rmrrs.contains("letnamed=ranges.len();"), "how many the DMAR names");
 }

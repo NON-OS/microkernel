@@ -34,8 +34,12 @@ pub fn run_boot_pass() {
     let present = h.has_flag(flags::DMA_HANDOFF);
     let acc = match check(present, &h.dma, fb, h.has_flag(flags::PROFILE_HARDENED)) {
         DmaVerdict::Accepted(acc) => acc,
-        _ => {
+        DmaVerdict::Absent => {
             crate::sys::serial::println(b"[DMA] no DMA record from the loader; pass not run");
+            return;
+        }
+        DmaVerdict::Refused(_) => {
+            crate::sys::serial::println(b"[DMA] DMA record refused; pass not run");
             return;
         }
     };
@@ -44,7 +48,8 @@ pub fn run_boot_pass() {
     // where the direct map holds it whole.
     let map = unsafe { h.mmap.entries() };
     let devices = crate::drivers::pci::scan_and_collect();
-    let blank = Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, header: 0 };
+    let blank =
+        Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
     let mut room = vec![blank; devices.len()];
     let mut hw = KernelHw { devices, map };
     say(run(&mut hw, &acc, &h.dma, fb, &mut room));
@@ -57,11 +62,21 @@ fn say(done: DmaPassed) {
     line.str(b" blocked=").hex(u64::from(done.blocked));
     line.str(b" mapped=").hex(u64::from(done.mapped));
     line.str(if done.owner_found { b" owner found" } else { b" no owner" }).end();
+    if done.scanout_mismatch != 0 {
+        let mut line = Line::new();
+        line.str(b"[DMA] SCANOUT entries for neither a display nor the owner, stopped=");
+        line.hex(u64::from(done.scanout_mismatch)).end();
+    }
+    if done.scanout_elsewhere {
+        crate::sys::serial::println(b"[DMA] scanout outside the owner's BARs and reserved memory");
+    }
+    if done.rmrrs_cut {
+        crate::sys::serial::println(b"[DMA] the owner has more RMRRs than are kept");
+    }
 }
 
-pub(super) fn say_blocked(ep: &Endpoint) {
+pub(super) fn say_blocked((segment, bus, devfn): (u16, u8, u8)) {
     let mut line = Line::new();
-    line.str(b"[DMA] blocked ").hex(u64::from(ep.segment)).str(b":").hex(u64::from(ep.bus));
-    line.str(b":").hex(u64::from(ep.devfn >> 3)).str(b".").hex(u64::from(ep.devfn & 7));
-    line.str(b" class=").hex(u64::from(ep.class)).end();
+    line.str(b"[DMA] blocked ").hex(u64::from(segment)).str(b":").hex(u64::from(bus));
+    line.str(b":").hex(u64::from(devfn >> 3)).str(b".").hex(u64::from(devfn & 7)).end();
 }

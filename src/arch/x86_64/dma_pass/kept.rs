@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the boot DMA pass decided, kept for the remapping bring-up: the
-//! functions blocked, and the ranges mapped for the framebuffer's owner.
+//! What the boot DMA pass decided, kept for the remapping bring-up and for
+//! every claim after it: the functions blocked, whether every function but
+//! the owner is (a record that could not be trusted), the framebuffer's
+//! owner, and the ranges mapped for it.
 
-use super::MAX_WINDOWS;
+use super::MAX_RMRRS;
 use spin::Mutex;
 
 /// Segment, bus and devfn.
@@ -25,14 +27,14 @@ pub type Key = (u16, u8, u8);
 
 const MAX_BLOCKED: usize = 256;
 /// The owner's RMRRs and its scanout.
-pub const MAX_RANGES: usize = MAX_WINDOWS + 1;
+pub const MAX_RANGES: usize = MAX_RMRRS + 1;
 
 struct Kept {
     blocked: [Key; MAX_BLOCKED],
     count: usize,
-    /// More were blocked than kept: every function but the owner reads as
-    /// blocked.
-    overflow: bool,
+    /// More were blocked than kept, or the record could not be trusted:
+    /// every function but the owner reads as blocked, later ones too.
+    all_but_owner: bool,
     owner: Option<Key>,
     ranges: [(u64, u64); MAX_RANGES],
     mapped: usize,
@@ -41,7 +43,7 @@ struct Kept {
 static KEPT: Mutex<Kept> = Mutex::new(Kept {
     blocked: [(0, 0, 0); MAX_BLOCKED],
     count: 0,
-    overflow: false,
+    all_but_owner: false,
     owner: None,
     ranges: [(0, 0); MAX_RANGES],
     mapped: 0,
@@ -54,23 +56,38 @@ pub(super) fn block(key: Key) {
         return;
     }
     if n == MAX_BLOCKED {
-        kept.overflow = true;
+        kept.all_but_owner = true;
         return;
     }
     kept.blocked[n] = key;
     kept.count = n + 1;
 }
 
-/// `[base, base + len)` for the owner's domain; a second owner is never
-/// recorded, since the pass finds one or none.
+/// Every function but the owner reads as blocked from now on.
+pub(super) fn block_all_but(owner: Option<Key>) {
+    let mut kept = KEPT.lock();
+    kept.all_but_owner = true;
+    if kept.owner.is_none() {
+        kept.owner = owner;
+    }
+}
+
+/// The framebuffer's owner; set once, since the pass finds one or none.
+pub(super) fn own(key: Key) {
+    let mut kept = KEPT.lock();
+    if kept.owner.is_none() {
+        kept.owner = Some(key);
+    }
+}
+
+/// `[base, base + len)` for the owner's domain; nothing for another key.
 pub(super) fn map(key: Key, base: u64, len: u64) {
     let mut kept = KEPT.lock();
     let n = kept.mapped;
     let Some(end) = base.checked_add(len) else { return };
-    if kept.owner.is_some_and(|o| o != key) || n == MAX_RANGES {
+    if kept.owner != Some(key) || n == MAX_RANGES {
         return;
     }
-    kept.owner = Some(key);
     kept.ranges[n] = (base, end);
     kept.mapped = n + 1;
 }
@@ -78,7 +95,7 @@ pub(super) fn map(key: Key, base: u64, len: u64) {
 /// Whether the pass kept `key` out of every domain.
 pub fn blocked(key: Key) -> bool {
     let kept = KEPT.lock();
-    kept.blocked[..kept.count].contains(&key) || (kept.overflow && kept.owner != Some(key))
+    kept.blocked[..kept.count].contains(&key) || (kept.all_but_owner && kept.owner != Some(key))
 }
 
 /// The `[start, end)` ranges the pass gave `key`'s domain, and how many;

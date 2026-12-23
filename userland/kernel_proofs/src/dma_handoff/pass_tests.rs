@@ -24,14 +24,12 @@ use super::machines::{f, machine, pages, record, Machine};
 
 pub(super) fn pass(m: &mut Machine) -> DmaPassed {
     let DmaVerdict::Accepted(acc) = check(true, &m.rec, m.fb, false) else { panic!("refused") };
-    let mut room = [Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, header: 0 }; 64];
+    let blank =
+        Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
+    let mut room = [blank; 64];
     let rec = m.rec;
     let fb = m.fb;
     run(m, &acc, &rec, fb, &mut room)
-}
-
-pub(super) fn keys(eps: &[Endpoint]) -> Vec<(u16, u8, u8)> {
-    eps.iter().map(|e| (e.segment, e.bus, e.devfn)).collect()
 }
 
 /// A laptop: host bridge, root port, the integrated display scanning out of
@@ -60,11 +58,7 @@ fn a_laptop_with_integrated_graphics() {
     );
     let p = pass(&mut m);
     assert!(p.owner_found);
-    assert_eq!(
-        keys(&m.stopped),
-        vec![(0, 0, 0xA0), (0, 1, 0)],
-        "USB and NVMe stopped, bridges left"
-    );
+    assert_eq!(m.stopped(), vec![(0, 0, 0xA0), (0, 1, 0)], "USB and NVMe stopped, bridges left");
     assert!(m.blocked.is_empty());
     assert_eq!(
         m.mapped,
@@ -85,33 +79,29 @@ fn a_desktop_with_a_discrete_card() {
     let mut m = machine(funcs, vec![(0, 0x8000_0000), (0xE000_0000, 0x1000_0000)], Some(fb), rec);
     let p = pass(&mut m);
     assert!(p.owner_found);
-    assert_eq!(keys(&m.blocked), vec![(0, 3, 0)], "the NIC that would not stop");
-    assert!(m.stopped.is_empty());
+    assert_eq!(m.blocked, vec![(0, 3, 0)], "the NIC that would not stop");
+    assert!(m.stopped().is_empty());
     assert!(m.mapped.is_empty(), "a card's own BAR is never mapped, even listed reserved");
 }
 
-/// A VMD machine: the NVMe sits behind the VMD, on segment 1.
+/// A VMD machine: the NVMe sits behind the VMD, on segment 1, and reaches
+/// memory through the VMD's requester id. The VMD is left mastering, since
+/// nothing would turn it on again; the NVMe is stopped.
 #[test]
 fn a_vmd_machine() {
     let fb = (0x8000_0000, 0x3F_4800);
     let mut igpu = f(0, 0, 0x10, 0x03, 0);
     igpu.stolen = Some((0x8000_0000, 0x400_0000));
-    let funcs = vec![f(0, 0, 0, 0x06, 0), igpu, f(0, 0, 0x70, 0x01, 0), f(1, 0xE1, 0, 0x01, 0)];
-    let mut m = machine(
-        funcs,
-        vec![(0x8000_0000, 0x400_0000)],
-        Some(fb),
-        record(&[(0, 0, 0x10, 1)], pages(fb)),
-    );
-    pass(&mut m);
-    assert_eq!(
-        keys(&m.stopped),
-        vec![(0, 0, 0x70), (1, 0xE1, 0)],
-        "the VMD and the NVMe behind it"
-    );
-    assert_eq!(
-        m.mapped,
-        vec![(m.funcs[1].ep, 0x8000_0000, pages(fb).1)],
-        "the scanout, in reserved RAM"
-    );
+    let mut vmd = f(0, 0, 0x70, 0x01, 0);
+    vmd.ep.vmd = true;
+    let mut nvme = f(1, 0xE1, 0, 0x01, 0);
+    nvme.via = Some((0, 0, 0x70));
+    let funcs = vec![f(0, 0, 0, 0x06, 0), igpu, vmd, nvme];
+    let rec = record(&[(0, 0, 0x10, 1)], pages(fb));
+    let mut m = machine(funcs, vec![(0x8000_0000, 0x400_0000)], Some(fb), rec);
+    let p = pass(&mut m);
+    assert_eq!(m.stopped(), vec![(1, 0xE1, 0)], "the NVMe behind the VMD, not the VMD");
+    assert_eq!(p.left, 3, "the host bridge, the display and the VMD");
+    assert!(m.blocked.is_empty());
+    assert_eq!(m.mapped, vec![(m.funcs[1].ep, 0x8000_0000, pages(fb).1)], "the scanout");
 }
