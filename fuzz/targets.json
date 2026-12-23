@@ -1314,6 +1314,21 @@
       "target": "nsh_shell_line"
     },
     {
+      "crate": "userland/nsh_cvm_proofs",
+      "target": "cvm_x509",
+      "seed": true
+    },
+    {
+      "crate": "userland/nsh_cvm_proofs",
+      "target": "cvm_evidence",
+      "seed": true
+    },
+    {
+      "crate": "userland/nsh_cvm_proofs",
+      "target": "cvm_collateral",
+      "seed": true
+    },
+    {
       "crate": "userland/nonos_foreign_fs",
       "target": "volumes"
     },
