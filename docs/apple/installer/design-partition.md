@@ -5,14 +5,15 @@ disk.
 
 ## The partition build
 
-`partition` ([`flow_partition.rs`](../../../tools/nonos-install-mac/src/flow_partition.rs#L22 "partition")) shrinks the macOS container with `diskutil
-apfs resizeContainer` and adds two raw GPT partitions after it: the boot
-area, 4 GiB, and the data area, 128 GiB ([`BOOT_SIZE`](../../../tools/nonos-install-mac/src/disks.rs#L21 "BOOT_SIZE") and
-[`DATA_SIZE`](../../../tools/nonos-install-mac/src/disks.rs#L24 "DATA_SIZE")). Both sizes are fixed; neither is taken from the command line.
-It refuses without a backup completed today or
+`partition` ([`flow_partition.rs`](../../../tools/nonos-install-mac/src/flow_partition.rs#L23 "partition")) shrinks the macOS container with `diskutil
+apfs resizeContainer` and adds four raw GPT partitions after it: the boot
+area, the store, the plan and the data area ([`AREAS`](../../../tools/nonos-install-mac/src/area.rs#L21 "AREAS")). The last
+three carry the types the kernel finds them by on any NONOS disk
+([`places.rs:23`](../../../src/hardware/block_device/gpt/places.rs#L23 "NONOS_STORE")). The sizes are fixed ([`size`](../../../tools/nonos-install-mac/src/area.rs#L39 "size")), never taken
+from the command line. It refuses without a backup completed today or
 yesterday by the local time of the Mac, with less than 60 GB left free, when the
-record already names a store ([`flow_partition.rs:32`](../../../tools/nonos-install-mac/src/flow_partition.rs#L32 "ShrunkAlready")), or beside a NONOS-type
-partition no record names ([`flow_partition.rs:70`](../../../tools/nonos-install-mac/src/flow_partition.rs#L70 "NONOS")). It also refuses when macOS runs from anything but the internal
+record already names a store ([`flow_partition.rs:33`](../../../tools/nonos-install-mac/src/flow_partition.rs#L33 "ShrunkAlready")), or beside a NONOS-type
+partition no record names ([`flow_partition.rs:71`](../../../tools/nonos-install-mac/src/flow_partition.rs#L71 "NONOS")). It also refuses when macOS runs from anything but the internal
 storage (`Internal`, not `RemovableMediaOrExternalDevice`, in `diskutil
 info /`, [`apfs.rs:128`](../../../tools/nonos-install-mac/src/apfs.rs#L128 "internal")), and while any volume of the macOS container is locked or FileVault
 is being turned on or off in it (`Locked`, `CryptoMigrationOn` in `diskutil
@@ -35,16 +36,15 @@ the store is read again by its GPT UUID and must still have the device name
 and size the resize is given. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
 records every NONOS-type partition on the store disk
-([`settle`](../../../tools/nonos-install-mac/src/flow_areas.rs#L38 "settle")).
+([`settle`](../../../tools/nonos-install-mac/src/flow_areas.rs#L39 "settle")).
 
-The uninstall half ([`flow_unpartition.rs`](../../../tools/nonos-install-mac/src/flow_unpartition.rs#L50 "remove_partitions")) reads the partition list again
+The uninstall half ([`flow_unpartition.rs`](../../../tools/nonos-install-mac/src/flow_unpartition.rs#L57 "remove_partitions")) reads the partition list again
 before each erase, finds each area by its GPT UUID, and erases only while
 the recorded areas follow the store directly with nothing between. A run
 of `partition` cut off between adding an area and recording it leaves an
-area no line names; with the store on record, a boot-type partition
-directly after the store and a data-type one directly after that can only
-be that run, so uninstall takes each into the empty slot of the record
-and removes it ([`flow_unrecorded.rs`](../../../tools/nonos-install-mac/src/flow_unrecorded.rs#L16 "adopt_unrecorded")). A partition of the type anywhere
+area no line names; with the store on record, the areas directly after it,
+in the order they are added, can only be that run, so uninstall takes each into the empty slot of the record
+and removes it ([`flow_unrecorded.rs`](../../../tools/nonos-install-mac/src/flow_unrecorded.rs#L18 "adopt_unrecorded")). A partition of the type anywhere
 else is never taken.
 `diskutil` renumbers slices on every add and erase, so a device name read
 earlier is never used. It then grows the store back and compares its size

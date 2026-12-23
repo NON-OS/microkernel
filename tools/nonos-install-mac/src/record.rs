@@ -6,6 +6,8 @@
 //! (records.rs), and beside boot.bin on the NONOS data volume, one `key
 //! UUID` line each, and `store-size` in bytes.
 
+use crate::area::Area;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Record {
     /// The volume `prepare` added.
@@ -13,13 +15,36 @@ pub struct Record {
     /// The volume group of the NONOS install, from `stage`.
     pub group: Option<String>,
     /// From `partition`: the GPT UUIDs of macOS container physical store
-    /// it shrank, and of the boot and data partitions it added.
+    /// it shrank, and of the partitions it added (area.rs). `store` is that
+    /// of macOS; the package store of NONOS is `packages`.
     pub store: Option<String>,
     pub boot: Option<String>,
+    pub packages: Option<String>,
+    pub plan: Option<String>,
     pub data: Option<String>,
     /// The size of the store in bytes before `partition` shrank it, recorded
     /// before the shrink, so uninstall can tell whether macOS got it back.
     pub store_size: Option<u64>,
+}
+
+impl Record {
+    pub fn area(&self, area: Area) -> &Option<String> {
+        match area {
+            Area::Boot => &self.boot,
+            Area::Store => &self.packages,
+            Area::Plan => &self.plan,
+            Area::Data => &self.data,
+        }
+    }
+
+    pub fn area_mut(&mut self, area: Area) -> &mut Option<String> {
+        match area {
+            Area::Boot => &mut self.boot,
+            Area::Store => &mut self.packages,
+            Area::Plan => &mut self.plan,
+            Area::Data => &mut self.data,
+        }
+    }
 }
 
 /// An APFS UUID as diskutil prints it: 8-4-4-4-12 hex digits.
@@ -50,6 +75,8 @@ pub fn parse(text: &[u8]) -> Option<Record> {
             "group" => &mut r.group,
             "store" => &mut r.store,
             "boot" => &mut r.boot,
+            "packages" => &mut r.packages,
+            "plan" => &mut r.plan,
             "data" => &mut r.data,
             _ => return None,
         };
@@ -67,6 +94,8 @@ pub fn render(r: &Record) -> String {
         ("group", &r.group),
         ("store", &r.store),
         ("boot", &r.boot),
+        ("packages", &r.packages),
+        ("plan", &r.plan),
         ("data", &r.data),
     ];
     for (key, v) in all {

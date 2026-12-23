@@ -1,7 +1,7 @@
 # Installing with the partition build: the steps
 
 This page covers the three steps of the partition install, from building the
-installer to adding the boot and data areas.
+installer to adding the areas.
 
 ## 1. Build the installer, on the Mac
 
@@ -16,7 +16,7 @@ step 2, and `A1` naming the folder with the public keys:
         cargo build --release --features partition,dev-trust
 
 Without the `RUSTFLAGS` line the build stops at compile time: the flag is
-the sign-off that the partition code was reviewed ([`main.rs:56`](../../tools/nonos-install-mac/src/main.rs#L56 "release_partition_reviewed")). Drop
+the sign-off that the partition code was reviewed ([`main.rs:57`](../../tools/nonos-install-mac/src/main.rs#L57 "release_partition_reviewed")). Drop
 `dev-trust` when `boot.bin` is signed with the release keys
 ([release-signing.md](release-signing.md)).
 
@@ -32,7 +32,7 @@ the same prompts:
     # NONOS recoveryOS (1TR), Terminal:
     sh "/Volumes/NONOS - Data/nonos-install/recovery.sh"
 
-## 3. Add the boot area and the data area
+## 3. Add the four areas
 
 From the default macOS, with the charger in:
 
@@ -45,6 +45,7 @@ area device and GPT UUID. Note them, and keep
     diskutil list disk0
 
 It must show, in order, `Apple_APFS_ISC`, `Apple_APFS` (macOS, smaller by
-about 132 GiB), the boot area and the data area (shown by their type
-GUIDs, `E50AD0D6-…` and `183E2CB4-…`, [`disks.rs:17`](../../tools/nonos-install-mac/src/disks.rs#L17 "BOOT_TYPE")), then
+about 133 GiB), the boot, store, plan and data areas (shown by their type
+GUIDs, `E50AD0D6-…`, `94FB361A-…`, `6F5AE6D3-…` and `2FB2309E-…`,
+[`area.rs:29`](../../tools/nonos-install-mac/src/area.rs#L29 "kind")), then
 `Apple_APFS_Recovery` ([`layout.rs:16`](../../tools/nonos-install-mac/src/layout.rs#L16 "RECOVERY")).

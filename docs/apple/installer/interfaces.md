@@ -23,8 +23,8 @@ refused ([`cli.rs:17-25`](../../../tools/nonos-install-mac/src/cli.rs#L17-L25 "h
 | Exit status | Meaning |
 |---|---|
 | 0 | Done |
-| 1 | Stopped: the last lines of the log say `stopped: <reason>`, and nothing after that step was done ([`main.rs:161`](../../../tools/nonos-install-mac/src/main.rs#L161 "stopped")) |
-| 2 | Not started: usage, the log or the folder of the record could not be opened, or the trust given could not be read ([`main.rs:108`](../../../tools/nonos-install-mac/src/main.rs#L108 "exit")) |
+| 1 | Stopped: the last lines of the log say `stopped: <reason>`, and nothing after that step was done ([`main.rs:164`](../../../tools/nonos-install-mac/src/main.rs#L164 "stopped")) |
+| 2 | Not started: usage, the log or the folder of the record could not be opened, or the trust given could not be read ([`main.rs:109`](../../../tools/nonos-install-mac/src/main.rs#L109 "exit")) |
 
 ## What it runs
 
@@ -56,13 +56,13 @@ unlockVolume` in recoveryOS.
 | `NONOS - Data/nonos-install/install-record.txt` | 0644 | A copy of the record beside the stage |
 | `NONOS - Data/nonos-install/recovery.log` | written by `recovery.sh` | the log of the recoveryOS step |
 
-`~` is `/Users/$SUDO_USER` under sudo ([`main.rs:91`](../../../tools/nonos-install-mac/src/main.rs#L91 "SUDO_USER")). Folders the installer
+`~` is `/Users/$SUDO_USER` under sudo ([`main.rs:92`](../../../tools/nonos-install-mac/src/main.rs#L92 "SUDO_USER")). Folders the installer
 makes in it are mode 0700 and those of the person.
 
 ## The install record
 
 One line per entry, `key value`; any other line makes the record
-unreadable ([`record.rs:33`](../../../tools/nonos-install-mac/src/record.rs#L33 "parse")):
+unreadable ([`record.rs:58`](../../../tools/nonos-install-mac/src/record.rs#L58 "parse")):
 
 | Key | Value | Written by |
 |---|---|---|
@@ -70,7 +70,7 @@ unreadable ([`record.rs:33`](../../../tools/nonos-install-mac/src/record.rs#L33 
 | `group` | APFS volume group UUID | stage |
 | `store` | GPT partition UUID of macOS container physical store | partition, before the shrink |
 | `store-size` | bytes, decimal | partition, before the shrink |
-| `boot`, `data` | GPT partition UUID | partition, as each exists |
+| `boot`, `packages` (the store), `plan`, `data` | GPT partition UUID | partition, as each exists |
 
 ## boot.bin.sig
 
@@ -94,5 +94,8 @@ object ([`verify_tests.rs:114`](../../../tools/nonos-install-mac/src/tests/verif
 
 | Type GUID | Partition |
 |---|---|
-| `E50AD0D6-B66B-4852-8A35-3EA49017E627` | NONOS boot area ([`BOOT_TYPE`](../../../tools/nonos-install-mac/src/disks.rs#L17 "BOOT_TYPE")) |
-| `183E2CB4-0EF3-4FDC-81E1-328AE5BFE722` | NONOS data area ([`DATA_TYPE`](../../../tools/nonos-install-mac/src/disks.rs#L18 "DATA_TYPE")) |
+| `E50AD0D6-B66B-4852-8A35-3EA49017E627` | NONOS boot area ([`area.rs:31`](../../../tools/nonos-install-mac/src/area.rs#L31 "Boot")) |
+| `94FB361A-D500-4798-936B-06EB4685AA8F` | NONOS store ([`area.rs:32`](../../../tools/nonos-install-mac/src/area.rs#L32 "Store")) |
+| `6F5AE6D3-8FE5-4836-BA18-819E9FACC900` | NONOS plan and key header ([`area.rs:33`](../../../tools/nonos-install-mac/src/area.rs#L33 "Plan")) |
+| `2FB2309E-8C9C-4DE4-A941-0161EB222B66` | NONOS data area ([`area.rs:34`](../../../tools/nonos-install-mac/src/area.rs#L34 "Data")) |
+| `183E2CB4-0EF3-4FDC-81E1-328AE5BFE722` | the one data area of an earlier build, removed and never added ([`OLD_DATA_TYPE`](../../../tools/nonos-install-mac/src/area.rs#L25 "OLD_DATA_TYPE")) |

@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `partition`: the NONOS boot area and the NONOS data area, as raw
+//! `partition`: the NONOS areas (area.rs), as raw
 //! GPT partitions beside the container of macOS, which is shrunk to make room
 //! with `sudo diskutil apfs resizeContainer` and nothing else, as the Asahi
 //! installer makes its own. Stage 1 reads kernels from the boot area: the
@@ -10,6 +10,7 @@
 //! partition is recorded by its GPT UUID as soon as it exists, and the
 //! the size of store before any of it. flow_areas.rs adds the areas; flow_unpartition.rs undoes it.
 
+use crate::area::AREAS;
 use crate::disks::{plan, whole};
 use crate::flow::{default_view, list, running, Stop};
 use crate::flow_areas::{areas, disks, is_nonos, settle};
@@ -31,7 +32,7 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
         ));
         return Err(Stop::Refused(Refusal::ShrunkAlready(store)));
     }
-    if record.boot.is_some() || record.data.is_some() {
+    if AREAS.iter().any(|&a| record.area(a).is_some()) {
         return Err(Stop::Refused(Refusal::AlreadyThere(record_at.to_owned())));
     }
     let latest = mac.run("tmutil", &["latestbackup"]);

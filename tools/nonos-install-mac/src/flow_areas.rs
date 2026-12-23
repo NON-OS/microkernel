@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `partition` after the shrink: the boot area, and the data area when
-//! asked, each added after the last with `diskutil addPartition` and
+//! `partition` after the shrink: the areas of area.rs in their order, each
+//! added after the last with `diskutil addPartition` and
 //! recorded by its GPT UUID as soon as it exists. After any stop, `settle`
 //! reads the disk again and records every NONOS-type partition on the
 //! the disk of the store (partition refuses to start while any is there unrecorded,
@@ -8,7 +8,8 @@
 //! uninstall, or, when the record cannot hold it, the exact commands.
 //! `disks` is the partition list both halves read afresh each time.
 
-use crate::disks::{partitions, whole, Partition, BOOT_SIZE, BOOT_TYPE, DATA_SIZE, DATA_TYPE};
+use crate::area::{Area, AREAS};
+use crate::disks::{partitions, whole, Partition};
 use crate::flow::{plist, Stop};
 use crate::mac::Mac;
 use crate::record::Record;
@@ -28,9 +29,9 @@ fn save<M: Mac>(mac: &mut M, at: &str, record: &mut Record, next: Record) -> Res
     Err(Stop::Command("writing the install record"))
 }
 
-/// Whether `p` is of a NONOS partition type, boot or data.
+/// Whether `p` is of a NONOS partition type.
 pub fn is_nonos(p: &Partition) -> bool {
-    p.content.eq_ignore_ascii_case(BOOT_TYPE) || p.content.eq_ignore_ascii_case(DATA_TYPE)
+    Area::of(&p.content).is_some()
 }
 
 /// After a stop past the shrink: every NONOS-type partition on the store
@@ -45,9 +46,9 @@ pub fn settle<M: Mac>(mac: &mut M, store: &Partition, at: &str, record: &mut Rec
     };
     let Ok(parts) = disks(mac) else {
         mac.log(&format!(
-            "the partition list cannot be read: erase each partition of type {BOOT_TYPE} or \
-             {DATA_TYPE} on {} with `sudo diskutil eraseVolume free free <device>`, then run \
+            "the partition list cannot be read: erase each partition of type {} on {} with `sudo diskutil eraseVolume free free <device>`, then run \
              `sudo diskutil apfs resizeContainer {} 0`",
+            AREAS.map(Area::kind).join(" or "),
             whole(&store.device),
             store.device
         ));
@@ -60,8 +61,8 @@ pub fn settle<M: Mac>(mac: &mut M, store: &Partition, at: &str, record: &mut Rec
     let mut next = record.clone();
     let mut fits = true;
     for p in &ours {
-        let boot = p.content.eq_ignore_ascii_case(BOOT_TYPE);
-        let slot = if boot { &mut next.boot } else { &mut next.data };
+        let Some(area) = Area::of(&p.content) else { continue };
+        let slot = next.area_mut(area);
         match slot {
             Some(u) if u.eq_ignore_ascii_case(&p.uuid) => {}
             Some(_) => fits = false,
@@ -107,8 +108,8 @@ fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partit
     }
 }
 
-/// After the shrink: add and record the boot area, then the data area after
-/// it, each on record as soon as it exists.
+/// After the shrink: add each area after the last, on record as soon as it
+/// exists. The boot area, for the log.
 pub fn areas<M: Mac>(
     mac: &mut M,
     store: &Partition,
@@ -116,11 +117,14 @@ pub fn areas<M: Mac>(
     record: &mut Record,
 ) -> Result<Partition, Stop> {
     // The store is on record already, from before the shrink.
-    let boot = add(mac, &store.device, BOOT_TYPE, BOOT_SIZE)?;
-    let next = Record { boot: Some(boot.uuid.clone()), ..record.clone() };
-    save(mac, record_at, record, next)?;
-    let d = add(mac, &boot.device, DATA_TYPE, DATA_SIZE)?;
-    let next = Record { data: Some(d.uuid.clone()), ..record.clone() };
-    save(mac, record_at, record, next)?;
-    Ok(boot)
+    let mut added: Vec<Partition> = Vec::new();
+    for area in AREAS {
+        let after = added.last().unwrap_or(store).device.clone();
+        let p = add(mac, &after, area.kind(), area.size())?;
+        let mut next = record.clone();
+        *next.area_mut(area) = Some(p.uuid.clone());
+        save(mac, record_at, record, next)?;
+        added.push(p);
+    }
+    added.into_iter().next().ok_or(Stop::Command("diskutil addPartition"))
 }

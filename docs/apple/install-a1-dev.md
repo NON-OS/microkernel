@@ -49,7 +49,7 @@ sequenceDiagram
 ## When a step stops
 
 The installer ends a stop with `stopped: <reason>` and the path of the log, and
-changes nothing after the step named ([`main.rs:161`](../../tools/nonos-install-mac/src/main.rs#L161 "stopped")). The reasons are
+changes nothing after the step named ([`main.rs:164`](../../tools/nonos-install-mac/src/main.rs#L164 "stopped")). The reasons are
 [`Refusal`](../../tools/nonos-install-mac/src/guard.rs#L18 "Refusal") and [`Stop::Verify`](../../tools/nonos-install-mac/src/flow.rs#L21 "Verify"). The reasons a person can meet here:
 
 | Reason | Meaning | What to do |

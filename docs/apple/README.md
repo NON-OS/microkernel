@@ -66,7 +66,7 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 |---|---|
 | [install.md](install.md) | The route from macOS to the first stage on the panel and back: which build, what to have ready, the steps, going back |
 | [install-a1-dev.md](install-a1-dev.md) | The development build for the A1 run, with keys made for that run, step by step, and removing it |
-| [install-partition.md](install-partition.md) | The partition build: a boot area and a data area as GPT partitions beside macOS, and removing them |
+| [install-partition.md](install-partition.md) | The partition build: boot, store, plan and data areas as GPT partitions beside macOS, and removing them |
 | [installer/README.md](installer/README.md) | `nonos-install-mac`, the installer run from macOS: the index of its four pages |
 | [installer/overview.md](installer/overview.md) | What the installer is and where it sits |
 | [installer/design.md](installer/design.md) | How each installer command decides what to act on, tested on recorded M5 `diskutil` output |

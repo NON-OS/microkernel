@@ -21,7 +21,7 @@ keys `boot.bin` is checked against, and stops without them
 
 The partition build also needs `RUSTFLAGS="--cfg release_partition_reviewed"`,
 given only once its code is signed off; without it, debug and release
-builds with `--features partition` stop at compile time ([`main.rs:56`](../../../tools/nonos-install-mac/src/main.rs#L56 "release_partition_reviewed")).
+builds with `--features partition` stop at compile time ([`main.rs:57`](../../../tools/nonos-install-mac/src/main.rs#L57 "release_partition_reviewed")).
 The release binary built without the feature contains no
 `resizeContainer`, `eraseVolume` or `addPartition` string.
 
