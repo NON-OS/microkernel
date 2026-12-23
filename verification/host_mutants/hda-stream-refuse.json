@@ -1,0 +1,56 @@
+[
+ {
+  "name": "hda-start-restart-ignored",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "if !restart(driver) || !open(driver, true) {",
+  "new": "if !open(driver, true) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-open-ignored",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "if !restart(driver) || !open(driver, true) {",
+  "new": "if !restart(driver) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-failure-runs-on",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "            stream_run::stop(driver.regs, driver.stream_off);\n            let _ = open(driver, false);\n            return false;",
+  "new": "            let _ = open(driver, false);\n            return false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-failure-outputs-left",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "            stream_run::stop(driver.regs, driver.stream_off);\n            let _ = open(driver, false);\n            return false;",
+  "new": "            stream_run::stop(driver.regs, driver.stream_off);\n            return false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-failure-reported-ok",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "            let _ = open(driver, false);\n            return false;",
+  "new": "            let _ = open(driver, false);\n            return true;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-failure-marked-running",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "            let _ = open(driver, false);\n            return false;",
+  "new": "            let _ = open(driver, false);\n            *running = true;\n            return false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
