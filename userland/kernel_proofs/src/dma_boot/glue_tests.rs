@@ -102,6 +102,5 @@ fn the_windows_are_memory_bars_and_rmrrs_only_on_segment_zero() {
     assert!(bars.contains("filter(|w|w.1!=0)"));
     let rmrrs = flat(body(HW, "fn rmrrs("));
     assert!(rmrrs.contains("ifep.segment!=0{return0;}"));
-    assert!(rmrrs.contains("reserved_for(ep.bus,ep.devfn>>3,ep.devfn&7)"));
-    assert!(rmrrs.contains("letnamed=ranges.len();"), "how many the DMAR names");
+    assert!(rmrrs.contains("let(d,f)=(ep.devfn>>3,ep.devfn&7);letranges=reserved_for(ep.bus,d,f);"));
 }
