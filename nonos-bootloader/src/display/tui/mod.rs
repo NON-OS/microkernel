@@ -26,6 +26,7 @@ pub mod fill;
 pub mod model;
 pub mod nxa;
 pub mod scene;
+pub mod screen;
 pub mod setup;
 pub mod text;
 pub mod widget;

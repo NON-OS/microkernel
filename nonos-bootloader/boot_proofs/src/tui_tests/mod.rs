@@ -19,5 +19,6 @@
 
 mod art;
 mod mirror;
+mod screens;
 mod setup;
 mod widget;
