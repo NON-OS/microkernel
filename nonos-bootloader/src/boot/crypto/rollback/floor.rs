@@ -62,9 +62,9 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
             fatal_reset(st, "profile requires a TPM rollback floor");
         }
         Floor::Unprotected => {
-            live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
             log_info_st(st, "rollback", "no TPM floor: an older signed kernel would boot");
             live::note(ROLLBACK, Text::new().dec(index).push(b", no TPM floor"));
+            live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
             audit(AuditEvent::PolicyEnforced, 0, b"rollback floor off: no TPM counter");
             if gop {
                 log_warn(b"No TPM: rollback protection is off");
