@@ -24,7 +24,14 @@ use crate::tests::blit::magnify_tests::{shown, OUT, SH, SW};
 
 #[test]
 fn a_damaged_rectangle_redraws_exactly_what_it_covers() {
-    let l = Lens { z: 10, ox: 4, oy: 2 };
+    for z in [10, 5, 6, 7] {
+        covers_exactly(Lens { z, ox: 4, oy: 2 });
+    }
+}
+
+/* A fractional zoom (z not a multiple of 4) puts a canvas pixel's first
+ * screen pixel where rounding decides it. */
+fn covers_exactly(l: Lens) {
     for rect in [Rect { x: 6, y: 3, width: 3, height: 2 }, Rect { x: 0, y: 0, width: 5, height: 3 }]
     {
         let (screen, _) = shown(rect, l);
@@ -34,9 +41,18 @@ fn a_damaged_rectangle_redraws_exactly_what_it_covers() {
                 let covered = (rect.x..rect.x + rect.width).contains(&cx)
                     && (rect.y..rect.y + rect.height).contains(&cy);
                 let got = screen[(sy * SW + sx) as usize];
-                assert_eq!(got != OUT, covered, "at {sx},{sy}");
+                assert_eq!(got != OUT, covered, "{l:?} at {sx},{sy}");
             }
         }
     }
     assert!(shown(Rect { x: 0, y: 0, width: 4, height: 2 }, l).1.is_none(), "left of the lens");
+}
+
+#[test]
+fn a_rectangle_out_of_the_lens_on_one_side_draws_nothing() {
+    let l = Lens { z: 10, ox: 4, oy: 2 };
+    let left = shown(Rect { x: 0, y: 3, width: 4, height: 2 }, l);
+    assert!(left.1.is_none() && left.0.iter().all(|&p| p == OUT), "left of the lens only");
+    let above = shown(Rect { x: 6, y: 0, width: 3, height: 2 }, l);
+    assert!(above.1.is_none() && above.0.iter().all(|&p| p == OUT), "above the lens only");
 }
