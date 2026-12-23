@@ -49,3 +49,46 @@ fn the_page_asks_why_each_time_it_looks() {
     let listed = poll.find("p.listed_ms = Some(now);").expect("the slower asks");
     assert!(passkey < failed && failed < listed);
 }
+
+#[test]
+fn a_failure_goes_to_serial_once_a_pairing() {
+    use crate::bluetooth::panel::{pairing_news, Panel};
+    let mut p = Panel::new();
+    p.failed = Some(Failed { reason: 0x04, by_peer: true });
+    assert_eq!(pairing_news(&mut p), None, "nothing before the page asked");
+    let mut p = answered(IDLE, 0);
+    assert_eq!(pairing_news(&mut p), None, "none failed");
+    assert!(p.took_failed(&[0x04, 1]));
+    let said = ("The device refused: ", "the digits did not match");
+    assert_eq!(pairing_news(&mut p), Some(said));
+    assert_eq!(pairing_news(&mut p), None, "said once, not each poll");
+    assert!(p.took_failed(&[0, 0]));
+    assert_eq!(pairing_news(&mut p), None, "a new window cleared it");
+    assert!(p.took_failed(&[0x04, 1]));
+    assert_eq!(pairing_news(&mut p), Some(said), "the same failure again is a new pairing");
+    assert!(p.took_failed(&[0x0c, 0]));
+    assert_eq!(pairing_news(&mut p), Some(("Failed: ", "the numbers did not match")));
+}
+
+#[test]
+fn a_window_that_ran_out_goes_to_serial_once() {
+    use crate::bluetooth::panel::pairing_news;
+    let mut p = answered(IDLE, 0);
+    p.window_closed = true;
+    assert_eq!(pairing_news(&mut p), Some(("", "the pairing window closed")));
+    assert_eq!(pairing_news(&mut p), None);
+    p.window_closed = false;
+    assert_eq!(pairing_news(&mut p), None, "the next PAIR opened it");
+    p.window_closed = true;
+    assert_eq!(pairing_news(&mut p), Some(("", "the pairing window closed")));
+}
+
+#[test]
+fn the_poll_says_the_news_after_it_looks() {
+    let src = include_str!("../../../capsule_settings/src/bluetooth/service/poll.rs");
+    let poll = &src[src.find("pub fn poll(").expect("poll")..];
+    let look = poll.find("look(p, full);").expect("looks first");
+    let news = poll.find("pairing_news(p)").expect("then the news");
+    assert!(look < news);
+    assert!(poll.contains("Line::new(b\"SETTINGS\").text(b\"Bluetooth: pairing: \")"));
+}

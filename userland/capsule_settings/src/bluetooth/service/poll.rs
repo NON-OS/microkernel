@@ -26,7 +26,7 @@ use nonos_bt_proto::{DATA_AT, REPLY_MAX};
 use nonos_libc::mk_uptime_ms;
 
 use super::call::call;
-use crate::bluetooth::panel::{controller_news, refused, Panel, Reach};
+use crate::bluetooth::panel::{controller_news, pairing_news, refused, Panel, Reach};
 use nonos_app_skeleton::log_line::{say, Line};
 
 const LIST_MS: i64 = 5000;
@@ -37,6 +37,12 @@ pub fn poll(p: &mut Panel, full: bool) {
     look(p, full);
     if let Some(text) = controller_news(p) {
         let _ = say(&Line::new(b"SETTINGS").text(b"Bluetooth: ").text(text.as_bytes()));
+    }
+    // A failed pairing as the page words it, "Bluetooth: pairing: The
+    // device refused: the digits did not match", once a pairing.
+    if let Some((by, words)) = pairing_news(p) {
+        let line = Line::new(b"SETTINGS").text(b"Bluetooth: pairing: ").text(by.as_bytes());
+        let _ = say(&line.text(words.as_bytes()));
     }
 }
 

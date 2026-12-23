@@ -52,6 +52,10 @@ pub struct Panel {
     pub failed: Option<Failed>,
     /// The controller row as last said on serial (`controller_news`).
     pub said_controller: Option<&'static str>,
+    /// The pairing failure, and the closed window, last said on serial
+    /// (`pairing_news`).
+    pub said_failed: Option<Failed>,
+    pub said_closed: bool,
     pub request_id: u32,
 }
 
@@ -75,6 +79,8 @@ impl Panel {
             listed_ms: None,
             failed: None,
             said_controller: None,
+            said_failed: None,
+            said_closed: false,
             request_id: 0,
         }
     }
