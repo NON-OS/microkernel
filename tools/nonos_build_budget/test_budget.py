@@ -16,11 +16,13 @@
 """The budget measuring, judging and one-file edit, on host commands."""
 
 import os
+import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from nonos_build_budget import budget, measure
+from nonos_build_budget import budget, measure, tree
 
 GIB = budget.GIB
 
@@ -44,6 +46,18 @@ class Measure(unittest.TestCase):
         outer = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {inner!r}])"
         r = measure.run([sys.executable, "-c", outer], every=0.05)
         self.assertGreater(r["peak_bytes"], 48 << 20)
+
+    @unittest.skipUnless(shutil.which("ps"), "ps tells it where there is no /proc")
+    def test_without_proc_ps_tells_the_same_tree(self):
+        with mock.patch("os.path.isdir", return_value=False), mock.patch.object(tree, "from_proc", side_effect=OSError):
+            by_ps = tree.tree_rss(os.getpid(), uids=set())
+        self.assertLess(abs(by_ps - tree.tree_rss(os.getpid(), uids=set())), 32 << 20)
+        self.assertGreater(by_ps, 1 << 20)
+
+    def test_the_build_users_of_linux_and_macos_are_known(self):
+        users = [mock.Mock(pw_name=n, pw_uid=i) for i, n in enumerate(("root", "nixbld1", "_nixbld12", "nix"))]
+        with mock.patch("pwd.getpwall", return_value=users):
+            self.assertEqual(tree.build_uids(), {1, 2})
 
     def test_past_the_cap_it_is_stopped(self):
         r = measure.run([sys.executable, "-c", "import time; b = bytearray(96 << 20); time.sleep(30)"],

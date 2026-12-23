@@ -17,15 +17,17 @@
 tree, and the bytes used on the filesystems it writes to.
 
 The tree is every process below a given one, by parent, and every process
-of a nix build user (nixbld*): under a nix daemon the builders are the
-the children of the daemon, not those of the command, and their memory is that of the build."""
+of a nix build user (nixbld*, _nixbld* on macOS): under a nix daemon the
+builders are the children of the daemon, not those of the command, and their
+memory is that of the build. Linux tells it in /proc, macOS through ps."""
 
 import os
 import pwd
+import subprocess
 
 
 def build_uids():
-    return {u.pw_uid for u in pwd.getpwall() if u.pw_name.startswith("nixbld")}
+    return {u.pw_uid for u in pwd.getpwall() if u.pw_name.lstrip("_").startswith("nixbld")}
 
 
 def _stat(pid):
@@ -36,17 +38,31 @@ def _stat(pid):
     return int(rest[1]), os.stat(f"/proc/{pid}").st_uid, pages
 
 
-def tree_rss(root, uids=None, page=os.sysconf("SC_PAGE_SIZE")):
-    """Bytes resident below `root` (itself included) and in build users'
-    processes."""
-    uids = build_uids() if uids is None else uids
+def from_proc(page=os.sysconf("SC_PAGE_SIZE")):
+    """{pid: (parent, uid, bytes resident)} of every process, by /proc."""
     procs = {}
     for pid in os.listdir("/proc"):
         if pid.isdigit():
             try:
-                procs[int(pid)] = _stat(pid)
+                parent, uid, pages = _stat(pid)
+                procs[int(pid)] = parent, uid, pages * page
             except (OSError, IndexError, ValueError):
                 continue
+    return procs
+
+
+def from_ps():
+    """The same by ps, whose resident size is in KiB."""
+    said = subprocess.run(["ps", "-axo", "pid=,ppid=,uid=,rss="], capture_output=True, text=True, check=False).stdout
+    rows = [tuple(map(int, line.split())) for line in said.splitlines()]
+    return {pid: (parent, uid, kib * 1024) for pid, parent, uid, kib in rows}
+
+
+def tree_rss(root, uids=None):
+    """Bytes resident below `root` (itself included) and in build users'
+    processes."""
+    uids = build_uids() if uids is None else uids
+    procs = from_proc() if os.path.isdir("/proc/self") else from_ps()
     kids = {}
     for pid, (ppid, _, _) in procs.items():
         kids.setdefault(ppid, []).append(pid)
@@ -57,7 +73,7 @@ def tree_rss(root, uids=None, page=os.sysconf("SC_PAGE_SIZE")):
             seen.add(pid)
             todo.extend(kids.get(pid, []))
     seen |= {pid for pid, (_, uid, _) in procs.items() if uid in uids}
-    return sum(procs[pid][2] for pid in seen) * page
+    return sum(procs[pid][2] for pid in seen)
 
 
 def used(paths):
