@@ -1,0 +1,82 @@
+[
+ {
+  "name": "net-tcp-handler-recv-cap-ignored",
+  "file": "userland/capsule_net_tcp/src/server/handlers/recv.rs",
+  "old": "        Ok(asked) => room.min(asked as usize),",
+  "new": "        Ok(_asked) => room,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-recv-cap-unbounded",
+  "file": "userland/capsule_net_tcp/src/server/handlers/recv.rs",
+  "old": "        Ok(asked) => room.min(asked as usize),",
+  "new": "        Ok(asked) => asked as usize,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-recv-any-owner",
+  "file": "userland/capsule_net_tcp/src/server/handlers/recv.rs",
+  "old": "    let e = t.owned_mut(owner, handle)?;\n    let data",
+  "new": "    let e = t.by_handle_mut(handle)?;\n    let data",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-recv-gone-empty",
+  "file": "userland/capsule_net_tcp/src/server/handlers/recv.rs",
+  "old": "    if TABLE.lock().owned_mut(sender_pid, handle).is_none() {\n        return status(sender_pid, req, E_NO_SOCKET, tx);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-recv-no-announce",
+  "file": "userland/capsule_net_tcp/src/server/handlers/recv.rs",
+  "old": "    crate::server::room::announce(e);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-state-any-owner",
+  "file": "userland/capsule_net_tcp/src/server/handlers/state.rs",
+  "old": "TABLE.lock().owned_mut(sender_pid, handle).map(|e| e.tcb.state as u8)",
+  "new": "TABLE.lock().by_handle_mut(handle).map(|e| e.tcb.state as u8)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-u16-short",
+  "file": "userland/capsule_net_tcp/src/server/handlers/io.rs",
+  "old": "    if off + 2 > body.len() {",
+  "new": "    if off + 1 > body.len() {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-u16-order",
+  "file": "userland/capsule_net_tcp/src/server/handlers/io.rs",
+  "old": "Ok(u16::from_le_bytes([body[off], body[off + 1]]))",
+  "new": "Ok(u16::from_be_bytes([body[off], body[off + 1]]))",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-u32-short",
+  "file": "userland/capsule_net_tcp/src/server/handlers/io.rs",
+  "old": "    if off + 4 > body.len() {\n        return Err(E_BAD_LEN);\n    }\n    Ok(u32",
+  "new": "    if off + 3 > body.len() {\n        return Err(E_BAD_LEN);\n    }\n    Ok(u32",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-handler-u32-order",
+  "file": "userland/capsule_net_tcp/src/server/handlers/io.rs",
+  "old": "Ok(u32::from_le_bytes([body[off], body[off + 1], body[off + 2], body[off + 3]]))",
+  "new": "Ok(u32::from_be_bytes([body[off], body[off + 1], body[off + 2], body[off + 3]]))",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
