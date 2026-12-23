@@ -45,6 +45,8 @@ pub mod pcr4;
 pub mod policy_cmd;
 #[path = "../../../../src/security/tpm_nv/policy_digest.rs"]
 pub mod policy_digest;
+#[path = "../../../../src/security/tpm_nv/settings_lock.rs"]
+pub mod settings_lock;
 #[path = "../../../../src/security/tpm_nv/settings_mac.rs"]
 pub mod settings_mac;
 #[path = "../../../../src/security/tpm_nv/submit.rs"]

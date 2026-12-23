@@ -25,6 +25,7 @@ use super::saved::{self, Keeper, Loaded, Refused, Unsaved, SEALED_LEN};
 use crate::boot_entry::kept::{keep, Variable, KEPT};
 use crate::boot_entry::{Own, NONOS_VENDOR};
 use crate::handoff::types::setup::Choices;
+use crate::log::logger::log_warn;
 use crate::security::{begin_saves, count_save, save_counter, seal_settings, tpm_present};
 
 const NAME: &CStr16 = cstr16!("NonosSetup");
@@ -74,4 +75,17 @@ pub(super) fn save(
     choices: &Choices,
 ) -> Result<bool, Unsaved> {
     saved::save(&mut Machine(bs), choices, |record| keep(&mut Own(rt, NAME), record))
+}
+
+/// Leave no record that a later boot would take: this one goes, and the
+/// counter moves past it.
+pub(super) fn give_up(bs: &BootServices, rt: &RuntimeServices) {
+    if Own(rt, NAME).get().is_none() {
+        return;
+    }
+    let deleted = Own(rt, NAME).delete();
+    let counted = count_save(bs).is_some();
+    if !deleted && !counted {
+        log_warn("setup", "the saved settings could not be given up");
+    }
 }

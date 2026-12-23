@@ -33,6 +33,7 @@ use super::policy_cmd::{
     flush, get_digest, parse_digest, parse_session, policy_command_code, start_session,
 };
 use super::policy_digest::TPM_CC_POLICY_PCR;
+use super::settings_lock::{lock_state, Lock};
 use super::submit::{send, Submit};
 use super::wire::{
     auth_area, checked, frame, tpm2b, u16_at, u32_at, TPM_RS_PW, TPM_ST_NO_SESSIONS,
@@ -50,9 +51,12 @@ const OBJECT_ATTRIBUTES: u32 = 0x0004_0032;
 /// One PCR selection, SHA-256 bank: PCR 7 and PCR 12.
 pub const SELECTION: [u8; 10] = [0, 0, 0, 1, 0x00, 0x0B, 3, 0x80, 0x10, 0x00];
 
-/// The seal over `data`, or None when the TPM does not give one. Every
-/// session and object taken is given back on every path.
+/// The seal over `data`, or None when the TPM does not give one, or gives
+/// one the running system could make too. Every session and object taken is given back on every path.
 pub fn settings_mac(submit: &mut impl Submit, data: &[u8]) -> Option<[u8; 32]> {
+    if lock_state(submit) != Lock::Open {
+        return None;
+    }
     let session = open(submit)?;
     let mac = under(submit, session, data);
     /* An HMAC that ran ended the session; flushing it again is refused. */

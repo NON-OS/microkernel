@@ -35,6 +35,7 @@ mod policy_key;
 mod read;
 mod selftest;
 mod settings;
+mod settings_lock;
 mod settings_mac;
 mod submit;
 mod wire;
@@ -46,4 +47,7 @@ pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors, BaseDel
 pub use pair_state::PairState;
 pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;
-pub use settings::{begin_saves, count_save, floor_state, save_counter, seal_settings};
+pub use settings::{
+    begin_saves, close_settings, count_save, floor_state, save_counter, seal_settings,
+};
+pub use settings_lock::Lock;

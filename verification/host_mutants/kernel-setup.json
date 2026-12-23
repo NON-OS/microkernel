@@ -518,5 +518,45 @@
   "new": "(Found::Foreign, _) | (_, Found::Foreign) => PairState::Kept(0),",
   "crate": "userland/tpm_enroll_proofs",
   "test": "pair_state_tests"
+ },
+ {
+  "name": "seal-given-with-the-lock-closed",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_mac.rs",
+  "old": "if lock_state(submit) != Lock::Open {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "lock-believes-the-firmware",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
+  "old": "    let _ = send(submit, &extend(digest));\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "lock-not-read-back",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
+  "old": "    let _ = send(submit, &extend(digest));\n    lock_state(submit)\n",
+  "new": "    let _ = send(submit, &extend(digest));\n    Lock::Closed\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "lock-extended-twice",
+  "file": "nonos-bootloader/src/security/tpm_nv/settings_lock.rs",
+  "old": "if lock_state(submit) == Lock::Closed {",
+  "new": "if false {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
+ },
+ {
+  "name": "lock-open-keeps-the-record",
+  "file": "nonos-bootloader/src/setup/measure.rs",
+  "old": "            super::store::give_up(st.boot_services(), st.runtime_services());\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::seal"
  }
 ]

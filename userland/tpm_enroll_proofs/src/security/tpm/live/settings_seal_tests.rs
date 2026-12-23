@@ -22,6 +22,7 @@ use super::floor_release::here;
 use super::swtpm::Swtpm;
 use super::tools::{held, tool};
 use crate::loader_floor::floor_seq::raise_with;
+use crate::loader_floor::settings_lock::{close, lock_state, Lock};
 use crate::loader_floor::settings_mac::settings_mac;
 use crate::security::tpm::owner::{seal, state};
 use crate::security::tpm::transact;
@@ -33,6 +34,21 @@ fn submit(cmd: &[u8], out: &mut [u8]) -> Option<usize> {
 
 fn mac(data: &[u8]) -> Option<[u8; 32]> {
     settings_mac(&mut submit, data)
+}
+
+/// The seal for one who takes the lock for open: PCR_Read answers zero.
+fn unasked(data: &[u8]) -> Option<[u8; 32]> {
+    let mut lie = |cmd: &[u8], out: &mut [u8]| {
+        if cmd[6..10] != 0x17Eu32.to_be_bytes() {
+            return submit(cmd, out);
+        }
+        let head = [&[0x80, 1, 0, 0, 0, 62, 0, 0, 0, 0, 0, 0, 0, 9][..], &cmd[10..20]].concat();
+        out[..62].fill(0);
+        out[..24].copy_from_slice(&head);
+        out[24..30].copy_from_slice(&[0, 0, 0, 1, 0, 32]);
+        Some(62)
+    };
+    settings_mac(&mut lie, data)
 }
 
 fn extend(t: &Swtpm, pcr: u32) {
@@ -53,7 +69,8 @@ fn the_seal_answers_until_pcr_12_is_extended() {
         assert_eq!(mac(b"settings"), Some(sealed), "a new release keeps them (PCR {pcr})");
     }
     extend(&t, 12);
-    assert_ne!(mac(b"settings"), Some(sealed), "the running system cannot seal");
+    assert_eq!(mac(b"settings"), None, "the running system cannot seal");
+    assert!(unasked(b"settings").is_some_and(|m| m != sealed), "nor by not asking the lock");
     assert_eq!(held(&t), before, "nothing left in the TPM");
 }
 
@@ -79,4 +96,18 @@ fn settings_saved_before_the_owner_was_sealed_still_open() {
     let before = held(&t);
     assert_eq!(mac(b"settings"), Some(sealed));
     assert_eq!(held(&t), before);
+}
+
+#[test]
+fn a_firmware_that_extended_nothing_is_passed_by() {
+    let Some(t) = Swtpm::start("a_firmware_that_extended_nothing_is_passed_by") else {
+        return;
+    };
+    assert!(mac(b"settings").is_some());
+    assert_eq!(lock_state(&mut submit), Lock::Open);
+    assert_eq!(close(&mut submit, &[0x5A; 32]), Lock::Closed);
+    let once = tool(Some(&t), "tpm2_pcrread", &["sha256:12"]);
+    assert_eq!(mac(b"settings"), None);
+    assert_eq!(close(&mut submit, &[0x5A; 32]), Lock::Closed);
+    assert_eq!(tool(Some(&t), "tpm2_pcrread", &["sha256:12"]), once, "extended once");
 }
