@@ -40,7 +40,8 @@ class Apps(unittest.TestCase):
         self.assertEqual((figures, stops), ([], ["Console stopped at step 1", "Web stopped at step 1"]))
         close = [["esc"], ["alt", "f4"], ["alt", "f4"]]
         # Before each walk Escape and two closes, then Super, then Escape twice to leave the overview.
-        self.assertEqual(g.sent, (close + [["meta_l"], ["esc"], ["esc"]]) * 2)
+        # The first walk is cleared twice, the Install window coming up late.
+        self.assertEqual(g.sent, close * 2 + [["meta_l"], ["esc"], ["esc"]] + close + [["meta_l"], ["esc"], ["esc"]])
 
 
 if __name__ == "__main__":

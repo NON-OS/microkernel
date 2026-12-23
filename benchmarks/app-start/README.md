@@ -80,7 +80,8 @@ stops its own walk, kept with its frame, and is closed if it opened, and
 the next one still runs. Before each application, Escape leaves the
 overview the session starts in, where Alt+F4 closes nothing, and Alt+F4
 twice closes any window still open, since the welcome tour comes up
-after setup. The summary gives the host load average at the start and
+after setup; before the first application this is done twice, 15 s
+apart, since the Install window comes up later still. The summary gives the host load average at the start and
 after each repetition: other work on the host stalls the guest, and in
 one run under a load of 52 on 24 threads the Welcome page took twice as
 long and a stalled screen passed for the desktop, so such a run is not
