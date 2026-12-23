@@ -38,9 +38,9 @@ the median of each row, a row being named by its fields that are not
 statistics
 ([`benchmarks/sel4/parse.py:45`](parse.py#L45 "results")). The table gives,
 per row, the median of the per-boot medians in cycles with their range
-([`benchmarks/sel4/parse.py:68`](parse.py#L68 "table")). A boot whose JSON
+([`benchmarks/sel4/parse.py:70`](parse.py#L70 "table")). A boot whose JSON
 block is cut or missing gives no rows, and the table counts it
-([`benchmarks/sel4/test_sel4.py:87`](test_sel4.py#L87 "cut")).
+([`benchmarks/sel4/test_sel4.py:88`](test_sel4.py#L88 "cut")).
 
 | Row | sel4bench benchmark and row |
 |---|---|
