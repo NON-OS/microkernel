@@ -25,6 +25,7 @@ impl Wallet {
         // A consent's focus first, and a guarded screen's (order/guard, arm).
         let mut guard = crate::wallet::order::guard::poll::poll(&mut self.state);
         guard |= crate::wallet::arm::tick::poll(&mut self.state);
+        guard |= crate::wallet::event::hold_sign::tick(&mut self.state);
         if let Some(r) = self.tick_gate() {
             return r || guard;
         }

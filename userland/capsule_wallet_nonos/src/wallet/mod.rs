@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod accounts;
-mod act;
+pub mod act;
 mod app;
 mod arm;
 mod attest;
@@ -40,7 +40,7 @@ mod publish;
 mod publisher;
 mod rpc;
 pub mod screen;
-mod send;
+pub mod send;
 mod settle;
 pub mod shield;
 pub mod state;

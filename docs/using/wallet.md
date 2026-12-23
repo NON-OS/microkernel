@@ -51,10 +51,12 @@ Sepolia is the Ethereum test network, and the wallet says so: nothing on it has 
 
 ## Send
 
-1. Press `Send`. It is enabled once the balance has been read.
-2. Fill in the form and press `Review payment`. `Ctrl+V` pastes the recipient, and takes only one whole address, `0x` and 40 hex digits; anything else leaves the field as it was.
-3. The review shows the amount, the network, `Network fee, at most`, `Gas limit` and the nonce, from a fresh nonce, fee and gas estimate. For ETH it adds `Total, at most`; for a token, the token contract.
-4. `Confirm and send` signs and broadcasts once. `Edit` goes back.
+The wallet has two sides, chosen at the top of its left column: `Private`, the pool account of the words, and `Ethereum`, the `0x` accounts. On the Ethereum side:
+
+1. Press `Send`. The form says first that a `0x` address is paid in public.
+2. Fill in the form and press `Review payment`. `Ctrl+V` pastes the recipient, and takes only one whole address, `0x` and 40 hex digits; anything else leaves the field as it was. Under the amount the form says what the account holds and whether one node or two agreeing nodes gave that figure.
+3. The review shows the amount, the receiver, the account it comes from, the network, `Network fee, likely`, `Network fee, at most`, the gas limit and the nonce, and how it leaves, from a fresh nonce, fee and gas estimate. For ETH it adds `Total, at most`; for a token, the token contract. It says `Nothing is signed yet` until the sign button is held.
+4. Hold `Hold to sign and send`, or hold Enter, for a second and a half: it signs and broadcasts once. Letting go, the window losing focus, or any change to what would be signed, a field or a fee read again, ends the hold with nothing signed. `Go back` returns to the form. While there is no route or two nodes disagree, the button is off and the review says why.
 
 The result reads `Sent. Waiting for the network to put it in a block.`, then `Confirmed: the payment is in a block, and twelve blocks hold it.` A transfer that reverts says `In a block, and the transfer reverted. Only the fee was spent.`
 

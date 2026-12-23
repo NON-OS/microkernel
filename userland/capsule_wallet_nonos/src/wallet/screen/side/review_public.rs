@@ -1,0 +1,77 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The review of a public payment: exactly what the signature covers, what
+//! it may cost, and how it leaves, then the button that signs only while
+//! held. Going back or changing anything ends a hold with nothing signed.
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use nonos_app_skeleton::PaintBuffer;
+
+use super::actions::top;
+use super::cells::eth6;
+use super::review_box::{review_box, signed, Room, Row};
+use crate::wallet::look::kind::Kind;
+use crate::wallet::look::pen::{line, plain, px};
+use crate::wallet::screen::receive_address::checksummed_text;
+use crate::wallet::send::exact::exact_text;
+use crate::wallet::send::{asset_name, decimals, fee_text, Draft, ASSET_ETH};
+use crate::wallet::state::State;
+
+/// The rows of `d` as signed from `from`, the fee now read `fee` per gas,
+/// over the route `route`.
+pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Row> {
+    let row = |name, value: String, mono| Row { name, value, mono };
+    let mut out = Vec::from([
+        row("Receiver", checksummed_text(&d.recipient), true),
+        row("From", checksummed_text(from), true),
+        row("Network", String::from(crate::wallet::chain::named(d.chain_id)), false),
+    ]);
+    if d.asset != ASSET_ETH {
+        out.push(row("Token contract", checksummed_text(&d.to), true));
+    }
+    let likely = match fee {
+        Some(f) => format!("{} ETH", eth6(u128::from(d.gas) * u128::from(f).min(d.max_fee))),
+        None => String::from("not read"),
+    };
+    out.push(row("Network fee, likely", likely, true));
+    out.push(row("Network fee, at most", fee_text(d.fee_cap_wei()), true));
+    if d.asset == ASSET_ETH {
+        out.push(row("Total, at most", fee_text(d.amount.saturating_add(d.fee_cap_wei())), true));
+    }
+    out.push(row("Gas limit and nonce", format!("{} and {}", d.gas, d.nonce), true));
+    out.push(row("Leaves through", format!("{route}, to one node"), false));
+    out
+}
+
+pub fn review_public(state: &State, fb: &mut PaintBuffer) {
+    let c = super::frame::begin(state, fb);
+    plain(fb, c.x, c.y, Kind::Title, "Review payment");
+    let mut y = c.y + line(Kind::Title) + px(22);
+    y = super::stops::stops(state, fb, c.x, y, c.w);
+    if let Some(d) = &state.send.draft {
+        let fee = state.reads.fee_ready.then_some(state.reads.fee_wei);
+        let route = state.net.link.route.map_or("no route", |r| r.label());
+        let amount = format!("{} {}", exact_text(d.amount, decimals(d.asset)), asset_name(d.asset));
+        let all = rows(d, &state.acct.address, fee, route);
+        let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
+        review_box(fb, &room, &amount, signed(state.hold), &all);
+    }
+    super::sign_row::sign_row(state, fb, c, state.send.draft.as_ref());
+}

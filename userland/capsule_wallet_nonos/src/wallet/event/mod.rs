@@ -23,6 +23,7 @@ mod etna_click_views;
 mod etna_scroll;
 mod focus_key;
 pub(crate) mod hex_digit;
+pub mod hold_sign;
 pub(crate) mod locking;
 mod on_event;
 mod on_key;

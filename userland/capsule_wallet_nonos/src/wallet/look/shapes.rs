@@ -83,3 +83,32 @@ pub fn button(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, style: Style) -
     text(fb, x + px(30), top, Kind::Button, label, words);
     r
 }
+
+/// The sign button: cyan when it may be held, dim cyan filling with cyan
+/// from the left as the hold goes on (`share` thousandths), grey when off.
+pub fn hold_button(
+    fb: &mut PaintBuffer,
+    x: u32,
+    y: u32,
+    label: &str,
+    share: Option<u32>,
+    on: bool,
+) -> Rect {
+    let r = Rect::new(x, y, button_w(label), button_h());
+    if !on {
+        return button(fb, x, y, label, Style::Off);
+    }
+    match share {
+        Some(k) => {
+            fill(fb, r, DIM_CYAN);
+            fill(fb, Rect::new(x, y, r.w * k.min(1000) / 1000, r.h), CYAN);
+        }
+        None => fill(fb, r, CYAN),
+    }
+    let top = y + (r.h.saturating_sub(line(Kind::Button))) / 2;
+    text(fb, x + px(30), top, Kind::Button, label, GROUND);
+    r
+}
+
+/// The sign button's ground while it is held.
+const DIM_CYAN: u32 = 0xFF2A_6B6B;

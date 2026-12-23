@@ -7,10 +7,12 @@ The wallet drawn on the host through its own paint code. The `wallet` module of 
 | File | Role |
 |---|---|
 | [`src/lib.rs`](src/lib.rs#L17 "wallet") | the mounted wallet |
-| [`tests/screens/views.rs`](tests/screens/views.rs#L17 "Receive and send") | the Etna screens: receive, send and a purchase, drawn at three scales and checked |
+| [`tests/screens/views.rs`](tests/screens/views.rs#L17 "Receive") | the Etna screens: receive and a purchase, drawn at three scales and checked |
 | [`tests/screens/sides.rs`](tests/screens/sides.rs#L17 "two wallets") | the screens of the two wallets on the new frame, at 1280x720, 1920x1080, 3840x2160 and at the Large Text size |
 | [`tests/screens/side_states.rs`](tests/screens/side_states.rs#L17 "states") | the states those screens are drawn from, each one wrong state included |
-| [`tests/screens/side_keys.rs`](tests/screens/side_keys.rs#L17 "keyboard") | the presses each new screen draws, and the column driven by keys |
+| [`tests/screens/side_keys.rs`](tests/screens/side_keys.rs#L17 "keyboard") | the presses each home draws, and the column driven by keys |
+| [`tests/screens/send_states.rs`](tests/screens/send_states.rs#L17 "Send") and [`tests/screens/send_keys.rs`](tests/screens/send_keys.rs#L17 "keyboard") | the Ethereum Send and its review: their states, and their presses in Tab order |
+| [`tests/screens/hold_rules.rs`](tests/screens/hold_rules.rs#L17 "holding") | signing only by holding |
 | [`tests/screens/side_rules.rs`](tests/screens/side_rules.rs#L17 "rules") | the rules under the new screens: read states, places, figures |
 | [`tests/screens/purchase.rs`](tests/screens/purchase.rs#L17 "purchase") | a mainnet escrow purchase of 4 x 10^18 base units, built at each of its steps |
 | [`tests/screens/golden.rs`](tests/screens/golden.rs#L17 "golden") | the comparison: at most one pixel in twenty thousand off by more than 8 in a channel |
@@ -22,14 +24,16 @@ The tolerance is ten times tighter than the one of `setup_screen_proofs`, becaus
 
 | Property | Test |
 |---|---|
-| Receive and send of an opened account match their goldens | [`views.rs:72`](tests/screens/views.rs#L72 "wallet_03_receive") |
-| A purchase at its consent, its funding and its failure matches its goldens | [`views.rs:74`](tests/screens/views.rs#L74 "wallet_05_purchase_consent") |
-| A delivered package, whole or with chunk 3 failing the meter, matches its goldens | [`views.rs:78`](tests/screens/views.rs#L78 "wallet_08_purchase_delivered") |
-| The welcome and both homes, read, unread, split between two nodes, without a route, kept in memory only and restored from untagged words, match their goldens at every size | [`sides.rs:65`](tests/screens/sides.rs#L65 "check_all") |
+| Receive of an opened account matches its goldens | [`views.rs:70`](tests/screens/views.rs#L70 "wallet_03_receive") |
+| A purchase at its consent, its funding and its failure matches its goldens | [`views.rs:71`](tests/screens/views.rs#L71 "wallet_05_purchase_consent") |
+| A delivered package, whole or with chunk 3 failing the meter, matches its goldens | [`views.rs:75`](tests/screens/views.rs#L75 "wallet_08_purchase_delivered") |
+| The welcome, both homes, the Ethereum Send and its review, with each wrong state (split between two nodes, no route, not enough ETH for the fee, words without the LONEWOLF tag), match their goldens at every size | [`sides.rs:73`](tests/screens/sides.rs#L73 "check_all") |
 | Each home draws its presses in Tab order, and none sends while two nodes disagree | [`side_keys.rs:39`](tests/screens/side_keys.rs#L39 "home_presses") |
-| The column switches side and opens places by keyboard alone, keeping the place | [`side_keys.rs:75`](tests/screens/side_keys.rs#L75 "column_keys") |
+| The column switches side and opens places by keyboard alone, keeping the place | [`side_keys.rs:86`](tests/screens/side_keys.rs#L86 "column_keys") |
+| The send form and review draw their presses in Tab order; nothing reviews or signs while stopped | [`send_keys.rs:27`](tests/screens/send_keys.rs#L27 "send_presses") |
+| A hold signs only after its time over the same transaction with focus kept; letting go, focus lost or any changed field signs nothing | [`hold_rules.rs:43`](tests/screens/hold_rules.rs#L43 "a_hold_signs_only_once_held_long_enough"), [`hold_rules.rs:57`](tests/screens/hold_rules.rs#L57 "letting_go_losing_focus_or_a_change_signs_nothing") |
 
-The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:36`](tests/screens/views.rs#L36 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:69`](tests/screens/sides.rs#L69 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:68`](tests/screens/views.rs#L68 "One test")).
+The Etna screens are drawn at 5, 6 and 8 quarters, the scales the shell picks for a 1080p, 1440p and 2160p panel, at the 1280x800 window the manifest asks for ([`views.rs:34`](tests/screens/views.rs#L34 "SCALES")). The new frame's screens are drawn at 4, 6 and 12 quarters of a 1280x720 window, and at 6 with the Large Text size ([`sides.rs:78`](tests/screens/sides.rs#L78 "[4, 6, 12]")). All frames are one test, because the scale is one setting for the process ([`views.rs:66`](tests/screens/views.rs#L66 "One test")).
 
 ## Run it
 

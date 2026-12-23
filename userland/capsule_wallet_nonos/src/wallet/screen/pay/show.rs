@@ -19,14 +19,14 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::{done, form, review};
+use super::done;
 use crate::wallet::send::{STAGE_FORM, STAGE_REVIEW};
 use crate::wallet::state::State;
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     match state.send.stage {
-        STAGE_FORM => form::form(state, fb),
-        STAGE_REVIEW => review::review(state, fb),
+        STAGE_FORM => crate::wallet::screen::side::send_public::send_public(state, fb),
+        STAGE_REVIEW => crate::wallet::screen::side::review_public::review_public(state, fb),
         _ => done::done(state, fb),
     }
 }
