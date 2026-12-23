@@ -5,8 +5,8 @@
 //! frame, never a wrapped sum or a read out of range.
 
 use super::digitizers::*;
-use crate::hid::{decode_mouse, decode_touch, parse_mouse_layout, parse_report_descriptor};
 use crate::hid::Multitouch;
+use crate::hid::{decode_mouse, decode_touch, parse_mouse_layout, parse_report_descriptor};
 
 /// The pad with `pad` (an Input item's globals and the item) before its
 /// fingers, in the touch report.
