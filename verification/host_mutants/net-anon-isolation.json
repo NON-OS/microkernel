@@ -1,0 +1,74 @@
+[
+ {
+  "name": "net-anon-bound-circuit-takes-any-stream",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "        Some(key) => key == stream,\n",
+  "new": "        Some(_) => true,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-isolation-ignores-the-tag",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "        Some(key) => key == stream,\n",
+  "new": "        Some(key) => key.pid == stream.pid,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-isolation-ignores-the-pid",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "        Some(key) => key == stream,\n",
+  "new": "        Some(key) => key.tag == stream.tag,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-free-circuit-unbound",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "            *bound = Some(stream);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-bind-over-another-key",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "        Some(key) => *key == stream,\n",
+  "new": "        Some(_) => true,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-unbound-circuit-refused",
+  "file": "userland/capsule_net_anon/src/circuit/isolation.rs",
+  "old": "        None => true,\n        Some(key) => key == stream,\n",
+  "new": "        None => false,\n        Some(key) => key == stream,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-tag-not-separated",
+  "file": "userland/capsule_net_anon/src/server/isolation_tag.rs",
+  "old": "    input.extend_from_slice(DOMAIN);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-empty-tag-hashed",
+  "file": "userland/capsule_net_anon/src/server/isolation_tag.rs",
+  "old": "    if given.is_empty() {\n        return Isolation::of_pid(pid);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-tag-dropped",
+  "file": "userland/capsule_net_anon/src/server/isolation_tag.rs",
+  "old": "    Isolation { pid, tag }\n",
+  "new": "    Isolation { pid, tag: NO_TAG }\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
