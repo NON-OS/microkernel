@@ -36,11 +36,19 @@ pub struct Target {
     pub writes_left: Option<usize>,
     /// A sector whose first byte every read hands back flipped.
     pub corrupt: Option<u64>,
+    /// Flushes taken before every later one is refused.
+    pub flushes_left: Option<usize>,
 }
 
 impl Target {
     pub fn new(sectors: u64) -> Target {
-        Target { disk: MemDisk::new(sectors), ops: Vec::new(), writes_left: None, corrupt: None }
+        Target {
+            disk: MemDisk::new(sectors),
+            ops: Vec::new(),
+            writes_left: None,
+            corrupt: None,
+            flushes_left: None,
+        }
     }
 
     pub fn writes(&self) -> Vec<(u64, usize)> {
@@ -81,6 +89,12 @@ impl BlockSink for Target {
     }
 
     fn flush(&mut self) -> Result<(), SinkError> {
+        if let Some(left) = self.flushes_left.as_mut() {
+            if *left == 0 {
+                return Err(SinkError(-5));
+            }
+            *left -= 1;
+        }
         self.ops.push(Op::Flush);
         Ok(())
     }

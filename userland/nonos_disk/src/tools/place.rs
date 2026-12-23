@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where each transfer of a tools copy lands, held inside the partition.
+//! Where each transfer of a tools copy lands, held inside the partition,
+//! and what a copy leaves when it fails with the list half done.
 //!
 //! Every sector here is a 512-byte sector of `BlockSink`, whatever block
 //! the device has: the sink turns them into its own blocks (sink.rs).
@@ -25,7 +26,7 @@ use super::copy::ToolsCopy;
 use super::error::ToolsError;
 use super::phase::Phase;
 use super::plan::Bundle;
-use crate::sink::SECTOR_SIZE;
+use crate::sink::{BlockSink, SECTOR_SIZE};
 
 impl ToolsCopy {
     pub(super) fn bundle(&self, b: usize) -> Result<Bundle, ToolsError> {
@@ -49,6 +50,16 @@ impl ToolsCopy {
         match b.checked_add(1).filter(|&n| n < self.plan.bundles.len()) {
             Some(n) => Phase::Body { b: n, offset: 0 },
             None => Phase::ListTail,
+        }
+    }
+
+    /// The first sector of the list zeroed again, for a copy that failed
+    /// after it may have been written: a flush that failed, or a list read
+    /// back other than it was sent. Best effort: a target that refuses this
+    /// too refused the step before it.
+    pub(super) fn unlist(&mut self, sink: &mut dyn BlockSink) {
+        if sink.write_at(self.first, &[0u8; SECTOR_SIZE]).is_ok() {
+            let _ = sink.flush();
         }
     }
 }
