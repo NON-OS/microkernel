@@ -1,12 +1,60 @@
-# Run once, on the first piece of a soak, before the first cycle: the boot
-# to the live session, as every nonos-media scene begins, the installer
-# offer put aside, and the Terminal opened for the cycles to use.
-until:stepped aside at:1500
-until:live session: offering the installer:180
-wait:4
+# Run once, on the first piece of a soak, before the first cycle: the walk
+# from power-on to the Terminal console that the rows of the test image
+# share (tools/nonos_test_image/rows.py), so the soak runs on that one image
+# (make test-image) and its first steps are those every row takes. First
+# boot walks setup with the throwaway passphrase of the test image, the
+# boot lock screen is unlocked with it, Esc puts the install offer aside,
+# and Ctrl+Alt+T, Esc and Ctrl+` bring the console of the Terminal to the
+# front for the cycles to type into. test_load.py holds this file to the
+# walk the rows share, so the two cannot drift apart.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
 key:esc
-wait:6
-key:esc
-wait:4
+wait:5
+shot:desktop
 key:ctrl+alt+t
-wait:6
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
