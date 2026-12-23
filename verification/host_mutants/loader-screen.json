@@ -1,0 +1,10 @@
+[
+ {
+  "name": "milestones-painted-in-every-build",
+  "file": "src/boot/entry_marker.rs",
+  "old": "    if MILESTONES {",
+  "new": "    if true {",
+  "test": "bringup_trace",
+  "crate": "userland/kernel_proofs"
+ }
+]

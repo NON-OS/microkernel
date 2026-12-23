@@ -101,3 +101,20 @@ fn the_census_starts_after_the_spawns_and_ticks_with_init() {
     assert!(when.contains("(l.green&&l.pass_done)||l.waited_ms>=WAIT_MS"));
     assert!(when.contains("pubconstWAIT_MS:u64=30_000;"));
 }
+
+/// The kernel paints how far it got only in a traced build. Every other
+/// leaves the screen as the loader drew it, but for a refused handoff.
+#[test]
+fn only_a_traced_build_paints_its_milestones() {
+    let read = |p: &str| std::fs::read_to_string(format!("../../{p}")).unwrap();
+    let flat = |s: String| s.split_whitespace().collect::<String>();
+    let (main, marker) = (flat(read("src/nonos_main.rs")), flat(read("src/boot/entry_marker.rs")));
+    assert_eq!(main.matches("entry_marker::paint(").count(), 1);
+    assert!(main.contains("entry_marker::paint(raw,0,0xFFFF_0000)"), "the refused handoff");
+    assert_eq!(main.matches("entry_marker::milestone(").count(), 3);
+    assert!(marker.contains("MILESTONES:bool=cfg!(feature=\"nonos-bringup-trace\");"));
+    assert!(marker.contains("ifMILESTONES{paint(handoff,n,argb);}"));
+    let mapped = flat(read("src/kernel_core/init/framebuffer/init.rs"));
+    assert_eq!(mapped.matches("paint_mapped_marker(").count(), 1);
+    assert!(mapped.contains("ifcrate::boot::entry_marker::MILESTONES&&packing"));
+}
