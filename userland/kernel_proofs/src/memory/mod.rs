@@ -16,6 +16,8 @@
 
 // Mirrors the kernel `crate::memory` parent for the included paging source.
 pub mod align;
+pub mod heap;
 pub mod iommu;
+pub mod layout;
 pub mod paging;
 pub mod phys;

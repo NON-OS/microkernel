@@ -24,7 +24,7 @@ use crate::sys::serial;
 use super::boot_frames::reserve_boot_frames;
 use super::bring_up::{bring_up, Refusal, Steps};
 use super::low_dma::find_low_dma_region;
-use super::span::{keep_ram, say_managed};
+use super::span::{keep_ram, say_left_out, say_managed};
 
 pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     /*
@@ -40,14 +40,17 @@ pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     let mut raw: Vec<(u64, u64)> = unsafe { handoff.mmap.usable_regions().collect() };
     raw.sort_unstable();
     let manage = &mut |(start, end): (u64, u64)| {
-        crate::memory::phys::init_keeping(PhysAddr::new(start), PhysAddr::new(end), Some(&raw)).is_ok()
+        crate::memory::phys::init_keeping(PhysAddr::new(start), PhysAddr::new(end), Some(&raw))
+            .is_ok()
     };
     let steps = Steps {
         manage,
         reserve_boot: &mut || reserve_boot_frames(handoff),
         say: &mut |line| serial::println(line),
     };
-    let managed = match bring_up(&raw, crate::memory::phys::MAX_PHYSICAL_MEMORY, steps) {
+    let (reach, most) =
+        (crate::memory::phys::MAX_PHYSICAL_MEMORY, crate::memory::phys::MAX_MANAGED_SPAN);
+    let managed = match bring_up(&raw, reach, most, steps) {
         Ok(span) => span,
         Err(Refusal::NoUsableMemory) => {
             refuse(b"[MEM] FATAL: the loader's memory map has no usable memory; not booting")
@@ -61,6 +64,7 @@ pub(crate) fn init_memory(handoff: &BootHandoffV1) {
     };
     keep_ram(handoff);
     say_managed(managed.0, managed.1);
+    say_left_out(super::fallback::left_out(&raw, managed));
     /*
      * The low DMA pool is carved from usable memory below 4 GiB and its
      * frames are reserved, so the allocator never hands one out twice.

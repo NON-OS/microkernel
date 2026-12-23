@@ -17,26 +17,24 @@
 //! Bring-up of the frame allocator over the memory maps a machine may
 //! hand over: from 512 MiB to several TiB, with the PCI hole below 4 GiB
 //! and holes between banks. The kernel manages usable memory from 1 MiB
-//! up to MAX_PHYSICAL_MEMORY and never a byte the map does not call usable
-//! outside that span.
+//! up to the end of its direct map, 256 GiB on x86_64, all in one span,
+//! and never a byte the map does not call usable outside that span.
 
 use super::bring_up::{bring_up, Steps};
 use super::fallback::LOW;
 
 const GIB: u64 = 1 << 30;
-/// MAX_PHYSICAL_MEMORY (memory/phys/constants/bitmap.rs), pinned below.
-const MAX: u64 = 64 * GIB;
-const BITMAP: &str = include_str!("../../../../src/memory/phys/constants/bitmap.rs");
+/// MAX_PHYSICAL_MEMORY and MAX_MANAGED_SPAN on x86_64, pinned in reach_tests.rs.
+pub(super) const REACH: u64 = 256 * GIB;
+pub(super) const MOST: u64 = 512 * GIB;
 
-fn managed(raw: &[(u64, u64)]) -> (u64, u64) {
+pub(super) fn managed_by(raw: &[(u64, u64)], reach: u64, most: u64) -> (u64, u64) {
     let steps = Steps { manage: &mut |_| true, reserve_boot: &mut || true, say: &mut |_| {} };
-    bring_up(raw, MAX, steps).expect("a map with usable memory brings up")
+    bring_up(raw, reach, most, steps).expect("a map with usable memory brings up")
 }
 
-#[test]
-fn the_limit_is_the_kernels() {
-    let text: String = BITMAP.chars().filter(|c| !c.is_whitespace()).collect();
-    assert!(text.contains("pubconstMAX_PHYSICAL_MEMORY:u64=64*1024*1024*1024;"));
+fn managed(raw: &[(u64, u64)]) -> (u64, u64) {
+    managed_by(raw, REACH, MOST)
 }
 
 #[test]
@@ -52,17 +50,20 @@ fn the_pci_hole_and_bank_holes_stay_inside_one_span() {
 }
 
 #[test]
-fn several_tib_are_managed_up_to_the_limit_only() {
+fn memory_past_64_gib_is_managed_up_to_the_direct_map() {
+    for top in [65 * GIB, 128 * GIB, 192 * GIB, REACH] {
+        let map = [(0x10_0000, 0x8000_0000), (4 * GIB, top)];
+        assert_eq!(managed(&map), (LOW, top), "{} GiB", top / GIB);
+    }
     for tib in [1u64, 2, 4, 8] {
         let top = tib << 40;
         let map = [(0x10_0000, 0x8000_0000), (4 * GIB, top / 2), (top / 2 + GIB, top)];
-        let (lo, hi) = managed(&map);
-        assert_eq!((lo, hi), (LOW, MAX), "{tib} TiB");
+        assert_eq!(managed(&map), (LOW, REACH), "{tib} TiB stops at the direct map");
     }
 }
 
 #[test]
-fn memory_only_above_the_limit_is_no_usable_memory() {
+fn memory_only_past_the_direct_map_is_no_usable_memory() {
     let steps = Steps { manage: &mut |_| true, reserve_boot: &mut || true, say: &mut |_| {} };
-    assert!(bring_up(&[(MAX, 2 * MAX)], MAX, steps).is_err());
+    assert!(bring_up(&[(REACH, 2 * REACH)], REACH, MOST, steps).is_err());
 }
