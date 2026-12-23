@@ -22,8 +22,6 @@ use super::aggregate::{digest_to_bytes, table_context, Entry, AGGREGATE_MAGIC, M
 use super::attest_build::MeasuredSet;
 use super::multi_membership::{MultiMembership, Opening};
 use super::poseidon::Poseidon;
-use super::prove_ext::stark_prove_ext_blown_bound;
-use super::serialize_ext::serialize_proof_ext;
 use alloc::vec::Vec;
 
 /// Build the aggregate attestation for the first `caps.len()` slots of `set`.
@@ -31,16 +29,12 @@ use alloc::vec::Vec;
 /// `caps[i]` is the capability word capsule `i` is enrolled with. The returned
 /// blob carries the table and one proof; the policy root is not in it, since the
 /// kernel holds its own and enrollment publishes the same one.
-#[allow(clippy::too_many_arguments)]
 pub fn build_aggregate(
     hasher: &Poseidon,
     log_rounds: u32,
     set: &MeasuredSet,
     caps: &[u64],
     epoch: u64,
-    n_queries: usize,
-    grind_bits: u32,
-    extra_blowup_bits: u32,
 ) -> Option<Vec<u8>> {
     let count = caps.len();
     if count == 0 || count > u16::MAX as usize {
@@ -86,14 +80,7 @@ pub fn build_aggregate(
     let context = table_context(&set.root(), &out);
     let air = MultiMembership::new_shared_root(hasher.clone(), log_rounds, set.root(), openings);
     let trace = air.trace();
-    let proof = stark_prove_ext_blown_bound(
-        &air,
-        &trace,
-        n_queries,
-        grind_bits,
-        extra_blowup_bits,
-        &context,
-    );
-    out.extend_from_slice(&serialize_proof_ext(&proof));
+    let proof = crate::nox_stark::prove(&air, &trace, &context)?;
+    out.extend_from_slice(&crate::nox_stark::encode(&proof));
     Some(out)
 }

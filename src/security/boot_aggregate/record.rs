@@ -22,7 +22,7 @@
 //! 1       state: NOT_YET, PASSED, REFUSED, UNPROVEN
 //! 2       refusal: 0, or REFUSED_PROOF, REFUSED_COUNT, REFUSED_DIGEST,
 //!         REFUSED_MISSING
-//! 3       proof format: 7, the engine of the aggregate
+//! 3       proof format: 8, the NOX profile the aggregate is proved under
 //! 4..6    conjectured bits, u16 little-endian
 //! 6..8    manifests the kernel measured, u16 little-endian
 //! 8..10   the entry refused for its digest, u16 little-endian; else zero
@@ -44,19 +44,18 @@ pub const REFUSED_PROOF: u8 = 1;
 pub const REFUSED_COUNT: u8 = 2;
 pub const REFUSED_DIGEST: u8 = 3;
 pub const REFUSED_MISSING: u8 = 4;
-pub const FORMAT: u8 = 7;
+pub const FORMAT: u8 = 8;
 /// The root is built into the development twin with the aggregate: the check
 /// shows the table matches the manifests the kernel carries, not that a
 /// release key vouched for them (docs/security/boot-aggregate.md).
 pub const ROOT_DEV_EMBEDDED: u8 = 1;
 
-/// Conjectured bits of the format 7 parameters (stark-core attest_params):
-/// `queries * log2(FRI blowup) + grinding`, the blowup the domain doubled and
-/// widened by `extra` bits, capped at the 128 bits of the challenge field.
-pub const fn conjectured_bits(queries: u32, extra_blowup_bits: u32, grind: u32) -> u16 {
-    let bits = queries * (1 + extra_blowup_bits) + grind;
-    if bits > 128 {
-        128
+/// Conjectured bits of the NOX profile (stark-core nox_params): `queries *
+/// log2(blowup) + grinding`, capped at the bits of the challenge field.
+pub const fn conjectured_bits(queries: u32, log_blowup: u32, grind: u32, field_bits: u32) -> u16 {
+    let bits = queries * log_blowup + grind;
+    if bits > field_bits {
+        field_bits as u16
     } else {
         bits as u16
     }

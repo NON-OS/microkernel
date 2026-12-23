@@ -25,10 +25,8 @@ use super::super::field::Fp;
 use super::aggregate::{
     digest_from_bytes, parse_entries, parse_header, table_context, Entry, NODE,
 };
-use super::deserialize_ext::deserialize_proof_ext;
 use super::multi_membership::{MultiMembership, Opening};
 use super::poseidon::{Poseidon, RATE};
-use super::verify_ext::stark_verify_ext_blown_bound;
 use alloc::vec::Vec;
 
 /// Verify an aggregate against the trusted `root`, returning the table it
@@ -40,9 +38,6 @@ pub fn verify_aggregate(
     log_rounds: u32,
     root: [Fp; RATE],
     blob: &[u8],
-    n_queries: usize,
-    grind_bits: u32,
-    extra_blowup_bits: u32,
 ) -> Option<Vec<Entry>> {
     let l = parse_header(blob)?;
     let entries = parse_entries(blob, &l)?;
@@ -64,17 +59,10 @@ pub fn verify_aggregate(
         });
     }
 
-    let proof = deserialize_proof_ext(&blob[l.proof_at..])?;
+    let proof = crate::nox_stark::decode(&blob[l.proof_at..])?;
     let context = table_context(&root, &blob[..l.proof_at]);
     let air = MultiMembership::new_shared_root(hasher.clone(), log_rounds, root, openings);
-    if !stark_verify_ext_blown_bound(
-        &air,
-        &proof,
-        n_queries,
-        grind_bits,
-        extra_blowup_bits,
-        &context,
-    ) {
+    if !crate::nox_stark::verify(&air, &proof, &context) {
         return None;
     }
     Some(entries)

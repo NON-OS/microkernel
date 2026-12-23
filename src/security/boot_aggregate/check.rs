@@ -15,19 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The STARK half of the boot aggregate: the measurement of a manifest and
-//! the table a proof gives under a root, with the format 7 parameters every
-//! attestation prover and verifier reads (stark-core attest_params). The
-//! builder of the aggregate measures with these same functions.
+//! the table a proof gives under a root. The measurement is the attestation
+//! Poseidon (stark-core attest_params); the proof is under the NOX profile
+//! (stark-core nox_params). The builder measures with these same functions.
 
 use alloc::vec::Vec;
 
 use nonos_stark_set::air::{measure_capsule, verify_aggregate, Poseidon, RATE};
-use nonos_stark_set::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use nonos_stark_set::attest_params::LOG_ROUNDS;
 use nonos_stark_set::field::{Fp, P};
+use nonos_stark_set::nox_params::{CHALLENGE_FIELD_BITS, GRIND_BITS, LOG_BLOWUP, N_QUERIES};
 
 use super::record::conjectured_bits;
 
-pub const BITS: u16 = conjectured_bits(N_QUERIES as u32, EXTRA_BLOWUP_BITS, GRIND_BITS);
+pub const BITS: u16 =
+    conjectured_bits(N_QUERIES as u32, LOG_BLOWUP, GRIND_BITS, CHALLENGE_FIELD_BITS);
 
 pub fn hasher() -> Poseidon {
     Poseidon::new(LOG_ROUNDS, [Fp::ZERO; RATE])
@@ -68,6 +70,6 @@ pub fn measure_manifests(manifests: &[&[u8]]) -> Vec<[u8; 32]> {
 pub fn table(blob: &[u8], root: &[u8; 32]) -> Option<Vec<[u8; 32]>> {
     let root = digest_lanes(root)?;
     let h = hasher();
-    let t = verify_aggregate(&h, LOG_ROUNDS, root, blob, N_QUERIES, GRIND_BITS, EXTRA_BLOWUP_BITS)?;
+    let t = verify_aggregate(&h, LOG_ROUNDS, root, blob)?;
     Some(t.iter().map(|e| e.measurement).collect())
 }

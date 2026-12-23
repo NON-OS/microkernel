@@ -17,7 +17,8 @@
 //! The key of a kept boot aggregate (aggregate.rs): what a proof on disk
 //! answers for, so one is made again exactly when any of it changed.
 
-use nonos_stark_set::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use nonos_stark_set::attest_params::LOG_ROUNDS;
+use nonos_stark_set::nox_params::{GRIND_BITS, LOG_BLOWUP, N_QUERIES};
 
 use super::EPOCH;
 
@@ -40,15 +41,11 @@ pub fn prover() -> [u8; 32] {
 
 pub fn key_with(manifests: &[&[u8]], prover: &[u8; 32]) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
-    h.update(b"NONOS-BOOT-AGGREGATE-v1");
+    h.update(b"NONOS-BOOT-AGGREGATE-v2");
     h.update(prover);
-    for p in [
-        LOG_ROUNDS as u64,
-        N_QUERIES as u64,
-        u64::from(GRIND_BITS),
-        u64::from(EXTRA_BLOWUP_BITS),
-        EPOCH,
-    ] {
+    for p in
+        [LOG_ROUNDS as u64, N_QUERIES as u64, u64::from(GRIND_BITS), u64::from(LOG_BLOWUP), EPOCH]
+    {
         h.update(&p.to_le_bytes());
     }
     for m in manifests {

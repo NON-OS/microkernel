@@ -8,7 +8,7 @@
 use crate::crypto::stark::air::{
     build_aggregate, measure_capsule, verify_aggregate, MeasuredSet, Poseidon, RATE,
 };
-use crate::crypto::stark::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use crate::crypto::stark::attest_params::LOG_ROUNDS;
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;
 
@@ -33,37 +33,20 @@ fn enrolled() -> (Poseidon, MeasuredSet, Vec<u8>) {
     let imgs = images();
     let refs: Vec<&[u8]> = imgs.iter().map(|v| v.as_slice()).collect();
     let set = MeasuredSet::commit(&h, &refs);
-    let blob = build_aggregate(
-        &h,
-        LOG_ROUNDS,
-        &set,
-        &caps(),
-        EPOCH,
-        N_QUERIES,
-        GRIND_BITS,
-        EXTRA_BLOWUP_BITS,
-    )
-    .expect("the set should enroll");
+    let blob =
+        build_aggregate(&h, LOG_ROUNDS, &set, &caps(), EPOCH).expect("the set should enroll");
     (h, set, blob)
 }
 
 fn check(h: &Poseidon, root: [Fp; RATE], blob: &[u8]) -> bool {
-    verify_aggregate(h, LOG_ROUNDS, root, blob, N_QUERIES, GRIND_BITS, EXTRA_BLOWUP_BITS).is_some()
+    verify_aggregate(h, LOG_ROUNDS, root, blob).is_some()
 }
 
 #[test]
 fn the_whole_set_verifies_under_one_proof() {
     let (h, set, blob) = enrolled();
-    let table = verify_aggregate(
-        &h,
-        LOG_ROUNDS,
-        set.root(),
-        &blob,
-        N_QUERIES,
-        GRIND_BITS,
-        EXTRA_BLOWUP_BITS,
-    )
-    .expect("the aggregate should verify");
+    let table =
+        verify_aggregate(&h, LOG_ROUNDS, set.root(), &blob).expect("the aggregate should verify");
     assert_eq!(table.len(), ENROLLED);
     for (i, e) in table.iter().enumerate() {
         assert_eq!(e.caps, caps()[i], "entry {i} carries the wrong capabilities");
