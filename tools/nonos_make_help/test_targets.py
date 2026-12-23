@@ -237,6 +237,14 @@ class Targets(unittest.TestCase):
         plain = self.read(words).split()
         self.assertFalse([p for p in plain if ".nonos-keys" in p or "own-trust" in p])
 
+    def test_a_lane_that_is_not_of_an_own_image_enrols_no_development_capsule(self):
+        """The set of the release is the same whatever a saved choice names."""
+        configure(self.there, "--seed", "minimal", "--add", "tide,city")
+        words = "$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES)) end"
+        for args in ((), ("NONOS_OWN_KEYS=0",), ("NONOS_OWN_KEYS=",)):
+            self.assertEqual(self.read(words, *args).strip(), "end", args)
+        self.assertIn("tide_publisher_ed25519", self.read("$(OWN_KEY_NAMES)").split(), "its key is made all the same")
+
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
         self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
