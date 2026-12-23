@@ -575,6 +575,23 @@ fn the_light_is_the_part_of_the_circle_asked_for() {
 }
 
 #[test]
+fn the_ledger_never_lies_on_the_mark() {
+    let k = checks(CHECKS.len(), State::Pending);
+    for size in SIZES {
+        for large in [false, true] {
+            let s = Sheet::new(size.0, size.1, Look { large, contrast: true }).unwrap();
+            let shot = shoot(&s, None, load::cover(&s), &[], |c| {
+                load::draw(c, &s, &verify(&k), true, &[], b"")
+            });
+            clear("large ledger", size, &shot);
+            let foot = load::cover(&s).at(0.0, load::MARK_FOOT).1 as i32;
+            let first = shot.texts.iter().find(|t| t.text == b"Measure").unwrap();
+            assert!(first.at.1 >= foot, "{size:?} large {large}: {} on {foot}", first.at.1);
+        }
+    }
+}
+
+#[test]
 fn a_display_with_no_art_shows_plain_ground_and_every_word() {
     let s = sheet((1024, 768));
     let k = checks(2, State::Running);
