@@ -20,10 +20,12 @@ use uefi::prelude::*;
 use super::delay::mini_delay;
 use super::display::{print, print_hex_bytes};
 use super::types::CryptoVerifyResult;
+use crate::handoff::types::ROLLBACK_SCHEME_ED25519;
 use crate::log::logger::log_info;
 
 pub fn signature_passed(result: &mut CryptoVerifyResult, key_id: &[u8], st: &mut SystemTable<Boot>) {
     result.signature_valid = true;
+    result.scheme |= ROLLBACK_SCHEME_ED25519;
     log_info("kernel_verify", "Ed25519 signature VERIFIED against trusted key");
     print(st, cstr16!("  [CRYPTO] Ed25519 verify ....................... [PASS]\r\n"));
     mini_delay();

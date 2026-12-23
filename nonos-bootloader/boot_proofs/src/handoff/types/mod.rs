@@ -16,7 +16,12 @@
 
 #[path = "../../../../src/handoff/types/constants.rs"]
 pub mod constants;
+#[path = "../../../../src/handoff/types/rollback.rs"]
+pub mod rollback;
 #[path = "../../../../src/handoff/types/setup.rs"]
 pub mod setup;
+#[path = "../../../../src/handoff/types/system.rs"]
+pub mod system;
 
 pub use constants::flags;
+pub use rollback::{HeldTo, ROLLBACK_STATE_DISK, ROLLBACK_STATE_TPM};

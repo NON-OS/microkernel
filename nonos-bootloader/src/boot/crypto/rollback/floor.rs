@@ -19,26 +19,37 @@
 
 use uefi::prelude::*;
 
+use super::held::held_to;
 use crate::boot::util::fatal_reset;
 use crate::display::boot::ledger::{live, ROLLBACK};
 use crate::display::text::Text;
 use crate::display::{log_warn, show_error_screen};
+use crate::handoff::types::HeldTo;
 use crate::loader::file::read_floor_shadow;
 use crate::log::logger::{log_error, log_info_st};
 use crate::menu::SecurityMode;
 use crate::security::{audit, floor_rule, read_floor, AuditEvent, BaseDeleted, Floor};
 use alloc::format;
 
-pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, index: u64) {
+pub(super) fn enforce_floor(
+    st: &mut SystemTable<Boot>,
+    mode: SecurityMode,
+    gop: bool,
+    index: u64,
+) -> HeldTo {
     let tpm = match super::policy::floor_policy(st).map(|p| read_floor(st.boot_services(), &p)) {
         Some(Ok(floor)) => floor,
-        Some(Err(BaseDeleted)) => return deleted_base(st, mode, gop),
+        Some(Err(BaseDeleted)) => {
+            deleted_base(st, mode, gop);
+            return HeldTo::default();
+        }
         None => None,
     };
     let shadow = read_floor_shadow(st.boot_services());
     let found = |v: Option<u64>| if v.is_some() { "read" } else { "none" };
     log_info_st(st, "rollback", &format!("tpm floor {}, shadow {}", found(tpm), found(shadow)));
-    match floor_rule(tpm, shadow, mode.requires_tpm()) {
+    let rule = floor_rule(tpm, shadow, mode.requires_tpm());
+    match rule {
         Floor::Held(floor) => held(st, mode, floor, index),
         Floor::ShadowOnly(floor) => {
             log_info_st(st, "rollback", "no TPM floor: held to the data volume's shadow");
@@ -68,6 +79,7 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
             }
         }
     }
+    held_to(rule)
 }
 
 /*

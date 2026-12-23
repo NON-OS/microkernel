@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rollback index this boot accepted, for the volume service, which keeps
-//! the highest one in the data volume's floor shadow (NKA-2026-006). It rides
+//! The rollback index this boot accepted, with the floor, the signatures and
+//! the class of key it was held to. The volume service keeps the highest index
+//! in the data volume's floor shadow (NKA-2026-006). The record rides
 //! the module table as one more record, so the handoff's size and version
 //! stay as they are; the kernel's `RollbackRecord` matches it byte for byte.
 
@@ -62,16 +63,50 @@ pub const ROLLBACK_KEY_DEVELOPMENT: u8 = 2;
 
 const _: () = assert!(core::mem::size_of::<RollbackRecord>() == ROLLBACK_LEN);
 
+const _: () = assert!(ROLLBACK_SCHEME_ED25519 | ROLLBACK_SCHEME_MLDSA65 == ROLLBACK_SCHEME_BOTH);
+
+/// The floor a check held the image against, and where it was kept. The
+/// default is no floor at all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HeldTo {
+    pub floor: u64,
+    pub state: u8,
+}
+
+impl Default for HeldTo {
+    fn default() -> Self {
+        Self { floor: 0, state: ROLLBACK_STATE_UNPROTECTED }
+    }
+}
+
+impl RollbackRecord {
+    /// `scheme` is the signatures that passed on this boot, `release` whether
+    /// the keys they passed under are the release keys (build_trust/key_class.rs).
+    pub fn new(index: u64, held: HeldTo, scheme: u8, release: Option<bool>) -> Self {
+        let key_class = match release {
+            _ if scheme == ROLLBACK_SCHEME_UNREPORTED => ROLLBACK_KEY_UNREPORTED,
+            None => ROLLBACK_KEY_UNREPORTED,
+            Some(true) => ROLLBACK_KEY_RELEASE,
+            Some(false) => ROLLBACK_KEY_DEVELOPMENT,
+        };
+        Self {
+            index,
+            floor: held.floor,
+            state: held.state,
+            scheme,
+            version: ROLLBACK_VERSION,
+            key_class,
+            reserved: [0; 4],
+        }
+    }
+}
+
 /// The record's module, in loader memory the kernel never gives its
 /// allocator; none when the image carried no rollback index.
-pub fn rollback_module(accepted: Option<u64>) -> Module {
+pub fn rollback_module(accepted: Option<RollbackRecord>) -> Module {
     match accepted {
-        Some(index) => Module {
-            base: Box::leak(Box::new(RollbackRecord {
-                index,
-                version: ROLLBACK_VERSION,
-                ..RollbackRecord::default()
-            })) as *const _ as u64,
+        Some(record) => Module {
+            base: Box::leak(Box::new(record)) as *const _ as u64,
             size: ROLLBACK_LEN as u64,
             kind: MODULE_KIND_ROLLBACK,
             reserved: 0,
