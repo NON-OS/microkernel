@@ -1,0 +1,96 @@
+# Every route on the wire, for the one test image: the boot captured from
+# power-on, every frame the guest sends judged afterwards. Run with
+#   tools/nonos-drive --image IMG --out OUT \
+#     --qemu-arg=--capture --qemu-arg=OUT/egress.pcap \
+#     --steps tools/nonos_egress/route-capture.steps
+#   tools/nonos-pcap-egress OUT/egress.pcap --ingress OUT/egress-in.pcap
+# Setup is walked as userland/nonos_musl/test/libc-test.steps walks it
+# (Amnesic, no Wi-Fi joined, Nym the default), with a throwaway passphrase
+# only this disposable image ever sees. The wired link is QEMU's: DHCP takes
+# a lease on it, and the Nym and Tor clients reach their directories. The
+# default route is used from the Terminal (Esc past its intro), then Tor is
+# made the default in Settings (Network is its second section, the default
+# route its first row, Tor one step right of Nym) and used the same way, and
+# the capture runs on a while so what each sends later is on the wire too.
+#
+# Pass: the drive ends "done", and its serial log holds [DHCP] lease,
+# [NET-NYM] gateway bound, [ANON] state Up and [NTP] time sync skipped, and
+# no [NTP] SYNC ok; and tools/nonos-pcap-egress exits 0, its report naming
+# no leak. Any other exit is a fail with the reason it prints: 1 a frame
+# outside the allow-list, 3 nothing captured, 4 no DHCP or no pinned peer.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:routecap1
+key:ret
+wait:20
+type:routecap1
+key:ret
+wait:20
+type:routecap1
+key:ret
+wait:20
+type:routecap1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:routecap1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+until:[DHCP] lease:600
+until:[NET-NYM] gateway bound:900
+until:[ANON] state Up:900
+until:[NTP] time sync skipped:900
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:5
+shot:terminal
+type:nym
+key:ret
+wait:30
+shot:route-nym
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+shot:settings-network
+key:right
+wait:5
+shot:route-tor
+key:esc
+wait:10
+key:ctrl+alt+t
+wait:20
+type:nym
+key:ret
+wait:30
+shot:after-tor
+wait:300
+shot:end
