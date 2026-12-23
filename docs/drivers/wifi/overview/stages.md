@@ -17,6 +17,7 @@ The status operation returns a stage byte, and the panel shows its text ([`userl
 | `PackageMissing` | 10 | `The firmware package is missing from the boot medium` |
 | `PackageMismatch` | 11 | `The firmware package does not match this build` |
 | `ChipInit` | 12 | `The card did not finish setting up its radio` |
+| `GaveUp` | 13 | `The card firmware kept stopping; restart the computer` |
 | any other | | `The driver reported an unknown stage` |
 
 After `NotClaimed` the status reply of the RTL8821CE also carries the claim step the kernel refused (1 the claim, 2 the Memory Space write of the command register, 3 the register map) and the error number, in words 9 and 10 of its body (`userland/capsule_driver_rtl8821ce/src/setup/claim_note.rs`). Settings and the setup wizard show them as `not claimed: claim refused, busy (-16)` (`userland/nonos_wifi_client/src/driver/stop.rs`, `StopWhy`).

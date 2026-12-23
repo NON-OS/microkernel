@@ -34,12 +34,15 @@ pub(super) const REST_MS: u64 = 3000;
 pub(super) const STALLS_SAID: u32 = 3;
 
 pub(super) enum State {
-    /// Running; boxed, as it dwarfs the other two.
+    /// Running; boxed, as it dwarfs the others.
     Up(Box<Up>),
     /// The firmware failed (an error cause, or commands left unanswered); it
     /// boots again at `at_ms`.
     Restarting(Restart),
     Down(Failure),
+    /// The firmware kept failing after it came up, until its restarts were
+    /// spent (`Restarts`): down for good, with the last failure.
+    Spent(Failure),
 }
 
 pub struct Radio {

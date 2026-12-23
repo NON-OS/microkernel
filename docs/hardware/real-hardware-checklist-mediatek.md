@@ -17,7 +17,7 @@ MT7922.
       `EFI/nonos/firmware/mediatek/` holds six `WIFI_*` files and
       `LICENCE.mediatek` ([`mediatek_firmware.py:28`](../../scripts/mediatek_firmware.py#L28 "ESP_DIR"), [`fw/package.rs:34`](../../userland/capsule_driver_mt7921/src/fw/package.rs#L34 "FILES"); check with `mdir` or by mounting the stick). A stick
       without them boots silently past them and the panel reads "The firmware
-      package is missing from the boot medium" ([`stage_kind.rs:68`](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L68 "PackageMissing")). Boot it live: an installed
+      package is missing from the boot medium" ([`stage_kind.rs:72`](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L72 "PackageMissing")). Boot it live: an installed
       disk does not carry the package yet. Wi-Fi on in the firmware settings.
 - [ ] Before: if the machine runs Linux, save `lspci -nn -d 14c3:` and
       `dmesg | grep -i mt79` (the `HW/SW Version` and `WM Firmware Version`
