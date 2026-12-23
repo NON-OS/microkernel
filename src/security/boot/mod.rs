@@ -17,6 +17,9 @@
 //! Boot verification: firmware hashes, the loader check, module records,
 //! the `secure_boot` types, and boot slots.
 
+use crate::boot::handoff::types::rollback_rule;
+
+pub mod facts_record;
 pub mod firmware;
 pub mod loader_check;
 pub(in crate::security) mod modules;

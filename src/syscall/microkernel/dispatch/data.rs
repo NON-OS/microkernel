@@ -18,7 +18,9 @@
 //! and device proof system calls to their handlers.
 
 use super::args::Args;
-use crate::syscall::microkernel::boot_attest::{sys_boot_aggregate, sys_boot_attest};
+use crate::syscall::microkernel::boot_attest::{
+    sys_boot_aggregate, sys_boot_attest, sys_boot_facts,
+};
 use crate::syscall::microkernel::data::{
     sys_data_feed, sys_data_feed_begin, sys_data_handover, sys_data_import, sys_data_import_read,
     sys_data_passphrase, sys_data_read, sys_data_remove, sys_data_stat, sys_user_obj_drop,
@@ -53,6 +55,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DEVICE_SECRET => sys_device_secret(a.a0, a.a1),
         SYS_BOOT_ATTEST => sys_boot_attest(a.a0, a.a1),
         SYS_BOOT_AGGREGATE => sys_boot_aggregate(a.a0, a.a1),
+        SYS_BOOT_FACTS => sys_boot_facts(a.a0, a.a1),
         SYS_BOOT_SLOTS => sys_boot_slots(a.a0, a.a1),
         SYS_ENROLL => sys_enroll(a.a0, a.a1, a.a2, a.a3, a.a4, a.a5),
         SYS_KEEPING => crate::security::zerostate::keeping() as i64,

@@ -51,3 +51,7 @@ pub(super) fn sys_boot_aggregate(out_ptr: u64, out_len: u64) -> i64 {
     }
     AGG_LEN as i64
 }
+
+#[path = "boot_facts.rs"]
+mod boot_facts;
+pub(super) use boot_facts::sys_boot_facts;
