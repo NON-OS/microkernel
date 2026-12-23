@@ -25,9 +25,9 @@
 //! pending word, as Linux does, and the target serves each kind under the
 //! line the GIC would have used for it.
 //!
-//! Lines keep the numbering of the GIC, IPIs 0 to 15 and shared lines from 32
-//! (`aic_event::line_of`); the tick is served on whatever line the timer
-//! node gave it. Nothing here has run on Apple hardware.
+//! Lines keep the numbering of the GIC, IPIs 0 to 15 and shared lines from 32,
+//! with more of them than a GIC has (`aic_event::line_of`); the tick is served
+//! on whatever line the timer node gave it. Nothing here has run on Apple hardware.
 
 mod fiq;
 mod ipi;
