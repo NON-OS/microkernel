@@ -21,12 +21,11 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
+use super::facs_head::{facs_head, why, LOCK_AT as LOCK_OFFSET};
 use super::hw::leave_events::{disarm, global_release, release_word};
 use super::hw::port_bus::PortBus;
 use super::parser::{self, phys::directmap};
 
-/// The Global Lock's offset in the FACS (ACPI 6.5, table 5.14).
-const LOCK_OFFSET: u64 = 16;
 /// Looks at the word before giving up; firmware changes it only with locked
 /// operations, so a few suffice. Our bound, from no source.
 const TRIES: u32 = 64;
@@ -40,10 +39,19 @@ pub fn events(release_lock: bool) {
 }
 
 /// True when firmware was waiting for the lock.
+/// Only a FACS that reads (`facs_head`) has its lock touched; any other is
+/// said on serial and left as firmware holds it.
 fn lock_released(facs: u64) -> bool {
+    // SAFETY: the eight bytes are read only where the direct map holds them,
+    // by value and unaligned; nothing is written.
+    let head = directmap(facs).map(|va| unsafe { core::ptr::read_unaligned(va as *const [u8; 8]) });
+    if let Err(r) = facs_head(facs, head) {
+        crate::log_warn!("[ACPI] FACS not read: {}; the Global Lock is left as it is", why(r));
+        return false;
+    }
     let Some(va) = facs.checked_add(LOCK_OFFSET).and_then(directmap) else { return false };
     // SAFETY: the FACS is firmware memory inside the direct map (the table
-    // copies read it the same way) and 64-byte aligned (5.2.10), so the
+    // copies read it the same way) and 64-byte aligned, as facs_head saw, so the
     // word is four-byte aligned; firmware changes it only atomically.
     let word = unsafe { &*(va as *const AtomicU32) };
     let mut old = word.load(Ordering::SeqCst);
