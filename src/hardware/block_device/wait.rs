@@ -37,7 +37,7 @@ use crate::sys::timer::uptime_ms;
  * at its end is kept while vfs still asks for the store. When the loader
  * read the store from the disk it named, its end keeps no disk (settle.rs).
  */
-const BOOT_WAIT_MS: u64 = 15_000;
+pub(super) const BOOT_WAIT_MS: u64 = 15_000;
 
 /// When a disk was first refused, in uptime milliseconds plus one; 0 before.
 static SINCE: AtomicU64 = AtomicU64::new(0);
@@ -53,6 +53,12 @@ pub(super) fn refused_now() {
 
 pub(super) fn waited_for_boot_disk() -> bool {
     refused_now();
+    over(&SINCE, uptime_ms(), BOOT_WAIT_MS)
+}
+
+/// Whether the wait has run out, without starting it: for the line a
+/// pass says when it gives up (gave_up.rs).
+pub(super) fn wait_over() -> bool {
     over(&SINCE, uptime_ms(), BOOT_WAIT_MS)
 }
 

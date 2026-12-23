@@ -24,6 +24,7 @@ mod error;
 mod fit;
 mod flush;
 mod found;
+mod gave_up;
 mod geometry;
 mod gone_rule;
 mod gone_said;

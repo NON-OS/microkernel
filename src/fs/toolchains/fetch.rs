@@ -23,17 +23,24 @@
 use alloc::vec;
 use alloc::vec::Vec;
 use core::ops::Range;
+use core::sync::atomic::AtomicBool;
 
 use nonos_toolchain_bundle::{Placed, START_BOUNCE};
 
 use super::read_rule::{keep, place, SECTOR, STEP};
-use crate::hardware::block_device::{read_kept, tools};
+use super::say::say;
+use super::told::read_failed;
+use crate::hardware::block_device::{read_kept, tools, BlockDeviceError};
 use crate::syscall::microkernel::errnos::{ERRNO_IO, ERRNO_NOMEM};
 
 const BOUNCE: usize = (STEP * SECTOR) as usize;
 
 // The kernel build bounds a start by the bounce it names (start_span.rs).
 const _: () = assert!(BOUNCE as u64 == START_BOUNCE);
+
+/// A failed read of the kept disk, said once a boot: it answers EIO, which
+/// is asked again, and vfs shows it as an empty folder.
+static TOLD: AtomicBool = AtomicBool::new(false);
 
 /// Bytes `run` of the bundle `placed`, counted from its first byte. EIO
 /// when no tools partition is kept, the run leaves it, or a read fails;
@@ -55,7 +62,8 @@ pub(super) fn fetch(placed: &Placed, run: &Range<u64>) -> Result<Vec<u8>, i64> {
             return Err(ERRNO_IO);
         };
         let step = bounce.get_mut(..bytes).ok_or(ERRNO_IO)?;
-        read_kept(at.lba.checked_add(done).ok_or(ERRNO_IO)?, step).map_err(|_| ERRNO_IO)?;
+        let lba = at.lba.checked_add(done).ok_or(ERRNO_IO)?;
+        read_kept(lba, step).map_err(|e| failed(placed, lba, n, e))?;
         let got = from..from.checked_add(bytes).ok_or(ERRNO_IO)?;
         let mine = keep(at.skip, len, &got).ok_or(ERRNO_IO)?;
         own.extend_from_slice(step.get(mine).ok_or(ERRNO_IO)?);
@@ -66,4 +74,11 @@ pub(super) fn fetch(placed: &Placed, run: &Range<u64>) -> Result<Vec<u8>, i64> {
     } else {
         Err(ERRNO_IO)
     }
+}
+
+/// EIO for the read of `n` sectors at `lba` that failed with `e`.
+fn failed(placed: &Placed, lba: u64, n: u64, e: BlockDeviceError) -> i64 {
+    let why = alloc::format!("{e:?}");
+    say(&TOLD, &read_failed(placed.record.name.as_str(), lba, n, &why));
+    ERRNO_IO
 }

@@ -76,7 +76,9 @@ fn no_disk_read_runs_under_the_shelf_lock() {
 #[test]
 fn the_read_takes_the_kept_disk_alone_and_checks_what_it_answers() {
     let fetch = code(FETCH);
-    assert!(fetch.contains(&code("use crate::hardware::block_device::{read_kept, tools};")));
+    assert!(fetch.contains(&code(
+        "use crate::hardware::block_device::{read_kept, tools, BlockDeviceError};"
+    )));
     assert!(!fetch.contains("selected") && !fetch.contains("chosen"));
     let serve = code(SERVE);
     let check =

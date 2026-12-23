@@ -26,6 +26,7 @@
 use super::backend::Backend;
 use super::booted;
 use super::found::Found;
+use super::gave_up::gave_up;
 use super::identify::identify;
 use super::kept::{chosen, keep};
 use super::order::order;
@@ -67,6 +68,7 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
             Found::Refused(e) => {
                 refused_now();
                 if other.is_none() {
+                    gave_up(backend, e);
                     return Err(e);
                 }
                 pass.refused(endpoint_of(&backend), e);
