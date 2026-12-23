@@ -58,3 +58,6 @@ fn a_percentage_floor_resolves_against_the_container() {
     let tight = card_boxes(&render(&card_page("repeat(auto-fill, minmax(20%, 1fr))"), W));
     assert_eq!(tight[0].1, (W as i32 - 60) / 4, "20% fits four");
 }
+
+#[path = "grid_area_lines_tests.rs"]
+mod area_lines;

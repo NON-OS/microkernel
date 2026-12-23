@@ -34,18 +34,27 @@ impl Names<'_> {
     }
 
     /* The line a named start or end refers to: name-start (name-end), from
-     * the lines or an area, else a line called just name. */
+     * the lines or an area, else a line called just name. An area's lines
+     * may also be named in full (name-start, name-end), on either side. */
     pub(in super::super) fn line(&self, name: &str, end: bool) -> Option<i16> {
         let suffixed = [name, if end { "-end" } else { "-start" }].concat();
+        let implied = match (name.strip_suffix("-start"), name.strip_suffix("-end")) {
+            (Some(stem), _) => self.edge(stem, false),
+            (_, Some(stem)) => self.edge(stem, true),
+            _ => None,
+        };
+        self.find(&suffixed).or(self.edge(name, end)).or_else(|| self.find(name)).or(implied)
+    }
+
+    /* The line on the start (end) edge of the area called name. */
+    fn edge(&self, name: &str, end: bool) -> Option<i16> {
         let cols = self.cols;
         let area = self.cont.areas.iter().enumerate().flat_map(|(r, row)| {
             let hits = row.iter().enumerate().filter(|(_, c)| c.as_str() == name);
             hits.map(move |(c, _)| if cols { c } else { r })
         });
         let edge = if end { area.max().map(|v| v + 1) } else { area.min() };
-        self.find(&suffixed)
-            .or(edge.map(|v| v.min(i16::MAX as usize - 1) as i16 + 1))
-            .or_else(|| self.find(name))
+        edge.map(|v| v.min(i16::MAX as usize - 1) as i16 + 1)
     }
 }
 
