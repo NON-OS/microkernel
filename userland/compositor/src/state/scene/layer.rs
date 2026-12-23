@@ -80,6 +80,12 @@ pub struct Layer {
     pub content: Content,
     /// The last present of the surface the layer shows said every pixel of
     /// it is opaque, so nothing under the layer shows through it. Only a
-    /// present sets it; a submit says nothing of the pixels and clears it.
+    /// present sets it, or a read of the pixels a commit drew whole
+    /// (`unread`); a submit says nothing of the pixels and clears it.
     pub opaque: bool,
+    /// A damage commit drew the whole layer and its pixels are not yet read:
+    /// the first frame the layer would cover a rectangle it is drawn over,
+    /// its alpha is read and every byte of 255 makes it `opaque`
+    /// (frame_pacer/compose.rs). Never read: only a commit sets it.
+    pub unread: bool,
 }

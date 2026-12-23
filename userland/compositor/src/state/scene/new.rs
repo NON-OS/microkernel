@@ -36,6 +36,7 @@ impl SceneTable {
                 cursor: None,
                 content: Content { handle: 0, x: 0, y: 0, opaque: false, view: (0, 0, 0, 0) },
                 opaque: false,
+                unread: false,
             }; MAX_LAYERS],
             count: 0,
             next_stack: 1,

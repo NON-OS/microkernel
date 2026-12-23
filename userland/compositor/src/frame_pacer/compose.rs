@@ -39,7 +39,9 @@ pub struct Scene<'a, K: SurfaceKernel> {
 /// Compose `rect` of `dst`: the background, every visible layer bottom to
 /// top, then the arrow cursor at `cursor` when it is shown. From the top
 /// layer that covers `rect` with opaque pixels (`covers`) up: nothing under
-/// it shows, so the background and the layers under it are not drawn.
+/// it shows, so the background and the layers under it are not drawn, and
+/// that layer is put down whole, its alpha not read. A layer a commit drew
+/// whole is read for opacity the first time it would cover a rectangle.
 pub fn compose<K: SurfaceKernel>(
     dst: Surface,
     rect: Rect,
@@ -48,14 +50,39 @@ pub fn compose<K: SurfaceKernel>(
 ) {
     let mut layers = [(Layer::default(), Surface::default(), None); MAX_ATTACH];
     let count = visible_layers(s.scene, s.attach, s.kernel, s.damage, &mut layers);
-    let drawn = &layers[..count];
-    let under = drawn.iter().rposition(|(l, src, _)| l.z < s.ceiling && covers(l, src, rect));
+    let drawn = &mut layers[..count];
+    let mut under = None;
+    for i in (0..drawn.len()).rev() {
+        let (l, src, _) = &mut drawn[i];
+        if l.z >= s.ceiling || !spans(l, src, rect) {
+            continue;
+        }
+        if l.unread {
+            let opaque = every_alpha_255(src, l.width.min(src.width), l.height.min(src.height));
+            s.scene.read(l.owner_pid, l.surface_handle, opaque);
+            (l.opaque, l.unread) = (opaque, false);
+        }
+        if covers(l, src, rect) {
+            under = Some(i);
+            break;
+        }
+    }
     if under.is_none() {
         sw_blitter::fill_rect(dst, rect, BACKGROUND_ARGB);
     }
     let from = under.unwrap_or(0);
-    for (layer, src, content) in drawn[from..].iter().filter(|(l, _, _)| l.z < s.ceiling) {
-        sw_blitter::composite_layer(dst, *src, layer.x, layer.y, layer.width, layer.height, rect);
+    for (i, (layer, src, content)) in drawn.iter().enumerate().skip(from) {
+        if layer.z >= s.ceiling {
+            continue;
+        }
+        let (x, y, w, h) = (layer.x, layer.y, layer.width, layer.height);
+        if Some(i) == under {
+            // The cover's pixels are all opaque: copied, not mixed over what
+            // the canvas held, which was not drawn this time.
+            sw_blitter::composite_with(dst, *src, (x, y, w, h), rect, sw_blitter::row::opaque_row);
+        } else {
+            sw_blitter::composite_layer(dst, *src, x, y, w, h, rect);
+        }
         if let Some(c) = content {
             super::content::draw(dst, layer, *c, rect);
         }
@@ -69,22 +96,39 @@ pub fn compose<K: SurfaceKernel>(
 }
 
 /// Whether `layer`, drawn from `src`, puts an opaque pixel on every pixel of
-/// `rect`: its last present said every pixel is opaque (state/hidden.rs
-/// takes the same word), its surface was painted, and the part of the
-/// surface it draws, at most the layer's box, holds the whole of `rect`.
+/// `rect`: its last present said every pixel is opaque, or its pixels were
+/// read so (state/hidden.rs takes the same word), its surface was painted,
+/// and the part of the surface it draws holds the whole of `rect`.
 pub fn covers(layer: &Layer, src: &Surface, rect: Rect) -> bool {
+    layer.opaque && spans(layer, src, rect)
+}
+
+/// Whether the part of `src` that `layer` draws, at most the layer's box,
+/// holds the whole of `rect`, and the surface was painted.
+fn spans(layer: &Layer, src: &Surface, rect: Rect) -> bool {
     let (w, h) = (layer.width.min(src.width) as u64, layer.height.min(src.height) as u64);
     let (x0, y0) = (layer.x as u64, layer.y as u64);
     let (r0, r1) = (
         (rect.x as u64, rect.y as u64),
         (rect.x as u64 + rect.width as u64, rect.y as u64 + rect.height as u64),
     );
-    layer.opaque
-        && layer.miss_count == 0
+    layer.miss_count == 0
         && rect.width > 0
         && rect.height > 0
         && x0 <= r0.0
         && y0 <= r0.1
         && x0 + w >= r1.0
         && y0 + h >= r1.1
+}
+
+/// Every alpha byte of the `w` by `h` corner of `src` is 255; the first that
+/// is not ends the reading.
+pub fn every_alpha_255(src: &Surface, w: u32, h: u32) -> bool {
+    (0..h).all(|y| match src.row_start(y, 0, w) {
+        // SAFETY: `row_start` bounds checked the row for `w` pixels.
+        Some(va) => unsafe { core::slice::from_raw_parts(va as *const u32, w as usize) }
+            .iter()
+            .all(|&p| p >> 24 == 0xFF),
+        None => false,
+    })
 }

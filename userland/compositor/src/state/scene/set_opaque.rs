@@ -31,6 +31,7 @@ impl SceneTable {
         let mut any = false;
         for l in self.entries.iter_mut().filter(shows) {
             l.opaque = opaque;
+            l.unread = false;
             any = true;
         }
         any
@@ -38,13 +39,31 @@ impl SceneTable {
 
     /// `owner_pid` drew in the surfaces its layers `drawn` picks and said
     /// nothing of their pixels (a damage commit): they are no longer taken
-    /// as opaque until a present says so again.
-    pub fn drew(&mut self, owner_pid: u32, drawn: impl Fn(&Layer) -> bool) {
+    /// as opaque until a present says so again, or, for a layer `whole`
+    /// says it drew all of, until its pixels are read (`unread`).
+    pub fn drew(
+        &mut self,
+        owner_pid: u32,
+        drawn: impl Fn(&Layer) -> bool,
+        whole: impl Fn(&Layer) -> bool,
+    ) {
         let mine = |l: &&mut Layer| l.in_use && l.owner_pid == owner_pid;
         for l in self.entries.iter_mut().filter(mine) {
             if drawn(l) {
                 l.opaque = false;
+                l.unread = whole(l);
             }
+        }
+    }
+
+    /// The pixels of `owner_pid`'s layer showing `handle` were read since the
+    /// commit that drew it whole: `opaque` when every alpha byte is 255.
+    pub fn read(&mut self, owner_pid: u32, handle: u64, opaque: bool) {
+        let shows = |l: &&mut Layer| {
+            l.in_use && l.owner_pid == owner_pid && l.surface_handle == handle && l.unread
+        };
+        for l in self.entries.iter_mut().filter(shows) {
+            (l.opaque, l.unread) = (opaque, false);
         }
     }
 }

@@ -44,7 +44,12 @@ pub fn handle(
         ctx.damage.accumulate(part);
     }
     // What it drew there may let anything through: its layers there are
-    // opaque again only when a present says so.
-    ctx.scene.drew(sender_pid, |l| r.intersect(rect_of(l)).is_some());
+    // opaque again only when a present says so, or, drawn whole, when their
+    // pixels are read (frame_pacer/compose.rs).
+    let whole = |l: &crate::state::scene::Layer| {
+        let o = rect_of(l);
+        r.x <= o.x && r.y <= o.y && r.right() >= o.right() && r.bottom() >= o.bottom()
+    };
+    ctx.scene.drew(sender_pid, |l| r.intersect(rect_of(l)).is_some(), whole);
     respond::status(sender_pid, req, 0, tx)
 }

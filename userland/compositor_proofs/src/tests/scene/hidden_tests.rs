@@ -84,7 +84,7 @@ fn commit(scene: &mut SceneTable, acc: &mut DamageAccumulator, r: Rect, owner: u
     for part in shown_by_owner(scene, r, owner) {
         acc.accumulate(part);
     }
-    scene.drew(owner, |l| r.intersect(rect_of(l)).is_some());
+    scene.drew(owner, |l| r.intersect(rect_of(l)).is_some(), |_| false);
 }
 
 /// SCENE_SUBMIT's handler: a fresh twin of an opaque layer damages only what
