@@ -39,6 +39,8 @@ mod key_gate_bound_tests;
 mod key_gate_tests;
 #[path = "keyring_bond_tests.rs"]
 mod keyring_bond_tests;
+#[path = "keyring_derive_path_tests.rs"]
+mod keyring_derive_path_tests;
 #[path = "keyring_ended_tests.rs"]
 mod keyring_ended_tests;
 #[path = "keyring_gitcred_tests.rs"]
@@ -55,6 +57,8 @@ mod keyring_roots_pin_tests;
 mod keyring_roots_tests;
 #[path = "keyring_tx_fields_tests.rs"]
 mod keyring_tx_fields_tests;
+#[path = "keyring_words24_tests.rs"]
+mod keyring_words24_tests;
 #[path = "layout_frame.rs"]
 mod layout_frame;
 #[path = "layout_tests.rs"]
@@ -63,8 +67,6 @@ mod layout_tests;
 mod layout_width_tests;
 #[path = "replace_tests.rs"]
 mod replace_tests;
-#[path = "keyring_words24_tests.rs"]
-mod keyring_words24_tests;
 #[path = "retired_tests.rs"]
 mod retired_tests;
 #[path = "store_default_tests.rs"]

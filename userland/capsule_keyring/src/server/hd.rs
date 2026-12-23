@@ -21,7 +21,7 @@
 // secp256k1 via the pubkey syscall.
 
 use nonos_hd::bip39::seed_from_words;
-use nonos_hd::{derive_eth_key_at, wipe};
+use nonos_hd::{derive_eth_key_at, derive_eth_key_branch, wipe};
 
 /// Uncompressed SEC1 public key for a secret. `None` when the scalar is not
 /// on the curve's order, which the derivation retries past.
@@ -44,12 +44,21 @@ pub(super) fn account_key_from_words(indices: &[u16]) -> Option<[u8; 32]> {
 
 /// The key of account `index` of the phrase, m/44'/60'/0'/0/index.
 pub(super) fn account_key_at(indices: &[u16], index: u32) -> Option<[u8; 32]> {
+    account_key_on(indices, index, false)
+}
+
+/// Account `index` on the old path, or on its own hardened branch
+/// m/44'/60'/index'/0/0 when `branched`. Index 0 is the same key either way.
+pub(super) fn account_key_on(indices: &[u16], index: u32, branched: bool) -> Option<[u8; 32]> {
     let mut seed = [0u8; 64];
     if !seed_from_words(indices, b"", &mut seed) {
         return None;
     }
     let mut key = [0u8; 32];
-    let ok = derive_eth_key_at(&seed, syscall_pubkey, index, &mut key);
+    let ok = match branched {
+        true => derive_eth_key_branch(&seed, syscall_pubkey, index, &mut key),
+        false => derive_eth_key_at(&seed, syscall_pubkey, index, &mut key),
+    };
     wipe(&mut seed);
     if ok {
         Some(key)
