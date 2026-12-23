@@ -89,4 +89,37 @@ def hardware.broker.confine.acs_words.words
   | hardware.broker.confine.acs_layout.Layout.Rciep =>
     ok (some (needed, needed))
 
+/-- [nonos_m_hardware_broker_confine_acs_words::hardware::broker::confine::acs_words::predicted]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/acs_words.rs', lines 60:0-78:1 -/
+def hardware.broker.confine.acs_words.predicted
+  {T0 : Type} (coreopsfunctionFnT0TupleU16U32Inst : core.ops.function.Fn T0
+  Std.U16 Std.U32) (layout : hardware.broker.confine.acs_layout.Layout)
+  (needed : Std.U16) (has_cap : Bool) (read : T0) :
+  Result (Option (Std.U16 × Std.U16))
+  := do
+  match layout with
+  | hardware.broker.confine.acs_layout.Layout.Standard =>
+    if has_cap
+    then
+      let w ← coreopsfunctionFnT0TupleU16U32Inst.call read 4#u16
+      let i ← lift (UScalar.cast .U16 w)
+      let i1 ← lift (UScalar.cast .U16 w)
+      let i2 ← w >>> 16#i32
+      let i3 ← lift (UScalar.cast .U16 i2)
+      let i4 ← hardware.broker.confine.acs_rule.enabling i1 i3 needed
+      ok (some (i, i4))
+    else ok none
+  | hardware.broker.confine.acs_layout.Layout.SptDword =>
+    if has_cap
+    then
+      let i ← coreopsfunctionFnT0TupleU16U32Inst.call read 4#u16
+      let cap ← lift (UScalar.cast .U16 i)
+      let i1 ← coreopsfunctionFnT0TupleU16U32Inst.call read 8#u16
+      let i2 ← lift (UScalar.cast .U16 i1)
+      let i3 ← hardware.broker.confine.acs_rule.enabling cap i2 needed
+      ok (some (cap, i3))
+    else ok none
+  | hardware.broker.confine.acs_layout.Layout.Rciep =>
+    ok (some (needed, needed))
+
 end nonos_m_hardware_broker_confine_acs_words

@@ -51,6 +51,7 @@ mod machine;
 #[path = "../../../../src/hardware/broker/confine/port_only.rs"]
 pub(crate) mod port_only;
 mod port_only_tests;
+mod predict_tests;
 mod q35_tests;
 mod read_layer;
 mod share_source_tests;

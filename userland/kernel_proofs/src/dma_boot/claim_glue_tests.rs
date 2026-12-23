@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The broker's claim read as text: a function the boot pass blocked is
-//! refused before anything is entered, keyed as the pass keys it.
+//! refused once the caller is admitted and before anything is entered,
+//! keyed as the pass keys it, and nothing is read when nothing is blocked.
 
 const CLAIM: &str = include_str!("../../../../src/hardware/broker/claim/claim.rs");
 const BLOCKED: &str = include_str!("../../../../src/hardware/broker/claim/boot_blocked.rs");
@@ -29,7 +30,7 @@ fn a_claim_on_a_blocked_function_is_refused_before_it_is_entered() {
     let claim = flat(CLAIM);
     let refuse = "ifsuper::boot_blocked::boot_blocked(device_id){returnErr(ClaimError::Refused);}";
     let at = claim.find(refuse).expect("the refusal");
-    assert!(at < claim.find("hold::admits(pid,device_id)?;").expect("admits"));
+    assert!(at > claim.find("hold::admits(pid,device_id)?;").expect("admits"));
     assert!(at < claim.find("super::enter::enter(").expect("enter"));
 }
 
@@ -40,6 +41,7 @@ fn the_claim_asks_the_rule_over_everything_it_reaches() {
     // Pinned whole: an answer given before the rule is asked is seen.
     assert!(body.starts_with(
         "pub(super)fnboot_blocked(device_id:u64)->bool{\
+         if!any_blocked(){returnfalse;}\
          letSome(h)=pci_index::lookup(device_id)else{returnfalse};\
          leta=h.address;\
          letown=(a.segment,a.bus,(a.device<<3)|(a.function&7));\

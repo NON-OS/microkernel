@@ -53,3 +53,26 @@ pub(crate) fn words(
         }
     }
 }
+
+/// The words as `words` would leave them, only read: the control word with
+/// what `needed` the capability offers counted on, nothing written. What a
+/// check before any claim confines reads (gates.rs `reach_places`).
+pub(crate) fn predicted(
+    layout: Layout,
+    needed: u16,
+    has_cap: bool,
+    read: impl Fn(u16) -> u32,
+) -> Option<(u16, u16)> {
+    match layout {
+        Layout::Rciep => Some((needed, needed)),
+        _ if !has_cap => None,
+        Layout::Standard => {
+            let w = read(4);
+            Some((w as u16, enabling(w as u16, (w >> 16) as u16, needed)))
+        }
+        Layout::SptDword => {
+            let cap = read(4) as u16;
+            Some((cap, enabling(cap, read(8) as u16, needed)))
+        }
+    }
+}

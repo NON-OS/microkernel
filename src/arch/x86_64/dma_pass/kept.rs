@@ -92,6 +92,12 @@ pub(super) fn map(key: Key, base: u64, len: u64) {
     kept.mapped = n + 1;
 }
 
+/// Whether the pass kept any function out of every domain.
+pub fn any_blocked() -> bool {
+    let kept = KEPT.lock();
+    kept.count != 0 || kept.all_but_owner
+}
+
 /// Whether the pass kept `key` out of every domain.
 pub fn blocked(key: Key) -> bool {
     let kept = KEPT.lock();

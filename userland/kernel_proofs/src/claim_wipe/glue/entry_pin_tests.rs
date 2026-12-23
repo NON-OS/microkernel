@@ -27,11 +27,12 @@ const FRESH: &str = include_str!("../../../../../src/hardware/broker/claim/wipe/
 
 /// claim.rs `claim` up to its entry, the firmware's flash and a function
 /// the boot DMA pass blocked refused first.
-const CLAIMS: [&str; 6] = [
+const CLAIMS: [&str; 7] = [
     "pub fn claim(pid: u32, device_id: u64) -> Result<u64, ClaimError> {",
     "if super::firmware::is_firmware(device_id) { return Err(ClaimError::Firmware); }",
+    "hold::admits(pid, device_id)?;",
     "if super::boot_blocked::boot_blocked(device_id) { return Err(ClaimError::Refused); }",
-    "hold::admits(pid, device_id)?; let fresh = super::wipe::fresh(pid, device_id);",
+    "let fresh = super::wipe::fresh(pid, device_id);",
     "let covers = crate::hardware::broker::bootfb::covers(device_id);",
     "let epoch = super::enter::enter(pid, device_id, fresh.as_ref())?;",
 ];

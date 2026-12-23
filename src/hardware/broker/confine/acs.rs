@@ -27,7 +27,7 @@ use super::acs_kind::{secondary, Secondary};
 use super::acs_path::path;
 use super::acs_place::{other, start};
 use super::acs_reach::{group_by_hop, shared};
-use super::acs_read::{buses, redirect};
+use super::acs_read::{buses, redirect, redirect_read};
 use super::acs_tree::{Bdf, Func};
 use super::member::Member;
 use crate::hardware::broker::pci_index::{self, PciHandle};
@@ -45,6 +45,15 @@ pub(in super::super) struct Reach {
 /// (join.rs). None where the path to the root does not end, or for a
 /// device off segment 0 that no VMD carries.
 pub(in super::super) fn reach(device_id: u64) -> Option<Reach> {
+    reach_with(device_id, redirect)
+}
+
+/// `reach` with every ACS word only read, as a claim would leave it.
+pub(in super::super) fn reach_read_only(device_id: u64) -> Option<Reach> {
+    reach_with(device_id, redirect_read)
+}
+
+fn reach_with(device_id: u64, acs: fn(Bdf, u16) -> Option<(u16, u16)>) -> Option<Reach> {
     let me = pci_index::lookup(device_id)?;
     let r = crate::drivers::pci::vmd::dma_requester(me.address);
     let at = start((r.segment, r.bus, r.device, r.function))?;
@@ -53,7 +62,7 @@ pub(in super::super) fn reach(device_id: u64) -> Option<Reach> {
     let all: Vec<Func> = handles.iter().map(|h| func(bdf(h))).collect();
     let hops = path(at, &all)?;
     let across = shared(&hops);
-    let reached = group_by_hop(hops, redirect);
+    let reached = group_by_hop(hops, acs);
     let member = |h: &PciHandle| {
         let &(at, hop) = reached.iter().find(|(m, _)| *m == bdf(h))?;
         Some(Member { id: h.device_id, at, hop, shared: across.contains(&at) })

@@ -22,6 +22,9 @@ use super::boot_blocked_rule::claim_refused;
 use crate::hardware::broker::pci_index;
 
 pub(super) fn boot_blocked(device_id: u64) -> bool {
+    if !any_blocked() {
+        return false;
+    }
     let Some(h) = pci_index::lookup(device_id) else { return false };
     let a = h.address;
     let own = (a.segment, a.bus, (a.device << 3) | (a.function & 7));
@@ -37,7 +40,17 @@ fn blocked(key: (u16, u8, u8)) -> bool {
     crate::arch::x86_64::dma_pass::kept::blocked(key)
 }
 
+#[cfg(target_arch = "x86_64")]
+fn any_blocked() -> bool {
+    crate::arch::x86_64::dma_pass::kept::any_blocked()
+}
+
 #[cfg(not(target_arch = "x86_64"))]
 fn blocked(_: (u16, u8, u8)) -> bool {
+    false
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn any_blocked() -> bool {
     false
 }
