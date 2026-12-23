@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_GET_STATE: the counters, where the search for the device stands, and
+//! the re-bind generation the kernel's client reads.
+
 use crate::protocol::{Request, HDR_LEN, STATUS_LEN};
 use crate::scan::Scanner;
 use crate::server::respond;

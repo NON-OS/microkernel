@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The state of the driver: the bindings a probe found, the command under
+//! way, and the counters.
+
 use super::said::Said;
 use super::sense::SENSE_KEPT;
 use crate::descriptors::MscBinding;

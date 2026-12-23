@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply delivered: to a capsule caller matched to its call, to the kernel
+//! block client into its reply inbox by request id.
+
 use nonos_libc::{ipc_reply, ipc_send};
 
 use crate::protocol::{

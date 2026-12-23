@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_DECODE_CAPACITY: a READ CAPACITY(10) answer decoded, with the block
+//! count and byte size worked out once for every caller.
+
 use crate::protocol::{Request, E_INVAL, HDR_LEN, STATUS_LEN};
 use crate::scsi;
 use crate::server::respond;

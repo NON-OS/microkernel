@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_DECODE_INQUIRY: a standard INQUIRY answer decoded into its fields.
+
 use crate::protocol::{Request, E_INVAL, HDR_LEN, STATUS_LEN};
 use crate::scsi;
 use crate::server::respond;

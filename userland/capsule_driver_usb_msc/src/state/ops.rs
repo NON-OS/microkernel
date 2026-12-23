@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the driver keeps between the commands it wraps and the status
+//! wrappers that answer them: the tag under way, the length asked, and the
+//! counts of each outcome.
+
 use crate::bot::{validate, CommandStatus, TransferOutcome, ValidateError};
 use crate::descriptors::ProbeResult;
 use crate::protocol::{E_INVAL, E_PHASE};

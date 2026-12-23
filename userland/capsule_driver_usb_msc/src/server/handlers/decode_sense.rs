@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_DECODE_SENSE: fixed-format sense data decoded into its key and code
+//! pair.
+
 use crate::protocol::{Request, E_INVAL, HDR_LEN, STATUS_LEN};
 use crate::scsi;
 use crate::server::respond;
