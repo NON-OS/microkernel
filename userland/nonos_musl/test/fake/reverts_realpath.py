@@ -1,8 +1,9 @@
 """The reverts of realpath of the overlay and of root_prefix.c, in the form
 of reverts.py. The walk of musl asks no readlink of a prefix at or above the
 root of a rooted process, which the root gate refuses (EACCES), and asks it
-of every other prefix, so a link is followed. Below the root an EACCES is a
-folder and the path is looked up at the end; with no root it is an error."""
+of every other prefix, so a link is followed. Below the root a stat that
+does not follow decides an EACCES: a link or a refused stat is the error;
+with no root it is an error."""
 from realpath_musl import MUSL_REALPATH
 
 RP = "src/misc/realpath.c"
@@ -43,10 +44,17 @@ REALPATH_REVERTS = {
     "realpath-every-eacces": ("realpath_unrooted", "tests", [(RP, "!(rl && errno == EACCES", "!(errno == EACCES")]),
     # An EACCES below the root an error again: rustc, cargo, cc and go fail
     # on the first prefix there, as the gate refuses them every READLINK.
-    "realpath-rooted-eacces": ("realpath_link", "tests", [(RP, " && !(rl && errno == EACCES && (took = 1))", "")]),
-    # The path a rooted walk gave through an EACCES never looked up.
-    "realpath-rooted-lookup": ("realpath_link", "tests", [
-        (RP, "\tif (took && !__nonos_root_found(output)) return 0;\n", ""),
+    "realpath-rooted-eacces": ("realpath_link", "tests", [(RP, " && !(rl && errno == EACCES && not_a_link(output))", "")]),
+    # An EACCES below the root a folder with no stat: a link of another
+    # process, refused to the caller, taken as the folder it stands for.
+    "realpath-link-stat": ("realpath_link_shut", "tests", [(RP, "errno == EACCES && not_a_link(output)", "errno == EACCES")]),
+    # The stat asked, but a link it shows taken as a folder: an own link.
+    "realpath-own-link": ("realpath_link_shut", "tests", [
+        (RP, "\tif (S_ISLNK(st.st_mode)) return errno = EACCES, 0;\n", ""),
+    ]),
+    # A missing name below the root, which only the stat finds, passed.
+    "realpath-refused-stat": ("realpath_link", "tests", [
+        (RP, "\tif (fstatat(AT_FDCWD, path, &st, AT_SYMLINK_NOFOLLOW)) return 0;\n", "\tst.st_mode = 0;\n"),
     ]),
     # The path by its text, a link never followed.
     "realpath-lexical": ("realpath_unrooted", "tests", [(RP, HEAD, LEXICAL + KEPT)]),

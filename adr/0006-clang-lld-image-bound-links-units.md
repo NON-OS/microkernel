@@ -1,8 +1,8 @@
 # ADR 0006, links units: the order of the work
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; L0 and K3
-built, as [below](#l0-built), the rest not built. No unit lands before the review of this
+ADR 0006. Accepted with conditions, each met on these pages; L0, K3
+and part of K1 built, as [below](#l0-built), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -91,6 +91,41 @@ client units K1 to K3 are on main.
 - The reverts, each planted once and caught: the walk going on past a
   refused readlink with no stat (answers `C/x`); EACCES taken as an
   error with no stat (the ordinary path fails).
+
+## K1, in part built
+
+- Built: `symlink` and `readlink` send the link ops, `lstat` and
+  `fstatat` with `AT_SYMLINK_NOFOLLOW` show a link of the caller as
+  `S_IFLNK`, and `realpath` as below. Not built: the no-follow stat of
+  `unlinkat` and `renameat`, `O_NOFOLLOW` and `utimensat` with
+  `AT_SYMLINK_NOFOLLOW`.
+- The walk:
+  [`realpath.c:31`](../userland/nonos_musl/overlay/src/misc/realpath.c#L31 "not_a_link")
+  answers a readlink refused to a rooted caller below its root by a stat
+  that does not follow: a link, or a refused stat, is the error; anything
+  else is no link, as `canon_walk.rs` has it
+  ([`realpath.c:96`](../userland/nonos_musl/overlay/src/misc/realpath.c#L96 "not_a_link(output)")).
+  Every component below the root is then known to exist, so the stat of
+  the result goes. `readlink`, which answers a refused `OP_READLINK` by a
+  lookup, makes it one that does not follow, so a link of the caller
+  keeps the refusal and is never read as the folder it names
+  ([`links.c:80`](../userland/nonos_musl/overlay/src/nonos/links.c#L80 "S_ISLNK")).
+  The notes of `root_prefix.c` and `links.c` that a rooted caller makes
+  no link go.
+- The tests:
+  [`realpath_link_tests.c:30`](../userland/nonos_musl/test/fake/realpath_link_tests.c#L30 "realpath_link_shut")
+  refuses every readlink as L0 does: an ordinary path below the root
+  resolves, an own link and a link of another process are EACCES.
+  [`realpath_tests.c:99`](../userland/nonos_musl/test/fake/realpath_tests.c#L99 "realpath_link")
+  holds a missing name below the root to ENOENT, and
+  [`link_refusal_tests.c:66`](../userland/nonos_musl/test/fake/link_refusal_tests.c#L66 "link_rooted")
+  a rooted `readlink` of its own link to EACCES.
+- The reverts, each planted once and caught: EACCES taken as an error
+  with no stat (the ordinary path fails); EACCES taken as no link with
+  no stat, and a link the stat shows taken as no link (each walks into
+  the own link and answers ENOENT, not EACCES); a refused stat taken as
+  no link (the missing name resolves); `readlink` answering a refusal by a
+  stat that follows (its own link reads EINVAL).
 
 ## What is not changed
 
