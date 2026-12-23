@@ -2,8 +2,8 @@
  {
   "name": "no-nix",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    if not f.nix:\n",
-  "new": "    if target != \"gate\" and not f.nix:\n"
+  "old": "    if not f.nix and target != \"usb\":",
+  "new": "    if False:"
  },
  {
   "name": "no-config",
@@ -12,22 +12,34 @@
   "new": "    if False:"
  },
  {
-  "name": "no-full-image",
+  "name": "first-unasked",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    if target == \"boot-full\" and not f.full_image:",
+  "old": "    if target in FIRST and not getattr(f, FIRST[target][0]):",
   "new": "    if False:"
  },
  {
-  "name": "kvm-stops-boot",
+  "name": "tcg-stops-boot",
   "file": "tools/nonos_need/__init__.py",
-  "old": "            notes.append(f\"note {kvm_dev} is not usable here",
-  "new": "            missing.append(f\"missing {kvm_dev} is not usable here"
+  "old": "    if target in BOOTS:\n        notes +=",
+  "new": "    if target in BOOTS:\n        machine +="
+ },
+ {
+  "name": "tcg-not-noted",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if not virtualized(f):\n        why",
+  "new": "    if False:\n        why"
+ },
+ {
+  "name": "kvm-on-any-cpu",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    return f.kvm and f.host == \"Linux-x86_64\"",
+  "new": "    return f.kvm"
  },
  {
   "name": "gate-without-kvm",
   "file": "tools/nonos_need/__init__.py",
-  "old": "        if not f.kvm:\n            missing.append(f\"missing {kvm_dev}",
-  "new": "        if False:\n            missing.append(f\"missing {kvm_dev}"
+  "old": "        if not virtualized(f):\n            machine",
+  "new": "        if False:\n            machine"
  },
  {
   "name": "gate-without-git",
@@ -42,16 +54,88 @@
   "new": "        if False:"
  },
  {
-  "name": "floor-off-by-one",
+  "name": "gate-floor-off-by-one",
   "file": "tools/nonos_need/__init__.py",
   "old": "        if f.free_gb < min_free_gb:",
   "new": "        if f.free_gb <= min_free_gb:"
  },
  {
+  "name": "floor-off-by-one",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if gb < want:",
+  "new": "    if gb <= want:"
+ },
+ {
+  "name": "checkout-disk-alone",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    return min((f.free_gb, \"where the checkout is\"), (f.store_gb, \"where /nix is\"),\n",
+  "new": "    return min((f.free_gb, \"where the checkout is\"),\n"
+ },
+ {
+  "name": "windows-drive-unseen",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "               (f.windows_gb, \"on the Windows drive that holds the disk of WSL2\"), key",
+  "new": "               key"
+ },
+ {
+  "name": "every-build-is-the-first",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if f.built:",
+  "new": "    if False:"
+ },
+ {
+  "name": "archive-ok",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if not f.checkout:",
+  "new": "    if False:"
+ },
+ {
+  "name": "space-ok",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if f.space_in_path and target == \"image\":",
+  "new": "    if False:"
+ },
+ {
+  "name": "little-memory-ok",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if f.mem_gb < LEAST_MEM_GB:",
+  "new": "    if False:"
+ },
+ {
+  "name": "some-memory-unsaid",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if LEAST_MEM_GB <= f.mem_gb < ROOMY_MEM_GB:",
+  "new": "    if False:"
+ },
+ {
+  "name": "windows-files-unsaid",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if f.windows_files:",
+  "new": "    if False:"
+ },
+ {
+  "name": "large-guest-unsaid",
+  "file": "tools/nonos_need/__init__.py",
+  "old": " and f.mem_gb <= GUEST_MEM_GB:",
+  "new": " and False:"
+ },
+ {
+  "name": "any-host",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if f.host not in HOSTS:",
+  "new": "    if False:"
+ },
+ {
+  "name": "stick-in-wsl",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"usb\" and (f.wsl or f.container):",
+  "new": "    if False:"
+ },
+ {
   "name": "notes-first",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    return missing + notes",
-  "new": "    return notes + missing"
+  "old": "    return ([(\"machine\", l) for l in machine] + [(\"first\", l) for l in first] + [(\"note\", l) for l in notes])",
+  "new": "    return ([(\"note\", l) for l in notes] + [(\"machine\", l) for l in machine] + [(\"first\", l) for l in first])"
  },
  {
   "name": "unknown-target",
@@ -66,45 +150,57 @@
   "new": "    return 2 if lines else 0"
  },
  {
-  "name": "no-test-image",
-  "file": "tools/nonos_need/__init__.py",
-  "old": "    if target == \"test-rows\" and not f.test_image:",
-  "new": "    if False:"
- },
- {
-  "name": "test-rows-no-kvm-note",
-  "file": "tools/nonos_need/__init__.py",
-  "old": "    if target in (\"boot-full\", \"test-rows\"):",
-  "new": "    if target == \"boot-full\":"
+  "name": "floor-not-from-the-environment",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "least_gb=number(\"NONOS_MIN_FREE_GB\", None)",
+  "new": "least_gb=None"
  },
  {
   "name": "stamp-not-read",
-  "file": "tools/nonos_need/__init__.py",
-  "old": "        test_image=os.path.isfile(os.path.join(root, TEST_STAMP)),",
-  "new": "        test_image=True,"
+  "file": "tools/nonos_need/facts.py",
+  "old": "        test_image=there(TEST_STAMP),",
+  "new": "        test_image=False,"
  },
  {
   "name": "nix-from-path-only",
-  "file": "tools/nonos_need/__init__.py",
+  "file": "tools/nonos_need/facts.py",
   "old": "        nix=found(nix),",
-  "new": "        nix=shutil.which(\"nix\") is not None,"
+  "new": "        nix=found(\"nix\"),"
  },
  {
   "name": "whole-line-looked-up",
-  "file": "tools/nonos_need/__init__.py",
+  "file": "tools/nonos_need/facts.py",
   "old": "    return bool(words) and shutil.which(words[0]) is not None",
   "new": "    return shutil.which(command) is not None"
  },
  {
   "name": "broken-quote-found",
-  "file": "tools/nonos_need/__init__.py",
-  "old": "    except ValueError:\n        return False",
-  "new": "    except ValueError:\n        return True"
+  "file": "tools/nonos_need/facts.py",
+  "old": "    except ValueError:\n        return False\n    return bool",
+  "new": "    except ValueError:\n        return True\n    return bool"
  },
  {
   "name": "nix-env-ignored",
   "file": "tools/nonos_need/__main__.py",
   "old": "    nix = os.environ.get(\"NIX\") or \"nix\"",
   "new": "    nix = \"nix\""
+ },
+ {
+  "name": "rosetta-is-intel",
+  "file": "tools/nonos_need/facts.py",
+  "old": "            machine = \"arm64\"",
+  "new": "            pass"
+ },
+ {
+  "name": "store-unmeasured",
+  "file": "tools/nonos_need/facts.py",
+  "old": "store_gb=free_gb(\"/nix/store\")",
+  "new": "store_gb=1 << 20"
+ },
+ {
+  "name": "drive-measured-everywhere",
+  "file": "tools/nonos_need/facts.py",
+  "old": "free_gb(WINDOWS_DRIVE) if wsl and",
+  "new": "free_gb(WINDOWS_DRIVE) if"
  }
 ]

@@ -32,6 +32,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HANDED = "handed over:"
 FULL_IMAGE = "target/dev/tree/target/release/standard-dev/nonos.img"
 TEST_STAMP = "target/dev/test-image.json"
+# Every target that builds or boots and asks tools/nonos-need first.
+ASKING = ("build", "check", "image", "dev-image", "full", "test-image", "twice", "selftest", "selftest-linux", "boot",
+          "dev-boot", "boot-full", "boot-image", "test-rows", "gate")
 
 
 def stand_ins(tools=("nix", "git")):
@@ -48,6 +51,7 @@ def stand_ins(tools=("nix", "git")):
 def make(*args, path=None):
     env = dict(os.environ)
     env.pop("NONOS_IN_FLAKE", None)
+    env["NONOS_MIN_FREE_GB"] = "0"      # the disk of the machine the tests run on is its own
     if path is not None:
         env["PATH"] = path
     cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate",
@@ -104,9 +108,10 @@ class Targets(unittest.TestCase):
         self.assertNotIn(HANDED, r.stdout, "a check that fails stops the build")
 
     def test_each_target_without_nix_names_it_and_stops(self):
-        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice"):
+        for target in ASKING:
             r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", "NIX=nix", path=self.no_nix)
-            self.assertIn(f"make {target}: missing nix", r.stdout, target)
+            asked = "selftest" if target == "selftest-linux" else target
+            self.assertIn(f"make {asked}: missing nix", r.stdout, target)
             self.assertNotIn(HANDED, r.stdout, target)
             self.assertNotEqual(r.returncode, 0, target)
 
@@ -145,7 +150,32 @@ class Targets(unittest.TestCase):
                            capture_output=True, timeout=60)
             with open(seen) as f:
                 lines = f.read().splitlines()
-            self.assertEqual(lines, [given, "extra-experimental-features = nix-command flakes"])
+            self.assertEqual(lines[:2], [given, "extra-experimental-features = nix-command flakes"])
+            self.assertEqual([l for l in lines[2:] if l], [])
+            subprocess.run(["make", "--no-print-directory", "shell", "JOBS=1"], cwd=ROOT, env=env, check=True,
+                           capture_output=True, timeout=60)
+            with open(seen) as f:
+                self.assertEqual(f.read().splitlines()[-1], "max-jobs = 1", "the last word is that of JOBS")
+
+    def test_jobs_reaches_the_check_as_its_own_flag(self):
+        self.assertIn("run .#check-report -- --jobs 1\n", make("check", "NEED=true", "JOBS=1").stdout)
+        self.assertIn("run .#check-report\n", make("check", "NEED=true").stdout)
+
+    def test_a_dry_run_and_a_named_image_ask_for_nothing(self):
+        for args in (("selftest", "SELFTEST_ARGS=--dry-run"), ("selftest-linux", "SELFTEST_ARGS=--dry-run"),
+                     ("boot", "QEMU_ARGS=--image x.img")):
+            r = make(*args, "NEED=false", path=self.path)
+            self.assertEqual(r.returncode, 0, args)
+            self.assertIn(HANDED, r.stdout, args)
+
+    def test_boot_image_boots_the_image_of_your_own_in_a_window(self):
+        r = make("boot-image", "NEED=true", "SMP=2", path=self.path)
+        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-from-config WINDOW=1 QEMU_SMP=2", r.stdout)
+
+    def test_doctor_passes_on_what_it_is_asked(self):
+        r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
+        self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
+        self.assertEqual(make("doctor", "HOST_PY=echo").stdout, "tools/nonos-doctor\n")
 
     def test_full_builds_the_twin_of_the_standard_profile(self):
         r = make("full", path=self.path)
@@ -207,7 +237,7 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines()[:2], ["asked gate", f"{HANDED} gate abc123"])
 
     def test_a_refusal_never_falls_through_to_the_work(self):
-        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice"):
+        for target in ASKING:
             r = make(target, "NEED=false", path=self.path)
             self.assertNotEqual(r.returncode, 0, target)
             self.assertNotIn(HANDED, r.stdout, target)
@@ -225,7 +255,7 @@ class BootHardware(unittest.TestCase):
 
     def boot(self, target, *args):
         # No .nonos-config of the checkout reaches these unless one is given.
-        return make(target, f"NIX=echo {HANDED} nix", f"NONOS_CONFIG_FILE={self.config}", *args)
+        return make(target, f"NIX=echo {HANDED} nix", f"NONOS_CONFIG_FILE={self.config}", "NEED=true", *args)
 
     def test_the_fields_make_menu_saved_are_the_defaults(self):
         with open(self.config, "w") as f:

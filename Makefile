@@ -22,6 +22,9 @@
 #                                    throwaway keys in target/dev and path-only
 #                                    attestation: minutes, no prover, no real key
 #              make dev-boot         boot it under QEMU
+#              make menu             choose what an image of your own carries,
+#              make image            build it, and
+#              make boot-image       boot it
 #              make selftest         three boots that each try what an attacker
 #                                    would, and the verdict on every attempt
 #                                    (docs/security/self-test.md)
@@ -35,7 +38,9 @@
 #   make profiles       what each profile is for, and its privacy posture
 #   PROFILE=airgapped make build seal boot    the same for another profile
 #   make shell          the pinned toolchain, for work by hand
-#   make doctor         what this machine needs before the first build
+#   make doctor         which targets this machine can run, and what is missing
+#                       for the others (FOR=usb for one of them, JSON=1)
+#   JOBS=1              builds one thing at a time, on a machine short of memory
 #
 # tools/nix/README.md says all of it at length. The nonos-mk-* lanes in mk/
 # (smoke tests, the attack suite, the boot matrix) run in the shell of the flake;
@@ -47,10 +52,12 @@ PROFILE ?=
 ATTR := $(if $(PROFILE),$(PROFILE),default)
 NIX ?= nix
 # Every nix make starts, and every nix those start, has flakes on, whatever
-# nix.conf says; what NIX_CONFIG held already is kept.
+# nix.conf says; what NIX_CONFIG held already is kept. JOBS=1 builds one
+# derivation at a time, for a machine short of memory.
 define NIX_FLAKES
 $(NIX_CONFIG)
 extra-experimental-features = nix-command flakes
+$(if $(JOBS),max-jobs = $(JOBS))
 endef
 export NIX_CONFIG := $(NIX_FLAKES)
 include mk/top/host.mk
@@ -76,7 +83,7 @@ BOOT_HW_CHECK = case "$(IOMMU)" in ""|off|intel|amd) ;; *) echo "IOMMU=$(IOMMU):
 	case "$(SMP)" in "") ;; *[!0-9]*) echo "SMP=$(SMP): a count of CPUs, 1 to 256"; exit 2;; \
 	*) [ "$(SMP)" -ge 1 ] && [ "$(SMP)" -le 256 ] || { echo "SMP=$(SMP): 1 to 256, the MAX_CPUS of the kernel"; exit 2; };; esac
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice
+.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the
@@ -85,6 +92,7 @@ BOOT_HW_CHECK = case "$(IOMMU)" in ""|off|intel|amd) ;; *) echo "IOMMU=$(IOMMU):
 RECEIPT_DIRTY = $(shell git status --porcelain --untracked-files=no -- . ':(exclude)receipts' | grep -q . && echo --show-only)
 ## Build: the kernel, every capsule, the userland and the loader, unsigned, then the receipt
 build:
+	@$(NEED) build
 	$(NIX) build .#$(ATTR)
 	@$(NIX) run .#receipt -- $(RECEIPT_DIRTY)
 	@echo "Next: make seal (with your keys), then make boot."
@@ -93,7 +101,7 @@ build:
 # materials. The record goes to receipts/check-<system>.json.
 ## Test: every proof crate and static check, with the record in receipts/
 check:
-	@$(NIX) run .#check-report
+	@$(NEED) check && $(NIX) run .#check-report$(if $(JOBS), -- --jobs $(JOBS))
 
 ## Build: enroll, sign and pack the build into a bootable image, with the release keys
 seal:
@@ -102,7 +110,7 @@ seal:
 # Every boot attaches a software TPM, so the loader measures what it starts.
 ## Boot: the sealed image under QEMU with a software TPM (SMP=, IOMMU=intel|amd, GPU=gop|bga)
 boot:
-	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(if $(findstring --image,$(QEMU_ARGS)),,$(NEED) boot && )$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 ## Configure: what each profile is for, and its privacy posture
 profiles:

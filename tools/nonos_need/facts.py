@@ -1,0 +1,152 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""What the rules of nonos_need read of this machine and checkout, gathered
+once. Nothing here starts a build, and nothing needs more than the Python
+standard library of the python3 macOS ships."""
+
+import os
+import platform
+import shlex
+import shutil
+import subprocess
+from dataclasses import dataclass
+
+# What make full builds and make boot-full boots: the development twin of the
+# standard profile (tools/nix/config.nix), sealed by tools/nonos-dev-image.
+FULL_ATTR = "standard-dev"
+DEV_IMAGES = "target/dev/tree/target/release"
+FULL_IMAGE = f"{DEV_IMAGES}/{FULL_ATTR}/nonos.img"
+# The stamp make test-image writes beside the test image (tools/nonos_test_image).
+TEST_STAMP = "target/dev/test-image.json"
+SEALED_IMAGES = "target/release"
+# The kernel make image packs (tools/nonos_own_image, KERNEL).
+OWN_KERNEL = "target/esp/EFI/nonos/kernel.bin"
+# The disk of a WSL2 distribution is one file on this drive of Windows, which
+# grows as the build writes and does not shrink by itself.
+WINDOWS_DRIVE = "/mnt/c"
+
+
+@dataclass(frozen=True)
+class Facts:
+    nix: bool          # nix on PATH
+    git: bool          # git on PATH
+    kvm: bool          # /dev/kvm readable and writable
+    free_gb: int       # free space where the checkout is
+    clean: bool        # no change to a tracked file
+    config: bool       # the .nonos-config make menu writes
+    full_image: bool   # the image make full writes
+    test_image: bool   # the stamp make test-image writes
+    host: str = "Linux-x86_64"      # system and CPU, as HOST of mk/top/host.mk
+    store_gb: int = 1 << 20         # free space where /nix is
+    windows_gb: int = 1 << 20       # free space of the Windows drive under WSL2
+    mem_gb: int = 1 << 10           # memory of the machine
+    cores: int = 1 << 10
+    checkout: bool = True           # git answers here: no unpacked archive
+    built: bool = False             # an earlier build left its output here
+    own_image: bool = True          # the kernel make image packed
+    dev_image: bool = True          # an image make dev-image or full sealed
+    sealed_image: bool = True       # an image make seal sealed
+    wsl: bool = False
+    container: bool = False
+    windows_files: bool = False     # the checkout is on a Windows drive, seen from WSL2
+    space_in_path: bool = False
+
+
+def found(command):
+    """Whether the program a make command line starts with can be run: NIX
+    may name another nix, or a command standing in for it."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return False
+    return bool(words) and shutil.which(words[0]) is not None
+
+
+def host():
+    """System and CPU, as HOST of mk/top/host.mk says it: a shell under
+    Rosetta says x86_64 on Apple silicon, so the CPU itself is asked."""
+    system, machine = platform.system(), platform.machine()
+    if (system, machine) == ("Darwin", "x86_64"):
+        try:
+            r = subprocess.run(["sysctl", "-n", "hw.optional.arm64"], capture_output=True, text=True, check=False)
+        except OSError:
+            r = None
+        if r and r.stdout.strip() == "1":
+            machine = "arm64"
+    return f"{system}-{machine}"
+
+
+def free_gb(path):
+    """Free GiB of the filesystem that holds `path`, or would."""
+    path = os.path.abspath(path)
+    while not os.path.exists(path):
+        path = os.path.dirname(path)
+    return shutil.disk_usage(path).free // (1 << 30)
+
+
+def mem_gb():
+    try:
+        return (os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") + (1 << 29)) >> 30
+    except (OSError, ValueError):
+        return 1 << 10
+
+
+def in_wsl():
+    try:
+        with open("/proc/sys/kernel/osrelease", encoding="utf-8") as f:
+            return "microsoft" in f.read().lower()
+    except OSError:
+        return False
+
+
+def images(root, folder):
+    """The images sealed below `folder`, one a profile, by name."""
+    base = os.path.join(root, folder)
+    names = sorted(os.listdir(base)) if os.path.isdir(base) else []
+    return [f"{folder}/{n}/nonos.img" for n in names if os.path.isfile(os.path.join(base, n, "nonos.img"))]
+
+
+def in_checkout(root):
+    """Whether git, which every build asks for its files, answers at `root`."""
+    r = subprocess.run(["git", "-C", root, "rev-parse", "--git-dir"], capture_output=True, check=False)
+    return r.returncode == 0
+
+
+def clean_tree(root):
+    r = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
+                       capture_output=True, text=True, check=False)
+    return r.returncode == 0 and not r.stdout.strip()
+
+
+def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
+    """The facts of this machine and the checkout at `root`; `nix` is the
+    command make runs for nix (NIX)."""
+    git = shutil.which("git") is not None
+    checkout = git and in_checkout(root)
+    wsl = in_wsl()
+    there = lambda rel: os.path.exists(os.path.join(root, rel))
+    return Facts(
+        nix=found(nix),
+        git=git,
+        kvm=os.access(kvm_dev, os.R_OK | os.W_OK),
+        free_gb=free_gb(root),
+        clean=not checkout or clean_tree(root),
+        config=os.path.isfile(config_path),
+        full_image=there(FULL_IMAGE),
+        test_image=there(TEST_STAMP),
+        host=host(),
+        store_gb=free_gb("/nix/store"),
+        windows_gb=free_gb(WINDOWS_DRIVE) if wsl and os.path.isdir(WINDOWS_DRIVE) else 1 << 20,
+        mem_gb=mem_gb(),
+        cores=os.cpu_count() or 1,
+        checkout=checkout,
+        built=there("result") or bool(images(root, DEV_IMAGES)) or there(OWN_KERNEL),
+        own_image=there(OWN_KERNEL),
+        dev_image=bool(images(root, DEV_IMAGES)),
+        sealed_image=bool(images(root, SEALED_IMAGES)),
+        wsl=wsl,
+        container=there("/.dockerenv") or there("/run/.containerenv"),
+        windows_files=wsl and os.path.abspath(root).startswith("/mnt/"),
+        space_in_path=any(c.isspace() for c in os.path.abspath(root)),
+    )

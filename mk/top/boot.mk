@@ -48,17 +48,6 @@ usb:
 		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
 	fi
 
-## Tools: what this machine needs: Nix, KVM, free disk, cores and ports
+## Tools: which targets this machine can run, and what is missing for the others (FOR=build usb, JSON=1)
 doctor:
-	@command -v $(NIX) >/dev/null || { \
-		echo "Install Nix (https://nixos.org/download), then run make again."; exit 1; }
-	@$(NIX) flake metadata . >/dev/null && echo "ok    nix reads the flake" || { \
-		echo "nix cannot read the flake; what it said is above"; exit 1; }
-	@if [ -w /dev/kvm ] || [ "$$(uname -s)-$$(uname -m)" = Darwin-x86_64 ]; then echo "ok    hardware virtualization for QEMU"; \
-		elif [ "$$(uname -s)-$$(uname -m)" = Darwin-arm64 ]; then \
-		echo "note  Apple silicon: its hypervisor runs only arm64 guests, and NONOS is x86_64, so QEMU"; \
-		echo "      emulates the CPU. Boots use up to 8 cores on their own threads; a small Qwen tier"; \
-		echo "      (MODEL=small) is the one to try here. Full speed needs an x86_64 machine with KVM."; \
-		else echo "note  no hardware virtualization for an x86_64 guest (no writable /dev/kvm): QEMU emulates the CPU"; fi
-	@$(HOST_PY) tools/nonos-doctor
-	@echo "This machine can build NONOS: make"
+	@$(HOST_PY) tools/nonos-doctor $(if $(JSON),--json) $(FOR)
