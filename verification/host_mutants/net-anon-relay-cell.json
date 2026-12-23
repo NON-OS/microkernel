@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-anon-relay-digest-unchecked",
+  "file": "userland/capsule_net_anon/src/circuit/open.rs",
+  "old": "        if equal(&carried, &expected[..4]) {\n",
+  "new": "        if true {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-relay-digest-not-advanced",
+  "file": "userland/capsule_net_anon/src/circuit/open.rs",
+  "old": "            hop.backward_digest = trial;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-relay-sendme-digest-stale",
+  "file": "userland/capsule_net_anon/src/circuit/open.rs",
+  "old": "            hop.last_seen = expected;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-relay-digest-field-not-restored",
+  "file": "userland/capsule_net_anon/src/circuit/open.rs",
+  "old": "        put_digest(payload, &carried);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-relay-digest-over-filled-field",
+  "file": "userland/capsule_net_anon/src/circuit/seal.rs",
+  "old": "    hop.forward_digest.update(&payload[..]);\n    let digest = hop.forward_digest.peek();\n    put_digest(payload, &digest);\n",
+  "new": "    let digest = hop.forward_digest.peek();\n    put_digest(payload, &digest);\n    hop.forward_digest.update(&payload[..]);\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-relay-sealed-for-guard-only",
+  "file": "userland/capsule_net_anon/src/circuit/seal.rs",
+  "old": "    for index in (0..=target).rev() {\n",
+  "new": "    for index in 0..1 {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
