@@ -823,3 +823,32 @@ fn a_display_too_small_has_no_sheet() {
     assert!(Sheet::new(800, 599, Look::default()).is_none());
     assert!(Sheet::new(800, 600, Look::default()).is_some());
 }
+
+/// The brightest pixel of the art under the ledger: from its first line to the
+/// foot of its last, across its whole width.
+fn under_the_ledger(shot: &Shot, right: impl Fn(i32) -> i32) -> u32 {
+    let label = |t: &&Said| CHECKS.iter().any(|k| k.0.eq_ignore_ascii_case(&t.text));
+    let of = |f: fn(&Said) -> i32| shot.texts.iter().filter(label).map(f);
+    let (left, top) = (of(|t| t.at.0).min().unwrap(), of(|t| t.at.1).min().unwrap());
+    let foot = of(|t| t.at.3).max().unwrap();
+    let grey = |p: u32| ((p >> 16 & 255) * 299 + (p >> 8 & 255) * 587 + (p & 255) * 114) / 1000;
+    let all = (top..foot).flat_map(|y| (left..right(left)).map(move |x| (y * shot.w + x) as usize));
+    all.map(|i| grey(shot.ground[i])).max().unwrap()
+}
+
+#[test]
+fn no_line_of_the_ledger_meets_the_sill() {
+    for size in SIZES {
+        let right = |left: i32| left + sheet(size).px(540);
+        for (name, shot) in all(size) {
+            if name == "load-5" || name == "load-over" {
+                /* The seams of the slab reach 35 and its edge, which only the
+                 * ledger of an 800 pixel display is wide enough to reach, 55;
+                 * the sill starts at 44 and its light and the posts pass 140. */
+                let most = if size.0 == 800 { 60 } else { 40 };
+                let grey = under_the_ledger(&shot, right);
+                assert!(grey < most, "{size:?} {name}: a pixel of {grey} under a line");
+            }
+        }
+    }
+}

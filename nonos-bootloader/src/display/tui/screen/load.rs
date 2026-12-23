@@ -39,14 +39,18 @@ const CENTRE: Point = (958.0, 485.0);
 /// width across.
 const SLASH: (Point, Point, f32) = ((837.6, 618.5), (1081.35, 351.0), 16.6);
 /// The left edge and the foot of that mark, the first line under it, and the
-/// lit edge of the floor the lines end above.
+/// top of the lit sill at the foot of the slab, which the lines end above.
 const MARK_X: f32 = 825.0;
 pub const MARK_FOOT: f32 = 632.0;
-const ROWS_Y: f32 = 672.0;
-const FLOOR_Y: f32 = 848.0;
+const ROWS_Y: f32 = 660.0;
+const SILL_Y: f32 = 820.0;
+/// The lit posts beside the slab, at their inner edge on the left, and the top
+/// of their feet: a ledger as wide as they stand ends above those.
+const POST_X: f32 = 668.0;
+const POST_Y: f32 = 794.0;
 /// The column of the ledger, its lines, and where a value starts.
 const COLUMN: i32 = 540;
-const PITCH: i32 = 36;
+const PITCH: i32 = 32;
 const VALUE: i32 = 134;
 /// How much of its brightness a line keeps before its check has passed.
 const WAITS: u32 = 62;
@@ -127,12 +131,13 @@ fn reached<'a>(v: &Verify<'a>) -> &'a [Check<'a>] {
     &v.checks[..n.min(v.checks.len())]
 }
 
-/// The top of the ledger with `n` lines, and how far apart they stand: closer
-/// where larger text would reach the mark.
+/// The top of a ledger of `n` lines, and how far apart they stand: closer where
+/// larger text would reach the mark. It keeps its place as the lines come.
 fn ledger_place(s: &Sheet, n: usize) -> (i32, i32) {
     let at = |y: f32| cover(s).at(0.0, y).1 as i32;
-    let (n, mark) = (n.max(1) as i32, at(MARK_FOOT));
-    let end = at(FLOOR_Y).min(s.foot_top() - s.px(12));
+    let (n, mark) = (n.max(1) as i32, at(MARK_FOOT) + s.px(6));
+    let wide = (s.w - s.px(COLUMN)) / 2 < cover(s).at(POST_X, 0.0).0 as i32;
+    let end = at(if wide { POST_Y } else { SILL_Y }).min(s.foot_top() - s.px(12));
     let pitch = s.px(PITCH).min((end - mark) / n);
     (at(ROWS_Y).min(end - n * pitch), pitch)
 }
@@ -140,8 +145,10 @@ fn ledger_place(s: &Sheet, n: usize) -> (i32, i32) {
 /// The ledger, its column starting at `x`.
 fn ledger(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, x: i32) {
     let rows = reached(v);
-    let (label, value) = (s.face(Face::Strong, 20, 0), s.face(Face::Mono, 19, 0));
-    let (mut y, pitch) = ledger_place(s, rows.len());
+    let (mut y, pitch) = ledger_place(s, v.checks.len());
+    /* Smaller where the lines stand so close that they would touch. */
+    let size = (s.units_of(pitch) * 25 / 32).min(20);
+    let (label, value) = (s.face(Face::Strong, size, 0), s.face(Face::Mono, size - 1, 0));
     for k in rows {
         let waits = matches!(k.state, State::Pending | State::Running);
         let ink = |thousandths: u32| {
@@ -262,7 +269,7 @@ pub fn refused(c: &mut Canvas<'_>, s: &Sheet, r: &Refusal<'_>, keys: &[Key<'_>])
      * long for that, the ledger moves aside instead. */
     let (mut end, mut column) = (foot, middle);
     if let Some(v) = r.checks.as_ref().filter(|_| x + room + gap > middle) {
-        end = ledger_place(s, reached(v).len()).0 - s.px(GAP);
+        end = ledger_place(s, v.checks.len()).0 - s.px(GAP);
         if largest(end).is_none() {
             (end, column) = (foot, (x + room + gap).min(s.w - x - s.px(COLUMN)));
         }

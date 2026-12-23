@@ -54,5 +54,21 @@
   "new": "        self.passed() + self.unchecked()\n    }",
   "test": "nothing_is_lit_before",
   "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "ledger-down-on-the-sill",
+  "file": "nonos-bootloader/src/display/tui/screen/load.rs",
+  "old": "const PITCH: i32 = 32;",
+  "new": "const PITCH: i32 = 36;",
+  "test": "no_line_of_the_ledger",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "ledger-beside-the-posts",
+  "file": "nonos-bootloader/src/display/tui/screen/load.rs",
+  "old": "if wide { POST_Y }",
+  "new": "if wide { SILL_Y }",
+  "test": "no_line_of_the_ledger",
+  "crate": "nonos-bootloader/boot_proofs"
  }
 ]
