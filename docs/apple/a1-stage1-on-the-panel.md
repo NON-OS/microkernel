@@ -16,7 +16,7 @@ Built on the build host from a commit on main:
         APPLE_ROLLBACK_FLOOR=0
 
 The result is `target/apple-stage1/boot.bin`, entered at 0x800
-([`mk/20-build.mk:1864`](../../mk/20-build.mk#L1864 "entry")). The trust anchors in it are scratch values: with no kernel carried
+([`mk/20-build.mk:1891`](../../mk/20-build.mk#L1891 "entry")). The trust anchors in it are scratch values: with no kernel carried
 they are never used. Record the commit and `shasum -a 256 boot.bin` with
 the run, and copy the file to a USB drive or to the Mac.
 

@@ -7,7 +7,7 @@ The code behind [Install to disk](install-to-disk.md) and
 
 - Start the installer
   - What the installer writes: `INTRO`, [`userland/capsule_install/src/install/ui/screens/welcome.rs:36`](../../userland/capsule_install/src/install/ui/screens/welcome.rs#L36 "INTRO").
-  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:98`](../../userland/capsule_setup_wizard/src/state.rs#L98 "mode_sel").
+  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:100`](../../userland/capsule_setup_wizard/src/state.rs#L100 "mode_sel").
   - Kept answers open the installer at once: `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-42`](../../userland/capsule_setup_wizard/src/main.rs#L40-L42 "install_boot").
   - Install on the Mode step hands over the screen on any boot: `Ended::Installer`, [`src/userspace/init/supervisor/after_setup.rs:38-45`](../../src/userspace/init/supervisor/after_setup.rs#L38-L45 "Installer").
   - The Install app the shell opens by its label: [`userland/capsule_desktop_shell/src/state/apps/table.rs:40`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L40 "Install").

@@ -40,7 +40,7 @@ The defaults come first. The line under an option says what its chosen value doe
 | Resolution | Native, 1920 × 1080, 1280 × 720, 1024 × 768, 800 × 600 | the display mode, among those the firmware offers ([`nonos-bootloader/src/display/gop/change.rs:65`](../../nonos-bootloader/src/display/gop/change.rs#L65 "set")) |
 | Large text, high contrast | Off, On | the look of the start screens ([`nonos-bootloader/src/boot_entry/look.rs:38`](../../nonos-bootloader/src/boot_entry/look.rs#L38 "write_look")) |
 | Starts by itself, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:52`](../../nonos-bootloader/src/bootmenu/run.rs#L52 "start_index")) |
-| Kernel serial log | On, Off | lines stay in memory; a stop on an error and a confirmation code are still written ([`src/sys/serial/core.rs:79`](../../src/sys/serial/core.rs#L79 "quiet")) |
+| Kernel serial log | On, Off | lines stay in memory; a stop on an error and a confirmation code are still written ([`src/sys/serial/core.rs:84`](../../src/sys/serial/core.rs#L84 "quiet")) |
 
 The Install entry of the boot menu writes to the disk a person names, so keeping nothing waits for the next start there, and both screens say so ([`nonos-bootloader/src/setup/machine.rs:117`](../../nonos-bootloader/src/setup/machine.rs#L117 "installing")). In any other boot the dock and first-boot setup say why the installer is off.
 
