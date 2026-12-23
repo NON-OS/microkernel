@@ -30,7 +30,7 @@ use uefi::prelude::*;
 
 use super::approval_file::floor_approval_file;
 use crate::log::logger::{log_info_st, log_warn_st};
-use crate::security::{read_pcr4, release_policy, Approvals, Policy};
+use crate::security::{floor_state, read_pcr4, release_policy, Approvals, Policy};
 
 pub(super) fn floor_policy(st: &mut SystemTable<Boot>) -> Option<Policy> {
     let approvals = floor_approval_file(st).and_then(Approvals::parse).unwrap_or(Approvals::NONE);
@@ -39,6 +39,15 @@ pub(super) fn floor_policy(st: &mut SystemTable<Boot>) -> Option<Policy> {
         say(st, &approvals);
     }
     release_policy(approvals)
+}
+
+/// Whether this boot finds the floor kept, or begins it: read before the
+/// menu, so an entry that stops without one says so there.
+pub fn floor_comes(st: &SystemTable<Boot>) -> bool {
+    let bs = st.boot_services();
+    let approvals = floor_approval_file(st).and_then(Approvals::parse);
+    let covered = approvals.zip(read_pcr4(bs)).is_some_and(|(a, pcr4)| a.cover(&pcr4));
+    floor_state(bs).is_some_and(|s| s.comes(covered))
 }
 
 static SAID: AtomicBool = AtomicBool::new(false);
@@ -66,7 +75,10 @@ fn say(st: &mut SystemTable<Boot>, approvals: &Approvals) {
             log_warn_st(
                 st,
                 "rollback",
-                &alloc::format!("floor approvals: none for PCR 4 {}; the floor is held, not raised", hex),
+                &alloc::format!(
+                    "floor approvals: none for PCR 4 {}; the floor is held, not raised",
+                    hex
+                ),
             );
         }
     }

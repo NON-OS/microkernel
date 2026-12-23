@@ -26,7 +26,7 @@ pub mod uefi;
 pub mod util;
 
 pub use attestation::{attest_kernel, measure_kernel, BootAttestationResult};
-pub use crypto::{commit_rollback, run_crypto_verification};
+pub use crypto::{commit_rollback, floor_comes, run_crypto_verification};
 pub use elf::run_elf_parse;
 pub use hardware::run_hardware_discovery;
 pub use kernel::run_kernel_load;

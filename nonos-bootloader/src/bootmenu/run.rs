@@ -22,6 +22,7 @@ use super::keys::{apply, default_index};
 use super::nav::Nav;
 use super::render::{render, write};
 use super::state::{Dirty, Frame, Held};
+use crate::boot::floor_comes;
 use crate::boot_entry::write_look;
 use crate::display::boot::ledger::clock::Watch;
 use crate::display::look::toggle;
@@ -70,6 +71,7 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     let held = Held {
         dma_consent: setup::dma_consent(),
         raised: setup::will_raise(),
+        no_floor: !floor_comes(st),
         keeps_nothing: setup::keeps_nothing(),
     };
     let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), held);

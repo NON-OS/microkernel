@@ -34,6 +34,8 @@ pub struct Held {
     pub dma_consent: bool,
     /// The Standard entry is checked as Hardened: the saved policy says so.
     pub raised: bool,
+    /// The TPM keeps no rollback floor, and this boot cannot begin one.
+    pub no_floor: bool,
     /// Nothing is kept on a disk.
     pub keeps_nothing: bool,
 }

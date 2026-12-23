@@ -39,6 +39,16 @@ pub enum PairState {
 }
 
 impl PairState {
+    /// Whether a boot finds the floor or begins it, which takes an approval
+    /// that covers its PCR 4.
+    pub fn comes(self, covered: bool) -> bool {
+        match self {
+            Self::Kept(_) => true,
+            Self::NotStarted => covered,
+            Self::BaseDeleted | Self::Unreadable => false,
+        }
+    }
+
     /// The words of the screen, and the floor after them.
     pub fn words(self) -> (&'static [u8], Option<u64>) {
         match self {

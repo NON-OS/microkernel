@@ -199,3 +199,18 @@ fn a_lock_left_open_gives_the_saved_record_up() {
     let body = &store[store.find("fn give_up(").expect("give_up")..];
     assert!(body.contains(".delete()") && body.contains("count_save(bs)"));
 }
+
+/// The menu calls Hardened ready only where the floor check will pass: a
+/// kept floor, or one an approval of this boot path lets the loader begin.
+#[test]
+fn a_floor_comes_only_when_kept_or_approved() {
+    use crate::security::tpm_nv::pair_state::PairState;
+    for (state, bare, covered) in [
+        (PairState::Kept(0), true, true),
+        (PairState::NotStarted, false, true),
+        (PairState::BaseDeleted, false, false),
+        (PairState::Unreadable, false, false),
+    ] {
+        assert_eq!((state.comes(false), state.comes(true)), (bare, covered), "{state:?}");
+    }
+}

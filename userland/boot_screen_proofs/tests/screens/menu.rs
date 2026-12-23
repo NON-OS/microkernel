@@ -152,3 +152,22 @@ fn the_install_entry_says_it_writes_while_nothing_is_kept() {
     write(&machine(), Shows { sel: 5, setup, ..opening() });
     assert!(take().iter().any(|l| l.contains("also while kernel setup keeps nothing")));
 }
+
+/// Hardened and Air-Gapped stop where the TPM keeps no rollback floor, so
+/// the menu says it before, also for Standard under a saved Hardened policy.
+#[test]
+fn a_missing_floor_is_named_at_the_entries_that_stop_on_it() {
+    let refused = |setup| {
+        write(&machine(), Shows { sel: 0, setup, ..opening() });
+        let lines = take();
+        let of = |name: &str| {
+            let line = lines.iter().find(|l| l.contains(name)).expect("its line");
+            line.contains("refused here") && line.contains("rollback floor")
+        };
+        ["Standard", "Hardened", "Safe Mode", "Air-Gapped"].map(of)
+    };
+    let bare = Held { no_floor: true, ..Held::default() };
+    assert_eq!(refused(bare), [false, true, false, true]);
+    assert_eq!(refused(Held { raised: true, ..bare }), [true, true, false, true]);
+    assert_eq!(refused(Held { raised: true, ..Held::default() }), [false; 4]);
+}
