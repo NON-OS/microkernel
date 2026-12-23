@@ -158,7 +158,7 @@ structure arch.x86_64.acpi.data.interrupt.InterruptOverride where
   trigger_mode : Std.U8
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::acpi_data_struct::AcpiData]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/acpi_data_struct.rs', lines 30:0-60:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/acpi_data_struct.rs', lines 33:0-63:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.acpi_data_struct.AcpiData where
   revision : Std.U8

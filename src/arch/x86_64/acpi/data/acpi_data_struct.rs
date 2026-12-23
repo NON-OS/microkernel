@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the kernel keeps from the ACPI tables: the processors, IO-APICs,
+//! interrupt routing, NUMA layout, PCIe windows and platform facts.
+
 use alloc::vec::Vec;
 
 use super::interrupt::{InterruptOverride, NmiConfig};
