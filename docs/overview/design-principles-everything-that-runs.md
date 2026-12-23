@@ -68,4 +68,4 @@ proof, and the seal refuses it for release ([`tools/nix/config.nix:150-157`](../
 loader is built with `dev-attest`, which the comment above it describes as
 taking the kernel path-only trailer the same way, and with `dev-mode`, which
 boots an unsigned kernel when F12 is held and Secure Boot is off (`dev-qemu` in
-[`nonos-bootloader/Cargo.toml:72-76`](../../nonos-bootloader/Cargo.toml#L72-L76 "dev-mode")).
+[`nonos-bootloader/Cargo.toml:73-77`](../../nonos-bootloader/Cargo.toml#L73-L77 "dev-mode")).

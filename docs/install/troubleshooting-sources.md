@@ -7,7 +7,7 @@ section by section.
 ## The sources
 
 - Collect what NONOS says
-  - 30 seconds or a key: `HOLD_S` in [`nonos-bootloader/src/display/boot/refusal/hold.rs:31-45`](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31-L45 "HOLD_S").
+  - 30 seconds or a key: `HOLD_S` in [`nonos-bootloader/src/boot/util/reason.rs:21`](../../nonos-bootloader/src/boot/util/reason.rs#L21 "HOLD_S").
   - The title of the refusal and its parts: `Refusal` in [`nonos-bootloader/src/display/tui/model.rs:174`](../../nonos-bootloader/src/display/tui/model.rs#L174 "Refusal"), drawn by `refused` in [`nonos-bootloader/src/display/tui/screen/load.rs:213`](../../nonos-bootloader/src/display/tui/screen/load.rs#L213 "refused").
   - `log`, its words and `>`: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30-44`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L44 "NEWEST"), and its two refusals in `run` at [`userland/capsule_terminal/src/command/builtin/log.rs:30-47`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L47 "NEWEST").
   - The first and the last 64 KiB: `HEAD` and `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY"), kept with `nonos-log-tail` or capsule serial output by `keep` in [`src/sys/serial/tail.rs:51-52`](../../src/sys/serial/tail.rs#L51-L52 "keep"); `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in [`tools/nix/config.nix:96-133`](../../tools/nix/config.nix#L96-L133 "tailFeatures").
@@ -22,9 +22,9 @@ section by section.
   - The title from the start of the reason, or `Boot stopped`: `advice` in [`nonos-bootloader/src/display/boot/refusal/advice.rs:29-42`](../../nonos-bootloader/src/display/boot/refusal/advice.rs#L29-L42 "advice").
   - The kernel titles: `KERNEL` in [`nonos-bootloader/src/display/boot/refusal/kernel.rs:22-49`](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L22-L49 "KERNEL").
   - The rollback, policy and randomness titles: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-36`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L36 "PLATFORM").
-  - The `Rollback: tpm floor` reason: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-41`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L41 "enforce_floor").
+  - The `Rollback: tpm floor` reason: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L40 "enforce_floor").
   - The NX and 36-bit reasons: `verify_hardware_requirements` in [`nonos-bootloader/src/boot/security/hardware.rs:27-35`](../../nonos-bootloader/src/boot/security/hardware.rs#L27-L35 "verify_hardware_requirements").
-  - A TPM needed for Hardened and Air-Gapped: `Floor::Refuse` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:52-62`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L52-L62 "Refuse").
+  - A TPM needed for Hardened and Air-Gapped: `Floor::Refuse` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:49-59`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L49-L59 "Refuse").
   - The floor not raised: `raise_failed` in [`nonos-bootloader/src/boot/crypto/rollback/raise.rs:35-47`](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L35-L47 "raise_failed").
   - The per-key titles, never reached: `POLICY` in [`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "POLICY"), against `enforce_policy` in [`nonos-bootloader/src/boot/security/policy.rs:28-39`](../../nonos-bootloader/src/boot/security/policy.rs#L28-L39 "enforce_policy").
 - The kernel stops
