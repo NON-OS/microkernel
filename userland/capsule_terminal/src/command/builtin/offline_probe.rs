@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
-use super::offline_gate::{offline_line, LeaseSeen};
+use super::offline_gate::{offline_line, LeaseSeen, STATE_NO_CARD};
 use crate::rail::net_decode::{decode_lease, HDR_LEN, REPLY_LEN, REPLY_MIN};
 
 const SERVICE: &[u8] = b"net.dhcp.client";
@@ -50,6 +50,9 @@ fn lease_seen() -> LeaseSeen {
     let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n < REPLY_MIN as i64 {
         return LeaseSeen::Silent;
+    }
+    if rx[HDR_LEN] == STATE_NO_CARD {
+        return LeaseSeen::NoCard;
     }
     if decode_lease(&rx[..n as usize]).up {
         LeaseSeen::Bound

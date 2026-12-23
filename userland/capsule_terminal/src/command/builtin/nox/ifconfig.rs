@@ -16,6 +16,7 @@
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
+use crate::command::builtin::offline_gate::{NO_CARD, STATE_NO_CARD};
 use crate::term::state::State;
 
 const SERVICE: &[u8] = b"net.dhcp.client";
@@ -44,6 +45,12 @@ pub fn run(state: &mut State) -> bool {
     tx[6..8].copy_from_slice(&OP_LEASE_STATUS.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + BODY_LEN];
     let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
+    if n >= (HDR_LEN + BODY_LEN) as i64 && rx[HDR_LEN] == STATE_NO_CARD {
+        let mut line = alloc::vec::Vec::from(&b"net0: "[..]);
+        line.extend_from_slice(NO_CARD);
+        state.scrollback.push_line(&line);
+        return true;
+    }
     if n < (HDR_LEN + BODY_LEN) as i64 || rx[HDR_LEN] < 3 {
         state.scrollback.push_line(b"net0: down");
         return true;
