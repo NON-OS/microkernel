@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the boot DMA pass decided, kept for the remapping bring-up and for
-//! every claim after it: the functions blocked, whether every function but
-//! the owner is (a record that could not be trusted), the framebuffer's
-//! owner, and the ranges mapped for it.
+//! What the boot DMA pass decided, kept for the bring-up and every claim
+//! after it: the functions kept out, whether all off the owner's device
+//! are (an untrusted record), the framebuffer's owner, and its ranges.
 
 use super::{same_device, MAX_RMRRS};
 use spin::Mutex;
@@ -88,16 +87,17 @@ pub(super) fn own(key: Key) {
     }
 }
 
-/// `[base, base + len)` for the owner's domain; nothing for another key.
-pub(super) fn map(key: Key, base: u64, len: u64) {
+/// `[base, base + len)` for the owner's domain alone; whether it was kept.
+pub(super) fn map(key: Key, base: u64, len: u64) -> bool {
     let mut kept = KEPT.lock();
     let n = kept.mapped;
-    let Some(end) = base.checked_add(len) else { return };
+    let Some(end) = base.checked_add(len) else { return false };
     if kept.owner != Some(key) || n == MAX_RANGES {
-        return;
+        return false;
     }
     kept.ranges[n] = (base, end);
     kept.mapped = n + 1;
+    true
 }
 
 /// Whether the pass kept any function out of every domain.

@@ -119,7 +119,7 @@ impl DmaHw for KernelHw<'_> {
         kept::own(ep.key());
     }
 
-    fn map(&mut self, ep: &Endpoint, base: u64, len: u64) {
-        kept::map(ep.key(), base, len);
+    fn map(&mut self, ep: &Endpoint, base: u64, len: u64) -> bool {
+        kept::map(ep.key(), base, len)
     }
 }

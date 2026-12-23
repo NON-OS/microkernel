@@ -111,7 +111,12 @@ impl DmaHw for Machine {
     fn own(&mut self, ep: &Endpoint) {
         self.owner = self.owner.or(Some(ep.key()));
     }
-    fn map(&mut self, ep: &Endpoint, base: u64, len: u64) {
-        self.mapped.push((*ep, base, len));
+    // As the kernel's record: the owner's alone, as many as it holds.
+    fn map(&mut self, ep: &Endpoint, base: u64, len: u64) -> bool {
+        let kept = self.owner == Some(ep.key()) && self.mapped.len() < 17;
+        if kept {
+            self.mapped.push((*ep, base, len));
+        }
+        kept
     }
 }

@@ -66,5 +66,14 @@ pub(super) fn init_dma_protection() {
         report_posture();
     }
     crate::arch::report_dma_posture();
+    // What the boot pass kept out is held out by a unit in service alone.
+    #[cfg(target_arch = "x86_64")]
+    if crate::arch::x86_64::dma_pass::kept::any_blocked()
+        && !crate::memory::iommu::capabilities().enforcing
+    {
+        crate::sys::serial::println(
+            b"[DMA] no unit enforcing: a function kept out but not stopped still masters",
+        );
+    }
     crate::sys::bench::mark(b"dma_protection_live");
 }
