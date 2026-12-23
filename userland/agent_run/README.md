@@ -8,7 +8,7 @@ The crate does no I/O. `ports.rs` names what a capsule fills in:
 
 | Port | On NONOS | In the tests |
 |---|---|---|
-| `Engine` | engine.tide over IPC, the `coder-1.5b` model | answers given in order |
+| `Engine` | `tide.rs`: engine.tide over IPC, the `coder-1.5b` model | answers given in order; `tests/tide.rs` holds the client against a scripted engine.tide |
 | `Folder` | the run's folder, the capsule's file root | a map |
 | `TestBox` | `linux --box` with the store's Python, the sealed test copied in read-only | a judge of the file text |
 
@@ -22,3 +22,10 @@ City can draw the run live: the sealed test, the approval, the task, each
 edit, each test run, the close and the build.
 
 `tests/run.rs` holds the loop with stand-ins.
+
+`tide.rs` asks engine.tide through three ports of its own: the IPC call,
+the tokenizer of the model, and a clock. Each failure ends the ask with one
+line the run keeps: the model is missing, the engine is busy or out of
+memory, it stopped half way, the answer ran past its length, a reply cannot
+be read, or the answer is not text. A deadline bounds the whole ask, and the
+session is closed whatever happened.
