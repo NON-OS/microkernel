@@ -9,8 +9,8 @@ top, beyond the absence of a panic.
 |---|---|
 | `pack_parse` | The pack parser on bytes nobody vouched for |
 
-`pack_parse` is listed in `fuzz/targets.json` under `not_in_ci`: CI does not
-fuzz it, a run is by hand.
+`pack_parse` is listed in `fuzz/targets.json` under `ci`: the nightly
+fuzz workflow runs it.
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 
