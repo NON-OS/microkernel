@@ -8,6 +8,7 @@ request protocol (`../compositor/src/state/`, `sw_blitter/`, `protocol/`).
 | Tests | What they hold |
 |---|---|
 | `damage_tests`, `damage_full_tests` | damage coverage is never lost across a merge |
+| `damage_edge_tests` | the damage set is empty until damaged and again once drained, which decides whether a frame was drawn; two rectangles whose box costs exactly `SLACK` more fold into one (`state/damage/`) |
 | `coalesce_tests` | drained rectangles never touch, never number more than eight, cover every damaged pixel and reach no further than the damage (`state/damage/accumulate.rs`) |
 | `bound_tests`, `bound_session_tests` | the damage of a client counts only on its own layers, and in random sessions of drawing, over-damage, moves, resizes and a hostile client, the screen kept by bounded damage equals a full frame (`state/damage_bound.rs`) |
 | `scale_damage_tests` | at every scale step and on a smaller screen, a screen kept by damaged rectangles equals the canvas taken onto it afresh |
