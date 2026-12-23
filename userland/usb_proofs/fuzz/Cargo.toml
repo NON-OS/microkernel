@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the configuration descriptor walk of the USB HID driver,
-# mounted by usb_proofs. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the inbox, the configuration descriptor walk and the
+# report bit reader of the USB HID driver, mounted by usb_proofs. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "usb_proofs-fuzz"
@@ -40,6 +40,13 @@ bench = false
 [[bin]]
 name = "usb_hid_wire"
 path = "fuzz_targets/usb_hid_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usb_hid_bits"
+path = "fuzz_targets/usb_hid_bits.rs"
 test = false
 doc = false
 bench = false
