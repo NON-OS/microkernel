@@ -56,7 +56,11 @@ pub fn init_bsp() -> Result<(), &'static str> {
      */
     crate::arch::interrupt_controller::register_ipi_handlers();
 
-    crate::log_info!("[SMP] BSP initialized: APIC ID={}, {} CPUs detected", bsp_apic, cpu_count);
+    crate::log_info!(
+        "[SMP] boot processor ready (APIC ID={}); {} processors found in all",
+        bsp_apic,
+        cpu_count
+    );
 
     SMP_INITIALIZED.store(true, Ordering::Release);
     Ok(())

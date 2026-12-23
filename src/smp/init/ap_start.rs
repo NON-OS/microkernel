@@ -31,7 +31,7 @@ pub(super) fn start_aps() -> Result<usize, &'static str> {
 
     let cpu_count = CPU_COUNT.load(Ordering::Acquire);
     if cpu_count <= 1 {
-        crate::log_info!("[SMP] Single CPU system, no APs to start");
+        crate::log_info!("[SMP] one processor: there are no others to start");
         return Ok(0);
     }
 
@@ -58,7 +58,10 @@ pub(super) fn start_aps() -> Result<usize, &'static str> {
 
         let cpu_id = next_cpu_id;
         if cpu_id >= MAX_CPUS {
-            crate::log_warn!("[SMP] CPU limit {} reached, rest left offline", MAX_CPUS);
+            crate::log_warn!(
+                "[SMP] NONOS runs at most {} processors; the others found stay off",
+                MAX_CPUS
+            );
             break;
         }
         next_cpu_id += 1;
