@@ -31,10 +31,12 @@ mod rows;
 mod scan;
 mod survey;
 mod survey_count;
+mod tools_gate;
 mod word;
 
 pub use contents::Contents;
 pub use installed::running_installed;
 pub use scan::{scan, survey};
 pub use survey::{Disk, Survey};
+pub use tools_gate::tools_gate_for;
 pub use word::the_one;
