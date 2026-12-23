@@ -52,4 +52,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "multitouch_frames"
+path = "fuzz_targets/multitouch_frames.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
