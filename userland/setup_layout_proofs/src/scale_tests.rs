@@ -35,10 +35,13 @@ fn a_display_shows_the_desktop_as_its_canvas_size_asks() {
     // (display, quarters on screen through the half-size canvas, and through
     // the full-size canvas the compositor falls back to)
     let want = [
+        ((1024, 768), 4, 4),
+        ((1280, 720), 4, 4),
         ((1366, 768), 4, 4),
         ((1440, 900), 4, 4),
         ((1920, 1080), 5, 5),
         ((2560, 1440), 8, 6),
+        ((3440, 1440), 8, 6),
         ((2560, 1600), 8, 6),
         ((3840, 2160), 10, 8),
     ];
@@ -53,7 +56,7 @@ fn a_display_shows_the_desktop_as_its_canvas_size_asks() {
         let q = on_screen(c);
         assert!((4..=10).contains(&q), "{c:?}: {q} quarters is under 1x or over 2.5x");
     }
-    assert_eq!(DISPLAYS.len(), 6);
+    assert_eq!(DISPLAYS.len(), want.len());
 }
 
 #[test]
