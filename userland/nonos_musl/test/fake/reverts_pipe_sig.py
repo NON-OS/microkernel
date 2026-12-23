@@ -8,6 +8,7 @@ TAKEN = "src/nonos/sig_taken.h"
 WAIT = "src/nonos/sig_wait.c"
 READ, WRITE = "pipe_signal_ends_read", "pipe_signal_ends_write"
 POLLS, CHILD = "poll_signal_ends_wait", "pipe_signal_ends_child_read"
+WAKES, DEADLINE = "sig_wait_counts_wakes", "sig_wait_deadline"
 PIPE_WAIT = "\t__nonos_cond_wait(&p->moved, &p->m, 0);"
 READ_WAIT = "if (__nonos_cond_wait_ms(&p->moved, &p->m, -1, 1) == EINTR) return -EINTR;"
 POLL_WAIT = "woke = __nonos_cond_wait_ms(&ready_c, &ready_m, nap, 0);"
@@ -39,4 +40,10 @@ PIPE_SIG = {
     ]),
     "wait-slices": (READ, "sys_tests", [(WAIT, "long slice = CANCEL_SLICE_MS;", "long slice = 86400000;")]),
     "wait-deadline": ("poll_watch_absent", "tests", [(WAIT, "\t\t\tif (left <= 0) return ETIMEDOUT;\n", "")]),
+    "wait-deadline-own": (DEADLINE, "sys_tests", [(WAIT, "\t\t\tif (left < slice) slice = left;\n", "")]),
+    # A slice that timed out as it was woken slept on and lost the wake.
+    "wait-wakes-seen": (WAKES, "sys_tests", [
+        (WAIT, "\t\tif (__atomic_load_n(&wakes, __ATOMIC_SEQ_CST) != seen) return 0;\n", ""),
+    ]),
+    "wait-wake-counts": (WAKES, "sys_tests", [(WAIT, "\t__atomic_fetch_add(&wakes, 1, __ATOMIC_SEQ_CST);\n", "")]),
 }

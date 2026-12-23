@@ -80,7 +80,7 @@ hidden void __nonos_ready_changed(void)
 	int n = 0;
 	pthread_mutex_lock(&ready_m);
 	ready_seq++;
-	pthread_cond_broadcast(&ready_c);
+	__nonos_cond_wake(&ready_c);
 	for (int i = 0; i < INBOX_SLEEPERS; i++)
 		if (inbox_sleeper[i]) to[n++] = inbox_sleeper[i];
 	pthread_mutex_unlock(&ready_m);

@@ -32,6 +32,7 @@ void __nonos_leave(void);
 int __nonos_signal_ends_wait(void);
 int __nonos_signal_ends_call(void);
 int __nonos_cond_wait_ms(pthread_cond_t *c, pthread_mutex_t *m, long ms, int restarts);
+void __nonos_cond_wake(pthread_cond_t *c);
 int __nonos_signal_fatal(int sig);
 void __nonos_end_if_exiting(void);
 

@@ -169,7 +169,7 @@ REVERTS = {
         (PIPE, "\t\tsize_t need = n - done <= PIPE_BUF ? n - done : 1;", "\t\tsize_t need = 1;"),
     ]),
     "pipe-wake": ("pipe_threads", "tests", [
-        (PIPE, "\t\tdone += k;\n\t\tpthread_cond_broadcast(&p->moved);\n", "\t\tdone += k;\n"),
+        (PIPE, "\t\tdone += k;\n\t\t__nonos_cond_wake(&p->moved);\n", "\t\tdone += k;\n"),
     ]),
     "unix-shut-eof": ("socketpair_stream", "tests", [
         (UNIX, "\tif (!__atomic_exchange_n(&o->shut_wr, 1, __ATOMIC_ACQ_REL)) __nonos_pipe_drop(o->tx, 0);",
@@ -181,7 +181,7 @@ REVERTS = {
         (UNIX, "\tif (o->sock_type == SOCK_DGRAM) return __nonos_pipe_get_msg(p, nonblock, buf, len, whole);\n", ""),
     ]),
     "poll-wake": ("poll_pipe", "tests", [
-        (POLL, "\tready_seq++;\n\tpthread_cond_broadcast(&ready_c);\n", ""),
+        (POLL, "\tready_seq++;\n\t__nonos_cond_wake(&ready_c);\n", ""),
     ]),
     "poll-doorbell-wait": ("poll_doorbell", "tests", [
         (POLL, "\t\tif (remote & R_CALLED) {\n\t\t\tr = watched_wait(", "\t\tif (0) {\n\t\t\tr = watched_wait("),
