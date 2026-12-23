@@ -32,7 +32,6 @@ pub mod foreign;
 pub mod foreign;
 pub mod job;
 pub mod mmap_va;
-pub mod operations_exec;
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub mod redirect;
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
@@ -41,7 +40,6 @@ pub mod redirect;
 pub mod scheduler;
 pub mod signal;
 pub mod stdio_route;
-pub mod types;
 pub mod userspace;
 
 pub use context as nonos_context;
@@ -60,8 +58,6 @@ pub use core::{
     ProcessState, ProcessTable, ThreadGroup, CURRENT_PID, INTERRUPT_SAVED_CONTEXTS,
     INTERRUPT_SAVED_FPU_STATES, PROCESS_TABLE,
 };
-pub use operations_exec::enumerate_all_processes;
-pub use types::Process;
 
 pub use api::{
     exit_status, get_parent_pid, get_process, list_all_pids, terminate_current_with_signal,

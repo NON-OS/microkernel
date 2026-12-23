@@ -148,7 +148,6 @@ process/address_space/mod.rs	K	-
 process/fd_table.rs	D	inert
 process/process_fd_table.rs	D	inert
 process/fd_types.rs	D	inert
-process/operations_exec.rs	K	-
 sched	K	-
 security	K	-
 security/tpm	U	tpm
