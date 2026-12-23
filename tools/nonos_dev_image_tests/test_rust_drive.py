@@ -62,13 +62,19 @@ class RustDrive(unittest.TestCase):
                 nonos_dev_drive.adds(d)
             whl = wheels / "pip-26.2.2-py3-none-any.whl"
             whl.write_bytes(b"PK")
+            with self.assertRaisesRegex(SystemExit, "0 zips of the test suite"):
+                nonos_dev_drive.adds(d)
+            suite = Path(d) / "lib/python314-tests.zip"
+            suite.write_bytes(b"PK")
             extra = nonos_dev_drive.adds(d)
-            self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}"])
+            self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}",
+                                     "--add", f"python/{suite.name}={suite}"])
             backend = wheels / "setuptools-84.2.1-py3-none-any.whl"
             backend.write_bytes(b"PK")
             extra = nonos_dev_drive.adds(d)
             self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}",
-                                     "--add", f"python/wheels/{backend.name}={backend}"])
+                                     "--add", f"python/wheels/{backend.name}={backend}",
+                                     "--add", f"python/{suite.name}={suite}"])
             pack = nonos_dev_drive.commands(Path(d) / "tree", "/sysroot", "rust", extra)[-1]
             self.assertEqual(pack[-len(extra):], extra)
 

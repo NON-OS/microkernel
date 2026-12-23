@@ -1,10 +1,10 @@
 # CPython's test suite on a development image whose nonos.toml asks for
-# [store] cpython_tests, driven with tools/nonos-drive: first-boot setup as
-# userland/nonos_musl/test/libc-test.steps walks it, then the Terminal runs
-# `cpython /usr/lib/nonos_regrtest.py resume` round after round until its SUMMARY
-# line. nonos_regrtest.py works in batches; each round first types the
-# passphrase and Enter (the screen locks when idle) and Ctrl-C. The results
-# are its RUN/RESULT/BATCH/SUMMARY lines, on the Terminal and in serial.log.
+# [store] cpython_tests, booted with the packages drive of nonos-dev-image
+# --rust-drive (the zip of the suite, at /pkg/python), driven by nonos-drive:
+# setup as userland/nonos_musl/test/libc-test.steps walks it, then the Terminal
+# runs `cpython /usr/lib/nonos_regrtest.py resume` round after round until its
+# SUMMARY line; each round first types the passphrase and Enter (the screen
+# locks when idle) and Ctrl-C. Results: RUN/RESULT/BATCH/SUMMARY, in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret

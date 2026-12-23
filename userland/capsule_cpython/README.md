@@ -38,8 +38,10 @@ library, and the three files getpath looks for under `/usr/lib/python3.14`: `os.
 
 ## The test suite against Linux
 
-A development image built with nonos.toml `[store] cpython_tests` carries the zip of the suite and
-`/usr/lib/nonos_regrtest.py`, which runs it a module at a time
+A development image built with nonos.toml `[store] cpython_tests` carries
+`/usr/lib/nonos_regrtest.py`, and the packages drive of `tools/nonos-dev-image --rust-drive` the zip
+of the suite at `/pkg/python/python314-tests.zip`, some 8 MB the store has no room for. The runner
+unpacks the zip under `/tmp` and runs it a module at a time
 (`userland/nonos_cpython/test/regrtest.steps`), one `RESULT <module> <word>` line each. The
 same file on Linux, on the same CPython 3.14.10, is the baseline: `NONOS_REGRTEST_ZIP` names
 the suite zip and `NONOS_REGRTEST_DIR` a directory of its own for what NONOS keeps under

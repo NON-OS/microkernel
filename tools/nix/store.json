@@ -100,10 +100,6 @@
  "media": [],
  "cpython_tests": [
   {
-   "path": "/usr/lib/python314-tests.zip",
-   "file": "target/upstream-cpython/lib/python314-tests.zip"
-  },
-  {
    "path": "/usr/lib/nonos_regrtest.py",
    "file": "target/upstream-cpython/lib/nonos_regrtest.py"
   },

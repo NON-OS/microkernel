@@ -143,7 +143,7 @@ machine = ["--lane", "iommu=intel", "--lane", "hda-beside-nic", "--lane", "nic=e
 
 [[skip]]
 steps = "userland/nonos_cpython/test/regrtest.steps"
-why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set"
+why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set, and the packages drive of --rust-drive"
 
 [[skip]]
 steps = "userland/nonos_node/test/node-test.steps"

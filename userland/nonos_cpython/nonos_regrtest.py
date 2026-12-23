@@ -2,10 +2,12 @@
 
     cpython /usr/lib/nonos_regrtest.py [resume] [-u RESOURCES]
 
-The suite comes as /usr/lib/python314-tests.zip: the store holds at most 512
-entries and Lib/test is some 1700 files, and the tests read data beside
-their modules, which a zip on sys.path does not give them. So the first run
-in a boot unpacks it to /tmp/p and runs the tests from there.
+The suite comes as python314-tests.zip on the packages drive, at
+/pkg/python: some 8 MB the store has no room for beside the rest of a
+development image. The store holds at most 512 entries and Lib/test is some
+1700 files, and the tests read data beside their modules, which a zip on
+sys.path does not give them. So the first run in a boot unpacks it to /tmp/p
+and runs the tests from there.
 
 the runner of regrtest spawns a worker process per test or, with
 --single-process, runs every test in one process and loses the whole run to
@@ -43,12 +45,12 @@ import sys
 import time
 
 # The Linux baseline runs this same file on the same CPython with
-# NONOS_REGRTEST_ZIP (the zip of the suite, as the store carries it) and
+# NONOS_REGRTEST_ZIP (the zip of the suite, as the drive carries it) and
 # NONOS_REGRTEST_DIR (a directory of its own for /tmp files); on NONOS
 # neither is set. Its RESULT and SUMMARY lines, from a CPython built for
 # Linux and run under env -i with PATH, HOME and LANG alone, so no proxy or
 # terminal of the build machine reaches a test, are test/regrtest.expected.
-TESTS_ZIP = os.environ.get("NONOS_REGRTEST_ZIP", "/usr/lib/python%d%d-tests.zip" % sys.version_info[:2])
+TESTS_ZIP = os.environ.get("NONOS_REGRTEST_ZIP", "/pkg/python/python%d%d-tests.zip" % sys.version_info[:2])
 WORK = os.environ.get("NONOS_REGRTEST_DIR", "/tmp")
 UNPACKED = WORK + "/p"   # /tmp/p on NONOS, also named by build.sh nonos-regrtest.pth
 AT = WORK + "/regrtest.at"
@@ -75,6 +77,9 @@ def unpack():
     """The suite under UNPACKED, unpacked once a boot, and on sys.path."""
     marker = os.path.join(UNPACKED, ".unpacked")
     if not os.path.exists(marker):
+        if not os.path.isfile(TESTS_ZIP):
+            sys.exit(f"nonos_regrtest: no suite at {TESTS_ZIP}: boot with the packages drive "
+                     "of tools/nonos-dev-image --rust-drive")
         import zipfile
         with zipfile.ZipFile(TESTS_ZIP) as z:
             z.extractall(UNPACKED)

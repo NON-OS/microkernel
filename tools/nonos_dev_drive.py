@@ -29,12 +29,17 @@ RUST_STARTUP = "target/dev/rust-startup"
 
 def adds(cpython: str):
     """The --add words of the packer for the wheelhouse of CPython build
-    `cpython`: the wheel of pip, which pip.pth names, and the wheels beside it."""
+    `cpython`: the wheel of pip, which pip.pth names, the wheels beside it,
+    and the zip of the test suite, which nonos_regrtest.py reads there."""
     wheels = sorted(Path(cpython).glob("lib/python3.*/wheels/*.whl"))
     pips = [w for w in wheels if w.name.startswith("pip-") and w.name.endswith("-py3-none-any.whl")]
     if len(pips) != 1:
         raise SystemExit(f"{cpython}: {len(pips)} pip wheels, not one")
-    return [word for w in wheels for word in ("--add", f"python/wheels/{w.name}={w}")]
+    suites = sorted(Path(cpython).glob("lib/python3*-tests.zip"))
+    if len(suites) != 1:
+        raise SystemExit(f"{cpython}: {len(suites)} zips of the test suite, not one")
+    return [word for w in wheels for word in ("--add", f"python/wheels/{w.name}={w}")] + \
+        ["--add", f"python/{suites[0].name}={suites[0]}"]
 
 
 def commands(tree: Path, sysroot: str, label: str, extra=()):
