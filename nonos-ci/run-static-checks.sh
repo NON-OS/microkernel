@@ -3568,10 +3568,6 @@ fi
 # in `walk/levels.rs` is private; the public surface lives in
 # `walk/access.rs` and `walk/mod.rs` re-exports only the access-
 # aware helpers. The gate fails if a permission-less translator
-# leaks back in or if `direct.rs` / `string.rs` stop using the
-# access pair (string.rs may delegate the scan to `string_scan.rs`).
-# The string reader was removed with its last caller; one that comes back
-# is held to the same pair.
 # leaks back in or if `direct.rs` stops using the access pair. The user
 # string reader was removed when nothing called it; one that comes back as
 # `string.rs` must use translate_read too (or delegate its scan to
@@ -3594,7 +3590,6 @@ elif grep -qE '^pub(\([^)]*\))?[[:space:]]+use[[:space:]].*::translate\b' "${wal
 elif ! grep -qE 'translate_read' "${direct_src}" || ! grep -qE 'translate_write' "${direct_src}"; then
     fail_with "${direct_src} must call translate_read for copy_from_user and translate_write for copy_to_user"
 elif [ -f "${string_src}" ] && ! grep -qE 'translate_read\(' "${string_src}" &&
-     { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}"; }; then
      { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}" 2>/dev/null; }; then
     fail_with "${string_src} must call translate_read"
 elif grep -qE '\bfn[[:space:]]+walk_page_table\b|\bfn[[:space:]]+walk\b' "${validate_src}"; then
@@ -4499,9 +4494,6 @@ else
 fi
 unset ta_dir
 
-# NØNOS-ID certificate module: schema/, decode/, verify/ and policy.rs; the
-# ID derivations went with their last caller. The binary decoder is the
-# authority: there is no JSON schema mirror anymore (the wire format is binary).
 # NØNOS-ID certificate module: schema/, decode/, verify/, policy.rs. The
 # kernel derives no NONOS ID: that is done when a capsule is signed, in
 # nonos-sign/src/wire/derive. The binary decoder is the authority: there is no JSON
@@ -4517,10 +4509,6 @@ elif [ ! -d "${idc_dir}/verify" ] || [ ! -f "${idc_dir}/verify/dispatch.rs" ]; t
     fail_with "${idc_dir}/verify/dispatch.rs missing"
 elif ! grep -q 'NonosIdCertificate' "${idc_dir}/schema/cert.rs"; then
     fail_with "${idc_dir}/schema/cert.rs must define NonosIdCertificate"
-elif ! grep -q 'NONOS_PRODUCTION_POLICY' "${idc_dir}/policy.rs"; then
-    fail_with "${idc_dir}/policy.rs must define NONOS_PRODUCTION_POLICY"
-else
-    note ok "NØNOS-ID cert module present (schema, decode, verify, policy)"
 elif grep -rqE 'fn derive_nonos_id' "${idc_dir}"; then
     fail_with "${idc_dir} derives a NONOS ID; the kernel only decodes and verifies, nonos-sign derives"
 elif ! grep -qE 'pub fn derive_nonos_id\(' nonos-sign/src/wire/derive/nonos_id.rs; then
@@ -5387,7 +5375,6 @@ fi
 # kernel refusal of a send outside it never meets a send the code makes
 # (INT-2026-001).
 if peers_out="$(python3 -m unittest -q nonos-ci/test_ipc_peers_net.py nonos-ci/test_ipc_peers.py \
-    nonos-ci/test_ipc_peers_port.py nonos-ci/test_ipc_peers_reach.py 2>&1 && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
     nonos-ci/test_ipc_peers_port.py nonos-ci/test_ipc_peers_reach.py 2>&1 \
     && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
     note ok "every capsule's IPC peer list covers the services its code names (ipc_peers)"
@@ -6093,6 +6080,16 @@ for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_mak
     fi
 done
 unset suite suite_out
+
+# The runners of the wallet's cases: they name each case, reach nothing but
+# the local fork, and stop what they started (tools/wallet_e2e).
+if walk_out="$(python3 -m unittest discover -s tools/wallet_e2e -p 'test_*.py' 2>&1)"; then
+    note ok "the wallet's end to end runners stay on the local fork (wallet_e2e)"
+else
+    tail -n 8 <<< "${walk_out}" >&2
+    fail_with "wallet_e2e: its suite fails"
+fi
+unset walk_out
 
 # What a make target lacks: each rule of tools/nonos-need, every mix of the
 # facts it reads, and the mutant of each rule fails its suite
