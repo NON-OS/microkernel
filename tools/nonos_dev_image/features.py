@@ -23,6 +23,7 @@ import tomllib
 
 from . import paths, tree
 from .catalogue import catalogue_add, with_cargo_feature
+from .stage_store import STAGE_STORE_OFF, with_store
 
 
 def with_features(text, names):
@@ -67,7 +68,10 @@ def stage_lane():
     NONOS_STAGE_TESTS=1 builds it in a make lane (mk/43-store-stage.mk);
     scripts/check_copy_only_features.py keeps it out of every committed build."""
     extra_features(STAGE_FEATURES)
+    toml = paths.TREE / "nonos.toml"
+    toml.write_text(with_store(toml.read_text(), STAGE_STORE_OFF))
     catalogue_add(lambda entries: with_cargo_feature(entries, ("installer",), "nonos-staged-load"))
+
 
 
 # The seal of the stage lane writes here, never to target/release: the
