@@ -17,7 +17,7 @@
 use super::error::VerifyError;
 use super::SIG_LEN;
 use crate::crypto::keys::{
-    constant_time_eq, derive_keyid, get_nonos_key, is_initialized, KeyId, KeyStatus, KEYSTORE,
+    constant_time_eq, derive_keyid, get_nonos_key, is_initialized, KeyId, KEYSTORE,
 };
 use core::convert::TryInto;
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
@@ -32,22 +32,13 @@ pub fn verify_signature_bytes(data: &[u8], sig_bytes: &[u8]) -> Result<KeyId, Ve
     let sig_arr: [u8; 64] = sig_bytes.try_into().map_err(|_| VerifyError::MalformedSignature)?;
     let sig = Signature::from_bytes(&sig_arr);
     let store = KEYSTORE.lock();
-    for i in 0..store.count {
-        let pk_bytes = &store.keys[i];
-        let version = store.versions[i];
+    for pk_bytes in &store.keys[..store.count] {
         if let Ok(pk) = VerifyingKey::from_bytes(pk_bytes) {
             if pk.verify(data, &sig).is_ok() {
                 if !constant_time_eq(pk_bytes, get_nonos_key()) {
                     return Err(VerifyError::KeyNotFound);
                 }
-                let key_id = derive_keyid(pk_bytes);
-                match store.validate_key(pk_bytes, version) {
-                    KeyStatus::Valid => return Ok(key_id),
-                    KeyStatus::Revoked => return Err(VerifyError::KeyRevoked),
-                    KeyStatus::VersionTooOld => return Err(VerifyError::KeyVersionTooOld),
-                    KeyStatus::Expired => return Err(VerifyError::KeyRevoked),
-                    KeyStatus::Unknown => return Err(VerifyError::KeyNotFound),
-                }
+                return Ok(derive_keyid(pk_bytes));
             }
         }
     }

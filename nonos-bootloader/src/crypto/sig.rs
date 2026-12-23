@@ -17,11 +17,9 @@
 extern crate alloc;
 
 pub use super::keys::{
-    add_key, add_key_versioned, derive_keyid, get_build_timestamp, get_key_fingerprint,
-    get_minimum_version, get_nonos_key, get_nonos_key_id, init_nonos_keys, init_production_keys,
-    is_initialized, key_count, revoke_key_by_pubkey, set_minimum_version, validate_key, KeyId,
-    KeyStatus, KeyStore, RevocationEntry, RevocationReason, KEYSTORE, MAX_KEYS, MAX_REVOKED,
-    NONOS_SIGNING_KEY, PK_LEN,
+    derive_keyid, get_build_timestamp, get_key_fingerprint, get_nonos_key, get_nonos_key_id,
+    init_nonos_keys, init_production_keys, is_initialized, key_count, KeyId, KeyStore, KEYSTORE,
+    MAX_KEYS, NONOS_SIGNING_KEY, PK_LEN,
 };
 
 pub use super::verifier::{perform_crypto_health_check, SignatureVerifier};

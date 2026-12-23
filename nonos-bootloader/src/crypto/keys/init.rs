@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::state::{INIT_DONE, KEYSTORE, KEY_VERSION, NONOS_KEY_ID, NONOS_PUBLIC_KEY};
+use super::state::{INIT_DONE, KEYSTORE, NONOS_KEY_ID, NONOS_PUBLIC_KEY};
 use super::util::{constant_time_eq, is_zero_key};
 use crate::log::logger::{log_error, log_info, log_warn};
 use core::sync::atomic::Ordering;
@@ -29,12 +29,14 @@ pub fn init_nonos_keys() -> Result<usize, &'static str> {
         log_error("crypto", "CRITICAL: signing key is zero");
         return Err("invalid signing key");
     }
-    match super::add::add_key_versioned(&NONOS_PUBLIC_KEY, KEY_VERSION) {
+    let added = KEYSTORE.lock().add_key(&NONOS_PUBLIC_KEY);
+    match added {
         Ok(id) => {
             if !constant_time_eq(&id, &NONOS_KEY_ID) {
                 log_error("crypto", "key ID mismatch");
                 return Err("key verification failed");
             }
+            INIT_DONE.store(true, Ordering::SeqCst);
             log_info("crypto", "NONOS signing key loaded");
         }
         Err(e) => {

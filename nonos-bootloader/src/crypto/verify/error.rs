@@ -21,6 +21,4 @@ pub enum VerifyError {
     InvalidSignature,
     KeyNotFound,
     NotInitialized,
-    KeyRevoked,
-    KeyVersionTooOld,
 }

@@ -150,13 +150,5 @@ fn verify_and_return(
             log_error("capsule", "signature verifier not initialized");
             (CapsuleStatus::InvalidSignature, Some(meta))
         }
-        Err(VerifyError::KeyRevoked) => {
-            log_error("capsule", "signing key has been revoked");
-            (CapsuleStatus::InvalidSignature, Some(meta))
-        }
-        Err(VerifyError::KeyVersionTooOld) => {
-            log_error("capsule", "key version below minimum required");
-            (CapsuleStatus::InvalidSignature, Some(meta))
-        }
     }
 }

@@ -17,15 +17,6 @@
 use core::sync::atomic::{compiler_fence, Ordering};
 
 pub fn secure_cleanup_before_jump() {
-    wipe_crypto_state();
-    wipe_signing_keys();
-    compiler_fence(Ordering::SeqCst);
-}
-
-fn wipe_crypto_state() {
-    crate::crypto::keystore_v2::wipe_all_keys();
-}
-
-fn wipe_signing_keys() {
     crate::crypto::sig::wipe_signing_state();
+    compiler_fence(Ordering::SeqCst);
 }
