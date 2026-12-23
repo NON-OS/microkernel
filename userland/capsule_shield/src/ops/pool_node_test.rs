@@ -12,7 +12,15 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
-use super::refused;
+use super::{hosts, refused};
+
+#[test]
+fn the_pool_is_read_on_mainnet_alone() {
+    let mainnet = hosts(1).expect("the hosts of mainnet");
+    assert!(mainnet.len() > 1, "each answer is held to a second host");
+    assert!(mainnet.iter().all(|h| !h.contains("sepolia") && !h.ends_with(".onion")));
+    assert!(hosts(nonos_nox_config::SEPOLIA).is_none());
+}
 
 #[test]
 fn an_error_alone_is_a_refusal_and_any_result_is_an_answer() {

@@ -77,6 +77,8 @@ pub use pool_deposit::pool_deposit;
 pub use pool_open::pool_open;
 pub use pool_received::pool_received;
 pub use pool_spend::pool_spend;
+#[cfg(test)]
+pub(crate) use pool_session::GATE;
 pub use pool_state::pool_state;
 pub use pool_sync::pool_sync;
 pub use prove::{cancel, progress};

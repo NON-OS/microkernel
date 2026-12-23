@@ -31,7 +31,7 @@ static SEEN: Mutex<Option<(String, String)>> = Mutex::new(None);
 static LOCKED: AtomicBool = AtomicBool::new(false);
 /// One test at a time opens the one session.
 #[cfg(test)]
-pub(super) static GATE: Mutex<()> = Mutex::new(());
+pub(crate) static GATE: Mutex<()> = Mutex::new(());
 
 const BUSY: &str = "the shield is busy";
 

@@ -17,8 +17,9 @@
 //! Only the pinned pool opens, and a read or a call is made only once the
 //! hosts are of its chain and hold its pinned runtime.
 
-use nonos_nox_config::{address, Contract, MAINNET_SHIELD_POOL, SEPOLIA};
+use nonos_nox_config::{MAINNET_SHIELD_POOL, SEPOLIA};
 use shield_pool_wallet::Pool;
+use shield_wire::unhex;
 
 use super::super::pool_fake_test::fake;
 use super::{guard, pinned, NOT_PINNED, NOT_THE_CODE, OTHER_CHAIN};
@@ -29,8 +30,8 @@ const POOL: Pool = Pool { chain_id: 1, address: MAINNET_SHIELD_POOL.address };
 fn only_the_pool_the_config_pins_opens() {
     assert_eq!(pinned(&POOL), Ok(MAINNET_SHIELD_POOL));
     let other = Pool { chain_id: 1, address: [0x70; 20] };
-    let sepolia = address(SEPOLIA, Contract::ShieldPool).expect("the Sepolia slot");
-    let unread = Pool { chain_id: SEPOLIA, address: sepolia };
+    let older = unhex("0xaee51e82965ec1ded870f3f4c248ad4addc3e1cb").expect("an address");
+    let unread = Pool { chain_id: SEPOLIA, address: older.try_into().expect("20 bytes") };
     let elsewhere = Pool { chain_id: 5, address: POOL.address };
     for pool in [other, unread, elsewhere, Pool { chain_id: SEPOLIA, ..POOL }] {
         assert_eq!(pinned(&pool), Err(String::from(NOT_PINNED)), "{pool:?}");

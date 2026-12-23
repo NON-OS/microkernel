@@ -20,6 +20,10 @@ use shield_wire::Values;
 
 /// The phase fields a running job `name` adds to its RESULT reply.
 pub(super) fn phase(v: &mut Values, name: &str) {
+    // The jobs with phases are those of the older pool.
+    if !nonos_nox_config::SEPOLIA_SHIELD {
+        return;
+    }
     // A proving job says how far its proof has come; the
     // fields are absent until the prover's first phase ends.
     if matches!(name, "send" | "withdraw") {

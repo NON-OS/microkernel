@@ -6,7 +6,8 @@ use super::super::const_hex::hex20;
 use super::Chain;
 use crate::net::tor::Purpose;
 
-pub(super) const MAINNET: Chain = Chain {
+/// Named by itself, so a build that reads mainnet alone carries no other host.
+pub const MAINNET: Chain = Chain {
     chain_id: 1,
     rpcs: &[
         "ethereum-rpc.publicnode.com",
