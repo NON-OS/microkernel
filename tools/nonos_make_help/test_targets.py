@@ -124,10 +124,28 @@ class Targets(unittest.TestCase):
         env = dict(os.environ, PATH=fake + os.pathsep + self.path)
         env.pop("NIX", None)
         env.pop("NONOS_IN_FLAKE", None)
-        r = subprocess.run(["make", "--no-print-directory", "--eval=NIX := /no/such/nix", f"MAKE=echo {HANDED} make",
+        # A file read first, not --eval: the make macOS ships has no --eval.
+        first = os.path.join(fake, "first.mk")
+        with open(first, "w") as f:
+            f.write("NIX := /no/such/nix\n")
+        r = subprocess.run(["make", "--no-print-directory", "-f", first, "-f", "Makefile", f"MAKE=echo {HANDED} make",
                             "full"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
         self.assertIn("make full: missing nix", r.stdout)
         self.assertNotIn(HANDED, r.stdout)
+
+    def test_every_nix_has_flakes_on_and_keeps_the_config_it_was_given(self):
+        seen = os.path.join(os.path.dirname(self.there), "seen")
+        nix = os.path.join(self.path.split(os.pathsep)[0], "nix")
+        with open(nix, "w") as f:
+            f.write(f'#!/bin/sh\nprintf "%s" "$NIX_CONFIG" > "{seen}"\n')
+        for given in ("", "max-jobs = 1"):
+            env = dict(os.environ, PATH=self.path, NIX_CONFIG=given)
+            env.pop("NONOS_IN_FLAKE", None)
+            subprocess.run(["make", "--no-print-directory", "shell"], cwd=ROOT, env=env, check=True,
+                           capture_output=True, timeout=60)
+            with open(seen) as f:
+                lines = f.read().splitlines()
+            self.assertEqual(lines, [given, "extra-experimental-features = nix-command flakes"])
 
     def test_full_builds_the_twin_of_the_standard_profile(self):
         r = make("full", path=self.path)

@@ -52,9 +52,8 @@ usb:
 doctor:
 	@command -v $(NIX) >/dev/null || { \
 		echo "Install Nix (https://nixos.org/download), then run make again."; exit 1; }
-	@$(NIX) --extra-experimental-features "nix-command flakes" flake metadata . >/dev/null && \
-		echo "ok    nix, with flakes" || { \
-		echo "Turn on flakes: add 'experimental-features = nix-command flakes' to ~/.config/nix/nix.conf"; exit 1; }
+	@$(NIX) flake metadata . >/dev/null && echo "ok    nix reads the flake" || { \
+		echo "nix cannot read the flake; what it said is above"; exit 1; }
 	@if [ -w /dev/kvm ] || [ "$$(uname -s)-$$(uname -m)" = Darwin-x86_64 ]; then echo "ok    hardware virtualization for QEMU"; \
 		elif [ "$$(uname -s)-$$(uname -m)" = Darwin-arm64 ]; then \
 		echo "note  Apple silicon: its hypervisor runs only arm64 guests, and NONOS is x86_64, so QEMU"; \

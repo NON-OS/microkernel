@@ -142,5 +142,17 @@
   "file": "mk/top/dev.mk",
   "old": "tools/nonos-image-twice $(if $(PROFILE),--profile $(PROFILE))",
   "new": "tools/nonos-image-twice --profile standard"
+ },
+ {
+  "name": "flakes-left-to-nix-conf",
+  "file": "Makefile",
+  "old": "extra-experimental-features = nix-command flakes\n",
+  "new": "\n"
+ },
+ {
+  "name": "nix-config-dropped",
+  "file": "Makefile",
+  "old": "define NIX_FLAKES\n$(NIX_CONFIG)\n",
+  "new": "define NIX_FLAKES\n"
  }
 ]
