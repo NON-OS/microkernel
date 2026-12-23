@@ -40,6 +40,7 @@ mod glue_tests;
 mod lock_tests;
 mod machine;
 mod machine_parts;
+mod shell_tests;
 mod skipped_tests;
 mod source;
 mod words_tests;

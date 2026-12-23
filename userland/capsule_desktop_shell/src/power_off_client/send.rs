@@ -23,9 +23,11 @@ use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use super::frame::{heard, request, Heard, HDR_LEN, SERVICE};
 use crate::state::power_off::Confirmed;
 
-/// Long enough for the service to refuse; a power off that works never
-/// answers, and the session is wiped before this runs out.
-const TIMEOUT_MS: u64 = 5_000;
+/// A refusal answers at once; a power off that works never does. Before the
+/// other CPUs stop, and this process with them, the firmware's prepare may
+/// take 3 s and the disks' leave phase 15 s, so a shorter wait would tell the
+/// person it failed while it was under way.
+const TIMEOUT_MS: u64 = 30_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sent {
