@@ -32,7 +32,7 @@ APPS = {
     "calculator": ("calculator", [("open", "calculator")]),
     "editor": ("editor", [("open", "editor")]),
     "store": ("store", [("open", "marketplace")]),
-    "about": ("about", [("open", "about")]),
+    "about": ("about", [("open", "proofs")]),
     "browser": ("browser", [("open", "browser")]),
     "terminal": ("terminal", [("key", TERMINAL_CHORD)]),
     "wallet": ("wallet", [("open", "wallet")]),
@@ -47,7 +47,7 @@ APPS = {
 # The serial log is read as Latin-1, so a title is matched as its UTF-8
 # bytes read that way.
 TITLES = {
-    "about": ("NØNOS About", "app.about"), "store": ("NØNOS Marketplace", "app.store"),
+    "about": ("NØNOS Proofs", "app.about"), "store": ("NØNOS Marketplace", "app.store"),
     "city": ("City", "app.city"), "files": ("File Manager", "app.file_manager"),
     "processes": ("NØNOS Processes", "app.process_manager"),
     "settings": ("NØNOS Settings", "app.settings"), "terminal": ("Terminal", "app.terminal"),

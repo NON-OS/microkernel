@@ -10,7 +10,7 @@ How to use Editor, Calculator and Processes: what each does, its keys, what it k
 
 ## The three apps
 
-Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) that opens when its label, `editor`, `calculator` or `processes`, is typed in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
+Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) that opens when its label, `editor`, `calculator` or `processes`, is typed in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")). All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
 
 | App | Service | Required capabilities | What it keeps |
 |---|---|---|---|

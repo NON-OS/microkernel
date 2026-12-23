@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 //! Usage of the commands that install and run apps, and leave the terminal.
 
 pub(crate) const APPS: &[(&[u8], &[u8], &[u8])] = &[
@@ -36,7 +37,7 @@ pub(crate) const APPS: &[(&[u8], &[u8], &[u8])] = &[
     (
         b"run",
         b"run <app>",
-        b"bring the window of an app forward: files editor settings calc about procs term",
+        b"bring the window of an app forward: files editor settings calc proofs procs term",
     ),
     (b"open", b"open <app>", b"the same as run"),
     (

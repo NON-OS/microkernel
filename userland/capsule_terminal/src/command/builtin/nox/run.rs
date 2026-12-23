@@ -27,7 +27,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     if args.is_empty() {
         state
             .scrollback
-            .push_line(b"usage: run <app>  (files editor settings calc about procs term)");
+            .push_line(b"usage: run <app>  (files editor settings calc proofs procs term)");
         return false;
     }
     if let Some(opened) = super::unknown::launch_named(state, args[0], &args[1..]) {
@@ -60,7 +60,7 @@ fn resolve_service(name: &[u8]) -> &[u8] {
         b"editor" | b"text_editor" => b"app.text_editor",
         b"settings" => b"app.settings",
         b"calc" | b"calculator" => b"app.calculator",
-        b"about" => b"app.about",
+        b"proofs" | b"about" => b"app.about",
         b"procs" | b"processes" | b"process_manager" => b"app.process_manager",
         b"term" => b"app.terminal",
         _ => name,

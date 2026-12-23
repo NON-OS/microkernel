@@ -27,9 +27,11 @@ const AREA: &[u8] = b"TERM-OPEN";
 
 /// The label `verb` names among `rooms` as (kind, label), compared without
 /// case, spaces, `-` or `_`. A tool (kind 2) is never picked: the desktop
-/// would hand it back here to run.
+/// would hand it back here to run. `about` still names the app it named
+/// before its tile was called Proofs.
 pub fn named<'a>(verb: &[u8], rooms: impl Iterator<Item = (u8, &'a [u8])>) -> Option<&'a [u8]> {
     let mut rooms = rooms;
+    let verb = if fold(verb).eq(*b"about") { b"proofs" } else { verb };
     rooms.find(|(kind, label)| *kind != 2 && fold(label).eq(fold(verb))).map(|(_, label)| label)
 }
 

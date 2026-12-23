@@ -40,7 +40,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 ## A first hour
 
-1. In the Terminal that opens at login, type the name of an app, such as `calculator`, to open it ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). See [Opening apps](desktop.md#opening-apps).
+1. In the Terminal that opens at login, type the name of an app, such as `calculator`, to open it ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")). See [Opening apps](desktop.md#opening-apps).
 2. Open Settings and look at Privacy. `Keep data across reboots` tells you whether this machine keeps anything at all past this boot.
 3. Join a network on the Wi-Fi panel of Settings, then check the `Default network` row on the Network panel.
 4. Open Terminal and type `help`. Then try `help keys` and `help shell`.

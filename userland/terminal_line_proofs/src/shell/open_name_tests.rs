@@ -47,3 +47,11 @@ fn shell_words_stay_on_one_line() {
     let line = outcome(b"City", false, b"two\nlines");
     assert_eq!(line.bytes(), b"[TERM-OPEN] City not opened: two lines\n");
 }
+
+#[test]
+fn the_proofs_open_by_their_name_and_by_the_name_they_had() {
+    let rooms: [(u8, &[u8]); 2] = [(0, b"Proofs"), (2, b"About")];
+    for typed in [&b"proofs"[..], b"Proofs", b"about", b"ABOUT"] {
+        assert_eq!(named(typed, rooms.iter().copied()), Some(&b"Proofs"[..]));
+    }
+}

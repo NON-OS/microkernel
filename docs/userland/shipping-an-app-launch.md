@@ -62,7 +62,7 @@ make dev-boot
 
 Not tested in this release.
 
-With the row from step 6 in place, type its label in a Terminal in the running image; the name is matched in any case, without spaces, `-` or `_` ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). In the Terminal, `log APP-HELLO` prints the kernel console lines that name the word, for a machine with no serial port ([`userland/capsule_terminal/src/command/builtin/log.rs:18-21`](../../userland/capsule_terminal/src/command/builtin/log.rs#L18-L21 "mk_log_tail"), `mk_log_tail`).
+With the row from step 6 in place, type its label in a Terminal in the running image; the name is matched in any case, without spaces, `-` or `_` ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")). In the Terminal, `log APP-HELLO` prints the kernel console lines that name the word, for a machine with no serial port ([`userland/capsule_terminal/src/command/builtin/log.rs:18-21`](../../userland/capsule_terminal/src/command/builtin/log.rs#L18-L21 "mk_log_tail"), `mk_log_tail`).
 
 To check the spawn without a window, run the same image headless and wait for the boot line:
 
