@@ -1,0 +1,18 @@
+# nonos_libc for the installer drawn on the host: the real one, with a clock
+# that stands still.
+
+[package]
+name = "install_screen_proofs_libc"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "nonos_libc"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+real_libc = { package = "nonos_userland_libc", path = "../../libc", default-features = false }

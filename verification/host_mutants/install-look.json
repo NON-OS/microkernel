@@ -1,0 +1,793 @@
+[
+  {
+    "name": "install-loss-not-on-amber",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "    if fate.lost {\n        let tall",
+    "new": "    if fate.lost && d.block == 1 {\n        let tall",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-erase-said-harmless",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_fate.rs",
+    "old": "(\"Everything on it will be erased for good.\", true)",
+    "new": "(\"Everything on it will be erased for good.\", false)",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-removal-said-harmless",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_fate.rs",
+    "old": "(\"Nothing will open its data volume again.\", true)",
+    "new": "(\"Nothing will open its data volume again.\", false)",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-update-said-to-erase",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_fate.rs",
+    "old": "(\"Your data volume and its key are kept.\", false)",
+    "new": "(\"Your data volume and its key are kept.\", true)",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-contents-not-said",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_fate.rs",
+    "old": "(Contents::Unknown, _) => String::from(\"It holds data this installer cannot identify.\"),",
+    "new": "(Contents::Unknown, _) => String::from(\"It holds another system.\"),",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-disk-without-name",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "format!(\"{}, {}\", name(d), bytes(d.bytes()))",
+    "new": "format!(\"{} disk, {}\", d.label(), bytes(d.bytes()))",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-disk-without-size",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "format!(\"{}, {}\", name(d), bytes(d.bytes()))",
+    "new": "name(d)",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-disk-without-serial",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "Some(serial) => s.push_str(&format!(\", serial {serial}\")),",
+    "new": "Some(_) => {}",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-list-hides-contents",
+    "file": "userland/capsule_install/src/install/ui/screens/disk_rows.rs",
+    "old": "format!(\"{}. Now: {}.\", place(d), renamed(d.contents.text()))",
+    "new": "format!(\"{}.\", place(d))",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-enter-for-any-word",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_word.rs",
+    "old": "word.is_some_and(|w| state.typed == w.as_bytes())",
+    "new": "word.is_some_and(|w| state.typed.len() == w.len())",
+    "crate": "userland/install_screen_proofs",
+    "test": "word::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-enter-for-a-prefix",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_word.rs",
+    "old": "state.typed == w.as_bytes()",
+    "new": "state.typed.starts_with(w.as_bytes())",
+    "crate": "userland/install_screen_proofs",
+    "test": "word::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-enter-not-amber",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_word.rs",
+    "old": "(format!(\"Enter will {does}.\"), REFUSED)",
+    "new": "(format!(\"Enter will {does}.\"), FG)",
+    "crate": "userland/install_screen_proofs",
+    "test": "word::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-list-in-amber",
+    "file": "userland/capsule_install/src/install/ui/screens/disks.rs",
+    "old": "notes.push((NOTE, HINT));",
+    "new": "notes.push((NOTE, nonos_brand::screen::theme::REFUSED));",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-failed-proof-in-cyan",
+    "file": "userland/capsule_install/src/install/ui/screens/proofs.rs",
+    "old": "Mark::Failed | Mark::NotVerified => REFUSED,",
+    "new": "Mark::Failed | Mark::NotVerified => ACCENT,",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-stopped-disk-not-named",
+    "file": "userland/capsule_install/src/install/ui/screens/failed.rs",
+    "old": "{chosen}{disk}. {left}{written}",
+    "new": "{chosen}{left}{written}",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-notes-over-the-keys",
+    "file": "userland/capsule_install/src/install/ui/screens/disks.rs",
+    "old": ".saturating_sub(tall + l.gap)",
+    "new": ".saturating_sub(l.gap)",
+    "crate": "userland/install_screen_proofs",
+    "test": "bounds::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-plan-too-tall",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_plan.rs",
+    "old": ".filter(|r| r.label != SAID_ABOVE)",
+    "new": ".filter(|r| r.label != SAID_ABOVE).flat_map(|r| [r, r])",
+    "crate": "userland/install_screen_proofs",
+    "test": "bounds::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-art-not-shown",
+    "file": "userland/capsule_install/src/install/ui/frame.rs",
+    "old": "ground(cv.buf, art, false);",
+    "new": "ground(cv.buf, art.filter(|a| a.is_empty()), false);",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::a_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-rail-one-behind",
+    "file": "userland/capsule_install/src/install/ui/steps.rs",
+    "old": "usize::from(state.screen.step()) - 1",
+    "new": "usize::from(state.screen.step()).saturating_sub(2)",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "brand-rows-copied-past-the-width",
+    "file": "userland/capsule_install/brand/src/screen/row_bands.rs",
+    "old": "let w = w.min(s.len()).min(d.len());",
+    "new": "let w = w.max(s.len()).min(d.len());",
+    "crate": "userland/setup_layout_proofs",
+    "test": "copy_changed_tests::",
+    "args": [
+      "--release",
+      "--lib"
+    ]
+  },
+  {
+    "name": "brand-changed-row-not-named",
+    "file": "userland/capsule_install/brand/src/screen/row_bands.rs",
+    "old": "            bands.add(y);\n        }\n    }\n    bands",
+    "new": "            bands.add(y / 2 * 2);\n        }\n    }\n    bands",
+    "crate": "userland/setup_layout_proofs",
+    "test": "copy_changed_tests::",
+    "args": [
+      "--release",
+      "--lib"
+    ]
+  },
+  {
+    "name": "install-backdrop-other-picture",
+    "file": "userland/capsule_install/brand/src/pictures.rs",
+    "old": "b\"nonos-processor-night\"",
+    "new": "b\"nonos-chip\"",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::a_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-figures-in-text-face",
+    "file": "userland/capsule_install/brand/src/screen/facts.rs",
+    "old": "is_ascii_digit()) && how",
+    "new": "is_ascii_digit()) && false && how",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-facts-close-up",
+    "file": "userland/capsule_install/brand/src/screen/facts.rs",
+    "old": "const AIR: u32 = 9;",
+    "new": "const AIR: u32 = 0;",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-blank-said-harmless",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_fate.rs",
+    "old": "(\"Everything on it will be erased for good.\", true)",
+    "new": "(\"Everything on it will be erased for good.\", d.contents != Contents::Blank)",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-old-outcome-kept",
+    "file": "userland/capsule_install/src/install/job/start.rs",
+    "old": "(state.outcome, state.notice) = (None, None);",
+    "new": "state.notice = None;",
+    "crate": "userland/install_screen_proofs",
+    "test": "again::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-old-notice-kept",
+    "file": "userland/capsule_install/src/install/job/start.rs",
+    "old": "(state.outcome, state.notice) = (None, None);",
+    "new": "state.outcome = None;",
+    "crate": "userland/install_screen_proofs",
+    "test": "again::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-owed-commit-blocks",
+    "file": "userland/capsule_install/src/install/full/wait.rs",
+    "old": "Due { commit: true, .. } => RETRY_MS,",
+    "new": "Due { commit: true, .. } => BLOCK,",
+    "crate": "userland/install_screen_proofs",
+    "test": "waits::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-twins-alike",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "None => s.push_str(&format!(\", {}, no serial\", d.port())),",
+    "new": "None => s.push_str(\", no serial\"),",
+    "crate": "userland/install_screen_proofs",
+    "test": "twins::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-first-twin-unnamed",
+    "file": "userland/nonos_blk_client/src/disks/confirm.rs",
+    "old": "0 => bus_word(&alloc::format!(\"{}0\", self.bus()), 0, self.unit),",
+    "new": "0 => bus_word(self.bus(), 0, self.unit),",
+    "crate": "userland/install_screen_proofs",
+    "test": "twins::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-controller-called-disk",
+    "file": "userland/capsule_install/src/install/ui/disk.rs",
+    "old": "if d.missing() { \"controller\" }",
+    "new": "if d.missing() { \"disk\" }",
+    "crate": "userland/install_screen_proofs",
+    "test": "twins::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-old-refusal-kept",
+    "file": "userland/capsule_install/src/install/job/start.rs",
+    "old": "    forget_refusal();\n",
+    "new": "",
+    "crate": "userland/install_screen_proofs",
+    "test": "a_new_job_forgets",
+    "args": [
+      "--release",
+      "--test",
+      "refusal"
+    ]
+  },
+  {
+    "name": "install-reason-without-stroke",
+    "file": "userland/capsule_install/src/install/ui/screens/reason.rs",
+    "old": ".replace(\"NONOS \", \"NØNOS \")",
+    "new": ".replace(\"NONOS \", \"NONOS \")",
+    "crate": "userland/install_screen_proofs",
+    "test": "named::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-toolchains-not-planned",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_plan.rs",
+    "old": "if let Some(why) = p.planned.without {",
+    "new": "if let (Some(why), false) = (p.planned.without, true) {",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-toolchains-not-in-receipt",
+    "file": "userland/capsule_install/src/install/ui/screens/done.rs",
+    "old": "o.toolchains.as_deref()",
+    "new": "None::<&str>",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-copy-not-said",
+    "file": "userland/capsule_install/src/install/ui/screens/writing.rs",
+    "old": "(false, false) if job.copying",
+    "new": "(false, false) if false",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-untouched-disk-in-amber",
+    "file": "userland/capsule_install/src/install/ui/screens/failed.rs",
+    "old": "outcome.is_some_and(|o| o.sent)",
+    "new": "outcome.is_some()",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-swapped-disk-said-stopped",
+    "file": "userland/capsule_install/src/install/ui/screens/failed_advice.rs",
+    "old": "(Stop::Swapped, true, _, _) => Advice::Swapped",
+    "new": "(Stop::Swapped, true, _, _) => Advice::Kept",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-word-into-the-keys",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm.rs",
+    "old": ".min(last.max(y - l.pad / 2))",
+    "new": "",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-prepare-answer-hidden",
+    "file": "userland/capsule_install/src/install/ui/screens/welcome.rs",
+    "old": "        if state.installed {\n            prepare_row(state, cv, y);\n        }\n",
+    "new": "",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-unwritten-removal-said-sent",
+    "file": "userland/capsule_install/src/install/job/removal.rs",
+    "old": "RemoveError::Unread | RemoveError::NotNonos => false",
+    "new": "RemoveError::Unread | RemoveError::NotNonos => true",
+    "crate": "userland/install_screen_proofs",
+    "test": "amber::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-job-not-started-in-amber",
+    "file": "userland/capsule_install/src/install/ui/screens/failed.rs",
+    "old": "outcome.is_some_and(|o| o.sent)",
+    "new": "outcome.is_none_or(|o| o.sent)",
+    "crate": "userland/install_screen_proofs",
+    "test": "again::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-unwritten-removal-in-part",
+    "file": "userland/capsule_install/src/install/ui/screens/failed.rs",
+    "old": "if o.sent { REMOVAL_STOPPED } else { UNTOUCHED }",
+    "new": "REMOVAL_STOPPED",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-gone-disk-said-in-place",
+    "file": "userland/capsule_install/src/install/ui/screens/failed.rs",
+    "old": "if advice.gone() {",
+    "new": "if false {",
+    "crate": "userland/install_screen_proofs",
+    "test": "shots::every_screen",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-removal-asked-after-escape",
+    "file": "userland/capsule_install/src/install/event/confirm.rs",
+    "old": "            state.choice = Choice::Erase;\n",
+    "new": "",
+    "crate": "userland/install_screen_proofs",
+    "test": "removal::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-removal-asked-of-a-new-list",
+    "file": "userland/capsule_install/src/install/survey.rs",
+    "old": "(None, None, Choice::Erase)",
+    "new": "(None, None, state.choice)",
+    "crate": "userland/install_screen_proofs",
+    "test": "removal::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-serial-in-list-renamed",
+    "file": "userland/capsule_install/src/install/ui/screens/disk_rows.rs",
+    "old": "format!(\"{}. Now: {}.\", place(d), renamed(d.contents.text()))",
+    "new": "renamed(&format!(\"{}. Now: {}.\", place(d), d.contents.text()))",
+    "crate": "userland/install_screen_proofs",
+    "test": "own_name::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-disk-in-text-renamed",
+    "file": "userland/capsule_install/src/install/ui/screens/section.rs",
+    "old": "l.col_w, text,",
+    "new": "l.col_w, &text.replace(\"NONOS \", \"NØNOS \"),",
+    "crate": "userland/install_screen_proofs",
+    "test": "own_name::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-stop-said-unfinished",
+    "file": "userland/capsule_install/src/install/ui/subtitle.rs",
+    "old": "\"The install stopped.\"",
+    "new": "\"The disk was not finished.\"",
+    "crate": "userland/install_screen_proofs",
+    "test": "removal::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-kept-said-untouched",
+    "file": "userland/capsule_install/src/install/ui/screens/failed_advice.rs",
+    "old": "=> (KEPT, RETRY_OTHER)",
+    "new": "=> (UNTOUCHED, RETRY_OTHER)",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-readback-said-untouched",
+    "file": "userland/capsule_install/src/install/ui/screens/failed_advice.rs",
+    "old": "=> (READBACK, RETRY_READBACK)",
+    "new": "=> (UNTOUCHED, RETRY_READBACK)",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-update-readback-said-untouched",
+    "file": "userland/capsule_install/src/install/ui/screens/failed_advice.rs",
+    "old": "=> (UPDATE_READBACK, RETRY_UPDATE_READBACK)",
+    "new": "=> (UNTOUCHED, RETRY_UPDATE_READBACK)",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-stopped-update-said-install",
+    "file": "userland/capsule_install/src/install/event/cancel.rs",
+    "old": "if state.updating() {",
+    "new": "if false {",
+    "crate": "userland/install_screen_proofs",
+    "test": "esc::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-escape-always-offered",
+    "file": "userland/capsule_install/src/install/ui/keys.rs",
+    "old": "stoppable(state).then_some((\"Esc\", left))",
+    "new": "Some((\"Esc\", left))",
+    "crate": "userland/install_screen_proofs",
+    "test": "esc::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-escape-always-taken",
+    "file": "userland/capsule_install/src/install/event/router.rs",
+    "old": "e.code == KEY_ESC && stoppable(state)",
+    "new": "e.code == KEY_ESC || stoppable(state)",
+    "crate": "userland/install_screen_proofs",
+    "test": "esc::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-writing-without-warning",
+    "file": "userland/capsule_install/src/install/ui/keys.rs",
+    "old": "            warning = \"Do not power off\";\n",
+    "new": "",
+    "crate": "userland/install_screen_proofs",
+    "test": "esc::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-tools-stop-said-system-stop",
+    "file": "userland/capsule_install/src/install/ui/screens/failed_advice.rs",
+    "old": "=> Advice::UpdateTools",
+    "new": "=> Advice::UpdateStopped",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-tools-flush-said-before-system",
+    "file": "userland/capsule_install/src/install/job/finish.rs",
+    "old": "            | Attempt::Flush,\n        ) => false",
+    "new": "            | Attempt::Flush,\n        ) => true",
+    "crate": "userland/install_screen_proofs",
+    "test": "advice::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-escape-forgets-old-system",
+    "file": "userland/capsule_install/src/install/event/cancel.rs",
+    "old": "state.updating() && before_system(last)",
+    "new": "false && before_system(last)",
+    "crate": "userland/install_screen_proofs",
+    "test": "esc::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-update-copy-not-said",
+    "file": "userland/capsule_install/src/install/ui/screens/writing.rs",
+    "old": "(false, true) if job.copying =>",
+    "new": "(false, true) if false && job.copying =>",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  },
+  {
+    "name": "install-cleared-list-not-said",
+    "file": "userland/capsule_install/src/install/ui/screens/confirm_plan.rs",
+    "old": "Some(row) => row.value = value",
+    "new": "Some(_) => ()",
+    "crate": "userland/install_screen_proofs",
+    "test": "toolchains::",
+    "args": [
+      "--release",
+      "--test",
+      "screens"
+    ]
+  }
+]

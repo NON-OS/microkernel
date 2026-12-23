@@ -1,0 +1,39 @@
+# The installer drawn on the host through its own render code, for the
+# goldens and the reading tests of every screen (src/lib.rs).
+
+[package]
+name = "install_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+nonos_libc = { package = "install_screen_proofs_libc", path = "libc_shim" }
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+nonos_disk = { path = "../nonos_disk" }
+nonos_disk_map = { path = "../nonos_disk_map" }
+nonos_blk_client = { path = "../nonos_blk_client" }
+nonos_policy_proto = { path = "../policy_proto" }
+nonos_wallpapers = { path = "../nonos_wallpapers" }
+nonos_brand = { package = "setup_screen_proofs_brand", path = "../setup_screen_proofs/brand_shim" }
+
+[dev-dependencies]
+nonos_inflate = { path = "../inflate" }
+nonos_toolchain_bundle = { path = "../nonos_toolchain_bundle" }
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"
+
+# The capsule sources stand as they are; `new` is how they are made.
+[lints.clippy]
+new_without_default = "allow"
+
+[workspace]
