@@ -55,6 +55,8 @@ mod ico_svg_edge_tests;
 #[cfg(test)]
 mod plan_side_tests;
 #[cfg(test)]
+mod stroke_join_tests;
+#[cfg(test)]
 mod svg_points_tests;
 #[cfg(test)]
 mod svg_tests;
