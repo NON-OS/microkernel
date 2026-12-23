@@ -9,8 +9,9 @@ security review, the first three rejecting, the fourth and a fifth that
 confirmed it accepting with conditions; each condition is met on
 these pages and listed on the
 [review](0006-clang-lld-image-bound-links-review.md) page. A change to a
-trust path: the vfs gate, the link walk and the link store. Nothing here
-is built.
+trust path: the vfs gate, the link walk and the link store. L0 is built
+([units](0006-clang-lld-image-bound-links-units.md#l0-built)); nothing
+else here is.
 
 | Page | What it holds |
 |---|---|
