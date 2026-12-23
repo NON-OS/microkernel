@@ -1,0 +1,119 @@
+[
+ {
+  "name": "wifi-rates-ext-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "for id in [EID_SUPPORTED_RATES, EID_EXT_SUPPORTED_RATES] {",
+  "new": "for id in [EID_SUPPORTED_RATES] {",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-supported-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "for id in [EID_SUPPORTED_RATES, EID_EXT_SUPPORTED_RATES] {",
+  "new": "for id in [EID_EXT_SUPPORTED_RATES] {",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-ht-any-bit",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "SELECTOR_HT_PHY if v & 0x80 != 0 => r.requires_ht = true,",
+  "new": "SELECTOR_HT_PHY => r.requires_ht = true,",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-ht-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "SELECTOR_HT_PHY if v & 0x80 != 0 => r.requires_ht = true,",
+  "new": "SELECTOR_HT_PHY if v & 0x80 != 0 => {}",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-h2e-any-bit",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "SELECTOR_SAE_H2E_ONLY if v & 0x80 != 0 => r.requires_h2e = true,",
+  "new": "SELECTOR_SAE_H2E_ONLY => r.requires_h2e = true,",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-h2e-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "SELECTOR_SAE_H2E_ONLY if v & 0x80 != 0 => r.requires_h2e = true,",
+  "new": "SELECTOR_SAE_H2E_ONLY if v & 0x80 != 0 => {}",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-rate-floor-one",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "rate @ 2..=RATE_MAX if",
+  "new": "rate @ 1..=RATE_MAX if",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-rate-ceiling-open",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "rate @ 2..=RATE_MAX if",
+  "new": "rate @ 2..=0x7F if",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-rates-unbounded",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "if rate != 0 && r.len < r.rates.len() =>",
+  "new": "if rate != 0 && r.len <= r.rates.len() =>",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-basic-bit-dropped",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "r.rates[r.len] = v;",
+  "new": "r.rates[r.len] = v & 0x7F;",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-default-never",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "    if r.len == 0 {\n",
+  "new": "    if false {\n",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-default-always",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "    if r.len == 0 {\n",
+  "new": "    if true {\n",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rates-elem-header-in",
+  "file": "userland/nonos_wifi_core/src/dot11/ies/ap_rates.rs",
+  "old": "for &v in &elem[2..] {",
+  "new": "for &v in &elem[1..] {",
+  "test": "ap_rates",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
