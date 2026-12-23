@@ -110,3 +110,6 @@ fn autoclose_undo_removes_the_whole_pair() {
     assert!(s.undo());
     assert_eq!(text(&s), "");
 }
+
+#[path = "lex_table_tests.rs"]
+mod lex_table;
