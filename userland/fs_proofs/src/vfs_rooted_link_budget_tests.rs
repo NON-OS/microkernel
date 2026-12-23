@@ -70,14 +70,27 @@ fn the_rooted_pool_is_apart_from_the_unrooted_one() {
 }
 
 #[test]
+fn the_unrooted_pool_is_apart_from_the_rooted_one() {
+    let mut s = store();
+    for i in 0..1024 {
+        s.make_link(&format!("/tmp/u{i}"), "x", 100 + i / 128, &Unrooted).expect("room");
+    }
+    assert_eq!(s.make_link("/tmp/u", "x", 99, &Unrooted), Err(Full), "1024 unrooted");
+    assert_eq!(s.make_link(&format!("{R}/l"), "x", 1, &at(R)), Ok(()), "the rooted pool");
+}
+
+#[test]
 fn a_root_outside_the_trees_and_the_outside_roots_have_bounds() {
     let mut s = store();
-    for d in ["/tmp/o", "/tmp/o/1", "/tmp/o/2", "/tmp/o/3", "/tmp/o/4", "/tmp/o/5"] {
+    for d in ["/tmp/o", "/tmp/o/1", "/tmp/o/1/2", "/tmp/o/3", "/tmp/o/4", "/tmp/o/5"] {
         s.mkdir(d, 0).expect(d);
     }
-    fill(&mut s, "/tmp/o/1", 1, 0, STAMP_LINKS);
-    fill(&mut s, "/tmp/o/2", 2, 0, STAMP_LINKS);
-    assert_eq!(s.make_link("/tmp/o/1/more", "x", 1, &at("/tmp/o/1")), Err(Full), "nested");
+    // Nested in the first, filled between its halves: each counts its own.
+    let half = STAMP_LINKS / 2;
+    fill(&mut s, "/tmp/o/1", 1, 0, half);
+    fill(&mut s, "/tmp/o/1/2", 2, 0, STAMP_LINKS);
+    fill(&mut s, "/tmp/o/1", 1, half, half);
+    assert_eq!(s.make_link("/tmp/o/1/more", "x", 1, &at("/tmp/o/1")), Err(Full), "the 33rd");
     fill(&mut s, "/tmp/o/3", 3, 0, STAMP_LINKS);
     fill(&mut s, "/tmp/o/4", 4, 0, STAMP_LINKS);
     assert_eq!(STAMP_LINKS * 4, OUTSIDE_LINKS);
