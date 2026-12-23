@@ -19,6 +19,7 @@
 
 mod dispatch;
 mod exception;
+mod external;
 mod fatal;
 mod interrupt;
 mod syscall;
