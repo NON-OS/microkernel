@@ -38,3 +38,23 @@ pub(crate) const NO_EVENTS: &[u8] = b"The firmware's event interrupt (SCI) could
 pub(crate) const NO_EC: &[u8] = b"No embedded controller: the firmware lists none";
 pub(crate) const EC_FOUND: &[u8] = b"Embedded controller found: the ACPI service answers its \
     queries; battery, lid and hotkey events often come through it";
+
+/// Said around a count: the head, the count, then the tail.
+pub(crate) const LOADED: (&[u8], &[u8]) =
+    (b"The firmware's device code (AML) is loaded: ", b" objects");
+pub(crate) const LISTED: (&[u8], &[u8], &[u8]) =
+    (b"", b" devices found in the firmware's device list; ", b" entries could not be read");
+pub(crate) const OSC_OK: &[u8] =
+    b"The firmware handed NONOS control of its platform features (_OSC)";
+pub(crate) const OSC_REFUSED: &[u8] =
+    b"The firmware kept control of its platform features (_OSC refused)";
+pub(crate) const BRIDGE_OK: &[u8] =
+    b"PCI host bridge: the firmware agreed with NONOS on its PCI features (_OSC)";
+pub(crate) const BRIDGE_REFUSED: &[u8] =
+    b"PCI host bridge: the firmware kept control of its PCI features (_OSC refused)";
+pub(crate) const HOTKEYS: [&[u8]; 4] = [
+    b"Laptop hotkeys: ",
+    b" firmware event sources (WMI), ",
+    b" Intel hotkey devices and ",
+    b" Intel button devices found",
+];

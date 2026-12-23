@@ -70,5 +70,8 @@ pub fn find(devices: &[DeviceInfo], aml: &mut Aml, host: &mut CapsuleHost) -> Ho
     let l = Line::new(b"hotkeys wmi=").dec(h.wmi.len() as u64);
     let l = l.str(b" intel_hid=").dec(h.intel_hid.len() as u64);
     l.str(b" intel_buttons=").dec(h.intel_buttons.len() as u64).end();
+    let w = crate::boot::plain_words::HOTKEYS;
+    let l = Line::new(w[0]).dec(h.wmi.len() as u64).str(w[1]).dec(h.intel_hid.len() as u64);
+    l.str(w[2]).dec(h.intel_buttons.len() as u64).str(w[3]).end();
     h
 }

@@ -43,6 +43,9 @@ pub fn negotiate_all(aml: &mut Aml, host: &mut CapsuleHost) -> Vec<OscGrant> {
     if let Some(osc) = aml.ns.child(ROOT, *b"_SB_").and_then(|sb| aml.ns.child(sb, *b"_OSC")) {
         let r = negotiate(aml, &mut evaluator(host), osc, (&PLATFORM_UUID, 1), &[0, 0]);
         Line::new(b"\\_SB._OSC ").str(if r.is_ok() { b"ok" } else { b"refused" }).end();
+        let plain =
+            if r.is_ok() { super::plain_words::OSC_OK } else { super::plain_words::OSC_REFUSED };
+        Line::new(plain).end();
     }
     let devices: Vec<Id> = (0..aml.ns.len() as Id)
         .filter(|&i| aml.ns.get(i).is_some_and(|e| e.kind == Kind::Device))

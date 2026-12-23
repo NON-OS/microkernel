@@ -52,6 +52,7 @@ pub fn host_bridge(aml: &mut Aml, host: &mut CapsuleHost, dev: Id, osc: Id) -> O
     let line = Line::new(b"host bridge _OSC ");
     let Ok((offered, granted)) = r else {
         line.str(b"refused").end();
+        Line::new(super::plain_words::BRIDGE_REFUSED).end();
         return None;
     };
     let line = line.str(b"support ").hex(granted[1].into()).str(b" offered ");
@@ -67,7 +68,10 @@ pub fn host_bridge(aml: &mut Aml, host: &mut CapsuleHost, dev: Id, osc: Id) -> O
         return None;
     };
     match osc_grant(segment, buses, offered[2], granted[2]) {
-        Ok(()) => line.end(),
+        Ok(()) => {
+            line.end();
+            Line::new(super::plain_words::BRIDGE_OK).end();
+        }
         Err(e) => line.str(b", refused ").dec(e.unsigned_abs()).end(),
     }
     let (first, last) = buses;

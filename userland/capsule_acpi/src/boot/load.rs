@@ -41,5 +41,7 @@ pub fn load(t: &Tables, host: &mut CapsuleHost) -> Aml {
         }
     }
     Line::new(b"namespace: ").dec(aml.ns.len() as u64).str(b" objects").end();
+    let (head, tail) = super::plain_words::LOADED;
+    Line::new(head).dec(aml.ns.len() as u64).str(tail).end();
     aml
 }
