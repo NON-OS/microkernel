@@ -20,6 +20,8 @@
 mod accounts_branch_tests;
 #[path = "accounts_file_tests.rs"]
 mod accounts_file_tests;
+#[path = "accounts_key_status_tests.rs"]
+mod accounts_key_status_tests;
 #[path = "address_paste_tests.rs"]
 mod address_paste_tests;
 #[path = "address_text_tests.rs"]

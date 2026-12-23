@@ -47,6 +47,7 @@ pub fn reset_root(state: &mut State) {
     state.acct.open = 0;
     state.acct.owed = None;
     state.acct.shown = 0;
+    super::open::forget_signed();
 }
 
 pub fn root_id(state: &State) -> u32 {

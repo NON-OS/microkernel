@@ -64,6 +64,7 @@ fn signed(state: &State, pending: u64) -> Result<(Vec<u8>, Quote, [u8; 32]), &'s
         (&t.data[..], t.nonce, t.gas, t.max_priority, t.max_fee);
     let tx = TxRequest { to: t.to, value: t.value, data, nonce, gas, max_priority, max_fee };
     let v = &state.vault;
+    crate::wallet::accounts::signing(state);
     let raw = sign_tx(v.keyring_port, v.owner_pid, v.wallet_id, send.chain_id, &tx);
     let raw = raw.map_err(|_| NOT_SIGNED)?;
     let mut hash = [0u8; 32];

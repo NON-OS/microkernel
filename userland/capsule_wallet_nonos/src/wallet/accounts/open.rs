@@ -16,7 +16,12 @@
 
 //! Opening an account and keeping the list across reboots.
 
+use core::sync::atomic::{AtomicU8, Ordering};
+
 use crate::wallet::state::State;
+
+/* Accounts that asked the keyring for a signature since the list was read. */
+static SIGNED: AtomicU8 = AtomicU8::new(0);
 
 /* Open the account at `at` in the list: every screen reads it from now on.
  * False when the store would not keep it as the open one for the next boot. */
@@ -49,6 +54,23 @@ pub fn listed(state: &State) -> crate::wallet::accounts::file::List {
         count,
         open: state.acct.open.min(count - 1),
         branched,
-        shown: state.acct.shown,
+        shown: (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & !(0xFFu16 << count) as u8,
     }
+}
+
+/* The open account asks the keyring for a signature: its public key will be
+ * public, so it is marked and the list kept at once. */
+pub fn signing(state: &State) {
+    SIGNED.fetch_or(1 << state.acct.open.min(7), Ordering::Relaxed);
+    let _ = save(state);
+}
+
+/* A new phrase or key: no account of the old one is marked. */
+pub(super) fn forget_signed() {
+    SIGNED.store(0, Ordering::Relaxed);
+}
+
+/* Whether account `index` has signed anything, kept or this session. */
+pub fn signed(state: &State, index: u8) -> bool {
+    (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & (1 << index.min(7)) != 0
 }

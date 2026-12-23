@@ -33,7 +33,7 @@ fn a_restored_account_takes_the_path_its_file_kept() {
     assert!(RESTORE.contains("match derive(state, at, owed.branched & (1 << at) != 0) {"));
     assert!(RESTORE.contains("state.acct.shown |= owed.shown;"));
     assert!(OPEN.contains(".filter(|a| a.branched).fold(0u8, |m, a| m | 1 << a.index)"));
-    assert!(OPEN.contains("shown: state.acct.shown,"));
+    assert!(OPEN.contains("shown: (state.acct.shown | SIGNED.load(Ordering::Relaxed))"));
 }
 
 #[test]

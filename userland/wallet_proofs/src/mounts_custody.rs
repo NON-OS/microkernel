@@ -24,6 +24,8 @@ pub mod vault_gate;
 // Keep the doc string referenced so the path note is not dead.
 #[path = "../../capsule_wallet_nonos/src/wallet/accounts/file.rs"]
 pub mod accounts_file;
+#[path = "../../capsule_wallet_nonos/src/wallet/accounts/key_status.rs"]
+pub mod accounts_key_status;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/address_text.rs"]
 pub mod address_text;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/locking/idle_lock.rs"]
