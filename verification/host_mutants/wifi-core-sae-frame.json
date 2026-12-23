@@ -1,0 +1,119 @@
+[
+ {
+  "name": "wifi-sae-accepted-reopened",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "        if self.state == SaeState::Accepted {\n            return SaeStep::Ignore;\n        }\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-confirm-as-commit",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "            SEQ_CONFIRM => self.on_confirm(status, body),\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-unknown-seq-commit",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "            _ => SaeStep::Ignore,\n",
+  "new": "            _ => self.on_commit(status, body),\n",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-any-state",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "STATUS_ANTI_CLOGGING_TOKEN_REQ if self.state == SaeState::Committed =>",
+  "new": "STATUS_ANTI_CLOGGING_TOKEN_REQ =>",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-tokens-unbounded",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                if self.tokens >= TOKENS_MAX {\n                    return self.discard(SaeFailure::Looping);\n                }\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-tokens-one-more",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "if self.tokens >= TOKENS_MAX {",
+  "new": "if self.tokens > TOKENS_MAX {",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-tokens-not-counted",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                self.tokens += 1;\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-bad-token-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                let Some(token) = parse_token_request(body, self.h2e) else {\n                    return self.discard(SaeFailure::BadCommit);\n                };",
+  "new": "                let Some(token) = parse_token_request(body, self.h2e) else {\n                    return SaeStep::Ignore;\n                };",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-length-kept",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                self.token_len = token.len();\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-group-unsupported-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "STATUS_GROUP_NOT_SUPPORTED => self.discard(SaeFailure::GroupNotSupported),",
+  "new": "STATUS_GROUP_NOT_SUPPORTED => SaeStep::Ignore,",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-confirmed-recommit-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                if self.state == SaeState::Confirmed {\n                    return self.commit_again(body);\n                }\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-h2e-mismatch-taken",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "                if (status == STATUS_SAE_HASH_TO_ELEMENT) != self.h2e {\n                    return self.discard(SaeFailure::BadCommit);\n                }\n",
+  "new": "",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-rejection-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/station/frame.rs",
+  "old": "            other => self.discard(SaeFailure::Rejected(other)),",
+  "new": "            _ => SaeStep::Ignore,",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
