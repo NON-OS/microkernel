@@ -220,9 +220,11 @@ fn the_screen_says_beforehand_what_a_save_comes_to() {
     let all = [Keeping::Sealed, Keeping::Unsealed, Keeping::ThisStart];
     let said = |f: fn(Keeping) -> &'static [u8]| all.map(|k| String::from_utf8_lossy(f(k)));
     let (note, review) = (said(Keeping::note), said(Keeping::review));
-    assert_eq!(note[0], "Saved on this machine only");
-    assert!(note[1].contains("no TPM") && review[1].contains("not sealed"));
-    assert!(note[2].starts_with("Not saved") && review[2].contains("this start only"));
+    assert_eq!(note[0], "Saves stay on this machine");
+    assert!(note[1].starts_with("No TPM") && review[1].contains("not sealed"));
+    assert!(note[2].contains("this start only") && review[2].contains("this start only"));
+    /* Nothing is saved yet: the foot says what a save would do. */
+    assert!(note.iter().all(|n| !n.contains("Saved")), "{note:?}");
 }
 
 #[test]

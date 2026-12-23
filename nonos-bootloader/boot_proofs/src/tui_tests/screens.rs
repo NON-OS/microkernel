@@ -360,7 +360,7 @@ fn setup_of(
         at: Cursor { section, row },
         ask,
         keys: &SETUP_KEYS,
-        note: b"Saved on this machine only",
+        note: b"Saves stay on this machine",
         seconds: b"",
     };
     shoot(&s, Some(art(2)), setup::cover(&s), &setup::SHADES, |c| setup::draw(c, &s, src, &v))
