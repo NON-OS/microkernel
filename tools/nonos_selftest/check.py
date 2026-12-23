@@ -44,6 +44,8 @@ def judge(boots, out, dry):
         return 0
     missing = [b.log for b in boots if not os.path.exists(b.log)]
     for m in missing:
-        # An empty log stands in, so the checker says what never ran.
+        # An empty log stands in, so the checker says what never ran; a build
+        # that failed may have made no directory for it.
+        os.makedirs(os.path.dirname(m) or ".", exist_ok=True)
         open(m, "w").close()
     return subprocess.run(cmd).returncode
