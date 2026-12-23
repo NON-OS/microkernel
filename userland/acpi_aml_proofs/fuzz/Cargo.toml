@@ -53,4 +53,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "aml_gpio"
+path = "fuzz_targets/aml_gpio.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

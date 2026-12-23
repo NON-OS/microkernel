@@ -121,6 +121,10 @@
       "target": "aml_power"
     },
     {
+      "crate": "userland/acpi_aml_proofs",
+      "target": "aml_gpio"
+    },
+    {
       "crate": "userland/partition_table_proofs",
       "target": "partition_table"
     },
