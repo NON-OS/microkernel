@@ -22,3 +22,4 @@ mod processors;
 mod profile;
 mod random;
 mod routing;
+mod x2apic_copies;
