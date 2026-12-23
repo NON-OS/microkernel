@@ -51,3 +51,6 @@ fn the_end_pills_stay_and_the_middle_ones_fill_what_is_left() {
     let kept = [40, 100, 120];
     assert!(g.pill(&kept, 2).right() <= g.frame.x + all - 2 * 108);
 }
+
+#[path = "ui_geom_edge_tests.rs"]
+mod geom_edges;
