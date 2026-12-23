@@ -55,6 +55,9 @@ nonos-capsule-zig-std = []
 nonos-capsule-zig-test = []
 nonos-dev-unconfined-dma = []
 nonos-iommu-intremap = []
+# Named so the table write window, mounted here, reads as the kernel does: off,
+# and its pure rule tested (memory/paging/table_window_tests.rs).
+nonos-ro-page-tables = []
 # Named so the scope table of the broker, mounted here, reads as the kernel does:
 # off, as every build but a lab one has it (driver_scope::lab_pins).
 nonos-lab-raw-net = []

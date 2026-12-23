@@ -21,5 +21,10 @@
 /// Set the table entry `slot` to `value`.
 #[inline]
 pub fn store(slot: &mut u64, value: u64) {
-    *slot = value;
+    #[cfg(not(feature = "nonos-ro-page-tables"))]
+    {
+        *slot = value;
+    }
+    #[cfg(feature = "nonos-ro-page-tables")]
+    super::table_window::write(slot, value);
 }
