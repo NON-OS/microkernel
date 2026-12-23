@@ -37,7 +37,7 @@ there, as the plan asks of a unit that meets one.
   who reclaims `<tree>/<boot>.<n>` once the tool ends is condition 3.
   Built since: `resume` is gone and each runner makes its working
   directory by one exclusive create and removes it at its end
-  ([`runner.c:101`](../userland/nonos_llvm/cc/runner.c#L101 "mkdir(run, 0700)"),
+  ([`runner.c:68`](../userland/nonos_llvm/cc/runner.c#L68 "mkdir(run, 0700)"),
   [`runner.rs:48`](../userland/nonos_rustc/drive/runner.rs#L48 "DirBuilder")),
   as the [run](0006-clang-lld-image-bound-plan-side-run.md) page says.
 - **The roots of the children and the tool form of the C library.** The

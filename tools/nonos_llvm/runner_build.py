@@ -69,13 +69,14 @@ def build(out, name, magic):
                     "-I", str(CC_DIR), "-I", str(ROOT / "userland/nonos_ruby/suite"),
                     "-I", str(ROOT / "userland/nonos_musl/overlay/dev"),
                     f'-DCC_TEST_PACK="{out / (name + ".pack")}"', "-o", str(exe),
-                    str(CC_DIR / "runner.c"), str(CC_DIR / "mark.c"), str(CC_DIR / "pack.c"), str(out / "steps.c")],
+                    str(CC_DIR / "runner.c"), str(CC_DIR / "tree.c"), str(CC_DIR / "mark.c"), str(CC_DIR / "pack.c"), str(out / "steps.c")],
                    check=True, capture_output=True)
     return exe
 
 
 class Harness:
-    """The runners built once a test class; run_in starts one in `parent`."""
+    """The runners built once a test class; run_in starts one in `parent`,
+    `preload` its LD_PRELOAD, and ends it after 60 seconds."""
 
     @classmethod
     def setUpClass(cls):
@@ -86,10 +87,13 @@ class Harness:
         cls.exe = build(out, "cc-test", b"NRTPACK1")
         cls.broken = build(out, "cc-test-broken", b"NRTPACK0")
 
-    def run_in(self, parent, *args, work="run", exe=None, **fake):
+    def run_in(self, parent, *args, work="run", preload=None, exe=None, **fake):
         env = {"PATH": os.environ.get("PATH", "")}
+        if preload is not None:
+            env["LD_PRELOAD"] = str(preload)
         if work is not None:
             env["CC_TEST_WORK"] = work
         env.update({f"FAKE_{k.upper()}": str(v) for k, v in fake.items()})
-        ran = subprocess.run([str(exe or self.exe), *args], cwd=parent, env=env, capture_output=True, text=True)
+        ran = subprocess.run([str(exe or self.exe), *args], cwd=parent, env=env, capture_output=True, text=True,
+                             timeout=60)
         return ran.returncode, ran.stdout

@@ -53,25 +53,25 @@ the rule above, and has an empty environment: `CC_TEST_WORK` and
 working directory, mode 0700, no parents; the store answers EEXIST for a
 path already there
 ([`mkdir.rs:28`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L28 "Exists")).
-In C, [`runner.c:101`](../userland/nonos_llvm/cc/runner.c#L101 "mkdir(run, 0700)")
+In C, [`runner.c:68`](../userland/nonos_llvm/cc/runner.c#L68 "mkdir(run, 0700)")
 on the path of
-[`run_path`](../userland/nonos_llvm/cc/runner.c#L75 "run_path"): the
+[`run_path`](../userland/nonos_llvm/cc/runner.c#L42 "run_path"): the
 working directory, or `CC_TEST_WORK` on the build machine
-([`runner.c:77`](../userland/nonos_llvm/cc/runner.c#L77 "CC_TEST_WORK")).
+([`runner.c:44`](../userland/nonos_llvm/cc/runner.c#L44 "CC_TEST_WORK")).
 In Rust, [`runner.rs:48`](../userland/nonos_rustc/drive/runner.rs#L48 "DirBuilder")
 on the working directory
 ([`runner.rs:45`](../userland/nonos_rustc/drive/runner.rs#L45 "current_dir"))
 or `RUSTC_TEST_WORK`. The EEXIST pass of the C runner and the
 `create_dir_all` of `runner.rs` are gone, and `out` is made the same way
-([`runner.c:107`](../userland/nonos_llvm/cc/runner.c#L107 "mkdir"),
+([`runner.c:74`](../userland/nonos_llvm/cc/runner.c#L74 "mkdir"),
 [`runner.rs:81`](../userland/nonos_rustc/drive/runner.rs#L81 "create_dir")).
 On any error, EEXIST or the ENOENT of the gate
 ([`tool_tree.rs:86`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L86 "root()")),
 the runner prints `the run directory was not made` and the error
-([`runner.c:102`](../userland/nonos_llvm/cc/runner.c#L102 "was not made"),
+([`runner.c:69`](../userland/nonos_llvm/cc/runner.c#L69 "was not made"),
 [`runner.rs:72`](../userland/nonos_rustc/drive/runner.rs#L72 "was not made")),
 and exits 2 before any unpack, read or start; a root it could not learn
 leaves `/`, whose create fails the same way. The pack goes under
 `<run>/tool/`
-([`runner.c:105`](../userland/nonos_llvm/cc/runner.c#L105 "/tool"),
+([`runner.c:72`](../userland/nonos_llvm/cc/runner.c#L72 "/tool"),
 [`runner.rs:76`](../userland/nonos_rustc/drive/runner.rs#L76 "tool")).

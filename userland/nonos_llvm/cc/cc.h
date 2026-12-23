@@ -34,6 +34,10 @@ int cc_test_elf(const char *path, int ifunc, long *relocs, char *why, size_t len
 /* The size of a path buffer of cc-test. */
 #define CC_PATH_MAX 4096
 
+/* The tree at path (a buffer of cap bytes) removed, no link followed, an
+ * entry below it found gone taken as removed (tree.c); 0, or -1 and errno. */
+int cc_test_rm_tree(char *path, size_t cap);
+
 /* <run>/child/<k> made in dir (CC_PATH_MAX bytes) for run step k, with an
  * empty out/ and a copy of each file of in (ended by a null) at the same
  * relative path (child.c); 0, or 1 with the reason in why. */

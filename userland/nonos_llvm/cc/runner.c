@@ -16,7 +16,6 @@
  * which on NONOS is the root the kernel gave this start. A run directory
  * already there is never used: the runner prints why and exits 2. */
 #define _XOPEN_SOURCE 700
-#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -31,42 +30,10 @@
 extern const unsigned char cc_test_pack[], cc_test_pack_end[];
 static FILE *records;
 
-/* The tree at `path` (a buffer of `cap` bytes) removed depth first, with no
- * recursion, one directory open at a time and no link followed, so no depth
- * stops it as the descriptor limit of musl nftw would. 0, or -1 and errno. */
-static int rm_tree(char *path, size_t cap)
-{
-	size_t root = strlen(path);
-	for (;;) {
-		struct stat st;
-		struct dirent *e = 0;
-		DIR *d = 0;
-		size_t n = strlen(path);
-		if (lstat(path, &st)) return -1;
-		if (S_ISDIR(st.st_mode)) {
-			if (!(d = opendir(path))) return -1;
-			do errno = 0, e = readdir(d);
-			while (e && (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")));
-		}
-		if (e) {
-			int len = snprintf(path + n, cap - n, "/%s", e->d_name);
-			closedir(d);
-			if (len >= (int)(cap - n)) return path[n] = 0, errno = ENAMETOOLONG, -1;
-			continue;
-		}
-		int err = d ? errno : 0;
-		if (d) closedir(d);
-		if (err) return errno = err, -1;
-		if (d ? rmdir(path) : unlink(path)) return -1;
-		if (n == root) return 0;
-		*strrchr(path, '/') = 0;
-	}
-}
-
 /* The run removed whole; `code` when it went, else 2 with the reason. */
 static int end_run(char *run, size_t cap, int code)
 {
-	if (!rm_tree(run, cap)) return code;
+	if (!cc_test_rm_tree(run, cap)) return code;
 	fprintf(records, "cc-test: the run directory was not removed: %s\n", strerror(errno));
 	return 2;
 }

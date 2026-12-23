@@ -85,7 +85,7 @@ def pack(path, files):
 def build(out, name, files):
     pack(out / f"{name}.pack", files)
     exe = out / name
-    srcs = [CC_DIR / f for f in ("runner.c", "pack.c", "steps.c", "steps_run.c", "child.c")]
+    srcs = [CC_DIR / f for f in ("runner.c", "tree.c", "pack.c", "steps.c", "steps_run.c", "child.c")]
     subprocess.run([os.environ.get("CC", "cc"), "-O1", "-Wall", "-Wextra", "-Werror",
                     "-I", str(CC_DIR), "-I", str(ROOT / "userland/nonos_ruby/suite"),
                     f'-DCC_TEST_PACK="{out / (name + ".pack")}"', "-o", str(exe),

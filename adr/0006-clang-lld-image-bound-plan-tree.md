@@ -76,7 +76,7 @@ bytes it did not write.
   no read and no start. Built: the root is its working directory, which
   the C library and the Rust std PAL take from `MkFileRoot`, and the
   create is one mkdir
-  ([`runner.c:101`](../userland/nonos_llvm/cc/runner.c#L101 "mkdir(run, 0700)"),
+  ([`runner.c:68`](../userland/nonos_llvm/cc/runner.c#L68 "mkdir(run, 0700)"),
   [`runner.rs:48`](../userland/nonos_rustc/drive/runner.rs#L48 "DirBuilder")).
 - The pack goes under `<run>/tool/`; each child is asked a root under
   `<run>/child/`: `child/<k>` for a test program, the directory of its

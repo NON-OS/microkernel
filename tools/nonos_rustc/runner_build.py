@@ -62,7 +62,8 @@ fn main() -> std::process::ExitCode { runner::main(&std::env::args().collect::<V
 
 
 class Harness:
-    """The runner built once a test class; run_in starts it in `parent`."""
+    """The runner built once a test class; run_in starts it in `parent`,
+    `preload` its LD_PRELOAD, and ends it after 60 seconds."""
 
     @classmethod
     def setUpClass(cls):
@@ -74,10 +75,13 @@ class Harness:
         subprocess.run(["rustc", "--edition", "2024", "-D", "warnings", str(out / "main.rs"), "-o", str(cls.exe)],
                        check=True, capture_output=True)
 
-    def run_in(self, parent, *args, work="run", **fake):
+    def run_in(self, parent, *args, work="run", preload=None, **fake):
         env = {"PATH": os.environ.get("PATH", "")}
+        if preload is not None:
+            env["LD_PRELOAD"] = str(preload)
         if work is not None:
             env["RUSTC_TEST_WORK"] = work
         env.update({f"FAKE_{k.upper()}": str(v) for k, v in fake.items()})
-        ran = subprocess.run([str(self.exe), *args], cwd=parent, env=env, capture_output=True, text=True)
+        ran = subprocess.run([str(self.exe), *args], cwd=parent, env=env, capture_output=True, text=True,
+                             timeout=60)
         return ran.returncode, ran.stdout
