@@ -15,11 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One device interrupt from the PLIC: claimed, completed, then handed to the
-//! holder of its source.
+//! holder of its source. A holder that lets go on another hart while this one
+//! has claimed the source leaves it with no handler: it is closed here, and
+//! that is said once.
 
-use crate::arch::riscv64::plic::{claim_interrupt, complete_interrupt, dispatch_irq};
+use core::sync::atomic::{AtomicBool, Ordering};
+
+use crate::arch::riscv64::plic::{claim_interrupt, complete_interrupt, disable_irq, dispatch_irq};
 
 use super::fatal::fatal;
+
+static UNCLAIMED: AtomicBool = AtomicBool::new(false);
 
 pub(super) fn handle_external() {
     let Ok(Some(irq)) = claim_interrupt() else { return };
@@ -32,6 +38,18 @@ pub(super) fn handle_external() {
         fatal();
     }
     if !dispatch_irq(irq) {
+        close_unclaimed(irq);
+    }
+}
+
+/// Disabled for this hart alone, which enables nothing while it is in the
+/// trap: a new holder on another hart has the source enabled for that one.
+fn close_unclaimed(irq: u32) {
+    if disable_irq(irq).is_err() {
         fatal();
+    }
+    if !UNCLAIMED.swap(true, Ordering::Relaxed) {
+        let mut said = crate::sys::serial::Line::new();
+        said.str(b"[PLIC] an interrupt with no handler is closed: ").dec(u64::from(irq)).end();
     }
 }
