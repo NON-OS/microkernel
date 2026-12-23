@@ -38,12 +38,16 @@ pub(crate) fn stage_all(trust: &Path) {
 // copied verbatim. When it is absent, a development build writes eight zero
 // bytes, which image_ceiling::ceiling decodes as unrestricted; a production or
 // release build stops instead, as it does for a short or zero file
-// (build_ceiling_rule.rs).
+// (build_ceiling_rule.rs). NONOS_IMAGE_CEILING names, in place of the sealed
+// one, the ceiling make wrote for the capsules it embeds; it must be there.
 pub(crate) fn stage_image_capability_ceiling(trust: &Path) {
     let out_dir = env::var("OUT_DIR").unwrap();
-    let src = trust.join("policy/image_capability_ceiling.bin");
+    println!("cargo:rerun-if-env-changed=NONOS_IMAGE_CEILING");
+    let named = env::var_os("NONOS_IMAGE_CEILING").map(PathBuf::from);
+    let src = named.clone().unwrap_or_else(|| trust.join("policy/image_capability_ceiling.bin"));
     println!("cargo:rerun-if-changed={}", src.display());
-    let strict = env::var_os("CARGO_FEATURE_NONOS_PRODUCTION").is_some()
+    let strict = named.is_some()
+        || env::var_os("CARGO_FEATURE_NONOS_PRODUCTION").is_some()
         || env::var_os("CARGO_FEATURE_NONOS_RELEASE").is_some();
     let found = fs::read(&src).ok();
     if let Some(why) = rule::ceiling_refusal(strict, found.as_deref()) {

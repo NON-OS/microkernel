@@ -17,10 +17,14 @@
 //! The rule the trust declaration applies, pure, so `baked_trust_proofs`
 //! mounts it alone.
 
-/// What may stand in for the trust of a release: a test set, a test policy key
-/// and a toolchain records file.
-pub(super) const TEST_TRUST: [&str; 3] =
-    ["NONOS_BAKED_TRUST_DIR", "NONOS_DEVICE_POLICY_PUBKEY", "NONOS_TOOLCHAIN_RECORDS"];
+/// What may stand in for the trust of a release: a test set, a test policy key,
+/// a toolchain records file and the ceiling of the capsules a build chose.
+pub(super) const TEST_TRUST: [&str; 4] = [
+    "NONOS_BAKED_TRUST_DIR",
+    "NONOS_DEVICE_POLICY_PUBKEY",
+    "NONOS_TOOLCHAIN_RECORDS",
+    "NONOS_IMAGE_CEILING",
+];
 
 /// Why a build may not go on: a kernel the seal may seal for release
 /// (nonos-release) embeds only the tree's trust, never a set or key named at
