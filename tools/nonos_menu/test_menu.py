@@ -28,7 +28,7 @@ import sys
 import time
 import unittest
 
-from nonos_menu import Choice, load, mandatory, parse_config, parse_list, run_tool, save, slugs_of
+from nonos_menu import Choice, load, parse_config, parse_list, run_tool, save, slugs_of
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -70,7 +70,6 @@ class Model(unittest.TestCase):
         cfg = parse_config("# x\nNONOS_CUSTOM_SLUGS := a b\nNONOS_ATTEST := 0\n")
         self.assertEqual(cfg, {"NONOS_CUSTOM_SLUGS": "a b", "NONOS_ATTEST": "0"})
         self.assertEqual(slugs_of("microkernel-core,nonos-capsule-clock", parse_list(LIST)), {"clock"})
-        self.assertEqual(mandatory('X=1\nMANDATORY_SLUGS="a b"\n'), ["a", "b"])
 
 
 class Tree(unittest.TestCase):

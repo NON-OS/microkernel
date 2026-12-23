@@ -27,6 +27,8 @@ import os
 import re
 import subprocess
 
+from nonos_config.catalogue import MANDATORY
+
 CONFIG = ".nonos-config"
 TOOL = "tools/nonos-config"
 AREAS = ("System capsules", "Drivers", "Network stack", "Applications")
@@ -95,12 +97,6 @@ def parse_config(text):
     return out
 
 
-def mandatory(tool_text):
-    """MANDATORY_SLUGS as tools/nonos-config sets it."""
-    m = re.search(r'^MANDATORY_SLUGS="([^"]*)"', tool_text, re.M)
-    return m.group(1).split() if m else []
-
-
 def slugs_of(features, areas):
     """The slugs whose features a --print-features string names."""
     wanted = set(f for f in re.split(r"[,\s]+", features) if f)
@@ -121,8 +117,7 @@ def run_tool(root, *args):
 def load(root):
     """The choice as the tree and its .nonos-config stand."""
     areas = parse_list(run_tool(root, "--list"))
-    with open(os.path.join(root, TOOL), encoding="utf-8") as f:
-        must = mandatory(f.read())
+    must = MANDATORY
     path = config_path(root)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:

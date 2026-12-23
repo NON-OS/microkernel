@@ -17,6 +17,9 @@ GATE ?= tools/kvm-host/gate.sh
 # What a target lacks, named before it starts (tools/nonos_need). make passes
 # NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
 NEED ?= $(HOST_PY) tools/nonos-need
+# The file read strictly: a setting it does not have, a component the tree does
+# not have or a feature list behind its components stops the build here.
+CONFIG_TOOL ?= $(HOST_PY) tools/nonos-config
 # The kernel's own refusals of the chosen features, said before the build, and
 # the proof after it that the packed kernel is the one asked for (tools/nonos_own_image).
 OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
@@ -24,7 +27,7 @@ OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 # Each recipe is one shell line, so a refusal cannot fall through to the work.
 ## Build: the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with the local development key and proved
 image:
-	@$(NEED) image && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-from-config && $(OWN) prove --config $(NONOS_CONFIG_FILE)
+	@$(NEED) image && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-from-config && $(OWN) prove --config $(NONOS_CONFIG_FILE)
 
 ## Boot: the image make image built, in a window (SMP=)
 boot-image:

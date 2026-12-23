@@ -2,8 +2,8 @@
  {
   "name": "image-falls-through",
   "file": "mk/top/config.mk",
-  "old": "\t@$(NEED) image && $(OWN)",
-  "new": "\t@$(NEED) image; $(OWN)"
+  "old": "\t@$(NEED) image && $(CONFIG_TOOL)",
+  "new": "\t@$(NEED) image; $(CONFIG_TOOL)"
  },
  {
   "name": "need-without-nix",
@@ -100,6 +100,12 @@
   "file": "mk/top/dev.mk",
   "old": "$(ROWS) --out \"$(ROWS_OUT)\"",
   "new": "$(ROWS) --out target/rows"
+ },
+ {
+  "name": "image-config-unread",
+  "file": "mk/top/config.mk",
+  "old": "$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && ",
+  "new": ""
  },
  {
   "name": "image-unchecked",

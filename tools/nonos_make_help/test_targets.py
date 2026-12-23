@@ -48,6 +48,12 @@ def stand_ins(tools=("nix", "git")):
     return d
 
 
+def configure(path, *args):
+    """A saved choice at `path`, by the tool that writes them."""
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/nonos-config"), *args], check=True, timeout=60,
+                   env=dict(os.environ, NONOS_CONFIG_FILE=path), stdout=subprocess.DEVNULL)
+
+
 def make(*args, path=None):
     env = dict(os.environ)
     env.pop("NONOS_IN_FLAKE", None)
@@ -66,8 +72,7 @@ class Targets(unittest.TestCase):
         self.addCleanup(shutil.rmtree, d)
         self.missing = os.path.join(d, "missing")
         self.there = os.path.join(d, "there")
-        with open(self.there, "w") as f:
-            f.write("NONOS_PROFILE := custom\n")
+        configure(self.there, "--seed", "minimal")
         bins = stand_ins()
         self.addCleanup(shutil.rmtree, bins)
         self.path = bins + os.pathsep + os.environ["PATH"]
@@ -96,16 +101,22 @@ class Targets(unittest.TestCase):
 
     def test_image_the_kernel_would_refuse_is_never_built(self):
         refused = os.path.join(os.path.dirname(self.there), "refused")
-        with open(refused, "w") as f:
-            f.write("NONOS_PROFILE := custom\n"
-                    "NONOS_CUSTOM_FEATURES := microkernel-core,nonos-production,capsule-serial-debug,"
-                    "nonos-capsule-nsh-front\n")
-        r = make("image", f"NONOS_CONFIG_FILE={refused}", "OWN=python3 tools/nonos-own-image", path=self.path)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("make image: refused: nsh.front signs and attests through nsh.attest", r.stdout)
-        self.assertNotIn(HANDED, r.stdout)
-        r = make("image", f"NONOS_CONFIG_FILE={refused}", "OWN=false", path=self.path)
+        configure(refused, "--seed", "minimal", "--add", "nsh-front")
+        for tools in ((), ("CONFIG_TOOL=true", "OWN=python3 tools/nonos-own-image")):
+            r = make("image", f"NONOS_CONFIG_FILE={refused}", *tools, path=self.path)
+            self.assertNotEqual(r.returncode, 0, tools)
+            self.assertIn("refused: nsh.front signs and attests through nsh.attest", r.stdout)
+            self.assertNotIn(HANDED, r.stdout)
+        r = make("image", f"NONOS_CONFIG_FILE={self.there}", "OWN=false", path=self.path)
         self.assertNotIn(HANDED, r.stdout, "a check that fails stops the build")
+
+    def test_a_setting_the_file_does_not_have_stops_the_build(self):
+        with open(self.there, "a") as f:
+            f.write("NONOS_ATTES := 0\n")
+        r = make("image", f"NONOS_CONFIG_FILE={self.there}", path=self.path)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no such setting: NONOS_ATTES, did you mean NONOS_ATTEST?", r.stderr)
+        self.assertNotIn(HANDED, r.stdout)
 
     def test_each_target_without_nix_names_it_and_stops(self):
         for target in ASKING:

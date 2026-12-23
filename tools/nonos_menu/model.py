@@ -26,7 +26,7 @@ SECTIONS = ("Profile", "System capsules", "Drivers", "Network", "Applications",
             "Hardware", "Security", "Proofs", "Build")
 AREA_OF = {"System capsules": "System capsules", "Network": "Network stack", "Applications": "Applications"}
 REQUIRED = ("required: without it the system has no trust root, storage or policy to attest against "
-            "(MANDATORY_SLUGS, tools/nonos-config)")
+            "(MANDATORY, tools/nonos_config/catalogue.py)")
 FIELDS = ("smp", "iommu", "gpu", "attest", "kernel_attest")
 NAMES = {"smp": "CPUs for a boot", "iommu": "Emulated IOMMU", "gpu": "Display",
          "attest": "Capsule attestation", "kernel_attest": "Kernel self-attestation"}

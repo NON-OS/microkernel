@@ -106,6 +106,7 @@ nonos-bootloader/keys
 
 # Per-user kernel build configuration written by tools/nonos-config
 .nonos-config
+.nonos-configs/
 
 # Build output from vendored crates.io tool sources
 userland/upstream-src/*/target/
