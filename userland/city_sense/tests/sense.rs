@@ -73,9 +73,21 @@ fn processes_start_end_and_load_the_machine() {
     assert!(got[3].starts_with("CapsuleExit(CapsuleExit { pid: 1, code: -1 })"));
     assert_eq!(
         got[4],
-        "ComputeLoad(ComputeLoad { busy_permille: 750, processes: 2, mem_kb: 600 })"
+        "ComputeLoad(ComputeLoad { busy_permille: 125, processes: 2, mem_kb: 600 })"
     );
     assert_eq!(got.len(), 5, "a zombie is not started: {got:#?}");
+}
+
+/// The CPUs are read one after another, so a sample can hold a few ticks
+/// more than the clock of the boot CPU passed.
+#[test]
+fn a_load_never_passes_the_whole_machine() {
+    let (mut w, mut s) = (log(), Sense::new());
+    let one = [(1, 2, "init", 1)];
+    s.look(&mut w, 10, &table(1000, 400, &one), &[], None).unwrap();
+    s.look(&mut w, 20, &table(1100, 603, &one), &[], None).unwrap();
+    let last = events(&w).pop().unwrap();
+    assert!(last.contains("busy_permille: 1000,"), "{last}");
 }
 
 #[test]
