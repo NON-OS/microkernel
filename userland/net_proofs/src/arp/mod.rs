@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The ARP cache of Mounts net.l2, inbound handler and sender rules for the proofs.
+//! Mounts the ARP cache, inbound handler and sender rules of net.l2 for the
+//! proofs.
 
 pub mod packet;
 // The real neighbour cache and inbound handler; the style lints of the cache are
@@ -12,6 +13,8 @@ pub mod cache;
 pub mod handle;
 pub use cache::Cache;
 pub use handle::{on_inbound, Iface};
+#[cfg(test)]
+mod cache_tests;
 #[cfg(test)]
 mod learn_solicit_tests;
 #[cfg(test)]
