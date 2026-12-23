@@ -21,10 +21,21 @@
 # against itself, and nothing the trust ledger accepts chains to them. The
 # same values on every machine keep scratch builds reproducible.
 #
-#   nonos-ci/setup-signing-key.sh      (NONOS_CI_TRUST_MODE: scratch | production)
+# In throwaway mode both keys are fresh random bytes made for this run and
+# never kept: the production lane builds with them as a development build
+# when the lane secrets are absent, and says so.
+#
+#   nonos-ci/setup-signing-key.sh      (NONOS_CI_TRUST_MODE: scratch | production | throwaway)
 set -euo pipefail
 
 mode="${NONOS_CI_TRUST_MODE:-scratch}"
+case "$mode" in
+scratch | production | throwaway) ;;
+*)
+    echo "::error::unknown trust mode '$mode'"
+    exit 1
+    ;;
+esac
 mkdir -p .keys
 
 scratch_value() {
@@ -36,7 +47,10 @@ scratch_value() {
 
 place() {
     local var="$1" out="$2" what="$3" kind="$4"
-    if [ -n "${!var:-}" ]; then
+    if [ "$mode" = "throwaway" ]; then
+        (umask 077 && head -c 32 /dev/urandom > "$out")
+        echo "::notice::$what is a throwaway key made for this run: a development build"
+    elif [ -n "${!var:-}" ]; then
         printf '%s' "${!var}" | base64 -d > "$out"
     elif [ "$mode" = "production" ]; then
         echo "::error::$var is required in production trust mode"

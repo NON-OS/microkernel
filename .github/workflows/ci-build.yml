@@ -21,6 +21,8 @@ on:
     secrets:
       SIGNING_KEY_BASE64:
         required: false
+      ENROLL_KEY_BASE64:
+        required: false
       CACHIX_AUTH_TOKEN:
         required: false
 
@@ -182,6 +184,7 @@ jobs:
         env:
           NONOS_CI_TRUST_MODE: ${{ inputs.trust-mode }}
           SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          ENROLL_KEY_BASE64: ${{ secrets.ENROLL_KEY_BASE64 }}
         run: |
           set -euo pipefail
           case "${NONOS_CI_TRUST_MODE}" in
@@ -195,7 +198,23 @@ jobs:
               NONOS_CAPSULE_BINS="${caps}" nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
               ;;
             production)
-              bash nonos-ci/setup-signing-key.sh
+              # Without both lane secrets production mode refuses, and this
+              # lane builds the same tree as a development build with keys
+              # made for the run, after showing that refusal.
+              if [ -n "${SIGNING_KEY_BASE64:-}" ] && [ -n "${ENROLL_KEY_BASE64:-}" ]; then
+                bash nonos-ci/setup-signing-key.sh
+              else
+                if env -u SIGNING_KEY_BASE64 -u ENROLL_KEY_BASE64 \
+                  bash nonos-ci/setup-signing-key.sh > "$RUNNER_TEMP/production-keys.log" 2>&1; then
+                  echo "::error::production trust mode placed keys with no lane secret"
+                  exit 1
+                fi
+                grep -q 'is required in production trust mode' "$RUNNER_TEMP/production-keys.log"
+                NONOS_CI_TRUST_MODE=throwaway bash nonos-ci/setup-signing-key.sh
+                echo "::warning::no lane signing and enroll secrets: a development build with throwaway keys"
+                echo "trust: development build, throwaway keys; production trust mode refused without the lane secrets" \
+                  >> "$GITHUB_STEP_SUMMARY"
+              fi
               make nonos-mk-check-trust-manifest
               echo "NONOS_TRUST_REUSE=1" >> "$GITHUB_ENV"
               # The committed trust set signs the flake's capsules (the seal

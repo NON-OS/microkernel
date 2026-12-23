@@ -9,8 +9,11 @@ inlined in YAML.
 
 `setup-signing-key.sh` places the signing and enroll keys for a lane:
 the lane secrets in production trust mode, where it refuses to run
-without them, and public scratch values in scratch mode, so a fork
-builds and boots without access to anything real. `scratch-trust-bootstrap.sh` mints a complete
+without them, public scratch values in scratch mode, so a fork
+builds and boots without access to anything real, and keys made for the
+run in throwaway mode. The `production-build` lane shows that refusal
+when the secrets are absent and then builds as a development build with
+throwaway keys (`.github/workflows/ci-build.yml`). `scratch-trust-bootstrap.sh` mints a complete
 throwaway trust chain, anchors, publisher keys, certificates,
 manifests, enrollment, for scratch lanes that build and boot the whole
 system without touching the committed keystore. Production lanes run
