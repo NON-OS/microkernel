@@ -31,6 +31,8 @@ mod packing;
 mod report;
 mod state;
 mod window;
+mod wipe;
+mod wipe_rule;
 
 pub(crate) use drawing::{drawable, wait_quiet};
 pub(crate) use held::{
@@ -42,3 +44,4 @@ pub(crate) use state::{
     boot_frame_len, boot_refusal, framebuffer_phys, framebuffer_state, is_mapped, KernelFramebuffer,
 };
 pub(crate) use window::phys_window;
+pub(crate) use wipe::wipe_boot_frame;

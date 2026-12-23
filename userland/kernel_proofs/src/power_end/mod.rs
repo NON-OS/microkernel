@@ -27,10 +27,13 @@ mod last_words;
 mod stop_phase;
 #[path = "../../../../src/security/hardening/memory_sanitization/wipe_order.rs"]
 mod wipe_order;
+#[path = "../../../../src/kernel_core/init/framebuffer/wipe_rule.rs"]
+mod wipe_rule;
 
 pub mod cpu;
 
 mod end_tests;
+mod frame_tests;
 mod glue_locks_tests;
 mod glue_tables_tests;
 mod glue_tests;

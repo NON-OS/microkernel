@@ -25,6 +25,7 @@ const RUNNING: &str = include_str!("../../../../src/security/zerostate/running.r
 const ENTER: &str = include_str!("../../../../src/arch/power/enter.rs");
 const STRANDED: &str = include_str!("../../../../src/arch/power/stranded.rs");
 const RESET: &str = include_str!("../../../../src/arch/x86_64/acpi/power_reboot.rs");
+const FRAME: &str = include_str!("../../../../src/kernel_core/init/framebuffer/wipe.rs");
 
 #[test]
 fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
@@ -32,6 +33,7 @@ fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
         ("devices", "crate::hardware::broker::quiesce_all_devices().is_some()"),
         ("key_vault", "crate::crypto::vault::zeroize_all_keys()"),
         ("dma_frames", "crate::hardware::broker::dma_wipe_live_grants().is_some()"),
+        ("boot_frame", "crate::kernel_core::init::framebuffer::wipe_boot_frame()"),
         ("user_spaces", "crate::memory::paging::manager::scrub_every_user_space(halted).is_some()"),
         (
             "process_ranges",
@@ -94,4 +96,15 @@ fn a_machine_that_stays_on_says_why_and_that_it_is_safe_before_it_parks() {
     assert!(last.contains("Wiped::HeapOnly=>panic_note(SAFE),"));
     assert!(last.contains("Wiped::Whole|Wiped::Partly=>show_notice(SAFE,&[wiped.words()]),"));
     assert!(last.ends_with("crate::arch::halt_loop()"));
+}
+
+#[test]
+fn the_frame_is_the_one_the_kernel_may_draw_on() {
+    let wipe = body(FRAME, "wipe_boot_frame");
+    assert!(wipe.starts_with(
+        "letdraw=drawable();letframe=match(super::state::is_mapped(),draw.as_deref()){\
+         (false,_)=>Frame::Absent,(true,None)=>Frame::Held,(true,Some(fb))=>{\
+         Frame::Drawable{base:fb.base_va.as_u64(),offset:fb.offset,len:fb.frame_len()}}};"
+    ));
+    assert!(wipe.ends_with("wipe(frame,|start,len|unsafe{secure_zero(startas*mutu8,len)})"));
 }

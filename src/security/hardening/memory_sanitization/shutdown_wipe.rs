@@ -50,6 +50,10 @@ impl Parts for Machine {
         crate::hardware::broker::dma_wipe_live_grants().is_some()
     }
 
+    fn boot_frame(&mut self) -> bool {
+        crate::kernel_core::init::framebuffer::wipe_boot_frame()
+    }
+
     fn user_spaces(&mut self, halted: bool) -> bool {
         crate::memory::paging::manager::scrub_every_user_space(halted).is_some()
     }

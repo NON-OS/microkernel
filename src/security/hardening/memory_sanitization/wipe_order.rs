@@ -24,6 +24,7 @@ pub(crate) trait Parts {
     fn devices(&mut self) -> bool;
     fn key_vault(&mut self) -> bool;
     fn dma_frames(&mut self) -> bool;
+    fn boot_frame(&mut self) -> bool;
     /// Every user frame, by the page tables of each live address space.
     fn user_spaces(&mut self, halted: bool) -> bool;
     fn process_ranges(&mut self) -> bool;
@@ -35,7 +36,7 @@ pub(crate) trait Parts {
     fn say(&mut self, line: &'static [u8]);
 }
 
-pub(crate) const PARTS: usize = 10;
+pub(crate) const PARTS: usize = 12;
 
 /// Every part in turn, `halted` when every other CPU has halted; true when
 /// none was skipped. A part skipped is said, always.
@@ -50,6 +51,9 @@ pub(crate) fn wipe<P: Parts>(p: &mut P, halted: bool) -> bool {
         (|p, _| p.devices(), b"[ZS] devices not all stopped: a table's lock was held"),
         (|p, _| p.key_vault(), b"[ZS] key vault held: its keys go with the heap, not before"),
         (|p, _| p.dma_frames(), b"[ZS] DMA frames not all wiped: a table's lock was held"),
+        (|p, _| p.boot_frame(), b"[ZS] boot framebuffer not wiped: its driver holds it"),
+        // A CPU still running may draw the desktop again.
+        (|_, halted| halted, b"[ZS] boot framebuffer may be drawn again: a cpu did not halt"),
         (|p, h| p.user_spaces(h), b"[ZS] user frames not scrubbed: the paging lock is held"),
         // These walk locks and stacks a CPU still running may be on.
         (|p, h| h && p.process_ranges(), b"[ZS] process ranges not wiped: held, or a cpu runs"),
