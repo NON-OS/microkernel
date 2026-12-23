@@ -17,6 +17,10 @@
 //! The PC's I/O ports: COM1 for a byte after Boot Services, port 0x80 for
 //! a POST code, and the 0xCF8/0xCFC window into PCI configuration space.
 
+use super::transmit::Transmitter;
+
+static COM1: Transmitter = Transmitter::new();
+
 /// One byte to COM1.
 #[inline(always)]
 pub fn post_byte(b: u8) {
@@ -29,6 +33,26 @@ pub fn post_byte(b: u8) {
             options(nomem, nostack, preserves_flags)
         );
     }
+}
+
+/// One byte to COM1 once its transmit holding register is empty, for the
+/// boot screens as lines, which are written faster than the line sends
+/// (transmit.rs).
+pub fn console_byte(b: u8) {
+    COM1.wait(|| {
+        let lsr: u8;
+        // SAFETY: COM1's line status register; a read changes nothing.
+        unsafe {
+            core::arch::asm!(
+                "in al, dx",
+                out("al") lsr,
+                in("dx") 0x3FDu16,
+                options(nomem, nostack, preserves_flags)
+            );
+        }
+        lsr & 0x20 != 0
+    });
+    post_byte(b);
 }
 
 /// The POST code to port 0x80, then halted.

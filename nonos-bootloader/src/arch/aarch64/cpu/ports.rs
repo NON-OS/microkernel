@@ -21,6 +21,11 @@
 #[inline(always)]
 pub fn post_byte(_b: u8) {}
 
+/// A byte of the serial mirror of the boot screens: no fixed UART on Arm
+/// yet, as for `post_byte`, so it goes nowhere.
+#[inline(always)]
+pub fn console_byte(_b: u8) {}
+
 /// A POST code: no port 0x80 here, so the code is dropped and the CPU halts.
 pub fn halt_with_code(_code: u8) -> ! {
     super::halt_forever()
