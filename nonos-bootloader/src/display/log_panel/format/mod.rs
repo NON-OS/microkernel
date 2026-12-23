@@ -15,11 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod hash;
-mod hex;
-mod mem;
 mod size;
 
 pub use hash::{log_hash, log_hash_full};
-pub use hex::log_hex;
-pub use mem::log_mem;
 pub use size::{log_size, log_u32};

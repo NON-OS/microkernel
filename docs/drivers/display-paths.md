@@ -19,7 +19,7 @@ It takes a mode only if it has a linear 32-bit framebuffer: PixelRedGreenBlueRes
 3. The mode the firmware left set, when it has at least `KEEP_MIN_HEIGHT` (720) lines.
 4. Otherwise the largest offered mode with more pixels than the current one, no wider or taller than the native mode when the EDID names it, and never more pixels than `FALLBACK_MAX_PIXELS`, 3840 times 2400. When no offered mode qualifies, the current mode stays.
 
-Any width or height above `MAX_DIM` (8192) is refused ([`nonos-bootloader/src/display/gop/pick.rs:73-85`](../../nonos-bootloader/src/display/gop/pick.rs#L73-L85 "MAX_DIM")). The loader logs one line from `report_gop_mode`, `[GOP] WxH <source> pitch=Npx fmt=BGRX or RGBX fb=0x... panel=WxHmm`, or `[GOP] no linear framebuffer:` with the reason ([`nonos-bootloader/src/display/gop/report.rs:26-63`](../../nonos-bootloader/src/display/gop/report.rs#L26-L63 "report_gop_mode")).
+Any width or height above `MAX_DIM` (8192) is refused ([`nonos-bootloader/src/display/gop/pick.rs:73-85`](../../nonos-bootloader/src/display/gop/pick.rs#L73-L85 "MAX_DIM")). The loader logs one line from `report_gop_mode`, `[GOP] WxH <source> pitch=Npx fmt=BGRX or RGBX fb below 4 GiB panel=WxHmm`, or `[GOP] no linear framebuffer:` with the reason ([`nonos-bootloader/src/display/gop/report.rs:26-63`](../../nonos-bootloader/src/display/gop/report.rs#L26-L63 "report_gop_mode")).
 
 ### The kernel mapping
 

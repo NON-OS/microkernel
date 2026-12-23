@@ -378,6 +378,24 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "fb-place-one-window-off",
+  "file": "nonos-bootloader/src/display/gop/place.rs",
+  "old": "b < 64 << 30",
+  "new": "b < 65 << 30",
+  "test": "fb_place",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "fb-place-4-gib-inclusive",
+  "file": "nonos-bootloader/src/display/gop/place.rs",
+  "old": "b < 1 << 32",
+  "new": "b <= 1 << 32",
+  "test": "fb_place",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
@@ -419,6 +437,15 @@
   "old": "if !later || !pause(ms) {",
   "new": "let _ = pause(ms);\n        if !later {",
   "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "fb-place-address-in-the-log",
+  "file": "nonos-bootloader/src/loader/core/exec/image_record.rs",
+  "old": "Kernel loaded: {} bytes\", image.size",
+  "new": "Kernel loaded: {} bytes at 0x{:x}\", image.size, image.virt_base",
+  "test": "fb_place",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
  },

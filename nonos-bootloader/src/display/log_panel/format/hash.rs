@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::hex::HEX;
 use crate::display::log_panel::api::log;
 use crate::display::log_panel::helpers::copy_prefix;
 use crate::display::log_panel::types::LogLevel;
+
+const HEX: &[u8] = b"0123456789abcdef";
 
 pub fn log_hash(prefix: &[u8], hash: &[u8]) {
     let mut buf = [0u8; 58];

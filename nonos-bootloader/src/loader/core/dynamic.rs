@@ -51,10 +51,7 @@ pub fn load_dyn_kernel(
     let alloc_addr = match bs.allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, pages_needed) {
         Ok(addr) => {
             record_alloc(&mut allocations, &mut alloc_count, addr, pages_needed)?;
-            log_info(
-                "loader",
-                &format!("Allocated {} pages at 0x{:x} (ET_DYN)", pages_needed, addr),
-            );
+            log_info("loader", &format!("Allocated {} pages (ET_DYN)", pages_needed));
             addr
         }
         Err(e) => {
@@ -102,13 +99,7 @@ pub fn load_dyn_kernel(
         alloc_count: 0,
     };
 
-    log_info(
-        "loader",
-        &format!(
-            "ET_DYN loaded: 0x{:x} size=0x{:x} entry=0x{:x}",
-            image.address, image.size, image.entry_point
-        ),
-    );
+    log_info("loader", &format!("ET_DYN loaded: size=0x{:x}", image.size));
     Ok(image)
 }
 
