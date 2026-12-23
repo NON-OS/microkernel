@@ -167,7 +167,7 @@ structure arch.x86_64.acpi.data.acpi_data_struct.AcpiData where
   sci_interrupt : Std.U16
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::state::TableRegistry]
-    Source: 'src/arch/x86_64/acpi/parser/../../../../../../../../../src/arch/x86_64/acpi/parser/state.rs', lines 28:0-35:1
+    Source: 'src/arch/x86_64/acpi/parser/../../../../../../../../../src/arch/x86_64/acpi/parser/state.rs', lines 31:0-38:1
     Visibility: public -/
 structure arch.x86_64.acpi.parser.state.TableRegistry where
   tables : alloc.collections.btree.map.BTreeMap Std.U32 Std.U64 Global
