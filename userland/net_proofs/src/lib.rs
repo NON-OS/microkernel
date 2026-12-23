@@ -122,3 +122,5 @@ mod tcp_tests;
 mod udp_bind_tests;
 #[cfg(test)]
 mod udp_tests;
+// The SDK file client's reply checks, mounted by path.
+pub mod sdk_fs_reply;

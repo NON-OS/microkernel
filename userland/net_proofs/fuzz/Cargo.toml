@@ -119,6 +119,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "sdk_fs_reply"
+path = "fuzz_targets/sdk_fs_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false

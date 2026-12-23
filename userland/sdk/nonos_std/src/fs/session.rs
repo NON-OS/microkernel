@@ -16,7 +16,8 @@
 
 use alloc::{vec, vec::Vec};
 
-use super::frame::{frame, BODY_OFF, STATUS_OFF};
+use super::frame::{frame, BODY_OFF};
+use super::reply::{self, Refused};
 use crate::io::{Error, ErrorKind, Result};
 
 const VFS_NAME: &[u8] = b"vfs_pool";
@@ -40,7 +41,11 @@ pub(super) fn path_body(pid: u32, path: &[u8]) -> Result<Vec<u8>> {
 pub(super) fn connect() -> Result<Vfs> {
     let mut port = 0u32;
     let mut owner = 0u32;
-    let rc = nonos_libc::slice::service::service_lookup_into(&VFS_NAME, Some(&mut port), Some(&mut owner));
+    let rc = nonos_libc::slice::service::service_lookup_into(
+        &VFS_NAME,
+        Some(&mut port),
+        Some(&mut owner),
+    );
     if rc != 0 {
         return Err(Error::new(ErrorKind::NotFound, "vfs unavailable"));
     }
@@ -55,14 +60,14 @@ pub(super) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> Result<
     let tx = frame(op, body);
     let mut rx = vec![0u8; BODY_OFF + reply_cap];
     let rc = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], 0);
-    if rc < (STATUS_OFF + 4) as i64 {
+    if rc < 0 || rc as usize > rx.len() {
         return Err(Error::new(ErrorKind::Other, "vfs ipc failed"));
     }
-    let status =
-        i32::from_le_bytes([rx[STATUS_OFF], rx[STATUS_OFF + 1], rx[STATUS_OFF + 2], rx[STATUS_OFF + 3]]);
-    if status != 0 {
-        return Err(Error::new(ErrorKind::Other, "vfs op rejected"));
-    }
     rx.truncate(rc as usize);
-    Ok(rx)
+    match reply::body(&rx, op) {
+        Ok(_) => Ok(rx),
+        Err(Refused::Short) => Err(Error::new(ErrorKind::Other, "vfs ipc failed")),
+        Err(Refused::Foreign) => Err(Error::new(ErrorKind::Other, "not a vfs reply")),
+        Err(Refused::Rejected) => Err(Error::new(ErrorKind::Other, "vfs op rejected")),
+    }
 }

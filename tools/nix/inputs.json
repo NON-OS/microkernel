@@ -11944,7 +11944,8 @@
    "userland/net_proofs",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
-   "userland/roughtime"
+   "userland/roughtime",
+   "userland/sdk/nonos_std/src/fs"
   ],
   "md": [],
   "signed": []

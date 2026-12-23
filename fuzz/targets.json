@@ -303,6 +303,10 @@
       "target": "net_dhcp_ip_config"
     },
     {
+      "crate": "userland/net_proofs",
+      "target": "sdk_fs_reply"
+    },
+    {
       "crate": "userland/netvsc_proofs",
       "target": "netvsc_rx"
     },
