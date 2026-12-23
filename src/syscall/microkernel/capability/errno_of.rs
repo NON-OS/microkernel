@@ -24,7 +24,7 @@ use crate::capabilities::core::make::MakeError;
 use crate::capabilities::core::waits::Refused;
 use crate::capabilities::core::CapError;
 use crate::syscall::microkernel::errnos::{
-    ERRNO_AGAIN, ERRNO_ALREADY, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOSPC,
+    ERRNO_AGAIN, ERRNO_ALREADY, ERRNO_BUSY, ERRNO_INVAL, ERRNO_IO, ERRNO_NOENT, ERRNO_NOSPC,
     ERRNO_PERM, ERRNO_SRCH,
 };
 
@@ -39,7 +39,7 @@ pub(super) fn cap(e: CapError) -> i64 {
         | CapError::NotMintable
         | CapError::ClassDenied => ERRNO_PERM,
         CapError::ClockExhausted => ERRNO_AGAIN,
-        CapError::IndexBroken => ERRNO_FAULT,
+        CapError::IndexBroken => ERRNO_IO,
     }
 }
 
