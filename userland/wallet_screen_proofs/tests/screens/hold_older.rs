@@ -231,3 +231,33 @@ pub fn older_presses_are_held() {
     }
     chain::pick(false);
 }
+
+/// While the disk takes no history, each of these whose transaction would
+/// have had a row says so before it is pressed.
+pub fn older_presses_say_they_are_not_listed() {
+    use wallet_screen_proofs::wallet::send::sent::{Act, Payee};
+    let moves = |o: &&Older| {
+        ["dispute", "refund", "try again"].contains(&o.name) || o.name.starts_with("landed")
+    };
+    let all = all();
+    for o in all.iter().filter(moves) {
+        let draw = |s: &State| {
+            crate::pins::draw(s, HIGH, crate::sides::USUAL);
+            crate::pins::draw(s, HIGH, crate::sides::USUAL).px
+        };
+        let mut s = up(o);
+        chain::pick(s.view == VIEW_SHIELD);
+        let was = draw(&s);
+        s.history.told = Some((Act::Pay, 0, 1, Payee::Account([1; 20])));
+        assert!(was != draw(&s), "{}: not said", o.name);
+        assert!((0..hits::count()).filter_map(hits::nth).any(|(p, _)| p == o.press), "{}", o.name);
+        /* A landed row that stopped is not under review: nothing is signed. */
+        if let Some(m) = &mut s.meter.landed.moving {
+            m.stopped = Some("not sent".into());
+            let said = draw(&s);
+            s.history.told = None;
+            assert!(said == draw(&s), "{}: said beside a stopped move", o.name);
+        }
+    }
+    chain::pick(false);
+}

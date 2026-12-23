@@ -39,6 +39,7 @@ pub fn doing(op: u16) -> &'static str {
         OP_POOL_SPEND => "proving on this machine",
         OP_REVIEW_SHIELD | OP_REVIEW_SELF_SETTLE => "checking with the pool",
         OP_QUOTE => "reading the fee",
+        OP_REVIEW_SIGNED => "signing",
         OP_CONFIRM => "sending",
         OP_FOLLOW => "looking for the payment on chain",
         OP_TAKE_BACK => "taking the notes back",

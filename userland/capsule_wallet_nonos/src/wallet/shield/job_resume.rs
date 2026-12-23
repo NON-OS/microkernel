@@ -29,6 +29,7 @@ fn op_of(name: &str) -> Option<u16> {
         "open" => OP_OPEN_WORDS,
         "sync" => OP_SYNC,
         "review shield" => OP_REVIEW_SHIELD,
+        "sign review" => OP_REVIEW_SIGNED,
         "confirm" => OP_CONFIRM,
         "quote" => OP_QUOTE,
         "send" => OP_SEND,

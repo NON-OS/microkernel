@@ -284,7 +284,9 @@ pub fn pins_all() {
     crate::attest_state::attest_pins();
     crate::hold_all::every_review_is_held();
     crate::hold_older::older_presses_are_held();
+    crate::hold_older::older_presses_say_they_are_not_listed();
     unlisted();
+    crate::service_rows::the_service_sends_what_was_written_down();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);
     assert!(waits(), "the largest words have no room in a low window");

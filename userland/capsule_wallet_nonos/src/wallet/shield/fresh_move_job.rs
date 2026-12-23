@@ -22,7 +22,7 @@ use alloc::format;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::EventOutcome;
-use shield_wire::{hex, OP_SHIELD_FROM_FRESH, SHIELD_FRESH_CONFIRM, SHIELD_FRESH_REVIEW};
+use shield_wire::{hex, OP_SHIELD_FROM_FRESH, SHIELD_FRESH_REVIEW};
 
 use super::fresh_move::{reviewed, sent, Moving};
 use super::gas_withdraw::withdraw_gas;
@@ -42,13 +42,12 @@ pub fn start(state: &mut State, address: [u8; 20], amount: u128, eth: bool) {
     }
 }
 
-/// Confirm the review shown, if it can go as it is.
+/// Confirm the review shown, if it can go as it is, once it is written down.
 pub fn confirm(state: &mut State) {
-    let r = state.meter.landed.moving.as_ref().and_then(|m| m.review.as_ref());
-    let Some(id) = r.filter(|r| r.refusal.is_none() && r.short_eth == 0).map(|r| r.id) else {
-        return;
-    };
-    super::job::start(state, OP_SHIELD_FROM_FRESH, &[SHIELD_FRESH_CONFIRM, &format!("{id}")]);
+    let Some(m) = &state.meter.landed.moving else { return };
+    let ready = m.review.as_ref().filter(|r| r.refusal.is_none() && r.short_eth == 0);
+    let Some((id, address)) = ready.map(|r| (format!("{}", r.id), m.address)) else { return };
+    super::signed_first::sign(state, id, Some(address));
 }
 
 /// The job's answer: a review, or what a confirm sent.

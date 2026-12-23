@@ -48,6 +48,7 @@ pub(super) fn missed(state: &mut State, now: i64) -> bool {
     if ui.screen == crate::wallet::state::shield_ui::SHIELD_PROVING && ui.spend.is_none() {
         ui.screen = ui.from;
     }
+    super::signed_first::left(state);
     super::open::restarted(state);
     state.shield_ui.failure = Some(String::from(LOST));
     true

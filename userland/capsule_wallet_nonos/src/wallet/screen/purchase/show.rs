@@ -19,6 +19,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::escrow_words::offered;
 use super::words::{closable, lead as first};
 use super::words_voucher::another;
 use crate::wallet::arm::gate::greyed;
@@ -26,10 +27,18 @@ use crate::wallet::etna::backdrop::Backdrop;
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::frame_spec::FrameSpec;
 use crate::wallet::etna::parts::action::Weight;
+use crate::wallet::history::UNWRITTEN;
+use crate::wallet::order::escrow_offer::Offer;
+use crate::wallet::order::intake::Pending;
 use crate::wallet::order::terms::shown::opens;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::page::edges;
 use crate::wallet::state::State;
+
+/// Whether the press beside Close has the once-only address sign.
+fn signs(p: &Pending) -> bool {
+    matches!(offered(p), Some(Offer::Dispute | Offer::Refund | Offer::Again))
+}
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
@@ -48,6 +57,9 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
         let buy = action.map(|a| (a, Press::Footer(1), act));
         return super::consent_screen::show(state, fb, p, l, buy, close);
     }
+    /* A dispute or a refund the disk would not list says so before it goes. */
+    let unlisted = crate::wallet::history::unlisted(state);
+    let unlisted = unlisted.filter(|_| act && signs(p) && sentence != UNWRITTEN);
     let status = crate::wallet::screen::status::parts(state);
     let second = another(p);
     let mut footer = alloc::vec![("Close", Weight::Secondary, close)];
@@ -62,7 +74,7 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
         title: "Purchase",
         back: false,
         backdrop: Some(Backdrop::Send),
-        failure: state.failure,
+        failure: state.failure.or(unlisted),
         footer: &footer,
         status: &status,
         scroll: state.scroll,
