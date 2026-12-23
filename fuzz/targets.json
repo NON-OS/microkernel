@@ -501,6 +501,10 @@
       "target": "simplex_wire"
     },
     {
+      "crate": "userland/simplex_ui_proofs",
+      "target": "simplex_ws_frame"
+    },
+    {
       "crate": "userland/editor_proofs",
       "target": "editor_edits"
     },

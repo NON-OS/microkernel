@@ -42,3 +42,10 @@ path = "fuzz_targets/simplex_wire.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "simplex_ws_frame"
+path = "fuzz_targets/simplex_ws_frame.rs"
+test = false
+doc = false
+bench = false
