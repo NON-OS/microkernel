@@ -78,16 +78,6 @@ impl BigUint {
 
         hex
     }
-
-    pub fn to_u64(&self) -> Option<u64> {
-        if self.limbs.len() == 1 {
-            Some(self.limbs[0])
-        } else if self.limbs.is_empty() {
-            Some(0)
-        } else {
-            None
-        }
-    }
 }
 
 impl core::fmt::Display for BigUint {
