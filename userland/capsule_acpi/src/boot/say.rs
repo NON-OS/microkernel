@@ -33,6 +33,8 @@ pub(super) fn say_ec(ec: Option<&Ec>) {
             .end(),
         None => Line::new(b"no embedded controller").end(),
     }
+    Line::new(if ec.is_some() { super::plain_words::EC_FOUND } else { super::plain_words::NO_EC })
+        .end();
 }
 
 pub(super) fn say_cooling(c: &Cooling) {

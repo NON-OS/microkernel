@@ -34,6 +34,11 @@ pub(super) fn enter_mode(f: &Fadt) {
         };
         l.str(b"acpi mode ").str(said).end();
     }
+    let plain = match &r {
+        Ok(true) => super::plain_words::MODE_ENTERED,
+        Ok(false) => super::plain_words::MODE_ALREADY,
+        Err(_) => super::plain_words::MODE_NOT_ENTERED,
+    };
     match r {
         Ok(true) => Line::new(b"entered ACPI mode").end(),
         Ok(false) => Line::new(b"already in ACPI mode").end(),
@@ -41,4 +46,5 @@ pub(super) fn enter_mode(f: &Fadt) {
             Line::new(b"ACPI mode not entered: ").str(alloc::format!("{e:?}").as_bytes()).end()
         }
     }
+    Line::new(plain).end();
 }
