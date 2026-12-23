@@ -39,7 +39,7 @@ pub(super) fn enforce_floor(
 ) -> HeldTo {
     let policy = super::policy::floor_policy(st);
     let shadow = read_floor_shadow(st.boot_services());
-    let read = read_floor(st.boot_services(), policy.as_ref());
+    let read = read_floor(st.boot_services(), policy.as_ref(), shadow);
     let words = read.words(shadow);
     let recovery = mode == SecurityMode::Recovery;
     let tpm = match read.for_rule(mode.requires_signature(), recovery, shadow) {
@@ -77,7 +77,7 @@ pub(super) fn enforce_floor(
             }
         }
     }
-    held_to(rule)
+    held_to(rule, disk)
 }
 
 /* A floor may have been lost, or the profile needs one: the boot stops, and

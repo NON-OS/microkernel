@@ -18,7 +18,7 @@
 //! short reason; this names what it means and what to do about it. It reads
 //! the reason only: it never decides, retries or softens a refusal.
 
-use super::policy::{FIRMWARE, NO_FLOOR, SAVED_NO_FLOOR, SAVED_POLICY};
+use super::policy::{FIRMWARE, NO_FLOOR, NO_KEY, SAVED_NO_FLOOR, SAVED_NO_KEY, SAVED_POLICY};
 
 /// What the screen says about one refusal.
 pub struct Advice {
@@ -38,6 +38,7 @@ pub fn advice(reason: &[u8], raised: bool) -> Advice {
             let remedy = match a.remedy {
                 r if raised && r == FIRMWARE => SAVED_POLICY,
                 r if raised && r == NO_FLOOR => SAVED_NO_FLOOR,
+                r if raised && r == NO_KEY => SAVED_NO_KEY,
                 r => r,
             };
             return Advice { title: a.title, what: a.what, remedy };

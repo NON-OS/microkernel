@@ -19,8 +19,11 @@
 use crate::handoff::types::{HeldTo, ROLLBACK_STATE_DISK, ROLLBACK_STATE_TPM};
 use crate::security::Floor;
 
-pub fn held_to(floor: Floor) -> HeldTo {
+/// `disk`: the record on the disk is all that holds the image back, also where
+/// the TPM keeps a floor still at 0.
+pub fn held_to(floor: Floor, disk: bool) -> HeldTo {
     match floor {
+        Floor::Held(floor) if disk => HeldTo { floor, state: ROLLBACK_STATE_DISK },
         Floor::Held(floor) => HeldTo { floor, state: ROLLBACK_STATE_TPM },
         Floor::ShadowOnly(floor) => HeldTo { floor, state: ROLLBACK_STATE_DISK },
         Floor::Refuse | Floor::Unprotected => HeldTo::default(),

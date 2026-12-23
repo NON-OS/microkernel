@@ -51,7 +51,7 @@ const TPM_ECC_NIST_P256: u16 = 0x0003;
 /// `sign` alone: the key verifies policy signatures and does nothing else.
 const P256_ATTRIBUTES: u32 = 0x0004_0000;
 
-fn sha256(parts: &[&[u8]]) -> [u8; 32] {
+pub(super) fn sha256(parts: &[&[u8]]) -> [u8; 32] {
     let mut h = Sha256::new();
     for p in parts {
         h.update(p);

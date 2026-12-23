@@ -58,6 +58,8 @@ pub mod settings_lock;
 pub mod settings_mac;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/settings_mark.rs"]
 pub mod settings_mark;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/start.rs"]
+pub mod start;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/submit.rs"]
 pub mod submit;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/wire.rs"]

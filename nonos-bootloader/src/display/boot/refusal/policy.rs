@@ -35,15 +35,18 @@ pub const NO_FLOOR: &[u8] =
 pub const SAVED_NO_FLOOR: &[u8] =
     b"Press K in the boot menu and save Standard as the policy, which can start the floor.";
 
-const FLOOR: Advice = a(
+pub const NO_KEY: &[u8] = b"Start Standard, or use a release of N\xD8NOS whose loader has the key.";
+/// The same, when the saved policy holds Standard to Hardened.
+pub const SAVED_NO_KEY: &[u8] =
+    b"Press K in the boot menu and save Standard as the policy, or use a release of N\xD8NOS whose loader has the key.";
+
+pub const FLOOR: Advice = a(
     b"No rollback floor in the TPM",
     b"This entry needs the floor in the TPM that keeps older releases out, and the TPM has none.",
     NO_FLOOR,
 );
 
-pub const POLICY: [(&[u8], Advice); 11] = [
-    (b"Hardened needs a TPM", FLOOR),
-    (b"Air-Gapped needs a TPM", FLOOR),
+pub const POLICY: [(&[u8], Advice); 9] = [
     (b"SecureBoot required", a(b"Secure Boot is off", b"Hardened boots only under UEFI Secure Boot.", FIRMWARE)),
     (b"PlatformKey required", a(b"No Secure Boot platform key", b"Hardened needs the platform key (PK) of the firmware enrolled.", FIRMWARE)),
     (b"SignatureDB required", a(b"No Secure Boot db", b"Hardened needs the signature database (db) of the firmware present.", FIRMWARE)),

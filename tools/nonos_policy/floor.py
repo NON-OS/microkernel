@@ -27,12 +27,16 @@ signed with a development image's scratch key starts "NONOSFD1" instead
 (--dev, which only `make dev-floor-approve` passes), and the loader logs it.
 
     nonos-policy-approve floor --key policy_p256.pem --pcr4 HEX [--pcr4 HEX ...] \\
-        --out floor.approval
+        [--start] --out floor.approval
+
+--start adds the three entries that name no PCR 4: they start a floor on a
+machine whose PCR 4 is not listed, and never raise one; they start none again
+while the two indices stand.
 
 Measuring PCR 4 on each shipped platform with the enrolled loader, and signing
 with the release key, are release steps; this computes and signs what it is
 given. The layout mirrors nonos-bootloader/src/security/tpm_nv (approvals.rs,
-policy_digest.rs). If either changes, this must change with it, or no floor
+policy_digest.rs, start.rs). If either changes, this must change with it, or no floor
 write is authorized.
 """
 
@@ -42,6 +46,7 @@ import struct
 TPM_CC_POLICY_AUTHORIZE = 0x0000016A
 TPM_CC_POLICY_COMMAND_CODE = 0x0000016C
 TPM_CC_POLICY_PCR = 0x0000017F
+TPM_CC_POLICY_NV_WRITTEN = 0x0000018F
 TPM_CC_NV_INCREMENT = 0x00000134
 TPM_CC_NV_WRITE = 0x00000137
 TPM_CC_NV_WRITE_LOCK = 0x00000138
@@ -63,6 +68,16 @@ def approved(cc, pcr4):
     return sha256(coded + struct.pack(">I", TPM_CC_POLICY_PCR) + PCR4_SELECTION + sha256(pcr4))
 
 
+def start(cc):
+    """PolicyCommandCode(cc), then PolicyNvWritten: not yet for the first
+    increment and the first base write, already for the lock. It names no
+    PCR 4; while the indices stand the TPM refuses a second increment or
+    write, and a second lock changes nothing."""
+    written = cc == TPM_CC_NV_WRITE_LOCK
+    coded = sha256(bytes(32) + struct.pack(">II", TPM_CC_POLICY_COMMAND_CODE, cc))
+    return sha256(coded + struct.pack(">I?", TPM_CC_POLICY_NV_WRITTEN, written))
+
+
 def a_hash(approved_policy):
     return sha256(approved_policy + FLOOR_REF)
 
@@ -77,14 +92,15 @@ def entry(cc, approved_policy, r, s):
     return struct.pack(">I", cc) + approved_policy + r + s
 
 
-def approvals(sign, pcr4s, dev=False):
+def approvals(sign, pcr4s, dev=False, starts=False):
     """The file: every command, approved at every PCR 4 in `pcr4s`, signed by
-    `sign(digest) -> (r, s)`; marked as a development scratch key's when
-    `dev`."""
+    `sign(digest) -> (r, s)`; with `starts`, then the start of a floor on any
+    machine; marked as a development scratch key's when `dev`."""
     out = DEV_MAGIC if dev else MAGIC
-    for pcr4 in pcr4s:
-        for cc in COMMANDS:
-            policy = approved(cc, pcr4)
-            r, s = sign(a_hash(policy))
-            out += entry(cc, policy, r, s)
+    policies = [(cc, approved(cc, pcr4)) for pcr4 in pcr4s for cc in COMMANDS]
+    if starts:
+        policies += [(cc, start(cc)) for cc in COMMANDS]
+    for cc, policy in policies:
+        r, s = sign(a_hash(policy))
+        out += entry(cc, policy, r, s)
     return out

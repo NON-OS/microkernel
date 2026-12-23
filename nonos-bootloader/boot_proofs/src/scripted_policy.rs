@@ -21,9 +21,10 @@ use crate::scripted_tpm::{Tpm, GOOD};
 use crate::security::tpm_nv::approvals::{Approvals, MAGIC};
 use crate::security::tpm_nv::authorize::Policy;
 use crate::security::tpm_nv::floor_seq::raise_with;
-use crate::security::tpm_nv::pair::BOOT;
+use crate::security::tpm_nv::pair::{Pair, BOOT};
 use crate::security::tpm_nv::pair_read::{pair_read_with, PairRead};
 use crate::security::tpm_nv::policy_digest::approved;
+use crate::security::tpm_nv::start::start_policy;
 
 pub const HERE: [u8; 32] = [4; 32];
 pub const ELSEWHERE: [u8; 32] = [5; 32];
@@ -38,11 +39,23 @@ pub fn entries(list: &[(u32, [u8; 32])]) -> Policy {
 }
 
 pub fn covering(pcr4: [u8; 32]) -> Policy {
-    entries(&[0x134, 0x137, 0x138].map(|cc| (cc, approved(cc, &pcr4))))
+    entries(&WRITES.map(|cc| (cc, approved(cc, &pcr4))))
+}
+
+pub const WRITES: [u32; 3] = [0x134, 0x137, 0x138];
+
+/// The approvals that start a floor on any path, and raise none.
+pub fn start() -> Policy {
+    entries(&WRITES.map(|cc| (cc, start_policy(cc, cc == 0x138).unwrap())))
 }
 
 pub fn read(t: &mut Tpm, p: &Policy) -> PairRead {
-    pair_read_with(|c: &[u8], r: &mut [u8]| t.submit(c, r), p, BOOT)
+    read_kept(t, p, false)
+}
+
+/// `kept`: the shadow of the data volume says a floor above 0 ran here.
+pub fn read_kept(t: &mut Tpm, p: &Policy, kept: bool) -> PairRead {
+    pair_read_with(|c: &[u8], r: &mut [u8]| t.submit(c, r), p, Pair { kept, ..BOOT })
 }
 
 pub fn raise(t: &mut Tpm, p: &Policy, to: u64) -> bool {

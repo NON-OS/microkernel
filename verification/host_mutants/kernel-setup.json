@@ -514,8 +514,8 @@
  {
   "name": "floor-state-of-another-key",
   "file": "nonos-bootloader/src/security/tpm_nv/pair_state.rs",
-  "old": "(Found::Foreign, _) | (_, Found::Foreign) => PairState::Unreadable,",
-  "new": "(Found::Foreign, _) | (_, Found::Foreign) => PairState::Kept(0),",
+  "old": "| (_, Found::Foreign | Found::Firmware | Found::Silent) => PairState::Unreadable,",
+  "new": "| (_, Found::Foreign | Found::Firmware | Found::Silent) => PairState::Kept(0),",
   "crate": "userland/tpm_enroll_proofs",
   "test": "pair_state_tests"
  },
@@ -953,9 +953,9 @@
  },
  {
   "name": "refusal-of-a-missing-floor-unnamed",
-  "file": "nonos-bootloader/src/display/boot/refusal/policy.rs",
-  "old": "(b\"Air-Gapped needs a TPM\", FLOOR)",
-  "new": "(b\"Air-Gapped needs a floor\", FLOOR)",
+  "file": "nonos-bootloader/src/display/boot/refusal/platform.rs",
+  "old": "(b\"TPM rollback floor missing: none could be started\", FLOOR)",
+  "new": "(b\"TPM rollback floor missing: none was started\", FLOOR)",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "refusal::"
  },

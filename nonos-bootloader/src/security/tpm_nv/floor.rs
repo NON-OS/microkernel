@@ -17,25 +17,29 @@
 //! The rollback floor over the TCG2 protocol of the firmware.
 
 use super::authorize::Policy;
-use super::floor_seq::raise_with;
 use super::pair::{Pair, BOOT, DRIVE_MODELS, DRIVE_PACKAGES};
-use super::pair_read::{pair_read_with, PairRead};
+use super::pair_read::{pair_read_with, raise_pair, PairRead};
 use super::pcr4::pcr4_with;
 use crate::log::logger::log_info;
 use crate::security::tpm_extend::{submit_tpm_command, tpm_present};
 use crate::security::{audit, AuditEvent, TpmFloor};
 use uefi::table::boot::BootServices;
 
+/// The pair of the boot image on this machine, whose floor shadow is `shadow`.
+fn boot_pair(shadow: Option<u64>) -> Pair {
+    Pair { kept: shadow.is_some_and(|index| index > 0), ..BOOT }
+}
+
 /// The rollback floor of the TPM, or why there is none. Without a release key
 /// nothing can be read or started. A base set on this read is said and audited: a new
 /// TPM, a cleared one, or the first boot after the old pair.
-pub fn read_floor(bs: &BootServices, policy: Option<&Policy>) -> TpmFloor {
+pub fn read_floor(bs: &BootServices, policy: Option<&Policy>, shadow: Option<u64>) -> TpmFloor {
     if !tpm_present(bs) {
         return TpmFloor::Absent;
     }
     let Some(policy) = policy else { return TpmFloor::NoKey };
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
-    match pair_read_with(submit, policy, BOOT) {
+    match pair_read_with(submit, policy, boot_pair(shadow)) {
         PairRead::Floor { floor, set } => {
             if set {
                 log_info("rollback", "floor base set on the protected tpm pair");
@@ -57,7 +61,7 @@ pub fn commit_floor(bs: &BootServices, policy: &Policy, target: u64) -> bool {
         return false;
     }
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
-    raise_with(submit, policy, target)
+    raise_pair(submit, policy, BOOT, target)
 }
 
 /// PCR 4 now, the value the approvals of the floor must name; `None` without a TPM.

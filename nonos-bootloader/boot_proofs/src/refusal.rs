@@ -41,7 +41,7 @@ fn a_refusal_under_a_saved_policy_names_the_policy() {
         let (plain, saved) = (advice(reason, false), advice(reason, true));
         assert_eq!((plain.title, plain.what), (saved.title, saved.what));
         let has = |w: &[u8]| plain.remedy.windows(w.len()).any(|x| x == w);
-        let circle = has(b"ready") || has(b"Start Standard");
+        let circle = has(b"shows as ready") || has(b"Start Standard");
         assert_eq!(plain.remedy != saved.remedy, circle, "{}", String::from_utf8_lossy(reason));
         if circle {
             changed += 1;
@@ -50,19 +50,18 @@ fn a_refusal_under_a_saved_policy_names_the_policy() {
             assert!(way.iter().any(|w| words.contains(w)), "{words}");
         }
     }
-    assert_eq!(changed, 6);
+    assert_eq!(changed, 7);
 }
 
 /// The words the floor check stops with are the ones the advice is found by.
 #[test]
 fn a_missing_floor_is_named_and_not_reported_as_unknown() {
     let site = include_str!("../../src/boot/crypto/rollback/floor.rs");
-    assert!(site.contains("\"{} needs a TPM: its rollback floor"));
-    for mode in ["Hardened", "Air-Gapped"] {
-        let a = advice::advice(format!("{mode} needs a TPM: its rollback floor").as_bytes(), false);
-        assert_eq!(a.title, b"No rollback floor in the TPM");
-        assert!(a.remedy.starts_with(b"Start Standard once."));
-    }
+    assert!(site.contains("show_error_screen(why.stop.as_bytes());"));
+    let why = crate::security::anti_rollback::TpmFloor::NotStarted.words(None);
+    let a = advice::advice(why.stop.as_bytes(), false);
+    assert_eq!(a.title, b"No rollback floor in the TPM");
+    assert!(a.remedy.starts_with(b"Start Standard once."));
 }
 
 /// A kernel whose trailer holds no STARK is refused for the

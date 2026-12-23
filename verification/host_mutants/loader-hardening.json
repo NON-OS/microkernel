@@ -587,8 +587,8 @@
  {
   "name": "floor-lost-counter-not-started",
   "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
-  "old": "none(counter_written || base_written)",
-  "new": "none(counter_written)",
+  "old": "return none(counter_written);",
+  "new": "return none(false);",
   "test": "floor_state",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
@@ -648,6 +648,78 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "start-second-increment",
+  "file": "nonos-bootloader/src/security/tpm_nv/start.rs",
+  "old": "TPM_CC_NV_INCREMENT | TPM_CC_NV_WRITE => Some(false),",
+  "new": "TPM_CC_NV_WRITE => Some(false),\n        TPM_CC_NV_INCREMENT => None,",
+  "test": "floor_start",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-state-not-asked",
+  "file": "nonos-bootloader/src/security/tpm_nv/start.rs",
+  "old": "&[written as u8]]",
+  "new": "&[1u8]]",
+  "test": "floor_start",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-not-tried",
+  "file": "nonos-bootloader/src/security/tpm_nv/authorize.rs",
+  "old": "|session| policy_nv_written(session, written))",
+  "new": "|session| policy_nv_written(session, !written))",
+  "test": "floor_start",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-taken-on-measured-path",
+  "file": "nonos-bootloader/src/security/tpm_nv/authorize.rs",
+  "old": "session_for(submit, policy, cc, policy_pcr).or_else(|| {",
+  "new": "None.or_else(|| {",
+  "test": "floor_start",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-base-said-written",
+  "file": "nonos-bootloader/src/security/tpm_nv/floor_seq.rs",
+  "old": "TPM_CC_NV_WRITE, false)",
+  "new": "TPM_CC_NV_WRITE, true)",
+  "test": "floor_start",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-over-a-deleted-counter",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "if base_there && matches!",
+  "new": "if !base_there && base_there && matches!",
+  "test": "floor_apart",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "start-over-an-emptied-base",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "if counter_written && p.kept =>",
+  "new": "if counter_written && !p.kept && p.kept =>",
+  "test": "floor_apart",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-over-an-emptied-base",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "PairRead::Floor { .. })\n        && raise_with",
+  "new": "PairRead::Floor { .. })\n        || raise_with",
+  "test": "floor_apart",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "floor-silent-boots-over-a-shadow",
   "file": "nonos-bootloader/src/security/anti_rollback/tpm_floor.rs",
   "old": "Self::Silent if shadow.is_none()",
@@ -670,6 +742,15 @@
   "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
   "old": "        Found::Silent if !started => PairRead::Silent,\n",
   "new": "",
+  "test": "floor_state",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-silent-over-a-written-pair",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
+  "old": "Found::Silent if !started",
+  "new": "Found::Silent if !started || started",
   "test": "floor_state",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"

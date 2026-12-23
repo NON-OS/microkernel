@@ -25,10 +25,13 @@ mod da_lockout_tests;
 mod device_secret_tests;
 mod dir;
 mod ek_tests;
+mod floor_apart_tests;
 mod floor_authorisation_tests;
 mod floor_base_deleted_tests;
 pub(crate) mod floor_release;
 mod floor_shadow_tests;
+mod floor_start_release;
+mod floor_start_tests;
 mod floor_tests;
 mod hardened_raise_tests;
 /// The kernel half of the floor shadow, for floor_shadow_tests.

@@ -53,6 +53,8 @@ pub mod settings_lock;
 pub mod settings_mac;
 #[path = "../../../../src/security/tpm_nv/settings_mark.rs"]
 pub mod settings_mark;
+#[path = "../../../../src/security/tpm_nv/start.rs"]
+pub mod start;
 #[path = "../../../../src/security/tpm_nv/submit.rs"]
 pub mod submit;
 #[path = "../../../../src/security/tpm_nv/wire.rs"]

@@ -17,6 +17,7 @@
 //! Refusals about the machine and the rollback floor.
 
 use super::advice::Advice;
+use super::policy::{FIRMWARE, FLOOR, NO_KEY};
 
 /// A clear ends every key the TPM holds, those of another system too, hence the
 /// words to have ready first.
@@ -24,7 +25,7 @@ const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TP
 
 const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
 
-pub const PLATFORM: [(&[u8], Advice); 14] = [
+pub const PLATFORM: [(&[u8], Advice); 15] = [
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
         what: b"Its rollback index is below the floor this machine keeps, so a newer release already booted here. Older releases stay refused so known flaws cannot come back.",
@@ -33,12 +34,13 @@ pub const PLATFORM: [(&[u8], Advice); 14] = [
     (b"TPM rollback floor missing: this loader has no release key", Advice {
         title: b"This loader has no release key",
         what: b"Hardened and Air-Gapped keep older kernels out by a record in the TPM. This loader was built without the release key that guards it, so it can neither read nor start one.",
-        remedy: b"Restart and choose Standard, or use a release of N\xD8NOS whose loader has the key.",
+        remedy: NO_KEY,
     }),
+    (b"TPM rollback floor missing: none could be started", FLOOR),
     (b"TPM rollback floor missing", Advice {
-        title: b"This entry needs a rollback floor in the TPM",
-        what: b"Hardened and Air-Gapped keep older kernels out by a record in the TPM. This machine has no TPM 2.0 turned on, or the release does not cover the way it boots.",
-        remedy: b"Restart and choose Standard, or turn the TPM on in the firmware settings.",
+        title: b"No TPM 2.0",
+        what: b"Hardened and Air-Gapped keep older releases out by a floor in the TPM. This machine has no TPM 2.0 turned on.",
+        remedy: FIRMWARE,
     }),
     (b"TPM does not answer", Advice {
         title: b"The TPM does not answer",

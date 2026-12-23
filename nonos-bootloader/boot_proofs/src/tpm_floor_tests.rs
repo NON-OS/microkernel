@@ -67,7 +67,7 @@ fn a_silent_tpm_stops_where_a_floor_ran_or_the_entry_needs_one() {
 fn said(floor: TpmFloor, shadow: Option<u64>) -> String {
     let w = floor.words(shadow);
     assert!(!w.log.is_empty() && !w.panel.is_empty() && !w.stop.is_empty());
-    let card = advice(w.stop.as_bytes());
+    let card = advice(w.stop.as_bytes(), false);
     assert_ne!(card.title, b"Boot stopped", "{floor:?}");
     let card = [card.title, card.what, card.remedy].map(String::from_utf8_lossy).join(" ");
     format!("{} {} {} {card}", w.log, String::from_utf8_lossy(w.panel), w.stop)

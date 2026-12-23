@@ -14,23 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The protected pair read whole, and a deleted base told apart from a new
-//! TPM (NKA-2026-006).
+//! The protected pair read whole, and a pair somebody took apart told from a
+//! new TPM (NKA-2026-006).
 //!
-//! The base is defined before the counter is first incremented, so a counter
-//! that has been written always has a base beside it. A written counter with
-//! no base therefore means the base was deleted, which before the installer
-//! seals the owner needs only the empty owner password. The loader used to
-//! define it again from the counter, and the floor began again at 0; it now
-//! refuses the boot. A TPM clear deletes both indices, so the pair starts
-//! again as on a new TPM and the floor shadow of the data volume restores the
-//! floor (floor_rule.rs): that clear is the way back.
+//! The base is defined before the counter is first incremented, and written
+//! after it. So a written counter without a base means the base was deleted,
+//! and a written base without a written counter that the counter was: started
+//! again, that counter would stand above every value it held, and the floor
+//! above every release there is. Before the installer seals the owner, either
+//! needs only the empty owner password. The loader refuses both. A base that
+//! was deleted and defined again reads like a start cut off by a power loss;
+//! the floor shadow of the data volume tells the two apart, for only a floor
+//! that ran leaves one above 0. A TPM clear deletes both indices, so the pair
+//! starts again as on a new TPM and the shadow holds the floor meanwhile
+//! (floor_rule.rs): that clear is the way back.
 
 use super::authorize::Policy;
-use super::floor_seq::{base, counter_value, ours, ran, Submit};
+use super::floor_seq::{base, counter_value, raise_with, ran, Submit};
 use super::name_check::{found, Found};
 use super::pair::{define, nv_public, Pair, BASE_ATTRIBUTES, COUNTER_ATTRIBUTES};
 use super::policy_digest::auth_policy;
+
+#[path = "base_start.rs"]
+mod base_start;
+pub use base_start::{base_start, BaseStart};
 
 /// What the pair gave.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,29 +55,6 @@ pub enum PairRead {
     Broken,
     /// The TPM did not answer, and nothing it said tells of a floor.
     Silent,
-}
-
-/// What the base index found beside the counter means.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BaseStart {
-    /// The base of the loader; `written` once the policy wrote it.
-    Use { written: bool },
-    /// No base and a counter never written: a new pair, define the base.
-    Define,
-    /// No base beside a written counter: it was deleted.
-    Deleted,
-    /// Another definition: the floor cannot be read from it.
-    Unusable,
-}
-
-/// The rule, for each base found and whether the counter was written.
-pub fn base_start(counter_written: bool, base: Found) -> BaseStart {
-    match base {
-        Found::Ours { written } => BaseStart::Use { written },
-        Found::Absent if counter_written => BaseStart::Deleted,
-        Found::Absent => BaseStart::Define,
-        Found::Foreign | Found::Firmware | Found::Silent => BaseStart::Unusable,
-    }
 }
 
 /// No floor; `started`: some of the pair was written before.
@@ -92,19 +76,27 @@ fn without(found: Found, started: bool) -> PairRead {
     }
 }
 
-/// The pair read over `submit`: the index of the counter ready, then the base,
-/// defined before the first increment of the counter, then the floor.
+/// The pair read over `submit`: both looked at, then the index of the counter
+/// ready, then the base, defined before the first increment of the counter,
+/// then the floor.
 pub fn pair_read_with(mut submit: impl Submit, policy: &Policy, p: Pair) -> PairRead {
     let auth = auth_policy(&policy.key_name());
     let counter_public = nv_public(p.counter, COUNTER_ATTRIBUTES, &auth);
     let base_public = nv_public(p.base, BASE_ATTRIBUTES, &auth);
-    let counter = ours(&mut submit, p.counter, &counter_public);
+    let counter_found = found(&mut submit, p.counter, &counter_public);
     let base_found = found(&mut submit, p.base, &base_public);
-    let counter_written = match counter {
+    let base_there = base_found == Found::Ours { written: true };
+    if base_there && matches!(counter_found, Found::Absent | Found::Ours { written: false }) {
+        return PairRead::Broken;
+    }
+    let counter_written = match base_start::ready(&mut submit, counter_found, &counter_public) {
         Ok(written) => written,
-        Err(other) => return without(other, base_found == Found::Ours { written: true }),
+        Err(other) => return without(other, base_there),
     };
     let base_written = match base_start(counter_written, base_found) {
+        BaseStart::Use { written: false } if counter_written && p.kept => {
+            return PairRead::BaseDeleted
+        }
         BaseStart::Use { written } => written,
         BaseStart::Define if ran(&mut submit, &define(&base_public)) => false,
         BaseStart::Define => return PairRead::NotStarted,
@@ -112,11 +104,18 @@ pub fn pair_read_with(mut submit: impl Submit, policy: &Policy, p: Pair) -> Pair
         BaseStart::Unusable => return without(base_found, counter_written),
     };
     let Some(value) = counter_value(&mut submit, policy, p) else {
-        return none(counter_written || base_written);
+        return none(counter_written);
     };
     match base(&mut submit, policy, base_written, value, p) {
         Some((value, b, set)) => PairRead::Floor { floor: value - b, set },
         /* The counter is written by now, so the pair is started in part. */
         None => PairRead::Broken,
     }
+}
+
+/// Raise the floor of the boot pair `p` to `target`. A pair taken apart is no
+/// floor to raise, in the modes whose boot goes on without one either.
+pub fn raise_pair(mut submit: impl Submit, policy: &Policy, p: Pair, target: u64) -> bool {
+    matches!(pair_read_with(&mut submit, policy, p), PairRead::Floor { .. })
+        && raise_with(submit, policy, target)
 }

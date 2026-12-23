@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The NV commands of the TPM of scripted_tpm.rs. A write holds the session
+//! PolicyAuthorize and the NV commands of the TPM of scripted_tpm.rs. A write holds the session
 //! to the authPolicy of the index and to PolicyNvWritten; a counter starts
 //! above every counter there ever was.
 
-use super::scripted_tpm::Tpm;
+use super::scripted_tpm::{sha, Tpm, REFUSED};
 use crate::security::tpm_nv::pair::*;
-use crate::security::tpm_nv::policy_digest::name_of;
+use crate::security::tpm_nv::policy_digest::{name_of, FLOOR_REF};
 
 const HANDLE: u32 = 0x18B;
-const REFUSED: u32 = 0x99D;
 const UNINITIALIZED: u32 = 0x14A;
 
 #[derive(Clone)]
@@ -43,6 +42,17 @@ impl Index {
 }
 
 impl Tpm {
+    /// PolicyAuthorize: the session holds what the ticket was made for.
+    pub fn authorize(&mut self, b: &[u8]) -> Result<Vec<u8>, u32> {
+        let (approved, name) = (&b[6..38], &b[42 + FLOOR_REF.len()..][..34]);
+        if approved != self.session.digest || b[b.len() - 32..] != sha(&[approved, FLOOR_REF]) {
+            return Err(REFUSED);
+        }
+        let first = sha(&[&[0; 32], &0x16Au32.to_be_bytes(), name]);
+        self.session.digest = sha(&[&first, FLOOR_REF]);
+        Ok(vec![])
+    }
+
     pub fn nv_command(&mut self, cc: u32, b: &[u8], index: u32) -> Result<Vec<u8>, u32> {
         if cc == 0x12A {
             return self.define(b);

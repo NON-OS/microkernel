@@ -37,7 +37,14 @@ fn submit(cmd: &[u8], out: &mut [u8]) -> Option<usize> {
 /// Every base the name check can find, beside a counter written or not.
 #[test]
 fn the_rule_over_every_base_and_counter() {
-    let bases = [Found::Absent, Found::Ours { written: false }, Found::Ours { written: true }, Found::Foreign, Found::Firmware, Found::Silent];
+    let bases = [
+        Found::Absent,
+        Found::Ours { written: false },
+        Found::Ours { written: true },
+        Found::Foreign,
+        Found::Firmware,
+        Found::Silent,
+    ];
     for counter_written in [false, true] {
         for base in bases {
             let want = match (base, counter_written) {
@@ -53,21 +60,33 @@ fn the_rule_over_every_base_and_counter() {
 
 #[test]
 fn a_deleted_base_is_refused_and_a_clear_starts_the_pair_again() {
-    let Some(t) = Swtpm::start("a_deleted_base_is_refused_and_a_clear_starts_the_pair_again") else {
+    let Some(t) = Swtpm::start("a_deleted_base_is_refused_and_a_clear_starts_the_pair_again")
+    else {
         panic!("swtpm is needed: this test proves the loader's refusal");
     };
     let p = here(&t);
     assert!(raise_with(submit, &p, 3), "release 3 boots");
-    assert!(attempt(&t, "tpm2_nvundefine", &["0x01000023", "-C", "o"]), "the empty owner deletes the base");
+    assert!(
+        attempt(&t, "tpm2_nvundefine", &["0x01000023", "-C", "o"]),
+        "the empty owner deletes the base"
+    );
 
-    assert_eq!(pair_read_with(submit, &p, BOOT), PairRead::BaseDeleted, "a written counter without its base");
+    assert_eq!(
+        pair_read_with(submit, &p, BOOT),
+        PairRead::BaseDeleted,
+        "a written counter without its base"
+    );
     assert_eq!(floor_with(submit, &p), None, "no floor is read from it");
     assert!(!raise_with(submit, &p, 1), "and nothing raises it");
     assert!(!attempt(&t, "tpm2_nvreadpublic", &["0x01000023"]), "the base was not defined again");
 
     tool(Some(&t), "tpm2_clear", &["-c", "p"]);
     let p = here(&t);
-    assert_eq!(pair_read_with(submit, &p, BOOT), PairRead::Floor { floor: 0, set: true }, "a clear starts it again");
+    assert_eq!(
+        pair_read_with(submit, &p, BOOT),
+        PairRead::Floor { floor: 0, set: true },
+        "a clear starts it again"
+    );
     assert!(raise_with(submit, &p, 3), "and the release raises it, held meanwhile by the shadow");
     assert_eq!(floor_with(submit, &p), Some(3));
 }
@@ -80,7 +99,15 @@ fn a_new_tpm_defines_the_base_before_the_counter_is_written() {
         panic!("swtpm is needed: this test proves the define order");
     };
     let other = super::floor_release::policy(7, &[[0xEE; 32]]);
-    assert_eq!(pair_read_with(submit, &other, BOOT), PairRead::NotStarted, "an unapproved loader cannot start it");
+    assert_eq!(
+        pair_read_with(submit, &other, BOOT),
+        PairRead::NotStarted,
+        "an unapproved loader cannot start it"
+    );
     assert!(attempt(&t, "tpm2_nvreadpublic", &["0x01000023"]), "but the base is defined already");
-    assert_eq!(pair_read_with(submit, &here(&t), BOOT), PairRead::Floor { floor: 0, set: true }, "not a deleted base");
+    assert_eq!(
+        pair_read_with(submit, &here(&t), BOOT),
+        PairRead::Floor { floor: 0, set: true },
+        "not a deleted base"
+    );
 }

@@ -21,8 +21,10 @@ tools/nonos-release-floor-check runs on a published image.
 The file is fit when it is the NONOSFA1 file of the release, not a development
 NONOSFD1 one; every entry is a floor command whose signature verifies against
 the release policy key the loader pins (NONOS_DEVICE_POLICY_PUBKEY, 64 bytes,
-x then y); and every (family, boot path) the release declares has an entry for
-each of the three commands, approved at its PCR 4. The loader needs all three
+x then y); every entry is for a declared boot path or is one of the three that
+start a floor (floor.start), so nothing else the key signed ships unseen; and
+every (family, boot path) the release declares has an entry for each of the
+three commands, approved at its PCR 4. The loader needs all three
 to start a floor on a new TPM: the increment, the base write and its lock."""
 
 import struct
@@ -75,6 +77,8 @@ def problems(data, key, declared):
     if len(body) % ENTRY_LEN or len(body) // ENTRY_LEN > ENTRIES_MAX:
         return out + [f"floor.approval holds {len(body)} bytes of entries: not whole 100-byte entries, "
                       f"or more than {ENTRIES_MAX}"]
+    known = {(cc, floor.start(cc)) for cc in floor.COMMANDS}
+    known |= {(cc, floor.approved(cc, pcr4)) for _, _, pcr4 in declared for cc in floor.COMMANDS}
     good = set()
     for i in range(0, len(body), ENTRY_LEN):
         cc = struct.unpack(">I", body[i:i + 4])[0]
@@ -83,6 +87,8 @@ def problems(data, key, declared):
             out.append(f"entry {i // ENTRY_LEN}: command code {cc:#x} is not a floor command")
         elif not _verified(key, policy, r, s):
             out.append(f"entry {i // ENTRY_LEN}: the signature does not verify against the release policy key")
+        elif (cc, policy) not in known:
+            out.append(f"entry {i // ENTRY_LEN}: {NAMES[cc]} for no declared boot path and no start")
         else:
             good.add((cc, policy))
     for family, boot, pcr4 in declared:

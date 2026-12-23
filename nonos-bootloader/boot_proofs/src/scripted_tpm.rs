@@ -23,10 +23,10 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
 use super::scripted_nv::Index;
-use crate::security::tpm_nv::policy_digest::{name_of, FLOOR_REF, PCR_SELECTION};
+use crate::security::tpm_nv::policy_digest::{name_of, PCR_SELECTION};
 
 pub const GOOD: u8 = 0x77;
-const REFUSED: u32 = 0x99D;
+pub const REFUSED: u32 = 0x99D;
 const SESSION: u32 = 0x0300_0000;
 
 pub fn sha(parts: &[&[u8]]) -> [u8; 32] {
@@ -49,6 +49,8 @@ pub struct Tpm {
     pub owner_empty: bool,
     /// Commands the TPM does not answer, by code; and what each command was.
     pub mute: Vec<u32>,
+    /// The commands left before the power goes.
+    pub left: Option<usize>,
     pub sent: Vec<u32>,
     pub session: Session,
 }
@@ -56,15 +58,25 @@ pub struct Tpm {
 impl Tpm {
     pub fn new(pcr4: [u8; 32]) -> Self {
         let (nv, session) = (BTreeMap::new(), Session::default());
-        Tpm { nv, pcr4, highest: 40, owner_empty: true, mute: vec![], sent: vec![], session }
+        Tpm {
+            nv,
+            pcr4,
+            highest: 40,
+            owner_empty: true,
+            mute: vec![],
+            left: None,
+            sent: vec![],
+            session,
+        }
     }
 
     pub fn submit(&mut self, cmd: &[u8], out: &mut [u8]) -> Option<usize> {
         let cc = u32::from_be_bytes(cmd[6..10].try_into().unwrap());
         self.sent.push(cc);
-        if self.mute.contains(&cc) {
+        if self.mute.contains(&cc) || self.left == Some(0) {
             return None;
         }
+        self.left = self.left.map(|n| n - 1);
         let (rc, body) = self.run(cc, &cmd[10..]).map_or_else(|rc| (rc, vec![]), |b| (0, b));
         let mut r = vec![0x80, 0x01];
         r.extend_from_slice(&(10 + body.len() as u32).to_be_bytes());
@@ -106,16 +118,5 @@ impl Tpm {
             0x16A => self.authorize(b),
             _ => self.nv_command(cc, b, at(0)),
         }
-    }
-
-    /// PolicyAuthorize: the session holds what the ticket was made for.
-    fn authorize(&mut self, b: &[u8]) -> Result<Vec<u8>, u32> {
-        let (approved, name) = (&b[6..38], &b[42 + FLOOR_REF.len()..][..34]);
-        if approved != self.session.digest || b[b.len() - 32..] != sha(&[approved, FLOOR_REF]) {
-            return Err(REFUSED);
-        }
-        let first = sha(&[&[0; 32], &0x16Au32.to_be_bytes(), name]);
-        self.session.digest = sha(&[&first, FLOOR_REF]);
-        Ok(vec![])
     }
 }
