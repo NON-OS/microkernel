@@ -9,51 +9,51 @@
  * required and has no switch.
  */
 
-use crate::render::ink::{body_line, draw_text};
-use crate::render::layout::APPS_PURPOSE_AT;
+use crate::render::chrome::Key;
+use crate::render::ink::Style;
+use alloc::vec::Vec;
+
 use nonos_policy_proto::apps::REQUIRED;
 
+use crate::render;
 use crate::render::theme::{FG, HINT};
-use crate::render::{self, widgets::lines, widgets::rows, widgets::text::cat};
+use crate::render::widgets::lines;
+use crate::render::widgets::rows::{self, Row};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
 const K_SPACE: u32 = 0x20;
 
 const OFF_MEANS: &[&[u8]] = &[
-    b"Off: the app is not started, and its dock icon does not open it.",
-    b"Linux and Qwen off: qwen and Linux packages do not run.",
-    b"Drivers and the network start before setup; none is chosen here.",
+    b"An app turned off is not started and does not open. Without Linux and Qwen, Linux packages do not run either.",
 ];
 
+const KEYS: &[Key] =
+    &[("\u{2191}\u{2193}", "Choose"), ("Space", "On or off"), ("Enter", "Next"), ("Esc", "Back")];
+
 pub fn draw(ctx: &Context) {
-    let sub = b"Up and Down to move, SPACE turns the app on or off";
-    render::frame(ctx, b"Apps", sub, b"SPACE ON/OFF  ENTER NEXT  ESC BACK");
-    let (w, h) = (ctx.width, ctx.height);
+    render::frame(ctx, b"Apps", b"Which apps does this computer start?", KEYS);
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let (mut text, mut items) = ([[0u8; 32]; 8], [&b""[..]; 8]);
+    let cv = &mut render::canvas(ctx);
+    let mut items = [Row::default(); 8];
     let mut n = 0;
-    for (app, out) in crate::apps::listed(ctx.apps_present).zip(text.iter_mut()) {
-        let mark: &[u8] = if ctx.apps_off & app.bit != 0 { b"off  " } else { b"on   " };
-        items[n] = cat(out, &[mark, app.name]);
+    for (app, item) in crate::apps::listed(ctx.apps_present).zip(items.iter_mut()) {
+        let value: &[u8] = if ctx.apps_off & app.bit != 0 { b"Off" } else { b"On" };
+        *item = Row { name: app.name, about: app.purpose, value, help: b"", shut: false };
         n += 1;
     }
-    let mut y = rows::list(cv, x, l.body_y, &items[..n], ctx.apps_sel as usize);
-    // Each app's purpose in its own row, drawn after the rows so the lit row's
-    // fill is under it rather than over it.
-    let text_dy = l.row_h.saturating_sub(body_line(w, h)) / 2;
-    for (i, app) in crate::apps::listed(ctx.apps_present).take(n).enumerate() {
-        let top = l.body_y + l.row_h * i as u32 + text_dy;
-        draw_text(cv, x + APPS_PURPOSE_AT * l.unit, top, app.purpose, HINT);
+    let y = if n == 0 {
+        lines::say(cv, l.body_y, b"No app in this image can be turned off.", Style::Body, FG)
+    } else {
+        rows::list(cv, &items[..n], ctx.apps_sel as usize)
+    };
+    let mut always = Vec::from(&b"Always on. "[..]);
+    for what in REQUIRED {
+        always.extend_from_slice(what);
+        always.extend_from_slice(b". ");
     }
-    y += l.gap;
-    if n == 0 {
-        y = lines::text(cv, x, y, &[b"This image carries no app that can be turned off."], FG);
-    }
-    y = lines::text(cv, x, y, &[b"Required, always on:"], FG);
-    y = lines::text(cv, x + 2 * l.unit, y, &REQUIRED, HINT);
-    lines::text(cv, x, y + l.gap, OFF_MEANS, HINT);
+    let y = lines::say(cv, y + l.gap, always.trim_ascii_end(), Style::Hint, HINT);
+    lines::hints(cv, y, OFF_MEANS, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

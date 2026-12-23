@@ -20,27 +20,12 @@
 use crate::displays::canvases;
 use crate::literals::literals;
 use crate::server::order::PHASE_NAMES;
-use crate::wizard_layout::{column, layout, Layout, REVIEW_VALUE_AT};
-use crate::{label_w, measure, release, Face};
+use crate::wizard_layout::{layout, Layout};
+use crate::{measure, Face};
 
-fn body(l: &Layout, s: &str) -> u32 {
-    measure(s, Face::Body, l.body_px, 0.0)
-}
-
-fn caps(s: &str) -> String {
-    s.chars().map(|c| c.to_ascii_uppercase()).collect()
-}
-
-/// A literal setup shows as keys in mono capitals: letters, none lower case.
-fn is_keys(s: &str) -> bool {
-    s.chars().any(|c| c.is_ascii_alphabetic()) && !s.chars().any(|c| c.is_ascii_lowercase())
-}
-
-fn every_canvas(mut check: impl FnMut(&str, &Layout, u32)) {
+fn every_canvas(mut check: impl FnMut(&str, &Layout)) {
     for c in canvases() {
-        let l = layout(c.width, c.height);
-        let (_, col_w) = column(c.width, l.unit);
-        check(&format!("{}x{}", c.width, c.height), &l, col_w);
+        check(&format!("{}x{}", c.width, c.height), &layout(c.width, c.height));
     }
 }
 
@@ -55,69 +40,50 @@ fn the_brand_faces_load_and_measure() {
         assert!(crate::line_h(face, 17.0) >= 17);
     }
     assert!(measure("NONOS", Face::Body, 34.0, 0.0) > measure("NONOS", Face::Body, 17.0, 0.0));
-    assert!(label_w("ENTER NEXT", 14.0) > measure("ENTER NEXT", Face::Mono, 14.0, 0.0));
 }
 
 #[test]
-fn every_step_fits_the_panel() {
-    every_canvas(|at, l, _| {
+fn every_phase_fits_beside_the_column() {
+    every_canvas(|at, l| {
         for name in PHASE_NAMES {
-            let w = label_w("06", l.caption_px) + l.unit + l.unit / 4 + label_w(name, l.caption_px);
-            assert!(l.steps_x + w + l.unit <= l.panel_w, "{at}: step {name} is {w} wide");
-        }
-        for s in ["FIRST-BOOT SETUP".to_string(), release()] {
-            let w = label_w(&s, l.label_px);
-            assert!(w + 2 * l.unit <= l.panel_w, "{at}: {s} is {w} wide");
+            let w = measure(name, Face::Headline, l.rail_px, 0.0);
+            assert!(l.edge + w + l.px(8) <= l.col_x - l.reach, "{at}: {name} is {w} wide");
         }
     });
 }
 
+/// Lines break between words, so a line fits when each of its words does.
+/// The narrowest text is set in is the answers of the review.
 #[test]
-fn every_line_setup_draws_fits_the_column() {
+fn every_word_setup_draws_fits_its_line() {
     let lines = literals("../capsule_setup_wizard/src", true);
-    assert!(lines.len() > 150, "the scan found the screens' text");
-    every_canvas(|at, l, col_w| {
+    assert!(lines.len() > 120, "the scan found the screens' text");
+    every_canvas(|at, l| {
         for lit in &lines {
-            let t = &lit.text;
-            let w = if is_keys(t) { label_w(t, l.caption_px) } else { body(l, t) };
-            assert!(w <= col_w, "{at}: {} \"{t}\" is {w} wide, the column {col_w}", lit.file);
-            // Anything short enough to be a list item or a title fits a row
-            // and the title size.
-            if t.chars().count() <= 40 && !is_keys(t) {
-                assert!(w + 3 * l.unit <= l.list_w, "{at}: \"{t}\" overflows a row");
-                let title = measure(t, Face::Headline, l.title_px, 0.0);
-                assert!(title <= col_w, "{at}: \"{t}\" as a title is {title} wide");
+            for word in lit.text.split(' ') {
+                let w = measure(word, Face::Headline, l.body_px, 0.0);
+                assert!(w <= l.col_w - l.px(290), "{at}: {} \"{word}\"", lit.file);
             }
         }
     });
 }
 
 #[test]
-fn text_put_together_at_run_time_fits_too() {
+fn text_put_together_at_run_time_takes_two_lines_at_most() {
     let wifi_driver = literals("../nonos_wifi_client/src/driver", false);
     let wifi_saved = literals("../nonos_wifi_client/src/saved", false);
-    every_canvas(|at, l, col_w| {
-        let fits = |s: &str, room: u32| {
-            let w = body(l, s);
-            assert!(w <= room, "{at}: \"{s}\" is {w} wide, has {room}");
+    assert!(!wifi_driver.is_empty() && !wifi_saved.is_empty());
+    every_canvas(|at, l| {
+        let fits = |s: &str, px: f32| {
+            let w = measure(s, Face::Body, px, 0.0);
+            // A fifth of a line may be left over where one breaks.
+            assert!(w * 10 <= 18 * l.col_w, "{at}: \"{s}\" is {w} wide");
         };
-        let stars: String = core::iter::repeat_n('*', 64).collect();
-        fits(&format!("Passphrase: {stars}"), col_w);
         for lit in &wifi_driver {
-            fits(&format!("Wi-Fi card: rtl8821ce: {}", lit.text), col_w);
+            fits(&format!("Wi-Fi card: rtl8821ce: {}", lit.text), l.hint_px);
         }
         for lit in &wifi_saved {
-            fits(&format!("Cannot remember it: {}", lit.text), col_w);
+            fits(&format!("Cannot remember it: {}", lit.text), l.body_px);
         }
-        let marker = label_w("PHASE 06 OF 06", l.caption_px) + l.caption_px as u32;
-        assert!(marker <= col_w, "{at}: the step marker");
-        let scrolled = caps("rows 10 to 18 of 18, Up and Down scroll");
-        assert!(label_w(&scrolled, l.caption_px) <= l.list_w, "{at}: the Qwen window line");
-        // A 32 character network name in a row, and a 63 character computer
-        // name beside its heading on the review.
-        fits("Riverside-Library-Guest-Network5", l.list_w - 3 * l.unit);
-        let host = "workstation-lab-02-second-floor-east-wing-near-the-print-room-x";
-        assert_eq!(host.len(), 63);
-        fits(host, col_w - REVIEW_VALUE_AT * l.unit);
     });
 }

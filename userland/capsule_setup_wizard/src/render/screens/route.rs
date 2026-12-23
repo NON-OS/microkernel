@@ -6,39 +6,45 @@
 use nonos_policy_proto::route::DIRECT;
 use nonos_policy_proto::route::{NYM, TOR};
 
-use crate::render::theme::FG;
-use crate::render::{self, widgets::lines, widgets::rows};
+use crate::render;
+use crate::render::chrome;
+use crate::render::theme::HINT;
+use crate::render::widgets::lines;
+use crate::render::widgets::rows::{self, Row};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
 /// The rows offered: Direct only in a development or lab build, the one kind
 /// that carries it (nonos_route_choice direct-route).
-#[cfg(feature = "direct-route")]
-const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Tor", b"Direct"];
-#[cfg(not(feature = "direct-route"))]
-const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Tor"];
-
-const WHY: [&[&[u8]]; 3] = [
-    &[
-        b"Hides who you talk to, even from someone watching the whole",
-        b"internet: every packet is mixed and delayed on its way.",
-        b"Pages and downloads are slow; a large Qwen model can take hours.",
-    ],
-    &[
-        b"Onion routing through three relays, as Tor does. Sites never see",
-        b"this machine's address, and it is much faster than the mixnet.",
-        b"Someone watching both ends at once could match the traffic.",
-    ],
-    &[
-        b"No anonymity network: the fastest, and nothing hides you.",
-        b"Every site, the model mirror and your own network see this",
-        b"machine's address.",
-    ],
+const ROUTES: &[Row] = &[
+    Row {
+        name: b"Nym mixnet",
+        value: b"Default",
+        help: b"Hides who you talk to, even from someone watching the whole internet: every packet is mixed and delayed on its way. Pages load slowly.",
+        about: b"",
+        shut: false,
+    },
+    Row {
+        name: b"Tor",
+        value: b"Faster",
+        help: b"Three relays. Sites never see the address of this computer. Someone watching both ends at once could match the traffic.",
+        about: b"",
+        shut: false,
+    },
+    #[cfg(feature = "direct-route")]
+    Row {
+        name: b"Direct",
+        value: b"No anonymity",
+        help: b"The fastest, and nothing hides you: every site and your own network see the address of this computer.",
+        about: b"",
+        shut: false,
+    },
 ];
 
 const AFTER: &[&[u8]] = &[
-    b"The browser can still switch network for a page, and Settings",
-    b"changes this later. A route that fails never falls back to another.",
+    b"The browser and the Terminal use it. A route that fails never falls back to another.",
+    b"The browser can switch for one page, and Settings changes this later.",
+    b"App installs and Qwen models download over Tor whatever you choose here.",
 ];
 
 /// The route the row stands for, as nonos_policy_proto::route has it. A
@@ -56,14 +62,13 @@ pub fn draw(ctx: &Context) {
     render::frame(
         ctx,
         b"Network route",
-        b"Which network this machine's own traffic leaves through",
-        b"UP DOWN TO CHOOSE  ENTER NEXT  ESC BACK",
+        b"How does your traffic leave this computer?",
+        chrome::LIST,
     );
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let y = rows::list(cv, x, l.body_y, ROUTES, ctx.route_sel as usize);
-    let y = lines::text(cv, x, y + l.gap, WHY[ctx.route_sel as usize % WHY.len()], FG);
-    lines::text(cv, x, y + l.line_h, AFTER, FG);
+    let cv = &mut render::canvas(ctx);
+    let y = rows::choice(cv, ROUTES, ctx.route_sel as usize);
+    lines::hints(cv, y + l.gap, AFTER, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

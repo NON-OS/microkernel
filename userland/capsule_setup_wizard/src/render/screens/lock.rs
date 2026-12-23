@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The passphrase of the lock screen: typed, then typed again, shown as stars.
+ * The passphrase of the lock screen: typed, then typed again, shown as dots.
  * Not asked when installing: the installed system asks on its first start.
  */
 
@@ -23,53 +23,55 @@ use nonos_lock::rules::Refusal;
 
 use crate::lock::{Keyed, Stage};
 use crate::render;
-use crate::render::theme::{FG, HINT};
-use crate::render::widgets::{lines, rows, text::cat};
+use crate::render::chrome::Key;
+use crate::render::ink::Style;
+use crate::render::theme::{HINT, REFUSED};
+use crate::render::widgets::{field, lines};
 use crate::server::step::{Outcome, K_ENTER, K_ENTER_LF};
 use crate::state::Context;
 
 const RULES: &[&[u8]] = &[
-    b"The screen locks after the idle time set in Settings, on Super+L,",
-    b"and when the lid closes. It is asked then, and at every start.",
-    b"At least 8 characters. Only a slow hash of it is kept.",
-    b"There is no way to recover a forgotten passphrase.",
+    b"At least 8 characters. N\xD8NOS keeps a slow hash of it, never the passphrase.",
+    b"Asked at every start, after the idle time in Settings, on Super+L and on closing the lid.",
+    b"A forgotten passphrase cannot be recovered.",
 ];
 
+const TYPE: Key = ("A to Z", "Type");
+const NEXT: Key = ("Enter", "Next");
+const BACK: Key = ("Esc", "Back");
+
 pub fn draw(ctx: &Context) {
-    let (title, keys): (&[u8], &[u8]) = match ctx.lock.stage {
+    let (sub, keys): (&[u8], &[Key]) = match ctx.lock.stage {
         Stage::New if ctx.navigation.can_defer_lock() && ctx.lock.new.is_empty() => (
-            b"Type a passphrase or press Enter to choose the mode first.",
-            b"TYPE  ENTER NEXT  ESC BACK",
+            b"Type a passphrase, or press Enter to choose the mode first.",
+            &[TYPE, ("Enter", "Choose the mode first"), BACK],
         ),
-        Stage::New => (b"Type a passphrase for the lock screen.", b"TYPE  ENTER NEXT  ESC BACK"),
-        Stage::Again => (b"Type the same passphrase again.", b"TYPE  ENTER NEXT  ESC RETYPE"),
+        Stage::New => (b"Type a passphrase for the lock screen.", &[TYPE, NEXT, BACK]),
+        Stage::Again => (b"Type the same passphrase again.", &[TYPE, NEXT, ("Esc", "Start over")]),
         Stage::Chosen => (
             b"Chosen. It is saved when setup finishes.",
-            b"ENTER NEXT  BACKSPACE CHOOSE ANOTHER  ESC BACK",
+            &[("Backspace", "Choose another"), NEXT, BACK],
         ),
     };
-    render::frame(ctx, b"Lock screen", title, keys);
+    render::frame(ctx, b"Lock screen", sub, keys);
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
+    let cv = &mut render::canvas(ctx);
     let typed = match ctx.lock.stage {
         Stage::New => ctx.lock.new.chars(),
         Stage::Again => ctx.lock.again.chars(),
         Stage::Chosen => 0,
     };
-    let mut stars = [b'*'; 64];
-    let shown = typed.min(stars.len() - 1);
-    stars[shown] = b'_';
-    let y = rows::list(cv, x, l.body_y, &[&stars[..=shown]], 0);
-    let y = lines::text(cv, x, y + l.gap, RULES, HINT);
+    let empty = if ctx.lock.stage == Stage::Chosen { "Passphrase chosen" } else { "Passphrase" };
+    let y = field::hidden(cv, l.body_y, typed, empty) + l.gap;
     let said: &[u8] = match ctx.lock.refused {
         Some(Refusal::Short) => b"At least 8 characters, and not only spaces.",
         Some(Refusal::Long) => b"At most 256 bytes.",
         Some(Refusal::NotText) => b"Use letters, digits, spaces and punctuation.",
         Some(Refusal::Mismatch) => b"The two entries differ. Type the passphrase again.",
-        None => return,
+        None => b"",
     };
-    let mut line = [0u8; 80];
-    lines::text(cv, x, y + l.gap, &[cat(&mut line, &[said])], FG);
+    let y = if said.is_empty() { y } else { lines::say(cv, y, said, Style::Body, REFUSED) + l.pad };
+    lines::hints(cv, y, RULES, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

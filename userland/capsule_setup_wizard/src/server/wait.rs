@@ -4,8 +4,12 @@
 //! needs the keyboard, while the disk may yet load consent from an earlier
 //! boot, and while the network step is listing the networks it hears.
 
+use nonos_brand::screen::commits::RETRY_MS;
+
 use crate::network;
 use crate::state::Context;
+
+use super::order::APPEARANCE;
 
 /// How long to wait for input before asking for the keyboard again.
 const GRAB_RETRY_MS: u64 = 100;
@@ -16,13 +20,28 @@ const RESTORE_RETRY_MS: u64 = 500;
 /* How often the Qwen step asks again whether the disk has loaded. */
 const DISK_RETRY_MS: u64 = 250;
 
+/// How often the picture is asked for until the store has loaded.
+const ART_RETRY_MS: u64 = 100;
+
+/// How long the keys rest on a wallpaper before it is read: longer than a
+/// held key takes to repeat, so running down the list reads none.
+const PREVIEW_REST_MS: u64 = 60;
+
 pub fn wait_ms(ctx: &Context, held: bool) -> u64 {
     if !held {
         return GRAB_RETRY_MS;
     }
     let restore = ctx.local_pending.then_some(RESTORE_RETRY_MS);
     let disk = ctx.qwen.pending.then_some(DISK_RETRY_MS);
-    [restore, network::wait_ms(ctx), disk].into_iter().flatten().min().unwrap_or(0)
+    let picture = (ctx.step == APPEARANCE && ctx.previews.wanted(ctx.wall_sel).is_some())
+        .then_some(PREVIEW_REST_MS);
+    let art = ctx.art_due.then_some(ART_RETRY_MS);
+    let commit = ctx.commits.owed().then_some(RETRY_MS);
+    [restore, network::wait_ms(ctx), disk, picture, art, commit]
+        .into_iter()
+        .flatten()
+        .min()
+        .unwrap_or(0)
 }
 
 /// Do what is due. True when the screen should be drawn again.
@@ -30,5 +49,6 @@ pub fn tick(ctx: &mut Context) -> bool {
     let restored = ctx.local_pending && super::restore_poll::poll(ctx);
     let listed = network::poll(ctx);
     let disk = ctx.qwen.refresh();
-    restored || listed || disk
+    let art = crate::setup::art::read(ctx);
+    restored || listed || disk || art || ctx.commits.owed()
 }

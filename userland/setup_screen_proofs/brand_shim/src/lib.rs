@@ -22,26 +22,22 @@ extern crate alloc;
 
 #[path = "../../../capsule_install/brand/src/faces.rs"]
 mod faces;
-#[path = "../../../capsule_install/brand/src/frame.rs"]
-mod frame;
-#[path = "../../../capsule_install/brand/src/labels.rs"]
-mod labels;
-#[path = "../../../capsule_install/brand/src/mark.rs"]
-mod mark;
+#[path = "../../../capsule_install/brand/src/logo.rs"]
+mod logo;
 #[path = "../../../capsule_install/brand/src/palette.rs"]
 pub mod palette;
+#[path = "../../../capsule_install/brand/src/pictures.rs"]
+pub mod pictures;
 #[path = "../../../capsule_install/brand/src/pixels.rs"]
 mod pixels;
 #[path = "../../../capsule_install/brand/src/release.rs"]
 mod release;
-#[path = "../../../capsule_install/brand/src/scale.rs"]
-pub mod scale;
+#[path = "../../../capsule_install/brand/src/screen/mod.rs"]
+pub mod screen;
 #[path = "../../../capsule_install/brand/src/type_set.rs"]
 mod type_set;
 
 pub use faces::Face;
-pub use frame::emblem;
-pub use labels::{label, label_w, marker};
-pub use mark::mark;
+pub use logo::{logo, logo_w};
 pub use release::release;
-pub use type_set::{line_h, measure, text};
+pub use type_set::{ascent, line_h, measure, text};

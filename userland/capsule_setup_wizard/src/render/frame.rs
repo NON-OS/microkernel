@@ -14,18 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame of a setup screen: the brand panel, then in the column beside it the
-//! step marker, the title, the line under it, and the keys under a full rule,
-//! each where the layout of the canvas puts it.
+//! The frame of a setup screen: the picture it stands on, the logo and the
+//! phase rail, the title and the line under it, and the keys along the
+//! bottom, each where the layout of the canvas puts it.
 
-use crate::render::ink::{draw_label, draw_text, draw_title};
+use alloc::vec::Vec;
 
+use crate::render::art::ground;
 use crate::render::canvas::Canvas;
-use crate::render::chrome;
+use crate::render::chrome::{self, Key};
+use crate::render::ink::latin1;
 use crate::render::layout::{layout, Layout};
-use crate::render::paint::fill_rect;
-use crate::render::theme::{self, BACKDROP, FG, HINT};
+use crate::server::order::APPEARANCE;
 use crate::state::Context;
+use nonos_brand::screen::chrome::title as title_lines;
 
 /// Where a screen is drawn: the off-screen frame show.rs puts on the
 /// surface, or the surface itself when none could be mapped.
@@ -48,26 +50,24 @@ pub fn layout_of(ctx: &Context) -> Layout {
 /// The canvas of this setup, over the buffer above.
 pub fn canvas(ctx: &Context) -> Canvas<'static> {
     let spx = ctx.stride as usize / 4;
-    Canvas { buf: buffer(ctx), spx, w: ctx.width, h: ctx.height }
+    Canvas::new(buffer(ctx), spx, layout_of(ctx))
 }
 
-pub fn frame(ctx: &Context, title: &[u8], sub: &[u8], footer: &[u8]) {
-    let w = ctx.width;
-    let l = layout_of(ctx);
+/// The shaded picture, when there is one.
+fn art(ctx: &Context) -> Option<&'static [u32]> {
+    let words = ctx.stride as usize / 4 * ctx.height as usize;
+    // SAFETY: `art` is a private mapping of `stride * height` bytes made and
+    // filled at start (setup/art.rs) and never written or unmapped after,
+    // or 0 when there is none, which is not read.
+    (ctx.art != 0).then(|| unsafe { core::slice::from_raw_parts(ctx.art as *const u32, words) })
+}
+
+pub fn frame(ctx: &Context, title: &[u8], sub: &[u8], keys: &[Key]) {
     let cv = &mut canvas(ctx);
-    for p in cv.buf.iter_mut() {
-        *p = BACKDROP;
-    }
-    chrome::panel(cv.buf, cv.spx, &l, ctx.step);
-    chrome::phase_marker(cv.buf, cv.spx, &l, ctx.step);
-    let x = l.col_x;
-    draw_title(cv, x, l.title_y, title, FG, l.title_px);
-    draw_text(cv, x, l.sub_y, sub, theme::SUB);
-    let hair = l.scale.px(1).max(1);
-    fill_rect(cv, l.panel_w + 1, l.foot_y, w, hair, theme::RULE);
-    if let Some(keys) = footer.strip_suffix(b"ESC BACK").filter(|_| ctx.navigation.editing()) {
-        draw_label(cv, x, l.keys_y, &[keys, b"ESC REVIEW"].concat(), HINT);
-    } else {
-        draw_label(cv, x, l.keys_y, footer, HINT);
-    }
+    ground(cv.buf, art(ctx), ctx.step == APPEARANCE);
+    chrome::rail(cv, ctx.step);
+    title_lines(cv, &latin1(title), &latin1(sub));
+    let editing = ctx.navigation.editing();
+    let keys: Vec<Key> = keys.iter().map(|&key| chrome::escape(key, editing)).collect();
+    chrome::keys(cv, &keys, "");
 }

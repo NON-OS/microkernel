@@ -19,7 +19,7 @@
 
 use crate::displays::canvases;
 use crate::unsaved::{said, ALL, KEYBOARD, PERSISTENCE, QWEN, THEN};
-use crate::wizard_layout::{column, layout};
+use crate::wizard_layout::layout;
 use crate::{measure, Face};
 
 fn lines(mask: u16) -> (String, String) {
@@ -69,20 +69,17 @@ fn every_name_is_said_and_none_twice() {
     assert!(b.ends_with("Computer"), "{a} / {b}");
 }
 
+/// Everything said at once takes at most three lines of the column.
 #[test]
-fn every_combination_fits_the_column() {
+fn every_combination_fits_under_the_answers() {
     for c in canvases() {
         let l = layout(c.width, c.height);
-        let (_, col_w) = column(c.width, l.unit);
-        let fits = |s: &str| {
-            let w = measure(s, Face::Body, l.body_px, 0.0);
-            assert!(w <= col_w, "{}x{}: \"{s}\" is {w} wide, has {col_w}", c.width, c.height);
-        };
-        fits(&String::from_utf8_lossy(THEN));
         for mask in 1..=ALL {
             let (a, b) = lines(mask);
-            fits(&a);
-            fits(&b);
+            let s = format!("{a}, {b}. {}", String::from_utf8_lossy(THEN));
+            let w = measure(&s, Face::Body, l.hint_px, 0.0);
+            // A tenth of a line may be left over where one breaks.
+            assert!(w * 10 <= 27 * l.col_w, "{}x{}: \"{s}\" is {w} wide", c.width, c.height);
         }
     }
 }

@@ -97,6 +97,9 @@ fn forget_wipes_both_copies() {
     s.forget();
     assert_eq!(s.chosen(), None);
     assert!(s.new.is_empty() && s.again.is_empty());
+    s.failed = true;
+    s.forget();
+    assert!(!s.failed, "no passphrase is left for the keyring to have refused");
 }
 
 const RUNNER: &str = include_str!("../../capsule_setup_wizard/src/server/runner.rs");

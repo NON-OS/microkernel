@@ -10,7 +10,7 @@ use super::bits::{BROWSER, CALCULATOR, EDITOR, FILES, LINUX, MEDIA, STORE, WALLE
 pub struct App {
     pub bit: u8,
     pub name: &'static [u8],
-    /* One line: what the app is for. */
+    /* One line in Latin-1: what the app is for. */
     pub purpose: &'static [u8],
     /* The dock services it covers; none for an app without a dock icon. */
     pub services: &'static [&'static [u8]],
@@ -28,7 +28,7 @@ const fn app(
 /* In the order setup lists them. Each is on unless the person turns it off. */
 pub const OPTIONAL: [App; 8] = [
     app(BROWSER, b"Browser", b"Web pages over the network", &[b"app.browser"]),
-    app(WALLET, b"Wallet", b"NONOS wallet: keys and payments", &[b"app.nonos_wallet"]),
+    app(WALLET, b"Wallet", b"N\xD8NOS wallet: keys and payments", &[b"app.nonos_wallet"]),
     app(STORE, b"App store", b"Browse and install signed apps", &[b"app.store"]),
     app(FILES, b"Files", b"Browse and open files", &[b"app.file_manager"]),
     app(EDITOR, b"Text editor", b"Write and edit text files", &[b"app.text_editor"]),

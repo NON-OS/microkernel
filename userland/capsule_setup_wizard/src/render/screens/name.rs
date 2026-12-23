@@ -19,49 +19,51 @@
  * refused key was refused.
  */
 
-use crate::name::{check, NAME_MAX};
+use crate::name::check;
 use crate::render;
-use crate::render::theme::{FG, HINT};
-use crate::render::widgets::{lines, rows, text::cat};
+use crate::render::chrome::Key;
+use crate::render::ink::Style;
+use crate::render::theme::{HINT, REFUSED};
+use crate::render::widgets::{field, lines, text::cat};
 use crate::server::step::Outcome;
 use crate::state::Context;
 use crate::text::{key, Typed};
 
 const RULES: &[&[u8]] = &[
-    b"Lowercase letters, digits, - and _, starting with a letter.",
-    b"1 to 32 characters. Left empty, the name is nonos.",
-    b"Install mode keeps it with the other answers; amnesic does not.",
+    b"1 to 32 lowercase letters, digits, - and _, starting with a letter.",
+    b"Leave it empty to be called nonos.",
+    b"Install keeps your name; an amnesic session forgets it.",
 ];
 
+const KEYS: &[Key] = &[("A to Z", "Type a name"), ("Enter", "Next"), ("Esc", "Back")];
+
 pub fn draw(ctx: &Context) {
-    render::frame(
-        ctx,
-        b"Your name",
-        b"The account name the Terminal shows as name@host.",
-        b"TYPE A NAME  ENTER NEXT  ESC BACK",
-    );
+    render::frame(ctx, b"Your name", b"The Terminal shows it as name@host.", KEYS);
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
+    let cv = &mut render::canvas(ctx);
     let n = &ctx.name;
-    let mut shown = [0u8; NAME_MAX + 1];
-    let typed = cat(&mut shown, &[n.typed(), b"_"]);
-    let y = rows::list(cv, x, l.body_y, &[typed], 0);
-    let y = lines::text(cv, x, y + l.gap, RULES, HINT);
-    if let Some((byte, why)) = n.refused {
-        let mut line = [0u8; 64];
-        let said = cat(&mut line, &[b"Refused \"", &[byte], b"\": ", why.text()]);
-        lines::text(cv, x, y + l.gap, &[said], FG);
-    }
+    let y = field::draw(cv, l.body_y, n.typed(), "nonos") + l.gap;
+    let y = match n.refused {
+        Some((byte, why)) => {
+            let mut line = [0u8; 64];
+            let said = cat(&mut line, &[b"Refused \"", &[byte], b"\": ", why.text()]);
+            lines::say(cv, y, said, Style::Body, REFUSED) + l.pad
+        }
+        None => y,
+    };
+    lines::hints(cv, y, RULES, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
     let n = &mut ctx.name;
+    // Why a key was refused is said until the next one, whatever it does.
+    let before = n.refused.take();
     match key(&mut n.line, &mut n.len, code, check) {
-        Typed::Changed => n.refused = None,
+        Typed::Changed => {}
         Typed::Refused(why) => n.refused = Some((code as u8, why)),
         Typed::Enter => return Outcome::Advance,
         Typed::Esc => return Outcome::Back,
-        Typed::Ignored => {}
+        Typed::Ignored => n.refused = before,
     }
     Outcome::Stay
 }

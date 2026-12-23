@@ -11,7 +11,7 @@ use crate::state::Context;
 
 const PROT_READ_WRITE: i32 = 0x3;
 const OVERLAY_Z: u32 = 1;
-const FILL_ARGB: u32 = 0xFF20_3040;
+const FILL_ARGB: u32 = crate::render::theme::BACKDROP;
 
 pub fn run() -> Result<Context, &'static str> {
     let (compositor_port, router_port) = discover::wait_for_desktop()?;

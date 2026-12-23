@@ -34,7 +34,7 @@ pub const DONE: u8 = 14;
 
 /// Rail labels in screen order.
 pub const PHASE_NAMES: [&str; 6] =
-    ["KEYBOARD AND TIME", "YOU", "NETWORK", "PRIVACY", "DESKTOP", "REVIEW"];
+    ["Keyboard and time", "You", "Network", "Privacy", "Desktop", "Review"];
 
 /// The index of the phase that contains this screen.
 pub const fn phase(step: u8) -> usize {
@@ -56,10 +56,4 @@ const REVIEW_TARGETS: [u8; 9] =
 pub fn review_target(code: u32) -> Option<u8> {
     let index = code.checked_sub(u32::from(b'1'))?;
     REVIEW_TARGETS.get(index as usize).copied()
-}
-
-/// Proportion of the screen sequence reached, in pixels of the given width.
-pub fn progress(step: u8, width: u32) -> u32 {
-    let reached = u64::from(step.saturating_add(1).min(DONE));
-    (u64::from(width) * reached / u64::from(DONE)) as u32
 }

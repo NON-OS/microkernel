@@ -4,8 +4,8 @@
 //! First-boot phase order and review edit navigation.
 
 use super::order::{
-    phase, progress, review_target, APPEARANCE, DONE, HOST, KEYBOARD, LOCAL_SOFTWARE, LOCK, MODE,
-    NAME, NETWORK, PHASE_NAMES, PRIVACY, QWEN, REVIEW, TIME_ZONE,
+    phase, review_target, APPEARANCE, DONE, HOST, KEYBOARD, LOCAL_SOFTWARE, LOCK, MODE, NAME,
+    NETWORK, PHASE_NAMES, PRIVACY, QWEN, REVIEW, TIME_ZONE,
 };
 use super::step::{review_key, Navigation, Outcome, K_ENTER};
 
@@ -21,17 +21,9 @@ fn the_fourteen_screens_cover_six_phases_in_order() {
 }
 
 #[test]
-fn progress_advances_on_each_screen_and_stops_at_the_end() {
-    let width = 140;
-    for step in KEYBOARD..DONE {
-        assert_eq!(progress(step, width), 10 * u32::from(step + 1));
-    }
-    assert_eq!(progress(u8::MAX, u32::MAX), u32::MAX);
-}
-
-#[test]
 fn each_review_digit_round_trips_to_review() {
-    use crate::wizard_render::linear_footer;
+    use crate::wizard_render::{escape, PLAIN};
+    let back = PLAIN[1];
     let expected =
         [KEYBOARD, NAME, HOST, TIME_ZONE, NETWORK, APPEARANCE, QWEN, MODE, LOCAL_SOFTWARE];
     let mut nav = Navigation::default();
@@ -42,14 +34,12 @@ fn each_review_digit_round_trips_to_review() {
         assert_eq!(review_target(key), Some(step));
         assert_eq!(nav.apply(REVIEW, review_key(key), false), step);
         assert!(nav.editing());
-        if step == TIME_ZONE {
-            assert_eq!(linear_footer(nav.editing()), b"ENTER OR ESC REVIEW");
-        }
+        assert_eq!(escape(back, nav.editing()), ("Esc", "Review"));
         assert_eq!(nav.apply(step, Outcome::Stay, false), step);
         assert_eq!(nav.apply(step, Outcome::Advance, false), REVIEW);
         assert!(!nav.editing());
     }
-    assert_eq!(linear_footer(nav.editing()), b"ENTER NEXT  ESC BACK");
+    assert_eq!(escape(back, nav.editing()), ("Esc", "Back"));
     assert_eq!(nav.apply(REVIEW, review_key(u32::from(b'4')), false), TIME_ZONE);
     assert_eq!(nav.apply(TIME_ZONE, Outcome::Back, false), REVIEW);
     assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'0')), false), REVIEW);

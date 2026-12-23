@@ -98,4 +98,4 @@ pub fn said(unsaved: u16, first: &mut [u8], rest: &mut [u8]) -> (usize, usize) {
 }
 
 /// The line under them: what Enter does now.
-pub const THEN: &[u8] = b"The settings service did not take them. ENTER goes on without them";
+pub const THEN: &[u8] = b"The settings service did not take them. Enter goes on without them.";

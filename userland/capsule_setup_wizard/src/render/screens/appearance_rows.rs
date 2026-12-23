@@ -15,50 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The Appearance step's list: every wallpaper in the collection, one line
- * each, marked kept or not and the desktop's named. Where the canvas has
- * room for fewer than all, a run of them that keeps the highlighted row in
- * view is shown, and a line under it says which rows those are.
+ * The Appearance step's list: every wallpaper by name, a tick beside each
+ * one kept, and the desktop's named as such at the right edge. A canvas
+ * with room for fewer rows shows a run of them round the highlighted one.
  */
-
-use alloc::format;
 
 use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
 use nonos_policy_proto::wallpapers_kept::kept;
 
 use crate::render::canvas::Canvas;
-use crate::render::ink::{draw_label, draw_text};
-use crate::render::layout::{layout, window, WALL_CELLS};
-use crate::render::paint::fill_rect;
-use crate::render::theme::{ACCENT, FG, HINT, ROW_SEL_BG};
+use crate::render::theme::{ACCENT, ON_BAR};
+use crate::render::widgets::rows::{Row, Rows};
+use crate::render::widgets::{scroll, tick};
 use crate::state::Context;
 
-/* Draws at most `room` rows from `y`; returns the y below them. */
-pub fn draw(cv: &mut Canvas, x: u32, y: u32, ctx: &Context, room: u32) -> u32 {
-    let l = layout(cv.w, cv.h);
-    let rows = WALLPAPER_LABELS.len() as u32;
-    let (first, shown) = window(rows, room, ctx.wall_sel as u32);
-    for at in 0..shown {
-        let i = (first + at) as usize;
-        let top = y + l.line_h * at;
-        let is_kept = kept(ctx.walls_kept, i as u8);
-        let color = if is_kept { FG } else { HINT };
-        if ctx.wall_sel as usize == i {
-            fill_rect(cv, x, top, l.list_w, l.line_h, ROW_SEL_BG);
-            draw_text(cv, x + l.unit, top, b">", ACCENT);
-        }
-        let mark: &[u8] = if is_kept { b"kept" } else { b"" };
-        let desktop: &[u8] = if ctx.wall_desktop as usize == i { b"desktop" } else { b"" };
-        let cells: [&[u8]; 3] = [mark, WALLPAPER_LABELS[i], desktop];
-        for (cell, at) in cells.iter().zip(WALL_CELLS) {
-            draw_text(cv, x + at * l.unit, top, cell, color);
+pub fn draw(cv: &mut Canvas, ctx: &Context) {
+    let l = cv.l;
+    let at = Rows { w: l.px(440), row_h: l.tight_h, indent: l.px(40), ..Rows::column(&l) };
+    let sel = ctx.wall_sel as usize;
+    let mut items = [Row::default(); WALLPAPER_LABELS.len()];
+    for (i, item) in items.iter_mut().enumerate() {
+        item.name = WALLPAPER_LABELS[i];
+        item.shut = !kept(ctx.walls_kept, i as u8);
+        item.value = if ctx.wall_desktop as usize == i { b"Desktop" } else { b"" };
+    }
+    let shown = scroll::draw(cv, &at, &items, sel, l.body_end - l.body_y);
+    let side = l.px(24);
+    for row in 0..shown.rows {
+        let i = shown.first + row;
+        if kept(ctx.walls_kept, i as u8) {
+            let y = at.y + row as u32 * at.row_h + (at.row_h - side) / 2;
+            tick::draw(cv, at.x, y, side, if i == sel { ON_BAR } else { ACCENT });
         }
     }
-    let end = y + l.line_h * shown;
-    if shown == rows {
-        return end;
-    }
-    let s = format!("rows {} to {} of {rows}, Up and Down scroll", first + 1, first + shown);
-    draw_label(cv, x, end + l.unit / 2, s.as_bytes(), HINT);
-    end + l.line_h
 }
