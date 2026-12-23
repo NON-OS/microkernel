@@ -250,5 +250,11 @@
   "file": "mk/top/dev.mk",
   "old": "selftest:\n\t@$(if $(findstring --dry-run,$(SELFTEST_ARGS)),,$(NEED) selftest)",
   "new": "selftest:\n\t@$(NEED) selftest"
+ },
+ {
+  "name": "lane-under-the-host-make",
+  "file": "Makefile",
+  "old": "develop --command make --no-print-directory $@",
+  "new": "develop --command $(MAKE) --no-print-directory $@"
  }
 ]

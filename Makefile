@@ -135,9 +135,11 @@ include mk/top/dev.mk mk/top/boot.mk mk/top/config.mk
 # with the nsh release-refusal check it runs (mk/56-nsh-release.mk).
 include mk/55-dark-features.mk
 include mk/56-nsh-release.mk
+# The make of the flake by name, not $(MAKE): on macOS that is the path of its
+# own make, 3.81, which would then read these lanes.
 ifeq ($(NONOS_IN_FLAKE),)
 nonos-mk-% ci-%:
-	@$(NIX) develop --command $(MAKE) --no-print-directory $@
+	@$(NIX) develop --command make --no-print-directory $@
 else
 include $(sort $(wildcard mk/*.mk))
 endif
