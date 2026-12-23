@@ -41,6 +41,7 @@ pub fn sign_draft(
         max_priority: draft.tip,
         max_fee: draft.max_fee,
     };
+    crate::wallet::accounts::signing(state);
     let raw = sign_tx(
         state.vault.keyring_port,
         state.vault.owner_pid,

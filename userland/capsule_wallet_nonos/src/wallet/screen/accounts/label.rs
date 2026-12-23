@@ -21,6 +21,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::wallet::accounts::key_status::{status, words};
 use crate::wallet::etna::groups::shortened;
 use crate::wallet::state::State;
 
@@ -39,8 +40,14 @@ pub(super) fn labels(state: &State) -> Vec<String> {
         .iter()
         .enumerate()
         .map(|(i, a)| {
-            let open = if i == state.acct.open as usize { "  open" } else { "" };
-            format!("Account {}  {}{open}", a.index, shortened(&hex(&a.address)))
+            let is_open = i == state.acct.open as usize;
+            let open = if is_open { "  open" } else { "" };
+            /* The chain's count of sent transactions is read for the open
+             * account alone; the others say what this wallet knows. */
+            let r = &state.reads;
+            let sent = (is_open && r.nonce_ready).then_some(r.live_nonce);
+            let key = status(crate::wallet::accounts::signed(state, a.index), sent);
+            format!("Account {}  {}{open}  {}", a.index, shortened(&hex(&a.address)), words(key))
         })
         .collect()
 }

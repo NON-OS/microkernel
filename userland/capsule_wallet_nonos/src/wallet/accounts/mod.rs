@@ -23,12 +23,13 @@
 mod account;
 mod add;
 pub mod file;
+pub mod key_status;
 mod open;
 mod restore;
 mod words;
 
 pub use account::{ensure_root, reset_root, root_id, Account};
 pub use add::{add, Added};
-pub use open::{listed, save, switch};
+pub use open::{listed, save, signed, signing, switch};
 pub use restore::{restore, resume};
 pub use words::words;
