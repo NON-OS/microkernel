@@ -29,6 +29,9 @@ def run(app, target, anyway=False):
         return
     if target == "usb":
         ask_image(app)
+    elif target == "boot-image" and not app.same_image():
+        app.asking = Question("The image is of another choice.", [("b", "Build this one", lambda a: run(a, "image")),
+                                                                   ("s", "Start the older one", lambda a: go(a, "boot-image"))])
     elif target == "clean":
         app.asking = Question("Delete everything under target?", [("y", "Delete it", lambda a: go(a, "clean"))])
     else:
@@ -99,5 +102,5 @@ def ended(app, status):
     """A build of the menu came to its end."""
     app.results["image"] = status
     if status == 0:
-        record.note(app.root, record.key(app.saved or app.choice, app.cat), "built")
+        record.note(app.root, record.key(app.of or app.saved or app.choice, app.cat), "built")
     app.look()

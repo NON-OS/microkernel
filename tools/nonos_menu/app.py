@@ -38,6 +38,7 @@ class App:
         self.action = None              # [words] of the commands for the loop to run, and their target
         self.build = None               # the Steps of a running or ended build
         self.builder, self.log = None, ""
+        self.of = None                  # the choice the build that runs was started with
         self.size, self.reading = (120, 34), 0      # of the terminal; how far a page of text scrolls
         self.results, self.verdict, self.goals = {}, {}, {}
         self.problems, self.saved = [], None

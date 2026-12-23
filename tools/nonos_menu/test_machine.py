@@ -152,15 +152,19 @@ class Record(Case):
         self.assertRegex(a.tested(), r"^Built on \d+ \w+ \d{4}$")
         a.choice = a.choice.but(smp="4", name="mine")
         self.assertRegex(a.tested(), "^Built", "the machine and the name are no part of the image")
+        a.of = a.choice
         a.turn("clock")
         self.assertEqual(a.tested(), "")
+        a.saved = a.choice
+        runs.ended(a, 0)
+        self.assertEqual(a.tested(), "", "a choice saved while another was built is not the one that was built")
 
     def test_a_record_somebody_damaged_or_that_has_no_room_is_no_error(self):
         for text in ("", "[]", '{"choices": 7}', '{"choices": {"k": 7}}', '{"choices": {"k": {"built": "soon"}}}'):
             self.write(record.FILE, text)
             self.assertEqual(record.says(self.dir, "k"), "")
-        self.assertTrue(record.note(self.dir, "k", "started"))
-        self.assertIn("Started on", record.says(self.dir, "k"))
+        self.assertTrue(record.note(self.dir, "k", "opened"))
+        self.assertIn("Opened in a window on", record.says(self.dir, "k"))
         self.assertEqual(os.listdir(os.path.join(self.dir, "target")), ["menu-record.json"])
         self.write("file")
         self.assertFalse(record.note(os.path.join(self.dir, "file"), "k", "built"))

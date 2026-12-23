@@ -1,7 +1,7 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""What was built and started from this checkout, by choice: a small file under
+"""What was built and opened in a window from this checkout, by choice: a small file under
 target/ that the menu writes when a build or a start it ran ended well. A
 choice it does not name was never built, as far as anybody knows."""
 
@@ -54,7 +54,7 @@ def built(root):
 
 
 def note(root, choice_key, what, day=None):
-    """Remember that a choice was `built` or `started` today. The file is
+    """Remember that a choice was `built` or `opened` in a window today. The file is
     replaced whole; one that cannot be written is left as it is."""
     path = os.path.join(root, FILE)
     all_ = read(path)
@@ -79,13 +79,15 @@ def note(root, choice_key, what, day=None):
 
 
 def says(root, choice_key):
-    """How far a choice was tested: "Started on 3 December 2026", "Built on ...", or nothing."""
+    """How far a choice was tested: "Built on 3 December 2026", or "Opened in
+    a window on ...". That window closed without an error, which is all the
+    menu sees: whether the system came up is for the person to say."""
     mine = read(os.path.join(root, FILE)).get("choices", {})
     mine = mine.get(choice_key, {}) if isinstance(mine, dict) else {}
-    for what in ("started", "built"):
+    for what, words in (("opened", "Opened in a window"), ("built", "Built")):
         try:
             day = datetime.date.fromisoformat(mine[what])
         except (KeyError, TypeError, ValueError):
             continue
-        return f"{what.capitalize()} on {day.day} {day.strftime('%B %Y')}"
+        return f"{words} on {day.day} {day.strftime('%B %Y')}"
     return ""
