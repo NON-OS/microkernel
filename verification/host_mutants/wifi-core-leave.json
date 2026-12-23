@@ -1,0 +1,218 @@
+[
+ {
+  "name": "wifi-leave-leave-short-taken",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "if frame.len() < MAC_HEADER_LEN + 2 {",
+  "new": "if frame.len() < MAC_HEADER_LEN + 1 {",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-any-type",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "if fc_type(fc) != TYPE_MGMT || (sub",
+  "new": "if false || (sub",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-disassoc-refused",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "(sub != SUBTYPE_DEAUTH && sub != SUBTYPE_DISASSOC)",
+  "new": "(sub != SUBTYPE_DEAUTH)",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-deauth-refused",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "(sub != SUBTYPE_DEAUTH && sub != SUBTYPE_DISASSOC)",
+  "new": "(sub != SUBTYPE_DISASSOC)",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-any-subtype",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "(sub != SUBTYPE_DEAUTH && sub != SUBTYPE_DISASSOC)",
+  "new": "false",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-broadcast-refused",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "(to != &us[..] && to != &BROADCAST[..])",
+  "new": "(to != &us[..])",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-any-receiver",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "(to != &us[..] && to != &BROADCAST[..]) ||",
+  "new": "false ||",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-any-transmitter",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "|| frame[10..16] != bssid[..] {",
+  "new": "{",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-leave-reason-big-endian",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "Some(u16::from_le_bytes([frame[MAC_HEADER_LEN], frame[MAC_HEADER_LEN + 1]]))",
+  "new": "Some(u16::from_be_bytes([frame[MAC_HEADER_LEN], frame[MAC_HEADER_LEN + 1]]))",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-deauth-subtype",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "let fc = frame_control(TYPE_MGMT, SUBTYPE_DEAUTH);",
+  "new": "let fc = frame_control(TYPE_MGMT, SUBTYPE_DISASSOC);",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-deauth-reason-big-endian",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "out[MAC_HEADER_LEN..].copy_from_slice(&reason.to_le_bytes());",
+  "new": "out[MAC_HEADER_LEN..].copy_from_slice(&reason.to_be_bytes());",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-status-at-seq",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "    f[4..6].copy_from_slice(&status.to_le_bytes());\n",
+  "new": "    f[2..4].copy_from_slice(&status.to_le_bytes());\n",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-seq-dropped",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "    f[2..4].copy_from_slice(&seq.to_le_bytes());\n",
+  "new": "",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-algorithm-big-endian",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/parse_leave.rs",
+  "old": "f[0..2].copy_from_slice(&algorithm.to_le_bytes());",
+  "new": "f[0..2].copy_from_slice(&algorithm.to_be_bytes());",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-disassoc-subtype",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "pub const SUBTYPE_DISASSOC: u8 = 10;",
+  "new": "pub const SUBTYPE_DISASSOC: u8 = 11;",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-deauth-subtype-const",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "pub const SUBTYPE_DEAUTH: u8 = 12;",
+  "new": "pub const SUBTYPE_DEAUTH: u8 = 13;",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-to-us-any-receiver",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "        && frame[4..10] == us[..]\n",
+  "new": "",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-to-us-any-transmitter",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "        && frame[10..16] == bssid[..]\n        && frame[16..22]",
+  "new": "        && frame[16..22]",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-to-us-any-bssid",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "        && frame[16..22] == bssid[..]\n",
+  "new": "",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-short-taken",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "if frame.len() < MAC_HEADER_LEN + 6 || !from_bss_to_us",
+  "new": "if frame.len() < MAC_HEADER_LEN + 5 || !from_bss_to_us",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-any-sender",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "|| !from_bss_to_us(frame, us, bssid) {",
+  "new": "{",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-any-subtype",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "if fc_type(fc) != TYPE_MGMT || fc_subtype(fc) != SUBTYPE_AUTH {",
+  "new": "if fc_type(fc) != TYPE_MGMT {",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-status-offset",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "status: u16::from_le_bytes([f[4], f[5]]),",
+  "new": "status: u16::from_le_bytes([f[2], f[3]]),",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-leave-auth-body-from-4",
+  "file": "userland/nonos_wifi_core/src/dot11/auth/subtype_disassoc.rs",
+  "old": "body: &f[6..],",
+  "new": "body: &f[4..],",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
