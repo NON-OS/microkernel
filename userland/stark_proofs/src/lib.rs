@@ -32,6 +32,8 @@ mod fri_ext_tests;
 #[cfg(test)]
 mod fri_hostile_tests;
 #[cfg(test)]
+mod fri_nox_hostile_tests;
+#[cfg(test)]
 mod fri_poseidon_ext_tests;
 #[cfg(test)]
 mod fri_poseidon_tests;
@@ -41,6 +43,8 @@ mod fri_tests;
 mod keccak_tests;
 #[cfg(test)]
 mod merkle_tests;
+#[cfg(test)]
+mod nox_stark_tests;
 #[cfg(test)]
 mod ntt_tests;
 #[cfg(test)]

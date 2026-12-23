@@ -32,4 +32,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nox_proof"
+path = "fuzz_targets/nox_proof.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

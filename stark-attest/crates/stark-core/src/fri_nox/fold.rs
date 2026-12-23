@@ -30,17 +30,30 @@ pub fn scale(a: Fp4, s: Fp) -> Fp4 {
 /// The folded value of one pair at the point `x`.
 #[inline]
 pub fn fold_pair(a: Fp4, b: Fp4, beta: Fp4, x: Fp, inv2: Fp) -> Fp4 {
-    scale(a + b, inv2) + beta * scale(a - b, inv2 * x.inv())
+    fold_pair_inv(a, b, beta, x.inv(), inv2)
 }
 
-/// Fold a whole layer over the coset `shift * <omega>`.
+/// `fold_pair` given `1/x`.
+#[inline]
+fn fold_pair_inv(a: Fp4, b: Fp4, beta: Fp4, x_inv: Fp, inv2: Fp) -> Fp4 {
+    scale(a + b, inv2) + beta * scale(a - b, inv2 * x_inv)
+}
+
+/// The fold of a layer over `shift * <omega>`, in blocks across cores, each
+/// walking `1/x` as a running product rather than inverting every point.
 pub fn fold_layer(evals: &[Fp4], beta: Fp4, shift: Fp, omega: Fp, inv2: Fp) -> Vec<Fp4> {
+    const BLOCK: usize = 4096;
     let half = evals.len() / 2;
-    let mut out = Vec::with_capacity(half);
-    let mut x = shift;
-    for i in 0..half {
-        out.push(fold_pair(evals[i], evals[i + half], beta, x, inv2));
-        x = x * omega;
-    }
-    out
+    let (shift_inv, omega_inv) = (shift.inv(), omega.inv());
+    let block = |blk: usize| {
+        let (start, end) = (blk * BLOCK, ((blk + 1) * BLOCK).min(half));
+        let mut x_inv = shift_inv * omega_inv.pow(start as u64);
+        let mut out = Vec::with_capacity(end - start);
+        for i in start..end {
+            out.push(fold_pair_inv(evals[i], evals[i + half], beta, x_inv, inv2));
+            x_inv = x_inv * omega_inv;
+        }
+        out
+    };
+    crate::par::map_index(half.div_ceil(BLOCK), block).concat()
 }

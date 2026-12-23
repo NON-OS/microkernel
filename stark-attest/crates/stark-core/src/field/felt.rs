@@ -21,6 +21,7 @@
 
 use super::element::Fp;
 use super::ext::Fp2;
+use super::fp4::Fp4;
 
 /// A field a constraint can be evaluated over: the base `Fp` or its extension
 /// `Fp2`. Only the operations a transition and the composition need are required.
@@ -82,5 +83,25 @@ impl Felt for Fp2 {
     #[inline]
     fn inv(self) -> Fp2 {
         Fp2::inv(self)
+    }
+}
+
+impl Felt for Fp4 {
+    const ZERO: Fp4 = Fp4::ZERO;
+    const ONE: Fp4 = Fp4::ONE;
+
+    #[inline]
+    fn from_base(x: Fp) -> Fp4 {
+        Fp4::from_base(x)
+    }
+
+    #[inline]
+    fn pow(self, exp: u64) -> Fp4 {
+        Fp4::pow(self, exp)
+    }
+
+    #[inline]
+    fn inv(self) -> Fp4 {
+        Fp4::inv(self)
     }
 }

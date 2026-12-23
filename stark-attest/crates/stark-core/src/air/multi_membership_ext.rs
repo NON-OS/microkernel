@@ -16,9 +16,11 @@
 
 //! The extension-field face of `MultiMembership`. Both evaluations are the one
 //! generic transition, so the base form is the same polynomial and the prover
-//! may compose in the base field (`AirExt::transition_base`).
+//! may compose in the base field (`AirExt::transition_base`), and the NOX
+//! engine checks the same polynomial over `Fp4`.
 
-use super::super::super::field::{Fp, Fp2};
+use super::super::super::field::{Fp, Fp2, Fp4};
+use super::super::super::nox_stark::NoxAir;
 use super::super::spec::AirExt;
 use super::MultiMembership;
 use alloc::vec::Vec;
@@ -30,5 +32,15 @@ impl AirExt for MultiMembership {
 
     fn transition_base(&self, window: &[Fp], periodic: &[Fp]) -> Option<Vec<Fp>> {
         Some(self.transition_gen(window, periodic))
+    }
+}
+
+impl NoxAir for MultiMembership {
+    fn transition_fp(&self, window: &[Fp], periodic: &[Fp]) -> Vec<Fp> {
+        self.transition_gen(window, periodic)
+    }
+
+    fn transition_fp4(&self, window: &[Fp4], periodic: &[Fp4]) -> Vec<Fp4> {
+        self.transition_gen(window, periodic)
     }
 }
