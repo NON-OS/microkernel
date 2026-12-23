@@ -26,7 +26,7 @@ pub const LAUNCHER_APPS: [LauncherApp; 17] = [
     tile(LauncherIcon::TextEditor, b"Editor", b"app.text_editor"),
     tile(LauncherIcon::Settings, b"Settings", b"app.settings"),
     tile(LauncherIcon::ProcessManager, b"Processes", b"app.process_manager"),
-    tile(LauncherIcon::About, b"About", b"app.about"),
+    tile(LauncherIcon::About, b"Proofs", b"app.about"),
     tile(LauncherIcon::Store, b"Marketplace", b"app.store"),
     tile(LauncherIcon::Calculator, b"Calculator", b"app.calculator"),
     tile(LauncherIcon::Wallet, b"Wallet", b"app.nonos_wallet"),

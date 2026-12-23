@@ -139,7 +139,7 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/apps.rs`.
 | `pkg` | `pkg install <path> [--yes] \| remove <name> \| status` | install a package, remove one, or list what is installed |
 | `git` | `git init \| clone <url> \| add \| status \| commit -m <msg> \| log \| push \| remote` | a git client for repositories in the file store, over the chosen network |
 | `nox` | `nox [command]` | the nox command index, or a command by its nox name |
-| `run` | `run <app>` | bring the window of an app forward: files editor settings calc about procs term |
+| `run` | `run <app>` | bring the window of an app forward: files editor settings calc proofs procs term |
 | `open` | `open <app>` | the same as run |
 | `exec` | `exec <name> [argv...]` | load a store capsule as a child of this terminal and run it in the foreground |
 | `exit` | `exit` | close this terminal; quit is the same |

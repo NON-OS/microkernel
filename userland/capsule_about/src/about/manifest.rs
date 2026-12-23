@@ -28,7 +28,7 @@ const INPUT_BUTTON_DOWN_BIT: u32 = 1 << 5;
 
 pub fn manifest() -> AppManifest {
     AppManifest {
-        title: "NØNOS About".as_bytes(),
+        title: "NØNOS Proofs".as_bytes(),
         window_id: WINDOW_ID,
         kind: WindowKind::Normal,
         initial_x: WIN_X,

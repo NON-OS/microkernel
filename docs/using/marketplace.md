@@ -32,7 +32,7 @@ Seven of the 31 programs have a box that grants `WAYLAND`: swayimg, Telegram Des
 
 ## Use the Marketplace window
 
-Open `Marketplace` by typing `marketplace` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")); the app list of setup calls it `App store`. The window asks the market for its catalogue, then for the details of each listing one at a time, the selected one first.
+Open `Marketplace` by typing `marketplace` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")); the app list of setup calls it `App store`. The window asks the market for its catalogue, then for the details of each listing one at a time, the selected one first.
 
 | Key | What it does |
 |---|---|

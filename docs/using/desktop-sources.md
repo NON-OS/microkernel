@@ -14,7 +14,7 @@ The code behind each section, at the commit in the footer.
   - No percentage without an AML interpreter: `sys_battery_status` in [`src/syscall/microkernel/battery.rs:54-63`](../../src/syscall/microkernel/battery.rs#L54-L63 "sys_battery_status").
 - Opening apps
   - No dock and no Launchpad in any image: `desktop-dock` in [`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock").
-  - A label typed in a Terminal opens its app: `named` in [`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named"), and `launch` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs:51-62`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs#L51-L62 "launch").
+  - A label typed in a Terminal opens its app: `named` in [`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named"), and `launch` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs:51-62`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs#L51-L62 "launch").
   - The notices when nothing opens: `NO_WINDOW` and `OFF_AT_SETUP` in [`userland/capsule_desktop_shell/src/state/says/launch.rs:34-36`](../../userland/capsule_desktop_shell/src/state/says/launch.rs#L34-L36 "OFF_AT_SETUP").
 - Desktop icons
   - The desk lists the home folder: `HOME` in [`userland/capsule_desktop_shell/src/server/desktop/home.rs:28`](../../userland/capsule_desktop_shell/src/server/desktop/home.rs#L28 "HOME").
