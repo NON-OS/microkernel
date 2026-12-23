@@ -19,7 +19,7 @@
 //! hashes themselves, byte for byte, as the kernel of the installed disk
 //! will read them.
 
-use nonos_toolchain_bundle::CHUNK;
+use nonos_toolchain_bundle::{CHUNK, HASH_LEN};
 
 use super::copy::ToolsCopy;
 use super::error::ToolsError;
@@ -42,11 +42,15 @@ impl ToolsCopy {
             self.place(bundle.start.checked_add(offset).ok_or(ToolsError::Overflow)?, whole)?;
         let got = self.buf.get_mut(..whole).ok_or(ToolsError::Overflow)?;
         sink.read_at(lba, got)?;
+        /* Only the hashes the record has: the tail past them is sector padding. */
+        let count = usize::try_from(r.chunk_count()).map_err(|_| ToolsError::Overflow)?;
+        let held = count.checked_mul(HASH_LEN).and_then(|n| self.hashes.get(..n));
+        let held = held.ok_or(ToolsError::Overflow)?;
         let first = offset / CHUNK;
         let per = CHUNK / SECTOR_SIZE as u64;
         for (k, chunk) in (0u64..).zip(got.get(..n).unwrap_or_default().chunks(CHUNK as usize)) {
             let i = first.checked_add(k).ok_or(ToolsError::Overflow)?;
-            if r.check_chunk(&self.hashes, i, chunk).is_err() {
+            if r.check_chunk(held, i, chunk).is_err() {
                 let at = k.checked_mul(per).and_then(|s| lba.checked_add(s));
                 return Err(ToolsError::Mismatch { lba: at.ok_or(ToolsError::Overflow)? });
             }
