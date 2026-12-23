@@ -34,6 +34,8 @@
 //! part of the entry this path does not rewrite, and the rule about what may
 //! be replaced at all stays in `store_rules`.
 
+use alloc::vec::Vec;
+
 use nonos_disk_map::digest16;
 
 use super::error::BlkError;
@@ -58,7 +60,13 @@ pub fn replace(
 ) -> Result<(), BlkError> {
     let entry = entries.get(index).ok_or(BlkError::BadContainer)?;
     permitted(&entry.name, entry.len, data.len())?;
-    if data.len() as u64 > room_for(entries, &entry.name) {
+    /*
+     * The old extent is zeroed once nothing names it, so a boot loads the new
+     * bytes in place of the old: the budget is what every other entry leaves.
+     */
+    let others: Vec<TocEntry> =
+        entries.iter().enumerate().filter(|(i, _)| *i != index).map(|(_, e)| e.clone()).collect();
+    if data.len() as u64 > room_for(&others, &entry.name) {
         return Err(BlkError::NoSpace);
     }
     let at = free_extent(entries, floor, data.len() as u64);
