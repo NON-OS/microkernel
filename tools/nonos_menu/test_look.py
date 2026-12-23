@@ -184,6 +184,16 @@ class Keys(unittest.TestCase):
         self.assertEqual(decode(b"\x1b", final=True), (["esc"], b""))
         self.assertEqual(decode(b"\x1b[", final=True), ([], b""))
 
+    def test_a_paste_is_one_thing_whatever_is_in_it(self):
+        self.assertEqual(decode(b"\x1b[200~s\x1b[Aq\ty\x1b[201~q"), ([("paste", "s[Aqy"), "q"], b""))
+        self.assertEqual(decode(b"\x1b[200~first\rsecond\x1b[201~"), ([("paste", "first")], b""), "one line, and no Enter")
+        for cut in range(1, 13):
+            data = b"\x1b[200~sq\x1b[201~"
+            first, rest = decode(data[:cut])
+            self.assertEqual(first + decode(rest + data[cut:])[0], [("paste", "sq")], cut)
+        self.assertEqual(decode(b"\x1b[200~sq", final=True), ([], b"\x1b[200~sq"), "never keys, however slow it comes")
+        self.assertEqual(decode(b"\x1b[200~sq\x03"), (["ctrl-c"], b""))
+
 
 if __name__ == "__main__":
     unittest.main()

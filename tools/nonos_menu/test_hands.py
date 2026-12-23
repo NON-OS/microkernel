@@ -237,6 +237,25 @@ class Keys(Case):
             self.assertNotEqual(a.name, "system")
             keys(a, ("click", 0, 0), ("click", size[0] - 1, size[1] - 1), "esc")
 
+    def test_a_paste_is_text_for_a_question_and_no_key_of_a_page(self):
+        a = self.app()
+        a.turn("clock")
+        was = a.choice
+        press(a, ("paste", "sq cleanup u y"))
+        self.assertEqual((a.choice, a.quit, a.unsaved, a.asking), (was, False, True, None))
+        self.assertFalse(os.path.exists(self.path))
+        keys(a, "q")
+        asked = a.asking.text
+        press(a, ("paste", "n"))
+        self.assertFalse(a.quit, "an answer is a key and never a paste")
+        self.assertEqual(a.asking.text, asked)
+        keys(a, "esc", "w")
+        press(a, ("paste", "my-laptop"))
+        self.assertEqual(a.asking.text[-9:], "my-laptop")
+        keys(a, "esc", "/")
+        press(a, ("paste", "nvme"))
+        self.assertEqual(a.query, "nvme")
+
     def test_a_name_and_a_file_open_again(self):
         a = self.app()
         with mock.patch.object(store, "path_of", lambda root, name: os.path.join(self.dir, name)):

@@ -14,12 +14,12 @@ import termios
 import tty
 
 from . import able, paint
-from .keys import decode
+from .keys import PASTE, decode
 from .theme import Theme
 
 # Its own page, no cursor, no wrap; the mouse; a frame shown whole.
-ENTER = "\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1000h\x1b[?1006h"
-LEAVE = "\x1b[0m\x1b[?1006l\x1b[?1000l\x1b[?7h\x1b[?25h\x1b[?1049l"
+ENTER = "\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1000h\x1b[?1006h\x1b[?2004h"
+LEAVE = "\x1b[0m\x1b[?2004l\x1b[?1006l\x1b[?1000l\x1b[?7h\x1b[?25h\x1b[?1049l"
 FRAME = ("\x1b[?2026h", "\x1b[?2026l")
 ENDS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
 ESCAPE_WAIT = 0.05                          # a lone Escape is one after this
@@ -143,7 +143,7 @@ class Terminal:
         seconds went by; "eof" when the terminal is gone."""
         while not self.keys:
             ready, _, _ = select.select([self.fd, self.wake_r], [], [], ESCAPE_WAIT if self.bytes else wait)
-            if not ready and not self.bytes:
+            if not ready and (not self.bytes or self.bytes.startswith(PASTE[0])):
                 return None
             if self.wake_r in ready:
                 os.read(self.wake_r, 4096)
