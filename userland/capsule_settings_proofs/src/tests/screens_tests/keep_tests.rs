@@ -61,7 +61,11 @@ fn nothing_else_is_kept() {
     assert!(kept(&page(true, 1, 8), Knob::Screen).is_none(), "choosing the display");
     assert!(kept(&page(false, 2, 7), Knob::Scale).is_none(), "a scale it would not take");
     let ids = FIELDS.map(|f| f as u32);
-    assert_eq!(ids, [0x0126, 0x0127, 0x0128, 0x0129, 0x012A], "the ids approved");
+    assert_eq!(
+        ids,
+        [0x0126, 0x0127, 0x0128, 0x0129, 0x012A, 0x012C, 0x012D, 0x012E, 0x012F],
+        "the ids approved"
+    );
 }
 
 /// What the shell would send, the store keeps, and nothing else: a value it

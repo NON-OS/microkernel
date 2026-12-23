@@ -18,7 +18,7 @@
 //! on what vfs said, so a slow store never ends it early with defaults.
 
 use crate::progress::{Progress, Say};
-use crate::restore::stage::{next, Got, Stage};
+use crate::restore::stage::{at_once, next, Got, Stage};
 
 const ALL: [Stage; 5] =
     [Stage::Settle, Stage::Marker, Stage::Answers, Stage::Values, Stage::Finished];
@@ -63,6 +63,18 @@ fn random_runs_finish_only_on_answers_in_time() {
             }
         }
     }
+}
+
+/* The gap between two asks is for a vfs with nothing to say yet: a step that
+ * was answered goes on at once, so the first lock screen has what was kept. */
+#[test]
+fn the_restore_waits_only_while_the_store_has_not_loaded() {
+    let steps = [Stage::Settle, Stage::Marker, Stage::Answers, Stage::Values];
+    for was in steps {
+        assert!(at_once(was, next(was, Got::Yes)), "{was:?} answered");
+        assert!(!at_once(was, next(was, Got::Late)), "{was:?} late");
+    }
+    assert!(!at_once(Stage::Settle, next(Stage::Settle, Got::No)), "still loading");
 }
 
 #[test]

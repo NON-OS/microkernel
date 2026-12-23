@@ -33,6 +33,8 @@ dependencies = [
  "nonos_seal",
  "nonos_sent_ledger",
  "nonos_toolkit",
+ "policy_proofs",
+ "policy_proofs_libc_shim",
 ]
 
 [[package]]
@@ -122,6 +124,19 @@ checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
 dependencies = [
  "ttf-parser",
 ]
+
+[[package]]
+name = "policy_proofs"
+version = "0.3.0"
+dependencies = [
+ "nonos_policy_proto",
+ "policy_proofs_libc_shim",
+ "spin",
+]
+
+[[package]]
+name = "policy_proofs_libc_shim"
+version = "0.1.0"
 
 [[package]]
 name = "scopeguard"

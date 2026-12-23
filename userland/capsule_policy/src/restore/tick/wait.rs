@@ -5,10 +5,10 @@
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_getpid, slice::service::service_lookup_into, mk_uptime_ms};
+use nonos_libc::{mk_getpid, mk_uptime_ms, slice::service::service_lookup_into};
 use spin::Mutex;
 
-use super::super::stage::{next, Got, Stage};
+use super::super::stage::{at_once, next, Got, Stage};
 use super::ask::ask;
 use crate::progress::{Progress, Say};
 
@@ -31,7 +31,11 @@ pub fn tick() {
     if let Say::FirstLate(pass) = state.1.pass(got == Got::Late) {
         crate::progress_say::first_late(b"restore", pass);
     }
-    state.0 = next(state.0, got);
+    let was = state.0;
+    state.0 = next(was, got);
+    if at_once(was, state.0) {
+        NEXT_MS.store(now, Ordering::Relaxed);
+    }
     if state.0 == Stage::Finished {
         // What was just put back is what the record already says: the
         // keeper writes only what changes from here on.

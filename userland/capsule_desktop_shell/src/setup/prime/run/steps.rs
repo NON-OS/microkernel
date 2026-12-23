@@ -25,6 +25,10 @@ pub fn run() -> Result<Context, &'static str> {
     super::healthcheck_peers::healthcheck_peers(&peers)?;
     crate::bench::mark(b"peers_healthy");
     let wallpaper_policy_sent = crate::setup::wallpaper_policy::send(peers.wallpaper_port);
+    // The displays as the person keeps them, before the surfaces are sized to
+    // them and before anything is drawn: the first frame may be the lock.
+    let displays = crate::server::display_replay::at_start(peers.compositor_port);
+    crate::bench::mark(b"displays");
     let [c0, c1, d0, d1] = allocate_four(peers.compositor_port)?;
     crate::bench::mark(b"backings");
     let (chrome, desk) = ([c0, c1], [d0, d1]);
@@ -34,7 +38,10 @@ pub fn run() -> Result<Context, &'static str> {
     // and their surfaces, behind.
     let mut held: [Option<u64>; 4] = [None; 4];
     match finish(&peers, [&chrome, &desk], wallpaper_policy_sent, &mut held) {
-        Ok(ctx) => Ok(ctx),
+        Ok(mut ctx) => {
+            ctx.readings.displays = displays;
+            Ok(ctx)
+        }
         Err(e) => {
             // The compositor must stop reading a surface before its memory
             // goes: release each handle, then unmap.

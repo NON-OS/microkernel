@@ -16,6 +16,8 @@
 
 //! The capsule's `settings::access`, less the shell calls and the key handler.
 
+#[path = "../../capsule_settings/src/settings/access/keep.rs"]
+pub mod keep;
 #[path = "../../capsule_settings/src/settings/access/knobs.rs"]
 pub mod knobs;
 #[path = "../../capsule_settings/src/settings/access/text.rs"]

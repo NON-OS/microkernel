@@ -18,7 +18,7 @@
 //! step, centred on the point it follows, and held inside the canvas at the
 //! edges, so the lens never shows past the canvas while there is canvas.
 
-use crate::display::magnifier_rule::{lens, Lens};
+use crate::display::magnifier_rule::{follows, lens, Lens};
 
 #[test]
 fn the_power_is_the_scale_times_the_step() {
@@ -40,5 +40,17 @@ fn centred_on_the_point_and_held_at_the_edges() {
         let seen = (1920 * 4u32).div_ceil(12);
         assert!(l.ox + seen <= 1920 + 1, "x {x}: {l:?}");
         assert!(l.ox <= x && x < l.ox + seen, "x {x} is in the lens: {l:?}");
+    }
+}
+
+#[test]
+fn under_the_lock_screen_the_lens_leaves_the_window_for_the_field() {
+    let (pointer, window, view) = ((40, 60), (1800, 100), (1920, 1080));
+    assert_eq!(follows(true, false, pointer, window, view), window);
+    let at = follows(true, true, pointer, window, view);
+    let l = lens(at, view, view, 32);
+    assert!(l.ox < 960 && 960 < l.ox + 240 && l.oy < 540 && 540 < l.oy + 135, "{l:?}");
+    for held in [false, true] {
+        assert_eq!(follows(false, held, pointer, window, view), pointer, "the pointer moves it");
     }
 }

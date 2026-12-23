@@ -19,6 +19,8 @@
 //! decision does not compile; here the list the record is made from is held
 //! to the decisions, and the switches of the person to those kept.
 
+use nonos_policy_proto::display_access::ACCESS_FIELDS;
+use nonos_policy_proto::displays::SCALE_FIELDS;
 use nonos_policy_proto::settings_record::{keep_of, Keep, KEPT};
 use nonos_policy_proto::{decode_field, Field};
 
@@ -38,7 +40,10 @@ fn the_record_holds_each_kept_field_once_and_no_other() {
 
 #[test]
 fn how_a_person_reads_the_screen_is_kept() {
-    for f in [Field::Theme, Field::HighContrast, Field::FontSize, Field::AnimationsEnabled] {
+    let of_each_display = SCALE_FIELDS.into_iter().chain(ACCESS_FIELDS);
+    let of_the_theme =
+        [Field::Theme, Field::HighContrast, Field::FontSize, Field::AnimationsEnabled];
+    for f in of_each_display.chain(of_the_theme) {
         assert_eq!(keep_of(f), Keep::Kept, "{:#x}", f as u32);
     }
 }

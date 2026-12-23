@@ -16,8 +16,11 @@
 
 //! The Accessibility page: each display's colour filter, high contrast and
 //! magnifier, as the compositor holds them. Settings is their only client,
-//! through the shell, which alone may hand them to the compositor.
+//! through the shell, which alone may hand them to the compositor; a change
+//! taken is kept in the policy store, which the shell puts back at start,
+//! before the first lock screen.
 
+pub mod keep;
 pub mod knobs;
 pub mod page;
 pub mod shell;

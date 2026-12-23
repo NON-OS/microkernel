@@ -18,7 +18,7 @@ mod backoff;
 mod close_line;
 pub mod desktop;
 mod dispatch;
-mod display_replay;
+pub mod display_replay;
 pub mod dock_clock;
 pub mod dock_hooks;
 #[cfg(feature = "desktop-dock")]

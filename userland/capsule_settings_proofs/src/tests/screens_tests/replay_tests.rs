@@ -18,8 +18,8 @@
 //! them again for a new compositor, never one out of range, and never to
 //! undo a live change the store did not take.
 
-use super::shell_keep::display_keep::{body, valid};
-use super::shell_keep::display_told::Replay;
+use super::shell_keep::display_keep::{body, valid, N};
+use super::shell_keep::display_told::{final_answer, Replay};
 
 #[test]
 fn a_kept_value_is_sent_once_per_change() {
@@ -46,11 +46,17 @@ fn a_new_compositor_is_told_everything_again() {
 #[test]
 fn a_value_out_of_range_is_never_sent() {
     let r = Replay::default();
-    for i in 0..6 {
+    for i in 0..=N {
         for v in 0..=u8::MAX {
             let due = r.due(i, Some(v));
             assert_eq!(due.is_some(), valid(i, v), "field {i} = {v}");
             assert_eq!(body(i, v).is_some(), valid(i, v), "field {i} = {v}");
         }
     }
+}
+
+#[test]
+fn a_compositor_that_does_not_know_the_shell_yet_is_told_later() {
+    assert!(final_answer(0) && final_answer(-22), "taken, or a value it does not have");
+    assert!(!final_answer(-1));
 }

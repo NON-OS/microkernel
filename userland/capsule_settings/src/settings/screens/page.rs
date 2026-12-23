@@ -24,6 +24,7 @@ use crate::settings::state::status::StatusKind;
 use crate::settings::state::State;
 
 use super::arrange::step;
+use super::keep::kept;
 use super::keep_call::store;
 use super::read::read;
 use super::wire::{layout, scale};
@@ -50,7 +51,7 @@ pub fn adjust(state: &mut State, knob: Knob, delta: i32) {
     };
     match sent {
         Ok(()) => {
-            let said: &[u8] = if store(state.policy_port, &p, knob) {
+            let said: &[u8] = if store(state.policy_port, kept(&p, knob)) {
                 b"applied to the displays"
             } else {
                 b"applied to the displays; not kept for the next start"

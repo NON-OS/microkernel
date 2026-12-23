@@ -41,6 +41,10 @@ pub fn get(field: Field) -> Option<u8> {
         Field::DisplayScale2 => s.display_scale[1],
         Field::DisplayScale3 => s.display_scale[2],
         Field::DisplayScale4 => s.display_scale[3],
+        Field::DisplayAccess1 => s.display_access[0],
+        Field::DisplayAccess2 => s.display_access[1],
+        Field::DisplayAccess3 => s.display_access[2],
+        Field::DisplayAccess4 => s.display_access[3],
 
         _ => return None,
     })

@@ -20,6 +20,7 @@
 use std::sync::{Mutex, MutexGuard};
 
 use nonos_libc::{set_uptime_ms, take_said};
+use nonos_policy_proto::display_access::{DisplayAccess, ACCESS_FIELDS, FILTERS, MAG_STEPS};
 use nonos_policy_proto::displays::{SCALES, SCALE_FIELDS};
 use nonos_policy_proto::settings_record::{encode, Value, KEPT};
 use nonos_policy_proto::setup_record::{Answers, Host, Name, Record, Tier};
@@ -220,4 +221,22 @@ fn a_display_holds_only_a_scale_the_compositor_takes() {
         assert!(set_u8::set(f, SCALES[i + 1]));
     }
     assert_eq!(SCALE_FIELDS.map(|f| get_u8::get(f).expect("a scale")), [4, 5, 6, 8]);
+}
+
+#[test]
+fn a_display_holds_only_an_accessibility_the_compositor_takes() {
+    let _boot = boot();
+    let mut held = 0;
+    for v in 0..=u8::MAX {
+        let ok = DisplayAccess::unpack(v).is_some_and(|a| a.pack() == Some(v));
+        for f in ACCESS_FIELDS {
+            assert_eq!(set_u8::set(f, v), ok, "{:#x} = {v}", f as u32);
+        }
+        held += usize::from(ok);
+    }
+    assert_eq!(held, FILTERS as usize * 2 * MAG_STEPS.len() * 2, "every choice has its byte");
+    for (i, f) in ACCESS_FIELDS.into_iter().enumerate() {
+        assert!(set_u8::set(f, i as u8 + 1));
+    }
+    assert_eq!(ACCESS_FIELDS.map(|f| get_u8::get(f).expect("a byte")), [1, 2, 3, 4]);
 }

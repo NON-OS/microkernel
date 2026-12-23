@@ -28,6 +28,24 @@ pub struct Lens {
     pub oy: u32,
 }
 
+/// The point of a view of `view` canvas pixels the lens keeps in the middle:
+/// the pointer, or with `focus` the focused window's centre. While the
+/// trusted band is held (the lock screen, a prompt) the windows are under it,
+/// so the lens goes to the middle of the display, where the field is.
+pub fn follows(
+    focus: bool,
+    held: bool,
+    pointer: (u32, u32),
+    window: (u32, u32),
+    view: (u32, u32),
+) -> (u32, u32) {
+    match (focus, held) {
+        (false, _) => pointer,
+        (true, true) => (view.0 / 2, view.1 / 2),
+        (true, false) => window,
+    }
+}
+
 /// The lens for a view of `view` canvas pixels on a `screen`, magnified `m`
 /// quarters (4 none), centred on `at` in the view.
 pub fn lens(at: (u32, u32), view: (u32, u32), screen: (u32, u32), m: u32) -> Lens {

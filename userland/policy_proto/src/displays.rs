@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The arrangement of the displays and the scale of each: the values their
-//! fields may hold, which are those the compositor takes.
+//! The arrangement of the displays, and the scale and accessibility of each:
+//! the values their fields may hold, which are those the compositor takes.
 
+use super::display_access::{DisplayAccess, ACCESS_FIELDS};
 use super::field::Field;
 
 /// The scales, in quarters: 1, 1.25, 1.5, 2, 3 and 4 times. 0 leaves the
@@ -32,6 +33,7 @@ pub fn may_hold(field: Field, v: u8) -> bool {
     match field {
         Field::DisplayLayout => v <= 1,
         f if SCALE_FIELDS.contains(&f) => SCALES.contains(&v),
+        f if ACCESS_FIELDS.contains(&f) => DisplayAccess::unpack(v).is_some(),
         _ => true,
     }
 }
