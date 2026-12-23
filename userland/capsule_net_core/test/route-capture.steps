@@ -1,9 +1,14 @@
-# Every route on the wire, for the one test image: the boot captured from
-# power-on, every frame the guest sends judged afterwards. Run with
+# Every route on the wire, for the one test image (make test-image; no
+# nonos-capsule-* feature is needed): the boot captured from power-on, every
+# frame the guest sends judged afterwards. Its row in
+# tools/nonos_test_image/rows.toml gives the machine the capture; by hand,
 #   tools/nonos-drive --image IMG --out OUT \
 #     --qemu-arg=--capture --qemu-arg=OUT/egress.pcap \
-#     --steps tools/nonos_egress/route-capture.steps
-#   tools/nonos-pcap-egress OUT/egress.pcap --ingress OUT/egress-in.pcap
+#     --steps userland/capsule_net_core/test/route-capture.steps
+# and after either,
+#   tools/nonos-pcap-egress PCAP --ingress PCAP-in.pcap
+# The row never opens the console, so it is judged on the whole boot: the
+# lines it passes on are the boot's own.
 # Setup is walked as userland/nonos_musl/test/libc-test.steps walks it
 # (Amnesic, no Wi-Fi joined, Nym the default), with a throwaway passphrase
 # only this disposable image ever sees. The wired link is QEMU's: DHCP takes
