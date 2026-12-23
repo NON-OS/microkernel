@@ -35,11 +35,11 @@ The mark fills clockwise from the top as checks pass, one part for each of the f
 - A row is drawn as passed only after its check has passed. The loader reports each one where the work is done ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")), and the time is that work without the drawing.
 - The time comes from the cycle counter, measured once against a 2 ms firmware stall. With a counter that did not move there is no time, and the row leaves it out ([`nonos-bootloader/src/display/boot/ledger/clock.rs:48`](../../nonos-bootloader/src/display/boot/ledger/clock.rs#L48 "since")).
 - A check this machine cannot make is shown as not checked, in amber, and its part of the mark stays dark. Without a TPM that is the rollback floor. The verdict on the serial port then says how many passed, and not that the kernel is verified ([`nonos-bootloader/src/display/tui/text.rs:274`](../../nonos-bootloader/src/display/tui/text.rs#L274 "summary")).
-- A development loader checks the path and not the proof, and its row says so ([`nonos-bootloader/src/kernel_verify/verify.rs:92`](../../nonos-bootloader/src/kernel_verify/verify.rs#L92 "proof_value")).
+- A development loader checks the path and not the proof, and its row says so ([`nonos-bootloader/src/display/boot/ledger/live.rs:115`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L115 "proved")).
 
 ## A refusal
 
-The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:127`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L127 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:184`](../../nonos-bootloader/src/display/tui/model.rs#L184 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
+The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:127`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L127 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:188`](../../nonos-bootloader/src/display/tui/model.rs#L188 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
 
 ## Kernel setup
 

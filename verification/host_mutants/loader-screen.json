@@ -41,10 +41,18 @@
  },
  {
   "name": "mark-stops-at-what-passed",
-  "file": "nonos-bootloader/src/display/tui/screen/load.rs",
-  "old": "let share = v.finished() as f32",
-  "new": "let share = v.passed() as f32",
+  "file": "nonos-bootloader/src/display/tui/model.rs",
+  "old": "            return self.checks.len();\n",
+  "new": "",
   "test": "the_mark_is_whole",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "mark-lit-for-what-was-left-out",
+  "file": "nonos-bootloader/src/display/tui/model.rs",
+  "old": "        self.passed()\n    }",
+  "new": "        self.passed() + self.unchecked()\n    }",
+  "test": "nothing_is_lit_before",
   "crate": "nonos-bootloader/boot_proofs"
  }
 ]

@@ -168,9 +168,13 @@ impl Verify<'_> {
         self.checks.iter().filter(|c| c.state == State::Unchecked).count()
     }
 
-    /// Steps the loader is done with, passed or left out.
-    pub fn finished(&self) -> usize {
-        self.passed() + self.unchecked()
+    /// Checks the mark is lit for: those that passed, and all of them once the
+    /// kernel takes over.
+    pub fn lit(&self) -> usize {
+        if self.outcome == Outcome::Verified {
+            return self.checks.len();
+        }
+        self.passed()
     }
 
     /// The longest settled check, the scale for a row of time bars.
