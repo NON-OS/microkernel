@@ -13,7 +13,8 @@ import tempfile
 import unittest
 
 from nonos_config.catalogue import CLASSES, MANDATORY, read
-from nonos_config.choice import Choice
+from nonos_config.choice import Choice, features
+from nonos_config.goals import GOALS
 from nonos_config.jobs import components
 from nonos_config.verdict import refused
 from nonos_own_image import guards
@@ -49,6 +50,17 @@ class Tree(unittest.TestCase):
         for name in ("full", "standard", "server", "hardened"):
             self.assertEqual(components(self.cat.seed(name), self.cat), [], name)
 
+    def test_a_desktop_is_never_offered_under_the_name_of_one_program(self):
+        named = {n[len("microkernel-"):] for n in self.cat.table if n.startswith("microkernel-") and self.cat.desktop_named(n)}
+        self.assertLessEqual({"about", "clock", "terminal", "browser"}, named)
+        offered = [n for n, _ in self.cat.seeds()] + [n for g in GOALS for n in g.seeds]
+        self.assertEqual([n for n in offered if self.cat.desktop_named(n)], [])
+        for slug in named:
+            one = Choice(self.cat.mandatory | {slug})
+            self.assertEqual(self.cat.of_features(features(one, self.cat)), one.on, slug)
+        for name in ("microkernel-desktop-gui", "microkernel-driver-nvme", "microkernel-terminal-only", "clock", "microkernel-none"):
+            self.assertEqual(self.cat.desktop_named(name), "", name)
+
     def test_full_has_every_component_a_release_starts(self):
         out = set(self.cat.metas) - self.cat.seed("full")
         for slug in out:
@@ -66,6 +78,9 @@ class Tree(unittest.TestCase):
                                       stdin=subprocess.DEVNULL, check=False)
             self.assertEqual(run("--seed", "minimal").returncode, 0)
             self.assertEqual(run("--check").returncode, 0)
+            r = run("--seed", "microkernel-clock")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("not clock alone: --seed minimal --add clock", r.stderr)
             self.assertEqual(len(json.loads(run("--list", "--json").stdout)["components"]), len(self.cat.metas))
             r = run()
             self.assertEqual(r.returncode, 1)

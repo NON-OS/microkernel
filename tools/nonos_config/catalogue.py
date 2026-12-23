@@ -14,6 +14,8 @@ from . import capabilities, capsules, options
 
 GROUPS = (("system", "System"), ("driver", "Drivers"), ("network", "Network"), ("app", "Applications"), ("ai", "AI"),
           ("runtime", "Languages and runtimes"), ("test", "Tests and probes"))
+# The component every desktop has, and nothing but a desktop.
+DESKTOP = "desktop-shell"
 BASE_FEATURES = ("microkernel-core", "nonos-production")
 MANDATORY = ("proof-io", "ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
 SEEDS = (("full", "every component but the tests"), ("minimal", "the required components alone"))
@@ -152,6 +154,14 @@ class Catalogue:
         if kernel is None:
             raise KeyError(name)
         return self.of_features(kernel) - {self.by_feature.get(f) for f in drop} | self.mandatory
+
+    def desktop_named(self, name):
+        """The component a microkernel-* feature is named after where the
+        feature carries a whole desktop with it, else ""."""
+        slug = name.removeprefix("microkernel-")
+        if slug == name or slug not in self.metas or name not in self.table or DESKTOP == slug:
+            return ""
+        return slug if DESKTOP in self.of_features([name]) else ""
 
     def seed_with(self, name):
         """What else a seed brings: (its options, its loader). A profile gives

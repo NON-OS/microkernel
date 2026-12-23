@@ -162,6 +162,9 @@ class Run:
         return self.of_text(read_text(path), shown)
 
     def seed(self, name):
+        alone = self.cat.desktop_named(name)
+        if alone:
+            raise ConfigError(f"{name} is a desktop of {len(self.cat.seed(name))} components, not {alone} alone: --seed minimal --add {alone}")
         try:
             return self.cat.seed(name)
         except KeyError:
