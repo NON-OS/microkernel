@@ -45,7 +45,7 @@ pub struct Fb {
 
 impl Fb {
     /// None for a mapping too small for the mode, a stride shorter than a
-    /// line, an empty mode, or a base not aligned to a pixel.
+    /// line, an empty mode, or a base or stride not aligned to a pixel.
     pub fn new(
         base: *mut u8,
         len: usize,
@@ -60,7 +60,7 @@ impl Fb {
         let need =
             (stride as u64).checked_mul(height.saturating_sub(1) as u64)?.checked_add(line)?;
         let ok = width > 0 && height > 0 && stride as u64 >= line && need <= len as u64;
-        if !ok || !(base as usize).is_multiple_of(4) {
+        if !ok || !(base as usize).is_multiple_of(4) || !stride.is_multiple_of(4) {
             return None;
         }
         Some(Fb { base, len, width, height, stride, layout, physical_mm: 0 })

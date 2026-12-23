@@ -36,7 +36,7 @@ fn a_framebuffer_is_taken_exactly_when_it_fits_and_its_budget_is_exact() {
     {
         let line = w as u128 * 4;
         let need = stride as u128 * h.saturating_sub(1) as u128 + line;
-        let ok = w > 0 && h > 0 && stride as u128 >= line && need <= len as u128;
+        let ok = w > 0 && h > 0 && stride as u128 >= line && need <= len as u128 && stride % 4 == 0;
         let fb = Fb::new(p, len, (w, h), stride, Layout::BlueFirst);
         assert_eq!(fb.is_some(), ok, "{w}x{h} stride {stride} len {len}");
         if let Some(f) = fb {

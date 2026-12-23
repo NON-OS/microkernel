@@ -42,7 +42,7 @@ Required mask `0x39018`: `IPC`, `Memory`, `GraphicsSurfaceCreate`, `DeviceEnum`,
 4. Accept format 3 (BGRX, blue first) or 2 (RGBX, red first); 0 and 1, three-byte pixels, are refused with one line and the console keeps the screen ([`userland/capsule_driver_bootfb/src/geometry.rs:50-57`](src/geometry.rs#L50-L57 "layout_of"), [`userland/capsule_driver_bootfb/src/bring_up.rs:41-44`](src/bring_up.rs#L41-L44 "three-byte")).
 5. The mode offset must equal the aux of the record ([`userland/capsule_driver_bootfb/src/bring_up.rs:46-48`](src/bring_up.rs#L46-L48 "Why::Shape")).
 6. Map bar 0 write-combined, whole or not at all ([`userland/capsule_driver_bootfb/src/libc_firmware.rs:61-66`](src/libc_firmware.rs#L61-L66 "MK_MMIO_MAP_WC")).
-7. Check the mode against the mapping: width and height above 0, stride at least 4 bytes per pixel, the last row inside the range, base 4-byte aligned ([`userland/capsule_driver_bootfb/src/fb.rs:57-66`](src/fb.rs#L57-L66 "is_multiple_of")).
+7. Check the mode against the mapping: width and height above 0, stride at least 4 bytes per pixel, the last row inside the range, base and stride 4-byte aligned ([`userland/capsule_driver_bootfb/src/fb.rs:57-66`](src/fb.rs#L57-L66 "is_multiple_of")).
 8. Zero every row, so nothing a previous driver drew is shown again ([`userland/capsule_driver_bootfb/src/fb_wipe.rs:25-36`](src/fb_wipe.rs#L25-L36 "wipe")).
 
 Any failure after the claim releases it ([`userland/capsule_driver_bootfb/src/bring_up.rs:31-36`](src/bring_up.rs#L31-L36 "fw.release")). While the claim is held the kernel stops drawing on the framebuffer ([`src/hardware/broker/bootfb/hold.rs:17-20`](../../src/hardware/broker/bootfb/hold.rs#L17-L20 "kernel stops")).
