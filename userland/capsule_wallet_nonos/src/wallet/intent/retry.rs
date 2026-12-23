@@ -27,7 +27,7 @@ use nonos_settle_proto::Quote;
 use super::quote::max_cost;
 use super::send::PublisherSend;
 use super::step::{IntentStep, NONCE_MOVED};
-use crate::wallet::send::sent::{Fate, Ledger, Sent};
+use crate::wallet::send::sent::{Act, Did, Fate, Ledger, Payee, Sent};
 
 /// A step, and whether a Sign press stands for it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -57,6 +57,13 @@ pub fn after_sign(
                 at_ms: now_ms,
                 eth_cost: max_cost(&q),
                 token: None,
+                did: Did {
+                    act: Act::Publish,
+                    asset: 0,
+                    amount: 0,
+                    to: Payee::Account(q.to),
+                    fee_cap: max_cost(&q),
+                },
                 fate: Fate::Waiting,
                 misses: 0,
                 unknown: false,

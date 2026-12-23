@@ -23,9 +23,12 @@ use super::decode::built;
 use super::fixture::at;
 use super::kinds::every;
 use crate::intent::{held, Publisher, PublisherSend};
-use crate::sent::{Fate, Sent};
+use crate::sent::{Act, Did, Fate, Payee, Sent};
 
 pub(super) const ME: [u8; 20] = [9; 20];
+
+const DID: Did =
+    Did { act: Act::Pay, asset: 0, amount: 1, to: Payee::Account([3; 20]), fee_cap: 1 };
 
 pub(super) fn send() -> PublisherSend {
     let p = every().remove(0);
@@ -34,7 +37,19 @@ pub(super) fn send() -> PublisherSend {
 
 pub(super) fn entry(from: [u8; 20], nonce: u64, tag: u8) -> Sent {
     let (hash, eth_cost, token, fate) = ([tag; 32], 1, None, Fate::Waiting);
-    Sent { chain: 1, from, nonce, hash, at_ms: 0, eth_cost, token, fate, misses: 0, unknown: false }
+    Sent {
+        chain: 1,
+        from,
+        nonce,
+        hash,
+        at_ms: 0,
+        eth_cost,
+        token,
+        did: DID,
+        fate,
+        misses: 0,
+        unknown: false,
+    }
 }
 
 pub(super) fn gas(tx_nonce: u64) -> Gas {

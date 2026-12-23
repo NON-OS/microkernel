@@ -64,6 +64,7 @@ pub fn sign_draft(
     record_tx(state, kind, &raw, hash);
     state.tx.from = signer.address;
     state.tx.nonce = draft.nonce;
+    state.tx.did = Some(crate::wallet::send::did(state, draft));
     state.tx.cost = draft.value.saturating_add(draft.fee_cap_wei());
     /* What leaves the token balance: a payment's or a stake's amount. An
      * approval or an unstake moves none of it from here. */

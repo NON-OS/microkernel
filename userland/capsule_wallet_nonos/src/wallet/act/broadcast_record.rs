@@ -29,8 +29,8 @@ pub(super) fn record(
     chain: u64,
     address: [u8; 20],
 ) {
-    match result.follow() {
-        Some(h) => {
+    match (result.follow(), state.tx.did) {
+        (Some(h), Some(did)) => {
             state.broadcast.sent.record(crate::wallet::send::sent::Sent {
                 chain,
                 from: address,
@@ -39,6 +39,7 @@ pub(super) fn record(
                 at_ms: nonos_libc::mk_uptime_ms(),
                 eth_cost: state.tx.cost,
                 token: state.tx.token,
+                did,
                 fate: crate::wallet::send::sent::Fate::Waiting,
                 misses: 0,
                 unknown: matches!(result, Broadcast::Unknown(_)),
@@ -52,7 +53,7 @@ pub(super) fn record(
             /* The refresh reads the receipt first, and soon. */
             state.net.probe_step = 1;
         }
-        None => {
+        _ => {
             state.broadcast.ready = false;
             state.broadcast.unknown = false;
         }

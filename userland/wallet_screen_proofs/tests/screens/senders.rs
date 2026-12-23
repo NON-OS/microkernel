@@ -82,7 +82,7 @@ fn settle_plan() -> wallet_screen_proofs::wallet::send::Plan {
 
 #[test]
 fn a_settle_takes_the_settle_accounts_nonce_and_eth() {
-    use wallet_screen_proofs::wallet::send::sent::{Fate, Sent};
+    use wallet_screen_proofs::wallet::send::sent::{Act, Fate};
     use wallet_screen_proofs::wallet::send::{finish, Own};
     let mut s = review();
     s.reads.fee_wei = 20_000_000_000;
@@ -91,18 +91,10 @@ fn a_settle_takes_the_settle_accounts_nonce_and_eth() {
     s.reads.live_nonce = 40;
     let chain = settle_plan().chain_id;
     /* A settle already on its way from the settle account, at nonce 3. */
-    s.broadcast.sent.record(Sent {
-        chain,
-        from: SETTLE_ACCOUNT,
-        nonce: 3,
-        hash: [5; 32],
-        at_ms: 0,
-        eth_cost: 0,
-        token: None,
-        fate: Fate::Waiting,
-        misses: 0,
-        unknown: false,
-    });
+    let eth = (0, 1_000_000_000_000_000);
+    let mut settle = crate::activity_states::sent(5, 0, Act::PayPrivately, eth, Fate::Waiting);
+    (settle.chain, settle.from, settle.nonce) = (chain, SETTLE_ACCOUNT, 3);
+    s.broadcast.sent.record(settle);
     let own = Own { address: SETTLE_ACCOUNT, pending: 3, eth: Some(10u128.pow(17)) };
     let d = finish(&s, settle_plan(), Some(300_000), own).expect("a draft");
     assert_eq!(d.nonce, 4, "after the settle account's own, not the open one's 40");

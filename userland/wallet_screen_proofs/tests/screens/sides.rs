@@ -124,6 +124,7 @@ pub fn check_all() {
     crate::pool_forms::form_presses();
     crate::pool_forms::deposit_review();
     crate::activity_states::activity_presses();
+    crate::activity_states::recorded();
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();
     crate::finish_states::finish_presses();
