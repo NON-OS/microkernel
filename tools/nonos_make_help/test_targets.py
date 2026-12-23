@@ -297,5 +297,48 @@ class BootHardware(unittest.TestCase):
         self.assertIn("--smp 256", self.boot("boot", "SMP=256").stdout)
 
 
+@unittest.skipUnless(shutil.which("make"), "the targets are read by make")
+class Usb(unittest.TestCase):
+    """The one target that writes a disk: a stand-in sudo says what would be
+    written, and it is reached only by typing the path of the disk a second time."""
+
+    def setUp(self):
+        self.bin = stand_ins(("diskutil", "sync"))
+        self.addCleanup(shutil.rmtree, self.bin)
+        sudo = os.path.join(self.bin, "sudo")
+        with open(sudo, "w") as f:
+            f.write(f'#!/bin/sh\necho "{HANDED} $*"\n')
+        os.chmod(sudo, 0o755)
+
+    def usb(self, *args, typed=""):
+        env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"])
+        env.pop("NONOS_IN_FLAKE", None)
+        return subprocess.run(["make", "--no-print-directory", "usb", "NEED=echo needs", *args], cwd=ROOT, env=env,
+                              input=typed, capture_output=True, text=True, timeout=60)
+
+    def test_only_the_same_path_typed_again_writes(self):
+        r = self.usb("USB_IMG=x.img", "DISK=/dev/null", typed="/dev/null\n")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"{HANDED} dd if=x.img of=/dev/null", r.stdout)
+        for typed in ("", "\n", "y\n", "yes\n", "/dev/nul\n", " /dev/zero\n"):
+            r = self.usb("USB_IMG=x.img", "DISK=/dev/null", typed=typed)
+            self.assertEqual(r.returncode, 2, repr(typed))
+            self.assertIn("Mismatch; not writing.", r.stdout)
+            self.assertNotIn(HANDED, r.stdout, repr(typed))
+
+    def test_what_is_no_disk_is_refused_before_the_question(self):
+        for disk in ("/dev/no-such-disk", ROOT, os.path.join(ROOT, "Makefile")):
+            r = self.usb("USB_IMG=x.img", f"DISK={disk}", typed=disk + "\n")
+            self.assertEqual(r.returncode, 2, disk)
+            self.assertIn("is no disk of this machine", r.stdout)
+            self.assertNotIn(HANDED, r.stdout)
+
+    def test_without_an_image_it_says_what_makes_one_and_without_a_disk_nothing_is_written(self):
+        r = self.usb("USB_IMG=", "DISK=/dev/null", typed="/dev/null\n")
+        self.assertEqual((r.returncode, r.stdout.splitlines()[0]), (2, "needs usb"))
+        r = self.usb("USB_IMG=x.img", typed="/dev/null\n")
+        self.assertEqual((r.returncode, r.stdout), (2, "Image: x.img. Write it with: make usb DISK=/dev/...\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -35,10 +35,11 @@ qemu-installed:
 USB_IMG = $(firstword $(wildcard target/release/$(if $(PROFILE),$(PROFILE),*)/nonos.img))
 ## Tools: write the sealed image to DISK=..., asking twice
 usb:
-	@test -n "$(USB_IMG)" || { echo "no sealed image: make seal"; exit 1; }
-	@test -n "$(DISK)" || { echo "Image: $(USB_IMG). Write it with: make usb DISK=/dev/..."; exit 0; }
+	@test -n "$(USB_IMG)" || { $(NEED) usb; exit 1; }
+	@test -n "$(DISK)" || { echo "Image: $(USB_IMG). Write it with: make usb DISK=/dev/..."; exit 1; }
+	@test -b "$(DISK)" || test -c "$(DISK)" || { echo "$(DISK) is no disk of this machine (WSL2 and containers see no USB disk)"; exit 1; }
 	@echo "About to OVERWRITE $(DISK) with $(USB_IMG). Everything on it is destroyed."
-	@printf "Type the disk path again to confirm: "; read confirm; \
+	@printf "Type the disk path again to confirm: "; read -r confirm; \
 	if [ "$$confirm" != "$(DISK)" ]; then echo "Mismatch; not writing."; exit 1; fi; \
 	if [ "$$(uname -s)" = Darwin ]; then \
 		diskutil unmountDisk "$(DISK)" && \
