@@ -5993,6 +5993,7 @@
    "userland/capsule_settings/src/settings/ui/field_note_user.rs",
    "userland/capsule_settings/src/settings/ui/hit.rs",
    "userland/capsule_settings/src/settings/ui/hover.rs",
+   "userland/capsule_settings/src/settings/ui/live_bt_pair.rs",
    "userland/capsule_settings/src/settings/ui/live_link.rs",
    "userland/capsule_settings/src/settings/ui/metrics.rs",
    "userland/capsule_settings/src/settings/ui/nav_geom.rs",

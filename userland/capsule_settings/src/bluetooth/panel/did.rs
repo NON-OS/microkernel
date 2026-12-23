@@ -35,7 +35,7 @@ impl Panel {
         }
         self.notice = Some(done(req));
         if req.op == OP_PAIR {
-            self.window_from_ms = Some(now_ms);
+            (self.window_from_ms, self.window_closed) = (Some(now_ms), false);
         }
     }
 }
