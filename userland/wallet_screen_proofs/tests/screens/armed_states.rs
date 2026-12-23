@@ -16,7 +16,7 @@
 
 //! The reviews of review_call.rs, armed, as the goldens and pins.rs
 //! draw them: staking, the shield service, a publisher's bond, the consent
-//! of a purchase and a swap that has a price.
+//! of a purchase.
 
 use nonos_settle_proto::{Quote, KINDS};
 use wallet_screen_proofs::wallet::act::Purpose;
@@ -33,7 +33,7 @@ use wallet_screen_proofs::wallet::state::shield_ui::{
     self as ui, SHIELD_DEPOSIT, SHIELD_REVIEW, SHIELD_SEND, SHIELD_WITHDRAW,
 };
 use wallet_screen_proofs::wallet::state::{
-    State, VIEW_EXPORT, VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_SHIELD, VIEW_SWAP,
+    State, VIEW_EXPORT, VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_SHIELD,
 };
 
 use crate::send_states::half;
@@ -177,32 +177,4 @@ pub fn consent() -> State {
     (p.guard, p.armed) = (guard(), true);
     s.meter.purchase = Some(p);
     s
-}
-
-/// 12 USDC for NOX, the pool's price read, the router allowed.
-pub fn swap() -> State {
-    let mut s = public_home();
-    s.view = VIEW_SWAP;
-    (s.swap.from, s.swap.to, s.swap.step) = (2, 0, 1);
-    (s.swap.amount_in, s.swap.digits) = (12, 2);
-    let q = &mut s.swap.quote;
-    (q.out_amount, q.impact_bps, q.gas, q.ready) = (340 * NOX, 12, 145_000, true);
-    (s.reads.fee_ready, s.reads.fee_wei) = (true, 1_500_000_000);
-    s
-}
-
-/// The rate is of whole units: 12 USDC for 340 NOX, and 0.5 of the same.
-#[test]
-fn the_rate_of_a_swap_is_of_one_whole_unit() {
-    use wallet_screen_proofs::wallet::swap::rate_text;
-    let read = |s: &State| {
-        let mut b = [0u8; 64];
-        let n = rate_text(s, &mut b);
-        String::from_utf8(b[..n].to_vec()).unwrap()
-    };
-    let mut s = swap();
-    assert_eq!(read(&s), "1 USDC = 28.3333 NOX");
-    (s.swap.amount_in, s.swap.places, s.swap.point) = (5, 1, true);
-    s.swap.quote.out_amount = 14 * NOX;
-    assert_eq!(read(&s), "1 USDC = 28 NOX");
 }

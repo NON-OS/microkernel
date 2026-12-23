@@ -23,7 +23,7 @@ use crate::wallet::state::side::Side;
 use crate::wallet::state::{
     State, VIEW_ACCOUNTS, VIEW_ACTIVITY, VIEW_BACKUP, VIEW_EXPORT, VIEW_IMPORT, VIEW_METER,
     VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_RESTORE, VIEW_SEND,
-    VIEW_SETTINGS, VIEW_SHIELD, VIEW_SWAP,
+    VIEW_SETTINGS, VIEW_SHIELD,
 };
 
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
@@ -88,7 +88,6 @@ fn screen_for(state: &State, fb: &mut PaintBuffer) {
         (VIEW_RECEIVE, true) => screen::side::receive::receive(state, fb),
         (VIEW_SEND, true) => screen::pay::show(state, fb),
         (VIEW_SHIELD, true) => screen::shield::show::show(state, fb),
-        (VIEW_SWAP, true) => screen::swap::show::show(state, fb),
         (VIEW_NOX, true) => screen::stake::show(state, fb),
         (VIEW_ACTIVITY, true) => screen::side::activity::activity(state, fb),
         (VIEW_BACKUP, true) => screen::side::backup::backup(state, fb),

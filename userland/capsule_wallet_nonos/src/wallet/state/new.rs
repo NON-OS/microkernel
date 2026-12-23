@@ -37,7 +37,6 @@ pub fn new_state() -> State {
         broadcast: super::broadcast::BroadcastState::new(),
         net: super::net_view::Network::new(),
         history: crate::wallet::history::Held::default(),
-        swap: super::swap_form::SwapForm::new(),
         stake: super::stake_form::StakeForm::new(),
         nox: crate::wallet::nox::NoxStatus::empty(),
         action: None,

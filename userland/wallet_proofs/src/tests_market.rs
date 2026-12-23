@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The market, meter and Shield tests: orders, intents, settle, meters, Shield, swaps.
+//! The market, meter and Shield tests: orders, intents, settle, meters and Shield.
 
 #[path = "attest_tests.rs"]
 mod attest_tests;
@@ -84,10 +84,6 @@ mod shield_pool_view_tests;
 mod shield_typed_tests;
 #[path = "stakeable_tests.rs"]
 mod stakeable_tests;
-#[path = "swap_curve_tests.rs"]
-mod swap_curve_tests;
-#[path = "swap_limits_tests.rs"]
-mod swap_limits_tests;
 #[path = "typed_tests/mod.rs"]
 mod typed_tests;
 #[path = "withdrawal_refusal_tests.rs"]

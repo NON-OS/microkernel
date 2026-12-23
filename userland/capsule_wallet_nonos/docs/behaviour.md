@@ -95,10 +95,3 @@ the pool seam.
   goes over Nym, else Tor. When neither is up the wallet says it is waiting
   for Nym or Tor, and opens no socket of its own. The TLS 1.3 client pins the Google Trust
   Services R4 root and matches the host through `nonos_tls::cert_names_host`.
-
-## Pool seam
-
-Swap quotes come through one trait, `QuoteProvider` in `src/wallet/pool/`,
-and `active.rs` returns `Unwired`, which answers None. Swap is therefore
-not among the actions of the Ethereum home (`home_public` in
-`userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs`); it returns once a pool is wired there.

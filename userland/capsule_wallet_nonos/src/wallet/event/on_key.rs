@@ -21,7 +21,7 @@
 use nonos_app_skeleton::{EventOutcome, KEY_ENTER, KEY_ESC};
 
 use crate::wallet::screen;
-use crate::wallet::state::{State, VIEW_SWAP};
+use crate::wallet::state::State;
 
 pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if !screen::hits::complete() {
@@ -83,10 +83,6 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
         return out;
     }
     if let Some(out) = screen::stake::click::key(state, code) {
-        return out;
-    }
-    let swap = state.view == VIEW_SWAP;
-    if let Some(out) = swap.then(|| super::swap::swap_input::swap_input(state, code)).flatten() {
         return out;
     }
     if let Some(out) = super::focus_key::last(state, code) {

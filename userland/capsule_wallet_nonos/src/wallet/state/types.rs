@@ -49,8 +49,6 @@ pub struct State {
     pub net: super::net_view::Network,
     /// What this wallet sent and received, kept on the disk (history/).
     pub history: crate::wallet::history::Held,
-    /// The swap form (`swap_form`).
-    pub swap: super::swap_form::SwapForm,
     /// The stake form (`stake_form`).
     pub stake: super::stake_form::StakeForm,
     /*

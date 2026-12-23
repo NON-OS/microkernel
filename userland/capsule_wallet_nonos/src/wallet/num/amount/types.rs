@@ -16,7 +16,7 @@
 
 //! The figure as typed, and what a screen may ask about it.
 //!
-//! Stake and swap each grew their own copy of this arithmetic, identical down to
+//! Two forms each grew their own copy of this arithmetic, identical down to
 //! the variable names, and send got a third that was not the same at all: it held
 //! thousandths of an ether in a `u32` and had no decimal point, so the most a
 //! reader could say was "0.001". An exact 0.0005 could not be entered at all. A

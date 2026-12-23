@@ -123,7 +123,7 @@ pub fn every_review_is_held() {
         s
     });
 
-    for case in cases().iter().filter(|c| c.name != "swap") {
+    for case in &cases() {
         holds(case);
     }
     chain::pick(false);

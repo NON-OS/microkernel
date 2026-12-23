@@ -25,7 +25,7 @@ use crate::wallet::screen::hits::{at, Press};
 use crate::wallet::state::{
     State, VIEW_ACCOUNTS, VIEW_ACTIVITY, VIEW_BACKUP, VIEW_EXPORT, VIEW_IMPORT, VIEW_METER,
     VIEW_NOX, VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_RESTORE, VIEW_SEND,
-    VIEW_SETTINGS, VIEW_SHIELD, VIEW_SWAP,
+    VIEW_SETTINGS, VIEW_SHIELD,
 };
 
 pub(super) fn go(state: &mut State, view: u8) -> EventOutcome {
@@ -84,7 +84,6 @@ pub(super) fn act(state: &mut State, press: Press) -> EventOutcome {
         VIEW_METER => screen::meter::click::click(state, press),
         VIEW_PUBLISHER => screen::publisher::click::click(state, press),
         VIEW_PURCHASE => screen::purchase::click(state, press),
-        VIEW_SWAP => screen::swap::click::click(state, press),
         VIEW_SEND => screen::pay::click::click(state, press),
         VIEW_NOX => screen::stake::click::click(state, press),
         VIEW_RECEIVE => receive(state, press),

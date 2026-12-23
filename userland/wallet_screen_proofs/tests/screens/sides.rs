@@ -116,7 +116,6 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_32_review_bond", crate::armed_states::bond()),
         ("side_33_bond_sent", crate::armed_states::bond_sent()),
         ("side_34_review_purchase", crate::armed_states::consent()),
-        ("side_35_swap", crate::armed_states::swap()),
         ("side_99_receive_private_failed", crate::receive_states::failed()),
     ]
 }

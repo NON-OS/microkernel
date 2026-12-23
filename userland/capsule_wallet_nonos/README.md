@@ -18,7 +18,7 @@ and what 0.9.2 does flow by flow is in
 ## Tests
 
 `userland/wallet_proofs` mounts the pure helpers of the wallet (amounts, scaling,
-the stakeable amount, the swap curve, the route text and the routed reader,
+the stakeable amount, the route text and the routed reader,
 gas and fee rules, the broadcast outcome, the snapshot request and reply on
 each network, the receipt parse, the chain table and the vault replace rule)
 and the keyring key store and vault gate. `userland/shield_wire` tests the

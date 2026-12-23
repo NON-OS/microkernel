@@ -33,7 +33,6 @@ mod receive_key;
 mod recipient;
 mod side_click;
 pub(crate) mod stake;
-pub(crate) mod swap;
 
 pub use custody::custody_guard::may_replace;
 pub use custody::export_key::toggle_export;

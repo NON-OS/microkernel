@@ -113,7 +113,7 @@ At the larger Text sizes a screen can be taller than the window. The main area t
 
 ## What the wallet does not do
 
-- No swap: it is hidden in this build because no liquidity pool is wired.
+- No swap: the wallet has no screen, code or right for one.
 - No other chains, no other tokens, no custom RPC host.
 - No BIP39 passphrase.
 - The wallet asks for no passphrase of its own: `Lock the screen` hides balances, the address and every action, and `Open the wallet` brings them back without asking for one.
@@ -155,7 +155,7 @@ The code behind each section, at the commit in the footer.
   - Nym or Tor for the wallet, never direct: `for_wallet` in [`userland/nonos_route_link/src/chosen.rs:41-43`](../../userland/nonos_route_link/src/chosen.rs#L41-L43 "for_wallet").
   - No shield connection under a Direct default: `anonymous_route` in [`userland/shield_core/src/net/tor/route.rs:24-28`](../../userland/shield_core/src/net/tor/route.rs#L24-L28 "anonymous_route").
 - What the wallet does not do
-  - Swap hidden: the Ethereum home's actions, with no Swap among them, in [`userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs:63-67`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs#L63-L67 "Stake NOX").
+  - No swap: the Ethereum home's actions, with none among them, in [`userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs:63-67`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs#L63-L67 "Stake NOX").
   - The `Wallet` switch, and no wallet on Safe Mode or Recovery boots: `BootProfile` in [`src/userspace/init/app_choice/profile.rs:41-42`](../../src/userspace/init/app_choice/profile.rs#L41-L42 "BootProfile").
   - Host tests that passed on 2026-12-21: `wallet_proofs` (612 tests), `nonos_secp256k1` (12), `shield_wire_proofs` (12) and `tpm_key_proofs` (56).
 

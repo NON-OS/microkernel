@@ -50,7 +50,6 @@ pub mod side;
 mod side_lit;
 mod signed_tx;
 mod stake_form;
-mod swap_form;
 mod types;
 mod vault_state;
 mod views;
@@ -65,5 +64,5 @@ pub use types::{
     Rail, State, MAX_RAILS, SEND_FIELD_AMOUNT, SEND_FIELD_TO, VIEW_ACCOUNTS, VIEW_ACTIVITY,
     VIEW_BACKUP, VIEW_EXPORT, VIEW_HOME, VIEW_IMPORT, VIEW_METER, VIEW_NOX, VIEW_PUBLISHER,
     VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_RESTORE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD,
-    VIEW_SWAP, WORDS_HELD, WORDS_NONE, WORDS_UNREAD,
+    WORDS_HELD, WORDS_NONE, WORDS_UNREAD,
 };
