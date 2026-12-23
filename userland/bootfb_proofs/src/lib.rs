@@ -38,6 +38,13 @@ pub mod geometry;
 pub mod loss;
 #[path = "../../capsule_driver_bootfb/src/record.rs"]
 pub mod record;
+#[path = "../../capsule_driver_bootfb/src/ten_bit.rs"]
+pub mod ten_bit;
+
+/// The packing of the kernel console, which the driver must match.
+#[cfg(test)]
+#[path = "../../../src/kernel_core/init/framebuffer/packing.rs"]
+mod packing;
 
 #[cfg(test)]
 mod pool;

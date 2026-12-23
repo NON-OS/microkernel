@@ -7,14 +7,14 @@ Nothing spawns it, so no image carries it.
 ## Role
 
 The boot framebuffer as a display driver of its own (PLAN G 5): the linear framebuffer firmware left (UEFI GOP on x86, a device tree `simple-framebuffer` on aarch64) served on the display wire at its one mode, so the compositor holds no device memory at all ([`userland/capsule_driver_bootfb/src/record.rs:17-22`](src/record.rs#L17-L22 "simple-framebuffer")).
-It is served through `nonos_gfx_serve` ([`userland/capsule_driver_bootfb/src/main.rs:67`](src/main.rs#L67 "Server::new")) as `driver.bootfb0` on service port 4572, reply port 4573 ([`userland/capsule_driver_bootfb/Capsule.mk:13-14`](Capsule.mk#L13-L14 "CAPSULE_SERVICE_ENDPOINT")).
+It is served through `nonos_gfx_serve` ([`userland/capsule_driver_bootfb/src/main.rs:68`](src/main.rs#L68 "Server::new")) as `driver.bootfb0` on service port 4572, reply port 4573 ([`userland/capsule_driver_bootfb/Capsule.mk:13-14`](Capsule.mk#L13-L14 "CAPSULE_SERVICE_ENDPOINT")).
 It is the last name in the display list the compositor tries, the fallback for any GPU no other driver takes ([`src/services/registry/displays.rs:36-38`](../../src/services/registry/displays.rs#L36-L38 "driver.bootfb0")).
 
 ```text
 compositor --NVGP v1--> driver.bootfb0
                           | nonos_gfx_serve::Server
                           v
-            shadow (ARGB8888) --copy, swap R/B if red first--> framebuffer
+            shadow (ARGB8888) --copy, in the layout of the panel--> framebuffer
 ```
 
 ## The record it takes
@@ -39,7 +39,7 @@ Required mask `0x39018`: `IPC`, `Memory`, `GraphicsSurfaceCreate`, `DeviceEnum`,
 1. Register `driver.bootfb0` on port 4572; an `EEXIST` (-17) from the spawn counts as done ([`userland/capsule_driver_bootfb/src/libc_firmware.rs:30-43`](src/libc_firmware.rs#L30-L43 "EEXIST")).
 2. Claim the record. -1 (`EPERM`) means a GPU driver has the scanout, final for the boot ([`userland/capsule_driver_bootfb/src/libc_firmware.rs:45-48`](src/libc_firmware.rs#L45-L48 "EPERM")).
 3. Read the 24-byte mode: width, height, stride, format, offset, physical size ([`userland/capsule_driver_bootfb/src/geometry.rs:17-21`](src/geometry.rs#L17-L21 "phys_mm"), [`src/hardware/broker/bootfb/rule.rs:22-23`](../../src/hardware/broker/bootfb/rule.rs#L22-L23 "INFO_LEN")). The kernel answers only the holder ([`src/hardware/broker/bootfb/info.rs:40-42`](../../src/hardware/broker/bootfb/info.rs#L40-L42 "NotHolder")).
-4. Accept format 3 (BGRX, blue first) or 2 (RGBX, red first); 0 and 1, three-byte pixels, are refused with one line and the console keeps the screen ([`userland/capsule_driver_bootfb/src/geometry.rs:50-57`](src/geometry.rs#L50-L57 "layout_of"), [`userland/capsule_driver_bootfb/src/bring_up.rs:41-44`](src/bring_up.rs#L41-L44 "three-byte")).
+4. Accept format 3 (BGRX, blue first), 2 (RGBX, red first) or 4 (XRGB2101010, ten bits a channel); 0 and 1, three-byte pixels, are refused with one line and the console keeps the screen ([`userland/capsule_driver_bootfb/src/geometry.rs:50-57`](src/geometry.rs#L50-L57 "layout_of"), [`userland/capsule_driver_bootfb/src/bring_up.rs:41-44`](src/bring_up.rs#L41-L44 "three-byte")).
 5. The mode offset must equal the aux of the record ([`userland/capsule_driver_bootfb/src/bring_up.rs:46-48`](src/bring_up.rs#L46-L48 "Why::Shape")).
 6. Map bar 0 write-combined, whole or not at all ([`userland/capsule_driver_bootfb/src/libc_firmware.rs:61-66`](src/libc_firmware.rs#L61-L66 "MK_MMIO_MAP_WC")).
 7. Check the mode against the mapping: width and height above 0, stride at least 4 bytes per pixel, the last row inside the range, base and stride 4-byte aligned ([`userland/capsule_driver_bootfb/src/fb.rs:57-66`](src/fb.rs#L57-L66 "is_multiple_of")).
@@ -57,7 +57,7 @@ The wire is NVGP v1 through the shared server core: requests at most 256 bytes, 
 | MODES | the one mode, preferred, current and from the device | [`userland/capsule_driver_bootfb/src/describe.rs:39-41`](src/describe.rs#L39-L41 "PREFERRED") |
 | STATE | that mode scanning out, generation 1; LOST, generation 2, once gone | [`userland/capsule_driver_bootfb/src/describe.rs:44-52`](src/describe.rs#L44-L52 "SCANNING_OUT") |
 | MODE_SET | the current size only, as a full flush; any other is `EINVAL` | [`userland/capsule_driver_bootfb/src/display.rs:55-59`](src/display.rs#L55-L59 "EINVAL") |
-| FLUSH | rectangles copied from the shadow, red and blue swapped for red first, then a store fence; `ENXIO` once gone | [`userland/capsule_driver_bootfb/src/display.rs:61-69`](src/display.rs#L61-L69 "ENXIO"), [`userland/capsule_driver_bootfb/src/copy_in.rs:25-40`](src/copy_in.rs#L25-L40 "copy_rects") |
+| FLUSH | rectangles copied from the shadow, red and blue swapped for red first, each pixel repacked for ten bits, then a store fence; `ENXIO` once gone | [`userland/capsule_driver_bootfb/src/display.rs:61-69`](src/display.rs#L61-L69 "ENXIO"), [`userland/capsule_driver_bootfb/src/copy_in.rs:25-40`](src/copy_in.rs#L25-L40 "copy_rects") |
 | CURSOR | `ENOSYS` | [`userland/capsule_driver_bootfb/src/display.rs:71-73`](src/display.rs#L71-L73 "ENOSYS") |
 
 ## Serve loop and loss of the scanout
@@ -71,7 +71,7 @@ An owner silent for 3000 ms has its pixels scrubbed by the server core ([`userla
 
 | Code | Meaning | Source |
 |---|---|---|
-| 1 | heap init failed | [`userland/capsule_driver_bootfb/src/main.rs:44`](src/main.rs#L44 "EXIT_HEAP_INIT") |
+| 1 | heap init failed | [`userland/capsule_driver_bootfb/src/main.rs:45`](src/main.rs#L45 "EXIT_HEAP_INIT") |
 | 2 | no boot framebuffer record, or the claim refused for good, one line and no retry | [`userland/libc/src/bringup/policy.rs:31`](../libc/src/bringup/policy.rs#L31 "EXIT_ABSENT"), [`userland/capsule_driver_bootfb/src/start.rs:27-31`](src/start.rs#L27-L31 "EXIT_ABSENT") |
 | 6 | every attempt failed within the shared 10000 ms budget | [`userland/libc/src/bringup/policy.rs:34`](../libc/src/bringup/policy.rs#L34 "EXIT_GAVE_UP"), [`userland/libc/src/bringup/deadline.rs:26`](../libc/src/bringup/deadline.rs#L26 "BRINGUP_BUDGET_MS") |
 

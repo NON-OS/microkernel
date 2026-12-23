@@ -32,6 +32,7 @@ mod loss;
 mod record;
 mod serve;
 mod start;
+mod ten_bit;
 
 use nonos_gfx_pool::Pool;
 use nonos_gfx_serve::Server;
