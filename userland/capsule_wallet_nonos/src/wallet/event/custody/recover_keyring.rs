@@ -33,6 +33,7 @@ pub(in crate::wallet::event) fn recovered(state: &mut State, indices: &[u16]) ->
                 state.keys.recover_active = false;
                 state.status = b"wallet recovered";
                 super::super::locking::keep::keep(state, false);
+                crate::wallet::accounts::begin_scan(state);
                 super::super::probe::probe_tick::probe_kick(state)
             }
             Err(_) => {

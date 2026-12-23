@@ -26,6 +26,8 @@ pub mod vault_gate;
 pub mod accounts_file;
 #[path = "../../capsule_wallet_nonos/src/wallet/accounts/key_status.rs"]
 pub mod accounts_key_status;
+#[path = "accounts_scan/mod.rs"]
+pub mod accounts_scan;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/address_text.rs"]
 pub mod address_text;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/locking/idle_lock.rs"]
