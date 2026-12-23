@@ -67,6 +67,9 @@ pub fn remove_now(state: &mut State) -> Result<Screen, String> {
         error: None,
         request: None,
         status: None,
+        toolchains: None,
+        stopped_by: None,
+        sent: true,
     });
     Ok(Screen::Done)
 }

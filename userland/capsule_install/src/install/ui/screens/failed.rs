@@ -21,9 +21,11 @@
 //! stopped left the data as it was, and is run again (`failed_text.rs`).
 
 use alloc::format;
+use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_blk_client::last_refusal;
+use nonos_disk::{ToolsError, WriteError};
 
 use crate::install::format::bytes;
 use crate::install::state::State;
@@ -33,6 +35,8 @@ use crate::install::ui::widgets::section;
 use crate::install::ui::wrap::Ink;
 
 use super::failed_request::{attempt_text, request_text};
+use super::failed_text::{advice, Advice, Stop, KEPT, RETRY_SWAPPED, SWAPPED, SWAPPED_BEFORE};
+use super::failed_text::{LOST, UNTOUCHED};
 use super::failed_text::{RETRY_OTHER, RETRY_READBACK, RETRY_TABLE, RETRY_UPDATE};
 use super::failed_text::{RETRY_UPDATE_READBACK, UPDATE_READBACK, UPDATE_STOPPED};
 
@@ -53,13 +57,29 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     };
     /* A receipt exists only once the table and the flush went down. */
     let table_written = o.disk_guid[0] != b'-';
-    let (disk, retry) = match (table_written, state.updating()) {
-        (true, false) => ("It has a complete table, but its contents did not read back as written. Do not boot it.", RETRY_READBACK),
-        (false, false) => ("The write stopped before the partition table was complete. Do not boot it.", RETRY_TABLE),
-        (true, true) => (UPDATE_READBACK, RETRY_UPDATE_READBACK),
-        (false, true) => (UPDATE_STOPPED, RETRY_UPDATE),
+    let stop = match o.stopped_by {
+        Some(WriteError::TargetChanged) => Stop::Swapped,
+        Some(WriteError::TargetKept) => Stop::Kept,
+        Some(WriteError::Mismatch { .. } | WriteError::Tools(ToolsError::Mismatch { .. })) => {
+            Stop::Lost
+        }
+        _ => Stop::Other,
     };
-    let now = format!("{disk} {} were written before it stopped.", bytes(o.bytes_written));
+    let (disk, retry) = match advice(stop, o.sent, table_written, state.updating()) {
+        Advice::Swapped => (SWAPPED, RETRY_SWAPPED),
+        Advice::SwappedBefore => (SWAPPED_BEFORE, RETRY_SWAPPED),
+        Advice::Kept => (KEPT, RETRY_OTHER),
+        Advice::Untouched => (UNTOUCHED, RETRY_OTHER),
+        Advice::Lost => (LOST, RETRY_READBACK),
+        Advice::Readback => ("It has a complete table, but its contents did not read back as written. Do not boot it.", RETRY_READBACK),
+        Advice::Table => ("The write stopped before the partition table was complete. Do not boot it.", RETRY_TABLE),
+        Advice::UpdateReadback => (UPDATE_READBACK, RETRY_UPDATE_READBACK),
+        Advice::UpdateStopped => (UPDATE_STOPPED, RETRY_UPDATE),
+    };
+    let now = match o.sent {
+        true => format!("{disk} {} were written before it stopped.", bytes(o.bytes_written)),
+        false => String::from(disk),
+    };
     let muted = Ink::body(m, theme::MUTED);
     y = section(fb, m, b.x, y, b.w, ("02", "THE DISK NOW", red.0), &now, muted);
     /* The disk and the one request it refused, as the driver answered it:

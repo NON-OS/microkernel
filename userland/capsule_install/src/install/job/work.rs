@@ -14,24 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a job holds while it runs: the device, the writer or the verifier,
-//! the counters the screen shows, and the receipt once the write is done.
+//! What a job holds while it runs: the install, with its disk, the
+//! verifier once the write is done, the counters the screen shows, and the
+//! receipt.
 
 use alloc::boxed::Box;
 
-use nonos_blk_client::DeviceSink;
-use nonos_disk::{Receipt, Session, Verifier};
+use nonos_blk_client::TargetDisk;
+use nonos_disk::{Install, Receipt, Verifier};
 
-/// The session is boxed: it holds the whole plan, the verifier a cursor.
 pub enum Phase {
-    Writing(Box<Session<'static>>),
+    Writing,
     Verifying(Verifier<'static>),
 }
 
 pub struct Job {
-    pub sink: DeviceSink,
+    /// Boxed: it holds the whole plan. It stays for the read-back, which
+    /// reads through its disk.
+    pub install: Box<Install<'static, TargetDisk>>,
     pub phase: Phase,
-    pub receipt: Option<Receipt<'static>>,
+    pub receipt: Option<Box<Receipt<'static>>>,
     pub done: u64,
     pub total: u64,
     pub started_ms: u64,
@@ -40,20 +42,28 @@ pub struct Job {
     pub write_ms: u64,
     /// The driver status of the failure that ended the job, if it was one.
     pub status: Option<i32>,
+    /// Whether the count is of the toolchain copy, and the time and count
+    /// it started at, for its rate.
+    pub copying: bool,
+    pub count_ms: u64,
+    pub count_from: u64,
 }
 
 impl Job {
-    pub fn writing(sink: DeviceSink, session: Session<'static>, now_ms: u64) -> Job {
+    pub fn writing(install: Install<'static, TargetDisk>, now_ms: u64) -> Job {
         Job {
-            sink,
-            total: session.total_bytes(),
-            phase: Phase::Writing(Box::new(session)),
+            total: install.session().total_bytes(),
+            install: Box::new(install),
+            phase: Phase::Writing,
             receipt: None,
             done: 0,
             started_ms: now_ms,
             write_seconds: 0,
             write_ms: 0,
             status: None,
+            copying: false,
+            count_ms: now_ms,
+            count_from: 0,
         }
     }
 

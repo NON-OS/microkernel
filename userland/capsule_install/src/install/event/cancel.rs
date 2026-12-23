@@ -28,18 +28,23 @@ use crate::install::state::{Outcome, Screen, State};
 /// be stopped until its last write, the boot sector. The read-back cannot
 /// be stopped; there is nothing to save by it.
 pub fn stoppable(state: &State) -> bool {
-    matches!(state.job.as_ref().map(|j| &j.phase), Some(Phase::Writing(s)) if s.stoppable())
+    state
+        .job
+        .as_ref()
+        .is_some_and(|j| matches!(j.phase, Phase::Writing) && j.install.session().stoppable())
 }
 
 /// Stop the write, leaving a disk that firmware reads as unpartitioned, or
 /// after an update one whose boot partition is no volume and whose data is
 /// as it was.
 pub fn cancel(state: &mut State) -> EventOutcome {
-    state.job = None;
+    let job = state.job.take();
+    let written = job.as_ref().map_or(0, |j| j.install.written_bytes());
+    let sent = job.as_ref().is_some_and(|j| j.install.sent_any());
     state.outcome = Some(Outcome {
         disk_guid: [b'-'; 36],
         partition_guid: [b'-'; 36],
-        bytes_written: 0,
+        bytes_written: written,
         bytes_verified: 0,
         store_files: 0,
         seconds: 0,
@@ -50,6 +55,9 @@ pub fn cancel(state: &mut State) -> EventOutcome {
         })),
         request: None,
         status: None,
+        toolchains: None,
+        stopped_by: None,
+        sent,
     });
     state.screen = Screen::Failed;
     EventOutcome::Repaint
