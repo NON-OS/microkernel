@@ -61,7 +61,7 @@ fn the_scanout_is_exactly_the_framebuffer_rounded_out() {
     r.masters[0].reason = DMA_REASON_UNSTOPPED;
     assert_eq!(refused(&r, Some(FB), false), Some(DmaRefusal::Scanout), "no owner listed");
     let mut r = good();
-    (r.scanout_base, r.scanout_len) = (u64::MAX & !0xFFF, 0x1000);
+    (r.scanout_base, r.scanout_len) = (!0xFFF, 0x1000);
     assert_eq!(refused(&r, Some((u64::MAX - 0x10, 0x20)), false), Some(DmaRefusal::Scanout));
 }
 

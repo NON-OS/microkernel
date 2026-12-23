@@ -80,7 +80,7 @@ fn room_asks_for_one_index_more_at_most() {
     open(&mut h, 1, KEY + 1, IPC, 8);
     assert!(room(&mut h, 1));
     let used = h.objects.used.len();
-    assert!(h.objects.gen.len() == used && h.objects.gen.capacity() >= used + 1);
+    assert!(h.objects.gen.len() == used && h.objects.gen.capacity() > used);
     assert!(
         capacities(&h).iter().all(|&c| c <= 64),
         "room made a table far larger than one more: {:?}",

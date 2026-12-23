@@ -45,7 +45,7 @@ fn a_verdict_is_made_through_of_only_by_the_checks() {
     let admitters = ["security/dev_roots/release.rs", "security/local_build/sign.rs"];
     assert_eq!(followed("Admitted", of), admitters);
     let copy = format!("{SPAWN}from_vfs/load/copy_child.rs");
-    assert_eq!(followed("Admitted", |r| step_to(r, "of_parent")), [copy.clone()]);
+    assert_eq!(followed("Admitted", |r| step_to(r, "of_parent")), std::slice::from_ref(&copy));
     assert_eq!(followed("of_parent", |r| r.starts_with('(')), [copy, ADMITTED.to_string()]);
     // The record is the registry answer for a pid: no caller hands one in.
     assert!(read(ADMITTED).contains(
