@@ -41,8 +41,8 @@ fn a_byte_flipped_anywhere_is_refused() {
         f[i] ^= 0x01;
         let refused = match Header::parse(&f) {
             Err(_) => true,
-            /* Salt and fingerprint: derived afresh, as opening does. */
-            Ok(_) if (11..47).contains(&i) => open_counting(&f).0 == Err(Refused::Locked),
+            /* Salt and fingerprint and day: derived afresh, as opening does. */
+            Ok(_) if (11..51).contains(&i) => open_counting(&f).0 == Err(Refused::Locked),
             Ok(_) => open_keyed(&f, &k, &mut [0u8; 512]) == Err(Refused::Locked),
         };
         assert!(refused, "byte {i} flipped still opens");
@@ -77,11 +77,14 @@ fn a_cost_outside_the_bounds_is_refused_before_any_work() {
         set(9, &[17]),
         set(10, &[0]),
         set(10, &[5]),
-        set(47, &513u16.to_le_bytes()),
+        set(51, &513u16.to_le_bytes()),
     ] {
         assert_eq!(open_counting(&f), (Err(Refused::Damaged), 0));
     }
     assert_eq!(open_counting(&set(0, b"NBAX")), (Err(Refused::NotABackup), 0));
+    /* Below 1 was never a version; the version 1 file of kat.rs is what
+     * every later one must still open. */
+    assert_eq!(open_counting(&set(4, &[0])), (Err(Refused::Damaged), 0));
     assert_eq!(open_counting(&set(4, &[2])), (Err(Refused::Version), 0));
 }
 
@@ -104,5 +107,5 @@ fn two_saves_share_no_salt_key_or_ciphertext() {
     let (ca, cb): (Vec<u8>, Vec<u8>) = (a[HEADER_LEN..].to_vec(), b[HEADER_LEN..].to_vec());
     let same = ca.iter().zip(&cb).filter(|(x, y)| x == y).count();
     assert!(same < ca.len() / 8, "{same} of {} bytes alike", ca.len());
-    assert_eq!(words().len(), usize::from(u16::from_le_bytes([a[47], a[48]])));
+    assert_eq!(words().len(), usize::from(u16::from_le_bytes([a[51], a[52]])));
 }

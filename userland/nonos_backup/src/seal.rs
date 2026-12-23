@@ -22,6 +22,7 @@ use nonos_lock::argon2::{argon2, Argon2Error, Inputs, Params};
 use nonos_lock::wipe::secure_zero;
 
 use crate::format::{Header, Refused, FINGERPRINT_LEN, HEADER_LEN, MAX_WORDS_LEN, SALT_LEN};
+use crate::normal::normal;
 
 /// The cost a save uses: RFC 9106's memory of 64 MiB in one lane, so it
 /// runs on one core, with the most passes the Argon2 takes.
@@ -49,21 +50,24 @@ pub fn key(
 }
 
 /// The file holding `words`, under `password`, with the fresh `salt` and
-/// the wallet's `fingerprint`. None when the words are too long.
+/// the wallet's `fingerprint`, saved on `day`. None when the words are too
+/// long or the password holds a character none is taken of.
 pub fn seal(
     words: &[u8],
     password: &[u8],
     salt: &[u8; SALT_LEN],
-    fingerprint: &[u8; FINGERPRINT_LEN],
+    (fingerprint, day): (&[u8; FINGERPRINT_LEN], u32),
     params: Params,
     between: &mut dyn FnMut(),
 ) -> Option<Vec<u8>> {
     if words.len() > MAX_WORDS_LEN {
         return None;
     }
-    let header = Header { params, salt: *salt, fingerprint: *fingerprint, len: words.len() as u16 };
+    let header =
+        Header { params, salt: *salt, fingerprint: *fingerprint, day, len: words.len() as u16 };
     let head = header.bytes();
-    let mut key = key(password, salt, params, between).ok()?;
+    let password = normal(password)?;
+    let mut key = key(password.bytes(), salt, params, between).ok()?;
     let mut file = Vec::new();
     file.try_reserve_exact(HEADER_LEN + words.len() + nonos_seal::TAG_LEN).ok()?;
     file.extend_from_slice(&head);
@@ -85,8 +89,10 @@ pub fn open(
     if out.len() < usize::from(header.len) {
         return Err(Refused::Damaged);
     }
-    let mut key =
-        key(password, &header.salt, header.params, between).map_err(|_| Refused::Damaged)?;
+    /* No save takes such a character, so it cannot be the password. */
+    let password = normal(password).ok_or(Refused::Locked)?;
+    let mut key = key(password.bytes(), &header.salt, header.params, between)
+        .map_err(|_| Refused::Damaged)?;
     let opened = open_keyed(file, &key, out);
     secure_zero(&mut key);
     opened

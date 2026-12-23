@@ -16,15 +16,25 @@
 
 //! The rules a backup password meets before anything is derived from it.
 
+use crate::normal::normal;
+
 /// The fewest characters a backup password has.
 pub const MIN_CHARS: usize = 12;
 
 /// Why a password is not taken, or None when it is.
 pub fn refused(password: &str, again: &str) -> Option<&'static str> {
-    if password.chars().count() < MIN_CHARS {
+    let forms = (normal(password.as_bytes()), normal(again.as_bytes()));
+    let (Some(one), Some(two)) = forms else {
+        return Some(
+            "The password holds a character a backup cannot use. Use letters, digits and signs.",
+        );
+    };
+    /* Counted in the form the key is made of, whatever keyboard typed it. */
+    let chars = one.bytes().iter().filter(|b| **b & 0xC0 != 0x80).count();
+    if chars < MIN_CHARS {
         return Some("The password needs at least 12 characters.");
     }
-    if password != again {
+    if one.bytes() != two.bytes() {
         return Some("The two passwords are not the same.");
     }
     None

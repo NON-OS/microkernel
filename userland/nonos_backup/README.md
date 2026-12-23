@@ -4,13 +4,54 @@ The wallet's encrypted backup file: the recovery words under a password the pers
 
 ## The file
 
-`NBAK`, version 1, the Argon2 memory, passes and lanes, a 32-byte salt, a four-byte account fingerprint and the length of the words, then the words under ChaCha20-Poly1305 and its tag ([`format.rs:19`](src/format.rs#L19 "magic")). The 49 bytes before the words are the associated data of the AEAD, so none of them changes without the file failing to open.
+`NBAK`, version 1, the Argon2 memory, passes and lanes, a 32-byte salt, a four-byte account fingerprint, the day of the save and the length of the words, then the words under ChaCha20-Poly1305 and its tag ([`format.rs:19`](src/format.rs#L19 "magic")). The 53 bytes before the words are the associated data of the AEAD, so none of them changes without the file failing to open.
 
 - Each save draws a fresh salt. Argon2id of the password under it, with this use named as the Argon2 associated data ([`seal.rs:31`](src/seal.rs#L31 "DOMAIN")), gives a key for that file alone, so its one nonce is used once with it.
 - A save costs 64 MiB in one lane with 16 passes ([`seal.rs:28`](src/seal.rs#L28 "PARAMS")): RFC 9106's second recommended memory, and the most passes the kernel's Argon2 takes.
 - On opening, a cost outside fixed bounds is refused before any work ([`format.rs:41`](src/format.rs#L41 "M_KIB")), and so is a file that is not exactly one header, its words and a tag ([`format.rs:96`](src/format.rs#L96 "parse")). A later version can raise the bounds without a new format.
 - A wrong password and a file changed after it was saved are one refusal: nothing can tell them apart. A file that is cut, padded, of another version or not a backup at all is told as such.
 - A password has at least 12 characters, typed twice alike ([`password.rs:20`](src/password.rs#L20 "MIN_CHARS")).
+- The password is made one form before the key: Unicode NFC, in UTF-8, so an accented letter typed as one character on one layout and as a letter and its accent on another gives the same key ([`normal.rs:62`](src/normal.rs#L62 "normal")). ASCII, Latin-1, Latin Extended-A and the euro sign are taken; a password with any other character is refused when it is chosen ([`normal.rs:34`](src/normal.rs#L34 "takes")).
+
+| Bytes | What |
+|---|---|
+| 0 to 3 | `NBAK` |
+| 4 | version, 1 |
+| 5 to 8 | Argon2 memory in KiB, 65536 |
+| 9, 10 | Argon2 passes, 3 to 16; lanes, 1 to 4 |
+| 11 to 42 | salt |
+| 43 to 46 | the first four bytes of the wallet's first 0x address |
+| 47 to 50 | the day of the save in UTC, counted from 1 January 1970; 0 when the clock was not set |
+| 51, 52 | the length of the words, at most 512 |
+| 53 on | the words, encrypted, then 16 bytes of tag |
+
+Numbers are little endian. The fingerprint and the day can be read without the password, so whoever finds the file can match it to an address they already know.
+
+## Opening one without NONOS
+
+Any program with Argon2id (version 0x13) that takes associated data, and with ChaCha20-Poly1305 (RFC 8439), opens the file. The key is 32 bytes of Argon2id over the password and the salt, with no secret and the associated data `NONOS wallet backup v1 key`. The nonce is twelve zero bytes: the key is this file's alone. The associated data of the cipher is bytes 0 to 52. What comes out is the recovery words, lower case with one space between, which any BIP39 wallet takes.
+
+With Python and its `argon2-cffi` and `cryptography` packages, on a computer that is not on a network:
+
+```python
+import getpass, sys, unicodedata
+from argon2.low_level import Type, ffi, lib
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+
+f = open(sys.argv[1], "rb").read()
+assert f[:5] == b"NBAK\x01", "not a version 1 backup"
+password = unicodedata.normalize("NFC", getpass.getpass()).encode()
+given = [ffi.new("uint8_t[]", b) for b in (password, f[11:43], b"NONOS wallet backup v1 key")]
+key = ffi.new("uint8_t[]", 32)
+work = ffi.new("argon2_context *", dict(
+    out=key, outlen=32, pwd=given[0], pwdlen=len(password), salt=given[1], saltlen=32,
+    ad=given[2], adlen=26, t_cost=f[9], m_cost=int.from_bytes(f[5:9], "little"),
+    lanes=f[10], threads=1, version=0x13))
+assert lib.argon2_ctx(work, Type.ID.value) == 0
+print(ChaCha20Poly1305(bytes(ffi.buffer(key))).decrypt(bytes(12), f[53:], f[:53]).decode())
+```
+
+Two files made by that library, not by this code, are the test vectors: password, key and whole file in [`tests/kat.rs`](src/tests/kat.rs), and in [`tests/layouts.rs`](src/tests/layouts.rs) with accented letters. A later version of the format must still open both.
 
 ## Saving it
 
