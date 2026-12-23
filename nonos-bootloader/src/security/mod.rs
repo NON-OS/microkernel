@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod anti_rollback;
-pub mod attestation;
 pub mod audit;
 mod check;
 #[cfg(target_arch = "x86_64")]
@@ -36,11 +35,6 @@ mod types;
 mod verify;
 
 pub use anti_rollback::{floor_rule, raise_rule, Floor, Raise};
-pub use attestation::{
-    generate_attestation_quote, init_attestation, set_bootloader_measurement,
-    set_kernel_measurement, set_signature_attestation, set_zk_attestation,
-    verify_attestation_quote, AttestationQuote,
-};
 pub use audit::{
     audit, audit_alert, get_audit_hash, seal_audit_log, verify_audit_integrity, AuditEvent,
 };

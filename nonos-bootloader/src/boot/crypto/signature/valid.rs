@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::display::{log_ok, update_stage, StageStatus, STAGE_ED25519_VERIFY};
-use crate::security::{audit, set_signature_attestation, AuditEvent};
+use crate::security::{audit, AuditEvent};
 
 pub fn handle_valid_signature(gop: bool) {
     update_stage(STAGE_ED25519_VERIFY, StageStatus::Success);
-    set_signature_attestation(true);
     audit(AuditEvent::SignatureVerified, 0, b"sig valid");
     if gop {
         log_ok(b"kernel signature VALID");

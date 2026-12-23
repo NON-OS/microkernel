@@ -19,7 +19,7 @@ use uefi::prelude::*;
 use crate::display::{draw_boot_progress, log_hash, log_ok};
 use crate::display::{update_stage, BootCryptoState, StageStatus, STAGE_BLAKE3_HASH};
 use crate::kernel_verify::{verify_kernel_crypto, CryptoVerifyResult};
-use crate::security::{audit, set_kernel_measurement, AuditEvent};
+use crate::security::{audit, AuditEvent};
 
 use super::super::uefi::TOTAL_BOOT_STAGES;
 
@@ -39,7 +39,6 @@ pub fn compute_hash(
             crate::boot::util::fatal_reset(st, reason);
         }
     };
-    set_kernel_measurement(result.kernel_hash_full);
     audit(AuditEvent::HashComputed, 0, b"kernel hash");
     state.kernel_hash.copy_from_slice(&result.kernel_hash_full);
     let hash = crate::display::text::Text::new().hex(&result.kernel_hash_full);

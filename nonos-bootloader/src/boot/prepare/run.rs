@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::uefi::TOTAL_BOOT_STAGES;
-use super::{attestation::generate_boot_attestation, crypto::build_crypto_handoff};
 use super::{
+    crypto::build_crypto_handoff,
     display::{show_completion_status, show_handoff_status},
     entropy::collect_entropy,
     params::HandoffParams,
@@ -43,7 +43,6 @@ pub fn run_handoff_prepare(
     draw_boot_progress(10, TOTAL_BOOT_STAGES);
     let rng_seed = collect_entropy(&mut st, gop);
     let (crypto_handoff, firmware_handoff) = (build_crypto_handoff(&p), get_firmware_handoff());
-    let _quote = generate_boot_attestation(&rng_seed, gop);
     if gop {
         show_handoff_status();
     }
