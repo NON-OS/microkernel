@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    mk_surface_share, slice::surface::surface_register, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 pub(super) fn surface(

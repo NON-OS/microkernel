@@ -19,7 +19,8 @@ use nonos_libc::slice::service::mmap_fresh;
 pub(super) fn alloc(width: u32, height: u32) -> Result<(u64, u32, u64), &'static str> {
     let stride = width.checked_mul(4).ok_or("stride overflow")?;
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("surface size overflow")?;
-    let base = mmap_fresh(byte_len as usize, (super::constants::PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
+    let base = mmap_fresh(byte_len as usize, (super::constants::PROT_READ_WRITE) as u32)
+        .unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("backing mmap failed");
     }

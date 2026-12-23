@@ -40,8 +40,7 @@ fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8]) -> bool {
     loop {
         let mut sender_pid = 0u32;
         let timeout = if blocking { RECV_BLOCK } else { RECV_NOWAIT };
-        let n =
-            ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             return served;
         }
