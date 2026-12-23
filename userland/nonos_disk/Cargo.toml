@@ -29,6 +29,7 @@ nonos_disk_map = { path = "../nonos_disk_map" }
 nonos_policy_proto = { path = "../policy_proto" }
 nonos_wallpapers = { path = "../nonos_wallpapers" }
 nonos_hash = { path = "../nonos_hash" }
+nonos_toolchain_bundle = { path = "../nonos_toolchain_bundle" }
 
 [dev-dependencies]
 # The vfs store decoder the tests mount (tests/common/vfs) logs a refused

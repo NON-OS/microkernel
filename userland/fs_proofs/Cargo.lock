@@ -165,6 +165,7 @@ dependencies = [
  "nonos_disk_map",
  "nonos_hash",
  "nonos_policy_proto",
+ "nonos_toolchain_bundle",
  "nonos_wallpapers",
 ]
 
