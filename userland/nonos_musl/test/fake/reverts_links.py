@@ -14,7 +14,7 @@ SYMLINKAT = "\tcase SYS_symlinkat: return __nonos_symlinkat((const char *)a, b, 
 SYMLINK = "\tcase SYS_symlink: return __nonos_symlinkat((const char *)a, AT_FDCWD, (const char *)b);\n"
 READLINK = "\tcase SYS_readlink: return __nonos_readlinkat(AT_FDCWD, (const char *)a, (char *)b, c);\n"
 ASK = "\trc = vfs_call(caller(), OP_READLINK, body, 1 + pl, target, sizeof target);\n"
-MISS = "\tif (rc == -ENOENT || rc == -EACCES) return not_a_link(path);\n"
+MISS = "\tif (rc == -ENOENT || rc == -EACCES) return not_a_link(path, rc);\n"
 NOTE = ("\t__nonos_links_note();\n"
         "\trc = vfs_call(caller(), OP_SYMLINK, body, 2 + pl + tl, 0, 0);\n"
         "\treturn rc < 0 ? rc : 0;\n")
@@ -41,13 +41,18 @@ LINK_REVERTS = {
     "link-readlink-size": ("link_readlink_cut", "tests", [(LINKS, "\tif (want <= 0) return -EINVAL;\n", "")]),
     # ENOENT of READLINK passed on: "/", a device and file/x are not EINVAL.
     "link-not-a-link": ("link_readlink_einval", "tests", [
-        (LINKS, MISS, "\tif (rc == -EACCES) return not_a_link(path);\n"),
+        (LINKS, MISS, "\tif (rc == -EACCES) return not_a_link(path, rc);\n"),
     ]),
     # The refusal of READLINK to a rooted process passed on for every path.
-    "link-rooted": ("link_rooted", "tests", [(LINKS, MISS, "\tif (rc == -ENOENT) return not_a_link(path);\n")]),
+    "link-rooted": ("link_rooted", "tests", [(LINKS, MISS, "\tif (rc == -ENOENT) return not_a_link(path, rc);\n")]),
     # Every EACCES read as no link: the link of another reads EINVAL.
     "link-refusal-kept": ("link_foreign", "tests", [
-        (LINKS, MISS, "\tif (rc == -EACCES) return -EINVAL;\n\tif (rc == -ENOENT) return not_a_link(path);\n"),
+        (LINKS, MISS, "\tif (rc == -EACCES) return -EINVAL;\n\tif (rc == -ENOENT) return not_a_link(path, rc);\n"),
+    ]),
+    # A rooted readlink of an own link answered by a stat that follows it:
+    # the link reads as the folder it names, EINVAL.
+    "link-rooted-own": ("link_rooted", "tests", [
+        (LINKS, "\treturn S_ISLNK(k.st_mode) ? refused : -EINVAL;\n", "\treturn -EINVAL;\n"),
     ]),
     # The dirfd of readlinkat left out.
     "link-readlinkat-dirfd": ("link_readlinkat", "tests", [
