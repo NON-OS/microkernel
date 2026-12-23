@@ -18,7 +18,7 @@
 //! allows, a smaller first budget when it is short, largest first, and none
 //! only when not the heap of even the least budget can be made.
 
-use super::budget_size::{first_heap, DATA_BYTES_MAX, HEAP_BESIDE, START_BUDGETS};
+use crate::store::budget_size::{first_heap, DATA_BYTES_MAX, HEAP_BESIDE, START_BUDGETS};
 
 #[test]
 fn the_floor_when_memory_allows() {

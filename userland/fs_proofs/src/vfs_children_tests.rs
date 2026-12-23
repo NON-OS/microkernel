@@ -30,7 +30,7 @@ use super::super::tool_tree_tests::{served, A, CHILD_A, DEAD, HOLDER, RUN_A, UNR
 use super::listed;
 use crate::files_fixture::PID;
 use crate::protocol::{Request, EINVAL, HDR_LEN, LIST_CHILDREN, MAX_LIST_BYTES, OP_LIST};
-use crate::store::children_tests::{names, vendor, V};
+use crate::store::unit_tests::children_tests::{names, vendor, V};
 use crate::store::Store;
 
 /// The reply of a LIST of `dir` with `tail` after the path, from PID.

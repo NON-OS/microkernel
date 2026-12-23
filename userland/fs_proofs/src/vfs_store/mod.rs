@@ -20,14 +20,8 @@ mod budget;
 #[allow(dead_code)]
 #[path = "../../../capsule_vfs/src/store/fdtable/budget_size.rs"]
 mod budget_size;
-#[cfg(test)]
-mod budget_start_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/children.rs"]
 mod children;
-#[cfg(test)]
-mod children_pkg_tests;
-#[cfg(test)]
-pub(crate) mod children_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/chmod.rs"]
 mod chmod;
 #[path = "../../../capsule_vfs/src/store/fdtable/close.rs"]
@@ -38,8 +32,6 @@ mod copy;
 mod dirstat;
 #[path = "../../../capsule_vfs/src/store/fdtable/grow.rs"]
 mod grow;
-#[cfg(test)]
-mod grow_tests;
 #[path = "../../../capsule_vfs/src/store/guarded.rs"]
 pub mod guarded;
 #[path = "../../../capsule_vfs/src/store/fdtable/held.rs"]
@@ -93,8 +85,6 @@ mod search;
 mod seek;
 #[path = "../../../capsule_vfs/src/store/fdtable/shown.rs"]
 mod shown;
-#[cfg(test)]
-mod staged_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/store_error.rs"]
 mod store_error;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]
@@ -108,6 +98,8 @@ pub mod toolchains;
 mod truncate;
 #[path = "../../../capsule_vfs/src/store/fdtable/types.rs"]
 mod types;
+#[cfg(test)]
+pub(crate) mod unit_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/unlink.rs"]
 mod unlink;
 #[path = "../../../capsule_vfs/src/store/fdtable/usage.rs"]

@@ -18,8 +18,8 @@
 //! few times, never once a piece, and never given more than half of the
 //! room the other files could still use.
 
-use super::budget_size::limit;
-use super::grow::grow;
+use crate::store::budget_size::limit;
+use crate::store::grow::grow;
 
 const PIECE: usize = 4096;
 

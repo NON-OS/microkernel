@@ -19,9 +19,9 @@
 //! /etc/nonos-recon before the handlers refused it would otherwise be the
 //! trust root of recon probe at every boot. /capsules and /pkg load from disk.
 
-use super::Store;
 use crate::blk::store::StoreEntry;
 use crate::server::generation::current;
+use crate::store::Store;
 
 fn entry(name: &str) -> StoreEntry {
     StoreEntry { name: String::from(name), data: b"key".to_vec(), streamed: None }
