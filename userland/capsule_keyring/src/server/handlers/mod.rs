@@ -17,6 +17,7 @@
 mod agent;
 mod count;
 mod delete;
+mod history_key;
 mod list;
 mod list_wallet_rails;
 mod lock;
@@ -46,6 +47,7 @@ mod wallet_recover;
 pub(super) use agent::agent;
 pub(super) use count::count;
 pub(super) use delete::delete;
+pub(super) use history_key::history_key;
 pub(super) use list::list;
 pub(super) use list_wallet_rails::list_wallet_rails;
 pub(super) use lock::lock;

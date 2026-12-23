@@ -23,6 +23,8 @@ mod answer_wipe_tests;
 mod copy_rule_tests;
 #[path = "custody_gate_tests.rs"]
 mod custody_gate_tests;
+#[path = "history_key_tests.rs"]
+mod history_key_tests;
 #[path = "keep_disk.rs"]
 mod keep_disk;
 #[path = "keep_refusal_tests.rs"]

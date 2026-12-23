@@ -42,7 +42,8 @@ pub fn callers(op: u16) -> Option<&'static [&'static [u8]]> {
         | OP_BACKUP_CHECK
         | OP_BACKUP_POLL
         | OP_BACKUP_OPEN
-        | OP_BACKUP_TAKE => Some(&[W0, W1, W2]),
+        | OP_BACKUP_TAKE
+        | OP_HISTORY_KEY => Some(&[W0, W1, W2]),
         _ => None,
     }
 }
