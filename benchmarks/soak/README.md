@@ -8,7 +8,7 @@ verdict of whether it ran the whole time without a crash.
 
 `run.py` boots an image the way `tools/nonos-drive` does and repeats a
 steps file, one cycle of the load, until the hours are up
-([`benchmarks/soak/run.py:52`](run.py#L52 "main")). The load is a
+([`benchmarks/soak/run.py:58`](run.py#L58 "main")). The load is a
 nonos-drive steps file, so a cycle is what a person does at the machine:
 keys, typing, waits for serial text.
 
@@ -37,8 +37,22 @@ line about once a minute, the end and the verdict:
 `SOAK: PASS hours=<h> cycles=<n>`, or `SOAK: FAIL <why>; hours=<h>
 cycles=<n>`.
 
+A runner that cannot hold one job for the whole soak runs it in pieces,
+`--piece-hours 2` called twelve times with the same `--out`. At the end
+of a piece the guest is paused and its whole state, memory and devices,
+is written to a file through QEMU migration; the next piece starts QEMU
+taking that file in and lets the guest run on where it was, so its
+uptime, its programs and the load go on as one run
+([`benchmarks/soak/checkpoint.py:72`](checkpoint.py#L72 "suspend")). `soak.json` holds the hours, cycles and
+pieces so far and the image hash, which every piece checks. A piece that
+fails, or a guest QEMU will not save, ends the soak there with its
+reason, and no later piece begins it again.
+
 ## Limits
 
+- That QEMU can save this machine, with its TPM and every device the
+  image boots with, is shown only by the first piece of a real run: a
+  device it cannot migrate ends that piece with the reason QEMU gives.
 - The load is an input. A row run states which steps file it used, so a
   pass is a pass under that load and no other.
 - A capsule that dies and restarts without a line the image prints, and
@@ -50,7 +64,7 @@ cycles=<n>`.
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/soak/test_soak.py
-python3 benchmarks/soak/run.py --image IMG --steps LOAD --hours 24
+python3 -m unittest benchmarks/soak/test_soak.py benchmarks/soak/test_checkpoint.py
+python3 benchmarks/soak/run.py --image IMG --steps LOAD --hours 24 [--piece-hours 2]
 cat target/soak/soak.log
 ```
