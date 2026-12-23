@@ -33,4 +33,6 @@ mod request_list;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod v6_tests;
+#[cfg(test)]
 mod wire;

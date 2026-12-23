@@ -21,6 +21,11 @@ use crate::settings::schema::rows::{Block, Live, Pill, Row};
 /// Who may reach the network, and through what, as the page says it.
 pub const APPS_NOTE: &str = "Every app that is turned on can use the network. Each one goes out through the network shown beside it, whatever the default. Enter on the first row puts every app back on the default.";
 
+/// The status block's note. IPv6 is said in words, so a network that offers
+/// it is not taken for one this device is on.
+pub const STATUS_NOTE: &str = "Where this device stands with the DHCP client. \
+This system uses IPv4; IPv6 isn't supported yet.";
+
 pub const NETWORK: &[Block] = &[
     Block {
         title: "Default network",
@@ -36,7 +41,7 @@ pub const NETWORK: &[Block] = &[
     },
     Block {
         title: "Network status",
-        note: Some("Where this device stands with the DHCP client."),
+        note: Some(STATUS_NOTE),
         pill: Pill::Net,
         rows: &[
             Row::Live("Connection", Live::LinkState),

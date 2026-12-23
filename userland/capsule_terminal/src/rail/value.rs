@@ -18,7 +18,8 @@
 /// with nothing in it right now, such as an interface holding no lease;
 /// `Unsupported` is a standing fact about NONOS, which publishes no load
 /// average, swap, IPv6, byte counters or mount capacity. Both must reach the
-/// painter as an em-dash, never as a zero.
+/// painter as an em-dash, never as a zero; IPv6 alone is said in words
+/// (`paint::rail_addr::IPV4_ONLY`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Metric<T> {
     Known(T),

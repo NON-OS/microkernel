@@ -16,7 +16,7 @@
 
 //! Lease decoding and the addresses the rail shows.
 
-use crate::paint::rail_addr::{ipv4_pfx, ipv6_str};
+use crate::paint::rail_addr::{ipv4_pfx, ipv6_str, IPV4_ONLY};
 use crate::paint::rail_metric::{pair, DASH};
 use crate::rail::net::Net;
 use crate::rail::net_decode::decode_lease;
@@ -29,7 +29,7 @@ fn the_lease_the_rail_shows_is_the_lease_the_decoder_read() {
     let mut b = [0u8; 64];
     let n = decode_lease(&lease(3, [10, 0, 2, 15], 24));
     assert_eq!(ipv4_pfx(&mut b, n.ipv4, n.prefix_len), "10.0.2.15/24");
-    assert_eq!(ipv6_str(&mut b, n.ipv6), DASH, "no v6 stack, so no v6 row figure");
+    assert_eq!(ipv6_str(&mut b, n.ipv6), IPV4_ONLY, "no v6 stack, said in words");
     assert_eq!(ipv6_str(&mut b, Metric::Known([0; 16])), "0000:0000:0000:0000:0000:0000:0000:0000");
     let rate = pair(&mut b, n.rx_bps, n.tx_bps, |b, v| format_u64(v, b));
     assert_eq!(rate, "\u{2014} / \u{2014}", "no byte counters, so each rate is a dash");

@@ -17,7 +17,7 @@
 //! What the rail's rows read before anything was measured, and the formatters
 //! for the figures a later read fills in.
 
-use crate::paint::rail_addr::{ipv4_into, ipv4_pfx, ipv6_into, ipv6_str};
+use crate::paint::rail_addr::{ipv4_into, ipv4_pfx, ipv6_into, ipv6_str, IPV4_ONLY};
 use crate::paint::rail_fmt::{bps_into, load3_into, mib_into, pct, uptime};
 use crate::paint::rail_metric::{one, pair, DASH};
 use crate::rail::metrics::Sample;
@@ -41,7 +41,8 @@ pub fn assert_an_empty_sample_reads_as_dashes() {
     assert_eq!(n.name_str(), "net0");
     assert_eq!(ipv4_pfx(&mut b, n.ipv4, n.prefix_len), DASH);
     assert_eq!(one(&mut b, n.gateway, ipv4_into), DASH);
-    assert_eq!(ipv6_str(&mut b, n.ipv6), DASH);
+    // The one sourced figure said in words: there is no v6 stack to fill it.
+    assert_eq!(ipv6_str(&mut b, n.ipv6), IPV4_ONLY);
     assert_eq!(pair(&mut b, n.rx_bps, n.tx_bps, bps_into), "\u{2014} / \u{2014}");
 }
 

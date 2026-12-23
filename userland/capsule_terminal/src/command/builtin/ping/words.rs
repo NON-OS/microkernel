@@ -23,8 +23,10 @@ pub const NO_LOOKUP: &[u8] =
     b"ping: names cannot be looked up on this boot; ping an address instead";
 /// The network's name server did not answer in time.
 pub const LOOKUP_SILENT: &[u8] = b"ping: the network's name server did not answer";
-/// The name server answered without an address.
-pub const NO_ADDRESS: &[u8] = b"ping: the name server gave no address for that name";
+/// The name server answered without an address, as for a name with only an
+/// IPv6 one.
+pub const NO_ADDRESS: &[u8] = b"ping: the name server gave no IPv4 address for that name. \
+This system uses IPv4; IPv6 isn't supported yet.";
 /// The name does not exist.
 pub const UNKNOWN: &[u8] = b"ping: no computer has that name; check the spelling";
 /// No network service to send from on this boot.

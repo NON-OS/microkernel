@@ -69,3 +69,9 @@ fn every_failure_line_comes_from_the_words() {
         assert!(src.contains("words::"), "{file}");
     }
 }
+
+#[test]
+fn a_name_with_no_ipv4_address_says_ipv6_is_not_supported_yet() {
+    let said = core::str::from_utf8(NO_ADDRESS).expect("utf-8");
+    assert!(said.ends_with("This system uses IPv4; IPv6 isn't supported yet."), "{said}");
+}

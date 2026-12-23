@@ -60,6 +60,14 @@ pub fn ipv4_pfx(buf: &mut [u8], ip: Metric<[u8; 4]>, pfx: Metric<u8>) -> &str {
     core::str::from_utf8(&buf[..n]).unwrap_or(DASH)
 }
 
+/// The IPv6 row when the stack has no v6: what it carries, in words, since a
+/// dash reads as an address not come yet.
+pub const IPV4_ONLY: &str = "IPv4 only";
+
 pub fn ipv6_str(buf: &mut [u8], ip: Metric<[u8; 16]>) -> &str {
+    // No address, and none on its way: the stack carries IPv4 alone.
+    if ip.value().is_none() && ip != Metric::Unknown {
+        return IPV4_ONLY;
+    }
     one(buf, ip, ipv6_into)
 }

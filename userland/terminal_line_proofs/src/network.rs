@@ -42,4 +42,6 @@ mod offline_gate_tests;
 #[cfg(test)]
 mod ping_words_tests;
 #[cfg(test)]
+mod rail_v6_tests;
+#[cfg(test)]
 mod with_credential_tests;
