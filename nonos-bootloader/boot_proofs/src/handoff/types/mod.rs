@@ -16,5 +16,7 @@
 
 #[path = "../../../../src/handoff/types/constants.rs"]
 pub mod constants;
+#[path = "../../../../src/handoff/types/setup.rs"]
+pub mod setup;
 
 pub use constants::flags;

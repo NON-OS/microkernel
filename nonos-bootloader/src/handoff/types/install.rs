@@ -31,7 +31,7 @@ use super::system::Module;
  * live plan's model files when the machine has the memory for them, and the
  * firmware package's files (`entry/firmware_package.rs`), and the rollback
  * index this boot accepted (`rollback.rs`), and the floor's approvals
- * (`floor_approval.rs`).
+ * (`floor_approval.rs`), and the kernel setup choices (`setup.rs`).
  */
 #[derive(Copy, Clone, Default)]
 pub struct InstallHandoff {
@@ -45,6 +45,8 @@ pub struct InstallHandoff {
     /* The release's approvals of the floor's writes, for an installed disk
      * (floor_approval.rs). */
     pub floor_approval: Module,
+    /* The kernel setup choices (setup.rs). */
+    pub setup: Module,
     pub requested: bool,
     pub profile: u64,
 }
