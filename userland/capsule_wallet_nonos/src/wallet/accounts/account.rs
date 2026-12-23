@@ -47,6 +47,7 @@ pub fn reset_root(state: &mut State) {
     state.acct.open = 0;
     state.acct.settle = None;
     state.acct.owed = None;
+    state.acct.scan = None;
     state.acct.shown = 0;
     super::open::forget_signed();
 }

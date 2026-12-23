@@ -27,7 +27,7 @@
 /* Account 0 and up to seven more: the keyring's share for one owner. */
 pub const MAX_ACCOUNTS: u8 = 8;
 /// The highest index the keyring derives (words_own.rs MAX_ACCOUNT_INDEX).
-pub const MAX_INDEX: u8 = 7;
+pub const MAX_INDEX: u8 = 127;
 pub const FILE_LEN: usize = 7 + 7 + 8;
 /// The lengths of version 2 and version 1.
 pub const V2_LEN: usize = 7 + 7;

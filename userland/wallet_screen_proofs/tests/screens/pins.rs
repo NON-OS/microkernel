@@ -287,6 +287,7 @@ pub fn pins_all() {
     crate::hold_older::older_presses_say_they_are_not_listed();
     unlisted();
     crate::activity_states::shield_rows();
+    crate::scan_states::scan_rules();
     crate::service_rows::the_service_sends_what_was_written_down();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);

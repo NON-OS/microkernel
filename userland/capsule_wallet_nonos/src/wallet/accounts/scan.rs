@@ -13,64 +13,90 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Which further accounts a phrase restored from words is looked for at:
-//! indices 1 to 7 on both paths, m/44'/60'/0'/0/i and the account's own
-//! branch m/44'/60'/i'/0/0, in index order. A path is left once GAP of its
-//! addresses in a row were never used. Pure, so the wallet proofs run it.
 
-use alloc::vec::Vec;
+//! Which further accounts of a phrase to look at next: the accounts' own
+//! branches m/44'/60'/i'/0/0 first, then the old path m/44'/60'/0'/0/i, each
+//! from index 1 until GAP addresses in a row were never used, or the last
+//! index an account can have. A few addresses at a time, so that one read
+//! asks for them all. Pure, so the wallet proofs run it.
 
 use super::file::MAX_INDEX;
 
 /// Unused addresses in a row after which a path is left.
-pub const GAP: usize = 2;
+pub const GAP: u8 = 20;
+/// The most addresses one read asks about.
+pub const BATCH: u8 = 10;
 
-/// One address looked at, and whether the chain shows it was ever used.
+/// How far one path was looked at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Probe {
-    pub index: u8,
+struct Path {
+    /// The next index to look at.
+    next: u8,
+    /// Unused addresses in a row before it.
+    empty: u8,
+}
+
+/// The addresses of one read: `count` accounts from `from` on one path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Look {
     pub branched: bool,
-    pub used: bool,
+    pub from: u8,
+    pub count: u8,
 }
 
-/// The next address to look at, or None when the scan is done. `room` is
-/// how many more accounts the list holds.
-pub fn next(seen: &[Probe], room: usize) -> Option<(u8, bool)> {
-    if seen.iter().filter(|p| p.used).count() >= room {
-        return None;
+impl Look {
+    /// The accounts looked at, in the order they are asked about.
+    pub fn paths(&self) -> impl Iterator<Item = (u8, bool)> {
+        let branched = self.branched;
+        (self.from..self.from.saturating_add(self.count)).map(move |i| (i, branched))
     }
-    for index in 1..=MAX_INDEX {
-        for branched in [false, true] {
-            if seen.iter().any(|p| p.index == index && p.branched == branched) {
-                continue;
-            }
-            let path = seen.iter().rev().filter(|p| p.branched == branched);
-            if path.take_while(|p| !p.used).count() >= GAP {
-                continue;
-            }
-            return Some((index, branched));
+}
+
+/// How far both paths were looked at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Walk {
+    branch: Path,
+    old: Path,
+}
+
+impl Default for Walk {
+    fn default() -> Self {
+        let start = Path { next: 1, empty: 0 };
+        Self { branch: start, old: start }
+    }
+}
+
+impl Walk {
+    /// The next addresses to look at, or None when both paths are left.
+    pub fn next(&self) -> Option<Look> {
+        [(self.branch, true), (self.old, false)].into_iter().find_map(|(p, branched)| {
+            let left = (MAX_INDEX + 1).saturating_sub(p.next);
+            let count = GAP.saturating_sub(p.empty).min(BATCH).min(left);
+            (count > 0).then_some(Look { branched, from: p.next, count })
+        })
+    }
+
+    /// Whether each address of `look` was used, in its order.
+    pub fn took(&mut self, look: &Look, used: impl Iterator<Item = bool>) {
+        let path = if look.branched { &mut self.branch } else { &mut self.old };
+        for used in used.take(look.count.into()) {
+            path.next = path.next.saturating_add(1);
+            path.empty = if used { 0 } else { path.empty.saturating_add(1) };
         }
     }
-    None
-}
 
-/// The next address to look at, with `held` the paths of the accounts in
-/// the list and `room` how many more it holds now. An account already held is
-/// taken as used, so none is ever listed twice.
-pub fn plan(seen: &mut Vec<Probe>, held: &[(u8, bool)], room: usize) -> Option<(u8, bool)> {
-    loop {
-        let found = seen.iter().filter(|p| p.used).count();
-        let (index, branched) = next(seen, room + found)?;
-        if !held.contains(&(index, branched)) {
-            return Some((index, branched));
-        }
-        seen.push(Probe { index, branched, used: true });
+    /// GAP more unused addresses are looked past on each path.
+    pub fn further(&mut self) {
+        (self.branch.empty, self.old.empty) = (0, 0);
     }
-}
 
-/// Whether an address was ever used: it sent a transaction or holds any
-/// balance asked. None when the count of sent transactions was not read.
-pub fn used(sent: Option<u64>, balances: &[Option<[u8; 32]>]) -> Option<bool> {
-    let held = balances.iter().flatten().any(|b| b.iter().any(|x| *x != 0));
-    sent.map(|n| n > 0 || held)
+    /// Whether no account further out can be opened by this wallet.
+    pub fn at_the_end(&self) -> bool {
+        self.branch.next > MAX_INDEX && self.old.next > MAX_INDEX
+    }
+
+    /// How many addresses were looked at.
+    pub fn looked(&self) -> u16 {
+        u16::from(self.branch.next) + u16::from(self.old.next) - 2
+    }
 }

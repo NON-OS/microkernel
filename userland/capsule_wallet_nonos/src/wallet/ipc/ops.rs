@@ -23,7 +23,7 @@
 
 use super::constants::*;
 
-pub const ALL: [u16; 18] = [
+pub const ALL: [u16; 19] = [
     OP_WALLET_IMPORT,
     OP_WALLET_ADDRESS,
     OP_LIST_WALLET_RAILS,
@@ -42,6 +42,7 @@ pub const ALL: [u16; 18] = [
     OP_SHIELD_OPEN,
     OP_WALLET_DERIVE,
     OP_HISTORY_KEY,
+    OP_WALLET_ADDRESSES,
 ];
 
 pub const fn all_distinct(ops: &[u16]) -> bool {

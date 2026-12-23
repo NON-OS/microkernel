@@ -16,6 +16,7 @@
 
 //! Taking the result of a finished refresh job into the state.
 
+use crate::wallet::accounts::scan_run;
 use crate::wallet::net::step::Finished;
 use crate::wallet::state::State;
 
@@ -33,12 +34,6 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
             changed
         }
         Finished::Snapshot { snap, address, chain, host } => {
-            /* A read of a network left since says nothing of this one. */
-            let here = chain == crate::wallet::chain::current().id;
-            let read = snap.as_deref().filter(|_| here);
-            if crate::wallet::accounts::scan_took(state, &address, read) {
-                return true;
-            }
             /* Asked for an account or a network no longer open. */
             if address != state.acct.address || chain != crate::wallet::chain::current().id {
                 return false;
@@ -71,6 +66,11 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
         }
         Finished::Logs { rows, who, stretch, page } => {
             crate::wallet::history::reading::took(state, &who, &stretch, page, rows.as_deref());
+            true
+        }
+        Finished::Used { used, addresses, chain } => {
+            let now = nonos_libc::mk_uptime_ms();
+            scan_run::took(state, chain, &addresses, used.as_deref(), now);
             true
         }
         Finished::Follow { followed, address, chain } => {

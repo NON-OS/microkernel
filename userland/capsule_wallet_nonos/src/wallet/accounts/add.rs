@@ -44,7 +44,6 @@ pub fn add(state: &mut State) -> Added {
     if state.acct.words == crate::wallet::state::WORDS_UNREAD {
         words(state);
     }
-    super::scan_run::step_back(state);
     /* A new address takes its own hardened branch: the lowest one free. */
     let paths: alloc::vec::Vec<(u8, bool)> =
         state.acct.list.iter().map(|a| (a.index, a.branched)).collect();
