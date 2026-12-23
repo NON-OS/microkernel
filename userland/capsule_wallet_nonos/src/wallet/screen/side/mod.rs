@@ -26,6 +26,8 @@ pub mod frame;
 mod home_absent;
 pub mod home_private;
 pub mod home_public;
+pub mod notes;
+mod notes_rows;
 mod notice;
 mod notices;
 mod proving;

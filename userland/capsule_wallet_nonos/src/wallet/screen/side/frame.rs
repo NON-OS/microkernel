@@ -34,7 +34,7 @@ pub const TOP: u32 = 44;
 
 pub fn begin(state: &State, fb: &mut PaintBuffer) -> Rect {
     hits::clear();
-    let place = lit(state.view, state.shield_ui.screen);
+    let place = lit(state.view, state.shield_ui.screen, state.shield_ui.from);
     sidebar(fb, state.side, place, &foot(state));
     inset(main_area(fb))
 }

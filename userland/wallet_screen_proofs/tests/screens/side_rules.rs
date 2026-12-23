@@ -24,9 +24,10 @@ use wallet_screen_proofs::wallet::screen::side::table::Cell;
 use wallet_screen_proofs::wallet::shield::pool_view::{Holding, PoolView};
 use wallet_screen_proofs::wallet::state::agree::{seen, words, Seen};
 use wallet_screen_proofs::wallet::state::shield_ui::{
-    SHIELD_DEPOSIT, SHIELD_HOME, SHIELD_PROVING, SHIELD_REVIEW, SHIELD_SEND,
+    SHIELD_DEPOSIT, SHIELD_HISTORY, SHIELD_HOME, SHIELD_PROVING, SHIELD_REVIEW, SHIELD_SEND,
+    SHIELD_WITHDRAW,
 };
-use wallet_screen_proofs::wallet::state::side::{lit, Place, Side, PLACES};
+use wallet_screen_proofs::wallet::state::side::{lit, places, Place, Side};
 use wallet_screen_proofs::wallet::state::{
     VIEW_HOME, VIEW_NOX, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD,
 };
@@ -46,23 +47,31 @@ fn a_figure_stands_as_the_nodes_left_it() {
 
 #[test]
 fn each_place_opens_its_screen_on_each_side_and_lights_back() {
-    assert_eq!(PLACES, [Place::Home, Place::Receive, Place::Send, Place::Settings]);
-    assert_eq!(Place::Send.view(Side::Private), (VIEW_SHIELD, Some(SHIELD_SEND)));
-    assert_eq!(Place::Send.view(Side::Ethereum), (VIEW_SEND, None));
+    use Place::*;
+    assert_eq!(places(Side::Private), [Home, Receive, Send, Notes, Settings]);
+    assert_eq!(places(Side::Ethereum), [Home, Receive, Send, Settings], "no notes in public");
+    assert_eq!(Send.view(Side::Private), (VIEW_SHIELD, Some(SHIELD_SEND)));
+    assert_eq!(Send.view(Side::Ethereum), (VIEW_SEND, None));
+    assert_eq!(Notes.view(Side::Private), (VIEW_SHIELD, Some(SHIELD_HOME)));
     for side in [Side::Private, Side::Ethereum] {
-        assert_eq!(Place::Home.view(side), (VIEW_HOME, None));
-        assert_eq!(Place::Receive.view(side), (VIEW_RECEIVE, None));
-        assert_eq!(Place::Settings.view(side), (VIEW_SETTINGS, None));
-        for p in PLACES {
+        assert_eq!(Home.view(side), (VIEW_HOME, None));
+        assert_eq!(Receive.view(side), (VIEW_RECEIVE, None));
+        assert_eq!(Settings.view(side), (VIEW_SETTINGS, None));
+        for p in places(side) {
             let (view, shield) = p.view(side);
-            assert_eq!(lit(view, shield.unwrap_or(SHIELD_HOME)), Some(p), "{p:?} on {side:?}");
+            let lights = lit(view, shield.unwrap_or(SHIELD_HOME), SHIELD_SEND);
+            assert_eq!(lights, Some(*p), "{p:?} on {side:?}");
         }
     }
     for s in [SHIELD_REVIEW, SHIELD_PROVING] {
-        assert_eq!(lit(VIEW_SHIELD, s), Some(Place::Send), "a review lights its Send");
+        assert_eq!(lit(VIEW_SHIELD, s, SHIELD_SEND), Some(Send), "a review lights its Send");
     }
-    assert_eq!(lit(VIEW_SHIELD, SHIELD_DEPOSIT), None);
-    assert_eq!(lit(VIEW_NOX, 0), None);
+    assert_eq!(lit(VIEW_SHIELD, SHIELD_REVIEW, SHIELD_HOME), Some(Notes), "an insert, Notes");
+    for s in [SHIELD_DEPOSIT, SHIELD_WITHDRAW] {
+        assert_eq!(lit(VIEW_SHIELD, s, SHIELD_HOME), Some(Notes), "the pool's forms");
+    }
+    assert_eq!(lit(VIEW_SHIELD, SHIELD_HISTORY, SHIELD_HOME), None);
+    assert_eq!(lit(VIEW_NOX, 0, 0), None);
     assert_eq!(
         (Side::from_index(1), Side::from_index(0), Side::from_index(7)),
         (Side::Ethereum, Side::Private, Side::Private)

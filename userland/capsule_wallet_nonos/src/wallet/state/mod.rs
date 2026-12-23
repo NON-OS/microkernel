@@ -46,6 +46,7 @@ mod shield_ui_pool;
 mod shield_ui_spend;
 mod shield_ui_types;
 pub mod side;
+mod side_lit;
 mod signed_tx;
 mod stake_form;
 mod swap_form;

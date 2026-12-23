@@ -67,6 +67,9 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_16_receive_fresh", crate::receive_states::fresh()),
         ("side_17_settings", crate::settings_states::settings()),
         ("side_18_settings_no_account", crate::settings_states::no_account()),
+        ("side_19_notes", crate::notes_states::notes()),
+        ("side_20_notes_inserting", crate::notes_states::inserting()),
+        ("side_88_notes_refused", crate::notes_states::refused()),
         ("side_89_settings_refused", crate::settings_states::refused()),
         ("side_90_home_split", split(private_home())),
         ("side_91_home_untagged", untagged()),
@@ -90,6 +93,7 @@ pub fn check_all() {
     crate::send_keys::private_presses();
     crate::receive_states::receive_presses();
     crate::settings_states::settings_presses();
+    crate::notes_states::notes_presses();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));

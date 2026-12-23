@@ -70,12 +70,12 @@ pub fn failed() -> State {
 /// Copy on the Private side never takes the 0x address in its place.
 pub fn receive_presses() {
     let copy = [Press::Footer(0)];
-    assert_eq!(presses(&private()), [column().as_slice(), &copy].concat());
-    assert_eq!(presses(&public()), [column().as_slice(), &copy].concat());
+    assert_eq!(presses(&private()), [column(Side::Private), copy.to_vec()].concat());
+    assert_eq!(presses(&public()), [column(Side::Ethereum), copy.to_vec()].concat());
     let both = [Press::Footer(0), Press::Footer(1)];
-    assert_eq!(presses(&fresh()), [column().as_slice(), &both].concat());
+    assert_eq!(presses(&fresh()), [column(Side::Ethereum), both.to_vec()].concat());
     let mut s = failed();
-    assert_eq!(presses(&s), column(), "nothing to copy while there is no address");
+    assert_eq!(presses(&s), column(Side::Private), "nothing to copy while there is no address");
     key(&mut s, KEY_ENTER);
     assert_eq!(s.status, b"the private address is not ready yet");
     let mut s = fresh();

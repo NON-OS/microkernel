@@ -16,9 +16,10 @@
 
 //! The two wallets of one recovery phrase: Private, the shielded pool
 //! account, and Ethereum, the 0x accounts. Each lists its places in the
-//! left column; switching keeps the place, as both sides have each.
+//! left column; switching keeps the place where the other side has it.
 
-use super::shield_ui_consts::{SHIELD_PROVING, SHIELD_REVIEW, SHIELD_SEND};
+use super::shield_ui_consts::*;
+pub use super::side_lit::lit;
 use super::views::{VIEW_HOME, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -35,12 +36,24 @@ pub enum Place {
     Home,
     Receive,
     Send,
+    /// The pool's notes: the Private side's alone.
+    Notes,
     Settings,
 }
 
-/// The places of either side, in the column's order. Places not drawn on
+/// The places of each side, in the column's order. Places not drawn on
 /// this frame yet are not listed, so none leads nowhere.
-pub const PLACES: [Place; 4] = [Place::Home, Place::Receive, Place::Send, Place::Settings];
+const PRIVATE: [Place; 5] =
+    [Place::Home, Place::Receive, Place::Send, Place::Notes, Place::Settings];
+const PUBLIC: [Place; 4] = [Place::Home, Place::Receive, Place::Send, Place::Settings];
+
+/// The places `side` lists.
+pub fn places(side: Side) -> &'static [Place] {
+    match side {
+        Side::Private => &PRIVATE,
+        Side::Ethereum => &PUBLIC,
+    }
+}
 
 impl Side {
     pub fn from_index(i: u8) -> Side {
@@ -78,6 +91,7 @@ impl Place {
             Place::Home => "Home",
             Place::Receive => "Receive",
             Place::Send => "Send",
+            Place::Notes => "Notes",
             Place::Settings => "Settings",
         }
     }
@@ -90,22 +104,8 @@ impl Place {
             (Place::Receive, _) => (VIEW_RECEIVE, None),
             (Place::Send, Side::Private) => (VIEW_SHIELD, Some(SHIELD_SEND)),
             (Place::Send, Side::Ethereum) => (VIEW_SEND, None),
+            (Place::Notes, _) => (VIEW_SHIELD, Some(SHIELD_HOME)),
             (Place::Settings, _) => (VIEW_SETTINGS, None),
         }
-    }
-}
-
-/// The place `view` lights in the column, None for a screen no place
-/// holds; a review or a proof lights the Send it came from.
-pub fn lit(view: u8, shield: u8) -> Option<Place> {
-    match view {
-        VIEW_HOME => Some(Place::Home),
-        VIEW_RECEIVE => Some(Place::Receive),
-        VIEW_SEND => Some(Place::Send),
-        VIEW_SHIELD if matches!(shield, SHIELD_SEND | SHIELD_REVIEW | SHIELD_PROVING) => {
-            Some(Place::Send)
-        }
-        VIEW_SETTINGS => Some(Place::Settings),
-        _ => None,
     }
 }
