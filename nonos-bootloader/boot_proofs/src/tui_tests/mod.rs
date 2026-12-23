@@ -17,4 +17,5 @@
 //! Host tests of the boot screens: the art, the models, the numbers, and
 //! every screen as pixels and as lines against its golden.
 
+mod setup;
 mod widget;
