@@ -20,7 +20,7 @@ let
     busybox = userland.busybox;
     packageMirror = config.file.linux_packages or "";
     debMirror = config.file.linux_debian or "";
-    goStdBatch = (config.file.store or { }).go_std or 1;
+    goStdSpec = (config.file.store or { }).go_std or 1;
     libcxxTestPart = (config.file.store or { }).libcxx_test or "std/containers";
   };
   # The release set: every catalogue capsule except the development-only ones.
@@ -142,7 +142,7 @@ in
     go-nonos = capsules.goNonos;
     go-std-tests = capsules.goStdTests;
   }
-  // lib.mapAttrs' (n: v: lib.nameValuePair "capsule-${n}" v) capsules.bySlug
+  // capsules.goStdSet.outputs // lib.mapAttrs' (n: v: lib.nameValuePair "capsule-${n}" v) capsules.bySlug
   // lib.mapAttrs' (n: v: lib.nameValuePair "linux-${n}" v) userland.programs
   // lib.mapAttrs' (n: v: lib.nameValuePair "upstream-${n}" v) capsules.upstream
   // lib.mapAttrs' (n: v: lib.nameValuePair "host-${n}" v) image.hostTools

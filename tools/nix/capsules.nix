@@ -5,7 +5,7 @@
 # --release for x86_64-nonos-user with -Zbuild-std, from the capsule
 # directory and its own lock. The prebuilt capsules (the crates.io tools and
 # the Linux userland) take their binary from the rule that makes it.
-{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "", goStdBatch ? 1, libcxxTestPart ? "std/containers" }:
+{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "", goStdSpec ? 1, libcxxTestPart ? "std/containers" }:
 let
   catalogue = lib.importJSON ./capsules.json;
   userTarget = "x86_64-nonos-user";
@@ -337,24 +337,9 @@ let
     dontFixup = true;
   };
 
-  # go-std (userland/capsule_go_std): batch goStdBatch of the Go standard
-  # library tests (nonos.toml [store] go_std) built into one program by the
-  # toolchain of the port; build.sh keeps it only once nonos-native-check
-  # holds it to the trap entries of the port and it is at most 16 MiB.
-  goStd = pkgs.stdenvNoCC.mkDerivation {
-    name = "nonos-upstream-go-std-${toString goStdBatch}";
-    src = src.paths [ "userland/nonos_go/std" "userland/nonos_go/test/traps-x86_64.txt" "tools/nonos_go_std"
-      "tools/nonos-native-check" "tools/nonos_native_check" ];
-    nativeBuildInputs = [ pins.python pkgs.gawk pins.llvm.llvm ];
-    dontConfigure = true;
-    dontFixup = true;
-    buildPhase = ''
-      export HOME=$TMPDIR GOCACHE=$TMPDIR/cache
-      mkdir -p $TMPDIR/nonos_go && ln -s ${goNonos} $TMPDIR/nonos_go/go
-      bash userland/nonos_go/std/build.sh $TMPDIR/nonos_go $TMPDIR/go-std ${toString goStdBatch} x86_64
-    '';
-    installPhase = "install -D -m 0755 $TMPDIR/go-std/go-std $out/bin/go-std";
-  };
+  # go-std, the batches [store] go_std names (go-std.nix).
+  goStdSet = import ./go-std.nix { inherit pkgs lib pins src goNonos; spec = goStdSpec; };
+  goStd = goStdSet.mk goStdSet.first;
 
   upstreamTool =
     { tool, dir, lock, features ? "", rdrand ? false }:
@@ -1014,6 +999,6 @@ let
   withDev = builtins.filter (e: (devFeatures.${e.slug} or "") != "") catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests;
+  inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests goStdSet;
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }
