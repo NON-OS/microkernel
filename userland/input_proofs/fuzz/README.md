@@ -41,5 +41,6 @@ No corpus is committed; `.gitignore` keeps it out of the tree. The body the fiel
 - Run for 300 s from the seeds on 2026-12-21, about 18 million inputs, no failure. With the
   longest report taken one byte short as a planted fault, three seeded runs failed within 2 s;
   from an empty corpus the same fault was not found within 150 s.
-- The i2c-HID walk is fuzzed by [i2c_hid_proofs](../../i2c_hid_proofs/fuzz/README.md); the report
-  decoders of the USB HID capsule itself are not fuzzed here.
+- The i2c-HID walk is fuzzed by [i2c_hid_proofs](../../i2c_hid_proofs/fuzz/README.md); the bit
+  reader of the USB HID capsule is fuzzed by `usb_hid_bits` in
+  [usb_proofs](../../usb_proofs/fuzz/README.md).
