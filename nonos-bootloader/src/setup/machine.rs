@@ -19,7 +19,7 @@
 //! a boot stricter than the build and the chosen menu entry, never looser.
 //! Pure, so the host proofs try every machine.
 
-use super::table::{CONTRAST, DMA, LARGE, SLOTS, STILL};
+use super::table::{CONTRAST, DMA, LARGE, SLOTS};
 use crate::handoff::types::setup as rec;
 
 /// The menu entry this boot runs, as far as setup cares.
@@ -106,7 +106,7 @@ impl Machine {
             rec::SOUND if self.entry == Entry::Safe => at(1, b"Safe Mode starts no sound"),
             rec::CORES if !self.starts_cores => at(0, b"The firmware starts the cores"),
             rec::MODE if !self.has_display() => at(0, b"The firmware offers no display mode"),
-            LARGE | CONTRAST | STILL if !self.has_display() => at(v[slot], b"There is no display"),
+            LARGE | CONTRAST if !self.has_display() => at(v[slot], b"There is no display"),
             _ => None,
         }
     }

@@ -28,7 +28,7 @@ use super::facts::Facts;
 use super::machine::{Entry, Machine, Values};
 use super::model::{values_of, Model};
 use super::saved::Loaded;
-use super::table::{Fact, CONTRAST, DMA, LARGE, MODES, STILL};
+use super::table::{Fact, CONTRAST, DMA, LARGE, MODES};
 use crate::boot_entry::{dma_consent, look, write_dma_consent, write_look, EMULATION_CONSENT};
 use crate::display::gop::{change, is_initialized};
 use crate::display::look::{self as look_bits, set_look};
@@ -110,12 +110,7 @@ fn start(st: &SystemTable<Boot>, loaded: &Loaded) -> Values {
     let rt = st.runtime_services();
     let bits = look(rt);
     let bit = |b: u8| (bits & b != 0) as u8;
-    let beside = [
-        dma_consent(rt) as u8,
-        bit(look_bits::LARGE),
-        bit(look_bits::CONTRAST),
-        bit(look_bits::STILL),
-    ];
+    let beside = [dma_consent(rt) as u8, bit(look_bits::LARGE), bit(look_bits::CONTRAST)];
     values_of(&choices, beside)
 }
 
@@ -133,10 +128,11 @@ fn save(st: &mut SystemTable<Boot>, model: &mut Model) -> Option<&'static [u8]> 
     if now[DMA] != was[DMA] {
         kept &= write_dma_consent(rt, now[DMA] == 1);
     }
-    let bits = (look_bits::LARGE * now[LARGE])
-        | (look_bits::CONTRAST * now[CONTRAST])
-        | (look_bits::STILL * now[STILL]);
-    if [LARGE, CONTRAST, STILL].iter().any(|&s| now[s] != was[s]) {
+    /* The other bits of the look belong to the menu. */
+    let bits = (look(rt) & !(look_bits::LARGE | look_bits::CONTRAST))
+        | (look_bits::LARGE * now[LARGE])
+        | (look_bits::CONTRAST * now[CONTRAST]);
+    if [LARGE, CONTRAST].iter().any(|&s| now[s] != was[s]) {
         set_look(bits);
         kept &= write_look(rt, bits);
     }

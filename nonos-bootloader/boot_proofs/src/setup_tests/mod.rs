@@ -52,7 +52,7 @@ pub fn laptop() -> Machine {
 }
 
 pub fn defaults() -> Values {
-    values_of(&DEFAULTS, [0; 4])
+    values_of(&DEFAULTS, [0; 3])
 }
 
 pub fn model(machine: Machine) -> Model {

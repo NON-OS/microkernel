@@ -28,9 +28,8 @@ use crate::handoff::types::setup as rec;
 pub const DMA: usize = rec::CHOICES;
 pub const LARGE: usize = rec::CHOICES + 1;
 pub const CONTRAST: usize = rec::CHOICES + 2;
-pub const STILL: usize = rec::CHOICES + 3;
 /// How many places the model holds a value in.
-pub const SLOTS: usize = rec::CHOICES + 4;
+pub const SLOTS: usize = rec::CHOICES + 3;
 
 /// What the loader found or checked, shown and never changed here.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -202,7 +201,6 @@ const DISPLAY: &[Line] = &[
         OFF_ON,
         b"White on black on the start screens.",
     ),
-    choice(STILL, "display.still", b"No motion", OFF_ON, b"The start screens do not animate."),
 ];
 
 const BOOT: &[Line] = &[
