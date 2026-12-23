@@ -6,7 +6,25 @@
 
 import argparse
 
-from . import dev_chain, lanes, link_change
+from . import dev_chain, lanes, link_change, machine
+
+# The smallest disk the installer takes is 2177 MiB (MIN_DISK_SECTORS in
+# userland/nonos_disk/src/layout/sizes.rs), so a smaller target only tests
+# the refusal. The file is sparse, so the ceiling costs no host disk.
+TARGET_GB_MIN = 3
+TARGET_GB_MAX = 2048
+
+
+def target_gb(text):
+    """--install-target GIB: a whole number of GiB in range."""
+    try:
+        gb = int(text, 10)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number of GiB: {text}") from None
+    if not TARGET_GB_MIN <= gb <= TARGET_GB_MAX:
+        raise argparse.ArgumentTypeError(
+            f"{gb} GiB is outside {TARGET_GB_MIN}..{TARGET_GB_MAX}")
+    return gb
 
 
 def parse(description, target_dir):
@@ -58,7 +76,10 @@ def parse(description, target_dir):
     ap.add_argument("--model-drive", metavar="IMG", help="a models drive image, read-only (engine.tide)")
     ap.add_argument("--store-disk", metavar="IMG",
                     help="with --arch aarch64, a raw disk with the NONOS store at LBA 256, behind the SMMU")
-    ap.add_argument("--install-target", action="store_true", help="attach a blank NVMe disk to install to")
+    ap.add_argument("--install-target", nargs="?", const=machine.INSTALL_TARGET_GB, type=target_gb,
+                    metavar="GIB",
+                    help=f"attach a blank NVMe disk to install to, of GIB GiB (default "
+                         f"{machine.INSTALL_TARGET_GB}); a tools partition needs at least 9")
     ap.add_argument("--installed", action="store_true", help="boot the NVMe disk the installer wrote, alone")
     ap.add_argument("--lane", action="append", default=[], metavar="LANE",
                     help="add a device lane: " + ", ".join(lanes.NAMES))
