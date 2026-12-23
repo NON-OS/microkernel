@@ -1,0 +1,299 @@
+[
+ {
+  "name": "dma-no-overflow-flag",
+  "file": "nonos-bootloader/src/handoff/exit/dma_record.rs",
+  "old": "        rec.flags |= DMA_FLAG_OVERFLOW;\n",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-bus-for-devfn",
+  "file": "nonos-bootloader/src/handoff/exit/dma_record.rs",
+  "old": "let [_, devfn, bus, _]",
+  "new": "let [_, bus, devfn, _]",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-range-not-rounded-down",
+  "file": "nonos-bootloader/src/handoff/exit/dma_record.rs",
+  "old": "let base = base & !(PAGE - 1);\n    Some",
+  "new": "Some",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-range-not-rounded-up",
+  "file": "nonos-bootloader/src/handoff/exit/dma_record.rs",
+  "old": "checked_add(PAGE - 1)?",
+  "new": "checked_add(0)?",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-magic-left-out",
+  "file": "nonos-bootloader/src/handoff/exit/dma_record.rs",
+  "old": "magic: DMA_HANDOFF_MAGIC, ",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-past-its-bar",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": " && end - base <= most",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-farthest-bar",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "base > b",
+  "new": "base < b",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-decoder-off",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "& MEMORY == 0",
+  "new": "& MEMORY == MEMORY + 1",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-high-half-left-out",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "u64::from(high) << 32 | ",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-high-half-as-a-bar",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "n += if wide { 2 } else { 1 }",
+  "new": "n += 1",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-io-bar",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "low & 1 == 0 && ",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-not-listed",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "        list(&mut rec, at, DMA_REASON_SCANOUT);\n    } else",
+  "new": "        let _ = at;\n    } else",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-displays-not-listed",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "                list(&mut rec, at, DMA_REASON_SCANOUT);\n",
+  "new": "                let _ = &mut rec;\n",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-other-display-left",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "(Some(_), Some(o)) => at == o",
+  "new": "(Some(_), Some(o)) => at == o || class == CLASS_DISPLAY",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-displays-stopped-without-an-owner",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "(Some(_), None) => class == CLASS_DISPLAY",
+  "new": "(Some(_), None) => class == CLASS_DISPLAY && at == 0",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-displays-left-without-a-framebuffer",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "(None, _) => false",
+  "new": "(None, _) => class == CLASS_DISPLAY",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-empty-framebuffer-kept",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "let fb = fb.filter(|f| f.1 != 0);\n",
+  "new": "let fb = fb;\n",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-stuck-as-scanout",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "at, DMA_REASON_UNSTOPPED)",
+  "new": "at, DMA_REASON_SCANOUT)",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-segments-low-byte",
+  "file": "nonos-bootloader/src/hardware/acpi/mcfg.rs",
+  "old": "w[8..10] == [0, 0]",
+  "new": "w[8] == 0",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-segments-first-window",
+  "file": "nonos-bootloader/src/hardware/acpi/mcfg.rs",
+  "old": ".chunks_exact(ENTRY_LEN).all",
+  "new": ".chunks_exact(ENTRY_LEN).take(1).all",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-flag-of-part-of-a-machine",
+  "file": "nonos-bootloader/src/handoff/exit/stop_devices.rs",
+  "old": "if facts.all_reached && taken {",
+  "new": "if taken {",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-isa-bridge-stopped",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
+  "old": " && class != ISA_BRIDGE",
+  "new": "",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-bridge-of-any-bus-spared",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
+  "old": "at & BUS != 0 || ",
+  "new": "",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-any-bridge-of-bus-0-spared",
+  "file": "nonos-bootloader/src/handoff/exit/endpoints.rs",
+  "old": "(class != HOST_BRIDGE && class != ISA_BRIDGE)",
+  "new": "class >> 8 != 6",
+  "test": "bus_masters",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-range-of-memory-not-lent",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "owner.is_some() || lent(r.0, r.1)",
+  "new": "true",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-lent-range-left-out",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": " || lent(r.0, r.1)",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-range-without-a-display",
+  "file": "nonos-bootloader/src/handoff/exit/bus_masters.rs",
+  "old": "(range, rec.count != 0)",
+  "new": "(range, true)",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-rule-of-the-kernel-not-asked",
+  "file": "nonos-bootloader/src/handoff/exit/stop_devices.rs",
+  "old": "facts.all_reached && taken",
+  "new": "facts.all_reached",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-owner-of-any-class",
+  "file": "nonos-bootloader/src/handoff/exit/scanout_owner.rs",
+  "old": "class == CLASS_DISPLAY && ",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-lent-memory-for-use",
+  "file": "nonos-bootloader/src/handoff/exit/lent_memory.rs",
+  "old": "matches!(r.2, RESERVED | ACPI_NVS)",
+  "new": "matches!(r.2, RESERVED | ACPI_NVS | 7)",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-lent-nvs-left-out",
+  "file": "nonos-bootloader/src/handoff/exit/lent_memory.rs",
+  "old": "RESERVED | ACPI_NVS)",
+  "new": "RESERVED)",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-lent-first-region-alone",
+  "file": "nonos-bootloader/src/handoff/exit/lent_memory.rs",
+  "old": "at = next;",
+  "new": "let _ = next;\n        at = end;",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-lent-nothing",
+  "file": "nonos-bootloader/src/handoff/exit/lent_memory.rs",
+  "old": ".filter(|_| len != 0)",
+  "new": "",
+  "test": "dma_record",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ }
+]
