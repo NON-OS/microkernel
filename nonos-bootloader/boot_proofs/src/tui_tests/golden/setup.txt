@@ -1,0 +1,6 @@
+== kernel setup ==
+[Security]  Privacy
+ > Security policy                Hardened *
+   Rollback floor                 Index 9           locked: release only
+    What the loader insists on.
+1 unsaved · keys  up/down option · left/right change · tab section

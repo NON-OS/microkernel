@@ -22,4 +22,5 @@
 
 pub mod model;
 pub mod setup;
+pub mod text;
 pub mod widget;

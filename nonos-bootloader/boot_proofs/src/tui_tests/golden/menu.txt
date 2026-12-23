@@ -1,0 +1,15 @@
+== NØNOS 0.9.4 beta · boot menu ==
+ > 1   Standard             ready                           default
+   2   Hardened             refused here: Secure Boot, PK, db
+   3   Safe Mode            ready
+   4   Air-Gapped           ready
+   5   Recovery             ready
+   6   Install NØNOS        ready
+   7   No DMA protection    off
+   8   Shut down
+    Boots when the kernel is signed, attested and current.
+machine  secure boot off · platform key absent · signature db not valid · tpm 2.0 measuring
+         rollback tpm counter · hardware rng yes · release keys 2 · crypto self-test passed
+         umip yes · build floor STANDARD · starting from THIS DISK · display 1920x1080
+Standard in 7 s · any key holds the timer
+keys  up/down select · enter start · 1-8 jump · tab detail
