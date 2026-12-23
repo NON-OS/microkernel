@@ -36,13 +36,13 @@ use crate::display::scenes::usable;
 use crate::display::term::lines::any;
 use crate::display::text::Text;
 use crate::handoff::types::setup::{
-    Choices, DEFAULTS, MODULE_KIND_SETUP, NETWORK, NETWORK_ON, POLICY, SETUP_LEN,
+    Choices, DEFAULTS, MODULE_KIND_SETUP, NETWORK, NETWORK_ON, POLICY, SETUP_LEN, STORAGE,
 };
 use crate::handoff::types::Module;
 use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::file::{boot_device, BootDevice};
 use crate::log::logger::log_info;
-use crate::menu::SecurityMode;
+use crate::menu::{BootIntent, SecurityMode};
 use crate::security::{floor_state, tpm_present, PairState, SecurityContext, SecurityPolicy};
 
 /// What this boot runs with.
@@ -78,9 +78,10 @@ pub fn choose(
     sec: &SecurityContext,
     crypto: &CryptoVerifyResult,
     mode: SecurityMode,
+    intent: BootIntent,
 ) -> Chosen {
     let loaded = loaded();
-    let machine = machine(st, sec, mode);
+    let machine = machine(st, sec, mode, intent);
     let mut model = Model::new(machine, facts(st, sec, crypto, &loaded), start(st, &loaded));
     /* An emulator of a developer has no first boot worth stopping for. */
     let by_itself = !asked() && !loaded.decided() && !EMULATION_CONSENT;
@@ -101,6 +102,9 @@ pub fn choose(
     let choices = Model::record(&values);
     if choices.hardened() && mode == SecurityMode::Standard {
         raise();
+    }
+    if values[STORAGE] != model.values()[STORAGE] {
+        log_info("setup", "an install writes to the disk you name: keeping nothing waits a start");
     }
     Chosen { choices, hardened: choices.hardened(), dma: values[DMA] == 1 }
 }
@@ -147,7 +151,12 @@ fn save(st: &mut SystemTable<Boot>, model: &mut Model) -> Option<&'static [u8]> 
     trouble
 }
 
-fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) -> Machine {
+fn machine(
+    st: &SystemTable<Boot>,
+    sec: &SecurityContext,
+    mode: SecurityMode,
+    intent: BootIntent,
+) -> Machine {
     let bs = st.boot_services();
     let native = change::native();
     let mut modes = change::offers(bs, MODES);
@@ -167,6 +176,7 @@ fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) ->
             SecurityMode::Recovery => Entry::Recovery,
         },
         raised: raised(),
+        installing: intent == BootIntent::Install,
         emulation: EMULATION_CONSENT,
         meets_hardened: sec.secure_boot_enabled
             && sec.platform_key_present

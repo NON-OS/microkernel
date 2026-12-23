@@ -30,6 +30,7 @@ fn machines() -> impl Iterator<Item = Machine> {
             hardened_build: bit(0),
             entry: ENTRIES[(n / 256) as usize],
             raised: bit(6),
+            installing: false,
             emulation: bit(7),
             meets_hardened: bit(1),
             iommu: bit(2),
@@ -148,6 +149,18 @@ fn dma_off_is_refused_where_it_may_never_be() {
     v[rec::POLICY] = 0;
     let emulation = Machine { emulation: true, ..m };
     assert_eq!(why(&emulation, DMA, &v), fixed(1, b"Fixed by this emulation build"));
+}
+
+/// The installer writes the disk a person names, so the entry that opens it
+/// is not held to a choice that would refuse it.
+#[test]
+fn an_install_waits_out_the_choice_to_keep_nothing() {
+    let m = Machine { installing: true, ..laptop() };
+    let mut v = defaults();
+    v[rec::STORAGE] = 1;
+    assert_eq!(why(&m, rec::STORAGE, &v), fixed(0, b"Install N\xD8NOS writes to a disk"));
+    assert_eq!(m.effective(&v)[rec::STORAGE], 0);
+    assert_eq!(laptop().effective(&v)[rec::STORAGE], 1);
 }
 
 #[test]

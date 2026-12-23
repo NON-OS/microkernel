@@ -95,6 +95,9 @@ fn about(f: &Frame<'_>, action: Pick) -> Option<&'static [u8]> {
         Pick::Run(MenuAction::Boot(SecurityMode::Standard)) if f.setup.raised => {
             Some(b"Checked as Hardened: the saved policy asks for it. K changes it.")
         }
+        Pick::Run(MenuAction::Install) if f.setup.keeps_nothing => {
+            Some(b"Writes to the disk you choose, also while kernel setup keeps nothing.")
+        }
         _ => None,
     }
 }

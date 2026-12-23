@@ -46,6 +46,7 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         mode_sel: 0,
         mode_confirmed: 0,
         install_boot: false,
+        keeps_nothing: false,
         name: NameState::new(),
         host: HostState::new(),
         wall_sel: DESKTOP_DEFAULT,

@@ -22,7 +22,7 @@
 //! request; init performs the spawn in its own context and the window
 //! appears a tick later. See `userspace::init::instance_spawn`.
 
-use super::errnos::{ERRNO_ACCES, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT};
+use super::errnos::{ERRNO_ACCES, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT, ERRNO_ROFS};
 use crate::usercopy::{read_user_bytes, validate_user_read};
 
 // Handle names are short; cap the copy so a bad length can never over-read.
@@ -55,7 +55,8 @@ pub fn sys_spawn_instance(name_ptr: u64, name_len: u64) -> i64 {
 /*
  * Map a handle to an app that declares instance endpoints, and queue it.
  * An unknown handle is rejected, and so is an app the person turned off at
- * setup; a full queue asks the caller to retry.
+ * setup, or the installer where kernel setup keeps nothing on a disk; a full
+ * queue asks the caller to retry.
  */
 fn queue_by_name(name: &str) -> i64 {
     use crate::userspace::init::{app_window_off, request_instance, PendingApp};
@@ -64,6 +65,9 @@ fn queue_by_name(name: &str) -> i64 {
     };
     if app_window_off(app) {
         return ERRNO_ACCES;
+    }
+    if app == PendingApp::Install && crate::boot::handoff::setup().keeps_nothing() {
+        return ERRNO_ROFS;
     }
     if request_instance(app) {
         0

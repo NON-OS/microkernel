@@ -45,6 +45,7 @@ pub fn laptop() -> Machine {
         hardened_build: false,
         entry: Entry::Standard,
         raised: false,
+        installing: false,
         emulation: false,
         meets_hardened: true,
         iommu: true,

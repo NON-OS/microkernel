@@ -174,3 +174,8 @@ pub fn raised() -> bool {
 pub fn will_raise() -> bool {
     loaded().hardened()
 }
+
+/// Whether the saved settings keep nothing on a disk.
+pub fn keeps_nothing() -> bool {
+    kept().keeps_nothing()
+}

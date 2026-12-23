@@ -31,6 +31,8 @@ pub struct Context {
     pub mode_confirmed: u8,
     /* The boot menu asked to install, so the mode screen starts on Install. */
     pub install_boot: bool,
+    /* Kernel setup keeps nothing on a disk, so Install is refused. */
+    pub keeps_nothing: bool,
     /* The account name typed on the name step. */
     pub name: crate::name::NameState,
     pub host: crate::host::HostState,
@@ -98,6 +100,7 @@ impl Context {
             mode_sel: mode,
             mode_confirmed: mode,
             install_boot,
+            keeps_nothing: crate::setup::machine::keeps_nothing_boot(),
             name: crate::name::NameState::new(),
             host: crate::host::HostState::new(),
             wall_sel: crate::render::screens::appearance::DESKTOP_DEFAULT,

@@ -76,3 +76,5 @@ pub const BOOT_DMA_UNCONFINED: u32 = 1 << 5;
 pub const BOOT_GROUPS_SHARED: u32 = 1 << 6;
 /// Unconfined DMA is restricted to the boot controller allowlist.
 pub const BOOT_DMA_ALLOWLIST: u32 = 1 << 7;
+/// Kernel setup keeps nothing on a disk: the installer does not start.
+pub const BOOT_KEEPS_NOTHING: u32 = 1 << 8;

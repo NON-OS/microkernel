@@ -13,7 +13,7 @@ use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::tree_of_name;
 use crate::sys::boot_log;
 use crate::syscall::microkernel::errnos::{
-    ERRNO_ACCES, ERRNO_EXIST, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM,
+    ERRNO_ACCES, ERRNO_EXIST, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM, ERRNO_ROFS,
 };
 use crate::userspace::capsule_linux::{LINUX_CAPS, LINUX_MANIFEST_BYTES};
 
@@ -25,7 +25,8 @@ const QWEN_TOOL: &[u8] = b"tool.qwen";
 /// caller so it can drive the tool stdin and stdout. `argv` is the NUL
 /// separated argument blob. Returns the pid of the tool, or why not as a negative
 /// errno: ENOENT for a name nothing answers to, EEXIST for a tool already
-/// running, EACCES for one setup turned off, EPERM for a tool of a tool tree
+/// running, EACCES for one setup turned off, EROFS for the installer where
+/// kernel setup keeps nothing on a disk, EPERM for a tool of a tool tree
 /// to a caller not holding LocalSign and ProcessSpawn itself or not started
 /// with the Terminal holder. Tools run on demand, not at boot.
 ///
@@ -43,6 +44,9 @@ pub fn run_named(name: &[u8], argv: &[u8], env: StartEnv) -> Result<u32, i64> {
     /* Each of the three needs the Linux personality, which setup may turn off. */
     if crate::userspace::init::app_tool_off(name) {
         return Err(ERRNO_ACCES);
+    }
+    if name == INSTALL_CLI_TOOL && crate::boot::handoff::setup().keeps_nothing() {
+        return Err(ERRNO_ROFS);
     }
     if name == LINUX_TOOL || name == QWEN_TOOL {
         super::bound::check(LINUX_MANIFEST_BYTES, LINUX_CAPS, name)?;

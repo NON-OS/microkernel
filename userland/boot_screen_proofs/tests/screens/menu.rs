@@ -145,3 +145,10 @@ fn a_saved_hardened_policy_counts_for_the_standard_entry() {
     assert!(refused.contains("refused here") && refused.contains("Secure Boot"), "{refused}");
     assert!(!line(&machine(), setup).contains("refused here"));
 }
+
+#[test]
+fn the_install_entry_says_it_writes_while_nothing_is_kept() {
+    let setup = Held { keeps_nothing: true, ..Held::default() };
+    write(&machine(), Shows { sel: 5, setup, ..opening() });
+    assert!(take().iter().any(|l| l.contains("also while kernel setup keeps nothing")));
+}

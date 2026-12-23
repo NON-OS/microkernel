@@ -23,7 +23,8 @@
 use core::mem::size_of;
 
 use nonos_libc::procstat_header::{
-    BOOT_INSTALL_REQUESTED, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_RECOVERY, BOOT_PROFILE_SAFE,
+    BOOT_INSTALL_REQUESTED, BOOT_KEEPS_NOTHING, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_RECOVERY,
+    BOOT_PROFILE_SAFE,
 };
 use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
@@ -43,6 +44,11 @@ pub fn header() -> Option<ProcStatHeader> {
 /* The boot menu "Install NONOS" entry started this boot. */
 pub fn install_boot() -> bool {
     header().is_some_and(|h| h.boot_flags & BOOT_INSTALL_REQUESTED != 0)
+}
+
+/* Kernel setup keeps nothing on a disk: the kernel starts no installer. */
+pub fn keeps_nothing_boot() -> bool {
+    header().is_some_and(|h| h.boot_flags & BOOT_KEEPS_NOTHING != 0)
 }
 
 /* Air-Gapped, Safe Mode or Recovery: the kernel starts no network at all. */

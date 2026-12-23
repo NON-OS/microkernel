@@ -16,6 +16,7 @@
 
 //! The kernel's errno values, mounted unchanged.
 
+#[allow(dead_code)]
 #[path = "../../../src/syscall/microkernel/errnos.rs"]
 mod kernel;
 

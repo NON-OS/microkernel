@@ -48,6 +48,8 @@ pub struct Machine {
     pub entry: Entry,
     /// The checks of this boot are Hardened because of the saved policy.
     pub raised: bool,
+    /// The boot menu asked for the installer.
+    pub installing: bool,
     /// A development emulation build, which gives the DMA consent itself.
     pub emulation: bool,
     /// Secure Boot, its keys and a TPM that measures are all there.
@@ -106,6 +108,8 @@ impl Machine {
             rec::NETWORK if !self.entry.has_network() => {
                 at(rec::NETWORK_OFF, b"The chosen menu entry has no network")
             }
+            /* The installer writes to the disk it is told to. */
+            rec::STORAGE if self.installing => at(0, b"Install N\xD8NOS writes to a disk"),
             rec::USB_DISKS if self.from_usb => at(0, b"N\xD8NOS started from a USB disk"),
             rec::SOUND if self.entry == Entry::Safe => at(1, b"Safe Mode starts no sound"),
             rec::CORES if !self.starts_cores => at(0, b"The firmware starts the cores"),
