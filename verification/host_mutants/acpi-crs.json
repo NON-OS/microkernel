@@ -43,5 +43,32 @@
     "test": "",
     "args": [],
     "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-gpio-pin-table-from-payload",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "let idx = pin_table_offset.checked_sub(3)?;",
+    "new": "let idx = pin_table_offset.checked_sub(0)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-gpio-io-pin-taken",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "fn parse_gpio_int(data: &[u8]) -> Option<u16> {\n    if *data.get(1)? != GPIO_CONN_TYPE_INTERRUPT {",
+    "new": "fn parse_gpio_int(data: &[u8]) -> Option<u16> {\n    if *data.get(1)? > 1 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-source-past-its-nul",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "let end = src.iter().position(|&b| b == 0).unwrap_or(src.len());",
+    "new": "let end = src.len();",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
   }
 ]
