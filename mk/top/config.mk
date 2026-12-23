@@ -18,7 +18,7 @@ GATE ?= tools/kvm-host/gate.sh
 # What a target lacks, named before it starts (tools/nonos_need); without
 # python3 on the host there is nothing to ask, and the flake shell has it.
 # make passes NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
-NEED ?= $(if $(shell command -v python3 2>/dev/null),python3 tools/nonos-need,true)
+NEED ?= $(if $(shell command -v python3 2>/dev/null),NIX='$(NIX)' python3 tools/nonos-need,true)
 # The kernel's own refusals of the chosen features, said before the build, and
 # the proof after it that the packed kernel is the one asked for (tools/nonos_own_image).
 OWN ?= NONOS_SMP=$(NONOS_SMP) python3 tools/nonos-own-image

@@ -23,6 +23,7 @@ the tests hand the rules made-up facts. A line that starts with "missing"
 stops the target; one that starts with "note" does not."""
 
 import os
+import shlex
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -81,8 +82,19 @@ def needs(target, f, config_name=".nonos-config", kvm_dev="/dev/kvm", min_free_g
     return missing + notes
 
 
-def gather(root, config_path, kvm_dev="/dev/kvm"):
-    """The facts of this machine and the checkout at `root`."""
+def found(command):
+    """Whether the program a make command line starts with can be run: NIX
+    may name another nix, or a command standing in for it."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return False
+    return bool(words) and shutil.which(words[0]) is not None
+
+
+def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
+    """The facts of this machine and the checkout at `root`; `nix` is the
+    command make runs for nix (NIX)."""
     git = shutil.which("git") is not None
     clean = True
     if git and os.path.exists(os.path.join(root, ".git")):
@@ -90,7 +102,7 @@ def gather(root, config_path, kvm_dev="/dev/kvm"):
                            capture_output=True, text=True, check=False)
         clean = r.returncode == 0 and not r.stdout.strip()
     return Facts(
-        nix=shutil.which("nix") is not None,
+        nix=found(nix),
         git=git,
         kvm=os.access(kvm_dev, os.R_OK | os.W_OK),
         free_gb=shutil.disk_usage(root).free // (1 << 30),

@@ -82,5 +82,29 @@
   "file": "tools/nonos_need/__init__.py",
   "old": "        test_image=os.path.isfile(os.path.join(root, TEST_STAMP)),",
   "new": "        test_image=True,"
+ },
+ {
+  "name": "nix-from-path-only",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        nix=found(nix),",
+  "new": "        nix=shutil.which(\"nix\") is not None,"
+ },
+ {
+  "name": "whole-line-looked-up",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    return bool(words) and shutil.which(words[0]) is not None",
+  "new": "    return shutil.which(command) is not None"
+ },
+ {
+  "name": "broken-quote-found",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    except ValueError:\n        return False",
+  "new": "    except ValueError:\n        return True"
+ },
+ {
+  "name": "nix-env-ignored",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "    nix = os.environ.get(\"NIX\") or \"nix\"",
+  "new": "    nix = \"nix\""
  }
 ]

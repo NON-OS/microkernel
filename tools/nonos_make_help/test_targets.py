@@ -24,6 +24,7 @@ wrong."""
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -104,10 +105,29 @@ class Targets(unittest.TestCase):
 
     def test_each_target_without_nix_names_it_and_stops(self):
         for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice"):
-            r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", path=self.no_nix)
+            r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", "NIX=nix", path=self.no_nix)
             self.assertIn(f"make {target}: missing nix", r.stdout, target)
             self.assertNotIn(HANDED, r.stdout, target)
             self.assertNotEqual(r.returncode, 0, target)
+
+    def test_need_looks_for_the_nix_make_was_told_to_run(self):
+        r = make("full", "NIX=/no/such/nix", path=self.path)
+        self.assertIn("make full: missing nix", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+        r = make("full", f"NIX={sys.executable} -c pass", path=self.no_nix)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("missing nix", r.stdout, "a stand-in for nix needs no nix on the PATH")
+
+    def test_need_reads_a_nix_the_makefiles_set_and_not_only_the_command_line(self):
+        fake = stand_ins(("nix",))
+        self.addCleanup(shutil.rmtree, fake)
+        env = dict(os.environ, PATH=fake + os.pathsep + self.path)
+        env.pop("NIX", None)
+        env.pop("NONOS_IN_FLAKE", None)
+        r = subprocess.run(["make", "--no-print-directory", "--eval=NIX := /no/such/nix", f"MAKE=echo {HANDED} make",
+                            "full"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+        self.assertIn("make full: missing nix", r.stdout)
+        self.assertNotIn(HANDED, r.stdout)
 
     def test_full_builds_the_twin_of_the_standard_profile(self):
         r = make("full", path=self.path)

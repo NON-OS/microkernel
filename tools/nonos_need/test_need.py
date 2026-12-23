@@ -26,7 +26,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 
-from nonos_need import FULL_IMAGE, GATE_FREE_GB, TARGETS, TEST_STAMP, Facts, gather, needs
+from nonos_need import FULL_IMAGE, GATE_FREE_GB, TARGETS, TEST_STAMP, Facts, found, gather, needs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GOOD = Facts(nix=True, git=True, kvm=True, free_gb=500, clean=True, config=True, full_image=True, test_image=True)
@@ -126,6 +126,23 @@ class Machine(unittest.TestCase):
             f = gather(d, cfg, kvm_dev=os.path.join(d, "kvm"))
             self.assertEqual((f.config, f.kvm, f.full_image, f.test_image), (True, True, True, True))
             self.assertGreaterEqual(f.free_gb, 0)
+
+    def test_the_nix_looked_for_is_the_one_make_runs(self):
+        self.assertTrue(found(sys.executable + " -c pass"))
+        self.assertTrue(found("sh -c 'echo handed over: nix'"))
+        for command in ("/no/such/nix", "", "   ", "'unclosed"):
+            self.assertFalse(found(command), command)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(gather(d, os.path.join(d, "cfg"), nix="/no/such/nix").nix)
+            self.assertTrue(gather(d, os.path.join(d, "cfg"), nix=f"{sys.executable} -c pass").nix)
+
+    def test_the_command_reads_nix_from_make(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_need("full", d, NIX="/no/such/nix")
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("make full: missing nix", r.stdout)
+            r = self.run_need("full", d, NIX=f"{sys.executable} -c pass")
+            self.assertEqual((r.returncode, r.stdout), (0, ""))
 
     def run_need(self, target, cwd, **env):
         e = dict(os.environ, **env)
