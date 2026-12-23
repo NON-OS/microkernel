@@ -6,7 +6,7 @@ The targets that seal and boot an image, their variables, writing a USB stick, a
 
 | target | what it does |
 |---|---|
-| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, [`Makefile:140-141`](../../Makefile#L140-L141 "SEAL_ARGS")) |
+| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, [`Makefile:139-140`](../../Makefile#L139-L140 "SEAL_ARGS")) |
 | `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, [`Makefile:144-145`](../../Makefile#L144-L145 "BOOT_DISK")); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine beside the other variables of [an image of your own](build-your-own.md#3-choose-the-machine-a-boot-starts), and `dev-boot`, `boot-image` and `qemu` take the same ([`Makefile:92-99`](../../Makefile#L92-L99 "BOOT_HW")) |
 | `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:9-10`](../../mk/top/boot.mk#L9-L10 "boot-install")) |
 | `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, [`mk/top/boot.mk:13-14`](../../mk/top/boot.mk#L13-L14 "boot-installed")) |
@@ -55,7 +55,7 @@ Without `DISK`, `make usb` prints the path of the sealed image, or says what mak
 
 ## Options of a QEMU boot
 
-`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:66-80`](../../tools/nonos_qemu/__main__.py#L66-L80 "args")):
+`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:69-83`](../../tools/nonos_qemu/__main__.py#L69-L83 "args")):
 
 | option | what it does |
 |---|---|

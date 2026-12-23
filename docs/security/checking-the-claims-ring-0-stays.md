@@ -30,7 +30,7 @@ kernel, the desktop built to boot under QEMU, and no target or workflow reads
 it; to check it, build that kernel and pass
 `TCB_BUDGET=nonos-ci/baselines/tcb-x86_64-desktop-prod.txt`. The full hardware
 kernel, `nonos-mk-zerostate`, which the make files call the image that ships,
-has no budget (`nonos_kernel_build`, [`mk/20-build.mk:1136-1146`](../../mk/20-build.mk#L1136-L1146 "nonos_kernel_build")).
+has no budget (`nonos_kernel_build`, [`mk/20-build.mk:1141-1158`](../../mk/20-build.mk#L1141-L1158 "nonos_kernel_build")).
 
 A pass prints `[tcb] <files> files, <lines> lines of ring 0 code` with the
 the name of dep-info file, one line per top-level module, then `[tcb] baseline
