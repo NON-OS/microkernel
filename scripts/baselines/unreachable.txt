@@ -60,7 +60,6 @@ src/crypto/core/aead.rs:104 aead_wrap
 src/crypto/core/aead.rs:117 aead_unwrap
 src/crypto/core/api/random/api.rs:38 generate_secure_key_checked
 src/crypto/hash/blake3/output.rs:72 finalize_32
-src/crypto/hash/sha3/shake.rs:88 shake128
 src/crypto/hash/sha512/mod.rs:34 sha512_hash
 src/crypto/hash/unified/hkdf_sha384.rs:24 hkdf_extract_sha384
 src/crypto/hash/unified/hkdf_sha384.rs:30 hkdf_expand_sha384
