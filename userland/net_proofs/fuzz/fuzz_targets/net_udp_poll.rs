@@ -21,8 +21,8 @@
 //! under net.ip's magic and version and the poll op, its errno as
 //! `poll.rs` names it, and a body of at least the addresses and protocol
 //! within the buffer; and a segment is handed on only for protocol 17,
-//! with the addresses and bytes at their places in the reply. A reply
-//! shorter than a header or than the payload it declares is not checked.
+//! with the addresses and bytes at their places in the reply; a reply
+//! shorter than a header or than the payload it declares is refused.
 
 #![no_main]
 
@@ -71,12 +71,7 @@ fuzz_target!(|data: &[u8]| {
     assert!(word(q, 12) != 0 && word(q, 16) == 1 && q[20] == 17, "an id and protocol 17");
     // The reply as net.udp's buffer holds it: no more than 20 + 9 + 1500 bytes.
     let r = &reply[..reply.len().min(1529)];
-    // A reply shorter than a header, or than the payload it declares, is
-    // left out here: `poll_segment` reads its whole buffer, not what came back.
-    if r.len() < 20 {
-        return;
-    }
-    let head = r[..6] == [0x34, 0x50, 0x49, 0x4E, 1, 0] && r[6..8] == [5, 0];
+    let head = r.len() >= 20 && r[..6] == [0x34, 0x50, 0x49, 0x4E, 1, 0] && r[6..8] == [5, 0];
     let want = if !head {
         Err(RecvError::BadResponse)
     } else {
@@ -86,7 +81,7 @@ fuzz_target!(|data: &[u8]| {
             10 => Err(RecvError::Empty),
             n if n != 0 => Err(RecvError::Other(n)),
             _ if plen < 9 || 20 + plen > 1529 => Err(RecvError::BadResponse),
-            _ if 20 + plen > r.len() => return,
+            _ if 20 + plen > r.len() => Err(RecvError::BadResponse),
             _ if r[28] != 17 => Err(RecvError::NotUdp),
             _ => {
                 let (src, dst) = (r[20..24].try_into().unwrap(), r[24..28].try_into().unwrap());

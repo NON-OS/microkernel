@@ -22,8 +22,8 @@
 //! net.udp's magic and version and the receive op, its errno as `recv.rs`
 //! names it, with the source and port inside the buffer; and the datagram
 //! handed on is its source, port and the bytes after them the reply
-//! declares. A reply shorter than a header or than the payload it declares
-//! is not checked.
+//! declares; a reply shorter than a header or than the payload it declares
+//! is refused.
 
 #![no_main]
 
@@ -75,7 +75,7 @@ fuzz_target!(|data: &[u8]| {
     // The reply as the clock's buffer holds it: no more than 20 + 6 + 512.
     let r = &reply[..reply.len().min(538)];
     if r.len() < 20 {
-        return;
+        return assert!(got == Err(UdpRecvError::BadResponse), "a reply short of a header");
     }
     let len = word(r, 16) as usize;
     let want = match u16::from_le_bytes([r[8], r[9]]) {
@@ -83,7 +83,7 @@ fuzz_target!(|data: &[u8]| {
         8 => Err(UdpRecvError::Empty),
         n if n != 0 || len < 6 => Err(UdpRecvError::Refused(n)),
         _ if 20 + len > 538 => Err(UdpRecvError::BadResponse),
-        _ if 20 + len > r.len() => return,
+        _ if 20 + len > r.len() => Err(UdpRecvError::BadResponse),
         _ => Ok(UdpDatagram {
             src: r[20..24].try_into().unwrap(),
             src_port: u16::from_le_bytes([r[24], r[25]]),

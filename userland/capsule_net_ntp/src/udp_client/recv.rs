@@ -50,6 +50,11 @@ pub fn recv_from(udp_port: u32, local_port: u16) -> Result<UdpDatagram, UdpRecvE
     if n < 0 {
         return Err(UdpRecvError::Send);
     }
+    // Only the bytes that came back are the reply.
+    if n as usize > resp.len() {
+        return Err(UdpRecvError::BadResponse);
+    }
+    resp.truncate(n as usize);
     let (op, errno, _, len) = parse(&resp).ok_or(UdpRecvError::BadResponse)?;
     if op != OP_RECV {
         return Err(UdpRecvError::BadResponse);
