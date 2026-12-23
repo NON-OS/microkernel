@@ -1,0 +1,158 @@
+[
+ {
+  "name": "fail-stops-run",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    break",
+  "new": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    gone = \"stopped\"\n                    break"
+ },
+ {
+  "name": "row-goes-on",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    break",
+  "new": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    continue"
+ },
+ {
+  "name": "error-ends-run",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                    status, failed, reason = \"error\", i, f\"{type(e).__name__}: {e}\"\n                    break",
+  "new": "                    status, failed, reason = \"error\", i, f\"{type(e).__name__}: {e}\"\n                    gone = \"broke\"\n                    break"
+ },
+ {
+  "name": "gone-goes-on",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                    gone = f\"{type(e).__name__}: {e}\"\n",
+  "new": "                    pass\n"
+ },
+ {
+  "name": "skipped-left-out",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if gone:\n            status, reason = \"skipped\"",
+  "new": "        if gone:\n            continue\n            status, reason = \"skipped\""
+ },
+ {
+  "name": "twice-allowed",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            if rid in seen:",
+  "new": "            if False:"
+ },
+ {
+  "name": "step-before-row",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if not rows:\n            raise RowsError(f\"line {n}: a step before",
+  "new": "        if False:\n            raise RowsError(f\"line {n}: a step before"
+ },
+ {
+  "name": "empty-row-mid",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            if rows and not rows[-1].steps:",
+  "new": "            if False:"
+ },
+ {
+  "name": "empty-row-last",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    if not rows[-1].steps:\n        raise RowsError",
+  "new": "    if False:\n        raise RowsError"
+ },
+ {
+  "name": "no-rows",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    if not rows:\n        raise RowsError(\"no rows\")",
+  "new": "    if False:\n        raise RowsError(\"no rows\")"
+ },
+ {
+  "name": "shot-a-path",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "NAME = re.compile(r\"[A-Za-z0-9._-]+\\Z\")",
+  "new": "NAME = re.compile(r\".+\\Z\")"
+ },
+ {
+  "name": "any-id",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "ID = re.compile(r\"[a-z0-9][a-z0-9._-]{0,63}\\Z\")",
+  "new": "ID = re.compile(r\".+\\Z\")"
+ },
+ {
+  "name": "expect-whole-log",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "ok = expect(serial, start, text, secs, monotonic, sleep)",
+  "new": "ok = expect(serial, 0, text, secs, monotonic, sleep)"
+ },
+ {
+  "name": "absent-whole-log",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                printed = since(serial, start)",
+  "new": "                printed = since(serial, 0)"
+ },
+ {
+  "name": "span-from-zero",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "\"serial\": {\"from\": start,",
+  "new": "\"serial\": {\"from\": 0,"
+ },
+ {
+  "name": "type-stripped",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if not line.startswith(\"type:\"):\n            line = line.rstrip()",
+  "new": "        line = line.rstrip()"
+ },
+ {
+  "name": "nan-seconds",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    if not v >= 0 or v == float(\"inf\"):",
+  "new": "    if v < 0:"
+ },
+ {
+  "name": "unknown-kind",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        raise RowsError(f\"{s!r}: no step of kind {kind!r}\")",
+  "new": "        pass"
+ },
+ {
+  "name": "ok-with-errors",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    return counts, bool(records) and all(r[\"status\"] == \"pass\" for r in records)",
+  "new": "    return counts, bool(records) and all(r[\"status\"] != \"fail\" for r in records)"
+ },
+ {
+  "name": "row-folder-a-string",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        rowdir = Path(out) / row.id\n        rowdir.mkdir(parents=True, exist_ok=True)\n",
+  "new": "        rowdir = os.path.join(out, row.id)\n        os.makedirs(rowdir, exist_ok=True)\n"
+ },
+ {
+  "name": "machine-never-asked",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            if not gone and (why := alive(q)):",
+  "new": "            if False and (why := alive(q)):"
+ },
+ {
+  "name": "stopped-guest-runs",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    return f\"the guest is {state}\" if state in STOPPED else None",
+  "new": "    return None"
+ },
+ {
+  "name": "silent-monitor-runs",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    if state is None:\n        return f\"query-status",
+  "new": "    if False:\n        return f\"query-status"
+ },
+ {
+  "name": "closed-monitor-runs",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    except GONE as e:\n        return f\"{type(e).__name__}: {e}\"",
+  "new": "    except GONE as e:\n        return None"
+ },
+ {
+  "name": "earlier-files-taken",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "    if full:\n        raise RowsError",
+  "new": "    if False:\n        raise RowsError"
+ },
+ {
+  "name": "out-not-empty-taken",
+  "file": "tools/nonos-drive-batch",
+  "old": "    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):",
+  "new": "    if False:"
+ }
+]

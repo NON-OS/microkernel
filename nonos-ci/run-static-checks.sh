@@ -6130,6 +6130,19 @@ else
 fi
 unset keys_out
 
+# The batch drive: a rows file is read or refused at the line that is wrong,
+# whatever text it holds, and on one boot a row that fails leaves the rows
+# after it to run, each with its own record; the mutant of each rule fails the
+# batch suite (tools/nonos_drive/batch_mutants.json).
+if batch_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_batch \
+    nonos_drive.test_batch_mutants) 2>&1)"; then
+    note ok "every row of a batch drive gets its record, whatever the row before it did (nonos_drive)"
+else
+    tail -n 8 <<< "${batch_out}" >&2
+    fail_with "nonos_drive: a batch drive loses a row, or reads a rows file it should refuse"
+fi
+unset batch_out
+
 # Every way off the machine is listed: a capsule that gains Network, or an
 # address, host or build-time endpoint new to the source of a networked capsule,
 # fails until docs/security/privacy.md names it with why and how to turn it
