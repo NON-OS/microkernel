@@ -180,6 +180,18 @@ fn load_shot(size: (i32, i32), k: &[Check<'_>]) -> Shot {
     })
 }
 
+/// The kernel taking over with `left_out` of the checks not made.
+fn over_shot(size: (i32, i32), left_out: usize) -> Shot {
+    let mut k = checks(CHECKS.len(), State::Pending);
+    for c in k.iter_mut().skip(2).take(left_out) {
+        (c.state, c.value) = (State::Unchecked, b"");
+    }
+    let (s, v) = (sheet(size), Verify { outcome: Outcome::Verified, ..verify(&k) });
+    shoot(&s, Some(art(1)), load::cover(&s), &load::shades(&s), |c| {
+        load::draw(c, &s, &v, true, &[], b"Starting the kernel")
+    })
+}
+
 fn refused_shot(size: (i32, i32), k: Option<&[Check<'_>]>, words: [&[u8]; 4]) -> Shot {
     refused_on(Some(art(1)), size, k, words)
 }
@@ -369,6 +381,7 @@ fn all(size: (i32, i32)) -> Vec<(String, Shot)> {
         ("load-0".into(), load_shot(size, &checks(0, State::Running))),
         ("load-3".into(), load_shot(size, &checks(3, State::Running))),
         ("load-5".into(), load_shot(size, &checks(5, State::Pending))),
+        ("load-over".into(), over_shot(size, 2)),
         ("refused-3".into(), refused_shot(size, Some(&checks(3, State::Refused)), words)),
         ("refused".into(), refused_shot(size, None, words)),
         ("setup-0".into(), setup_shot(size, (0, 0), None)),
@@ -649,6 +662,20 @@ fn nothing_is_lit_before_its_check_has_passed() {
         before = lit;
     }
     assert!(before > 30_000, "the whole mark is lit once every check has passed");
+}
+
+/// The mark counts the steps done, so it is whole as the kernel takes over.
+/// What was left out is told by the dashes and in amber at the foot.
+#[test]
+fn the_mark_is_whole_as_the_kernel_takes_over() {
+    let (all, some) = (over_shot((1920, 1080), 0), over_shot((1920, 1080), 2));
+    assert_eq!(count(&all, CYAN), count(&some, CYAN) + 2 * 14 * 14, "all but two squares");
+    let said = |shot: &Shot, what: &[u8]| {
+        let t = shot.texts.iter().find(|t| t.text == what).expect("its line");
+        t.paint.rgb
+    };
+    assert_eq!(said(&some, b"Starting the kernel, 2 not checked"), AMBER);
+    assert_ne!(said(&all, b"Starting the kernel"), AMBER);
 }
 
 #[test]

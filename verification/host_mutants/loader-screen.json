@@ -38,5 +38,13 @@
   "new": "        event(PROOF, StageStatus::Success);",
   "test": "a_proof_with_no_stark",
   "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "mark-stops-at-what-passed",
+  "file": "nonos-bootloader/src/display/tui/screen/load.rs",
+  "old": "let share = v.finished() as f32",
+  "new": "let share = v.passed() as f32",
+  "test": "the_mark_is_whole",
+  "crate": "nonos-bootloader/boot_proofs"
  }
 ]

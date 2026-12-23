@@ -163,6 +163,16 @@ impl Verify<'_> {
         self.checks.iter().filter(|c| c.state == State::Passed).count()
     }
 
+    /// Checks left out, by the policy or because their source is not there.
+    pub fn unchecked(&self) -> usize {
+        self.checks.iter().filter(|c| c.state == State::Unchecked).count()
+    }
+
+    /// Steps the loader is done with, passed or left out.
+    pub fn finished(&self) -> usize {
+        self.passed() + self.unchecked()
+    }
+
     /// The longest settled check, the scale for a row of time bars.
     pub fn longest_ms(&self) -> u32 {
         self.checks.iter().filter_map(|c| c.ms).max().unwrap_or(0)

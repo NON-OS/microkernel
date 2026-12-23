@@ -29,7 +29,7 @@ use super::face::{Face, Type, LOGO};
 pub const PAPER: u32 = 0xFFF2_F3F7;
 pub const WHITE: u32 = 0xFFFF_FFFF;
 pub const CYAN: u32 = 0xFF66_FFFF;
-/// Danger and refusal, nothing else.
+/// Danger, a refusal, and what was not checked; nothing else.
 pub const AMBER: u32 = 0xFFFF_B547;
 pub const INK: u32 = 0xFF05_0608;
 
@@ -128,6 +128,18 @@ impl Sheet {
     /// The keys that work here at the left, and one line at the right, its
     /// `strong` end brighter. The right line goes when there is no room.
     fn foot(&self, c: &mut Canvas<'_>, keys: &[Key<'_>], right: &[u8], strong: &[u8]) {
+        self.foot_in(c, keys, right, strong, self.paint(PAPER, 700));
+    }
+
+    /// The same, the right line in `ink`.
+    fn foot_in(
+        &self,
+        c: &mut Canvas<'_>,
+        keys: &[Key<'_>],
+        right: &[u8],
+        strong: &[u8],
+        ink: Paint,
+    ) {
         let (key, text) = (self.face(Face::Strong, 20, 0), self.face(Face::Text, 20, 0));
         let base = text.baseline(self.foot_top(), self.px(26));
         let (bright, dim) = (self.paint(PAPER, 1000), self.paint(PAPER, 700));
@@ -139,7 +151,7 @@ impl Sheet {
         let sw = text.width(strong);
         let at = self.w - self.margin() - text.width(right) - sw;
         if at >= x {
-            text.draw(c, at, base, right, dim);
+            text.draw(c, at, base, right, ink);
             text.draw(c, self.w - self.margin() - sw, base, strong, bright);
         }
     }
