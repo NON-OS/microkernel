@@ -5,6 +5,8 @@ A host proof for the kernel boot wall-clock source picker,
 TSC-frequency source and which epoch source the clock uses at boot, in
 priority order, and asks a lower-priority source only when a higher one
 gave nothing. `tests.rs` holds the priority and laziness rules.
+`running_tests.rs` holds `src/sys/clock/running.rs`: the running clock gives
+the date where the hardware clock cannot, once it was set and never before.
 
 Run: `cargo test` in this directory. Timekeeping is described in
 [Interrupts and time](../../docs/internals/interrupts.md).

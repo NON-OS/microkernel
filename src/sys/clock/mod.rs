@@ -21,6 +21,8 @@ pub mod civil;
 pub mod core;
 pub mod page;
 mod resolve;
+#[cfg(not(target_arch = "x86_64"))]
+mod running;
 pub mod time;
 
 pub use core::*;
