@@ -64,3 +64,7 @@ pub const POWER_OFF_UNAVAILABLE: &[u8] = b"Power off is not available from the d
 /// sleep state, so the machine stays on rather than appearing to sleep and
 /// leaving the person to wonder.
 pub const SLEEP_NOT_SUPPORTED: &[u8] = b"N\xD8NOS does not sleep; it stays on";
+
+/// The serial line once the sleep notice is up, so a boot check can see
+/// the key reached the shell. Plain ASCII: the serial console has no Ø.
+pub const SLEEP_SAID_LINE: &[u8] = b"[SHELL] sleep key: NONOS does not sleep; said on screen\n";

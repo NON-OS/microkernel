@@ -20,7 +20,7 @@
 //! brightness keys step the focused output's panel, the sleep button says
 //! NONOS does not sleep.
 
-use crate::state::system_key::{system_key, SystemKey, SLEEP_NOT_SUPPORTED};
+use crate::state::system_key::{system_key, SystemKey, SLEEP_NOT_SUPPORTED, SLEEP_SAID_LINE};
 use crate::state::toast::TOAST_TEXT_MAX;
 use crate::state::volume::{is_volume_notice, notice};
 use crate::state::{Context, NotifyLevel};
@@ -44,6 +44,7 @@ pub fn key(ctx: &mut Context, code: u32) -> bool {
         SystemKey::Sleep => {
             let said = |t: &[u8]| t == SLEEP_NOT_SUPPORTED;
             ctx.toasts.replace(SLEEP_NOT_SUPPORTED, NotifyLevel::Info, now, said);
+            let _ = nonos_libc::slice::debug_held::debug_line_if_held(SLEEP_SAID_LINE);
         }
     }
     true
