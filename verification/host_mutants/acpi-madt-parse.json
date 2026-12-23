@@ -133,5 +133,86 @@
     "test": "",
     "args": [],
     "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-ioapic-type-skipped",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "1 => parse_ioapic(registry, s),",
+    "new": "1 => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-override-type-skipped",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "2 => parse_interrupt_override(registry, s),",
+    "new": "2 => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-nmi-type-skipped",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "4 => parse_local_apic_nmi(registry, s),",
+    "new": "4 => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-pass-one-ignores-usable",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "processor_usable(flags, revision) && keep_entry",
+    "new": "keep_entry",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-pass-one-reserved-id-counted",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "&& keep_entry(u32::from(s[3]), false, false)",
+    "new": "&& u32::from(s[3]) <= 0xFF",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-online-capable-rev-four",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "pub const MADT_REV_ONLINE_CAPABLE: u8 = 5;",
+    "new": "pub const MADT_REV_ONLINE_CAPABLE: u8 = 4;",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-x2apic-invalid-kept",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "if apic_id == X2APIC_ID_INVALID {\n            return false;\n        }",
+    "new": "if apic_id == X2APIC_ID_INVALID - 1 {\n            return false;\n        }",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-xapic-reserved-kept",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "        apic_id != XAPIC_ID_INVALID\n",
+    "new": "        apic_id != XAPIC_ID_INVALID - 1\n",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-needs-x2apic-at-255",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "any(|id| id >= XAPIC_ID_INVALID)",
+    "new": "any(|id| id > XAPIC_ID_INVALID)",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
   }
 ]
