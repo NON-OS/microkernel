@@ -17,6 +17,7 @@
  * receipt: what was asked, the calls the shield answered, which of them
  * is next, and the one under review. */
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::wallet::send::Draft;
@@ -41,6 +42,8 @@ pub struct PoolFlow {
     pub base: u128,
     /* Who a withdrawal pays out of the pool. */
     pub receiver: [u8; 20],
+    /* The receiver as typed: the nox1 address paid, or the account. */
+    pub to: String,
     /* The calls, in the order they are sent, and the next. */
     pub calls: Vec<CallHead>,
     pub at: usize,
