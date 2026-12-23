@@ -23,6 +23,7 @@ use nonos_libc::peer::{mk_peer_read, mk_peer_read_rows, mk_peer_write};
 
 use super::handle::Guest;
 use super::mem::{at_offset, MAX_SPAN};
+use super::mem_code::meets_code;
 use super::mem_rows;
 use super::memory::Memory;
 
@@ -40,8 +41,18 @@ impl Memory for Guest {
 }
 
 impl Guest {
-    /// Bytes written, or the first failure.
+    /// The result of a call: bytes written, or the first failure. EFAULT
+    /// before a byte moves when any of it would land in code.
     pub fn write(&self, addr: u64, bytes: &[u8]) -> i64 {
+        if meets_code(&self.regions, addr, bytes.len() as u64) {
+            return EFAULT;
+        }
+        self.fill(addr, bytes)
+    }
+
+    /// As `write`, for what this capsule itself lays down, code included: a
+    /// proved image's segments, and the zeroes of a page given up.
+    pub fn fill(&self, addr: u64, bytes: &[u8]) -> i64 {
         let mut done = 0usize;
         while done < bytes.len() {
             let take = (bytes.len() - done).min(MAX_SPAN as usize);
