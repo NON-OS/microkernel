@@ -227,7 +227,7 @@ fn facts(
         Loaded::Refused { why, .. } => word(why.words()),
     };
     Facts::empty()
-        .checked(crypto.signature_valid, crypto.kernel_attested())
+        .checked(crypto.signature_valid, crypto.proof)
         .with(Fact::SelfAttestation, word(b"On"))
         .with(Fact::RollbackFloor, floor(st))
         .with(Fact::ReleaseKeys, pick(sec.key_count > 0, b"Ed25519, ML-DSA-65", b"None"))
@@ -235,7 +235,6 @@ fn facts(
         .with(Fact::Tpm, word(tpm))
         .with(Fact::HardwareRng, pick(sec.hardware_rng_available, b"Present", b"Not found"))
         .with(Fact::Signature, pick(crypto.signature_valid, b"Valid", b"Not signed"))
-        .with(Fact::KernelProof, pick(crypto.kernel_attested(), b"Valid", b"Not valid"))
         .with(Fact::KernelRoot, Text::new().hex(&crypto.attest_policy().kernel_root[..8]))
         .with(Fact::SavedSettings, saved)
 }

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::proof::KernelProof;
 use super::types::CryptoVerifyResult;
 use crate::log::logger::{log_error, log_info};
 
@@ -30,9 +31,8 @@ pub(super) fn verify_kernel_self_attestation(
     result.proof_len = super::self_attest::proof_len(trailer);
     #[cfg(feature = "dev-attest")]
     if trailer.starts_with(&nonos_attest_path::MAGIC) {
-        result.path_attested =
-            super::self_attest::verify_kernel_path_only(parsed.kernel_bytes, trailer);
-        if result.path_attested {
+        if super::self_attest::verify_kernel_path_only(parsed.kernel_bytes, trailer) {
+            result.proof = KernelProof::PathOnly;
             log_info(
                 "kernel_verify",
                 "development kernel: path verified, no STARK proof, never a release",
@@ -51,15 +51,14 @@ pub(super) fn verify_kernel_self_attestation(
         return;
     }
     if super::self_attest::verify_kernel_self_attestation(parsed.kernel_bytes, trailer) {
-        result.path_attested = true;
-        let verdict = if result.native_path {
-            "development kernel: native path verified"
+        let (proof, verdict) = if result.native_path {
+            (KernelProof::PathOnly, "development kernel: native path verified, no STARK proof")
         } else {
-            "kernel self-attestation path and STARK verified"
+            (KernelProof::Stark, "kernel self-attestation path and STARK verified")
         };
+        result.proof = proof;
         log_info("kernel_verify", verdict);
     } else {
-        result.path_attested = false;
         log_error("kernel_verify", "kernel self-attestation FAILED");
     }
 }

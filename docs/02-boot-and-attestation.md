@@ -55,7 +55,7 @@ An image without a production footer carries no trailer, so it never boots.
 A release loader checks the Merkle path and the STARK proof of a v4
 trailer. A loader built with `dev-attest`, which every `dev-mode` loader is,
 also accepts a trailer with the path and no proof (v1 and v5)
-([`trailer.rs:31`](../nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest")).
+([`trailer.rs:32`](../nonos-bootloader/src/kernel_verify/trailer.rs#L32 "dev-attest")).
 The proof system is [STARK attestation](security/stark-attestation.md).
 
 ## 2.4 Measured boot

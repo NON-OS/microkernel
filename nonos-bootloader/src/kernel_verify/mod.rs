@@ -23,6 +23,7 @@ mod hash;
 mod helpers;
 mod key;
 mod policy;
+mod proof;
 mod self_attest;
 mod self_attest_check;
 mod signature;
@@ -44,6 +45,7 @@ pub use display_status::{
     print_kernel_size, print_verification_failure, print_verification_success,
 };
 pub use footer::handle_missing_footer;
+pub use proof::KernelProof;
 pub use size::MIN_KERNEL_SIZE;
 pub use types::{CryptoVerifyResult, SIGNATURE_SIZE};
 pub use verify::verify_kernel_crypto;

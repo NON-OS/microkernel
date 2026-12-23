@@ -34,9 +34,41 @@
  {
   "name": "path-only-proof-passes",
   "file": "nonos-bootloader/src/display/boot/ledger/live.rs",
-  "old": "        event(PROOF, StageStatus::Unchecked);",
-  "new": "        event(PROOF, StageStatus::Success);",
+  "old": "            event(PROOF, StageStatus::Unchecked);",
+  "new": "            event(PROOF, StageStatus::Success);",
   "test": "a_proof_with_no_stark",
+  "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "setup-calls-a-path-valid",
+  "file": "nonos-bootloader/src/kernel_verify/proof.rs",
+  "old": "b\"Path only, no STARK\"",
+  "new": "b\"Valid\"",
+  "test": "every_screen_gives_the_proof",
+  "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "setup-marks-a-path-proven",
+  "file": "nonos-bootloader/src/setup/facts.rs",
+  "old": "self.proof == KernelProof::Stark",
+  "new": "self.proof != KernelProof::Refused",
+  "test": "every_screen_gives_the_proof",
+  "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "setup-says-a-path-was-checked",
+  "file": "nonos-bootloader/src/setup/facts.rs",
+  "old": "KernelProof::PathOnly) =>",
+  "new": "KernelProof::Refused) =>",
+  "test": "every_screen_gives_the_proof",
+  "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "log-calls-a-path-verified",
+  "file": "nonos-bootloader/src/display/boot/proofs/state.rs",
+  "old": "KernelProof::PathOnly => State::NotChecked",
+  "new": "KernelProof::PathOnly => State::Verified",
+  "test": "every_screen_gives_the_proof",
   "crate": "userland/boot_screen_proofs"
  },
  {

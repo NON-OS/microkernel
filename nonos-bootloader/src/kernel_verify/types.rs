@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::proof::KernelProof;
 use crate::handoff::types::HeldTo;
 
 pub const SIGNATURE_SIZE: usize = 64;
@@ -29,7 +30,8 @@ pub struct CryptoVerifyResult {
     pub kernel_hash_full: [u8; 32],
     pub kernel_code_size: usize,
     pub signature_present: bool,
-    pub path_attested: bool,
+    /// What was checked of the proof of the kernel.
+    pub proof: KernelProof,
     pub proof_present: bool,
     pub(crate) native_path: bool,
     pub proof_len: usize,
@@ -45,7 +47,7 @@ impl Default for CryptoVerifyResult {
             kernel_hash_full: [0u8; 32],
             kernel_code_size: 0,
             signature_present: false,
-            path_attested: false,
+            proof: KernelProof::Refused,
             proof_present: false,
             native_path: false,
             proof_len: 0,

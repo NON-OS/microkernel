@@ -26,6 +26,7 @@ pub mod display;
 pub mod entropy;
 pub mod handoff;
 pub mod image_format;
+pub mod kernel_verify;
 pub mod loader;
 pub mod menu;
 pub mod paging;

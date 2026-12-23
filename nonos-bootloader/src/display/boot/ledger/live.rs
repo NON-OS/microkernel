@@ -29,6 +29,7 @@ use crate::display::constants::{
 };
 use crate::display::text::Text;
 use crate::display::tui::model::Verify;
+use crate::kernel_verify::KernelProof;
 
 /// Follow the checks and draw them. A boot that already follows them keeps
 /// what they found: another screen only stood in front of it.
@@ -110,15 +111,20 @@ pub fn event(i: usize, status: StageStatus) {
     view::draw(&live.ledger);
 }
 
-/// The proof of the kernel holds under `root`. A development loader checks the
-/// path to that root alone: with no STARK checked the line is not a pass.
-pub fn proved(path_only: bool, root: &[u8; 32]) {
-    if path_only {
-        note(PROOF, Text::new().push(b"path only, no STARK"));
-        event(PROOF, StageStatus::Unchecked);
-    } else {
-        note(PROOF, Text::new().hex(root));
-        event(PROOF, StageStatus::Success);
+/// What was made of the proof of the kernel under `root`. With the path alone
+/// checked and no STARK the line is not a pass. A refused proof ends its line
+/// with no verdict here: the refusal that follows gives it.
+pub fn proved(proof: KernelProof, root: &[u8; 32]) {
+    match proof {
+        KernelProof::Refused => done(PROOF),
+        KernelProof::PathOnly => {
+            note(PROOF, Text::new().push(b"path only, no STARK"));
+            event(PROOF, StageStatus::Unchecked);
+        }
+        KernelProof::Stark => {
+            note(PROOF, Text::new().hex(root));
+            event(PROOF, StageStatus::Success);
+        }
     }
 }
 
