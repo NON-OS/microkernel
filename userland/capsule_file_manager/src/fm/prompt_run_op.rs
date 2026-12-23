@@ -31,7 +31,7 @@ pub fn run_op(
             write_file(pid, target.as_bytes(), b"").map(|_| b"created".as_slice())
         }
         PromptKind::MkDir => {
-            mkdir_one(pid, target.as_bytes()).map(|_| b"directory created".as_slice())
+            mkdir_one(pid, target.as_bytes()).map(|_| b"folder created".as_slice())
         }
         PromptKind::Rename => {
             let old = state.entries.get(state.cursor).ok_or("no selection")?;

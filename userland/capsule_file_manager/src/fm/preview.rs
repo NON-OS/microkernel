@@ -59,7 +59,7 @@ pub fn open_preview(state: &mut State, path: String) {
         }
         Err(_) => {
             state.preview = None;
-            state.status = b"read failed";
+            state.status = b"this file could not be read";
         }
     }
 }

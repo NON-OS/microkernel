@@ -46,5 +46,6 @@ pub fn toggle_readonly(state: &mut State) {
     }
     clear(state);
     refresh(state);
-    state.status = if failed { b"chmod: some failed" } else { b"permissions changed" };
+    state.status =
+        if failed { b"some permissions could not be changed" } else { b"permissions changed" };
 }
