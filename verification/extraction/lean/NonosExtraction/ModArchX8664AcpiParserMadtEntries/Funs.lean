@@ -98,7 +98,7 @@ def arch.x86_64.acpi.hw.madt_cpu.keep_entry
   else ok (apic_id != arch.x86_64.acpi.hw.madt_cpu.XAPIC_ID_INVALID)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::CpuContext}::clone]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 28:9-28:14
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 31:9-31:14
     Visibility: public -/
 def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone.clone
   (self : arch.x86_64.acpi.parser.madt.entries.CpuContext) :
@@ -107,7 +107,7 @@ def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::CpuContext}]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 28:9-28:14 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 31:9-31:14 -/
 @[reducible]
 def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.acpi.parser.madt.entries.CpuContext := {
@@ -116,7 +116,7 @@ def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::CpuContext}]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 28:16-28:20 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 31:16-31:20 -/
 @[reducible]
 def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.acpi.parser.madt.entries.CpuContext := {
@@ -125,7 +125,7 @@ def arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::{impl core::ops::function::FnMut<(&'_ nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo,), bool> for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::closure<'_0>}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 50:43-50:67 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 53:43-53:67 -/
 def
   arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut
   (c : arch.x86_64.acpi.parser.madt.entries.record_processor.closure)
@@ -136,7 +136,7 @@ def
   ok (tupled_args.apic_id = c, c)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::{impl core::ops::function::FnOnce<(&'_ nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo,), bool> for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 50:43-50:67 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 53:43-53:67 -/
 def
   arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once
   (c : arch.x86_64.acpi.parser.madt.entries.record_processor.closure)
@@ -149,7 +149,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::{impl core::ops::function::FnOnce<(&'_ nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo,), bool> for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::closure<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 50:43-50:67 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 53:43-53:67 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool
@@ -161,7 +161,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::{impl core::ops::function::FnMut<(&'_ nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo,), bool> for nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::closure<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 50:43-50:67 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 53:43-53:67 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool
@@ -175,7 +175,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 36:0-55:1 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 39:0-58:1 -/
 def arch.x86_64.acpi.parser.madt.entries.record_processor
   (registry : arch.x86_64.acpi.parser.state.TableRegistry)
   (ctx : arch.x86_64.acpi.parser.madt.entries.CpuContext) (apic_id : Std.U32)
@@ -253,7 +253,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_local_apic]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 57:0-69:1 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 60:0-72:1 -/
 def arch.x86_64.acpi.parser.madt.entries.parse_local_apic
   (registry : arch.x86_64.acpi.parser.state.TableRegistry) (s : Slice Std.U8)
   (ctx : arch.x86_64.acpi.parser.madt.entries.CpuContext) :
@@ -310,7 +310,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_ioapic]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 71:0-80:1 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 74:0-83:1 -/
 def arch.x86_64.acpi.parser.madt.entries.parse_ioapic
   (registry : arch.x86_64.acpi.parser.state.TableRegistry) (s : Slice Std.U8) :
   Result arch.x86_64.acpi.parser.state.TableRegistry
@@ -424,7 +424,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_interrupt_override]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 82:0-92:1 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 85:0-95:1 -/
 def arch.x86_64.acpi.parser.madt.entries.parse_interrupt_override
   (registry : arch.x86_64.acpi.parser.state.TableRegistry) (s : Slice Std.U8) :
   Result arch.x86_64.acpi.parser.state.TableRegistry
@@ -496,7 +496,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::parse_local_apic_nmi]:
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 94:0-107:1 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 97:0-110:1 -/
 def arch.x86_64.acpi.parser.madt.entries.parse_local_apic_nmi
   (registry : arch.x86_64.acpi.parser.state.TableRegistry) (s : Slice Std.U8) :
   Result arch.x86_64.acpi.parser.state.TableRegistry

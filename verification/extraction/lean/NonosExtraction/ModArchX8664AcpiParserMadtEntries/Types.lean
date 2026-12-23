@@ -175,14 +175,14 @@ structure arch.x86_64.acpi.parser.state.TableRegistry where
   data : arch.x86_64.acpi.data.acpi_data_struct.AcpiData
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::CpuContext]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 29:0-32:1
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 32:0-35:1
     Visibility: public -/
 structure arch.x86_64.acpi.parser.madt.entries.CpuContext where
   revision : Std.U8
   has_xapic_cpus : Bool
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::parser::madt::entries::record_processor::closure]
-    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 50:43-50:67 -/
+    Source: 'src/arch/x86_64/acpi/parser/madt/../../../../../../../../../../src/arch/x86_64/acpi/parser/madt/entries.rs', lines 53:43-53:67 -/
 @[reducible]
 def arch.x86_64.acpi.parser.madt.entries.record_processor.closure := Std.U32
 
