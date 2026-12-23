@@ -15,6 +15,8 @@ path = "src/lib.rs"
 [dependencies]
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_hash = { path = "../nonos_hash" }
+# The frames of engine.tide (abi/engine.toml), for the client in tide.rs.
+tide_abi = { path = "../tide_abi" }
 
 [package.metadata.nonos]
 test-lane = true
