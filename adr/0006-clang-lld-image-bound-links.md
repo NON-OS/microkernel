@@ -4,8 +4,9 @@ Part of [ADR 0006](0006-clang-lld-image-bound.md), an amendment of the
 [root](0006-clang-lld-image-bound-root.md) page and of the rooted gate of
 the ADR 0024 [start table](0024-toolchains-in-a-verified-region-start-table.md#the-rule-of-the-rooted-gate).
 
-**Status:** accepted with conditions after four rounds of a hostile
-security review, the first three rejecting; each condition is met on
+**Status:** accepted with conditions after five rounds of a hostile
+security review, the first three rejecting, the fourth and a fifth that
+confirmed it accepting with conditions; each condition is met on
 these pages and listed on the
 [review](0006-clang-lld-image-bound-links-review.md) page. A change to a
 trust path: the vfs gate, the link walk and the link store. Nothing here

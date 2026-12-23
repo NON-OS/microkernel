@@ -43,9 +43,9 @@ hands the tool, `C/src/x`, may lead the tool through its own link into
 below `C`, is not checking it; the child gains no access of its own.
 
 **What it gives up.** The tool does not read a link a build script made in
-its `OUT_DIR`; the build script copies instead. Cargo, rustc, ld.lld, zig
-and the go tool make their links in the tool process, under the root of
-the run, and use them there.
+its `OUT_DIR`; the build script copies instead. Cargo, rustc, ld.lld and
+zig make their links in the tool process, under the root of the run, and
+use them there. The go tool makes none (units page).
 
 ## How a link is followed
 
