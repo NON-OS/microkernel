@@ -137,6 +137,10 @@
       "target": "node"
     },
     {
+      "crate": "userland/blockfs_decode_proofs",
+      "target": "node_sealed"
+    },
+    {
       "crate": "userland/capsule_linux_proofs",
       "target": "linux_inputs"
     },

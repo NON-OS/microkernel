@@ -46,4 +46,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "node_sealed"
+path = "fuzz_targets/node_sealed.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
