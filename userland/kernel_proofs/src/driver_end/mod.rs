@@ -26,7 +26,7 @@ mod end_rule;
 
 #[cfg(test)]
 mod tests {
-    use super::end_rule::{told, words, EXIT_ABSENT, EXIT_EMPTY, EXIT_GAVE_UP};
+    use super::end_rule::{dma_note, told, words, EXIT_ABSENT, EXIT_EMPTY, EXIT_GAVE_UP};
 
     #[test]
     fn a_driver_that_found_no_device_is_named() {
@@ -68,5 +68,19 @@ mod tests {
         assert!(policy.contains("pub const EXIT_GAVE_UP: i32 = 6;"));
         assert!(policy.contains("pub const EXIT_EMPTY: i32 = 3;"));
         assert_eq!((EXIT_ABSENT, EXIT_GAVE_UP, EXIT_EMPTY), (2, 6, 3));
+    }
+
+    #[test]
+    fn a_driver_that_gave_up_with_no_iommu_is_told_the_posture() {
+        let one = dma_note(EXIT_GAVE_UP, false, true);
+        assert_eq!(one, "; with no IOMMU, only one storage and one display controller may use DMA");
+        assert_eq!(
+            dma_note(EXIT_GAVE_UP, false, false),
+            "; with no IOMMU, no controller may use DMA"
+        );
+        assert_eq!(dma_note(EXIT_GAVE_UP, true, false), "", "a unit confines every claim");
+        for status in [EXIT_ABSENT, EXIT_EMPTY, 1] {
+            assert_eq!(dma_note(status, false, true), "", "status {status}");
+        }
     }
 }
