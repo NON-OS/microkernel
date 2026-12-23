@@ -23,9 +23,9 @@ use crate::syscall::{
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct AttestStatus {
-    /// 0: no pass recorded. ZK_STARK: the loader checked the kernel STARK
-    /// proof. ZK_PATH_ONLY: a development kernel, checked on its Merkle path
-    /// alone, as is every capsule it starts.
+    /// What the loader says it checked of the kernel. 0: nothing.
+    /// ZK_STARK: its Merkle path and its STARK proof. ZK_PATH_ONLY: the path
+    /// alone, or a loader that does not say which.
     pub zk_verified: u8,
     pub kernel_sig_ok: u8,
     pub secure_boot: u8,

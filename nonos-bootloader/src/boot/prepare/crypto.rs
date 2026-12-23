@@ -24,6 +24,7 @@ pub fn build_crypto_handoff(params: &HandoffParams) -> CryptoHandoff {
         secure_boot: params.secure_boot,
         kernel_hash: params.kernel_hash,
         zk_attested: params.attestation.verified,
+        zk_proof: params.attestation.proof,
         zk_program_hash: params.attestation.program_hash,
         zk_capsule_commitment: params.attestation.capsule_commitment,
         policy: params.policy,

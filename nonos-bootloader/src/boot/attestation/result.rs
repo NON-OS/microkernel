@@ -16,10 +16,14 @@
 
 //! The boot attestation verdict the handoff carries to the kernel.
 
+use crate::kernel_verify::KernelProof;
+
 #[derive(Debug, Clone)]
 pub struct BootAttestationResult {
     /// The kernel's measurement is enrolled under the boot root.
     pub verified: bool,
+    /// Which check said so.
+    pub proof: KernelProof,
     /// The measurement the verdict is about, on both handoff fields.
     pub program_hash: [u8; 32],
     pub capsule_commitment: [u8; 32],
@@ -30,6 +34,7 @@ impl Default for BootAttestationResult {
     fn default() -> Self {
         Self {
             verified: false,
+            proof: KernelProof::Refused,
             program_hash: [0u8; 32],
             capsule_commitment: [0u8; 32],
             status_message: "not verified",
@@ -38,10 +43,12 @@ impl Default for BootAttestationResult {
 }
 
 impl BootAttestationResult {
-    /// The kernel whose measurement is `kernel_hash` passed the gate.
-    pub fn verified(kernel_hash: [u8; 32]) -> Self {
+    /// The kernel whose measurement is `kernel_hash` passed the gate on
+    /// `proof`.
+    pub fn verified(kernel_hash: [u8; 32], proof: KernelProof) -> Self {
         Self {
             verified: true,
+            proof,
             program_hash: kernel_hash,
             capsule_commitment: kernel_hash,
             status_message: "kernel attestation verified",

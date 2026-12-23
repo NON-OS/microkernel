@@ -14,6 +14,7 @@
 //! Boot security entry: log the loader's verdicts from the handoff, and
 //! apply then wipe the loader's RNG seed.
 
+use crate::boot::handoff::types::proof_said::{proof_line, proof_said};
 use crate::boot::handoff::BootHandoffV1;
 use crate::sys::serial;
 
@@ -24,6 +25,7 @@ pub fn log_security_status(handoff: &BootHandoffV1) {
     } else {
         serial::println(b"[NONOS] Kernel signature: NOT VERIFIED");
     }
+    serial::println(proof_line(proof_said(handoff.zk.verified, handoff.zk.proof)));
     if handoff.meas.secure_boot != 0 {
         serial::println(b"[NONOS] Secure Boot: ENABLED");
     } else {

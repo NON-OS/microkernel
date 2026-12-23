@@ -75,3 +75,12 @@ mod libc_boot_record;
 
 #[cfg(test)]
 mod boot_record_tests;
+
+/// The verdict of the loader and what the kernel makes of it, for the row of
+/// the Proofs window.
+#[cfg(test)]
+#[path = "../../../nonos-bootloader/src/kernel_verify/proof.rs"]
+pub mod loader_proof;
+#[cfg(test)]
+#[path = "../../../src/boot/handoff/types/proof_said.rs"]
+pub mod proof_said;

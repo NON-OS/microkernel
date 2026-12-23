@@ -44,7 +44,8 @@ impl Default for Measurements {
 #[derive(Debug, Clone, Copy)]
 pub struct ZkAttestation {
     pub verified: u8,
-    pub flags: u8,
+    /// Which check it was (`proof_said`); 0 from a loader that does not say.
+    pub proof: u8,
     pub reserved: [u8; 6],
     pub program_hash: [u8; 32],
     pub capsule_commitment: [u8; 32],
@@ -54,7 +55,7 @@ impl Default for ZkAttestation {
     fn default() -> Self {
         Self {
             verified: 0,
-            flags: 0,
+            proof: 0,
             reserved: [0; 6],
             program_hash: [0; 32],
             capsule_commitment: [0; 32],

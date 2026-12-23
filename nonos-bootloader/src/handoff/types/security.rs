@@ -30,7 +30,8 @@ pub struct Measurements {
 #[derive(Copy, Clone)]
 pub struct ZkAttestation {
     pub verified: u8,
-    pub flags: u8,
+    /// `KernelProof::handed`; the kernel shows this and nothing it guesses.
+    pub proof: u8,
     pub reserved: [u8; 6],
     pub program_hash: [u8; 32],
     pub capsule_commitment: [u8; 32],

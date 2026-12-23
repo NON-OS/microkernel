@@ -43,7 +43,7 @@ pub fn attest_kernel(
         log_info("attest", "kernel measurement enrolled under the boot root");
         update_stage(STAGE_ZK_VERIFY, StageStatus::Success);
         draw_boot_progress(8, TOTAL_BOOT_STAGES);
-        return BootAttestationResult::verified(crypto.kernel_hash_full);
+        return BootAttestationResult::verified(crypto.kernel_hash_full, crypto.proof);
     }
 
     /* Every mode, development included: a kernel that is not enrolled does not boot. */

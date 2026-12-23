@@ -63,7 +63,7 @@ unsafe fn init_rng_and_zk(bh_ptr: *mut BootHandoffV1, c: &CryptoHandoff, seed: &
     seed.hand_over(&mut (*bh_ptr).rng.seed32);
     (*bh_ptr).zk = ZkAttestation {
         verified: c.zk_attested as u8,
-        flags: 0,
+        proof: c.zk_proof.handed(),
         reserved: [0u8; 6],
         program_hash: c.zk_program_hash,
         capsule_commitment: c.zk_capsule_commitment,
