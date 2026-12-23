@@ -53,11 +53,16 @@ impl System {
         if let Some(p) = self.prev {
             let ms = h.uptime_ms.saturating_sub(p.uptime_ms);
             let dt = h.total_ticks.saturating_sub(p.total_ticks);
-            if dt > 0 {
-                self.idle_pct = pct(h.idle_ticks.saturating_sub(p.idle_ticks), dt);
-                self.user_pct = pct(h.user_ticks.saturating_sub(p.user_ticks), dt);
-                self.kernel_pct = pct(h.kernel_ticks.saturating_sub(p.kernel_ticks), dt);
-                self.busy_pct = 100u8.saturating_sub(self.idle_pct);
+            // The boot CPU alone counts total_ticks; every CPU counts the
+            // user and kernel ticks, so the whole is a clock for each CPU.
+            let whole = dt.saturating_mul(u64::from(self.cpus));
+            if whole > 0 {
+                let user = h.user_ticks.saturating_sub(p.user_ticks);
+                let kernel = h.kernel_ticks.saturating_sub(p.kernel_ticks);
+                self.busy_pct = pct(user.saturating_add(kernel), whole);
+                self.user_pct = pct(user, whole);
+                self.kernel_pct = self.busy_pct - self.user_pct;
+                self.idle_pct = 100 - self.busy_pct;
             }
             self.ctx_ps = per_second(h.context_switches.saturating_sub(p.context_switches), ms);
             self.sysc_ps = per_second(h.syscalls.saturating_sub(p.syscalls), ms);
