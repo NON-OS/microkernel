@@ -20,7 +20,7 @@
 //! Every ink is one of the toolkit's roles, which hold the 4.5:1 body floor
 //! on its own grounds and on the accent washes over them, so they read on
 //! the bubble we sent and the selected row as well (simplex_ui_proofs).
-//! There's no placeholder grey under that floor: a time, a hint or a notice
+//! No ink is a grey under that floor: a time, a hint or a notice
 //! is still something to read.
 
 use nonos_toolkit::paint::mixer::mix;
