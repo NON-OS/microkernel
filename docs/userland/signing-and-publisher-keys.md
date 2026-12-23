@@ -61,7 +61,7 @@ The template gives every included capsule four targets (`nonos-mk/capsule.mk:177
 | `nonos-mk-<slug>-verify` | runs `verify-manifest` on the committed artifacts |
 | `nonos-mk-check-<slug>-keys` | fails when a seed or `.pub` file is missing |
 
-Two more cover the whole set: `nonos-mk-stark-enroll-capsules` runs the enrollment and `nonos-mk-all-capsules-attested` builds, signs and attests every capsule in the set ([`mk/20-build.mk:906-924`](../../mk/20-build.mk#L906-L924 "ZK_CAPSULE_ROOT"), `ZK_CAPSULE_ROOT`). For example:
+Two more cover the whole set: `nonos-mk-stark-enroll-capsules` runs the enrollment and `nonos-mk-all-capsules-attested` builds, signs and attests every capsule in the set ([`mk/20-build.mk:911-929`](../../mk/20-build.mk#L911-L929 "ZK_CAPSULE_ROOT"), `ZK_CAPSULE_ROOT`). For example:
 
 ```sh
 make nonos-mk-hello-sign

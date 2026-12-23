@@ -901,7 +901,12 @@ NONOS_VERIFIED_CAPSULE_MKS = $(foreach slug,$(NONOS_VERIFIED_CAPSULES),$($(slug)
 # ships less narrows this to what it does ship.
 NONOS_ARCH_EXCUSED := $(shell awk -v t="$(NONOS_USER_TARGET)" \
 	'/^[^\#[:space:]]/ && index("," $$2 ",", "," t ",") { print $$1 }' nonos-ci/arch-reach/capsules.txt)
-NONOS_ENROLLED_CAPSULES ?= $(foreach s,$(NONOS_VERIFIED_CAPSULES),$(if $(filter $($(s)_DIR),$(NONOS_ARCH_EXCUSED)),,$(s)))
+#
+# A capsule of development (NONOS_DEV_CAPSULES) is enrolled where the choice of
+# make menu names it, so that make image can sign and attest it like the rest;
+# never beside nonos-release.
+NONOS_CHOSEN_DEV := $(if $(filter nonos-release microkernel-release,$(subst $(_boot_comma), ,$(NONOS_CUSTOM_FEATURES)) $(NONOS_PROFILE)),,$(filter $(NONOS_DEV_CAPSULES),$(NONOS_CUSTOM_SLUGS)))
+NONOS_ENROLLED_CAPSULES ?= $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(NONOS_CHOSEN_DEV),$(if $(filter $($(s)_DIR),$(NONOS_ARCH_EXCUSED)),,$(s)))
 
 # A reuse build never re-enrolls: the committed root and trailers are
 # the enrolled truth, and the per-capsule manifest checks already pin

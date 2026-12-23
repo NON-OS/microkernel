@@ -213,6 +213,20 @@ class Targets(unittest.TestCase):
         self.assertNotIn("--headless", self.own_boot("WINDOW=1"))
         self.assertIn("--lane iommu=amd", self.own_boot("IOMMU=amd"))
 
+    def read(self, words, *args):
+        """What the lanes make of a variable for the choice of self.there."""
+        r = subprocess.run(["make", "-s", "--no-print-directory", "--eval", f"tell: ; @echo '{words}'", "tell",
+                            f"NONOS_CONFIG_FILE={self.there}", *args], cwd=ROOT, env=dict(os.environ, NONOS_IN_FLAKE="1"),
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.splitlines()[-1]
+
+    def test_an_image_of_your_own_enrols_the_development_capsules_it_names(self):
+        configure(self.there, "--seed", "minimal", "--add", "tide")
+        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))"), "tide")
+        release = ("NONOS_CUSTOM_FEATURES=microkernel-core,nonos-release", "NONOS_CUSTOM_SLUGS=tide vfs")
+        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))", *release), "", "never beside a release")
+
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
         self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
