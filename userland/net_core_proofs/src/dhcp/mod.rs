@@ -21,10 +21,15 @@
 #[path = "../../../capsule_net_core/src/iface/dhcp/create.rs"]
 mod create;
 #[cfg(test)]
+mod device;
+#[cfg(test)]
+#[path = "../../../capsule_net_core/src/iface/dhcp/install_dns_socket.rs"]
+mod install_dns_socket;
+#[cfg(test)]
+mod quiet_tests;
+#[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/request_list.rs"]
 mod request_list;
-#[cfg(test)]
-mod device;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
