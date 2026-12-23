@@ -1,0 +1,89 @@
+# airplane-none: the Power card on the General page of Settings, on the one
+# test image (make test-image), driven with tools/nonos-drive. NONOS has no
+# airplane mode, so the card must say so plainly. It opens on the walk every
+# row shares (userland/nonos_musl/test/libc-test.steps, up to its first
+# Ctrl+`), runs Settings, and Tab steps through every section back round to
+# General, which writes the card's airplane row to serial
+# (userland/capsule_settings/src/settings/state/power_say.rs). Esc closes
+# Settings, back to the console.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:run settings
+key:ret
+until:Settings: first frame at:60
+wait:5
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+until:[SETTINGS] Power: airplane mode:30
+shot:settings-airplane
+key:esc
+wait:10
