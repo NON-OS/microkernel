@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One entry of a PRD table (AHCI 1.3.1, 4.2.3.3).
+
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 pub struct PrdtEntry {

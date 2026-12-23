@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The non-data commands: FLUSH CACHE EXT and STANDBY IMMEDIATE, each within
+//! a budget.
+
 use super::cmd_header::CmdHeader;
 use super::cmd_table::CmdTable;
 use super::fis::FisH2D;

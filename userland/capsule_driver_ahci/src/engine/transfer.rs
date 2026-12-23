@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A read or write of sectors: the span held to the served capacity, and the
+//! command done only when the HBA moved every byte it asked for.
+
 use super::cmd_header::CmdHeader;
 use super::port::Port;
 use super::prd_count::data_bytes;

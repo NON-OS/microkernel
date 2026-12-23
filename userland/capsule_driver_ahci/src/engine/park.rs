@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A port handed back on a controller that keeps serving, or retired: its
+//! engine stopped before the port is dropped.
+
 use super::port::Port;
 use crate::constants::regs::{PORT_IE, PORT_IS};
 use crate::log::Line;

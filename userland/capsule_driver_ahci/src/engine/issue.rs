@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The command built in slot 0 issued and waited on within the port command
+//! budget, its task file kept when it fails.
+
 use super::cause::Cause;
 use super::completion::wait_done;
 use super::port::Port;
