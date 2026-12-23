@@ -120,8 +120,8 @@ fn validate_segments(
             continue;
         }
         if load_count >= MAX_LOADS {
-            log_error("loader", "too many PT_LOADs for fixed table");
-            return Err(LoaderError::AllocationTableFull);
+            log_error("loader", "the kernel has more PT_LOADs than are mapped");
+            return Err(LoaderError::TooManySegments);
         }
 
         let seg = validate_single_segment(ph, payload, is_exec)?;

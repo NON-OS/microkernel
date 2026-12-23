@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub const PAGE_SIZE: usize = 0x1000;
-pub const MAX_LOADS: usize = 32;
+/// The segments one kernel may have: the validator reads no more, and the
+/// paging stage is given each of them.
+pub const MAX_LOADS: usize = 16;
 pub const MAX_ALLOCS: usize = 64;
 
 pub mod elf_flags {

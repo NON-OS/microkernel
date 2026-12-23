@@ -64,6 +64,12 @@ pub fn load_exec_kernel(
             return Err(e);
         }
     };
-    let segments = load_segments(payload, v, placed.phys_base, virt_min);
+    let segments = match load_segments(payload, v, placed.phys_base, virt_min) {
+        Ok(s) => s,
+        Err(e) => {
+            free_all(bs, &allocations, alloc_count);
+            return Err(e);
+        }
+    };
     Ok(image_record(&placed, total_bytes, segments, payload.len()))
 }

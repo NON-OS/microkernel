@@ -95,6 +95,8 @@ mod reason_tests;
 #[cfg(test)]
 mod serial_wait_tests;
 #[cfg(test)]
+mod segment_fit_tests;
+#[cfg(test)]
 mod setup_tests;
 #[cfg(test)]
 mod tpm_later_tests;

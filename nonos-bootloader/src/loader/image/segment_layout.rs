@@ -27,4 +27,4 @@ pub struct KernelSegmentLayout {
 }
 
 // Maximum number of PT_LOAD segments tracked per kernel image.
-pub const MAX_KERNEL_SEGMENTS: usize = 16;
+pub use crate::loader::core::MAX_LOADS as MAX_KERNEL_SEGMENTS;
