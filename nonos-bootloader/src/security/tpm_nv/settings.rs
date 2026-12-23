@@ -16,7 +16,8 @@
 
 //! The TPM behind saved kernel setup, over the TCG2 protocol of the
 //! firmware: its seal (settings_mac.rs) and its save counter, the NV counter
-//! the self-test defines. The rollback floor is read here for the screen,
+//! the self-test defines, and the mark that something was saved
+//! (settings_mark.rs). The rollback floor is read here for the screen,
 //! and only read.
 
 use super::approvals::Approvals;
@@ -28,6 +29,7 @@ use super::read::nv_read_counter;
 use super::selftest::tpm_counter_selftest;
 use super::settings_lock::{close, Lock};
 use super::settings_mac::settings_mac;
+use super::settings_mark::{prepare, set, Mark};
 use crate::security::tpm_extend::submit_tpm_command;
 use uefi::table::boot::BootServices;
 
@@ -54,6 +56,16 @@ pub fn begin_saves(bs: &BootServices) -> Option<u64> {
 pub fn count_save(bs: &BootServices) -> Option<u64> {
     nv_increment(bs).ok()?;
     nv_read_counter(bs).ok()
+}
+
+/// How the mark of a save stands, defined here when the TPM lets it.
+pub fn saved_mark(bs: &BootServices) -> Mark {
+    prepare(&mut |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok())
+}
+
+/// Set the mark; whether it stands.
+pub fn mark_saved(bs: &BootServices) -> bool {
+    set(&mut |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok())
 }
 
 /// The rollback floor pair as it stands; None when this loader holds no

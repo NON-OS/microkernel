@@ -46,6 +46,10 @@ impl Keeper for Tpm {
     fn next(&mut self) -> Option<u64> {
         None
     }
+    fn marked(&mut self) -> bool {
+        true
+    }
+    fn mark(&mut self) {}
 }
 
 fn in_table(c: &Choices) {

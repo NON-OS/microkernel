@@ -24,6 +24,7 @@ use super::tools::{held, tool};
 use crate::loader_floor::floor_seq::raise_with;
 use crate::loader_floor::settings_lock::{close, lock_state, Lock};
 use crate::loader_floor::settings_mac::settings_mac;
+use crate::loader_floor::settings_mark::{mark_state, prepare, set, Mark};
 use crate::security::tpm::owner::{seal, state};
 use crate::security::tpm::transact;
 
@@ -110,4 +111,32 @@ fn a_firmware_that_extended_nothing_is_passed_by() {
     assert_eq!(mac(b"settings"), None);
     assert_eq!(close(&mut submit, &[0x5A; 32]), Lock::Closed);
     assert_eq!(tool(Some(&t), "tpm2_pcrread", &["sha256:12"]), once, "extended once");
+}
+
+/// The mark of a save, defined on a boot before the owner is sealed, is set
+/// after it.
+#[test]
+fn the_mark_of_a_save_is_set_on_a_real_tpm() {
+    let Some(t) = Swtpm::start("the_mark_of_a_save_is_set_on_a_real_tpm") else {
+        return;
+    };
+    assert_eq!(mark_state(&mut submit), Mark::Absent);
+    assert_eq!(prepare(&mut submit), Mark::Ready);
+    assert_eq!(prepare(&mut submit), Mark::Ready);
+    assert!(raise_with(submit, &here(&t), 1));
+    seal(true).expect("the owner is sealed");
+    assert!(set(&mut submit));
+    assert_eq!(mark_state(&mut submit), Mark::Set);
+    assert!(set(&mut submit));
+}
+
+#[test]
+fn a_sealed_owner_defines_no_mark() {
+    let Some(t) = Swtpm::start("a_sealed_owner_defines_no_mark") else {
+        return;
+    };
+    assert!(raise_with(submit, &here(&t), 1));
+    seal(true).expect("the owner is sealed");
+    assert_eq!(prepare(&mut submit), Mark::Absent);
+    assert!(!set(&mut submit));
 }

@@ -49,6 +49,8 @@ pub mod policy_digest;
 pub mod settings_lock;
 #[path = "../../../../src/security/tpm_nv/settings_mac.rs"]
 pub mod settings_mac;
+#[path = "../../../../src/security/tpm_nv/settings_mark.rs"]
+pub mod settings_mark;
 #[path = "../../../../src/security/tpm_nv/submit.rs"]
 pub mod submit;
 #[path = "../../../../src/security/tpm_nv/wire.rs"]

@@ -25,7 +25,9 @@ use super::saved::{self, Keeper, Keeping, Loaded, Refused, Settings, Unsaved, SE
 use crate::boot_entry::kept::{keep, Variable, KEPT};
 use crate::boot_entry::{Own, NONOS_VENDOR};
 use crate::log::logger::log_warn;
-use crate::security::{begin_saves, count_save, save_counter, seal_settings, tpm_present};
+use crate::security::{
+    begin_saves, count_save, mark_saved, save_counter, saved_mark, seal_settings, tpm_present, Mark,
+};
 
 const NAME: &CStr16 = cstr16!("NonosSetup");
 
@@ -51,11 +53,26 @@ impl Keeper for Machine<'_> {
     fn next(&mut self) -> Option<u64> {
         count_save(self.0)
     }
+
+    fn marked(&mut self) -> bool {
+        saved_mark(self.0) == Mark::Set
+    }
+
+    fn mark(&mut self) {
+        if !mark_saved(self.0) {
+            log_warn(
+                "setup",
+                "the TPM keeps no mark of the save: deleted settings would not be noticed",
+            );
+        }
+    }
 }
 
 pub(super) fn load(bs: &BootServices, rt: &RuntimeServices) -> Loaded {
     match rt.get_variable_size(NAME, &NONOS_VENDOR) {
-        Err(e) if e.status() == uefi::Status::NOT_FOUND => return Loaded::None,
+        Err(e) if e.status() == uefi::Status::NOT_FOUND => {
+            return saved::load(&mut Machine(bs), None)
+        }
         Err(_) => return Loaded::refused(Refused::Shape, &[]),
         Ok(_) => {}
     }
@@ -70,6 +87,11 @@ pub(super) fn load(bs: &BootServices, rt: &RuntimeServices) -> Loaded {
 /// What a save would come to here.
 pub(super) fn keeping(bs: &BootServices) -> Keeping {
     Keeping::of(&mut Machine(bs))
+}
+
+/// Whether deleted settings would be noticed here: the TPM can keep the mark.
+pub(super) fn notices(bs: &BootServices) -> bool {
+    tpm_present(bs) && matches!(saved_mark(bs), Mark::Ready | Mark::Set)
 }
 
 /// Keep `settings`; whether they are sealed, or what of it did not hold.

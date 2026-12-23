@@ -63,9 +63,9 @@ pub use memory::{
 };
 pub use tpm_extend::{extend_pcr_measurement, measure_boot_components, tpm_present};
 pub use tpm_nv::{
-    begin_saves, close_settings, commit_floor, count_save, floor_state, read_floor, read_pcr4,
-    release_policy, save_counter, seal_settings, start_drive_floors, tpm_counter_selftest,
-    Approvals, BaseDeleted, Lock, PairState, Policy, RC_NO_TPM,
+    begin_saves, close_settings, commit_floor, count_save, floor_state, mark_saved, read_floor,
+    read_pcr4, release_policy, save_counter, saved_mark, seal_settings, start_drive_floors,
+    tpm_counter_selftest, Approvals, BaseDeleted, Lock, Mark, PairState, Policy, RC_NO_TPM,
 };
 pub use tpm_types::{EV_POST_CODE, PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL, PCR_SETUP};
 pub use types::SecurityContext;
