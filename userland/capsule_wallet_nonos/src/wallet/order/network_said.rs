@@ -21,16 +21,19 @@
  * the order goes to the network picked now.
  */
 
-use crate::wallet::chain::{MAINNET, SEPOLIA};
+use nonos_nox_config::{address, Contract};
+
+use crate::wallet::chain::MAINNET;
 
 const ON_MAINNET: &str =
     "This app is sold on Ethereum mainnet: pick Ethereum mainnet in the wallet, then buy again.";
-const ON_SEPOLIA: &str = "This app is sold on Sepolia: pick Sepolia in the wallet, then buy again.";
 #[cfg(feature = "dev-chain")]
 const ON_LOCAL: &str =
     "This app is sold on Local dev chain: pick Local dev chain in the wallet, then buy again.";
-const ON_UNKNOWN: &str =
-    "This app is sold on a network this wallet does not offer; nothing was bought.";
+const ON_OTHER: &str = "This app is sold on another network than the one picked: pick its \
+     network in Settings, then buy again.";
+const NOT_SOLD: &str = "The network this app names has no market contract this system knows, so \
+     nothing was bought.";
 
 const PURCHASE_OPEN: &str =
     "A purchase is open in the wallet: buy or cancel it, then switch networks.";
@@ -47,16 +50,28 @@ pub fn on_switch(waiting: Option<(bool, bool)>) -> Result<bool, &'static str> {
     }
 }
 
+/// Whether apps are sold on `chain_id`: a contract that takes an order is
+/// pinned there.
+pub fn sold_on(chain_id: u64) -> bool {
+    [Contract::Escrow, Contract::Settlement].iter().any(|c| address(chain_id, *c).is_ok())
+}
+
+/// The same as an answer: no market is read for a purchase that no contract
+/// could take.
+pub fn sold(chain_id: u64) -> Result<(), &'static str> {
+    sold_on(chain_id).then_some(()).ok_or(NOT_SOLD)
+}
+
 /// Whether a purchase named on `named` may be read while the wallet is on `here`.
 pub fn on_network(named: u64, here: u64) -> Result<(), &'static str> {
     if named == here {
         return Ok(());
     }
+    sold(named)?;
     Err(match named {
         n if n == MAINNET.id => ON_MAINNET,
-        n if n == SEPOLIA.id => ON_SEPOLIA,
         #[cfg(feature = "dev-chain")]
         n if n == crate::wallet::chain::LOCAL.id => ON_LOCAL,
-        _ => ON_UNKNOWN,
+        _ => ON_OTHER,
     })
 }

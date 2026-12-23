@@ -32,7 +32,7 @@ use crate::wallet::look::shapes::rule;
 use crate::wallet::net::last_read::read_line;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::receive_address::address_text;
-use crate::wallet::screen::settings::ROWS;
+use crate::wallet::screen::settings::{here, ROWS};
 use crate::wallet::state::State;
 
 fn row_h() -> u32 {
@@ -74,7 +74,8 @@ pub fn facts(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     y
 }
 
-/// The rows that open the key's screens and the rest, each a press of
+/// The rows that open the key's screens and the rest, those the network
+/// picked has a contract for, each a press of
 /// `Press::Row(i)` when it can be used; the y under them.
 pub fn rows(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     plain(fb, c.x, c.y, Kind::Label, "Keys and more");
@@ -83,7 +84,7 @@ pub fn rows(state: &State, fb: &mut PaintBuffer, c: Rect) -> u32 {
     let open = state.acct.address_ready;
     let words = state.acct.words == crate::wallet::state::WORDS_HELD;
     let usable = [open, true, true, open, open, open, open && words, true];
-    for (i, name) in ROWS.iter().enumerate() {
+    for (i, name) in ROWS.iter().enumerate().filter(|(i, _)| here(*i)) {
         let on = usable[i];
         let top = y + (row_h() - line(Kind::Row)) / 2;
         let words = c.w.saturating_sub(px(28));

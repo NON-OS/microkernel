@@ -25,6 +25,7 @@
 use nonos_payment_proto::Names;
 
 use super::market::ask;
+use super::network_said::sold;
 use super::reading_step::call;
 pub use super::reading_step::{Read, Reading};
 use super::terms::answer::answered;
@@ -38,6 +39,7 @@ pub fn advance(names: &Names, at: Reading) -> Read {
 }
 
 fn one(names: &Names, at: Reading) -> Result<Read, &'static str> {
+    sold(names.chain_id)?;
     let (op, body) = call(names, &at, crate::wallet::chain::current().id)?;
     answered(&Kec, names, at, &ask(op, &body)?)
 }

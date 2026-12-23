@@ -18,6 +18,6 @@
 //! drawn on the new frame (side/settings.rs).
 
 pub mod click;
-mod words;
+pub mod words;
 
-pub use words::ROWS;
+pub use words::{here, ROWS};

@@ -22,6 +22,7 @@ use crate::wallet::state::{switch_to, State, VIEW_EXPORT, VIEW_HOME, VIEW_IMPORT
 
 pub fn click(state: &mut State, press: Press) -> EventOutcome {
     match press {
+        Press::Row(i) if !super::here(usize::from(i)) => return EventOutcome::Idle,
         Press::Back => state.view = VIEW_HOME,
         Press::Dismiss => state.failure = None,
         /* The chip at n is the network at n in chain::NETWORKS. */

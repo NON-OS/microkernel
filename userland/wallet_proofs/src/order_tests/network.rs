@@ -19,7 +19,7 @@
 
 use nonos_payment_proto::Names;
 
-use crate::order::network_said::{on_network, on_switch};
+use crate::order::network_said::{on_network, on_switch, sold, sold_on};
 use crate::order::reading_step::{call, Reading};
 use crate::wallet::chain::{MAINNET, SEPOLIA};
 
@@ -34,17 +34,19 @@ fn a_purchase_on_the_network_picked_reads_on() {
 }
 
 #[test]
-fn a_purchase_on_another_network_names_the_one_to_pick() {
-    let why = on_network(SEPOLIA.id, MAINNET.id).unwrap_err();
-    assert!(why.contains("sold on Sepolia") && why.contains("pick Sepolia"), "{why}");
-    let why = on_network(MAINNET.id, SEPOLIA.id).unwrap_err();
-    assert!(why.contains("pick Ethereum mainnet"), "{why}");
+fn a_purchase_on_another_network_says_which_to_pick_or_that_none_sells() {
+    for (named, here) in [(SEPOLIA.id, MAINNET.id), (MAINNET.id, SEPOLIA.id)] {
+        let why = on_network(named, here).unwrap_err();
+        assert_eq!(why.contains("then buy again"), sold_on(named), "{why}");
+        assert_eq!(why.contains("no market contract"), !sold_on(named), "{why}");
+        assert_eq!(sold(named).is_ok(), sold_on(named));
+    }
 }
 
 #[test]
 fn a_network_the_wallet_does_not_offer_buys_nothing() {
     let why = on_network(424_242, SEPOLIA.id).unwrap_err();
-    assert!(why.contains("does not offer") && why.contains("nothing was bought"), "{why}");
+    assert!(why.contains("no market contract") && why.contains("nothing was bought"), "{why}");
 }
 
 #[cfg(feature = "dev-chain")]
@@ -58,7 +60,7 @@ fn a_dev_chain_purchase_asks_for_the_local_dev_chain() {
 #[test]
 fn a_release_wallet_never_buys_on_the_dev_chain() {
     let why = on_network(DEVNET, SEPOLIA.id).unwrap_err();
-    assert!(why.contains("does not offer"), "{why}");
+    assert!(why.contains("no market contract"), "{why}");
 }
 
 #[test]
@@ -66,7 +68,7 @@ fn no_market_call_is_made_for_a_purchase_on_another_network() {
     let names = Names { chain_id: SEPOLIA.id, listing: b"linux.x".to_vec(), release: Vec::new() };
     assert!(call(&names, &Reading::Commerce, SEPOLIA.id).is_ok());
     let why = call(&names, &Reading::Commerce, MAINNET.id).unwrap_err();
-    assert!(why.contains("pick Sepolia"), "{why}");
+    assert!(why.contains("bought") || why.contains("buy again"), "{why}");
 }
 
 #[test]

@@ -18,8 +18,11 @@
 //! account, and the key's rows, with no account yet and with a network
 //! switch refused.
 
+use nonos_nox_config::Contract;
 use wallet_screen_proofs::wallet::chain::NETWORKS;
 use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::screen::settings::click::click as settings_click;
+use wallet_screen_proofs::wallet::screen::settings::words::{here, listed};
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_SETTINGS};
 
@@ -44,11 +47,32 @@ pub fn refused() -> State {
     s
 }
 
+/// The meter and publishing are on the list once a contract of theirs is
+/// pinned on the network picked, whatever else is, and a press that names one
+/// of them opens nothing before that.
+fn rows_come_with_their_contracts() {
+    let on = |all: &[Contract]| [4, 5].map(|i| listed(i, |c| all.contains(&c)));
+    assert_eq!(on(&[]), [false, false]);
+    assert_eq!(on(&[Contract::NoxToken, Contract::ShieldPool]), [false, false]);
+    assert_eq!(on(&[Contract::Settlement]), [true, false]);
+    assert_eq!(on(&[Contract::Escrow]), [true, false]);
+    assert_eq!(on(&[Contract::ListingRegistry]), [false, true]);
+    assert_eq!(on(&[Contract::PublisherBond]), [false, true]);
+    assert_eq!(on(&[Contract::Settlement, Contract::Jury]), [true, true]);
+    assert!((0..8).filter(|i| *i != 4 && *i != 5).all(|i| listed(i, |_| false)));
+    for i in [4, 5] {
+        let mut s = settings();
+        settings_click(&mut s, Press::Row(i));
+        assert_eq!(s.view == VIEW_SETTINGS, !here(usize::from(i)), "row {i}");
+    }
+}
+
 /// The chips, then every row once an account is open; before that only
 /// the three that bring one here. A refusal is dismissed by pressing it.
 pub fn settings_presses() {
+    rows_come_with_their_contracts();
     let chips: Vec<Press> = (0..NETWORKS.len() as u8).map(Press::Network).collect();
-    let rows: Vec<Press> = (0..6).chain([7]).map(Press::Row).collect();
+    let rows: Vec<Press> = [0, 1, 2, 3, 7].map(Press::Row).into();
     assert_eq!(presses(&settings()), [column(Side::Private), chips.clone(), rows.clone()].concat());
     let made = [Press::Row(1), Press::Row(2), Press::Row(7)];
     assert_eq!(
