@@ -32,6 +32,7 @@ mod hold_older;
 mod hold_rules;
 mod input;
 mod notes_states;
+mod older_pool;
 mod once_rows;
 mod pins;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]

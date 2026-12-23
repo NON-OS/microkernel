@@ -27,6 +27,8 @@ use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::state::State;
 
 use crate::golden::check;
+use nonos_nox_config::SEPOLIA_SHIELD;
+
 use crate::shot::Shot;
 use crate::side_states::{self, private_home, public_home, split, untagged, welcome};
 
@@ -47,8 +49,12 @@ pub fn shot(state: &State, quarters: u32, steps: u8) -> Shot {
     Shot { w, h, px }
 }
 
-/// Every screen of the new frame, by golden name.
+/// Every screen of the new frame, by golden name. A build with the older pool
+/// draws what that pool adds; the rest is drawn as a release has it.
 fn screens() -> Vec<(&'static str, State)> {
+    if SEPOLIA_SHIELD {
+        return vec![("side_41_activity_sepolia", crate::activity_states::through_the_shield())];
+    }
     vec![
         ("side_01_welcome", welcome()),
         ("side_02_home_private", private_home()),
@@ -92,7 +98,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_66_restore_confirm", crate::restore_states::confirm()),
         ("side_67_restore_beside", crate::restore_states::beside()),
         ("side_68_restore_another", crate::restore_states::another()),
-        ("side_41_activity_sepolia", crate::activity_states::through_the_shield()),
+        ("side_50_notes_sepolia", crate::older_pool::notes()),
         ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
@@ -143,7 +149,7 @@ pub fn check_only(only: &str) {
     chain::pick(false);
 }
 
-/// The shield service has its rows on Sepolia alone.
+/// A screen of Sepolia says so in its name.
 fn on_its_network(name: &str) {
     chain::pick(name.ends_with("_sepolia"));
 }

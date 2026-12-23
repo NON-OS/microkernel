@@ -27,7 +27,7 @@ use crate::wallet::shield::{actions, open};
 use crate::wallet::state::shield_ui::SHIELD_WITHDRAW;
 use crate::wallet::state::{State, VIEW_SHIELD};
 
-const OFF_SHIELD: &str = "The Shield is on another network: switch to Sepolia to fund the order.";
+const OFF_SHIELD: &str = "An order cannot be paid out of the shielded pool on this network.";
 
 /// Whether the purchase is at its funding step and the order still waits
 /// for its funds.

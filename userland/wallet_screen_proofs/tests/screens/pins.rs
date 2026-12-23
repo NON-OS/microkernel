@@ -20,6 +20,7 @@
 //! waits until each has been on the screen, and again after a change.
 
 use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};
+use nonos_nox_config::SEPOLIA_SHIELD;
 use nonos_settle_proto::Quote;
 use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::ttf::text_scale::set_steps;
@@ -139,6 +140,7 @@ pub fn cases() -> Vec<Case> {
         Case { name: "deposit", make: || crate::pool_forms::nox_call(1), changes: deposit },
     ];
     all.extend(armed());
+    all.retain(|c| SEPOLIA_SHIELD || !c.name.starts_with("service"));
     all
 }
 
@@ -286,9 +288,12 @@ pub fn pins_all() {
     crate::hold_older::older_presses_are_held();
     crate::hold_older::older_presses_say_they_are_not_listed();
     unlisted();
-    crate::activity_states::shield_rows();
+    if SEPOLIA_SHIELD {
+        crate::activity_states::shield_rows();
+        crate::service_rows::the_service_sends_what_was_written_down();
+    }
+    crate::older_pool::where_it_is();
     crate::scan_states::scan_rules();
-    crate::service_rows::the_service_sends_what_was_written_down();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);
     assert!(waits(), "the largest words have no room in a low window");

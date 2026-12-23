@@ -39,7 +39,7 @@ pub struct Chain {
     pub usdc: [u8; 20],
     /// The NOX staking contract, on mainnet only.
     pub staking: Option<[u8; 20]>,
-    /// Whether the NOX Shield pool runs on this network.
+    /// Whether the older Shield pool of a development build runs here.
     pub shield: bool,
     /// The depth 26 pool, on the networks that have one.
     pub pool: Option<PoolAt>,
@@ -77,7 +77,8 @@ pub const SEPOLIA: Chain = Chain {
     nox: nox_of(11_155_111),
     usdc: hex20("1c7d4b196cb0c7b01d743fbc6116a902379c7238"),
     staking: None,
-    shield: true,
+    /* The older pool, in a development build alone. */
+    shield: nonos_nox_config::SEPOLIA_SHIELD,
     pool: None,
     explorer: "sepolia.etherscan.io",
     connected: "connected to Sepolia",

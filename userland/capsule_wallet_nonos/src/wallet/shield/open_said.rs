@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What an open says, and where the pool is.
+//! What an open says, and where the older pool is.
 
-/* Said by every step of NOX Shield asked off the one network it runs on. */
-pub const ELSEWHERE: &str = "This step belongs to NOX Shield, which runs on Sepolia. On \
-     Ethereum mainnet the Shield screen works with the shielded pool instead.";
+/* Said by a step of the older pool asked where that pool is not: on every
+ * network of a release, and off Sepolia in a development build. */
+pub const ELSEWHERE: &str = "This step is not part of the shielded pool on this network.";
 
-/* Whether the picked network has the shield pool. */
+/* Whether the picked network has the older pool; in a release none has. */
 pub fn here() -> bool {
-    crate::wallet::chain::current().shield
+    nonos_nox_config::SEPOLIA_SHIELD && crate::wallet::chain::current().shield
 }

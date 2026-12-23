@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The two networks as the wallet tells them apart: each signs under its
-//! own chain id, names itself, and only Sepolia has the shield pool.
+//! own chain id, names itself, and only a development build has the older
+//! pool, on Sepolia.
 
 use crate::wallet::chain::{current, named, pick, MAINNET, SEPOLIA};
 
@@ -32,13 +33,14 @@ fn each_network_has_its_own_chain_id_and_name() {
 }
 
 #[test]
-fn only_sepolia_has_the_shield_and_only_mainnet_staking() {
+fn the_older_pool_is_in_no_release_and_staking_on_mainnet_alone() {
     /* Read through the pick, as the screens read it. */
     let _held = super::fetch_tests::hold();
     pick(false);
     assert!(!current().shield);
     pick(true);
-    assert!(current().shield);
+    assert_eq!(current().shield, cfg!(feature = "dev-chain"));
+    assert!(current().pool.is_none());
     assert!(MAINNET.staking.is_some());
     assert!(SEPOLIA.staking.is_none());
     assert_ne!(MAINNET.nox, SEPOLIA.nox);

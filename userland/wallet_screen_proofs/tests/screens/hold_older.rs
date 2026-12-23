@@ -20,6 +20,7 @@
 //! out of focus or over something changed it does nothing, held it acts.
 
 use nonos_app_skeleton::{InputEvent, InputKind};
+use nonos_nox_config::SEPOLIA_SHIELD;
 use nonos_payment_proto::{Account, AccountRow, DeliveredMade, READY};
 use wallet_screen_proofs::wallet::arm::look::Arm;
 use wallet_screen_proofs::wallet::arm::on_show::on_show;
@@ -46,6 +47,9 @@ use crate::side_states::{private_home, public_home};
 /// High enough that no row is scrolled out of sight.
 const HIGH: u32 = 2400;
 const LANDED: [u8; 20] = [0x71; 20];
+
+/// The presses only a build with the older pool offers.
+const OF_THE_OLDER_POOL: [&str; 4] = ["claim", "take back", "landed approval", "landed deposits"];
 
 struct Older {
     name: &'static str,
@@ -150,7 +154,7 @@ fn more(s: &mut State) {
 fn all() -> Vec<Older> {
     let row = |n| Press::Row(n);
     let old = |name, make, press, change| Older { name, make, press, change };
-    vec![
+    let mut all = vec![
         old("budget", meter, Press::Footer(1), |s| s.meter.cap_text.push('0')),
         old("top up", meter, row(ROW_TOPUP), |s| s.meter.topup_text.push('0')),
         old("close", meter, row(ROW_CLOSE), |s| s.meter.picked = None),
@@ -163,17 +167,30 @@ fn all() -> Vec<Older> {
         old("try again", failed, Press::Footer(1), elsewhere),
         old("landed approval", || landed(true), row(ROW_MOVE), more),
         old("landed deposits", || landed(false), row(ROW_MOVE), more),
-    ]
+    ];
+    all.retain(|o| SEPOLIA_SHIELD || !OF_THE_OLDER_POOL.contains(&o.name));
+    all
 }
 
 /// Drawn and armed, on the network its screen belongs to.
 fn up(o: &Older) -> State {
-    let mut s = (o.make)();
+    let s = armed((o.make)());
+    chain::pick(s.view == VIEW_SHIELD);
+    s
+}
+
+/// `s` drawn with its presses armed.
+fn armed(mut s: State) -> State {
     let since = Some(now().saturating_sub(ARM_MS));
     s.arm = Arm { shown: on_show(&s), guard: Guard { drawn: true, since } };
     crate::pins::draw(&s, HIGH, crate::sides::USUAL);
-    chain::pick(s.view == VIEW_SHIELD);
     s
+}
+
+/// Whether the armed meter takes a press on `row`.
+pub fn meter_takes(row: u8) -> bool {
+    armed(meter());
+    (0..hits::count()).filter_map(hits::nth).any(|(p, _)| p == Press::Row(row))
 }
 
 /// What the press leaves behind: no service answers on this host, so what

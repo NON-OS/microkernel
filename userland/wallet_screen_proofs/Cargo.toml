@@ -65,8 +65,12 @@ name = "history"
 path = "tests/history/main.rs"
 
 
+[package.metadata.nonos]
+feature-lanes = ["dev-chain"]
+
 [features]
-# The Local dev chain network of the capsule, named so its cfg reads.
-dev-chain = []
+# The screens as a development build has them: Local dev chain, and the older
+# pool on Sepolia, whose screens are drawn in this build alone.
+dev-chain = ["nonos_nox_config/devnet", "nonos_route_link/devnet", "nonos_tls/devnet"]
 
 [workspace]

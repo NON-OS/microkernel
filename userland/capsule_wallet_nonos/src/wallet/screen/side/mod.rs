@@ -31,7 +31,7 @@ mod fee_line;
 pub mod field;
 mod figure;
 pub mod frame;
-mod home_absent;
+pub mod home_absent;
 pub mod home_private;
 pub mod home_public;
 pub mod notes;

@@ -35,8 +35,12 @@ fn draw() -> u16 {
     u16::from_le_bytes(b)
 }
 
-/// Whether the screen changed.
+/// Whether the screen changed. The addresses read are those the older pool
+/// handed out, so a build without it reads none.
 pub fn poll(state: &mut State) -> bool {
+    if !nonos_nox_config::SEPOLIA_SHIELD {
+        return false;
+    }
     super::due_feed::feed(state);
     let now = mk_uptime_ms().max(0) as u64;
     let escrow = state.meter.purchase.as_deref().and_then(|p| p.escrow.as_ref());

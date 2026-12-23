@@ -30,7 +30,7 @@ signed data, written at build time by
 
 | Address | Who | When | How to turn it off |
 |---|---|---|---|
-| `etherscan.io`, `sepolia.etherscan.io` ([1](../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L65 "etherscan.io"), [2](../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L82 "sepolia.etherscan.io")) | Wallet | Never dialled: shown as text | Nothing to turn off |
+| `etherscan.io`, `sepolia.etherscan.io` ([1](../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L65 "etherscan.io"), [2](../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L83 "sepolia.etherscan.io")) | Wallet | Never dialled: shown as text | Nothing to turn off |
 
 ## Hidden services
 

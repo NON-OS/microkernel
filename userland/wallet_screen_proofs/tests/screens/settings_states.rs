@@ -18,6 +18,7 @@
 //! account, and the key's rows, with no account yet and with a network
 //! switch refused.
 
+use wallet_screen_proofs::wallet::chain::NETWORKS;
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_SETTINGS};
@@ -46,20 +47,17 @@ pub fn refused() -> State {
 /// The chips, then every row once an account is open; before that only
 /// the three that bring one here. A refusal is dismissed by pressing it.
 pub fn settings_presses() {
-    let chips = [Press::Network(0), Press::Network(1)];
+    let chips: Vec<Press> = (0..NETWORKS.len() as u8).map(Press::Network).collect();
     let rows: Vec<Press> = (0..6).chain([7]).map(Press::Row).collect();
-    assert_eq!(
-        presses(&settings()),
-        [column(Side::Private), chips.to_vec(), rows.clone()].concat()
-    );
+    assert_eq!(presses(&settings()), [column(Side::Private), chips.clone(), rows.clone()].concat());
     let made = [Press::Row(1), Press::Row(2), Press::Row(7)];
     assert_eq!(
         presses(&no_account()),
-        [column(Side::Private), chips.to_vec(), made.to_vec()].concat()
+        [column(Side::Private), chips.clone(), made.to_vec()].concat()
     );
     let dismiss = [Press::Dismiss];
     assert_eq!(
         presses(&refused()),
-        [column(Side::Private), dismiss.to_vec(), chips.to_vec(), rows].concat()
+        [column(Side::Private), dismiss.to_vec(), chips.clone(), rows].concat()
     );
 }

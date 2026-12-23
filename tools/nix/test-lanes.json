@@ -142,6 +142,7 @@
  "userland/toolkit/image_tests": "",
  "userland/wallet_proofs+dev-chain": "--features dev-chain",
  "userland/wallet_proofs+direct-route": "--features direct-route",
+ "userland/wallet_screen_proofs+dev-chain": "--features dev-chain",
  "userland/world_record": "",
  "userland/world_record+testing": "--features testing",
  "userland/xz": "",

@@ -25,7 +25,7 @@ use crate::wallet::shield::{actions, open};
 use crate::wallet::state::shield_ui::SHIELD_WITHDRAW;
 use crate::wallet::state::{State, VIEW_SHIELD};
 
-const OFF_SHIELD: &str = "The Shield is on another network: switch to Sepolia to pay the gas.";
+const OFF_SHIELD: &str = "The gas cannot be paid out of the shielded pool on this network.";
 const ETH: u8 = 0;
 
 /// The Shield's review of a standard ETH withdraw of `size` wei to `to`.
