@@ -98,6 +98,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_ntp_recv"
+path = "fuzz_targets/net_ntp_recv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false
