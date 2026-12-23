@@ -88,7 +88,7 @@ The kernel embeds each capsule certificate, manifest and attestation trailer fro
 
 Two registry tools in the release profiles, CPython and the libc-test suite, have no trust set and wait on the next seal. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
 
-The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:461`](../../tools/nix/checks.nix#L461 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
+The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:462`](../../tools/nix/checks.nix#L462 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
 
 <!-- unsealed: begin -->
 - `cpython`

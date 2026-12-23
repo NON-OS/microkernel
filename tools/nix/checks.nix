@@ -384,6 +384,7 @@ let
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_receipt_tests -p 'test_*.py'"
+      "-m unittest discover -s tools/wallet_e2e -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_capsule_blobs_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_check_report_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"

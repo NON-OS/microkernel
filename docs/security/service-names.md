@@ -55,7 +55,7 @@ later signed kernel image no longer carries that spawn site.
 `scripts/check_baked_names.py` holds the tables to the image spawn sites
 and to each capsule `Capsule.mk` namespace, and runs a self-test
 ([`--self-test`](../../scripts/check_baked_names.py#L52 "add_argument"),
-[`tools/nix/checks.nix:437`](../../tools/nix/checks.nix#L437 "check_baked_names")).
+[`tools/nix/checks.nix:438`](../../tools/nix/checks.nix#L438 "check_baked_names")).
 
 A refused load answers `EPERM`, -1
 ([`ReservedName`](../../src/syscall/microkernel/capsule_load/errno.rs#L41 "ReservedName")).
