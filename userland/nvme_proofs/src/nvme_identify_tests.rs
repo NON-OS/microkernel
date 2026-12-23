@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests that the identify and SMART pages are read field by field from the
+//! offsets the NVMe base specification gives.
+
 // The identify pages and the health log a controller writes, read field by field
 // from their specified offsets.
 

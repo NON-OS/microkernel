@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The server side of the driver, mounted from its own files: request
+//! parsing, the power-off rule and the take of a controller.
+
 #[cfg(test)]
 mod bounds_tests;
 pub mod handlers;

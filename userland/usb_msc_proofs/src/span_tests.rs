@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the span of blocks a sector request covers: exact, never empty
+//! or wrapped, on block lengths a sector divides.
+
 use crate::span::{sectors, sectors_per_block, span, SECTOR_BYTES};
 
 // A USB device with 1, 2 or 4 KiB logical blocks is served to the kernel in

@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the header of the driver wire: short and mistagged headers are
+//! refused, fields come from their offsets, and a reply header reads back.
+
 // The IPC wire header the NVMe capsule speaks, under any bytes.
 
 extern crate alloc;

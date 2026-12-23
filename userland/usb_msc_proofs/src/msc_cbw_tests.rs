@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the command block wrapper: a block request is bounded, a read
+//! becomes a big-endian CBW, and the fixed CDBs carry their opcodes.
+
 // A block request from IPC is bounded before it becomes a SCSI command, and
 // the command block wrapper and fixed CDBs carry their fields as the spec says.
 

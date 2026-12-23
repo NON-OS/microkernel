@@ -1,4 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the configuration descriptor reader: what binds, what does not,
+//! and that hostile configurations are refused, with the helpers other
+//! tests use.
+
 use crate::descriptors::parse_config;
 use crate::protocol::{E_INVAL, E_NO_MSC, MAX_BINDINGS};
 

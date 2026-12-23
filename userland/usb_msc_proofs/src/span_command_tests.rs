@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the sixteen-byte SCSI commands: kept to the ten-byte forms
+//! while those reach, and encoded as SBC gives them past that.
+
 // The SCSI forms a span is sent in: ten-byte commands while they reach,
 // sixteen-byte ones as SBC encodes them, READ CAPACITY (16) read back, and the
 // burst each SuperSpeed pipe takes from its companion.

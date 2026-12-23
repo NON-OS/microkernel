@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of a wait that meets completions it did not ask for: each is
+//! consumed, and the wait ends only on its own.
+
 // A completion that arrives after its own wait timed out is consumed by the
 // wait for a later command, which still finishes its own: left at the head
 // it would fail every later command on the queue.

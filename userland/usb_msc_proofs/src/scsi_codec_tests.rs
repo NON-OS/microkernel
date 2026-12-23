@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the SCSI commands the driver builds and the answers it reads:
+//! INQUIRY, READ CAPACITY and fixed-format sense.
+
 // The SCSI command and response codec: each CDB as the spec lays it out, and
 // the INQUIRY, READ CAPACITY(10) and REQUEST SENSE decoders byte-faithful and
 // never past their input.

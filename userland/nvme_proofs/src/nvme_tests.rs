@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the read and write request parser: no body panics it, and a
+//! request taken stays within the disk; with the byte helpers other tests use.
+
 use crate::nvm::MAX_SECTORS;
 use crate::protocol::{E_INVAL, E_MSGSIZE, E_NXIO, RW_HEADER_LEN};
 use crate::server::handlers::parse_rw;

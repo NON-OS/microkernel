@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The admin side of the driver, mounted from its own files: bring-up,
+//! identify, namespaces, health and the host memory buffer.
+
 // The real NVMe identify and SMART/health parsers, which run on
 // device-controlled bytes.
 #[path = "../../../capsule_driver_nvme/src/admin/health/mod.rs"]

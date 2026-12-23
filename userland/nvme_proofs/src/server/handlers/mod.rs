@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The read and write request parser of the server, mounted from its file,
+//! held to the most sectors one request moves.
+
 // The real NVMe read/write request parser (pub(super); wrapped for the proofs).
 #[path = "../../../../capsule_driver_nvme/src/server/handlers/rw_parse.rs"]
 mod rw_parse;
