@@ -66,13 +66,18 @@ trees again, and stops before any build when their records differ from it
 (`tools/nonos_seal/toolchains.py`). A sealed image takes the same
 `--toolchain` arguments: `nix run .#seal -- --toolchain ...`.
 
-To install that image with its toolchains, boot it beside a blank disk large
-enough for the tools partition, 9 GiB at least (`MIN_DISK_SECTORS` and
-`TOOLS_SECTORS` in `userland/nonos_disk/src/layout/sizes.rs`):
+To install that image with its toolchains, boot it whole as a stick beside
+a blank disk large enough for the tools partition, 9 GiB at least
+(`MIN_DISK_SECTORS` and `TOOLS_SECTORS` in
+`userland/nonos_disk/src/layout/sizes.rs`):
 
 ```sh
-nix run .#qemu -- --image <the dev image> --install-target 16
+nix run .#qemu -- --image <the dev image> --stick --install-target 16
 ```
+
+Any other boot copies the store to a data disk without the partition table,
+so the toolchains would not reach the installer; the launcher refuses it
+([`install_target.py:33`](../nonos_qemu/install_target.py#L33 "carries_tools")).
 
 Without an IOMMU the kernel brings up one storage controller beside the
 display, and the boot disk takes it, so the launcher puts the target
