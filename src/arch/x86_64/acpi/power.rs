@@ -19,6 +19,6 @@
 
 pub use super::power_prepared::{prepare_shutdown, shutdown_prepared, PreparedOff};
 pub use super::power_query::{is_mobile, is_server};
-pub use super::power_reboot::reboot;
+pub use super::power_reboot::{reboot, reboot_from};
 pub use super::power_sleep::shutdown;
 pub use super::power_types::{pm1_bits, SleepState};

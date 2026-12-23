@@ -26,4 +26,4 @@ mod prepared;
 
 pub(crate) use enter::enter;
 pub(crate) use kind::PowerOff;
-pub(crate) use prepared::{enter_prepared, prepare};
+pub(crate) use prepared::{prepare, prepare_waiting, Prepared};

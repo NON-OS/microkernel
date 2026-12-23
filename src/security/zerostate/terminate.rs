@@ -41,7 +41,8 @@ static ENDING: AtomicBool = AtomicBool::new(false);
 ///    wipe, and whatever it writes survives into the next boot. Quiescing
 ///    first is what makes the wipe a snapshot rather than a race.
 /// 3. Wipe. Process memory, the kernel heap, the key vault.
-/// 4. Hand the machine to the firmware, which never returns.
+/// 4. Hand the machine to the firmware, which never returns, from the way off
+///    read before step 2.
 ///
 /// A CPU stops at any instruction, so it may hold any lock for good. Past the
 /// stop interrupts are masked, nothing is logged or allocated, and each lock

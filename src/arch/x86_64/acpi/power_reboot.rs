@@ -18,6 +18,7 @@
 //! sequence, then a triple fault through a null IDT; never returns.
 
 use super::error::AcpiResult;
+use super::hw::fadt_decode::FadtInfo;
 use super::hw::port_bus::PortBus;
 use super::hw::reset::reset_sequence;
 use super::parser;
@@ -26,7 +27,12 @@ use super::parser;
 /// port 0xCF9, then a triple fault, in Linux `reboot=acpi` order with its
 /// delays (see `hw::reset`). Never returns.
 pub fn reboot() -> AcpiResult<()> {
-    let fadt = parser::with_data(|d| d.fadt).flatten();
+    reboot_from(parser::with_data(|d| d.fadt).flatten())
+}
+
+/// `reboot` from a FADT read earlier: no lock is taken, for a caller whose
+/// other CPUs are stopped and may hold the tables' lock.
+pub fn reboot_from(fadt: Option<FadtInfo>) -> ! {
     crate::arch::x86_64::interrupt::cli();
     reset_sequence(&mut PortBus, fadt.as_ref());
     // SAFETY: loading a zero-limit IDT and raising #BP makes the CPU fail to

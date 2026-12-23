@@ -14,16 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Soft-off read ahead, for the panic path.
-//!
-//! `enter` reads the ACPI tables when it is called. The panic path wipes the
-//! heap before it powers off and may take no lock once the wipe has begun, so
-//! it reads what the soft-off needs first, here, and enters from that.
+//! The way off read ahead: soft-off's FADT and SLP_TYP pair, and the FADT a
+//! reset reads. Both ways out read it before the other CPUs stop and the wipe
+//! begins, and leave from it with no lock taken. The panic path only tries
+//! the lock (`prepare`); an ordinary power-off or restart, whose other CPUs
+//! are still running, waits for it (`prepare_waiting`).
 
 /// What soft-off needs, or nothing when the firmware left no way to it.
 pub(crate) struct Prepared {
     #[cfg(target_arch = "x86_64")]
-    off: Option<crate::arch::x86_64::acpi::power::PreparedOff>,
+    pub(super) off: Option<crate::arch::x86_64::acpi::power::PreparedOff>,
+    #[cfg(target_arch = "x86_64")]
+    pub(super) fadt: Option<crate::arch::x86_64::acpi::hw::fadt_decode::FadtInfo>,
 }
 
 /// Read what soft-off needs without waiting: the ACPI tables' lock is tried,
@@ -35,27 +37,20 @@ pub(crate) fn prepare() -> Prepared {
     Prepared {
         #[cfg(target_arch = "x86_64")]
         off: prepare_shutdown(try_with_data).ok(),
+        #[cfg(target_arch = "x86_64")]
+        fadt: try_with_data(|d| d.fadt).flatten(),
     }
 }
 
-/// Power off from `p`: no lock, no allocation, no log. Divergent like `enter`;
-/// where the firmware gave no way off, the CPU is parked.
-pub(crate) fn enter_prepared(p: Prepared) -> ! {
+/// `prepare`, waiting for the tables' lock: for a power-off or restart whose
+/// other CPUs still run, before they are stopped.
+pub(crate) fn prepare_waiting() -> Prepared {
     #[cfg(target_arch = "x86_64")]
-    {
-        if let Some(off) = p.off {
-            let _ = crate::arch::x86_64::acpi::power::shutdown_prepared(&off);
-        }
-        crate::arch::halt_loop()
-    }
-    #[cfg(target_arch = "aarch64")]
-    {
-        let _ = p;
-        crate::arch::aarch64::psci::system_off()
-    }
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
-    {
-        let _ = p;
-        crate::arch::halt_loop()
+    use crate::arch::x86_64::acpi::{parser::with_data, power::prepare_shutdown};
+    Prepared {
+        #[cfg(target_arch = "x86_64")]
+        off: prepare_shutdown(with_data).ok(),
+        #[cfg(target_arch = "x86_64")]
+        fadt: with_data(|d| d.fadt).flatten(),
     }
 }
