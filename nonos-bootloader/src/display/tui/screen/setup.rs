@@ -112,6 +112,12 @@ fn high(s: &Sheet, r: &Row<'_>, selected: bool, w: i32) -> i32 {
     s.px(if selected { 74 } else { 71 }) + gap + lines * s.px(28)
 }
 
+/// Whether row `i` stands on the bar: the one under the cursor, unless its
+/// section has nothing to choose and is only read.
+fn marked(src: &impl Source, at: &Cursor, i: usize) -> bool {
+    i == at.row && at.can_change(src)
+}
+
 /// The rows from `first` on, as many as end above `end`.
 fn shown(
     s: &Sheet,
@@ -123,7 +129,7 @@ fn shown(
     let mut y = y;
     (first..src.rows(at.section))
         .take_while(|&i| {
-            y += high(s, &src.row(at.section, i), i == at.row, w);
+            y += high(s, &src.row(at.section, i), marked(src, at, i), w);
             y <= end
         })
         .count()
@@ -145,11 +151,11 @@ fn options(
     let mut y = top;
     for i in (first..rows).take(count) {
         let r = src.row(at.section, i);
-        let on = i == at.row;
+        let on = marked(src, at, i);
         let h = high(s, &r, on, w);
         if on {
             c.rect((x - s.px(BLEED), y, w + 2 * s.px(BLEED), h), s.paint(CYAN, 1000));
-        } else if i != first && i != at.row + 1 {
+        } else if i == 0 || !marked(src, at, i - 1) {
             c.rect((x, y, w, 1), s.paint(PAPER, 140));
         }
         row(c, s, &r, on, (x, y, w));

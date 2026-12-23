@@ -117,6 +117,11 @@ impl Cursor {
         }
     }
 
+    /// Whether the section the cursor is in has a value that can change here.
+    pub fn can_change(&self, src: &impl Source) -> bool {
+        (0..src.rows(self.section)).any(|r| src.row(self.section, r).lock.is_none())
+    }
+
     /// How many rows of every section differ from the kept values.
     pub fn changes(src: &impl Source) -> usize {
         (0..src.sections())
