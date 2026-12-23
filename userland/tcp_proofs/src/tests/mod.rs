@@ -49,6 +49,7 @@ mod refusal;
 mod rst;
 mod rst_window;
 mod rtt;
+mod rx_intake;
 mod seq_window;
 mod server_scans;
 mod syn_profile;
