@@ -240,6 +240,26 @@ fn a_verified_boot_gives_its_total() {
     assert_eq!(out.0.last().unwrap(), "verified \u{b7} 5 of 5 passed \u{b7} 96 ms");
 }
 
+/// A machine without a TPM leaves the rollback floor out, and the total never
+/// calls that kernel verified.
+#[test]
+fn a_check_left_out_is_not_called_verified() {
+    let mut c = checks(5, State::Passed);
+    c[2].state = State::Unchecked;
+    c[2].value = b"14, no TPM floor";
+    let v = Verify {
+        release: RELEASE,
+        checks: &c,
+        outcome: Outcome::Verified,
+        elapsed_ms: Some(96),
+        display: None,
+    };
+    let out = run(|l| text::verify(l, &v));
+    assert_eq!(out.0.last().unwrap(), "checked \u{b7} 4 of 5 passed \u{b7} 96 ms");
+    assert!(out.0.iter().any(|l| l.contains("not checked") && l.contains("no TPM floor")));
+    assert!(!out.0.iter().any(|l| l.contains("verified")));
+}
+
 #[test]
 fn a_refusal_says_what_happened_and_what_to_do() {
     let c = checks(3, State::Refused);

@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The verdict of a verified boot: the whole mark lit and every line filled,
-//! left on the display until setup or the kernel takes it.
+//! The verdict once the checks are done, left on the display until setup or
+//! the kernel takes it. The mark is lit whole only when every check passed.
 
 use super::clock;
 use super::mirror;
-use super::model::{Outcome, LINES};
+use super::model::Outcome;
 use super::state::LIVE;
 use super::view::draw;
 
-/// Take the verdict when every check has passed and none was taken yet.
+/// Take the verdict when no check is left and none refused.
 pub fn settle() {
     let mut live = LIVE.lock();
-    if !live.started || live.ledger.outcome != Outcome::Running || live.ledger.passed() != LINES {
+    if !live.started || live.ledger.outcome != Outcome::Running || !live.ledger.settled() {
         return;
     }
     live.ledger.elapsed_ms = clock::elapsed();

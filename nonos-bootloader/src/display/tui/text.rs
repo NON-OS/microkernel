@@ -239,7 +239,7 @@ pub fn check(out: &mut impl Sink, c: &Check<'_>) {
         l.num(ms as u64).push(b" ms");
     }
     l.pad(46);
-    if c.state == State::Passed {
+    if matches!(c.state, State::Passed | State::Unchecked) {
         l.push(c.value);
     }
     l.emit(out);
@@ -257,6 +257,10 @@ pub fn summary(out: &mut impl Sink, v: &Verify<'_>) {
     let mut l = Line::new();
     match v.outcome {
         Outcome::Running => l.push(b"checking \xB7 ").num(v.passed() as u64).push(b" of "),
+        /* A check left out is a check not passed, and no word hides it. */
+        Outcome::Verified if v.passed() < v.checks.len() => {
+            l.push(b"checked \xB7 ").num(v.passed() as u64).push(b" of ")
+        }
         Outcome::Verified => l.push(b"verified \xB7 ").num(v.passed() as u64).push(b" of "),
         Outcome::Refused(_) => l.push(b"refused \xB7 ").num(v.passed() as u64).push(b" of "),
     };

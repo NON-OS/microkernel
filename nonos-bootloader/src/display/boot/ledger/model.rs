@@ -47,7 +47,8 @@ pub const LINES: usize = 5;
 pub enum Outcome {
     /// Checks are still running.
     Running,
-    /// Every check passed.
+    /// Every check was made and passed, or this machine or this entry left
+    /// it out; the lines say which.
     Verified,
     /// The check at this line refused the boot.
     Refused(usize),
@@ -62,8 +63,8 @@ pub struct Ledger {
 }
 
 impl Ledger {
-    /// The checks that have passed.
-    pub fn passed(&self) -> usize {
-        self.lines.iter().filter(|l| l.status == Status::Passed).count()
+    /// Whether no check is still to come and none refused.
+    pub fn settled(&self) -> bool {
+        self.lines.iter().all(|l| matches!(l.status, Status::Passed | Status::Unchecked))
     }
 }

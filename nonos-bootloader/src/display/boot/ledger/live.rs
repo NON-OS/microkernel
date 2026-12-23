@@ -72,14 +72,23 @@ pub fn event(i: usize, status: StageStatus) {
     if !live.started || i >= LINES || live.ledger.outcome != Outcome::Running {
         return;
     }
-    if live.ledger.lines[i].status == Status::Unchecked
-        && matches!(status, StageStatus::Running | StageStatus::Success)
-    {
-        return;
+    let settled = matches!(live.ledger.lines[i].status, Status::Unchecked | Status::Passed);
+    if settled && matches!(status, StageStatus::Running | StageStatus::Success) {
+        /* The kernel is loaded and checked again for another entry: nothing
+         * the first pass found stands for the second. */
+        if i != MEASURE || status == StageStatus::Success {
+            return;
+        }
+        live.ledger.lines.iter_mut().for_each(|l| {
+            *l = super::model::Line { value: Text::new(), ms: None, status: Status::Pending, ..*l }
+        });
     }
     match status {
         StageStatus::Pending => return,
-        StageStatus::Unchecked => live.ledger.lines[i].status = Status::Unchecked,
+        StageStatus::Unchecked => {
+            live.ledger.lines[i].status = Status::Unchecked;
+            mirror::settled(&live.ledger, i, clock::elapsed());
+        }
         StageStatus::Running => {
             live.ledger.lines[i].status = Status::Running;
             view::draw(&live.ledger);
