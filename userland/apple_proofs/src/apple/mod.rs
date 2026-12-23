@@ -98,6 +98,8 @@ pub mod smc_power;
 pub mod smc_power_types;
 #[path = "../../../../src/arch/aarch64/apple/smc_probe.rs"]
 pub mod smc_probe;
+#[path = "../../../../src/arch/aarch64/apple/smc_report.rs"]
+pub mod smc_report;
 #[path = "../../../../src/arch/aarch64/apple/smc_rounds.rs"]
 pub mod smc_rounds;
 #[path = "../../../../src/arch/aarch64/apple/smc_sram.rs"]

@@ -17,8 +17,9 @@
 //! The ACPI capsule's records where there is no ACPI: aarch64 and riscv64
 //! boards describe themselves in a device tree, so no capsule ever reports.
 //! The boot census and init read the same three records as on x86_64, each
-//! the same file, and each stays as it starts: no power word, the lid not
-//! known, the first pass not done.
+//! the same file. The SMC of an Apple machine writes the power word
+//! (arch/aarch64/apple/smc_service.rs); all else stays as it starts: the lid
+//! not known, the first pass not done.
 
 #[path = "acpi/first_pass.rs"]
 pub mod first_pass;

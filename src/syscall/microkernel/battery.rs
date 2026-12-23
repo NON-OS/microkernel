@@ -25,7 +25,9 @@
 //! A charge comes from evaluating the battery's `_BST` and `_BIX`/`_BIF`
 //! methods, which read the embedded controller through an EmbeddedControl
 //! OperationRegion. The kernel runs no AML; capsule_acpi does, and reports
-//! what it read through MkAcpiPower. While that report is fresh it is the
+//! what it read through MkAcpiPower. On an Apple machine the kernel reads the
+//! SMC itself (arch/aarch64/apple/smc_service.rs) and keeps the same report,
+//! with 0xFF for a charge not known. While that report is fresh it is the
 //! answer; without one the kernel falls back to its own scan of the tables,
 //! which can say a battery is absent but never what it holds. No number is
 //! ever invented: a plausible fixed one is the one answer that cannot be
@@ -42,10 +44,10 @@ use super::errnos::{ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOTSUP};
 pub const FORM_PERCENT: u64 = 0;
 pub const FORM_STATE: u64 = 1;
 
-crate::arch::acpi_only! {
+crate::arch::battery_only! {
     mod report;
 }
-crate::arch::acpi_only! {
+crate::arch::battery_only! {
     else
     #[path = "battery/report_absent.rs"]
     mod report;

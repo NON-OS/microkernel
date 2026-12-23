@@ -14,8 +14,8 @@
 """Hold the platform gates (src/arch/acpi_capsule/gate.rs) to what they say.
 
 `acpi_only!` is the one place the kernel says which architectures are ACPI
-platforms, `msi_only!` which bind PCI message interrupts; modules that exist
-only there are declared inside them. So:
+platforms, `msi_only!` which bind PCI message interrupts, `battery_only!` which
+can report a battery; modules that exist only there are declared inside them. So:
 
   1. Each is defined once, in gate.rs, with two arms: the plain one gates each
      item on exactly its arches (GATES), the `else` one on exactly their
@@ -33,7 +33,8 @@ import re
 import sys
 from pathlib import Path
 
-GATES = {"acpi_only": ("x86_64",), "msi_only": ("x86_64", "aarch64")}
+GATES = {"acpi_only": ("x86_64",), "msi_only": ("x86_64", "aarch64"),
+         "battery_only": ("x86_64", "aarch64")}
 GATE = "src/arch/acpi_capsule/gate.rs"
 ITEM = re.compile(r"\s*(?:#\[path\s*=\s*\"[^\"]+\"\]\s*)*(?:pub(?:\([^)]*\))?\s+)?(?:mod\s+\w+|use\s+[^;{}]*(?:\{[^{}]*\})?[^;{}]*);")
 
@@ -122,6 +123,7 @@ def self_test(files):
         (with_gate(gate.replace(msi, 'cfg(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64"))] $item')), False),
         (with_gate(gate.replace(msi, 'cfg(target_arch = "x86_64")] $item')), False),
         (with_gate(gate.replace("macro_rules! msi_only", "macro_rules! msi_gate")), False),
+        (with_gate(gate.replace("macro_rules! battery_only", "macro_rules! battery_gate")), False),
         (with_gate(gate.replace("(else $($item:item)*)", "(other $($item:item)*)", 1)), False),
         (files + [("src/x.rs", "crate::arch::acpi_only! { fn f() {} }")], False),
         (files + [("src/x.rs", "crate::arch::msi_only! { mod a; const C: u8 = 1; }")], False),
@@ -143,8 +145,8 @@ def main():
         print(f"platform-gates: {line}")
     if not failed:
         n = {g: sum(len(list(bodies(strip(t), g))) for p, t in files if p != GATE) for g in GATES}
-        print(f"platform-gates: acpi_only! names x86_64, msi_only! x86_64 and aarch64; "
-              f"{n['acpi_only']} and {n['msi_only']} invocations hold only mod and use")
+        said = ", ".join(f"{g}! names {' and '.join(a)} ({n[g]} invocations)" for g, a in GATES.items())
+        print(f"platform-gates: {said}; they hold only mod and use")
     return 1 if failed else 0
 
 

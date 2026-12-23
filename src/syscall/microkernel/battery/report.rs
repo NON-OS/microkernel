@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ACPI capsule's battery report, while it is fresh: the answer, or None
+//! The battery report, while it is fresh: the answer, or None
 //! for the caller to fall back to the tables' scan.
 
 use crate::hardware::broker::acpi::power_report::{battery, state as word, Battery};

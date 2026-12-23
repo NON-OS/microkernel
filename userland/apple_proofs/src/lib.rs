@@ -100,6 +100,8 @@ mod smc_power_tests;
 #[cfg(test)]
 mod smc_probe_tests;
 #[cfg(test)]
+mod smc_report_tests;
+#[cfg(test)]
 mod smc_rounds_tests;
 #[cfg(test)]
 mod smc_tests;

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The battery and AC state the ACPI capsule last read from firmware, for
+//! The battery and AC state last read by the ACPI capsule or from the SMC, for
 //! MkBatteryStatus. One word, written whole, so a reader never sees half a
-//! report; with the time it was written, so a capsule that stopped
+//! report; with the time it was written, so a reader that stopped
 //! reporting stops being believed.
 
 use core::sync::atomic::{AtomicU64, Ordering};

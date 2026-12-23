@@ -72,6 +72,7 @@ pub mod smc_poll;
 pub mod smc_power;
 pub mod smc_power_types;
 pub mod smc_probe;
+pub mod smc_report;
 pub mod smc_rounds;
 pub mod smc_service;
 pub mod smc_sram;

@@ -27,7 +27,7 @@ use spin::Mutex;
 use super::asc_window::AscWindow;
 use super::rtkit_session::SessionError;
 use super::smc_link::{Link, LinkError, Told};
-use super::smc_window;
+use super::{smc_report as report, smc_window};
 use crate::sys::boot_log;
 
 /// Turns one step takes: the two parts of smc_rounds.rs ending at once,
@@ -67,7 +67,8 @@ fn turns(link: &mut Link<AscWindow>, now: u64) -> Result<(), LinkError> {
         match link.step(now)? {
             Told::Nothing => break,
             Told::Up => boot_log::ok("SMC", "up; its keys are read, none is written"),
-            Told::LidButton | Told::Battery => {}
+            Told::Battery => report::battery(|k| link.got(k), crate::sys::clock::since_boot_ms()),
+            Told::LidButton => {}
         }
     }
     Ok(())
