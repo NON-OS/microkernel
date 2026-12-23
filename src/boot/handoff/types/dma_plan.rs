@@ -18,12 +18,9 @@
 //! (kernel_proofs::dma_handoff).
 
 use super::dma::{DmaHandoff, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED};
+pub use super::dma_root::{bridge_of_chipset, CLASS_BRIDGE};
 use super::dma_verdict::DmaAccepted;
 
-/// PCI base class 06h, bridges. A host bridge (subclass 00h) or an ISA
-/// bridge (01h) on bus 0 of segment 0 is part of the chipset, often with Bus
-/// Master fixed on: it is always left, whatever the record says of it.
-pub const CLASS_BRIDGE: u8 = 0x06;
 /// PCI base class 03h, displays: the only class a SCANOUT entry may name
 /// besides the framebuffer owner the kernel found.
 pub const CLASS_DISPLAY: u8 = 0x03;
@@ -41,6 +38,8 @@ pub struct Endpoint {
     /// An Intel VMD: the bridge its children reach memory through, whose
     /// Bus Master the kernel turned on to use them.
     pub vmd: bool,
+    /// On a root bus of segment 0 (dma_root.rs).
+    pub root: bool,
 }
 
 impl Endpoint {
@@ -50,14 +49,8 @@ impl Endpoint {
 
     /// A host or ISA bridge of the chipset.
     pub fn chipset_bridge(&self) -> bool {
-        bridge_of_chipset(self.segment, self.bus, self.class, self.subclass)
+        bridge_of_chipset(self.segment, self.bus, self.class, self.subclass, self.root)
     }
-}
-
-/// Whether a function of `class` and `subclass` at `segment` and `bus` is a
-/// host or ISA bridge of the chipset.
-pub const fn bridge_of_chipset(segment: u16, bus: u8, class: u8, subclass: u8) -> bool {
-    class == CLASS_BRIDGE && subclass <= 1 && segment == 0 && bus == 0
 }
 
 /// Whether `key` is a function of the same device as `owner`: the other

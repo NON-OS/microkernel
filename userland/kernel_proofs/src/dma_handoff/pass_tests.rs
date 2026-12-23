@@ -26,8 +26,16 @@ pub(crate) fn pass(m: &mut Machine) -> DmaPassed {
     let DmaVerdict::Accepted(acc) = check(true, &m.rec, m.fb, false, |_| false) else {
         panic!("refused")
     };
-    let blank =
-        Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
+    let blank = Endpoint {
+        segment: 0,
+        bus: 0,
+        devfn: 0,
+        class: 0,
+        subclass: 0,
+        header: 0,
+        vmd: false,
+        root: false,
+    };
     let mut room = [blank; 64];
     let rec = m.rec;
     let fb = m.fb;

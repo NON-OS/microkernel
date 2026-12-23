@@ -24,6 +24,7 @@ pub mod dma;
 pub mod dma_owner;
 pub mod dma_pass;
 pub mod dma_plan;
+pub mod dma_root;
 pub mod dma_rule;
 pub mod dma_scanout;
 pub mod dma_steps;

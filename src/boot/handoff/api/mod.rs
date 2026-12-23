@@ -29,7 +29,7 @@ mod security;
 mod setup;
 mod setup_rule;
 
-pub use chipset::chipset_bridge;
+pub use chipset::{chipset_bridge, root_bus};
 pub use cleanup::wipe_boot_seed;
 pub use error::{FbGeometryReason, HandoffError};
 pub use init::{init_handoff, plausible};

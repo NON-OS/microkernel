@@ -12,7 +12,10 @@ function the record does not leave mastering and reads it back. A function
 that will not read back stopped, or that the record lists UNSTOPPED, is
 kept out of every domain, and so is the VMD of such a drive with its other
 drives. A host or ISA bridge on bus 0 is always left as found, whatever the
-record says of it.
+record says of it, and so is a host bridge on another root bus of segment
+0: a bus no PCI-to-PCI bridge's range covers, read from every bridge once
+(`src/boot/handoff/types/dma_root.rs`). One on a bus a bridge forwards to,
+or on another segment, is an endpoint like any other.
 
 Each step is said on serial:
 

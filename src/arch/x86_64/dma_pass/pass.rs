@@ -51,8 +51,16 @@ pub fn run_boot_pass() {
     // where the direct map holds it whole.
     let map = unsafe { h.mmap.entries() };
     let devices = crate::drivers::pci::scan_and_collect();
-    let blank =
-        Endpoint { segment: 0, bus: 0, devfn: 0, class: 0, subclass: 0, header: 0, vmd: false };
+    let blank = Endpoint {
+        segment: 0,
+        bus: 0,
+        devfn: 0,
+        class: 0,
+        subclass: 0,
+        header: 0,
+        vmd: false,
+        root: false,
+    };
     let mut room = vec![blank; devices.len()];
     let mut hw = KernelHw { devices, map };
     if !acc.entries_trusted {
