@@ -3,7 +3,9 @@
 //! assembles only for riscv64, where the tests run under qemu-riscv64.
 
 pub mod arch;
+pub mod handlers;
 pub mod hardware;
+pub mod plic;
 
 #[cfg(target_arch = "riscv64")]
 #[path = "../../../src/arch/riscv64/context/kernel.rs"]

@@ -21,10 +21,10 @@ use crate::arch::riscv64::context::save_user_frame;
 use crate::arch::riscv64::cpu::csr::{clear_csr, SIP, SIP_SSIP};
 use crate::arch::riscv64::interrupts::cause::InterruptCode;
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
-use crate::arch::riscv64::plic::{claim_interrupt, complete_interrupt, dispatch_irq};
 use crate::arch::riscv64::timer;
 use crate::process::scheduler::preemption::set_reschedule;
 
+use super::external::handle_external;
 use super::fatal::fatal;
 
 pub(super) fn dispatch(code: InterruptCode, frame: &mut TrapFrame) {
@@ -44,24 +44,6 @@ pub(super) fn dispatch(code: InterruptCode, frame: &mut TrapFrame) {
         }
         InterruptCode::Unknown(_) => fatal(),
     }
-}
-
-fn handle_external() {
-    let irq = match claim_interrupt() {
-        Ok(Some(i)) => i,
-        Ok(None) => return,
-        _ => return,
-    };
-    if dispatch_irq(irq) {
-        if complete_interrupt(irq).is_err() {
-            fatal();
-        }
-        return;
-    }
-    if complete_interrupt(irq).is_err() {
-        fatal();
-    }
-    fatal()
 }
 
 fn handle_software() {
