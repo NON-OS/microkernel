@@ -21,7 +21,7 @@
 
 use alloc::vec::Vec;
 
-use super::canvas::blend;
+use super::canvas::{blend, mix};
 use super::nxa::Art;
 
 /// The size every piece of art is drawn at.
@@ -111,42 +111,46 @@ pub fn paint(
         (i as i32, ((s - i as f32) * 256.0 + 0.5) as i32)
     };
     let line: Vec<(i32, i32)> = (0..w).map(|x| place(x, cover.x, art.w)).collect();
+    /* The shade from the left is the same on every row. */
+    let mut sides = Vec::new();
+    for s in shades {
+        if let Shade::Left(stops) = s {
+            sides.extend((0..w).map(|x| along(stops, unit, x)));
+        }
+    }
     for (row, px) in out.chunks_mut(w as usize).enumerate() {
         let y = y0 + row as i32;
         let (sy, fy) = place(y, cover.y, art.h);
-        let (a, b) = (&art.px[sy as usize * art.w..], &art.px[(sy as usize + 1) * art.w..]);
+        let (a, b) = art.px[sy as usize * art.w..][..2 * art.w].split_at(art.w);
         for (p, &(sx, fx)) in px.iter_mut().zip(&line) {
             let sx = sx as usize;
             *p = if fx == 0 && fy == 0 {
                 a[sx]
             } else {
-                let q = [a[sx], a[sx + 1], b[sx], b[sx + 1]];
-                quad(q, fx as u32, fy as u32)
+                let (fx, fy) = (fx as u32, fy as u32);
+                mix(mix(a[sx], a[sx + 1], fx), mix(b[sx], b[sx + 1], fx), fy)
             };
         }
         for s in shades {
-            shade(px, y, h, s, unit);
+            shade(px, y, h, s, unit, &sides);
         }
     }
 }
 
-/// Four neighbours mixed by the 1/256 the sample lies right and down.
-fn quad(q: [u32; 4], fx: u32, fy: u32) -> u32 {
-    let ch = |shift: u32| {
-        let v = q.map(|p| p >> shift & 0xFF);
-        let top = v[0] * (256 - fx) + v[1] * fx;
-        let low = v[2] * (256 - fx) + v[3] * fx;
-        ((top * (256 - fy) + low * fy + (1 << 15)) >> 16) << shift
-    };
-    0xFF00_0000 | ch(16) | ch(8) | ch(0)
-}
-
-/// Lay one shade over row `y` of a display `h` high.
-fn shade(px: &mut [u32], y: i32, h: i32, s: &Shade, unit: impl Fn(i32) -> i32 + Copy) {
+/// Lay one shade over row `y` of a display `h` high; `side` is the one from
+/// the left, worked out for a row.
+fn shade(
+    px: &mut [u32],
+    y: i32,
+    h: i32,
+    s: &Shade,
+    unit: impl Fn(i32) -> i32 + Copy,
+    side: &[u32],
+) {
     match *s {
-        Shade::Left(stops) => {
-            for (x, p) in px.iter_mut().enumerate() {
-                *p = blend(*p, SHADE, along(stops, unit, x as i32));
+        Shade::Left(_) => {
+            for (p, &a) in px.iter_mut().zip(side) {
+                *p = blend(*p, SHADE, a);
             }
         }
         Shade::Foot(high, opacity) => {

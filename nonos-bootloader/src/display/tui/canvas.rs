@@ -27,13 +27,22 @@ pub struct Paint {
     pub a: u32,
 }
 
+/// Red and blue, two channels to a word with room for a product each.
+const RB: u32 = 0x00FF_00FF;
+
 /// `over` on `under` at `a` of 255, channel by channel, rounded.
 pub fn blend(under: u32, over: u32, a: u32) -> u32 {
-    let ch = |shift: u32| {
-        let (u, o) = (under >> shift & 0xFF, over >> shift & 0xFF);
-        ((u * (255 - a) + o * a + 127) / 255) << shift
+    let two = |u: u32, o: u32| {
+        let v = (u & RB) * (255 - a) + (o & RB) * a + 0x0080_0080;
+        (v + (v >> 8 & RB)) >> 8 & RB
     };
-    0xFF00_0000 | ch(16) | ch(8) | ch(0)
+    0xFF00_0000 | two(under, over) | (two(under >> 8, over >> 8) & 0xFF) << 8
+}
+
+/// `f` of 256 of the way from `a` to `b`, channel by channel, rounded.
+pub fn mix(a: u32, b: u32, f: u32) -> u32 {
+    let two = |a: u32, b: u32| ((a & RB) * (256 - f) + (b & RB) * f + 0x0080_0080) >> 8 & RB;
+    0xFF00_0000 | two(a, b) | (two(a >> 8, b >> 8) & 0xFF) << 8
 }
 
 /// Rows `y0..y0 + h` of a display `w` wide.
@@ -42,6 +51,9 @@ pub struct Canvas<'a> {
     pub y0: i32,
     pub h: i32,
     px: &'a mut [u32],
+    /// What lies beneath, laid down before the first pixel is drawn; a band
+    /// nothing is drawn on is left as it was.
+    ground: Ground<'a>,
     /// The coverage of the shape being filled, kept between shapes.
     pub(super) cover: Vec<f32>,
     /// Every text drawn, for the host tests of layout and contrast.
@@ -60,7 +72,36 @@ pub struct Said {
     pub text: Vec<u8>,
 }
 
+#[derive(Clone, Copy)]
+enum Ground<'a> {
+    Laid,
+    Art(&'a [u32]),
+    Plain(u32),
+}
+
 impl<'a> Canvas<'a> {
+    /// A band over `art`, its own rows, or over the colour `plain` when there
+    /// is none.
+    pub fn over(
+        w: usize,
+        y0: usize,
+        px: &'a mut [u32],
+        art: Option<&'a [u32]>,
+        plain: u32,
+    ) -> Canvas<'a> {
+        let ground = match art.filter(|g| g.len() == px.len()) {
+            Some(g) => Ground::Art(g),
+            None => Ground::Plain(plain),
+        };
+        Canvas { ground, ..Canvas::new(w, y0, px) }
+    }
+
+    /// Whether anything was drawn on the band.
+    pub fn touched(&self) -> bool {
+        matches!(self.ground, Ground::Laid)
+    }
+
+    /// A band that already holds what lies beneath.
     pub fn new(w: usize, y0: usize, px: &'a mut [u32]) -> Canvas<'a> {
         let h = px.len() / w.max(1);
         Canvas {
@@ -68,6 +109,7 @@ impl<'a> Canvas<'a> {
             y0: y0 as i32,
             h: h as i32,
             px,
+            ground: Ground::Laid,
             cover: Vec::new(),
             #[cfg(test)]
             texts: Vec::new(),
@@ -79,6 +121,11 @@ impl<'a> Canvas<'a> {
         let (x0, x1) = (x0.clamp(0, self.w), x1.clamp(0, self.w));
         if y < self.y0 || y >= self.y0 + self.h || x0 >= x1 {
             return &mut [];
+        }
+        match core::mem::replace(&mut self.ground, Ground::Laid) {
+            Ground::Laid => {}
+            Ground::Art(g) => self.px.copy_from_slice(g),
+            Ground::Plain(c) => self.px.fill(c),
         }
         let at = ((y - self.y0) * self.w) as usize;
         &mut self.px[at + x0 as usize..at + x1 as usize]
