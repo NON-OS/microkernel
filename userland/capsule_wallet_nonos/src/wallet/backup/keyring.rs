@@ -23,7 +23,7 @@ use nonos_backup::wire::{
     check_request, read_answer, seal_request, Check, Seal, OP_CHECK, OP_POLL, OP_SEAL,
 };
 
-use super::flow::{answered, Step};
+use super::flow::{answered, Step, SILENT};
 use crate::wallet::ipc::{keyring_call, HDR_LEN};
 use crate::wallet::state::State;
 use crate::wallet::vault::backup_disk::Vfs;
@@ -82,6 +82,13 @@ pub fn tick(state: &mut State) -> bool {
     if !state.backup.busy() {
         return false;
     }
+    /* A keyring that stopped answering, or answers EAGAIN for ever, ends
+     * the save instead of the seconds counting on without end. */
+    if state.backup.overdue(nonos_libc::mk_uptime_ms()) {
+        state.backup.step = Step::Stopped(SILENT);
+        state.backup.wipe();
+        return true;
+    }
     let (port, pid) = (state.vault.keyring_port, state.vault.owner_pid);
     let done =
         match keyring_call(port, OP_POLL, &pid.to_le_bytes(), nonos_backup::wire::MAX_FILE + 1) {
@@ -90,6 +97,7 @@ pub fn tick(state: &mut State) -> bool {
             Err(_) => Done::Failed,
         };
     let Some(back) = answered(&mut state.backup, done, &mut Vfs) else { return true };
+    state.backup.since_ms = nonos_libc::mk_uptime_ms();
     let wallet = state.vault.wallet_id;
     let c = Check { pid, wallet, password: state.backup.password.as_bytes(), file: &back };
     let mut req = check_request(&c);

@@ -62,7 +62,18 @@ impl Flow {
     pub fn busy(&self) -> bool {
         matches!(self.step, Step::Making | Step::Checking)
     }
+
+    /// Whether the keyring has had longer than LIMIT_MS for this step.
+    pub fn overdue(&self, now_ms: i64) -> bool {
+        self.busy() && now_ms.saturating_sub(self.since_ms) > LIMIT_MS as i64
+    }
 }
+
+/// How long a step may wait on the keyring: Argon2id at 64 MiB takes
+/// seconds, so two minutes is a keyring that stopped, not a slow one.
+pub const LIMIT_MS: u64 = 120_000;
+pub const SILENT: &str =
+    "The keyring stopped answering, so the backup was not made. Nothing was saved.";
 
 const OTHER: &str = "The file opened, but holds other words than this wallet's. Nothing was saved.";
 const NOT_MADE: &str = "The keyring could not make the file. Nothing was saved.";

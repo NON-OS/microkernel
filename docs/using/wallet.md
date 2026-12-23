@@ -110,7 +110,7 @@ The code behind each section, at the commit in the footer.
   - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:20`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L20 "ROWS").
 - An encrypted backup of the words
   - The file, its cost and its bounds: [`userland/nonos_backup/README.md`](../../userland/nonos_backup/README.md).
-  - Saved only once read back and opened: `answered` in [`userland/capsule_wallet_nonos/src/wallet/backup/flow.rs:73`](../../userland/capsule_wallet_nonos/src/wallet/backup/flow.rs#L73 "answered").
+  - Saved only once read back and opened: `answered` in [`userland/capsule_wallet_nonos/src/wallet/backup/flow.rs:84`](../../userland/capsule_wallet_nonos/src/wallet/backup/flow.rs#L84 "answered").
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
   - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:41-43`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L41-L43 "PRIVATE"), and the fresh account offered once the account has sent: `fresh_offered` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:50`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L50 "fresh_offered").
