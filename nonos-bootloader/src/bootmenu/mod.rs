@@ -24,6 +24,7 @@ mod intro;
 mod keys;
 mod layout;
 mod list;
+mod mirror;
 mod nav;
 mod platform;
 mod ready;
