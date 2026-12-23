@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the input report header and body and the device
-# descriptor of HID over SPI. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the input report header and body, the device descriptor
+# of HID over SPI, and the replies of driver.spi0. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "spi_hid_proofs-fuzz"
@@ -40,6 +40,13 @@ bench = false
 [[bin]]
 name = "mouse_report"
 path = "fuzz_targets/mouse_report.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "spi_wire"
+path = "fuzz_targets/spi_wire.rs"
 test = false
 doc = false
 bench = false

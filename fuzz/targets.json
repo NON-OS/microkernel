@@ -571,6 +571,10 @@
       "target": "mouse_report"
     },
     {
+      "crate": "userland/spi_hid_proofs",
+      "target": "spi_wire"
+    },
+    {
       "crate": "userland/usb_proofs",
       "target": "usb_hid_config"
     },
