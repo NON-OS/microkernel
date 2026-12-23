@@ -65,7 +65,7 @@ pub fn verify_aggregate(
     }
 
     let proof = deserialize_proof_ext(&blob[l.proof_at..])?;
-    let context = table_context(l.epoch, &entries);
+    let context = table_context(&root, &blob[..l.proof_at]);
     let air = MultiMembership::new_shared_root(hasher.clone(), log_rounds, root, openings);
     if !stark_verify_ext_blown_bound(
         &air,

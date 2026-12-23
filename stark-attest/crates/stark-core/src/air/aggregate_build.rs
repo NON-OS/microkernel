@@ -68,18 +68,6 @@ pub fn build_aggregate(
         return None;
     }
 
-    let context = table_context(epoch, &entries);
-    let air = MultiMembership::new_shared_root(hasher.clone(), log_rounds, set.root(), openings);
-    let trace = air.trace();
-    let proof = stark_prove_ext_blown_bound(
-        &air,
-        &trace,
-        n_queries,
-        grind_bits,
-        extra_blowup_bits,
-        &context,
-    );
-
     let mut out = Vec::new();
     out.extend_from_slice(AGGREGATE_MAGIC);
     out.extend_from_slice(&epoch.to_be_bytes());
@@ -94,6 +82,18 @@ pub fn build_aggregate(
             out.extend_from_slice(&digest_to_bytes(node));
         }
     }
+
+    let context = table_context(&set.root(), &out);
+    let air = MultiMembership::new_shared_root(hasher.clone(), log_rounds, set.root(), openings);
+    let trace = air.trace();
+    let proof = stark_prove_ext_blown_bound(
+        &air,
+        &trace,
+        n_queries,
+        grind_bits,
+        extra_blowup_bits,
+        &context,
+    );
     out.extend_from_slice(&serialize_proof_ext(&proof));
     Some(out)
 }

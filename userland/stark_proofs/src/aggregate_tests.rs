@@ -129,3 +129,28 @@ fn a_swapped_sibling_path_breaks_the_proof() {
     blob[paths_at] ^= 0x01;
     assert!(!check(&h, set.root(), &blob), "an edited sibling path still verified");
 }
+
+/// The proof is drawn over the root and every byte before it, so no part of
+/// the statement, the paths included, is chosen after a challenge is known.
+#[test]
+fn every_byte_before_the_proof_and_the_root_are_in_the_context() {
+    let (_, set, blob) = enrolled();
+    let paths_at = 19 + ENROLLED * 40;
+    let proof_at = paths_at + ENROLLED * usize::from(blob[18]) * 32;
+    let table = &blob[..proof_at];
+    let of = |root: &[Fp; RATE], t: &[u8]| crate::crypto::stark::air::table_context(root, t);
+    let made = of(&set.root(), table);
+    for at in 0..table.len() {
+        let mut t = table.to_vec();
+        t[at] ^= 1;
+        assert_ne!(of(&set.root(), &t), made, "byte {at}");
+    }
+    for lane in 0..RATE {
+        let mut root = set.root();
+        root[lane] = root[lane] + Fp::from_u64(1);
+        assert_ne!(of(&root, table), made, "root lane {lane}");
+    }
+    let verify =
+        include_str!("../../../stark-attest/crates/stark-core/src/air/aggregate_verify.rs");
+    assert!(verify.contains("table_context(&root, &blob[..l.proof_at])"), "the verifier's own");
+}

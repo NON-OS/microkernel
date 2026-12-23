@@ -34,8 +34,9 @@
 //! ```
 //!
 //! Directions are not carried: an entry's index is its position, so the verifier
-//! derives them rather than trusting them. Siblings are carried but need no
-//! trust either, since a path built from wrong ones does not fold to the root.
+//! derives them rather than trusting them. Siblings are carried and ride public
+//! columns of the proof, so they are part of the statement: every challenge is
+//! drawn over the root and every byte before the proof (`table_context`).
 
 use super::super::field::{Fp, P};
 use super::poseidon::RATE;
@@ -89,25 +90,21 @@ pub fn digest_from_bytes(b: &[u8]) -> Option<[Fp; RATE]> {
     Some(out)
 }
 
-/// The context the aggregate proof is drawn under: the epoch and the whole
-/// table. Binding every measurement and capability word into the transcript is
-/// what stops an entry being edited after the fact, since the table is the
-/// statement rather than something carried beside it.
-pub fn table_context(epoch: u64, entries: &[Entry]) -> Vec<u8> {
-    let mut ctx = Vec::with_capacity(26 + entries.len() * ENTRY);
-    ctx.extend_from_slice(b"NONOS-AGGREGATE-v1");
-    ctx.extend_from_slice(&epoch.to_be_bytes());
-    for e in entries {
-        ctx.extend_from_slice(&e.measurement);
-        ctx.extend_from_slice(&e.caps.to_be_bytes());
-    }
+/// The context the aggregate proof is drawn under: the root it is checked
+/// against, then `table`, every byte of the blob before the proof (epoch, count,
+/// depth, entries and paths). The constraints read all of it, so all of it is
+/// fixed before the first challenge.
+pub fn table_context(root: &[Fp; RATE], table: &[u8]) -> Vec<u8> {
+    let mut ctx = Vec::with_capacity(18 + 32 + table.len());
+    ctx.extend_from_slice(b"NONOS-AGGREGATE-v2");
+    ctx.extend_from_slice(&digest_to_bytes(*root));
+    ctx.extend_from_slice(table);
     ctx
 }
 
 /// Where each section starts, or `None` if the blob cannot hold what its header
 /// claims. Total over any bytes: every later read is inside a checked length.
 pub struct Layout {
-    pub epoch: u64,
     pub count: usize,
     pub depth: usize,
     pub entries_at: usize,
@@ -119,9 +116,6 @@ pub fn parse_header(blob: &[u8]) -> Option<Layout> {
     if blob.len() < HEADER || &blob[0..8] != AGGREGATE_MAGIC {
         return None;
     }
-    let mut e = [0u8; 8];
-    e.copy_from_slice(&blob[8..16]);
-    let epoch = u64::from_be_bytes(e);
     let count = u16::from_be_bytes([blob[16], blob[17]]) as usize;
     let depth = blob[18] as usize;
     if count == 0 || depth == 0 || depth > MAX_DEPTH {
@@ -138,7 +132,7 @@ pub fn parse_header(blob: &[u8]) -> Option<Layout> {
     if blob.len() < proof_at {
         return None;
     }
-    Some(Layout { epoch, count, depth, entries_at, paths_at, proof_at })
+    Some(Layout { count, depth, entries_at, paths_at, proof_at })
 }
 
 /// The entry table, or `None` if any word is malformed.
