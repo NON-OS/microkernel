@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SRAT memory affinity structure (type 1): a physical range, its
+//! proximity domain, and whether it is enabled, hot-pluggable or
+//! non-volatile.
+
 #[repr(C, packed)]
 #[derive(Debug, Clone, Copy)]
 pub struct SratMemoryAffinity {

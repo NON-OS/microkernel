@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_tables_srat_memory
 
 /-- [nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 19:0-29:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 23:0-33:1
     Visibility: public -/
 structure srat_memory.SratMemoryAffinity where
   entry_type : Std.U8
@@ -29,27 +29,27 @@ structure srat_memory.SratMemoryAffinity where
   reserved3 : Std.U64
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::ENABLED]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 32:4-32:36
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 36:4-36:36
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_memory.SratMemoryAffinity.ENABLED : Result Std.U32 := 1#u32 <<< 0#i32
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::HOT_PLUGGABLE]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 33:4-33:42
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 37:4-37:42
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_memory.SratMemoryAffinity.HOT_PLUGGABLE : Result Std.U32 :=
   1#u32 <<< 1#i32
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::NON_VOLATILE]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 34:4-34:41
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 38:4-38:41
     Visibility: public -/
 @[global_simps, irreducible]
 def srat_memory.SratMemoryAffinity.NON_VOLATILE : Result Std.U32 :=
   1#u32 <<< 2#i32
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::is_enabled]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 36:4-38:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 40:4-42:5
     Visibility: public -/
 def srat_memory.SratMemoryAffinity.is_enabled
   (self : srat_memory.SratMemoryAffinity) : Result Bool := do
@@ -58,7 +58,7 @@ def srat_memory.SratMemoryAffinity.is_enabled
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::is_hot_pluggable]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 39:4-41:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 43:4-45:5
     Visibility: public -/
 def srat_memory.SratMemoryAffinity.is_hot_pluggable
   (self : srat_memory.SratMemoryAffinity) : Result Bool := do
@@ -67,7 +67,7 @@ def srat_memory.SratMemoryAffinity.is_hot_pluggable
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::is_non_volatile]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 42:4-44:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 46:4-48:5
     Visibility: public -/
 def srat_memory.SratMemoryAffinity.is_non_volatile
   (self : srat_memory.SratMemoryAffinity) : Result Bool := do
@@ -76,14 +76,14 @@ def srat_memory.SratMemoryAffinity.is_non_volatile
   ok (i1 != 0#u32)
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::end_address]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 45:4-47:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 49:4-51:5
     Visibility: public -/
 def srat_memory.SratMemoryAffinity.end_address
   (self : srat_memory.SratMemoryAffinity) : Result Std.U64 := do
   ok (core.num.U64.saturating_add self.base_address self.length_bytes)
 
 /-- [nonos_x_tables_srat_memory::srat_memory::{nonos_x_tables_srat_memory::srat_memory::SratMemoryAffinity}::contains_address]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 50:4-53:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/srat_memory.rs', lines 54:4-57:5
     Visibility: public -/
 def srat_memory.SratMemoryAffinity.contains_address
   (self : srat_memory.SratMemoryAffinity) (addr : Std.U64) : Result Bool := do
