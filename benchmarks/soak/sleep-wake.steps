@@ -1,0 +1,24 @@
+# sleep-wake: one cycle of the sleep and wake loop, for an hour of it:
+#   python3 benchmarks/soak/run.py --image IMG --setup benchmarks/soak/setup.steps \
+#     --steps benchmarks/soak/sleep-wake.steps --hours 1
+# NONOS has no sleep state, so the loop is what a person does instead: the
+# Sleep key, which the shell answers "NØNOS does not sleep" (and says on
+# serial), then Super+L, the lock screen up, and the passphrase to wake it.
+# After each wake the Terminal must still have focus and take keys: `log
+# unlocked` says the unlock line again as `[LOG] <line>`. A cycle that stops,
+# a crash line or a stopped guest fails the run (loop.py). The Sleep key
+# reaches the shell from QEMU's keyboard only with the drivers' KEY_SLEEP.
+key:sleep
+until:[SHELL] sleep key: NONOS does not sleep; said on screen:30
+wait:3
+key:meta_l+l
+until:[SHELL] lock screen up:30
+wait:3
+type:libctest1
+key:ret
+until:[SHELL] lock screen: unlocked:90
+wait:3
+type:log unlocked
+key:ret
+until:[LOG] [SHELL] lock screen: unlocked:30
+wait:3
