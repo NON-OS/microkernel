@@ -18,7 +18,9 @@
 //! framebuffer. On machines with no serial console the strip is the only
 //! record of how far the kernel got before the on-screen log exists: each
 //! milestone paints one colored segment along the top of the panel, so a
-//! photo of a frozen screen localizes the hang.
+//! photo of a frozen screen localizes the hang. Only a build with
+//! `nonos-bringup-trace` paints the milestones; every other leaves the screen
+//! as the loader drew it, and marks a refused handoff alone.
 
 use crate::boot::handoff::BootHandoffV1;
 
@@ -27,6 +29,16 @@ const SEG_GAP: u32 = 20;
 const SEG_HEIGHT: u32 = 10;
 /// nonos-bootloader/src/paging/fb_window.rs IDENTITY_FB_LIMIT.
 const BOOT_IDENTITY_FB_LIMIT: u64 = 1 << 47;
+
+/// Whether this build shows how far it got on the screen.
+pub const MILESTONES: bool = cfg!(feature = "nonos-bringup-trace");
+
+/// Segment `n` for a milestone reached, in a bring-up build.
+pub fn milestone(handoff: &BootHandoffV1, n: u32, argb: u32) {
+    if MILESTONES {
+        paint(handoff, n, argb);
+    }
+}
 
 /// Paint breadcrumb segment `n` by raw write to the framebuffer's physical
 /// address. Only valid before the kernel installs its own page tables,

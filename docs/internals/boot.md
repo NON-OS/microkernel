@@ -28,13 +28,13 @@ flowchart LR
 
 ## Accepting the handoff
 
-`kernel_entry` first paints a breadcrumb bar from the raw handoff if the pointer is `plausible` (non-null, 8-byte aligned, canonical), writes `R` to COM1, and then calls `init_handoff` ([`src/boot/handoff/api/init.rs:48`](../../src/boot/handoff/api/init.rs#L48 "plausible")). `init_handoff` checks, in order, and returns the first `HandoffError` ([`src/boot/handoff/api/error/handoff_error.rs:25`](../../src/boot/handoff/api/error/handoff_error.rs#L25 "HandoffError")):
+`kernel_entry` first writes, in a build with `nonos-bringup-trace`, a breadcrumb bar from the raw handoff if the pointer is `plausible` (non-null, 8-byte aligned, canonical), writes `R` to COM1, and then calls `init_handoff` ([`src/boot/handoff/api/init.rs:48`](../../src/boot/handoff/api/init.rs#L48 "plausible")). `init_handoff` checks, in order, and returns the first `HandoffError` ([`src/boot/handoff/api/error/handoff_error.rs:25`](../../src/boot/handoff/api/error/handoff_error.rs#L25 "HandoffError")):
 
 1. the pointer is plausible (`NullPointer`);
 2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (3), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
 3. the framebuffer, memory map and RSDP addresses are below 2^48 (`InvalidData`);
 4. `validate_security`: the RNG seed is not all zero (`WeakEntropy`), then the memory map, framebuffer geometry and entry point ([`src/boot/handoff/api/security/orchestrator.rs:25`](../../src/boot/handoff/api/security/orchestrator.rs#L25 "validate_security"), [`src/boot/handoff/api/security/entropy.rs:25`](../../src/boot/handoff/api/security/entropy.rs#L25 "WeakEntropy"));
-5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); a loader leaves the flag clear on aarch64 and on a machine with more than one PCI segment ([`src/boot/handoff/types/dma_rule.rs:33`](../../src/boot/handoff/types/dma_rule.rs#L33 "check"));
+5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); a loader leaves the flag clear on aarch64 and on a machine with more than one PCI segment ([`src/boot/handoff/types/dma_rule.rs:35`](../../src/boot/handoff/types/dma_rule.rs#L35 "check"));
 6. no handoff was accepted before (`AlreadyInitialized`).
 
 A null pointer or any refusal ends in `vga_fallback`, which writes the legacy text buffer at `0xB8000` and halts ([`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback")).
@@ -73,7 +73,7 @@ Paths are under `src/boot/handoff/`. `is_valid` repeats the magic, version and s
 
 ## Limits
 
-- `vga_fallback` writes a buffer that no UEFI machine shows; on such a machine only the breadcrumb bar and serial say why the boot stopped.
+- `vga_fallback` writes a buffer that no UEFI machine shows; on such a machine only the red bar of a refused handoff and serial say why the boot stopped.
 - aarch64 and riscv64 enter elsewhere, with a device tree, and are preview targets ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")).
 
 ## Check it yourself

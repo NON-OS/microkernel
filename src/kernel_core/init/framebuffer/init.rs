@@ -74,8 +74,9 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
     log_mapped(kfb.width, kfb.height, kfb.stride, packing, wc, kfb.hidpi_scale());
     // The marker writes a BGRX word; on another packing it would show in
     // the wrong color (red on the XRGB2101010 panel of a Mac), so it is
-    // painted only where it reads as the green it means.
-    if packing.pack(0x00_D060) == 0xFF00_D060 {
+    // painted only where it reads as the green it means, and only in a build
+    // that shows its milestones.
+    if crate::boot::entry_marker::MILESTONES && packing.pack(0x00_D060) == 0xFF00_D060 {
         paint_mapped_marker(base_va, f.offset, fb.stride, fb.width);
     }
     // The boot log takes the panel from the panel console here, where it can

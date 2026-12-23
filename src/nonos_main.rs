@@ -56,14 +56,14 @@ static HANDOFF_PTR: AtomicU64 = AtomicU64::new(0);
 extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
     // First instruction path: paint the entry breadcrumb from the raw,
     // unvalidated handoff before anything that could hang or halt runs.
-    // On a machine with no serial console this orange bar is the only
-    // proof the jump from the bootloader ever landed.
+    // In a bring-up build on a machine with no serial console this orange bar
+    // is the only proof the jump from the bootloader ever landed.
     if plausible(handoff_ptr) {
         // SAFETY: non-null, aligned and canonical (plausible); the loader
         // passes the directmap address of the handoff it built, mapped and
         // left in place for the life of the kernel. paint reads its fields only.
         let raw = unsafe { &*(handoff_ptr as *const nonos_kernel::boot::handoff::BootHandoffV1) };
-        nonos_kernel::boot::entry_marker::paint(raw, 0, 0xFFFF_8000);
+        nonos_kernel::boot::entry_marker::milestone(raw, 0, 0xFFFF_8000);
     }
     // SAFETY: two bytes to the data port of COM1 at 0x3F8, a breadcrumb; port
     // I/O touches no memory, and the clobbered DX and AL are declared.
@@ -105,10 +105,10 @@ extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
             fallback::vga_fallback();
         }
     };
-    nonos_kernel::boot::entry_marker::paint(handoff, 0, 0xFF00_FFFF);
+    nonos_kernel::boot::entry_marker::milestone(handoff, 0, 0xFF00_FFFF);
     init_core_systems();
     security::log_security_status(handoff);
-    nonos_kernel::boot::entry_marker::paint(handoff, 1, 0xFFFF_D000);
+    nonos_kernel::boot::entry_marker::milestone(handoff, 1, 0xFFFF_D000);
     boot_microkernel(handoff)
 }
 
