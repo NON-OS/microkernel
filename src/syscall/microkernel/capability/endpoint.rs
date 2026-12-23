@@ -27,7 +27,7 @@ use super::kept_out::{hand_bits, hand_over, received, waited};
 use super::message::{deadline, give, info_in, take, who, writable};
 use super::refusal::{fail, make};
 use crate::capabilities::calls;
-use crate::syscall::microkernel::errnos::ERRNO_INVAL;
+use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM};
 
 fn h(x: u64) -> Result<u32, i64> {
     u32::try_from(x).map_err(|_| ERRNO_INVAL)
@@ -39,11 +39,15 @@ fn done(r: Result<i64, i64>) -> i64 {
 
 /// `object_new(kind, dst)`: an endpoint (kind 3) or notification (kind 4),
 /// its root capability with every right of the kind in the empty `dst`.
+/// ENOMEM when the kernel has no room to make it in (core::room).
 pub fn sys_obj_new(kind: u64, dst: u64) -> i64 {
     done((|| {
         let kind = u8::try_from(kind).map_err(|_| ERRNO_INVAL)?;
         let c = who()?;
-        calls::make(c, kind, h(dst)?).map(|_| 0).map_err(make)
+        calls::make(c, kind, h(dst)?).map(|_| 0).map_err(|e| match e {
+            calls::MakeFail::Refused(e) => make(e),
+            calls::MakeFail::NoMemory => ERRNO_NOMEM,
+        })
     })())
 }
 
