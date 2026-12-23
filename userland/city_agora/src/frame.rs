@@ -96,13 +96,13 @@ impl FrameError {
     /// What was wrong with the frame, in words for the Agora panel.
     pub fn says(self) -> &'static str {
         match self {
-            FrameError::Short => "a frame cut short",
-            FrameError::BadMagic => "not an Agora frame",
-            FrameError::BadVersion => "an Agora version this city does not speak",
-            FrameError::UnknownKind => "a kind of frame this city does not know",
-            FrameError::TooLong => "a frame past its limit",
-            FrameError::TrailingBytes => "bytes left after a frame's last field",
-            FrameError::NotUtf8 => "text that is not UTF-8",
+            FrameError::Short => "a message that came cut short",
+            FrameError::BadMagic => "a message not from an Agora",
+            FrameError::BadVersion => "an Agora version this City does not speak",
+            FrameError::UnknownKind => "a kind of message this City does not know",
+            FrameError::TooLong => "a message longer than the Agora allows",
+            FrameError::TrailingBytes => "a message with more after its end",
+            FrameError::NotUtf8 => "a message whose text could not be read",
         }
     }
 }

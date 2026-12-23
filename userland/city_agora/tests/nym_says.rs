@@ -56,14 +56,23 @@ fn a_mixnet_not_reached_is_not_called_refused() {
     for code in [E_NO_TCP, E_NO_GATEWAY, E_NO_TOPOLOGY, 16, 22] {
         assert!(!says(code).contains("refused"), "{code}: {}", says(code));
     }
-    assert_eq!(says(E_NO_GATEWAY), "net.nym has not reached a mixnet gateway yet");
+    assert_eq!(says(E_NO_GATEWAY), "no mixnet gateway has been reached yet");
 }
 
 #[test]
 fn only_a_no_from_net_nym_is_called_refused() {
     assert!(says(E_PERM).contains("refused"));
-    assert_eq!(says(E_BUSY), "another app holds the mixnet line");
+    assert_eq!(says(E_BUSY), "another app is using the mixnet");
     assert!(says(999).contains("does not know"));
     let all: Vec<_> = (1..=24).filter(|c| *c != E_RX_EMPTY).map(says).collect();
     assert_eq!(all.iter().filter(|w| w.contains("refused")).count(), 1);
+}
+
+/* The panel once said "net.nym has no session free": the service's name,
+ * which a person never meets. It says the mixnet instead. */
+#[test]
+fn no_word_names_the_service() {
+    for code in (1..=30).filter(|c| *c != E_RX_EMPTY) {
+        assert!(!says(code).contains("net.nym"), "{code}: {}", says(code));
+    }
 }
