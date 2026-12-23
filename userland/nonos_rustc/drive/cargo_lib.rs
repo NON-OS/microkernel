@@ -69,6 +69,11 @@ pub fn build(cfg: &Config, work: &Path, krate: &Path, target_dir: &Path) -> Resu
     cargo::util::rustc::PROBE
         .set(cargo_exec::probe)
         .map_err(|_| "the probe of cargo is already set".to_string())?;
+    // A hook of the jobserver turns the start of a build script from
+    // posix_spawn to fork, which NONOS lacks (patch 0009).
+    cargo::core::compiler::SPAWN_WITHOUT_FORK
+        .set(())
+        .map_err(|()| "the spawn flag of cargo is already set".to_string())?;
     let log = work.join(LOG);
     let log = File::create(&log).map_err(|e| format!("{}: {e}", log.display()))?;
     let vars = [

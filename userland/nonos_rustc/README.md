@@ -20,6 +20,7 @@ NONOS only the vendor check has passed so far.
 | `patches/0006-lld-against-the-llvm-of-the-source.patch` | LLD linked against the LLVM of the source, not one on the PATH of the build machine |
 | `patches/0007-compiler-crates-apart-from-cargo-for-one-host.patch` | the crates of the compiler under a metadata apart from those of cargo, so both link into rustc-test |
 | `patches/0008-sysroot-of-a-static-host-from-its-argument.patch` | the `--sysroot` given as the default sysroot too, as a static rustc has no dladdr to find one |
+| `patches/0009-build-scripts-by-posix-spawn-for-a-host-with-no-fork.patch` | a flag that keeps the jobserver from a build script, so cargo starts it by posix_spawn on a host with no fork |
 | `drive/` | rustc-test: runner, steps, ELF check, cargo, rustc and its links in the process, pack |
 | `cargo.md` | what rustc-test starts and what a command cargo hands it meets |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
