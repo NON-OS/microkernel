@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Generic Address Structure (ACPI 6.5, 5.2.3.2): where a register
+//! lives, by address space, bit width, bit offset, access size and address.
+
 use super::AddressSpace;
 
 #[repr(C, packed)]

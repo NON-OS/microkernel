@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_sdt_generic_address
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress where
   address_space : Std.U8
@@ -25,7 +25,7 @@ structure arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress where
   address : Std.U64
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::empty]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 30:4-32:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 33:4-35:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.empty
   : Result arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress := do
@@ -39,7 +39,7 @@ def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.empty
     }
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::is_valid]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 34:4-36:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 37:4-39:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_valid
   (self : arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress) :
@@ -48,7 +48,7 @@ def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_valid
   ok (self.address != 0#u64)
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::is_memory]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 42:4-44:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 45:4-47:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_memory
   (self : arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress) :
@@ -59,7 +59,7 @@ def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_memory
   ok (self.address_space = i1)
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::is_io]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 46:4-48:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 49:4-51:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_io
   (self : arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress) :
@@ -70,7 +70,7 @@ def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_io
   ok (self.address_space = i1)
 
 /-- [nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_sdt_generic_address::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::access_bytes]:
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 50:4-58:5
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 53:4-61:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.access_bytes
   (self : arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress) :

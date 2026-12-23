@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_fadt_fadt_methods
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress where
   address_space : Std.U8
@@ -25,7 +25,7 @@ structure arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress where
   address : Std.U64
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::sdt::generic_address::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress}::is_valid]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 34:4-36:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 37:4-39:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress.is_valid
   (self : arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress) :
