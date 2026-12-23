@@ -6,10 +6,10 @@ use std::io;
 use std::net::{self, SocketAddr};
 use std::os::fd::FromRawFd;
 
-use super::net::{endpoint, sk};
+use super::bind::bind_handle;
+use super::net::sk;
 
 const OP_SOCKET: u16 = 2;
-const OP_BIND: u16 = 3;
 const KIND_DGRAM: u16 = 2;
 
 fn other(msg: &'static str) -> io::Error {
@@ -35,7 +35,7 @@ fn open_socket(kind: u16) -> io::Result<u32> {
 pub fn bind(addr: SocketAddr) -> io::Result<net::UdpSocket> {
     let (ip, port) = v4_parts(addr)?;
     let handle = open_socket(KIND_DGRAM)?;
-    sk(OP_BIND, &endpoint(handle, ip, port), 0).ok_or_else(|| other("net.sockets OP_BIND failed"))?;
+    bind_handle(handle, ip, port)?;
     let fd = std::os::fd::nonos_register_socket(handle)?;
     // SAFETY: `fd` was just installed for `handle` and is owned by no other
     // value, so the returned socket takes sole ownership.

@@ -8,11 +8,11 @@ use std::io;
 use std::net::{self, SocketAddr};
 use std::os::fd::{AsRawFd, FromRawFd};
 
+use super::bind::bind_handle;
 use super::handle::handle_at;
 use super::net::{endpoint, sk, sk_code, BODY};
 
 const OP_SOCKET: u16 = 2;
-const OP_BIND: u16 = 3;
 const OP_LISTEN: u16 = 4;
 const OP_ACCEPT: u16 = 5;
 // Non-blocking connect: net.sockets initiates the handshake and replies at once;
@@ -68,9 +68,7 @@ pub(crate) fn connect(socket: &net::TcpStream, addr: SocketAddr) -> io::Result<(
 pub(crate) fn bind(socket: &net::TcpListener, addr: SocketAddr) -> io::Result<()> {
     let handle = handle_of(socket.as_raw_fd())?;
     let (ip, port) = v4_parts(addr)?;
-    sk(OP_BIND, &endpoint(handle, ip, port), 0)
-        .ok_or_else(|| other("net.sockets OP_BIND failed"))?;
-    Ok(())
+    bind_handle(handle, ip, port)
 }
 
 pub(crate) fn listen(socket: &net::TcpListener, _backlog: i32) -> io::Result<()> {

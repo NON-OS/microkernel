@@ -64,6 +64,11 @@ mod libc_entry;
 #[cfg(test)]
 mod libc_entry_tests;
 #[cfg(test)]
+#[path = "../../vendor/mio/src/sys/nonos/refusal.rs"]
+mod mio_refusal;
+#[cfg(test)]
+mod mio_refusal_tests;
+#[cfg(test)]
 mod name_map_tests;
 #[cfg(test)]
 mod net_bind_fake;
