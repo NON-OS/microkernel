@@ -15,12 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The tools partition an installer writes (adr/0024): the bundles of the
-//! stick, read through the checked calls of the running kernel.
+//! stick, read through the checked calls of the running kernel, copied to
+//! the target with their chunk hashes, read back, and the list last.
 
+mod check;
+mod copy;
 mod error;
+mod list;
+mod phase;
 mod plan;
 mod source;
+mod stream;
 
+pub use copy::ToolsCopy;
 pub use error::ToolsError;
+pub use phase::ToolsProgress;
 pub use plan::{Bundle, ToolsPlan};
 pub use source::{Listed, ToolsSource, LISTED_LEN};
