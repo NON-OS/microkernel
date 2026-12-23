@@ -382,6 +382,8 @@ let
       "-m unittest discover -s tools/nonos_capsule_blobs_tests -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_check_report_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
+      # What make runs outside the flake shell, held to make 3.81, bash 3.2 and Python 3.9.
+      "scripts/check_host_portable.py --self-test" "scripts/check_host_portable.py"
     ]);
     # The film pipeline (tools/nonos-media): its suites cut, encode and check
     # real video, so they need ffmpeg with x264, libaom, librsvg and libass,
