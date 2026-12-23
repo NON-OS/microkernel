@@ -16,6 +16,7 @@ import threading
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 import nonos_own_keys as keys
 
@@ -129,17 +130,27 @@ class Set(unittest.TestCase):
         with self.assertRaises(keys.KeySetError):
             keys.trust(self.root, keys.RELEASE, point)
 
-    def test_neither_the_words_nor_the_trust_set_hold_a_private_half(self):
+    def said(self, *names):
+        """What the tool prints for this tree."""
         import runpy
-        tool = runpy.run_path(str(ROOT / "tools/nonos-own-keys"))
-        out, was = io.StringIO(), tool["main"].__globals__["ROOT"]
-        tool["main"].__globals__["ROOT"] = self.root
-        try:
-            with redirect_stdout(out):
-                self.assertEqual(tool["main"](["--signer", str(self.signer), "--trust", "target/t", *NAMES]), 0)
-        finally:
-            tool["main"].__globals__["ROOT"] = was
-        self.assertEqual(out.getvalue(), "Development keys: 8 made in .nonos-keys\n")
+        main, out = runpy.run_path(str(ROOT / "tools/nonos-own-keys"))["main"], io.StringIO()
+        with mock.patch.dict(main.__globals__, ROOT=self.root), redirect_stdout(out):
+            self.assertEqual(main(["--signer", str(self.signer), "--trust", "target/t", *names]), 0)
+        return out.getvalue()
+
+    def test_an_image_signed_earlier_is_said_once_before_the_new_keys_sign(self):
+        for name in keys.EARLIER:
+            with self.subTest(name):
+                shutil.rmtree(self.folder, ignore_errors=True)
+                (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / name).write_text("earlier")
+                self.assertEqual(self.said().splitlines()[0],
+                                 "make image: a machine with an image this checkout signed earlier takes no update signed with these new keys")
+                self.assertEqual(self.said(), "Development keys: those of .nonos-keys\n")
+                (self.root / name).unlink()
+
+    def test_neither_the_words_nor_the_trust_set_hold_a_private_half(self):
+        self.assertEqual(self.said(*NAMES), "Development keys: 8 made in .nonos-keys\n")
         seeds = [p.read_bytes()[-32:] for p in self.folder.iterdir() if p.suffix in (".seed", ".bin")]
         self.assertEqual(len(seeds), 7)
         for p in (self.root / "target/t").rglob("*"):

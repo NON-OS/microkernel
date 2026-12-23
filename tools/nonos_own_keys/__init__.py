@@ -33,6 +33,9 @@ ANCHORS = ("nonos_trust_anchor_ed25519", "nonos_trust_anchor_mldsa65")
 KERNEL = "kernel_mldsa65"
 RAW = ("signing_key_v1.bin", "enroll_key.bin")          # 32 random bytes each
 POLICY = "device_policy_p256"
+# What make image left here when it signed with other keys: its record, and the
+# kernel key of that lane, which is looked for and not read.
+EARLIER = ("target/own-image.json", "nonos-bootloader/keys/signing_key_v1.bin")
 # Of the release's policy files, those that hold no key and no signature.
 KEYLESS = ("floor_paths.toml", "image_capability_ceiling.bin")
 
@@ -174,3 +177,8 @@ def there(root):
     """Whether the checkout has its set: the two a kernel is signed with."""
     folder = Path(root) / FOLDER
     return all((folder / name).is_file() for name in (RAW[0], f"{KERNEL}.seed"))
+
+
+def earlier(root):
+    """Whether this checkout may have signed an image before it had its set."""
+    return not there(root) and any((Path(root) / name).is_file() for name in EARLIER)

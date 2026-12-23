@@ -26,11 +26,14 @@ def main(argv=None):
     ap.add_argument("names", nargs="*")
     a = ap.parse_args(argv)
     try:
+        earlier = keys.earlier(ROOT)
         made, point = keys.make(ROOT, Path(a.signer).resolve(), a.names)
         keys.trust(ROOT, a.trust, point)
     except (keys.KeySetError, OSError) as e:
         print(f"make image: development keys: {e}", file=sys.stderr)
         return 1
+    if earlier:
+        print("make image: a machine with an image this checkout signed earlier takes no update signed with these new keys")
     print(f"Development keys: {made} made in {keys.FOLDER}" if made else f"Development keys: those of {keys.FOLDER}")
     return 0
 
