@@ -904,8 +904,10 @@ NONOS_ARCH_EXCUSED := $(shell awk -v t="$(NONOS_USER_TARGET)" \
 #
 # A capsule of development (NONOS_DEV_CAPSULES) is enrolled where the choice of
 # make menu names it, so that make image can sign and attest it like the rest;
-# never beside nonos-release.
-NONOS_CHOSEN_DEV := $(if $(filter nonos-release microkernel-release,$(subst $(_boot_comma), ,$(NONOS_CUSTOM_FEATURES)) $(NONOS_PROFILE)),,$(filter $(NONOS_DEV_CAPSULES),$(NONOS_CUSTOM_SLUGS)))
+# never beside nonos-release, and in the lanes of an own image alone, so that a
+# saved choice changes no set of the release.
+_NONOS_NAMED_DEV := $(if $(filter nonos-release microkernel-release,$(subst $(_boot_comma), ,$(NONOS_CUSTOM_FEATURES)) $(NONOS_PROFILE)),,$(filter $(NONOS_DEV_CAPSULES),$(NONOS_CUSTOM_SLUGS)))
+NONOS_CHOSEN_DEV := $(if $(filter 1,$(NONOS_OWN_KEYS)),$(_NONOS_NAMED_DEV))
 NONOS_ENROLLED_CAPSULES ?= $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(NONOS_CHOSEN_DEV),$(if $(filter $($(s)_DIR),$(NONOS_ARCH_EXCUSED)),,$(s)))
 
 # A reuse build never re-enrolls: the committed root and trailers are
@@ -1482,7 +1484,7 @@ nonos-mk-from-config: $(FROM_CONFIG_DEPS) nonos-mk-check-deps nonos-mk-ensure-si
 # The same three for an image of your own, signed with the development keys of
 # this checkout. The keys are made first and by a make of their own, because
 # the rules of the certificates are read with the names of the keys there are.
-OWN_KEY_NAMES = $(sort $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(NONOS_CHOSEN_DEV),\
+OWN_KEY_NAMES = $(sort $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(_NONOS_NAMED_DEV),\
 	$(foreach k,$($(s)_KEY_ED_SEED) $($(s)_KEY_MLDSA_SEED),$(notdir $(basename $(k))))))
 .PHONY: nonos-mk-own-keys nonos-mk-own-image nonos-mk-run-own-image nonos-mk-own-usb-img
 nonos-mk-own-keys: $(CAPSULE_SIGN_BIN)

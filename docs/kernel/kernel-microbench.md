@@ -46,7 +46,7 @@ The format is fixed; each value is a decimal number:
 
 ## Figures
 
-The tree holds no dated record of a microbenchmark run on 2026-12-21, so this page gives no figures. The numbers belong to the image and the machine that printed them ([`mk/20-build.mk:1372-1374`](../../mk/20-build.mk#L1372-L1374 "microbenchmarks")). Recorded IPC round trip figures are on [IPC latency](ipc-latency.md).
+The tree holds no dated record of a microbenchmark run on 2026-12-21, so this page gives no figures. The numbers belong to the image and the machine that printed them ([`mk/20-build.mk:1374-1376`](../../mk/20-build.mk#L1374-L1376 "microbenchmarks")). Recorded IPC round trip figures are on [IPC latency](ipc-latency.md).
 
 ## Limits
 

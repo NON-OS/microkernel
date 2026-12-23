@@ -370,5 +370,11 @@
   "file": "mk/top/config.mk",
   "old": "$(if $(wildcard $(NONOS_CONFIG_FILE)),$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && )$(MAKE)",
   "new": "$(MAKE)"
+ },
+ {
+  "name": "release-set-follows-the-choice",
+  "file": "mk/20-build.mk",
+  "old": "$(if $(filter 1,$(NONOS_OWN_KEYS)),$(_NONOS_NAMED_DEV))",
+  "new": "$(_NONOS_NAMED_DEV)"
  }
 ]
