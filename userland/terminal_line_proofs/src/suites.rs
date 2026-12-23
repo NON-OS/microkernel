@@ -12,6 +12,8 @@ pub(crate) mod find_boxes;
 mod found_tests;
 #[path = "grid_scale_tests.rs"]
 mod grid_scale_tests;
+#[path = "hint_gap_tests.rs"]
+mod hint_gap_tests;
 #[path = "palette_boxes.rs"]
 pub(crate) mod palette_boxes;
 #[path = "palette_kind_tests.rs"]
