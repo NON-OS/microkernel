@@ -38,4 +38,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "usb_msc_wire"
+path = "fuzz_targets/usb_msc_wire.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
