@@ -33,6 +33,9 @@ pub const NO_WINDOW: &[u8] = b" did not open: no window in 30 s";
 /// After an app's name: setup turned it off.
 pub const OFF_AT_SETUP: &[u8] = b" turned off at setup";
 
+/// After the installer's name: kernel setup keeps nothing on a disk.
+pub const KEEPS_NOTHING: &[u8] = b" is off: kernel setup keeps nothing";
+
 /// No spawn was asked for since the last launch was said.
 pub const NOTHING_REFUSED: i64 = 0;
 
@@ -49,6 +52,7 @@ pub fn not_opened(refusal: i64) -> &'static [u8] {
          * instance of it to spawn (ENOENT) and nothing answered the open. */
         NOT_ASKED | -2 => b" is not running; it has one window",
         -13 => OFF_AT_SETUP,
+        -30 => KEEPS_NOTHING,
         -16 => b" did not open: busy, try again",
         -1 => b" did not open: not permitted",
         -22 => b" did not open: bad app name",

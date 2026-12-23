@@ -48,9 +48,12 @@ pub fn answers_for(mode: u8) -> Answers {
     }
 }
 
-/// Confirm a mode offered for this boot. The other selector values are refused.
-pub fn confirm_mode(selection: u8) -> Option<u8> {
+/// Confirm a mode offered for this boot. The other selector values are refused,
+/// and Install where kernel setup keeps nothing on a disk: the kernel starts
+/// no installer there.
+pub fn confirm_mode(selection: u8, keeps_nothing: bool) -> Option<u8> {
     match selection {
+        INSTALL if keeps_nothing => None,
         0 | INSTALL => Some(selection),
         _ => None,
     }

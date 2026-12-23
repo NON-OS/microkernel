@@ -46,7 +46,7 @@ pub fn run_verified_boot(
         }
         (mode, intent) = (chosen, asked);
     }
-    let chosen = setup::choose(&mut st, &security, &crypto_result, mode);
+    let chosen = setup::choose(&mut st, &security, &crypto_result, mode, intent);
     /* The same bytes under the stricter rules. */
     if chosen.hardened && mode != SecurityMode::Hardened {
         enforce_policy(&security, &mut st, gop, SecurityMode::Hardened);

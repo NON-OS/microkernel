@@ -184,3 +184,22 @@ fn nothing_kept_starts_no_installer_and_writes_no_sector() {
     let refuses = write[nothing..].find("return false;").expect("refuses");
     assert!(refuses < write[nothing..].find("may_write(").expect("then the rule"));
 }
+
+/// A person who opens the installer anyway is told why, in the dock by an
+/// answer of its own and in first-boot setup by the boot flag.
+#[test]
+fn a_refused_installer_has_an_answer_of_its_own() {
+    let queue = include_str!("../../../../src/syscall/microkernel/spawn_instance.rs");
+    let asks = queue.find("app == PendingApp::Install && crate::boot::handoff::setup()");
+    let said = &queue[asks.expect("asks")..];
+    let answer = said.find("return ERRNO_ROFS;").expect("answers");
+    assert!(answer < said.find("request_instance(").expect("then queues"));
+    let errno = include_str!("../../../../src/syscall/microkernel/errnos.rs");
+    assert!(errno.contains("pub const ERRNO_ROFS: i64 = -30;"));
+    let shell = include_str!("../../../capsule_desktop_shell/src/state/says/launch.rs");
+    assert!(shell.contains("-30 => KEEPS_NOTHING,"));
+    let tool = include_str!("../../../../src/userspace/tool_capsules/run.rs");
+    assert!(tool.contains("name == INSTALL_CLI_TOOL && crate::boot::handoff::setup()"));
+    let flags = include_str!("../../../../src/syscall/microkernel/procstat_boot.rs");
+    assert!(flags.contains("if setup().keeps_nothing() { BOOT_KEEPS_NOTHING } else { 0 }"));
+}

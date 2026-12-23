@@ -18,9 +18,10 @@
 
 use super::procstat_header::{
     BOOT_DMA_ALLOWLIST, BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED, BOOT_INSTALL_REQUESTED,
-    BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_HARDENED, BOOT_PROFILE_RECOVERY, BOOT_PROFILE_SAFE,
+    BOOT_KEEPS_NOTHING, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_HARDENED, BOOT_PROFILE_RECOVERY,
+    BOOT_PROFILE_SAFE,
 };
-use crate::boot::handoff::{boot_profile, install_requested, BootProfile};
+use crate::boot::handoff::{boot_profile, install_requested, setup, BootProfile};
 
 pub(super) fn flags() -> u32 {
     let install = if install_requested() { BOOT_INSTALL_REQUESTED } else { 0 };
@@ -37,5 +38,6 @@ pub(super) fn flags() -> u32 {
         0
     };
     let shared = if crate::hardware::broker::groups_shared() { BOOT_GROUPS_SHARED } else { 0 };
-    install | profile | dma | shared
+    let nothing = if setup().keeps_nothing() { BOOT_KEEPS_NOTHING } else { 0 };
+    install | profile | dma | shared | nothing
 }

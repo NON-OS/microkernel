@@ -39,6 +39,20 @@ const MODES: &[Row] = &[
     },
 ];
 
+/// The rows where kernel setup keeps nothing: the Install one is shut and
+/// says how to open it.
+const MODES_NOTHING: &[Row] = &[
+    MODES[0],
+    MODES[1],
+    Row {
+        name: MODES[2].name,
+        value: b"Off",
+        help: b"Kernel setup keeps nothing on a disk, so no installer starts. Restart and choose Install in the boot menu, or press K there and set What is kept to What you chose.",
+        about: b"",
+        shut: true,
+    },
+];
+
 /// Whether this mode keeps state across boots: Install, on the disk the
 /// installer writes. Its answers stay out of the store of this boot (`keep::answers_for`).
 pub fn keeps(ctx: &Context) -> bool {
@@ -56,8 +70,9 @@ pub fn draw(ctx: &Context) {
     } else {
         b"Where does this computer keep what you do?"
     };
+    let modes = if ctx.keeps_nothing { MODES_NOTHING } else { MODES };
     render::frame(ctx, b"Mode", sub, chrome::LIST);
-    rows::choice(&mut render::canvas(ctx), MODES, ctx.mode_sel as usize);
+    rows::choice(&mut render::canvas(ctx), modes, ctx.mode_sel as usize);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
@@ -65,7 +80,7 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
         return o;
     }
     if code == K_ENTER || code == K_ENTER_LF {
-        let Some(chosen) = crate::keep::confirm_mode(ctx.mode_sel) else {
+        let Some(chosen) = crate::keep::confirm_mode(ctx.mode_sel, ctx.keeps_nothing) else {
             return Outcome::Stay;
         };
         ctx.mode_confirmed = chosen;

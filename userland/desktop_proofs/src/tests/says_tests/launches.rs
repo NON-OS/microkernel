@@ -44,12 +44,13 @@ fn a_launch_that_opened_nothing_says_why() {
     assert_eq!(not_opened(NOT_ASKED), b" is not running; it has one window");
     assert_eq!(not_opened(-2), not_opened(NOT_ASKED), "an app with one window only");
     assert_eq!(not_opened(-13), OFF_AT_SETUP);
+    assert_eq!(not_opened(-30), b" is off: kernel setup keeps nothing");
     assert_eq!(not_opened(-16), b" did not open: busy, try again");
     assert_eq!(not_opened(-1), b" did not open: not permitted");
     assert_eq!(not_opened(NOTHING_REFUSED), b" did not open: its window is gone");
     assert_eq!(not_opened(-99), b" did not open: the kernel refused");
     for app in LAUNCHER_APPS.iter() {
-        for rc in [NOT_ASKED, NOTHING_REFUSED, -1, -2, -13, -16, -22, -99] {
+        for rc in [NOT_ASKED, NOTHING_REFUSED, -1, -2, -13, -16, -22, -30, -99] {
             let said = line(app.label, not_opened(rc));
             assert!(
                 said.starts_with(app.label),
