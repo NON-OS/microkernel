@@ -21,6 +21,7 @@ CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor crypto_pool 
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_LABEL            := Music
 CAPSULE_SUMMARY          := Plays music files.
 CAPSULE_NEEDS            := compositor wm input_router audio.server
 include nonos-mk/capsule.mk

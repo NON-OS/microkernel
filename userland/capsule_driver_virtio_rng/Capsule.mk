@@ -29,5 +29,6 @@ CAPSULE_CARGO_FEATURES   := $(if $(NONOS_DMA_ESCAPE_PROBE),dma-escape-probe,)
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_rng_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := QEMU random numbers
 CAPSULE_SUMMARY          := Random numbers from the host of a virtual machine.
 include nonos-mk/capsule.mk

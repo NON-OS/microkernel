@@ -49,6 +49,7 @@ CAPSULE_DEV_OPTIONAL_CAPS := 0x1000000000000
 CAPSULE_DEV_CARGO_FEATURES := seed-recon-lab
 
 CAPSULE_IPC_PEERS        := app.* desktop_shell installer market.index net.core net.dns net.sockets nonos.shield nsh.attest policy power
+CAPSULE_LABEL            := Your files
 CAPSULE_SUMMARY          := Keeps your files, on a disk or in memory.
 CAPSULE_WANTS            := disk
 include nonos-mk/capsule.mk

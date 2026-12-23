@@ -41,6 +41,7 @@ CAPSULE_DEV_ONLY           := 1
 # What the NONOS C library sends to (files, names, sockets for WASI sock_*),
 # as CPython on the same library.
 CAPSULE_IPC_PEERS          := net.dns net.sockets vfs_pool
+CAPSULE_LABEL            := WebAssembly
 CAPSULE_SUMMARY          := Runs WebAssembly programs.
 CAPSULE_KIND             := runtime
 include nonos-mk/capsule.mk

@@ -26,6 +26,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/usb_audio_capsule
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := USB sound
 CAPSULE_SUMMARY          := USB headsets and speakers.
 CAPSULE_NEEDS            := usb-host
 CAPSULE_PROVIDES         := sound

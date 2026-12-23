@@ -24,6 +24,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/ps2_kbd_capsule
 
 CAPSULE_IPC_PEERS        := app.* net.dns net.sockets policy power vfs_pool
+CAPSULE_LABEL            := Built-in keyboard
 CAPSULE_SUMMARY          := The keyboard and touchpad built into most laptops.
 CAPSULE_PROVIDES         := keyboard pointer
 include nonos-mk/capsule.mk

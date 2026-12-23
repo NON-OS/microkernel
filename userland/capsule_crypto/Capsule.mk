@@ -17,5 +17,6 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/security/crypto_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Encryption
 CAPSULE_SUMMARY          := Does encryption and signatures for the other parts.
 include nonos-mk/capsule.mk

@@ -42,6 +42,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x80000100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_prove
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := Proofs
 CAPSULE_SUMMARY          := Makes and checks proofs of what a program did.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk

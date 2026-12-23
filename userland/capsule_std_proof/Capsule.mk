@@ -28,6 +28,7 @@ CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_std_proof
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
+CAPSULE_LABEL            := Rust std proof
 CAPSULE_SUMMARY          := Shows that a Rust program with std runs.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

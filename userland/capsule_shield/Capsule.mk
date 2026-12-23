@@ -38,5 +38,6 @@ CAPSULE_IPC_PEERS        := app.* crypto_pool net.anon net.dns net.sockets net.s
 # chain: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := devnet,direct-route
 
+CAPSULE_LABEL            := Private payments
 CAPSULE_SUMMARY          := Makes the private payments of the wallet.
 include nonos-mk/capsule.mk

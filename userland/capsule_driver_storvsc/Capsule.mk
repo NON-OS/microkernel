@@ -26,6 +26,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/storvsc_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Hyper-V disks
 CAPSULE_SUMMARY          := The disks of a Hyper-V or Azure virtual machine.
 CAPSULE_NEEDS            := driver.vmbus0
 CAPSULE_PROVIDES         := disk

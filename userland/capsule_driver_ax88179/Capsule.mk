@@ -30,6 +30,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/ax88179_capsule
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := ASIX USB Ethernet
 CAPSULE_SUMMARY          := USB to Ethernet adapters with an ASIX AX88179 chip.
 CAPSULE_NEEDS            := usb-host
 CAPSULE_PROVIDES         := nic

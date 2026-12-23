@@ -17,5 +17,6 @@ CAPSULE_REQUIRED_CAPS    := 0x59
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_wallpaper_catalog
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm
+CAPSULE_LABEL            := Wallpapers
 CAPSULE_SUMMARY          := Keeps the wallpapers to choose from.
 include nonos-mk/capsule.mk

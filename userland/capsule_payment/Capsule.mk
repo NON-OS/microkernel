@@ -30,6 +30,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_payment
 CAPSULE_DEV_CARGO_FEATURES := devnet
 
 CAPSULE_IPC_PEERS        := app.* desktop_shell installer keyring market.index net.dns net.sockets nox_probe nox_settle policy power vfs_pool
+CAPSULE_LABEL            := Paid programs
 CAPSULE_SUMMARY          := Meters paid programs and asks before paying.
 CAPSULE_NEEDS            := keyring
 include nonos-mk/capsule.mk

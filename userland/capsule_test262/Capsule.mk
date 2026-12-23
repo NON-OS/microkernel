@@ -36,6 +36,7 @@ CAPSULE_FEATURE            := nonos-capsule-test262
 CAPSULE_DEV_ONLY           := 1
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := JavaScript tests
 CAPSULE_SUMMARY          := Runs the JavaScript conformance tests.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

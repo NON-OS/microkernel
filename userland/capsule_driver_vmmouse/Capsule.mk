@@ -22,6 +22,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/vmmouse_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := VMware mouse
 CAPSULE_SUMMARY          := A mouse that moves freely in and out of VMware.
 CAPSULE_PROVIDES         := pointer
 include nonos-mk/capsule.mk

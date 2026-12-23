@@ -15,7 +15,7 @@ flowchart LR
 
 ## 1. The Capsule.mk
 
-A program the language build already made is named by `CAPSULE_PREBUILT_BIN`, and the make rule under the include builds it when it is missing ([`userland/capsule_zig_test/Capsule.mk:35`](../../../userland/capsule_zig_test/Capsule.mk#L35 "CAPSULE_PREBUILT_BIN"), the rule at [`userland/capsule_zig_test/Capsule.mk:44-49`](../../../userland/capsule_zig_test/Capsule.mk#L44-L49 "nonos-zig")). The other lines name the capsule:
+A program the language build already made is named by `CAPSULE_PREBUILT_BIN`, and the make rule under the include builds it when it is missing ([`userland/capsule_zig_test/Capsule.mk:35`](../../../userland/capsule_zig_test/Capsule.mk#L35 "CAPSULE_PREBUILT_BIN"), the rule at [`userland/capsule_zig_test/Capsule.mk:47-52`](../../../userland/capsule_zig_test/Capsule.mk#L47-L52 "nonos-zig")). The other lines name the capsule:
 
 | Variable | zig-test | What it is |
 |---|---|---|
@@ -29,11 +29,13 @@ A program the language build already made is named by `CAPSULE_PREBUILT_BIN`, an
 
 The declarations are at [`userland/capsule_zig_test/Capsule.mk:12-38`](../../../userland/capsule_zig_test/Capsule.mk#L12-L38 "CAPSULE_DEV_ONLY"). The shared template stops the build when a required variable is missing ([`nonos-mk/capsule.mk:50-51`](../../../nonos-mk/capsule.mk#L50-L51 "CAPSULE_REQUIRED_CAPS")) and takes the ceiling as required or optional when none is given ([`nonos-mk/capsule.mk:72`](../../../nonos-mk/capsule.mk#L72 "_NONOS_CAPSULE_CAPS_CEILING")). Ports must be free: `scripts/check_capsule_ports.py` refuses a port two capsules share.
 
-Six more lines are for the person who chooses what an image carries, and `make menu` shows them. No build reads them ([`nonos-mk/capsule.mk:411-416`](../../../nonos-mk/capsule.mk#L411-L416 "CAPSULE_SUMMARY")):
+Eight more lines are for the person who chooses what an image carries, and `make menu` shows them. No build reads them ([`nonos-mk/capsule.mk:411-418`](../../../nonos-mk/capsule.mk#L411-L418 "CAPSULE_SUMMARY")):
 
 | Variable | What it says |
 |---|---|
+| `CAPSULE_LABEL` | its name for a person, such as `Files`, which no other capsule has |
 | `CAPSULE_SUMMARY` | one sentence of at most 51 characters: what a person gets from it |
+| `CAPSULE_WITHOUT` | what is lost without it, as `no window would open`, for a service that others need |
 | `CAPSULE_KIND` | `app`, `tool`, `runtime` or `test`, where the group does not follow from the rest |
 | `CAPSULE_NEEDS` | the services it cannot work without; `a\|b` is either; a class such as `display`, `disk` or `nic` is any driver of it |
 | `CAPSULE_WANTS` | the services it does less without |

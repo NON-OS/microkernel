@@ -39,6 +39,7 @@ CAPSULE_PREBUILT_BIN       := $(PHP_TEST_OUT)/bin/php-test
 CAPSULE_METADATA           := PHP test suite, PHP on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := PHP tests
 CAPSULE_SUMMARY          := Runs the test suite of PHP.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

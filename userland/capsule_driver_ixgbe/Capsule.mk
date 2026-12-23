@@ -23,6 +23,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/ixgbe_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Intel 10 gigabit
 CAPSULE_SUMMARY          := Intel 10 gigabit network cards.
 CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

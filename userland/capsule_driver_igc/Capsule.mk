@@ -30,6 +30,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/igc_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Intel 2.5 gigabit
 CAPSULE_SUMMARY          := Intel 2.5 gigabit network ports of newer machines.
 CAPSULE_PROVIDES         := nic
 include nonos-mk/capsule.mk

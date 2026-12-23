@@ -25,6 +25,7 @@ CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell
 # (P5): the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := dev-chain,direct-route
 
+CAPSULE_LABEL            := Wallet
 CAPSULE_SUMMARY          := A wallet for NOX and other coins.
 CAPSULE_NEEDS            := compositor wm input_router keyring
 CAPSULE_WANTS            := nox_settle

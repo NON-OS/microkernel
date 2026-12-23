@@ -43,7 +43,7 @@ Zig std on NONOS has what the C library has and refuses what it refuses: no shar
 
 ## Into an image
 
-Two development tool capsules carry Zig programs. `zig-test` runs seven checks of std, and its `Capsule.mk` builds the toolchain and the program by the same command ([`userland/capsule_zig_test/Capsule.mk:49-51`](../../../userland/capsule_zig_test/Capsule.mk#L49-L51 "nonos-zig")). `zig-std` runs the Zig std test suite of the pinned source release in batches ([`userland/capsule_zig_std/Capsule.mk:13-14`](../../../userland/capsule_zig_std/Capsule.mk#L13-L14 "zig-std")). [Putting a program into an image](capsules.md) follows `zig-test` through every step.
+Two development tool capsules carry Zig programs. `zig-test` runs seven checks of std, and its `Capsule.mk` builds the toolchain and the program by the same command ([`userland/capsule_zig_test/Capsule.mk:50-52`](../../../userland/capsule_zig_test/Capsule.mk#L50-L52 "nonos-zig")). `zig-std` runs the Zig std test suite of the pinned source release in batches ([`userland/capsule_zig_std/Capsule.mk:13-14`](../../../userland/capsule_zig_std/Capsule.mk#L13-L14 "zig-std")). [Putting a program into an image](capsules.md) follows `zig-test` through every step.
 
 ## Checks
 

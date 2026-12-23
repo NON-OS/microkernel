@@ -24,6 +24,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/sdhci_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := SD cards and eMMC
 CAPSULE_SUMMARY          := SD cards, and the eMMC storage of small laptops.
 CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

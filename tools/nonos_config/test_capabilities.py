@@ -51,6 +51,14 @@ class Summaries(unittest.TestCase):
                 self.assertIn(m.kind, ("", *capsules.KINDS))
             seen[m.about] = slug
 
+    def test_every_capsule_has_a_name_of_its_own_that_fits(self):
+        names = {}
+        for m in capsules.read_capsules(ROOT).values():
+            self.assertTrue(m.label and len(m.label) <= 34, m.slug)
+            self.assertFalse(m.without.endswith("."), m.slug)
+            names.setdefault(m.label.lower(), []).append(m.slug)
+        self.assertEqual({n: s for n, s in names.items() if len(s) > 1}, {})
+
 
 if __name__ == "__main__":
     unittest.main()

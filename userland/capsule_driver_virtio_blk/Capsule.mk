@@ -27,6 +27,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_blk_capsule
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := QEMU disks
 CAPSULE_SUMMARY          := The disks of a QEMU or KVM virtual machine.
 CAPSULE_PROVIDES         := disk
 include nonos-mk/capsule.mk

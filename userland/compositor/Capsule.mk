@@ -18,6 +18,8 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_compositor
 
 CAPSULE_IPC_PEERS        := desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.dns net.sockets power vfs_pool wm
+CAPSULE_LABEL            := Windows on screen
 CAPSULE_SUMMARY          := Puts every window on the screen.
+CAPSULE_WITHOUT          := no window would open
 CAPSULE_NEEDS            := display
 include nonos-mk/capsule.mk

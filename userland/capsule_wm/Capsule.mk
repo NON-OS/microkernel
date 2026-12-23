@@ -20,6 +20,8 @@ CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_wm
 
 CAPSULE_IPC_PEERS        := app.* compositor desktop_shell input_router net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Window moves and sizes
 CAPSULE_SUMMARY          := Moves, sizes and stacks windows.
+CAPSULE_WITHOUT          := no app window would open
 CAPSULE_NEEDS            := compositor input_router
 include nonos-mk/capsule.mk

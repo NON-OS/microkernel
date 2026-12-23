@@ -37,6 +37,7 @@ CAPSULE_PREBUILT_BIN       := $(JAVA_TEST_OUT)/bin/java-test
 CAPSULE_METADATA           := Java runtime tests, OpenJDK Zero VM on the NONOS C library
 
 CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_LABEL            := Java tests
 CAPSULE_SUMMARY          := Runs tests of the Java runtime.
 CAPSULE_KIND             := test
 include nonos-mk/capsule.mk

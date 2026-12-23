@@ -30,6 +30,7 @@ CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_route
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_LABEL            := Store
 CAPSULE_SUMMARY          := The Store: finds, checks and installs programs.
 CAPSULE_NEEDS            := compositor wm input_router market.index net.sockets
 include nonos-mk/capsule.mk

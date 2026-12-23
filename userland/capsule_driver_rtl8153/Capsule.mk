@@ -28,6 +28,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/rtl8153_capsule
 
 CAPSULE_IPC_PEERS        := driver.ehci0 driver.ohci0 driver.uhci0 driver.xhci0 net.dns net.sockets power vfs_pool
+CAPSULE_LABEL            := Realtek USB Ethernet
 CAPSULE_SUMMARY          := USB network adapters with a Realtek RTL8153.
 CAPSULE_NEEDS            := usb-host
 CAPSULE_PROVIDES         := nic

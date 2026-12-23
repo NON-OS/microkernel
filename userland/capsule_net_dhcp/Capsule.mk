@@ -22,6 +22,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_dhcp
 
 CAPSULE_IPC_PEERS        := app.* net.dns net.ip net.l2 net.sockets power vfs_pool
+CAPSULE_LABEL            := Addresses alone
 CAPSULE_SUMMARY          := Gets a network address (only without net-core).
 CAPSULE_NEEDS            := net.ip net.l2
 CAPSULE_IDLE_BESIDE      := net-core

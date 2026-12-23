@@ -29,6 +29,7 @@ CAPSULE_KERNEL_MIRROR    := src/security/market_capsule
 CAPSULE_EXTRA_DEPS := $(TARGET_DIR)/market/index.bin
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router installer net.dns net.sockets nox_probe nox_settle payment policy power vfs_pool wm
+CAPSULE_LABEL            := Store catalogue
 CAPSULE_SUMMARY          := Keeps the list of programs the Store offers.
 CAPSULE_WANTS            := installer
 include nonos-mk/capsule.mk

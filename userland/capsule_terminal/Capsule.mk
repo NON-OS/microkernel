@@ -41,6 +41,7 @@ CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool deskto
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
+CAPSULE_LABEL            := Terminal
 CAPSULE_SUMMARY          := A Terminal with the NONOS shell and its tools.
 CAPSULE_NEEDS            := compositor wm input_router
 include nonos-mk/capsule.mk
