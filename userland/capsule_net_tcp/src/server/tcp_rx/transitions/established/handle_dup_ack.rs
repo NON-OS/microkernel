@@ -33,11 +33,6 @@ pub fn handle_dup_ack(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
     if e.retx.is_empty() || !e.cc.on_dup_ack() {
         return;
     }
-    let mut t = e.tcb;
-    if let Some(seg) = e.retx.oldest_mut() {
-        t.send.nxt = seg.seq;
-        let _ = crate::server::tcp_tx::send(t, seg.flags, &seg.data);
-        seg.sent_ms = crate::clock::now_ms();
-        seg.xmits = seg.xmits.saturating_add(1);
-    }
+    e.cc.enter_recovery(e.tcb.send.nxt);
+    super::resend::resend_oldest(e);
 }
