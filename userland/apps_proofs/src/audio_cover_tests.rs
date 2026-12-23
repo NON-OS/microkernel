@@ -83,3 +83,6 @@ fn the_player_plans_before_it_allocates_and_allocates_fallibly() {
 
 #[path = "audio_peaks_edge_tests.rs"]
 mod peaks_edges;
+
+#[path = "audio_cover_plan_tests.rs"]
+mod cover_plan_edges;
