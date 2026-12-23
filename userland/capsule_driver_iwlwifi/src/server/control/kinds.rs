@@ -32,6 +32,10 @@ pub(super) const OP_STATUS: u16 = 4;
 pub(super) const E_NO_OP: i32 = -38;
 pub(super) const SCAN_STATS: usize = 12;
 pub(super) const STATUS_LEN: usize = 1 + 1 + 4 * 7;
+/// Bit 0 of the status reply's second word: the hardware RF-kill switch
+/// has the radio off. The word carried the card's revision once, and no
+/// reader read it.
+pub const FLAG_RF_KILL: u32 = 1;
 pub(super) const SSID_MAX: usize = 32;
 
 /// The longest reply: a scan with every network at the longest SSID.
@@ -51,6 +55,8 @@ pub struct View<'a> {
     pub stage: u8,
     pub step: u8,
     pub detail: u32,
+    /// `FLAG_RF_KILL` and any later flag, as the registers read now.
+    pub flags: u32,
     /// `Some` while the firmware is up and scanning.
     pub heard: Option<Heard<'a>>,
 }

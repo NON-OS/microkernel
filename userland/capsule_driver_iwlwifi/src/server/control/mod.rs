@@ -42,5 +42,5 @@ mod kinds;
 mod route;
 
 pub use answer::answer;
-pub use kinds::{Heard, View, OP_CONNECT, OP_DISCONNECT, REPLY_MAX};
+pub use kinds::{Heard, View, FLAG_RF_KILL, OP_CONNECT, OP_DISCONNECT, REPLY_MAX};
 pub use route::{route, Route};

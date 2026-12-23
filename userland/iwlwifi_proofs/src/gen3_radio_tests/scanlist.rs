@@ -3,8 +3,8 @@
 
 use nonos_wifi_core::scan_list::ScanResults;
 
-use crate::control::{answer, Heard, View, REPLY_MAX};
 use super::control::request;
+use crate::control::{answer, Heard, View, REPLY_MAX};
 
 #[test]
 fn a_full_scan_list_fits_the_reply() {
@@ -16,6 +16,7 @@ fn a_full_scan_list_fits_the_reply() {
         stage: 0,
         step: 0,
         detail: 0,
+        flags: 0,
         heard: Some(Heard { list: &list, sweeps: 1, stalls: 0, frames: 0, beacons: 0 }),
     };
     let mut out = vec![0u8; REPLY_MAX];

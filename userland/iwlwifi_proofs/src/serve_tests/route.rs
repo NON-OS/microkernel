@@ -2,7 +2,6 @@
 //! Which requests go where, and the connect body read with every length
 //! checked.
 
-
 use crate::control::{answer, route, Route, View, REPLY_MAX};
 use crate::join_wire::*;
 
@@ -27,10 +26,14 @@ fn requests_go_to_the_link_the_radio_or_as_before() {
     }
     for op in [1u16, 2, 5] {
         assert_eq!(route(&control(op), true), Route::Join(op));
-        assert_eq!(route(&control(op), false), Route::Control, "a radio that cannot join answers as before");
+        assert_eq!(
+            route(&control(op), false),
+            Route::Control,
+            "a radio that cannot join answers as before"
+        );
     }
     // Answered as before: -38, and nothing of the body is kept.
-    let view = View { stage: 0, step: 0, detail: 0, heard: None };
+    let view = View { stage: 0, step: 0, detail: 0, flags: 0, heard: None };
     let mut out = vec![0u8; REPLY_MAX];
     let n = answer(&control(1), &view, &mut out).unwrap();
     assert_eq!((n, i32::from_le_bytes(out[10..14].try_into().unwrap())), (14, -38));
@@ -43,7 +46,10 @@ fn a_connect_body_is_read_with_every_length_checked() {
     b.push(8);
     b.extend_from_slice(b"passw0rd");
     let r = parse_connect(&b).unwrap();
-    assert_eq!((r.ssid, r.pass, r.wpa3_only, r.hidden), (&b"home"[..], &b"passw0rd"[..], false, false));
+    assert_eq!(
+        (r.ssid, r.pass, r.wpa3_only, r.hidden),
+        (&b"home"[..], &b"passw0rd"[..], false, false)
+    );
     b.push(0b11);
     let r = parse_connect(&b).unwrap();
     assert!(r.wpa3_only && r.hidden);
