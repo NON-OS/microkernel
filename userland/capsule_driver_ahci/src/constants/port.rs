@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The port count of an HBA and the kinds of device a port signature names.
+
 pub const MAX_PORTS: usize = 32;
 
 pub const PORT_KIND_NONE: u8 = 0;

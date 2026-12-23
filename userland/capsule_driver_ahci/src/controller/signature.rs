@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kind of device a port signature names: SATA, ATAPI, or none.
+
 use crate::constants::port::{PORT_KIND_ATAPI, PORT_KIND_PM, PORT_KIND_SEMB};
 use crate::constants::{PORT_KIND_SATA, SIG_ATAPI, SIG_PM, SIG_SATA, SIG_SEMB};
 

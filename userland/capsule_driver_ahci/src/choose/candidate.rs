@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A SATA port that came up during the walk: its link up and IDENTIFY
+//! answered, with what its disk carries.
+
 /// One SATA port that came up during the walk: its link is up and IDENTIFY
 /// answered, so the driver could serve it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

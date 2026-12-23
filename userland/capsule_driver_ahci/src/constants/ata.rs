@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ATA commands, FIS types, status bits and sizes the driver uses
+//! (ACS-3; SATA 3.x).
+
 pub const ATA_IDENTIFY: u8 = 0xec;
 pub const ATA_READ_DMA_EXT: u8 = 0x25;
 pub const ATA_WRITE_DMA_EXT: u8 = 0x35;

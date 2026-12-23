@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BIOS/OS handoff (AHCI 1.3.1, 10.6.3): the HBA asked of the firmware that
+//! may still own it, within a bounded wait.
+
 use crate::clock::wait_until;
 use crate::constants::regs::{BOHC_BB, BOHC_BOS, BOHC_OOS, CAP2_BOH, HBA_BOHC, HBA_CAP2};
 use crate::constants::timing::{HANDOFF_BOS_MS, HANDOFF_BUSY_MS};

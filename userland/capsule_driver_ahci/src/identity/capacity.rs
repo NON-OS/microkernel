@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sector count served for a disk, from its IDENTIFY block, or the
+//! refusal its words name.
+
 use super::address48::addresses_48_bit;
 use super::refusal::Refusal;
 use super::sector::logical_sector_bytes;

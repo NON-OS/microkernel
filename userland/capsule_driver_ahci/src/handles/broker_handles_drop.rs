@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The broker handles given back when the driver ends, Bus Master turned off
+//! before the claim goes.
+
 use nonos_libc::{
     mk_device_release, mk_irq_unbind, mk_mmio_unmap, mk_pci_config_write, MK_PCI_CFG_COMMAND,
     MK_PCI_CMD_MEMORY_SPACE,

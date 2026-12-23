@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Why a disk is not served, on what its IDENTIFY block says.
+
 /// Why the driver will not serve a disk, on what its IDENTIFY block says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {

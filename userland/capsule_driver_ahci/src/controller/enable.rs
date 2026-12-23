@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HBA taken from the firmware and reset into AHCI mode, refused when the
+//! reset does not finish.
+
 use super::handoff::take_from_bios;
 use super::restore::restore_writes;
 use crate::clock::wait_until;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Which port is served: the disk that carries NONOS, else the lowest port
+//! that came up, whatever order the walk found them in.
+
 use super::candidate::{Candidate, Choice};
 
 /// Serve the port whose disk carries NONOS (store header or disk plan), the

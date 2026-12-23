@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The pace of a wait on the HBA: a short spin, then sleeps between looks,
+//! all within its deadline.
+
 use super::{mk_idle_ms, Deadline};
 
 /// How long a wait spins before it sleeps between looks. A command on a

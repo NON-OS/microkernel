@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The logical sector size an IDENTIFY block gives.
+
 use crate::constants::identify::{
     IDENTIFY_WORDS, SECTOR_LONGER_THAN_256_WORDS, WORD_VALID, WORD_VALID_MASK,
     W_LOGICAL_SECTOR_WORDS, W_SECTOR_SIZE,
