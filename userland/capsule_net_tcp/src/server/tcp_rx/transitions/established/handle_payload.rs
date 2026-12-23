@@ -17,7 +17,7 @@
 //! `handle_payload`: trims bytes already taken, queues in-order data and what
 //! reassembly then releases in MSS pieces, and holds out-of-order data.
 
-use crate::state::{Entry, RX_DEPTH};
+use crate::state::Entry;
 use crate::tcp::{seq, TcpHeader, MSS};
 
 pub fn handle_payload(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
@@ -25,7 +25,7 @@ pub fn handle_payload(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
     if payload.is_empty() {
         return;
     }
-    if at == e.tcb.recv.nxt && e.rx.len() < RX_DEPTH && e.push_rx(payload) {
+    if at == e.tcb.recv.nxt && e.push_rx(payload) {
         e.tcb.recv.nxt = e.tcb.recv.nxt.wrapping_add(payload.len() as u32);
         take_reassembled(e);
     } else if seq::gt(at, e.tcb.recv.nxt) {
@@ -58,7 +58,7 @@ fn take_reassembled(e: &mut Entry) {
     let more = e.reasm.drain_contiguous(e.tcb.recv.nxt);
     let mut taken = 0usize;
     for piece in more.chunks(MSS) {
-        if e.rx.len() >= RX_DEPTH || !e.push_rx(piece) {
+        if !e.push_rx(piece) {
             break;
         }
         taken += piece.len();
