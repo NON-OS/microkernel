@@ -19,10 +19,20 @@ use nonos_libc::mk_idle_ms;
 /// ready is picked up without a visible pause, long enough to cost nothing.
 const RETRY_MS: u64 = 250;
 
+/// Run the setup until it holds. Each reason it waits for is said once, when
+/// it first comes: a step that never holds (a service missing, a map the
+/// kernel refuses on a short machine) is named, not waited on in silence.
 pub fn wait_for_setup() -> crate::state::Context {
+    let mut said = None;
     loop {
-        if let Ok(ctx) = crate::setup::run() {
-            return ctx;
+        match crate::setup::run() {
+            Ok(ctx) => return ctx,
+            Err(why) if said != Some(why) => {
+                said = Some(why);
+                let line = alloc::format!("[LOGIN] setup waits: {why}; trying again\n");
+                let _ = nonos_libc::slice::debug_held::debug_line_if_held(line.as_ref());
+            }
+            Err(_) => {}
         }
         // Sixty-four yields, not a wait. `mk_yield` returns immediately when
         // nothing else wants the processor, so on an idle machine this loop ran
