@@ -18,4 +18,3 @@
 
 pub use super::chips::chips;
 pub use super::field::field;
-pub use super::pick::label;

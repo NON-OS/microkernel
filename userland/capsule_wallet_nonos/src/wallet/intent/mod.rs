@@ -46,6 +46,7 @@ mod unsure;
 mod why;
 
 pub use call::Publisher;
+pub use decode::decode;
 pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};
 pub use entry_bond::{escrow_credit_of, sale_credit_of};
@@ -58,7 +59,7 @@ pub use landed_read::{landed_read, machine_read};
 pub use machine::{active, Machine};
 pub use nonce::{after_gas, sign_at};
 pub use page::rows;
-pub use quote::quote_refusal;
+pub use quote::{max_cost, quote_refusal};
 pub use ready::NOT_READ_BACK;
 pub use retry::{after_sign, Turn};
 pub use review_bond::Rows;

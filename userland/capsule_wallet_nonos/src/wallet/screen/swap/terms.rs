@@ -18,23 +18,24 @@
  * Every term of the trade, open rather than folded away: the rate, how far
  * the trade moves the price, the minimum the chain will enforce, slippage,
  * the network fee and the route. A price impact large enough to hurt is
- * written out as a warning under the tile, in words.
+ * written out as a warning, in words.
  */
 
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
-use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::widgets::Rect;
 
-use crate::wallet::etna::parts::tile::{row_height, tile, tile_row};
-use crate::wallet::etna::tokens::{BAD, GAP, TEXT_3};
-use crate::wallet::etna::wrap::wrapped;
-use crate::wallet::etna::Role;
+use crate::wallet::screen::receive_address::checksummed_text;
+use crate::wallet::screen::side::cost::figure;
+use crate::wallet::screen::side::pinned::Pinned;
+use crate::wallet::screen::side::review_box::Row;
+use crate::wallet::send::dear::about;
 use crate::wallet::state::State;
-use crate::wallet::swap::{self, token};
+use crate::wallet::swap::{self, amount_text, scaled, token};
 
 const HURTS: &str = "This trade moves the price a long way against itself. A smaller \
      amount would get a better rate.";
+const ETH: &str = "ETH";
 
 fn s(f: impl Fn(&mut [u8]) -> usize) -> String {
     let mut b = [0u8; 64];
@@ -42,29 +43,51 @@ fn s(f: impl Fn(&mut [u8]) -> usize) -> String {
     String::from(core::str::from_utf8(&b[..n]).unwrap_or(""))
 }
 
-pub fn terms(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
+/// The amount typed, empty while nothing is.
+pub fn typed(state: &State) -> String {
+    match state.swap.amount_in {
+        0 => String::new(),
+        _ => s(|b| amount_text(state, true, b)),
+    }
+}
+
+/// What goes in, the account it comes back to and the most it can cost, once
+/// the trade has a price. An allowance costs its fee alone.
+pub fn pinned(state: &State) -> Option<Pinned> {
     let q = state.swap.quote;
-    if !q.ready {
-        return 0;
-    }
+    let t = token(state.swap.from);
+    q.ready.then(|| {
+        let moved = if super::click::allows(state) { 0 } else { scaled(state) };
+        let fee = state.reads.fee_ready.then(|| about(q.gas, state.reads.fee_wei));
+        Pinned {
+            amount: format!("{} {}", typed(state), t.symbol),
+            to: format!("{}, this account", checksummed_text(&state.acct.address)),
+            most: match fee {
+                Some(fee) => figure(t.symbol, t.symbol == ETH, u32::from(t.decimals), moved, fee),
+                None => format!("{} {} and a fee not read yet", typed(state), t.symbol),
+            },
+        }
+    })
+}
+
+/// The words over the terms when the trade moves the price too far.
+pub fn warning(state: &State) -> Option<&'static str> {
+    let bps = state.swap.quote.impact_bps;
+    (swap::is_warning(bps) || swap::is_dangerous(bps)).then_some(HURTS)
+}
+
+/// What comes back, large, and the terms under it.
+pub fn terms(state: &State) -> (String, Vec<Row>) {
+    let q = state.swap.quote;
     let (from, to) = (token(state.swap.from), token(state.swap.to));
-    let rows: Vec<(&str, String)> = Vec::from([
-        ("Rate", s(|b| swap::rate_text(state, b))),
-        ("Price impact", s(|b| swap::bps_text(q.impact_bps, b))),
-        ("Minimum received", s(|b| swap::min_out_text(state, b))),
-        ("Slippage", s(|b| swap::slippage_text(state, b))),
-        ("Network fee", s(|b| swap::gas_text(q.gas, b))),
-        ("Route", s(|b| swap::route_text(from, to, b))),
+    let row = |name, value| Row { name, value, mono: true };
+    let rows = Vec::from([
+        row("Rate", s(|b| swap::rate_text(state, b))),
+        row("Price impact", s(|b| swap::bps_text(q.impact_bps, b))),
+        row("Minimum received", s(|b| swap::min_out_text(state, b))),
+        row("Slippage", s(|b| swap::slippage_text(state, b))),
+        row("Network fee", s(|b| swap::gas_text(q.gas, b))),
+        row("Route", s(|b| swap::route_text(from, to, b))),
     ]);
-    let at = Rect::new(c.x, y, c.w, row_height() * rows.len() as u32);
-    tile(fb, at);
-    for (i, (name, value)) in rows.iter().enumerate() {
-        tile_row(fb, at, y + row_height() * i as u32, name, value, i + 1 == rows.len());
-    }
-    let mut h = at.h + GAP;
-    if swap::is_warning(q.impact_bps) || swap::is_dangerous(q.impact_bps) {
-        let ink = if swap::is_dangerous(q.impact_bps) { BAD } else { TEXT_3 };
-        h += wrapped(fb, c.x as i32, (y + h) as i32, c.w as i32, Role::Lead, HURTS, ink) as u32;
-    }
-    h
+    (format!("{} {}", s(|b| amount_text(state, false, b)), to.symbol), rows)
 }

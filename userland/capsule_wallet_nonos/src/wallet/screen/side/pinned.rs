@@ -54,6 +54,11 @@ pub fn waits() -> bool {
     *WAITS.lock()
 }
 
+/// A frame begins: nothing waits until a review drawn in it says so.
+pub fn begin() {
+    *WAITS.lock() = false;
+}
+
 /// Whether every one of `lines` lines is among `seen`; more than the bits
 /// hold never are.
 pub fn all_seen(seen: u32, lines: usize) -> bool {
@@ -111,7 +116,6 @@ impl Pinned {
     /// content, each line in sight marked as shown; the y under them.
     pub fn first(&self, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
         if height(self, c).is_some() {
-            *WAITS.lock() = false;
             return y;
         }
         let lines = self.lines(c.w);

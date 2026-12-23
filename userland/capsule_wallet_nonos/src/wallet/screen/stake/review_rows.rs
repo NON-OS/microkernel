@@ -14,40 +14,53 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The staking review's rows, read off the draft Confirm signs.
+//! What the staking review says, read off the draft Confirm signs.
 
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::wallet::act::Purpose;
-use crate::wallet::chain;
-use crate::wallet::send::{fee_text, Draft};
+use crate::wallet::screen::receive_address::checksummed_text;
+use crate::wallet::screen::side::cost::most;
+use crate::wallet::screen::side::pinned::Pinned;
+use crate::wallet::screen::side::review_box::{seen, way, Row};
+use crate::wallet::send::exact::exact_text;
+use crate::wallet::send::{fee_text, Draft, ASSET_NOX};
+use crate::wallet::state::State;
 
-fn hex(bytes: &[u8]) -> String {
-    let mut s = String::from("0x");
-    for b in bytes {
-        s.push_str(&format!("{b:02x}"));
-    }
-    s
+fn nox(d: &Draft) -> String {
+    format!("{} NOX", exact_text(d.amount, crate::wallet::nox::NOX_DECIMALS))
 }
 
-fn what(d: &Draft) -> String {
-    let nox = super::super::nox_amount(d.amount);
+fn what(d: &Draft) -> &'static str {
     match d.purpose {
-        Purpose::Approve => format!("Let staking take {nox} NOX"),
-        Purpose::Unstake => String::from("Close a position"),
-        _ => format!("Stake {nox} NOX"),
+        Purpose::Approve => "lets staking take the amount",
+        Purpose::Unstake => "closes the position",
+        _ => "stakes the amount",
     }
 }
 
-pub(super) fn rows(d: &Draft) -> Vec<(&'static str, String)> {
-    Vec::from([
-        ("Transaction", what(d)),
-        ("Contract", crate::wallet::etna::groups::shortened(&hex(&d.to))),
-        ("Network", String::from(chain::named(d.chain_id))),
-        ("Network fee, at most", fee_text(d.fee_cap_wei())),
-        ("Gas limit", format!("{}", d.gas)),
-        ("Nonce", format!("{}", d.nonce)),
-    ])
+/// The amount, the contract it goes to and the most it can cost. Letting
+/// staking take NOX, and closing a position, cost their fee alone.
+pub(super) fn pinned(d: &Draft, position: u64) -> Pinned {
+    let (amount, moved) = match d.purpose {
+        Purpose::Unstake => (format!("Position {position}"), 0),
+        Purpose::Approve => (nox(d), 0),
+        _ => (nox(d), d.amount),
+    };
+    Pinned { amount, to: checksummed_text(&d.to), most: most(ASSET_NOX, moved, d.fee_cap_wei()) }
+}
+
+pub(super) fn rows(state: &State, d: &Draft) -> Vec<Row> {
+    let row = |name, value: String, mono| Row { name, value, mono };
+    let mut out = Vec::from([
+        way(d.chain_id, state.net.link.route.map_or("no route", |r| r.label())),
+        row("Transaction", String::from(what(d)), false),
+        row("From", checksummed_text(&state.acct.address), true),
+    ]);
+    out.extend(seen("this account, the amount and when", "nothing"));
+    out.push(row("Network fee, at most", fee_text(d.fee_cap_wei()), true));
+    out.push(row("Gas limit and nonce", format!("{} and {}", d.gas, d.nonce), true));
+    out
 }

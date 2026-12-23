@@ -34,6 +34,18 @@ use crate::wallet::state::State;
 
 const HELD_BACK: &[u8] = b"held back: this acts once the wallet has held focus for a second";
 
+const UNSEEN: &[u8] = b"held back: scroll until the amount, the receiver and the cost were shown";
+
+/// Why a press that signs does nothing: a review with its amount, receiver
+/// or cost `unseen`, or a screen not `armed`; None when it may act.
+pub fn refusal(armed: bool, unseen: bool) -> Option<&'static [u8]> {
+    match (armed, unseen) {
+        (_, true) => Some(UNSEEN),
+        (false, false) => Some(HELD_BACK),
+        (true, false) => None,
+    }
+}
+
 pub(super) fn own(state: &State) -> Option<Shown> {
     on_show(state).filter(|s| *s != Shown::Consent)
 }
@@ -48,10 +60,7 @@ pub fn held_back(state: &mut State, press: Option<Press>) -> Option<EventOutcome
         }
         s => pressed(state.arm, Some(s), focused, now),
     };
-    if armed {
-        return None;
-    }
-    state.status = HELD_BACK;
+    state.status = refusal(armed, crate::wallet::screen::side::pinned::waits())?;
     Some(EventOutcome::Repaint)
 }
 

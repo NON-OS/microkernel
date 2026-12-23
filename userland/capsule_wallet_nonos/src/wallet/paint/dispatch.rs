@@ -29,6 +29,7 @@ use crate::wallet::state::{
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
     /* What the wallet said last, drawn by the frame above the status line. */
     crate::wallet::etna::notice::set(core::str::from_utf8(state.status).unwrap_or(""));
+    screen::side::pinned::begin();
     if state.locked {
         screen::locked::locked(state, fb);
     } else if state.keys.backup_active {

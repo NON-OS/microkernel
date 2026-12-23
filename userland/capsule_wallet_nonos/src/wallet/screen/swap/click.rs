@@ -35,10 +35,15 @@ pub fn failure(state: &State) -> Option<&'static str> {
         .then_some(UNPRICED)
 }
 
+/// Whether the button signs only an allowance for the token paid.
+pub fn allows(state: &State) -> bool {
+    !token(state.swap.from).is_native() && state.swap.step == 0
+}
+
 pub fn action(state: &State) -> &'static str {
     if !state.swap.quote.ready {
         "Enter an amount"
-    } else if !token(state.swap.from).is_native() && state.swap.step == 0 {
+    } else if allows(state) {
         "Approve"
     } else {
         "Swap"

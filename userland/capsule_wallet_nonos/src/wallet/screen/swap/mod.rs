@@ -17,6 +17,5 @@
 /* The Swap screen on the Etna frame. */
 
 pub mod click;
-mod pair;
 pub mod show;
 mod terms;

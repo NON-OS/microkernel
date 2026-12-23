@@ -44,6 +44,10 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     let guarded = crate::wallet::order::guard::poll::guarded(p);
     let act = action.is_some() && (!guarded || p.armed) && !greyed(state, Press::Footer(1));
     let close = closable(p);
+    if let Some(l) = &consent {
+        let buy = action.map(|a| (a, Press::Footer(1), act));
+        return super::consent_screen::show(state, fb, p, l, buy, close);
+    }
     let status = crate::wallet::screen::status::parts(state);
     let second = another(p);
     let mut footer = alloc::vec![("Close", Weight::Secondary, close)];
@@ -65,7 +69,7 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     };
     let mut l = begin(fb, &spec);
     let c = l.content;
-    let y = super::body::paint(p, consent.as_ref(), fb, c, sentence);
+    let y = super::body::paint(p, fb, c, sentence);
     hits::reach(y, state.scroll, l.content_bottom);
     end(fb, &spec, &mut l);
     edges(&l, &footer.iter().map(|f| f.2).collect::<alloc::vec::Vec<_>>());

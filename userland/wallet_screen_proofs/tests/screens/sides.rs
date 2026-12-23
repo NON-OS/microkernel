@@ -107,8 +107,25 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_96_review_no_route", side_states::no_route(crate::send_states::review())),
         ("side_97_review_private_split", split(crate::private_states::review())),
         ("side_98_send_private_refused", crate::private_states::refused()),
+        ("side_30_review_stake", crate::armed_states::staking()),
+        ("side_31_review_unstake", crate::armed_states::unstaking()),
+        ("side_32_review_bond", crate::armed_states::bond()),
+        ("side_33_bond_sent", crate::armed_states::bond_sent()),
+        ("side_34_review_purchase", crate::armed_states::consent()),
+        ("side_35_swap", crate::armed_states::swap()),
         ("side_99_receive_private_failed", crate::receive_states::failed()),
     ]
+}
+
+/// The screens whose golden name holds `only`, at the smallest size, or with
+/// "pins" the rules of pins.rs: a quick look while a screen is worked on.
+pub fn check_only(only: &str) {
+    if only == "pins" {
+        return crate::pins::pins_all();
+    }
+    for (name, state) in screens().iter().filter(|(n, _)| n.contains(only)) {
+        check(name, &shot(state, 4, USUAL));
+    }
 }
 
 /// Each screen at each size and at Large Text; called from the one test

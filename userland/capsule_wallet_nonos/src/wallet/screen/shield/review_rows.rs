@@ -22,7 +22,6 @@
 use alloc::format;
 use alloc::string::String;
 
-pub use super::review_list::rows;
 use crate::wallet::state::shield_ui::*;
 
 /* Said before a self-settlement is confirmed, as the apps say it. */

@@ -99,6 +99,8 @@ On the Private side, on Ethereum mainnet, `Send` pays a `nox1` address from the 
 
 The two sides send from two `0x` accounts of the same words. A deposit leaves from the account the Ethereum side shows, since the pool takes a deposit from the account that sends it. A private payment, a withdrawal and an insert leave from the Private side's own account, `m/44'/60'/0'/0/1`, which signs with its own key, takes its own nonces and pays the fee from its own ETH. The wallet opens it from the words the first time it is needed and never lists it among the Ethereum side's accounts; restored in an ordinary Ethereum wallet, it is the second address of the words. `Receive` on the Private side shows its address under the `nox1` address, to send it ETH for the fees: ETH sent to it from the account the Ethereum side shows ties the two together in public. When it holds too little for a fee, the review says so and nothing is signed.
 
+The reviews of staking, of the shield service, of a publisher and of a purchase have the same layout: the amount, the receiver and the most it can cost stand by the button that signs. Those are signed by a press, once the window has held focus over the review for a second.
+
 At the larger Text sizes a screen can be taller than the window. The main area then scrolls by the wheel, the arrow keys and Page Up and Page Down, under a left column and a row of buttons that stay where they are; a control scrolled out of sight takes no press until it is back. At the largest sizes the two sides of the switch sit one over the other, and the places close up. The route, the network and the last block read stay at the foot of the column at every size.
 
 ## What the wallet does not do

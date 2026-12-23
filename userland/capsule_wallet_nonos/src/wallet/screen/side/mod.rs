@@ -17,15 +17,15 @@
 //! The screens of the two wallets on the new frame (look/): the welcome,
 //! and the home, send, review, receive and settings of each side.
 
-mod actions;
+pub mod actions;
 pub mod activity;
 mod activity_rows;
 pub mod backup;
 pub mod cells;
-mod chips;
+pub mod chips;
 pub mod cost;
 mod fee_line;
-mod field;
+pub mod field;
 mod figure;
 pub mod frame;
 mod home_absent;
@@ -33,7 +33,7 @@ pub mod home_private;
 pub mod home_public;
 pub mod notes;
 pub mod notes_rows;
-mod notice;
+pub mod notice;
 mod notices;
 pub mod pinned;
 mod pool_words;
@@ -42,6 +42,7 @@ pub mod receive;
 mod receive_col;
 pub mod restore;
 pub mod review_box;
+pub mod review_call;
 pub mod review_private;
 pub mod review_public;
 mod seen_by;
