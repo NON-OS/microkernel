@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! driver.usb_msc0: USB mass storage over Bulk-Only Transport, served to the
+//! kernel's block layer in 512-byte sectors.
+
 #![no_std]
 #![no_main]
 

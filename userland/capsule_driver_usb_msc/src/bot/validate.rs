@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A status wrapper held to the command it answers: its tag echoed, its
+//! residue no more than was asked, and the bytes that moved taken from it.
+
 use crate::bot::CommandStatus;
 
 /// The result of a status wrapper that passed validation. `transferred` is how

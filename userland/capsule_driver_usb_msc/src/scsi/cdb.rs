@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed SCSI command blocks the driver sends: INQUIRY, READ CAPACITY(10),
+//! READ(10) and WRITE(10), as SPC and SBC lay them out.
+
 pub fn inquiry() -> ([u8; 16], u8) {
     let mut cdb = [0u8; 16];
     cdb[0] = 0x12;

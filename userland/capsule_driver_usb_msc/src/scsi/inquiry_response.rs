@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The standard INQUIRY answer (SPC-4, 6.6.2): the device type, whether its
+//! medium is removable, and its vendor, product and revision.
+
 /// The standard INQUIRY data length we request and decode (SPC "standard
 /// inquiry data" through the product-revision field).
 pub const INQUIRY_DATA_LEN: usize = 36;

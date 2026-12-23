@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fixed-format sense data (SPC-4, 4.5.3): the sense key and the additional
+//! sense code pair a caller branches on; any other format is refused.
+
 /// The smallest fixed-format sense buffer that still carries the ASC/ASCQ pair
 /// (bytes 12 and 13), which is what callers actually branch on.
 pub const SENSE_MIN_LEN: usize = 14;

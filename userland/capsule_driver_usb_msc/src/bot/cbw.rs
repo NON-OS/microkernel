@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Bulk-Only Transport command block wrapper (USB MSC BOT 1.0, 5.1): the
+//! 31 bytes that carry a SCSI command, its tag, length and direction.
+
 use crate::protocol::CBW_LEN;
 
 const CBW_SIGNATURE: u32 = 0x4342_5355;

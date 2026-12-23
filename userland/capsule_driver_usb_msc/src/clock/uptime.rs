@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Milliseconds since boot, from the kernel, for the waits on a device.
+
 use nonos_libc::mk_uptime_ms;
 
 /// Milliseconds since boot, or None when the kernel would not say.

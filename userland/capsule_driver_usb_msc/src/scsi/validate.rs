@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A block request from the wire: an LBA and a block count of at least one
+//! and at most MAX_TRANSFER_BLOCKS, before it becomes a READ(10) or WRITE(10).
+
 use crate::protocol::{E_INVAL, E_OVERFLOW, MAX_TRANSFER_BLOCKS};
 
 pub fn block_request(body: &[u8]) -> Result<(u32, u16), i32> {

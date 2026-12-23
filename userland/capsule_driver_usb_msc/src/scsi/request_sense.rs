@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! REQUEST SENSE (SPC-4, 6.29), sent to learn why a command ended in CHECK
+//! CONDITION.
+
 /// REQUEST SENSE (SPC opcode 0x03): fetch the sense data that explains the last
 /// CHECK CONDITION. `alloc_len` bounds how many sense bytes the device returns
 /// and lands in the allocation-length field. Returns the 16-byte CDB and its

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A bound mass storage interface: its number, its bulk endpoints, their
+//! packet sizes and bursts, and the set of them a configuration gives.
+
 use crate::protocol::MAX_BINDINGS;
 
 #[derive(Clone, Copy, Default)]

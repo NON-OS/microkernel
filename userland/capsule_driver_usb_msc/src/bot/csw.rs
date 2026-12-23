@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Bulk-Only Transport command status wrapper (USB MSC BOT 1.0, 5.2): the
+//! 13 bytes a device answers with, read only in their exact shape.
+
 use crate::protocol::{CSW_LEN, E_INVAL, E_PHASE};
 
 const CSW_SIGNATURE: u32 = 0x5342_5355;

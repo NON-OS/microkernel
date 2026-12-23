@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The READ CAPACITY(10) answer (SBC-3, 5.16.2): the last LBA and the block
+//! length, and the device geometry they give.
+
 /// The READ CAPACITY(10) response length: the last LBA and the block length,
 /// both big-endian 32-bit fields.
 pub const CAPACITY_DATA_LEN: usize = 8;
