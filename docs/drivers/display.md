@@ -30,6 +30,7 @@ The loader makes the GOP mode choice, `init_framebuffer` maps it in the kernel, 
 ## Parts
 
 - [The GOP framebuffer, virtio-gpu, Bochs BGA, and a compositor started again](display-paths.md)
+- [The boot screen engine of the loader and its serial mirror](display-boot-screens.md)
 
 ## What a good boot shows
 
