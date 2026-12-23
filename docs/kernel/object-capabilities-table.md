@@ -74,7 +74,7 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:86-95`](../../src/sysca
 | `EINVAL` | a handle out of range, source and target the same, or a kind `KNEW` does not make |
 | `ENOENT` | the source slot is empty |
 | `EBUSY` | the target slot is taken |
-| `EPERM` | rights would grow, a second badge, mint on another kind, or a class the table does not admit |
+| `EPERM` | rights would grow, a second badge, mint on another kind, or a class the table does not admit; for every call, a program with no powers left ([`src/syscall/contract/cap_table/mk.rs:57`](../../src/syscall/contract/cap_table/mk.rs#L57 "is_valid")) |
 | `EAGAIN` | the step clock ran out, or the object quota is spent |
 | `ENOSPC` | every object index is live |
 | `ENOMEM` | the kernel had no memory to take the step |
