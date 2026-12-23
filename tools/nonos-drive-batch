@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""One image, one boot, many rows: each row's steps taken in turn on the same
+machine, and one evidence record per row.
+
+    tools/nonos-drive-batch --image IMG --out DIR --rows FILE [--qemu-arg ARG ...]
+    tools/nonos-drive-batch --rows FILE --check
+
+The rows file and its steps are described in tools/nonos_drive/batch.py.
+--check reads the rows file, says what is wrong with it or how many rows and
+steps it holds, and boots nothing.
+
+DIR/evidence.jsonl gets one line per row as the row ends: its status (pass,
+fail, error or skipped), the step it stopped at and why, when it ran and for
+how long, the bytes of DIR/serial.log it covers and their last lines, and the
+files it left in DIR/ROW/ (its shots, and the registers of a step that
+waited in vain). DIR/batch.json names the image and the rows file by sha256,
+the commit, and the counts. A row that fails does not stop the next one; the
+exit status is 0 only when every row passed.
+"""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nonos_drive.batch import RowsError, parse, run_rows, stamp, summary  # noqa: E402
+
+QMP = ROOT / "target/qemu/qmp.sock"
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def commit():
+    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rows", required=True, type=Path)
+    ap.add_argument("--image")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--qemu-arg", action="append", default=[])
+    ap.add_argument("--check", action="store_true", help="read the rows file and boot nothing")
+    a = ap.parse_args()
+    try:
+        rows = parse(a.rows.read_text())
+    except (OSError, UnicodeDecodeError, RowsError) as e:
+        sys.exit(f"nonos-drive-batch: {a.rows}: {e}")
+    if a.check:
+        print(f"nonos-drive-batch: {a.rows}: {len(rows)} rows, {sum(len(r.steps) for r in rows)} steps")
+        return 0
+    if not a.image or not a.out:
+        ap.error("--image and --out are needed to boot")
+    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):
+        ap.error(f"--out {a.out}: not an empty folder; the files of an earlier run would be read as this one's")
+    sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+    from qmp import Qmp
+    from nonos_drive import machine
+    from nonos_drive.step import run
+    a.out.mkdir(parents=True, exist_ok=True)
+    serial = a.out / "serial.log"
+    serial.write_text("")
+    QMP.unlink(missing_ok=True)
+    head = {"image": a.image, "image_sha256": sha256(a.image), "rows": str(a.rows),
+            "rows_sha256": sha256(a.rows), "commit": commit(), "started": stamp(time.time())}
+    qemu = machine.start(ROOT, a.image, a.out, serial, a.qemu_arg)
+    records = []
+    try:
+        with open(a.out / "evidence.jsonl", "w") as evidence:
+            try:
+                q = Qmp(str(QMP), wait=600)
+            except Exception as e:  # the machine never came up: every row is skipped, none left out
+                records = run_rows(None, rows, a.out, str(serial), None, evidence,
+                                   dead=f"{type(e).__name__}: {e}")
+            else:
+                records = run_rows(q, rows, a.out, str(serial), run, evidence)
+                try:
+                    q.quit()
+                except Exception:
+                    pass
+    finally:
+        machine.stop(qemu)
+    counts, ok = summary(records)
+    head.update(finished=stamp(time.time()), counts=counts, ok=ok)
+    (a.out / "batch.json").write_text(json.dumps(head, indent=1, sort_keys=True) + "\n")
+    print(f"nonos-drive-batch: {', '.join(f'{n} {k}' for k, n in sorted(counts.items()))}; {a.out}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

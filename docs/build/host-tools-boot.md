@@ -9,6 +9,7 @@ The host tools that boot a sealed image, drive it and serve package mirrors to a
 | `tools/nonos_qemu`, started by `tools/nonos-qemu` | boots a sealed image under QEMU on a q35 machine with UEFI firmware; `devices` adds a virtio display and RNG, a USB controller, Intel HD Audio, a network card unless `--net off`, a [TPM](../overview/glossary-stark-proof.md#tpm) on a CRB interface with `--tpm`, and a QMP control socket ([`tools/nonos_qemu/machine.py:130-142`](../../tools/nonos_qemu/machine.py#L130-L142 "ingress_path")); each boot lays the system partition and the variable store fresh, and `--keep-machine` boots on that of the last boot instead (`disk.vars_store`, `tools/nonos_qemu/disk.py`) | `make boot`, `make dev-boot` and `nix run .#qemu` (`qemu`, [`tools/nix/apps.nix:43-53`](../../tools/nix/apps.nix#L43-L53 "qemu")) | `nix run .#qemu -- --tpm --headless --timeout 600` |
 | `tools/nonos-dev-image` | builds the [development image](../overview/glossary-claim-epoch.md#development-image) of a [build profile](../overview/glossary-boot-root-record.md#build-profile), that of the `qemu` profile unless `--profile` names another, in a copy of the checkout under `target/dev/tree`, and seals it with throwaway keys made in that copy (`TREE`, `tools/nonos-dev-image:18-45`) | `make dev-image` (`DEV_ATTR`, `Makefile:73-75`) | `make dev-image PROFILE=hardened` |
 | `tools/nonos-drive` | boots an image headless with a software TPM, then drives it from a list of input steps over the QEMU control socket, taking screenshots (`QMP`, `tools/nonos-drive`, `tools/nonos_drive/`); an `until` step that times out first writes the registers of every CPU and the code at the PC of each one to `DIR/stuck.txt` (`tools/nonos_drive/dump.py`) | by hand | `python3 tools/nonos-drive --image IMG --out target/drive shot:start` |
+| `tools/nonos-drive-batch` | boots an image once and runs a file of rows on it, each row a list of drive steps, writing one evidence record per row to `evidence.jsonl` in the output folder; a row that fails or errors does not stop the rows after it (`run_rows`, `tools/nonos_drive/batch.py`) | by hand | `python3 tools/nonos-drive-batch --rows rows.txt --image IMG --out target/batch` |
 | `tools/nonos-mirror-relay` | serves five package mirrors to a booted guest over plain HTTP on loopback, fetching each path over HTTPS and caching it, and a package the market catalogue lists only as the bytes its lock pins (`HOSTS`, `tools/nonos-mirror-relay:52`; `tools/nonos_mirror_relay/pins.py`) | by hand | `nix develop --command python3 tools/nonos-mirror-relay --cache target/mirror-cache` |
 
 [Make targets](make-targets.md) lists every option of a QEMU boot.
@@ -32,6 +33,22 @@ The host tools that boot a sealed image, drive it and serve package mirrors to a
 ```
 python3 tools/nonos-drive --image target/dev/tree/target/release/qemu-dev/nonos.img \
   --out target/drive 'until:Capsules spawned:900' wait:20 shot:desktop
+```
+
+Not tested in this release.
+
+### Run many rows on one boot
+
+`nonos-drive-batch --rows FILE` reads a file of rows. A row starts with a line `[id] title`, and the lines under it are its steps, one per line, in the words of `nonos-drive` and two more: `expect:TEXT` or `expect:TEXT:SECS` waits for `TEXT` on the serial console written since the row started, 60 seconds unless `SECS` says otherwise, and `absent:TEXT` fails the row when `TEXT` appears on the serial console while it runs. Blank lines and lines that start with `#` are skipped. A file with a step before any row, an id used twice, a row with no steps or a step it does not know is refused with the number of its line (`parse`, `tools/nonos_drive/batch.py`), and `--check` reads the file and stops there.
+
+It boots the image once, like `nonos-drive`, and runs the rows in order. Each row writes its screenshots to a folder named after its id, and its record to `evidence.jsonl` as soon as it ends: its status (`pass`, `fail`, `error` or `skipped`), the step that failed and why, when it started and how long it took, the span of the serial console it covers and the last lines of that span. A row that fails or errors does not stop the next one. Before a row passes, and when one of its steps does not happen, QEMU is asked for the state of the machine; a closed monitor or a guest that panicked or shut down makes that row an `error`, and every row left is recorded as `skipped` (`run_rows`, `tools/nonos_drive/batch.py`). `--out` must be an empty folder, so no screenshot of an earlier run is read as evidence of this one. `batch.json` holds the SHA-256 of the image and of the rows file, the commit and the count of each status, and the tool exits 0 only when every row passed (`main`, `tools/nonos-drive-batch`).
+
+```
+[desktop] the desktop comes up
+until:Capsules spawned:900
+wait:20
+shot:desktop
+absent:panic
 ```
 
 Not tested in this release.
