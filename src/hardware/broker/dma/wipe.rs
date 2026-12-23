@@ -31,9 +31,10 @@
 use super::records::try_each;
 use super::scrub::scrub;
 
-/// Zero every frame a live grant holds and every run kept for a device's
-/// wipe. The grants stay recorded; the machine is about to stop. The number
-/// of grants wiped, or `None` if either table stayed held.
+/// Zero every frame a live grant holds, every run kept for a device's wipe,
+/// and every run the allocator quarantines for a device. The grants stay
+/// recorded; the machine is about to stop. The number of grants wiped, or
+/// `None` if any of the three stayed held.
 pub fn wipe_live_grants() -> Option<usize> {
     crate::smp::free_after_stop(&super::records::RECORDS);
     crate::smp::free_after_stop(&super::kept::KEPT);
@@ -50,7 +51,9 @@ pub fn wipe_live_grants() -> Option<usize> {
         },
         again,
     );
-    // The runs kept for their devices' wipes hold the same traffic.
+    // The runs kept for their devices' wipes hold the same traffic, and so do
+    // the runs the allocator holds for a device.
     let kept = super::kept::scrub_all(again);
-    (seen && kept).then_some(wiped)
+    let held = crate::memory::phys::quarantine::scrub_held(scrub, again);
+    (seen && kept && held).then_some(wiped)
 }

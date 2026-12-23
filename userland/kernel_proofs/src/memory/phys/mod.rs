@@ -72,6 +72,8 @@ pub fn walk_usable(sorted: &[(u64, u64)], start: u64, end: u64, gap: impl FnMut(
 
 #[cfg(test)]
 mod staged_run_tests;
+#[cfg(test)]
+mod wipe_held_tests;
 // The rule of a promise for every count, where Kani builds (lib.rs
 // mounts the test groups of stage_books/ for tests alone).
 #[cfg(kani)]

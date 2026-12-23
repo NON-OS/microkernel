@@ -30,6 +30,8 @@ use spin::Mutex;
 mod lent;
 #[path = "quarantine_rule.rs"]
 mod rule;
+#[path = "quarantine_scrub.rs"]
+mod walk;
 
 pub(crate) use lent::Swallowed;
 
@@ -50,6 +52,15 @@ pub fn hold_lent(start: u64, len: u64) {
         HELD.lock().lent.push((start, len));
         ANY.store(true, Ordering::Release);
     }
+}
+
+/// The power-off wipe's share, once every device has stopped mastering the
+/// bus: each run held, kept or lent, handed to `scrub`, with every frame
+/// freed into it. A lock left held by a halted CPU is taken from it; false
+/// when a CPU still running keeps it past what `again` allows.
+pub fn scrub_held(scrub: impl FnMut(u64, u64), again: impl FnMut() -> bool) -> bool {
+    crate::smp::free_after_stop(&HELD);
+    walk::scrub_runs(ANY.load(Ordering::Acquire), || HELD.try_lock(), scrub, again)
 }
 
 /// Called by the allocator free, under its lock: true when the free is

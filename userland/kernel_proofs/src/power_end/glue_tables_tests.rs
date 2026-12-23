@@ -69,6 +69,7 @@ fn the_tables_only_tried_are_freed_from_a_halted_cpu_first() {
             "free_after_stop(&super::kept::KEPT)",
             "kept::scrub_all(",
         ),
+        (src!("memory/phys/quarantine.rs"), "free_after_stop(&HELD)", "HELD.try_lock()"),
         (src!("sys/policy/hostname/wipe.rs"), "STATE.free_after_stop()", "STATE.try_lock()"),
         (src!("log/manager/lifecycle.rs"), "LOGGER.free_after_stop()", "LOGGER.try_lock()"),
     ] {

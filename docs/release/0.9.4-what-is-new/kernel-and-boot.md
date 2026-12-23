@@ -48,7 +48,7 @@ flowchart LR
 - **Job control and threads.** MkJob stops or continues a child for a shell, MkExitGroup ends every thread of a group, MkThreadName names a thread, and MkThreadRedirect sends a thread of the caller to a user handler at its next return to user mode, which `pthread_cancel` needs. [`src/syscall/microkernel/job.rs:25`](../../../src/syscall/microkernel/job.rs#L25 "sys_job"), [`src/syscall/microkernel/process/thread_name.rs:34`](../../../src/syscall/microkernel/process/thread_name.rs#L34 "sys_thread_name"), [`src/process/redirect/call.rs:28`](../../../src/process/redirect/call.rs#L28 "sys_thread_redirect")
 - **MkMprotect** changes the protection of pages of the caller, every page judged before any changes, under the lock of the address space until the TLB round ends. [`src/syscall/microkernel/memory/mprotect.rs:38`](../../../src/syscall/microkernel/memory/mprotect.rs#L38 "sys_mprotect")
 - **Stores into another address space** translate each 4 KiB page on its own, so a write never leaves its frame (NKA-2026-020). [`src/memory/asid_store/mod.rs:37`](../../../src/memory/asid_store/mod.rs#L37 "store_in_asid")
-- **Parked lends give frames back.** A frame freed while lent to a block driver is recorded and returned once the fenced unmap is confirmed (row O-K11). [`src/memory/phys/quarantine_lent.rs:87`](../../../src/memory/phys/quarantine_lent.rs#L87 "swallow")
+- **Parked lends give frames back.** A frame freed while lent to a block driver is recorded and returned once the fenced unmap is confirmed (row O-K11). [`src/memory/phys/quarantine_lent.rs:93`](../../../src/memory/phys/quarantine_lent.rs#L93 "swallow")
 
 ### Consent, drives and the TPM
 
