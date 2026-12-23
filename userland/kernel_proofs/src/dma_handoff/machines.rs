@@ -22,11 +22,11 @@
 use super::dma::DmaHandoff;
 use super::dma_pass::DmaHw;
 use super::dma_plan::{same_device, Endpoint};
-pub(super) use super::machine_parts::{f, machine, pages, record};
+pub(crate) use super::machine_parts::{f, machine, pages, record};
 
-pub(super) type Key = (u16, u8, u8);
+pub(crate) type Key = (u16, u8, u8);
 
-pub(super) struct Function {
+pub(crate) struct Function {
     pub ep: Endpoint,
     pub bars: Vec<(u64, u64)>,
     pub stolen: Option<(u64, u64)>,
@@ -37,7 +37,7 @@ pub(super) struct Function {
     pub via: Option<Key>,
 }
 
-pub(super) struct Machine {
+pub(crate) struct Machine {
     pub funcs: Vec<Function>,
     /// Reserved memory, base and length.
     pub ram: Vec<(u64, u64)>,
