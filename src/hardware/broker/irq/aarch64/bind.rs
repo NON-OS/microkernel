@@ -16,7 +16,7 @@
 
 //! aarch64 IRQ `bind`: checks the claim and epoch, hands message binds to
 //! the MSI path, and binds a shared line that matches the device
-//! published IRQ to a pending slot and the trampoline.
+//! own lines to a pending slot and the trampoline.
 
 use crate::arch::aarch64::gic;
 use crate::arch::aarch64::interrupt_controller::lines;
@@ -46,24 +46,19 @@ pub fn bind(pid: u32, req: IrqBindRequest) -> Result<IrqBindResult, IrqBindError
         return Err(IrqBindError::NotDeviceIrq);
     }
 
-    // Match the request against the broker-published device IRQ: the
-    // capsule never invents intids, and no published source means no bind.
+    // Match the request against the lines the device tree gives this device:
+    // the capsule never invents one, and no published line means no bind.
     let dev = table::list()
         .into_iter()
         .find(|r| r.device_id == req.device_id)
         .ok_or(IrqBindError::UnknownDevice)?;
-    if dev.irq_source == 0 {
-        return Err(IrqBindError::NotDeviceIrq);
-    }
-    if dev.irq_source != req.irq_source {
-        return Err(IrqBindError::NotDeviceIrq);
-    }
+    let edge = super::trigger::of_device(&dev, req.irq_source).ok_or(IrqBindError::NotDeviceIrq)?;
     // The slot is taken before the line is touched: configure disables the
     // line to rewrite its trigger, and a second bind refused only after it
     // left the line of the first holder off for good (NKA-2026-088).
     let (e, grant_id) = pending_alloc::alloc(req.irq_source, pid, req.device_id, claim.epoch)
         .ok_or(IrqBindError::AlreadyBound)?;
-    if let Err(err) = super::trigger::configure(req.irq_source) {
+    if let Err(err) = super::trigger::configure(req.irq_source, edge) {
         pending_find::free(e);
         return Err(err);
     }

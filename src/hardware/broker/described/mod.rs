@@ -25,6 +25,7 @@
 
 mod interface;
 mod iommus;
+mod irqs;
 mod lookup;
 mod quiesce;
 mod record;
@@ -35,7 +36,8 @@ mod window;
 
 pub use interface::Interface;
 pub use iommus::{DescribedIommus, MAX_DESCRIBED_STREAMS};
-pub(in crate::hardware::broker) use lookup::{dma_window, iommus};
+pub use irqs::DescribedIrqs;
+pub(in crate::hardware::broker) use lookup::{dma_window, iommus, trigger};
 pub(in crate::hardware::broker) use quiesce::stop;
 pub use register::{register, Described};
 pub use window::BusWindow;

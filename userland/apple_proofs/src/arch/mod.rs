@@ -5,7 +5,7 @@
 #[path = "../../../../src/arch/aarch64"]
 pub mod aarch64 {
     pub use crate::apple;
-    pub use crate::irq_bench::{boot, cpu, pci_intx, platform_devices};
+    pub use crate::irq_bench::{boot, cpu, pci_intx};
 
     pub mod gic {
         pub mod intid;

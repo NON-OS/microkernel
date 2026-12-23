@@ -69,14 +69,14 @@ fn a_device_behind_an_aic_keeps_its_interrupt() {
     let aic =
         |die, number| Some(PlatformIrq { source: IrqSource::Aic { die, number }, edge: false });
     for name in ["apple,t8122-aic3", "apple,aic2", "apple,aic"] {
-        assert_eq!(node(name, 3, &[0, 1511, 4]).unwrap().irq, aic(0, 1511), "{name}");
+        assert_eq!(node(name, 3, &[0, 1511, 4]).unwrap().irqs[0], aic(0, 1511), "{name}");
     }
-    assert_eq!(node("apple,aic2", 4, &[0, 1, 9, 4]).unwrap().irq, aic(1, 9));
-    assert_eq!(node("apple,t8122-aic3", 3, &[1, 2, 4]).unwrap().irq, None, "a FIQ");
+    assert_eq!(node("apple,aic2", 4, &[0, 1, 9, 4]).unwrap().irqs[0], aic(1, 9));
+    assert_eq!(node("apple,t8122-aic3", 3, &[1, 2, 4]).unwrap().irqs[0], None, "a FIQ");
     // The same cells mean an SPI to a GIC, and nothing to any other.
     let spi = Some(PlatformIrq { source: IrqSource::Spi(41), edge: false });
-    assert_eq!(node("arm,gic-400", 3, &[0, 9, 4]).unwrap().irq, spi);
-    assert_eq!(node("brcm,bcm2836-l1-intc", 3, &[0, 9, 4]).unwrap().irq, None);
+    assert_eq!(node("arm,gic-400", 3, &[0, 9, 4]).unwrap().irqs[0], spi);
+    assert_eq!(node("brcm,bcm2836-l1-intc", 3, &[0, 9, 4]).unwrap().irqs[0], None);
 }
 
 #[test]
@@ -85,4 +85,23 @@ fn a_device_with_a_broken_interrupt_is_left_out() {
     assert_eq!(node("apple,t8122-aic3", 3, &[7, 9, 4]), None);
     assert_eq!(node("apple,t8122-aic3", 3, &[0, 9]), None);
     assert_eq!(node("apple,t8122-aic3", 2, &[0, 9]), None);
+}
+
+#[test]
+fn every_interrupt_of_a_node_is_kept_in_its_place() {
+    // The SSD of the M5, with the FIQ of a core among them, then nothing more.
+    let listed = [0, 1143, 4, 1, 2, 4, 0, 1144, 1];
+    let d = node("apple,t8122-aic3", 3, &listed).unwrap();
+    let aic = |number, edge| Some(PlatformIrq { source: IrqSource::Aic { die: 0, number }, edge });
+    assert_eq!(d.irqs[..4], [aic(1143, false), None, aic(1144, true), None]);
+    // One broken entry anywhere leaves the device out.
+    assert_eq!(node("apple,t8122-aic3", 3, &[0, 1143, 4, 0, 1144, 2]), None);
+}
+
+#[test]
+fn interrupts_past_the_eighth_are_not_kept() {
+    let ten: Vec<u32> = (0..10).flat_map(|n| [0, 100 + n, 4]).collect();
+    let d = node("apple,t8122-aic3", 3, &ten).unwrap();
+    assert_eq!(d.irqs.iter().flatten().count(), 8);
+    assert_eq!(d.irqs[7].unwrap().source, IrqSource::Aic { die: 0, number: 107 });
 }

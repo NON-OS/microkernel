@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Described device lookups: `dma_window` and `iommus` return a published
-//! device bus DMA window and IOMMU streams.
+//! Described device lookups: `dma_window`, `iommus` and `trigger` return the
+//! bus DMA window, the IOMMU streams and the lines of a published device.
 
 use super::iommus::DescribedIommus;
 use super::state::DESCRIBED;
@@ -30,4 +30,10 @@ pub(in crate::hardware::broker) fn dma_window(device_id: u64) -> Option<Option<B
 /// `None` for a device this module did not publish; else its `iommus`.
 pub(in crate::hardware::broker) fn iommus(device_id: u64) -> Option<DescribedIommus> {
     DESCRIBED.read().iter().find(|e| e.device_id == device_id).map(|e| e.iommus)
+}
+
+/// `None` for a device this module did not publish; else the trigger of
+/// `line`, or `Some(None)` when its node does not list it.
+pub(in crate::hardware::broker) fn trigger(device_id: u64, line: u32) -> Option<Option<bool>> {
+    DESCRIBED.read().iter().find(|e| e.device_id == device_id).map(|e| e.irqs.trigger(line))
 }

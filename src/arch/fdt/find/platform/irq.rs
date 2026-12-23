@@ -14,14 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `first_shared`: the first interrupt of a node when it is a GIC SPI or a
-//! device interrupt of an Apple AIC, with its trigger; falling-edge or
-//! low-level flags are refused.
+//! `shared`: an interrupt of a node when it is a GIC SPI or a device interrupt
+//! of an Apple AIC, with its trigger; falling-edge or low-level flags are
+//! refused.
 
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
-use crate::arch::fdt::irq::{aic_irq, gic_intid};
-use crate::arch::fdt::node::NodeRef;
+use crate::arch::fdt::irq::{aic_irq, gic_intid, Specifier};
 use crate::arch::fdt::parser::Fdt;
 
 use super::super::aic::NEEDLES as AIC;
@@ -34,13 +33,10 @@ use super::device::{IrqSource, PlatformIrq};
 const EDGE_RISING: u32 = 1;
 const LEVEL_HIGH: u32 = 4;
 
-/// The first interrupt of the node when a device can raise it. A line to another
+/// The interrupt `spec` names when a device can raise it. A line to another
 /// controller (the legacy ARMC of the Pi) is not one the broker can route, and a
 /// PPI or an AIC FIQ is that of a CPU, not those of a device.
-pub(super) fn first_shared(fdt: &Fdt, node: &NodeRef) -> Result<Option<PlatformIrq>, FdtError> {
-    let Some(spec) = fdt.interrupt(node, 0)? else {
-        return Ok(None);
-    };
+pub(super) fn shared(fdt: &Fdt, spec: &Specifier) -> Result<Option<PlatformIrq>, FdtError> {
     if fdt.compatible_with(&spec.controller, AIC)?.is_some() {
         return Ok(aic_irq(spec.cells)?.map(|irq| PlatformIrq {
             source: IrqSource::Aic { die: irq.die, number: irq.number },

@@ -11,8 +11,11 @@ use crate::hardware::broker::irq::types::IrqBindRequest;
 use crate::irq_bench_chip::CHIP;
 
 /// A device id, its holder and the line its record names.
-pub const DEVICES: [(u64, u32, u32); 4] = [(1, 71, SSD), (2, 72, USB), (3, 73, TICK), (4, 74, SPI)];
+pub const DEVICES: [(u64, u32, u32); 5] =
+    [(1, 71, SSD), (2, 72, USB), (3, 73, TICK), (4, 74, SPI), (5, 75, OTHER_SPI)];
+/// The lines of two PCI functions.
 pub const SPI: u32 = 41;
+pub const OTHER_SPI: u32 = 42;
 /// Lines of the M5: ans 1143, usb-drd0 1511 (docs/hardware/apple-m5-j813-adt.tsv).
 pub const SSD: u32 = 1179;
 pub const USB: u32 = 1547;
@@ -112,14 +115,33 @@ pub mod cpu {
 }
 
 pub mod pci_intx {
-    pub fn trigger(_line: u32) -> Option<bool> {
-        None
+    /// The interrupt-map of the machine names the lines of both functions.
+    pub fn trigger(line: u32) -> Option<bool> {
+        [super::SPI, super::OTHER_SPI].contains(&line).then_some(false)
     }
 }
 
-pub mod platform_devices {
-    pub fn trigger(line: u32) -> Option<bool> {
-        super::DEVICES.iter().any(|d| d.2 == line).then_some(false)
+pub mod described {
+    use super::{SSD, TICK, USB};
+    use crate::hardware::broker::described::irqs::DescribedIrqs;
+
+    /// The SSD lists three interrupts with a hole, the USB controller one.
+    pub fn trigger(device_id: u64, line: u32) -> Option<Option<bool>> {
+        let mut irqs = DescribedIrqs([None; 8]);
+        match device_id {
+            1 => irqs.0[..3].copy_from_slice(&[Some((SSD, false)), None, Some((SSD + 2, true))]),
+            2 => irqs.0[0] = Some((USB, false)),
+            3 => irqs.0[0] = Some((TICK, false)),
+            _ => return None,
+        }
+        Some(irqs.trigger(line))
+    }
+}
+
+pub mod device {
+    pub struct DeviceRecord {
+        pub device_id: u64,
+        pub irq_source: u32,
     }
 }
 
@@ -141,13 +163,10 @@ pub mod claim {
 }
 
 pub mod table {
-    pub struct Record {
-        pub device_id: u64,
-        pub irq_source: u32,
-    }
+    use super::device::DeviceRecord;
 
-    pub fn list() -> Vec<Record> {
-        super::DEVICES.iter().map(|d| Record { device_id: d.0, irq_source: d.2 }).collect()
+    pub fn list() -> Vec<DeviceRecord> {
+        super::DEVICES.iter().map(|d| DeviceRecord { device_id: d.0, irq_source: d.2 }).collect()
     }
 }
 

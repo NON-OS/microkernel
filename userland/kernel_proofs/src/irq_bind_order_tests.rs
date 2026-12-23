@@ -23,8 +23,10 @@ const BIND: &str = include_str!("../../../src/hardware/broker/irq/aarch64/bind.r
 
 #[test]
 fn the_slot_is_taken_before_the_line_is_configured_and_given_back_on_failure() {
-    let take = BIND.find("pending_alloc::alloc(req.irq_source, pid, req.device_id, claim.epoch)").expect("the slot");
-    let configure = BIND.find("super::trigger::configure(req.irq_source)").expect("the line");
+    let take = BIND
+        .find("pending_alloc::alloc(req.irq_source, pid, req.device_id, claim.epoch)")
+        .expect("the slot");
+    let configure = BIND.find("super::trigger::configure(req.irq_source, edge)").expect("the line");
     assert!(take < configure, "the line is touched before a second bind is refused");
     let failed = &BIND[configure..];
     let failed = &failed[..failed.find("    }\n").expect("the arm")];

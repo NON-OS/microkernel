@@ -24,6 +24,8 @@ use super::kind::PlatformKind;
 
 /// Register windows kept per device; the Pi 4 have one or two.
 pub const MAX_WINDOWS: usize = 4;
+/// Interrupts kept per device; the SSD of an M5 lists five.
+pub const MAX_IRQS: usize = 8;
 /// Platform devices kept from one tree.
 pub const MAX_PLATFORM: usize = 8;
 
@@ -42,7 +44,7 @@ pub struct PlatformIrq {
     pub edge: bool,
 }
 
-/// One allowlisted node: where its registers are, the interrupt it raises
+/// One allowlisted node: where its registers are, the interrupts it raises
 /// and where its DMA lands, all in CPU terms.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PlatformDevice {
@@ -50,9 +52,9 @@ pub struct PlatformDevice {
     /// `(base, size)` CPU physical, in `reg` order.
     pub windows: [(u64, u64); MAX_WINDOWS],
     pub window_count: usize,
-    /// `None` when its first interrupt is not a shared one of a GIC
-    /// or an Apple AIC.
-    pub irq: Option<PlatformIrq>,
+    /// Its interrupts in the order the node lists them, `None` for one no
+    /// device raises: a line of a CPU, or of a controller not driven here.
+    pub irqs: [Option<PlatformIrq>; MAX_IRQS],
     /// `None` when no bus between it and the root maps its DMA anywhere.
     pub dma: Option<DmaWindow>,
     /// `dma-coherent`: its DMA snoops the caches of the CPU.
@@ -66,7 +68,7 @@ impl PlatformDevice {
         kind: PlatformKind::Sdhci,
         windows: [(0, 0); MAX_WINDOWS],
         window_count: 0,
-        irq: None,
+        irqs: [None; MAX_IRQS],
         dma: None,
         coherent: false,
         iommus: Iommus::None,
