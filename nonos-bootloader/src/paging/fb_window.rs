@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the boot identity reaches a framebuffer, with no UEFI types so the
+//! Where the boot identity reaches a framebuffer or the loader itself, with no UEFI types so the
 //! host proofs run this exact file.
 
 use super::constants::{IDENTITY_LOW_BYTES, PAGE_SIZE};
@@ -26,10 +26,10 @@ use super::constants::{IDENTITY_LOW_BYTES, PAGE_SIZE};
 /// resizable BAR) is still reachable this way.
 pub const IDENTITY_FB_LIMIT: u64 = 1 << 47;
 
-/// The part of the framebuffer [base, base + len) the low identity window
-/// misses, page aligned, or None when the window already covers it or the
-/// framebuffer lies past what can be identity mapped and torn down.
-pub fn framebuffer_tail(base: u64, len: u64) -> Option<(u64, u64)> {
+/// The part of [base, base + len) the low identity window misses, page
+/// aligned, or None when the window already covers it or the range lies past
+/// what can be identity mapped and torn down.
+pub fn past_window(base: u64, len: u64) -> Option<(u64, u64)> {
     if base == 0 || len == 0 {
         return None;
     }

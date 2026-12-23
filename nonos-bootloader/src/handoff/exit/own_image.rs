@@ -14,13 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the firmware placed the image of this loader.
+//! Where the firmware placed the image and the stack of this loader.
 
 use uefi::proto::loaded_image::LoadedImage;
 use uefi::table::boot::{BootServices, OpenProtocolAttributes, OpenProtocolParams};
 
+use crate::arch::x86_64::cpu::stack_pointer;
+use crate::paging::Own;
+
+pub fn own(bs: &BootServices) -> Own {
+    Own { image: own_image(bs), stack: stack_pointer() }
+}
+
 /// Base and size, or an empty range when the firmware does not say.
-pub fn own_image(bs: &BootServices) -> (u64, u64) {
+fn own_image(bs: &BootServices) -> (u64, u64) {
     let handle = bs.image_handle();
     let params = OpenProtocolParams { handle, agent: handle, controller: None };
     // SAFETY: GetProtocol borrows the record the firmware keeps on the handle
