@@ -1,16 +1,21 @@
-"""The reverts of symbolic links (src/nonos/links.c and its calls in fd.c),
-in the form of reverts.py. Each takes one
+"""The reverts of symbolic links (src/nonos/links.c, link_stat.c and their
+calls in fd.c and statx.c), in the form of reverts.py. Each takes one
 behaviour back to what the library did before, or to the plain mistake its
 test is there to catch."""
 
 FD = "src/nonos/fd.c"
+STATX = "src/nonos/statx.c"
 LINKS = "src/nonos/links.c"
+LSTAT = "src/nonos/link_stat.c"
 
 SYMLINKAT = "\tcase SYS_symlinkat: return __nonos_symlinkat((const char *)a, b, (const char *)c);\n"
 SYMLINK = "\tcase SYS_symlink: return __nonos_symlinkat((const char *)a, AT_FDCWD, (const char *)b);\n"
 READLINK = "\tcase SYS_readlink: return __nonos_readlinkat(AT_FDCWD, (const char *)a, (char *)b, c);\n"
 ASK = "\trc = vfs_call(caller(), OP_READLINK, body, 1 + pl, target, sizeof target);\n"
 MISS = "\tif (rc == -ENOENT || rc == -EACCES) return not_a_link(path);\n"
+NOTE = ("\t__nonos_links_note();\n"
+        "\trc = vfs_call(caller(), OP_SYMLINK, body, 2 + pl + tl, 0, 0);\n"
+        "\treturn rc < 0 ? rc : 0;\n")
 
 LINK_REVERTS = {
     # symlink and symlinkat refused, as before: no SYMLINK is sent.
@@ -53,6 +58,26 @@ LINK_REVERTS = {
     ]),
     # link with no case of its own: ENOSYS, not the EPERM of a store with no hard links.
     "link-hard-eperm": ("link_hard", "tests", [(FD, "#ifdef SYS_link\n\tcase SYS_link:\n#endif\n", "")]),
+    # lstat, fstatat and statx with AT_SYMLINK_NOFOLLOW following the link.
+    "link-lstat": ("link_lstat", "tests", [
+        (FD, "\tif ((flags & AT_SYMLINK_NOFOLLOW) && !__nonos_lstat_link(path, k)) return 0;\n", ""),
+    ]),
+    "link-lstat-sys": ("link_lstat", "tests", [(FD, "n == SYS_lstat ? AT_SYMLINK_NOFOLLOW : 0", "0")]),
+    "link-statx": ("link_lstat", "tests", [
+        (STATX, "flags & (AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW)", "flags & AT_EMPTY_PATH"),
+    ]),
+    # The STAT of lstat sent without NOFOLLOW, or the header with no flags.
+    "link-nofollow-flag": ("link_lstat", "tests", [(LSTAT, "OP_STAT | VFS_REQ_NOFOLLOW", "OP_STAT")]),
+    "link-header-flags": ("link_lstat", "tests", [
+        (FD, "\tmemcpy(tx + 8, (uint16_t[]){ op >> 16 }, 2);\n", "\tmemcpy(tx + 8, &zero16, 2);\n"),
+    ]),
+    # A NOFOLLOW STAT asked by a process that has made no link.
+    "link-lstat-unmade": ("link_lstat_none", "tests", [(LSTAT, "\tif (!__nonos_links_made()) return 1;\n", "")]),
+    # A link noted only once its SYMLINK is answered: a lost reply hides it.
+    "link-note-first": ("link_lost_reply", "tests", [
+        (LINKS, NOTE, "\trc = vfs_call(caller(), OP_SYMLINK, body, 2 + pl + tl, 0, 0);\n"
+                      "\tif (rc < 0) return rc;\n\t__nonos_links_note();\n\treturn 0;\n"),
+    ]),
     # readlink as before for the walk of realpath: no link is ever followed.
     "link-readlink-sys": ("link_realpath", "tests", [(FD, READLINK, "\tcase SYS_readlink: return -EINVAL;\n")]),
 }

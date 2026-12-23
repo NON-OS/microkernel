@@ -80,7 +80,7 @@ hidden long __nonos_statx(int dirfd, const char *path, int flags, unsigned mask,
 		if (!(flags & AT_EMPTY_PATH)) return -EFAULT;
 		path = "";
 	}
-	long rc = __nonos_fstatat(dirfd, path, &k, flags & AT_EMPTY_PATH);
+	long rc = __nonos_fstatat(dirfd, path, &k, flags & (AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW));
 	if (rc) return rc;
 	fill(out, &k);
 	return 0;
