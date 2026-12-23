@@ -46,6 +46,10 @@ pub(super) const N_MK_GETPID: i64 = tag4(b"MGPD");
 /// Capability::ProcessSpawn.
 pub(super) const PROCESS_SPAWN: u64 = 1 << 44;
 
+pub(super) const EPERM: i64 = -1;
+
+pub(super) const E2BIG: i64 = -7;
+
 pub(super) const ETIMEDOUT: i64 = -110;
 
 pub(super) const ECHILD: i64 = -10;
@@ -64,7 +68,7 @@ pub(super) fn pause() {
 
 // Whether this process holds ProcessSpawn. Asked before MkProcSpawn, because
 // a capsule that makes a call its signed manifest does not declare is ended,
-// and a program without the bit should see PermissionDenied from spawn, the
+// and a program without the bit should see EPERM from spawn, the
 // way a refused fork reads elsewhere, not die.
 pub(super) fn holds_spawn() -> bool {
     let pid = trap(N_MK_GETPID, 0, 0, 0);
@@ -83,6 +87,14 @@ pub(super) fn errno(rc: i64, what: &'static str) -> io::Error {
         Some(Ok(n @ 1..=ERRNO_MAX)) => io::Error::from_raw_os_error(n),
         _ => io::Error::other(what),
     }
+}
+
+// What std refuses beside a call, as the errno the kernel answers for it:
+// EPERM without ProcessSpawn, as the gate of MkProcSpawn does (its caps in
+// abi/syscalls.toml), E2BIG past the start header limit, and ECHILD for a
+// wait on no child, which execve, posix_spawn and waitpid give alike.
+pub(super) fn refusal(rc: i64) -> io::Error {
+    errno(rc, "no errno")
 }
 
 #[repr(C)]

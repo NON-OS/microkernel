@@ -31,7 +31,7 @@ fn a_lapse_is_etimedout_and_nothing_ready_is_eagain() {
 }
 
 /// The source of every file below `dir`.
-fn sources(dir: &Path, out: &mut Vec<(String, String)>) {
+pub(crate) fn sources(dir: &Path, out: &mut Vec<(String, String)>) {
     for entry in std::fs::read_dir(dir).expect("the net sources") {
         let path = entry.expect("an entry").path();
         if path.is_dir() {
@@ -44,7 +44,7 @@ fn sources(dir: &Path, out: &mut Vec<(String, String)>) {
 }
 
 /// The places in `text` an `io::Error` of `kind` is made from the kind alone.
-fn made_from(text: &str, kind: &str) -> usize {
+pub(crate) fn made_from(text: &str, kind: &str) -> usize {
     let makers = ["Error::from(", "Error::new(", "const_error!("];
     let after = makers.iter().flat_map(|m| text.split(m).skip(1));
     let path = |rest: &str| -> String {

@@ -19,7 +19,8 @@
 use crate::io::{self, Write};
 
 use super::calls::{
-    errno, trap, ECHILD, ETIMEDOUT, N_MK_KILL, N_MK_PID_ALIVE, N_MK_PROC_INPUT, N_MK_WAIT, SIGKILL,
+    errno, refusal, trap, ECHILD, ETIMEDOUT, N_MK_KILL, N_MK_PID_ALIVE, N_MK_PROC_INPUT, N_MK_WAIT,
+    SIGKILL,
 };
 use super::exit::ExitStatus;
 use super::relay;
@@ -57,7 +58,7 @@ impl Process {
             return Ok(None);
         }
         if rc == ECHILD {
-            return Err(io::const_error!(io::ErrorKind::NotFound, "no such child"));
+            return Err(refusal(ECHILD));
         }
         // The exit code itself, which a program may set negative too.
         let status = ExitStatus(rc as i32);

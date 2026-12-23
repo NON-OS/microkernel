@@ -21,6 +21,7 @@ use crate::fmt;
 use crate::io;
 use crate::path::Path;
 
+use super::calls::{refusal, E2BIG};
 use super::command::Command;
 use super::limits::ARGV_MAX;
 
@@ -51,10 +52,7 @@ impl Command {
         }
         let blob = words.join(&0u8);
         if blob.len() > ARGV_MAX {
-            return Err(io::const_error!(
-                io::ErrorKind::ArgumentListTooLong,
-                "arguments and environment exceed 4096 bytes"
-            ));
+            return Err(refusal(E2BIG));
         }
         Ok(blob)
     }

@@ -30,6 +30,7 @@ The crate adds its own model and tests:
 - [`libc_entry_tests.rs`](src/libc_entry_tests.rs#L2 "trampoline") (1 test): the libc worker trampoline runs its job with its argument, then ends the thread through `mk_exit`
 - [`tls_tests.rs`](src/tls_tests.rs#L2 "pointer") (3 tests): the thread pointer read finds the word the thread pointer names, including a planted self pointer
 - [`errno_tests.rs`](src/sys/process/errno_tests.rs#L2 "errno") (3 tests): every errno `MkProcSpawn` answers, read from the kernel source, and every errno `abi/syscalls.toml` names, is the raw OS error std returns, of the kind Linux gives it; a code past the errno range says what refused
+- [`refusal_tests.rs`](src/sys/process/refusal_tests.rs#L2 "refuses") (2 tests): what std refuses beside a process call, no `ProcessSpawn`, a start header past its limit and a wait on no child, is the raw EPERM, E2BIG or ECHILD that `abi/syscalls.toml` names, and no process source makes those kinds from a kind alone
 - [`search_tests.rs`](src/search_tests.rs#L2 "program") (3 tests): a bare name is found in `PATH` as a shell finds it; an empty entry is never the working directory
 - [`start_dir_tests.rs`](src/start_dir_tests.rs#L2 "start_dir") (5 tests): a rooted start with no `cwd=` starts in its root, a `cwd=` wins, and a failed `MkFileRoot` leaves the start in `/`
 - [`waits_tests.rs`](src/waits_tests.rs#L2 "monotonic") (7 tests): a sleep and a timed futex wait end by the monotonic clock, never early and never hung on a refused clock
@@ -60,7 +61,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 157 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 159 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.
