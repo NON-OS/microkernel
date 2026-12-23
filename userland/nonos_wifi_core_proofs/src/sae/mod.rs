@@ -26,6 +26,7 @@ mod exchange_tests;
 mod frame_tests;
 mod hostile;
 mod refusal_tests;
+mod token_parse_tests;
 mod tokens;
 mod vector_tests;
 mod vectors;
