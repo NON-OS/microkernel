@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-nym-surb-home-to-nobody",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "    let destination = Destination { address: *our_identity, identifier: [0u8; 16] };\n",
+  "new": "    let destination = Destination { address: [0u8; DESTINATION_ADDRESS_LENGTH], identifier: [0u8; 16] };\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-identifier-set",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "    let destination = Destination { address: *our_identity, identifier: [0u8; 16] };\n",
+  "new": "    let destination = Destination { address: *our_identity, identifier: [1u8; 16] };\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-key-not-drawn",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "    let mut key = [0u8; SURB_KEY_BYTES];\n    fill_random(&mut key)?;\n",
+  "new": "    let key = [0u8; SURB_KEY_BYTES];\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-secret-not-drawn",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "    let mut secret = [0u8; 32];\n    fill_random(&mut secret)?;\n",
+  "new": "    let secret = [7u8; 32];\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-first-hop-wrong",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "    let first_hop_address = first_hop.address;\n",
+  "new": "    let first_hop_address = route.last().map_or(first_hop.address, |n| n.address);\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-seeds-dropped",
+  "file": "userland/capsule_net_nym/src/surb/build.rs",
+  "old": "        payload_key_seeds: built.payload_key_seeds,\n",
+  "new": "        payload_key_seeds: Default::default(),\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
