@@ -28,7 +28,7 @@ pub(in crate::syscall::microkernel) fn sys_boot_facts(out_ptr: u64, out_len: u64
     if out_len != FACTS_LEN as u64 {
         return ERRNO_INVAL;
     }
-    let rollback = crate::boot::handoff::api::rollback_facts().and_then(Result::ok);
+    let rollback = crate::boot::handoff::api::rollback_facts();
     let record = encode(rollback, registry_complete(), reason::last());
     if crate::usercopy::write_user_bytes(out_ptr, &record).is_err() {
         return ERRNO_FAULT;

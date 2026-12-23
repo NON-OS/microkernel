@@ -1387,7 +1387,8 @@ args = [{name="challenge_ptr",type="u64",dir="in"},{name="out_ptr",type="u64",di
 ret  = {type="i64"}
 # How this boot was let in, as a 32-byte record version 1: rollback state,
 # signature scheme, registry complete, the last attestation refusal, the
-# accepted rollback index and floor, and the key class
+# accepted rollback index and floor, the key class, and the status of the
+# rollback record: absent, refused or accepted
 # (security/boot/facts_record.rs). out_len must be exactly 32, else EINVAL;
 # EFAULT for a buffer not wholly writable. Answers 32.
 [desc.MBFC]

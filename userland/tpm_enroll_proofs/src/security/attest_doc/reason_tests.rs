@@ -48,7 +48,8 @@ fn each_refusal_maps_to_its_class() {
 
 #[test]
 fn the_byte_follows_the_last_attempt() {
-    assert_eq!(last(), REASON_NONE, "nothing attempted");
+    assert_eq!(last(), REASON_NOT_TRIED, "nothing attempted");
+    assert_eq!(REASON_NOT_TRIED, 9);
     note::<()>(&Err(E::LogTooLarge));
     assert_eq!(last(), REASON_LOG);
     note::<()>(&Err(E::Tpm(TpmError::NotPresent)));

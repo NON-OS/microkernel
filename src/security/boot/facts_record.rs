@@ -17,8 +17,10 @@
 //! The MkBootFacts record: 32 bytes saying how this boot was let in. What
 //! the loader's rollback record says (types/rollback_rule.rs), whether the
 //! attestation registry is complete, and why the last attestation was
-//! refused (attest_doc/reason.rs). No record, or a refused one, reads as
-//! every rollback field zero: unprotected, nothing reported.
+//! refused (attest_doc/reason.rs). Without an accepted record every
+//! rollback field reads zero and the record status says why, so a reader
+//! never takes a boot that reported nothing for one that reported itself
+//! unprotected.
 //!
 //! | at | bytes | field |
 //! |----|-------|-------|
@@ -27,24 +29,38 @@
 //! | 4  | 1 | rollback state: 0 unprotected, 1 disk record alone, 2 TPM |
 //! | 5  | 1 | scheme: 0 not reported, 1 Ed25519, 2 ML-DSA-65, 3 both |
 //! | 6  | 1 | registry complete, 0 or 1 |
-//! | 7  | 1 | last attestation refusal, 0 none |
+//! | 7  | 1 | last attestation: 0 a document made, 1 to 8 its refusal, 9 never tried |
 //! | 8  | 8 | accepted rollback index |
 //! | 16 | 8 | rollback floor |
 //! | 24 | 1 | key class: 0 not reported, 1 release, 2 development |
-//! | 25 | 7 | reserved, zero |
+//! | 25 | 1 | record status: 0 absent, 1 refused, 2 accepted |
+//! | 26 | 6 | reserved, zero |
 
-use super::rollback_rule::RollbackFacts;
+use super::rollback_rule::{RollbackFacts, RollbackRefusal};
 
 pub const FACTS_VERSION: u16 = 1;
 pub const FACTS_LEN: usize = 32;
 
-pub fn encode(rollback: Option<RollbackFacts>, complete: bool, reason: u8) -> [u8; FACTS_LEN] {
+pub const RECORD_ABSENT: u8 = 0;
+pub const RECORD_REFUSED: u8 = 1;
+pub const RECORD_ACCEPTED: u8 = 2;
+
+pub fn encode(
+    rollback: Option<Result<RollbackFacts, RollbackRefusal>>,
+    complete: bool,
+    reason: u8,
+) -> [u8; FACTS_LEN] {
     let mut out = [0u8; FACTS_LEN];
     out[0..2].copy_from_slice(&FACTS_VERSION.to_le_bytes());
     out[2..4].copy_from_slice(&(FACTS_LEN as u16).to_le_bytes());
     out[6] = u8::from(complete);
     out[7] = reason;
-    if let Some(r) = rollback {
+    out[25] = match rollback {
+        None => RECORD_ABSENT,
+        Some(Err(_)) => RECORD_REFUSED,
+        Some(Ok(_)) => RECORD_ACCEPTED,
+    };
+    if let Some(Ok(r)) = rollback {
         out[4] = r.state;
         out[5] = r.scheme;
         out[8..16].copy_from_slice(&r.index.to_le_bytes());

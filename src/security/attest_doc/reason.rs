@@ -17,7 +17,7 @@
 //! Why the last attestation was refused, as one byte for MkBootFacts. The
 //! byte keeps only the class of refusal, the same class the console line
 //! names, and is cleared when a document is made, so it always describes
-//! the last attempt: 0 when that one did not refuse or none was made.
+//! the last attempt: 0 when that one made a document, 9 before any.
 
 use super::error::AttestDocError;
 use crate::security::tpm::error::TpmError;
@@ -32,6 +32,7 @@ pub const REASON_QUOTE: u8 = 5;
 pub const REASON_PCRS: u8 = 6;
 pub const REASON_LOG: u8 = 7;
 pub const REASON_EXTEND: u8 = 8;
+pub const REASON_NOT_TRIED: u8 = 9;
 
 pub const fn code(e: AttestDocError) -> u8 {
     match e {
@@ -46,7 +47,7 @@ pub const fn code(e: AttestDocError) -> u8 {
     }
 }
 
-static LAST: AtomicU8 = AtomicU8::new(REASON_NONE);
+static LAST: AtomicU8 = AtomicU8::new(REASON_NOT_TRIED);
 
 /// Record how an attempt ended.
 pub fn note<T>(outcome: &Result<T, AttestDocError>) {
