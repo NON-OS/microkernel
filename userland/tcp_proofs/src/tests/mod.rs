@@ -20,6 +20,7 @@ mod ack_range;
 mod broadcast;
 mod cc;
 mod close_wait;
+mod connect_open;
 mod drill;
 mod entry_reasm;
 mod fin_order;
