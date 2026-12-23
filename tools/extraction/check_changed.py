@@ -57,6 +57,14 @@ def mounts(crate_dir):
 reaches = mount_walk.reaches
 
 
+def reaches_any(crate_dir, files):
+    """Whether a crate mounts one of FILES, its mounts walked once."""
+    if not files:
+        return False
+    ms = mounts(crate_dir)
+    return any(reaches(ms, f) for f in files)
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     files, gen = changed(base)
@@ -70,10 +78,10 @@ def main(argv):
     want = []
     for s in sources:
         d = ROOT / "verification/extraction/module" / mc.names(s)[1]
-        if s in files or mc.names(s)[2] in touched or (d.exists() and any(reaches(mounts(d), f) for f in files)):
+        if s in files or mc.names(s)[2] in touched or (d.exists() and reaches_any(d, files)):
             want.append(s)
     crates = [c for c in json.loads((ROOT / "verification/extraction/crates.json").read_text())["crates"]
-              if c["lean"] in touched or any(reaches(mounts(ROOT / c["dir"]), f) for f in files)]
+              if c["lean"] in touched or reaches_any(ROOT / c["dir"], files)]
     # Without the tools a unit that reaches an extracted module cannot be
     # held to its Lean, and passing it let drift onto main; one that reaches
     # none has nothing to check.
