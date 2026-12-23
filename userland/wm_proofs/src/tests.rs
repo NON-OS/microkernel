@@ -64,6 +64,8 @@ mod reopen_tests;
 mod resize_room_tests;
 #[path = "restack_tests.rs"]
 mod restack_tests;
+#[path = "subtree_tests.rs"]
+mod subtree_tests;
 #[path = "tile_desk_tests.rs"]
 mod tile_desk_tests;
 #[path = "tile_focus_tests.rs"]
