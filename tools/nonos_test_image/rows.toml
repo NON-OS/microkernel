@@ -266,3 +266,9 @@ pass = ["regex:\\[LINUX\\] process [0-9]+ exited, status 41\\n", "regex:\\[LINUX
 id = "lock-wake"
 steps = "userland/capsule_desktop_shell/test/lock-wake.steps"
 pass = ["line:[SHELL] lock screen up", "line:[SHELL] lock screen: unlocked", "line:[LOG] [SHELL] lock screen: unlocked"]
+
+[[row]]
+# The Power card of Settings on a machine with no battery says so plainly.
+id = "power-none"
+steps = "userland/capsule_settings/test/power-none.steps"
+pass = ["line:[SETTINGS] Power: battery No battery"]
