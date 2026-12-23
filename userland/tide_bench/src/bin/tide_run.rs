@@ -98,8 +98,8 @@ fn main() {
             wave(&t, &mut io, rows, tokens, &mut kvs, &[rows.len() - 1])
                 .unwrap_or_else(|e| fail(format!("{e:?}")))
         });
-        let (read, secs) = (io.bytes_read(), done.1 + done.2);
-        println!("{}; {:.2} GB/s over the run", keep.said(read), read as f64 / secs / 1e9);
+        let (read, secs, waited) = (io.bytes_read(), done.1 + done.2, io.waited());
+        println!("{}; {:.2} GB/s over the run", keep.said(read, waited), read as f64 / secs / 1e9);
         done
     } else {
         let m = Loaded::open(path).unwrap_or_else(|e| fail(e));
