@@ -17,12 +17,14 @@
 //! `run` finds net.udp and binds local port 50123; `wait` retries it, yielding
 //! between tries, until it succeeds.
 
-use nonos_libc::{mk_yield, slice::service::service_lookup_into};
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::state::{set_udp_port, LOCAL_PORT};
 use crate::udp_client;
 
 const UDP_NAME: &str = "net.udp";
+/// How long to wait before asking for net.udp again.
+const RETRY_MS: u64 = 250;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum SetupError {
@@ -42,14 +44,12 @@ pub fn run() -> Result<(), SetupError> {
     Ok(())
 }
 
-/// Retries setup, yielding between tries, until the UDP port is bound.
+/// Retries setup, parked between tries, until the UDP port is bound.
 pub fn wait() {
     loop {
         if run().is_ok() {
             return;
         }
-        for _ in 0..64 {
-            mk_yield();
-        }
+        crate::util::sleep_ms(RETRY_MS);
     }
 }

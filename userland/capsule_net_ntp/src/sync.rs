@@ -17,7 +17,7 @@
 //! `sync_once`: one SNTP exchange with 162.159.200.1:123, resent every 400 ms for
 //! up to 3 s; a reply that passes the checks sets the clock with `mk_time_adjust`.
 
-use nonos_libc::{mk_time_adjust, mk_time_millis, mk_yield};
+use nonos_libc::{mk_idle_ms, mk_time_adjust, mk_time_millis};
 
 use crate::{sntp, state, udp_client};
 
@@ -25,6 +25,8 @@ const DEFAULT_NTP_SERVER: [u8; 4] = [162, 159, 200, 1];
 const NTP_PORT: u16 = 123;
 const EXCHANGE_DEADLINE_MS: i64 = 3000;
 const RESEND_MS: i64 = 400;
+/// How long to park between looks for the reply.
+const LOOK_MS: u64 = 10;
 
 pub fn sync_once() -> Option<i64> {
     /* The transmit time doubles as the nonce the reply must echo. A random one
@@ -56,7 +58,7 @@ pub fn sync_once() -> Option<i64> {
                 }
             }
             _ => {
-                mk_yield();
+                mk_idle_ms(LOOK_MS);
             }
         }
     }

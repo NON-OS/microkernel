@@ -28,3 +28,11 @@ pub mod server;
 
 #[cfg(test)]
 mod refusal_tests;
+
+// How net.ntp waits between syncs, the one client of net.udp that sits idle
+// for most of a boot.
+#[path = "../../capsule_net_ntp/src/util.rs"]
+pub mod ntp_util;
+
+#[cfg(test)]
+mod ntp_wait_tests;
