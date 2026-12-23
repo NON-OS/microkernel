@@ -19,7 +19,8 @@
 use super::consts::BODY_OFF;
 use super::err::{err, vfs_err};
 use super::frame::{frame, reply_status};
-use super::syscall::{sys3, sys6, tag4};
+use super::slow::{now_ms, slow, SLOW_MS};
+use super::syscall::{sys6, tag4};
 use crate::io;
 use crate::vec::Vec;
 
@@ -67,59 +68,4 @@ pub(crate) fn read_u32(b: &[u8], off: usize) -> u32 {
     b.get(off..off.saturating_add(4))
         .and_then(|word| word.try_into().ok())
         .map_or(0, u32::from_le_bytes)
-}
-
-const SLOW_MS: u64 = 1_000;
-
-fn now_ms() -> u64 {
-    // SAFETY: uptime takes no arguments or buffers.
-    let r = unsafe { sys3(tag4(b"MTMS"), 0, 0, 0) };
-    u64::try_from(r).unwrap_or_default()
-}
-
-fn slow(op: u16, took: u64, rc: i64, status: Option<i32>) {
-    let mut line = [0u8; 96];
-    let mut at = put(&mut line, 0, b"[vfs] op ");
-    at = num(&mut line, at, op as u64);
-    at = put(&mut line, at, b" took ");
-    at = num(&mut line, at, took);
-    at = put(&mut line, at, b" ms, ");
-    match status {
-        Some(s) if s < 0 => {
-            at = put(&mut line, at, b"status -");
-            at = num(&mut line, at, s.unsigned_abs() as u64);
-        }
-        Some(s) => {
-            at = put(&mut line, at, b"status ");
-            at = num(&mut line, at, s as u64);
-        }
-        None if rc < 0 => {
-            at = put(&mut line, at, b"no answer, rc -");
-            at = num(&mut line, at, rc.unsigned_abs());
-        }
-        None => at = put(&mut line, at, b"invalid answer"),
-    }
-    at = put(&mut line, at, b"\n");
-    // SAFETY: the initialized prefix of line is borrowed until the call returns.
-    unsafe { sys3(tag4(b"MDBG"), line.as_ptr() as u64, at as u64, 0) };
-}
-
-fn put(line: &mut [u8], at: usize, bytes: &[u8]) -> usize {
-    let n = bytes.len().min(line.len() - at);
-    line[at..at + n].copy_from_slice(&bytes[..n]);
-    at + n
-}
-
-fn num(line: &mut [u8], at: usize, mut v: u64) -> usize {
-    let mut digits = [0u8; 20];
-    let mut i = digits.len();
-    loop {
-        i -= 1;
-        digits[i] = b'0' + (v % 10) as u8;
-        v /= 10;
-        if v == 0 {
-            break;
-        }
-    }
-    put(line, at, &digits[i..])
 }
