@@ -88,15 +88,9 @@ fn copy_aml_block(phys: u64) -> Option<Vec<u8>> {
     Some(buf)
 }
 
-/// Collect the AML blocks that this bounded extractor is able to reach.
-///
-/// SIMPLIFICATION: only the DSDT is returned. SSDTs are referenced by the XSDT
-/// but the table registry keys tables by signature, so colliding SSDT
-/// signatures overwrite one another and the individual SSDT physical addresses
-/// are not recoverable from that map. Full SSDT enumeration would require
-/// walking the raw XSDT entry array (see parser/root_xsdt.rs). The touchpad is
-/// declared in the DSDT on the vast majority of laptops, so this is sufficient
-/// for the touchpad-enumeration goal while leaving the gap documented.
+/// Collect the AML blocks this extractor reaches: the DSDT, then every SSDT
+/// the root table pointed at, in root-table order. A block whose address
+/// does not map or whose declared length is implausible is left out.
 pub fn aml_blocks() -> Vec<Vec<u8>> {
     let mut blocks = Vec::new();
     if let Some(dsdt) = dsdt_aml() {
