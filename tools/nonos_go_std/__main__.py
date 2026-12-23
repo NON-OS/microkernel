@@ -23,13 +23,16 @@
                                  do not fit, and nothing when they do
   batch BATCHES K                the packages of batch K, one a line
   count BATCHES                  the number of batches
+  steps STEPS BATCHES SETTING    the steps of one boot that runs the
+                                 batches SETTING names (3, 5-10, 5,6,7)
+                                 after the setup of STEPS (go-std.steps)
 """
 
 import argparse
 import subprocess
 import sys
 
-from . import batches, select
+from . import batches, select, steps
 
 
 def run_select(a):
@@ -104,6 +107,11 @@ def main(argv=None):
     c = sub.add_parser("count")
     c.add_argument("batches")
     c.set_defaults(fn=run_count)
+    t = sub.add_parser("steps")
+    t.add_argument("steps")
+    t.add_argument("batches")
+    t.add_argument("setting")
+    t.set_defaults(fn=steps.run)
     a = ap.parse_args(argv)
     return a.fn(a)
 
