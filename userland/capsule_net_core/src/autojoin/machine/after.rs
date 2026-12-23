@@ -27,8 +27,12 @@ impl Machine {
         if self.rejoining() {
             return self.after_rejoin(now_ms, step);
         }
+        if step == Step::NoCard {
+            return self.no_card(now_ms);
+        }
+        self.no_card_ms = 0;
         let wait = match step {
-            Step::NotYet => NOT_YET_MS,
+            Step::NotYet | Step::NoCard => NOT_YET_MS,
             Step::Answered { joined: true, .. } => return self.joined(),
             // Every saved network was tried this round: one that failed for
             // a reason anyone on the air could cause is tried again, after

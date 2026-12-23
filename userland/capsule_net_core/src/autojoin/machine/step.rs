@@ -19,8 +19,10 @@
 /// How one pass went.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Step {
-    /// Not yet possible: no policy, no driver, no store, or a driver not ready.
+    /// Not yet possible: no policy, no store, or a driver not ready.
     NotYet,
+    /// No Wi-Fi card has started: no driver is registered to join with.
+    NoCard,
     /// Ready, but no due saved network was heard.
     NoneInRange,
     /// Saved network `index` was handed to the driver and no answer came

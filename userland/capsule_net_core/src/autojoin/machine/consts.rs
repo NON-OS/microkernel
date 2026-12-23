@@ -21,6 +21,10 @@
 pub const CALL_MS: u64 = 25;
 /// Waiting for the driver, the store or the policy restore.
 pub const NOT_YET_MS: i64 = 3_000;
+/// With no Wi-Fi card, the first pass waits `NOT_YET_MS` and each later wait
+/// twice the one before, up to this; a card that starts brings the next pass
+/// forward (`card_seen`).
+pub const NO_CARD_MAX_MS: i64 = 60_000;
 /// The driver is ready but no saved network was heard: scan again this much
 /// later.
 pub const RESCAN_MS: i64 = 15_000;

@@ -17,9 +17,17 @@ use super::saved::forget_saved;
 
 static MACHINE: Mutex<Machine> = Mutex::new(Machine::new());
 
+/// Said once a boot, the first time a pass finds no Wi-Fi card.
+pub(super) const NO_CARD: &[u8] =
+    b"[NET-CORE] no Wi-Fi card has started; saved Wi-Fi networks are joined once one does\n";
+
 pub fn tick(now: i64) {
     let mut m = MACHINE.lock();
     match m.due(now) {
+        // A lookup only: a card that starts brings its pass forward.
+        Due::Nothing if m.waiting_for_card() && nonos_wifi_client::find().is_some() => {
+            m.card_seen(now)
+        }
         Due::Nothing if m.link_due(now) => look(&mut m, now),
         Due::Nothing => {}
         Due::Attempt if !m.rejoining() && crate::setup::bound_port() != 0 => m.bound(now),
@@ -27,6 +35,9 @@ pub fn tick(now: i64) {
             let rejoin = m.rejoining();
             let step = if rejoin { rejoin_pass() } else { attempt(m.tried(), None) };
             m.after_attempt(now, step);
+            if step == Step::NoCard && m.say_no_card() {
+                say(NO_CARD);
+            }
             if m.done() && !matches!(step, Step::Answered { joined: true, .. }) {
                 if rejoin {
                     say(b"[NET-CORE] Wi-Fi network not joined again; join it from Settings\n");
