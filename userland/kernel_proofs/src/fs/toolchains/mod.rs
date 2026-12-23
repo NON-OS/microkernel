@@ -48,6 +48,10 @@ mod checked;
 mod shelf;
 
 #[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/told.rs"]
+mod told;
+
+#[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/tools_write.rs"]
 mod tools_write;
 
@@ -73,6 +77,10 @@ mod rule_tests;
 mod shelf_tests;
 #[cfg(test)]
 mod sites_tests;
+#[cfg(test)]
+mod told_sites_tests;
+#[cfg(test)]
+mod told_tests;
 #[cfg(test)]
 mod write_op_tests;
 #[cfg(test)]

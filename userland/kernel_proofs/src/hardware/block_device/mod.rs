@@ -31,6 +31,8 @@ mod other_disk;
 pub use error::BlockDeviceError;
 
 #[cfg(test)]
+mod gave_up_tests;
+#[cfg(test)]
 mod other_disk_tests;
 #[cfg(test)]
 mod other_disk_usb_tests;

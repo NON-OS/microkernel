@@ -45,7 +45,7 @@ pub fn tools() -> Option<Extent> {
 }
 
 pub(super) fn keep(b: Backend, p: Places, t: Option<Extent>) -> Backend {
-    SELECTED.call_once(|| (announce(b, &p), p, t)).0
+    SELECTED.call_once(|| (announce(b, &p, t), p, t)).0
 }
 
 pub(super) fn none() -> BlockDeviceError {

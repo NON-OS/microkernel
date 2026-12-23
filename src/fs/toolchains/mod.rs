@@ -31,9 +31,11 @@ mod read_call;
 mod read_rule;
 mod records;
 pub(crate) mod rule;
+mod say;
 mod serve;
 mod shelf;
 mod starts;
+mod told;
 
 pub use call::sys_toolchain_list;
 pub(crate) use claim::forget_claims;

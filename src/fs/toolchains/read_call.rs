@@ -21,19 +21,29 @@
 
 use alloc::vec::Vec;
 use core::ops::Range;
+use core::sync::atomic::AtomicBool;
 
 use nonos_toolchain_bundle::Placed;
 
 use super::list::listed;
 use super::marks::reader;
 use super::read_rule::{chunks, piece, range, CHUNK};
+use super::say::say;
 use super::serve::{chunk, hashes, shelf};
+use super::told::answered;
 use crate::syscall::microkernel::errnos::{
-    ERRNO_FAULT, ERRNO_INVAL, ERRNO_IO, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_PERM,
+    ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_IO, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_PERM,
 };
 use crate::usercopy::{copy_to_user, validate_user_write};
 
 const _: () = assert!(CHUNK == nonos_toolchain_bundle::CHUNK);
+
+/// The first read this boot that answered, the first EIO and the first
+/// EAGAIN: said once each, so a bundle listed but never served names its
+/// errno, and a busy shelf does not spend the EIO line.
+static TOLD_SERVED: AtomicBool = AtomicBool::new(false);
+static TOLD_FAILED: AtomicBool = AtomicBool::new(false);
+static TOLD_BUSY: AtomicBool = AtomicBool::new(false);
 
 /// `len` with the bytes at `buf`; EPERM to a caller that may not read;
 /// EIO while no list is read or a read of the disk fails, which may be
@@ -64,10 +74,22 @@ pub fn sys_toolchain_read(index: u64, offset: u64, len: u64, buf: u64) -> i64 {
     if validate_user_write(buf, n).is_err() {
         return ERRNO_FAULT;
     }
+    let name = placed.record.name.as_str();
     match answer((bundles.len(), pid), (i, placed), &want, n) {
-        Ok(bytes) if copy_to_user(buf, &bytes).is_ok() => done,
+        Ok(bytes) if copy_to_user(buf, &bytes).is_ok() => {
+            say(&TOLD_SERVED, &answered(name, None));
+            done
+        }
         Ok(_) => ERRNO_FAULT,
-        Err(e) => e,
+        Err(e) => {
+            match e {
+                ERRNO_IO => say(&TOLD_FAILED, &answered(name, Some(e))),
+                ERRNO_AGAIN => say(&TOLD_BUSY, &answered(name, Some(e))),
+                // EBADMSG has its line in serve.rs; the rest are caller errors.
+                _ => {}
+            }
+            e
+        }
     }
 }
 
