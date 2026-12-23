@@ -48,6 +48,7 @@ def keys(app, now):
         return [("↑↓", "Select"), ("Enter", "Go to it"), ("Esc", "Back")]
     out = [("↑↓", "Select")] + DOES.get(now.act[0] if now and now.act else "", [])
     out += [("Esc", "Back")] if app.under else [("Tab", "Next")]
+    out += [("B", "Build")] if app.name != "build" else []
     return out + [("/", "Find"), ("?", "Help")]
 
 
