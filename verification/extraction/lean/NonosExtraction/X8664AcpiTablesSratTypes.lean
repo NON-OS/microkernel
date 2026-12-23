@@ -39,7 +39,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_x86_64_acpi_tables_srat_types::arch::x86_64::acpi::tables::srat_types::Srat]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 22:0-26:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 25:0-29:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.srat_types.Srat where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -47,14 +47,14 @@ structure arch.x86_64.acpi.tables.srat_types.Srat where
   reserved : Std.U64
 
 /-- [nonos_x_x86_64_acpi_tables_srat_types::arch::x86_64::acpi::tables::srat_types::{nonos_x_x86_64_acpi_tables_srat_types::arch::x86_64::acpi::tables::srat_types::Srat}::entries_offset]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 29:4-31:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 32:4-34:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.srat_types.Srat.entries_offset
   (self : arch.x86_64.acpi.tables.srat_types.Srat) : Result Std.Usize := do
   core.mem.size_of arch.x86_64.acpi.tables.srat_types.Srat
 
 /-- [nonos_x_x86_64_acpi_tables_srat_types::arch::x86_64::acpi::tables::srat_types::{nonos_x_x86_64_acpi_tables_srat_types::arch::x86_64::acpi::tables::srat_types::Srat}::entries_length]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 32:4-34:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/srat_types.rs', lines 35:4-37:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.srat_types.Srat.entries_length
   (self : arch.x86_64.acpi.tables.srat_types.Srat) : Result Std.U32 := do
