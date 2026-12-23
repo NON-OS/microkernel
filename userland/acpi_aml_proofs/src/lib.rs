@@ -40,6 +40,8 @@ mod gas_tests;
 #[cfg(test)]
 mod hid_id_tests;
 #[cfg(test)]
+mod i2c_aml;
+#[cfg(test)]
 mod i2c_firmware_ids_tests;
 #[cfg(test)]
 mod i2c_hid_enum_tests;
@@ -49,6 +51,8 @@ mod i2c_host_tests;
 mod i2c_id_tests;
 #[cfg(test)]
 mod i2c_name_tests;
+#[cfg(test)]
+mod i2c_resource_tests;
 #[cfg(test)]
 mod madt_cpu_tests;
 #[cfg(test)]

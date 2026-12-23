@@ -10,53 +10,14 @@ use alloc::vec::Vec;
 use crate::arch::x86_64::acpi::devices::i2c::{
     parse_hid_devices, parse_platform_controllers, HidInterrupt, I2cHidDeviceType,
 };
+use crate::i2c_aml::{
+    buffer, cat, device, eisa, ext_irq, gpio_int, i2c_bus, large, name, pkg, scope, string,
+    template, PNP0C50,
+};
 
-const PNP0C50: [u8; 4] = [0x41, 0xD0, 0x0C, 0x50];
 const GUID: [u8; 16] = [
     0xF7, 0xF6, 0xDF, 0x3C, 0x67, 0x42, 0x55, 0x45, 0xAD, 0x05, 0xB3, 0x0A, 0x3D, 0x89, 0x38, 0xDE,
 ];
-
-fn pkg(content: &[u8]) -> Vec<u8> {
-    let n = content.len();
-    let mut out = if n + 1 < 64 {
-        alloc::vec![(n + 1) as u8]
-    } else {
-        let t = n + 2;
-        assert!(t < 4096);
-        alloc::vec![0x40 | (t & 0xF) as u8, (t >> 4) as u8]
-    };
-    out.extend_from_slice(content);
-    out
-}
-
-fn cat(parts: &[&[u8]]) -> Vec<u8> {
-    parts.concat()
-}
-
-fn name(seg: &[u8; 4], value: &[u8]) -> Vec<u8> {
-    cat(&[&[0x08], seg, value])
-}
-
-fn string(s: &str) -> Vec<u8> {
-    cat(&[&[0x0D], s.as_bytes(), &[0]])
-}
-
-fn eisa(id: [u8; 4]) -> Vec<u8> {
-    cat(&[&[0x0C], &id])
-}
-
-fn buffer(bytes: &[u8]) -> Vec<u8> {
-    let inner = cat(&[&[0x0A, bytes.len() as u8], bytes]);
-    cat(&[&[0x11], &pkg(&inner)])
-}
-
-fn device(seg: &[u8; 4], body: &[u8]) -> Vec<u8> {
-    cat(&[&[0x5B, 0x82], &pkg(&cat(&[seg, body]))])
-}
-
-fn scope(path: &[u8], body: &[u8]) -> Vec<u8> {
-    cat(&[&[0x10], &pkg(&cat(&[path, body]))])
-}
 
 fn method(seg: &[u8; 4], flags: u8, body: &[u8]) -> Vec<u8> {
     cat(&[&[0x14], &pkg(&cat(&[seg, &[flags], body]))])
@@ -64,48 +25,6 @@ fn method(seg: &[u8; 4], flags: u8, body: &[u8]) -> Vec<u8> {
 
 fn if_(pred: &[u8], body: &[u8]) -> Vec<u8> {
     cat(&[&[0xA0], &pkg(&cat(&[pred, body]))])
-}
-
-fn large(lead: u8, data: &[u8]) -> Vec<u8> {
-    cat(&[&[lead], &(data.len() as u16).to_le_bytes(), data])
-}
-
-fn i2c_bus(addr: u16, speed: u32, source: &str) -> Vec<u8> {
-    let mut d = alloc::vec![0x02, 0x00, 0x01, 0x02, 0x00, 0x00, 0x01, 0x06, 0x00];
-    d.extend_from_slice(&speed.to_le_bytes());
-    d.extend_from_slice(&addr.to_le_bytes());
-    d.extend_from_slice(source.as_bytes());
-    d.push(0);
-    large(0x8E, &d)
-}
-
-fn gpio_int(pin: u16, int_flags: u16, source: &str) -> Vec<u8> {
-    let name_offset = 25u16;
-    let vendor_offset = name_offset + source.len() as u16 + 1;
-    let mut d = alloc::vec![0x01, 0x00, 0x01, 0x00];
-    d.extend_from_slice(&int_flags.to_le_bytes());
-    d.extend_from_slice(&[0x00, 0x00, 0x00, 0x00, 0x00]);
-    d.extend_from_slice(&23u16.to_le_bytes());
-    d.push(0);
-    d.extend_from_slice(&name_offset.to_le_bytes());
-    d.extend_from_slice(&vendor_offset.to_le_bytes());
-    d.extend_from_slice(&0u16.to_le_bytes());
-    d.extend_from_slice(&pin.to_le_bytes());
-    d.extend_from_slice(source.as_bytes());
-    d.push(0);
-    large(0x8C, &d)
-}
-
-fn ext_irq(gsi: u32, flags: u8) -> Vec<u8> {
-    let mut d = alloc::vec![flags, 0x01];
-    d.extend_from_slice(&gsi.to_le_bytes());
-    large(0x89, &d)
-}
-
-fn template(descs: &[Vec<u8>]) -> Vec<u8> {
-    let mut b = descs.concat();
-    b.extend_from_slice(&[0x79, 0x00]);
-    buffer(&b)
 }
 
 /// `_DSM` with the HID-over-I2C GUID returning `function_one` for Arg2 == 1.
@@ -118,10 +37,8 @@ fn dsm(function_one: &[u8]) -> Vec<u8> {
 }
 
 fn hp_style_touchpad() -> Vec<u8> {
-    let crs = template(&[
-        i2c_bus(0x2C, 400_000, "\\_SB.PCI0.I2C4"),
-        gpio_int(18, 0b010, "\\_SB.GPO1"),
-    ]);
+    let crs =
+        template(&[i2c_bus(0x2C, 400_000, "\\_SB.PCI0.I2C4"), gpio_int(18, 0b010, "\\_SB.GPO1")]);
     let body = cat(&[
         &name(b"_HID", &string("SYNA3602")),
         &name(b"_CID", &eisa(PNP0C50)),
@@ -206,7 +123,10 @@ fn a_device_on_an_apic_line_reports_its_gsi_trigger_and_polarity() {
         &name(b"_CRS", &template(&[i2c_bus(0x10, 1_000_000, "\\_SB.I2CA"), ext_irq(0x33, 0x05)])),
     ]);
     let found = parse_hid_devices(&device(b"TPNL", &body));
-    assert_eq!(found[0].interrupt, HidInterrupt::Apic { gsi: 0x33, level: true, active_high: false });
+    assert_eq!(
+        found[0].interrupt,
+        HidInterrupt::Apic { gsi: 0x33, level: true, active_high: false }
+    );
     assert_eq!(&found[0].controller, b"I2CA");
 }
 
