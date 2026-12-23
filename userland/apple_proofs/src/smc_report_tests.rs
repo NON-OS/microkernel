@@ -1,10 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What the calls every machine has answer from an SMC: the battery word
 //! as MkBatteryStatus reads it, unknown where the SMC did not say, and gone
-//! once the SMC is.
+//! once the SMC is; the lid told when it changes; and one press of the power
+//! button told once, never the one that started the machine.
 
+use crate::apple::smc_keys::Key;
 use crate::apple::smc_link::Told;
-use crate::apple::smc_report;
+use crate::apple::smc_report::{self, Button};
+use crate::apple::smc_value::Value;
 use crate::hardware::broker::acpi::power_report::{self as word, Battery};
 use crate::smc_link_model::{run, Machine};
 use crate::smc_model::Fault;
@@ -56,4 +59,58 @@ fn the_battery_word_says_what_the_smc_did_and_no_more() {
     m.smc.borrow_mut().dead = true;
     battery_rounds(&m, &mut link, 100, 300);
     assert_eq!(word::battery(300_000), Battery::Unreported, "nothing old is kept up");
+}
+
+const UP: Option<Value> = Some(Value::U32(0));
+const DOWN: Option<Value> = Some(Value::U32(1));
+const OPEN: Option<Value> = Some(Value::U8(0));
+const CLOSED: Option<Value> = Some(Value::U8(1));
+
+/// One round: what the shell was told of the lid (open) and of a press,
+/// taking it or not.
+fn round(
+    b: &mut Button,
+    lid: Option<Value>,
+    button: Option<Value>,
+    takes: bool,
+) -> (Option<bool>, bool) {
+    let (mut told, mut pressed) = (None, false);
+    let got = |k| if k == Key::Lid { lid } else { button };
+    let tell = |open| {
+        told = Some(open);
+        takes
+    };
+    let press = || {
+        pressed = true;
+        takes
+    };
+    smc_report::lid_button(b, got, tell, press);
+    (told, pressed)
+}
+
+#[test]
+fn a_press_is_told_once_and_not_the_one_that_started_the_machine() {
+    let mut b = Button::default();
+    let mut press = |g, takes| round(&mut b, None, g, takes).1;
+    assert!(!press(DOWN, true) && !press(DOWN, true), "held since the start");
+    assert!(!press(UP, true));
+    assert!(press(DOWN, false), "the shell could not take it");
+    assert!(press(DOWN, true), "so it is told again");
+    assert!(!press(DOWN, true), "and then once");
+    assert!(!press(None, true) && !press(DOWN, true), "not known is not up");
+    assert!(!press(UP, true) && !press(None, true));
+    assert!(press(DOWN, true), "up was seen before");
+}
+
+/// One test: the lid is one for the whole machine.
+#[test]
+fn the_lid_is_told_when_it_changes_and_only_once_known() {
+    let mut b = Button::default();
+    let mut lid = |g, takes| round(&mut b, g, UP, takes).0;
+    assert_eq!(lid(None, true), None);
+    assert!(!crate::hardware::broker::acpi::lid_state::known());
+    assert_eq!((lid(OPEN, true), lid(OPEN, true)), (Some(true), None));
+    assert_eq!((lid(CLOSED, false), lid(CLOSED, true)), (Some(false), Some(false)));
+    assert_eq!((lid(CLOSED, true), lid(None, true)), (None, None));
+    assert_eq!(lid(OPEN, true), Some(true));
 }

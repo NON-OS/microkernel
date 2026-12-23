@@ -18,12 +18,15 @@
 //! boards describe themselves in a device tree, so no capsule ever reports.
 //! The boot census and init read the same three records as on x86_64, each
 //! the same file. The SMC of an Apple machine writes the power word
-//! (arch/aarch64/apple/smc_service.rs); all else stays as it starts: the lid
-//! not known, the first pass not done.
+//! and the lid (arch/aarch64/apple/smc_service.rs), and posts the keys of the
+//! lid and the power button; all else stays as it starts: no power word, the
+//! lid not known, the first pass not done.
 
 #[path = "acpi/first_pass.rs"]
 pub mod first_pass;
 #[path = "acpi/lid_state.rs"]
 pub mod lid_state;
+#[path = "acpi/power_key.rs"]
+pub mod power_key;
 #[path = "acpi/power_report.rs"]
 pub mod power_report;
