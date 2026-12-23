@@ -32,6 +32,23 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s:
 | vnni | 42.0 (85%) | 39.0 (79%) | 44.5 (90%) |
 | amx | 45.7 (92%) | 41.4 (83%) | 43.7 (88%) |
 
+On the AMD Ryzen 9 7900 build machine (12 cores, 24 threads, 93 GiB,
+on the host), main at 9706b5d19bd8ea4c6e889568234ae2f9524bf239, binary
+sha256 0386f561f50dfb8791650cc3d8220c46439d4672c989e99be3554e4ef9bd802b,
+`taskset -c 2-5,14-17 tide-roofline 512` three times and
+`taskset -c 0-7 tide-roofline 512` once, 8 threads, with audit work at
+nice 19 taking about 32% of the CPUs. The vnni class Tide runs there read
+Q8_0 at 79.4% to 81.4% of memory on CPUs 2-5,14-17 and 94.3% on 0-7,
+Q4_K at 88.8% to 91.0% and 90.4%, Q6_K at 82.4% to 100.6% and 103.3%;
+three of the four runs printed `Roofline 80: passed on X86Vnni`, the
+third `Roofline 80: under 80% on X86Vnni: vnni Q8_0 79.4%`. The logs
+have sha256 1e7609fcbc12b36c646eda68bb3183d980b8ecff4c789241770b8c151df4f8d2,
+0b4f821037631a7c33ca6c671b3fdb797c8a022442ca3f6406fea2876dda9620,
+8fef7285e0f30e04c8f965007133713661a80d61761b00973701f4d8542a5110 and
+c892b80aaf830608bbef26aab4c970ff69860ef6d627f1a824ef4e43656cfa64. Shares
+past 100% show the stream test itself moves with the load, so these
+figures are a share under load, not a speed.
+
 The three largest gaps, and what closes each:
 
 - The AMX tile kernels reach 8% to 9% of the unit. Each block of 256
