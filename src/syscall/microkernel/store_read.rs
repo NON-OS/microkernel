@@ -22,12 +22,26 @@
 
 use alloc::vec::Vec;
 
+use spin::Mutex;
+
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
+use super::refusal_tally::Tally;
+use crate::hardware::block_device::BlockDeviceError;
 
 const STORE_BASE_LBA: u64 = 256;
 const SECTOR: usize = 512;
 /// Sixty-four sectors, what every block driver takes in one request.
 const MAX_LEN: u64 = 32 * 1024;
+
+/// The refusals of the store's disk since it last answered.
+static REFUSED: Mutex<Tally<BlockDeviceError>> = Mutex::new(Tally::new());
+
+fn answered() {
+    let counts = REFUSED.lock().answered();
+    for (why, again) in counts {
+        crate::log::warn!("[STORE-RD] refused {} more times before this read: {:?}", again, why);
+    }
+}
 
 pub fn sys_store_read(lba: u64, user_ptr: u64, len: u64) -> i64 {
     if !crate::syscall::caps::current_caps_or_default().can_store_write() {
@@ -57,9 +71,12 @@ pub fn sys_store_read(lba: u64, user_ptr: u64, len: u64) -> i64 {
         return len as i64;
     }
     if let Err(e) = crate::hardware::block_device::read_store(lba, &mut buf) {
-        crate::log::warn!("[STORE-RD] lba {} refused: {:?}", lba, e);
+        if REFUSED.lock().refused(e) {
+            crate::log::warn!("[STORE-RD] lba {} refused: {:?}", lba, e);
+        }
         return super::store_errno::store_errno(e);
     }
+    answered();
     if crate::usercopy::copy_to_user(user_ptr, &buf).is_err() {
         return ERRNO_FAULT;
     }

@@ -91,6 +91,7 @@ pub mod procstat_header;
 pub mod procstat_header_fill;
 pub mod procstat_redact;
 pub mod prove_job;
+mod refusal_tally;
 pub mod retired;
 pub mod send_consent;
 pub mod spawn_instance;
