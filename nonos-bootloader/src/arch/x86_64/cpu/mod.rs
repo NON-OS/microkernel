@@ -29,7 +29,7 @@ mod transmit;
 pub use counter::{cycles, cycles_serialized};
 pub use halt::{halt_forever, reset};
 pub use platform::{image_size, ELF_MACHINE, IMAGE_ALIGN, PC_TPM_WINDOW, REQUIRE_STRONG_ENTROPY};
-pub use ports::{console_byte, halt_with_code, pci_config_read, post_byte};
+pub use ports::{console_byte, halt_with_code, pci_config_read, pci_config_write, post_byte};
 pub use rdrand::hw_random;
 pub use rdseed::hw_seed;
 pub use running::{five_level_paging, stack_pointer};

@@ -25,6 +25,7 @@ use super::final_map::final_map;
 use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::no_tree::refuse_no_tree;
+use super::settle_kernel::{require_checked_kernel, settle_kernel};
 use crate::arch::aarch64::exit::{device_tree, enter_kernel};
 use crate::entropy::Seed;
 use crate::firmware::FirmwareHandoff;
@@ -47,25 +48,19 @@ pub fn exit_and_jump(
     let Some(dtb) = device_tree(&st) else { refuse_no_tree(st) };
     let bs = st.boot_services();
     let allocs = allocate_handoff_resources(&st, cmdline);
-    let params = gather_system_info(
-        &st,
-        bs,
-        kernel,
-        &crypto,
-        firmware,
-        tpm_measured,
-        &allocs,
-        install,
-    );
+    let params =
+        gather_system_info(&st, bs, kernel, &crypto, firmware, tpm_measured, &allocs, install);
     let bh_ptr = allocs.boothandoff_addr as *mut BootHandoffV1;
     // SAFETY: `allocate_handoff_resources` gave a page of loader data here.
     unsafe { init_boothandoff(bh_ptr, &params, seed) };
 
+    require_checked_kernel(&st, kernel);
     crate::display::scenes::forget();
     crate::display::gop::shutdown_for_exit();
     secure_cleanup_before_jump();
     settle_delay();
     let (_runtime_st, final_mmap) = st.exit_boot_services();
     let map = final_map(&allocs, bh_ptr, &final_mmap);
+    settle_kernel(kernel);
     enter_kernel(kernel.entry_point as u64, dtb, allocs.boothandoff_addr, map)
 }

@@ -47,6 +47,8 @@ mod boot_device_tests;
 #[cfg(test)]
 mod boot_entry_tests;
 #[cfg(test)]
+mod bus_masters_tests;
+#[cfg(test)]
 mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;
@@ -98,6 +100,8 @@ mod raise_rule_tests;
 mod readable_tests;
 #[cfg(test)]
 mod reason_tests;
+#[cfg(test)]
+mod recheck_tests;
 #[cfg(test)]
 mod serial_wait_tests;
 #[cfg(test)]

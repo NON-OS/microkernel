@@ -15,11 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod builder;
+mod checked_file;
 mod info;
 mod kernel;
+mod recheck;
 mod segment_layout;
 
 pub use builder::KernelImageBuilder;
+pub use checked_file::CheckedFile;
 pub use info::KernelInfo;
 pub use kernel::KernelImage;
 pub use segment_layout::{KernelSegmentLayout, MAX_KERNEL_SEGMENTS};

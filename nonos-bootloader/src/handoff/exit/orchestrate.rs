@@ -21,6 +21,7 @@ use super::fb_probe;
 use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::own_image::own_image;
+use super::settle_kernel::{require_checked_kernel, settle_kernel};
 use super::validate::{halt_map_overflow, validate_and_jump, JumpAddresses};
 use super::way_out::require_way_out;
 use crate::arch::x86_64::serial::com1_marker;
@@ -94,6 +95,7 @@ pub fn exit_and_jump(
     let to =
         JumpAddresses { entry: kernel.entry_point as u64, stack: stack_va, handoff: handoff_va };
     require_way_out(&st, new_pml4, own, &to);
+    require_checked_kernel(&st, kernel);
 
     fb_probe::latch();
     fb_probe::dot(0);
@@ -115,6 +117,8 @@ pub fn exit_and_jump(
     };
     finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count);
     com1_marker(b"MMAP1");
+    settle_kernel(kernel);
+    com1_marker(b"KSAME");
 
     // Switch CR3 to the bootloader-built PML4 immediately before
     // transferring control. After this write, only mappings

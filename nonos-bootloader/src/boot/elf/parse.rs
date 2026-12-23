@@ -37,7 +37,10 @@ pub fn run_elf_parse(
     let elf = extract_kernel_payload(data, st);
     display_elf_info(elf, crypto, gop);
     match load_kernel(st, elf) {
-        Ok(image) => {
+        Ok(mut image) => {
+            // SAFETY: the image was loaded just now, and the caller keeps the
+            // kernel file until the jump.
+            unsafe { image.hold_to(elf, crypto.kernel_hash_full) };
             log_info("loader", "kernel loaded and verified");
             let size = crate::display::text::Text::new().size(data.len());
             crate::display::boot::ledger::live::note(crate::display::boot::ledger::IMAGE, size);

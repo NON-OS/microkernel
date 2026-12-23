@@ -52,6 +52,7 @@ pub fn image_record(
         },
         allocations: [(0, 0); memory::MAX_ALLOCATIONS],
         alloc_count: 0,
+        file: Default::default(),
     };
     log_info("loader", &format!("Kernel loaded: {} bytes", image.size));
     image
