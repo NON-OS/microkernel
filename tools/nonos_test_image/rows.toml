@@ -222,3 +222,31 @@ why = "waits for its shared-boot row"
 [[skip]]
 steps = "userland/nonos_cpython/test/pip-sdist.steps"
 why = "waits for its row, from the lane that wrote it"
+
+[[row]]
+# The Bluetooth page of Settings on a machine with no controller says so
+# plainly, and never that one is ready.
+id = "bluetooth-none"
+steps = "userland/capsule_settings/test/bluetooth-none.steps"
+pass = ['regex:\[SETTINGS\] Bluetooth: (No Bluetooth controller found|Bluetooth is not running)', "none:[SETTINGS] Bluetooth: Controller ready"]
+
+[[row]]
+# The ACPI capsule says at boot what the machine offers for sleep, and that
+# NONOS enters none of it; log says the line again in the row's span.
+id = "acpi-sleep-facts"
+steps = "userland/capsule_acpi/test/sleep-facts.steps"
+pass = ['regex:\[LOG\] \[ACPI\] sleep: S3 (yes|no), S0 idle offered (yes|no) \(FADT flag (yes|no), LPIT [0-9]+ states, [^)]*\), entered never']
+
+[[row]]
+# The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,
+# and never points at a USB Wi-Fi adapter, which has no driver.
+id = "wifi-none"
+steps = "userland/capsule_settings/test/wifi-none.steps"
+pass = ["line:[SETTINGS] Wi-Fi: No Wi-Fi hardware found", "none:USB Wi-Fi"]
+
+[[row]]
+# The ACPI capsule tells the kernel this machine has no battery, the reading
+# the top bar says as "No battery"; log says the line again in the row's span.
+id = "battery-none"
+steps = "userland/capsule_acpi/test/battery-none.steps"
+pass = ["line:[LOG] [ACPI] power battery=no"]
