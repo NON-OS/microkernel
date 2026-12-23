@@ -105,6 +105,8 @@ mod thread_tests;
 #[cfg(test)]
 mod transfer_call_tests;
 #[cfg(test)]
+mod transfer_race_tests;
+#[cfg(test)]
 mod transfer_tests;
 #[cfg(test)]
 mod wait_inv;
