@@ -39,6 +39,8 @@ pub mod owner_gate;
 mod owner_gate_names_tests;
 #[cfg(test)]
 mod owner_gate_tests;
+#[cfg(test)]
+mod refusal_words_tests;
 #[path = "../../../../../src/syscall/microkernel/retired.rs"]
 pub mod retired;
 #[cfg(test)]

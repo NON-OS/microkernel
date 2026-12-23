@@ -10522,6 +10522,7 @@
    "userland/libc/src/broker/types/irq.rs",
    "userland/libc/src/broker/types/mmio.rs",
    "userland/libc/src/broker/types/pio.rs",
+   "userland/libc/src/caps/refusal_words.rs",
    "userland/libc/src/crypto/slice.rs",
    "userland/libc/src/crypto/slice_aead.rs",
    "userland/libc/src/crypto/slice_into.rs",

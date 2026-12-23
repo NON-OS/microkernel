@@ -28,6 +28,7 @@ mod file_root;
 mod grant;
 mod endpoint;
 mod objects;
+mod refusal_words;
 mod revoke;
 
 pub use check::mk_cap_check;
@@ -38,4 +39,5 @@ pub use endpoint::{
     KIND_ENDPOINT, KIND_NOTIFICATION,
 };
 pub use objects::{cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke};
+pub use refusal_words::refusal_words;
 pub use revoke::mk_cap_revoke;
