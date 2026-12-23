@@ -64,7 +64,7 @@ corners, a thin outline and a shadow, with nothing drawn over what they show.
   Every other loader takes it from the menu alone
   ([`nonos-bootloader/src/boot_entry/vars.rs:108-110`](../../../nonos-bootloader/src/boot_entry/vars.rs#L108-L110 "nonos-release"))
   and shows `off` until then
-  ([`nonos-bootloader/src/bootmenu/model.rs:47`](../../../nonos-bootloader/src/bootmenu/model.rs#L47 "Toggle")).
+  ([`nonos-bootloader/src/bootmenu/model.rs:48`](../../../nonos-bootloader/src/bootmenu/model.rs#L48 "Toggle")).
 - **Hardened is refused** because the firmware has no Secure Boot keys.
 - **The desktop folders** `workspace`, `documents`, `readme.txt` and `recon`
   are seeded by the development image; `recon` is the scope of the recon
