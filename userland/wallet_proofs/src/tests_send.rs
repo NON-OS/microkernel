@@ -36,8 +36,6 @@ mod amount_tests;
 mod fees_tests;
 #[path = "focus_step_tests.rs"]
 mod focus_step_tests;
-#[path = "mul_div_tests.rs"]
-mod mul_div_tests;
 #[path = "review_gate_fixture.rs"]
 pub(crate) mod review_gate_fixture;
 #[path = "review_gate_tests.rs"]

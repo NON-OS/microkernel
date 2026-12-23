@@ -50,5 +50,4 @@ pub mod shield {
     pub use crate::shield::pool_reply;
 }
 pub mod state;
-pub mod swap;
 pub mod vault;

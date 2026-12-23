@@ -44,9 +44,7 @@ pub fn forget_live(state: &mut State) {
         state.send.draft = None;
         state.send.stage = crate::wallet::send::STAGE_FORM;
     }
-    /* A quote and an allowance belong to one network's contracts. */
-    state.swap.quote = crate::wallet::swap::Quote::default();
-    state.swap.step = 0;
+    /* An allowance belongs to one network's contracts. */
     state.stake.step = 0;
     state.stake.draft = None;
     state.stake.position = 0;

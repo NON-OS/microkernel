@@ -21,10 +21,8 @@ pub const MAX_RAILS: usize = 8;
 pub const VIEW_HOME: u8 = 0;
 pub const VIEW_RECEIVE: u8 = 1;
 pub const VIEW_SEND: u8 = 2;
-// New hardened-wallet + private-swap + NOX screens.
 pub const VIEW_SHIELD: u8 = 6;
 pub const VIEW_NOX: u8 = 9;
-pub const VIEW_SWAP: u8 = 10;
 pub const VIEW_SETTINGS: u8 = 11;
 pub const VIEW_IMPORT: u8 = 12;
 pub const VIEW_RECOVER: u8 = 13;

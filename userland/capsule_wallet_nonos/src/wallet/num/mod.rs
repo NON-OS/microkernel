@@ -14,14 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Arithmetic wide enough for money. Token amounts multiplied by reserves
-//! leave 128 bits, so the intermediate is carried at 256 and only the result
-//! is narrowed, with a refusal where it will not fit.
+//! An amount of money as it is typed.
 
 mod amount;
-mod div_wide;
-mod mul_div;
-mod mul_wide;
 
 pub use amount::Amount;
-pub use mul_div::mul_div;

@@ -218,15 +218,6 @@ fn armed() -> Vec<Case> {
                 },
             ],
         },
-        Case {
-            name: "swap",
-            make: a::swap,
-            changes: [
-                |s| s.swap.amount_in += 1,
-                |s| s.acct.address[9] ^= 1,
-                |s| s.reads.fee_wei += 1_000,
-            ],
-        },
     ]
 }
 
@@ -268,11 +259,8 @@ fn waits_to_be_seen(case: &Case, steps: u8) {
         return assert!(signs(name).is_some(), "{name} at {steps}");
     }
     assert!(signs(name).is_none() && stopped(&state), "{name} at {steps} signs unseen");
-    /* The swap's button signs nothing in this build, so no guard holds it. */
-    if name != "swap" {
-        begin_at(&mut state, Some(sign(name)), true, now());
-        assert!(state.status.ends_with(b"were shown"), "{name} at {steps}: the press is held");
-    }
+    begin_at(&mut state, Some(sign(name)), true, now());
+    assert!(state.status.ends_with(b"were shown"), "{name} at {steps}: the press is held");
     for _ in 0..80 {
         wheel(&mut state, 1);
         draw(&state, LOW, steps);

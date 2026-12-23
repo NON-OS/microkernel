@@ -36,4 +36,3 @@ pub mod side;
 pub mod stake;
 pub mod status;
 mod status_words;
-pub mod swap;
