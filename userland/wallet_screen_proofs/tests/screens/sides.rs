@@ -80,6 +80,15 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_28_backup_saved", crate::backup_states::saved()),
         ("side_84_backup_short", crate::backup_states::short()),
         ("side_85_backup_other", crate::backup_states::other()),
+        ("side_60_backup_retype", crate::backup_states::retype()),
+        ("side_61_backup_opens", crate::backup_states::opens()),
+        ("side_62_restore_pick", crate::restore_states::pick()),
+        ("side_63_restore_none", crate::restore_states::none()),
+        ("side_64_restore_password", crate::restore_states::password()),
+        ("side_65_restore_wrong", crate::restore_states::wrong()),
+        ("side_66_restore_confirm", crate::restore_states::confirm()),
+        ("side_67_restore_beside", crate::restore_states::beside()),
+        ("side_68_restore_another", crate::restore_states::another()),
         ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
@@ -118,6 +127,9 @@ pub fn check_all() {
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();
     crate::finish_states::finish_presses();
+    crate::backup_states::check_again();
+    crate::restore_states::restore_flow();
+    crate::restore_states::restore_rules();
     crate::scroll_rules::scroll_all();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {

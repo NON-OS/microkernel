@@ -81,4 +81,6 @@ pub struct State {
     pub focus: super::focus::Focus,
     /// The encrypted backup being made (backup/).
     pub backup: crate::wallet::backup::Flow,
+    /// A wallet being restored from such a file (backup/restore).
+    pub restore: crate::wallet::backup::Restore,
 }

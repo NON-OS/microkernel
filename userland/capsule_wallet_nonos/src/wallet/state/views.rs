@@ -40,6 +40,8 @@ pub const VIEW_PURCHASE: u8 = 18;
 pub const VIEW_ACTIVITY: u8 = 19;
 /* The encrypted backup of the recovery words. */
 pub const VIEW_BACKUP: u8 = 20;
+/* Restoring a wallet from such a file. */
+pub const VIEW_RESTORE: u8 = 21;
 /* Whether the keyring holds account 0's recovery words this session. */
 pub const WORDS_UNREAD: u8 = 0;
 pub const WORDS_HELD: u8 = 1;

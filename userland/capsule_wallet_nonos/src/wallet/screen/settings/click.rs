@@ -42,6 +42,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
             state.backup.step = crate::wallet::backup::Step::Form;
             state.view = crate::wallet::state::VIEW_BACKUP;
         }
+        Press::Row(7) => return crate::wallet::backup::restore_calls::open(state),
         _ => return EventOutcome::Idle,
     }
     state.scroll = 0;

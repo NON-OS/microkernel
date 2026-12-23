@@ -20,6 +20,6 @@ pub(in crate::wallet::event) mod probe_came;
 pub(in crate::wallet::event) mod probe_finish;
 pub(in crate::wallet::event) mod probe_follow;
 pub(in crate::wallet::event) mod probe_kick;
-pub(in crate::wallet::event) mod probe_tick;
+pub(crate) mod probe_tick;
 pub(in crate::wallet::event) mod reading;
 pub(in crate::wallet::event) mod tx_freshen;

@@ -48,6 +48,27 @@ pub fn keep(state: &mut State, came: Came) {
     } else {
         Kept::Live
     };
+    settle(state, came, kept);
+}
+
+const BESIDE: &str =
+    "Another wallet is stored on this computer and was left as it is, so this one \
+     is gone at reboot. Keep its backup file and password.";
+
+/// Take up a wallet from words beside one that is stored here and stays:
+/// nothing is written, and this one lives until the computer is off.
+pub fn keep_beside(state: &mut State) {
+    crate::wallet::state::forget_live(state);
+    crate::wallet::shield::open::forget_account(state);
+    crate::wallet::accounts::reset_root(state);
+    state.acct.words = WORDS_HELD;
+    (state.vault.saved, state.vault.marked) = (false, false);
+    state.vault.kept_note = Some(BESIDE);
+    crate::wallet::shield::open::ensure(state);
+}
+
+fn settle(state: &mut State, came: Came, kept: Kept) {
+    let from_key = came == Came::Key;
     state.vault.saved = kept == Kept::Landed;
     /* The mark may be on the disk even when a later record failed. */
     state.vault.marked = matches!(kept, Kept::Landed | Kept::Lost(_));

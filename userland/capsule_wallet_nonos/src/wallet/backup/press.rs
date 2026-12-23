@@ -18,9 +18,9 @@
 //! passwords; nothing is typed while the keyring works.
 
 use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ENTER, KEY_ESC};
-use zeroize::Zeroize;
 
-use super::flow::Step;
+use super::flow::{takes, untype, Step};
+use super::retype;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::{State, VIEW_SETTINGS};
 
@@ -39,7 +39,9 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
     match press {
         Press::Field(i) if f.step == Step::Form => f.focus = i.min(1),
         Press::Dismiss => f.said = None,
+        Press::Footer(0) if f.step == Step::Retype => retype::ask(state),
         Press::Footer(0) => super::save(state),
+        Press::Footer(3) if f.step == Step::Saved => retype::begin(f),
         Press::Footer(1) | Press::Back => return leave(state),
         Press::Footer(2) => {
             f.wipe();
@@ -56,27 +58,25 @@ pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
         return Some(leave(state));
     }
     if code == KEY_ENTER && state.focus.selected.is_none() {
-        super::save(state);
+        match state.backup.step {
+            Step::Retype => retype::ask(state),
+            Step::Saved => retype::begin(&mut state.backup),
+            Step::Opens => return Some(leave(state)),
+            _ => super::save(state),
+        }
         return Some(EventOutcome::Repaint);
     }
     let f = &mut state.backup;
-    if f.step != Step::Form {
+    if !matches!(f.step, Step::Form | Step::Retype) {
         return None;
     }
-    let field = if f.focus == 0 { &mut f.password } else { &mut f.again };
     if code == KEY_BACKSPACE {
-        if let Some(ch) = field.pop() {
-            let mut gone = [0u8; 4];
-            let _ = ch.encode_utf8(&mut gone);
-            gone.zeroize();
-        }
+        untype(if f.focus == 0 { &mut f.password } else { &mut f.again });
         f.said = None;
         return Some(EventOutcome::Repaint);
     }
-    let ch = char::from_u32(code).filter(|c| (' '..='~').contains(c))?;
-    if field.len() < nonos_backup::wire::MAX_PASSWORD {
-        field.push(ch);
-    }
+    let ch = char::from_u32(code).filter(|c| takes(*c))?;
+    f.typed(ch);
     f.said = None;
     Some(EventOutcome::Repaint)
 }

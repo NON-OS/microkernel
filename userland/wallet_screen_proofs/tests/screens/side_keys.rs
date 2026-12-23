@@ -44,7 +44,10 @@ pub fn home_presses() {
     for s in [split(private_home()), split(public_home())] {
         assert!(!presses(&s).contains(&Press::Send), "nothing is sent while nodes disagree");
     }
-    assert_eq!(presses(&welcome()), [Press::Footer(0), Press::Footer(2), Press::Footer(1)]);
+    assert_eq!(
+        presses(&welcome()),
+        [Press::Footer(0), Press::Footer(2), Press::Footer(3), Press::Footer(1)]
+    );
 }
 
 /// The column's presses on `side`: the two halves of the switch, then

@@ -39,8 +39,14 @@ impl Wallet {
             self.last_active = mk_uptime_ms();
             return Some(changed);
         }
-        /* Words on screen are put away by the idle lock like an account. */
-        if !self.state.acct.address_ready && !self.state.keys.backup_active {
+        /* A backup file being opened, with or without a wallet open. */
+        if crate::wallet::backup::restore_calls::tick(&mut self.state) {
+            return Some(true);
+        }
+        /* Words on screen and a password being typed are put away by
+         * the idle lock like an account. */
+        let restoring = self.state.view == crate::wallet::state::VIEW_RESTORE && !self.state.locked;
+        if !self.state.acct.address_ready && !self.state.keys.backup_active && !restoring {
             return Some(false);
         }
         /* Left alone: the window locks by itself (`event::idle_lock`). The

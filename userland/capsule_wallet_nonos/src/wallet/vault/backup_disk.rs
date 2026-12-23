@@ -33,7 +33,9 @@ use super::vfs::{call, HDR_LEN, OP_READ, OP_RENAME};
 
 pub struct Vfs;
 
-fn read_whole(fd: u32) -> Option<Vec<u8>> {
+/// The file at `fd` to one byte past the longest backup, so a longer one
+/// is known for that.
+fn read_up_to(fd: u32) -> Option<Vec<u8>> {
     let pid = mk_getpid();
     let mut body = Vec::with_capacity(12);
     body.extend_from_slice(&pid.to_le_bytes());
@@ -42,7 +44,35 @@ fn read_whole(fd: u32) -> Option<Vec<u8>> {
     let mut rx = vec![0u8; HDR_LEN + 8 + MAX_FILE + 1];
     let Answer::Ok(total) = call(OP_READ, &body, &mut rx) else { return None };
     let data = rx.get(HDR_LEN + 4..total)?;
-    (data.len() <= MAX_FILE).then(|| data.to_vec())
+    Some(data.to_vec())
+}
+
+/// Whether a file is at `path` now.
+pub(super) fn there(path: &[u8]) -> bool {
+    match open_existing(path) {
+        Opened::Fd(fd) => {
+            close(fd);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// The file a person picked, whole, or why not. No more than a backup's
+/// longest size is ever read of it.
+pub fn read_picked(path: &[u8]) -> Result<Vec<u8>, &'static str> {
+    let fd = match open_existing(path) {
+        Opened::Fd(fd) => fd,
+        Opened::Absent => return Err("This file is no longer there."),
+        Opened::Silent => return Err("This file could not be read just now. Try again."),
+    };
+    let data = read_up_to(fd);
+    close(fd);
+    match data {
+        Some(d) if d.len() > MAX_FILE => Err("This file is too long to be a wallet backup."),
+        Some(d) => Ok(d),
+        None => Err("This file could not be read just now. Try again."),
+    }
 }
 
 impl Disk for Vfs {
@@ -60,9 +90,9 @@ impl Disk for Vfs {
 
     fn read(&mut self, path: &[u8]) -> Option<Vec<u8>> {
         let Opened::Fd(fd) = open_existing(path) else { return None };
-        let data = read_whole(fd);
+        let data = read_up_to(fd);
         close(fd);
-        data
+        data.filter(|d| d.len() <= MAX_FILE)
     }
 
     /// The replace of POSIX rename: `to`, if there, goes in the same step.

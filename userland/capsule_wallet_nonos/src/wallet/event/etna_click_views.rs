@@ -40,7 +40,8 @@ pub(super) fn unfinished(state: &mut State, press: Press) -> EventOutcome {
     }
 }
 
-/// The first screen: make a wallet, import a key, or restore from words.
+/// The first screen: make a wallet, import a key, or restore from words
+/// or from a backup file.
 pub(super) fn welcome(state: &mut State, press: Press) -> EventOutcome {
     use super::custody::generate::{generate, stop};
     match state.vault.making {
@@ -63,6 +64,7 @@ pub(super) fn welcome(state: &mut State, press: Press) -> EventOutcome {
             EventOutcome::Repaint
         }
         Press::Footer(1) => screen::custody::click::open(state, VIEW_IMPORT),
+        Press::Footer(3) => crate::wallet::backup::restore_calls::open(state),
         Press::Footer(2) => screen::custody::click::open(state, VIEW_RECOVER),
         _ => EventOutcome::Idle,
     }

@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The first screen: what the wallet is, in one line and two sentences
-//! that hold on this machine, the wolf, and the three ways in. A wallet
+//! that hold on this machine, the wolf, and the ways in. A wallet
 //! starts on the Private side, so the wolf and its name greet it. While one
 //! is being made the same screen says so.
+
+use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
@@ -25,7 +27,7 @@ use nonos_toolkit::widgets::Rect;
 use crate::wallet::look::ink::{AMBER, GROUND, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{plain, px, wrapped};
-use crate::wallet::look::shapes::{button, button_h, Style};
+use crate::wallet::look::shapes::{button, button_h, button_w, Style};
 use crate::wallet::look::wolf::{extent, fit, wolf};
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::state::State;
@@ -43,6 +45,7 @@ pub fn welcome(state: &State, fb: &mut PaintBuffer) {
     let ways = [
         ("Create a wallet", Style::Primary, 0),
         ("Restore from words", Style::Plain, 2),
+        ("Restore from a backup file", Style::Plain, 3),
         ("Import a private key", Style::Plain, 1),
     ];
     let said = state.failure.map(|why| (why, AMBER));
@@ -81,16 +84,33 @@ pub(super) fn face(
     } else {
         wrapped(fb, left, y, px(410), Kind::Body, lead, SOFT);
     }
-    let row = fb.height.saturating_sub(px(72) + button_h());
+    let gap = px(12);
+    let rows = placed(ways, fb.width.saturating_sub(2 * left), gap);
+    let tall = rows.last().map_or(0, |r| r.1) * (button_h() + gap);
+    let row = fb.height.saturating_sub(px(72) + button_h() + tall);
     /* The wolf in the room right of the words and above the buttons. */
     let (x0, top) = (px(560), px(112));
     let (size, step) = fit(fb.width.saturating_sub(x0 + px(48)), row.saturating_sub(top + px(32)));
     let (w, _) = extent(size, step);
     wolf(fb, fb.width.saturating_sub(px(48) + w), top, size, step);
-    let mut x = left;
-    for (label, style, n) in ways {
-        let r = button(fb, x, row, label, *style);
+    for ((label, style, n), (x, down)) in ways.iter().zip(rows) {
+        let r = button(fb, left + x, row + down * (button_h() + gap), label, *style);
         hits::put(Press::Footer(*n), r);
-        x += r.w + px(12);
     }
+}
+
+/// Where each button goes: its x and its row, a new row begun when the next
+/// one would run past `room`.
+fn placed(ways: &[(&str, Style, u8)], room: u32, gap: u32) -> Vec<(u32, u32)> {
+    let (mut x, mut row) = (0, 0);
+    let mut out = Vec::new();
+    for (label, _, _) in ways {
+        let w = button_w(label);
+        if x > 0 && x + w > room {
+            (x, row) = (0, row + 1);
+        }
+        out.push((x, row));
+        x += w + gap;
+    }
+    out
 }

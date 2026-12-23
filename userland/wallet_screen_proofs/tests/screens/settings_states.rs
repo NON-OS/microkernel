@@ -44,15 +44,15 @@ pub fn refused() -> State {
 }
 
 /// The chips, then every row once an account is open; before that only
-/// the two that make one. A refusal is dismissed by pressing it.
+/// the three that bring one here. A refusal is dismissed by pressing it.
 pub fn settings_presses() {
     let chips = [Press::Network(0), Press::Network(1)];
-    let rows: Vec<Press> = (0..6).map(Press::Row).collect();
+    let rows: Vec<Press> = (0..6).chain([7]).map(Press::Row).collect();
     assert_eq!(
         presses(&settings()),
         [column(Side::Private), chips.to_vec(), rows.clone()].concat()
     );
-    let made = [Press::Row(1), Press::Row(2)];
+    let made = [Press::Row(1), Press::Row(2), Press::Row(7)];
     assert_eq!(
         presses(&no_account()),
         [column(Side::Private), chips.to_vec(), made.to_vec()].concat()

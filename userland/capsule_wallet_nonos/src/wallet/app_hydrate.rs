@@ -53,6 +53,10 @@ impl Wallet {
     pub(super) fn stepping(&self) -> bool {
         let guarding = crate::wallet::order::guard::poll::guarding(&self.state);
         let making = self.state.vault.making.is_some_and(|m| m.running);
-        self.state.net.job.is_some() || self.state.action.is_some() || guarding || making
+        self.state.net.job.is_some()
+            || self.state.action.is_some()
+            || guarding
+            || making
+            || self.state.restore.busy()
     }
 }

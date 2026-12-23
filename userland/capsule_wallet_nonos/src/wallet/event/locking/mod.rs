@@ -16,7 +16,7 @@
 //! Locking and unlocking the window, and what is kept across a lock.
 
 pub(crate) mod idle_lock;
-pub(in crate::wallet::event) mod keep;
+pub(crate) mod keep;
 pub(in crate::wallet::event) mod keep_disk;
 pub(crate) mod keep_plan;
 pub(in crate::wallet::event) mod kept_status;

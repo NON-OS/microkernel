@@ -41,8 +41,12 @@ pub fn switch(state: &mut State, at: usize) -> bool {
 }
 
 /* Keep the list across reboots, beside the vault. False when the store
- * would not take it. */
+ * would not take it. A wallet in memory only has no list to keep, and the
+ * one on the disk belongs to the wallet stored there. */
 pub fn save(state: &State) -> bool {
+    if !state.vault.saved {
+        return true;
+    }
     crate::wallet::vault::remember_accounts(&listed(state)).is_ok()
 }
 

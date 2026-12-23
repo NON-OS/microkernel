@@ -71,6 +71,45 @@ pub fn saved() -> State {
     s
 }
 
+/// "Check it now" pressed after a save, and the password typed again.
+pub fn retype() -> State {
+    let mut s = saved();
+    click(&mut s, Press::Footer(3));
+    PASSWORD.chars().for_each(|c| s.backup.typed(c));
+    s
+}
+
+pub fn opens() -> State {
+    let mut s = retype();
+    s.backup.step = Step::Reopening;
+    answered(&mut s.backup, Done::Same, &mut Mem::default());
+    s
+}
+
+/// The saved file opened again: only the wallet's own words are "opens",
+/// a refusal lets the person type again, and nothing touches the disk.
+pub fn check_again() {
+    let s = opens();
+    assert!(s.backup.step == Step::Opens && s.backup.password.is_empty());
+    for (done, word) in [
+        (Done::Refused(nonos_backup::Refused::Locked), "password is wrong"),
+        (Done::Other, "other words"),
+        (Done::Failed, "could not be read"),
+    ] {
+        let mut s = retype();
+        s.backup.step = Step::Reopening;
+        let mut disk = Mem::default();
+        assert_eq!(answered(&mut s.backup, done, &mut disk), None);
+        assert!(s.backup.said.unwrap().contains(word), "{word}");
+        assert!(s.backup.step == Step::Retype && s.backup.password.is_empty());
+        assert!(disk.files.is_empty() && disk.kept.is_empty());
+    }
+    /* No disk answers here: it is said, and nothing is called checked. */
+    let mut s = retype();
+    click(&mut s, Press::Footer(0));
+    assert!(s.backup.step == Step::Retype && s.backup.said.is_some());
+}
+
 /// The file read back held other words than the wallet's.
 pub fn other() -> State {
     let mut s = filled();

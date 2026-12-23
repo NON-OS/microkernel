@@ -43,6 +43,18 @@ fn a_backup_the_keyring_never_finishes_is_stopped_at_its_limit() {
 }
 
 #[test]
+fn a_check_or_a_locked_save_the_keyring_never_ends_says_no_save_failed() {
+    let old = nonos_libc::mk_uptime_ms() - LIMIT_MS as i64 - 1;
+    let mut s = waiting(old);
+    s.backup.step = Step::Reopening;
+    assert!(tick(&mut s) && s.backup.step == Step::Retype);
+    assert!(s.backup.said.is_some_and(|w| w.contains("as it was")), "{:?}", s.backup.said);
+    let mut s = waiting(old);
+    s.backup.drop_it();
+    assert!(tick(&mut s) && s.backup.step == Step::Form && s.backup.said.is_none());
+}
+
+#[test]
 fn a_backup_inside_its_limit_is_still_asked_after() {
     let mut s = waiting(nonos_libc::mk_uptime_ms());
     tick(&mut s);
