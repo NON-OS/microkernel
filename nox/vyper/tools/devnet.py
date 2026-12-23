@@ -4,20 +4,32 @@
 # Copyright (C) 2026 NONOS Contributors
 """The local devnet of the Vyper set, and the userland fixtures recorded on it.
 
-Every transaction goes to one local anvil node at 127.0.0.1, started fresh
-as a fork of Ethereum mainnet at block 26,578,595, run as chain 31337:
+Every transaction goes to one anvil node on this host, run as chain
+31337 and started fresh at block 26,578,595 of Ethereum mainnet. A plain
+node, whose genesis is that block at its time, is the one a development
+image is booted against: it computes the state root of every block, so
+nox_settle proves storage against it. A fork, which writes a zero state
+root, still serves the tests that only send transactions:
 
+  anvil --port 8545 --chain-id 31337 --hardfork osaka \\
+      --number 26578595 --timestamp 1796649587
   anvil --port 8545 --chain-id 31337 --hardfork osaka \\
       --fork-url https://mainnet.gateway.tenderly.co --fork-block-number 26578595
   python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545 [--out DIR]
+
+On a plain node $NOX is first copied in at its own address: the code of the
+proxy and of its final implementation, and the storage slots the devnet
+reads, as tools/nox_seed.py recorded them from mainnet at that block in
+tools/nox_seed.json. Every address, block and time below is then the same
+on either node, so every code pin holds on both.
 
 Port 8545 is the one a development image booted with nonos-qemu --dev-chain
 reaches, where its wallet lists the node as Local dev chain
 (nox/vyper/docs/operations.md); any other port works with --dev-chain PORT.
 
-The fork carries mainnet $NOX at 0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA,
+Either node holds mainnet $NOX at 0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA,
 running its final implementation; osaka has P256VERIFY (EIP-7951), which the
-bond needs to check a TPM quote. Nothing is sent to mainnet: the fork only
+bond needs to check a TPM quote. Nothing is sent to mainnet: a fork only
 reads state through the URL anvil was given. On the node, in order:
 
 1. the first anvil account (the deployer) is set to nonce 0, and the thirteen
@@ -71,6 +83,7 @@ from eth_utils import keccak, to_checksum_address
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deploy_plan  # noqa: E402
 
+SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nox_seed.json")
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 CHAIN, FORK_BLOCK = 31337, 26578595
 # The timestamp of mainnet block FORK_BLOCK, where the block clock starts:
@@ -219,16 +232,32 @@ def eip712(key, name, verifying, struct_hash):
 
 def fresh(node):
     info = node("anvil_nodeInfo")
-    fork = info.get("forkConfig") or {}
+    fork = (info.get("forkConfig") or {}).get("forkBlockNumber")
     if int(node("eth_chainId"), 16) != CHAIN:
         raise SystemExit(f"chain {int(node('eth_chainId'), 16)}, not {CHAIN}: start anvil with --chain-id {CHAIN}")
-    if fork.get("forkBlockNumber") != FORK_BLOCK:
-        raise SystemExit(f"not a fork of mainnet block {FORK_BLOCK}: {fork}")
+    if fork not in (FORK_BLOCK, None):
+        raise SystemExit(f"a fork of block {fork}, not of mainnet block {FORK_BLOCK}")
     if int(info["currentBlockNumber"], 16) != FORK_BLOCK:
-        raise SystemExit("the node has mined past the fork block: start a fresh node")
+        raise SystemExit(f"the node is not at block {FORK_BLOCK}: start a fresh node at it")
     node.clock = int(info["currentBlockTimestamp"])
     if node.clock != FORK_TIME:
-        raise SystemExit(f"fork block time {node.clock}, not {FORK_TIME}")
+        raise SystemExit(f"block time {node.clock}, not {FORK_TIME}")
+    if fork is None:
+        seed(node)
+
+
+def seed(node):
+    """$NOX on a plain node, as tools/nox_seed.json holds it, at the address
+    and with the code mainnet has; the deploy then checks the token as on a
+    fork (deploy_plan.final_ok)."""
+    with open(SEED) as f:
+        held = json.load(f)
+    if held["block"] != FORK_BLOCK or held["proxy"] != NOX.lower():
+        raise SystemExit(f"{SEED} is not $NOX at block {FORK_BLOCK}")
+    for addr, acct in held["accounts"].items():
+        node("anvil_setCode", addr, acct["code"])
+        for slot, value in acct["storage"].items():
+            node("anvil_setStorageAt", addr, slot, value)
 
 
 def config():

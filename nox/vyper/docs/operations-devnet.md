@@ -8,16 +8,27 @@ release check and the continuous integration jobs.
 `nox/vyper/tools/devnet.py` brings up the devnet the OS development builds use
 (chain 31337, `userland/nonos_nox_config/src/deploy/devnet.rs`) and
 re-records the userland fixtures read on it. From the repository root,
-on a fresh anvil fork of mainnet:
+on a fresh plain anvil node whose genesis is mainnet block 26,578,595 at
+its time:
 
 ```sh
 anvil --port 8545 --chain-id 31337 --hardfork osaka \
-    --fork-url https://mainnet.gateway.tenderly.co --fork-block-number 26578595
+    --number 26578595 --timestamp 1796649587
 python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545
 ```
 
+A plain node computes the state root of each block, so `nox_settle` can
+prove storage against it; a fork of mainnet at that block (`--fork-url`
+and `--fork-block-number 26578595`) is still accepted, but writes a zero
+state root, so every proven read fails closed on it. On a plain node the
+tool first copies `$NOX` in at its own address from
+`nox/vyper/tools/nox_seed.json`: the proxy, its final implementation and
+the six slots the devnet reads, which `nox/vyper/tools/nox_seed.py`
+records from a fork and `--check`s. Every address, block and code pin is
+the same on either node.
+
 The tool refuses a node with another chain id or fork block, or one that
-has mined past the fork block. It sets the first anvil account to nonce
+is not at block 26,578,595. It sets the first anvil account to nonce
 0 and sends the thirteen planned transactions from it, runs `self_check`
 against the node, registers and warms one machine on a quote from a fixed
 P-256 key, lists a 25 NOX paid install and buys it, and sends the meter

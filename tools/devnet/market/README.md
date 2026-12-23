@@ -61,8 +61,8 @@ this catalogue for being schema 3: do not count on a schema gate.
 
 Every listing is priced on the local test chain, 31337, so a development
 the market of the image reads go to the devnet node behind its TLS proxy and nothing
-real. The chain is an anvil fork of mainnet (`nox/vyper/tools/devnet.py`)
-with the Vyper set deployed as `nox/vyper/tools/deploy_plan.py` plans it,
+real. The chain is a plain anvil node holding mainnet NOX as it stood at
+the devnet block (`nox/vyper/tools/devnet.py`) with the Vyper set deployed as `nox/vyper/tools/deploy_plan.py` plans it,
 and `nonos_nox_config` `deploy/devnet.rs` pins each address and its code:
 NOX, the bond, settlement, escrow, listing registry, proof anchor, jury,
 release registry and proof bounty. The shield pool and amount policy slots
