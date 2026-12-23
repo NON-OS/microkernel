@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A 64-bit register written as two dword stores, low then high.
+
 use super::mmio_write32::mmio_write32;
 /// Write the 64-bit register at `addr` as two dword stores, low then high
 /// (xHCI 1.2 section 5.1, as recalled, unverified): some controllers

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A 32-bit register read, ordered before any later read of DMA memory.
+
 /// Read the 32-bit register at `addr`, through libc's accessor so the
 /// load is ordered before any later read of DMA memory it vouches for.
 ///

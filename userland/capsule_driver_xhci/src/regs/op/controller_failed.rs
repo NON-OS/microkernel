@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether the controller can no longer be driven: USBSTS all ones, or a Host
+//! System Error or Host Controller Error shown.
+
 use super::usbsts_read::usbsts_read;
 use crate::constants::{USBSTS_HCE, USBSTS_HSE};
 /// Whether the controller at `op_base` can no longer be driven: USBSTS

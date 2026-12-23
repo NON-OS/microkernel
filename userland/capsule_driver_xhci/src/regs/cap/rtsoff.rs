@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! RTSOFF: where the runtime registers start.
+
 use crate::constants::RTSOFF;
 use crate::regs::mmio_read32;
 pub fn rtsoff(mmio_base: u64) -> u64 {

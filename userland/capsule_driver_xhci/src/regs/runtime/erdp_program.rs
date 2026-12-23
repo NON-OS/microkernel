@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! ERDP written: the dequeue pointer, the segment index, and Event Handler
+//! Busy cleared when asked.
+
 use crate::constants::{ERDP_EHB, ERDP_LO};
 use crate::regs::mmio_write64;
 pub fn erdp_program(intr_base: u64, dequeue_phys: u64, ehb_clear: bool, desi: u8) {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! CONFIG.MaxSlotsEn written, the other bits of CONFIG kept.
+
 use crate::constants::CONFIG;
 use crate::regs::{mmio_read32, mmio_write32};
 pub fn config_set_max_slots(op_base: u64, max_slots: u8) {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! ERSTSZ written: the number of event ring segments.
+
 use crate::constants::ERSTSZ;
 use crate::regs::mmio_write32;
 pub fn erstsz_program(intr_base: u64, entries: u16) {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! USBCMD written.
+
 use crate::constants::USBCMD;
 use crate::regs::mmio_write32;
 pub fn usbcmd_write(op_base: u64, value: u32) {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! DBOFF: where the doorbells start.
+
 use crate::constants::DBOFF;
 use crate::regs::mmio_read32;
 pub fn dboff(mmio_base: u64) -> u64 {

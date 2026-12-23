@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The walk over the extended capabilities within the mapped registers.
+
 use super::xecp::walk_ext_caps;
 use crate::constants::HCCPARAMS1;
 use crate::regs::mmio_read32;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! DCBAAP written: the Device Context Base Address Array.
+
 use crate::constants::DCBAAP_LO;
 use crate::regs::mmio_write64;
 pub fn dcbaap_program(op_base: u64, dcbaa_phys: u64) {

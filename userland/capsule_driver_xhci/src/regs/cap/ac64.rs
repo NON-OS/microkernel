@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! HCCPARAMS1.AC64: whether the controller drives 64-bit addresses.
+
 use crate::constants::HCCPARAMS1;
 use crate::regs::mmio_read32;
 pub fn ac64(mmio_base: u64) -> bool {
