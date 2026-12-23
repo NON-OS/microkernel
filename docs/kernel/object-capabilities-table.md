@@ -77,6 +77,10 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:86-95`](../../src/sysca
 | `EPERM` | rights would grow, a second badge, mint on another kind, or a class the table does not admit |
 | `EAGAIN` | the step clock ran out, or the object quota is spent |
 | `ENOSPC` | every object index is live |
-| `EFAULT` | the derivation index broke twice |
+| `ENOMEM` | the kernel had no memory to take the step |
+| `EIO` | the derivation index broke twice |
+| `EFAULT` | identify could not write its answer |
 
-From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:31-77`](../../src/syscall/microkernel/capability/errno_of.rs#L31-L77 "ClassDenied").
+From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:31-77`](../../src/syscall/microkernel/capability/errno_of.rs#L31-L77 "ClassDenied"),
+`run` in [`src/syscall/microkernel/capability/objects.rs:45`](../../src/syscall/microkernel/capability/objects.rs#L45 "NoMemory")
+and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:111`](../../src/syscall/microkernel/capability/objects.rs#L111 "ERRNO_FAULT").
