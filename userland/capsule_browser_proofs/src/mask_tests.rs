@@ -40,3 +40,6 @@ fn a_gradient_mask_is_kept_for_paint_outside_the_image_slot() {
     assert_ne!(f.fade, 0, "the gradient is kept for paint");
     assert_eq!(f.fade_by, f.node, "the box paints through its own mask");
 }
+
+#[path = "grad_stop_tests.rs"]
+mod grad_stops;
