@@ -36,6 +36,7 @@ def read(text):
             # The Result line goes to stderr unbuffered and the errors to a
             # buffered stdout, so it can land inside an error line.
             line = line[:m.start()] + "\n" + line[m.end():]
-        for e in ERROR.finditer(line):
+        e = ERROR.search(line)
+        if e:
             failing.add(e.group(1) + (" [strict]" if e.group(2) else ""))
     return failing, totals
