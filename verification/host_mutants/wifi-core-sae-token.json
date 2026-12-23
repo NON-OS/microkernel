@@ -1,0 +1,128 @@
+[
+ {
+  "name": "wifi-sae-token-group-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "|| u16::from_le_bytes([body[0], body[1]]) != GROUP_19 {",
+  "new": "{",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-group-big-endian",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "u16::from_le_bytes([body[0], body[1]]) != GROUP_19",
+  "new": "u16::from_be_bytes([body[0], body[1]]) != GROUP_19",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-short-taken",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "if rest.len() < 3 || rest[0] != EID_EXTENSION",
+  "new": "if rest.len() < 2 || rest[0] != EID_EXTENSION",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-eid-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "|| rest[0] != EID_EXTENSION ||",
+  "new": "||",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-ext-ignored",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "|| rest[2] != EID_EXT_ANTI_CLOGGING_TOKEN {",
+  "new": "{",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-len-past",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "if len < 2 || 2 + len > rest.len() {",
+  "new": "if len < 2 {",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-tail-taken",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "&rest[3..2 + len]",
+  "new": "&rest[3..]",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-ext-in-token",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "&rest[3..2 + len]",
+  "new": "&rest[2..2 + len]",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-h2e-unwrapped",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "    let token = if h2e {",
+  "new": "    let token = if false {",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-long-taken",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "(!token.is_empty() && token.len() <= TOKEN_MAX)",
+  "new": "(!token.is_empty())",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-long-one-more",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "token.len() <= TOKEN_MAX",
+  "new": "token.len() <= TOKEN_MAX + 1",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-confirm-short-taken",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "if body.len() < 2 + 32 {",
+  "new": "if body.len() < 2 + 31 {",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-confirm-offset",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "c.copy_from_slice(&body[2..34]);",
+  "new": "c.copy_from_slice(&body[1..33]);",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-token-confirm-big-endian",
+  "file": "userland/nonos_wifi_core/src/sae/frame/parse_token_request.rs",
+  "old": "Some((u16::from_le_bytes([body[0], body[1]]), c))",
+  "new": "Some((u16::from_be_bytes([body[0], body[1]]), c))",
+  "test": "sae",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
