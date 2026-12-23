@@ -269,9 +269,9 @@ impl Keeping {
     /// At the foot of the options.
     pub const fn note(self) -> &'static [u8] {
         match self {
-            Self::Sealed => b"Saved on this machine only",
-            Self::Unsealed => b"Saved, not sealed: no TPM",
-            Self::ThisStart => b"Not saved: no TPM seal",
+            Self::Sealed => b"Saves stay on this machine",
+            Self::Unsealed => b"No TPM: saves not sealed",
+            Self::ThisStart => b"Saves last this start only",
         }
     }
 

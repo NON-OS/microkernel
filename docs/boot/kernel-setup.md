@@ -73,9 +73,9 @@ Setup asks the TPM for one seal before it opens and says at the foot what a save
 
 | At the foot | When | What a save does |
 |---|---|---|
-| Saved on this machine only | the TPM seals | keeps the choices, sealed |
-| Saved, not sealed: no TPM | there is no TPM | keeps the choices with no seal |
-| Not saved: no TPM seal | the TPM gives no seal | keeps no record; the choices hold for this start |
+| Saves stay on this machine | the TPM seals | keeps the choices, sealed |
+| No TPM: saves not sealed | there is no TPM | keeps the choices with no seal |
+| Saves last this start only | the TPM gives no seal | keeps no record; the choices hold for this start |
 
 The list before a save says the same in full. Large text and high contrast are in a variable of their own, kept in every case and never sealed. An earlier loader kept DMA protection in one too, `NonosDmaConsent`; it moves into the record once and is deleted ([`nonos-bootloader/src/setup/early.rs:78`](../../nonos-bootloader/src/setup/early.rs#L78 "move_old_consent")).
 
