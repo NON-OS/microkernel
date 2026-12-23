@@ -17,6 +17,7 @@
 //! What the radio says about itself.
 
 use crate::firmware::gen3::outcome::STAGE_READY;
+use crate::firmware::gen3::start::rf_killed;
 
 use super::state::{Radio, State};
 
@@ -25,6 +26,16 @@ use super::state::{Radio, State};
 const STAGE_RESTARTING: u8 = 9;
 
 impl Radio {
+    /// The hardware RF-kill switch has the radio off, read from the card
+    /// each time it is asked, so flipping the switch shows at once. Known
+    /// only while the card is up; a card that is down says nothing of it.
+    pub fn rf_killed(&self) -> bool {
+        match &self.state {
+            State::Up(up) => rf_killed(up.dev.m),
+            _ => false,
+        }
+    }
+
     /// The firmware is up and scanning.
     pub fn scanning(&self) -> bool {
         matches!(self.state, State::Up(_))

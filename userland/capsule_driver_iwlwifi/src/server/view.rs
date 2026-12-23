@@ -21,5 +21,6 @@ pub(super) fn view(radio: &Radio) -> View<'_> {
         frames,
         beacons: radio.beacons,
     });
-    View { stage, step, detail, heard }
+    let flags = if radio.rf_killed() { super::control::FLAG_RF_KILL } else { 0 };
+    View { stage, step, detail, flags, heard }
 }
