@@ -26,7 +26,9 @@
 //! 3. the list, every sector but its first, flushed, then its first, which
 //!    holds the magic, flushed, then read back.
 //!
-//! A stop before 3 leaves the list zero: the kernel serves nothing.
+//! A stop before 3 leaves the list zero: the kernel serves nothing. Bytes
+//! outside the records, the padding and the gaps, are not read back: the
+//! kernel reads none of them.
 
 use alloc::vec::Vec;
 
