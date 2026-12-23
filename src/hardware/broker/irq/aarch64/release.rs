@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 IRQ release: `tear_down` disables the SPI, unregisters the
+//! aarch64 IRQ release: `tear_down` masks the line, unregisters the
 //! capsule handler and frees the slot; `unmap_grant` and the per-pid and
 //! per-device releases use it.
 
 use core::sync::atomic::Ordering::{self, Acquire};
 
-use crate::arch::aarch64::gic;
 use crate::arch::aarch64::gic::irq_handlers;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::hardware::broker::irq::types::IrqError;
 
 use super::pending::{Entry, SLOTS};
 
-// Disable line, drop capsule ownership at the GIC registry (owner-checked),
+// Mask the line, drop capsule ownership in the handler table (owner-checked),
 // then free the slot. Taken first by the grant id it was found under, which
 // no later bind of the slot carries: one found stale changes nothing.
 fn tear_down(e: &'static Entry, id: u64) -> bool {
@@ -35,7 +35,7 @@ fn tear_down(e: &'static Entry, id: u64) -> bool {
     }
     let intid = e.intid.load(Ordering::Acquire);
     if intid != 0 {
-        gic::disable_irq(intid);
+        lines::mask(intid);
         let _ = irq_handlers::unregister_for_capsule(intid);
     }
     e.pid.store(0, Ordering::Release);

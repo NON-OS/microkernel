@@ -20,8 +20,8 @@
 //! bind is undone by its grant id, which no other bind carries; if a drain
 //! freed the slot first, the line is let go only while no slot names it.
 
-use crate::arch::aarch64::gic;
 use crate::arch::aarch64::gic::irq_handlers;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::hardware::broker::claim;
 use crate::hardware::broker::irq::types::IrqBindError;
 
@@ -38,7 +38,7 @@ pub(super) fn keep(
     if super::release::unmap_grant(pid, grant_id).is_err()
         && super::pending_find::find_by_intid(intid).is_none()
     {
-        gic::disable_irq(intid);
+        lines::mask(intid);
         let _ = irq_handlers::unregister_for_capsule(intid);
     }
     Err(IrqBindError::NotClaimed)

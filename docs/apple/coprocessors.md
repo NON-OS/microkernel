@@ -4,7 +4,7 @@ This page is for someone changing how NØNOS talks to the M5
 coprocessors: ANS for the SSD, DCP for the display, SMC, MTP and the rest.
 Each runs the Apple RTKit firmware and exchanges 64-bit messages with the
 application processor through an ASC mailbox. The code is in
-`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L68 "smc_window")); its host tests and fuzz targets are in
+`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L69 "smc_window")); its host tests and fuzz targets are in
 `userland/apple_proofs/`.
 
 ## The parts

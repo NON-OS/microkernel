@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The aarch64 GIC-backed IRQ broker: SPIs the device tree routes and MSI or
-//! MSI-X through the ITS or GICv2m; declares bind, ack, poll, wait, release
-//! and trampoline and re-exports them.
+//! The aarch64 IRQ broker: shared lines the device tree routes, on a GIC or an
+//! Apple AIC, and MSI or MSI-X through the ITS or GICv2m; declares bind, ack,
+//! poll, wait, release and trampoline and re-exports them.
 
-// aarch64 GIC-backed IRQ broker: INTx as SPIs the device tree routes, and
-// MSI or MSI-X through the ITS or GICv2m frame it names. PPIs and SGIs are
-// kernel-owned and not delegatable to capsules.
+// aarch64 IRQ broker: INTx and platform interrupts as the shared lines the
+// device tree routes, on whichever controller is in service, and MSI or MSI-X
+// through the ITS or GICv2m frame it names. PPIs and SGIs are kernel-owned
+// and not delegatable to capsules.
 #![cfg(target_arch = "aarch64")]
 
 mod ack;

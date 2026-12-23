@@ -19,7 +19,6 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use super::setup::AIC;
 use crate::arch::aarch64::boot::stack::MAX_CPUS;
 use crate::arch::aarch64::cpu::cpu_id;
 
@@ -33,14 +32,12 @@ pub(in super::super) fn enter(line: u32) -> u32 {
     IN_SERVICE[cpu_id()].swap(line, Ordering::Relaxed)
 }
 
-/// End of interrupt for the line in service: a shared line is unmasked; an
-/// IPI or the tick has nothing to end.
+/// End of interrupt for the line in service: a shared line still open is
+/// unmasked; an IPI or the tick has nothing to end.
 pub(in super::super) fn complete() {
     let line = IN_SERVICE[cpu_id()].swap(IDLE, Ordering::Relaxed);
     if line != IDLE {
-        if let Some(aic) = AIC.get() {
-            aic.finish(line);
-        }
+        super::lines::finish(line);
     }
 }
 

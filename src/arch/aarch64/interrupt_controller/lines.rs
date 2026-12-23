@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's own interrupt lines: claiming one for a handler, opening it,
-//! and serving it.
+//! The interrupt lines of the kernel and of the devices it hands to capsules:
+//! claiming one for a handler, opening and masking it, and serving it.
 //!
 //! A line is numbered as the GIC numbers its INTIDs: 0 to 15 are IPIs, 16 to
 //! 31 belong to each CPU, and shared lines start at 32. A controller that
@@ -45,7 +45,35 @@ pub fn open(line: u32) {
     }
 }
 
-/// Run the handler claimed for `line`. False when none is.
+/// Keep `line` from being delivered until it is opened again.
+pub fn mask(line: u32) {
+    if apple_aic::active() {
+        apple_aic::close(line);
+    } else {
+        gic::disable_irq(line);
+    }
+}
+
+/// Whether `line` is one a device can raise on the controller in service.
+pub fn is_shared(line: u32) -> bool {
+    if apple_aic::active() {
+        apple_aic::reaches(line)
+    } else {
+        gic::intid::is_spi(line)
+    }
+}
+
+/// Set the trigger of a shared line, which leaves it masked. An AIC has no
+/// trigger to set: both kinds its binding allows come the same way.
+pub fn set_trigger(line: u32, edge: bool) -> Result<(), &'static str> {
+    if apple_aic::active() {
+        return apple_aic::close(line).then_some(()).ok_or("not a line of the AIC");
+    }
+    gic::configure_spi(line, edge)
+}
+
+/// Run the handler claimed for `line`. False when none is and none could have
+/// let go of it.
 pub fn serve(line: u32) -> bool {
-    gic::dispatch_irq(line)
+    gic::dispatch_irq(line) || (apple_aic::active() && apple_aic::close_unclaimed(line))
 }

@@ -26,6 +26,7 @@
 pub mod aic;
 pub mod aic_event;
 pub mod aic_layout;
+pub mod aic_open;
 pub mod aic_types;
 pub mod asc_mailbox;
 pub mod asc_window;

@@ -49,7 +49,7 @@ impl Refused {
 pub enum Taken {
     /// Nothing is pending.
     Nothing,
-    /// The interrupt behind kernel line `line`, now masked until `finish`.
+    /// The interrupt behind kernel line `line`, now masked until its end.
     Line(u32),
     /// An interrupt with no kernel line. The read masked it, and it stays
     /// masked: nothing can serve it.

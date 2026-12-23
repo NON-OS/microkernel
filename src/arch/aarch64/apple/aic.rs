@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Driving an Apple AIC through its registers: bringing it to a known state,
-//! masking and unmasking the lines of the kernel, taking events and finishing
-//! them.
+//! masking and unmasking the lines of the kernel, and taking events.
 //!
 //! The behaviour is that of Linux drivers/irqchip/irq-apple-aic.c, written
 //! afresh: reading the event register acknowledges the event and masks the
@@ -127,7 +126,7 @@ impl<R: Regs> Aic<R> {
     }
 
     /// Read one event. An interrupt comes back masked, as the read leaves
-    /// it, and is unmasked again by `finish`.
+    /// it, and is unmasked again at its end of interrupt (`aic_open`).
     pub fn take(&self) -> Taken {
         match aic_event::event(self.events.read(self.layout.event)) {
             Event::None => Taken::Nothing,
@@ -145,9 +144,9 @@ impl<R: Regs> Aic<R> {
         }
     }
 
-    /// End of interrupt for a line `take` returned.
-    pub fn finish(&self, line: u32) {
-        self.unmask(line);
+    /// Whether an interrupt of this AIC is behind kernel line `line`.
+    pub fn reaches(&self, line: u32) -> bool {
+        aic_event::source_of(&self.counts, line).is_some()
     }
 
     fn write_bit(&self, table: u32, line: u32) -> bool {

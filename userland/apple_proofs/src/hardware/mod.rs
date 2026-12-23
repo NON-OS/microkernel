@@ -1,0 +1,26 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The aarch64 interrupt broker of the kernel, unmodified but for its message path.
+
+#[path = "../../../../src/hardware/broker"]
+pub mod broker {
+    pub use crate::irq_bench::{claim, table};
+
+    pub mod irq {
+        pub mod errors;
+        pub mod types;
+
+        pub mod aarch64 {
+            pub mod ack;
+            pub mod bind;
+            mod line_live;
+            mod pending;
+            mod pending_alloc;
+            mod pending_find;
+            pub mod poll;
+            pub mod release;
+            mod trampoline;
+            mod trigger;
+            use crate::irq_bench::message;
+        }
+    }
+}

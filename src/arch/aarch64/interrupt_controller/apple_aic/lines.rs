@@ -16,14 +16,18 @@
 
 //! Shared lines: an event read names the line and masks it, so a line the
 //! kernel has no handler for, or an event of no known kind, is said once and
-//! stays masked; opening a line unmasks it.
+//! stays masked; opening a line unmasks it, and closing it keeps it masked past
+//! its end of interrupt.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::setup::AIC;
 use crate::arch::aarch64::apple::aic::Taken;
 use crate::arch::aarch64::apple::aic_event::{HIGH_BASE, LINE_END, LOW_END};
+use crate::arch::aarch64::apple::aic_open::OpenLines;
+use crate::arch::aarch64::gic;
 use crate::arch::aarch64::gic::intid::{AIC_BASE, AIC_END, LINES};
+use crate::sys::sync::IrqMutex;
 
 // Every line the AIC numbers has a handler slot in the table of the GIC driver.
 const _: () = assert!(LOW_END == LINES && HIGH_BASE == AIC_BASE && LINE_END == AIC_END);
@@ -53,6 +57,11 @@ pub(in super::super) fn take_irq() -> Option<u32> {
 
 static STRANDED: AtomicBool = AtomicBool::new(false);
 static UNKNOWN: AtomicBool = AtomicBool::new(false);
+static UNCLAIMED: AtomicBool = AtomicBool::new(false);
+
+// Held over each mask write and the bit that goes with it, so an end of
+// interrupt on one CPU never undoes a close on another.
+static OPEN: IrqMutex<OpenLines> = IrqMutex::new(OpenLines::new());
 
 fn say_once(said: &AtomicBool, what: &[u8], a: u32, then: &[u8], b: u32) {
     if said.swap(true, Ordering::Relaxed) {
@@ -70,6 +79,39 @@ fn say_once(said: &AtomicBool, what: &[u8], a: u32, then: &[u8], b: u32) {
 /// AIC: the fast IPI is never masked, and the timer masks itself.
 pub(in super::super) fn open(line: u32) {
     if let Some(aic) = AIC.get() {
-        aic.unmask(line);
+        OPEN.lock().open(aic, line);
     }
+}
+
+/// Mask a shared line until it is opened again. False when it is not one.
+pub(in super::super) fn close(line: u32) -> bool {
+    AIC.get().is_some_and(|aic| OPEN.lock().close(aic, line))
+}
+
+pub(in super::super) fn reaches(line: u32) -> bool {
+    AIC.get().is_some_and(|aic| aic.reaches(line))
+}
+
+pub(super) fn finish(line: u32) {
+    if let Some(aic) = AIC.get() {
+        OPEN.lock().finish(aic, line);
+    }
+}
+
+/// A shared line was taken and no handler held it: its holder let go of it on
+/// another CPU meanwhile. It stays masked. One claimed again since is left to
+/// its new holder, who opens it under the same lock. False for an IPI or the
+/// tick, which nothing lets go of.
+pub(in super::super) fn close_unclaimed(line: u32) -> bool {
+    let Some(aic) = AIC.get().filter(|aic| aic.reaches(line)) else { return false };
+    let mut open = OPEN.lock();
+    let unclaimed = open.is_open(line) && !gic::irq_handled(line);
+    if unclaimed {
+        open.close(aic, line);
+    }
+    drop(open);
+    if unclaimed {
+        say_once(&UNCLAIMED, b"[AIC] an open line with no handler is closed: ", line, b"", 0);
+    }
+    true
 }
