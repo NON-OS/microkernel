@@ -81,3 +81,10 @@ fn thermal(up: bool, why: Option<Why>) -> &'static str {
         _ => "Thermal zones not read",
     }
 }
+
+/// The census summary in a sentence, said after its `[CENSUS] summary` line:
+/// whether every device it expected came up. Where some did not, their count
+/// is said before `NOT_UP`.
+pub(crate) const ALL_UP: &str = "Every device the census expected came up";
+pub(crate) const NOT_UP: &str =
+    " of the devices the census expected did not come up; the lines above say which";
