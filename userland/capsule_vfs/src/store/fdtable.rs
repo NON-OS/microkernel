@@ -64,5 +64,5 @@ mod zeroize;
 pub use caller_root::{CallerRoot, OneRoot};
 pub use lock::Lock;
 pub use open_mode::OpenMode;
-pub use rooted::sweep::REAP_GAP_MS;
+pub use rooted::{sweep::REAP_GAP_MS, Stamp};
 pub use types::{SeekWhence, Store, StoreError};

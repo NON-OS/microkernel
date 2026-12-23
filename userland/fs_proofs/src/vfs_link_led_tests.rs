@@ -26,7 +26,7 @@ use crate::protocol::{
     OP_MKDIR, OP_OPEN, OP_READLINK, OP_RENAME, OP_SETTIMES, OP_STAT, OP_SYMLINK, OP_TRUNCATE,
     OP_UNLINK, O_CREATE, O_EXCL, REQ_NOFOLLOW,
 };
-use crate::store::CallerRoot::Unrooted;
+use crate::store::{CallerRoot::Unrooted, OneRoot};
 
 #[test]
 fn a_request_follows_a_link_for_its_maker() {
@@ -60,7 +60,7 @@ fn a_new_file_alone_is_never_made_through_a_link() {
     let rest = [&pair("/tmp/l")[..], &(O_CREATE | O_EXCL).to_le_bytes()].concat();
     let payload = [&PID.to_le_bytes()[..], &rest].concat();
     let req = Request { op: OP_OPEN, flags: 0, request_id: 1, payload: &payload };
-    assert_eq!(walk(&s, &req, || Ok(PID), |_| None), Err(EEXIST));
+    assert_eq!(walk(&s, &req, || Ok(PID), &OneRoot::new(&|| Unrooted), |_| None), Err(EEXIST));
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn a_link_is_passed_only_where_the_gate_lets_its_caller_look() {
     let payload = [&PID.to_le_bytes()[..], &pair("/tmp/l/x")].concat();
     let req = Request { op: OP_OPEN, flags: 0, request_id: 1, payload: &payload };
     let gate = |p: &str| (p == "/tmp/l").then_some(ENOENT);
-    assert_eq!(walk(&s, &req, || Ok(PID), gate), Err(ENOENT));
+    assert_eq!(walk(&s, &req, || Ok(PID), &OneRoot::new(&|| Unrooted), gate), Err(ENOENT));
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn a_link_reached_through_a_parent_link_keeps_its_rules() {
     let rest = [&pair("/tmp/l/own")[..], &(O_CREATE | O_EXCL).to_le_bytes()].concat();
     let payload = [&PID.to_le_bytes()[..], &rest].concat();
     let req = Request { op: OP_OPEN, flags: 0, request_id: 1, payload: &payload };
-    assert_eq!(walk(&s, &req, || Ok(PID), |_| None), Err(EEXIST));
+    assert_eq!(walk(&s, &req, || Ok(PID), &OneRoot::new(&|| Unrooted), |_| None), Err(EEXIST));
 }
 
 #[test]

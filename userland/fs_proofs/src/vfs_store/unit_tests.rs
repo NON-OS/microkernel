@@ -27,3 +27,11 @@ pub(crate) mod children_tests;
 mod grow_tests;
 #[path = "staged_tests.rs"]
 mod staged_tests;
+
+/// Set the target of the link at `path` as no request can: the direct
+/// store write by which the walk tests move where a link reads.
+pub(crate) fn retarget(s: &mut super::Store, path: &str, target: &str) {
+    if let Some(link) = s.links.get_mut(path) {
+        link.target = target.into();
+    }
+}

@@ -51,11 +51,15 @@ mod links;
 mod maker_tests;
 #[path = "vfs_link_order_tests.rs"]
 mod order_tests;
+#[path = "vfs_rooted_link_follow_tests.rs"]
+mod rooted_link_follow_tests;
 #[path = "vfs_rooted_link_handler_tests.rs"]
 mod rooted_link_handler_tests;
 #[path = "vfs_rooted_link_one_root_tests.rs"]
 mod rooted_link_one_root_tests;
 #[path = "vfs_rooted_link_shut_tests.rs"]
 mod rooted_link_shut_tests;
+#[path = "vfs_rooted_link_use_tests.rs"]
+mod rooted_link_use_tests;
 #[path = "vfs_link_wire_tests.rs"]
 mod tests;

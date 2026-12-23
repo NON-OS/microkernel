@@ -119,7 +119,7 @@ pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use caller_root::{CallerRoot, OneRoot};
 pub use lock::{conflicts, Lock};
 pub use open_mode::OpenMode;
-pub use rooted::sweep::REAP_GAP_MS;
+pub use rooted::{sweep::REAP_GAP_MS, Stamp};
 pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};
 pub use usage::FULL_STEP;

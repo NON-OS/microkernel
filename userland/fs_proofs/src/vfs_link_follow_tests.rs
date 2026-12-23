@@ -20,6 +20,7 @@
 
 use super::link_follow::{fold, follow, MAX_HOPS};
 use crate::protocol::{EACCES, ELOOP, ENAMETOOLONG, ENOENT};
+use crate::store::{CallerRoot::Unrooted, OneRoot};
 
 const MAKER: u32 = 7;
 
@@ -27,9 +28,9 @@ const MAKER: u32 = 7;
 fn run(table: &[(&str, &str, u32)], path: &str, last: bool, caller: u32) -> Result<String, i32> {
     let link = |p: &str| {
         let hit = table.iter().find(|(at, _, _)| *at == p);
-        hit.map(|(_, target, maker)| (String::from(*target), *maker))
+        hit.map(|(_, target, maker)| (String::from(*target), *maker, None))
     };
-    follow(path, last, caller, &mut MAX_HOPS.clone(), link, |_| None)
+    follow(path, last, caller, &OneRoot::new(&|| Unrooted), &mut MAX_HOPS.clone(), link, |_| None)
 }
 
 #[test]
@@ -69,9 +70,10 @@ fn another_process_link_is_never_followed() {
 
 #[test]
 fn the_gate_answers_before_anything_else() {
-    let link = |p: &str| (p == "/tmp/l").then(|| (String::from("/x"), MAKER + 1));
+    let link = |p: &str| (p == "/tmp/l").then(|| (String::from("/x"), MAKER + 1, None));
     let gate = |p: &str| (p == "/tmp/l").then_some(ENOENT);
-    assert_eq!(follow("/tmp/l/y", true, MAKER, &mut 40, link, gate), Err(ENOENT));
+    let root = OneRoot::new(&|| Unrooted);
+    assert_eq!(follow("/tmp/l/y", true, MAKER, &root, &mut 40, link, gate), Err(ENOENT));
 }
 
 #[test]
@@ -96,10 +98,13 @@ fn the_links_of_one_request_share_one_budget_of_40() {
     let names: Vec<String> = (0..=40).map(|i| format!("/tmp/n{i}")).collect();
     let link = |p: &str| {
         let i = names.iter().position(|n| n == p)?;
-        (i < 40).then(|| (names[i + 1].clone(), MAKER))
+        (i < 40).then(|| (names[i + 1].clone(), MAKER, None))
     };
-    let mut hops = MAX_HOPS;
-    assert_eq!(follow("/tmp/n10", true, MAKER, &mut hops, link, |_| None), Ok(names[40].clone()));
+    let (mut hops, root) = (MAX_HOPS, OneRoot::new(&|| Unrooted));
+    assert_eq!(
+        follow("/tmp/n10", true, MAKER, &root, &mut hops, link, |_| None),
+        Ok(names[40].clone())
+    );
     assert_eq!(hops, 10);
-    assert_eq!(follow("/tmp/n0", true, MAKER, &mut hops, link, |_| None), Err(ELOOP));
+    assert_eq!(follow("/tmp/n0", true, MAKER, &root, &mut hops, link, |_| None), Err(ELOOP));
 }

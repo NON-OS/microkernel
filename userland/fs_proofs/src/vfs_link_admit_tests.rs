@@ -24,6 +24,7 @@ use super::admit::admit;
 use super::tests::{linked, pair};
 use crate::files_fixture::PID;
 use crate::protocol::{encode_response, Request, ENOENT, HDR_LEN, OP_OPEN, OP_STAT};
+use crate::store::CallerRoot::Unrooted;
 
 fn status(reply: &[u8]) -> i32 {
     i32::from_le_bytes(reply[HDR_LEN..HDR_LEN + 4].try_into().expect("a status"))
@@ -47,7 +48,7 @@ fn run(
         let named = r.op == op && &r.payload[5..5 + len] == refuse.as_bytes();
         named.then(|| encode_response(r.op, r.flags, r.request_id, ENOENT, &[]))
     };
-    let out = admit(&s, &req, gates, || Ok(PID));
+    let out = admit(&s, &req, gates, || Ok(PID), &crate::store::OneRoot::new(&|| Unrooted));
     (out, asked.into_inner())
 }
 
