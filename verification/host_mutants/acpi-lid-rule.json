@@ -1,0 +1,119 @@
+[
+ {
+  "name": "acpi-lid-poll-one-second",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "pub const LID_POLL_MS: u64 = 2_000;",
+  "new": "pub const LID_POLL_MS: u64 = 1_000;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-no-lid-read",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "    lids && now >= next_ms",
+  "new": "    now >= next_ms",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-due-one-late",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "    lids && now >= next_ms",
+  "new": "    lids && now > next_ms",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-next-wraps",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "now.saturating_add(LID_POLL_MS)",
+  "new": "now.wrapping_add(LID_POLL_MS)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-next-now",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "now.saturating_add(LID_POLL_MS)",
+  "new": "now",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-closed-wins",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "reduce(|a, b| a || b)",
+  "new": "reduce(|a, b| a && b)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-last-wins",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "reduce(|a, b| a || b)",
+  "new": "reduce(|_, b| b)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-first-wins",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "reduce(|a, b| a || b)",
+  "new": "reduce(|a, _| a)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-unread-is-closed",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "readings.into_iter().flatten().reduce(|a, b| a || b)",
+  "new": "readings.into_iter().map(|r| r.unwrap_or(false)).reduce(|a, b| a || b)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-unread-is-open",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "readings.into_iter().flatten().reduce(|a, b| a || b)",
+  "new": "readings.into_iter().map(|r| r.unwrap_or(true)).reduce(|a, b| a || b)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-tell-always",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "read.filter(|&o| told != Some(o))",
+  "new": "read",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-tell-never",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "read.filter(|&o| told != Some(o))",
+  "new": "read.filter(|_| false)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-lid-tell-first-skipped",
+  "file": "userland/capsule_acpi/src/buttons/lid_rule.rs",
+  "old": "read.filter(|&o| told != Some(o))",
+  "new": "read.filter(|&o| told.is_some_and(|t| t != o))",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
