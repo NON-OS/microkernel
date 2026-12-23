@@ -91,6 +91,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_dhcp_poll"
+path = "fuzz_targets/net_dhcp_poll.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false
