@@ -26,14 +26,18 @@ const DERIVE: &str = include_str!("../../capsule_wallet_nonos/src/wallet/ipc/der
 #[test]
 fn a_new_account_takes_its_own_branch() {
     assert!(ADD.contains("match derive(state, index, true) {"));
+    assert!(
+        ADD.contains("let Some(index) = file::free_branch(&paths) else { return Added::Full };")
+    );
 }
 
 #[test]
 fn a_restored_account_takes_the_path_its_file_kept() {
-    assert!(RESTORE.contains("match derive(state, at, owed.branched & (1 << at) != 0) {"));
+    assert!(RESTORE.contains("let (index, branched) = owed.path(state.acct.list.len() as u8);"));
+    assert!(RESTORE.contains("match derive(state, index, branched) {"));
     assert!(RESTORE.contains("state.acct.shown |= owed.shown;"));
-    assert!(OPEN.contains(".filter(|a| a.branched).fold(0u8, |m, a| m | 1 << a.index)"));
-    assert!(OPEN.contains("shown: (state.acct.shown | SIGNED.load(Ordering::Relaxed))"));
+    assert!(OPEN.contains("*slot = a.index | if a.branched { BRANCH } else { 0 };"));
+    assert!(OPEN.contains("let shown = (state.acct.shown | SIGNED.load(Ordering::Relaxed))"));
 }
 
 #[test]

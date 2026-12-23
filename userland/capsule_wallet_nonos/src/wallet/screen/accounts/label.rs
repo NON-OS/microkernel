@@ -46,8 +46,8 @@ pub(super) fn labels(state: &State) -> Vec<String> {
              * account alone; the others say what this wallet knows. */
             let r = &state.reads;
             let sent = (is_open && r.nonce_ready).then_some(r.live_nonce);
-            let key = status(crate::wallet::accounts::signed(state, a.index), sent);
-            format!("Account {}  {}{open}  {}", a.index, shortened(&hex(&a.address)), words(key))
+            let key = status(crate::wallet::accounts::signed(state, i as u8), sent);
+            format!("Account {i}  {}{open}  {}", shortened(&hex(&a.address)), words(key))
         })
         .collect()
 }
