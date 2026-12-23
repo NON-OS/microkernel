@@ -108,5 +108,5 @@ log it does not reach kernel statics outside the heap, the data volume key among
 them, or a live stick in-memory volume. The desktop Power Off and the
 installers' restart run it, through the power capsule. Explained in [Device secrets and
 keys](../security/device-secrets-and-keys-storage.md#wiped-at-shutdown-and-reboot).
-Code: [`src/security/zerostate/terminate.rs:51`](../../src/security/zerostate/terminate.rs#L51 "terminate"),
-[`src/security/hardening/memory_sanitization/shutdown_wipe.rs:30`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L30 "zerostate_shutdown_wipe").
+Code: [`src/security/zerostate/terminate.rs:56`](../../src/security/zerostate/terminate.rs#L56 "terminate"),
+[`src/security/hardening/memory_sanitization/shutdown_wipe.rs:31`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L31 "zerostate_shutdown_wipe").

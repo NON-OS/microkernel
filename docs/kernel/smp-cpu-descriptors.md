@@ -23,28 +23,28 @@ The three state queries each bound the index by `MAX_CPUS` first and then read t
 
 - `cpu_is_online`: the CPU came up and is running; the one test of whether a CPU number answers an IPI ([`src/smp/state.rs:59-61`](../../src/smp/state.rs#L59-L61 "cpu_is_online")).
 - `cpu_is_starting`: woken or about to be, not yet `Online`, possibly running kernel code with interrupts masked ([`src/smp/state.rs:65-67`](../../src/smp/state.rs#L65-L67 "cpu_is_starting")).
-- `cpu_is_offline`: never started, abandoned before it claimed its start, or parked and reset by INIT ([`src/smp/state.rs:72-74`](../../src/smp/state.rs#L72-L74 "cpu_is_offline")).
+- `cpu_is_offline`: never started, abandoned before it claimed its start, or parked and reset by INIT ([`src/smp/state.rs:65-67`](../../src/smp/state.rs#L65-L67 "cpu_is_starting")).
 
 ## Who writes the counts
 
 | Write | Where |
 |---|---|
-| `BSP_APIC_ID`, then `CPU_COUNT`, then `SMP_INITIALIZED`, each a release store, on the boot CPU | `init_bsp` ([`src/smp/init/bsp.rs:37`](../../src/smp/init/bsp.rs#L37 "BSP_APIC_ID"), [`src/smp/init/bsp.rs:48`](../../src/smp/init/bsp.rs#L48 "CPU_COUNT"), [`src/smp/init/bsp.rs:61`](../../src/smp/init/bsp.rs#L61 "SMP_INITIALIZED")) |
+| `BSP_APIC_ID`, then `CPU_COUNT`, then `SMP_INITIALIZED`, each a release store, on the boot CPU | `init_bsp` ([`src/smp/init/bsp.rs:37`](../../src/smp/init/bsp.rs#L37 "BSP_APIC_ID"), [`src/smp/init/bsp.rs:48`](../../src/smp/init/bsp.rs#L48 "CPU_COUNT"), [`src/smp/init/bsp.rs:65`](../../src/smp/init/bsp.rs#L65 "SMP_INITIALIZED")) |
 | `BSP_INITIALIZING` taken by compare-exchange; a second caller spins until `SMP_INITIALIZED` | [`src/smp/init/bsp.rs:65-73`](../../src/smp/init/bsp.rs#L65-L73 "claim_bsp_init") |
 | `CPUS_ONLINE` plus one, after the descriptor reads `Online` (x86_64 AP) | `publish` ([`src/smp/ap/online.rs:41-45`](../../src/smp/ap/online.rs#L41-L45 "publish")) |
 | `CPUS_ONLINE` set to the arch count (aarch64) | [`src/smp/init/start.rs:35-39`](../../src/smp/init/start.rs#L35-L39 "CPUS_ONLINE") |
-| `CPUS_ONLINE` minus one, on a stop IPI | [`src/smp/ipi_handler.rs:69-76`](../../src/smp/ipi_handler.rs#L69-L76 "handle_stop_ipi") |
+| `CPUS_ONLINE` minus one, on a stop IPI | [`src/smp/ipi_handler.rs:77-84`](../../src/smp/ipi_handler.rs#L77-L84 "handle_stop_ipi") |
 
 ## The descriptor
 
-`CpuDescriptor` is `repr(C, align(64))`, one cache line or more per CPU ([`src/smp/types.rs:46-47`](../../src/smp/types.rs#L46-L47 "CpuDescriptor")). `CpuDescriptor::new` is a `const fn`, so the table is built at compile time with every slot `Offline` and stage `Unstarted` ([`src/smp/cpu_descriptor.rs:26-45`](../../src/smp/cpu_descriptor.rs#L26-L45 "new")). Its fields that the bring-up and diagnostics read:
+`CpuDescriptor` is `repr(C, align(64))`, one cache line or more per CPU ([`src/smp/types.rs:58-59`](../../src/smp/types.rs#L58-L59 "CpuDescriptor")). `CpuDescriptor::new` is a `const fn`, so the table is built at compile time with every slot `Offline` and stage `Unstarted` ([`src/smp/cpu_descriptor.rs:26-45`](../../src/smp/cpu_descriptor.rs#L26-L45 "new")). Its fields that the bring-up and diagnostics read:
 
 | Field | Written by | Read by |
 |---|---|---|
 | `cpu_id`, `apic_id`, `stack_size` | `set_identity`, before the AP is released | IPI senders, `apic_to_cpu_id` |
 | `state` | `set_state`, release store | `state`, acquire load |
 | `stage` | the CPU itself, `set_stage` | any CPU, `stage` |
-| `idle` | the idle loop of the CPU | `wake_idle_cpu` ([`src/smp/types.rs:61-66`](../../src/smp/types.rs#L61-L66 "idle")) |
+| `idle` | the idle loop of the CPU | `wake_idle_cpu` ([`src/smp/types.rs:69-74`](../../src/smp/types.rs#L69-L74 "idle")) |
 | `in_service_seen` | the CPU itself, from its local APIC | the shootdown report |
 | `boot_claim` | the AP and the boot CPU | the bring-up race, [SMP boot claim](smp-boot-claim.md) |
 
@@ -52,11 +52,11 @@ The three state queries each bound the index by `MAX_CPUS` first and then read t
 
 `CpuState` has five values: `Offline` 0, `Starting` 1, `Online` 2, `GoingOffline` 3 and `Halted` 4 ([`src/smp/types.rs:25-31`](../../src/smp/types.rs#L25-L31 "CpuState")). A panic IPI moves a CPU to `Halted`, a stop IPI moves it through `GoingOffline` to `Halted` ([`src/smp/ipi_handler.rs:64-73`](../../src/smp/ipi_handler.rs#L64-L73 "handle_panic_ipi")).
 
-`in_service_seen` holds three kinds of value: 0 for never looked, 1 for looked and found nothing, and the lowest in-service vector plus 2 otherwise ([`src/smp/types.rs:79-92`](../../src/smp/types.rs#L79-L92 "in_service_seen")). The local APIC report writes it ([`src/sys/apic/local/report.rs:117`](../../src/sys/apic/local/report.rs#L117 "in_service_seen")) and the shootdown report prints it as `isr=unread`, `isr=none` or `isr=` and the vector ([`src/memory/paging/manager/shootdown/report_cpu.rs:57-60`](../../src/memory/paging/manager/shootdown/report_cpu.rs#L57-L60 "in_service_seen")).
+`in_service_seen` holds three kinds of value: 0 for never looked, 1 for looked and found nothing, and the lowest in-service vector plus 2 otherwise ([`src/smp/types.rs:103-107`](../../src/smp/types.rs#L103-L107 "in_service_seen")). The local APIC report writes it ([`src/sys/apic/local/report.rs:117`](../../src/sys/apic/local/report.rs#L117 "in_service_seen")) and the shootdown report prints it as `isr=unread`, `isr=none` or `isr=` and the vector ([`src/memory/paging/manager/shootdown/report_cpu.rs:57-60`](../../src/memory/paging/manager/shootdown/report_cpu.rs#L57-L60 "in_service_seen")).
 
 ## The stage of a CPU
 
-`Stage` is a `repr(u32)` enum of the points a CPU passes, written as it passes each and never cleared, so another CPU can place one that stopped answering ([`src/smp/types.rs:70-78`](../../src/smp/types.rs#L70-L78 "stage")). `set_stage` is a release store by the owner, `stage` an acquire load by anyone ([`src/smp/cpu_descriptor.rs:55-62`](../../src/smp/cpu_descriptor.rs#L55-L62 "set_stage")). `from_u32` maps an unknown number to `Unstarted` ([`src/smp/cpu_stage.rs:42-56`](../../src/smp/cpu_stage.rs#L42-L56 "from_u32")), and `as_str` gives the word the shootdown report prints after `at=` ([`src/smp/cpu_stage_text.rs:22-36`](../../src/smp/cpu_stage_text.rs#L22-L36 "as_str"), [`src/memory/paging/manager/shootdown/report_cpu.rs:49`](../../src/memory/paging/manager/shootdown/report_cpu.rs#L49 "as_str")).
+`Stage` is a `repr(u32)` enum of the points a CPU passes, written as it passes each and never cleared, so another CPU can place one that stopped answering ([`src/smp/types.rs:89-97`](../../src/smp/types.rs#L89-L97 "stage")). `set_stage` is a release store by the owner, `stage` an acquire load by anyone ([`src/smp/cpu_descriptor.rs:55-62`](../../src/smp/cpu_descriptor.rs#L55-L62 "set_stage")). `from_u32` maps an unknown number to `Unstarted` ([`src/smp/cpu_stage.rs:42-56`](../../src/smp/cpu_stage.rs#L42-L56 "from_u32")), and `as_str` gives the word the shootdown report prints after `at=` ([`src/smp/cpu_stage_text.rs:22-36`](../../src/smp/cpu_stage_text.rs#L22-L36 "as_str"), [`src/memory/paging/manager/shootdown/report_cpu.rs:49`](../../src/memory/paging/manager/shootdown/report_cpu.rs#L49 "as_str")).
 
 | Stage | Number | Word | Set by |
 |---|---|---|---|

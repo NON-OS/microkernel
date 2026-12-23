@@ -59,7 +59,7 @@ The module exports one `Context` per build: the `full` module on x86_64, and the
 
 ## CpuContext
 
-`CpuContext` is a `repr(C)` set of the callee-saved registers, `rip`, `rsp`, `rflags`, `cs` and `ss` ([`src/process/context/cpu_context.rs:19-36`](../../src/process/context/cpu_context.rs#L19-L36 "CpuContext")). `prepare_user_entry` fills the entry point, stack, selectors and flags, with bit 1 of RFLAGS always set ([`src/process/context/cpu_context.rs:57-70`](../../src/process/context/cpu_context.rs#L57-L70 "prepare_user_entry")). `src/process/mod.rs` re-exports it and aliases the module as `nonos_context` ([`src/process/mod.rs:47-48`](../../src/process/mod.rs#L47-L48 "nonos_context")); the userspace task types call it ([`src/process/userspace/types.rs:117`](../../src/process/userspace/types.rs#L117 "prepare_user_entry")).
+`CpuContext` is a `repr(C)` set of the callee-saved registers, `rip`, `rsp`, `rflags`, `cs` and `ss` ([`src/process/context/cpu_context.rs:19-36`](../../src/process/context/cpu_context.rs#L19-L36 "CpuContext")). `prepare_user_entry` fills the entry point, stack, selectors and flags, with bit 1 of RFLAGS always set ([`src/process/context/cpu_context.rs:57-70`](../../src/process/context/cpu_context.rs#L57-L70 "prepare_user_entry")). `src/process/mod.rs` re-exports it and aliases the module as `nonos_context` ([`src/process/mod.rs:45-46`](../../src/process/mod.rs#L45-L46 "nonos_context")); the userspace task types call it ([`src/process/userspace/types.rs:117`](../../src/process/userspace/types.rs#L117 "prepare_user_entry")).
 
 ## Limits
 

@@ -19,7 +19,7 @@ A Python program needs no build step: the interpreter in the image runs it. The 
 cpython -c "import sys; print(sys.version)"
 ```
 
-([`userland/nonos_cpython/test/cpython-smoke.steps:62`](../../../userland/nonos_cpython/test/cpython-smoke.steps#L62 "cpython -c")). The same file runs `json`, `zlib`, `hashlib`, a thread, a name lookup and `pip --version` the same way. The standard library comes from `/usr/lib/python314.zip` in the store of the image ([`mk/40-boot-disk.mk:124`](../../../mk/40-boot-disk.mk#L124 "python314.zip")).
+([`userland/nonos_cpython/test/cpython-smoke.steps:62`](../../../userland/nonos_cpython/test/cpython-smoke.steps#L62 "cpython -c")). The same file runs `json`, `zlib`, `hashlib`, a thread, a name lookup and `pip --version` the same way. The standard library comes from `/usr/lib/python314.zip` in the store of the image ([`mk/40-boot-disk.mk:133`](../../../mk/40-boot-disk.mk#L133 "python314.zip")).
 
 ## How a call reaches NONOS
 

@@ -34,7 +34,7 @@ flowchart LR
 2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (3), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
 3. the framebuffer, memory map and RSDP addresses are below 2^48 (`InvalidData`);
 4. `validate_security`: the RNG seed is not all zero (`WeakEntropy`), then the memory map, framebuffer geometry and entry point ([`src/boot/handoff/api/security/orchestrator.rs:25`](../../src/boot/handoff/api/security/orchestrator.rs#L25 "validate_security"), [`src/boot/handoff/api/security/entropy.rs:25`](../../src/boot/handoff/api/security/entropy.rs#L25 "WeakEntropy"));
-5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); the loader of this release leaves the flag clear ([`src/boot/handoff/types/dma_rule.rs:33`](../../src/boot/handoff/types/dma_rule.rs#L33 "check"));
+5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); the loader of this release leaves the flag clear ([`src/boot/handoff/types/dma_rule.rs:35`](../../src/boot/handoff/types/dma_rule.rs#L35 "check"));
 6. no handoff was accepted before (`AlreadyInitialized`).
 
 A null pointer or any refusal ends in `vga_fallback`, which writes the legacy text buffer at `0xB8000` and halts ([`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback")).
@@ -43,7 +43,7 @@ A null pointer or any refusal ends in `vga_fallback`, which writes the legacy te
 
 `init_core_systems` runs serial, the time anchor, the CPU tables (which load the IDT) and ACPI tables, the APIC, the idle timer and the preemption timer, enables interrupts, then memory encryption, PCI, the loader boot seed and the platform baseline ([`src/boot/main/core_init/init_core_systems.rs:27`](../../src/boot/main/core_init/init_core_systems.rs#L27 "init_core_systems")). The order of the last two is load-bearing: the baseline draws the boot nonce and the token signing key, which fail closed on an unseeded RNG ([`src/boot/main/core_init/init_core_systems.rs:71`](../../src/boot/main/core_init/init_core_systems.rs#L71 "apply_boot_seed")). A preemption timer that will not install stops the boot ([`src/boot/main/core_init/init_core_systems.rs:46`](../../src/boot/main/core_init/init_core_systems.rs#L46 "stop")). The IOMMU probe does not run here; it runs after paging, from `microkernel_init`.
 
-Then `kernel_entry` logs the security status, converts the handoff with `KernelHandoff::from_x86_64` and calls `microkernel_init` and `microkernel_main` ([`src/nonos_main.rs:117`](../../src/nonos_main.rs#L117 "from_x86_64")).
+Then `kernel_entry` logs the security status, converts the handoff with `KernelHandoff::from_x86_64` and calls `microkernel_init` and `microkernel_main` ([`src/nonos_main.rs:121`](../../src/nonos_main.rs#L121 "from_x86_64")).
 
 ## Ending a boot
 

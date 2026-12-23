@@ -65,4 +65,4 @@ plane scans it out with no copy. Both calls need `Dma` and
   IOTLB invalidation before it returns ([`src/hardware/broker/dma/import/unimport.rs:18`](../../src/hardware/broker/dma/import/unimport.rs#L18 "IOTLB")). A release of the attach by the holder,
   a device release or revoke, and the exit of the holder do the same first ([`src/hardware/broker/dma/release.rs:23-24`](../../src/hardware/broker/dma/release.rs#L23-L24 "surface imports")).
 - An unmap the unit does not confirm leaves the frames quarantined: the
-  allocator never hands them out again ([`src/hardware/broker/dma/import/drop.rs:65-72`](../../src/hardware/broker/dma/import/drop.rs#L65-L72 "quarantine"), [`src/memory/phys/quarantine.rs:42`](../../src/memory/phys/quarantine.rs#L42 "hold")).
+  allocator never hands them out again ([`src/hardware/broker/dma/import/drop.rs:65-72`](../../src/hardware/broker/dma/import/drop.rs#L65-L72 "quarantine"), [`src/memory/phys/quarantine.rs:44`](../../src/memory/phys/quarantine.rs#L44 "hold")).

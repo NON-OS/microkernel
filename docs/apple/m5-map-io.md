@@ -25,7 +25,7 @@ the stage hands its window to the kernel as `apple,wdt`
 ([`kernel_tree_wdt.rs:81`](../../nonos-apple-stage1/src/kernel_tree_wdt.rs#L81 "apple")), and a reboot goes through it (an Apple machine has
 no PSCI), falling back to the PSCI reset, which says why and parks, if the
 machine is still up 150 ms later ([`wdt_window.rs:78`](../../src/arch/aarch64/apple/wdt_window.rs#L78 "restart"),
-[`power/enter.rs:49`](../../src/arch/power/enter.rs#L49 "restart")). Missing: a
+[`src/arch/power/enter.rs:34`](../../src/arch/power/enter.rs#L34 "restart")). Missing: a
 reboot on the machine. The protocol of the SMC ([`smc.rs:17`](../../src/arch/aarch64/apple/smc.rs#L17 "SMC"), Asahi the Linux
 `macsmc.c` at 201be96: endpoint 0x20, its shared buffer checked to lie
 wholly in the SRAM of the SMC, one command out at a time, an answer taken only

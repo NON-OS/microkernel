@@ -89,7 +89,7 @@ It writes them as Lean data under `formal/Formal/Data`. The
 requirement of a syscall becomes a small expression over `has i`, `valid`, `launcher`,
 `not`, `and` and `or`. MkCapsuleLoad, for example, becomes
 `valid and has CoreExec and has IPC and has Memory`
-([`formal/Formal/Data/Syscalls.lean:294`](../../formal/Formal/Data/Syscalls.lean#L294 "MkCapsuleLoad")). The parser refuses any
+([`formal/Formal/Data/Syscalls.lean:295`](../../formal/Formal/Data/Syscalls.lean#L295 "MkCapsuleLoad")). The parser refuses any
 construct it does not recognise, so a new kind of check in the Rust stops the
 script and does not get silently dropped.
 

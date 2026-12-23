@@ -69,7 +69,7 @@ There is no screen backend. `init` adds the serial backend only on the attack-su
 
 | Item | Where | What it does |
 |---|---|---|
-| `init` / `wipe_ram_log` | [`src/log/manager/lifecycle.rs:28`](../../src/log/manager/lifecycle.rs#L28 "init") / [`:38`](../../src/log/manager/lifecycle.rs#L38 "wipe_ram_log") | Start the backends once; overwrite the RAM log. |
+| `init` / `wipe_ram_log` | [`src/log/manager/lifecycle.rs:28`](../../src/log/manager/lifecycle.rs#L28 "init") / [`src/log/manager/lifecycle.rs:39`](../../src/log/manager/lifecycle.rs#L39 "wipe_ram_log") | Start the backends once; overwrite the RAM log. |
 | `log` / `log_critical` | [`src/log/manager/api.rs:24`](../../src/log/manager/api.rs#L24 "log") / [`src/log/manager/api.rs:30`](../../src/log/manager/api.rs#L30 "log_critical") | Record an entry; the panic-path entry. |
 | `try_get_logger` | [`src/log/manager/api.rs:34`](../../src/log/manager/api.rs#L34 "try_get_logger") | A handle on the global log manager, `LOGGER`. |
 | `RAM_BUF_SIZE` | [`src/log/backend/ram_buffer.rs:20`](../../src/log/backend/ram_buffer.rs#L20 "RAM_BUF_SIZE") | 1,024 entries; the oldest is overwritten. |
