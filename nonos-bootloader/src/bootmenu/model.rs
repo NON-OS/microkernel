@@ -19,7 +19,7 @@
 //! the timer. The display and the lines both draw it.
 
 use super::entries::{Pick, ENTRIES};
-use super::ready::{needs, policy_of};
+use super::ready::{needs, needs_floor, policy_of};
 use super::state::Frame;
 use crate::display::gop::{get_dimensions, is_initialized};
 use crate::display::tui::model::{Entry, EntryKind, Machine, Menu, Need, Release};
@@ -35,7 +35,8 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
     let mut lens = [0usize; N];
     for (i, e) in ENTRIES.iter().enumerate() {
         if let Some(p) = policy_of(e.action, f.setup.raised) {
-            for (j, &(name, met)) in needs(f.sec, p).as_slice().iter().enumerate() {
+            let floor = needs_floor(e.action, p).then_some(!f.setup.no_floor);
+            for (j, &(name, met)) in needs(f.sec, p, floor).as_slice().iter().enumerate() {
                 lists[i][j] = Need { name, met };
                 lens[i] = j + 1;
             }

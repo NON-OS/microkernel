@@ -39,9 +39,16 @@ pub(super) fn policy_of(action: Pick, raised: bool) -> Option<SecurityPolicy> {
     Some(SecurityPolicy::from_build().stricter(asked))
 }
 
+/// Whether `action` is refused where the TPM keeps no rollback floor
+/// (boot/crypto/rollback/floor.rs).
+pub(super) fn needs_floor(action: Pick, policy: SecurityPolicy) -> bool {
+    policy == SecurityPolicy::Hardened || action == Pick::Run(MenuAction::NetworkIsolated)
+}
+
 /// Every requirement of `policy`, and whether this machine meets it: the
-/// one list the menu reads, on the display and as lines.
-pub(super) fn needs(s: &SecurityContext, policy: SecurityPolicy) -> Needs {
+/// one list the menu reads, on the display and as lines. `floor`: whether
+/// the rollback floor is there, for an entry that needs it.
+pub(super) fn needs(s: &SecurityContext, policy: SecurityPolicy, floor: Option<bool>) -> Needs {
     let mut n = Needs { list: [(b"" as &[u8], false); 8], len: 0 };
     n.add(s.blake3_health_ok && s.ed25519_health_ok, b"crypto self-test");
     n.add(s.production_keys_loaded && s.key_count > 0, b"signing keys");
@@ -54,6 +61,9 @@ pub(super) fn needs(s: &SecurityContext, policy: SecurityPolicy) -> Needs {
         n.add(s.platform_key_present, b"PK");
         n.add(s.signature_database_valid, b"db");
         n.add(s.measured_boot_active, b"TPM 2.0");
+    }
+    if let Some(kept) = floor {
+        n.add(kept, b"rollback floor");
     }
     n
 }
