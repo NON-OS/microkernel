@@ -1,0 +1,47 @@
+[
+  {
+    "name": "thermal-zone-body-rescanned",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": "i = end.max(i + 2);",
+    "new": "i = i + 2 + 0 * end;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "thermal-zone-name-past-package",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": ".filter(|name_end| *name_end <= end)?;",
+    "new": ".filter(|name_end| *name_end <= aml.len())?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "thermal-zone-one-past-block",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": ".filter(|e| *e <= aml.len())?;",
+    "new": ".filter(|e| *e <= aml.len() + 1)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "thermal-zone-count-past-bound",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": "n < MAX",
+    "new": "n <= MAX",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "thermal-zone-blocks-unbounded",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": "n.saturating_add(count(b)).min(MAX)",
+    "new": "n.saturating_add(count(b))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
