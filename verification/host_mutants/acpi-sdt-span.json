@@ -1,0 +1,65 @@
+[
+  {
+    "name": "sdt-count-zero-size-divides",
+    "file": "src/arch/x86_64/acpi/tables/sdt/entry_count.rs",
+    "old": "    if entry_size == 0 {\n        return 0;\n    }\n",
+    "new": "",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sdt-count-underflows",
+    "file": "src/arch/x86_64/acpi/tables/sdt/entry_count.rs",
+    "old": "table_length.saturating_sub(header_size)",
+    "new": "table_length.wrapping_sub(header_size)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sdt-table-cap-doubled",
+    "file": "src/arch/x86_64/acpi/tables/sdt/entry_count.rs",
+    "old": "pub const MAX_TABLE_BYTES: u64 = 1 << 20;",
+    "new": "pub const MAX_TABLE_BYTES: u64 = 1 << 21;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "sdt-span-header-only-refused",
+    "file": "src/arch/x86_64/acpi/tables/sdt/span.rs",
+    "old": "len < header as u64",
+    "new": "len <= header as u64",
+    "test": "",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "sdt-span-largest-refused",
+    "file": "src/arch/x86_64/acpi/tables/sdt/span.rs",
+    "old": "len > MAX_TABLE_BYTES",
+    "new": "len >= MAX_TABLE_BYTES",
+    "test": "",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "sdt-span-edge-refused",
+    "file": "src/arch/x86_64/acpi/tables/sdt/span.rs",
+    "old": "Some(end) if end <= mapped_end",
+    "new": "Some(end) if end < mapped_end",
+    "test": "",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "sdt-span-wraps",
+    "file": "src/arch/x86_64/acpi/tables/sdt/span.rs",
+    "old": "match phys.checked_add(len) {",
+    "new": "match Some(phys.wrapping_add(len)) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  }
+]
