@@ -2,8 +2,9 @@
  * realpath of the overlay (src/misc/realpath.c) against the store of fake.c,
  * whose gate refuses a STAT above the root EACCES (fake_stat_root.c), as for
  * cargo in a rooted rustc: no prefix at or above the root asks readlink, and
- * every other one still does, so a link below it is followed, an EACCES
- * there fails, and an unrooted process walks as musl does.
+ * every other one still does, so a link below it is followed, and an
+ * EACCES there is a folder whose path is looked up at the end. The walk of
+ * an unrooted process is in realpath_unrooted_tests.c.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -12,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
 #include "fake.h"
@@ -24,11 +26,12 @@
 #define SHOW(r) ((r) ? (r) : "NULL")
 
 /* What the walk calls: readlink answers a link at ROOT/tool/ln and EACCES at
- * ROOT/tool/locked, as the store may, and asks the library for the rest. */
+ * ROOT/tool/locked and at ROOT/tool/hidden, which is not there, as the gate
+ * may, and asks the library for the rest. */
 static ssize_t t_readlink(const char *p, char *b, size_t n)
 {
 	if (!strcmp(p, ROOT "/tool/ln") && n >= 3) return memcpy(b, "out", 3), 3;
-	if (!strcmp(p, ROOT "/tool/locked")) return errno = EACCES, -1;
+	if (!strcmp(p, ROOT "/tool/locked") || !strcmp(p, ROOT "/tool/hidden")) return errno = EACCES, -1;
 	long r = fs(SYS_readlink, (long)p, (long)b, n, 0);
 	return r < 0 ? (errno = (int)-r, -1) : r;
 }
@@ -42,6 +45,13 @@ size_t t_file_root(char *root, size_t cap)
 	memcpy(root, fake_stat_root ? fake_stat_root : "", n + 1);
 	return n;
 }
+/* The lookup a rooted walk ends with, through the library. */
+static int t_root_found(const char *p)
+{
+	struct stat st;
+	long r = fs(SYS_newfstatat, AT_FDCWD, (long)p, (long)&st, 0);
+	return r < 0 ? (errno = (int)-r, 0) : 1;
+}
 #ifndef SYMLOOP_MAX
 #define SYMLOOP_MAX 40      /* musl limits.h; glibc has none */
 #endif
@@ -50,12 +60,13 @@ size_t t_file_root(char *root, size_t cap)
 #define getcwd t_getcwd
 #define __strchrnul t_strchrnul
 #define __nonos_file_root t_file_root
+#define __nonos_root_found t_root_found
 #define realpath t_realpath
 #include REALPATH_SOURCE
 #undef realpath
 
 /* The tree of a cargo build inside the root, and the folders above it. */
-static void tree(void)
+void realpath_tree(void)
 {
 	static const char *const dirs[] = { "/tmp", "/tmp/rustc", ROOT, ROOT "/tool", ROOT "/tool/out", RG,
 		ROOT "/tool/locked", ROOT "/tool/locked/x" };
@@ -68,7 +79,7 @@ static void tree(void)
 int realpath_rooted(void)
 {
 	char buf[PATH_MAX];
-	tree();
+	realpath_tree();
 	fake_stat_root = ROOT;
 	char *r = t_realpath(RG, buf);
 	CHECK(r == buf && !strcmp(buf, RG), "realpath(%s) gave %s, errno %d", RG, SHOW(r), errno);
@@ -83,40 +94,20 @@ int realpath_rooted(void)
 	return 0;
 }
 
-/* A link below the root is still followed, and an EACCES there still fails. */
+/* A link below the root is still followed. An EACCES there is a folder the
+ * process may read no link in, and the path it gives is then looked up. */
 int realpath_link(void)
 {
 	char buf[PATH_MAX];
-	tree();
+	realpath_tree();
 	fake_stat_root = ROOT;
 	char *r = t_realpath(ROOT "/tool/ln/rg/memchr.d", buf);
 	CHECK(r && !strcmp(r, RG "/memchr.d"), "through the link: %s, errno %d", SHOW(r), errno);
 	errno = 0;
 	r = t_realpath(ROOT "/tool/locked/x", buf);
-	CHECK(!r && errno == EACCES, "an EACCES below the root gave %s, errno %d", SHOW(r), errno);
-	return 0;
-}
-
-int realpath_unrooted(void)
-{
-	char buf[PATH_MAX], name[5000];
-	tree();
-	char *r = t_realpath(RG, buf);
-	CHECK(r == buf && !strcmp(buf, RG), "unrooted realpath(%s) gave %s, errno %d", RG, SHOW(r), errno);
-	CHECK(fs(SYS_chdir, (long)ROOT "/tool", 0, 0, 0) == 0, "chdir into the tree");
-	r = t_realpath("out//rg/./memchr.d", 0);
-	CHECK(r && !strcmp(r, RG "/memchr.d"), "a relative path gave %s, errno %d", SHOW(r), errno);
-	free(r);
-	r = t_realpath(ROOT "/tool/ln/rg", buf);
-	CHECK(r && !strcmp(r, RG), "unrooted, through the link: %s, errno %d", SHOW(r), errno);
-	CHECK((r = t_realpath("/", buf)) && !strcmp(r, "/"), "realpath(/) gave %s, errno %d", SHOW(r), errno);
+	CHECK(r && !strcmp(r, ROOT "/tool/locked/x"), "an EACCES below the root gave %s, errno %d", SHOW(r), errno);
 	errno = 0;
-	CHECK(!t_realpath(0, buf) && errno == EINVAL, "a NULL path gave errno %d", errno);
-	errno = 0;
-	CHECK(!t_realpath("", buf) && errno == ENOENT, "an empty path gave errno %d", errno);
-	memset(name, 'a', sizeof name - 1);
-	name[0] = '/', name[sizeof name - 1] = 0;
-	errno = 0;
-	CHECK(!t_realpath(name, buf) && errno == ENAMETOOLONG, "a long path gave errno %d", errno);
+	r = t_realpath(ROOT "/tool/hidden", buf);
+	CHECK(!r && errno == ENOENT, "an EACCES at a missing path gave %s, errno %d", SHOW(r), errno);
 	return 0;
 }

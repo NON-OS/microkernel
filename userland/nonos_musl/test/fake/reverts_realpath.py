@@ -1,7 +1,8 @@
 """The reverts of realpath of the overlay and of root_prefix.c, in the form
 of reverts.py. The walk of musl asks no readlink of a prefix at or above the
 root of a rooted process, which the root gate refuses (EACCES), and asks it
-of every other prefix, so a link is followed and an EACCES is an error."""
+of every other prefix, so a link is followed. Below the root an EACCES is a
+folder and the path is looked up at the end; with no root it is an error."""
 from realpath_musl import MUSL_REALPATH
 
 RP = "src/misc/realpath.c"
@@ -38,10 +39,14 @@ REALPATH_REVERTS = {
     "realpath-musl": ("realpath_rooted", "tests", [(RP, HEAD, MUSL_REALPATH + KEPT)]),
     # No root check: the same readlink above the root.
     "realpath-root-check": ("realpath_rooted", "tests", [(RP, SKIP, "")]),
-    # Every EACCES read as no link, in place of the root check.
-    "realpath-every-eacces": ("realpath_link", "tests", [
-        (RP, SKIP, ""),
-        (RP, "\t\t\tif (errno != EINVAL) return 0;", "\t\t\tif (errno != EINVAL && errno != EACCES) return 0;"),
+    # Every EACCES read as a folder, a process with no root included.
+    "realpath-every-eacces": ("realpath_unrooted", "tests", [(RP, "!(rl && errno == EACCES", "!(errno == EACCES")]),
+    # An EACCES below the root an error again: rustc, cargo, cc and go fail
+    # on the first prefix there, as the gate refuses them every READLINK.
+    "realpath-rooted-eacces": ("realpath_link", "tests", [(RP, " && !(rl && errno == EACCES && (took = 1))", "")]),
+    # The path a rooted walk gave through an EACCES never looked up.
+    "realpath-rooted-lookup": ("realpath_link", "tests", [
+        (RP, "\tif (took && !__nonos_root_found(output)) return 0;\n", ""),
     ]),
     # The path by its text, a link never followed.
     "realpath-lexical": ("realpath_unrooted", "tests", [(RP, HEAD, LEXICAL + KEPT)]),

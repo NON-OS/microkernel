@@ -12,9 +12,16 @@
  * below the root, and no link above the root can be read. The store keeps
  * links only strictly below /tmp outside the tool trees, where rustc, cc and
  * go runs are rooted (capsule_vfs store/fdtable/links.rs link_place).
+ *
+ * The gate refuses READLINK to a rooted process whatever the path
+ * (capsule_vfs server/fs_gate/rooted_ops.rs), and such a process can
+ * neither make nor follow a link, so an EACCES of readlink below its root
+ * says only that it may read no link there: the prefix is a folder, and the
+ * walk looks the whole path up once at its end instead.
  */
 #include <stddef.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "nonos.h"
 
 #define CAP_IPC (1UL << 3)
@@ -37,4 +44,11 @@ hidden int __nonos_root_holds(const char *p, size_t q, const char *root, size_t 
 	if (q > 1 && p[q - 1] == '/') q--;
 	if (!rl || !q || p[0] != '/' || q > rl || memcmp(p, root, q)) return 0;
 	return q == 1 || q == rl || root[q] == '/';
+}
+
+/* Whether the path a rooted walk gave is there; errno says why not. */
+hidden int __nonos_root_found(const char *path)
+{
+	struct stat st;
+	return !stat(path, &st);
 }
