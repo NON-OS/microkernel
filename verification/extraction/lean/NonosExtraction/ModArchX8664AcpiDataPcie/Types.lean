@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_data_pcie
 
 /-- [nonos_m_arch_x86_64_acpi_data_pcie::arch::x86_64::acpi::data::pcie::PcieSegment]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 18:0-23:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/pcie.rs', lines 21:0-26:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.pcie.PcieSegment where
   base_address : Std.U64

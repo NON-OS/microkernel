@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One PCIe ECAM window from the MCFG, and the configuration address of a
+//! bus, device and function inside it.
+
 #[derive(Debug, Clone, Copy)]
 pub struct PcieSegment {
     pub base_address: u64,
