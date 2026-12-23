@@ -39,3 +39,24 @@ fn the_shell_binds_its_heap_at_that_size() {
     assert!(MAIN.contains("if heap_init_sized(heap_size::SHELL_HEAP).is_err() {"));
     assert!(!MAIN.contains("heap_init()"));
 }
+
+/* With too little memory for a heap, the shell, the compositor, the window
+ * manager and the login screen each ended with exit 1 and no word on the
+ * log: the screen stayed black and nothing said why. Each now says it first,
+ * in a line made without the heap; the shell, which holds no Debug in
+ * an image without it, through its held-only line, as every line of it. */
+#[test]
+fn a_desktop_capsule_with_no_heap_says_so_before_it_ends() {
+    for (who, main) in [
+        ("[SHELL]", MAIN),
+        ("[COMPOSITOR]", include_str!("../../../compositor/src/main.rs")),
+        ("[WM]", include_str!("../../../capsule_wm/src/main.rs")),
+        ("[LOGIN]", include_str!("../../../capsule_login/src/main.rs")),
+    ] {
+        let at = main.find(".is_err() {").unwrap_or_else(|| panic!("{who} checks its heap"));
+        let then = &main[at..main[at..].find("mk_exit(1)").map(|e| at + e).expect("and ends")];
+        assert!(then.contains("debug_line"), "{who} says nothing before it ends");
+        assert!(then.contains(&format!("b\"{who} no memory for its heap: ")), "{who}'s words");
+        assert!(then.contains("\\n\""), "{who}'s line ends in a newline");
+    }
+}

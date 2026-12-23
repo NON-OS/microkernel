@@ -48,6 +48,9 @@ use nonos_libc::{heap_init_sized, mk_exit};
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init_sized(heap_size::SHELL_HEAP).is_err() {
+        let _ = nonos_libc::slice::debug_held::debug_line_if_held(
+            b"[SHELL] no memory for its heap: the desktop shell ends (exit 1)\n",
+        );
         mk_exit(1);
     }
     bench::began();
