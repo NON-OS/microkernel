@@ -25,7 +25,8 @@ use crate::display::tui::screen::{menu, Key};
 use crate::display::tui::text;
 
 /// The keys the display names. The rest are in docs/boot/interface.md.
-const KEYS: [Key<'static>; 2] = [(b"\x18\x19", b"Select"), (b"Enter", b"Start")];
+const KEYS: [Key<'static>; 3] =
+    [(b"\x18\x19", b"Select"), (b"Enter", b"Start"), (b"K", b"Kernel setup")];
 
 /// The menu on the display. Only what changed since the last frame is
 /// written, so a tick of the countdown costs its digits.
