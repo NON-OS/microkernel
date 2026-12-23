@@ -47,6 +47,7 @@ mod seq_window;
 mod server_scans;
 mod syn_profile;
 mod table_rules;
+mod tick_send;
 mod timers_retx;
 mod window_update;
 mod wscale;
