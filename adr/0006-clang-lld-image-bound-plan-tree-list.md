@@ -22,7 +22,7 @@ was right; the listing answered more than the directory it was asked for.
 - The list handler normalizes its prefix as every other handler reads a
   path, and one that does not normalize, a climb through `..`, is EINVAL,
   as they answer it
-  ([`list.rs:57`](../userland/capsule_vfs/src/server/handlers/list.rs#L57 "normalize(prefix)")).
+  ([`list.rs:59`](../userland/capsule_vfs/src/server/handlers/list.rs#L59 "normalize(prefix)")).
 - The store keeps a name only when it lies below the directory the prefix
   names, by whole component
   ([`query.rs:65`](../userland/capsule_vfs/src/store/fdtable/query.rs#L65 "in_subtree")),
@@ -30,7 +30,7 @@ was right; the listing answered more than the directory it was asked for.
   ([`in_subtree`](../userland/capsule_vfs/src/store/fdtable/dirstat.rs#L23 "in_subtree")),
   which now reads a trailing slash as the same directory. `/pkg/` shows in
   a listing of a directory it is below, by the same test
-  ([`query.rs:85`](../userland/capsule_vfs/src/store/fdtable/query.rs#L85 "in_subtree")).
+  ([`query.rs:89`](../userland/capsule_vfs/src/store/fdtable/query.rs#L89 "in_subtree")).
 
 ## Behaviour outside the trees
 

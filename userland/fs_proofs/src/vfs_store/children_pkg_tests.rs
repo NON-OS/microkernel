@@ -63,11 +63,11 @@ fn wide() -> Vec<String> {
 fn a_drive_directory_past_one_listing_comes_whole_a_page_at_a_time() {
     let want = wide();
     let s = Store::new();
-    let whole = names(&s.list("/pkg/lib", MAX, PID));
+    let whole = names(&s.list("/pkg/lib", MAX, PID, false));
     assert!(!want.iter().all(|w| whole.contains(w)), "the whole listing drops children");
     let (mut got, mut after, mut pages) = (Vec::new(), None::<String>, 0);
     loop {
-        let raw = s.children("/pkg/lib", MAX, PID, after.as_deref());
+        let raw = s.children("/pkg/lib", MAX, PID, after.as_deref(), false);
         let page = names(&raw);
         let Some(last) = page.last() else { break };
         assert!(page.len() == want.len() - got.len() || raw.len() > MAX - 256, "short page");
@@ -87,9 +87,9 @@ fn the_drive_root_holds_its_own_children_and_is_a_child_of_the_root() {
     let items = [("bin", dir()), ("bin/rustc", file()), ("bin2", dir()), ("bin2/a", file())];
     set_drive(Some(Anchor::new(3).image(&items, Role::Packages, 1)));
     let s = Store::new();
-    assert_eq!(names(&s.children("/pkg", 4096, PID, None)), ["/pkg/bin/", "/pkg/bin2/"]);
-    assert_eq!(names(&s.children("/pkg/bin/", 4096, PID, None)), ["/pkg/bin/rustc"]);
-    assert!(names(&s.children("/pkg/bin", 4096, PID, Some("rustc"))).is_empty());
-    assert!(names(&s.children("/", 4096, PID, None)).contains(&"/pkg/".to_string()));
-    assert!(!names(&s.children("/", 4096, PID, Some("pkg"))).contains(&"/pkg/".to_string()));
+    assert_eq!(names(&s.children("/pkg", 4096, PID, None, false)), ["/pkg/bin/", "/pkg/bin2/"]);
+    assert_eq!(names(&s.children("/pkg/bin/", 4096, PID, None, false)), ["/pkg/bin/rustc"]);
+    assert!(names(&s.children("/pkg/bin", 4096, PID, Some("rustc"), false)).is_empty());
+    assert!(names(&s.children("/", 4096, PID, None, false)).contains(&"/pkg/".to_string()));
+    assert!(!names(&s.children("/", 4096, PID, Some("pkg"), false)).contains(&"/pkg/".to_string()));
 }

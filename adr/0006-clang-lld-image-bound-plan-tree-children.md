@@ -27,7 +27,7 @@ rooted there. A listing asks no owner and no mode, so neither decided this.
 
 LIST takes a directory since the tree list page: the handler normalizes
 its path
-([`list.rs:57`](../userland/capsule_vfs/src/server/handlers/list.rs#L57 "normalize(prefix)")),
+([`list.rs:59`](../userland/capsule_vfs/src/server/handlers/list.rs#L59 "normalize(prefix)")),
 and a whole-path listing of a tree past `MAX_LIST_BYTES` comes back full,
 short of some children. The C library then narrowed it as it narrowed the
 string prefix LIST once took, one character more each time: `<dir>/.` read
@@ -49,9 +49,9 @@ a climb, and narrowing cannot work on a directory at all.
 - vfs: an optional flags byte after the path, `LIST_CHILDREN`
   ([`types.rs:88`](../userland/capsule_vfs/src/protocol/types.rs#L88 "LIST_CHILDREN")),
   and an optional name after it
-  ([`list.rs:82`](../userland/capsule_vfs/src/server/handlers/list.rs#L82 "fn asked")),
+  ([`list.rs:87`](../userland/capsule_vfs/src/server/handlers/list.rs#L87 "fn asked")),
   answered by the children of the directory alone
-  ([`children.rs:37`](../userland/capsule_vfs/src/store/fdtable/children.rs#L37 "children")):
+  ([`children.rs:39`](../userland/capsule_vfs/src/store/fdtable/children.rs#L39 "children")):
   once each, in byte order, after that name, a name at or before it never
   kept, so a page costs nothing for the children before it
   ([`children.rs:76`](../userland/capsule_vfs/src/store/fdtable/children.rs#L76 "name <= a")),
@@ -59,7 +59,7 @@ a climb, and narrowing cannot work on a directory at all.
   ([`children.rs:97`](../userland/capsule_vfs/src/store/fdtable/children.rs#L97 "break")).
   A directory of the package drive pages the same, from the paths of the
   drive
-  ([`children.rs:47`](../userland/capsule_vfs/src/store/fdtable/children.rs#L47 "each_below")):
+  ([`children.rs:51`](../userland/capsule_vfs/src/store/fdtable/children.rs#L51 "each_below")):
   its whole-path listing stops at the cap as any other does.
   Without the flag the answer is as before, for every other client.
 - `abi/services.toml`: LIST and `vfs.list_flags`.
@@ -91,7 +91,7 @@ come from the nodes a listing may show
 ([`children.rs:54`](../userland/capsule_vfs/src/store/fdtable/children.rs#L54 "self.shown")),
 which leave the guarded and owned trees out unless the walk starts inside
 one
-([`shown.rs:35`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L35 "hidden")),
+([`shown.rs:39`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L39 "hidden")),
 and the private scratch of another process is left out too
 ([`children.rs:58`](../userland/capsule_vfs/src/store/fdtable/children.rs#L58 "PRIVATE")).
 Every entry is a shown name or a directory above one, and those trees

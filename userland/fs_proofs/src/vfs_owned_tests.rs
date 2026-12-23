@@ -482,22 +482,15 @@ fn directory_totals_outside_a_tree_leave_it_out_and_inside_count_it() {
 #[test]
 fn listings_and_the_journal_leave_the_trees_out() {
     let mut s = owned_store();
-    let names = |b: &[u8]| {
-        let mut out = Vec::new();
-        let mut rest = b;
-        while let Some((&len, tail)) = rest.split_first() {
-            out.push(String::from_utf8(tail[..len as usize].to_vec()).unwrap());
-            rest = &tail[len as usize..];
-        }
-        out
-    };
-    let data = names(&s.list("/data", 4096, CALLER));
+    let names = crate::store::children_tests::names;
+    let data = names(&s.list("/data", 4096, CALLER, false));
     assert!(data.iter().all(|n| owned::tree_of(n).is_none()), "{data:?}");
-    let root = names(&s.list("/", 4096, CALLER));
+    let root = names(&s.list("/", 4096, CALLER, false));
     assert!(root.iter().all(|n| owned::tree_of(n).is_none()), "{root:?}");
     assert!(root.iter().any(|n| n == "/docs/a.txt"));
     // A listing inside the tree, which only its owner reaches, shows it.
-    assert!(names(&s.list("/nonos/lock", 4096, CALLER)).contains(&"/nonos/lock/record".into()));
+    let lock = names(&s.list("/nonos/lock", 4096, CALLER, false));
+    assert!(lock.contains(&"/nonos/lock/record".into()), "{lock:?}");
     // The recent-files cap counts only what it shows.
     s.journal_touch("/docs/a.txt");
     s.journal_touch("/data/wallet.words");

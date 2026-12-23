@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 use core::borrow::Borrow;
 
 use super::query::PRIVATE;
+use super::shown::page;
 use super::types::Store;
 
 impl Store {
@@ -34,18 +35,21 @@ impl Store {
     /// never skipping it, and the caller asks again after the last it got.
     /// A directory of the package drive pages the same, as its listing is
     /// cut the same way. A name over 255 bytes is never listed, by either.
+    /// With `marks`, the LIST_LINKS form (shown.rs `mark`).
     pub fn children(
         &self,
         dir: &str,
         max_bytes: usize,
         viewer: u32,
         after: Option<&str>,
+        marks: bool,
     ) -> Vec<u8> {
         let base = dir.trim_end_matches('/');
+        let mark = |name: &str| self.mark(name, viewer, marks);
         if let Some(rel) = crate::pkg::rel(base) {
             let mut kids: BTreeMap<String, bool> = BTreeMap::new();
             self.pkg.each_below(rel, |rest, is_dir| add(&mut kids, rest, is_dir, after));
-            return page(&kids, base, max_bytes);
+            return page(&kids, base, max_bytes, mark);
         }
         if crate::store::toolchains::under(base) {
             return self.bundles.children(base, max_bytes, after);
@@ -71,7 +75,7 @@ impl Store {
                 add(&mut kids, rest, false, after);
             }
         }
-        page(&kids, base, max_bytes)
+        page(&kids, base, max_bytes, mark)
     }
 }
 
@@ -93,22 +97,4 @@ where
             kids.insert(K::from(name), below || is_dir);
         }
     }
-}
-
-/// The entries of `kids` under `base`, up to the first that does not fit.
-fn page<K: Borrow<str>>(kids: &BTreeMap<K, bool>, base: &str, max_bytes: usize) -> Vec<u8> {
-    let mut out = Vec::new();
-    for (name, is_dir) in kids {
-        let mut entry = [base.as_bytes(), b"/", name.borrow().as_bytes()].concat();
-        if *is_dir {
-            entry.push(b'/');
-        }
-        let Ok(len) = u8::try_from(entry.len()) else { continue };
-        if out.len() + 1 + entry.len() > max_bytes {
-            break;
-        }
-        out.push(len);
-        out.extend_from_slice(&entry);
-    }
-    out
 }

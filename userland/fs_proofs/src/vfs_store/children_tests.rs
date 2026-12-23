@@ -72,7 +72,7 @@ fn small_pages_stop_at_the_first_child_that_does_not_fit_and_miss_none() {
     let (s, want) = vendor();
     let (mut got, mut after) = (Vec::new(), None::<String>);
     loop {
-        let page = names(&s.children(V, 700, PID, after.as_deref()));
+        let page = names(&s.children(V, 700, PID, after.as_deref(), false));
         let Some(last) = page.last() else { break };
         after = last.trim_end_matches('/').rsplit('/').next().map(String::from);
         got.extend(page);
@@ -102,12 +102,18 @@ fn children_show_what_a_listing_shows_and_nothing_it_leaves_out() {
     for (dir, viewer) in
         [("/", PID), ("/docs", PID), ("/linux-private", PID), ("/linux-private", 9)]
     {
-        let got = names(&s.children(dir, 4096, viewer, None));
-        assert_eq!(got, reduced(&names(&s.list(dir, 4096, viewer)), dir), "{dir} for {viewer}");
+        let got = names(&s.children(dir, 4096, viewer, None, false));
+        assert_eq!(
+            got,
+            reduced(&names(&s.list(dir, 4096, viewer, false)), dir),
+            "{dir} for {viewer}"
+        );
     }
-    let docs = names(&s.children("/docs", 4096, PID, None));
+    let docs = names(&s.children("/docs", 4096, PID, None, false));
     assert_eq!(docs, ["/docs/a", "/docs/empty/", "/docs/z"], "no /docsX name below /docs");
-    assert!(names(&s.children("/", 4096, PID, None)).contains(&"/docsX/".to_string()));
-    assert!(!names(&s.children("/", 4096, PID, None)).iter().any(|n| n.starts_with("/linux")));
-    assert_eq!(names(&s.children("/linux-private", 4096, 9, None)), ["/linux-private/9/"]);
+    assert!(names(&s.children("/", 4096, PID, None, false)).contains(&"/docsX/".to_string()));
+    assert!(!names(&s.children("/", 4096, PID, None, false))
+        .iter()
+        .any(|n| n.starts_with("/linux")));
+    assert_eq!(names(&s.children("/linux-private", 4096, 9, None, false)), ["/linux-private/9/"]);
 }

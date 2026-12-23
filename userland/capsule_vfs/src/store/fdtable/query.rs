@@ -59,7 +59,9 @@ impl Store {
     /// leaves, so a guarded name never spends the budget. A Linux family
     /// scratch directories are its own: listed to the process that made
     /// them, and to no file manager, editor or other capsule.
-    pub fn list(&self, prefix: &str, max_bytes: usize, viewer: u32) -> Vec<u8> {
+    ///
+    /// With `marks`, the LIST_LINKS form: each entry ends as `mark` ends it.
+    pub fn list(&self, prefix: &str, max_bytes: usize, viewer: u32, marks: bool) -> Vec<u8> {
         if let Some(rel) = crate::pkg::rel(prefix.trim_end_matches('/')) {
             return self.pkg.list(rel, max_bytes);
         }
@@ -68,7 +70,9 @@ impl Store {
         }
         let mut out = self.pkg_entry(prefix, max_bytes);
         for f in self.shown(prefix) {
-            if !in_subtree(&f.name, prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
+            let private = f.name.starts_with(PRIVATE) && f.owner != viewer;
+            let left_out = private || self.mark(&f.name, viewer, marks).is_none();
+            if !in_subtree(&f.name, prefix) || left_out {
                 continue;
             }
             let mut nb = Vec::from(f.name.as_bytes());
@@ -83,10 +87,12 @@ impl Store {
         }
         // A link is listed as a name, never as a directory (links.rs).
         for l in self.links.iter().filter(|l| in_subtree(&l.name, prefix)) {
-            let Ok(len) = u8::try_from(l.name.len()) else { continue };
-            if out.len().saturating_add(1).saturating_add(l.name.len()) <= max_bytes {
+            let Some(tail) = self.mark(&l.name, viewer, marks) else { continue };
+            let entry = [l.name.as_bytes(), tail].concat();
+            let Ok(len) = u8::try_from(entry.len()) else { continue };
+            if out.len().saturating_add(1).saturating_add(entry.len()) <= max_bytes {
                 out.push(len);
-                out.extend_from_slice(l.name.as_bytes());
+                out.extend_from_slice(&entry);
             }
         }
         out

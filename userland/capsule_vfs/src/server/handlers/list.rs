@@ -20,14 +20,16 @@ use core::str;
 use super::path::normalize;
 use super::util::split_caller;
 use crate::protocol::{
-    encode_response, Request, EINVAL, LIST_CHILDREN, MAX_LIST_BYTES, MAX_PATH_BYTES, OP_LIST,
+    encode_response, Request, EINVAL, LIST_CHILDREN, LIST_LINKS, MAX_LIST_BYTES, MAX_PATH_BYTES,
+    OP_LIST,
 };
 use crate::store::Store;
 
 // Payload: u32 caller_pid, u8 prefix_len, prefix bytes: a directory, whose
 // names below it are listed, never a sibling that only begins the same.
 // Then an optional flags byte: LIST_CHILDREN asks for its children alone,
-// after an optional u8 length and name (store/fdtable/children.rs).
+// after an optional u8 length and name (store/fdtable/children.rs), and
+// LIST_LINKS, alone or with it, marks the links of the caller.
 // Reply body: concatenated `<u8 name_len><name bytes>` entries, capped
 // at MAX_LIST_BYTES.
 pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
@@ -45,7 +47,7 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if rest.len() < 1 + prefix_len {
         return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
     }
-    let Some(asked) = asked(&rest[1 + prefix_len..]) else {
+    let Some((asked, marks)) = asked(&rest[1 + prefix_len..]) else {
         return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
     };
     let prefix = match str::from_utf8(&rest[1..1 + prefix_len]) {
@@ -60,8 +62,8 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let prefix = prefix.as_str();
     let max = MAX_LIST_BYTES as usize;
     let body = match asked {
-        Asked::Paths => store.list(prefix, max, pid),
-        Asked::Children(after) => store.children(prefix, max, pid, after),
+        Asked::Paths => store.list(prefix, max, pid, marks),
+        Asked::Children(after) => store.children(prefix, max, pid, after, marks),
     };
     // A guarded or owned prefix got here only from its owner (fs_gate.rs);
     // any other listing walks only the nodes the store shows, which leave a
@@ -79,13 +81,21 @@ enum Asked<'a> {
 
 /// The ask of `tail`, or None for a flag or tail no client sends. The name
 /// is one component, so the answer never reads it as a path.
-fn asked(tail: &[u8]) -> Option<Asked<'_>> {
-    let Some((&flags, after)) = tail.split_first() else { return Some(Asked::Paths) };
-    if flags != LIST_CHILDREN {
-        return None;
+/// What is asked, and whether the links of the caller are marked. A flag
+/// this server does not know is refused, never ignored, so a reader that
+/// asked for more than it gets is told so.
+fn asked(tail: &[u8]) -> Option<(Asked<'_>, bool)> {
+    let Some((&flags, after)) = tail.split_first() else { return Some((Asked::Paths, false)) };
+    let marks = flags & LIST_LINKS != 0;
+    match flags & !LIST_LINKS {
+        0 if marks && after.is_empty() => return Some((Asked::Paths, true)),
+        LIST_CHILDREN => {}
+        _ => return None,
     }
-    let Some((&len, name)) = after.split_first() else { return Some(Asked::Children(None)) };
+    let Some((&len, name)) = after.split_first() else {
+        return Some((Asked::Children(None), marks));
+    };
     let one = |n: &&str| n.len() == usize::from(len) && !n.is_empty() && !n.contains('/');
     let name = str::from_utf8(name).ok().filter(one)?;
-    Some(Asked::Children(Some(name)))
+    Some((Asked::Children(Some(name)), marks))
 }

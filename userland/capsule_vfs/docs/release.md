@@ -11,6 +11,16 @@ magic `0x4E4F_5646` ("NOVF"), version 1, a 20-byte little-endian header: magic
 name carries a `u8` length prefix, so a name normalized to 256 bytes
 (`MAX_WIRE_NAME` is 255) is skipped rather than truncated into a desync.
 
+a list reply is a run of such records, a `/` after a directory. With
+`LIST_LINKS` in its flags byte, alone or with `LIST_CHILDREN`, each link the
+caller made ends in a NUL that the length counts
+([`src/store/fdtable/shown.rs:45`](../src/store/fdtable/shown.rs#L45 "mark"));
+to any other caller a link stays a plain name, as only its maker follows it,
+and a name holding NUL is left out, so the NUL is only ever the mark. The
+flag is asked for, and an unknown bit is `EINVAL`
+([`src/server/handlers/list.rs:87`](../src/server/handlers/list.rs#L87 "asked")),
+so a reader that knows no mark never meets one.
+
 ## State ownership
 
 the file table and the open-handle table are the capsule alone, in its heap;
