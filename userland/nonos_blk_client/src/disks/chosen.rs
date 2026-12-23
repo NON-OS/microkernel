@@ -32,15 +32,19 @@ pub(super) fn ask() -> Option<(u8, u8)> {
 
 /// Whether `driver`'s `instance` serves the disk this boot runs from.
 pub(super) fn running_from(chosen: Option<(u8, u8)>, driver: Driver, instance: u8) -> bool {
-    let code = match driver {
-        Driver::VirtioBlk => VIRTIO_BLK,
-        Driver::Ahci => AHCI,
-        Driver::Nvme => NVME,
+    backend_code(driver).is_some_and(|code| in_use(chosen, code, instance))
+}
+
+/// The code the in-use record gives `driver`'s disks.
+pub(super) fn backend_code(driver: Driver) -> Option<u8> {
+    match driver {
+        Driver::VirtioBlk => Some(VIRTIO_BLK),
+        Driver::Ahci => Some(AHCI),
+        Driver::Nvme => Some(NVME),
         // The kernel's block layer reads no SD card, and its record has no
         // code for a disk on the block wire: no record names either.
-        Driver::Rtsx | Driver::Wire | Driver::Ufs | Driver::Ide | Driver::Scsi => return false,
-    };
-    in_use(chosen, code, instance)
+        Driver::Rtsx | Driver::Wire | Driver::Ufs | Driver::Ide | Driver::Scsi => None,
+    }
 }
 
 /// Why a disk is listed but not offered: it may be the boot disk.

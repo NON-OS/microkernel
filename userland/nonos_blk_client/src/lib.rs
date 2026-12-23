@@ -38,7 +38,7 @@ mod tools;
 mod wire;
 
 pub use device::{controllers, discover, BlockDevice, Found, Geometry, Identity};
-pub use disks::{running_installed, scan, survey, the_one, Contents, Disk, Survey};
+pub use disks::{running_installed, scan, survey, the_one, tools_gate_for, Contents, Disk, Survey};
 pub use driver::{classify, Controller, Driver};
 pub use error::BlkError;
 pub use refusal::{last_refusal, Op as RefusedOp, Refusal};
