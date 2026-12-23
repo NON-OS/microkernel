@@ -21,8 +21,9 @@ use nonos_app_skeleton::PaintBuffer;
 use crate::wallet::screen;
 use crate::wallet::state::side::Side;
 use crate::wallet::state::{
-    State, VIEW_ACCOUNTS, VIEW_EXPORT, VIEW_IMPORT, VIEW_METER, VIEW_NOX, VIEW_PUBLISHER,
-    VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD, VIEW_SWAP,
+    State, VIEW_ACCOUNTS, VIEW_ACTIVITY, VIEW_EXPORT, VIEW_IMPORT, VIEW_METER, VIEW_NOX,
+    VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_SEND, VIEW_SETTINGS,
+    VIEW_SHIELD, VIEW_SWAP,
 };
 
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
@@ -76,6 +77,7 @@ fn screen_for(state: &State, fb: &mut PaintBuffer) {
         (VIEW_SHIELD, true) => screen::shield::show::show(state, fb),
         (VIEW_SWAP, true) => screen::swap::show::show(state, fb),
         (VIEW_NOX, true) => screen::stake::show(state, fb),
+        (VIEW_ACTIVITY, true) => screen::side::activity::activity(state, fb),
         (_, true) => match state.side {
             Side::Private => screen::side::home_private::home_private(state, fb),
             Side::Ethereum => screen::side::home_public::home_public(state, fb),

@@ -18,7 +18,7 @@
 
 use super::shield_ui_consts::*;
 use super::side::Place;
-use super::views::{VIEW_HOME, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD};
+use super::views::{VIEW_ACTIVITY, VIEW_HOME, VIEW_RECEIVE, VIEW_SEND, VIEW_SETTINGS, VIEW_SHIELD};
 
 /// The place `view` lights in the column, None for a screen no place
 /// holds. A proof or a review lights the place it came `from`: an insert
@@ -32,6 +32,7 @@ pub fn lit(view: u8, shield: u8, from: u8) -> Option<Place> {
         (VIEW_SHIELD, SHIELD_SEND | SHIELD_REVIEW | SHIELD_PROVING) => Some(Place::Send),
         (VIEW_SHIELD, SHIELD_HOME | SHIELD_DEPOSIT | SHIELD_WITHDRAW) => Some(Place::Notes),
         (VIEW_SETTINGS, _) => Some(Place::Settings),
+        (VIEW_ACTIVITY, _) => Some(Place::Activity),
         _ => None,
     }
 }

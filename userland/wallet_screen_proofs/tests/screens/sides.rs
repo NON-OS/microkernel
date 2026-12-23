@@ -71,6 +71,9 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_20_notes_inserting", crate::notes_states::inserting()),
         ("side_21_deposit", crate::pool_forms::deposit()),
         ("side_22_withdraw", crate::pool_forms::withdraw()),
+        ("side_23_activity_empty", crate::activity_states::empty()),
+        ("side_24_activity", crate::activity_states::filled()),
+        ("side_86_activity_failed", crate::activity_states::failed()),
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
         ("side_89_settings_refused", crate::settings_states::refused()),
@@ -98,6 +101,7 @@ pub fn check_all() {
     crate::settings_states::settings_presses();
     crate::notes_states::notes_presses();
     crate::pool_forms::form_presses();
+    crate::activity_states::activity_presses();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));
