@@ -36,6 +36,7 @@ pub fn find_rsdp() -> AcpiResult<RsdpExtended> {
         if let Some(rsdp) = read_rsdp_at(hinted as usize) {
             return Ok(rsdp);
         }
+        crate::log_warn!("{}", super::other::missing::RSDP_HINT_NOT_READ);
     }
 
     // Legacy BIOS search. Low memory is reached through the direct map: the

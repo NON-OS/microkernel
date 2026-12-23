@@ -34,7 +34,9 @@ pub fn init() -> AcpiResult<()> {
         return Err(AcpiError::AlreadyInitialized);
     }
 
-    let rsdp = find_rsdp()?;
+    let rsdp = find_rsdp().inspect_err(|e| {
+        crate::log_warn!("{} ({})", missing::NO_RSDP, e);
+    })?;
 
     let mut registry = TableRegistry::new();
 
