@@ -43,6 +43,7 @@ mod fresh;
 mod fresh_modes;
 mod hexes;
 mod ops;
+mod review_signed;
 mod shield_fresh;
 mod status;
 mod values;
@@ -57,6 +58,7 @@ pub use fresh::{FreshAsk, OP_SIGN_FROM_FRESH};
 pub use fresh_modes::{FRESH_BATCH, FRESH_HANDED, FRESH_ONCE};
 pub use hexes::{hex, unhex};
 pub use ops::*;
+pub use review_signed::{SignedTx, SignedWhat, OP_REVIEW_SIGNED};
 pub use shield_fresh::{OP_SHIELD_FROM_FRESH, SHIELD_FRESH_CONFIRM, SHIELD_FRESH_REVIEW};
 pub use status::*;
 pub use values::{field, fields, Values};
@@ -67,3 +69,5 @@ mod tests;
 mod tests_fresh;
 #[cfg(test)]
 mod tests_hostile;
+#[cfg(test)]
+mod tests_signed;

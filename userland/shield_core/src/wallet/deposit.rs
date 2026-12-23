@@ -63,6 +63,21 @@ pub fn prepare_deposit(
     })
 }
 
+/// The asset and the base units `data` deposits; None for any other call.
+pub fn deposit_of(data: &[u8]) -> Option<(u64, u128)> {
+    let body = data.strip_prefix(&ABSORB)?;
+    (body.len() == 96).then_some(())?;
+    Some((number_at(body, 0)?.try_into().ok()?, number_at(body, 32)?))
+}
+
+/// The number in the word of `data` at byte `at`; None past u128 or the end.
+pub(crate) fn number_at(data: &[u8], at: usize) -> Option<u128> {
+    let word: &[u8; 32] = data.get(at..)?.first_chunk()?;
+    let (high, low) = word.split_at(16);
+    high.iter().all(|b| *b == 0).then_some(())?;
+    Some(u128::from_be_bytes(low.try_into().ok()?))
+}
+
 pub fn absorb_calldata(asset_id: u64, amount: u128, owner_commit: &[u8; 32]) -> Vec<u8> {
     let mut out = Vec::with_capacity(4 + 96);
     out.extend_from_slice(&ABSORB);

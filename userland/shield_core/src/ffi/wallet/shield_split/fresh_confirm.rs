@@ -8,10 +8,9 @@ use super::super::Wallet;
 use super::confirm::ShieldSplitSent;
 use super::fresh_part::part_ends;
 use super::fresh_recheck::eth_refusal;
-use crate::custody::Vault;
 use crate::error::WalletError;
 use crate::evm::tx::Eip1559;
-use crate::evm::{self, EvmAccount, Network};
+use crate::evm::{self, Network};
 use crate::ffi::account_types::PublicSent;
 use crate::ffi::evm::to_hex;
 use crate::net::asset::Coin;
@@ -22,7 +21,7 @@ impl Wallet {
     /// Sign and send what the review `id` holds, from its fresh address.
     pub fn confirm_shield_from_fresh(&self, id: u64) -> Result<ShieldSplitSent, WalletError> {
         let (from, steps) = self.take_fresh(id)?;
-        let index = handed_index(&self.paths().account, &from).ok_or(WalletError::ReviewExpired)?;
+        handed_index(&self.paths().account, &from).ok_or(WalletError::ReviewExpired)?;
         // Any value makes it an ETH batch, which shield_checked then holds to ETH's rules.
         let eth = steps.iter().any(|s| s.0.value > 0);
         let (pool, token) = part_ends(if eth { Coin::Eth } else { Coin::Nox })?;
@@ -41,10 +40,7 @@ impl Wallet {
                 return Ok(refused);
             }
         }
-        let seed = Vault::at(self.paths().vault.clone()).load(self.guard())?;
-        let account = EvmAccount::at(seed.bytes(), index).filter(|a| a.address() == from);
-        drop(seed);
-        let key = account.and_then(|a| a.signing_key()).ok_or(WalletError::ReviewExpired)?;
+        let key = self.fresh_key(&from)?;
         let mut sent = Vec::with_capacity(steps.len());
         for (tx, note) in steps {
             if let Some(note) = note {

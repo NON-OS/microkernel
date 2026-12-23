@@ -53,6 +53,7 @@ pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
         OP_FRESH_ADDRESS => now(ops::fresh_address()),
         OP_SYNC => job("sync", ops::sync),
         OP_REVIEW_SHIELD => job("review shield", move || ops::review_shield(&borrowed(&f))),
+        OP_REVIEW_SIGNED => job("sign review", move || ops::signed(&borrowed(&f))),
         OP_CONFIRM => job("confirm", move || ops::confirm(&borrowed(&f))),
         OP_QUOTE => job("quote", move || ops::quote(&borrowed(&f))),
         OP_SEND => job("send", move || ops::send(&borrowed(&f))),
