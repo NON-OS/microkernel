@@ -73,6 +73,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MAPY", SyscallNumber::MkAttestPolicy, "MkAttestPolicy"),
     e(b"MBTA", SyscallNumber::MkBootAttest, "MkBootAttest"),
     e(b"MBAG", SyscallNumber::MkBootAggregate, "MkBootAggregate"),
+    e(b"MBFC", SyscallNumber::MkBootFacts, "MkBootFacts"),
     e(b"MDVS", SyscallNumber::MkDeviceSecret, "MkDeviceSecret"),
 ];
 /// One Mk* entry, routed; the other Mk tables (mk2.rs to mk4.rs) build theirs with it.

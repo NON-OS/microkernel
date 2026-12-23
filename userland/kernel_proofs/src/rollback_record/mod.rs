@@ -15,12 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The rollback record, version 2: the kernel's type and the rule it reads
-//! the record by (boot/handoff/types/rollback.rs, rollback_rule.rs).
+//! the record by (boot/handoff/types/rollback.rs, rollback_rule.rs), and the
+//! MkBootFacts record built from it (security/boot/facts_record.rs).
 
+#[path = "../../../../src/security/boot/facts_record.rs"]
+pub mod facts_record;
 #[path = "../../../../src/boot/handoff/types/rollback.rs"]
 pub mod rollback;
 #[path = "../../../../src/boot/handoff/types/rollback_rule.rs"]
 pub mod rollback_rule;
 
+#[cfg(test)]
+mod facts_tests;
 #[cfg(test)]
 mod tests;

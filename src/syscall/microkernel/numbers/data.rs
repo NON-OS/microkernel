@@ -63,6 +63,8 @@ pub const SYS_ATTEST_POLICY: u64 = tag4(b"MAPY");
 pub const SYS_BOOT_ATTEST: u64 = tag4(b"MBTA");
 /// The verdict of the boot aggregate over the capsule manifests, as a versioned record.
 pub const SYS_BOOT_AGGREGATE: u64 = tag4(b"MBAG");
+/// How this boot was let in: rollback state, scheme, floor, key class, refusal.
+pub const SYS_BOOT_FACTS: u64 = tag4(b"MBFC");
 /// A signed attestation document; then the entries its registry root folds, to recompute it.
 pub const SYS_ATTEST_DOC: u64 = tag4(b"MADC");
 pub const SYS_ATTEST_ENTRIES: u64 = tag4(b"MAEN");

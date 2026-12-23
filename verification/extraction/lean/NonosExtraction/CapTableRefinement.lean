@@ -287,6 +287,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkToolchainList => row_MkToolchainList t h l
   | .MkToolchainRead => row_MkToolchainRead t h l
   | .MkConsentBand => row_MkConsentBand t h l
+  | .MkBootFacts => row_MkBootFacts t h l
 
 end NonosExtraction.CapTable
 

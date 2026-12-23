@@ -254,7 +254,8 @@ def abiSyscalls : List (Nat × String × String) := [
   (1431323469, "MCPU", "MkCpuTime"),
   (1279480909, "MTCL", "MkToolchainList"),
   (1380144205, "MTCR", "MkToolchainRead"),
-  (1145193293, "MCBD", "MkConsentBand")
+  (1145193293, "MCBD", "MkConsentBand"),
+  (1128677965, "MBFC", "MkBootFacts")
 ]
 
 /-- `cap_table::is_allowed` as data: (number, requirement) for every number
@@ -495,7 +496,8 @@ def capTable : List (Nat × Req) := [
   (1431323469, .valid), -- MkCpuTime (mk)
   (1279480909, .valid), -- MkToolchainList (mk)
   (1380144205, .valid), -- MkToolchainRead (mk)
-  (1145193293, (.has 17)) -- MkConsentBand (mk_platform)
+  (1145193293, (.has 17)), -- MkConsentBand (mk_platform)
+  (1128677965, (.and (.has 31) .valid)) -- MkBootFacts (mk)
 ]
 
 -- Each ABI syscall number by name, for the handlers the model gives an effect.
@@ -734,6 +736,7 @@ def sysMkCpuTime : Nat := 1431323469 -- MCPU
 def sysMkToolchainList : Nat := 1279480909 -- MTCL
 def sysMkToolchainRead : Nat := 1380144205 -- MTCR
 def sysMkConsentBand : Nat := 1145193293 -- MCBD
+def sysMkBootFacts : Nat := 1128677965 -- MBFC
 
 /-- Syscalls in the ABI: 235; claimed by the table: 235. -/
 def abiCount : Nat := 235

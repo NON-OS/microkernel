@@ -72,6 +72,7 @@ CRND = 0x444E5243
 CXPK = 0x4B505843
 CXSH = 0x48535843
 MADC = 0x4344414D
+MBFC = 0x4346424D
 MAEN = 0x4E45414D
 MLOG = 0x474F4C4D
 MCEN = 0x4E45434D
@@ -1384,6 +1385,17 @@ nr   = 0x4344414D
 caps = ["AttestRead"]
 args = [{name="challenge_ptr",type="u64",dir="in"},{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
 ret  = {type="i64"}
+# How this boot was let in, as a 32-byte record version 1: rollback state,
+# signature scheme, registry complete, the last attestation refusal, the
+# accepted rollback index and floor, and the key class
+# (security/boot/facts_record.rs). out_len must be exactly 32, else EINVAL;
+# EFAULT for a buffer not wholly writable. Answers 32.
+[desc.MBFC]
+nr   = 0x4346424D
+caps = ["AttestRead"]
+args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
+ret  = {type="i64"}
+
 [desc.MAEN]
 nr   = 0x4E45414D
 caps = ["AttestRead"]

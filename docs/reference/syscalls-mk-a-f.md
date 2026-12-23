@@ -38,6 +38,7 @@ Part of the [generated reference](README.md).
 | `MBAG` | `0x4741424D` | `MkBootAggregate` | `valid_token` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MBAT` | `0x5441424D` | `MkBatteryStatus` | `valid_token` | `form: u64` in | `i64` |
 | `MBFB` | `0x4246424D` | `MkBootFramebuffer` | `Mmio` | `device_id: u64` in, `out: u8*` out, `out_len: usize` in | `i64` |
+| `MBFC` | `0x4346424D` | `MkBootFacts` | `AttestRead` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MBGL` | `0x4C47424D` | `MkBootLogo` | `valid_token` | `which: u64` in, `out: u8*` out, `len: usize` in | `i64` |
 | `MBSL` | `0x4C53424D` | `MkBootSlots` | `DeviceSecret` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MBTA` | `0x4154424D` | `MkBootAttest` | `valid_token` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
