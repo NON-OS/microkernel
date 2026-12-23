@@ -141,7 +141,7 @@ let
     };
     qemu = {
       about = "the desktop for virtual machines, without the drivers only real hardware has";
-      for = "trying NONOS, and CI's boot smoke";
+      for = "trying NONOS in a virtual machine, and CI's boot smoke; not an image to install on a computer";
       privacy = "the standard posture, inside a virtual machine whose host sees everything";
       kernel = [ "microkernel-desktop-gui" "microkernel-setup-wizard" ];
       loader = "standard-qemu";
