@@ -37,6 +37,9 @@ pub use super::limits::{FIELD_SLOTS, WIFI_MAX, WIFI_NET_MAX};
 pub struct State {
     pub policy_port: u32,
     pub policy_ready: bool,
+    /// What an earlier boot kept could not be read, and nothing was changed
+    /// since (ipc/kept_refused.rs).
+    pub kept_refused: bool,
     pub section: Section,
     pub cursor: [usize; SECTION_COUNT],
     /// Pixel scroll per section: cards differ in height, so no row index.

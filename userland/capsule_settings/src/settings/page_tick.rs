@@ -38,6 +38,12 @@ use super::tick_view::reread;
 /// The Bluetooth page is painted each poll, since its pairing panel counts
 /// its window down.
 pub fn page_tick(state: &mut State) -> bool {
+    // Asked while the line is up alone: the first change anywhere ends it.
+    let ended = state.kept_refused && super::ipc::kept_refused::reread(state);
+    ended | page(state)
+}
+
+fn page(state: &mut State) -> bool {
     match state.section {
         // The Network page asks for the lease each second, an Ethernet
         // one too; the Wi-Fi page with no driver looks less and less often.

@@ -37,6 +37,7 @@ pub fn new() -> State {
     State {
         policy_port: 0,
         policy_ready: false,
+        kept_refused: false,
         section: Section::General,
         cursor: [0; SECTION_COUNT],
         scroll_px: [0; SECTION_COUNT],

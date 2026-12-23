@@ -46,5 +46,6 @@ pub fn hydrate(state: &mut State) -> bool {
         }
         None => {}
     }
+    super::kept_refused::reread(state);
     hydrate_final(err)
 }

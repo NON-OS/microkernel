@@ -60,7 +60,7 @@ The policy store keeps its values in memory.
 - On an amnesic boot, the default, every change is gone at power off.
 - On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after the answers of setup. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
 - The values kept are the ones a panel lets you set: your name and the name of the computer, the model, the clock, the theme, high contrast, text size, animations, the wallpaper, the arrangement, scale and accessibility of the displays, the pointer, sound, notifications, the network choices, the lock and the scheduler switch. The keyboard layout and the apps setup turned off are kept too ([`userland/policy_proto/src/settings_record/keep_of.rs:34-82`](../../userland/policy_proto/src/settings_record/keep_of.rs#L34-L82 "keep_of")).
-- A record that is damaged, or that a later version wrote, is not read. The answers of setup and the defaults stand, and the next change writes a new one ([`userland/capsule_policy/src/restore/values.rs:28`](../../userland/capsule_policy/src/restore/values.rs#L28 "refused")).
+- A record that is damaged, or that a later version wrote, is not read. The answers of setup and the defaults stand. Settings says `The saved settings could not be read - the defaults are in use` until something is changed ([`userland/capsule_settings/src/settings/ui/status_bar.rs:30`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L30 "KEPT_REFUSED")). That change writes a new record ([`userland/capsule_policy/src/restore/values.rs:29`](../../userland/capsule_policy/src/restore/values.rs#L29 "refused")).
 
 ## Where this comes from
 
@@ -69,10 +69,10 @@ The source behind the facts above, at the commit in the footer.
 - How Settings works
   - An editor for the policy store: `capsule_settings` in [`userland/capsule_settings/README.md:5-6`](../../userland/capsule_settings/README.md#L5-L6 "capsule_settings").
   - The `settings applied` notice: `notify_applied` in [`userland/capsule_settings/src/settings/ipc/notify_shell.rs:30-33`](../../userland/capsule_settings/src/settings/ipc/notify_shell.rs#L30-L33 "notify_applied").
-  - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:67-69`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L67-L69 "message").
+  - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:70-73`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L70-L73 "message").
   - The build checks rows against the list of fields: `all_placed` in [`userland/capsule_settings/src/settings/schema/coverage.rs:50-61`](../../userland/capsule_settings/src/settings/schema/coverage.rs#L50-L61 "all_placed"), and `all_listed` in [`userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`](../../userland/capsule_settings/src/settings/schema/coverage_listed.rs#L38-L60 "all_listed").
 - Moving around
-  - The keys: `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:30`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L30 "on_event_browsing").
+  - The keys: `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:32`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L32 "on_event_browsing").
 - The ten panels
   - Sidebar order: `SECTIONS` in [`userland/capsule_settings/src/settings/section.rs:32`](../../userland/capsule_settings/src/settings/section.rs#L32 "SECTIONS").
   - The rows of each panel are in `userland/capsule_settings/src/settings/schema/blocks/`, and the labels come from `label_of` in [`userland/policy_proto/src/field_label.rs:19`](../../userland/policy_proto/src/field_label.rs#L19 "label_of").

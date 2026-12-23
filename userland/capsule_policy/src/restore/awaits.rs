@@ -29,7 +29,8 @@ use nonos_policy_proto::settings_record::KEPT;
 use nonos_policy_proto::Field;
 
 /// True when a read of `field` must wait: the restore has not `settled`,
-/// and the field is one it puts back (`Persistent` and the kept fields).
+/// and the field is one it puts back (`Persistent` and the kept fields),
+/// or says how it went.
 pub fn awaits(field: Field, settled: bool) -> bool {
-    !settled && (field == Field::Persistent || KEPT.contains(&field))
+    !settled && (matches!(field, Field::Persistent | Field::KeptRefused) || KEPT.contains(&field))
 }

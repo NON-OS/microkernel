@@ -84,6 +84,8 @@ pub const fn keep_of(field: Field) -> Keep {
         // It decides whether anything is kept. The done marker of setup turns
         // it on, never the record it is there to allow.
         Field::Persistent
+        // What this boot found of the record, asked by Settings alone.
+        | Field::KeptRefused
         // The panel has its own level, moved by the brightness keys; no
         // program reads or sets the number held here.
         | Field::Brightness

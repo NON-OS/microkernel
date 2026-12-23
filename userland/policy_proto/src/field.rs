@@ -75,6 +75,9 @@ pub enum Field {
     /// An idle inhibit (a video, a call) holds back auto-lock as well as
     /// the screen blank.
     LockInhibitHolds = 0x0131,
+    /// Read only: the record of what Settings changed could not be read at
+    /// this start, and nothing was changed since.
+    KeptRefused = 0x0132,
     KernelAslr = 0x0201,
     KernelStackGuard = 0x0202,
     KernelNxBit = 0x0203,

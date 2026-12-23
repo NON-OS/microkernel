@@ -27,11 +27,12 @@ use super::bytes::as_str;
 use super::metrics::metrics;
 
 const BAR_H: u32 = 34;
+const KEPT_REFUSED: &str = "The saved settings could not be read - the defaults are in use";
 
 /// The strip only exists when it has something to report, so a healthy panel
 /// looks like the design and a failing one still says why.
 pub fn status_h(state: &State) -> u32 {
-    if state.policy_ready && state.status.kind == StatusKind::Idle {
+    if state.policy_ready && state.status.kind == StatusKind::Idle && !state.kept_refused {
         0
     } else {
         scale().px(BAR_H)
@@ -64,9 +65,14 @@ pub fn fitted(msg: &str, room: u32, px: f32) -> String {
     text::truncate(head, room, px)
 }
 
-fn message(state: &State, r: Roles) -> (Opaque, &str) {
+/// What the strip says and in which colour: the latest answer to the person
+/// first, and with none of those, that the saved settings were not read.
+pub fn message(state: &State, r: Roles) -> (Opaque, &str) {
     if !state.policy_ready {
         return (r.warn, "Policy service unavailable - values shown are not stored");
+    }
+    if state.kept_refused && state.status.kind == StatusKind::Idle {
+        return (r.warn, KEPT_REFUSED);
     }
     let fg = match state.status.kind {
         StatusKind::Error => r.warn,

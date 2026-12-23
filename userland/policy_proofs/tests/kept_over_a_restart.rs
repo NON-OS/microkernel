@@ -45,11 +45,12 @@ fn restart() {
     let _ = take_said();
 }
 
-/// Every value of the store, by field id.
+/// Every value of the store, by field id, but for what it says of the record.
 fn all() -> Vec<(u32, String)> {
     let mut text = [0u8; STRING_CAP];
     (0..=0xFFFF)
         .filter_map(decode_field)
+        .filter(|&f| f != Field::KeptRefused)
         .map(|f| {
             let v = match kind_of(f) {
                 KIND_BOOL => format!("{:?}", get_bool::get(f)),
@@ -160,12 +161,35 @@ fn a_record_that_cannot_be_read_gives_the_defaults_and_says_why() {
     ] {
         put_back(raw);
         assert_eq!(all(), defaults, "{why}");
+        assert_eq!(get_bool::get(Field::KeptRefused), Some(true), "{why}");
         let said = String::from_utf8(take_said().concat()).expect("words");
         assert_eq!(
             said,
             format!("[POLICY] kept settings refused: {why}; the answers of setup and the defaults stand\n")
         );
     }
+}
+
+/// Settings says it until something is changed, which is when a new record
+/// takes the place of the one refused. No program can say it, or take it back.
+#[test]
+fn a_refused_record_is_said_until_the_first_change() {
+    let _boot = boot();
+    assert!(set_bool::set(Field::Persistent, true));
+    put_back(&encode([(Field::Volume, Value::U8(9))]));
+    assert_eq!(get_bool::get(Field::KeptRefused), Some(false), "a record that was read");
+    put_back(b"NSV2 of a later version");
+    for v in [false, true] {
+        assert!(!set_bool::set(Field::KeptRefused, v));
+        assert!(!set_u8::set(Field::Volume, 101), "a value refused is no change");
+        assert_eq!(get_bool::get(Field::KeptRefused), Some(true));
+    }
+    assert!(set_u8::set(Field::Volume, 12));
+    assert_eq!(get_bool::get(Field::KeptRefused), Some(false));
+    keeper_runs();
+    put_back(&on_disk().expect("a new record"));
+    assert_eq!(get_u8::get(Field::Volume), Some(12));
+    assert_eq!(get_bool::get(Field::KeptRefused), Some(false));
 }
 
 #[test]
