@@ -39,7 +39,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::Mcfg]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 22:0-25:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 25:0-28:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.mcfg_types.Mcfg where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -60,7 +60,7 @@ def arch.x86_64.acpi.tables.sdt.entry_count.sdt_entry_count
     i / entry_size
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::McfgEntry]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 42:0-48:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 45:0-51:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.mcfg_types.McfgEntry where
   base_address : Std.U64
@@ -70,7 +70,7 @@ structure arch.x86_64.acpi.tables.mcfg_types.McfgEntry where
   reserved : Std.U32
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::{nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::Mcfg}::entry_count]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 28:4-34:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 31:4-37:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.mcfg_types.Mcfg.entry_count
   (self : arch.x86_64.acpi.tables.mcfg_types.Mcfg) : Result Std.Usize := do
@@ -80,14 +80,14 @@ def arch.x86_64.acpi.tables.mcfg_types.Mcfg.entry_count
   arch.x86_64.acpi.tables.sdt.entry_count.sdt_entry_count i i1 i2
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::{nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::Mcfg}::entries_offset]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 35:4-37:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 38:4-40:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.mcfg_types.Mcfg.entries_offset
   (self : arch.x86_64.acpi.tables.mcfg_types.Mcfg) : Result Std.Usize := do
   core.mem.size_of arch.x86_64.acpi.tables.mcfg_types.Mcfg
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::{nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::McfgEntry}::bus_count]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 72:4-74:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 75:4-77:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.mcfg_types.McfgEntry.bus_count
   (self : arch.x86_64.acpi.tables.mcfg_types.McfgEntry) : Result Std.U16 := do
@@ -97,7 +97,7 @@ def arch.x86_64.acpi.tables.mcfg_types.McfgEntry.bus_count
   ok (core.num.U16.saturating_sub i1 i2)
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::{nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::McfgEntry}::contains_bus]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 75:4-77:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 78:4-80:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.mcfg_types.McfgEntry.contains_bus
   (self : arch.x86_64.acpi.tables.mcfg_types.McfgEntry) (bus : Std.U8) :
@@ -108,7 +108,7 @@ def arch.x86_64.acpi.tables.mcfg_types.McfgEntry.contains_bus
   else ok false
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::{nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::mcfg_types::McfgEntry}::memory_size]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 78:4-80:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/mcfg_types.rs', lines 81:4-83:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.mcfg_types.McfgEntry.memory_size
   (self : arch.x86_64.acpi.tables.mcfg_types.McfgEntry) : Result Std.U64 := do
