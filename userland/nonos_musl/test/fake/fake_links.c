@@ -31,6 +31,8 @@ void fake_link_of(const char *path, const char *target, uint32_t owner)
 	links[nlinks++].owner = owner;
 }
 
+const char *fake_link_nth(int i, int *mine) { return i < nlinks ? *mine = links[i].owner == __nonos_pid, links[i].path : 0; }
+
 static struct link *link_at(const char *path)
 {
 	for (int i = 0; i < nlinks; i++) if (!strcmp(links[i].path, path)) return &links[i];
@@ -69,9 +71,8 @@ static int32_t make(fake_vfs_fn *vfs, uint32_t pid, const char *path, const unsi
 	int32_t st = look(vfs, pid, parent, &dir);
 	if (st) return st;
 	if (!dir) return -ENOTDIR;
-	fake_link_of(path, "", __nonos_pid);
-	memcpy(links[nlinks - 1].target, t + 1, t[0]);
-	links[nlinks - 1].target[t[0]] = 0;
+	snprintf(parent, sizeof parent, "%.*s", t[0], (const char *)t + 1);
+	fake_link_of(path, parent, __nonos_pid);
 	return 0;
 }
 
@@ -86,6 +87,7 @@ int32_t fake_links_call(const unsigned char *tx, size_t tx_len, unsigned char *b
 	memcpy(&flags, tx + 8, 2);
 	memcpy(&pid, tx + 20, 4);
 	const unsigned char *a = tx + 24;
+	if (op == 6) return fake_list_marks(tx, tx_len, body, blen, vfs);   /* fake_list_marks.c */
 	if (op != 5 && op != 31 && op != 32) return vfs(op, tx + 20, tx_len - 20, body, blen);
 	*blen = 0;
 	if (pid != (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return -EACCES;
@@ -107,8 +109,7 @@ int32_t fake_links_call(const unsigned char *tx, size_t tx_len, unsigned char *b
 		memcpy(body, &size, 8);
 		memcpy(body + 8, &bits, 4);
 		for (int i = 0; i < 3; i++) memcpy(body + 12 + 8 * i, &born, 8);
-		memcpy(body + 36, &ino, 8);
-		memcpy(body + 44, &mode, 4);
+		memcpy(body + 36, &ino, 8), memcpy(body + 44, &mode, 4);
 		*blen = 48;
 		return 0;
 	}

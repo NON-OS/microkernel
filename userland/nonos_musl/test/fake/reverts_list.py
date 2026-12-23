@@ -71,16 +71,16 @@ static long list_dir(const char *dir, struct listing *k)
 	long n, rc = 0;
 	do {
 		size_t bl = put_path(body, prefix), al = strlen(after), had = k->len, m, el;
-		body[bl++] = LIST_CHILDREN;
+		body[bl++] = LIST_CHILDREN | LIST_LINKS;
 		if (al) { body[bl++] = al; memcpy(body + bl, after, al); bl += al; }
 		if ((n = vfs_call(current_pid(), OP_LIST, body, bl, scratch, VFS_MAX_DATA)) < 0) { rc = n; break; }
 		m = children(dir, scratch, n);
 		for (size_t at = 0; at < m && !rc; at += 1 + el) {
 			el = scratch[at];
-			int d = el && scratch[at + el] == '/';
-			rc = listing_add(k, scratch + at + 1, el - d, d);
-			memcpy(after, scratch + at + 1, el - d);
-			after[el - d] = 0;
+			int d = kid_kind(scratch + at), nl = el - (d != KID_FILE);
+			rc = listing_add(k, scratch + at + 1, nl, d);
+			memcpy(after, scratch + at + 1, nl);
+			after[nl] = 0;
 		}
 		if (k->len == had) { rc = n > LIST_FULL ? -EIO : 0; break; }
 	} while (!rc && n > LIST_FULL);

@@ -11,11 +11,13 @@
  * directory, in the order stored, leaving out what does not fit
  * (store/fdtable/query.rs). With it, the children alone, in name order,
  * after the name sent, up to the first that does not fit (children.rs).
+ * With LINKS, a link of the caller ends in a NUL (fake_list_marks.c).
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "fake.h"
+#include "fake_links.h"
 
 #define LIST_MAX 65536
 int fake_list_no_pages, fake_list_stuck;
@@ -58,7 +60,7 @@ long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, s
 	char path[256], dir[256], after[256] = "";
 	const unsigned char *t = a + 1 + a[0];
 	size_t tl = alen - 1 - a[0], at = 0, nk = 0;
-	int pages = tl && t[0] == 1 && !fake_list_no_pages;
+	int pages = tl && (t[0] & 1) && !fake_list_no_pages, marks = tl && (t[0] & 2);
 	memcpy(path, a + 1, a[0]);
 	path[a[0]] = 0;
 	if (pages && tl > 1 && !fake_list_stuck) memcpy(after, t + 2, t[1]), after[t[1]] = 0;
@@ -70,7 +72,7 @@ long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, s
 	for (size_t i = 0; i < fake_nnames; i++) {
 		const char *n = fake_names[i], *c = n + dl + 1, *e;
 		if (strncmp(n, dir, dl) || n[dl] != '/' || !*c) continue;
-		if (!pages) { size_t w = put(body, at, n, strlen(n), "", 0); at += w; continue; }
+		if (!pages) { size_t w = put(body, at, n, strlen(n), "", marks && fake_list_mine(n, strlen(n))); at += w; continue; }
 		for (e = c; *e && *e != '/'; e++);
 		size_t k = 0;
 		while (k < nk && (kids[k].len != (size_t)(e - c) || memcmp(kids[k].name, c, e - c))) k++;
@@ -83,7 +85,7 @@ long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, s
 		if (by_name(&kids[k], &key) <= 0) continue;
 		char entry[512];
 		size_t el = (size_t)snprintf(entry, sizeof entry, "%s/%.*s%s", dir, (int)kids[k].len, kids[k].name, kids[k].dir ? "/" : "");
-		size_t w = put(body, at, entry, el, "", 0);
+		size_t w = put(body, at, entry, el, "", marks && !kids[k].dir && fake_list_mine(entry, el));
 		if (!w) break;
 		at += w;
 	}
