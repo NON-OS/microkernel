@@ -40,7 +40,7 @@ boot-full:
 # (tools/nonos_test_image). It is written where make full writes, and the
 # rows run only on the image the stamp names.
 ROWS_OUT ?= target/rows
-ROWS ?= python3 tools/nonos-drive-rows
+ROWS ?= $(NIX) develop --command python3 tools/nonos-drive-rows
 ## Build: the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive
 test-image:
 	@$(NEED) test-image && $(NIX) develop --command python3 tools/nonos-test-image

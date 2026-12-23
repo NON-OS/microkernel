@@ -22,3 +22,7 @@ endif
 $(error NONOS does not build on $(HOST). It builds on Linux (x86_64, aarch64), macOS on Apple silicon, and Windows with WSL2)
 endif
 endif
+
+# The Python that runs a tool of the tree before any flake shell is entered:
+# the python3 of the machine, or that of the flake when it is missing or old.
+HOST_PY = NIX='$(NIX)' sh tools/nonos-python

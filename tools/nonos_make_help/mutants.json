@@ -7,9 +7,9 @@
  },
  {
   "name": "need-without-nix",
-  "file": "mk/top/config.mk",
-  "old": "NIX='$(NIX)' python3 tools/nonos-need",
-  "new": "python3 tools/nonos-need"
+  "file": "mk/top/host.mk",
+  "old": "NIX='$(NIX)' sh tools/nonos-python",
+  "new": "sh tools/nonos-python"
  },
  {
   "name": "image-asks-nothing",
@@ -184,5 +184,23 @@
   "file": "mk/top/host.mk",
   "old": "ifeq ($(HOST),Darwin-x86_64)",
   "new": "ifeq (0,1)"
+ },
+ {
+  "name": "python-any-version",
+  "file": "tools/nonos-python",
+  "old": "sys.exit(sys.version_info < (3, 9))",
+  "new": "pass' || python3 -c '"
+ },
+ {
+  "name": "python-never-the-flake",
+  "file": "tools/nonos-python",
+  "old": "exec $nix develop",
+  "new": "exec false develop"
+ },
+ {
+  "name": "python-without-either-is-silent",
+  "file": "tools/nonos-python",
+  "old": "missing nix, and",
+  "new": "note:"
  }
 ]
