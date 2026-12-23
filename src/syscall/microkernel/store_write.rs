@@ -22,6 +22,7 @@
 //! where kernel setup says to keep nothing (`zerostate::keep`).
 
 use super::errnos::{ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use crate::hardware::block_device::BlockDeviceError;
 
 const STORE_BASE_LBA: u64 = 256;
 const SECTOR: usize = 512;
@@ -58,9 +59,18 @@ pub fn sys_store_write(lba: u64, user_ptr: u64, len: u64) -> i64 {
     if !crate::security::zerostate::store_write_allowed(lba, &buf[..len]) {
         return ERRNO_ACCES;
     }
+    let table = super::store_order::in_table(lba, (len / SECTOR) as u64);
+    if let Err(e) = ordered(table) {
+        crate::sys::serial::print(b"[STORE-WR] err: flush\n");
+        return super::store_errno::store_errno(e);
+    }
     match crate::hardware::block_device::write_store(lba, &buf[..len]) {
         Ok(()) => {
             crate::hardware::block_device::store_copy::wrote(lba, &buf[..len]);
+            if let Err(e) = ordered(table) {
+                crate::sys::serial::print(b"[STORE-WR] err: flush\n");
+                return super::store_errno::store_errno(e);
+            }
             crate::sys::serial::print(b"[STORE-WR] ok\n");
             len as i64
         }
@@ -69,4 +79,15 @@ pub fn sys_store_write(lba: u64, user_ptr: u64, len: u64) -> i64 {
             super::store_errno::store_errno(e)
         }
     }
+}
+
+/// A flush of the disk when `table` (store_order.rs). Every driver answers
+/// a flush done when its disk has no write cache to empty (virtio-blk without
+/// VIRTIO_BLK_F_FLUSH, a USB disk that refuses SYNCHRONIZE CACHE), so a flush
+/// that fails is a disk that may not have the table down, and the write fails.
+fn ordered(table: bool) -> Result<(), BlockDeviceError> {
+    if !table {
+        return Ok(());
+    }
+    crate::hardware::block_device::flush()
 }
