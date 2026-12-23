@@ -20,11 +20,13 @@
 
 /// What the order drives; `terminate` is the kernel's.
 pub(crate) trait Machine {
+    type Way;
     type Wiped;
     /// Never made: the hand-off does not come back.
     type Gone;
 
     fn leave(&mut self);
+    fn read_way(&mut self) -> Self::Way;
     fn mask_interrupts(&mut self);
     fn stop_begins(&mut self);
     fn stop_others(&mut self);
@@ -32,7 +34,7 @@ pub(crate) trait Machine {
     fn halt_by_nmi(&mut self);
     fn all_halted(&mut self);
     fn wipe(&mut self, halted: bool) -> Self::Wiped;
-    fn enter(&mut self, wiped: Self::Wiped) -> Self::Gone;
+    fn enter(&mut self, way: Self::Way, wiped: Self::Wiped) -> Self::Gone;
     fn say(&mut self, line: &'static [u8]);
 }
 
@@ -46,6 +48,9 @@ pub(crate) const HANDING_OVER: &[u8] = b"[ZS] handing the machine to the firmwar
 
 pub(crate) fn end<M: Machine>(m: &mut M) -> M::Gone {
     m.leave();
+    // The way off is read now, as the other CPUs still run, so nothing past
+    // the stop takes the ACPI tables' lock (arch::power::prepared).
+    let way = m.read_way();
     // A tick or a device interrupt in the wipe would take locks and touch
     // memory the wipe has gone past, or switch to another process for good.
     m.mask_interrupts();
@@ -67,5 +72,5 @@ pub(crate) fn end<M: Machine>(m: &mut M) -> M::Gone {
     let wiped = m.wipe(halted);
     m.say(WIPED);
     m.say(HANDING_OVER);
-    m.enter(wiped)
+    m.enter(way, wiped)
 }

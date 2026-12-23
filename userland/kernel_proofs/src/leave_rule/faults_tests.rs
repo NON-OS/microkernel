@@ -17,13 +17,16 @@
 //! A driver that answers -19 (ENODEV), one that never answers and one that
 //! dies mid-way, together: each ends inside its own budget. What it answers
 //! reaches nothing: the way out's order has no input from it (power_end).
-//! Suspend, switched off, has no way down to wait on.
+//! Suspend, switched off, has no way down to wait on. The hand-off reads the
+//! ACPI tables through no lock.
 
 use std::cell::Cell;
 
 use super::rule::{run, Ended, Poll, CRITICAL_TOTAL_MS, TOTAL_MS};
 use super::test_clock::clock;
 
+const ENTER: &str = include_str!("../../../../src/arch/power/enter.rs");
+const PREPARED: &str = include_str!("../../../../src/arch/power/prepared.rs");
 
 /// usb_msc answers -19 at 40 ms; a stuck one never answers; one is
 /// asked, then dies at 300 ms.
@@ -53,4 +56,18 @@ fn suspend_has_no_way_down_that_could_wait_on_a_driver() {
     let accepts = include_str!("../../../../src/hardware/broker/acpi/sleep_request.rs");
     assert!(switch.contains("pub const SUSPEND: bool = false;"));
     assert!(accepts.contains("state == SOFT_OFF &&"), "the kernel takes another sleep state");
+}
+
+#[test]
+fn the_way_off_is_read_ahead_and_the_hand_off_takes_no_table_lock() {
+    assert!(!ENTER.contains("with_data") && !ENTER.contains("parser::"), "enter takes the lock");
+    let waiting =
+        &PREPARED[PREPARED.find("fn prepare_waiting(").expect("prepare_waiting is gone")..];
+    assert!(
+        waiting.contains("prepare_shutdown(with_data)")
+            && waiting.contains("with_data(|d| d.fadt)")
+    );
+    let trying = &PREPARED[PREPARED.find("fn prepare(").expect("prepare is gone")..];
+    let trying = &trying[..trying.find("fn prepare_waiting(").unwrap_or(trying.len())];
+    assert!(trying.contains("try_with_data(|d| d.fadt)"), "the panic path must never wait");
 }

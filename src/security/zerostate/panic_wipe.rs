@@ -28,7 +28,7 @@
 //! 3. Wipe: the kernel heap, by the extent the allocator keeps in two
 //!    atomics, minus the stack of the panic path and the kernel image
 //!    (`panic_plan`). No lock, no allocation and no log from here on.
-//! 4. Soft-off from what step 2 read (`arch::power::enter_prepared`).
+//! 4. Soft-off from what step 2 read (`arch::power::enter`).
 //!
 //! The heap is where the map of the key vault, IPC payloads and the file caches
 //! live, so they go with it. Process memory is not
@@ -39,7 +39,7 @@
 
 use super::panic_plan::{plan, Span, MAX_SPANS};
 use super::panic_stack::stack_keep;
-use crate::arch::power::{enter_prepared, prepare};
+use crate::arch::power::{enter, PowerOff};
 use crate::memory::layout::KSTACK_SIZE;
 use crate::security::hardening::memory_sanitization::zero::secure_zero;
 use crate::sys::serial::println;
@@ -49,7 +49,7 @@ use crate::sys::serial::println;
 /// (`smp::others_halted` says whether they confirmed it).
 pub(crate) fn panic_wipe_and_off() -> ! {
     crate::smp::stop_begins();
-    let off = prepare();
+    let off = crate::arch::power::prepare();
     // The log ring and the serial tail are statics the heap span below
     // misses. The lines of a panic are already printed; a held lock leaves that
     // buffer as it is (NKA-2026-044).
@@ -81,5 +81,5 @@ pub(crate) fn panic_wipe_and_off() -> ! {
         }
     }
     println(b"[ZEROSTATE] panic: the wipe has finished; handing over to the firmware");
-    enter_prepared(off)
+    enter(PowerOff::Shutdown, off)
 }

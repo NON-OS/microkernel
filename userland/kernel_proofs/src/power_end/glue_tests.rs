@@ -53,6 +53,7 @@ fn each_part_of_the_wipe_answers_whether_it_was_wiped() {
 fn each_step_of_the_way_out_is_its_own_call() {
     for (step, call) in [
         ("leave", "super::leave::run(self.off,self.leave_ms);"),
+        ("read_way", "prepare_waiting()"),
         ("mask_interrupts", "crate::arch::cpu::disable_interrupts();"),
         ("stop_begins", "crate::smp::stop_begins();"),
         ("stop_others", "let_=broadcast_ipi(Ipi::Stop);"),
@@ -60,7 +61,7 @@ fn each_step_of_the_way_out_is_its_own_call() {
         ("halt_by_nmi", "crate::smp::send_panic_ipi();"),
         ("all_halted", "unsafe{crate::smp::stop_done()};"),
         ("wipe", "zerostate_shutdown_wipe(halted)"),
-        ("enter", "enter(self.off)"),
+        ("enter", "enter(self.off,way)"),
         ("say", "crate::sys::serial::println(line);"),
     ] {
         assert_eq!(body(RUNNING, step), call, "{step}");

@@ -25,7 +25,7 @@ const NOT_HALTED: &str = "[ZS] a cpu did not halt: wiping what this one can";
 const WIPED: &str = "[ZS] the wipe has finished";
 const HANDING_OVER: &str = "[ZS] handing the machine to the firmware";
 
-const BEFORE: [&str; 5] = ["flush", "mask", "stop begins", "stop", "halted?"];
+const BEFORE: [&str; 6] = ["flush", "read way", "mask", "stop begins", "stop", "halted?"];
 const PARTS: [&str; 10] = [
     "devices",
     "key vault",

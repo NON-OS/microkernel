@@ -60,11 +60,16 @@ pub fn run(rig: Rig) -> Run {
 }
 
 impl Machine for Host {
+    type Way = &'static str;
     type Wiped = bool;
     type Gone = bool;
 
     fn leave(&mut self) {
         self.did("flush");
+    }
+    fn read_way(&mut self) -> &'static str {
+        self.did("read way");
+        "the way read"
     }
     fn mask_interrupts(&mut self) {
         self.did("mask");
@@ -89,7 +94,8 @@ impl Machine for Host {
     fn wipe(&mut self, halted: bool) -> bool {
         wipe(self, halted)
     }
-    fn enter(&mut self, whole: bool) -> bool {
+    fn enter(&mut self, way: &'static str, whole: bool) -> bool {
+        assert_eq!(way, "the way read");
         self.did("S5");
         whole
     }

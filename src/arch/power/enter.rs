@@ -18,6 +18,7 @@
 //! returns (ACPI, PSCI or the Apple watchdog), parking the CPU on failure.
 
 use super::kind::PowerOff;
+use super::prepared::Prepared;
 
 /// Hand the machine to the firmware and never come back.
 ///
@@ -26,21 +27,23 @@ use super::kind::PowerOff;
 /// point of routing every exit through one place is that no such path exists.
 /// Where the firmware call can fail, the fallback is to park the CPU rather
 /// than to unwind.
-pub(crate) fn enter(off: PowerOff) -> ! {
+pub(crate) fn enter(off: PowerOff, way: Prepared) -> ! {
     #[cfg(target_arch = "x86_64")]
     {
+        use crate::arch::x86_64::acpi::power::{reboot_from, shutdown_prepared};
         match off {
             PowerOff::Shutdown => {
-                let _ = crate::arch::x86_64::acpi::power::shutdown();
+                if let Some(off) = way.off {
+                    let _ = shutdown_prepared(&off);
+                }
+                crate::arch::halt_loop()
             }
-            PowerOff::Reboot => {
-                let _ = crate::arch::x86_64::acpi::power_reboot::reboot();
-            }
+            PowerOff::Reboot => reboot_from(way.fadt),
         }
-        crate::arch::halt_loop()
     }
     #[cfg(target_arch = "aarch64")]
     {
+        let _ = way;
         match off {
             PowerOff::Shutdown => crate::arch::aarch64::psci::system_off(),
             PowerOff::Reboot => {
@@ -53,7 +56,7 @@ pub(crate) fn enter(off: PowerOff) -> ! {
     }
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
     {
-        let _ = off;
+        let _ = (off, way);
         crate::arch::halt_loop()
     }
 }
