@@ -22,11 +22,15 @@
 //! whose fingers share one range no finger lies outside it; a screen posts
 //! presses and moves inside the router's absolute range, a press only with
 //! nothing held, a move or release only while held; and the first finger is
-//! down exactly when one is, with no more contacts than the frame holds.
+//! down exactly when one is, with no more contacts than the frame holds. A
+//! pad's frames then drive the gesture engine as the driver feeds it: no
+//! report moves the cursor past the motion cap, and every press it posts is
+//! released once, with no click of one finger or two inside it.
 
 #![no_main]
 
-use i2c_hid_proofs::hid::{primary, Multitouch, ScreenEvent, Surface};
+use i2c_hid_proofs::hid::{primary, Multitouch, ScreenEvent, Surface, TouchSample};
+use i2c_hid_proofs::input::TouchGesture;
 use libfuzzer_sys::fuzz_target;
 
 /// The router's absolute range a screen is scaled to (ABS_MAX in screen.rs).
@@ -65,6 +69,7 @@ fuzz_target!(|data: &[u8]| {
     let max = mt.max();
     let (mx, my) = (max.0 as u32, max.1 as u32);
     let mut held = false;
+    let (mut gesture, mut pressed) = (TouchGesture::default(), false);
     while let Some((&len, tail)) = rest.split_first() {
         let (report, tail) = tail.split_at(usize::from(len).min(tail.len()));
         rest = tail;
@@ -80,6 +85,9 @@ fuzz_target!(|data: &[u8]| {
         let s = primary(&f, max);
         assert_eq!(s.tip, fingers.iter().any(|t| t.tip));
         assert!(s.contacts as usize <= f.n);
+        if mt.surface == Surface::Pad {
+            pressed = pad(&mut gesture, &s, pressed);
+        }
         if mt.surface == Surface::Screen {
             for e in mt.screen.step(&f, max).into_iter().flatten() {
                 held = match (held, e) {
@@ -94,3 +102,17 @@ fuzz_target!(|data: &[u8]| {
         }
     }
 });
+
+/// One sample through the gesture engine; whether a press is held after it.
+fn pad(g: &mut TouchGesture, s: &TouchSample, held: bool) -> bool {
+    let a = g.on_touch(s);
+    if let Some((dx, dy)) = a.motion {
+        assert!(dx.abs() <= 36 && dy.abs() <= 36, "a jump of {dx},{dy}");
+    }
+    let pressing = held || a.button_down || a.button_up;
+    assert!(!(a.secondary && pressing), "a secondary click under a press");
+    let (down, up) = (a.button_down, a.button_up);
+    assert!(!(down && held), "a press or a click inside a press");
+    assert!(!(up && !down && !held), "a release with nothing pressed");
+    (held || down) && !up
+}
