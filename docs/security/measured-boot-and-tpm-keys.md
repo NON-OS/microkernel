@@ -62,9 +62,9 @@ The kernel extends PCR 14 once for each distinct capsule the spawn gate admits i
 
 ## What the loader hands the kernel
 
-### The proofs panel (`nonos-bootloader/src/entry/proofs.rs`)
+### The proofs in the boot log (`nonos-bootloader/src/entry/proofs.rs`)
 
-The boot screen proofs panel is fed from what this boot verified and the evidence it gathered for the kernel.
+The proofs in the boot log, and the verdict on the screen, come from what this boot verified and the evidence it gathered for the kernel.
 
 ### The kernel approval (`nonos-bootloader/src/entry/approval.rs`)
 

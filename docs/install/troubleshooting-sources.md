@@ -8,16 +8,16 @@ section by section.
 
 - Collect what NONOS says
   - 30 seconds or a key: `HOLD_S` in [`nonos-bootloader/src/display/boot/refusal/hold.rs:31-45`](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31-L45 "HOLD_S").
-  - The title of the refusal and its three parts: `draw_card` in [`nonos-bootloader/src/display/boot/refusal/draw.rs:29-48`](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L29-L48 "draw_card").
+  - The title of the refusal and its parts: `Refusal` in [`nonos-bootloader/src/display/tui/model.rs:174`](../../nonos-bootloader/src/display/tui/model.rs#L174 "Refusal"), drawn by `refused` in [`nonos-bootloader/src/display/tui/screen/load.rs:213`](../../nonos-bootloader/src/display/tui/screen/load.rs#L213 "refused").
   - `log`, its words and `>`: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30-44`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L44 "NEWEST"), and its two refusals in `run` at [`userland/capsule_terminal/src/command/builtin/log.rs:30-47`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L47 "NEWEST").
   - The first and the last 64 KiB: `HEAD` and `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY"), kept with `nonos-log-tail` or capsule serial output by `keep` in [`src/sys/serial/tail.rs:51-52`](../../src/sys/serial/tail.rs#L51-L52 "keep"); `hardened` and `airgapped` drop both, `standard` only the second: `tailFeatures` and each profile `drop` in [`tools/nix/config.nix:96-133`](../../tools/nix/config.nix#L96-L133 "tailFeatures").
   - The serial log of a headless boot: `serial` in [`tools/nonos_qemu/machine.py:76-77`](../../tools/nonos_qemu/machine.py#L76-L77 "serial").
 - The firmware does not start the stick
   - The menu needs a graphics display: `run` in [`nonos-bootloader/src/bootmenu/run.rs:43-46`](../../nonos-bootloader/src/bootmenu/run.rs#L43-L46 "run").
-  - So does a refusal screen: `show_error_screen` in [`nonos-bootloader/src/display/boot/error.rs:22-25`](../../nonos-bootloader/src/display/boot/error.rs#L22-L25 "show_error_screen").
+  - So does a refusal screen: `show_error_screen` in [`nonos-bootloader/src/display/boot/error.rs:30-33`](../../nonos-bootloader/src/display/boot/error.rs#L30-L33 "show_error_screen").
   - The loader signed with the db key alone: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot").
-- The boot menu says REFUSED HERE
-  - The names under each entry: `missing` in [`nonos-bootloader/src/bootmenu/ready.rs:55-70`](../../nonos-bootloader/src/bootmenu/ready.rs#L55-L70 "missing").
+- The boot menu says Refused here
+  - The names under each entry: `missing` in [`nonos-bootloader/src/display/tui/model.rs:89-104`](../../nonos-bootloader/src/display/tui/model.rs#L89-L104 "missing").
 - The loader stops
   - The title from the start of the reason, or `Boot stopped`: `advice` in [`nonos-bootloader/src/display/boot/refusal/advice.rs:29-42`](../../nonos-bootloader/src/display/boot/refusal/advice.rs#L29-L42 "advice").
   - The kernel titles: `KERNEL` in [`nonos-bootloader/src/display/boot/refusal/kernel.rs:22-49`](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L22-L49 "KERNEL").

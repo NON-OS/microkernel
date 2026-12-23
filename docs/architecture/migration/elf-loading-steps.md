@@ -21,7 +21,7 @@ Each step ships and is tested on its own; each preserves the invariant named wit
 7. **Move mapping to userland.** When the object model address-space, MemoryObject and verdict calls exist ([13-migration-plan.md](../13-migration-plan.md), phase 3), init and the installer load through the `nonos_load` library; the kernel refuses a start whose `D_load` differs from those of the verdict. `src/elf` is deleted.
    *Invariant*: the set of images that run, and the measurement recorded for each, are the same as after step 5. *Test*: boot every profile; compare the attestation registry before and after.
 8. **Replace the embeds with the boot package.** One section of the kernel image holds the four artefacts of every boot capsule and the spawn plan of init; the 147 `include_bytes!` and 422 `baked_trust!` sites and the per-capsule `embed.rs` files are deleted.
-   *Invariant*: the kernel image signed bytes still cover every boot capsule. *Test*: the bootloader signature check ([`nonos-bootloader/src/kernel_verify/verify.rs:32`](../../../nonos-bootloader/src/kernel_verify/verify.rs#L32 "verify_kernel_crypto")) over the new image; the boot set spawns.
+   *Invariant*: the kernel image signed bytes still cover every boot capsule. *Test*: the bootloader signature check ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")) over the new image; the boot set spawns.
 
 ## Do the in-place fixes stay necessary?
 

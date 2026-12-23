@@ -5,7 +5,7 @@ The code behind [First boot](first-boot.md), section by section.
 ## The sources
 
 - What starts before setup
-  - The proofs panel before the handoff: `show_proofs`, [`nonos-bootloader/src/display/boot/proofs/show.rs:38-52`](../../nonos-bootloader/src/display/boot/proofs/show.rs#L38-L52 "show_proofs").
+  - The verdict on the screen before the handoff: `show_proofs`, [`nonos-bootloader/src/display/boot/proofs/show.rs:27-33`](../../nonos-bootloader/src/display/boot/proofs/show.rs#L27-L33 "show_proofs").
   - Setup before any desktop app, and none on Recovery: `spawn_desktop` and `skips_setup`, [`src/userspace/init/spawn_plan/wizard_plan.rs:30-41`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L41 "skips_setup").
   - Kept answers skip setup: `already_done` and `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-53`](../../userland/capsule_setup_wizard/src/main.rs#L40-L53 "install_boot").
   - No setup with `install = false`: `installFeatures`, [`tools/nix/config.nix:46`](../../tools/nix/config.nix#L46 "installFeatures").

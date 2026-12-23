@@ -50,7 +50,7 @@ The boot menu does not offer it.
 ## 2.3 Attestation
 
 `attest_kernel` resets the machine in every mode, Development included, when
-the kernel measurement is not enrolled under the boot root ([`kernel_gate.rs:62`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset")).
+the kernel measurement is not enrolled under the boot root ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:57`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L57 "fatal_reset")).
 An image without a production footer carries no trailer, so it never boots.
 A release loader checks the Merkle path and the STARK proof of a v4
 trailer. A loader built with `dev-attest`, which every `dev-mode` loader is,
@@ -61,7 +61,7 @@ The proof system is [STARK attestation](security/stark-attestation.md).
 ## 2.4 Measured boot
 
 When measured boot is active, the admitted kernel is measured into PCR 9 ([`pcr.rs:18`](../nonos-bootloader/src/security/tpm_types/pcr.rs#L18 "PCR_KERNEL")):
-SHA-256 of the 32-byte kernel hash followed by the 32-byte kernel root ([`kernel_gate.rs:79`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L79 "measure_admitted_kernel")).
+SHA-256 of the 32-byte kernel hash followed by the 32-byte kernel root ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:74`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L74 "measure_admitted_kernel")).
 A late menu choice that changes the mode runs the checks again and extends
 PCR 9 a second time. A failed or skipped extend is not fatal; a key sealed
 to the release value of PCR 9 then does not unseal.
@@ -76,9 +76,9 @@ A loader built without that key reads no TPM floor.
 
 | Case | Result |
 |---|---|
-| index below the floor | reset, except in Development, which boots ([`floor.rs:115`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L115 "rollback index below the floor")) |
-| TPM floor base deleted, its counter left | reset, except in Development ([`floor.rs:100`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L100 "rollback floor base deleted")) |
-| Hardened or NetworkIsolated, no TPM floor readable | reset ([`floor.rs:64`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L64 "profile requires a TPM rollback floor"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
+| index below the floor | reset, except in Development, which boots ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:109`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L109 "rollback index below the floor")) |
+| TPM floor base deleted, its counter left | reset, except in Development ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:96`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L96 "rollback floor base deleted")) |
+| Hardened or NetworkIsolated, no TPM floor readable | reset ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:62`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L62 "profile requires a TPM rollback floor"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
 | no TPM floor, a shadow on the data volume | held to the shadow |
 | no TPM floor, no shadow, another mode | boots; an older signed kernel would boot too |
 
