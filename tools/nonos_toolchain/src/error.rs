@@ -36,6 +36,9 @@ pub enum PackError {
     /// A stick image whose partition table cannot take the region: the
     /// rule it breaks and the value.
     Table(&'static str, u64),
+    /// A bundle of an image the kernel or vfs would not serve: its name,
+    /// the step that refuses it and where.
+    Unserved { name: String, step: &'static str, at: u64 },
 }
 
 impl PackError {
@@ -85,6 +88,7 @@ impl fmt::Display for PackError {
             PackError::NoBudget(name) => write!(f, "pack: {name}: no budget"),
             PackError::Records(what) => write!(f, "pack: records differ from the kernel: {what}"),
             PackError::Table(rule, value) => write!(f, "pack: stick table: {rule} {value}"),
+            PackError::Unserved { name, step, at } => write!(f, "check: {name}: {step} {at}"),
         }
     }
 }

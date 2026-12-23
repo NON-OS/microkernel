@@ -6,6 +6,7 @@
 //! packed into one `nonos-tc/1` bundle, held to its budget.
 
 mod budget;
+mod check;
 mod crc32;
 mod error;
 mod gpt;
@@ -17,6 +18,7 @@ mod stick;
 mod tree;
 
 pub use budget::{budget, BUDGETS, CEILING};
+pub use check::{check, check_line, Served};
 pub use error::PackError;
 pub use pack::{hex, pack, Packed, Part};
 pub use region::{records, region, region_under};
