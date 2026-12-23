@@ -16,7 +16,7 @@
 
 //! Setup writes the name of the system as the logo has it, NØNOS. The logger
 //! and code names keep the ASCII one; a literal with a newline is a log line,
-//! which `literals` leaves out.
+//! which `literals` leaves out. The other windows that are clean say it the same.
 
 use crate::literals::literals;
 
@@ -34,4 +34,21 @@ fn no_text_of_setup_writes_the_name_without_its_stroke() {
         }
     }
     assert!(written >= 14, "the scan found the name: {written}");
+}
+
+/// Sources whose every line is drawn, beside names a program reads: a build
+/// variable, or a tag that goes on the wire.
+const SAID: [&str; 1] = ["../capsule_terminal/src"];
+
+#[test]
+fn no_text_of_a_window_writes_the_name_without_its_stroke() {
+    for dir in SAID {
+        let mut written = 0;
+        for l in [true, false].into_iter().flat_map(|bytes| literals(dir, bytes)) {
+            let said = l.text.replace("NONOS_", "").replace("NONOS-ping", "");
+            assert!(!said.contains("NONOS"), "{dir}/{}: {}", l.file, l.text);
+            written += l.text.matches("N\u{D8}NOS").count();
+        }
+        assert!(written > 0, "{dir}: the scan found the name");
+    }
 }

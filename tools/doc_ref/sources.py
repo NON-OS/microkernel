@@ -17,7 +17,9 @@ import re
 import tomllib
 
 ENTRY = re.compile(r'\b[er]\(b"([A-Z0-9]{4})",\s*SyscallNumber::\w+,\s*"(\w+)"\)')
-ROW = re.compile(r'\(\s*b"((?:[^"\\]|\\.)*)",\s*b"((?:[^"\\]|\\.)*)",\s*b"((?:[^"\\]|\\.)*)",?\s*\)', re.S)
+# The help text is a byte string, or a str turned to bytes where it holds a Ø.
+ROW = re.compile(r'\(\s*b"((?:[^"\\]|\\.)*)",\s*b"((?:[^"\\]|\\.)*)",\s*b?"((?:[^"\\]|\\.)*)"'
+                 r'(?:\.as_bytes\(\))?,?\s*\)', re.S)
 GROUP = re.compile(r"pub\(crate\) const (\w+): &\[")
 USAGE = re.compile(r"USAGE: &\[Group\] = &\[([^\]]*)\]")
 HELP = "userland/capsule_terminal/src/command/builtin/help_usage"

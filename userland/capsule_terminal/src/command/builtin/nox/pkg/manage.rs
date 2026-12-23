@@ -36,7 +36,8 @@ pub(super) fn status(state: &mut State) -> bool {
             true
         }
         Ok(code) if !store_was_read(code) => {
-            state.scrollback.push_error(b"no NONOS disk on this boot: packages are not kept");
+            let line = "no NØNOS disk on this boot: packages are not kept";
+            state.scrollback.push_error(line.as_bytes());
             false
         }
         Ok(code) => {

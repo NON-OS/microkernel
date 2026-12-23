@@ -37,7 +37,7 @@ pub(super) fn run(out: &mut Output<'_>, id: &[u8]) {
     let name = String::from_utf8_lossy(id).into_owned();
     if !id.starts_with(b"linux.") {
         out.writeln(
-            format!("market: {name} is not a Linux package; NONOS capsules come with the image")
+            format!("market: {name} is not a Linux package; NØNOS capsules come with the image")
                 .as_bytes(),
         );
         return;

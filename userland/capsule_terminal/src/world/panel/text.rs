@@ -26,7 +26,7 @@ pub fn lines(now: &Reading, then: Option<(&Reading, u64)>) -> Vec<String> {
     let s = now.totals.at_ms / 1000;
     let (total, free) = now.mem_kb;
     let mut out = Vec::new();
-    out.push(String::from("\u{00D8} NONOS  the machine"));
+    out.push(String::from("NØNOS  the machine"));
     out.push(String::new());
     out.push(format!("uptime    {}h {:02}m {:02}s", s / 3600, s / 60 % 60, s % 60));
     out.push(format!(
