@@ -49,9 +49,18 @@ pub fn key_of(pcb: &ProcessControlBlock) -> usize {
 /// Open `pid` table for the process `key` under the class mask
 /// `classes`, the capability word of the process: the 44-bit catalogue is the
 /// the class mask of target model.
+/// Without the room for it (core::room) the table stays closed, so every
+/// object call of the process is refused (ESRCH), and serial says why.
 pub fn open_process(pid: Pid, key: usize, classes: u64) {
     let mut g = HELD.lock();
     let held = g.get_or_insert_with(|| Held::new(0, 0));
+    if !super::core::room::room_open(held, pid, OPEN_SLOTS) {
+        drop(g);
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[CAP] no memory for the capability table of pid ").dec(pid as u64);
+        l.str(b": its object calls are refused").end();
+        return;
+    }
     open(held, pid, key, classes, OPEN_SLOTS);
 }
 
@@ -63,16 +72,27 @@ pub fn open_process(pid: Pid, key: usize, classes: u64) {
 pub fn set_class_mask(group: Pid, key: usize, classes: u64) {
     let woken = with(|h| {
         let gone = super::core::mask::set_mask(h, group, key, classes);
-        if gone > 0 { stir(h) } else { Vec::new() }
+        if gone > 0 {
+            stir(h)
+        } else {
+            Vec::new()
+        }
     });
     wake(woken.unwrap_or_default());
 }
 
 /// Thread `tid` joins its process `key`, whose table is at `group`.
 pub fn join_thread(group: Pid, key: usize, tid: Pid) {
-    if let Some(held) = HELD.lock().as_mut() {
-        join(held, group, key, tid);
+    let mut g = HELD.lock();
+    let Some(held) = g.as_mut() else { return };
+    if !super::core::room::room_join(held, group, tid) {
+        drop(g);
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[CAP] no memory for thread ").dec(tid as u64);
+        l.str(b" in the capability table: its object calls are refused").end();
+        return;
     }
+    join(held, group, key, tid);
 }
 
 /// `pid`, of the process `key` whose table is at `group`, ends. The table

@@ -19,7 +19,9 @@
 pub(super) use super::errno_of::make;
 use super::errno_of::refused;
 use crate::capabilities::calls::Fail;
-use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_PIPE, ERRNO_SRCH, ERRNO_TIMEDOUT};
+use crate::syscall::microkernel::errnos::{
+    ERRNO_AGAIN, ERRNO_NOMEM, ERRNO_PIPE, ERRNO_SRCH, ERRNO_TIMEDOUT,
+};
 
 /// Cancelled: no delivery will come (EPIPE). A wait with no time to wait
 /// that found nothing is EAGAIN, one whose time ran out ETIMEDOUT.
@@ -30,5 +32,6 @@ pub(super) fn fail(e: Fail, polled: bool) -> i64 {
         Fail::TimedOut if polled => ERRNO_AGAIN,
         Fail::TimedOut => ERRNO_TIMEDOUT,
         Fail::Ended => ERRNO_SRCH,
+        Fail::NoMemory => ERRNO_NOMEM,
     }
 }

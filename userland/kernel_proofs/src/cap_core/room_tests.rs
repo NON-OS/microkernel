@@ -18,11 +18,15 @@
 //! nothing, so no allocation it makes can fail. Each table a new object
 //! reaches keeps the capacity room gave it, whether the make takes a fresh
 //! index, reuses a swept one, is refused for its quota, or runs the pool
-//! out; and room asks for no more than one index more each time.
+//! out; and room asks for no more than one index more each time. Opening
+//! a table, a thread joining one and a thread listed on a notification
+//! grow nothing after their room is taken either.
 
 use super::core_rule::life::{close, open, Held};
 use super::core_rule::make::{make, CLASS_IPC};
-use super::core_rule::room::room;
+use super::core_rule::member::join;
+use super::core_rule::notice::wait;
+use super::core_rule::room::{room, room_join, room_open, room_wait};
 use super::core_rule::KIND_NOTIFICATION;
 
 const IPC: u64 = 1 << CLASS_IPC;
@@ -82,4 +86,62 @@ fn room_asks_for_one_index_more_at_most() {
         "room made a table far larger than one more: {:?}",
         capacities(&h)
     );
+}
+
+/// The capacity of every table kept by pid, then of each member and waiter
+/// list there is.
+fn per_pid(h: &Held) -> Vec<usize> {
+    let mut c = vec![
+        h.tables.capacity(),
+        h.owners.capacity(),
+        h.members.capacity(),
+        h.ipc.th.capacity(),
+        h.ipc.space.capacity(),
+        h.ipc.next.capacity(),
+        h.ipc.inbox.capacity(),
+        h.ipc.reply_to.capacity(),
+        h.waits.actor.capacity(),
+        h.waits.taken.capacity(),
+        h.waits.landed.capacity(),
+        h.waits.via.capacity(),
+        h.quota.count.capacity(),
+        h.waits.note.capacity(),
+    ];
+    c.extend(h.members.iter().map(Vec::capacity));
+    c.extend(h.waits.note.iter().map(Vec::capacity));
+    c
+}
+
+/// The tables kept by pid kept their capacity from `before` to `after`. The
+/// new table and its member list are allocated by open itself, after room
+/// has allocated and freed the same sizes.
+fn grew_nothing(before: &[usize], after: &[usize]) -> bool {
+    before[..14] == after[..14]
+}
+
+#[test]
+fn opening_joining_and_listing_after_room_grow_nothing() {
+    let mut h = Held::new(0, 0);
+    for p in [1u32, 2, 9, 40, 41] {
+        assert!(room_open(&mut h, p, 8));
+        let before = per_pid(&h);
+        open(&mut h, p, KEY + p as usize, IPC, 8);
+        assert!(
+            grew_nothing(&before, &per_pid(&h)),
+            "opening pid {p} grew a table room had not made room in"
+        );
+    }
+    make(&mut h, 1, KEY + 1, KIND_NOTIFICATION, 1).unwrap();
+    for tid in [100u32, 101, 300] {
+        assert!(room_join(&mut h, 1, tid));
+        let before = per_pid(&h);
+        join(&mut h, 1, KEY + 1, tid);
+        assert_eq!(per_pid(&h), before, "thread {tid} joining grew a table");
+        assert!(room_wait(&mut h, 1, tid, 1));
+        let before = per_pid(&h);
+        assert_eq!(wait(&mut h, 1, KEY + 1, tid, 1, true), Ok(0));
+        assert_eq!(per_pid(&h), before, "listing thread {tid} grew a table");
+    }
+    let bad = super::invariants::broken(&h);
+    assert!(bad.is_empty(), "{bad:?}");
 }

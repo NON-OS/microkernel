@@ -44,6 +44,8 @@ pub enum Fail {
     TimedOut,
     /// The calling thread is ending.
     Ended,
+    /// No room to list the thread as waiting (core::room).
+    NoMemory,
 }
 
 /// Who is calling: the process table pid, its key, and the thread.
@@ -133,9 +135,13 @@ pub fn signal(c: Caller, n: Handle, bits: u64) -> Result<(), Fail> {
 pub fn wait(c: Caller, n: Handle, deadline: Option<u64>) -> Result<u64, Fail> {
     loop {
         let (got, token) = with(|h| {
-            (notice::wait(h, c.group, c.key, c.tid, n, true), crate::sched::wake_token(c.tid))
+            if !super::core::room::room_wait(h, c.group, c.tid, n) {
+                return None;
+            }
+            Some((notice::wait(h, c.group, c.key, c.tid, n, true), crate::sched::wake_token(c.tid)))
         })
-        .ok_or_else(no_table)?;
+        .ok_or_else(no_table)?
+        .ok_or(Fail::NoMemory)?;
         // Refused (its capability went): no listing is left for a signal.
         if got.is_err() {
             with(|h| h.waits.unlist(c.tid));
