@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What scanning, pairing and forgetting keys ask, and that nothing is
-//! asked of a service that is not there.
+//! asked of a service that is not there, nor a look of a machine with no
+//! controller.
 
 use super::fixture::{answered, two_bonds, KB, MOUSE};
+use crate::bluetooth::panel::act::{no_controller, NO_CONTROLLER_FOUND};
 use crate::bluetooth::panel::key::BtKey;
 use crate::bluetooth::panel::{act, Panel, Request, Step};
-use nonos_bt_proto::ops::{IDLE, OP_FORGET, OP_PAIR, OP_SCAN, SCANNING};
-use nonos_bt_proto::{forget_body, Link};
+use nonos_bt_proto::ops::{IDLE, NO_CONTROLLER, OP_FORGET, OP_PAIR, OP_SCAN, SCANNING};
+use nonos_bt_proto::{forget_body, Health, Link, VERSION};
 
 fn asks(p: &mut Panel, key: BtKey) -> Request {
     match act(p, key) {
@@ -62,4 +64,37 @@ fn the_arrows_stay_inside_the_list() {
         act(&mut p, BtKey::Up);
     }
     assert_eq!(p.cursor, 0);
+}
+
+#[test]
+fn with_no_controller_scan_and_pair_ask_nothing_and_say_why() {
+    let mut p = answered(IDLE, 0);
+    assert!(p.took_health(&Health { version: VERSION, controller: false }.write()));
+    assert!(no_controller(&p));
+    for key in [BtKey::Scan, BtKey::Pair] {
+        p.notice = None;
+        assert_eq!(act(&mut p, key), Step::Shown, "{key:?}");
+        assert_eq!(p.notice, Some(NO_CONTROLLER_FOUND));
+    }
+    assert_eq!(NO_CONTROLLER_FOUND, "No Bluetooth controller found");
+}
+
+#[test]
+fn a_link_with_no_controller_is_none_and_unknown_is_not_none() {
+    let mut p = answered(NO_CONTROLLER, 0);
+    assert!(no_controller(&p));
+    assert_eq!(act(&mut p, BtKey::Scan), Step::Shown);
+    let mut unknown = answered(IDLE, 0);
+    assert!(!no_controller(&unknown), "no HEALTH yet");
+    assert_eq!(asks(&mut unknown, BtKey::Scan), Request::new(OP_SCAN, &[1]));
+    assert!(unknown.took_health(&Health { version: VERSION, controller: true }.write()));
+    assert!(!no_controller(&unknown));
+    assert_eq!(asks(&mut unknown, BtKey::Pair), Request::new(OP_PAIR, &[]));
+}
+
+#[test]
+fn with_no_controller_a_stored_device_may_still_be_forgotten() {
+    let mut p = answered(NO_CONTROLLER, 0);
+    two_bonds(&mut p);
+    assert_eq!(asks(&mut p, BtKey::Forget), Request::new(OP_FORGET, &forget_body(1, &KB)));
 }

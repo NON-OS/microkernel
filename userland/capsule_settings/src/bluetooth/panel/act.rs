@@ -17,8 +17,10 @@
 //! What a key asks of the service, decided without asking it, so the
 //! proofs drive every key. A key asks only what fits what the service last
 //! said: Y answers only a number to confirm, Enter only six digits typed.
+//! With no controller, scanning and pairing ask nothing: the service would
+//! say yes, and the page would then tell of a look that cannot happen.
 
-use nonos_bt_proto::ops::{OP_FORGET, OP_PAIR, OP_SCAN};
+use nonos_bt_proto::ops::{NO_CONTROLLER, OP_FORGET, OP_PAIR, OP_SCAN};
 use nonos_bt_proto::{forget_body, scan_body, Link};
 
 use super::answer::answer;
@@ -37,6 +39,7 @@ pub fn act(p: &mut Panel, key: BtKey) -> Step {
         BtKey::Down if p.cursor + 1 < p.bond_count => p.cursor += 1,
         BtKey::Down => {}
         _ if p.reach != Reach::Answered => p.notice = Some(unreached(p.reach)),
+        BtKey::Scan | BtKey::Pair if no_controller(p) => p.notice = Some(NO_CONTROLLER_FOUND),
         BtKey::Scan => return ask(OP_SCAN, &scan_body(!p.has(Link::SCANNING))),
         BtKey::Pair => return ask(OP_PAIR, &[]),
         BtKey::Forget if p.cursor < p.bond_count => {
@@ -47,6 +50,16 @@ pub fn act(p: &mut Panel, key: BtKey) -> Step {
         key => return answer(p, key),
     }
     Step::Shown
+}
+
+/// Said when there is nothing to scan or pair with.
+pub const NO_CONTROLLER_FOUND: &str = "No Bluetooth controller found";
+
+/// The service said there is no controller: HEALTH without one, or the
+/// link in NO_CONTROLLER. Unknown is not none: before either answer comes,
+/// the key asks as before.
+pub fn no_controller(p: &Panel) -> bool {
+    p.health.is_some_and(|h| !h.controller) || p.link.is_some_and(|l| l.state == NO_CONTROLLER)
 }
 
 pub(super) fn ask(op: u16, body: &[u8]) -> Step {
