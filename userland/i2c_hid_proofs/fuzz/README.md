@@ -1,8 +1,8 @@
 # i2c_hid_proofs fuzz
 
 cargo-fuzz targets for the frames in the inbox of the i2c-HID driver and for the report descriptor
-walks and the report decoders of the i2c-HID and SPI-HID drivers, mounted by
-[i2c_hid_proofs](../README.md) ([`Cargo.toml:18`](Cargo.toml#L18 "HID report descriptor"),
+walks, report decoders, multitouch path and gesture engine of the i2c-HID and SPI-HID drivers,
+mounted by [i2c_hid_proofs](../README.md) ([`Cargo.toml:18`](Cargo.toml#L18 "HID report descriptor"),
 [`lib.rs:40`](../src/lib.rs#L40 "hid"), [`lib.rs:48`](../src/lib.rs#L48 "protocol")).
 
 ## Targets
@@ -11,6 +11,7 @@ walks and the report decoders of the i2c-HID and SPI-HID drivers, mounted by
 |---|---|---|
 | [`i2c_hid_wire`](fuzz_targets/i2c_hid_wire.rs#L49 "assert") | Any bytes as a frame in the inbox: a frame is taken only with the magic and version of the wire and a payload length that fits in the bytes after the header, its body exactly that many bytes; a frame refused is answered under the op and request id it names, or zeros when it is too short to name them; what any receive count leaves is never past the buffer, and none when it is negative. | nightly ([list](../../../fuzz/targets.json)) |
 | [`touch_gesture`](fuzz_targets/touch_gesture.rs#L67 "assert") | Any bytes as a stream of touch frames through the gesture engine both touchpad drivers compile, any coordinates, pad size, contacts, tips, presses and confidence: no frame panics it; none moves the cursor past the motion cap or scrolls more notches than the pad is tall in notches; every press is released once, so the clicks it posts stay paired; no two-finger tap clicks while the clickpad button is held or changes. | nightly ([list](../../../fuzz/targets.json)) |
+| [`multitouch_frames`](fuzz_targets/multitouch_frames.rs#L73 "assert_eq") | Any bytes as a multitouch device, a built digitizer of one to ten fingers or any descriptor, and the reports it sends, through the layout, frame assembler and first-finger pick: a frame naming its Contact Count holds exactly that many fingers up to the ten slots; on a digitizer whose fingers share one range none lies outside it; a screen presses and moves inside the absolute range, a press only with nothing held, a move or release only while held; the first finger is down exactly when one is. | nightly ([list](../../../fuzz/targets.json)) |
 | [`hid_report_desc`](fuzz_targets/hid_report_desc.rs#L51 "assert") | Any bytes as a descriptor, then a report: neither walk panics; every field a layout places is at most 32 bits and ends inside the 16 KiB report limit; a decoded touch stays inside its logical range; the mouse decoder takes any report. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -25,6 +26,7 @@ python3 seed.py --out corpus/hid_report_desc
 cargo +nightly-2026-01-16 fuzz run hid_report_desc corpus/hid_report_desc
 cargo +nightly-2026-01-16 fuzz run i2c_hid_wire
 cargo +nightly-2026-01-16 fuzz run touch_gesture
+cargo +nightly-2026-01-16 fuzz run multitouch_frames
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/i2c_hid_proofs`;
@@ -52,5 +54,6 @@ same pad after a padding field that puts X and Y at the report limit
 - `touch_gesture` run for 300 s on 2026-12-23, about 11.7 million inputs, no failure. With a posted
   press no longer ending a tap as a planted fault, it failed within 2 s; with it no longer ending
   a two-finger tap, within 3 s.
-- The multitouch frame assembler is not fuzzed here; the seeded hostile tests of the proof crate
-  cover it.
+- `multitouch_frames` run for 300 s on 2026-12-23, about 8.9 million inputs, no failure. Two
+  planted faults, a frame stopping one finger short of the slots and the first-finger pick
+  counting a contact too many, each failed within 3 s.

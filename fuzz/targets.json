@@ -656,6 +656,10 @@
       "target": "touch_gesture"
     },
     {
+      "crate": "userland/i2c_hid_proofs",
+      "target": "multitouch_frames"
+    },
+    {
       "crate": "userland/fido_proofs",
       "target": "ctaphid_stream"
     },
