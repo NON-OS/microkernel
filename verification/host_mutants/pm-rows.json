@@ -1,0 +1,38 @@
+[
+ {
+  "name": "pm-rows-kept-by-count-alone",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "if count != self.rows.len() || !self.rows.iter().all(|r| listed(r.pid)) {",
+  "new": "if count != self.rows.len() {",
+  "crate": "userland/processes_screen_proofs",
+  "test": "swap",
+  "args": [
+   "--test",
+   "rows"
+  ]
+ },
+ {
+  "name": "pm-rows-never-rebuilt",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "            self.refresh();\n        }\n    }\n}",
+  "new": "        }\n    }\n}",
+  "crate": "userland/processes_screen_proofs",
+  "test": "the_rows",
+  "args": [
+   "--test",
+   "rows"
+  ]
+ },
+ {
+  "name": "pm-rows-kept-when-refused",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "            if !self.rows.is_empty() {\n                self.refresh();\n            }",
+  "new": "",
+  "crate": "userland/processes_screen_proofs",
+  "test": "will_not_give",
+  "args": [
+   "--test",
+   "rows"
+  ]
+ }
+]
