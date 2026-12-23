@@ -59,3 +59,12 @@ fn a_tag_divides_one_callers_streams_and_never_joins_two_callers() {
     let bare = crate::crypto::sha256_software(b"x");
     assert_ne!(&key(9, b"x").tag[..], &bare[..16]);
 }
+
+#[test]
+fn a_circuit_of_one_tag_refuses_the_same_callers_other_tag() {
+    let (site, other) = (key(9, b"site.example"), key(9, b"other.example"));
+    assert!(!may_ride(Some(site), other), "one caller, two sites, two circuits");
+    let mut bound = Some(site);
+    assert!(!bind(&mut bound, other));
+    assert_eq!(bound, Some(site));
+}
