@@ -1,0 +1,17 @@
+[
+ {"name": "verdict-prefix-only", "file": "grade.py", "old": "bare (passes|fails)$\")", "new": "bare (passes|fails)\")"},
+ {"name": "bare-verdict-decides", "file": "grade.py", "old": "m[2] == \"passes\"", "new": "m[3] == \"passes\""},
+ {"name": "typo-shrinks-run", "file": "grade.py", "old": "    if unknown:\n", "new": "    if False:\n"},
+ {"name": "tier-ignored", "file": "grade.py", "old": "    if tier:\n", "new": "    if False:\n"},
+ {"name": "empty-run-allowed", "file": "grade.py", "old": "    if not chosen:\n", "new": "    if False:\n"},
+ {"name": "missing-verdict-passes", "file": "grade.py", "old": "passed.get(p, False)", "new": "passed.get(p, True)"},
+ {"name": "low-median", "file": "grade.py", "old": "s[len(s) // 2]", "new": "s[(len(s) - 1) // 2]"},
+ {"name": "unsorted-seconds", "file": "grade.py", "old": "sorted(seconds.values())", "new": "list(seconds.values())"},
+ {"name": "no-all-row", "file": "grade.py", "old": "    if of:\n", "new": "    if False:\n"},
+ {"name": "save-drops-passed", "file": "grade.py", "old": "\"passed\": passed,", "new": "\"passed\": {},"},
+ {"name": "settings-not-compared", "file": "merge.py", "old": "        if differ:\n", "new": "        if False:\n"},
+ {"name": "overlap-allowed", "file": "merge.py", "old": "        if twice:\n", "new": "        if False:\n"},
+ {"name": "threads-not-compared", "file": "merge.py", "old": ", \"context\", \"threads\")", "new": ", \"context\")"},
+ {"name": "first-run-passes-only", "file": "merge.py", "old": "passed.update(r[\"passed\"])", "new": "passed.update(runs[0][\"passed\"])"},
+ {"name": "seconds-dropped", "file": "merge.py", "old": "        seconds.update(r[\"seconds\"])\n", "new": ""}
+]

@@ -64,8 +64,12 @@ project took
 
 ## Check it yourself
 
+Each rule of the grading and the merge (`mutants.json`) is broken in turn
+in a copy of the directory, and the tests must fail every time;
+`test_mutants.py` runs them.
+
 ```sh
-python3 -m unittest benchmarks/agent-stacks/test_agents.py benchmarks/agent-stacks/test_merge.py
+python3 -m unittest discover -s benchmarks/agent-stacks -p 'test_*.py'
 bash benchmarks/agent-stacks/fetch_pins.sh <pins>
 python3 benchmarks/agent-stacks/run.py --pins <pins>
 cat target/agent-stacks/summary.md
