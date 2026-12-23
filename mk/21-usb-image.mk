@@ -12,9 +12,9 @@
 USB_ESP_MIB := 128
 USB_IMAGE_CLOCK := TZ=UTC SOURCE_DATE_EPOCH=1767225600
 nonos-mk-usb-img: nonos-mk-esp
-	@echo "Building GPT/FAT32 USB image $(USB_IMG) ($(USB_IMG_MB) MiB)..."
-	@dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$(USB_IMG_MB) status=none 2>/dev/null \
-		|| dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$(USB_IMG_MB) 2>/dev/null
+	@mb=$$(cd tools && $(NONOS_PYTHON) -m nonos_seal.usb_size $(abspath $(ESP_DIR)) $(USB_IMG_MB)) && \
+		echo "Building GPT/FAT32 USB image $(USB_IMG) ($$mb MiB)..." && \
+		dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$$mb 2>/dev/null
 	@sgdisk -Z $(USB_IMG) >/dev/null 2>&1 || true
 	@# The GUIDs follow the ESP contents. The FAT serial and dates are fixed.
 	@sgdisk $$(cd tools && $(NONOS_PYTHON) -m nonos_seal.gpt_ids $(abspath $(ESP_DIR)) $$(($(USB_ESP_MIB) * 2048)) NONOS-ESP) \
