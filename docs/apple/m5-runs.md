@@ -121,5 +121,5 @@ IDENTICAL`, `neon IDENTICAL` and `scalar IDENTICAL`; a `machine:` line
 naming Darwin arm64; six lines `transfer, N threads, simd L: median ... s`;
 two lines `device, N threads: [DEVICE-PROOF] prove ... ms, verify ... ms`;
 then `capsules: proofs: 170 total ... 170 proved` and `capsules: root
-verifies` ([`__main__.py:54`](../../tools/nonos_proving_bench/__main__.py#L54 "machine"), [`capsules.py:64`](../../tools/nonos_proving_bench/capsules.py#L64 "capsules")). File: every output. The 4-core x86_64 figures they are read
+verifies` ([`tools/nonos_proving_bench/__main__.py:59`](../../tools/nonos_proving_bench/__main__.py#L59 "machine"), [`capsules.py:64`](../../tools/nonos_proving_bench/capsules.py#L64 "capsules")). File: every output. The 4-core x86_64 figures they are read
 against are in [aarch64: measured](../architectures/aarch64-measured.md).
