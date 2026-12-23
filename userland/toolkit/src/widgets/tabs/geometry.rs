@@ -22,6 +22,7 @@ use super::Tabs;
 use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::design::size::{CONTROL_RADIUS, SPACE, TABS_H};
+use crate::font::ttf::line_height;
 use crate::widgets::text;
 
 /// One placed tab: its rounded body, any lead's square and the box its
@@ -48,7 +49,9 @@ impl Tabs<'_> {
     pub(super) fn parts(&self, at: Rect) -> Parts {
         let s = scale();
         let (pad, gap, px) = (s.px(u32::from(SPACE.md)), s.px(u32::from(SPACE.xs)), Self::px());
-        let h = s.px(TABS_H).min(at.h);
+        // At least the label's line and a small margin, which the text size grows.
+        let line = (line_height(px).max(0) as u32).saturating_add(gap.saturating_mul(2));
+        let h = s.px(TABS_H).max(line).min(at.h);
         let y = at.y.saturating_add((at.h - h) / 2);
         let widths = self.widths();
         let n = u32::try_from(widths.len().max(1)).unwrap_or(u32::MAX);

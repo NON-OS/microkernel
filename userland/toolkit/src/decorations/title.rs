@@ -23,6 +23,7 @@ use super::frame_rect::{frame_rect_at, titlebar_h_at};
 use super::metrics::{ACCESSORY_INSET, TITLE_INSET, TITLE_PX};
 use super::palette::title_ink;
 use super::scale::{at, px_at};
+use crate::font::ttf::line_height;
 use crate::paint::{measure_ttf, PaintBuffer};
 use crate::text::fit_end;
 
@@ -47,6 +48,8 @@ pub(super) fn draw_title(
     };
     let room = end.saturating_sub(at(ACCESSORY_INSET, q)).saturating_sub(x);
     let shown = fit_end(text, room, |s| measure_ttf(s, px).max(0) as u32);
-    let y = f.y + (titlebar_h_at(q) / 2).saturating_sub(px as u32 / 2);
+    // Centred by the line the text is drawn on, which the text size grows.
+    let line = line_height(px).max(0) as u32;
+    let y = f.y + titlebar_h_at(q).saturating_sub(line) / 2;
     fb.text_ttf(x as i32, y as i32, &shown, title_ink(focused), px);
 }
