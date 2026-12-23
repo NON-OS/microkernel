@@ -36,7 +36,7 @@ pub(super) fn endpoint(d: &PciDevice) -> Endpoint {
     Endpoint {
         segment: a.segment,
         bus: a.bus,
-        devfn: (a.device << 3) | (a.function & 7),
+        devfn: super::hw_rule::key(a.segment, a.bus, a.device, a.function).2,
         class: d.class_code.class,
         subclass: d.class_code.subclass,
         header: kind | if d.multifunction { 0x80 } else { 0 },

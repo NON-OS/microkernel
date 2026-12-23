@@ -31,6 +31,8 @@ pub mod memory {
 
 #[path = "../../../../src/hardware/broker/claim/boot_blocked_rule.rs"]
 pub mod boot_blocked_rule;
+#[path = "../../../../src/arch/x86_64/dma_pass/hw_rule.rs"]
+pub mod hw_rule;
 #[path = "../../../../src/arch/x86_64/dma_pass/kept.rs"]
 pub mod kept;
 #[path = "../../../../src/arch/x86_64/dma_pass/memory_rule.rs"]
@@ -48,6 +50,8 @@ mod claim_glue_tests;
 mod claim_rule_tests;
 #[cfg(test)]
 mod glue_tests;
+#[cfg(test)]
+mod hw_rule_tests;
 #[cfg(test)]
 mod kept_tests;
 #[cfg(test)]

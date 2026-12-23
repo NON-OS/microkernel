@@ -64,6 +64,7 @@ fn the_display_found_is_left_and_a_scanout_entry_must_name_one() {
     assert_eq!(m.stopped(), vec![(0, 3, 0)], "a NIC listed SCANOUT");
     assert_eq!(p.scanout_mismatch, 1);
     assert_eq!(m.owner, Some((0, 1, 0)), "an owner with no RMRR is still recorded");
+    assert!(!p.scanout_elsewhere, "no scanout range, so none placed elsewhere");
 }
 
 #[test]

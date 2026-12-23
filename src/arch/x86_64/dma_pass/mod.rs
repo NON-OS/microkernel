@@ -25,6 +25,7 @@ use crate::boot::handoff::types::dma_plan::same_device;
 use crate::boot::handoff::types::memory;
 
 mod hw;
+pub mod hw_rule;
 pub mod kept;
 pub mod memory_rule;
 mod pass;
