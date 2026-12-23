@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The status of the last admin command that failed, read from the slot its
+//! completion left.
+
 use core::ptr::read_volatile;
 
 use super::types::AdminQueue;

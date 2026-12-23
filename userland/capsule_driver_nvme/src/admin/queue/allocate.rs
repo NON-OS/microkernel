@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The admin submission and completion queues allocated for the device.
+
 use super::constants::{ADMIN_ENTRIES, CQ_BYTES, IDENTIFY_BYTES, SQ_BYTES};
 use super::types::AdminQueue;
 use crate::admin::CqCursor;

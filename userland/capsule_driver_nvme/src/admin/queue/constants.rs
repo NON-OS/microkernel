@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The size and queue id of the admin queues.
+
 pub(super) const ADMIN_ENTRIES: u16 = 64;
 pub(super) const ADMIN_SQ_ID: u16 = 0;
 pub(super) const SQ_BYTES: u64 = 4096;

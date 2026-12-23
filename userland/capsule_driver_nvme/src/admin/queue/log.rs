@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMART / health log page read through the admin queue.
+
 use super::AdminQueue;
 use crate::admin::Submission;
 use crate::error::NvmeResult;

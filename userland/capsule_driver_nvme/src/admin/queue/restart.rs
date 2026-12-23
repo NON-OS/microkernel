@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The admin queue started over in its own memory once the controller is
+//! disabled.
+
 use super::constants::{ADMIN_ENTRIES, CQ_BYTES};
 use super::types::AdminQueue;
 use crate::admin::CqCursor;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wait for one admin command within a budget of milliseconds.
+
 use super::constants::{ADMIN_ENTRIES, ADMIN_SQ_ID, CQ_BYTES};
 use super::cq0_head::cq0_head;
 use super::types::AdminQueue;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The doorbell of the admin submission queue tail.
+
 use crate::constants::REG_DOORBELL_BASE;
 
 pub(in crate::admin) const fn sq0_tail(stride: u8) -> u32 {

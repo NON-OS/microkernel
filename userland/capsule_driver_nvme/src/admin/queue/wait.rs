@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wait for one admin command, named on the console when it fails.
+
 use super::constants::COMPLETION_TIMEOUT_MS;
 use super::types::AdminQueue;
 use crate::error::NvmeResult;
