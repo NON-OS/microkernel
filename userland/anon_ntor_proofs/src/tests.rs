@@ -63,6 +63,7 @@ mod onion_layer_tests;
 mod onion_ntor_tests;
 mod onion_pow_tests;
 mod onion_ring_tests;
+mod path_eligible_tests;
 mod path_family_ids_tests;
 mod path_family_last_tests;
 mod path_family_more_tests;
