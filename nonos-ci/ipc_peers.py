@@ -21,10 +21,14 @@ its Capsule.mk, signed as ipc_peers; INT-2026-001), and the kernel refuses a
 send outside it. The list is derived from the code: every registered service
 name (src/services/registry/system_names.txt) that appears as a string
 literal in the capsule crate or a crate it reaches by path dependency, and
-the platform layer of the names nonos-std uses for a capsule built with std. A
-root with more than WILD_AT names, or any root once a list would pass
-MAX_PEERS, is written as `root.*` (which the kernel matches as the root and
-every name below it), except the network services and the drivers
+the platform layer of the names nonos-std uses for a capsule built with std, and
+the service of every port its code fixes as a constant named `*PORT*`, for a
+capsule that calls a service by port rather than by name (power calls acpi on
+4530 before every soft-off; left off its list, the call is refused, power goes
+on without its answer, and the values a \\_PTS or \\_S5 method would give the
+soft-off are lost). A root with more than WILD_AT names, or any root once a
+list would pass MAX_PEERS, is written as `root.*` (which the kernel matches as
+the root and every name below it), except the network services and the drivers
 (NAMED_ROOTS), which are always named one by one.
 
     python3 nonos-ci/ipc_peers.py --check   every Capsule.mk list covers its code
@@ -47,6 +51,10 @@ CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
 MAX_PEERS = 64
 WILD_AT = 2
+# Sends by port that are meant to be refused, never listed: the attack capsule
+# proves the peer list refuses a service its capabilities would admit.
+OFF_LIST = {"capsule_attack": {"wm"}}
+PORT_CONST = re.compile(rb'const\s+\w*PORT\w*\s*:\s*u\d+\s*=\s*(\d[\d_]*)\s*;')
 # Never written as root.*: each network service and driver a capsule may reach is named.
 NAMED_ROOTS = {"net", "driver"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
@@ -95,6 +103,31 @@ def file_literals(path, seen):
     return out
 
 
+def ports(catalogue):
+    """Each service port the catalogue fixes, and the name served on it."""
+    out = {}
+    for e in catalogue:
+        for ep in [e["service_endpoint"]] + e["instance_endpoints"].split():
+            if ep.startswith("service:"):
+                _, port, name = ep.split(":", 2)
+                out[int(port)] = name
+    return out
+
+
+def ported(root, by_port):
+    """The services `root` reaches by a `*PORT*` constant, tests left out."""
+    out = set()
+    for d, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".rs") and "test" not in f:
+                with open(os.path.join(d, f), "rb") as fh:
+                    for m in PORT_CONST.findall(fh.read()):
+                        port = int(m.decode().replace("_", ""))
+                        if port in by_port:
+                            out.add(by_port[port])
+    return out
+
+
 def path_deps(crate, seen):
     """`crate` and every crate it reaches by a path dependency."""
     crate = os.path.normpath(crate)
@@ -117,7 +150,7 @@ def own(entry):
     return {e.rsplit(":", 1)[-1] for e in eps if e}
 
 
-def named(entry, known, std_names):
+def named(entry, known, std_names, by_port=None):
     """The registered names the code uses of a capsule, its own left out."""
     if entry["target"] != "x86_64-nonos-user":
         return set()
@@ -127,12 +160,14 @@ def named(entry, known, std_names):
         path_deps(entry["dir"], crates)
         for c in crates:
             found |= literals(os.path.join(c, "src")) & known
+            found |= ported(os.path.join(c, "src"), by_port or {})
     # Only a capsule that links std reaches the platform layer of nonos-std; one
     # built on core and alloc alone names only what its own crates name.
     if "std" in entry["build_std"].split(",") or entry["prebuilt"]:
         found |= std_names
-    found |= BY_PID.get(os.path.basename(os.path.normpath(entry["dir"])), set())
-    return reachable(entry, found) - own(entry)
+    base = os.path.basename(os.path.normpath(entry["dir"]))
+    found |= BY_PID.get(base, set())
+    return reachable(entry, found) - own(entry) - OFF_LIST.get(base, set())
 
 
 def collapse(found):
@@ -193,12 +228,13 @@ def main():
     std_names = literals(STD_DIR) & known
     with open(CATALOGUE, encoding="utf-8") as f:
         catalogue = json.load(f)
+    by_port = ports(catalogue)
     bad = []
     for entry in catalogue:
         path = capsule_mk(entry)
         if not os.path.isfile(path):
             continue
-        found = named(entry, known, std_names)
+        found = named(entry, known, std_names, by_port)
         if mode == "--write":
             write(path, collapse(found))
             continue

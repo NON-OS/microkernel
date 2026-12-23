@@ -5163,7 +5163,7 @@
   "service_endpoint": "service:4448:power",
   "reply_endpoint": "reply:4449:endpoint.power.reply",
   "instance_endpoints": "service:4446:power.off",
-  "ipc_peers": "app.* desktop_shell net.dns net.sockets tool.install vfs_pool",
+  "ipc_peers": "acpi app.* desktop_shell net.dns net.sockets tool.install vfs_pool",
   "required_caps": "0x80000000018",
   "optional_caps": "0x0",
   "caps_ceiling": "0x80000000018",
