@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::into::surface_attach_into, mk_surface_release, mk_thread_group, SurfaceDescriptor};
+use nonos_libc::{
+    mk_surface_release, mk_thread_group, slice::into::surface_attach_into, SurfaceDescriptor,
+};
 
 use super::answer_rule::Owners;
 use super::attach::SurfaceKernel;
 use crate::sw_blitter::Surface;
-
 
 /// The real surface registry, through its two syscalls.
 pub struct Kernel;

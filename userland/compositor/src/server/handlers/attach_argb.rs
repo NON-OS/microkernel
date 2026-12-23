@@ -17,7 +17,7 @@
 //! A surface a client shared with the compositor for it to write into
 //! (SCREENSHOT), attached and checked to be ARGB, or released again.
 
-use nonos_libc::{slice::into::surface_attach_into, mk_surface_release};
+use nonos_libc::{mk_surface_release, slice::into::surface_attach_into};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 use crate::sw_blitter::Surface;

@@ -37,9 +37,10 @@ static SAID: AtomicU64 = AtomicU64::new(0);
 /// `[DISPLAY] GOP to <driver>: <step> failed, errno <code>: <what>`, once
 /// for each distinct (driver, step, code) in a row.
 pub fn say_once(driver: &str, u: &Unprimed) {
-    let key = driver.bytes().chain(u.step.bytes()).fold(u64::from(u.code as u32) | 1 << 40, |h, b| {
-        h.rotate_left(5) ^ u64::from(b)
-    });
+    let key = driver
+        .bytes()
+        .chain(u.step.bytes())
+        .fold(u64::from(u.code as u32) | 1 << 40, |h, b| h.rotate_left(5) ^ u64::from(b));
     if SAID.swap(key, Ordering::Relaxed) != key {
         say(&format!("GOP to {}: {} failed, errno {}: {}", driver, u.step, u.code, u.what));
     }
