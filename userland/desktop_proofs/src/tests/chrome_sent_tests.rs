@@ -121,7 +121,9 @@ fn the_clock_minute_composes_the_bar_once() {
 #[test]
 fn every_caller_commits_only_what_is_owed() {
     const SHOW: &str = include_str!("../../../capsule_desktop_shell/src/render/chrome/show.rs");
-    assert!(SHOW.contains("sent(desk, ctx.desk.flips(), || flip(ctx, ctx.desk, (DESK_Z, false), desk_at))"));
+    assert!(SHOW.contains(
+        "sent(desk, ctx.desk.flips(), || flip(ctx, ctx.desk, (DESK_Z, false), desk_at))"
+    ));
     assert!(SHOW.contains("if desk.taken() {\n        ctx.desk.flipped();"));
     assert!(SHOW.contains("if chrome.taken() {\n        ctx.chrome.flipped();"));
     const REPAINT: &str = include_str!("../../../capsule_desktop_shell/src/server/repaint.rs");

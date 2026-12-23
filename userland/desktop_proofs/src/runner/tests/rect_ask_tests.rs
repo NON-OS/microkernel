@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! An app's ask for a rect: never moving an app that does not ask, clipped
 //! to the work area, acted on only when it changes, given back when it
 //! stops, and asked again only when the display had no answer.

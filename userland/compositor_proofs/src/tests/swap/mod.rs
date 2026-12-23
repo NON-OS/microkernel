@@ -17,8 +17,8 @@
 //! Swapchains: the client's buffer states, the compositor's present and its
 //! held buffers, and the two together.
 
-mod ownership_tests;
 mod layer_tests;
+mod ownership_tests;
 mod parts_tests;
 mod present_tests;
 mod shell_flip_tests;

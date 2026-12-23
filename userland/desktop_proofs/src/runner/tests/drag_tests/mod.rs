@@ -17,10 +17,10 @@
 //! The frame's own pieces: the drag state machine, the press routing inside a
 //! window, and the router's press grab, each driven directly.
 
+mod burst;
 mod cursor;
 mod display;
 mod double;
-mod burst;
 mod held;
 mod owner;
 mod rig;

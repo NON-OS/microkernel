@@ -16,8 +16,8 @@
 
 //! The lock screen's keys and the keyring's answers.
 
-use nonos_lock::field::Field;
 use crate::shell_lock::screen::{Asked, Checked, LockScreen, Note, Phase};
+use nonos_lock::field::Field;
 
 const ENTER: u32 = 0x0D;
 const ESC: u32 = 0x1B;

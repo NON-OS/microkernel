@@ -45,7 +45,11 @@ fn a_fixed_driver_s_lost_dark_output_moves_the_desktop() {
     let blank = state(LOST | SCANNING_OUT);
     assert_eq!(step(&bootfb(), Some(PID), blank), Step::Repaint, "a blank is not a loss");
     assert_eq!(step(&bootfb(), Some(PID), state(SCANNING_OUT)), Step::Keep);
-    assert_eq!(step(&link(false), Some(PID), state(LOST)), Step::Repaint, "mode set can put it back");
+    assert_eq!(
+        step(&link(false), Some(PID), state(LOST)),
+        Step::Repaint,
+        "mode set can put it back"
+    );
 }
 
 #[test]

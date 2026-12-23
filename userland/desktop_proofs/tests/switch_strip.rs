@@ -65,10 +65,15 @@ const PAINT: &str = include_str!("../../capsule_desktop_shell/src/render/switch/
 /// its tiles: booted with the 90% panel, a window's text showed between them.
 #[test]
 fn switch_strip_panel_is_opaque() {
-    let call = PAINT.lines().find(|l| l.contains("shadow_panel(ctx, p,")).expect("the strip's panel");
+    let call =
+        PAINT.lines().find(|l| l.contains("shadow_panel(ctx, p,")).expect("the strip's panel");
     assert!(call.contains("opaque(k.panel)"), "the strip draws on an opaque panel: {call}");
     for panel in [0x0000_0000, 0xE61C_1C22, 0x80FF_FFFF, 0xFF20_2024] {
         assert_eq!(opaque(panel) >> 24, 0xFF, "{panel:#010x}");
-        assert_eq!(opaque(panel) & 0x00FF_FFFF, panel & 0x00FF_FFFF, "{panel:#010x} keeps its colour");
+        assert_eq!(
+            opaque(panel) & 0x00FF_FFFF,
+            panel & 0x00FF_FFFF,
+            "{panel:#010x} keeps its colour"
+        );
     }
 }

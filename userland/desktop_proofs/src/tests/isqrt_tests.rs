@@ -81,7 +81,8 @@ fn a_corner_is_covered_as_before_at_every_radius() {
     fn old(px: u32, py: u32, w: u32, h: u32, r: u32) -> u32 {
         let off = |p: u32, span: u32| {
             let c = p * 256 + 128;
-            let (near, far) = ((r * 256).saturating_sub(c), (r * 256 + c).saturating_sub(span * 256));
+            let (near, far) =
+                ((r * 256).saturating_sub(c), (r * 256 + c).saturating_sub(span * 256));
             near.max(far) as u64
         };
         if r == 0 || px >= w || py >= h {
