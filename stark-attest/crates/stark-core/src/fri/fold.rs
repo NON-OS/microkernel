@@ -68,15 +68,23 @@ pub fn fold_first(evals: &[Fp], beta: Fp2, shift: Fp, omega: Fp, inv2: Fp) -> Ve
 /// use. The evaluation-point arithmetic stays in the base field; only the codeword
 /// values and the challenge live in the extension.
 pub fn fold_ext(evals: &[Fp2], beta: Fp2, shift: Fp, omega: Fp, inv2: Fp) -> Vec<Fp2> {
+    const BLOCK: usize = 4096;
     let half = evals.len() / 2;
     let (lo, hi) = evals.split_at(half);
-    let mut out = Vec::with_capacity(half);
-    let mut x = shift;
-    for (a, b) in lo.iter().zip(hi.iter()) {
-        let even = (*a + *b).mul_base(inv2);
-        let odd = (*a - *b).mul_base(inv2).mul_base(x.inv());
-        out.push(even + beta * odd);
-        x = x * omega;
-    }
-    out
+    // 1/x at x = shift omega^i is shift^-1 (omega^-1)^i, the same element as an
+    // inversion per point: a running product, each block from its own power.
+    let (shift_inv, omega_inv) = (shift.inv(), omega.inv());
+    let parts = crate::par::map_index(half.div_ceil(BLOCK), |blk| {
+        let (start, end) = (blk * BLOCK, ((blk + 1) * BLOCK).min(half));
+        let mut x_inv = shift_inv * omega_inv.pow(start as u64);
+        let mut out = Vec::with_capacity(end - start);
+        for (a, b) in lo[start..end].iter().zip(&hi[start..end]) {
+            let even = (*a + *b).mul_base(inv2);
+            let odd = (*a - *b).mul_base(inv2).mul_base(x_inv);
+            out.push(even + beta * odd);
+            x_inv = x_inv * omega_inv;
+        }
+        out
+    });
+    parts.concat()
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::super::field::Fp2;
-use super::super::super::fri_ext::fri_prove_ext;
+use super::super::super::fri_ext::fri_prove_ext_tree;
 use super::super::super::merkle::MerkleTree;
 use super::super::super::transcript::Transcript;
 use super::super::composition::num_coeffs;
@@ -74,8 +74,8 @@ pub(super) fn prove<A: AirExt>(
         (0..d.width * d.window + 1).map(|_| transcript.challenge_fp2()).collect();
     let deep_d = deep::over_domain(&d, &trace_coeffs, &comp_d, &ood_frame, comp_z, z, &deep_coeffs);
 
-    let fri = fri_prove_ext(&deep_d, d.shift, d.fri_log_blowup, n_queries, grind_bits);
-    let deep_tree = MerkleTree::commit_ext(&deep_d);
+    let (fri, deep_tree) =
+        fri_prove_ext_tree(&deep_d, d.shift, d.fri_log_blowup, n_queries, grind_bits);
     transcript.absorb_digest(&fri.roots[0]);
 
     let queries = queries::open(

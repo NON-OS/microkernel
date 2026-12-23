@@ -8,7 +8,7 @@ hand. Part (a) is also stated and proved in Lean, with the hash as a
 parameter: `formal/Formal/Stark/Transcript.lean`.
 
 Code: `stark-attest/crates/stark-core/src/air/verify_ext.rs` (the STARK
-transcript, `"NONOS-STARK-EXT"`), [`stark-attest/crates/stark-core/src/fri_ext/prove.rs:58`](../../stark-attest/crates/stark-core/src/fri_ext/prove.rs#L58 "transcript") and
+transcript, `"NONOS-STARK-EXT"`), [`stark-attest/crates/stark-core/src/fri_ext/prove.rs:59`](../../stark-attest/crates/stark-core/src/fri_ext/prove.rs#L59 "transcript") and
 [`stark-attest/crates/stark-core/src/fri_ext/verify.rs:54`](../../stark-attest/crates/stark-core/src/fri_ext/verify.rs#L54 "transcript") (the FRI transcript, `"NONOS-STARK-FRI-EXT"`),
 [`stark-attest/crates/stark-core/src/transcript.rs`](../../stark-attest/crates/stark-core/src/transcript.rs) (absorb, squeeze, grind). Parameters:
 [`stark-attest/crates/stark-core/src/attest_params.rs`](../../stark-attest/crates/stark-core/src/attest_params.rs). Numbers: `bench/soundness.json` and

@@ -25,6 +25,6 @@ mod prove;
 mod types;
 mod verify;
 
-pub use prove::fri_prove_ext;
+pub use prove::{fri_prove_ext, fri_prove_ext_tree};
 pub use types::{FriProofExt, LayerOpeningExt, QueryProofExt};
 pub use verify::fri_verify_ext;
