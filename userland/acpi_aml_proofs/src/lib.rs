@@ -32,6 +32,10 @@ mod dsm_sweep_tests;
 #[cfg(test)]
 mod entry_count_tests;
 #[cfg(test)]
+mod fadt_field_tests;
+#[cfg(test)]
+mod fadt_fixture;
+#[cfg(test)]
 mod fadt_tests;
 #[cfg(test)]
 mod fixtures;

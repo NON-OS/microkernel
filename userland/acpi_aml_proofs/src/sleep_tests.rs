@@ -7,7 +7,7 @@ use crate::arch::x86_64::acpi::hw::fadt_decode::*;
 use crate::arch::x86_64::acpi::hw::gas::Gas;
 use crate::arch::x86_64::acpi::hw::sleep::*;
 use crate::bus_fake::{FakeBus, Op};
-use crate::fadt_tests::{gemini_lake_fadt, FadtBuilder};
+use crate::fadt_fixture::{gemini_lake_fadt, FadtBuilder};
 
 const S5_INTEL: SleepTypes = SleepTypes { a: 7, b: 7 };
 

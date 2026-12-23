@@ -5,7 +5,7 @@
 use crate::arch::x86_64::acpi::hw::fadt_decode::decode_fadt;
 use crate::arch::x86_64::acpi::hw::gas::{Gas, SPACE_SYSTEM_MEMORY};
 use crate::arch::x86_64::acpi::hw::power_button_arm::*;
-use crate::fadt_tests::gemini_lake_fadt;
+use crate::fadt_fixture::gemini_lake_fadt;
 use crate::power_button_arm_model::{check, SCI_SOURCES};
 
 #[test]
