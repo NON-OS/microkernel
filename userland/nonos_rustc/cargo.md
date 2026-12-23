@@ -42,8 +42,12 @@ anything else started under cargo a refusal
 compiles fails on both and the version serde, serde_core and zmij read
 sets none of their cfgs. cargo reads no configuration above the crate,
 runs offline and locked with one job, and writes what it prints to
-`out/cargo.log`, whose last lines a failed `rg.build` records
-([`cargo_lib.rs:48`](drive/cargo_lib.rs#L48 "build")).
+`out/cargo.log` ([`cargo_lib.rs:48`](drive/cargo_lib.rs#L48 "build")),
+the diagnostics of rustc among it. A failed `rg.build` records the last
+32 lines of that log that are not blank, each cut to 160 characters, so
+the error of rustc and the lines of the linker under it reach the serial
+console in one bounded line
+([`steps.rs:85`](drive/steps.rs#L85 "LOG_LINES")).
 
 ## What a command meets before rustc runs
 

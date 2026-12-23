@@ -20,9 +20,22 @@ fn started(cmd: &mut Command) -> Result<std::process::Output, String> {
 
 /// The last lines of `bytes`, one line, for a reason.
 pub fn tail(bytes: &[u8]) -> String {
+    last(bytes, 3, usize::MAX)
+}
+
+/// The last `n` lines of `bytes` that hold more than blanks, each cut to
+/// `width` characters, joined into one line: a record is one line of the
+/// serial console, and rustc renders a failed link as one line holding the
+/// whole linker command before the lines of the linker.
+pub fn last(bytes: &[u8], n: usize, width: usize) -> String {
     let text = String::from_utf8_lossy(bytes);
     let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
-    lines[lines.len().saturating_sub(3)..].join(" | ")
+    let kept = lines.get(lines.len().saturating_sub(n)..).unwrap_or_default();
+    let cut = |l: &&str| match l.char_indices().nth(width) {
+        Some((at, _)) => format!("{}...", l.get(..at).unwrap_or_default()),
+        None => l.to_string(),
+    };
+    kept.iter().map(cut).collect::<Vec<_>>().join(" | ")
 }
 
 /// Ok when the program exits 0 and writes `expected` to its stdout, byte
@@ -73,3 +86,7 @@ pub fn in_child<'a>(
         .map_err(|e| format!("{}: {e}", child.display()))?;
     Ok(cmd.current_dir(child))
 }
+
+#[cfg(test)]
+#[path = "run_tests.rs"]
+mod tests;
