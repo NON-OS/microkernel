@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Generating the trust anchors a NONOS loader is built with: the Ed25519
-// signing key's public half and key id, the ML-DSA-65 public key, and the
-// kernel's enrolled self-attestation root, each written into OUT_DIR for the
-// loader's crypto to include. Shared by include! between the UEFI loader's
+// signing key's public half and key id, the ML-DSA-65 public key, whether both
+// are the published release keys, and the kernel's enrolled self-attestation
+// root, each written into OUT_DIR for the loader's crypto to include. Shared by include! between the UEFI loader's
 // build script and nonos-apple-stage1's, so both enforce the same keys.
 //
 // The including script provides `production_mode()`, `dev_mode()` and
@@ -26,6 +26,7 @@
 // The code is in parts under build_trust/, each included here, so that both
 // build scripts that include this file include all of it.
 include!("build_trust/keys.rs");
+include!("build_trust/key_class.rs");
 include!("build_trust/public_key.rs");
 include!("build_trust/signing_key.rs");
 include!("build_trust/attest_root.rs");

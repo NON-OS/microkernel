@@ -37,6 +37,14 @@ fn generate_keys() {
     write_key_bytes(&mut file, "pub const NONOS_MLDSA65_PUBLIC_KEY: [u8; 1952]", &mldsa65_key);
     write_key_bytes(&mut file, "pub const NONOS_KEY_ID: [u8; 32]", &key_id);
 
+    for path in [PUBLISHED_ED25519, PUBLISHED_MLDSA65] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let published = fs::read(PUBLISHED_ED25519).ok().zip(fs::read(PUBLISHED_MLDSA65).ok());
+    let release = is_release_key(&public_key, &mldsa65_key, published);
+    writeln!(file, "#[allow(dead_code)]").unwrap();
+    writeln!(file, "pub const KERNEL_KEY_IS_RELEASE: Option<bool> = {release:?};").unwrap();
+
     writeln!(file, "pub const KEY_FINGERPRINT: &str = \"{}\";", fingerprint).unwrap();
     writeln!(file, "pub const BUILD_TIMESTAMP: u64 = {};", build_timestamp).unwrap();
 
