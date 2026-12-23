@@ -46,16 +46,17 @@ pub fn save(state: &State) -> bool {
     crate::wallet::vault::remember_accounts(&listed(state)).is_ok()
 }
 
-/* The list as the file keeps it: count, open, branch and signed masks. */
+/* The list as the file keeps it: count, open, the path of each account
+ * after the first, and the accounts that signed. */
 pub fn listed(state: &State) -> crate::wallet::accounts::file::List {
-    let count = state.acct.list.len().max(1) as u8;
-    let branched = state.acct.list.iter().filter(|a| a.branched).fold(0u8, |m, a| m | 1 << a.index);
-    crate::wallet::accounts::file::List {
-        count,
-        open: state.acct.open.min(count - 1),
-        branched,
-        shown: (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & !(0xFFu16 << count) as u8,
+    use crate::wallet::accounts::file::{List, BRANCH};
+    let count = state.acct.list.len().clamp(1, 8) as u8;
+    let mut paths = [0u8; 7];
+    for (slot, a) in paths.iter_mut().zip(state.acct.list.iter().skip(1)) {
+        *slot = a.index | if a.branched { BRANCH } else { 0 };
     }
+    let shown = (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & !(0xFFu16 << count) as u8;
+    List { count, open: state.acct.open.min(count - 1), shown, paths }
 }
 
 /* The open account asks the keyring for a signature: its public key will be
@@ -70,7 +71,7 @@ pub(super) fn forget_signed() {
     SIGNED.store(0, Ordering::Relaxed);
 }
 
-/* Whether account `index` has signed anything, kept or this session. */
-pub fn signed(state: &State, index: u8) -> bool {
-    (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & (1 << index.min(7)) != 0
+/* Whether the account at `place` has signed anything, kept or this session. */
+pub fn signed(state: &State, place: u8) -> bool {
+    (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & (1 << place.min(7)) != 0
 }

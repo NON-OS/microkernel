@@ -43,8 +43,8 @@ pub fn resume(state: &mut State) {
         words(state);
     }
     while state.acct.list.len() < count as usize {
-        let at = state.acct.list.len() as u8;
-        match derive(state, at, owed.branched & (1 << at) != 0) {
+        let (index, branched) = owed.path(state.acct.list.len() as u8);
+        match derive(state, index, branched) {
             Ok(account) => state.acct.list.push(account),
             Err(-2) if state.acct.words == crate::wallet::state::WORDS_NONE => {
                 state.acct.owed = None;

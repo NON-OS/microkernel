@@ -14,49 +14,79 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 /*
- * The account file: which accounts of the phrase are in use, which one is
- * open, which sit on their own hardened branch m/44'/60'/i'/0/0 rather than
- * m/44'/60'/0'/0/i, and which have signed anything, so their public key is
- * known. Version 1, six bytes, is read as every account on the old path
- * with nothing signed. Pure, so the wallet proofs run it on the host.
+ * The account file: which accounts of the phrase are in use and which one
+ * is open; for each account after the first, its index and whether it sits
+ * on its own hardened branch m/44'/60'/i'/0/0 or on m/44'/60'/0'/0/i; and
+ * which have signed anything, so their public key is known. Version 1, six
+ * bytes, is read as accounts 1, 2, ... on the old path with nothing signed.
+ * Pure, so the wallet proofs run it on the host.
  */
 
 /* Account 0 and up to seven more: the keyring's share for one owner. */
 pub const MAX_ACCOUNTS: u8 = 8;
-pub const FILE_LEN: usize = 8;
+/// The highest index the keyring derives (words_own.rs MAX_ACCOUNT_INDEX).
+pub const MAX_INDEX: u8 = 7;
+pub const FILE_LEN: usize = 7 + 7;
 pub const OLD_LEN: usize = 6;
+/// The bit of a path byte that says the account is on its own branch.
+pub const BRANCH: u8 = 0x80;
 const MAGIC: [u8; 3] = *b"NXA";
 
-/// The list as kept: bit i of `branched` and `shown` is account i.
+/// The list as kept. `paths[p - 1]` is the account at place p: its index,
+/// with BRANCH set when on its own branch. Bit p of `shown` is place p.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct List {
     pub count: u8,
     pub open: u8,
-    /// Accounts on their own branch. Account 0 is the same key either way.
-    pub branched: u8,
-    /// Accounts that signed something, so their public key is public.
     pub shown: u8,
+    pub paths: [u8; 7],
+}
+
+impl List {
+    /// The index of the account at `place` and whether it is on a branch.
+    pub fn path(&self, place: u8) -> (u8, bool) {
+        match place.checked_sub(1).and_then(|p| self.paths.get(usize::from(p))) {
+            Some(b) => (b & !BRANCH, b & BRANCH != 0),
+            None => (0, false),
+        }
+    }
 }
 
 pub fn encode(l: &List) -> [u8; FILE_LEN] {
-    [MAGIC[0], MAGIC[1], MAGIC[2], 2, l.count, l.open, l.branched, l.shown]
+    let mut out = [0u8; FILE_LEN];
+    out[..7].copy_from_slice(&[MAGIC[0], MAGIC[1], MAGIC[2], 2, l.count, l.open, l.shown]);
+    out[7..].copy_from_slice(&l.paths);
+    out
 }
 
 /* The list, or nothing for bytes that are not one of either version. */
 pub fn decode(bytes: &[u8]) -> Option<List> {
     let l = match bytes {
         [m0, m1, m2, 1, count, open] if [*m0, *m1, *m2] == MAGIC => {
-            List { count: *count, open: *open, branched: 0, shown: 0 }
+            let paths =
+                core::array::from_fn(|p| if p + 1 < usize::from(*count) { p as u8 + 1 } else { 0 });
+            List { count: *count, open: *open, shown: 0, paths }
         }
-        [m0, m1, m2, 2, count, open, branched, shown] if [*m0, *m1, *m2] == MAGIC => {
-            List { count: *count, open: *open, branched: *branched, shown: *shown }
+        [m0, m1, m2, 2, count, open, shown, rest @ ..] if [*m0, *m1, *m2] == MAGIC => {
+            List { count: *count, open: *open, shown: *shown, paths: rest.try_into().ok()? }
         }
         _ => return None,
     };
-    let past = 0xFFu16 << l.count.min(8);
+    let used = usize::from(l.count.saturating_sub(1));
+    let (live, past) = l.paths.split_at(used.min(7));
+    let index_ok = |b: &u8| (1..=MAX_INDEX).contains(&(b & !BRANCH));
+    let distinct = live.iter().enumerate().all(|(i, b)| !live[..i].contains(b));
     let ok = (1..=MAX_ACCOUNTS).contains(&l.count)
         && l.open < l.count
-        && l.branched & 1 == 0
-        && u16::from(l.branched | l.shown) & past == 0;
+        && u16::from(l.shown) >> l.count == 0
+        && live.iter().all(index_ok)
+        && distinct
+        && past.iter().all(|b| *b == 0);
     ok.then_some(l)
+}
+
+/// The branch a new account takes: the lowest index no account on its own
+/// branch holds. An account of that index on the old path is another key.
+pub fn free_branch(accounts: &[(u8, bool)]) -> Option<u8> {
+    (1..=MAX_INDEX).find(|&i| !accounts.contains(&(i, true)))
 }
