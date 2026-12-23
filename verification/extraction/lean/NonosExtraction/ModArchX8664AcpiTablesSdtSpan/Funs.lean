@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_tables_sdt_span
 
 /-- [nonos_m_arch_x86_64_acpi_tables_sdt_span::arch::x86_64::acpi::tables::sdt::entry_count::MAX_TABLE_BYTES]
-    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 21:0-21:41
+    Source: 'src/arch/x86_64/acpi/tables/sdt/../../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 24:0-24:41
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.sdt.entry_count.MAX_TABLE_BYTES : Result Std.U64 :=

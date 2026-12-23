@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! How many fixed-size entries follow a table's header, and the cap on the
+//! length any one table may declare.
+
 /// A generous upper bound on a single ACPI table's declared length. Real tables
 /// are far smaller; capping the walk of a length-delimited table (MADT, SRAT) at
 /// this bounds a firmware-declared length that would otherwise scan far past the
