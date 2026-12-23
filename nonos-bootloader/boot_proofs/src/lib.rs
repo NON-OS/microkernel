@@ -53,6 +53,8 @@ mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;
 #[cfg(test)]
+mod dma_record_tests;
+#[cfg(test)]
 mod drive_pair_tests;
 #[cfg(test)]
 mod entropy_seed_tests;
@@ -105,11 +107,11 @@ mod reason_tests;
 #[cfg(test)]
 mod recheck_tests;
 #[cfg(test)]
-mod serial_wait_tests;
-#[cfg(test)]
 mod rollback_record_tests;
 #[cfg(test)]
 mod segment_fit_tests;
+#[cfg(test)]
+mod serial_wait_tests;
 #[cfg(test)]
 mod setup_tests;
 #[cfg(test)]

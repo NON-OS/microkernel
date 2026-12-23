@@ -18,4 +18,6 @@
 //! memory map copy.
 
 pub mod jump;
+#[path = "../../../src/handoff/kernel_rules/mod.rs"]
+pub mod kernel_rules;
 pub mod types;

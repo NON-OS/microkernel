@@ -15,55 +15,64 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Bus mastering off once the firmware has let go of its devices, so an engine
-//! a driver of the firmware left armed writes no more memory. The rule is the
-//! one the boot pass of the kernel uses (src/bus/pci/assign/boot_command.rs):
-//! every endpoint, but a display, whose scanout may read through the bit, and
-//! no bridge: a host or ISA bridge has the header of an endpoint, and its bit
-//! is often fixed on. An Intel VMD keeps it too (vmd.rs). A driver turns the
-//! bit on through its claim. Pure over the reads and writes of configuration
-//! space.
+//! a driver of the firmware left armed writes no more memory. Every endpoint is
+//! stopped (endpoints.rs), but the display that scans out, which may read
+//! through the bit, and an Intel VMD (vmd.rs). Each is read back, and the
+//! record of the hand-off lists what stayed on. A driver turns the bit on
+//! through its claim. Pure over the reads and writes of configuration space.
 
+use super::dma_record::{list, record, whole_pages};
+use super::endpoints::{endpoints, CLASS_DISPLAY, COMMAND};
+use super::scanout_owner::scanout_owner;
 use super::vmd::is_intel_vmd;
+use crate::handoff::types::{DmaHandoff, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED};
 
-const ENABLE: u32 = 1 << 31;
-const COMMAND: u32 = 0x04;
-const CLASS: u32 = 0x08;
-const HEADER: u32 = 0x0C;
 const BUS_MASTER: u32 = 1 << 2;
-const CLASS_DISPLAY: u32 = 0x03;
-const CLASS_BRIDGE: u32 = 0x06;
-const NOTHING: u32 = 0xFFFF;
 
-/// Turn the bit off on each such function of segment 0; how many still have it
-/// on when read back, which also lets what they posted land.
-pub fn bus_masters_off(
+/// Stop the endpoints and say what still masters the bus. `fb` is the
+/// framebuffer the kernel gets, address and size. Without a display that owns
+/// it, each display keeps its bit and is listed, and the range is given only
+/// where `lent` says the firmware set that memory apart.
+pub fn stop_bus_masters(
     read: &mut impl FnMut(u32) -> u32,
     write: &mut impl FnMut(u32, u32),
-) -> usize {
-    let mut still_on = 0;
-    for device in 0..256u32 * 32 {
-        let first = ENABLE | device << 11;
-        if read(first) & 0xFFFF == NOTHING {
-            continue;
-        }
-        let functions = if read(first | HEADER) >> 16 & 0x80 != 0 { 8 } else { 1 };
-        for function in 0..functions {
-            let at = first | function << 8;
-            let id = read(at);
-            if id & 0xFFFF == NOTHING
-                || is_intel_vmd(id)
-                || read(at | HEADER) >> 16 & 0x7F != 0
-                || matches!(read(at | CLASS) >> 24, CLASS_DISPLAY | CLASS_BRIDGE)
-            {
-                continue;
+    fb: Option<(u64, u64)>,
+    lent: impl Fn(u64, u64) -> bool,
+    preboot: u8,
+) -> DmaHandoff {
+    let fb = fb.filter(|f| f.1 != 0);
+    let owner = fb.and_then(|f| scanout_owner(read, f));
+    let mut rec = record(preboot);
+    let scans = |at, class| match (fb, owner) {
+        (Some(_), Some(o)) => at == o,
+        (Some(_), None) => class == CLASS_DISPLAY,
+        (None, _) => false,
+    };
+    /* First, so that a full record still names the display. */
+    if let Some(at) = owner {
+        list(&mut rec, at, DMA_REASON_SCANOUT);
+    } else {
+        endpoints(read, |read, at, class| {
+            if scans(at, class) && read(at | COMMAND) & BUS_MASTER != 0 {
+                list(&mut rec, at, DMA_REASON_SCANOUT);
             }
-            let command = read(at | COMMAND);
-            if command & BUS_MASTER != 0 {
-                /* The high half is the status, where a one written clears. */
-                write(at | COMMAND, command & 0xFFFF & !BUS_MASTER);
-                still_on += (read(at | COMMAND) & BUS_MASTER != 0) as usize;
-            }
-        }
+        });
     }
-    still_on
+    let range = fb.and_then(whole_pages).filter(|r| owner.is_some() || lent(r.0, r.1));
+    if let (Some((base, len)), true) = (range, rec.count != 0) {
+        (rec.scanout_base, rec.scanout_len) = (base, len);
+    }
+    endpoints(read, |read, at, class| {
+        let command = read(at | COMMAND);
+        if command & BUS_MASTER == 0 || scans(at, class) || is_intel_vmd(read(at)) {
+            return;
+        }
+        /* The high half is the status, where a one written clears. */
+        write(at | COMMAND, command & 0xFFFF & !BUS_MASTER);
+        /* Read back, which also lets what the function posted land. */
+        if read(at | COMMAND) & BUS_MASTER != 0 {
+            list(&mut rec, at, DMA_REASON_UNSTOPPED);
+        }
+    });
+    rec
 }

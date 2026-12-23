@@ -16,6 +16,8 @@
 
 #[path = "../../../../src/handoff/types/constants.rs"]
 pub mod constants;
+#[path = "../../../../src/handoff/types/dma.rs"]
+pub mod dma;
 #[path = "../../../../src/handoff/types/rollback.rs"]
 pub mod rollback;
 #[path = "../../../../src/handoff/types/setup.rs"]
@@ -24,4 +26,8 @@ pub mod setup;
 pub mod system;
 
 pub use constants::flags;
+pub use dma::{
+    DmaHandoff, DmaMaster, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_REASON_SCANOUT,
+    DMA_REASON_UNSTOPPED,
+};
 pub use rollback::{HeldTo, ROLLBACK_STATE_DISK, ROLLBACK_STATE_TPM};

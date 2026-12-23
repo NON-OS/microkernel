@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The MADT, found through the XSDT (or the RSDT on an ACPI 1.0 machine)
+//! An ACPI table by its signature, found through the XSDT (or the RSDT on an ACPI 1.0 machine)
 //! the RSDP names. The tables lie where the firmware put them, identity
 //! mapped while boot services run, and are read as plain memory. Entry
 //! pointers sit at offset 36 of the XSDT, which is only 4-byte aligned, so
@@ -24,12 +24,13 @@
 use super::tables::AcpiSdtHeader;
 use crate::hardware::types::RsdpDescriptor;
 
-const MADT_SIGNATURE: &[u8; 4] = b"APIC";
 const HEADER_LEN: usize = 36;
 /// The most entries an XSDT or RSDT is read for.
 const ENTRIES_MAX: usize = 256;
 
-pub fn find_madt_table(rsdp_address: u64) -> u64 {
+/// The address of the first table with `signature` and a good checksum, 0 for
+/// none.
+pub fn find_table(rsdp_address: u64, signature: &[u8; 4]) -> u64 {
     if rsdp_address == 0 {
         return 0;
     }
@@ -40,16 +41,16 @@ pub fn find_madt_table(rsdp_address: u64) -> u64 {
     let rsdp = unsafe { core::ptr::read_unaligned(rsdp_address as *const RsdpDescriptor) };
     let (xsdt, rsdt) = (rsdp.xsdt_address, rsdp.rsdt_address);
     if rsdp.revision >= 2 && xsdt != 0 {
-        return find_in(xsdt, 8);
+        return find_in(xsdt, 8, signature);
     }
     if rsdt != 0 {
-        return find_in(u64::from(rsdt), 4);
+        return find_in(u64::from(rsdt), 4, signature);
     }
     0
 }
 
-/// The first MADT among the table at `sdt` entries, each `width` bytes.
-fn find_in(sdt: u64, width: usize) -> u64 {
+/// The first such table among the entries of the one at `sdt`, each `width` bytes.
+fn find_in(sdt: u64, width: usize, signature: &[u8; 4]) -> u64 {
     // SAFETY: `sdt` is the XSDT or RSDT address the RSDP names of the firmware,
     // identity mapped while boot services run; the header is packed.
     let hdr = unsafe { core::ptr::read_unaligned(sdt as *const AcpiSdtHeader) };
@@ -67,20 +68,20 @@ fn find_in(sdt: u64, width: usize) -> u64 {
                 u64::from(core::ptr::read_unaligned(at as *const u32))
             }
         };
-        if addr != 0 && table_matches(addr) {
+        if addr != 0 && table_matches(addr, signature) {
             return addr;
         }
     }
     0
 }
 
-fn table_matches(addr: u64) -> bool {
+fn table_matches(addr: u64, signature: &[u8; 4]) -> bool {
     // SAFETY: `addr` is an entry of the firmware XSDT or RSDT, a table it
     // laid out in identity-mapped memory; AcpiSdtHeader is packed (align 1),
     // and validate, given the header in place, reads no further than the
     // length it gives.
     unsafe {
         let hdr = &*(addr as *const AcpiSdtHeader);
-        &hdr.signature == MADT_SIGNATURE && hdr.validate()
+        hdr.signature == *signature && hdr.validate()
     }
 }
