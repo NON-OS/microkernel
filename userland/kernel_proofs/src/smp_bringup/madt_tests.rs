@@ -52,3 +52,13 @@ fn duplicate_lapic_and_x2apic_entries_start_once() {
     assert_eq!(aps, [2, 4]);
     assert_eq!(c.duplicate, 1);
 }
+
+#[test]
+fn no_processor_list_starts_no_ap() {
+    // With no MADT the kernel guesses no APIC id: it plans from no entries,
+    // and this CPU runs alone.
+    let (aps, c) = run(&[], 0, false, 256);
+    assert!(aps.is_empty());
+    assert_eq!(c, Default::default());
+    assert_eq!(super::probe_words::ONE_CPU, b"[SMP] one CPU: firmware lists no others");
+}
