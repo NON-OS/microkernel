@@ -19,6 +19,13 @@
 
 #[path = "../../../capsule_net_core/src/server/handlers/dns/route_gate.rs"]
 pub mod route_gate;
+// One server's queries, asked again on a slow link, over smoltcp itself.
+#[path = "../../../capsule_net_core/src/server/handlers/dns/asks.rs"]
+pub mod asks;
+pub use crate::dns_verdict as verdict;
+
+#[cfg(test)]
+mod slow_link_tests;
 
 #[cfg(test)]
 #[path = "../dns_errno_tests.rs"]

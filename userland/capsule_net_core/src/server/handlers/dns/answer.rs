@@ -17,28 +17,39 @@
 //! The replies a lookup ends with, the reading of its queries and the freeing
 //! of those not read.
 
-use smoltcp::iface::SocketSet;
-use smoltcp::socket::dns::{GetQueryResultError, Socket as DnsSocket};
-use smoltcp::wire::IpAddress;
+use smoltcp::iface::{Interface, SocketSet};
+use smoltcp::socket::dns::Socket as DnsSocket;
 
 use super::answered_by::say_answered;
+use super::asks;
 use super::lookups::Lookup;
 use super::verdict::{combine, Found};
 use crate::protocol::dns::{MAGIC_NDNS, OP_RESOLVE_A};
 use crate::server::respond::reply;
 use crate::state;
 
-// Read each server's query not yet read, and drop the ones read.
+// Send each server the queries due by `now_ms` and not yet sent.
+pub(super) fn ask(
+    iface: &mut Interface,
+    sockets: &mut SocketSet<'static>,
+    l: &mut Lookup,
+    now_ms: i64,
+) {
+    let Ok(name) = core::str::from_utf8(&l.name[..l.name_len]) else { return };
+    let due = asks::due(l.started_ms, now_ms);
+    for (socket, each) in l.dns.iter().zip(l.asks.iter_mut()) {
+        if let Some(socket) = socket {
+            each.ask(iface, sockets.get_mut::<DnsSocket>(*socket), name, due);
+        }
+    }
+}
+
+// Read each server's queries not yet read, and drop the ones read.
 pub(super) fn read(sockets: &mut SocketSet<'static>, l: &mut Lookup) -> Found {
-    let each = l.dns.iter().zip(l.queries.iter_mut()).enumerate();
-    combine(each.map(|(server, (socket, query))| {
-        let (Some(socket), Some(q)) = (socket, *query) else { return Found::Failed };
-        let found = match sockets.get_mut::<DnsSocket>(*socket).get_query_result(q) {
-            Err(GetQueryResultError::Pending) => return Found::Pending,
-            Ok(addrs) => first_v4(&addrs).map_or(Found::Failed, Found::Address),
-            Err(_) => Found::Failed,
-        };
-        *query = None;
+    let each = l.dns.iter().zip(l.asks.iter_mut()).enumerate();
+    combine(each.map(|(server, (socket, asks))| {
+        let Some(socket) = socket else { return Found::Failed };
+        let found = asks.read(sockets.get_mut::<DnsSocket>(*socket));
         if let Found::Address(_) = found {
             say_answered(server);
         }
@@ -51,19 +62,12 @@ pub(super) fn read(sockets: &mut SocketSet<'static>, l: &mut Lookup) -> Found {
 pub(super) fn cancel(l: &mut Lookup) {
     let (generation, dns) = (l.generation, l.dns);
     let _ = state::with_dns_at(generation, dns, |sockets| {
-        for (socket, query) in dns.iter().zip(l.queries.iter_mut()) {
-            if let (Some(socket), Some(q)) = (socket, query.take()) {
-                sockets.get_mut::<DnsSocket>(*socket).cancel_query(q);
+        for (socket, asks) in dns.iter().zip(l.asks.iter_mut()) {
+            if let Some(socket) = socket {
+                asks.cancel(sockets.get_mut::<DnsSocket>(*socket));
             }
         }
     });
-}
-
-pub(super) fn first_v4(addrs: &[IpAddress]) -> Option<[u8; 4]> {
-    addrs.iter().find_map(|a| match a {
-        IpAddress::Ipv4(v4) if v4.octets() != [0, 0, 0, 0] => Some(v4.octets()),
-        _ => None,
-    })
 }
 
 pub(super) fn err(sender_pid: u32, request_id: u32, errno: u16, tx: &mut [u8]) {

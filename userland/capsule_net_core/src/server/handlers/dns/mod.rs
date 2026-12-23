@@ -18,6 +18,7 @@
 
 mod answer;
 mod answered_by;
+mod asks;
 pub mod dispatch;
 mod lookups;
 pub mod pending;

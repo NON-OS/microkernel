@@ -31,5 +31,5 @@ pub use orphans::{adopt, reap};
 pub use store::{generation, store};
 pub use types::{DnsSockets, Lease, DNS_SERVERS};
 pub use with_dhcp_and_dns_slot::with_dhcp_and_dns_slot;
-pub use with_dns::{with_dns, with_dns_at};
+pub use with_dns::{with_dns, with_dns_at, with_dns_link_at};
 pub use with_iface::{with_iface, with_sockets};

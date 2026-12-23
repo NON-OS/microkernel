@@ -45,8 +45,12 @@ fn only_the_direct_route_resolves_in_the_clear() {
 fn resolve_a_asks_the_gate_before_any_query_starts() {
     let gate = RESOLVE_A.find("if !super::route_gate::clear_lookup_allowed(chosen) {");
     let refusal = RESOLVE_A.find("return err(sender_pid, req.request_id, E_NOT_DIRECT, tx);");
-    let query = RESOLVE_A.find("s.start_query(");
+    // The first query goes out from `ask`, and a lookup is asked again only
+    // once it waits in PENDING, which it reaches past the gate.
+    let query = RESOLVE_A.find("ask(iface, sockets, &mut lookup, now);");
     assert!(matches!((gate, refusal, query), (Some(g), Some(r), Some(q)) if g < r && r < q));
     assert!(RESOLVE_A.contains("let chosen = nonos_route_choice::read().choice;"));
+    assert!(!RESOLVE_A.contains("start_query("), "no query starts anywhere else here");
+    assert!(RESOLVE_A.find("PENDING.lock().add(w)") > query);
     assert!(!RESOLVE_A.contains("NetworkRoute"), "the choice is read only by nonos_route_choice");
 }

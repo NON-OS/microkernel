@@ -14,23 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! RESOLVE_A: ask every DNS server the lease named at once and keep the
+//! RESOLVE_A: ask every DNS server the lease named at once, and again while
+//! it has not answered (`asks`), and keep the
 //! caller waiting in `pending`; the serve loop answers it after a poll
 //! (`settle`) with the first address any server gives, so a lookup never
 //! holds the loop that serves everyone else, and one server down does not
 //! fail it. smoltcp moves to a second server only after ten seconds, well
 //! past TIMEOUT_MS and the two seconds the browser waits.
 
-use nonos_libc::mk_uptime_ms;
-use smoltcp::socket::dns::Socket as DnsSocket;
-use smoltcp::wire::DnsQueryType;
-
-use super::answer::{cancel, err};
-use super::lookups::{Lookup, PENDING, TIMEOUT_MS};
+use super::answer::{ask, cancel, err};
+use super::asks::Asks;
+use super::lookups::{Lookup, NAME_MAX, PENDING, TIMEOUT_MS};
 use super::pending::Waiting;
 use crate::protocol::dns::{E_NAME_INVALID, E_NOT_DIRECT, E_NO_LEASE, E_SERVFAIL};
 use crate::server::parse_req::Request;
 use crate::state::{self, DNS_SERVERS};
+use nonos_libc::mk_uptime_ms;
 
 pub use super::lookups::waiting;
 pub use super::settle::{settle, settle_for};
@@ -41,21 +40,26 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         return err(sender_pid, req.request_id, E_NOT_DIRECT, tx);
     }
     let name = match core::str::from_utf8(body) {
-        Ok(s) if !s.is_empty() => s,
+        Ok(s) if !s.is_empty() && s.len() <= NAME_MAX => s,
         _ => return err(sender_pid, req.request_id, E_NAME_INVALID, tx),
     };
+    let now = mk_uptime_ms();
+    let mut kept = [0u8; NAME_MAX];
+    kept[..name.len()].copy_from_slice(name.as_bytes());
     let started = state::with_dns(|iface, sockets, dns| {
-        let mut queries = [None; DNS_SERVERS];
-        for (query, socket) in queries.iter_mut().zip(dns) {
-            if let Some(socket) = socket {
-                let s = sockets.get_mut::<DnsSocket>(socket);
-                *query = s.start_query(iface.context(), name, DnsQueryType::A).ok();
-            }
-        }
-        Lookup { generation: state::generation(), dns, queries }
+        let mut lookup = Lookup {
+            generation: state::generation(),
+            dns,
+            asks: [Asks::new(); DNS_SERVERS],
+            name: kept,
+            name_len: name.len(),
+            started_ms: now,
+        };
+        ask(iface, sockets, &mut lookup, now);
+        lookup
     });
     let lookup = match started {
-        Some(l) if l.queries.iter().any(Option::is_some) => l,
+        Some(l) if l.asks.iter().any(Asks::started) => l,
         Some(_) => return err(sender_pid, req.request_id, E_NAME_INVALID, tx),
         None => return err(sender_pid, req.request_id, E_NO_LEASE, tx),
     };
@@ -64,7 +68,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         ipc: crate::server::runner::received_request(),
         request_id: req.request_id,
         query: lookup,
-        deadline_ms: mk_uptime_ms() + TIMEOUT_MS,
+        deadline_ms: now + TIMEOUT_MS,
     };
     if let Err(mut w) = PENDING.lock().add(w) {
         cancel(&mut w.query);
