@@ -16,6 +16,8 @@
 
 mod announce;
 mod backend;
+mod boot_pass;
+mod boot_rule;
 mod booted;
 mod capacity;
 pub mod data_drive;
@@ -63,6 +65,7 @@ pub mod wire;
 mod write;
 
 pub use backend::Backend;
+pub use boot_pass::boot_disk;
 pub use capacity::capacity;
 pub use disk::LentRead;
 pub use error::BlockDeviceError;

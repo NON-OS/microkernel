@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the list read comes to in each case: held for the boot, or asked
-//! again, and the disk read only when the partition holds the page.
+//! again, the disk read only when the partition holds the page, and the
+//! partition asked only after a disk is kept.
 
 use std::cell::Cell;
 
@@ -32,7 +33,7 @@ fn run(records: usize, kept: bool, tools: Option<(u64, u64)>, page: Option<u8>) 
         page
     };
     let parse = |p: u8, len: u64| if p == 0 { Err("refused") } else { Ok(len) };
-    (decide(records, kept, tools, read, parse), reads.get())
+    (decide(records, || kept, || tools, read, parse), reads.get())
 }
 
 const TOOLS: Option<(u64, u64)> = Some((2048, 64));
@@ -76,4 +77,24 @@ fn a_refused_list_is_held() {
 #[test]
 fn a_parsed_list_gets_the_partition_length_in_bytes() {
     assert_eq!(run(3, true, TOOLS, Some(1)), (Outcome::Bundles(64 * SECTOR), 1));
+}
+
+/// The boot the list keeps the disk on: nothing kept before the call, the
+/// pass keeps a disk whose table names a tools partition, and the list
+/// reads it. Asking the partition before the pass found none, and held
+/// the list empty for the boot.
+#[test]
+fn a_disk_kept_by_the_call_is_the_one_whose_partition_is_read() {
+    let kept_extent: Cell<Option<(u64, u64)>> = Cell::new(None);
+    let keep = || {
+        kept_extent.set(TOOLS);
+        true
+    };
+    let read = |lba: u64| (lba == 2048).then_some(1u8);
+    let parse = |_: u8, len: u64| Ok::<u64, &str>(len);
+    let got = decide(1, keep, || kept_extent.get(), read, parse);
+    assert_eq!(got, Outcome::Bundles(64 * SECTOR));
+    let asked = Cell::new(false);
+    let never = decide(0, || asked.replace(true), || None, |_| Some(1u8), parse);
+    assert_eq!((never, asked.get()), (Outcome::NoRecords, false), "no records ask no pass");
 }
