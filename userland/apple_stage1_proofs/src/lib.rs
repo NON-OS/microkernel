@@ -3,6 +3,11 @@
 //! device tree parser is mounted beside them, so what the stage writes is
 //! read back by the code that will read it on the machine.
 
+/// The whole handoff record as the stage builds it, so a part added to the
+/// kernel record that the stage does not take fails here.
+#[path = "../../../nonos-apple-stage1/src/handoff/mod.rs"]
+pub mod stage_handoff;
+
 #[path = "../../../nonos-apple-stage1/src/admitted.rs"]
 pub mod admitted;
 #[path = "../../../nonos-apple-stage1/src/adt.rs"]

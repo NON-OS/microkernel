@@ -7,3 +7,7 @@ pub mod iommu {
         pub use crate::reserved_range::ReservedRange;
     }
 }
+
+/// The layout of the kernel its handoff record reads by, as the stage mounts it.
+#[path = "../../../src/memory/layout/constants/regions.rs"]
+pub mod layout;
