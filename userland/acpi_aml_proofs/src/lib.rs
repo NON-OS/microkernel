@@ -22,6 +22,8 @@ mod crs_field_tests;
 #[cfg(test)]
 mod crs_tests;
 #[cfg(test)]
+mod crs_walk_tests;
+#[cfg(test)]
 mod dsm_aml;
 #[cfg(test)]
 mod dsm_gen;
