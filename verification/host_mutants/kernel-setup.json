@@ -26,8 +26,8 @@
  {
   "name": "kept-hardened-dropped",
   "file": "nonos-bootloader/src/setup/machine.rs",
-  "old": "rec::POLICY if v[rec::POLICY] == 0 && ",
-  "new": "rec::POLICY if ",
+  "old": "rec::POLICY if v[rec::POLICY] == 0 && !(",
+  "new": "rec::POLICY if !(",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::locks"
  },
@@ -714,8 +714,8 @@
  {
   "name": "refusal-sends-back-to-the-menu-entry",
   "file": "nonos-bootloader/src/display/boot/refusal/advice.rs",
-  "old": "if saved { SAVED_POLICY } else { a.remedy }",
-  "new": "a.remedy",
+  "old": "r if raised && r == FIRMWARE => SAVED_POLICY",
+  "new": "r if raised && r == FIRMWARE => r",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "refusal"
  },
@@ -926,5 +926,53 @@
   "new": "",
   "crate": "userland/kernel_proofs",
   "test": "setup_outcome"
+ },
+ {
+  "name": "hardened-offered-with-no-floor",
+  "file": "nonos-bootloader/src/setup/machine.rs",
+  "old": "rec::POLICY if v[rec::POLICY] == 0 && !self.floor =>",
+  "new": "rec::POLICY if false =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::locks"
+ },
+ {
+  "name": "menu-silent-about-a-missing-floor",
+  "file": "nonos-bootloader/src/bootmenu/model.rs",
+  "old": ".then_some(!f.setup.no_floor)",
+  "new": ".then_some(true)",
+  "crate": "userland/boot_screen_proofs",
+  "test": "a_missing_floor"
+ },
+ {
+  "name": "menu-forgets-the-floor-of-air-gapped",
+  "file": "nonos-bootloader/src/bootmenu/ready.rs",
+  "old": "policy == SecurityPolicy::Hardened || action == Pick::Run(MenuAction::NetworkIsolated)",
+  "new": "policy == SecurityPolicy::Hardened || (action == Pick::Run(MenuAction::NetworkIsolated) && false)",
+  "crate": "userland/boot_screen_proofs",
+  "test": "a_missing_floor"
+ },
+ {
+  "name": "refusal-of-a-missing-floor-unnamed",
+  "file": "nonos-bootloader/src/display/boot/refusal/policy.rs",
+  "old": "(b\"Air-Gapped needs a TPM\", FLOOR)",
+  "new": "(b\"Air-Gapped needs a floor\", FLOOR)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "refusal::"
+ },
+ {
+  "name": "saved-policy-unnamed-at-a-missing-floor",
+  "file": "nonos-bootloader/src/display/boot/refusal/advice.rs",
+  "old": "r if raised && r == NO_FLOOR => SAVED_NO_FLOOR",
+  "new": "r if raised && r == NO_FLOOR => r",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "refusal::"
+ },
+ {
+  "name": "menu-counts-on-a-floor-no-release-approved",
+  "file": "nonos-bootloader/src/security/tpm_nv/pair_state.rs",
+  "old": "Self::NotStarted => covered,",
+  "new": "Self::NotStarted => true,",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "a_floor_comes"
  }
 ]
