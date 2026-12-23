@@ -89,7 +89,14 @@ pub mod gic {
     pub static WATCH: Mutex<Option<(u32, u64)>> = Mutex::new(None);
     pub static SEQ_AT_MASK: Mutex<Option<u64>> = Mutex::new(None);
 
+    /// What another CPU does while a line is being disabled, run once.
+    pub static MEANWHILE: Mutex<Option<fn()>> = Mutex::new(None);
+
     pub fn disable_irq(line: u32) {
+        let meanwhile = MEANWHILE.lock().unwrap().take();
+        if let Some(run) = meanwhile {
+            run();
+        }
         if let Some((pid, grant)) = *WATCH.lock().unwrap() {
             let seq = poll::poll(pid, grant).unwrap().seq;
             *SEQ_AT_MASK.lock().unwrap() = Some(seq);

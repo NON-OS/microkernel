@@ -21,6 +21,7 @@
 mod apple_aic;
 pub mod bring_up;
 pub mod entry;
+mod gic_lines;
 mod intid;
 pub mod lines;
 mod ops;

@@ -1,10 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The same line API with a GIC in service: every call goes to the GIC, over
-//! its own SPIs only, and a line taken with no handler is reported.
+//! its own SPIs only, and a line let go of while it is taken is closed.
 
-use crate::arch::aarch64::interrupt_controller::lines;
+use std::sync::Mutex;
+use std::thread::{sleep, spawn, JoinHandle};
+use std::time::Duration;
+
+use crate::arch::aarch64::interrupt_controller::{after_no_handler, lines};
 use crate::arch::fdt::find::platform::IrqSource;
-use crate::hardware::broker::irq::aarch64::poll;
+use crate::hardware::broker::irq::aarch64::{ack, poll, release};
 use crate::hardware::broker::irq::errors::IrqBindError;
 use crate::irq_bench::{bench, bind_line, gic, is_open, OTHER_SPI, SPI, SSD, SSD_IRQ};
 
@@ -43,9 +47,51 @@ fn a_line_is_masked_before_its_interrupt_is_counted() {
 }
 
 #[test]
-fn a_gic_line_with_no_handler_is_reported() {
+fn a_line_let_go_of_while_it_is_taken_is_closed() {
     let _turn = bench(false);
-    assert!(!lines::serve(41) && !lines::serve(SSD));
+    let grant = bind_line(4, SPI).unwrap();
+    // Another CPU lets go of it after this one took its interrupt, and an
+    // acknowledge that was already past its checks opens it once more.
+    release::unmap_grant(74, grant).unwrap();
+    lines::open(SPI);
+    assert!(lines::serve(SPI), "left for the fatal path");
+    assert_eq!(gic::CALLS.lock().unwrap().last(), Some(&("disable", SPI)));
+}
+
+#[test]
+fn a_line_claimed_again_meanwhile_stays_open_for_its_new_holder() {
+    let _turn = bench(false);
+    let grant = bind_line(4, SPI).unwrap();
+    assert!(after_no_handler(SPI));
+    assert_eq!(gic::CALLS.lock().unwrap().last(), Some(&("enable", SPI)));
+    assert!(ack::ack_grant(74, grant).is_ok());
+}
+
+static OTHER_CPU: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
+
+#[test]
+fn a_line_claimed_while_it_is_being_closed_is_opened_after() {
+    let _turn = bench(false);
+    *gic::MEANWHILE.lock().unwrap() = Some(|| {
+        let claim = || assert!(bind_line(4, SPI).is_ok());
+        *OTHER_CPU.lock().unwrap() = Some(spawn(claim));
+        // Long enough for an open that does not wait to land before the close.
+        sleep(Duration::from_millis(100));
+    });
+    assert!(lines::serve(SPI));
+    OTHER_CPU.lock().unwrap().take().unwrap().join().unwrap();
+    assert_eq!(gic::CALLS.lock().unwrap().last(), Some(&("enable", SPI)));
+}
+
+#[test]
+fn only_what_a_holder_can_let_go_of_is_closed() {
+    let _turn = bench(false);
+    // A message whose holder went is over with its one edge.
+    assert!(lines::serve(8192) && lines::serve(8192 + 1023));
+    // IPIs, the lines of a CPU, and numbers the kernel hands to nobody.
+    assert!([0, 15, 16, 30, 31, 1020, 1023, SSD, 8191, 8192 + 1024]
+        .iter()
+        .all(|&line| !lines::serve(line)));
 }
 
 #[test]

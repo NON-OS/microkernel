@@ -20,6 +20,7 @@ pub mod aarch64 {
     }
 
     pub mod interrupt_controller {
+        mod gic_lines;
         pub mod lines;
 
         pub mod apple_aic {
@@ -50,7 +51,11 @@ pub mod aarch64 {
         /// The step of `lines::serve` after it found no handler, for a claim
         /// that lands between the two.
         pub fn after_no_handler(line: u32) -> bool {
-            apple_aic::close_unclaimed(line)
+            if apple_aic::active() {
+                apple_aic::close_unclaimed(line)
+            } else {
+                gic_lines::close_unclaimed(line)
+            }
         }
     }
 }

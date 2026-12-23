@@ -30,6 +30,9 @@ pub mod serial {
         pub fn hex(&mut self, _: u64) -> &mut Self {
             self
         }
+        pub fn dec(&mut self, _: u64) -> &mut Self {
+            self
+        }
         pub fn end(&mut self) {}
     }
 }
