@@ -43,7 +43,7 @@ The wall clock is not read from the RTC on each call. `sys::clock::init` records
 
 | Item | Where | What it does |
 |---|---|---|
-| `unix_ms` | [`src/sys/clock/core/time.rs:51`](../../src/sys/clock/core/time.rs#L51 "unix_ms") | Wall time in milliseconds. |
+| `unix_ms` | [`src/sys/clock/core/time.rs:55`](../../src/sys/clock/core/time.rs#L55 "unix_ms") | Wall time in milliseconds. |
 | `struct Time` / `get_time` | [`src/sys/clock/time.rs:23`](../../src/sys/clock/time.rs#L23 "Time") / [`:29`](../../src/sys/clock/time.rs#L29 "get_time") | Local hour, minute and second with the timezone policy offset. |
 | `struct IrqMutex` | [`src/sys/sync/irq_mutex/state.rs:26`](../../src/sys/sync/irq_mutex/state.rs#L26 "IrqMutex") | A spin lock that masks local interrupts; the guard restores them. |
 | `register_callback` | [`src/sys/timer/callback.rs:33`](../../src/sys/timer/callback.rs#L33 "register_callback") | A periodic callback; at most 16, `None` past that. |

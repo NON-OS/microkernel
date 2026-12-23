@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel wall clock: the boot Unix time, milliseconds since boot from
+//! the TSC, and the NTP offset.
+
 use core::sync::atomic::Ordering;
 
 use super::consts::{BOOT_TSC, BOOT_UNIX_MS, NTP_OFFSET_MS, TSC_HZ};
@@ -38,7 +41,8 @@ pub fn base_unix_ms() -> u64 {
 pub fn since_boot_ms() -> u64 {
     let tsc_hz = TSC_HZ.load(Ordering::Relaxed);
     if tsc_hz == 0 {
-        return crate::time::timestamp_millis().saturating_sub(BOOT_UNIX_MS.load(Ordering::Relaxed));
+        return crate::time::timestamp_millis()
+            .saturating_sub(BOOT_UNIX_MS.load(Ordering::Relaxed));
     }
 
     let boot_tsc = BOOT_TSC.load(Ordering::Relaxed);

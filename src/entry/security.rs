@@ -11,6 +11,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot security entry: log the loader's verdicts from the handoff, and
+//! apply then wipe the loader's RNG seed.
+
 use crate::boot::handoff::BootHandoffV1;
 use crate::sys::serial;
 
@@ -54,7 +57,10 @@ fn log_entropy(handoff: &BootHandoffV1) {
             // the EFI_RNG_PROTOCOL of the firmware made it; otherwise it is the
             // loader counter and clock, mixed in and never counted.
             if handoff.has_flag(crate::boot::handoff::flags::RNG_FIRMWARE) {
-                crate::crypto::util::rng::vouch(crate::crypto::util::rng::Device::Firmware, &handoff.rng.seed32);
+                crate::crypto::util::rng::vouch(
+                    crate::crypto::util::rng::Device::Firmware,
+                    &handoff.rng.seed32,
+                );
                 serial::println(b"[NONOS] RNG seed: from the firmware's EFI_RNG_PROTOCOL");
             }
             // Consumed, so it has no reason to stay in the handoff page for

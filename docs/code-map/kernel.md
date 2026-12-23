@@ -1,6 +1,6 @@
 # Code map: the kernel
 
-`src/` is the kernel crate: a `no_std` Rust microkernel whose crate root declares 26 top-level modules [`src/lib.rs:80`](../../src/lib.rs#L80 "arch"), plus the binary entry `kernel_entry` [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"). Each module has an [internals](../internals/README.md) page that maps its subtree; this page gives sizes and the door to each. Back to the [code map](README.md).
+`src/` is the kernel crate: a `no_std` Rust microkernel whose crate root declares 26 top-level modules [`src/lib.rs:84`](../../src/lib.rs#L84 "arch"), plus the binary entry `kernel_entry` [`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry"). Each module has an [internals](../internals/README.md) page that maps its subtree; this page gives sizes and the door to each. Back to the [code map](README.md).
 
 Sizes are tracked files and newline counts from `git ls-files`, every file included, binary files too, taken on 2026-12-20. A module counts every file under `src/<module>/`; a root file counts itself. The [internals index](../internals/README.md) counts Rust files only, and on 2026-12-20 its figures no longer match the tree (for example 232 files for `kernel_core`, where the tree holds 239 Rust files).
 
@@ -39,7 +39,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 
 ## How the modules layer
 
-The [module layers](../internals/module-layers.md) page groups these into boot, core, mechanisms, platform, hardware, data and support, and [module dependencies](../internals/module-dependencies.md) draws the main call paths. `arch` is the largest module; x86_64 is the only release target and any other architecture is refused at compile time unless `nonos-arch-preview` is set [`src/lib.rs:29`](../../src/lib.rs#L29 "nonos-arch-preview").
+The [module layers](../internals/module-layers.md) page groups these into boot, core, mechanisms, platform, hardware, data and support, and [module dependencies](../internals/module-dependencies.md) draws the main call paths. `arch` is the largest module; x86_64 is the only release target and any other architecture is refused at compile time unless `nonos-arch-preview` is set [`src/lib.rs:31`](../../src/lib.rs#L31 "nonos-arch-preview").
 
 ## Limits
 

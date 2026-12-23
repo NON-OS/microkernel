@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NONOS kernel crate: the ring-0 microkernel, its architecture trees,
+//! memory, processes, IPC, capabilities, system calls and the kernel side
+//! of each capsule.
+
 #![no_std]
 #![cfg_attr(not(feature = "std"), feature(alloc_error_handler))]
 #![feature(abi_x86_interrupt)]

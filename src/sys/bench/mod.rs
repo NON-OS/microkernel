@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot benchmarks: named and one-shot time marks, measured spans and the
+//! micro suite behind its feature.
+
 mod mark;
 mod mark_named;
 mod mark_once;

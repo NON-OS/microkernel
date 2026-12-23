@@ -42,7 +42,7 @@ flowchart LR
 ## The whole, in one pass
 
 - Boot: `nonos-bootloader` is the UEFI loader for the signed kernel image [`nonos-bootloader/README.md:3`](../../nonos-bootloader/README.md#L3 "UEFI"). It reads its trust roots from `nonos-data`, the public half of the trust chain [`nonos-data/README.md:3`](../../nonos-data/README.md#L3 "keystore"), and the trailers `nonos-stark-enroll` writes [`nonos-stark-enroll/README.md:3`](../../nonos-stark-enroll/README.md#L3 "trailers"). The kernel links `nonos-boot-measure` to check the loader that started it [`nonos-boot-measure/README.md:3`](../../nonos-boot-measure/README.md#L3 "bootloader").
-- Kernel: `src/` declares its modules in the crate root [`src/lib.rs:80`](../../src/lib.rs#L80 "arch"); see [kernel](kernel.md).
+- Kernel: `src/` declares its modules in the crate root [`src/lib.rs:84`](../../src/lib.rs#L84 "arch"); see [kernel](kernel.md).
 - Capsules: a capsule is admitted by a v5 Poseidon path folded to the kernel root; no proof is checked per capsule, and any other trailer is refused [`src/security/capsule_attest/path.rs:17`](../../src/security/capsule_attest/path.rs#L17 "NZKPATH2"). See [userland](userland.md).
 - Proofs: the `*_proofs` crates mount real kernel or capsule source by `#[path]` and test it on the host [`userland/README.md:60`](../../userland/README.md#L60 "_proofs"); `verification/` holds runnable proofs, Kani, Verus and Lean [`verification/README.md:35`](../../verification/README.md#L35 "Kani"); `formal/` is one Lean 4 state machine of the security-critical core [`formal/README.md:5`](../../formal/README.md#L5 "formal").
 - Tools: `tools/` holds the host programs that build, seal, boot, measure and check [tools/README.md:3](../../tools/README.md#L3 "tools"); none runs on a NONOS machine.

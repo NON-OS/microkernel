@@ -2,7 +2,7 @@
 
 `src/thought/` holds two pure rules for the thought, a running model treated as a kernel object ([roadmap](../roadmap/thought.md)). The KV page rule says which physical page backs each logical page of the working memory of a thought, and guarantees that a fork copies no byte and that no thought ever sees the write of another. The grant filter says what a thought may reach, and guarantees that a forked thought never holds more than its parent and that recall keeps only records under a granted label ([`src/thought/mod.rs:17`](../../src/thought/mod.rs#L17 "thought")).
 
-Both rules are in the tree, not yet gated. No kernel path calls them yet: the module is declared in [`src/lib.rs:102`](../../src/lib.rs#L102 "thought") and nothing else under `src/` names it. There is no `thought_*` system call, no scheduler integration and no sleep to NVMe.
+Both rules are in the tree, not yet gated. No kernel path calls them yet: the module is declared in [`src/lib.rs:106`](../../src/lib.rs#L106 "thought") and nothing else under `src/` names it. There is no `thought_*` system call, no scheduler integration and no sleep to NVMe.
 
 ## The page rule
 

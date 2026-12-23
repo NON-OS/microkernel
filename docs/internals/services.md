@@ -29,7 +29,7 @@ flowchart LR
 
 ## The registry
 
-`ENDPOINTS` is one `spin::Mutex<Vec<ServiceEndpoint>>`, at most `MAX_SERVICES` (256) entries ([`src/services/registry.rs:64-65`](../../src/services/registry.rs#L64-L65 "ENDPOINTS")). Registration refuses an owner that does not hold the caps the name needs, refuses a name or a port already taken by another, and accepts the same triple again as a no-op:
+`ENDPOINTS` is one `spin::Mutex<Vec<ServiceEndpoint>>`, at most `MAX_SERVICES` (256) entries ([`src/services/registry.rs:68-69`](../../src/services/registry.rs#L68-L69 "ENDPOINTS")). Registration refuses an owner that does not hold the caps the name needs, refuses a name or a port already taken by another, and accepts the same triple again as a no-op:
 
 [`src/services/registry.rs:68-79`](../../src/services/registry.rs#L68-L79 "register_endpoint")
 ```rust
@@ -65,7 +65,7 @@ Callers: the spawn install path registers the service port of a capsule, and `Mk
 
 | Item | Where | What it does |
 |---|---|---|
-| `lookup_service` / `lookup_port` | [`src/services/registry.rs:86`](../../src/services/registry.rs#L86 "lookup_service") / [`:90`](../../src/services/registry.rs#L90 "lookup_port") | Find an endpoint by name or port; a clone, the lock dropped. |
+| `lookup_service` / `lookup_port` | [`src/services/registry.rs:89`](../../src/services/registry.rs#L89 "lookup_service") / [`src/services/registry.rs:93`](../../src/services/registry.rs#L93 "lookup_port") | Find an endpoint by name or port; a clone, the lock dropped. |
 | `struct ServiceEndpoint` | [`src/services/registry/endpoint.rs:22`](../../src/services/registry/endpoint.rs#L22 "ServiceEndpoint") | Name, port, pid, required caps, and `held_to`. |
 | `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | A `ServiceCap` against the endpoint caps and its expiry. |
 | `lifecycle::register` / `tick` | [`src/services/lifecycle/registry.rs:41`](../../src/services/lifecycle/registry.rs#L41 "register") / [`:50`](../../src/services/lifecycle/registry.rs#L50 "tick") | Name a `CapsuleState`; poll liveness, called once a second from init ([`src/userspace/init/supervisor/loop_impl.rs:35`](../../src/userspace/init/supervisor/loop_impl.rs#L35 "tick")). |
@@ -73,7 +73,7 @@ Callers: the spawn install path registers the service port of a capsule, and `Mk
 
 ## Limits
 
-- The registry is one global lock and a linear scan; it holds 256 endpoints ([`src/services/registry.rs:64`](../../src/services/registry.rs#L64 "MAX_SERVICES")).
+- The registry is one global lock and a linear scan; it holds 256 endpoints ([`src/services/registry.rs:67`](../../src/services/registry.rs#L67 "MAX_SERVICES")).
 - O-K4 (an IPC round trip published against a verified microkernel and Linux pipes) is open ([OS rows](../release/0.9.4/os.md)).
 
 ## Check it yourself
