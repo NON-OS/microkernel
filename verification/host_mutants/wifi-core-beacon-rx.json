@@ -1,0 +1,101 @@
+[
+ {
+  "name": "wifi-bcnrx-short-taken",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "if f.len() < MAC_HEADER_LEN + 12 || f[0] != 0x80 {",
+  "new": "if f.len() < MAC_HEADER_LEN || f[0] != 0x80 {",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-non-beacon-taken",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "|| f[0] != 0x80 {",
+  "new": "{",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-transmitter-unchecked",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "if f[10..16] != self.bssid || f[16..22] != self.bssid {",
+  "new": "if f[16..22] != self.bssid {",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-bssid-unchecked",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "if f[10..16] != self.bssid || f[16..22] != self.bssid {",
+  "new": "if f[10..16] != self.bssid {",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-bare-ignored",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "let mmie = Mmie::from_tail(&f[MAC_HEADER_LEN..]).ok_or(MgmtDrop::Unprotected)?;",
+  "new": "let Some(mmie) = Mmie::from_tail(&f[MAC_HEADER_LEN..]) else { return Ok(()) };",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-key-id-unchecked",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "if mmie.key_id != id || bip_verify_beacon",
+  "new": "if bip_verify_beacon",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-mic-unchecked",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "|| bip_verify_beacon(f, key).is_none() {",
+  "new": "{",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-replay-equal-taken",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "if mmie.ipn <= self.pmf.bipn_floor {",
+  "new": "if mmie.ipn < self.pmf.bipn_floor {",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-replay-unchecked",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "        if mmie.ipn <= self.pmf.bipn_floor {\n            return Err(MgmtDrop::Replay);\n        }\n",
+  "new": "",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-floor-kept",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "        self.pmf.bipn_floor = mmie.ipn;\n",
+  "new": "",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bcnrx-refusal-verified",
+  "file": "userland/nonos_wifi_core/src/station/beacon.rs",
+  "old": "            Err(why) => BeaconRx::Refused(why),",
+  "new": "            Err(_) => BeaconRx::Verified,",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
