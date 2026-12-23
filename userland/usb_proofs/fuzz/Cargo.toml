@@ -37,4 +37,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "usb_hid_wire"
+path = "fuzz_targets/usb_hid_wire.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
