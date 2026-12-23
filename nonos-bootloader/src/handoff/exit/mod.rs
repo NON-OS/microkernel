@@ -33,6 +33,8 @@ mod orchestrate_aarch64;
 mod params;
 #[cfg(target_arch = "x86_64")]
 mod validate;
+#[cfg(target_arch = "x86_64")]
+mod way_out;
 
 #[cfg(target_arch = "x86_64")]
 pub use orchestrate::exit_and_jump;

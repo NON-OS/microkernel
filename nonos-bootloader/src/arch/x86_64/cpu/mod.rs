@@ -22,6 +22,7 @@ mod platform;
 mod ports;
 mod rdrand;
 mod rdseed;
+mod running;
 mod security;
 mod transmit;
 
@@ -31,4 +32,5 @@ pub use platform::{image_size, ELF_MACHINE, IMAGE_ALIGN, PC_TPM_WINDOW, REQUIRE_
 pub use ports::{console_byte, halt_with_code, pci_config_read, post_byte};
 pub use rdrand::hw_random;
 pub use rdseed::hw_seed;
+pub use running::{five_level_paging, stack_pointer};
 pub use security::security_features;

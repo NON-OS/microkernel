@@ -21,3 +21,9 @@ pub mod constants;
 
 #[path = "../../src/paging/fb_window.rs"]
 pub mod fb_window;
+
+/// The way out of the loader through the new tables, and the walk it reads.
+#[path = "../../src/paging/leaving.rs"]
+pub mod leaving;
+#[path = "../../src/paging/walk.rs"]
+pub mod walk;

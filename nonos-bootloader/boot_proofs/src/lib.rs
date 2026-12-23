@@ -73,6 +73,8 @@ mod kept_tests;
 #[cfg(test)]
 mod kernel_pcr_tests;
 #[cfg(test)]
+mod leaving_tests;
+#[cfg(test)]
 mod measured_rule_tests;
 #[cfg(test)]
 mod mmap_copy_tests;

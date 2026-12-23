@@ -18,7 +18,7 @@
 
 use super::advice::Advice;
 
-pub const PLATFORM: [(&[u8], Advice); 4] = [
+pub const PLATFORM: [(&[u8], Advice); 6] = [
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
         what: b"Its rollback index is below the floor this machine keeps, so a newer release already booted here. Older releases stay refused so known flaws cannot come back.",
@@ -38,5 +38,15 @@ pub const PLATFORM: [(&[u8], Advice); 4] = [
         title: b"This machine is not supported",
         what: b"The processor lacks a feature N\xD8NOS needs, such as NX or 36-bit physical addresses.",
         remedy: b"Use a 64-bit machine from the last ten years, or check the firmware settings.",
+    }),
+    (b"Memory layout", Advice {
+        title: b"The firmware layout is not supported",
+        what: b"The loader checked the way into the kernel before leaving the firmware, and one part of it would not be in reach. Going on would have reset the machine without a word.",
+        remedy: b"Turn off 5-level paging (LA57) in the firmware if it is on, or update the firmware. Report the reason below with the model of the machine.",
+    }),
+    (b"Not enough memory", Advice {
+        title: b"Not enough memory to start",
+        what: b"The firmware had no free memory left where the kernel needs it.",
+        remedy: b"Remove devices that are not needed to start, or use a machine with more memory.",
     }),
 ];
