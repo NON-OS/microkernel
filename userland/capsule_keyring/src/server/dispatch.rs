@@ -18,12 +18,13 @@ use alloc::vec::Vec;
 
 use super::handlers;
 use crate::protocol::{
-    encode_response, Request, EACCES, EINVAL, OP_COUNT, OP_DELETE, OP_LIST, OP_LIST_WALLET_RAILS,
-    OP_LOCK, OP_METADATA, OP_RETRIEVE, OP_SHIELD_MATERIAL, OP_SHIELD_OPEN, OP_SHIELD_SEAL,
-    OP_SIGN_NOX_STAKE, OP_SIGN_NOX_STAKE_APPROVE, OP_SIGN_NOX_STAKE_LOCKED, OP_SIGN_NOX_UNSTAKE,
-    OP_SIGN_TX, OP_SIGN_TYPED_DATA, OP_STORE, OP_UNLOCK, OP_VAULT_OPEN, OP_VAULT_SEAL,
-    OP_WALLET_ADDRESS, OP_WALLET_DERIVE, OP_WALLET_EXPORT, OP_WALLET_GENERATE,
-    OP_WALLET_GENERATE_HD, OP_WALLET_IMPORT, OP_WALLET_RECOVER,
+    encode_response, Request, EACCES, EINVAL, OP_BACKUP_CHECK, OP_BACKUP_POLL, OP_BACKUP_SEAL,
+    OP_COUNT, OP_DELETE, OP_LIST, OP_LIST_WALLET_RAILS, OP_LOCK, OP_METADATA, OP_RETRIEVE,
+    OP_SHIELD_MATERIAL, OP_SHIELD_OPEN, OP_SHIELD_SEAL, OP_SIGN_NOX_STAKE,
+    OP_SIGN_NOX_STAKE_APPROVE, OP_SIGN_NOX_STAKE_LOCKED, OP_SIGN_NOX_UNSTAKE, OP_SIGN_TX,
+    OP_SIGN_TYPED_DATA, OP_STORE, OP_UNLOCK, OP_VAULT_OPEN, OP_VAULT_SEAL, OP_WALLET_ADDRESS,
+    OP_WALLET_DERIVE, OP_WALLET_EXPORT, OP_WALLET_GENERATE, OP_WALLET_GENERATE_HD,
+    OP_WALLET_IMPORT, OP_WALLET_RECOVER,
 };
 use crate::store::Store;
 
@@ -103,6 +104,9 @@ pub fn dispatch(
         OP_SHIELD_OPEN => handlers::shield_open(store, req, sender_pid),
         OP_VAULT_OPEN => handlers::vault_open(store, req, sender_pid),
         OP_LIST_WALLET_RAILS => handlers::list_wallet_rails(req),
+        OP_BACKUP_SEAL => crate::backup::seal(store, req, sender_pid),
+        OP_BACKUP_CHECK => crate::backup::check(store, req, sender_pid),
+        OP_BACKUP_POLL => crate::backup::poll(req, sender_pid),
         _ => encode_response(req.seq, EINVAL, &[]),
     }
 }

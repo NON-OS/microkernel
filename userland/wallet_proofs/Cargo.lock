@@ -169,6 +169,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_backup"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd",
+ "nonos_lock",
+ "nonos_seal",
+]
+
+[[package]]
 name = "nonos_beacon_light"
 version = "0.1.0"
 dependencies = [
@@ -388,6 +397,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "wallet_proofs"
 version = "0.3.0"
 dependencies = [
+ "nonos_backup",
  "nonos_beacon_light",
  "nonos_eth_proof",
  "nonos_eth_rpc",

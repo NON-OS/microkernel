@@ -34,6 +34,7 @@ pub mod format;
 pub mod job;
 pub mod password;
 pub mod seal;
+pub mod wire;
 
 pub use format::{Header, Refused, HEADER_LEN};
 pub use seal::{open, seal, PARAMS};
