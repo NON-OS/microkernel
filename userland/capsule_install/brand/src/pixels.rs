@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Two small pieces the mark needs: its header, and blending.
+//! Two small pieces the logo needs: its header, and blending.
 
 /// Width (at 4) or height (at 6) from an NXM1 header.
 pub fn dim(b: &[u8], at: usize) -> Option<u32> {

@@ -16,10 +16,9 @@
 """The installer's brand assets, from the files the loader carries
 (nonos-bootloader/assets): Geist cut to static Regular and Medium
 TrueType (the toolkit's rasteriser reads static faces), JetBrains Mono, and
-the official Ø (nonos-icon-cyan.svg) as 8-bit coverage with its glow, each
-"NXM1", width and height as u16 LE, then the bytes; and the logo with its
-wordmark (paper/logo/nonos-logo-white.svg) as coverage alone. Needs fontTools, brotli,
-Pillow and rsvg-convert; the outputs are committed."""
+the logo with its wordmark (paper/logo/nonos-logo-white.svg) as 8-bit
+coverage: "NXM1", width and height as u16 LE, then the bytes. Needs
+fontTools, brotli, Pillow and rsvg-convert; the outputs are committed."""
 
 import argparse
 import io
@@ -29,7 +28,7 @@ import subprocess
 
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image, ImageFilter
+from PIL import Image
 
 LOADER = "../../../../nonos-bootloader/assets"
 
@@ -39,18 +38,6 @@ def geist(src, weight, out):
     instantiateVariableFont(font, {"wght": weight}, inplace=True)
     font.flavor = None
     font.save(out)
-
-
-def mark(svg, px, out):
-    png = subprocess.run(["rsvg-convert", "-h", str(px), svg], check=True, capture_output=True).stdout
-    a = Image.open(io.BytesIO(png)).getchannel("A")
-    pad = px // 2
-    big = Image.new("L", (a.width + 2 * pad, a.height + 2 * pad))
-    big.paste(a, (pad, pad))
-    glow = big.filter(ImageFilter.GaussianBlur(px / 7)).point(lambda v: min(255, v * 2))
-    for img, name in ((a, out), (glow, out.replace(".nxm", "-glow.nxm"))):
-        with open(name, "wb") as f:
-            f.write(b"NXM1" + struct.pack("<HH", img.width, img.height) + img.tobytes())
 
 
 def logo(svg, px, out):
@@ -67,8 +54,6 @@ def main():
     for weight, name in ((400, "Regular"), (500, "Medium")):
         geist(f"{a.loader}/fonts/GeistVariable.woff2", weight, f"Geist-{name}.ttf")
     shutil.copy(f"{a.loader}/fonts/JetBrainsMono-Regular.ttf", "JetBrainsMono-Regular.ttf")
-    for px in (56, 96, 150):
-        mark(f"{a.loader}/brand/nonos-icon-cyan.svg", px, f"mark-{px}.nxm")
     logo("../../../../paper/logo/nonos-logo-white.svg", 132, "logo-132.nxm")
 
 

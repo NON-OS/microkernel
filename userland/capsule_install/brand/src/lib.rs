@@ -15,29 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! NØNOS's look for the installer and first-boot setup: its faces, palette,
-//! mark and frame, the same as the bootloader's screens.
+//! logo and screens, over the wallpapers the store carries.
 
 #![no_std]
 
 extern crate alloc;
 
 mod faces;
-mod frame;
-mod labels;
 mod logo;
-mod mark;
 pub mod palette;
 pub mod pictures;
 mod pixels;
 mod release;
-pub mod scale;
 pub mod screen;
 mod type_set;
 
 pub use faces::Face;
-pub use frame::emblem;
-pub use labels::{label, label_w, marker};
 pub use logo::{logo, logo_w};
-pub use mark::mark;
 pub use release::release;
 pub use type_set::{ascent, line_h, measure, text};
