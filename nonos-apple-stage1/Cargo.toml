@@ -24,9 +24,9 @@ bench = false
 # stage that uses no FP or SIMD register.
 [dependencies]
 blake3 = { version = "1.5", default-features = false, features = ["pure"] }
-ed25519-dalek = { version = "2.1.1", default-features = false }
-# Pinned at the version that fixed RUSTSEC-2024-0344, as the loader pins it.
-curve25519-dalek = { version = "4.1.3", default-features = false }
+ed25519-dalek = { version = "3.0.0", default-features = false }
+# Pinned at the release the loader pins.
+curve25519-dalek = { version = "5.1.0", default-features = false }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 nonos-attest-path = { path = "../nonos-attest-path" }
 nonos-boot-measure = { path = "../nonos-boot-measure" }
@@ -37,7 +37,7 @@ nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49
 
 [build-dependencies]
 blake3 = "1.5"
-ed25519-dalek = { version = "2.1", default-features = false }
+ed25519-dalek = { version = "3.0.0", default-features = false }
 
 # The image checks of the loader name a development-only feature, dev-attest,
 # that admits a path-only trailer. The stage never has it: declared here as
