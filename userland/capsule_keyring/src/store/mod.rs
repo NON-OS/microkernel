@@ -23,6 +23,7 @@ mod generation;
 mod insert;
 mod list;
 mod lock;
+mod made;
 mod metadata;
 mod named;
 mod retrieve;

@@ -31,6 +31,15 @@ pub struct VaultState {
     /// not answered since: past the patience a new wallet is asked twice
     /// rather than refused (`event::replace_rule`).
     pub silent_since: Option<i64>,
+    /// A wallet on its way from the keyring, and the ticket that names it,
+    /// kept until the wallet is in hand (`event::custody::making`).
+    pub making: Option<crate::wallet::event::custody::making::Making>,
+    /// The wallet held is one whose words nobody confirmed: it has no usable
+    /// account and no address on screen until it is finished or removed
+    /// (`event::custody::unfinished`).
+    pub unfinished: bool,
+    /// Its record on the disk says so too, and must be cleared first.
+    pub marked: bool,
     /// A vault is on the disk that this boot could not open or name: a new
     /// wallet over it is asked twice (`event::may_replace`).
     pub present: bool,

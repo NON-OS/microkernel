@@ -34,7 +34,13 @@ impl Wallet {
         if self.hydrate_again() {
             return Some(true);
         }
-        if !self.state.acct.address_ready {
+        /* A wallet being made: one ask of the keyring per tick. */
+        if let Some(changed) = super::event::custody::generate::tick(&mut self.state) {
+            self.last_active = mk_uptime_ms();
+            return Some(changed);
+        }
+        /* Words on screen are put away by the idle lock like an account. */
+        if !self.state.acct.address_ready && !self.state.keys.backup_active {
             return Some(false);
         }
         /* Left alone: the window locks by itself (`event::idle_lock`). The
@@ -49,6 +55,9 @@ impl Wallet {
             let _ = super::event::lock(&mut self.state);
             self.state.status = b"locked after five minutes without a press";
             return Some(true);
+        }
+        if !self.state.acct.address_ready {
+            return Some(false);
         }
         /* Accounts the list on disk names that did not come back at boot
          * are asked for again every few seconds until they do. */

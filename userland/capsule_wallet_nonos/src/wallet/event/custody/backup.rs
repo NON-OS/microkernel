@@ -19,10 +19,25 @@ use zeroize::Zeroize;
 
 use crate::wallet::state::State;
 
-/// The user confirms the phrase is written down: wipe it from this capsule
-/// and close the backup screen. From here on the phrase exists only where
-/// the user wrote it; there is no way to show it again.
+pub const SURE: &str = "Read them back from the paper once. They are never shown again after \
+     this. Press again when all of them are there.";
+
+/// The user confirms the phrase is written down: the wallet is finished,
+/// the words are wiped from this capsule and the backup screen closes. From
+/// here on the phrase exists only where the user wrote it; there is no way
+/// to show it again, so the first press asks and the second goes on. While the disk still calls the wallet unfinished the
+/// words stay up, and the screen says why.
 pub fn confirm_backup(state: &mut State) -> EventOutcome {
+    if !state.keys.armed {
+        state.keys.armed = true;
+        state.failure = Some(SURE);
+        return EventOutcome::Repaint;
+    }
+    state.keys.armed = false;
+    state.failure = None;
+    if !super::unfinished::finished(state) {
+        return EventOutcome::Repaint;
+    }
     wipe_backup(state);
     state.status = b"phrase confirmed, keep it offline";
     EventOutcome::Repaint
@@ -32,4 +47,5 @@ pub fn wipe_backup(state: &mut State) {
     state.custody.backup_words.zeroize();
     state.custody.backup_count = 0;
     state.keys.backup_active = false;
+    state.keys.armed = false;
 }

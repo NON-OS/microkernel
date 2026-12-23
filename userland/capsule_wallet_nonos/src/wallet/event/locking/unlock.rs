@@ -28,13 +28,15 @@ pub(super) const NO_KEYRING: &str =
 fn opened(state: &mut State) -> EventOutcome {
     state.locked = false;
     state.failure = None;
-    state.net.probe_step = 1;
-    crate::wallet::shield::open::ensure(state);
+    if state.acct.address_ready {
+        state.net.probe_step = 1;
+        crate::wallet::shield::open::ensure(state);
+    }
     EventOutcome::Repaint
 }
 
 pub fn unlock(state: &mut State) -> EventOutcome {
-    if !state.acct.address_ready {
+    if !state.acct.address_ready && !state.vault.unfinished {
         state.locked = false;
         return EventOutcome::Repaint;
     }

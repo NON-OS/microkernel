@@ -28,6 +28,9 @@ pub fn refusal(code: i32, invalid: &'static [u8]) -> &'static [u8] {
         -28 => b"the keyring is full: no room for another wallet",
         -11 => b"the keyring did not answer: try again in a moment",
         -22 => invalid,
+        -16 => {
+            b"the keyring still holds a wallet this window began: finish or remove that one first"
+        }
         _ => b"the keyring refused, for a reason it did not name",
     }
 }

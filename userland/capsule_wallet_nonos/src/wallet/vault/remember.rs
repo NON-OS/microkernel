@@ -37,7 +37,7 @@ mod remember_recall;
 #[path = "remember_words.rs"]
 mod remember_words;
 pub use remember_prefs::{
-    recall_accounts, recall_kind, recall_network, remember_accounts, remember_kind,
+    recall_accounts, recall_came, recall_kind, recall_network, remember_accounts, remember_kind,
     remember_network,
 };
 pub use remember_recall::{recall, Recall};

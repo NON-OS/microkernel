@@ -84,6 +84,11 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_87_withdraw_too_much", crate::pool_forms::too_much()),
         ("side_88_notes_refused", crate::notes_states::refused()),
         ("side_89_settings_refused", crate::settings_states::refused()),
+        ("side_72_words_again", crate::finish_states::words_again()),
+        ("side_70_making", crate::finish_states::making()),
+        ("side_73_unfinished", crate::finish_states::unfinished()),
+        ("side_74_unfinished_remove", crate::finish_states::removing()),
+        ("side_71_words", crate::finish_states::words()),
         ("side_90_home_split", split(private_home())),
         ("side_91_home_untagged", untagged()),
         ("side_92_home_no_route", side_states::no_route(public_home())),
@@ -112,6 +117,7 @@ pub fn check_all() {
     crate::activity_states::activity_presses();
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();
+    crate::finish_states::finish_presses();
     crate::scroll_rules::scroll_all();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {

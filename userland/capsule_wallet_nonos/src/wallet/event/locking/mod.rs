@@ -18,7 +18,7 @@
 pub(crate) mod idle_lock;
 pub(in crate::wallet::event) mod keep;
 pub(in crate::wallet::event) mod keep_disk;
-pub(in crate::wallet::event) mod keep_plan;
+pub(crate) mod keep_plan;
 pub(in crate::wallet::event) mod kept_status;
 pub(in crate::wallet::event) mod lock;
 pub mod stale;

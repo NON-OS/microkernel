@@ -9,7 +9,8 @@ Keep an Ethereum account on NONOS: create it or restore it from recovery words, 
 ## Read this first: recovery words
 
 - The recovery words are the account. Whoever has them can take everything it holds, on every network, and nothing can undo that.
-- NONOS shows a new wallet words once, on the `Recovery phrase` screen, straight after the wallet is made. The screen has no back button. `I wrote them down` is the only way on, and it wipes the words from the screen.
+- NONOS shows the words of a new wallet on one screen, `Write these words on paper`, all of them at once at every Text size. The screen has no back button. `I wrote them down` asks you to read them back, and `All are on paper` wipes them; after that they are never shown again. The wallet shows no address before that, so nothing can be paid to words nobody wrote down.
+- If the window or the machine stops before then, the next start says `This wallet is not finished.` `Finish` shows the words again. `Remove it`, pressed twice, takes the keys and words off this computer. Only a wallet that never showed an address is offered for removal.
 - Write them on paper, in order. Never type them into a website, and never take a picture of them.
 - The copy NONOS keeps is sealed to this machine, its firmware and its kernel. After a firmware or kernel update, or on another machine, the sealed copy does not open. A live boot keeps nothing past power off, and a failed seal keeps nothing past reboot. In each case only the words bring the account back. If you lose the words then, the account is gone. NONOS cannot recover it.
 - A wallet imported from a private key has no words. Keep the key itself written down, offline, before you import it.
@@ -29,7 +30,7 @@ The first screen offers three buttons:
 
 | Button | What happens |
 |---|---|
-| `Create a wallet` | The keyring draws 256 bits of randomness from the machine mixed hardware sources at a time and makes 24-word BIP39 phrases until one carries the tag of LONEWOLF, the terminal wallet of the shielded pool, so its restore takes these words too. The tag fixes 12 bits, so the phrase kept carries 244 bits of randomness. The phrase is shown once. A wallet made earlier with 12 words opens unchanged; LONEWOLF does not take those words. |
+| `Create a wallet` | The keyring draws 256 bits of randomness from the machine mixed hardware sources at a time and makes 24-word BIP39 phrases until one carries the tag of LONEWOLF, the terminal wallet of the shielded pool, so its restore takes these words too. The tag fixes 12 bits, so the phrase kept carries 244 bits of randomness. While the keyring looks, the screen counts the seconds and `Stop` pauses it. If the keyring does not answer, `Create a wallet` goes on with the same request: one request makes one wallet. A wallet made earlier with 12 words opens unchanged; LONEWOLF does not take those words. |
 | `Import a private key` | Type the key as 64 hex digits, `0x` optional. Each digit shows as a dot, and the key goes straight to the keyring. |
 | `Restore from recovery words` | Type 12, 15, 18, 21 or 24 words in order, separated by spaces. They show as dots unless you choose `Show the words`. The BIP39 checksum is checked before anything is derived, so a mistyped phrase is refused and never opens a wrong account. |
 
@@ -102,8 +103,8 @@ The app list of setup has a `Wallet` switch. When it is turned off, the wallet d
 The code behind each section, at the commit in the footer.
 
 - Create, restore or import
-  - The three buttons: `ways` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs:58-62`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs#L58-L62 "ways").
-  - 24 words carrying the LONEWOLF tag: `lonewolf_tagged` in [`userland/nonos_hd/src/bip39/tag.rs:30`](../../userland/nonos_hd/src/bip39/tag.rs#L30 "lonewolf_tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:35`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L35 "WORDS").
+  - The three buttons: `ways` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs:43-47`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs#L43-L47 "ways").
+  - 24 words carrying the LONEWOLF tag: `lonewolf_tagged` in [`userland/nonos_hd/src/bip39/tag.rs:30`](../../userland/nonos_hd/src/bip39/tag.rs#L30 "lonewolf_tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/new_words.rs:27`](../../userland/capsule_keyring/src/server/new_words.rs#L27 "WORDS").
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
   - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:25`](../../userland/capsule_keyring/src/server/words_own.rs#L25 "MAX_ACCOUNT_INDEX").

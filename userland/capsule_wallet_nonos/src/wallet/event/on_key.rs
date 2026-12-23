@@ -43,6 +43,10 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if let Some(out) = super::focus_key::first(state, code) {
         return out;
     }
+    /* Before a wallet is finished only the buttons on screen answer. */
+    if state.vault.unfinished || state.vault.making.is_some_and(|m| m.running) {
+        return super::focus_key::last(state, code).unwrap_or(EventOutcome::Idle);
+    }
     if let Some(out) = (code == KEY_ENTER).then(|| held_back(state, None)).flatten() {
         return out;
     }

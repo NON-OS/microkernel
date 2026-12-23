@@ -69,6 +69,10 @@ mod layout_frame;
 mod layout_tests;
 #[path = "layout_width_tests.rs"]
 mod layout_width_tests;
+#[path = "new_wallet_disk_tests.rs"]
+mod new_wallet_disk_tests;
+#[path = "new_wallet_tests.rs"]
+mod new_wallet_tests;
 #[path = "replace_tests.rs"]
 mod replace_tests;
 #[path = "retired_tests.rs"]

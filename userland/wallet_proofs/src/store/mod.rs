@@ -35,6 +35,8 @@ mod insert;
 mod list;
 #[path = "../../../capsule_keyring/src/store/lock.rs"]
 mod lock;
+#[path = "../../../capsule_keyring/src/store/made.rs"]
+mod made;
 #[path = "../../../capsule_keyring/src/store/metadata.rs"]
 mod metadata;
 #[path = "../../../capsule_keyring/src/store/named.rs"]

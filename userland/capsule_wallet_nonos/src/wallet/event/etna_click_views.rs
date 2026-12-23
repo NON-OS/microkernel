@@ -25,11 +25,34 @@ use crate::wallet::state::{
     State, VIEW_ACCOUNTS, VIEW_IMPORT, VIEW_NOX, VIEW_RECEIVE, VIEW_RECOVER,
 };
 
+/// A wallet whose words nobody confirmed: finish it or remove it.
+pub(super) fn unfinished(state: &mut State, press: Press) -> EventOutcome {
+    use super::custody::unfinished::{finish, remove};
+    match press {
+        Press::Footer(0) => finish(state),
+        Press::Footer(1) => remove(state),
+        Press::Dismiss => {
+            state.failure = None;
+            state.keys.armed = false;
+            EventOutcome::Repaint
+        }
+        _ => EventOutcome::Idle,
+    }
+}
+
 /// The first screen: make a wallet, import a key, or restore from words.
 pub(super) fn welcome(state: &mut State, press: Press) -> EventOutcome {
+    use super::custody::generate::{generate, stop};
+    match state.vault.making {
+        Some(m) if m.running => {
+            return if press == Press::Footer(0) { stop(state) } else { EventOutcome::Idle };
+        }
+        Some(_) if press == Press::Footer(0) => return generate(state),
+        _ => {}
+    }
     match press {
         Press::Footer(0) => match super::may_replace(state) {
-            Ok(()) => super::custody::generate::generate(state),
+            Ok(()) => generate(state),
             Err(why) => {
                 state.failure = Some(why);
                 EventOutcome::Repaint

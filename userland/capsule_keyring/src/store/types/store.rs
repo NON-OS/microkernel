@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
 
 use super::key_entry::KeyEntry;
+use crate::store::made::Made;
 
 pub struct Store {
     pub(in crate::store) entries: BTreeMap<u32, KeyEntry>,
@@ -23,4 +25,6 @@ pub struct Store {
     pub(in crate::store) next_id: u32,
     /// This run's generation, the top half of every id it makes.
     pub(in crate::store) generation: u16,
+    /// The last wallet made for each owner (`store/made.rs`).
+    pub(in crate::store) made: Vec<Made>,
 }

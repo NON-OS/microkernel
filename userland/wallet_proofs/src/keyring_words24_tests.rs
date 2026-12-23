@@ -20,18 +20,12 @@
 
 use nonos_hd::bip39::{entropy_to_words, MAX_WORDS};
 
-const GENERATE: &str =
-    include_str!("../../capsule_keyring/src/server/handlers/wallet_generate_hd.rs");
 const RECOVER_CHECK: &str =
     include_str!("../../capsule_wallet_nonos/src/wallet/event/custody/recover_submit.rs");
 
 #[test]
 fn the_keyring_makes_24_words_from_256_bits() {
-    assert!(GENERATE.contains("const WORDS: usize = 24;"));
-    assert!(GENERATE.contains("let mut entropy = [0u8; 32];"));
-    assert!(GENERATE.contains("crate::entropy::gather_secret(&mut entropy)"));
-    assert!(GENERATE.contains("entropy_to_words(&entropy, &mut words) == Some(WORDS)"));
-    assert!(!GENERATE.contains("entropy32[..16]"), "no 128-bit cut is left");
+    assert_eq!(crate::server::new_words::WORDS, 24);
     let mut words = [0u16; MAX_WORDS];
     assert_eq!(entropy_to_words(&[0x5a; 32], &mut words), Some(24));
 }

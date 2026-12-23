@@ -16,7 +16,7 @@
 
 //! The records of a new wallet, on this machine's disk.
 
-use super::keep_plan::Records;
+use super::keep_plan::{Came, Records};
 use crate::wallet::state::State;
 use crate::wallet::vault::Unsealed;
 use crate::wallet::vault::{forget_vault, forget_words, remember, remember_kind, remember_words};
@@ -31,8 +31,8 @@ impl Records for Disk<'_> {
         forget_vault()
     }
 
-    fn kind(&mut self, from_key: bool) -> Result<(), Unsealed> {
-        remember_kind(from_key)
+    fn kind(&mut self, came: Came) -> Result<(), Unsealed> {
+        remember_kind(came)
     }
 
     fn words(&mut self) -> Result<(), Unsealed> {

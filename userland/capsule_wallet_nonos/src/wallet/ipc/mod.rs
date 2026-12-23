@@ -47,6 +47,6 @@ pub use lookup_keyring::lookup_keyring;
 pub use lookup_self::lookup_self_pid;
 pub use read_rails::read_rails;
 pub use recover::recover_wallet;
-pub use shield_words::shield_words;
+pub use shield_words::{shield_words, word_indices};
 pub use sign_tx::{sign_tx, TxRequest};
 pub use words_vault::{open_words, seal_words, WORDS_BLOB_LEN};

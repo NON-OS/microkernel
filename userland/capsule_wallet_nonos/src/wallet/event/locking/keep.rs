@@ -21,7 +21,7 @@
 //! cannot keep a wallet no matter how the wallet arrived.
 
 use super::keep_disk::Disk;
-use super::keep_plan::{keep_records, kept_status, Kept};
+use super::keep_plan::{keep_records, kept_status, Came, Kept};
 use crate::wallet::state::{State, WORDS_HELD, WORDS_NONE};
 
 /// Seal the wallet to this machine and store it, then say which happened.
@@ -31,8 +31,10 @@ use crate::wallet::state::{State, WORDS_HELD, WORDS_NONE};
 /// screen are still the way back. Saying so plainly is better than a silent
 /// success the user only discovers is false after a reboot. The records are
 /// written in the order `keep_plan` sets, each one checked.
-/// `from_key` is a wallet imported from a private key, which has no words.
-pub fn keep(state: &mut State, from_key: bool) {
+/// A wallet from a private key has no words. One nobody confirmed the words
+/// of is written down as that, and its shield stays closed.
+pub fn keep(state: &mut State, came: Came) {
+    let from_key = came == Came::Key;
     /* A new wallet in place of another: nothing of the last one stays on
      * screen, as when another account is opened. */
     crate::wallet::state::forget_live(state);
@@ -42,11 +44,13 @@ pub fn keep(state: &mut State, from_key: bool) {
     /* A boot that keeps nothing writes nothing: a cleared vault would still
      * reach the stick there, and the new one never would. */
     let kept = if crate::wallet::vault::persistent() {
-        keep_records(&mut Disk { state }, from_key)
+        keep_records(&mut Disk { state }, came)
     } else {
         Kept::Live
     };
     state.vault.saved = kept == Kept::Landed;
+    /* The mark may be on the disk even when a later record failed. */
+    state.vault.marked = matches!(kept, Kept::Landed | Kept::Lost(_));
     /* Only a vault that could not be cleared is still on the disk, and it
      * is the last wallet's, which this boot does not hold. */
     state.vault.present = matches!(kept, Kept::LastStays(_));
@@ -54,5 +58,7 @@ pub fn keep(state: &mut State, from_key: bool) {
     if let Some(status) = kept_status(kept, from_key) {
         state.status = status;
     }
-    crate::wallet::shield::open::ensure(state);
+    if came != Came::Unfinished {
+        crate::wallet::shield::open::ensure(state);
+    }
 }

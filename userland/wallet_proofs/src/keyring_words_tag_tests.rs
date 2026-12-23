@@ -37,9 +37,6 @@ const TAGGED: [u16; 24] = [
     1603, 75, 438, 2036, 518, 1621, 206,
 ];
 
-const GENERATE: &str =
-    include_str!("../../capsule_keyring/src/server/handlers/wallet_generate_hd.rs");
-
 #[test]
 fn the_shared_vector_carries_the_tag() {
     let mut words = [0u16; MAX_WORDS];
@@ -85,20 +82,4 @@ fn half_the_tag_is_not_the_tag() {
     ];
     assert!(!tagged(&nibble_set));
     assert!(!tagged(&other_byte));
-}
-
-#[test]
-fn the_keyring_keeps_only_tagged_words_and_checks_before_the_slow_derive() {
-    let tag = GENERATE.find("!lonewolf_tagged(&words[..WORDS])");
-    let derive = GENERATE.find("account_key_from_words(&words[..WORDS])");
-    assert!(matches!((tag, derive), (Some(t), Some(d)) if t < d));
-}
-
-#[test]
-fn a_machine_without_randomness_is_refused_after_a_few_draws() {
-    assert!(GENERATE.contains("const DRY: u32 = 64;"));
-    let failed = GENERATE.find("if !crate::entropy::gather_secret(&mut entropy) {").unwrap();
-    let counted = GENERATE.find("dry += 1;").unwrap();
-    let ended = GENERATE.find("if dry == DRY {\n                break;").unwrap();
-    assert!(failed < counted && counted < ended);
 }

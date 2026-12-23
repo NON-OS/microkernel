@@ -16,7 +16,7 @@
 
 //! A disk for the record-keeping tests that logs each write and fails one.
 
-use crate::keep_plan::Records;
+use crate::keep_plan::{Came, Records};
 use crate::wallet::vault::Unsealed;
 
 /// A disk that records each write and fails the one named.
@@ -45,7 +45,7 @@ impl Records for Disk {
     fn clear_vault(&mut self) -> Result<(), Unsealed> {
         self.write("clear vault")
     }
-    fn kind(&mut self, _from_key: bool) -> Result<(), Unsealed> {
+    fn kind(&mut self, _came: Came) -> Result<(), Unsealed> {
         self.write("kind")
     }
     fn words(&mut self) -> Result<(), Unsealed> {

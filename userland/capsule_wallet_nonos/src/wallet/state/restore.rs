@@ -25,7 +25,7 @@
 //! it must not read like a lost wallet, because the phrase still works.
 
 use crate::wallet::state::State;
-use crate::wallet::vault::{recall, Recall};
+use crate::wallet::vault::{recall, recall_came, Recall, Record};
 
 /// Open the vault again from the disk, as at boot: after the keyring
 /// restarted, the id it gave the wallet then names no key.
@@ -39,7 +39,13 @@ pub fn restore(state: &mut State) {
     if state.vault.wallet_id != 0 || state.vault.restore_tried {
         return;
     }
-    let recalled = recall(state.vault.keyring_port, state.vault.owner_pid);
+    /* How it came is read before the wallet: one nobody finished is never
+     * shown as a wallet for want of an answer. */
+    let came = recall_came();
+    let recalled = match came {
+        Record::Silent => Recall::NotYet,
+        _ => recall(state.vault.keyring_port, state.vault.owner_pid),
+    };
     /* The store answered: the patience starts again from its next silence. */
     if !matches!(recalled, Recall::NotYet) {
         state.vault.silent_since = None;
@@ -78,5 +84,5 @@ pub fn restore(state: &mut State) {
             return;
         }
     };
-    super::restore_opened::adopt(state, id);
+    super::restore_opened::adopt(state, id, came);
 }

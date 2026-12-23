@@ -35,6 +35,7 @@ mod answer;
 pub mod backup_disk;
 mod format;
 mod keyring;
+mod kind;
 mod load;
 mod load_ops;
 mod load_read;
@@ -48,9 +49,11 @@ mod save_ops;
 mod unsealed;
 mod vfs;
 
+pub use kind::Record;
 pub use persistent::persistent;
 pub use remember::{
-    forget_vault, forget_words, recall, recall_accounts, recall_kind, recall_network, recall_words,
-    remember, remember_accounts, remember_kind, remember_network, remember_words, Recall, Words,
+    forget_vault, forget_words, recall, recall_accounts, recall_came, recall_kind, recall_network,
+    recall_words, remember, remember_accounts, remember_kind, remember_network, remember_words,
+    Recall, Words,
 };
 pub use unsealed::Unsealed;
