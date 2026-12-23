@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_aml_types_gpio_controller
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 27:0-50:1
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 30:0-53:1
     Visibility: public -/
 structure arch.x86_64.acpi.aml.types.gpio_controller.GpioController where
   «name» : Array Std.U8 4#usize
