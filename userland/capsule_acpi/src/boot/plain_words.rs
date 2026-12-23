@@ -58,3 +58,15 @@ pub(crate) const HOTKEYS: [&[u8]; 4] = [
     b" Intel hotkey devices and ",
     b" Intel button devices found",
 ];
+
+/// Said at the end of a hotkey event's line: the code stays as it came, for
+/// whoever maps that laptop's keys.
+pub(crate) const KEY_UNLISTED: &[u8] =
+    b": a hotkey sent a code the firmware does not list, and nothing is done with it";
+pub(crate) const KEY_EVENT: &[u8] =
+    b" (a hotkey the firmware reports; nothing is done with it yet)";
+pub(crate) const KEY_HID: &[u8] =
+    b" (a key from the Intel hotkey device; nothing is done with it yet)";
+pub(crate) const KEY_BUTTON: &[u8] =
+    b" (a press from the Intel button device; nothing is done with it yet)";
+pub(crate) const EVENT_LISTED: &[u8] = b" (a hotkey event the firmware can send)";

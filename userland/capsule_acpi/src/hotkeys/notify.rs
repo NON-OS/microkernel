@@ -23,6 +23,7 @@
 
 use super::state::Hotkeys;
 use crate::boot::evaluate;
+use crate::boot::plain_words::{KEY_BUTTON, KEY_EVENT, KEY_HID, KEY_UNLISTED};
 use crate::host::CapsuleHost;
 use crate::sys::log::Line;
 use alloc::vec;
@@ -44,14 +45,18 @@ fn data(l: Line, o: Option<Object>) -> Line {
 pub fn notified(h: &Hotkeys, aml: &mut Aml, host: &mut CapsuleHost, id: Id, value: u8) -> bool {
     if let Some(m) = h.wmi.iter().find(|m| m.id == id) {
         let Some(e) = m.events.iter().find(|e| e.notify_value() == Some(value)) else {
-            Line::new(b"wmi notify ").hex(u64::from(value)).str(b" names no event").end();
+            Line::new(b"wmi notify ")
+                .hex(u64::from(value))
+                .str(b" names no event")
+                .str(KEY_UNLISTED)
+                .end();
             return true;
         };
         let wed = aml.ns.child(id, *b"_WED");
         let got =
             wed.and_then(|w| evaluate(aml, host, w, vec![Object::Integer(u64::from(value))]).ok());
         let l = Line::new(b"wmi event ").str(guid_text(&e.guid).as_bytes());
-        data(l, got).end();
+        data(l, got).str(KEY_EVENT).end();
         return true;
     }
     if h.intel_hid.contains(&id) {
@@ -59,11 +64,16 @@ pub fn notified(h: &Hotkeys, aml: &mut Aml, host: &mut CapsuleHost, id: Id, valu
         let got = hdem.and_then(|m| evaluate(aml, host, m, Vec::new()).ok());
         data(Line::new(b"intel hid notify ").hex(u64::from(value)), got)
             .str(b" (unverified)")
+            .str(KEY_HID)
             .end();
         return true;
     }
     if h.intel_buttons.contains(&id) {
-        Line::new(b"intel virtual button ").hex(u64::from(value)).str(b" (unverified)").end();
+        Line::new(b"intel virtual button ")
+            .hex(u64::from(value))
+            .str(b" (unverified)")
+            .str(KEY_BUTTON)
+            .end();
         return true;
     }
     false
