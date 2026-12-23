@@ -62,9 +62,11 @@ pub struct MemoryMap {
 }
 
 impl MemoryMap {
-    // Every region that may hold RAM: anything not reserved, unusable, NVS,
-    // MMIO or PAL code, the loader and the included of firmware.
-    // SAFETY: as `entries` (memory_read.rs).
+    /// Every region that may hold RAM: anything not reserved, unusable, NVS,
+    /// MMIO or PAL code, the loader and the included of firmware.
+    ///
+    /// # Safety
+    /// As `entries` (memory_read.rs).
     pub unsafe fn ram_regions(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
         use memory_type::{ACPI_NVS, MMIO, MMIO_PORT_SPACE, PAL_CODE, RESERVED, UNUSABLE};
         let not_ram = [RESERVED, UNUSABLE, ACPI_NVS, MMIO, MMIO_PORT_SPACE, PAL_CODE];
