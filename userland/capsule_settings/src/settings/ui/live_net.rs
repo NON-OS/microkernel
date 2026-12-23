@@ -22,6 +22,12 @@ use super::valbuf::ValBuf;
 
 /// What a person is told when no address can ever come.
 pub const NO_CARD: &str = "No network card NØNOS can start on this computer";
+/// No link is up yet.
+pub const WAITING_LINK: &str = "Waiting for a cable or a Wi-Fi network";
+/// The link is up and DHCP is asking.
+pub const WAITING_ADDRESS: &str = "Waiting for an address from the network";
+/// The link is up and DHCP got no answer.
+pub const NO_LEASE: &str = "Connected, but the network gave no address";
 
 pub fn link_state(state: &State) -> (ValBuf, Tone) {
     let mut b = ValBuf::new();
@@ -30,8 +36,16 @@ pub fn link_state(state: &State) -> (ValBuf, Tone) {
             b.push_str("Connected");
             Tone::Ok
         }
+        NetStatus::Unbound { port: 0 } => {
+            b.push_str(WAITING_LINK);
+            Tone::Idle
+        }
         NetStatus::Unbound { .. } => {
-            b.push_str("No address");
+            b.push_str(WAITING_ADDRESS);
+            Tone::Idle
+        }
+        NetStatus::NoLease { .. } => {
+            b.push_str(NO_LEASE);
             Tone::Warn
         }
         NetStatus::NoCard => {

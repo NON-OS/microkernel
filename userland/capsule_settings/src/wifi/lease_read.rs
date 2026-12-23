@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The DHCP client's lease-status answer read: bound, not bound, or no
-//! network card NØNOS can start, and when bound the address, gateway and DNS
+//! The DHCP client's lease-status answer read: bound, not yet, a link that
+//! got no lease, or no network card NØNOS can start, and when bound the address, gateway and DNS
 //! server it holds.
 
 use super::lease::{Lease, NetStatus};
@@ -24,12 +24,16 @@ use super::lease::{Lease, NetStatus};
 // deadline misses its reply and the panel wrongly reads the stack as absent.
 const STATE_BOUND: u8 = 3;
 const STATE_NO_CARD: u8 = 0;
+const STATE_NO_LEASE: u8 = 2;
 
 // Decode the 22-byte body: state, address fields, then the bound port.
 pub fn decode(b: &[u8]) -> NetStatus {
     let bound = u32::from_le_bytes([b[18], b[19], b[20], b[21]]);
     if b[0] == STATE_NO_CARD {
         return NetStatus::NoCard;
+    }
+    if b[0] == STATE_NO_LEASE {
+        return NetStatus::NoLease { port: bound };
     }
     if b[0] != STATE_BOUND {
         return NetStatus::Unbound { port: bound };

@@ -38,7 +38,13 @@ pub enum NetStatus {
     NoReply,
     /// No network card NØNOS can start: no address will ever come.
     NoCard,
+    /// No lease yet: `port` 0 while no link is up, the bound NIC's while
+    /// DHCP asks.
     Unbound {
+        port: u32,
+    },
+    /// The link on `port` is up and DHCP gave no address in the wait.
+    NoLease {
         port: u32,
     },
     Bound {

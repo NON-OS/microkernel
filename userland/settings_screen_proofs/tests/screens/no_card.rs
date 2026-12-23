@@ -17,7 +17,9 @@
 //! With no network card NØNOS can start, the Network page says so, not that
 //! it is waiting for an address.
 
-use settings_screen_proofs::settings::ui::live_net::NO_CARD;
+use settings_screen_proofs::settings::ui::live_net::{
+    NO_CARD, NO_LEASE, WAITING_ADDRESS, WAITING_LINK,
+};
 use settings_screen_proofs::wifi::lease_read::decode;
 use settings_screen_proofs::wifi::NetStatus;
 
@@ -38,4 +40,26 @@ fn a_status_of_no_card_reads_as_no_card_not_as_waiting() {
     assert!(matches!(decode(&body(3)), NetStatus::Bound { .. }));
     assert_eq!(NO_CARD, "No network card NØNOS can start on this computer");
     assert!(NO_CARD.len() <= 72, "the row holds 72 bytes");
+}
+
+fn bound_to(state: u8, port: u32) -> [u8; 22] {
+    let mut b = body(state);
+    b[18..22].copy_from_slice(&port.to_le_bytes());
+    b
+}
+
+/*
+ * Waiting for a link, waiting for an address, and a network that gave none
+ * all read as "No address". Each now reads as what it is.
+ */
+#[test]
+fn waiting_for_a_link_for_an_address_and_no_lease_read_apart() {
+    assert!(decode(&bound_to(1, 0)) == NetStatus::Unbound { port: 0 });
+    assert!(decode(&bound_to(1, 7)) == NetStatus::Unbound { port: 7 });
+    assert!(decode(&bound_to(2, 7)) == NetStatus::NoLease { port: 7 });
+    for said in [WAITING_LINK, WAITING_ADDRESS, NO_LEASE] {
+        assert!(said.len() <= 72, "the row holds 72 bytes: {said}");
+        assert!(!said.contains("No address"), "{said}");
+    }
+    assert_ne!(WAITING_LINK, WAITING_ADDRESS);
 }
