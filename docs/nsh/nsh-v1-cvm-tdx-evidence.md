@@ -40,7 +40,7 @@ The client holds the Intel SGX Root CA, as
 certificate, then the Intel SGX PCK Platform CA or Processor CA
 ([`userland/nsh_cvm/src/tdx/pck.rs:31`](../../userland/nsh_cvm/src/tdx/pck.rs#L31 "INTERMEDIATES")). A third
 certificate, when present, must be the pinned root byte for byte
-([`userland/nsh_cvm/src/tdx/pck.rs:48`](../../userland/nsh_cvm/src/tdx/pck.rs#L48 "ROOT")).
+([`userland/nsh_cvm/src/tdx/pck.rs:53`](../../userland/nsh_cvm/src/tdx/pck.rs#L53 "ROOT")).
 
 The client also holds the identity of the Intel TDX quoting enclave:
 MRSIGNER `DC9E2A7C6F948F17474E34A7FC43ED030F7C1563F1BABDDF6340C82E0E54A8C5`

@@ -12,7 +12,7 @@ a key the pinned chain endorses ([`userland/nsh_cvm/src/snp/check.rs:31`](../../
 |---|---|---|
 | 1 | The report is 1184 bytes, its version is 2, 3 or 5, and each signature half has its top 24 bytes zero ([`userland/nsh_cvm/src/snp/report.rs:84`](../../userland/nsh_cvm/src/snp/report.rs#L84 "parse")). | `snp-format` |
 | 2 | `SIGNATURE_ALGO` is 1, ECDSA P-384 with SHA-384 ([`userland/nsh_cvm/src/snp/report.rs:28`](../../userland/nsh_cvm/src/snp/report.rs#L28 "ECDSA_P384_SHA384")). | `snp-algorithm` |
-| 3 | The certificate parses: X.509 version 3, the same signature algorithm inside and outside the TBS, no unknown critical extension, no extension twice, nothing trailing ([`userland/nsh_cvm/src/x509/parse.rs:28`](../../userland/nsh_cvm/src/x509/parse.rs#L28 "parse"), [`userland/nsh_cvm/src/x509/ext.rs:57`](../../userland/nsh_cvm/src/x509/ext.rs#L57 "twice")). | `snp-cert` |
+| 3 | The certificate parses: X.509 version 3, the same signature algorithm inside and outside the TBS, no unknown critical extension, no extension twice, nothing trailing; and the time of the check is within its `notBefore` and `notAfter` ([`userland/nsh_cvm/src/x509/parse.rs:28`](../../userland/nsh_cvm/src/x509/parse.rs#L28 "parse"), [`userland/nsh_cvm/src/x509/ext.rs:57`](../../userland/nsh_cvm/src/x509/ext.rs#L57 "twice"), [`userland/nsh_cvm/src/snp/check.rs:41`](../../userland/nsh_cvm/src/snp/check.rs#L41 "valid_at")). | `snp-cert` |
 | 4 | The signing key field (bits 2 to 4 at `0x48`) names a VCEK (0) or a VLEK (1) ([`userland/nsh_cvm/src/snp/report.rs:98`](../../userland/nsh_cvm/src/snp/report.rs#L98 "signing_key"), [`userland/nsh_cvm/src/snp/check.rs:43`](../../userland/nsh_cvm/src/snp/check.rs#L43 "Vcek")). | `snp-key-kind` |
 | 5 | The certificate is signed, RSASSA-PSS with SHA-384 and a 48-byte salt, by the pinned ASK (VCEK) or ASVK (VLEK) of a generation the policy accepts, and its issuer is the subject of that key. A certificate only the key of the other kind signed is refused as `snp-key-kind` ([`userland/nsh_cvm/src/snp/chain.rs:45`](../../userland/nsh_cvm/src/snp/chain.rs#L45 "endorse"), [`userland/nsh_cvm/src/x509/mod.rs:89`](../../userland/nsh_cvm/src/x509/mod.rs#L89 "signed_by"), [`userland/nsh_cvm/src/x509/mod.rs:40`](../../userland/nsh_cvm/src/x509/mod.rs#L40 "PSS_SHA384")). | `snp-chain`, `snp-key-kind` |
 | 6 | At least one AMD revocation list the policy holds is signed, RSASSA-PSS with SHA-384, by the pinned ARK of that generation, names that ARK as issuer, and covers the time of the check (from `thisUpdate`, before `nextUpdate`). A list that fails any of these is not read ([`userland/nsh_cvm/src/snp/revoke.rs:51`](../../userland/nsh_cvm/src/snp/revoke.rs#L51 "not_revoked")). | `snp-revocation` |
@@ -54,9 +54,10 @@ The policy is [`userland/nsh_cvm/src/snp/policy.rs:24`](../../userland/nsh_cvm/s
   later but withheld from the client leaves it on the older one. The lists
   reach the client with its policy; a signed bundle of them with a floor
   on their issue time is not built.
-- **Certificate validity periods.** The check reads no certificate
-  `notAfter`. A VCEK is bound to its chip and TCB, which steps 10 to 12
-  check.
+- **Validity of the pinned keys.** The VCEK or VLEK must cover the time
+  of the check (step 3); the pinned ASK, ASVK and ARK are trusted by pin,
+  and their own validity periods are not read
+  ([`userland/nsh_cvm/src/snp/chain.rs:45`](../../userland/nsh_cvm/src/snp/chain.rs#L45 "endorse")).
 - **The ID block.** `ID_KEY_DIGEST` and `AUTHOR_KEY_DIGEST` are not
   required. The release identity is its `MEASUREMENT`.
 - **Side channels and firmware faults.** The check proves what the CPU

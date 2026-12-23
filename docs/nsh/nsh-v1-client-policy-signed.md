@@ -9,7 +9,7 @@ nsh --policy FILE --anchor HEX --state DIR --host NAME --key FILE --grant FILE
 ```
 
 `--anchor` is the key id of the fleet policy key, 64 hex digits
-([`userland/nsh_client/src/connect/trust.rs:66`](../../userland/nsh_client/src/connect/trust.rs#L66 "anchor")), as
+([`userland/nsh_client/src/connect/trust.rs:69`](../../userland/nsh_client/src/connect/trust.rs#L69 "anchor")), as
 `nsh-enrol client-policy` prints it
 ([`tools/nsh-enrol/src/cli/client_policy.rs:60`](../../tools/nsh-enrol/src/cli/client_policy.rs#L60 "println")). `--state` is a directory `nsh` owns;
 it keeps the highest serial opened for each anchor in `ANCHOR.serial`
@@ -28,9 +28,9 @@ of [nsh-v1-attest.md](nsh-v1-attest.md) then runs on the host it reached,
 against the authorities, releases and withdrawn enrolments of the file.
 
 The policy flags and the loose-file flags (`--connect`, `--fleet`,
-`--authority`, `--releases`, `--revoked-enrol`) are two whole ways of
-naming the fleet; a command line with any flag of both, or with one way
-cut short, is a usage error ([`userland/nsh_client/src/connect/trust.rs:48`](../../userland/nsh_client/src/connect/trust.rs#L48 "trust")).
+`--authority`, `--releases`, `--revoked-enrol`, `--files-sha256`) are two
+whole ways of naming the fleet; a command line with any flag of both, or with one way
+cut short, is a usage error ([`userland/nsh_client/src/connect/trust.rs:50`](../../userland/nsh_client/src/connect/trust.rs#L50 "trust"), [`userland/nsh_client/src/connect/trust.rs:45`](../../userland/nsh_client/src/connect/trust.rs#L45 "FILES")).
 
 Proofs: [connect_policy.rs](../../userland/nsh_client_proofs/src/tests/connect_policy.rs#L69 "the_file_address_is_dialled_and_its_serial_kept")
 shows the file address dialled for a name no resolver knows and its
