@@ -22,11 +22,18 @@ pub mod git_ask;
 #[path = "../../capsule_terminal/src/git/transport/with_credential.rs"]
 pub mod with_credential;
 
+// What ping says when it cannot ping.
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/command/builtin/ping/words.rs"]
+pub mod ping_words;
+
 #[cfg(test)]
 mod direct_gate_tests;
 #[cfg(test)]
 mod network_job_tests;
 #[cfg(test)]
 mod offline_gate_tests;
+#[cfg(test)]
+mod ping_words_tests;
 #[cfg(test)]
 mod with_credential_tests;

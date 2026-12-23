@@ -35,11 +35,12 @@ pub fn emit_reply_seq(out: &mut Output<'_>, dst: &[u8; 4], seq: u16, rtt: u64) {
     out.writeln(&line[..k]);
 }
 
-// One dropped-packet line: "request timed out: seq=2".
+// One dropped-packet line: "no reply in time: seq=2".
 pub fn emit_timeout_seq(out: &mut Output<'_>, seq: u16) {
     let mut line = [0u8; 48];
     let mut k = 0;
-    k += copy_into(&mut line[k..], b"request timed out: seq=");
+    k += copy_into(&mut line[k..], super::super::words::NO_REPLY);
+    k += copy_into(&mut line[k..], b": seq=");
     k += format_u64(seq as u64, &mut line[k..]);
     out.writeln(&line[..k]);
 }
@@ -47,8 +48,8 @@ pub fn emit_timeout_seq(out: &mut Output<'_>, seq: u16) {
 // A fault that will not clear between packets: report it once, then stop.
 pub fn emit_fatal(out: &mut Output<'_>, probe: Probe) {
     match probe {
-        Probe::NoRoute => out.writeln(b"no route to host"),
-        Probe::NotReady => out.writeln(b"ping: network not ready"),
-        _ => out.writeln(b"ping: send failed"),
+        Probe::NoRoute => out.writeln(super::super::words::NO_ROUTE),
+        Probe::NotReady => out.writeln(super::super::words::NOT_READY),
+        _ => out.writeln(super::super::words::SEND_FAILED),
     }
 }
