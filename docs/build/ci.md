@@ -25,7 +25,7 @@ flowchart LR
 
 | job | what it does |
 |---|---|
-| `build` | `nix build .#default` on Linux x86_64, Linux aarch64 and macOS; `make build` and `make check` inside WSL2 on Windows; `nix build` inside the devcontainer; and the `nonos-verify build` checks (`platforms`, `.github/workflows/ci-build.yml:39-49`) |
+| `build` | `nix build .#default` on Linux x86_64, Linux aarch64 and macOS; `make build` and `make check` inside WSL2 on Windows; `nix build` inside the devcontainer; and the `nonos-verify build` checks (`platforms`, [`.github/workflows/ci-build.yml:42-50`](../../.github/workflows/ci-build.yml#L42-L50 "platforms")) |
 | `build-aarch64`, `boot-aarch64` | the aarch64 kernel through `make nonos-mk-arm`, checked as a loadable ELF, then booted under QEMU with each serial log held to its expected lines (`.github/workflows/ci-build-aarch64.yml`) |
 | `trust-ledger` | `sha256sum -c MANIFEST.sha256` over the committed [trust set](../overview/glossary-stark-proof.md#trust-set) (`run`, [`.github/workflows/ci.yml:56-65`](../../.github/workflows/ci.yml#L56-L65 "sha256sum")) |
 | `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md) (`reproducible`, [`.github/workflows/ci.yml:111-115`](../../.github/workflows/ci.yml#L111-L115 "reproducible")) |

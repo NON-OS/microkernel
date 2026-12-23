@@ -6,19 +6,19 @@ The targets that seal and boot an image, their variables, writing a USB stick, a
 
 | target | what it does |
 |---|---|
-| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, `Makefile:91-92`) |
-| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, `Makefile:96-97`); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine, and `dev-boot` and `qemu` take the same ([`Makefile:51-69`](../../Makefile#L51-L69 "BOOT_HW")) |
-| `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:8-9`](../../mk/top/boot.mk#L8-L9 "boot-install")) |
+| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, [`Makefile:107-108`](../../Makefile#L107-L108 "SEAL_ARGS")) |
+| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, [`Makefile:112-113`](../../Makefile#L112-L113 "BOOT_DISK")); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine, and `dev-boot` and `qemu` take the same ([`Makefile:77-84`](../../Makefile#L77-L84 "BOOT_HW")) |
+| `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:9-10`](../../mk/top/boot.mk#L9-L10 "boot-install")) |
 | `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, [`mk/top/boot.mk:13-14`](../../mk/top/boot.mk#L13-L14 "boot-installed")) |
-| `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, sealed with throwaway keys; unset, the qemu twin with the City and the Tide engine added, and with `BARE=1` the qemu twin alone; the development IOMMU opt-ins `.nonos-config` names (`make menu`) go in with `--with-feature`, and only there (`DEV_DESKTOP`, [`mk/top/dev.mk:9-19`](../../mk/top/dev.mk#L9-L19 "dev-image")) |
-| `dev-boot` | boots the image `dev-image` wrote, with `--tpm` (`DEV_ATTR`, [`mk/top/dev.mk:22-23`](../../mk/top/dev.mk#L22-L23 "dev-boot")) |
-| `full` | the full system: `tools/nonos-dev-image --profile standard`, the development twin of `standard` with every driver, sealed with throwaway keys at `target/dev/tree/target/release/standard-dev/nonos.img`; the opt-ins of `.nonos-config` stay out (`FULL_IMAGE`, [`mk/top/dev.mk:29-32`](../../mk/top/dev.mk#L29-L32 "FULL_IMAGE")) |
-| `boot-full` | boots that image with `--tpm` and the machine `SMP`, `IOMMU` and `GPU` ask for, and says to run `make full` first when it is not there ([`mk/top/dev.mk:34-36`](../../mk/top/dev.mk#L34-L36 "boot-full")) |
-| `test-image` | the shared test image: the twin of `standard` with Tide, the image viewer, every runtime runner a row of `tools/nonos_test_image/rows.toml` names and the packages drive of `--rust-drive`, stamped by sha256 in `target/dev/test-image.json`; it is written where `make full` writes ([`mk/top/dev.mk:41-46`](../../mk/top/dev.mk#L41-L46 "test-image")) |
-| `test-rows` | walks every row of that registry on the stamped test image in the fewest boots, one result per row in `results.jsonl` under `ROWS_OUT`, `target/rows` unless set; it says to run `make test-image` first when there is no stamp ([`mk/top/dev.mk:42-50`](../../mk/top/dev.mk#L42-L50 "ROWS_OUT")) |
-| `twice` | two builds of one source: seals the development image of `PROFILE`, has Nix build every derivation of it this machine built a second time from the same inputs, seals the image again and compares the two byte for byte, naming each output, file or region that differs; it exits 1 when anything differs ([`mk/top/dev.mk:52-58`](../../mk/top/dev.mk#L52-L58 "twice")) |
-| `qemu`, `qemu-tpm`, `qemu-install`, `qemu-installed` | the names these had before `boot`: `qemu` boots without a TPM, the other three add `--tpm` (`QEMU_ARGS`, [`mk/top/boot.mk:15-25`](../../mk/top/boot.mk#L15-L25 "qemu")) |
-| `usb` | writes the sealed image to `DISK` (`USB_IMG`, [`mk/top/boot.mk:29-42`](../../mk/top/boot.mk#L29-L42 "usb")) |
+| `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, sealed with throwaway keys; unset, the qemu twin with the City and the Tide engine added, and with `BARE=1` the qemu twin alone; the development IOMMU opt-ins `.nonos-config` names (`make menu`) go in with `--with-feature`, and only there (`DEV_DESKTOP`, [`mk/top/dev.mk:18-20`](../../mk/top/dev.mk#L18-L20 "dev-image")) |
+| `dev-boot` | boots the image `dev-image` wrote, with `--tpm` (`DEV_ATTR`, [`mk/top/dev.mk:23-24`](../../mk/top/dev.mk#L23-L24 "dev-boot")) |
+| `full` | the full system: `tools/nonos-dev-image --profile standard`, the development twin of `standard` with every driver, sealed with throwaway keys at `target/dev/tree/target/release/standard-dev/nonos.img`; the opt-ins of `.nonos-config` stay out (`FULL_IMAGE`, [`mk/top/dev.mk:32-33`](../../mk/top/dev.mk#L32-L33 "full")) |
+| `boot-full` | boots that image with `--tpm` and the machine `SMP`, `IOMMU` and `GPU` ask for, and says to run `make full` first when it is not there ([`mk/top/dev.mk:36-37`](../../mk/top/dev.mk#L36-L37 "boot-full")) |
+| `test-image` | the shared test image: the twin of `standard` with Tide, the image viewer, every runtime runner a row of `tools/nonos_test_image/rows.toml` names and the packages drive of `--rust-drive`, stamped by sha256 in `target/dev/test-image.json`; it is written where `make full` writes ([`mk/top/dev.mk:46-47`](../../mk/top/dev.mk#L46-L47 "test-image")) |
+| `test-rows` | walks every row of that registry on the stamped test image in the fewest boots, one result per row in `results.jsonl` under `ROWS_OUT`, `target/rows` unless set; it says to run `make test-image` first when there is no stamp ([`mk/top/dev.mk:50-51`](../../mk/top/dev.mk#L50-L51 "test-rows")) |
+| `twice` | two builds of one source: seals the development image of `PROFILE`, has Nix build every derivation of it this machine built a second time from the same inputs, seals the image again and compares the two byte for byte, naming each output, file or region that differs; it exits 1 when anything differs ([`mk/top/dev.mk:58-59`](../../mk/top/dev.mk#L58-L59 "twice")) |
+| `qemu`, `qemu-tpm`, `qemu-install`, `qemu-installed` | the names these had before `boot`: `qemu` boots without a TPM, the other three add `--tpm` (`QEMU_ARGS`, [`mk/top/boot.mk:18-31`](../../mk/top/boot.mk#L18-L31 "qemu")) |
+| `usb` | writes the sealed image to `DISK` (`USB_IMG`, [`mk/top/boot.mk:35-50`](../../mk/top/boot.mk#L35-L50 "USB_IMG")) |
 
 [seal.md](seal.md) says what the seal does and what to use instead when you do not hold the release keys.
 
@@ -26,14 +26,14 @@ The targets that seal and boot an image, their variables, writing a USB stick, a
 
 | variable | effect |
 |---|---|
-| `PROFILE` | the profile to build, seal or boot; empty means the one `nonos.toml` names (`ATTR`, `Makefile:45-46`) |
-| `FRESH=1` | passes `--fresh`: a new data disk, and a new software TPM (`BOOT_DISK`, `Makefile:49`) |
-| `MODEL=` | passes `--model` once per word: a Qwen tier name, or `auto` (`BOOT_DISK`, `Makefile:49`) |
+| `PROFILE` | the profile to build, seal or boot; empty means the one `nonos.toml` names (`ATTR`, [`Makefile:52`](../../Makefile#L52 "ATTR")) |
+| `FRESH=1` | passes `--fresh`: a new data disk, and a new software TPM (`BOOT_DISK`, [`Makefile:65`](../../Makefile#L65 "BOOT_DISK")) |
+| `MODEL=` | passes `--model` once per word: a Qwen tier name, or `auto` (`BOOT_DISK`, [`Makefile:65`](../../Makefile#L65 "BOOT_DISK")) |
 | `BARE=1` | with `dev-image` and no `PROFILE`, builds the qemu twin without the City and the Tide engine (`DEV_DESKTOP`, [`mk/top/dev.mk:12`](../../mk/top/dev.mk#L12 "DEV_DESKTOP")) |
 | `QEMU_ARGS` | more options for the QEMU runner, listed below |
 | `SEAL_ARGS` | more options for the seal, such as `--release` |
 | `DISK` | the device `usb` writes |
-| `NIX` | the `nix` command to run (`NIX`, `Makefile:47`) |
+| `NIX` | the `nix` command to run (`NIX`, [`Makefile:53`](../../Makefile#L53 "NIX")) |
 
 ```
 PROFILE=airgapped make build seal boot
@@ -51,7 +51,7 @@ make usb DISK=/dev/sdX
 
 Not tested in this release.
 
-Without `DISK`, `make usb` prints the path of the sealed image, or says there is none, and stops. With it, the target says the disk will be overwritten and asks you to type the disk path a second time; on a mismatch it writes nothing. On Linux it writes with `sudo dd` and `conv=fsync`; on macOS it unmounts the disk, writes to the raw `rdisk` device and ejects it (`USB_IMG`, [`mk/top/boot.mk:29-42`](../../mk/top/boot.mk#L29-L42 "usb")). Every byte on that disk is lost. [Write a USB stick](../install/usb-stick.md) walks through it.
+Without `DISK`, `make usb` prints the path of the sealed image, or says what makes one, and stops. A `DISK` that is no device is refused. With one, the target says the disk will be overwritten and asks you to type the disk path a second time; on a mismatch it writes nothing. On Linux it writes with `sudo dd` and `conv=fsync`; on macOS it unmounts the disk, writes to the raw `rdisk` device and ejects it (`USB_IMG`, [`mk/top/boot.mk:35-50`](../../mk/top/boot.mk#L35-L50 "USB_IMG")). Every byte on that disk is lost. [Write a USB stick](../install/usb-stick.md) walks through it.
 
 ## Options of a QEMU boot
 

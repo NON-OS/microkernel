@@ -4,7 +4,7 @@ See what turns the unsigned artifacts of the build into a bootable image, what i
 
 ## What the seal is
 
-The [seal](../overview/glossary-rollback-index.md#seal) is the one step between the reproducible build and a bootable image. It adds what only the keys can add, and it compiles nothing itself: every artifact it seals comes from a `nix build` of the tree, and the build never holds a key (`seal`, `Makefile:11-14`).
+The [seal](../overview/glossary-rollback-index.md#seal) is the one step between the reproducible build and a bootable image. It adds what only the keys can add, and it compiles nothing itself: every artifact it seals comes from a `nix build` of the tree, and the build never holds a key (`seal`, [`Makefile:11-14`](../../Makefile#L11-L14 "seal")).
 
 ```
 make seal
@@ -14,7 +14,7 @@ nix run .#seal -- --profile hardened --release
 
 Not tested in this release.
 
-`make seal` runs `nix run .#seal`, which runs `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`tools/nix/apps.nix:41`](../../tools/nix/apps.nix#L41 "seal")). Run any other way, it stops and says to run it as `nix run .#seal` from the checkout (`preflight`, [`tools/nonos_seal/preflight.py:40-42`](../../tools/nonos_seal/preflight.py#L40-L42 "preflight")).
+`make seal` runs `nix run .#seal`, which runs `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`Makefile:11-14`](../../Makefile#L11-L14 "seal")). Run any other way, it stops and says to run it as `nix run .#seal` from the checkout (`preflight`, [`tools/nonos_seal/preflight.py:40-42`](../../tools/nonos_seal/preflight.py#L40-L42 "preflight")).
 
 | option | effect |
 |---|---|
@@ -78,7 +78,7 @@ make dev-boot PROFILE=standard
 
 Not tested in this release.
 
-`make dev-image` copies the source of the checkout into `target/dev/tree`, leaving out key directories, `target/` and `result` (`KEEP_OUT`, `tools/nonos-dev-image:43-45`). It makes that copy its own git repository, makes the CI throwaway keys there and a throwaway market operator key, and seals the development twin of the profile with them (`keys`, `tools/nonos-dev-image:117-143`). The release keys beside a real checkout are never read. The image lands in `target/dev/tree/target/release/<profile>-dev/nonos.img`, and `make dev-boot` boots it (`DEV_ATTR`, `Makefile:73-78`).
+`make dev-image` copies the source of the checkout into `target/dev/tree`, leaving out key directories, `target/` and `result` (`KEEP_OUT`, `tools/nonos-dev-image:43-45`). It makes that copy its own git repository, makes the CI throwaway keys there and a throwaway market operator key, and seals the development twin of the profile with them (`keys`, `tools/nonos-dev-image:117-143`). The release keys beside a real checkout are never read. The image lands in `target/dev/tree/target/release/<profile>-dev/nonos.img`, and `make dev-boot` boots it (`DEV_ATTR`, [`mk/top/dev.mk:23-24`](../../mk/top/dev.mk#L23-L24 "DEV_ATTR")).
 
 The other way is the older make build in `mk/`, which signs with local development keys it generates when none are there; [make-targets.md](make-targets.md) lists its targets. Neither image is a release, and the seal refuses a development twin for one.
 

@@ -49,6 +49,6 @@ usb:
 		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
 	fi
 
-## Tools: which targets this machine can run, and what is missing for the others (FOR=build usb, JSON=1)
+## Tools: which targets this machine can run, and what is missing for the others (FOR=usb for one of them, JSON=1)
 doctor:
 	@$(HOST_PY) tools/nonos-doctor $(if $(JSON),--json) $(FOR)

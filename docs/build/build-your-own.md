@@ -10,7 +10,7 @@ There are two images of your own. `make image` builds the production kernel with
 make doctor
 ```
 
-It checks that Nix reads the flake and whether QEMU has hardware virtualization, then prints the free disk against the 70 GB floor of the release gate, the 4 CPUs a boot takes by default, and whether host ports 2222 and 8080 are free for a forwarded boot ([`mk/top/boot.mk:52-65`](../../mk/top/boot.mk#L52-L65 "doctor"), [`tools/nonos_doctor/__init__.py:26-31`](../../tools/nonos_doctor/__init__.py#L26-L31 "GATE_FREE_GB")). A `note` line does not stop a build.
+It says for each target whether this machine can run it, and what to do where it cannot ([toolchain.md](toolchain.md#nix), [`tools/nonos_doctor/__init__.py:80`](../../tools/nonos_doctor/__init__.py#L80 "report")). A `note` line does not stop a build.
 
 ## 2. Choose what it carries
 
@@ -18,7 +18,7 @@ It checks that Nix reads the flake and whether QEMU has hardware virtualization,
 make menu
 ```
 
-The menu shows the component catalogue by area and saves your choice to `.nonos-config` ([`mk/top/config.mk:8-11`](../../mk/top/config.mk#L8-L11 "menu")). On 2026-12-22 `tools/nonos-config --list` lists 167 components: 67 system capsules, 67 drivers, 12 network capsules and 21 applications. Eight stay on whatever you choose, because a system without them has no trust root, storage or policy: `proof-io`, `ramfs`, `keyring`, `entropy`, `crypto`, `vfs`, `policy` and `attest` ([`tools/nonos-config:43-45`](../../tools/nonos-config#L43-L45 "MANDATORY_SLUGS")).
+The menu shows the component catalogue by area and saves your choice to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). On 2026-12-22 `tools/nonos-config --list` lists 167 components: 67 system capsules, 67 drivers, 12 network capsules and 21 applications. Eight stay on whatever you choose, because a system without them has no trust root, storage or policy: `proof-io`, `ramfs`, `keyring`, `entropy`, `crypto`, `vfs`, `policy` and `attest` ([`tools/nonos-config:43-45`](../../tools/nonos-config#L43-L45 "MANDATORY_SLUGS")).
 
 The screen has the sections on the left, their items in the middle and the help of the selected item on the right: what it is, the first sentence of the Role of its README, its feature, service and capability mask, what it needs and the `Capsule.mk` it comes from ([`tools/nonos_menu/view.py`](../../tools/nonos_menu/view.py)). The header shows the profile, how many capsules are on and how many changes are not saved. No image size is shown: it is known only after a build.
 
@@ -48,7 +48,7 @@ tools/nonos-config --seed minimal --add driver-nvme --boot-smp 8 --boot-iommu in
 | IOMMU | `off`, `intel` or `amd` | `intel-iommu` or `amd-iommu` with interrupt remapping, so VT-d or AMD-Vi runs under QEMU ([`tools/nonos_qemu/iommu.py:29-30`](../../tools/nonos_qemu/iommu.py#L29-L30 "intel")) |
 | display | `virtio-gpu`, `gop` or `bga` | the virtio GPU, the firmware framebuffer alone, or the Bochs display ([`tools/nonos_qemu/lane_devices.py:59-64`](../../tools/nonos_qemu/lane_devices.py#L59-L64 "gpu=bga")) |
 
-`make boot`, `make qemu` and `make dev-boot` read these from `.nonos-config` as the defaults of `SMP`, `IOMMU` and `GPU`, and the command line wins over them ([`Makefile:51-69`](../../Makefile#L51-L69 "BOOT_HW")):
+`make boot`, `make qemu` and `make dev-boot` read these from `.nonos-config` as the defaults of `SMP`, `IOMMU` and `GPU`, and the command line wins over them ([`Makefile:68-84`](../../Makefile#L68-L84 "BOOT_HW")):
 
 ```
 make dev-boot SMP=8 IOMMU=amd GPU=bga
@@ -62,7 +62,7 @@ A value no boot takes, such as `SMP=300` or `IOMMU=arm`, is refused on the line 
 make image
 ```
 
-`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:27-29`](../../mk/top/config.mk#L27-L29 "image")). Before the build it checks the features you chose: a name `Cargo.toml` does not define is named, and so is each `compile_error!` of the kernel those features would set off, in the words of the kernel and with the file and line, and the build does not start (`check`, [`tools/nonos_own_image/__init__.py:71`](../../tools/nonos_own_image/__init__.py#L71 "check")). It finds those guards by walking the modules of the kernel from `src/lib.rs` with the `cfg` of each `mod` on the way, and it refuses only what is surely set off, so it never refuses what the compiler would build (`sites`, [`tools/nonos_own_image/guards.py:293`](../../tools/nonos_own_image/guards.py#L293 "sites")). After the build it proves the result: the record the kernel build writes, `target/kernel.profile`, has to name exactly the features asked, and the ESP has to hold the kernel and the loader; it then writes `target/own-image.json` with both feature lists and the sha256 of the config, the kernel and the loader (`prove`, [`tools/nonos_own_image/__init__.py:91`](../../tools/nonos_own_image/__init__.py#L91 "prove")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1443-1449`](../../mk/20-build.mk#L1443-L1449 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). Its boot is `make nonos-mk-run-from-config`, a headless boot with the serial log in `target/qemu-serial.log`; it takes `QEMU_SMP`, not the machine fields above ([`mk/20-build.mk:1453-1461`](../../mk/20-build.mk#L1453-L1461 "nonos-mk-run-from-config")).
+`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:26-27`](../../mk/top/config.mk#L26-L27 "image")). Before the build it checks the features you chose: a name `Cargo.toml` does not define is named, and so is each `compile_error!` of the kernel those features would set off, in the words of the kernel and with the file and line, and the build does not start (`check`, [`tools/nonos_own_image/__init__.py:71`](../../tools/nonos_own_image/__init__.py#L71 "check")). It finds those guards by walking the modules of the kernel from `src/lib.rs` with the `cfg` of each `mod` on the way, and it refuses only what is surely set off, so it never refuses what the compiler would build (`sites`, [`tools/nonos_own_image/guards.py:294`](../../tools/nonos_own_image/guards.py#L294 "sites")). After the build it proves the result: the record the kernel build writes, `target/kernel.profile`, has to name exactly the features asked, and the ESP has to hold the kernel and the loader; it then writes `target/own-image.json` with both feature lists and the sha256 of the config, the kernel and the loader (`prove`, [`tools/nonos_own_image/__init__.py:91`](../../tools/nonos_own_image/__init__.py#L91 "prove")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1443-1449`](../../mk/20-build.mk#L1443-L1449 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). `make boot-image` boots it in a window with the CPUs chosen above; its IOMMU and display fields are for the other boots. `make nonos-mk-run-from-config` boots it with no screen and the serial log in `target/qemu-serial.log` ([`mk/top/config.mk:30-31`](../../mk/top/config.mk#L30-L31 "boot-image"), [`mk/20-build.mk:1454-1463`](../../mk/20-build.mk#L1454-L1463 "nonos-mk-run-from-config")).
 
 The development image takes your machine and the opt-ins:
 
@@ -79,7 +79,7 @@ make boot-full SMP=8
 make gate
 ```
 
-Each first asks `tools/nonos-need` what it lacks on this machine, Nix (the command `NIX` names, `nix` unless set), the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:57-82`](../../tools/nonos_need/__init__.py#L57-L82 "needs")).
+Each first asks `tools/nonos-need` what it lacks on this machine, Nix (the command `NIX` names, `nix` unless set), the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:152-154`](../../tools/nonos_need/__init__.py#L152-L154 "needs")).
 
 ## 5. The development IOMMU opt-ins
 
