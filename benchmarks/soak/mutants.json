@@ -1,0 +1,20 @@
+[
+ {"name": "fatal-not-a-crash", "file": "judge.py", "old": "CRASH = (\"[PANIC\", \"[FATAL]\", ", "new": "CRASH = (\"[PANIC\", "},
+ {"name": "trap-not-a-crash", "file": "judge.py", "old": ", \"[TRAP] fault while reporting a fault\")", "new": ")"},
+ {"name": "image-text-ignored", "file": "judge.py", "old": "marks = CRASH + tuple(extra)", "new": "marks = CRASH"},
+ {"name": "marker-only-at-start", "file": "judge.py", "old": "any(m in l for m in marks)", "new": "any(l.startswith(m) for m in marks)"},
+ {"name": "fail-says-pass", "file": "judge.py", "old": "\"SOAK: PASS\" if passed else", "new": "\"SOAK: PASS\" if True else"},
+ {"name": "empty-load-runs", "file": "loop.py", "old": "    if not steps:\n", "new": "    if False:\n"},
+ {"name": "missed-step-ignored", "file": "loop.py", "old": "            if not step(q, s):\n", "new": "            if False:\n"},
+ {"name": "partial-line-judged", "file": "loop.py", "old": "cut = text.rfind(\"\\n\") + 1", "new": "cut = len(text)"},
+ {"name": "crash-ignored", "file": "loop.py", "old": "        if bad:\n", "new": "        if False:\n"},
+ {"name": "stopped-guest-ignored", "file": "loop.py", "old": "        if status != \"running\":\n", "new": "        if False:\n"},
+ {"name": "until-old-line", "file": "fresh.py", "old": "if serial().count(text) > seen:", "new": "if serial().count(text) >= seen:"},
+ {"name": "until-not-fresh", "file": "fresh.py", "old": "if kind == \"until\":", "new": "if kind == \"wait\":"},
+ {"name": "seconds-after-first-colon", "file": "fresh.py", "old": "arg.rpartition(\":\")", "new": "arg.partition(\":\")"},
+ {"name": "failed-soak-resumed", "file": "checkpoint.py", "old": "    if done and done.get(\"failed\"):\n", "new": "    if False:\n"},
+ {"name": "finished-soak-run-again", "file": "checkpoint.py", "old": "    if left <= 0:\n", "new": "    if left < 0:\n"},
+ {"name": "last-piece-missed", "file": "checkpoint.py", "old": "if left <= piece else", "new": "if left < piece else"},
+ {"name": "resume-before-state-in", "file": "checkpoint.py", "old": " and migrated:", "new": ":"},
+ {"name": "save-error-ignored", "file": "checkpoint.py", "old": "    if \"error\" in reply:\n", "new": "    if False:\n"}
+]
