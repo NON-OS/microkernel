@@ -1393,6 +1393,10 @@
       "crate": "userland/nonos_dev_listing",
       "target": "proposal",
       "seed": true
+    },
+    {
+      "crate": "userland/nonos_linux_pack",
+      "target": "pack_parse"
     }
   ],
   "not_in_ci": [
@@ -1439,10 +1443,6 @@
     {
       "crate": "userland/agentproof_receipt",
       "target": "napr"
-    },
-    {
-      "crate": "userland/nonos_linux_pack",
-      "target": "pack_parse"
     },
     {
       "crate": "userland/nsh_attest_proofs",

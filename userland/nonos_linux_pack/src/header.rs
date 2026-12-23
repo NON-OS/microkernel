@@ -63,7 +63,8 @@ pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
     let index_end = HEADER_LEN + count * ENTRY_LEN;
     let names_end = index_end.checked_add(names_len).ok_or(Refused::Layout)?;
     let pages_end = names_end.checked_add(pages_len).ok_or(Refused::Layout)?;
-    let pieces_end = pages_end + piece_count * PIECE_LEN;
+    let pieces_len = piece_count.checked_mul(PIECE_LEN).ok_or(Refused::Layout)?;
+    let pieces_end = pages_end.checked_add(pieces_len).ok_or(Refused::Layout)?;
     let pages_ok = match version {
         VERSION_V1 => pages_len == 0,
         _ => pages_len % DIGEST_LEN == 0,
