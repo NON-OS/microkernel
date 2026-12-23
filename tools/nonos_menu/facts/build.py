@@ -6,6 +6,8 @@
 import os
 import shlex
 
+from nonos_need import INSTALL_NIX, NIX
+
 from . import Page, Row
 from .problem import less, problems, refused
 
@@ -102,6 +104,18 @@ def result(app):
     if stick:
         text += [("The file for a USB stick", "dim"), (f"{STICK}, {stick / 1e6:.1f} MB", "soft")]
     return Page("The image", text=text)
+
+
+def lacking(app, target):
+    """The page of what this computer lacks for a target, each with its way out."""
+    text = []
+    for line in app.machine.says(target)[:app.machine.lacking(target)]:
+        if line == NIX:
+            text += [("Every tool of the build comes from Nix. Type this in a terminal, then open a new one.", "dim"), *((part, "soft") for part in INSTALL_NIX),
+                     ("It is the installer of nixos.org/download, which says what it does.", "dim")]
+        else:
+            text.append((line[:1].upper() + line[1:] + ("" if line.endswith(".") else "."), "soft"))
+    return Page("This computer is not ready", text=text)
 
 
 def verdict(app):

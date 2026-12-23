@@ -14,6 +14,7 @@ from unittest import mock
 from nonos_config import boots, flags, store
 from nonos_config.goals import GOALS
 from nonos_config.options import OPTIONS
+import nonos_need as need
 from nonos_menu import acts, loop, record, runs, sample
 from nonos_menu.facts import build, index, protect, tryit
 from nonos_menu.hands import press
@@ -374,6 +375,18 @@ class Asked(Case):
             a.open("part:vfs")
             keys(a, "b")
             self.assertEqual((a.name, a.marked().key), ("build", "image"), name)
+
+    def test_what_the_computer_lacks_is_a_page_with_the_way_out(self):
+        a = self.app(machine=sample.ready(targets={"image": dict(state="no", lacks=[need.NIX, "disk: 4 GB free"], first=["x"], notes=["y"])}))
+        keys(a, "b", "enter")
+        text = [line for line, _ in a.page().text]
+        self.assertEqual((a.action, a.name), (None, "shown"))
+        self.assertIn(need.INSTALL_NIX[1], text)
+        self.assertEqual((text[-1], "x." in text), ("Disk: 4 GB free.", False))
+        self.assertLessEqual(max(map(len, need.INSTALL_NIX)), 62, "a command a page would break in two cannot be copied")
+        self.assertTrue(need.INSTALL_NIX[0].endswith("\\"))
+        keys(a, "esc")
+        self.assertEqual(a.name, "build")
 
     def test_the_command_can_be_typed_as_it_is(self):
         a = self.app()

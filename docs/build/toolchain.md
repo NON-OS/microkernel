@@ -42,7 +42,7 @@ It prints a line for the host, Nix, the free disk, the memory, the CPUs and hard
 | free disk of a first build | 35 GB, where the checkout and `/nix` are, and on drive `C:` under WSL2 (`BUILD_FREE_GB`, [`tools/nonos_need/__init__.py:34`](../../tools/nonos_need/__init__.py#L34 "BUILD_FREE_GB")) |
 | free disk of a first `make check` | 60 GB, or 25 GB after a build (`CHECK_FREE_GB`, [`tools/nonos_need/__init__.py:35-37`](../../tools/nonos_need/__init__.py#L35-L37 "CHECK_FREE_GB")) |
 | memory | 4 GB; below 8 GB, `JOBS=1` builds one thing at a time (`LEAST_MEM_GB`, [`tools/nonos_need/__init__.py:39-40`](../../tools/nonos_need/__init__.py#L39-L40 "LEAST_MEM_GB")) |
-| a path | without a space for `make image`, whose lane make itself builds (`space_in_path`, [`tools/nonos_need/__init__.py:76`](../../tools/nonos_need/__init__.py#L76 "space_in_path")) |
+| a path | without a space for `make image`, whose lane make itself builds (`space_in_path`, [`tools/nonos_need/__init__.py:78`](../../tools/nonos_need/__init__.py#L78 "space_in_path")) |
 
 The disk figures come from one WSL2 build, which held 32 GB when it ended; `NONOS_MIN_FREE_GB=0` starts a target below them. Each target asks the same rules before it starts, so none stops for a missing tool or a full disk after an hour. `make doctor FOR=usb` judges one target, and `make doctor JSON=1` prints the whole report for a script. `tools/nonos-doctor` exits 0 when each target asked for can start, 1 when the machine lacks something, 3 when another target comes first and 64 on a wrong word ([`tools/nonos_doctor/__main__.py:8-12`](../../tools/nonos_doctor/__main__.py#L8-L12 "exit status")); `make` turns any of those but 0 into its own 2.
 
@@ -108,7 +108,7 @@ It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and 
 
 ## Hardware virtualization
 
-A QEMU boot uses KVM when `/dev/kvm` opens read and write, on an x86_64 host, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`boot_notes`, [`tools/nonos_need/__init__.py:109`](../../tools/nonos_need/__init__.py#L109 "Apple silicon")). Under TCG the runner gives each guest CPU its own host thread.
+A QEMU boot uses KVM when `/dev/kvm` opens read and write, on an x86_64 host, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`boot_notes`, [`tools/nonos_need/__init__.py:111`](../../tools/nonos_need/__init__.py#L111 "Apple silicon")). Under TCG the runner gives each guest CPU its own host thread.
 
 ## See also
 

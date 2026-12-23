@@ -376,5 +376,12 @@
   "old": ".index(\"image\")\n    elif",
   "new": ".index(\"verdict\")\n    elif",
   "by": "test_hands"
+ },
+ {
+  "name": "nix-without-its-command",
+  "file": "tools/nonos_menu/facts/build.py",
+  "old": "if line == NIX:",
+  "new": "if False:",
+  "by": "test_hands"
  }
 ]
