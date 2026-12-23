@@ -26,12 +26,13 @@ mkdir -p "$W/suite" "$W/test"
 "$HB/bin/erlc" -o "$W/test" "$HERE/fixture/fixture_SUITE.erl"
 cp -R "$HERE/fixture/fixture_SUITE_data" "$W/test/"
 cp "$HERE/fixture/cases.txt" "$W/"
-# One run of the runner as runner.c starts it, its records after a line
-# that names the run; the status of the emulator after them.
+# One run of the runner as runner.c starts it, with no HOME, as the
+# NONOS shell gives none: its records after a line that names the run,
+# the status of the emulator after them.
 run() { # NAME ARGS...
 	local name="$1"; shift
 	echo "== $name"
-	(cd "$W" && ERLANG_TEST_ROOT="$WORK" "$HB/bin/erl" -noshell -noinput -pa "$W/suite" -pa "$W/test" \
+	(cd "$W" && env -u HOME ERLANG_TEST_ROOT="$WORK" "$HB/bin/erl" -home "$W" -noshell -noinput -pa "$W/suite" -pa "$W/test" \
 		-run erlang_test main "$@" < /dev/null 2> /dev/null) | grep -v '^$' || echo "status $?"
 }
 {
@@ -39,7 +40,7 @@ run() { # NAME ARGS...
 	run resume resume
 	run again resume
 	run from 9
-	run past 12
+	run past 13
 	ERLANG_TEST_BATCH=0 run batch
 } > "$WORK/records"
 diff "$HERE/fixture/records.expected" "$WORK/records" ||

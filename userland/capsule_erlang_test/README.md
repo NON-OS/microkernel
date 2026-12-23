@@ -100,8 +100,13 @@ authority.
   ([`mapping.md`](../nonos_musl/docs/mapping.md)) and answers `readlink`
   of a path that exists with EINVAL, as for one that is not a link
   ([`fd.c:2110`](../nonos_musl/overlay/src/nonos/fd.c#L2110 "SYS_readlinkat")),
-  a stated refusal. The other three, `ets_SUITE` `test_throughput_benchmark`,
-  `file_sorter_SUITE` `badarg` (`enoent` where Linux gives `badarg`) and
-  `filename_SUITE` `t_basedir_xdg`, have no known cause yet.
+  a stated refusal. `filename_SUITE` `t_basedir_xdg` builds paths from
+  `HOME`, which the NONOS shell does not export; on Linux with `HOME`
+  unset it fails the same way. The runner now sets `HOME` to the
+  `-home` of the emulator when it is unset
+  ([`erlang_test_home.erl:13`](../nonos_erlang/suite/erlang_test_home.erl#L13 "fill")),
+  not yet booted. The other two, `ets_SUITE` `test_throughput_benchmark`
+  and `file_sorter_SUITE` `badarg` (`enoent` where Linux gives `badarg`),
+  have no known cause yet.
 - The aarch64 program is built and checked as a file, not run.
 - The Nix derivation is written but not built here.
