@@ -18,7 +18,4 @@
 //! use. Every value is a token of the brand crate (nonos-brand-spec), the one
 //! source the loader screens and the desktop draw from too.
 
-pub use nonos_brand_spec::palette::{
-    BAD, CYAN, CYAN_SOFT, GROUND, HILITE, RAISED as CARD, RULE, SURFACE as INK, TEXT, TEXT_2,
-    TEXT_3, WARN,
-};
+pub use nonos_brand_spec::palette::{CYAN, HILITE, SURFACE as INK, TEXT, TEXT_2, TEXT_3, WARN};

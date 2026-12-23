@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Text in the brand's faces. Labels are JetBrains Mono in capitals with
-//! wide tracking, the way the site sets them.
+//! Text in the brand's faces.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::font::ttf::{ascent_with, draw_text_tracked, line_height_with, measure_tracked};
@@ -32,24 +31,9 @@ pub fn text(
     argb: u32,
     px: f32,
 ) -> u32 {
-    spaced(fb, x, top, s, face, argb, px, 0.0)
-}
-
-// Each argument is one input of the tracked draw call, passed straight through.
-#[allow(clippy::too_many_arguments)]
-pub fn spaced(
-    fb: &mut PaintBuffer,
-    x: u32,
-    top: u32,
-    s: &str,
-    face: Face,
-    argb: u32,
-    px: f32,
-    sp: f32,
-) -> u32 {
     let Some(f) = font(face) else { return x };
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
-    draw_text_tracked(&f, fb.pixels, stride, w, h, x as i32, top as i32, s, argb, px, sp).max(0)
+    draw_text_tracked(&f, fb.pixels, stride, w, h, x as i32, top as i32, s, argb, px, 0.0).max(0)
         as u32
 }
 
