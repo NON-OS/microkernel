@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 36-byte header every ACPI system description table starts with: its
+//! signature, length, revision, checksum and the OEM and creator ids.
+
 use core::mem;
 use core::slice;
 
