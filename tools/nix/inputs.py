@@ -157,11 +157,22 @@ MD_FILES = [f for f in FILES if f.endswith(".md")]
 
 
 @functools.cache
+def above(p):
+    """A path and every directory over it, the nearest first."""
+    out = [p]
+    while p != ".":
+        p = os.path.dirname(p) or "."
+        out.append(p)
+    return out
+
+
+@functools.cache
 def source(f):
     with open(os.path.join(TOP, f), encoding="utf-8", errors="replace") as h:
         return h.read()
 
 
+@functools.cache
 def manifest(d):
     path = os.path.join(TOP, d, "Cargo.toml")
     with open(path, "rb") as f:
@@ -220,6 +231,77 @@ def closure(root):
     return seen
 
 
+@functools.cache
+def literals(f):
+    """(file, text) for each string of f that may name a path, with the file
+    the path is relative to."""
+    body = source(f)
+    found = [(f, m.group(1)) for r in (LITERAL, RERUN) for m in r.finditer(body)]
+    if "#[path" in body:
+        found += path_bases(f, body)
+    for m in BAKED.finditer(body):
+        rel = os.path.relpath(os.path.join(TRUST, m.group(1)), os.path.dirname(f))
+        found.append((f, rel + ("/" if m.group(1).endswith("/") else "")))
+    return found
+
+
+@functools.cache
+def mounts(f):
+    return MODULE.findall(source(f))
+
+
+@functools.cache
+def paths(base, text):
+    """The tracked paths a string names from a directory, and the paths under
+    nonos-data/ it names that are not tracked."""
+    # A path built with format!: what precedes the first hole, or after a
+    # leading one ("{root}/../x", the crate directory), up to the next.
+    if "{" in text:
+        lead = re.match(r"^\{\w*\}/([^{]+)", text)
+        text = lead.group(1) if lead else text[: text.index("{")]
+        if "{" not in text and not lead:
+            text = text.rpartition("/")[0]
+        text = text.rstrip("/")
+        if not text:
+            return []
+    if not PATHLIKE.match(text):
+        return []
+    # A bare name counts only as a file beside the source or in the crate.
+    bare = "/" not in text and "." not in text.strip(".")
+    found = []
+    for t in (text, text.lstrip("/")):
+        p = norm(os.path.join(base, t))
+        if p.startswith("..") or p == "." or p in found:
+            continue
+        if p in FILES or (not bare and (p in DIRS or p.startswith("nonos-data/"))):
+            found.append(p)
+    return found
+
+
+@functools.cache
+def named_by(f, crate):
+    """Every path the strings of f name, from its directory or its crate."""
+    found = {}
+    for src, text in literals(f):
+        for base in (os.path.dirname(src), crate):
+            found.update(dict.fromkeys(paths(base, text)))
+    return list(found)
+
+
+@functools.cache
+def marks(f):
+    """The files the markers of f name, and the paths its globs match."""
+    body = source(f)
+    files = [p for marker, named in MARKERS.items() if marker in body for p in named]
+    globs = [p for g in GLOBS if f'"{g}"' in body for p in matches(g)]
+    return files, globs
+
+
+@functools.cache
+def matches(g):
+    return [p for p in sorted(FILES | DIRS) if p.count("/") == g.count("/") and fnmatch.fnmatch(p, g)]
+
+
 class Inputs:
     def __init__(self, root):
         self.root = root
@@ -238,13 +320,13 @@ class Inputs:
         self.capsule = root in capsule_dirs()
 
     def covered(self, p):
-        best = None
-        for i in self.include:
-            if under(p, i) and (best is None or len(i) > len(best)):
-                best = i
-        if best is None:
-            return False
-        return not any(under(p, x) and under(x, best) and x != best for x in self.exclude)
+        """Whether the nearest include over p holds it, with no exclude nearer."""
+        cut = False
+        for d in above(p):
+            if d in self.include:
+                return not cut
+            cut = cut or d in self.exclude
+        return False
 
     def rs_under(self, d):
         return [f for f in RS_UNDER.get(d, ()) if self.covered(f)]
@@ -307,10 +389,8 @@ class Inputs:
         self.include.add(d)
         # A build script the manifest points at outside the crate directory
         # (demo_screen_proofs runs About), which no Rust source names.
-        manifest = os.path.join(TOP, d, "Cargo.toml")
-        if os.path.exists(manifest):
-            with open(manifest, "rb") as h:
-                build = tomllib.load(h).get("package", {}).get("build")
+        if d in CRATES:
+            build = manifest(d).get("package", {}).get("build")
             if isinstance(build, str):
                 script = norm(os.path.join(d, build))
                 if script in FILES and not under(script, d):
@@ -320,43 +400,26 @@ class Inputs:
                 self.exclude.add(nested)
         self.queue += self.rs_under(d)
 
-    def literal(self, src, crate, text):
-        # A path built with format!: what precedes the first hole, or after a
-        # leading one ("{root}/../x", the crate directory), up to the next.
-        if "{" in text:
-            lead = re.match(r"^\{\w*\}/([^{]+)", text)
-            text = lead.group(1) if lead else text[: text.index("{")]
-            if "{" not in text and not lead:
-                text = text.rpartition("/")[0]
-            text = text.rstrip("/")
-            if not text:
-                return
-        if not PATHLIKE.match(text):
+    def name(self, p, crate):
+        """Take a path a file of the crate names, unless it holds the crate."""
+        if under(crate, p):
             return
-        # A bare name counts only as a file beside the source or in the crate.
-        bare = "/" not in text and "." not in text.strip(".")
-        bases = [os.path.dirname(src), crate]
-        for base in bases:
-            for t in (text, text.lstrip("/")):
-                p = norm(os.path.join(base, t))
-                if p.startswith("..") or p == "." or under(crate, p):
-                    continue
-                if p in FILES or (p in DIRS and not bare):
-                    self.add(p)
-                    if p in DIRS:
-                        self.named_dirs.add(p)
-                elif p.startswith("nonos-data/") and not bare:
-                    # Not on a fresh clone, as what the seal writes and
-                    # stages there before it builds is not: taken when there.
-                    self.signed.add(p)
+        if p in FILES or p in DIRS:
+            self.add(p)
+            if p in DIRS:
+                self.named_dirs.add(p)
+        else:
+            # Not on a fresh clone, as what the seal writes and stages there
+            # before it builds is not: taken when there.
+            self.signed.add(p)
 
-    def modules(self, f, body):
+    def modules(self, f):
         """`mod x;` in a file no crate directory holds, as those of a build script."""
-        if any(under(f, c) for c in self.crates if c != "."):
+        if any(d in self.crates for d in above(f) if d != "."):
             return
         here, stem = os.path.dirname(f), f[:-3]
         homes = [here] if os.path.basename(f) in ("mod.rs", "lib.rs", "main.rs", "build.rs") else [stem, here]
-        for name in MODULE.findall(body):
+        for name in mounts(f):
             for home in homes:
                 for p in (f"{home}/{name}.rs", f"{home}/{name}/mod.rs"):
                     p = norm(p.lstrip("/"))
@@ -369,24 +432,14 @@ class Inputs:
             if f in self.scanned:
                 continue
             self.scanned.add(f)
-            body = source(f)
-            crate = max((c for c in self.crates if under(f, c)), key=len, default=self.root)
-            found = [(f, m.group(1)) for r in (LITERAL, RERUN) for m in r.finditer(body)]
-            for src, text in found + list(path_bases(f, body)):
-                self.literal(src, crate, text)
-            for m in BAKED.finditer(body):
-                rel = os.path.relpath(os.path.join(TRUST, m.group(1)), os.path.dirname(f))
-                self.literal(f, crate, rel + ("/" if m.group(1).endswith("/") else ""))
-            self.modules(f, body)
-            for marker, files in MARKERS.items():
-                if marker in body:
-                    self.signed.update(files)
-            for g in GLOBS:
-                if f'"{g}"' in body:
-                    depth = g.count("/")
-                    for p in sorted(FILES | DIRS):
-                        if p.count("/") == depth and fnmatch.fnmatch(p, g):
-                            self.add(p)
+            crate = next((d for d in above(f) if d in self.crates), self.root)
+            for p in named_by(f, crate):
+                self.name(p, crate)
+            self.modules(f)
+            files, globs = marks(f)
+            self.signed.update(files)
+            for p in globs:
+                self.add(p)
 
     def cargo_configs(self):
         for c in self.crates:
