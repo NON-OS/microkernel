@@ -34,6 +34,7 @@ mod vault_gate;
 mod wallet_rail;
 mod wipe;
 pub(crate) mod words_own;
+pub(crate) mod words_tag;
 mod zeroize;
 
 pub(crate) use caller::resolve_caller;
