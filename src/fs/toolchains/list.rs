@@ -21,19 +21,25 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, Ordering};
+use core::sync::atomic::AtomicBool;
 
 use nonos_toolchain_bundle::{parse_list, Placed, LIST_LEN};
 use spin::Once;
 
 use super::list_rule::{decide, Outcome, PAGE};
 use super::records::records;
+use super::say::say;
+use super::told::{listed as listed_line, not_yet, NO_TOOLS};
 use crate::hardware::block_device::{chosen, read_kept, tools};
 
 const _: () = assert!(PAGE == LIST_LEN as u64);
 
 static LISTED: Once<Vec<Placed>> = Once::new();
+/// The list held for the boot: placed, refused or no partition; said once.
 static TOLD: AtomicBool = AtomicBool::new(false);
+/// The list not read yet, for want of a kept disk or of its page.
+static TOLD_WAIT: AtomicBool = AtomicBool::new(false);
+static TOLD_READ: AtomicBool = AtomicBool::new(false);
 
 /// Why the list cannot be answered now: no disk kept yet, or a read failed.
 /// Neither is held, so a later call asks again.
@@ -51,22 +57,29 @@ pub(super) fn listed() -> Result<&'static [Placed], NotYet> {
         read_kept(lba, &mut page).ok().map(|()| page)
     };
     let parse = |page: Vec<u8>, len| parse_list(&page, len, records);
-    let found = match decide(records.len(), chosen().is_some(), extent, read, parse) {
-        Outcome::Bundles(found) => found,
-        Outcome::NoRecords | Outcome::NoTools => Vec::new(),
+    let kept = chosen().is_some();
+    let found = match decide(records.len(), kept, extent, read, parse) {
+        Outcome::Bundles(found) => {
+            say(&TOLD, &listed_line(extent.map_or(0, |e| e.0), found.len()));
+            found
+        }
+        Outcome::NoRecords => Vec::new(),
+        Outcome::NoTools => {
+            say(&TOLD, NO_TOOLS);
+            Vec::new()
+        }
         Outcome::Short => refused(&"a partition shorter than its list"),
         Outcome::Refused(e) => refused(&e),
-        Outcome::NotYet => return Err(NotYet),
+        Outcome::NotYet => {
+            say(if kept { &TOLD_READ } else { &TOLD_WAIT }, not_yet(kept));
+            return Err(NotYet);
+        }
     };
     Ok(LISTED.call_once(|| found))
 }
 
 /// No bundle, said once on the serial line and the log.
 fn refused(why: &dyn core::fmt::Debug) -> Vec<Placed> {
-    if !TOLD.swap(true, Ordering::Relaxed) {
-        let line = alloc::format!("[TOOLS] tools list refused: {why:?}; no toolchain served");
-        crate::sys::serial::println(line.as_bytes());
-        crate::log::warn!("{}", line);
-    }
+    say(&TOLD, &alloc::format!("[TOOLS] tools list refused: {why:?}; no toolchain served"));
     Vec::new()
 }

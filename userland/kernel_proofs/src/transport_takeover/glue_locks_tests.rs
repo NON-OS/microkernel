@@ -38,7 +38,7 @@ fn a_killed_callers_failure_never_settles_the_disk() {
     // Every refusal recorded, and the end whole: no disk kept for a killed
     // caller, which is asked before the wait so it never starts it (L81c).
     let arm = concat!(
-        "Found::Refused(e) => { refused_now(); if other.is_none() { return Err(e); }",
+        "Found::Refused(e) => { refused_now(); if other.is_none() { gave_up(backend, e); return Err(e); }",
         " pass.refused(endpoint_of(&backend), e); refused = Some(e); } } } settle(other, refused)",
     );
     assert_eq!(tail(PASS, "Found::Refused(e) =>"), code(arm) + "}", "a refusal dropped");

@@ -17,14 +17,22 @@
 //! Saying, once, which disk the block layer settled on.
 
 use alloc::format;
+use alloc::string::String;
 
 use super::backend::Backend;
-use super::gpt::Places;
+use super::gpt::{Extent, Places};
 
-pub(super) fn announce(b: Backend, p: &Places) -> Backend {
+/// The tools extent is named too: every toolchain read is placed by it,
+/// and a kept disk without one serves no bundle.
+pub(super) fn announce(b: Backend, p: &Places, t: Option<Extent>) -> Backend {
     let (store, plan) = (p.store.first, p.plan.first);
     let disk = (b.disk.announced)(b.key);
-    let line = format!("[BLOCK] NONOS disk on {disk}: store at LBA {store}, plan at LBA {plan}");
+    let tools = t.map_or_else(
+        || String::from("no tools partition"),
+        |e| format!("tools at LBA {} for {} sectors", e.first, e.sectors),
+    );
+    let line =
+        format!("[BLOCK] NONOS disk on {disk}: store at LBA {store}, plan at LBA {plan}, {tools}");
     crate::sys::serial::println(line.as_bytes());
     crate::log::info!("{}", line);
     b
