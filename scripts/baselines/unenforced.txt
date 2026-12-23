@@ -48,8 +48,6 @@ src/security/crypto_capsule/protocol.rs:48 AEAD_NONCE_BYTES
 src/security/image_ceiling/admits.rs:62 logs
 src/security/kernel_attest.rs:40 verify_kernel_self_attestation
 src/security/quantum/pqc/types.rs:145 enforces_expiry
-src/services/caps/check.rs:25 check_service_cap
-src/services/caps/check.rs:40 verify_caller_cap
 src/syscall/caps/checks/core_exec.rs:23 can_exit
 src/syscall/caps/checks/core_exec.rs:31 can_fork
 src/syscall/caps/checks/core_exec.rs:35 can_exec

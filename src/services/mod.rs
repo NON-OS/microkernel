@@ -25,7 +25,7 @@ pub mod caps;
 pub mod lifecycle;
 pub mod registry;
 
-pub use caps::{check_service_cap, has_capability, verify_caller_cap, CapError, ServiceCap};
+pub use caps::{has_capability, ServiceCap};
 pub use caps::{
     CAP_ADMIN, CAP_APPS, CAP_CRYPTO, CAP_DISPLAY, CAP_DRIVER, CAP_INPUT, CAP_NET, CAP_VFS,
 };
