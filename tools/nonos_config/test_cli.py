@@ -181,6 +181,11 @@ class Answers(Case):
 
 
 class Refusals(Case):
+    def test_a_desktop_under_the_name_of_a_program_is_refused(self):
+        with mock.patch.object(type(CAT), "desktop_named", return_value="clock"):
+            status, _, err = self.run_("--seed", "qemu")
+        self.assertEqual((status, err.count("--seed minimal --add clock")), (1, 1))
+
     def test_each_refusal_says_why_and_writes_nothing(self):
         for argv, said in ((("--add", "clok"), "no such component: clok, did you mean clock?"),
                            (("--remove", "nope"), "no such component: nope"), (("--remove", "vfs"), "required, so never off: vfs"),

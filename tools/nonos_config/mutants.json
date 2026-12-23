@@ -430,5 +430,11 @@
   "file": "tools/nonos_config/choice.py",
   "old": " for f in choice.extra if not FEATURE.match(f)]",
   "new": " for f in choice.extra if not f]"
+ },
+ {
+  "name": "desktop-as-one-program",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        if alone:\n",
+  "new": "        if False:\n"
  }
 ]
