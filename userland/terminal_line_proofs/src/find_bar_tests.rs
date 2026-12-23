@@ -70,3 +70,6 @@ fn the_field_holds_the_query_with_the_caret_at_its_end() {
         }
     });
 }
+
+#[path = "chrome_edge_tests.rs"]
+mod chrome_edges;
