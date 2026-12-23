@@ -21,6 +21,7 @@
 pub mod budget;
 mod fold;
 mod make;
+mod moves;
 pub mod place;
 mod stamp;
 pub mod sweep;

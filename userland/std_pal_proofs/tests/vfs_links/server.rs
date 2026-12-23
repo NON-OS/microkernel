@@ -25,6 +25,7 @@ pub mod protocol {
     pub const ENOTDIR: i32 = -20;
     pub const EINVAL: i32 = -22;
     pub const ENOSPC: i32 = -28;
+    pub const ENAMETOOLONG: i32 = -36;
     pub const OP_SYMLINK: u16 = 31;
     pub const OP_READLINK: u16 = 32;
 
@@ -49,7 +50,7 @@ mod path {
 // which a host has no kernel for; the errno of each refusal the link store
 // gives is the one that file answers.
 mod util {
-    use super::protocol::{EACCES, EEXIST, EINVAL, ENOENT, ENOSPC, ENOTDIR, EPERM};
+    use super::protocol::{EACCES, EEXIST, EINVAL, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM};
     use crate::store::StoreError;
 
     pub fn map_store_err(e: StoreError) -> i32 {
@@ -61,6 +62,7 @@ mod util {
             StoreError::NotDir => ENOTDIR,
             StoreError::Inval => EINVAL,
             StoreError::NotPermitted => EPERM,
+            StoreError::NameTooLong => ENAMETOOLONG,
         }
     }
 

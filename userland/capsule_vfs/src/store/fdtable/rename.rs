@@ -17,8 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::links::link_place;
 use super::rename_rule::{decide, Is, Refused, Rename};
+use super::rooted::hidden_trees;
 use super::types::{Store, StoreError, StoreResult};
 
 impl Store {
@@ -26,16 +26,22 @@ impl Store {
     /// name is replaced in the same request, so no other client sees it
     /// missing in between. A directory takes its entries with it.
     pub fn rename(&mut self, old: &str, new: &str) -> StoreResult<()> {
+        self.rename_among(old, new, hidden_trees())
+    }
+
+    /// `rename` with `trees` for the hidden trees, as `make_link_among`.
+    pub fn rename_among<'a>(
+        &mut self,
+        old: &str,
+        new: &str,
+        trees: impl Iterator<Item = &'a str> + Clone,
+    ) -> StoreResult<()> {
+        // A link, alone or in a tree, moves only where it may stand and read.
+        if old != new {
+            self.links_may_move(old, new, trees)?;
+        }
         if self.link_at(old).is_some() {
             return self.rename_link(old, new);
-        }
-        // A tree that holds links keeps them only where links may stand.
-        let moved = |name: &String| match name.strip_prefix(old) {
-            Some(rest) if rest.starts_with('/') => !link_place(&[new, rest].concat()),
-            _ => false,
-        };
-        if self.links.keys().any(moved) {
-            return Err(StoreError::NotPermitted);
         }
         let new_at = self.find(new);
         // A directory with no entry of its own that only links hold up.
