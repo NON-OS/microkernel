@@ -14797,6 +14797,47 @@
   "md": [],
   "signed": []
  },
+ "userland/settings_screen_proofs": {
+  "exclude": [
+   "userland/audio_proto/fuzz",
+   "userland/nonos_wifi_client/fuzz",
+   "userland/toolkit/image_tests"
+  ],
+  "include": [
+   ".cargo",
+   "VERSION",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/app_skeleton",
+   "userland/assets/icons",
+   "userland/audio_proto",
+   "userland/bt_proto",
+   "userland/capsule_install/brand/src/scale_rule.rs",
+   "userland/capsule_settings/src/bluetooth",
+   "userland/capsule_settings/src/settings",
+   "userland/capsule_settings/src/wifi",
+   "userland/capsule_setup_wizard/src/qwen/labels.rs",
+   "userland/demo_screen_proofs/libc_shim",
+   "userland/inflate",
+   "userland/libc",
+   "userland/nonos_seal",
+   "userland/nonos_surface/src/present.rs",
+   "userland/nonos_surface/src/swap_driver.rs",
+   "userland/nonos_surface/src/swap_present.rs",
+   "userland/nonos_surface/src/swapchain.rs",
+   "userland/nonos_surface/src/swapchain_damage.rs",
+   "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/nonos_wifi_client",
+   "userland/policy_client",
+   "userland/policy_proto",
+   "userland/route_choice",
+   "userland/sent_ledger",
+   "userland/settings_screen_proofs",
+   "userland/toolkit"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/settle_proto": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz",

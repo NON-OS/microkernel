@@ -1,0 +1,27 @@
+# settings_screen_proofs
+
+The Settings window mounted on the host from its own source. Every module the capsule declares in [`settings/mod.rs`](../capsule_settings/src/settings/mod.rs#L17 "mod") is mounted public by `#[path]` ([`settings.rs:21`](src/settings_mount/settings.rs#L21 "path")), with its Wi-Fi and Bluetooth parts, so a test can build the state a screen is painted from. The kernel calls of the window are answered by the `demo_screen_proofs` libc shim ([`Cargo.toml:34`](Cargo.toml#L34 "demo_screen_proofs_libc_shim")), where no TPM answers the machine-key probe ([`settings_host.rs:27`](../demo_screen_proofs/libc_shim/src/settings_host.rs#L27 "machine_key")) and the broker lists no device. The build facts the Updates page shows are fixed here ([`build.rs:22`](build.rs#L22 "SETTINGS_GIT_SHA")), so a frame never changes with the commit or the compiler.
+
+## What it holds
+
+| File | Role |
+|---|---|
+| [`src/settings_mount/settings.rs`](src/settings_mount/settings.rs#L17 "Settings modules") | the mount, one `#[path]` per module |
+| [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
+
+## What it proves
+
+| Property | Test |
+|---|---|
+| The mount names each module of Settings once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
+
+## Run it
+
+```sh
+cargo test --manifest-path userland/settings_screen_proofs/Cargo.toml
+```
+
+## Limits
+
+- No service is reached: the policy, audio, Wi-Fi and Bluetooth services are not on the host, so each page says what it shows when its service does not answer.
+- The census reads `mod` lines only; a module the capsule mounts inside another file is mounted with that file.
