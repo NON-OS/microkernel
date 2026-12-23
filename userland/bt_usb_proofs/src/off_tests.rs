@@ -60,3 +60,30 @@ fn a_disconnect_never_completed_is_given_up_at_the_bound() {
     let out = hang_up(&mut host, s.handle);
     assert_eq!(out, Err(HciError::Timeout(op::DISCONNECT)), "bounded, not forever");
 }
+
+/// Off and on again is the nearest NONOS comes to a sleep for the radio,
+/// since it does not sleep: the bond is kept through it, and the keyboard
+/// comes back encrypted with that bond, not paired afresh.
+#[test]
+fn a_bond_is_kept_through_off_and_on_again() {
+    let (mut host, ours, mut env) = keyboard();
+    crate::bond_tests::static_identity(&mut host);
+    crate::bond_tests::press(&mut host);
+    link(&mut host, &ours, &mut env).unwrap();
+    assert_eq!(env.bonds.book().bonds().len(), 1);
+    env.user.off = true;
+    let (end, _) = link(&mut host, &ours, &mut env).unwrap();
+    assert_eq!(end, End::GaveUp(OFF));
+    assert_eq!(env.bonds.book().bonds().len(), 1, "off forgets no bond");
+    let kept = |env: &crate::env::TestEnv| {
+        env.lines.iter().filter(|l| l.contains("encrypted with the kept bond")).count()
+    };
+    let before = kept(&env);
+    env.user.off = false;
+    crate::bond_tests::press(&mut host);
+    let (end, _) = link(&mut host, &ours, &mut env).unwrap();
+    assert_eq!(end, End::Lost(0x13));
+    assert_eq!(env.bonds.book().bonds().len(), 1);
+    assert_eq!(kept(&env), before + 1, "{:?}", env.lines);
+    assert_eq!(air(&mut host).seen.requests, 1, "never paired afresh");
+}
