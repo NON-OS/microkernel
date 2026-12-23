@@ -85,6 +85,8 @@ mod rendezvous_world;
 #[cfg(test)]
 mod reparent_index_tests;
 #[cfg(test)]
+mod reuse_race_tests;
+#[cfg(test)]
 mod revoke_index_tests;
 #[cfg(test)]
 mod revoke_loop_tests;
