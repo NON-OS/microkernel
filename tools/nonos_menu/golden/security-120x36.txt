@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            1 unsaved
+──────────────────────────────────────────────────────────━━━━━━━━──────────────────────────────────────────────────────
+
+  Security   what the image proves, and what a development image may loosen
+
+   Capsule attestation        ● always on
+
+   Kernel self-attestation    ● always on
+
+   Anti-rollback index        1   enter types another
+
+   Unconfined DMA             ● on   ○ off
+
+   Unremapped interrupts      ○ on   ● off
+
+
+   Unconfined DMA                                             Keys
+   A device that no IOMMU domain confines may still be        make image signs with the local development key of this
+   claimed.                                                   checkout, make dev-image with throwaway keys. Only make
+   For make dev-image alone. The kernel refuses it in a       seal needs the release keys, and this menu never asks
+   production image, and make image leaves it out.            for them.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   space on or off   s save   u undo   tab next page   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   ddddddd   dddddddddd   ddddddd   bbbbbbbb   dddddd   ddd                            a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttt   dddd ddd ddddd ddddddd ddd dddd d ddddddddddd ddddd ddd dddddd
+
+   ....... ...........        a aaaaaa aa
+
+   ...... ................    a aaaaaa aa
+
+   ............. .....        a   ddddd ddddd ddddddd
+
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSWWWWSSSDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+
+   .......... ..........      d dd   a aaa
+
+
+   tttttttttt ttt                                             tttt
+   . ...... .... .. ..... ...... ........ ... ..... ..        .... ..... ..... .... ... ..... ........... ... .. ....
+   ........                                                   ......... .... ......... .... ......... ..... .... ....
+   www wwww wwwwwwwww wwwwww www wwwwww wwwwwww ww ww w       .... ..... ... ....... ..... ... .... .... ..... ....
+   wwwwwwwwww wwwwww www wwww wwwww wwwwww ww wwww            ... .....
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kkkkk dd dd ddd   k dddd   k dddd   kkk dddd dddd   k dddd   k dddd

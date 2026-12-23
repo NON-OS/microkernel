@@ -61,7 +61,7 @@ make -n build
 | target | what it does |
 |---|---|
 | `make profiles` | what each profile is for, and its privacy posture |
-| `make menu` | choose capsules, drivers, attestation and the machine a boot starts (PLAIN=1 for prompts); writes .nonos-config |
+| `make menu` | one screen to choose what an image carries, build it, boot it, test it and write a USB stick (PLAIN=1 for prompts) |
 
 **Tools**
 

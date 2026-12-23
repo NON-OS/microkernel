@@ -89,7 +89,7 @@ loader = "standard"
 
 When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:396-400`](../../tools/nix/config.nix#L396-L400 "blocked"), `refuse`, [`tools/nix/image.nix:126-136`](../../tools/nix/image.nix#L126-L136 "refuse")).
 
-The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:234-258`](../../tools/nix/checks.nix#L234-L258 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
+The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:260-284`](../../tools/nix/checks.nix#L260-L284 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 
 ## The image capability ceiling
 

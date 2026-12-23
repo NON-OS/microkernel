@@ -1,0 +1,97 @@
+  NØNOS 0.0.0       1 Start     2 Profile     3 Components     4 Machine     5 Security     6 Review     7 Run                                           saved
+───────────────────────────────────────────────────────────────────────────────────────────────────────────━━━──────────────────────────────────────────────────
+
+  Run   each starts a make target and shows its real output
+
+  Build                                                                                       make full
+    ● make image       ready        your configuration as a bootable image, proved            The full system, every driver included.
+                                    signed with the local development key
+    ● make dev-image   ready        the QEMU desktop with Tide and the City, to work on       It is sealed with throwaway keys, made for it and used by
+                                    sealed with throwaway keys                                nothing else. No release key is needed.
+    ● make full        ready        the full system, every driver included
+                                    sealed with throwaway keys
+    ● make build       ready        kernel, capsules, userland and loader, unsigned
+                                    signs nothing
+
+  Boot
+    ◇ make boot-image  not yet      the image of your configuration, in a window
+                                    an image of your own: run make image first
+    ● make dev-boot    ready        the development image
+                                    signs nothing
+    ◇ make boot-full   not yet      the full system, with a software TPM
+                                    target/dev/tree/target/release/standard-dev/nonos.img…
+    ◇ make boot        not yet      the sealed image, with a software TPM
+                                    a sealed image: make seal takes the release keys; mak…
+
+  Test
+    ● make check       ready        every proof crate and static check
+                                    signs nothing
+    ● make selftest    ready        the attack boots, and a verdict on every attempt
+                                    sealed with throwaway keys
+    ● make twice       ready        two builds of one source, compared byte for byte
+                                    signs nothing
+    ● make gate        ready        the release gate of this commit, on a KVM host
+                                    signs nothing
+
+  Write
+    ◇ make usb         not yet      an image to a USB stick, once you confirm the disk
+                                    a sealed image: make seal takes the release keys; mak…
+    · make seal        maintainers  a build into a release image
+                                    needs the release keys
+
+
+
+
+
+
+
+  ↑↓ move   enter start it   r look at the machine again   s save   tab next page   ? keys   q quit
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd       d ddddd     d ddddddd     d dddddddddd     d ddddddd     d dddddddd     d dddddd     d bbb                                           ddddd
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  ttt   dddd dddddd d dddd dddddd ddd ddddd ddd dddd dddddd
+
+  aaaaa                                                                                       tttt tttt
+    a .... .....       aaaaa        .... ............. .. . ........ ...... ......            ... .... ....... ..... ...... .........
+                                    dddddd dddd ddd ddddd ddddddddddd ddd
+    a .... .........   aaaaa        ... .... ....... .... .... ... ... ..... .. .... ..       .. .. ...... .... ......... ..... .... ... .. ... .... ..
+                                    dddddd dddd ddddddddd dddd                                ....... ..... .. ....... ... .. .......
+  SSASSSSSSSSSSSSSSSSSSAAAAASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+                                    dddddd dddd ddddddddd dddd
+    a .... .....       aaaaa        ....... ......... ........ ... ....... ........
+                                    ddddd ddddddd
+
+  aaaa
+    . .... ..........  ... ...      ... ..... .. .... .............. .. . ......
+                                    dd ddddd dd dddd dddd ddd dddd ddddd ddddd
+    a .... ........    aaaaa        ... ........... .....
+                                    ddddd ddddddd
+    . .... .........   ... ...      ... .... ....... .... . ........ ...
+                                    dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    . .... ....        ... ...      ... ...... ...... .... . ........ ...
+                                    d dddddd dddddd dddd dddd ddddd ddd ddddddd ddddd dddd
+
+  aaaa
+    a .... .....       aaaaa        ..... ..... ..... ... ...... .....
+                                    ddddd ddddddd
+    a .... ........    aaaaa        ... ...... ...... ... . ....... .. ..... .......
+                                    dddddd dddd ddddddddd dddd
+    a .... .....       aaaaa        ... ...... .. ... ....... ........ .... ... ....
+                                    ddddd ddddddd
+    a .... ....        aaaaa        ... ....... .... .. .... ....... .. . ... ....
+                                    ddddd ddddddd
+
+  aaaaa
+    . .... ...         ... ...      .. ..... .. . ... ...... .... ... ....... ... ....
+                                    d dddddd dddddd dddd dddd ddddd ddd ddddddd ddddd dddd
+    d .... ....        ddddddddddd  . ..... .... . ....... .....
+                                    ddddd ddd ddddddd dddd
+
+
+
+
+
+
+
+  kk dddd   kkkkk ddddd dd   k dddd dd ddd ddddddd ddddd   k dddd   kkk dddd dddd   k dddd   k dddd

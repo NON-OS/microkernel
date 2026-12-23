@@ -1,0 +1,97 @@
+  NØNOS 0.0.0       1 Start     2 Profile     3 Components     4 Machine     5 Security     6 Review     7 Run                                       3 unsaved
+────────────────────────────────────────────────━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Components   6 of 13 on                                                                                   ● on   ○ off   ◆ required, always on   + − changed
+
+    System capsules           3/4   System capsules                                                           driver-ehci   on
+  ›  USB host controllers     1/2     ○ clock              Keeps the time of day for every other capsule.     capsule_driver_ehci is the USB 2 host-controller
+     USB devices              0/1   + ● lab-probe          The lab probe asks net.raw for raw sockets.        capsule.
+     VirtIO                   0/1     ◆ policy             Decides what each capsule may ask for.
+     PCI devices              0/1     ◆ vfs                File store of the desktop, the vfs_pool servic…    Service       driver.ehci0
+    Network stack             1/2   Drivers: USB host controllers                                             Capabilities  0x18
+    Applications              1/2   + ● driver-ehci        USB 2 host-controller capsule.                     Feature       nonos-capsule-driver-ehci
+                                      ○ driver-xhci        USB 3 host-controller capsule.                     From          userland/capsule_driver_ehci/Capsu
+                                    Drivers: USB devices                                                                    le.mk
+                                      ○ driver-usb-hid     USB HID class capsule.                             In profiles   none
+                                    Drivers: VirtIO
+                                      ○ driver-virtio-net  Network card of a virtual machine.
+                                    Drivers: PCI devices
+                                      ○ driver-nvme        Reads and writes NVMe disks.
+                                    Network stack
+                                      ○ net-dns            Answers names with addresses.
+                                    + ● net-raw            Hands out raw sockets.
+                                    Applications
+                                      ○ browser            Shows web pages, and asks net.dns for names.
+                                      ● terminal           Terminal of the desktop.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   space on or off   / search   f filter   [ ] group   s save   u undo   ? keys   q quit
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd       d ddddd     d ddddddd     d bbbbbbbbbb     d ddddddd     d dddddddd     d dddddd     d ddd                                       a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  tttttttttt   d dd dd dd                                                                                   d dd   d ddd   d ddddddddd dddddd dd   d d ddddddd
+
+    dddddd dddddddd           ddd   aaaaaa aaaaaaaa                                                           ttttttttttt   aa
+  a  aaa aaaa aaaaaaaaaaa     aaa     d ddddd              ddddd ddd dddd dd ddd ddd ddddd ddddd dddddddd     ................... .. ... ... . ...............
+     ddd ddddddd              ddd   k a .........          ddd ddd ddddd dddd ddddddd ddd ddd dddddddd        ........
+     dddddd                   ddd     d ......             ddddddd dddd dddd ddddddd ddd ddd dddd
+     ddd ddddddd              ddd     d ...                dddd ddddd dd ddd dddddddd ddd dddddddd ddddddd    ddddddd       ............
+    ddddddd ddddd             ddd   aaaaaaaa aaa aaaa aaaaaaaaaaa                                             dddddddddddd  ....
+    dddddddddddd              ddd   KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSS   ddddddd       .........................
+                                      d ddddddddddd        ddd d ddddddddddddddd dddddddd                     dddd          ..................................
+                                    aaaaaaaa aaa aaaaaaa                                                                    .....
+                                      d dddddddddddddd     ddd ddd ddddd dddddddd                             dd dddddddd   ....
+                                    aaaaaaaa aaaaaa
+                                      d ddddddddddddddddd  ddddddd dddd dd d ddddddd dddddddd
+                                    aaaaaaaa aaa aaaaaaa
+                                      d ddddddddddd        ddddd ddd dddddd dddd dddddd
+                                    aaaaaaa aaaaa
+                                      d ddddddd            ddddddd ddddd dddd dddddddddd
+                                    k a .......            ddddd ddd ddd dddddddd
+                                    aaaaaaaaaaaa
+                                      d ddddddd            ddddd ddd dddddd ddd dddd ddddddd ddd dddddd
+                                      a ........           dddddddd dd ddd dddddddd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kkkkk dd dd ddd   k dddddd   k dddddd   k k ddddd   k dddd   k dddd   k dddd   k dddd

@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            1 unsaved
+────────────────────────────────────────────────━━━━━━━─────────────────────────────────────────────────────────────────
+
+  Machine   what a boot in QEMU starts; an image is the same for each of them
+
+   CPUs        ○ default   ○ 1   ○ 2   ● 4   ○ 8   ○ 16   ○ 32   ○ 64   ○ 128   ○ 256
+
+   IOMMU       ○ off   ● intel   ○ amd
+
+   Display     ● virtio-gpu   ○ gop   ○ bga
+
+
+   IOMMU                                                      Taken by
+   The unit that holds each device to the memory it was       make boot-image   the image of your configuration, in a
+   given. intel is VT-d, amd is AMD-Vi; QEMU emulates                           window
+   either, with interrupt remapping, whatever the CPU of      make dev-boot     the development image
+   this machine is.                                           make boot-full    the full system, with a software TPM
+                                                              make boot         the sealed image, with a software TPM
+
+                                                              The command line wins over these: make boot-image SMP=8
+                                                              IOMMU=amd GPU=bga.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   ←→ change   enter type a number   s save   u undo   tab next page   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   ddddddd   dddddddddd   bbbbbbb   dddddddd   dddddd   ddd                            a aaaaaaa
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  ttttttt   dddd d dddd dd dddd ddddddd dd ddddd dd ddd dddd ddd dddd dd dddd
+
+   ....        d ddddddd   d d   d d   a a   d d   d dd   d dd   d dd   d ddd   d ddd
+
+  SSSSSSSSSSSSSDDDDDSSSAAAAAAASSSDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+
+   .......     a aaaaaaaaaa   d ddd   d ddd
+
+
+   ttttt                                                      ttttt tt
+   ... .... .... ..... .... ...... .. ... ...... .. ...       dddd dddddddddd   ... ..... .. .... .............. .. .
+   ...... ..... .. ..... ... .. ....... .... ........                           ......
+   ....... .... ......... .......... ........ ... ... ..      dddd dddddddd     ... ........... .....
+   .... ....... ...                                           dddd ddddddddd    ... .... ....... .... . ........ ...
+                                                              dddd dddd         ... ...... ...... .... . ........ ...
+
+                                                              ddd ddddddd dddd dddd dddd dddddd dddd dddddddddd ddddd
+                                                              ddddddddd dddddddd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kk dddddd   kkkkk dddd d dddddd   k dddd   k dddd   kkk dddd dddd   k dddd   k dddd

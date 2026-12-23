@@ -1,0 +1,73 @@
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                                saved
+──────────────────────────────────────────────────────────────────────────────━━━───────────────────────────────────────
+
+  Run   each starts a make target and shows its real output
+
+  Build                                                                 make full
+    ● make image       ready        your configuration as a bootabl…    The full system, every driver included.
+    ● make dev-image   ready        the QEMU desktop with Tide and…
+    ● make full        ready        the full system, every driver i…    It is sealed with throwaway keys, made for it
+    ● make build       ready        kernel, capsules, userland and…     and used by nothing else. No release key is
+  Boot                                                                  needed.
+    ◇ make boot-image  not yet      the image of your configuration…
+    ● make dev-boot    ready        the development image
+    ◇ make boot-full   not yet      the full system, with a softwar…
+    ◇ make boot        not yet      the sealed image, with a softwa…
+  Test
+    ● make check       ready        every proof crate and static ch…
+    ● make selftest    ready        the attack boots, and a verdict…
+    ● make twice       ready        two builds of one source, compa…
+    ● make gate        ready        the release gate of this commit…
+  Write
+    ◇ make usb         not yet      an image to a USB stick, once y…
+    · make seal        maintainers  a build into a release image
+
+
+
+
+
+
+
+
+
+
+
+
+  ↑↓ move   enter start it   r look at the machine again   s save   tab next page   ? keys   q quit
+------------------------------------------------------------------------------------------------------------------------
+  ttttt ddddd    ddddd   ddddddd   dddddddddd   ddddddd   dddddddd   dddddd   bbb                                ddddd
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  ttt   dddd dddddd d dddd dddddd ddd ddddd ddd dddd dddddd
+
+  aaaaa                                                                 tttt tttt
+    a .... .....       aaaaa        dddd ddddddddddddd dd d dddddddd    ... .... ....... ..... ...... .........
+    a .... .........   aaaaa        ddd dddd ddddddd dddd dddd dddd
+  SSASSSSSSSSSSSSSSSSSSAAAAASSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD    .. .. ...... .... ......... ..... .... ... ..
+    a .... .....       aaaaa        ddddddd ddddddddd dddddddd dddd     ... .... .. ....... ..... .. ....... ... ..
+  aaaa                                                                  .......
+    . .... ..........  ... ...      ddd ddddd dd dddd dddddddddddddd
+    a .... ........    aaaaa        ddd ddddddddddd ddddd
+    . .... .........   ... ...      ddd dddd ddddddd dddd d dddddddd
+    . .... ....        ... ...      ddd dddddd dddddd dddd d ddddddd
+  aaaa
+    a .... .....       aaaaa        ddddd ddddd ddddd ddd dddddd ddd
+    a .... ........    aaaaa        ddd dddddd dddddd ddd d dddddddd
+    a .... .....       aaaaa        ddd dddddd dd ddd ddddddd dddddd
+    a .... ....        aaaaa        ddd ddddddd dddd dd dddd ddddddd
+  aaaaa
+    . .... ...         ... ...      dd ddddd dd d ddd dddddd dddd dd
+    d .... ....        ddddddddddd  d ddddd dddd d ddddddd ddddd
+
+
+
+
+
+
+
+
+
+
+
+
+  kk dddd   kkkkk ddddd dd   k dddd dd ddd ddddddd ddddd   k dddd   kkk dddd dddd   k dddd   k dddd

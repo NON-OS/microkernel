@@ -1,56 +1,42 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-#
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""A menu on the sample catalogue, a made-up machine and a file of its own,
+for the tests and the golden screens."""
 
-"""A small fixed catalogue for the tests of the menu and its golden screens:
-fixed, so a capsule added to the tree changes no golden file."""
+import os
 
-from . import Choice
-from .catalogue import Meta
-from .model import Model
+import nonos_need as need
+from nonos_config.choice import Choice
+from nonos_config.file import render, write
+from nonos_config.sample import catalogue
+from nonos_doctor import judge, machine_lines
 
-AREAS = {
-    "System capsules": [("vfs", "nonos-capsule-vfs"), ("clock", "nonos-capsule-clock"),
-                        ("lab-probe", "nonos-capsule-lab-probe")],
-    "Drivers": [("driver-xhci", "nonos-capsule-driver-xhci"), ("driver-ehci", "nonos-capsule-driver-ehci"),
-                ("driver-usb-hid", "nonos-capsule-driver-usb-hid"), ("driver-nvme", "nonos-capsule-driver-nvme"),
-                ("driver-virtio-net", "nonos-capsule-driver-virtio-net")],
-    "Network stack": [("net-raw", "nonos-capsule-net-raw"), ("net-dns", "nonos-capsule-net-dns")],
-    "Applications": [("terminal", "nonos-capsule-terminal")],
-}
-ABOUT = {
-    "vfs": "capsule_vfs is the file store of the desktop, the vfs_pool service.",
-    "driver-xhci": "capsule_driver_xhci is the USB 3 host-controller capsule.",
-    "driver-usb-hid": "capsule_driver_usb_hid is the USB HID class capsule.",
-    "lab-probe": "The lab probe, which asks net.raw for raw sockets.",
-}
-NEEDS = {"nonos-capsule-lab-probe": ["nonos-capsule-net-raw"]}
-PROFILES = [("qemu", "the desktop for virtual machines", "standard-qemu", ["microkernel-desktop-gui"])]
+from .app import App
+from .machine import Machine
+
+CAT = catalogue()
+START = Choice(CAT.seed("qemu"), smp="4")
+FACTS = dict(nix=True, git=True, kvm=True, free_gb=212, clean=True, config=True, full_image=False, test_image=False,
+             host="Linux-x86_64", store_gb=212, windows_gb=1 << 20, mem_gb=32, cores=16, checkout=True, built=False,
+             own_image=False, dev_image=True, sealed_image=False, wsl=False, container=False, windows_files=False,
+             space_in_path=False)
 
 
-def meta():
-    out = {}
-    for slugs in AREAS.values():
-        for slug, feature in slugs:
-            d = "userland/capsule_" + slug.replace("-", "_")
-            out[slug] = Meta(slug, d, {"CAPSULE_FEATURE": feature, "CAPSULE_HANDLE": slug.replace("-", "."),
-                                       "CAPSULE_REQUIRED_CAPS": "0x18"}, ABOUT.get(slug, ""))
-    return out
+def machine(built="", **facts):
+    f = need.Facts(**dict(FACTS, **facts))
+    return Machine(machine_lines(f, True, {}), {t: judge(t, f) for t in need.TARGETS}, True, "", built, True)
 
 
-def model(on=("vfs", "clock", "driver-xhci", "driver-usb-hid", "net-dns", "terminal"), seeded=None):
-    choice = Choice(AREAS, ["vfs"], on, rollback="1")
-    picked = seeded if seeded is not None else []
-    return Model(choice, meta(), NEEDS, PROFILES, "0.9.4", reseed=picked.append, profile="custom")
+def refused(choice, _cat):
+    """The kernel of the sample refuses raw sockets."""
+    return ["raw sockets are for lab images (src/sample.rs:1)"] if "net-raw" in choice.on else []
+
+
+def app(folder, saved=START, now=None, names=()):
+    """An App whose file, .nonos-config in `folder`, holds `saved`."""
+    path = os.path.join(folder, ".nonos-config")
+    if saved is not None:
+        write(path, render(saved, CAT))
+    now = now or machine()
+    return App(CAT, folder, "0.0.0", path, refused, lambda: now, lambda: list(names))

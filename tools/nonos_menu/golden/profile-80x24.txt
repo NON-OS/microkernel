@@ -1,0 +1,49 @@
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run      saved
+────────────────━━━━━━━─────────────────────────────────────────────────────────
+
+  Profile   a starting point; every component can still be changed
+
+     full      11  every component a production image can carry
+     minimal    2  the required components alone
+   ● qemu       3  the desktop for virtual machines
+     server     2  a machine with no screen
+     mine       ?  written in this checkout
+
+
+
+
+
+  full   turns 8 on and 0 off
+  System        3 of 4
+  Drivers       5 of 5
+  Network       1 of 2
+  Applications  2 of 2: browser, terminal
+
+
+
+  ↑↓ move   enter start from it   w write under a name   ? keys   q quit
+--------------------------------------------------------------------------------
+  ttttt  ddddd  bbbbbbb  dddddddddd  ddddddd  dddddddd  dddddd  ddd      ddddd
+rrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+  ttttttt   d dddddddd dddddd ddddd ddddddddd ddd ddddd dd ddddddd
+
+  SASSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSS
+     .......    .  ddd dddddddd dddddddddd ddddd
+   a ....       .  ddd ddddddd ddd ddddddd dddddddd
+     ......     .  d ddddddd dddd dd dddddd
+     ....       .  ddddddd dd dddd dddddddd
+
+
+
+
+
+  tttt   aaaaa a aa aaa a aaa
+  dddddd        . .. .
+  ddddddd       . .. .
+  ddddddd       . .. .
+  dddddddddddd  . .. .. ........ ........
+
+
+
+  kk dddd   kkkkk ddddd dddd dd   k ddddd ddddd d dddd   k dddd   k dddd

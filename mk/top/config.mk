@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Choosing what a build carries and building it: the full-screen menu over
-# tools/nonos-config, which writes .nonos-config (read by mk/00-config.mk for
-# the from-config lane), the image of that choice, and the release gate on a
-# KVM host.
+# Choosing what a build carries and building it: the full-screen menu, which
+# writes .nonos-config as tools/nonos-config does (read by mk/00-config.mk for
+# the from-config lane) and starts the targets of these files, the image of that
+# choice, and the release gate on a KVM host.
 
-## Configure: choose capsules, drivers, attestation and the machine a boot starts (PLAIN=1 for prompts); writes .nonos-config
+## Configure: one screen to choose what an image carries, build it, boot it, test it and write a USB stick (PLAIN=1 for prompts)
 menu:
 	@$(HOST_PY) tools/nonos-menu $(if $(PLAIN),--plain)
 
