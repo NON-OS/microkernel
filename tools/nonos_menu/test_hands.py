@@ -367,6 +367,14 @@ class Asked(Case):
         keys(a, "enter")
         self.assertEqual((a.choice.loader, build.verdict(a).value), ("standard", "Works"))
 
+    def test_b_goes_to_the_build_from_every_page(self):
+        for name, _ in index.RAIL:
+            a = self.app()
+            a.open(name)
+            a.open("part:vfs")
+            keys(a, "b")
+            self.assertEqual((a.name, a.marked().key), ("build", "image"), name)
+
     def test_the_command_can_be_typed_as_it_is(self):
         a = self.app()
         a.change(a.choice.but(name="My OS"))

@@ -41,6 +41,9 @@ def common(app, key):
         app.stage, app.query = "page", ""
         app.at["find"] = 0
         app.say("")
+    elif low == "b" and app.stage == "page":
+        app.open("build")
+        app.at[app.listing] = [r.key for r in app.page().rows].index("image")
     elif low == "u":
         app.undo()
     elif low == "r":

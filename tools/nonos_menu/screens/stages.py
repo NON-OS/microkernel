@@ -130,7 +130,7 @@ def log(cv, app):
 
 
 KEYS = (("↑ ↓", "Select a row"), ("Space", "Turn it on or off"), ("Enter", "Open it, change it or start it"), ("Esc", "One page back"),
-        ("Tab", "The next page on the left"), ("/", "Find anything"), ("U  R", "Undo, and do it again"), ("S", "Save"),
+        ("Tab", "The next page on the left"), ("B", "Build the image"), ("/", "Find anything"), ("U  R", "Undo, and do it again"), ("S", "Save"),
         ("W", "Save under a name"), ("?", "What the marked row means"), ("Q", "Leave"))
 
 

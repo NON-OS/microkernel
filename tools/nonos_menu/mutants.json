@@ -369,5 +369,12 @@
   "old": "{\"NONOS_IMAGE_LOCK\": \"held\"} if self.lock",
   "new": "{} if self.lock",
   "by": "test_machine"
+ },
+ {
+  "name": "b-stops-above-the-build",
+  "file": "tools/nonos_menu/hands.py",
+  "old": ".index(\"image\")\n    elif",
+  "new": ".index(\"verdict\")\n    elif",
+  "by": "test_hands"
  }
 ]
