@@ -21,6 +21,7 @@ mod answered_by;
 mod asks;
 pub mod dispatch;
 mod lookups;
+mod never_asked;
 pub mod pending;
 pub mod resolve_a;
 pub mod route_gate;

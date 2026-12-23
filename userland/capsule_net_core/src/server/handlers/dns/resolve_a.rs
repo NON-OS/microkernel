@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! RESOLVE_A: ask every DNS server the lease named at once, and again while
-//! it has not answered (`asks`), and keep the
-//! caller waiting in `pending`; the serve loop answers it after a poll
-//! (`settle`) with the first address any server gives, so a lookup never
-//! holds the loop that serves everyone else, and one server down does not
-//! fail it. smoltcp moves to a second server only after ten seconds, well
+//! RESOLVE_A: a .onion name is answered at once and never asked for
+//! (`never_asked`). Any other is asked of every DNS server the lease named
+//! at once, and again while it has not answered (`asks`), and the caller
+//! waits in `pending`; the serve loop answers it after a poll (`settle`)
+//! with the first address any server gives, so a lookup never holds the
+//! loop that serves everyone else, and one server down does not fail it. smoltcp moves to a second server only after ten seconds, well
 //! past TIMEOUT_MS and the two seconds the browser waits.
 
 use super::answer::{ask, cancel, err};
@@ -43,6 +43,9 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(s) if !s.is_empty() && s.len() <= NAME_MAX => s,
         _ => return err(sender_pid, req.request_id, E_NAME_INVALID, tx),
     };
+    if super::never_asked::never_asked(name) {
+        return err(sender_pid, req.request_id, E_NAME_INVALID, tx);
+    }
     let now = mk_uptime_ms();
     let mut kept = [0u8; NAME_MAX];
     kept[..name.len()].copy_from_slice(name.as_bytes());

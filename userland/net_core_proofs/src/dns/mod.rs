@@ -23,6 +23,11 @@ pub mod route_gate;
 #[path = "../../../capsule_net_core/src/server/handlers/dns/asks.rs"]
 pub mod asks;
 pub use crate::dns_verdict as verdict;
+#[path = "../../../capsule_net_core/src/server/handlers/dns/never_asked.rs"]
+pub mod never_asked;
+
+#[cfg(test)]
+mod privacy_tests;
 
 #[cfg(test)]
 mod slow_link_tests;
