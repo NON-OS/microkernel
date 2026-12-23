@@ -8,7 +8,7 @@ cargo-fuzz target for the AgentProof policy file reader, held to `check_file` of
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`policy_file`](fuzz_targets/policy_file.rs#L25 "fuzz_target") | Any bytes as an AgentProof policy file: refused with a line inside it, or a policy that capsule_linux reads back as the same box; the property lives in `agentproof_proofs::check`. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1477 "policy_file")) |
+| [`policy_file`](fuzz_targets/policy_file.rs#L25 "fuzz_target") | Any bytes as an AgentProof policy file: refused with a line inside it, or a policy that capsule_linux reads back as the same box; the property lives in `agentproof_proofs::check`. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1485 "policy_file")) |
 
 ## Run it
 

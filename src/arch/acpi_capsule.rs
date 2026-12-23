@@ -38,8 +38,12 @@ pub(crate) fn acpi_capsule_exit(pid: u32) {
 }
 
 /// From init's loop: the wiped power-off for a press read in the gap, or
-/// for a critical watch whose grace ran out with no reading since.
+/// for a critical watch whose grace ran out with no reading since. On an
+/// Apple machine the SMC stands where the ACPI capsule does, and the kernel
+/// reads it here.
 pub(crate) fn acpi_from_init() {
+    #[cfg(target_arch = "aarch64")]
+    super::aarch64::apple::smc_service::step();
     #[cfg(target_arch = "x86_64")]
     crate::hardware::broker::acpi::leave::serve_from_init();
 }

@@ -27,6 +27,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 | `rtkit_message` | Any two mailbox words read as RTKit reads them |
 | `rtkit_session` | One coprocessor session over a mailbox whose FIFOs say anything and a coprocessor that sends any words |
 | `smc` | the protocol of the SMC under any messages from the SMC and any requests |
+| `smc_link` | The kernel session with the SMC, its poll and the battery read from it, under any mailbox contents and clock |
 | `smc_power` | SMC power off and restart under any answers, timeouts and requests |
 | `smc_probe` | Waking the SMC under any mailbox contents |
 

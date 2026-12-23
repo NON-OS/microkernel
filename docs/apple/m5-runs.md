@@ -65,12 +65,12 @@ scratch keys of the A1 run, with the build of step 1 as ([`mk/20-build.mk:1242`]
     make nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-apple-smc-probe
 
 and the `boot.bin` of step 3 is installed as in run 2. Passes, on the
-serial port and the panel ([`smc_window.rs:57`](../../src/arch/aarch64/apple/smc_window.rs#L57 "shared")):
+serial port and the panel ([`smc_window.rs:68`](../../src/arch/aarch64/apple/smc_window.rs#L68 "shared")):
 
     [SMC] shared buffer at 0x<16 hex digits>
     [SMC] RTKit buffer at 0x<16 hex digits> bytes=0x<16 hex digits>
 
-`[SMC] no answer to INITIALIZE` is a result too, and is filed ([`smc_window.rs:62`](../../src/arch/aarch64/apple/smc_window.rs#L62 "INITIALIZE")). File: the
+`[SMC] no answer to INITIALIZE` is a result too, and is filed ([`smc_window.rs:73`](../../src/arch/aarch64/apple/smc_window.rs#L73 "INITIALIZE")). File: the
 lines as text. The address of the shared buffer places power off.
 
 ## 5. Decode and prompt beside llama.cpp (A-11)

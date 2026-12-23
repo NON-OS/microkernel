@@ -4,7 +4,7 @@ This page is for someone changing how NØNOS talks to the M5
 coprocessors: ANS for the SSD, DCP for the display, SMC, MTP and the rest.
 Each runs the Apple RTKit firmware and exchanges 64-bit messages with the
 application processor through an ASC mailbox. The code is in
-`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L76 "smc_window")); its host tests and fuzz targets are in
+`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L80 "smc_window")); its host tests and fuzz targets are in
 `userland/apple_proofs/`.
 
 ## The parts
@@ -55,8 +55,8 @@ a stranded run whose address could be given again; it is now kept
 
 Not yet shown: a coprocessor started on the M5. The tests drive models
 built from the Linux source, not the hardware. Two drivers map a mailbox:
-the SMC probe, built with `nonos-apple-smc-probe`
-([`smc_window.rs:53`](../../src/arch/aarch64/apple/smc_window.rs#L53 "AscWindow")), and the MTP driver
+the SMC session, or in its place the probe built with `nonos-apple-smc-probe`
+([`smc_window.rs:48`](../../src/arch/aarch64/apple/smc_window.rs#L48 "mailbox")), and the MTP driver
 ([`mtp/driver.rs:73`](../../src/arch/aarch64/apple/mtp/driver.rs#L73 "AscWindow")). The first stage writes only those coprocessor nodes
 into the kernel tree: the SMC ([`kernel_tree_smc.rs:17`](../../nonos-apple-stage1/src/kernel_tree_smc.rs#L17 "SMC")) and the MTP
 mailbox ([`kernel_tree_mtp.rs:17`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L17 "MTP")). The buffers RTKit asks for go

@@ -84,7 +84,13 @@ mod rtkit_tests;
 #[cfg(test)]
 mod smc_battery_tests;
 #[cfg(test)]
+mod smc_events_tests;
+#[cfg(test)]
 mod smc_inline_tests;
+#[cfg(test)]
+mod smc_link_model;
+#[cfg(test)]
+mod smc_link_tests;
 #[cfg(test)]
 mod smc_model;
 #[cfg(test)]
@@ -93,6 +99,8 @@ mod smc_poll_tests;
 mod smc_power_tests;
 #[cfg(test)]
 mod smc_probe_tests;
+#[cfg(test)]
+mod smc_rounds_tests;
 #[cfg(test)]
 mod smc_tests;
 #[cfg(test)]

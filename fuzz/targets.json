@@ -1251,6 +1251,10 @@
     },
     {
       "crate": "userland/apple_proofs",
+      "target": "smc_link"
+    },
+    {
+      "crate": "userland/apple_proofs",
       "target": "hwcap"
     },
     {
