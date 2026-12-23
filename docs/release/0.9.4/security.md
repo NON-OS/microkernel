@@ -22,7 +22,7 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 |---|---|---|---|
 | SC-1 | every dependency pinned and vendored; the build runs offline | release | open |
 | SC-2 | cargo-audit and cargo-deny clean | release | open |
-| SC-3 | an SBOM per release image | release | open |
+| SC-3 | an SBOM per release image | release | partial: the release procedure writes the bill of the image into its bundle ([`nonos-ci/release_procedure/checks_image.py:69`](../../../nonos-ci/release_procedure/checks_image.py#L69 "sbom")): the image and the media beside it by sha256, each file of the artifact tree it was built from by the sha256 `nonos-build.json` gives, once the tree is checked against it, and every pinned input of the tree bill ([`tools/nonos_sbom/image.py:110`](../../../tools/nonos_sbom/image.py#L110 "image_bom")); no release image has been built with one yet |
 | SC-4 | the release image rebuilt by a second machine to the same digest (O-I3) | release | open: two builds of cb91f77aab on one machine (`tools/nonos-image-twice --profile city`) differ in 136 bytes (f3987f76…5976 and d9fb0ad8…7dac): the GPT disk and partition GUIDs and their CRCs, which `nonos-mk-usb-img` in mk/20-build.mk draws at random, and FAT entry timestamps from the build clock (STARTUP.NSH, two directories, one firmware file). Every other byte matches. The aarch64 ESP is byte-identical across two clean builds of fa813933f3 |
 | SC-5 | no binary without a recorded source and hash | release | open |
 | SC-6 | third-party licences listed; AGPL obligations met in the image and the source release | release | open |

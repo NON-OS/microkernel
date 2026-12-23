@@ -46,6 +46,7 @@ STEPS = (
     Step("seal", "REL-5, REL-9", OWNER, "the sealed and signed release image", hand=hands.SEAL),
     Step("floor", "REL-5", CHECK, "the rollback floor approval of the image", image.floor),
     Step("sums", "REL-5", CHECK, "the image sums, as a user checks them", image.sums),
+    Step("sbom", "SC-3", CHECK, "the bill of materials of the image", image.sbom),
     Step("run", "REL-6", BENCH, "the recorded run of the release image", hand=hands.RUN),
     Step("assets", "REL-5", BENCH, "the published assets, as a person checks them", bench.assets, hands.ASSETS),
     Step("bundle", "REL-4", CHECK, "the table, notes and sums for the release", image.bundle),
