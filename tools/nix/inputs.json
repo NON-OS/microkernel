@@ -17446,6 +17446,7 @@
    "userland/capsule_driver_iwlwifi/src/server/control/answer.rs",
    "userland/capsule_driver_iwlwifi/src/server/control/kinds.rs",
    "userland/nonos_seal",
+   "userland/nonos_wifi_client/src/driver/ap_words.rs",
    "userland/nonos_wifi_client/src/driver/fw_step.rs",
    "userland/nonos_wifi_client/src/driver/intel_step.rs",
    "userland/nonos_wifi_client/src/driver/reply.rs",

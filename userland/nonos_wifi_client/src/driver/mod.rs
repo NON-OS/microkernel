@@ -6,6 +6,7 @@
 //! The Wi-Fi driver, whichever one this machine runs, and the control
 //! protocol it answers.
 
+mod ap_words;
 mod call;
 mod connect;
 mod find;
@@ -24,6 +25,7 @@ mod stop;
 mod stop_words;
 
 pub use crate::join_wire::{ConnectResult, Link};
+pub use ap_words::ap_text;
 pub use call::OP_STATUS;
 pub use find::{find, Driver};
 pub use fw_step::firmware_step_text;

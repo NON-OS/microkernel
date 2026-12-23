@@ -10,6 +10,10 @@ pub mod wifi;
 
 // The saved list names these at the crate root, as in the client crate.
 pub use wifi::{join_wire, network};
+#[path = "../../nonos_wifi_client/src/driver/ap_words.rs"]
+pub mod ap_words;
+#[cfg(test)]
+mod ap_words_tests;
 #[path = "../../nonos_wifi_client/src/driver/fw_step.rs"]
 pub mod fw_step;
 #[cfg(test)]
