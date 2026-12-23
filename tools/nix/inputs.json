@@ -3067,6 +3067,7 @@
    "userland/capsule_browser/src/browser/net/recv_pending.rs",
    "userland/capsule_browser/src/browser/omnibox",
    "userland/capsule_browser/src/browser/paint/clip.rs",
+   "userland/capsule_browser/src/browser/paint/grad/stops.rs",
    "userland/capsule_browser/src/browser/paint/pages",
    "userland/capsule_browser/src/browser/paint/reader",
    "userland/capsule_browser/src/browser/paint/screen_y.rs",

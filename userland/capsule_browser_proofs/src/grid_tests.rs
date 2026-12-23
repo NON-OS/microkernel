@@ -48,3 +48,6 @@ fn a_fixed_track_beside_a_fraction_keeps_its_size() {
     assert_eq!(cards[0].1, 240, "the fixed track should stay at 240");
     assert_eq!(cards[1].1, W as i32 - 240 - 20, "the fraction takes the rest");
 }
+
+#[path = "grid_names_tests.rs"]
+mod names;

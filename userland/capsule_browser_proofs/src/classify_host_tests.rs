@@ -32,5 +32,10 @@ fn host_recognition() {
     assert_eq!(host_kind("file.txt2"), None);
     assert_eq!(host_kind("-bad.com"), None);
     assert_eq!(host_kind("example.com:0"), None);
+    assert_eq!(host_kind("255.255.255.255"), Some(HostKind::Local));
+    assert_eq!(host_kind("256.1.1.1"), None);
+    let label = "a".repeat(63);
+    assert_eq!(host_kind(&alloc::format!("{label}.com")), Some(HostKind::Public));
+    assert_eq!(host_kind(&alloc::format!("{label}b.com")), None, "a label is 63 at most");
     assert_eq!(encode_query("a b&c"), "a+b%26c");
 }

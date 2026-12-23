@@ -36,3 +36,7 @@ fn reduced_motion_follows_the_motion_setting() {
     assert_eq!(off, (true, false, true), "motion off");
     assert_eq!(on, (false, true, false), "motion on");
 }
+
+#[cfg(test)]
+#[path = "media_bounds_tests.rs"]
+mod bounds;
