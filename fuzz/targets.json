@@ -1437,6 +1437,10 @@
     {
       "crate": "userland/nonos_linux_pack",
       "target": "pack_parse"
+    },
+    {
+      "crate": "userland/elf_loader_proofs",
+      "target": "relocate"
     }
   ],
   "not_in_ci": [

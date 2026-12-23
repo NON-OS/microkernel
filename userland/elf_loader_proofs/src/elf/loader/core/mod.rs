@@ -33,6 +33,9 @@ mod writable_ranges;
 #[cfg(test)]
 #[path = "../../../bounds_tests.rs"]
 mod bounds_tests;
+#[cfg(fuzzing)]
+#[path = "../../../fuzz_glue.rs"]
+pub mod fuzz_glue;
 
 #[cfg(test)]
 #[path = "../../../relro_note_tests.rs"]

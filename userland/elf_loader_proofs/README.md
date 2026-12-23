@@ -43,4 +43,4 @@ shows up in the next one.
 - `store_tests.rs`: `asid_store` on its own, for every offset and length up
   to two pages.
 
-Run with `cargo test`.
+Run with `cargo test`. The relocation pass is also fuzzed on any bytes ([fuzz](fuzz/README.md)).
