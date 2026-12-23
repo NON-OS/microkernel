@@ -27,7 +27,11 @@ pub const GRANT_MS: u64 = 2_000;
 /// A Terminal on one core under emulation takes longer than GRANT_MS to reach
 /// its window, and would open with the keys still going to the last window.
 pub const STARTING_OPEN_MS: u64 = 30_000;
-pub use super::asker::{Asker, NAME_MAX};
+pub use super::asker::Asker;
+/// The longest name a grant holds, for the proofs (wm_proofs
+/// focus_grant_edge_tests.rs), which reach it through the grant.
+#[cfg(test)]
+pub use super::asker::NAME_MAX;
 use super::target::is_instance;
 pub use super::target::Target;
 
