@@ -1,18 +1,19 @@
-# One cycle of the SOAK load, repeated for the hours of the soak: the
-# Terminal raised (Ctrl+Alt+T raises it, or opens one if it is gone),
-# Calculator opened by its name and seen open on the serial, the Terminal
-# raised again and Calculator killed by its name, and its window seen
-# closed. Each until: waits for a line of its own cycle (fresh.py), so a
-# cycle that opens or closes nothing stops the soak. Calculator touches no
-# file and no network, so a day of it leaves the machine as it was.
-key:ctrl+alt+t
-wait:3
+# One cycle of the SOAK load, repeated for the hours of the soak:
+# Calculator opened by its name in the Terminal and seen open on the
+# serial, the Terminal raised with Ctrl+Alt+T and Calculator killed by its
+# name, and its window seen closed. The Terminal is in front when a cycle
+# begins, left so by the setup or by the kill of the cycle before, so a
+# cycle never presses the chord on a Terminal just opened; after the chord
+# it waits 6 s before typing, as every nonos-media scene does. Each until:
+# waits for a line of its own cycle (fresh.py), so a cycle that opens or
+# closes nothing stops the soak. Calculator touches no file and no
+# network, so a day of it leaves the machine as it was.
 type:calculator
 key:ret
 until:[TERM-OPEN] Calculator opened:60
 wait:5
 key:ctrl+alt+t
-wait:3
+wait:6
 type:kill calculator
 key:ret
 until:[WIN-CLOSE] Calculator closed:60

@@ -38,9 +38,13 @@ line about once a minute, the end and the verdict:
 cycles=<n>`.
 
 The release load is `load.steps`, after `setup.steps` once: each cycle
-raises the Terminal, opens Calculator by its name and waits for the
-`[TERM-OPEN] Calculator opened` line, raises the Terminal again, runs
-`kill calculator` and waits for `[WIN-CLOSE] Calculator closed`. A wait
+opens Calculator by its name in the Terminal and waits for the
+`[TERM-OPEN] Calculator opened` line, raises the Terminal with Ctrl+Alt+T,
+waits 6 s, runs `kill calculator` and waits for `[WIN-CLOSE] Calculator
+closed`. The Terminal is in front when a cycle begins, so the chord is
+never pressed on a Terminal just opened: a load that did, the one step
+it took that no nonos-media scene takes, typed its first command into
+nothing. A wait
 of a cycle counts only a line that cycle printed, never one an earlier
 cycle left in the log
 ([`benchmarks/soak/fresh.py:26`](fresh.py#L26 "until")), so a cycle that opens or closes nothing stops
