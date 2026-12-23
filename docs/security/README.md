@@ -39,6 +39,8 @@ The loader stops the boot on a bad kernel signature in every mode but Developmen
 | [Measured boot and the TPM](measured-boot-and-tpm.md) | which PCRs are extended, the kernel check of the loader, the machine key, the device secret and the attestation key |
 | [STARK attestation](stark-attestation.md) | the Poseidon tree, the v4 and v5 trailers, and how the kernel, loader and capsule gates use them |
 | [STARK transcripts](stark-transcripts.md) | why the separate FRI transcript of the kernel profile is sound, and its error bound |
+| [Boot aggregate](boot-aggregate.md) | the one proof a development twin checks over every capsule manifest before init, what it binds and its numbers |
+| [Soundness of every proof in use](proof-soundness.md) | the provable and conjectured bits of each STARK a trust path, tool or test checks, side by side |
 | [Kernel attestation profile v2](kernel-profile-v2.md) | a design, not yet code, to bring the kernel and loader gates to 100 provable bits |
 
 ## Isolation
