@@ -39,3 +39,22 @@ fn nothing_is_asked_of_a_service_that_did_not_answer() {
     assert_eq!(act(&mut p, BtKey::NextSection), Step::NextSection);
     assert_eq!(act(&mut p, BtKey::PrevSection), Step::PrevSection);
 }
+
+#[test]
+fn nothing_there_is_no_service_or_a_service_with_no_controller() {
+    use super::fixture::answered;
+    use crate::bluetooth::panel::{Panel, Reach};
+    use nonos_bt_proto::ops::{IDLE, NO_CONTROLLER};
+    use nonos_bt_proto::{Health, VERSION};
+    let mut p = Panel::new();
+    assert!(!p.nothing_there(), "not yet asked");
+    p.reach = Reach::NoService;
+    assert!(p.nothing_there());
+    p.reach = Reach::NoAnswer;
+    assert!(!p.nothing_there(), "a service that is there but slow is asked as before");
+    assert!(answered(NO_CONTROLLER, 0).nothing_there());
+    let mut p = answered(IDLE, 0);
+    assert!(!p.nothing_there());
+    assert!(p.took_health(&Health { version: VERSION, controller: false }.write()));
+    assert!(p.nothing_there());
+}

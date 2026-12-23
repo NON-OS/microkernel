@@ -88,4 +88,17 @@ impl Panel {
     pub fn has(&self, flag: u8) -> bool {
         self.link.is_some_and(|l| l.has(flag))
     }
+
+    /// No Bluetooth to ask: no service running, or one that answers with no
+    /// controller. The page looks again less and less often (absent.rs).
+    pub fn nothing_there(&self) -> bool {
+        match self.reach {
+            Reach::NoService => true,
+            Reach::Answered => {
+                self.link.is_some_and(|l| l.state == nonos_bt_proto::ops::NO_CONTROLLER)
+                    || self.health.is_some_and(|h| !h.controller)
+            }
+            Reach::Unasked | Reach::NoAnswer => false,
+        }
+    }
 }

@@ -5970,6 +5970,7 @@
    "userland/capsule_settings/src/settings/screens/text.rs",
    "userland/capsule_settings/src/settings/screens/wire.rs",
    "userland/capsule_settings/src/settings/section.rs",
+   "userland/capsule_settings/src/settings/state/absent.rs",
    "userland/capsule_settings/src/settings/state/cache.rs",
    "userland/capsule_settings/src/settings/state/edit_buffer.rs",
    "userland/capsule_settings/src/settings/state/edit_paste.rs",

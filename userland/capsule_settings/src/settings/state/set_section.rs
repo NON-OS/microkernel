@@ -30,6 +30,7 @@ pub fn set_section(state: &mut State, section: Section) {
     state.section = section;
     state.editing = false;
     if matches!(section, Section::Wifi | Section::Network) {
+        state.wifi_absent.found();
         enter_wifi(state);
     }
     // Asked each time the Network page opens: the cover profile net.nym runs
@@ -67,6 +68,7 @@ pub fn set_section(state: &mut State, section: Section) {
     }
     // Asked in full each time the page opens; the tick keeps it current.
     if section == Section::Bluetooth {
+        state.bt_absent.found();
         crate::bluetooth::poll(&mut state.bt, true);
     }
     track_scroll(state);

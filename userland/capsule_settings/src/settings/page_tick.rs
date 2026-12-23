@@ -22,9 +22,11 @@
 
 use crate::bluetooth::{panel::poll_ms, poll};
 use crate::wifi::{DataPath, DriverStage, NetStatus};
+use nonos_libc::mk_uptime_ms;
 use nonos_wifi_client::{Driver, Link, StopWhy};
 
 use super::section::Section;
+use super::state::absent::Absent;
 use super::state::wifi::status::refresh_wifi_status;
 use super::state::State;
 use super::tick_view::reread;
@@ -35,9 +37,25 @@ use super::tick_view::reread;
 /// its window down.
 pub fn page_tick(state: &mut State) -> bool {
     match state.section {
-        Section::Wifi | Section::Network => reread(state, wifi_shown, refresh_wifi_status),
+        // The Network page asks for the lease each second, an Ethernet
+        // one too; the Wi-Fi page with no driver looks less and less often.
+        Section::Network => reread(state, wifi_shown, refresh_wifi_status),
+        Section::Wifi => {
+            let now = mk_uptime_ms();
+            if !state.wifi_absent.due(now) {
+                return false;
+            }
+            let changed = reread(state, wifi_shown, refresh_wifi_status);
+            seen(&mut state.wifi_absent, state.wifi.driver.is_some(), now);
+            changed
+        }
         Section::Bluetooth => {
+            let now = mk_uptime_ms();
+            if !state.bt_absent.due(now) {
+                return false;
+            }
             poll(&mut state.bt, false);
+            seen(&mut state.bt_absent, !state.bt.nothing_there(), now);
             true
         }
         // Until one is set: the shell's prompt may set it while this page
@@ -46,6 +64,15 @@ pub fn page_tick(state: &mut State) -> bool {
             reread(state, |s| s.lock_set, |s| s.lock_set = super::actions::lock_set())
         }
         _ => false,
+    }
+}
+
+/// A look at `now_ms` found the hardware, or did not.
+pub fn seen(a: &mut Absent, there: bool, now_ms: i64) {
+    if there {
+        a.found();
+    } else {
+        a.missed(now_ms);
     }
 }
 
