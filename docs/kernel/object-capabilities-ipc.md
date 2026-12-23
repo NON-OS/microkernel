@@ -86,7 +86,7 @@ nothing it held or waited on outlives it
 | `EPIPE` | cancelled: the slot waited through emptied, or the thread that owed the reply ended |
 | `ETIMEDOUT` | the wait ran out |
 | `EAGAIN` | a wait of 0 found nothing, or no receiver was waiting for a capability |
-| `EPERM` | the capability lacks the right the call needs |
+| `EPERM` | the capability lacks the right the call needs, or the program has no powers left ([`src/syscall/contract/cap_table/mk.rs:57`](../../src/syscall/contract/cap_table/mk.rs#L57 "is_valid")) |
 | `EALREADY` | the thread still owes a reply |
 | `EINVAL` | a handle, kind or landing slot that does not fit, or a message over 64 bytes |
 | `EBUSY` | the thread is inside another call |
