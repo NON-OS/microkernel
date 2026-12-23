@@ -19,8 +19,8 @@
 //! the personality as it ships (`file/xattrs/xattr_table`), checked after
 //! every step against a plain list: a name is taken only from a namespace
 //! tmpfs keeps, XATTR_CREATE and XATTR_REPLACE answer as setxattr does, no
-//! value past 64 KiB is kept, and a rename carries a file's attributes over
-//! those of the name it replaces.
+//! value past 64 KiB is kept, and a rename carries the attributes of a file,
+//! and of everything under a directory, over those of the name it replaces.
 
 #![no_main]
 
@@ -40,11 +40,14 @@ mod linux {
 #[path = "../../../capsule_linux/src/linux/file/xattrs/xattr_table/mod.rs"]
 mod xattr_table;
 
-const PATHS: [&[u8]; 3] = [b"/home/a", b"/home/b", b"/tmp/c"];
+#[path = "xattr_table_rename.rs"]
+mod rename;
+
+// A directory, a file under it, a sibling whose name begins the same.
+const PATHS: [&[u8]; 5] = [b"/home/a", b"/home/b", b"/tmp/c", b"/home/a/f", b"/home/ab"];
 const NAMES: [&[u8]; 6] = [b"user.x", b"user.y", b"trusted.t", b"security.s", b"user.", b"other.z"];
 
-/// What the table holds: path, name and value, oldest first.
-type Model = Vec<(Vec<u8>, Vec<u8>, Vec<u8>)>;
+use rename::Model;
 
 fn named(n: &[u8]) -> bool {
     let known = ["user.", "trusted.", "security."]
@@ -54,13 +57,17 @@ fn named(n: &[u8]) -> bool {
 }
 
 fuzz_target!(|data: &[u8]| {
+    // The table is one static: forget every name a run can leave, the paths
+    // and what a rename carries under them, before this run starts.
     for p in PATHS {
-        xattr_table::forget(p);
+        for under in ["", "/f", "/f/f"] {
+            xattr_table::forget(&[p, under.as_bytes()].concat());
+        }
     }
     let mut m: Model = Vec::new();
     for op in data.chunks(4) {
         let [kind, a, b, c] = [0, 1, 2, 3].map(|i| op.get(i).copied().unwrap_or(0));
-        let (path, name) = (PATHS[usize::from(a) % 3], NAMES[usize::from(b) % 6]);
+        let (path, name) = (PATHS[usize::from(a) % 5], NAMES[usize::from(b) % 6]);
         assert_eq!(xattr_table::check_name(name).is_ok(), named(name), "{name:?}");
         let at = m.iter().position(|(p, n, _)| p == path && n == name);
         match kind % 6 {
@@ -93,10 +100,12 @@ fuzz_target!(|data: &[u8]| {
                 m.retain(|(p, _, _)| p != path);
             }
             4 => {
-                let to = PATHS[usize::from(c) % 3];
+                let to = PATHS[usize::from(c) % 5];
+                if !rename::allowed(&m, path, to) {
+                    continue;
+                }
                 xattr_table::renamed(path, to);
-                m.retain(|(p, _, _)| p != to);
-                m.iter_mut().filter(|(p, _, _)| p == path).for_each(|e| e.0 = to.to_vec());
+                rename::moved(&mut m, path, to);
             }
             _ => {}
         }
