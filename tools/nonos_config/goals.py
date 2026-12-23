@@ -40,7 +40,9 @@ def choice_of(goal, cat):
         except KeyError:
             continue
         on = c.on - set(goal.less) | set(goal.more) & set(cat.metas)
-        c = c.but(on=on, options=c.options - {"capsule-serial-debug"})
+        # The production loader starts nowhere until somebody signs it for the
+        # firmware of a machine, and no target here does.
+        c = c.but(on=on, options=c.options - {"capsule-serial-debug"}, loader="standard" if c.loader == "production" else c.loader)
         if goal.alone:
             return c
         # The loader stays what the goal says: a laptop is not a virtual machine.

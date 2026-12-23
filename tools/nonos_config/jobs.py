@@ -69,8 +69,8 @@ def starts(choice, cat):
     """[Broken] of a start of the image in QEMU, on the machine of the choice."""
     out = []
     if choice.loader == "production":
-        out.append(Broken("", "it does not start in QEMU: the production loader wants Secure Boot and a TPM, which only a real "
-                          "machine has", True, values=(("loader", "standard"),)))
+        out.append(Broken("", "it starts nowhere as it is built: the production loader wants Secure Boot, and nothing here signs "
+                          "it with a key the firmware trusts", True, values=(("loader", "standard"),)))
     elif choice.iommu == "off" and "nonos-dma-unconfined-posture" in choice.options and "nonos-agentproof" not in choice.options:
         out.append(Broken("", "a start in QEMU stops until you turn DMA protection off in the boot menu: the IOMMU is off",
                           False, values=(("iommu", "intel"),)))

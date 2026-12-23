@@ -13,8 +13,8 @@ from unittest import mock
 from nonos_config import boots, store
 from nonos_config.goals import GOALS
 from nonos_config.options import OPTIONS
-from nonos_menu import acts, runs, sample
-from nonos_menu.facts import index, protect, tryit
+from nonos_menu import acts, loop, record, runs, sample
+from nonos_menu.facts import build, index, protect, tryit
 from nonos_menu.hands import press
 from nonos_menu.screens.frame import Grid
 
@@ -308,6 +308,19 @@ class Asked(Case):
             runs.run(a, "usb")
             keys(a, "/dev/sdz", "enter")
         self.assertEqual(a.action[0][0], ["make", "nonos-mk-own-usb-img"])
+
+    def test_the_loader_nobody_signs_is_no_choice_that_works(self):
+        a = self.app()
+        for g in GOALS:
+            self.assertNotEqual(a.goal(g).loader, "production", g.name)
+        a.change(a.choice.but(loader="production"))
+        row = build.verdict(a)
+        self.assertEqual((row.value, row.tone), ("Needs a signature", "weak"))
+        self.assertIn("a key your firmware trusts", row.about)
+        runs.run(a, "image")
+        self.assertEqual((a.stage, a.action), ("problem", None))
+        keys(a, "enter")
+        self.assertEqual((a.choice.loader, build.verdict(a).value), ("standard", "Works"))
 
     def test_clean_and_a_release_ask_or_refuse(self):
         a = self.app()
