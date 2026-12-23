@@ -19,6 +19,7 @@
 
 mod build;
 mod fadt;
+mod hmat;
 mod lpit;
 mod madt_mcfg;
 mod numa;

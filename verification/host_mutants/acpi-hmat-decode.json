@@ -1,0 +1,110 @@
+[
+  {
+    "name": "hmat-attr-short-read",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "let s = s.get(..20)?;",
+    "new": "let s = s.get(..16).map(|_| s)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-attr-initiator-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "valid.then(|| u32_at(s, 12))",
+    "new": "valid.then(|| u32_at(s, 16))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-attr-valid-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "& 1 != 0;\n    let initiator",
+    "new": "& 2 != 0;\n    let initiator",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-domain-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "if m > MAX_DOMAINS || n > MAX_DOMAINS",
+    "new": "if m > MAX_DOMAINS + 1 || n > MAX_DOMAINS + 1",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-domain-cap-value",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "const MAX_DOMAINS: usize = 256;",
+    "new": "const MAX_DOMAINS: usize = 255;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-target-cap-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "if m > MAX_DOMAINS || n > MAX_DOMAINS || h[9] > 5",
+    "new": "if m > MAX_DOMAINS || h[9] > 5",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-data-type-past-five",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "h[9] > 5 {",
+    "new": "h[9] > 6 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-targets-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "let targets = domains(32 + 4 * m, n)?;",
+    "new": "let targets = domains(32, n)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-entries-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "let e = s.get(32 + 4 * (m + n)..32 + 4 * (m + n) + 2 * m * n)?;",
+    "new": "let e = s.get(32 + 4 * m..32 + 4 * m + 2 * m * n)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-base-unit-high-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "u64::from(u32_at(h, 24)) | u64::from(u32_at(h, 28)) << 32",
+    "new": "u64::from(u32_at(h, 24))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-hierarchy-mask",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "h[8] & 0x0F",
+    "new": "h[8] & 0x07",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-entries-short-taken",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "let e = s.get(32 + 4 * (m + n)..32 + 4 * (m + n) + 2 * m * n)?;",
+    "new": "let e = s.get(32 + 4 * (m + n)..32 + 4 * (m + n) + 2 * m * n).or(s.get(32..32))?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
