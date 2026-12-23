@@ -92,5 +92,5 @@ nothing it held or waited on outlives it
 | `EBUSY` | the thread is inside another call |
 | `ESRCH` | the caller or the other side has ended |
 
-From `ipc` and `fail` in [`src/syscall/microkernel/capability/refusal.rs:40-80`](../../src/syscall/microkernel/capability/refusal.rs#L40-L80 "OwesReply"),
+From `ipc` in [`src/syscall/microkernel/capability/errno_of.rs:46-59`](../../src/syscall/microkernel/capability/errno_of.rs#L46-L59 "OwesReply") and `fail` in [`src/syscall/microkernel/capability/refusal.rs:26-34`](../../src/syscall/microkernel/capability/refusal.rs#L26-L34 "fail"),
 and the length check of `take` in [`src/syscall/microkernel/capability/message.rs:35-36`](../../src/syscall/microkernel/capability/message.rs#L35-L36 "ERRNO_INVAL").
