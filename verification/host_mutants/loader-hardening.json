@@ -144,6 +144,123 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "leaving-five-level-passed",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "        if self.five_level {",
+  "new": "        if self.five_level && root == 0 {",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-image-moved",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "r.phys == page && allows(r)",
+  "new": "allows(r)",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-image-first-page-only",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "                page += PAGE_SIZE;",
+  "new": "                page = end;",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-image-may-not-run",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "|r| r.runs && r.writable",
+  "new": "|r| r.writable",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-empty-image",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "            len != 0\n",
+  "new": "            true\n",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-stack-one-side",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "2 * STACK_ROOM",
+  "new": "STACK_ROOM",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-stack-unread",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "            return Err(Stays::Stack);",
+  "new": "            return Ok(());",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-entry-may-not-run",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": "is_some_and(|r| r.runs)",
+  "new": "is_some()",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "leaving-handoff-unread",
+  "file": "nonos-bootloader/src/paging/leaving.rs",
+  "old": " || !writable(self.handoff)",
+  "new": "",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "walk-nx-of-the-leaf-alone",
+  "file": "nonos-bootloader/src/paging/walk.rs",
+  "old": "        runs &= ",
+  "new": "        runs = ",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "walk-write-of-the-leaf-alone",
+  "file": "nonos-bootloader/src/paging/walk.rs",
+  "old": "        writable &= ",
+  "new": "        writable = ",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "walk-absent-followed",
+  "file": "nonos-bootloader/src/paging/walk.rs",
+  "old": "            return None;\n        }\n        writable",
+  "new": "        }\n        writable",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "walk-level-4-page",
+  "file": "nonos-bootloader/src/paging/walk.rs",
+  "old": "(shift != 39).then_some(",
+  "new": "Some(",
+  "test": "leaving",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "reason-menu-only-with-a-screen",
   "file": "nonos-bootloader/src/display/boot/error.rs",
   "old": "    ask_menu_next();\n    if !seen {\n        return;\n    }",

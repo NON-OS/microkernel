@@ -21,6 +21,7 @@ use super::fb_probe;
 use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
 use super::validate::{halt_map_overflow, validate_and_jump, JumpAddresses};
+use super::way_out::require_way_out;
 use crate::arch::x86_64::serial::com1_marker;
 use crate::entropy::Seed;
 use crate::firmware::FirmwareHandoff;
@@ -95,6 +96,14 @@ pub fn exit_and_jump(
         Err(e) => fatal_handoff(&st, e),
     };
 
+    // Read now: after the CR3 write only what the new tables map is there.
+    let to = JumpAddresses {
+        entry: kernel.entry_point as u64,
+        stack: stack_va,
+        handoff: handoff_va,
+    };
+    require_way_out(&st, new_pml4, &to);
+
     fb_probe::latch();
     fb_probe::dot(0);
     crate::display::scenes::forget();
@@ -122,17 +131,13 @@ pub fn exit_and_jump(
     // low region keeps the bootloader running code valid
     // through these last instructions.
     fb_probe::dot(3);
-    // SAFETY: `new_pml4` is the table build_kernel_pml4 made, which keeps
-    // the low identity region where this code and its stack run (checked by
-    // verify_kernel_pml4 in build_kernel_pml4), and boot services were exited above.
+    // SAFETY: `new_pml4` is the table build_kernel_pml4 made. That it keeps
+    // the whole image of the loader and its stack in place was checked by
+    // require_way_out, and boot services were exited above.
     unsafe { switch_to_kernel_pml4(new_pml4) };
     com1_marker(b"CR3OK");
     fb_probe::dot(4);
 
     fb_probe::dot(5);
-    validate_and_jump(JumpAddresses {
-        entry: kernel.entry_point as u64,
-        stack: stack_va,
-        handoff: handoff_va,
-    })
+    validate_and_jump(to)
 }
