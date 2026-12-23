@@ -52,6 +52,13 @@ Before anything runs, `tools/nonos_selftest/guard.py` refuses a plan with a make
 outside the copy, a signing key or a booted image outside it, or a build that is neither
 make in the copy nor `tools/nonos-dev-image` (exit 2). No row needs the release seal.
 
+The run passes only when the checker passed and every boot of the plan ran to its end; a
+run in which no boot ran passes nothing (`verdict`, `tools/nonos_selftest/run.py`). Every
+checker of the self-test, a function named `verdict`, `judge`, `summary`, `control` or
+`case` in `tools/nonos_selftest`, `nonos-ci/attack_suite` or `tools/nonos_kernel_replay`,
+is fed one run it must pass and an empty, a failed and a dead run it must pass none of; a
+checker that is not fed them fails the static checks (`tools/nonos_bad_runs/checkers.py`).
+
 ## The three boots
 
 | boot | attacker | attacks | ends when |

@@ -6142,6 +6142,17 @@ else
 fi
 unset replay_out
 
+# Every checker of the self-test passes its passing run and none of an empty,
+# a failed and a dead run, and a checker with no such runs fails here
+# (tools/nonos_bad_runs).
+if bad_out="$( (cd tools && python3 -m unittest -q nonos_bad_runs.test_bad_runs nonos_bad_runs.test_mutants) 2>&1)"; then
+    note ok "no checker of the self-test passes an empty, a failed or a dead run (nonos_bad_runs)"
+else
+    tail -n 8 <<< "${bad_out}" >&2
+    fail_with "nonos_bad_runs: a checker passes a bad run, or has no bad runs fed to it"
+fi
+unset bad_out
+
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then
     note ok "every tools/ test file runs in a lane (check_tool_suites)"

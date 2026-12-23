@@ -67,10 +67,11 @@ def boot(b, bound, dry, build_bound=None):
 
 
 def verdict(results, check_rc):
-    """0 every boot ran and the checker passed; 1 the checker failed or a boot
-    did not run to its end; 2 a build failed or a tool could not start."""
+    """0 every boot ran and the checker passed; 1 the checker failed, a boot
+    did not run to its end, or no boot ran at all; 2 a build failed or a tool
+    could not start."""
     for name, how in results:
         print(f"selftest: {name}: {how}")
     if any(how.startswith(("build ", "cannot start")) for _, how in results) or check_rc == 2:
         return 2
-    return 0 if check_rc == 0 and all(h in RAN for _, h in results) else 1
+    return 0 if check_rc == 0 and results and all(h in RAN for _, h in results) else 1
