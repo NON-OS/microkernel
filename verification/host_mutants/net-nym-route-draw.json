@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-nym-draw-salt-ignored",
+  "file": "userland/capsule_net_nym/src/topology/draw.rs",
+  "old": "    let off = (salt as usize & 7) * 4;\n",
+  "new": "    let off = 0;\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-draw-modulo",
+  "file": "userland/capsule_net_nym/src/topology/draw.rs",
+  "old": "    ((x as u64 * len as u64) >> 32) as usize\n",
+  "new": "    (x as usize) % len\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-draw-one-byte",
+  "file": "userland/capsule_net_nym/src/topology/draw.rs",
+  "old": "    let x = u32::from_le_bytes([seed[off], seed[off + 1], seed[off + 2], seed[off + 3]]);\n",
+  "new": "    let x = u32::from(seed[off]) << 24;\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-route-any-layer",
+  "file": "userland/capsule_net_nym/src/topology/pick.rs",
+  "old": "        .filter(|n| n.role == role && (role != Role::Mix || n.layer == layer))\n",
+  "new": "        .filter(|n| n.role == role)\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-route-any-role",
+  "file": "userland/capsule_net_nym/src/topology/pick.rs",
+  "old": "        .filter(|n| n.role == role && (role != Role::Mix || n.layer == layer))\n",
+  "new": "        .filter(|n| role != Role::Mix || n.layer == layer)\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-route-missing-hop-drawn",
+  "file": "userland/capsule_net_nym/src/topology/pick.rs",
+  "old": "    if matches.is_empty() {\n        return Err(RouteError::MissingHop);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ }
+]
