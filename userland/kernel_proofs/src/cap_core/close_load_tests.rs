@@ -235,7 +235,10 @@ fn grant_revoke_and_close_on_eight_threads_leave_no_copy_and_no_wait() {
                 if busy_now(&h.lock().unwrap()) {
                     b.fetch_add(1, Ordering::Relaxed);
                 }
-                while !end_step(&mut h.lock().unwrap(), generation) {}
+                // One leave per thread of S2 ends it: a bound, so a leave that
+                // never closes the table fails here rather than spinning.
+                let ended = (0..=RECEIVERS).any(|_| end_step(&mut h.lock().unwrap(), generation));
+                assert!(ended, "end {generation}: S2 did not close once its threads left");
                 c.fetch_add(1, Ordering::Relaxed);
                 generation += 1;
                 // Room for the threads of S2 to join it again before the next end.
