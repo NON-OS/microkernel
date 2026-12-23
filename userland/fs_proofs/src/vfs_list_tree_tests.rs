@@ -40,7 +40,8 @@ const A10: &str = "/tmp/cc/00000000000000aa.10";
 /// The names vfs lists for `prefix`, or the status it refuses it with.
 pub(super) fn listed(s: &mut Store, prefix: &str) -> Result<Vec<String>, i32> {
     let payload = [&PID.to_le_bytes()[..], &[prefix.len() as u8], prefix.as_bytes()].concat();
-    let rx = list(s, Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload }, PID);
+    let req = Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload };
+    let rx = list(s, req, PID, || crate::store::CallerRoot::Unrooted);
     let status = rx.get(HDR_LEN..HDR_LEN + 4).and_then(|b| b.try_into().ok());
     match status.map(i32::from_le_bytes) {
         Some(0) => Ok(names(&rx[HDR_LEN + 4..])),

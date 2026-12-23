@@ -483,13 +483,13 @@ fn directory_totals_outside_a_tree_leave_it_out_and_inside_count_it() {
 fn listings_and_the_journal_leave_the_trees_out() {
     let mut s = owned_store();
     let names = crate::store::unit_tests::children_tests::names;
-    let data = names(&s.list("/data", 4096, CALLER, false));
+    let data = names(&s.list("/data", 4096, CALLER, None));
     assert!(data.iter().all(|n| owned::tree_of(n).is_none()), "{data:?}");
-    let root = names(&s.list("/", 4096, CALLER, false));
+    let root = names(&s.list("/", 4096, CALLER, None));
     assert!(root.iter().all(|n| owned::tree_of(n).is_none()), "{root:?}");
     assert!(root.iter().any(|n| n == "/docs/a.txt"));
     // A listing inside the tree, which only its owner reaches, shows it.
-    let lock = names(&s.list("/nonos/lock", 4096, CALLER, false));
+    let lock = names(&s.list("/nonos/lock", 4096, CALLER, None));
     assert!(lock.contains(&"/nonos/lock/record".into()), "{lock:?}");
     // The recent-files cap counts only what it shows.
     s.journal_touch("/docs/a.txt");

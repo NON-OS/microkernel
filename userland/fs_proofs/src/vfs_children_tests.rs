@@ -36,7 +36,8 @@ use crate::store::Store;
 /// The reply of a LIST of `dir` with `tail` after the path, from PID.
 fn raw(s: &mut Store, dir: &str, tail: &[u8]) -> Result<Vec<String>, i32> {
     let payload = [&PID.to_le_bytes()[..], &pair(dir), tail].concat();
-    let rx = list(s, Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload }, PID);
+    let req = Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload };
+    let rx = list(s, req, PID, || crate::store::CallerRoot::Unrooted);
     let status = rx.get(HDR_LEN..HDR_LEN + 4).and_then(|b| b.try_into().ok());
     match status.map(i32::from_le_bytes) {
         Some(0) => Ok(names(&rx[HDR_LEN + 4..])),
@@ -47,8 +48,7 @@ fn raw(s: &mut Store, dir: &str, tail: &[u8]) -> Result<Vec<String>, i32> {
 /// The children of `after`, as the C library asks for them.
 fn children(s: &mut Store, dir: &str, after: Option<&str>) -> Result<Vec<String>, i32> {
     let named = |a: &str| [&[u8::try_from(a.len()).expect("a name")][..], a.as_bytes()].concat();
-    let name = after.map(named).unwrap_or_default();
-    raw(s, dir, &[&[LIST_CHILDREN][..], &name].concat())
+    raw(s, dir, &[&[LIST_CHILDREN][..], &after.map(named).unwrap_or_default()].concat())
 }
 
 #[test]

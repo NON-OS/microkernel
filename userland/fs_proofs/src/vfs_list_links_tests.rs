@@ -29,7 +29,8 @@ const OTHER: u32 = PID + 1;
 fn ask(s: &mut Store, pid: u32, dir: &str, tail: &[u8]) -> Result<Vec<String>, i32> {
     let dir = [&[u8::try_from(dir.len()).expect("a path")][..], dir.as_bytes()].concat();
     let payload = [&pid.to_le_bytes()[..], &dir, tail].concat();
-    let rx = list(s, Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload }, pid);
+    let req = Request { op: OP_LIST, flags: 0, request_id: 1, payload: &payload };
+    let rx = list(s, req, pid, || Unrooted);
     let status = rx.get(HDR_LEN..HDR_LEN + 4).and_then(|b| b.try_into().ok());
     match status.map(i32::from_le_bytes) {
         Some(0) => Ok(names(&rx[HDR_LEN + 4..])),
@@ -99,10 +100,10 @@ fn the_links_flag_pages_by_the_bare_name_and_takes_no_name_alone() {
 fn a_mark_is_counted_against_the_budget_of_the_page() {
     let mut s = store(&["/tmp"], &[]);
     s.make_link("/tmp/l", "/x", PID, &Unrooted).expect("link");
-    assert_eq!(names(&s.children("/tmp", 7, OTHER, None, true)), ["/tmp/l"]);
-    assert!(s.children("/tmp", 7, PID, None, true).is_empty(), "never cut short");
-    assert_eq!(names(&s.children("/tmp", 8, PID, None, true)), ["/tmp/l\0"]);
-    assert_eq!(names(&s.list("/tmp", 7, OTHER, true)), ["/tmp/l"]);
-    assert!(s.list("/tmp", 7, PID, true).is_empty());
-    assert_eq!(names(&s.list("/tmp", 8, PID, true)), ["/tmp/l\0"]);
+    assert_eq!(names(&s.children("/tmp", 7, OTHER, None, Some(&Unrooted))), ["/tmp/l"]);
+    assert!(s.children("/tmp", 7, PID, None, Some(&Unrooted)).is_empty(), "never cut short");
+    assert_eq!(names(&s.children("/tmp", 8, PID, None, Some(&Unrooted))), ["/tmp/l\0"]);
+    assert_eq!(names(&s.list("/tmp", 7, OTHER, Some(&Unrooted))), ["/tmp/l"]);
+    assert!(s.list("/tmp", 7, PID, Some(&Unrooted)).is_empty());
+    assert_eq!(names(&s.list("/tmp", 8, PID, Some(&Unrooted))), ["/tmp/l\0"]);
 }

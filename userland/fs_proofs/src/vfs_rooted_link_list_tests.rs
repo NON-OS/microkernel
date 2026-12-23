@@ -19,7 +19,7 @@
 //! name lists in a hidden tree only to a walk that starts inside it.
 
 use super::rooted_link_store_tests::{at, store, C, D, R};
-use crate::store::CallerRoot::{Kernel, Unknown, Unrooted};
+use crate::store::CallerRoot::{self, Kernel, Unknown, Unrooted};
 use crate::store::StoreError::AccessDenied;
 
 /// Every name in a listing, each `<u8 len><name>`.
@@ -41,7 +41,7 @@ fn a_listing_names_nothing_below_a_tool_tree_from_outside() {
     // Two pids, neither the maker: a listing is by path, never by viewer.
     for viewer in [5, 6] {
         for dir in ["/tmp", "/"] {
-            for marks in [false, true] {
+            for marks in [None, Some(&Unrooted), Some(&at(R))] {
                 let listed = [
                     names(&s.list(dir, 65536, viewer, marks)),
                     names(&s.children(dir, 65536, viewer, None, marks)),
@@ -54,8 +54,8 @@ fn a_listing_names_nothing_below_a_tool_tree_from_outside() {
         }
     }
     let link = format!("{R}/l");
-    assert!(names(&s.list(R, 65536, 1, false)).contains(&link), "the tool lists its link");
-    let kids = names(&s.children(R, 65536, 1, None, false));
+    assert!(names(&s.list(R, 65536, 1, None)).contains(&link), "the tool lists its link");
+    let kids = names(&s.children(R, 65536, 1, None, None));
     assert!(kids.contains(&link), "and as a child of R: {kids:?}");
 }
 
@@ -71,5 +71,16 @@ fn a_link_reads_to_its_stamp_alone_never_to_a_root_that_holds_it() {
     }
     for root in [at("/tmp"), Kernel, Unknown] {
         assert_eq!(s.read_link("/tmp/u", 2, &root), Err(AccessDenied), "{root:?}");
+    }
+}
+
+#[test]
+fn a_listing_marks_a_link_by_the_rule_of_use_not_by_its_maker() {
+    let mut s = store();
+    s.make_link(&format!("{C}/l"), "x", 1, &at(C)).expect("stamped C");
+    let marked = |viewer, root: CallerRoot| names(&s.children(C, 65536, viewer, None, Some(&root)));
+    assert_eq!(marked(2, at(C)), [format!("{C}/l\0")], "another pid at C uses it");
+    for (viewer, root) in [(1, at(R)), (1, at(D)), (1, Unrooted), (1, Kernel), (1, Unknown)] {
+        assert_eq!(marked(viewer, root.clone()), [format!("{C}/l")], "its maker under {root:?}");
     }
 }

@@ -48,7 +48,7 @@ fn a_link_stands_only_below_tmp_outside_the_tool_trees() {
         );
     }
     assert_eq!(s.make_link("/tmp/l", "/x", MAKER, &Unrooted), Ok(()));
-    assert_eq!(s.link_at("/tmp/l"), Some(("/x", MAKER)));
+    assert_eq!(s.link_at("/tmp/l"), Some(("/x", MAKER, None)));
 }
 
 #[test]

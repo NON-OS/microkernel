@@ -75,9 +75,9 @@ fn a_file_under_pkg_opens_reads_seeks_and_closes() {
 fn pkg_lists_its_paths_and_shows_in_its_parent() {
     set_drive(Some(image()));
     let s = Store::new();
-    assert_eq!(names(&s.list("/pkg/lib", 4096, 1, false)), ["/pkg/lib/librustc_driver.so"]);
-    assert_eq!(names(&s.list("/pkg", 4096, 1, false)).len(), 4);
-    assert!(names(&s.list("/", 4096, 1, false)).contains(&"/pkg/".to_string()));
+    assert_eq!(names(&s.list("/pkg/lib", 4096, 1, None)), ["/pkg/lib/librustc_driver.so"]);
+    assert_eq!(names(&s.list("/pkg", 4096, 1, None)).len(), 4);
+    assert!(names(&s.list("/", 4096, 1, None)).contains(&"/pkg/".to_string()));
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn with_no_drive_pkg_is_absent_and_is_tried_again_a_second_later() {
     set_time_ms(1_000_000);
     let s = Store::new();
     assert_eq!(s.stat("/pkg/bin/rustc").err(), Some(StoreError::NotFound));
-    assert!(!names(&s.list("/", 4096, 1, false)).contains(&"/pkg/".to_string()));
+    assert!(!names(&s.list("/", 4096, 1, None)).contains(&"/pkg/".to_string()));
     set_drive(Some(image()));
     set_time_ms(1_000_500);
     assert_eq!(s.stat("/pkg/bin/rustc").err(), Some(StoreError::NotFound), "not yet tried again");
@@ -106,7 +106,7 @@ fn without_the_drive_right_pkg_is_absent_and_the_store_serves() {
     s.write(fd, 7, b"kept").unwrap();
     s.seek(fd, 7, SeekWhence::Set, 0).unwrap();
     assert_eq!(s.read(fd, 7, 16).unwrap(), b"kept", "the rest of the store serves");
-    let root = names(&s.list("/", 4096, 1, false));
+    let root = names(&s.list("/", 4096, 1, None));
     assert!(root.contains(&"/f".to_string()) && !root.contains(&"/pkg/".to_string()), "{root:?}");
 }
 

@@ -56,17 +56,17 @@ pub(super) fn rust(llvm_root: [u8; 32]) -> nonos_libc::toolchain::Shelved {
 fn rustc_and_llvm_trees_merge_into_one() {
     let llvm = llvm();
     let mut s = store_over(vec![rust(llvm.root), llvm]);
-    let bin = names(&s.children("/toolchains/rust/bin", 4096, 1, None, false));
+    let bin = names(&s.children("/toolchains/rust/bin", 4096, 1, None, None));
     assert_eq!(
         bin,
         ["/toolchains/rust/bin/clang", "/toolchains/rust/bin/lld", "/toolchains/rust/bin/rustc"]
     );
-    let root = names(&s.children("/toolchains/rust", 4096, 1, None, false));
+    let root = names(&s.children("/toolchains/rust", 4096, 1, None, None));
     assert_eq!(
         root,
         ["/toolchains/rust/bin/", "/toolchains/rust/include/", "/toolchains/rust/lib/"]
     );
-    let all = names(&s.list("/toolchains/rust", 4096, 1, false));
+    let all = names(&s.list("/toolchains/rust", 4096, 1, None));
     assert_eq!(all.iter().filter(|n| *n == "/toolchains/rust/lib/").count(), 1, "{all:?}");
     assert!(all.contains(&"/toolchains/rust/include/llvm/IR.h".to_string()));
     assert!(!all.iter().any(|n| n.ends_with("/llvm/") && n.matches('/').count() == 4));
@@ -93,7 +93,7 @@ fn a_part_entry_named_as_a_directory_of_the_part_is_no_node() {
     let bin = shelved("bin", &[dir("bin"), program("bin/tool", b"tool")]);
     let kit = shelved("kit", &[file("readme", b"r"), part("bin", bin.root)]);
     let s = store_over(vec![kit, bin]);
-    let root = names(&s.children("/toolchains/kit", 4096, 1, None, false));
+    let root = names(&s.children("/toolchains/kit", 4096, 1, None, None));
     assert_eq!(root, ["/toolchains/kit/bin/", "/toolchains/kit/readme"]);
     assert_eq!(s.stat("/toolchains/kit/bin").unwrap().1, true);
     assert!(s.stat("/toolchains/kit/bin/tool").is_ok());

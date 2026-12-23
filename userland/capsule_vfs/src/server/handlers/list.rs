@@ -23,16 +23,22 @@ use crate::protocol::{
     encode_response, Request, EINVAL, LIST_CHILDREN, LIST_LINKS, MAX_LIST_BYTES, MAX_PATH_BYTES,
     OP_LIST,
 };
-use crate::store::Store;
+use crate::store::{CallerRoot, Store};
 
 // Payload: u32 caller_pid, u8 prefix_len, prefix bytes: a directory, whose
 // names below it are listed, never a sibling that only begins the same.
 // Then an optional flags byte: LIST_CHILDREN asks for its children alone,
 // after an optional u8 length and name (store/fdtable/children.rs), and
-// LIST_LINKS, alone or with it, marks the links of the caller.
+// LIST_LINKS, alone or with it, marks the links the caller may use, under
+// `root`, the root of the caller, asked only then.
 // Reply body: concatenated `<u8 name_len><name bytes>` entries, capped
 // at MAX_LIST_BYTES.
-pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+pub fn list(
+    store: &mut Store,
+    req: Request<'_>,
+    sender_pid: u32,
+    root: impl FnOnce() -> CallerRoot,
+) -> Vec<u8> {
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
         Err(s) => return encode_response(OP_LIST, req.flags, req.request_id, s, &[]),
@@ -61,6 +67,8 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     };
     let prefix = prefix.as_str();
     let max = MAX_LIST_BYTES as usize;
+    let root = marks.then(root);
+    let marks = root.as_ref();
     let body = match asked {
         Asked::Paths => store.list(prefix, max, pid, marks),
         Asked::Children(after) => store.children(prefix, max, pid, after, marks),

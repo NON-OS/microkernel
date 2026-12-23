@@ -66,11 +66,11 @@ fn a_bundle_waiting_on_its_part_is_never_served_and_can_be_refused() {
     fail_reads_of(1, -5, 1);
     assert_eq!(s.stat("/toolchains/rust/rustc").err(), Some(StoreError::Io));
     assert_eq!(s.stat("/toolchains/rust/rustc").err(), Some(StoreError::WouldBlock));
-    assert!(s.children("/toolchains/rust", 4096, 1, None, false).is_empty());
+    assert!(s.children("/toolchains/rust", 4096, 1, None, None).is_empty());
     refuse_toolchain(1);
     set_time_ms(61_000);
     assert_eq!(s.stat("/toolchains/rust/rustc").err(), Some(StoreError::Io));
-    assert_eq!(names(&s.children("/toolchains", 4096, 1, None, false)), Vec::<String>::new());
+    assert_eq!(names(&s.children("/toolchains", 4096, 1, None, None)), Vec::<String>::new());
 }
 
 #[test]
@@ -79,8 +79,8 @@ fn a_refused_bundle_leaves_the_listing_of_the_top() {
     let s = store_over(vec![go_bundle(&bytes(10)), lua]);
     refuse_toolchain(0);
     assert_eq!(s.stat("/toolchains/go").err(), Some(StoreError::Io));
-    assert_eq!(names(&s.children("/toolchains", 4096, 1, None, false)), ["/toolchains/lua/"]);
-    assert_eq!(names(&s.list("/toolchains", 4096, 1, false)), ["/toolchains/lua/"]);
+    assert_eq!(names(&s.children("/toolchains", 4096, 1, None, None)), ["/toolchains/lua/"]);
+    assert_eq!(names(&s.list("/toolchains", 4096, 1, None)), ["/toolchains/lua/"]);
 }
 
 #[test]
