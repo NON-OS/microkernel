@@ -31,6 +31,13 @@ libfuzzer-sys = "0.4"
 nvme_proofs = { path = ".." }
 
 [[bin]]
+name = "nvme_wire"
+path = "fuzz_targets/nvme_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "nvme_identify"
 path = "fuzz_targets/nvme_identify.rs"
 test = false
