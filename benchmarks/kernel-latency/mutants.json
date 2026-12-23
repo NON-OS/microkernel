@@ -1,0 +1,11 @@
+[
+ {"name": "ignore-runner-reason", "file": "failures.py", "old": "        if why:\n", "new": "        if False:\n"},
+ {"name": "no-empty-log-check", "file": "failures.py", "old": "        if not CASE.search(text):\n", "new": "        if False:\n"},
+ {"name": "judge-kernel-log", "file": "failures.py", "old": " and not l.startswith(\"LINUX dmesg \")", "new": ""},
+ {"name": "fail-as-substring", "file": "failures.py", "old": "WORD = re.compile(r\"\\bFAIL(?:ED|S|URE)?\\b\")", "new": "WORD = re.compile(r\"FAIL\")"},
+ {"name": "shortest-gap-first", "file": "bootlog.py", "old": "key=lambda g: -g[0]", "new": "key=lambda g: g[0]"},
+ {"name": "gap-in-wrong-unit", "file": "bootlog.py", "old": "(b[0] - a[0]) * 1000", "new": "(b[0] - a[0]) * 100"},
+ {"name": "take-small-headers", "file": "initramfs.py", "old": "    if phnum and phentsize < 56:\n", "new": "    if False:\n"},
+ {"name": "take-short-file", "file": "initramfs.py", "old": "if len(data) < 64 or data[:4]", "new": "if data[:4]"},
+ {"name": "drop-the-loader", "file": "initramfs.py", "old": "    if loader and loader not in paths:\n", "new": "    if False:\n"}
+]
