@@ -69,8 +69,8 @@ fn the_assignments_of_a_statement_are_taken_before_it_runs_and_cleared_after() {
     let alias = at(&line, "letaliased=command::alias_expand(rest,&state.aliases);");
     let take = "ifletLead::Done(held)=assignments::take(state,&lead,argv.argc==0,prev_status){";
     let take = at(&line, take);
-    assert!(split < alias && alias < at(&line, "letargv=command::parse(&expanded);"));
-    assert!(at(&line, "letargv=command::parse(&expanded);") < take);
+    assert!(split < alias && alias < at(&line, "letargv=command::parse(&globbed);"));
+    assert!(at(&line, "letargv=command::parse(&globbed);") < take);
     assert!(take < at(&line, "jobs::is_job_command(state,args)"), "before any start");
     let cleared = at(&line, "state.start_env.clear();outcome}");
     assert!(cleared > at(&line, "prev_status=state.last_status;}"), "after every statement");
