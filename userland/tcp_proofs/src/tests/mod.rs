@@ -32,6 +32,7 @@ mod linger;
 mod mss;
 mod orphans;
 mod overlap;
+mod parse_tcb;
 mod passive_open;
 mod persist;
 mod persist_rules;
