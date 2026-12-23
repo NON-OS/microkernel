@@ -17,11 +17,12 @@
 //! GPIO_EVENT's SIGNAL: one pin's method run, within the controller's
 //! rate. The body is what ran, u8: 1 _Exx, 2 _Lxx, 3 _EVT.
 
+use super::answer::answer;
 use crate::boot::{evaluator, Acpi};
-use crate::server::protocol::{EAGAIN, EIO, ENOENT};
+use crate::server::protocol::EAGAIN;
 use crate::sys::clock::now_ms;
 use alloc::vec::Vec;
-use nonos_aml::aei::{signal, AeiError, Ran};
+use nonos_aml::aei::signal;
 use nonos_aml::namespace::Id;
 
 pub fn run(acpi: &mut Acpi, i: usize, dev: Id, pin: u16) -> (i32, Vec<u8>) {
@@ -29,11 +30,5 @@ pub fn run(acpi: &mut Acpi, i: usize, dev: Id, pin: u16) -> (i32, Vec<u8>) {
         return (EAGAIN, Vec::new());
     }
     let pins = acpi.aei.controllers[i].pins.clone();
-    match signal(&mut acpi.aml, &mut evaluator(&mut acpi.host), dev, &pins, pin) {
-        Ok(Ran::Edge) => (0, [1].to_vec()),
-        Ok(Ran::Level) => (0, [2].to_vec()),
-        Ok(Ran::Evt) => (0, [3].to_vec()),
-        Err(AeiError::NotListed) => (ENOENT, Vec::new()),
-        Err(AeiError::NoMethod | AeiError::Fault(_)) => (EIO, Vec::new()),
-    }
+    answer(signal(&mut acpi.aml, &mut evaluator(&mut acpi.host), dev, &pins, pin))
 }

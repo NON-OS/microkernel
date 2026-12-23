@@ -16,8 +16,9 @@
 
 //! GPIO_EVENT (13): the ACPI events a GPIO controller's pins signal
 //! (_AEI), listed for the controller's driver to arm, and run (_Exx, _Lxx
-//! or _EVT) when it reports one. `rate` is pure.
+//! or _EVT) when it reports one. `rate`, `list` and `answer` are pure.
 
+mod answer;
 mod controllers;
 mod list;
 mod rate;
