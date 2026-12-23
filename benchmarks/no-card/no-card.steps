@@ -1,0 +1,81 @@
+# A machine with no network card, booted from power-on with QEMU's --net
+# off by benchmarks/no-card/run.py, which runs it through tools/nonos-drive
+# and judges the serial log. By hand,
+#   tools/nonos-drive --image IMG --out OUT \
+#     --qemu-arg=--net --qemu-arg=off \
+#     --steps benchmarks/no-card/no-card.steps
+# Setup is walked as userland/capsule_net_core/test/route-capture.steps
+# walks it, with a throwaway passphrase only this disposable image ever
+# sees. A minute after the stack finds no driver it says so on the log, and
+# from then on the Terminal and Settings say there is no network card NØNOS
+# can start on this computer.
+#
+# Pass: run.py prints NO-CARD: PASS; and ping.png and ifconfig.png show "no
+# network card NØNOS can start on this computer", and settings-network.png
+# shows "No network card NØNOS can start on this computer", never "No
+# address".
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:nocard01
+key:ret
+wait:20
+type:nocard01
+key:ret
+wait:20
+type:nocard01
+key:ret
+wait:20
+type:nocard01
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:nocard01
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+until:[NET-CORE] no network card started:900
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:5
+type:ping example.com
+key:ret
+wait:10
+shot:ping
+type:ifconfig
+key:ret
+wait:5
+shot:ifconfig
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+shot:settings-network
+wait:30
+shot:end
