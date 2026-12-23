@@ -66,6 +66,16 @@ mod libc_entry_tests;
 #[cfg(test)]
 mod name_map_tests;
 #[cfg(test)]
+mod net_bind_fake;
+#[cfg(test)]
+mod net_bind_tests;
+#[cfg(test)]
+mod net_consts_tests;
+#[cfg(test)]
+mod net_status;
+#[cfg(test)]
+mod net_status_tests;
+#[cfg(test)]
 mod search_tests;
 #[cfg(test)]
 mod unistd {

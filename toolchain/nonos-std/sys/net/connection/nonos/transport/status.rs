@@ -17,7 +17,9 @@
 // What a refusal from net.sockets or net.dns means, as an ErrorKind and a
 // word: one table, shared with the C library (abi/services.toml).
 
-use super::consts::{OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN};
+use super::consts::{
+    OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
+};
 use crate::io::{self, ErrorKind::*};
 
 /// A net.sockets status. NO_TRANSPORT (6) is folded together in the service
@@ -45,6 +47,11 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
         12 => (NotConnected, "the socket is not connected"),
         13 => (InvalidInput, "the socket is already bound"),
         14 => (AddrNotAvailable, "the address is not available"),
+        // A bind refused by the chosen network, not Direct: a bound UDP
+        // port would take datagrams in the clear (capsule_net_sockets bind.rs).
+        15 if op == OP_BIND => {
+            (PermissionDenied, "the chosen network takes no datagrams in the clear")
+        }
         15 => (PermissionDenied, "the name is refused"),
         16 => (HostUnreachable, "no DNS service to resolve the name"),
         17 => (InvalidInput, "the waiter is not a thread of this process"),
@@ -52,6 +59,12 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
         _ => (Other, "net.sockets refused the request"),
     };
     io::Error::new(kind, what)
+}
+
+/// Whether a bind refused with `e` may still take another port: only a port
+/// in use. A refusal by the route, or anything else, meets every port alike.
+pub(crate) fn another_port_may_bind(e: &io::Error) -> bool {
+    e.kind() == AddrInUse
 }
 
 /// A net.dns status, from either service that answers to the name: 7 and 9
