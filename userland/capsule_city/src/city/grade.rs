@@ -20,12 +20,17 @@
 
 use alloc::vec::Vec;
 
+/// The tone and the persistence step, for the proofs (city_proofs
+/// tests/frames/grade.rs), which grade a pixel by them alone.
+#[cfg(test)]
 pub use nonos_toolkit::design::city_theme::tone;
 use nonos_toolkit::design::city_theme::CityTheme;
 
 #[path = "grade_ink.rs"]
 mod ink;
-pub use ink::{cells, persist, scale, trail as trail_px};
+#[cfg(test)]
+pub use ink::persist;
+pub use ink::{cells, scale, trail as trail_px};
 
 /// What the grade keeps between frames: the last graded frame, for the trail,
 /// held only while the decoration moves; and the trail of the other size it
