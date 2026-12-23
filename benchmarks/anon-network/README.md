@@ -95,9 +95,11 @@ stand-in programs, and the exit pick against a fixed node list
 
 ## Check it yourself
 
+Each rule of the table (`mutants.json`) is broken in turn in a copy of the
+directory, and the tests must fail every time; `test_mutants.py` runs them.
+
 ```sh
-python3 -m unittest benchmarks/anon-network/test_anon.py \
-  benchmarks/anon-network/test_clients.py benchmarks/anon-network/test_nym.py
+python3 -m unittest discover -s benchmarks/anon-network -p 'test_*.py'
 bash benchmarks/anon-network/fetch_pins.sh <pins>
 python3 benchmarks/anon-network/run.py --pins <pins> --reps 5 --fetches 10 --seed 0
 cat target/anon-network/summary.md

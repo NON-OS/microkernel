@@ -1,0 +1,11 @@
+[
+ {"name": "loose-number", "file": "summary.py", "old": "NUM = r\"(\\d+(?:\\.\\d+)?)\"", "new": "NUM = r\"([\\d.]+)\""},
+ {"name": "failure-not-counted", "file": "summary.py", "old": "[3][0] += 1", "new": "[3][0] += 0"},
+ {"name": "failure-right-after-client", "file": "summary.py", "old": "r\"^NET (\\w+) .*FAIL\"", "new": "r\"^NET (\\w+) FAIL\""},
+ {"name": "unsorted-ranks", "file": "summary.py", "old": "    v = sorted(v)\n", "new": "    v = list(v)\n"},
+ {"name": "low-median", "file": "summary.py", "old": "v[len(v) // 2]", "new": "v[(len(v) - 1) // 2]"},
+ {"name": "p90-is-median", "file": "summary.py", "old": "v[len(v) * 9 // 10]", "new": "v[len(v) // 2]"},
+ {"name": "range-reversed", "file": "summary.py", "old": "{min(v):.1f}-{max(v):.1f}", "new": "{max(v):.1f}-{min(v):.1f}"},
+ {"name": "rate-from-ttfb", "file": "summary.py", "old": "r[2].append(float(m[3]))", "new": "r[2].append(float(m[2]))"},
+ {"name": "write-drops-progress", "file": "summary.py", "old": "- measured: {done}", "new": "- measured:"}
+]
