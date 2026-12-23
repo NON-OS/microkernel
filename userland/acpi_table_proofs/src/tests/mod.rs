@@ -23,3 +23,4 @@ mod madt_mcfg;
 mod numa;
 mod power;
 mod random;
+mod walks;
