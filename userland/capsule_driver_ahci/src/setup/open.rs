@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One controller opened: claimed, mapped, reset into AHCI mode, and given
+//! Bus Master once its ports read stopped.
+
 use nonos_libc::mk_device_release;
 
 use super::master::master_after_reset;

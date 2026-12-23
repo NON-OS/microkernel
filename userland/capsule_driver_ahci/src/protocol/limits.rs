@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sizes of the replies the driver sends.
+
 pub const STATUS_LEN: usize = 4;
 pub const CONTROLLER_INFO_PAYLOAD_LEN: usize = 24;
 pub const PORT_LIST_HEADER_BYTES: usize = 4;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The error numbers a reply carries.
+
 pub const E_OK: i32 = 0;
 pub const E_INVAL: i32 = -22;
 /// The sender may not reach the medium (`server::medium`).

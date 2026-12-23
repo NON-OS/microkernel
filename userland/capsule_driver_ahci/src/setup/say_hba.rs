@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One console line per controller opened: its capabilities, the ports it
+//! implements and walks, and how much of ABAR is mapped.
+
 use crate::controller::ControllerInfo;
 use crate::log::Line;
 

@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The service name of the driver and the endpoint its replies go to.
+
 pub const SERVICE_NAME: &str = "driver.ahci0";
 pub const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_000f;

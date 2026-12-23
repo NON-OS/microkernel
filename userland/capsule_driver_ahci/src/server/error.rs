@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply that carries only a status.
+
 use nonos_libc::ipc_send;
 
 use crate::protocol::{

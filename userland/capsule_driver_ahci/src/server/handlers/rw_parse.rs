@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one parser of a read or write body: its LBA and sector count, held to
+//! the most a command moves and to the served disk.
+
 use crate::constants::ata::MAX_SECTORS;
 use crate::protocol::{E_INVAL, E_MSGSIZE, E_NXIO, RW_HEADER_LEN};
 

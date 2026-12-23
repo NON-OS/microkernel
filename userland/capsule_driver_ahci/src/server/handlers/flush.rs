@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_FLUSH: the write cache of the served disk flushed.
+
 use crate::engine::flush;
 use crate::protocol::{Request, E_NODEV};
 use crate::server::error::reply_with_status;
