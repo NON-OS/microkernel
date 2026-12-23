@@ -275,6 +275,10 @@
       "target": "net_udp"
     },
     {
+      "crate": "userland/net_proofs",
+      "target": "net_udp_poll"
+    },
+    {
       "crate": "userland/netvsc_proofs",
       "target": "netvsc_rx"
     },

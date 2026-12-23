@@ -122,9 +122,14 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "net_proofs",
+ "net_proofs_shim",
  "nonos_policy_proto",
  "smoltcp",
 ]
+
+[[package]]
+name = "net_proofs_shim"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_ed25519"
