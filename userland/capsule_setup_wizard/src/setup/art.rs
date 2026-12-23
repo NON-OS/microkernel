@@ -14,18 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::render::canvas::Canvas;
-use crate::render::ink::draw_text;
-use crate::render::layout::layout;
+//! The picture behind the screens, read once the first of them is drawn and
+//! the store of this boot has loaded: it comes off the disk, and setup is
+//! not held up by it. Without one, setup stays on a plain ground.
 
-/// `lines` one under another from (x, y), a body line apart; returns the y
-/// below the last.
-pub fn text(cv: &mut Canvas, x: u32, y: u32, lines: &[&[u8]], color: u32) -> u32 {
-    let step = layout(cv.w, cv.h).line_h;
-    let mut yy = y;
-    for line in lines {
-        draw_text(cv, x, yy, line, color);
-        yy += step;
+use crate::state::Context;
+
+/// Read it when it is due; true when there is one, so the screen is drawn
+/// again.
+pub fn read(ctx: &mut Context) -> bool {
+    if !ctx.art_due || !nonos_brand::pictures::settled() {
+        return false;
     }
-    yy
+    ctx.art_due = false;
+    let spx = ctx.stride as usize / 4;
+    let art = nonos_brand::pictures::backdrop(spx, ctx.width, ctx.height);
+    ctx.art = art.map_or(0, |px| px.as_ptr() as u64);
+    ctx.art != 0
 }

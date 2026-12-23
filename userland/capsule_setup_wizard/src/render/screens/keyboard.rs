@@ -4,7 +4,12 @@ use nonos_policy_proto::keyboard_layout_labels::KEYBOARD_LAYOUT_LABELS;
 use nonos_policy_proto::Field;
 
 use crate::clients::policy;
-use crate::render::{self, widgets::rows};
+use crate::render;
+use crate::render::chrome::Key;
+use crate::render::ink::Style;
+use crate::render::theme::HINT;
+use crate::render::widgets::lines;
+use crate::render::widgets::rows::{self, Row};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
@@ -13,6 +18,9 @@ use crate::state::Context;
  * policy lists more, and offering one of those would change a setting that
  * no key press ever reads.
  */
+/// The first screen has nothing before it.
+const FIRST: &[Key] = &[("\u{2191}\u{2193}", "Choose"), ("Enter", "Next")];
+
 const COUNT: usize = POLICY_LAYOUTS.len();
 
 /// The policy's index for the chosen row.
@@ -25,19 +33,16 @@ pub fn label(sel: u8) -> &'static [u8] {
 }
 
 pub fn draw(ctx: &Context) {
-    render::frame(
-        ctx,
-        b"Keyboard layout",
-        b"Up and Down or 1-6 to choose. Ctrl+Alt+Space cycles layouts at any time.",
-        b"ENTER NEXT",
-    );
-    let cv = &mut render::canvas(ctx);
-    let mut items: [&[u8]; COUNT] = [b""; COUNT];
+    render::frame(ctx, b"Keyboard", b"Which layout do your keys follow?", FIRST);
+    let mut items = [Row::default(); COUNT];
     for (i, item) in items.iter_mut().enumerate() {
-        *item = label(i as u8);
+        item.name = label(i as u8);
     }
+    let cv = &mut render::canvas(ctx);
     let l = render::layout_of(ctx);
-    rows::list(cv, l.col_x, l.body_y, &items, ctx.kbd_sel as usize);
+    let y = rows::list(cv, &items, ctx.kbd_sel as usize);
+    let any = b"Ctrl+Alt+Space changes the layout at any time.";
+    lines::say(cv, y + l.gap, any, Style::Hint, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

@@ -72,6 +72,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_inflate"
 version = "0.3.0"
 
@@ -113,6 +117,10 @@ name = "nonos_userland_libc"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_wallpapers"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_wifi_client"
 version = "0.1.0"
 dependencies = [
@@ -149,6 +157,7 @@ dependencies = [
  "nonos_lock",
  "nonos_policy_proto",
  "nonos_toolkit",
+ "nonos_wallpapers",
  "nonos_wifi_client",
  "setup_screen_proofs_brand",
  "setup_screen_proofs_libc",
@@ -160,7 +169,10 @@ version = "0.1.0"
 dependencies = [
  "nonos-brand-spec",
  "nonos_app_skeleton",
+ "nonos_hash",
  "nonos_toolkit",
+ "nonos_wallpapers",
+ "setup_screen_proofs_libc",
 ]
 
 [[package]]

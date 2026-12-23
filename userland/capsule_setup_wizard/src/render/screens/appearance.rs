@@ -21,18 +21,15 @@
  * changes the choice later. Every wallpaper is kept until one is dropped.
  */
 
-use alloc::format;
-
 use nonos_policy_proto::wallpaper_labels::{WALLPAPER_DEFAULT, WALLPAPER_LABELS};
 use nonos_policy_proto::wallpapers_kept::{kept, ALL};
 
-use crate::render::layout::WALL_AFTER_LINES;
-use crate::render::theme::{FG, HINT};
-use crate::render::{self, widgets::lines};
+use crate::render;
+use crate::render::chrome::Key;
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
-use super::appearance_rows;
+use super::{appearance_preview, appearance_rows};
 
 /// The desktop's wallpaper until another is chosen: the one the wallpaper
 /// capsule carries for the first frame and the policy store's own default.
@@ -42,9 +39,13 @@ const K_SPACE: u32 = 0x20;
 const K_A: u32 = 0x61;
 const K_N: u32 = 0x6E;
 
-const KEEPING: &[&[u8]] = &[
-    b"Only the wallpapers kept are ever read into a session.",
-    b"A keeps them all, N keeps only the desktop's. Settings changes this later.",
+const KEYS: &[Key] = &[
+    ("\u{2191}\u{2193}", "Choose"),
+    ("Space", "Keep or drop"),
+    ("A", "Keep all"),
+    ("N", "Keep only the desktop\u{2019}s"),
+    ("Enter", "Use and go on"),
+    ("Esc", "Back"),
 ];
 
 /// The desktop's wallpaper, by catalog index.
@@ -63,21 +64,11 @@ pub fn count(ctx: &Context) -> u32 {
 }
 
 pub fn draw(ctx: &Context) {
-    let sub = b"SPACE keeps or drops one. ENTER makes it the desktop's and goes on.";
-    render::frame(ctx, b"Appearance", sub, b"SPACE KEEP  ENTER DESKTOP  ESC BACK");
-    let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let room = l.line_rows(WALL_AFTER_LINES, 2);
-    let y = appearance_rows::draw(cv, x, l.body_y, ctx, room);
-    let total = WALLPAPER_LABELS.len();
-    let kept_line =
-        format!("{} of {total} kept; the desktop's is {}.", count(ctx), shown(name(ctx)));
-    let y = lines::text(cv, x, y + l.gap, &[kept_line.as_bytes()], FG);
-    lines::text(cv, x, y + l.gap, KEEPING, HINT);
-}
-
-fn shown(name: &[u8]) -> &str {
-    core::str::from_utf8(name).unwrap_or("")
+    let sub = b"Pick the desktop's wallpaper, and which ones this computer keeps.";
+    render::frame(ctx, b"Appearance", sub, KEYS);
+    let cv = &mut render::canvas(ctx);
+    appearance_rows::draw(cv, ctx);
+    appearance_preview::draw(cv, ctx);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

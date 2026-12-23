@@ -23,6 +23,7 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_lock = { path = "../nonos_lock" }
 nonos_keymap = { path = "../nonos_keymap" }
 nonos_wifi_client = { path = "../nonos_wifi_client" }
+nonos_wallpapers = { path = "../nonos_wallpapers" }
 nonos_brand = { package = "setup_screen_proofs_brand", path = "brand_shim" }
 
 [[test]]

@@ -25,10 +25,15 @@ extern crate alloc;
 
 #[path = "../../capsule_setup_wizard/src/apps/mod.rs"]
 pub mod apps;
+/// The compositor rule the display list is made with (displays.rs).
+#[path = "../../compositor/src/setup/canvas_scale.rs"]
+pub mod canvas_scale;
 #[path = "../../capsule_setup_wizard/src/clients/mod.rs"]
 pub mod clients;
 #[path = "../../capsule_setup_wizard/src/consent/mod.rs"]
 pub mod consent;
+#[path = "../../setup_layout_proofs/src/displays.rs"]
+pub mod displays;
 #[path = "../../capsule_setup_wizard/src/host/mod.rs"]
 pub mod host;
 #[path = "../../capsule_setup_wizard/src/keep/mod.rs"]

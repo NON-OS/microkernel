@@ -20,20 +20,26 @@ extern crate self as nonos_brand;
 mod faces;
 #[path = "../../capsule_install/brand/src/labels.rs"]
 mod labels;
+#[path = "../../capsule_install/brand/src/logo.rs"]
+mod logo;
 #[path = "../../capsule_install/brand/src/palette.rs"]
 pub mod palette;
+#[path = "../../capsule_install/brand/src/pixels.rs"]
+mod pixels;
 #[path = "../../capsule_install/brand/src/release.rs"]
 mod release;
 #[path = "../../capsule_install/brand/src/scale.rs"]
 pub mod scale;
+#[path = "../../capsule_install/brand/src/screen/mod.rs"]
+pub mod screen;
 #[path = "../../capsule_install/brand/src/type_set.rs"]
 mod type_set;
 pub use faces::Face;
 pub use labels::{label, label_w, marker};
+pub use logo::{logo, logo_w};
 pub use release::release;
-pub use type_set::{line_h, measure, text};
-#[cfg(test)]
-pub use wizard_render::emblem;
+pub use screen::layout as wizard_layout;
+pub use type_set::{ascent, line_h, measure, text};
 #[path = "../../compositor/src/setup/canvas_scale.rs"]
 pub mod canvas_scale;
 #[cfg(test)]
@@ -41,8 +47,6 @@ pub mod canvas_scale;
 pub mod kernel_hidpi;
 #[cfg(test)]
 mod wizard_drive_tests;
-#[path = "../../capsule_setup_wizard/src/render/layout.rs"]
-pub mod wizard_layout;
 #[cfg(test)]
 mod wizard_render;
 
@@ -72,8 +76,11 @@ pub mod unsaved;
 #[path = "../../capsule_setup_wizard/src/render/screens/keyboard_live.rs"]
 pub mod keyboard_live;
 
-#[path = "../../capsule_setup_wizard/src/render/row_bands.rs"]
-pub mod row_bands;
+pub use screen::row_bands;
+#[cfg(test)]
+mod commits_tests;
+#[cfg(test)]
+mod copy_changed_tests;
 #[cfg(test)]
 mod row_bands_tests;
 
@@ -105,6 +112,8 @@ mod keyboard_live_tests;
 #[cfg(test)]
 mod literals;
 #[cfg(test)]
+mod name_tests;
+#[cfg(test)]
 mod proofs_subtitle_tests;
 #[cfg(test)]
 mod qwen_default_tests;
@@ -112,10 +121,6 @@ mod qwen_default_tests;
 mod scale_tests;
 #[cfg(test)]
 mod unsaved_tests;
-#[cfg(test)]
-mod wizard_columns_tests;
-#[cfg(test)]
-mod wizard_content_tests;
 #[cfg(test)]
 mod wizard_fit_tests;
 #[cfg(test)]

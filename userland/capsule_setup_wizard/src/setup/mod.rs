@@ -1,3 +1,4 @@
+pub mod art;
 mod discover;
 mod fill;
 pub mod machine;

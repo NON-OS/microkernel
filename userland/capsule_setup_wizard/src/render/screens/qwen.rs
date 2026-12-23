@@ -22,14 +22,15 @@
  */
 
 use crate::render;
-use crate::render::theme::{FG, HINT};
+use crate::render::chrome;
+use crate::render::ink::Style;
+use crate::render::theme::{HINT, REFUSED};
 use crate::render::widgets::{lines, text::cat, text::size};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
 use super::{mode, qwen_rows};
 use crate::qwen::For;
-use crate::render::layout::QWEN_AFTER_LINES;
 
 /*
  * Setup runs from the release stick, which carries one tier, Qwen3 0.6B,
@@ -38,70 +39,67 @@ use crate::render::layout::QWEN_AFTER_LINES;
  * downloaded, from Hugging Face unless this build names a NONOS mirror
  * (mk/22-models.mk), and held to its pin the same way.
  */
-const WHERE: &[&[u8]] = &[
-    b"qwen runs the tier chosen here. Qwen3 0.6B is on this stick and",
-    b"installs offline; any other tier is downloaded and checked",
-    b"against its signed SHA-256 pin.",
-    b"The installed NONOS keeps the model on its disk.",
-];
+const WHERE: &[u8] = b"Qwen3 0.6B is on this stick and installs offline. Any other tier is downloaded and checked against its signed SHA-256 pin. The installed N\xD8NOS keeps the model on its disk.";
 
 /* An amnesic stick: the model is held in memory for this session. */
-const SESSION: &[&[u8]] = &[
-    b"This stick keeps no disk of its own. Qwen3 0.6B is on this stick",
-    b"and installs offline into memory for this session; any other tier",
-    b"is downloaded into memory and checked against its signed SHA-256",
-    b"pin. Either is gone at power off.",
-];
+const SESSION: &[u8] = b"Qwen3 0.6B is on this stick and installs offline. Any other tier is downloaded and checked against its signed SHA-256 pin. Either is held in memory and gone at power off.";
 
 /* No NONOS disk at all: nothing can hold a model. */
-const NO_DISK: &[&[u8]] = &[
-    b"This boot has no NONOS disk, so no model can be kept, not even",
-    b"in memory, and none is chosen. Start from a NONOS stick, or",
-    b"choose Install on the Mode step for the tier an install runs.",
-];
+const NO_DISK: &[u8] = b"This boot has no N\xD8NOS disk, so no model can be kept, not even in memory. Start from a N\xD8NOS stick, or choose Install on the Mode step for the tier an install runs.";
 
 /* The store has not settled: whether this boot has a disk is not known yet. */
-const FINDING: &[&[u8]] =
-    &[b"Still finding this boot's NONOS disk. The tiers open here as", b"soon as it has loaded."];
+const FINDING: &[u8] =
+    b"Still finding this boot's N\xD8NOS disk. The tiers open here as soon as it has loaded.";
 
-/* QEMU's software CPU: the last line says why a small tier is chosen. */
+/* QEMU's software CPU: why a small tier is chosen. */
 const TCG: &[u8] = b"QEMU's software CPU is slow: the smallest Qwen3 answers soonest.";
 
+/* The most lines of hints under the list on any canvas. */
+const AFTER_LINES: u32 = 8;
+
 pub fn draw(ctx: &Context) {
-    render::frame(ctx, b"Qwen model", b"Up and Down to choose a tier", b"ENTER NEXT  ESC BACK");
+    render::frame(ctx, b"Qwen model", b"Which model does qwen run in the Terminal?", chrome::LIST);
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let room = l.line_rows(QWEN_AFTER_LINES, 2);
+    let cv = &mut render::canvas(ctx);
     let install = mode::keeps(ctx);
     let who = ctx.qwen.who(install);
-    let y = qwen_rows::draw(cv, x, l.body_y, &ctx.qwen, install, room);
-    let (mut line, mut s) = ([0u8; 96], [0u8; 24]);
-    let (head, rest): (&[u8], &[u8]) = match who {
-        For::Installed => (
-            b". A tier is listed when what it needs to run",
-            b"leaves 1 GiB for the system, as the Store and qwen get hold it.",
-        ),
-        For::Session => (
-            b". Held in memory, a tier is listed when its file",
-            b"and its run fit in memory less the larger of 1 GiB and a quarter.",
-        ),
-        For::NoDisk => (b".", b""),
+    let after = 2 * l.gap + AFTER_LINES * Style::Hint.step(&l);
+    let room = (l.body_end - l.body_y).saturating_sub(after);
+    let y = qwen_rows::draw(cv, &ctx.qwen, install, room) + l.gap;
+    let y = match qwen_rows::hidden_line(&ctx.qwen, install) {
+        Some(line) => lines::say(cv, y, line.as_bytes(), Style::Hint, HINT),
+        None => y,
     };
-    let memory: &[u8] = match ctx.qwen.memory {
-        Some(m) => cat(&mut line, &[b"Memory: ", size(m, &mut s), head]),
-        None => b"This machine's memory could not be read, so no tier fits.",
+    let (mut line, mut s) = ([0u8; 192], [0u8; 24]);
+    let rule: &[u8] = match who {
+        For::Installed => {
+            b". A tier is listed when what it needs to run leaves 1 GiB for the system."
+        }
+        For::Session => {
+            b". A tier is listed when its file and its run fit in memory less the larger of 1 GiB and a quarter."
+        }
+        For::NoDisk => b".",
     };
-    let rule: &[&[u8]] = &[memory, rest];
-    let rule = if ctx.qwen.memory.is_some() && !rest.is_empty() { rule } else { &rule[..1] };
-    let y = lines::text(cv, x, y + l.gap, rule, HINT);
-    let said: &[&[u8]] = match who {
-        For::Installed if ctx.qwen.tcg => &[WHERE[0], WHERE[1], WHERE[2], TCG],
+    let y = match ctx.qwen.memory {
+        Some(m) => {
+            let said = cat(&mut line, &[b"This computer has ", size(m, &mut s), rule]);
+            lines::say(cv, y, said, Style::Hint, HINT)
+        }
+        None => {
+            let said = b"The memory of this computer could not be read, so no tier fits.";
+            lines::say(cv, y, said, Style::Hint, REFUSED)
+        }
+    };
+    let said = match who {
         For::Installed => WHERE,
         For::Session => SESSION,
         For::NoDisk if ctx.qwen.pending => FINDING,
         For::NoDisk => NO_DISK,
     };
-    lines::text(cv, x, y + l.gap, said, FG);
+    let y = lines::say(cv, y + l.pad, said, Style::Hint, HINT);
+    if who == For::Installed && ctx.qwen.tcg {
+        lines::say(cv, y, TCG, Style::Hint, HINT);
+    }
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

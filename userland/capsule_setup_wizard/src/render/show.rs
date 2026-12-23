@@ -19,19 +19,21 @@
 //! (row_bands.rs). Drawn on the surface itself, when no off-screen frame
 //! could be mapped at start, it is committed whole, as before.
 
-use super::row_bands::Bands;
+use super::row_bands::{copy_changed, Bands};
 use crate::clients::compositor;
 use crate::state::Context;
 
 /// Show the frame the screen's draw left off screen and commit what changed.
-pub fn show(ctx: &Context, request_id: u32) {
-    for b in copy_changed(ctx).as_slice() {
-        let (y, rows) = (b.y as u32, b.rows as u32);
-        let _ = compositor::damage_rect(ctx.compositor_port, request_id, 0, y, ctx.width, rows);
-    }
+/// A commit that failed is owed: the next frame is then committed whole, and
+/// `server::wait` asks for one soon.
+pub fn show(ctx: &mut Context, request_id: u32) {
+    let (bands, port, width) = (put(ctx), ctx.compositor_port, ctx.width);
+    ctx.commits.send(bands, ctx.height as usize, |b| {
+        compositor::damage_rect(port, request_id, 0, b.y as u32, width, b.rows as u32).is_ok()
+    });
 }
 
-fn copy_changed(ctx: &Context) -> Bands {
+fn put(ctx: &Context) -> Bands {
     let rows = ctx.height as usize;
     if ctx.back == 0 {
         return Bands::whole(rows);
@@ -53,13 +55,5 @@ fn copy_changed(ctx: &Context) -> Bands {
             core::slice::from_raw_parts(ctx.back as *const u32, words),
         )
     };
-    let mut bands = Bands::new();
-    for (y, (s, b)) in shown.chunks_mut(spx).zip(back.chunks(spx)).enumerate() {
-        let (s, b) = (&mut s[..w], &b[..w]);
-        if s != b {
-            s.copy_from_slice(b);
-            bands.add(y);
-        }
-    }
-    bands
+    copy_changed(shown, back, spx, w)
 }

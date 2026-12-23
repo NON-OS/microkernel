@@ -10,10 +10,20 @@ six phases across the fourteen screens in [the screen order](src/server/order.rs
 - Keyboard and time covers the keyboard layout and time zone.
 - You covers the name, computer name and lock screen.
 - Network covers the boot mode, Wi-Fi and network route.
-- Privacy describes what the machine keeps.
+- Privacy says what NONOS does without being asked.
 - Desktop covers appearance, the Qwen model, apps and installed software.
 - Review lists numbered edits. Press the digit on a line to open its screen.
   Confirm the edit or go back to return to Review.
+
+The picture behind the screens is `nonos-processor-night`, not the wallpaper of
+the desktop. It is read from the store of this boot and held to its pin before it is decoded
+([`pictures.rs`](../capsule_install/brand/src/pictures.rs#L105 "backdrop")). It is
+cut to the canvas and shaded where text goes, so a key press only copies it. The
+first screen is up before it is read. Without the store or memory for it the
+ground is one plain colour. The Appearance screen reads the highlighted
+wallpaper the same way once the keys rest on it, then the ones beside it
+([`previews.rs`](src/render/previews.rs#L23 "WALLPAPER_LABELS")), and says so when
+the store has no picture to show.
 
 The exit status tells the kernel what to start next. See the
 [installer handbook](../../docs/install/install-to-disk.md).
@@ -90,10 +100,12 @@ only in install mode, sealed under a TPM-derived key in `/nonos/wifi/saved`.
 ## Tests
 
 `userland/setup_layout_proofs` checks layout, navigation and consent on the
-host. It also checks the phase rail, marker and progress bar against render
-fingerprints at 1920 × 1080 and 3840 × 2160. Regenerate those fingerprints
-with the targeted host test when the rendering changes.
+host, and the phase rail and key line against render fingerprints at
+1920 × 1080 and 3840 × 2160. `userland/setup_screen_proofs` draws every screen:
+the text contrast over the picture, the edges of the column on every display,
+and the golden frames. Regenerate both when the rendering changes.
 
 ```sh
 SETUP_GOLDEN=update cargo test --locked --manifest-path userland/setup_layout_proofs/Cargo.toml phase_chrome_matches_at_1080p_and_4k
+SETUP_GOLDEN=update cargo test --locked --release --manifest-path userland/setup_screen_proofs/Cargo.toml
 ```

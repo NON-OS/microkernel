@@ -8,56 +8,56 @@
  * the last key or Enter was refused.
  */
 
-use nonos_policy_proto::setup_record::HOST_MAX;
-
 use crate::host::{check, Refused};
 use crate::render;
-use crate::render::theme::{FG, HINT};
-use crate::render::widgets::{lines, rows, text::cat};
+use crate::render::chrome::Key;
+use crate::render::ink::Style;
+use crate::render::theme::{HINT, REFUSED};
+use crate::render::widgets::{field, lines, text::cat};
 use crate::server::step::Outcome;
 use crate::state::Context;
 use crate::text::{key, Typed};
 
 const RULES: &[&[u8]] = &[
-    b"Lowercase letters, digits and -, starting with a letter",
-    b"and ending with a letter or a digit. Up to 63 characters.",
-    b"Left empty, the computer is called nonos.",
-    b"Install mode keeps it with the other answers; amnesic does not.",
+    b"Up to 63 lowercase letters, digits and -. Starts with a letter, never ends in -.",
+    b"Leave it empty to call this computer nonos.",
+    b"Install keeps the name; an amnesic session forgets it.",
 ];
 
+const KEYS: &[Key] = &[("A to Z", "Type a name"), ("Enter", "Next"), ("Esc", "Back")];
+
 pub fn draw(ctx: &Context) {
-    render::frame(
-        ctx,
-        b"Computer name",
-        b"What this machine calls itself: the host in name@host.",
-        b"TYPE A NAME  ENTER NEXT  ESC BACK",
-    );
+    render::frame(ctx, b"Computer name", b"The host in name@host.", KEYS);
     let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let mut shown = [0u8; HOST_MAX + 1];
-    let typed = cat(&mut shown, &[ctx.host.typed(), b"_"]);
-    let y = rows::list(cv, x, l.body_y, &[typed], 0);
-    let y = lines::text(cv, x, y + l.gap, RULES, HINT);
+    let cv = &mut render::canvas(ctx);
+    let y = field::draw(cv, l.body_y, ctx.host.typed(), "nonos") + l.gap;
     let mut line = [0u8; 80];
-    let said = match ctx.host.refused {
-        Some((_, Refused::DashLast)) => cat(&mut line, &[b"Not yet: ", Refused::DashLast.text()]),
-        Some((byte, why)) => cat(&mut line, &[b"Refused \"", &[byte], b"\": ", why.text()]),
-        None => return,
+    let y = match ctx.host.refused {
+        None => y,
+        Some((byte, why)) => {
+            let said = match why {
+                Refused::DashLast => cat(&mut line, &[b"Not yet: ", why.text()]),
+                _ => cat(&mut line, &[b"Refused \"", &[byte], b"\": ", why.text()]),
+            };
+            lines::say(cv, y, said, Style::Body, REFUSED) + l.pad
+        }
     };
-    lines::text(cv, x, y + l.gap, &[said], FG);
+    lines::hints(cv, y, RULES, HINT);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
     let n = &mut ctx.host;
+    // Why a key was refused is said until the next one, whatever it does.
+    let before = n.refused.take();
     match key(&mut n.line, &mut n.len, code, check) {
-        Typed::Changed => n.refused = None,
+        Typed::Changed => {}
         Typed::Refused(why) => n.refused = Some((code as u8, why)),
         Typed::Enter if n.typed().last() == Some(&b'-') => {
             n.refused = Some((b'-', Refused::DashLast));
         }
         Typed::Enter => return Outcome::Advance,
         Typed::Esc => return Outcome::Back,
-        Typed::Ignored => {}
+        Typed::Ignored => n.refused = before,
     }
     Outcome::Stay
 }

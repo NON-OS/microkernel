@@ -16,30 +16,44 @@
 
 //! The one place a person lets this machine run software it installs.
 
-use crate::render::{self, widgets::rows};
+use crate::render;
+use crate::render::chrome::{self, Key};
+use crate::render::widgets::rows::{self, Row};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
-/// Short enough for the list box: the longer wording ran past its edge.
-const MODES: &[&[u8]] = &[b"Only NONOS software", b"Also software installed here"];
+const MODES: &[Row] = &[
+    Row {
+        name: b"Only N\xD8NOS software",
+        value: b"Default",
+        help: b"Programs you add from the store do not run.",
+        about: b"",
+        shut: false,
+    },
+    Row {
+        name: b"Also software installed here",
+        value: b"",
+        help: b"Programs you add from the store run once this computer has proved them.",
+        about: b"",
+        shut: false,
+    },
+];
 
 /// Shown when a boot that kept its answers asks again (`consent::again`).
 const ASK_AGAIN: &[u8] =
-    b"The consent kept on this disk no longer holds here. Allow installed software again?";
+    b"The consent on this disk no longer holds. Allow installed software again?";
+
+const AGAIN: &[Key] =
+    &[("\u{2191}\u{2193}", "Choose"), ("Enter", "Confirm"), ("Esc", "Only NØNOS software")];
 
 pub fn draw(ctx: &Context) {
-    let (sub, keys): (&[u8], &[u8]) = if ctx.asking_again.is_some() {
-        (ASK_AGAIN, b"ENTER CHOOSE  ESC ONLY NONOS SOFTWARE")
+    let (sub, keys): (&[u8], &[Key]) = if ctx.asking_again.is_some() {
+        (ASK_AGAIN, AGAIN)
     } else {
-        (
-            b"Programs the store installs are proved by this machine. Allow them to run?",
-            b"ENTER NEXT  ESC BACK",
-        )
+        (b"May programs you install run here?", chrome::LIST)
     };
     render::frame(ctx, b"Installed software", sub, keys);
-    let cv = &mut render::canvas(ctx);
-    let l = render::layout_of(ctx);
-    rows::list(cv, l.col_x, l.body_y, MODES, ctx.local_sel as usize);
+    rows::choice(&mut render::canvas(ctx), MODES, ctx.local_sel as usize);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

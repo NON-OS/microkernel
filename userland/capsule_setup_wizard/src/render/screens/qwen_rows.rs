@@ -27,66 +27,48 @@
  */
 
 use alloc::format;
-
-use crate::render::canvas::Canvas;
-use crate::render::ink::{draw_label, draw_text};
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use crate::qwen::{label, need_of, For, QwenState, STICK_TIER};
-use crate::render::layout::{layout, window, QWEN_CELLS};
-use crate::render::paint::fill_rect;
-use crate::render::theme::{ACCENT, FG, HINT, ROW_SEL_BG};
+use crate::render::canvas::Canvas;
+use crate::render::widgets::rows::{Row, Rows};
+use crate::render::widgets::scroll;
 use crate::render::widgets::text::{cat, size};
 
-/* Draws at most `room` rows from `y`; returns the y below them. */
-pub fn draw(cv: &mut Canvas, x: u32, y: u32, q: &QwenState, install: bool, room: u32) -> u32 {
-    let l = layout(cv.w, cv.h);
-    let rows = q.open(install) as u32 + 1;
-    let sel = q.row(install);
-    let (first, shown) = window(rows, room, sel as u32);
-    let mut put = |i: usize, cells: [&[u8]; 3]| {
-        let Some(at) = (i as u32).checked_sub(first).filter(|&at| at < shown) else { return };
-        let top = y + l.line_h * at;
-        if sel as usize == i {
-            fill_rect(cv, x, top, l.list_w, l.line_h, ROW_SEL_BG);
-            draw_text(cv, x + l.unit, top, b">", ACCENT);
-        }
-        for (cell, at) in cells.iter().zip(QWEN_CELLS) {
-            draw_text(cv, x + at * l.unit, top, cell, FG);
-        }
-    };
-    put(0, [b"None for now", b"", b""]);
-    for row in 1..rows as u8 {
+/* Draws the list in at most `room` pixels; returns the y below it. */
+pub fn draw(cv: &mut Canvas, q: &QwenState, install: bool, room: u32) -> u32 {
+    let l = cv.l;
+    let mut text = Vec::new();
+    for row in 1..=q.open(install) {
         let Some((tier, bytes)) = q.tier_at(install, row) else { break };
-        let (mut s, mut n, mut note) = ([0u8; 24], [0u8; 24], [0u8; 48]);
+        let (mut s, mut n, mut note) = ([0u8; 24], [0u8; 24], [0u8; 64]);
         let need = core::str::from_utf8(tier).ok().and_then(|t| need_of(t, bytes)).unwrap_or(0);
         let stick: &[u8] = if tier == STICK_TIER.as_bytes() { b", on this stick" } else { b"" };
-        let note = cat(&mut note, &[b"needs ", size(need, &mut n), stick]);
-        put(row as usize, [label(tier), size(bytes, &mut s), note]);
+        let note = cat(&mut note, &[b"needs ", size(need, &mut n), b" to run", stick]);
+        text.push((label(tier), Vec::from(size(bytes, &mut s)), Vec::from(note)));
     }
-    let mut end = y + l.line_h * shown;
-    if shown < rows {
-        let s = format!("rows {} to {} of {rows}, Up and Down scroll", first + 1, first + shown);
-        draw_label(cv, x, end + l.unit / 2, s.as_bytes(), HINT);
-        end += l.line_h;
-    }
-    if let Some(line) = hidden_line(q, install) {
-        draw_label(cv, x, end + l.unit / 2, line.as_bytes(), HINT);
-        end += l.line_h;
-    }
-    end
+    let mut items = Vec::from([Row { name: b"None for now", ..Row::default() }]);
+    items.extend(text.iter().map(|(name, bytes, note)| Row {
+        name,
+        about: note,
+        value: bytes,
+        ..Row::default()
+    }));
+    let at = Rows { row_h: l.tight_h, middle: l.px(270), ..Rows::column(&l) };
+    let sel = (q.row(install) as usize).min(items.len() - 1);
+    scroll::draw(cv, &at, &items, sel, room).end
 }
 
-/* "7 larger tiers need more memory than this machine has", when any do. */
-fn hidden_line(q: &QwenState, install: bool) -> Option<alloc::string::String> {
+/* "7 larger tiers need more memory than this computer has", when any do. */
+pub fn hidden_line(q: &QwenState, install: bool) -> Option<String> {
     let n = q.hidden(install);
     if n == 0 || q.who(install) == For::NoDisk {
         return None;
     }
     Some(match (n, q.memory) {
-        (_, None) => format!("{n} tiers not listed: this machine's memory could not be read"),
-        (1, _) => {
-            alloc::string::String::from("1 larger tier needs more memory than this machine has")
-        }
-        (n, _) => format!("{n} larger tiers need more memory than this machine has"),
+        (_, None) => format!("{n} tiers not listed: the memory of this computer could not be read"),
+        (1, _) => String::from("1 larger tier needs more memory than this computer has"),
+        (n, _) => format!("{n} larger tiers need more memory than this computer has"),
     })
 }

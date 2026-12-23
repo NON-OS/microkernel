@@ -14,16 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod canvas;
 pub mod chrome;
 mod frame;
-pub mod ink;
-pub mod layout;
-pub mod paint;
-pub mod row_bands;
+pub mod previews;
 pub mod screens;
 pub mod show;
-pub mod theme;
 pub mod widgets;
+
+pub use nonos_brand::screen::{art, canvas, ink, layout, row_bands, theme};
 
 pub use frame::{canvas, frame, layout_of};

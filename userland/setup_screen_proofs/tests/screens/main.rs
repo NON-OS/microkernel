@@ -17,12 +17,24 @@
 //! Draw the shipping setup screens at supported reference resolutions.
 //! SETUP_GOLDEN=update refreshes the comparison frames.
 
+mod bar;
+mod bounds;
+mod cases;
+mod contrast;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
+mod filled;
 mod golden;
+mod picture;
 mod png;
+mod previews;
 mod qwen;
 mod review;
 mod shot;
+mod shown;
+mod stale;
 mod state;
 mod steps;
+mod type_fit;
+mod wide;
+mod wiped;

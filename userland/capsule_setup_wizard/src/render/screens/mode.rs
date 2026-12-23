@@ -1,10 +1,11 @@
-use crate::render::theme::{FG, HINT};
-use crate::render::{self, widgets::lines, widgets::rows};
+use crate::render;
+use crate::render::chrome;
+use crate::render::widgets::rows::{self, Row};
 use crate::server::step::{default_key, list_nav, Outcome, K_ENTER, K_ENTER_LF, K_ESC};
 use crate::state::Context;
 
-/// Rows after the first, which is amnesic, defined beside their rule.
-pub use crate::keep::{INSTALL, USB_LIVE};
+/// The last row; the first is amnesic, and the one between unavailable.
+pub use crate::keep::INSTALL;
 
 /*
  * The exit status of Setup in its low byte: 0 starts the desktop, and 3 hands the
@@ -14,27 +15,28 @@ pub use crate::keep::{INSTALL, USB_LIVE};
 const EXIT_DESKTOP: u8 = 0;
 pub const EXIT_INSTALLER: u8 = 3;
 
-const MODES: &[&[u8]] =
-    &[b"Amnesic (default)", b"USB live (unavailable)", b"Install to this computer"];
-
-const WHY: [&[&[u8]]; 3] = [
-    &[
-        b"RAM only. Nothing is written to any disk.",
-        b"Setup runs again on the next boot. Install NONOS later from the",
-        b"dock and the installed disk starts with these answers.",
-    ],
-    &[
-        b"State kept encrypted on the boot stick.",
-        b"Unavailable: NONOS keeps state only on an NVMe, SATA or",
-        b"virtio disk today, and has no passphrase-keyed volume.",
-    ],
-    &[
-        b"Opens the installer. It writes this boot image and a new store",
-        b"to a disk you name, carrying your name, keyboard, time zone,",
-        b"wallpaper, Qwen model, apps and signed programs, so setup does",
-        b"not run there. The disk this boot came from keeps no answers:",
-        b"started from it again, NONOS is amnesic and runs setup.",
-    ],
+const MODES: &[Row] = &[
+    Row {
+        name: b"Amnesic",
+        value: b"Default",
+        help: b"Runs in memory and keeps none of this session. The one thing it may write to a disk is that you withdraw a consent an earlier boot kept there. Setup runs again on the next boot. To install later, type open install in the Terminal.",
+        about: b"",
+        shut: false,
+    },
+    Row {
+        name: b"USB live",
+        value: b"Unavailable",
+        help: b"Would keep encrypted state on this stick. N\xD8NOS keeps state only on an NVMe, SATA or virtio disk today, and has no passphrase-keyed volume.",
+        about: b"",
+        shut: true,
+    },
+    Row {
+        name: b"Install to this computer",
+        value: b"",
+        help: b"Opens the installer after setup. It writes N\xD8NOS to a disk you name and takes these answers and your signed programs along, so setup does not run there. The disk you booted from keeps none.",
+        about: b"",
+        shut: false,
+    },
 ];
 
 /// Whether this mode keeps state across boots: Install, on the disk the
@@ -50,17 +52,12 @@ pub fn exit_code(ctx: &Context) -> i32 {
 
 pub fn draw(ctx: &Context) {
     let sub: &[u8] = if ctx.install_boot {
-        b"You chose Install NONOS at boot; Amnesic installs nothing"
+        b"You chose Install N\xD8NOS at boot. Amnesic installs nothing."
     } else {
-        b"Where this machine keeps what you do"
+        b"Where does this computer keep what you do?"
     };
-    render::frame(ctx, b"Mode", sub, b"ENTER NEXT  ESC BACK");
-    let l = render::layout_of(ctx);
-    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
-    let y = rows::list(cv, x, l.body_y, MODES, ctx.mode_sel as usize);
-    let why = WHY[ctx.mode_sel as usize % WHY.len()];
-    let color = if ctx.mode_sel == USB_LIVE { HINT } else { FG };
-    lines::text(cv, x, y + l.gap, why, color);
+    render::frame(ctx, b"Mode", sub, chrome::LIST);
+    rows::choice(&mut render::canvas(ctx), MODES, ctx.mode_sel as usize);
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

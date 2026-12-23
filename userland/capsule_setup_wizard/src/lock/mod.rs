@@ -67,14 +67,17 @@ impl LockStep {
         (self.stage == Stage::Chosen).then(|| self.new.bytes())
     }
 
-    /// Wipe both copies; the step starts again if it is shown again.
+    /// Wipe both copies; the step starts again if it is shown again, and
+    /// nothing said of what was typed stands.
     pub fn forget(&mut self) {
         self.new.clear();
         self.again.clear();
         self.stage = Stage::New;
+        (self.refused, self.failed) = (None, false);
     }
 
     pub fn key(&mut self, code: u32) -> Keyed {
+        self.refused = None;
         match (self.stage, code) {
             (Stage::Chosen, ENTER | ENTER_LF) => Keyed::Advance,
             (Stage::Chosen, ESC) => Keyed::Back,
@@ -104,7 +107,6 @@ impl LockStep {
                 } else if let Some(ch) = char::from_u32(c).filter(|ch| !ch.is_control()) {
                     let _ = field.push(ch);
                 }
-                self.refused = None;
                 Keyed::Stay
             }
         }
@@ -113,17 +115,11 @@ impl LockStep {
     fn enter(&mut self) {
         match self.stage {
             Stage::New => match acceptable(self.new.bytes()) {
-                Ok(()) => {
-                    self.stage = Stage::Again;
-                    self.refused = None;
-                }
+                Ok(()) => self.stage = Stage::Again,
                 Err(r) => self.refused = Some(r),
             },
             Stage::Again => match chosen(self.new.bytes(), self.again.bytes()) {
-                Ok(()) => {
-                    self.stage = Stage::Chosen;
-                    self.refused = None;
-                }
+                Ok(()) => self.stage = Stage::Chosen,
                 Err(r) => {
                     self.forget();
                     self.refused = Some(r);

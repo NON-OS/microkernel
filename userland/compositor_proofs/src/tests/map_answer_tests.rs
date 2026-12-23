@@ -47,6 +47,10 @@ const CALLERS: &[(&str, &str)] = &[
         include_str!("../../../capsule_input_probe/src/setup/surface.rs"),
     ),
     (
+        "capsule_install/brand/src/pictures.rs",
+        include_str!("../../../capsule_install/brand/src/pictures.rs"),
+    ),
+    (
         "capsule_install/src/install/full/surface.rs",
         include_str!("../../../capsule_install/src/install/full/surface.rs"),
     ),

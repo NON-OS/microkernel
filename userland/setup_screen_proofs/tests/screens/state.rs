@@ -29,6 +29,10 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
     Context {
         base,
         back: 0,
+        art: 0,
+        art_due: false,
+        previews: Default::default(),
+        commits: Default::default(),
         width,
         height,
         stride: width * 4,

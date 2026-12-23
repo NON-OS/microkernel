@@ -19,9 +19,11 @@ pub fn keep(ctx: &mut Context) {
             Ok(gone) => {
                 // The log never names the dropped network; review does.
                 say(b"[SETUP] Wi-Fi network remembered, sealed with the TPM key\n");
-                n.dropped = gone;
+                (n.kept, n.dropped) = (true, gone);
             }
             Err(e) => {
+                // Review says this too.
+                n.unkept = Some(e);
                 say(b"[SETUP] Wi-Fi network not remembered: ");
                 say(e.text().as_bytes());
                 say(b"\n");

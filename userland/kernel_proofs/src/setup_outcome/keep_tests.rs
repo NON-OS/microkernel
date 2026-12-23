@@ -45,9 +45,10 @@ fn install_and_amnesic_hold_the_answers_for_the_installer() {
 #[test]
 fn the_rows_are_the_mode_steps_and_usb_live_cannot_be_chosen() {
     let m = code("render/screens/mode.rs");
-    assert!(m.contains("pubusecrate::keep::{INSTALL,USB_LIVE};"), "one definition");
-    let rows = "[b\"Amnesic(default)\",b\"USBlive(unavailable)\",b\"Installtothiscomputer\"]";
-    assert!(m.contains(rows));
+    assert!(m.contains("pubusecrate::keep::INSTALL;"), "one definition");
+    let rows: Vec<&str> =
+        m.split("name:b\"").skip(1).filter_map(|row| row.split('"').next()).collect();
+    assert_eq!(rows, ["Amnesic", "USBlive", "Installtothiscomputer"]);
     for selection in 0..=u8::MAX {
         assert_eq!(confirm_mode(selection), [0, INSTALL].contains(&selection).then_some(selection));
     }

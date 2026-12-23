@@ -26,7 +26,7 @@ pub fn draw(ctx: &Context) {
         HOST => host::draw(ctx),
         LOCK => lock::draw(ctx),
         REVIEW => review::draw(ctx),
-        _ => crate::render::frame(ctx, b"Setup", b"", b"ENTER NEXT  ESC BACK"),
+        _ => crate::render::frame(ctx, b"Setup", b"", crate::render::chrome::PLAIN),
     }
 }
 

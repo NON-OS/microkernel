@@ -4,8 +4,8 @@ The installer and setup brand crate, `capsule_install/brand`, rebuilt for the ho
 
 | Re-export | From |
 |---|---|
-| [`Face`, `emblem`, `label`, `mark`](src/lib.rs#L42 "Face") | `faces.rs`, `frame.rs`, `labels.rs`, `mark.rs` |
-| [`release`, `text`, `measure`](src/lib.rs#L46 "release") | `release.rs`, `type_set.rs` |
+| [`userland/setup_screen_proofs/brand_shim/src/lib.rs:44`](src/lib.rs#L44 "Face") | `faces.rs`, `frame.rs`, `labels.rs`, `mark.rs` |
+| [`userland/setup_screen_proofs/brand_shim/src/lib.rs:38`](src/lib.rs#L38 "release") | `release.rs`, `type_set.rs` |
 | `palette`, `scale` | public modules |
 
 It has no tests of its own; `cargo test` in this directory builds it (2026-12-14). No capsule and no image links it.

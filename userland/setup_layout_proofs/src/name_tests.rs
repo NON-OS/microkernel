@@ -1,0 +1,37 @@
+// NØNOS Operating System
+// Copyright (C) 2026 NØNOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Setup writes the name of the system as the logo has it, NØNOS. The logger
+//! and code names keep the ASCII one; a literal with a newline is a log line,
+//! which `literals` leaves out.
+
+use crate::literals::literals;
+
+const DRAWN: [&str; 2] = ["../capsule_setup_wizard/src", "../policy_proto/src/apps"];
+
+#[test]
+fn no_text_of_setup_writes_the_name_without_its_stroke() {
+    let mut written = 0;
+    for dir in DRAWN {
+        for bytes in [true, false] {
+            for l in literals(dir, bytes) {
+                assert!(!l.text.contains("NONOS"), "{dir}/{}: {}", l.file, l.text);
+                written += l.text.matches("N\u{D8}NOS").count();
+            }
+        }
+    }
+    assert!(written >= 14, "the scan found the name: {written}");
+}

@@ -22,7 +22,7 @@ mod default;
 /* The tier that runs when none is chosen, as the dock and the Terminal pick it. */
 #[path = "../../../capsule_model_fetch/src/default_tier.rs"]
 mod default_tier;
-mod labels;
+pub mod labels;
 mod memory;
 /* What a tier needs in memory, the model fetcher's own rule. */
 #[path = "../../../capsule_model_fetch/src/need.rs"]

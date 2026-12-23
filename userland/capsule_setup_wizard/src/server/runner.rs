@@ -2,12 +2,14 @@ use alloc::vec;
 
 use nonos_libc::{ipc_recv_from, mk_exit, INPUT_KIND_KEY_DOWN};
 
+use nonos_brand::pictures::{preview, settled};
+
 use crate::clients::{compositor, input_router};
 use crate::protocol::{parse_delivery, DELIVERY_LEN};
 use crate::render::screens;
 use crate::state::Context;
 
-use super::order::DONE;
+use super::order::{APPEARANCE, DONE};
 use super::say::say;
 use super::step;
 
@@ -23,7 +25,7 @@ pub fn run(mut ctx: Context) -> ! {
      */
     let mut held = false;
     let mut rid = 2u32;
-    redraw(&ctx);
+    redraw(&mut ctx);
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
         if !held {
@@ -37,9 +39,12 @@ pub fn run(mut ctx: Context) -> ! {
         let mut sender = 0u32;
         let n = ipc_recv_from(0, &mut rx[..], wait, &mut sender, None);
         if super::wait::tick(&mut ctx) {
-            redraw(&ctx);
+            redraw(&mut ctx);
         }
         if n <= 0 {
+            if ctx.step == APPEARANCE && ctx.previews.read_next(ctx.wall_sel, settled, preview) {
+                redraw(&mut ctx);
+            }
             continue;
         }
         let Some(ev) = parse_delivery(&rx[..n as usize]) else {
@@ -61,11 +66,11 @@ pub fn run(mut ctx: Context) -> ! {
             let _ = compositor::push_scene_remove(ctx.compositor_port, 3);
             mk_exit(screens::mode::exit_code(&ctx));
         }
-        redraw(&ctx);
+        redraw(&mut ctx);
     }
 }
 
-fn redraw(ctx: &Context) {
+fn redraw(ctx: &mut Context) {
     screens::draw(ctx);
     crate::render::show::show(ctx, 9);
 }

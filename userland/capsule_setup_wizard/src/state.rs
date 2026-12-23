@@ -3,6 +3,15 @@ pub struct Context {
     /// The off-screen frame each screen is drawn in (render/show.rs), 0
     /// when none could be mapped and screens draw on `base` itself.
     pub back: u64,
+    /// The shaded picture every screen stands on (render/art.rs), 0 for the
+    /// plain ground.
+    pub art: u64,
+    /// It has not been asked for yet: the store of this boot may be loading.
+    pub art_due: bool,
+    /// The wallpapers the Appearance step has read to show.
+    pub previews: crate::render::previews::Previews,
+    /// Whether the compositor heard of every row shown (render/show.rs).
+    pub commits: nonos_brand::screen::commits::Commits,
     pub width: u32,
     pub height: u32,
     pub stride: u32,
@@ -72,6 +81,10 @@ impl Context {
         Self {
             base,
             back: 0,
+            art: 0,
+            art_due: true,
+            previews: Default::default(),
+            commits: Default::default(),
             width,
             height,
             stride,
