@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// What a refusal from net.sockets or net.dns means. A net.sockets status is
+// What a refusal from net.sockets means (net.dns: gai.rs). A status is
 // the io::Error carrying, as its raw OS error, the Linux errno one table
 // shared with the C library names for it (abi/services.toml
 // [sockets.status]), so its kind and text are those of Linux.
@@ -22,6 +22,7 @@
 use super::consts::{
     OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
 };
+pub(crate) use super::gai::dns_error;
 use crate::io::{self, ErrorKind::*};
 use crate::sys::pal::errno::{
     EACCES, EADDRINUSE, EADDRNOTAVAIL, EAFNOSUPPORT, EAGAIN, EBADF, ECONNABORTED, ECONNREFUSED,
@@ -65,16 +66,4 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
 /// in use. A refusal by the route, or anything else, meets every port alike.
 pub(crate) fn another_port_may_bind(e: &io::Error) -> bool {
     e.kind() == AddrInUse
-}
-
-/// A net.dns status, from either service that answers to the name: 7 and 9
-/// are no such host, 6, 8 and 11 a failure to try again, and the rest a
-/// lookup that will not succeed as asked.
-pub(crate) fn dns_error(status: u16) -> io::Error {
-    match status {
-        7 | 9 => io::Error::new(NotFound, "no such host"),
-        6 | 8 | 11 => io::Error::new(TimedOut, "the name could not be resolved now; try again"),
-        12 => io::Error::new(PermissionDenied, "the chosen network resolves no name in the clear"),
-        _ => io::Error::new(Other, "net.dns could not resolve the name"),
-    }
 }

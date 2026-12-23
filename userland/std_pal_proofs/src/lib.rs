@@ -55,6 +55,8 @@ mod overflow_verdict;
 mod overflow_verdict_tests;
 
 #[cfg(test)]
+mod dns_gai_tests;
+#[cfg(test)]
 mod enter;
 #[cfg(test)]
 #[path = "../../libc/src/thread/entry.rs"]

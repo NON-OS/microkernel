@@ -7,6 +7,8 @@
 pub mod consts;
 #[path = "../../../toolchain/nonos-std/sys/net/connection/nonos/transport/ephemeral.rs"]
 pub mod ephemeral;
+#[path = "../../../toolchain/nonos-std/sys/net/connection/nonos/transport/gai.rs"]
+pub mod gai;
 #[path = "../../../toolchain/nonos-std/sys/net/connection/nonos/transport/status.rs"]
 pub mod status;
 

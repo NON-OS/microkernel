@@ -10,7 +10,7 @@ use crate::net_status::consts::{
     OP_ACCEPT, OP_BIND, OP_CLOSE, OP_CONNECT, OP_CONNECT_HOST, OP_LISTEN, OP_PEEK, OP_POLL,
     OP_RECV, OP_SEND, OP_SHUTDOWN, OP_SOCKET,
 };
-use crate::net_status::status::{another_port_may_bind, dns_error, status_error};
+use crate::net_status::status::{another_port_may_bind, status_error};
 use crate::os_error_tests::number;
 use std::io::{self, ErrorKind};
 
@@ -45,12 +45,6 @@ fn only_a_port_in_use_lets_a_bind_try_another() {
     for status in [4, 5, 13, 14, 15, 99] {
         assert!(!another_port_may_bind(&status_error(OP_BIND, status)), "{status}");
     }
-}
-
-#[test]
-fn a_lookup_the_route_refuses_is_permission_denied_as_a_bind_is() {
-    assert_eq!(dns_error(12).kind(), ErrorKind::PermissionDenied);
-    assert_eq!(dns_error(7).kind(), ErrorKind::NotFound);
 }
 
 /// The ops std sends, each named as `[sockets.ops]` names it.

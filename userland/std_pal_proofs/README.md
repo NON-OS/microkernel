@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (35 files: 17 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
+| `toolchain/nonos-std/sys` (36 files: 18 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
 | `userland/capsule_vfs` (24 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 19 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
@@ -38,6 +38,7 @@ The crate adds its own model and tests:
 - [`copy_verdict_tests.rs`](src/copy_verdict_tests.rs#L17 "copy form") (3 tests): the copy form check reads EACCES from the raw OS error std gives for -13 alone, never EPERM, and each line names the exact or the flipped copy
 - [`datagram_refusal_tests.rs`](src/datagram_refusal_tests.rs#L17 "datagram") (2 tests): a send_to refused ENOTCONN at once off Direct is a SKIP that says why; a slow refusal or another error fails
 - [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
+- [`dns_gai_tests.rs`](src/dns_gai_tests.rs#L2 "net.dns") (2 tests): every net.dns status is the getaddrinfo failure `abi/services.toml` names for it, in the words std on Linux uses with the `gai_strerror` text of the host, and a lookup never answered is EAI_AGAIN
 - [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (4 tests): a file call checks the complete reply before taking the status, and carries request flags the reply must echo
 - [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (7 tests): an existence check tells absence from refusal, transport failure and malformed metadata; `lstat` reports a link where `stat` follows it; with no file root a refusal stays a refusal
 - [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (3 tests): each errno of the file service is the raw OS error and reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them; EUCLEAN is EIO, and a status that is no errno is Other
@@ -58,7 +59,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 154 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 155 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.
