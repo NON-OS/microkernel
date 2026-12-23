@@ -36,7 +36,7 @@ pub(super) fn admit(device_id: u64) -> Result<(Vec<Member>, Vec<DeviceAddress>),
     }
     // What it reaches without the IOMMU is its group.
     reach(device_id).ok_or_else(|| {
-        say(b"refused: no isolation group, behind a VMD or a looped bus");
+        say(b"refused: no isolation group, off segment 0 or a looped bus");
         Refused
     })
 }

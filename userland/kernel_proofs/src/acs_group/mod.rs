@@ -24,6 +24,8 @@ pub mod acs_alias;
 pub mod acs_layout;
 #[path = "../../../../src/hardware/broker/confine/acs_path.rs"]
 pub mod acs_path;
+#[path = "../../../../src/hardware/broker/confine/acs_place.rs"]
+pub mod acs_place;
 #[path = "../../../../src/hardware/broker/confine/acs_reach.rs"]
 pub mod acs_reach;
 #[path = "../../../../src/hardware/broker/confine/acs_refusal.rs"]
@@ -63,4 +65,5 @@ mod symmetric_topologies;
 mod symmetric_unreadable_tests;
 mod tests;
 mod tree_tests;
+mod vmd_tests;
 mod words_tests;
