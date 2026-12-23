@@ -18,6 +18,7 @@ pub mod call;
 pub mod error;
 pub mod hydrate;
 pub mod hydrate_pass;
+pub mod kept_refused;
 pub mod lookup;
 pub mod notify_shell;
 pub mod op_get;

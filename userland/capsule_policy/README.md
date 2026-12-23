@@ -79,7 +79,9 @@ decided one by one, each with its reason, in `keep_of`
 a decision does not compile. A record of an earlier build is read, and
 what it does not name keeps its default. One of a later version, or one
 that is damaged, is refused whole: the answers and the defaults stand, the
-boot goes on, and a `[POLICY]` line says why.
+boot goes on, and a `[POLICY]` line says why. `KeptRefused`, which no
+program can set, reads true from then until the first change; Settings
+shows it as one line. The lock screen does not.
 
 ## Verification
 

@@ -20,6 +20,7 @@ use nonos_policy_proto::kept_values::kept_values;
 use nonos_policy_proto::settings_record::{Refused, Value};
 
 use crate::push;
+use crate::store::state::kept_refused;
 use crate::store::{set_bool, set_i8, set_str, set_u64, set_u8};
 
 pub(super) fn apply(raw: &[u8]) {
@@ -46,8 +47,10 @@ pub(super) fn apply(raw: &[u8]) {
     super::apply::say(b"[POLICY] restored what Settings kept on an earlier boot\n");
 }
 
-/// Nothing of the record is applied, and the boot goes on.
+/// Nothing of the record is applied, and the boot goes on. Settings asks for
+/// `KeptRefused` and says it; the reason is in the boot log alone.
 fn refused(why: Refused) {
+    kept_refused();
     super::apply::say(b"[POLICY] kept settings refused: ");
     super::apply::say(why.name().as_bytes());
     super::apply::say(b"; the answers of setup and the defaults stand\n");

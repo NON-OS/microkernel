@@ -49,7 +49,7 @@ fn read(field: Field) -> u16 {
 #[test]
 fn kept_fields_are_not_ready_before_the_restore() {
     set_settled(false);
-    for field in KEPT.iter().copied().chain([Field::Persistent]) {
+    for field in KEPT.iter().copied().chain([Field::Persistent, Field::KeptRefused]) {
         assert_eq!(read(field), E_NOT_READY, "{:#x} answered before the restore", field as u32);
     }
 }
@@ -57,7 +57,7 @@ fn kept_fields_are_not_ready_before_the_restore() {
 #[test]
 fn other_fields_answer_before_the_restore() {
     set_settled(false);
-    let waits = |f: &Field| *f == Field::Persistent || KEPT.contains(f);
+    let waits = |f: &Field| matches!(f, Field::Persistent | Field::KeptRefused) || KEPT.contains(f);
     let others: Vec<Field> =
         (0..=0xFFFFu32).filter_map(decode_field).filter(|f| !waits(f)).collect();
     assert!(others.len() > 10, "fields to try");
@@ -69,7 +69,7 @@ fn other_fields_answer_before_the_restore() {
 #[test]
 fn kept_fields_answer_once_the_restore_is_done() {
     set_settled(true);
-    for field in KEPT.iter().copied().chain([Field::Persistent]) {
+    for field in KEPT.iter().copied().chain([Field::Persistent, Field::KeptRefused]) {
         assert_eq!(read(field), E_OK, "{:#x} after the restore", field as u32);
     }
 }

@@ -16,7 +16,7 @@
 
 use nonos_policy_proto::Field;
 
-use super::state::STORE;
+use super::state::{is_kept_refused, STORE};
 
 pub fn get(field: Field) -> Option<bool> {
     let s = STORE.lock();
@@ -43,6 +43,7 @@ pub fn get(field: Field) -> Option<bool> {
         Field::LockOnLid => s.lock_on_lid,
         Field::LockInhibitHolds => s.lock_inhibit_holds,
         Field::Persistent => s.persistent,
+        Field::KeptRefused => is_kept_refused(),
         Field::KernelAslr => s.kernel_aslr,
         Field::KernelStackGuard => s.kernel_stack_guard,
         Field::KernelNxBit => s.kernel_nx_bit,

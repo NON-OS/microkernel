@@ -15,15 +15,15 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`tests/screens/wifi_join.rs`](tests/screens/wifi_join.rs#L17 "join") | a failed Wi-Fi join's line, and the passphrase wiped as the join is handed off |
 | [`tests/screens/bt.rs`](tests/screens/bt.rs#L17 "Pairing on the Bluetooth page") | pairing typed by keyboard, every failed-pairing line held to its column, and the Bluetooth goldens |
 | [`tests/screens/scan_list.rs`](tests/screens/scan_list.rs#L17 "scan list") | the Wi-Fi scan list by keyboard, long names wrapped, the signal in words, and its goldens |
-| [`tests/screens/no_internet.rs`](tests/screens/no_internet.rs#L17 "no_internet") | a network that leads nowhere, its words on the Network page and its golden |
-| [`tests/screens/network_access.rs`](tests/screens/network_access.rs#L17 "Network page by keyboard and by ear") | the Network page by keyboard alone, each row said in words, and its goldens at the largest text |
+| [`userland/settings_screen_proofs/tests/screens/no_internet.rs:32`](tests/screens/no_internet.rs#L32 "no_internet") | a network that leads nowhere, its words on the Network page and its golden |
+| [`tests/screens/network_access.rs`](tests/screens/network_access.rs#L17 "Network page by keyboard alone and by ear") | the Network page by keyboard alone, each row said in words, and its goldens at the largest text |
 | `tests/goldens/` | the frames the Power card, the Bluetooth page, the Wi-Fi scan list and the Network page are held to, written by `SETUP_GOLDEN=update` |
 
 ## What it proves
 
 | Property | Test |
 |---|---|
-| A status too long for its strip keeps its first clause, or is cut with an ellipsis | [`fit.rs:28`](tests/screens/fit.rs#L28 "a_long_status") |
+| A status too long for its strip keeps its first clause, or is cut with an ellipsis | [`fit.rs:30`](tests/screens/fit.rs#L30 "a_long_status") |
 | The mount names each module of Settings once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
 | On a 1080p canvas at every text size, End stops on the last field and keeps it in view, and Page Down then brings the whole Power card, though the cursor never stops on its rows; every value it can show fits its column; and the page matches its goldens at the usual and largest text | [`power.rs:155`](tests/screens/power.rs#L155 "the_power_card_is_reached") |
 | On a 1080p canvas at every text size, End stops on the last field in view, and with Page Down, Home and Page Down reach both ends of every page, Wi-Fi and Bluetooth among them, whose keys walk their own lists | [`keys.rs:31`](tests/screens/keys.rs#L31 "every_page_is_read") |
@@ -32,7 +32,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | The digits a device shows are typed and taken back with the number keys and Backspace; every line a failed pairing can read, and what Wi-Fi and Bluetooth say with a radio off, fits its column at the usual text; and the page matches its goldens typing at the largest text and with a device lost at the usual | [`bt.rs:109`](tests/screens/bt.rs#L109 "pairing_by_keyboard_matches") |
 | Walked by Down, each scanned network is spoken as its name, whether it is saved, secured or open, and its signal as strong, fair or weak; a network with no name is called one; at every text size each name and note wraps within its row's column and height, a name with no space breaking inside it; and the list matches its goldens at the usual and largest text | [`scan_list.rs:137`](tests/screens/scan_list.rs#L137 "the_scan_list_wraps") |
 | A network that gives an address but nothing past it answers, or a sign-in page, reads "Connected, but no internet" on the Network page, as net.core judged it from the lookups apps asked; Settings asks only net.core and opens nothing, and the page matches its golden | [`no_internet.rs:65`](tests/screens/no_internet.rs#L65 "a_network_that_leads_nowhere") |
-| On a 1080p canvas at every text size, Down, Up and End stop on every control of the Network page in order, each in view, the last app too; each row is said on the held log as its label and its state in words, a value not read yet as "not read yet" with why; the control under the cursor says the keys that change it and its place; a refused change says why; and the page matches its goldens at the largest text | [`network_access.rs:86`](tests/screens/network_access.rs#L86 "every_control_is_reached") |
+| On a 1080p canvas at every text size, Down, Up and End stop on every control of the Network page in order, each in view, the last app too; each row is said on the held log as its label and its state in words, a value not read yet as "not read yet" with why; the control under the cursor says the keys that change it and its place; a refused change says why; and the page matches its goldens at the largest text | [`userland/settings_screen_proofs/tests/screens/network_access.rs:88`](tests/screens/network_access.rs#L88 "every_control_is_reached") |
 
 ## Run it
 
