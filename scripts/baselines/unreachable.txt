@@ -184,8 +184,6 @@ src/security/policy/session/manager.rs:115 logout
 src/security/policy/session/manager.rs:141 set_current
 src/security/policy/session/manager.rs:154 getcwd
 src/security/policy/session/manager.rs:158 elevate
-src/services/caps/check.rs:25 check_service_cap
-src/services/caps/check.rs:40 verify_caller_cap
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/hardware.rs:25 can_hardware

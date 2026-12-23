@@ -20,7 +20,7 @@
 pub mod check;
 pub mod types;
 
-pub use check::{check_service_cap, has_capability, verify_caller_cap, CapError};
+pub use check::has_capability;
 pub use types::{
     ServiceCap, CAP_ADMIN, CAP_APPS, CAP_CRYPTO, CAP_DISPLAY, CAP_DRIVER, CAP_ENTROPY, CAP_INPUT,
     CAP_KEYRING, CAP_MEMORY, CAP_NET, CAP_PROCESS, CAP_STORAGE, CAP_VFS,

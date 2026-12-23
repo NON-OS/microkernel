@@ -67,7 +67,7 @@ Callers: the spawn install path registers the service port of a capsule, and `Mk
 |---|---|---|
 | `lookup_service` / `lookup_port` | [`src/services/registry.rs:89`](../../src/services/registry.rs#L89 "lookup_service") / [`src/services/registry.rs:93`](../../src/services/registry.rs#L93 "lookup_port") | Find an endpoint by name or port; a clone, the lock dropped. |
 | `struct ServiceEndpoint` | [`src/services/registry/endpoint.rs:22`](../../src/services/registry/endpoint.rs#L22 "ServiceEndpoint") | Name, port, pid, required caps, and `held_to`. |
-| `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | A `ServiceCap` against the endpoint caps and its expiry. |
+| `has_capability` | [`src/services/caps/check.rs:22`](../../src/services/caps/check.rs#L22 "has_capability") | Whether a pid holds the capability bits a driver capsule asks for. |
 | `lifecycle::register` / `tick` | [`src/services/lifecycle/registry.rs:41`](../../src/services/lifecycle/registry.rs#L41 "register") / [`:50`](../../src/services/lifecycle/registry.rs#L50 "tick") | Name a `CapsuleState`; poll liveness, called once a second from init ([`src/userspace/init/supervisor/loop_impl.rs:35`](../../src/userspace/init/supervisor/loop_impl.rs#L35 "tick")). |
 | `supervisor::tick` / `Supervised` | [`src/services/lifecycle/supervisor.rs:29`](../../src/services/lifecycle/supervisor.rs#L29 "tick") | A respawn loop over a list; re-exported as `supervisor_tick` with no caller in `src/`. Restarts are driven by the init watch ([userspace](userspace.md)). |
 
