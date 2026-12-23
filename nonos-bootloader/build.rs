@@ -32,6 +32,7 @@ fn main() {
 // the attestation root of kernel. In their own file, so that every loader of the
 // NONOS kernel is built against the same ones by the same code.
 include!("build_trust.rs");
+include!("build_trust/policy_key.rs");
 
 // Reproducible build timestamp. SOURCE_DATE_EPOCH is the de-facto
 // standard env var for reproducible builds; the Makefile pins it
@@ -85,12 +86,10 @@ fn stage_device_policy_key() {
         .unwrap_or_else(|| PathBuf::from("../nonos-data/trust/policy/device_policy_p256.pub"));
     println!("cargo:rerun-if-changed={}", src.display());
     let dst = Path::new(&out_dir).join("device_policy_p256.pub");
-    let bytes = match fs::read(&src) {
-        Ok(b) if b.len() == 64 => b,
-        Ok(b) => panic!("{} must be 64 bytes (x || y), got {}", src.display(), b.len()),
-        Err(_) if named.is_some() => panic!("{} cannot be read", src.display()),
-        Err(_) => vec![0u8; 64],
-    };
+    let read = fs::read(&src);
+    let read = read.map_err(|e| assert!(named.is_none(), "{} cannot be read: {e}", src.display()));
+    let bytes = device_policy_key(read.ok(), production_mode())
+        .unwrap_or_else(|e| panic!("{}: {e}", src.display()));
     fs::write(&dst, bytes).expect("stage device policy key");
 }
 

@@ -297,6 +297,33 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "policy-key-zero-in-production",
+  "file": "nonos-bootloader/build_trust/policy_key.rs",
+  "old": "production && key",
+  "new": "production && key.is_empty() && key",
+  "test": "policy_key",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "policy-key-any-length",
+  "file": "nonos-bootloader/build_trust/policy_key.rs",
+  "old": "key.len() != 64",
+  "new": "key.len() > 65",
+  "test": "policy_key",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "policy-key-asked-of-every-build",
+  "file": "nonos-bootloader/build_trust/policy_key.rs",
+  "old": "if production && ",
+  "new": "if ",
+  "test": "policy_key",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
@@ -338,6 +365,24 @@
   "old": "if !later || !pause(ms) {",
   "new": "let _ = pause(ms);\n        if !later {",
   "test": "tpm_later",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "policy-key-any-bytes",
+  "file": "nonos-bootloader/build_trust/policy_key.rs",
+  "old": "&& !on_p256(&key)",
+  "new": "&& on_p256(&[0; 64])",
+  "test": "policy_key",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "policy-key-past-the-prime",
+  "file": "nonos-bootloader/build_trust/p256_point.rs",
+  "old": "!below(&x, &P) || !below(&y, &P)",
+  "new": "!below(&y, &P)",
+  "test": "policy_key",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
  }
