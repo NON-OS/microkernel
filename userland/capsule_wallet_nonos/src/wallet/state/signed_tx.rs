@@ -18,6 +18,8 @@
 
 use alloc::vec::Vec;
 
+use crate::wallet::send::sent::Did;
+
 pub struct SignedTx {
     pub hash: [u8; 32],
     /// The signed transaction's nonce, the most ETH it can take, and the
@@ -27,6 +29,8 @@ pub struct SignedTx {
     pub from: [u8; 20],
     pub cost: u128,
     pub token: Option<(u8, u128)>,
+    /// What it does, for the ledger; None until something is signed.
+    pub did: Option<Did>,
     /// The tip and the cap per gas the last review read from the network's
     /// recent blocks (`send::fees`), or None when it did not come.
     pub offered_fees: Option<(u128, u128)>,
@@ -44,6 +48,7 @@ impl SignedTx {
             from: [0; 20],
             cost: 0,
             token: None,
+            did: None,
             offered_fees: None,
             len: 0,
             raw: Vec::new(),

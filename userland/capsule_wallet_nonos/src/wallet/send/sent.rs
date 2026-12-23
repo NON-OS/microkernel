@@ -37,6 +37,8 @@ const SETTLED_KEPT: usize = 16;
 /// said to be replaced: one node's receipt index can lag its blocks.
 pub const REPLACED_AFTER: u8 = 3;
 
+#[path = "sent_did.rs"]
+mod sent_did;
 #[path = "sent_fate.rs"]
 mod sent_fate;
 #[path = "sent_judge.rs"]
@@ -45,6 +47,7 @@ mod sent_judge;
 mod sent_ledger;
 #[path = "sent_paths.rs"]
 mod sent_paths;
+pub use sent_did::{Act, Did, Payee};
 pub use sent_fate::{fate, Fate, Reading};
 pub use sent_ledger::usable;
 
@@ -59,6 +62,8 @@ pub struct Sent {
     pub eth_cost: u128,
     /// The token it moves, as the send screen numbers assets, and how much.
     pub token: Option<(u8, u128)>,
+    /// What it did, exactly as it was signed.
+    pub did: Did,
     pub fate: Fate,
     /// Readings in a row with its nonce used and no receipt.
     pub misses: u8,

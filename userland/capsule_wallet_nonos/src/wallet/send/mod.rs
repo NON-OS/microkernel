@@ -33,7 +33,7 @@ mod stake_calls;
 mod steps;
 pub mod text;
 
-pub use confirm::{awaiting, follow, held_back, held_by, held_for, sign, sign_draft};
+pub use confirm::{awaiting, did, follow, held_back, held_by, held_for, sign, sign_draft};
 pub use draft::{finish, held, plan, Draft, Plan};
 pub use sender::{Own, Sender};
 pub use steps::*;

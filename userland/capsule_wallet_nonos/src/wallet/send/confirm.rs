@@ -17,12 +17,15 @@
 
 use crate::wallet::state::State;
 
+#[path = "confirm_did.rs"]
+mod confirm_did;
 #[path = "confirm_follow.rs"]
 mod confirm_follow;
 #[path = "confirm_hold.rs"]
 mod confirm_hold;
 #[path = "confirm_sign.rs"]
 mod confirm_sign;
+pub use confirm_did::did;
 pub use confirm_follow::{awaiting, follow};
 pub use confirm_hold::{held_back, held_by, held_for};
 pub use confirm_sign::sign_draft;

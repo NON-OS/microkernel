@@ -21,13 +21,18 @@
  * waiting forever.
  */
 
-use crate::sent::{Fate, Ledger, Reading, Sent, CONFIRMATIONS, DROP_MS, REPLACED_AFTER};
+use crate::sent::{
+    Act, Did, Fate, Ledger, Payee, Reading, Sent, CONFIRMATIONS, DROP_MS, REPLACED_AFTER,
+};
 
 const MAINNET: u64 = 1;
 const SEPOLIA: u64 = 11_155_111;
 const ME: [u8; 20] = [7; 20];
 const ETH: u8 = 0;
 const NOX: u8 = 1;
+
+const DID: Did =
+    Did { act: Act::Pay, asset: 0, amount: 1, to: Payee::Account([3; 20]), fee_cap: 1 };
 
 fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
     Sent {
@@ -38,6 +43,7 @@ fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
         at_ms: 1_000,
         eth_cost: 100,
         token: Some((NOX, 5)),
+        did: DID,
         fate: Fate::Waiting,
         misses: 0,
         unknown: false,
@@ -66,3 +72,12 @@ mod sent_nonce_tests;
 mod sent_other_tests;
 #[path = "sent_settle_tests.rs"]
 mod sent_settle_tests;
+
+#[test]
+fn a_private_payee_is_kept_by_both_its_ends_and_nothing_else_passes_for_one() {
+    let whole = format!("nox1{}ui4crrow", "q".repeat(2_000));
+    assert_eq!(Payee::private(&whole), Some(Payee::Private(*b"nox1qqqqq", *b"ui4crrow")));
+    for not_one in ["", "nox1", "nox1qqqqqui4crrow", "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"] {
+        assert_eq!(Payee::private(not_one), None, "{not_one}");
+    }
+}

@@ -15,21 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Activity on either side: each transaction the open account sent from
-//! this computer since the wallet was opened, newest first, with what it
-//! moved and what became of it. Pool calls leave from this account too, so
+//! this computer since the wallet was opened, newest first, with what
+//! it did, who it paid and what became of it. Pool calls leave from this account too, so
 //! the Private side lists the same; received payments are not listed, as
 //! the wallet reads balances, not each payment.
 
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::actions::actions;
-use super::activity_rows::{ago, fate, hash, what};
+use super::activity_rows::{ago, fate, fee, id, to, what};
 use super::frame::begin;
 use crate::wallet::look::ink::{DIM, ROW_LINE, SOFT, SUB, TEXT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, plain, px, right, text, wrapped};
+use crate::wallet::look::pen::{line, plain, px, right, text, width, wrapped};
 use crate::wallet::look::shapes::rule;
 use crate::wallet::send::sent::Sent;
 use crate::wallet::state::State;
@@ -57,17 +58,31 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
         wrapped(fb, c.x, y, c.w, Kind::Body, NONE, SOFT);
     }
     let now = nonos_libc::mk_uptime_ms();
-    let row_h = line(Kind::Row) + line(Kind::Hint) + px(22);
     for s in rows {
-        let listing = state.broadcast.sent.publisher.contains(&s.hash);
-        let top = y + px(11);
-        text(fb, c.x, top, Kind::Row, &what(s, listing), TEXT);
-        right(fb, c.x + c.w, top, Kind::Row, &fate(s.fate), SOFT);
-        let under = top + line(Kind::Row);
-        text(fb, c.x, under, Kind::Hint, &hash(&s.hash), DIM);
-        right(fb, c.x + c.w, under, Kind::Hint, &ago(s.at_ms, now), DIM);
-        y += row_h;
+        y = row(fb, c, y + px(11), s, now) + px(11);
         rule(fb, c.x, y, c.w, ROW_LINE);
     }
     actions(fb, c, &[], &[("Esc", "Back")]);
+}
+
+/* What and its fate, who and when, the fee, the id; the y under them. A
+ * pair that does not fit one line is set on two. */
+fn row(fb: &mut PaintBuffer, c: Rect, mut y: u32, s: &Sent, now: i64) -> u32 {
+    let lead = [(what(&s.did), fate(s.fate)), (to(&s.did.to), ago(s.at_ms, now))];
+    for ((left, end), (kind, ink, dim)) in
+        lead.iter().zip([(Kind::Row, TEXT, SOFT), (Kind::Hint, SOFT, DIM)])
+    {
+        text(fb, c.x, y, kind, left, ink);
+        if width(kind, left) + px(24) + width(kind, end) > c.w {
+            y += line(kind);
+            text(fb, c.x, y, kind, end, dim);
+        } else {
+            right(fb, c.x + c.w, y, kind, end, dim);
+        }
+        y += line(kind);
+    }
+    for words in [fee(&s.did), id(&s.hash)] {
+        y += wrapped(fb, c.x, y, c.w, Kind::Hint, &words, DIM);
+    }
+    y
 }
