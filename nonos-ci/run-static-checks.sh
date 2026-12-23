@@ -6128,6 +6128,20 @@ else
 fi
 unset own_out
 
+# The kernel-replay lane: each refusal case is cut from the signed kernel as it
+# says, judged only by the loader's own words, which must still be the lines
+# the loader writes, and the mutant of each rule fails the suite
+# (tools/nonos_kernel_replay).
+if replay_out="$( (cd tools && python3 -m unittest -q nonos_kernel_replay.test_footer \
+    nonos_kernel_replay.test_judge nonos_kernel_replay.test_walk nonos_kernel_replay.test_command \
+    nonos_kernel_replay.test_mutants) 2>&1)"; then
+    note ok "every kernel-replay case is made as it says and judged by the loader's own words (nonos_kernel_replay)"
+else
+    tail -n 8 <<< "${replay_out}" >&2
+    fail_with "nonos_kernel_replay: a case is made or judged wrongly, or the loader's words moved"
+fi
+unset replay_out
+
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then
     note ok "every tools/ test file runs in a lane (check_tool_suites)"
