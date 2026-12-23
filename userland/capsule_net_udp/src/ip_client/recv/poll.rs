@@ -38,6 +38,11 @@ pub fn poll_segment(ip_port: u32) -> Result<UdpInbound, RecvError> {
     if n < 0 {
         return Err(RecvError::SendFailed);
     }
+    // Only the bytes that came back are the reply.
+    if n as usize > resp.len() {
+        return Err(RecvError::BadResponse);
+    }
+    resp.truncate(n as usize);
     let (op, errno, _, plen) = parse_response(&resp).ok_or(RecvError::BadResponse)?;
     if op != OP_POLL_PACKET {
         return Err(RecvError::BadResponse);

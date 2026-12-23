@@ -20,8 +20,8 @@
 //! of the poll op and no payload; a reply is read only under net.l2's magic
 //! and version and the poll op, its errno as `rx.rs` names it and its frame
 //! within the buffer; and the frame handed on is the bytes after the header
-//! that the reply declares. A reply shorter than a header or than the
-//! payload it declares is not checked.
+//! that the reply declares; a reply shorter than a header or than the
+//! payload it declares is refused.
 
 #![no_main]
 
@@ -73,7 +73,7 @@ fuzz_target!(|data: &[u8]| {
     // The reply as the client's buffer holds it: no more than 20 + 1514 bytes.
     let r = &reply[..reply.len().min(1534)];
     if r.len() < 20 {
-        return;
+        return assert_eq!(got, Err(RxError::BadResponse), "a reply short of a header");
     }
     let plen = word(r, 16) as usize;
     let want = match u16::from_le_bytes([r[8], r[9]]) {
@@ -82,7 +82,7 @@ fuzz_target!(|data: &[u8]| {
         5 => Err(RxError::NoLink),
         n if n != 0 => Err(RxError::Other(n)),
         _ if 20 + plen > 1534 => Err(RxError::BadResponse),
-        _ if 20 + plen > r.len() => return,
+        _ if 20 + plen > r.len() => Err(RxError::BadResponse),
         _ => Ok(r[20..20 + plen].to_vec()),
     };
     assert_eq!(got, want, "a poll answered with {} bytes", r.len());

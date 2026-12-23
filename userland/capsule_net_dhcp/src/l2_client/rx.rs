@@ -51,6 +51,11 @@ pub fn poll_frame(l2_port: u32) -> Result<Vec<u8>, RxError> {
     if n < 0 {
         return Err(RxError::SendFailed);
     }
+    // Only the bytes that came back are the reply.
+    if n as usize > resp.len() {
+        return Err(RxError::BadResponse);
+    }
+    resp.truncate(n as usize);
     let (op, errno, _, plen) = parse_response(&resp).ok_or(RxError::BadResponse)?;
     if op != OP_POLL_FRAME {
         return Err(RxError::BadResponse);
