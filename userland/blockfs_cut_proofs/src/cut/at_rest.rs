@@ -79,9 +79,14 @@ fn no_name_or_byte_written_reaches_the_disk_in_plaintext() {
 fn the_disk_under_another_key_opens_nothing() {
     let _one = one_at_a_time();
     let d = written();
-    restart(Disk { sectors: SECTORS, image: d.image.clone(), events: Vec::new() });
+    restart(Disk {
+        sectors: SECTORS,
+        image: d.image.clone(),
+        events: Vec::new(),
+        ..Disk::default()
+    });
     assert!(blockfs::mount(&[0xA5; 32]).is_err(), "another key mounted the volume");
-    restart(Disk { sectors: SECTORS, image: d.image, events: Vec::new() });
+    restart(Disk { sectors: SECTORS, image: d.image, events: Vec::new(), ..Disk::default() });
     let mount = blockfs::mount(&KEY).expect("the right key mounts");
     let mut back = vec![0u8; MARK.len()];
     assert!(blockfs::read_path(&KEY, &mount, NAMES[1], &mut back).is_ok());

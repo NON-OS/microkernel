@@ -55,7 +55,12 @@ pub fn run(seed: u64, count: usize) -> Run {
     let mut mount = blockfs::format(&KEY, uuid).expect("format");
     forget_reclaim(&mount);
     let base = disk::take().image;
-    disk::install(Disk { sectors: SECTORS, image: base.clone(), events: Vec::new() });
+    disk::install(Disk {
+        sectors: SECTORS,
+        image: base.clone(),
+        events: Vec::new(),
+        ..Disk::default()
+    });
     let mut run = Run {
         base,
         events: Vec::new(),
