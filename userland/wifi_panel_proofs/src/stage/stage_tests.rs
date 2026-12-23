@@ -36,3 +36,22 @@ fn the_firmware_package_stages_say_what_is_wrong_with_it() {
         "The firmware package does not match this build"
     );
 }
+
+#[test]
+fn a_card_with_no_air_path_points_at_what_works_on_this_build() {
+    assert!(DriverStage::from_code(8) == DriverStage::NoAirPath);
+    assert_eq!(
+        DriverStage::NoAirPath.text(),
+        "This card is not supported; use Ethernet or USB tethering"
+    );
+}
+
+#[test]
+fn no_stage_promises_later_or_points_at_a_driver_this_build_lacks() {
+    for code in 0..=u8::MAX {
+        let text = DriverStage::from_code(code).text();
+        assert!(!text.contains("yet"), "code {code}: {text}");
+        assert!(!text.contains("USB Wi-Fi"), "code {code}: {text}");
+        assert!(text.len() <= 72, "code {code} is cut in a Settings row");
+    }
+}
