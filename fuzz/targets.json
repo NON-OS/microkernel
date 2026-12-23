@@ -722,6 +722,10 @@
       "seed": true
     },
     {
+      "crate": "userland/image_codec_proofs",
+      "target": "video_thumb"
+    },
+    {
       "crate": "userland/capsule_wayland_proofs",
       "target": "wayland_session"
     },

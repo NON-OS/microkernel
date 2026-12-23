@@ -34,6 +34,10 @@ pub mod decode_sized;
 #[path = "../../capsule_image_codec/src/server/outputs.rs"]
 pub mod outputs;
 
+// The video player's thumbnail maker, over a stand-in frame decoder.
+pub mod video_thumb;
+pub use video_thumb::player;
+
 #[cfg(test)]
 mod decode_fuzz_tests;
 #[cfg(test)]

@@ -55,4 +55,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "video_thumb"
+path = "fuzz_targets/video_thumb.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

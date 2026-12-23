@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -26,10 +25,21 @@ const LIST: &[u8; 4] = b"LIST";
 const VIDEO_CHUNKS: [&[u8; 4]; 2] = [b"00dc", b"00db"];
 const SOI: [u8; 2] = [0xff, 0xd8];
 
+/// The widest or tallest frame a thumbnail is made from.
+pub const MAX_SIDE: u32 = 8192;
+/// The most pixels a thumbnail decodes, a 4K UHD frame's.
+pub const MAX_PIXELS: usize = 3840 * 2160;
+
 pub fn extract(head: &[u8], w: u32, h: u32) -> Option<Vec<u32>> {
+    // The header's size is checked before a byte is allocated for it.
+    if w == 0 || h == 0 || w > MAX_SIDE || h > MAX_SIDE {
+        return None;
+    }
+    let pixels = (w as usize).checked_mul(h as usize).filter(|&p| p <= MAX_PIXELS)?;
     let jpeg = first_frame(head)?;
-    let pixels = (w as usize).checked_mul(h as usize)?;
-    let mut full = vec![0u32; pixels];
+    let mut full = Vec::new();
+    full.try_reserve_exact(pixels).ok()?;
+    full.resize(pixels, 0u32);
     FrameDecoder::new().decode(jpeg, w, h, &mut full).ok()?;
     Some(downsample(&full, w, h))
 }
