@@ -48,7 +48,7 @@ pub use cache::{clear_glyph_cache, glyph_cache_bytes};
 pub use clipped::draw_text_clipped;
 pub use face::builtin_face;
 pub use raster::MAX_GLYPH_AREA;
-pub use readable::{MIN_MONO_PX, MIN_UI_PX};
+pub use readable::{readable_px_for, MIN_MONO_PX, MIN_UI_PX};
 pub use slant::{draw_text_sheared, OBLIQUE};
 pub use store::GLYPH_CACHE_BUDGET;
 

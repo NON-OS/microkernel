@@ -32,5 +32,5 @@ pub use launchpad_bands::{
     launchpad_title_y,
 };
 pub use lines::{line_h, top_y_centered, valid_str};
-pub use scale::{px, scale, scaled, set_scale};
+pub use scale::{bold_px, px, scale, scaled, set_scale};
 pub use sizes::{BRAND_PX, LABEL_PX, MENU_PX, META_PX, STATUS_PX, TITLE_PX, UI_PX};

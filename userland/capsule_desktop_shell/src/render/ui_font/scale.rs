@@ -50,3 +50,12 @@ pub fn scale() -> u32 {
 pub fn scaled(px: f32) -> f32 {
     px * QUARTERS.load(Ordering::Relaxed) as f32 / 4.0
 }
+
+/// `px` as the bold face is drawn and measured: scaled, held to the readable
+/// floor and grown by the chosen text size, as the regular face's draw and
+/// measure do inside the toolkit (ttf::readable_px_for). The bold face takes a
+/// caller's size as it is, so without this the focused app's title and the
+/// wordmark stayed the usual size while every other title grew.
+pub fn bold_px(px: f32) -> f32 {
+    nonos_toolkit::font::ttf::readable_px_for(scaled(px), false)
+}
