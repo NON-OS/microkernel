@@ -57,6 +57,7 @@ const _: () = {
         OP_BACKUP_OPEN,
         OP_BACKUP_TAKE,
         OP_HISTORY_KEY,
+        OP_WALLET_ADDRESSES,
     ];
     let mut i = 0;
     while i < ops.len() {

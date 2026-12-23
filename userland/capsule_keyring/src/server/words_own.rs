@@ -21,8 +21,9 @@ use nonos_hd::bip39::seed_from_words;
 use nonos_hd::{derive_eth_key_at, derive_eth_key_branch, wipe};
 
 /// The highest account a wallet's words derive, on m/44'/60'/0'/0/n or on
-/// its own branch m/44'/60'/n'/0/0.
-pub const MAX_ACCOUNT_INDEX: u32 = 7;
+/// its own branch m/44'/60'/n'/0/0: what a path byte of the wallet's account
+/// file can name.
+pub const MAX_ACCOUNT_INDEX: u32 = 127;
 
 /*
  * Whether `indices` derive `key` as one of the wallet's accounts. Sealed
@@ -35,17 +36,15 @@ pub fn words_derive(indices: &[u16], key: &[u8; 32]) -> bool {
     if !seed_from_words(indices, b"", &mut seed) {
         return false;
     }
-    let mut found = false;
-    for index in 0..=MAX_ACCOUNT_INDEX {
+    /* Which account it is, is no secret, so the look ends at the match. */
+    let own = |index| {
         let mut k = [0u8; 32];
-        if derive_eth_key_at(&seed, pubkey, index, &mut k) {
-            found |= same(&k, key);
-        }
-        if derive_eth_key_branch(&seed, pubkey, index, &mut k) {
-            found |= same(&k, key);
-        }
+        let mut found = derive_eth_key_branch(&seed, pubkey, index, &mut k) && same(&k, key);
+        found |= derive_eth_key_at(&seed, pubkey, index, &mut k) && same(&k, key);
         wipe(&mut k);
-    }
+        found
+    };
+    let found = (0..=MAX_ACCOUNT_INDEX).any(own);
     wipe(&mut seed);
     found
 }
@@ -55,7 +54,7 @@ fn same(a: &[u8; 32], b: &[u8; 32]) -> bool {
     a.iter().zip(b).fold(0u8, |d, (x, y)| d | (x ^ y)) == 0
 }
 
-fn pubkey(sk: &[u8; 32]) -> Option<[u8; 65]> {
+pub(super) fn pubkey(sk: &[u8; 32]) -> Option<[u8; 65]> {
     let mut out = [0u8; 65];
     (crate::server::secp::pubkey(sk, &mut out) == 65).then_some(out)
 }

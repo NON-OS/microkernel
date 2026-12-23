@@ -55,5 +55,9 @@ pub mod typed;
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/server/wipe.rs"]
 mod wipe;
+/// The addresses a look for used accounts asks for.
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/server/words_addresses.rs"]
+pub mod words_addresses;
 #[path = "../../../capsule_keyring/src/server/words_own.rs"]
 pub mod words_own;

@@ -23,8 +23,8 @@ use crate::protocol::{
     OP_LIST_WALLET_RAILS, OP_LOCK, OP_METADATA, OP_RETRIEVE, OP_SHIELD_MATERIAL, OP_SHIELD_OPEN,
     OP_SHIELD_SEAL, OP_SIGN_NOX_STAKE, OP_SIGN_NOX_STAKE_APPROVE, OP_SIGN_NOX_STAKE_LOCKED,
     OP_SIGN_NOX_UNSTAKE, OP_SIGN_TX, OP_SIGN_TYPED_DATA, OP_STORE, OP_UNLOCK, OP_VAULT_OPEN,
-    OP_VAULT_SEAL, OP_WALLET_ADDRESS, OP_WALLET_DERIVE, OP_WALLET_EXPORT, OP_WALLET_GENERATE,
-    OP_WALLET_GENERATE_HD, OP_WALLET_IMPORT, OP_WALLET_RECOVER,
+    OP_VAULT_SEAL, OP_WALLET_ADDRESS, OP_WALLET_ADDRESSES, OP_WALLET_DERIVE, OP_WALLET_EXPORT,
+    OP_WALLET_GENERATE, OP_WALLET_GENERATE_HD, OP_WALLET_IMPORT, OP_WALLET_RECOVER,
 };
 use crate::store::Store;
 
@@ -89,6 +89,7 @@ pub fn dispatch(
         OP_WALLET_GENERATE => handlers::wallet_generate(store, req, sender_pid),
         OP_WALLET_GENERATE_HD => handlers::wallet_generate_hd(store, req, sender_pid),
         OP_WALLET_RECOVER => handlers::wallet_recover(store, req, sender_pid),
+        OP_WALLET_ADDRESSES => handlers::wallet_addresses(store, req, sender_pid),
         OP_WALLET_DERIVE => handlers::wallet_derive(store, req, sender_pid),
         OP_WALLET_ADDRESS => handlers::wallet_address(store, req, sender_pid),
         OP_WALLET_EXPORT => handlers::wallet_export(store, req, sender_pid),

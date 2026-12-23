@@ -138,7 +138,7 @@ The code behind each section, at the commit in the footer.
   - 24 words carrying the LONEWOLF tag: `lonewolf_tagged` in [`userland/nonos_hd/src/bip39/tag.rs:30`](../../userland/nonos_hd/src/bip39/tag.rs#L30 "lonewolf_tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/new_words.rs:27`](../../userland/capsule_keyring/src/server/new_words.rs#L27 "WORDS").
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
-  - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:25`](../../userland/capsule_keyring/src/server/words_own.rs#L25 "MAX_ACCOUNT_INDEX").
+  - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:26`](../../userland/capsule_keyring/src/server/words_own.rs#L26 "MAX_ACCOUNT_INDEX").
   - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:20`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L20 "ROWS").
 - An encrypted backup of the words
   - The file, its cost and its bounds: [`userland/nonos_backup/README.md`](../../userland/nonos_backup/README.md).
