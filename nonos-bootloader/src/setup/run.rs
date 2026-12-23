@@ -19,7 +19,7 @@
 
 use uefi::prelude::*;
 
-use super::flow::{Act, Flow, Page};
+use super::flow::{Act, Flow, Page, Settle};
 use super::keys::poll;
 use super::model::{mode_size, Model};
 use super::screen::draw;
@@ -29,7 +29,7 @@ use crate::display::gop::{change, get_dimensions, is_initialized};
 use crate::display::init_boot_screen;
 use crate::display::scenes::forget;
 use crate::handoff::types::setup::MODE;
-use crate::log::logger::log_info;
+use crate::log::logger::{log_info, log_warn};
 
 /// How long the loop rests when no key is there.
 const REST_MS: u32 = 50;
@@ -90,6 +90,38 @@ fn drop_typed(bs: &BootServices) {
             break;
         }
     }
+}
+
+/// How long a message about the save stays, or until a key.
+const TELL_S: u32 = 8;
+
+/// Say what did not hold, on the setup screen and in the log, then go on.
+pub(super) fn tell(st: &SystemTable<Boot>, m: &Model, words: &'static [u8]) {
+    log_warn("setup", core::str::from_utf8(words).unwrap_or("not saved"));
+    let bs = st.boot_services();
+    draw(&Flow::telling(words, TELL_S), m, true);
+    drop_typed(bs);
+    let (mut settle, mut watch) = (Settle::new(), Watch::start());
+    let (mut left, mut passed, mut rested) = (TELL_S, 0, 0);
+    while left > 0 {
+        let key = poll(bs);
+        let ms = watch.more(rested);
+        if key.is_none() {
+            settle.pass(ms);
+        } else if settle.key() {
+            break;
+        }
+        passed += ms;
+        let now = TELL_S.saturating_sub(passed / 1000);
+        if now != left && now > 0 {
+            draw(&Flow::telling(words, now), m, false);
+        }
+        left = now;
+        rested = if key.is_none() { REST_MS } else { 0 };
+        bs.stall(rested as usize * 1000);
+    }
+    forget();
+    init_boot_screen();
 }
 
 /// Set the resolution `value` stands for.

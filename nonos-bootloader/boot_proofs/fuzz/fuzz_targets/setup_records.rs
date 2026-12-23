@@ -40,6 +40,9 @@ impl Keeper for Tpm {
     fn counter(&mut self) -> Option<u64> {
         Some(7)
     }
+    fn begin(&mut self) -> Option<u64> {
+        None
+    }
     fn next(&mut self) -> Option<u64> {
         None
     }
@@ -59,7 +62,8 @@ fuzz_target!(|data: &[u8]| {
             in_table(&choices);
             assert_eq!((data.len(), sealed), (LEN, tpm));
             assert_eq!(choices.encode(), data[20..BODY]);
-            assert_eq!(data[12..20], if tpm { 7u64 } else { 0 }.to_le_bytes());
+            let number = u64::from_le_bytes(data[12..20].try_into().unwrap());
+            assert!(if tpm { number == 7 || number == 8 } else { number == 0 });
         }
     }
 });

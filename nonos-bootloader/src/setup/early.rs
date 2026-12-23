@@ -46,9 +46,15 @@ pub fn early(st: &SystemTable<Boot>) {
         Loaded::Kept { sealed: false, .. } => {
             log_info("setup", "saved settings taken, not sealed: no TPM")
         }
-        Loaded::Refused(r) => {
-            log_warn("setup", core::str::from_utf8(r.words()).unwrap_or("refused"));
+        Loaded::Refused { why, hardened } => {
+            log_warn("setup", core::str::from_utf8(why.words()).unwrap_or("refused"));
             log_warn("setup", "the defaults are used");
+            if hardened {
+                log_warn(
+                    "setup",
+                    "they ask for Hardened: it holds until a person decides in setup",
+                );
+            }
         }
     }
     if let Some(size) = mode_size(kept().get(MODE)) {
@@ -93,11 +99,12 @@ pub fn default_action() -> Option<MenuAction> {
     }
 }
 
-/// The mode the kernel is checked under: a saved Hardened raises Standard.
+/// The mode the kernel is checked under: a saved Hardened raises Standard,
+/// and so do refused settings that ask for it.
 /// Not when setup was asked for, or a machine that no longer meets Hardened
 /// could never be set back.
 pub fn harden(mode: SecurityMode) -> SecurityMode {
-    if mode == SecurityMode::Standard && kept().hardened() && !asked() {
+    if mode == SecurityMode::Standard && loaded().hardened() && !asked() {
         return SecurityMode::Hardened;
     }
     mode

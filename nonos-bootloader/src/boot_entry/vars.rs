@@ -49,7 +49,7 @@ fn global_attributes() -> VariableAttributes {
 }
 
 /// A variable of the loader in this firmware.
-struct Own<'a>(&'a RuntimeServices, &'a CStr16);
+pub struct Own<'a>(pub &'a RuntimeServices, pub &'a CStr16);
 
 impl Variable for Own<'_> {
     fn get(&self) -> Option<(Vec<u8>, u32)> {

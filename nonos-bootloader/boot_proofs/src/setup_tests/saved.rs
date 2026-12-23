@@ -20,7 +20,7 @@
 use sha2::{Digest, Sha256};
 
 use super::Bytes;
-use crate::handoff::types::setup::{Choices, CHOICES, DEFAULTS, LIMITS, NETWORK};
+use crate::handoff::types::setup::{Choices, CHOICES, DEFAULTS, LIMITS, NETWORK, POLICY};
 use crate::setup::saved::*;
 
 /// A machine whose TPM seals under `key` and counts.
@@ -30,10 +30,11 @@ struct Tpm {
     answers: bool,
     key: u8,
     count: u64,
+    stuck: bool,
 }
 
-const GOOD: Tpm = Tpm { present: true, answers: true, key: 1, count: 41 };
-const NONE: Tpm = Tpm { present: false, answers: false, key: 0, count: 0 };
+const GOOD: Tpm = Tpm { present: true, answers: true, key: 1, count: 41, stuck: false };
+const NONE: Tpm = Tpm { present: false, answers: false, key: 0, count: 0, stuck: false };
 
 impl Keeper for Tpm {
     fn has_tpm(&self) -> bool {
@@ -49,10 +50,30 @@ impl Keeper for Tpm {
     fn counter(&mut self) -> Option<u64> {
         self.answers.then_some(self.count)
     }
-    fn next(&mut self) -> Option<u64> {
-        self.count += self.answers as u64;
+    fn begin(&mut self) -> Option<u64> {
         self.counter()
     }
+    fn next(&mut self) -> Option<u64> {
+        self.count += (self.answers && !self.stuck) as u64;
+        self.counter()
+    }
+}
+
+/// The record a whole save leaves.
+fn record(k: &mut Tpm, c: &Choices) -> [u8; LEN] {
+    let mut kept = None;
+    let saved = save(k, c, |r| {
+        kept = Some(*r);
+        true
+    });
+    assert_eq!(saved, Ok(k.present));
+    kept.expect("written")
+}
+
+fn hardened() -> Choices {
+    let mut c = DEFAULTS;
+    c.set(POLICY, 1);
+    c
 }
 
 fn wired() -> Choices {
@@ -63,7 +84,7 @@ fn wired() -> Choices {
 
 fn refused(k: &Tpm, raw: &[u8]) -> Refused {
     match load(&mut k.clone(), Some(raw)) {
-        Loaded::Refused(r) => r,
+        Loaded::Refused { why, .. } => why,
         other => panic!("taken: {other:?}"),
     }
 }
@@ -75,7 +96,7 @@ fn any_choices_come_back_as_saved() {
         let mut k = start;
         for _ in 0..500 {
             let c = Choices::new(core::array::from_fn(|i: usize| b.next() % LIMITS[i])).unwrap();
-            let raw = save(&mut k, &c).unwrap();
+            let raw = record(&mut k, &c);
             let sealed = k.present;
             assert_eq!(load(&mut k, Some(&raw)), Loaded::Kept { choices: c, sealed });
         }
@@ -88,7 +109,7 @@ fn any_choices_come_back_as_saved() {
 fn one_changed_bit_anywhere_is_refused() {
     for k in [GOOD, NONE] {
         let mut k = k;
-        let raw = save(&mut k, &wired()).unwrap();
+        let raw = record(&mut k, &wired());
         for at in 0..LEN {
             for bit in 0..8 {
                 let mut bad = raw;
@@ -102,7 +123,7 @@ fn one_changed_bit_anywhere_is_refused() {
 #[test]
 fn cut_short_or_grown_is_refused() {
     let mut k = GOOD;
-    let raw = save(&mut k, &wired()).unwrap();
+    let raw = record(&mut k, &wired());
     for n in 0..LEN {
         assert_eq!(refused(&k, &raw[..n]), Refused::Shape, "{n} bytes");
     }
@@ -114,8 +135,8 @@ fn cut_short_or_grown_is_refused() {
 #[test]
 fn an_older_save_put_back_is_refused() {
     let mut k = GOOD;
-    let old = save(&mut k, &wired()).unwrap();
-    let new = save(&mut k, &DEFAULTS).unwrap();
+    let old = record(&mut k, &wired());
+    let new = record(&mut k, &DEFAULTS);
     assert_eq!(refused(&k, &old), Refused::Older);
     assert!(load(&mut k, Some(&new)).choices().is_some());
     k.count -= 2;
@@ -124,36 +145,118 @@ fn an_older_save_put_back_is_refused() {
 
 #[test]
 fn a_record_of_another_machine_or_boot_policy_is_refused() {
-    let raw = save(&mut GOOD.clone(), &wired()).unwrap();
+    let raw = record(&mut GOOD.clone(), &wired());
     assert_eq!(refused(&Tpm { key: 2, count: 42, ..GOOD }, &raw), Refused::Changed);
 }
 
 #[test]
 fn a_record_without_a_seal_does_not_stand_in_for_one() {
-    let plain = save(&mut NONE.clone(), &wired()).unwrap();
+    let plain = record(&mut NONE.clone(), &wired());
     assert_eq!(refused(&GOOD, &plain), Refused::NotSealed);
     let mut k = GOOD;
-    let sealed = save(&mut k, &wired()).unwrap();
+    let sealed = record(&mut k, &wired());
     assert_eq!(refused(&NONE, &sealed), Refused::NoTpm);
     assert_eq!(refused(&Tpm { answers: false, ..k }, &sealed), Refused::NoTpm);
 }
 
 #[test]
-fn a_tpm_that_does_not_answer_saves_nothing() {
-    assert_eq!(save(&mut Tpm { answers: false, ..GOOD }, &wired()), None);
+fn a_tpm_that_does_not_answer_writes_nothing() {
+    let mut k = Tpm { answers: false, ..GOOD };
+    assert_eq!(save(&mut k, &wired(), |_| panic!("written")), Err(Unsaved::Seal));
+}
+
+/// A save cut at every point, then the next boot: the settings before it or
+/// the settings of it, never the defaults, and never the older ones after.
+#[test]
+fn power_lost_during_a_save_leaves_one_whole_choice() {
+    let mut k = GOOD;
+    let old = record(&mut k, &DEFAULTS);
+
+    /* Cut before the write, or a write the firmware dropped. */
+    let mut cut = k.clone();
+    assert_eq!(save(&mut cut, &wired(), |_| false), Err(Unsaved::Write));
+    assert_eq!(cut.count, k.count, "the counter waits for the write");
+    assert_eq!(load(&mut cut, Some(&old)).choices(), Some(DEFAULTS));
+
+    /* Cut between the write and the counter. */
+    let mut new = None;
+    let mut cut = Tpm { stuck: true, ..k.clone() };
+    let write = |r: &[u8; LEN]| {
+        new = Some(*r);
+        true
+    };
+    assert_eq!(save(&mut cut, &wired(), write), Err(Unsaved::Count));
+    let new = new.expect("written");
+    let mut boot = k.clone();
+    for _ in 0..3 {
+        assert_eq!(load(&mut boot, Some(&new)).choices(), Some(wired()));
+        assert_eq!(boot.count, k.count + 1, "one step, taken once");
+    }
+    assert_eq!(refused(&boot, &old), Refused::Older);
+}
+
+#[test]
+fn a_record_two_steps_ahead_is_refused() {
+    let mut k = GOOD;
+    record(&mut k, &DEFAULTS);
+    let ahead = record(&mut k, &wired());
+    for behind in 2..5 {
+        assert_eq!(refused(&Tpm { count: k.count - behind, ..GOOD }, &ahead), Refused::Older);
+    }
+    let mut last = Tpm { count: u64::MAX, ..GOOD };
+    assert_eq!(save(&mut last, &wired(), |_| true), Err(Unsaved::Seal), "no number is left");
+}
+
+/// Whatever is wrong with a record that asks for Hardened, the boot stays
+/// Hardened; one that does not ask, or cannot be read, asks for nothing.
+#[test]
+fn refused_settings_only_ever_raise_the_policy() {
+    let mut k = GOOD;
+    let strict = record(&mut k, &hardened());
+    let open = record(&mut k, &wired());
+    record(&mut k, &DEFAULTS);
+    for at in (0..20).chain(BODY..LEN) {
+        for (raw, asks) in [(strict, true), (open, false)] {
+            let mut bad = raw;
+            bad[at] ^= 0x40;
+            let l = load(&mut k.clone(), Some(&bad));
+            assert_eq!((l.choices(), l.hardened()), (None, asks), "byte {at}");
+        }
+    }
+    let l = load(&mut k.clone(), Some(&strict));
+    assert_eq!(l, Loaded::Refused { why: Refused::Older, hardened: true });
+    assert!(!Loaded::None.hardened());
+    for n in 0..BODY {
+        assert!(!load(&mut k.clone(), Some(&strict[..n])).hardened(), "{n} bytes");
+    }
+    let l = Loaded::refused(Refused::Shape, &strict);
+    assert!(l.hardened() && l.choices().is_none(), "read before it was judged");
+}
+
+#[test]
+fn the_loader_holds_an_unattended_boot_to_what_was_asked() {
+    let early = include_str!("../../../src/setup/early.rs");
+    assert!(early.contains("mode == SecurityMode::Standard && loaded().hardened() && !asked()"));
+    let choose = include_str!("../../../src/setup/choose.rs");
+    assert!(choose.contains("choices.set(POLICY, loaded.hardened() as u8);"));
+    assert!(choose.contains("SecurityMode::Hardened if !loaded().hardened() => Entry::Hardened"));
+    for why in [Refused::Shape, Refused::Changed, Refused::Older, Refused::NoTpm] {
+        let words = why.words_hardened();
+        assert!(words.starts_with(b"Refused: ") && words.ends_with(b"Hardened until you decide"));
+    }
 }
 
 #[test]
 fn a_version_from_the_future_is_named_as_one() {
     let mut k = NONE;
-    let mut raw = save(&mut k, &wired()).unwrap();
+    let mut raw = record(&mut k, &wired());
     raw[4] = 2;
     assert_eq!(refused(&k, &raw), Refused::Version);
 }
 
 #[test]
 fn a_whole_record_around_a_bad_value_is_refused() {
-    let mut raw = save(&mut NONE.clone(), &wired()).unwrap();
+    let mut raw = record(&mut NONE.clone(), &wired());
     raw[20 + 8 + NETWORK] = 3;
     let mut m = DOMAIN.to_vec();
     m.extend_from_slice(&raw[..BODY]);
@@ -165,7 +268,7 @@ fn a_whole_record_around_a_bad_value_is_refused() {
 #[test]
 fn any_bytes_are_refused_or_say_what_they_said() {
     let mut b = Bytes(99);
-    let whole = save(&mut NONE.clone(), &wired()).unwrap();
+    let whole = record(&mut NONE.clone(), &wired());
     for _ in 0..100_000 {
         let mut raw = whole.to_vec();
         for _ in 0..b.next() % 6 {

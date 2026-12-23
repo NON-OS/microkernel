@@ -162,8 +162,8 @@
  {
   "name": "saved-replay-taken",
   "file": "nonos-bootloader/src/setup/saved.rs",
-  "old": "    if u64::from_le_bytes(counter) != expected {",
-  "new": "    if u64::from_le_bytes(counter) > expected {",
+  "old": "    if number != expected && !ahead {",
+  "new": "    if number > expected && !ahead {",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
  },
@@ -178,8 +178,8 @@
  {
   "name": "saved-with-a-silent-tpm",
   "file": "nonos-bootloader/src/setup/saved.rs",
-  "old": "let counter = if sealed { k.next()? } else { 0 };",
-  "new": "let counter = if sealed { k.next().unwrap_or(0) } else { 0 };\n    let sealed = sealed && counter != 0;",
+  "old": "let number = if sealed { next_number(k).ok_or(Unsaved::Seal)? } else { 0 };",
+  "new": "let number = if sealed { next_number(k).unwrap_or(0) } else { 0 };\n    let sealed = sealed && number != 0;",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
  },
@@ -438,5 +438,61 @@
   "new": "let _ = write_dma_consent(rt, !f.dma_consent);",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "kept_tests"
+ },
+ {
+  "name": "saved-counts-before-the-write",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n",
+  "new": "    if sealed && k.next() != Some(number) {\n        return Err(Unsaved::Count);\n    }\n    if !write(&out) {\n        return Err(Unsaved::Write);\n    }\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-any-step-ahead",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "let ahead = sealed && expected.checked_add(1) == Some(number);",
+  "new": "let ahead = sealed && expected < number;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-no-step-ahead",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "let ahead = sealed && expected.checked_add(1) == Some(number);",
+  "new": "let ahead = false;",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-cut-save-left-open",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "    if ahead {\n        let _ = k.next();\n    }\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "saved-refused-forgets-hardened",
+  "file": "nonos-bootloader/src/setup/saved.rs",
+  "old": "Self::Refused { hardened, .. } => *hardened,",
+  "new": "Self::Refused { .. } => false,",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "harden-only-what-was-taken",
+  "file": "nonos-bootloader/src/setup/early.rs",
+  "old": "loaded().hardened() && !asked()",
+  "new": "kept().hardened() && !asked()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
+ },
+ {
+  "name": "setup-opens-below-what-was-asked",
+  "file": "nonos-bootloader/src/setup/choose.rs",
+  "old": "    choices.set(POLICY, loaded.hardened() as u8);\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::saved"
  }
 ]

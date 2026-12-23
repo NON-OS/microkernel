@@ -18,19 +18,16 @@
 //! for boot services only, and the TPM that seals it.
 
 use uefi::table::boot::BootServices;
-use uefi::table::runtime::{RuntimeServices, VariableAttributes};
+use uefi::table::runtime::RuntimeServices;
 use uefi::{cstr16, CStr16};
 
-use super::saved::{self, Keeper, Loaded, Refused, LEN, SEALED_LEN};
-use crate::boot_entry::NONOS_VENDOR;
+use super::saved::{self, Keeper, Loaded, Refused, Unsaved, SEALED_LEN};
+use crate::boot_entry::kept::{keep, Variable, KEPT};
+use crate::boot_entry::{Own, NONOS_VENDOR};
 use crate::handoff::types::setup::Choices;
-use crate::security::{next_save, save_counter, seal_settings, tpm_present};
+use crate::security::{begin_saves, count_save, save_counter, seal_settings, tpm_present};
 
 const NAME: &CStr16 = cstr16!("NonosSetup");
-
-fn attributes() -> VariableAttributes {
-    VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS
-}
 
 struct Machine<'a>(&'a BootServices);
 
@@ -47,40 +44,34 @@ impl Keeper for Machine<'_> {
         save_counter(self.0)
     }
 
+    fn begin(&mut self) -> Option<u64> {
+        begin_saves(self.0)
+    }
+
     fn next(&mut self) -> Option<u64> {
-        next_save(self.0)
+        count_save(self.0)
     }
 }
 
 pub(super) fn load(bs: &BootServices, rt: &RuntimeServices) -> Loaded {
-    let size = match rt.get_variable_size(NAME, &NONOS_VENDOR) {
-        Ok(n) => n,
+    match rt.get_variable_size(NAME, &NONOS_VENDOR) {
         Err(e) if e.status() == uefi::Status::NOT_FOUND => return Loaded::None,
-        Err(_) => return Loaded::Refused(Refused::Shape),
-    };
-    if size > LEN {
-        return Loaded::Refused(Refused::Shape);
+        Err(_) => return Loaded::refused(Refused::Shape, &[]),
+        Ok(_) => {}
     }
-    let mut buf = [0u8; LEN];
-    match rt.get_variable(NAME, &NONOS_VENDOR, &mut buf) {
+    match Own(rt, NAME).get() {
+        Some((raw, KEPT)) => saved::load(&mut Machine(bs), Some(&raw)),
         /* One a running system could write is not the one written here. */
-        Ok((raw, a)) if a == attributes() => saved::load(&mut Machine(bs), Some(raw)),
-        _ => Loaded::Refused(Refused::Shape),
+        Some((raw, _)) => Loaded::refused(Refused::Shape, &raw),
+        None => Loaded::refused(Refused::Shape, &[]),
     }
 }
 
-/// Keep `choices`: whether they are sealed, or None when nothing was saved.
-/// The variable is read back, since firmware may report a write it dropped.
-pub(super) fn save(bs: &BootServices, rt: &RuntimeServices, choices: &Choices) -> Option<bool> {
-    let mut machine = Machine(bs);
-    let record = saved::save(&mut machine, choices)?;
-    /* Attributes change only on a new variable, so an odd one goes first. */
-    if rt.get_variable(NAME, &NONOS_VENDOR, &mut [0u8; LEN]).is_ok_and(|(_, a)| a != attributes()) {
-        let _ = rt.delete_variable(NAME, &NONOS_VENDOR);
-    }
-    rt.set_variable(NAME, &NONOS_VENDOR, attributes(), &record).ok()?;
-    match load(bs, rt) {
-        Loaded::Kept { choices: back, sealed } if back == *choices => Some(sealed),
-        _ => None,
-    }
+/// Keep `choices`; whether they are sealed, or what of it did not hold.
+pub(super) fn save(
+    bs: &BootServices,
+    rt: &RuntimeServices,
+    choices: &Choices,
+) -> Result<bool, Unsaved> {
+    saved::save(&mut Machine(bs), choices, |record| keep(&mut Own(rt, NAME), record))
 }

@@ -20,6 +20,15 @@
 //! so an older record put back is refused. Without one the tag is a BLAKE3
 //! hash, which finds damage and no more; the screens say so.
 //!
+//! A save writes the record under the next number, then moves the counter to
+//! it. Power lost before the write leaves the settings as they were; power
+//! lost after it leaves a record one step ahead, which the next boot takes,
+//! moving the counter as the save would have. No other step is taken.
+//!
+//! A refused record is believed in one thing: when it asks for Hardened,
+//! the boot stays Hardened until a person decides. That only raises the
+//! policy, whoever wrote it.
+//!
 //! Pure: the seal and the counter come in, so the host proofs and the fuzz
 //! target run this file as it is.
 
@@ -68,6 +77,19 @@ impl Refused {
             Self::Value => b"Refused: a value out of range",
         }
     }
+
+    /// The same, when the refused settings ask for Hardened.
+    pub const fn words_hardened(self) -> &'static [u8] {
+        match self {
+            Self::Shape => b"Refused: damaged. Hardened until you decide",
+            Self::Version => b"Refused: another version. Hardened until you decide",
+            Self::Changed => b"Refused: changed. Hardened until you decide",
+            Self::Older => b"Refused: older settings. Hardened until you decide",
+            Self::NotSealed => b"Refused: not sealed. Hardened until you decide",
+            Self::NoTpm => b"Refused: no TPM answers. Hardened until you decide",
+            Self::Value => b"Refused: out of range. Hardened until you decide",
+        }
+    }
 }
 
 /// What the loader reads at the start of a boot.
@@ -79,7 +101,11 @@ pub enum Loaded {
         choices: Choices,
         sealed: bool,
     },
-    Refused(Refused),
+    Refused {
+        why: Refused,
+        /// The refused bytes ask for Hardened.
+        hardened: bool,
+    },
 }
 
 impl Loaded {
@@ -89,6 +115,26 @@ impl Loaded {
             _ => None,
         }
     }
+
+    /// Whether this boot is held to Hardened until a person decides: by the
+    /// settings taken, or by what the refused ones ask for.
+    pub fn hardened(&self) -> bool {
+        match self {
+            Self::None => false,
+            Self::Kept { choices, .. } => choices.hardened(),
+            Self::Refused { hardened, .. } => *hardened,
+        }
+    }
+
+    /// Settings refused before their bytes were judged, with what was read.
+    pub fn refused(why: Refused, raw: &[u8]) -> Self {
+        Self::Refused { why, hardened: asks_hardened(raw) }
+    }
+}
+
+/// Whether bytes that were not taken hold a record that asks for Hardened.
+fn asks_hardened(raw: &[u8]) -> bool {
+    raw.get(20..BODY).is_some_and(|r| Choices::decode(r).is_ok_and(|c| c.hardened()))
 }
 
 /// How this machine protects what is saved.
@@ -98,7 +144,9 @@ pub trait Keeper {
     fn seal(&mut self, data: &[u8; SEALED_LEN]) -> Option<[u8; 32]>;
     /// The save counter of the TPM as it is.
     fn counter(&mut self) -> Option<u64>;
-    /// Move the counter on; its new value.
+    /// The counter for a save, begun when this TPM has none yet.
+    fn begin(&mut self) -> Option<u64>;
+    /// Move the counter one step on; its new value.
     fn next(&mut self) -> Option<u64>;
 }
 
@@ -113,17 +161,59 @@ fn same(a: &[u8; 32], b: &[u8]) -> bool {
     b.len() == 32 && a.iter().zip(b).fold(0u8, |d, (x, y)| d | (x ^ y)) == 0
 }
 
-/// The record of `choices`. None when the TPM of the machine does not seal
-/// it: nothing is then saved, and the choices hold for this boot alone.
-pub fn save(k: &mut impl Keeper, choices: &Choices) -> Option<[u8; LEN]> {
+/// Why nothing, or not all, of a save held.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unsaved {
+    /// The TPM of the machine did not seal the record: nothing was written.
+    Seal,
+    /// The firmware did not keep the record.
+    Write,
+    /// The record is kept, one step ahead of a counter that did not move.
+    Count,
+}
+
+impl Unsaved {
+    pub const fn words(self) -> &'static [u8] {
+        match self {
+            Self::Seal => b"Not saved: the TPM did not seal them. They hold for this start only",
+            Self::Write => {
+                b"Not saved: the firmware did not keep them. They hold for this start only"
+            }
+            Self::Count => b"Saved, but the TPM did not count the save. The next start finishes it",
+        }
+    }
+}
+
+/// Save `choices`: the record under the next number to `write`, then the
+/// counter to that number. Whether the record is sealed.
+pub fn save(
+    k: &mut impl Keeper,
+    choices: &Choices,
+    write: impl FnOnce(&[u8; LEN]) -> bool,
+) -> Result<bool, Unsaved> {
     let sealed = k.has_tpm();
-    let counter = if sealed { k.next()? } else { 0 };
+    let number = if sealed { next_number(k).ok_or(Unsaved::Seal)? } else { 0 };
+    let out = record(k, choices, sealed, number).ok_or(Unsaved::Seal)?;
+    if !write(&out) {
+        return Err(Unsaved::Write);
+    }
+    if sealed && k.next() != Some(number) {
+        return Err(Unsaved::Count);
+    }
+    Ok(sealed)
+}
+
+fn next_number(k: &mut impl Keeper) -> Option<u64> {
+    k.begin()?.checked_add(1)
+}
+
+fn record(k: &mut impl Keeper, choices: &Choices, sealed: bool, number: u64) -> Option<[u8; LEN]> {
     let mut out = [0u8; LEN];
     out[..4].copy_from_slice(&MAGIC);
     out[4..6].copy_from_slice(&VERSION.to_le_bytes());
     out[6..8].copy_from_slice(&(LEN as u16).to_le_bytes());
     out[8] = if sealed { SEALED } else { UNSEALED };
-    out[12..20].copy_from_slice(&counter.to_le_bytes());
+    out[12..20].copy_from_slice(&number.to_le_bytes());
     out[20..BODY].copy_from_slice(&choices.encode());
     let m = message(&out[..BODY]);
     let tag = if sealed { k.seal(&m)? } else { *blake3::hash(&m).as_bytes() };
@@ -138,7 +228,7 @@ pub fn load(k: &mut impl Keeper, raw: Option<&[u8]>) -> Loaded {
         None => Loaded::None,
         Some(raw) => match read(k, raw) {
             Ok((choices, sealed)) => Loaded::Kept { choices, sealed },
-            Err(r) => Loaded::Refused(r),
+            Err(why) => Loaded::refused(why, raw),
         },
     }
 }
@@ -170,13 +260,20 @@ fn read(k: &mut impl Keeper, raw: &[u8]) -> Result<(Choices, bool), Refused> {
     }
     let mut counter = [0u8; 8];
     counter.copy_from_slice(&raw[12..20]);
+    let number = u64::from_le_bytes(counter);
     let expected = if sealed { k.counter().ok_or(Refused::NoTpm)? } else { 0 };
-    if u64::from_le_bytes(counter) != expected {
+    let ahead = sealed && expected.checked_add(1) == Some(number);
+    if number != expected && !ahead {
         return Err(Refused::Older);
     }
     let choices = Choices::decode(&raw[20..BODY]).map_err(|r| match r {
         rec::Refused::Version => Refused::Version,
         _ => Refused::Value,
     })?;
+    /* A save the power was lost in: finish it, so the settings before it are
+     * the older ones from here on. */
+    if ahead {
+        let _ = k.next();
+    }
     Ok((choices, sealed))
 }
