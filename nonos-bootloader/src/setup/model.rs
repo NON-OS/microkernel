@@ -183,7 +183,7 @@ impl Source for Model {
     fn row(&self, s: usize, r: usize) -> Row<'_> {
         let line = &SECTIONS[s].lines[r];
         let (value, lock, kind, changed) = match line.kind {
-            Kind::Fact(f) => (0, Some(super::facts::why(f)), self.facts.kind(f), false),
+            Kind::Fact(f) => (0, Some(self.facts.why(f)), self.facts.kind(f), false),
             Kind::Choice(slot) => {
                 let lock = self.machine.lock(slot, &self.now);
                 let value = self.machine.effective(&self.now)[slot];

@@ -602,7 +602,7 @@
  {
   "name": "a-proof-that-did-not-hold-marked",
   "file": "nonos-bootloader/src/setup/facts.rs",
-  "old": "=> Kind::Checked(self.proven)",
+  "old": "=> Kind::Checked(self.proof == KernelProof::Stark)",
   "new": "=> Kind::Checked(true)",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::model"

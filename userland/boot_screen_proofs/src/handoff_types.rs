@@ -16,5 +16,7 @@
 
 #[path = "../../../nonos-bootloader/src/handoff/types/constants.rs"]
 pub mod constants;
+#[path = "../../../nonos-bootloader/src/handoff/types/setup.rs"]
+pub mod setup;
 
 pub use constants::flags;

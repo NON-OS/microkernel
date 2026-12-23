@@ -19,6 +19,7 @@
 
 use super::{defaults, laptop, model, Bytes};
 use crate::handoff::types::setup as rec;
+use crate::kernel_verify::KernelProof;
 use crate::setup::facts::Facts;
 use crate::setup::machine::{Entry, Machine};
 use crate::setup::model::{mode_size, Change, Model};
@@ -128,8 +129,10 @@ fn a_check_stands_as_the_loader_found_it() {
         let (s, r) = (0..SECTIONS.len()).find_map(|s| at(s).map(|r| (s, r))).unwrap();
         m.row(s, r).kind
     };
-    for (signed, proven) in [(true, true), (true, false), (false, true), (false, false)] {
-        let facts = || Facts::empty().checked(signed, proven);
+    let proofs = [KernelProof::Refused, KernelProof::PathOnly, KernelProof::Stark];
+    for (signed, proof) in [true, false].into_iter().flat_map(|s| proofs.map(|p| (s, p))) {
+        let facts = || Facts::empty().checked(signed, proof);
+        let proven = proof == KernelProof::Stark;
         assert_eq!(row(facts(), Fact::Signature), Stands::Checked(signed));
         assert_eq!(row(facts(), Fact::KernelProof), Stands::Checked(proven));
         assert_eq!(row(facts(), Fact::KernelRoot), Stands::Checked(proven));

@@ -19,9 +19,14 @@
 
 use boot_screen_proofs::display::boot::ledger::{live, settle};
 use boot_screen_proofs::display::boot::ledger::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};
+use boot_screen_proofs::display::boot::log_state::State;
 use boot_screen_proofs::display::boot::stage::StageStatus::{Failed, Running, Success};
 use boot_screen_proofs::display::term::lines::{shown, take};
+use boot_screen_proofs::display::tui::setup::Kind;
+use boot_screen_proofs::kernel_verify::KernelProof;
 use boot_screen_proofs::screen::shoot;
+use boot_screen_proofs::setup::facts::Facts;
+use boot_screen_proofs::setup::table::Fact;
 
 use crate::alone::alone;
 use crate::checks::{boot, nap, pass, squares, start};
@@ -70,13 +75,13 @@ fn a_boot_that_passes_every_check_is_verified() {
 
 /// A boot whose proof was checked to the path alone or with its STARK, and a
 /// later stage that says the proof is done.
-fn proved(path_only: bool) -> ([bool; 5], Vec<String>) {
+fn proved(proof: KernelProof) -> ([bool; 5], Vec<String>) {
     let shot = shoot(1920, 1080, 0, || {
         start();
         pass(MEASURE);
         pass(SIGNATURE);
         live::event(PROOF, Running);
-        live::proved(path_only, &[0x5A; 32]);
+        live::proved(proof, &[0x5A; 32]);
         live::event(PROOF, Success);
         pass(ROLLBACK);
         pass(IMAGE);
@@ -90,7 +95,7 @@ fn proved(path_only: bool) -> ([bool; 5], Vec<String>) {
 #[test]
 fn a_proof_with_no_stark_checked_is_not_a_pass() {
     alone("live::a_proof_with_no_stark_checked_is_not_a_pass", || {
-        let (squares, lines) = proved(true);
+        let (squares, lines) = proved(KernelProof::PathOnly);
         assert_eq!(squares.iter().filter(|&&s| !s).count(), 1, "{squares:?}");
         assert!(has(&lines, &["PROOF", "not checked", "path only, no STARK"]), "{lines:?}");
         assert!(has(&lines, &["checked", "4 of 5 passed"]), "{lines:?}");
@@ -101,10 +106,49 @@ fn a_proof_with_no_stark_checked_is_not_a_pass() {
 #[test]
 fn a_proof_with_its_stark_checked_is_a_pass() {
     alone("live::a_proof_with_its_stark_checked_is_a_pass", || {
-        let (squares, lines) = proved(false);
+        let (squares, lines) = proved(KernelProof::Stark);
         assert_eq!(squares, [true; 5]);
         assert!(has(&lines, &["PROOF", "passed", "5a5a"]), "{lines:?}");
         assert!(has(&lines, &["verified", "5 of 5 passed"]), "{lines:?}");
+    });
+}
+
+/// The loading screen, kernel setup and the boot log say the same of one
+/// boot: the path alone, the path with its STARK, and a proof refused.
+#[test]
+fn every_screen_gives_the_proof_one_verdict() {
+    alone("live::every_screen_gives_the_proof_one_verdict", || {
+        let told = [
+            (KernelProof::PathOnly, "not checked", "Path only, no STARK", "NOT CHECKED"),
+            (KernelProof::Stark, "passed", "Valid", "VERIFIED"),
+            (KernelProof::Refused, "REFUSED", "Not valid", "FAILED"),
+        ];
+        for (proof, loading, setup, log) in told {
+            let mut lines = Vec::new();
+            shoot(1920, 1080, 0, || {
+                start();
+                pass(MEASURE);
+                pass(SIGNATURE);
+                live::event(PROOF, Running);
+                live::proved(proof, &[0x5A; 32]);
+                let end = if proof == KernelProof::Refused { Failed } else { Success };
+                live::event(PROOF, end);
+                lines = take();
+            });
+            assert!(has(&lines, &["PROOF", loading]), "{proof:?}: {lines:?}");
+            let other = told.iter().map(|t| t.1).filter(|&w| w != loading);
+            for word in other {
+                assert!(!has(&lines, &["PROOF", word]), "{proof:?} {word}: {lines:?}");
+            }
+            let facts = Facts::empty().checked(true, proof);
+            let held = proof == KernelProof::Stark;
+            assert_eq!(facts.word(Fact::KernelProof), setup.as_bytes());
+            assert!(facts.kind(Fact::KernelProof) == Kind::Checked(held), "{proof:?}");
+            assert!(facts.kind(Fact::KernelRoot) == Kind::Checked(held), "{proof:?}");
+            let unchecked = facts.why(Fact::KernelProof) == b"No STARK checked on this boot";
+            assert_eq!(unchecked, proof == KernelProof::PathOnly);
+            assert_eq!(State::of(proof).word(), log.as_bytes());
+        }
     });
 }
 

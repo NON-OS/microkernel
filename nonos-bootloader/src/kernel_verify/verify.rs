@@ -77,11 +77,7 @@ pub fn verify_kernel_crypto(
     }
     live::event(PROOF, StageStatus::Running);
     verify_kernel_self_attestation(&parsed, &mut result);
-    if result.kernel_attested() {
-        live::proved(cfg!(feature = "dev-attest"), &result.attest_policy().kernel_root);
-    } else {
-        live::done(PROOF);
-    }
+    live::proved(result.proof, &result.attest_policy().kernel_root);
     log_info("kernel_verify", "Cryptographic verification complete");
     Ok(result)
 }

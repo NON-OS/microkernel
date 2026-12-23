@@ -50,7 +50,7 @@ A new resolution asks to be kept, and goes back after 15 seconds without an answ
 
 ## What is locked
 
-The kernel signature, the kernel proof and its root are not options: they stand in white, with a cyan square when they held and an amber dash when they did not ([`nonos-bootloader/src/setup/facts.rs:53`](../../nonos-bootloader/src/setup/facts.rs#L53 "kind")). A locked option is dimmed and shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:95`](../../nonos-bootloader/src/setup/machine.rs#L95 "lock")).
+The kernel signature, the kernel proof and its root are not options: they stand in white, with a cyan square when they held and an amber dash when they did not. A development loader checks the path to the root and no STARK: there the proof reads "Path only, no STARK", with the dash, the same verdict the loading screen and the boot log give ([`nonos-bootloader/src/setup/facts.rs:65`](../../nonos-bootloader/src/setup/facts.rs#L65 "kind")). A locked option is dimmed and shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:95`](../../nonos-bootloader/src/setup/machine.rs#L95 "lock")).
 
 - Kernel self-attestation, the rollback floor and the release keys are shown and never changed here.
 - On a loader built for Hardened, or under the Hardened entry, the policy is fixed at Hardened.
@@ -61,7 +61,7 @@ Beside an IOMMU the line is not locked, because the kernel can find the IOMMU un
 
 A saved Hardened policy holds for the Standard entry too. The menu then marks Standard as ready only where Hardened would start, and a refusal says to press K in the boot menu ([`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "SAVED_POLICY")). A TPM that lost its floor, as after a clear, is one of those cases, and it is named at the entry and on the refusal. Standard chosen in setup counts from the next start when this one was already checked as Hardened.
 
-No serial number, network address or TPM key is shown on any line ([`nonos-bootloader/src/setup/facts.rs:41`](../../nonos-bootloader/src/setup/facts.rs#L41 "word")).
+No serial number, network address or TPM key is shown on any line ([`nonos-bootloader/src/setup/facts.rs:42`](../../nonos-bootloader/src/setup/facts.rs#L42 "word")).
 
 ## How choices are kept
 

@@ -19,21 +19,20 @@
 use super::rows::Row;
 use super::state::State;
 use crate::display::text::Text;
-use crate::kernel_verify::CryptoVerifyResult;
+use crate::kernel_verify::{CryptoVerifyResult, KernelProof};
 
 /// Report the checked enrolment format and the result of its checks.
 pub fn trailer(c: &CryptoVerifyResult) -> Row {
     let t = Text::new();
     let (state, detail) = if !c.proof_present {
         (State::Absent, t.push(b"no membership trailer in a valid footer"))
-    } else if c.path_attested {
+    } else if c.kernel_attested() {
         let root = c.attest_policy().kernel_root;
-        let t = if c.native_path {
-            t.push(b"development native path")
-        } else {
-            t.push(b"STARK + path, proof ").size(c.proof_len)
+        let t = match c.proof {
+            KernelProof::Stark => t.push(b"STARK + path, proof ").size(c.proof_len),
+            _ => t.push(b"path only, no STARK"),
         };
-        (State::Verified, t.push(b", root ").hex(&root[..4]))
+        (State::of(c.proof), t.push(b", root ").hex(&root[..4]))
     } else if c.native_path {
         (State::Failed, t.push(b"native membership did not verify"))
     } else if c.proof_len == 0 {

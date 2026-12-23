@@ -35,7 +35,7 @@ pub fn log_row(row: &Row) {
             logger::log_error(CATEGORY, text);
             log_panel::log_error(bytes);
         }
-        State::Absent | State::NotMeasured | State::Off => {
+        State::Absent | State::NotChecked | State::NotMeasured | State::Off => {
             logger::log_warn(CATEGORY, text);
             log_panel::log_warn(bytes);
         }

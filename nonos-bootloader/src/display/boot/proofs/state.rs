@@ -16,8 +16,11 @@
 
 //! The state word each line of the proofs carries.
 
+use crate::kernel_verify::KernelProof;
+
 /// VERIFIED and FAILED are verdicts this loader reached itself. PRESENT is an
-/// item it carries without checking, for the kernel to check. ON and OFF are
+/// item it carries without checking, for the kernel to check. NOT CHECKED is a
+/// check this loader left out. ON and OFF are
 /// the platform's switches.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum State {
@@ -25,18 +28,29 @@ pub enum State {
     Failed,
     Absent,
     Present,
+    NotChecked,
     NotMeasured,
     On,
     Off,
 }
 
 impl State {
+    /// For the proof of a kernel that carries one.
+    pub const fn of(proof: KernelProof) -> Self {
+        match proof {
+            KernelProof::Refused => State::Failed,
+            KernelProof::PathOnly => State::NotChecked,
+            KernelProof::Stark => State::Verified,
+        }
+    }
+
     pub const fn word(self) -> &'static [u8] {
         match self {
             State::Verified => b"VERIFIED",
             State::Failed => b"FAILED",
             State::Absent => b"ABSENT",
             State::Present => b"PRESENT",
+            State::NotChecked => b"NOT CHECKED",
             State::NotMeasured => b"NOT MEASURED",
             State::On => b"ON",
             State::Off => b"OFF",

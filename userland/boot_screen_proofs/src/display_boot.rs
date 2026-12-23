@@ -18,6 +18,9 @@
 
 #[path = "../../../nonos-bootloader/src/display/boot/ledger/mod.rs"]
 pub mod ledger;
+/// The state words of the boot log.
+#[path = "../../../nonos-bootloader/src/display/boot/proofs/state.rs"]
+pub mod log_state;
 #[path = "../../../nonos-bootloader/src/display/boot/quiet.rs"]
 pub mod quiet;
 #[path = "display_refusal.rs"]

@@ -6,7 +6,7 @@ code. Two checks to start from: the loader resets the machine rather than
 start a kernel whose measurement is not enrolled under the boot root, and
 checks the STARK proof in a release build and the path alone in a
 development build ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:53`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L53 "fatal_reset"),
-[`nonos-bootloader/src/kernel_verify/trailer.rs:31`](../nonos-bootloader/src/kernel_verify/trailer.rs#L31 "dev-attest")); a call whose capability the caller does not hold is refused
+[`nonos-bootloader/src/kernel_verify/trailer.rs:32`](../nonos-bootloader/src/kernel_verify/trailer.rs#L32 "dev-attest")); a call whose capability the caller does not hold is refused
 with EPERM, and a native capsule that calls outside its signed manifest is
 ended with SIGSYS ([`src/syscall/contract/dispatch.rs:35`](../src/syscall/contract/dispatch.rs#L35 "dispatch")).
 

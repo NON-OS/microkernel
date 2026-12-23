@@ -20,17 +20,18 @@
 use super::table::{Fact, FACTS};
 use crate::display::text::Text;
 use crate::display::tui::setup::Kind;
+use crate::kernel_verify::KernelProof;
 
 pub struct Facts {
     words: [Text; FACTS],
-    /// Whether the kernel signature and the kernel proof held.
+    /// Whether the kernel signature held, and what was checked of its proof.
     signed: bool,
-    proven: bool,
+    proof: KernelProof,
 }
 
 impl Facts {
     pub fn empty() -> Self {
-        Self { words: [Text::new(); FACTS], signed: false, proven: false }
+        Self { words: [Text::new(); FACTS], signed: false, proof: KernelProof::Refused }
     }
 
     pub fn with(mut self, f: Fact, words: Text) -> Self {
@@ -42,18 +43,29 @@ impl Facts {
         self.words[f as usize].as_bytes()
     }
 
-    /// What the loader found of the kernel's signature and its proof.
-    pub fn checked(mut self, signed: bool, proven: bool) -> Self {
-        (self.signed, self.proven) = (signed, proven);
-        self
+    /// What the loader found of the kernel's signature and its proof, the same
+    /// verdict the loading screen shows.
+    pub fn checked(mut self, signed: bool, proof: KernelProof) -> Self {
+        (self.signed, self.proof) = (signed, proof);
+        self.with(Fact::KernelProof, Text::new().push(proof.words()))
+    }
+
+    /// Why the line of `f` cannot be changed here.
+    pub fn why(&self, f: Fact) -> &'static [u8] {
+        match (f, self.proof) {
+            (Fact::KernelProof | Fact::KernelRoot, KernelProof::PathOnly) => {
+                b"No STARK checked on this boot"
+            }
+            _ => why(f),
+        }
     }
 
     /// How the line of `f` stands. The kernel was proven under its root when
-    /// its proof held.
+    /// its STARK held.
     pub fn kind(&self, f: Fact) -> Kind {
         match f {
             Fact::Signature => Kind::Checked(self.signed),
-            Fact::KernelProof | Fact::KernelRoot => Kind::Checked(self.proven),
+            Fact::KernelProof | Fact::KernelRoot => Kind::Checked(self.proof == KernelProof::Stark),
             Fact::SavedSettings => Kind::Read,
             _ => Kind::Option,
         }
@@ -61,7 +73,7 @@ impl Facts {
 }
 
 /// Why each of them cannot be changed here.
-pub fn why(f: Fact) -> &'static [u8] {
+fn why(f: Fact) -> &'static [u8] {
     match f {
         Fact::SelfAttestation => b"Fixed by the seal",
         Fact::RollbackFloor => b"Raised only by a release",

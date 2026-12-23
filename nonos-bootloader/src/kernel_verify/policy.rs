@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::proof::KernelProof;
 use super::types::CryptoVerifyResult;
 
 impl CryptoVerifyResult {
     pub fn attest_policy(&self) -> crate::handoff::types::AttestPolicy {
         use crate::handoff::types::AttestPolicy;
-        if self.path_attested {
+        if self.kernel_attested() {
             use super::self_attest::{enrolled_root, BOOT_EPOCH, DEPTH};
             return AttestPolicy {
                 kernel_root: enrolled_root(),
@@ -42,7 +43,9 @@ impl CryptoVerifyResult {
         }
     }
 
+    /// Whether the kernel is enrolled under the root, by the path alone in a
+    /// development loader and with its STARK in every other.
     pub fn kernel_attested(&self) -> bool {
-        self.path_attested
+        self.proof != KernelProof::Refused
     }
 }
