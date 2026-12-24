@@ -57,6 +57,7 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     crate::server::wallpaper_policy::retry(ctx);
     crate::server::installed_apps::load_once(ctx);
     crate::server::store_health::check(ctx);
+    crate::server::disk_health::check(ctx);
     crate::server::jack_follow::follow(ctx, tick_ms.max(0) as u64);
     // Asks the policy store, so not while it is quiet (refresh_clock).
     if ctx.readings.policy_gap.due(tick_ms.max(0) as u64) {

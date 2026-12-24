@@ -1,0 +1,63 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the shell says of the boot disk, from the four bytes the kernel
+//! serves (src/hardware/block_device/disk_record.rs): it waits in silence
+//! while the disk is on its way, and says once why saving is off, in a
+//! line a toast holds whole.
+
+use crate::store_state::disk_word::{disk_word, DiskWord, WAITING_LINE};
+use crate::toast_state::toast::TOAST_TEXT_MAX;
+
+const KERNEL: &str = include_str!("../../../../../src/hardware/block_device/disk_record.rs");
+const SHELL: &str = include_str!("../../../../capsule_desktop_shell/src/server/disk_health.rs");
+
+#[test]
+fn the_records_the_kernel_serves_read_as_it_means_them() {
+    assert!(KERNEL.contains("pub(crate) const fn disk_state_record(state: u8, why: u8)"));
+    assert!(
+        KERNEL.contains("[VERSION, state, why, 0]") && KERNEL.contains("const VERSION: u8 = 1;")
+    );
+    assert_eq!(disk_word(&[1, 0, 0, 0]), Some(DiskWord::Waiting));
+    assert_eq!(disk_word(&[1, 1, 0, 0]), Some(DiskWord::Settled), "kept");
+    assert_eq!(disk_word(&[1, 3, 0, 0]), Some(DiskWord::Settled), "no NONOS disk");
+    for why in 1..=4 {
+        let Some(DiskWord::Off(line)) = disk_word(&[1, 2, why, 0]) else { panic!("why {why}") };
+        assert!(line.starts_with(b"Saving off"), "why {why}");
+        assert!(line.len() <= TOAST_TEXT_MAX, "why {why} cut in a toast");
+    }
+    assert!(WAITING_LINE.len() <= TOAST_TEXT_MAX);
+}
+
+#[test]
+fn a_record_it_cannot_read_is_never_taken_for_saving_on() {
+    for bad in [&[2u8, 1, 0, 0][..], &[1, 2, 0, 0], &[1, 2, 9, 0], &[1, 4, 0, 0], &[1, 1, 0], &[]] {
+        assert_eq!(disk_word(bad), None, "{bad:?}");
+    }
+}
+
+#[test]
+fn the_wait_is_a_notice_after_a_delay_and_saving_off_is_held() {
+    let flat: String = SHELL.split_whitespace().collect();
+    let at = |s: &str| {
+        let s: String = s.split_whitespace().collect();
+        flat.find(&s).unwrap_or_else(|| panic!("no {s}"))
+    };
+    assert!(SHELL.contains("const SHOWN_AFTER_MS: i64 = 20_000;"));
+    assert!(at("SHOWN_AFTER_MS &&") < at("ctx.toasts.push(WAITING_LINE, NotifyLevel::Info, now);"));
+    assert!(SHELL.contains("ctx.toasts.push_held(line, NotifyLevel::Warn, now);"));
+    assert_eq!(SHELL.matches("toasts.push").count(), 2, "another toast");
+}

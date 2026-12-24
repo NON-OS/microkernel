@@ -26,6 +26,7 @@ pub mod boot_attest;
 pub mod boot_facts;
 mod calls;
 mod dev;
+pub mod install_source;
 mod jobs;
 mod machine;
 mod objects;

@@ -73,6 +73,9 @@ pub mod store_state {
     pub use notify::NotifyLevel;
     #[path = "../../../capsule_desktop_shell/src/state/store_word.rs"]
     pub mod store_word;
+    // What it says of the boot disk the kernel record names.
+    #[path = "../../../capsule_desktop_shell/src/state/disk_word.rs"]
+    pub mod disk_word;
 }
 
 // How long the shell's tick lets a quiet service be (policy, installer), and
