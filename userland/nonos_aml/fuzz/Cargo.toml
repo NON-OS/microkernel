@@ -60,4 +60,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "battery"
+path = "fuzz_targets/battery.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
