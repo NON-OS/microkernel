@@ -51,6 +51,7 @@ fn what_a_link_at_the_last_component_meets() {
     assert_eq!(walk_as(&s, Ok(PID), OP_COPY, 0, &["/tmp/l", "/tmp/c"]), Ok(None));
     assert_eq!(walk_as(&s, Ok(PID), OP_RENAME, 0, &["/tmp/l", "/tmp/m"]), Ok(None));
     assert_eq!(walk_as(&s, Ok(PID), OP_STAT, REQ_NOFOLLOW, &["/tmp/l"]), Ok(None));
+    assert_eq!(walk_as(&s, Ok(PID), OP_SETTIMES, REQ_NOFOLLOW, &["/tmp/l"]), Ok(None));
     assert_eq!(walk_as(&s, Ok(PID), OP_OPEN, 0, &["/tmp/d"]), Ok(None));
 }
 
@@ -90,8 +91,10 @@ fn a_link_reached_through_a_parent_link_keeps_its_rules() {
 #[test]
 fn no_op_asked_not_to_follow_goes_through_a_last_link() {
     let s = linked();
-    for op in [OP_CHMOD, OP_TRUNCATE, OP_SETTIMES, OP_LIST, OP_DIRSTAT] {
+    for op in [OP_CHMOD, OP_TRUNCATE, OP_LIST, OP_DIRSTAT] {
         assert_eq!(refused(&s, op, REQ_NOFOLLOW, &["/tmp/l"]), Some(ELOOP), "op {op}");
         assert_eq!(led(&s, op, 0, &["/tmp/l"]), ["/tmp/d"], "op {op}");
     }
+    // SETTIMES asked not to follow sets the link itself (link_times_tests).
+    assert_eq!(led(&s, OP_SETTIMES, 0, &["/tmp/l"]), ["/tmp/d"]);
 }

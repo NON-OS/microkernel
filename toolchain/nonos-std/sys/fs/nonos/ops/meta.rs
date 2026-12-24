@@ -48,8 +48,8 @@ pub fn set_times(p: &Path, times: FileTimes) -> io::Result<()> {
     settimes(p, times, 0)
 }
 
-// The store keeps no times of a link, so at a link this is refused ELOOP
-// rather than setting the times of the target the caller asked to leave.
+// At a link the store sets the times of the link, or refuses EACCES, rather
+// than setting the times of the target the caller asked to leave.
 pub fn set_times_nofollow(p: &Path, times: FileTimes) -> io::Result<()> {
     settimes(p, times, REQ_NOFOLLOW)
 }

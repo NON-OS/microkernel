@@ -5,12 +5,12 @@ ADR 0006: the record of unit L1 of the
 [units](0006-clang-lld-image-bound-links-units.md) page, built
 with its tests and planted reverts, after a review that accepted it.
 
-- The store: [`links.rs:47`](../userland/capsule_vfs/src/store/fdtable/links.rs#L47 "stamp") stamps a link with the
+- The store: [`links.rs:52`](../userland/capsule_vfs/src/store/fdtable/links.rs#L52 "stamp") stamps a link with the
   root of its maker, a normalized path alone
   ([`stamp.rs:29`](../userland/capsule_vfs/src/store/fdtable/rooted/stamp.rs#L29 "pub struct Stamp")), in a map by name
-  ([`links.rs:40`](../userland/capsule_vfs/src/store/fdtable/links.rs#L40 "type Links")). [`make.rs:38`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L38 "make_link")
+  ([`links.rs:45`](../userland/capsule_vfs/src/store/fdtable/links.rs#L45 "type Links")). [`make.rs:38`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L38 "make_link")
   takes `CallerRoot` with no default and refuses a name past 255 bytes;
-  [`make.rs:94`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L94 "read_link") reads a stamp to its root alone.
+  [`make.rs:96`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L96 "read_link") reads a stamp to its root alone.
 - Place and reading: [`place.rs:54`](../userland/capsule_vfs/src/store/fdtable/rooted/place.rs#L54 "rooted_place"),
   the second clause for every link ([`place.rs:71`](../userland/capsule_vfs/src/store/fdtable/rooted/place.rs#L71 "may_stand")),
   and [`fold.rs:48`](../userland/capsule_vfs/src/store/fdtable/rooted/fold.rs#L48 "fold_within"), refused, never clamped.
@@ -24,7 +24,7 @@ with its tests and planted reverts, after a review that accepted it.
 - Held behind L0: the link handlers took a second answer after the gate
   and handed the store only `Unrooted`; L2 carries one answer instead,
   and L3 hands it to the store
-  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")). mkdir takes the same `CallerRoot` and refuses `Unknown`
+  ([`dispatch.rs:120`](../userland/capsule_vfs/src/server/dispatch.rs#L120 "one.get().clone()")). mkdir takes the same `CallerRoot` and refuses `Unknown`
   ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")).
 - The tests: each L1 row of the tests page, split by subject:
   [`vfs_rooted_link_store_tests.rs:45`](../userland/fs_proofs/src/vfs_rooted_link_store_tests.rs#L45 "a_rooted_link_stands"),

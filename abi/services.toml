@@ -111,7 +111,8 @@ WRITE = 0x10
 # name never both succeed (O_CREAT|O_EXCL, lock files, mkstemp). EXCL alone is EINVAL.
 
 [vfs.request_flags]
-NOFOLLOW = 0x1    # STAT shows a link at the last component; every other op refuses one (ELOOP)
+NOFOLLOW = 0x1    # STAT shows a link at the last component and SETTIMES sets its times (EACCES
+                  # to a caller that may not use it); no read moves them; every other op refuses one (ELOOP)
 
 [vfs.mkdir_flags]
 PARENTS = 0x1

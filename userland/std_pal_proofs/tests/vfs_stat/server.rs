@@ -48,9 +48,10 @@ pub mod store {
             Ok(99)
         }
 
-        // A link stands at `l` alone: 7 bytes of target, born at 40.
-        pub fn link_stat(&self, path: &str) -> Option<(u64, u64, u64)> {
-            (path == "l").then_some((7, 40, 77))
+        // A link stands at `l` alone: 7 bytes of target, modified at 41,
+        // accessed at 42, born at 43.
+        pub fn link_stat(&self, path: &str) -> Option<(u64, [u64; 3], u64)> {
+            (path == "l").then_some((7, [41, 42, 43], 77))
         }
     }
 }

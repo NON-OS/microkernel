@@ -72,5 +72,13 @@ mod rooted_link_open_tests;
 mod rooted_link_shut_tests;
 #[path = "vfs_rooted_link_use_tests.rs"]
 mod rooted_link_use_tests;
+#[path = "../../capsule_vfs/src/server/handlers/settimes.rs"]
+mod settimes;
 #[path = "vfs_link_wire_tests.rs"]
 mod tests;
+#[path = "vfs_link_times_kept_tests.rs"]
+mod times_kept_tests;
+#[path = "vfs_link_times_refusal_tests.rs"]
+mod times_refusal_tests;
+#[path = "vfs_link_times_tests.rs"]
+mod times_tests;
