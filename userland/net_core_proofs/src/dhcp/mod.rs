@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What net.core's DHCP client puts on the wire, how often it asks with no
-//! server answering, and which offer and ack it takes a lease from.
+//! server answering, which offer and ack it takes a lease from, and that an
+//! IPv6 network is not heard.
 
 #[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/backoff.rs"]
@@ -28,11 +29,15 @@ mod create;
 mod device;
 // An exchange with the server played by the proofs.
 pub mod exchange;
+// Frames handed to the stack as its card receives them.
 #[cfg(test)]
 mod exchange_tests;
+pub mod inbound;
 #[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/install_dns_socket.rs"]
 mod install_dns_socket;
+#[cfg(test)]
+mod ipv6_inbound_tests;
 #[cfg(test)]
 mod privacy_boot_tests;
 #[cfg(test)]
