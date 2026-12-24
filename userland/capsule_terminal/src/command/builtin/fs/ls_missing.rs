@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The line `ls` prints for a directory operand that listed nothing and
-//! is not there. The shell expands no wildcard, so `ls /dir/*` asks for a
+//! is not there, or whose listing vfs refused. The shell expands no wildcard, so `ls /dir/*` asks for a
 //! directory named `*`; an empty listing alone reads as an empty folder,
 //! so a stat of the operand tells the two apart.
 
@@ -29,6 +29,23 @@ pub fn missing_line(dir: &[u8], found: Result<Option<(u64, bool)>, &str>) -> Opt
         Ok(None) => b"No such file or directory",
         Err(e) => e.as_bytes(),
     };
+    Some(cannot_access(dir, why))
+}
+
+/// The words for a listing vfs refused with `status`, as Linux ls says the
+/// two a person meets, and else `told`, the vfs client message for it.
+#[must_use]
+pub fn status_words(status: i32, told: &'static str) -> &'static [u8] {
+    match status {
+        -2 => b"No such file or directory",
+        -20 => b"Not a directory",
+        _ => told.as_bytes(),
+    }
+}
+
+/// `ls: cannot access '<dir>': <why>`, the directory without its slash.
+#[must_use]
+pub fn cannot_access(dir: &[u8], why: &[u8]) -> Vec<u8> {
     let shown = match dir.strip_suffix(b"/") {
         Some(trimmed) if !trimmed.is_empty() => trimmed,
         Some(_) | None => dir,
@@ -37,5 +54,5 @@ pub fn missing_line(dir: &[u8], found: Result<Option<(u64, bool)>, &str>) -> Opt
     line.extend_from_slice(shown);
     line.extend_from_slice(b"': ");
     line.extend_from_slice(why);
-    Some(line)
+    line
 }
