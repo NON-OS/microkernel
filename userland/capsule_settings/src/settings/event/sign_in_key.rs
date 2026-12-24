@@ -16,8 +16,9 @@
 
 //! The keys of the page a network that wants a sign-in is explained on
 //! (ui/sign_in_page.rs): S on the Network page opens it when the network
-//! wants one, and while it is open Escape, Enter and Space close it and
-//! no other key reaches the page under it.
+//! wants one and no text field has the keyboard, and while it is open
+//! Escape, Enter and Space close it and no other key reaches the page
+//! under it.
 
 use nonos_app_skeleton::{EventOutcome, KEY_ENTER, KEY_ESC};
 
@@ -35,9 +36,15 @@ pub(super) fn sign_in_key(state: &mut State, code: u32) -> Option<EventOutcome> 
         }
         return Some(EventOutcome::Idle);
     }
-    if matches!(code, 0x53 | 0x73) && can_open(state) {
+    if matches!(code, 0x53 | 0x73) && !typing(state) && can_open(state) {
         open(state);
         return Some(EventOutcome::Repaint);
     }
     None
+}
+
+/// Whether a text field has the keyboard: the search box, a value being
+/// edited or the Wi-Fi passphrase. Letters then belong to the field.
+fn typing(state: &State) -> bool {
+    state.search.focused || state.editing || state.wifi_pass.active
 }
