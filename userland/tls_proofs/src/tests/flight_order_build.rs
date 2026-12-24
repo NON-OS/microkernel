@@ -44,7 +44,8 @@ pub(super) fn flight_of(parts: &[&[u8]]) -> Vec<u8> {
     for part in parts {
         transcript.push(part);
     }
-    let mac = crate::finished_value::finished_value(&state.keys.server_secret, &transcript.digest())
+    let (hash, secret) = (transcript.hash(), state.keys.server_secret());
+    let mac = crate::finished_value::finished_value(hash, secret, &transcript.digest())
         .expect("finished");
     let mut finished = vec![20, 0, 0, 32];
     finished.extend_from_slice(&mac);

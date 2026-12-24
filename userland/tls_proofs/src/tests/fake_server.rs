@@ -75,8 +75,15 @@ impl Wire {
     /// Seal `body` as one application record of inner type `kind` and send it.
     pub(crate) fn send_record(&mut self, kind: u8, body: &[u8]) {
         let app = self.app.clone().expect("the handshake is done");
-        let record = crate::record_seal::seal(app.suite, &app.server_key, &app.server_iv, self.seq, kind, body)
-            .expect("seal");
+        let record = crate::record_seal::seal(
+            app.suite,
+            &app.server_key,
+            &app.server_iv,
+            self.seq,
+            kind,
+            body,
+        )
+        .expect("seal");
         self.seq += 1;
         self.send_raw(&record);
     }
@@ -162,19 +169,38 @@ fn certificate(point: &[u8]) -> Vec<u8> {
     let alg = seq(&[&tlv(0x06, &ecdsa_sha256)]);
     let name = seq(&[&tlv(0x31, &seq(&[&tlv(0x06, &[0x55, 0x04, 0x03]), &tlv(0x0c, b"relay")]))]);
     let validity = seq(&[&tlv(0x17, b"260101000000Z"), &tlv(0x17, b"270101000000Z")]);
-    let tbs = seq(&[&tlv(0xa0, &tlv(0x02, &[2])), &tlv(0x02, &[1]), &alg, &name, &validity, &name, &spki]);
+    let tbs = seq(&[
+        &tlv(0xa0, &tlv(0x02, &[2])),
+        &tlv(0x02, &[1]),
+        &alg,
+        &name,
+        &validity,
+        &name,
+        &spki,
+    ]);
     seq(&[&tbs, &alg, &tlv(0x03, &[0, 0x30, 0x00])])
 }
 
 /// The server's whole first flight for this ClientHello record, and the
 /// application keys it leads to.
-fn answer(client_record: &[u8], after_ee: &[u8], after_cert: &[u8]) -> (Vec<u8>, TrafficKeys, (TrafficKeys, Transcript)) {
+fn answer(
+    client_record: &[u8],
+    after_ee: &[u8],
+    after_cert: &[u8],
+) -> (Vec<u8>, TrafficKeys, (TrafficKeys, Transcript)) {
     let (ch, client_pub, sid) = client_share(client_record);
     let private = [0x42u8; 32];
     let mut public = [0u8; 32];
     assert_eq!(nonos_libc::crypto_x25519_public(private.as_ptr(), public.as_mut_ptr()), 32);
     let mut shared = [0u8; 32];
-    assert_eq!(nonos_libc::crypto_x25519_shared(private.as_ptr(), client_pub.as_ptr(), shared.as_mut_ptr()), 32);
+    assert_eq!(
+        nonos_libc::crypto_x25519_shared(
+            private.as_ptr(),
+            client_pub.as_ptr(),
+            shared.as_mut_ptr()
+        ),
+        32
+    );
 
     let mut sh = alloc::vec![0x03, 0x03];
     sh.extend_from_slice(&[0x5A; 32]);
@@ -182,13 +208,15 @@ fn answer(client_record: &[u8], after_ee: &[u8], after_cert: &[u8]) -> (Vec<u8>,
     sh.extend_from_slice(&sid);
     sh.extend_from_slice(&SUITE.to_be_bytes());
     sh.push(0);
-    let mut ext = alloc::vec![0x00, 0x2b, 0x00, 0x02, 0x03, 0x04, 0x00, 0x33, 0x00, 0x24, 0x00, 0x1d, 0x00, 0x20];
+    let mut ext = alloc::vec![
+        0x00, 0x2b, 0x00, 0x02, 0x03, 0x04, 0x00, 0x33, 0x00, 0x24, 0x00, 0x1d, 0x00, 0x20
+    ];
     ext.extend_from_slice(&public);
     sh.extend_from_slice(&(ext.len() as u16).to_be_bytes());
     sh.extend_from_slice(&ext);
     let sh = handshake(2, &sh);
 
-    let mut transcript = Transcript::new();
+    let mut transcript = Transcript::new(crate::digest::Hash::of(SUITE));
     transcript.push(&ch);
     transcript.push(&sh);
     let keys = crate::schedule::handshake_keys(&shared, &transcript.digest(), SUITE).expect("keys");
@@ -221,7 +249,10 @@ fn answer(client_record: &[u8], after_ee: &[u8], after_cert: &[u8]) -> (Vec<u8>,
     cv.extend_from_slice(der.as_bytes());
     let cv = handshake(15, &cv);
     transcript.push(&cv);
-    let mac = crate::finished_value::finished_value(&keys.server_secret, &transcript.digest()).expect("mac");
+    let hash = transcript.hash();
+    let mac =
+        crate::finished_value::finished_value(hash, keys.server_secret(), &transcript.digest())
+            .expect("mac");
     let fin = handshake(20, &mac);
     transcript.push(&fin);
     let app = crate::app_keys::app_keys(&keys, &transcript.digest()).expect("app keys");
@@ -230,7 +261,8 @@ fn answer(client_record: &[u8], after_ee: &[u8], after_cert: &[u8]) -> (Vec<u8>,
     flight.extend_from_slice(&(sh.len() as u16).to_be_bytes());
     flight.extend_from_slice(&sh);
     let msgs = [ee, after_ee.to_vec(), cm, after_cert.to_vec(), cv, fin].concat();
-    let sealed = crate::record_seal::seal(SUITE, &keys.server_key, &keys.server_iv, 0, 22, &msgs).expect("seal");
+    let sealed = crate::record_seal::seal(SUITE, &keys.server_key, &keys.server_iv, 0, 22, &msgs)
+        .expect("seal");
     flight.extend_from_slice(&sealed);
     (flight, app, (keys, transcript))
 }

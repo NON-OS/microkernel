@@ -67,5 +67,6 @@ pub(super) fn finished(body: &[u8], state: &mut ScanState) -> bool {
     if !*state.validated {
         return false;
     }
-    super::finished_verify::verify(state.secret, &state.transcript.digest(), body)
+    let hash = state.transcript.hash();
+    super::finished_verify::verify(hash, state.secret, &state.transcript.digest(), body)
 }

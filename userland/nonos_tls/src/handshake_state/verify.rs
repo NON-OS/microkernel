@@ -41,7 +41,7 @@ impl HandshakeState {
         let mut validated = false;
         let mut request_context = None;
         let mut state = ScanState {
-            secret: &self.keys.server_secret,
+            secret: self.keys.server_secret(),
             transcript: &mut transcript,
             host,
             now,
@@ -61,7 +61,7 @@ impl HandshakeState {
                 transcript.push(message);
                 transcript.digest()
             }
-            None => transcript_hash,
+            None => transcript_hash.clone(),
         };
         Ok(ServerComplete {
             handshake: self.keys.clone(),

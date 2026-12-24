@@ -18,12 +18,21 @@ use super::traffic_keys::TrafficKeys;
 
 /// The application traffic keys, given the hash of ClientHello..server Finished.
 /// The master secret takes the handshake secret's place in the block.
-pub fn app_keys(handshake: &TrafficKeys, th: &[u8; 32]) -> Option<TrafficKeys> {
-    use super::schedule::{secret, stage, EMPTY_HASH};
+pub fn app_keys(handshake: &TrafficKeys, th: &[u8]) -> Option<TrafficKeys> {
+    use super::digest::{Hash, MAX};
+    use super::schedule::{empty, secret, stage};
+    let hash = Hash::of(handshake.suite);
     TrafficKeys::build(handshake.suite, |s| {
-        let (zero, mut derived) = ([0u8; 32], [0u8; 32]);
-        let ok = secret(&handshake.handshake_secret, b"derived", &EMPTY_HASH, &mut derived)
-            && super::hkdf::extract(&derived, &zero, &mut s.handshake_secret);
+        let n = hash.out_len();
+        let (zero, mut derived) = ([0u8; MAX], [0u8; MAX]);
+        let (base, _, _) = s.split_mut();
+        let ok = secret(
+            hash,
+            handshake.handshake_secret(),
+            b"derived",
+            &empty(handshake.suite),
+            &mut derived[..n],
+        ) && super::hkdf::extract(hash, &derived[..n], &zero[..n], base);
         super::traffic_keys::wipe(&mut derived);
         ok && stage(s, th, b"c ap traffic", b"s ap traffic", handshake.suite)
     })

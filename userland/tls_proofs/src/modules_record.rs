@@ -16,6 +16,8 @@
 
 /* The records and sessions of nonos_tls, at the crate root where they name themselves. */
 
+#[path = "../../nonos_tls/src/digest.rs"]
+pub mod digest;
 #[path = "../../nonos_tls/src/handshake_step.rs"]
 pub mod handshake_step;
 #[path = "../../nonos_tls/src/hash_sha256.rs"]
@@ -26,8 +28,8 @@ pub mod hello_retry;
 pub mod hkdf;
 #[path = "../../nonos_tls/src/hkdf_label.rs"]
 pub mod hkdf_label;
-#[path = "../../nonos_tls/src/hmac_sha256.rs"]
-pub mod hmac_sha256;
+#[path = "../../nonos_tls/src/hmac.rs"]
+pub mod hmac;
 #[path = "../../nonos_tls/src/inner_plain.rs"]
 pub mod inner_plain;
 #[path = "../../nonos_tls/src/nonce.rs"]

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::digest::{Digest, Hash};
+
 /// The Finished verify_data for `secret`, given the transcript hash it covers.
-pub fn finished_value(secret: &[u8; 32], th: &[u8; 32]) -> Option<[u8; 32]> {
-    let mut key = super::finished_key::finished_key(secret)?;
-    let value = super::hmac_sha256::tag(&key, &[th]);
-    super::traffic_keys::wipe(&mut key);
-    value
+pub fn finished_value(hash: Hash, secret: &[u8], th: &[u8]) -> Option<Digest> {
+    let key = super::finished_key::finished_key(hash, secret)?;
+    super::hmac::tag(hash, &key, &[th])
 }

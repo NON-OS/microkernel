@@ -21,7 +21,8 @@ use alloc::vec::Vec;
 use super::transcript::Transcript;
 
 pub struct ScanState<'a> {
-    pub secret: &'a [u8; 32],
+    /// The server's handshake traffic secret, its Finished is keyed from.
+    pub secret: &'a [u8],
     pub transcript: &'a mut Transcript,
     pub host: &'a [u8],
     pub now: u64,

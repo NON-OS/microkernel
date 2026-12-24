@@ -22,7 +22,8 @@
 const SERVER_KEYS: &str = include_str!("../../../nonos_tls/src/server_keys.rs");
 const P256: &str = include_str!("../../../nonos_tls/src/p256_share.rs");
 const HKDF: &str = include_str!("../../../nonos_tls/src/hkdf.rs");
-const HMAC: &str = include_str!("../../../nonos_tls/src/hmac_sha256.rs");
+const HMAC: &str = include_str!("../../../nonos_tls/src/hmac.rs");
+const DIGEST: &str = include_str!("../../../nonos_tls/src/digest.rs");
 const FINISHED: &str = include_str!("../../../nonos_tls/src/finished_value.rs");
 const VERIFY: &str = include_str!("../../../nonos_tls/src/finished_verify.rs");
 const FLIGHT: &str = include_str!("../../../nonos_tls/src/flight.rs");
@@ -54,8 +55,12 @@ fn the_ecdhe_secret_goes_once_the_schedule_has_it() {
 fn hkdf_hmac_and_finished_wipe_what_they_derive() {
     assert!(HKDF.contains("wipe(&mut prev);\n    wipe(&mut block);\n    ok"));
     assert!(before(HMAC, "out.copy_from_slice(&bytes);", "super::traffic_keys::wipe(&mut bytes);"));
-    assert!(FINISHED.contains("super::traffic_keys::wipe(&mut key);"));
-    assert!(VERIFY.contains("super::traffic_keys::wipe(&mut key);"));
+    // The Finished key is a Digest, which is wiped where it lies when dropped.
+    assert!(FINISHED.contains("let key = super::finished_key::finished_key(hash, secret)?;"));
+    assert!(VERIFY.contains("let Some(key) = super::finished_key::finished_key(hash, secret)"));
+    assert!(DIGEST.contains(
+        "impl Drop for Digest {\n    fn drop(&mut self) {\n        super::traffic_keys::wipe(&mut self.bytes);"
+    ));
     assert!(SCHEDULE.contains("wipe(&mut early);") && SCHEDULE.contains("wipe(&mut derived);"));
 }
 

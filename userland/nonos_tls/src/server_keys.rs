@@ -33,7 +33,7 @@ pub fn server_keys(client: &ClientFlight, record: &[u8]) -> Option<ServerContext
         super::traffic_keys::wipe(&mut shared);
         return None;
     }
-    let mut transcript = Transcript::new();
+    let mut transcript = Transcript::new(super::digest::Hash::of(suite));
     transcript.push(&client.handshake);
     transcript.push(server_hello);
     // The ECDHE secret recovers every key of the connection: it goes once
@@ -48,7 +48,9 @@ pub fn server_keys(client: &ClientFlight, record: &[u8]) -> Option<ServerContext
 fn agree(client: &ClientFlight, peer: &ServerShare, shared: &mut [u8; 32]) -> bool {
     match peer {
         #[cfg(feature = "inproc-crypto")]
-        ServerShare::X25519(key) => super::crypto_inproc::x25519_shared(&client.private, key, shared),
+        ServerShare::X25519(key) => {
+            super::crypto_inproc::x25519_shared(&client.private, key, shared)
+        }
         #[cfg(not(feature = "inproc-crypto"))]
         ServerShare::X25519(key) => {
             nonos_libc::x25519_shared_into(&client.private, key, shared) == 32

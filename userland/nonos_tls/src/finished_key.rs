@@ -14,12 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub fn finished_key(secret: &[u8; 32]) -> Option<[u8; 32]> {
-    let mut out = [0u8; 32];
-    if super::expand_label::expand_label(secret, b"finished", &[], &mut out) {
-        Some(out)
-    } else {
-        super::traffic_keys::wipe(&mut out);
-        None
-    }
+use super::digest::{Digest, Hash};
+
+pub fn finished_key(hash: Hash, secret: &[u8]) -> Option<Digest> {
+    let mut out = Digest::zero(hash);
+    super::expand_label::expand_label(hash, secret, b"finished", &[], out.bytes_mut())
+        .then_some(out)
 }

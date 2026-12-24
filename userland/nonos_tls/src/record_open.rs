@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use super::constants::SUITE_AES128_GCM_SHA256;
+use super::constants::{SUITE_AES128_GCM_SHA256, SUITE_AES256_GCM_SHA384, SUITE_CHACHA20_SHA256};
 
 /// RFC 8446 5.2: a protected record's body is at most 2^14 + 256 bytes.
 const CIPHERTEXT_MAX: usize = (1 << 14) + 256;
@@ -37,12 +37,16 @@ pub fn open(suite: u16, key: &[u8; 32], iv: &[u8; 12], seq: u64, record: &[u8]) 
         return None;
     }
     let nonce = super::nonce::nonce(iv, seq);
-    let plain = if suite == SUITE_AES128_GCM_SHA256 {
-        let mut k = [0u8; 16];
-        k.copy_from_slice(&key[..16]);
-        super::aes_gcm::open(&k, &nonce, &record[..5], &record[5..])?
-    } else {
-        super::chacha_record::open(key, &nonce, &record[..5], &record[5..])?
+    // Each suite by name: a suite no arm names opens nothing.
+    let plain = match suite {
+        SUITE_AES128_GCM_SHA256 => {
+            super::aes_gcm::open(&key[..16], &nonce, &record[..5], &record[5..])?
+        }
+        SUITE_AES256_GCM_SHA384 => super::aes_gcm::open(key, &nonce, &record[..5], &record[5..])?,
+        SUITE_CHACHA20_SHA256 => {
+            super::chacha_record::open(key, &nonce, &record[..5], &record[5..])?
+        }
+        _ => return None,
     };
     (plain.len() <= PLAINTEXT_MAX).then_some(plain)
 }

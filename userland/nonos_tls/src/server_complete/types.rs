@@ -20,6 +20,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
+use crate::digest::Digest;
 use crate::traffic_keys::TrafficKeys;
 
 pub struct ServerComplete {
@@ -27,7 +28,7 @@ pub struct ServerComplete {
     pub app: TrafficKeys,
     /// Hash of ClientHello through the server Finished, which the client
     /// Finished and the application keys are both computed over.
-    pub transcript_hash: [u8; 32],
+    pub transcript_hash: Digest,
     /// The Certificate message body, so a caller that authenticates the peer
     /// itself can reach the leaf. Empty if none arrived.
     pub certificates: Vec<u8>,
@@ -37,5 +38,5 @@ pub struct ServerComplete {
     /// Hash of ClientHello through the client's own Certificate when it owes
     /// one, else the same as `transcript_hash`. The client Finished covers
     /// this; the application keys never do.
-    pub finished_hash: [u8; 32],
+    pub finished_hash: Digest,
 }
