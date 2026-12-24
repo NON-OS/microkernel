@@ -274,6 +274,10 @@
       "target": "wake"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "prt"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
