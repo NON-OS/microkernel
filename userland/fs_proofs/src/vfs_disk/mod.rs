@@ -56,6 +56,8 @@ mod tests_remove;
 #[cfg(test)]
 mod tests_streamed;
 #[cfg(test)]
+mod tests_streamed_hold;
+#[cfg(test)]
 mod tests_streamed_read;
 #[cfg(test)]
 mod tests_tool_persist;

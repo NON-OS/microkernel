@@ -19,7 +19,20 @@
 //! the disk. A read or a write with no disk selected is ENODEV, as the
 //! kernel's one table for both (store_errno.rs) answers.
 
+use std::cell::Cell;
+
 use crate::disk::{DISK, SECTOR};
+
+thread_local! {
+    /// Store reads asked of this thread's disk, answered or not, so a proof
+    /// can say how many device requests one vfs request held the server for.
+    static READS: Cell<usize> = const { Cell::new(0) };
+}
+
+/// Store reads asked so far on this thread.
+pub fn store_reads() -> usize {
+    READS.with(Cell::get)
+}
 
 const STORE_BASE_LBA: u64 = 256;
 const PLAN_LBA: u64 = 245_760;
@@ -31,6 +44,7 @@ const ENODEV: i64 = -19;
 const EINVAL: i64 = -22;
 
 pub fn mk_store_read(lba: u64, buf: *mut u8, len: usize) -> i64 {
+    READS.with(|n| n.set(n.get().saturating_add(1)));
     if buf.is_null() || len == 0 || len > MAX_READ || len % SECTOR != 0 {
         return EINVAL;
     }

@@ -44,7 +44,7 @@ pub use drive::{mk_cap_check, mk_drive_read, mk_getpid, mk_time_millis};
 pub use file_root::{mk_file_root, set_file_root};
 pub use keeping::{mk_keeping, set_keeping};
 pub use liveness::{end_pid, mk_pid_alive, take_alive_asks};
-pub use store::{mk_store_read, mk_store_write};
+pub use store::{mk_store_read, mk_store_write, store_reads};
 pub use thread::mk_syscall_raw;
 
 mod safe_forms;
