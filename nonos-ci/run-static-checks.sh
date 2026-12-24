@@ -5405,7 +5405,7 @@ fi
 # kernel refusal of a send outside it never meets a send the code makes
 # (INT-2026-001).
 if peers_out="$(python3 -m unittest -q nonos-ci/test_ipc_peers_net.py nonos-ci/test_ipc_peers.py \
-    nonos-ci/test_ipc_peers_port.py 2>&1 && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
+    nonos-ci/test_ipc_peers_port.py nonos-ci/test_ipc_peers_reach.py 2>&1 && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
     note ok "every capsule's IPC peer list covers the services its code names (ipc_peers)"
 else
     printf '%s\n' "${peers_out}" >&2
