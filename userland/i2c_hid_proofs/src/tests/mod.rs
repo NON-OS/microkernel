@@ -67,6 +67,7 @@ mod reset_more_tests;
 mod reset_tests;
 mod retain_tests;
 mod rng;
+mod screen_lift_tests;
 mod screen_tests;
 mod service;
 mod setup_tests;

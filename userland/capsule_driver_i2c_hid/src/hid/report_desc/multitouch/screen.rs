@@ -24,6 +24,11 @@ use super::frame::Frame;
 
 pub const ABS_MAX: u32 = 0x7FFF;
 
+/// How long a finger may go unheard before it is lifted. A touchscreen
+/// reports its contacts at its report rate, 100 Hz or more, for as long as
+/// one touches, so a silence this long is a lift report lost.
+pub const SILENT_MS: u64 = 300;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ScreenEvent {
     Press(u32, u32),
@@ -35,6 +40,9 @@ pub enum ScreenEvent {
 pub struct Screen {
     /// The finger the pointer follows.
     held: Option<u32>,
+    /// A frame came since the last tick; none has since `quiet_from`.
+    heard: bool,
+    quiet_from: u64,
 }
 
 impl Screen {
@@ -57,7 +65,27 @@ impl Screen {
             _ => [None, None],
         };
         self.held = t.map(|t| t.id);
+        self.heard = true;
         events
+    }
+
+    /// A finger held and unheard for SILENT_MS is let go: its lift report
+    /// was lost, and it would otherwise press until the next touch.
+    pub fn tick(&mut self, now_ms: u64) -> Option<ScreenEvent> {
+        self.held?;
+        if core::mem::take(&mut self.heard) {
+            self.quiet_from = now_ms;
+            return None;
+        }
+        if now_ms.saturating_sub(self.quiet_from) < SILENT_MS {
+            return None;
+        }
+        self.let_go()
+    }
+
+    /// The finger held, if any, let go: the device reset or went.
+    pub fn let_go(&mut self) -> Option<ScreenEvent> {
+        self.held.take().map(|_| ScreenEvent::Release)
     }
 }
 

@@ -21,6 +21,7 @@
 use nonos_libc::INPUT_KIND_BUTTON_UP;
 
 use super::post::post;
+use super::publish_screen::publish_screen;
 use super::TouchGesture;
 use crate::state::{FrameRepeat, State};
 
@@ -40,6 +41,15 @@ pub fn release_held(state: &mut State) {
     state.last_buttons = 0;
     state.gesture = TouchGesture::default();
     state.repeat = FrameRepeat::default();
+    // A touchscreen's finger is let go too, or it presses until the next.
+    let up = state.mt.screen.let_go();
+    publish_screen(state, &[up, None]);
+}
+
+/// One serving pass: a touchscreen finger unheard for SILENT_MS is let go.
+pub fn screen_tick(state: &mut State, now_ms: u64) {
+    let up = state.mt.screen.tick(now_ms);
+    publish_screen(state, &[up, None]);
 }
 
 /// Let go of the click the gesture holds, and of nothing else: a button the
