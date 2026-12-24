@@ -29,6 +29,8 @@ mod endpoint;
 #[path = "../../../../src/services/registry/error.rs"]
 mod error;
 #[cfg(test)]
+mod lookup_load_tests;
+#[cfg(test)]
 mod refused_order_tests;
 #[cfg(test)]
 mod refused_tests;
