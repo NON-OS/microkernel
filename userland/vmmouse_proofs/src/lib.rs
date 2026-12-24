@@ -23,6 +23,10 @@
 pub mod backdoor;
 #[path = "../../capsule_driver_vmmouse/src/constants.rs"]
 pub mod constants;
+#[path = "../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
+#[path = "../../capsule_driver_vmmouse/src/dropped.rs"]
+pub mod dropped;
 pub mod model;
 #[path = "../../capsule_driver_vmmouse/src/packet.rs"]
 pub mod packet;

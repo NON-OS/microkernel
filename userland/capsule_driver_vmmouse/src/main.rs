@@ -24,6 +24,10 @@
 
 mod backdoor;
 mod constants;
+// The rule HID over I2C says its dropped input by.
+#[path = "../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+mod drop_run;
+mod dropped;
 mod packet;
 mod post;
 mod say;
