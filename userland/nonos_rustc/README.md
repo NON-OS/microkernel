@@ -113,7 +113,7 @@ rustc runs, and the mode of the carried program: [`cargo.md`](cargo.md).
   compile in rustc-test, held as [`cargo.md`](cargo.md) says: SUMMARY
   total 9 pass 9 in 46 s once cargo is built, hello 2063 relocations and
   rg 21968, relative or IRELATIVE, and no mark of a rustc or cargo started
-- `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in `tools`: 118 tests
+- `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in `tools`: 123 tests
 - a cmake configure only (Ninja) of the pinned LLVM with the defines of
   the bootstrap and that build-config: for the NONOS host with nonos-cc
   and nonos-c++, 2201 steps to install against 2647 before, no shared or

@@ -53,10 +53,11 @@ if [ ! -f "$SRC/.nonos-cargo-patched" ]; then
 fi
 (cd "$SRC" && cargo build --manifest-path src/tools/cargo/Cargo.toml --lib --offline --locked --release \
 	--target-dir "$OUT/cargo") > "$OUT/cargo.log" 2>&1 || { tail -20 "$OUT/cargo.log"; exit 1; }
-DEPS="$OUT/cargo/release/deps"
-UTIL=("$DEPS"/libcargo_util-*.rlib) GZ=("$DEPS"/libflate2-*.rlib)
-[ "${#UTIL[@]}${#GZ[@]}" = 11 ] && [ -f "${UTIL[0]}" ] && [ -f "${GZ[0]}" ] ||
-	{ echo "host.sh: not one libcargo_util and one libflate2 in $DEPS" >&2; exit 1; }
+# A build left in OUT can hold two rlibs of a crate (one per feature set),
+# so each --extern is the one libcargo names by its file hash.
+DEPS="$OUT/cargo/release/deps" LIB="$OUT/cargo/release/libcargo.rlib"
+UTIL="$(py nonos_rustc dep "$DEPS" "$LIB" cargo_util)"
+GZ="$(py nonos_rustc dep "$DEPS" "$LIB" flate2)"
 
 # ripgrep with its kept lock and its crates vendored, the tarball held to
 # its pin, then the pack of the crate and the test files.
@@ -65,7 +66,7 @@ CRATE="$(py nonos_rustc crate "$CACHE" "$OUT/rg" "$ROOT")"
 py nonos_rustc procmacro "$CRATE" "$HOST"
 py nonos_rustc.pack "$OUT/rustc-test.pack" --crate "$CRATE" --test "$HERE"
 RUSTC_TEST_PACK="$OUT/rustc-test.pack" rustc --edition 2024 -O -L "$DEV" "$HERE/../drive/main.rs" \
-	--extern cargo="$OUT/cargo/release/libcargo.rlib" --extern cargo_util="${UTIL[0]}" --extern flate2="${GZ[0]}" \
+	--extern cargo="$LIB" --extern cargo_util="$UTIL" --extern flate2="$GZ" \
 	-L "dependency=$DEPS" -o "$OUT/rustc-test"
 
 # rustc and cargo first on PATH, each a program that leaves a mark and
