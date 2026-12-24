@@ -88,4 +88,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "wake"
+path = "fuzz_targets/wake.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
