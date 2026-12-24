@@ -358,3 +358,10 @@ path = "fuzz_targets/cap_message.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "irq_pool"
+path = "fuzz_targets/irq_pool.rs"
+test = false
+doc = false
+bench = false

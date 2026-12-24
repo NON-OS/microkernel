@@ -1619,6 +1619,10 @@
       "target": "cap_message"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "irq_pool"
+    },
+    {
       "crate": "userland/nvme_proofs",
       "target": "nvme_completion"
     },
