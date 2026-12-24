@@ -18,7 +18,8 @@
 //! real unregister.rs over the list of table.rs): 1,000 services start and
 //! end on eight threads, each thread the services of its own, up to forty
 //! of them live at once, so the list of 256 fills and a start is refused
-//! until one of the thread's own ends. Between each start the thread looks
+//! until one of the thread's own ends; each waits for the others once it
+//! has started 32, so the list is full then on one core as on many. Between each start the thread looks
 //! up services of every thread by name and by port. A lookup gives the
 //! endpoint under the name or port asked, of a run of that service, never
 //! one of a run whose end was over before the lookup began; a service
@@ -26,7 +27,7 @@
 //! list is empty, and every byte any thread took is back.
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Barrier};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -45,6 +46,8 @@ const LIVE: usize = 40;
 /// `MAX_SERVICES` of registry.rs.
 const MAX_SERVICES: usize = 256;
 const LOOKS: u64 = 4;
+/// The starts of each thread that fill the list between them.
+const FILL: usize = MAX_SERVICES / THREADS as usize;
 
 fn name(s: u32) -> String {
     format!("churn.test.{s}")
@@ -65,6 +68,9 @@ fn service_of(pid: u32) -> u32 {
 struct Ends {
     clock: AtomicU64,
     at: Vec<AtomicU64>,
+    /// Where every thread waits after its first `FILL` starts, the list
+    /// then full: the next start is refused however the threads were run.
+    full: Barrier,
 }
 
 /// What a thread saw: refusals of a full list, lookups that found a
@@ -106,6 +112,7 @@ fn churn(t: u32, runs: u32, ends: &Ends) -> Seen {
     let mut seen = Seen::default();
     let mut live: std::collections::VecDeque<u32> =
         std::collections::VecDeque::with_capacity(LIVE + 1);
+    let mut starts = 0;
     let mut rng = 0x9E37_79B9_7F4A_7C15u64.wrapping_mul(u64::from(t) + 1);
     for r in 0..runs {
         for s in (t..SERVICES).step_by(THREADS as usize) {
@@ -136,6 +143,10 @@ fn churn(t: u32, runs: u32, ends: &Ends) -> Seen {
                 }
             }
             live.push_back(p);
+            starts += 1;
+            if starts == FILL {
+                ends.full.wait();
+            }
             if live.len() > LIVE {
                 let old = live.pop_front().unwrap();
                 end(old, ends, &mut seen);
@@ -189,7 +200,8 @@ fn a_thousand_services_starting_and_ending_on_eight_threads_leave_nothing() {
     // once it has held its most: its room is not what this counts.
     ENDPOINTS.lock().reserve(MAX_SERVICES);
     let at = (0..=pid(SERVICES - 1, RUNS - 1)).map(|_| AtomicU64::new(0)).collect();
-    let ends = Arc::new(Ends { clock: AtomicU64::new(0), at });
+    let ends =
+        Arc::new(Ends { clock: AtomicU64::new(0), at, full: Barrier::new(THREADS as usize) });
     // A run with no runs: what starting and ending the threads alone moves
     // between their counts.
     let (_, threads) = on_threads(0, &ends);
