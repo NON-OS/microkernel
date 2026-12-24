@@ -19,9 +19,11 @@
 //! the storm bound, or has stalled, is turned off with one line, then the
 //! same in plain words: its space is refused and the SCI path quiets its GPE.
 //! A query with no method, or whose method faults, is said once a minute
-//! (`sys::quota`), however fast the EC raises it.
+//! (`sys::quota`), however fast the EC raises it. A pass that met more
+//! events than it reads leaves `ec_more` set, and the loop drains again
+//! (`server::sci::catch_up`); that too is said once a minute.
 
-use super::off_words::{off_words, TIMED_OUT};
+use super::off_words::{off_words, BEHIND, TIMED_OUT};
 use super::state::Ec;
 use crate::boot::evaluate;
 use crate::events_io::PortIo;
@@ -57,7 +59,13 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
             Err(_) => l.str(b"failed strikes=").dec(u64::from(host.ec_health.strikes())).end(),
         }
     }
+    host.ec_more = r.as_ref().is_ok_and(|d| d.more);
     let d = r.map_err(|_| Fault::new(FaultKind::Region, 0, 0))?;
+    if d.more {
+        if let Some(h) = host.said.say(Kind::EcBehind, 0, now_ms()) {
+            Line::new(BEHIND).held(h).end();
+        }
+    }
     if d.flooded && host.ec_health.flooded() {
         say_off(&host.ec_health);
     }

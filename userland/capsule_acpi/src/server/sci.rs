@@ -65,3 +65,19 @@ pub fn serve(acpi: &mut Acpi) {
         let _ = mk_irq_ack(g);
     }
 }
+
+/// The EC's events a drain left pending at its bound, read on the loop's
+/// turn without waiting for an SCI the EC will not raise again for them;
+/// the notifications their methods queued are routed as after an SCI. The
+/// storm bound counts each one, so an EC that never stops is still turned
+/// off, and its GPE quieted at the next SCI.
+pub fn catch_up(acpi: &mut Acpi) {
+    if !core::mem::take(&mut acpi.host.ec_more) {
+        return;
+    }
+    let Acpi { aml, host, ec, .. } = acpi;
+    if let Some(e) = ec.as_ref() {
+        let _ = crate::ec::serve(e, aml, host);
+    }
+    super::notify::route(acpi);
+}

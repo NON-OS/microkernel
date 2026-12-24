@@ -38,6 +38,7 @@ pub fn run(mut acpi: Acpi) -> ! {
             let _ = ipc_reply(sender, &out);
         }
         serve(&mut acpi);
+        super::sci::catch_up(&mut acpi);
         crate::ec::retry(&mut acpi);
         crate::power::tick(&mut acpi.power, &mut acpi.aml, &mut acpi.host);
         crate::buttons::tick(&mut acpi.buttons, &mut acpi.aml, &mut acpi.host);
