@@ -67,7 +67,7 @@ test of each.
       request version other than 15 or 17` ([`speaks.rs:34`](../../userland/capsule_driver_iwlwifi/src/firmware/gen3/dev/speaks.rs#L34 "scan")).
 - [ ] Scan: `first scan complete: N networks from M beacons` within about
       ten seconds, with networks on both bands (the version 15 request puts
-      the band of each channel in another byte than the does of the AX210; a scan
+      the band of each channel in another byte than the AX210 request does; a scan
       that sees 2.4 GHz only, or none, points there).
 - [ ] Join (WPA2, then WPA3): `join: port open; sent 4 ...` (WPA3: `sent
       5`), then DHCP and a page load as for the BE200. Keep a download
