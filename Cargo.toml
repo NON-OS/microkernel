@@ -343,6 +343,8 @@ nonos-capsule-driver-ccid       = []
 nonos-capsule-driver-fido       = []
 nonos-capsule-driver-spi        = []
 nonos-capsule-driver-spi-hid    = []
+# The keyboard of an Apple silicon Mac: an aarch64 kernel alone compiles it.
+nonos-capsule-driver-apple-hid  = []
 nonos-capsule-driver-cdc-ecm    = []
 nonos-capsule-driver-cdc-ncm    = []
 nonos-capsule-driver-rndis      = []

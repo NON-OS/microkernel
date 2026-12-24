@@ -3605,6 +3605,35 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_driver_apple_hid": {
+  "exclude": [
+   "userland/hid_decode/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/aarch64/apple/hid_record.rs",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_apple_hid",
+   "userland/capsule_driver_usb_hid/src/hid/active.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_event.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_post.rs",
+   "userland/capsule_driver_usb_hid/src/hid/keyboard",
+   "userland/capsule_driver_usb_hid/src/hid/keymap",
+   "userland/capsule_driver_usb_hid/src/hid/post_failures.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_key.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_wire.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/keys.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/read.rs",
+   "userland/hid_decode",
+   "userland/libc",
+   "userland/nonos_keymap",
+   "userland/policy_client",
+   "userland/policy_proto"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_driver_ax88179": {
   "exclude": [],
   "include": [
@@ -10551,6 +10580,7 @@
    "userland/capsule_driver_ac97/src",
    "userland/capsule_driver_ahci/Capsule.mk",
    "userland/capsule_driver_ahci/src",
+   "userland/capsule_driver_apple_hid/Capsule.mk",
    "userland/capsule_driver_apple_hid/src",
    "userland/capsule_driver_ax88179/Capsule.mk",
    "userland/capsule_driver_ax88179/src",

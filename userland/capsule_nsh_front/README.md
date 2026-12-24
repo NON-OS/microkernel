@@ -35,7 +35,7 @@ granted only to a build that compiles `capsule-serial-debug`
 
 The kernel starts the capsule only when the image is built with
 `nonos-capsule-nsh-front` ([`spawn_nsh.rs:37`](../../src/userspace/init/spawn_plan/network/spawn_nsh.rs#L37 "nonos")),
-which the `nonos-server` feature turns on ([`Cargo.toml:512`](../../Cargo.toml#L512 "nonos")). Setup
+which the `nonos-server` feature turns on ([`Cargo.toml:510`](../../Cargo.toml#L510 "nonos")). Setup
 waits for its two peers, `net.sockets` and `nsh.attest`, and opens the listener before it takes
 the first client ([`setup.rs:36-44`](src/setup.rs#L36-L44 "wait"),
 [`server.rs:40-41`](src/server.rs#L40-L41 "setup")).

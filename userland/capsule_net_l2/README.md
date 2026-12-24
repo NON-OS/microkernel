@@ -101,8 +101,8 @@ destinations and drops the oldest past that, counting drops
 It is built into the `microkernel-net-l2`, `microkernel-net-ip`,
 `microkernel-net-udp`, `microkernel-net-dhcp` and `microkernel-net-ntp`
 profiles and the `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci`
-test images ([`Cargo.toml:1096`](../../Cargo.toml#L1096 "microkernel-net-l2"), [`Cargo.toml:373`](../../Cargo.toml#L373 "nonos-capsule-net-l2"), [`Cargo.toml:373`](../../Cargo.toml#L373 "nonos-capsule-net-l2")). The desktop image does not carry
-it: there `net.core` holds the whole stack in one capsule ([`Cargo.toml:396`](../../Cargo.toml#L396 "nonos-capsule-net-core")).
+test images ([`Cargo.toml:1098`](../../Cargo.toml#L1098 "microkernel-net-l2"), [`Cargo.toml:375`](../../Cargo.toml#L375 "nonos-capsule-net-l2"), [`Cargo.toml:375`](../../Cargo.toml#L375 "nonos-capsule-net-l2")). The desktop image does not carry
+it: there `net.core` holds the whole stack in one capsule ([`Cargo.toml:398`](../../Cargo.toml#L398 "nonos-capsule-net-core")).
 
 ## Explicit non-goals today
 

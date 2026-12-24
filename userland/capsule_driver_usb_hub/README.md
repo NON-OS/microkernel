@@ -1,6 +1,6 @@
 # capsule_driver_usb_hub
 
-Status: wired and signed. The kernel mirror (`src/hardware/usb_hub_capsule`) embeds it under `nonos-capsule-driver-usb-hub` ([`src/hardware/usb_hub_capsule/embed.rs:21`](../../src/hardware/usb_hub_capsule/embed.rs#L21 "nonos-capsule-driver-usb-hub")) and spawns it wherever the inventory sees a USB host, after the host drivers. Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1296`](../../Cargo.toml#L1296 "nonos-capsule-driver-usb-hub")). The coverage table records it as never booted behind a real hub ([`docs/hardware/coverage-parts.tsv:40`](../../docs/hardware/coverage-parts.tsv#L40 "never booted behind a real hub")).
+Status: wired and signed. The kernel mirror (`src/hardware/usb_hub_capsule`) embeds it under `nonos-capsule-driver-usb-hub` ([`src/hardware/usb_hub_capsule/embed.rs:21`](../../src/hardware/usb_hub_capsule/embed.rs#L21 "nonos-capsule-driver-usb-hub")) and spawns it wherever the inventory sees a USB host, after the host drivers. Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1313`](../../Cargo.toml#L1313 "nonos-capsule-driver-usb-hub")). The coverage table records it as never booted behind a real hub ([`docs/hardware/coverage-parts.tsv:40`](../../docs/hardware/coverage-parts.tsv#L40 "never booted behind a real hub")).
 
 ## Role
 

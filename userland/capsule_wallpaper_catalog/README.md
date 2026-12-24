@@ -94,7 +94,7 @@ beyond the one image it is streaming. Service `service:4110:wallpaper_catalog`, 
 | Item | Value | Source |
 |---|---|---|
 | Kernel feature | `nonos-capsule-wallpaper-catalog`, mirror `src/userspace/capsule_wallpaper_catalog` | [`userland/capsule_wallpaper_catalog/Capsule.mk:9-17`](Capsule.mk#L9-L17 "CAPSULE_FEATURE") |
-| Feature set | part of `microkernel-desktop-offline` | [`Cargo.toml:1177`](../../Cargo.toml#L1177 "microkernel-desktop-offline"), [`Cargo.toml:286`](../../Cargo.toml#L286 "nonos-capsule-wallpaper-catalog") |
+| Feature set | part of `microkernel-desktop-offline` | [`Cargo.toml:1188`](../../Cargo.toml#L1188 "microkernel-desktop-offline"), [`Cargo.toml:292`](../../Cargo.toml#L292 "nonos-capsule-wallpaper-catalog") |
 | Spawn | desktop fleet, boot-log prefix `WALLPAPER-CATALOG`; init restarts it when it ends | [`src/userspace/init/spawn_plan/desktop_fleet/spawn_wallpaper_catalog.rs:20-29`](../../src/userspace/init/spawn_plan/desktop_fleet/spawn_wallpaper_catalog.rs#L20-L29 "WALLPAPER-CATALOG"), [`src/userspace/init/supervisor/watch_rule.rs:57`](../../src/userspace/init/supervisor/watch_rule.rs#L57 "wallpaper_catalog") |
 | Make | `make nonos-mk-wallpaper_catalog`, `-sign` for its signed files | [`mk/20-build.mk:777`](../../mk/20-build.mk#L777 "capsule_wallpaper_catalog"), [`nonos-mk/capsule.mk:254`](../../nonos-mk/capsule.mk#L254 "nonos-mk-$(1)") |
 | Store | `/Wallpapers/collection` packed from `nonos-data/wallpapers` | [`mk/40-boot-disk.mk:183-185`](../../mk/40-boot-disk.mk#L183-L185 "NONOS_STORE_WALLPAPER_ENTRIES") |

@@ -62,7 +62,7 @@ What holds on all four:
 - Battery: read by `capsule_acpi`, not run on a real machine
   ([`docs/hardware/matrix-platform-display.md:18`](../../docs/hardware/matrix-platform-display.md#L18 "Battery")).
 - Bluetooth: the USB host is in the Standard image
-  ([`Cargo.toml:1289`](../../Cargo.toml#L1289 "nonos-capsule-driver-bt-usb")); the Intel and MediaTek setup is
+  ([`Cargo.toml:1306`](../../Cargo.toml#L1306 "nonos-capsule-driver-bt-usb")); the Intel and MediaTek setup is
   host tests only
   ([`real-hardware-checklist-bluetooth.md:65`](../../docs/hardware/real-hardware-checklist-bluetooth.md#L65 "Host-proven")).
 - USB Wi-Fi: no adapter has a driver

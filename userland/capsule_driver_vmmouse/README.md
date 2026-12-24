@@ -12,7 +12,7 @@ host pointer --backdoor--> driver.vmmouse0 --POINTER_ABS, BUTTON_*, WHEEL--> ker
 ## Spawn and authority
 
 There is no PCI function to find and nothing is claimed. The kernel asks GETVERSION once at boot and spawns the driver only where the backdoor answers ([`src/userspace/init/spawn_plan/vm/input.rs:62-80`](../../src/userspace/init/spawn_plan/vm/input.rs#L62-L80 "hv_backdoor_present")), as `driver.vmmouse0` on service port 4300, reply port 4301 ([`src/hardware/vmmouse_capsule/spawn.rs:35-38`](../../src/hardware/vmmouse_capsule/spawn.rs#L35-L38 "SERVICE_PORT")).
-The endpoint is held to the kernel alone and nothing calls the driver: it serves no IPC ops ([`src/services/registry/held_table.rs:37`](../../src/services/registry/held_table.rs#L37 "driver.vmmouse0")).
+The endpoint is held to the kernel alone and nothing calls the driver: it serves no IPC ops ([`src/services/registry/held_table.rs:39`](../../src/services/registry/held_table.rs#L39 "driver.vmmouse0")).
 
 ## Backdoor commands
 

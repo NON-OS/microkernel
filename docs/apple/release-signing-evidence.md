@@ -16,7 +16,7 @@ the kernel the 32 bytes as handoff module kind 11
 to the same STARK membership proof and signed boot-root record as a
 UEFI loader ([`self_reported_measurement`](../../nonos-boot-measure/src/gate/verdict.rs#L90 "self_reported_measurement")).
 
-[`mk/20-build.mk:1956`](../../mk/20-build.mk#L1956 "nonos-mk-apple-stage-evidence"), which the target runs after the stage
+[`mk/20-build.mk:1958`](../../mk/20-build.mk#L1958 "nonos-mk-apple-stage-evidence"), which the target runs after the stage
 is built, enrols that measurement in a tree of its own:
 
     nonos-stark-enroll apple-stage1 <stage ELF> boot.bin \
@@ -37,7 +37,7 @@ modules 5 and 6 ([`boot_evidence.rs:26`](../../src/boot/handoff/types/boot_evide
 Without a record the target stops: an object with no evidence boots to
 the check of the stage and no further (`The bootloader could not be
 checked`). `APPLE_NO_EVIDENCE=1` builds one anyway
-([`mk/20-build.mk:1935`](../../mk/20-build.mk#L1935 "APPLE_NO_EVIDENCE")), for a lab run that
+([`mk/20-build.mk:1934`](../../mk/20-build.mk#L1934 "APPLE_NO_EVIDENCE")), for a lab run that
 means to show that stop. The stage
 measurement changes with every byte of the stage, its baked-in keys,
 root and floor among them, so a new stage needs a new enrolment and a new

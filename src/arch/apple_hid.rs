@@ -19,6 +19,17 @@
 extern crate alloc;
 use alloc::vec::Vec;
 
+// The driver of it is of no use to any other kernel, and none carries it.
+#[cfg(all(feature = "nonos-capsule-driver-apple-hid", not(target_arch = "aarch64")))]
+compile_error!("nonos-capsule-driver-apple-hid is for an aarch64 kernel alone");
+
+/// Whether the machine described MTP, the coprocessor in front of the
+/// keyboard: where it did not, its driver is not started.
+#[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
+pub(crate) fn apple_hid_described() -> bool {
+    matches!(crate::arch::aarch64::apple::mtp::described(), Some(Ok(Some(_))))
+}
+
 /// Whether there is a relay to read now.
 pub(crate) fn apple_hid_open() -> bool {
     #[cfg(target_arch = "aarch64")]

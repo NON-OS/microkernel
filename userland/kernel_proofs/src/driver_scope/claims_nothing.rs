@@ -21,7 +21,7 @@
 /// Drivers that reach their devices through another driver, or vmmouse0
 /// through the backdoor alone, and never call MkDeviceClaim: they have no
 /// row, and must not gain one unnoticed.
-pub(super) const CLAIMS_NOTHING: [&str; 18] = [
+pub(super) const CLAIMS_NOTHING: [&str; 19] = [
     "driver.usb_hid0",
     "driver.bt_usb0",
     "driver.usb_msc0",
@@ -36,6 +36,7 @@ pub(super) const CLAIMS_NOTHING: [&str; 18] = [
     "driver.ax88179_0",
     "driver.rtl8153_0",
     "driver.spi_hid0",
+    "driver.apple_hid0",
     "driver.usb_audio0",
     "driver.usb_hub0",
     "driver.usb_mic0",

@@ -58,11 +58,11 @@ Init walks the driver stages in the order of `order::ORDER`, the same on every b
 
 | Service | Callers the registry admits |
 |---|---|
-| `driver.bga0`, `driver.intel_display0` | The compositor, as every display driver ([`src/services/registry/displays.rs:33-35`](../../src/services/registry/displays.rs#L33-L35 "driver.bga0"), [`src/services/registry/held_table.rs:78`](../../src/services/registry/held_table.rs#L78 "DISPLAY_CALLERS")) |
+| `driver.bga0`, `driver.intel_display0` | The compositor, as every display driver ([`src/services/registry/displays.rs:33-35`](../../src/services/registry/displays.rs#L33-L35 "driver.bga0"), [`src/services/registry/held_table.rs:79`](../../src/services/registry/held_table.rs#L79 "DISPLAY_CALLERS")) |
 | `driver.e1000e_0`, `driver.igc_0` | `net.core` and `net.l2`, as wired cards ([`src/services/registry/nics.rs:48-49`](../../src/services/registry/nics.rs#L48-L49 "driver.e1000e_0"), [`src/services/registry/held_cards.rs:46`](../../src/services/registry/held_cards.rs#L46 "WIRED_STACK")) |
 | `driver.ehci0`, `driver.uhci0` | The hub walker and the USB class drivers of `USB_CLIENTS` ([`src/services/registry/held_table.rs:57-59`](../../src/services/registry/held_table.rs#L57-L59 "USB_HOSTS[1]"), [`src/services/registry/usb_hosts.rs:29-30`](../../src/services/registry/usb_hosts.rs#L29-L30 "USB_HOSTS"), [`src/services/registry/held_lists.rs:32-47`](../../src/services/registry/held_lists.rs#L32-L47 "USB_CLIENTS")) |
 | `driver.spi0` | `driver.spi_hid0` ([`src/services/registry/held_table.rs:49`](../../src/services/registry/held_table.rs#L49 "driver.spi0")) |
-| `driver.usb_audio0` | `audio.server` ([`src/services/registry/held_table.rs:55`](../../src/services/registry/held_table.rs#L55 "driver.usb_audio0")) |
+| `driver.usb_audio0` | `audio.server` ([`src/services/registry/held_table.rs:56`](../../src/services/registry/held_table.rs#L56 "driver.usb_audio0")) |
 
 
 ## Limits

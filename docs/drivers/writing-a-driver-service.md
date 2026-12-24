@@ -40,7 +40,7 @@ The header is magic, version, op, flags, a reserved word, request id and payload
 
 ## 11. The kernel mirror
 
-The kernel mirror is a module under `src/hardware/`, declared in `src/hardware/mod.rs` as `virtio_rng_capsule` ([`src/hardware/mod.rs:44`](../../src/hardware/mod.rs#L44 "rndis_capsule")). It holds:
+The kernel mirror is a module under `src/hardware/`, declared in `src/hardware/mod.rs` as `virtio_rng_capsule` ([`src/hardware/mod.rs:45`](../../src/hardware/mod.rs#L45 "rndis_capsule")). It holds:
 
 - `embed.rs`: the ELF, certificate, manifest and [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) behind the Cargo feature, as `DRIVER_VIRTIO_RNG_ELF` and its siblings, and empty slices without it ([`src/hardware/virtio_rng_capsule/embed.rs:24-53`](../../src/hardware/virtio_rng_capsule/embed.rs#L24-L53 "DRIVER_VIRTIO_RNG_ELF")).
 - `spawn.rs`: `spawn_driver_virtio_rng_capsule` fills a `CapsuleSpecVerified` with the endpoints and `requested_caps` and calls `spawn_verified` ([`src/hardware/virtio_rng_capsule/spawn.rs:63-66`](../../src/hardware/virtio_rng_capsule/spawn.rs#L63-L66 "spawn_verified")). Its `requested_caps` must stay inside the manifest or the spawn is refused, and `check_mirror_caps.py` holds `requested_caps` to the manifest on the host ([`scripts/check_mirror_caps.py:22-35`](../../scripts/check_mirror_caps.py#L22-L35 "requested_caps")).

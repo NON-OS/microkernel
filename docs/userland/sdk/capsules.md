@@ -42,7 +42,7 @@ Eight more lines are for the person who chooses what an image carries, and `make
 | `CAPSULE_PROVIDES` | the class a driver belongs to, or a service it gives beyond its own endpoint |
 | `CAPSULE_IDLE_BESIDE` | the component beside which the kernel never starts it |
 
-A capsule without a summary, or with a need that nothing in the tree gives, fails the suite of `tools/nonos_config`.
+A capsule without a summary, or with a need that nothing in the tree gives, fails the suite of `tools/nonos_config`. A capsule for one processor alone names it in `CAPSULE_ARCH`; the menu chooses images for x86_64 and does not offer one for another.
 
 ## 2. The capability word
 
@@ -84,7 +84,7 @@ A tool capsule is embedded and named by the kernel under its feature. For zig-te
 | [`src/userspace/tool_capsules/dev_tools.rs:53-62`](../../../src/userspace/tool_capsules/dev_tools.rs#L53-L62 "tool.zig-test") | the embedded program, its ports and its capabilities |
 | [`src/userspace/tool_capsules/mod.rs:16`](../../../src/userspace/tool_capsules/mod.rs#L16 "nonos-capsule-zig-test"), [`src/userspace/tool_capsules/spec.rs:16`](../../../src/userspace/tool_capsules/spec.rs#L16 "nonos-capsule-zig-test") and [`src/userspace/tool_capsules/spec.rs:70`](../../../src/userspace/tool_capsules/spec.rs#L70 "nonos-capsule-zig-test") | the feature in the `cfg` lists of the module, of the spawn spec and of the sandbox capability set |
 | [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs:76-77`](../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs#L76-L77 "tool.zig-test") | the service name and namespace among the development apps |
-| [`src/services/registry/system_names.txt:460`](../../../src/services/registry/system_names.txt#L460 "tool.zig-test") | the service name, and the reply endpoint at line 347 |
+| [`src/services/registry/system_names.txt:462`](../../../src/services/registry/system_names.txt#L462 "tool.zig-test") | the service name, and the reply endpoint at line 347 |
 | [`userland/capsule_terminal/src/command/builtin/tool.rs:50`](../../../userland/capsule_terminal/src/command/builtin/tool.rs#L50 "zig-test") | the Terminal command that starts it |
 | [`userland/capsule_terminal/src/command/builtin/help_usage/tools.rs:49`](../../../userland/capsule_terminal/src/command/builtin/help_usage/tools.rs#L49 "zig-test") | its line in the Terminal help |
 | [`userland/kernel_proofs/src/dev_serial/world.rs:23-26`](../../../userland/kernel_proofs/src/dev_serial/world.rs#L23-L26 "tool.zig-test") | the name among the test tools of the proof crate, whose test asserts that the development tools a kernel builds are exactly these and `tool.wasm` ([`userland/kernel_proofs/src/dev_serial/tests.rs:16-19`](../../../userland/kernel_proofs/src/dev_serial/tests.rs#L16-L19 "TEST_TOOLS")) |

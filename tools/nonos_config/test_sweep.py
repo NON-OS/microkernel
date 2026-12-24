@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CAT = catalogue.read(str(ROOT))
 SITES = guards.sites(str(ROOT))
 GUARD = re.compile(r"#\[cfg\(((?:[^\[\]])*?)\)\]\s*compile_error!\(\s*\"((?:[^\"\\]|\\.)*)\"", re.S)
-ATOMS = {'target_arch = "x86_64"': "True", 'target_os = "none"': "True", 'target_pointer_width = "64"': "True"}
+ATOMS = {'target_arch = "x86_64"': "True", 'target_arch = "aarch64"': "False", 'target_os = "none"': "True", 'target_pointer_width = "64"': "True"}
 
 
 def table():

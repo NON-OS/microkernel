@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The input driver spawn plan: the PS/2 input driver capsule, started
-//! through `boot::capsule` when its feature is on.
+//! The input driver spawn plan: the PS/2 input driver capsule and that of
+//! the keyboard of an Apple silicon Mac, each started through
+//! `boot::capsule` when its feature is on.
 
 pub(super) fn spawn() {
     spawn_ps2_input();
+    spawn_apple_hid();
 }
 
 #[cfg(feature = "nonos-capsule-driver-ps2-input")]
@@ -34,3 +36,19 @@ fn spawn_ps2_input() {
 
 #[cfg(not(feature = "nonos-capsule-driver-ps2-input"))]
 fn spawn_ps2_input() {}
+
+/// Started where the device tree describes MTP, up or not: the driver waits
+/// for its relay.
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+fn spawn_apple_hid() {
+    use crate::hardware::apple_hid_capsule as c;
+    if !crate::arch::apple_hid_described() {
+        crate::sys::bringup::not_spawned("DRIVER-APPLE-HID", "no Apple keyboard described");
+        return;
+    }
+    let s = c::spawn_driver_apple_hid_capsule;
+    super::boot::capsule("DRIVER-APPLE-HID", "driver_apple_hid", s, c::shared_state);
+}
+
+#[cfg(not(feature = "nonos-capsule-driver-apple-hid"))]
+fn spawn_apple_hid() {}

@@ -837,6 +837,7 @@ include userland/capsule_driver_ccid/Capsule.mk
 include userland/capsule_driver_fido/Capsule.mk
 include userland/capsule_driver_spi/Capsule.mk
 include userland/capsule_driver_spi_hid/Capsule.mk
+include userland/capsule_driver_apple_hid/Capsule.mk
 include userland/capsule_driver_usb_mic/Capsule.mk
 include userland/capsule_driver_cdc_ecm/Capsule.mk
 include userland/capsule_driver_cdc_ncm/Capsule.mk
@@ -1674,9 +1675,10 @@ nonos-mk-smp-prod: $(DESKTOP_GUI_CAPSULE_ARTIFACTS) \
 # capsules in the kernel. Signing runs over the aarch64 ELFs, and the
 # certificates it writes land in the shared trust directory, so an x86_64
 # image built earlier needs its own capsule pass again before it will boot.
-# virt has no PS/2, so its keyboard and tablet need the virtio-input driver.
-ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) driver-virtio-input" \
-		ARM_KERNEL_FEATURES=microkernel-desktop-base$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input
+# virt has no PS/2, so its keyboard and tablet need the virtio-input driver;
+# the built-in keyboard of an Apple silicon Mac needs its own.
+ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) driver-virtio-input driver-apple-hid" \
+		ARM_KERNEL_FEATURES=microkernel-desktop-base$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input$(_boot_comma)nonos-capsule-driver-apple-hid
 
 nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@$(MAKE) --no-print-directory $(ARM_GUI) nonos-mk-arm

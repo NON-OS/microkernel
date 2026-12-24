@@ -6,7 +6,7 @@ would rest on. Nothing on this page has been booted on real hardware.
 ## What happens on any GPU today
 
 The standard image builds `microkernel-full-gui` ([`tools/nix/config.nix:114`](../../tools/nix/config.nix#L114 "kernel")), and so does the make target
-`nonos-mk-zerostate` ([`mk/20-build.mk:1702`](../../mk/20-build.mk#L1702 "zerostate")). That
+`nonos-mk-zerostate` ([`mk/20-build.mk:1704`](../../mk/20-build.mk#L1704 "zerostate")). That
 image carries no native driver for a real GPU: `nonos-capsule-driver-intel-display`
 is held out of it ([`scripts/baselines/display_profiles.txt:1`](../../scripts/baselines/display_profiles.txt#L1 "nonos-capsule-driver-intel-display")), `capsule_driver_bootfb`
 has no feature in Cargo.toml and so is in no image, and `nonos-capsule-driver-bga`
@@ -35,7 +35,7 @@ framebuffer only` ([`src/hardware/inventory/missing.rs:28`](../../src/hardware/i
 
 "Takeover": the native driver serves the mode of the firmware with flips, a hardware cursor and
 hot plug; "mode set": it can change the mode too. The Intel profile is
-`microkernel-driver-intel-display` ([`Cargo.toml:835`](../../Cargo.toml#L835 "microkernel-driver-intel-display")), which no release ships yet.
+`microkernel-driver-intel-display` ([`Cargo.toml:837`](../../Cargo.toml#L837 "microkernel-driver-intel-display")), which no release ships yet.
 
 | Family | Shipped image | Intel profile | Vendor display documents | Page |
 |---|---|---|---|---|

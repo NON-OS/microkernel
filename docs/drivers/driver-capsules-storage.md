@@ -7,20 +7,20 @@ The 13 storage driver capsules in the tree: SATA, NVMe, SD and eMMC, UFS, USB ma
 | Capsule | Device class | Feature | In `microkernel-full-gui` | README |
 |---|---|---|---|---|
 | `capsule_driver_ahci` | SATA: AHCI, Intel RST | [`Cargo.toml:332`](../../Cargo.toml#L332 "nonos-capsule-driver-ahci") | [`Cargo.toml:332`](../../Cargo.toml#L332 "nonos-capsule-driver-ahci") | [README](../../userland/capsule_driver_ahci/README.md) |
-| `capsule_driver_nvme` | NVMe | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-nvme") | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-nvme") | [README](../../userland/capsule_driver_nvme/README.md) |
+| `capsule_driver_nvme` | NVMe | [`Cargo.toml:374`](../../Cargo.toml#L374 "nonos-capsule-driver-nvme") | [`Cargo.toml:374`](../../Cargo.toml#L374 "nonos-capsule-driver-nvme") | [README](../../userland/capsule_driver_nvme/README.md) |
 | `capsule_driver_sdhci` | SD host, Intel eMMC | [`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci") | [`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci") | [README](../../userland/capsule_driver_sdhci/README.md) |
 | `capsule_driver_rtsx` | SD card reader: Realtek PCIe | none ([`userland/capsule_driver_rtsx/Capsule.mk:28`](../../userland/capsule_driver_rtsx/Capsule.mk#L28 "CAPSULE_NOT_IN_IMAGE")) | no | [README](../../userland/capsule_driver_rtsx/README.md) |
 | `capsule_driver_ufs` | UFS host (UFSHCI) | [`Cargo.toml:334`](../../Cargo.toml#L334 "nonos-capsule-driver-ufs") | [`Cargo.toml:334`](../../Cargo.toml#L334 "nonos-capsule-driver-ufs") | [README](../../userland/capsule_driver_ufs/README.md) |
 | `capsule_driver_usb_msc` | USB mass storage | [`Cargo.toml:312`](../../Cargo.toml#L312 "nonos-capsule-driver-usb-msc") | [`Cargo.toml:312`](../../Cargo.toml#L312 "nonos-capsule-driver-usb-msc") | [README](../../userland/capsule_driver_usb_msc/README.md) |
 | `capsule_driver_virtio_blk` | Block: virtio | [`Cargo.toml:305`](../../Cargo.toml#L305 "nonos-capsule-driver-virtio-blk") | [`Cargo.toml:305`](../../Cargo.toml#L305 "nonos-capsule-driver-virtio-blk") | [README](../../userland/capsule_driver_virtio_blk/README.md) |
-| `capsule_driver_virtio_scsi` | SCSI: virtio | [`Cargo.toml:367`](../../Cargo.toml#L367 "nonos-capsule-driver-virtio-scsi") | [`Cargo.toml:367`](../../Cargo.toml#L367 "nonos-capsule-driver-virtio-scsi") | [README](../../userland/capsule_driver_virtio_scsi/README.md) |
-| `capsule_driver_pvscsi` | SCSI: VMware paravirtual | [`Cargo.toml:368`](../../Cargo.toml#L368 "nonos-capsule-driver-pvscsi") | [`Cargo.toml:368`](../../Cargo.toml#L368 "nonos-capsule-driver-pvscsi") | [README](../../userland/capsule_driver_pvscsi/README.md) |
-| `capsule_driver_buslogic` | SCSI: BusLogic MultiMaster | [`Cargo.toml:369`](../../Cargo.toml#L369 "nonos-capsule-driver-buslogic") | [`Cargo.toml:369`](../../Cargo.toml#L369 "nonos-capsule-driver-buslogic") | [README](../../userland/capsule_driver_buslogic/README.md) |
-| `capsule_driver_mpt` | SCSI: LSI Fusion-MPT | [`Cargo.toml:370`](../../Cargo.toml#L370 "nonos-capsule-driver-mpt") | [`Cargo.toml:370`](../../Cargo.toml#L370 "nonos-capsule-driver-mpt") | [README](../../userland/capsule_driver_mpt/README.md) |
-| `capsule_driver_piix_ide` | IDE: Intel PIIX3, PIIX4 | [`Cargo.toml:366`](../../Cargo.toml#L366 "nonos-capsule-driver-piix-ide") | [`Cargo.toml:366`](../../Cargo.toml#L366 "nonos-capsule-driver-piix-ide") | [README](../../userland/capsule_driver_piix_ide/README.md) |
-| `capsule_driver_storvsc` | SCSI: Hyper-V synthetic | [`Cargo.toml:364`](../../Cargo.toml#L364 "nonos-capsule-driver-storvsc") | no | [README](../../userland/capsule_driver_storvsc/README.md) |
+| `capsule_driver_virtio_scsi` | SCSI: virtio | [`Cargo.toml:369`](../../Cargo.toml#L369 "nonos-capsule-driver-virtio-scsi") | [`Cargo.toml:369`](../../Cargo.toml#L369 "nonos-capsule-driver-virtio-scsi") | [README](../../userland/capsule_driver_virtio_scsi/README.md) |
+| `capsule_driver_pvscsi` | SCSI: VMware paravirtual | [`Cargo.toml:370`](../../Cargo.toml#L370 "nonos-capsule-driver-pvscsi") | [`Cargo.toml:370`](../../Cargo.toml#L370 "nonos-capsule-driver-pvscsi") | [README](../../userland/capsule_driver_pvscsi/README.md) |
+| `capsule_driver_buslogic` | SCSI: BusLogic MultiMaster | [`Cargo.toml:371`](../../Cargo.toml#L371 "nonos-capsule-driver-buslogic") | [`Cargo.toml:371`](../../Cargo.toml#L371 "nonos-capsule-driver-buslogic") | [README](../../userland/capsule_driver_buslogic/README.md) |
+| `capsule_driver_mpt` | SCSI: LSI Fusion-MPT | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-mpt") | [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-mpt") | [README](../../userland/capsule_driver_mpt/README.md) |
+| `capsule_driver_piix_ide` | IDE: Intel PIIX3, PIIX4 | [`Cargo.toml:368`](../../Cargo.toml#L368 "nonos-capsule-driver-piix-ide") | [`Cargo.toml:368`](../../Cargo.toml#L368 "nonos-capsule-driver-piix-ide") | [README](../../userland/capsule_driver_piix_ide/README.md) |
+| `capsule_driver_storvsc` | SCSI: Hyper-V synthetic | [`Cargo.toml:366`](../../Cargo.toml#L366 "nonos-capsule-driver-storvsc") | no | [README](../../userland/capsule_driver_storvsc/README.md) |
 
-Eleven of the 13 are in `microkernel-full-gui`. `capsule_driver_rtsx` has no feature and sets `CAPSULE_NOT_IN_IMAGE`; storvsc builds only through its own profile ([`Cargo.toml:1037`](../../Cargo.toml#L1037 "microkernel-driver-storvsc")).
+Eleven of the 13 are in `microkernel-full-gui`. `capsule_driver_rtsx` has no feature and sets `CAPSULE_NOT_IN_IMAGE`; storvsc builds only through its own profile ([`Cargo.toml:1039`](../../Cargo.toml#L1039 "microkernel-driver-storvsc")).
 
 ## Who may reach a disk
 
