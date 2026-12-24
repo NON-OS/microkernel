@@ -65,6 +65,19 @@ impl<K> Board<K> {
         self.failed = Some(failed);
     }
 
+    /// The controller took the link down (`reason`, Vol 1, Part F, 2). One
+    /// lost while a window is open and before HID was ready was a pairing
+    /// that did not finish, most often a device gone out of range or off:
+    /// kept for Settings to say, unless SMP already said why it failed.
+    pub fn lost(&mut self, reason: u8, now_ms: u64) {
+        let pairing = self.ready.is_none() && self.may_pair(now_ms) && reason != 0;
+        if pairing && self.failed.is_none() {
+            let lost = nonos_bt_proto::Failed { reason, by_peer: false, lost: true };
+            self.failed = Some(lost);
+        }
+        self.ended();
+    }
+
     pub fn ask(&mut self, part: Part) {
         (self.part, self.answer) = (part, None);
     }

@@ -13,7 +13,7 @@ use nonos_bt_proto::Failed;
 fn the_page_takes_the_last_failure_and_that_none_failed() {
     let mut p = answered(IDLE, 0);
     assert!(p.took_failed(&[0x04, 1]));
-    assert_eq!(p.failed, Some(Failed { reason: 0x04, by_peer: true }));
+    assert_eq!(p.failed, Some(Failed { reason: 0x04, by_peer: true, lost: false }));
     assert!(p.took_failed(&[0, 0]));
     assert_eq!(p.failed, None, "a new window cleared it");
     assert!(!p.took_failed(&[0x04, 7]), "not a FAILED reply");
@@ -54,7 +54,7 @@ fn the_page_asks_why_each_time_it_looks() {
 fn a_failure_goes_to_serial_once_a_pairing() {
     use crate::bluetooth::panel::{pairing_news, Panel};
     let mut p = Panel::new();
-    p.failed = Some(Failed { reason: 0x04, by_peer: true });
+    p.failed = Some(Failed { reason: 0x04, by_peer: true, lost: false });
     assert_eq!(pairing_news(&mut p), None, "nothing before the page asked");
     let mut p = answered(IDLE, 0);
     assert_eq!(pairing_news(&mut p), None, "none failed");

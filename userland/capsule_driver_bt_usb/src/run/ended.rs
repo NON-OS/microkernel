@@ -23,6 +23,7 @@ use nonos_bt_hci::{HciError, Host};
 
 use super::desk::Desk;
 use super::say::say;
+use super::serve::now;
 use crate::link::{hang_up, End, FORGOTTEN, OFF};
 use crate::nbtc::ops::IDLE;
 use crate::usb::XhciPipes;
@@ -36,7 +37,12 @@ pub fn ended(
     handle: u16,
     desk: &Desk,
 ) -> Result<(), HciError> {
-    desk.board().ended();
+    // The board forgets the link however it ended; one lost mid-pairing
+    // leaves why for Settings.
+    match end {
+        Ok(End::Lost(reason)) => desk.board().lost(reason, now()),
+        _ => desk.board().ended(),
+    }
     match end? {
         End::Lost(_) => say(&[b"link lost"]),
         End::GaveUp(why) => {

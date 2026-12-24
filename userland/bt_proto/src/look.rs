@@ -40,27 +40,35 @@ impl Health {
 
 /// FAILED: the reason the last pairing failed (Vol 3, Part H, 3.5.5, a
 /// Pairing Failed reason; 0 when none failed since the window opened), and
-/// 1 when the device refused rather than this host.
+/// 1 when the device refused rather than this host. 2 says the link was
+/// lost before pairing finished: the reason is then the controller's for
+/// the link going down (Vol 1, Part F, 2), such as 0x08 when the device
+/// stopped answering.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Failed {
     pub reason: u8,
     pub by_peer: bool,
+    pub lost: bool,
 }
 
+/// The second octet of a FAILED reply for a link lost mid-pairing.
+pub const LOST: u8 = 2;
+
 impl Failed {
-    /// No reason past the last the specification defines (0x0f), and a
-    /// second octet that is 0 or 1, else not a FAILED reply. Reason 0 is
-    /// none: `None` inside the `Some`.
+    /// No Pairing Failed reason past the last the specification defines
+    /// (0x0f), and a second octet of 0, 1 or `LOST`, else not a FAILED
+    /// reply. Reason 0 is none: `None` inside the `Some`.
     pub fn read(data: &[u8]) -> Option<Option<Self>> {
-        let [reason, peer] = *data else { return None };
-        if reason > 0x0f || peer > 1 {
+        let [reason, kind] = *data else { return None };
+        if kind > LOST || (kind != LOST && reason > 0x0f) || (kind == LOST && reason == 0) {
             return None;
         }
-        Some((reason != 0).then_some(Self { reason, by_peer: peer == 1 }))
+        let lost = kind == LOST;
+        Some((reason != 0).then_some(Self { reason, by_peer: kind == 1, lost }))
     }
 
     pub fn write(failed: Option<Self>) -> [u8; 2] {
-        failed.map_or([0, 0], |f| [f.reason, u8::from(f.by_peer)])
+        failed.map_or([0, 0], |f| [f.reason, if f.lost { LOST } else { u8::from(f.by_peer) }])
     }
 }
 
