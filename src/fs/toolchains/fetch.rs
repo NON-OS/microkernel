@@ -24,13 +24,16 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::ops::Range;
 
-use nonos_toolchain_bundle::Placed;
+use nonos_toolchain_bundle::{Placed, START_BOUNCE};
 
 use super::read_rule::{keep, place, SECTOR, STEP};
 use crate::hardware::block_device::{read_kept, tools};
 use crate::syscall::microkernel::errnos::{ERRNO_IO, ERRNO_NOMEM};
 
 const BOUNCE: usize = (STEP * SECTOR) as usize;
+
+// The kernel build bounds a start by the bounce it names (start_span.rs).
+const _: () = assert!(BOUNCE as u64 == START_BOUNCE);
 
 /// Bytes `run` of the bundle `placed`, counted from its first byte. EIO
 /// when no tools partition is kept, the run leaves it, or a read fails;

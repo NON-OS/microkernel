@@ -910,6 +910,7 @@
   ],
   "include": [
    ".cargo",
+   "src/fs/toolchains/fetch.rs",
    "tools/nonos_toolchain",
    "userland/nonos_toolchain_bundle"
   ],
@@ -4884,6 +4885,7 @@
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan.rs",
    "src/fs/blockfs_volume/plan_types.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/array.rs",
    "src/hardware/block_device/gpt/boot.rs",
    "src/hardware/block_device/gpt/bytes.rs",
@@ -6726,6 +6728,7 @@
    "src/fs/blockfs/constants.rs",
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan_types.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/fixed.rs",
    "src/hardware/block_device/identify.rs",
    "src/hardware/block_device/store_copy/span.rs",
@@ -9231,6 +9234,7 @@
    "src/fs/blockfs_volume/plan_types.rs",
    "src/fs/cryptoblock/constants.rs",
    "src/fs/cryptoblock/sector_open.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/array.rs",
    "src/hardware/block_device/gpt/boot.rs",
    "src/hardware/block_device/gpt/bytes.rs",
@@ -9958,6 +9962,7 @@
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan.rs",
    "src/fs/blockfs_volume/plan_types.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/array.rs",
    "src/hardware/block_device/gpt/boot.rs",
    "src/hardware/block_device/gpt/bytes.rs",
@@ -12740,6 +12745,7 @@
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan.rs",
    "src/fs/blockfs_volume/plan_types.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/array.rs",
    "src/hardware/block_device/gpt/boot.rs",
    "src/hardware/block_device/gpt/bytes.rs",
@@ -13374,6 +13380,7 @@
   ],
   "include": [
    ".cargo",
+   "src/fs/toolchains/fetch.rs",
    "userland/nonos_toolchain_bundle"
   ],
   "md": [],
@@ -16470,6 +16477,7 @@
    "src/fs/blockfs_volume/key_header.rs",
    "src/fs/blockfs_volume/plan.rs",
    "src/fs/blockfs_volume/plan_types.rs",
+   "src/fs/toolchains/fetch.rs",
    "src/hardware/block_device/gpt/array.rs",
    "src/hardware/block_device/gpt/boot.rs",
    "src/hardware/block_device/gpt/bytes.rs",

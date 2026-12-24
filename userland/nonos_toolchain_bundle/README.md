@@ -71,5 +71,5 @@ a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
   `tests/parts.rs`, `tests/record.rs`); the records file and the region
   list, each refusal of a hostile list among them (`tests/records.rs`,
   `tests/region.rs`); a bundle and its parts merged or refused
-  (`tests/meet.rs`).
+  (`tests/meet.rs`); the start table and the span one start stages (`tests/starts.rs`, `tests/start_span.rs`).
 - [`fuzz`](fuzz/README.md): any bytes, as a bundle file.

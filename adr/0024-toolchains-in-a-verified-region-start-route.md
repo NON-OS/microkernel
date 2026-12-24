@@ -89,7 +89,7 @@ buffer. `MeasuredImage::staged` is given the image pages alone
 ([`staging.rs:59`](../src/security/capsule_attest/image/staging.rs#L59 "pub fn staged")),
 never the scratch. Step 17 reads the hashes into the scratch with
 `fetch_into`, a form of `fetch`
-([`fetch.rs:39`](../src/fs/toolchains/fetch.rs#L39 "fetch")) that writes
+([`fetch.rs:42`](../src/fs/toolchains/fetch.rs#L42 "fetch")) that writes
 into buffers its caller owns. It checks them against the baked root there,
 then allocates their copy for the shelf and settles it with no yield
 between. For each chunk the image touches it then copies a cached chunk,

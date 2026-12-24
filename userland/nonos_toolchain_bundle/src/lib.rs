@@ -31,6 +31,7 @@ mod region_error;
 mod region_write;
 mod start_error;
 mod start_row;
+mod start_span;
 mod starts;
 mod table;
 mod table_budget;
@@ -58,6 +59,7 @@ pub use region_error::RegionError;
 pub use region_write::lay_out;
 pub use start_error::StartsError;
 pub use start_row::{StartRow, START_ALIGN, START_IMAGE_MAX, START_ROW_LEN};
+pub use start_span::{start_span, START_BOUNCE};
 pub use starts::{
     parse_starts, write_starts, MAX_STARTS, STARTS_HEADER_LEN, STARTS_MAGIC, STARTS_VERSION,
 };
