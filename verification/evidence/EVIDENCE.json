@@ -7434,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 280
+      "proof_crates": 281
     },
     "verus": {
       "source_files": 6
