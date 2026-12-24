@@ -60,3 +60,15 @@ pub fn release_touch_click(state: &mut State) {
     }
     state.gesture = TouchGesture::default();
 }
+
+/// One serving pass: a touchpad click held with no touch report for
+/// SILENT_MS (state::quiet) is let go, and said once in plain words.
+pub fn pad_tick(state: &mut State, now_ms: u64) {
+    if state.pad_quiet.due(now_ms, state.gesture.was_button) {
+        release_touch_click(state);
+        crate::diag::line(alloc::string::String::from(PAD_SILENT));
+    }
+}
+
+const PAD_SILENT: &str =
+    "[I2C-HID] the touchpad went silent with its click held; the click is let go";

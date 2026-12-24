@@ -20,7 +20,7 @@ use alloc::vec;
 
 use nonos_libc::Deadline;
 
-use super::{FrameRepeat, LastRead, State, FRAME_MAX};
+use super::{FrameRepeat, LastRead, PadQuiet, State, FRAME_MAX};
 use crate::drive::{Doorbell, Pace, Recover};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
 use crate::input::TouchGesture;
@@ -48,6 +48,7 @@ impl State {
             mt: Multitouch::default(),
             mouse_layout: MouseLayout::default(),
             gesture: TouchGesture::default(),
+            pad_quiet: PadQuiet::default(),
             doorbell: Doorbell::default(),
             pace: Pace::default(),
             recover: Recover::default(),

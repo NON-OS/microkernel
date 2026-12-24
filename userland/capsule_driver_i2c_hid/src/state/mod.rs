@@ -19,8 +19,10 @@
 mod fields;
 mod last_read;
 mod new;
+pub mod quiet;
 mod repeat;
 
 pub use fields::State;
 pub use last_read::LastRead;
+pub use quiet::PadQuiet;
 pub use repeat::{FrameRepeat, Seen, FRAME_MAX};
