@@ -57,3 +57,41 @@ pub fn entry(e: &[Object]) -> Option<(u16, u8, Source)> {
     };
     Some(((address >> 16) as u16, pin, source))
 }
+
+/// Why an entry is not one (`entry` answers None for exactly these).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Why {
+    /// Not a package at all.
+    NotPackage,
+    /// Fewer than four elements.
+    TooFew,
+    /// Its address, pin or source index is not an integer.
+    NotInteger,
+    /// Its address does not fit 32 bits.
+    WideAddress,
+    /// Its pin is past INTD.
+    NoSuchPin,
+    /// Its source is neither Zero nor a device.
+    BadSource,
+}
+
+/// Why `e` is not an entry; None when it is one.
+pub fn refusal(e: &[Object]) -> Option<Why> {
+    if e.len() < 4 {
+        return Some(Why::TooFew);
+    }
+    let (Some(address), Some(pin), Some(_)) = (integer(&e[0]), integer(&e[1]), integer(&e[3]))
+    else {
+        return Some(Why::NotInteger);
+    };
+    if u32::try_from(address).is_err() {
+        return Some(Why::WideAddress);
+    }
+    if pin > 3 {
+        return Some(Why::NoSuchPin);
+    }
+    match &e[2] {
+        Object::Integer(0) | Object::Ref(Ref::Named(..)) | Object::Named(..) => None,
+        _ => Some(Why::BadSource),
+    }
+}

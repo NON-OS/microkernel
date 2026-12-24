@@ -20,7 +20,7 @@
 use super::run::evaluator;
 use crate::consts::at;
 use crate::enc::*;
-use crate::platform::{interrupts, routes, Route};
+use crate::platform::{interrupts, routes, PrtRefused, PrtWhy, Route, PRT_MAX_ENTRIES};
 use crate::probe::Probe;
 use crate::run::boot;
 
@@ -46,8 +46,9 @@ fn direct_and_linked_routes() {
     let link = at(&aml, "\\_SB.LNKA").unwrap();
     let mut probe = Probe::default();
     let got = routes(&mut aml, &mut evaluator(&mut probe), bridge).unwrap().unwrap();
+    assert!(got.refused.is_empty());
     assert_eq!(
-        got,
+        got.routes,
         [
             Route { slot: 2, pin: 0, link: None, gsi: Some(16) },
             Route { slot: 3, pin: 1, link: Some(link), gsi: Some(11) },
@@ -64,4 +65,57 @@ fn resource_templates() {
     assert_eq!(interrupts(&[0x22, 0x00, 0x00, 0x79, 0]), [] as [u32; 0], "an empty mask");
     assert_eq!(interrupts(&ext[..7]), [] as [u32; 0], "cut short");
     assert_eq!(interrupts(&[0x79, 0x00, 0x22, 0x01, 0x00]), [] as [u32; 0], "after the end tag");
+}
+
+/// A bad entry is refused alone, with why, and every other entry kept: one
+/// not a package, one too short, one whose pin is past INTD, one whose
+/// address is past 32 bits, one whose source is a string, and one whose
+/// link faults reading its current resources.
+#[test]
+fn a_bad_entry_is_refused_alone_and_the_others_kept() {
+    let irq11 = [0x22, 0x00, 0x08, 0x79, 0x00];
+    let entries = [
+        entry(2, 0, &int(0), 16),
+        int(7),
+        package(3, &[int(0xFFFF), int(0), int(0)]),
+        entry(3, 4, &int(0), 17),
+        package(4, &[int(1 << 33), int(0), int(0), int(18)]),
+        entry(4, 1, &string("LNKA"), 0),
+        entry(5, 2, &name("\\_SB.LNKB"), 0),
+        entry(6, 3, &name("\\_SB.LNKA"), 0),
+    ];
+    let src = cat(&[
+        &device("\\_SB.LNKA", &name_obj("_CRS", &buffer(5, &irq11))),
+        &device("\\_SB.LNKB", &name_obj("_CRS", &int(5))),
+        &device("\\_SB.PCI0", &name_obj("_PRT", &package(entries.len() as u8, &entries))),
+    ]);
+    let (mut aml, _) = boot(&src, 2);
+    let bridge = at(&aml, "\\_SB.PCI0").unwrap();
+    let link = at(&aml, "\\_SB.LNKA").unwrap();
+    let mut probe = Probe::default();
+    let got = routes(&mut aml, &mut evaluator(&mut probe), bridge).unwrap().unwrap();
+    let kept = [
+        Route { slot: 2, pin: 0, link: None, gsi: Some(16) },
+        Route { slot: 6, pin: 3, link: Some(link), gsi: Some(11) },
+    ];
+    assert_eq!(got.routes, kept);
+    let why: Vec<_> = got
+        .refused
+        .iter()
+        .map(|r| match r {
+            PrtRefused::Entry(at, w) => (*at, Some(*w)),
+            PrtRefused::Link(at, _) => (*at, None),
+            PrtRefused::TooMany(n) => panic!("{n} past the bound in an eight-entry table"),
+        })
+        .collect();
+    let want = [
+        (1, Some(PrtWhy::NotPackage)),
+        (2, Some(PrtWhy::TooFew)),
+        (3, Some(PrtWhy::NoSuchPin)),
+        (4, Some(PrtWhy::WideAddress)),
+        (5, Some(PrtWhy::BadSource)),
+        (6, None),
+    ];
+    assert_eq!(why, want);
+    assert!(PRT_MAX_ENTRIES >= 32 * 4, "every device and pin of a bridge");
 }
