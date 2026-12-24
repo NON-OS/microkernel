@@ -1170,6 +1170,10 @@ IMAGE_CEILING := $(TARGET_DIR)/image_capability_ceiling.bin
 # cargo that follows; no file, no name, and the sealed one is read.
 nonos_make_ceiling = $(NONOS_PYTHON) tools/nonos-own-image ceiling --features $(1) --out $(IMAGE_CEILING)
 nonos_with_ceiling = env $$([ ! -f $(IMAGE_CEILING) ] || echo NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING)))
+# An image of your own names it always: without the file the kernel does not build.
+ifeq ($(NONOS_OWN_KEYS),1)
+nonos_with_ceiling = env NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))
+endif
 
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."

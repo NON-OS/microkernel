@@ -5,7 +5,7 @@ router, takes a keyboard grab, and echoes each printable key it receives onto a 
 compositor surface. It exists so a minimal boot can show one keystroke travelling from a driver to
 a focused capsule
 ([`userland/capsule_input_probe/Capsule.mk:1-8`](Capsule.mk#L1-L8 "input-echo surface"),
-[`Cargo.toml:1521-1525`](../../Cargo.toml#L1521-L1525 "prove a keystroke")).
+[`Cargo.toml:1527-1531`](../../Cargo.toml#L1527-L1531 "prove a keystroke")).
 The input path is described in [Compositor](../../docs/using/desktop.md).
 
 ```text
@@ -76,9 +76,9 @@ State is the 64-byte ring in memory; nothing is kept across exit or reboot.
 | Item | Value | Source |
 |---|---|---|
 | Kernel feature | `nonos-capsule-input-probe`, mirror `src/userspace/capsule_input_probe` | [`userland/capsule_input_probe/Capsule.mk:15-20`](Capsule.mk#L15-L20 "CAPSULE_FEATURE") |
-| Fleet | `microkernel-input-probe`: PS/2 and virtio-gpu drivers, `input_router`, `compositor` and the probe, no window manager or shell | [`Cargo.toml:1515-1529`](../../Cargo.toml#L1515-L1529 "microkernel-input-probe") |
+| Fleet | `microkernel-input-probe`: PS/2 and virtio-gpu drivers, `input_router`, `compositor` and the probe, no window manager or shell | [`Cargo.toml:1531-1545`](../../Cargo.toml#L1531-L1545 "microkernel-input-probe") |
 | Spawn | init spawns router, compositor, then the probe, with boot-log prefix `INPUT-PROBE` | [`src/userspace/init/spawn_plan/orchestrator.rs:102-105`](../../src/userspace/init/spawn_plan/orchestrator.rs#L102-L105 "input_probe_fleet"), [`src/userspace/init/spawn_plan/input_probe_fleet.rs:47-56`](../../src/userspace/init/spawn_plan/input_probe_fleet.rs#L47-L56 "INPUT-PROBE") |
-| Make target | `nonos-mk-input-probe-inject-prod`: the fleet plus `input-probe-inject` | [`mk/20-build.mk:1718-1723`](../../mk/20-build.mk#L1718-L1723 "input-probe-inject") |
+| Make target | `nonos-mk-input-probe-inject-prod`: the fleet plus `input-probe-inject` | [`mk/20-build.mk:1722-1727`](../../mk/20-build.mk#L1722-L1727 "input-probe-inject") |
 | Test only | the feature is on the test-only list no release resolve carries | [`tools/nix/config.nix:79-83`](../../tools/nix/config.nix#L79-L83 "testOnlyFeatures") |
 
 ## How a run is judged

@@ -250,5 +250,11 @@
   "file": "mk/20-build.mk",
   "old": "echo NONOS_IMAGE_CEILING=",
   "new": "echo NONOS_IMAGE_CEILING_OFF="
+ },
+ {
+  "name": "own-image-without-its-ceiling",
+  "file": "mk/20-build.mk",
+  "old": "nonos_with_ceiling = env NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))",
+  "new": "nonos_with_ceiling = env"
  }
 ]

@@ -18,7 +18,7 @@ from nonos_config.goals import GOALS, choice_of
 from nonos_config.jobs import components, mended
 from nonos_config.options import OPTIONS
 from nonos_config.verdict import refused
-from nonos_own_image import guards
+from nonos_own_image import ceiling, guards
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -37,6 +37,18 @@ class Tree(unittest.TestCase):
         with open(os.path.join(ROOT, "tools/nix/capsules.json"), encoding="utf-8") as f:
             built = {row["slug"]: row["feature"] for row in json.load(f)}
         self.assertEqual({s: m.feature for s, m in self.cat.metas.items() if built.get(s) != m.feature}, {})
+
+    def test_the_ceiling_of_each_goal_covers_every_capsule_of_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            for goal in GOALS:
+                choice = choice_of(goal, self.cat)
+                bits, count = ceiling.write(ROOT, features(choice, self.cat), os.path.join(d, "ceiling"))
+                self.assertEqual(count, len(choice.on), goal.name)
+                for slug in choice.on:
+                    m = self.cat.metas[slug]
+                    # What its Capsule.mk asks, not the table the ceiling was read from.
+                    asked = int(m.caps, 16) | int(m.optional_caps or "0", 16)
+                    self.assertEqual(asked & ~bits, 0, f"{goal.name}: the kernel would refuse {slug}")
 
     def test_the_kernel_takes_every_seed_but_the_lab_one(self):
         for name, _ in self.cat.seeds():

@@ -36,7 +36,7 @@ That boot had no boot-root record, which only a policy key signs, so it stops at
 [INIT] Capsules spawned
 ```
 
-The core profile starts no capsules, so each of those of init says it is not built into this kernel. `ARM_CAPSULES` names capsules for the kernel to carry: `nonos-mk-arm` builds, signs and enrolls each for `aarch64-nonos-user` first, then builds the kernel with their `nonos-capsule-<slug>` features under `nonos-production` ([`mk/20-build.mk:1346`](../../mk/20-build.mk#L1346 "ARM_KERNEL_FEATURES"), [`mk/20-build.mk:1263`](../../mk/20-build.mk#L1263 "nonos-mk-arm")).
+The core profile starts no capsules, so each of those of init says it is not built into this kernel. `ARM_CAPSULES` names capsules for the kernel to carry: `nonos-mk-arm` builds, signs and enrolls each for `aarch64-nonos-user` first, then builds the kernel with their `nonos-capsule-<slug>` features under `nonos-production` ([`mk/20-build.mk:1350`](../../mk/20-build.mk#L1350 "ARM_KERNEL_FEATURES"), [`mk/20-build.mk:1267`](../../mk/20-build.mk#L1267 "nonos-mk-arm")).
 
 Three targets build and boot this chain:
 

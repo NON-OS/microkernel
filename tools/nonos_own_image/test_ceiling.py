@@ -87,6 +87,26 @@ class Ceiling(unittest.TestCase):
         for args in (["ceiling", "--features", "microkernel-core"], ["check", "--out", "x"]):
             self.assertEqual(subprocess.run(tool + args, capture_output=True, check=False).returncode, 2)
 
+    def test_an_image_of_your_own_never_builds_without_its_ceiling(self):
+        text = (ROOT / "mk/20-build.mk").read_text()
+        lines = re.findall(r"^(?:ifeq.*NONOS_OWN_KEYS.*|endif|nonos_with_ceiling = .*|IMAGE_CEILING := .*)$", text, re.M)
+        at = [i for i, line in enumerate(lines) if line.startswith("nonos_with_ceiling")]
+        self.assertEqual(len(at), 2)
+        with tempfile.TemporaryDirectory() as d:
+            mk = Path(d) / "Makefile"
+            mk.write_text("\n".join(["TARGET_DIR := target", *lines[lines.index(next(x for x in lines if x.startswith("IMAGE_CEILING"))):at[1] + 2],
+                                     "all:", "\t@$(nonos_with_ceiling) printenv NONOS_IMAGE_CEILING || echo sealed"]) + "\n")
+            said = lambda own: subprocess.run(["make", "-s", "-C", d, f"NONOS_OWN_KEYS={own}"], capture_output=True, text=True,
+                                              check=False).stdout.strip().splitlines()[-1]
+            path = os.path.join(os.path.realpath(d), "target/image_capability_ceiling.bin")
+            self.assertEqual((said(0), said(1)), ("sealed", path))
+            (Path(d) / "target").mkdir()
+            Path(path).touch()
+            self.assertEqual((said(0), said(1)), (path, path))
+        # The kernel build stops when the file it is given by name is not there.
+        stage = (ROOT / "build_trust_stage.rs").read_text()
+        self.assertRegex(stage, r"let strict = named\.is_some\(\)")
+
     def test_each_kernel_of_capsules_bakes_the_ceiling_of_its_own_features(self):
         text = (ROOT / "mk/20-build.mk").read_text().replace("$(_boot_comma)", ",")
         made = re.search(r"^nonos_make_ceiling = (.*)$", text, re.M).group(1)

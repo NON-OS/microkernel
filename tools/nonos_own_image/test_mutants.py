@@ -35,7 +35,7 @@ COPY = ("tools/nonos_own_image/__init__.py", "tools/nonos_own_image/guards.py",
         "tools/nonos_own_image/ceiling.py", "tools/nonos_own_image/test_ceiling.py",
         "tools/nonos_own_image/test_guards.py", "tools/nonos_own_image/test_own.py",
         "tools/nonos-own-image", "tools/nix/profiles.json", "tools/nix/capsules.json",
-        "mk/20-build.mk", "Cargo.toml")
+        "mk/20-build.mk", "build_trust_stage.rs", "Cargo.toml")
 # Read by the suite, never mutated.
 LINKED = ("src",)
 

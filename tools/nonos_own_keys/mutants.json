@@ -112,5 +112,11 @@
   "file": "tools/nonos_own_keys/__init__.py",
   "old": "    except OSError as e:\n        raise KeySetError(f\"{to.name} cannot",
   "new": "    except ZeroDivisionError as e:\n        raise KeySetError(f\"{to.name} cannot"
+ },
+ {
+  "name": "sealed-ceiling-left",
+  "file": "tools/nonos_own_keys/__init__.py",
+  "old": "    (to / \"policy\" / SEALED_CEILING).unlink(missing_ok=True)\n",
+  "new": ""
  }
 ]

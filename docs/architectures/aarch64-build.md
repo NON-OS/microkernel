@@ -14,8 +14,8 @@ Not tested in this release.
 
 - Outside the shell of the flake, a `nonos-mk-*` target enters `nix develop` first, so these need nothing but Nix (`NONOS_IN_FLAKE`, [`Makefile:164-169`](../../Makefile#L164-L169 "NONOS_IN_FLAKE")).
 - `nonos-mk-arm` builds the kernel with `ARM_KERNEL_BUILD_FLAGS` and the `microkernel-core` and `nonos-arch-preview` features, and sets `NONOS_USER_TARGET` so the kernel embeds [capsules](../overview/glossary-boot-root-record.md#capsule) built for `aarch64-nonos-user` (`mk/20-build.mk:856-862`).
-- The build signs the embedded manifest with an Ed25519 seed. When the file named by `SIGNING_KEY` does not exist, make writes 32 random bytes there first ([`mk/10-qemu.mk:176-180`](../../mk/10-qemu.mk#L176-L180 "SIGNING_KEY")). That seed is for local images only.
-- `nonos-mk-arm-run` boots the ELF with `ARM_QEMU_FLAGS`: `-M virt,gic-version=3 -cpu max -m 512 -nographic -serial mon:stdio -device virtio-rng-pci` ([`mk/20-build.mk:2079-2095`](../../mk/20-build.mk#L2079-L2095 "SIGNING_KEY")). The comment above it gives the reasons: the kernel drives a GICv3 and `virt` defaults to a GICv2, `-cpu max` makes the feature-guarded paths run, and the RNG refuses to seed without an entropy device.
+- The build signs the embedded manifest with an Ed25519 seed. When the file named by `SIGNING_KEY` does not exist, make writes 32 random bytes there first ([`mk/10-qemu.mk:191-195`](../../mk/10-qemu.mk#L191-L195 "SIGNING_KEY")). That seed is for local images only.
+- `nonos-mk-arm-run` boots the ELF with `ARM_QEMU_FLAGS`: `-M virt,gic-version=3 -cpu max -m 512 -nographic -serial mon:stdio -device virtio-rng-pci` ([`mk/20-build.mk:2083-2099`](../../mk/20-build.mk#L2083-L2099 "SIGNING_KEY")). The comment above it gives the reasons: the kernel drives a GICv3 and `virt` defaults to a GICv2, `-cpu max` makes the feature-guarded paths run, and the RNG refuses to seed without an entropy device.
 
 The kernel lands at `target/aarch64-nonos/release/nonos-kernel`. `tools/arm_kernel_report.py` reads it without a cross toolchain and prints its ELF header, segments, section sizes, symbols, the entry path from `_start` to `microkernel_main`, and the capsules built for `aarch64-nonos-user` (`report_entry_path`, [`tools/arm_kernel_report.py:284-299`](../../tools/arm_kernel_report.py#L284-L299 "report_entry_path")).
 
@@ -58,7 +58,7 @@ missing.
 
 ### The desktop
 
-`nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, [`mk/20-build.mk:1675-1684`](../../mk/20-build.mk#L1675-L1684 "NONOS_USER_TARGET")). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1401-1409`](../../mk/20-build.mk#L1401-L1409 "ARM_GUI_QEMU_FLAGS")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
+`nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, [`mk/20-build.mk:1679-1688`](../../mk/20-build.mk#L1679-L1688 "NONOS_USER_TARGET")). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1405-1413`](../../mk/20-build.mk#L1405-L1413 "ARM_GUI_QEMU_FLAGS")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
 
 ```
 make nonos-mk-arm-gui-run
