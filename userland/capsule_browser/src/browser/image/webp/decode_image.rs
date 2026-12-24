@@ -34,10 +34,15 @@ pub(super) fn decode_image(
 ) -> Option<Vec<u32>> {
     let cache_bits = if br.read_bit() == 1 { br.read(4) } else { 0 };
     let meta = read_meta(br, xsize, ysize, allow_recursion)?;
+    // The count is the largest index the meta image names, up to 65536,
+    // so the groups are not reserved for it: each takes its room as it is
+    // read from the stream, and a heap that cannot hold one refuses the image.
     let count = meta.as_ref().map_or(1, Meta::group_count);
-    let mut groups: Vec<HGroup> = Vec::with_capacity(count);
+    let mut groups: Vec<HGroup> = Vec::new();
     for _ in 0..count {
-        groups.push(read_hgroup(br, cache_bits)?);
+        let group = read_hgroup(br, cache_bits)?;
+        groups.try_reserve(1).ok()?;
+        groups.push(group);
     }
     let mut cache = (cache_bits > 0).then(|| ColorCache::new(cache_bits));
     decode_pixels(br, xsize, ysize, &groups, meta.as_ref(), &mut cache)
