@@ -29,6 +29,4 @@ pub const MAX_BITMAP_SIZE: usize = BOOTSTRAP_HEAP_SIZE / 4;
 pub const MAX_FRAME_COUNT: usize = MAX_BITMAP_SIZE * BITS_PER_BYTE;
 pub const MAX_MANAGED_SPAN: u64 = MAX_FRAME_COUNT as u64 * PAGE_SIZE_U64;
 
-// The whole x86_64 direct map fits one span, so all RAM it reaches is managed.
-#[cfg(target_arch = "x86_64")]
-const _: () = assert!(MAX_PHYSICAL_MEMORY <= MAX_MANAGED_SPAN);
+// On x86_64 the whole direct map fits one span (arch/x86_64/paging/direct_map_span.rs).
