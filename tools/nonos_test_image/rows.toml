@@ -17,6 +17,13 @@ id = "zig-test"
 steps = "userland/nonos_zig/test/zig-test.steps"
 pass = ["line:zig-test: 7/7"]
 
+# A capsule loaded from the store at run time is admitted under the check of
+# its manifest triple against the kernel's target (c438afa68).
+[[row]]
+id = "target-triple"
+steps = "userland/nonos_zig/test/target-triple.steps"
+pass = ["line:zig-test: 7/7", "none:ManifestRejected", "none:target triple in manifest does not match"]
+
 [[row]]
 id = "swift-embedded-test"
 steps = "userland/nonos_swift/test/swift-embedded-test.steps"
