@@ -22,7 +22,9 @@
 //! test.
 
 use desktop_proofs::render::measure_aa::measure_aa;
-use desktop_proofs::shell_lock::geometry::{places, prompt, Grow, Unit};
+use desktop_proofs::shell_lock::geometry::{
+    card, places, prompt, tick_band, Grow, Unit, CARD_ABOVE,
+};
 use desktop_proofs::shell_lock::keys::{KEY_ENTER, KEY_ESC};
 use desktop_proofs::shell_lock::{words, Choose, ChooseStep, Chosen, Purpose};
 use desktop_proofs::ui_font::{line_h, px, scaled, set_scale, TITLE_PX, UI_PX};
@@ -92,6 +94,19 @@ fn every_word_of_the_lock_and_its_prompt_reads_whole_at_every_size() {
             for note in [words::NO_ANSWER, words::CHECKING, words::WRONG_ONE, wait.as_str()] {
                 assert!(measure_aa(note, UI_PX) <= out.2, "{}", at(note));
             }
+            // Over the wallpaper all of it is on the card, with room each side.
+            // The battery's line is the last (render/lock/battery.rs), and the
+            // card ends inside the band a tick shows, so it can come and go.
+            let c = card(out, unit(), line_h(UI_PX) * 3 / 2 + line_h(UI_PX));
+            let band = tick_band(out, unit(), 4 * line_h(UI_PX) + unit().px(CARD_ABOVE));
+            assert!(c.1 + c.3 <= band.1 + band.3, "{}", at("the foot of the card"));
+            let on = |text: &str, size: f32| measure_aa(text, size) + 2 * px(MARGIN) <= c.2;
+            let battery = "Battery 100%, plugged in, not charging";
+            for note in [words::FIELD_HINT, words::NO_ANSWER, wait.as_str(), battery] {
+                assert!(on(note, UI_PX), "{}", at(note));
+            }
+            assert!(on("10:48 PM", TIME_PX) && on("Wed 28 Nov", TITLE_PX), "{}", at("clock"));
+            assert!(c.2 < out.2 && c.3 < out.3, "{}", at("the picture shows round the card"));
             // The prompt.
             let p = prompt(out, unit());
             let max_w = p.panel.2 - 2 * px(MARGIN);

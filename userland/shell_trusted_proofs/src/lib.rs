@@ -61,6 +61,8 @@ mod input_menu_tests;
 #[cfg(test)]
 mod input_offer_tests;
 #[cfg(test)]
+mod mark_sync_tests;
+#[cfg(test)]
 mod power_off_frame_tests;
 #[cfg(test)]
 mod power_off_tests;

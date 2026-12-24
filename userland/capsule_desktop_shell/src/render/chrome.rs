@@ -30,7 +30,7 @@ pub use show::Changed;
 
 /// The chrome band: everything the shell draws over the windows.
 pub(super) fn paint_over_windows(ctx: &mut Context) {
-    // The lock screen is opaque over everything and alone: nothing else of
+    // The lock screen is over everything and alone: nothing else of
     // the chrome, toasts included, is drawn while it is up.
     if super::lock::paint_screen(ctx) {
         return;

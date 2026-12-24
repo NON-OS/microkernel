@@ -33,4 +33,4 @@ pub use damage_commit::push_damage_commit;
 pub use display_info::query as query_display_info;
 pub use health::healthcheck;
 pub use present_layer::push_present_layer;
-pub use scene_submit::push_scene_submit;
+pub use scene_submit::{push_scene_submit, push_scene_submit_as};

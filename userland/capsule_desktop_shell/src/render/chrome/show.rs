@@ -29,15 +29,18 @@
 //! A present the compositor refuses (the chrome went to another band since
 //! it was shown, or no room to hold the old backing) is a submit instead.
 //!
-//! While the lock screen is up the chrome is its curtain, every pixel opaque
-//! (render/lock/screen.rs; text blended over an opaque pixel stays opaque),
-//! and its present says so, so the compositor composes nothing of a window
-//! under it that goes on drawing.
+//! While the lock screen is up the chrome is its curtain. Until its layer is
+//! marked as one every pixel is opaque (render/lock/screen.rs; text blended
+//! over an opaque pixel stays opaque), and its present says so, so the
+//! compositor composes nothing of a window under it that goes on drawing.
+//! Marked, it lets the wallpaper through and the compositor draws nothing
+//! else under it (state/lock/veil.rs), so a submit carries the mark too.
 
-use crate::compositor_client::{push_present_layer, push_scene_submit};
+use crate::compositor_client::{push_present_layer, push_scene_submit_as};
 use crate::render::changed_rows::band;
 use crate::setup::prime::bands::DESK_Z;
 use crate::state::ctx::flip::Flip;
+use crate::state::lock::Mark;
 use crate::state::trusted_rule::{CHROME_Z, TRUSTED_Z};
 use crate::state::Context;
 
@@ -70,7 +73,7 @@ pub(super) fn show(
     }
     let chrome_z = if ctx.trusted.band.up { TRUSTED_Z } else { CHROME_Z };
     let chrome_at = shown_part(changed, chrome_rows, ctx.width);
-    let curtain = ctx.lock.screen.covers();
+    let curtain = ctx.lock.screen.covers() && !ctx.lock.lets_through();
     let chrome =
         sent(chrome, ctx.chrome.flips(), || flip(ctx, ctx.chrome, (chrome_z, curtain), chrome_at));
     if chrome.taken() {
@@ -111,5 +114,11 @@ fn flip(ctx: &mut Context, f: Flip, (z, opaque): (u32, bool), changed: Changed) 
 fn submit(ctx: &mut Context, handle: u64, z: u32) -> bool {
     let rid = ctx.issue_request_id();
     let rect = (0, 0, ctx.width, ctx.height);
-    push_scene_submit(ctx.ports.compositor_port, rid, handle, rect, z).is_ok()
+    // The mark stays on the layer of the lock screen while it covers, and
+    // any other submit in the band takes it off.
+    let marked = z == TRUSTED_Z && ctx.lock.screen.covers();
+    if z == TRUSTED_Z && !marked {
+        ctx.lock.mark = Mark::Unsure;
+    }
+    push_scene_submit_as(ctx.ports.compositor_port, rid, handle, rect, (z, marked)).is_ok()
 }

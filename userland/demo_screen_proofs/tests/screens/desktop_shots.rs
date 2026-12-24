@@ -28,6 +28,10 @@ use super::modes::{tag, DRIVERS, MODES};
 use super::png_file::save;
 use super::wallpaper_mount::wallpaper;
 
+/// The first wallpaper of the catalog.
+const FIRST: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-data/wallpapers/field-focus-1.jpg");
+
 fn check_and_save(name: &str, w: u32, h: u32, shot: &Shot, d: &desk::Desk, wall: &[u32]) {
     let (px, r) = screen(w, h, [wall, &d.desk, &d.chrome], shot);
     let drawn =
@@ -49,7 +53,7 @@ fn every_demo_screen_composes_with_the_window_clear_of_the_chrome() {
     for driver in DRIVERS {
         for (w, h) in MODES {
             show(w, h, driver);
-            let (d, wall) = (desk::paint(w, h), wallpaper(w, h));
+            let (d, wall) = (desk::paint(w, h), wallpaper(FIRST, w, h));
             let about = shoot(&mut About::new(), w, h);
             check_and_save(
                 &format!("screen-{}-{w}x{h}-about", tag(driver)),

@@ -6,7 +6,7 @@ This page covers the lock screen, the release roots the shell keeps, and the pro
 
 Super+L, the lid closing (when Settings says so) and the idle count lock the
 screen, and only with a passphrase set (`server/lock/`, `state/lock/`,
-`render/lock/`). Locked, the chrome is in the trusted band, opaque over the
+`render/lock/`). Locked, the chrome is in the trusted band, over the
 whole canvas and alone: no window, menu, toast or prompt shows, and each
 output has the time, the date and the field (its place from the compositor
 OUTPUT_RECTS). The router is told (SESSION_LOCK) with the fields' rectangles:
@@ -22,6 +22,18 @@ keeps what is written; the shell is its only writer and hands it back to a
 keyring that restarted. A boot with a passphrase set starts locked, so the
 passphrase is the login; a shell that restarts while the router holds the
 lock covers the screen again at once.
+
+The wallpaper shows round the clock and the field, dimmed. The shell marks
+its layer as the lock screen (`OP_SCENE_SUBMIT`, the `CURTAIN` flag), and under
+a marked layer the compositor draws the picture of the wallpaper service and
+nothing else. The ground is opaque until the compositor has said the layer is
+marked, whenever that is not known, and while the wallpaper service does not
+run (`state/lock/veil.rs`, `server/trusted_band.rs`); the mark goes once the
+right passphrase was given. The clock, the field and the note are on an opaque
+card, so none of them is read off the picture. No file is read for it: the
+service draws the picture built into it and those pinned by hash in the
+image. So the chosen wallpaper may show before the first unlock: it is always
+the built-in picture or a catalog picture whose bytes match its pinned hash.
 
 ## Kept release roots
 

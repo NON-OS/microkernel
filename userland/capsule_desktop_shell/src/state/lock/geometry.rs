@@ -79,6 +79,9 @@ const SIDE: u32 = 24;
 const TIME_ABOVE: u32 = 190;
 const DATE_ABOVE: u32 = 72;
 const NOTE_BELOW: u32 = 18;
+/// From the lines to the edge of the card they are on.
+const CARD_SIDE: u32 = 48;
+pub const CARD_ABOVE: u32 = 24;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Places {
@@ -102,6 +105,19 @@ pub fn places(out: Rect4, at: impl Into<Unit>) -> Places {
         field: (x, y, w, h),
         note_y: (y + h + s(NOTE_BELOW)).min(oy + oh),
     }
+}
+
+/// The card the time, the date, the field and the note are on while the
+/// wallpaper shows round it: from above the time to below a note `note_h`
+/// tall, clipped to the output. It grows with the Text size, for the lines
+/// grow past the field, and is the same whatever they say.
+pub fn card(out: Rect4, at: impl Into<Unit>, note_h: u32) -> Rect4 {
+    let at = at.into();
+    let (p, above) = (places(out, at), at.px(CARD_ABOVE));
+    let w = at.wide(FIELD_W).max(p.field.2).saturating_add(2 * at.px(CARD_SIDE)).min(out.2);
+    let y = p.time_y.saturating_sub(above).max(out.1);
+    let end = p.note_y.saturating_add(note_h + above).min(out.1.saturating_add(out.3));
+    (out.0 + (out.2 - w) / 2, y, w, end.saturating_sub(y))
 }
 
 /// The rows a tick of the locked clock changes on output `out`: from the

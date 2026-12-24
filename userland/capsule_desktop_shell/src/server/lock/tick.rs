@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Each tick: write a blob not yet on disk, hand the blob back to a keyring
-//! that lost it, tell the router again while locked, and ask once a boot
-//! for a passphrase where none is set. The locked clock is shown by
+//! that lost it, tell the router again while locked and look whether the
+//! wallpaper service still runs, and ask once a boot for a passphrase where
+//! none is set. The locked clock is shown by
 //! refresh_clock, the band it changed alone (lock::geometry::tick_bounds).
 
 use super::{keep, router, start};
@@ -42,6 +43,10 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
     if ctx.lock.screen.covers() {
         if now_ms.saturating_sub(ctx.lock.told_ms) >= router::RETELL_MS {
             router::tell(ctx);
+            // The picture gone or back: the ground is opaque without one.
+            if ctx.lock.picture.look(crate::setup::try_wallpaper()) {
+                crate::server::repaint::repaint(ctx);
+            }
         }
         return;
     }

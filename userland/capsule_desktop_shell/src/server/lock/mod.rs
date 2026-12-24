@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The lock screen in the trusted band of the shell. Locking covers every output
-//! with the chrome, opaque, above every window and popup, and tells the
+//! with the chrome above every window and popup, and tells the
 //! router, which then sends the shell every event and draws the pointer only
 //! over the field. The passphrase goes to the keyring, which checks it and
 //! holds wrong entries back; nothing here compares or keeps it.
@@ -78,6 +78,7 @@ pub(crate) fn cover(ctx: &mut Context) {
         crate::compositor_client::output_rects::output_rects(ctx.ports.compositor_port, rid)
             .unwrap_or_else(|| alloc::vec![(0, 0, ctx.width, ctx.height)]);
     ctx.lock.screen.lock();
+    ctx.lock.picture.look(crate::setup::try_wallpaper());
     router::tell(ctx);
     let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::UP_LINE);
     crate::server::repaint::repaint(ctx);
