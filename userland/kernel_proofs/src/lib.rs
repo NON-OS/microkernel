@@ -92,6 +92,8 @@ mod mmio_lines_tests;
 #[cfg(test)]
 mod mmio_va;
 #[cfg(test)]
+mod private_write_wipe_tests;
+#[cfg(test)]
 mod proof_ring;
 #[cfg(test)]
 mod reply_drain_tests;

@@ -19,19 +19,29 @@
 //! never the boot serial, never the framebuffer console, whatever the
 //! caller holds. A program whose output is someone's private text writes
 //! it here. Nothing is dropped quietly: with no inbox the call is ENODEV,
-//! and with a full one it is EBUSY and takes nothing.
+//! and with a full one, or a heap too low to hold the message, it is EBUSY
+//! and takes nothing, so the writer writes again.
 
 use super::errnos::{ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NODEV};
 
 const MAX_LEN: usize = 256;
 
+/// The bytes are staged on the stack and wiped there once the call is
+/// answered, whichever way: taken, refused, or faulted part way through
+/// the copy.
 pub fn sys_private_write(user_ptr: u64, len: u64) -> i64 {
     if user_ptr == 0 || len == 0 || len as usize > MAX_LEN {
         return ERRNO_INVAL;
     }
-    let len = len as usize;
     let mut buf = [0u8; MAX_LEN];
-    if crate::usercopy::copy_from_user(user_ptr, &mut buf[..len]).is_err() {
+    let rc = send(&mut buf[..len as usize], user_ptr);
+    crate::crypto::secure_zero(&mut buf);
+    rc
+}
+
+/// Copy the caller's bytes into `buf` and queue them on its own stdout.
+fn send(buf: &mut [u8], user_ptr: u64) -> i64 {
+    if crate::usercopy::copy_from_user(user_ptr, buf).is_err() {
         return ERRNO_FAULT;
     }
     let Some(pid) = crate::process::current_pid() else {
@@ -44,12 +54,11 @@ pub fn sys_private_write(user_ptr: u64, len: u64) -> i64 {
     if crate::ipc::nonos_inbox::is_full(&name) {
         return ERRNO_BUSY;
     }
-    let sent = crate::ipc::nonos_channel::IpcMessage::new(&name, &name, &buf[..len])
-        .ok()
-        .and_then(|m| crate::ipc::nonos_inbox::try_enqueue_strict(&name, m).ok());
-    buf.fill(0);
-    match sent {
-        Some(_) => len as i64,
-        None => ERRNO_BUSY,
+    let Ok(msg) = crate::ipc::nonos_channel::IpcMessage::new(&name, &name, buf) else {
+        return ERRNO_BUSY;
+    };
+    match crate::ipc::nonos_inbox::try_enqueue_strict(&name, msg) {
+        Ok(()) => buf.len() as i64,
+        Err(_) => ERRNO_BUSY,
     }
 }

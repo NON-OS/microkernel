@@ -70,6 +70,7 @@ const HANDOFF: &[(&str, &str)] = &[
     ("sys_proc_output", "microkernel/proc_output.rs"),
     ("sys_proc_error", "microkernel/proc_output.rs"),
     ("sys_proc_spawn", "microkernel/proc_spawn/call.rs"),
+    ("sys_private_write", "microkernel/private_write.rs"),
     ("sys_thread_name", "microkernel/process/thread_name.rs"),
     ("sys_send_consent_ask", "microkernel/send_consent.rs"),
     ("sys_send_consent_redeem", "microkernel/send_consent.rs"),
