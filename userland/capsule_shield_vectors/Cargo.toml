@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 # The prover nonos.shield links through shield_core, unchanged, at the same commit.
-nox_prover = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["not_before", "parallel"] }
+nox_prover = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390", features = ["not_before", "parallel"] }
 rayon = "=1.12.0"
 # The prover BLAKE3, portable Rust only. Left to itself blake3 assembles its
 # SIMD kernels with the assembler of the build host, which encodes them differently
