@@ -35,10 +35,25 @@ pub const NO_LEASE: &str = "Connected, but the network gave no address";
 /// The network gave an address, but nothing past it answers: no way out, or
 /// a sign-in page answering for every site.
 pub const NO_INTERNET: &str = "Connected, but no internet";
+/// The network answers every site itself: it wants a sign-in first.
+pub const SIGN_IN: &str = "Connected, but it wants you to sign in";
+/// The line under it: where the sign-in is, and that nothing opens it.
+pub const SIGN_IN_WHY: &str =
+    "The network asks on a page of its own. NØNOS opens no page by itself.";
+
+/// The line under the Connection row, when there is one to say.
+pub fn link_note(state: &State) -> Option<&'static str> {
+    let bound = matches!(state.wifi_diag.net, NetStatus::Bound { .. });
+    (bound && state.wifi_diag.no_internet && state.wifi_diag.sign_in).then_some(SIGN_IN_WHY)
+}
 
 pub fn link_state(state: &State) -> (ValBuf, Tone) {
     let mut b = ValBuf::new();
     let tone = match state.wifi_diag.net {
+        NetStatus::Bound { .. } if state.wifi_diag.no_internet && state.wifi_diag.sign_in => {
+            b.push_str(SIGN_IN);
+            Tone::Warn
+        }
         NetStatus::Bound { .. } if state.wifi_diag.no_internet => {
             b.push_str(NO_INTERNET);
             Tone::Warn

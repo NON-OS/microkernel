@@ -44,6 +44,9 @@ pub struct WifiDiag {
     /// The bound network reaches nothing past itself, as net_core judged
     /// from the lookups apps asked (wifi/reach_read.rs).
     pub no_internet: bool,
+    /// With no internet, the network answers every site itself, as one
+    /// asking the person to sign in on a page of its own does.
+    pub sign_in: bool,
     /// The wired card's station source (wifi/station.rs), once answered.
     pub station: Option<u32>,
 }
@@ -59,6 +62,7 @@ impl WifiDiag {
             net: NetStatus::NoService,
             net_polled_ms: None,
             no_internet: false,
+            sign_in: false,
             station: None,
         }
     }
