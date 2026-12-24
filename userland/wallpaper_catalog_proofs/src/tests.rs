@@ -21,6 +21,8 @@ mod default_tests;
 mod download_tests;
 #[path = "first_paint_tests.rs"]
 mod first_paint_tests;
+#[path = "no_user_file_tests.rs"]
+mod no_user_file_tests;
 #[path = "pin_tests.rs"]
 mod pin_tests;
 #[path = "serve_tests.rs"]
