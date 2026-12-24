@@ -26,9 +26,28 @@ while GitHub Actions is off on this repository.
 - `__main__.py` runs `cargo test --quiet --locked` in each crate. All of
   them share one target directory, `NONOS_PROOFS_TARGET`, by default
   `target/proofs-host`, so the dependencies they share build once. It
-  exits 1 when any crate fails. Builds carry no incremental state and no
-  debug info, and the shared directory is emptied whenever its disk falls
-  under 3 GiB free.
+  exits 1 when any crate fails, and prints the whole output of each
+  crate that fails. Builds carry no incremental state and no debug info,
+  and the shared directory is emptied whenever its disk falls under
+  3 GiB free, once no built test is left to run.
+- `pool.py` builds the crates one cargo call at a time, each with every
+  core, so no call waits on the lock of another, and tests them side by
+  side. Cargo's runner during the build is `record.py`, which writes each
+  test binary down with the arguments, directory and environment cargo
+  gave it; the binaries of a crate then run in that order, one after the
+  other, stopping at the first that fails, while cargo builds the next
+  crate. A crate that starts a software TPM, or whose tests took 30 s of
+  processor time on the last run here, runs alone with every job; any
+  other takes one job and the memory its tests last held.
+- `budget.py` reads the jobs and memory from the machine: the cores this
+  process may use and the memory free now, each under its control
+  group's limit, less 1 GiB per job for the build beside the tests.
+  `NONOS_PROOFS_JOBS` sets the jobs by hand. With no reading of memory,
+  one crate tests at a time.
+- `state.py` keeps what the runs learn of each crate (processor time and
+  peak memory) for one host, one user and one checkout, under
+  `XDG_CACHE_HOME` (or `~/.cache`) or `NONOS_PROOFS_STATE`, and never
+  inside the checkout.
 
 - `passed.py` names a crate that passed within a day on the same inputs
   instead of running it again: the same git blob for every file
@@ -43,4 +62,7 @@ time, or a path a macro assembles. The scan leaves the root and every
 top-level directory that is not a crate out of the inputs of every crate. A crate
 `tools/nix/checks.nix` runs against a software TPM (`needsTpm`) runs inside
 `nix develop` when `swtpm` is not on PATH.
-`test_affected.py` plants each kind of input in a small tree.
+`test_affected.py` plants each kind of input in a small tree; `test_pool.py`
+runs the side-by-side run over crates a stand-in cargo builds; and
+`test_mutants.py` breaks each rule of `mutants.json` in a copy and needs
+the suites to fail.

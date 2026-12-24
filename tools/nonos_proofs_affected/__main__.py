@@ -20,50 +20,28 @@
 
 Each crate runs `cargo test --quiet --locked` in its own directory, all in
 one target directory (NONOS_PROOFS_TARGET, by default target/proofs-host),
-so what they share builds once. A crate that passed within a day on the same
-inputs is named and not run again (passed.py); --fresh and --all run every
-one. Exit 1 when any crate fails."""
+so what they share builds once; the builds follow each other and the tests
+run side by side within the machine's jobs and memory (pool.py). A crate
+that passed within a day on the same inputs is named and not run again
+(passed.py); --fresh and --all run every one. Exit 1 when any crate fails."""
 
 import argparse
 import os
-import re
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
 
-from . import affected, discover
+from . import affected, budget, discover, pool, state
 from .passed import Passes
+from .pool import command, needs_tpm  # noqa: F401  (named by the tests)
 
 
-def needs_tpm(root):
-    """The crates tools/nix/checks.nix runs against a software TPM."""
-    text = (root / "tools/nix/checks.nix").read_text()
-    line = next((l for l in text.splitlines() if l.strip().startswith("needsTpm =")), "")
-    return {root / p for p in re.findall(r'"([^"]+)"', line)}
-
-
-# The TPM crates start swtpm and drive it with tpm2-tools; a host with one and
-# not the other fails dozens of tests on a missing binary, so both decide.
-TPM_TOOLS = ("swtpm", "tpm2_pcrextend")
-
-
-def command(root, crate, tpm):
-    """cargo test, inside the dev shell for a TPM crate on a host without
-    swtpm or tpm2-tools, which the shell carries on Linux."""
-    test = ["cargo", "test", "--quiet", "--locked"]
-    if crate in tpm and not all(shutil.which(t) for t in TPM_TOOLS):
-        return ["nix", "develop", str(root), "--command", *test]
-    return test
-
-
-def roomy(target, floor=3 << 30):
-    """Empty the shared target directory when its disk is down to `floor`
+def roomy(target):
+    """Empty the shared target directory, whose disk is down to 3 GiB
     free: the next crate rebuilds what it shares, which is slower than a
     full disk but never fails for one."""
-    if target.is_dir() and shutil.disk_usage(target).free < floor:
-        shutil.rmtree(target, ignore_errors=True)
+    shutil.rmtree(target, ignore_errors=True)
 
 
 def run(root, crates, fresh=True):
@@ -81,31 +59,34 @@ def run(root, crates, fresh=True):
     # took over 15 minutes for one test at 0 and 46 s for every test at 1.
     env.setdefault("CARGO_PROFILE_DEV_OPT_LEVEL", "1")
     env.setdefault("CARGO_PROFILE_TEST_OPT_LEVEL", "1")
-    failed, start, tpm = [], time.monotonic(), needs_tpm(root)
+    start, tpm = time.monotonic(), needs_tpm(root)
     store = Path(env["CARGO_TARGET_DIR"] + "-passed")
     passes = None if fresh else Passes(root, store, os.environ, never=tpm)
+    keys, pending = {}, []
     for crate in crates:
-        t = time.monotonic()
         key = passes.key(crate) if passes else None
         at = passes.held(key) if key else None
         if at:
             print(f"proofs: same {crate.relative_to(root)} "
                   f"(passed at {time.strftime('%H:%M', time.localtime(at))} on the same inputs)")
             continue
-        done = subprocess.run(command(root, crate, tpm), cwd=crate, env=env,
-                              stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        name = crate.relative_to(root)
-        print(f"proofs: {'ok  ' if done.returncode == 0 else 'FAIL'} {name} "
-              f"({time.monotonic() - t:.0f} s)")
-        roomy(Path(env["CARGO_TARGET_DIR"]))
-        if done.returncode != 0:
-            failed.append(name)
-            print("\n".join((done.stdout + done.stderr).splitlines()[-15:]))
-        elif key:
-            passes.keep(key)
-    print(f"proofs: {len(crates) - len(failed)} of {len(crates)} crates pass "
-          f"in {time.monotonic() - start:.0f} s")
-    return 1 if failed else 0
+        keys[str(crate.relative_to(root))] = key
+        pending.append(crate)
+    d = state.directory(root)
+    history = state.load(d, "times.json")
+    jobs, memory = budget.budget()
+    print(f"proofs: {len(pending)} crates to run, {jobs} jobs, {memory >> 20} MiB for tests")
+    results = pool.run_all(root, pending, env, tpm, jobs, memory, history, empty=roomy)
+    state.save(d, "times.json", history)
+    for r in results:
+        if r.ok and keys.get(r.name):
+            passes.keep(keys[r.name])
+    passed = sum(r.ok for r in results) + len(crates) - len(pending)
+    # Named last too: a reader of the last lines alone sees which failed.
+    failed = "".join(f"; FAIL {r.name}" for r in results if not r.ok)
+    print(f"proofs: {passed} of {len(crates)} crates pass "
+          f"in {time.monotonic() - start:.0f} s{failed}")
+    return 0 if passed == len(crates) and len(results) == len(pending) else 1
 
 
 def main(argv=None):
