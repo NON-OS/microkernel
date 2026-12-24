@@ -16,22 +16,23 @@ The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the
 
 ## How many there are
 
-The kernel registers and dispatches 234 system calls, and publishes all 234. The count is the same three ways on 2026-12-21:
+The kernel registers and dispatches 236 system calls, and publishes all 236. The count is the same three ways on 2026-12-24:
 
-- `abi/syscalls.toml` has 234 `[desc.TAG]` blocks, one per call.
-- The kernel enum `SyscallNumber` has 234 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
-- `REGISTRY` in the kernel joins four tables: 218 microkernel, 12 crypto, 3 admin and 1 graphics entry, 234 in all (`src/syscall/abi/registry/mod.rs`).
+- `abi/syscalls.toml` has 236 `[desc.TAG]` blocks, one per call.
+- The kernel enum `SyscallNumber` has 236 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
+- `REGISTRY` in the kernel joins four tables: 220 microkernel, 12 crypto, 3 admin and 1 graphics entry, 236 in all (`src/syscall/abi/registry/mod.rs`).
 
 `scripts/check_syscall_abi.py` checks that every published call reaches a handler, and that no call is dispatched without being published:
 
 ```
 $ python3 scripts/check_syscall_abi.py
-syscall-abi: 234 published syscalls reach a handler
+syscall-abi: 236 published syscalls reach a handler
 ```
 
 | Family | Calls | Tags | Routed to |
 |---|---:|---|---|
-| Microkernel | 180 | four letters starting with `M` | `microkernel_ops`, `surface_ops`, `input_ops` |
+| Microkernel | 207 | four letters starting with `M` | `microkernel_ops`, `surface_ops`, `input_ops` |
+| Capability objects | 13 | four letters starting with `K` | `microkernel_ops` |
 | Crypto | 12 | `CRND` to `CMKY` | the crypto router |
 | Admin | 3 | `ARBT`, `ASDN`, `APPS` | the admin router |
 | Graphics | 1 | `GDIM` | `graphics_backend` |
