@@ -21,6 +21,7 @@ mod control_frame_tests;
 mod delivery_tests;
 mod drag_tests;
 mod finish_band_tests;
+mod focus_change_tests;
 mod frame_scale_tests;
 mod full_screen_desk_tests;
 mod hide_tests;

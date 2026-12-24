@@ -38,6 +38,7 @@ mod finish_band;
 mod first_shown;
 mod fit_display;
 pub mod fit_rule;
+pub mod focus_change;
 mod frame_finish;
 #[cfg(feature = "runtime")]
 mod frame_loop;

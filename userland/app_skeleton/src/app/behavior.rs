@@ -58,6 +58,11 @@ pub trait App {
     /// that paints only its damage forgets it here; the default has none.
     fn paint_whole_next(&mut self) {}
 
+    /// The window gained (true) or lost the keyboard, by the WM's word: told
+    /// once per change, before the repaint the change brings. An app with a
+    /// field that holds a secret closes it here; the default does nothing.
+    fn focus_changed(&mut self, _focused: bool) {}
+
     /// Whether the `paint` that just ran drew the damage rect alone, as
     /// `take_damage` promised, and no more of the content. The runner then
     /// finishes the frame's rounded corners inside the rect alone; the rest

@@ -38,7 +38,8 @@ pub(super) fn apply<A: App>(
     request_id: &mut u32,
     result: DrainResult,
 ) -> bool {
-    if let Some(has) = result.focused {
+    if let Some(has) = super::focus_change::focus_change(booted.focused, result.focused) {
+        booted.app.focus_changed(has);
         booted.focused = has;
     }
     if let Some(p) = result.place {
