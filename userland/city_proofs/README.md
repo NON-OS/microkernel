@@ -81,6 +81,12 @@ The city drawn on the host through the shipping code (`nonos_city`).
     where the text is large. It follows the picked one, and where it shows
     only some, its keys say which. At the usual size it shows twelve, centred,
     as it always has. Three frames are held to one SHA-256 each.
+  - `fault_sizes.rs`: the fault pill at every text size, in the 1280x720
+    window and at 1920x1080, for every fault the log can give and reasons
+    longer than any the store gives. Its words are broken at spaces into as
+    many lines as the width needs, and it grows upward from just over the
+    slider, inside the window; no word is lost. On one line it is drawn
+    where it always was. Three frames are held to one SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

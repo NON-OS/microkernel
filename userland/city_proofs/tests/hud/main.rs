@@ -25,6 +25,7 @@ mod agora_sizes;
 mod city;
 mod contrast;
 mod contrast_dots;
+mod fault_sizes;
 mod faults;
 mod feet_tap;
 mod give_way;
