@@ -113,9 +113,27 @@ drive itself reads, and which drive it is:
 time, and names the block device and its model from sysfs, whose data sheet
 gives the rated read ([`bin/tide_drive.rs:32`](../../../userland/tide_bench/src/bin/tide_drive.rs#L32 "SPAN"), [`bin/tide_drive.rs:34`](../../../userland/tide_bench/src/bin/tide_drive.rs#L34 "sysfs")). A virtio disk in a KVM guest names no model and its
 rate is that of the host, so B-7 is measured on a machine with the NVMe drive
-itself. A run on a RAID1 pair of NVMe drives is recorded in row B-7; one
-drive read alone against its rated read is not yet measured
+itself. A run on a RAID1 pair of NVMe drives is recorded in row B-7
 ([`0.9.4/ai.md:28`](../../release/0.9.4/ai.md#L28 "B-7")).
+
+Each drive of the pair, read through the mirror, from the sectors-read
+counter of its member partition (field 3 of
+`/sys/class/block/<part>/stat`) before and after a run, over its wall
+time. On the AMD Ryzen 9 7900 build machine (12 cores, 24 threads,
+93 GiB, on the host), md0 a RAID1 of two Micron_7450_MTFDKCB960TFR,
+firmware E2MU200, main at 2e0ab32bbc7294fa7fc1dbb8a57f3791c58b09e4,
+tide-run sha256 b3278b612d38c6788a8ca41ffdd634b501a447e14af90fb5c354b133e486165d,
+three runs of `taskset -c 2-5,14-17 tide-run <coder-14b part 1>
+100,200,300,400 33 8 vnni streamed depth=8 reach=2`, the page cache
+dropped before each, audit work at nice 19 taking 31.8% of the CPUs:
+each drive served half the reads, 6,050 and 6,052 MB/s, 6,077 and
+6,066, 6,087 and 6,085, the run line ending `12.16 GB/s over the run`,
+`12.20` and `12.23`, the reader keeping 7.6 to 7.7 of its 8 reads in
+flight ([`keeping.rs:100`](../../../userland/tide_bench/src/keeping.rs#L100 "in flight")); log sha256
+2bb22b6792fe5eb38cdebbdc1da602d03d113abd87802da78756494469767d41. That is
+89.0% to 89.5% of 6,800 MB/s, the sequential read distributors list for
+this part; the Micron data sheet for the U.3 960 GB part is not yet read,
+so no rated read is checked.
 
 ## A DeepSeek-V3 shaped file end to end (B-R1, B-R2)
 
