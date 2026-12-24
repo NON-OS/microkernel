@@ -234,6 +234,8 @@
    "nonos-bootloader/src/image_format/parse",
    "nonos-bootloader/src/image_format/types.rs",
    "nonos-bootloader/src/image_format/validate/error.rs",
+   "nonos-bootloader/src/kernel_verify/fault.rs",
+   "nonos-bootloader/src/kernel_verify/footer.rs",
    "nonos-bootloader/src/kernel_verify/proof.rs",
    "nonos-bootloader/src/kernel_verify/signature_hybrid.rs",
    "nonos-bootloader/src/kernel_verify/signature_passed.rs",

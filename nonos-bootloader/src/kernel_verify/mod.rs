@@ -18,6 +18,7 @@ mod delay;
 mod display;
 mod display_status;
 mod elf;
+mod fault;
 mod footer;
 mod hash;
 mod helpers;
@@ -44,6 +45,7 @@ pub use display::{byte_to_hex, print, print_hex_bytes, print_hex_char};
 pub use display_status::{
     print_kernel_size, print_verification_failure, print_verification_success,
 };
+pub use fault::{first_fault, KernelFault};
 pub use footer::handle_missing_footer;
 pub use proof::KernelProof;
 pub use size::MIN_KERNEL_SIZE;

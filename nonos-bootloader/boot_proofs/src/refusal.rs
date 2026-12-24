@@ -19,6 +19,8 @@
 
 #[path = "../../src/display/boot/refusal/advice.rs"]
 pub mod advice;
+#[path = "../../src/kernel_verify/fault.rs"]
+mod fault;
 #[path = "../../src/display/boot/refusal/kernel.rs"]
 pub mod kernel;
 #[path = "../../src/display/boot/refusal/platform.rs"]
@@ -78,8 +80,7 @@ fn a_trailer_without_a_stark_is_named_for_the_proof() {
     let verify = include_str!("../../src/kernel_verify/verify.rs");
     assert!(verify.contains("result.lacks_stark = e.lacks_stark();"));
     let gate = include_str!("../../src/boot/crypto/signature/verify.rs");
-    let first = "    if res.lacks_stark {\n        handle_no_stark(st, gop);\n    } else if";
-    assert!(gate.contains(first), "asked before the signature");
+    assert!(gate.contains("Some(KernelFault::NoStark) => handle_no_stark(st, gop),"));
     let error = include_str!("../../src/boot/crypto/signature/error.rs");
     let body = error.split("pub fn handle_no_stark(").nth(1).expect("no handler");
     let body = &body[..body.find("\n}").unwrap()];
@@ -88,4 +89,35 @@ fn a_trailer_without_a_stark_is_named_for_the_proof() {
     assert!(body.contains("fatal_reset("));
     let a = advice::advice(b"kernel attestation required", false);
     assert_eq!(a.title, b"The kernel has no STARK attestation");
+}
+
+/// A kernel with no trailer at all is a kernel nobody signed, and says so. A
+/// trailer without a STARK is named first, whatever else is wrong with it.
+#[test]
+fn a_kernel_with_no_trailer_still_says_it_is_not_signed() {
+    use crate::image_format::footer::FOOTER_MAGIC;
+    use crate::image_format::parse::has_production_footer;
+    use fault::{first_fault, KernelFault};
+    let mut bare = vec![0u8; 4096];
+    bare[..4].copy_from_slice(b"\x7fELF");
+    assert!(!has_production_footer(&bare) && !has_production_footer(&bare[..8]));
+    let at = bare.len() - crate::image_format::footer::FOOTER_SIZE;
+    bare[at..at + 8].copy_from_slice(&FOOTER_MAGIC);
+    assert!(has_production_footer(&bare), "the footer is what is missing above");
+    let missing = include_str!("../../src/kernel_verify/footer.rs");
+    assert!(missing.contains("result.signature_present = false;"));
+    assert!(!missing.contains("lacks_stark"), "no trailer is not a trailer without a STARK");
+
+    assert_eq!(first_fault(false, false, false, false), Some(KernelFault::NotSigned));
+    let gate = include_str!("../../src/boot/crypto/signature/verify.rs");
+    assert!(gate.contains("Some(KernelFault::NotSigned) => handle_no_signature(st, mode, gop),"));
+    let a = advice::advice(b"Kernel not signed", false);
+    assert_eq!(a.title, b"The kernel is not signed");
+
+    for bits in 0..16u8 {
+        let [lacks, signed, valid, proven] = [1, 2, 4, 8].map(|b| bits & b != 0);
+        let fault = first_fault(lacks, signed, valid, proven);
+        assert_eq!(fault == Some(KernelFault::NoStark), lacks, "{bits:04b}");
+        assert_eq!(fault.is_none(), !lacks && signed && valid && proven, "{bits:04b}");
+    }
 }

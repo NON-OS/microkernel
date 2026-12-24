@@ -24,7 +24,7 @@ signature fails or its [rollback
 index](../overview/glossary-rollback-index.md#rollback-index) is below the TPM
 floor, in every mode but Development, and when its STARK trailer fails, in every
 mode (`verify_signature` in
-[`nonos-bootloader/src/boot/crypto/signature/verify.rs:27-44`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L27-L44 "verify_signature"), `enforce_floor` in
+[`nonos-bootloader/src/boot/crypto/signature/verify.rs:27-41`](../../nonos-bootloader/src/boot/crypto/signature/verify.rs#L27-L41 "verify_signature"), `enforce_floor` in
 [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-42`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L42 "enforce_floor"), `attest_kernel` in
 [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34-54`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34-L54 "attest_kernel")). The checks that
 reach those verdicts sit in the loader verification module, which these pages
