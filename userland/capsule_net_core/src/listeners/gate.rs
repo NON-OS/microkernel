@@ -65,11 +65,26 @@ pub fn conn_may_stay(
     connect_allowed(owner_pid, transports, chosen)
 }
 
+/// The transport that carries the route `chosen`, of net.nym (`nym`) and
+/// net.anon (`anon`) as the service registry gave their pids: net.nym on
+/// Nym and net.anon on Tor, and the other none, so a transport the person
+/// did not choose opens no connection and sends no datagram. On Direct
+/// anyone may connect, and both are named.
+pub fn carrier(chosen: Choice, nym: Option<u32>, anon: Option<u32>) -> [Option<u32>; 2] {
+    if chosen.is_direct() {
+        [nym, anon]
+    } else if chosen == Choice::Tor {
+        [None, anon]
+    } else {
+        [nym, None]
+    }
+}
+
 /// Whether `sender_pid` may open a connection or send a datagram to an
 /// address it names: anyone while the user has chosen the Direct route, and
-/// otherwise only the anonymity transports (`transports`, the pids of
-/// net.nym and net.anon as the service registry gave them), whose own
-/// traffic to their entry nodes is how the chosen route is carried. Any
+/// otherwise only the transport that carries it (`transports`, as `carrier`
+/// names it), whose own traffic to its entry nodes is how the chosen route
+/// is carried. Any
 /// capsule holding Network can reach `net.tcp` and `net.udp`, so the route
 /// the user chose is enforced here and not left to the client library.
 /// Written as a plain loop so the extraction takes it as it stands.

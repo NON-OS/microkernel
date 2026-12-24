@@ -49,7 +49,8 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     // the reap would reset it, so no byte goes out in the clear after the
     // route changed, and nothing is carried another way.
     let passive = handles::is_passive(app_handle, sender_pid);
-    let (carriers, chosen) = (transports(), route());
+    let chosen = route();
+    let carriers = transports(chosen);
     let send_result = state::with_iface(|_iface, sockets, _dev| {
         let sock = sockets.get_mut::<tcp::Socket>(sock_handle);
         let remote = sock.remote_endpoint().map(|e| (e.addr, e.port));

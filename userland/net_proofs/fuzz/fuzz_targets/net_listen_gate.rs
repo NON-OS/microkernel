@@ -37,6 +37,17 @@ pub fn gate_holds(b: &[u8]) {
     assert_eq!(gate::listeners_may_stay(chosen), direct);
     assert_eq!(gate::accept_allowed(chosen), direct);
     assert_eq!(gate::passive_may_stay(chosen), direct);
+    // Off Direct only the transport of the chosen route is named: net.nym on
+    // Nym, net.anon on Tor.
+    let (nym, anon) = (sockets, Some(u32::from(b[0] % 4)));
+    let named = if direct {
+        [nym, anon]
+    } else if chosen == route_choice::Choice::Tor {
+        [None, anon]
+    } else {
+        [nym, None]
+    };
+    assert_eq!(gate::carrier(chosen, nym, anon), named);
     // A connect: anyone on Direct, else only the transports named.
     let transports = [sockets, None];
     let via = sockets.is_some_and(|p| p != 0 && p == sender);
