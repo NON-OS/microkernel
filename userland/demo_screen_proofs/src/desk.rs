@@ -35,6 +35,9 @@ pub use nonos_libc::set_battery_state;
 /// The chosen Text size the shell grows its lines by, for a frame at another.
 pub use nonos_toolkit::font::ttf::text_scale;
 
+/// The toolkit the shell draws its shared widgets with, as the shell links it.
+pub use nonos_toolkit as toolkit;
+
 pub struct Desk {
     pub desk: Vec<u32>,
     pub chrome: Vec<u32>,

@@ -62,7 +62,7 @@ pub mod shadow_reach;
 pub mod surface;
 mod switch;
 pub mod text_aa;
-mod tip_view;
+pub mod tip_view;
 mod toast_view;
 pub mod toasts;
 pub mod topbar;

@@ -21,9 +21,16 @@
 //! low at the largest Text size and charging at the usual, on the 1080p
 //! canvas: the top quarter of the frame, where the bar and its tooltip are.
 
+use desktop_screen_proofs::desk::toolkit::widgets::Tooltip;
 use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
+use desktop_screen_proofs::render::measure_aa::measure_aa;
+use desktop_screen_proofs::render::tip_view::TIP_MAX_W;
 use desktop_screen_proofs::render::ui_font::set_scale;
+use desktop_screen_proofs::render::ui_font::UI_PX;
 use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
+use desktop_screen_proofs::state::indicators::battery_text::{
+    battery_spoken, Ac, Battery, SPOKEN_MAX,
+};
 use desktop_screen_proofs::state::Context;
 
 use crate::golden::check;
@@ -66,6 +73,43 @@ const BATTERY: [(&str, Option<u8>, i64); 2] = [
 /// The pointer on the bar's battery, its tooltip showing.
 fn battery_tip(c: &mut Context) {
     c.bar_tip = Some(BarIcon::Battery);
+}
+
+/// Every line the battery can be said in, for every charge and charger.
+fn every_battery_line() -> Vec<String> {
+    let mut all = Vec::new();
+    for ac in [Ac::Online, Ac::Offline, Ac::Unknown] {
+        let mut readings = vec![Battery::None, Battery::Unavailable];
+        for p in 0..=100 {
+            readings.extend([Battery::Percent(p), Battery::Charging(p)]);
+        }
+        for b in readings {
+            let mut buf = [0u8; SPOKEN_MAX];
+            let n = battery_spoken(b, ac, &mut buf);
+            all.push(String::from_utf8(buf[..n].to_vec()).unwrap());
+        }
+    }
+    all.sort();
+    all.dedup();
+    all
+}
+
+/// At the largest Text size on every canvas, every battery line is whole in
+/// the bar's tooltip, which cuts a line wider than `TIP_MAX_W`, and on the
+/// lock screen, which cuts one wider than the screen.
+fn every_battery_line_is_whole_at_the_largest_text() {
+    text_scale::set_steps(text_scale::step_count() - 1);
+    for (w, h, quarters) in CANVASES {
+        set_scale(quarters);
+        for line in every_battery_line() {
+            let wide = Tooltip::new(&line).max_width(w).size().0;
+            let tip = Tooltip::new(&line).max_width(TIP_MAX_W).size().0;
+            assert_eq!(tip, wide, "{w}x{h}: {line:?} is cut in the tooltip");
+            let on_lock = measure_aa(&line, UI_PX);
+            assert!(on_lock <= w, "{w}x{h}: {line:?} is {on_lock} px on the lock screen");
+        }
+    }
+    text_scale::set_steps(1);
 }
 
 /// The top quarter of `s`: the bar, and a tooltip below it.
@@ -111,6 +155,7 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
             check(name, &shot(canvas, state));
         }
     }
+    every_battery_line_is_whole_at_the_largest_text();
     for (name, step, word) in BATTERY {
         text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
         set_battery_state(word);
