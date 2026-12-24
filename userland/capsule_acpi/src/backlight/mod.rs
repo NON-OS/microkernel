@@ -24,7 +24,7 @@ mod find;
 mod notify;
 mod set;
 mod state;
-mod words;
+pub(crate) mod words;
 
 pub use engine::firmware_drives;
 pub use find::find;

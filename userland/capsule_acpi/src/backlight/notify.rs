@@ -50,7 +50,10 @@ pub fn notified(b: &Backlight, aml: &Aml, id: Id, value: u8) -> bool {
     }
     match value {
         UP | DOWN => key(value == UP),
-        v => Line::new(b"display notify ").hex(u64::from(v)).str(b", left to the engine").end(),
+        v => {
+            let l = Line::new(super::words::NOTICE).hex(u64::from(v));
+            l.str(super::words::NOTICE_END).end()
+        }
     }
     true
 }

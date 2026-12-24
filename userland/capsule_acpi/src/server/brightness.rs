@@ -56,7 +56,10 @@ pub fn set(acpi: &mut Acpi, req: &[u8]) -> (i32, Vec<u8>) {
         Some(p) if p > 100 => EINVAL,
         Some(_) if acpi.backlight.outputs.is_empty() => ENOENT,
         Some(_) if panel.is_some_and(|p| !known(p)) => ENOENT,
-        Some(_) if !firmware_drives(acpi, panel) => EBUSY,
+        Some(_) if !firmware_drives(acpi, panel) => {
+            crate::sys::log::Line::new(crate::backlight::words::DRIVEN).end();
+            EBUSY
+        }
         Some(p) => {
             let Acpi { backlight, aml, host, .. } = acpi;
             if set_all(backlight, aml, host, p, panel) {
