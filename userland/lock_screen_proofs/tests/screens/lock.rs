@@ -83,17 +83,24 @@ fn choose_change(c: &mut Context) {
 }
 
 /// The battery state word's bits, as the kernel reports them (MkBatteryStatus
-/// form 1): present, charging, the charger in, and the charger known.
+/// form 1): present, charging, the charger in, the charger known, and the
+/// minutes left under their known bit.
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
 const AC_ONLINE: i64 = 1 << 11;
 const AC_KNOWN: i64 = 1 << 12;
+const MINUTES_KNOWN: i64 = 1 << 13;
 
-/// 8%, the charger known and out: low.
+const fn minutes(m: i64) -> i64 {
+    MINUTES_KNOWN | (m << 16)
+}
+
+/// 8%, the charger known and out: low; the word says no direction, so no
+/// time left is said.
 const LOW: i64 = 8 | PRESENT | AC_KNOWN;
 
-/// 57%, on the charger and charging.
-const ON_CHARGE: i64 = 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN;
+/// 57%, on the charger and charging, 77 minutes to full.
+const ON_CHARGE: i64 = 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN | minutes(77);
 
 /// The battery frames: a name, the Text size step (the largest when none),
 /// and the battery word.

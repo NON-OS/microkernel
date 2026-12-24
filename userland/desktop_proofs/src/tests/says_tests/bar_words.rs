@@ -19,8 +19,8 @@
 //! number the kernel did not give.
 
 use crate::battery_text::{
-    battery_low, battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE,
-    NET_ONLINE, SPOKEN_MAX,
+    battery_low, battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, TimeLeft, LOW_PERCENT,
+    NET_OFFLINE, NET_ONLINE, SPOKEN_MAX,
 };
 
 /// The report word's bits (`src/hardware/broker/acpi/power_report.rs`).
@@ -31,7 +31,7 @@ const AC_KNOWN: i64 = 1 << 12;
 
 fn said(b: Battery, ac: Ac) -> String {
     let mut buf = [0u8; SPOKEN_MAX];
-    let n = battery_spoken(b, ac, &mut buf);
+    let n = battery_spoken(b, ac, TimeLeft::Idle, &mut buf);
     String::from_utf8(buf[..n].to_vec()).unwrap()
 }
 
@@ -100,9 +100,9 @@ fn a_tooltip_reads_what_a_screen_reader_says() {
     let mut buf = [0u8; SPOKEN_MAX];
     for (b, ac) in every() {
         for net in [(true, false), (true, true), (false, false), (false, true)] {
-            let n = tip(BarIcon::Battery, net, (b, ac), &mut buf);
+            let n = tip(BarIcon::Battery, net, (b, ac, TimeLeft::Idle), &mut buf);
             assert_eq!(String::from_utf8(buf[..n].to_vec()).unwrap(), said(b, ac));
-            let n = tip(BarIcon::Net, net, (b, ac), &mut buf);
+            let n = tip(BarIcon::Net, net, (b, ac, TimeLeft::Idle), &mut buf);
             assert_eq!(&buf[..n], net_spoken(net.0, net.1));
         }
     }

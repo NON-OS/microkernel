@@ -28,11 +28,11 @@ use nonos_toolkit::theme::roles;
 
 /// The battery line's words and colour, or none on a machine with no battery.
 pub fn words(buf: &mut [u8; SPOKEN_MAX]) -> Option<(&str, u32)> {
-    let (b, ac) = battery::reading();
+    let (b, ac, t) = battery::reading();
     if b == Battery::None {
         return None;
     }
-    let n = battery_spoken(b, ac, buf);
+    let n = battery_spoken(b, ac, t, buf);
     let k = roles();
     let colour = if battery_low(b, ac) { k.warn.argb() } else { k.muted.argb() };
     Some((core::str::from_utf8(&buf[..n]).unwrap_or(""), colour))

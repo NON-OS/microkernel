@@ -20,7 +20,7 @@
 //! asks only net.core, and opens nothing for the person.
 
 use crate::battery_text::{
-    net_spoken, tip, Ac, BarIcon, Battery, NET_NO_INTERNET, NET_ONLINE, SPOKEN_MAX,
+    net_spoken, tip, Ac, BarIcon, Battery, TimeLeft, NET_NO_INTERNET, NET_ONLINE, SPOKEN_MAX,
 };
 use crate::reach_reply::{says_no_internet, HDR_LEN, MAGIC, NO_INTERNET, OP_REACH};
 
@@ -44,7 +44,7 @@ fn a_network_that_leads_nowhere_is_said_as_connected_but_no_internet() {
     assert_eq!(net_spoken(true, false), NET_ONLINE);
     assert!(NET_NO_INTERNET.len() <= SPOKEN_MAX && NET_NO_INTERNET.is_ascii());
     let mut buf = [0u8; SPOKEN_MAX];
-    let n = tip(BarIcon::Net, (true, true), (Battery::None, Ac::Unknown), &mut buf);
+    let n = tip(BarIcon::Net, (true, true), (Battery::None, Ac::Unknown, TimeLeft::Idle), &mut buf);
     assert_eq!(&buf[..n], NET_NO_INTERNET, "the tooltip over the icon says it too");
 }
 

@@ -27,14 +27,14 @@ use crate::state::Context;
 const TAG: &[u8] = b"[BAR] ";
 
 pub(super) fn say_status(ctx: &mut Context) {
-    let (b, ac) = battery::reading();
-    let now = ((ctx.readings.net_was_online, ctx.readings.net_no_internet), b, ac);
+    let (b, ac, t) = battery::reading();
+    let now = ((ctx.readings.net_was_online, ctx.readings.net_no_internet), b, ac, t);
     if ctx.readings.status_said == Some(now) {
         return;
     }
     ctx.readings.status_said = Some(now);
     let mut words = [0u8; SPOKEN_MAX];
-    let wn = battery_spoken(b, ac, &mut words);
+    let wn = battery_spoken(b, ac, t, &mut words);
     let net = net_spoken(now.0 .0, now.0 .1);
     let mut line = [0u8; TAG.len() + 2 * SPOKEN_MAX + 3];
     let mut n = 0;

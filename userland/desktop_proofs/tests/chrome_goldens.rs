@@ -58,7 +58,7 @@ mod menubar_menu {
     }
 }
 
-use desktop_proofs::battery_text::{tip, Ac, BarIcon, Battery, SPOKEN_MAX};
+use desktop_proofs::battery_text::{tip, Ac, BarIcon, Battery, TimeLeft, SPOKEN_MAX};
 use desktop_proofs::shell_layer::layer;
 use desktop_proofs::shell_menu_view::{bounds, draw};
 use desktop_proofs::shell_tip_view::{draw as tip_draw, place, TIP_MAX_W};
@@ -101,12 +101,15 @@ fn dropdown(rows: &[menubar_menu::action::Row], x: u32, (w, h): (u32, u32)) -> S
 }
 
 /// The bar icons' longest tooltips, in the shell's own words: the battery
-/// low and off the charger, and the network not connected.
+/// low and off the charger with the longest time a line says, and the
+/// network not connected.
 fn tips() -> [(&'static str, String); 2] {
     let mut buf = [0u8; SPOKEN_MAX];
-    let n = tip(BarIcon::Battery, (true, false), (Battery::Percent(7), Ac::Offline), &mut buf);
+    let low = (Battery::Percent(7), Ac::Offline, TimeLeft::ToEmpty(23 * 60 + 50));
+    let n = tip(BarIcon::Battery, (true, false), low, &mut buf);
     let battery = String::from_utf8(buf[..n].to_vec()).unwrap();
-    let n = tip(BarIcon::Net, (false, false), (Battery::None, Ac::Unknown), &mut buf);
+    let none = (Battery::None, Ac::Unknown, TimeLeft::Idle);
+    let n = tip(BarIcon::Net, (false, false), none, &mut buf);
     let net = String::from_utf8(buf[..n].to_vec()).unwrap();
     [("battery", battery), ("net", net)]
 }
