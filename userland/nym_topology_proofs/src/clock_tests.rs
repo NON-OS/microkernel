@@ -38,8 +38,8 @@ fn a_clock_from_the_floor_on_is_left_to_the_chain_check() {
 #[test]
 fn the_floor_is_a_time_already_past() {
     assert_eq!(FLOOR % 1_000_000, 0, "a whole day");
-    assert!(FLOOR < 20261220000000, "the shim's time");
-    assert!(FLOOR > 20250101000000, "after the kernel's own floor");
+    const { assert!(FLOOR < 20261220000000, "the shim's time") };
+    const { assert!(FLOOR > 20250101000000, "after the kernel's own floor") };
 }
 
 fn source(rel: &str) -> String {
