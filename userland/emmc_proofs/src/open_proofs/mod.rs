@@ -22,6 +22,7 @@
 mod busy_tests;
 mod dma32_tests;
 mod give_back_tests;
+mod no_memory_tests;
 mod open_refusal_tests;
 mod open_tests;
 mod refused_write_tests;

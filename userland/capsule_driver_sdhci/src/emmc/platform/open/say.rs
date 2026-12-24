@@ -38,8 +38,23 @@ pub(super) fn say_host(log: &SerialLog, dev: &Found) {
     );
 }
 
+/// What the console says when the kernel will not give the card's DMA
+/// memory: on a machine with too little free (ENOMEM, or a grant short of
+/// it, which dma.rs counts the same) in plain words; otherwise the code the
+/// kernel gave. Either way the card is not used and its host is let go.
+const DMA_NO_MEMORY: &[u8] = b"the kernel refused the memory for the card's transfers; \
+too little memory is free, so the card is not used";
+const DMA_REFUSED: &[u8] = b"the kernel refused the card's DMA memory, so the card is not used";
+
+const ENOMEM: i64 = -12;
+
 pub(super) fn say_dma(log: &SerialLog, e: EmmcError) {
-    if let EmmcError::Broker(r) = e {
-        log.line(Line::new().s(b"DMA region refused (").dec(r.unsigned_abs()).s(b")").as_bytes());
+    let EmmcError::Broker(r) = e else { return };
+    let mut line = Line::new();
+    if r == ENOMEM {
+        line.s(DMA_NO_MEMORY);
+    } else {
+        line.s(DMA_REFUSED).s(b" (error ").dec(r.unsigned_abs()).s(b")");
     }
+    log.line(line.as_bytes());
 }
