@@ -62,6 +62,8 @@ mod growth_refused_tests;
 mod growth_step_tests;
 #[cfg(test)]
 pub(crate) mod growth_tests;
+#[cfg(test)]
+mod growth_words_tests;
 // Whole free pages given back after a peak, and taken back before growth.
 #[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/park.rs"]

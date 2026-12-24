@@ -35,6 +35,7 @@ pub use stats::{reset_peak, stats, Stats};
 
 /// What the crate root names the calls of the heap by.
 pub mod exports {
+    pub use super::failed::on_refused as heap_on_refused;
     pub use super::grow::grow as heap_grow;
     pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;
     pub use super::init::{init as heap_init, init_sized as heap_init_sized, HeapError};
