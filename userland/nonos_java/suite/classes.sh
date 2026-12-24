@@ -20,6 +20,11 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 JDK="$1" TREE="$(cd "$2" && pwd)" OUT="$3"
 fail() { echo "nonos_java suite classes: $*" >&2; exit 1; }
+# The time every entry of the two jars records. jar stamps an entry with
+# the time its class file was written unless it is given one, so two builds
+# of these sources gave two packs, and the kernel refused the pack of the
+# build it did not take its records from. The earliest time jar takes.
+JAR_DATE=1980-01-01T00:00:02Z
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 [ -x "$JDK/bin/javac" ] || fail "no javac under $JDK"
 [ -f "$TREE/cases.txt" ] || fail "no cases.txt under $TREE: run python3 -m nonos_java.jtreg first"
@@ -29,9 +34,9 @@ OUT="$(cd "$OUT" && pwd)"
 
 "$JDK/bin/javac" -Xlint:all -Werror -encoding UTF-8 -d "$OUT/build/runner" "$HERE"/*.java ||
 	fail "the runner does not compile"
-"$JDK/bin/jar" --create --file "$OUT/java-test.jar" -C "$OUT/build/runner" .
+"$JDK/bin/jar" --create --date="$JAR_DATE" --file "$OUT/java-test.jar" -C "$OUT/build/runner" .
 "$JDK/bin/javac" -encoding UTF-8 -d "$OUT/build/hello" "$HERE/../test/Hello.java" || fail "Hello does not compile"
-"$JDK/bin/jar" --create --file "$OUT/hello.jar" -C "$OUT/build/hello" .
+"$JDK/bin/jar" --create --date="$JAR_DATE" --file "$OUT/hello.jar" -C "$OUT/build/hello" .
 cp "$HERE/../test/hello.expected" "$OUT/hello.expected"
 cp "$TREE/cases.txt" "$OUT/jtreg/cases.txt"
 [ ! -d "$TREE/src" ] || cp -r "$TREE/src" "$OUT/jtreg/src"
