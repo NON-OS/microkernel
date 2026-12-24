@@ -16,6 +16,8 @@ pub mod context {
     pub use crate::process::userspace::frames::UserContext as SavedUser;
 }
 #[cfg(test)]
+mod aarch64_signal_regs_tests;
+#[cfg(test)]
 pub(crate) mod trap_tests;
 #[cfg(test)]
 pub mod x86_64;
