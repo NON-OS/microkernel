@@ -21,6 +21,7 @@ mod master;
 mod mmio;
 mod open;
 mod pci;
+mod port_refused;
 mod probe;
 mod remap;
 mod say_hba;

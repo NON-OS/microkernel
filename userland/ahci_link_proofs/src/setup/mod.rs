@@ -28,6 +28,10 @@ mod open_tests;
 mod pci;
 #[cfg(test)]
 mod port_map_tests;
+#[path = "../../../capsule_driver_ahci/src/setup/port_refused.rs"]
+mod port_refused;
+#[cfg(test)]
+mod port_refused_tests;
 mod refused_write_tests;
 #[path = "../../../capsule_driver_ahci/src/setup/remap.rs"]
 mod remap;
