@@ -68,6 +68,9 @@ mod peer_rows_tests;
 // A kill during a capsule spawn: the install is whole with respect to it.
 #[cfg(test)]
 mod spawn_kill_tests;
+// A spawn refused at any step: no half-made process is left.
+#[cfg(test)]
+mod spawn_refused_tests;
 
 #[path = "../../../../src/process/core/cpu_time.rs"]
 mod cpu_time;
