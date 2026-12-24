@@ -1,0 +1,14 @@
+# The network card of a running machine pulled out, on an Intel 8254x
+# (--lane nic=e1000) behind a PCIe root port of its own (--lane nic-pull)
+# and a remapping unit (iommu=intel). QEMU presses the slot's attention
+# button (QMP device_del); capsule_acpi's native hot plug ejects the card
+# once nothing holds it (hotplug/native/act.rs) and says so, and net_core
+# finds the bound card silent. A card read once it is gone answers all
+# ones, which the driver takes as down (capsule_driver_e1000
+# constants/status.rs), never as a link up.
+until:driver.e1000: link up:1200
+wait:3
+unplug:lane-nic
+until:: ejected, 1 functions:60
+until:[NET-CORE] link down, or its driver silent; no lease shown:30
+wait:3
