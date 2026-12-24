@@ -152,7 +152,7 @@ fn the_fault_pill_breaks_its_words_into_lines_and_stands_over_the_slider() {
     set_scale(4);
     for steps in 0..8u8 {
         set_steps(steps);
-        for (w, h) in [(1280, 720), (1920, 1080)] {
+        for (w, h) in [(1024, 768), (1280, 720), (1920, 1080)] {
             check(w, h, steps);
         }
     }

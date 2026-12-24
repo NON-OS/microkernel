@@ -116,7 +116,7 @@ fn in_a_narrow_window_the_modes_and_the_slider_stay_inside() {
     for steps in 0..8u8 {
         set_steps(steps);
         for w in widths() {
-            for h in [720, 1080] {
+            for h in [720, 768, 1080] {
                 check(w, h, steps);
             }
         }

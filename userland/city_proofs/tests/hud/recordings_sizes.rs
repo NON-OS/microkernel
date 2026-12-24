@@ -111,7 +111,7 @@ fn the_list_of_recordings_stands_inside_the_window_and_shows_each() {
     set_scale(4);
     for steps in 0..8u8 {
         set_steps(steps);
-        for (w, h) in [(1280, 720), (1920, 1080)] {
+        for (w, h) in [(1024, 768), (1280, 720), (1920, 1080)] {
             check(w, h, steps);
         }
     }

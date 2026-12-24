@@ -163,7 +163,7 @@ fn at_a_large_text_size_the_work_view_gives_way_to_pages() {
         set_steps(steps);
         for city in &run {
             // The window the City opens in, and narrower and shorter ones.
-            for size in [(1280, 720), (960, 1080), (800, 600), (640, 720)] {
+            for size in [(1280, 720), (1024, 768), (960, 1080), (800, 600), (640, 720)] {
                 check(city, size, steps);
             }
         }
