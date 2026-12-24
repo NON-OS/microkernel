@@ -9,11 +9,11 @@
 # tools/nonos_zero_state/steps/consent-a.steps does. Without it Setup keeps
 # the machine to NONOS software, no local root is enrolled, and the kernel
 # refuses each program the run builds (hello.run) with EACCES. The
-# console then runs `rustc-test` once: the runner of
-# userland/nonos_rustc/drive, nine steps in one fresh run, which it makes
+# console then runs `rustc-test`: the runner of
+# userland/nonos_rustc/drive, ten steps in one fresh run, which it makes
 # at the root the kernel gives the start and removes at its end. There is
 # no resume: a step that ends the process ends the run with no SUMMARY
-# line, and the wait below fails. The Linux reference runs the nine steps
+# line, and the wait below fails. The Linux reference runs the first nine
 # in about 45 s, most of it building ripgrep with cargo; 1800 s leave room
 # for a slow machine and for rustc itself, which is far larger than clang.
 # The results are the RUN/PASS/FAIL/SUMMARY lines, on the Terminal and in
@@ -78,3 +78,11 @@ wait:1800
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:1800
+# Then `rustc-test 9`, run.links alone in a second fresh run: the first run
+# removed its tree whole, the links in it too, so this start finds no run
+# to reclaim and serial.log holds no `[VFS] run reclaim` line (ADR 0006,
+# links tests, L4). Its SUMMARY is the last; the comparison reads the log
+# up to the first.
+type:rustc-test 9
+key:ret
+after:SUMMARY total:1800
