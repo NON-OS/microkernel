@@ -21,12 +21,21 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ci_local_read import Unknown, expand, head, matrix_rows, self_test, skip_reason  # noqa: E402
+from ci_local_read import (  # noqa: E402
+    Unknown,
+    expand,
+    head,
+    matrix_rows,
+    self_test,
+    skip_reason,
+    took_line,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 WF = ROOT / ".github/workflows"
@@ -102,7 +111,7 @@ def main(argv):
         some = []
         jobs(wf_name, {}, some)
         found += [f for f in some if not only or f[0].split("[")[0].endswith(":" + only)]
-    failed = []
+    failed, times = [], []
     for label, wf, job, ctx, runs_on in found:
         if "--list" in argv:
             print(f"{label}  ({runs_on})")
@@ -111,12 +120,16 @@ def main(argv):
             print(f"ci-local: left out {label}: runs on {runs_on}")
             continue
         print(f"ci-local: job {label}", flush=True)
+        start = time.monotonic()
         try:
             why = run_job(label, wf, job, ctx, with_installs)
         except Unknown as e:
             why = f"an expression ci-local does not evaluate: {e}"
+        times.append((label, time.monotonic() - start))
         print(f"ci-local: {'FAIL' if why else 'ok  '} {label}" + (f": {why}" if why else ""))
         failed += [label] if why else []
+    if times:
+        print(took_line(times))
     print(f"ci-local: {len(failed)} job(s) failed" + (": " + " ".join(failed) if failed else ""))
     return 1 if failed else 0
 

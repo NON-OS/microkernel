@@ -97,6 +97,13 @@ def skip_reason(step, with_installs):
     return None
 
 
+def took_line(times):
+    """One line of where the time of a run went, each job with its seconds,
+    the slowest first: the job to make faster is the first one named."""
+    order = sorted(times, key=lambda t: -t[1])
+    return "ci-local: time " + ", ".join(f"{label} {secs:.0f} s" for label, secs in order)
+
+
 def self_test():
     ctx = {"matrix": {"name": "x"}, "inputs": {"trust-mode": "scratch"},
            "github": {"sha": "abc", "event": {}}, "secrets": {}}
@@ -108,6 +115,7 @@ def self_test():
         (skip_reason({"name": "Install Kani", "run": "cargo install kani"}, False) is not None, True),
         (skip_reason({"name": "x", "run": "sudo apt-get install -y q"}, True) is not None, True),
         (skip_reason({"name": "Kani model checks", "run": "cargo kani"}, False), None),
+        (took_line([("a", 1.2), ("b", 30.4), ("c", 7.0)]), "ci-local: time b 30 s, c 7 s, a 1 s"),
     ]
     try:
         expand(ctx, "${{ fromJSON(x) }}")
