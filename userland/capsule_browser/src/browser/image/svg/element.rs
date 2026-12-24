@@ -17,6 +17,8 @@
 use alloc::vec::Vec;
 
 use super::attr::attr;
+use super::fill::pay;
+use super::geom::points;
 use super::path::parse_path;
 use super::shapes::shape_polys;
 use super::state::Paint;
@@ -36,15 +38,25 @@ impl Walk<'_, '_> {
     ) -> bool {
         let mut p = cur.derive(tag.attrs, self.defs);
         let clip = attr(tag.attrs, "clip-path").filter(|v| v.trim() != "none");
+        /* Geometry is paid for whether or not it paints: a path costs its
+         * text before it is parsed and its points once it is. An unpainted
+         * or off-band path cost nothing, and a `use` fan-out parsed one
+         * large path some hundred thousand times a band. */
         let polys = match tag.name {
-            "path" => attr(tag.attrs, "d").map(parse_path),
+            "path" => match attr(tag.attrs, "d") {
+                Some(d) if pay(&mut self.work, d.len() as u64) => Some(parse_path(d)),
+                Some(_) => return true,
+                None => None,
+            },
             "rect" | "circle" | "ellipse" | "line" | "polyline" | "polygon" => {
                 Some(shape_polys(tag.name, tag.attrs))
             }
             _ => None,
         };
         if let Some(polys) = polys {
-            self.draw(&polys, &p, clip);
+            if pay(&mut self.work, points(&polys)) {
+                self.draw(&polys, &p, clip);
+            }
             return true;
         }
         if !container(tag.name) && tag.name != "use" {

@@ -56,6 +56,11 @@ pub(super) fn disc(c: P, r: f32) -> Vec<P> {
     turned((0..n).map(|i| [c[0] + r * cos(at(i)), c[1] + r * sin(at(i))]).collect())
 }
 
+/// The points in all of `polys`, which is what their geometry costs.
+pub(super) fn points(polys: &[Vec<P>]) -> u64 {
+    polys.iter().map(|p| p.len() as u64).sum()
+}
+
 /// Subpaths mapped from user to device space.
 pub(super) fn device(polys: &[Vec<P>], t: &Affine) -> Vec<Vec<P>> {
     polys.iter().map(|sp| sp.iter().map(|&pt| t.apply(pt)).collect()).collect()

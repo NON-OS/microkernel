@@ -19,7 +19,7 @@ use super::attr::{attr, style_prop};
 use super::brush::{Brush, Shade};
 use super::defs::{ref_id, Defs};
 use super::fill::{fill_polys, pay};
-use super::geom::device;
+use super::geom::{device, points};
 use super::path::parse_path;
 use super::raster::Raster;
 use super::shapes::shape_polys;
@@ -65,10 +65,14 @@ pub(super) fn clip_mask(
             continue;
         }
         let polys = match (child.name, attr(child.attrs, "d")) {
-            ("path", Some(d)) => parse_path(d),
+            ("path", Some(d)) if pay(work, d.len() as u64) => parse_path(d),
+            ("path", Some(_)) => return None,
             ("path", None) => continue,
             (name, _) => shape_polys(name, child.attrs),
         };
+        if !pay(work, points(&polys)) {
+            return None;
+        }
         let m = attr(child.attrs, "transform").map_or(base, |tr| base.then(&parse_transform(tr)));
         let style = attr(child.attrs, "style").unwrap_or("");
         let rule = style_prop(style, "clip-rule").or_else(|| attr(child.attrs, "clip-rule"));
