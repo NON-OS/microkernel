@@ -37,7 +37,7 @@ python3 -c "import json; print(sum(e['dir'] == 'userland/linux_userland' for e i
 | Entries in the build catalogue `tools/nix/capsules.json` | 205 |
 | Driver capsules in that catalogue | 64 |
 | Linux userland programs in that catalogue | 19 |
-| Syscalls, in the kernel table ([defs.rs:12](../../src/syscall/numbers/defs.rs#L12 "tag4")) and in `abi/syscalls.toml` ([`abi/syscalls.toml:305`](../../abi/syscalls.toml#L305 "desc")) | 232 |
+| Syscalls, in the kernel table ([defs.rs:12](../../src/syscall/numbers/defs.rs#L12 "tag4")) and in `abi/syscalls.toml` ([`abi/syscalls.toml:306`](../../abi/syscalls.toml#L306 "desc")) | 232 |
 | Capability bits, from `CoreExec` up ([defs.rs:20](../../src/capabilities/types/defs.rs#L20 "CoreExec")) | 52 |
 
 ## See also

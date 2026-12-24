@@ -37,11 +37,6 @@ const CALLS: [&str; 6] = [
     include_str!("../../../../src/syscall/microkernel/capability/handlers.rs"),
 ];
 
-/// Answered by a capability call and not in the table: the std of the
-/// toolchain (toolchain/nonos-std/sys/pal/nonos/errno.rs) has no name for
-/// it, and every name the table holds must be one std reads.
-const NOT_PUBLISHED: [&str; 1] = ["EALREADY"];
-
 /// The `[errors]` table: name to value.
 fn table() -> BTreeMap<String, i64> {
     let body = SYSCALLS.split("\n[errors]\n").nth(1).expect("[errors]");
@@ -80,7 +75,7 @@ fn kernel() -> Vec<(&'static str, BTreeMap<String, i64>)> {
 #[test]
 fn every_errno_the_table_names_has_the_value_the_kernel_gives_it() {
     let table = table();
-    assert!(table.len() >= 30, "read {} entries", table.len());
+    assert!(table.len() >= 31, "read {} entries", table.len());
     let mut matched = 0;
     for (file, defined) in kernel() {
         assert!(defined.len() >= 20, "{file}: read {}", defined.len());
@@ -112,16 +107,6 @@ fn every_errno_a_capability_call_answers_is_in_the_table() {
     }
     assert!(answered.len() >= 12, "read {answered:?}");
     for name in &answered {
-        if NOT_PUBLISHED.contains(&name.as_str()) {
-            assert!(
-                !table.contains_key(name),
-                "{name} is in [errors] now: take it off NOT_PUBLISHED"
-            );
-            continue;
-        }
         assert_eq!(table.get(name), micro.get(name), "{name} is answered and not in [errors]");
-    }
-    for name in NOT_PUBLISHED {
-        assert!(answered.iter().any(|a| a == name), "{name} is no longer answered");
     }
 }

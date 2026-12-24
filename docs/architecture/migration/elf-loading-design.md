@@ -27,7 +27,7 @@ Note section .note.nonos.start, type PT_NOTE
 
 ### Interim system call: drop write on the pages of one
 
-Needed in step 4, before the object model exists. The memory family today has only `MMAP` and `MUMP` ([`abi/syscalls.toml:401`](../../../abi/syscalls.toml#L401 "desc.MMAP"), [`abi/syscalls.toml:407`](../../../abi/syscalls.toml#L407 "desc.MUMP")).
+Needed in step 4, before the object model exists. The memory family today has only `MMAP` and `MUMP` ([`abi/syscalls.toml:402`](../../../abi/syscalls.toml#L402 "desc.MMAP"), [`abi/syscalls.toml:408`](../../../abi/syscalls.toml#L408 "desc.MUMP")).
 
 ```toml
 [desc.MPRS]          # MkProtectSelf

@@ -49,6 +49,7 @@ ENOSYS       = -38
 ENOTEMPTY    = -39
 EOPNOTSUPP   = -95
 ETIMEDOUT    = -110
+EALREADY     = -114
 
 [limits]
 max_ipc_msg     = 1048576

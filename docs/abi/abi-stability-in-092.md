@@ -44,7 +44,7 @@ the code decides, and these pages follow it:
   gives the value as a `u32`, and `u16_arg` refuses anything wider than 16 bits
   ([`src/syscall/microkernel/dispatch/debug.rs:36-41`](../../src/syscall/microkernel/dispatch/debug.rs#L36-L41 "u16_arg")).
 - The `[limits]` section of `abi/syscalls.toml` publishes `max_mmap_bytes` as
-  268435456, 256 MiB ([`abi/syscalls.toml:51-55`](../../abi/syscalls.toml#L51-L55 "max_mmap_bytes")). `sys_mmap` refuses only a
+  268435456, 256 MiB ([`abi/syscalls.toml:52-56`](../../abi/syscalls.toml#L52-L56 "max_mmap_bytes")). `sys_mmap` refuses only a
   length above `MAX_MMAP_SIZE`, 1 GiB
   ([`src/syscall/microkernel/memory/consts.rs:23`](../../src/syscall/microkernel/memory/consts.rs#L23 "MAX_MMAP_SIZE")). No script compares that
   section with the code.

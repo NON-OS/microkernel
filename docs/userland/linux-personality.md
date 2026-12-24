@@ -27,7 +27,7 @@ sequenceDiagram
 4. The personality waits for such a trap with `mk_foreign_wait`, at most 250 ms at a time and less when a sleeper, a closing stream or a frame is due sooner, answers it, and between traps settles sleepers, futexes and waits and reaps what has exited ([`userland/capsule_linux/src/linux/serve/loop_impl.rs:20-42`](../../userland/capsule_linux/src/linux/serve/loop_impl.rs#L20-L42 "mk_foreign_wait"), `WAIT_MS`).
 5. The answer goes back with `mk_foreign_reply` and the guest resumes with that value in `rax`. A call that has to block, such as a read on an empty pipe or `futex` wait, is parked inside the personality and answered later.
 
-Guest memory is read and written through the kernel, by pid, with `mk_peer_read` and `mk_peer_write` ([`userland/capsule_linux/src/linux/guest/mem_copy.rs:22`](../../userland/capsule_linux/src/linux/guest/mem_copy.rs#L22 "mk_peer_write"), `mk_peer_read`). Each of these calls is gated on ForeignExec; `MkForeignSpawn`, for example, is `MFSP` ([`abi/syscalls.toml:629-632`](../../abi/syscalls.toml#L629-L632 "args"), `MFSP`).
+Guest memory is read and written through the kernel, by pid, with `mk_peer_read` and `mk_peer_write` ([`userland/capsule_linux/src/linux/guest/mem_copy.rs:22`](../../userland/capsule_linux/src/linux/guest/mem_copy.rs#L22 "mk_peer_write"), `mk_peer_read`). Each of these calls is gated on ForeignExec; `MkForeignSpawn`, for example, is `MFSP` ([`abi/syscalls.toml:630-633`](../../abi/syscalls.toml#L630-L633 "args"), `MFSP`).
 
 ## Parts
 
