@@ -29,10 +29,14 @@ audit record for every answer ([`record.rs:17`](../../src/security/workbench/ask
 published community.hello under Community, key 1a2b3c4d5e6f7a8b...; approve the key in the Marketplace window to install it
 ```
 
+If the market could not write the listing to the disk, the line ends with
+`listed for this boot only`: the listing is gone after a restart, so
+publish it again then ([`publish_said.rs:32`](../../userland/capsule_terminal/src/command/builtin/dev/publish_said.rs#L32 "said")).
+
 The key shown is the first bytes of the BLAKE3-256 digest of the developer
 public key, the same id the Marketplace window shows ([`derive.rs:60`](../../userland/capsule_keyring/src/devkey/derive.rs#L60 "key_id")). A decline, an ask
 left unanswered for a minute, or Ctrl+C ends with the line that nothing of
-`hello` was signed ([`publish_job.rs:64`](../../userland/capsule_terminal/src/command/builtin/dev/publish_job.rs#L64 "nothing")).
+`hello` was signed ([`userland/capsule_terminal/src/command/builtin/dev/publish_job.rs:66`](../../userland/capsule_terminal/src/command/builtin/dev/publish_job.rs#L66 "nothing")).
 
 What the listing carries is in [`userland/nonos_dev_listing/src/lib.rs:16`](../../userland/nonos_dev_listing/src/lib.rs#L16 "Agora"): the digests of
 the program and the manifest, the capabilities in the words of the

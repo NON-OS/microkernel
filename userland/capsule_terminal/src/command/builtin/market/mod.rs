@@ -36,5 +36,6 @@ mod watch;
 mod wrap;
 
 pub(super) use call::call;
+pub(super) use failure::Failure;
 pub use follow::tick as follow_installs;
 pub use run::run;

@@ -27,12 +27,14 @@
 use alloc::format;
 
 use nonos_dev::layout;
-use nonos_market_proto::OP_PUBLISH_LOCAL;
+use nonos_market_proto::{ReplyError, OP_PUBLISH_LOCAL};
 use nonos_terminal_start::valid;
 
 use super::super::fs::{abspath, pid};
 use super::super::market::call as market;
+use super::super::market::Failure;
 use super::imported::{checked, LISTING_MAX};
+use super::publish_said::{said, HELD_THIS_BOOT};
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -50,18 +52,17 @@ pub fn import(state: &mut State, args: &[&[u8]]) -> bool {
         return super::grant::say(state, format!("nonos dev import: {why}").as_bytes());
     }
     let mut out = Output::new(&mut state.scrollback);
-    match market(OP_PUBLISH_LOCAL, &index) {
-        Ok(_) => {
-            let line = format!(
-                "nonos dev import: community.{name} is listed; approve its key in the \
-                 Marketplace window"
-            );
-            out.writeln(line.as_bytes());
-            true
-        }
+    let kept = match market(OP_PUBLISH_LOCAL, &index) {
+        Ok(_) => true,
+        Err(Failure::Reply(ReplyError::Status(HELD_THIS_BOOT))) => false,
         Err(why) => {
             why.say(&mut out, "the market keeps no such listing");
-            false
+            return false;
         }
-    }
+    };
+    let line = format!(
+        "nonos dev import: community.{name} is listed; approve its key in the Marketplace window"
+    );
+    out.writeln(said(&line, kept).as_bytes());
+    true
 }
