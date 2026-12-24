@@ -52,6 +52,7 @@ def main(argv=None):
     p.add_argument("--out", required=True, help="where the result JSON goes")
     p.add_argument("--image", default="target/dev/tree/target/release/city-dev/nonos.img")
     p.add_argument("--smp", type=int, default=1)
+    p.add_argument("--mem", help="the guest memory, as the QEMU wrapper takes it (256M); default the wrapper's")
     p.add_argument("--net", choices=("isolated", "nat", "off"), default="isolated")
     p.add_argument("--settle", type=int, default=90, help="seconds after the desktop is up")
     p.add_argument("--warm", type=int, default=120, help="seconds before the count")

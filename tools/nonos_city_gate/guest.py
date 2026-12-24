@@ -62,13 +62,22 @@ class Serial:
         return readings(self.text())[-1], time.monotonic()
 
 
+def command(args, serial):
+    """The wrapper's command line for the image: --mem passed on only when
+    given, so a gate that sets none keeps the memory the wrapper picks."""
+    cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.abspath(args.image), "--fresh",
+           "--headless", "--smp", str(args.smp), "--net", args.net, "--size", args.size,
+           "--serial", serial]
+    if getattr(args, "mem", None):
+        cmd += ["--mem", args.mem]
+    return cmd
+
+
 def boot(args, serial, out, at):
     """QEMU on the image, run from the checkout `at`: the wrapper keeps its
     disks and QMP socket under that checkout target/qemu, so two guests run
     side by side from two worktrees."""
-    cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.abspath(args.image), "--fresh",
-           "--headless", "--smp", str(args.smp), "--net", args.net, "--size", args.size,
-           "--serial", serial]
+    cmd = command(args, serial)
     log = open(out + ".boot.log", "w")
     proc = subprocess.Popen(cmd, cwd=at, stdout=log, stderr=subprocess.STDOUT,
                             start_new_session=True)
