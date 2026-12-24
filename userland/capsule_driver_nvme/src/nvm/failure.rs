@@ -50,6 +50,13 @@ impl IoQueue {
         c.status_code_type() == 0 && c.status_code() == INVALID_NAMESPACE
     }
 
+    /// Whether the last completion said LBA Out of Range (generic status
+    /// 80h): a block past the namespace's end, as one that shrank has.
+    pub fn lba_out_of_range(&self) -> bool {
+        let c = self.last();
+        c.status_code_type() == 0 && c.status_code() == LBA_OUT_OF_RANGE
+    }
+
     /// The namespace this queue serves.
     pub fn namespace(&self) -> u32 {
         self.nsid
@@ -79,6 +86,9 @@ fn gave_up() -> i32 {
 /// Generic command status 0Bh, Invalid Namespace or Format (NVMe 2.0
 /// 4.2.3.1, as recalled, unverified).
 const INVALID_NAMESPACE: u8 = 0x0b;
+
+/// Generic command status 80h, LBA Out of Range.
+const LBA_OUT_OF_RANGE: u8 = 0x80;
 
 const GAVE_UP: &[u8] = b"[NVME] the controller did not answer in time; the command was given up\n";
 

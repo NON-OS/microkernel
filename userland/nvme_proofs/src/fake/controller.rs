@@ -23,6 +23,10 @@ use crate::admin::Submission;
 pub(crate) struct Fake {
     /// CSTS reads all ones and nothing is served: the drive was pulled.
     pub gone: bool,
+    /// The namespace's size in blocks and its block size as Identify
+    /// Namespace answers them; 0 for the queue's own, 2^20 blocks of 512.
+    pub ns_blocks: u64,
+    pub ns_lba_shift: u8,
     /// A predecessor left it running: until RDY falls it writes the frames
     /// its queues and host memory buffer named, whenever it may master.
     pub armed: bool,

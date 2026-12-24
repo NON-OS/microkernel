@@ -33,6 +33,6 @@ mod up;
 
 pub(crate) use armed::{left_as, left_running, LEFT};
 pub(crate) use controller::Fake;
-pub(crate) use registers::{info, install, register, registers};
+pub(crate) use registers::{info, install, register, registers, set_register};
 pub(crate) use seen::disables;
 pub(crate) use up::{up, up_on, Up};

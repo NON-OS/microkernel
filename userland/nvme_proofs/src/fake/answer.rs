@@ -58,6 +58,19 @@ impl Fake {
                 self.io = Ring::new(0, cmd.prp1, entries, cmd.cdw11 & 0b10 != 0);
             }
             0x01 => self.io.sq = cmd.prp1,
+            // Identify, CNS 00h: the namespace page, NSZE and NCAP and one
+            // format of `ns_lba_shift` (9 unset), no metadata.
+            0x06 if cmd.cdw10 & 0xff == 0 => {
+                let blocks = if self.ns_blocks == 0 { 1 << 20 } else { self.ns_blocks };
+                let shift = if self.ns_lba_shift == 0 { 9 } else { self.ns_lba_shift };
+                let mut page = [0u8; 4096];
+                page[..8].copy_from_slice(&blocks.to_le_bytes());
+                page[8..16].copy_from_slice(&blocks.to_le_bytes());
+                page[0x82] = shift;
+                // SAFETY: PRP1 names the driver's 4 KiB identify region, on
+                // the host a buffer of the test process the driver mapped.
+                unsafe { core::ptr::copy_nonoverlapping(page.as_ptr(), cmd.prp1 as *mut u8, 4096) };
+            }
             0x08 => {
                 dw0 = self.abort_dw0;
                 if self.abort_frees {

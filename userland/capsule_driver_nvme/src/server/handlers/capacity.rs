@@ -23,7 +23,10 @@ use crate::protocol::{
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
 
-pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
+/// The size is read again first, so one that changed is told as it is now
+/// (recover::resize).
+pub fn handle(driver: &mut Driver, req: &Request, tx: &mut [u8]) {
+    crate::recover::resize::refresh(&driver.device, &mut driver.admin, &mut driver.io);
     let io = match driver.io.as_ref() {
         Some(i) => i,
         None => return reply_with_status(tx, req, E_NODEV),
