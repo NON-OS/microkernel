@@ -18,7 +18,7 @@
 //! report buffer size it is bounded by; the read of one endpoint when it is
 //! due; the step that hands a report to the state of the interface it came
 //! from; and how often the loop asks each endpoint, waits on its inbox and
-//! looks at the ports. The loop around them makes system calls and stays
+//! looks at the ports, a keyboard pulled beside a busy mouse included. The loop around them makes system calls and stays
 //! out.
 
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/poll/constants.rs"]
@@ -44,6 +44,8 @@ pub use read_len::read_len;
 
 #[cfg(test)]
 mod buffer_tests;
+#[cfg(test)]
+mod busy_unplug_tests;
 #[cfg(test)]
 mod drain_tests;
 #[cfg(test)]

@@ -20,17 +20,17 @@ use crate::orchestrator::enumerate::HidEndpoint;
 use crate::state::State;
 
 use super::constants::PAD_REPORT_MAX;
-use super::drain_endpoint::drain_endpoint;
+use super::drain_endpoint::{drain_endpoint, Drained};
 
 pub(super) fn drain_endpoints(
     state: &mut State,
     eps: &mut [HidEndpoint],
     buf: &mut [u8; PAD_REPORT_MAX],
     now_ms: u64,
-) -> bool {
-    let mut drained = false;
+) -> Drained {
+    let mut drained = Drained::default();
     for ep in eps.iter_mut() {
-        drained |= drain_endpoint(state, ep, buf, now_ms);
+        drained = drained.with(drain_endpoint(state, ep, buf, now_ms));
     }
     drained
 }

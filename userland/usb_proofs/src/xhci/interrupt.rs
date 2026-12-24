@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Interrupt IN reads as the controller driver answers them: the next
-//! report a test queued for the endpoint's DCI, else none pending. Each ask
-//! is counted, as each is an IPC round trip to driver.xhci0 in the driver.
+//! report a test queued for the endpoint's DCI, else none pending, or an
+//! error for a DCI a test marked failing. Each ask is counted, as each is
+//! an IPC round trip to driver.xhci0 in the driver.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -26,17 +27,24 @@ use super::XhciClientError;
 thread_local! {
     static QUEUED: RefCell<VecDeque<(u8, Vec<u8>)>> = const { RefCell::new(VecDeque::new()) };
     static ASKS: Cell<u32> = const { Cell::new(0) };
+    static FAILING: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Nothing queued, nothing asked.
+/// Nothing queued, nothing asked, nothing failing.
 pub fn clear() {
     QUEUED.with(|q| q.borrow_mut().clear());
+    FAILING.with(|f| f.borrow_mut().clear());
     ASKS.with(|a| a.set(0));
 }
 
 /// The device on `dci` has `report` ready, after any queued before it.
 pub fn queue(dci: u8, report: &[u8]) {
     QUEUED.with(|q| q.borrow_mut().push_back((dci, report.to_vec())));
+}
+
+/// Every read of `dci` from now on is answered with an error.
+pub fn fail(dci: u8) {
+    FAILING.with(|f| f.borrow_mut().push(dci));
 }
 
 /// The reads asked since the last `clear`.
@@ -52,6 +60,9 @@ pub fn interrupt_in(
     out: &mut [u8],
 ) -> Result<Option<usize>, XhciClientError> {
     ASKS.with(|a| a.set(a.get() + 1));
+    if FAILING.with(|f| f.borrow().contains(&dci)) {
+        return Err(XhciClientError::Status(-5));
+    }
     let next = QUEUED.with(|q| {
         let mut q = q.borrow_mut();
         let i = q.iter().position(|(d, _)| *d == dci)?;

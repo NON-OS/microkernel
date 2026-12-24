@@ -31,29 +31,55 @@ use super::read_len::{pad_read_len, read_len};
 /// request and no key repeat was served while it streamed.
 const REPORTS_PER_POLL: u32 = 16;
 
+/// What one poll's reads of one endpoint, or of every endpoint, came to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Drained {
+    /// A report came.
+    pub heard: bool,
+    /// The controller driver answered a read with an error, as it can for
+    /// an endpoint whose device went away: the ports are looked at soon.
+    pub failed: bool,
+}
+
+impl Drained {
+    /// What two reads came to together.
+    pub fn with(self, other: Drained) -> Drained {
+        Drained { heard: self.heard || other.heard, failed: self.failed || other.failed }
+    }
+}
+
 /// Read the endpoint if it is due at `now_ms` (`Pace`); whether a report
-/// came. The buffer is cleared once each report is handed on: it lives as
-/// long as the driver, and the keys a keyboard last held stayed in it.
+/// came, and whether a read failed. The buffer is cleared once each report
+/// is handed on: it lives as long as the driver, and the keys a keyboard
+/// last held stayed in it.
 pub(super) fn drain_endpoint(
     state: &mut State,
     ep: &mut HidEndpoint,
     buf: &mut [u8; PAD_REPORT_MAX],
     now_ms: u64,
-) -> bool {
+) -> Drained {
+    let mut drained = Drained::default();
     if !ep.pace.due(now_ms) {
-        return false;
+        return drained;
     }
-    let mut drained = false;
     let len = match ep.kind {
         HidKind::Gamepad => pad_read_len(ep.max_packet),
         _ => read_len(ep.max_packet),
     };
     for _ in 0..REPORTS_PER_POLL {
-        let Ok(Some(n)) = interrupt_in(ep.port, ep.slot, ep.dci, len, buf) else { break };
-        feed_report(state, ep, buf, n);
-        buf.fill(0);
-        drained = true;
+        match interrupt_in(ep.port, ep.slot, ep.dci, len, buf) {
+            Ok(Some(n)) => {
+                feed_report(state, ep, buf, n);
+                buf.fill(0);
+                drained.heard = true;
+            }
+            Ok(None) => break,
+            Err(_) => {
+                drained.failed = true;
+                break;
+            }
+        }
     }
-    ep.pace.asked(now_ms, drained);
+    ep.pace.asked(now_ms, drained.heard);
     drained
 }
