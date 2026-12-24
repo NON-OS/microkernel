@@ -18,7 +18,7 @@
 //! so the loader asks them before it hands a thing over. `dma` is the record
 //! of the loader, the same struct (scripts/check_handoff_mirror.py).
 
-use super::types::dma;
+pub(super) use super::types::dma;
 
 #[allow(dead_code)]
 #[path = "../../../../src/boot/handoff/types/dma_rule.rs"]
