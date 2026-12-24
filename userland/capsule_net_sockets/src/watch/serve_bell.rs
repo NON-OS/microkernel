@@ -41,10 +41,11 @@ const CORE_ROUNDS: usize = 4;
 /// A message from `sender` that is the doorbell of net.core: taken, fanned
 /// out, and true. Anything else is false and goes to the request path.
 pub fn from_core(sender: u32, msg: &[u8]) -> bool {
-    if sender == 0 || sender != state::core_pid() {
+    // The header first: a request from a client is not asked of the registry.
+    let Ok(h) = decode_header(msg) else { return false };
+    if !state::is_core(sender) {
         return false;
     }
-    let Ok(h) = decode_header(msg) else { return false };
     let mut due = Vec::new();
     for i in 0..h.count {
         if let Some(e) = entry(msg, &h, i) {

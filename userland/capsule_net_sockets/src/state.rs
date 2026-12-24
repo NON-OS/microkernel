@@ -37,6 +37,35 @@ pub fn core_pid() -> u32 {
     CORE.load(Ordering::Acquire)
 }
 
+/// Whether `sender` serves net.tcp now. The pid was kept from discovery,
+/// so the doorbells of a net.core that restarted were dropped and every
+/// watcher waited out its own timeout: a sender other than the pid kept is
+/// asked of the registry, and followed when it serves net.tcp.
+pub fn is_core(sender: u32) -> bool {
+    let kept = core_pid();
+    let now = || lookup(b"net.tcp").ok().map(|(_, pid)| pid);
+    match follows(sender, kept, now) {
+        Some(pid) => {
+            CORE.store(pid, Ordering::Release);
+            true
+        }
+        None => false,
+    }
+}
+
+/// The net.core pid to keep when `sender` sent a doorbell: `kept` when it
+/// is the sender, else the pid serving net.tcp `now` when that is the
+/// sender; `None` when the sender is not net.core.
+pub fn follows(sender: u32, kept: u32, now: impl FnOnce() -> Option<u32>) -> Option<u32> {
+    if sender == 0 {
+        return None;
+    }
+    if sender == kept {
+        return Some(kept);
+    }
+    now().filter(|&pid| pid == sender)
+}
+
 pub fn udp() -> u32 {
     UDP.load(Ordering::Acquire)
 }

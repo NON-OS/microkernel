@@ -65,6 +65,8 @@ mod connect_ask_tests;
 #[cfg(test)]
 mod connect_route_tests;
 #[cfg(test)]
+mod core_follow_tests;
+#[cfg(test)]
 mod envelope_tests;
 #[cfg(test)]
 mod fresh_table;
