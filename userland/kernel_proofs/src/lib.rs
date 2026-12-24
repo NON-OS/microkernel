@@ -153,6 +153,8 @@ mod dead_parser_tests;
 mod iommu_docs_tests;
 mod mmap_masked;
 #[cfg(test)]
+mod procstat_redact_tests;
+#[cfg(test)]
 mod registry_support;
 #[cfg(test)]
 mod secret_wipe_paths_tests;
