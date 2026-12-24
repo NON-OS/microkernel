@@ -21,6 +21,8 @@ use nonos_libc::mk_uptime_ms;
 use super::answer::{ask, cancel, read};
 use super::lookups::PENDING;
 use super::pending::Look;
+use super::reach::{outcome, Outcome};
+use super::reach_now::note;
 use super::unanswered::say_unanswered;
 use super::verdict::{failure_errno, Found};
 use crate::protocol::dns::{E_OK, E_SERVFAIL, E_TIMEOUT, MAGIC_NDNS, OP_RESOLVE_A};
@@ -47,6 +49,7 @@ pub fn settle(tx: &mut [u8]) {
         cancel(&mut w.query);
         match found {
             Some(Found::Address(ip)) => {
+                note(outcome(&w.query.name[..w.query.name_len], ip));
                 let _ = reply_to(w.ipc, (MAGIC_NDNS, OP_RESOLVE_A), E_OK, w.request_id, &ip, tx);
             }
             // A socket set replaced since the lookup started counts as a
@@ -55,6 +58,9 @@ pub fn settle(tx: &mut [u8]) {
                 let errno = failure_errno(other.unwrap_or(Found::Failed));
                 if errno == E_TIMEOUT {
                     say_unanswered(now);
+                    note(Outcome::Unanswered);
+                } else {
+                    note(Outcome::Answered);
                 }
                 err_to(w.ipc, w.request_id, errno, tx)
             }

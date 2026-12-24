@@ -30,3 +30,6 @@ pub const OP_RX_PACKET: u16 = 5;
 pub const OP_RX_BATCH: u16 = 6;
 
 pub const OP_LEASE_STATUS: u16 = 3;
+/// What the bound network is known to reach, in one byte
+/// (server/handlers/dns/reach.rs): 0 not yet known, 1 out, 2 no internet.
+pub const OP_REACH: u16 = 6;

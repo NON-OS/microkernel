@@ -47,13 +47,15 @@ fn the_receive_batch_probe_is_answered_as_not_served() {
 }
 
 #[test]
-fn a_lease_query_under_net_core_s_other_magic_is_never_read_as_ours() {
-    let mut req = vec![0u8; net_core::HDR_LEN];
-    req[..4].copy_from_slice(&net_core::MAGIC_NDHC.to_le_bytes());
-    req[4..6].copy_from_slice(&net_core::VERSION.to_le_bytes());
-    req[6..8].copy_from_slice(&net_core::OP_LEASE_STATUS.to_le_bytes());
+fn a_lease_or_reach_query_under_net_core_s_other_magic_is_never_read_as_ours() {
     assert_eq!(net_core::OP_LEASE_STATUS, OP_MAC_ADDRESS);
-    assert!(decode(&req).is_none());
+    for op in [net_core::OP_LEASE_STATUS, net_core::OP_REACH] {
+        let mut req = vec![0u8; net_core::HDR_LEN];
+        req[..4].copy_from_slice(&net_core::MAGIC_NDHC.to_le_bytes());
+        req[4..6].copy_from_slice(&net_core::VERSION.to_le_bytes());
+        req[6..8].copy_from_slice(&op.to_le_bytes());
+        assert!(decode(&req).is_none(), "op {op}");
+    }
 }
 
 #[test]

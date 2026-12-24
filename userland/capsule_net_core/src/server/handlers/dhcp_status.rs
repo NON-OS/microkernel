@@ -18,9 +18,10 @@
 //! yet, 2 a link with no lease after the wait, 0 no network card NØNOS can
 //! start),
 //! address, prefix, gateway, DNS, lease seconds and the bound NIC port.
+//! OP_REACH: one byte, what the bound network is known to reach.
 
 use crate::protocol::errno::{E_BAD_OP, E_OK};
-use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS};
+use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS, OP_REACH};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 use crate::setup::card_wait::lease_state;
@@ -29,6 +30,10 @@ use crate::state;
 pub fn dispatch(sender_pid: u32, req: &Request, tx: &mut [u8]) {
     match req.op {
         OP_LEASE_STATUS => lease_status(sender_pid, req, tx),
+        OP_REACH => {
+            let body = [crate::server::handlers::dns::reach_now::now() as u8];
+            let _ = reply(sender_pid, MAGIC_NDHC, OP_REACH, E_OK, req.request_id, &body, tx);
+        }
         _ => {
             let _ = reply(sender_pid, MAGIC_NDHC, req.op, E_BAD_OP, req.request_id, &[], tx);
         }
