@@ -86,7 +86,9 @@ console, as `[KLOG WARN] ...` (`src/log/backend/serial.rs`). No other image does
 report sets each capsule refusal beside the last `[CAP-DENY]` for the pid of the capsule itself
 since its previous attempt
 ([`kernel_line`](../../nonos-ci/attack_suite/kernel_lines.py#L41 "kernel_line")). An attempt the
-kernel refused with an errno and no log line says so, and borrows no other line.
+kernel refused with an errno and no log line says so, and borrows no other line. The kernel says each `[CAP-DENY]` line once a boot, and then only its count at 10, 100 and
+so on ([`note`](../../src/sys/serial/cap_deny_repeat.rs#L61 "note")). Each attempt of the
+capsule meets a refusal of its own, so each still has its line.
 
 That kernel line is evidence for a reader, not part of the verdict. `MkDebug` passes a
 the bytes of capsule to the console as they are (`src/syscall/microkernel/debug.rs`), so a
