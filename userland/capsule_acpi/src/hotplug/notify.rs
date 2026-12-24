@@ -22,15 +22,22 @@ use super::look::look;
 use super::pending::request;
 use crate::boot::Acpi;
 use nonos_aml::hotplug::{check, ejectable, is_dock, Check};
+use nonos_aml::load::Aml;
 use nonos_aml::namespace::{Id, Kind};
 
-pub fn notified(acpi: &mut Acpi, id: Id, value: u8) -> bool {
-    let Some(c) = check(value) else { return false };
-    let aml = &acpi.aml;
+/// Whether hot plug serves `value` on `id`: a check or an eject, on a
+/// device that can come and go. Asked whether hot plug runs or not, so a
+/// build without it can say what it left.
+pub fn serves(aml: &Aml, id: Id, value: u8) -> bool {
     let device = aml.ns.get(id).is_some_and(|e| e.kind == Kind::Device);
     let comes_and_goes =
         aml.ns.child(id, *b"_ADR").is_some() || is_dock(aml, id) || ejectable(aml, id);
-    if !device || !comes_and_goes {
+    check(value).is_some() && device && comes_and_goes
+}
+
+pub fn notified(acpi: &mut Acpi, id: Id, value: u8) -> bool {
+    let Some(c) = check(value) else { return false };
+    if !serves(&acpi.aml, id, value) {
         return false;
     }
     match c {

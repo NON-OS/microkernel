@@ -49,6 +49,8 @@ mod line_frame_tests;
 pub mod native;
 #[path = "../../capsule_acpi/src/power/off/rule.rs"]
 pub mod off_rule;
+#[cfg(test)]
+mod off_words_tests;
 #[path = "../../capsule_acpi/src/boot/pass.rs"]
 pub mod pass;
 #[cfg(test)]

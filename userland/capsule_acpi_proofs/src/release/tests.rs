@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The power-only build: every part that acts is off and gated where it
-//! runs, every op that acts answers EPERM, the rest answer, and every
-//! image builds it.
+//! The power-only build, the one every image ships: the backlight runs and
+//! every other part that acts is off and gated where it runs, hot plug and
+//! runtime wake among them; every op that acts answers EPERM but
+//! SET_BRIGHTNESS; asking for a part left off is said, never silent; and
+//! every image builds it.
 
 use super::index::index;
 use super::protocol::*;
-use super::rule::{op_runs, runs, ACTING_OPS};
-use super::sites::{gate, REPLY, SITES};
+use super::rule::Part::{self, *};
+use super::rule::{notify_off, op_off, op_runs, runs, Off, ACTING_OPS, SHIPPED};
+use super::sites::{gate, NOTIFY, REPLY, SITES};
 
 const MK: &str = include_str!("../../../capsule_acpi/Capsule.mk");
 
@@ -35,8 +38,59 @@ fn every_part_is_gated_on_in_full_and_off_in_power_only() {
     gated.dedup();
     assert_eq!(gated, (0..17).collect::<Vec<_>>(), "every part has a gate, in order");
     for (p, ..) in SITES {
-        assert!(runs(false, p) && !runs(true, p), "{p:?}: full runs it, power-only not");
+        assert!(runs(false, p), "{p:?}: a full build runs it");
+        assert_eq!(runs(true, p), SHIPPED.contains(&p), "{p:?}: power-only runs it if shipped");
     }
+}
+
+#[test]
+fn the_release_ships_the_backlight_and_neither_hot_plug_nor_runtime_wake() {
+    assert_eq!(SHIPPED, [Backlight]);
+    assert!(runs(true, Backlight), "the backlight ships on");
+    assert!(!runs(true, Hotplug), "hot plug ships off");
+    assert!(!runs(true, DevicePower), "runtime wake ships off");
+    let off: [Part; 15] = [
+        Pic,
+        Osc,
+        Sleep,
+        Reserved,
+        Hidden,
+        Hotplug,
+        Platform,
+        BatteryTrip,
+        PowerOff,
+        FixedButton,
+        Cooling,
+        Cpu,
+        HwErrors,
+        Ports,
+        TypeC,
+    ];
+    for p in off {
+        assert!(!runs(true, p), "{p:?} stays off");
+    }
+}
+
+#[test]
+fn asking_for_hot_plug_or_runtime_wake_in_this_release_is_said() {
+    for value in [0u8, 1, 3, 4] {
+        assert_eq!(notify_off(true, value, true), Some(Off::Hotplug), "check {value}");
+        assert_eq!(notify_off(false, value, true), None, "a full build serves it");
+    }
+    assert_eq!(notify_off(true, 2, false), Some(Off::Wake), "a device's wake");
+    assert_eq!(notify_off(false, 2, false), None);
+    for value in [0x80u8, 0x81, 0x86, 5] {
+        assert_eq!(notify_off(true, value, false), None, "{value:#x} is no part left off");
+    }
+    assert_eq!(op_off(true, OP_DEVICE_POWER), Some(Off::Wake));
+    assert_eq!(op_off(false, OP_DEVICE_POWER), None);
+    for op in [OP_PREPARE_SLEEP, OP_GPIO_EVENT, OP_SET_POWER_CAP, OP_SET_BRIGHTNESS, OP_STATUS] {
+        assert_eq!(op_off(true, op), None, "op {op}");
+    }
+    let say =
+        "ifadmits(op,sender,owner,group_of)&&!crate::release::op_on(op){crate::release::op_off(";
+    assert!(flat(REPLY).contains(say), "a refused op that is a part left off is said");
+    assert!(flat(NOTIFY).contains("crate::release::notify_off("), "an unserved Notify is said");
 }
 
 #[test]
@@ -52,13 +106,14 @@ fn each_gate_guards_its_call() {
 
 #[test]
 fn power_only_refuses_exactly_the_ops_that_act() {
-    let acting = [OP_SET_BRIGHTNESS, OP_PREPARE_SLEEP, OP_DEVICE_POWER, OP_GPIO_EVENT];
-    assert_eq!(ACTING_OPS, [acting[0], acting[1], acting[2], acting[3], OP_SET_POWER_CAP]);
+    let acting = [OP_PREPARE_SLEEP, OP_DEVICE_POWER, OP_GPIO_EVENT, OP_SET_POWER_CAP];
+    assert_eq!(ACTING_OPS, acting);
     for op in 0..=255u8 {
         assert!(op_runs(false, op), "op {op} in a full build");
         assert_eq!(op_runs(true, op), !ACTING_OPS.contains(&op), "op {op}");
     }
-    for op in [OP_STATUS, OP_POWER, OP_THERMAL, OP_SMBIOS, OP_BRIGHTNESS, OP_LEGACY] {
+    let answers = [OP_STATUS, OP_POWER, OP_THERMAL, OP_SMBIOS, OP_BRIGHTNESS, OP_SET_BRIGHTNESS];
+    for op in answers.into_iter().chain([OP_LEGACY]) {
         assert!(op_runs(true, op), "op {op} reads, and answers");
     }
     let gate = "if!admits(op,sender,owner,group_of)||!crate::release::op_on(op){returnEPERM";

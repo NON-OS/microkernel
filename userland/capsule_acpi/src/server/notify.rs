@@ -47,6 +47,8 @@ pub fn route(acpi: &mut Acpi) {
                     .hex(value as u64)
                     .held(h)
                     .end();
+                let hotplug = crate::hotplug::serves(&acpi.aml, id, value);
+                crate::release::notify_off(acpi, id, value, hotplug);
             }
         }
     }

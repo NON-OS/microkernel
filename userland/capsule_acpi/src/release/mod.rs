@@ -15,11 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What this build runs: everything, or with `release-power-only` (the
-//! Standard, Hardened and Air-Gapped images, Capsule.mk) only the battery,
-//! AC, lid and button path and what only reads (`rule`).
+//! Standard, Hardened and Air-Gapped images, Capsule.mk) the battery, AC,
+//! lid and button path, what only reads, and the backlight (`rule`). Hot
+//! plug and runtime wake are off there, and said to be (`off_words`).
 
+mod off_words;
 pub mod rule;
 
+use crate::boot::{path, Acpi};
+use crate::sys::clock::now_ms;
+use crate::sys::log::Line;
+use crate::sys::quota::Kind;
+use nonos_aml::namespace::Id;
+use off_words::*;
+use rule::Off;
 pub use rule::Part;
 
 pub const POWER_ONLY: bool = cfg!(feature = "release-power-only");
@@ -32,8 +41,39 @@ pub fn op_on(op: u8) -> bool {
     rule::op_runs(POWER_ONLY, op)
 }
 
-/// One line at start, so a log says which build ran.
+/// One line at start, so a log says which build ran, and what it leaves
+/// off that a person may look for.
 pub fn say() {
     let what: &[u8] = if POWER_ONLY { b"power only" } else { b"full" };
-    crate::sys::log::Line::new(b"build: ").str(what).end();
+    Line::new(b"build: ").str(what).end();
+    if !on(Part::Hotplug) {
+        Line::new(HOTPLUG_AT_START).end();
+    }
+    if !on(Part::DevicePower) {
+        Line::new(WAKE_AT_START).end();
+    }
+}
+
+/// A Notify on `id` no server took: said in plain words when it asked for
+/// a part this build leaves off. `hotplug` is whether the hot-plug server
+/// would have taken it.
+pub fn notify_off(acpi: &Acpi, id: Id, value: u8, hotplug: bool) {
+    let at = || path(&acpi.aml, id);
+    match rule::notify_off(POWER_ONLY, value, hotplug) {
+        Some(Off::Hotplug) => {
+            Line::new(HOTPLUG_ASKED[0]).str(at().as_bytes()).str(HOTPLUG_ASKED[1]).end()
+        }
+        Some(Off::Wake) => Line::new(WAKE_ASKED[0]).str(at().as_bytes()).str(WAKE_ASKED[1]).end(),
+        None => {}
+    }
+}
+
+/// An op from `sender` this build refuses: said in plain words, once a
+/// minute for each sender, when it is a part left off.
+pub fn op_off(acpi: &mut Acpi, op: u8, sender: u32) {
+    if rule::op_off(POWER_ONLY, op) == Some(Off::Wake)
+        && acpi.host.said.say(Kind::OffInRelease, u64::from(sender), now_ms()).is_some()
+    {
+        Line::new(WAKE_REFUSED).end();
+    }
 }

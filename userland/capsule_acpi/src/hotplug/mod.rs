@@ -39,7 +39,7 @@ mod state;
 mod take_out;
 mod verify;
 
-pub use notify::notified;
+pub use notify::{notified, serves};
 pub use pending::tick;
 pub use remember::learn;
 pub use state::Hotplug;
