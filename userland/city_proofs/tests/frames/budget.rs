@@ -52,6 +52,9 @@ fn the_looks_let_go_what_the_look_not_shown_keeps() {
     let at = (city.t_ms, 0);
     looks.draw(Look::Model, &city, at, (&mut px, w as usize), (w, h)).unwrap();
     assert!(looks.model.layer_bytes() > 0);
+    // The first neon frame takes its buffers and keeps no tower; the next
+    // keeps them in the room left with the buffers held (looks.rs).
+    looks.draw(Look::Neon, &city, at, (&mut px, w as usize), (w, h)).unwrap();
     looks.draw(Look::Neon, &city, at, (&mut px, w as usize), (w, h)).unwrap();
     assert_eq!(looks.model.layer_bytes(), 0, "the model's layer kept under the neon look");
     assert!(looks.neon.g.w > 1 && looks.neon.kept.bytes() > 0);
