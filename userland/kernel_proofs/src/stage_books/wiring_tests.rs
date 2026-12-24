@@ -77,7 +77,10 @@ fn attest_binds_the_parent_by_rule_four() {
     assert!(bind.contains("started_ms: p.start_time_ms.load(Ordering::Acquire),"));
     assert!(bind.contains("super::parent_rule::binds(named, queued)\n}"));
     let push = read("syscall/microkernel/ipc/pending_reply/push.rs");
-    assert!(push.contains("entry.queued_ms = crate::time::timestamp_millis();"));
+    // The call's time is read before PENDING is taken, and stamped under it.
+    let now = push.find("let now = crate::time::timestamp_millis();").expect("now");
+    let lock = push.find("let mut map = PENDING.lock();").expect("lock");
+    assert!(now < lock && push.contains("entry.queued_ms = now;"));
 }
 
 #[test]

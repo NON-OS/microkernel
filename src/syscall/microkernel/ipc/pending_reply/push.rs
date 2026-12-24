@@ -38,6 +38,8 @@ pub(in crate::syscall::microkernel::ipc) fn push(
     caller_inbox: String,
     token: u64,
 ) -> Result<(), Refused> {
+    // Read before PENDING is taken: the clock is not called under the table.
+    let now = crate::time::timestamp_millis();
     let mut map = PENDING.lock();
     if super::abandoned::gone(server_pid) {
         return Err(Refused::Gone);
@@ -47,7 +49,7 @@ pub(in crate::syscall::microkernel::ipc) fn push(
     if admits(queue.len(), mine) {
         let request = super::request_ids::next(server_pid);
         let mut entry = Entry::new(caller_pid, caller_inbox, token, request);
-        entry.queued_ms = crate::time::timestamp_millis();
+        entry.queued_ms = now;
         queue.push_back(entry);
         Ok(())
     } else {
