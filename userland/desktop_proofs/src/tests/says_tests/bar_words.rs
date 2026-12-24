@@ -19,8 +19,8 @@
 //! number the kernel did not give.
 
 use crate::battery_text::{
-    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE, NET_ONLINE,
-    SPOKEN_MAX,
+    battery_low, battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE,
+    NET_ONLINE, SPOKEN_MAX,
 };
 
 /// The report word's bits (`src/hardware/broker/acpi/power_report.rs`).
@@ -150,4 +150,16 @@ fn the_charger_is_read_only_when_firmware_knows_it() {
         said(Battery::from_state(rc), Ac::from_state(rc)),
         "Battery 57%, plugged in, not charging"
     );
+}
+
+#[test]
+fn low_is_said_and_coloured_by_one_rule() {
+    for (b, ac) in every() {
+        let low = said(b, ac).ends_with(", low: plug in the charger");
+        assert_eq!(battery_low(b, ac), low, "{b:?} {ac:?}");
+    }
+    assert!(battery_low(Battery::Percent(LOW_PERCENT), Ac::Unknown));
+    assert!(!battery_low(Battery::Percent(LOW_PERCENT + 1), Ac::Offline));
+    assert!(!battery_low(Battery::Percent(3), Ac::Online));
+    assert!(!battery_low(Battery::Charging(3), Ac::Offline));
 }

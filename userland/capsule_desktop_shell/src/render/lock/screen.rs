@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lock screen on every output: the time, the date, the field and what
-//! the last attempt came to.
+//! The lock screen on every output: the time, the date, the field, what
+//! the last attempt came to, and the battery.
 
 use alloc::format;
 use alloc::string::String;
@@ -28,6 +28,7 @@ use crate::render::layout::Rect;
 use crate::render::measure_aa::measure_aa;
 use crate::render::text_aa::text_aa;
 use crate::render::ui_font::{TITLE_PX, UI_PX};
+use crate::state::indicators::battery_text::SPOKEN_MAX;
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::lock::geometry::places;
 use crate::state::lock::{words, Note, Phase};
@@ -80,6 +81,11 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
     };
     if !text.is_empty() {
         line(ctx, centre(text, UI_PX), p.note_y, text, colour, UI_PX, o.2);
+    }
+    let mut buf = [0u8; SPOKEN_MAX];
+    if let Some((text, colour)) = super::battery::words(&mut buf) {
+        let y = super::battery::top(p.note_y, UI_PX);
+        line(ctx, centre(text, UI_PX), y, text, colour, UI_PX, o.2);
     }
 }
 

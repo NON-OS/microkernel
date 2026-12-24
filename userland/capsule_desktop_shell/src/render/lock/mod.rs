@@ -19,6 +19,7 @@
 //! under it to show through, and it is the only thing drawn while it is up:
 //! no menu, toast or prompt.
 
+mod battery;
 mod field;
 mod prompt;
 mod screen;
