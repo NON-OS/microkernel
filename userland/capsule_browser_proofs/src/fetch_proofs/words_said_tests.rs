@@ -50,6 +50,8 @@ fn a_timeout_says_how_long_was_waited_on_the_way_taken() {
     assert!(tor.contains("Tor") && tor.contains("30 seconds"), "{tor}");
     let waited = words(NOT_READY, TOR, "example.org");
     assert!(waited.contains("did not finish connecting in 3 minutes"), "{waited}");
+    assert!(waited.contains("nothing was sent, by it or any other way"), "{waited}");
+    assert!(waited.contains("Settings, Network says whether it is still starting"), "{waited}");
 }
 
 #[test]
