@@ -17,9 +17,9 @@
 //! The host memory buffer the controller asks for, offered with Set Features;
 //! the drive is served without one when it is not taken.
 
-use super::held::say;
+use super::held::{say, say_count};
 use super::{map::map, Hmb};
-use crate::admin::hmb::{ends_attempt, plan, ENABLE_TIMEOUT_MS};
+use crate::admin::hmb::{ends_attempt, enough, plan, BELOW_MINIMUM, ENABLE_TIMEOUT_MS, NO_LIST};
 use crate::admin::set_features::FID_HOST_MEMORY_BUFFER;
 use crate::admin::{AdminQueue, ControllerIdentity};
 use crate::controller::ControllerInfo;
@@ -50,12 +50,12 @@ pub fn host_memory(
         return Ok(None);
     };
     let Some(hmb) = map(device_id, epoch, p) else {
-        say(b"host memory buffer not offered: no page for its list", 0);
+        say(NO_LIST, 0);
         return Ok(None);
     };
     let pages = hmb.pieces.len() as u32 * p.piece_pages;
-    if hmb.pieces.is_empty() || pages < ask.minimum {
-        say(b"host memory buffer not offered: pages mapped ", pages as u64);
+    if !enough(pages, ask.minimum) {
+        say_count(BELOW_MINIMUM, pages as u64);
         hmb.unmap();
         return Ok(None);
     }

@@ -41,6 +41,8 @@ mod hmb_layout_tests;
 #[cfg(test)]
 mod hmb_plan_tests;
 #[cfg(test)]
+mod hmb_short_tests;
+#[cfg(test)]
 mod hostile_edge_tests;
 #[cfg(test)]
 mod hostile_identify_tests;

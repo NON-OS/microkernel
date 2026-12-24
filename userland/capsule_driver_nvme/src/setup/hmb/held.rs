@@ -53,3 +53,10 @@ pub(super) fn say(what: &[u8], n: u64) {
     }
     emit(&mut line);
 }
+
+/// `what` and then `n`, a count said even when it is none.
+pub(super) fn say_count(what: &[u8], n: u64) {
+    let mut line = Line::new();
+    line.text(what).dec(n);
+    emit(&mut line);
+}
