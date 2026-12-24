@@ -50,9 +50,16 @@ pub(super) fn stroke_polys(
     if parts.try_reserve(points.saturating_mul(2).saturating_add(4).min(MAX_PARTS)).is_err() {
         return;
     }
+    /* Every dash is at least one part, so once the parts are full no
+     * further subpath is dashed: two thousand short lines with a tiny
+     * dash were cut into eighty million dashes, all past the cap. */
     for poly in polys {
+        let room = MAX_PARTS.saturating_sub(parts.len());
+        if room == 0 {
+            break;
+        }
         let closed = poly.len() > 2 && dist(poly[0], poly[poly.len() - 1]) < 1e-3;
-        for line in dashed(poly, pen) {
+        for line in dashed(poly, pen, room) {
             outline(&line, hw, pen, closed && pen.dashes == 0, &mut parts);
         }
     }

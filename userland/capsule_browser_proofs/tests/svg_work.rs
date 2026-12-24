@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Geometry the SVG decoder builds is paid for from its work budget even
-//! when nothing paints. This binary counts what a decode allocates, which
+//! when nothing paints, and a dashed stroke stops cutting dashes once its
+//! parts are full. This binary counts what a decode allocates, which
 //! follows how much geometry it built.
 
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -76,8 +77,35 @@ fn fan_out() -> Vec<u8> {
     svg.into_bytes()
 }
 
+/// `subpaths` lines 60 long, stroked with a dash a thousandth long.
+fn dashes(subpaths: usize) -> Vec<u8> {
+    let mut svg = String::from(HEAD);
+    svg.push_str("<path fill=\"none\" stroke=\"#00f\" stroke-dasharray=\"0.001\" d=\"");
+    for i in 0..subpaths {
+        svg.push_str(&format!("M2 {}h60", i % 60 + 2));
+    }
+    svg.push_str("\"/></svg>");
+    svg.into_bytes()
+}
+
 #[test]
 fn an_unpainted_path_used_many_times_is_paid_for() {
     let (bytes, _) = cost_of(&fan_out());
     assert!(bytes < 1 << 30, "decoding allocated {bytes} bytes");
+}
+
+#[test]
+fn a_dashed_stroke_stops_dashing_when_its_parts_are_full() {
+    let (_, calls) = cost_of(&dashes(2_000));
+    assert!(calls < 2_000_000, "decoding allocated {calls} times");
+}
+
+#[test]
+fn a_few_dashed_lines_still_draw() {
+    let mut svg = String::from(HEAD);
+    svg.push_str("<path fill=\"none\" stroke=\"#00f\" stroke-width=\"4\" stroke-dasharray=\"4 2\" d=\"M2 8h60M2 30h60\"/></svg>");
+    let file = svg.into_bytes();
+    let nat = natural(&file).expect("an SVG of 64 by 64");
+    let d = decode_body(&file, nat).expect("a dashed line decodes");
+    assert!(d.px.iter().any(|&p| p >> 24 != 0), "the dashes drew nothing");
 }

@@ -26,8 +26,9 @@ type P = [f32; 2];
 const MAX_DASHES: usize = 20_000;
 
 /// The pieces of polyline `poly` the pen's dash pattern leaves drawn,
-/// starting `offset` into the pattern; the whole line when undashed.
-pub(super) fn dashed(poly: &[P], pen: &Pen) -> Vec<Vec<P>> {
+/// starting `offset` into the pattern, and no more than `most` of them;
+/// the whole line when undashed.
+pub(super) fn dashed(poly: &[P], pen: &Pen, most: usize) -> Vec<Vec<P>> {
     if pen.dashes == 0 || poly.is_empty() {
         return vec![poly.to_vec()];
     }
@@ -43,6 +44,7 @@ pub(super) fn dashed(poly: &[P], pen: &Pen) -> Vec<Vec<P>> {
         k = (k + 1) % pattern.len();
     }
     let mut left = pattern[k] - at;
+    let most = most.min(MAX_DASHES);
     let mut out: Vec<Vec<P>> = Vec::new();
     let mut cur: Vec<P> = if k.is_multiple_of(2) { vec![poly[0]] } else { Vec::new() };
     for w in poly.windows(2) {
@@ -50,7 +52,7 @@ pub(super) fn dashed(poly: &[P], pen: &Pen) -> Vec<Vec<P>> {
         let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
         let len = sqrt(dx * dx + dy * dy);
         let mut done = 0f32;
-        while len > 0.0 && len - done > left && out.len() < MAX_DASHES {
+        while len > 0.0 && len - done > left && out.len() < most {
             done += left;
             let p = [a[0] + (b[0] - a[0]) * done / len, a[1] + (b[1] - a[1]) * done / len];
             if k.is_multiple_of(2) {
