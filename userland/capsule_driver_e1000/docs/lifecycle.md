@@ -13,7 +13,10 @@ polls the rings and enables no interrupt.
 The link, asked by net.core every second, is said on the console when it
 changes: `driver.e1000: link up 1000 Mb/s full duplex` with its speed and
 duplex, or `driver.e1000: link down: the cable is out, or nothing answers at
-its other end`.
+its other end`. A card pulled out of the machine reads all ones, which has
+the link bit set; it is down all the same, and said as `driver.e1000: link
+down: the card does not answer, its registers read as one pulled out does`
+([constants/status.rs](../src/constants/status.rs)).
 
 A transmit watchdog runs on every send: frames in flight with the link up
 and none completed for 5 s is a hung transmitter, and the part is reset and
