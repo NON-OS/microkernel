@@ -1,0 +1,86 @@
+[
+ {
+  "name": "desktop-band-first-part-only",
+  "file": "userland/capsule_desktop_shell/src/render/chrome/frame.rs",
+  "old": "    all.extend_from_slice(parts);",
+  "new": "    let _ = parts;",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-hidden-never-brought-up",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "            surface[behind.clone()].copy_from_slice(&on_screen[behind]);",
+  "new": "            let _ = behind;",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-newest-overwritten",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "    let apart = match pair.hidden_newest {",
+  "new": "    let apart = match false {",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-a-row-short",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "    let end = tops.map(|p| p.1.saturating_add(p.3)).max()?.min(height);",
+  "new": "    let end = tops.map(|p| p.1.saturating_add(p.3)).max()?.min(height).saturating_sub(1);",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-refused-taken-for-shown",
+  "file": "userland/capsule_desktop_shell/src/render/chrome/frame.rs",
+  "old": "        (true, true) => Pair { apart, hidden_newest: !taken },",
+  "new": "        (true, true) => Pair { apart, hidden_newest: false },",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-apart-forgotten",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "    let apart = join(apart, rows);",
+  "new": "    let apart = rows;",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-band-not-cleared",
+  "file": "userland/capsule_desktop_shell/src/render/chrome/clear_overlay.rs",
+  "old": "        Some((start, end)) => (start, end.saturating_sub(start)),",
+  "new": "        Some((start, _)) => (start, 0),",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ }
+]

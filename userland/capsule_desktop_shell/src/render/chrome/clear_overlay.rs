@@ -17,10 +17,16 @@
 use crate::render::fill::fill_rect;
 use crate::state::Context;
 
+/// Clear the frame being painted to transparent: the whole of it, or for a
+/// band frame its band alone (render/band_frame.rs).
 pub fn clear_overlay(ctx: &Context) {
+    let (y, h) = match ctx.band {
+        Some((start, end)) => (start, end.saturating_sub(start)),
+        None => (0, ctx.height),
+    };
     fill_rect(
         (ctx.backing_va, ctx.stride, ctx.width, ctx.height),
-        (0, 0, ctx.width, ctx.height),
+        (0, y, ctx.width, h),
         super::constants::TRANSPARENT,
     );
 }

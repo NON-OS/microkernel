@@ -39,7 +39,7 @@ mod pointer_shape;
 mod ready_to_block;
 mod reap_tray;
 mod refresh_taskbar;
-mod repaint;
+pub mod repaint;
 mod repaint_focus;
 pub mod respond;
 mod retry_input_subscription;
