@@ -53,7 +53,7 @@ mod write;
 use super::fs_gate::guard;
 
 pub(super) use chmod::chmod;
-pub(super) use close::close;
+pub(super) use close::{close, close_last};
 pub(super) use copy::copy;
 pub(super) use dirstat::dirstat;
 pub(super) use generation::generation as generation_op;

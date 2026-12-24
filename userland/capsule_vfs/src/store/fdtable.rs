@@ -20,6 +20,7 @@ mod caller_root;
 mod children;
 mod chmod;
 mod close;
+mod close_last;
 mod copy;
 mod dirstat;
 mod fd_gen;

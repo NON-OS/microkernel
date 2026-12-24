@@ -98,6 +98,8 @@ pub(super) struct OpenFd {
     pub(super) append: bool,
     pub(super) writable: bool,
     pub(super) lock: super::lock::Lock,
+    /// Which open of the store made it, counting up (close_last.rs).
+    pub(super) opened: u64,
 }
 
 pub struct Store {
@@ -105,6 +107,8 @@ pub struct Store {
     pub(super) fds: Vec<Option<OpenFd>>,
     /// The generation each slot was last opened in (fd_gen.rs).
     pub(super) fd_gens: Vec<u16>,
+    /// How many opens the store has served, for OpenFd::opened.
+    pub(super) opens: u64,
     pub(super) journal: Vec<(u64, String)>,
     /// /pkg, the package drive, served apart from the files above.
     pub(super) pkg: crate::pkg::Pkg,

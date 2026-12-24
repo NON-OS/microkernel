@@ -22,6 +22,24 @@ use crate::wire::{read_u32, HDR_LEN};
 // chunks: read up to CHUNK bytes per call, advancing the server-side file
 // offset, until a short read signals end of file or max_bytes is reached.
 const CHUNK: u32 = 65536;
+/// vfs's status for a file that is not there.
+const ENOENT: i32 = -2;
+
+/// Why a whole file was not read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReadFailed {
+    /// The path is empty or longer than vfs takes.
+    Invalid,
+    /// vfs says the file is not there.
+    Absent,
+    /// vfs did not answer in time, or is not running.
+    Late,
+    /// vfs refused the open with this status: not absent, so the file may
+    /// well be there (out of handles, access, a store still loading).
+    Refused(i32),
+    /// The file opened, but reading it failed, with why.
+    Unread(&'static str),
+}
 
 pub fn read_file(owner_pid: u32, path: &[u8], max_bytes: u32) -> Result<Vec<u8>, &'static str> {
     read_file_within(owner_pid, path, max_bytes, 0)
@@ -35,8 +53,25 @@ pub fn read_file_within(
     max_bytes: u32,
     timeout_ms: u64,
 ) -> Result<Vec<u8>, &'static str> {
+    read_file_why(owner_pid, path, max_bytes, timeout_ms).map_err(|why| match why {
+        ReadFailed::Invalid => "vfs path invalid",
+        ReadFailed::Absent | ReadFailed::Refused(_) => "vfs open failed",
+        ReadFailed::Late => super::deadline::TIMEOUT,
+        ReadFailed::Unread(e) => e,
+    })
+}
+
+/// `read_file_within`, saying why a read failed. An open that got no answer
+/// in time still makes its handle once vfs comes to it, so the handle is
+/// closed by the next request (OP_CLOSE_LAST), which vfs serves after it.
+pub fn read_file_why(
+    owner_pid: u32,
+    path: &[u8],
+    max_bytes: u32,
+    timeout_ms: u64,
+) -> Result<Vec<u8>, ReadFailed> {
     if path.is_empty() || path.len() > 255 {
-        return Err("vfs path invalid");
+        return Err(ReadFailed::Invalid);
     }
     let port = super::resolve::vfs_port();
     let mut open = Vec::with_capacity(9 + path.len());
@@ -45,12 +80,24 @@ pub fn read_file_within(
     open.extend_from_slice(path);
     open.extend_from_slice(&0u32.to_le_bytes());
     let mut rx = vec![0u8; HDR_LEN + 4 + CHUNK as usize];
-    let (status, total) =
-        super::call::call_within(port, super::types::OP_OPEN, 2, &open, &mut rx, timeout_ms)?;
-    if status != 0 || total < HDR_LEN + 8 {
-        return Err("vfs open failed");
+    let opened =
+        super::call::call_within(port, super::types::OP_OPEN, 2, &open, &mut rx, timeout_ms);
+    let (status, total) = match opened {
+        Ok(got) => got,
+        Err(_) => {
+            let me = owner_pid.to_le_bytes();
+            let close = super::types::OP_CLOSE_LAST;
+            let _ = super::call::call_within(port, close, 5, &me, &mut rx, timeout_ms);
+            return Err(ReadFailed::Late);
+        }
+    };
+    match status {
+        ENOENT => return Err(ReadFailed::Absent),
+        0 if total >= HDR_LEN + 8 => {}
+        0 => return Err(ReadFailed::Unread("vfs open failed")),
+        refused => return Err(ReadFailed::Refused(refused)),
     }
-    let fd = read_u32(&rx, HDR_LEN + 4)?;
+    let fd = read_u32(&rx, HDR_LEN + 4).map_err(ReadFailed::Unread)?;
 
     let mut out: Vec<u8> = Vec::new();
     let mut err: Option<&'static str> = None;
@@ -94,7 +141,7 @@ pub fn read_file_within(
     let _ = super::call::call_within(port, super::types::OP_CLOSE, 4, &close, &mut rx, timeout_ms);
 
     match err {
-        Some(e) => Err(e),
+        Some(e) => Err(ReadFailed::Unread(e)),
         None => Ok(out),
     }
 }
