@@ -5,7 +5,7 @@ Where wallet keys live, how signing works, what NONOS keeps, the part the TPM pl
 ## Where keys live and how signing works
 
 - The private key lives in `capsule_keyring`, in memory. The wallet window asks the keyring for an address, a signature or a sealed copy over IPC. The keyring answers a request only for the process that stored the key, and the kernel stamps who sent each message ([`key_gate.rs:15-16`](../../userland/capsule_keyring/src/server/key_gate.rs#L15-L16 "sender_pid")).
-- The window holds secret text only while it is on screen or being typed: the words on the `Recovery phrase` screen, a key or words you type to import or restore, and the key while `Show the private key` displays it. It wipes that copy when you hide the key ([`words.rs:24`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L24 "Show")).
+- The window holds secret text only while it is on screen or being typed: the words on the `Recovery phrase` screen, a key or words you type to import or restore, and the key while `Show the private key` displays it. It wipes that copy when you hide the key ([`userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs:21`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/words.rs#L21 "Show")).
 - The keyring holds at most 128 keys, 16 for any one program. A wallet made from words takes two of them: its key and its words ([`constants.rs:17-21`](../../userland/capsule_keyring/src/store/types/constants.rs#L17-L21 "MAX_KEYS")).
 - Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the process of the keyring itself ([`sign_tx.rs:17`](../../userland/capsule_keyring/src/server/handlers/sign_tx.rs#L17 "EIP")).
 
