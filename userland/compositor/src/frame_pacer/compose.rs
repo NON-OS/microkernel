@@ -20,7 +20,7 @@
 use crate::state::attach::{AttachCache, SurfaceKernel, MAX_ATTACH};
 use crate::state::damage::{DamageAccumulator, Rect};
 use crate::state::scene::{Layer, SceneTable};
-use crate::state::visible::visible_layers;
+use crate::state::visible::{visible_layers, Drawn};
 use crate::sw_blitter::{self, Surface};
 
 pub const BACKGROUND_ARGB: u32 = 0xFF10_1620;
@@ -36,12 +36,26 @@ pub struct Scene<'a, K: SurfaceKernel> {
     pub ceiling: u32,
 }
 
+/// The side of the squares a damaged rectangle is culled in. A layer that
+/// covers a square with opaque pixels hides every layer under it there, so
+/// a stack of overlapping windows costs about the top window's pixels, not
+/// every window's.
+pub const TILE: u32 = 64;
+
+/// The squares of one band culled at a time: a band wider than this many
+/// squares is taken in parts.
+const ROW: usize = 128;
+
 /// Compose `rect` of `dst`: the background, every visible layer bottom to
-/// top, then the arrow cursor at `cursor` when it is shown. From the top
-/// layer that covers `rect` with opaque pixels (`covers`) up: nothing under
-/// it shows, so the background and the layers under it are not drawn, and
-/// that layer is put down whole, its alpha not read. A layer a commit drew
-/// whole is read for opacity the first time it would cover a rectangle.
+/// top, then the arrow cursor at `cursor` when it is shown. The rectangle is
+/// cut into `TILE` squares, each culled on its own: from the top layer that
+/// covers the square with opaque pixels (`covers`) up, since nothing under
+/// it shows, so the background and the layers under it are not drawn there,
+/// and that layer is put down whole, its alpha not read. A layer a commit
+/// drew whole is read for opacity the first time it would cover a square.
+/// Each layer is drawn a band of squares at a time, in runs as long as the
+/// cull allows, so the rows are still walked end to end. Every pixel comes
+/// out as it would drawing every layer.
 pub fn compose<K: SurfaceKernel>(
     dst: Surface,
     rect: Rect,
@@ -51,41 +65,18 @@ pub fn compose<K: SurfaceKernel>(
     let mut layers = [(Layer::default(), Surface::default(), None); MAX_ATTACH];
     let count = visible_layers(s.scene, s.attach, s.kernel, s.damage, &mut layers);
     let drawn = &mut layers[..count];
-    let mut under = None;
-    for i in (0..drawn.len()).rev() {
-        let (l, src, _) = &mut drawn[i];
-        if l.z >= s.ceiling || !spans(l, src, rect) {
-            continue;
+    let (x1, y1) = (rect.x.saturating_add(rect.width), rect.y.saturating_add(rect.height));
+    let part = TILE * ROW as u32;
+    let mut y = rect.y;
+    while y < y1 {
+        let h = TILE.min(y1 - y);
+        let mut x = rect.x;
+        while x < x1 {
+            let w = part.min(x1 - x);
+            band(dst, Rect { x, y, width: w, height: h }, drawn, s.scene, s.ceiling);
+            x += w;
         }
-        if l.unread {
-            let opaque = every_alpha_255(src, l.width.min(src.width), l.height.min(src.height));
-            s.scene.read(l.owner_pid, l.surface_handle, opaque);
-            (l.opaque, l.unread) = (opaque, false);
-        }
-        if covers(l, src, rect) {
-            under = Some(i);
-            break;
-        }
-    }
-    if under.is_none() {
-        sw_blitter::fill_rect(dst, rect, BACKGROUND_ARGB);
-    }
-    let from = under.unwrap_or(0);
-    for (i, (layer, src, content)) in drawn.iter().enumerate().skip(from) {
-        if layer.z >= s.ceiling {
-            continue;
-        }
-        let (x, y, w, h) = (layer.x, layer.y, layer.width, layer.height);
-        if Some(i) == under {
-            // The cover's pixels are all opaque: copied, not mixed over what
-            // the canvas held, which was not drawn this time.
-            sw_blitter::composite_with(dst, *src, (x, y, w, h), rect, sw_blitter::row::opaque_row);
-        } else {
-            sw_blitter::composite_layer(dst, *src, x, y, w, h, rect);
-        }
-        if let Some(c) = content {
-            super::content::draw(dst, layer, *c, rect);
-        }
+        y += h;
     }
     if let Some((x, y)) = cursor {
         let drawn = layers.iter().take(count).map(|(l, _, _)| l).filter(|l| l.z < s.ceiling);
@@ -93,6 +84,110 @@ pub fn compose<K: SurfaceKernel>(
         let size = (dst.width, dst.height);
         crate::frame_pacer::cursor::blit_shape(dst.base_va, dst.stride, size, (x, y), code, rect);
     }
+}
+
+/// How layer `i` is drawn on a square whose cover is `under`.
+#[derive(Clone, Copy, PartialEq)]
+enum Ink {
+    /// Under the cover: not drawn.
+    Hidden,
+    /// The cover: copied, its alpha not read.
+    Copy,
+    /// Over the cover, or no cover: mixed over what is there.
+    Mix,
+}
+
+fn ink(i: usize, under: Option<usize>) -> Ink {
+    match under {
+        Some(u) if i < u => Ink::Hidden,
+        Some(u) if i == u => Ink::Copy,
+        _ => Ink::Mix,
+    }
+}
+
+/// One band of `rect`, at most `ROW` squares across and one high: each
+/// square's cover found, then the background where none covers, then each
+/// layer below `ceiling` in runs of squares it is drawn the same way on.
+fn band(dst: Surface, rect: Rect, drawn: &mut [Drawn], scene: &mut SceneTable, ceiling: u32) {
+    let n = rect.width.div_ceil(TILE) as usize;
+    let square = |t: usize| {
+        let x = rect.x + t as u32 * TILE;
+        Rect { x, y: rect.y, width: TILE.min(rect.x + rect.width - x), height: rect.height }
+    };
+    // The squares `from..to` as one rectangle.
+    let run = |from: usize, to: usize| {
+        let (a, b) = (square(from), square(to - 1));
+        Rect { x: a.x, y: rect.y, width: b.x + b.width - a.x, height: rect.height }
+    };
+    let mut under = [None; ROW];
+    for (t, cover) in under.iter_mut().enumerate().take(n) {
+        *cover = top_cover(square(t), drawn, scene, ceiling);
+    }
+    let mut t = 0;
+    while t < n {
+        let from = t;
+        while t < n && under[t].is_none() == under[from].is_none() {
+            t += 1;
+        }
+        if under[from].is_none() {
+            sw_blitter::fill_rect(dst, run(from, t), BACKGROUND_ARGB);
+        }
+    }
+    for (i, (layer, src, content)) in drawn.iter().enumerate() {
+        if layer.z >= ceiling {
+            continue;
+        }
+        let (x, y, w, h) = (layer.x, layer.y, layer.width, layer.height);
+        let mut t = 0;
+        while t < n {
+            let (from, how) = (t, ink(i, under[t]));
+            while t < n && ink(i, under[t]) == how {
+                t += 1;
+            }
+            let clip = run(from, t);
+            match how {
+                Ink::Hidden => continue,
+                // The cover's pixels are all opaque: copied, not mixed over
+                // what the canvas held, which was not drawn this time.
+                Ink::Copy => sw_blitter::composite_with(
+                    dst,
+                    *src,
+                    (x, y, w, h),
+                    clip,
+                    sw_blitter::row::opaque_row,
+                ),
+                Ink::Mix => sw_blitter::composite_layer(dst, *src, x, y, w, h, clip),
+            }
+            if let Some(c) = content {
+                super::content::draw(dst, layer, *c, clip);
+            }
+        }
+    }
+}
+
+/// The top layer below `ceiling` that covers `rect`, reading for opacity
+/// each layer a commit drew whole on the way down.
+fn top_cover(
+    rect: Rect,
+    drawn: &mut [Drawn],
+    scene: &mut SceneTable,
+    ceiling: u32,
+) -> Option<usize> {
+    for i in (0..drawn.len()).rev() {
+        let (l, src, _) = &mut drawn[i];
+        if l.z >= ceiling || !spans(l, src, rect) {
+            continue;
+        }
+        if l.unread {
+            let opaque = every_alpha_255(src, l.width.min(src.width), l.height.min(src.height));
+            scene.read(l.owner_pid, l.surface_handle, opaque);
+            (l.opaque, l.unread) = (opaque, false);
+        }
+        if covers(l, src, rect) {
+            return Some(i);
+        }
+    }
+    None
 }
 
 /// Whether `layer`, drawn from `src`, puts an opaque pixel on every pixel of
