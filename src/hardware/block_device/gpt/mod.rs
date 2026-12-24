@@ -35,7 +35,7 @@ mod tools;
 mod which;
 mod window;
 
-pub(crate) use boot::boot_guid;
+pub(crate) use boot::{booted, Booted};
 pub(crate) use choose::Held;
 pub(crate) use fixed::FIXED;
 pub(crate) use layout::{layout, Layout, Shown};
