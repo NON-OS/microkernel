@@ -25,10 +25,8 @@
 //! it holds nothing and no thread of it is left inside a call; the state is
 //! whole at every revoke, at every end and once all have stopped.
 
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, Instant};
 
 use super::core_rule::ipc::Msg;
 use super::core_rule::life::{open, run, Held};
@@ -37,6 +35,7 @@ use super::core_rule::member::{join, leave};
 use super::core_rule::notice::wait;
 use super::core_rule::rendezvous::{give_up, poll, receive, send, Now, Polled};
 use super::core_rule::{Call, KIND_ENDPOINT, KIND_NOTIFICATION};
+use super::load_turns::Turns;
 
 const C: u32 = 1;
 const KC: usize = 0xC0AD;
@@ -45,6 +44,7 @@ const S2: u32 = 3;
 const SENDERS: u32 = 3;
 const RECEIVERS: u32 = 2;
 const REVOKES: usize = 300;
+const ENDS: usize = 50;
 /// C: the endpoint of S1 at 1, of S2 at 2 (send and grant), its
 /// notification at 3, the copy sender u carries at 4 + u. S1 and S2: their
 /// endpoint at 1, receiver j lands at 20 + j.
@@ -165,6 +165,12 @@ fn busy_now(h: &Held) -> bool {
     waiting || landed(h)
 }
 
+/// Whether S2 is ready to end: each of its threads has joined it again,
+/// and ending it now would find a copy or a wait.
+fn ready_to_end(h: &Held) -> bool {
+    (0..RECEIVERS).all(|j| h.members[S2 as usize].contains(&receiver_tid(S2, j))) && busy_now(h)
+}
+
 /// One step of ending S2 as the kernel ends a process: one of its threads
 /// leaves, so the others run on between, and the last leave closes the
 /// table. Then open it again. True once S2 has closed.
@@ -189,87 +195,68 @@ fn end_step(h: &mut Held, generation: usize) -> bool {
 
 #[test]
 fn grant_revoke_and_close_on_eight_threads_leave_no_copy_and_no_wait() {
-    let held = Arc::new(Mutex::new(world()));
-    let stop = Arc::new(AtomicBool::new(false));
-    let busy = Arc::new(AtomicUsize::new(0));
-    let closes = Arc::new(AtomicUsize::new(0));
+    let held = Arc::new(Turns::new(world()));
     let mut threads = Vec::new();
     for u in 0..SENDERS {
-        let (h, st) = (Arc::clone(&held), Arc::clone(&stop));
+        let h = Arc::clone(&held);
         threads.push(thread::spawn(move || {
             let mut n = u as u64;
-            while !st.load(Ordering::Relaxed) {
-                sender(&mut h.lock().unwrap(), u, n);
+            while !h.stopped() {
+                h.step(|g| sender(g, u, n));
                 n += 1;
             }
         }));
     }
     for s in [S1, S2] {
         for j in 0..RECEIVERS {
-            let (h, st) = (Arc::clone(&held), Arc::clone(&stop));
+            let h = Arc::clone(&held);
             threads.push(thread::spawn(move || {
                 let (mut waiting, mut n) = (false, 0u64);
                 let mut mine = 0;
-                while !st.load(Ordering::Relaxed) {
-                    receiver(&mut h.lock().unwrap(), s, j, &mut mine, &mut waiting, n);
+                while !h.stopped() {
+                    h.step(|g| receiver(g, s, j, &mut mine, &mut waiting, n));
                     n += 1;
                 }
-                let mut g = h.lock().unwrap();
-                let key = g.owners[s as usize];
-                if waiting && g.members[s as usize].contains(&receiver_tid(s, j)) {
-                    give_up(&mut g, s, key, receiver_tid(s, j));
-                }
+                h.last(|g| {
+                    let key = g.owners[s as usize];
+                    if waiting && g.members[s as usize].contains(&receiver_tid(s, j)) {
+                        give_up(g, s, key, receiver_tid(s, j));
+                    }
+                });
             }));
         }
     }
-    {
-        let (h, st, b, c) =
-            (Arc::clone(&held), Arc::clone(&stop), Arc::clone(&busy), Arc::clone(&closes));
-        threads.push(thread::spawn(move || {
-            let mut generation = 1;
-            while !st.load(Ordering::Relaxed) {
-                let until = Instant::now() + Duration::from_millis(50);
-                while !busy_now(&h.lock().unwrap()) && Instant::now() < until {
-                    thread::yield_now();
-                }
-                if busy_now(&h.lock().unwrap()) {
-                    b.fetch_add(1, Ordering::Relaxed);
-                }
-                // One leave per thread of S2 ends it: a bound, so a leave that
-                // never closes the table fails here rather than spinning.
-                let ended = (0..=RECEIVERS).any(|_| end_step(&mut h.lock().unwrap(), generation));
-                assert!(ended, "end {generation}: S2 did not close once its threads left");
-                c.fetch_add(1, Ordering::Relaxed);
-                generation += 1;
-                // Room for the threads of S2 to join it again before the next end.
-                thread::sleep(Duration::from_micros(200));
-            }
-        }));
-    }
-    assert_eq!(threads.len(), 8);
-    let mut loaded = 0;
-    for r in 0..REVOKES {
-        let until = Instant::now() + Duration::from_millis(50);
-        while !landed(&held.lock().unwrap()) && Instant::now() < until {
-            thread::yield_now();
+    let h = Arc::clone(&held);
+    let ender = thread::spawn(move || {
+        for generation in 1..=ENDS {
+            // The end starts on an S2 with a copy landed or a thread inside a
+            // call; one leave per thread of S2 ends it: a bound, so a leave
+            // that never closes the table fails here rather than spinning.
+            let first = h.at("a busy S2 to end", ready_to_end, |g| end_step(g, generation));
+            let ended = first || (0..RECEIVERS).any(|_| h.step(|g| end_step(g, generation)));
+            assert!(ended, "end {generation}: S2 did not close once its threads left");
         }
-        let mut g = held.lock().unwrap();
-        loaded += usize::from(landed(&g));
-        run(&mut g, C, KC, Call::Revoke { slot: ROOT }).unwrap();
-        assert!(g.tables[C as usize].slots[ROOT as usize].is_some(), "revoke {r}: the root stays");
-        let left = copies(&g);
-        assert!(left.is_empty(), "revoke {r}: {left:?} outlived it");
-        let bad = super::invariants::broken(&g);
-        assert!(bad.is_empty(), "revoke {r}: {bad:?}");
+    });
+    assert_eq!(threads.len() + 1, 8, "with the ender");
+    // Each revoke waits for a copy of the root landed in a server.
+    for r in 0..REVOKES {
+        held.at("a copy landed to revoke", landed, |g| {
+            run(g, C, KC, Call::Revoke { slot: ROOT }).unwrap();
+            assert!(
+                g.tables[C as usize].slots[ROOT as usize].is_some(),
+                "revoke {r}: the root stays"
+            );
+            let left = copies(g);
+            assert!(left.is_empty(), "revoke {r}: {left:?} outlived it");
+            let bad = super::invariants::broken(g);
+            assert!(bad.is_empty(), "revoke {r}: {bad:?}");
+        });
     }
-    stop.store(true, Ordering::Relaxed);
+    ender.join().unwrap();
+    held.stop();
     for t in threads {
         t.join().unwrap();
     }
-    let bad = super::invariants::broken(&held.lock().unwrap());
+    let bad = super::invariants::broken(&Arc::into_inner(held).unwrap().into_world());
     assert!(bad.is_empty(), "{bad:?}");
-    assert!(loaded >= REVOKES * 5 / 6, "only {loaded} of {REVOKES} revokes found copies landed");
-    let (busy, closes) = (busy.load(Ordering::Relaxed), closes.load(Ordering::Relaxed));
-    assert!(closes >= 50, "only {closes} ends ran");
-    assert!(busy >= closes * 5 / 6, "only {busy} of {closes} ends found a copy or a wait");
 }

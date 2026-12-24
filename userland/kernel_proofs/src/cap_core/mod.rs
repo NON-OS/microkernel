@@ -51,6 +51,8 @@ mod life_tests;
 #[cfg(test)]
 mod link_edge_tests;
 #[cfg(test)]
+mod load_turns;
+#[cfg(test)]
 mod look_tests;
 #[cfg(test)]
 mod low_memory_tests;
