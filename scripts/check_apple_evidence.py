@@ -2,7 +2,8 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The boot evidence of the Apple first stage, as a check sees it.
+"""The boot evidence and trackpad firmware the Apple first stage carries, as
+a check sees them.
 
 The measurement here is written from the description in
 nonos-boot-measure/src/apple_stage.rs, not from its code: SHA-256 under its
@@ -12,10 +13,11 @@ itself while it runs, so the two agreeing holds the stage, the tools and
 this file to one definition.
 
 The blocks follow the kernel in the boot object as
-nonos-apple-stage1/src/carry_evidence.rs reads them, and the stage hands
-each over as a handoff module: the trailer (kind 5) and record (kind 6)
-as copies clear of the stage and the placed kernel, which may lie over what
-iBoot loaded, and the measurement (kind 11) from inside the stage.
+nonos-apple-stage1/src/carry_evidence.rs and carry_firmware.rs read them,
+and the stage hands each over as a handoff module: the trailer (kind 5), the
+record (kind 6), the firmware manifest (kind 13) and the trackpad file (kind
+14) as copies clear of the stage and the placed kernel, which may lie over
+what iBoot loaded, and the measurement (kind 11) from inside the stage.
 """
 import hashlib
 import struct
@@ -23,8 +25,9 @@ from pathlib import Path
 
 DOMAIN = b"NONOS 2026-12 apple stage1 image\0"
 R_AARCH64_RELATIVE = 1027
-TRAILER, RECORD = b"NONOSBTR", b"NONOSBRR"
-KIND_TRAILER, KIND_RECORD, KIND_MEASUREMENT = 5, 6, 11
+# The magic and the module kind of each block, in the order they are carried.
+BLOCKS = ((b"NONOSBTR", 5), (b"NONOSBRR", 6), (b"NONOSFWM", 13), (b"NONOSFWT", 14))
+KIND_MEASUREMENT = 11
 
 
 def measure(raw, rela, load_end):
@@ -39,16 +42,16 @@ def measure(raw, rela, load_end):
     return hashlib.sha256(DOMAIN + head + bytes(image)).digest()
 
 
-def append(obj, trailer, record):
-    """`obj` with the blocks after it."""
+def append(obj, carried):
+    """`obj` with the bytes `carried` after it, one for each of BLOCKS."""
     out = bytearray(obj)
-    for magic, block in ((TRAILER, trailer), (RECORD, record)):
+    for (magic, _), block in zip(BLOCKS, carried, strict=True):
         out += bytes(-len(out) % 8) + magic + struct.pack("<Q", len(block))
         out += block
     return bytes(out)
 
 
-def check(tmp, ram_base, in_use, trailer, record, measured):
+def check(tmp, ram_base, in_use, carried, measured):
     """What is wrong with the modules the stage handed over, if anything:
     each must hold the bytes carried, read back from the RAM of the guest,
     and touch no (start, end) of `in_use`, the stage and the placed kernel."""
@@ -56,7 +59,7 @@ def check(tmp, ram_base, in_use, trailer, record, measured):
     path = Path(tmp) / "stage1-handoff-modules.bin"
     table = path.read_bytes() if path.exists() else b""
     got = {k: (b, s) for b, s, k, _ in struct.iter_unpack("<QQII", table)}
-    for kind, block in ((KIND_TRAILER, trailer), (KIND_RECORD, record)):
+    for (_, kind), block in zip(BLOCKS, carried, strict=True):
         base, size = got.get(kind, (0, 0))
         if size != len(block) or base < ram_base:
             bad.append(f"module {kind}: handed {size} bytes at {base:#x}, carried {len(block)}")

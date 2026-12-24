@@ -1445,6 +1445,10 @@
       "target": "adt_dart"
     },
     {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "carry_firmware"
+    },
+    {
       "crate": "userland/tide_engine",
       "target": "gguf_header"
     },

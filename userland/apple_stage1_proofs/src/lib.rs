@@ -28,6 +28,8 @@ pub mod boot_args;
 pub mod carry;
 #[path = "../../../nonos-apple-stage1/src/carry_evidence.rs"]
 pub mod carry_evidence;
+#[path = "../../../nonos-apple-stage1/src/carry_firmware.rs"]
+pub mod carry_firmware;
 #[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
 pub mod fbcon;
 #[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]
@@ -41,6 +43,8 @@ pub mod fdt_write_prop;
 pub mod handoff {
     pub use crate::stage_handoff::{pixel_format, FramebufferInfo};
 }
+#[path = "../../../src/arch/aarch64/apple/firmware_modules.rs"]
+pub mod firmware_modules;
 #[path = "../../../nonos-apple-stage1/src/handoff_fb.rs"]
 pub mod handoff_fb;
 #[path = "../../../nonos-apple-stage1/src/heap.rs"]

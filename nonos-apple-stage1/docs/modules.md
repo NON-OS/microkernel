@@ -33,6 +33,10 @@ What it does so far, on the booting core:
   loader reads it from the ESP, appended to the raw stage past its `.bss`
   (at `__image_end`) behind a header of `NONOSKRN` and its length, and
   bounded by the top_of_kernel_data of iBoot.
+- [`src/carry_evidence.rs`](../src/carry_evidence.rs), [`src/carry_firmware.rs`](../src/carry_firmware.rs): the blocks after the
+  kernel, bounded the same way: the trailer and record of the stage, then
+  the trackpad firmware (docs/apple/firmware.md), each handed to the kernel
+  as a module. Firmware that does not hold is not there, and stops nothing.
 - [`src/kernel_check.rs`](../src/kernel_check.rs), with the loader `image_format`,
   `signature_message` and `self_attest` mounted as they are: the footer and
   its regions read as the loader reads them, BLAKE3 and the Ed25519 +

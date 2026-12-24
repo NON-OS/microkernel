@@ -22,7 +22,7 @@ use core::ptr::addr_of;
 
 use super::admit::admit;
 use super::hand_over::{hand_over, Handing};
-use super::image::{copy_evidence, copy_in, load};
+use super::image::{copy_blocks, copy_in, load};
 use super::report::{show, status, stop};
 use super::stop::Stop;
 use super::{boot, memory, tree};
@@ -46,8 +46,11 @@ pub fn run(args_at: u64, base: u64) -> ! {
     // nothing can change between the check and the load.
     let admitted = match b.carried {
         Carried::Image { at, len } => {
+            super::evidence::say_firmware(&mut b.con, &b.firmware);
             let copy = copy_in(&mut b.con, at, len);
-            copy_evidence(&mut b.con, &mut b.evidence);
+            let (e, f) = (&mut b.evidence, &mut b.firmware);
+            let blocks = [&mut e.trailer, &mut e.record, &mut f.manifest, &mut f.trackpad];
+            copy_blocks(&mut b.con, blocks);
             #[cfg(feature = "semihosting")]
             // SAFETY: `find` bounded the carried image inside what iBoot
             // loaded, mapped Normal, and nothing reads it after `copy_in`.
@@ -92,6 +95,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
             kernel: &kernel,
             entry,
             evidence: &b.evidence,
+            firmware: &b.firmware,
             measured,
         };
         (entry, hand_over(&mut b.con, &h))

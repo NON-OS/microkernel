@@ -56,24 +56,34 @@ pub fn find(
     let mut e = Evidence { end: after, ..Evidence::default() };
     let mut next = pad(after).ok_or(CarryError::PastLoaded)?;
     for magic in [TRAILER, RECORD] {
-        let at = match next.checked_add(HEADER_LEN) {
-            Some(end) if end <= top => end,
-            _ => break,
-        };
-        let h = header(next);
-        if h[..8] != magic {
-            continue;
-        }
-        let mut len = [0u8; 8];
-        len.copy_from_slice(&h[8..]);
-        let len = u64::from_le_bytes(len);
-        if len == 0 || len > MAX_BLOCK {
-            return Err(CarryError::BadLength);
-        }
-        let end = at.checked_add(len).filter(|&end| end <= top).ok_or(CarryError::PastLoaded)?;
+        let Some((at, len)) = block(next, top, magic, MAX_BLOCK, &header)? else { continue };
         *(if magic == TRAILER { &mut e.trailer } else { &mut e.record }) = Some((at, len));
-        e.end = end;
-        next = pad(end).ok_or(CarryError::PastLoaded)?;
+        e.end = at + len;
+        next = pad(e.end).ok_or(CarryError::PastLoaded)?;
     }
     Ok(e)
+}
+
+/// The bytes of the block of `magic` at `next`, eight-aligned, of 1 to `max`
+/// bytes and wholly below `top`; None when no such block starts there.
+pub fn block(
+    next: u64,
+    top: u64,
+    magic: [u8; 8],
+    max: u64,
+    header: impl Fn(u64) -> [u8; HEADER_LEN as usize],
+) -> Result<Option<(u64, u64)>, CarryError> {
+    let Some(at) = next.checked_add(HEADER_LEN).filter(|&at| at <= top) else { return Ok(None) };
+    let h = header(next);
+    if h[..8] != magic {
+        return Ok(None);
+    }
+    let mut len = [0u8; 8];
+    len.copy_from_slice(&h[8..]);
+    let len = u64::from_le_bytes(len);
+    if len == 0 || len > max {
+        return Err(CarryError::BadLength);
+    }
+    at.checked_add(len).filter(|&end| end <= top).ok_or(CarryError::PastLoaded)?;
+    Ok(Some((at, len)))
 }

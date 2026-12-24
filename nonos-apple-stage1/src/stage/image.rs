@@ -19,7 +19,6 @@
 
 use super::report::{show, stop};
 use super::stop::Stop;
-use crate::carry_evidence::Evidence;
 use crate::cpu;
 use crate::fbcon::Console;
 use crate::kernel_load;
@@ -31,7 +30,7 @@ pub(super) fn copy_in(con: &mut Option<Console>, at: u64, len: u64) -> &'static 
         stop(con, Stop::NoArena)
     };
     // SAFETY: `layout` is not zero-sized: `carry::find` and
-    // `carry_evidence::find` refuse an empty block.
+    // `carry_evidence::block` refuse an empty block.
     let to = unsafe { alloc::alloc::alloc(layout) };
     if to.is_null() {
         stop(con, Stop::NoArena);
@@ -45,11 +44,11 @@ pub(super) fn copy_in(con: &mut Option<Console>, at: u64, len: u64) -> &'static 
     }
 }
 
-/// The evidence blocks copied into the arena too, so nothing past the stage
+/// The other blocks copied into the arena too, so nothing past the stage
 /// is read again and the kernel may be placed there. Cleaned to the point of
 /// coherency: the kernel may read them before its caches are on.
-pub(super) fn copy_evidence(con: &mut Option<Console>, e: &mut Evidence) {
-    for (at, len) in [&mut e.trailer, &mut e.record].into_iter().flatten() {
+pub(super) fn copy_blocks(con: &mut Option<Console>, blocks: [&mut Option<(u64, u64)>; 4]) {
+    for (at, len) in blocks.into_iter().flatten() {
         let copy = copy_in(con, *at, *len).as_ptr() as u64;
         cpu::clean(copy, copy + *len);
         *at = copy;

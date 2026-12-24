@@ -23,7 +23,9 @@ use crate::admitted::Admitted;
 use crate::adt::Adt;
 use crate::boot_args::{self, BootArgs};
 use crate::carry_evidence::Evidence;
+use crate::carry_firmware::Firmware;
 use crate::fbcon::Console;
+use crate::firmware_modules::{MODULE_KIND_FIRMWARE_MANIFEST, MODULE_KIND_PAD_FIRMWARE};
 use crate::handoff::MODULE_KIND_LOADER_MEASUREMENT as MEASUREMENT;
 use crate::handoff::{Module, MODULE_KIND_BOOT_ROOT_RECORD as RECORD, MODULE_KIND_BOOT_TRAILER};
 use crate::handoff_write;
@@ -40,6 +42,7 @@ pub(super) struct Handing<'a> {
     pub kernel: &'a Admitted<'a>,
     pub entry: u64,
     pub evidence: &'a Evidence,
+    pub firmware: &'a Firmware,
     /// The measurement of the stage, None when it could not take one.
     pub measured: Option<&'a [u8; 32]>,
 }
@@ -56,16 +59,21 @@ pub(super) fn hand_over(con: &mut Option<Console>, h: &Handing) -> u64 {
         (v.base, v.stride.saturating_mul(v.height), RESERVED),
         (0, 0, LOADER_DATA),
         (0, 0, LOADER_DATA),
+        (0, 0, LOADER_DATA),
+        (0, 0, LOADER_DATA),
     ];
     // The modules the check of the stage reads: the trailer and record
     // where the stage copied them, kept; the measurement inside the stage.
-    let e = h.evidence;
+    // Then the firmware of the trackpad, copied and kept as they are.
+    let (e, f) = (h.evidence, h.firmware);
     let blocks = [
         e.trailer.map(|b| (MODULE_KIND_BOOT_TRAILER, b)),
         e.record.map(|b| (RECORD, b)),
         h.measured.map(|m| (MEASUREMENT, (m.as_ptr() as u64, 32))),
+        f.manifest.map(|b| (MODULE_KIND_FIRMWARE_MANIFEST, b)),
+        f.trackpad.map(|b| (MODULE_KIND_PAD_FIRMWARE, b)),
     ];
-    let (mut modules, mut n, mut k) = ([Module::default(); 3], 0, 4);
+    let (mut modules, mut n, mut k) = ([Module::default(); handoff_write::MAX_MODULES], 0, 4);
     for (kind, (base, size)) in blocks.into_iter().flatten() {
         modules[n] = Module { base, size, kind, reserved: 0 };
         n += 1;

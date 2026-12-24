@@ -27,8 +27,8 @@ as record kind 4 ([`KIND_FEATURE`](../../src/arch/aarch64/apple/hid_record.rs#L2
 
 ## The firmware
 
-[`load`](../../src/arch/aarch64/apple/mtp/pad.rs#L33 "load") takes the manifest and the file from the modules of the boot, at
-most 4 KiB and 1 MiB ([`firmware_modules.rs`](../../src/arch/aarch64/apple/firmware_modules.rs#L22 "MODULE_KIND_FIRMWARE_MANIFEST")), holds the file to the manifest,
+[`load`](../../src/arch/aarch64/apple/mtp/pad.rs#L33 "load") takes the manifest and the file from the modules of the boot, which the
+first stage hands over ([firmware.md](firmware.md)), at most 4 KiB and 1 MiB ([`firmware_modules.rs`](../../src/arch/aarch64/apple/firmware_modules.rs#L22 "MODULE_KIND_FIRMWARE_MANIFEST")), holds the file to the manifest,
 puts the number of the interface in the byte its header names, and lends the
 payload to MTP through its DART ([`lend`](../../src/arch/aarch64/apple/coproc_memory.rs#L87 "lend")). MTP reaches that copy, padded with
 zeros to 16 KiB, and nothing else of the file. It stays mapped until MTP is

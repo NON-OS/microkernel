@@ -15,8 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Fuzz targets for the first stage reading of firmware data: the ADT,
-# the DARTs and mappers in it, and the kernel tree written from them. Run
-# one with: cargo +nightly-2026-01-16 fuzz run <target>
+# the DARTs and mappers in it, and the kernel tree written from them; and
+# for the trackpad firmware carried behind the kernel. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "apple_stage1_proofs-fuzz"
@@ -34,6 +34,13 @@ apple_stage1_proofs = { path = "..", features = ["fixture"] }
 [[bin]]
 name = "adt_dart"
 path = "fuzz_targets/adt_dart.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "carry_firmware"
+path = "fuzz_targets/carry_firmware.rs"
 test = false
 doc = false
 bench = false
