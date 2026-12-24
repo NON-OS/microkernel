@@ -19,6 +19,9 @@ pub mod http {
     pub mod parse;
 }
 pub mod https;
+/// Why a node list was not taken, in words (list_words_tests).
+#[path = "../../../capsule_net_nym/src/directory_sync/list_words.rs"]
+pub mod list_words;
 pub mod live;
 #[path = "../../../capsule_net_nym/src/directory_sync/requesters.rs"]
 pub mod requesters;

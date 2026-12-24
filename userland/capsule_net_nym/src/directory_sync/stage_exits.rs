@@ -56,6 +56,9 @@ pub(super) fn exits(tcp_port: u32, mut nodes: Vec<Node>) -> Step {
     let count = nodes.len();
     match topology::install_fetched(nodes) {
         Ok(()) => Step::Done(count),
-        Err(_) => Step::Failed(20),
+        Err(_) => {
+            crate::trace::say_text(b"directory refused:", super::list_words::NOT_INSTALLED);
+            Step::Failed(20)
+        }
     }
 }

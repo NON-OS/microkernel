@@ -39,7 +39,10 @@ pub fn fetch_tls(
     path: &str,
     max: usize,
 ) -> Result<Vec<u8>, u16> {
-    lease_held()?;
+    if let Err(code) = lease_held() {
+        crate::trace::say_text(b"directory refused:", super::list_words::NO_LEASE);
+        return Err(code);
+    }
     let mut last = 21u16;
     for ip in addresses {
         match fetch_at(tcp_port, *ip, host, path, max) {
