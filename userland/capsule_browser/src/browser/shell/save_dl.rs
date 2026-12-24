@@ -22,10 +22,10 @@ use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
 
 use super::dl_name::unique_name;
+use super::dl_words::OFFLINE;
 use super::store::gate;
 
 const DIR: &str = "/home/Downloads";
-const OFFLINE: &str = "file server unavailable";
 
 /// Writes `body` into the Downloads folder under `name`, or under the first
 /// free `name (N)` when that is taken. Returns the name it was saved as.

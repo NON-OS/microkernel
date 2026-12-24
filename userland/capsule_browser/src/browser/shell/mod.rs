@@ -24,6 +24,7 @@ pub mod cards;
 pub mod clock;
 pub mod dl_line;
 pub mod dl_name;
+pub mod dl_words;
 pub mod downloads;
 pub mod groups;
 pub mod kept;

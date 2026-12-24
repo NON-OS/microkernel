@@ -18,6 +18,7 @@ use nonos_libc::mk_time_millis;
 
 use crate::browser::omnibox::Change;
 use crate::browser::shell::dl_name::name_of;
+use crate::browser::shell::dl_words::{BACKLOG, TOO_LARGE};
 use crate::browser::shell::downloads::{push, push_failed};
 use crate::browser::shell::types::{DlState, PendingSave};
 use crate::browser::shell::Shell;
@@ -25,7 +26,6 @@ use crate::browser::state::State;
 use crate::browser::tabs::Tabs;
 
 const MAX_PENDING: usize = 4;
-const BACKLOG: &str = "too many downloads waiting";
 
 /* What any tab's loads left to download is recorded, in view or not, and
  * the oldest waiting body is written while the tab in view is not loading,
@@ -60,7 +60,7 @@ fn take(state: &mut State, shell: &mut Shell) -> bool {
             let name = name_of(&d.url);
             shell.saving.push(PendingSave { url: d.url, at_ms, name, body });
         }
-        None => push_failed(&mut shell.downloads, &d.url, d.bytes, at_ms, "too large"),
+        None => push_failed(&mut shell.downloads, &d.url, d.bytes, at_ms, TOO_LARGE),
     }
     true
 }

@@ -27,6 +27,7 @@ use nonos_toolkit::widgets::{draw, Controls, Ink, Row};
 use crate::browser::paint::pages::cells::{px, tile, WIDE_TILE};
 use crate::browser::paint::pages::rows::{self, place};
 use crate::browser::paint::start::tile_color;
+use crate::browser::shell::dl_words::next;
 use crate::browser::shell::downloads::human_bytes;
 use crate::browser::shell::listing::download_rows;
 use crate::browser::shell::types::DlState;
@@ -62,7 +63,12 @@ pub fn paint(shell: &Shell, g: &ListGeom, fb: &mut PaintBuffer, c: &mut Controls
             DlState::Saved => (SAVED, Ink::Muted, Some((IconId::Check, Ink::Ok))),
             DlState::Failed(why) => (why.as_str(), Ink::Muted, Some((IconId::Close, Ink::Danger))),
         };
-        let below = format!("{} \u{b7} {}", host_of(&d.url), human_bytes(d.bytes));
+        /* A failed row says what to do where the others give the host and
+         * size, so the step reads whole at the largest text size. */
+        let below = match &d.state {
+            DlState::Failed(why) => next(why),
+            _ => format!("{} \u{b7} {}", host_of(&d.url), human_bytes(d.bytes)),
+        };
         let row = Row::new(&d.name).note(&below).value(said).value_ink(ink);
         let row =
             row.leading(px(WIDE_TILE) as u32).trailing((px(ICON) + gap + px(CONTROL_H)) as u32);

@@ -17,6 +17,7 @@
 use alloc::format;
 use alloc::string::String;
 
+use super::dl_words::next;
 use super::downloads::{counts, human_bytes};
 use super::types::{DlState, Download};
 
@@ -31,11 +32,11 @@ pub fn count_line(list: &[Download]) -> String {
 }
 
 /// One download as a line: the file it is being or was saved as, with its
-/// size once saved, or why it was not.
+/// size once saved, or why it was not and what to do.
 pub fn status_line(d: &Download) -> String {
     match &d.state {
         DlState::Saving => format!("Saving {}", d.name),
         DlState::Saved => format!("Saved {} ({})", d.name, human_bytes(d.bytes)),
-        DlState::Failed(why) => format!("{} not saved: {}", d.name, why),
+        DlState::Failed(why) => format!("{} not saved: {}. {}.", d.name, why, next(why)),
     }
 }
