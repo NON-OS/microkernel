@@ -65,13 +65,13 @@ impl Store {
 /// half what a reader may ask, and a reader takes a short read for the end
 /// of the file (`app_skeleton/src/clients/vfs/read_file.rs`), so a read cut
 /// at one request handed a reader the first device request of a streamed
-/// file as all of it. A device that fails a request fails the read, and
-/// nothing is kept.
+/// file as all of it. A device that fails a request fails the read with
+/// EIO, as any failed device read answers, and nothing is kept.
 fn streamed_read(extent: &Extent, pos: usize, max: usize) -> Result<Vec<u8>, StoreError> {
     let mut out = Vec::new();
     while out.len() < max {
         let at = u64::try_from(pos.saturating_add(out.len())).map_err(|_| StoreError::Inval)?;
-        let more = read_range(extent, at, max - out.len()).map_err(|_| StoreError::Inval)?;
+        let more = read_range(extent, at, max - out.len()).map_err(|_| StoreError::Io)?;
         if more.is_empty() {
             break;
         }
