@@ -25,6 +25,8 @@ pub mod cooling {
 mod battery_odd_tests;
 #[cfg(test)]
 mod cooling_words_tests;
+#[cfg(test)]
+mod ec_words_tests;
 #[path = "../../capsule_acpi/src/power/levels_rule.rs"]
 pub mod levels_rule;
 #[cfg(test)]

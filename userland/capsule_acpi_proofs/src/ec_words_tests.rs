@@ -1,0 +1,103 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An embedded controller that stopped answering, in plain words
+//! (ec/off_words.rs), held against the health it reads: a stall says it is
+//! asked again exactly while a trial is left, and every way it ends says
+//! what stops and that it lasts until the next boot.
+
+#[path = "../../capsule_acpi/src/ec/off_words.rs"]
+mod off_words;
+
+use nonos_aml::ec::{EcError, Health, Off, BUDGET, FIRST_BACKOFF_MS, STRIKES, TRIALS};
+use off_words::{off_words, ASKED_AGAIN};
+
+fn text(b: &[u8]) -> &str {
+    core::str::from_utf8(b).unwrap()
+}
+
+fn timeout(h: &mut Health) -> bool {
+    h.note::<()>(&Err(EcError::Timeout))
+}
+
+fn plain(line: &str) {
+    assert!(line.starts_with("The embedded controller "), "{line}");
+    for word in ["EC ", "GPE", "strike", "budget", "storm", "SCI"] {
+        assert!(!line.contains(word), "{line}: {word}");
+    }
+    assert!(line.contains("battery, charger, lid and temperature"), "{line}");
+}
+
+#[test]
+fn an_ec_that_is_on_says_nothing() {
+    let mut h = Health::default();
+    assert_eq!(off_words(&h), None);
+    for _ in 1..STRIKES {
+        timeout(&mut h);
+    }
+    assert_eq!(off_words(&h), None, "strikes short of a stall");
+}
+
+#[test]
+fn a_stall_says_it_is_asked_again_while_a_trial_is_left() {
+    let (mut h, mut now, mut lines) = (Health::default(), 0, Vec::new());
+    while !timeout(&mut h) {}
+    loop {
+        let line = text(off_words(&h).unwrap()).to_owned();
+        plain(&line);
+        lines.push(line.clone());
+        if h.trials() == TRIALS {
+            assert!(line.contains("until the next boot"), "{line}");
+            assert!(!line.contains("asked again"), "{line}");
+            break;
+        }
+        assert!(line.contains("asked again"), "trial {}: {line}", h.trials());
+        assert!(!line.contains("next boot"), "{line}");
+        assert!(!h.retry(now), "the back-off starts when the stall is seen");
+        now += FIRST_BACKOFF_MS << TRIALS;
+        assert!(h.retry(now), "a trial follows the words that promise it");
+        assert!(timeout(&mut h), "one timeout on trial turns it off again");
+    }
+    assert!(!h.retry(now));
+    assert!(!h.retry(now + (FIRST_BACKOFF_MS << TRIALS)), "no trial after words that say none");
+    assert_eq!(lines.len(), usize::from(TRIALS) + 1);
+}
+
+#[test]
+fn a_flood_and_a_spent_budget_last_until_the_next_boot() {
+    let mut flood = Health::default();
+    assert!(flood.flooded());
+    let mut spent = Health::default();
+    for _ in 0..BUDGET {
+        timeout(&mut spent);
+        spent.note(&Ok(()));
+    }
+    assert_eq!((flood.off, spent.off), (Some(Off::Flooded), Some(Off::Spent)));
+    let (f, s) = (text(off_words(&flood).unwrap()), text(off_words(&spent).unwrap()));
+    for line in [f, s] {
+        plain(line);
+        assert!(line.contains("until the next boot") && !line.contains("asked again"), "{line}");
+        assert!(!flood.retry(u64::MAX) && !spent.retry(u64::MAX), "{line}: and none is tried");
+    }
+    assert_ne!(f, s);
+}
+
+#[test]
+fn being_asked_again_is_said_plainly() {
+    let line = text(ASKED_AGAIN);
+    assert!(line.starts_with("The embedded controller "), "{line}");
+    assert!(!line.contains("EC ") && !line.contains("trial"), "{line}");
+}

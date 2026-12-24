@@ -16,16 +16,17 @@
 
 //! The EC's event (ACPI 6.5, 12.6): its queries drained (`nonos_aml::ec::
 //! drain`, at most 32 a call), then each _Qxx run. An EC that floods past
-//! the storm bound, or has stalled, is turned off with one line: its space
-//! is refused and the SCI path quiets its GPE.
+//! the storm bound, or has stalled, is turned off with one line, then the
+//! same in plain words: its space is refused and the SCI path quiets its GPE.
 
+use super::off_words::off_words;
 use super::state::Ec;
 use crate::boot::evaluate;
 use crate::events_io::PortIo;
 use crate::host::CapsuleHost;
 use crate::sys::log::Line;
 use alloc::vec::Vec;
-use nonos_aml::ec::{drain, Off};
+use nonos_aml::ec::{drain, Health, Off};
 use nonos_aml::exec::{Fault, FaultKind};
 use nonos_aml::load::Aml;
 
@@ -35,7 +36,7 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
     }
     let r = drain(&ec.ports, &mut PortIo, &mut host.ec_floods);
     if host.ec_health.note(&r) {
-        say_off(host.ec_health.off);
+        say_off(&host.ec_health);
     }
     if let Some(l) = crate::trace::line() {
         let l = l.str(b"ec drain ");
@@ -51,7 +52,7 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
     }
     let d = r.map_err(|_| Fault::new(FaultKind::Region, 0, 0))?;
     if d.flooded && host.ec_health.flooded() {
-        say_off(host.ec_health.off);
+        say_off(&host.ec_health);
     }
     for q in d.queries {
         match ec.queries.get(&q) {
@@ -66,12 +67,16 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
     Ok(())
 }
 
-pub fn say_off(why: Option<Off>) {
-    let why: &[u8] = match why {
+/// The counted line the tools read, then the same in plain words.
+pub fn say_off(h: &Health) {
+    let why: &[u8] = match h.off {
         Some(Off::Stalled) => b"three waits in a row timed out",
         Some(Off::Flooded) => b"it raised more events than the storm bound allows",
         Some(Off::Spent) => b"its waits this boot reached their budget; off until the next boot",
         None => return,
     };
     Line::new(b"EC turned off: ").str(why).str(b"; its space is refused, its GPE quieted").end();
+    if let Some(plain) = off_words(h) {
+        Line::new(plain).end();
+    }
 }
