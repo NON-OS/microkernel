@@ -59,9 +59,10 @@ def matches(ident, code, ids):
     return False
 
 
-def devices(root, cat, base="/sys/bus/pci/devices"):
+def devices(root, cat, base=""):
     """[Device] of this computer, or None where the system does not list them."""
     try:
+        base = base or "/sys/bus/pci/devices"
         names = sorted(os.listdir(base))
     except OSError:
         return None
