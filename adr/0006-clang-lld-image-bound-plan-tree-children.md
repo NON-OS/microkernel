@@ -36,9 +36,9 @@ normalize
 ([`normalize.rs:30`](../userland/capsule_vfs/src/server/handlers/path/normalize.rs#L30 "part == \"..\"")),
 so the root gate of a rooted caller refuses it
 ([`rooted.rs:69`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L69 "inside(root, &p)"),
-[`fs_gate.rs:57`](../userland/capsule_vfs/src/server/fs_gate.rs#L57 "root_ask::held")),
+[`refuse.rs:49`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L49 "root_ask::held")),
 EACCES
-([`fs_gate.rs:61`](../userland/capsule_vfs/src/server/fs_gate.rs#L61 "EACCES")),
+([`refuse.rs:53`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L53 "EACCES")),
 and the whole readdir failed: the walk of the runner
 ([`tree.rs:32`](../userland/nonos_rustc/drive/tree.rs#L32 "read_dir")) and
 the directory source of cargo. The gate is right; the C library asked for

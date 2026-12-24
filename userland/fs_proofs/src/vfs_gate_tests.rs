@@ -32,6 +32,7 @@ use rule::allows;
 const DISPATCH: &str = include_str!("../../capsule_vfs/src/server/dispatch.rs");
 const GATES: &str = include_str!("../../capsule_vfs/src/server/gates.rs");
 const ADMIT: &str = include_str!("../../capsule_vfs/src/server/admit.rs");
+const LIVE: &str = include_str!("../../capsule_vfs/src/server/fs_gate/live.rs");
 
 #[test]
 fn the_kernel_client_is_served_without_asking() {
@@ -103,4 +104,15 @@ pub(crate) fn asked_before_any_handler(call: &str) {
 #[test]
 fn dispatch_asks_the_gate_before_anything_else() {
     asked_before_any_handler("refusal(req,");
+}
+
+#[test]
+fn dispatch_hands_the_gates_the_kernel_asks_of_the_pid_they_name() {
+    let body = &DISPATCH[DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved")..];
+    assert!(body.contains("let live = super::fs_gate::Live;"));
+    assert!(body.contains("super::gates::refused(r, sender_pid, &root, met, &live)"));
+    let holds =
+        "fn holds(&self, pid: u32, cap: u64) -> bool {\n        mk_cap_check(pid, cap)\n    }";
+    assert!(LIVE.contains(holds), "Live asks another pid or cap");
+    assert!(LIVE.contains("service_lookup_into(name, Some(&mut port), Some(&mut pid));"));
 }

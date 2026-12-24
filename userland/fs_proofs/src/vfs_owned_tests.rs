@@ -57,7 +57,7 @@ std::thread_local! {
     static REGISTRY: RefCell<Vec<(&'static [u8], u32, u32)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// The answer of the registry for `name`, as fs_gate.rs `service_owner` gives it.
+/// The answer of the registry for `name`, as live.rs `owner` gives it.
 fn service_owner(name: &[u8]) -> Option<(u32, u32)> {
     REGISTRY
         .with(|r| r.borrow().iter().find(|(n, _, _)| *n == name).map(|&(_, pid, port)| (pid, port)))
@@ -86,9 +86,9 @@ fn boot() {
 }
 
 /// Whether vfs serves `op` with `payload` (caller pid first) from `sender`
-/// through both path gates, composed as fs_gate.rs composes them: the Linux
+/// through both path gates, composed as refuse.rs composes them: the Linux
 /// guard, here with no ForeignExec but those of the kernel, then the owned trees.
-/// `the_gate_is_composed_as_these_proofs_play_it` holds fs_gate.rs to this.
+/// `the_gate_is_composed_as_these_proofs_play_it` holds refuse.rs to this.
 fn served(op: u16, payload: &[u8], sender: u32) -> bool {
     let (named, rest) = match payload.split_first_chunk::<4>() {
         Some((pid, rest)) => (u32::from_le_bytes(*pid), rest),
@@ -511,7 +511,7 @@ fn usage_still_counts_the_owned_trees() {
 
 #[test]
 fn the_gate_is_composed_as_these_proofs_play_it() {
-    let gate = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
+    let gate = include_str!("../../capsule_vfs/src/server/fs_gate/refuse.rs");
     let start = gate.find("pub fn owned_refusal(").expect("owned_refusal moved");
     let body = &gate[start..gate[start..].find("\n}\n").map(|e| start + e).unwrap()];
     for part in [
@@ -520,7 +520,7 @@ fn the_gate_is_composed_as_these_proofs_play_it() {
         "reach::caller_of(sender_pid, named)",
         "caller == 0",
         "reach::owned_reaches(req.op, rest, normalize,",
-        "owned::owns(tree, caller, service_owner)",
+        "owned::owns(tree, caller, |name| asks.owner(name))",
         "ENOENT",
     ] {
         assert!(body.contains(part), "owned_refusal no longer has {part:?}");

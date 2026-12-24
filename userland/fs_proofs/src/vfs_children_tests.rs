@@ -20,7 +20,7 @@
 //! library narrowed it by appending one character after another, as for the
 //! string prefix LIST once took: `<dir>/.` lists the same directory again,
 //! then `<dir>/..` climbs out of it, which the root gate of a rooted caller
-//! refuses with `EACCES` (`fs_gate.rs` `refusal`). The children come instead a
+//! refuses with `EACCES` (`refuse.rs` `refusal`). The children come instead a
 //! page at a time, served to the run in its own root and to no one else.
 
 use super::super::guard_tests::pair;

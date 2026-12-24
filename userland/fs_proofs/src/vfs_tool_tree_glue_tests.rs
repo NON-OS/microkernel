@@ -29,7 +29,7 @@ use crate::store::{OpenMode, Store, StoreError};
 const KERNEL: &str = include_str!("../../../src/security/local_build/tool_trees.rs");
 const VFS: &str = include_str!("../../capsule_vfs/src/store/owned/tool_trees.rs");
 const SEED: &str = include_str!("../../capsule_vfs/src/store/fdtable/seed.rs");
-const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
+const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate/refuse.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
 #[path = "vfs_tree_bundles_tests.rs"]
 mod bundles;

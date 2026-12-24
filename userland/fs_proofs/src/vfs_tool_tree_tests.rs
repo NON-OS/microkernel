@@ -19,7 +19,7 @@
 //! reaches `/tmp/cc` or `/tmp/rustc`, only a caller the kernel roots inside
 //! the tree, inside that root, and the client of the kernel (sender 0) is
 //! held to the root of the pid it acts for. The shipping rules, included by
-//! path, composed as fs_gate.rs composes them, the kernel played by `ROOTS`.
+//! path, composed as refuse.rs composes them, the kernel played by `ROOTS`.
 
 use super::guard_tests::pair;
 use super::owned::{owns, tree_of};

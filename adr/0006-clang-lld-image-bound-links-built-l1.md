@@ -24,7 +24,7 @@ with its tests and planted reverts, after a review that accepted it.
 - Held behind L0: the link handlers took a second answer after the gate
   and handed the store only `Unrooted`; L2 carries one answer instead,
   and L3 hands it to the store
-  ([`dispatch.rs:118`](../userland/capsule_vfs/src/server/dispatch.rs#L118 "one.get().clone()")). mkdir takes the same `CallerRoot` and refuses `Unknown`
+  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")). mkdir takes the same `CallerRoot` and refuses `Unknown`
   ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")).
 - The tests: each L1 row of the tests page, split by subject:
   [`vfs_rooted_link_store_tests.rs:45`](../userland/fs_proofs/src/vfs_rooted_link_store_tests.rs#L45 "a_rooted_link_stands"),
