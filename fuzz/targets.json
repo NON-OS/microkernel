@@ -765,6 +765,14 @@
       "target": "streams"
     },
     {
+      "crate": "userland/docs_core",
+      "target": "pages"
+    },
+    {
+      "crate": "userland/docs_core",
+      "target": "packs"
+    },
+    {
       "crate": "userland/capsule_crypto_proofs",
       "target": "pool_requests"
     },

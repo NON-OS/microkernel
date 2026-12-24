@@ -51,4 +51,4 @@ and that every truncation and every flipped byte of the pack reads as
 `None` or decodes without a panic.
 `tests/nest.rs` parses pages of deeply nested quotes and links and reads a
 pack of nested quotes; `tests/reserve.rs` counts the heap a forged pack
-of nested lists takes.
+of nested lists takes. Two fuzz targets are in [`fuzz/`](fuzz/README.md).
