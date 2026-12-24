@@ -123,6 +123,8 @@ mod revoke_reach_tests;
 #[cfg(test)]
 mod rights_chain_tests;
 #[cfg(test)]
+mod rights_table_tests;
+#[cfg(test)]
 mod room_tests;
 #[cfg(test)]
 mod sized_tests;
