@@ -86,6 +86,18 @@ class Made(unittest.TestCase):
             with self.assertRaises(footer.FooterError):
                 footer.given("wrong-epoch", bad, K)
 
+    def test_a_changed_proof_is_no_kernel_of_another_epoch(self):
+        for case in ("older-index", "wrong-epoch"):
+            with self.assertRaisesRegex(footer.FooterError, "the same kernel as the one under test"):
+                footer.given(case, K, K)
+        swapped = footer.made("wrong-proof", K)
+        with self.assertRaisesRegex(footer.FooterError, "only its proof differs"):
+            footer.given("wrong-epoch", swapped, K)
+        resigned = footer.made("wrong-signature", swapped)
+        self.assertEqual(footer.given("wrong-epoch", resigned, K), resigned)
+        rebuilt = footer.made("changed-byte", swapped)
+        self.assertEqual(footer.given("wrong-epoch", rebuilt, K), rebuilt)
+
 
 if __name__ == "__main__":
     unittest.main()
