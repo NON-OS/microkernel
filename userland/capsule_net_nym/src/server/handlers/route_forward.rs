@@ -58,6 +58,13 @@ pub fn route_forward(payload: &[u8]) -> bool {
         trace::say(b"push dropped: mail for this address, and no session listens");
         return true;
     };
+    // A fragment is acknowledged only once its message can reach the
+    // reader: acknowledged, then dropped from a full queue, the sender never
+    // sent it again. Not taken, unacknowledged, it is sent again later.
+    if !super::deliver::has_room(owner) {
+        trace::say(b"push held back: the listening session's queue is full; sent again later");
+        return true;
+    }
     let mut pending = FORWARDED.lock();
     let message = match pending.collect(owner, &opened.fragment, mk_uptime_ms()) {
         Collected::Complete(message) => message,

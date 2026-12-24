@@ -95,6 +95,8 @@ mod gateway_wire_tests;
 #[cfg(test)]
 mod gcm_siv_tests;
 #[cfg(test)]
+mod inbox_room_tests;
+#[cfg(test)]
 mod ledger_tests;
 #[cfg(test)]
 mod lioness_tests;

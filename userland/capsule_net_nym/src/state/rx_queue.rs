@@ -83,6 +83,12 @@ impl RxQueue {
         self.bytes
     }
 
+    /// Whether a message of `len` bytes would be queued with nothing
+    /// dropped to make room for it.
+    pub fn room_for(&self, len: usize) -> bool {
+        self.items.len() < RX_DEPTH && self.bytes.saturating_add(len) <= RX_BYTES_MAX
+    }
+
     /// Queue one delivered message, making room by dropping the oldest.
     ///
     /// A message larger than the whole queue may hold is refused rather than
