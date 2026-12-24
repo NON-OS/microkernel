@@ -25,9 +25,15 @@ pub mod asks;
 pub use crate::dns_verdict as verdict;
 #[path = "../../../capsule_net_core/src/server/handlers/dns/never_asked.rs"]
 pub mod never_asked;
+// What the bound network reaches, judged from the lookups apps ask.
+#[path = "../../../capsule_net_core/src/server/handlers/dns/reach.rs"]
+pub mod reach;
 
 #[cfg(test)]
 mod privacy_tests;
+
+#[cfg(test)]
+mod reach_tests;
 
 #[cfg(test)]
 mod slow_link_tests;

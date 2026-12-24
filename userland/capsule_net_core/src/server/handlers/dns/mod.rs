@@ -23,6 +23,8 @@ pub mod dispatch;
 mod lookups;
 mod never_asked;
 pub mod pending;
+pub mod reach;
+pub mod reach_now;
 pub mod resolve_a;
 pub mod route_gate;
 mod settle;
