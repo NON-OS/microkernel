@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The Privacy page list of what this machine has sent since boot: a row
-//! per destination (`state/sent.rs`), the protocol and address on the
-//! label, how much went and when on the line under it; then, when the
-//! ledger had to drop the oldest, a row that says how many.
+//! per destination (`state/sent.rs`), what it is in plain words
+//! (`sent_what.rs`) then the protocol and address on the label, how much
+//! went and when on the line under it; then, when the ledger had to drop
+//! the oldest, a row that says how many.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_sent_ledger::flow::Proto;
@@ -26,7 +27,9 @@ use nonos_toolkit::widgets::{Rect, Row, Scrolled};
 
 use crate::settings::state::sent::Asked;
 use crate::settings::state::State;
+use crate::wifi::{Lease, NetStatus};
 
+use super::sent_what::what;
 use super::valbuf::ValBuf;
 
 /// Entry `index` at `at`, in content coordinates.
@@ -46,8 +49,25 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
         };
         return Row::new(why).draw(to, at);
     };
-    let (label, note) = (label(&e), note(&e));
+    let (label, note) = (named(&e, lease(state)), note(&e));
     Row::new(label.as_str()).note(note.as_str()).draw(to, at);
+}
+
+/// The lease this machine holds, if the page read one.
+pub fn lease(state: &State) -> Option<&Lease> {
+    match &state.wifi_diag.net {
+        NetStatus::Bound { lease, .. } => Some(lease),
+        _ => None,
+    }
+}
+
+/// "This network's router: 192.168.1.1 port 53, UDP".
+pub fn named(e: &Entry, lease: Option<&Lease>) -> ValBuf {
+    let mut b = ValBuf::new();
+    b.push_str(what(&e.dest, lease));
+    b.push_str(": ");
+    b.push_str(label(e).as_str());
+    b
 }
 
 /// "1.2.3.4 port 443, TCP", "10.0.2.2, ARP", "Ethernet type 86dd".

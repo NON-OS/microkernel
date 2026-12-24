@@ -45,7 +45,7 @@ Where data is kept, the desktop puts these values back before it draws its first
 | Row | What it shows |
 |---|---|
 | `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk ([`read_only.rs:29`](../../userland/capsule_settings/src/settings/schema/read_only.rs#L29 "Persistent")). |
-| `Sent since boot` | Every destination this machine has sent to, counted as each frame leaves, held in memory only ([`privacy.rs:27-30`](../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L27-L30 "Sent")). |
+| `Sent since boot` | Every destination this machine has sent to, counted as each frame leaves, held in memory only ([`privacy.rs:27-30`](../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L27-L30 "Sent")). Each row first says what the destination is, such as `This network's router`, `Asking this network for an address`, `The Nym directory` or `A machine outside this network`, judged from the address, the port and the lease alone ([`sent_what.rs:32`](../../userland/capsule_settings/src/settings/ui/sent_what.rs#L32 "what")). |
 
 The note under the row says `Chosen once, during setup. Without it, nothing is written to disk.` ([`privacy.rs:23`](../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L23 "Chosen")). Even with it on, not everything is kept. A Qwen model installed from the store is kept, but a Linux package is held in memory until restart, and files you make in Files or Editor are not kept. What is kept when the field is on, and what is not even then, is on [Files](files-persistence.md#what-is-kept-after-power-off).
 
