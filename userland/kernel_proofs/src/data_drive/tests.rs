@@ -70,7 +70,7 @@ const DRIVE: &str = include_str!("../../../../src/hardware/block_device/data_dri
 #[test]
 fn a_data_drive_is_never_written() {
     let s: String = WALK.split_whitespace().collect();
-    assert!(s.contains("forbing.rows().filter(|&b|!super::data_drive::is_data_drive(b)){"));
+    assert!(s.contains("letrows=g.rows().filter(|&b|!super::data_drive::is_data_drive(b));"));
     assert!(
         !DRIVE.contains("write(") && !DRIVE.contains("write::") && !DRIVE.contains("write_"),
         "no write in the drive module"
