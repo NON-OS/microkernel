@@ -99,6 +99,12 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 - A page reads the same of every NONOS machine: `document.referrer` is empty, as no request carries a `Referer`; the time zone is UTC; every clock moves in tenths of a second; `navigator.hardwareConcurrency` is 2 whatever the cores; `devicePixelRatio` is 1 at every scale; and there is no canvas read-back, so a page cannot fingerprint the way this machine draws. A web page is drawn in a letterbox: the page area cut to whole steps of 200 by 100 CSS px, centred, with the margins in the background colour, and the page and its `screen` read that box. The one thing a page reads of you is `prefers-reduced-motion`, which says `reduce` when you have turned UI animations off in Settings, so a page can show you a still version. There is no WebRTC and no network API for scripts, so no page can learn a local or public address of this machine.
 - Over Direct with no proxy of your own, every site sees this machine address and your local network sees each name looked up. Over Nym or Tor, the exit sees the host name and the content of a plain http page. A `.onion` service is reached inside the Tor network, with no exit.
 
+## Downloads
+
+A response the Browser cannot show, such as an archive, a PDF or a picture opened on its own, is saved to `/home/Downloads` under the last part of its address, with ` (2)` and so on added when that name is taken. The Downloads page lists each one this session, newest first. A file is at most 4 MB, the most the Browser reads of any response ([downloads.rs:28](../../userland/capsule_browser/src/browser/shell/downloads.rs#L28 "MAX_SAVE")).
+
+A download that was not saved says why on its row, and what to do on the line under its name: `The disk is full`, then `Free some space, then download it again` ([dl_words.rs:39](../../userland/capsule_browser/src/browser/shell/dl_words.rs#L39 "The disk is full")). A file is never opened or run after it is saved: the Browser has no way to start a program or hand a file to one, and a test reads its sources to hold that ([dl_words_tests.rs:72](../../userland/capsule_browser_proofs/src/dl_words_tests.rs#L72 "mk_spawn_instance")). On an amnesic boot a saved file stays in memory and goes at shutdown.
+
 ## What the Browser keeps
 
 Everything but two files lives in the memory of the Browser and goes when its window closes. The two files go through the file server's persist, which an Amnesic boot refuses: on such a boot they too stay in memory, and go when the machine shuts down.

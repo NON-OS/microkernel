@@ -19,10 +19,13 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::dl_name::name_of;
+use super::dl_words::cause;
 use super::types::{DlState, Download, Downloaded};
 
 pub const MAX_DOWNLOADS: usize = 64;
-pub const MAX_SAVE: usize = 32 * 1024 * 1024;
+/// The most a download keeps: the most a fetch reads (MAX_BODY in
+/// fetch/constants.rs), so a body that came is never refused for its size.
+pub const MAX_SAVE: usize = 4 * 1024 * 1024;
 
 /// A tab's mailbox entry for `body`, which is kept only up to `MAX_SAVE`.
 pub fn received(url: String, body: Vec<u8>) -> Downloaded {
@@ -48,12 +51,14 @@ pub fn push_saved(list: &mut [Download], url: &str, at_ms: i64, saved: Result<St
             d.state = DlState::Saved;
             d.name = name;
         }
-        Err(why) => d.state = DlState::Failed(String::from(why)),
+        Err(why) => d.state = DlState::Failed(cause(why)),
     }
 }
 
+/// Records a download that was not saved, for the cause `why` a save or a
+/// fetch gave, in the plain words of `dl_words`.
 pub fn push_failed(list: &mut Vec<Download>, url: &str, bytes: u64, at_ms: i64, why: &str) {
-    push(list, url, bytes, at_ms, DlState::Failed(String::from(why)));
+    push(list, url, bytes, at_ms, DlState::Failed(cause(why)));
 }
 
 /// `[all, saved, failed]`; a download still saving counts only under all.

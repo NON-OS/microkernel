@@ -41,8 +41,8 @@ fn push_saved_settles_only_the_matching_record() {
     let mut l = list(&[DlState::Saving, DlState::Saving]);
     push_saved(&mut l, "https://h.com/f1.zip", 1, Ok("f1 (2).zip".into()));
     assert_eq!((l[1].state.clone(), l[1].name.as_str()), (DlState::Saved, "f1 (2).zip"));
-    push_saved(&mut l, "https://h.com/f0.zip", 0, Err("disk full"));
-    assert_eq!(l[0].state, DlState::Failed("disk full".into()));
+    push_saved(&mut l, "https://h.com/f0.zip", 0, Err("no space left"));
+    assert_eq!(l[0].state, DlState::Failed("The disk is full".into()));
     let mut l = list(&[DlState::Saving]);
     push_saved(&mut l, "https://h.com/f0.zip", 99, Ok("y".into()));
     push_saved(&mut l, "https://other/", 0, Ok("y".into()));
@@ -69,7 +69,8 @@ fn the_start_page_lines_say_how_downloads_stand() {
     l[0].state = DlState::Saved;
     assert_eq!(status_line(&l[0]), "Saved a.iso (1.5 MB)");
     push_failed(&mut l, "https://h.com/b.iso", 0, 1, "too large");
-    assert_eq!(status_line(&l[1]), "b.iso not saved: too large");
+    let said = "b.iso not saved: Larger than 4 MB. Only files up to 4 MB can be downloaded.";
+    assert_eq!(status_line(&l[1]), said);
 }
 
 #[test]
