@@ -60,6 +60,7 @@ The gate for one commit is `tools/kvm-host/gate.sh <commit>`: static checks, `ma
 | Page | What it holds |
 |---|---|
 | [next-seal.md](next-seal.md) | the changes on main since 0.9.3.5 that the next trust seal must take in: capsule grants and the proof corpus root |
+| [release-day.md](release-day.md) | every step of a release seal in order, what each reads, and `tools/nonos-release-dry-run`, which judges them with throwaway keys |
 | [nonos-harden.md](nonos-harden.md) | `nonos-harden check`: the host command that runs the verifiers of the tree over one sealed release and prints GO or NO-GO |
 | [nonos-harden-verdict.md](nonos-harden-verdict.md) | the verdict format `nonos-harden-verdict/1`, its signature with your own key, and its proofs |
 

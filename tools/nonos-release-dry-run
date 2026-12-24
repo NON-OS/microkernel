@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Launcher; the dry run of the release seal is tools/nonos_seal/dry_run.py,
+and docs/release/release-day.md lists its steps for the holder."""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from nonos_seal.dry_run import main
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
