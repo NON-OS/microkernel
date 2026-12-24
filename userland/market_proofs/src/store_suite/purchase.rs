@@ -24,7 +24,7 @@ use super::fixture::listing;
 use crate::store::asked::Asked;
 use crate::store::order_line::order_line;
 use crate::store::price::{Price, ESCROW, FREE, VOUCHER};
-use crate::store::purchase_said::{by_wallet, handed, ordered};
+use crate::store::purchase_said::{by_wallet, handed, ordered, unanswered, LATE};
 
 fn priced(mode: u8, trusted: bool) -> crate::store::listing::Listing {
     let mut l = listing(b"linux.qwen-small", b"Qwen");
@@ -63,6 +63,20 @@ fn the_meters_answer_is_said_plainly() {
     assert!(handed(Err(EAGAIN)) == Asked::NoMeter && handed(Err(EPERM)) == Asked::NoMeter);
     assert_eq!(Asked::InWallet.label(), b"confirm the purchase in your wallet");
     assert!(Asked::WalletWaiting.label().starts_with(b"another purchase waits in your wallet"));
+}
+
+/// A purchase the meter took too long to answer may still reach the
+/// wallet: the store says so, rather than that the wallet was not asked.
+/// Before, a reply later than the call's two seconds read as no meter.
+#[test]
+fn a_late_meter_is_not_said_to_have_left_the_wallet_unasked() {
+    assert_eq!(unanswered(-110), LATE, "a call that ran out of time");
+    assert_eq!(unanswered(-3), EAGAIN, "a meter that is gone");
+    assert!(handed(Err(unanswered(-110))) == Asked::MeterLate);
+    assert!(handed(Err(unanswered(-3))) == Asked::NoMeter);
+    let late = Asked::MeterLate.label();
+    assert!(late.windows(6).any(|w| w == b"wallet"), "the label names the wallet");
+    assert!(late != Asked::NoMeter.label(), "a late meter reads as no meter");
 }
 
 #[test]

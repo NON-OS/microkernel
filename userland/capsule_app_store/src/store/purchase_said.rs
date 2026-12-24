@@ -20,7 +20,7 @@
 //! mailbox; the wallet reads the terms from the market itself. So does a
 //! work sale the market says this machine has not bought yet.
 
-use nonos_payment_proto::{Names, Ready};
+use nonos_payment_proto::{Names, Ready, EAGAIN};
 
 use super::asked::Asked;
 use super::listing::Listing;
@@ -48,11 +48,27 @@ pub fn ordered(l: &Listing) -> bool {
     l.known.price.is_some_and(|p| p.mode == ESCROW)
 }
 
+/// A call to the meter that ran out of time (the kernel's ETIMEDOUT): the
+/// meter was busy, and may still take what was sent after the store stopped
+/// waiting.
+pub const LATE: i32 = -110;
+
+/// The error of a meter call that got no reply: LATE when it ran out of
+/// time, EAGAIN when there was no meter to answer.
+pub fn unanswered(rc: i64) -> i32 {
+    if rc == LATE as i64 {
+        LATE
+    } else {
+        EAGAIN
+    }
+}
+
 /// The answer of the meter to 19/0 POST, as the store says it.
 pub fn handed(r: Result<(), i32>) -> Asked {
     match r {
         Ok(()) => Asked::InWallet,
         Err(nonos_payment_proto::EBUSY) => Asked::WalletWaiting,
+        Err(LATE) => Asked::MeterLate,
         Err(_) => Asked::NoMeter,
     }
 }
