@@ -109,3 +109,38 @@ fn local_addresses_are_this_host_its_networks_and_the_reserved_ranges() {
         assert!(!local_only(ip), "{ip:?}");
     }
 }
+
+/* Every connection an app can ask for, by the network it leaves through:
+ * on Direct its own transport; off Direct a stream through the chosen
+ * network's tunnel, and nothing else at all. QUIC is a datagram socket (UDP
+ * 443) and is refused off Direct like any other, since neither Tor nor the
+ * Nym SOCKS carries datagrams; a mixnet socket is Nym's own and asks no
+ * route here (net.core lets net.nym out on Nym alone). Only 127/8 stays on
+ * the machine, whatever the network. */
+#[test]
+fn every_connection_leaves_only_by_the_chosen_way() {
+    let public = Some([93, 184, 215, 14]);
+    let local = Some([192, 168, 1, 1]);
+    let here = Some([127, 0, 0, 1]);
+    let named = None;
+    for direct in [true, false] {
+        for (kind, mixnet, stream) in [("TCP", false, true), ("UDP and QUIC", false, false)] {
+            for (to, dest) in [("public", public), ("local", local), ("named", named)] {
+                let way = addr_route(mixnet, stream, dest, || direct);
+                let want = match (direct, stream, to) {
+                    (true, _, _) => Way::Direct,
+                    (false, true, "local") => Way::Refused(E_BAD_ADDR),
+                    (false, true, _) => Way::Tunnel,
+                    (false, false, _) => Way::Refused(E_NO_TRANSPORT),
+                };
+                assert_eq!(way, want, "{kind} to a {to} address, direct={direct}");
+            }
+            let asked = || panic!("loopback asked the route");
+            assert_eq!(addr_route(mixnet, stream, here, asked), Way::Loopback, "{kind} to 127/8");
+        }
+        for dest in [public, local, here, named] {
+            let asked = || panic!("a mixnet socket asked the route");
+            assert_eq!(addr_route(true, false, dest, asked), Way::Direct, "mixnet to {dest:?}");
+        }
+    }
+}
