@@ -22,21 +22,24 @@
 use super::super::csprng::ChaChaRng;
 use super::super::entropy::collect_seed_entropy_secure;
 use crate::crypto::hash::sha256;
+use crate::crypto::util::constant_time::secure_zero;
 
 pub(super) fn draw(rng: &mut ChaChaRng, buf: &mut [u8]) {
     rng.fill_bytes(buf);
     if !rng.needs_reseed() {
         return;
     }
-    let Ok(fresh) = collect_seed_entropy_secure() else {
+    let Ok(mut fresh) = collect_seed_entropy_secure() else {
         return;
     };
     let mut both = [0u8; 64];
     both[..32].copy_from_slice(&fresh);
     rng.fill_bytes(&mut both[32..]);
-    rng.reseed(sha256(&both));
-    for b in both.iter_mut() {
-        // SAFETY: `b` is a live, exclusively borrowed byte of `both`.
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    let mut seed = sha256(&both);
+    rng.reseed(seed);
+    // The generator holds the new seed: the entropy it came from, what it
+    // was folded with, and the seed itself are wiped where they were made.
+    secure_zero(&mut fresh);
+    secure_zero(&mut both);
+    secure_zero(&mut seed);
 }
