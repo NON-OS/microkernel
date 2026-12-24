@@ -30,7 +30,7 @@ NAMES = (*DISKS, *PLAIN, *SWAPS, *BATTERIES)
 
 # args: lines to add. images: (path, size) of a blank disk to make, or
 # (path, bytes) of a table to write. swaps: device kind
-# ("nic", "tpm", "gpu") to the model that takes its place.
+# ("nic", "tpm", "gpu", "sound", ...) to the model that takes its place.
 Plan = collections.namedtuple("Plan", "args images swaps")
 
 
@@ -70,6 +70,8 @@ def plan(names, root, audio="none"):
             raise LaneError(f"no lane {name!r}: the lanes are {', '.join(NAMES)}")
     if "audio" in swaps and "nic" not in swaps:
         raise LaneError("hda-beside-nic needs a nic= lane: the NIC is the function beside the HDA")
+    if "audio" in swaps and swaps.get("sound") == "none":
+        raise LaneError("hda-beside-nic and hda=none: the pairing moves the HDA, and the other takes it away")
     return Plan(args, images, swaps)
 
 

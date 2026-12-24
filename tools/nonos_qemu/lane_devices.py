@@ -98,4 +98,7 @@ SWAPS = {
     "target=virtio-blk": ("target", "virtio-blk-pci,serial=NONOS-TARGET"),
     # Neither: siblings.py moves the HDA and the NIC behind one root port.
     "hda-beside-nic": ("audio", "beside-nic"),
+    # No HDA controller at all, so the audio service finds no output device
+    # and says so (capsule_audio server/announce.rs).
+    "hda=none": ("sound", "none"),
 }
