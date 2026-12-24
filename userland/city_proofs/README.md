@@ -58,6 +58,13 @@ The city drawn on the host through the shipping code (`nonos_city`).
     each page says what the next holds, and the keys wrap whole. At the usual
     size the panels stand where they always have. Three frames are held to one
     SHA-256 each.
+  - `work_pages.rs`: the Work view at the same three sizes in the 1280x720
+    window. Where its parts do not fit where they stand they are laid one
+    under another across the window, on pages Page Down and Page Up turn. The
+    task gives way between its lines and the agents between their cards. No
+    two parts on a page meet, every line and every agent is on a page once,
+    each page names what the next holds in a pill that fits it, and the steps
+    wrap so no name is cut. Three frames are held to one SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

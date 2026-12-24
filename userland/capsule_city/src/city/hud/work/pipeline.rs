@@ -16,7 +16,9 @@
 //! The work as the agent loop reports it (abi/event_log_agents.md): the
 //! The five steps of the work as a row, joined left to right: done steps
 //! green, the step happening now lit in the accent, a failed step red, the
-//! steps still to come quiet.
+//! steps still to come quiet. Where a row of five has no room for every
+//! name and state whole, at a large text size, the steps wrap onto rows of
+//! as many as do.
 
 use alloc::format;
 
@@ -36,11 +38,35 @@ fn look(step: Step) -> (u32, u32, &'static str) {
     }
 }
 
+/// The widest a step's words are: its name, or the longest state under it.
+fn widest(fb: &PaintBuffer) -> u32 {
+    let names = STEP_NAMES.iter().map(|n| fb.measure_ttf(n, body()));
+    let states = ["done", "happening now", "failed", "to come"].map(|s| fb.measure_ttf(s, small()));
+    names.chain(states).max().unwrap_or(0).max(0) as u32
+}
+
+/// How many steps a row `w` wide holds with every step's words whole.
+pub fn per_row(fb: &PaintBuffer, w: u32) -> u32 {
+    let need = px(14 + 32 + 12) + widest(fb) + px(12);
+    (1..=5).rev().find(|&k| w.saturating_sub(px(28) * (k - 1)) / k >= need).unwrap_or(1)
+}
+
+/// The height of the steps in rows `row` tall, `w` wide.
+pub fn height(fb: &PaintBuffer, w: u32, row: u32) -> u32 {
+    let rows = 5u32.div_ceil(per_row(fb, w));
+    row * rows + px(10) * (rows - 1)
+}
+
 pub fn paint(fb: &mut PaintBuffer, steps: &[Step; 5], (x, y, w, h): (u32, u32, u32, u32)) {
     let gap = px(28);
-    let each = w.saturating_sub(gap * 4) / 5;
+    let k = per_row(fb, w);
+    let rows = 5u32.div_ceil(k);
+    let h = h.saturating_sub(px(10) * (rows - 1)) / rows;
+    let each = w.saturating_sub(gap * (k - 1)) / k;
     for (i, step) in steps.iter().enumerate() {
-        let sx = x + i as u32 * (each + gap);
+        let (col, row) = (i as u32 % k, i as u32 / k);
+        let sx = x + col * (each + gap);
+        let y = y + row * (h + px(10));
         let (edge, ink, state) = look(*step);
         let fill = if *step == Step::Now { R.select } else { R.surface };
         fb.fill_round(sx, y, each, h, px(12), fill);
@@ -65,7 +91,7 @@ pub fn paint(fb: &mut PaintBuffer, steps: &[Step; 5], (x, y, w, h): (u32, u32, u
         let tx = (cx + d + px(12)) as i32;
         fb.text_ttf(tx, (y + px(12)) as i32, STEP_NAMES[i], ink, body());
         fb.text_ttf(tx, (y + px(36)) as i32, state, edge_text(*step), small());
-        if i < 4 {
+        if i < 4 && col + 1 < k {
             let lx = sx + each + px(6);
             let lc = if *step == Step::Done { SEALED } else { R.edge };
             fb.fill_rect(lx, y + h / 2 - px(1), gap - px(12), px(2), lc);

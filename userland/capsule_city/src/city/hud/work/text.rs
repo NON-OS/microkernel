@@ -22,10 +22,18 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 
-/// The longest start of `text` that fits `room` pixels, with "..." when cut.
+/// The longest start of `text` that fits `room` pixels, with "..." when cut:
+/// cut at a space, so no word is cut in two; a first word that alone has no
+/// room is cut a character at a time.
 pub fn fit(fb: &PaintBuffer, text: &str, room: i32, size: f32) -> String {
     if fb.measure_ttf(text, size) <= room {
         return String::from(text);
+    }
+    for (at, _) in text.match_indices(' ').collect::<Vec<_>>().into_iter().rev() {
+        let cut = format!("{}...", text[..at].trim_end());
+        if !text[..at].trim().is_empty() && fb.measure_ttf(&cut, size) <= room {
+            return cut;
+        }
     }
     let mut end = text.len();
     while end > 0 {

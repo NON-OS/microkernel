@@ -70,16 +70,33 @@ fn words(c: &Crew) -> String {
     files.last().map_or_else(String::new, |f| format!("Answered with the file {}", f.path))
 }
 
-pub fn paint(
+/// The least height of a card, logical: its role, its model and what it is
+/// doing, each on a line of its own.
+pub const LEAST: u32 = 78;
+
+/// The height `n` cards take at their least, with the gaps between them.
+pub fn least(n: u8) -> u32 {
+    let n = u32::from(n);
+    px(LEAST) * n + px(10) * n.saturating_sub(1)
+}
+
+pub fn paint(fb: &mut PaintBuffer, work: &Work, steps: &[Step; 5], r: (u32, u32, u32, u32)) {
+    paint_roles(fb, work, steps, r, 0..4);
+}
+
+/// The cards of the roles `shown`, one under the other in `r`.
+pub fn paint_roles(
     fb: &mut PaintBuffer,
     work: &Work,
     steps: &[Step; 5],
     (x, y, w, h): (u32, u32, u32, u32),
+    shown: core::ops::Range<u8>,
 ) {
     let gap = px(10);
-    let each = h.saturating_sub(gap * 3) / 4;
-    for role in 0..4u8 {
-        let cy = y + u32::from(role) * (each + gap);
+    let n = u32::from(shown.end - shown.start);
+    let each = h.saturating_sub(gap * n.saturating_sub(1)) / n.max(1);
+    for role in shown.clone() {
+        let cy = y + u32::from(role - shown.start) * (each + gap);
         let now = steps[usize::from(role)] == Step::Now;
         let fill = if now { R.select } else { R.surface };
         fb.fill_round(x, cy, w, each, px(12), fill);
