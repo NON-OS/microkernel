@@ -83,8 +83,9 @@ class Lane(unittest.TestCase):
         self.assertNotIn("selftest: linux: ", out)
 
     def test_the_builds_bound_is_its_own(self):
-        how, _ = self.run_lane("import time; time.sleep(30)", "pass", build_bound=0.5)
-        self.assertEqual(how, "build bound")
+        how, out = self.run_lane("import time; time.sleep(30)", "pass", build_bound=0.5)
+        self.assertEqual(how, "not run: linux build reached its bound of 0.5 s")
+        self.assertNotIn("selftest: linux: ", out)
 
     def test_no_build_asked_boots_at_once(self):
         how, out = self.run_lane("raise SystemExit(2)", "raise SystemExit(0)", build_bound=None)

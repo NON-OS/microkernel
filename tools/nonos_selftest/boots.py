@@ -32,7 +32,8 @@ DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
 # the log, end the boot after `settle` seconds; with none the command ends by
 # itself. cwd: where it runs. env: what it adds to the environment. fail: the
 # log so far to why the boot cannot show its patterns any more, or None.
-# build: what makes the image of the boot first, under the build bound, or None.
+# build: what makes the image of the boot first, under the build bound, or None;
+# a tuple of commands builds it in parts, each under the bound (steps).
 Boot = collections.namedtuple("Boot", "name cmd log until settle cwd env fail build", defaults=(None, None))
 
 def in_copy(root):
@@ -82,13 +83,34 @@ def attest(root, out):
     that hangs; a boot the kernel halts ends at its [FATAL] line (halt.py).
     A fixed 240 s once ended a boot before init reached the probe."""
     log = os.path.join(out, "attest.log")
-    lane = [CAPSULE_SET, TEST_IMAGE]
+    lane = [CAPSULE_SET, TEST_IMAGE, ATTEST_ESP]
     # The boot target has no image prerequisite: the run target packs the
     # ESP again, inside the bound of the boot, after the build just did.
     cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-boot", f"ATTEST_REFUSAL_LOG={log}",
            linux_lane.IOMMU, *lane]
-    build = ["make", "--no-print-directory", "nonos-mk-attest-refusal-image", *lane]
+    build = tuple(["make", "--no-print-directory", t, *lane] for t in ATTEST_PARTS)
     return Boot("attest", cmd, log, [], 0, *in_copy(root), fail=halt.fatal, build=build)
+
+
+# The ESP of the attest lane, its own beside that of the Linux lane: QEMU
+# boots it read-write, and the Linux build packs the shared one again with
+# its own kernel.
+ATTEST_ESP = "ESP_DIR=target/attest-refusal/esp"
+
+# The build of the attest image in parts, each under the whole build bound:
+# the refusal variants with the STARK enrollment they are cut from, the
+# kernel, then the loader and the ESP. As one build the three ran into the
+# bound together; each part is a make goal of its own, so a part finds the
+# outputs of the one before it current.
+ATTEST_PARTS = ("nonos-mk-attest-refusal-variants", "nonos-mk-attest-refusal-test",
+                "nonos-mk-attest-refusal-image")
+
+
+def steps(b):
+    """The build commands of a boot, in order: none, one, or its parts."""
+    if not b.build:
+        return []
+    return [b.build] if isinstance(b.build[0], str) else list(b.build)
 
 
 def linux(root, out):

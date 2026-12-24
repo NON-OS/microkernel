@@ -29,7 +29,8 @@ The logs and the report are under --out (target/selftest): capsule.log,
 attest.log, linux.log, stage.log when asked, report.txt and report.json.
 Exit 0 when every boot ran and every attack was refused; 1 when one escaped,
 never ran, or a boot did not finish; 2 when a build failed or a tool could
-not start."""
+not start; 3 when nothing failed but a build reached its bound, so a lane
+is not run."""
 
 import argparse
 import os
@@ -47,7 +48,7 @@ def main(argv=None):
     ap.add_argument("--iommu", action="store_true", help="the capsule boot behind a vIOMMU (--lane iommu=intel)")
     ap.add_argument("--no-build", action="store_true", help="use the copy, its keys and its image as they are")
     ap.add_argument("--timeout", type=int, default=3600, help="seconds each boot may take")
-    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each image build may take: selftest, linux, stage")
+    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each image build or build part may take: selftest, linux, stage, attest")
     ap.add_argument("--dry-run", action="store_true", help="print the commands and run nothing")
     ap.add_argument("--replay", metavar="DIR", help="replay DIR/<boot>.log as each serial log (replay.py)")
     a = ap.parse_args(argv)
@@ -70,7 +71,9 @@ def main(argv=None):
             return run.verdict(results, 0, [b.name for b in plan])
     build_bound = None if a.no_build else a.build_timeout
     results += [(b.name, run.boot(b, a.timeout, a.dry_run, build_bound)) for b in plan]
-    return run.verdict(results, check.judge(plan, os.path.abspath(a.out), a.dry_run), [b.name for b in plan])
+    booted = run.booted(plan, results)
+    rc = check.judge(booted, os.path.abspath(a.out), a.dry_run) if booted else 0
+    return run.verdict(results, rc, [b.name for b in plan])
 
 
 if __name__ == "__main__":

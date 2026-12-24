@@ -55,8 +55,27 @@ class Plan(unittest.TestCase):
 
     def test_the_attest_image_is_built_before_its_boot_with_the_boots_variables(self):
         (a,) = boots.plan(["attest"], self.root, "o")
-        self.assertEqual(a.build[:3], ["make", "--no-print-directory", "nonos-mk-attest-refusal-image"])
-        self.assertEqual(a.build[3:], [w for w in a.cmd[3:] if "_LOG=" not in w and not w.startswith("QEMU_")])
+        self.assertEqual([part[:3] for part in a.build],
+                         [["make", "--no-print-directory", t] for t in boots.ATTEST_PARTS])
+        self.assertEqual(boots.ATTEST_PARTS[-1], "nonos-mk-attest-refusal-image", "the last part is the whole image")
+        for part in a.build:
+            self.assertEqual(part[3:], [w for w in a.cmd[3:] if "_LOG=" not in w and not w.startswith("QEMU_")])
+
+    def test_the_attest_parts_are_its_goals_heaviest_first(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../mk/25-attest-refusal.mk")) as f:
+            mk = f.read()
+        self.assertEqual(boots.ATTEST_PARTS, ("nonos-mk-attest-refusal-variants", "nonos-mk-attest-refusal-test",
+                                              "nonos-mk-attest-refusal-image"))
+        for t in boots.ATTEST_PARTS:
+            self.assertIn(f"\n{t}:", mk, t)
+
+    def test_the_attest_lane_boots_an_esp_of_its_own(self):
+        (a,) = boots.plan(["attest"], self.root, "o")
+        (lx,) = boots.plan(["linux"], self.root, "o")
+        self.assertIn(boots.ATTEST_ESP, a.cmd)
+        self.assertTrue(all(boots.ATTEST_ESP in part for part in a.build))
+        self.assertFalse(any(w.startswith("ESP_DIR=") for w in lx.cmd + lx.build), "the Linux lane keeps the shared one")
+        self.assertNotEqual(boots.ATTEST_ESP, "ESP_DIR=target/esp")
 
     def test_every_make_lane_builds_a_test_image(self):
         for b in boots.plan(None, self.root, "o"):

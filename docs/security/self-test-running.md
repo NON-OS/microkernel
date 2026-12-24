@@ -16,7 +16,7 @@ nix develop --command tools/nonos-selftest --only capsule --iommu
 | `--iommu` | the capsule boot behind an emulated Intel IOMMU, through `nix run .#qemu` `--lane iommu=intel` |
 | `--no-build` | use the copy under `target/dev/tree`, its throwaway keys and its sealed image as they are; refused when any of them is missing |
 | `--timeout S` | seconds each boot may take (default 3600); the build of the linux boot is not in it |
-| `--build-timeout S` | seconds each build may take: the selftest image build and seal, and the image of the linux lane (default 7200) |
+| `--build-timeout S` | seconds each build may take: the selftest image build and seal, the image of the linux lane, and each part of the attest image (default 7200) |
 | `--out DIR` | where the logs and the report go (default `target/selftest`) |
 
 Each boot runs in a process group of its own and is stopped as a whole: once the lines
@@ -26,7 +26,9 @@ and the run fails.
 
 Exit codes: 0 when every boot ran and every attack was refused. 1 when an attack escaped
 or never ran, or when a boot did not finish. 2 when a build failed, a tool could not
-start, or a log could not be read.
+start, or a log could not be read. 3 when nothing failed but a build reached
+`--build-timeout`: that lane is reported `not run`, never passed and never failed, and
+the checker does not judge it.
 
 No boot reads or makes a key in this checkout. First, `tools/nonos-dev-image` brings
 its copy of the tree under `target/dev/tree` up to date and makes throwaway keys there
@@ -37,7 +39,10 @@ them. With the capsule boot planned it also seals the `selftest-dev` image; with
 - **capsule** boots that image with `nix run .#qemu`, on one CPU. The kernel trap dump
   is several writes, and on more than one CPU the line of another CPU can land inside it.
 - **attest** is make `nonos-mk-attest-refusal-run`, run inside the copy with the copy
-  signing key, so it signs with the copy throwaway trust anchor and `proof_io` keys.
+  signing key, so it signs with the copy throwaway trust anchor and `proof_io` keys. Its
+  image is built in three parts, each under `--build-timeout`: the refusal variants with
+  their STARK enrollment, the kernel, then the loader and the ESP. It packs and boots an
+  ESP of its own, `target/attest-refusal/esp`, so the linux build never repacks it.
 - **linux** is make `nonos-mk-run-serial-log` with `NONOS_DEV=1 NONOS_LINUX_GUESTS=1
   LINUX_GUEST_SET=suite`, inside the copy. `userland/linux_guests/Guests.mk` mints its
   scratch guest publishers under the `.keys/` of the copy. Its image is built first, under
@@ -46,7 +51,15 @@ them. With the capsule boot planned it also seals the `selftest-dev` image; with
   boot start, under `--timeout`, and make finds that image current. With `--no-build`
   the image is used as it is.
 
-Each step prints its seconds, as `selftest: linux build: exited 0 after N s`.
+Each step prints its seconds, as `selftest: linux build: exited 0 after N s`, and a part
+as `selftest: attest build 2 of 3: exited 0 after N s`.
+
+Every make boot runs with `QEMU_IOMMU=intel`: the machine of the IOMMU lane, with
+interrupt remapping and every virtio device behind the unit (`mk/10-qemu.mk`). A test
+image confines device DMA, so its kernel stops at once on a machine without one. The
+stage boot takes `--lane iommu=intel`. Only the capsule boot runs on both machines, behind
+the unit with `--iommu`; `tools/nonos_selftest/test_lane_iommu.py` holds every other lane
+to one.
 
 Before anything runs, `tools/nonos_selftest/guard.py` refuses a plan with a make boot
 outside the copy, a signing key or a booted image outside it, or a build that is neither

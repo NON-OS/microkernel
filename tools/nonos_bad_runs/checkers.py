@@ -128,6 +128,8 @@ def selftest_verdict():
     return [Checker("self-test verdict", "tools/nonos_selftest/run.py:verdict",
                     {"passing": (seen, 0), "empty": ([], 0), "failed": (seen, 1),
                      "dead": ([(BOOTS[0], "bound")] + seen[1:], 0),
+                     "a lane not run": ([(BOOTS[0], f"{run.NOT_RUN}: its build reached its bound")] + seen[1:], 0),
+                     "the copy not built": ([("build", f"{run.NOT_RUN}: the build reached its bound")], 0),
                      "dead before its first line": ([(n, "failed: no serial line") for n in BOOTS], 0),
                      "a boot of the plan missing": (seen[1:], 0), "a plan of no boot": ([], 0, [])}, passes)]
 
@@ -188,9 +190,12 @@ def plan_guard():
         return Boot(**{"name": "linux", "cmd": ["make", "boot"], "log": "l", "until": None, "settle": 0,
                        "cwd": tree, "env": {}, "fail": None, "build": None, **kw})
     clean = ([boot(), boot(name="attest", cmd=["nix", "run", ".#qemu", "--image", image, "x"],
-                           build=guard.SEAL + ["--x"])], root, False)
+                           build=guard.SEAL + ["--x"]),
+              boot(name="stage", build=(["make", "a"], ["make", "b"]))], root, False)
     refused = [([boot(cwd=root)], root, True),
                ([boot(build=["cargo", "build"])], root, True),
+               ([boot(build=(["make", "a"], ["cargo", "build"]))], root, True),
+               ([boot(cmd=["nix", "run", "x"], build=(["nix", "run", "y"], ["make", "a"]), cwd=root)], root, True),
                ([boot(cmd=["nix", "run", ".#qemu", "--image", "elsewhere.img", "x"])], root, True),
                ([boot(env={"NONOS_SIGNING_KEY": "/etc/key"})], root, True),
                ([boot(cmd=["nix", "run", ".#qemu", "--image", os.path.join(TREE, "none.img"), "x"])], root, False)]

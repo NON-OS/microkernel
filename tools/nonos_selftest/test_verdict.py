@@ -40,6 +40,48 @@ class Verdict(unittest.TestCase):
         self.assertEqual(run.verdict([("a", "cannot start nix: x")], 1, ["a"]), 2)
         self.assertEqual(run.verdict([("a", "seen")], 2, ["a"]), 2, "the checker could not read a log")
 
+    def test_a_lane_not_run_is_neither_a_pass_nor_a_fail(self):
+        gone = "not run: attest build 2 of 3 reached its bound of 7200 s"
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(run.verdict([("capsule", "seen"), ("attest", gone)], 0, ["capsule", "attest"]), 3)
+            self.assertEqual(run.verdict([("attest", gone)], 0, ["attest"]), 3)
+            self.assertEqual(run.verdict([("build", "not run: the build reached its bound of 9 s")], 0, ["a"]), 3)
+            self.assertEqual(run.verdict([("capsule", "bound"), ("attest", gone)], 0, ["capsule", "attest"]), 1,
+                             "a boot that did not finish fails the run beside a lane not run")
+            self.assertEqual(run.verdict([("capsule", "seen"), ("attest", gone)], 1, ["capsule", "attest"]), 1)
+            self.assertEqual(run.verdict([("attest", gone)], 0, ["attest", "linux"]), 1, "linux has no result")
+            self.assertEqual(run.verdict([("stage", "bound"), ("attest", "seen")], 0, ["attest"]), 1,
+                             "a boot past the plan that did not finish still fails the run")
+        self.assertIn(f"selftest: attest: {gone}", out.getvalue())
+
+    def test_a_build_in_parts_stops_at_the_part_that_runs_out(self):
+        d = tempfile.mkdtemp()
+        done = os.path.join(d, "done")
+        py = sys.executable
+        parts = ([py, "-c", "pass"], [py, "-c", "import time; time.sleep(30)"],
+                 [py, "-c", f"open({done!r}, 'w')"])
+        b = boots.Boot("x", [py, "-c", f"open({done!r}, 'w')"], os.path.join(d, "x.log"), [], 0, d, {}, build=parts)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            how = run.boot(b, 5, False, 0.5)
+        self.assertEqual(how, "not run: x build 2 of 3 reached its bound of 0.5 s")
+        self.assertIn("selftest: x build 1 of 3: exited 0", out.getvalue())
+        self.assertFalse(os.path.exists(done), "neither the last part nor the boot ran")
+        with contextlib.redirect_stdout(io.StringIO()):
+            failed = run.boot(b._replace(build=parts[:1] + ([py, "-c", "raise SystemExit(4)"],)), 5, False, 5)
+        self.assertEqual(failed, "build exited 4")
+
+    def test_the_checker_judges_only_the_lanes_that_booted(self):
+        plan = boots.plan(["capsule", "attest", "linux"], "/r", "o")
+        results = [("build", "exited 0"), ("capsule", "seen"), ("attest", "not run: attest build 1 of 3 reached"),
+                   ("linux", "bound")]
+        self.assertEqual([b.name for b in run.booted(plan, results)], ["capsule", "linux"])
+        self.assertEqual(run.booted(plan, results[:2]), plan, "a lane with no result yet is still judged")
+
+    def test_a_copy_build_that_runs_out_is_not_run(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            how = run.prepare([sys.executable, "-c", "import time; time.sleep(30)"], 0.5, False)
+        self.assertEqual(how, "not run: the build reached its bound of 0.5 s")
+
     def test_a_planned_boot_with_no_result_fails_the_run(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

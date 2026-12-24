@@ -23,7 +23,7 @@ copy sealed, and a build is make in the copy or the seal of the copy."""
 
 import os
 
-from .boots import DEV_IMAGE, TREE
+from .boots import DEV_IMAGE, TREE, steps
 
 # The seal of the copy: it makes the throwaway keys under TREE and signs
 # with those alone (tools/nonos_dev_image/trust.py).
@@ -39,11 +39,13 @@ def refusal(boots, root, built):
     """Why this plan may not run, or None."""
     tree = os.path.realpath(os.path.join(root, TREE))
     for b in boots:
-        makes = b.cmd[0] == "make" or (b.build or [""])[0] == "make"
+        builds = steps(b)
+        makes = b.cmd[0] == "make" or any(s[0] == "make" for s in builds)
         if makes and os.path.realpath(b.cwd) != tree:
             return f"{b.name} would run make in {b.cwd}, which signs with the keys there"
-        if b.build and b.build[0] != "make" and b.build[:2] != SEAL:
-            return f"{b.name} would build with {b.build[0]}, which is neither make in the copy nor its seal"
+        other = next((s for s in builds if s[0] != "make" and s[:2] != SEAL), None)
+        if other:
+            return f"{b.name} would build with {other[0]}, which is neither make in the copy nor its seal"
         if image(b) and not os.path.realpath(os.path.join(root, image(b))).startswith(tree + os.sep):
             return f"{b.name} would boot {image(b)}, which the copy did not seal"
         key = b.env.get("NONOS_SIGNING_KEY")
