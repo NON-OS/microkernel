@@ -60,6 +60,12 @@ pub struct Seen {
     reach: Reach,
 }
 
+impl Default for Seen {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Seen {
     pub const fn new() -> Self {
         Seen { key: None, reach: Reach::Unknown }
