@@ -72,6 +72,7 @@ pub const ENOTCONN: i32 = 107;
 pub const ETIMEDOUT: i32 = 110;
 pub const ECONNREFUSED: i32 = 111;
 pub const EHOSTUNREACH: i32 = 113;
+pub const EALREADY: i32 = 114;
 pub const EINPROGRESS: i32 = 115;
 pub const ESTALE: i32 = 116;
 pub const EUCLEAN: i32 = 117;
