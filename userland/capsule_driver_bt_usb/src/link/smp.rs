@@ -60,7 +60,7 @@ impl Session {
             }
             Some(Outcome::Failed { reason, by_peer }) => {
                 self.smp = None;
-                env.pairing_failed(nonos_bt_proto::Failed { reason, by_peer });
+                env.pairing_failed(nonos_bt_proto::Failed { reason, by_peer, lost: false });
                 let why = ["pairing failed", "pairing refused by the peer"];
                 self.give_up(why[usize::from(by_peer)]);
                 Ok(())

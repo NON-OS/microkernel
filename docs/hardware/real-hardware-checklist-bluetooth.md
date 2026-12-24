@@ -48,7 +48,7 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       moves and the buttons click. A keyboard that paired by Just Works
       would not type: the log says `keys not posted: paired with no
       passkey typed` ([`att.rs:66`](../../userland/capsule_driver_bt_usb/src/link/att.rs#L66 "say")).
-- [ ] Switch the keyboard off and on: `link lost` ([`ended.rs:41`](../../userland/capsule_driver_bt_usb/src/run/ended.rs#L41 "say")), then `encrypted with the
+- [ ] Switch the keyboard off and on: `link lost` ([`ended.rs:47`](../../userland/capsule_driver_bt_usb/src/run/ended.rs#L47 "say")), then `encrypted with the
       kept bond` ([`again.rs:46`](../../userland/capsule_driver_bt_usb/src/link/again.rs#L46 "say")) and it types again without pairing. F forgets it.
 - [ ] With Wi-Fi joined, pair and type again: the card Wi-Fi and
       Bluetooth share one antenna, and NONOS sets no coexistence; note any
