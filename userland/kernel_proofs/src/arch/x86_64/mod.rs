@@ -9,5 +9,7 @@ mod idt_gates_tests;
 mod signal_regs_tests;
 #[cfg(test)]
 mod spectre_status;
+#[cfg(test)]
+mod stack_guards;
 pub mod uefi;
 mod verw_exit;
