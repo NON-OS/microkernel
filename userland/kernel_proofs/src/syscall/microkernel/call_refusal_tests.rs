@@ -162,3 +162,12 @@ fn a_reply_receive_cut_off_after_its_reply_says_the_reply_went() {
     assert!(call_refusal(ReplyReceive, PERM).contains("no call to answer"));
     assert!(call_refusal(ReplyReceive, PERM).contains("right to receive"));
 }
+
+/// A capability sent to a receiver whose landing slot is held is refused
+/// with EINVAL (core::ipc::transfer, NoLanding): the words say so.
+#[test]
+fn a_send_with_nowhere_to_land_says_so() {
+    for call in [Send, Call] {
+        assert!(call_refusal(call, INVAL).contains("no free slot"), "{call:?}");
+    }
+}
