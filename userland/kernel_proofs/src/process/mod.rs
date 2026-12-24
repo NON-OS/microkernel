@@ -16,6 +16,15 @@
 
 //! Process control block pieces that are pure enough to drive on the host.
 
+// The selectors and register frames a thread crosses into user mode with.
+#[cfg(test)]
+#[path = "../../../../src/process/userspace"]
+pub mod userspace {
+    pub mod constants;
+    pub mod frames;
+    pub use constants::{USER_CS, USER_DS};
+}
+
 #[path = "../../../../src/process/core/inbox_name.rs"]
 pub mod inbox_name;
 #[path = "../../../../src/process/core/inbox_name_str.rs"]

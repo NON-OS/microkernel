@@ -2,6 +2,8 @@
 
 pub mod idt;
 #[cfg(test)]
+mod signal_regs_tests;
+#[cfg(test)]
 mod spectre_status;
 pub mod uefi;
 mod verw_exit;
