@@ -4,7 +4,8 @@
 #
 # Fuzz target for the nonos-tc/1 toolchain bundle parser: any bytes, as a
 # whole bundle, are read without a panic, and a table it admits never names
-# a byte outside the bundle or two files over one byte.
+# a byte outside the bundle or two files over one byte; any bytes as a
+# release table of starts are read without a panic and written back.
 # Run it with: cargo +nightly-2026-01-16 fuzz run bundle
 
 [package]
@@ -23,6 +24,13 @@ nonos_toolchain_bundle = { path = ".." }
 [[bin]]
 name = "bundle"
 path = "fuzz_targets/bundle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "starts"
+path = "fuzz_targets/starts.rs"
 test = false
 doc = false
 bench = false
