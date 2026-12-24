@@ -43,3 +43,21 @@ fn a_device_with_no_link_status_is_up_and_said_so_once() {
     assert_eq!(ask(&mut d), (1, vec![UP.into()]));
     assert_eq!(ask(&mut d), (1, vec![]));
 }
+
+/// A device pulled out reads all ones, LINK_UP among them: it is down, said
+/// once in its own words, and said up again if it answers again.
+#[test]
+fn a_device_whose_status_reads_all_ones_is_gone_and_down() {
+    const GONE: &str = "virtio-net: link down: the device does not answer, its status reads as one pulled out does\n";
+    let (rx, tx) = (Dev::rx(), Dev::tx());
+    let mut d = driver(&rx, &tx);
+    assert_eq!(ask(&mut d), (1, vec![UP.into()]));
+    with(|m| m.link = u16::MAX);
+    assert!(!d.link_up());
+    assert_eq!(ask(&mut d), (0, vec![GONE.into()]));
+    assert_eq!(ask(&mut d), (0, vec![]), "said once");
+    with(|m| m.link = 0);
+    assert_eq!(ask(&mut d), (0, vec![DOWN.into()]), "a device back with no link");
+    with(|m| m.link = 1);
+    assert_eq!(ask(&mut d), (1, vec![UP.into()]));
+}

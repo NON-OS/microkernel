@@ -20,24 +20,39 @@
 //! the bound interface`, naming no card. The first state read, and each one
 //! that differs from the one last said, is said once.
 
+/// The link as the device's status field shows it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Link {
+    Up,
+    Down,
+    /// The field reads all ones: the device is gone from the bus.
+    Gone,
+}
+
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
-pub struct LinkSaid(Option<bool>);
+pub struct LinkSaid(Option<Link>);
 
 impl LinkSaid {
     pub const fn new() -> Self {
         Self(None)
     }
 
-    /// The console line the link read `up` now calls for: none when that
-    /// is the state last said.
-    pub fn line(&mut self, up: bool) -> Option<&'static [u8]> {
-        if self.0 == Some(up) {
+    /// The console line the link read now calls for: none when that is
+    /// the state last said.
+    pub fn line(&mut self, link: Link) -> Option<&'static [u8]> {
+        if self.0 == Some(link) {
             return None;
         }
-        self.0 = Some(up);
-        Some(if up { UP } else { DOWN })
+        self.0 = Some(link);
+        Some(match link {
+            Link::Up => UP,
+            Link::Down => DOWN,
+            Link::Gone => GONE,
+        })
     }
 }
 
 const UP: &[u8] = b"virtio-net: link up\n";
 const DOWN: &[u8] = b"virtio-net: link down: the host reports no link on this network device\n";
+const GONE: &[u8] =
+    b"virtio-net: link down: the device does not answer, its status reads as one pulled out does\n";

@@ -37,5 +37,5 @@ mod stage;
 mod station;
 
 pub use driver::Driver;
-pub use link_said::LinkSaid;
+pub use link_said::{Link, LinkSaid};
 pub use sequence::run;

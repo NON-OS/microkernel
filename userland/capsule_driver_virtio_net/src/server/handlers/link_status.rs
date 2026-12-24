@@ -24,11 +24,12 @@ use crate::protocol::{
     STATUS_LEN,
 };
 use crate::server::error::reply;
-use crate::setup::Driver;
+use crate::setup::{Driver, Link};
 
 pub fn handle(sender_pid: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) -> bool {
-    let up = driver.link_up();
-    if let Some(line) = driver.link_said.line(up) {
+    let link = driver.link();
+    let up = link == Link::Up;
+    if let Some(line) = driver.link_said.line(link) {
         let _ = debug_line(line);
     }
     let payload_len = STATUS_LEN as u32 + LINK_STATUS_PAYLOAD_LEN as u32;
