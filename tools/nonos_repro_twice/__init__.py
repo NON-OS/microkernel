@@ -23,7 +23,8 @@ time zone, locale and umask; the kernel always takes the commit time, as
 make and nix give it (kernel_env). What is built needs no key:
 every capsule of tools/nix/capsules.json that cargo builds from source with
 core or core and alloc. The kernel ELF is built too when NONOS_SIGNING_KEY
-names a key, since a release kernel signs its manifest as it builds; the
+names a key, since a release kernel signs its manifest as it builds, or
+unsigned when asked (UNSIGNED_RELEASE); the
 bootloader embeds the public keys and the kernel attest root, so it is
 built and compared after signing, on the machine that holds the keys."""
 
@@ -37,6 +38,30 @@ ENVS = (
 )
 UMASKS = (0o022, 0o077)
 CORE_STD = ("core", "core,alloc")
+
+# The release profile of Cargo.toml, as overrides of the dev profile, and
+# the release defaults it leaves out. build.rs signs the manifest when cargo
+# names the profile release and refuses one with no key; under the dev name
+# it writes a signature of 64 zero bytes, so this kernel is the release
+# kernel but for those bytes of .nonos.sig. Dependencies take the release
+# opt-level too, over the dev profile's own setting for them.
+UNSIGNED_RELEASE = (
+    "profile.dev.opt-level=3",
+    'profile.dev.lto="fat"',
+    "profile.dev.codegen-units=1",
+    'profile.dev.panic="abort"',
+    'profile.dev.strip="debuginfo"',
+    "profile.dev.debug=false",
+    "profile.dev.overflow-checks=true",
+    "profile.dev.debug-assertions=false",
+    "profile.dev.incremental=false",
+    'profile.dev.package."*".opt-level=3',
+)
+
+
+def unsigned_args():
+    """The cargo arguments that build the release kernel unsigned."""
+    return [arg for c in UNSIGNED_RELEASE for arg in ("--config", c)]
 
 
 def capsules(entries, only=()):

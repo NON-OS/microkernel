@@ -19,6 +19,7 @@ commit under different environments, and compare every file it makes by
 sha256 (tools/nonos_repro_twice).
 
     tools/nonos-repro-twice [--rev REV] [--only SLUG ... | --quick] [--work DIR] [--keep] [--apart]
+                            [--unsigned-kernel]
 
 Both trees are built at one path, as the flake builds every derivation at
 one path: cargo names each path dependency outside a capsule's workspace by
@@ -28,7 +29,9 @@ different path and shows which.
 
 Every capsule cargo builds from source with no std is built in each tree;
 the kernel ELF too when NONOS_SIGNING_KEY names a key file, since a release
-kernel signs its manifest as it builds. Prints `REPRO: <n> files identical`
+kernel signs its manifest as it builds. With no key, --unsigned-kernel builds
+the release kernel with a zero signature instead: the same file but for the
+64 bytes of .nonos.sig the key would sign. Prints `REPRO: <n> files identical`
 and exits 0 when every file came out twice and the same; else names each file
 that differs or was built once, and each capsule that does not build from a
 bare tree (one that reads a file make generates), and exits 1. Each tree and its target are
@@ -45,7 +48,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_repro_twice import QUICK, capsules, env_for, kernel_env, outputs, verdict  # noqa: E402
+from nonos_repro_twice import (  # noqa: E402
+    QUICK, capsules, env_for, kernel_env, outputs, unsigned_args, verdict)
 
 TREES = ("src", "src")
 APART = ("src", "deeper/path/src")
@@ -66,7 +70,8 @@ def export(rev, dest):
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
 
 
-def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TREES, unbuilt=None):
+def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TREES, unbuilt=None,
+               unsigned=False):
     """Export tree `i`, build into work/out-i, return the {file: sha256} map,
     or None when the kernel did not build. A capsule that does not build goes
     into `unbuilt`, from the first tree only: one that builds once and not
@@ -105,6 +110,18 @@ def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TR
             return None
         (out / "kernel").mkdir(parents=True, exist_ok=True)
         shutil.copy2(target / "x86_64-nonos" / "release" / "nonos-kernel", out / "kernel" / "nonos-kernel")
+    elif unsigned:
+        print(f"repro: tree {i}: kernel unsigned ({kernel_features})", flush=True)
+        kenv = {k: v for k, v in kernel_env(env, when, "").items() if k != "NONOS_SIGNING_KEY"}
+        cmd = ["cargo", "build", "--locked", "--target", "x86_64-nonos.json",
+               "-Zbuild-std=core,alloc", "-Zbuild-std-features=compiler-builtins-mem",
+               "--no-default-features", "--features", kernel_features] + unsigned_args()
+        if run(cmd, tree, kenv, umask):
+            print(f"repro: tree {i}: the kernel did not build", file=sys.stderr)
+            return None
+        (out / "kernel").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target / "x86_64-nonos" / "debug" / "nonos-kernel",
+                     out / "kernel" / "nonos-kernel-unsigned")
     return outputs(out)
 
 
@@ -119,6 +136,8 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep the trees and targets")
     ap.add_argument("--kernel-features", default="microkernel-core")
     ap.add_argument("--apart", action="store_true", help="build the second tree at another path")
+    ap.add_argument("--unsigned-kernel", action="store_true",
+                    help="with no key, build the release kernel with a zero signature")
     a = ap.parse_args()
     rev = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", a.rev + "^{commit}"],
                          check=True, capture_output=True, text=True).stdout.strip()
@@ -133,15 +152,16 @@ def main():
         return 2
     key = os.environ.get("NONOS_SIGNING_KEY")
     key = key if key and Path(key).is_file() else None
+    unsigned = a.unsigned_kernel and not key
     print(f"repro: {rev[:12]}, {len(picked)} capsules, kernel "
-          f"{'built' if key else 'left out: NONOS_SIGNING_KEY names no key file'}")
+          f"{'built' if key else 'built unsigned' if unsigned else 'left out: NONOS_SIGNING_KEY names no key file'}")
     if a.work.exists():
         shutil.rmtree(a.work)
     maps, unbuilt = [], set()
     for i in (0, 1):
         todo = [e for e in picked if e["slug"] not in unbuilt]
         got = build_tree(i, rev, when, todo, a.work, key, a.kernel_features,
-                         APART if a.apart else TREES, unbuilt)
+                         APART if a.apart else TREES, unbuilt, unsigned)
         if not a.keep or i == 0:
             shutil.rmtree(a.work / "tree", ignore_errors=True)
             shutil.rmtree(a.work / "target", ignore_errors=True)
