@@ -46,24 +46,28 @@ pub struct BoxPolicy {
     pub folders: Vec<Vec<u8>>,
     /// The destinations reachable, as a canonical list (dests.rs); empty for none.
     pub dests: Vec<u8>,
+    /// The memory ceiling `mem:<MiB>` named, in bytes; None for the
+    /// preset's own (memory.rs).
+    pub memory: Option<u64>,
 }
 
 /// The run's own folders, as offline leaves them writable.
 pub const OWN: &[&[u8]] = &[b"/dev/shm", b"/home", b"/root", b"/run", b"/tmp", b"/var/tmp"];
 
 pub fn parse(word: &[u8]) -> Result<BoxPolicy, &'static str> {
-    let (preset, mask, folders, dests) = match word {
-        b"strict" => (Preset::Strict, TTY | EXEC, alloc::vec![b"/tmp".to_vec()], Vec::new()),
-        b"offline" => (Preset::Offline, TTY | EXEC | FILES_HOME, own(), Vec::new()),
-        b"learn" => (Preset::Learn, TTY | EXEC | FILES_HOME, own(), Vec::new()),
+    let (preset, mask, folders, dests, memory) = match word {
+        b"strict" => (Preset::Strict, TTY | EXEC, alloc::vec![b"/tmp".to_vec()], Vec::new(), None),
+        b"offline" => (Preset::Offline, TTY | EXEC | FILES_HOME, own(), Vec::new(), None),
+        b"learn" => (Preset::Learn, TTY | EXEC | FILES_HOME, own(), Vec::new(), None),
         _ => {
-            let items = word.strip_prefix(b"allow:").ok_or("not strict, offline, learn or allow:")?;
-            let (folders, dests) = allowed(items)?;
+            let items =
+                word.strip_prefix(b"allow:").ok_or("not strict, offline, learn or allow:")?;
+            let (folders, dests, memory) = allowed(items)?;
             let net = if dests.is_empty() { 0 } else { NET_ANON };
-            (Preset::Allow, TTY | EXEC | FILES_HOME | net, folders, dests)
+            (Preset::Allow, TTY | EXEC | FILES_HOME | net, folders, dests, memory)
         }
     };
-    Ok(BoxPolicy { preset, mask, folders, dests })
+    Ok(BoxPolicy { preset, mask, folders, dests, memory })
 }
 
 fn own() -> Vec<Vec<u8>> {

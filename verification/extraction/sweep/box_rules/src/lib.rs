@@ -16,6 +16,7 @@ pub mod boxed {
     pub mod dests;
     pub mod folders;
     pub mod items;
+    pub mod memory;
     pub mod preset;
 }
 

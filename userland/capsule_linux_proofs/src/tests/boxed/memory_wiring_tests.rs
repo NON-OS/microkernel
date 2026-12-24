@@ -96,9 +96,9 @@ fn exec_and_every_end_of_a_guest_give_its_pages_back() {
 fn the_armed_box_holds_its_preset_s_ceiling_with_the_private_quota_aside() {
     let state = flat("boxed/state.rs");
     assert!(state.contains("letaside=crate::linux::file::declared::PRIVATE;"));
-    assert!(
-        state.contains("super::memory::Ledger::new(super::memory::ceiling(policy.preset),aside);")
-    );
+    // The ceiling the box word named, else its preset's.
+    assert!(state.contains("letceiling=super::memory::ceiling_of(policy.memory,policy.preset);"));
+    assert!(state.contains("super::memory::Ledger::new(ceiling,aside);"));
     let pages = flat("boxed/pages.rs");
     assert!(pages
         .contains("letSome(a)=armed.as_mut()else{returntrue};ifa.memory.take(bytes){returntrue;}"));
