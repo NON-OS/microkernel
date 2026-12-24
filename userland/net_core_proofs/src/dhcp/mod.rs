@@ -26,6 +26,8 @@ mod device;
 #[path = "../../../capsule_net_core/src/iface/dhcp/install_dns_socket.rs"]
 mod install_dns_socket;
 #[cfg(test)]
+mod privacy_boot_tests;
+#[cfg(test)]
 mod quiet_tests;
 #[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/request_list.rs"]

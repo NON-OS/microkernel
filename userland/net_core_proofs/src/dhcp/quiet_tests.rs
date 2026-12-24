@@ -35,7 +35,7 @@ const MINUTES: i64 = 10;
 
 /// Every frame the stack sent in `MINUTES`, polled every 100 ms as the
 /// serve loop does when idle, with a DNS socket for `dns` if any.
-fn quiet_boot(dns: Option<[u8; 4]>) -> Vec<Vec<u8>> {
+pub(super) fn quiet_boot(dns: Option<[u8; 4]>) -> Vec<Vec<u8>> {
     let mut wire = Wire::default();
     let mut config = Config::new(EthernetAddress(MAC).into());
     config.random_seed = 0x5eed_5eed_5eed_5eed;
@@ -52,7 +52,7 @@ fn quiet_boot(dns: Option<[u8; 4]>) -> Vec<Vec<u8>> {
 }
 
 /// Whether a frame is the DHCP client's: UDP from port 68 to port 67.
-fn dhcp(frame: &[u8]) -> bool {
+pub(super) fn dhcp(frame: &[u8]) -> bool {
     let Ok(eth) = EthernetFrame::new_checked(frame) else { return false };
     if eth.ethertype() != EthernetProtocol::Ipv4 {
         return false;
