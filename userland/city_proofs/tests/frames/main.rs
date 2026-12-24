@@ -29,6 +29,7 @@ mod city {
 }
 
 mod ascii;
+mod ascii_cells;
 mod ascii_over;
 mod bloom_row;
 mod blueprint;

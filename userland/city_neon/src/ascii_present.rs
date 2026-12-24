@@ -16,7 +16,7 @@
 
 //! The picture of the frame set in type cell by cell on the screen.
 
-use super::ascii::{set, CELL};
+use super::ascii::CELL;
 use super::ascii_letters::rows as rows_of;
 use super::render::Neon;
 
@@ -25,7 +25,7 @@ impl Neon {
     /// row, `w` by `h`), its top left at (ox, oy): as `present`, in cells,
     /// with the names and agents the frame found set over them.
     pub fn present_ascii(
-        &self,
+        &mut self,
         px: &mut [u32],
         stride: usize,
         (w, h): (usize, usize),
@@ -34,18 +34,8 @@ impl Neon {
     ) {
         let (k, (cw, ch)) = (k.max(1), CELL);
         let (pw, ph) = (self.g.w, self.g.h);
-        let (cols, rows) = (pw.div_ceil(cw), ph.div_ceil(ch));
-        let mut types = alloc::vec::Vec::with_capacity(cols * rows);
-        let mut cell = alloc::vec::Vec::with_capacity(cw * ch);
-        for cy in (0..ph).step_by(ch) {
-            for cx in (0..pw).step_by(cw) {
-                cell.clear();
-                for y in cy..(cy + ch).min(ph) {
-                    cell.extend_from_slice(&self.out[y * pw + cx..y * pw + (cx + cw).min(pw)]);
-                }
-                types.push(set(&cell));
-            }
-        }
+        let cols = pw.div_ceil(cw);
+        let mut types = self.cells.of(&self.out, (pw, ph));
         super::ascii_over::over(&mut types, cols, &self.names, &self.agents);
         // Which glyph bit each screen column of a cell shows, and each
         // the glyph row of screen row: worked once, not once a pixel.
