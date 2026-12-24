@@ -54,6 +54,27 @@ pub fn at_once(was: Stage, now: Stage) -> bool {
     was != now
 }
 
+/// Why a read of a record gave no bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Failed {
+    /// vfs says the file is not there.
+    Absent,
+    /// No answer in time.
+    Late,
+    /// vfs answered without the file and without saying it is not there:
+    /// it may well be (out of handles, a store still loading), so this is
+    /// never taken for absent, which would finish with defaults.
+    Refused,
+}
+
+/// What a read that failed for `why` counts as: only absent moves on.
+pub fn got_of(why: Failed) -> Got {
+    match why {
+        Failed::Absent => Got::No,
+        Failed::Late | Failed::Refused => Got::Late,
+    }
+}
+
 /// The stage after `stage` got `got`.
 pub fn next(stage: Stage, got: Got) -> Stage {
     match (stage, got) {
