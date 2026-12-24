@@ -19,7 +19,6 @@
 use core::ffi::c_void;
 
 use crate::browser::css::color::media_query_matches;
-use crate::browser::layout::boxmodel::page_q;
 use crate::qjs_dom::{cstr, dom};
 
 /// Whether the media query list `query` holds for the viewport of the document:
@@ -45,5 +44,5 @@ pub unsafe extern "C" fn njs_dom_media_matches(host: *mut c_void, query: *const 
 /// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_window(host: *mut c_void, which: i32) -> i32 {
-    dom(host).window_metric(which, page_q())
+    dom(host).window_metric(which)
 }

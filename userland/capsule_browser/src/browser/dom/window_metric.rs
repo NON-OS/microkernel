@@ -20,19 +20,24 @@
 
 use super::tree::Dom;
 
+/// The display scale a page is told, in quarters: one CSS px per device px.
+pub const TOLD_QUARTERS: u32 = 4;
+
 impl Dom {
     /// One of the window's measures for the bindings, by `which`: 0 the
-    /// viewport's width and 1 its height, in CSS px; 2 the display scale
-    /// `q` in quarters, which the page reads as `devicePixelRatio` q/4.
-    /// Anything else is 0.
+    /// viewport's width and 1 its height, in CSS px; 2 the display scale in
+    /// quarters, which the page reads as `devicePixelRatio` q/4. A page is
+    /// told 4, a ratio of 1, whatever the display and text scale, so it
+    /// reads the same on every machine; the page is still drawn at the
+    /// real scale. Anything else is 0.
     ///
     /// There is no screen apart from the window here, so `screen` reads
     /// the viewport too.
-    pub fn window_metric(&self, which: i32, q: u32) -> i32 {
+    pub fn window_metric(&self, which: i32) -> i32 {
         let v = match which {
             0 => self.viewport.0,
             1 => self.viewport.1,
-            2 => q,
+            2 => TOLD_QUARTERS,
             _ => 0,
         };
         v.min(i32::MAX as u32) as i32

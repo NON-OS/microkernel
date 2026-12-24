@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A page carried into device px draws its text at the scale, a press where a
-//! link is drawn finds that link, and the resolution media features see the
-//! scale. A binary of its own, so no other test moves the scale latch.
+//! A page carried into device px draws its text at the scale and a press
+//! where a link is drawn finds that link, while the resolution media
+//! features read 1 at every scale, as devicePixelRatio does. A binary of its
+//! own, so no other test moves the scale latch.
 
 use capsule_browser_proofs::browser::css::color::media_query_matches;
 use capsule_browser_proofs::browser::layout::boxmodel::{css_px, doc_to_device, Content};
@@ -49,14 +50,22 @@ fn at(q: u32) {
     let (cx, cy) = (link.x + link.w / 2, link.y + link.h / 2);
     assert_eq!(dev.link_at(cx, cy, 0), Some("/x"), "q={q}: a press on the drawn link");
     assert!(dev.content_h >= css.content_h, "q={q}: the page is as tall on the device");
-    let dppx = format!("(min-resolution: {}dppx)", q as f32 / 4.0);
-    assert!(media_query_matches(&dppx, vp.0, vp.1), "q={q}: {dppx}");
-    let above = format!("(min-resolution: {}dppx)", q as f32 / 4.0 + 0.25);
-    assert!(!media_query_matches(&above, vp.0, vp.1), "q={q}: {above}");
+    let holds = |m: &str| media_query_matches(m, vp.0, vp.1);
+    for one in [
+        "(resolution: 1dppx)",
+        "(min-resolution: 96dpi)",
+        "(max-resolution: 1x)",
+        "(-webkit-device-pixel-ratio: 1)",
+    ] {
+        assert!(holds(one), "q={q}: {one}");
+    }
+    for more in ["(min-resolution: 1.25dppx)", "(-webkit-min-device-pixel-ratio: 2)"] {
+        assert!(!holds(more), "q={q}: {more}");
+    }
 }
 
 #[test]
-fn page_text_links_and_resolution_follow_the_display_scale() {
+fn page_text_and_links_follow_the_display_scale_and_resolution_reads_one() {
     for q in [4, 5, 6, 8] {
         at(q);
     }

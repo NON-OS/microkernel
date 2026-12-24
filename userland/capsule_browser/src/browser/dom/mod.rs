@@ -40,3 +40,4 @@ mod window_metric;
 
 pub use parse::{parse, parse_fragment};
 pub use tree::Dom;
+pub use window_metric::TOLD_QUARTERS;
