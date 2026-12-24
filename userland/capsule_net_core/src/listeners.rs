@@ -41,19 +41,33 @@ type Table = Listeners<SocketHandle, MAX_LISTENERS, BACKLOG>;
 
 static TABLE: Mutex<Table> = Mutex::new(Listeners::new());
 
+/// The table, its era begun: drawn, so the handles of a net.core that
+/// restarted are not those of the one before it.
+fn table() -> spin::MutexGuard<'static, Table> {
+    let mut t = TABLE.lock();
+    if t.era() == 0 {
+        let mut drawn = [0u8; 2];
+        if nonos_libc::random_fill(&mut drawn) != 2 {
+            drawn = (nonos_libc::mk_uptime_ms() as u16).to_le_bytes();
+        }
+        t.begin_era(u16::from_le_bytes(drawn));
+    }
+    t
+}
+
 pub fn is_listener(handle: u32) -> bool {
     Table::is_listener(handle)
 }
 
 pub fn open(owner: u32, port: u16, socket: SocketHandle) -> Result<u32, Refusal> {
-    let index = TABLE.lock().open(owner, port, socket)?;
+    let index = table().open(owner, port, socket)?;
     // A new listener never inherits a watch left on its handle number.
     crate::watch::unwatch(crate::watch::key::Watched::Listener { owner, index });
     Ok(index)
 }
 
 pub fn close(handle: u32, owner: u32) -> Option<Vec<SocketHandle>> {
-    let taken = TABLE.lock().close(handle, owner)?;
+    let taken = table().close(handle, owner)?;
     crate::watch::unwatch(crate::watch::key::Watched::Listener { owner, index: handle });
     Some(taken)
 }
@@ -68,7 +82,7 @@ pub fn accept<R>(
     owner: u32,
     give: impl FnOnce(SocketHandle) -> Result<R, ()>,
 ) -> Option<Option<Result<R, ()>>> {
-    let mut table = TABLE.lock();
+    let mut table = table();
     let l = table.get_mut(handle, owner)?;
     let Some(h) = l.take(|h| arm::ready(sockets.get::<Socket>(h).state())) else {
         return Some(None);
@@ -83,14 +97,14 @@ pub fn accept<R>(
 /// Whether `owner`'s listener has a connection ready to accept; `None`
 /// when it holds no such listener.
 pub fn readable(sockets: &SocketSet<'static>, handle: u32, owner: u32) -> Option<bool> {
-    let mut table = TABLE.lock();
+    let mut table = table();
     let l = table.get_mut(handle, owner)?;
     Some(l.any_ready(|h| arm::ready(sockets.get::<Socket>(h).state())))
 }
 
 /// Run after every poll of the stack.
 pub fn arm(sockets: &mut SocketSet<'static>) {
-    TABLE.lock().for_each_mut(|l| {
+    table().for_each_mut(|l| {
         for h in arm::arm(l, sockets, new_socket) {
             sockets.remove(h);
         }
@@ -98,17 +112,17 @@ pub fn arm(sockets: &mut SocketSet<'static>) {
 }
 
 pub fn any() -> bool {
-    TABLE.lock().any()
+    table().any()
 }
 
 pub fn take_ended(alive: impl Fn(u32) -> bool) -> Vec<SocketHandle> {
-    TABLE.lock().take_ended(alive)
+    table().take_ended(alive)
 }
 
 pub fn take_all() -> Vec<SocketHandle> {
-    TABLE.lock().take_all()
+    table().take_all()
 }
 
 pub fn forget_all() {
-    TABLE.lock().forget_all()
+    table().forget_all()
 }
