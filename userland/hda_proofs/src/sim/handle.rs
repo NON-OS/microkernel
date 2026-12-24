@@ -35,6 +35,8 @@ pub struct Sim {
     pub log: Arc<Mutex<Vec<u32>>>,
     pub plugged: Arc<AtomicBool>,
     pub coefs: Arc<Coefs>,
+    /// Verbs, by codec, node and twelve-bit verb, left unanswered once each.
+    pub unanswered: Arc<Mutex<Vec<(u8, u8, u16)>>>,
     pub(super) _dev: LiveDevice,
 }
 

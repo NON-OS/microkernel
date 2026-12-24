@@ -54,7 +54,10 @@ controller in turn until one plays:
    8 KiB periods ([`src/controller/stream_run/`](../src/controller/stream_run), `run`).
 
 The serving loop ([`src/server/runner/run.rs`](../src/server/runner/run.rs)) reads the headphone jack every
-500 ms and switches the speakers with it; while the codec does not answer
+500 ms and switches the speakers with it; a switch cut short by an
+unanswered verb is made again at the next read that answers, whichever way
+the jack then reads, so no speaker stays off with nothing plugged in. While
+the codec does not answer
 the wait doubles, and after six reads in a row unanswered (half a minute)
 the codec is lost. The controller is then reset and the codec programmed
 again, a playing stream started again from the top of its ring
