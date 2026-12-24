@@ -92,22 +92,34 @@ root of a checkout, on a machine with KVM:
 
 ```
 python3 -m tools.nonos_privacy pv2 --image <nonos.img> --out <dir> [--hours 1]
-python3 -m tools.nonos_privacy pv1 --image <nonos.img> --out <dir> [--hours 24]
+python3 -m tools.nonos_privacy pv1 --image <nonos.img> --out <dir> [--hours 24] [--mode setup|off|nym|tor]
 ```
 
 Each boots the image fresh and headless on a `nat` card for `--hours`,
 captured as above, then judges the capture with `tools/nonos-pcap-egress`.
 PV2 holds every frame to the rules in the table: no DNS, and no TCP or UDP
 peer that is neither pinned nor a relay the consensus of an authority named
-(`peer`). PV1 adds `--expect-silence`: no frame at all. `--dry-run` prints the
-boot and judge commands and runs nothing.
+(`peer`). PV1 runs once for each mode and holds the capture to what that mode
+needs (`--mode` of the judge), so anything else fails it:
+
+| `--mode` | The boot | What may leave |
+|---|---|---|
+| `setup` (the default) | fresh, first-boot setup left unanswered | nothing |
+| `off` | Air-Gapped, chosen in the boot menu | nothing |
+| `nym` | setup walked with the Nym route, then the desktop left alone | DHCP and the peers Nym pins, under their names |
+| `tor` | the same with the Tor route | DHCP, the Tor directory authorities and the relays their consensus names |
+
+`setup` boots with no key pressed. The other three are walked by
+`tools/nonos-drive` with the steps in `tools/nonos_privacy/steps`, the idle
+wait added after them, and `<dir>/walk.steps` keeps the walk that ran.
+`--dry-run` prints the boot and judge commands and runs nothing.
 
 The boot opens no TCP port on the host: the console goes to
 `<dir>/serial.log` and the QEMU monitor to the socket `target/qemu/qmp.sock`
 of the checkout it runs from, so two runs need two checkouts, not two port
 ranges. `<dir>` receives `egress.pcap`, `egress-in.pcap`, `serial.log`,
 `judge.json`, and `pv1.json` or `pv2.json` with the verdict, the commit, the
-image SHA-256 and the exit code of the judge. The command exits 0 on `PASS`, 1 on
+image SHA-256, the mode and the exit code of the judge. The command exits 0 on `PASS`, 1 on
 `FAIL` and 2 when there is no image or the boot left no capture.
 `python3 tools/nonos-pcap-egress --self-test` checks the judge itself on
 captures it builds.

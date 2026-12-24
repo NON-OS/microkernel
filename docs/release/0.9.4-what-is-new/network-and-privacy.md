@@ -65,7 +65,7 @@ flowchart LR
 
 ### Measuring privacy
 
-- `tools/nonos-privacy` has one subcommand per row, PV1 to PV7: a host capture of an idle boot and of traffic to pinned relays, a scan for identifying data, a disk read for data at rest, the refusal log, an amnesic disk diff and the claims. Each prints PASS or FAIL and writes the evidence the release table quotes. [`tools/nonos_privacy/capture.py:54`](../../../tools/nonos_privacy/capture.py#L54 "add"), [`tools/nonos_privacy/__main__.py:26`](../../../tools/nonos_privacy/__main__.py#L26 "main")
+- `tools/nonos-privacy` has one subcommand per row, PV1 to PV7: a host capture of an idle boot in each mode and of traffic to pinned relays, a scan for identifying data, a disk read for data at rest, the refusal log, an amnesic disk diff and the claims. Each prints PASS or FAIL and writes the evidence the release table quotes. [`tools/nonos_privacy/capture.py:83`](../../../tools/nonos_privacy/capture.py#L83 "add"), [`tools/nonos_privacy/__main__.py:26`](../../../tools/nonos_privacy/__main__.py#L26 "main")
 
 ## Changed
 
@@ -78,7 +78,7 @@ From [privacy.md](../0.9.4/privacy.md), [os.md](../0.9.4/os.md) and [0.9.4-gates
 
 | Row | Status |
 |---|---|
-| PV1, no outbound packets over 24 hours idle | open |
+| PV1, over 24 hours idle in each mode, only what that mode needs | open |
 | PV2, every connection through Tor or Nym | open |
 | PV3, nothing identifying in what leaves | open: the published tree fails, 184 findings |
 | PV4 to PV8 | open |

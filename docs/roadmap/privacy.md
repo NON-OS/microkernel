@@ -23,7 +23,7 @@ machine.
 
 | Row | Property | Gate |
 |---|---|---|
-| PV1 | no packet leaves without a grant | a booted image idles 24 hours: zero outbound packets in a capture on the host |
+| PV1 | nothing leaves until a person asks, and a chosen mode asks only for what it needs | a booted image idles 24 hours in each mode, captured on the host: no packet with setup unanswered or on Air-Gapped; on Nym, DHCP and Nym alone; on Tor, DHCP and Tor alone |
 | PV2 | every network path goes through Tor or Nym | a capture shows no direct connection from any application and no DNS outside the tunnel |
 | PV3 | nothing identifying leaves | no host name, MAC address, time zone, locale or machine identifier in any published file, commit, receipt or request |
 | PV4 | everything at rest is encrypted, keys held by the kernel | a powered-off disk reads as noise |
