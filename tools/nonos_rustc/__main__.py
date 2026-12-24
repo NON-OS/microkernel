@@ -20,6 +20,7 @@
     python3 -m nonos_rustc vendor CRATE TARBALL      its crates vendored, the tarball checked
                                                      (or TARBALL, made before, checked and unpacked)
     python3 -m nonos_rustc pin NAME                  the pin NAME of pins.py
+    python3 -m nonos_rustc dep DEPS LIB NAME         the NAME rlib in DEPS that the rlib LIB names
     python3 -m nonos_rustc procmacro CRATE SPEC      refused when the build takes a proc-macro
     python3 -m nonos_rustc spec ROOT OUT             the NONOS user spec for RUST_TARGET_PATH
     python3 -m nonos_rustc bootstrap SRC MUSL CXX JOBS STAGE0   bootstrap.toml, checked against SRC
@@ -38,7 +39,7 @@ from pathlib import Path
 from nonos_llvm.__main__ import main as llvm_main
 from nonos_rust_musl.tree import rust_components
 
-from . import bootstrap, lean, pins, procmacro, source, spec, startfile, vendor
+from . import bootstrap, deps, lean, pins, procmacro, source, spec, startfile, vendor
 
 
 def tool(name):
@@ -59,6 +60,8 @@ def main(argv=None):
         print(source.crate(source.ripgrep(args[0]), args[1], args[2]))
     elif cmd == "vendor" and len(args) == 2:
         print(vendor.vendor(args[0], args[1]))
+    elif cmd == "dep" and len(args) == 3:
+        print(deps.pick(*args))
     elif cmd == "procmacro" and len(args) == 2:
         n = procmacro.refuse(procmacro.metadata(args[0], args[1]))
         print(f"{n} packages built, no proc-macro among them")
