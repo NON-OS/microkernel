@@ -115,7 +115,7 @@ fn a_children_ask_is_the_one_flag_and_one_name() {
 fn no_listing_of_the_root_hands_a_guarded_or_owned_name_to_its_caller() {
     let mut s = Store::new();
     for path in ["/linux-home/k/wallet", "/linux-private/9/key", "/data/wallet.vault", "/docs/a"] {
-        s.install_bytes(path, 0, b"x", 0).expect("put");
+        s.install_chunk(path, 0, b"x", 0, true).expect("put");
     }
     let kids = children(&mut s, "/", None).expect("children");
     let all = raw(&mut s, "/", &[]).expect("listing");

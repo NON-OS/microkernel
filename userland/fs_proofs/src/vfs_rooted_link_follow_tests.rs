@@ -72,7 +72,7 @@ fn the_tool_never_reaches_its_pack_through_a_link_of_its_child() {
     let mut s = store();
     let (src, lib) = (format!("{R}/tool/src"), format!("{R}/tool/src/lib.rs"));
     [format!("{R}/tool"), src.clone()].iter().for_each(|d| s.mkdir(d, 0).expect(d));
-    s.install_bytes(&lib, 0, b"pack", 0).expect("the pack");
+    s.install_chunk(&lib, 0, b"pack", 0, true).expect("the pack");
     s.make_link(&format!("{C}/src"), "../../tool/src", 9, &at(R)).expect("stamped R");
     s.make_link(&format!("{C}/out"), "src", 8, &at(C)).expect("stamped C");
     let open = (OP_OPEN, 0, O_WRITE | O_TRUNC);

@@ -57,9 +57,10 @@ fn place(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Result<(), i32
     if data.len() > MAX_DATA_BYTES as usize {
         return Err(EMSGSIZE);
     }
-    store.install_bytes(&path, offset, data, pid).map_err(map_store_err)?;
+    let last = flags & STORE_INSTALL_FINAL != 0;
+    store.install_chunk(&path, offset, data, pid, last).map_err(map_store_err)?;
     // An amnesic boot keeps the install in RAM, where it works until reboot.
-    if flags & STORE_INSTALL_FINAL == 0 || !may_persist() {
+    if !last || !may_persist() {
         return Ok(());
     }
     let whole = store.persistable(&path, pid).map_err(map_store_err)?;
