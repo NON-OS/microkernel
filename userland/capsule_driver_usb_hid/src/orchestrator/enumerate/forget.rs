@@ -25,6 +25,7 @@ use crate::xhci::disable_slot;
 
 use super::devices::Devices;
 use super::drop_port::drop_port;
+use super::gone_line::gone_line;
 use super::say_port::say_port;
 
 pub(super) fn forget(xhci_port: u32, port: u8, tried: &mut u8, devs: &mut Devices) {
@@ -34,6 +35,6 @@ pub(super) fn forget(xhci_port: u32, port: u8, tried: &mut u8, devs: &mut Device
         disable_slot(xhci_port, slot);
     }
     if !slots.is_empty() {
-        say_port(port, b"HID device unplugged, its slot is given back");
+        say_port(port, gone_line(port));
     }
 }

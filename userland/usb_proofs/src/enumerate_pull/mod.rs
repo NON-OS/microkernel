@@ -36,7 +36,7 @@ mod run;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/say_port.rs"]
 mod say_port;
 
-use crate::enumerate::{devices, drop_port, types};
+use crate::enumerate::{devices, drop_port, gone_line, types};
 
 mod pull_tests;
 mod sweep_tests;
