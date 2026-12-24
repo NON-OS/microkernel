@@ -18,7 +18,7 @@ The verdict, the proof format, the conjectured bits and the two timings are kept
 
 - It binds the bytes of each manifest the kernel carries, and the order and number of them, to the table the proof attests. A manifest edited after the aggregate was made is refused by its place.
 - Every challenge of the proof is drawn over the root and every byte of the blob before the proof: the epoch, the counts, the table and the Merkle paths ([`stark-attest/crates/stark-core/src/air/aggregate.rs`](../../stark-attest/crates/stark-core/src/air/aggregate.rs "table_context")).
-- The root is built into the kernel beside the proof, so the verdict is labelled `dev root, embedded`. The check shows that the table matches the manifests in the same image; it does not show that a release key vouched for them. The image itself is covered by the loader's kernel slot, which this proof does not replace.
+- In the development twin the root is built into the kernel beside the proof, so the verdict is labelled `dev root, embedded`. The check shows that the table matches the manifests in the same image; a release kernel also checks that its trust anchor signed that root for them ([The release step](#the-release-step)). The image itself is covered by the loader's kernel slot, which this proof does not replace.
 - The kernel's own context digest is not in the aggregate. An aggregate linked into the kernel cannot cover its own image; the loader's kernel slot does that.
 - It does not prove anything about the code of a capsule, or what a manifest grants; the spawn gates still check each capsule's trailer.
 - It is not zero knowledge, and is not meant to be. The table of measurements, the Merkle paths and the proof are in the blob in the clear. Every value the proof opens is a function of the manifests the image carries and the root built beside them, so whoever holds the image can compute them all; hiding them would hide nothing. Zero knowledge is required only of a proof whose witness the verifier cannot compute, as in device attestation ([Soundness of every proof in use](proof-soundness.md)).
@@ -35,7 +35,25 @@ The development build proves the aggregate with `nonos-stark-enroll aggregate <t
 
 ## The release step
 
-A release kernel does not carry an aggregate. To carry one, the seal would prove the aggregate over the sealed manifests and sign its root with the release key, and the kernel would check the signed root in place of the embedded one. That step is the owner's; nothing in this tree performs it.
+A release kernel built with `nonos-boot-aggregate` passes the aggregate only when it carries a record its trust anchor signed for it ([`src/security/boot_aggregate/release.rs`](../../src/security/boot_aggregate/release.rs "judge")). The record is 136 bytes ([`src/security/boot_aggregate/signed.rs`](../../src/security/boot_aggregate/signed.rs "encode")):
+
+| bytes | field |
+|---|---|
+| 0..32 | the domain, `NONOS boot aggregate root v1` |
+| 32..40 | the epoch of the trust anchor policy |
+| 40..72 | the BLAKE3 of the kernel ELF as built |
+| 72..104 | the program set: the BLAKE3 of the measurement of each manifest the kernel carries, in order |
+| 104..136 | the aggregate root built into the kernel |
+
+The kernel holds a slot for it in its read-only data, unsigned as built. The holder of the release keys runs two commands and signs nothing in the tree:
+
+1. `nonos-stark-enroll aggregate-root bytes <aggregate-dir> <trust-dir> <kernel.elf> <out>` writes the 136 bytes to sign and prints each field.
+2. The holder signs those bytes with the trust anchor's Ed25519 and ML-DSA-65 keys, wherever the keys are kept, into two detached signatures.
+3. `nonos-stark-enroll aggregate-root install <aggregate-dir> <trust-dir> <kernel.elf> <bytes> <ed25519.sig> <mldsa65.sig> --release nonos-data/trust/keys/key-manifest.json` makes every field again from the same inputs and writes the record and both signatures into the kernel's slot, in the ELF file ([`nonos-stark-enroll/src/aggregate_root.rs`](../../nonos-stark-enroll/src/aggregate_root.rs "install")). The kernel signature the loader checks is made after this, over the ELF with the slot written.
+
+`install` refuses, writing nothing, with one sentence for each: bytes for another aggregate root, another set of manifests, another epoch or another kernel; a signature that is absent, of the wrong length, or not by a key of the trust anchor, for either algorithm; with `--release`, a trust anchor that is not the one the key manifest publishes, which is a development key; and a kernel with no unsigned slot, or with more than one.
+
+At boot the kernel checks the proof first, then the slot: unsigned, malformed, for another root, for other manifests, for another epoch, or not signed by both keys of its trust anchor, and the boot stops with the reason on the screen. A pass is labelled `release root, signed`. `MkBootAggregate` carries each refusal apart (codes 5 to 10) and names the root as signed.
 
 ## The next step: the verdict at each spawn
 
@@ -70,7 +88,9 @@ The booted figures are the two timings `MkBootAggregate` returns; no booted figu
 
 ## Tests
 
-`proofs-nonos-stark-enroll` proves an aggregate over five manifests and checks it the way the kernel does: accepted as made; refused for a flipped byte anywhere in the blob, for each manifest that was not proved, for a set of another size, for another root and when none was built in; the timed check passes, times each step and refuses without an aggregate or root; the record says each verdict apart; a kept proof answers only for its own manifests and prover ([`nonos-stark-enroll/src/aggregate_tests.rs`](../../nonos-stark-enroll/src/aggregate_tests.rs "the_aggregate_as_made_passes"), [`nonos-stark-enroll/src/aggregate_timed_tests.rs`](../../nonos-stark-enroll/src/aggregate_timed_tests.rs "run_with"), [`nonos-stark-enroll/src/aggregate_record_tests.rs`](../../nonos-stark-enroll/src/aggregate_record_tests.rs "the_record_says_each_verdict_apart")). `kernel_proofs` holds the wiring: the check runs once before init is created, the build stages its table with the trust set, and the build stops on an aggregate or root that is absent or malformed ([`userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs`](../../userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs "named")).
+`proofs-nonos-stark-enroll` proves an aggregate over five manifests and checks it the way the kernel does: accepted as made; refused for a flipped byte anywhere in the blob, for each manifest that was not proved, for a set of another size, for another root and when none was built in; the timed check passes, times each step and refuses without an aggregate or root; the record says each verdict apart; a kept proof answers only for its own manifests and prover ([`nonos-stark-enroll/src/aggregate_tests.rs`](../../nonos-stark-enroll/src/aggregate_tests.rs "the_aggregate_as_made_passes"), [`nonos-stark-enroll/src/aggregate_timed_tests.rs`](../../nonos-stark-enroll/src/aggregate_timed_tests.rs "run_with"), [`nonos-stark-enroll/src/aggregate_record_tests.rs`](../../nonos-stark-enroll/src/aggregate_record_tests.rs "the_record_says_each_verdict_apart")). `kernel_proofs` holds the wiring: the check runs once before init is created, the build stages its table with the trust set, and the build stops on an aggregate or root that is absent or malformed ([`userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs`](../../userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs "named")); a release kernel judges the signed root after the proof, reads its slot as the image holds it, from a section the linker keeps.
+
+The release step runs end to end on the host with throwaway keys made in the test: the bytes, two detached signatures, the install into a kernel ELF and the slot judged as the kernel judges it, each refusal with its own case ([`nonos-stark-enroll/src/aggregate_root_tests.rs`](../../nonos-stark-enroll/src/aggregate_root_tests.rs "the_root_signed_with_throwaway_keys_installs_and_the_kernel_passes_it")).
 
 `stark_proofs` flips the low and the high bit of every byte of the header, the entries and the paths, and of the proof at a stride, every byte in an ignored run; it appends a byte, checks the blob under other Poseidon rounds and writes the proof back with one count or length changed or a word equal to the modulus. Each is refused ([`userland/stark_proofs/src/aggregate_bytes_bound_tests.rs`](../../userland/stark_proofs/src/aggregate_bytes_bound_tests.rs "every_header_entry_and_path_byte_is_bound")).
 

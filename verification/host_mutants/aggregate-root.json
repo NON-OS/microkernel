@@ -1,0 +1,122 @@
+[
+ {
+  "name": "signed-epoch-unchecked",
+  "file": "src/security/boot_aggregate/signed.rs",
+  "old": "    if r.epoch != epoch {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "signed-root-unchecked",
+  "file": "src/security/boot_aggregate/signed.rs",
+  "old": "    if r.root != *root {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "signed-set-unchecked",
+  "file": "src/security/boot_aggregate/signed.rs",
+  "old": "    if r.set != *set {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "signed-unsigned-read-as-malformed",
+  "file": "src/security/boot_aggregate/signed.rs",
+  "old": "    if slot[..MARK_LEN] == UNSIGNED {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-release-anchor-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "        published(i.trust, p)?;",
+  "new": "        let _ = (i.trust, p);",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-mldsa65-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "    if !anchor.mldsa65.iter().any(|k| matches!(MlDsa65::verify(k, bytes, ml), Ok(true))) {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-ed25519-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "    if !anchor.ed25519.iter().any(|k| matches!(Ed25519::verify(k, bytes, ed), Ok(true))) {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-kernel-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "    if got.kernel != want.kernel {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-epoch-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "    if got.epoch != want.epoch {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-root-unchecked",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "    if got.root != want.root {",
+  "new": "    if false {",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "install-any-unsigned-mark",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "            *w == UNSIGNED\n                && elf\n                    .get(i + UNSIGNED.len()..i + SLOT_LEN)\n                    .is_some_and(|r| r.iter().all(|&b| b == 0))",
+  "new": "            *w == UNSIGNED && *i < usize::MAX",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "record-release-codes-merged",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "        SignedRefusal::Set => REFUSED_SET,",
+  "new": "        SignedRefusal::Set => REFUSED_ROOT,",
+  "test": "a_release_record",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "kernel-slot-read-folded",
+  "file": "src/security/boot_aggregate/release.rs",
+  "old": "    unsafe { core::ptr::read_volatile(&SLOT) }",
+  "new": "    SLOT",
+  "test": "boot_aggregate_wiring",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "kernel-mldsa65-dropped",
+  "file": "src/security/boot_aggregate/release.rs",
+  "old": "by_anchor(AlgId::Ed25519, s.ed25519) && by_anchor(AlgId::MlDsa65, s.mldsa65)",
+  "new": "by_anchor(AlgId::Ed25519, s.ed25519)",
+  "test": "boot_aggregate_wiring",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "kernel-release-check-skipped",
+  "file": "src/security/boot_aggregate/run.rs",
+  "old": "    let verdict = super::release::judge(verdict, MANIFESTS, ROOT);\n",
+  "new": "",
+  "test": "boot_aggregate_wiring",
+  "crate": "userland/kernel_proofs"
+ }
+]

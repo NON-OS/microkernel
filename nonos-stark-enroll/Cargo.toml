@@ -27,5 +27,11 @@ blake3 = "1"
 # kernel checks it with (src/security/boot_aggregate).
 nonos_stark_set = { package = "nonos-stark", path = "../stark-attest/crates/stark-core", features = ["parallel"] }
 
+# The verifiers of the trust anchor's two keys, for the release root of the
+# boot aggregate (aggregate-root install), and the decoder of its policy.
+nonos_capsule_sign = { package = "nonos-sign", path = "../nonos-sign" }
+# The sha256 a key manifest names each public key by.
+sha2 = "0.11"
+
 [dev-dependencies]
 serde_json = "1"

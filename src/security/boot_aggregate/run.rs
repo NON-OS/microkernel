@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The check on the set built into this kernel, timed by the uptime clock
-//! (timed.rs).
+//! (timed.rs); a release kernel then judges the signed root (release.rs).
 
 use super::record::Taken;
 use super::rule::Verdict;
@@ -23,5 +23,8 @@ use super::set::{AGGREGATE, MANIFESTS, ROOT};
 
 pub(super) fn run() -> (Verdict, Taken) {
     let mut clock = crate::sys::timer::uptime::uptime_us;
-    super::timed::run_with(MANIFESTS, AGGREGATE, ROOT, &mut clock)
+    let (verdict, taken) = super::timed::run_with(MANIFESTS, AGGREGATE, ROOT, &mut clock);
+    #[cfg(feature = "nonos-release")]
+    let verdict = super::release::judge(verdict, MANIFESTS, ROOT);
+    (verdict, taken)
 }

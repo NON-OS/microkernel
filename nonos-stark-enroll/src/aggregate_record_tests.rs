@@ -39,6 +39,7 @@ fn the_record_says_each_verdict_apart() {
     assert_eq!(u16::from_le_bytes([p[6], p[7]]), 5, "the manifests measured");
     assert_eq!(u32::from_le_bytes(p[12..16].try_into().unwrap()), 7, "the time to measure");
     assert_eq!(u32::from_le_bytes(p[16..20].try_into().unwrap()), 9, "the time to verify");
+    assert_eq!(p[10], ROOT_DEV_EMBEDDED);
 }
 
 #[test]
@@ -46,6 +47,33 @@ fn the_conjectured_bits_stop_at_the_bits_of_the_field() {
     assert_eq!(conjectured_bits(10, 3, 4, 128), 34);
     assert_eq!(conjectured_bits(40, 3, 8, 128), 128, "equal to the field");
     assert_eq!(conjectured_bits(100, 3, 4, 128), 128, "past the field, the field");
+}
+
+#[test]
+fn a_release_record_names_its_signed_root_and_each_refusal_of_it_apart() {
+    use crate::aggregate::signed::SignedRefusal::*;
+    let r = |v| encode_root(Some(v), Taken::default(), ROOT_RELEASE_SIGNED);
+    assert_eq!(r(Verdict::Passed { count: 5 })[10], ROOT_RELEASE_SIGNED);
+    let codes: Vec<u8> = [Unsigned, Malformed, Root, Set, Epoch, Signature]
+        .into_iter()
+        .map(|why| {
+            let b = r(Verdict::Refused(Refusal::Release(why)));
+            assert_eq!(b[1], REFUSED);
+            b[2]
+        })
+        .collect();
+    assert_eq!(
+        codes,
+        [
+            REFUSED_UNSIGNED,
+            REFUSED_SLOT,
+            REFUSED_ROOT,
+            REFUSED_SET,
+            REFUSED_EPOCH,
+            REFUSED_SIGNATURE
+        ]
+    );
+    assert_eq!(codes, [5, 6, 7, 8, 9, 10], "after the four refusals of the proof, apart from them");
 }
 
 #[test]

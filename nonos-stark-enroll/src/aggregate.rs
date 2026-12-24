@@ -36,6 +36,8 @@ pub mod check;
 pub mod record;
 #[path = "../../src/security/boot_aggregate/rule.rs"]
 pub mod rule;
+#[path = "../../src/security/boot_aggregate/signed.rs"]
+pub mod signed;
 #[path = "../../src/security/boot_aggregate/timed.rs"]
 pub mod timed;
 

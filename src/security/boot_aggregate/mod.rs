@@ -21,13 +21,22 @@
 //! twin turns on: such a kernel refuses to boot without its aggregate. A
 //! kernel without the feature reports unproven, and so does a capsule-blobs
 //! kernel, whose capsule pieces are linked after the compile, so no proof
-//! over them can be built into it; it says so at boot.
+//! over them can be built into it; it says so at boot. A release kernel with
+//! the feature passes only a root its trust anchor signed for its manifests
+//! (release.rs, signed.rs).
 
 pub mod record;
 pub mod rule;
+pub mod signed;
 
 #[cfg(all(feature = "nonos-boot-aggregate", not(feature = "nonos-capsule-blobs")))]
 mod check;
+#[cfg(all(
+    feature = "nonos-boot-aggregate",
+    feature = "nonos-release",
+    not(feature = "nonos-capsule-blobs")
+))]
+mod release;
 #[cfg(all(feature = "nonos-boot-aggregate", not(feature = "nonos-capsule-blobs")))]
 mod run;
 #[cfg(all(feature = "nonos-boot-aggregate", not(feature = "nonos-capsule-blobs")))]
@@ -37,10 +46,16 @@ mod set {
     include!(concat!(env!("OUT_DIR"), "/boot_aggregate_set.rs"));
 }
 
-use record::{encode, Taken, RECORD_LEN};
+use record::{encode, encode_root, Taken, RECORD_LEN, ROOT_DEV_EMBEDDED, ROOT_RELEASE_SIGNED};
 use rule::{Refusal, Verdict};
+use signed::SignedRefusal;
 
 static KEPT: spin::Once<[u8; RECORD_LEN]> = spin::Once::new();
+
+/// The root a verdict of this kernel is judged under: a release kernel's is
+/// signed by its trust anchor (release.rs).
+const ROOT_KIND: u8 =
+    if cfg!(feature = "nonos-release") { ROOT_RELEASE_SIGNED } else { ROOT_DEV_EMBEDDED };
 
 /// The kept record; NOT_YET before the check has run.
 pub fn record() -> [u8; RECORD_LEN] {
@@ -56,9 +71,12 @@ pub fn before_init() {
     crate::sys::boot_log::warn("Capsule pieces linked after the compile: no boot aggregate");
     #[cfg(any(not(feature = "nonos-boot-aggregate"), feature = "nonos-capsule-blobs"))]
     let (verdict, taken) = (Verdict::Unproven, Taken::default());
-    KEPT.call_once(|| encode(Some(verdict), taken));
+    KEPT.call_once(|| encode_root(Some(verdict), taken, ROOT_KIND));
     let log = crate::sys::boot_log::ok;
     match verdict {
+        Verdict::Passed { .. } if cfg!(feature = "nonos-release") => {
+            log("AGGREGATE", "capsule manifests proved; release root, signed")
+        }
         Verdict::Passed { .. } => log("AGGREGATE", "capsule manifests proved; dev root, embedded"),
         // A kernel built without the check has nothing to say at each boot: the
         // record tells who asks, and the spawn gates check every capsule.
@@ -76,5 +94,19 @@ fn reason(why: Refusal) -> &'static str {
         Refusal::Count => "the proof covers another number of capsule manifests",
         Refusal::Digest(_) => "a capsule manifest is not the one the proof covers",
         Refusal::Missing => "the kernel was built to check an aggregate and carries none",
+        Refusal::Release(why) => released(why),
+    }
+}
+
+fn released(why: SignedRefusal) -> &'static str {
+    match why {
+        SignedRefusal::Unsigned => "the aggregate root of this release kernel was never signed",
+        SignedRefusal::Malformed => "the signed aggregate root this kernel carries is malformed",
+        SignedRefusal::Root => "the signed record names another aggregate root",
+        SignedRefusal::Set => "the signed record names other capsule manifests",
+        SignedRefusal::Epoch => "the signed record is for another epoch of the trust anchor",
+        SignedRefusal::Signature => {
+            "the aggregate root is not signed by both keys of the trust anchor"
+        }
     }
 }

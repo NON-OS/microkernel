@@ -80,3 +80,50 @@ fn the_build_stops_on_an_aggregate_or_root_that_is_absent_or_malformed() {
     let none = std::env::temp_dir().join(format!("nonos-agg-none-{}", std::process::id()));
     assert!(std::panic::catch_unwind(|| build_boot_aggregate::named(&none)).is_err());
 }
+
+const RELEASE: &str = include_str!("../../../../src/security/boot_aggregate/release.rs");
+const SIGNED: &str = include_str!("../../../../src/security/boot_aggregate/signed.rs");
+const LINKER: &str = include_str!("../../../../linker.ld");
+const LINKER_AARCH64: &str = include_str!("../../../../linker_aarch64.ld");
+
+#[test]
+fn a_release_kernel_judges_the_signed_root_after_the_proof() {
+    // The proof first, then the signed root, and only in a release kernel.
+    let proof = at(RUN, "run_with(MANIFESTS, AGGREGATE, ROOT, &mut clock)");
+    let signed = at(RUN, "#[cfg(feature = \"nonos-release\")]\n    let verdict = super::release::judge(verdict, MANIFESTS, ROOT);");
+    assert!(proof < signed);
+    let gate = "#[cfg(all(\n    feature = \"nonos-boot-aggregate\",\n    feature = \"nonos-release\",\n    not(feature = \"nonos-capsule-blobs\")\n))]\nmod release;";
+    assert!(MODULE.contains(gate), "a release kernel with the check, never a blobs kernel");
+    // A release kernel says its root is signed, never embedded.
+    assert!(MODULE.contains(
+        "if cfg!(feature = \"nonos-release\") { ROOT_RELEASE_SIGNED } else { ROOT_DEV_EMBEDDED }"
+    ));
+    assert!(MODULE.contains("\"capsule manifests proved; release root, signed\""));
+}
+
+#[test]
+fn the_slot_is_read_as_the_image_holds_it_in_a_section_the_linker_keeps() {
+    // install writes the slot into the ELF after the compile: a read the
+    // compiler could fold would judge the unsigned bytes it saw.
+    assert!(RELEASE.contains("#[link_section = \".rodata.nonos_aggregate_signed\"]"));
+    assert!(RELEASE.contains("static SLOT: [u8; SLOT_LEN] = signed::unsigned_slot();"));
+    assert!(RELEASE.contains("core::ptr::read_volatile(&SLOT)"));
+    assert_eq!(
+        RELEASE.matches("SLOT;").count() + RELEASE.matches("&SLOT)").count(),
+        1,
+        "read in one place"
+    );
+    for script in [LINKER, LINKER_AARCH64] {
+        assert!(
+            script.contains("*(.rodata .rodata.*)"),
+            "kept with the rest of the read-only data"
+        );
+    }
+    // Both signatures, each by a key of the anchor, over the record judged.
+    assert!(RELEASE
+        .contains("by_anchor(AlgId::Ed25519, s.ed25519) && by_anchor(AlgId::MlDsa65, s.mldsa65)"));
+    assert!(RELEASE.contains("signed::judge(s.record, &root, &set, anchor.trust_anchor_epoch)?;"));
+    assert!(SIGNED.contains(
+        "pub const SLOT_LEN: usize = MARK_LEN + RECORD_LEN + ED25519_SIG_LEN + MLDSA65_SIG_LEN;"
+    ));
+}

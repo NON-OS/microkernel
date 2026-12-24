@@ -25,6 +25,8 @@
 //! is never passed. What the proof binds and what it does not is in
 //! docs/security/boot-aggregate.md.
 
+use super::signed::SignedRefusal;
+
 /// Why the aggregate was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -36,6 +38,9 @@ pub enum Refusal {
     Digest(u16),
     /// The kernel was built to check an aggregate and carries none.
     Missing,
+    /// A release kernel: the proof holds, but its root is not signed for this
+    /// kernel by the trust anchor (signed.rs).
+    Release(SignedRefusal),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
