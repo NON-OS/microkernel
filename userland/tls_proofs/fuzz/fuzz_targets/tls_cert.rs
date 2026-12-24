@@ -18,14 +18,16 @@
 //! readers never panic and never point outside what they were given, no
 //! byte string chains to a trusted root, since that would be a forgery, and
 //! the reason finder the error page is worded from never panics and, for a
-//! whole list whose leaf names another host, says so before any other.
+//! whole list whose leaf names another host, says so before any other; and a
+//! list it calls self-signed is one certificate.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use tls_proofs::cert_problem::{cert_problem, CertProblem};
+use tls_proofs::cert_problem::{cert_problem, self_signed, CertProblem};
 use tls_proofs::{
-    cert_at, cert_count, cert_dns_match, cert_ext, cert_spki, cert_tbs, chain_walk, der_tlv,
+    cert_at, cert_count, cert_dns_match, cert_ext, cert_spki, cert_subject, cert_tbs, chain_walk,
+    der_tlv,
 };
 
 /* id-ce-subjectAltName, basicConstraints, keyUsage */
@@ -47,6 +49,13 @@ fuzz_target!(|data: &[u8]| {
     }
     if let Some(spki) = cert_spki::cert_spki(data) {
         assert!(inside(data, spki));
+    }
+    if let Some(subject) = cert_subject::cert_subject(data) {
+        assert!(inside(data, subject));
+    }
+    /* A list said to vouch for itself holds one certificate. */
+    if self_signed(data) {
+        assert_eq!(cert_count::cert_count(data), 1);
     }
     for oid in OIDS {
         if let Some(v) = cert_ext::extension_value(data, oid) {

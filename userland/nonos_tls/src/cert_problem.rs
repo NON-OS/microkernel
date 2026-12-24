@@ -82,6 +82,21 @@ pub fn cert_problem(body: &[u8], host: &[u8], now: u64) -> Option<CertProblem> {
     }
 }
 
+/// Whether the certificate list `body` is one certificate that names itself
+/// as its issuer: a site vouching for itself. Read, like `cert_problem`,
+/// only after a refusal, to put words on an unknown issuer; it decides
+/// nothing.
+pub fn self_signed(body: &[u8]) -> bool {
+    super::cert_count::cert_count(body) == 1
+        && super::cert_at::cert_at(body, 0).is_some_and(self_issued)
+}
+
+/// Whether `cert` names itself as its issuer.
+fn self_issued(cert: &[u8]) -> bool {
+    let issuer = super::cert_issuer::cert_issuer(cert);
+    issuer.is_some() && issuer == super::cert_subject::cert_subject(cert)
+}
+
 fn window_problem(cert: &[u8], now: u64) -> Option<CertProblem> {
     let Some((from, until)) = super::cert_window::cert_window(cert) else {
         return Some(CertProblem::Unreadable);

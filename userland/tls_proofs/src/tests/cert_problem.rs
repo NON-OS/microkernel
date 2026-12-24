@@ -60,5 +60,42 @@ fn either_side_of_the_window_is_told_apart() {
     }
 }
 
+/* A site that vouches for itself: one certificate, named as its own
+ * issuer, and in no trust store. The walk refuses it as it refuses any
+ * unknown issuer, and the words say which it is. */
+#[test]
+fn one_certificate_that_issued_itself_is_self_signed() {
+    use super::der_build::{certificate, general_names, key_holding};
+    use crate::cert_problem::self_signed;
+    let own = certificate(&key_holding(b"own key"), &general_names(&[(0x82, b"self.example")]));
+    let alone = message(&[&own]);
+    let at = 20260601000000;
+    assert_eq!(verify_chain(&alone, b"self.example", at), Ok(false));
+    assert_eq!(cert_problem(&alone, b"self.example", at), Some(CertProblem::UnknownIssuer));
+    assert!(self_signed(&alone), "one certificate, its own issuer");
+    assert!(!self_signed(&message(&[EXAMPLE_LEAF, EXAMPLE_CA])), "a chain is not");
+    assert!(!self_signed(&message(&[EXAMPLE_LEAF])), "a leaf from another issuer is not");
+    assert!(!self_signed(&message(&[&own, &own])), "two certificates are a chain");
+    assert!(
+        !self_signed(&[]) && !self_signed(&alone[..alone.len() / 2]),
+        "an unreadable list is not"
+    );
+}
+
+#[test]
+fn the_subject_is_the_name_after_the_validity() {
+    use crate::cert_issuer::cert_issuer;
+    use crate::cert_subject::cert_subject;
+    let subject = cert_subject(EXAMPLE_LEAF).expect("a subject");
+    assert_ne!(Some(subject), cert_issuer(EXAMPLE_LEAF), "the leaf was issued by the CA");
+    assert_eq!(Some(subject), cert_issuer(EXAMPLE_LEAF).and(cert_subject(EXAMPLE_LEAF)));
+    assert_eq!(
+        cert_subject(EXAMPLE_CA).map(|s| s.to_vec()),
+        cert_issuer(EXAMPLE_LEAF).map(|s| s.to_vec()),
+        "the CA's subject names the leaf's issuer"
+    );
+    assert!(cert_subject(&EXAMPLE_LEAF[..30]).is_none());
+}
+
 #[path = "cert_problem_roots.rs"]
 mod roots;
