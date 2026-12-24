@@ -23,13 +23,15 @@ use nonos_policy_proto::Field;
 
 #[path = "../../capsule_policy/src/restore/awaits.rs"]
 pub mod awaits;
+#[path = "../../capsule_policy/src/restore/chosen.rs"]
+pub mod chosen;
 #[path = "../../capsule_policy/src/restore/stage.rs"]
 pub mod stage;
+#[path = "../../capsule_policy/src/restore/values.rs"]
+pub mod values;
 
 #[path = "../../capsule_policy/src/restore/apply.rs"]
-mod apply;
-#[path = "../../capsule_policy/src/restore/values.rs"]
-mod values;
+pub mod apply;
 
 /// Put back a settings record read from the disk, as the restore does.
 pub fn put_back(raw: &[u8]) {
@@ -57,6 +59,7 @@ pub fn awaits_restore(field: Field) -> bool {
     awaits::awaits(field, SETTLED.with(|s| s.get()))
 }
 
+/// Whether the restore has finished, as this thread's requests see it.
 pub fn settled() -> bool {
     SETTLED.with(|s| s.get())
 }
@@ -64,4 +67,9 @@ pub fn settled() -> bool {
 /// The stand-in store has no other files to walk.
 pub fn store_whole() -> bool {
     true
+}
+
+/// Put back the values of a kept settings record, as the restore does.
+pub fn apply_values(raw: &[u8]) {
+    values::apply(raw);
 }

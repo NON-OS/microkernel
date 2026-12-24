@@ -21,9 +21,10 @@
 //! files name each other by; libc_shim answers the kernel calls they make and
 //! keeps each reply for the tests to read.
 
-// The values a setter writes and a reader gets back, behind one lock.
+// The capsule sources reach the heap through `alloc`.
 extern crate alloc;
 
+// The values a setter writes and a reader gets back, behind one lock.
 #[path = "../../capsule_policy/src/store/mod.rs"]
 pub mod store;
 
@@ -52,6 +53,8 @@ pub mod deadline;
 #[path = "../../capsule_policy/src/keep/write_steps.rs"]
 pub mod write_steps;
 
+#[cfg(test)]
+mod chosen_tests;
 #[cfg(test)]
 mod deadline_tests;
 #[cfg(test)]

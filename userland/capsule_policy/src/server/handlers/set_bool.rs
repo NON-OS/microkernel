@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, KIND_BOOL, OP_SET};
 use crate::push;
 use crate::store::set_bool;
+use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, KIND_BOOL, OP_SET};
 
 use super::super::respond;
 
@@ -31,5 +31,6 @@ pub fn handle(pid: u32, field: Field, payload: &[u8]) {
         return;
     }
     push::on_bool_set(field, value);
+    crate::restore::chosen::set(field);
     respond::ok(pid, OP_SET, field as u32, KIND_BOOL, &[]);
 }

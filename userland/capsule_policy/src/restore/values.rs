@@ -29,8 +29,12 @@ pub(super) fn apply(raw: &[u8]) {
         Err(why) => return refused(why),
     };
     // Each value goes through the setter Settings' own change went through,
-    // so one the store would refuse now is refused here too.
+    // so one the store would refuse now is refused here too. A field set
+    // since this boot began keeps what it was set to.
     for (field, value) in values {
+        if super::chosen::kept_back(field) {
+            continue;
+        }
         match value {
             Value::Bool(v) if set_bool::set(field, v) => push::on_bool_set(field, v),
             Value::I8(v) if set_i8::set(field, v) => push::on_i8_set(field, v),

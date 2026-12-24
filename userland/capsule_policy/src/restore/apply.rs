@@ -30,25 +30,41 @@ use crate::store::{set_bool, set_i8, set_str, set_u64, set_u8};
  */
 pub(super) fn apply(record: Record) {
     let answers = record.answers;
-    if set_bool::set(Field::Persistent, true) {
+    // A field set since this boot began keeps what it was set to.
+    let back = |field| !super::chosen::kept_back(field);
+    if back(Field::Persistent) && set_bool::set(Field::Persistent, true) {
         push::on_bool_set(Field::Persistent, true);
     }
     /* Zero, every app on, in a record kept before setup asked. */
-    let _ = set_u8::set(Field::AppsOff, record.apps_off);
+    if back(Field::AppsOff) {
+        let _ = set_u8::set(Field::AppsOff, record.apps_off);
+    }
     /* The Nym mixnet in a record kept before setup asked which network. */
-    let _ = set_u8::set(Field::NetworkRoute, record.route);
-    let _ = set_u64::set(Field::WallpapersKept, record.wallpapers_kept);
-    let _ = set_u8::set(Field::KeyboardLayout, answers.keyboard_layout);
-    let _ = set_u8::set(Field::Wallpaper, answers.wallpaper);
+    if back(Field::NetworkRoute) {
+        let _ = set_u8::set(Field::NetworkRoute, record.route);
+    }
+    if back(Field::WallpapersKept) {
+        let _ = set_u64::set(Field::WallpapersKept, record.wallpapers_kept);
+    }
+    if back(Field::KeyboardLayout) {
+        let _ = set_u8::set(Field::KeyboardLayout, answers.keyboard_layout);
+    }
+    if back(Field::Wallpaper) {
+        let _ = set_u8::set(Field::Wallpaper, answers.wallpaper);
+    }
     /* Empty in a version 1 record, which leaves each unset as setup would. */
-    let _ = set_str::set(Field::Username, answers.username.as_bytes());
-    let _ = set_str::set(Field::QwenTier, answers.qwen_tier.as_bytes());
-    if set_i8::set(Field::Timezone, answers.timezone) {
+    if back(Field::Username) {
+        let _ = set_str::set(Field::Username, answers.username.as_bytes());
+    }
+    if back(Field::QwenTier) {
+        let _ = set_str::set(Field::QwenTier, answers.qwen_tier.as_bytes());
+    }
+    if back(Field::Timezone) && set_i8::set(Field::Timezone, answers.timezone) {
         push::on_i8_set(Field::Timezone, answers.timezone);
     }
     /* Empty before version 4 and when none was typed: the name of the system stands. */
     let host = record.hostname.as_bytes();
-    if !host.is_empty() && set_str::set(Field::Hostname, host) {
+    if back(Field::Hostname) && !host.is_empty() && set_str::set(Field::Hostname, host) {
         push::on_string_set(Field::Hostname, host);
     }
     say(b"[POLICY] restored the answers setup kept on an earlier boot\n");
