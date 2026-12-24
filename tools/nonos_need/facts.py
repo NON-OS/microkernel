@@ -107,10 +107,10 @@ def in_wsl():
         return False
 
 
-def enforcing(path="/sys/fs/selinux/enforce"):
+def enforcing(path=""):
     """Whether SELinux is on and refuses what its policy does not allow."""
     try:
-        with open(path, encoding="ascii") as f:
+        with open(path or "/sys/fs/selinux/enforce", encoding="ascii") as f:
             return f.read().strip() == "1"
     except (OSError, ValueError):
         return False
