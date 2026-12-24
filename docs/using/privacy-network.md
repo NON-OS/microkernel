@@ -83,6 +83,7 @@ In more detail:
 - Nym: the host name travels unresolved inside the SOCKS5 CONNECT; the exit resolves it.
 - Tor: the host name travels inside the BEGIN cell of the stream to the exit, which resolves it. `net.anon` does no lookup of its own.
 - `.onion` addresses never leave the Tor network: the address is the service key, and no lookup is made for it.
+- A `.local` name, which names a device on your own network, is never asked of the DNS server either, so that server does not learn which devices you look for. NONOS sends no multicast DNS, LLMNR or NetBIOS query, so such a name is not found.
 - The Nym client first contact, the directory at `validator.nymtech.net`, is reached at an address pinned in the image and never looked up.
 - A capsule built on Rust `std` looks names up through `net.dns` and opens plain sockets whatever the default, so none of the above holds for it. No program in the image opens its connections through `std`; see [Rust std for capsules](../userland/libc.md#rust-std-for-capsules).
 

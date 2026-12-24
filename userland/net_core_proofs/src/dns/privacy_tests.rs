@@ -49,8 +49,34 @@ fn resolve_a_answers_a_onion_name_before_any_query_starts() {
     assert!(refused < asked);
     let after = &RESOLVE_A[refused..];
     assert!(after.starts_with(
-        "if super::never_asked::never_asked(name) {\n        return err(sender_pid, req.request_id, E_NAME_INVALID, tx);"
+        "if super::never_asked::never_asked(name) {\n        let line = b\"[NET-CORE] dns: a .onion or .local name is asked of no server\\n\";\n        let _ = debug_line(line.as_ref());\n        return err(sender_pid, req.request_id, E_NAME_INVALID, tx);"
     ));
+}
+
+/*
+ * A .local name names a device on this network, which only multicast DNS
+ * on the link answers (RFC 6762), and net.core sends none. Asked of the
+ * server the lease named, it told that server and the path there which
+ * devices this machine looks for at home or at work.
+ */
+#[test]
+fn a_local_name_in_any_case_is_never_asked() {
+    for name in ["printer.local", "NAS.LOCAL", "a.b.Local.", "local", "LOCAL."] {
+        assert!(never_asked(name), "{name}");
+    }
+    for name in ["local.example.com", "mylocal", "a.localhost", "a.locale", "notlocal"] {
+        assert!(!never_asked(name), "{name}");
+    }
+}
+
+/// The one line a refused name is told with: plain words, and the name not
+/// in it, so the serial log never holds a name looked up.
+#[test]
+fn a_refused_name_is_said_in_one_plain_line_without_it() {
+    let at = RESOLVE_A.find("let line = b\"[NET-CORE] dns: a .onion").expect("the line");
+    let line = &RESOLVE_A[at..at + RESOLVE_A[at..].find('\n').expect("end")];
+    assert!(line.ends_with("asked of no server\\n\";"), "{line}");
+    assert_eq!(RESOLVE_A.matches("asked of no server").count(), 1, "one line, said once");
 }
 
 /// The resolver's source files, by name.
