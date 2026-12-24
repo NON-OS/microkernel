@@ -63,6 +63,7 @@ pub mod saved_rows;
 pub mod scroll;
 pub mod search_field;
 pub mod sent_rows;
+pub mod sent_what;
 pub mod sidebar;
 pub mod sign_in_page;
 pub mod spoken;

@@ -33,6 +33,7 @@ mod no_internet;
 mod png;
 mod power;
 mod scan_list;
+mod sent_list;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod whole;
