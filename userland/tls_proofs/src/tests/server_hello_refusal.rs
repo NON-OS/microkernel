@@ -29,11 +29,19 @@ fn a_hello_without_supported_versions_is_refused() {
 }
 #[test]
 fn an_unoffered_cipher_suite_is_refused() {
-    // TLS_AES_256_GCM_SHA384: what these relays prefer, and what this client
-    // does not implement. Accepting it would key the session with the wrong
-    // hash length and fail later, further from the cause.
+    // The CCM suites, and a TLS 1.2 suite: none is offered, and none can be
+    // keyed or sealed here.
+    for suite in [0x1304, 0x1305, 0xc02f] {
+        let msg = hello(suite, &[7u8; 32], &good_exts([0xAB; 32]), [0x04; 32]);
+        assert!(key_share(&msg).is_none(), "{suite:#06x}");
+    }
+}
+
+#[test]
+fn the_aes_256_suite_these_relays_prefer_is_taken() {
+    // TLS_AES_256_GCM_SHA384, keyed over SHA-384 and sealed with AES-256-GCM.
     let msg = hello(0x1302, &[7u8; 32], &good_exts([0xAB; 32]), [0x04; 32]);
-    assert!(key_share(&msg).is_none());
+    assert_eq!(key_share(&msg).map(|(suite, _)| suite), Some(0x1302));
 }
 #[test]
 fn a_key_share_that_is_not_thirty_two_bytes_is_refused() {

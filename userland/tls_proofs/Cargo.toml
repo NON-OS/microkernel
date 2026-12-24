@@ -39,6 +39,8 @@ p256 = { version = "0.14", default-features = false, features = ["arithmetic", "
 [features]
 # Dials live Tor relays over the internet (src/tests/live_relay.rs).
 live-relays = []
+# Dials a local openssl s_server named by NONOS_TLS_SERVER (src/tests/local_server.rs).
+local-server = []
 # Rewrites fixtures/openssl_tls12_alert.tls from a local openssl s_server.
 record-fixtures = []
 # nonos_tls as a development build compiles it, with the local test chain

@@ -136,7 +136,7 @@ fn the_suite_names_its_hash_and_the_schedule_keeps_its_lengths() {
 }
 
 // Every suite is sealed and opened by its own cipher; one no arm names, by
-// none. Before, any suite but AES-128-GCM was taken for ChaCha20-Poly1305.
+// none.
 #[test]
 fn each_suite_seals_by_its_own_cipher_and_an_unknown_one_by_none() {
     let (key, iv) = ([9u8; 32], [3u8; 12]);

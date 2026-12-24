@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::constants::{
-    EXT_KEY_SHARE, EXT_SUPPORTED_VERSIONS, SUITE_AES128_GCM_SHA256, SUITE_CHACHA20_SHA256, TLS13,
+    EXT_KEY_SHARE, EXT_SUPPORTED_VERSIONS, SUITE_AES128_GCM_SHA256, SUITE_AES256_GCM_SHA384,
+    SUITE_CHACHA20_SHA256, TLS13,
 };
 use super::server_share::ServerShare;
 
 // Parse the server's chosen cipher suite and key share, X25519 or secp256r1.
-// Only the two suites we can key and seal are accepted.
+// Only the three suites we can key and seal are accepted.
 pub fn key_share(handshake: &[u8]) -> Option<(u16, ServerShare)> {
     if handshake.first() != Some(&2) {
         return None;
@@ -32,9 +33,8 @@ pub fn key_share(handshake: &[u8]) -> Option<(u16, ServerShare)> {
     let sid_len = *body.get(34)? as usize;
     let pos = 35usize.checked_add(sid_len)?;
     let suite = super::read::u16_at(body, pos)?;
-    if (suite != SUITE_CHACHA20_SHA256 && suite != SUITE_AES128_GCM_SHA256)
-        || *body.get(pos + 2)? != 0
-    {
+    let known = [SUITE_CHACHA20_SHA256, SUITE_AES128_GCM_SHA256, SUITE_AES256_GCM_SHA384];
+    if !known.contains(&suite) || *body.get(pos + 2)? != 0 {
         return None;
     }
     let ext_len = super::read::u16_at(body, pos + 3)? as usize;
