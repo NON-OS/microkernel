@@ -30,8 +30,8 @@ pub mod dns;
  * refusals: nonos_route_link. */
 pub use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS};
 pub use crate::pick::{pick, Route, TOR_DOWN};
-pub use crate::route_choice::{Chosen, How};
 pub use crate::refusal::Proxy;
+pub use crate::route_choice::{Chosen, How};
 
 #[path = "../../../../capsule_linux/src/linux/net/guest_route.rs"]
 pub mod guest_route;
@@ -44,6 +44,12 @@ pub mod anon_ops;
 pub mod anon_wire;
 
 pub mod sock;
+
+/* The net.sockets opcodes a mirror fetch sends, and the wait of each. */
+#[path = "../../../../capsule_linux/src/linux/net"]
+pub mod sockets {
+    pub mod ops;
+}
 
 /* The wire server of SERVE_ONE, answering from the door end of the table. */
 pub mod serve_one;

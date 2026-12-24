@@ -28,6 +28,8 @@ selftest-panic = []
 # the feature of capsule_linux, named so the files it gates compile here as in
 # a release build: off.
 dev-mirror = []
+# the same for the install's fast route (install/image/fast.rs): off.
+install-fast-route = []
 
 [dependencies]
 # What the mounted installer files link against in the capsule.

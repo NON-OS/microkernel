@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! One round trip to net.sockets.
 //!
 //! Sockets there are keyed by the pid of the caller, so every handle belongs
@@ -44,7 +43,7 @@ pub fn call(op: u16, body: &[u8], want: usize) -> Option<(u16, Vec<u8>)> {
     };
     let tx = build_request(MAGIC, op, 1, body);
     let mut rx = vec![0u8; HDR_LEN + want];
-    let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let n = ipc_call(port as u64, &tx, &mut rx[..], super::ops::wait_ms(op));
     let (status, body) = super::reply::reply_parts(&rx, n, HDR_LEN)?;
     Some((status, body.to_vec()))
 }
