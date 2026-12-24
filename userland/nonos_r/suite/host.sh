@@ -29,6 +29,14 @@ fail() { echo "nonos_r host: $*" >&2; exit 1; }
 . "$R1/flang.sh"
 HR="$OUT/host-r"
 LIBS="$OUT/host-libs"
+# One time for every time the make of R writes into its library, so two
+# builds of r-test pack the same bytes. The Built: line of each package, in
+# DESCRIPTION and Meta/package.rds, takes it as PKG_BUILT_STAMP
+# (share/make/basepkg.mk), else the clock; the make of tools installs its
+# description a second time without it, so that one is installed again here
+# with it. stamp.patch writes it where R calls Sys.time() as it builds, and
+# the fonts of grDevices are compressed with no name or time (gzip -n).
+STAMP="1980-01-01 00:00:02 UTC"
 # R reads time zones with its own code from the zoneinfo its make unpacks
 # with unzip (share/Makefile.in); with no unzip that tree is missing, the
 # docs step of the make stops on UTC, and the pack carries no zoneinfo.
@@ -39,6 +47,13 @@ if [ ! -x "$HR/bin/exec/R" ]; then
 	cp -a "$SRC/R-4.6.2" "$HR"
 	# The same port of how R starts a program as the R for NONOS (proc.c).
 	bash "$R1/port.sh" "$HR"
+	patch -p1 --forward --batch --no-backup-if-mismatch -s -d "$HR" < "$R1/stamp.patch" ||
+		fail "stamp.patch does not apply to $HR"
+	# Each file it changes keeps the time the tarball gives it: the help of
+	# Rd2HTML records the time of its source.
+	sed -n 's|^+++ b/||p' "$R1/stamp.patch" | while read -r f; do
+		touch -r "$SRC/R-4.6.2/$f" "$HR/$f" || fail "no $f in $SRC/R-4.6.2"
+	done
 	mapfile -t args < <(grep -v '^#' "$R1/configure.args" | grep -v '^cross ' | grep .)
 	# The flang of the shell is unwrapped: its link names the glibc loader
 	# of the build machine, and its runtime is named in FLIBS.
@@ -50,10 +65,16 @@ if [ ! -x "$HR/bin/exec/R" ]; then
 		CURL_CONFIG="$LIBS/bin/curl-config" PCRE2_CONFIG="$LIBS/bin/pcre2-config" PKG_CONFIG=false) \
 		> "$OUT/host-configure.log" 2>&1 || { tail -n 30 "$OUT/host-configure.log" >&2; fail "the configure of the host R failed"; }
 	grep -qx '#define HAVE_PCRE2 1' "$HR/src/include/config.h" || fail "the configure of the host R found no pcre2"
-	(cd "$HR" && nice -n 10 make -j"$JOBS") > "$OUT/host-make.log" 2>&1 ||
+	(cd "$HR" && nice -n 10 make -j"$JOBS" PKG_BUILT_STAMP="$STAMP" R_GZIPCMD="$(command -v gzip) -n") > "$OUT/host-make.log" 2>&1 ||
 		{ tail -n 30 "$OUT/host-make.log" >&2; fail "the make of the host R failed"; }
+	(cd "$HR/src/library/tools" && echo "tools:::.install_package_description('.', '$HR/library/tools', '$STAMP')" |
+		R_DEFAULT_PACKAGES=NULL "$HR/bin/R" --vanilla --no-echo > /dev/null) ||
+		fail "the description of tools was not installed again with the stamp"
 fi
 [ -x "$HR/bin/R" ] || fail "no $HR/bin/R"
+for d in "$HR"/library/*/DESCRIPTION; do
+	! grep '^Built:' "$d" | grep -qv "; $STAMP; " || fail "$d records another build time than $STAMP: remove $HR to build it again"
+done
 "$HR/bin/R" --vanilla -s -e 'options(warn = 2); stopifnot(format(as.POSIXct(0, tz = "UTC"), "%Z") == "UTC")' \
 	> /dev/null 2>&1 || fail "the host R cannot resolve the time zone UTC from $HR/share/zoneinfo"
 ISAS="$HR/tests/isas-tests.R"
