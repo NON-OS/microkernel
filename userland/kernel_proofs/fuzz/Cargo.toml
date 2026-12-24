@@ -325,6 +325,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "inbox_split"
+path = "fuzz_targets/inbox_split.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "consent_publish"
 path = "fuzz_targets/consent_publish.rs"
 test = false
