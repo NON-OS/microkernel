@@ -72,6 +72,8 @@ mod s3_words;
 #[cfg(test)]
 mod s3_words_tests;
 mod storm_words_tests;
+#[cfg(test)]
+mod suspend_off_tests;
 mod table_words_tests;
 #[cfg(test)]
 mod typec_backlight_words_tests;
