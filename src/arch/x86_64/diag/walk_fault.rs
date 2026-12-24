@@ -43,6 +43,8 @@ pub(super) fn print_walk(cr3: u64, va: u64) {
         }
         table = entry & PHYS_MASK;
     }
-    // From the trap path, so through the fatal writer like the trap line.
-    l.end_fatal();
+    // From the trap path, so through the fatal writer like the trap line, and
+    // to the console alone: only a user-mode fault is walked, and its frames
+    // are the kernel's to know, not a capsule's (MkLogTail).
+    l.end_fatal_unkept();
 }

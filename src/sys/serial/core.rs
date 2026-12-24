@@ -139,3 +139,18 @@ pub fn write_fatal_line(bytes: &[u8]) {
     super::fatal::write_bounded(tries, &LOST, lock, write_byte, &parts);
     crate::sys::boot_log::fatal_line(bytes);
 }
+
+/*
+The same fatal line to the console alone, not into the tail MkLogTail hands
+back: for a trap from user mode, whose line names the addresses of the
+program that faulted and the kernel's frames under them, for the person at
+the machine and no capsule.
+*/
+pub fn write_fatal_line_unkept(bytes: &[u8]) {
+    speak();
+    let tries = if lock_usable() { super::fatal::TRIES } else { 0 };
+    let parts = [super::column::opening(), bytes];
+    let lock = || SERIAL_LOCK.try_lock();
+    super::fatal::write_bounded(tries, &LOST, lock, write_byte_unkept, &parts);
+    crate::sys::boot_log::fatal_line(bytes);
+}

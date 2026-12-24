@@ -132,6 +132,12 @@ impl Line {
         super::core::write_fatal_line(&self.buf[..self.len]);
     }
 
+    /// As `end_fatal`, to the console only, never into the tail MkLogTail
+    /// reads: the line of a trap from user mode.
+    pub fn end_fatal_unkept(&self) {
+        super::core::write_fatal_line_unkept(&self.buf[..self.len]);
+    }
+
     /// Emit the line if the lock is free on the first try, else drop it; for
     /// a path that may not wait at all. See `core::try_write_line`.
     pub fn end_try(&self) {

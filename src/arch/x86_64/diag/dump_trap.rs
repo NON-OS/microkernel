@@ -16,7 +16,8 @@
 
 //! `dump_trap`: writes one fatal-path serial line with the CPL of a trap, RIP,
 //! RSP, segments, RFLAGS, CR3, ASID, pid, error code and CR2, then prints
-//! the page walk for a user-mode fault address.
+//! the page walk for a user-mode fault address. The lines of a user-mode
+//! trap go to the console alone, never into the tail MkLogTail reads.
 
 use x86_64::structures::idt::InterruptStackFrame;
 
@@ -49,7 +50,15 @@ pub fn dump_trap(name: &[u8], frame: &InterruptStackFrame, err: Option<u64>, cr2
     if let Some(c) = cr2 {
         l.str(b" cr2=").hex_lower(c);
     }
-    l.end_fatal();
+    // A trap from user mode names the addresses of the program that faulted
+    // and the kernel's frames under them: for the console, not the tail a
+    // capsule reads (MkLogTail). A kernel trap ends the machine, and the
+    // panic wipe clears the tail before it powers off.
+    if cpl == 3 {
+        l.end_fatal_unkept();
+    } else {
+        l.end_fatal();
+    }
     if let (3, Some(c)) = (cpl, cr2) {
         super::walk_fault::print_walk(cr3, c);
     }
