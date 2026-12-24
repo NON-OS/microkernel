@@ -21,9 +21,9 @@
 //! bring up still has its store: the loader read it whole into memory the
 //! kernel never reclaims, and `MkStoreRead` answers from that copy. Store
 //! writes land in the copy as well as on the disk, so the two agree for the
-//! boot. When a disk is kept and its store does not start as the copy does
-//! (the loader came from another disk), the copy is set aside and the disk
-//! answers, as before, so reads and writes stay on one store.
+//! boot. When a disk is kept that the loader did not read the copy from,
+//! the copy is set aside and the disk answers, so reads and writes stay on
+//! one store (check.rs).
 
 use spin::{Mutex, Once};
 
@@ -34,7 +34,7 @@ use crate::memory::unified::phys_to_virt;
 mod check;
 mod span;
 
-pub use self::check::check_against_disk;
+pub(super) use self::check::{head_copy, BASE_LBA};
 use self::span::{held, offset, SECTOR};
 
 const MAGIC: &[u8; 8] = b"NONOSTR1";
@@ -92,7 +92,6 @@ pub fn present() -> bool {
 /// Fill `out` with sectors from `lba` from the copy; false when the copy
 /// does not hold them, and the disk is asked instead.
 pub fn read(lba: u64, out: &mut [u8]) -> bool {
-    check_against_disk();
     let _held = LOCK.lock();
     match span(lba, out.len()) {
         Some(bytes) => {

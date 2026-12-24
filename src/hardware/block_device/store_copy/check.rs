@@ -14,75 +14,39 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the kept disk carries the store the loader read: compared once a
-//! disk is kept, and the copy set aside when it does not.
+//! What the copy gives the boot disk verdict (boot_keep.rs), and whether
+//! the copy answers once a verdict is in: it is set aside for a kept disk
+//! the loader did not read it from. Until a disk is kept it answers, but
+//! not when the loader named its disk and read the copy from another: the
+//! boot disk may carry another store, and a read the copy answered could
+//! not be asked of it again.
 
-use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use alloc::vec::Vec;
 
 use super::span::{SECTOR, STORE_BASE_LBA};
-use super::{copy, span, LOCK};
+use super::{copy, LOCK};
+use crate::hardware::block_device::kept::{verdict, Verdict};
 
-/* The header and the table of contents, compared with those of a kept disk. */
-const HEAD_SECTORS: u64 = 128;
+/// The first sector of the store, as vfs numbers it.
+pub(in crate::hardware::block_device) const BASE_LBA: u64 = STORE_BASE_LBA;
 
-const UNCHECKED: u8 = 0;
-const AGREES: u8 = 1;
-const SET_ASIDE: u8 = 2;
-static STATE: AtomicU8 = AtomicU8::new(UNCHECKED);
-/* One caller compares at a time; the others answer from the copy meanwhile. */
-static CHECKING: AtomicBool = AtomicBool::new(false);
-/* Comparisons a disk that would not be read has failed. */
-static FAILED_CHECKS: AtomicU8 = AtomicU8::new(0);
-/* A kept disk that cannot be read this many times is no longer asked: each failed read of a
- * USB stick can take its twelve seconds, and asking on every store read would stall the whole
- * store behind it. The copy goes on answering; writes still go to the disk. */
-const MAX_FAILED_CHECKS: u8 = 3;
-const GAVE_UP: u8 = 3;
-
-/// Whether the copy was set aside for a kept disk with another store.
-pub(super) fn set_aside() -> bool {
-    STATE.load(Ordering::Acquire) == SET_ASIDE
-}
-
-/// Once a disk is kept, whether its store starts as the copy does; the copy
-/// is set aside when it does not. A disk that cannot be read now is asked
-/// again on a later read, up to `MAX_FAILED_CHECKS` times.
-pub fn check_against_disk() {
-    if STATE.load(Ordering::Acquire) != UNCHECKED
-        || crate::hardware::block_device::chosen().is_none()
-        || CHECKING.swap(true, Ordering::AcqRel)
-    {
-        return;
-    }
-    compare();
-    CHECKING.store(false, Ordering::Release);
-}
-
-fn compare() {
-    let Some(c) = copy() else { return };
-    let len = c.len.min(HEAD_SECTORS as usize * SECTOR);
-    let mut disk = alloc::vec![0u8; len.div_ceil(SECTOR) * SECTOR];
-    for (i, chunk) in disk.chunks_mut(64 * SECTOR).enumerate() {
-        let lba = STORE_BASE_LBA + (i * 64) as u64;
-        if crate::hardware::block_device::read_store(lba, chunk).is_err() {
-            // A the read of killed caller failed for its own end, never the disk (L81c).
-            let n = u8::from(!super::super::wait::caller_gone());
-            if FAILED_CHECKS.fetch_add(n, Ordering::AcqRel) + n >= MAX_FAILED_CHECKS {
-                STATE.store(GAVE_UP, Ordering::Release);
-                crate::sys::serial::println(
-                    b"[STORE] the kept disk would not be read; the loader copy answers",
-                );
-            }
-            return;
-        }
-    }
+/// The first `sectors` sectors of the copy, or all it holds when fewer.
+pub(in crate::hardware::block_device) fn head_copy(sectors: usize) -> Option<Vec<u8>> {
+    let c = copy()?;
+    let len = c.len.min(sectors.checked_mul(SECTOR)?);
     let _held = LOCK.lock();
-    let Some(mine) = span(STORE_BASE_LBA, len) else { return };
-    let (state, line): (u8, &[u8]) = if mine[..] == disk[..len] {
-        (AGREES, b"[STORE] the kept disk carries the store the loader read")
-    } else {
-        (SET_ASIDE, b"[STORE] the kept disk carries another store; the loader copy is set aside")
-    };
-    STATE.store(state, Ordering::Release);
-    crate::sys::serial::println(line);
+    // SAFETY: `copy` checked both ends of the loader copy against the
+    // directmap, the kernel never frees it, `len` is within it, and every
+    // access to it holds LOCK.
+    Some(unsafe { core::slice::from_raw_parts(c.at as *const u8, len) }.to_vec())
+}
+
+/// Whether the copy is set aside.
+pub(super) fn set_aside() -> bool {
+    use crate::hardware::block_device::booted::{partition, store_from_boot_disk};
+    match verdict() {
+        Some(Verdict::Foreign) => true,
+        Some(Verdict::Agrees | Verdict::Failed | Verdict::Unchecked) => false,
+        None => partition().is_some() && !store_from_boot_disk(),
+    }
 }

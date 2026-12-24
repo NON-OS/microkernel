@@ -14,22 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A killed caller's failed read never counts against the kept disk (L81c):
-//! store_copy's compare adds a failure only for a caller still alive, so three
-//! callers killed in turn cannot give the disk up for the boot.
+//! A failed read of a killed caller never counts against the boot disk (L81c):
+//! a head read that fails keeps nothing and fails nothing, so only a head
+//! read whole and found to differ fails the disk for the boot.
 
 use super::text::{between, code};
 
-const STORE: &str = include_str!("../../../../src/hardware/block_device/store_copy/check.rs");
+const KEEP: &str = include_str!("../../../../src/hardware/block_device/boot_keep.rs");
+const COPY: &str = include_str!("../../../../src/hardware/block_device/store_copy/mod.rs");
+const CHECK: &str = include_str!("../../../../src/hardware/block_device/store_copy/check.rs");
 
 #[test]
-fn only_a_live_callers_failure_counts_against_the_disk() {
-    let count = concat!(
-        "if crate::hardware::block_device::read_store(lba, chunk).is_err() {",
-        " let n = u8::from(!super::super::wait::caller_gone());",
-        " if FAILED_CHECKS.fetch_add(n, Ordering::AcqRel) + n >= MAX_FAILED_CHECKS {",
-        " STATE.store(GAVE_UP, Ordering::Release);",
-    );
-    let got = between(STORE, "if crate::hardware::block_device::read_store(", "crate::sys::serial");
-    assert_eq!(got, code(count), "a failure counted for a caller already gone");
+fn only_a_head_read_whole_fails_the_disk() {
+    let arms = between(KEEP, "match head_verdict(&copy, read) {", "} else if present() {");
+    let want = "match head_verdict(&copy, read) { Head::Agrees => Verdict::Agrees, Head::Differs => Verdict::Failed, \
+                Head::ReadFailed(e) => return Err(e), } }";
+    assert_eq!(arms, code(want), "a failed read fails the disk");
+    assert_eq!(code(KEEP).matches("Verdict::Failed").count(), 4, "another way to fail it");
+    for text in [COPY, CHECK] {
+        assert!(!text.contains("check_against_disk"), "a second compare");
+        assert!(!text.contains("FAILED_CHECKS"), "failures counted against the disk");
+    }
 }

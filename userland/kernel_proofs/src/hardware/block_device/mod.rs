@@ -28,6 +28,11 @@ mod wait_since;
 #[path = "../../../../../src/hardware/block_device/boot_class.rs"]
 mod boot_class;
 
+// Whether the boot disk starts as the loader copy of the store does.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/head_verdict.rs"]
+mod head_verdict;
+
 // Which rows the pass of the toolchain list asks.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/boot_rule.rs"]
@@ -57,6 +62,8 @@ mod boot_groups_tests;
 #[cfg(test)]
 mod boot_inputs_tests;
 #[cfg(test)]
+mod boot_keep_tests;
+#[cfg(test)]
 mod boot_rule_tests;
 #[cfg(test)]
 mod boot_walk_tests;
@@ -64,6 +71,8 @@ mod boot_walk_tests;
 mod caller_wait_tests;
 #[cfg(test)]
 mod gave_up_tests;
+#[cfg(test)]
+mod head_verdict_tests;
 #[cfg(test)]
 mod other_disk_tests;
 #[cfg(test)]

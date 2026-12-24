@@ -23,10 +23,25 @@ use spin::Once;
 
 use super::announce::announce;
 use super::backend::Backend;
+use super::boot_keep::said;
 use super::gpt::{Extent, Places};
 use super::BlockDeviceError;
 
-static SELECTED: Once<(Backend, Places, Option<Extent>)> = Once::new();
+/// What the kept disk carries against the loader copy of the store
+/// (boot_keep.rs).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Verdict {
+    /// The store the loader read.
+    Agrees,
+    /// The boot disk, with another store: failed for the boot.
+    Failed,
+    /// Not the disk the loader read the copy from: the copy is set aside.
+    Foreign,
+    /// No copy to compare.
+    Unchecked,
+}
+
+static SELECTED: Once<(Backend, Places, Option<Extent>, Verdict)> = Once::new();
 static TOLD_NONE: AtomicBool = AtomicBool::new(false);
 
 /// The disk already kept for this boot, without asking any disk.
@@ -44,8 +59,26 @@ pub fn tools() -> Option<Extent> {
     SELECTED.get().and_then(|k| k.2)
 }
 
-pub(super) fn keep(b: Backend, p: Places, t: Option<Extent>) -> Backend {
-    SELECTED.call_once(|| (announce(b, &p, t), p, t)).0
+/// Keeps `b` with verdict `v`, unless a disk is kept already; gives back
+/// the kept disk and its verdict, so a pass that lost keeps nothing of its
+/// own.
+pub(super) fn keep(b: Backend, p: Places, t: Option<Extent>, v: Verdict) -> (Backend, Verdict) {
+    let k = SELECTED.call_once(|| (announce(b, &p, t), p, t, said(v)));
+    (k.0, k.3)
+}
+
+/// The verdict of the kept disk.
+pub(super) fn verdict() -> Option<Verdict> {
+    SELECTED.get().map(|k| k.3)
+}
+
+/// The kept disk for any read or write of it: DeviceFailure once it is
+/// failed for the boot.
+pub(super) fn usable() -> Result<Option<Backend>, BlockDeviceError> {
+    match SELECTED.get() {
+        Some(k) if k.3 == Verdict::Failed => Err(BlockDeviceError::DeviceFailure),
+        k => Ok(k.map(|k| k.0)),
+    }
 }
 
 pub(super) fn none() -> BlockDeviceError {

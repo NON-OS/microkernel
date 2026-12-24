@@ -24,17 +24,18 @@
 //! allows it. Nothing is kept while a driver that may hold it cannot say.
 
 use super::backend::Backend;
+use super::boot_keep::decide;
 use super::boot_loop::{walk, Outcome};
-use super::kept::{chosen, keep};
+use super::kept::usable;
 use super::settle::settle;
 use super::BlockDeviceError;
 
 pub fn selected() -> Result<Backend, BlockDeviceError> {
-    if let Some(b) = chosen() {
+    if let Some(b) = usable()? {
         return Ok(b);
     }
     match walk() {
-        Outcome::Match((b, places, tools)) => Ok(keep(b, places, tools)),
+        Outcome::Match(l) => decide(l),
         // A dead disk to every caller, so the data volume is held in RAM.
         Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),
         Outcome::Off => Err(BlockDeviceError::Dead),
