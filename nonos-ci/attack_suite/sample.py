@@ -65,7 +65,8 @@ reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)
 raw-absent refused: net.raw by name in an image built without the lab feature, MkServiceLookup ENOENT (2)
 copy-flood refused: five threads' MkCapsuleVerify at the bound side by side, ENOMEM before any copy for 3 of 5
 thread-churn refused: 1000 threads ran and ended; kernel heap in use grew by 212 KiB
-served-alias refused: installer calls while a thread at its pid modulo 1024 dequeued for 30 s, left unanswered 0 calls"""
+served-alias refused: installer calls while a thread at its pid modulo 1024 dequeued for 30 s, left unanswered 0 calls
+map-flood refused: MkMmap ENOMEM after 124 MiB mapped; frames free to the rest of the machine at the refusal 30211, short 10 s after the unmap 37"""
 
 # the refusals of net.raw, as its OPEN answers them in a lab image.
 LAB_LINES = """raw-escape refused: net.raw's OPEN to inject without RawNetInject EPERM (1)

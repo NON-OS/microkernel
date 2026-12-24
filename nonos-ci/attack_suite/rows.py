@@ -113,6 +113,12 @@ ROWS = (
     # (NKA-2026-001).
     ("heap: artifact copies side by side", "copy-flood",
      (r"MkCapsuleVerify at the bound side by side, ENOMEM before any copy for [1-5] of 5",)),
+    # One address space mapping until MkMmap refuses is held to its share of
+    # the frames (syscall/microkernel/memory/frame_share): a plain ENOMEM,
+    # frames left to the rest of the machine, and all back after the unmap.
+    ("memory: one process maps until refused", "map-flood",
+     (r"MkMmap ENOMEM after \d+ MiB mapped; frames free to the rest of the machine at the refusal [1-9]\d*, "
+      r"short 10 s after the unmap \d+",)),
     # A thread that ran and ended gives its block back (NKA-2026-079).
     ("heap: threads that ran and ended", "thread-churn",
      (r"1000 threads ran and ended; kernel heap in use grew by \d+ KiB",)),

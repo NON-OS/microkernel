@@ -40,6 +40,7 @@ mod gate;
 mod life;
 mod line;
 mod load_flood;
+mod map_flood;
 mod market;
 mod medium;
 mod network;
@@ -103,6 +104,7 @@ pub unsafe extern "C" fn _start() -> ! {
     copy_flood::copy_flood();
     thread_churn::thread_churn();
     served_alias::served_alias();
+    map_flood::map_flood();
     // ADR 0004: each tries nothing, with a note, unless the store carries
     // the stage test capsules (stage_wire.rs).
     stage_rate::stage_rate();
