@@ -30,6 +30,15 @@ use crate::arch::x86_64::acpi::tables::SdtHeader;
 /// that is not read is said once, not on every later scan.
 static SAID: AtomicBool = AtomicBool::new(false);
 
+/// Whether the last read of the blocks found a DSDT it could copy.
+static DSDT_READ: AtomicBool = AtomicBool::new(false);
+
+/// Whether the DSDT read at boot: false when the FADT names none, or names
+/// one that is not mapped or whose length is implausible (`copy_aml_block`).
+pub fn dsdt_read() -> bool {
+    DSDT_READ.load(Ordering::Relaxed)
+}
+
 /// Return the DSDT AML bytecode as an owned copy.
 ///
 /// The DSDT is not present in the XSDT-derived table registry; its physical
@@ -99,7 +108,9 @@ fn copy_aml_block(phys: u64, name: &[u8; 4], say: bool) -> Option<Vec<u8>> {
 pub fn aml_blocks() -> Vec<Vec<u8>> {
     let say = !SAID.swap(true, Ordering::Relaxed);
     let mut blocks = Vec::new();
-    if let Some(dsdt) = dsdt(say) {
+    let dsdt = dsdt(say);
+    DSDT_READ.store(dsdt.is_some(), Ordering::Relaxed);
+    if let Some(dsdt) = dsdt {
         blocks.push(dsdt);
     }
     // Every SSDT the root table pointed at. The parser records their physical

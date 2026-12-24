@@ -36,6 +36,15 @@ pub(crate) fn acpi_declared() -> Option<(bool, bool, bool, u16)> {
     None
 }
 
+/// Whether the kernel read a DSDT: what `acpi_declared` says of the battery,
+/// adapter, lid and zones comes from it. True where there is no ACPI.
+pub(crate) fn acpi_dsdt_read() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    return super::super::x86_64::acpi::aml::tables::dsdt_read();
+    #[cfg(not(target_arch = "x86_64"))]
+    true
+}
+
 /// Whether the ACPI tables declare a battery, None where they say nothing or
 /// there are none: the kernel's own scan, beside the capsule's report.
 pub(crate) fn acpi_tables_declare_battery() -> Option<bool> {
