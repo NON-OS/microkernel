@@ -28,11 +28,17 @@ mod keyring_types;
 thread_local! {
     static STORED: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
     static REFUSE_STORE: Cell<bool> = const { Cell::new(false) };
+    static ANSWER: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
 }
 
 /// The next stores are refused (`Full`), or taken again.
 pub fn refuse_store(refuse: bool) {
     REFUSE_STORE.set(refuse);
+}
+
+/// What the next retrieve answers: these bytes, or with None, `NotFound`.
+pub fn answer(bytes: Option<Vec<u8>>) {
+    ANSWER.with_borrow_mut(|a| *a = bytes);
 }
 
 /// Every key handed to the keyring on this thread.
@@ -52,6 +58,10 @@ pub mod keyring_capsule {
             s.push(data.to_vec());
             Ok(s.len() as u32)
         })
+    }
+
+    pub fn retrieve(_id: u32) -> Result<Vec<u8>, KeyringCapsuleError> {
+        super::ANSWER.with_borrow_mut(Option::take).ok_or(KeyringCapsuleError::NotFound)
     }
 }
 
