@@ -20,7 +20,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from nonos_repro_twice import QUICK, capsules, env_for, kernel_env, outputs, verdict
+import tomllib
+
+from nonos_repro_twice import (
+    QUICK, UNSIGNED_RELEASE, capsules, env_for, kernel_env, outputs, unsigned_args, verdict)
+
+ROOT = Path(__file__).resolve().parents[2]
 
 REG = [
     {"slug": "a", "build_std": "core,alloc", "prebuilt": "", "target": "x86_64-nonos-user"},
@@ -80,6 +85,32 @@ class Envs(unittest.TestCase):
         self.assertEqual(k1["NONOS_SIGNING_KEY"], "/k")
         self.assertNotEqual(k1["TZ"], k2["TZ"])
         self.assertNotIn("SOURCE_DATE_EPOCH", one)
+
+
+class Unsigned(unittest.TestCase):
+    def setUp(self):
+        with open(ROOT / "Cargo.toml", "rb") as f:
+            self.release = tomllib.load(f)["profile"]["release"]
+        self.set = dict(c.split("=", 1) for c in UNSIGNED_RELEASE)
+
+    def test_every_release_setting_is_carried(self):
+        # A release setting the dev overrides miss would build a kernel
+        # that is not the release kernel, and the check would compare
+        # something nobody ships.
+        for k, v in self.release.items():
+            want = f'"{v}"' if isinstance(v, str) else str(v).lower()
+            self.assertEqual(self.set.get(f"profile.dev.{k}"), want, k)
+
+    def test_dev_settings_release_leaves_at_default_are_reset(self):
+        self.assertEqual(self.set["profile.dev.debug-assertions"], "false")
+        self.assertEqual(self.set["profile.dev.incremental"], "false")
+        self.assertEqual(self.set['profile.dev.package."*".opt-level'],
+                         str(self.release["opt-level"]))
+
+    def test_each_override_is_one_config_argument(self):
+        args = unsigned_args()
+        self.assertEqual(args[0::2], ["--config"] * len(UNSIGNED_RELEASE))
+        self.assertEqual(tuple(args[1::2]), UNSIGNED_RELEASE)
 
 
 class Verdict(unittest.TestCase):

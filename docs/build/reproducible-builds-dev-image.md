@@ -74,7 +74,7 @@ tools/nonos-repro-twice --quick
 
 `--quick` builds a program with no services, the file service, a driver
 and an app of the toolkit
-([`tools/nonos_repro_twice/__init__.py:123`](../../tools/nonos_repro_twice/__init__.py#L123 "QUICK")),
+([`tools/nonos_repro_twice/__init__.py:148`](../../tools/nonos_repro_twice/__init__.py#L148 "QUICK")),
 from two clean trees of `HEAD`, and compares each file the two builds make
 by sha256, so a pass means the bytes are the same. It needs no key, and
 the kernel is left out unless `NONOS_SIGNING_KEY` names a key file. It
@@ -83,7 +83,7 @@ differs and exits 1. `--rev REV` checks another commit, and `--only SLUG
 ...` names the capsules to build in place of the four.
 
 Both trees sit at one path, as the flake builds every derivation at one
-path ([`tools/nonos-repro-twice:50`](../../tools/nonos-repro-twice#L50 "TREES")).
+path ([`tools/nonos-repro-twice:54`](../../tools/nonos-repro-twice#L54 "TREES")).
 Cargo names each path dependency outside a capsule's own workspace, such as
 `../libc`, by its absolute path, so two checkouts at different paths give
 different crate hashes and most capsules other bytes; `--apart` builds the
@@ -93,9 +93,20 @@ The kernel ELF is built too when `NONOS_SIGNING_KEY` names a key file,
 since a release kernel signs its manifest as it builds. Both kernels take the
 commit time as `SOURCE_DATE_EPOCH`, as make and nix give it: the manifest
 holds that time, and a kernel built without it holds 0
-([`tools/nonos_repro_twice/__init__.py:71-78`](../../tools/nonos_repro_twice/__init__.py#L71-L78 "kernel_env")). The loader embeds
+([`tools/nonos_repro_twice/__init__.py:96-103`](../../tools/nonos_repro_twice/__init__.py#L96-L103 "kernel_env")). The loader embeds
 the public keys and the kernel attest root, so it and the sealed image are
-compared on the machine that holds the keys, with `make twice` above:
+compared on the machine that holds the keys, with `make twice` above.
+
+With no key, `--unsigned-kernel` builds the release kernel twice with a
+zero signature: the release settings of `Cargo.toml`, given to the dev
+profile, since `build.rs` signs whatever cargo names release and refuses
+one with no key
+([`tools/nonos_repro_twice/__init__.py:48-59`](../../tools/nonos_repro_twice/__init__.py#L48-L59 "UNSIGNED_RELEASE")).
+That kernel is the release kernel but for the 64 bytes of `.nonos.sig`,
+which hold zeros in place of the Ed25519 signature of the manifest; the
+signature is deterministic, so one key over one manifest gives one kernel.
+
+On the machine that holds the keys:
 
 1. `tools/nonos-repro-twice` with `NONOS_SIGNING_KEY` naming the key
    file: every capsule and the kernel ELF, `REPRO: <n> files identical`.
