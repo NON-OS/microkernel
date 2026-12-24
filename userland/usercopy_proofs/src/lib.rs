@@ -22,10 +22,35 @@ extern crate alloc;
 
 pub mod arch;
 pub mod check;
+pub mod fs;
+pub mod heap;
+pub mod log;
 pub mod memory;
 pub mod model;
 pub mod smp;
 pub mod syscall;
+
+/// The payload of a message as src/ipc/nonos_channel ships it, beside a
+/// message that holds only its bytes.
+#[path = "../../../src/ipc"]
+pub mod ipc {
+    pub mod nonos_channel {
+        mod wipe;
+
+        pub use wipe::Payload;
+
+        /// A copy of `data` the heap may refuse.
+        pub fn copy(data: &[u8]) -> Result<alloc::vec::Vec<u8>, &'static str> {
+            wipe::try_copy(data)
+        }
+
+        pub mod message {
+            pub struct IpcMessage {
+                pub data: alloc::vec::Vec<u8>,
+            }
+        }
+    }
+}
 
 #[path = "../../../src/usercopy/mod.rs"]
 pub mod usercopy;

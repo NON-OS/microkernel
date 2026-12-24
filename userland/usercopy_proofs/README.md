@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:30`](src/lib.rs#L30 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:55`](src/lib.rs#L55 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -47,6 +47,16 @@ the usercopy readers and the crypto calls' `read_array` and `read_vec` mounted f
 `src/syscall/dispatch/crypto` with the kernel's `SyscallResult` (`src/syscall`). Each
 answers a kernel copy, every byte one a writer stored and read once, that does not
 move after the call returns; a word read as a word is one the writer stored.
+
+`src/tests/refusals.rs` drives each buffer a system call takes fallibly to its refusal. The
+test heap refuses every allocation of a thread that asks it to, and counts them
+([`heap.rs:64`](src/heap.rs#L64 "pub fn refusing")). The payload of an IPC send
+(`src/syscall/microkernel/ipc/payload_in.rs`), the bounce buffer of a data read
+(`src/syscall/microkernel/data/read_bounce.rs`), the usercopy `take_buffer` and the
+`Payload` of `src/ipc/nonos_channel` each answer ENOMEM and move no byte, where an
+infallible allocation would end in the OOM path; a range the caller does not hold is
+refused before the heap is asked. The volume behind the data read is a stand-in that
+counts its reads, so a refused read is seen to read nothing.
 
 ```sh
 cd userland/usercopy_proofs

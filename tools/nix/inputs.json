@@ -17238,9 +17238,13 @@
    ".cargo",
    "src/arch/paging/descriptor/flags.rs",
    "src/arch/paging/descriptor/x86_64.rs",
+   "src/ipc",
    "src/smp/serve.rs",
    "src/syscall/dispatch/crypto/aead/copy.rs",
    "src/syscall/dispatch/crypto/primitives/copy.rs",
+   "src/syscall/microkernel/data/read_bounce.rs",
+   "src/syscall/microkernel/errnos.rs",
+   "src/syscall/microkernel/ipc/payload_in.rs",
    "src/syscall/types/result.rs",
    "src/usercopy",
    "userland/usercopy_proofs"
