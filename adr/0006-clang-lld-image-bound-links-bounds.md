@@ -12,9 +12,9 @@ ADR 0006. Accepted with conditions, each met on these pages; the store of L1, th
 | a root outside the tool trees | 32, `STAMP_LINKS`, new | stamped links with the same stamp | ENOSPC |
 | stamps outside the tool trees | 128, `OUTSIDE_LINKS`, new | stamped links whose stamp lies in no tool tree | ENOSPC |
 | every rooted maker | 512, `ROOTED_LINKS`, new | stamped links | ENOSPC |
-| an unrooted process | 128, `OWNER_LINKS` as today ([`links.rs:34`](../userland/capsule_vfs/src/store/fdtable/links.rs#L34 "OWNER_LINKS")) | unstamped links of the maker | ENOSPC |
-| every unrooted maker | 1024, `MAX_LINKS` as today ([`links.rs:33`](../userland/capsule_vfs/src/store/fdtable/links.rs#L33 "MAX_LINKS")) | unstamped links | ENOSPC |
-| a target, a link name | 255 bytes ([`links.rs:36`](../userland/capsule_vfs/src/store/fdtable/links.rs#L36 "MAX_TARGET")), a moved name too | each | EINVAL, ENAMETOOLONG |
+| an unrooted process | 128, `OWNER_LINKS` as today ([`links.rs:39`](../userland/capsule_vfs/src/store/fdtable/links.rs#L39 "OWNER_LINKS")) | unstamped links of the maker | ENOSPC |
+| every unrooted maker | 1024, `MAX_LINKS` as today ([`links.rs:38`](../userland/capsule_vfs/src/store/fdtable/links.rs#L38 "MAX_LINKS")) | unstamped links | ENOSPC |
+| a target, a link name | 255 bytes ([`links.rs:41`](../userland/capsule_vfs/src/store/fdtable/links.rs#L41 "MAX_TARGET")), a moved name too | each | EINVAL, ENAMETOOLONG |
 | hops | 40 a request, both paths of a rename together | each request | ELOOP |
 
 A run counts its tool and its 4 children together, so no child takes more

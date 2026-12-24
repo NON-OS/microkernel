@@ -53,8 +53,9 @@ pub mod fs {
                 call_flagged(port, op, 0, body, cap)
             }
 
-            // As capsule_vfs link_rules.rs answers SETTIMES at the link
-            // `/tmp/l`: followed without the flag, ELOOP with it.
+            // As capsule_vfs answers SETTIMES at the own link `/tmp/l`, set
+            // either way, and at `/tmp/theirs`, a link of another process:
+            // EACCES asked not to follow (store/fdtable/link_times.rs).
             pub fn call_flagged(
                 _: u32,
                 op: u16,
@@ -63,8 +64,8 @@ pub mod fs {
                 _: usize,
             ) -> io::Result<Vec<u8>> {
                 crate::SENT.with(|s| s.borrow_mut().push((op, flags, body.to_vec())));
-                if body.starts_with(b"/tmp/l") && flags & REQ_NOFOLLOW != 0 {
-                    return Err(crate::err::vfs_err(-40));
+                if body.starts_with(b"/tmp/theirs") && flags & REQ_NOFOLLOW != 0 {
+                    return Err(crate::err::vfs_err(-13));
                 }
                 Ok(Vec::new())
             }

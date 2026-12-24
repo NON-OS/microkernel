@@ -77,7 +77,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_STORE_UNINSTALL => handlers::store_uninstall(store, req, sender_pid),
         OP_USAGE => handlers::usage(store, req, sender_pid),
         OP_CHMOD => handlers::chmod(store, req, sender_pid),
-        OP_SETTIMES => handlers::settimes(store, req, sender_pid),
+        OP_SETTIMES => handlers::settimes(store, req, sender_pid, || root.get().clone()),
         OP_HEALTHCHECK => handlers::healthcheck(req),
         OP_DIRSTAT => handlers::dirstat(store, req, sender_pid),
         OP_JOURNAL_TOUCH => handlers::journal_touch(store, req, sender_pid),

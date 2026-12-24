@@ -29,6 +29,11 @@ use super::rooted::Stamp;
 use super::types::Store;
 use crate::store::owned::tool_tree_of;
 
+// Beside this file, not below it, so the host proofs that mount links.rs
+// by path find it too.
+#[path = "link_times.rs"]
+mod link_times;
+
 /// The most unrooted links the store holds at once, and one process of them.
 pub(super) const MAX_LINKS: usize = 1024;
 pub(super) const OWNER_LINKS: usize = 128;
@@ -47,6 +52,10 @@ pub(super) struct Link {
     pub(super) stamp: Option<Stamp>,
     /// When it was made, in unix milliseconds, and its inode number.
     pub(super) born: u64,
+    /// Its last access and modification, born until utimensat sets them
+    /// (link_times.rs); no read moves them.
+    pub(super) accessed: u64,
+    pub(super) modified: u64,
     pub(super) ino: u64,
 }
 
@@ -70,11 +79,11 @@ impl Store {
         Some((link.target.as_str(), link.owner, link.stamp.as_ref()))
     }
 
-    /// The target length, birth time and inode number of the link at
-    /// `path`, as lstat(2) shows them.
-    pub fn link_stat(&self, path: &str) -> Option<(u64, u64, u64)> {
+    /// The target length, the modification, access and birth times, and
+    /// the inode number of the link at `path`, as lstat(2) shows them.
+    pub fn link_stat(&self, path: &str) -> Option<(u64, [u64; 3], u64)> {
         let l = self.links.get(path)?;
-        Some((l.target.len() as u64, l.born, l.ino))
+        Some((l.target.len() as u64, [l.modified, l.accessed, l.born], l.ino))
     }
 
     /// Whether a link at or below `dir` is one `may` refuses, asked with

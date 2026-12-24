@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! set_times follows a link to its target; set_times_nofollow asks the file
-//! service not to, and a link there is refused ELOOP rather than the times
-//! of its target set.
+//! service not to, which sets the times of a link there itself, as Linux
+//! does, and an error the service answers comes back as it is.
 
 #![feature(io_error_more)]
 
@@ -39,8 +39,9 @@ fn set_times_follows_and_nofollow_asks_not_to() -> io::Result<()> {
 }
 
 #[test]
-fn nofollow_at_a_link_is_a_loop_and_follow_sets_the_target() {
+fn nofollow_at_a_link_sets_the_link_and_a_refusal_comes_back() {
     assert!(meta::set_times(Path::new("/tmp/l"), times()).is_ok());
-    let error = meta::set_times_nofollow(Path::new("/tmp/l"), times()).unwrap_err();
-    assert_eq!(error.kind(), ErrorKind::FilesystemLoop);
+    assert!(meta::set_times_nofollow(Path::new("/tmp/l"), times()).is_ok());
+    let error = meta::set_times_nofollow(Path::new("/tmp/theirs"), times()).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::PermissionDenied);
 }

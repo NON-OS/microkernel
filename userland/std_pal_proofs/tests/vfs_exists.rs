@@ -34,7 +34,8 @@ fn lstat_reports_the_link_and_stat_its_target() -> io::Result<()> {
     use sys::fs::nonos::attr::FileAttr;
 
     let FileAttr(size, dir, times, writable, link) = stat::lstat(path::Path::new("l"))?;
-    assert_eq!((size, dir, times, writable, link), (7, false, [40, 40, 40], false, true));
+    assert_eq!((size, dir, writable, link), (7, false, false, true));
+    assert_eq!(times, [41, 42, 43], "modified, accessed, born, each from its own word");
     let FileAttr(size, dir, _, _, link) = stat::stat(path::Path::new("l"))?;
     assert_eq!((size, dir, link), (5, true, false));
     Ok(())

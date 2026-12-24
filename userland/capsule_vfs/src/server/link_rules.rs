@@ -35,13 +35,14 @@ pub fn follows_last(op: u16, flags: u16) -> bool {
 
 /// What an op that does not follow meets at a link in its last component:
 /// OPEN asked not to follow finds a loop and MKDIR finds the name taken;
-/// the ops that act on the link itself, and the stat that asked not to
-/// follow, go on to their handlers; the store ops would act through it.
+/// the ops that act on the link itself, and the stat and the times asked
+/// not to follow, go on to their handlers; the store ops would act through
+/// it.
 pub fn refuse_at_link(op: u16, flags: u16) -> Result<(), i32> {
     match op {
         OP_MKDIR => Err(EEXIST),
         OP_UNLINK | OP_RMDIR | OP_RENAME | OP_COPY | OP_SYMLINK | OP_READLINK => Ok(()),
-        OP_STAT if flags & REQ_NOFOLLOW != 0 => Ok(()),
+        OP_STAT | OP_SETTIMES if flags & REQ_NOFOLLOW != 0 => Ok(()),
         _ => Err(ELOOP),
     }
 }
@@ -57,14 +58,16 @@ pub fn excl(rest: &[u8]) -> bool {
 /// `caller` under the one root `root`: a link is moved, replaced or read
 /// only by a caller that may use it, so none is set down where another
 /// root follows it, and looked at unfollowed by one that may use it or
-/// holds its stamp. A removal names nothing, so it is held to no maker.
+/// holds its stamp; its times are set only by one that may use it. With
+/// follow, `to` is no link, so SETTIMES meets none here. A removal names
+/// nothing, so it is held to no maker.
 pub fn refused_use(store: &Store, op: u16, to: &str, caller: u32, root: &OneRoot<'_>) -> bool {
     let at = store.link_at(to);
     match op {
         OP_RENAME => {
             store.foreign_links(to, |stamp, maker| root.get().may_use(stamp, maker, caller))
         }
-        OP_READLINK => {
+        OP_READLINK | OP_SETTIMES => {
             at.is_some_and(|(_, maker, stamp)| !root.get().may_use(stamp, maker, caller))
         }
         OP_STAT => at.is_some_and(|(_, maker, stamp)| !root.get().may_look(stamp, maker, caller)),

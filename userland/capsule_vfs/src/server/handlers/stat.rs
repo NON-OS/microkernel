@@ -57,13 +57,13 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         return encode_response(OP_STAT, req.flags, req.request_id, EINVAL, &[]);
     };
     if req.flags & REQ_NOFOLLOW != 0 {
-        if let Some((size, born, ino)) = store.link_stat(&path) {
+        if let Some((size, times, ino)) = store.link_stat(&path) {
             return encode_response(
                 OP_STAT,
                 req.flags,
                 req.request_id,
                 0,
-                &link_body(size, born, ino),
+                &link_body(size, times, ino),
             );
         }
     }
@@ -94,14 +94,15 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
 }
 
 /// The reply body for a link (store/fdtable/links.rs) in the layout above:
-/// its target length, `FLAG_LINK`, its birth time three times, its inode
-/// number and all permission bits, as lstat(2) shows a link.
-fn link_body(size: u64, born: u64, ino: u64) -> Vec<u8> {
+/// its target length, `FLAG_LINK`, its modification, access and birth
+/// times, its inode number and all permission bits, as lstat(2) shows a
+/// link.
+fn link_body(size: u64, times: [u64; 3], ino: u64) -> Vec<u8> {
     let mut body = Vec::with_capacity(48);
     body.extend_from_slice(&size.to_le_bytes());
     body.extend_from_slice(&FLAG_LINK.to_le_bytes());
-    for _ in 0..3 {
-        body.extend_from_slice(&born.to_le_bytes());
+    for t in times {
+        body.extend_from_slice(&t.to_le_bytes());
     }
     body.extend_from_slice(&ino.to_le_bytes());
     body.extend_from_slice(&0o777u32.to_le_bytes());

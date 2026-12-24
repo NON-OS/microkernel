@@ -42,7 +42,7 @@ already followed by the walk, may take a link when all of these hold:
 
 1. **The gate.** `rooted_op` admits `OP_SYMLINK` and `OP_READLINK`, and
    `paths_named` counts one path for each, the link path
-   ([`rooted_ops.rs:57`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L57 "paths_named")),
+   ([`rooted_ops.rs:58`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L58 "paths_named")),
    so `within` asks the root of it
    ([`rooted.rs:53`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L53 "within")).
    The target text is not a path the gate reads; rule 5 holds it.
@@ -60,7 +60,7 @@ already followed by the walk, may take a link when all of these hold:
 
 `make_link(path, target, owner, root)` takes the root with no default. For
 `Unrooted` it keeps `link_place` byte for byte
-([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "link_place"));
+([`links.rs:65`](../userland/capsule_vfs/src/store/fdtable/links.rs#L65 "link_place"));
 for `Rooted(R)` it asks `rooted_place(R, P)`, rules 2 to 4. The second
 clause of rule 4, no place that holds a hidden tree, binds an unstamped
 link too, on make and on move; on main no place `link_place` admits holds

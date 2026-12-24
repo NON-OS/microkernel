@@ -25,6 +25,7 @@ else here is.
 | [built-l1](0006-clang-lld-image-bound-links-built-l1.md) | the record of L1, the store, as built |
 | [built-l2](0006-clang-lld-image-bound-links-built-l2.md) | the record of L2, the walk, as built |
 | [built-l3](0006-clang-lld-image-bound-links-built-l3.md) | the record of L3, the gate, as built |
+| [built-times](0006-clang-lld-image-bound-links-built-times.md) | the times of a link, set by utimensat with AT_SYMLINK_NOFOLLOW, as built |
 | [review](0006-clang-lld-image-bound-links-review.md) | the review rounds, each finding, each condition and where it is met |
 
 ## Context
@@ -38,7 +39,7 @@ and `OP_SYMLINK` and `OP_READLINK` are not among them, so both are refused
 EACCES ([`refuse.rs:53`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L53 "EACCES")).
 The store would refuse them anyway: a link stands only strictly below
 `/tmp/` and outside the tool trees
-([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "link_place")),
+([`links.rs:65`](../userland/capsule_vfs/src/store/fdtable/links.rs#L65 "link_place")),
 and every run root lies in a tool tree
 ([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")).
 The ABI says the same

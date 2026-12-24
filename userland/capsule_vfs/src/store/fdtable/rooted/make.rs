@@ -83,7 +83,9 @@ impl Store {
         self.link_room(stamp.as_ref(), owner)?;
         let (target, born, ino) =
             (String::from(target), super::super::time::now_ms(), super::super::ino::next());
-        self.links.insert(String::from(path), Link { target, owner, stamp, born, ino });
+        let (accessed, modified) = (born, born);
+        let link = Link { target, owner, stamp, born, accessed, modified, ino };
+        self.links.insert(String::from(path), link);
         Ok(())
     }
 
