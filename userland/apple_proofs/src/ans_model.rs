@@ -5,13 +5,47 @@
 //! could harm the disk: a command to a namespace but the first, any I/O
 //! opcode but a read, an admin command but the three of a start, DMA the TCB
 //! does not allow, a doorbell before its memory is published, and a tag
-//! started while its TCB still stands.
+//! started while its TCB still stands. `ans_model_iop.rs` has its coprocessor and SART.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, VecDeque};
 
+use crate::apple::coproc_memory_types::DmaFrames;
+
+/// What goes wrong, once armed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Break {
+    ResetHold,
+    ResetRelease,
+    NoWindow,
+    NoHello,
+    /// The crash log asked for again, in the handshake or once live.
+    Crash,
+    /// RTKit names the address of its buffer itself.
+    OwnAddress,
+    NoSleep,
+    /// Crashed once the controller is off, before it sleeps.
+    CrashQuiet,
+    NoBootStatus,
+    Enabled,
+    ShallowQueue,
+    BigPages,
+    NoNvm,
+    NeverReady,
+    Fatal,
+    NeverOff,
+    /// The admin command of this opcode: no answer, a failure, another tag,
+    /// or a TCB that stays.
+    Silent(u8),
+    Status(u8),
+    WrongTag(u8),
+    Sticky(u8),
+    NoBlocks,
+}
+
 #[derive(Default)]
 pub struct Machine {
+    pub broken: Cell<Option<Break>>,
     pub mem: RefCell<BTreeMap<u64, u8>>,
     pub regs: RefCell<BTreeMap<u32, u64>>,
     pub log: RefCell<Vec<(u32, u64)>>,
@@ -28,15 +62,52 @@ pub struct Machine {
     pub waiting: RefCell<VecDeque<u32>>,
     pub disk: RefCell<BTreeMap<u64, u8>>,
     pub cpu: Cell<u32>,
+    pub held: Cell<bool>,
+    pub sart: RefCell<BTreeMap<u32, u32>>,
+    pub to_ap: RefCell<VecDeque<(u64, u64)>>,
+    pub first: Cell<u64>,
+    pub asleep: Cell<bool>,
 }
 
 pub const BLOCKS: u64 = 1000;
 
-/// The machine as a port.
+/// The machine as a port, a mailbox and a SART.
 #[derive(Clone, Copy)]
 pub struct Dev<'a>(pub &'a Machine);
 
+/// The memory of the machine, given back only when nothing can reach it.
+pub struct Frames<'a> {
+    pub m: &'a Machine,
+    pub out: BTreeMap<u64, u64>,
+    next: u64,
+}
+
+impl DmaFrames for Frames<'_> {
+    fn take(&mut self, len: u64) -> Option<u64> {
+        let pa = 0x8_0000_0000 + self.next;
+        self.next += len;
+        self.m.dirty.set(true);
+        self.out.insert(pa, len);
+        Some(pa)
+    }
+
+    fn give_back(&mut self, pa: u64, len: u64) {
+        assert_eq!(self.out.remove(&pa), Some(len), "memory given back twice or wrong");
+        assert!(!self.m.sart_lets(pa, len), "given back while the SART allows it");
+        let rings = len == 7 * 0x4000;
+        assert!(!rings || !self.m.ready.get(), "the rings given back while it is on");
+    }
+}
+
 impl Machine {
+    pub fn frames(&self) -> Frames<'_> {
+        Frames { m: self, out: BTreeMap::new(), next: 0 }
+    }
+
+    pub fn is(&self, b: Break) -> bool {
+        self.broken.get() == Some(b)
+    }
+
     pub fn reg(&self, at: u32) -> u64 {
         self.regs.borrow().get(&at).copied().unwrap_or(0)
     }

@@ -94,4 +94,9 @@ impl Tags {
     pub fn count(&self) -> usize {
         self.out.iter().flatten().count()
     }
+
+    /// The buffer of any tag out, and its tag free.
+    pub fn drain(&mut self) -> Option<Buffer> {
+        self.out.iter_mut().filter_map(Option::take).find_map(|o| o.buffer)
+    }
 }

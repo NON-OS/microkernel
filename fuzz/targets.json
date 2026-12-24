@@ -1334,6 +1334,10 @@
     },
     {
       "crate": "userland/apple_proofs",
+      "target": "ans_start"
+    },
+    {
+      "crate": "userland/apple_proofs",
       "target": "sart"
     },
     {

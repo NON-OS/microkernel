@@ -21,7 +21,8 @@
 //! `asc_mailbox` and the `rtkit` files only compute and are tested and
 //! fuzzed off the target
 //! (userland/apple_proofs); `window`, `asc_window` and `sysregs` are where
-//! they meet the machine.
+//! they meet the machine. The `ans` and `sart` files only compute too, and
+//! no window is behind them: nothing here meets the SSD.
 
 pub mod aic;
 pub mod aic_event;
@@ -32,13 +33,20 @@ pub mod ans_buffer;
 pub mod ans_command;
 mod ans_cursor;
 pub mod ans_entry;
+pub mod ans_live;
 pub mod ans_namespace;
 pub mod ans_queue;
 pub mod ans_queue_types;
 pub mod ans_read;
 pub mod ans_regs;
 pub mod ans_send;
+pub mod ans_start;
+pub mod ans_start_types;
+mod ans_step;
 pub mod ans_tags;
+mod ans_undo;
+mod ans_up;
+mod ans_up_admin;
 pub mod asc_mailbox;
 pub mod asc_window;
 pub mod coproc_memory;
@@ -77,6 +85,7 @@ pub mod rtkit_system;
 pub mod sart;
 mod sart_error;
 pub mod sart_layout;
+pub mod sart_memory;
 mod sart_slot;
 pub mod smc;
 pub mod smc_battery;

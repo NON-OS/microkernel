@@ -24,9 +24,10 @@
 //!
 //! Anything else the controller says is a fault, and so is a command past
 //! its deadline: the rings then take and complete nothing, and the buffers
-//! still out do not come back. Pure over `AnsPort`.
+//! still out come back only for a `Stopped`, made once the controller is
+//! seen to be off. Pure over `AnsPort`.
 
-use super::ans_command::IO_DEPTH;
+use super::ans_command::{Buffer, IO_DEPTH};
 use super::ans_cursor::Cursor;
 use super::ans_entry::TCB_BYTES;
 pub use super::ans_queue_types::*;
@@ -101,5 +102,11 @@ impl Queues {
         p.write32(bell, u32::from(cursor.head()));
         let buffer = self.tags.release(tag);
         Ok(Some(Done { ring, tag, status: c.status >> 1, result: c.result, buffer }))
+    }
+
+    /// A buffer of a command that never completed, once the controller is off.
+    pub fn take_back(&mut self, _off: &Stopped) -> Option<Buffer> {
+        self.fault.get_or_insert(Fault::Off);
+        self.tags.drain()
     }
 }

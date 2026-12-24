@@ -63,6 +63,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "ans_start"
+path = "fuzz_targets/ans_start.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "asc_mailbox"
 path = "fuzz_targets/asc_mailbox.rs"
 test = false

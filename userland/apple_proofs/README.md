@@ -34,6 +34,12 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   against its registers by plain numbers. The M5 `sart,coastguard` is refused
   by name with no register touched, an entry of the firmware is never
   written, and a write that does not hold is found.
+- `ans_*.rs`: the NVMe controller of Apple against a model machine with a
+  disk, a coprocessor and a SART. The model panics on any I/O command but a
+  read of namespace 1, on DMA the TCB does not name, on a tag used while its
+  TCB stands, and on memory given back while the SART allows it. A fault at
+  each step of the start leaves nothing in the SART; memory is kept only when
+  the part that could reach it was not seen to stop.
 
 These pin the decisions and register writes against the register fields and offsets Linux AIC
 driver and Apple PMU header give. They say nothing about the hardware itself:
