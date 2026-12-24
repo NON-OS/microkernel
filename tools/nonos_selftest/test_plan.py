@@ -56,7 +56,7 @@ class Plan(unittest.TestCase):
     def test_the_attest_image_is_built_before_its_boot_with_the_boots_variables(self):
         (a,) = boots.plan(["attest"], self.root, "o")
         self.assertEqual(a.build[:3], ["make", "--no-print-directory", "nonos-mk-attest-refusal-image"])
-        self.assertEqual(a.build[3:], [w for w in a.cmd[3:] if "_LOG=" not in w])
+        self.assertEqual(a.build[3:], [w for w in a.cmd[3:] if "_LOG=" not in w and not w.startswith("QEMU_")])
 
     def test_every_make_lane_builds_a_test_image(self):
         for b in boots.plan(None, self.root, "o"):

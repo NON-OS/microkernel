@@ -39,6 +39,11 @@ BETWEEN = 300
 # What the boot and its build both give make: the same variables, so the
 # the make of the boot finds the outputs current of the build.
 VARS = ["NONOS_DEV=1", "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", "NONOS_TEST_IMAGE=1"]
+# The machine of a make lane boot: an intel-iommu with interrupt remapping
+# and every virtio device behind it (mk/10-qemu.mk), the machine of the IOMMU
+# lane. A test image confines device DMA, so on a machine with no unit the
+# kernel stops at once (src/memory/iommu/no_iommu_refusal.rs).
+IOMMU = "QEMU_IOMMU=intel"
 def build_cmd():
     """What nonos-mk-run-serial-log boots, built and not booted (mk/40-boot-qemu.mk)."""
     return ["make", "--no-print-directory", "nonos-mk-run-serial-log-image", *VARS]
@@ -51,7 +56,7 @@ def boot_cmd(log):
     the capsule boot: on nat the desktop fetched the anonymity directory
     through an uplink beside the suite, which needs no peer past the host."""
     return ["make", "--no-print-directory", "nonos-mk-run-serial-log-boot", f"QEMU_SERIAL_LOG={log}",
-            "QEMU_NET_MODE=isolated", *VARS]
+            "QEMU_NET_MODE=isolated", IOMMU, *VARS]
 
 
 def until():

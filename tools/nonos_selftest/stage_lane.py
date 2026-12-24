@@ -39,9 +39,11 @@ def build_cmd():
 
 def boot_cmd(image, log):
     """The network is isolated, as that of the capsule boot: every attempt is
-    judged by the answer of the kernel here, and none needs a peer."""
+    judged by the answer of the kernel here, and none needs a peer. The
+    machine is that of the IOMMU lane, as for every make lane boot."""
     return ["nix", "run", ".#qemu", "--", "--image", image, "--fresh", "--headless",
-            "--smp", str(CPUS), "--mem", MEM, "--net", "isolated", "--serial", log]
+            "--smp", str(CPUS), "--mem", MEM, "--net", "isolated", "--serial", log,
+            "--lane", "iommu=intel"]
 
 
 # The stage reaper runs last: it waits for the attack capsule and

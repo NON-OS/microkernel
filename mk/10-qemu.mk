@@ -58,6 +58,21 @@ iommu_virtio = $(foreach d,virtio-blk-pci virtio-net-pci virtio-rng-pci virtio-v
 	$(eval _iommu_args := $(patsubst $(d),$(d)$(_boot_comma)$(QEMU_IOMMU_VIRTIO),\
 	$(subst $(d)$(_boot_comma),$(d)$(_iv),$(_iommu_args)))))$(_iommu_args)
 iommu_virtio_args = $(eval _iommu_args := $(1))$(call iommu_virtio)
+# QEMU_IOMMU=intel boots a serial lane behind an intel-iommu with interrupt
+# remapping, the machine of the IOMMU lane and of `--lane iommu=intel`: the
+# interrupt controller split, the unit first, and every virtio device sending
+# its DMA through it. A kernel that requires a unit confining DMA stops at once
+# on a machine without one. Empty, the machine has none.
+QEMU_IOMMU ?=
+ifeq ($(QEMU_IOMMU),intel)
+QEMU_MACHINE_ARGS = -machine q35,kernel-irqchip=split -device intel-iommu,$(QEMU_IOMMU_OPTS)
+qemu_devices = $(call iommu_virtio_args,$(1))
+else ifeq ($(QEMU_IOMMU),)
+QEMU_MACHINE_ARGS = -machine q35
+qemu_devices = $(1)
+else
+$(error QEMU_IOMMU=$(QEMU_IOMMU): intel, or empty for no IOMMU)
+endif
 QEMU_BLK_IMG := $(TARGET_DIR)/qemu-virtio-blk.img
 QEMU_OVMF_VARS_RW := $(TARGET_DIR)/qemu-OVMF_VARS.fd
 QEMU_BLK := -drive "file=$(QEMU_BLK_IMG),if=none,id=vd0,format=raw" -device virtio-blk-pci,drive=vd0
