@@ -25,6 +25,8 @@ mod fit;
 mod flush;
 mod found;
 mod geometry;
+mod gone_rule;
+mod gone_said;
 mod gpt;
 mod identify;
 pub mod import_read_rule;

@@ -114,6 +114,7 @@ pub mod idt_vectors;
 #[cfg(test)]
 pub mod block_lend;
 pub mod direct_pick;
+pub mod gone_rule;
 pub mod import_read;
 pub mod iommu_command;
 #[cfg(test)]

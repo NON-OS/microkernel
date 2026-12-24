@@ -21,5 +21,5 @@ use super::BlockDeviceError;
 
 pub fn flush() -> Result<(), BlockDeviceError> {
     let b = selected()?;
-    (b.disk.flush)(b.key)
+    super::gone_said::note((b.disk.flush)(b.key))
 }

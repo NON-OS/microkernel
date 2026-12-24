@@ -37,14 +37,14 @@ pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
     if copy_answers && super::mirror::read(lba, out) {
         return Ok(());
     }
-    read_on(selected()?, lba, out)
+    super::gone_said::note(read_on(selected()?, lba, out))
 }
 
 /// A read from the disk already kept, never from the loader copy and never
 /// a probe: `Dead` while no disk is kept. The tools partition is checked
 /// against the roots of the kernel, not the copy.
 pub fn read_kept(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
-    read_on(super::kept::chosen().ok_or(BlockDeviceError::Dead)?, lba, out)
+    super::gone_said::note(read_on(super::kept::chosen().ok_or(BlockDeviceError::Dead)?, lba, out))
 }
 
 /// A read from one named backend, for the probe that picks the backend.
