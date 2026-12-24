@@ -148,6 +148,9 @@ fn an_ap_short_of_a_guard_says_so_and_waits_to_be_parked_before_it_goes_on() {
     assert!(
         armed < want && want < check && check < said && said < wait && wait < idt && idt < user
     );
+    // One step of `finish`, answered by the checkpoint after it.
+    let step = at("arm_guards_or_park(cpu_id);checkpoint(cpu_id);");
+    assert!(wait < step && step < idt);
     let park = read("smp/ap/park.rs");
     let body =
         &park[park.find("pub(super)fnwait_to_park(cpu_id:u32)->!{").expect("wait_to_park")..];
