@@ -1265,7 +1265,7 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than those of the kernel.
-.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-proof-sme nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-proof-sme nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-esp nonos-mk-arm-gui-run
 #
 # ARM_CAPSULES names capsules, by slug, for the kernel to carry. Each is built
 # for aarch64-nonos-user, signed and enrolled under the capsule policy root
@@ -1401,18 +1401,17 @@ nonos-mk-arm-run: nonos-mk-arm-image
 # The name earlier lanes used for the Image boot, which is now every boot.
 nonos-mk-arm-run-image: nonos-mk-arm-run
 
-# The desktop needs a framebuffer, so this swaps -nographic for a virtio-gpu and
-# keeps the serial log on the terminal. virt has no VGA to fall back on: without
-# a display device the compositor has nothing to draw into.
-ARM_GUI_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 2048 \
-		-device virtio-gpu-pci -device virtio-keyboard-pci \
-		-device virtio-tablet-pci -device virtio-rng-pci \
-		-serial mon:stdio
+# The desktop from its ESP: the kernel stops at its check of the loader when
+# QEMU enters it with -kernel, and at the IOMMU posture with no SMMU, so it is
+# booted by edk2 on the machine of tools/nonos_qemu/arm.py. ARM_GUI_LANE is
+# gpu=gop-only for a linear framebuffer in place of the virtio GPU.
+ARM_GUI_LANE ?=
+ARM_GUI_QEMU := tools/nonos-qemu --arch aarch64 --image $(ARM_ESP_DIR) --mem 2G \
+		$(if $(ARM_GUI_LANE),--lane $(ARM_GUI_LANE))
 
-nonos-mk-arm-gui-run: nonos-mk-arm-gui
-	@$(LLVM_OBJCOPY) -O binary $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel $(ARM_IMAGE)
+nonos-mk-arm-gui-run: nonos-mk-arm-gui-esp
 	@echo "Booting aarch64 desktop under QEMU..."
-	@qemu-system-aarch64 $(ARM_GUI_QEMU_FLAGS) -kernel $(ARM_IMAGE)
+	@$(ARM_GUI_QEMU)
 
 # The Linux lane on aarch64, as nonos-mk-run-serial-log is on x86_64: the
 # desktop kernel, which carries the Linux personality, booted on virt with
@@ -1422,21 +1421,15 @@ nonos-mk-arm-gui-run: nonos-mk-arm-gui
 # it. The serial console goes to QEMU_SERIAL_LOG, and QEMU stops at power
 # off.
 ARM_BLK_IMG := $(TARGET_DIR)/qemu-virtio-blk-aarch64.img
-ARM_LINUX_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 2048 \
-		-device virtio-gpu-pci -device virtio-keyboard-pci \
-		-device virtio-tablet-pci -device virtio-rng-pci \
-		-drive "file=$(ARM_BLK_IMG),if=none,id=vd0,format=raw" -device virtio-blk-pci,drive=vd0 \
-		-display none -no-reboot
 
 .PHONY: nonos-mk-arm-serial-log
 nonos-mk-arm-serial-log:
 	@$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
 		QEMU_BLK_IMG=$(ARM_BLK_IMG) $(ARM_BLK_IMG).store.stamp
-	@$(MAKE) --no-print-directory nonos-mk-arm-gui
-	@$(LLVM_OBJCOPY) -O binary $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel $(ARM_IMAGE)
+	@$(MAKE) --no-print-directory nonos-mk-arm-gui-esp
 	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
 	@echo "Booting the aarch64 desktop under QEMU, serial to $(QEMU_SERIAL_LOG)..."
-	@qemu-system-aarch64 $(ARM_LINUX_QEMU_FLAGS) -serial "file:$(QEMU_SERIAL_LOG)" -kernel $(ARM_IMAGE)
+	@$(ARM_GUI_QEMU) --headless --store-disk $(ARM_BLK_IMG) --serial $(QEMU_SERIAL_LOG)
 
 nonos-mk-core: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-core,microkernel-core)
@@ -1628,12 +1621,6 @@ DESKTOP_BASE_SLUGS := proof-io ramfs keyring entropy crypto vfs \
 DESKTOP_BASE_CAPSULE_ARTIFACTS := \
 		$(foreach s,$(DESKTOP_BASE_SLUGS),$($(s)_ARTIFACTS))
 
-# The same capsules signed, without the attestation trailer. A profile built
-# without the STARK spawn gate never reads one, and depending on it would drag
-# the whole enrolment in.
-DESKTOP_BASE_SIGNED_ARTIFACTS := \
-		$(foreach s,$(DESKTOP_BASE_SLUGS),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
-
 # The policy root enrols every capsule the STARK spawn gate will admit, tool
 # capsules included, so it belongs with the profile that compiles that gate in.
 DESKTOP_GUI_CAPSULE_ARTIFACTS := $(DESKTOP_BASE_CAPSULE_ARTIFACTS) \
@@ -1683,25 +1670,19 @@ nonos-mk-smp-prod: $(DESKTOP_GUI_CAPSULE_ARTIFACTS) \
 		nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-desktop-gui + nonos-smp,microkernel-desktop-gui$(_boot_comma)nonos-smp)
 
-# The desktop for aarch64. The capsule pass runs as a sub-make so
-# NONOS_USER_TARGET reaches the artefact paths, which are expanded when the
-# rules are read and so cannot be redirected by a target-specific variable.
-# Signing runs over the aarch64 ELFs, and the certificates it writes land in
-# the shared trust directory, so an x86_64 image built earlier needs its own
-# capsule pass again before it will boot.
-nonos-mk-arm-gui-capsules: $(DESKTOP_BASE_SIGNED_ARTIFACTS) $(ZK_POLICY_ROOT)
+# The desktop for aarch64: nonos-mk-arm and nonos-mk-arm-esp with the desktop
+# capsules in the kernel. Signing runs over the aarch64 ELFs, and the
+# certificates it writes land in the shared trust directory, so an x86_64
+# image built earlier needs its own capsule pass again before it will boot.
+# virt has no PS/2, so its keyboard and tablet need the virtio-input driver.
+ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) driver-virtio-input" \
+		ARM_KERNEL_FEATURES=microkernel-desktop-base$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input
 
 nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
-	@$(MAKE) NONOS_USER_TARGET=aarch64-nonos-user \
-		NONOS_ENROLLED_CAPSULES="$(DESKTOP_BASE_SLUGS)" nonos-mk-arm-gui-capsules
-	@echo "Building kernel (aarch64, microkernel-desktop-base)..."
-	@$(call nonos_make_ceiling,microkernel-desktop-base$(_boot_comma)nonos-arch-preview)
-	@NONOS_USER_TARGET=aarch64-nonos-user \
-		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
-		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(nonos_with_ceiling) $(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
-		--no-default-features \
-		--features microkernel-desktop-base$(_boot_comma)nonos-arch-preview
+	@$(MAKE) --no-print-directory $(ARM_GUI) nonos-mk-arm
+
+nonos-mk-arm-gui-esp: nonos-mk-check-deps nonos-mk-ensure-signing-key
+	@$(MAKE) --no-print-directory $(ARM_GUI) nonos-mk-arm-esp
 
 # The image that ships runs every core it finds. Real machines have several,
 # and a race only one core hides is still a race; the four-cpu QEMU lane

@@ -125,8 +125,8 @@ class Ceiling(unittest.TestCase):
                 self.assertEqual(last, f"\t@$(call nonos_make_ceiling,{features})")
                 self.assertIn("$(nonos_with_ceiling) $(CARGO) build", line)
                 found.append(features)
-        self.assertEqual(sorted(found), ["$(2)", "$(ARM_KERNEL_FEATURES)", "microkernel-desktop-base,nonos-arch-preview",
-                                         "microkernel-terminal-only", "nonos-ntp-smoketest"])
+        self.assertEqual(sorted(found), ["$(2)", "$(ARM_KERNEL_FEATURES)", "microkernel-terminal-only",
+                                         "nonos-ntp-smoketest"])
 
 
 if __name__ == "__main__":

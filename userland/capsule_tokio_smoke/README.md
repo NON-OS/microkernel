@@ -35,7 +35,7 @@ service ends the bench early
   ([`entry.rs:151-153`](../../src/userspace/init/entry.rs#L151-L153 "run_tokio_smoke")). Only
   `microkernel-desktop-gui-async-gate`, the desktop plus this test, turns that feature on
   ([`Cargo.toml:1547-1550`](../../Cargo.toml#L1547-L1550 "microkernel")); the desktop tool set
-  leaves it out ([`mk/20-build.mk:1595`](../../mk/20-build.mk#L1595 "tokio")).
+  leaves it out ([`mk/20-build.mk:1588`](../../mk/20-build.mk#L1588 "tokio")).
 - The terminal treats `tokio-smoke` as a store tool name
   ([`classify_tool.rs:31`](../capsule_terminal/src/jobs/classify_tool.rs#L31 "STORE_TOOLS")), but
   the store disk (`NONOS_STORE_DEMO_ENTRIES` in `mk/40-boot-disk.mk`,
