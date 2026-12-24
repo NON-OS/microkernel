@@ -7,7 +7,7 @@ surface.
 
 ## Microkernel contract
 
-- The device list gives the candidates ([`discover.rs:27`](../src/discover.rs#L27 "device_list")); a claim and an MMIO map
+- The device list (MkDeviceList) gives the candidates ([`discover.rs:27`](../src/discover.rs#L27 "device_list")); a claim and an MMIO map
   take one function and its BAR 0 ([`claim.rs:20`](../src/setup/claim.rs#L20 "mk_device_claim"), [`sequence.rs:21`](../src/setup/sequence.rs#L21 "mmio_map_into")).
 - `ipc_recv_from` serves `service:4528:driver.spi0`; `ipc_reply` answers ([`run.rs:21`](../src/run.rs#L21 "ipc_recv_from"),
   [Capsule.mk](../Capsule.mk#L14 "CAPSULE_SERVICE_ENDPOINT")).

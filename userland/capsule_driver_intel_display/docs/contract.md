@@ -64,7 +64,7 @@ Pixels pass through: FLUSH copies rectangles into a surface ([`copy.rs:17-19`](.
 
 ## Runtime lifecycle
 
-Claim and turn on bus mastering ([`claim.rs:17-18`](../src/setup/claim.rs#L17-L18 "claim")), map BAR0, read GGC for the size of the
+Claim (MkDeviceClaim) and turn on bus mastering ([`claim.rs:17-18`](../src/setup/claim.rs#L17-L18 "claim")), map BAR0, read GGC for the size of the
 GGTT ([`ggtt_range.rs:17-22`](../src/engine/ggtt_range.rs#L17-L22 "GGTT")), switch DC5 and DC6 off where there are DC states
 ([`dc.rs:17-22`](../src/engine/dc.rs#L17-L22 "DC")), read what firmware lit, read only ([`takeover.rs:17-19`](../src/engine/takeover.rs#L17-L19 "firmware")),
 then take the outputs over ([`sequence.rs:17-20`](../src/setup/sequence.rs#L17-L20 "bring")). The picture of the firmware is copied into
