@@ -38,10 +38,14 @@ impl<H: Host> Machine<'_, H> {
 
     /// NumElements (or VarNumElements), then the initializers. A package
     /// holds exactly as many elements as it declares: initializers past
-    /// that count are not kept (ACPI 6.5, 19.6.101, calls more initializers
-    /// than NumElements an error; recalled, unverified), so a reader such as
-    /// _BIF's never sees an element the package does not declare, and those
-    /// it declares without an initializer are uninitialized. A name in a
+    /// that count are not kept, so a reader such as _BIF's never sees an
+    /// element the package does not declare, and those it declares without
+    /// an initializer are uninitialized. ACPI 6.5, 19.6.101: "the size of
+    /// the package is NumElements", elements past the PackageList are
+    /// Uninitialized, and "it is a compile time error for NumElements to be
+    /// less than the number of elements defined in the PackageList". The
+    /// AML grammar (20.2.5.4, DefPackage and DefVarPackage) does not say what
+    /// an interpreter should do with a table that breaks it. A name in a
     /// package is a reference to the object it names, or its own text if it
     /// names none.
     pub(crate) fn package(&mut self, aml: &mut Aml, t: u16, node: u32) -> Result<Object, Fault> {
