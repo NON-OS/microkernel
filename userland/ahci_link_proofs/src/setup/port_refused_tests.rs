@@ -18,14 +18,17 @@
 //! refuses one of its four grants, first to last. The port is not brought
 //! up, nothing panics, its engines are not left running, and the port's
 //! line is preceded by one plain line saying the memory was refused and
-//! the disk on it is not used. A port that comes up says no such line.
+//! the disk on it is not used. A grant shorter than asked is given back
+//! at once and taken as refused, the same way. A port that comes up says
+//! no such line.
 
-use nonos_libc::{refuse_after, said, Call};
+use nonos_libc::{grant_short, live_dma, refuse_after, said, Call};
 
 use super::open::open;
 use super::open_tests::AHCI;
 use super::port_refused::{say_refused, REFUSED};
 use crate::engine::init::init_port;
+use crate::engine::region::E_GRANT_SHORT;
 use crate::error::AhciError;
 use crate::model::HbaRig;
 
@@ -53,6 +56,25 @@ fn a_refusal_at_each_of_a_ports_grants_leaves_it_down_with_one_plain_line() {
         .join()
         .expect("no panic");
     }
+}
+
+#[test]
+fn a_grant_shorter_than_asked_goes_back_and_the_port_stays_down() {
+    std::thread::spawn(|| {
+        let rig = HbaRig::left_armed();
+        let opened = open(AHCI).expect("the controller opens");
+        let kept = live_dma().len();
+        grant_short(512);
+        let up = init_port(AHCI.device_id, opened.epoch, opened.regs, opened.info.cap, 0);
+        grant_short(0);
+        assert!(matches!(up, Err(AhciError::BrokerCallFailed(E_GRANT_SHORT))), "{:?}", up.is_ok());
+        assert_eq!(live_dma().len(), kept, "the short grant was kept");
+        assert_eq!(rig.hba().engines().running, 0, "an engine runs");
+        say_refused(0, &up);
+        assert_eq!(refused_lines(), 1, "{:?}", said());
+    })
+    .join()
+    .expect("no panic");
 }
 
 #[test]
