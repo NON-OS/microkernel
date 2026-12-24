@@ -18,11 +18,12 @@
 //! 201be96, dockchannel-hid.c): each interface MTP announces (init) is
 //! enabled once its announcement is whole, STM first and every other
 //! only after STM says it is ready; a GPIO command is carried out and
-//! acknowledged. Commands go to interface 0 one at a time, each a feature
-//! report set; the reply on the command channel must carry the same
-//! sequence, flags and first byte, and the sequence moves on after every
-//! command, answered or timed out. Pure: the caller moves the bytes and
-//! keeps the clock.
+//! acknowledged. Commands go out one at a time: those of the transport to
+//! interface 0, each a feature report set, and those a driver sends an
+//! interface of its own (`send`). The reply on the command channel must
+//! come from that interface with the same sequence, flags and first byte,
+//! and the sequence of the interface moves on after every command, answered
+//! or timed out. Pure: the caller moves the bytes and keeps the clock.
 
 use super::dchid_event::{Block, Event};
 pub use super::dchid_start_types::*;
@@ -33,7 +34,9 @@ pub struct Start {
     pub(super) queued: usize,
     /// The command sent and not yet answered.
     pub(super) outstanding: Option<Cmd>,
-    pub(super) seq: u8,
+    /// The sequence of the next command, one for each interface.
+    pub(super) seq: [u8; 16],
+    pub(super) answer: Option<Answer>,
     stm_ready: bool,
     /// The caller can pulse the GPIO of an interface. Without it every GPIO
     /// command is refused: an acknowledgement says only what was done.
@@ -47,7 +50,8 @@ impl Default for Start {
             queue: [None; QUEUE],
             queued: 0,
             outstanding: None,
-            seq: 0,
+            seq: [0; 16],
+            answer: None,
             stm_ready: false,
             gpio_pulse: false,
         }
@@ -111,7 +115,7 @@ impl Start {
                 ack[1..5].copy_from_slice(&retcode.to_le_bytes());
                 let n = 5 + raw.len();
                 ack.get_mut(5..n).ok_or(StartError::TooLong)?.copy_from_slice(raw);
-                self.push(&ack[..n], None)?;
+                self.push(0, COMM_FLAGS, &ack[..n], Then::Nothing)?;
                 Ok(pulse.map(|gpio| Action::PulseGpio { iface, gpio }))
             }
             Event::Other(_) => Ok(None),

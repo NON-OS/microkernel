@@ -14,19 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The commands of the HID transport to interface 0 (dchid_start.rs): queued,
-//! sent one at a time, and each answered or timed out before the next.
+//! The commands of the HID transport (dchid_start.rs): queued, sent one at a
+//! time, and each answered or timed out before the next.
 
 use super::dchid_frame::{encode_cmd, sub_header, Packet, CHANNEL_CMD};
 use super::dchid_start::Start;
 use super::dchid_start_types::*;
 
 impl Start {
-    pub(super) fn push(&mut self, msg: &[u8], enables: Option<u8>) -> Result<(), StartError> {
+    pub(super) fn push(
+        &mut self,
+        iface: u8,
+        flags: u8,
+        msg: &[u8],
+        then: Then,
+    ) -> Result<(), StartError> {
         let mut bytes = [0u8; CMD_MAX];
         bytes.get_mut(..msg.len()).ok_or(StartError::TooLong)?.copy_from_slice(msg);
         let slot = self.queue.get_mut(self.queued).ok_or(StartError::Full)?;
-        *slot = Some(Cmd { bytes, len: msg.len(), enables });
+        *slot = Some(Cmd { iface, flags, bytes, len: msg.len(), then });
         self.queued += 1;
         Ok(())
     }
@@ -35,7 +41,24 @@ impl Start {
         if let Some(f) = self.ifaces[usize::from(i)].as_mut() {
             f.phase = Phase::Enabling;
         }
-        self.push(&[CMD_ENABLE_INTERFACE, i], Some(i))
+        self.push(0, COMM_FLAGS, &[CMD_ENABLE_INTERFACE, i], Then::Enabled(i))
+    }
+
+    /// Queue a command of a driver: `msg`, its report ID or command first,
+    /// under `flags` to `iface`, below 16. How it ended is `answered`.
+    pub fn send(&mut self, iface: u8, flags: u8, msg: &[u8]) -> Result<(), StartError> {
+        self.answer = None;
+        self.push(iface, flags, msg, Then::Kept)
+    }
+
+    /// How the last command given to `send` ended, once it has; said once.
+    pub fn answered(&mut self) -> Option<Answer> {
+        self.answer.take()
+    }
+
+    /// Nothing is out and nothing is queued.
+    pub fn idle(&self) -> bool {
+        self.outstanding.is_none() && self.queued == 0
     }
 
     /// The packet of the next command in `out`, if none is waiting for its
@@ -45,7 +68,8 @@ impl Start {
             return None;
         }
         let c = self.queue[0]?;
-        let n = encode_cmd(self.seq, 0, COMM_FLAGS, &c.bytes[..c.len], out)?;
+        let seq = *self.seq.get(usize::from(c.iface))?;
+        let n = encode_cmd(seq, c.iface, c.flags, &c.bytes[..c.len], out)?;
         self.queue.copy_within(1..self.queued, 0);
         self.queued -= 1;
         self.queue[self.queued] = None;
@@ -54,20 +78,21 @@ impl Start {
     }
 
     /// A packet on the command channel: the answer to the outstanding
-    /// command when its sequence, flags and first byte are those of that command,
-    /// with the return code it carries. Anything else changes nothing.
+    /// command when its interface, sequence, flags and first byte are those of
+    /// that command, with the return code it carries. Anything else changes
+    /// nothing.
     pub fn reply(&mut self, p: Packet<'_>) -> Option<u32> {
         let c = self.outstanding?;
         let (flags, data, retcode) = sub_header(p.body)?;
         let matches = p.channel == CHANNEL_CMD
-            && p.iface == 0
-            && p.seq == self.seq
-            && flags == COMM_FLAGS
+            && p.iface == c.iface
+            && Some(&p.seq) == self.seq.get(usize::from(c.iface))
+            && flags == c.flags
             && data.first() == Some(&c.bytes[0]);
         if !matches {
             return None;
         }
-        self.finish(retcode == 0);
+        self.finish(retcode == 0, data);
         Some(retcode)
     }
 
@@ -79,16 +104,25 @@ impl Start {
     /// The outstanding command had no answer in time: it failed.
     pub fn timed_out(&mut self) {
         if self.outstanding.is_some() {
-            self.finish(false);
+            self.finish(false, &[]);
         }
     }
 
-    fn finish(&mut self, ok: bool) {
-        if let Some(i) = self.outstanding.take().and_then(|c| c.enables) {
-            if let Some(f) = self.ifaces[usize::from(i)].as_mut() {
-                f.phase = if ok { Phase::Enabled } else { Phase::Failed };
+    fn finish(&mut self, ok: bool, data: &[u8]) {
+        let Some(c) = self.outstanding.take() else { return };
+        match c.then {
+            Then::Nothing => {}
+            Then::Enabled(i) => {
+                // One that said it is ready before this answer stays so.
+                let f = self.ifaces[usize::from(i)].as_mut();
+                if let Some(f) = f.filter(|f| f.phase == Phase::Enabling) {
+                    f.phase = if ok { Phase::Enabled } else { Phase::Failed };
+                }
             }
+            Then::Kept => self.answer = Some(Answer::new(ok, data)),
         }
-        self.seq = self.seq.wrapping_add(1);
+        if let Some(seq) = self.seq.get_mut(usize::from(c.iface)) {
+            *seq = seq.wrapping_add(1);
+        }
     }
 }

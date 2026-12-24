@@ -99,6 +99,8 @@ mod dchid_frame_tests;
 #[cfg(test)]
 mod dchid_pump_tests;
 #[cfg(test)]
+mod dchid_send_tests;
+#[cfg(test)]
 mod dchid_start_tests;
 #[cfg(test)]
 mod dockchannel_tests;
