@@ -129,6 +129,8 @@ mod transfer_race_tests;
 #[cfg(test)]
 mod transfer_tests;
 #[cfg(test)]
+mod wait_close_load_tests;
+#[cfg(test)]
 mod wait_inv;
 #[cfg(test)]
 mod wait_load_tests;
