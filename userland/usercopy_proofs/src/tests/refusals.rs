@@ -60,3 +60,93 @@ fn the_buffers_the_copy_paths_take_are_refused_the_same_way() {
     assert_eq!((copied, asked), (true, 1));
     assert_eq!(take_buffer(PAGE as usize).map(|b| b.capacity() >= PAGE as usize), Ok(true));
 }
+
+mod store {
+    use crate::hardware::block_device::{copy_holds, reads, refuse, BlockDeviceError};
+    use crate::heap::refusing;
+    use crate::model::{bytes, Space, PAGE, USER_RW};
+    use crate::syscall::caps::hold_store_write;
+    use crate::syscall::microkernel::errnos::{
+        ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_PERM, ERRNO_TIMEDOUT,
+    };
+    use crate::syscall::microkernel::store_read;
+
+    const BASE: u64 = 0x40_0000;
+    const LBA: u64 = 300;
+    const PLAN: u64 = 245_760;
+
+    fn page() -> (Space, u64) {
+        let space = Space::fresh();
+        let frame = space.map(BASE, PAGE, USER_RW, true);
+        bytes(frame, PAGE).fill(3);
+        (space, frame)
+    }
+
+    #[test]
+    fn a_read_the_heap_cannot_hold_is_enomem_and_reaches_no_device() {
+        let (_space, frame) = page();
+        let before = reads();
+        let (got, asked) = refusing(|| store_read(LBA, BASE, 1024));
+        assert_eq!((got, asked), (ERRNO_NOMEM, 1));
+        assert_eq!(reads(), before, "no device was read");
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3), "no byte of the caller moved");
+        assert_eq!(store_read(LBA, BASE, 1024), 1024);
+        assert!(bytes(frame, PAGE)[..1024].iter().all(|&b| b == 0xA7));
+        assert!(bytes(frame, PAGE)[1024..].iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn every_refusal_comes_before_the_heap_is_asked_or_a_device_read() {
+        let (_space, frame) = page();
+        let before = reads();
+        for (lba, ptr, len, want) in [
+            (LBA, 0, 512, ERRNO_INVAL),
+            (LBA, BASE, 0, ERRNO_INVAL),
+            (LBA, BASE, 513, ERRNO_INVAL),
+            (LBA, BASE, 32 * 1024 + 512, ERRNO_INVAL),
+            (255, BASE, 512, ERRNO_INVAL),
+            (PLAN, BASE, 512, ERRNO_INVAL),
+            (PLAN - 1, BASE, 1024, ERRNO_INVAL),
+            (u64::MAX, BASE, 512, ERRNO_INVAL),
+            (LBA, BASE + PAGE, 512, ERRNO_FAULT),
+            (LBA, BASE + PAGE - 512, 1024, ERRNO_FAULT),
+            (LBA, 0xFFFF_8000_0000_0000, 512, ERRNO_FAULT),
+        ] {
+            let (got, asked) = refusing(|| store_read(lba, ptr, len));
+            assert_eq!((got, asked), (want, 0), "lba {lba} ptr {ptr:#x} len {len}");
+        }
+        hold_store_write(false);
+        let (got, asked) = refusing(|| store_read(LBA, BASE, 512));
+        hold_store_write(true);
+        assert_eq!((got, asked), (ERRNO_PERM, 0), "no StoreWrite");
+        assert_eq!(reads(), before);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_device_that_refuses_answers_its_errno_and_moves_no_byte() {
+        let (_space, frame) = page();
+        for (e, want) in [
+            (BlockDeviceError::Dead, ERRNO_NODEV),
+            (BlockDeviceError::AccessDenied, ERRNO_ACCES),
+            (BlockDeviceError::NotReady, ERRNO_TIMEDOUT),
+            (BlockDeviceError::OutOfRange, ERRNO_INVAL),
+            (BlockDeviceError::DeviceFailure, ERRNO_FAULT),
+        ] {
+            refuse(Some(e));
+            assert_eq!(store_read(LBA, BASE, 512), want, "{e:?}");
+            assert_eq!(store_read(LBA, BASE, 512), want, "{e:?} again");
+        }
+        refuse(None);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_read_the_copy_in_ram_holds_is_answered_from_it() {
+        let (_space, frame) = page();
+        copy_holds(true);
+        assert_eq!(store_read(LBA, BASE, 512), 512);
+        copy_holds(false);
+        assert!(bytes(frame, PAGE)[..512].iter().all(|&b| b == 0xC5));
+    }
+}

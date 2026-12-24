@@ -23,6 +23,8 @@ extern crate alloc;
 pub mod arch;
 pub mod check;
 pub mod fs;
+#[path = "hardware.rs"]
+pub mod hardware;
 pub mod heap;
 pub mod log;
 pub mod memory;
