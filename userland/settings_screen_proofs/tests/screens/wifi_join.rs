@@ -176,3 +176,27 @@ fn a_weak_network_not_heard_says_to_move_closer() {
     s.wifi.join_net = ScanNetwork::new(b"Station Cafe", 10, true);
     assert_eq!(line(&s).0, "The handshake did not finish; check the passphrase");
 }
+
+/*
+ * The Wi-Fi card's badge says the card is off when the computer's own radio
+ * switch has it off, as the Status row does, though Wi-Fi is on in
+ * Settings; with the switch on it says the setting.
+ */
+#[test]
+fn the_radio_badge_follows_the_radio_switch() {
+    use settings_screen_proofs::settings::schema::blocks::WIFI;
+    use settings_screen_proofs::settings::state::{store_value, FieldValue};
+    use settings_screen_proofs::settings::ui::card_pill::{block_pill, SWITCHED_OFF};
+    let badge = |on: bool, switch_off: bool| {
+        let mut s = state_new();
+        store_value(&mut s, nonos_policy_proto::Field::WifiRadio, FieldValue::Bool(on));
+        s.wifi_diag.radio_switch_off = switch_off;
+        let (v, tone) = block_pill(&s, &WIFI[0]).expect("the Wi-Fi card has a badge");
+        (v.as_str().to_string(), tone)
+    };
+    let (said, tone) = badge(true, true);
+    assert_eq!(said, SWITCHED_OFF);
+    assert!(tone == Tone::Warn);
+    assert_eq!(badge(true, false).0, "On");
+    assert_eq!(badge(false, true).0, "Off", "off in Settings is off, whatever the switch");
+}
