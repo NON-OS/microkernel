@@ -78,6 +78,8 @@ holds no Network or Debug bit.
 - `apps_proofs` includes `verdict.rs`, the block, metrics, draw, manifest and scroll files
   ([`userland/apps_proofs/src/lib.rs:202-224`](../apps_proofs/src/lib.rs#L202-L224 "mdview_page")) and checks the refusals, the page at every scale and the wheel
   step and stops.
+- `fuzz/` holds the cargo-fuzz target `readme`, which lays out any bytes the viewer would read
+  through the same `layout_tests` crate ([fuzz](fuzz/README.md)).
 
 ## Not done yet
 

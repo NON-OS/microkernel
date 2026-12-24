@@ -5262,6 +5262,7 @@
  },
  "userland/capsule_mdview": {
   "exclude": [
+   "userland/capsule_mdview/fuzz",
    "userland/capsule_mdview/layout_tests",
    "userland/toolkit/image_tests"
   ],
