@@ -61,8 +61,15 @@ class Ported(unittest.TestCase):
         # Each name kept off a list is one the capsule never sends to: the
         # attack capsule's refused wm, the stage reaper's process names read
         # with MkProcStat (spawn_proof) and libc's uncalled restart (power).
+        # and the Linux box's whole set, never a send of a box-only build.
         self.assertEqual(ipc_peers.OFF_LIST, {"capsule_attack": {"wm"},
-                                              "capsule_stage_reaper": {"spawn_proof", "power"}})
+                                              "capsule_stage_reaper": {"spawn_proof", "power"},
+                                              "capsule_linux_box": {
+            "app.audio_player", "app.browser", "app.calculator", "app.file_manager",
+            "app.image_viewer", "app.nonos_wallet", "app.simplex", "app.store",
+            "app.text_editor", "app.video_player", "clipboard", "compositor", "crypto_pool",
+            "desktop_shell", "input_router", "policy", "power", "wm",
+        }})
 
 
 if __name__ == "__main__":

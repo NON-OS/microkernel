@@ -36,6 +36,8 @@ pub mod capsule_file_manager;
 pub mod capsule_hello;
 #[path = "capsule_image_viewer/mod.rs"]
 pub mod capsule_image_viewer;
+#[path = "capsule_linux_box/mod.rs"]
+pub mod capsule_linux_box;
 #[path = "capsule_prove/mod.rs"]
 pub mod capsule_prove;
 #[path = "capsule_ripgrep/mod.rs"]

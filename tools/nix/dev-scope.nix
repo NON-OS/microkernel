@@ -33,7 +33,7 @@ let
     guard = {
       standard = guard standard;
       added = map (f: { feature = f; } // guard (standard // { enabled = standard.enabled ++ [ f ]; }))
-        [ "nonos-capsule-tide" "nonos-capsule-spawn-proof" "nonos-capsule-city" "nonos-capsule-records" ];
+        [ "nonos-capsule-tide" "nonos-capsule-spawn-proof" "nonos-capsule-city" "nonos-capsule-records" "nonos-capsule-linux-box" ];
     };
     closure = selftestDev.devCapsuleSlugs;
   });

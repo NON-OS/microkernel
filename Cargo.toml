@@ -399,6 +399,9 @@ nonos-capsule-net-nym           = []
 nonos-capsule-net-anon          = []
 nonos-capsule-socks5            = []
 nonos-capsule-linux             = []
+# The Linux box (userland/capsule_linux_box): one program in a box, for a
+# caller holding ProcessSpawn. Development images only, as the City is.
+nonos-capsule-linux-box         = []
 nonos-capsule-market            = []
 
 # Layout-stable debug ring. Allocation-free, formatter-free fixed-VA

@@ -80,6 +80,7 @@ pub mod kernel_heap {
 mod kernel_heap_wipe_tests;
 #[cfg(test)]
 pub mod libc_ipc_slice;
+mod linux_box;
 #[cfg(test)]
 mod live_boot_tests;
 #[cfg(test)]

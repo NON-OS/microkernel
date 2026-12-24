@@ -57,8 +57,19 @@ WILD_AT = 2
 # send to one is refused. The attack capsule proves the peer list refuses a
 # service its capabilities would admit (wm). The stage reaper reads the names
 # of the processes it waits for with MkProcStat (spawn_proof), and links
-# libc's admin::restart without calling it (power).
-OFF_LIST = {"capsule_attack": {"wm"}, "capsule_stage_reaper": {"spawn_proof", "power"}}
+# libc's admin::restart without calling it (power). The Linux box builds
+# capsule_linux's tree box-only: it shows no window, reaches no network and
+# no person's files, and restarts nothing, so the window, app, network,
+# TLS and power names its crates hold are never a send of it; its one peer
+# is the store.
+BOX_OFF = {
+    "app.audio_player", "app.browser", "app.calculator", "app.file_manager",
+    "app.image_viewer", "app.nonos_wallet", "app.simplex", "app.store", "app.text_editor",
+    "app.video_player", "clipboard", "compositor", "crypto_pool", "desktop_shell",
+    "input_router", "policy", "power", "wm",
+}
+OFF_LIST = {"capsule_attack": {"wm"}, "capsule_stage_reaper": {"spawn_proof", "power"},
+            "capsule_linux_box": BOX_OFF}
 PORT_CONST = re.compile(rb'const\s+\w*PORT\w*\s*:\s*u\d+\s*=\s*(\d[\d_]*)\s*;')
 # Never written as root.*: each network service and driver a capsule may reach is named.
 NAMED_ROOTS = {"net", "driver"}

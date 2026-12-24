@@ -27,6 +27,7 @@ app.input_probe
 app.input_proof
 app.install
 app.linux
+app.linux.box
 app.linux.install
 app.linux.run
 app.linux.term
@@ -243,6 +244,7 @@ endpoint.app.image_viewer.reply
 endpoint.app.input_probe.reply
 endpoint.app.input_proof.reply
 endpoint.app.install.reply
+endpoint.app.linux.box.reply
 endpoint.app.linux.install.reply
 endpoint.app.linux.reply
 endpoint.app.linux.run.reply
