@@ -266,6 +266,10 @@
       "target": "backlight"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "ec_events"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
