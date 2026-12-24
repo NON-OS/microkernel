@@ -16,7 +16,7 @@
 
 //! NVMe client transport: `round_trip` sends a frame to the NVMe capsule
 //! under a yielding lock, marking the DMA lend fence on each answer, and
-//! maps transport errors; `wire` serves the leave phase.
+//! hands its errors to `transport_err`; `wire` serves the leave phase.
 
 use alloc::vec::Vec;
 use spin::Mutex;
@@ -24,6 +24,7 @@ use spin::Mutex;
 use super::super::error::DriverNvmeError;
 use super::super::protocol::decode_response;
 use super::super::state;
+use super::transport_err::map_err;
 use crate::hardware::block_device::leave::Wire;
 use crate::services::lifecycle::transport;
 
@@ -56,15 +57,6 @@ pub(super) fn round_trip(
     .map_err(map_err)?;
     fence::answered(state::shared_state().pid(), sent_at);
     Ok(ResponseBytes { status: resp.status, body: resp.body })
-}
-
-fn map_err(e: transport::TransportError) -> DriverNvmeError {
-    match e {
-        transport::TransportError::Dead => DriverNvmeError::Dead,
-        transport::TransportError::Stale => DriverNvmeError::Stale,
-        transport::TransportError::TransportFailure => DriverNvmeError::TransportFailure,
-        transport::TransportError::ProtocolMismatch => DriverNvmeError::ProtocolMismatch,
-    }
 }
 
 /// The wire as the leave phase holds it: the same lock, so its request is

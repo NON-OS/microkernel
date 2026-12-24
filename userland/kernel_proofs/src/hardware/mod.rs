@@ -22,6 +22,7 @@
 pub mod ahci_capsule;
 pub mod block_device;
 pub mod broker;
+pub mod nvme_capsule;
 #[path = "../../../../src/hardware/inventory/platform_ps2.rs"]
 pub mod platform_ps2;
 #[path = "../../../../src/hardware/inventory/platform_sd.rs"]
