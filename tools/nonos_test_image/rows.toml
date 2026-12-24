@@ -153,7 +153,7 @@ why = "a boot of its own on --lane nic=e1000, and the walk keeps its boots under
 
 [[skip]]
 steps = "userland/rtl8139_proofs/boot/link-down.steps"
-why = "the driver reads the link from MSR, and QEMU's rtl8139 is not known here to change MSR on set_link; it waits for a real card, or a boot that shows it does"
+why = "a boot of its own on --lane nic=rtl8139, and the walk keeps its boots under a third of its rows (QEMU's rtl8139 clears and sets MSR LINKB on set_link, so the steps run as written); run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=rtl8139 beside iommu=intel"
 
 [[skip]]
 steps = "userland/nonos_node/test/node-test.steps"
