@@ -40,6 +40,10 @@ mod boot_walk_rule;
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/end_word.rs"]
 mod end_word;
+// The boot disk verdict and what follows from it.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/verdict.rs"]
+mod verdict;
 // The boot disk state record the desktop reads.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/disk_record.rs"]
@@ -105,6 +109,8 @@ mod said_rule_tests;
 mod wait_since_tests;
 // Who the block clients serve: a driver, the store's holder, or the data
 // volume's own I/O.
+#[cfg(test)]
+mod verdict_tests;
 #[cfg(test)]
 mod volume_gate_glue;
 #[cfg(test)]

@@ -23,7 +23,8 @@ use core::sync::atomic::{AtomicU8, Ordering};
 
 use super::boot_loop::Outcome;
 use super::boot_walk_rule::Why;
-use super::kept::{verdict, Verdict};
+use super::kept::verdict;
+use super::verdict::Verdict;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiskState {

@@ -18,9 +18,17 @@
 //! (src/hardware/block_device/head_verdict.rs): 129 sectors, read 64 at
 //! most at a time, and a failed read never agrees or differs.
 
-use super::head_verdict::{head_verdict, Head, HEAD_SECTORS};
+use super::head_verdict::{head_verdict as verdict_in, room_for, Head, HEAD_SECTORS};
 
 const SECTOR: usize = 512;
+
+/// The verdict with room enough, holding stale bytes of the copy itself: a
+/// read that fills nothing must not find them.
+fn head_verdict<E>(copy: &[u8], read: impl FnMut(u64, &mut [u8]) -> Result<(), E>) -> Head<E> {
+    let mut room = copy.to_vec();
+    room.resize(room_for(copy), 0);
+    verdict_in(copy, &mut room, read)
+}
 
 fn store(sectors: usize) -> Vec<u8> {
     (0..sectors * SECTOR).map(|i| (i % 251) as u8).collect()
@@ -94,4 +102,13 @@ fn no_copy_never_agrees() {
     let copy = vec![0u8; SECTOR];
     let silent = |_: u64, _: &mut [u8]| -> Result<(), u8> { Ok(()) };
     assert_eq!(head_verdict(&copy, silent), Head::Differs);
+}
+
+#[test]
+fn too_little_room_is_no_verdict() {
+    let copy = store(2);
+    let mut room = vec![0u8; SECTOR];
+    let read = |_: u64, _: &mut [u8]| -> Result<(), u8> { panic!("read with no room") };
+    assert_eq!(verdict_in(&copy, &mut room, read), Head::NoRoom);
+    assert_eq!(room_for(&copy[..SECTOR + 1]), 2 * SECTOR);
 }

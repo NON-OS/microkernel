@@ -20,43 +20,41 @@
 //! to it and nothing else is kept. A head that could not be read keeps
 //! nothing: the disk is asked again on the next pass.
 
+use alloc::vec::Vec;
+
 use super::backend::Backend;
 use super::boot_loop::Layout;
 use super::booted::store_from_boot_disk;
 use super::gpt::store_at;
-use super::head_verdict::{head_verdict, Head, HEAD_SECTORS};
-use super::kept::{keep, Verdict};
+use super::head_verdict::{head_verdict, room_for, Head, HEAD_SECTORS};
+use super::kept::keep;
 use super::read::read_on;
 use super::store_copy::{head_copy, present, BASE_LBA};
+use super::verdict::{verdict_of, Verdict};
 use super::BlockDeviceError;
 
 /// Keeps `l` and gives it back; DeviceFailure when it is failed for the
 /// boot, or the error of the read when its head could not be read.
 pub(super) fn decide(l: Layout) -> Result<Backend, BlockDeviceError> {
     let (b, places, tools) = l;
-    let verdict = if store_from_boot_disk() {
-        let copy = head_copy(HEAD_SECTORS).unwrap_or_default();
-        let held = u64::try_from(copy.len().div_ceil(512)).unwrap_or(u64::MAX);
-        if store_at(&places, BASE_LBA, held).is_none() {
-            Verdict::Failed
-        } else {
-            let read = |sector: u64, out: &mut [u8]| {
-                let n = u64::try_from(out.len().div_ceil(512)).unwrap_or(u64::MAX);
-                let first = BASE_LBA.checked_add(sector).ok_or(BlockDeviceError::OutOfRange)?;
-                let lba = store_at(&places, first, n).ok_or(BlockDeviceError::OutOfRange)?;
-                read_on(b, lba, out)
-            };
-            match head_verdict(&copy, read) {
-                Head::Agrees => Verdict::Agrees,
-                Head::Differs => Verdict::Failed,
-                Head::ReadFailed(e) => return Err(e),
-            }
-        }
-    } else if present() {
-        Verdict::Foreign
-    } else {
-        Verdict::Unchecked
+    let own = store_from_boot_disk();
+    let copy = if own { head_copy(HEAD_SECTORS)? } else { Vec::new() };
+    let held = u64::try_from(copy.len().div_ceil(512)).unwrap_or(u64::MAX);
+    let fits = store_at(&places, BASE_LBA, held).is_some();
+    let read = |sector: u64, out: &mut [u8]| {
+        let n = u64::try_from(out.len().div_ceil(512)).unwrap_or(u64::MAX);
+        let first = BASE_LBA.checked_add(sector).ok_or(BlockDeviceError::OutOfRange)?;
+        let lba = store_at(&places, first, n).ok_or(BlockDeviceError::OutOfRange)?;
+        read_on(b, lba, out)
     };
+    let verdict = verdict_of(own, present(), fits, || {
+        let mut room = Vec::new();
+        if room.try_reserve_exact(room_for(&copy)).is_err() {
+            return Head::NoRoom;
+        }
+        room.resize(room_for(&copy), 0);
+        head_verdict(&copy, &mut room, read)
+    })?;
     match keep(b, places, tools, verdict) {
         (_, Verdict::Failed) => Err(BlockDeviceError::DeviceFailure),
         (kept, Verdict::Agrees | Verdict::Foreign | Verdict::Unchecked) => Ok(kept),

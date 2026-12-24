@@ -25,28 +25,32 @@ use alloc::vec::Vec;
 
 use super::span::{SECTOR, STORE_BASE_LBA};
 use super::{copy, LOCK};
-use crate::hardware::block_device::kept::{verdict, Verdict};
+use crate::hardware::block_device::kept::verdict;
+use crate::hardware::block_device::verdict::set_aside_of;
+use crate::hardware::block_device::BlockDeviceError;
 
 /// The first sector of the store, as vfs numbers it.
 pub(in crate::hardware::block_device) const BASE_LBA: u64 = STORE_BASE_LBA;
 
-/// The first `sectors` sectors of the copy, or all it holds when fewer.
-pub(in crate::hardware::block_device) fn head_copy(sectors: usize) -> Option<Vec<u8>> {
-    let c = copy()?;
-    let len = c.len.min(sectors.checked_mul(SECTOR)?);
+/// The first `sectors` sectors of the copy, or all it holds when fewer;
+/// empty with no copy. DeviceFailure when no room could be had for it.
+pub(in crate::hardware::block_device) fn head_copy(
+    sectors: usize,
+) -> Result<Vec<u8>, BlockDeviceError> {
+    let Some(c) = copy() else { return Ok(Vec::new()) };
+    let len = c.len.min(sectors.saturating_mul(SECTOR));
+    let mut head = Vec::new();
+    head.try_reserve_exact(len).map_err(|_| BlockDeviceError::DeviceFailure)?;
     let _held = LOCK.lock();
     // SAFETY: `copy` checked both ends of the loader copy against the
     // directmap, the kernel never frees it, `len` is within it, and every
     // access to it holds LOCK.
-    Some(unsafe { core::slice::from_raw_parts(c.at as *const u8, len) }.to_vec())
+    head.extend_from_slice(unsafe { core::slice::from_raw_parts(c.at as *const u8, len) });
+    Ok(head)
 }
 
 /// Whether the copy is set aside.
 pub(super) fn set_aside() -> bool {
     use crate::hardware::block_device::booted::{partition, store_from_boot_disk};
-    match verdict() {
-        Some(Verdict::Foreign) => true,
-        Some(Verdict::Agrees | Verdict::Failed | Verdict::Unchecked) => false,
-        None => partition().is_some() && !store_from_boot_disk(),
-    }
+    set_aside_of(verdict(), partition().is_some(), store_from_boot_disk())
 }
