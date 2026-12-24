@@ -3520,7 +3520,9 @@
   "signed": []
  },
  "userland/capsule_crypto_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/capsule_crypto_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_crypto/src/protocol",
