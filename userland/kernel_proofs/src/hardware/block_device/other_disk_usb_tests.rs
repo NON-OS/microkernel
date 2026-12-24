@@ -65,5 +65,5 @@ fn the_kernel_reads_the_bit_and_the_rule_is_asked_with_it() {
     let s = code(SETTLE);
     let seen = "(partition().is_some(), store_from_boot_disk(), from_usb());";
     assert!(s.contains(&code(seen)), "each read once");
-    assert!(s.contains(&code("other_disk(named, own_copy, usb, refused.is_some(), waited);")));
+    assert!(s.contains(&code("other_disk(named, own_copy, usb, false, false);")));
 }
