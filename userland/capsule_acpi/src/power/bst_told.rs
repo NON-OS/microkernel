@@ -20,7 +20,7 @@
 //! a firmware fault that leaves the direction unknown; and what its _BIF
 //! or _BIX reports oddly (`info_odd`), in words a person reads.
 
-use super::info_odd::{odd, words, ALL};
+use super::info_odd::{odd, odd_status, words, ALL};
 use super::state::Battery;
 use crate::sys::log::Line;
 
@@ -43,8 +43,7 @@ pub fn tell(b: &mut Battery) {
 }
 
 fn tell_info(b: &mut Battery) {
-    let Some(i) = &b.info else { return };
-    let bits = odd(i);
+    let bits = b.info.as_ref().map_or(0, odd) | b.status.as_ref().map_or(0, odd_status);
     for bit in ALL {
         if bits & bit != 0 && b.told & bit == 0 {
             Line::new(words(bit)).end();
