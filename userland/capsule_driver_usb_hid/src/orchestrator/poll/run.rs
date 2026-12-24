@@ -27,6 +27,7 @@ use crate::state::State;
 use crate::xhci::Hosts;
 
 use super::constants::PAD_REPORT_MAX;
+use super::drain_endpoint::Drained;
 use super::drain_endpoints::drain_endpoints;
 use super::held::Held;
 use super::pace::{inbox_wait_ms, Pace};
@@ -46,16 +47,19 @@ pub fn run(mut hosts: Hosts<Held>) -> ! {
         hosts.each(|_, held| bound += held.devs.eps.len());
         if bound > announced {
             const MSG: &[u8] = b"[USB-HID-ENUM] HID device bound\n";
-            let _ = nonos_libc::slice::bytes::debug_line(MSG.as_ref());
+            let _ = nonos_libc::slice::bytes::debug_line(MSG);
         }
         announced = bound;
         let now = now_ms();
-        let mut drained = false;
+        let mut drained = Drained::default();
         hosts.each(|_, held| {
-            drained |= drain_endpoints(&mut state, &mut held.devs.eps, &mut buf, now)
+            drained = drained.with(drain_endpoints(&mut state, &mut held.devs.eps, &mut buf, now))
         });
-        if drained {
+        if drained.heard {
             ports.heard(now);
+        }
+        if drained.failed {
+            ports.failed();
         }
         // A held key repeats from here: the keyboard reports only changes.
         hosts.each(|_, held| held.devs.eps.iter_mut().for_each(|ep| ep.dev.tick(now)));

@@ -41,7 +41,7 @@ fn an_endpoint_is_asked_only_when_due() {
             queue(3, &KEY_A);
         }
         let before = asks();
-        if drain_endpoint(&mut state, &mut kbd, &mut buf, t) {
+        if drain_endpoint(&mut state, &mut kbd, &mut buf, t).heard {
             read.push(t);
         }
         if asks() > before {
@@ -61,8 +61,8 @@ fn a_device_with_reports_always_ready_is_read_sixteen_at_a_time() {
     for _ in 0..40 {
         queue(5, &[0, 1, 1]);
     }
-    assert!(drain_endpoint(&mut state, &mut mouse, &mut buf, 1));
+    assert!(drain_endpoint(&mut state, &mut mouse, &mut buf, 1).heard);
     assert_eq!((asks(), state.mouse_reports), (16, 16));
-    assert!(drain_endpoint(&mut state, &mut mouse, &mut buf, 2));
+    assert!(drain_endpoint(&mut state, &mut mouse, &mut buf, 2).heard);
     assert_eq!(state.mouse_reports, 32, "the next pass reads on");
 }
