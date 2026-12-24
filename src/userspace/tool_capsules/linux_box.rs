@@ -20,20 +20,30 @@
 //! run needs, so it is the one tool outside the subset bound (bound.rs): its
 //! caller needs no ForeignExec or FileSystem of its own to start it.
 
-use crate::capabilities::Capability;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_PERM};
 
 /// The name a caller starts the box by.
 pub(super) const TOOL: &[u8] = b"tool.linux.box";
 
+/// What a caller holds to start the box: ProcessSpawn in a development build,
+/// every right there is, so no caller, in any other.
+#[cfg(feature = "nonos-dev-attest")]
+const fn caller_needs() -> u64 {
+    crate::capabilities::Capability::ProcessSpawn.bit()
+}
+#[cfg(not(feature = "nonos-dev-attest"))]
+const fn caller_needs() -> u64 {
+    u64::MAX
+}
+
 pub(super) fn run(argv: &[u8]) -> Result<u32, i64> {
-    // A build without the box has no tool of that name.
-    if !cfg!(feature = "nonos-capsule-linux-box") {
+    // A build without the box, or no development build, has no tool of that name.
+    if !cfg!(all(feature = "nonos-dev-attest", feature = "nonos-capsule-linux-box")) {
         return Err(crate::syscall::microkernel::errnos::ERRNO_NOENT);
     }
     let caller = crate::process::current_pid().ok_or(ERRNO_PERM)?;
     let held = crate::process::caps::bits(caller).ok_or(ERRNO_PERM)?;
-    if held & Capability::ProcessSpawn.bit() == 0 {
+    if held & caller_needs() != caller_needs() {
         let line = alloc::format!(
             "[CAP-DENY] tool: caller pid={caller} tool=tool.linux.box needs ProcessSpawn"
         );
