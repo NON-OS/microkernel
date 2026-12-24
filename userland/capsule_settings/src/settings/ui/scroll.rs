@@ -40,6 +40,12 @@ pub fn ensure_visible(state: &State, scroll: u32, view_h: u32) -> u32 {
         _ => {}
     }
     let Some((y, h)) = cursor_rect(state) else { return scroll.min(max_scroll(state, view_h)) };
+    show_rect(state, scroll, view_h, y, h)
+}
+
+/// Scroll far enough that the rows `y` to `y + h` are fully inside the
+/// pane, and no further.
+pub fn show_rect(state: &State, scroll: u32, view_h: u32, y: u32, h: u32) -> u32 {
     let (mut next, pad) = (scroll, metrics().pane_pad_top);
     if y < next + pad {
         next = y.saturating_sub(pad);

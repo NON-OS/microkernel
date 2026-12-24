@@ -41,7 +41,7 @@ const CANVAS: (u32, u32) = (1920, 1080);
 
 /// The General page in the window the runner opens on a 1080p canvas, at
 /// text step `step`, with a battery at 3%.
-fn general(step: u8) -> State {
+pub fn general(step: u8) -> State {
     let (dw, dh) = CANVAS;
     text_scale::set_steps(step);
     learn_display(dw, dh);
@@ -56,7 +56,7 @@ fn general(step: u8) -> State {
     s
 }
 
-fn key(s: &mut State, code: u32) {
+pub fn key(s: &mut State, code: u32) {
     let e = InputEvent {
         kind: InputKind::KeyDown,
         flags: 0,
@@ -139,10 +139,12 @@ fn values_fit_at_every_text_size() {
     }
 }
 
-/* One test: the text size is one setting for the process. */
+/* One test: the text size is one setting for the process, so the keys of
+ * every page are held here too. */
 #[test]
 fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     reached_by_keyboard_at_every_text_size();
+    crate::keys::every_page_is_read_to_its_end_by_keyboard();
     values_fit_at_every_text_size();
     for (name, step) in
         [("settings_power_usual", 1), ("settings_power_largest", text_scale::step_count() - 1)]
