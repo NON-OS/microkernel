@@ -115,9 +115,12 @@ fn card(win_w: u32) -> Rect {
     Rect { x: m.pane_pad_x, y: 0, w: pane_w.saturating_sub(m.pane_pad_x * 2), h: m.row_note_h }
 }
 
+/// The lines of a piece of text, each a byte range of it.
+pub type Spans = Vec<(usize, usize)>;
+
 /// The lines of network `i`'s row, as byte ranges of its name and of its
 /// note, in a label column `w` wide.
-pub fn lines(name: &str, note: &str, w: u32) -> (Vec<(usize, usize)>, Vec<(usize, usize)>) {
+pub fn lines(name: &str, note: &str, w: u32) -> (Spans, Spans) {
     let px = body_px();
     (text::wrap_hard(name, w, px), text::wrap(note, w, px))
 }

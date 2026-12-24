@@ -37,7 +37,7 @@ pub fn says_no_internet(body: &[u8]) -> bool {
 /// Ask net_core, once a lease is bound.
 pub fn no_internet() -> bool {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&NET_DHCP_SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(NET_DHCP_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return false;
     }

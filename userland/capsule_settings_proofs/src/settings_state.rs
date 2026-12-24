@@ -24,9 +24,8 @@ use super::ui::target::Target;
 #[path = "../../capsule_settings/src/settings/state/power.rs"]
 pub mod power;
 
-// A scanned network, as the Wi-Fi client keeps it.
-#[path = "../../nonos_wifi_client/src/network.rs"]
-pub mod network;
+// A scanned network, as the Wi-Fi client keeps it, mounted under `wifi`.
+pub use crate::wifi::network;
 
 use network::ScanNetwork;
 

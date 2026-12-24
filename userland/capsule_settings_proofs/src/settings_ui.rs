@@ -48,10 +48,8 @@ pub mod results;
 pub mod results_geom;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]
 pub mod target;
-#[path = "../../capsule_settings/src/settings/ui/valbuf.rs"]
-pub mod valbuf;
-#[path = "../../capsule_settings/src/settings/ui/valbuf_text.rs"]
-pub mod valbuf_text;
+// The value buffer is mounted once, under `text`, and named here too.
+pub use crate::text::{valbuf, valbuf_text};
 #[path = "../../capsule_settings/src/settings/ui/walk.rs"]
 pub mod walk;
 #[path = "../../capsule_settings/src/settings/ui/walk_height.rs"]
