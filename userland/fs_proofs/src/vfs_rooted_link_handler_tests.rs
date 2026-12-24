@@ -14,15 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! L1 of the rooted links, held behind L0: the link handlers take the one
-//! answer of the request and hand the store no root but `Unrooted` until
-//! the gate opens, so no rooted caller makes or reads a link.
+//! L1 of the rooted links, opened by L3: the link handlers hand the store
+//! the one answer of the request as the gate held it, so a rooted caller
+//! makes and reads a link stamped with its root, and a root the kernel
+//! cannot answer, or pid 0 for itself, makes and reads none.
 
-use super::caller_root::shut_to_rooted;
 use super::links::{readlink, symlink};
 use super::tests::pair;
 use crate::protocol::{Request, EACCES, HDR_LEN, OP_READLINK, OP_SYMLINK};
 use crate::store::CallerRoot::{Kernel, Unknown, Unrooted};
+use crate::store::Stamp;
 use crate::tests::rooted_link_store_tests::{at, store, R};
 
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
@@ -40,32 +41,40 @@ fn status(rx: &[u8]) -> i32 {
 }
 
 #[test]
-fn a_root_that_turns_rooted_after_the_gate_makes_and_reads_no_link() {
-    for (asked, handed) in [(Unrooted, Unrooted), (at(R), Unknown), (Kernel, Unknown)] {
-        assert_eq!(shut_to_rooted(asked.clone()), handed, "{asked:?}");
-    }
-    assert_eq!(shut_to_rooted(Unknown), Unknown);
+fn the_handlers_hand_the_store_the_one_root_and_it_refuses_kernel_and_unknown() {
     let mut s = store();
     s.make_link(&format!("{R}/l"), "x", 7, &at(R)).expect("a link stamped R");
     let (made, read) = (format!("{R}/m"), format!("{R}/l"));
-    for (op, parts) in [(OP_SYMLINK, [made.as_str(), "x"]), (OP_READLINK, [read.as_str(), ""])] {
-        let tail: Vec<u8> = parts.iter().filter(|p| !p.is_empty()).flat_map(|p| pair(p)).collect();
-        let payload = [&7u32.to_le_bytes()[..], &tail].concat();
-        let req = Request { op, flags: 0, request_id: 1, payload: &payload };
-        let root = || shut_to_rooted(at(R));
-        let rx = if op == OP_SYMLINK {
-            symlink(&mut s, req, 7, root)
-        } else {
-            readlink(&mut s, req, 7, root)
-        };
-        assert_eq!(status(&rx), EACCES, "op {op}");
+    // The rooted caller last, so a link made for another root would be EEXIST.
+    for root in [Kernel, Unknown, at(R)] {
+        let want = if root == at(R) { 0 } else { EACCES };
+        for (op, parts) in [(OP_SYMLINK, [made.as_str(), "x"]), (OP_READLINK, [read.as_str(), ""])]
+        {
+            let tail: Vec<u8> =
+                parts.iter().filter(|p| !p.is_empty()).flat_map(|p| pair(p)).collect();
+            let payload = [&7u32.to_le_bytes()[..], &tail].concat();
+            let req = Request { op, flags: 0, request_id: 1, payload: &payload };
+            let rx = if op == OP_SYMLINK {
+                symlink(&mut s, req, 7, || root.clone())
+            } else {
+                readlink(&mut s, req, 7, || root.clone())
+            };
+            assert_eq!(status(&rx), want, "op {op} for {root:?}");
+        }
     }
-    assert!(s.link_at(&made).is_none(), "no link made");
+    assert_eq!(s.link_at(&made).and_then(|(_, _, stamp)| stamp.cloned()), Stamp::new(R));
+    // Nor is either root read as unrooted, which would read the link of 7.
+    s.make_link("/tmp/a/u", "x", 7, &Unrooted).expect("an unstamped link");
+    let payload = [&7u32.to_le_bytes()[..], &pair("/tmp/a/u")].concat();
+    for root in [Kernel, Unknown] {
+        let req = Request { op: OP_READLINK, flags: 0, request_id: 1, payload: &payload };
+        assert_eq!(status(&readlink(&mut s, req, 7, || root.clone())), EACCES, "{root:?}");
+    }
 }
 
 #[test]
-fn the_link_ops_take_the_shut_root_and_no_request_names_its_trees() {
-    assert!(DISPATCH.contains("let root = || shut_to_rooted(one.get().clone());"));
+fn the_link_ops_take_the_one_root_and_no_request_names_its_trees() {
+    assert!(DISPATCH.contains("let root = || one.get().clone();"));
     assert!(DISPATCH.contains("OP_READLINK => handlers::readlink(store, req, sender_pid, root),"));
     assert_eq!(DISPATCH.matches("request_root(").count(), 1, "the kernel asked twice a request");
     for text in [DISPATCH, LINKS, RENAME].iter().chain(&WALK) {

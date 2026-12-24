@@ -68,12 +68,11 @@ pub fn caller_root(
 
 /// Whether a request `op` with `payload` from `sender` stays inside the
 /// root of its caller, `root` the one answer of the request (rooted.rs).
-/// Only an unrooted caller makes or reads a link, by every sender, until
-/// the rooted rule of the store and the walk stands. Sender 0 is held to
-/// the root of the pid it names only for a request that `met` a link (the
-/// place page): `within` for a rooted pid, refused for one the kernel
-/// cannot answer; pid 0 itself is held by the walk, which lets it remove
-/// a link and use none.
+/// A link op is held to `within` for a rooted caller by every sender, and
+/// refused to pid 0 for itself and to a root the kernel cannot answer.
+/// Sender 0 is held to the root of the pid it names for any other op only
+/// once the request `met` a link (the place page); pid 0 itself is held by
+/// the walk, which lets it remove a link and use none.
 pub fn held_by<'r>(
     op: u16,
     payload: &[u8],
@@ -81,31 +80,16 @@ pub fn held_by<'r>(
     normalize: impl Fn(&str) -> Option<String>,
     root: impl FnOnce() -> &'r CallerRoot,
 ) -> bool {
-    // Asked before sender 0 is passed: the kernel acting for a rooted pid
-    // would otherwise make the link that pid is refused.
-    if op == OP_SYMLINK || op == OP_READLINK {
-        return match root() {
-            CallerRoot::Unrooted => true,
-            CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown => false,
-        };
-    }
-    if sender == 0 && !met {
+    // A link op is never passed for sender 0: the kernel acting for a
+    // rooted pid would otherwise make the link that pid is refused.
+    let link_op = op == OP_SYMLINK || op == OP_READLINK;
+    if sender == 0 && !met && !link_op {
         return true;
     }
     match root() {
         CallerRoot::Unrooted => true,
         CallerRoot::Rooted(root) => within(op, payload.get(4..).unwrap_or(&[]), root, normalize),
-        CallerRoot::Kernel => sender == 0,
+        CallerRoot::Kernel => sender == 0 && !link_op,
         CallerRoot::Unknown => false,
-    }
-}
-
-/// The root a link handler hands the store while the gate is shut to
-/// rooted callers: `Unrooted` as the one answer of the request reads, any
-/// other root `Unknown`, which the store refuses.
-pub fn shut_to_rooted(root: CallerRoot) -> CallerRoot {
-    match root {
-        CallerRoot::Unrooted => CallerRoot::Unrooted,
-        CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown => CallerRoot::Unknown,
     }
 }

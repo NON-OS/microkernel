@@ -16,7 +16,6 @@
 
 use alloc::vec::Vec;
 
-use super::fs_gate::shut_to_rooted;
 use super::handlers;
 use crate::protocol::{
     encode_response, Request, EINVAL, OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_GENERATION,
@@ -114,9 +113,9 @@ fn mutates(op: u16) -> bool {
     )
 }
 
-/// The link ops, with the one root of the request held shut as the gate is.
+/// The link ops, with the one root of the request the gate held them to.
 fn links(store: &mut Store, req: Request<'_>, sender_pid: u32, one: &OneRoot<'_>) -> Vec<u8> {
-    let root = || shut_to_rooted(one.get().clone());
+    let root = || one.get().clone();
     match req.op {
         OP_SYMLINK => handlers::symlink(store, req, sender_pid, root),
         OP_READLINK => handlers::readlink(store, req, sender_pid, root),

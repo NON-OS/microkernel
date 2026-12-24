@@ -51,7 +51,7 @@ pub fn symlink(
     }
 }
 
-/// `OP_READLINK`: pid, the path; the reply is the target, to its maker alone.
+/// `OP_READLINK`: pid, the path; the reply is the target, to a caller that may use it.
 pub fn readlink(
     store: &mut Store,
     req: Request<'_>,

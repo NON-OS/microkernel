@@ -22,7 +22,7 @@
 use std::cell::{Cell, RefCell};
 
 use super::admit::admit;
-use super::caller_root::{caller_root, held_by, shut_to_rooted, OneRoot, Unanswered};
+use super::caller_root::{caller_root, held_by, OneRoot, Unanswered};
 use super::links::symlink;
 use super::tests::pair;
 use crate::protocol::{encode_response, Request, EACCES, HDR_LEN, OP_MKDIR, OP_SYMLINK};
@@ -66,7 +66,7 @@ fn send(op: u16, answers: [Answer; 2]) -> (i32, usize, Store) {
             let payload = led.expect("a link on the way");
             let req = Request { payload: &payload, ..req };
             if op == OP_SYMLINK {
-                symlink(&mut s, req, P, || shut_to_rooted(one.get().clone()))
+                symlink(&mut s, req, P, || one.get().clone())
             } else {
                 mkdir(&mut s, req, P, || one.get().clone())
             }

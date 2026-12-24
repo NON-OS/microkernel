@@ -38,7 +38,7 @@ pub(super) mod run_start;
 mod scope;
 mod tool_tree;
 
-pub(super) use {caller_root::shut_to_rooted, caller_root::Met, root_ask::request_root};
+pub(super) use {caller_root::Met, root_ask::request_root};
 
 use alloc::vec::Vec;
 
