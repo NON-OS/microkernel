@@ -5404,7 +5404,6 @@ fi
 # The IPC peer list of every capsule covers the services its code names, so the
 # kernel refusal of a send outside it never meets a send the code makes
 # (INT-2026-001).
-if peers_out="$(python3 -m unittest -q nonos-ci/test_ipc_peers_net.py nonos-ci/test_ipc_peers.py 2>&1 && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
 if peers_out="$(python3 -m unittest -q nonos-ci/test_ipc_peers_net.py nonos-ci/test_ipc_peers_port.py 2>&1 && python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
     note ok "every capsule's IPC peer list covers the services its code names (ipc_peers)"
 else
@@ -6121,8 +6120,8 @@ unset rows_out
 # before make image builds, in the kernel's words, every profile of the tree
 # passes, and the mutant of each rule fails the suite (tools/nonos_own_image).
 if own_out="$( (cd tools && python3 -m unittest -q nonos_own_image.test_guards \
-    nonos_own_image.test_own nonos_own_image.test_cargo nonos_own_image.test_mutants) 2>&1)"; then
-    nonos_own_image.test_own nonos_own_image.test_ceiling nonos_own_image.test_mutants) 2>&1)"; then
+    nonos_own_image.test_own nonos_own_image.test_cargo nonos_own_image.test_ceiling \
+    nonos_own_image.test_mutants) 2>&1)"; then
     note ok "make image refuses what the kernel would refuse, before building, and proves what it built (nonos_own_image)"
 else
     tail -n 8 <<< "${own_out}" >&2
