@@ -29,3 +29,22 @@ pub fn write_combining_ready() -> bool {
         false
     }
 }
+
+/// Boot CPU, before the framebuffer is mapped and before any AP starts, since
+/// the APs copy the table of the boot CPU. Returns whether a page can now be
+/// mapped write-combining.
+///
+/// # Safety
+/// Runs on the boot CPU while no other CPU is running kernel code.
+#[inline]
+pub unsafe fn program_boot_write_combining() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: the caller holds the boot CPU with no AP started.
+        unsafe { crate::arch::x86_64::pat::program_boot() }
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
