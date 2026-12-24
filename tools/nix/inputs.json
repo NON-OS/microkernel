@@ -119,7 +119,9 @@
   "signed": []
  },
  "nonos-boot-scene": {
-  "exclude": [],
+  "exclude": [
+   "userland/inflate/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-boot-scene",
@@ -1612,7 +1614,8 @@
  },
  "userland/anon_onion_proofs": {
   "exclude": [
-   "userland/anon_onion_proofs/fuzz"
+   "userland/anon_onion_proofs/fuzz",
+   "userland/inflate/fuzz"
   ],
   "include": [
    ".cargo",
@@ -2462,7 +2465,9 @@
   "signed": []
  },
  "userland/boot_screen_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/inflate/fuzz"
+  ],
   "include": [
    ".cargo",
    "VERSION",
@@ -2614,7 +2619,8 @@
  },
  "userland/browser_http_proofs": {
   "exclude": [
-   "userland/browser_http_proofs/fuzz"
+   "userland/browser_http_proofs/fuzz",
+   "userland/inflate/fuzz"
   ],
   "include": [
    ".cargo",
@@ -3079,6 +3085,7 @@
  },
  "userland/capsule_browser": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_brotli/fuzz",
    "userland/nonos_qjs/fuzz",
    "userland/toolkit/image_tests"
@@ -3133,6 +3140,7 @@
  "userland/capsule_browser_proofs": {
   "exclude": [
    "userland/capsule_browser_proofs/fuzz",
+   "userland/inflate/fuzz",
    "userland/nonos_brotli/fuzz",
    "userland/tls_proofs/fuzz",
    "userland/toolkit/image_tests"
@@ -5113,6 +5121,7 @@
  },
  "userland/capsule_linux": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_app_image/fuzz",
    "userland/nonos_linux_pack/fuzz",
    "userland/toolkit/image_tests"
@@ -5174,6 +5183,7 @@
  "userland/capsule_linux_proofs": {
   "exclude": [
    "userland/capsule_linux_proofs/fuzz",
+   "userland/inflate/fuzz",
    "userland/nonos_linux_pack/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -5416,7 +5426,9 @@
   ]
  },
  "userland/capsule_net_anon": {
-  "exclude": [],
+  "exclude": [
+   "userland/inflate/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -6494,6 +6506,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/capsule_terminal/fuzz",
+   "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -7283,6 +7296,7 @@
  },
  "userland/city_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_eventlog/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -7489,6 +7503,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/audio_proto/fuzz",
+   "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -7963,6 +7978,7 @@
  "userland/desktop_proofs": {
   "exclude": [
    "userland/audio_proto/fuzz",
+   "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -8029,6 +8045,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/audio_proto/fuzz",
+   "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -8827,6 +8844,7 @@
  },
  "userland/editor_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9158,6 +9176,7 @@
  },
  "userland/files_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9843,6 +9862,7 @@
  },
  "userland/image_paint_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_brotli/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -9884,6 +9904,7 @@
  },
  "userland/image_viewer_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9912,7 +9933,9 @@
   "signed": []
  },
  "userland/inflate": {
-  "exclude": [],
+  "exclude": [
+   "userland/inflate/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/inflate"
@@ -9978,6 +10001,7 @@
  },
  "userland/install_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_disk/fuzz",
    "userland/nonos_toolchain_bundle/fuzz",
    "userland/toolkit/image_tests"
@@ -11108,6 +11132,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/audio_proto/fuzz",
+   "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -14257,6 +14282,7 @@
  },
  "userland/processes_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -15133,6 +15159,7 @@
  "userland/settings_screen_proofs": {
   "exclude": [
    "userland/audio_proto/fuzz",
+   "userland/inflate/fuzz",
    "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -15281,6 +15308,7 @@
  },
  "userland/setup_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -15925,6 +15953,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-proof-bundle/fuzz",
+   "userland/inflate/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
@@ -16157,6 +16186,7 @@
  },
  "userland/terminal_host_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/nonos_git/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -17735,6 +17765,7 @@
  },
  "userland/wallet_screen_proofs": {
   "exclude": [
+   "userland/inflate/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_eth_rpc/fuzz",
