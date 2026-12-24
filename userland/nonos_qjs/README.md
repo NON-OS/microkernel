@@ -56,6 +56,8 @@ the proof crates of browser links it.
 ## What it does not do
 
 - No `fetch`, `XMLHttpRequest` or `WebSocket` binding: a script has no network.
+- `navigator.hardwareConcurrency` is 2 on every machine, as fingerprint-resisting
+  browsers report it, never the number of cores this one has.
 - `localStorage` and `sessionStorage` are a plain object that lasts as long as
   the page.
 - `eval` returns a result and an exception message alike as text, so a caller

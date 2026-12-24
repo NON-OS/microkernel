@@ -618,6 +618,7 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     assert!(req.contains("Accept-Language: en-US,en;q=0.5\\r\\n"));
     assert_eq!(e.eval("navigator.language+'|'+navigator.languages.join()"), "en-US|en-US,en");
     assert_eq!(e.eval("navigator.platform"), "Win32", "as the agent string says");
+    assert_eq!(e.eval("String(navigator.hardwareConcurrency)"), "2", "one count on every machine");
     assert_eq!(e.eval("typeof document.referrer+':'+document.referrer"), "string:");
     assert_eq!(e.eval("String(new Date(0).getTimezoneOffset())"), "0", "UTC");
     assert_eq!(e.eval("String(performance.now()%1)"), "0", "whole milliseconds");
