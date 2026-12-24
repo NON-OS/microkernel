@@ -19,6 +19,9 @@
 //! given: the player's own decoder links zune-jpeg, which this crate does
 //! not, and the sizes a header asks for are checked before any decode.
 
+#[path = "../../../capsule_video_player/src/catalog/avih.rs"]
+pub mod avih;
+
 #[path = "../../../capsule_video_player/src/catalog/thumb.rs"]
 pub mod thumb;
 
@@ -52,5 +55,7 @@ pub mod player {
     }
 }
 
+#[cfg(test)]
+mod avih_tests;
 #[cfg(test)]
 mod tests;

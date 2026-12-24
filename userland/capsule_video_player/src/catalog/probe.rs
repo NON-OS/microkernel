@@ -17,13 +17,13 @@
 use nonos_app_skeleton::clients::vfs::{read_file, stat};
 use nonos_avi::parse_avih;
 
+use super::avih;
 use super::kind::MediaKind;
 use super::media::MediaItem;
 use super::says::SILENT;
 use super::thumb;
 
 const HEAD_BYTES: u32 = 512 * 1024;
-const AVIH: &[u8; 4] = b"avih";
 
 /// Fill in what the file says of itself. False when the store did not
 /// answer, so the scan asks nothing more of it.
@@ -40,8 +40,8 @@ pub fn probe(owner_pid: u32, item: &mut MediaItem) -> bool {
         Ok(head) => head,
         Err(e) => return e != SILENT,
     };
-    let Some(at) = find_avih(&head) else { return true };
-    let Ok(header) = parse_avih(&head[at..]) else {
+    let Some(body) = avih::body(&head) else { return true };
+    let Ok(header) = parse_avih(body) else {
         return true;
     };
     item.width = header.width;
@@ -50,8 +50,4 @@ pub fn probe(owner_pid: u32, item: &mut MediaItem) -> bool {
         (header.total_frames as u64 * header.micro_sec_per_frame as u64 / 1000) as i64;
     item.thumb = thumb::extract(&head, header.width, header.height);
     true
-}
-
-fn find_avih(head: &[u8]) -> Option<usize> {
-    head.windows(4).position(|w| w == AVIH).map(|at| at + 8)
 }
