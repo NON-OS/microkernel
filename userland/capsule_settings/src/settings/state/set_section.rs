@@ -39,6 +39,7 @@ pub fn set_section(state: &mut State, section: Section) {
     if section == Section::Network {
         state.nym_cover = probe_nym_cover();
         state.clock = super::clock_probe::probe_clock();
+        crate::settings::ui::spoken::say_all(&crate::settings::ui::spoken::page_lines(state));
     }
     // Asked in full each time the page opens: every destination this
     // machine has sent to since boot.

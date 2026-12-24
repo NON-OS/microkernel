@@ -64,6 +64,7 @@ pub mod scroll;
 pub mod search_field;
 pub mod sent_rows;
 pub mod sidebar;
+pub mod spoken;
 pub mod station_row;
 pub mod status_bar;
 pub mod target;

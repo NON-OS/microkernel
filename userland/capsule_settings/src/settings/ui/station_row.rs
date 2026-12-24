@@ -25,7 +25,7 @@ use nonos_toolkit::widgets::{Ink, Rect, Row, Scrolled};
 use crate::settings::state::State;
 use crate::wifi::station::said;
 
-const LABEL: &str = "Network address";
+pub const LABEL: &str = "Network address";
 
 /// The row at `at`, in content coordinates.
 pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, at: Rect) {

@@ -150,6 +150,7 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     values_fit_at_every_text_size();
     crate::clock::values_fit_at_every_text_size();
     crate::no_internet::the_value_fits_at_every_text_size();
+    crate::network_access::every_control_is_reached_in_view_at_every_text_size();
     for (name, step) in
         [("settings_power_usual", 1), ("settings_power_largest", text_scale::step_count() - 1)]
     {
@@ -159,5 +160,6 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     }
     crate::clock::matches_its_golden();
     crate::no_internet::matches_its_golden();
+    crate::network_access::matches_its_goldens_at_the_largest_text();
     text_scale::set_steps(1);
 }

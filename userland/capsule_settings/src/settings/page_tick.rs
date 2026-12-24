@@ -41,7 +41,15 @@ pub fn page_tick(state: &mut State) -> bool {
     match state.section {
         // The Network page asks for the lease each second, an Ethernet
         // one too; the Wi-Fi page with no driver looks less and less often.
-        Section::Network => reread(state, wifi_shown, refresh_wifi_status),
+        Section::Network => {
+            let was = super::ui::spoken::connection_line(state);
+            let changed = reread(state, wifi_shown, refresh_wifi_status);
+            let now = super::ui::spoken::connection_line(state);
+            if now != was {
+                super::ui::spoken::say_all(&[now]);
+            }
+            changed
+        }
         Section::Wifi => {
             let now = mk_uptime_ms();
             if !state.wifi_absent.due(now) {

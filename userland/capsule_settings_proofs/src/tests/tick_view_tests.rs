@@ -83,7 +83,9 @@ fn every_change_of_a_shown_value_over_many_ticks_is_painted() {
 #[test]
 fn the_network_pages_compare_what_they_show_and_not_when_they_asked() {
     const TICK: &str = include_str!("../../../capsule_settings/src/settings/page_tick.rs");
-    assert!(TICK.contains("Section::Network => reread(state, wifi_shown, refresh_wifi_status),"));
+    let network = TICK.split("Section::Network =>").nth(1).expect("the Network page");
+    let network = network.split("Section::Wifi =>").next().expect("its arm");
+    assert!(network.contains("let changed = reread(state, wifi_shown, refresh_wifi_status);"));
     let wifi = TICK.split("Section::Wifi =>").nth(1).expect("the Wi-Fi page");
     let wifi = wifi.split("Section::Bluetooth =>").next().expect("its arm");
     assert!(wifi.contains("reread(state, wifi_shown, refresh_wifi_status)"));

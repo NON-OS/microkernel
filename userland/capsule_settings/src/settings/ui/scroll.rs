@@ -30,14 +30,22 @@ pub fn max_scroll(state: &State, view_h: u32) -> u32 {
 /// separate row-index scroll would fight the wheel. On the first stop the pane
 /// shows its top and on the last its end: rows the cursor never stops on, such
 /// as the Power card under the last field of General, are then still reached
-/// by keyboard alone.
+/// by keyboard alone. Home, End and the page keys scroll so.
 pub fn ensure_visible(state: &State, scroll: u32, view_h: u32) -> u32 {
     let n = field_count(state.section);
     match state.cursor[state.section.index()] {
-        _ if n == 0 => {}
-        0 => return 0,
-        c if c + 1 == n => return max_scroll(state, view_h),
-        _ => {}
+        c if n > 0 && c + 1 == n => max_scroll(state, view_h),
+        _ => show_cursor(state, scroll, view_h),
+    }
+}
+
+/// Scroll far enough that the row of the keyboard cursor is fully inside the
+/// pane, and no further, the first stop showing the pane's top. The arrows
+/// scroll so: the end of a page can be taller than the pane, and showing it
+/// would scroll the row the cursor came to off the top.
+pub fn show_cursor(state: &State, scroll: u32, view_h: u32) -> u32 {
+    if state.cursor[state.section.index()] == 0 {
+        return 0;
     }
     let Some((y, h)) = cursor_rect(state) else { return scroll.min(max_scroll(state, view_h)) };
     show_rect(state, scroll, view_h, y, h)
@@ -57,7 +65,8 @@ pub fn show_rect(state: &State, scroll: u32, view_h: u32, y: u32, h: u32) -> u32
     next.min(max_scroll(state, view_h))
 }
 
-fn cursor_rect(state: &State) -> Option<(u32, u32)> {
+/// Where the row under the cursor lies in the pane, if it is shown.
+pub fn cursor_rect(state: &State) -> Option<(u32, u32)> {
     let blocks = blocks_for(state.section);
     let cursor = state.cursor[state.section.index()];
     let mut index = 0usize;
