@@ -18,8 +18,8 @@
 //! `when::say_now` says so.
 
 use super::cpu_line::cpu_line;
-use super::plain::{plain, ALL_UP, NOT_UP};
-use super::rule::{census, Census, Tally};
+use super::plain::{plain, thermal_now, ALL_UP, NOT_UP};
+use super::rule::{census, Census, Class, Tally};
 use super::rule_render::{render, render_summary};
 use super::rule_words::reasons;
 use super::when::{say_now, Look};
@@ -88,6 +88,9 @@ fn say((c, why): &Said, after_ms: u64) {
         if let Some(words) = plain(r, code) {
             Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
         }
+        if let Some(words) = (r.class == Class::Thermal).then(zone_heat).and_then(thermal_now) {
+            Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
+        }
     }
     let (listed, planned, online) = cpus();
     let mut l = Line::new();
@@ -119,4 +122,12 @@ fn cpus() -> (bool, usize, usize) {
     #[cfg(not(target_arch = "x86_64"))]
     let listed = true;
     (listed, crate::smp::cpu_count(), crate::smp::cpus_online())
+}
+
+/// Whether the last thermal word says a zone is hot, and critical.
+fn zone_heat() -> Option<(bool, bool)> {
+    use crate::hardware::broker::acpi::platform_event::{CRITICAL, HOT};
+    let w =
+        crate::hardware::broker::acpi::thermal_watch::latest(crate::sys::clock::since_boot_ms())?;
+    Some((w & HOT != 0, w & CRITICAL != 0))
 }

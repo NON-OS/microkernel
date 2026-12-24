@@ -17,7 +17,7 @@
 //! The `[DEVICES]` words (plain.rs) beside each ACPI row of the census: a
 //! person reads what each device is, and why it is not up, in a sentence.
 
-use super::plain::plain;
+use super::plain::{plain, thermal_now};
 use super::rule::{census, Battery, Declared, Facts};
 use super::{desktop, laptop, vm};
 
@@ -139,4 +139,19 @@ fn the_summary_says_in_a_sentence_whether_every_expected_device_came_up() {
     }
     assert!(ALL_UP.starts_with("Every device"));
     assert!(NOT_UP.starts_with(" of the devices") && NOT_UP.contains("did not come up"));
+}
+
+#[test]
+fn a_zone_over_its_critical_temperature_is_said_after_the_thermal_row() {
+    let crit = "A thermal zone is over its critical temperature";
+    assert_eq!(thermal_now(Some((false, true))), Some(crit));
+    assert_eq!(thermal_now(Some((true, true))), Some(crit));
+    let hot = thermal_now(Some((true, false))).expect("a hot zone has words");
+    assert!(hot.contains("hot temperature") && !hot.contains("over its critical"));
+}
+
+#[test]
+fn with_no_word_or_a_cool_one_the_thermal_row_says_all_there_is() {
+    assert_eq!(thermal_now(None), None);
+    assert_eq!(thermal_now(Some((false, false))), None);
 }
