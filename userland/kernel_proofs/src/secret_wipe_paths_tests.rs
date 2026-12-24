@@ -16,7 +16,9 @@
 
 //! The system calls that hold a passphrase, a key the TPM derives, the
 //! device secret or the bytes of a stdin or output pipe in a buffer of
-//! their own wipe it on every way out, read from src/syscall as it ships:
+//! their own, and the data volume's paths that hold the key that wraps its
+//! key or the key itself, wipe it on every way out, read from src as it
+//! ships:
 //! from where the secret is in the buffer to where it is wiped there is no
 //! return and no `?`, so an error after the copy wipes it as success does.
 //! A secret a call holds on the heap alone is wiped as its block is freed
@@ -24,35 +26,70 @@
 
 use std::path::Path;
 
-/// The file under src/syscall, where the secret is held from, and each
-/// wipe it must reach.
+/// The file under src, where the secret is held from, and each wipe it
+/// must reach.
 const SITES: &[(&str, &str, &[&str])] = &[
     (
-        "microkernel/data/passphrase.rs",
+        "syscall/microkernel/data/passphrase.rs",
         "let mut buf = [0u8; PASSPHRASE_MAX];",
         &["secure_zero(&mut buf);"],
     ),
-    ("dispatch/crypto/machine_key.rs", "Ok(mut key) => {", &["secure_zero_slice(&mut key);"]),
     (
-        "microkernel/device_proof/device_secret.rs",
+        "syscall/dispatch/crypto/machine_key.rs",
+        "Ok(mut key) => {",
+        &["secure_zero_slice(&mut key);"],
+    ),
+    (
+        "syscall/microkernel/device_proof/device_secret.rs",
         "let mut bytes = [0u8; SECRET_LEN];",
         &["secure_zero_slice(&mut bytes);", "core::mem::size_of_val(&words)) };"],
     ),
     (
-        "microkernel/proc_stdin.rs",
+        "syscall/microkernel/proc_stdin.rs",
         "let name = alloc::format!(\"stdin.{}\", target);",
         &["crate::crypto::secure_zero(&mut data);"],
     ),
     (
-        "microkernel/proc_stdin/read.rs",
+        "syscall/microkernel/proc_stdin/read.rs",
         "let copied = crate::usercopy::copy_to_user(buf_ptr, &bytes);",
         &["crate::crypto::secure_zero(&mut bytes);"],
     ),
     (
-        "microkernel/proc_output.rs",
+        "syscall/microkernel/proc_output.rs",
         "let copied = crate::usercopy::copy_to_user(buf_ptr, &bytes);",
         &["crate::crypto::secure_zero(&mut bytes);"],
     ),
+    // The key that wraps the volume key, from the passphrase, and the
+    // volume key once it is unsealed or made.
+    (
+        "fs/blockfs_volume/passphrase_open.rs",
+        "let unsealed = unseal_key(&kek, &sealed);",
+        &["secure_zero(&mut kek);"],
+    ),
+    (
+        "fs/blockfs_volume/passphrase_open.rs",
+        "let opened = mount_or_format(&key, plan, &Keyed::Passphrase(sealed));",
+        &["secure_zero(&mut key);"],
+    ),
+    (
+        "fs/blockfs_volume/passphrase_create.rs",
+        "let done = seal_key(&kek, &mut sealed, &key);",
+        &["secure_zero(&mut kek);"],
+    ),
+    ("fs/blockfs_volume/passphrase_create.rs", "if !done {", &["secure_zero(&mut key);"]),
+    (
+        "fs/blockfs_volume/passphrase_create.rs",
+        "let opened = mount_or_format(&key, plan, &Keyed::Passphrase(sealed));",
+        &["secure_zero(&mut key);"],
+    ),
+    // The open volume's key, as the volume held in memory is dropped and as
+    // the machine goes down.
+    (
+        "fs/blockfs_volume/keep_switch.rs",
+        "if let Some(mut state) = volume.take() {",
+        &["crate::crypto::secure_zero(&mut state.key);"],
+    ),
+    ("fs/blockfs_volume/state.rs", "VOLUME.try_now(|v|", &["secure_zero_slice(&mut s.key)"]),
 ];
 
 fn read(rel: &str) -> String {
@@ -87,7 +124,7 @@ fn exits(held: &str) -> Vec<&'static str> {
 #[test]
 fn each_secret_is_wiped_on_every_way_out_of_its_call() {
     for (file, from, wipes) in SITES {
-        let src = read(&format!("syscall/{file}"));
+        let src = read(file);
         let span = held(&src, from, wipes).unwrap_or_else(|e| panic!("{file}: {e}"));
         assert_eq!(
             exits(span),
