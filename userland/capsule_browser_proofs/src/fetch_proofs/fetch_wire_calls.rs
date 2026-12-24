@@ -30,7 +30,7 @@ impl FakeWire {
 
 impl Wire for FakeWire {
     fn rtc_now(&self) -> u64 {
-        20260601000000
+        self.rtc.unwrap_or(20260601000000)
     }
     fn wall_ms(&self) -> i64 {
         self.now.get()

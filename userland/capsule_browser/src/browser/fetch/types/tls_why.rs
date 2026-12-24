@@ -31,4 +31,7 @@ pub enum TlsWhy {
     Cert(Option<CertProblem>, u64),
     /// The server answered a TLS 1.3 hello as a TLS 1.2 server would.
     Tls12Only,
+    /// The clock could not judge a certificate, so nothing was sent: it
+    /// reads this `YYYYMMDDhhmmss`, zero if it was never set.
+    Clock(u64),
 }
