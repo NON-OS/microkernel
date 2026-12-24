@@ -47,6 +47,10 @@ the code that ships.
   answered from a byte autojoin keeps where it already looks at the card,
   with no driver call while net.core serves and no network name kept
   (`src/autojoin_tests/wifi_state_tests.rs`).
+- Whether the bound network wants a sign-in (`OP_SIGN_IN`, 8, one byte)
+  is said only when a public name came back with one of the network's own
+  addresses and no public one since, on that lease alone; nothing is sent
+  or opened for it (`src/dns/reach_tests.rs`).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).

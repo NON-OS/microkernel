@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The one judgment of what the bound network reaches (`reach`), noted as
-//! each lookup an app asked ends and read by OP_REACH.
+//! each lookup an app asked ends and read by OP_REACH and OP_SIGN_IN.
 
 use spin::Mutex;
 
@@ -43,4 +43,9 @@ pub fn now() -> Reach {
         Some(key) => SEEN.lock().judge(key),
         None => Reach::Unknown,
     }
+}
+
+/// Whether the bound network wants a sign-in before it leads anywhere.
+pub fn sign_in() -> bool {
+    key().is_some_and(|key| SEEN.lock().wants_sign_in(key))
 }

@@ -160,3 +160,55 @@ fn the_judgment_is_fed_only_by_lookups_that_end_and_sends_nothing() {
         }
     }
 }
+
+fn sign_in_after(key: Key, ends: &[Outcome]) -> bool {
+    let mut seen = Seen::new();
+    for &o in ends {
+        seen.note(key, o);
+    }
+    seen.wants_sign_in(key)
+}
+
+// Only a network that answers public names with its own addresses is said
+// to want a sign-in; one that answers nothing has no internet, and says no
+// more than that.
+#[test]
+fn only_a_network_answering_for_every_name_wants_a_sign_in() {
+    let portal = outcome(b"example.com", [10, 3, 0, 1]);
+    assert!(sign_in_after(CAFE, &[portal]));
+    assert!(sign_in_after(CAFE, &[portal, Outcome::Answered]));
+    assert!(sign_in_after(CAFE, &[portal, Outcome::Unanswered]));
+    assert!(!sign_in_after(CAFE, &[Outcome::Unanswered]));
+    assert!(!sign_in_after(CAFE, &[]));
+    assert!(!sign_in_after(HOME, &[outcome(b"printer.lan", [192, 168, 1, 9])]));
+}
+
+// Once the person has signed in, a public answer ends it, and a later
+// answer from the network's own address does not bring it back while the
+// internet is reached.
+#[test]
+fn a_public_answer_ends_the_sign_in() {
+    let portal = outcome(b"example.com", [10, 3, 0, 1]);
+    assert!(!sign_in_after(CAFE, &[portal, Outcome::Public]));
+    assert!(!sign_in_after(CAFE, &[Outcome::Public, portal]));
+    assert!(!sign_in_after(CAFE, &[portal, Outcome::Public, Outcome::Answered]));
+}
+
+// A new lease, or no gateway at all, starts again: a sign-in seen on one
+// network is not said of the next.
+#[test]
+fn a_sign_in_belongs_to_one_lease() {
+    let portal = outcome(b"example.com", [10, 3, 0, 1]);
+    let mut seen = Seen::new();
+    seen.note(CAFE, portal);
+    assert!(seen.wants_sign_in(CAFE));
+    let next = Key { generation: 2, ..CAFE };
+    assert!(!seen.wants_sign_in(next));
+    seen.note(next, Outcome::Answered);
+    assert!(!seen.wants_sign_in(CAFE) && !seen.wants_sign_in(next));
+    let no_way_out = Key { gw: [0; 4], ..CAFE };
+    let mut seen = Seen::new();
+    seen.note(no_way_out, portal);
+    assert_eq!(seen.judge(no_way_out), Reach::NoInternet);
+    assert!(seen.wants_sign_in(no_way_out));
+}
