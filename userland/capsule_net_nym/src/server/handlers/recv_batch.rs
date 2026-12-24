@@ -22,7 +22,8 @@ use crate::protocol::batch::RECORD_HEADER;
 use crate::protocol::{E_BAD_LEN, E_NO_SESSION, E_OK, E_RX_EMPTY, OP_RECV_BATCH};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;
-use crate::server::respond::respond;
+use crate::server::request::current;
+use crate::server::respond::{respond, respond_to};
 use crate::state::TABLE;
 
 /// Header of every answer this capsule sends.
@@ -52,7 +53,12 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if written == 0 {
         return respond(pid, OP_RECV_BATCH, E_RX_EMPTY, req.request_id, 0, tx);
     }
-    respond(pid, OP_RECV_BATCH, E_OK, req.request_id, written as u32, tx);
+    // Taken for good only once the answer reached the reader: one that gave
+    // up waiting gets the same records on its next read.
+    if !respond_to(current(), OP_RECV_BATCH, E_OK, req.request_id, written as u32, tx) {
+        let records = &tx[HDR..HDR + written];
+        let _ = TABLE.lock().with_mut(pid, session_id, |s| s.put_back_records(records));
+    }
 }
 
 fn fill(pid: u32, id: u32, out: &mut [u8]) -> Option<usize> {
