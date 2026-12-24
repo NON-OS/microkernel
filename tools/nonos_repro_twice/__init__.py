@@ -115,3 +115,9 @@ def outputs(root):
     """{name relative to root: sha256} of every file under root."""
     root = Path(root)
     return {str(p.relative_to(root)): sha(p) for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+# The capsules `--quick` builds: one of each kind, small enough that both
+# builds take a couple of minutes. A program with no services, the file
+# service every capsule reads through, a driver, and an app of the toolkit.
+QUICK = ("hello", "vfs", "driver-virtio-rng", "calculator")

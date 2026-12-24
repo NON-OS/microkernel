@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from nonos_repro_twice import capsules, env_for, kernel_env, outputs, verdict
+from nonos_repro_twice import QUICK, capsules, env_for, kernel_env, outputs, verdict
 
 REG = [
     {"slug": "a", "build_std": "core,alloc", "prebuilt": "", "target": "x86_64-nonos-user"},
@@ -43,6 +43,21 @@ class Capsules(unittest.TestCase):
             capsules(REG, ("std",))
         with self.assertRaises(ValueError):
             capsules(REG, ("typo",))
+
+
+class Quick(unittest.TestCase):
+    def test_every_quick_capsule_is_built_here(self):
+        # --quick names its capsules; one renamed or moved out of what this
+        # builds would make the check refuse to start, not pass on fewer.
+        import json
+
+        root = Path(__file__).resolve().parents[2]
+        entries = json.loads((root / "tools" / "nix" / "capsules.json").read_text())
+        self.assertEqual(sorted(e["slug"] for e in capsules(entries, QUICK)), sorted(QUICK))
+
+    def test_quick_names_one_of_each_kind(self):
+        self.assertEqual(len(QUICK), len(set(QUICK)))
+        self.assertTrue(any(s.startswith("driver-") for s in QUICK))
 
 
 class Envs(unittest.TestCase):

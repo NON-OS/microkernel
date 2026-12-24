@@ -18,7 +18,7 @@
 commit under different environments, and compare every file it makes by
 sha256 (tools/nonos_repro_twice).
 
-    tools/nonos-repro-twice [--rev REV] [--only SLUG ...] [--work DIR] [--keep] [--apart]
+    tools/nonos-repro-twice [--rev REV] [--only SLUG ... | --quick] [--work DIR] [--keep] [--apart]
 
 Both trees are built at one path, as the flake builds every derivation at
 one path: cargo names each path dependency outside a capsule's workspace by
@@ -45,7 +45,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_repro_twice import capsules, env_for, kernel_env, outputs, verdict  # noqa: E402
+from nonos_repro_twice import QUICK, capsules, env_for, kernel_env, outputs, verdict  # noqa: E402
 
 TREES = ("src", "src")
 APART = ("src", "deeper/path/src")
@@ -111,7 +111,10 @@ def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TR
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rev", default="HEAD")
-    ap.add_argument("--only", nargs="*", default=(), help="capsule slugs to build (default: all)")
+    pick = ap.add_mutually_exclusive_group()
+    pick.add_argument("--only", nargs="*", default=(), help="capsule slugs to build (default: all)")
+    pick.add_argument("--quick", action="store_true",
+                      help=f"build only {', '.join(QUICK)}: a check of a couple of minutes")
     ap.add_argument("--work", type=Path, default=ROOT / "target" / "repro-twice")
     ap.add_argument("--keep", action="store_true", help="keep the trees and targets")
     ap.add_argument("--kernel-features", default="microkernel-core")
@@ -124,7 +127,7 @@ def main():
     entries = json.loads(subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:tools/nix/capsules.json"],
                                         check=True, capture_output=True, text=True).stdout)
     try:
-        picked = capsules(entries, tuple(a.only))
+        picked = capsules(entries, QUICK if a.quick else tuple(a.only))
     except ValueError as e:
         print(f"repro: {e}", file=sys.stderr)
         return 2
