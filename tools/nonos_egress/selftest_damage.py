@@ -31,7 +31,7 @@ from .scrape import scrape
 from .selftest import ALLOW, CLEAN, INGRESS, clean, run
 from .selftest_frames import GUEST, NIC, arp, dhcp, pcap, tcp
 from .selftest_dhcp import dhcp_rules
-from .selftest_modes import committed, off_mode, routes
+from .selftest_modes import committed, lookups, off_mode, routes
 from .selftest_rules import evasions, identity, rules
 
 
@@ -123,6 +123,7 @@ def self_test():
     minimums()
     silence()
     routes()
+    lookups()
     off_mode()
     committed()
     allowlist()
