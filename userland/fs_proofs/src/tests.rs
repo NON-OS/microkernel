@@ -117,6 +117,8 @@ pub(crate) mod vfs_bundles_tests;
 mod vfs_fd_share_tests;
 #[path = "vfs_gate_tests.rs"]
 pub(crate) mod vfs_gate_tests;
+#[path = "vfs_own_toolchain_tests.rs"]
+mod vfs_own_toolchain_tests;
 #[path = "vfs_path_tests.rs"]
 mod vfs_path_tests;
 #[path = "vfs_private_reap_tests.rs"]

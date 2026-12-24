@@ -29,6 +29,19 @@ pub const TOOL_TREES: [&str; 3] = ["/tmp/cc", "/tmp/rustc", "/tmp/go"];
 /// `ToolTree` field names it: none until a start table row needs a tree.
 pub const TREE_BUNDLES: [Option<&str>; 3] = [None, None, None];
 
+/// Each tree of `TOOL_TREES` beside its bundle, in its order: what the
+/// rules of a start read (`fs_gate` `own_toolchain.rs` and `starter_work.rs`,
+/// and the reap of work roots).
+pub const TREES: [(&str, Option<&str>); TOOL_TREES.len()] = {
+    let mut out = [("", None); TOOL_TREES.len()];
+    let mut i = 0;
+    while i < TOOL_TREES.len() {
+        out[i] = (TOOL_TREES[i], TREE_BUNDLES[i]);
+        i += 1;
+    }
+    out
+};
+
 /// Where the tree of each start table row lives, `/tmp/tc/<program>`.
 pub const START_TREES: &str = "/tmp/tc";
 

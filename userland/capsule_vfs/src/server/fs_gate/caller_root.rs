@@ -23,7 +23,7 @@
 use alloc::string::String;
 
 use super::reach::caller_of;
-use super::rooted::within;
+use super::rooted::{own_toolchain, within};
 use crate::protocol::{OP_READLINK, OP_SYMLINK};
 // The kernel answer, apart from the pure rule it feeds.
 #[path = "kernel_root.rs"]
@@ -88,8 +88,20 @@ pub fn held_by<'r>(
     }
     match root() {
         CallerRoot::Unrooted => true,
-        CallerRoot::Rooted(root) => within(op, payload.get(4..).unwrap_or(&[]), root, normalize),
+        CallerRoot::Rooted(root) => within_or_own(op, payload, root, normalize),
         CallerRoot::Kernel => sender == 0 && !link_op,
         CallerRoot::Unknown => false,
     }
+}
+
+/// `within` for a caller held to `root`, and when it refuses, what the
+/// bundle of the tree of `root` gives beside it (rooted.rs `own_toolchain`).
+fn within_or_own(
+    op: u16,
+    payload: &[u8],
+    root: &str,
+    normalize: impl Fn(&str) -> Option<String>,
+) -> bool {
+    let rest = payload.get(4..).unwrap_or(&[]);
+    within(op, rest, root, &normalize) || own_toolchain(op, rest, root, normalize)
 }

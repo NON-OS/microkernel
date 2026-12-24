@@ -23,5 +23,5 @@ mod trees;
 
 pub use lookup::{hidden, holds_owned, tree_of};
 pub use owners::Tree;
-pub use tool_trees::{holds_tool_tree, tool_tree_of, START_TREES, TOOL_TREES};
+pub use tool_trees::{holds_tool_tree, tool_tree_of, START_TREES, TOOL_TREES, TREES};
 pub use trees::OWNED;
