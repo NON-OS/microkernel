@@ -44,6 +44,7 @@ mod grade;
 mod heap_4k;
 mod heap_hour;
 mod heap_say;
+mod in_sight;
 mod layer_part;
 mod lit_cache;
 mod lit_depths;

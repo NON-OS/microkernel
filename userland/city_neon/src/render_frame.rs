@@ -18,7 +18,6 @@
 //! hall, the harbour, the plant, the crowd and the lamps, and the light
 //! pass over what changed (render.rs holds the buffers it draws into).
 
-use alloc::vec::Vec;
 use nonos_city::City;
 
 use super::crowd::crowd;
@@ -49,10 +48,10 @@ impl Neon {
         }
         let view = View::centred(centre.0, centre.1, (w as i64 / 2, h as i64 / 2), out);
         self.chunks.update(city);
-        let chunks = &self.chunks;
-        let tiles: Vec<(i64, i64)> =
-            view.tiles(w as i64, h as i64, 0).filter(|&(x, y)| chunks.ground(x, y)).collect();
-        let placed = super::tower::placed(&view, (w as i64, h as i64), city, chunks, (now, deco));
+        self.sight.update(&view, (w, h), &self.chunks);
+        let (chunks, tiles, near) = (&self.chunks, &self.sight.tiles, &self.sight.near);
+        let placed =
+            super::towers::placed_in(near, &view, (w as i64, h as i64), city, chunks, (now, deco));
         // The still scene from its kept copy (still.rs), or drawn afresh.
         let ground = |g: &mut Gbuf, v: &View| super::ground::ground(g, v, &tiles);
         let (done, rising) = super::still::finished(&placed);

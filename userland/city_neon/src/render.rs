@@ -41,6 +41,8 @@ pub struct Neon {
     /// scene they stand in (still.rs).
     pub kept: super::tower_kept::Kept,
     pub still: super::still::Still,
+    /// The ground tiles and chunks in view, kept while the view stands (sight.rs).
+    pub sight: super::sight::Sight,
     /// Each cell's character in the ASCII look, kept while its pixels stay
     /// (ascii_cells.rs).
     pub cells: super::ascii_cells::Cells,
@@ -65,6 +67,7 @@ impl Neon {
             agents: Vec::new(),
             kept: super::tower_kept::Kept::default(),
             still: super::still::Still::default(),
+            sight: super::sight::Sight::default(),
             cells: super::ascii_cells::Cells::default(),
         }
     }

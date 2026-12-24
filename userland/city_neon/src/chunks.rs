@@ -40,6 +40,11 @@ pub fn key(tx: i64, ty: i64) -> Key {
 }
 
 impl Chunks {
+    /// The buildings and blocks the chunks were last built for.
+    pub fn built(&self) -> (usize, u32) {
+        self.built
+    }
+
     pub fn update(&mut self, city: &City) {
         let now = (city.buildings.len(), city.next_block.max(FIRST_DISTRICT));
         if self.built == now {

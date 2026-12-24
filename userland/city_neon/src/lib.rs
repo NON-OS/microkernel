@@ -70,6 +70,7 @@ pub mod roof;
 pub mod rooms;
 pub mod sea;
 pub mod shape;
+pub mod sight;
 pub mod sign;
 pub mod sprite_pack;
 pub mod still;

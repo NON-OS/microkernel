@@ -61,17 +61,23 @@ impl View {
     /// Every ground tile whose diamond can touch a `w` by `h` frame, or
     /// stand under something rising up to `tall` pixels into it.
     pub fn tiles(&self, w: i64, h: i64, tall: i64) -> impl Iterator<Item = (i64, i64)> {
+        self.rows(w, h, tall).flat_map(|(s, d0, d1)| {
+            (d0..=d1)
+                .filter(move |d| (s + d).rem_euclid(2) == 0)
+                .map(move |d| ((s + d) / 2, (s - d) / 2))
+        })
+    }
+
+    /// The rows of `tiles`: each s with the first and last d it is read
+    /// over; a tile is a d of the parity of s.
+    pub fn rows(&self, w: i64, h: i64, tall: i64) -> impl Iterator<Item = (i64, i64, i64)> {
         // In full-size pixels: x = (tx - ty) * TILE, y = (tx + ty) * TILE / 2.
         let k = self.step();
         let (x0, x1) = ((-2 - self.ox) * k - 2 * TILE, (w + 2 - self.ox) * k + 2 * TILE);
         let (y0, y1) = ((-2 - self.oy) * k - 2 * TILE, (h + 2 - self.oy) * k + tall + 2 * TILE);
         let (d0, d1) = (x0.div_euclid(TILE), x1.div_euclid(TILE));
         let (s0, s1) = (y0.div_euclid(TILE / 2), y1.div_euclid(TILE / 2));
-        (s0..=s1).flat_map(move |s| {
-            (d0..=d1)
-                .filter(move |d| (s + d).rem_euclid(2) == 0)
-                .map(move |d| ((s + d) / 2, (s - d) / 2))
-        })
+        (s0..=s1).map(move |s| (s, d0, d1))
     }
 }
 
