@@ -33,41 +33,42 @@ const WRITE: &str = include_str!("../../../../../src/syscall/microkernel/store_w
 fn the_verdict_is_decided_before_the_keep_and_a_failed_disk_is_not_handed_out() {
     let keep = code(KEEP);
     let at = |s: &str| keep.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
-    assert!(at("let copy = head_copy(HEAD_SECTORS).unwrap_or_default();") < at("match keep("));
-    assert!(
-        at("if store_at(&places, BASE_LBA, held).is_none() { Verdict::Failed }")
-            < at("match keep(")
-    );
+    let own = "let copy = if own { head_copy(HEAD_SECTORS)? } else { Vec::new() };";
+    assert!(at("let own = store_from_boot_disk();") < at(own));
+    assert!(at("let fits = store_at(&places, BASE_LBA, held).is_some();") < at("verdict_of("));
+    assert!(at("let verdict = verdict_of(own, present(), fits, || {") < at("match keep("));
+    let room = "if room.try_reserve_exact(room_for(&copy)).is_err() { return Head::NoRoom; } \
+                room.resize(room_for(&copy), 0); head_verdict(&copy, &mut room, read) })?;";
+    assert!(keep.contains(&code(room)), "the head compared without its room");
     assert!(keep.contains(&code("(_, Verdict::Failed) => Err(BlockDeviceError::DeviceFailure),")));
-    assert!(keep.contains(&code("let verdict = if store_from_boot_disk() {")));
-    assert!(keep
-        .contains(&code("} else if present() { Verdict::Foreign } else { Verdict::Unchecked };")));
 }
 
 #[test]
 fn every_way_to_the_kept_disk_asks_whether_it_failed() {
-    let usable = between(KEPT, "pub(super) fn usable()", "pub(super) fn none()");
+    let usable = between(KEPT, "pub(super) fn usable()", "pub fn failed_for_boot()");
     let want = "pub(super) fn usable() -> Result<Option<Backend>, BlockDeviceError> { \
-                match SELECTED.get() { Some(k) if k.3 == Verdict::Failed => \
-                Err(BlockDeviceError::DeviceFailure), k => Ok(k.map(|k| k.0)), } }";
+                usable_of(SELECTED.get().map(|k| (k.0, k.3))) }";
     assert_eq!(usable, code(want));
     assert!(code(SELECT).contains(&code("if let Some(b) = usable()? { return Ok(b); }")));
     assert!(code(PASS).contains(&code("if let Some(b) = usable().ok()? { return Some(b); }")));
     assert!(!SELECT.contains("chosen()") && !PASS.contains("chosen()"), "a way past the verdict");
-    let read =
-        "let copy_answers = failed || super::kept::chosen().is_none_or(|b| b.disk.copy_answers);";
+    let read = "let kept = super::kept::chosen().map(|b| b.disk.copy_answers); \
+                if copy_first(super::kept::verdict(), kept) && super::mirror::read(lba, out) {";
     assert!(code(READ).contains(&code(read)), "a failed disk read for the copy");
     let w = code(WRITE);
-    let refuse = "if let Err(e @ BlockDeviceError::DeviceFailure) = crate::hardware::block_device::selected() {";
-    let at = w.find(&code(refuse)).expect("a store write to a failed disk");
-    assert!(at < w.find("store_write_allowed(").expect("zerostate"));
+    let at = |s: &str| w.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
+    let kept = "let _ = crate::hardware::block_device::selected();";
+    let refuse = "if crate::hardware::block_device::failed_for_boot() { refused_failed(); \
+                  return super::store_errno::store_errno(BlockDeviceError::DeviceFailure); }";
+    assert!(at(kept) < at(refuse), "judged before the keep");
+    assert!(at(refuse) < at("store_write_allowed("), "a store write to a failed disk");
+    let once = "if !TOLD.swap(true, Ordering::Relaxed) {";
+    assert!(at(once) < at("refused: the boot disk is failed"), "said on every write");
 }
 
 #[test]
 fn the_copy_is_set_aside_by_the_verdict_alone() {
-    let want = "match verdict() { Some(Verdict::Foreign) => true, \
-                Some(Verdict::Agrees | Verdict::Failed | Verdict::Unchecked) => false, \
-                None => partition().is_some() && !store_from_boot_disk(), }";
+    let want = "set_aside_of(verdict(), partition().is_some(), store_from_boot_disk())";
     assert!(code(CHECK).contains(&code(want)), "the copy set aside another way");
     assert_eq!(CHECK.matches("fn set_aside").count(), 1);
 }
