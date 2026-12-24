@@ -92,7 +92,8 @@ The seven command-line tools are typed at the Terminal prompt: `grex`, `dotenv-l
 
 With a passphrase set, the desktop locks once the auto-lock time chosen in
 Settings (5 minutes unless changed, 0 for never) passes with no input from
-you.
+you. The lock screen shows the time, the date and the passphrase field over
+your wallpaper, dimmed, and nothing of a window, a notification or a menu.
 
 - Only your own input counts: a key, the pointer, a touch. Each starts the
   count again. Nothing an app does, output, sound or a job running, starts

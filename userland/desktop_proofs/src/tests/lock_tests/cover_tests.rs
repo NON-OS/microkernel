@@ -18,7 +18,7 @@
 //! output has its own clock and field inside it, where alone the pointer is
 //! drawn while locked.
 
-use crate::shell_lock::geometry::{fields, inside, places, prompt};
+use crate::shell_lock::geometry::{card, fields, inside, places, prompt};
 
 /// Outputs as the compositor lays them out extended (OUTPUT_RECTS):
 /// left to right, each its own height.
@@ -108,4 +108,17 @@ fn the_lock_coming_and_going_is_said_on_serial() {
     let said = check[at..].find("debug_line_if_held(line)").expect("says it");
     assert!(told < said);
     assert!(check[at..].contains("words::UNLOCKED_LINE"));
+}
+
+#[test]
+fn the_card_holds_the_lines_of_its_output_and_stays_on_it() {
+    for u in [1, 2, 3] {
+        for o in [(0, 0, 1920, 1080), (1920, 0, 1280, 400), (0, 0, 320, 200), (5, 7, 1, 1)] {
+            let (p, c) = (places(o, u), card(o, u, 22 * u));
+            assert!(within(c, o) && within(p.field, c), "{c:?} on {o:?} at {u}");
+            assert!(c.1 <= p.time_y && p.note_y <= c.1 + c.3);
+        }
+        let c = card((0, 0, 1920 * u, 1080 * u), u, 22 * u);
+        assert!(c.2 * 3 < 1920 * u && c.3 * 2 < 1080 * u, "the picture shows round it: {c:?}");
+    }
 }

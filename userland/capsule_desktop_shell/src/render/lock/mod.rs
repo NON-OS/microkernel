@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The lock screen and the passphrase prompt, drawn on the chrome. The lock
-//! screen is opaque over the whole canvas, so the pixels of no window are ever
-//! under it to show through, and it is the only thing drawn while it is up:
-//! no menu, toast or prompt.
+//! screen is opaque over the whole canvas until the compositor has marked its
+//! layer as one; marked, it is a veil over the wallpaper, and the compositor
+//! draws nothing else under it (state/lock/veil.rs), so the pixels of no
+//! window ever show through. It is the only thing drawn while it is up: no
+//! menu, toast or prompt.
 
 mod battery;
 mod field;

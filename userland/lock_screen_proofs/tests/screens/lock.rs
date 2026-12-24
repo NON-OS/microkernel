@@ -22,17 +22,22 @@
 //! canvas, and nothing at all where there is no battery, as in every frame
 //! above.
 
-use lock_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
+use lock_screen_proofs::desk::{paint_seen, set_battery_state, text_scale, Desk};
 use lock_screen_proofs::render::ui_font::set_scale;
 use lock_screen_proofs::state::lock::keys::KEY_ENTER;
-use lock_screen_proofs::state::lock::{Checked, Choose, Purpose};
+use lock_screen_proofs::state::lock::{Checked, Choose, Mark, Purpose};
 use lock_screen_proofs::state::Context;
 
 use crate::golden::check;
 use crate::shot::Shot;
+use crate::wallpaper_mount::wallpaper;
 
 /// Each canvas and the scale, in quarters, the shell is held to pick for it.
 const CANVASES: [(u32, u32, u32); 3] = [(1920, 1080, 5), (2560, 1440, 6), (3840, 2160, 8)];
+
+/// The wallpaper of a machine nobody chose one on.
+const DEFAULT: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-data/wallpapers/nonos-chip.jpg");
 
 /// The shell clock as the libc shim keeps it, in uptime milliseconds.
 const NOW_MS: i64 = 8_049_000;
@@ -95,6 +100,18 @@ const ON_CHARGE: i64 = 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN;
 const BATTERY: [(&str, Option<u8>, i64); 2] =
     [("lock_08_battery_low_largest", None, LOW), ("lock_09_battery_charging", Some(1), ON_CHARGE)];
 
+/// The compositor said the layer is marked and the wallpaper service runs.
+fn through(c: &mut Context) {
+    c.lock.mark = Mark::On;
+    c.lock.picture.look(7);
+    locked(c);
+}
+
+fn through_wrong_wait(c: &mut Context) {
+    through(c);
+    wrong_wait(c);
+}
+
 /// A frame name and the state it is drawn in.
 type Drawn = (&'static str, fn(&mut Context));
 
@@ -108,6 +125,9 @@ const STATES: [Drawn; 7] = [
     ("lock_07_choose_change", choose_change),
 ];
 
+const THROUGH: [Drawn; 2] =
+    [("lock_10_picture", through), ("lock_11_picture_wait", through_wrong_wait)];
+
 /// The chrome over the desk, as the compositor stacks the two; where both
 /// are clear the wallpaper would show, and the frame is black there.
 fn over(top: u32, under: u32) -> u32 {
@@ -117,13 +137,24 @@ fn over(top: u32, under: u32) -> u32 {
 }
 
 fn shot((w, h, quarters): (u32, u32, u32), state: fn(&mut Context)) -> Shot {
+    let d = drawn((w, h, quarters), state);
+    let px = d.chrome.iter().zip(&d.desk).map(|(&t, &u)| over(t, over(u, 0))).collect();
+    Shot { w, h, px }
+}
+
+fn drawn((w, h, quarters): (u32, u32, u32), state: fn(&mut Context)) -> Desk {
     let set = |c: &mut Context| {
         assert_eq!(c.scale, quarters, "the scale the shell picks for {w}x{h}");
         set_scale(c.scale);
         state(c);
     };
-    let (d, ()) = paint_seen(w, h, set, |_| ());
-    let px = d.chrome.iter().zip(&d.desk).map(|(&t, &u)| over(t, over(u, 0))).collect();
+    paint_seen(w, h, set, |_| ()).0
+}
+
+/// Under the mark the compositor draws the picture and not the icons.
+fn over_picture((w, h, quarters): (u32, u32, u32), state: fn(&mut Context)) -> Shot {
+    let (d, under) = (drawn((w, h, quarters), state), wallpaper(DEFAULT, w, h));
+    let px = d.chrome.iter().zip(&under).map(|(&t, &u)| over(t, u)).collect();
     Shot { w, h, px }
 }
 
@@ -140,6 +171,12 @@ fn the_lock_screen_and_its_prompts_match_their_goldens_on_each_canvas() {
         set_battery_state(word);
         check(name, &shot(CANVASES[0], locked));
     }
+    text_scale::set_steps(text_scale::step_count() - 1);
+    set_battery_state(LOW);
+    check("lock_12_picture_battery_low_largest", &over_picture(CANVASES[0], through));
     text_scale::set_steps(1);
     set_battery_state(-19);
+    for (name, state) in THROUGH {
+        check(name, &over_picture(CANVASES[0], state));
+    }
 }

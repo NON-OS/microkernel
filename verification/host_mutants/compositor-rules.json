@@ -126,5 +126,109 @@
   "new": "(on.width != 0 || on.height != 0).then_some(on)",
   "crate": "userland/compositor_proofs",
   "test": "flat"
+ },
+ {
+  "name": "curtain-lets-any-bottom-layer-through",
+  "file": "userland/compositor/src/state/curtain_rule.rs",
+  "old": "wallpaper.is_some_and(|w| w != 0 && w == l.owner_pid)",
+  "new": "wallpaper.is_some()",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-lets-the-wallpaper-owner-through-anywhere",
+  "file": "userland/compositor/src/state/curtain_rule.rs",
+  "old": "(l.z == WALLPAPER_Z && wallpaper",
+  "new": "(l.z < 3_000_000 && wallpaper",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-counts-only-when-mapped",
+  "file": "userland/compositor/src/state/curtain_rule.rs",
+  "old": "l.in_use && l.curtain && reserved(l.z)",
+  "new": "l.in_use && l.curtain && l.opaque && reserved(l.z)",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-is-read-in-any-band",
+  "file": "userland/compositor/src/state/curtain_rule.rs",
+  "old": "l.in_use && l.curtain && reserved(l.z)",
+  "new": "l.in_use && l.curtain",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-mark-taken-in-any-band",
+  "file": "userland/compositor/src/state/curtain_rule.rs",
+  "old": "    reserved(z)\n",
+  "new": "    reserved(z) || z == 2\n",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-is-not-asked-by-the-frame",
+  "file": "userland/compositor/src/frame_pacer/compose.rs",
+  "old": "(!up || curtain_rule::shows(l, wallpaper))",
+  "new": "(up || curtain_rule::shows(l, wallpaper) || !up)",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "curtain-damage-under-it-is-composed",
+  "file": "userland/compositor/src/state/hidden.rs",
+  "old": "(shut && curtain_rule::marked(l))",
+  "new": "(!shut && curtain_rule::marked(l))",
+  "crate": "userland/compositor_proofs",
+  "test": "curtain"
+ },
+ {
+  "name": "lock-lets-through-an-unsure-mark",
+  "file": "userland/capsule_desktop_shell/src/state/lock/veil.rs",
+  "old": "covers && picture && self == Mark::On",
+  "new": "covers && picture && self != Mark::Off",
+  "crate": "userland/shell_trusted_proofs",
+  "test": "mark_sync"
+ },
+ {
+  "name": "lock-lets-through-with-no-picture",
+  "file": "userland/capsule_desktop_shell/src/state/lock/veil.rs",
+  "old": "covers && picture && self == Mark::On",
+  "new": "covers && self == Mark::On",
+  "crate": "userland/shell_trusted_proofs",
+  "test": "mark_sync"
+ },
+ {
+  "name": "lock-mark-counted-on-no-answer",
+  "file": "userland/capsule_desktop_shell/src/state/lock/veil.rs",
+  "old": "(false, _) => Mark::Unsure,",
+  "new": "(false, on) => if on { Mark::On } else { Mark::Off },",
+  "crate": "userland/shell_trusted_proofs",
+  "test": "mark_sync"
+ },
+ {
+  "name": "lock-keeps-the-veil-when-the-wallpaper-is-gone",
+  "file": "userland/capsule_desktop_shell/src/state/lock/veil.rs",
+  "old": "replace(&mut self.0, port != 0)",
+  "new": "replace(&mut self.0, port < 9999)",
+  "crate": "userland/shell_trusted_proofs",
+  "test": "mark_sync"
+ },
+ {
+  "name": "lock-draws-no-frame-when-the-wallpaper-goes",
+  "file": "userland/capsule_desktop_shell/src/state/lock/veil.rs",
+  "old": "port != 0) != self.0",
+  "new": "port != 0) && !self.0",
+  "crate": "userland/shell_trusted_proofs",
+  "test": "mark_sync"
+ },
+ {
+  "name": "lock-card-ignores-the-text-size",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "at.wide(FIELD_W)",
+  "new": "at.px(FIELD_W)",
+  "test": "every_word_of_the_lock",
+  "crate": "userland/desktop_proofs"
  }
 ]

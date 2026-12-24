@@ -25,11 +25,13 @@ pub mod geometry;
 pub mod keys;
 pub mod released;
 pub mod screen;
+pub mod veil;
 pub mod verifier;
 pub mod words;
 
 pub use choose::{Choose, ChooseStep, Chosen, Purpose};
 pub use screen::{Asked, Checked, LockScreen, Note, Phase};
+pub use veil::{Mark, Picture};
 pub use verifier::{Known, Verifier};
 
 /// Everything the shell holds for the lock.
@@ -41,6 +43,11 @@ pub struct Lock {
     pub choose: Option<Choose>,
     /// The outputs on the canvas, each with the lock's clock and field.
     pub outputs: alloc::vec::Vec<(u32, u32, u32, u32)>,
+    /// Whether the layer of the lock screen is marked as one.
+    pub mark: Mark,
+    /// The wallpaper service runs, as looked up when the screen locked and
+    /// on each tick since.
+    pub picture: Picture,
     /// When the router was last told the lock (uptime ms); it is told
     /// again each second while locked, so a restarted router hears it.
     pub told_ms: i64,
@@ -56,6 +63,11 @@ impl Lock {
     /// for the lock: the lock screen, or the prompt.
     pub fn in_band(&self) -> bool {
         self.screen.covers() || self.choose.is_some()
+    }
+
+    /// Whether the wallpaper shows through the lock screen now.
+    pub fn lets_through(&self) -> bool {
+        self.mark.lets_through(self.screen.covers(), self.picture.there())
     }
 
     /// Whether locking is offered: only with a passphrase set.

@@ -508,6 +508,7 @@ version = "0.1.0"
 dependencies = [
  "demo_screen_proofs",
  "nonos_inflate",
+ "nonos_toolkit",
 ]
 
 [[package]]

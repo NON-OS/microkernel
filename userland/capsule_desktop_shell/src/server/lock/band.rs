@@ -22,14 +22,17 @@
 use crate::compositor_client::push_damage_commit;
 use crate::render::ui_font::{line_h, UI_PX};
 use crate::render::{paint_chrome_in, Changed};
-use crate::state::lock::geometry::tick_bounds;
+use crate::state::lock::geometry::{tick_bounds, CARD_ABOVE};
 use crate::state::Context;
 
 /// The band, as x, y, width, height.
 pub fn band(ctx: &Context) -> (u32, u32, u32, u32) {
-    let note_h = 4 * line_h(UI_PX);
+    let unit = crate::render::lock::unit();
+    // The note, the battery and the foot of their card, which moves when a
+    // battery comes or goes.
+    let note_h = 4 * line_h(UI_PX) + unit.px(CARD_ABOVE);
     let whole = (0, 0, ctx.width, ctx.height);
-    tick_bounds(&ctx.lock.outputs, whole, crate::render::lock::unit(), note_h)
+    tick_bounds(&ctx.lock.outputs, whole, unit, note_h)
 }
 
 /// A key in the field shown: the band alone, committed only when its frame

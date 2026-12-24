@@ -22,15 +22,16 @@ use alloc::string::String;
 
 use nonos_libc::mk_uptime_ms;
 
-use super::super::dialog_kit::fill;
+use super::super::dialog_kit::{border, fill};
 use super::super::dialog_text::line;
 use crate::render::layout::Rect;
 use crate::render::measure_aa::measure_aa;
 use crate::render::text_aa::text_aa;
-use crate::render::ui_font::{TITLE_PX, UI_PX};
+use crate::render::ui_font::{line_h, TITLE_PX, UI_PX};
 use crate::state::indicators::battery_text::SPOKEN_MAX;
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
-use crate::state::lock::geometry::places;
+use crate::state::lock::geometry::{card, places};
+use crate::state::lock::veil::ground;
 use crate::state::lock::{words, Note, Phase};
 use crate::state::Context;
 use nonos_toolkit::theme::roles;
@@ -42,7 +43,7 @@ pub fn paint(ctx: &Context) -> bool {
     if !ctx.lock.screen.covers() {
         return false;
     }
-    let curtain = roles().bg.argb();
+    let curtain = ground(roles().bg.argb(), ctx.lock.lets_through());
     fill(ctx, Rect { x: 0, y: 0, w: ctx.width, h: ctx.height }, curtain);
     let mut buf = [0u8; STAMP_LEN];
     let n = stamp(&mut buf, ctx.readings.clock_24h, ctx.readings.tz_hours).unwrap_or(0);
@@ -62,7 +63,16 @@ pub fn paint(ctx: &Context) -> bool {
 fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note: &(String, u32)) {
     let p = places(o, unit());
     let centre = |text: &str, size: f32| o.0 + o.2.saturating_sub(measure_aa(text, size)) / 2;
+    let mut buf = [0u8; SPOKEN_MAX];
+    let battery = super::battery::words(&mut buf);
     let (label, k) = (if time.is_empty() { words::LOCKED } else { time }, roles());
+    if ctx.lock.lets_through() {
+        // Their colours are for the ground, so over a picture they keep it.
+        let last = battery.map_or(0, |_| super::battery::top(0, UI_PX));
+        let r = super::rect(card(o, unit(), last + line_h(UI_PX)));
+        fill(ctx, r, k.bg.argb());
+        border(ctx, r, k.border.argb());
+    }
     text_aa(ctx, centre(label, TIME_PX), p.time_y, label, k.text.argb(), TIME_PX);
     if !date.is_empty() {
         text_aa(ctx, centre(date, TITLE_PX), p.date_y, date, k.muted.argb(), TITLE_PX);
@@ -82,8 +92,7 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
     if !text.is_empty() {
         line(ctx, centre(text, UI_PX), p.note_y, text, colour, UI_PX, o.2);
     }
-    let mut buf = [0u8; SPOKEN_MAX];
-    if let Some((text, colour)) = super::battery::words(&mut buf) {
+    if let Some((text, colour)) = battery {
         let y = super::battery::top(p.note_y, UI_PX);
         line(ctx, centre(text, UI_PX), y, text, colour, UI_PX, o.2);
     }

@@ -50,5 +50,7 @@ pub mod trust_ask;
 pub mod trust_words;
 #[path = "../../../capsule_desktop_shell/src/state/trusted_rule.rs"]
 pub mod trusted_rule;
+#[path = "../../../capsule_desktop_shell/src/state/lock/veil.rs"]
+pub mod veil;
 
 pub use notify::NotifyLevel;

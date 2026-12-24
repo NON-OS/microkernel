@@ -67,8 +67,9 @@ fn surface_flip_frame_goes_off_screen_and_is_shown_once_taken() {
     );
     assert!(SHOW.contains("sent(chrome, ctx.chrome.flips(), || flip(ctx, ctx.chrome, (chrome_z, curtain), chrome_at));\n    if chrome.taken() {\n        ctx.chrome.flipped();"));
     // The chrome is presented as opaque only while it is the lock screen's
-    // curtain; the desk never is.
-    assert!(SHOW.contains("let curtain = ctx.lock.screen.covers();"), "opaque only while locked");
+    // curtain and lets no picture through; the desk never is.
+    let opaque = "let curtain = ctx.lock.screen.covers() && !ctx.lock.lets_through();";
+    assert!(SHOW.contains(opaque), "opaque only while locked");
     assert!(SHOW.contains("let desk = sent(desk, ctx.desk.flips(), || flip(ctx, ctx.desk, (DESK_Z, false), desk_at));\n    if desk.taken() {\n        ctx.desk.flipped();"));
 }
 

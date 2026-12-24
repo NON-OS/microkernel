@@ -34,6 +34,7 @@ demo_screen_proofs = { path = "../demo_screen_proofs" }
 
 [dev-dependencies]
 nonos_inflate = { path = "../inflate" }
+nonos_toolkit = { path = "../toolkit", default-features = false }
 
 [[test]]
 name = "screens"

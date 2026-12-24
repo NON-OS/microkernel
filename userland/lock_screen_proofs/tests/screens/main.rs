@@ -18,6 +18,8 @@
 //! of each panel. SETUP_GOLDEN=update refreshes the comparison frames: the
 //! golden check is the one of setup_screen_proofs, mounted as it is.
 
+extern crate alloc;
+
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
@@ -27,3 +29,5 @@ mod lock;
 mod png;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+#[path = "../../../demo_screen_proofs/tests/screens/wallpaper_mount.rs"]
+mod wallpaper_mount;

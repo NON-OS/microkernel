@@ -24,8 +24,10 @@
 //! removal left unanswered is asked again on each sync until the compositor
 //! answers it.
 
-use crate::compositor_client::{push_scene_submit, scene_remove_band::remove_band};
-use crate::state::trusted_rule::{in_band, moves, Band};
+use crate::compositor_client::scene_remove_band::remove_band;
+use crate::compositor_client::{push_scene_submit, push_scene_submit_as};
+use crate::state::lock::Mark;
+use crate::state::trusted_rule::{in_band, moves, Band, TRUSTED_Z};
 use crate::state::Context;
 
 fn prompt_up(ctx: &Context) -> bool {
@@ -60,8 +62,31 @@ pub fn sync(ctx: &mut Context) {
             return;
         }
         ctx.trusted.band = Band::placed(want);
+        // Placed without the mark, whichever band it went to.
+        ctx.lock.mark = Mark::Off;
     }
-    let Some(take) = ctx.trusted.band.take() else { return };
+    if let Some(take) = ctx.trusted.band.take() {
+        let rid = ctx.issue_request_id();
+        ctx.trusted.band = ctx.trusted.band.taken(remove_band(port, rid, take));
+    }
+    mark(ctx, handle);
+}
+
+/// The lock screen marked as one once it is in the band, and the mark taken
+/// off once the lock screen is gone (state/lock/veil.rs). What it lets
+/// through changed when the compositor answers, so it is drawn again: once,
+/// as the mark then stands.
+fn mark(ctx: &mut Context, handle: u64) {
+    let covers = ctx.lock.screen.covers();
+    let Some(curtain) = ctx.lock.mark.ask(covers, ctx.trusted.band.up) else { return };
+    let was = ctx.lock.lets_through();
     let rid = ctx.issue_request_id();
-    ctx.trusted.band = ctx.trusted.band.taken(remove_band(port, rid, take));
+    let (port, whole) = (ctx.ports.compositor_port, (0, 0, ctx.width, ctx.height));
+    // Not known until it is answered.
+    ctx.lock.mark = Mark::Unsure;
+    let taken = push_scene_submit_as(port, rid, handle, whole, (TRUSTED_Z, curtain)).is_ok();
+    ctx.lock.mark = Mark::answered(curtain, taken);
+    if ctx.lock.lets_through() != was {
+        crate::server::repaint::repaint(ctx);
+    }
 }

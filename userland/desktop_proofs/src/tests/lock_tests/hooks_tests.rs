@@ -22,6 +22,8 @@
 
 use nonos_toolkit::theme::{from_theme, Theme, SCHEMES};
 
+use crate::shell_lock::veil::ground;
+
 const FRAME: &str = include_str!("../../../../capsule_desktop_shell/src/server/input/frame.rs");
 const CHROME: &str = include_str!("../../../../capsule_desktop_shell/src/render/chrome.rs");
 const BAND: &str = include_str!("../../../../capsule_desktop_shell/src/server/trusted_band.rs");
@@ -32,6 +34,8 @@ const CHECK: &str = include_str!("../../../../capsule_desktop_shell/src/server/l
 const KEEP: &str = include_str!("../../../../capsule_desktop_shell/src/server/lock/keep.rs");
 const LID: &str = include_str!("../../../../capsule_desktop_shell/src/server/handlers/lid.rs");
 const SCREEN: &str = include_str!("../../../../capsule_desktop_shell/src/render/lock/screen.rs");
+const SHOW: &str = include_str!("../../../../capsule_desktop_shell/src/render/chrome/show.rs");
+const TICK: &str = include_str!("../../../../capsule_desktop_shell/src/server/lock/tick.rs");
 const START: &str = include_str!("../../../../capsule_desktop_shell/src/server/lock/start.rs");
 
 #[test]
@@ -43,18 +47,46 @@ fn the_lock_takes_input_before_anything_else() {
 }
 
 #[test]
-fn the_lock_screen_is_painted_alone_and_opaque() {
+fn the_lock_screen_is_painted_alone_on_a_ground_of_its_own() {
     let lock = CHROME.find("super::lock::paint_screen(ctx)").unwrap();
     let clear = CHROME.find("clear_overlay::clear_overlay(ctx)").unwrap();
     let toasts = CHROME.find("super::toasts::paint_in_chrome(ctx,").unwrap();
     assert!(lock < clear && lock < toasts, "nothing of the chrome, toasts included, under it");
     assert!(CHROME[lock..clear].contains("return;"));
-    assert!(SCREEN.contains("let curtain = roles().bg.argb();"), "the curtain is the ground");
+    let painted = "let curtain = ground(roles().bg.argb(), ctx.lock.lets_through());";
+    assert!(SCREEN.contains(painted), "the curtain is the ground");
     assert!(SCREEN.contains("Rect { x: 0, y: 0, w: ctx.width, h: ctx.height }, curtain"));
     for s in SCHEMES {
         let t = Theme::from_roles(s.bg & 0x00FF_FFFF, s.surface, s.accent, s.text, s.border);
-        assert_eq!(from_theme(&t).bg.argb() >> 24, 0xFF, "the curtain is opaque in every scheme");
+        let bg = from_theme(&t).bg.argb();
+        assert_eq!(ground(bg, false), bg, "the curtain is opaque in every scheme");
     }
+}
+
+/// Over a picture the clock, the date, the field and the note are on a card
+/// of the opaque ground their colours are for, drawn before them.
+#[test]
+fn nothing_on_the_lock_screen_is_read_off_the_picture() {
+    let one = &SCREEN[SCREEN.find("fn one(").unwrap()..];
+    let card = one.find("super::rect(card(o, unit(), last + line_h(UI_PX)))").unwrap();
+    let filled = one.find("fill(ctx, r, k.bg.argb());").unwrap();
+    let time = one.find("text_aa(ctx, centre(label, TIME_PX)").unwrap();
+    assert!(one.find("if ctx.lock.lets_through() {").unwrap() < card);
+    assert!(card < filled && filled < time);
+}
+
+/// The picture shows only while the wallpaper service runs, looked up when
+/// the screen locks and each second after, and the frame says it is opaque
+/// only when it is.
+#[test]
+fn the_ground_closes_when_the_wallpaper_service_is_gone() {
+    let looked = "ctx.lock.picture.look(crate::setup::try_wallpaper());";
+    let cover = LOCK.find("pub(crate) fn cover(ctx: &mut Context) {").unwrap();
+    let (at, painted) = (LOCK.find(looked).unwrap(), LOCK[cover..].find("repaint(ctx)").unwrap());
+    assert!(cover < at && at < cover + painted);
+    let again = "if ctx.lock.picture.look(crate::setup::try_wallpaper()) {\n                crate::server::repaint::repaint(ctx);";
+    assert!(TICK.contains(again));
+    assert!(SHOW.contains("ctx.lock.screen.covers() && !ctx.lock.lets_through();"));
 }
 
 #[test]
