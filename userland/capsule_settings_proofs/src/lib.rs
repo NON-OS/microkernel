@@ -75,6 +75,9 @@ use wifi::{join_wire, network};
 #[cfg(test)]
 #[path = "../../nonos_wifi_client/src/wipe.rs"]
 mod wipe;
+/* A join's passphrase on its way to the driver, held in one place. */
+#[cfg(test)]
+mod secret_mount;
 
 /* The tiers of the Qwen model row, as Settings steps through them. */
 #[path = "../../capsule_settings/src/settings/qwen_tier/mod.rs"]
