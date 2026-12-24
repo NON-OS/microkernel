@@ -36,8 +36,8 @@ input of the choosing of another program.
    whose root, as the kernel answers it, lies inside the tree, and the
    client of the kernel (0) acting for such a pid
    ([`reach.rs:88`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of"))
-   held to the root of that named pid. vfs holds sender 0 to no root
-   today ([`caller_root.rs:80`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L80 "sender == 0")),
+   held to the root of that named pid. vfs held sender 0 to no root then;
+   since [sender 0](0006-clang-lld-image-bound-root-sender-zero.md) it holds it on every request ([`caller_root.rs:79`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L79 "within")),
    so for a tool tree the gate asks the root of the named pid and admits
    a path inside it alone: a request made for a child of one run reaches
    no other run. Holding `tool.cc-test` on 5262 reaches nothing, and only
@@ -118,7 +118,7 @@ the 52, and one rate.
 
 | New test | What it proves |
 |---|---|
-| `fs_proofs/src/vfs_tool_tree_tests.rs`, beside `vfs_owned_tests.rs` | an unrooted sender, one rooted outside the tree, and a pid that holds the registry name `tool.cc-test` on 5262 unrooted, get ENOENT for every op under `/tmp/cc`; a sender rooted inside its run reaches it; sender 0 acting for a child of run A gets ENOENT under run B and under `<A>/tool/`, and reaches the root of that child |
+| `fs_proofs/src/vfs_tool_tree_tests.rs`, beside `vfs_owned_tests.rs` | an unrooted sender, one rooted outside the tree, and a pid that holds the registry name `tool.cc-test` on 5262 unrooted, get ENOENT for every op under `/tmp/cc`; a sender rooted inside its run reaches it; sender 0 acting for a child of run A is refused under run B and under `<A>/tool/`, EACCES from the rooted gate, and reaches the root of that child |
 | `kernel_proofs/src/process/local_build/tool_root_tests.rs` | `narrow_root` refuses a root in a tool tree to any caller not rooted there; the tool form refuses a root not below `child/`; the names check refuses `tool.cc-test` and `tool.rustc-test` and their reply names to the signed form |
 | a step `run.plant` of `userland/nonos_llvm/test/cc-test.steps` | booted: an unrelated FileSystem program writes `/tmp/cc/...` during a run and gets ENOENT; the planted ELF never starts, and no `[TOOL-START]` line names its measurement |
 | a step `run.preplant` of the same file | booted: a dev-sealed cc-test started by the signed form from the Terminal is refused EPERM, and a FileSystem program gets ENOENT on mkdir and on list of `/tmp/cc`; a run whose directory already exists ends with no `[TOOL-START]` line; the next `MkToolRun` registers its endpoint |

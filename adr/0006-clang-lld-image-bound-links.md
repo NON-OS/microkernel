@@ -88,11 +88,11 @@ page: four answers tighten, none widens.
 
 ## Open, outside this amendment
 
-- Sender 0 acting for a rooted pid is held to its root only for the
-  requests `CallerRoot` covers; an ordinary request that meets no link
-  passes `held` as today.
 - `mkdir_all` makes missing directories above the root of its caller,
-  as today; no link is involved. A later record closes both.
+  as today; no link is involved. A later record closes it.
+
+Sender 0 acting for a rooted pid, held by decision 3 only for the
+requests it names, is held on every request since [sender 0](0006-clang-lld-image-bound-root-sender-zero.md).
 
 ## Terms
 

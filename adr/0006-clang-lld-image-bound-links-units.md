@@ -2,7 +2,7 @@
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
 ADR 0006. Accepted with conditions, each met on these pages; L0, L1, L2,
-L3, K1, K2 and K3 built, as [below](#l0-built) and for L1 to L3 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md), [L3](0006-clang-lld-image-bound-links-built-l3.md)), the rest not built. No unit lands before the review of this
+L3, K1, K2 and K3 built, as [below](#l0-built) and for L1 to L3 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md), [L3](0006-clang-lld-image-bound-links-built-l3.md)), the rest not built; sender 0 is held on every request since [sender 0](0006-clang-lld-image-bound-root-sender-zero.md). No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
