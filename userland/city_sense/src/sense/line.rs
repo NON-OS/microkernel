@@ -27,7 +27,7 @@ use crate::lines::{box_report, refusal};
 
 /// Whether a line carries one of the tags the city reads.
 fn tagged(line: &[u8]) -> bool {
-    [&b"[CAP-DENY]"[..], b"[CAP-KILL]", b"[BOX] v=1 "]
+    [&b"[CAP-DENY]"[..], b"[CAP-KILL]", b"[BOX] v=1 ", b"[BOX] v=2 "]
         .iter()
         .any(|t| line.windows(t.len()).any(|w| w == *t))
 }
