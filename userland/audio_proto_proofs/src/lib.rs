@@ -37,6 +37,8 @@ pub mod volume;
 pub mod sink_choose;
 
 #[cfg(test)]
+mod driver_quiet_tests;
+#[cfg(test)]
 mod header_tests;
 #[cfg(test)]
 mod move_line_tests;

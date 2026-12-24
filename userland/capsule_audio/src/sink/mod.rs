@@ -20,6 +20,7 @@ mod client;
 mod control;
 mod lookup;
 mod pcm;
+mod quiet;
 mod switch;
 mod wire;
 

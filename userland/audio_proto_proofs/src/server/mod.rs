@@ -38,3 +38,6 @@ pub mod pump_rule;
 #[allow(dead_code)]
 #[path = "../../../capsule_audio/src/sink/wire.rs"]
 pub mod wire;
+// The rule that leaves a driver that missed an answer alone for a while.
+#[path = "../../../capsule_audio/src/sink/quiet.rs"]
+pub mod quiet;
