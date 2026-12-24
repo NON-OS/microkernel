@@ -18,6 +18,20 @@
 
 use super::park::checkpoint;
 
+/// Its own block: the slot was handed to this CPU and is never reused.
+/// An AP short of a guard does not go on: it says so and waits to be
+/// parked, as one that missed its online deadline is.
+fn arm_guards_or_park(cpu_id: u32) {
+    let armed = crate::arch::stack_guards::arm_ap_guards(cpu_id);
+    let want = crate::arch::stack_guards::guards_per_cpu();
+    if !super::guard_check::fully_guarded(armed, want) {
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[STACK-GUARD] ap ").dec(u64::from(cpu_id)).str(b" armed ").dec(armed as u64);
+        l.str(b"/").dec(want as u64).str(b": not brought online").end();
+        super::park::wait_to_park(cpu_id);
+    }
+}
+
 /// Every step is followed by a `checkpoint`, as in `bring_up`, and no
 /// statement here holds a lock past its own call.
 ///
@@ -30,17 +44,7 @@ pub(super) unsafe fn finish(cpu_id: u32) -> super::user_setup::Prepared {
     unsafe { crate::arch::x86_64::cpu::xstate::mirror_on_ap() };
     checkpoint(cpu_id);
 
-    // Its own block: the slot was handed to this CPU and is never reused.
-    // An AP short of a guard does not go on: it says so and waits to be
-    // parked, as one that missed its online deadline is.
-    let armed = crate::arch::stack_guards::arm_ap_guards(cpu_id);
-    let want = crate::arch::stack_guards::guards_per_cpu();
-    if !super::guard_check::fully_guarded(armed, want) {
-        let mut l = crate::sys::serial::Line::new();
-        l.str(b"[STACK-GUARD] ap ").dec(u64::from(cpu_id)).str(b" armed ").dec(armed as u64);
-        l.str(b"/").dec(want as u64).str(b": not brought online").end();
-        super::park::wait_to_park(cpu_id);
-    }
+    arm_guards_or_park(cpu_id);
     checkpoint(cpu_id);
 
     // The IDT the BSP runs on, built by `interrupts::init_idt`. This pointed
