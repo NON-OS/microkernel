@@ -59,7 +59,7 @@ pub fn paint_info(state: &State, fb: &mut PaintBuffer) {
     if entry.is_dir {
         dir_body(fb, cached_dir(state, entry.full_path.as_str()), g.x, g.body_top, g.w);
     } else {
-        file_body(fb, entry, g.x, g.body_top, g.w);
+        file_body(fb, entry, g.x, g.body_top, g.w, g.bottom);
     }
     let names = state.tags.tags_for(entry.full_path.as_str());
     tag_band(state, fb, &g, &names);

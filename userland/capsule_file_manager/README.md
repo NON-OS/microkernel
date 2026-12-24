@@ -80,6 +80,10 @@ journal with `journal_touch`, which is what Recents reads.
   chosen Text size makes it taller than the window it runs over pages,
   which Space turns, and its foot says which page this is
   (`src/fm/help_pages.rs`, `src/fm/help.rs`).
+- In the info panel at a large Text size the lines and headings grow apart,
+  a value too wide to sit beside its label goes on the line under it whole,
+  and the rows that would run out of the panel give way, last first
+  (`src/fm/info_geom.rs`, `src/fm/info_row.rs`, `src/fm/info_file.rs`).
 
 ## Verification
 
