@@ -4,10 +4,11 @@ cargo-fuzz targets for kernel source that [kernel_proofs](../README.md) mounts u
 capsule ELF header reader, the syscall gate and allowlist, the peer layout and pin rules, the mmap
 allocator, the capability IPC core, the thread redirect decision, the FADT and MADT readers, the GPT
 reader, the MkData name checks, the launch word, feed piece and artifact bounds, the capability
-grant, revoke and check rules, the futex waiter lists, the IRQ and receive wait rules, the reply
-inbox rule, the address-space lock slots, the launch and ACPI owner gates, the ledger of bytes
-capsule loads hold, the HDA, AHCI, USB stick and virtio-blk clients' reading of their drivers'
-replies and the NVMe client's sector reads, writes and lent reads
+grant, revoke and check rules, the futex waiter lists, the IRQ and receive wait rules, the
+capability IPC message at the system call edge, the reply inbox rule, the address-space lock
+slots, the launch and ACPI owner gates, the ledger of bytes capsule loads hold, the HDA, AHCI,
+USB stick and virtio-blk clients' reading of their drivers' replies and the NVMe client's sector
+reads, writes and lent reads
 ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"), [`Cargo.toml:37`](Cargo.toml#L37 "kernel_proofs")).
 
 ## Targets
@@ -56,6 +57,7 @@ replies and the NVMe client's sector reads, writes and lent reads
 | [`inbox_split`](fuzz_targets/inbox_split.rs#L32 "fuzz_target!(") | Any queue of any count and room, with a message to put back first, through `put_first` ([`first.rs:28`](../../../src/ipc/nonos_inbox/take/first.rs#L28 "pub(super) fn put_first")) mounted by path: the queue holds the message first and then every one that was behind it, in order ([`inbox_split.rs:64`](fuzz_targets/inbox_split.rs#L64 "the order after the put back")), and one it refused is handed to be zeroed ([`inbox_split.rs:62`](fuzz_targets/inbox_split.rs#L62 "a full queue refused")). | nightly ([list](../../../fuzz/targets.json)) |
 | [`consent_publish`](fuzz_targets/consent_publish.rs#L165 "fuzz_target!(") | Any bytes as what a capsule hands the workbench consent calls: the app name of an ask, through `app_named` ([`publish.rs:28`](../../../src/security/workbench/ask/publish.rs#L28 "pub fn app_named")), kept only as 1 to `MAX_APP` printable bytes with no quote or backslash, byte for byte ([`consent_publish.rs:58`](fuzz_targets/consent_publish.rs#L58 "a name kept that")); and the record and receipt of QUOTE_PUBLISH, through `before_copy` and `after_copy` ([`publish_rule.rs:69`](../../../src/security/local_build/publish_rule.rs#L69 "pub fn after_copy")), quoted only when it is exactly the build receipt of its own values and the trailer ([`consent_publish.rs:148`](fuzz_targets/consent_publish.rs#L148 "not the build receipt of its values")), its program folds and was admitted, the table asked only after the fold and of the same program ([`consent_publish.rs:132`](fuzz_targets/consent_publish.rs#L132 "the table asked before the fold")). | nightly ([list](../../../fuzz/targets.json)) |
 | [`attest_v5_path`](fuzz_targets/attest_v5_path.rs#L93 "fuzz_target!(") | Any bytes as an `NZKPATH2` trailer of nonos-attest-path, linked by path, with any kind, context and root: `slot_of`, `root_of_v5` and `verify_v5` ([`path.rs:80`](../../../nonos-attest-path/src/v5/path.rs#L80 "pub fn verify_v5")) never panic and agree, and a trailer verifies only against the non-zero root it folds to ([`attest_v5_path.rs:89`](fuzz_targets/attest_v5_path.rs#L89 "verified against a root")). Over a tree of generated test contexts, an enrolled slot's trailer with byte edits opens only as enrolled, at its own context and kind ([`attest_v5_path.rs:139`](fuzz_targets/attest_v5_path.rs#L139 "opens, should")), and one context is a different leaf at every slot ([`attest_v5_path.rs:136`](fuzz_targets/attest_v5_path.rs#L136 "assert_ne!(leaf_at")). | nightly ([list](../../../fuzz/targets.json)) |
+| [`cap_message`](fuzz_targets/cap_message.rs#L313 "fuzz_target!(") | Any run of the boundary steps of the capability IPC calls through `src/syscall/microkernel/capability/message.rs` mounted unchanged over a fake user memory, with a copy cut off part way by a page unmapped after its check: a message is taken only at a length the wire holds and only from bytes copied whole, and a take writes no user byte ([`cap_message.rs:191`](fuzz_targets/cap_message.rs#L191 "assert_eq!(mem(), before")); a message given back writes exactly the bytes that fit and nothing past them ([`cap_message.rs:251`](fuzz_targets/cap_message.rs#L251 "&after[at + upto..]")); a landing slot is read only from a writable 16-byte `info` and refused past u32. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
