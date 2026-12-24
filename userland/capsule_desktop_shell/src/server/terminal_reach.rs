@@ -25,7 +25,8 @@ use crate::state::Context;
 pub fn at_login(ctx: &mut Context) {
     let clear = !ctx.lock.screen.covers() && ctx.lock.choose.is_none() && ctx.links.wm_notify_ready;
     let live = ctx.pending.live_prompt;
-    if ctx.pending.login_terminal.due(clear, live) {
+    let at_work = ctx.taskbar.open.contains(&true);
+    if ctx.pending.login_terminal.due(clear, live, at_work) {
         super::handlers::escape_chord::bring_terminal(ctx);
     }
 }
