@@ -18,12 +18,15 @@
 
 use super::reading::Battery;
 
-/// The longest label, "Battery status unavailable".
-pub const LABEL_MAX: usize = 26;
+/// The longest label, "Battery reports an impossible value".
+pub const LABEL_MAX: usize = 35;
 
 pub const NO_BATTERY: &[u8] = b"No battery";
 
 pub const UNAVAILABLE: &[u8] = b"Battery status unavailable";
+
+/// A battery gave a value no battery has: said instead of a charge.
+pub const IMPOSSIBLE: &[u8] = b"Battery reports an impossible value";
 
 /// Said after a reading firmware says is charging.
 pub const CHARGING: &[u8] = b" Charging";
@@ -33,12 +36,14 @@ fn put(buf: &mut [u8; LABEL_MAX], at: usize, words: &[u8]) -> usize {
     at + words.len()
 }
 
-/// "57%", or "57% Charging", for a reading; "No battery" or "Battery status
-/// unavailable" otherwise: never a number the kernel did not give.
+/// "57%", or "57% Charging", for a reading; "No battery", "Battery status
+/// unavailable" or "Battery reports an impossible value" otherwise: never a
+/// number the kernel did not give.
 pub fn label(b: Battery, buf: &mut [u8; LABEL_MAX]) -> usize {
     let p = match b {
         Battery::None => return put(buf, 0, NO_BATTERY),
         Battery::Unavailable => return put(buf, 0, UNAVAILABLE),
+        Battery::Impossible => return put(buf, 0, IMPOSSIBLE),
         Battery::Percent(p) | Battery::Charging(p) => p.min(100),
     };
     let mut n = 0;

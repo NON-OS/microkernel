@@ -28,6 +28,8 @@ use super::power_report::{
 const MINUTES_KNOWN: u64 = 1 << 13;
 const MINUTES_SHIFT: u32 = 16;
 const MINUTES_MASK: u64 = 0xFFFF << MINUTES_SHIFT;
+/// A battery gave a value no battery has (capsule_acpi power/word.rs).
+const IMPOSSIBLE: u64 = 1 << 14;
 
 const BATTERY: &str = include_str!("../../../../src/syscall/microkernel/battery.rs");
 const LIBC: &str = include_str!("../../../libc/src/battery.rs");
@@ -73,16 +75,22 @@ fn reports_are_believed_while_fresh() {
     assert_eq!(state(500_000), Some(left));
     assert_eq!((state(500_000).unwrap() & MINUTES_MASK) >> MINUTES_SHIFT, 135);
     assert_eq!(battery(500_000), Battery::Percent(57), "the minutes leave the charge as it is");
+    // A value no battery has: the charge is unknown and the bit rides on.
+    let odd = BATTERY_PRESENT | DISCHARGING | IMPOSSIBLE | PERCENT_MASK;
+    record(odd, 600_000);
+    assert_eq!(state(600_000), Some(odd));
+    assert_eq!(battery(600_000), Battery::Present, "an impossible value is no charge");
 }
 
 /// MkAcpiPower takes the known bits and nothing else: the charge, the
-/// flags, the minutes' known bit and the minutes; bits 14, 15 and 32 up
-/// are refused.
+/// flags, the minutes' known bit, the impossible bit and the minutes; bit
+/// 15 and 32 up are refused.
 #[test]
 fn the_word_knows_the_minutes_and_nothing_past_them() {
     assert_eq!(MINUTES_MASK, 0xFFFF_0000);
-    assert_eq!(KNOWN_BITS, 0xFFFF_3FFF);
-    for bit in [14, 15, 32, 40, 63] {
+    assert_eq!(KNOWN_BITS, 0xFFFF_7FFF);
+    assert_ne!(KNOWN_BITS & IMPOSSIBLE, 0);
+    for bit in [15, 32, 40, 63] {
         assert_eq!(KNOWN_BITS & (1 << bit), 0, "bit {bit}");
     }
 }
