@@ -30,6 +30,7 @@ mod no_card;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod power;
+mod scan_list;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod wifi_join;
