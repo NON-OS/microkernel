@@ -68,3 +68,4 @@ layout (release row A-SART).
 
 - [The ASC mailbox and the RTKit messages](coprocessors-mailbox.md)
 - [The boot handshake, a session and coprocessor memory](coprocessors-session.md)
+- [The internal SSD: the ANS controller](ans.md)
