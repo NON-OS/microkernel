@@ -37,4 +37,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "emmc_card_regs"
+path = "fuzz_targets/emmc_card_regs.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

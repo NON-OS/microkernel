@@ -1589,6 +1589,10 @@
     {
       "crate": "userland/usb_proofs",
       "target": "usb_hid_digitizer"
+    },
+    {
+      "crate": "userland/emmc_proofs",
+      "target": "emmc_card_regs"
     }
   ],
   "not_in_ci": [
