@@ -56,6 +56,15 @@ fn each_refused_conformance_case_names_its_reason() {
 }
 
 #[test]
+fn a_stray_empty_line_is_waited_for_not_refused() {
+    assert_eq!(why(b"\r"), Refusal::HeadCut { got: 1 });
+    assert!(!is_complete(b"\r"), "its LF may still come");
+    let r = read(b"\r\nHTTP/1.1 204 No Content\r\n\r\n").expect("reads after the empty line");
+    assert_eq!(r.status, 204);
+    assert_eq!(why(b"\rX"), Refusal::NotHttp);
+}
+
+#[test]
 fn bytes_that_are_not_a_status_line_are_not_http() {
     for raw in [
         &b"<html>hello</html>\r\n\r\n"[..],

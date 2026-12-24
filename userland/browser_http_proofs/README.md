@@ -24,7 +24,7 @@ trailer (`gzip_binary_no_trailer.raw`).
 
 ## What the tests check
 
-44 `#[test]` functions in thirteen test modules, listed in `src/lib.rs`:
+45 `#[test]` functions in thirteen test modules, listed in `src/lib.rs`:
 
 - `cases_tests.rs`, `framing_tests.rs`, `chunked_tests.rs`, `keepalive_tests.rs`:
   every conformance case parses as listed, and framing agrees with parsing on
