@@ -35,6 +35,8 @@ are syscalls.
   under the approved field ids, and the replay of the shell (`capsule_desktop_shell/src/state/
   display_keep.rs`, `display_told.rs`) sends back the very bytes Settings sent live, once per
   change in the store and again for a new compositor, never a value out of range.
+- `wifi_security_note_tests.rs`: the Wi-Fi page's Connection note says WPA2 and WPA3 join
+  and open networks are refused, as the join engine's own source does.
 
 ## Running
 
