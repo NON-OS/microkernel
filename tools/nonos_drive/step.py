@@ -119,6 +119,20 @@ def sent(reply, keys):
     return True
 
 
+def shot(reply, path):
+    """Whether QEMU took a shot step's screendump: a reply that is an error,
+    or no file where it was asked to write one, is a shot not taken, and a
+    run that went on would show no picture for the step it names."""
+    if isinstance(reply, dict) and "error" in reply:
+        print(f"  shot {path.name}: QEMU refused it: {reply['error'].get('desc', reply['error'])}", flush=True)
+        return False
+    if not path.is_file() or path.stat().st_size == 0:
+        print(f"  shot {path.name}: no picture was written", flush=True)
+        return False
+    print(f"  shot {path.name}", flush=True)
+    return True
+
+
 def subtitle(text, film):
     """A `say:` step: the drive's log names it; a drive filmed (`film`, a
     record.Film) draws it from the next frame on and notes when, in the
@@ -155,8 +169,8 @@ def run(q, s, out, serial, film=None):
     elif kind == "say":
         subtitle(arg, film)
     elif kind == "shot":
-        q.shot(str(out / f"{arg}.png"))
-        print(f"  shot {arg}.png", flush=True)
+        if not shot(q.shot(str(out / f"{arg}.png")), out / f"{arg}.png"):
+            return False
     elif kind == "key":
         if not sent(q.key(*arg.split("+")), arg):
             return False

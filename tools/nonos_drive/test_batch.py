@@ -21,6 +21,7 @@ then the rows run against a stand-in step that prints to a serial log, where
 a row that fails, raises or finds the machine gone is recorded and the rows
 after it still run or are recorded as skipped."""
 
+import contextlib
 import io
 import json
 import os
@@ -354,8 +355,8 @@ class Run(unittest.TestCase):
 class FakeQmp:
     """The monitor of a running machine, as nonos-drive's steps use it."""
 
-    def __init__(self):
-        self.calls = []
+    def __init__(self, shots="write"):
+        self.calls, self.shots = [], shots
 
     def cmd(self, name, **args):
         self.calls.append(name)
@@ -366,7 +367,12 @@ class FakeQmp:
         return {"return": f"({name})"}
 
     def shot(self, path):
-        open(path, "wb").write(b"PNG")
+        if self.shots == "refuse":
+            Path(path).write_bytes(b"PN")
+            return {"error": {"class": "GenericError", "desc": "write failed part way"}}
+        if self.shots == "write":
+            Path(path).write_bytes(b"PNG")
+        return {"return": {}}
 
     def key(self, *keys, hold_ms=None):
         return {"return": {}}
@@ -395,6 +401,14 @@ class RealSteps(unittest.TestCase):
         self.assertEqual(recs[0]["files"], ["screen.png"])
         self.assertEqual(recs[1]["files"], ["stuck.txt"], "a timed-out until leaves the machine state behind")
         self.assertIn("query-status", q.calls)
+
+    def test_a_shot_refused_or_never_written_fails_its_row(self):
+        for shots in ("refuse", "nothing"):
+            with self.subTest(shots=shots), contextlib.redirect_stdout(io.StringIO()):
+                out = tempfile.mkdtemp(dir=self.dir)
+                recs = run_rows(FakeQmp(shots), parse("[a]\nshot:screen\nkey:ret\n"), out, self.serial,
+                                self.step.run, io.StringIO())
+                self.assertEqual((recs[0]["status"], recs[0]["failed_step"]["step"]), ("fail", "shot:screen"))
 
 
 class Machines(unittest.TestCase):
