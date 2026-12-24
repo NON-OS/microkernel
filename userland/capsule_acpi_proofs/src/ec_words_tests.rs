@@ -128,3 +128,23 @@ fn a_pass_that_met_more_events_says_so_with_the_bound_it_holds() {
     assert!(w.starts_with("The embedded controller had more events waiting"), "{w}");
     assert!(w.contains(&bound) && w.ends_with("none left behind") && w.len() < 256, "{w}");
 }
+
+#[test]
+fn an_ec_event_with_no_code_or_whose_code_failed_says_so_in_words() {
+    let none =
+        format!("{}0x51{}", text_of(off_words::NO_METHOD.0), text_of(off_words::NO_METHOD.1));
+    assert_eq!(
+        none,
+        "The embedded controller reported an event (0x51) the firmware gives no code for; it is \
+         passed over"
+    );
+    let failed = format!("{}0x51{}", text_of(off_words::FAULTED.0), text_of(off_words::FAULTED.1));
+    assert!(
+        failed.starts_with("The firmware's code for an embedded controller event (0x51) failed")
+    );
+    assert!(failed.ends_with("what it was to report this time is not known") && failed.len() < 256);
+}
+
+fn text_of(b: &[u8]) -> &str {
+    core::str::from_utf8(b).unwrap()
+}

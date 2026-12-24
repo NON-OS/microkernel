@@ -29,11 +29,17 @@ use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 pub fn said(r: &SciReport, quota: &mut Quota) {
     for (n, off) in &r.disabled {
         let l = Line::new(b"GPE ").hex(u64::from(*n));
+        use super::storm_words::{CUT, CUT_END, DISABLED_END, STORMED};
         match off {
-            None => l.str(b" left disabled: its method failed").end(),
+            None => {
+                l.str(b" left disabled: its method failed").end();
+                Line::new(STORMED).hex(u64::from(*n)).str(DISABLED_END).end();
+            }
             Some(ms) => {
                 if let Some(h) = quota.say(Kind::GpeCut, u64::from(*n), now_ms()) {
-                    l.str(b" off for ").dec(*ms).str(b" ms: its runs were cut").held(h).end()
+                    l.str(b" off for ").dec(*ms).str(b" ms: its runs were cut").held(h).end();
+                    let p = Line::new(STORMED).hex(u64::from(*n)).str(CUT);
+                    p.dec(ms.div_ceil(1000)).str(CUT_END).end();
                 }
             }
         }

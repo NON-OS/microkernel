@@ -23,7 +23,7 @@
 //! events than it reads leaves `ec_more` set, and the loop drains again
 //! (`server::sci::catch_up`); that too is said once a minute.
 
-use super::off_words::{off_words, BEHIND, TIMED_OUT};
+use super::off_words::{off_words, BEHIND, FAULTED, NO_METHOD, TIMED_OUT};
 use super::state::Ec;
 use crate::boot::evaluate;
 use crate::events_io::PortIo;
@@ -76,12 +76,14 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
                     if let Some(h) = host.said.say(Kind::EcFaulted, q as u64, now_ms()) {
                         let l = Line::new(b"EC _Q").hex(q as u64).str(b" faulted at ");
                         l.hex(f.at as u64).held(h).end();
+                        Line::new(FAULTED.0).hex(q as u64).str(FAULTED.1).end();
                     }
                 }
             }
             None => {
                 if let Some(h) = host.said.say(Kind::EcNoMethod, q as u64, now_ms()) {
                     Line::new(b"EC query ").hex(q as u64).str(b" has no method").held(h).end();
+                    Line::new(NO_METHOD.0).hex(q as u64).str(NO_METHOD.1).end();
                 }
             }
         }
