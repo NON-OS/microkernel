@@ -57,7 +57,10 @@ fn main() {
     let Some(out) = env::var_os("OUT_DIR").map(PathBuf::from) else { fail("no OUT_DIR") };
     pin("NONOS_PACMAN_KEYRING", &out.join("pacman-keyring.gpg"), None);
     // Kali's archive key is pinned by default; see design/package-trust.md.
-    pin("NONOS_DEB_KEYRING", &out.join("deb-keyring.gpg"), Some("keys/kali/archive-key-2025.asc"));
+    // Found beside this script, so a crate that builds with it (the box
+    // capsule, userland/capsule_linux_box) pins the same key.
+    let kali = Path::new(file!()).with_file_name("keys/kali/archive-key-2025.asc");
+    pin("NONOS_DEB_KEYRING", &out.join("deb-keyring.gpg"), kali.to_str());
     if let Err(e) = image_files::write(&out.join("image_files.rs")) {
         fail(&e);
     }

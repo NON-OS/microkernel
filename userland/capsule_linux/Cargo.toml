@@ -38,6 +38,10 @@ dev-mirror = []
 # profile builds it: it waits for the project sign-off
 #.
 install-fast-route = []
+# The box capsule (userland/capsule_linux_box), which builds this tree with
+# it: a run must name its box first, and nothing is installed or removed.
+# capsule_linux itself never turns it on.
+box-only = []
 
 [dependencies]
 # The User-Agent every NONOS tool sends (nonos_user_agent).
