@@ -31,6 +31,9 @@ pub trait DmaSpace {
 /// return, zeroed again before it is freed.
 pub trait DmaFrames {
     fn take(&mut self, len: u64) -> Option<u64>;
+    /// Put `bytes` at the start of the run at `pa`, which holds them and is
+    /// not mapped yet.
+    fn write(&mut self, pa: u64, bytes: &[u8]);
     fn give_back(&mut self, pa: u64, len: u64);
 }
 

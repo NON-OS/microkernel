@@ -24,8 +24,8 @@
 //! page, and the memory is zeroed before it is mapped. At stop every run is
 //! unmapped, then zeroed and freed; a run whose unmap fails is kept, never
 //! freed, since the coprocessor may still reach it, and so is one whose map
-//! failed partway. Pure over `DmaSpace`
-//! and `DmaFrames`.
+//! failed partway. The driver of the coprocessor may lend it a file the same
+//! way (`lend`). Pure over `DmaSpace` and `DmaFrames`.
 
 pub use super::coproc_memory_types::*;
 use super::rtkit_session::Buffers;
@@ -81,6 +81,43 @@ impl<S: DmaSpace, F: DmaFrames> CoprocMemory<S, F> {
         None
     }
 
+    /// The device address of a run that starts with `bytes`, zero past them.
+    /// Written before it is mapped, and kept until `stop`: when the
+    /// coprocessor has read it is not known.
+    pub fn lend(&mut self, bytes: &[u8]) -> Option<u64> {
+        self.run(bytes.len() as u64, None, bytes)
+    }
+
+    /// A run of at least `len` bytes, starting with `bytes`, at `at` when it
+    /// may lie there, else at the lowest free address; its device address.
+    fn run(&mut self, len: u64, at: Option<u64>, bytes: &[u8]) -> Option<u64> {
+        let len = len.checked_next_multiple_of(RUN).filter(|&l| l > 0)?;
+        let slot = self.runs.iter().position(Option::is_none)?;
+        let iova = match at {
+            Some(a) if self.free_at(a, len) => a,
+            _ => self.lowest(len)?,
+        };
+        let pa = self.frames.take(len)?;
+        self.frames.write(pa, bytes);
+        match self.space.map(iova, pa, len) {
+            Mapped::Yes => {}
+            Mapped::No => {
+                self.frames.give_back(pa, len);
+                return None;
+            }
+            // The coprocessor may reach it: the run is kept, its address
+            // never given again and its memory freed only once `stop`
+            // unmaps it.
+            Mapped::Stranded => {
+                self.runs[slot] = Some(Run { iova, pa, len });
+                self.stranded += 1;
+                return None;
+            }
+        }
+        self.runs[slot] = Some(Run { iova, pa, len });
+        Some(iova)
+    }
+
     /// Unmap every run, then zero and free its memory. How many runs had to
     /// be kept because their unmap failed.
     pub fn stop(&mut self) -> usize {
@@ -100,29 +137,6 @@ impl<S: DmaSpace, F: DmaFrames> CoprocMemory<S, F> {
 
 impl<S: DmaSpace, F: DmaFrames> Buffers for CoprocMemory<S, F> {
     fn give(&mut self, _endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
-        let len = bytes.checked_next_multiple_of(RUN).filter(|&l| l > 0)?;
-        let slot = self.runs.iter().position(Option::is_none)?;
-        let iova = match at {
-            Some(a) if self.free_at(a, len) => a,
-            _ => self.lowest(len)?,
-        };
-        let pa = self.frames.take(len)?;
-        match self.space.map(iova, pa, len) {
-            Mapped::Yes => {}
-            Mapped::No => {
-                self.frames.give_back(pa, len);
-                return None;
-            }
-            // The coprocessor may reach it: the run is kept, its address
-            // never given again and its memory freed only once `stop`
-            // unmaps it.
-            Mapped::Stranded => {
-                self.runs[slot] = Some(Run { iova, pa, len });
-                self.stranded += 1;
-                return None;
-            }
-        }
-        self.runs[slot] = Some(Run { iova, pa, len });
-        Some(iova)
+        self.run(bytes, at, &[])
     }
 }

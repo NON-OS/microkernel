@@ -4,12 +4,22 @@
 //! every run, else the lowest free address is; sizes round up to 16 KiB;
 //! address 0 is never given; a refused map frees its memory and a stranded
 //! one is kept until it is unmapped; and stop unmaps every run before its memory goes back,
-//! keeping any whose unmap fails.
+//! keeping any whose unmap fails. A file lent is written before it is mapped.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use crate::apple::coproc_memory::*;
 use crate::apple::rtkit_session::Buffers;
+
+thread_local! {
+    /// What was done to runs, in order.
+    static DONE: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
+}
+
+fn note(what: &'static str) {
+    DONE.with(|d| d.borrow_mut().push(what));
+}
 
 #[derive(Default)]
 pub struct Space {
@@ -20,6 +30,7 @@ pub struct Space {
 
 impl DmaSpace for Space {
     fn map(&mut self, iova: u64, pa: u64, len: u64) -> Mapped {
+        note("map");
         let r = self.next.take().unwrap_or(Mapped::Yes);
         if r != Mapped::No {
             assert!(self.maps.iter().all(|(&a, &(_, l))| iova + len <= a || a + l <= iova));
@@ -40,6 +51,8 @@ impl DmaSpace for Space {
 pub struct Frames {
     pub next: u64,
     pub out: BTreeMap<u64, u64>,
+    /// What was written, by run.
+    pub written: BTreeMap<u64, Vec<u8>>,
 }
 
 impl DmaFrames for Frames {
@@ -48,6 +61,11 @@ impl DmaFrames for Frames {
         self.next += len;
         self.out.insert(pa, len);
         Some(pa)
+    }
+    fn write(&mut self, pa: u64, bytes: &[u8]) {
+        assert!(self.out.get(&pa).is_some_and(|&l| bytes.len() as u64 <= l), "past the run");
+        note("write");
+        self.written.insert(pa, bytes.to_vec());
     }
     fn give_back(&mut self, pa: u64, len: u64) {
         assert_eq!(self.out.remove(&pa), Some(len), "memory given back twice or wrong");
@@ -125,4 +143,21 @@ fn a_full_set_of_runs_or_window_gives_nothing() {
     assert_eq!(small.give(1, RUN, None), Some(RUN));
     assert_eq!(small.give(1, RUN, None), None, "the window is full");
     assert!(CoprocMemory::new(Space::default(), Frames::default(), (0, RUN)).is_none());
+}
+
+#[test]
+fn a_file_lent_is_written_whole_before_it_is_mapped_and_kept_until_stop() {
+    let mut m = memory();
+    m.give(1, RUN, None).unwrap();
+    let file: Vec<u8> = (0..RUN as usize + 5).map(|i| i as u8).collect();
+    DONE.take();
+    let at = m.lend(&file).unwrap();
+    assert_eq!(DONE.take(), ["write", "map"]);
+    let run = m.runs().last().unwrap();
+    assert_eq!((run.iova, run.len), (at, 2 * RUN));
+    assert_eq!(m.space.maps[&at].0, run.pa);
+    assert_eq!(m.frames.written[&run.pa], file);
+    assert_eq!(m.lend(&[]), None, "nothing for an empty file");
+    assert_eq!(m.stop(), 0);
+    assert!(m.frames.out.is_empty());
 }

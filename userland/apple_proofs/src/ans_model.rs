@@ -91,6 +91,9 @@ impl DmaFrames for Frames<'_> {
         Some(pa)
     }
 
+    fn write(&mut self, _pa: u64, _bytes: &[u8]) {
+        panic!("the SSD is lent no file");
+    }
     fn give_back(&mut self, pa: u64, len: u64) {
         assert_eq!(self.out.remove(&pa), Some(len), "memory given back twice or wrong");
         assert!(!self.m.sart_lets(pa, len), "given back while the SART allows it");

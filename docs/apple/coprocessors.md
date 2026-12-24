@@ -18,7 +18,7 @@ application processor through an ASC mailbox. The code is in
 | [`rtkit_endpoints.rs`](../../src/arch/aarch64/apple/rtkit_endpoints.rs#L23 "Endpoints") | The set of endpoints a coprocessor announces | no |
 | [`rtkit_boot.rs`](../../src/arch/aarch64/apple/rtkit_boot.rs#L83 "step"), `rtkit_out.rs` | The boot handshake as a state machine | no |
 | [`rtkit_session.rs`](../../src/arch/aarch64/apple/rtkit_session.rs#L31 "Session"), `rtkit_session_system.rs`, `rtkit_session_types.rs` | One coprocessor from wake on: the handshake over the mailbox and the endpoints of RTKit served | no |
-| [`coproc_memory.rs`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory"), `coproc_memory_types.rs` | The memory RTKit asks for, placed and taken back | no |
+| [`coproc_memory.rs`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory"), `coproc_memory_types.rs` | The memory RTKit asks for and the files a driver lends, placed and taken back | no |
 | [`coproc_memory_kernel.rs`](../../src/arch/aarch64/apple/coproc_memory_kernel.rs#L32 "DomainSpace") | That memory in an IOMMU domain, from the frame allocator | yes |
 
 Every file but `asc_window.rs` and `coproc_memory_kernel.rs` only
@@ -43,7 +43,7 @@ flowchart LR
 | The order of the handshake, endpoints started only from the map, running only after both power states read ON | [`rtkit_boot_tests.rs:23`](../../userland/apple_proofs/src/rtkit_boot_tests.rs#L23 "a_whole_boot_sends_each_message_in_linuxs_order"); fuzz target [`rtkit_boot`](../../userland/apple_proofs/fuzz/fuzz_targets/rtkit_boot.rs#L30 "fuzz_target") |
 | Nothing is written while FULL, nothing read while EMPTY, the second word written last | [`asc_mailbox_tests.rs:71`](../../userland/apple_proofs/src/asc_mailbox_tests.rs#L71 "a_message_is_posted_by_its_second_word_after_the_barrier"); fuzz target [`asc_mailbox`](../../userland/apple_proofs/fuzz/fuzz_targets/asc_mailbox.rs#L81 "fuzz_target") |
 | A session boots in order, gives each buffer once, echoes, acknowledges a syslog entry late, holds and posts in order, and posts nothing once stopped | [`rtkit_session_tests.rs:50`](../../userland/apple_proofs/src/rtkit_session_tests.rs#L50 "a_session_boots_and_hands_up_only_its_drivers_messages"); fuzz target [`rtkit_session`](../../userland/apple_proofs/fuzz/fuzz_targets/rtkit_session.rs#L64 "fuzz_target") |
-| The runs of a coprocessor are aligned, inside its window, clear of each other and never at 0; an asked address is used only when it can be; memory goes back only after its unmap, once; a stranded run is kept | [`coproc_memory_tests.rs:64`](../../userland/apple_proofs/src/coproc_memory_tests.rs#L64 "an_asked_address_is_used_only_when_aligned_inside_and_clear"); fuzz target [`coproc_memory`](../../userland/apple_proofs/fuzz/fuzz_targets/coproc_memory.rs#L60 "fuzz_target") |
+| The runs of a coprocessor are aligned, inside its window, clear of each other and never at 0; an asked address is used only when it can be; memory goes back only after its unmap, once; a stranded run is kept; a file lent is written whole before it is mapped | [`coproc_memory_tests.rs:82`](../../userland/apple_proofs/src/coproc_memory_tests.rs#L82 "an_asked_address_is_used_only_when_aligned_inside_and_clear"); fuzz target [`coproc_memory`](../../userland/apple_proofs/fuzz/fuzz_targets/coproc_memory.rs#L65 "fuzz_target") |
 
 Fuzz runs at the commits that added each target, on the build host, with
 `cargo fuzz run <target> -- -max_total_time=60` in

@@ -79,6 +79,15 @@ impl DmaFrames for RunFrames {
         Some(at)
     }
 
+    fn write(&mut self, pa: u64, bytes: &[u8]) {
+        if let Some(at) = ram_span(pa, bytes.len() as u64) {
+            // SAFETY: `pa` starts a run of at least `bytes.len()` bytes `take`
+            // handed out, which no device reaches yet and nothing else holds;
+            // the direct map covers it.
+            unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), at, bytes.len()) };
+        }
+    }
+
     fn give_back(&mut self, pa: u64, len: u64) {
         if let Some(at) = ram_span(pa, len) {
             // SAFETY: `[pa, pa + len)` is a run `take` handed out, now
