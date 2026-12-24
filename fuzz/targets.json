@@ -1501,6 +1501,10 @@
     {
       "crate": "userland/usb_hub_proofs",
       "target": "usb_hub_descriptors"
+    },
+    {
+      "crate": "userland/ps2_input_proofs",
+      "target": "ps2_stream"
     }
   ],
   "not_in_ci": [
