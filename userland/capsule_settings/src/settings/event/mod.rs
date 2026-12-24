@@ -29,6 +29,7 @@ pub mod on_event_browsing;
 mod on_event_bt;
 pub mod on_event_editing;
 pub mod on_event_wifi;
+pub mod on_focus;
 mod on_hover;
 pub mod on_pointer;
 pub mod on_search_key;
@@ -51,4 +52,5 @@ mod wifi_radio_key;
 mod wifi_say;
 
 pub use on_event::on_event;
+pub use on_focus::on_focus;
 pub use on_search_pointer::on_accessory;

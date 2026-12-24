@@ -20,7 +20,7 @@
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
 
 use super::app_ready::Settings;
-use super::event::{on_accessory, on_event};
+use super::event::{on_accessory, on_event, on_focus};
 use super::manifest::manifest;
 use super::paint::paint;
 use super::ui::search_field;
@@ -66,5 +66,9 @@ impl App for Settings {
 
     fn on_tick(&mut self) -> bool {
         self.tick()
+    }
+
+    fn focus_changed(&mut self, focused: bool) {
+        on_focus(&mut self.state, focused);
     }
 }

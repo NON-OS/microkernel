@@ -77,3 +77,46 @@ fn the_typed_passphrase_is_gone_once_the_join_is_handed_off() {
         assert!(!said.contains(TYPED) && !said.contains("correct"), "{code}: {said}");
     }
 }
+
+/// A panel on the Wi-Fi page with a passphrase typed, not yet joined.
+fn typing() -> State {
+    let mut s = state_new();
+    settings_screen_proofs::settings::state::set_section::set_section(
+        &mut s,
+        settings_screen_proofs::settings::section::Section::Wifi,
+    );
+    s.wifi_pass.active = true;
+    for c in TYPED.bytes() {
+        s.wifi_pass.text.push(c);
+    }
+    s
+}
+
+fn closed_and_wiped(s: &State, why: &str) {
+    assert!(!s.wifi_pass.active && !s.wifi_pass.shown, "{why}: the field is closed");
+    assert_eq!(s.wifi_pass.text.len, 0, "{why}");
+    assert!(s.wifi_pass.text.bytes.iter().all(|&b| b == 0), "{why}: wiped, not only emptied");
+}
+
+/*
+ * A passphrase is held only while its field is in view and the window has
+ * the keyboard: leaving the Wi-Fi page, or the window losing the keyboard,
+ * closes the field and wipes what was typed. The keyboard coming back
+ * changes nothing.
+ */
+#[test]
+fn leaving_the_page_or_losing_the_keyboard_wipes_the_passphrase() {
+    use settings_screen_proofs::settings::event::on_focus;
+    use settings_screen_proofs::settings::section::Section;
+    use settings_screen_proofs::settings::state::set_section::set_section;
+    for page in [Section::Network, Section::Bluetooth, Section::General] {
+        let mut s = typing();
+        set_section(&mut s, page);
+        closed_and_wiped(&s, "left the Wi-Fi page");
+    }
+    let mut s = typing();
+    on_focus(&mut s, true);
+    assert!(s.wifi_pass.active && s.wifi_pass.text.len == TYPED.len(), "gaining it keeps it");
+    on_focus(&mut s, false);
+    closed_and_wiped(&s, "the window lost the keyboard");
+}
