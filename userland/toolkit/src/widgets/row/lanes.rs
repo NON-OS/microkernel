@@ -30,6 +30,13 @@ impl Row<'_> {
         self.parts(at).trailing
     }
 
+    /// The column the label and note are drawn in, the row's full height:
+    /// where an app draws its own lines when one would be cut, as a long
+    /// name wrapped over several.
+    pub fn label_rect(&self, at: Rect) -> Rect {
+        self.parts(at).label
+    }
+
     /// The text lane, the trailing box and the chevron square, left to right,
     /// a gap apart and the row's full height. The row is padded by `SPACE.lg`,
     /// as a card pads its title, so rows drawn at a card's full width line up
