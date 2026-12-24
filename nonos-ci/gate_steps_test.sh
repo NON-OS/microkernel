@@ -65,4 +65,13 @@ want three "fail=0" "$out"
 [ "$took" -lt 2500 ] || { echo "gate-steps: three steps of 1 s took $took ms, one after another"; exit 1; }
 n=$((n + 1))
 
+# Every function local-checks.sh defines is a step or called by one: a check
+# written and never named runs nowhere.
+lc="$here/local-checks.sh"
+for f in $(sed -n 's/^\([a-z_]*\)() {.*/\1/p' "$lc"); do
+    used="$(grep -v '^[[:space:]]*#' "$lc" | grep -v "^$f() {" | grep -cE "(^|[^a-z_./-])$f([^a-z_(./-]|\$)")"
+    [ "$used" -gt 0 ] || { echo "gate-steps: $f is defined in local-checks.sh and never run"; exit 1; }
+done
+n=$((n + 1))
+
 echo "gate-steps: steps run side by side and report in order, each on its own output ($n cases)"
