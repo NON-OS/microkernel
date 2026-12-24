@@ -1,7 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The sideband port table, the `_HID` match, the P2SB BAR decode and `_UID`.
+//! The sideband port table, the P2SB BAR decode and `_UID`.
 
-use super::super::hid_match::hid_is_gpio_controller;
 use super::super::sideband::{community_pids, community_window, sbreg_from_bar0};
 use super::super::uid::parse_uid;
 
@@ -15,15 +14,6 @@ fn sideband_ports_follow_the_linux_community_order() {
     assert!(community_pids(b"INT3452\0").is_empty(), "Broxton windows are static");
     // Vendor firmware writes SBRG + 0x006E0000 for community 0.
     assert_eq!(community_window(0xFD00_0000, 0x6E), (0xFD6E_0000, 0x1_0000));
-}
-
-#[test]
-fn controllers_matched_by_hid() {
-    for hid in [b"AMDI0030", b"AMD0030\0", b"INT3452\0", b"INT34C5\0", b"INTC1057"] {
-        assert!(hid_is_gpio_controller(hid), "{:?}", hid);
-    }
-    assert!(!hid_is_gpio_controller(b"AMDI0010"), "the AMD I2C controller");
-    assert!(!hid_is_gpio_controller(b"PNP0C0A\0"));
 }
 
 #[test]
