@@ -29,17 +29,18 @@ pub enum BarIcon {
 }
 
 /// The words of `icon`'s tooltip into `buf`, with the network up or not and
-/// the battery and the charger as read; their length.
+/// with no internet past it or not, and the battery and the charger as read;
+/// their length.
 pub fn tip(
     icon: BarIcon,
-    online: bool,
+    (online, no_internet): (bool, bool),
     (b, ac): (Battery, Ac),
     buf: &mut [u8; SPOKEN_MAX],
 ) -> usize {
     match icon {
         BarIcon::Battery => battery_spoken(b, ac, buf),
         BarIcon::Net => {
-            let words = net_spoken(online);
+            let words = net_spoken(online, no_internet);
             buf[..words.len()].copy_from_slice(words);
             words.len()
         }

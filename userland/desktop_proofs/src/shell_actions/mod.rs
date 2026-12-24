@@ -43,6 +43,10 @@ pub mod says;
 #[path = "../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 pub mod battery_text;
 
+// net_core's answer to whether the bound network leads past itself.
+#[path = "../../../capsule_desktop_shell/src/state/indicators/reach_reply.rs"]
+pub mod reach_reply;
+
 // What a Launchpad tool tile hands the Terminal (run, or typed for its
 // arguments), kept apart from the paths Open With leaves; and the generated
 // table of tool tiles it is decided for.

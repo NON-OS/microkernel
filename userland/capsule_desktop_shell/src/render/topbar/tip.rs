@@ -85,7 +85,8 @@ fn pointer_free(ctx: &Context) -> bool {
 fn shown(ctx: &Context, buf: &mut [u8; SPOKEN_MAX]) -> Option<(Rect, usize)> {
     let icon = ctx.bar_tip.filter(|_| pointer_free(ctx))?;
     let at = anchor(ctx, icon)?;
-    Some((at, tip(icon, ctx.readings.net_was_online, battery::reading(), buf)))
+    let net = (ctx.readings.net_was_online, ctx.readings.net_no_internet);
+    Some((at, tip(icon, net, battery::reading(), buf)))
 }
 
 fn text(buf: &[u8]) -> &str {

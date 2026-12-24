@@ -28,13 +28,16 @@ pub const LOW_PERCENT: u32 = 10;
 
 pub const NET_ONLINE: &[u8] = b"Network: connected";
 pub const NET_OFFLINE: &[u8] = b"Network: not connected; open Settings, Network to see why";
+/// Bound, but nothing past the network answers: no way out, or a sign-in
+/// page answering for every site.
+pub const NET_NO_INTERNET: &[u8] = b"Network: connected, but no internet";
 
 /// The network icon's line.
-pub fn net_spoken(online: bool) -> &'static [u8] {
-    if online {
-        NET_ONLINE
-    } else {
-        NET_OFFLINE
+pub fn net_spoken(online: bool, no_internet: bool) -> &'static [u8] {
+    match (online, no_internet) {
+        (true, true) => NET_NO_INTERNET,
+        (true, false) => NET_ONLINE,
+        (false, _) => NET_OFFLINE,
     }
 }
 

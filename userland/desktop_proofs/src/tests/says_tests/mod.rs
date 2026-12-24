@@ -22,3 +22,4 @@ mod apps;
 mod bar_words;
 mod battery;
 mod launches;
+mod no_internet;

@@ -33,5 +33,6 @@ pub fn reading() -> (Battery, Ac) {
     (Battery::from_state(rc), Ac::from_state(rc))
 }
 
-/// What the bar's icons were said to show: network up, battery, charger.
-pub type StatusSaid = (bool, Battery, Ac);
+/// What the bar's icons were said to show: network up and with no internet,
+/// battery, charger.
+pub type StatusSaid = ((bool, bool), Battery, Ac);

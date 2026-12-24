@@ -15,16 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Three concentric signal arcs over a dot, dimmer still when the DHCP lease
-//! is not bound.
+//! is not bound, and in the warning colour when it is bound but net.core
+//! judged nothing past the network answers.
 
 use crate::render::surface::surface;
 use crate::render::ui_font::scale;
 use crate::state::Context;
 use nonos_toolkit::paint::PaintBuffer;
 
-pub(super) fn net_glyph(ctx: &Context, x: u32, y: u32, online: bool) {
+pub(super) fn net_glyph(ctx: &Context, x: u32, y: u32, online: bool, no_internet: bool) {
     let s = scale();
-    let color = if online { ctx.palette.text_dim } else { ctx.palette.text_muted };
+    let color = match (online, no_internet) {
+        (true, true) => ctx.palette.warn,
+        (true, false) => ctx.palette.text_dim,
+        (false, _) => ctx.palette.text_muted,
+    };
     let (cx, cy) = ((x + 8 * s) as i32, (y + 11 * s) as i32);
     let mut fb = surface(ctx);
 
