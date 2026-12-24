@@ -33,6 +33,7 @@ pub fn bt(b: &mut ValBuf, state: &State, which: BtLive) -> Tone {
         BtLive::Window => return pairing(b, p),
         BtLive::Asked => return asked(b, p),
         BtLive::Failed => return last_failed(b, p),
+        BtLive::Notice => (p.notice.unwrap_or("--"), Tone::Idle),
     };
     b.push_str(words);
     tone

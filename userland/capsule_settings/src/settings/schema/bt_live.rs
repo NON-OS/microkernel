@@ -31,4 +31,7 @@ pub enum BtLive {
     Asked,
     /// Why the last pairing failed, or that none did.
     Failed,
+    /// What the last scan, pair or forget asked for came to, in words, or
+    /// "--" before one.
+    Notice,
 }

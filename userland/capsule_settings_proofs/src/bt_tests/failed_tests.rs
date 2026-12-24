@@ -132,8 +132,8 @@ fn the_poll_says_the_news_after_it_looks() {
 fn a_refused_change_says_what_to_do_in_plain_words() {
     use crate::bluetooth::panel::refused;
     use nonos_bt_proto::ops::{E_INVAL, E_IO};
-    assert_eq!(refused(E_IO), "Saved pairings could not be changed; try again");
-    assert_eq!(refused(E_INVAL), "Bluetooth could not do that; try again");
+    assert_eq!(refused(E_IO), "Pairings not saved; try again");
+    assert_eq!(refused(E_INVAL), "Could not do that; try again");
     for status in [E_IO, E_INVAL, -1, -2, -13, -16, -22, 0] {
         assert!(refused(status).len() <= CAP);
     }

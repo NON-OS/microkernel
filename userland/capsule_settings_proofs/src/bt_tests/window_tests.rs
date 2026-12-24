@@ -42,7 +42,7 @@ fn a_refusal_is_said_and_an_answer_wipes_its_digits() {
     p.did(&Request::new(OP_ANSWER, &[2, 7, 0, 0, 0]), E_INVAL, 0);
     assert_eq!((p.notice, p.digits.as_bytes()), (Some(refused(E_INVAL)), &b""[..]));
     p.did(&Request::new(OP_PAIR, &[]), E_ACCES, 0);
-    assert_eq!((p.notice, p.window_from_ms), (Some("This window may not change Bluetooth"), None));
+    assert_eq!((p.notice, p.window_from_ms), (Some("Not allowed from this window"), None));
     assert_eq!(done(&Request::new(OP_SCAN, &[1])), "Scanning for keyboards and mice");
     assert_ne!(done(&Request::new(OP_SCAN, &[0])), done(&Request::new(OP_SCAN, &[1])));
 }
