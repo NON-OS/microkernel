@@ -70,6 +70,8 @@ def plan(names, root, audio="none"):
             raise LaneError(f"no lane {name!r}: the lanes are {', '.join(NAMES)}")
     if "audio" in swaps and "nic" not in swaps:
         raise LaneError("hda-beside-nic needs a nic= lane: the NIC is the function beside the HDA")
+    if "audio" in swaps and "nicport" in swaps:
+        raise LaneError("hda-beside-nic and nic-pull: each moves the NIC behind a root port of its own")
     if "audio" in swaps and swaps.get("sound") == "none":
         raise LaneError("hda-beside-nic and hda=none: the pairing moves the HDA, and the other takes it away")
     return Plan(args, images, swaps)
