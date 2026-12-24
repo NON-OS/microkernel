@@ -5,9 +5,11 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 ## An amnesic boot writes nothing
 
 Every boot is amnesic until first-boot setup records the choice to keep data. On
-such a boot the file store refuses to keep a file with `EACCES` and writes
-`[VFS] refused persist: amnesic boot` through `mk_debug`
-([`require_persistent`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L40-L47 "require_persistent")).
+such a boot the file store refuses to keep a file with `EACCES`
+([`require_persistent`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L36-L47 "require_persistent")),
+and writes `[VFS] refused persist: amnesic boot (pid N)` through `mk_debug` the
+first time each program is refused, then counts that program's refusals
+([`refused`](../../userland/capsule_vfs/src/server/handlers/persist_said.rs#L50-L70 "refused")).
 A write of all zeros, an empty one included, is taken only as a withdrawal
 ([`keep`](../../userland/capsule_vfs/src/server/handlers/persist_rule.rs#L35-L43 "keep")): it
 wipes a record the disk already holds, at the length of that record, and a name
