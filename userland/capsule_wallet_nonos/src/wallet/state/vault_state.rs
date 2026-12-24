@@ -55,4 +55,6 @@ pub struct VaultState {
     /// run that ended, and the next unlock opens the vault again
     /// (`event::locking::stale`).
     pub stale: bool,
+    /// The account that was open then: the only one an unlock gives back.
+    pub was_open: [u8; 20],
 }

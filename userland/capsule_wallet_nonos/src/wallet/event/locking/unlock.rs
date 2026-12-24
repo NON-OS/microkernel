@@ -48,7 +48,11 @@ pub fn unlock(state: &mut State) -> EventOutcome {
             Ok(addr) if addr == state.acct.address => return opened(state),
             Err(crate::wallet::ipc::ESTALE) => {
                 let _ = crate::wallet::ipc::take_stale();
-                state.vault.stale = true;
+                super::stale::restarted(state);
+                /* One of the keyring's memory alone is gone: that is said. */
+                if !state.vault.stale {
+                    return EventOutcome::Repaint;
+                }
             }
             _ => {
                 state.failure = Some(NO_KEYRING);

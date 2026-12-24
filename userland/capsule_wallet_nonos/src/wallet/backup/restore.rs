@@ -129,6 +129,17 @@ impl Restore {
         }
     }
 
+    /// It did not come to a wallet. The password goes, the file stays: typed
+    /// anew, tried again. Nobody waits for one that was left.
+    pub fn failed(&mut self, why: &'static str) {
+        self.password.zeroize();
+        if self.at == At::Dropped {
+            self.at = At::Pick;
+        } else {
+            (self.at, self.said) = (At::Password, Some(why));
+        }
+    }
+
     /// The keyring's answer. True when it offers a wallet nobody waits for.
     pub fn answered(&mut self, done: Done) -> bool {
         match (self.at, done) {
@@ -140,15 +151,10 @@ impl Restore {
                 self.password.zeroize();
                 self.at = At::Confirm(o);
             }
-            /* The password goes, the file stays: typed anew, tried again. */
-            (At::Opening, d) => {
-                self.password.zeroize();
-                self.at = At::Password;
-                self.said = Some(match d {
-                    Done::Refused(r) => r.said(),
-                    _ => NOT_OPENED,
-                });
-            }
+            (At::Opening, d) => self.failed(match d {
+                Done::Refused(r) => r.said(),
+                _ => NOT_OPENED,
+            }),
             _ => {}
         }
         false
