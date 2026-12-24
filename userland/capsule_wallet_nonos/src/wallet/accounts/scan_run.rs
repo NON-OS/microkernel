@@ -22,14 +22,14 @@ use super::account::derive;
 use super::file::MAX_ACCOUNTS;
 use alloc::vec::Vec;
 
-use super::scan::{next, used, Probe};
+use super::scan::{plan, used, Probe};
 use crate::wallet::ipc::forget_key;
 use crate::wallet::net::read_snapshot::Snapshot;
 use crate::wallet::net::step::Job;
 use crate::wallet::state::State;
 
 const UNCHECKED: &[u8] =
-    b"accounts after the first could not all be looked for; Add account opens them again";
+    b"not every further account could be looked for; restore from the words again when online";
 
 /// The scan under way: what was looked at, and the address being read.
 #[derive(Clone, Default)]
@@ -48,15 +48,24 @@ pub fn scanning(state: &State) -> bool {
     state.acct.scan.is_some()
 }
 
+/// Take back the address being looked at, before another account is derived:
+/// its read is dropped, and it is looked at again unless it was just added.
+pub(super) fn step_back(state: &mut State) {
+    if let Some(at) = state.acct.scan.as_mut().and_then(|s| s.at.take()) {
+        let _ = forget_key(state.vault.keyring_port, state.vault.owner_pid, at.id);
+    }
+}
+
 /// The read the scan needs next, deriving its address first; None when no
 /// scan runs or it just ended.
 pub fn job(state: &mut State) -> Option<Job> {
-    let scan = state.acct.scan.as_ref()?;
+    let held: Vec<(u8, bool)> = state.acct.list.iter().map(|a| (a.index, a.branched)).collect();
+    let scan = state.acct.scan.as_mut()?;
     if let Some(at) = &scan.at {
         return Some(Job::snapshot(&at.address));
     }
-    let room = usize::from(MAX_ACCOUNTS).saturating_sub(state.acct.list.len());
-    let Some((index, branched)) = next(&scan.seen, room) else {
+    let room = usize::from(MAX_ACCOUNTS).saturating_sub(held.len());
+    let Some((index, branched)) = plan(&mut scan.seen, &held, room) else {
         state.acct.scan = None;
         let _ = super::save(state);
         return None;
@@ -88,7 +97,11 @@ pub fn took(state: &mut State, address: &[u8; 20], snap: Option<&Snapshot>) -> b
      * past it, but it is never listed: the Ethereum side does not show it. */
     let listed = !crate::wallet::send::sender::is_settle_path(at.index, at.branched);
     match was {
-        Some(true) if listed => state.acct.list.push(at),
+        /* Kept at once, so a scan cut short loses none it found. */
+        Some(true) if listed => {
+            state.acct.list.push(at);
+            let _ = super::save(state);
+        }
         _ => {
             let _ = forget_key(port, owner, at.id);
         }

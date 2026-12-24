@@ -20,9 +20,10 @@
 //! a transaction or holds anything, and as unread when its count was not
 //! read. The wiring is read from the source.
 
-use super::scan::{next, used, Probe, GAP};
+use super::scan::{next, plan, used, Probe, GAP};
 
 const RUN: &str = include_str!("../../../capsule_wallet_nonos/src/wallet/accounts/scan_run.rs");
+const ADD: &str = include_str!("../../../capsule_wallet_nonos/src/wallet/accounts/add.rs");
 const RECOVER: &str =
     include_str!("../../../capsule_wallet_nonos/src/wallet/event/custody/recover_keyring.rs");
 const FINISH: &str =
@@ -70,6 +71,38 @@ fn the_scan_never_finds_more_than_the_list_holds() {
     assert_eq!(walk(&all, 99).len(), 14, "indices 1 to 7 on both paths and no more");
 }
 
+/// The scan as the wallet runs it: the list grows as accounts are found, and
+/// `added` joins it by hand after the first look.
+fn run(used_at: &[(u8, bool)], added: Option<(u8, bool)>) -> Vec<(u8, bool)> {
+    let (mut seen, mut held) = (Vec::new(), vec![(0, false)]);
+    while let Some((i, b)) = plan(&mut seen, &held, 8 - held.len()) {
+        let used = used_at.contains(&(i, b));
+        seen.push(p(i, b, used));
+        if used {
+            held.push((i, b));
+        }
+        if seen.len() == 1 {
+            held.extend(added);
+        }
+    }
+    held
+}
+
+#[test]
+fn the_scan_fills_the_whole_list_as_it_grows() {
+    let old: Vec<(u8, bool)> = (1..=7).map(|i| (i, false)).collect();
+    assert_eq!(run(&old, None)[1..], old, "seven further accounts on the old path");
+    let all: Vec<(u8, bool)> = (1..=7).flat_map(|i| [(i, false), (i, true)]).collect();
+    assert_eq!(run(&all, None).len(), 8, "eight accounts and no more");
+}
+
+#[test]
+fn an_account_added_during_the_scan_is_listed_once() {
+    let held = run(&[(1, true), (2, true)], Some((1, true)));
+    assert_eq!(held, [(0, false), (1, true), (2, true)]);
+    assert!(ADD.contains("super::scan_run::step_back(state);"));
+}
+
 #[test]
 fn an_address_is_used_once_it_sent_or_holds_anything() {
     let some = |b: u8| {
@@ -86,9 +119,9 @@ fn an_address_is_used_once_it_sent_or_holds_anything() {
 #[test]
 fn the_scan_starts_after_a_restore_keeps_what_was_used_and_frees_the_rest() {
     assert!(RECOVER.contains("crate::wallet::accounts::begin_scan(state);"));
-    assert!(FINISH
-        .contains("if crate::wallet::accounts::scan_took(state, &address, snap.as_deref()) {"));
-    assert!(RUN.contains("Some(true) if listed => state.acct.list.push(at),"));
+    assert!(FINISH.contains("let read = snap.as_deref().filter(|_| here);"));
+    assert!(FINISH.contains("if crate::wallet::accounts::scan_took(state, &address, read) {"));
+    assert!(RUN.contains("Some(true) if listed => {\n            state.acct.list.push(at);\n            let _ = super::save(state);"));
     /* The settle account is never listed on the Ethereum side. */
     assert!(RUN.contains("let listed = !crate::wallet::send::sender::is_settle_path("));
     assert!(RUN.contains("let _ = forget_key(port, owner, at.id);"));

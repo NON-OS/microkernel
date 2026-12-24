@@ -18,6 +18,8 @@
 //! branch m/44'/60'/i'/0/0, in index order. A path is left once GAP of its
 //! addresses in a row were never used. Pure, so the wallet proofs run it.
 
+use alloc::vec::Vec;
+
 use super::file::MAX_INDEX;
 
 /// Unused addresses in a row after which a path is left.
@@ -50,6 +52,20 @@ pub fn next(seen: &[Probe], room: usize) -> Option<(u8, bool)> {
         }
     }
     None
+}
+
+/// The next address to look at, with `held` the paths of the accounts in
+/// the list and `room` how many more it holds now. An account already held is
+/// taken as used, so none is ever listed twice.
+pub fn plan(seen: &mut Vec<Probe>, held: &[(u8, bool)], room: usize) -> Option<(u8, bool)> {
+    loop {
+        let found = seen.iter().filter(|p| p.used).count();
+        let (index, branched) = next(seen, room + found)?;
+        if !held.contains(&(index, branched)) {
+            return Some((index, branched));
+        }
+        seen.push(Probe { index, branched, used: true });
+    }
 }
 
 /// Whether an address was ever used: it sent a transaction or holds any
