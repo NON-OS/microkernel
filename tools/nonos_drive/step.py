@@ -16,6 +16,7 @@
 
 """One step of a drive: the forms nonos-drive's own help lists."""
 
+import os
 import sys
 import time
 
@@ -61,6 +62,37 @@ def click(q, button="left"):
 def count(serial, text):
     with open(serial, errors="replace") as f:
         return f.read().count(text)
+
+
+# Where each serial log ended when the step before the current one began,
+# by log: what a `then:` step reads from.
+BEGAN = {}
+
+
+def size(serial):
+    """The length of the serial log; 0 for none, or for a drive run with no
+    log at all."""
+    try:
+        return os.path.getsize(serial)
+    except (OSError, TypeError):
+        return 0
+
+
+def then(serial, start, text, secs):
+    """TEXT printed since `start`, within SECS: after a key, the line that
+    key brings about, though it came while the key step still ran."""
+    end = time.time() + secs
+    while True:
+        try:
+            with open(serial, "rb") as f:
+                f.seek(start if start <= os.path.getsize(serial) else 0)
+                if text in f.read().decode(errors="replace"):
+                    return True
+        except FileNotFoundError:
+            pass
+        if time.time() >= end:
+            return False
+        time.sleep(0.25)
 
 
 def after(serial, text, secs):
@@ -148,6 +180,15 @@ def run(q, s, out, serial, film=None):
     """Take step `s`; False when it did not happen. `film` is the Film of a
     drive filmed (record.py), None for one that is not."""
     kind, _, arg = s.partition(":")
+    before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
+    if kind == "then":
+        timed = arg.rsplit(":", 1)[-1].isdigit()
+        text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
+        ok = then(serial, before, text, float(secs or 600))
+        print(f"  then {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     if kind == "after":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
