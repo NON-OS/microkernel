@@ -21,6 +21,7 @@ mod dev_attest_tests;
 mod gate_build;
 mod gate_record_tests;
 mod gate_tests;
+mod kernel_release_tests;
 mod log_build;
 mod native_membership_tests;
 mod pe_build;

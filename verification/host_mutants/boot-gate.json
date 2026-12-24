@@ -1,0 +1,82 @@
+[
+ {
+  "name": "membership-zero-root-taken",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "    if *root == [0; 32] {\n        return Err(BootError::Root);\n    }\n    check(root, Kind::Kernel",
+  "new": "    check(root, Kind::Kernel",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-v5-taken-in-release",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "        #[cfg(not(feature = \"dev-attest\"))]\n        return Err(BootError::ProofRequired);",
+  "new": "        #[cfg(not(feature = \"dev-attest\"))]\n        return Ok(());",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-path-unchecked",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "    if !verify(root, DEPTH, kind, ctx, v.path) {",
+  "new": "    if false && !verify(root, DEPTH, kind, ctx, v.path) {",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-proof-unchecked",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "    verify_slot(v.proof, &publics).map_err(|r| BootError::Proof(code(r)))",
+  "new": "    let _ = (v.proof, publics);\n    Ok(())",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-publics-of-another-kind",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "    let publics = words(root, ctx, kind as u64)",
+  "new": "    let publics = words(root, ctx, 0)",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-proof-size-unbounded",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "parse_v4(trailer, kind, ATTEST.max_proof_bytes)",
+  "new": "parse_v4(trailer, kind, usize::MAX)",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-refusal-code-lost",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "        Refusal::Seven(r) => r.code(),",
+  "new": "        Refusal::Seven(_) => 7,",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "membership-epoch-zero",
+  "file": "nonos-boot-measure/src/gate/membership.rs",
+  "old": "&boot_context(measurement, BOOT_EPOCH)",
+  "new": "&boot_context(measurement, 0)",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "slot-format-7-dropped",
+  "file": "nonos-boot-measure/src/gate/slot.rs",
+  "old": "pub const ACCEPTED: &[Format] = &[Format::Eight, Format::Seven];",
+  "new": "pub const ACCEPTED: &[Format] = &[Format::Eight];",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ },
+ {
+  "name": "slot-format-8-dropped",
+  "file": "nonos-boot-measure/src/gate/slot.rs",
+  "old": "pub const ACCEPTED: &[Format] = &[Format::Eight, Format::Seven];",
+  "new": "pub const ACCEPTED: &[Format] = &[Format::Seven];",
+  "test": "",
+  "crate": "nonos-boot-measure"
+ }
+]
