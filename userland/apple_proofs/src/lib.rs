@@ -53,6 +53,8 @@ mod aic_model_regs;
 #[cfg(test)]
 mod aic_tests;
 #[cfg(test)]
+mod ans_read_tests;
+#[cfg(test)]
 mod asc_mailbox_tests;
 #[cfg(test)]
 mod coproc_memory_tests;
