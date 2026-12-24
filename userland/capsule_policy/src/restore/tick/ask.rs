@@ -10,24 +10,25 @@ use nonos_policy_proto::settings_record::VALUES_PATH;
 use nonos_policy_proto::setup_record::{check_record, is_done, ANSWERS_LEN, ANSWERS_PATH};
 use nonos_policy_proto::setup_record::{DONE, DONE_PATH};
 
-use super::super::stage::{Got, Stage};
+use super::super::stage::{got_of, Failed, Got, Stage};
 use super::super::{apply, values};
 use crate::progress::VFS_DEADLINE_MS;
-
-/// A file read: its bytes, absent or refused, or no answer in time.
-enum Read {
-    Bytes(Vec<u8>),
-    Absent,
-    Late,
-}
 
 /* One byte past each record, so a longer file fails is_done or check_record
  * rather than being cut to a marker or a record that passes. */
 pub(super) fn ask(stage: Stage, pid: u32) -> Got {
     match (stage, stage_read(stage, pid)) {
-        (_, Some(Read::Late)) => Got::Late,
-        (Stage::Marker, Some(Read::Bytes(raw))) if is_done(&raw) => Got::Yes,
-        (Stage::Answers, Some(Read::Bytes(raw))) => match check_record(&raw) {
+        // Refused is asked again on a later pass, as a late answer is:
+        // taken for absent it would finish the restore with defaults, and
+        // every kept setting, network and privacy among them, would fall
+        // back unsaid.
+        (_, Some(Err(Failed::Refused))) => {
+            super::shown::refused(stage);
+            got_of(Failed::Refused)
+        }
+        (_, Some(Err(Failed::Late))) => got_of(Failed::Late),
+        (Stage::Marker, Some(Ok(raw))) if is_done(&raw) => Got::Yes,
+        (Stage::Answers, Some(Ok(raw))) => match check_record(&raw) {
             Ok(record) => {
                 apply::apply(record);
                 Got::Yes
@@ -41,7 +42,7 @@ pub(super) fn ask(stage: Stage, pid: u32) -> Got {
             apply::say(b"[POLICY] setup marker without answers: nothing restored\n");
             Got::No
         }
-        (Stage::Values, Some(Read::Bytes(raw))) => {
+        (Stage::Values, Some(Ok(raw))) => {
             values::apply(&raw);
             Got::Yes
         }
@@ -51,16 +52,16 @@ pub(super) fn ask(stage: Stage, pid: u32) -> Got {
     }
 }
 
-fn stage_read(stage: Stage, pid: u32) -> Option<Read> {
+fn stage_read(stage: Stage, pid: u32) -> Option<Result<Vec<u8>, Failed>> {
     let (path, max) = match stage {
         Stage::Marker => (DONE_PATH, DONE.len() + 1),
         Stage::Answers => (ANSWERS_PATH, ANSWERS_LEN + 1),
         Stage::Values => (VALUES_PATH, VALUES_ASK),
         Stage::Settle | Stage::Finished => return None,
     };
-    Some(match vfs::read_file_within(pid, path, max as u32, VFS_DEADLINE_MS) {
-        Ok(raw) => Read::Bytes(raw),
-        Err(vfs::TIMEOUT) => Read::Late,
-        Err(_) => Read::Absent,
-    })
+    Some(vfs::read_file_why(pid, path, max as u32, VFS_DEADLINE_MS).map_err(|why| match why {
+        vfs::ReadFailed::Late => Failed::Late,
+        vfs::ReadFailed::Absent | vfs::ReadFailed::Invalid => Failed::Absent,
+        vfs::ReadFailed::Refused(_) | vfs::ReadFailed::Unread(_) => Failed::Refused,
+    }))
 }

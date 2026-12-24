@@ -62,6 +62,8 @@ mod not_ready_tests;
 #[cfg(test)]
 mod refused_push_tests;
 #[cfg(test)]
+mod restore_refused_tests;
+#[cfg(test)]
 mod route_store_tests;
 #[cfg(test)]
 mod serve_tests;

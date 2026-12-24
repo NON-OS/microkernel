@@ -24,6 +24,7 @@
 //! settled: the answers are restored, or there were none to restore.
 
 mod ask;
+mod shown;
 mod wait;
 
 pub use wait::{settled, store_whole, tick};
