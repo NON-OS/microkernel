@@ -17,6 +17,7 @@
 //! The devices of the firmware stopped after boot services, when it has given
 //! up the configuration ports, and the record of it left in the hand-off.
 
+use super::boot_disk_entry::list_boot_disk;
 use super::bus_masters::stop_bus_masters;
 use super::dma_facts::DmaFacts;
 use super::lent_memory::lent;
@@ -43,7 +44,8 @@ pub unsafe fn stop_devices(bh_ptr: *mut BootHandoffV1, facts: &DmaFacts, map: &M
         (d.phys_start, end, d.ty.0)
     });
     let lent = |base, len| lent(regions.clone(), base, len);
-    let rec = stop_bus_masters(&mut read, &mut pci_config_write, facts.fb, lent, facts.preboot);
+    let mut rec = stop_bus_masters(&mut read, &mut pci_config_write, facts.fb, lent, facts.preboot);
+    list_boot_disk(&mut rec, &mut read, facts.boot_disk);
     if rec.masters.iter().any(|m| m.reason == DMA_REASON_UNSTOPPED) {
         com1_marker(b"BME!");
     }

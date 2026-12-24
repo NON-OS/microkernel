@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(target_arch = "x86_64")]
+mod boot_disk_entry;
+#[cfg(target_arch = "x86_64")]
 mod bus_masters;
 mod cleanup;
 #[cfg(target_arch = "x86_64")]

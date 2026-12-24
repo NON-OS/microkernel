@@ -61,7 +61,7 @@ Inside `capsule_linux`:
 
 Some of these rules are compiled into host test crates by path, so the tests run
 the code of the kernel itself. The broker `unconfined_allowed` is mounted as `posture`
-in `kernel_proofs` ([`userland/kernel_proofs/src/confine_posture/mod.rs:23-24`](../../userland/kernel_proofs/src/confine_posture/mod.rs#L23-L24 "posture")),
+in `kernel_proofs` ([`userland/kernel_proofs/src/confine_posture/mod.rs:32-33`](../../userland/kernel_proofs/src/confine_posture/mod.rs#L32-L33 "posture")),
 and `held.rs`, with `HELD` and `inbox_admits`, as `held`
 (`userland/kernel_proofs/src/ipc_held_tests/mod.rs:23-24`). At this commit
 `kernel_proofs` runs 388 tests and all pass.

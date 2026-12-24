@@ -34,6 +34,7 @@ mod tables {
     }
 }
 
+use crate::bus_masters_tests::boot_disk_entry::{address, list_boot_disk};
 use crate::bus_masters_tests::{addr, Pci, DISPLAY, NVME};
 use crate::handoff::kernel_rules::dma_rule::{check, DmaAccepted, DmaRefusal, DmaVerdict};
 use crate::handoff::types::DmaHandoff;
@@ -228,6 +229,59 @@ fn a_machine_with_a_second_segment_is_told_from_one_with_the_first_alone() {
     assert!(!mcfg::names_segment_0_alone(&[0; 43]));
 }
 
+/// The record of `p` stopped, with `at` as what the loader was read through.
+fn from_disk(p: Pci, at: Option<u32>) -> DmaHandoff {
+    let (p, mut rec) = p.stop(Some(FB));
+    list_boot_disk(&mut rec, &mut |a| p.read(a), at);
+    rec
+}
+
+/// The places the record gives, with their reasons.
+fn listed(rec: &DmaHandoff) -> Vec<(u8, u8, u8)> {
+    rec.masters[..rec.count as usize].iter().map(|m| (m.bus, m.devfn, m.reason)).collect()
+}
+
+#[test]
+fn the_disk_the_loader_was_read_from_is_named_after_the_display() {
+    let rec = from_disk(two_displays(), address(0, 2, 0, 0));
+    assert_eq!(listed(&rec), [(1, 0, 1), (2, 0, 3)]);
+    accepted(&rec, Some(FB));
+    assert_eq!(address(0, 0x1F, 0x1F, 2), Some(addr(0x1F, 0x1F, 2)));
+}
+
+#[test]
+fn a_start_from_no_disk_names_none() {
+    let none = [(1, 0, 1)];
+    assert_eq!(listed(&from_disk(two_displays(), None)), none, "no function known");
+    assert_eq!(listed(&from_disk(two_displays(), address(0, 3, 0, 0))), none, "the network");
+    assert_eq!(listed(&from_disk(two_displays(), address(0, 9, 0, 0))), none, "nothing there");
+    let mut p = two_displays();
+    p.at.insert(addr(0, 20, 0), [0x0407, 0x0C << 24 | 0x0330 << 8, 0]);
+    assert_eq!(listed(&from_disk(p, address(0, 0, 20, 0))), none, "a USB stick");
+    let mut p = two_displays();
+    p.ids.insert(addr(2, 0, 0), 0x9A0B_8086);
+    assert_eq!(listed(&from_disk(p, address(0, 2, 0, 0))), none, "behind an Intel VMD");
+    for (s, b, d, f) in [(1, 2, 0, 0), (0, 256, 0, 0), (0, 2, 32, 0), (0, 2, 0, 8)] {
+        assert_eq!(address(s, b, d, f), None);
+    }
+}
+
+/// One that did not stop is listed once, as that, and a full record stays the
+/// record it was: neither may turn into a record the kernel refuses.
+#[test]
+fn a_boot_disk_never_spoils_the_record() {
+    let mut p = two_displays();
+    p.stuck = true;
+    let rec = from_disk(p, address(0, 2, 0, 0));
+    assert_eq!(listed(&rec), [(1, 0, 1), (0, 2 << 3, 2), (2, 0, 2), (3, 0, 2)]);
+    accepted(&rec, Some(FB));
+    let mut rec = two_displays().stop(Some(FB)).1;
+    rec.count = 16;
+    let before = rec;
+    list_boot_disk(&mut rec, &mut |a| two_displays().read(a), address(0, 2, 0, 0));
+    assert_eq!(rec, before);
+}
+
 /// The record is said to be there only when the ports reach every function and
 /// the rule of the kernel takes it, and after boot services have ended.
 #[test]
@@ -240,6 +294,12 @@ fn the_flag_goes_with_a_record_of_every_function() {
         at(stop, "check(true, &rec, facts.fb, false, |_| false)")
             < at(stop, "if facts.all_reached")
     );
+    /* The disk is named once every endpoint is stopped, before the check. */
+    assert!(
+        at(stop, "stop_bus_masters(&mut read")
+            < at(stop, "list_boot_disk(&mut rec, &mut read, facts.boot_disk);")
+    );
+    assert!(at(stop, "list_boot_disk(&mut rec") < at(stop, "check(true, &rec"));
     let run = include_str!("../../src/handoff/exit/orchestrate.rs");
     assert!(at(run, "let dma = dma_facts(") < at(run, "st.exit_boot_services()"));
     assert!(

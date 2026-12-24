@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod boot_controller;
 mod boot_device;
 mod boot_partition;
 mod device_kind;
@@ -31,6 +32,7 @@ mod shadow_read;
 mod store_copy;
 mod types;
 
+pub use boot_controller::boot_controller;
 pub use boot_device::boot_device;
 pub use boot_partition::boot_partition;
 pub use device_kind::BootDevice;

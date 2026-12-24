@@ -1,0 +1,82 @@
+[
+ {
+  "name": "named-disk-ignored",
+  "file": "src/hardware/broker/confine/boot_disk_rule.rs",
+  "old": "    if !named {",
+  "new": "    if !named || class.is_some() {",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "named-class-not-read",
+  "file": "src/hardware/broker/confine/boot_disk_rule.rs",
+  "old": "(Some(id), Some(MASS_STORAGE))",
+  "new": "(Some(id), Some(_))",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "gone-disk-falls-back",
+  "file": "src/hardware/broker/confine/boot_disk_rule.rs",
+  "old": "_ => StorageSlot::Gone,",
+  "new": "_ => StorageSlot::First,",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "another-disk-let-in",
+  "file": "src/hardware/broker/confine/boot_disk_rule.rs",
+  "old": "StorageSlot::Only(id) if id == device_id => None,",
+  "new": "StorageSlot::Only(_) => None,",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "boot-disk-not-asked-for",
+  "file": "src/hardware/broker/confine/slots.rs",
+  "old": "if class == Some(MASS_STORAGE)",
+  "new": "if class.is_none()",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "two-boot-disks-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "if disks > 1 {",
+  "new": "if disks > 2 {",
+  "test": "one_boot_disk",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "usb-named-as-the-disk",
+  "file": "nonos-bootloader/src/handoff/exit/boot_disk_entry.rs",
+  "old": " || read(at | CLASS) >> 24 != MASS_STORAGE",
+  "new": "",
+  "test": "dma_record",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "vmd-named-as-the-disk",
+  "file": "nonos-bootloader/src/handoff/exit/boot_disk_entry.rs",
+  "old": " || is_intel_vmd(id)",
+  "new": "",
+  "test": "dma_record",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "disk-listed-twice",
+  "file": "nonos-bootloader/src/handoff/exit/boot_disk_entry.rs",
+  "old": "(m.bus, m.devfn) == (bus, devfn)",
+  "new": "(m.bus, m.devfn) == (devfn, 0xFF)",
+  "test": "dma_record",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "full-record-spoiled",
+  "file": "nonos-bootloader/src/handoff/exit/boot_disk_entry.rs",
+  "old": "if used < rec.masters.len()",
+  "new": "if used <= rec.masters.len()",
+  "test": "dma_record",
+  "crate": "nonos-bootloader/boot_proofs"
+ }
+]
