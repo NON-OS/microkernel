@@ -68,7 +68,7 @@ fn each_compositor_hears_the_lid_once() {
 
 #[test]
 fn opening_a_shut_lid_says_the_machine_stayed_on() {
-    assert_eq!(STAYED_ON, b"The lid was shut; N\xD8NOS stayed on");
+    assert_eq!(core::str::from_utf8(STAYED_ON), Ok("The lid was shut; NØNOS stayed on"));
     assert!(STAYED_ON.len() <= TOAST_TEXT_MAX, "cut in a toast");
     assert!(says_stayed_on(Some(true), false));
     // The first reading at boot, a lid read open again, or one shutting.

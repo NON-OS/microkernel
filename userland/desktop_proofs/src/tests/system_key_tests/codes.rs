@@ -59,7 +59,7 @@ fn the_power_key_says_the_desktop_cannot_power_off() {
 
 #[test]
 fn the_sleep_button_says_nonos_does_not_sleep() {
-    assert_eq!(SLEEP_NOT_SUPPORTED, b"N\xD8NOS does not sleep; it stays on");
+    assert_eq!(core::str::from_utf8(SLEEP_NOT_SUPPORTED), Ok("NØNOS does not sleep; it stays on"));
     assert!(SLEEP_NOT_SUPPORTED.len() <= TOAST_TEXT_MAX, "cut in a toast");
 }
 
@@ -72,4 +72,30 @@ fn the_sleep_notice_is_said_on_serial_after_the_screen() {
     let toast = src[arm..].find("ctx.toasts.replace(SLEEP_NOT_SUPPORTED,").expect("toast");
     let line = src[arm..].find("debug_line_if_held(SLEEP_SAID_LINE)").expect("line");
     assert!(toast < line);
+}
+
+/// What the shell says is drawn as UTF-8, cut at the first byte that is not
+/// (`render/ui_font/lines.rs`), so a Latin-1 Ø (`\xD8`) left a toast reading
+/// "N". No byte string in the shell's source writes the name so.
+#[test]
+fn no_line_of_the_shell_writes_the_name_in_latin_1() {
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../capsule_desktop_shell/src");
+    let mut files = Vec::new();
+    walk(&root, &mut files);
+    assert!(files.len() > 100, "the shell's source is read");
+    for f in files {
+        let src = std::fs::read_to_string(&f).unwrap();
+        assert!(!src.contains("N\\xD8NOS"), "{}: Latin-1 Ø", f.display());
+    }
 }
