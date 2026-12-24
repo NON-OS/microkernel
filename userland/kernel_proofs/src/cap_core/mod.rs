@@ -19,6 +19,8 @@
 //! object model states and `Formal.Cap` proves of the specification.
 
 #[cfg(test)]
+mod abi_errors_tests;
+#[cfg(test)]
 mod badge_load_tests;
 #[cfg(test)]
 mod bounds_tests;
