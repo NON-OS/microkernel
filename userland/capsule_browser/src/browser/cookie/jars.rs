@@ -51,6 +51,15 @@ impl Jars {
         }
     }
 
+    /// Drop the cookies of `site` from every network's jar. Returns how
+    /// many went in all.
+    pub fn forget_site(&mut self, site: &str) -> usize {
+        [&mut self.direct, &mut self.nym, &mut self.tor]
+            .into_iter()
+            .map(|j| j.forget_site(site))
+            .sum()
+    }
+
     pub fn get(&self, net: Network) -> &Jar {
         match net {
             Network::Direct => &self.direct,

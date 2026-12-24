@@ -69,6 +69,21 @@ impl Pool {
         self.close_idle(w);
     }
 
+    /// Close the kept connections to the hosts of `site`, so the next
+    /// request to it starts on a connection nothing earlier was sent on.
+    /// Returns how many closed.
+    pub fn close_site<W: Wire>(&mut self, w: &mut W, site: &str) -> usize {
+        let before = self.idle.len();
+        self.idle.retain(|idle| {
+            let of_site = crate::browser::cookie::site::site(&idle.host) == site;
+            if of_site {
+                w.close(idle.handle);
+            }
+            !of_site
+        });
+        before - self.idle.len()
+    }
+
     /// Close the kept connections, each of which may hold a stream at a
     /// proxy that another tab could use.
     pub fn close_idle<W: Wire>(&mut self, w: &mut W) {

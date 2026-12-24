@@ -82,6 +82,24 @@ pub fn swap_page_site(site: &mut String) {
     core::mem::swap(&mut *PAGE_SITE.lock(), site);
 }
 
+/// Forget the site `host` belongs to: its cookies on every network. Returns
+/// the site and how many cookies went.
+pub fn forget_site(host: &str) -> (String, usize) {
+    let site = super::site::site(host);
+    let gone = JARS.lock().forget_site(&site);
+    (site, gone)
+}
+
+/// The words a forget is told with: on the status line, in the notice over
+/// the page and on serial, where a screen reader is to be given them.
+pub fn forgot_words(site: &str, gone: usize) -> String {
+    match gone {
+        0 => alloc::format!("Forgot {site}: it had no cookies kept"),
+        1 => alloc::format!("Forgot {site}: 1 cookie removed"),
+        n => alloc::format!("Forgot {site}: {n} cookies removed"),
+    }
+}
+
 /// Whether what the page on screen pulls in from `url` is of its own site,
 /// and so may carry and keep cookies.
 pub fn first_party(url: &Url) -> bool {

@@ -19,7 +19,7 @@ use nonos_app_skeleton::{EventOutcome, InputEvent};
 
 use crate::browser::shell::Shell;
 use crate::browser::state::State;
-use crate::browser::ui::toolbar_key::toolbar_part;
+use crate::browser::ui::toolbar_key::{forget_key, toolbar_part};
 
 use super::on_toolbar::toolbar_act;
 
@@ -32,6 +32,10 @@ pub fn toolbar_key(
 ) -> Option<EventOutcome> {
     if !event.is_key_down() {
         return None;
+    }
+    if forget_key(event.code, event.flags) {
+        super::forget_site::forget(state);
+        return Some(EventOutcome::Repaint);
     }
     let part = toolbar_part(event.code, event.flags)?;
     Some(toolbar_act(state, shell, part))
