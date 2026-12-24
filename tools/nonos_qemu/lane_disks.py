@@ -52,6 +52,10 @@ DISKS = {
                         "lane-ehci.0")),
     # A stick on the machine's own xHCI controller, beside the boot disk.
     "xhci-stick": (STICK, "-drive {drive} -device usb-storage,bus=xhci.0,drive={id},removable=on"),
+    # The same stick with a device id, so a row can pull it out of the
+    # running machine (nonos-drive unplug:lane-xhci-stick).
+    "xhci-stick-pull": (STICK, "-drive {drive} -device usb-storage,bus=xhci.0,drive={id},removable=on,"
+                        "id=lane-xhci-stick"),
     "uhci": (STICK, usb("-device piix3-usb-uhci,id=lane-uhci", "lane-uhci.0")),
     "ohci": (STICK, usb("-device pci-ohci,id=lane-ohci", "lane-ohci.0")),
     "pvscsi": (CARD, scsi("pvscsi", "lane-pvscsi")),

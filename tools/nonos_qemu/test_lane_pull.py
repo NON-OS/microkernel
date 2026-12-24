@@ -1,0 +1,76 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The lanes a row pulls something out of: a stick on the xHCI controller
+with a device id, and a machine with no HDA. Each is opt-in; a machine
+without them is the one it was. Nothing here starts QEMU."""
+
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from nonos_qemu import lanes, machine  # noqa: E402
+
+
+def devices(swaps=None):
+    return " ".join(machine.devices("none", None, None, swaps))
+
+
+class StickPull(unittest.TestCase):
+    def test_the_stick_has_an_id_to_pull_it_by(self):
+        p = lanes.plan(["xhci-stick-pull"], "/d")
+        self.assertIn("-device usb-storage,bus=xhci.0,drive=lane-xhci-stick-pull-disk,removable=on,"
+                      "id=lane-xhci-stick", " ".join(p.args))
+        self.assertEqual(p.images, [("/d/lane-xhci-stick-pull.img", 256 << 20)])
+        self.assertEqual(p.swaps, {})
+
+    def test_the_plain_stick_is_as_it_was(self):
+        args = " ".join(lanes.plan(["xhci-stick"], "/d").args)
+        self.assertNotIn("removable=on,id=", args)
+        self.assertIn("usb-storage,bus=xhci.0,drive=lane-xhci-stick-disk,removable=on", args)
+
+
+class NoHda(unittest.TestCase):
+    def test_the_lane_takes_the_hda_away(self):
+        p = lanes.plan(["hda=none"], "/d")
+        self.assertEqual(p.swaps, {"sound": "none"})
+        args = devices(p.swaps)
+        self.assertNotIn("intel-hda", args)
+        self.assertNotIn("hda-duplex", args)
+        self.assertNotIn("id=snd0", args)
+
+    def test_without_it_the_machine_keeps_its_hda(self):
+        for swaps in (None, {}, {"nic": "e1000"}):
+            args = devices(swaps)
+            self.assertIn("-device intel-hda", args)
+            self.assertIn("-device hda-duplex,audiodev=snd0", args)
+
+    def test_the_hda_cannot_be_both_moved_and_taken_away(self):
+        with self.assertRaises(lanes.LaneError):
+            lanes.plan(["hda=none", "hda-beside-nic", "nic=e1000e"], "/d")
+
+    def test_it_goes_with_the_other_lanes_of_a_pull_row(self):
+        p = lanes.plan(["iommu=intel", "usb-kbd", "xhci-stick-pull", "hda=none"], "/d")
+        self.assertEqual(p.swaps, {"iommu": "intel", "sound": "none"})
+        self.assertIn("id=lane-xhci-stick", " ".join(p.args))
+        self.assertIn("id=lane-usb-kbd", " ".join(p.args))
+
+
+if __name__ == "__main__":
+    unittest.main()

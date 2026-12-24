@@ -193,7 +193,7 @@ def lab_card(first):
 
 def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=None, net_extra=""):
     """`swaps`, a lane (lanes.py), puts a model in place of the virtio GPU,
-    the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports. `lab`,
+    the virtio NIC or tpm-crb, or takes the HDA away. `forwards` are (host, guest) TCP ports. `lab`,
     "after" or "first", adds the second card of a lab image (lab_card).
     `net_extra` goes on the uplink network (netdev)."""
     swap = swaps or {}
@@ -214,7 +214,8 @@ def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=
     if tpm_sock:
         args += ["-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
                  "-device", f"{swap.get('tpm', 'tpm-crb')},tpmdev=tpm0"]
-    args += ["-audiodev", f"{audio()},id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0"]
+    if swap.get("sound") != "none":
+        args += ["-audiodev", f"{audio()},id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0"]
     if qmp:
         args += ["-qmp", f"unix:{qmp},server,nowait"]
     return args
