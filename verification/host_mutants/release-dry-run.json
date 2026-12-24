@@ -1,0 +1,249 @@
+[
+ {
+  "name": "dry-dirty-tree-passes",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if outside:\n        return f\"commit or set aside",
+  "new": "    if False:\n        return f\"commit or set aside",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-never-stops",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "            if not keep_going:\n                break\n",
+  "new": "            pass\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-version-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if run.version != v:",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-dev-profile-sealed",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if not img.get(\"release\"):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-ceiling-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    found = ceiling.differences(*ceiling.load(run.root))",
+  "new": "    found = []",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-private-key-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    bad = [l[3:] for l in out if keys.private(l[3:])]",
+  "new": "    bad = []",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-preflight-ignored",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if done.returncode:\n        last = (done.stderr or done.stdout)",
+  "new": "    if False:\n        last = (done.stderr or done.stdout)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-host-tools-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    missing = [t for t in TOOLS if not run.tool(t)]",
+  "new": "    missing = []",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-keys-in-the-tree",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    d = os.path.join(run.scratch, \"keys\")",
+  "new": "    d = os.path.join(run.root, \".keys\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-anchor-not-verified",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "        [sign, \"verify-cert\", \"--cert\", os.path.join(d, \"dry.cert\"), \"--policy\", os.path.join(d, \"policy.bin\")],\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-publisher-keys-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if missing:\n        return f\"make and commit the publisher keys",
+  "new": "    if False:\n        return f\"make and commit the publisher keys",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-aggregate-feature-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if \"nonos-boot-aggregate\" not in run.image().get(\"enabled\", []):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-aggregate-seal-step-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if \"aggregate-root\" not in run.read(\"tools/nonos_seal/chain.py\"):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-kernel-signature-ignored",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "        return f\"sign-kernel fails with throwaway keys",
+  "new": "        return None and f\"sign-kernel fails with throwaway keys",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-boot-root-approve-ignored",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "        return f\"nonos-policy-approve boot-root fails",
+  "new": "        return None and f\"nonos-policy-approve boot-root fails",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-secure-boot-signer-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if not (shutil.which(\"sbsign\") or shutil.which(\"osslsigncode\")):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-floor-approval-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if not os.path.isfile(run.path(f\"{POLICY}/floor.approval\")):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-second-build-unchecked",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if not shutil.which(\"nix\"):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "dry-production-loader-unread",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    return \"production\" if at >= 0 and 'loader = \"production\"' in text[at:].split(\"};\")[0] else None",
+  "new": "    return None",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ }
+]
