@@ -19,8 +19,8 @@
 //! number the kernel did not give.
 
 use crate::battery_text::{
-    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_NO_INTERNET,
-    NET_OFFLINE, NET_ONLINE, SPOKEN_MAX,
+    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE, NET_ONLINE,
+    SPOKEN_MAX,
 };
 
 /// The report word's bits (`src/hardware/broker/acpi/power_report.rs`).
