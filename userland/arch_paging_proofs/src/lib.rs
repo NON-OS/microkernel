@@ -26,6 +26,8 @@ mod memory_type_tests;
 mod pat_tests;
 #[cfg(test)]
 mod tlbi_operand_tests;
+#[cfg(test)]
+mod wx_every_arch_tests;
 
 #[cfg(kani)]
 mod kani_proofs;
