@@ -26,9 +26,14 @@ use alloc::vec::Vec;
 mod listener;
 pub use listener::Listener;
 
-/// Listener handles are `LISTENER_BASE + slot + 1`; connection handles are
-/// small and 1-based, so the two ranges never meet.
+/// Listener handles are `LISTENER_BASE`, the era of the table in bits 16 to
+/// 29, and `slot + 1`; connection handles stay below 2^30, so the two ranges
+/// never meet. As with connections (handles/table.rs), the owner every
+/// listener has is net.sockets, so the era is what refuses a handle of a
+/// table forgotten since, whose slot another listener may hold now.
 pub const LISTENER_BASE: u32 = 0x4000_0000;
+/// The bits of an era, between the slot and LISTENER_BASE.
+const ERA_MASK: u16 = 0x3fff;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Refusal {
@@ -38,20 +43,41 @@ pub enum Refusal {
 
 pub struct Listeners<H, const N: usize, const B: usize> {
     slots: [Option<Listener<H, B>>; N],
+    /// The era handles carry now; 0 until one is begun.
+    era: u16,
 }
 
 impl<H: Copy + PartialEq, const N: usize, const B: usize> Listeners<H, N, B> {
     pub const fn new() -> Self {
-        Self { slots: [None; N] }
+        Self { slots: [None; N], era: 0 }
     }
 
-    fn slot_of(handle: u32) -> Option<usize> {
-        let at = handle.checked_sub(LISTENER_BASE)?.checked_sub(1)? as usize;
-        (at < N).then_some(at)
+    /// The era handles carry now; 0 until one is begun.
+    pub fn era(&self) -> u16 {
+        self.era
+    }
+
+    /// Forget every listener and hand out handles of `era` from now on, its
+    /// low fourteen bits and never 0.
+    pub fn begin_era(&mut self, era: u16) {
+        self.slots = [None; N];
+        self.era = (era & ERA_MASK).max(1);
+    }
+
+    /// The slot a listener handle of any era names.
+    fn slot_in(handle: u32) -> Option<usize> {
+        let low = (handle & 0xffff) as usize;
+        (handle & 0xc000_0000 == LISTENER_BASE && low != 0 && low <= N).then(|| low - 1)
+    }
+
+    /// The slot `handle` names, when it is of this era.
+    fn slot_of(&self, handle: u32) -> Option<usize> {
+        let era = (handle >> 16) & u32::from(ERA_MASK);
+        Self::slot_in(handle).filter(|_| era == u32::from(self.era))
     }
 
     pub fn is_listener(handle: u32) -> bool {
-        Self::slot_of(handle).is_some()
+        Self::slot_in(handle).is_some()
     }
 
     /// One listener on a port, whoever holds it.
@@ -61,16 +87,18 @@ impl<H: Copy + PartialEq, const N: usize, const B: usize> Listeners<H, N, B> {
         }
         let at = self.slots.iter().position(|s| s.is_none()).ok_or(Refusal::Full)?;
         self.slots[at] = Some(Listener::new(owner, port, socket));
-        Ok(LISTENER_BASE + at as u32 + 1)
+        Ok(LISTENER_BASE | u32::from(self.era) << 16 | (at as u32 + 1))
     }
 
     pub fn get_mut(&mut self, handle: u32, owner: u32) -> Option<&mut Listener<H, B>> {
-        self.slots.get_mut(Self::slot_of(handle)?)?.as_mut().filter(|l| l.owner == owner)
+        let at = self.slot_of(handle)?;
+        self.slots.get_mut(at)?.as_mut().filter(|l| l.owner == owner)
     }
 
     /// Close a listener its owner holds: its socket and its queue, to let go.
     pub fn close(&mut self, handle: u32, owner: u32) -> Option<Vec<H>> {
-        let slot = self.slots.get_mut(Self::slot_of(handle)?)?;
+        let at = self.slot_of(handle)?;
+        let slot = self.slots.get_mut(at)?;
         if !slot.is_some_and(|l| l.owner == owner) {
             return None;
         }
@@ -98,13 +126,17 @@ impl<H: Copy + PartialEq, const N: usize, const B: usize> Listeners<H, N, B> {
         gone
     }
 
-    /// Take out every listener, for a route that is no longer Direct.
+    /// Take out every listener, for a route that is no longer Direct; the
+    /// handles of those taken name nothing from now on.
     pub fn take_all(&mut self) -> Vec<H> {
-        self.take_ended(|_| false)
+        let gone = self.take_ended(|_| false);
+        self.begin_era(self.era.wrapping_add(1));
+        gone
     }
 
-    /// Forget every listener without touching the stack, as for a rebuilt one.
+    /// Forget every listener without touching the stack, as for a rebuilt
+    /// one; their handles name nothing from now on.
     pub fn forget_all(&mut self) {
-        self.slots = [None; N];
+        self.begin_era(self.era.wrapping_add(1));
     }
 }

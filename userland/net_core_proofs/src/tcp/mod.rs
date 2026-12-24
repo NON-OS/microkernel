@@ -22,6 +22,7 @@ mod download_tests;
 pub mod handles_table;
 pub(crate) mod link;
 mod listen_arm_tests;
+mod listen_era_tests;
 mod listen_gate_tests;
 mod listen_table_tests;
 pub(crate) mod listeners;
