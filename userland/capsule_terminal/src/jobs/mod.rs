@@ -27,7 +27,7 @@ mod classify;
 mod dev_build;
 pub mod dev_gates;
 pub mod dev_refused;
-mod dev_refused_end;
+pub mod dev_refused_end;
 mod dev_run;
 mod env;
 mod external;

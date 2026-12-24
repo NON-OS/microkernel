@@ -36,7 +36,12 @@ pub(super) fn say_refused(app: &DevApp, pid: u32, out: &mut Output<'_>) {
     if rc <= 0 {
         return;
     }
-    let tail = &buf[..(rc as usize).min(KEPT)];
+    write_refused(app, pid, &buf[..(rc as usize).min(KEPT)], out);
+}
+
+/// What dev_refused.rs says of the refusals of `app`, run as `pid`, in the
+/// kernel log `tail`: written below its output, and said on serial.
+pub fn write_refused(app: &DevApp, pid: u32, tail: &[u8], out: &mut Output<'_>) {
     for line in said(app, pid, tail, nonos_dev::WORDS, GATES) {
         out.writeln_error(line.as_bytes());
         let serial = [&b"[DEV-REFUSED] "[..], line.as_bytes()].concat();
