@@ -110,11 +110,12 @@ def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=Fa
     return args
 
 
-def usb_data_disk():
+def usb_data_disk(pull=False):
     """The data disk (drive vd0) as USB mass storage on the xHCI controller,
     so the store is served by driver.xhci0 and driver.usb_msc0. QEMU wants
-    the controller made first, so this goes after `devices`."""
-    return ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on"]
+    the controller made first, so this goes after `devices`. `pull`, the
+    usb-data-pull lane, gives it an id a row can pull it by."""
+    return ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on" + (",id=lane-usb-data" if pull else "")]
 
 
 def usb_stick(path, block_size=512):
