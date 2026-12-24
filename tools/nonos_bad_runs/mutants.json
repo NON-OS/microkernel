@@ -1,6 +1,6 @@
 [
  {"name": "empty-run-passes", "file": "tools/nonos_selftest/run.py",
-  "old": "check_rc == 0 and results and all(", "new": "check_rc == 0 and all("},
+  "old": "if check_rc != 0 or not results or any(", "new": "if check_rc != 0 or any("},
  {"name": "verdict-unlisted", "file": "tools/nonos_bad_runs/checkers.py",
   "old": "    return attack_scopes() + selftest_check() + selftest_verdict() + kernel_replay()",
   "new": "    return attack_scopes() + selftest_check() + kernel_replay()"},
@@ -37,5 +37,13 @@
  {"name": "guard-read-wrong", "file": "tools/nonos_bad_runs/checkers.py",
   "old": "lambda run: guard.refusal(*run) is not None", "new": "lambda run: True"},
  {"name": "planned-boot-unread", "file": "tools/nonos_selftest/run.py",
-  "old": " \\\n        and set(planned) <= ran else 1", "new": " else 1"}
+  "old": "    if not set(planned) <= {n for n, h in results if h in RAN} | skipped:\n        return 1\n", "new": ""},
+ {"name": "not-run-passes", "file": "tools/nonos_selftest/run.py",
+  "old": "return 3 if skipped else 0", "new": "return 0"},
+ {"name": "copy-not-built-passes", "file": "tools/nonos_selftest/run.py",
+  "old": "skipped |= set(planned)", "new": "return 0"},
+ {"name": "later-build-part-unguarded", "file": "tools/nonos_selftest/guard.py",
+  "old": "other = next((s for s in builds if", "new": "other = next((s for s in builds[:1] if"},
+ {"name": "later-make-part-unseen", "file": "tools/nonos_selftest/guard.py",
+  "old": "any(s[0] == \"make\" for s in builds)", "new": "any(s[0] == \"make\" for s in builds[:1])"}
 ]
