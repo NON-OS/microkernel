@@ -36,7 +36,8 @@ pub fn generation() -> u32 {
 pub fn store((iface, device): (Interface, NicDevice)) {
     let mut guard = NET.lock();
     let state = guard.get_or_insert_with(NetState::offline);
-    if state.link.is_some() {
+    let replaced = state.link.is_some();
+    if replaced {
         super::orphans::forget_all();
         crate::handles::forget_all();
         crate::listeners::forget_all();
@@ -46,4 +47,10 @@ pub fn store((iface, device): (Interface, NicDevice)) {
     let dhcp_handle = dhcp::create(&mut state.sockets);
     state.link = Some(Link { iface, device, dhcp_handle, dns: [None; DNS_SERVERS] });
     GENERATION.fetch_add(1, Ordering::AcqRel);
+    drop(guard);
+    // The lease was the old link's: shown until the new one leases, the
+    // address and router of another network read as connected.
+    if replaced {
+        super::set_lease(None);
+    }
 }

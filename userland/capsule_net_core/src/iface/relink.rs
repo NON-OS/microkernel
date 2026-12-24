@@ -14,14 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Starts DHCP over when the bound link comes back.
+//! Starts DHCP over when the bound link comes back, and shows no lease
+//! while it is down: a pulled cable or a driver that died kept the lease
+//! shown as bound, and Settings said connected.
 //!
 //! RFC 2131 3.7: a client that may have moved to another network asks for
 //! its address again rather than keep using it. the reset of smoltcp drops the
 //! lease and runs a fresh exchange; a router that knows the MAC hands back
 //! the same address, so connections that outlived the drop carry on.
 
-use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
+use nonos_libc::{mk_uptime_ms, slice::bytes::debug_line};
 use smoltcp::socket::dhcpv4;
 use spin::Mutex;
 
@@ -38,7 +40,10 @@ pub fn check() {
         return;
     }
     match watch.observe(now, port, device::link_up(port)) {
-        Some(Change::Dropped) => say(b"[NET-CORE] link down on the bound interface\n"),
+        Some(Change::Dropped) => {
+            say(b"[NET-CORE] link down, or its driver silent; no lease shown\n");
+            state::set_lease(None);
+        }
         Some(Change::Returned) => {
             say(b"[NET-CORE] link back; DHCP asks for the lease again\n");
             state::with_dhcp_and_dns_slot(|_, sockets, dhcp, _| {
