@@ -21,6 +21,7 @@
 //! with the code it went down with, the modifiers with it. One with Left
 //! Shift held is that key's break, read as before.
 
+use super::counters::Counters;
 use super::drainer::Drainer;
 use super::prefix::Prefix;
 use crate::constants::KBD_BAT_OK;
@@ -38,13 +39,16 @@ pub(super) fn reset_seen(drainer: &Drainer, byte: u8) -> bool {
         && drainer.held.code(KEYCODE_LSHIFT).is_none()
 }
 
-/// Let every held key go, each posted as its release.
-pub(super) fn let_go_all(drainer: &mut Drainer) {
+/// Let every held key go, each posted as its release. A release the queue
+/// refuses is let go here all the same, and counted and said as dropped.
+pub(super) fn let_go_all(drainer: &mut Drainer, counters: &mut Counters) {
     for _ in 0..MAX_HELD {
         let Some(keycode) = drainer.held.keys().next() else { break };
         let t = Translated { keycode, is_release: true, keypad: false };
         let caps = drainer.caps();
-        if keymap::publish(t, drainer.mods, caps, &mut drainer.held) {
+        let posted = keymap::publish(t, drainer.mods, caps, &mut drainer.held);
+        super::key_dropped::note(counters, posted);
+        if posted {
             continue;
         }
         let _ = drainer.held.release(keycode);

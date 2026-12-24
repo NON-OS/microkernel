@@ -25,6 +25,7 @@ mod flap_tests;
 mod frame_state_tests;
 mod frame_tests;
 mod held_key_tests;
+mod key_drop_tests;
 mod keyboard_tests;
 mod keymap_tests;
 mod keypad_tests;
