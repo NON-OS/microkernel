@@ -24,7 +24,6 @@ use nonos_toolkit::widgets::Rect;
 use super::actions::{actions, top};
 use crate::wallet::look::pen::px;
 use crate::wallet::look::shapes::{hold_button, Style};
-use crate::wallet::net::WalletRoute;
 use crate::wallet::order::guard::poll::now;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::send::hold::{of, Step};
@@ -36,9 +35,7 @@ const LABEL: &str = "Hold to sign and send";
 /// The row under a review; `back` names the second button: Go back keeps
 /// the form, Cancel drops a proved call.
 pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Draft>, back: &str) {
-    let routed = !matches!(state.net.link.route, Some(WalletRoute::Down(_)) | None);
-    let free = crate::wallet::act::working(state).is_none() && state.agree.split.is_none();
-    let on = draft.is_some() && routed && free;
+    let on = draft.is_some() && !crate::wallet::event::hold_sign::stopped(state);
     let share = draft.and_then(|d| match state.hold.step(now(), of(d), true).1 {
         Step::Held(k) => Some(k),
         _ => None,
