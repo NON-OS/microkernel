@@ -104,6 +104,7 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "usb_proofs",
+ "usb_proofs_libc_shim",
 ]
 
 [[package]]
