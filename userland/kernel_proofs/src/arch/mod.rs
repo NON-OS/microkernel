@@ -15,6 +15,14 @@ pub mod paging;
 pub mod context {
     pub use crate::process::userspace::frames::UserContext as SavedUser;
 }
+/// The broker vector pool of x86_64, as `arch::interrupt::broker` names it.
+#[cfg(test)]
+#[path = "../../../../src/arch/x86_64/interrupt/broker/vectors.rs"]
+pub mod broker_vectors;
+#[cfg(test)]
+pub mod interrupt {
+    pub use super::broker_vectors as broker;
+}
 #[cfg(test)]
 mod aarch64_signal_regs_tests;
 #[cfg(test)]
