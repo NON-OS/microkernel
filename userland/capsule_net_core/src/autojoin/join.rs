@@ -42,7 +42,7 @@ pub(super) fn join(driver: &Driver, list: &SavedList, i: usize, rejoin: bool) ->
                 say(b"[NET-CORE] joined a saved Wi-Fi network\n");
             } else {
                 let mut line = [0u8; super::said::LINE_MAX];
-                let why = join_text(r.code).as_bytes();
+                let why = super::said::join_reason(r.code, flags.hidden, join_text(r.code));
                 say(super::said::compose(
                     &mut line,
                     b"[NET-CORE] saved Wi-Fi network not joined: ",

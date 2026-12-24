@@ -32,3 +32,23 @@ pub fn compose<'a>(buf: &'a mut [u8; LINE_MAX], head: &[u8], why: &[u8]) -> &'a 
     buf[n] = b'\n';
     &buf[..=n]
 }
+
+/// Why a saved hidden network was not joined when the driver did not hear
+/// it: its beacons carry no name, so only a probe naming it is answered, and
+/// a wrong name looks the same on the air as a network out of range.
+pub const HIDDEN_UNHEARD: &[u8] =
+    b"The hidden network did not answer when named; check its name, and that it is in range";
+
+/// The join code said by the driver.
+const UNHEARD: i32 = -2;
+
+/// The reason a failed join of a saved network is said with: `text`, the
+/// words for `code`, unless a hidden network was not heard, which says so.
+/// Never the network's name or its passphrase.
+pub fn join_reason(code: i32, hidden: bool, text: &'static str) -> &'static [u8] {
+    if hidden && code == UNHEARD {
+        HIDDEN_UNHEARD
+    } else {
+        text.as_bytes()
+    }
+}
