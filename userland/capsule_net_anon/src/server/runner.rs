@@ -26,7 +26,7 @@ use crate::protocol::{E_BAD_OP, HDR_LEN, IPC_PAYLOAD_MAX};
 
 use super::dispatch::dispatch;
 use super::grant::gate;
-use super::idle::{idle_due, wait_ms};
+use super::idle::{idle_due, loop_wait_ms};
 use super::parse_req::parse;
 use super::reap::reap_due;
 use super::report::{report_due, Reporter};
@@ -46,7 +46,8 @@ pub fn run(tcp_port: u32) -> ! {
     let mut grants = linux_net_grant::Grants::new();
     loop {
         let mut sender = 0u32;
-        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait_ms(&state), &mut sender, None);
+        let wait = loop_wait_ms(&state, mk_time_millis().max(0) as u64);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
         let now = seconds();
         let quiet = n <= 0 || sender == 0;
         idle_due(&mut state, now, quiet, &mut last_idle);

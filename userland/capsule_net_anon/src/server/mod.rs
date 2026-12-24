@@ -17,6 +17,7 @@
 //! The service net.anon serves.
 
 mod caller_group;
+mod cold_idle;
 mod dispatch;
 mod grant;
 mod grant_line;
