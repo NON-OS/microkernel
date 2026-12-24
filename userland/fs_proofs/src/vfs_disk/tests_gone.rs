@@ -16,9 +16,9 @@
 
 //! A disk that goes away part way through a keep: the store reads, and then
 //! no disk takes the write. The keep is no disk, not a fault, and the
-//! console is told in plain words that the disk holding the store went away
-//! and the write did not land; on a boot where no store write ever landed,
-//! that no disk holds the store.
+//! console is told in plain words that the drive holding the store was
+//! removed and the file was not saved; on a boot where no store write ever
+//! landed, that no disk holds the store.
 
 use nonos_libc::{disk, take_debug_lines};
 
@@ -26,7 +26,7 @@ use super::blk::error::BlkError;
 use super::blk::store_write::{append, no_device_line};
 use super::fixture::{image, install, refs, three, Layout};
 
-const GONE: &[u8] = b"[VFS] the disk holding the store went away; the write did not land";
+const GONE: &[u8] = b"[VFS] the drive holding the store was removed; the file was not saved";
 const NONE: &[u8] = b"[VFS] no disk the kernel drives holds the store; the write did not land";
 
 #[test]

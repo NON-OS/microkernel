@@ -152,7 +152,7 @@ static LANDED: AtomicBool = AtomicBool::new(false);
 /// What the console is told of a store write answered "no device".
 pub fn no_device_line(landed: bool) -> &'static [u8] {
     if landed {
-        b"[VFS] the disk holding the store went away; the write did not land"
+        b"[VFS] the drive holding the store was removed; the file was not saved"
     } else {
         b"[VFS] no disk the kernel drives holds the store; the write did not land"
     }

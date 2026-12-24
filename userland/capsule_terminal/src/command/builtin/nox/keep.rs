@@ -17,6 +17,7 @@
 use nonos_app_skeleton::clients::vfs::persist;
 
 use super::ensure_pid::ensure_pid;
+use super::keep_said::refused;
 use crate::term::cwd::resolve;
 use crate::term::state::State;
 
@@ -33,7 +34,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
             true
         }
         Err(e) => {
-            state.scrollback.push_error(e.as_bytes());
+            state.scrollback.push_error(refused(e));
             false
         }
     }
