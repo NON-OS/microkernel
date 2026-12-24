@@ -29,6 +29,7 @@ mod contrast_dots;
 mod fault_sizes;
 mod faults;
 mod feet_tap;
+mod framebuffer;
 mod give_way;
 mod keys;
 mod layout;

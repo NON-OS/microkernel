@@ -108,7 +108,12 @@ The city drawn on the host through the shipping code (`nonos_city`).
     the track where beside it the track would be too short. Every word stays
     inside, and the card and the slider never meet. From 1280 wide up both
     are drawn as they always were. Three frames at 640x720 are held to one
-    SHA-256 each.
+    SHA-256 each. Its heights, and the windows of give_way.rs,
+    work_pages.rs, recordings_sizes.rs and fault_sizes.rs, take 1024x768.
+  - `framebuffer.rs`: the City on a 1024x768 screen with no GPU, the
+    firmware's framebuffer alone, at the largest text size: each mode, the
+    legend, the recordings, a receipt and the Agora, every word whole. The
+    nine frames are held to one SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

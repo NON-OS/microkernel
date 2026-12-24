@@ -167,6 +167,7 @@ fn at_a_large_text_size_the_lower_panels_give_way_to_pages() {
         set_steps(steps);
         for hud in huds() {
             check(&city, &hud, (1280, 720), steps);
+            check(&city, &hud, (1024, 768), steps);
             check(&city, &hud, (1920, 1080), steps);
         }
         // Each key whole on its line, every key once.
