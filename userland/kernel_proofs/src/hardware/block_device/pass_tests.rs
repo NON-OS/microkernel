@@ -14,15 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A selection pass that meets a block-wire capsule which does not answer
-//!: its other units are skipped for the rest of the
-//! pass, other endpoints and other rows are still asked, and the wait for
-//! the boot disk starts at the first refusal and is never moved later.
-
-use core::sync::atomic::AtomicU64;
+//! The endpoint pass, an extracted module the kernel no longer builds
+//! (verification/extraction/module/hardware_block_device_pass): a capsule
+//! that stops answering is skipped for its other units, while other
+//! endpoints and rows off the block wire are still asked.
 
 use super::pass::Pass;
-use super::wait_since::{over, stamp};
 use super::BlockDeviceError as E;
 
 #[test]
@@ -46,14 +43,4 @@ fn only_a_transport_failure_silences_an_endpoint() {
     assert!(!p.skips(None));
     p.refused(Some(200), E::TransportFailure);
     assert!(!p.skips(Some(200)), "out of the mask, asked as before");
-}
-
-#[test]
-fn the_wait_runs_from_the_first_refusal() {
-    let since = AtomicU64::new(0);
-    assert!(!over(&since, 40_000, 15_000), "no refusal yet");
-    stamp(&since, 1_000);
-    stamp(&since, 30_000);
-    assert!(!over(&since, 15_999, 15_000));
-    assert!(over(&since, 16_000, 15_000), "15 s after the first, not the last");
 }

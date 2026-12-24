@@ -16,8 +16,8 @@
 
 //! A refusal of the caller says nothing of the disk
 //! (src/hardware/block_device/refusal.rs): it starts no wait for
-//! the boot disk in a pass (boot_loop.rs) or at its end (settle.rs), so a
-//! later pass cannot keep a disk that is not the boot disk with no grace.
+//! the give-up line in a walk (boot_loop.rs), and the end of a walk
+//! (settle.rs) waits on nothing.
 
 use super::refusal::of_caller;
 use super::BlockDeviceError as E;
@@ -25,6 +25,7 @@ use crate::proofs_8::transport_takeover::text::{between, code};
 
 const PASS: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 const END: &str = include_str!("../../../../../src/hardware/block_device/settle.rs");
+const WAIT: &str = include_str!("../../../../../src/hardware/block_device/wait.rs");
 
 #[test]
 fn only_the_two_refusals_of_the_caller_are_of_the_caller() {
@@ -57,9 +58,7 @@ fn a_refusal_of_the_caller_starts_no_wait_in_a_pass_or_at_its_end() {
     assert_eq!(arm, code(want));
     assert_eq!(code(PASS).matches("refused_now()").count(), 1);
     let end = code(END);
-    let disk = "let disk_refused = refused.is_some_and(|e| !of_caller(e));";
-    let waited = "let waited = disk_refused && !caller_gone() && waited_for_boot_disk();";
-    let at = |s: &str| end.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
-    assert!(at(disk) < at(waited));
-    assert_eq!(end.matches("waited_for_boot_disk()").count(), 1);
+    assert!(end.contains(&code("let end = other_disk(named, own_copy, usb, false, false);")));
+    assert!(!end.contains("refused") && !end.contains("waited"), "{end}");
+    assert_eq!(code(WAIT).matches("wait_over()").count(), 1, "the clock decides something");
 }
