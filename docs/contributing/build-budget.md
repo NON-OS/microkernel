@@ -17,7 +17,19 @@ itself, so any build shows where it stands:
 [BUDGET] wall=412.3s peak=5.81GiB disk=12.40GB
 ```
 
-The line is printed by [line.py](../../tools/nonos_build_budget/line.py#L52 "BUDGET"); the figures above are the example its docstring gives.
+The line is printed by [line.py](../../tools/nonos_build_budget/line.py#L57 "BUDGET"); the figures above are the example its docstring gives.
+
+Each step of the build prints its own wall time and disk as it ends, the
+seal one for each of its six phases, so a build shows where its disk goes
+([Steps](../../tools/nonos_build_budget/line.py#L61 "Steps")); for example:
+
+```
+[STEP] dev-image seal wall=2321.0s disk=+9.84GB
+[STEP] seal 2/6 capsules wall=640.2s disk=+8.31GB
+```
+
+A figure is how far the filesystems grew in that step, so a step that the
+store was collected in can show less than nothing.
 
 Peak memory sums every process of the tree of the build and every nix build
 user process, so builds a nix daemon runs count too; disk is how far the
