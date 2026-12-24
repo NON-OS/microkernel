@@ -29,6 +29,7 @@ const BITMAP: &str = include_str!("../../../../src/memory/phys/constants/bitmap.
 const REGIONS: &str = include_str!("../../../../src/memory/layout/constants/regions.rs");
 const LOADER: &str = include_str!("../../../../nonos-bootloader/src/paging/constants.rs");
 const HEAP: &str = include_str!("../../../../src/memory/heap/constants.rs");
+const SPAN: &str = include_str!("../../../../src/arch/x86_64/paging/direct_map_span.rs");
 
 fn flat(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
@@ -44,7 +45,8 @@ fn the_reach_is_the_direct_map_the_loader_builds() {
     assert!(b.contains("pubconstMAX_PHYSICAL_MEMORY:u64=DIRECTMAP_SIZE;"));
     assert!(b.contains("constMAX_BITMAP_SIZE:usize=BOOTSTRAP_HEAP_SIZE/4;"));
     assert!(b.contains("constMAX_MANAGED_SPAN:u64=MAX_FRAME_COUNTasu64*PAGE_SIZE_U64;"));
-    assert!(b.contains("assert!(MAX_PHYSICAL_MEMORY<=MAX_MANAGED_SPAN)"));
+    // Held at build time in the x86_64 tree, whose direct map this is.
+    assert!(flat(SPAN).contains("const_:()=assert!(MAX_PHYSICAL_MEMORY<=MAX_MANAGED_SPAN);"));
 }
 
 #[test]

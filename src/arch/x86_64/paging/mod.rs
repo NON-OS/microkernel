@@ -20,6 +20,7 @@
 mod adopt_root;
 mod boot_identity;
 mod clear_low_half;
+mod direct_map_span;
 mod read_cr3;
 mod tagged_tlb;
 mod write_cr3;
