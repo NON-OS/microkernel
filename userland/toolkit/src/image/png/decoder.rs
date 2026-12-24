@@ -26,7 +26,7 @@ pub fn decode_png_argb8888(input: &[u8], out: &mut [u32]) -> Result<ImageSize, D
         return Err(DecodeError::Unsupported);
     }
     let pal = Palette::new(&h, chunks.plte, chunks.trns);
-    let mut rows = Rows::new(&h, pal, out);
+    let mut rows = Rows::new(&h, pal, out)?;
     inflate_zlib(IdatBytes::new(input, chunks.idat_at)?, &mut rows)?;
     if !rows.done() {
         return Err(DecodeError::Truncated);
