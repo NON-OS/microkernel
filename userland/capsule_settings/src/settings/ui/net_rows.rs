@@ -22,19 +22,21 @@ use nonos_toolkit::widgets::{text, Rect, Row, Scrolled};
 use crate::settings::state::wifi::pending::Work;
 use crate::settings::state::State;
 
-use super::bytes::as_str;
 use super::control_geom::right_edge;
 use super::hover_look::{look, pointed};
 use super::metrics::metrics;
 use super::net_empty::empty_scan;
+use super::net_lines;
 use super::net_signal::draw_bars;
 use super::target::Target;
 use super::valbuf::ValBuf;
 
-/// One scanned network at `at`, in content coordinates, through the toolkit
-/// row; the signal bars and the words beside them stay in the room the row
-/// leaves at its right end. The list is empty until a scan runs, and an empty
-/// list says so rather than drawing nothing.
+/// One scanned network at `at`, in content coordinates: the toolkit row
+/// draws its washes and focus ring, and its name and note are drawn in the
+/// row's label column as the lines `net_lines` breaks them into, so a long
+/// name wraps rather than being cut. The signal bars, and "Connected",
+/// stay in the room the row leaves at its right end. The list is empty
+/// until a scan runs, and an empty list says so rather than drawing nothing.
 pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at: Rect) {
     let (r, s, px) = (roles(), scale(), metrics().body_px);
     let screen_y = at.y as i32 - scroll as i32;
@@ -59,24 +61,23 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
     let selected = i == state.wifi_cursor;
     let look = look(state, |t| t == Target::Network(i), selected);
     let net = state.wifi_networks[i];
-    let joined = state.wifi.joined() == Some(net.ssid());
-    let note = match (state.wifi.is_saved(net.ssid()), net.secured) {
-        (true, _) => "Saved",
-        (false, true) => "Secured",
-        (false, false) => "Open",
-    };
-    let connected_at = s.px(CONNECTED_AT);
-    let room = if joined { connected_at + text::width("Connected", px) } else { s.px(BARS_W) };
-    let line = Row::new(as_str(net.ssid())).note(note).trailing(room).state(look);
+    let line = Row::new("").trailing(net_lines::trailing(state, i)).state(look);
     line.draw(&mut Scrolled::new(fb, scroll), at);
+    let mut note = ValBuf::new();
+    net_lines::note(state, i, &mut note);
+    let col = net_lines::column(state, i, at);
+    let (name, note) = (net_lines::name(state, i), note.as_str());
+    let (names, notes) = net_lines::lines(name, note, col.w);
+    let n = (names.len().max(1) + notes.len().max(1)) as u32;
+    let (lh, gap) = net_lines::line_step();
+    let mut y = screen_y + (at.h.saturating_sub(net_lines::block(n)) / 2) as i32;
+    let parts = names.iter().map(|&(a, b)| (&name[a..b], r.text));
+    for (part, ink) in parts.chain(notes.iter().map(|&(a, b)| (&note[a..b], r.muted))) {
+        text::left(fb, col.x, y, part, ink, net_lines::body_px());
+        y += (lh + gap) as i32;
+    }
     draw_bars(fb, right, screen_y + (at.h / 2) as i32, net.signal);
-    if joined {
-        text::right(fb, right - connected_at, top, "Connected", r.ok, px);
+    if net_lines::joined(state, i) {
+        text::right(fb, right - s.px(net_lines::CONNECTED_AT), top, net_lines::CONNECTED, r.ok, px);
     }
 }
-
-/// The width the signal bars take at a row's right end, in logical pixels.
-const BARS_W: u32 = 24;
-
-/// How far left of the row's right edge "Connected" ends, clear of the bars.
-const CONNECTED_AT: u32 = 26;
