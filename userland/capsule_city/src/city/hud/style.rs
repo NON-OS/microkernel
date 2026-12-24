@@ -24,6 +24,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{CARD_RADIUS, PILL_H};
 use nonos_toolkit::design::spacing::SPACE;
 use nonos_toolkit::design::text_role::TextRole;
+use nonos_toolkit::font::ttf::text_scale::{scale as text_scale, ONE as TEXT_ONE};
 use nonos_toolkit::font::ttf::MIN_UI_PX;
 
 /// `c` seen through, at `alpha` of 255.
@@ -54,10 +55,14 @@ pub const ON_FILL: u32 = R.on_accent;
 /// The districts of the map, alternating between the raised and the plain surface.
 pub const DISTRICTS: [u32; 2] = [R.raised, R.surface];
 
-/// `logical` pixels at the scale of the display. The skeleton sets the scale from
-/// the size of the display (2x at 3840x2160), so the HUD keeps its size to the eye.
+/// `logical` pixels at the scale of the display, grown by the chosen text size.
+/// The skeleton sets the scale from the size of the display (2x at 3840x2160),
+/// so the HUD keeps its size to the eye; its type grows with the text size
+/// (nonos_toolkit::ttf::text_scale), so every row, pill and panel the type sits
+/// in grows with it, and a label stays inside its box at the largest size.
 pub fn px(logical: u32) -> u32 {
-    scale().px(logical)
+    let grown = u64::from(logical) * u64::from(text_scale()) / u64::from(TEXT_ONE);
+    scale().px(u32::try_from(grown).unwrap_or(u32::MAX))
 }
 
 /// A signed offset at the scale of the display.

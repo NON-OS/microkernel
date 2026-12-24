@@ -48,6 +48,9 @@ The city drawn on the host through the shipping code (`nonos_city`).
     - a second walk at two tick rates, and letting go;
     - standing behind an agent;
     - the street drawn with its tags, map and display.
+  - `text_sizes.rs`: at every text size the numbers panel's seven rows stay
+    seven lines apart, since the rows, pills and panels of the display grow
+    with its type.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 
