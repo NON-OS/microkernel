@@ -115,10 +115,22 @@ impl Looks {
                 blueprint::draw(city, at, &mut f, &cam);
                 return Err(NO_ROOM);
             }
+            // The first frame at a size takes the neon buffers. Its kept
+            // towers and sea wait a frame, so the room they are given is
+            // measured with the buffers held, not before them: given it while
+            // the buffers were still to come, they took what the grade's copy
+            // of the picture then could not have. The grade's trail is taken
+            // after that copy, and only when the heap gives it, so it need
+            // not wait; drawn uncached, the frame is the same picture.
+            let room = self.neon.kept.room;
+            if (self.neon.g.w, self.neon.g.h) != (w / k, h / k) {
+                self.neon.kept.room = Some(0);
+            }
             // Set in type, the city stands one step closer, so a tower is
             // tall enough in characters to read.
             let out = if look == Look::Ascii { self.out.saturating_sub(1) } else { self.out };
             self.neon.render_with(city, (at, deco), (TILE * 4, TILE * 4), out, w / k, h / k);
+            self.neon.kept.room = room;
             let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
             if look == Look::Ascii {
                 self.neon.present_ascii(px, stride, (w, h), off, k);
