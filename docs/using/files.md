@@ -26,10 +26,10 @@ What a fresh boot holds:
 
 | Path | What is there |
 |---|---|
-| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. ([`seed.rs:38-45`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L38-L45 "workspace")) |
+| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. ([`seed.rs:39-46`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L39-L46 "workspace")) |
 | `/home/nonos/music` | The Music library. Music creates it when it is missing. ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")) |
-| `/docs` | `about.txt` and `demo.txt`. ([`seed.rs:46-47`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L46-L47 "about")) |
-| `/images` | Four sample pictures. ([`seed.rs:48-51`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L48-L51 "images")) |
+| `/docs` | `about.txt` and `demo.txt`. ([`seed.rs:47-48`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L47-L48 "about")) |
+| `/images` | Four sample pictures. ([`seed.rs:49-52`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L49-L52 "images")) |
 | `/tmp` | Scratch space. ([`seed.rs:32`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "tmp")) |
 | `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. ([`store_rules.rs:29`](../../userland/capsule_vfs/src/blk/store_rules.rs#L29 "CAPSULE_TREE")) |
 | `/Movies` | The sample film, `test-pattern.avi`, on an image built with the media store (`store.media`). |

@@ -31,6 +31,8 @@ const VFS: &str = include_str!("../../capsule_vfs/src/store/owned/tool_trees.rs"
 const SEED: &str = include_str!("../../capsule_vfs/src/store/fdtable/seed.rs");
 const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
+#[path = "vfs_tree_bundles_tests.rs"]
+mod bundles;
 
 #[test]
 fn sender_0_acting_for_a_child_reaches_the_root_of_that_child_alone() {
