@@ -43,8 +43,13 @@ impl Raster {
 }
 
 /* Pixels in a w x h glyph box given as float extents. Saturates, so an
-infinite or overflowing extent counts as too large rather than wrapping. */
+infinite or overflowing extent counts as too large rather than wrapping, and
+so does one that is not a number: cast, it would count as no pixels at all
+and pass every cap. */
 pub(super) fn box_area(w: f32, h: f32) -> u64 {
+    if !w.is_finite() || !h.is_finite() {
+        return u64::MAX;
+    }
     (w as u64).saturating_mul(h as u64)
 }
 
