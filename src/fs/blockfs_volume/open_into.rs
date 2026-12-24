@@ -28,6 +28,7 @@ use super::super::opened::install;
 use super::super::plan_types::Plan;
 use super::super::ring_blank::ring_blank;
 use super::super::state::VolumeState;
+use crate::crypto::constant_time::secure_zero;
 
 pub(in super::super) fn open_into(
     v: &mut Option<VolumeState>,
@@ -37,7 +38,7 @@ pub(in super::super) fn open_into(
         .map_err(VolumeError::Window)?;
     // The key by what the header says (key_pick.rs): a blank volume with no
     // header is formatted with a wrapped key, an old one opens as it did.
-    let (key, keyed) = match read_key_header()? {
+    let (mut key, keyed) = match read_key_header()? {
         Some(Keyed::Passphrase(_)) => {
             crate::log::warn!("[DATA] the volume is keyed by a passphrase; it waits for one");
             return Err(VolumeError::NeedsPassphrase);
@@ -46,7 +47,9 @@ pub(in super::super) fn open_into(
         None if ring_blank(plan.volume_base)? => fresh()?,
         Some(Keyed::Tpm) | None => (legacy()?, Keyed::Tpm),
     };
-    let mount = mount_or_format(&key, plan, &keyed)?;
-    install(v, plan, key, mount);
-    Ok(())
+    let done = mount_or_format(&key, plan, &keyed).map(|mount| install(v, plan, key, mount));
+    // The volume holds its key once installed; this copy is wiped on every
+    // way out of the mount.
+    secure_zero(&mut key);
+    done
 }
