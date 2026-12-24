@@ -19,6 +19,7 @@
 
 use super::super::backend::Backend;
 use super::super::disk::Disk;
+use super::endpoint::Endpoint;
 use super::map::map_wire_error;
 use super::target::units;
 use super::{ops, read, table, write};
@@ -49,15 +50,18 @@ pub(in super::super) static WIRE: Disk = Disk {
     lent: None,
 };
 
-/// The endpoint a row of the block wire asks; `None` for any other row.
-pub(in super::super) fn endpoint_of(b: &Backend) -> Option<u8> {
-    core::ptr::eq(b.disk, &WIRE).then_some(index(b.key))
-}
-
 /// Every unit of every endpoint, in table order.
 pub(in super::super) fn rows() -> impl Iterator<Item = Backend> {
-    (0..table::count()).flat_map(|i| {
-        let n = table::endpoint(i).map_or(0, units);
-        (0..n).map(move |u| Backend::of(&WIRE, key(i, u)))
-    })
+    endpoints().flat_map(|(i, _)| rows_of(i))
+}
+
+/// Every endpoint with its index, in table order.
+pub(in super::super) fn endpoints() -> impl Iterator<Item = (u8, &'static Endpoint)> {
+    (0..table::count()).filter_map(|i| table::endpoint(i).map(|e| (i, e)))
+}
+
+/// Every unit of endpoint `i`.
+pub(in super::super) fn rows_of(i: u8) -> impl Iterator<Item = Backend> {
+    let n = table::endpoint(i).map_or(0, units);
+    (0..n).map(move |u| Backend::of(&WIRE, key(i, u)))
 }

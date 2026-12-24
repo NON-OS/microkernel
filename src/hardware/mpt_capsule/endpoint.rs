@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.mpt0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "LSI MPT SCSI (driver.mpt0)",
+    service: "driver.mpt0",
     sender: "kernel.driver_mpt",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

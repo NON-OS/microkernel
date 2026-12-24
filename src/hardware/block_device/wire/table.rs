@@ -21,6 +21,9 @@ use core::sync::atomic::AtomicU64;
 
 use super::endpoint::{Endpoint, MAX_UNITS};
 
+/// The most endpoints any kernel carries: one per driver below.
+pub(in super::super) const MAX_ENDPOINTS: usize = 8;
+
 static DRIVERS: &[&Endpoint] = &[
     #[cfg(feature = "nonos-capsule-driver-sdhci")]
     &crate::hardware::sdhci_capsule::ENDPOINT,

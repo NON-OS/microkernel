@@ -54,9 +54,15 @@ pub(crate) fn acpi_from_init() {
 /// From init, right after the ACPI capsule's spawn: its drivers wait
 /// for the capsule's first publish pass, bounded and said once. Elsewhere
 /// there is no capsule, and nothing waits.
+/// Then the boot disk census closes, or waits on the capsule still at work.
 pub(crate) fn acpi_first_pass_wait(spawned: bool) {
     #[cfg(target_arch = "x86_64")]
     super::x86_64::acpi::first_pass_wait::wait(spawned);
+    #[cfg(target_arch = "x86_64")]
+    crate::hardware::block_device::census_wait_over(spawned);
+    // The devices firmware describes here are all in the table before init.
     #[cfg(not(target_arch = "x86_64"))]
     let _ = spawned;
+    #[cfg(not(target_arch = "x86_64"))]
+    crate::hardware::block_device::census_close();
 }

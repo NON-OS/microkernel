@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.pvscsi0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "VMware PVSCSI (driver.pvscsi0)",
+    service: "driver.pvscsi0",
     sender: "kernel.driver_pvscsi",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

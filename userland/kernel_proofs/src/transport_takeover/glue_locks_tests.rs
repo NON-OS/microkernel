@@ -23,8 +23,9 @@
 use super::text::{between, code, tail};
 
 const FOUND: &str = include_str!("../../../../src/hardware/block_device/found.rs");
-// The pass runs in select.rs; its end is settled in settle.rs.
-const PASS: &str = include_str!("../../../../src/hardware/block_device/select.rs");
+// The pass runs in boot_loop.rs, select.rs takes its end to settle.rs.
+const PASS: &str = include_str!("../../../../src/hardware/block_device/boot_loop.rs");
+const TAKE: &str = include_str!("../../../../src/hardware/block_device/select.rs");
 const SELECT: &str = include_str!("../../../../src/hardware/block_device/settle.rs");
 const WAIT: &str = include_str!("../../../../src/hardware/block_device/wait.rs");
 const FAST: &str = include_str!("../../../../src/security/entropy_capsule/fast.rs");
@@ -35,15 +36,16 @@ fn a_killed_callers_failure_never_settles_the_disk() {
     let refused = between(FOUND, "BlockDeviceError::Stale", "_ => Found::Absent,");
     assert!(refused.contains(&code("| BlockDeviceError::TransportFailure")), "read as absent");
     assert!(refused.ends_with(&code("=> Found::Refused(e),")), "a refusal no longer refused");
-    // Every refusal recorded, and the end whole: no disk kept for a killed
-    // caller, which is asked before the wait so it never starts it (L81c).
+    // A failed ask ends the pass undecided, and only a pass every driver
+    // answered reaches the end: no disk kept for a killed caller (L81c).
     let arm = concat!(
-        "Found::Refused(e) => { if !of_caller(e) { refused_now(); }",
-        " if other.is_none() { gave_up(backend, e);",
-        " return Err(e); }",
-        " pass.refused(endpoint_of(&backend), e); refused = Some(e); } } } settle(other, refused)",
+        "Row::Unread(e) => { let Found::Refused(e) = Found::of(e) else",
+        " { return Outcome::Pending(None) }; refused_now(); gave_up(b, e);",
+        " return Outcome::Pending(Some(e)); }",
     );
-    assert_eq!(tail(PASS, "Found::Refused(e) =>"), code(arm) + "}", "a refusal dropped");
+    assert!(tail(PASS, "Row::Unread(e) => {").starts_with(&code(arm)), "a failed ask passed over");
+    assert_eq!(code(TAKE).matches("settle(").count(), 1, "another way to the end");
+    assert!(code(TAKE).contains(&code("Outcome::NoBootDisk(other) => settle(other, None),")));
     let end = concat!(
         "let Some((b, p, t)) = other else { return Err(none()) };",
         " let disk_refused = refused.is_some_and(|e| !of_caller(e));",

@@ -1,0 +1,79 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Which driver groups the boot disk walk passes over
+//! (src/hardware/block_device/boot_class.rs): only one known to hold
+//! nothing. A driver that ended any other way is never started again, so
+//! its group stays undecided for the boot.
+
+use super::boot_class::{group_class, Census, Driver, End, GroupClass};
+
+const CENSUS: [Census; 4] = [Census::Open, Census::Absent, Census::Present, Census::Departed];
+const ENDS: [End; 5] = [End::Absent, End::Empty, End::GaveUp, End::Fault, End::Other(0)];
+
+fn drivers() -> Vec<Driver> {
+    let mut all = vec![Driver::Alive, Driver::NotYet, Driver::NotBuilt];
+    all.extend(ENDS.map(Driver::Ended));
+    all
+}
+
+const UNDECIDED: GroupClass = GroupClass::Unknown { terminal: false };
+const NEVER: GroupClass = GroupClass::Unknown { terminal: true };
+
+#[test]
+fn a_controller_not_on_the_machine_or_a_driver_not_built_is_passed_over() {
+    for d in drivers() {
+        assert_eq!(group_class(Census::Absent, d), GroupClass::Skip, "{d:?}");
+    }
+    for c in CENSUS {
+        assert_eq!(group_class(c, Driver::NotBuilt), GroupClass::Skip, "{c:?} waits forever");
+    }
+}
+
+#[test]
+fn a_live_driver_is_asked_wherever_its_controller_may_be() {
+    for c in [Census::Open, Census::Present, Census::Departed] {
+        assert_eq!(group_class(c, Driver::Alive), GroupClass::Ask, "{c:?}");
+    }
+}
+
+#[test]
+fn only_a_driver_that_found_nothing_lets_the_walk_go_past() {
+    assert_eq!(group_class(Census::Present, Driver::Ended(End::Absent)), GroupClass::Skip);
+    assert_eq!(group_class(Census::Present, Driver::Ended(End::Empty)), GroupClass::Skip);
+    for e in [End::GaveUp, End::Fault, End::Other(0), End::Other(1)] {
+        let d = Driver::Ended(e);
+        assert_eq!(group_class(Census::Present, d), NEVER, "{e:?} passed over or waited on");
+        assert_eq!(group_class(Census::Departed, d), NEVER, "{e:?}");
+    }
+}
+
+#[test]
+fn a_census_still_open_or_a_driver_not_started_holds_the_walk() {
+    assert_eq!(group_class(Census::Present, Driver::NotYet), UNDECIDED);
+    assert_eq!(group_class(Census::Departed, Driver::NotYet), UNDECIDED);
+    assert_eq!(group_class(Census::Open, Driver::NotYet), UNDECIDED, "read as absent");
+    for e in ENDS {
+        assert_eq!(group_class(Census::Open, Driver::Ended(e)), UNDECIDED, "{e:?}");
+    }
+}
+
+#[test]
+fn a_departed_controller_is_never_passed_over() {
+    for d in drivers().into_iter().filter(|&d| d != Driver::NotBuilt) {
+        assert_ne!(group_class(Census::Departed, d), GroupClass::Skip, "{d:?}");
+    }
+}

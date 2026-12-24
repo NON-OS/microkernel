@@ -50,4 +50,5 @@ pub use error::WireError;
 pub use identity::Identity;
 pub(in crate::hardware::block_device) use leave::leave_legs;
 pub use ops::{healthcheck, identify};
-pub(super) use row::{endpoint_of, rows};
+pub(super) use row::{endpoints, rows, rows_of};
+pub(super) use table::MAX_ENDPOINTS;

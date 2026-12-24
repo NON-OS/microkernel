@@ -22,7 +22,7 @@ use super::rule::{Drives, Offer, MODELS, PACKAGES};
 use super::serial_rule::{asked_order, role_named};
 
 const ORDER: &str = include_str!("../../../../src/hardware/block_device/order.rs");
-const SELECT: &str = include_str!("../../../../src/hardware/block_device/select.rs");
+const WALK: &str = include_str!("../../../../src/hardware/block_device/boot_loop.rs");
 const PASS: &str = include_str!("../../../../src/hardware/block_device/data_drive/pass.rs");
 
 fn serial(s: &[u8]) -> [u8; 20] {
@@ -81,9 +81,9 @@ fn the_data_volume_is_chosen_as_before() {
     let later = s.find(".chain(virtio_after_first()").expect("the later instances");
     assert!(s.contains("[&USB_MSC,&NVME,&AHCI]"), "the rows before virtio-blk moved");
     assert!(first < later, "a later instance is asked before the first");
-    assert!(SELECT.contains("for backend in order() {"), "the NONOS disk's pass changed order");
+    assert!(WALK.contains("for i in 0..count() {"), "the pass of the NONOS disk changed order");
     assert!(
-        SELECT.contains("super::data_drive::is_data_drive(backend)"),
+        WALK.contains("for b in g.rows().filter(|&b| !super::data_drive::is_data_drive(b)) {"),
         "a data drive is offered"
     );
     assert!(PASS.contains("for b in by_serial() {"), "the data drive pass is not by serial");

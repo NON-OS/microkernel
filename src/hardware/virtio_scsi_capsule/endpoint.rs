@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.virtio_scsi0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "virtio-scsi (driver.virtio_scsi0)",
+    service: "driver.virtio_scsi0",
     sender: "kernel.driver_virtio_scsi",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

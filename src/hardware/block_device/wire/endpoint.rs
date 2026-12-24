@@ -26,6 +26,8 @@ use crate::services::lifecycle::CapsuleState;
 pub struct Endpoint {
     /// What the log calls the disk, with the service: "eMMC/SD (driver.sdhci0)".
     pub shown: &'static str,
+    /// The name its capsule runs under, which its end is recorded by.
+    pub service: &'static str,
     /// The name the kernel's requests go out under.
     pub sender: &'static str,
     /// The kernel inbox the capsule replies to.
