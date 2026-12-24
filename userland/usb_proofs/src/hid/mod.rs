@@ -23,6 +23,8 @@ pub mod active;
 pub use nonos_hid_decode::button_changes;
 #[path = "../../../capsule_driver_usb_hid/src/hid/device.rs"]
 pub mod device;
+#[path = "../../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
 /// What one key event posts: pure, apart from the posting.
 #[path = "../../../capsule_driver_usb_hid/src/hid/key_event.rs"]
 pub mod key_event;
@@ -37,6 +39,8 @@ pub use nonos_hid_decode::mouse_event;
 pub use nonos_hid_decode::mouse_report;
 #[path = "../../../capsule_driver_usb_hid/src/hid/pad.rs"]
 pub mod pad;
+#[path = "../../../capsule_driver_usb_hid/src/hid/pointer_drops.rs"]
+pub mod pointer_drops;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_failures.rs"]
 pub mod post_failures;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_key.rs"]

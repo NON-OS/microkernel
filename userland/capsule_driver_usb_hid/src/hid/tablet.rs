@@ -21,7 +21,8 @@ use nonos_libc::{
     slice::surface::input_event_post, InputEvent, INPUT_KIND_POINTER_ABS, INPUT_KIND_WHEEL,
 };
 
-use super::post_failures::count_pointer;
+use super::drop_run::DropRun;
+use super::pointer_drops;
 use super::post_mouse::publish_buttons;
 use super::post_wire::send;
 
@@ -44,11 +45,13 @@ pub struct TabletReport {
 pub const SILENT_MS: u64 = 300;
 
 /// The state of one absolute pointer interface: the buttons its last report
-/// held, and for a digitizer, whether a report came since the last tick and
-/// since when none has.
+/// held, the run of its reports the input queue refused, and for a
+/// digitizer, whether a report came since the last tick and since when none
+/// has.
 #[derive(Default)]
 pub struct Tablet {
     buttons: u8,
+    drops: DropRun,
     digitizer: bool,
     heard: bool,
     quiet_from: u64,
@@ -73,7 +76,7 @@ impl Tablet {
         if report.wheel != 0 {
             ok &= send(INPUT_KIND_WHEEL, 0, 0, 0, report.wheel);
         }
-        count_pointer(ok & publish_buttons(self.buttons, report.buttons));
+        pointer_drops::note(&mut self.drops, ok & publish_buttons(self.buttons, report.buttons));
         self.buttons = report.buttons;
         self.heard = true;
     }

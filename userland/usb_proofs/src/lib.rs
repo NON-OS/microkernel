@@ -74,6 +74,8 @@ mod pad_sweep_tests;
 #[cfg(test)]
 mod pad_wide_tests;
 #[cfg(test)]
+mod pointer_drop_tests;
+#[cfg(test)]
 mod read_len_tests;
 #[cfg(test)]
 mod report;

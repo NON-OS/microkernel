@@ -18,12 +18,16 @@ use nonos_hid_decode::{button_changes, mouse_event, mouse_report, usage_keycode}
 
 mod active;
 mod device;
+// The rule HID over I2C says its dropped touchpad input by.
+#[path = "../../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
 mod key_event;
 mod key_post;
 mod keyboard;
 mod keymap;
 mod mouse;
 mod pad;
+mod pointer_drops;
 mod post_failures;
 mod post_key;
 mod post_mouse;
