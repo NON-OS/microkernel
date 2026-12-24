@@ -372,10 +372,13 @@ machine = ["--lane", "battery=low"]
 # MADT lists came up, the power button said what it is, no table was kept on
 # a bad sum or refused, and the census reports the battery, AC adapter, lid
 # and thermal zones the default machine's tables declare none of as absent.
+# The ACPI service says whether the firmware handed it the power events,
+# naming NØNOS as it is written, and refuses no PCI interrupt route of the
+# default machine's routing tables.
 [[row]]
 id = "acpi-boot"
 steps = "userland/acpi_table_proofs/boot/acpi-boot.steps"
-pass = ["regex:\\[LOG\\] \\[SMP-PROOF\\] cpu_count=([2-9]|[1-9][0-9]+) PASS", "none:[SMP-PROOF] FAIL", "line:[LOG] [ACPI] power button: ", "none:[ACPI] MADT checksum or length mismatch", "none:[ACPI] FADT checksum mismatch", "none:[ACPI] XSDT checksum mismatch", "none:[ACPI] RSDT checksum mismatch", "none:refused, not read:", "line:[LOG] [CENSUS] battery absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] ac absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] lid absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] thermal absent expected=0 up=0 why=firmware declares none"]
+pass = ["regex:\\[LOG\\] \\[SMP-PROOF\\] cpu_count=([2-9]|[1-9][0-9]+) PASS", "none:[SMP-PROOF] FAIL", "line:[LOG] [ACPI] power button: ", "none:[ACPI] MADT checksum or length mismatch", "none:[ACPI] FADT checksum mismatch", "none:[ACPI] XSDT checksum mismatch", "none:[ACPI] RSDT checksum mismatch", "none:refused, not read:", "line:[LOG] [CENSUS] battery absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] ac absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] lid absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] thermal absent expected=0 up=0 why=firmware declares none", 'regex:\[LOG\] \[ACPI\] The firmware (handed|had already handed|kept) its power events.*NØNOS', "none:power events to NONOS", "none:'s routing table (_PRT) was refused"]
 
 [[row]]
 # Setup says each of its screens as it comes up, in order, then the first
