@@ -17,14 +17,16 @@
 //! HID input decoding, with no transport: what a report descriptor lays out
 //! (report, pad), what a report says under that layout or the boot protocol
 //! (boot_report, key_changes, mouse_report, button_changes), a usage
-//! keycode and its US key position (usage_keycode, us_base), and the key
-//! repeat clock (repeat). A front end hands it descriptor and report bytes,
-//! whichever bus they came over, and posts the events it gives back.
+//! keycode and its US key position (usage_keycode, us_base), the key repeat
+//! clock (repeat), and the reports of an Apple trackpad (apple_pad). A front
+//! end hands it descriptor and report bytes, whichever bus they came over,
+//! and posts the events it gives back.
 
 #![no_std]
 
 extern crate alloc;
 
+pub mod apple_pad;
 pub mod boot_report;
 pub mod button_changes;
 pub mod is_error_code;

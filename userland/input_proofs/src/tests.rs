@@ -17,6 +17,18 @@
 //! The proofs. Each file sits beside lib.rs; a `#[path]` here is relative
 //! to src/.
 
+#[path = "apple_pad_gesture_tests.rs"]
+mod apple_pad_gesture_tests;
+#[path = "apple_pad_palm_tests.rs"]
+mod apple_pad_palm_tests;
+#[path = "apple_pad_report_tests.rs"]
+mod apple_pad_report_tests;
+#[path = "apple_pad_surface_tests.rs"]
+mod apple_pad_surface_tests;
+#[path = "apple_pad_track_tests.rs"]
+mod apple_pad_track_tests;
+#[path = "apple_pad_wire.rs"]
+mod apple_pad_wire;
 #[path = "chord_tests.rs"]
 mod chord_tests;
 #[path = "damage_tests.rs"]
