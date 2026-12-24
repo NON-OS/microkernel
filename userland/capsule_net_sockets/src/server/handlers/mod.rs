@@ -45,6 +45,7 @@ mod recv;
 pub(crate) mod recv_cap;
 mod recv_replay;
 mod release;
+mod release_gone;
 mod route_chosen;
 mod send;
 mod setsockopt;

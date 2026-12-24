@@ -42,6 +42,8 @@ pub mod watch;
 pub mod clients;
 #[path = "../../capsule_net_sockets/src/loopback/mod.rs"]
 pub mod loopback;
+#[path = "../../capsule_net_sockets/src/server/handlers/release_gone.rs"]
+pub mod release_gone;
 #[path = "../../capsule_net_sockets/src/state.rs"]
 pub mod state;
 #[path = "../../capsule_net_sockets/src/tunnel/rules.rs"]
@@ -98,6 +100,8 @@ mod poll_local_tests;
 mod poll_tests;
 #[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod release_gone_tests;
 #[cfg(test)]
 mod residual_tests;
 #[cfg(test)]
