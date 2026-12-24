@@ -20,6 +20,9 @@
 //! follows the setup wizard, until it is first opened. It opens only once the
 //! person is in: no lock screen, no passphrase prompt, the window manager's
 //! notices subscribed, and the live-session offer answered or never shown.
+//! The offer waits up to two minutes for a policy store that does not answer.
+//! Whoever has a window open by then is at work, and nothing is brought in
+//! front of it.
 
 use super::live_prompt::LivePrompt;
 
@@ -34,8 +37,9 @@ impl LoginTerminal {
     }
 
     /// Whether to open it now. True at most once: the first time the desktop
-    /// is `clear` and the offer is done.
-    pub fn due(&mut self, clear: bool, live: LivePrompt) -> bool {
+    /// is `clear` and the offer is done, unless a window was open before.
+    pub fn due(&mut self, clear: bool, live: LivePrompt, at_work: bool) -> bool {
+        self.opened |= at_work;
         if self.opened || !clear || live != LivePrompt::Done {
             return false;
         }
