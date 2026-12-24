@@ -58,8 +58,10 @@ mod menubar_menu {
     }
 }
 
+use desktop_proofs::battery_text::{tip, Ac, BarIcon, Battery, SPOKEN_MAX};
 use desktop_proofs::shell_layer::layer;
 use desktop_proofs::shell_menu_view::{bounds, draw};
+use desktop_proofs::shell_tip_view::{draw as tip_draw, place, TIP_MAX_W};
 use desktop_proofs::ui_font::{menubar_h, px, set_scale};
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::{Item, Menu, Pointer, Rect};
@@ -98,6 +100,40 @@ fn dropdown(rows: &[menubar_menu::action::Row], x: u32, (w, h): (u32, u32)) -> S
     Shot { w: cw, h: ch, px: words.into_iter().map(|p| 0xFF00_0000 | p).collect() }
 }
 
+/// The bar icons' longest tooltips, in the shell's own words: the battery
+/// low and off the charger, and the network not connected.
+fn tips() -> [(&'static str, String); 2] {
+    let mut buf = [0u8; SPOKEN_MAX];
+    let n = tip(BarIcon::Battery, true, (Battery::Percent(7), Ac::Offline), &mut buf);
+    let battery = String::from_utf8(buf[..n].to_vec()).unwrap();
+    let n = tip(BarIcon::Net, false, (Battery::None, Ac::Unknown), &mut buf);
+    let net = String::from_utf8(buf[..n].to_vec()).unwrap();
+    [("battery", battery), ("net", net)]
+}
+
+/// Where a bar icon sits near the bar's right end on a `w` wide screen.
+fn icon(w: u32) -> Rect {
+    Rect { x: w - px(150), y: 0, w: px(16), h: menubar_h() }
+}
+
+/// The tooltip of `words` opened below a bar icon on a `w` by `h` screen,
+/// with the corner of the screen it lies in.
+fn tip_shot(words: &str, (w, h): (u32, u32)) -> Shot {
+    let at = place(words, icon(w), bounds(w, h));
+    let (x0, ch) = (at.x.saturating_sub(px(32)), (at.y + at.h + px(32)).min(h));
+    let mut words_px = vec![DESK; (w * ch) as usize];
+    // SAFETY: `words_px` is this test's Vec of `w` by `ch` words, held by
+    // nothing else while the tooltip draws into it, and it outlives the layer.
+    let mut fb = unsafe { layer(words_px.as_mut_ptr() as u64, w * 4, w, ch) };
+    tip_draw(&mut fb, words, icon(w), bounds(w, h));
+    let cw = w - x0;
+    let shot = (0..ch)
+        .flat_map(|y| (x0..w).map(move |x| (y * w + x) as usize))
+        .map(|i| 0xFF00_0000 | words_px[i])
+        .collect();
+    Shot { w: cw, h: ch, px: shot }
+}
+
 /// The app's drop-down is the one drawn against goldens because no title
 /// drops down more rows; a longer one would need its own golden.
 #[test]
@@ -120,6 +156,15 @@ fn the_menu_bars_drop_downs_match_their_goldens_at_every_size_and_canvas() {
                 &format!("menubar_app{lane}_{size}"),
                 &dropdown(menubar_menu::app(), px(120), (w, h)),
             );
+            // A bar tooltip is read whole: narrower than its cap, so no word
+            // is cut with `…`, below the bar and on the screen.
+            for (name, words) in tips() {
+                let at = place(&words, icon(w), bounds(w, h));
+                assert!(at.w < px(TIP_MAX_W), "{name} at {w}x{h}, {size}: cut");
+                assert!(at.y >= menubar_h(), "{name}: over the bar");
+                assert!(at.x + at.w <= w && at.y + at.h <= h, "{name}: off the screen");
+                check(&format!("bar_tip_{name}_{size}"), &tip_shot(&words, (w, h)));
+            }
             // The dock's tiles are icons alone: one golden a canvas.
             #[cfg(feature = "desktop-dock")]
             if steps == 1 {
