@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 /// The target of a program a step builds, by default the NONOS user target
 /// the carried sysroot holds std for.
-const TARGET: &str = "x86_64-nonos-user";
+pub const TARGET: &str = "x86_64-nonos-user";
 /// The triple rustc itself runs as, whose programs (the build scripts of
 /// cargo) are linked by ld.lld in rustc-test, named as the rust-lld of the
 /// sysroot, with the start files of the NONOS C library the sysroot holds.

@@ -4,7 +4,7 @@
 """rustc-test (userland/nonos_rustc/drive) with its own steps.rs and run.rs,
 built on the build machine for test_steps_child.py: runner.rs, counts.rs and
 tree.rs with them, and a pack, a Config, rustc, cargo, its target
-directory, the ELF check and the vendor check of its own. A link and the fake cargo each put, in place of the
+directory, the ELF check, the vendor check and run.links of its own. A link and the fake cargo each put, in place of the
 program, a shell script that prints where it runs (child/<k>), what that
 directory holds and the files below work/ there. FAKE_TAKEN makes
 <run>/child/3 before the step that runs there; FAKE_BARE leaves the fixture
@@ -72,6 +72,10 @@ mod elf {
 }
 mod vendor {
     pub fn check(_: &std::path::Path) -> Result<String, String> { Ok(String::new()) }
+}
+mod links {
+    use std::path::Path;
+    pub fn step(_: &crate::config::Config, _: &Path, _: &Path) -> Result<String, String> { Ok(String::new()) }
 }
 mod pack {
     pub fn unpack(work: &std::path::Path) -> Result<usize, String> {
