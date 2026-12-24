@@ -33,5 +33,5 @@ A release image Terminal holds neither the right to tag a program nor the
 right to start one. `nonos dev build` builds, keeps nothing and says that
 the Terminal holds no LocalSign ([`built.rs:22`](../../userland/capsule_terminal/src/command/builtin/dev/built.rs#L22 "LocalSign")); `nonos dev run` says that it holds no
 ProcessSpawn ([`start.rs:21`](../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L21 "ProcessSpawn")). Building on a release image waits on a signer for local
-builds, which is not there yet ([`Capsule.mk:32`](../../userland/capsule_terminal/Capsule.mk#L32 "signer")). A release keyring holds no developer key ([`main.rs:23`](../../userland/capsule_keyring/src/main.rs#L23 "feature")),
+builds, which is not there yet ([`Capsule.mk:32`](../../userland/capsule_terminal/Capsule.mk#L32 "signer")). A release keyring holds no developer key ([`userland/capsule_keyring/src/main.rs:24`](../../userland/capsule_keyring/src/main.rs#L24 "feature")),
 so `nonos dev publish` says there is none ([`publish.rs:83`](../../userland/capsule_terminal/src/command/builtin/dev/publish.rs#L83 "developer")).

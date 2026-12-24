@@ -14,8 +14,8 @@ wipes a record the disk already holds, at the length of that record, and a name
 the disk does not hold is never added
 ([`withdraw`](../../userland/capsule_vfs/src/blk/store_withdraw.rs#L31-L44 "withdraw")). A
 replacement zeroes the extent the old record leaves
-([`replace`](../../userland/capsule_vfs/src/blk/store_replace.rs#L51 "replace"),
-[zeroing](../../userland/capsule_vfs/src/blk/store_replace.rs#L72 "write_payload")). Removing
+([`userland/capsule_vfs/src/blk/store_replace.rs:53`](../../userland/capsule_vfs/src/blk/store_replace.rs#L53 "replace"),
+[zeroing](../../userland/capsule_vfs/src/blk/store_replace.rs#L74 "write_payload")). Removing
 a store entry is refused
 ([`store_remove`](../../userland/capsule_vfs/src/server/handlers/store_remove.rs#L32-L34 "may_persist"))
 and an uninstall drops only the RAM copy on such a boot
