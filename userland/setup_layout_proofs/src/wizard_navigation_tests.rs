@@ -25,7 +25,7 @@ fn each_review_digit_round_trips_to_review() {
     use crate::wizard_render::{escape, PLAIN};
     let back = PLAIN[1];
     let expected =
-        [KEYBOARD, NAME, HOST, TIME_ZONE, NETWORK, APPEARANCE, QWEN, MODE, LOCAL_SOFTWARE];
+        [KEYBOARD, TIME_ZONE, NAME, HOST, MODE, NETWORK, APPEARANCE, QWEN, LOCAL_SOFTWARE];
     let mut nav = Navigation::default();
     nav.apply(LOCK, Outcome::Advance, false);
     assert!(matches!(review_key(K_ENTER), Outcome::Advance));
@@ -40,16 +40,45 @@ fn each_review_digit_round_trips_to_review() {
         assert!(!nav.editing());
     }
     assert_eq!(escape(back, nav.editing()), ("Esc", "Back"));
-    assert_eq!(nav.apply(REVIEW, review_key(u32::from(b'4')), false), TIME_ZONE);
+    assert_eq!(nav.apply(REVIEW, review_key(u32::from(b'2')), false), TIME_ZONE);
     assert_eq!(nav.apply(TIME_ZONE, Outcome::Back, false), REVIEW);
     assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'0')), false), REVIEW);
     assert_eq!(nav.apply(LOCAL_SOFTWARE, Outcome::Edit(u32::from(b'1')), false), LOCAL_SOFTWARE);
 }
 
+/// The digits run down the page from 1 to 9, each before the answer its
+/// screen asks for.
+#[test]
+fn the_review_lines_are_numbered_in_the_order_they_are_read() {
+    let drawn = include_str!("../../capsule_setup_wizard/src/render/screens/review/draw.rs");
+    let lines = drawn.split("Answer::edit(\"").skip(1);
+    let read: Vec<(&str, &str)> = lines
+        .map(|l| {
+            let mut said = l.split('"');
+            (said.next().unwrap(), said.nth(1).unwrap())
+        })
+        .collect();
+    let want = [
+        ("1", "Keyboard", KEYBOARD),
+        ("2", "Time zone", TIME_ZONE),
+        ("3", "Name", NAME),
+        ("4", "Computer", HOST),
+        ("5", "Mode", MODE),
+        ("6", "Wi-Fi", NETWORK),
+        ("7", "Wallpaper", APPEARANCE),
+        ("8", "Qwen model", QWEN),
+        ("9", "Installed software", LOCAL_SOFTWARE),
+    ];
+    assert_eq!(read, want.map(|(digit, name, _)| (digit, name)));
+    for (digit, name, screen) in want {
+        assert_eq!(review_target(u32::from(digit.as_bytes()[0])), Some(screen), "{name}");
+    }
+}
+
 #[test]
 fn back_leaves_an_edit_without_finishing_setup() {
     let mut nav = Navigation::default();
-    assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'5')), false), NETWORK);
+    assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'6')), false), NETWORK);
     assert_eq!(nav.apply(NETWORK, Outcome::Back, false), REVIEW);
     assert_eq!(nav.apply(REVIEW, Outcome::Back, false), LOCAL_SOFTWARE);
     assert_eq!(nav.apply(REVIEW, Outcome::Advance, false), DONE);
@@ -74,7 +103,7 @@ fn changing_from_install_to_desktop_requires_a_lock_choice() {
     assert_eq!(nav.apply(MODE, Outcome::Advance, false), LOCK);
 
     let mut nav = Navigation::default();
-    assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'8')), true), MODE);
+    assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'5')), true), MODE);
     assert_eq!(nav.apply(MODE, Outcome::Advance, false), LOCK);
     assert_eq!(nav.apply(LOCK, Outcome::Advance, false), REVIEW);
 }
