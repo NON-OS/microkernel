@@ -26,7 +26,7 @@ use nonos_app_skeleton::clients::vfs;
 const NO_DISK: [u32; 4] = [1, 2, 3, 7];
 
 /// True once vfs has settled the store from a NONOS disk. A store with an
-/// entry refused (status 9) is still a disk: one bad entry said the whole
+/// entry refused (status 14) is still a disk: one bad entry said the whole
 /// boot had none, closed every Qwen tier, and kept nothing setup chose.
 pub fn store_ready() -> bool {
     vfs::store_settled() == Ok(true) && vfs::store_status().is_ok_and(|s| !NO_DISK.contains(&s))

@@ -31,7 +31,7 @@ The rules are vfs's own, entry by entry:
     refused;
   - the digest (blk/store.rs verify): digest16 of the payload, unless zero.
 
-Any refusal is what vfs reports as store status 9. The exit status is 0 only
+Any refusal is what vfs reports as store status 14, entries left out. The exit status is 0 only
 for a store vfs stages whole."""
 
 import struct
@@ -127,7 +127,7 @@ def check(image):
         print(f"loaded {used} of {MAX_TOTAL_BYTES} bytes, streamed {STREAMED_MAX_BYTES - streams} "
               f"of {STREAMED_MAX_BYTES}; {refused} refused")
         if refused:
-            print("vfs would report store status 9")
+            print("vfs would report store status 14")
         return 1 if refused else 0
 
 

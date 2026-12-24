@@ -23,7 +23,7 @@ use crate::term::util::format_u64;
 
 // Report whether the on-device store behind the installed packages is
 // usable, so a failed install can be told apart from a broken store. A store
-// that loaded with a damaged entry left out (9) is usable; only the codes that
+// that loaded with a damaged entry left out (14) is usable; only the codes that
 // mean no disk was read say the boot has none (app_skeleton vfs store_disk).
 pub(super) fn status(state: &mut State) -> bool {
     match store_status() {
@@ -31,7 +31,7 @@ pub(super) fn status(state: &mut State) -> bool {
             state.scrollback.push_line(b"store healthy");
             true
         }
-        Ok(9) => {
+        Ok(14) => {
             state.scrollback.push_line(b"store loaded; a damaged entry was left out");
             true
         }

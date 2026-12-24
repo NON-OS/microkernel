@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Every store status vfs latches (capsule_vfs blk/status.rs) reads as a
 //! reason on the `linux` command's line, never as a bare number.
 
@@ -38,5 +37,6 @@ fn no_disk_and_a_slow_disk_are_told_apart() {
     assert!(store_why(1).contains("no disk"));
     assert!(store_why(2).contains("did not answer in time"));
     assert_ne!(store_why(1), store_why(2));
-    assert!(store_why(9).contains("damaged store entry"));
+    assert!(store_why(14).contains("damaged store entry"));
+    assert!(store_why(9).contains("none of it loaded"), "a damaged table is not one entry");
 }

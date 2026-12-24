@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Why the store has nothing for a program, in words, from the status vfs
 //! latched on its boot load (capsule_vfs blk/status.rs). The number alone
 //! ("the store reports error 2") told the person nothing. Pure, so the host
@@ -29,7 +28,8 @@ pub fn store_why(code: u32) -> &'static str {
         3 | 6 => "the store on this disk could not be read; it is damaged",
         7 => "the disk refused the read of the store",
         8 => "the store's table is not one vfs takes",
-        9 => "a damaged store entry was left out, and this may be it",
+        9 => "the store's table on this disk is damaged, so none of it loaded",
+        14 => "a damaged store entry was left out, and this may be it",
         11 => "the store does not fit in this machine's memory",
         _ => "the store did not load",
     }

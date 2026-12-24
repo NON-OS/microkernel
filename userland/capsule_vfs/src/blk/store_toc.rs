@@ -129,7 +129,7 @@ pub fn room_for(entries: &[TocEntry], name: &str) -> u64 {
 }
 
 /// One refused entry on the serial console, by name and why: a store with
-/// one entry refused reads as status 9, and the name says which.
+/// one entry refused reads as status 14, and the name says which.
 fn say_refused(what: &str, why: &str) {
     let line = alloc::format!("[VFS] store entry {what} refused: {why}");
     let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());

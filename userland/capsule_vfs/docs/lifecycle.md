@@ -19,9 +19,10 @@ How `capsule_vfs` starts, serves and fails, and what it implements today; part o
 ## Failure model
 
 - store status codes: 0 loaded, 1 no NONOS disk, 2 transport, 3 short read,
-  6 over budget, 7 refused read, 8 bad request, 9 bad container or a load that
-  left damaged entries out, 10 refused overwrite, 11 no memory, 12 no room. the
-  desktop shell raises "capsule store corrupted" for 3, 6 and 9.
+  6 over budget, 7 refused read, 8 bad request, 9 bad container, 10 refused
+  overwrite, 11 no memory, 12 no room, 14 a load that left damaged entries out.
+  the desktop shell says the store could not be read for 3, 6 and 9, and that
+  a damaged entry was left out and the rest loaded for 14.
 - store errors reach callers as `ENOSPC` (no room), `ENODEV` (no disk), `EIO`
   (a disk that failed) or `EUCLEAN` (a store that does not decode).
 - file-table errors map to `ENOENT`, `EBADF`, `ENOSPC`, `EACCES`, `EEXIST`,
