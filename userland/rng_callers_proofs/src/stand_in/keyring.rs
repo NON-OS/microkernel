@@ -18,7 +18,7 @@
 //! scrub routine, as the mounted files name them. The keyring keeps, per
 //! thread, each key it was handed.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 #[path = "../../../../src/security/keyring_capsule/error.rs"]
 mod keyring_error;
@@ -27,6 +27,12 @@ mod keyring_types;
 
 thread_local! {
     static STORED: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
+    static REFUSE_STORE: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The next stores are refused (`Full`), or taken again.
+pub fn refuse_store(refuse: bool) {
+    REFUSE_STORE.set(refuse);
 }
 
 /// Every key handed to the keyring on this thread.
@@ -39,6 +45,9 @@ pub mod keyring_capsule {
     pub use super::keyring_types::KeyType;
 
     pub fn store(_t: KeyType, data: &[u8], _expires: u64) -> Result<u32, KeyringCapsuleError> {
+        if super::REFUSE_STORE.get() {
+            return Err(KeyringCapsuleError::Full);
+        }
         super::STORED.with_borrow_mut(|s| {
             s.push(data.to_vec());
             Ok(s.len() as u32)
