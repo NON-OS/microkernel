@@ -8,7 +8,10 @@ submitting reveals, and what no way reveals.
 Which notes a transfer spends, who owns them, the asset of the transfer, value
 and recipient inside the pool: the proof is zero knowledge, nullifiers are
 unlinkable to the notes they spend, and every record has one shape (two
-inputs, three outputs, 1,234 bytes of ciphertext in one layout). Payment
+inputs, three outputs, 1,234 bytes of ciphertext in one layout:
+[`NF0`](../../../nox/vyper/src/shield_record.vy#L27 "NF0"),
+[`CM2`](../../../nox/vyper/src/shield_record.vy#L31 "CM2"),
+[`NOTES`](../../../nox/vyper/src/shield_record.vy#L18 "NOTES")). Payment
 ciphertexts use X-Wing (ML-KEM-768 with X25519), so they stay sealed while
 either holds.
 
@@ -35,18 +38,22 @@ the ciphertext and the payee of the fee
 ([`words`](../../../nox/vyper/src/shield_statement.vy#L26 "words"),
 [`c`](../../../nox/vyper/src/NoxShieldPool.vy#L113-L114 "keccak256")).
 
-## Mitigations the wallet applies
+## Amounts on chain
 
-- Every request leaves over Tor or Nym (`net.anon`), a fresh circuit per
-  transfer.
-- Amounts are rounded, withdrawals split, and the fee quantised.
-- A deposit and a later withdrawal of a similar amount are spaced in time.
+No wallet submits to this pool yet: `NoxShieldPool` is not in the
+deployment plan of the devnet, and its slot stays empty
+([`userland/nonos_nox_config/src/deploy/devnet.rs:29`](../../../userland/nonos_nox_config/src/deploy/devnet.rs#L29 "NoxShieldPool")).
+The pool itself moves public value only in units of 10^9 base units: every
+deposit, payout, fee and tip is a count of units times that unit
+([`UNIT`](../../../nox/vyper/src/shield_record.vy#L21 "UNIT"),
+[`a_in`](../../../nox/vyper/src/NoxShieldPool.vy#L102 "a_in"),
+[`send`](../../../nox/vyper/src/NoxShieldPool.vy#L122 "UNIT")).
 
 ## Dependencies
 
-- **Zero knowledge of the transfer proof.** NON-OS/STARKs' format 8 salts
+- **Zero knowledge of the transfer proof.** Format 8 of NON-OS/STARKs salts
   every leaf of every Merkle tree (NON-OS/STARKs 2e2563f), so no two proofs
-  share a digest and a guessable amount cannot be tested offline against a
+  share a digest and a guessable amount cannot be tested offline against
   the opened paths of the proof. The privacy of the pool rests on it (risk P-1 in
   [risks](risks.md)).
 - **The wallet randomness.** Every blinding and note secret comes from the
