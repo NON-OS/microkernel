@@ -47,6 +47,8 @@ mod parker_tests;
 #[cfg(test)]
 mod port_sweep_tests;
 #[cfg(test)]
+mod root_unplug_tests;
+#[cfg(test)]
 mod sweep_answer;
 #[cfg(test)]
 mod sweep_rng;

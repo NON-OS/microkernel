@@ -71,3 +71,10 @@ impl Host for Fake {
         self.lines.push(String::from_utf8_lossy(line).into_owned());
     }
 }
+
+/// The root ports the tests unplug a hub from: none is addressed here.
+impl nonos_usb_hub::RootHost for Fake {
+    fn address_root(&mut self, _slot: u8, _port: u8) -> Result<u8, i32> {
+        Err(nonos_usb_hub::E_INVAL)
+    }
+}
