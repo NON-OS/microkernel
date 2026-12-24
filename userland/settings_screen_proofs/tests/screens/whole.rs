@@ -21,12 +21,19 @@
 use nonos_audio_proto::{FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKER, OUTPUT_READY};
 use nonos_policy_proto::enum_table;
 use nonos_toolkit::widgets::Rect;
+use nonos_wifi_client::SavedError;
 use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::schema::rows::Row;
 use settings_screen_proofs::settings::section::{Section, SECTIONS};
 use settings_screen_proofs::settings::state::audio_output::AudioOutput;
 use settings_screen_proofs::settings::state::clock::Clock;
 use settings_screen_proofs::settings::state::nym_cover::NymCover;
+use settings_screen_proofs::settings::state::wifi::answer::{STILL_OUT, WAITED};
+use settings_screen_proofs::settings::state::wifi::refusal::{
+    NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF,
+};
+use settings_screen_proofs::settings::state::wifi::step::{LOST, TIMED_OUT};
+use settings_screen_proofs::settings::state::wifi::REMEMBERED;
 use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::row::whole;
@@ -76,6 +83,25 @@ pub fn no_row_is_cut_at_the_usual_text_size() {
     let rates = |profile| NymCover::Rates { profile, out_kib: 1999, in_kib: 1999 };
     for nym_cover in [NymCover::NoService, rates(0), rates(1)] {
         lost.extend(cut(&State { nym_cover, ..page(Section::Network) }));
+    }
+    let saved = [
+        SavedError::NoStore,
+        SavedError::NotKept,
+        SavedError::NoTpm,
+        SavedError::KeyFailed,
+        SavedError::Unreadable,
+        SavedError::Damaged,
+        SavedError::NotSavable,
+    ]
+    .map(SavedError::text);
+    // BootChanged names the kernel, firmware or Secure Boot change in full,
+    // which this row cannot hold; it is the one notice still cut here.
+    let said = [STILL_OUT, WAITED, LOST, TIMED_OUT, REMEMBERED, "Forgotten"];
+    let refused = [NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF];
+    for notice in said.into_iter().chain(refused).chain(saved) {
+        let mut s = page(Section::Wifi);
+        s.wifi.notice = Some(notice);
+        lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {notice:?}")));
     }
     assert!(lost.is_empty(), "{lost:#?}");
 }

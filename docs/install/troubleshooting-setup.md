@@ -28,7 +28,7 @@ A Wi-Fi join ends with one of these lines:
 | `This driver cannot join networks yet` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L39 "CANNOT_JOIN")) | the iwlwifi driver cannot join on this card |
 | `The driver did not answer` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L40 "NO_REPLY")) | the driver stopped answering; collect the log |
 
-Remembering a network can fail with `No NØNOS store on this boot disk`, `This boot keeps nothing across reboots` (Amnesic chosen), `No TPM to seal the passphrase with`, or, after a firmware or kernel change, `Sealed before a kernel, firmware or Secure Boot change` ([error.rs](../../userland/nonos_wifi_client/src/saved/error.rs#L42 "NoStore")).
+Remembering a network can fail with `No NØNOS store on this boot disk`, `Nothing is kept past this boot` (Amnesic chosen), `No TPM to seal the passphrase with`, or, after a firmware or kernel change, `Sealed before a kernel, firmware or Secure Boot change` ([error.rs](../../userland/nonos_wifi_client/src/saved/error.rs#L42 "NoStore")).
 
 ## The installer
 
