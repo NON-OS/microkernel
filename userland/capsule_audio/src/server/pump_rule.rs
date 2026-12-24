@@ -18,10 +18,18 @@
 //! driver refuses (driver.usb_audio0 before a headset is bound answers
 //! E_NODEV) leaves it stopped, so the next step asks again; a WRITE_PCM
 //! answered E_NODEV means the driver lost its device and dropped the
-//! stream, which must be started again once it has one. Pure, so
-//! audio_proto_proofs holds it.
+//! stream, which must be started again once it has one. A WRITE_PCM the
+//! driver did not answer is the same: it died or hung, and the period
+//! taken from the clients was dropped while they were told it played.
+//! Pure, so audio_proto_proofs holds it.
 
 use super::proto::E_NODEV;
+
+/// `write_pcm_status` when the driver gave no answer in time: a driver
+/// that died or hung, whose stream plays nothing.
+pub const NO_ANSWER: i32 = i32::MIN;
+/// `write_pcm_status` when the period did not fit a request.
+pub const NOT_FRAMED: i32 = i32::MIN + 1;
 
 /// Running after a START the driver answered `accepted`.
 pub fn started(accepted: bool) -> bool {
@@ -30,7 +38,7 @@ pub fn started(accepted: bool) -> bool {
 
 /// Still running after a WRITE_PCM the driver answered `status`.
 pub fn still_running(status: i32) -> bool {
-    status != E_NODEV
+    status != E_NODEV && status != NO_ANSWER
 }
 
 /// Whether the output is chosen again now: on the tidy tick, or at once when
