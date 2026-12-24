@@ -528,7 +528,11 @@ fn a_listener_does_not_outlive_the_engine_that_registered_it() {
         assert_eq!(old.dispatch_event(0, "stale-check"), 1, "the old page's own listener fires");
     }
     let new = page();
-    assert_eq!(new.dispatch_event(0, "stale-check"), 0, "the old page's listener fired on the new page");
+    assert_eq!(
+        new.dispatch_event(0, "stale-check"),
+        0,
+        "the old page's listener fired on the new page"
+    );
 }
 
 /// A listener that removes itself while it runs, with nothing else holding
@@ -546,7 +550,11 @@ fn a_listener_that_removes_itself_runs_to_its_end() {
          });",
     );
     assert_eq!(e.dispatch_event(0, "self-remove"), 1);
-    assert_eq!(e.eval("String(globalThis.after)"), "200", "the listener ran on after removing itself");
+    assert_eq!(
+        e.eval("String(globalThis.after)"),
+        "200",
+        "the listener ran on after removing itself"
+    );
     assert_eq!(e.dispatch_event(0, "self-remove"), 0, "and is gone");
 }
 
@@ -557,7 +565,9 @@ fn a_dropped_engine_gives_its_listener_slots_back() {
     let _turn = one_page_at_a_time();
     for _ in 0..3 {
         let e = page();
-        e.eval("for (var i = 0; i < 400; i++) document.addEventListener('room-check', function(){});");
+        e.eval(
+            "for (var i = 0; i < 400; i++) document.addEventListener('room-check', function(){});",
+        );
         assert_eq!(e.dispatch_event(0, "room-check"), 400, "every listener registered");
     }
 }
@@ -574,7 +584,11 @@ fn a_parked_navigation_does_not_outlive_its_page() {
     }
     let new = page();
     assert_eq!(new.take_navigation(), None, "the old page's address was taken on the new page");
-    assert_eq!(new.take_history_step(), None, "the old page's history step was taken on the new page");
+    assert_eq!(
+        new.take_history_step(),
+        None,
+        "the old page's history step was taken on the new page"
+    );
 }
 
 /// An event type that is not a string throws, as the does of a browser, and
@@ -589,4 +603,22 @@ fn a_listener_type_with_no_string_throws_and_registers_nothing() {
          catch (x) { r.push(x) } r.join(',')",
     );
     assert_eq!(got, "true,7");
+}
+
+/* What a page reads of the machine says no more than the requests do, and
+ * the same for every NONOS: the agent, platform and languages the headers
+ * carry, no referrer, UTC, and a clock in whole milliseconds. */
+#[test]
+fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    let req = include_str!("../../capsule_browser/src/browser/http/request.rs");
+    let ua = req.split("pub const USER_AGENT: &str = \"").nth(1).and_then(|s| s.split('"').next());
+    assert_eq!(Some(e.eval("navigator.userAgent").as_str()), ua);
+    assert!(req.contains("Accept-Language: en-US,en;q=0.5\\r\\n"));
+    assert_eq!(e.eval("navigator.language+'|'+navigator.languages.join()"), "en-US|en-US,en");
+    assert_eq!(e.eval("navigator.platform"), "Win32", "as the agent string says");
+    assert_eq!(e.eval("typeof document.referrer+':'+document.referrer"), "string:");
+    assert_eq!(e.eval("String(new Date(0).getTimezoneOffset())"), "0", "UTC");
+    assert_eq!(e.eval("String(performance.now()%1)"), "0", "whole milliseconds");
 }
