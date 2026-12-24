@@ -57,7 +57,11 @@ python3 tools/nonos-pcap-egress EGRESS --ingress INGRESS --json report.json
 - a consensus sent in the egress, or from the address of an authority on another port;
 - 802.1Q, LLDP, ICMP with a payload, and GRE.
 
-It also covers the identity rules, a capture cut inside a record (2000 cuts, each unreadable), 2000 corrupted copies (each a verdict or unreadable, never an exception), the empty and incomplete minimums, and the allow-list against the sources. `mutants.py` undoes each rule in turn and requires the self-test to fail on every one: 26 mutants, all caught. The flake `static-abi` check runs both (`tools/nix/checks.nix`).
+It also covers the identity rules, a capture cut inside a record (2000 cuts, each unreadable), 2000 corrupted copies (each a verdict or unreadable, never an exception), the empty and incomplete minimums, and the allow-list against the sources. In each of off, Nym and Tor, a lookup over UDP or TCP 53, DoT or mDNS, and a time query, each fails as its own kind.
+
+The self-test also reads the tree for whatever could send (`reach.py`). Every capsule whose signed peer list names the stack, net.raw or a network card must be one the file says why for. Every network-card driver must be a card the kernel holds to its stack (`src/services/registry/nics.rs`). Every Wi-Fi driver must ask `link_admits` before it takes a frame. The profile with no network (`airgapped`) must carry no network capsule, no network-card driver and no Bluetooth, so offline nothing can send. Each rule is planted once in a copy of the tree and must be named.
+
+`mutants.py` undoes each rule in turn and requires the self-test to fail on every one: 48 mutants, all caught. The flake `static-abi` check runs both (`tools/nix/checks.nix`).
 
 `scripts/no_telemetry_qemu_capture.sh` is the boot form (`make
 nonos-mk-no-telemetry-capture`, `mk/50-ci.mk`). With
