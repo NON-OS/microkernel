@@ -23,11 +23,16 @@
 use super::fake_server::Wire;
 use crate::stream::connect_unauthenticated;
 
+/// The curl-shaped hello, which offers the suite, with no chain to check.
+fn common(wire: &mut Wire) -> crate::stream::Stream {
+    crate::stream::open(wire, b"relay.example", None, None, false).expect("handshake")
+}
+
 #[test]
 fn a_handshake_over_aes_256_and_sha384_completes_and_carries_data() {
     let mut wire = Wire::new();
     wire.suite = 0x1302;
-    let mut stream = connect_unauthenticated(&mut wire, b"relay.example").expect("handshake");
+    let mut stream = common(&mut wire);
     let app = wire.app.clone().expect("the server's keys");
     assert_eq!(app.suite, 0x1302);
     assert_eq!(app.client_secret().len(), 48);
@@ -41,6 +46,20 @@ fn a_handshake_over_aes_256_and_sha384_completes_and_carries_data() {
     let plain = crate::record_open::open(0x1302, &app.client_key, &app.client_iv, 0, record)
         .expect("sealed under the client's AES-256 key");
     assert_eq!(&plain[..15], b"from the client");
+}
+
+// Tor's link offers ChaCha20 and AES-128 alone; a server that answers with
+// the suite it was not offered is refused, as RFC 8446 4.1.3 has it.
+#[test]
+fn a_suite_the_hello_did_not_offer_is_refused() {
+    let mut wire = Wire::new();
+    wire.suite = 0x1302;
+    assert!(connect_unauthenticated(&mut wire, b"relay.example").is_err());
+    for suite in [0x1301, 0x1303] {
+        let mut wire = Wire::new();
+        wire.suite = suite;
+        assert!(connect_unauthenticated(&mut wire, b"relay.example").is_ok(), "{suite:#06x}");
+    }
 }
 
 #[test]

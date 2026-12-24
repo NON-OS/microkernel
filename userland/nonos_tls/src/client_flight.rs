@@ -19,9 +19,22 @@ use alloc::vec::Vec;
 
 use super::flight::ClientFlight;
 
+/// The ClientHello every caller sends but Tor's link: curl's
+/// (`client_hello_common.rs`).
+pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
+    flight(host, false)
+}
+
+/// The ClientHello of Tor's link to a relay, as it has always been sent
+/// (`client_hello.rs`): its relays answer it, and it is not changed without
+/// a run against them.
+pub fn client_flight_link(host: &[u8]) -> Option<ClientFlight> {
+    flight(host, true)
+}
+
 /// The private keys are drawn into the boxes of the flight, so no stack copy
 /// of either is ever made; a flight dropped on a failure is wiped.
-pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
+fn flight(host: &[u8], link: bool) -> Option<ClientFlight> {
     let mut flight = ClientFlight {
         record: Vec::new(),
         handshake: Vec::new(),
@@ -48,8 +61,17 @@ pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
         return None;
     }
     let p256_public = super::p256_share::generate(&mut flight.p256_private)?;
-    flight.handshake =
-        super::client_hello::client_hello(host, &random, &session, &public, &p256_public);
+    flight.handshake = if link {
+        super::client_hello::client_hello(host, &random, &session, &public, &p256_public)
+    } else {
+        super::client_hello_common::client_hello_common(
+            host,
+            &random,
+            &session,
+            &public,
+            &p256_public,
+        )
+    };
     flight.record = super::record::handshake_record(&flight.handshake);
     Some(flight)
 }

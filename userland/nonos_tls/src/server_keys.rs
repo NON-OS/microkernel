@@ -28,6 +28,10 @@ use super::transcript::Transcript;
 pub fn server_keys(client: &ClientFlight, record: &[u8]) -> Option<ServerContext> {
     let (server_hello, used) = first_handshake(record)?;
     let (suite, peer) = super::server_hello::key_share(server_hello)?;
+    // RFC 8446 4.1.3: a suite the client did not offer ends the handshake.
+    if !offered(&client.handshake, suite) {
+        return None;
+    }
     let mut shared = [0u8; 32];
     if !agree(client, &peer, &mut shared) {
         super::traffic_keys::wipe(&mut shared);
@@ -72,4 +76,13 @@ fn first_handshake(record: &[u8]) -> Option<(&[u8], usize)> {
     } else {
         None
     }
+}
+
+/// Whether the ClientHello `hello` offered `suite`.
+pub(super) fn offered(hello: &[u8], suite: u16) -> bool {
+    let read = |at: usize| super::read::u16_at(hello, at);
+    let Some(&sid) = hello.get(4 + 2 + 32) else { return false };
+    let at = 4 + 2 + 32 + 1 + sid as usize;
+    let Some(len) = read(at) else { return false };
+    (0..len as usize / 2).any(|i| read(at + 2 + 2 * i) == Some(suite))
 }

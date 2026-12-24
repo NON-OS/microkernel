@@ -10,19 +10,34 @@ certificate check, not one per capsule. It is `no_std`.
 
 - In the caller: the transcript hash (SHA-256 and SHA-384), HKDF and the key
   schedule, and the record ciphers, ChaCha20-Poly1305, AES-128-GCM and
-  AES-256-GCM. These
-  touch the traffic secrets, which already live in the memory of the caller.
+  AES-256-GCM. These touch the traffic secrets, which already live in the
+  memory of the caller.
 - In `crypto_pool`: the X25519 agreement and every signature check (RSA-PSS,
   RSA PKCS#1 v1.5 and ECDSA). A P-256 ECDHE share, for servers that refuse
   X25519, is computed in the caller with `p256`.
 
 ## The handshake
 
-- Cipher suites `TLS_CHACHA20_POLY1305_SHA256` and `TLS_AES_128_GCM_SHA256`;
-  groups X25519 and secp256r1; SNI; a HelloRetryRequest is answered.
-- Signature schemes advertised are only those the verifier handles:
-  `rsa_pss_rsae_sha256` and `_sha384`, `ecdsa_secp256r1_sha256`,
-  `ecdsa_secp384r1_sha384` and `rsa_pkcs1_sha256`.
+Two ClientHellos are sent. Tor's link to a relay (`connect_unauthenticated`)
+and the browser (`client_flight_link`) send the one they always have:
+ChaCha20-Poly1305 and AES-128-GCM, five extensions (`client_hello.rs`).
+Every other caller sends the one curl 8.5.0
+with OpenSSL 3.0.13 (Ubuntu 24.04) sends for `curl --http1.1`, byte for byte
+but for its random values and a P-256 key share beside the X25519 one: the
+same suites, extensions, groups, signature schemes and padding, and so the
+same JA3 and JA4 (`client_hello_common.rs`). `tls_proofs` holds it against a
+capture of that curl, and `--features local-server` runs it against a local
+`openssl s_server`.
+
+- Tor's link offers `TLS_CHACHA20_POLY1305_SHA256` and
+  `TLS_AES_128_GCM_SHA256`, groups X25519 and secp256r1, SNI, and only the
+  signature schemes the verifier handles: `rsa_pss_rsae_sha256` and
+  `_sha384`, `ecdsa_secp256r1_sha256`, `ecdsa_secp384r1_sha384` and
+  `rsa_pkcs1_sha256`. The curl hello also offers `TLS_AES_256_GCM_SHA384`,
+  keyed over SHA-384, and curl's full list of schemes, of which a server
+  picks by its key: RSA, P-256 and P-384 keys are verified; an Ed25519,
+  P-521 or RSA-PSS key ends the handshake, as it did before.
+- A server that chooses a suite the hello did not offer is refused.
 - `verify_chain` (`src/chain_walk.rs`) checks that the leaf names the host and
   is inside its validity window, that each certificate is signed by the next,
   and that the top one is a pinned root or is signed by a root found by its

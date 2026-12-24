@@ -44,11 +44,11 @@ pub use application_plaintext::{application_plaintext, application_plaintext_cac
 pub use application_request::application_request;
 pub use cert_dns_match::matches as cert_names_host;
 pub use cert_problem::CertProblem;
-pub use client_flight::client_flight;
+pub use client_flight::{client_flight, client_flight_link};
 pub use handshake_alert::handshake_alert;
 pub use handshake_state::{Answer, HandshakeState, Progress, Refusal, Start};
-pub use traffic_keys::TrafficKeys;
 pub use session::{Io, SessionError};
+pub use traffic_keys::TrafficKeys;
 
 /* The stand-in C library, so a caller's proof can read the call counts. */
 pub use nonos_libc as shim;

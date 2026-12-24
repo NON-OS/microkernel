@@ -33,23 +33,26 @@ use super::types::Stream;
 
 /// Handshake with a peer whose certificate is not expected to chain to a public
 /// root, and return a session that stays open.
+/// It sends the ClientHello of Tor's link (`client_flight_link`).
 pub fn connect_unauthenticated<S: Io>(io: &mut S, sni: &[u8]) -> Result<Stream, SessionError> {
-    open(io, sni, None, None)
+    open(io, sni, None, None, true)
 }
 
 /// Handshake with `host`, whose chain must verify for it at `now` before the
 /// session is returned; `SessionError::Certificate` when it does not.
 pub fn connect<S: Io>(io: &mut S, host: &[u8], now: u64) -> Result<Stream, SessionError> {
-    open(io, host, Some(now), None)
+    open(io, host, Some(now), None, false)
 }
 
-pub(super) fn open<S: Io>(
+pub(crate) fn open<S: Io>(
     io: &mut S,
     sni: &[u8],
     now: Option<u64>,
     until: Option<i64>,
+    link: bool,
 ) -> Result<Stream, SessionError> {
-    let client = crate::client_flight(sni).ok_or(SessionError::Init)?;
+    let client = if link { crate::client_flight_link(sni) } else { crate::client_flight(sni) };
+    let client = client.ok_or(SessionError::Init)?;
     let stop = handshake_end(until, io.patience_ms());
     io.write_all(&client.record)?;
 

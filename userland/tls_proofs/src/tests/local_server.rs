@@ -18,7 +18,8 @@
 //! demand only: `NONOS_TLS_SERVER=127.0.0.1:4433 cargo test --release
 //! --features local-server local_server -- --nocapture`. Run once for each
 //! suite the server is limited to with `-ciphersuites`: the handshake, the
-//! client Finished the server checks, one request and its answer.
+//! client Finished the server checks, one request and its answer. The
+//! curl-shaped hello is sent, or Tor's link one with NONOS_TLS_LINK=1.
 
 use std::io::{ErrorKind, Read, Write};
 use std::net::TcpStream;
@@ -48,8 +49,12 @@ fn local_server_answers_a_request_over_the_suite_it_chose() {
     let tcp = TcpStream::connect(addr).expect("tcp");
     tcp.set_read_timeout(Some(Duration::from_millis(200))).expect("timeout");
     let mut io = Tcp(tcp);
-    let mut stream =
-        crate::stream::connect_unauthenticated(&mut io, b"localhost").expect("handshake");
+    // NONOS_TLS_LINK=1 sends Tor's link hello; otherwise the curl-shaped one.
+    let mut stream = if std::env::var("NONOS_TLS_LINK").is_ok() {
+        crate::stream::connect_unauthenticated(&mut io, b"localhost").expect("handshake")
+    } else {
+        crate::stream::open(&mut io, b"localhost", None, None, false).expect("handshake")
+    };
     stream.write_all(&mut io, b"GET / HTTP/1.0\r\n\r\n").expect("request");
     let (mut got, start) = (Vec::new(), Instant::now());
     while !got.windows(4).any(|w| w == b"\r\n\r\n") && start.elapsed() < Duration::from_secs(5) {

@@ -30,6 +30,8 @@ mod seal;
 mod settle;
 mod types;
 
+#[cfg(test)]
+pub(crate) use connect::open;
 pub use connect::{connect, connect_unauthenticated};
 pub use connect_until::connect_until;
 pub use types::Stream;
