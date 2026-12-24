@@ -16,8 +16,7 @@
 
 // The broker vector pool as src/hardware/broker/irq/slots/bitmap.rs keeps
 // it: a run never reaches past the 64 vectors, two runs never share one, a
-// run that does not fit takes nothing, and a run freed past the pool frees
-// nothing.
+// run that does not fit takes nothing, and a free out of range frees nothing.
 
 extern crate std;
 
@@ -113,7 +112,18 @@ fn a_free_past_the_pool_frees_nothing() {
     assert_eq!(try_alloc_contiguous(BROKER_VEC_COUNT), Some(0));
     free_contiguous(BROKER_VEC_COUNT - 4, 8);
     free_contiguous(0, BROKER_VEC_COUNT + 1);
+    free_contiguous(usize::MAX - 1, 4);
     free_contiguous(5, 0);
+    assert_eq!(try_alloc_slot(), None);
+}
+
+#[test]
+fn a_slot_past_the_pool_frees_nothing() {
+    let _pool = empty_pool();
+    assert_eq!(try_alloc_contiguous(BROKER_VEC_COUNT), Some(0));
+    for idx in [BROKER_VEC_COUNT, BROKER_VEC_COUNT + 1, 127, usize::MAX] {
+        free_slot(idx);
+    }
     assert_eq!(try_alloc_slot(), None);
 }
 
