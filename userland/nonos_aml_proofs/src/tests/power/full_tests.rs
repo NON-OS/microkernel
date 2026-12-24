@@ -40,6 +40,7 @@ fn battery(i: BatteryInfo, s: BatteryStatus) -> Battery {
         status: Some(s),
         told: 0,
         unread_said: 0,
+        good: None,
     }
 }
 
