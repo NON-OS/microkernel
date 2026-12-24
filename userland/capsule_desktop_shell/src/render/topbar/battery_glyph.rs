@@ -18,7 +18,7 @@
 //! healthy, amber when low. Drawn only for a reading the kernel gave.
 
 use crate::render::surface::surface;
-use crate::render::ui_font::scale;
+use crate::render::ui_font::glyph_scale as scale;
 use crate::state::Context;
 
 pub(super) fn battery_glyph(ctx: &Context, x: u32, y: u32, pct: Option<u32>) {

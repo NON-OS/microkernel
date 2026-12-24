@@ -28,7 +28,7 @@ use super::net_glyph::net_glyph;
 use super::search_box::{fitted, has_gauge};
 use crate::render::layout::menubar_rect;
 use crate::render::text_aa::text_aa_bytes;
-use crate::render::ui_font::{px, scale, top_y_centered, STATUS_PX};
+use crate::render::ui_font::{glyph_scale, px, top_y_centered, STATUS_PX};
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::indicators::{battery, battery_text};
 use crate::state::Context;
@@ -53,7 +53,7 @@ pub(super) fn status(ctx: &Context) {
         return;
     };
     super::tray::tray(ctx, x);
-    let glyph_y = bar.y + (bar.h - 12 * scale()) / 2;
+    let glyph_y = bar.y + (bar.h - 12 * glyph_scale()) / 2;
     let text_y = top_y_centered(bar.y, bar.h, STATUS_PX);
     if !btext.is_empty() {
         if has_gauge(btext) {

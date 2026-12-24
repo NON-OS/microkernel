@@ -18,7 +18,7 @@
 //! shared paint layer so it scales with everything else.
 
 use crate::render::surface::surface;
-use crate::render::ui_font::scale;
+use crate::render::ui_font::glyph_scale as scale;
 use crate::state::Context;
 
 pub(super) fn search_glyph(ctx: &Context, x: u32, y: u32) {

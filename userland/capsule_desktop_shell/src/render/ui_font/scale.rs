@@ -45,6 +45,17 @@ pub fn scale() -> u32 {
     (QUARTERS.load(Ordering::Relaxed) / 4).max(1)
 }
 
+/// Whole drawing pixels per logical pixel for the status icons, which sit in a
+/// line of type: the display scale grown by the chosen text size, held to
+/// whole pixels by the rule of `scale`, so at the larger sizes the icons
+/// grow with the words beside them. The room kept for an icon is taken
+/// through this too.
+pub fn glyph_scale() -> u32 {
+    use nonos_toolkit::font::ttf::text_scale::{scale as text, ONE};
+    let quarters = u64::from(QUARTERS.load(Ordering::Relaxed)) * u64::from(text()) / u64::from(ONE);
+    u32::try_from(quarters / 4).unwrap_or(u32::MAX).max(1)
+}
+
 /// Convert a logical point size to device pixels. Draw and measure both route
 /// through here, so they cannot disagree about how large a glyph is.
 pub fn scaled(px: f32) -> f32 {

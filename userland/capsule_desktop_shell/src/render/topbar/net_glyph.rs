@@ -19,7 +19,7 @@
 //! judged nothing past the network answers.
 
 use crate::render::surface::surface;
-use crate::render::ui_font::scale;
+use crate::render::ui_font::glyph_scale as scale;
 use crate::state::Context;
 use nonos_toolkit::paint::PaintBuffer;
 
