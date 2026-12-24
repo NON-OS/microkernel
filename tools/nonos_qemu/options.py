@@ -6,7 +6,7 @@
 
 import argparse
 
-from . import dev_chain, lanes, link_change, machine
+from . import dev_chain, fetch_host, lanes, link_change, machine
 
 # The smallest disk the installer takes is 2177 MiB (MIN_DISK_SECTORS in
 # userland/nonos_disk/src/layout/sizes.rs), so a smaller target only tests
@@ -69,6 +69,9 @@ def parse(description, target_dir):
                     help="the local test chain lane: the RPC a development image dials for it "
                          f"reaches the node on 127.0.0.1:PORT (default {dev_chain.DEFAULT_PORT}), "
                          "the anvil node nox/vyper/tools/devnet.py fills (dev_chain.py)")
+    ap.add_argument("--fetch-host", action="store_true",
+                    help=f"one fixed plain page at http://{fetch_host.GUEST}/ on the user network, "
+                         "for a booted fetch that needs no internet (fetch_host.py)")
     ap.add_argument("--capture", metavar="PCAP",
                     help="write every frame the guest sends to this capture, and what it is sent to "
                          "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
