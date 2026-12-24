@@ -26,7 +26,7 @@
 use crate::compositor_client::push_damage_commit;
 use crate::render::layout::Rect;
 use crate::render::toasts::place::toast_rect;
-use crate::render::{menubar_menu, menubar_rect, paint_chrome, paint_chrome_in, Changed};
+use crate::render::{menubar_menu, menubar_rect, paint_chrome, paint_chrome_parts, Changed};
 use crate::state::taskbar::{
     dock_owed as owed_by_dock, dropdown_parts, part_frame, settle_drawn, Area, Parts,
 };
@@ -104,7 +104,7 @@ pub(super) fn owed_parts(ctx: &Context, changed: &[Area], dock_owed: bool) -> Op
 /// screen, every one when the compositor took neither.
 pub(super) fn show_parts(ctx: &mut Context, parts: Parts) {
     let (x, y, w, h) = parts.first();
-    let painted = paint_chrome_in(ctx, Changed::Part(x, y, w, h));
+    let painted = paint_chrome_parts(ctx, Changed::Part(x, y, w, h), parts.as_slice());
     for &(x, y, w, h) in painted.owed().of(parts.as_slice()) {
         let rid = ctx.issue_request_id();
         let _ = push_damage_commit(ctx.ports.compositor_port, rid, x, y, w, h);

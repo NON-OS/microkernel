@@ -42,6 +42,11 @@ pub struct Context {
     pub back: alloc::vec::Vec<u32>,
     /// Whether the heap last refused that frame (render/back_refused.rs).
     pub back_refused: crate::render::back_refused::BackRefused,
+    /// The rows a band frame being painted clears and copies, None for a
+    /// frame drawn whole (render/band_frame.rs).
+    pub band: Option<crate::render::band_frame::Rows>,
+    /// The rows each surface's two backings may differ in.
+    pub apart: crate::render::band_frame::Apart,
     pub tray: TrayTable,
     pub taskbar: TaskbarState,
     #[cfg(feature = "desktop-dock")]

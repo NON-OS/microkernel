@@ -16,6 +16,7 @@
 
 pub mod attention;
 pub mod back_refused;
+pub mod band_frame;
 mod blit;
 mod blit_mean;
 mod blit_over;
@@ -73,7 +74,7 @@ mod whole_prompt;
 
 #[cfg(feature = "desktop-dock")]
 pub use bottom_taskbar::{dock_lit, dock_tile_hit, paint_bottom_taskbar};
-pub use chrome::{paint_chrome, paint_chrome_in, Changed};
+pub use chrome::{paint_chrome, paint_chrome_in, paint_chrome_parts, Changed};
 pub use icons::draw_app_icon;
 #[cfg(feature = "desktop-dock")]
 pub use icons::draw_tool_icon;

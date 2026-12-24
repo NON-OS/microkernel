@@ -20,4 +20,6 @@
 
 pub use demo_screen_proofs::desk;
 pub use demo_screen_proofs::render;
+pub use demo_screen_proofs::server;
 pub use demo_screen_proofs::state;
+pub use demo_screen_proofs::vfs_client;
