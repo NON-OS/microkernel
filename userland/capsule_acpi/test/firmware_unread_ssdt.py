@@ -25,7 +25,11 @@ unread.aml: a lid whose _LID answers a string, and a battery that _STA says
 is there, whose _BIF says what it holds and whose _BST answers a string, so
 the ACPI service says in plain words a lid that cannot be read
 (buttons/lid_rule.rs) and a battery whose charge cannot be
-(power/unread_words.rs).
+(power/unread_words.rs). On the same table, a device whose PCI interrupt
+routing table (_PRT) holds one good entry and one whose pin is past INTD,
+so the service keeps the first and says in plain words why it refused the
+second (boot/prt_words.rs). Nothing is routed by it: the routes are only
+reported and counted.
 
     python3 firmware_unread_ssdt.py           writes both
     python3 firmware_unread_ssdt.py --check   exits 1 if a file differs"""
@@ -70,6 +74,22 @@ def battery():
     return aml.device("BAT9", body)
 
 
+# _PRT (6.2.13): address (device in the high word, 0xFFFF any function),
+# pin (0 to 3, INTA to INTD), source (0: the index is a GSI), index.
+PRT_KEPT = (0x0000FFFF, 0, 0, 16)
+PRT_REFUSED = (0x0001FFFF, 7, 0, 17)
+
+
+def prt_entry(entry):
+    address, pin, source, index = entry
+    return aml.package([aml.dword(address), aml.byte(pin), aml.byte(source), aml.byte(index)])
+
+
+def routes():
+    table = aml.package([prt_entry(PRT_KEPT), prt_entry(PRT_REFUSED)])
+    return aml.device("PRT9", aml.name("_PRT", table))
+
+
 def ssdt(table_id, devices):
     body = aml.scope(b"\\_SB_", devices)
     old = aml.TABLE_ID
@@ -85,7 +105,7 @@ def lid_open():
 
 
 def unread():
-    return ssdt(b"UNREAD  ", lid(string("open")) + battery())
+    return ssdt(b"UNREAD  ", lid(string("open")) + battery() + routes())
 
 
 def main(argv):

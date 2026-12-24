@@ -288,8 +288,10 @@ machine = ["--lane", "acpi-loop"]
 alone = true
 # On the same boot, a lid whose _LID and a battery whose _BST answer a string
 # (unread.aml, capsule_acpi/test/firmware_unread_ssdt.py): each is said in
-# plain words, and the battery told to the kernel as there, charge unknown.
-pass = ["line:[ACPI] Lid: the firmware does not say whether it is open, so closing it may not lock or blank the screen", "line:[ACPI] Battery: the firmware did not give the battery's charge (_BST)", "line:[ACPI] power battery=yes charge=unknown", "line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
+# plain words, and the battery told to the kernel as there, charge unknown;
+# and a routing table (_PRT) whose second entry names a pin past INTD: that
+# entry is refused in plain words and the first is kept.
+pass = ["line:[ACPI] Lid: the firmware does not say whether it is open, so closing it may not lock or blank the screen", "line:[ACPI] prt \\_SB_.PRT9 slot=0 pin=0 gsi=16", "line:[ACPI] The PCI interrupt route at entry 1 of \\_SB_.PRT9's routing table (_PRT) was refused: its pin is past the fourth (INTD); the bridge's other routes are kept", "line:[ACPI] Battery: the firmware did not give the battery's charge (_BST)", "line:[ACPI] power battery=yes charge=unknown", "line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
 
 [[row]]
 # The ACPI service on one core and 256 MiB: it starts, ends its first publish

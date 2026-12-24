@@ -17,7 +17,8 @@
 """The lid-open and unread SSDTs (firmware_unread_ssdt.py): the files
 checked in are what their source makes, each a table by length and
 checksum, the lid's _LID says open in one and answers a string in the
-other, and the battery is there with its capacity given and its charge not.
+other, the battery is there with its capacity given and its charge not,
+and the routing table holds one entry to keep and one to refuse.
 
     python3 -m unittest userland/capsule_acpi/test/test_firmware_unread_ssdt.py"""
 
@@ -65,3 +66,13 @@ class FirmwareUnreadSsdt(unittest.TestCase):
         self.assertIn(b"_BIF" + bytes([0x00, 0xA4, 0x12]), unread)
         self.assertIn(b"_BST" + bytes([0x00, 0xA4, 0x0D]) + b"unknown\x00", unread)
         self.assertEqual(len(gen.BIF) + len(gen.BIF_TEXT), 13, "_BIF's thirteen elements")
+
+    def test_the_routing_table_holds_one_to_keep_and_one_to_refuse(self):
+        unread = gen.unread()
+        self.assertNotIn(b"PRT9", gen.lid_open())
+        self.assertIn(b"PRT9", unread)
+        self.assertIn(b"_PRT" + bytes([0x12]), unread)
+        self.assertLessEqual(gen.PRT_KEPT[1], 3, "a pin of INTA to INTD")
+        self.assertGreater(gen.PRT_REFUSED[1], 3, "a pin past INTD")
+        for entry in (gen.PRT_KEPT, gen.PRT_REFUSED):
+            self.assertIn(gen.prt_entry(entry), unread)
