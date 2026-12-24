@@ -22,6 +22,9 @@
 #[path = "../../../capsule_video_player/src/catalog/avih.rs"]
 pub mod avih;
 
+#[path = "../../../capsule_video_player/src/player/frame_size.rs"]
+pub mod frame_size;
+
 #[path = "../../../capsule_video_player/src/catalog/thumb.rs"]
 pub mod thumb;
 
@@ -57,5 +60,7 @@ pub mod player {
 
 #[cfg(test)]
 mod avih_tests;
+#[cfg(test)]
+mod frame_size_tests;
 #[cfg(test)]
 mod tests;

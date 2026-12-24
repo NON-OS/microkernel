@@ -21,7 +21,7 @@ use nonos_avi::AviFile;
 use nonos_libc::{mk_getpid, mk_uptime_ms};
 
 use super::{VideoApp, HEADER_MAX};
-use crate::player::{Clock, Source};
+use crate::player::{frame_size, Clock, Source};
 
 impl VideoApp {
     pub(in crate::app) fn ensure_open(&mut self) {
@@ -49,9 +49,10 @@ impl VideoApp {
         };
         let upf = file.header.micro_sec_per_frame;
         let start = self.start_frame(file.index.len() as u32, upf);
-        let pixels = (file.video.width as usize)
-            .checked_mul(file.video.height as usize)
-            .ok_or("frame dimensions overflow")?;
+        // The header's size is the file's own claim: held to the frames the
+        // player plays before the buffer for one is reserved.
+        let pixels =
+            frame_size::pixels(file.video.width, file.video.height).ok_or("frame too large")?;
         self.frame.try_reserve(pixels).map_err(|_| "frame too large")?;
         self.frame.resize(pixels, 0xff00_0000);
         // Opened where it was left in this window, if it was.
