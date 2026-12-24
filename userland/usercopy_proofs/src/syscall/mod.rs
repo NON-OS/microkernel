@@ -5,6 +5,7 @@
 #[path = "../../../../src/syscall/types/result.rs"]
 pub mod result;
 
+pub mod caps;
 pub mod dispatch;
 pub mod microkernel;
 

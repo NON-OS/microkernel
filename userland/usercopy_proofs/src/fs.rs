@@ -3,6 +3,9 @@
 //! and is counted, so a test sees whether a refused call read at all.
 
 pub mod blockfs_volume {
+    /// The first sector of the volume plan, as the kernel places it.
+    pub const PLAN_LBA: u64 = 245_760;
+
     use std::cell::Cell;
 
     thread_local! {

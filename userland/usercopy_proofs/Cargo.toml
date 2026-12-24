@@ -15,3 +15,5 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+# The lock MkStoreRead keeps its tally of refusals under (store_read.rs).
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

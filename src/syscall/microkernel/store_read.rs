@@ -47,7 +47,7 @@ pub fn sys_store_read(lba: u64, user_ptr: u64, len: u64) -> i64 {
     if !crate::syscall::caps::current_caps_or_default().can_store_write() {
         return ERRNO_PERM;
     }
-    if user_ptr == 0 || len == 0 || len > MAX_LEN || len % SECTOR as u64 != 0 {
+    if user_ptr == 0 || len == 0 || len > MAX_LEN || !len.is_multiple_of(SECTOR as u64) {
         return ERRNO_INVAL;
     }
     let len = len as usize;
