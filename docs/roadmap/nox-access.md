@@ -8,9 +8,11 @@ contract has no owner, pause or setter (`formal/Formal/Nox/Deploy.lean`),
 and every payout is a credit its holder withdraws.
 
 The tests run on the four contracts as deployed together, at addresses
-fixed in advance, on a local test EVM. A run on a fork of Ethereum mainnet
-needs an RPC endpoint the test environment of this repository does not have; it
-is open (row E-12 in `docs/release/0.9.4/privacy.md`).
+fixed in advance, on a local test EVM. The run on a fork of Ethereum
+mainnet, `test_fork_market.py`, runs only when `NOX_FORK_RPC` names an RPC
+endpoint
+([`nox/vyper/tests/test_fork_market.py:5`](../../nox/vyper/tests/test_fork_market.py#L5 "NOX_FORK_RPC"));
+its status is row E-12 in `docs/release/0.9.4/privacy.md`.
 
 | NOX opens | What it takes | Enforced by | End to end |
 |---|---|---|---|
@@ -27,10 +29,14 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 ## What it does not open
 
 - **Funds on a STARK verifier answer.** The on-chain verifier of the
-  attestation proofs checks the point of v4, at 80 provable bits. Its
-  `RELEASES_FUNDS` follows from that and is false, so no NOX contract moves
-  funds on its answer. A verifier at 100 bits or more would release from its
-  deployment (SC-7).
+  attestation proofs checks the point of v4, at 78 provable bits with the
+  round errors summed
+  ([`nox/vyper/src/NoxV4Verifier.vy:33`](../../nox/vyper/src/NoxV4Verifier.vy#L33 "PROVABLE_BITS")).
+  Its `RELEASES_FUNDS` is `PROVABLE_BITS >= FUNDS_THRESHOLD_BITS`, with the
+  threshold at 100 bits, so it is false and no NOX contract moves funds on
+  its answer
+  ([`nox/vyper/src/NoxV4Verifier.vy:35`](../../nox/vyper/src/NoxV4Verifier.vy#L35 "RELEASES_FUNDS")).
+  A verifier at 100 bits or more would release from its deployment (SC-7).
 - **Anonymity.** Payments are public; a machine is named by its bond id
   (`docs/roadmap/nox-agora.md`).
 
