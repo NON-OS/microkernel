@@ -19,9 +19,10 @@
 mod flood_tests;
 mod gpe_storm_rig;
 mod gpe_storm_tests;
-mod lying_tests;
 mod gpe_tests;
+mod lying_tests;
 mod protocol_tests;
 mod restart_tests;
+mod stuck_tests;
 mod table_tests;
 mod trial_tests;
