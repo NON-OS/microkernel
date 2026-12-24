@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use super::dev_refused::DevApp;
 use super::env::JobEnv;
 use super::work::JobWork;
 
@@ -30,11 +31,16 @@ pub use table_record::{JobProgress, JobRecord, JobState};
 pub struct JobTable {
     jobs: Vec<JobRecord>,
     next_id: u32,
+    /* The programs `nonos dev run` started, by pid, until they end. */
+    dev_apps: Vec<(u32, DevApp)>,
 }
+
+/// The most started programs kept for their refusals; the oldest goes first.
+const DEV_APPS_MAX: usize = 16;
 
 impl JobTable {
     pub fn new() -> Self {
-        Self { jobs: Vec::new(), next_id: 1 }
+        Self { jobs: Vec::new(), next_id: 1, dev_apps: Vec::new() }
     }
 
     pub fn add(&mut self, cmdline: &[u8], background: bool, work: JobWork, env: JobEnv) -> u32 {
@@ -67,5 +73,19 @@ impl JobTable {
 
     pub fn iter(&self) -> impl Iterator<Item = &JobRecord> {
         self.jobs.iter()
+    }
+
+    /// Keep what `nonos dev run` started as `pid`, for when it ends.
+    pub fn keep_dev_app(&mut self, pid: u32, app: DevApp) {
+        if self.dev_apps.len() == DEV_APPS_MAX {
+            self.dev_apps.remove(0);
+        }
+        self.dev_apps.push((pid, app));
+    }
+
+    /// What `nonos dev run` started as `pid`, taken once it ended.
+    pub fn take_dev_app(&mut self, pid: u32) -> Option<DevApp> {
+        let at = self.dev_apps.iter().position(|(p, _)| *p == pid)?;
+        Some(self.dev_apps.remove(at).1)
     }
 }

@@ -26,7 +26,10 @@ use crate::term::state::State;
 
 pub(super) fn job(state: &mut State, args: &[&[u8]]) -> Verdict {
     match dev::start(state, args) {
-        Ok(pid) => {
+        Ok((pid, app)) => {
+            if let Some(app) = app {
+                state.jobs.keep_dev_app(pid, app);
+            }
             tty::attach(state, pid);
             Verdict::Job(JobWork::ExternalStage {
                 pid,

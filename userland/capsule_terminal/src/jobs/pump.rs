@@ -52,11 +52,20 @@ fn step_job(state: &mut State, id: u32) {
     if !cancel && matches!(state.jobs.get(id).map(|j| &j.work), Some(JobWork::PipelineStages(_))) {
         return step_pipeline_job(state, id);
     }
+    let mut ended = None;
     if let Some(job) = state.jobs.get_mut(id) {
         let mut out = Output::new(&mut state.scrollback);
         if let JobProgress::Done(status) = step(job, &mut out, held) {
             job.status = status;
             job.state = JobState::Done;
+            if let JobWork::ExternalStage { pid, .. } = job.work {
+                ended = Some(pid);
+            }
         }
+    }
+    // A program `nonos dev run` started says, once ended, what it was refused.
+    if let Some(app) = ended.and_then(|pid| state.jobs.take_dev_app(pid).map(|a| (pid, a))) {
+        let mut out = Output::new(&mut state.scrollback);
+        super::dev_refused_end::say_refused(&app.1, app.0, &mut out);
     }
 }

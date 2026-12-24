@@ -20,7 +20,9 @@
 //! screen (jobs/dev_run.rs). The kernel checks the tag is this machine
 //! for those caps; a release Terminal holds no ProcessSpawn and is refused.
 //! An app imported from another machine starts in the release form
-//! (start_release.rs).
+//! (start_release.rs). What a local build's manifest says it needs and may
+//! ask for is handed back with its pid, so its refusals are said in a
+//! person's words once it ends (jobs/dev_refused.rs).
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -33,6 +35,7 @@ use nonos_shell::start_env::environment;
 use super::super::fs::{abspath, pid};
 use super::app::{file, manifest, PROGRAM_MAX};
 use super::imported::imported;
+use crate::jobs::dev_refused::DevApp;
 use crate::term::state::State;
 
 /// The child stdout a pipe this Terminal reads, stderr with it, stdin a
@@ -61,15 +64,16 @@ pub(super) fn blob(state: &State, dir: &[u8], words: &[&[u8]]) -> Result<Vec<u8>
     })
 }
 
-/// The local build pid, or the line saying why it was not started.
-pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
+/// The local build pid, with what it was started holding, or the line saying
+/// why it was not started. An imported app is started without the second.
+pub fn start(state: &mut State, args: &[&[u8]]) -> Result<(u32, Option<DevApp>), String> {
     let Some((name, rest)) =
         args.split_first().map(|(n, r)| (core::str::from_utf8(n).unwrap_or(""), r))
     else {
         return Err(String::from("usage: nonos dev run NAME [ARGS...]"));
     };
     if imported(pid(state), &abspath(state, name.as_bytes()), name) {
-        return super::start_release::start(state, name, rest, ROUTE);
+        return super::start_release::start(state, name, rest, ROUTE).map(|pid| (pid, None));
     }
     let caps = manifest(state, "run", name)?.required;
     let rebuild = |why: String| alloc::format!("{why}; run nonos dev build {name}");
@@ -86,7 +90,17 @@ pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
         return Err(run_refused(name, -1));
     }
     match proc_spawn(&program, caps, &blob, ROUTE) {
-        pid if pid > 0 => Ok(pid as u32),
+        pid if pid > 0 => {
+            let app = manifest(state, "run", name).ok().map(|m| started(name, &m));
+            Ok((pid as u32, app))
+        }
         rc => Err(run_refused(name, rc)),
     }
+}
+
+/// What `name` was started with: the capabilities its manifest needs, and
+/// those it may ask for. A grant made at the console is read from no call
+/// here; a refused service call's line says what was held.
+fn started(name: &str, manifest: &nonos_dev::Manifest) -> DevApp {
+    DevApp { name: String::from(name), held: manifest.required, optional: manifest.optional }
 }
