@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 use crate::wallet::history::{reading, Kept};
 use crate::wallet::look::shapes::Style;
 use crate::wallet::net::last_read::grouped;
+use crate::wallet::state::side::Side;
 use crate::wallet::state::State;
 
 pub const NONE: &str = "Nothing is listed for this account yet.";
@@ -41,6 +42,8 @@ pub const AMISS: [&str; 3] = [
 pub const LIMIT: &str = "Token payments can be read back from the chain, as one node lists them. \
     ETH you received, and ETH sent before a restore, cannot.";
 const WHAT: &str = "What this account sent and received.";
+const PRIVATE: &str = "What this account sent and received, and what the Private side's own \
+    account sent to the pool.";
 
 /// The lines under the title: what the list is, and where it is kept.
 pub fn lead(state: &State) -> String {
@@ -52,7 +55,8 @@ pub fn lead(state: &State) -> String {
         }
         _ => "It is sealed on this computer, and only this wallet opens it.",
     };
-    format!("{WHAT} {kept}")
+    let what = if state.side == Side::Private { PRIVATE } else { WHAT };
+    format!("{what} {kept}")
 }
 
 /// What the list had to leave out.

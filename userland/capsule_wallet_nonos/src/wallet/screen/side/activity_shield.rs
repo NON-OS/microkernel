@@ -23,6 +23,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::activity_rows::{id, when};
+use crate::wallet::accounts::sends_here;
 use crate::wallet::send::asset_name;
 use crate::wallet::send::sent::{Act, Word};
 use crate::wallet::state::shield_log::{Entry, Kind, Stage};
@@ -42,8 +43,9 @@ pub fn listed(state: &State) -> Vec<&Entry> {
 /// Whether `e` is a transaction of this wallet that has its row. A deposit
 /// the service has no id for is the one whose own row is not settled.
 fn own(state: &State, e: &Entry) -> bool {
-    let (chain, me) = (crate::wallet::chain::current().id, state.acct.address);
-    let mut mine = state.broadcast.sent.list.iter().filter(|s| s.chain == chain && s.from == me);
+    let chain = crate::wallet::chain::current().id;
+    let sent = state.broadcast.sent.list.iter();
+    let mut mine = sent.filter(|s| s.chain == chain && sends_here(state, &s.from));
     match &e.tx {
         Some(tx) => mine.any(|s| id(&s.hash) == named(tx)),
         None => mine.any(|s| {
