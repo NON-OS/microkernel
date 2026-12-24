@@ -43,8 +43,9 @@ fn absolute(p: &Path) -> Result<std::path::PathBuf, String> {
 }
 
 /// The crate at `krate` built for the target of `cfg` in the release
-/// profile, into `target_dir`; `work` holds what cargo keeps. Once per run
-/// of this program: the hooks are set once.
+/// profile, into `target_dir`; `work` holds what cargo keeps. A process
+/// runs one build at a time, any number in turn: each holds the slot of
+/// its rustc while cargo runs, and the hooks are the same for all.
 pub fn build(cfg: &Config, work: &Path, krate: &Path, target_dir: &Path) -> Result<(), String> {
     // rustc and rust-lld run here and read the variables of this process.
     let names: Vec<String> =
@@ -65,15 +66,11 @@ pub fn build(cfg: &Config, work: &Path, krate: &Path, target_dir: &Path) -> Resu
     // the runner on Linux, so both build with the same cfgs.
     let program = program::this(std::env::current_exe(), std::env::args().next().as_deref())?;
     let rustc = Rustc { cfg: cfg.clone(), program: program.clone(), calls };
-    cargo_rustc::RUSTC.set(rustc).map_err(|_| "cargo already ran in this process".to_string())?;
-    cargo::util::rustc::PROBE
-        .set(cargo_exec::probe)
-        .map_err(|_| "the probe of cargo is already set".to_string())?;
+    let _held = cargo_rustc::RUSTC.hold(rustc)?;
+    cargo::util::rustc::PROBE.get_or_init(|| cargo_exec::probe);
     // A hook of the jobserver turns the start of a build script from
     // posix_spawn to fork, which NONOS lacks (patch 0009).
-    cargo::core::compiler::SPAWN_WITHOUT_FORK
-        .set(())
-        .map_err(|()| "the spawn flag of cargo is already set".to_string())?;
+    cargo::core::compiler::SPAWN_WITHOUT_FORK.get_or_init(|| ());
     let log = work.join(LOG);
     let log = File::create(&log).map_err(|e| format!("{}: {e}", log.display()))?;
     let vars = [

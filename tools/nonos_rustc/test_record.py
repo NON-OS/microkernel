@@ -41,7 +41,7 @@ class Record(unittest.TestCase):
     def test_the_stderr_of_rustc_reaches_cargo_before_its_exit_code(self):
         exe = (DRIVE / "cargo_exec.rs").read_text()
         body = exe[exe.index("impl Executor for InProcess"):]
-        order = ["let (code, written) = run(rustc, cmd)?;", "replay(&written.stderr, on_stderr_line)?;",
+        order = ["let (code, written) = run(&rustc, cmd)?;", "replay(&written.stderr, on_stderr_line)?;",
                  'format!("rustc exited {code}")']
         at = [body.index(o) for o in order]
         self.assertEqual(at, sorted(at))

@@ -124,7 +124,7 @@ class Cargo(unittest.TestCase):
                       "+        cmd.inherit_jobserver(&build_runner.jobserver);\n+    }", patch)
         self.assertIn("+pub use self::custom_build::SPAWN_WITHOUT_FORK;", patch)
         lib = (DRIVE / "cargo_lib.rs").read_text()
-        flag = lib.index("cargo::core::compiler::SPAWN_WITHOUT_FORK\n        .set(())")
+        flag = lib.index("cargo::core::compiler::SPAWN_WITHOUT_FORK.get_or_init(|| ());")
         self.assertLess(flag, lib.index("compile(cfg, Shell::from_write("))
 
     def test_the_reference_fails_when_rustc_or_cargo_starts(self):

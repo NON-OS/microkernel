@@ -13,12 +13,13 @@
 
 use std::io;
 use std::path::PathBuf;
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 
 use cargo::CargoResult;
 use cargo_util::ProcessBuilder;
 
 use crate::config::{runtime_object, Config};
+use crate::slot::Slot;
 use crate::{compile, confine, streams};
 
 /// What the rustc of cargo runs with: the configuration, the RUSTC cargo
@@ -29,8 +30,9 @@ pub struct Rustc {
     pub calls: PathBuf,
 }
 
-/// Set once, before cargo runs: the probe hook is a plain `fn`.
-pub static RUSTC: OnceLock<Rustc> = OnceLock::new();
+/// Held by each build while cargo runs (slot.rs): the probe hook is a
+/// plain `fn`.
+pub static RUSTC: Slot<Rustc> = Slot::new();
 
 pub fn refused<T>(why: &str) -> CargoResult<T> {
     let e = io::Error::new(io::ErrorKind::PermissionDenied, format!("rustc-test: refused {why}"));

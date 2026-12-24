@@ -103,7 +103,7 @@ its first release.
 
 A second review of condition 3 found more routes; each is closed before
 rustc runs, now in the process of rustc-test
-([`cargo_rustc.rs:48`](../userland/nonos_rustc/drive/cargo_rustc.rs#L48 "line")).
+([`cargo_rustc.rs:50`](../userland/nonos_rustc/drive/cargo_rustc.rs#L50 "line")).
 The sysroot comes from the `RUSTC` cargo hands the wrapper as argv[1],
 never from `RUSTC_TEST_SYSROOT`, which a build script sets with
 `cargo::rustc-env` and which is refused, EPERM
