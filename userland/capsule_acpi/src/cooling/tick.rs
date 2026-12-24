@@ -63,6 +63,10 @@ pub fn notified(c: &mut Cooling, aml: &mut Aml, host: &mut CapsuleHost, id: Id, 
             .str(b" notify ")
             .hex(u64::from(value))
             .end();
+        if value == 0x80 {
+            let rpm = super::drive::rpm_of(aml, host, id);
+            super::apply::say_fan(aml, id, crate::boot::cooling_words::fan_told(rpm));
+        }
         return true;
     }
     let Some(z) = c.zones.iter().position(|z| z.id == id) else { return false };

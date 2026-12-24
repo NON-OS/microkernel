@@ -18,6 +18,7 @@
 //! any level listing it is on, and also when a zone listing it could not
 //! be read, now or ever, since a fan left off over an unread zone is the worse mistake.
 
+use super::drive::rpm_of;
 use super::run_fan::run_fan;
 use super::state::Cooling;
 use crate::boot::path;
@@ -50,8 +51,23 @@ pub fn apply(c: &mut Cooling, aml: &mut Aml, host: &mut CapsuleHost) {
             Ok(()) => {
                 c.fans[i].on = Some(on);
                 l.str(if on { b" on" } else { b" off" }).end();
+                let rpm = rpm_of(aml, host, c.fans[i].id);
+                say_fan(aml, c.fans[i].id, crate::boot::cooling_words::fan_now(on, rpm));
             }
             Err(f) => l.str(b" failed to switch at ").hex(f.at as u64).end(),
         }
     }
+}
+
+/// "Fan <path>" and the words: a sentence a person reads.
+pub(super) fn say_fan(
+    aml: &Aml,
+    id: nonos_aml::namespace::Id,
+    w: crate::boot::cooling_words::Words,
+) {
+    let mut l = Line::new(b"Fan ").str(path(aml, id).as_bytes()).str(w.head);
+    if let Some(n) = w.count {
+        l = l.dec(n);
+    }
+    l.str(w.tail).end();
 }

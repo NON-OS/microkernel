@@ -22,7 +22,7 @@ use super::state::Drive;
 use crate::boot::evaluator;
 use crate::host::CapsuleHost;
 use alloc::vec::Vec;
-use nonos_aml::fan::{levels, parse_fif, parse_fps};
+use nonos_aml::fan::{levels, parse_fif, parse_fps, parse_fst};
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::{Id, Seg};
 use nonos_aml::object::Object;
@@ -40,4 +40,10 @@ pub(super) fn drive_of(aml: &mut Aml, host: &mut CapsuleHost, dev: Id) -> Drive 
         get(aml, host, dev, *b"_FIF").and_then(|o| parse_fif(&o)).is_some_and(|i| i.fine_grain);
     let states = get(aml, host, dev, *b"_FPS").and_then(|o| parse_fps(&o)).unwrap_or_default();
     levels(fine, &states).map_or(Drive::Power, |(on, off)| Drive::Level { on, off })
+}
+
+/// The speed the fan's _FST reports, in RPM; None with no _FST, or one that
+/// does not say.
+pub(super) fn rpm_of(aml: &mut Aml, host: &mut CapsuleHost, dev: Id) -> Option<u32> {
+    get(aml, host, dev, *b"_FST").and_then(|o| parse_fst(&o)).and_then(|s| s.rpm)
 }
