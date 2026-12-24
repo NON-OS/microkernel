@@ -2,7 +2,8 @@
 //! A heap that refuses every allocation while the thread that asks has
 //! said so, and counts what it refused: so a test can drive a buffer the
 //! kernel takes fallibly to its refusal, and see that one it must not take
-//! was never asked for.
+//! was never asked for. It also counts the bytes each thread holds, so a
+//! test sees the heap come back to where it started.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -10,6 +11,11 @@ use std::cell::Cell;
 thread_local! {
     static REFUSE: Cell<bool> = const { Cell::new(false) };
     static REFUSED: Cell<usize> = const { Cell::new(0) };
+    static LIVE: Cell<isize> = const { Cell::new(0) };
+}
+
+fn held(delta: isize) {
+    let _ = LIVE.try_with(|n| n.set(n.get() + delta));
 }
 
 pub struct Heap;
@@ -30,7 +36,11 @@ unsafe impl GlobalAlloc for Heap {
             return core::ptr::null_mut();
         }
         // SAFETY: the layout is the caller's, as GlobalAlloc::alloc takes it.
-        unsafe { System.alloc(layout) }
+        let p = unsafe { System.alloc(layout) };
+        if !p.is_null() {
+            held(layout.size() as isize);
+        }
+        p
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
@@ -38,7 +48,11 @@ unsafe impl GlobalAlloc for Heap {
             return core::ptr::null_mut();
         }
         // SAFETY: the layout is the caller's, as GlobalAlloc::alloc_zeroed takes it.
-        unsafe { System.alloc_zeroed(layout) }
+        let p = unsafe { System.alloc_zeroed(layout) };
+        if !p.is_null() {
+            held(layout.size() as isize);
+        }
+        p
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
@@ -46,10 +60,15 @@ unsafe impl GlobalAlloc for Heap {
             return core::ptr::null_mut();
         }
         // SAFETY: `ptr` was taken from System with `layout` (alloc above).
-        unsafe { System.realloc(ptr, layout, new_size) }
+        let p = unsafe { System.realloc(ptr, layout, new_size) };
+        if !p.is_null() {
+            held(new_size as isize - layout.size() as isize);
+        }
+        p
     }
 
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        held(-(layout.size() as isize));
         // SAFETY: `ptr` was taken from System with `layout` (alloc above).
         unsafe { System.dealloc(ptr, layout) }
     }
@@ -67,4 +86,9 @@ pub fn refusing<R>(f: impl FnOnce() -> R) -> (R, usize) {
     let out = f();
     REFUSE.with(|r| r.set(false));
     (out, REFUSED.with(Cell::get))
+}
+
+/// The bytes this thread holds on the heap now, net of what it gave back.
+pub fn live() -> isize {
+    LIVE.with(Cell::get)
 }
