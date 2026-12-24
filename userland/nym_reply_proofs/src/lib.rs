@@ -113,6 +113,8 @@ mod reassembly_bound_tests;
 #[cfg(test)]
 mod reassembly_tests;
 #[cfg(test)]
+mod recv_put_back_tests;
+#[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
 mod sender_tests;

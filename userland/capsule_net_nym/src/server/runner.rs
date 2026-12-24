@@ -18,13 +18,11 @@
 //! keepalive, pump, resend and send ticks, and busy turns still run the clocks.
 
 use alloc::vec;
-use nonos_libc::ipc_recv_from;
 
 use crate::protocol::IPC_PAYLOAD_MAX;
 
 use super::parse_req::HDR_LEN;
 
-const SERVICE_INBOX: u64 = 0;
 /// How long to wait for a request before spending the gap on the mixnet.
 /// Long enough that an idle capsule is not spinning, short enough that a
 /// client arriving early is not left behind a gateway it never asked about.
@@ -40,7 +38,7 @@ pub fn run() -> ! {
         // Longer while there is no lease to dial over (offline_wait.rs).
         let offline = super::connect_tick::offline();
         let wait = super::offline_wait::wait(offline, super::outbound::wait_ms(IDLE_MS));
-        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
+        let n = super::request::receive(&mut rx[..], wait, &mut sender);
         // Before the directory tick, which waits for the sessions to empty.
         super::reap::reap_if_due();
         if n <= 0 || sender == 0 {

@@ -42,6 +42,21 @@ impl Session {
         self.rx.take(limit)
     }
 
+    /// As `take`, saying whether the bytes begin, continue or end a message.
+    pub fn take_part(&mut self, limit: usize) -> Option<super::super::rx_queue::Part> {
+        self.rx.take_part(limit)
+    }
+
+    /// Put back what a read took whose answer never reached the reader.
+    pub fn put_back(&mut self, bytes: Vec<u8>, cont: bool, more: bool) {
+        self.rx.put_back(bytes, cont, more);
+    }
+
+    /// Put back the records of a batched read whose answer never arrived.
+    pub fn put_back_records(&mut self, out: &[u8]) {
+        self.rx.put_back_records(out);
+    }
+
     /// Move as many queued messages as fit into `out`, as records. See
     /// `RxQueue::fill_records`.
     pub fn fill_records(&mut self, out: &mut [u8]) -> usize {

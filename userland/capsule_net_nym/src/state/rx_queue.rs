@@ -23,6 +23,10 @@ use alloc::vec::Vec;
 #[path = "rx_take.rs"]
 mod take;
 
+/// What a read took, put back when its answer never reached the reader.
+#[path = "rx_put_back.rs"]
+mod put_back;
+
 /// Messages held for a reader that has not collected them yet.
 ///
 /// A response arrives as many messages, and the reader only asks between its

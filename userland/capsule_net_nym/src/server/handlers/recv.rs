@@ -21,7 +21,8 @@ use super::recv_drain::drain_stream;
 use crate::protocol::{E_BAD_LEN, E_NO_SESSION, E_OK, E_RX_EMPTY, MIX_PAYLOAD_MAX, OP_RECV};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;
-use crate::server::respond::respond;
+use crate::server::request::current;
+use crate::server::respond::{respond, respond_to};
 use crate::state::TABLE;
 
 /// How long the read of a caller is allowed to hold the server open on an empty
@@ -55,11 +56,18 @@ fn deliver_queued(pid: u32, req: &Request, id: u32, tx: &mut [u8]) -> bool {
     // taken and dropped, so a long answer arrives across several reads
     // instead of not at all.
     let room = tx.len().saturating_sub(20);
-    let msg = TABLE.lock().with_mut(pid, id, |s| s.take(room));
+    let msg = TABLE.lock().with_mut(pid, id, |s| s.take_part(room));
     match msg {
-        Some(Some(body)) if 20 + body.len() <= tx.len() => {
-            tx[20..20 + body.len()].copy_from_slice(&body);
-            respond(pid, OP_RECV, E_OK, req.request_id, body.len() as u32, tx);
+        Some(Some(part)) if 20 + part.bytes.len() <= tx.len() => {
+            let len = part.bytes.len();
+            tx[20..20 + len].copy_from_slice(&part.bytes);
+            // Taken for good only once the answer reached the reader: one
+            // that gave up waiting gets the bytes on its next read.
+            if !respond_to(current(), OP_RECV, E_OK, req.request_id, len as u32, tx) {
+                let _ = TABLE
+                    .lock()
+                    .with_mut(pid, id, |s| s.put_back(part.bytes, part.cont, part.more));
+            }
             true
         }
         Some(_) => false,

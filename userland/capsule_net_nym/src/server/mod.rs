@@ -35,6 +35,7 @@ mod parse_req;
 mod pump_tick;
 mod reap;
 mod report;
+mod request;
 mod resend_tick;
 mod respond;
 mod runner;
