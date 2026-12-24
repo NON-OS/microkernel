@@ -114,7 +114,12 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     let ours = rows.iter().any(|r| !matches!(r, Row::Shield(_)));
     let any = ours || state.history.amiss.is_some();
     let style = if any { Style::Plain } else { Style::Off };
-    let buttons = [(read, how, Press::Footer(1)), (FORGET, style, Press::Footer(0))];
+    let buttons = match state.history.asked && any {
+        true => {
+            [("Keep it", Style::Plain, Press::Dismiss), (FORGET, Style::Final, Press::Footer(0))]
+        }
+        false => [(read, how, Press::Footer(1)), (FORGET, style, Press::Footer(0))],
+    };
     actions(fb, c, &buttons, &[("Esc", "Back")]);
 }
 

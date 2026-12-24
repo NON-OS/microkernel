@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two weights of action, and no third. A primary is cyan with ink text;
+//! The weights of action. A primary is cyan with ink text, amber when what
+//! it does cannot be undone;
 //! a secondary is an outline in the text colour; an action that cannot be
 //! pressed is an outline in text-3, never a faded cyan.
 
@@ -24,22 +25,32 @@ use nonos_toolkit::widgets::Rect;
 use super::super::roles::Role;
 use super::super::text::{draw_in, line, width};
 use super::super::tokens::{CORNER, CYAN, INK, OUTLINE, TEXT, TEXT_3};
+use crate::wallet::look::ink::AMBER;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Weight {
     Primary,
     Secondary,
+    /// Amber: once done it cannot be undone.
+    Final,
 }
 
 pub fn action(fb: &mut PaintBuffer, at: Rect, title: &str, weight: Weight, enabled: bool) {
-    let filled = weight == Weight::Primary && enabled;
+    let filled = weight != Weight::Secondary && enabled;
     let ink = match (filled, enabled) {
         (true, _) => INK,
         (false, true) => TEXT,
         (false, false) => TEXT_3,
     };
     if filled {
-        fb.fill_round(at.x, at.y, at.w, at.h, CORNER, CYAN);
+        fb.fill_round(
+            at.x,
+            at.y,
+            at.w,
+            at.h,
+            CORNER,
+            if weight == Weight::Final { AMBER } else { CYAN },
+        );
     } else {
         fb.stroke_round(at.x, at.y, at.w, at.h, CORNER, 1, OUTLINE);
     }

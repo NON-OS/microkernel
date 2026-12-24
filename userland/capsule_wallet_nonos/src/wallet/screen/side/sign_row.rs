@@ -36,7 +36,8 @@ pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Dra
     let on = draft.is_some() && !crate::wallet::event::hold_sign::stopped(state);
     let share = crate::wallet::event::hold_sign::share(state, Press::Footer(0));
     crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
-    let r = hold_button(fb, c.x, top(c), LABEL, share, on);
+    let r =
+        hold_button(fb, c.x, top(c), LABEL, share, if on { Style::Primary } else { Style::Off });
     if on {
         hits::put(Press::Footer(0), r);
     }

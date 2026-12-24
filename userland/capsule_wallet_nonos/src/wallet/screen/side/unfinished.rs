@@ -29,7 +29,10 @@ const LEAD: &str = "It was made on this computer, and nobody said its words are 
     down. It has never shown an address, so it holds no money. Finish shows the words again.";
 
 pub fn unfinished(state: &State, fb: &mut PaintBuffer) {
-    let ways = [("Finish", Style::Primary, 0), ("Remove it", Style::Plain, 1)];
+    let ways = match state.keys.armed {
+        true => [("Keep it", Style::Plain, 0), ("Remove it", Style::Final, 1)],
+        false => [("Finish", Style::Primary, 0), ("Remove it", Style::Plain, 1)],
+    };
     let said = state.failure.map(|why| (why, AMBER));
     face(fb, (STATEMENT, LEAD), said, &ways);
 }

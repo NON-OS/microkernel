@@ -42,8 +42,10 @@ pub fn welcome(state: &State, fb: &mut PaintBuffer) {
     if let Some(m) = state.vault.making.filter(|m| m.running) {
         return making(m.seconds, fb);
     }
+    /* Armed: what is stored here is lost at the next press. */
+    let create = if state.keys.armed { Style::Final } else { Style::Primary };
     let ways = [
-        ("Create a wallet", Style::Primary, 0),
+        ("Create a wallet", create, 0),
         ("Restore from words", Style::Plain, 2),
         ("Restore from a backup file", Style::Plain, 3),
         ("Import a private key", Style::Plain, 1),

@@ -29,9 +29,10 @@ use crate::wallet::state::{
 pub(super) fn unfinished(state: &mut State, press: Press) -> EventOutcome {
     use super::custody::unfinished::{finish, remove};
     match press {
-        Press::Footer(0) => finish(state),
+        Press::Footer(0) if !state.keys.armed => finish(state),
         Press::Footer(1) => remove(state),
-        Press::Dismiss => {
+        /* Keep it, once Remove it was pressed. */
+        Press::Footer(0) | Press::Dismiss => {
             state.failure = None;
             state.keys.armed = false;
             EventOutcome::Repaint
@@ -61,6 +62,7 @@ pub(super) fn welcome(state: &mut State, press: Press) -> EventOutcome {
         },
         Press::Dismiss => {
             state.failure = None;
+            state.keys.armed = false;
             EventOutcome::Repaint
         }
         Press::Footer(1) => screen::custody::click::open(state, VIEW_IMPORT),

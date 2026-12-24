@@ -105,7 +105,7 @@ pub fn remove(state: &State, fb: &mut PaintBuffer) {
     crate::wallet::look::scroll::note(y);
     crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
     let share = crate::wallet::event::hold_sign::share(state, Press::Footer(0));
-    let b = hold_button(fb, c.x, top(c), "Hold to remove the wallet", share, true);
+    let b = hold_button(fb, c.x, top(c), "Hold to remove the wallet", share, Style::Final);
     hits::put(Press::Footer(0), b);
     let rest = Rect::new(c.x + b.w + px(12), c.y, c.w.saturating_sub(b.w + px(12)), c.h);
     actions(fb, rest, &[("Keep it", Style::Plain, Press::Footer(1))], &[("Esc", "Back")]);

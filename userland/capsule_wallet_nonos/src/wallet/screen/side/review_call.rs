@@ -84,7 +84,8 @@ pub fn review_call(state: &State, fb: &mut PaintBuffer, r: &Call) {
     };
     let on = on && hold_sign::open(state);
     crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
-    let at = hold_button(fb, c.x, top(c), label, hold_sign::share(state, press), on);
+    let style = if on { Style::Primary } else { Style::Off };
+    let at = hold_button(fb, c.x, top(c), label, hold_sign::share(state, press), style);
     if on {
         hits::put(press, at);
     }
