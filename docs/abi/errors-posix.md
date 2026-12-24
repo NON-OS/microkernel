@@ -37,11 +37,11 @@ This page lists the values `src/syscall/types/errnos/posix.rs` defines, the two 
 | `ENOTTY` | -25 | yes | Inappropriate ioctl for device. |
 | `ETXTBSY` | -26 | yes | Text file busy. |
 | `EFBIG` | -27 | no | File too large. |
-| `ENOSPC` | -28 | no | No space left on device. |
+| `ENOSPC` | -28 | yes | No space left on device. |
 | `ESPIPE` | -29 | no | Illegal seek. |
 | `EROFS` | -30 | no | Read-only file system. |
 | `EMLINK` | -31 | no | Too many links. |
-| `EPIPE` | -32 | no | Broken pipe. |
+| `EPIPE` | -32 | yes | Broken pipe. |
 | `EDOM` | -33 | no | Numerical argument out of domain. |
 | `ERANGE` | -34 | yes | Numerical result out of range. |
 | `EDEADLK` | -35 | no | Resource deadlock avoided. |
