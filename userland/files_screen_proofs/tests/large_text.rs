@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Files window at every Text size on a 1080p, 1440p and 2160p canvas:
-//! Home's bands stack without one running into the next; the sidebar's rows
-//! stand clear of each other, each group label above the row it heads; the
-//! info panel's lines stack clear and each value is said whole; a grid card
-//! holds at every size each name it holds at the usual size; and the key
-//! help says every key whole, on as many pages as it needs, which Space
-//! turns. At the largest size, Home, a list, the grid and both pages of the
-//! help are drawn and checked against their goldens. Its own binary, so the
+//! The Files window at every Text size on a 1024x768, 1080p, 1440p and 2160p
+//! canvas: the rail's wordmark is a whole word; Home's bands stack without
+//! one running into the next; the sidebar's rows stand clear of each other,
+//! each group label above the row it heads; the info panel's lines stack
+//! clear and each value is said whole; a grid card holds at every size each
+//! name it holds at the usual size; and the key help says every key whole, on
+//! as many pages as it needs, which Space turns. At the largest size, Home, a
+//! list, the grid and each page of the help are drawn on the 1080p and the
+//! 1024x768 canvas and checked against their goldens. Its own binary, so the
 //! text size and the scale race no other test. SETUP_GOLDEN=update refreshes
 //! the frames.
 
@@ -50,6 +51,7 @@ use files_screen_proofs::fm::layout::{font, metrics, px, GRID_NAME_PX, KV_PX};
 use files_screen_proofs::fm::layout_measure::measure;
 use files_screen_proofs::fm::manifest::manifest;
 use files_screen_proofs::fm::paint::paint;
+use files_screen_proofs::fm::sidebar_brand::{brand_px, brand_room, brand_word};
 use files_screen_proofs::fm::sidebar_metrics::line_box;
 use files_screen_proofs::fm::sidebar_model::SideKind;
 use files_screen_proofs::fm::state::{Mode, State};
@@ -65,7 +67,7 @@ use nonos_toolkit::widgets::{text, SectionHeader};
 use golden::check;
 use shot::Shot;
 
-const CANVASES: [(u32, u32); 3] = [(1920, 1080), (2560, 1440), (3840, 2160)];
+const CANVASES: [(u32, u32); 4] = [(1024, 768), (1920, 1080), (2560, 1440), (3840, 2160)];
 
 /// Every screen the goldens draw: the sidebar is beside each of them.
 const SCREENS: [fn() -> State; 6] = [
@@ -138,6 +140,16 @@ fn side_stacks(s: &State, at: &str) {
         let drawn = SectionHeader::new(&r.label).size().1;
         assert!(drawn <= r.h, "{at}: {} drawn {drawn} tall in a band of {}", r.label, r.h);
     }
+}
+
+/// The rail's wordmark: the whole name where it fits and always at the usual
+/// size, else the window's own word, whole beside the mark; never cut.
+fn brand_whole(at: &str, steps: u8) {
+    let word = brand_word(brand_room(), brand_px());
+    assert!(
+        word == "NØNOS Files" || (steps > 1 && word == "Files"),
+        "{at}: the wordmark reads {word:?}"
+    );
 }
 
 fn line(size: f32) -> u32 {
@@ -238,6 +250,14 @@ fn space_turns_the_help(size: (u32, u32)) -> State {
     s
 }
 
+/// One frame of the window as `paint` draws it, against its golden.
+fn draw(name: &str, s: &State) {
+    let (w, h) = (s.win_w, s.win_h);
+    let mut px = vec![0u32; (w * h) as usize];
+    paint(s, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
+    check(name, &Shot { w, h, px });
+}
+
 /* One test: the text size and the scale are one setting for the process. */
 #[test]
 fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
@@ -251,6 +271,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
             home_stacks(&sized(states::home, size), &at, steps);
             help_says_every_key(size.0, size.1, &at, steps);
             info_stacks(&sized(states::documents_list, size), &at);
+            brand_whole(&at, steps);
             let held = grid_holds(size);
             for name in &usual[CANVASES.iter().position(|c| *c == (dw, dh)).unwrap_or(0)] {
                 assert!(
@@ -271,20 +292,27 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
         ("files_08_list_largest", states::documents_list),
         ("files_11_grid_largest", states::root_grid),
     ] {
-        let s = sized(state, size);
-        let (w, h) = size;
-        let mut px = vec![0u32; (w * h) as usize];
-        paint(&s, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
-        check(name, &Shot { w, h, px });
+        draw(name, &sized(state, size));
     }
     for (page, name) in
         ["files_09_help_largest_page_1", "files_10_help_largest_page_2"].iter().enumerate()
     {
         help.help_page = page;
-        let (w, h) = size;
-        let mut px = vec![0u32; (w * h) as usize];
-        paint(&help, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
-        check(name, &Shot { w, h, px });
+        draw(name, &help);
+    }
+    let small = window(1024, 768);
+    let mut help = space_turns_the_help(small);
+    for (name, state) in [
+        ("files_12_home_largest_1024x768", states::home as fn() -> State),
+        ("files_13_list_largest_1024x768", states::documents_list),
+        ("files_14_grid_largest_1024x768", states::root_grid),
+    ] {
+        draw(name, &sized(state, small));
+    }
+    let pages = help_layout(small.0, small.1).pages.len();
+    for page in 0..pages {
+        help.help_page = page;
+        draw(&format!("files_15_help_largest_1024x768_page_{}", page + 1), &help);
     }
     set_steps(1);
 }
