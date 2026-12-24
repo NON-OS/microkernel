@@ -26,6 +26,16 @@ rest would inflate past sixteen times the cap, which is a
 decompression bomb, not a page. */
 const MIN_READ_SHARE: usize = 16;
 
+/// The most a Brotli body may grow, decoded, over its coded size. A page
+/// grows ten or twenty times; past this it is a decompression bomb.
+pub const BR_MAX_RATIO: usize = 256;
+
+/// The most bytes a Brotli body of `coded` bytes may decode to: `MAX_OUT`,
+/// as for the other codings, and never past `BR_MAX_RATIO` times `coded`.
+pub fn br_cap(coded: usize) -> usize {
+    MAX_OUT.min(coded.saturating_mul(BR_MAX_RATIO))
+}
+
 /* One content or transfer coding undone, its output capped at `MAX_OUT`:
 the output and whether the coded stream was complete. A stream that
 stops short, or reaches the cap after reading enough of its input,
@@ -34,6 +44,7 @@ pub fn undo(c: Coding, data: &[u8], partial: bool) -> Option<(Vec<u8>, bool)> {
     let r = match c {
         Coding::Gzip => nonos_inflate::gunzip_partial(data, MAX_OUT),
         Coding::Deflate => deflate(data),
+        Coding::Br => return brotli(data, br_cap(data.len())),
         Coding::Chunked => return None,
     };
     let kept = match r.end {
@@ -43,6 +54,14 @@ pub fn undo(c: Coding, data: &[u8], partial: bool) -> Option<(Vec<u8>, bool)> {
         End::Corrupt | End::NoMemory => false,
     };
     kept.then_some((r.out, false))
+}
+
+/* A Brotli body decodes whole or not at all: the decoder gives no part of
+a stream back, so one cut short, corrupt, or that would pass `cap` is
+refused, partial or not. */
+/// A Brotli body undone within `cap` decoded bytes, whole.
+pub fn brotli(data: &[u8], cap: usize) -> Option<(Vec<u8>, bool)> {
+    nonos_brotli::decompress(data, cap).ok().map(|out| (out, true))
 }
 
 /* "deflate" is zlib-wrapped by the standard, but some servers send the

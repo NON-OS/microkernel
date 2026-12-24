@@ -20,6 +20,8 @@ use super::bytes::{list, trim};
 pub enum Coding {
     Gzip,
     Deflate,
+    /// Brotli (RFC 7932), as a content coding.
+    Br,
     Chunked,
 }
 
@@ -50,6 +52,8 @@ impl Codings {
                 Some(Coding::Gzip)
             } else if is(b"deflate") {
                 Some(Coding::Deflate)
+            } else if is(b"br") {
+                Some(Coding::Br)
             } else if is(b"chunked") {
                 Some(Coding::Chunked)
             } else if is(b"identity") {

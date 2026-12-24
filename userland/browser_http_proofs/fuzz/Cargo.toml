@@ -38,6 +38,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "http_brotli"
+path = "fuzz_targets/http_brotli.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "charsets"
 path = "fuzz_targets/charsets.rs"
 test = false

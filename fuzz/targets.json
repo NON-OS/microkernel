@@ -505,6 +505,10 @@
     },
     {
       "crate": "userland/browser_http_proofs",
+      "target": "http_brotli"
+    },
+    {
+      "crate": "userland/browser_http_proofs",
       "target": "charsets"
     },
     {

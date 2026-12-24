@@ -34,7 +34,7 @@ mod mime;
 mod parse;
 mod status_code;
 mod types;
-mod undo_coding;
+pub mod undo_coding;
 
 pub use ends_at_close::ends_at_close;
 pub use fields::each_field;

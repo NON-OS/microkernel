@@ -21,14 +21,16 @@ Input after the end of the stream is left unread.
 ## What it does not do
 
 It does not compress, and it does not stream: there is no incremental API and
-no way to get a partial output back. The browser does not use it for
-`Content-Encoding: br` yet.
+no way to get a partial output back.
 
 ## Users
 
 `capsule_browser` decodes WOFF2 font data with it
-(`userland/capsule_browser/src/browser/fonts/woff2/decode.rs`). `capsule_browser_proofs` and
-`image_paint_proofs` depend on it because they compile the sources of the browser.
+(`userland/capsule_browser/src/browser/fonts/woff2/decode.rs`), and a response sent with
+`Content-Encoding: br`, whole or not at all, within the inflate cap and 256
+times its coded size (`userland/capsule_browser/src/browser/http/response/undo_coding.rs`).
+`capsule_browser_proofs`, `browser_http_proofs` and `image_paint_proofs` depend on it
+because they compile the sources of the browser.
 
 ## Tests
 
