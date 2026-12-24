@@ -18,6 +18,11 @@ the code that ships.
   anyone else or cut short at any length is waited past, and a damaged reply
   gives only an address it carried (`src/dns/reply_tests.rs`; the
   `net_dns_reply` fuzz target runs it on any bytes).
+- With no DHCP server answering, the client asks every ten seconds for half
+  a minute and then less often, up to once a minute, saying each longer
+  wait on the log; a lease or another link starts it at ten seconds again.
+  smoltcp alone asked every ten seconds for as long as no server answered
+  (`src/dhcp/backoff_tests.rs`).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).

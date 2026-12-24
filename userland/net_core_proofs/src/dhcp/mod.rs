@@ -18,6 +18,11 @@
 //! taken from smoltcp on an Ethernet link that keeps every frame sent.
 
 #[cfg(test)]
+#[path = "../../../capsule_net_core/src/iface/dhcp/backoff.rs"]
+mod backoff;
+#[cfg(test)]
+mod backoff_tests;
+#[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/create.rs"]
 mod create;
 #[cfg(test)]

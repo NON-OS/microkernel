@@ -53,3 +53,15 @@ fn nothing_is_said_before_a_bind() {
     let mut w = LeaseWait::new();
     assert!(!w.observe(10 * NO_LEASE_SAY_MS, 0, false));
 }
+
+#[test]
+fn the_wait_is_counted_from_the_bind_or_the_last_lease() {
+    let mut w = LeaseWait::new();
+    assert_eq!(w.waited(5_000, 7), None, "nothing bound yet");
+    w.observe(1_000, 7, false);
+    assert_eq!(w.waited(4_000, 7), Some(3_000));
+    assert_eq!(w.waited(4_000, 8), None, "another link");
+    w.observe(9_000, 7, true);
+    assert_eq!(w.waited(9_500, 7), Some(500));
+    assert_eq!(w.waited(9_500, 0), None);
+}

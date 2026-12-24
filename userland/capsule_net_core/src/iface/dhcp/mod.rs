@@ -16,6 +16,7 @@
 
 //! The DHCPv4 client: socket creation, lease events and their debug lines.
 
+pub mod backoff;
 mod create;
 mod emit_dns_marker;
 mod emit_lease_marker;

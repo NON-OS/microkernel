@@ -41,6 +41,12 @@ impl LeaseWait {
         port != 0 && port == self.port && now_ms - self.since_ms >= NO_LEASE_SAY_MS
     }
 
+    /// How long `port` has gone without a lease as of the last look, or
+    /// `None` when it is not the one watched or none is bound.
+    pub fn waited(&self, now_ms: i64, port: u32) -> Option<i64> {
+        (port != 0 && port == self.port).then(|| now_ms.saturating_sub(self.since_ms))
+    }
+
     /// Whether to say now that no lease came: once, NO_LEASE_SAY_MS after the
     /// stack was bound to `port` or last held a lease. A lease dropped and not
     /// taken again is said again the same way.
