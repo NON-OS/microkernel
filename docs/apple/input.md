@@ -31,9 +31,10 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | Packets taken whole a few bytes at a time; STM enabled and its reply closing the command; reports to the caller; a refused packet counted and the next read; a command failing after a second; only whole command packets written | [`dchid_pump_tests.rs:77`](../../userland/apple_proofs/src/dchid_pump_tests.rs#L77 "packets_a_few_bytes_at_a_time_start_stm_and_bring_reports"); fuzz target [`dchid_pump`](../../userland/apple_proofs/fuzz/fuzz_targets/dchid_pump.rs#L41 "fuzz_target") |
 | Records out whole and in order; one that does not fit refused whole, counted, and seen as a gap; a buffer too small leaves the record | [`hid_relay_tests.rs:11`](../../userland/apple_proofs/src/hid_relay_tests.rs#L11 "records_come_out_whole_and_in_order"); fuzz target [`hid_relay`](../../userland/apple_proofs/fuzz/fuzz_targets/hid_relay.rs#L14 "fuzz_target") |
 | Bring-up keeps its buffers mapped once RTKit runs; a crash injected after buffers were given, or a timeout, leaves no device address mapped and no memory held; only the runs said kept stay mapped | [`mtp_bring_up_tests.rs:56`](../../userland/apple_proofs/src/mtp_bring_up_tests.rs#L56 "a_coprocessor_that_runs_keeps_its_buffers_mapped"); fuzz target [`mtp_bring_up`](../../userland/apple_proofs/fuzz/fuzz_targets/mtp_bring_up.rs#L90 "fuzz_target") |
+| Each field of a multitouch report read from its place; a report not whole refused; its samples move the cursor, scroll and tap through the gesture engine of the I2C touchpad driver | [`apple_pad_report_tests.rs:24`](../../userland/input_proofs/src/apple_pad_report_tests.rs#L24 "every_field_of_every_finger_is_read_from_its_place"), [`apple_pad_gesture_tests.rs:45`](../../userland/input_proofs/src/apple_pad_gesture_tests.rs#L45 "one_finger_toward_the_user_moves_the_cursor_down_and_a_palm_does_not_stop_it"); fuzz target [`apple_pad`](../../userland/hid_decode/fuzz/fuzz_targets/apple_pad.rs#L64 "fuzz_target") |
 
 Each target runs with `cargo fuzz run <target> -- -max_total_time=60` in
-`userland/apple_proofs/fuzz`.
+`userland/apple_proofs/fuzz`, or `userland/hid_decode/fuzz` for `apple_pad`.
 
 Not yet shown:
 

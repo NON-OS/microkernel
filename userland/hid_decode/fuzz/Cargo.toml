@@ -14,8 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the nonos_hid_decode readers of what a HID device sends:
-# its report descriptor and its boot reports. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the nonos_hid_decode readers of what a HID device sends:
+# its report descriptor and its boot reports, and the multitouch reports of
+# an Apple trackpad. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "nonos_hid_decode-fuzz"
@@ -39,6 +40,13 @@ debug = 1
 [[bin]]
 name = "hid_report"
 path = "fuzz_targets/hid_report.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "apple_pad"
+path = "fuzz_targets/apple_pad.rs"
 test = false
 doc = false
 bench = false

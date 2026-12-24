@@ -648,6 +648,10 @@
       "target": "hid_report"
     },
     {
+      "crate": "userland/hid_decode",
+      "target": "apple_pad"
+    },
+    {
       "crate": "userland/usb_hub_proofs",
       "target": "hub_wire"
     },

@@ -70,6 +70,12 @@ The decoders are split from the USB transport
 ([`userland/hid_decode`](../../userland/capsule_driver_usb_hid/Cargo.toml#L24 "nonos_hid_decode")).
 [`driver.apple_hid0`](../../userland/capsule_driver_apple_hid/README.md)
 reads the relay with [`MkAppleHidRead`](../../src/syscall/microkernel/apple_hid_read.rs#L37 "sys_apple_hid_read") and compiles the key
-code of the USB driver. Not yet built: a
-decoder for the Apple multitouch reports of the trackpad, which are not a
-generic HID digitizer (Asahi Linux hands them to `hid-magicmouse`).
+code of the USB driver. The multitouch reports of the
+trackpad are not those of a generic HID digitizer (Asahi Linux hands them to
+`hid-magicmouse`), so they have a decoder of their own in the same crate,
+[`apple_pad`](../../userland/hid_decode/src/apple_pad/report.rs#L52 "parse"): a report is read whole or refused, and
+[`Tracker::step`](../../userland/hid_decode/src/apple_pad/track.rs#L51 "step") gives one touch sample from each, palms left out. Its
+layout is that of Asahi Linux (8488d50bbc52) for earlier machines, and a
+palm is what the firmware calls one or a touch past the size libinput sets
+for earlier laptops ([`palm.rs`](../../userland/hid_decode/src/apple_pad/palm.rs#L33 "is_palm")); neither was held to a report of the M5.
+Not yet built: the driver does not read the trackpad with it.

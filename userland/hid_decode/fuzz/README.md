@@ -2,7 +2,7 @@
 
 A cargo-fuzz target for the readers in [nonos_hid_decode](../README.md) of what a USB HID device
 sends: its report descriptor, a boot keyboard report and a boot mouse report
-([`Cargo.toml:31`](Cargo.toml#L31 "nonos_hid_decode")).
+([`Cargo.toml:32`](Cargo.toml#L32 "nonos_hid_decode")).
 
 ## Targets
 
