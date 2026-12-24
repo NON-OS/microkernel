@@ -69,9 +69,14 @@ Each step names the seal code that runs it; the dry run checks what that code ne
 10. **A trust set for each capsule signed.** Each capsule the profile ships has the public keys of its
     publisher under `nonos-data/trust/keys`. The capsules in `scripts/baselines/unsealed.txt`
     get their first trust set from this seal.
-11. **The boot aggregate root signed for release.** A release kernel checks the boot aggregate
-    root only when it is built with `nonos-boot-aggregate` and carries a record the trust anchor
-    signed for it ([boot-aggregate.md](../security/boot-aggregate.md)).
+11. **The boot aggregate root signed for release.** Every release profile builds its kernel with
+    `nonos-boot-aggregate`. The seal writes the bytes to sign under `aggregate-root/` beside its
+    work directory and stops until the two signatures are there; the release signer makes them with
+    `nonos-stark-enroll aggregate-root sign` and the seeds of the trust anchor, and seals again. The
+    seal then installs them in the kernel before it is enrolled and signed
+    ([`signed_root.py`](../../tools/nonos_seal/signed_root.py "install"),
+    [boot-aggregate.md](../security/boot-aggregate.md)). The dry run makes, signs and installs a
+    root with a throwaway anchor on a stand-in kernel.
 12. **The kernel signed with both keys.** `sign-kernel` signs the enrolled kernel with the kernel
     Ed25519 seed and ML-DSA-65 key under the rollback index of `nonos.toml`, and verifies what it
     wrote ([`chain.py`](../../tools/nonos_seal/chain.py "sign_kernel")).

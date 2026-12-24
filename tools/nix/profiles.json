@@ -192,7 +192,8 @@
     "microkernel-setup-wizard",
     "nonos-capsule-setup-wizard",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "airgapped",
    "release": true,
@@ -464,7 +465,8 @@
     "nonos-capsule-ramfs",
     "nonos-capsule-keyring",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "core",
    "release": true,
@@ -1147,7 +1149,8 @@
     "microkernel-setup-wizard",
     "nonos-capsule-setup-wizard",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "hardened",
    "release": true,
@@ -1763,7 +1766,8 @@
     "microkernel-setup-wizard",
     "nonos-capsule-setup-wizard",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "qemu",
    "release": true,
@@ -2754,7 +2758,8 @@
     "nonos-capsule-nsh-attest",
     "nonos-capsule-nsh-front",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "server",
    "release": true,
@@ -3039,7 +3044,8 @@
     "nonos-capsule-nsh-attest",
     "nonos-capsule-nsh-front",
     "nonos-smp",
-    "nonos-release"
+    "nonos-release",
+    "nonos-boot-aggregate"
    ],
    "name": "standard",
    "release": true,

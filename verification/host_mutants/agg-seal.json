@@ -1,0 +1,140 @@
+[
+ {
+  "name": "seal-release-without-aggregate",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "    if cfg[\"release\"] and \"nonos-boot-aggregate\" not in cfg[\"enabled\"]:",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-dev-kernel-signed",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "    return \"nonos-release\" in cfg[\"enabled\"] and \"nonos-boot-aggregate\" in cfg[\"enabled\"]",
+  "new": "    return \"nonos-boot-aggregate\" in cfg[\"enabled\"]",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-unsigned-root-installed",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "    if not (os.path.isfile(ed) and os.path.isfile(ml)):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-unpublished-anchor",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "             \"--release\", MANIFEST)",
+  "new": "             )",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-built-copy-lost",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "    shutil.copyfile(elf, built)",
+  "new": "    pass",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-root-unchecked",
+  "file": "tools/nonos_seal/signed_root.py",
+  "old": "    if not os.path.isfile(root):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-install-not-called",
+  "file": "tools/nonos_seal/chain.py",
+  "old": "    signed_root.install(step, tools, out, elf, work, cfg or {\"enabled\": []})\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "seal-signed-kernel-compared",
+  "file": "tools/nonos_seal/__main__.py",
+  "old": "signed_root.built(elf)",
+  "new": "elf",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "profiles-release-without-aggregate",
+  "file": "tools/nix/profiles.json",
+  "old": "    \"nonos-release\",\n    \"nonos-boot-aggregate\"\n   ],\n   \"name\": \"airgapped\",",
+  "new": "    \"nonos-release\"\n   ],\n   \"name\": \"airgapped\",",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_signed_root.py"
+  ]
+ },
+ {
+  "name": "dry-aggregate-not-installed",
+  "file": "tools/nonos_seal/dry_run.py",
+  "old": "    if \"signed_root.install(\" not in run.read(\"tools/nonos_seal/chain.py\"):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "sign-any-bytes",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": "        || signed::decode(msg.as_slice().try_into().map_err(|_| Refusal::Record)?).is_none()\n",
+  "new": "",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
+ }
+]

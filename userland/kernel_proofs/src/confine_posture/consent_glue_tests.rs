@@ -86,7 +86,9 @@ fn no_release_loader_consents_without_the_menu() {
     // standard-qemu seals the qemu profile with nonos-release: it no longer
     // consents by build, so only dev-qemu, which nothing seals, does.
     assert!(!VARS.contains("feature = \"standard-qemu\""));
-    assert!(CONFIG.contains("++ lib.optional (loader != \"dev-qemu\") \"nonos-release\";"));
+    assert!(CONFIG.contains(
+        "++ lib.optionals (loader != \"dev-qemu\") [ \"nonos-release\" \"nonos-boot-aggregate\" ];"
+    ));
     assert!(LOADER.contains("\nstandard-qemu = [\"standard\"]\n"), "no dev-qemu inside");
     assert!(LOADER.contains("\nproduction = [\"hardened\"]\n"));
     assert_eq!(LOADER.matches("\"dev-qemu\"").count(), 0, "no feature turns dev-qemu on");

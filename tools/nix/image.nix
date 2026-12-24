@@ -223,6 +223,9 @@ let
         mkdir -p $out
         # The records this kernel bakes, for the seal to hold its region to.
         cp "''${NONOS_TOOLCHAIN_RECORDS:-nonos-data/toolchains/records.bin}" $out/toolchain-records.bin
+        # The aggregate root this kernel is built with, for the seal to have it
+        # signed (tools/nonos_seal/signed_root.py).
+        ${lib.optionalString (!object && builtins.elem "nonos-boot-aggregate" cfg.enabled) "cp ${bootAggregate}/aggregate.root $out/aggregate.root"}
         ${lib.optionalString object ''
           printf '#!/bin/sh\nexec python3 %s record %s "$@"\n' "$PWD/tools/nonos-kernel-link" "$out/link" > $TMPDIR/record-link
           chmod +x $TMPDIR/record-link

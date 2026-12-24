@@ -229,17 +229,50 @@ def capsule_trust_sets(run):
         run.notes.append(f"this seal writes the first trust sets of {', '.join(first)}")
 
 
+# The slot a release kernel carries as built (src/security/boot_aggregate/signed.rs).
+UNSIGNED_MARK = b"NONOS-AGG-UNSIGN"
+SLOT_LEN = 16 + 136 + 64 + 3309
+
+
 def boot_aggregate_root(run):
-    """A release kernel checks a boot aggregate root the release key signed."""
+    """A release kernel checks a boot aggregate root its trust anchor signed:
+    the profile builds it with nonos-boot-aggregate, the seal installs the
+    signed root before signing the kernel (signed_root.py), and the bytes,
+    the signatures and the install work with a throwaway anchor on a stand-in
+    kernel that carries the slot."""
     if "nonos-boot-aggregate" not in run.image().get("enabled", []):
         return (f"{run.profile} builds its kernel without nonos-boot-aggregate, so the release kernel checks "
-                "no signed aggregate root; turn it on for the release profiles and add the aggregate-root "
-                "step to the seal")
-    usage = run.read("nonos-stark-enroll/src/main.rs")
-    if "aggregate-root" not in usage:
-        return "nonos-stark-enroll has no aggregate-root command to write the bytes to sign and install the signatures"
-    if "aggregate-root" not in run.read("tools/nonos_seal/chain.py"):
-        return "the seal runs no aggregate-root step between building the kernel and signing it"
+                "no signed aggregate root; tools/nix/config.nix turns it on for every release profile")
+    if "signed_root.install(" not in run.read("tools/nonos_seal/chain.py"):
+        return "the seal installs no signed aggregate root between building the kernel and signing it"
+    enroll, sign, k = run.tool("nonos-stark-enroll"), run.tool("capsule-sign"), run.keys
+    if not enroll or not sign or "ta_mldsa65" not in k:
+        return "the signed root is made with nonos-stark-enroll and the throwaway keys, made in the steps before"
+    d = os.path.join(run.scratch, "aggregate")
+    for sub in ("trust/policy", "trust/capsules", "root"):
+        os.makedirs(os.path.join(d, sub), exist_ok=True)
+    with open(os.path.join(d, "trust/capsules/stand-in.manifest.bin"), "wb") as f:
+        f.write(b"a stand-in manifest")
+    with open(os.path.join(d, "root/aggregate.root"), "wb") as f:
+        f.write(bytes(32))
+    elf = os.path.join(d, "kernel.elf")
+    with open(elf, "wb") as f:
+        f.write(b"\x7fELF" + os.urandom(64).replace(b"\0", b"\1") + UNSIGNED_MARK + bytes(SLOT_LEN - 16) + b"\1" * 64)
+    trust, record, prefix = os.path.join(d, "trust"), os.path.join(d, "bytes"), os.path.join(d, "root/sig")
+    steps = [
+        [sign, "mk-trust-policy", "--epoch", "1", "--ta-pub", f"ed25519={k['ta_ed25519_pair']}.pub",
+         "--ta-pub", f"mldsa65={k['ta_mldsa65']}.pub", "--valid-from-ms", "1",
+         "--out", os.path.join(trust, "policy/nonos_trust_anchor.policy.bin")],
+        [enroll, "aggregate-root", "bytes", os.path.join(d, "root"), trust, elf, record],
+        [enroll, "aggregate-root", "sign", record, k["ta_ed25519_pair"] + ".seed", k["ta_mldsa65"] + ".seed", prefix],
+        [enroll, "aggregate-root", "install", os.path.join(d, "root"), trust, elf, record,
+         prefix + ".ed25519.sig", prefix + ".mldsa65.sig"],
+    ]
+    for cmd in steps:
+        done = run.sh(*cmd)
+        if done.returncode:
+            word = " ".join(cmd[1:3]) if cmd[1] == "aggregate-root" else cmd[1]
+            return f"{word} fails with throwaway keys: {(done.stderr or done.stdout).strip()[:200]}"
 
 
 def kernel_signature(run):

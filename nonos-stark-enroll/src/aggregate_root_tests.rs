@@ -356,3 +356,30 @@ fn a_new_anchor_epoch_is_a_new_record() {
     c.policy(EPOCH + 1, &c.anchor);
     assert_eq!(signed::decode(&c.bytes()).unwrap().epoch, before.epoch + 1);
 }
+
+#[test]
+fn the_sign_command_makes_signatures_install_takes_and_refuses_other_bytes() {
+    let c = Case::new();
+    std::fs::write(c.at("bytes"), c.bytes()).unwrap();
+    use nonos_capsule_sign::keys::write_seed;
+    write_seed(&c.at("ed.seed"), AlgId::Ed25519, &c.anchor.ed.seed).unwrap();
+    write_seed(&c.at("ml.seed"), AlgId::MlDsa65, &c.anchor.ml.seed).unwrap();
+    assert!(
+        super::aggregate_root::sign(&c.at("bytes"), &c.at("ml.seed"), &c.at("ed.seed"), "x")
+            .is_err(),
+        "each seed names its algorithm"
+    );
+    let prefix = c.at("root").display().to_string();
+    super::aggregate_root::sign(&c.at("bytes"), &c.at("ed.seed"), &c.at("ml.seed"), &prefix)
+        .unwrap();
+    std::fs::rename(c.at("root.ed25519.sig"), c.at("ed.sig")).unwrap();
+    std::fs::rename(c.at("root.mldsa65.sig"), c.at("ml.sig")).unwrap();
+    let at = c.install(None).unwrap();
+    assert_eq!(c.boot(&c.slot(at), EPOCH), Ok(()));
+    std::fs::write(c.at("bytes"), [0u8; 136]).unwrap();
+    assert_eq!(
+        super::aggregate_root::sign(&c.at("bytes"), &c.at("ed.seed"), &c.at("ml.seed"), &prefix),
+        Err(Refusal::Record),
+        "only a record aggregate-root bytes writes is signed"
+    );
+}
