@@ -36,13 +36,13 @@ pub(super) fn held(req: &Request<'_>, sender_pid: u32, at: Met<'_, '_>) -> bool 
 /// Whether `req` names no path in a tool tree its caller may not reach: the
 /// sender, or for the kernel client (0) the pid it names (reach.rs
 /// `caller_of`), each held to the root the kernel answers for that pid, the
-/// one answer of the request. A caller with no root, pid 0 itself and a pid
-/// with no live process reach no tool tree.
+/// one answer of the request. Pid 0 itself and a pid with no live process
+/// reach no tool tree, nor a caller with no root but for its work (below).
 pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> bool {
     tool_tree::tool_served(req.op, req.payload, sender_pid, normalize, |_| match root.get() {
         CallerRoot::Rooted(root) => Some(root.clone()),
         CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown => None,
-    })
+    }) || starter_held(req, sender_pid, root)
 }
 
 /// The root of the caller of a request with `payload` from `sender_pid`,
@@ -51,4 +51,13 @@ pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) 
 /// request: dispatch holds it in a `OneRoot`.
 pub(in crate::server) fn request_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
     super::caller_root::caller_root(payload, sender_pid, kernel_root)
+}
+
+/// Whether `req` falls in the work a starter held to no root lays for a
+/// root start (starter_work.rs), the kernel asked last whether its caller
+/// has a root.
+fn starter_held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> bool {
+    tool_tree::starter_served(req.op, req.payload, sender_pid, normalize, || {
+        matches!(root.get(), CallerRoot::Unrooted)
+    })
 }
