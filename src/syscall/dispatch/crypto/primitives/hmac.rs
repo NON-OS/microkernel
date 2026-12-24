@@ -48,7 +48,12 @@ pub fn handle_hmac_sha256(
         Err(e) => return e,
     };
     match client::hmac_sha256(&key, &data) {
-        Ok(out) => copy::write(out_ptr, &out),
+        Ok(mut out) => {
+            let done = copy::write(out_ptr, &out);
+            // The tag is wiped in this frame once it is handed on, or refused.
+            crate::crypto::secure_zero(&mut out);
+            done
+        }
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
     }
 }

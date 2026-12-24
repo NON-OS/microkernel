@@ -36,6 +36,12 @@ const CALLS: &[(&str, &str, &str, &str)] = &[
         "let done = open_with(",
         "crate::crypto::secure_zero(&mut key);",
     ),
+    (
+        "primitives/hmac.rs",
+        "Ok(mut out) => {",
+        "let done = copy::write(out_ptr, &out);",
+        "crate::crypto::secure_zero(&mut out);",
+    ),
 ];
 
 fn read(file: &str) -> String {
@@ -54,8 +60,12 @@ fn each_value_is_wiped_in_its_frame_on_every_way_out() {
     for &(file, held, used, wipe) in CALLS {
         let src = read(file);
         let h = at(&src, held, file);
-        // The read's own refusal answers before the value is held.
-        let from = h + at(&src[h..], "};", file) + 2;
+        // A value read from the program is held once the read's own refusal
+        // has answered; one handed back, from the arm that takes it.
+        let from = match held.starts_with("let ") {
+            true => h + at(&src[h..], "};", file) + 2,
+            false => h + held.len(),
+        };
         let u = at(&src, used, file);
         let w = at(&src, wipe, file);
         assert!(from <= u && u < w, "{file}: the value is used, then wiped");
@@ -65,7 +75,11 @@ fn each_value_is_wiped_in_its_frame_on_every_way_out() {
             "{file}: a way out before the wipe"
         );
         let after = src[w + wipe.len()..].trim_start();
-        assert!(after.starts_with("done\n}"), "{file}: the answer is given only after the wipe");
+        let rest = after.strip_prefix("done").map(str::trim_start);
+        assert!(
+            rest.is_some_and(|r| r.starts_with('}')),
+            "{file}: the answer is given only after the wipe"
+        );
     }
 }
 
