@@ -17,15 +17,17 @@
 
 use nonos_libc::mk_uptime_ms;
 
-use super::face::{face, Face};
-use super::geometry::{cell, first, fits, panel, TILE};
+use super::face::{face, name, Face};
+use super::geometry::{
+    caption, caption_lines, cell, cell_h, cell_w, first, fits, panel, panel_w, PAD, TILE,
+};
 use crate::render::launchpad::gen_icon;
 use crate::render::measure_aa::measure_aa;
 use crate::render::off_tile::tile_icon;
 use crate::render::palette;
 use crate::render::panel::{panel as ring, shadow_panel};
 use crate::render::text_aa::text_aa;
-use crate::render::ui_font::{px, valid_str, UI_PX};
+use crate::render::ui_font::{line_h, px, valid_str, UI_PX};
 use crate::state::{Context, LAUNCHER_APPS};
 use nonos_toolkit::theme::derive::opaque;
 use nonos_toolkit::widgets::text as cut;
@@ -35,16 +37,20 @@ pub fn paint_switcher(ctx: &Context) {
         return;
     };
     let (windows, at) = run.shown();
-    let shown = fits(ctx.width, windows.len());
+    let widest = windows.iter().map(|&w| measure_aa(name(ctx, w), UI_PX)).max().unwrap_or(0);
+    let cw = cell_w(widest);
+    let shown = fits(ctx.width, windows.len(), cw);
     if shown == 0 {
         return;
     }
-    let p = panel(ctx.width, ctx.height, shown);
+    let words = caption(name(ctx, windows[at]), at, windows.len());
+    let lines = caption_lines(&words, panel_w(ctx.width, shown, cw));
+    let p = panel(ctx.width, ctx.height, shown, lines.len(), cw);
     let k = ctx.palette;
     shadow_panel(ctx, p, palette::R_CARD, opaque(k.panel), k.line);
     let from = first(at, shown);
     for (i, &w) in windows.iter().enumerate().skip(from).take(shown) {
-        let c = cell(p, i - from);
+        let c = cell(p, i - from, cw);
         if i == at {
             ring(ctx, c, palette::R_TILE, k.accent_hover, k.accent);
         }
@@ -64,5 +70,10 @@ pub fn paint_switcher(ctx: &Context) {
         let text = cut::clip_by(valid_str(label), room, |t| measure_aa(t, UI_PX) as i32);
         let tx = c.x + c.w.saturating_sub(measure_aa(text, UI_PX)) / 2;
         text_aa(ctx, tx, y + size + px(10), text, fg, UI_PX);
+    }
+    let top = p.y + px(PAD) + cell_h() + px(8);
+    for (i, line) in lines.iter().enumerate() {
+        let tx = p.x + p.w.saturating_sub(measure_aa(line, UI_PX)) / 2;
+        text_aa(ctx, tx, top + i as u32 * line_h(UI_PX), line, k.text, UI_PX);
     }
 }

@@ -22,6 +22,12 @@ use nonos_libc::mk_uptime_ms;
 
 use super::escape_chord::clear_chrome;
 use super::launcher_request::focus_pid;
+use alloc::vec::Vec;
+
+use nonos_libc::slice::debug_held::debug_line_if_held;
+
+use crate::render::switch::geometry::caption;
+use crate::render::switch::name;
 use crate::state::ctx::switch::ORDER_MAX;
 use crate::state::Context;
 
@@ -41,4 +47,21 @@ pub fn switch(ctx: &mut Context, flags: u16) {
     }
     // Menus and the Launchpad close, and the strip is painted.
     clear_chrome(ctx);
+    say(ctx);
+}
+
+const TAG: &[u8] = b"[SWITCH] ";
+
+/// The window the run is on, said on the held log in the words the strip
+/// shows under its row, for a screen reader: its name, and which of them all.
+fn say(ctx: &Context) {
+    let Some(run) = ctx.switch.session.as_ref() else { return };
+    let (windows, at) = run.shown();
+    let Some(&w) = windows.get(at) else { return };
+    let words = caption(name(ctx, w), at, windows.len());
+    let mut line = Vec::with_capacity(TAG.len() + words.len() + 1);
+    line.extend_from_slice(TAG);
+    line.extend_from_slice(words.as_bytes());
+    line.push(b'\n');
+    debug_line_if_held(&line);
 }
