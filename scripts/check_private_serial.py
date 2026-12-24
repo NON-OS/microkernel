@@ -35,8 +35,10 @@ COPIES: tuple = ("src/syscall/microkernel/debug.rs", "src/syscall/microkernel/st
 # Raw byte writers that are not a process's bytes, and why.
 BYTES: dict = {"src/arch/x86_64/diag/fatal_notice.rs": "the kernel's own fatal notice",
                "src/boot/panic/end.rs": "the kernel's own panic line"}
+# The one writer both paths go through, each call of it held to the gate.
+SHARED = "src/syscall/microkernel/serial_share.rs"
 GATE = "capsule-serial-debug"
-COPY = re.compile(r"serial::(passthrough|core::write_byte)\s*\(")
+COPY = re.compile(r"serial::(passthrough|core::write_byte)\s*\(|serial_share::echo\s*\(")
 NAME = re.compile(r"\.str\([^;]*?(\.name\.lock\(\)|\bpcb\.name\(\))")
 APP = re.compile(r"\.str\(\s*&?\s*(listing|package|pkg)\b|println\([^;]*format!\([^;]*\{(listing|package|pkg)\b")
 
@@ -49,7 +51,7 @@ def problems(sources: dict) -> list:
         for m in COPY.finditer(text):
             line = text.count("\n", 0, m.start())
             near = "\n".join(text.split("\n")[max(0, line - 6):line + 1])
-            if path in BYTES:
+            if path in BYTES or path == SHARED:
                 continue
             if path not in COPIES:
                 out.append(f"{path}: a process's bytes copied to serial outside {', '.join(COPIES)}")
@@ -69,6 +71,7 @@ G = 'if !private && cfg!(feature = "capsule-serial-debug") {'
 CASES = [("as built", lambda s: s, 0),
          ("an ungated copy", lambda s: {**s, D: s[D].replace(G, "if !private {")}, 1),
          ("a copy elsewhere", lambda s: {**s, "src/x.rs": "fn f(b: &[u8]) { crate::sys::serial::passthrough(b); }"}, 1),
+         ("an echo elsewhere", lambda s: {**s, "src/x.rs": "fn f(b: &[u8]) { serial_share::echo(0, b); }"}, 1),
          ("a raw name", lambda s: {**s, "src/x.rs": "fn f(l: &mut Line, p: &P) { l.str(p.name.lock().as_bytes()); }"}, 1),
          ("a raw pcb.name()", lambda s: {**s, "src/x.rs": "fn f(l: &mut Line, pcb: &P) { l.str(pcb.name().as_bytes()); }"}, 1),
          ("a profile name", lambda s: {**s, "src/x.rs": "fn f(l: &mut Line, p: &P) { l.str(p.name().as_bytes()); }"}, 0),
