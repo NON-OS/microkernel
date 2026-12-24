@@ -32,6 +32,12 @@ class Tree(unittest.TestCase):
     def test_the_lists_of_the_tool_name_capsules_of_the_tree(self):
         self.assertEqual(self.cat.mandatory, frozenset(MANDATORY))
 
+    def test_make_can_build_each_component_it_offers(self):
+        # Written by the make files, one row for each Capsule.mk they include.
+        with open(os.path.join(ROOT, "tools/nix/capsules.json"), encoding="utf-8") as f:
+            built = {row["slug"]: row["feature"] for row in json.load(f)}
+        self.assertEqual({s: m.feature for s, m in self.cat.metas.items() if built.get(s) != m.feature}, {})
+
     def test_the_kernel_takes_every_seed_but_the_lab_one(self):
         for name, _ in self.cat.seeds():
             c = Choice(self.cat.seed(name))
