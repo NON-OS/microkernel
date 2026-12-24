@@ -23,6 +23,7 @@ use nonos_app_skeleton::clients::vfs;
 
 use super::ls_flags::LsFlags;
 use super::ls_long::Row;
+use super::ls_order::order;
 use super::pid;
 use crate::term::state::State;
 
@@ -37,11 +38,7 @@ pub fn meta(state: &mut State, base: &[u8], names: &[Vec<u8>], flags: &LsFlags) 
         let m = vfs::stat_full(owner, &full).unwrap_or(fallback);
         rows.push(Row { name: name.clone(), size: m.0, is_dir: m.1, mtime: m.2, writable: m.3 });
     }
-    if flags.by_time {
-        rows.sort_by(|a, b| b.mtime.cmp(&a.mtime));
-    } else if flags.by_size {
-        rows.sort_by(|a, b| b.size.cmp(&a.size));
-    }
+    order(&mut rows, flags);
     rows
 }
 

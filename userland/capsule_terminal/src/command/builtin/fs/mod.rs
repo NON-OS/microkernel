@@ -42,6 +42,7 @@ mod ls_long;
 mod ls_meta;
 mod ls_missing;
 mod ls_num;
+mod ls_order;
 mod ls_total;
 mod mkdir;
 mod mv;
