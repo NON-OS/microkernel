@@ -16,7 +16,8 @@
 
 //! The controller driver as the driver's files reach it, played on the
 //! host: a device's report descriptor (`report_desc`), the reports its endpoints have ready
-//! (`interrupt`), and the slot and address calls counted (`ops`). Only what
+//! (`interrupt`), and the slot and address calls counted (`ops`), with a
+//! device that can be pulled part way through enumeration (`plug`). Only what
 //! the included enumeration, binding and poll files call.
 
 /// The speeds the Interval below is told apart by.
@@ -28,6 +29,8 @@ pub mod interrupt;
 #[path = "../../../capsule_driver_xhci/src/contexts/interval.rs"]
 pub mod interval;
 mod ops;
+#[cfg(test)]
+pub mod plug;
 pub mod report_desc;
 /// A control request's setup stage, as the driver's files build it.
 #[path = "../../../capsule_driver_usb_hid/src/xhci/ops/setup.rs"]
@@ -35,4 +38,6 @@ pub mod setup;
 
 pub use interrupt::interrupt_in;
 pub use ops::{control_transfer, disable_slot, enable_slot, XhciClientError};
+#[cfg(test)]
+pub use plug::{address_device, port_status, PortSnapshot};
 pub use setup::Setup;

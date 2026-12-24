@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The controller driver's calls the binding code makes: a report
-//! descriptor read goes to `report_desc`; a slot is always free.
+//! descriptor read goes to `report_desc`; a slot is always free,
+//! unless `plug` is armed.
 
 use super::{report_desc, Setup};
 
@@ -41,7 +42,14 @@ pub fn control_transfer(
 }
 
 pub fn enable_slot(_xhci_port: u32) -> Result<u8, XhciClientError> {
+    #[cfg(test)]
+    if let Some(r) = super::plug::enable_slot() {
+        return r;
+    }
     Ok(2)
 }
 
-pub fn disable_slot(_xhci_port: u32, _slot: u8) {}
+pub fn disable_slot(_xhci_port: u32, _slot: u8) {
+    #[cfg(test)]
+    super::plug::disable_slot(_slot);
+}
