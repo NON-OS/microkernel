@@ -19,7 +19,7 @@
 //! proved in nonos_aml_proofs against a modelled laptop's tables.
 
 use super::state::Power;
-use nonos_aml::power::{full_energy, percent};
+use nonos_aml::power::{full_energy, minutes_left, percent};
 
 pub const BATTERY_PRESENT: u64 = 1 << 8;
 pub const CHARGING: u64 = 1 << 9;
@@ -27,19 +27,30 @@ pub const DISCHARGING: u64 = 1 << 10;
 pub const AC_ONLINE: u64 = 1 << 11;
 pub const AC_KNOWN: u64 = 1 << 12;
 pub const UNKNOWN_PERCENT: u64 = 0xFF;
+/// The minutes left, in bits 16-31 under their known bit.
+pub const MINUTES_KNOWN: u64 = 1 << 13;
+pub const MINUTES_SHIFT: u32 = 16;
+pub const MINUTES_MAX: u32 = 0xFFFF;
 
 /// The charge over all present batteries whose numbers are known, weighted
 /// by the energy each holds when full, so one in mAh and one in mWh weigh
 /// alike; flags from any of them. A battery not yet read is
 /// present with its charge unknown, never absent: absent is what a desktop
-/// says.
+/// says. The minutes left are given only when one battery alone is charging
+/// or discharging and its firmware gives a rate: two moving at once may
+/// drain in turn or together, which the numbers do not say.
 pub fn word(p: &Power) -> u64 {
     let (mut left, mut full, mut flags) = (0u64, 0u64, 0u64);
+    let (mut moving, mut minutes) = (0u32, None);
     for b in p.batteries.iter().filter(|b| b.present || b.unread) {
         flags |= BATTERY_PRESENT;
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
+        if s.charging || s.discharging {
+            moving += 1;
+            minutes = minutes_left(i, s);
+        }
         // Weighed by the energy `full` holds: a last full charge of zero, as
         // worn batteries can report, falls to the design capacity.
         if let (Some(pc), Some(cap)) = (percent(i, s), full_energy(i)) {
@@ -58,5 +69,9 @@ pub fn word(p: &Power) -> u64 {
         Some(false) => AC_KNOWN,
         None => 0,
     };
-    pc | flags | ac_bits
+    let time = match (moving, minutes) {
+        (1, Some(m)) => MINUTES_KNOWN | (u64::from(m.min(MINUTES_MAX)) << MINUTES_SHIFT),
+        _ => 0,
+    };
+    pc | flags | ac_bits | time
 }

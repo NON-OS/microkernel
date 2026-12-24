@@ -29,7 +29,11 @@ pub const DISCHARGING: u64 = 1 << 10;
 pub const AC_ONLINE: u64 = 1 << 11;
 /// Set when the platform has an AC adapter whose state was read.
 pub const AC_KNOWN: u64 = 1 << 12;
-pub const KNOWN_BITS: u64 = (1 << 13) - 1;
+/// The bits above, then bit 13, set when bits 16-31 hold the minutes left
+/// (until empty while discharging, until full while charging; clear when
+/// firmware gives no rate, or more than one battery is moving). Bits 14,
+/// 15 and 32 up are refused.
+pub const KNOWN_BITS: u64 = 0xFFFF_3FFF;
 
 /// The capsule reads every minute; three missed readings and the report
 /// is stale.
