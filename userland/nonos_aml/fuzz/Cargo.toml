@@ -95,4 +95,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "prt"
+path = "fuzz_targets/prt.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
