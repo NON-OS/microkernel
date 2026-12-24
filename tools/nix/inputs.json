@@ -3078,6 +3078,7 @@
  },
  "userland/capsule_browser": {
   "exclude": [
+   "userland/nonos_brotli/fuzz",
    "userland/nonos_qjs/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -3131,6 +3132,7 @@
  "userland/capsule_browser_proofs": {
   "exclude": [
    "userland/capsule_browser_proofs/fuzz",
+   "userland/nonos_brotli/fuzz",
    "userland/tls_proofs/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -9852,6 +9854,7 @@
  },
  "userland/image_paint_proofs": {
   "exclude": [
+   "userland/nonos_brotli/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -12431,7 +12434,9 @@
   "signed": []
  },
  "userland/nonos_brotli": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_brotli/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_brotli"
