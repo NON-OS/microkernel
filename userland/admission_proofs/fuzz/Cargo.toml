@@ -15,7 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Fuzz targets for the kernel's admission decoders, each held against the host
-# signer's own decoder for the same format: on any bytes the two must agree.
+# signer's own decoder for the same format: on any bytes the two must agree,
+# and the signer must write back the bytes the kernel read.
 # Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
