@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 use super::super::error::BlkError;
 use super::super::store::StoreEntry;
 use super::super::store_toc::TocEntry;
+use super::rate::ReadRate;
 
 /// Where a load has got to. The table of contents is read once at the start;
 /// everything after that is walking it.
@@ -39,6 +40,8 @@ pub struct Load {
     pub(super) early: usize,
     /// Whether they have been handed over.
     pub(super) early_given: bool,
+    /// How fast the payloads have been read so far.
+    pub(super) rate: ReadRate,
 }
 
 pub enum Step {

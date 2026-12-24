@@ -63,6 +63,7 @@ impl Load {
         let lba = (entry.offset + done) / SECTOR_SIZE as u64;
         let mut scratch = vec![0u8; span];
         read_blocks(lba, &mut scratch)?;
+        self.rate.read(span as u64);
         self.data.extend_from_slice(&scratch[..want]);
         Ok(())
     }
