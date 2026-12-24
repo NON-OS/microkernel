@@ -25,5 +25,15 @@
   "old": "            return check.judge(boots, d, False) == 0", "new": "            return check.judge(boots, d, False) != 2"},
  {"name": "a-run-dropped", "file": "tools/nonos_bad_runs/checkers.py",
   "old": "{\"passing\": booted, \"empty\": \"\", \"failed\": f\"{firmware}{words.REFUSED['signature']}\\r\\n\",\n                    \"dead\": firmware}",
-  "new": "{\"passing\": booted, \"empty\": \"\", \"failed\": f\"{firmware}{words.REFUSED['signature']}\\r\\n\"}"}
+  "new": "{\"passing\": booted, \"empty\": \"\", \"failed\": f\"{firmware}{words.REFUSED['signature']}\\r\\n\"}"},
+ {"name": "subfolders-unread", "file": "tools/nonos_bad_runs/checkers.py",
+  "old": "(Path(root) / pkg).rglob(\"*.py\")", "new": "(Path(root) / pkg).glob(\"*.py\")"},
+ {"name": "a-detector-unread", "file": "tools/nonos_bad_runs/checkers.py",
+  "old": "DETECTORS = (\"refusal\", \"failed\", \"fatal\")", "new": "DETECTORS = (\"refusal\", \"failed\")"},
+ {"name": "detectors-unlisted", "file": "tools/nonos_bad_runs/checkers.py",
+  "old": "    return boot_lines() + plan_guard()", "new": "    return boot_lines()"},
+ {"name": "stop-read-wrong", "file": "tools/nonos_bad_runs/checkers.py",
+  "old": "lambda log: halt.fatal(log) is not None", "new": "lambda log: halt.fatal(log) is None"},
+ {"name": "guard-read-wrong", "file": "tools/nonos_bad_runs/checkers.py",
+  "old": "lambda run: guard.refusal(*run) is not None", "new": "lambda run: True"}
 ]

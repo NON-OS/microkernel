@@ -7,32 +7,42 @@ Each entry names the checker it feeds ("path:function") and gives its runs:
 "passing", which it must pass, and "empty", "failed" and "dead", which it
 must not. Empty is a run that printed nothing; failed, one whose attempts
 all came out the wrong way; dead, one whose machine went away part way.
-`passes(run)` is the checker's own yes or no, nothing read around it."""
+`passes(run)` is the checker's own yes or no, nothing read around it.
 
+A detector names why a run or a plan is refused, or None (DETECTORS). Its
+entry gives a clean run it must not refuse and runs that carry what it
+looks for, each of which it must refuse. An empty or a dead run shows a
+detector nothing to refuse; the checkers above are what fail those."""
+
+import atexit
 import collections
 import contextlib
 import io
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGES = ("tools/nonos_selftest", "nonos-ci/attack_suite", "tools/nonos_kernel_replay")
 NAMES = ("verdict", "judge", "summary", "control", "case")
+DETECTORS = ("refusal", "failed", "fatal")
 KINDS = ("passing", "empty", "failed", "dead")
 Checker = collections.namedtuple("Checker", "name where runs passes")
+Detector = collections.namedtuple("Detector", "name where clean refused refuses")
 
 
-def found(root=ROOT):
-    """Every "path:function" that is a checker by the rule of __init__.py."""
+def found(root=ROOT, names=NAMES):
+    """Every "path:function" that is a checker by the rule of __init__.py, in
+    a package or any folder under it; with DETECTORS, every detector."""
     out = set()
     for pkg in PACKAGES:
-        for p in sorted((Path(root) / pkg).glob("*.py")):
+        for p in sorted((Path(root) / pkg).rglob("*.py")):
             if p.name.startswith("test_"):
                 continue
-            for name in re.findall(rf"^def ({'|'.join(NAMES)})\(", p.read_text(), re.M):
-                out.add(f"{p.relative_to(root)}:{name}")
+            for name in re.findall(rf"^def ({'|'.join(names)})\(", p.read_text(), re.M):
+                out.add(f"{p.relative_to(root).as_posix()}:{name}")
     return out
 
 
@@ -142,3 +152,48 @@ def kernel_replay():
 
 def checkers():
     return attack_scopes() + selftest_check() + selftest_verdict() + kernel_replay()
+
+
+def boot_lines():
+    from nonos_selftest import halt, startup
+    clean = "[INIT] Starting\n[ERROR] DEMO: capsule left out of this build\n[NONOS] desktop up\n"
+    down = ["[INIT] Starting\n[ERROR] NET: capsule ELF load failed\n",
+            "[INIT] Starting\ncapsule_endpoint_collision:net.svc\n"]
+    return [Detector("kernel stop", "tools/nonos_selftest/halt.py:fatal", clean,
+                     ["[FATAL] IOMMU: no IOMMU is confining device DMA\n", "[INIT] Starting\n[FATAL] no memory map\n"],
+                     lambda log: halt.fatal(log) is not None),
+            Detector("service start, each", "tools/nonos_selftest/startup.py:failed", clean, down,
+                     lambda log: bool(startup.failed(log))),
+            Detector("service start", "tools/nonos_selftest/startup.py:refusal", clean, down,
+                     lambda log: startup.refusal(log) is not None)]
+
+
+def plan_guard():
+    """guard.refusal over plans in a made checkout: one whose boots stay in
+    the copy, and one of each way out of it."""
+    from nonos_selftest import guard
+    from nonos_selftest.boots import TREE, Boot
+    root = tempfile.mkdtemp(prefix="bad-runs-")
+    atexit.register(shutil.rmtree, root, True)
+    tree = os.path.join(root, TREE)
+    os.makedirs(os.path.join(tree, ".keys"))
+    Path(tree, ".keys/signing_key_v1.bin").write_bytes(b"k")
+    Path(tree, "copy.img").write_bytes(b"i")
+    image = os.path.join(TREE, "copy.img")
+
+    def boot(**kw):
+        return Boot(**{"name": "linux", "cmd": ["make", "boot"], "log": "l", "until": None, "settle": 0,
+                       "cwd": tree, "env": {}, "fail": None, "build": None, **kw})
+    clean = ([boot(), boot(name="attest", cmd=["nix", "run", ".#qemu", "--image", image, "x"],
+                           build=guard.SEAL + ["--x"])], root, False)
+    refused = [([boot(cwd=root)], root, True),
+               ([boot(build=["cargo", "build"])], root, True),
+               ([boot(cmd=["nix", "run", ".#qemu", "--image", "elsewhere.img", "x"])], root, True),
+               ([boot(env={"NONOS_SIGNING_KEY": "/etc/key"})], root, True),
+               ([boot(cmd=["nix", "run", ".#qemu", "--image", os.path.join(TREE, "none.img"), "x"])], root, False)]
+    return [Detector("plan guard", "tools/nonos_selftest/guard.py:refusal", clean, refused,
+                     lambda run: guard.refusal(*run) is not None)]
+
+
+def detectors():
+    return boot_lines() + plan_guard()

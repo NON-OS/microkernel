@@ -58,6 +58,9 @@ checker of the self-test, a function named `verdict`, `judge`, `summary`, `contr
 `case` in `tools/nonos_selftest`, `nonos-ci/attack_suite` or `tools/nonos_kernel_replay`,
 is fed one run it must pass and an empty, a failed and a dead run it must pass none of; a
 checker that is not fed them fails the static checks (`tools/nonos_bad_runs/checkers.py`).
+Each function named `refusal`, `failed` or `fatal` there, which says why a boot or a plan
+is refused, is fed a clean run it must not refuse and runs carrying its line, each of
+which it must refuse; an empty or a dead run is failed by the checkers, not by these.
 
 ## The three boots
 

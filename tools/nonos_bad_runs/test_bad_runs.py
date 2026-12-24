@@ -2,7 +2,8 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Every checker of the self-test is listed, passes its passing run, and
-passes none of its empty, failed and dead runs."""
+passes none of its empty, failed and dead runs; every detector is listed,
+lets its clean run by and refuses each run that carries its line."""
 
 import sys
 import unittest
@@ -40,7 +41,24 @@ class Listed(unittest.TestCase):
                 (Path(d) / pkg).mkdir(parents=True)
             (Path(d) / ch.PACKAGES[0] / "lane.py").write_text("def verdict(log):\n    return True\n\n\ndef helper():\n    pass\n")
             (Path(d) / ch.PACKAGES[0] / "test_lane.py").write_text("def verdict(log):\n    pass\n")
-            self.assertEqual(ch.found(d), {f"{ch.PACKAGES[0]}/lane.py:verdict"})
+            (Path(d) / ch.PACKAGES[1] / "deep").mkdir()
+            (Path(d) / ch.PACKAGES[1] / "deep" / "rule.py").write_text("def judge(log):\n    pass\n\n\ndef fatal(log):\n    pass\n")
+            self.assertEqual(ch.found(d), {f"{ch.PACKAGES[0]}/lane.py:verdict", f"{ch.PACKAGES[1]}/deep/rule.py:judge"})
+            self.assertEqual(ch.found(d, ch.DETECTORS), {f"{ch.PACKAGES[1]}/deep/rule.py:fatal"})
+
+
+class Detected(unittest.TestCase):
+    def test_every_detector_has_an_entry_and_every_entry_a_detector(self):
+        listed = {d.where for d in ch.detectors()}
+        found = ch.found(names=ch.DETECTORS)
+        self.assertEqual(sorted(found - listed), [], "detectors with no clean and refused runs")
+        self.assertEqual(sorted(listed - found), [], "entries for no detector")
+
+    def test_each_detector_lets_its_clean_run_by_and_refuses_each_refused_one(self):
+        for d in ch.detectors():
+            self.assertFalse(d.refuses(d.clean), d.name)
+            self.assertTrue(d.refused, d.name)
+            self.assertEqual([r for r in d.refused if not d.refuses(r)], [], d.name)
 
 
 class Runs(unittest.TestCase):
