@@ -60,7 +60,7 @@ pub fn writes(op: u16, rest: &[u8], normalize: impl Fn(&str) -> Option<String>) 
 
 /// Whether an open asks to create, truncate, append or write: the flags
 /// word after the path, as open.rs reads it.
-fn open_writes(rest: &[u8]) -> bool {
+pub(super) fn open_writes(rest: &[u8]) -> bool {
     let at = rest.first().map(|&len| 1 + usize::from(len));
     let word = at.and_then(|at| rest.get(at..at + 4)).and_then(|b| b.try_into().ok());
     word.map_or(true, |w| u32::from_le_bytes(w) & (O_CREATE | O_TRUNC | O_APPEND | O_WRITE) != 0)
