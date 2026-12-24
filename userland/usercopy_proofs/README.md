@@ -52,14 +52,17 @@ move after the call returns; a word read as a word is one the writer stored.
 test heap refuses every allocation of a thread that asks it to, and counts them
 ([`heap.rs:83`](src/heap.rs#L83 "pub fn refusing")). The payload of an IPC send
 (`src/syscall/microkernel/ipc/payload_in.rs`), the bounce buffer of a data read
-(`src/syscall/microkernel/data/read_bounce.rs`), the buffer of MkStoreRead
-(`src/syscall/microkernel/store_read.rs`), the usercopy `take_buffer` and the
+(`src/syscall/microkernel/data/read_bounce.rs`), the buffers of MkStoreRead
+(`src/syscall/microkernel/store_read.rs`) and MkDriveRead
+(`src/syscall/microkernel/drive_read.rs`), the usercopy `take_buffer` and the
 `Payload` of `src/ipc/nonos_channel` each answer ENOMEM and move no byte, where an
 infallible allocation would end in the OOM path; a range the caller does not hold is
 refused before the heap is asked. The volume behind the data read and the store
 behind MkStoreRead are stand-ins that count their reads, so a refused read is seen
 to read nothing; MkStoreRead refuses a call without StoreWrite, a length or sector
-out of its bounds and a range the caller does not hold before either.
+out of its bounds and a range the caller does not hold before either, and MkDriveRead
+refuses one without the right to its role, of no drive or past the drive's last sector
+the same way, over drives kept by role with their rule as it ships.
 
 ```sh
 cd userland/usercopy_proofs

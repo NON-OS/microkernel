@@ -32,7 +32,7 @@ pub fn sys_drive_read(role: u64, lba: u64, user_ptr: u64, len: u64) -> i64 {
     if !crate::syscall::caps::current_caps_or_default().can_drive_role(role) {
         return ERRNO_PERM;
     }
-    if user_ptr == 0 || len == 0 || len > MAX_READ || len % SECTOR != 0 {
+    if user_ptr == 0 || len == 0 || len > MAX_READ || !len.is_multiple_of(SECTOR) {
         return ERRNO_INVAL;
     }
     let len = len as usize;

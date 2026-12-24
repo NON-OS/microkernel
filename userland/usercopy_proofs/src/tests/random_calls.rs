@@ -2,16 +2,17 @@
 //! The call paths mounted here driven with random arguments, on one thread
 //! and on eight: the crypto calls' array and vector readers and their
 //! result writers, the payload an IPC send copies in, the bounce of a data
-//! read, MkStoreRead and the usercopy take_buffer, over a space with pages mapped and
+//! read, MkStoreRead, MkDriveRead and the usercopy take_buffer, over a space with pages mapped and
 //! pages not. No call panics, each refusal is EINVAL, EFAULT or ENOMEM, an
 //! answer reads or writes only what it says, and the heap of the thread is
 //! back where it started once the answers are dropped.
 
+use crate::hardware::block_device::data_drive::plug;
 use crate::heap::live;
 use crate::model::{bytes, Space, PAGE, USER_RW};
 use crate::syscall::dispatch::crypto::{read_array32, read_vec, write};
 use crate::syscall::microkernel::data::read_to_caller;
-use crate::syscall::microkernel::{ipc_copy_in, store_read};
+use crate::syscall::microkernel::{drive_read, ipc_copy_in, store_read};
 use crate::usercopy::take_buffer;
 use std::thread;
 
@@ -70,11 +71,15 @@ fn run(seed: u64) {
         space.map(BASE + i * PAGE, PAGE, USER_RW, true);
     }
     bytes(frame, PAGE).fill(0x5A);
+    let mut sector0 = [0u8; 512];
+    sector0[..8].copy_from_slice(b"NONOSPKD");
+    sector0[12..16].copy_from_slice(&2u32.to_le_bytes());
+    let _ = plug(&sector0, 1, 64);
     let mut rng = Rng(seed | 1);
     let start = live();
     for _ in 0..CALLS {
         let (ptr, len) = (rng.ptr(), rng.len());
-        match rng.next() % 7 {
+        match rng.next() % 8 {
             0 => {
                 for got in read_array32(ptr) {
                     refused(got.err().unwrap_or(0), "read_array");
@@ -121,6 +126,16 @@ fn run(seed: u64) {
                         || [-1, -5, -13, -110].contains(&rc)
                         || REFUSALS.contains(&rc),
                     "store read answered {rc}"
+                );
+            }
+            6 => {
+                let (role, lba) = (rng.next() % 4, rng.next() % 80);
+                let rc = drive_read(role, lba, ptr, len % (40 * 1024));
+                assert!(
+                    rc == (len % (40 * 1024)) as i64
+                        || [-1, -19].contains(&rc)
+                        || REFUSALS.contains(&rc),
+                    "drive read answered {rc}"
                 );
             }
             _ => {
