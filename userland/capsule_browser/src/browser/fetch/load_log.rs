@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The last page loads this window made and how each ended, shown at
-//! about:loads. The same lines go to the serial console, but only a build
-//! that grants the browser Debug lets them through, and a person with a
+//! about:loads. The log is given each line too, but with the site put as
+//! "a site" (`log_copy`): the sites a person visits are theirs, kept here
+//! in memory until history is cleared, never on the log. A person with a
 //! page that will not load has the browser in front of them, not a serial
 //! cable: here they read why without either.
 
@@ -33,10 +34,21 @@ const KEPT: usize = 60;
 
 static LINES: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 
-/// Keep `line` and write it to the serial console.
+/// Keep `line`, and give the log its copy without the site.
 pub fn note<W: Wire>(w: &mut W, line: &str) {
-    w.trace(line.as_bytes());
+    w.trace(log_copy(line).as_bytes());
     keep(line);
+}
+
+/// `line` as the log is given it: every mention of the host of its load,
+/// in the reason as at the start, put as "a site".
+pub fn log_copy(line: &str) -> String {
+    let host =
+        line.strip_prefix("[BROWSER] ").and_then(|rest| rest.split_once(": ")).map(|(h, _)| h);
+    match host {
+        Some(host) if !host.is_empty() => line.replace(host, "a site"),
+        _ => String::from(line),
+    }
 }
 
 /// Keep `line` only, for a caller with no wire to hand.

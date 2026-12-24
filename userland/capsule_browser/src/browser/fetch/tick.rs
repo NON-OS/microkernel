@@ -81,7 +81,7 @@ fn styles_lapsed(state: &mut State) -> bool {
         "[BROWSER] {host}: shown before its styles, {waiting} sheets still to come after {} s\n",
         super::style_hold::STYLE_HOLD_MS / 1000
     );
-    nonos_libc::slice::bytes::debug_line(line.as_ref());
+    nonos_libc::slice::bytes::debug_line(super::load_log::log_copy(&line).as_ref());
     super::load_log::keep(&line);
     true
 }
