@@ -88,7 +88,7 @@ fn request(
     r.push_str(dest.accept());
     r.push_str("\r\n");
     r.push_str("Accept-Language: en-US,en;q=0.5\r\n");
-    r.push_str("Accept-Encoding: gzip, deflate\r\n");
+    r.push_str("Accept-Encoding: gzip, deflate, br\r\n");
     /* The jar never holds a CR or LF, so a value cannot add a header. */
     if let Some(c) = cookie.filter(|c| !c.is_empty()) {
         r.push_str("Cookie: ");

@@ -105,3 +105,20 @@ fn every_start_names_what_it_fetches() {
         assert!(src.contains(dest), "{dest}");
     }
 }
+
+/* The codings asked for are the ones the response path undoes, br among
+ * them now that it decodes Brotli; Firefox 128 also asks for zstd, which
+ * the browser cannot undo and so does not ask for. */
+#[test]
+fn it_asks_for_the_codings_it_undoes_and_no_other() {
+    let url = parse("http://example.org/a").expect("an address");
+    let req = build(&url, None, None, Dest::Document);
+    let enc: Vec<&str> =
+        req.split("\r\n").filter_map(|l| l.strip_prefix("Accept-Encoding: ")).collect();
+    assert_eq!(enc, ["gzip, deflate, br"]);
+    let codings = include_str!("../../capsule_browser/src/browser/http/response/codings.rs");
+    for name in ["b\"gzip\"", "b\"deflate\"", "b\"br\""] {
+        assert!(codings.contains(&format!("is({name})")), "{name} is undone");
+    }
+    assert!(!codings.contains("zstd"), "no zstd to ask for");
+}

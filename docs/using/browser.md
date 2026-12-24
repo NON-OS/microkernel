@@ -89,7 +89,7 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 
 ## What a site learns
 
-- Every request carries `Host`, `User-Agent`, `Accept`, `Accept-Language: en-US,en;q=0.5`, `Accept-Encoding: gzip, deflate` and `Connection`, plus `Cookie` when the jar holds one and the form headers on a POST. It carries no `Referer` and nothing else. Its `Accept` is the one Firefox 128 sends for what it fetches: a page, an image, a stylesheet, a script or a font.
+- Every request carries `Host`, `User-Agent`, `Accept`, `Accept-Language: en-US,en;q=0.5`, `Accept-Encoding: gzip, deflate, br` and `Connection`, plus `Cookie` when the jar holds one and the form headers on a POST. It carries no `Referer` and nothing else. Its `Accept` is the one Firefox 128 sends for what it fetches: a page, an image, a stylesheet, a script or a font.
 - Cookies are kept in memory only, one jar for each network, and go with the window's process when it ends. Nothing a site sets is written to disk; the only file the Browser writes holds your bookmarks, tab groups, reader and appearance settings and search engine.
 - Third-party cookies are off. What a page pulls in from another site, such as an image or a script, carries no cookie and keeps none it sets, so a site embedded in many pages cannot follow you between them. Hosts of the page's own site, the name one label above its public suffix, share its cookies.
 - `Ctrl+Shift+Delete` forgets the site of the page on screen: its cookies go from all three jars and its kept connections close, and no other site's are touched. The status line and a notice over the page say what went, as `Forgot example.com: 3 cookies removed`.
