@@ -9,7 +9,8 @@ The menus and the power-off prompt of the desktop, drawn on the host through the
 | [`src/lib.rs`](src/lib.rs#L21 "demo_screen_proofs") | the shell, as `demo_screen_proofs` mounts it |
 | [`tests/screens/desktop.rs`](tests/screens/desktop.rs#L124 "STATES") | four states drawn on three canvases and checked, and the bar with its battery tooltip at two Text sizes |
 | [`tests/screens/main.rs`](tests/screens/main.rs#L21 "deflate") | the deflate, PNG, shot and golden files of `boot_screen_proofs` and `setup_screen_proofs`, mounted as they are |
-| `tests/goldens/` | 14 frames: 4 states at 1920x1080, 2560x1440 and 3840x2160 pixels, and the top quarter of 2 battery frames at 1920x1080 |
+| [`tests/switch/main.rs`](tests/switch/main.rs#L43 "fifty") | the window switcher with fifty windows open at two Text sizes, its own binary |
+| `tests/goldens/` | 16 frames: 4 states at 1920x1080, 2560x1440 and 3840x2160 pixels, the top quarter of 2 battery frames at 1920x1080, and 2 switcher frames at 1920x1080 |
 
 ## What it proves
 
@@ -22,8 +23,9 @@ The menus and the power-off prompt of the desktop, drawn on the host through the
 | At the largest Text size a battery at 8% with the charger out shows "8%" in the warning colour, and its tooltip says "Battery 8%, low: plug in the charger" whole | [`desktop.rs:69`](tests/screens/desktop.rs#L69 "desktop_05_battery_tip_low_largest") |
 | At the usual size a charging battery shows "57% Charging", and its tooltip says "Battery 57%, charging" | [`desktop.rs:70`](tests/screens/desktop.rs#L70 "desktop_06_battery_tip_charging") |
 | At the largest Text size on every canvas, every line the battery can be said in is whole in the bar's tooltip and fits the lock screen's width | [`desktop.rs:100`](tests/screens/desktop.rs#L100 "every_battery_line_is_whole") |
+| With fifty windows open, after four presses of Alt+Tab, the switcher rings the fifth and says under its row "Music  5 of 50", at the usual size and at the largest, where its cells grow so each name reads whole | [`main.rs:67`](tests/switch/main.rs#L67 "desktop_07_switch_fifty") |
 
-Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`desktop.rs:141`](tests/screens/desktop.rs#L141 "the scale")). All 14 frames are one test, because the scale is one setting for the process ([`desktop.rs:150`](tests/screens/desktop.rs#L150 "One test")).
+Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`desktop.rs:141`](tests/screens/desktop.rs#L141 "the scale")). The 14 frames of the menus, prompt and battery are one test, because the scale is one setting for the process; the switcher's are a binary of their own for the same reason ([`desktop.rs:150`](tests/screens/desktop.rs#L150 "One test")).
 
 ## Run it
 
