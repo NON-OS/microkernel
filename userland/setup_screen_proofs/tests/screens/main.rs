@@ -25,6 +25,7 @@ mod contrast;
 mod deflate;
 mod filled;
 mod golden;
+mod halve;
 mod picture;
 mod png;
 mod previews;

@@ -29,7 +29,7 @@ const _: () = assert!(TEXT.len() <= NOTIFY_BODY_MAX);
 
 pub fn notify_applied() {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SHELL_SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(SHELL_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return;
     }

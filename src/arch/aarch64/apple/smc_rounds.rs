@@ -72,6 +72,12 @@ pub struct Rounds {
     key: usize,
 }
 
+impl Default for Rounds {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Rounds {
     pub fn new() -> Self {
         Rounds {

@@ -27,7 +27,7 @@ const TIMEOUT_MS: u64 = 250;
 /// The source word, or None when there is no such driver or no answer.
 pub fn station_source(id: u32) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if service_lookup_into(&DRIVER, Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
+    if service_lookup_into(DRIVER, Some(&mut port), Some(&mut pid)) < 0 || port == 0 {
         return None;
     }
     let tx = stats_request(id);

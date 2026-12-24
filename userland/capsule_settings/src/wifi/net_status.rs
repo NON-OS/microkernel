@@ -34,7 +34,7 @@ const HDR_LEN: usize = 20;
 /// otherwise the bound port and any address it holds.
 pub fn net_status() -> NetStatus {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&NET_DHCP_SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(NET_DHCP_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return NetStatus::NoService;
     }

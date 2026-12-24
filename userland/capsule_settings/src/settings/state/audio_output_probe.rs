@@ -27,7 +27,7 @@ const CALL_TIMEOUT_MS: u64 = 2500;
 
 pub fn probe_audio_output() -> AudioOutput {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return AudioOutput::NoService;
     }

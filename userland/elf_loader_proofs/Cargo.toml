@@ -16,3 +16,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+# cargo-fuzz builds the fuzz target with --cfg fuzzing (fuzz/), which reaches
+# the loader through this crate.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }

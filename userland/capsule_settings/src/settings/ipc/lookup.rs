@@ -21,7 +21,7 @@ use super::error::IpcError;
 
 pub fn lookup_policy_port() -> Result<u32, IpcError> {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&POLICY_SERVICE_NAME, Some(&mut port), None);
+    let rc = service_lookup_into(POLICY_SERVICE_NAME, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return Err(IpcError::NotFound);
     }

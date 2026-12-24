@@ -10,7 +10,7 @@ const LOCKED: [u32; 3] = [(42 << 24) | (42 << 16), 16, 1];
 #[test]
 fn darts_that_read_the_same_are_one_group_and_none_is_left_out() {
     let mut r = Refused::default();
-    let words = |i: u64| if i % 3 == 0 { LOCKED } else { OFF };
+    let words = |i: u64| if i.is_multiple_of(3) { LOCKED } else { OFF };
     (0..36).for_each(|i| r.add(i, words(i)));
     assert_eq!(r.0.iter().map(|g| g.words).collect::<Vec<_>>(), [LOCKED, OFF]);
     for g in &r.0 {

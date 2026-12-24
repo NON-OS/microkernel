@@ -31,6 +31,12 @@ pub struct OpenLines {
     words: [u32; WORDS],
 }
 
+impl Default for OpenLines {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OpenLines {
     /// Every line closed, as `Aic::reset` leaves them.
     pub const fn new() -> Self {

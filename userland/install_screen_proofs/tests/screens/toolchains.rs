@@ -57,7 +57,7 @@ fn changed(a: &State, b: &State) -> usize {
     let [a, b] = [a, b].map(|s| full_frame(s, 1280, 720, None).px);
     let rows = || a.chunks(1280).zip(b.chunks(1280));
     let first = rows().position(|(a, b)| a != b);
-    let last = rows().enumerate().filter(|(_, (a, b))| a != b).last();
+    let last = rows().enumerate().rfind(|(_, (a, b))| a != b);
     first.zip(last).map_or(0, |(first, (last, _))| last - first + 1)
 }
 

@@ -93,7 +93,7 @@ fn a_screen_on_its_picture_keeps_its_goldens() {
     for (w, h) in [(1280, 720), (1920, 1080), (3840, 2160)] {
         let art = picture(w, h);
         let shot = frame(ROUTE, w, h, |ctx| ctx.art = art.as_ptr() as u64);
-        check(&format!("setup_08_route_picture_{w}x{h}_halved"), &shot.halved());
+        check(&format!("setup_08_route_picture_{w}x{h}_halved"), &crate::halve::halved(&shot));
     }
 }
 

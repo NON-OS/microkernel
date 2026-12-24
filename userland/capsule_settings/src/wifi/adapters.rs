@@ -34,7 +34,7 @@ const MAX_DEVICES: usize = 64;
 /// pure `discover` filter, so the class test stays host-testable.
 pub fn scan_adapters(out: &mut [WifiInterface]) -> usize {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return 0;
     }

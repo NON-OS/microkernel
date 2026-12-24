@@ -58,6 +58,6 @@ pub fn call(
 
 fn lookup() -> Option<u32> {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE, Some(&mut port), None);
     (rc == 0 && port != 0).then_some(port)
 }

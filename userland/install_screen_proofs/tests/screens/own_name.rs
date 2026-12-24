@@ -22,6 +22,9 @@ use install_screen_proofs::install::state::State;
 use crate::cases::{cases, full_frame};
 use crate::machine::disk;
 
+/// A way to put a word into the model and serial of a disk.
+type Way = fn(&str) -> (String, String);
+
 /// The first row that differs between two frames of `make`, one with each
 /// name on its disk, and the first column that does in it and the few under
 /// it: where the first letter that is not the same stands.
@@ -52,7 +55,7 @@ fn a_disk_keeps_the_name_it_gives_itself() {
         if (case.make)().selected_disk().is_none_or(|d| d.identity.is_none()) {
             continue;
         }
-        let ways: [fn(&str) -> (String, String); 4] = [
+        let ways: [Way; 4] = [
             |w| (format!("{w} SSD"), "S1".into()),
             |w| (format!("{w}-SSD"), "S1".into()),
             |w| ("SSD".into(), format!("{w} TARGET")),
