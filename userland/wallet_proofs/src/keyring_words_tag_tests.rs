@@ -93,3 +93,12 @@ fn the_keyring_keeps_only_tagged_words_and_checks_before_the_slow_derive() {
     let derive = GENERATE.find("account_key_from_words(&words[..WORDS])");
     assert!(matches!((tag, derive), (Some(t), Some(d)) if t < d));
 }
+
+#[test]
+fn a_machine_without_randomness_is_refused_after_a_few_draws() {
+    assert!(GENERATE.contains("const DRY: u32 = 64;"));
+    let failed = GENERATE.find("if !crate::entropy::gather_secret(&mut entropy) {").unwrap();
+    let counted = GENERATE.find("dry += 1;").unwrap();
+    let ended = GENERATE.find("if dry == DRY {\n                break;").unwrap();
+    assert!(failed < counted && counted < ended);
+}
