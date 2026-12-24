@@ -18,6 +18,7 @@
 //! records that pass, and a seeded walk over arbitrary records.
 
 use super::dma::*;
+use super::dma_plan::boot_disk;
 use super::dma_rule::{check, DmaAccepted, DmaRefusal, DmaVerdict};
 
 pub(super) const FB: (u64, u64) = (0x8000_0800, 0x3F_F000);
@@ -98,7 +99,7 @@ fn magic_preboot_and_reserved_are_checked() {
 
 #[test]
 fn reasons_and_duplicates_are_checked() {
-    for reason in [0u8, 3, 0xFF] {
+    for reason in [0u8, 4, 0xFF] {
         let mut r = good();
         r.masters[0].reason = reason;
         assert_eq!(refused(&r, Some(FB), false), Some(DmaRefusal::Reason), "reason {reason}");
@@ -112,4 +113,19 @@ fn reasons_and_duplicates_are_checked() {
     r.count = 2;
     r.masters[1] = DmaMaster { segment: 1, ..r.masters[0] };
     assert_eq!(refused(&r, Some(FB), false), None, "another segment is another endpoint");
+}
+
+#[test]
+fn one_boot_disk_is_taken_and_two_are_refused() {
+    let mut r = good();
+    assert_eq!(boot_disk(&r), None);
+    r.count = 2;
+    r.masters[1] = master(3, DMA_REASON_BOOT_DISK);
+    assert_eq!(refused(&r, Some(FB), true), None, "Hardened too: it was stopped");
+    assert_eq!(boot_disk(&r), Some((0, 3, 0x10)));
+    r.count = 3;
+    r.masters[2] = master(4, DMA_REASON_BOOT_DISK);
+    assert_eq!(refused(&r, Some(FB), false), Some(DmaRefusal::BootDisks));
+    r.masters[2] = r.masters[1];
+    assert_eq!(refused(&r, Some(FB), false), Some(DmaRefusal::Duplicate));
 }

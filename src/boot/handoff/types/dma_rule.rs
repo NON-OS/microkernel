@@ -20,8 +20,8 @@
 //! refusal too. Pure, and proven on the host (kernel_proofs::dma_handoff).
 
 use super::dma::{
-    DmaHandoff, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_PREBOOT_UNREADABLE, DMA_REASON_SCANOUT,
-    DMA_REASON_UNSTOPPED, MAX_DMA_MASTERS,
+    DmaHandoff, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_PREBOOT_UNREADABLE, DMA_REASON_BOOT_DISK,
+    DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED, MAX_DMA_MASTERS,
 };
 
 pub use super::dma_verdict::{DmaAccepted, DmaRefusal, DmaVerdict};
@@ -74,6 +74,7 @@ fn accepted(
     }
     let mut owners = 0u8;
     let mut unstopped = 0u8;
+    let mut disks = 0u8;
     for (i, m) in used.iter().enumerate() {
         if m.reserved != [0; 3] {
             return Err(DmaRefusal::Reserved);
@@ -83,6 +84,7 @@ fn accepted(
             DMA_REASON_UNSTOPPED => {
                 unstopped += u8::from(!chipset((m.segment, m.bus, m.devfn)));
             }
+            DMA_REASON_BOOT_DISK => disks += 1,
             _ => return Err(DmaRefusal::Reason),
         }
         let same =
@@ -90,6 +92,9 @@ fn accepted(
         if used[..i].iter().any(same) {
             return Err(DmaRefusal::Duplicate);
         }
+    }
+    if disks > 1 {
+        return Err(DmaRefusal::BootDisks);
     }
     let scanout = scanout(rec, fb, owners)?;
     if hardened && unstopped > 0 {

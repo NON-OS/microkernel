@@ -27,10 +27,12 @@ pub enum DmaRefusal {
     Reserved,
     /// `count` past the table, or overflow with the table not full.
     Count,
-    /// An entry's reason is neither scanout nor unstopped.
+    /// An entry's reason is not one of scanout, unstopped and boot disk.
     Reason,
     /// The same endpoint listed twice.
     Duplicate,
+    /// More than one boot disk.
+    BootDisks,
     /// A scanout range that is not the framebuffer rounded out to pages, or
     /// one with no scanout endpoint to own it.
     Scanout,
@@ -47,6 +49,7 @@ impl DmaRefusal {
             Self::Count => "endpoint count out of range",
             Self::Reason => "unknown endpoint reason",
             Self::Duplicate => "endpoint listed twice",
+            Self::BootDisks => "more than one boot disk",
             Self::Scanout => "scanout is not the framebuffer",
             Self::Unstopped => "an endpoint would not stop (Hardened)",
         }

@@ -75,14 +75,14 @@ fuzz_target!(|data: &[u8]| {
     }
     let fb = (mode & 2 != 0).then(|| (u64_at(rest, 152), u64_at(rest, 160)));
     let hardened = mode & 4 != 0;
-    let DmaVerdict::Accepted(a) = check(true, &r, fb, hardened) else { return };
+    let DmaVerdict::Accepted(a) = check(true, &r, fb, hardened, |_| false) else { return };
     assert_eq!(r.magic, DMA_HANDOFF_MAGIC);
     let used = &r.masters[..usize::from(r.count)];
     assert!(used.len() <= MAX_DMA_MASTERS && r.preboot <= DMA_PREBOOT_UNREADABLE);
     assert!(r.masters[used.len()..].iter().all(|m| *m == DmaMaster::default()));
-    assert!(used
-        .iter()
-        .all(|m| m.reason == DMA_REASON_SCANOUT || m.reason == DMA_REASON_UNSTOPPED));
+    assert!(used.iter().all(|m| (DMA_REASON_SCANOUT..=DMA_REASON_BOOT_DISK).contains(&m.reason)));
+    let disks = used.iter().filter(|m| m.reason == DMA_REASON_BOOT_DISK).count();
+    assert!(disks <= 1, "two boot disks");
     for (i, m) in used.iter().enumerate() {
         let key = (m.segment, m.bus, m.devfn);
         assert!(used[..i].iter().all(|o| (o.segment, o.bus, o.devfn) != key), "listed twice");

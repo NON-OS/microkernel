@@ -20,12 +20,14 @@
 //! The machine still has to read its own disk and show a screen, so one
 //! mass-storage controller (PCI class 01h) and one display controller (class
 //! 03h) may each be claimed that way, the first of its class claimed in the
-//! boot, and only that one, again after its driver restarts. Every other bus
+//! boot, and only that one, again after its driver restarts; after a start from
+//! a disk that controller of storage is the one of that disk
+//! (boot_disk_rule.rs). Every other bus
 //! master (network, USB, Wi-Fi, audio) is refused, so a remote sender or a
 //! plugged-in device never reaches a driver that can point DMA anywhere.
 //!
-//! Pure, and written as plain branches; unconfined.rs holds the two slots
-//! and reads the class of the device.
+//! Pure, and written as plain branches; slots.rs holds the two slots and
+//! unconfined.rs reads the class of the device.
 
 /// PCI base class 01h: mass storage (NVMe, AHCI, IDE, SCSI, UFS, virtio-blk).
 pub(crate) const MASS_STORAGE: u8 = 0x01;

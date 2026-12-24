@@ -21,19 +21,15 @@
 //! IOMMU half of F 26; a dock NIC or disk works on a machine whose
 //! remapping unit confines it, and only there.
 
-use core::sync::atomic::{AtomicU64, Ordering};
-
 use super::decide::Verdict;
 use super::refuse::{without_domain, Refused};
 use super::say::say;
-use super::unconfined_rule::{admits, slot_of};
+use super::slots::Slots;
 use crate::hardware::broker::table::{class_of, flags_of};
 use crate::hardware::broker::DEVICE_FLAG_EXTERNAL;
 
-/// The devices holding the storage and the display slot this boot; FREE
-/// while none does.
-const FREE: u64 = u64::MAX;
-static HELD: [AtomicU64; 2] = [AtomicU64::new(FREE), AtomicU64::new(FREE)];
+/// The devices holding the storage and the display slot this boot.
+static HELD: Slots = Slots::new();
 
 /// `v`: the verdict of the claim for a device with no domain of its own.
 pub(super) fn unconfined(device_id: u64, v: Verdict) -> Result<(), Refused> {
@@ -41,33 +37,11 @@ pub(super) fn unconfined(device_id: u64, v: Verdict) -> Result<(), Refused> {
         say(b"refused: behind an external-facing port, and nothing would confine it");
         return Err(Refused);
     }
-    if v == Verdict::Unconfined && !take_slot(device_id) {
-        say(b"refused: no IOMMU confines it; only one storage and one display controller may");
-        return Err(Refused);
+    if v == Verdict::Unconfined {
+        if let Err(why) = HELD.take(class_of(device_id), super::boot_disk::slot, device_id) {
+            say(why);
+            return Err(Refused);
+        }
     }
     without_domain(v)
-}
-
-/// Whether `device_id` may hold the unconfined slot, taking it if free. The
-/// slot is taken once and kept for the boot, so a driver that restarts gets
-/// its controller back and no other device ever gets it.
-fn take_slot(device_id: u64) -> bool {
-    let class = class_of(device_id);
-    let Some(slot) = slot_of(class).map(|i| &HELD[i]) else {
-        return admits(class, None, device_id);
-    };
-    let held = match slot.load(Ordering::Acquire) {
-        FREE => None,
-        d => Some(d),
-    };
-    if !admits(class, held, device_id) {
-        return false;
-    }
-    if held.is_some() {
-        return true;
-    }
-    match slot.compare_exchange(FREE, device_id, Ordering::AcqRel, Ordering::Acquire) {
-        Ok(_) => true,
-        Err(other) => other == device_id,
-    }
 }

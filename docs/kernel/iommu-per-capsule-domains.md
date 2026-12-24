@@ -6,7 +6,7 @@ Part of [IOMMU](iommu.md).
 
 The [hardware broker](hardware-broker.md) gives each driver capsule one domain,
 which maps nothing until `MkDmaMap` grants the capsule a buffer
-([`src/hardware/broker/confine/mod.rs:24-28`](../../src/hardware/broker/confine/mod.rs#L24-L28 "attach")). `attach` runs inside
+([`src/hardware/broker/confine/mod.rs:24-30`](../../src/hardware/broker/confine/mod.rs#L24-L30 "attach")). `attach` runs inside
 `MkDeviceClaim` and decides what the device can reach; when it refuses, the
 claim fails with `EPERM`.
 
@@ -84,7 +84,16 @@ included, takes it from the person alone. With it, an image that carries
 no-IOMMU posture, and only as an allowlist: one storage controller and one
 display controller may be claimed unconfined, one slot each, each of which may
 reach all of memory, and every other bus-master claim is refused with its
-reason (`src/hardware/broker/confine/unconfined_rule.rs`). The boot prints
+reason (`src/hardware/broker/confine/unconfined_rule.rs`). The first storage
+controller claimed takes its slot, but after a start from a disk the slot is
+kept for the controller of that disk, which the loader names in the DMA record
+(`src/hardware/broker/confine/boot_disk_rule.rs`): an empty SATA controller, or
+one with a data disk, no longer keeps the NVMe disk of the system out. The
+kernel reads the class of that device from its configuration space itself. If
+the device is no storage controller, or is gone, no storage controller goes
+unconfined and the refusal of each claim says which it was. A network or USB
+start names none, and the first controller claimed takes the slot as before.
+The boot prints
 `[IOMMU] posture=dma-allowlist` with the reason and `consent=1` (`decide` in
 `src/memory/iommu/no_iommu.rs`). Without it the boot prints
 `[IOMMU] posture=refused` and stops, as a Hardened or Air-Gapped boot does. A

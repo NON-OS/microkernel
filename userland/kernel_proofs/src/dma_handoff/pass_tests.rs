@@ -115,3 +115,15 @@ fn a_vmd_machine() {
     assert!(m.blocked.is_empty());
     assert_eq!(m.mapped, vec![(m.funcs[1].ep, 0x8000_0000, pages(fb).1)], "the scanout");
 }
+
+/// A boot disk is an endpoint like any other to the pass: named, and stopped.
+#[test]
+fn the_boot_disk_is_stopped_and_not_kept_out() {
+    let funcs = vec![f(0, 0, 0, 0x06, 0), f(0, 1, 0, 0x01, 0), f(0, 2, 0, 0x01, 0)];
+    let mut rec = record(&[(0, 1, 0, 3)], (0, 0));
+    (rec.scanout_base, rec.scanout_len) = (0, 0);
+    let mut m = machine(funcs, vec![], None, rec);
+    let p = pass(&mut m);
+    assert_eq!(m.stopped(), vec![(0, 1, 0), (0, 2, 0)]);
+    assert!(m.blocked.is_empty() && p.blocked == 0);
+}

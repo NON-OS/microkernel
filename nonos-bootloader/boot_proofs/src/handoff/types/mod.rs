@@ -27,7 +27,7 @@ pub mod system;
 
 pub use constants::flags;
 pub use dma::{
-    DmaHandoff, DmaMaster, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_REASON_SCANOUT,
-    DMA_REASON_UNSTOPPED,
+    DmaHandoff, DmaMaster, DMA_FLAG_OVERFLOW, DMA_HANDOFF_MAGIC, DMA_REASON_BOOT_DISK,
+    DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED,
 };
 pub use rollback::{HeldTo, ROLLBACK_STATE_DISK, ROLLBACK_STATE_TPM};

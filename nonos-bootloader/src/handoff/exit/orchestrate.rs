@@ -56,7 +56,7 @@ pub fn exit_and_jump(
     // while boot services run, and nothing else refers to it yet.
     unsafe { init_boothandoff(bh_ptr, &params, seed) };
 
-    let dma = dma_facts(&params);
+    let dma = dma_facts(bs, &params);
 
     // Build the kernel paging contract while UEFI Boot Services
     // can still hand us page-table frames. The new PML4 carries

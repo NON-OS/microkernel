@@ -17,7 +17,7 @@
 //! accepted (dma_rule.rs). Pure, and proven on the host
 //! (kernel_proofs::dma_handoff).
 
-use super::dma::{DmaHandoff, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED};
+use super::dma::{DmaHandoff, DMA_REASON_BOOT_DISK, DMA_REASON_SCANOUT, DMA_REASON_UNSTOPPED};
 pub use super::dma_root::{bridge_of_chipset, CLASS_BRIDGE};
 use super::dma_verdict::DmaAccepted;
 
@@ -109,6 +109,13 @@ pub fn scanout_mismatch(rec: &DmaHandoff, ep: &Endpoint, owner: Option<(u16, u8,
     listed(rec, ep) == Some(DMA_REASON_SCANOUT)
         && ep.class != CLASS_DISPLAY
         && owner != Some(ep.key())
+}
+
+/// The controller the loader was read through, when the record names it.
+pub fn boot_disk(rec: &DmaHandoff) -> Option<(u16, u8, u8)> {
+    let used = &rec.masters[..usize::from(rec.count).min(rec.masters.len())];
+    let disk = used.iter().find(|m| m.reason == DMA_REASON_BOOT_DISK)?;
+    Some((disk.segment, disk.bus, disk.devfn))
 }
 
 /// The reason the record lists `ep` with, if it lists it.

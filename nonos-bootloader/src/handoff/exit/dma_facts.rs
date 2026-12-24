@@ -16,9 +16,12 @@
 
 //! What the DMA record needs that is read while boot services run.
 
+use super::boot_disk_entry::address;
 use super::params::HandoffInitParams;
 use crate::handoff::types::{DMA_PREBOOT_NONE, DMA_PREBOOT_UNREADABLE};
+use crate::loader::file::boot_controller;
 use crate::log::logger::log_warn;
+use uefi::prelude::BootServices;
 
 pub struct DmaFacts {
     /// The framebuffer the kernel gets, address and size.
@@ -26,11 +29,14 @@ pub struct DmaFacts {
     /// DMA_PREBOOT_*: the loader reads no IOMMU, so of one the firmware
     /// lists it cannot say whether it held devices before the boot.
     pub preboot: u8,
+    /// The controller this loader was read through, as the configuration
+    /// ports take it.
+    pub boot_disk: Option<u32>,
     /// The configuration ports reach every function of the machine.
     pub all_reached: bool,
 }
 
-pub fn dma_facts(p: &HandoffInitParams) -> DmaFacts {
+pub fn dma_facts(bs: &BootServices, p: &HandoffInitParams) -> DmaFacts {
     let all_reached = crate::hardware::one_pci_segment(p.acpi_rsdp);
     if !all_reached {
         log_warn("handoff", "more than one PCI segment: the kernel stops its devices itself");
@@ -39,6 +45,7 @@ pub fn dma_facts(p: &HandoffInitParams) -> DmaFacts {
     DmaFacts {
         fb: (p.fb_info.ptr != 0).then_some((p.fb_info.ptr, p.fb_info.size)),
         preboot: if listed { DMA_PREBOOT_UNREADABLE } else { DMA_PREBOOT_NONE },
+        boot_disk: boot_controller(bs).and_then(|(s, b, d, f)| address(s, b, d, f)),
         all_reached,
     }
 }

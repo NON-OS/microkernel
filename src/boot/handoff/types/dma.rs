@@ -31,6 +31,12 @@ pub const DMA_REASON_SCANOUT: u8 = 1;
 /// record says, and counts no such entry under the Hardened profile.
 pub const DMA_REASON_UNSTOPPED: u8 = 2;
 
+/// `DmaMaster::reason`: the mass-storage controller the loader itself was read
+/// through, which is stopped like any other. One entry at most, and none after
+/// a network or USB start: with no remapping unit the kernel keeps the storage
+/// slot for it alone (broker/confine/boot_disk_rule.rs).
+pub const DMA_REASON_BOOT_DISK: u8 = 3;
+
 /// `DmaHandoff::preboot`: no firmware DMA protection seen.
 pub const DMA_PREBOOT_NONE: u8 = 0;
 /// `DmaHandoff::preboot`: firmware DMA protection seen, and left on.
@@ -42,7 +48,8 @@ pub const DMA_PREBOOT_UNREADABLE: u8 = 2;
 /// holds; `count` is `MAX_DMA_MASTERS`.
 pub const DMA_FLAG_OVERFLOW: u8 = 1 << 0;
 
-/// One PCI endpoint the loader left with Bus Master set.
+/// One PCI endpoint the record names: left with Bus Master set, or the disk
+/// the loader started from.
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct DmaMaster {

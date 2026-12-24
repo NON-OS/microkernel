@@ -10,7 +10,7 @@ compiles from the kernel sources, by path, the DMAR scope parser
 the AMD-Vi control and extended feature registers
 ([`userland/kernel_proofs/src/firmware_iommu/mod.rs:25-32`](../../userland/kernel_proofs/src/firmware_iommu/mod.rs#L25-L32 "path")), and the
 confinement posture with its no-IOMMU rule
-([`userland/kernel_proofs/src/confine_posture/mod.rs:22-32`](../../userland/kernel_proofs/src/confine_posture/mod.rs#L22-L32 "path")).
+([`userland/kernel_proofs/src/confine_posture/mod.rs:22-36`](../../userland/kernel_proofs/src/confine_posture/mod.rs#L22-L36 "path")).
 The whole crate passed, 3535 tests, on the host on 2026-12-21.
 `userland/mechanism_proofs` compiles the VT-d capability registers, the
 second level page table entry and the context entry encodings

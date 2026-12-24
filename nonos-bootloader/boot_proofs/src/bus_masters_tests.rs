@@ -17,6 +17,8 @@
 //! After the firmware lets go, no endpoint but the display that scans out and
 //! an Intel VMD masters the bus.
 
+#[path = "../../src/handoff/exit/boot_disk_entry.rs"]
+pub mod boot_disk_entry;
 #[path = "../../src/handoff/exit/bus_masters.rs"]
 mod bus_masters;
 #[path = "../../src/handoff/exit/dma_record.rs"]
@@ -71,6 +73,21 @@ impl Pci {
         self.stop_with(fb, |_, _| false)
     }
 
+    /// What configuration space reads at `a`.
+    pub fn read(&self, a: u32) -> u32 {
+        let Some(f) = self.at.get(&(a & !0xFF)) else { return !0 };
+        match a & 0xFF {
+            0 => *self.ids.get(&a).unwrap_or(&0x1234_8086),
+            4 => f[0],
+            8 => f[1],
+            12 => f[2],
+            bar @ 0x10..=0x24 => {
+                self.bars.get(&(a & !0xFF)).map_or(0, |b| b[(bar as usize - 0x10) / 4])
+            }
+            other => panic!("read of {other:x}"),
+        }
+    }
+
     pub fn stop_with(
         self,
         fb: Option<(u64, u64)>,
@@ -78,20 +95,7 @@ impl Pci {
     ) -> (Self, DmaHandoff) {
         let pci = RefCell::new(self);
         let rec = stop_bus_masters(
-            &mut |a| match pci.borrow().at.get(&(a & !0xFF)) {
-                None => !0,
-                Some(f) => match a & 0xFF {
-                    0 => *pci.borrow().ids.get(&a).unwrap_or(&0x1234_8086),
-                    4 => f[0],
-                    8 => f[1],
-                    12 => f[2],
-                    bar @ 0x10..=0x24 => {
-                        let i = (bar as usize - 0x10) / 4;
-                        pci.borrow().bars.get(&(a & !0xFF)).map_or(0, |b| b[i])
-                    }
-                    other => panic!("read of {other:x}"),
-                },
-            },
+            &mut |a| pci.borrow().read(a),
             &mut |a, v| {
                 let mut p = pci.borrow_mut();
                 assert_eq!(a & 0xFF, 4, "only the command register");
