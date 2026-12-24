@@ -63,7 +63,15 @@ fn prepare_for(key: &[u8; 32]) -> Result<(), VolumeError> {
     let drawn = fill_random_bytes_secure(&mut nonce).is_ok();
     let record = seal::wrap(&hk, key, nonce, &sector).filter(|_| drawn);
     let written = record.map(|r| put(&sector, Some(&r)));
-    let sound = written.zip(record).is_some_and(|(s, r)| seal::unwrap(&hk, &r, &s) == Some(*key));
+    let sound = written.zip(record).is_some_and(|(s, r)| {
+        // The key read back for the check is compared in place and wiped.
+        let mut back = seal::unwrap(&hk, &r, &s);
+        let same = back.as_ref() == Some(key);
+        if let Some(k) = back.as_mut() {
+            secure_zero(k);
+        }
+        same
+    });
     secure_zero(&mut hk);
     match written.filter(|_| sound) {
         Some(s) => write_checked(&s),

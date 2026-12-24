@@ -142,3 +142,15 @@ fn a_fresh_key_that_could_not_be_wrapped_is_wiped_before_the_refusal() {
         "{f}: a way out that leaves the key"
     );
 }
+
+#[test]
+fn the_key_a_handover_reads_back_for_its_check_is_wiped() {
+    let f = "handover/prepare.rs";
+    let src = read(f);
+    let back = at(&src, "let mut back = seal::unwrap(&hk, &r, &s);", f);
+    let same = at(&src, "let same = back.as_ref() == Some(key);", f);
+    let wipe = at(&src, "if let Some(k) = back.as_mut() {", f);
+    let zero = wipe + at(&src[wipe..], "secure_zero(k);", f);
+    assert!(back < same && same < wipe && wipe < zero, "{f}: the key read back outlives its check");
+    assert!(!src.contains("== Some(*key)"), "{f}: a copy of the key made for the check");
+}
