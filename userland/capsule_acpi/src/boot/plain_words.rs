@@ -24,11 +24,11 @@ pub(crate) const NO_DSDT: &[u8] =
     b"No device table (DSDT) from the firmware: the ACPI service has \
     nothing to run, and the battery, lid and buttons stay unknown";
 pub(crate) const MODE_ENTERED: &[u8] =
-    b"The firmware handed its power events to NONOS when asked (ACPI mode)";
+    b"The firmware handed its power events to N\xC3\x98NOS when asked (ACPI mode)";
 pub(crate) const MODE_ALREADY: &[u8] =
-    b"The firmware had already handed its power events to NONOS (ACPI mode)";
+    b"The firmware had already handed its power events to N\xC3\x98NOS (ACPI mode)";
 pub(crate) const MODE_NOT_ENTERED: &[u8] = b"The firmware kept its power events (ACPI mode not \
-    entered): the power button, lid and battery events may not reach NONOS";
+    entered): the power button, lid and battery events may not reach N\xC3\x98NOS";
 pub(crate) const FADT_UNREADABLE: &[u8] = b"The power table (FADT) does not read: the power \
     button, lid and battery events are not served";
 pub(crate) const PORTS_REFUSED: &[u8] = b"The ports the power events come through were refused \
@@ -61,11 +61,11 @@ pub(crate) const LOADED: (&[u8], &[u8]) =
 pub(crate) const LISTED: (&[u8], &[u8], &[u8]) =
     (b"", b" devices found in the firmware's device list; ", b" entries could not be read");
 pub(crate) const OSC_OK: &[u8] =
-    b"The firmware handed NONOS control of its platform features (_OSC)";
+    b"The firmware handed N\xC3\x98NOS control of its platform features (_OSC)";
 pub(crate) const OSC_REFUSED: &[u8] =
     b"The firmware kept control of its platform features (_OSC refused)";
 pub(crate) const BRIDGE_OK: &[u8] =
-    b"PCI host bridge: the firmware agreed with NONOS on its PCI features (_OSC)";
+    b"PCI host bridge: the firmware agreed with N\xC3\x98NOS on its PCI features (_OSC)";
 pub(crate) const BRIDGE_REFUSED: &[u8] =
     b"PCI host bridge: the firmware kept control of its PCI features (_OSC refused)";
 pub(crate) const HOTKEYS: [&[u8]; 4] = [

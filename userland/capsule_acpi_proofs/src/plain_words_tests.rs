@@ -89,7 +89,7 @@ fn no_line_leans_on_a_register_or_object_name() {
 fn the_counted_lines_read_as_sentences_and_name_aml_wmi_and_osc_beside_what_they_are() {
     assert!(text(LOADED.0).contains("device code (AML) is loaded"));
     assert!(text(LISTED.1).contains("devices found in the firmware's device list"));
-    assert!(text(OSC_OK).contains("handed NONOS control") && text(OSC_OK).contains("(_OSC)"));
+    assert!(text(OSC_OK).contains("handed NØNOS control") && text(OSC_OK).contains("(_OSC)"));
     assert!(
         text(OSC_REFUSED).contains("kept control") && text(OSC_REFUSED).contains("_OSC refused")
     );
