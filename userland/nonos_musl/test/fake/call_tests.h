@@ -3,7 +3,7 @@
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
  * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c,
  * list_tests.c, realpath_tests.c, realpath_link_tests.c, console_tests.c,
- * race_tests.c, link_tests.h), for the
+ * race_tests.c, spawn_root_tests.c, link_tests.h), for the
  * table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
@@ -21,6 +21,7 @@ int main_stack_bounds(void), thread_stack_kept(void);
 int tool_form_rooted(void), tool_form_refusals(void), tool_form_unrooted(void), tool_form_root_error(void);
 int tool_form_odd_answers(void), tool_form_cert_alone(void), tool_form_cert_unread(void);
 int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_no_routes(void);
+int spawn_root_named(void), spawn_root_environ(void), spawn_root_unresolved(void);
 int realpath_rooted(void), realpath_unrooted(void), realpath_link(void), realpath_link_shut(void);
 int console_full_waits(void), console_nonblock(void), console_broken(void);
 int flags_race(void), tty_race(void);
@@ -44,6 +45,8 @@ int flags_race(void), tty_race(void);
 	{ "tool_form_odd_answers", tool_form_odd_answers }, { "tool_form_cert_alone", tool_form_cert_alone }, \
 	{ "tool_form_cert_unread", tool_form_cert_unread }, { "spawn_form_signed_resend", spawn_form_signed_resend }, \
 	{ "tool_form_elf_unread", tool_form_elf_unread }, { "spawn_form_tool_no_routes", spawn_form_tool_no_routes }, \
+	{ "spawn_root_named", spawn_root_named }, { "spawn_root_environ", spawn_root_environ }, \
+	{ "spawn_root_unresolved", spawn_root_unresolved }, \
 	{ "realpath_rooted", realpath_rooted }, { "realpath_unrooted", realpath_unrooted }, \
 	{ "realpath_link", realpath_link }, { "realpath_link_shut", realpath_link_shut }, \
 	{ "console_full_waits", console_full_waits }, \

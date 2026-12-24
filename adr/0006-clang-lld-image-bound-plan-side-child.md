@@ -29,10 +29,16 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   else the errno of the start, no request made; with no IPC (`MkCapCheck`)
   it asks nothing. No variable, no auxv entry, no new call; a rooted local
   build asks the tool form too, and `admits` refuses it EPERM.
-- **The root is the working directory of the child.** In C, `m.cwd` after
-  the file actions
+- **The root is `NONOS_FILE_ROOT` of the child, else its working
+  directory.** In C, the first `NONOS_FILE_ROOT` of the environment the
+  child is given, made absolute against the working directory of the
+  parent, one that does not resolve the answer
+  ([`spawn_root.c:36`](../userland/nonos_musl/overlay/src/nonos/spawn_root.c#L36 "FILE_ROOT_VAR")),
+  else `m.cwd` after the file actions
   ([`spawn.c:303`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L303 "getcwd"),
   [`spawn.c:226`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L226 "NONOS_SPAWN_CHDIR")).
+  rustc-test runs as a Linux program on the C library, so its build
+  scripts take this route and reach their `OUT_DIR` beside `U/pkg`.
   Rooted, with a certificate read of ENOENT
   ([`spawn_form.c:94`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L94 "read_all")),
   it sends `<base>.elf` or else the file at the path, no certificate or

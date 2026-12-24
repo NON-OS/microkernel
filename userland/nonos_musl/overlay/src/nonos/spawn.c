@@ -318,10 +318,10 @@ hidden int __nonos_spawn(pid_t *res, const char *path, int search,
 	    && err->kind != K_PIPE_W) rc = ENOTSUP;
 	if (rc) { model_free(&m); return rc; }
 
-	char blob[START_MAX];
-	size_t blen;
-	if ((rc = start_blob(blob, &blen, m.cwd, argv, envp ? envp : __environ))) { model_free(&m); return rc; }
-	long pid = __nonos_spawn_send(base, m.cwd, &routes, blob, blen);
+	char blob[START_MAX]; size_t blen;
+	char root[NONOS_PATH_MAX + 1];   /* the root a tool form child is asked at (spawn_root.c) */
+	if ((rc = start_blob(blob, &blen, m.cwd, argv, envp ? envp : __environ)) || (rc = __nonos_spawn_root(m.cwd, envp, root))) { model_free(&m); return rc; }
+	long pid = __nonos_spawn_send(base, root, &routes, blob, blen);
 	if (pid < 0) {
 		rc = -pid;
 	} else {

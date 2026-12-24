@@ -50,6 +50,12 @@ int tool_put(const char *path, long len)
 
 int tool_run(const char *path, unsigned long held, long root, long answer)
 {
+	char *envp[] = { 0 };
+	return tool_run_env(path, held, root, answer, envp);
+}
+
+int tool_run_env(const char *path, unsigned long held, long root, long answer, char *const envp[])
+{
 	long ipc = k.ipc;
 	unsigned long odd = k.odd;
 	memset(&k, 0, sizeof k);
@@ -59,7 +65,7 @@ int tool_run(const char *path, unsigned long held, long root, long answer)
 	    || tool_put("/run/child/0/in.c", 8)
 	    || fs(SYS_chdir, (long)"/run", 0, 0, 0)) return -1;
 	pid_t pid;
-	char *argv[] = { "cc", 0 }, *envp[] = { 0 };
+	char *argv[] = { "cc", 0 };
 	struct nonos_spawn_action into[] = { { NONOS_SPAWN_CHDIR, 0, 0, 0, 0, "child/0" } };
 	int rc = __nonos_spawn(&pid, path, 0, into, 1, 0, argv, envp);
 	k.on = 0, k.ipc = 0, k.odd = 0;
