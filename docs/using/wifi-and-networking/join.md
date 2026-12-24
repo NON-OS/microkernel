@@ -19,7 +19,7 @@ The page keeps its own keys:
 
 | Key | What it does |
 |---|---|
-| `W` | Wi-Fi on or off. Off leaves the network and stops every scan and join [`wifi.rs:24`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off leaves the network") |
+| `W` | Wi-Fi on or off. Off leaves the network and sends nothing: no scan, no join [`wifi.rs:24`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off leaves the network") |
 | Enter or Space | Scan [`wifi_key.rs:49`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L49 "KEY_SPACE") |
 | `C` or a click | Join the highlighted network [`wifi_key.rs:55`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L55 "b'c'") |
 | `D` | Leave the network [`wifi_key.rs:56`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L56 "b'd'") |

@@ -30,7 +30,7 @@ The note under `Default network` says Qwen downloads take it. They do not in thi
 
 | Row | What it changes or shows |
 |---|---|
-| `Wi-Fi` | The radio. Off leaves the network and stops every scan and join. ([`wifi.rs:24`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off")) |
+| `Wi-Fi` | The radio. Off leaves the network and sends nothing: no scan, no join. Off is kept across a restart when this computer keeps its settings ([`keep_of.rs:72`](../../userland/policy_proto/src/settings_record/keep_of.rs#L72 "WifiRadio")). ([`wifi.rs:24`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off")) |
 | `Status`, `Last join` | The link, and how the last join went. ([`wifi.rs:32`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Status")) |
 | Networks | The networks found by the last scan. ([`wifi.rs:38`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L38 "Networks")) |
 | `Remember networks I join` | Whether a network you join is saved. It is saved only on a machine where `Keep data across reboots` is on. ([`wifi.rs:44`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L44 "Remember")) |
