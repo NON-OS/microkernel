@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+#[cfg(test)]
+mod exception_ends_tests;
 pub mod idt;
 #[cfg(test)]
 mod idt_gates_tests;
