@@ -41,7 +41,7 @@ fn read(s: &Store, pid: u32, root: CallerRoot, path: &str) -> Result<String, i32
 fn stamped() -> Store {
     let mut s = store();
     s.mkdir(&format!("{C}/d"), 0).expect("C/d");
-    s.install_bytes(&format!("{C}/f"), 0, b"f", 0).expect("C/f");
+    s.install_chunk(&format!("{C}/f"), 0, b"f", 0, true).expect("C/f");
     s.make_link(&format!("{C}/l"), "d/../d", 8, &at(C)).expect("stamped C");
     s
 }

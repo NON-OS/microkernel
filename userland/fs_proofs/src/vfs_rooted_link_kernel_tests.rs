@@ -54,7 +54,7 @@ fn sender_0_makes_and_reads_a_link_for_a_rooted_pid_inside_its_root_alone() {
     set_file_root(ROOTED, Ok(R.as_bytes()));
     let mut s = store();
     let (file, new) = (format!("{R}/f"), format!("{R}/new"));
-    s.install_bytes(&file, 0, b"f", 0).expect("R/f");
+    s.install_chunk(&file, 0, b"f", 0, true).expect("R/f");
     assert_eq!(handled(&mut s, OP_SYMLINK, 0, ROOTED, &[&new, "f"]).0, 0);
     assert_eq!(s.link_at(&new).map(|(target, owner, _)| (target, owner)), Some(("f", ROOTED)));
     assert_eq!(handled(&mut s, OP_READLINK, 0, ROOTED, &[&new]), (0, b"f".to_vec()));

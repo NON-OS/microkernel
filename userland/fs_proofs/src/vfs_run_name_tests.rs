@@ -71,7 +71,7 @@ fn only_a_run_of_the_same_word_and_a_lower_number_is_named() {
     let mut s = Store::new();
     s.mkdir_all("/tmp/cc", RUN2).expect("tree");
     for n in &names {
-        s.install_bytes(&format!("/tmp/cc/{n}/f"), 0, b"f", RUN2).expect("implicit");
+        s.install_chunk(&format!("/tmp/cc/{n}/f"), 0, b"f", RUN2, true).expect("implicit");
     }
     let found = run_start(&run("2"), false, s.names(), || Some(run("2")));
     let found = found.expect("a run start");
@@ -104,7 +104,7 @@ fn the_create_of_run_1_removes_run_0() {
 fn the_create_of_an_implicit_run_keeps_its_own_files() {
     let mut s = Store::new();
     s.mkdir_all("/tmp/cc", RUN2).expect("tree");
-    s.install_bytes(&format!("{}/f", run("2")), 0, b"f", RUN2).expect("implicit");
+    s.install_chunk(&format!("{}/f", run("2")), 0, b"f", RUN2, true).expect("implicit");
     assert!(!s.exists(&run("2")), "run 2 only an implicit directory");
     assert_eq!(make(&mut s, RUN2, RUN2, &run("2"), &[]), 0);
     assert!(s.exists(&format!("{}/f", run("2"))), "f kept: run 2 never names itself");

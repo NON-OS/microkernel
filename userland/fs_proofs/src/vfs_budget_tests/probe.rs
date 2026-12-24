@@ -25,7 +25,7 @@ use crate::vfs_store::{Store, DATA_BYTES_MAX, FULL_STEP};
 /// question a probing client asks with each truncate.
 fn fits(others: usize, size: usize) -> bool {
     let mut s = Store::new();
-    assert!(s.install_bytes("/tmp/b", 0, &vec![2u8; others], B).is_ok());
+    assert!(s.install_chunk("/tmp/b", 0, &vec![2u8; others], B, true).is_ok());
     let _ = file(&mut s, "/tmp/probe", A);
     s.truncate("/tmp/probe", size as u64).is_ok()
 }

@@ -51,7 +51,7 @@ fn a_create_in_a_directory_that_is_there_succeeds() {
 #[test]
 fn a_directory_shown_only_by_what_is_beneath_it_takes_a_create() {
     let mut s = Store::new();
-    s.install_bytes("/images/pepe.png", 0, b"png", 0).unwrap();
+    s.install_chunk("/images/pepe.png", 0, b"png", 0, true).unwrap();
     assert_eq!(s.stat("/images"), Err(StoreError::NotFound), "no entry of its own");
     let fd = s.open("/images/new.png", PID, OpenMode::CREATE).unwrap();
     s.close(fd, PID).unwrap();

@@ -79,6 +79,8 @@ mod tests;
 #[cfg(test)]
 mod vfs_budget_tests;
 #[cfg(test)]
+mod vfs_install_staged_tests;
+#[cfg(test)]
 mod vfs_pkg_tests;
 // The production reply encoders, in the module shape they resolve, also `crate::server`.
 #[cfg(test)]

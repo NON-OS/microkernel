@@ -66,7 +66,7 @@ fn stat_carries_a_stable_inode_number_and_the_mode() {
 #[test]
 fn a_file_in_a_read_only_tree_shows_no_write_bits() {
     let mut s = Store::new();
-    s.install_bytes("/capsules/a.elf", 0, b"elf", 0).unwrap();
+    s.install_chunk("/capsules/a.elf", 0, b"elf", 0, true).unwrap();
     assert_eq!(stat_of(&mut s, "/capsules/a.elf").2, 0o444);
 }
 

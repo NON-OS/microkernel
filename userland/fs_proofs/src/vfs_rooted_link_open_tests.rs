@@ -87,7 +87,7 @@ fn send(s: &mut Store, op: u16, (sender, pid): (u32, u32), parts: &[&str]) -> (i
 fn a_rooted_caller_makes_and_reads_inside_its_root_alone_and_its_links_end_with_it() {
     let mut s = store();
     for file in [&format!("{R}/f")[..], "/tmp/f"] {
-        s.install_bytes(file, 0, b"f", 0).expect(file);
+        s.install_chunk(file, 0, b"f", 0, true).expect(file);
     }
     s.make_link("/tmp/u", "/tmp/a", UNROOTED, &Unrooted).expect("an unrooted link");
     let (l, k) = (format!("{C}/l"), format!("{C}/k"));

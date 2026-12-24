@@ -27,15 +27,15 @@ fn installing_bytes_is_held_to_the_budget_too() {
         assert_eq!(put(&mut s, &format!("/tmp/i{i}"), 64 * MIB), 64 * MIB);
     }
     let big = vec![7u8; 40 * MIB];
-    assert_eq!(s.install_bytes("/pkg/x", 0, &big, A), Err(StoreError::Full));
-    assert!(s.install_bytes("/pkg/y", 0, b"small", A).is_ok());
+    assert_eq!(s.install_chunk("/pkg/x", 0, &big, A, true), Err(StoreError::Full));
+    assert!(s.install_chunk("/pkg/y", 0, b"small", A, true).is_ok());
 }
 
 #[test]
 fn the_kernels_staged_files_leave_clients_the_whole_budget() {
     let mut s = store();
     let staged = vec![1u8; 60 * MIB];
-    assert!(s.install_bytes("/capsules/staged", 0, &staged, KERNEL).is_ok());
+    assert!(s.install_chunk("/capsules/staged", 0, &staged, KERNEL, true).is_ok());
     let got: usize = (0..3).map(|i| fill(&mut s, &format!("/tmp/c{i}"), A, 8 * MIB)).sum();
     assert!(got >= 2 * 64 * MIB, "clients got {got} bytes beside the staged files");
     assert!(s.held_except(None) <= DATA_BYTES_MAX);

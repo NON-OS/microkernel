@@ -103,7 +103,7 @@ fn read(payload: &[u8], n: usize) -> Vec<String> {
 fn sender_0_for_a_rooted_pid_is_held_to_its_root_once_it_meets_a_link() {
     let mut s = store();
     ["/tmp/u", "/tmp/v", "/tmp/v/a"].iter().for_each(|d| s.mkdir(d, 0).expect(d));
-    s.install_bytes(&format!("{R}/a/f"), 0, b"f", 0).expect("R/a/f");
+    s.install_chunk(&format!("{R}/a/f"), 0, b"f", 0, true).expect("R/a/f");
     let (l, m) = (format!("{R}/l"), format!("{R}/m"));
     s.make_link(&l, "a", ROOTED, &at(R)).expect("R/l");
     s.make_link(&m, "a", ROOTED, &at(R)).expect("R/m");

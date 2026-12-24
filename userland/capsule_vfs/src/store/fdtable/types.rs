@@ -112,4 +112,6 @@ pub struct Store {
     pub(super) links: super::links::Links,
     /// The uptime of the last sweep of a full rooted pool (rooted/sweep.rs).
     pub(super) link_swept: Option<i64>,
+    /// Installs not yet whole, held apart from `files` (install.rs).
+    pub(super) staged: Vec<super::install::Staged>,
 }

@@ -35,8 +35,8 @@ pub(crate) fn vendor() -> (Store, Vec<String>) {
         let at = format!("{V}/c{i:04}{}", "x".repeat(if i % 5 == 0 { 150 } else { 12 }));
         let made = match i % 3 {
             0 => s.mkdir(&at, 0),
-            1 => s.install_bytes(&format!("{at}/src/lib.rs"), 0, b"x", 0),
-            _ => s.install_bytes(&at, 0, b"x", 0),
+            1 => s.install_chunk(&format!("{at}/src/lib.rs"), 0, b"x", 0, true),
+            _ => s.install_chunk(&at, 0, b"x", 0, true),
         };
         made.expect("made");
         want.push(if i % 3 == 2 { at } else { format!("{at}/") });
@@ -92,13 +92,13 @@ fn children_show_what_a_listing_shows_and_nothing_it_leaves_out() {
         ("/linux-private/9/key", 9),
     ];
     for (path, owner) in stored {
-        s.install_bytes(path, 0, b"x", owner).expect("put");
+        s.install_chunk(path, 0, b"x", owner, true).expect("put");
     }
-    s.install_bytes("/linux-private/7/note", 0, b"x", PID).expect("put");
+    s.install_chunk("/linux-private/7/note", 0, b"x", PID, true).expect("put");
     s.mkdir_all("/docs/empty", PID).expect("mkdir");
     // A name no u8 length carries, left out of both and nothing after it.
-    s.install_bytes(&format!("/docs/{}", "n".repeat(251)), 0, b"x", PID).expect("put");
-    s.install_bytes("/docs/z", 0, b"x", PID).expect("put");
+    s.install_chunk(&format!("/docs/{}", "n".repeat(251)), 0, b"x", PID, true).expect("put");
+    s.install_chunk("/docs/z", 0, b"x", PID, true).expect("put");
     for (dir, viewer) in
         [("/", PID), ("/docs", PID), ("/linux-private", PID), ("/linux-private", 9)]
     {

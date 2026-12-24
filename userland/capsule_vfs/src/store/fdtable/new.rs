@@ -33,6 +33,7 @@ impl Store {
             bundles,
             links: Default::default(),
             link_swept: None,
+            staged: Vec::new(),
         }
     }
 }
