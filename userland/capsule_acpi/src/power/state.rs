@@ -35,6 +35,9 @@ pub struct Battery {
     pub told: u8,
     /// What could not be read and was said so (`unread_words`).
     pub unread_said: u8,
+    /// The last reading whose charge and levels a battery can have, which
+    /// the low and critical levels fall back on (`levels_rule::judged`).
+    pub good: Option<super::levels_rule::Good>,
 }
 
 #[derive(Default)]

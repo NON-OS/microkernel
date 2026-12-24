@@ -23,28 +23,33 @@
 //! power-off at once (F-88); the kernel's watch is what is left if refused.
 //! "Discharging" includes a direction firmware made unknown by claiming
 //! both: a wrong "not discharging" would cost a critical battery its
-//! power-off.
+//! power-off. A charge or a level no battery has never starts either
+//! (`levels_rule::judged`).
 
-use super::levels_rule::levels;
+use super::levels_rule::{levels, under};
 use super::state::{Battery, Power};
 use crate::power::off::rule::battery_critical;
 use crate::sys::acpi_event::{acpi_event, BATTERY_CRITICAL, BATTERY_LOW};
 use crate::sys::log::Line;
 
-fn under(b: &Battery, level: fn(&nonos_aml::power::BatteryInfo) -> Option<u32>) -> bool {
-    let (Some(i), Some(s)) = (&b.info, &b.status) else { return false };
-    s.may_discharge() && matches!((s.remaining, level(i)), (Some(r), Some(l)) if r <= l)
-}
-
-fn critical(b: &Battery) -> bool {
-    let low = b.info.as_ref().and_then(|i| i.low);
-    b.status.is_some_and(|s| battery_critical(s.may_discharge(), s.critical, s.remaining, low))
+/// Whether `b` is low and whether it is critical, at `now_ms`: its charge
+/// against its levels as `levels_rule::under` takes them, and _BST's
+/// critical bit, firmware's own word and not a value, heeded as it is.
+fn read(b: &mut Battery, now_ms: u64) -> (bool, bool) {
+    let Some(s) = b.status else { return (false, false) };
+    let u = under(b.info.as_ref(), &s, now_ms, &mut b.good);
+    let discharging = s.may_discharge();
+    let critical = battery_critical(discharging, s.critical, None, None);
+    (discharging && u.warning, critical || (discharging && u.low))
 }
 
 pub fn check(p: &mut Power) {
-    let present = || p.batteries.iter().filter(|b| b.present);
-    let low = present().any(|b| under(b, |i| i.warning));
-    let critical = present().any(critical);
+    let (mut low, mut critical) = (false, false);
+    for b in p.batteries.iter_mut().filter(|b| b.present) {
+        let (l, c) = read(b, p.read_ms);
+        low |= l;
+        critical |= c;
+    }
     let r = levels(low, p.low_told, critical, p.critical);
     if r.tell_low && acpi_event(BATTERY_LOW, 0).is_ok() {
         Line::new(b"battery low").end();
