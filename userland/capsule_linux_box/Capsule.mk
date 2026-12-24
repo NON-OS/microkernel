@@ -32,6 +32,8 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_CAPS_CEILING     := 0x100000179
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_linux_box
 CAPSULE_DEV_ONLY         := 1
+CAPSULE_LABEL            := Linux box
+CAPSULE_SUMMARY          := Runs one Linux program in the box its caller names.
 # The store, and nothing else: no network service, no person's files
 # (user_files), no window, no clipboard, no power.
 CAPSULE_IPC_PEERS        := vfs_pool

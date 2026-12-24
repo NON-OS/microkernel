@@ -172,8 +172,9 @@ class Declared(unittest.TestCase):
     def test_what_a_capsule_links_is_what_it_needs(self):
         for slug, m in self.cat.metas.items():
             links = crates(m.dir)
-            if "app_skeleton" in links and m.handle.startswith("app.") and slug != "setup-wizard":
-                # require_peers waits for the three; the wizard runs before the desktop, on two of them
+            if "app_skeleton" in links and m.handle.startswith("app.") and slug not in ("setup-wizard", "linux_box"):
+                # require_peers waits for the three; the wizard runs before the desktop, on two of them,
+                # and the box draws no window: the store is the one service it may reach
                 self.assertLessEqual({"compositor", "wm", "input_router"}, self.needs(slug), slug)
             if "nonos_vmbus" in links:
                 self.assertIn("driver.vmbus0", self.needs(slug), slug)
