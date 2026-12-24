@@ -10,7 +10,7 @@ The Files window mounted on the host from its own source. Every module the capsu
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 | [`tests/columns.rs`](tests/columns.rs#L17 "list columns") | the list columns on every pane width |
 | [`tests/opening.rs`](tests/opening.rs#L17 "every") | the window as it opens on each canvas |
-| [`tests/large_text.rs`](tests/large_text.rs#L17 "every Text size") | Home, the sidebar and the key help at every Text size on each canvas, and four frames at the largest, its own binary |
+| [`tests/large_text.rs`](tests/large_text.rs#L17 "every Text size") | Home, the sidebar, the info panel and the key help at every Text size on each canvas, and four frames at the largest, its own binary |
 | [`tests/location.rs`](tests/location.rs#L17 "short name") | one list row, its location line |
 | [`tests/screens/files.rs`](tests/screens/files.rs#L17 "Each state") | six screens drawn on three canvases and checked |
 | [`tests/screens/states.rs`](tests/screens/states.rs#L18 "fixed tree") | the states, built from one fixed tree |
@@ -25,11 +25,12 @@ The Files window mounted on the host from its own source. Every module the capsu
 | The window opens on a 1080p, 1440p and 2160p canvas with every list column shown | [`opening.rs:30`](tests/opening.rs#L30 "the_window_opens") |
 | The location under a short name runs on to the end of the name column | [`location.rs:35`](tests/location.rs#L35 "the_location_runs") |
 | Home, a list, a grid, a silent store, a new folder being named and the key help each match their golden | [`files.rs:71`](tests/screens/files.rs#L71 "the_files_window") |
-| At every Text size on each canvas, Home stacks its date, category row, journal and storage row without one reaching the next, and gives up the greeting only above the usual size | [`large_text.rs:94`](tests/large_text.rs#L94 "home_stacks") |
-| At every Text size on each canvas, beside each of the six screens, each sidebar row stands clear of the one above it, and each group label is as tall as the header it draws | [`large_text.rs:118`](tests/large_text.rs#L118 "side_stacks") |
-| At every Text size on each canvas, the key help says every key once and in order, what each does whole and inside its column, above the foot; at the usual size and below it is one page | [`large_text.rs:138`](tests/large_text.rs#L138 "help_says_every_key") |
-| At the largest Text size, `?` opens the help on its first page, Space turns to each page and round to the first, any other key closes it, and it opens again on its first page | [`large_text.rs:172`](tests/large_text.rs#L172 "space_turns_the_help") |
-| At the largest Text size on the 1080p canvas, Home, a list and both pages of the key help match their goldens | [`large_text.rs:191`](tests/large_text.rs#L191 "files_at_every_text_size") |
+| At every Text size on each canvas, Home stacks its date, category row, journal and storage row without one reaching the next, and gives up the greeting only above the usual size | [`large_text.rs:100`](tests/large_text.rs#L100 "home_stacks") |
+| At every Text size on each canvas, beside each of the six screens, each sidebar row stands clear of the one above it, and each group label is as tall as the header it draws | [`large_text.rs:124`](tests/large_text.rs#L124 "side_stacks") |
+| At every Text size on each canvas, the info panel beside a list stacks its title, location, rule and headings clear, on a file and on a folder, and each of a file's values fits beside its label or, under it, the panel | [`large_text.rs:149`](tests/large_text.rs#L149 "info_stacks") |
+| At every Text size on each canvas, the key help says every key once and in order, what each does whole and inside its column, above the foot; at the usual size and below it is one page | [`large_text.rs:179`](tests/large_text.rs#L179 "help_says_every_key") |
+| At the largest Text size, `?` opens the help on its first page, Space turns to each page and round to the first, any other key closes it, and it opens again on its first page | [`large_text.rs:213`](tests/large_text.rs#L213 "space_turns_the_help") |
+| At the largest Text size on the 1080p canvas, Home, a list and both pages of the key help match their goldens | [`large_text.rs:232`](tests/large_text.rs#L232 "files_at_every_text_size") |
 
 ## Run it
 

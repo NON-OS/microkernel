@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::info_sizes::{body_h, PAD, QUICK_H, SEC_GAP, SEC_H};
+use nonos_toolkit::font::ttf::line_extra;
+
+use super::info_sizes::{body_h, PAD, QUICK_H, SEC_GAP, SEC_H, SEC_PX, SUB_PX, TITLE_PX};
 use super::info_tag_add::band_h;
-use super::layout::{info_x, metrics, px};
+use super::layout::{font, info_x, metrics, px};
 use super::state::State;
 
 const FOOT_PAD: u32 = 20;
@@ -45,13 +47,17 @@ pub struct InfoGeom {
 /// entry to describe.
 pub fn info_geom(state: &State, win_w: u32, win_h: u32) -> Option<InfoGeom> {
     let entry = state.entries.get(state.cursor)?;
-    let (m, pad, sec_h, sec_gap) = (metrics(), px(PAD), px(SEC_H), px(SEC_GAP));
+    let (m, pad, sec_gap) = (metrics(), px(PAD), px(SEC_GAP));
+    // What the chosen text size adds to the title, the location line under
+    // it and a section heading: nothing at the usual size or below.
+    let (title_x, sub_x) = (line_extra(font(TITLE_PX)), line_extra(font(SUB_PX)));
+    let sec_h = px(SEC_H) + line_extra(font(SEC_PX));
     let (x, top) = (info_x(win_w) + pad, m.first_row_y);
     let w = m.info_w - pad * 2;
-    let quick_head = top + px(82);
+    let quick_head = top + px(82) + title_x + sub_x;
     let quick_y = quick_head + sec_h;
     let body_top = quick_y + px(QUICK_H) + sec_gap * 2;
-    let tags_head = body_top + body_h(entry) + sec_gap;
+    let tags_head = body_top + body_h(entry, w) + sec_gap;
     let chips_y = tags_head + sec_h;
     let names = state.tags.tags_for(entry.full_path.as_str());
     let perms_head = chips_y + band_h(&names, w) + sec_gap;
@@ -59,8 +65,8 @@ pub fn info_geom(state: &State, win_w: u32, win_h: u32) -> Option<InfoGeom> {
         x,
         w,
         title_y: top + px(14),
-        loc_y: top + px(40),
-        rule_y: top + px(70),
+        loc_y: top + px(40) + title_x,
+        rule_y: top + px(70) + title_x + sub_x,
         quick_head,
         quick_y,
         body_top,

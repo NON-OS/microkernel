@@ -17,6 +17,7 @@
 //! The Files window at every Text size on a 1080p, 1440p and 2160p canvas:
 //! Home's bands stack without one running into the next, and the sidebar's
 //! rows stand clear of each other, each group label above the row it heads,
+//! the info panel's lines stack clear and each value is said whole,
 //! and the key help says every key whole, on as many pages as it needs, which
 //! Space turns. At the largest size, Home, a list and both pages of the help
 //! are drawn and checked against their goldens. Its own binary, so the text size and the scale race no other
@@ -39,7 +40,11 @@ use files_screen_proofs::fm::help_pages::{help_layout, KEYS};
 use files_screen_proofs::fm::home_geom::{cat_h, cat_row_y, cats_label_y, date_px, date_y};
 use files_screen_proofs::fm::home_geom::{greets, home_lines, journal_bottom, stor_h};
 use files_screen_proofs::fm::home_geom::{stor_label_y, stor_row_y};
-use files_screen_proofs::fm::layout::metrics;
+use files_screen_proofs::fm::info_file::file_rows;
+use files_screen_proofs::fm::info_geom::info_geom;
+use files_screen_proofs::fm::info_row::kv_under;
+use files_screen_proofs::fm::info_sizes::{SEC_PX, SUB_PX, TITLE_PX};
+use files_screen_proofs::fm::layout::{font, metrics, px, KV_PX};
 use files_screen_proofs::fm::layout_measure::measure;
 use files_screen_proofs::fm::manifest::manifest;
 use files_screen_proofs::fm::paint::paint;
@@ -51,6 +56,7 @@ use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};
 use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::ttf::text_scale::{set_steps, step_count};
 use nonos_toolkit::widgets::{text, SectionHeader};
 
@@ -132,6 +138,41 @@ fn side_stacks(s: &State, at: &str) {
     }
 }
 
+fn line(size: f32) -> u32 {
+    line_height(font(size)).max(0) as u32
+}
+
+/// The info panel beside a list, on a file and on a folder: the title over
+/// the location line, that over the rule, the Quick Actions heading over its
+/// tiles and the Tags heading over its chips; and each of the file's values
+/// beside its label, or under it and whole.
+fn info_stacks(s: &State, at: &str) {
+    for cursor in [1, 0] {
+        let mut s2 = sized(states::documents_list, (s.win_w, s.win_h));
+        s2.cursor = cursor;
+        let Some(g) = info_geom(&s2, s2.win_w, s2.win_h) else { panic!("{at}: no panel") };
+        assert!(g.title_y + line(TITLE_PX) <= g.loc_y, "{at}: the title runs into the location");
+        assert!(g.loc_y + line(SUB_PX) <= g.rule_y, "{at}: the location runs into the rule");
+        assert!(
+            g.quick_head + line(SEC_PX) <= g.quick_y,
+            "{at}: Quick Actions runs into its tiles"
+        );
+        assert!(g.tags_head + line(SEC_PX) <= g.chips_y, "{at}: Tags runs into its chips");
+        let entry = &s2.entries[cursor];
+        if entry.is_dir {
+            continue;
+        }
+        for (label, value) in file_rows(entry) {
+            let wide = text::width(&value, font(KV_PX));
+            let room = match kv_under(g.w, label, &value) {
+                true => g.w,
+                false => g.w.saturating_sub(text::width(label, font(KV_PX)) + px(12)),
+            };
+            assert!(wide <= room, "{at}: {label} {value:?} {wide} wide in a room of {room}");
+        }
+    }
+}
+
 /// The key help: every key once, in order, over the pages; what it does
 /// whole, each line inside its room; each key above the foot and below the
 /// one before it in its column. At the usual size and below, one page.
@@ -196,6 +237,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
             let at = format!("{dw}x{dh} at text step {steps}");
             home_stacks(&sized(states::home, size), &at, steps);
             help_says_every_key(size.0, size.1, &at, steps);
+            info_stacks(&sized(states::documents_list, size), &at);
             for state in SCREENS {
                 side_stacks(&sized(state, size), &at);
             }

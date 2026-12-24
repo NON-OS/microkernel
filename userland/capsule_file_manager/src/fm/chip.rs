@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_toolkit::design::size::PILL_H;
 use nonos_toolkit::widgets::Pill;
 
 use super::layout::px;
@@ -23,9 +22,11 @@ use super::layout::px;
 // any per-row chip lay out to the widths the pills are drawn at.
 const CHIP_GAP: u32 = 8;
 
-/// A chip's height at the display scale in force, the pill's own.
+/// A chip's height at the display scale in force, the pill's own: its
+/// usual height, or its label line and air when the chosen text size draws
+/// that taller.
 pub fn chip_h() -> u32 {
-    px(PILL_H)
+    Pill::new("").size().1
 }
 
 /// The gap after a chip at the display scale in force.
