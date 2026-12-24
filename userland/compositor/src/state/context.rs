@@ -36,6 +36,8 @@ pub struct Context {
     pub focus: FocusTable,
     pub cursor: CursorTracker,
     pub attach: AttachCache,
+    /// Which programs were told they hold their share of windows.
+    pub share_note: super::share_note::ShareNote,
     /// `width`, `height`, `stride` and the backing above are the canvas
     /// clients draw for; `screen` is what is presented, the canvas itself
     /// when this is one. Quarters of a screen pixel per canvas pixel on

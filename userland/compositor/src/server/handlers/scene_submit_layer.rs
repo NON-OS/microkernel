@@ -47,11 +47,21 @@ pub fn handle(
         return respond::status(sender_pid, req, E_PERM, tx);
     }
     let layer = Layer { window_id: ask.window_id, ..layer };
+    let before = held(ctx, sender_pid);
     let done = match scene_submit::submit_keyed_layer(&mut ctx.scene, layer, ask.replaces) {
         Ok(done) => done,
         Err(Refused::NoLayer) => return respond::status(sender_pid, req, E_NOENT, tx),
-        Err(Refused::Full) => return respond::status(sender_pid, req, E_BUSY, tx),
+        Err(Refused::Full) => {
+            // The program is told why no window came, once on reaching its
+            // share; the window it asked for is its own to close.
+            // A notice the shell did not take is tried on the next refusal.
+            if ctx.share_note.due(sender_pid, before) && crate::server::share_say::say(sender_pid) {
+                ctx.share_note.told(sender_pid);
+            }
+            return respond::status(sender_pid, req, E_BUSY, tx);
+        }
     };
+    ctx.share_note.placed(sender_pid, before);
     // The surface the layer showed until now is gone with the resize that
     // replaced it; its mapping goes now, not when the reaper next runs, so a
     // reused handle number never serves the old one.
@@ -62,4 +72,9 @@ pub fn handle(
         ctx.damage.accumulate(rect);
     }
     respond::status(sender_pid, req, 0, tx)
+}
+
+/// The layers `pid` holds in the scene.
+fn held(ctx: &Context, pid: u32) -> usize {
+    ctx.scene.layers().filter(|l| l.owner_pid == pid).count()
 }

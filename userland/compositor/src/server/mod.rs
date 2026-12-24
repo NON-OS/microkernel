@@ -20,6 +20,7 @@ pub mod respond;
 pub mod router_pid;
 pub mod router_send;
 pub mod runner;
+pub mod share_say;
 pub mod trusted_notice;
 pub mod trusted_pids;
 
