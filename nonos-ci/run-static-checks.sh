@@ -3607,6 +3607,10 @@ fi
 # access pair (string.rs may delegate the scan to `string_scan.rs`).
 # The string reader was removed with its last caller; one that comes back
 # is held to the same pair.
+# leaks back in or if `direct.rs` stops using the access pair. The user
+# string reader was removed when nothing called it; one that comes back as
+# `string.rs` must use translate_read too (or delegate its scan to
+# `string_scan.rs`, which must).
 walk_mod='src/usercopy/walk/mod.rs'
 access_src='src/usercopy/walk/access.rs'
 direct_src='src/usercopy/direct.rs'
@@ -3626,6 +3630,7 @@ elif ! grep -qE 'translate_read' "${direct_src}" || ! grep -qE 'translate_write'
     fail_with "${direct_src} must call translate_read for copy_from_user and translate_write for copy_to_user"
 elif [ -f "${string_src}" ] && ! grep -qE 'translate_read\(' "${string_src}" &&
      { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}"; }; then
+     { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}" 2>/dev/null; }; then
     fail_with "${string_src} must call translate_read"
 elif grep -qE '\bfn[[:space:]]+walk_page_table\b|\bfn[[:space:]]+walk\b' "${validate_src}"; then
     fail_with "${validate_src} carries its own walker; delegate to walk::translate_read/_write"
