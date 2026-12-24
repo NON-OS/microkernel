@@ -18,10 +18,15 @@ notice. NOASSERTION is a source whose fetched bytes hold no licence; the
 check names each. A blank column fails.
 
     python3 -m nonos_sbom.source_licences --cache DIR [--git DIR]
+    python3 -m nonos_sbom.source_licences --toolchain NAME=PATH...
 
 DIR holds the fetched files by the base name of their URL, as
 tools/nonos-linux-userland-build caches them; --git holds a checkout of each
-git pin by its name. A source not in DIR is named, not judged."""
+git pin by its name. A source not in DIR is named, not judged.
+
+--toolchain checks tools/nix/toolchain.txt the same way, the tools the build
+runs and the inputs flake.lock pins, against the store paths
+tools/nix/toolchain-sources.nix names."""
 
 import argparse
 import fnmatch
@@ -35,6 +40,7 @@ from . import spdx
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SOURCES = os.path.join(ROOT, "tools", "nix", "sources.txt")
+TOOLCHAIN = os.path.join(ROOT, "tools", "nix", "toolchain.txt")
 TOP = re.compile(r"^(LICEN[CS]E|COPYING|COPYRIGHT|UNLICENSE|Artistic|LICEN[CS]E[-.][A-Za-z0-9.-]+|COPYING[-.][A-Za-z0-9.-]+)$", re.I)
 TERM = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+-]*")
 
@@ -116,6 +122,24 @@ def judge(ids, texts):
     return bad
 
 
+def entry(name, where, value, named=False):
+    """(failures, NOASSERTION?) of one column against the files at where.
+    named: a NOASSERTION may name the files whose licences settle no one
+    expression (toolchain.txt); they must be there."""
+    if not value:
+        return [f"{name}: no licence column"], False
+    ids, paths = column(value)
+    files = members(where)
+    texts, missing = evidence(files, paths)
+    if missing:
+        return [f"{name}: no {', '.join(missing)} in it"], ids == ["NOASSERTION"]
+    if ids == ["NOASSERTION"]:
+        if not (named and paths) and texts and any(spdx.ids(t) for t in texts):
+            return [f"{name}: NOASSERTION, but its licence files name {sorted(set().union(*map(spdx.ids, texts)))}"], True
+        return [], True
+    return [f"{name}: {line}" for line in judge(ids, texts)], False
+
+
 def check(cache, git=None, text=None):
     """(failures, NOASSERTION names, names not fetched)."""
     if text is None:
@@ -123,33 +147,57 @@ def check(cache, git=None, text=None):
             text = f.read()
     bad, none, absent = [], [], []
     for name, url, value in pins(text):
+        where = os.path.join(git, name) if url.startswith("git+") and git else os.path.join(cache, os.path.basename(url.split("?")[0]))
         if not value:
             bad.append(f"{name}: no licence column")
             continue
-        ids, paths = column(value)
-        where = os.path.join(git, name) if url.startswith("git+") and git else os.path.join(cache, os.path.basename(url.split("?")[0]))
         if not os.path.exists(where):
             absent.append(name)
             continue
-        files = members(where)
-        texts, missing = evidence(files, paths)
-        if ids == ["NOASSERTION"]:
-            if texts and any(spdx.ids(t) for t in texts):
-                bad.append(f"{name}: NOASSERTION, but its licence files name {sorted(set().union(*map(spdx.ids, texts)))}")
-            none.append(name)
-            continue
-        if missing:
-            bad.append(f"{name}: no {', '.join(missing)} in it")
-            continue
-        bad += [f"{name}: {line}" for line in judge(ids, texts)]
+        b, n = entry(name, where, value)
+        bad += b
+        none += [name] if n else []
     return bad, none, absent
+
+
+def tools(text):
+    """[(name, licence column)] of toolchain.txt."""
+    return [(l.split(None, 1) + [""])[:2] for l in text.splitlines() if l.strip() and not l.startswith("#")]
+
+
+def check_toolchain(where, text=None):
+    """(failures, NOASSERTION names) of toolchain.txt, where: {name: path}.
+    A line with no path, or a path with no line, fails."""
+    if text is None:
+        with open(TOOLCHAIN) as f:
+            text = f.read()
+    lines = [(n, v.strip()) for n, v in tools(text)]
+    bad = [f"{n}: no source given" for n, _ in lines if n not in where]
+    bad += [f"{n}: no line in toolchain.txt" for n in sorted(set(where) - {n for n, _ in lines})]
+    none = []
+    for name, value in lines:
+        if name in where:
+            b, n = entry(name, where[name], value, named=True)
+            bad += b
+            none += [name] if n else []
+    return bad, none
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--cache", required=True)
+    ap.add_argument("--cache")
     ap.add_argument("--git")
+    ap.add_argument("--toolchain", nargs="*", metavar="NAME=PATH")
     a = ap.parse_args(argv)
+    if a.toolchain is not None:
+        bad, none = check_toolchain(dict(w.split("=", 1) for w in a.toolchain))
+        for line in bad:
+            print(f"source_licences: {line}")
+        if none:
+            print(f"source_licences: licences no one expression settles (NOASSERTION): {', '.join(none)}")
+        return 1 if bad else 0
+    if not a.cache:
+        ap.error("--cache or --toolchain")
     bad, none, absent = check(a.cache, a.git)
     for line in bad:
         print(f"source_licences: {line}")

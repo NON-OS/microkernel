@@ -94,7 +94,15 @@ let
   };
 
   lock = lib.importJSON (self + "/flake.lock");
-  flakeInput = n: v: {
+  # The licence of each tool and input, as tools/nix/toolchain.txt reads it
+  # from its own files (nonos_sbom.source_licences --toolchain).
+  toolLicence = lib.listToAttrs (map (l: let w = lib.filter (x: x != "") (lib.splitString " " l); in
+      lib.nameValuePair (builtins.head w) (builtins.head (lib.splitString ":" (lib.concatStringsSep " " (lib.drop 1 w)))))
+    (lib.filter (l: l != "" && !(lib.hasPrefix "#" l)) (lib.splitString "\n" (builtins.readFile ./toolchain.txt))));
+  withTool = n: c: c // lib.optionalAttrs (toolLicence.${n} != "NOASSERTION") {
+    licenses = [ { expression = toolLicence.${n}; } ];
+  };
+  flakeInput = n: v: withTool n {
     type = "framework";
     name = n;
     version = v.locked.rev;
@@ -102,7 +110,7 @@ let
     properties = [ { name = "nix:narHash"; value = v.locked.narHash; } ];
   };
 
-  toolchain = [
+  toolchain = map (c: withTool c.name c) [
     { type = "application"; name = "rust"; version = pins.rust.version; properties = [ { name = "pin"; value = "rust-toolchain.toml"; } ]; }
     { type = "application"; name = "cmake"; version = pins.cmake.version; }
     { type = "application"; name = "clang"; version = pins.llvm.clang-unwrapped.version; }

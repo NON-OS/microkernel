@@ -32,6 +32,7 @@ RULES = (
     ("LGPL-2.1", ("gnu lesser general public license", "version 2.1, february 1999", "this license, the lesser general public license"), ()),
     ("LGPL-3.0", ("this version of the gnu lesser general public license incorporates the terms and conditions of version 3 of the gnu general public license",), ()),
     ("GPL-1.0", ("gnu general public license", "version 1, february 1989"), ()),
+    ("AGPL-3.0", ("gnu affero general public license", "version 3, 19 november 2007"), ()),
     ("Artistic-1.0-Perl", ("the \"artistic license\"", "the standard version"), ()),
     ("Zlib", ("this software is provided 'as-is', without any express or implied warranty",
               "altered source versions must be plainly marked as such"), ()),
@@ -42,6 +43,10 @@ RULES = (
     ("blessing", ("the author disclaims copyright to this source code", "here is a blessing"), ()),
     ("MPL-2.0", ("mozilla public license version 2.0",), ()),
     ("FTL", ("the freetype project license", "portions of this software are copyright"), ()),
+    ("curl", ("copyright and permission notice",
+              "permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted"), ()),
+    ("ZPL-2.1", ("zope public license (zpl) version 2.1",), ()),
+    ("LLVM-exception", ("llvm exceptions to the apache 2.0 license",), ()),
     ("BSL-1.0", ("boost software license - version 1.0",), ()),
     ("GFDL-1.3", ("gnu free documentation license", "version 1.3"), ()),
     ("Bitstream-Vera", ("bitstream vera", "permission is hereby granted, free of charge, to any person obtaining a copy of the fonts"), ()),
@@ -79,7 +84,7 @@ def ids(text):
     # The full text of a GNU licence ends with that notice as an example of
     # how to apply it, which says nothing of the work, so a file holding a
     # full text is no "or later" notice.
-    if not out & {"GPL-1.0", "GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0"}:
+    if not out & {"GPL-1.0", "GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0", "AGPL-3.0"}:
         for kind, n in LATER.findall(t) + LATER_PROSE.findall(t):
             n = n if "." in n else n + ".0"
             out.add(f"{FAMILY[kind]}-{n}-or-later")

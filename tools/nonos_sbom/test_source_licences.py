@@ -6,9 +6,11 @@ each SPDX id is read in the fetched source, "-or-later" from the notice
 that says so and "-only" from the full text alone; a blank column, a wrong
 id, a missing evidence file and a NOASSERTION over a licence file fail.
 Given the fetched sources in NONOS_SOURCE_CACHE (and the git pins in
-NONOS_SOURCE_GIT), every line of the tree is checked."""
+NONOS_SOURCE_GIT), every line of the tree is checked; given the store paths of
+tools/nix/toolchain-sources.nix in NONOS_TOOLCHAIN, so is toolchain.txt."""
 
 import io
+import json
 import os
 import tarfile
 import tempfile
@@ -47,6 +49,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(spdx.ids(ZLIB), {"Zlib"})
         self.assertEqual(spdx.ids(GPL2), {"GPL-2.0"})
         self.assertEqual(spdx.ids("Some licence of its own."), set())
+
+    def test_the_bundled_licences_of_the_binary_toolchains(self):
+        curl = ("COPYRIGHT AND PERMISSION NOTICE\nPermission to use, copy, modify, and distribute this software "
+                "for any purpose with or without fee is hereby granted, provided that the above copyright notice "
+                "and this permission notice appear in all copies.")
+        self.assertIn("curl", spdx.ids(curl))
+        self.assertIn("ZPL-2.1", spdx.ids("Zope Public License (ZPL) Version 2.1\nA copyright notice accompanies this license."))
+        self.assertIn("LLVM-exception", spdx.ids("---- LLVM Exceptions to the Apache 2.0 License ----"))
+        self.assertNotIn("curl", spdx.ids(MIT))
 
     def test_a_notice_names_or_later_and_a_full_text_does_not(self):
         self.assertEqual(spdx.ids(LATER), {"GPL-2.0-or-later"})
@@ -110,10 +121,44 @@ class Check(unittest.TestCase):
         self.assertIn("n: NOASSERTION, but", bad[1])
 
 
+class Toolchain(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.mit = tarball(self.d, "mit-1.0.tar.gz", {"LICENSE": MIT})
+        self.summary = tarball(self.d, "sum-1.0.tar.gz", {"COPYRIGHT": MIT + "\n" + ZLIB})
+
+    def test_the_right_lines_pass_and_a_named_noassertion_is_named(self):
+        bad, none = sl.check_toolchain({"a": self.mit, "r": self.summary}, "# x\na  MIT\nr  NOASSERTION:COPYRIGHT\n")
+        self.assertEqual((bad, none), ([], ["r"]))
+
+    def test_a_wrong_line_a_bare_noassertion_and_a_gap_fail(self):
+        bad, _ = sl.check_toolchain({"a": self.mit, "r": self.summary, "x": self.mit},
+                                    "a  Zlib\nr  NOASSERTION\nn  MIT\n")
+        self.assertEqual(len(bad), 4, bad)
+        self.assertIn("n: no source given", bad[0])
+        self.assertIn("x: no line in toolchain.txt", bad[1])
+
+    def test_every_tool_and_input_has_a_line(self):
+        with open(sl.TOOLCHAIN) as f:
+            lines = dict(sl.tools(f.read()))
+        with open(os.path.join(sl.ROOT, "flake.lock")) as f:
+            inputs = {n for n, v in json.load(f)["nodes"].items() if "locked" in v}
+        self.assertEqual(set(lines), {"rust", "cmake", "clang", "python"} | inputs)
+        for name, value in lines.items():
+            self.assertTrue(sl.column(value)[0], f"{name} has no licence")
+
+
 @unittest.skipUnless(os.environ.get("NONOS_SOURCE_CACHE"), "NONOS_SOURCE_CACHE names no fetched sources")
 class Tree(unittest.TestCase):
     def test_every_source_holds_the_licence_its_line_names(self):
         bad, _, _ = sl.check(os.environ["NONOS_SOURCE_CACHE"], os.environ.get("NONOS_SOURCE_GIT"))
+        self.assertEqual(bad, [])
+
+
+@unittest.skipUnless(os.environ.get("NONOS_TOOLCHAIN"), "NONOS_TOOLCHAIN names no store paths (toolchain-sources.nix)")
+class ToolchainTree(unittest.TestCase):
+    def test_every_tool_holds_the_licence_its_line_names(self):
+        bad, _ = sl.check_toolchain(dict(w.split("=", 1) for w in os.environ["NONOS_TOOLCHAIN"].split()))
         self.assertEqual(bad, [])
 
 
