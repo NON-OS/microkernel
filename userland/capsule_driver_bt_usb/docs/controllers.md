@@ -78,14 +78,14 @@ controller back ([`mod.rs:39-46`](../src/vendor/realtek/mod.rs#L39-L46 "RtlError
    are posted from any link, since a mouse can only pair by Just Works ([`post.rs:17-23`](../src/link/post.rs#L17-L23 "Keys")).
 8. Then the Battery Service: each Battery Level is read, and followed by
    notification where the device offers it ([`cell.rs:17-18`](../../nonos_bt_hogp/src/host/cell.rs#L17-L18 "Battery")). Each level is
-   logged ([`env.rs:52-54`](../src/run/env.rs#L52-L54 "battery")). A battery the capsule
+   logged ([`env.rs:55-57`](../src/run/env.rs#L55-L57 "battery")). A battery the capsule
    cannot read ends nothing ([`battery.rs:21-22`](../../nonos_bt_hogp/src/host/battery.rs#L21-L22 "Whatever")).
 9. Requests from the peer are answered meanwhile, among them connection timing it asks for, applied with LE
    Connection Update when accepted ([`acl.rs:54-56`](../src/link/acl.rs#L54-L56 "Connection")).
 
 A link that ends from the side of the peer needs nothing more. One
 this host gave up on is ended with Disconnect, and the next look waits 30 s
-([`ended.rs:17-19`](../src/run/ended.rs#L17-L19 "link"), [`ended.rs:31`](../src/run/ended.rs#L31 "BACK_OFF_MS")). Among the reasons: a 30 s
+([`ended.rs:17-19`](../src/run/ended.rs#L17-L19 "link"), [`ended.rs:32`](../src/run/ended.rs#L32 "BACK_OFF_MS")). Among the reasons: a 30 s
 pairing or ATT timer ([`timers.rs:17-18`](../src/link/timers.rs#L17-L18 "timers")), a PDU that found no ACL buffer for 32 s
 ([`alive.rs:30`](../src/link/alive.rs#L30 "CREDIT_MS")), the controller giving the handle of the link to another
 ([`stray.rs:17-23`](../src/link/stray.rs#L17-L23 "Connection")).
