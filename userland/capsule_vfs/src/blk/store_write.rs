@@ -22,9 +22,10 @@
 //! last. A write cut short anywhere leaves the store as it was or as it
 //! will be, never a descriptor naming bytes that did not land.
 use alloc::vec;
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use nonos_disk_map::{digest16, STORE_BASE_LBA};
-use nonos_libc::slice::bytes::store_write;
+use nonos_libc::slice::bytes::{debug_line, store_write};
 
 use super::error::BlkError;
 use super::store_header::{ENTRY_LEN, HEADER_LEN, MAX_ENTRIES};
@@ -128,10 +129,29 @@ const EACCES_RC: i64 = -13;
 /// must not go on to commit a table naming sectors that never landed.
 pub(super) fn write_sectors(lba: u64, buf: &[u8]) -> Result<(), BlkError> {
     match store_write(lba, buf) {
-        rc if rc == buf.len() as i64 => Ok(()),
-        ENODEV => Err(BlkError::NoService),
+        rc if rc == buf.len() as i64 => {
+            LANDED.store(true, Ordering::Relaxed);
+            Ok(())
+        }
+        ENODEV => {
+            let _ = debug_line(no_device_line(LANDED.load(Ordering::Relaxed)));
+            Err(BlkError::NoService)
+        }
         EACCES_RC => Err(BlkError::Refused),
         rc => Err(BlkError::Transport(rc)),
+    }
+}
+
+/// A store write landed this boot, so a later one answered "no device" met
+/// a disk that went away, not a boot with no disk holding the store.
+static LANDED: AtomicBool = AtomicBool::new(false);
+
+/// What the console is told of a store write answered "no device".
+pub fn no_device_line(landed: bool) -> &'static [u8] {
+    if landed {
+        b"[VFS] the disk holding the store went away; the write did not land"
+    } else {
+        b"[VFS] no disk the kernel drives holds the store; the write did not land"
     }
 }
 
