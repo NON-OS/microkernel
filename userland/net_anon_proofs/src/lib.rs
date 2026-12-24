@@ -30,6 +30,9 @@ pub mod protocol;
 // How long the directory waits out a network that is not up yet.
 #[path = "../../capsule_net_anon/src/manager/cold_wait_rule.rs"]
 pub mod cold_wait_rule;
+// What a consensus refused for its time window is said as.
+#[path = "../../capsule_net_anon/src/manager/clock_rule.rs"]
+pub mod clock_rule;
 // How long the idle loop sleeps while cold, waiting for that sweep.
 #[path = "../../capsule_net_anon/src/server/cold_idle.rs"]
 pub mod cold_idle;
@@ -78,6 +81,8 @@ pub mod route_socks;
 // receive loop.
 pub mod server;
 
+#[cfg(test)]
+mod clock_tests;
 #[cfg(test)]
 mod cold_idle_tests;
 #[cfg(test)]

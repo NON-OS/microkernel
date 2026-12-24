@@ -26,6 +26,7 @@ mod cert_rule;
 mod circuit_answer;
 mod circuit_start;
 mod circuit_tick;
+pub mod clock_rule;
 mod cold_wait;
 pub mod cold_wait_rule;
 mod dir_certs;

@@ -53,7 +53,7 @@ pub(super) fn verified(body: &[u8], certs: &[(usize, AuthorityCert)], now: u64) 
         Admission::Admitted => Fetched::Doc(doc),
         Admission::Unsigned => Fetched::Nothing,
         Admission::Expired => {
-            trace::say(b"signed consensus outside its window, check the clock");
+            trace::say(super::clock_rule::outside_window(now));
             trace::say_two(b"now against valid-after", now, doc.valid_after);
             Fetched::Expired
         }
