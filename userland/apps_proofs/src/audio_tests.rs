@@ -183,7 +183,7 @@ fn a_track_that_will_not_load_says_why_in_words() {
     let undecodable = track_trouble("unknown audio format");
     assert_eq!(undecodable, "Cannot play: only MP3 and WAV files can be decoded");
     assert_eq!(track_trouble("vfs ipc failed"), "Cannot play: the file store did not answer");
-    for err in ["vfs open failed", "vfs read failed", "vfs path invalid"] {
+    for err in ["vfs open failed", "vfs read failed", "vfs path invalid", "input/output error"] {
         assert_eq!(track_trouble(err), "Cannot play: the file could not be read");
     }
     for err in ["bad riff header", "no mp3 frame"] {

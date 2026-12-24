@@ -18,6 +18,7 @@
 //! what each key does. Where its gallery scrolls is proven at every display
 //! scale in `tests/image_viewer_scale.rs`.
 
+use crate::image_says::decode_reason;
 use crate::viewer::caption::{interval_label, nav_shown, size_line, zoom_percent, KEYMAP};
 use crate::viewer::manifest::manifest;
 use crate::viewer::viewport::FitMode;
@@ -68,4 +69,13 @@ fn prev_and_next_show_whenever_there_is_somewhere_to_go() {
     assert!(!nav_shown(0));
     assert!(!nav_shown(1));
     assert!(nav_shown(2));
+}
+
+/// A read the device failed comes back from the vfs client as
+/// "input/output error"; it showed as it came, where every other failed read
+/// says the file could not be read.
+#[test]
+fn a_failed_device_read_says_the_file_could_not_be_read() {
+    assert_eq!(decode_reason("input/output error"), "the file could not be read");
+    assert_eq!(decode_reason("input/output error"), decode_reason("vfs read failed"));
 }

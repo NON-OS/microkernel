@@ -29,7 +29,7 @@ impl VfsStream {
         let (status, total) =
             super::call::call(self.port, super::types::OP_READ, 3, &body, &mut self.rx)?;
         if status != 0 || total < HDR_LEN + 4 {
-            return Err("vfs read failed");
+            return Err(super::errmsg::read_refused(status));
         }
         out.extend_from_slice(&self.rx[HDR_LEN + 4..total]);
         Ok(total - (HDR_LEN + 4))

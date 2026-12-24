@@ -39,9 +39,15 @@ pub fn gallery_note(
 /// when there is nothing to do but wait. An empty store is the first thing
 /// a new session shows: it says how a picture gets here. Both are looked
 /// for again on the next key or click (rescan_on_press).
-pub fn gallery_next(scanned: bool, scan_error: Option<&'static str>, images: usize) -> Option<&'static str> {
+pub fn gallery_next(
+    scanned: bool,
+    scan_error: Option<&'static str>,
+    images: usize,
+) -> Option<&'static str> {
     match (scanned, scan_error, images) {
-        (true, None, 0) => Some("Save a PNG, JPEG, BMP or GIF with Files, then press any key here."),
+        (true, None, 0) => {
+            Some("Save a PNG, JPEG, BMP or GIF with Files, then press any key here.")
+        }
         (true, Some(_), _) => Some("Press any key to ask the file store again."),
         _ => None,
     }
@@ -55,7 +61,9 @@ pub fn decode_reason(err: &'static str) -> &'static str {
         "codec call failed" => "the image decoder did not answer",
         "decode error" => "the file is damaged or not an image the decoder reads",
         "vfs ipc failed" => "the file store did not answer",
-        "vfs open failed" | "vfs read failed" => "the file could not be read",
+        "vfs open failed" | "vfs read failed" | "input/output error" => {
+            "the file could not be read"
+        }
         other => other,
     }
 }

@@ -78,7 +78,7 @@ pub fn read_file_within(
             }
         };
         if status != 0 || total < HDR_LEN + 4 {
-            err = Some("vfs read failed");
+            err = Some(super::errmsg::read_refused(status));
             break;
         }
         let n = total - (HDR_LEN + 4);
