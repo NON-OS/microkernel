@@ -103,6 +103,8 @@ mod switch_refs_tests;
 #[cfg(test)]
 mod tpm_seal_finish_pin;
 #[cfg(test)]
+mod volume_key_wipe_tests;
+#[cfg(test)]
 mod wx_install_pins;
 // Copies of admitted programs, found by the measurement of the gate.
 pub mod admitted_copies;
