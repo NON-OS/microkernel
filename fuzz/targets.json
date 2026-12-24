@@ -906,6 +906,10 @@
     },
     {
       "crate": "userland/net_core_proofs",
+      "target": "net_ipv6_inbound"
+    },
+    {
+      "crate": "userland/net_core_proofs",
       "target": "net_udp_poll"
     },
     {

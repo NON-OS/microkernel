@@ -45,6 +45,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_ipv6_inbound"
+path = "fuzz_targets/net_ipv6_inbound.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_tcp_passive"
 path = "fuzz_targets/net_tcp_passive.rs"
 test = false

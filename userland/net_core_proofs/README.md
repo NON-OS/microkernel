@@ -30,6 +30,12 @@ the code that ships.
   reply gives only an address, router and resolver it carried
   (`src/dhcp/exchange_tests.rs`; the `net_dhcp_reply` fuzz target runs it
   on any bytes).
+- A router advertisement, a neighbour solicitation, and an IPv6 frame of
+  any bytes, malformed, cut short or by the tens of thousands in one poll,
+  are dropped at the Ethernet header by a stack built without IPv6:
+  nothing is answered, no address is taken, and nothing is left for the
+  next poll (`src/dhcp/ipv6_inbound_tests.rs`; the `net_ipv6_inbound` fuzz
+  target runs it on any bytes).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).
