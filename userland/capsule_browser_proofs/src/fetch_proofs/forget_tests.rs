@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Forgetting a site, on Ctrl+Shift+Delete: its cookies go from every
-//! network's jar and its kept connections close, and nothing of any other
-//! site is touched. The words say which site and how much went.
+//! network's jar, and in every tab its kept connections close and its
+//! pages leave the way back and forward (the page on screen stays); its
+//! visits, page loads and remembered addresses go from the window. Nothing
+//! of any other site is touched. The words say which site and how much went.
 
 use std::fs;
 use std::path::Path;
@@ -138,14 +140,130 @@ fn source(rel: &str) -> String {
 
 #[test]
 fn the_key_is_taken_wherever_the_keyboard_is_and_said_three_ways() {
-    let keys = source("event/toolbar_keys.rs");
-    let at = keys.find("forget_key(event.code, event.flags)").expect("the key is read");
-    assert!(at < keys.find("toolbar_part(event.code").expect("toolbar"), "before the toolbar");
     let route = source("app/route.rs");
+    let at = route.find("forget_key(event.code, event.flags)").expect("the key is read");
+    assert!(at < route.find("toolbar_key(").expect("toolbar"), "before the toolbar");
+    assert!(route.contains("forget(&mut self.tabs, &mut self.shell);"), "across every tab");
     assert!(route.find("toolbar_key(").expect("routed") < route.find("on_event(").expect("page"));
     let forget = source("event/forget_site.rs");
     for said in ["say(&Line::new(b\"BROWSER\")", "state.status = line", "state.ui.notice = Some"] {
         assert!(forget.contains(said), "{said}");
     }
     assert!(forget.contains("close_site(&mut NetWire"), "the kept connections close");
+}
+
+fn history(urls: &[&str], at: usize) -> crate::browser::omnibox::History {
+    let mut h = crate::browser::omnibox::History::new();
+    h.entries = urls.iter().map(|u| String::from(*u)).collect();
+    h.index = at;
+    h
+}
+
+#[test]
+fn a_tabs_way_back_and_forward_loses_the_site_but_the_page_on_screen() {
+    let gone = |u: &str| u.contains("shop.example");
+    let mut h =
+        history(&["https://shop.example/a", "https://other.example/", "https://shop.example/b"], 2);
+    h.forget_where(gone);
+    assert_eq!(
+        (h.entries.clone(), h.index),
+        (vec!["https://other.example/".to_string(), "https://shop.example/b".to_string()], 1)
+    );
+    let mut h =
+        history(&["https://shop.example/a", "https://other.example/", "https://shop.example/b"], 0);
+    h.forget_where(gone);
+    assert_eq!(
+        (h.entries.clone(), h.index),
+        (vec!["https://shop.example/a".to_string(), "https://other.example/".to_string()], 0)
+    );
+    let mut h = history(&["https://x.example/", "https://other.example/", "https://y.example/"], 1);
+    h.forget_where(|u: &str| !u.contains("other"));
+    assert_eq!((h.current(), h.entries.len(), h.index), (Some("https://other.example/"), 1, 0));
+}
+
+#[test]
+fn a_load_line_is_of_the_host_it_names() {
+    use crate::browser::fetch::load_log::line_host;
+    assert_eq!(
+        line_host("[BROWSER] www.shop.example: page after 1 s, 4 KB in, over Tor"),
+        Some("www.shop.example")
+    );
+    assert_eq!(line_host("not a load line"), None);
+}
+
+#[test]
+fn the_sites_page_loads_go_and_no_other_sites() {
+    use crate::browser::fetch::load_log;
+    load_log::clear();
+    for host in ["www.loads-site.example", "loads-else.example", "cdn.loads-site.example"] {
+        load_log::keep(&format!("[BROWSER] {host}: page after 1 s, 4 KB in, over Tor"));
+    }
+    load_log::forget_hosts(|h| h.ends_with("loads-site.example"));
+    assert_eq!(
+        load_log::lines(),
+        ["[BROWSER] loads-else.example: page after 1 s, 4 KB in, over Tor"]
+    );
+    load_log::clear();
+}
+
+/* Everything the window kept of the site goes, in every tab and from the
+ * window, by the site of each host: what it kept of any other site stays. */
+#[test]
+fn forgetting_a_site_takes_what_every_tab_and_the_window_kept_of_it() {
+    let forget = source("event/forget_site.rs");
+    let at = forget.find("pub fn forget_kept").expect("forget_kept");
+    let body = &forget[at..];
+    assert!(body.contains("let of_site = |host: &str| site(host) == gone_site;"), "by the site");
+    assert!(body.contains("for tab in tabs.list.iter_mut() {"), "every tab, not the one in view");
+    for step in [
+        "tab.pool.close_site(&mut NetWire(tab.sockets_port), gone_site);",
+        "tab.ui.history.forget_where(url_of_site);",
+        "shell.visits.retain(|v| !of_site(&v.host));",
+        "load_log::forget_hosts(of_site);",
+        "forget_addresses_of(of_site);",
+    ] {
+        assert!(body.contains(step), "{step}");
+    }
+    let whole = &forget[forget.find("pub fn forget(").expect("forget")..at];
+    let cookies = whole.find("forget_site(&host)").expect("cookies");
+    assert!(cookies < whole.find("forget_kept(tabs, shell, &gone_site)").expect("the rest"));
+    for kept in ["bookmarks", "downloads"] {
+        assert!(!body.contains(kept), "{kept} are the person's and stay");
+    }
+    let cache = source("net/resolve_cache.rs");
+    assert!(cache.contains("pub fn forget_hosts(gone: impl Fn(&str) -> bool) {\n    NAMES.lock().retain(|(name, _, _)| !gone(name));\n}"));
+}
+
+/* The browser writes two files and no others: the window's kept settings
+ * and a download the person saves. Each goes through vfs persist, which an
+ * amnesic boot refuses, so on such a boot both stay in memory and go at
+ * its end; everything else the browser keeps is in its own memory only. */
+#[test]
+fn only_two_files_are_written_and_each_through_the_persist_gate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../capsule_browser/src");
+    let mut writers = Vec::new();
+    let mut stack = vec![root.clone()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(&dir).expect("dir") {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let text = fs::read_to_string(&path).expect("read");
+                if text.contains("vfs::write_file(") {
+                    let rel = path.strip_prefix(&root).expect("under src").display().to_string();
+                    assert!(
+                        text.contains("vfs::persist(pid,"),
+                        "{rel}: written without the persist gate"
+                    );
+                    writers.push(rel);
+                }
+            }
+        }
+    }
+    writers.sort();
+    assert_eq!(writers, ["browser/shell/save_dl.rs", "browser/shell/store/save.rs"]);
+    assert!(source("shell/store/paths.rs")
+        .contains("pub const STATE: &[u8] = b\"/home/.browser/state.bin\";"));
+    assert!(source("shell/save_dl.rs").contains("const DIR: &str = \"/home/Downloads\";"));
 }

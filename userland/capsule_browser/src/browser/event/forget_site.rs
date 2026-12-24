@@ -20,30 +20,53 @@ use alloc::string::String;
 
 use nonos_app_skeleton::log_line::{say, Line};
 
+use crate::browser::cookie::site::site;
 use crate::browser::cookie::store::{forget_site, forgot_words};
-use crate::browser::fetch::NetWire;
+use crate::browser::fetch::{load_log, NetWire};
+use crate::browser::net::forget_addresses_of;
 use crate::browser::omnibox::Change;
-use crate::browser::state::State;
+use crate::browser::shell::Shell;
+use crate::browser::tabs::Tabs;
 
 /// How long the notice stays over the page.
 const NOTICE_MS: i64 = 6_000;
 
-/* The site's cookies go from every network's jar, and its connections kept
- * in this tab close, so the next visit starts from nothing kept. Nothing of
- * any other site is touched. The words go on the status line, in the
- * notice over the page and on serial, which is what a screen reader is to
- * be given. */
-pub(super) fn forget(state: &mut State) {
-    let line = match state.base.as_ref().map(|url| url.host.clone()) {
+/* Everything the window kept of the site goes, in every tab: its cookies
+ * from every network's jar, the connections kept open to it, its visits
+ * on the History page, its pages in each tab's way back and forward (the
+ * page on screen stays), its page loads in about:loads, and the addresses
+ * remembered for its hosts. So the next visit starts from nothing kept.
+ * Bookmarks and saved downloads, which the person chose to keep, stay, and
+ * nothing of any other site is touched. The words go on the status line,
+ * in the notice over the page and on serial, which is what a screen reader
+ * is to be given. */
+pub fn forget(tabs: &mut Tabs, shell: &mut Shell) {
+    let host = tabs.active().base.as_ref().map(|url| url.host.clone());
+    let line = match host {
         Some(host) if !host.is_empty() => {
-            let (site, gone) = forget_site(&host);
-            state.pool.close_site(&mut NetWire(state.sockets_port), &site);
-            forgot_words(&site, gone)
+            let (gone_site, gone) = forget_site(&host);
+            forget_kept(tabs, shell, &gone_site);
+            forgot_words(&gone_site, gone)
         }
         _ => String::from("No site is open, so nothing was forgotten"),
     };
     let _ = say(&Line::new(b"BROWSER").text(line.as_bytes()));
+    let state = tabs.active_mut();
     state.status = line.clone();
     state.ui.notice = Some((line, nonos_libc::mk_uptime_ms() + NOTICE_MS));
     state.mark(Change::Bubble);
+}
+
+/// Forget what every tab and the window kept of `gone_site`, its cookies
+/// apart.
+pub fn forget_kept(tabs: &mut Tabs, shell: &mut Shell, gone_site: &str) {
+    let of_site = |host: &str| site(host) == gone_site;
+    let url_of_site = |url: &str| crate::browser::url::parse(url).is_some_and(|u| of_site(&u.host));
+    for tab in tabs.list.iter_mut() {
+        tab.pool.close_site(&mut NetWire(tab.sockets_port), gone_site);
+        tab.ui.history.forget_where(url_of_site);
+    }
+    shell.visits.retain(|v| !of_site(&v.host));
+    load_log::forget_hosts(of_site);
+    forget_addresses_of(of_site);
 }

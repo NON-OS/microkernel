@@ -18,8 +18,10 @@ use nonos_app_skeleton::{EventOutcome, InputEvent};
 
 use super::browser::Browser;
 use super::cards;
+use crate::browser::event::forget_site::forget;
 use crate::browser::event::{on_event, on_pages, tab_key, toolbar_key};
 use crate::browser::tab_groups::inherit;
+use crate::browser::ui::toolbar_key::forget_key;
 
 impl Browser {
     /* One input event to whatever takes it: the tab keys, the toolbar's
@@ -32,6 +34,11 @@ impl Browser {
         self.shell.cards = cards::cards(&self.tabs);
         if let Some(out) = tab_key(&mut self.tabs, &event, inherit(&self.shell)) {
             return self.shown_tab(out);
+        }
+        /* Ctrl+Shift+Delete forgets the site in view across every tab. */
+        if event.is_key_down() && forget_key(event.code, event.flags) {
+            forget(&mut self.tabs, &mut self.shell);
+            return EventOutcome::Repaint;
         }
         if let Some(out) = toolbar_key(self.tabs.active_mut(), &mut self.shell, &event) {
             return out;
