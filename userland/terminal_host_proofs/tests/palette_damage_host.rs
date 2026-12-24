@@ -69,3 +69,17 @@ fn shell_typing_still_damages_only_the_input_row() {
     term.paint_front(&mut fb);
     assert!(!term.on_tick_front());
 }
+
+/// Both keys reach the window before it paints: the row alone would leave
+/// the lines the first one cleared on the screen.
+#[test]
+fn a_letter_typed_before_an_owed_frame_leaves_that_frame_whole() {
+    let mut term = types::Terminal { whole_owed: true, ..Default::default() };
+    term.on_event_front(InputEvent { kind: InputKind::KeyDown, code: u32::from(b'q') });
+    assert_eq!(term.shell, b"q");
+    assert_eq!(term.take_damage_front(), None);
+    assert!(term.whole_owed);
+    term.whole_owed = false;
+    term.on_event_front(InputEvent { kind: InputKind::KeyDown, code: u32::from(b'q') });
+    assert_eq!(term.take_damage_front(), Some(layout::Rect));
+}
