@@ -85,6 +85,8 @@ mod notice_stir_tests;
 #[cfg(test)]
 mod notice_tests;
 #[cfg(test)]
+mod notify_load_tests;
+#[cfg(test)]
 mod notify_tests;
 #[cfg(test)]
 mod objects_edge_tests;
