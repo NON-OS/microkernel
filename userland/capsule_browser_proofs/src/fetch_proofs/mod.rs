@@ -32,6 +32,7 @@ mod fetch_wire;
 mod fetch_wire_calls;
 mod flight_capture_tests;
 mod flight_trickle_tests;
+mod forget_tests;
 mod framing_tests;
 mod framing_tls_tests;
 mod hold_status_tests;

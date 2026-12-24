@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The toolbar's buttons by key, so none of them needs a pointer.
 
-use nonos_app_skeleton::{KEY_F1, KEY_HOME, KEY_LEFT, KEY_RIGHT, MOD_ALT, MOD_CTRL, MOD_SHIFT};
+use nonos_app_skeleton::{
+    KEY_DELETE, KEY_F1, KEY_HOME, KEY_LEFT, KEY_RIGHT, MOD_ALT, MOD_CTRL, MOD_SHIFT,
+};
 
 use super::toolbar_geom::Part;
 
@@ -45,4 +47,11 @@ pub fn toolbar_part(code: u32, flags: u16) -> Option<Part> {
         (_, Some(b',')) if ctrl && !alt => Part::Route,
         _ => return None,
     })
+}
+
+/// Ctrl+Shift+Delete forgets the site of the page in view: its cookies on
+/// every network and its kept connections. Taken wherever the keyboard is,
+/// as other browsers take it for clearing what was kept.
+pub fn forget_key(code: u32, flags: u16) -> bool {
+    code == KEY_DELETE && flags & (MOD_CTRL | MOD_SHIFT | MOD_ALT) == MOD_CTRL | MOD_SHIFT
 }

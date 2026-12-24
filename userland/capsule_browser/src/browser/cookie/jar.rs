@@ -87,6 +87,14 @@ impl Jar {
         true
     }
 
+    /// Drop every cookie of `site` (a registrable domain, site.rs), and no
+    /// other. Returns how many went.
+    pub fn forget_site(&mut self, site: &str) -> usize {
+        let before = self.cookies.len();
+        self.cookies.retain(|c| super::site::site(&c.domain) != site);
+        before - self.cookies.len()
+    }
+
     /// The `Cookie` header value for a request to `host` at `path`, or what
     /// `document.cookie` reads when `for_script`.
     pub fn header(
