@@ -25,7 +25,7 @@ use super::board::Board;
 use super::boot::{Boot, Step};
 use super::glue_tests::{BEFORE, CAPSULE};
 use super::schedule::{schedule, READY_MS};
-use crate::ec::TRIALS;
+use crate::ec::{TRANSACTION_MS, TRIALS};
 
 /// The EC's registers: discharging, AC off, battery in; 2565 of 4500 mAh.
 fn charged(mut b: Board) -> Board {
@@ -66,7 +66,7 @@ fn consecutive_losses(n: usize, order: &[Step]) -> Vec<u64> {
         let base = first(&at);
         let from = at.last().copied().unwrap_or(0) + 1;
         let k = (from..from + 5_000)
-            .find(|&k| first(&[&at[..], &[k]].concat()) >= base + 1_000)
+            .find(|&k| first(&[&at[..], &[k]].concat()) >= base + u64::from(TRANSACTION_MS))
             .expect("an SMI that costs a wait");
         at.push(k);
     }
@@ -184,11 +184,12 @@ const FIRST: &str = include_str!("../../../../../capsule_acpi/src/boot/first.rs"
 const WAIT: &str = include_str!("../../../../../../src/hardware/broker/acpi/first_pass_rule.rs");
 
 /// An EC that starts late holds the capsule before its first publish pass:
-/// _REG's, _INI's and the inventory's EC reads each wait their second out.
-/// That is 3 s; with the pass's own 2 s budget for hidden functions it
-/// reaches init's 5 s wait, and any time the capsule spent loading its
-/// tables first puts it past. So what the pass publishes must not depend on
-/// that wait (init's late walk, src/userspace/init/spawn_plan/late.rs).
+/// _REG's, _INI's and the inventory's EC reads each wait their half second
+/// out (`TRANSACTION_MS`). That is 1.5 s; with the pass's own 2 s budget for
+/// hidden functions it reaches 3.5 s of init's 5 s wait, and time the
+/// capsule spent loading its tables first can still put it past. So what
+/// the pass publishes must not depend on that wait (init's late walk,
+/// src/userspace/init/spawn_plan/late.rs).
 #[test]
 fn a_late_ec_can_put_the_first_pass_past_inits_wait() {
     assert!(FIRST.contains("pub const FIRST_PASS_MS: u64 = 2_000;"));
@@ -198,7 +199,8 @@ fn a_late_ec_can_put_the_first_pass_past_inits_wait() {
         let pass = b.began_ms.iter().find(|(s, _)| *s == Step::ReadPower).map(|(_, t)| *t);
         let pass = pass.expect("the inventory ended");
         eprintln!("EC ready at {ready} ms: the first pass starts at {pass} ms");
-        assert!(pass >= 3_000 && pass + 2_000 >= 5_000, "ready {ready}: {pass} ms");
+        let held = 3 * u64::from(TRANSACTION_MS);
+        assert!((held..held + 100).contains(&pass), "ready {ready}: {pass} ms");
     }
     let quiet = Boot::run(board(0, &[]), &CAPSULE, 0);
     assert!(quiet.began_ms.iter().all(|(_, t)| *t < 100), "an EC that answers costs nothing");

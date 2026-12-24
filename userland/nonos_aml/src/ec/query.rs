@@ -16,7 +16,7 @@
 
 //! The EC's events: SCI_EVT in its status, and QR_EC to learn which.
 
-use super::protocol::{get, put, status};
+use super::protocol::{get, put, status, Wait};
 use super::regs::{EcError, EcPorts, QR_EC, SCI_EVT};
 use super::stale::flush;
 use crate::events::EventIo;
@@ -29,8 +29,9 @@ pub fn pending(p: &EcPorts, io: &mut impl EventIo) -> Result<bool, EcError> {
 /// QR_EC: the next event's number, None when the EC has none (12.3.5:
 /// zero means no outstanding event).
 pub fn query(p: &EcPorts, io: &mut impl EventIo) -> Result<Option<u8>, EcError> {
+    let w = &mut Wait::new();
     flush(p, io)?;
-    put(p, io, p.command, QR_EC)?;
-    let q = get(p, io)?;
+    put(p, io, w, p.command, QR_EC)?;
+    let q = get(p, io, w)?;
     Ok((q != 0).then_some(q))
 }

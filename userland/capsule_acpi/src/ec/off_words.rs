@@ -25,6 +25,16 @@ use nonos_aml::ec::{Health, Off, TRIALS};
 pub(crate) const ASKED_AGAIN: &[u8] =
     b"The embedded controller is asked again after it stopped answering";
 
+/// Said when one transaction is not answered within `TRANSACTION_MS`.
+pub(crate) const TIMED_OUT: &[u8] = b"The embedded controller did not answer within half a \
+    second: what the firmware was reading through it is not known this time";
+
+/// Said when an evaluation that waited on the EC ran out of its time budget
+/// (`ExecLimits::DEFAULT.time_ms`).
+pub(crate) const EVAL_STOPPED: &[u8] = b"The firmware's code ran past its ten seconds while \
+    waiting on the embedded controller and was stopped: what it was reading is not known \
+    this time";
+
 const WAITING: &[u8] = b"The embedded controller stopped answering: the battery, charger, \
     lid and temperature readings that go through it are not read until it is asked again \
     shortly";

@@ -30,7 +30,8 @@ pub struct ExecLimits {
     pub stack_bytes: usize,
     /// Bytes of strings, buffers and packages made.
     pub alloc: usize,
-    /// Milliseconds spent in Sleep, Stall and timed waits.
+    /// Milliseconds spent in Sleep, Stall and timed waits, and waiting on
+    /// a device a region access reached (`Host::waited_us`).
     pub time_ms: u64,
 }
 

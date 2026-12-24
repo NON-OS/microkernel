@@ -20,17 +20,18 @@ use crate::host::CapsuleHost;
 use crate::sys::log::Line;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
-use nonos_aml::exec::{ExecLimits, Fault, Machine};
+use nonos_aml::exec::{ExecLimits, Fault, FaultKind, Machine};
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Id;
 use nonos_aml::object::Object;
 
-/// Evaluations whose leftover mutexes, or whose loads' _REG faults, are
-/// said, each kind; past it they are counted only. Our bound, from no
+/// Evaluations whose leftover mutexes, whose loads' _REG faults, or whose
+/// time ran out waiting on the EC are said, each kind; past it they are counted only. Our bound, from no
 /// source: a method run at every SCI must not fill the log.
 const TELL: u32 = 16;
 static TOLD: AtomicU32 = AtomicU32::new(0);
 static TOLD_REG: AtomicU32 = AtomicU32::new(0);
+static TOLD_EC: AtomicU32 = AtomicU32::new(0);
 
 pub fn evaluate(
     aml: &mut Aml,
@@ -39,7 +40,13 @@ pub fn evaluate(
     args: Vec<Object>,
 ) -> Result<Object, Fault> {
     let (before, tables, reg) = (aml.rt.left_held, aml.tables.len(), aml.rt.reg_faults);
+    let outer = core::mem::take(&mut host.ec_waited_in_eval);
     let r = Machine::new(aml, host, ExecLimits::DEFAULT).evaluate(aml, id, args);
+    let ec_time = matches!(&r, Err(f) if f.kind == FaultKind::Time) && host.ec_waited_in_eval;
+    if ec_time && TOLD_EC.fetch_add(1, Ordering::Relaxed) < TELL {
+        Line::new(crate::ec::EVAL_STOPPED).end();
+    }
+    host.ec_waited_in_eval |= outer;
     // A table loaded at run time may define or redefine \_S5 (F-111).
     if aml.tables.len() > tables {
         crate::sleep::read_s5(aml, host);

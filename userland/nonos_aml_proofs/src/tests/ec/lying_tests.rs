@@ -19,7 +19,7 @@
 //! command, so its answers do not shift; and an output buffer that never
 //! empties is a bounded failure.
 
-use crate::ec::{read, EcError, Health, Off, STRIKES};
+use crate::ec::{read, EcError, Health, Off, STRIKES, TRANSACTION_MS};
 use crate::ec_model::{EcModel, PORTS};
 
 #[test]
@@ -32,7 +32,8 @@ fn a_stalled_ec_is_given_up_on_after_three_bounded_waits() {
         tries += 1;
     }
     assert_eq!((tries, h.off), (STRIKES, Some(Off::Stalled)));
-    assert_eq!(ec.slept_ms, 1000 * u64::from(STRIKES), "a second a wait, no more");
+    let each = u64::from(TRANSACTION_MS);
+    assert_eq!(ec.slept_ms, each * u64::from(STRIKES), "half a second a read, no more");
     assert!(!h.note(&read(&PORTS, &mut ec, 0x10)), "turned off once, said once");
 }
 

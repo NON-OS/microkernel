@@ -45,4 +45,8 @@ pub struct CapsuleHost {
     /// Whether the capsule holds the Global Lock now, through \_GL or a
     /// Lock field, so an EC access inside it does not ask again.
     pub lock_held: bool,
+    /// Microseconds the last EC access kept the interpreter waiting, for
+    /// `Host::waited_us`; and whether the evaluation running now waited.
+    pub ec_waited_us: u64,
+    pub ec_waited_in_eval: bool,
 }

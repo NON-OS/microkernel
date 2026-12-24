@@ -17,13 +17,16 @@
 //! An embedded controller that stopped answering, in plain words
 //! (ec/off_words.rs), held against the health it reads: a stall says it is
 //! asked again exactly while a trial is left, and every way it ends says
-//! what stops and that it lasts until the next boot.
+//! what stops and that it lasts until the next boot; a transaction or an
+//! evaluation that ran out of time says the time it had.
 
 #[path = "../../capsule_acpi/src/ec/off_words.rs"]
 mod off_words;
 
+use nonos_aml::ec::TRANSACTION_MS;
 use nonos_aml::ec::{EcError, Health, Off, BUDGET, FIRST_BACKOFF_MS, STRIKES, TRIALS};
-use off_words::{off_words, ASKED_AGAIN};
+use nonos_aml::exec::ExecLimits;
+use off_words::{off_words, ASKED_AGAIN, EVAL_STOPPED, TIMED_OUT};
 
 fn text(b: &[u8]) -> &str {
     core::str::from_utf8(b).unwrap()
@@ -100,4 +103,20 @@ fn being_asked_again_is_said_plainly() {
     let line = text(ASKED_AGAIN);
     assert!(line.starts_with("The embedded controller "), "{line}");
     assert!(!line.contains("EC ") && !line.contains("trial"), "{line}");
+}
+
+#[test]
+fn a_timeout_says_the_time_it_had() {
+    assert_eq!(TRANSACTION_MS, 500, "the words say half a second");
+    assert_eq!(ExecLimits::DEFAULT.time_ms, 10_000, "the words say ten seconds");
+    let (t, e) = (text(TIMED_OUT), text(EVAL_STOPPED));
+    assert!(t.contains("within half a second"), "{t}");
+    assert!(e.contains("ten seconds") && e.contains("stopped"), "{e}");
+    for line in [t, e] {
+        assert!(line.starts_with("The "), "{line}");
+        assert!(line.contains("embedded controller") && line.contains("not known this time"));
+        for word in ["EC ", "GPE", "budget", "AML", "fault"] {
+            assert!(!line.contains(word), "{line}: {word}");
+        }
+    }
 }

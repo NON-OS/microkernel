@@ -21,7 +21,7 @@ use super::board::Board;
 use std::collections::BTreeSet;
 
 /// The EC's start, in ms after the capsule's first access: at once, slow,
-/// and past three of the handshake's one-second waits.
+/// and past three of the handshake's half-second transactions.
 pub const READY_MS: [u64; 5] = [0, 400, 1_500, 3_500, 8_000];
 
 pub struct Schedule {
