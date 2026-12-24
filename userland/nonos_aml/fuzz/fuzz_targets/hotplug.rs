@@ -21,14 +21,17 @@
 //! bus, device, device light or eject, and only a bus or device check
 //! looks below. A check covers the notified device first, then devices
 //! below it only, each once and after its parent, never more than 256; a
-//! device check light or an eject covers the device alone. `_STA`, `_EJ0`,
-//! `_LCK`, `_RMV`, `_DCK` and `_EJD` are read as firmware answered: a fault
-//! or an answer of the wrong kind leaves a device as it was, not present,
-//! not absent. Then the firmware half of an eject runs with each step
-//! failing or not as the input says: nothing runs for a device that is
-//! neither ejectable nor removable, an unlock comes first and is undone
-//! when a later step fails, the undock comes before `_EJ0`, `_EJ0` runs at
-//! most once and never for a device let go for the user to take out.
+//! device check light or an eject covers the device alone. Walked under a
+//! clock the input moves, a check looks at its devices in that order, the
+//! notified one always, and stops at the first read at or past its time
+//! limit. `_STA`, `_EJ0`, `_LCK`, `_RMV`, `_DCK` and `_EJD` are read as
+//! firmware answered: a fault or an answer of the wrong kind leaves a
+//! device as it was, not present, not absent. Then the firmware half of an
+//! eject runs with each step failing or not as the input says: nothing
+//! runs for a device that is neither ejectable nor removable, an unlock
+//! comes first and is undone when a later step fails, the undock comes
+//! before `_EJ0`, `_EJ0` runs at most once and never for a device let go
+//! for the user to take out.
 //! Nothing may panic, and the interpreter's step budget (smaller here than
 //! the service's, so a method that never ends is cut sooner) ends every
 //! evaluation.
@@ -38,8 +41,8 @@
 use libfuzzer_sys::fuzz_target;
 use nonos_aml::exec::{ExecLimits, Machine};
 use nonos_aml::hotplug::{
-    check, dependents, dock, eject, ejectable, is_dock, lock, lockable, present, release,
-    removable, targets, Check, EjectError, Has, Released, Steps, Stopped,
+    bounded, check, dependents, dock, eject, ejectable, is_dock, lock, lockable, present, release,
+    removable, targets, Check, EjectError, Has, Released, Steps, Stopped, CHECK_LIMIT_MS,
 };
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::{Id, Kind, ROOT};
@@ -204,6 +207,27 @@ fn under(aml: &Aml, mut t: Id, a: Id) -> bool {
     false
 }
 
+/// The check's devices walked under a clock the input moves, 0 to 2.75 s a
+/// read in quarter seconds, so it lands on the limit itself: the devices
+/// looked at are the first ones, in order; the notified one always; and the
+/// walk stops at the first read at or past the limit.
+fn checked_in_time(b: &mut Bytes, t: &[Id]) {
+    let steps: Vec<u64> = (0..=t.len()).map(|_| u64::from(b.byte() % 12) * 250).collect();
+    let (mut now, mut reads) = (0u64, steps.iter());
+    let mut clock = || {
+        now += reads.next().copied().unwrap_or(0);
+        now
+    };
+    let mut seen = Vec::new();
+    let l = bounded(t, &mut clock, &mut |x| seen.push(x));
+    assert_eq!(seen[..], t[..l.looked], "the devices looked at, in order");
+    assert_eq!(l.of, t.len());
+    let spent = |k: usize| steps[1..=k].iter().sum::<u64>();
+    let want = (1..t.len()).find(|&i| spent(i + 1) >= CHECK_LIMIT_MS).unwrap_or(t.len());
+    assert_eq!(l.looked, want, "where the time ran out");
+    assert_eq!(l.cut(), want < t.len());
+}
+
 fn notify_path(data: &[u8]) {
     let mut b = Bytes(data);
     let devs = devices(&mut b);
@@ -239,6 +263,7 @@ fn notify_path(data: &[u8]) {
         }
         let below = (0..devs.len()).filter(|k| *k != i && under(&aml, ids[*k], id)).count();
         assert_eq!(t.len(), if deep { 1 + below } else { 1 }, "what a check covers");
+        checked_in_time(&mut b, &t);
 
         let sta_int = d.sta.map_or(Some(0x0F), Answer::int);
         assert_eq!(present(&mut aml, &mut eval, id), sta_int.map(|s| s & 1 != 0), "_STA");

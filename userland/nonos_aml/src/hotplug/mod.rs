@@ -20,6 +20,7 @@
 //! driver is the kernel's to enforce; this only reads and runs firmware's
 //! side.
 
+mod bound;
 mod check;
 mod dock;
 mod eject;
@@ -28,6 +29,7 @@ mod outcome;
 mod sequence;
 mod targets;
 
+pub use bound::{bounded, Looked, CHECK_LIMIT_MS};
 pub use check::{check, Check};
 pub use dock::{dependents, dock, is_dock};
 pub use eject::{eject, ejectable, EjectError};
