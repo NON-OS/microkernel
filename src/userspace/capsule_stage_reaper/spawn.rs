@@ -47,11 +47,12 @@ pub fn spawn_stage_reaper_capsule() -> Result<u32, SpawnError> {
         manifest_bytes: REAPER_MANIFEST_BYTES,
         attestation_trailer: REAPER_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        // Capsule.mk: CoreExec, IPC, Memory, Debug and ProcessControl.
+        // Capsule.mk: CoreExec, IPC, Memory and ProcessControl, and Debug
+        // where the kernel grants serial debug, as every image with it does.
         requested_caps: Capability::CoreExec.bit()
             | Capability::IPC.bit()
             | Capability::Memory.bit()
-            | Capability::Debug.bit()
+            | crate::capabilities::serial_debug_cap()
             | Capability::ProcessControl.bit(),
         debug_tag: b"",
     };

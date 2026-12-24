@@ -88,3 +88,21 @@ fn only_the_stage_lane_names_the_reaper_and_only_beside_the_staged_load() {
         "#[cfg(feature = \"nonos-capsule-stage-reaper\")]\npub mod capsule_stage_reaper;"
     ));
 }
+
+const DEBUG: u64 = 1 << 8;
+
+#[test]
+fn the_reaper_holds_debug_where_the_kernel_grants_serial_debug() {
+    let catalogue = read("../../tools/nix/capsules.json");
+    let at = catalogue.find("\n  \"slug\": \"stage-reaper\"").expect("the reaper");
+    let entry = catalogue[at + 1..].split("\n  \"slug\": ").next().expect("its keys");
+    assert_eq!(caps(entry, "required_caps") & DEBUG, 0);
+    assert_ne!(caps(entry, "optional_caps") & DEBUG, 0);
+    let reaper = read("../../src/userspace/capsule_stage_reaper/spawn.rs");
+    assert!(reaper.contains("| crate::capabilities::serial_debug_cap()\n"));
+    assert!(!reaper.contains("Capability::Debug"));
+    // Only a development image carries the reaper, and it keeps serial debug.
+    assert!(read("../../tools/nix/image.nix").contains("dev && on \"nonos-capsule-stage-reaper\""));
+    assert!(read("../../tools/nix/config.nix")
+        .contains("if c.dev then lib.subtractLists debugFeatures p.drop else p.drop"));
+}

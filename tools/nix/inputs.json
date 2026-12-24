@@ -10460,6 +10460,7 @@
    "tools/devnet/market/index.json",
    "tools/nix/capsules.json",
    "tools/nix/config.nix",
+   "tools/nix/image.nix",
    "tools/nix/store.json",
    "userland/app_skeleton/src/clients/vfs/errmsg.rs",
    "userland/app_skeleton/src/clients/vfs/read_file.rs",

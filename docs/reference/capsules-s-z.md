@@ -19,7 +19,7 @@ Part of the [generated reference](README.md).
 | `spawn-proof` | `userland/capsule_spawn_proof` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | NETWORK, CRYPTO, DEBUG, ENROL_DEV_ROOT, LOCAL_SIGN, PROCESS_SPAWN | `service:4506:spawn_proof` | yes |
 | `stage-pad` | `userland/capsule_stage_pad` | CORE_EXEC, IPC, MEMORY | none | `service:5280:test.stage_pad` | yes |
 | `stage-page` | `userland/capsule_stage_page` | CORE_EXEC, IPC, MEMORY | none | `service:5286:test.stage_page` | yes |
-| `stage-reaper` | `userland/capsule_stage_reaper` | CORE_EXEC, IPC, MEMORY, DEBUG, PROCESS_CONTROL | none | `service:5292:test.stage_reaper` | yes |
+| `stage-reaper` | `userland/capsule_stage_reaper` | CORE_EXEC, IPC, MEMORY, PROCESS_CONTROL | DEBUG | `service:5292:test.stage_reaper` | yes |
 | `std-proof` | `userland/capsule_std_proof` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:4502:std_proof` | no |
 | `std-tests` | `userland/capsule_std_tests` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM, PROCESS_SPAWN | DEBUG | `service:4532:std_tests` | yes |
 | `swift-embedded-test` | `userland/capsule_swift_embedded_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5276:tool.swift-embedded-test` | yes |

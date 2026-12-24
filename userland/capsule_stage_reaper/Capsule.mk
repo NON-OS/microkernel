@@ -26,7 +26,8 @@ CAPSULE_FEATURE            := nonos-capsule-stage-reaper
 CAPSULE_NAMESPACE          := systems.nonos.test.stage_reaper
 CAPSULE_SERVICE_ENDPOINT   := service:5292:test.stage_reaper
 CAPSULE_REPLY_ENDPOINT     := reply:5293:endpoint.test.stage_reaper.reply
-CAPSULE_REQUIRED_CAPS      := 0x2000119
+CAPSULE_REQUIRED_CAPS      := 0x2000019
+CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_stage_reaper
 # A development test: only a development seal enrolls it.
 CAPSULE_DEV_ONLY           := 1
