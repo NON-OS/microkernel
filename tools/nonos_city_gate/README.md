@@ -109,6 +109,17 @@ read the counter. Router to flip starts at the receipt of the router, so it is
 the router and the share of the compositor and never end to end. The gate
 prints the p50, p99 and max of each.
 
+`--mem 256M` boots the guest with that much memory, given to the QEMU
+wrapper as is; without it the guest has the default of the wrapper. On a
+small machine:
+
+    tools/nonos-city-gate --latency --smp 1 --mem 256M --size 1280x800 --out gate/latency.json
+
+`tools/kvm-host/radio-latency.sh <commit>` boots that twice on the KVM host:
+once with no radio and once with the radio of the host that
+`NONOS_RADIO_DEVICE` names, whose Wi-Fi driver scans in the background as
+the pointer moves. The trace times pointer moves; keys are not traced.
+
 ## Exit
 
 0 with the result printed as JSON; 1 with the reason when the image does

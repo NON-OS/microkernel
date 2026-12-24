@@ -13,14 +13,16 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""stop() ends the wrapper and what it started, as qemu-system under nix run."""
+"""stop() ends the wrapper and what it started, as qemu-system under nix run;
+command() passes --mem on only when it is given."""
 
+import argparse
 import os
 import subprocess
 import time
 import unittest
 
-from .guest import stop
+from .guest import command, stop
 
 
 class StopTest(unittest.TestCase):
@@ -37,6 +39,21 @@ class StopTest(unittest.TestCase):
                 return
             time.sleep(0.1)
         self.fail(f"pid {child} outlived stop()")
+
+
+class CommandTest(unittest.TestCase):
+    def args(self, **kw):
+        base = dict(image="x.img", smp=1, net="isolated", size="1280x800")
+        return argparse.Namespace(**{**base, **kw})
+
+    def test_no_mem_keeps_the_wrapper_default(self):
+        self.assertNotIn("--mem", command(self.args(), "s.log"))
+        self.assertNotIn("--mem", command(self.args(mem=None), "s.log"))
+
+    def test_mem_is_passed_on(self):
+        cmd = command(self.args(smp=1, mem="256M"), "s.log")
+        self.assertEqual(cmd[cmd.index("--mem") + 1], "256M")
+        self.assertEqual(cmd[cmd.index("--smp") + 1], "1")
 
 
 if __name__ == "__main__":
