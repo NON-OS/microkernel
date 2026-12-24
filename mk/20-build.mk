@@ -1614,13 +1614,13 @@ DESKTOP_STD_TOOL_ARTIFACTS := $(std-proof_ARTIFACTS) $(ripgrep_ARTIFACTS) \
 # `_ARTIFACTS` includes its STARK attestation trailer, and generating one
 # enrols every capsule in the policy root, tool capsules included.
 DESKTOP_BASE_SLUGS := proof-io ramfs keyring entropy crypto vfs \
-		driver-virtio-rng driver-virtio-blk driver-nvme driver-ahci \
+		driver-virtio-rng driver-virtio-blk driver-nvme driver-ahci driver-sdhci \
 		driver-virtio-gpu \
 		driver-virtio-net driver-ps2-input driver-xhci driver-usb-hid driver-usb-msc \
 		net-core net-sockets net-nym net-anon socks5 policy wallpaper_catalog \
 		installer input-router compositor wm desktop-shell image-codec \
 		clipboard user-files login wallpaper toolkit about install install-cli model-fetch linux boot-splash \
-		calculator market app_store setup-wizard \
+		calculator simplex-ui market app_store setup-wizard \
 		browser wallet-nonos terminal file-manager text-editor \
 		settings process-manager attest power prove \
 		audio driver-hda audio_player video-player shield
