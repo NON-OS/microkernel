@@ -1,6 +1,6 @@
 # Join errors
 
-The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Last join") reads `Not joined` after a join that failed, and says under it the driver answer [`live_wifi.rs:68`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L68 "Not joined"):
+The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Last join") reads `Not joined` after a join that failed, and says under it the driver answer [`live_wifi.rs:72`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L72 "Not joined"):
 
 | Line | Code | What it means |
 |---|---:|---|
@@ -21,6 +21,8 @@ The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settin
 | `Saved networks not opened: WPA3 only, and this is WPA2` | -16 | The saved list could not be opened (below), so every join is held to WPA3, and this network offers only WPA2. [`join_text.rs:38`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L38 "WPA3 only") [`closed.rs:16`](../../../userland/nonos_wifi_client/src/saved/closed.rs#L16 "SAVED_UNREADABLE") |
 | `This driver cannot join networks yet` | -38 | The Intel driver cannot run a join on this card, or has no randomness for one [`services.rs:31`](../../../userland/nonos_wifi_client/src/driver/services.rs#L31 "CANNOT_JOIN"). The client gives the same code when it does not ask the driver [`services.rs:14`](../../../userland/nonos_wifi_client/src/driver/services.rs#L14 "cannot run one"). [`join_text.rs:39`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L39 "cannot join networks yet") |
 | `The driver did not answer` | | No reply came from the driver. [`join_text.rs:40`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L40 "did not answer") |
+
+A network joined that then goes away, out of range or turned off, makes the row read `Network lost`, with `Out of range or turned off; join again once it is back` under it. The driver tells Settings the link ended on its own, not by a leave, so the row stops saying `Joined`. If the driver joins it again, the row reads `Joined` again [`live_wifi.rs:76`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L76 "Network lost").
 
 The panel also says why it did not act:
 

@@ -6,7 +6,7 @@
 //! The Wi-Fi page's live rows: the join in progress or its outcome, and
 //! whether joins are remembered (the link's row is `live_link.rs`).
 
-use nonos_wifi_client::{join_text, said_text, ConnectResult};
+use nonos_wifi_client::{join_text, said_text, ConnectResult, LinkEnded};
 
 use crate::settings::schema::rows::Tone;
 use crate::settings::state::wifi::pending::Work;
@@ -54,6 +54,10 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
     }
     match state.wifi_connect {
         WifiConnect::Idle => b.push_str("--"),
+        WifiConnect::Connected if lost(state) => {
+            b.push_str(NET_GONE);
+            return Tone::Warn;
+        }
         WifiConnect::Connected => b.push_str(join_text(0)),
         WifiConnect::Failed(_) => {
             b.push_str(NOT_JOINED);
@@ -67,6 +71,18 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
 /// the reasons run longer than the value's room.
 pub const NOT_JOINED: &str = "Not joined";
 
+/// The row's value once the network joined has gone, and what is said
+/// under it.
+pub const NET_GONE: &str = "Network lost";
+pub const NET_GONE_NOTE: &str = "Out of range or turned off; join again once it is back";
+
+/// The network joined has gone: the driver's link is down and ended on its
+/// own (the access point left or went unheard), not by a leave. A driver
+/// that rejoins it brings the row back to joined.
+fn lost(state: &State) -> bool {
+    state.wifi.link.as_ref().is_some_and(|l| !l.associated && l.ended == LinkEnded::Lost)
+}
+
 /// Why the last join failed, said under the row while the row shows it:
 /// nothing typed, under way or said since.
 pub fn join_note(state: &State) -> Option<&'static str> {
@@ -76,6 +92,7 @@ pub fn join_note(state: &State) -> Option<&'static str> {
     }
     match state.wifi_connect {
         WifiConnect::Failed(r) => Some(failed_line(&r)),
+        WifiConnect::Connected if lost(state) => Some(NET_GONE_NOTE),
         _ => None,
     }
 }

@@ -153,5 +153,10 @@ pub fn the_scan_list_wraps_and_matches_its_goldens() {
     let wrong = ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() };
     failed.wifi_connect = WifiConnect::Failed(wrong);
     check("settings_wifi_join_failed_usual", &shot(&failed));
+    let mut gone = scanned(1);
+    gone.wifi_connect = WifiConnect::Connected;
+    gone.wifi.link =
+        crate::wifi_join::joined_then(false, nonos_wifi_client::LinkEnded::Lost).wifi.link;
+    check("settings_wifi_network_lost_usual", &shot(&gone));
     text_scale::set_steps(1);
 }
