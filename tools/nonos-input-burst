@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""Measure input dropped under a burst: a fast typist and a busy pointer at
+once, on one CPU, and what each input driver says it lost.
+
+    tools/nonos-input-burst --image BEFORE.img --image AFTER.img --out DIR
+        [--secs 20] [--keys-per-s 12] [--pointer-hz 125] [--smp 1]
+        [--until TEXT] [--qemu-arg ARG ...]
+
+Each image is booted headless (nix run .#qemu, as tools/nonos-drive does)
+with --smp CPUs, waited on until TEXT shows on serial (the desktop shell by
+default), and given the same burst (nonos_drive/burst.py, seed 0): key
+presses at --keys-per-s, pointer moves at --pointer-hz and a click every two
+seconds, then a slow settle so every run of drops ends and is counted. The
+input goes in through QMP; which drivers take it depends on the machine
+(PS/2 keyboard and mouse by default, a USB tablet with
+--qemu-arg=--lane --qemu-arg=usb-tablet).
+
+For each image it prints what was sent, how fast QMP took it, and what each
+driver said it dropped, from its serial lines; DIR/<n>/serial.log keeps the
+log. Run it on an image before a change and one after it to measure the
+change. It needs QEMU and nix, so it runs where images are built.
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+sys.path.insert(0, str(ROOT / "tools"))
+from qmp import Qmp  # noqa: E402
+from nonos_drive import burst, machine  # noqa: E402
+
+QMP = ROOT / "target/qemu/qmp.sock"
+
+
+def wait_for(serial, text, secs):
+    end = time.time() + secs
+    while time.time() < end:
+        if text in serial.read_text(errors="replace"):
+            return True
+        time.sleep(1)
+    return False
+
+
+def play(q, plan):
+    """Send `plan` on its times; every event due at once goes in one QMP
+    command. How many events went and how many seconds it took."""
+    start = time.monotonic()
+    sent = 0
+    i = 0
+    while i < len(plan):
+        due = plan[i][0]
+        lag = start + due - time.monotonic()
+        if lag > 0:
+            time.sleep(lag)
+        now = time.monotonic() - start
+        events = []
+        while i < len(plan) and plan[i][0] <= now:
+            events += burst.qmp_events(plan[i][1])
+            i += 1
+        reply = q.cmd("input-send-event", events=events)
+        if "error" in reply:
+            raise RuntimeError(f"QEMU refused input: {reply['error']}")
+        sent += len(events)
+    return sent, time.monotonic() - start
+
+
+def one(a, image, out):
+    out.mkdir(parents=True, exist_ok=True)
+    serial = out / "serial.log"
+    serial.write_text("")
+    QMP.unlink(missing_ok=True)
+    args = ["--smp", str(a.smp), *a.qemu_arg]
+    qemu = machine.start(ROOT, image, out, serial, args)
+    try:
+        q = Qmp(str(QMP), wait=600)
+        if not wait_for(serial, a.until, a.wait):
+            print(f"{image}: never saw {a.until!r} in {a.wait} s")
+            q.quit()
+            return None
+        plan = burst.schedule(a.secs, a.keys_per_s, a.pointer_hz)
+        sent, took = play(q, plan)
+        time.sleep(3)
+        q.quit()
+    finally:
+        machine.stop(qemu)
+    lines = serial.read_text(errors="replace").splitlines()
+    return sent, took, burst.dropped(lines)
+
+
+def report(image, result):
+    if result is None:
+        return
+    sent, took, drops = result
+    print(f"{image}: {sent} QMP input events in {took:.1f} s ({sent / max(took, 1e-9):.0f}/s)")
+    if not drops:
+        print("  no driver said it dropped input")
+    for who, (lost, open_runs) in sorted(drops.items()):
+        tail = f", and {open_runs} run(s) said to begin and never to end" if open_runs else ""
+        print(f"  {who} dropped {lost}{tail}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--image", action="append", required=True)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--secs", type=float, default=20.0)
+    ap.add_argument("--keys-per-s", type=float, default=12.0)
+    ap.add_argument("--pointer-hz", type=float, default=125.0)
+    ap.add_argument("--smp", type=int, default=1)
+    ap.add_argument("--until", default="name=desktop_shell")
+    ap.add_argument("--wait", type=int, default=1800)
+    ap.add_argument("--qemu-arg", action="append", default=[])
+    a = ap.parse_args()
+    for n, image in enumerate(a.image):
+        report(image, one(a, image, a.out / str(n)))
+
+
+if __name__ == "__main__":
+    main()
