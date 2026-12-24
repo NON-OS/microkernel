@@ -402,6 +402,14 @@ class RealSteps(unittest.TestCase):
         self.assertEqual(recs[1]["files"], ["stuck.txt"], "a timed-out until leaves the machine state behind")
         self.assertIn("query-status", q.calls)
 
+    def test_an_until_waits_for_its_line_printed_after_it_began(self):
+        with open(self.serial, "a") as f:
+            f.write("[lua-test] SUMMARY total 30 pass 27 fail 1\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            recs = run_rows(FakeQmp(), parse("[a]\nuntil:SUMMARY total:1\n"), tempfile.mkdtemp(dir=self.dir),
+                            self.serial, self.step.run, io.StringIO())
+        self.assertEqual(recs[0]["status"], "fail", "the summary of an earlier suite meets no until")
+
     def test_a_shot_refused_or_never_written_fails_its_row(self):
         for shots in ("refuse", "nothing"):
             with self.subTest(shots=shots), contextlib.redirect_stdout(io.StringIO()):
