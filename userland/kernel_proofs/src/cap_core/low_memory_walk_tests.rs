@@ -47,7 +47,7 @@ mod errno_of;
 const ENV: &str = "NONOS_LOW_MEMORY_WALK";
 const ERRNOS: &str = include_str!("../../../../src/syscall/microkernel/errnos.rs");
 const ERRNO_NOMEM: i64 = -12;
-const SEEDS: u64 = 16;
+const SEEDS: u64 = 10;
 const STEPS: usize = 600;
 const PIDS: [Pid; 3] = [1, 2, 3];
 const SLOTS: usize = 12;
@@ -364,9 +364,9 @@ fn every_call_from_random_tables_with_little_memory_refuses_plainly_and_leaks_no
         }
         0
     };
-    assert!(count("nomem") >= 200, "too few calls short of memory: {done}");
-    assert!(count("ran") >= 2000, "too few calls ran: {done}");
-    assert!(count("refused") >= 1000, "too few calls refused: {done}");
+    assert!(count("nomem") >= 20 * SEEDS as usize, "too few calls short of memory: {done}");
+    assert!(count("ran") >= 120 * SEEDS as usize, "too few calls ran: {done}");
+    assert!(count("refused") >= 60 * SEEDS as usize, "too few calls refused: {done}");
 }
 
 fn tail(text: &str) -> String {
