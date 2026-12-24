@@ -16,9 +16,11 @@
 
 //! The window's measures a script reads: the viewport's width and height
 //! in CSS px, and the display scale in quarters, which the prelude turns
-//! into `devicePixelRatio`. Anything else asked is 0.
+//! into `devicePixelRatio`: always 4, a ratio of 1, whatever the display
+//! and text scale. Anything else asked is 0.
 
 use capsule_browser_proofs::browser::dom::Dom;
+use nonos_toolkit::design::scale::set_scale;
 
 fn page() -> Dom {
     let mut d = Dom::new();
@@ -29,22 +31,31 @@ fn page() -> Dom {
 #[test]
 fn width_and_height_are_the_viewport() {
     let d = page();
-    assert_eq!(d.window_metric(0, 5), 683);
-    assert_eq!(d.window_metric(1, 5), 384);
+    assert_eq!(d.window_metric(0), 683);
+    assert_eq!(d.window_metric(1), 384);
 }
 
 #[test]
-fn the_scale_is_passed_through_in_quarters() {
+fn every_display_scale_reads_as_a_ratio_of_one() {
     let d = page();
-    for q in [4, 5, 8] {
-        assert_eq!(d.window_metric(2, q), q as i32);
+    for q in [4, 5, 6, 8, 16] {
+        set_scale(q);
+        assert_eq!(d.window_metric(2), 4, "at {q} quarters");
     }
+    set_scale(4);
+}
+
+#[test]
+fn the_bridge_tells_the_page_the_fixed_ratio() {
+    let bridge = include_str!("../../capsule_browser/src/qjs_bridge/media.rs");
+    assert!(bridge.contains("dom(host).window_metric(which)"));
+    assert!(!bridge.contains("page_q"), "the real scale reaches no script");
 }
 
 #[test]
 fn an_unknown_measure_is_zero() {
     let d = page();
     for which in [-1, 3, 99, i32::MAX] {
-        assert_eq!(d.window_metric(which, 5), 0);
+        assert_eq!(d.window_metric(which), 0);
     }
 }

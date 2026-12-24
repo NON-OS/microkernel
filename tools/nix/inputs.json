@@ -3265,6 +3265,7 @@
    "userland/base64/src/decode.rs",
    "userland/capsule_audio_player/src/fetch/io.rs",
    "userland/capsule_browser/src/browser",
+   "userland/capsule_browser/src/qjs_bridge/media.rs",
    "userland/capsule_browser/src/qjs_dom/create.rs",
    "userland/capsule_browser/src/qjs_dom/graft.rs",
    "userland/capsule_browser/src/qjs_dom/text.rs",
