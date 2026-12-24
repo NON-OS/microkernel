@@ -14,12 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `send`: writes to net.tcp in chunks of at most 1460 bytes, offering again
-//! what was not taken, for up to 10 s before E_SHORT_WRITE.
+//! `offer`: writes to net.tcp in chunks of at most 1460 bytes until the
+//! socket takes no more. What is left is the caller's to hold and offer
+//! again (server/handlers/send_held.rs); nothing here waits for room.
 
 use alloc::vec;
-
-use nonos_libc::{mk_uptime_ms, mk_yield};
 
 use super::envelope::call;
 
@@ -28,34 +27,26 @@ const SEND: u16 = 5;
 /// The most net.tcp will take in one request, which is the MSS an Ethernet
 /// link gives a segment.
 const SEGMENT_MAX: usize = 1460;
-/// How long to keep offering bytes a full socket has not taken yet.
-const SEND_DEADLINE_MS: i64 = 10_000;
 const E_LEN: u16 = 4;
-const E_SHORT_WRITE: u16 = 24;
 
-/// Write every byte, offering again whatever the socket did not take.
+/// Offer `payload` from byte `sent` on, one chunk per request, until all of
+/// it is taken or the socket takes nothing: the new count taken.
 ///
 /// A whole buffer does not go over in one request: anything past what net.tcp
 /// can receive in one message would be lost before it was parsed, which is
 /// what a TLS record or a POST body larger than a segment looks like. The
 /// count in the reply is kept, since a send buffer with partial room would
 /// otherwise drop the remainder of a stream that cannot ask for it again.
-pub fn send(port: u32, handle: u32, payload: &[u8]) -> Result<(), u16> {
-    let deadline = mk_uptime_ms().saturating_add(SEND_DEADLINE_MS);
-    let mut sent = 0usize;
+pub fn offer(port: u32, handle: u32, payload: &[u8], mut sent: usize) -> Result<usize, u16> {
     while sent < payload.len() {
         let end = (sent + SEGMENT_MAX).min(payload.len());
         let took = send_chunk(port, handle, &payload[sent..end])?;
         if took == 0 {
-            if mk_uptime_ms() >= deadline {
-                return Err(E_SHORT_WRITE);
-            }
-            mk_yield();
-            continue;
+            break;
         }
         sent += took;
     }
-    Ok(())
+    Ok(sent)
 }
 
 /// Offer one chunk and report how much of it the socket took.

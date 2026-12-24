@@ -28,9 +28,10 @@ use crate::server::respond::respond;
 
 const BUF_LEN: usize = HDR_LEN + RECV_MAX;
 /*
- * How long to wait for a request while a connect is waiting on its handshake.
- * Nothing tells this service when a handshake completes, so it looks again
- * after this much quiet; with nothing pending it waits for requests alone.
+ * How long to wait for a request while a connect is waiting on its handshake
+ * or a send waits for room. Nothing tells this service when either comes, so
+ * it looks again after this much quiet; with nothing pending it waits for
+ * requests alone.
  */
 const PENDING_POLL_MS: u64 = 2;
 /*
@@ -48,6 +49,7 @@ pub fn run() -> ! {
         // The soonest of what is owed; 0 waits for a request alone.
         let wait = [
             handlers::connects_waiting().then_some(PENDING_POLL_MS),
+            handlers::sends_waiting().then_some(PENDING_POLL_MS),
             crate::tunnel::wait_ms(),
             crate::watch::owed().then_some(RETRY_MS),
         ]
@@ -57,6 +59,7 @@ pub fn run() -> ! {
         .unwrap_or(0);
         let n = receive(&mut rx, wait, &mut sender);
         handlers::advance_connects(&mut tx);
+        handlers::pump_sends(&mut tx);
         crate::tunnel::pump(&mut tx);
         handlers::reap_if_due();
         crate::watch::settle();

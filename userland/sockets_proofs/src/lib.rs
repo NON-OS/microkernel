@@ -107,6 +107,8 @@ mod release_gone_tests;
 #[cfg(test)]
 mod residual_tests;
 #[cfg(test)]
+mod send_held_tests;
+#[cfg(test)]
 mod socket_reply_tests;
 #[cfg(test)]
 mod table_tests;
