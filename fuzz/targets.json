@@ -1497,6 +1497,10 @@
     {
       "crate": "userland/virtio_blk_proofs",
       "target": "virtio_blk_used"
+    },
+    {
+      "crate": "userland/usb_hub_proofs",
+      "target": "usb_hub_descriptors"
     }
   ],
   "not_in_ci": [

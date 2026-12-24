@@ -70,6 +70,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_usb_hub"
+version = "0.3.0"
+
+[[package]]
 name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -86,6 +90,7 @@ name = "usb_hub_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "nonos_usb_hub",
  "usb_hub_proofs_libc_shim",
 ]
 

@@ -29,6 +29,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 nonos_libc = { package = "usb_hub_proofs_libc_shim", path = "../libc_shim" }
+nonos_usb_hub = { path = "../../nonos_usb_hub" }
 
 [workspace]
 members = ["."]
@@ -39,6 +40,13 @@ debug = 1
 [[bin]]
 name = "hub_wire"
 path = "fuzz_targets/hub_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usb_hub_descriptors"
+path = "fuzz_targets/usb_hub_descriptors.rs"
 test = false
 doc = false
 bench = false
