@@ -85,7 +85,7 @@ always `run:linux <package>`. The store start runs
 ([`userland/capsule_terminal/src/term/terminal/store_start.rs:72`](../userland/capsule_terminal/src/term/terminal/store_start.rs#L72 "nonos dev run")),
 a local build by its start tag, not a tool. The tiles are generated from
 `userland/apps.list`. None of these names a tool of
-[`TOOL_TREES`](../src/security/local_build/tool_trees.rs#L32 "TOOL_TREES")
+[`TOOL_TREES`](../src/security/local_build/tool_trees.rs#L35 "TOOL_TREES")
 today, so none can start one.
 [`tool_terminal_lines.py`](../scripts/tool_terminal_lines.py#L69 "handed"),
 part of the same check, keeps it so: a name is the service of a tree,

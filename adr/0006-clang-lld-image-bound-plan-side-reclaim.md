@@ -34,7 +34,7 @@ It removes only when all four hold:
    [`TOOL_TREES`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES");
 3. its last component is `<w>.<n>` and round-trips exactly through the
    `format!("{w:016x}.{n}")` of
-   [`run_root`](../src/security/local_build/tool_trees.rs#L83 "format!"):
+   [`run_root`](../src/security/local_build/tool_trees.rs#L108 "format!"):
    `w` sixteen lowercase hex digits, `n` decimal with no sign and no
    leading zero, both inside `u64`;
 4. the path does not exist yet: the store answers EEXIST for one that does
@@ -61,7 +61,7 @@ persisted before this unit (the built page, Open).
 ## Why every entry it removes is an ended run
 
 - **One live run per tree.** Each tree has one tool and one service name
-  ([`tool_trees.rs:36`](../src/security/local_build/tool_trees.rs#L36 "tool.cc-test")).
+  ([`tool_trees.rs:39`](../src/security/local_build/tool_trees.rs#L39 "tool.cc-test")).
   Install registers that name
   ([`install.rs:122`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L122 "register_endpoint")),
   a name held is `EndpointCollision`

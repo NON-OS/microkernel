@@ -6,7 +6,7 @@ A development tool: the go tool of Go 1.27.4
 carries for it by name ([Capsule.mk](Capsule.mk#L50-L55 "GO_TEST_OUT"),
 [`named_go.rs:30-37`](../../src/security/local_build/named_go.rs#L30-L37 "IMAGES")). Its runs
 are rooted below `/tmp/go`
-([`tool_trees.rs:46-48`](../../src/security/local_build/tool_trees.rs#L46-L48 "namespace")), and
+([`tool_trees.rs:51-53`](../../src/security/local_build/tool_trees.rs#L51-L53 "namespace")), and
 it asks the file service alone ([Capsule.mk](Capsule.mk#L42 "CAPSULE_IPC_PEERS")).
 
 ## What the runner admits
