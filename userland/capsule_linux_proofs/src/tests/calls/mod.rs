@@ -32,6 +32,7 @@ mod console_tests;
 mod dir_children_tests;
 mod dirent_old_tests;
 mod dirent_tests;
+mod sockets_wait_tests;
 // The vector is an x86_64 image and the reader takes only the host machine.
 #[cfg(target_arch = "x86_64")]
 mod elf_tests;
