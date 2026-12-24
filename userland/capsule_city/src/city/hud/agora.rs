@@ -57,6 +57,8 @@ pub struct AgoraView<'a> {
     pub peers: &'a [PeerLine],
     pub picked: usize,
     pub draft: Option<&'a str>,
+    /// The panel's page: 0 the peers, 1 the address where it stands apart.
+    pub page: u8,
 }
 
 pub fn peer_line(p: &PeerLine) -> String {
@@ -110,7 +112,16 @@ pub struct Place {
     pub chip_up: bool,
     /// The lines of the panel's foot: what its keys do, then how to pick.
     pub foot_lines: usize,
+    /// Where the window has no room for the address with the peers, the
+    /// lines of the words saying it is on the panel's second page; else 0.
+    pub apart: usize,
 }
+
+/// The words standing for the address where it is on the second page.
+pub const APART: &str = "This city's address is on page 2: Page Down shows it";
+
+/// The words under the address on the second page.
+pub const BACK: &str = "Page Up returns to the peers  A closes";
 
 /// The words over the address.
 pub const LABEL: &str = "This city's address, to give to a person:";
@@ -123,6 +134,9 @@ const PER_LINE: usize = 48;
 
 /// How far under the title the address starts, logical.
 fn address_off(at: &Place) -> u32 {
+    if at.apart > 0 {
+        return 24 + 18 * at.apart as u32;
+    }
     match (at.joined, at.chip_up) {
         (false, _) => 42,
         (true, false) => 24,
@@ -191,20 +205,22 @@ pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
     let mut last = None;
     // In a window narrower than the panel, the panel is as wide as the window.
     let narrow = width().min(wide);
-    for (floor, across) in floors.into_iter().flat_map(|f| [(f, narrow), (f, wide.max(narrow))]) {
+    let tries = floors.into_iter().flat_map(|f| [(f, narrow), (f, wide.max(narrow))]);
+    // The address stands apart, on a second page, only where nothing else fits.
+    let tries = tries.clone().map(|t| (t, false)).chain(tries.map(|t| (t, true)));
+    for ((floor, across), apart) in tries {
         let (per_line, address_lines) = if across == width() {
             (PER_LINE, 4)
         } else {
-            let room = across.saturating_sub(2 * pad()) as i32;
-            let mut fit = (1..=PER_LINE).rev().map(|k| 2 * k);
-            let fit = fit.find(|&k| measure_ttf_mono(&"0".repeat(k), small()) <= room);
-            let per_line = fit.unwrap_or(2);
+            let per_line = per_line(across);
             (per_line, address.div_ceil(per_line).max(1))
         };
         let room = across.saturating_sub(2 * pad()) as i32;
         let label_end = label_x(v.status) + measure_ttf(LABEL, small());
-        let joined = across != width() && across == wide && label_end <= room;
+        let joined = !apart && across != width() && across == wide && label_end <= room;
         let chip_up = joined && label_end + off(24) + chip_w(v.open) <= room;
+        let (address_lines, apart) =
+            if apart { (0, lines(APART, room).len()) } else { (address_lines, 0) };
         let tallest = heights(v.peers, across).into_iter().max().unwrap_or(1);
         let most =
             heights(v.peers, across).iter().sum::<usize>().clamp(tallest, SHOWN.max(tallest));
@@ -219,6 +235,7 @@ pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
                 joined,
                 chip_up,
                 foot_lines,
+                apart,
             };
             let tall = height(&place);
             place.y = usual.min(floor.saturating_sub(tall)).max(margin());
@@ -298,9 +315,65 @@ pub fn draft_line(draft: &str, room: i32) -> String {
     best
 }
 
+/// How many characters of the address go on a line of a panel `across` wide.
+fn per_line(across: u32) -> usize {
+    let room = across.saturating_sub(2 * pad()) as i32;
+    let mut fit = (1..=PER_LINE).rev().map(|k| 2 * k);
+    fit.find(|&k| measure_ttf_mono(&"0".repeat(k), small()) <= room).unwrap_or(2)
+}
+
+/// The address's own page, where it stands apart: its place, its lines and
+/// the words over and under it.
+pub struct AddressPage {
+    pub y: u32,
+    pub width: u32,
+    pub height: u32,
+    pub label: Vec<String>,
+    pub address: Vec<String>,
+    pub back: Vec<String>,
+}
+
+/// The second page of a panel placed as `at`, for the address `hex`.
+pub fn address_page(at: &Place, hex: &str) -> AddressPage {
+    let room = at.width.saturating_sub(2 * pad()) as i32;
+    let per = per_line(at.width);
+    let address = hex.as_bytes().chunks(per).map(|c| String::from_utf8_lossy(c).into()).collect();
+    let (label, back) = (lines(LABEL, room), lines(BACK, room));
+    let mut page = AddressPage { y: at.y, width: at.width, height: 0, label, address, back };
+    let words = 24 + 18 * page.label.len() as u32 + 16 * page.address.len() as u32;
+    page.height = pad() * 2 + px(words + 8 + 18 * page.back.len() as u32);
+    page
+}
+
+fn paint_address(fb: &mut PaintBuffer, v: &AgoraView, page: &AddressPage) {
+    let (x, y) = (margin(), page.y);
+    glass(fb, x, y, page.width, page.height);
+    let (lx, mut ly) = ((x + pad()) as i32, (y + pad()) as i32);
+    fb.text_ttf(lx, ly, "Agora", INK, body());
+    fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
+    ly += off(24);
+    for line in &page.label {
+        fb.text_ttf(lx, ly, line, MUTED, small());
+        ly += off(18);
+    }
+    for line in &page.address {
+        fb.text_ttf_mono(lx, ly, line, ACCENT, small());
+        ly += off(16);
+    }
+    ly += off(8);
+    for line in &page.back {
+        fb.text_ttf(lx, ly, line, MUTED, small());
+        ly += off(18);
+    }
+}
+
 pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let hex = v.address.as_deref().unwrap_or(NONE);
     let at = place(fb.width, fb.height, v);
+    if at.apart > 0 && v.page == 1 {
+        paint_address(fb, v, &address_page(&at, hex));
+        return;
+    }
     let y = at.y;
     let room = at.width.saturating_sub(2 * pad()) as i32;
     let (from, shown) = window(&heights(v.peers, at.width), at.rows, v.picked);
@@ -310,7 +383,11 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let (lx, mut ly) = ((x + pad()) as i32, (y + pad()) as i32);
     fb.text_ttf(lx, ly, "Agora", INK, body());
     fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
-    if at.joined {
+    if at.apart > 0 {
+        for (i, line) in lines(APART, room).iter().enumerate() {
+            fb.text_ttf(lx, ly + off(24 + 18 * i as i32), line, MUTED, small());
+        }
+    } else if at.joined {
         fb.text_ttf(lx + label_x(v.status), ly + off(2), LABEL, MUTED, small());
     } else {
         fb.text_ttf(lx, ly + off(24), LABEL, MUTED, small());
@@ -323,7 +400,8 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     // The address is hex, one byte a character, so it breaks anywhere.
     let per = at.per_line;
     let top = ly + off(address_off(&at) as i32);
-    for (i, from) in (0..hex.len()).step_by(per).enumerate() {
+    let hex_shown = if at.apart > 0 { 0 } else { hex.len() };
+    for (i, from) in (0..hex_shown).step_by(per).enumerate() {
         let part = &hex[from..(from + per).min(hex.len())];
         fb.text_ttf_mono(lx, top + off(i as i32 * 16), part, ACCENT, small());
     }
