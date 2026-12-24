@@ -838,6 +838,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "data_uri"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "media_query"
     },
     {

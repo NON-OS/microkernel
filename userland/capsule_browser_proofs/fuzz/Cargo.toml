@@ -33,6 +33,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 capsule_browser_proofs = { path = ".." }
 nonos_app_skeleton = { path = "../../app_skeleton", default-features = false }
+# The data: URI decoder, mounted by data_uri.rs, names it.
+nonos_base64 = { path = "../../base64" }
 
 [[bin]]
 name = "css"
@@ -51,6 +53,13 @@ bench = false
 [[bin]]
 name = "gpos"
 path = "fuzz_targets/gpos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "data_uri"
+path = "fuzz_targets/data_uri.rs"
 test = false
 doc = false
 bench = false
