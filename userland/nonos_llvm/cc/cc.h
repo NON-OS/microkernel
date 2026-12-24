@@ -43,6 +43,15 @@ int cc_test_rm_tree(char *path, size_t cap);
  * relative path (child.c); 0, or 1 with the reason in why. */
 int cc_test_child(int k, const char *const *in, char *dir, char *why, size_t len);
 
+/* What the words a program cc-test built write, appended to out (at *have
+ * of CC_OUT_MAX), started in dir (steps_run.c); 0 when it exited 0. */
+#define CC_OUT_MAX 65536
+int cc_test_spawn(const char *const *words, const char *dir, char *out, size_t *have, char *why, size_t len);
+
+/* run.links, run step k, its programs built by the clang at `clang`
+ * (links.c); 0, or 1 with why. */
+int cc_test_links(const char *clang, int k, int host, char *why, size_t len);
+
 /* testfixture of SQLite built by the clang at `clang` from the drive, and
  * its veryquick suite run as run step k (sqlite.c); 0, or 1 with why. */
 int cc_test_sqlite_build(const char *clang, int host, char *why, size_t len);

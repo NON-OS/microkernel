@@ -24,4 +24,6 @@ RUN 11 testfixture.elf
 PASS testfixture.elf: static PIE, 8960 relocations, relative or IRELATIVE
 RUN 12 sqlite.veryquick
 PASS sqlite.veryquick: 0 errors out of 330910 tests
-SUMMARY total 13 pass 13 fail 0 crash 0 timeout 0 skip 0
+RUN 13 run.links
+PASS run.links
+SUMMARY total 14 pass 14 fail 0 crash 0 timeout 0 skip 0

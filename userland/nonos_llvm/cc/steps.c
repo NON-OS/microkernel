@@ -5,8 +5,8 @@
  * The steps of cc-test, run in the work directory runner.c unpacked: hello
  * world and the SQLite amalgamation compiled and linked by the carried
  * clang and ld.lld, each program checked as the loader takes it, then run;
- * last, testfixture of SQLite built from the drive and its suite run in it
- * (sqlite.c).
+ * then testfixture of SQLite built from the drive and its suite run in it
+ * (sqlite.c); last, the links of run.links (links.c).
  * NONOS takes `--target=x86_64-nonos-user` (the driver config beside the
  * carried clang); the Linux reference (CC_TEST_HOST set, test/host.sh)
  * the host target, a static PIE of glibc and its libm.
@@ -28,7 +28,7 @@ int cc_test_run(int k, const char *const *in, const char *const *argv, const cha
 
 struct step {
 	const char *name;
-	char kind;                 /* c compile or link, e check, r run */
+	char kind;                 /* c compile or link, e check, r run, l links */
 	const char *words[12];
 };
 
@@ -46,6 +46,7 @@ static const struct step steps[] = {
 	{ "testfixture.build", 'x', { END } },
 	{ "testfixture.elf", 'e', { "out/tf/testfixture", END } },
 	{ "sqlite.veryquick", 't', { END } },
+	{ "run.links", 'l', { END } },
 };
 
 const int cc_test_steps = sizeof steps / sizeof steps[0];
@@ -86,6 +87,8 @@ int cc_test_step(int i, char *why, size_t len)
 		return compile(s, host, why, len);
 	case 'x':
 		return clang_path(clang, sizeof clang, why, len) ? CC_FAIL : cc_test_sqlite_build(clang, host, why, len);
+	case 'l':
+		return clang_path(clang, sizeof clang, why, len) ? CC_FAIL : cc_test_links(clang, i, host, why, len);
 	case 't':
 		return cc_test_sqlite_tests(i, why, len);
 	case 'e':

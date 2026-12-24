@@ -60,7 +60,7 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   each file the step names (`.read FILE`)
   ([`child.c:47`](../userland/nonos_llvm/cc/child.c#L47 "cc_test_child")),
   and adds `posix_spawn_file_actions_addchdir_np` with that absolute path
-  before [`posix_spawn`](../userland/nonos_llvm/cc/steps_run.c#L56 "posix_spawn");
+  before [`posix_spawn`](../userland/nonos_llvm/cc/steps_run.c#L52 "posix_spawn");
   the image stays under `<run>/tool/`, read by its absolute path.
   rustc-test gives each test program `current_dir` at `<run>/child/<k>`,
   made the same way with the fixture copied in
