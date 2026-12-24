@@ -69,13 +69,15 @@ fn every_line_says_what_was_checked_against_what_and_how_to_settle_it() {
     let items: Vec<Item> = b.steps().map(|s| s.item).collect();
     assert_eq!(items[..CHAIN.len()], CHAIN);
     for item in items {
-        let g = guide(item);
-        for said in [g.checked, g.against, g.limits] {
-            assert!(said.ends_with('.'), "{item:?}: {said}");
+        for keys in [Keys::Unsaid, Keys::Release, Keys::Development] {
+            let g = guide(item, keys);
+            for said in [g.checked, g.against, g.limits] {
+                assert!(said.ends_with('.'), "{item:?}: {said}");
+            }
+            let end = if g.command.is_some() { ':' } else { '.' };
+            assert!(g.elsewhere.ends_with(end), "{item:?}: {}", g.elsewhere);
+            let tools = ["nonos-proof-verify ", "b3sum ", "nsh --connect ", "caps"];
+            assert!(g.command.is_none_or(|c| tools.iter().any(|t| c.starts_with(t))));
         }
-        let end = if g.command.is_some() { ':' } else { '.' };
-        assert!(g.elsewhere.ends_with(end), "{item:?}: {}", g.elsewhere);
-        let tools = ["nonos-proof-verify ", "b3sum ", "nsh --connect ", "caps"];
-        assert!(g.command.is_none_or(|c| tools.iter().any(|t| c.starts_with(t))));
     }
 }

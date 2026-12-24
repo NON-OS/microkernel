@@ -65,7 +65,7 @@ fn answer(s: &Signed) -> Step {
             "A program started or stopped while the TPM was signing. Check again.",
         ),
         Signed::Malformed => {
-            step(Failed, "unknown form", "What came back is not a document of this release.")
+            step(Failed, "unknown form", "What came back is not a document this window can read.")
         }
         Signed::Failed(name) => {
             step(Failed, name, "The document came back and a check on it failed.")

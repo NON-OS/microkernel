@@ -43,7 +43,7 @@ fn labels(p: &Page) -> Vec<&str> {
 fn the_page_of_a_step_carries_its_line_its_values_and_its_limits() {
     let b = judged(&good(), &signed());
     for s in b.steps() {
-        let p = step_page(s);
+        let p = step_page(s, b.keys);
         assert_eq!((p.state, p.word, &p.reason), (s.state, s.word, &s.reason));
         let l = labels(&p);
         assert_eq!(l[..2], ["Checked", "Against"], "{:?}", s.item);
@@ -59,7 +59,7 @@ fn the_page_of_a_step_carries_its_line_its_values_and_its_limits() {
 fn the_page_of_a_program_gives_a_command_only_when_it_is_proven() {
     let list = programs(&[&CLEAN[..], &[P(9, "rogue", 1 << 63 | 1, None)]].concat());
     let b = judged(&Facts { programs: Some(list), ..good() }, &signed());
-    let page = |pid| program_page(b.programs.iter().find(|r| r.pid == pid).unwrap());
+    let page = |pid| program_page(b.programs.iter().find(|r| r.pid == pid).unwrap(), b.keys);
     let vfs = page(2);
     assert!(vfs.blocks.contains(&Block::Command(
         "nonos-proof-verify capsule --root ROOT --image PROGRAM --caps 19 TRAILER".into()
@@ -75,7 +75,7 @@ fn a_page_shows_what_a_program_holds_now_and_what_it_was_admitted_with() {
     let mut list = programs(&CLEAN);
     list.listed[1].live.as_mut().unwrap().caps = 9;
     let b = judged(&Facts { programs: Some(list), ..good() }, &signed());
-    let page = program_page(b.programs.iter().find(|r| r.pid == 2).unwrap());
+    let page = program_page(b.programs.iter().find(|r| r.pid == 2).unwrap(), b.keys);
     for value in [("Capability word", "0x9"), ("Word at admission", "0x19")] {
         assert!(page.blocks.contains(&Block::Value(value.0, value.1.into())), "{value:?}");
     }

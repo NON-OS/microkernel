@@ -40,6 +40,7 @@ What it does not tell you:
 
 - `Route checked` is about the default route alone. A program may be set to another one. What a program sends, and who you are to a site you sign in to, are not covered.
 - Whether this is the newest release. Rollback shows what the loader compared before it started this kernel: the rollback index of the kernel and the floor the TPM kept at that moment, as `14, floor 13`. That says no newer release had run here, not that none exists. Without a floor the line reads `No floor`, and a floor kept on the disk alone reads `Disk only`.
+- A page tells you to compare with the published release only when the keys are those of a release. Otherwise it points at the build of the image.
 - The kernel keeps no time for the steps before the first program, so those pages say so and give none.
 - No STARK proof covers a program. The kernel checks its place in the release tree, which says which program runs and not that it is free of faults.
 - A loader the TPM measured is not shown to be the one that started this kernel.

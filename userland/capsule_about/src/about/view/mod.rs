@@ -103,8 +103,11 @@ impl Proofs {
     pub fn page(&self) -> Option<Page> {
         let board = self.board.as_ref()?;
         match self.view {
-            View::Step(item) => board.step(item).map(step_page),
-            View::Program(pid) => self.rows().iter().find(|r| r.pid == pid).map(program_page),
+            View::Step(item) => board.step(item).map(|s| step_page(s, board.keys)),
+            View::Program(pid) => {
+                let row = self.rows().iter().find(|r| r.pid == pid);
+                row.map(|r| program_page(r, board.keys))
+            }
             _ => None,
         }
     }

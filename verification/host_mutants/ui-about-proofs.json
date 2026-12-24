@@ -878,5 +878,38 @@
     "args": [
       "--release"
     ]
+  },
+  {
+    "name": "pages-point-development-keys-at-a-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/guide.rs",
+    "old": "        Keys::Release => release,\n        Keys::Unsaid | Keys::Development => other,",
+    "new": "        Keys::Release | Keys::Development => release,\n        Keys::Unsaid => other,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "pages-point-unnamed-keys-at-a-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/guide.rs",
+    "old": "        Keys::Release => release,\n        Keys::Unsaid | Keys::Development => other,",
+    "new": "        Keys::Release | Keys::Unsaid => release,\n        Keys::Development => other,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "board-forgets-whose-keys",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/board.rs",
+    "old": "        keys: f.keys(),",
+    "new": "        keys: Keys::Release,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
   }
 ]

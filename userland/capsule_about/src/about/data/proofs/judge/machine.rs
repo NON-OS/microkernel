@@ -40,8 +40,7 @@ pub fn route(f: &Facts, programs: &[Row]) -> Step {
     if programs.iter().any(|r| r.name == carrier && r.state == Proven) {
         return step;
     }
-    let why = "The transport says it is up, and the transport itself is not a proven program of \
-               this release.";
+    let why = "The transport says it is up, and the transport itself is not a proven program.";
     Step { state: NotCovered, word: NotCovered.word(), reason: why.into(), ..step }
 }
 

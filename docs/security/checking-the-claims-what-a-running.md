@@ -44,12 +44,12 @@ What each line rests on:
   ([`userland/capsule_about/src/about/data/proofs/judge/signed.rs:100-103`](../../userland/capsule_about/src/about/data/proofs/judge/signed.rs#L100-L103 "current")). The window asks again
   before that, and an answer that settles nothing takes no good document away ([`userland/capsule_about/src/about/data/proofs/judge/signed.rs:91-96`](../../userland/capsule_about/src/about/data/proofs/judge/signed.rs#L91-L96 "after")).
 - Network route needs a fresh report of the transport and a transport that is
-  itself a pass ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:33-46`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L33-L46 "route")).
+  itself a pass ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:33-45`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L33-L45 "route")).
   It covers the default route alone. For Nym the gateway proved who it is, and
   the mixes are taken from the signed directory.
 - Device memory is `Confined` only by a current document of the TPM, at the time
   it was signed. A document that says open stands however old it is, and a group
-  that two devices share is not confined ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:120-147`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L120-L147 "memory_of")).
+  that two devices share is not confined ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:119-146`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L119-L146 "memory_of")).
 - Every line but the two records of the loader counts as proven only over a
   proven kernel ([`userland/capsule_about/src/about/data/proofs/judge/step.rs:93-99`](../../userland/capsule_about/src/about/data/proofs/judge/step.rs#L93-L99 "backed")).
 
@@ -61,7 +61,7 @@ that is checked from another machine with `nsh`.
 
 Who holds authority runs four rules against one read of the process table, and
 each can fail (`live`, `userland/capsule_about/src/about/data/verify/scan.rs`,
-and [`userland/capsule_about/src/about/data/proofs/judge/machine.rs:177-179`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L177-L179 "authority")):
+and [`userland/capsule_about/src/about/data/proofs/judge/machine.rs:176-178`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L176-L178 "authority")):
 
 - `No program that sees keys or secrets can log`: no live process holds
   `Debug` together with `InputSource`, `InputConsumer`, `Keyring` or
