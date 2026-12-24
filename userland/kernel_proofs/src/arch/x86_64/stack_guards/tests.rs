@@ -106,7 +106,10 @@ fn the_boot_cpu_says_whether_it_is_fully_guarded_and_each_ap_arms_its_own() {
     assert!(init.contains("letarmed=gdt::arm_bsp_guards();letwant=gdt::guards_per_cpu();"));
     assert!(init.contains("ifarmed!=want{l.str(b\"WARNINGoverflowcanstillreachthenextstack\");}"));
     assert!(read("smp/ap/bring_up_late.rs")
-        .contains("crate::arch::x86_64::gdt::arm_ap_guards(cpu_id);"));
+        .contains("crate::arch::stack_guards::arm_ap_guards(cpu_id);"));
+    // The arch boundary names the x86_64 GDT guards, which the BSP arms too.
+    assert!(read("arch/stack_guards.rs")
+        .contains("pub(crate)usesuper::x86_64::gdt::{arm_ap_guards,guards_per_cpu};"));
 }
 
 #[test]
@@ -135,8 +138,8 @@ fn an_ap_short_of_a_guard_says_so_and_waits_to_be_parked_before_it_goes_on() {
     };
     let late = read("smp/ap/bring_up_late.rs");
     let at = |what: &str| late.find(what).unwrap_or_else(|| panic!("finish: {what}"));
-    let armed = at("letarmed=crate::arch::x86_64::gdt::arm_ap_guards(cpu_id);");
-    let want = at("letwant=crate::arch::x86_64::gdt::guards_per_cpu();");
+    let armed = at("letarmed=crate::arch::stack_guards::arm_ap_guards(cpu_id);");
+    let want = at("letwant=crate::arch::stack_guards::guards_per_cpu();");
     let check = at("if!super::guard_check::fully_guarded(armed,want){");
     let said = at("str(b\":notbroughtonline\").end();");
     let wait = at("super::park::wait_to_park(cpu_id);");

@@ -159,9 +159,9 @@ src/smp/ap/bring_up.rs 3
     GAP: AP LAPIC, CPU, XSAVE, GDT, timer, IA32_TSC_AUX index. Elsewhere: riscv64 no APs; aarch64
     multicore in arch
 
-src/smp/ap/bring_up_late.rs 3
-    x86 AP late bring-up: XSAVE mirror, GDT guard pages, the LAPIC timer. Elsewhere: nothing:
-    smp::ap is x86-gated; aarch64 starts its cores through PSCI in src/arch
+src/smp/ap/bring_up_late.rs 2
+    x86 AP late bring-up: XSAVE mirror, the LAPIC timer; guard pages via arch/stack_guards.rs.
+    Elsewhere: nothing: smp::ap is x86-gated; aarch64 starts its cores through PSCI in src/arch
 
 src/smp/ap/entry.rs 1
     clear IA32_TSC_AUX on AP entry. Elsewhere: nothing: smp::ap is x86-gated
