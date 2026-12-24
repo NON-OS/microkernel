@@ -22,9 +22,10 @@
 mod info_odd;
 
 use info_odd::{
-    odd, odd_status, words, ALL, DESIGN_UNKNOWN, FULL_UNKNOWN, LEVELS, OVERFULL, RATE_UNKNOWN,
+    odd, odd_status, words, ALL, DESIGN_UNKNOWN, FULL_UNKNOWN, IMPOSSIBLE, LEVELS, OVERFULL,
+    RATE_UNKNOWN,
 };
-use nonos_aml::power::{BatteryInfo, BatteryStatus};
+use nonos_aml::power::{BatteryInfo, BatteryStatus, MOST};
 
 fn battery(
     design: Option<u32>,
@@ -58,8 +59,9 @@ fn each_odd_report_is_its_own_bit() {
 
 #[test]
 fn no_overflow_at_the_widest_capacities() {
-    assert_eq!(odd(&battery(Some(u32::MAX - 1), Some(u32::MAX - 1), None, None)), 0);
-    assert_eq!(odd(&battery(Some(1), Some(u32::MAX - 1), None, None)), OVERFULL);
+    let widest = Some(u32::MAX - 1);
+    assert_eq!(odd(&battery(widest, widest, None, None)), IMPOSSIBLE);
+    assert_eq!(odd(&battery(Some(1), widest, None, None)), OVERFULL | IMPOSSIBLE);
 }
 
 #[test]
@@ -99,4 +101,34 @@ fn a_battery_that_charges_or_drains_with_no_rate_is_odd_and_one_at_rest_is_not()
     }
     assert_eq!(odd_status(&st(false, false, None)), 0, "at rest: no rate to give");
     assert!(core::str::from_utf8(words(RATE_UNKNOWN)).unwrap().contains("time left is not known"));
+}
+
+#[test]
+fn a_capacity_or_level_no_battery_has_is_said_as_impossible() {
+    let past = Some(MOST + 1);
+    assert_eq!(odd(&battery(Some(MOST), Some(MOST), Some(MOST), Some(1))), 0, "at the most");
+    assert_eq!(odd(&battery(past, Some(4500), None, None)), IMPOSSIBLE);
+    assert_eq!(odd(&battery(Some(5000), Some(4500), past, Some(150))), IMPOSSIBLE);
+    assert_eq!(odd(&battery(Some(5000), Some(4500), Some(450), past)), LEVELS | IMPOSSIBLE);
+    assert_eq!(odd(&battery(Some(5000), past, None, None)), OVERFULL | IMPOSSIBLE);
+}
+
+#[test]
+fn a_rate_or_charge_no_battery_has_is_said_as_impossible_moving_or_not() {
+    let st = |charging, discharging, rate, remaining| BatteryStatus {
+        charging,
+        discharging,
+        rate,
+        remaining,
+        ..BatteryStatus::default()
+    };
+    let negative = Some((-15_000i32) as u32);
+    for (c, d) in [(true, false), (false, true), (false, false)] {
+        assert_eq!(odd_status(&st(c, d, negative, Some(30_000))), IMPOSSIBLE, "{c} {d}");
+        assert_eq!(odd_status(&st(c, d, Some(15_000), Some(MOST + 1))), IMPOSSIBLE, "{c} {d}");
+        assert_eq!(odd_status(&st(c, d, Some(MOST), Some(MOST))), 0, "{c} {d}");
+    }
+    assert_eq!(odd_status(&st(true, false, Some(0), Some(MOST + 1))), RATE_UNKNOWN | IMPOSSIBLE);
+    let w = core::str::from_utf8(words(IMPOSSIBLE)).unwrap();
+    assert!(w.contains("impossible value") && w.contains("no time left is shown"), "{w}");
 }
