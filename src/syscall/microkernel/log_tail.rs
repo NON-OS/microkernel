@@ -25,7 +25,7 @@
 
 extern crate alloc;
 
-use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
+use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM};
 
 /// Copies the latest bytes, up to `out_len`, oldest first, to `out_ptr`;
 /// returns how many.
@@ -37,7 +37,13 @@ pub fn sys_log_tail(out_ptr: u64, out_len: u64) -> i64 {
     if crate::usercopy::validate_user_write(out_ptr, want).is_err() {
         return ERRNO_FAULT;
     }
-    let mut copy = alloc::vec![0u8; want];
+    // Fallible: the copy can be 128 KiB, and an allocation the heap refuses
+    // outright ends in the OOM path, which powers the machine off.
+    let mut copy = alloc::vec::Vec::new();
+    if copy.try_reserve_exact(want).is_err() {
+        return ERRNO_NOMEM;
+    }
+    copy.resize(want, 0u8);
     let n = crate::sys::serial::tail::latest(&mut copy);
     match crate::usercopy::write_user_bytes(out_ptr, &copy[..n]) {
         Ok(()) => n as i64,
