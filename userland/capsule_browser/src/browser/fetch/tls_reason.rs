@@ -58,6 +58,9 @@ pub fn sentence(why: TlsWhy, host: &str) -> String {
             "The clock is wrong ({}, before this browser was made), so this site can't be checked.",
             clock(now)
         ),
+        TlsWhy::SelfSigned => String::from(
+            "certificate self-signed: the site vouches for itself, with no authority behind it",
+        ),
         TlsWhy::Cert(Some(CertProblem::UnknownIssuer), _) => String::from(
             "certificate not trusted: it was issued by an authority this browser does not trust",
         ),

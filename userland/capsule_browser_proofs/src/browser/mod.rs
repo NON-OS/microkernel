@@ -92,8 +92,11 @@ pub mod start {
     pub use fav_list::{tile_color, tile_letter};
     pub use favorites::letter_tile;
 }
+/* A text document painted line by line, apart from the tab. */
 #[path = "../../../capsule_browser/src/browser/paint/clip.rs"]
 pub mod clip;
+#[path = "../../../capsule_browser/src/browser/paint/doc_paint.rs"]
+pub mod doc_paint;
 /* The painters name their siblings under `paint`, as the capsule lays
  * them out. */
 pub mod paint {

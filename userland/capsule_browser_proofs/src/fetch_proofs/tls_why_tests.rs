@@ -106,7 +106,10 @@ fn a_real_tls12_only_server_is_worded_as_one() {
     step(&mut w, &mut f);
     assert_eq!(f.error, Some("tls handshake refused"));
     assert_eq!(f.tls_why, Some(TlsWhy::Tls12Only));
-    assert_eq!(reason(&f), "This site only speaks TLS 1.2, which this browser does not support yet.");
+    assert_eq!(
+        reason(&f),
+        "This site only speaks TLS 1.2, which this browser does not support yet."
+    );
 }
 
 #[test]
@@ -139,6 +142,29 @@ fn a_refused_certificate_carries_its_reason_and_the_clock() {
     assert!(reason(&f).starts_with("certificate "));
 }
 
+/* RFC 8448's certificate is issued by the name it is for, and that name is
+ * not this host's: a wrong name is said before who signed it. */
+#[test]
+fn a_self_made_certificate_for_another_name_is_a_wrong_name() {
+    let mut w = FakeWire::at(1_000);
+    let mut f = awaiting_flight("https://rsa/", 11, 1_000, rfc_client());
+    w.deliver(11, &[RFC_SERVER_HELLO, RFC_SERVER_FLIGHT].concat());
+    step(&mut w, &mut f);
+    assert_eq!(f.error, Some("tls handshake refused"), "still refused");
+    assert_eq!(f.tls_why, Some(TlsWhy::Cert(Some(CertProblem::NameMismatch), 20260601000000)));
+}
+
+/* Only an unknown issuer is worded as self-signed, and only when the one
+ * certificate sent issued itself: the handshake's own test of that is in
+ * the TLS proofs. */
+#[test]
+fn only_an_unknown_issuer_can_be_called_self_signed() {
+    let src = include_str!("../../../capsule_browser/src/browser/fetch/tls/verify_and_send.rs");
+    let arm = "Some(CertProblem::UnknownIssuer) if hs.self_signed() => TlsWhy::SelfSigned,";
+    assert_eq!(src.matches("TlsWhy::SelfSigned").count(), 1);
+    assert!(src.contains(arm), "the self-signed wording guards on an unknown issuer");
+}
+
 #[test]
 fn each_reason_reads_as_a_sentence_about_this_site() {
     let at = 20261003091500;
@@ -169,6 +195,7 @@ fn no_handshake_sentence_is_ever_retried() {
         TlsWhy::Cert(Some(CertProblem::NameMismatch), 0),
         TlsWhy::Cert(Some(CertProblem::UnknownIssuer), 0),
         TlsWhy::Cert(Some(CertProblem::Unreadable), 0),
+        TlsWhy::SelfSigned,
     ];
     for why in whys {
         let msg = sentence(why, "a.example");

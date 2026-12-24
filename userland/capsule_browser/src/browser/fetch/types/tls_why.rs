@@ -29,6 +29,9 @@ pub enum TlsWhy {
     /// person can act on was found (a signature that did not verify); the
     /// clock is the `YYYYMMDDhhmmss` the check ran at, zero if unreadable.
     Cert(Option<CertProblem>, u64),
+    /// The certificate was refused as from an unknown issuer, and it is
+    /// one certificate that issued itself: the site vouches for itself.
+    SelfSigned,
     /// The server answered a TLS 1.3 hello as a TLS 1.2 server would.
     Tls12Only,
     /// The clock could not judge a certificate, so nothing was sent: it

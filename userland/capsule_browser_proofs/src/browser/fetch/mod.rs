@@ -18,6 +18,8 @@
 
 #[path = "../../../../capsule_browser/src/browser/fetch/budget.rs"]
 pub mod budget;
+#[path = "../../../../capsule_browser/src/browser/fetch/cert_page.rs"]
+pub mod cert_page;
 #[path = "../../../../capsule_browser/src/browser/fetch/closed.rs"]
 pub mod closed;
 #[path = "../../../../capsule_browser/src/browser/fetch/connect.rs"]
