@@ -28,4 +28,6 @@ pub enum ConnectOutcome {
     Ok(u32),
     ConnectFailed,
     TableFull,
+    /// No link to connect over: not a table to reap and retry.
+    NoLink,
 }
