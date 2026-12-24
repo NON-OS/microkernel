@@ -21,12 +21,19 @@
 //! than the motion cap on either axis; no frame scrolls more notches than
 //! the pad is tall in notches; over the stream every press is released
 //! once, never twice, so the clicks it posts stay paired; and no two-finger
-//! tap clicks while the clickpad button is held or changes.
+//! tap clicks while the clickpad button is held or changes. Between frames
+//! the serving pass ticks the driver's own PadQuiet (`state/quiet.rs`): a
+//! chunk whose last byte has bit 7 set is a pass with no report, 1 ms to about
+//! a second on, the gap in its first two bytes. A click is let go there only once SILENT_MS has gone
+//! with no frame, and a click unheard that long is never left held.
 
 #![no_main]
 
+use i2c_hid_proofs::clickpad_held;
 use i2c_hid_proofs::hid::TouchSample;
 use i2c_hid_proofs::input::TouchGesture;
+use i2c_hid_proofs::state::quiet::SILENT_MS;
+use i2c_hid_proofs::state::PadQuiet;
 use libfuzzer_sys::fuzz_target;
 
 /// The per-report motion cap (MOTION_CAP in input/gesture/tuning.rs).
@@ -60,7 +67,29 @@ fn frame(f: &[u8; 11]) -> TouchSample {
 fuzz_target!(|data: &[u8]| {
     let mut g = TouchGesture::default();
     let mut held = false;
+    let (mut quiet, mut now, mut heard_at, mut fresh) = (PadQuiet::default(), 0u64, 0u64, false);
     for f in data.chunks_exact(11) {
+        let silence = f[10] & 0x80 != 0;
+        if silence {
+            now += u64::from(u16::from_le_bytes([f[0], f[1]]) % 1024) + 1;
+        }
+        // input/release.rs `pad_tick`, run before each read.
+        if core::mem::take(&mut fresh) || !clickpad_held(&g) {
+            heard_at = now;
+        }
+        if quiet.due(now, clickpad_held(&g)) {
+            assert!(clickpad_held(&g), "a click let go with none held");
+            assert!(now - heard_at >= SILENT_MS, "let go {} ms unheard", now - heard_at);
+            // release_touch_click: the gesture starts over, its press let up.
+            g = TouchGesture::default();
+            held = false;
+        }
+        assert!(!(clickpad_held(&g) && now - heard_at >= SILENT_MS), "a click unheard is held");
+        if silence {
+            continue;
+        }
+        quiet.heard();
+        fresh = true;
         let s = frame(f.try_into().expect("eleven bytes"));
         let a = g.on_touch(&s);
         if let Some((dx, dy)) = a.motion {
