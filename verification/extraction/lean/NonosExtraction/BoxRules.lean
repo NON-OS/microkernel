@@ -123,13 +123,13 @@ def boxed.folders.may_write
   ok b
 
 /-- [nonos_x_box_rules::under]:
-    Source: 'src/lib.rs', lines 22:0-24:1
+    Source: 'src/lib.rs', lines 23:0-25:1
     Visibility: public -/
 def under (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
   boxed.folders.under path folder
 
 /-- [nonos_x_box_rules::may_write]:
-    Source: 'src/lib.rs', lines 26:0-28:1
+    Source: 'src/lib.rs', lines 27:0-29:1
     Visibility: public -/
 def may_write
   (held : Slice (alloc.vec.Vec Std.U8)) (path : Slice Std.U8) :
