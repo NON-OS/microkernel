@@ -17,9 +17,10 @@
 //! Pairing on the Bluetooth page by keyboard alone, and what it says when a
 //! pairing fails: the digits a device shows typed with the number keys, a
 //! wrong passkey, and a device lost mid-pairing. Its goldens hold the page
-//! typing a passkey at the largest text, and a device lost at the usual
-//! (at the largest, a long value is still cut until rows wrap). What the
-//! last scan, pair or forget came to is read on its own row.
+//! typing a passkey at the largest text, and at the usual a device lost,
+//! Bluetooth off, a device asking that its digits be checked, and a wrong
+//! passkey (at the largest, a long value is still cut until rows wrap).
+//! What the last scan, pair or forget came to is read on its own row.
 
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
 use nonos_bt_proto::ops::{E_BUSY, E_OK, IDLE, OP_FORGET, OP_SCAN, SCANNING, SECURING};
@@ -75,6 +76,9 @@ fn lost(step: u8) -> State {
 }
 
 const GONE: Failed = Failed { reason: 0x08, by_peer: false, lost: true };
+
+/// The device saw other digits than those shown: a wrong passkey.
+const MISMATCH: Failed = Failed { reason: 0x04, by_peer: true, lost: false };
 
 /// Every line a failed pairing can read, each within the half of the row the
 /// toolkit gives a value at the usual text, so none is cut there.
@@ -134,5 +138,18 @@ pub fn pairing_by_keyboard_matches_its_goldens() {
     radio_off_lines_fit();
     check("settings_bt_typing_largest", &shot(&typing(text_scale::step_count() - 1)));
     check("settings_bt_lost_usual", &shot(&lost(1)));
+    let mut off = bluetooth(1, IDLE, 0);
+    off.bt.link = Some(Link { state: IDLE, flags: 0, place: 0 });
+    check("settings_bt_off_usual", &shot(&off));
+    let mut confirm = bluetooth(1, SECURING, Link::WAITING);
+    assert!(confirm.bt.took_asked(&Asked::Confirm(271_828).write()));
+    key(&mut confirm, KEY_PAGE_DOWN);
+    check("settings_bt_confirm_usual", &shot(&confirm));
+    let mut wrong = bluetooth(1, SCANNING, 0);
+    assert!(wrong.bt.took_asked(&Asked::Show(123_456).write()));
+    assert!(wrong.bt.took_asked(&Asked::None.write()));
+    assert!(wrong.bt.took_failed(&Failed::write(Some(MISMATCH))));
+    key(&mut wrong, KEY_PAGE_DOWN);
+    check("settings_bt_wrong_passkey_usual", &shot(&wrong));
     text_scale::set_steps(1);
 }
