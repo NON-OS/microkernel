@@ -1138,7 +1138,7 @@
   "service_endpoint": "service:4710:app.about",
   "reply_endpoint": "reply:4711:endpoint.app.about.reply",
   "instance_endpoints": "service:4846:app.about.1 reply:4847:endpoint.app.about.1.reply service:4848:app.about.2 reply:4849:endpoint.app.about.2.reply",
-  "ipc_peers": "app.* attest clipboard compositor desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.anon net.dns net.nym net.sockets policy power vfs_pool wm",
+  "ipc_peers": "app.* attest clipboard compositor desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router policy power vfs_pool wm",
   "required_caps": "0x80001819",
   "optional_caps": "0x100",
   "caps_ceiling": "0x80001919",
