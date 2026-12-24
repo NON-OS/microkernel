@@ -26,7 +26,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | On a 1080p canvas at every text size, End, Home and Page Down reach both ends of every page, Wi-Fi and Bluetooth among them, whose keys walk their own lists | [`keys.rs:31`](tests/screens/keys.rs#L31 "every_page_is_read") |
 | The Network page reads the clock as Tor, Nym and the browser judge it, against the floor each holds it to; a clock that is unset or wrong says "Set the clock to use Tor, Nym and secure sites", its values fit their column at every text size, and the page matches its golden with the clock unset | [`clock.rs:46`](tests/screens/clock.rs#L46 "a_clock_that_is_not_right") |
 | A join refused for a wrong passphrase says to check it, one out of range says it was not heard, and the passphrase typed for it is wiped the moment the join is handed off, so no line after shows it | [`wifi_join.rs:70`](tests/screens/wifi_join.rs#L70 "the_typed_passphrase") |
-| The digits a device shows are typed and taken back with the number keys and Backspace; every line a failed pairing can read fits its column at the usual text; and the page matches its goldens typing at the largest text and with a device lost at the usual | [`bt.rs:93`](tests/screens/bt.rs#L93 "pairing_by_keyboard_matches") |
+| The digits a device shows are typed and taken back with the number keys and Backspace; every line a failed pairing can read, and what Wi-Fi and Bluetooth say with a radio off, fits its column at the usual text; and the page matches its goldens typing at the largest text and with a device lost at the usual | [`bt.rs:109`](tests/screens/bt.rs#L109 "pairing_by_keyboard_matches") |
 
 ## Run it
 

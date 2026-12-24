@@ -21,14 +21,15 @@
 //! (at the largest, a long value is still cut until rows wrap).
 
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
-use nonos_bt_proto::ops::{SCANNING, SECURING};
+use nonos_bt_proto::ops::{IDLE, SCANNING, SECURING};
 use nonos_bt_proto::{Asked, Failed, Health, Link, VERSION};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::text;
-use settings_screen_proofs::bluetooth::panel::{failed_line, Reach};
+use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach};
 use settings_screen_proofs::settings::section::Section;
+use settings_screen_proofs::settings::state::wifi::refusal::{RADIO_OFF, SWITCH_OFF};
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::note_wrap::note_w;
 
@@ -89,9 +90,25 @@ fn failure_lines_fit() {
     }
 }
 
+/// What the Wi-Fi and Bluetooth pages say with a radio off, and how to
+/// turn it on, each whole in its value at the usual text.
+fn radio_off_lines_fit() {
+    let half = note_w(general(1).win_w) / 2;
+    let px = scale().font(TextRole::Body.px());
+    let mut off = bluetooth(1, IDLE, 0);
+    off.bt.link = Some(Link { state: IDLE, flags: 0, place: 0 });
+    let bt_off = status(&off.bt).0;
+    assert_eq!(bt_off, "Off; S turns it on");
+    for line in [SWITCH_OFF, RADIO_OFF, bt_off] {
+        let w = text::width(line, px);
+        assert!(w <= half, "{line:?} is {w} px, the value has {half}");
+    }
+}
+
 /// Held in the Power test: the text size is one setting for the process.
 pub fn pairing_by_keyboard_matches_its_goldens() {
     failure_lines_fit();
+    radio_off_lines_fit();
     check("settings_bt_typing_largest", &shot(&typing(text_scale::step_count() - 1)));
     check("settings_bt_lost_usual", &shot(&lost(1)));
     text_scale::set_steps(1);
