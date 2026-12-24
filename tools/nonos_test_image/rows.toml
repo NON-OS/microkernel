@@ -257,6 +257,31 @@ pass = ["line:[APP] City: first frame at", "regex:\\[CITY-HEAP\\] minute 60 used
 # An hour of the City's saved state is left in /home/.city.
 alone = true
 
+# The slowest machine the desktop meets: one core, 256 MiB, and the
+# firmware's framebuffer alone, no GPU (ramfb in virtio-vga's place). Its
+# three rows share one boot: the Sleep key and a program opened and closed
+# as on the usual machine, then the City run as city-run runs it, after the
+# compositor's boot line is read back to name the GOP framebuffer. Memory
+# the City cannot get is said in plain words, and passes; a program ended
+# for want of it, or a panic, fails.
+[[row]]
+id = "sleep-key-one-core-no-gpu"
+steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
+machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--fresh"]
+pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
+
+[[row]]
+id = "desktop-open-close-one-core-no-gpu"
+steps = "userland/desktop_proofs/boot/open-close.steps"
+machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--fresh"]
+pass = ["line:[TERM-OPEN] Calculator opened", "line:[WIN-CLOSE] Calculator closed: pid ", "none:[APP-FAIL]", "none:panicked at"]
+
+[[row]]
+id = "city-run-one-core-no-gpu"
+steps = "userland/city_proofs/boot/city-run-one-core-no-gpu.steps"
+machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--fresh"]
+pass = ["line:[LOG] [DISPLAY] on GOP framebuffer ", "line:[APP] City: first frame at", "line:[CITY-HEAP] minute 5 used_kb=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+
 [[row]]
 # The Sleep key: the shell says on screen that NONOS does not sleep, and the
 # machine stays on.
