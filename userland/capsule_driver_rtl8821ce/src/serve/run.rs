@@ -46,7 +46,9 @@ pub fn run(mapped: Option<Mapped>, stage: Stage) -> ! {
         // reply could land in the inbox of the panel.
         let mut sender_pid = 0u32;
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], IDLE_TIMEOUT_MS, &mut sender_pid, None);
-        if n > 0 && sender_pid != 0 {
+        // A receive that failed at once sleeps in recv_ready, so the scan's
+        // pass below keeps its pace and holds no core.
+        if nonos_libc::recv_ready(n) && sender_pid != 0 {
             let req = &mut rx[..n as usize];
             let len = answer(req, sender_pid, &mut radio, &mut session, &scanner, stage, &mut tx);
             let _ = ipc_reply(sender_pid, &tx[..len]);
