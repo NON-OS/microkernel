@@ -36,6 +36,10 @@ pub fn establish(tcp_port: u32, gateway: &mut Gateway) -> Result<(), u16> {
         return Ok(());
     }
     let tls = gateway.tls.ok_or(E_GATEWAY_PROTO)?;
+    if let Some(why) = crate::directory_sync::clock::refusal(nonos_tls::rtc_now()) {
+        crate::trace::say_text(b"gateway link refused:", why);
+        return Err(E_GATEWAY_PROTO);
+    }
     super::wire::open(tcp_port, gateway.stream, tls.host()).map_err(|why| {
         let stage = crate::directory_sync::https_stage::of(&why);
         if let Some(words) = crate::directory_sync::tls_words::why(stage, false) {

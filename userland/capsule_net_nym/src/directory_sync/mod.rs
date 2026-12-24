@@ -19,6 +19,7 @@
 mod api;
 mod budget;
 mod budget_roles;
+pub(crate) mod clock;
 mod described;
 mod exit_address;
 mod fetch_at;

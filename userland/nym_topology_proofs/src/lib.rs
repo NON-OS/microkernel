@@ -18,6 +18,8 @@ pub mod topology;
 #[cfg(test)]
 mod base58_tests;
 #[cfg(test)]
+mod clock_tests;
+#[cfg(test)]
 mod draw_tests;
 #[cfg(test)]
 mod handshake_tests;
