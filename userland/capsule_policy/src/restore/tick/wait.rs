@@ -38,8 +38,11 @@ pub fn tick() {
     }
     if state.0 == Stage::Finished {
         // What was just put back is what the record already says: the
-        // keeper writes only what changes from here on.
-        crate::keep::written_now();
+        // keeper writes only what changes from here on, and a field set
+        // while the restore ran, which the record does not hold yet.
+        if !super::super::chosen::any() {
+            crate::keep::written_now();
+        }
         FINISHED.store(true, Ordering::Relaxed);
         crate::progress_say::done(b"restore", state.1);
     }

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, KIND_U8, OP_SET};
 use crate::store::set_u8;
+use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, KIND_U8, OP_SET};
 
 use super::super::respond;
 
@@ -28,5 +28,6 @@ pub fn handle(pid: u32, field: Field, payload: &[u8]) {
         respond::err(pid, OP_SET, field as u32, KIND_U8, E_INVAL);
         return;
     }
+    crate::restore::chosen::set(field);
     respond::ok(pid, OP_SET, field as u32, KIND_U8, &[]);
 }

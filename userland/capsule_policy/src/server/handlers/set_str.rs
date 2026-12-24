@@ -30,5 +30,6 @@ pub fn handle(pid: u32, field: Field, payload: &[u8]) {
         return;
     }
     push::on_string_set(field, payload);
+    crate::restore::chosen::set(field);
     respond::ok(pid, OP_SET, field as u32, KIND_STR, &[]);
 }
