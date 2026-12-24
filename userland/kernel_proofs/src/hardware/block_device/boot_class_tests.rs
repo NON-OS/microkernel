@@ -17,9 +17,9 @@
 //! Which driver groups the boot disk walk passes over
 //! (src/hardware/block_device/boot_class.rs): only one known to hold
 //! nothing. A driver that ended any other way is never started again, so
-//! its group stays undecided for the boot.
+//! its group stays undecided for the boot. A live driver is always asked.
 
-use super::boot_class::{group_class, Census, Driver, End, GroupClass};
+use super::boot_class::{census_of, group_class, Census, Driver, End, GroupClass};
 
 const CENSUS: [Census; 4] = [Census::Open, Census::Absent, Census::Present, Census::Departed];
 const ENDS: [End; 5] = [End::Absent, End::Empty, End::GaveUp, End::Fault, End::Other(0)];
@@ -35,7 +35,7 @@ const NEVER: GroupClass = GroupClass::Unknown { terminal: true };
 
 #[test]
 fn a_controller_not_on_the_machine_or_a_driver_not_built_is_passed_over() {
-    for d in drivers() {
+    for d in drivers().into_iter().filter(|&d| d != Driver::Alive) {
         assert_eq!(group_class(Census::Absent, d), GroupClass::Skip, "{d:?}");
     }
     for c in CENSUS {
@@ -45,8 +45,8 @@ fn a_controller_not_on_the_machine_or_a_driver_not_built_is_passed_over() {
 
 #[test]
 fn a_live_driver_is_asked_wherever_its_controller_may_be() {
-    for c in [Census::Open, Census::Present, Census::Departed] {
-        assert_eq!(group_class(c, Driver::Alive), GroupClass::Ask, "{c:?}");
+    for c in CENSUS {
+        assert_eq!(group_class(c, Driver::Alive), GroupClass::Ask, "{c:?}, a late controller");
     }
 }
 
@@ -75,5 +75,24 @@ fn a_census_still_open_or_a_driver_not_started_holds_the_walk() {
 fn a_departed_controller_is_never_passed_over() {
     for d in drivers().into_iter().filter(|&d| d != Driver::NotBuilt) {
         assert_ne!(group_class(Census::Departed, d), GroupClass::Skip, "{d:?}");
+    }
+}
+
+#[test]
+fn the_census_is_absent_only_once_closed_and_never_for_an_unknown_driver() {
+    let b = [false, true];
+    for (closed, now, at_close) in
+        b.iter().flat_map(|&c| b.map(|n| (c, n))).flat_map(|(c, n)| b.map(|a| (c, n, a)))
+    {
+        assert_eq!(census_of(true, true, closed, now, at_close), Census::Departed);
+        assert_eq!(census_of(false, false, closed, now, at_close), Census::Present, "unknown");
+        let open = if now { Census::Present } else { Census::Open };
+        let shut = if at_close { Census::Present } else { Census::Absent };
+        let want = if closed { shut } else { open };
+        assert_eq!(
+            census_of(false, true, closed, now, at_close),
+            want,
+            "{closed} {now} {at_close}"
+        );
     }
 }

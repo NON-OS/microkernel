@@ -28,13 +28,15 @@ pub(super) enum When {
     Function(usize),
     /// The Hyper-V SynIC is up.
     VmBus,
+    /// A driver this table does not know: never taken for absent.
+    Unknown,
 }
 
 /// The USB host families a driver exists for (spawn_plan/usb_host.rs).
 pub(super) const USB_HOSTS: &[F] = &[F::UsbXhci, F::UsbEhci, F::UsbOhci, F::UsbUhci];
 /// The spawn condition of each block-wire driver, by the name it runs
 /// under (spawn_plan drivers_sdhci.rs, drivers_ufs.rs, vm/storage.rs). An
-/// unknown name holds for no machine.
+/// unknown name is never taken for absent (census.rs).
 pub(super) fn wire_when(service: &str) -> When {
     match service {
         "driver.sdhci0" => When::Any(&[F::StorageEmmc, F::StorageSdhci]),
@@ -45,6 +47,6 @@ pub(super) fn wire_when(service: &str) -> When {
         "driver.buslogic0" => When::Any(&[F::StorageBuslogic]),
         "driver.mpt0" => When::Any(&[F::StorageMpt]),
         "driver.storvsc0" => When::VmBus,
-        _ => When::Any(&[]),
+        _ => When::Unknown,
     }
 }
