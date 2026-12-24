@@ -17186,6 +17186,7 @@
    "userland/capsule_driver_usb_hid/src/hid/tablet.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/device_for.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/bind.rs",
+   "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/classify.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/configure_port.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/constants.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/devices.rs",

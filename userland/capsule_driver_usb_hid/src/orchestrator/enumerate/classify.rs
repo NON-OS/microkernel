@@ -30,9 +30,14 @@ use super::super::binding::configure_binding;
 use super::super::device_for::device_for;
 use super::devices::Devices;
 use super::read_configuration::read_configuration;
+use super::say_port::say_port;
 use super::types::Outcome;
 
 const SET_CONFIGURATION: u8 = 0x09;
+
+/// A configuration descriptor whose lengths do not hold together: refused
+/// whole, so no endpoint is read from past its records.
+const MALFORMED: &[u8] = b"its configuration descriptor is malformed; the device is not used";
 
 /// Bind `slot`'s HID interfaces, at `place`, onto `devs`.
 pub(super) fn classify(xhci_port: u32, slot: u8, place: Place, devs: &mut Devices) -> Outcome {
@@ -44,7 +49,11 @@ pub(super) fn classify(xhci_port: u32, slot: u8, place: Place, devs: &mut Device
     let bindings = match hid_bindings(raw) {
         _ if is_hub(raw) => return Outcome::NotHid,
         Ok(b) if !b.is_empty() => b,
-        _ => return Outcome::NotHid,
+        Err(()) => {
+            say_port(place.root_port, MALFORMED);
+            return Outcome::NotHid;
+        }
+        Ok(_) => return Outcome::NotHid,
     };
     let value = configuration_value(raw).unwrap_or(1) as u16;
     let setup = Setup::new(0x00, SET_CONFIGURATION, value, 0, 0);
