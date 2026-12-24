@@ -31,7 +31,8 @@ use crate::setup::{say, Device, Driver};
 /// under a live device.
 pub(super) fn start(dev: Found, mut device: Device, claim_epoch: u64) -> NvmeResult<Driver> {
     let (regs, info) = (device.regs, device.info);
-    let mut admin = AdminQueue::allocate(dev.device_id, claim_epoch)?;
+    let admin = AdminQueue::allocate(dev.device_id, claim_epoch);
+    let mut admin = crate::dma::refused::said(admin, b"admin queues")?;
     admin.program_registers(regs);
     if let Err(e) = device.enable() {
         say::step_failed(b"enable (CC.EN 0 to 1)", e, Some(&info));

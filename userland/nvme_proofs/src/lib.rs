@@ -69,6 +69,8 @@ mod nvme_wire_tests;
 #[cfg(test)]
 mod power_off_tests;
 #[cfg(test)]
+mod queue_memory_tests;
+#[cfg(test)]
 mod ready_rig;
 #[cfg(test)]
 mod ready_tests;

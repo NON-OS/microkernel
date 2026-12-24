@@ -40,7 +40,8 @@ pub fn bring_up(
         return Err(NvmeError::QueueTooShallow);
     }
     let stride = info.doorbell_stride();
-    let io = IoQueue::allocate(device_id, epoch, stride, IO_QID, &geometry)?;
+    let io = IoQueue::allocate(device_id, epoch, stride, IO_QID, &geometry);
+    let io = crate::dma::refused::said(io, b"I/O queues")?;
     io.create(admin, regs, stride)?;
     Ok(io)
 }

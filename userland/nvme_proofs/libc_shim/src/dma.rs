@@ -35,6 +35,7 @@ pub struct DmaMapOut {
 thread_local! {
     static NEXT_GRANT: Cell<u64> = const { Cell::new(0x100) };
     static SKEW: Cell<(u64, u64)> = const { Cell::new((0, 0)) };
+    static LEFT: Cell<Option<u32>> = const { Cell::new(None) };
 }
 
 /// Have every later grant come `short` bytes short of the length asked,
@@ -43,7 +44,20 @@ pub fn skew_grants(short: u64, offset: u64) {
     SKEW.with(|s| s.set((short, offset)));
 }
 
+/// Grant `n` more maps on this thread, then refuse each with ENOMEM, as a
+/// kernel with little memory free does.
+pub fn grants_run_out_after(n: u32) {
+    LEFT.with(|l| l.set(Some(n)));
+}
+
 pub fn mk_dma_map(_device: u64, _epoch: u64, length: u64, _flags: u32, out: &mut DmaMapOut) -> i64 {
+    if let Some(left) = LEFT.with(Cell::get) {
+        if left == 0 {
+            record("dma_map_refused", length);
+            return -12;
+        }
+        LEFT.with(|l| l.set(Some(left - 1)));
+    }
     let (short, offset) = SKEW.with(Cell::get);
     let Ok(layout) = Layout::from_size_align((length + offset).max(1) as usize, 4096) else {
         return -22;
