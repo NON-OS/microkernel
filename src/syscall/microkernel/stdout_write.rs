@@ -84,7 +84,7 @@ pub(super) fn to_serial(writer: u32, owner: u32, bytes: &[u8]) {
     };
     let mirrored = crate::process::stdio_route::mirrors_to_serial(debug(writer), debug(owner));
     if mirrored && cfg!(feature = "capsule-serial-debug") {
-        crate::sys::serial::passthrough(bytes);
+        super::serial_share::echo(super::serial_share::group_of(writer), bytes);
     }
 }
 

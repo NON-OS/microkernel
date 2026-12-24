@@ -1544,6 +1544,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "serial_share"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "consent_publish"
     },
     {
