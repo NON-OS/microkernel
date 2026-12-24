@@ -16,6 +16,7 @@
 
 //! The proofs, kept out of the crate root so its list of included files reads.
 
+mod aes_gcm_256;
 mod alert_named;
 mod alert_plaintext;
 mod answer_cert_request;

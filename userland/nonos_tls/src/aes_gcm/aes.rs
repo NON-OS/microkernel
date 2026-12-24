@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// AES-128 block cipher (FIPS-197), encryption path only, as needed by GCM. The
+// The AES block cipher (FIPS-197) with a 128-bit or a 256-bit key,
+// encryption path only, as needed by GCM: AES-128-GCM and AES-256-GCM. The
 // state is column-major: byte at row r, column c lives at index c*4 + r.
 
 const SBOX: [u8; 256] = [
@@ -38,51 +39,82 @@ const SBOX: [u8; 256] = [
 
 const RCON: [u8; 10] = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
 
+/// The most rounds AES takes, with a 256-bit key.
+const MAX_ROUNDS: usize = 14;
+
+/// The round keys of one key, wiped when dropped: they are the key.
 pub struct RoundKeys {
-    rk: [[u8; 16]; 11],
+    rk: [[u8; 16]; MAX_ROUNDS + 1],
+    rounds: usize,
 }
 
-pub fn expand(key: &[u8; 16]) -> RoundKeys {
-    let mut w = [[0u8; 4]; 44];
+impl Drop for RoundKeys {
+    fn drop(&mut self) {
+        for k in self.rk.iter_mut() {
+            crate::traffic_keys::wipe(k);
+        }
+    }
+}
+
+/// The round keys of a 16-byte key (10 rounds) or a 32-byte key (14
+/// rounds); `None` for any other length.
+pub fn expand(key: &[u8]) -> Option<RoundKeys> {
+    let nk = match key.len() {
+        16 => 4,
+        32 => 8,
+        _ => return None,
+    };
+    let rounds = nk + 6;
+    let words = 4 * (rounds + 1);
+    let mut w = [[0u8; 4]; 4 * (MAX_ROUNDS + 1)];
     let mut i = 0;
-    while i < 4 {
+    while i < nk {
         w[i] = [key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]];
         i += 1;
     }
-    i = 4;
-    while i < 44 {
+    i = nk;
+    while i < words {
         let mut t = w[i - 1];
-        if i % 4 == 0 {
+        if i % nk == 0 {
             t = [t[1], t[2], t[3], t[0]];
             let mut j = 0;
             while j < 4 {
                 t[j] = SBOX[t[j] as usize];
                 j += 1;
             }
-            t[0] ^= RCON[i / 4 - 1];
+            t[0] ^= RCON[i / nk - 1];
+        } else if nk > 6 && i % nk == 4 {
+            let mut j = 0;
+            while j < 4 {
+                t[j] = SBOX[t[j] as usize];
+                j += 1;
+            }
         }
         let mut j = 0;
         while j < 4 {
-            w[i][j] = w[i - 4][j] ^ t[j];
+            w[i][j] = w[i - nk][j] ^ t[j];
             j += 1;
         }
         i += 1;
     }
-    let mut rk = [[0u8; 16]; 11];
+    let mut keys = RoundKeys { rk: [[0u8; 16]; MAX_ROUNDS + 1], rounds };
     let mut r = 0;
-    while r < 11 {
+    while r <= rounds {
         let mut c = 0;
         while c < 4 {
             let mut j = 0;
             while j < 4 {
-                rk[r][4 * c + j] = w[4 * r + c][j];
+                keys.rk[r][4 * c + j] = w[4 * r + c][j];
                 j += 1;
             }
             c += 1;
         }
         r += 1;
     }
-    RoundKeys { rk }
+    for word in w.iter_mut() {
+        crate::traffic_keys::wipe(word);
+    }
+    Some(keys)
 }
 
 fn xtime(x: u8) -> u8 {
@@ -128,7 +160,7 @@ pub fn encrypt_block(keys: &RoundKeys, input: &[u8; 16]) -> [u8; 16] {
         i += 1;
     }
     let mut r = 1;
-    while r < 10 {
+    while r < keys.rounds {
         i = 0;
         while i < 16 {
             s[i] = SBOX[s[i] as usize];
@@ -151,7 +183,7 @@ pub fn encrypt_block(keys: &RoundKeys, input: &[u8; 16]) -> [u8; 16] {
     s = shift_rows(&s);
     i = 0;
     while i < 16 {
-        s[i] ^= keys.rk[10][i];
+        s[i] ^= keys.rk[keys.rounds][i];
         i += 1;
     }
     s
