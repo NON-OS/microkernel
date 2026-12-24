@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-55 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+56 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -58,6 +58,7 @@ Part of the [generated reference](README.md).
 | `linux-userland-sqlite3` | `userland/linux_userland` | none | none | `service:5164:linux.userland.sqlite3` | no |
 | `linux-userland-tclsh` | `userland/linux_userland` | none | none | `service:5170:linux.userland.tclsh` | no |
 | `linux-userland-zstd` | `userland/linux_userland` | none | none | `service:5154:linux.userland.zstd` | no |
+| `linux_box` | `userland/capsule_linux_box` | CORE_EXEC, IPC, MEMORY, CRYPTO, FILE_SYSTEM, FOREIGN_EXEC | DEBUG | `service:5016:app.linux.box` | yes |
 | `login` | `userland/capsule_login` | IPC, MEMORY, GRAPHICS_SURFACE_CREATE, KEYRING | none | `service:4416:login` | no |
 | `lua-test` | `userland/capsule_lua_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5244:tool.lua-test` | yes |
 | `market` | `userland/capsule_market` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | none | `service:4106:market.index` | no |

@@ -1,0 +1,75 @@
+# NØNOS userland: capsule_linux_box
+#
+# The box a caller runs one Linux program in (README.md): capsule_linux's own
+# tree, built with the box-only rule, signed as a capsule of its own with the
+# fewest rights a boxed run needs.
+
+[package]
+name = "nonos_capsule_linux_box"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "NONOS Linux box: one Linux program in a box, outside the trusted computing base"
+# The keyrings and the image's file list, as capsule_linux pins them.
+build = "../capsule_linux/build.rs"
+
+[[bin]]
+name = "linux-box"
+path = "src/main.rs"
+
+[features]
+# The box capsule's own rule (../capsule_linux/src/linux/box_only.rs): always on.
+default = ["box-only"]
+box-only = []
+# The features the shared tree names, declared so its cfgs are known here.
+# No box image turns any of them on.
+direct-route = ["nonos_route_choice/direct-route", "nonos_route_link/direct-route"]
+selftest-panic = []
+dev-mirror = []
+install-fast-route = []
+
+[dependencies]
+# The User-Agent every NONOS tool sends (nonos_user_agent).
+nonos_user_agent = { path = "../nonos_user_agent" }
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+# The NØNOS window frame drawn around the window of a guest (src/linux/wayland/present/frame).
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_pixel_rows = { path = "../nonos_pixel_rows" }
+nonos_inflate = { path = "../inflate" }
+nonos_hash = { path = "../nonos_hash" }
+nonos_tls = { path = "../nonos_tls" }
+nonos_openpgp = { path = "../openpgp" }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos_zstd = { path = "../zstd" }
+nonos_xz = { path = "../xz" }
+# The network the person chose, read the way every capsule holding Network
+# reads it: the stream of a guest follows it (src/linux/net/guest_route.rs).
+nonos_route_link = { path = "../nonos_route_link" }
+nonos_route_choice = { path = "../route_choice" }
+sha1 = { version = "0.10", default-features = false }
+blake3 = { version = "1", default-features = false, features = ["pure"] }
+# The box each guest runs in, as its publisher signed it (src/linux/app).
+nonos_linux_policy = { path = "../nonos_linux_policy" }
+# The words a family asks an anonymity front for its grant with (net/grant).
+linux_net_grant = { path = "../linux_net_grant" }
+# A package as one store object (src/linux/file/store/pack).
+nonos_linux_pack = { path = "../nonos_linux_pack" }
+nonos_app_image = { path = "../nonos_app_image" }
+# The frames between a box SERVE_ONE listener and its one capsule
+# (src/linux/net/serve_one), which that capsule imports too.
+nonos_serve_wire = { path = "../nonos_serve_wire" }
+# The person Documents and Downloads, asked of the user-files broker
+# (src/linux/file/user).
+nonos_user_files = { path = "../nonos_user_files" }
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"

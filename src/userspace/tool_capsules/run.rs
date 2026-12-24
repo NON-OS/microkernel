@@ -54,6 +54,9 @@ pub fn run_named(name: &[u8], argv: &[u8], env: StartEnv) -> Result<u32, i64> {
     if name == LINUX_TOOL {
         return super::linux_terminal::run(argv);
     }
+    if name == super::linux_box::TOOL {
+        return super::linux_box::run(argv);
+    }
     if name == super::model_fetch::TOOL {
         super::bound::check(super::model_fetch::MANIFEST, super::model_fetch::REQUEST, name)?;
         return super::model_fetch::run_for_caller(argv);

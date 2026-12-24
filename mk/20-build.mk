@@ -752,6 +752,7 @@ include userland/capsule_tide/Capsule.mk
 include userland/capsule_prove_fetch/Capsule.mk
 include userland/capsule_app_store/Capsule.mk
 include userland/capsule_linux/Capsule.mk
+include userland/capsule_linux_box/Capsule.mk
 include userland/capsule_hello/Capsule.mk
 include userland/capsule_gui_demo/Capsule.mk
 include userland/capsule_game_2048/Capsule.mk

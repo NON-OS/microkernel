@@ -192,7 +192,7 @@ let
       for = "the City's gate: the capsule on a booted image";
       privacy = "none promised, as dev; the city's log stays on the machine";
       # No first-boot setup, as selftest: the City starts at boot.
-      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-city" ];
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-city" "nonos-capsule-linux-box" ];
       loader = "dev-qemu";
       drop = [ ];
     };
