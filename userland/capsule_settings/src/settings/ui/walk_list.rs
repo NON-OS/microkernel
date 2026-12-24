@@ -25,6 +25,7 @@ use crate::settings::state::State;
 use crate::wifi::station::rows;
 
 use super::metrics::metrics;
+use super::net_lines;
 use super::walk::Item;
 use super::walk_metrics::{bt_rows, network_rows, saved_rows, sent_rows};
 
@@ -35,7 +36,7 @@ pub type List = (usize, fn(usize) -> Item, u32);
 pub fn list_of(state: &State, r: &Row) -> Option<List> {
     let row = metrics().row_h;
     match r {
-        Row::Networks => Some((network_rows(state), Item::Network, row)),
+        Row::Networks => Some((network_rows(state), Item::Network, net_lines::row_h(state))),
         Row::Saved => Some((saved_rows(state), Item::Saved, row)),
         Row::Wallpapers => Some((WALLPAPER_LABELS.len(), |i| Item::Wallpaper(i as u8), row)),
         Row::AppRoutes => {

@@ -18,6 +18,8 @@
 //! capsule has it: the walk over the rows of a section, the hit tests of the click and
 //! the hover built on them.
 
+#[path = "../../capsule_settings/src/settings/ui/bytes.rs"]
+pub mod bytes;
 #[path = "../../capsule_settings/src/settings/ui/control_geom.rs"]
 pub mod control_geom;
 #[path = "../../capsule_settings/src/settings/ui/field_note.rs"]
@@ -34,6 +36,10 @@ pub mod hover;
 pub mod metrics;
 #[path = "../../capsule_settings/src/settings/ui/nav_geom.rs"]
 pub mod nav_geom;
+#[path = "../../capsule_settings/src/settings/ui/net_lines.rs"]
+pub mod net_lines;
+#[path = "../../capsule_settings/src/settings/ui/net_signal.rs"]
+pub mod net_signal;
 #[path = "../../capsule_settings/src/settings/ui/note_wrap.rs"]
 pub mod note_wrap;
 #[path = "../../capsule_settings/src/settings/ui/results.rs"]
@@ -42,6 +48,10 @@ pub mod results;
 pub mod results_geom;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]
 pub mod target;
+#[path = "../../capsule_settings/src/settings/ui/valbuf.rs"]
+pub mod valbuf;
+#[path = "../../capsule_settings/src/settings/ui/valbuf_text.rs"]
+pub mod valbuf_text;
 #[path = "../../capsule_settings/src/settings/ui/walk.rs"]
 pub mod walk;
 #[path = "../../capsule_settings/src/settings/ui/walk_height.rs"]

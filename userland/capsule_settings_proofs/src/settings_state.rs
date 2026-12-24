@@ -24,6 +24,15 @@ use super::ui::target::Target;
 #[path = "../../capsule_settings/src/settings/state/power.rs"]
 pub mod power;
 
+// A scanned network, as the Wi-Fi client keeps it.
+#[path = "../../nonos_wifi_client/src/network.rs"]
+pub mod network;
+
+use network::ScanNetwork;
+
+/// How many networks a scan keeps, as the capsule's limits have it.
+pub const WIFI_NET_MAX: usize = 16;
+
 /// The page on show, its scroll, the width of the window, the lists' lengths and
 /// whether the address row shows, which is all the walk and the hit tests
 /// read; and the hover, so a proof can show that setting it moves nothing.
@@ -32,6 +41,7 @@ pub struct State {
     pub scroll_px: [u32; SECTION_COUNT],
     pub search: Search,
     pub win_w: u32,
+    pub wifi_networks: [ScanNetwork; WIFI_NET_MAX],
     pub wifi_network_count: usize,
     pub wifi: Wifi,
     pub wifi_diag: WifiDiag,
@@ -46,10 +56,22 @@ pub struct Search {
     pub scroll: u32,
 }
 
-/// The saved networks' count, as `WifiExtra` keeps it.
+/// The saved networks, as `WifiExtra` keeps them; no link, which the host
+/// has no radio to make, so no network reads as joined.
 #[derive(Default)]
 pub struct Wifi {
+    pub saved: [ScanNetwork; 4],
     pub saved_count: usize,
+}
+
+impl Wifi {
+    pub fn joined(&self) -> Option<&[u8]> {
+        None
+    }
+
+    pub fn is_saved(&self, ssid: &[u8]) -> bool {
+        self.saved[..self.saved_count].iter().any(|n| n.ssid() == ssid)
+    }
 }
 
 /// Where the address of the wired card came from, as `WifiDiag` keeps it.
@@ -78,12 +100,13 @@ impl State {
     pub fn page(section: Section, win_w: u32) -> State {
         let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);
         let (search, wifi, wifi_diag, bt, sent) = Default::default();
-        let wifi_network_count = 0;
+        let (wifi_networks, wifi_network_count) = ([ScanNetwork::EMPTY; WIFI_NET_MAX], 0);
         State {
             section,
             scroll_px,
             search,
             win_w,
+            wifi_networks,
             wifi_network_count,
             wifi,
             wifi_diag,

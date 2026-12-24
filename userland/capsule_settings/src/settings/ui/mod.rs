@@ -46,6 +46,7 @@ pub mod live_wifi;
 pub mod metrics;
 pub mod nav_geom;
 pub mod net_empty;
+pub mod net_lines;
 pub mod net_rows;
 pub mod net_signal;
 pub mod note_wrap;
