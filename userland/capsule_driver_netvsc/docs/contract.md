@@ -13,7 +13,7 @@ format.
   The class of the record is NETWORK, whose ceiling is 64 pages a grant ([`layout.rs:17-20`](../src/constants/layout.rs#L17-L20 "DMA")).
 - The device list is read for the record every 100 ms for up to 15 s
   ([`discover.rs:37-41`](../src/discover.rs#L37-L41 "LOOK_MS"), [`timing.rs:22`](../src/constants/timing.rs#L22 "CHANNEL_MS")).
-- A claim of the record; three DMA grants, coherent and 64
+- A claim of the record (MkDeviceClaim); three DMA grants, coherent and 64
   pages each: the rings (32 pages each way), the receive buffer, the send
   buffer ([`layout.rs:24-28`](../src/constants/layout.rs#L24-L28 "PAGE"), [`grants.rs:17-18`](../src/setup/grants.rs#L17-L18 "DMA")). A channel record has no requester id, so its grants carry
   physical addresses, under the no-IOMMU posture or the development opt-in.

@@ -9,7 +9,7 @@ its authority and what it keeps.
   interface 20h whose BAR0 is a memory range of at least 256 bytes, up to
   eight ([`discover.rs:17-18`](../src/setup/discover.rs#L17-L18 "EHCI"), [`pci.rs:20-26`](../src/facts/pci.rs#L20-L26 "CLASS_SERIAL"),
   [`front.rs:23`](../../capsule_driver_uhci/src/server/many/front.rs#L23 "MAX_HC")).
-- `mk_device_claim`; `mk_pci_config_write` sets Memory Space, Bus Master and
+- `mk_device_claim` (MkDeviceClaim); `mk_pci_config_write` sets Memory Space, Bus Master and
   Interrupt Disable ([`claim.rs:20`](../src/setup/claim.rs#L20 "mk_device_claim"), [`pci.rs:17-22`](../src/setup/pci.rs#L17-L22 "PCI")).
 - An MMIO map of BAR0 ([`sequence.rs:20`](../src/setup/sequence.rs#L20 "mmio_map_into")). Firmware is let go through the USB
   legacy support capability at HCCPARAMS.EECP: a config write sets the
