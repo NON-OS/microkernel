@@ -17,7 +17,7 @@
 
 use crate::direct::Direct;
 use std::cell::{Cell, RefCell};
-use tide_engine::tide::{Chain, Held, Hooks, Plan, Recent};
+use tide_engine::tide::{Chain, Held, Hooks, Plan, Prefetch, Recent};
 
 /// What a streamed run keeps in memory: whole units held (`held=<MiB>`)
 /// and routed experts kept across waves (`cache=<MiB>`), predicted and
@@ -73,9 +73,10 @@ impl Keeping {
         self.chain.set(Chain { more: k < n, ..self.chain.get() });
     }
 
-    /// What was kept and read, after a run that read `read` bytes and
-    /// waited `waited` seconds for the drive.
-    pub fn said(&self, read: u64, waited: f64) -> String {
+    /// What was kept and read, after a run on `io`: how long the tide
+    /// waited for the drive, and how full the reader kept it.
+    pub fn said(&self, io: &Direct) -> String {
+        let (read, waited, (idle, depth)) = (io.bytes_read(), io.waited(), io.flight());
         let held = self.held.as_ref().map_or((0, 0), |h| (h.count(), h.bytes() >> 20));
         let mut out = format!("units held {} ({} MiB); read {} MiB", held.0, held.1, read >> 20);
         if let Some(r) = &self.recent {
@@ -89,6 +90,8 @@ impl Keeping {
                 r.predicted_used
             );
         }
-        out + &format!("; waited {waited:.2} s for the drive")
+        out + &format!(
+            "; waited {waited:.2} s for the drive; idle {idle:.2} s, {depth:.1} in flight"
+        )
     }
 }

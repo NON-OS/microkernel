@@ -72,6 +72,12 @@ impl Direct {
     pub fn waited(&self) -> f64 {
         self.waited.as_secs_f64()
     }
+
+    /// Seconds the drives had no read of this reader in flight, and the
+    /// mean number in flight, since the first read.
+    pub fn flight(&self) -> (f64, f64) {
+        self.queue.flight.said()
+    }
 }
 
 impl Prefetch for Direct {

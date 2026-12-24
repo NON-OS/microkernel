@@ -23,6 +23,7 @@ mod blocks;
 mod class;
 pub mod det;
 pub mod direct;
+mod direct_flight;
 mod direct_queue;
 mod direct_span;
 #[cfg(test)]
