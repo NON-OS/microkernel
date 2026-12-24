@@ -47,7 +47,7 @@ pub fn reason(word: u32) -> &'static str {
     match word & 0xFF {
         0 => "the firmware has no Graphics Output Protocol",
         1 => "the firmware's display is PixelBltOnly, with no linear framebuffer",
-        2 => "the firmware offers only PixelBitMask modes NONOS cannot draw",
+        2 => "the firmware offers only PixelBitMask modes NØNOS cannot draw",
         3 => "the firmware's framebuffer does not cover its own mode",
         0xFD => "the kernel would not map the firmware's framebuffer",
         0xFE => "the loader gave a reason the kernel does not trust",
