@@ -50,7 +50,7 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | `Ctrl+B` | anywhere | shows, narrows or hides the sidebar, as its button does |
 | `Ctrl+Shift+A` | anywhere | the Tabs page |
 | `Ctrl+,` | anywhere | the Settings panel of the Browser, as the network name in the address bar does |
-| `Ctrl+Shift+Delete` | anywhere | forgets the site of the page on screen: its cookies on every network and its kept connections |
+| `Ctrl+Shift+Delete` | anywhere | forgets the site of the page on screen, in every tab: its cookies on every network, its kept connections, its history, its page loads and the addresses remembered for it |
 | `Enter` | address bar | opens the address or searches |
 | `Esc` | address bar | puts back the address of the page on screen and hands the keyboard to the page |
 | `Ctrl+A`, `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | address bar | select all, copy, cut and paste, through the desktop clipboard |
@@ -92,11 +92,29 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 - Every request carries `Host`, `User-Agent`, `Accept`, `Accept-Language: en-US,en;q=0.5`, `Accept-Encoding: gzip, deflate, br` and `Connection`, plus `Cookie` when the jar holds one and the form headers on a POST. It carries no `Referer` and nothing else. Its `Accept` is the one Firefox 128 sends for what it fetches: a page, an image, a stylesheet, a script or a font.
 - Cookies are kept in memory only, one jar for each network, and go with the window's process when it ends. Nothing a site sets is written to disk; the only file the Browser writes holds your bookmarks, tab groups, reader and appearance settings and search engine.
 - Third-party cookies are off. What a page pulls in from another site, such as an image or a script, carries no cookie and keeps none it sets, so a site embedded in many pages cannot follow you between them. Hosts of the page's own site, the name one label above its public suffix, share its cookies.
-- `Ctrl+Shift+Delete` forgets the site of the page on screen: its cookies go from all three jars and its kept connections close, and no other site's are touched. The status line and a notice over the page say what went, as `Forgot example.com: 3 cookies removed`.
+- `Ctrl+Shift+Delete` forgets the site of the page on screen, in every tab: its cookies go from all three jars, its kept connections close, its visits leave the History page and its pages leave each tab's Back and Forward (the page on screen stays), its page loads leave `about:loads`, and the addresses remembered for its hosts go. No other site's are touched, and your bookmarks and saved downloads stay. The status line and a notice over the page say what went, as `Forgot example.com: 3 cookies removed`.
 - History and the download list are kept in memory only, are never written to disk or sent anywhere, and go with the window's process. A file you save stays where you saved it. In Settings, `Clear history now` takes the visits the History page lists, each tab's Back and Forward (the page on screen stays), the page loads `about:loads` keeps, the addresses remembered for hosts lately visited and the connections kept open to them. `Clear download list` takes the list and leaves the saved files. Images and style sheets are held only for the page on screen.
 - The `User-Agent` is the Firefox 128 ESR on Windows string that Tor Browser sends from every platform, so a site sees a common string, not one only NONOS sends. The `navigator.userAgent` of a page says the same, and its `platform` and `languages` agree with the agent string and `Accept-Language`.
 - A page reads the same of every NONOS machine: `document.referrer` is empty, as no request carries a `Referer`; the time zone is UTC; every clock moves in tenths of a second; `navigator.hardwareConcurrency` is 2 whatever the cores; `devicePixelRatio` is 1 at every scale; and there is no canvas read-back, so a page cannot fingerprint the way this machine draws. A web page is drawn in a letterbox: the page area cut to whole steps of 200 by 100 CSS px, centred, with the margins in the background colour, and the page and its `screen` read that box. The one thing a page reads of you is `prefers-reduced-motion`, which says `reduce` when you have turned UI animations off in Settings, so a page can show you a still version. There is no WebRTC and no network API for scripts, so no page can learn a local or public address of this machine.
 - Over Direct with no proxy of your own, every site sees this machine address and your local network sees each name looked up. Over Nym or Tor, the exit sees the host name and the content of a plain http page. A `.onion` service is reached inside the Tor network, with no exit.
+
+## What the Browser keeps
+
+Everything but two files lives in the memory of the Browser and goes when its window closes. The two files go through the file server's persist, which an Amnesic boot refuses: on such a boot they too stay in memory, and go when the machine shuts down.
+
+| What | Where it lives | `Ctrl+Shift+Delete` | Amnesic boot |
+|---|---|---|---|
+| Cookies | memory, one jar for each network | the site's go, from every jar | memory only |
+| Kept connections | memory, each tab | the site's close, in every tab | memory only |
+| Visits on the History page | memory | the site's go; `Clear history now` takes all | memory only |
+| Back and Forward | memory, each tab | the site's pages go, in every tab, but the page on screen | memory only |
+| Page loads (`about:loads`) | memory, the last 60 | the site's go | memory only |
+| Remembered addresses | memory, five minutes each | the site's hosts' go | memory only |
+| Images and style sheets | memory, the page on screen only | kept while its page is shown | memory only |
+| Page storage (`localStorage`, `sessionStorage`) | memory, the page only: the next page starts empty | goes with the page | memory only |
+| The download list | memory | stays; `Clear download list` takes it | memory only |
+| Saved downloads | `/home/Downloads` | stay: you saved them | refused on disk, in memory until shutdown |
+| Bookmarks, tab groups, reader and appearance settings, search engine | `/home/.browser/state.bin` | stay: you made them | refused on disk, in memory until shutdown |
 
 ## See also
 

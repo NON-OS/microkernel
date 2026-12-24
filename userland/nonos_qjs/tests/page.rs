@@ -626,6 +626,22 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     assert_eq!(e.eval("String(Date.now()%100)"), "0", "the wall clock too");
 }
 
+/* What a page stores lasts as long as the page: the next page, of the
+ * same site or any other, starts with both stores empty, and nothing of
+ * them reaches the disk. */
+#[test]
+fn a_pages_storage_goes_with_the_page() {
+    let _turn = one_page_at_a_time();
+    let first = page();
+    assert_eq!(first.eval("localStorage.setItem('seen','1');sessionStorage.setItem('s','1');localStorage.length+sessionStorage.length"), "2");
+    drop(first);
+    let next = page();
+    assert_eq!(
+        next.eval("String(localStorage.getItem('seen'))+','+sessionStorage.length"),
+        "null,0"
+    );
+}
+
 /* A date reads as Firefox writes it in UTC, with the zone's name. */
 #[test]
 fn a_date_reads_as_firefox_writes_it_in_utc() {
