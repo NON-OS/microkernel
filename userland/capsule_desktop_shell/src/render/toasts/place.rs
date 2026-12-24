@@ -26,18 +26,16 @@ use nonos_toolkit::design::size::{SPACE, TOAST_W};
 use nonos_toolkit::widgets::Toast;
 
 use crate::render::layout::{foot_top, Rect};
-use crate::render::toast_view::stack;
+use crate::render::toast_view::{stack, tallest, toast};
 use crate::render::ui_font::{px, valid_str};
 use crate::state::toasts::MAX_TOASTS;
 use crate::state::Context;
 
+// The toast view lays out as many bytes as a toast keeps.
+const _: () = assert!(crate::render::toast_view::TEXT_MOST == crate::state::toast::TOAST_TEXT_MAX);
+
 const TOAST_RIGHT_INSET_LOGICAL: u32 = 12;
 const TOAST_DOCK_GAP_LOGICAL: u32 = 10;
-
-/// Words enough to fill every line a toast may take, so its height is the
-/// tallest a toast can be.
-const FULL: &str = "m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m \
-m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m";
 
 fn foot(display_width: u32, display_height: u32) -> u32 {
     foot_top(display_width, display_height).saturating_sub(px(TOAST_DOCK_GAP_LOGICAL))
@@ -51,7 +49,7 @@ fn room(display_width: u32) -> u32 {
 /// as a full queue of the tallest, ending above the dock at the right.
 pub fn toast_rect(display_width: u32, display_height: u32) -> Rect {
     let w = scale().px(TOAST_W).min(room(display_width));
-    let tallest = Toast::new(FULL).size().1;
+    let tallest = tallest();
     let gap = scale().px(u32::from(SPACE.xs));
     let h = MAX_TOASTS as u32 * (tallest + gap);
     let x = display_width.saturating_sub(w + px(TOAST_RIGHT_INSET_LOGICAL));
@@ -65,7 +63,7 @@ pub(super) fn laid(ctx: &Context) -> (Vec<Toast<'_>>, Vec<Rect>) {
     let toasts: Vec<Toast<'_>> = ctx
         .toasts
         .iter_live()
-        .map(|t| Toast::new(valid_str(&t.text[..t.len])).tone(t.level.tone()))
+        .map(|t| toast(valid_str(&t.text[..t.len])).tone(t.level.tone()))
         .collect();
     let right = ctx.width.saturating_sub(px(TOAST_RIGHT_INSET_LOGICAL));
     let boxes = stack(&toasts, right, foot(ctx.width, ctx.height), room(ctx.width));
