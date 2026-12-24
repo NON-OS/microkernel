@@ -20,6 +20,7 @@
 
 const CLAIM: &str = include_str!("../../../../src/hardware/broker/claim/claim.rs");
 const BLOCKED: &str = include_str!("../../../../src/hardware/broker/claim/boot_blocked.rs");
+const FACADE: &str = include_str!("../../../../src/arch/dma_boot_pass.rs");
 
 fn flat(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
@@ -53,8 +54,9 @@ fn the_claim_asks_the_rule_over_everything_it_reaches() {
          claim_refused((own,requester),&aliases,&group,blocked,chipset)\
          else{returnfalse;};"
     ));
-    assert!(text.contains(
-        "#[cfg(target_arch=\"x86_64\")]fnblocked(key:(u16,u8,u8))->bool{\
-         crate::arch::x86_64::dma_pass::kept::blocked(key)}"
+    // The record the boot pass kept is the one asked, through the arch layer.
+    assert!(text.contains("usecrate::arch::dma_boot_pass::{any_blocked,blocked};"));
+    assert!(flat(FACADE).contains(
+        "#[cfg(target_arch=\"x86_64\")]pubusesuper::x86_64::dma_pass::kept::{any_blocked,blocked};"
     ));
 }

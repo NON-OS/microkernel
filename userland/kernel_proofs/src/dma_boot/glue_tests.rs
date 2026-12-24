@@ -35,8 +35,10 @@ fn body<'a>(text: &'a str, head: &str) -> &'a str {
 #[test]
 fn the_pass_runs_right_before_dma_protection() {
     let init = flat(INIT);
-    let pass = "crate::arch::x86_64::dma_pass::run_boot_pass();init_dma_protection();";
-    assert!(init.contains(&format!("#[cfg(target_arch=\"x86_64\")]{pass}")));
+    assert!(init.contains("crate::arch::dma_boot_pass::run_boot_pass();init_dma_protection();"));
+    let facade = flat(include_str!("../../../../src/arch/dma_boot_pass.rs"));
+    assert!(facade
+        .contains("#[cfg(target_arch=\"x86_64\")]pubusesuper::x86_64::dma_pass::run_boot_pass;"));
     assert_eq!(init.matches("run_boot_pass()").count(), 1);
 }
 

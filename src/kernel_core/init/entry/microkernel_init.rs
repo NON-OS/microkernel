@@ -54,8 +54,7 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     // a position to ask a device for DMA.
     // The loader's DMA record acted on before any unit is probed, so the
     // bring-up below starts from the stops, blocks and scanout it decided.
-    #[cfg(target_arch = "x86_64")]
-    crate::arch::x86_64::dma_pass::run_boot_pass();
+    crate::arch::dma_boot_pass::run_boot_pass();
     init_dma_protection();
     // After the IOMMU: the pass and the bring-up are soft-float and read
     // neither the CPU feature cache nor the xstate record, so they follow
