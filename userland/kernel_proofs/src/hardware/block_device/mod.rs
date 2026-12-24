@@ -28,6 +28,11 @@ mod wait_since;
 #[path = "../../../../../src/hardware/block_device/boot_class.rs"]
 mod boot_class;
 
+// The boot disk state record the desktop reads.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/disk_record.rs"]
+mod disk_record;
+
 // Whether the boot disk starts as the loader copy of the store does.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/head_verdict.rs"]
@@ -69,6 +74,8 @@ mod boot_rule_tests;
 mod boot_walk_tests;
 #[cfg(test)]
 mod caller_wait_tests;
+#[cfg(test)]
+mod disk_state_tests;
 #[cfg(test)]
 mod gave_up_tests;
 #[cfg(test)]

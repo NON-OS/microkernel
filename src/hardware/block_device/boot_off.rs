@@ -33,15 +33,15 @@ pub(super) enum Why {
 
 static TOLD: AtomicU8 = AtomicU8::new(0);
 
-/// Says `why` once a boot, naming the driver of `g`.
-pub(super) fn told(why: Why, g: &Group, end: Option<Ended>) {
+/// Says `why` once a boot, naming the driver of `g`, and gives it back.
+pub(super) fn told(why: Why, g: &Group, end: Option<Ended>) -> Why {
     let bit = match why {
         Why::DriverEnded => 1,
         Why::NoPlaces => 2,
         Why::Departed => 4,
     };
     if TOLD.fetch_or(bit, Ordering::AcqRel) & bit != 0 {
-        return;
+        return why;
     }
     let name = g.name;
     let line = match (why, end) {
@@ -65,4 +65,5 @@ pub(super) fn told(why: Why, g: &Group, end: Option<Ended>) {
         ),
     };
     crate::sys::serial::println(line.as_bytes());
+    why
 }

@@ -38,7 +38,7 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
         Outcome::Match(l) => decide(l),
         // A dead disk to every caller, so the data volume is held in RAM.
         Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),
-        Outcome::Off => Err(BlockDeviceError::Dead),
+        Outcome::Off(_) => Err(BlockDeviceError::Dead),
         Outcome::Caller(e) => Err(e),
         // Every driver answered: no wait is left for settle.rs to start.
         Outcome::NoBootDisk(other) => settle(other, None),
