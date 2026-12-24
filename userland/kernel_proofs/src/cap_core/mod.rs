@@ -29,6 +29,8 @@ pub mod core_rule;
 #[cfg(test)]
 mod deadline_tests;
 #[cfg(test)]
+mod full_table_load_tests;
+#[cfg(test)]
 mod index_inv;
 #[cfg(test)]
 mod invariants;
