@@ -5,7 +5,7 @@
 # java-test: the Java runtime of userland/nonos_java (OpenJDK 25, the Zero
 # VM on the NONOS C library) as one program, the static launcher with the
 # main of userland/nonos_java/suite/runner.c, which places the runtime
-# image and the suite from /usr/lib/java-test.pack in the store and starts
+# image and the suite from /toolchains/java-test/java-test.pack and starts
 # the VM on them. Run from the Terminal: `java-test` (java -version, Hello
 # and the jtreg tier 1 runs), `java-test resume`, `java-test N`, and
 # `java-test kotlin [N | resume]` (kotlin-test of userland/nonos_kotlin). A
@@ -42,8 +42,8 @@ include nonos-mk/capsule.mk
 # The make build of what the Nix build makes in capsules.nix: the C library
 # and libc++, the JDK on them (userland/nonos_java/build.sh, long: two jobs,
 # and it stops under 12 GB of free disk), kotlin-test, then java-test and
-# its pack (userland/nonos_java/suite/build.sh). The store carries the pack
-# as /usr/lib/java-test.pack (mk/42-store-java-test.mk).
+# its pack (userland/nonos_java/suite/build.sh). The seal lays the pack in
+# NONOS-TOOLS, the bundle java-test (mk/42-store-java-test.mk).
 $(JAVA_TEST_OUT)/bin/java-test: target/nonos_musl/nonos-cc userland/nonos_java/build.sh \
 		$(wildcard userland/nonos_java/*.sh userland/nonos_java/patches/* userland/nonos_java/suite/*) \
 		$(wildcard tools/nonos_java/*.py userland/nonos_kotlin/suite/*.kt) userland/nonos_ruby/suite/unpack.h

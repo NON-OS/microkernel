@@ -94,12 +94,18 @@ def pack(step, tools, given, work):
     return list(bundles.values())
 
 
-def stick(step, tools, img, bundles):
-    """Lay the region of `bundles` on `img`: (first, last) sector, or None."""
+def stick(step, tools, img, bundles, records=None):
+    """Lay the region of `bundles` on `img`: (first, last) sector, or None.
+    `stick` touches nothing unless the records of the bundles are `records`,
+    the file the kernel of the image bakes (RECORDS when None); the region is then read back from
+    the image the way that kernel and its vfs read it, every chunk against its
+    hash and every hash against the root, and the seal stops on any refusal."""
     if not bundles:
         return None
-    said = dict(line.split() for line in step.run(tools.toolchain, "stick", img, RECORDS, *bundles,
+    records = records or RECORDS
+    said = dict(line.split() for line in step.run(tools.toolchain, "stick", img, records, *bundles,
                                                   capture=True).splitlines())
+    step.run(tools.toolchain, "check", img, records)
     return int(said["first"]), int(said["last"])
 
 

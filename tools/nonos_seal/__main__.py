@@ -22,7 +22,8 @@ import json
 import os
 import sys
 
-from . import capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set, store_fit, sums, toolchains, verify
+from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set,
+               store_fit, sums, test_region, toolchains, verify)
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -96,7 +97,16 @@ def main():
     floor_gate.require(esp, cfg["release"])
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
                                   cfg["enabled"], out) + go_entries
-    img = media.usb(step, out, esp, entries, tools, bundles)
+    # The packs of the test runners go to NONOS-TOOLS, held to the records
+    # the kernel baked, and never into the store (test_region.py).
+    entries, region = test_region.split(entries)
+    packs = test_region.pack(step, tools, region, work)
+    test_region.refuse_both(packs, bundles)
+    if packs:
+        img = media.usb(step, out, esp, entries, tools, packs,
+                        test_region.records(nix_build(step, f"{attr}.kernel")))
+    else:
+        img = media.usb(step, out, esp, entries, tools, bundles)
     iso = media.iso(step, out, esp)
 
     say("[6/6] verify")

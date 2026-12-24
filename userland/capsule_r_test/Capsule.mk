@@ -5,8 +5,8 @@
 # r-test: R 4.6.2 of userland/nonos_r, built for the NONOS C library with
 # the base packages linked in, as one program, with the runner of
 # userland/nonos_r/suite in place of the main of R. It places R_HOME and
-# the chosen test files of the release from /usr/lib/r-test.pack in the
-# store and runs one file a process, as `R --vanilla < FILE` runs it under
+# the chosen test files of the release from /toolchains/r-test/r-test.pack
+# and runs one file a process, as `R --vanilla < FILE` runs it under
 # make check. Run from the Terminal: `r-test`, `r-test resume` for each
 # file after it, or `r-test N` from line N of the case list. A development
 # tool alone: only a development seal signs it, with the throwaway keys of
@@ -42,8 +42,8 @@ include nonos-mk/capsule.mk
 # library and libc++, then R, flang-rt, the libraries, the host R, r-test
 # and its pack (userland/nonos_r/build.sh, long: two jobs). The flang and
 # the flang-rt source are those of the development shell (NONOS_FLANG,
-# NONOS_FLANG_RT_SRC), never one found on PATH. The store carries the pack
-# as /usr/lib/r-test.pack (mk/42-store-r-test.mk).
+# NONOS_FLANG_RT_SRC), never one found on PATH. The seal lays the pack in
+# NONOS-TOOLS as /toolchains/r-test/r-test.pack (mk/42-store-r-test.mk).
 $(R_TEST_OUT)/bin/r-test: target/nonos_musl/nonos-cc userland/nonos_r/build.sh \
 		$(wildcard userland/nonos_r/*.sh userland/nonos_r/*.c userland/nonos_r/*.patch userland/nonos_r/configure.args) \
 		$(wildcard userland/nonos_r/suite/* tools/nonos_r/*.py) userland/nonos_ruby/suite/unpack.h \

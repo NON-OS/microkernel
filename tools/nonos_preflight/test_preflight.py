@@ -49,6 +49,13 @@ class Checks(unittest.TestCase):
         many = {"demo": [{"path": f"/{i}", "file": "a"} for i in range(513)]}
         self.assertIn("513 entries", checks.store("q", ["demo"], many, lambda f: 1)[0])
 
+    def test_a_region_entry_is_neither_loaded_nor_counted(self):
+        rows = [{"path": "/a", "file": "a"}, {"path": "/toolchains/r-test/r-test.pack", "file": "p"}]
+        sizes = {"a": 90 * MB, "p": 30 * MB}
+        self.assertEqual(checks.store("q", ["demo"], {"demo": rows}, sizes.get), [])
+        many = {"demo": [{"path": f"/{i}", "file": "a"} for i in range(512)] + rows[1:]}
+        self.assertEqual(checks.store("q", ["demo"], many, lambda f: 1), [])
+
     def test_a_stale_release_manifest_fails_and_a_pending_one_is_said(self):
         caps = [cap("vfs", 0x18, 0x100, 0x118), cap("browser", 0x183d, 0x100, 0x193d)]
         blobs = {"vfs.bin": (0x18, 0x0), "browser.bin": (0x1800, 0x100)}

@@ -16,5 +16,12 @@ no reseal. A release build refuses a records file named in
 and publishes this one with its roots
 ([`nonos-verify/src/release.rs:22`](../../nonos-verify/src/release.rs#L22 "ROOTS")).
 
+A development image whose kernel names a test runner with a pack too large
+for the store (java-test, r-test) bakes other records: the Nix build of its
+kernel packs those packs and names its own records file in
+`NONOS_TOOLCHAIN_RECORDS`, and the seal lays the region only when its
+bundles have exactly those records (`tools/nonos_seal/test_region.py`).
+This file stays empty for them.
+
 The format and the trust it carries are
 [ADR 0024](../../adr/0024-toolchains-in-a-verified-region.md).

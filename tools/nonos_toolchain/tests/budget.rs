@@ -25,6 +25,42 @@ fn every_budget_names_a_bundle_and_all_fit_the_ceiling_at_once() {
     assert!(hashes <= HASH_BUDGET, "the hashes of a full region pass what the kernel holds");
 }
 
+/// The packs of the shared test image under /toolchains/, as the build
+/// machine measured them (tools/nonos_test_image/store-sizes.txt): (name,
+/// file, bytes).
+fn measured_packs() -> Vec<(String, String, u64)> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../nonos_test_image/store-sizes.txt");
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    text.lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .filter_map(|l| l.trim().split_once(" /toolchains/"))
+        .map(|(size, at)| {
+            let (name, file) = at.split_once('/').expect("/toolchains/<name>/<file>");
+            (name.to_owned(), file.to_owned(), size.parse().expect("bytes"))
+        })
+        .collect()
+}
+
+#[test]
+fn each_measured_pack_of_the_test_image_packs_inside_its_budget() {
+    let packs = measured_packs();
+    let names: Vec<&str> = packs.iter().map(|(n, _, _)| n.as_str()).collect();
+    assert_eq!(names, ["r-test", "java-test"]);
+    for (name, file, size) in packs {
+        let limit = budget(&name).unwrap_or_else(|| panic!("{name} has no budget"));
+        let leaf = Leaf {
+            path: file,
+            kind: Kind::File,
+            mode: Mode::Data,
+            bytes: vec![7; usize::try_from(size).expect("size")],
+        };
+        let packed = pack(&name, &[leaf], &[], limit);
+        assert!(packed.is_ok(), "{name} of {size} bytes past its budget of {limit}");
+        // The budget leaves the pack room to grow, but not past a quarter more.
+        assert!(limit < size + size / 4 + (8 << 20), "{name}: {limit} is far past what it needs");
+    }
+}
+
 #[test]
 fn name_no_image_ships_has_no_budget() {
     assert_eq!(budget("cobol"), None);

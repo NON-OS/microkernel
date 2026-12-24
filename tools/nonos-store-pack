@@ -46,6 +46,11 @@ def parse_entries(specs):
             die("vfs path exceeds %d bytes including NUL: %s" % (NAME, name))
         if name in seen:
             die("duplicate vfs path: %s" % name)
+        if name.split("/")[1:2] == ["toolchains"]:
+            # vfs serves /toolchains from NONOS-TOOLS and never loads a store
+            # record there (capsule_vfs store/toolchains.rs): the seal lays
+            # such an entry in the region (tools/nonos_seal/test_region.py).
+            die("%s is served from NONOS-TOOLS, never from the store" % name)
         if not os.path.isfile(path):
             die("input file not found: %s" % path)
         seen.add(name)

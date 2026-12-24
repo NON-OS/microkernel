@@ -197,13 +197,13 @@
  ],
  "java_test": [
   {
-   "path": "/usr/lib/java-test.pack",
+   "path": "/toolchains/java-test/java-test.pack",
    "file": "target/upstream-java-test/share/java-test.pack"
   }
  ],
  "r_test": [
   {
-   "path": "/usr/lib/r-test.pack",
+   "path": "/toolchains/r-test/r-test.pack",
    "file": "target/upstream-r-test/share/r-test.pack"
   }
  ],
