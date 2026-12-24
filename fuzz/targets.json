@@ -250,6 +250,10 @@
       "target": "osc_dsm"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "hotplug"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
