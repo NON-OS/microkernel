@@ -16,9 +16,10 @@
 
 //! The Files window at every Text size on a 1080p, 1440p and 2160p canvas:
 //! Home's bands stack without one running into the next, and the sidebar's
-//! rows stand clear of each other, each group label above the row it heads.
-//! At the largest size, Home and a list are drawn and checked against their
-//! goldens. Its own binary, so the text size and the scale race no other
+//! rows stand clear of each other, each group label above the row it heads,
+//! and the key help says every key whole, on as many pages as it needs, which
+//! Space turns. At the largest size, Home, a list and both pages of the help
+//! are drawn and checked against their goldens. Its own binary, so the text size and the scale race no other
 //! test. SETUP_GOLDEN=update refreshes the frames.
 
 #[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
@@ -32,7 +33,9 @@ mod shot;
 #[path = "screens/states.rs"]
 mod states;
 
+use files_screen_proofs::fm::event_dispatch::on_event;
 use files_screen_proofs::fm::event_side::shown_rows;
+use files_screen_proofs::fm::help_pages::{help_layout, KEYS};
 use files_screen_proofs::fm::home_geom::{cat_h, cat_row_y, cats_label_y, date_px, date_y};
 use files_screen_proofs::fm::home_geom::{greets, home_lines, journal_bottom, stor_h};
 use files_screen_proofs::fm::home_geom::{stor_label_y, stor_row_y};
@@ -42,14 +45,14 @@ use files_screen_proofs::fm::manifest::manifest;
 use files_screen_proofs::fm::paint::paint;
 use files_screen_proofs::fm::sidebar_metrics::line_box;
 use files_screen_proofs::fm::sidebar_model::SideKind;
-use files_screen_proofs::fm::state::State;
+use files_screen_proofs::fm::state::{Mode, State};
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for};
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
-use nonos_app_skeleton::PaintBuffer;
+use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};
 use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::ttf::text_scale::{set_steps, step_count};
-use nonos_toolkit::widgets::SectionHeader;
+use nonos_toolkit::widgets::{text, SectionHeader};
 
 use golden::check;
 use shot::Shot;
@@ -129,6 +132,60 @@ fn side_stacks(s: &State, at: &str) {
     }
 }
 
+/// The key help: every key once, in order, over the pages; what it does
+/// whole, each line inside its room; each key above the foot and below the
+/// one before it in its column. At the usual size and below, one page.
+fn help_says_every_key(w: u32, h: u32, at: &str, steps: u8) {
+    let l = help_layout(w, h);
+    let keys: Vec<usize> = l.pages.iter().flatten().map(|p| p.key).collect();
+    assert_eq!(keys, (0..KEYS.len()).collect::<Vec<_>>(), "{at}: each key once, in order");
+    assert!(steps > 1 || l.pages.len() == 1, "{at}: the help pages at the usual text size");
+    for page in &l.pages {
+        for (i, p) in page.iter().enumerate() {
+            let does = KEYS[p.key].1;
+            let said: Vec<&str> = p.lines.iter().map(|&(s, e)| &does[s..e]).collect();
+            assert_eq!(said.join(" "), does, "{at}: {:?} said whole", KEYS[p.key].0);
+            for line in &said {
+                assert!(
+                    text::width(line, l.body_px) <= l.room,
+                    "{at}: {line:?} wider than its room"
+                );
+            }
+            let end = p.y + p.lines.len() as u32 * l.line;
+            assert!(end <= l.foot_y, "{at}: {:?} runs into the foot", KEYS[p.key].0);
+            if let Some(next) = page.get(i + 1).filter(|n| n.x == p.x) {
+                assert!(end <= next.y, "{at}: {:?} runs into the next key", KEYS[p.key].0);
+            }
+        }
+    }
+}
+
+fn press(s: &mut State, ch: char) {
+    let (flags, x, y, delta_x, delta_y, timestamp_ns) = (0, 0, 0, 0, 0, 0);
+    let (kind, code) = (InputKind::KeyDown, ch as u32);
+    on_event(s, InputEvent { kind, flags, code, x, y, delta_x, delta_y, timestamp_ns });
+}
+
+/// The help as a person reaches it at the largest text size: `?` opens it on
+/// its first page, Space turns to each page and round to the first, and any
+/// other key closes it.
+fn space_turns_the_help(size: (u32, u32)) -> State {
+    let mut s = sized(states::documents_list, size);
+    let pages = help_layout(s.win_w, s.win_h).pages.len();
+    assert!(pages > 1, "the help pages at the largest text size");
+    press(&mut s, '?');
+    assert!(matches!(s.mode, Mode::Help) && s.help_page == 0, "? opens the help on its first page");
+    for turn in 1..=pages {
+        press(&mut s, ' ');
+        assert_eq!(s.help_page, turn % pages, "Space turns to the next page, then the first");
+    }
+    press(&mut s, 'q');
+    assert!(matches!(s.mode, Mode::Browse), "any other key closes the help");
+    press(&mut s, '?');
+    assert_eq!(s.help_page, 0, "the help opens again on its first page");
+    s
+}
+
 /* One test: the text size and the scale are one setting for the process. */
 #[test]
 fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
@@ -138,6 +195,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
             let size = window(dw, dh);
             let at = format!("{dw}x{dh} at text step {steps}");
             home_stacks(&sized(states::home, size), &at, steps);
+            help_says_every_key(size.0, size.1, &at, steps);
             for state in SCREENS {
                 side_stacks(&sized(state, size), &at);
             }
@@ -145,6 +203,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
     }
     set_steps(step_count() - 1);
     let size = window(1920, 1080);
+    let mut help = space_turns_the_help(size);
     for (name, state) in [
         ("files_07_home_largest", states::home as fn() -> State),
         ("files_08_list_largest", states::documents_list),
@@ -153,6 +212,15 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
         let (w, h) = size;
         let mut px = vec![0u32; (w * h) as usize];
         paint(&s, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
+        check(name, &Shot { w, h, px });
+    }
+    for (page, name) in
+        ["files_09_help_largest_page_1", "files_10_help_largest_page_2"].iter().enumerate()
+    {
+        help.help_page = page;
+        let (w, h) = size;
+        let mut px = vec![0u32; (w * h) as usize];
+        paint(&help, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
         check(name, &Shot { w, h, px });
     }
     set_steps(1);

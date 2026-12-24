@@ -60,6 +60,7 @@ impl State {
             hit_filter: None,
             recents_filter: None,
             recents: Vec::new(),
+            help_page: 0,
             place_stats: Vec::new(),
             hover: super::hover::Hover::new(),
         }

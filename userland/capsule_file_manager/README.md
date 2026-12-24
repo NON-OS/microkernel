@@ -76,6 +76,10 @@ journal with `journal_touch`, which is what Recents reads.
   Continue Working, which stays a press away on the Recents card; a journal
   that holds files never says it is empty (`src/fm/home_geom.rs`,
   `src/fm/screen_home.rs`).
+- The key help (`?`) wraps what each key does to its column. When the
+  chosen Text size makes it taller than the window it runs over pages,
+  which Space turns, and its foot says which page this is
+  (`src/fm/help_pages.rs`, `src/fm/help.rs`).
 
 ## Verification
 

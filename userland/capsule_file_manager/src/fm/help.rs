@@ -15,75 +15,55 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The key help of Files: every key the window takes and what it does, over
-//! the whole window until any key closes it. Drawn in the toolkit type at the
-//! sizes of the rest of Files, so it scales with the display and the text size.
+//! the whole window until any key closes it, or, when the chosen text size
+//! makes it taller than the window, over pages that Space turns. Drawn in the
+//! toolkit type at the sizes of the rest of Files, so it scales with the
+//! display and the text size.
+
+extern crate alloc;
 
 use nonos_app_skeleton::{EventOutcome, InputEvent, PaintBuffer};
-use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::text;
 
-use super::layout::{font, px, ROW_NAME_PX};
+use super::help_pages::{help_layout, KEYS};
 use super::state::{Mode, State};
 
-/// The margin, the title size, the gap under the title and between the two
-/// columns, and the space between rows, in logical pixels.
-const MARGIN: u32 = 32;
-const TITLE_PX: f32 = 26.0;
-const UNDER_TITLE: u32 = 20;
-const COLUMN_GAP: u32 = 48;
-const ROW_GAP: u32 = 10;
-
-/// Each key and what it does, in the order of the tour: moving, choosing,
-/// making, changing, finding, then this help.
-const KEYS: [(&str, &str); 19] = [
-    ("Arrows, j k h l", "Move and open"),
-    ("Enter, l", "Open a folder or preview a file"),
-    ("Backspace, h", "Up a folder"),
-    ("Space", "Check or uncheck an entry"),
-    ("a", "Select all in view"),
-    ("n", "New file"),
-    ("m", "New folder"),
-    ("r", "Rename"),
-    ("d", "Delete the selection or the entry under the cursor"),
-    ("c, x", "Copy, cut"),
-    ("p", "Paste into this folder"),
-    ("o", "Duplicate"),
-    ("u", "Make read-only, or writable again"),
-    ("f", "Pin to or unpin from favorites"),
-    ("t", "Tag or untag the selection or the entry"),
-    ("s", "Sort by name, size, date or type in turn"),
-    ("Wheel", "Scroll the listing"),
-    ("/", "Filter: type to search"),
-    ("?, Esc", "Show or hide this help"),
-];
-
 /// The key help over the whole window, in the type of the rest of Files:
-/// the keys in two columns, each key beside what it does.
-pub fn paint_help(fb: &mut PaintBuffer) {
+/// the keys in two columns, each key beside what it does, on the page the
+/// person turned to. A help of more than one page says which this is and
+/// that Space turns it.
+pub fn paint_help(state: &State, fb: &mut PaintBuffer) {
     let r = roles();
     fb.clear(r.bg.argb());
-    let (title, body) = (font(TITLE_PX), font(ROW_NAME_PX));
-    let line = |f: f32| line_height(f).max(0) as u32;
-    let (left, mut top) = (px(MARGIN), px(MARGIN));
-    text::left(fb, left, top as i32, "Keyboard shortcuts", r.text, title);
-    top += line(title) + px(UNDER_TITLE);
-    let key_w = KEYS.iter().map(|k| text::width(k.0, body)).max().unwrap_or(0) + px(24);
-    let half = KEYS.len().div_ceil(2);
-    let col_w = fb.width.saturating_sub(px(MARGIN) * 2 + px(COLUMN_GAP)) / 2;
-    for (i, (key, does)) in KEYS.iter().enumerate() {
-        let x = left + (i / half) as u32 * (col_w + px(COLUMN_GAP));
-        let y = (top + (i % half) as u32 * (line(body) + px(ROW_GAP))) as i32;
-        text::left(fb, x, y, key, r.accent, body);
-        let room = col_w.saturating_sub(key_w);
-        text::left(fb, x + key_w, y, &text::truncate(does, room, body), r.muted, body);
+    let l = help_layout(fb.width, fb.height);
+    let at = state.help_page.min(l.pages.len() - 1);
+    text::left(fb, l.left, l.title_y as i32, "Keyboard shortcuts", r.text, l.title_px);
+    for p in &l.pages[at] {
+        let (key, does) = KEYS[p.key];
+        text::left(fb, p.x, p.y as i32, key, r.accent, l.body_px);
+        for (n, (s, e)) in p.lines.iter().enumerate() {
+            let y = (p.y + n as u32 * l.line) as i32;
+            // Wrapped to the room, so only a word wider than it is cut.
+            let shown = text::truncate(&does[*s..*e], l.room, l.body_px);
+            text::left(fb, p.x + l.key_w, y, &shown, r.muted, l.body_px);
+        }
     }
-    let foot = fb.height.saturating_sub(px(MARGIN) + line(body));
-    text::left(fb, left, foot as i32, "Press any key to close", r.quiet, body);
+    let foot = match l.pages.len() {
+        1 => alloc::string::String::from("Press any key to close"),
+        n => alloc::format!("Page {} of {n}: Space turns the page, any other key closes", at + 1),
+    };
+    text::left(fb, l.left, l.foot_y as i32, &foot, r.quiet, l.body_px);
 }
 
-// Any key dismisses the help back to browsing.
-pub fn on_key(state: &mut State, _event: InputEvent) -> EventOutcome {
+/// Space turns a help of more than one page, round to the first after the
+/// last; any other key dismisses the help back to browsing.
+pub fn on_key(state: &mut State, event: InputEvent) -> EventOutcome {
+    let pages = help_layout(state.win_w, state.win_h).pages.len();
+    if event.code == b' ' as u32 && pages > 1 {
+        state.help_page = (state.help_page + 1) % pages;
+        return EventOutcome::Repaint;
+    }
     state.mode = Mode::Browse;
     state.status = b"click or Enter to open";
     EventOutcome::Repaint

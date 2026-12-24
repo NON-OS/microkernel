@@ -36,7 +36,7 @@ use super::state::{Mode, State, ViewKind};
 
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
     if matches!(state.mode, Mode::Help) {
-        paint_help(fb);
+        paint_help(state, fb);
         return;
     }
     if let (Mode::Preview, Some(preview)) = (state.mode, state.preview.as_ref()) {

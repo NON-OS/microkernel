@@ -99,6 +99,8 @@ pub mod header_nav;
 pub mod header_slots;
 #[path = "../../../capsule_file_manager/src/fm/help.rs"]
 pub mod help;
+#[path = "../../../capsule_file_manager/src/fm/help_pages.rs"]
+pub mod help_pages;
 #[path = "../../../capsule_file_manager/src/fm/home_cat_geom.rs"]
 pub mod home_cat_geom;
 #[path = "../../../capsule_file_manager/src/fm/home_cat_paint.rs"]

@@ -55,6 +55,7 @@ mod header_layout;
 mod header_nav;
 mod header_slots;
 mod help;
+mod help_pages;
 mod home_cat_geom;
 mod home_cat_paint;
 mod home_cats;
