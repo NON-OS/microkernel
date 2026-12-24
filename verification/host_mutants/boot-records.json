@@ -1,0 +1,466 @@
+[
+ {
+  "name": "floor-shadow-ignored-beside-tpm",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "Floor::Held(t.max(s.unwrap_or(0)))",
+  "new": "Floor::Held(t)",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-lower-of-the-two",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "Floor::Held(t.max(s.unwrap_or(0)))",
+  "new": "Floor::Held(t.min(s.unwrap_or(t)))",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-shadow-taken-under-hardened",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "        (None, _) if profile_requires_tpm => Floor::Refuse,\n        (None, Some(s)) => Floor::ShadowOnly(s),",
+  "new": "        (None, Some(s)) => Floor::ShadowOnly(s),\n        (None, _) if profile_requires_tpm => Floor::Refuse,",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-shadow-only-unprotected",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "        (None, Some(s)) => Floor::ShadowOnly(s),",
+  "new": "        (None, Some(_)) => Floor::Unprotected,",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "floor-none-refused-always",
+  "file": "nonos-bootloader/src/security/anti_rollback/floor_rule.rs",
+  "old": "        (None, None) => Floor::Unprotected,",
+  "new": "        (None, None) => Floor::Refuse,",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-hardened-warns",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",
+  "old": "        (false, true, true) if profile_requires_tpm => Raise::Stop,\n",
+  "new": "",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-no-tpm-hardened-quiet",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",
+  "old": "        (false, false, _) if profile_requires_tpm => Raise::Stop,\n",
+  "new": "",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-unapproved-warns",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",
+  "old": "        (false, true, false) => Raise::HeldUnapproved,",
+  "new": "        (false, true, false) => Raise::Warn,",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-warn-quiet",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_rule.rs",
+  "old": "        (false, true, true) => Raise::Warn,",
+  "new": "        (false, true, true) => Raise::Quiet,",
+  "test": "",
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dma-absent-accepted",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "        return DmaVerdict::Absent;",
+  "new": "        return DmaVerdict::Refused(DmaRefusal::Magic);",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-magic-unchecked",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if rec.magic != DMA_HANDOFF_MAGIC {",
+  "new": "    if false {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-preboot-any",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if rec.preboot > DMA_PREBOOT_UNREADABLE {",
+  "new": "    if rec.preboot > 255 - 0 * DMA_PREBOOT_UNREADABLE {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-reserved-flag-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if rec.flags & !DMA_FLAG_OVERFLOW != 0 || rec.reserved != 0 {",
+  "new": "    if rec.reserved != 0 {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-reserved-byte-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if rec.flags & !DMA_FLAG_OVERFLOW != 0 || rec.reserved != 0 {",
+  "new": "    if rec.flags & !DMA_FLAG_OVERFLOW != 0 {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-overflow-short-count",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "(overflow && count != MAX_DMA_MASTERS)",
+  "new": "false",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-count-past-the-table",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if count > MAX_DMA_MASTERS || (",
+  "new": "    if (",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-tail-unread",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if rest.iter().any(|m| *m != Default::default()) {",
+  "new": "    if rest.is_empty() && false {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-master-reserved-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "        if m.reserved != [0; 3] {",
+  "new": "        if false {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-unknown-reason-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "            _ => return Err(DmaRefusal::Reason),",
+  "new": "            _ => {}",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-chipset-counted",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "unstopped += u8::from(!chipset((m.segment, m.bus, m.devfn)));",
+  "new": "unstopped += 1;",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-duplicate-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "        if used[..i].iter().any(same) {",
+  "new": "        if used[..i].iter().any(same) && false {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-hardened-unstopped-taken",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if hardened && unstopped > 0 {",
+  "new": "    if false {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-overflow-trusted",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "entries_trusted: !overflow",
+  "new": "entries_trusted: true",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-base-without-len",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "return if rec.scanout_base == 0 { Ok(None) } else { Err(DmaRefusal::Scanout) };",
+  "new": "return Ok(None);",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-without-owner",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    if owners == 0 || size == 0 ||",
+  "new": "    if size == 0 ||",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-other-base",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": " || rec.scanout_base != base ||",
+  "new": " ||",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-other-len",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": " || rec.scanout_len != end - base {",
+  "new": " {",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-end-not-rounded",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "ptr.checked_add(size).and_then(|e| e.checked_add(PAGE - 1))",
+  "new": "ptr.checked_add(size).and_then(|e| e.checked_add(0))",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "dma-scanout-without-fb",
+  "file": "src/boot/handoff/types/dma_rule.rs",
+  "old": "    let (ptr, size) = fb.ok_or(DmaRefusal::Scanout)?;",
+  "new": "    let (ptr, size) = fb.unwrap_or((rec.scanout_base, rec.scanout_len));",
+  "test": "dma",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-version-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "    out[0..2].copy_from_slice(&FACTS_VERSION.to_le_bytes());\n",
+  "new": "",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-len-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "    out[2..4].copy_from_slice(&(FACTS_LEN as u16).to_le_bytes());\n",
+  "new": "",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-complete-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "    out[6] = u8::from(complete);",
+  "new": "    out[6] = 1;",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-reason-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "    out[7] = reason;",
+  "new": "    out[7] = 0;",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-refused-as-absent",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        Some(Err(_)) => RECORD_REFUSED,",
+  "new": "        Some(Err(_)) => RECORD_ABSENT,",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-refused-as-accepted",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        Some(Err(_)) => RECORD_REFUSED,",
+  "new": "        Some(Err(_)) => RECORD_ACCEPTED,",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-state-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        out[4] = r.state;",
+  "new": "        out[4] = 0;",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-scheme-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        out[5] = r.scheme;",
+  "new": "        out[5] = 0;",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-floor-as-index",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        out[16..24].copy_from_slice(&r.floor.to_le_bytes());",
+  "new": "        out[16..24].copy_from_slice(&r.index.to_le_bytes());",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-index-as-floor",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        out[8..16].copy_from_slice(&r.index.to_le_bytes());",
+  "new": "        out[8..16].copy_from_slice(&r.floor.to_le_bytes());",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "facts-key-class-left",
+  "file": "src/security/boot/facts_record.rs",
+  "old": "        out[24] = r.key_class;",
+  "new": "        out[24] = 0;",
+  "test": "rollback_record",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "agg-missing-passes",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "        return Verdict::Refused(Refusal::Missing);",
+  "new": "        return Verdict::Passed { count: 0 };",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "agg-no-table-passes",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "        return Verdict::Refused(Refusal::Proof);",
+  "new": "        return Verdict::Passed { count: 0 };",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "agg-count-unchecked",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "    if table.len() != measured.len() || table.len() > usize::from(u16::MAX) {",
+  "new": "    if table.len() > usize::from(u16::MAX) {",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "agg-digest-unchecked",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "        if proved != held {",
+  "new": "        if false && proved != held {",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "agg-digest-index-zero",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "Verdict::Refused(Refusal::Digest(i as u16))",
+  "new": "Verdict::Refused(Refusal::Digest(0 * i as u16))",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "agg-count-in-pass",
+  "file": "src/security/boot_aggregate/rule.rs",
+  "old": "    Verdict::Passed { count: table.len() as u16 }",
+  "new": "    Verdict::Passed { count: 0 }",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-unproven-as-passed",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "        Some(Verdict::Unproven) => (UNPROVEN, 0, 0),",
+  "new": "        Some(Verdict::Unproven) => (PASSED, 0, 0),",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-refusal-kind-lost",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "        Some(Verdict::Refused(Refusal::Count)) => (REFUSED, REFUSED_COUNT, 0),",
+  "new": "        Some(Verdict::Refused(Refusal::Count)) => (REFUSED, REFUSED_PROOF, 0),",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-missing-as-proof",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "        Some(Verdict::Refused(Refusal::Missing)) => (REFUSED, REFUSED_MISSING, 0),",
+  "new": "        Some(Verdict::Refused(Refusal::Missing)) => (REFUSED, REFUSED_PROOF, 0),",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-digest-index-lost",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "(REFUSED, REFUSED_DIGEST, i)",
+  "new": "(REFUSED, REFUSED_DIGEST, 0 * i)",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-format-left",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "    r[3] = FORMAT;",
+  "new": "    r[3] = 0;",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-bits-left",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "    r[4..6].copy_from_slice(&t.bits.to_le_bytes());",
+  "new": "",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-measured-left",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "    r[6..8].copy_from_slice(&t.measured.to_le_bytes());",
+  "new": "",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-root-of-unproven",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "verdict.is_some_and(|v| v != Verdict::Unproven)",
+  "new": "verdict.is_some()",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-times-left",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "    r[16..20].copy_from_slice(&t.verify_us.to_le_bytes());",
+  "new": "",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "rec-bits-past-the-field",
+  "file": "src/security/boot_aggregate/record.rs",
+  "old": "    if bits > field_bits {",
+  "new": "    if false {",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "check-lane-past-the-field",
+  "file": "src/security/boot_aggregate/check.rs",
+  "old": "        if v >= P {",
+  "new": "        if v > P {",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "check-lanes-swapped",
+  "file": "src/security/boot_aggregate/check.rs",
+  "old": "out[i * 8..i * 8 + 8].copy_from_slice(&lane.value().to_le_bytes());",
+  "new": "out[i * 8..i * 8 + 8].copy_from_slice(&lane.value().to_be_bytes());",
+  "test": "aggregate",
+  "crate": "nonos-stark-enroll"
+ }
+]
