@@ -52,7 +52,12 @@ pub(super) fn fresh() -> Result<([u8; 32], Keyed), VolumeError> {
     let drawn = fill_random_bytes_secure(&mut key).and(fill_random_bytes_secure(&mut nonce));
     let wrapped = drawn.ok().and_then(|_| wrap(&kek, &key, nonce));
     secure_zero(&mut kek);
-    Ok((key, Keyed::Approved(wrapped.ok_or(VolumeError::Unopenable)?)))
+    let Some(wrapped) = wrapped else {
+        // A key that could not be drawn or wrapped is wiped before the refusal.
+        secure_zero(&mut key);
+        return Err(VolumeError::Unopenable);
+    };
+    Ok((key, Keyed::Approved(wrapped)))
 }
 
 /// The wrapping key, when this boot's chain is one the release approved.

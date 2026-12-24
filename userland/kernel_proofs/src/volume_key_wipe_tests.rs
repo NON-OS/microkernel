@@ -127,3 +127,18 @@ fn a_create_with_no_key_to_seal_under_wipes_the_drawn_key() {
         "{f}: a way out after the key is drawn"
     );
 }
+
+#[test]
+fn a_fresh_key_that_could_not_be_wrapped_is_wiped_before_the_refusal() {
+    let f = "key_pick.rs";
+    let src = read(f);
+    let fresh = &src[at(&src, "pub(super) fn fresh()", f)..at(&src, "pub(super) fn kek()", f)];
+    let refused = at(fresh, "let Some(wrapped) = wrapped else {", f);
+    let wipe = refused + at(&fresh[refused..], "secure_zero(&mut key);", f);
+    let answer = refused + at(&fresh[refused..], "return Err(VolumeError::Unopenable);", f);
+    assert!(wipe < answer, "{f}: the refusal leaves the key");
+    assert!(
+        !fresh.contains(".ok_or(VolumeError::Unopenable)?"),
+        "{f}: a way out that leaves the key"
+    );
+}
