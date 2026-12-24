@@ -1,0 +1,15 @@
+# The licence of each tool the build runs (sbom.nix, toolchain) and of each
+# input flake.lock pins, read from its own files as in sources.txt: the SPDX
+# expression and, after a colon, the files that hold it when they are not the
+# licence files at its top. NOASSERTION with files: they hold licences that
+# no one SPDX expression settles; the owner rules on them.
+#
+#   python3 -m nonos_sbom.source_licences --toolchain $(nix eval --raw --impure --expr \
+#     "import ./tools/nix/toolchain-sources.nix { flake = \"git+file://$PWD?shallow=1\"; }")
+rust          NOASSERTION:share/doc/rust/COPYRIGHT.html
+cmake         BSD-3-Clause
+clang         Apache-2.0 WITH LLVM-exception
+python        PSF-2.0 AND 0BSD
+nixpkgs       MIT
+rust-overlay  MIT
+starks        AGPL-3.0-or-later:LICENSE,ci/vyd.py
