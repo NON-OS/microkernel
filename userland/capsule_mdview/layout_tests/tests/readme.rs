@@ -38,7 +38,7 @@ fn readme_wraps_and_marks_one_lead_per_block() {
     assert!(lines.len() > 2, "long paragraph must wrap: {lines:?}");
     assert_eq!(lines.iter().filter(|line| line.lead).count(), 2);
     assert!(lines[0].lead);
-    assert_eq!(plain(&lines[0]), "Welcome to NONOS.");
+    assert_eq!(plain(&lines[0]), "Welcome to NØNOS.");
 }
 
 #[test]
@@ -59,7 +59,7 @@ fn wrapping_loses_no_text() {
     let joined: Vec<String> = readme_lines(CONTENT).iter().map(plain).collect();
     assert_eq!(
         joined.join(" "),
-        "Welcome to NONOS. This file lives in the vfs capsule. Try: ls, cat \
+        "Welcome to NØNOS. This file lives in the vfs capsule. Try: ls, cat \
          /docs/demo.txt, write /hello.txt hi, mkdir /tmp The file manager and \
          text editor see the same filesystem."
     );
