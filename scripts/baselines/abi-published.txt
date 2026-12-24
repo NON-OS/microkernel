@@ -66,6 +66,7 @@ syscalls.errors ENODEV -19
 syscalls.errors ENOENT -2
 syscalls.errors ENOEXEC -8
 syscalls.errors ENOMEM -12
+syscalls.errors ENOSPC -28
 syscalls.errors ENOSYS -38
 syscalls.errors ENOTDIR -20
 syscalls.errors ENOTEMPTY -39
@@ -73,8 +74,10 @@ syscalls.errors ENOTTY -25
 syscalls.errors ENXIO -6
 syscalls.errors EOPNOTSUPP -95
 syscalls.errors EPERM -1
+syscalls.errors EPIPE -32
 syscalls.errors ERANGE -34
 syscalls.errors ESRCH -3
+syscalls.errors ETIMEDOUT -110
 syscalls.errors ETXTBSY -26
 syscalls.errors EXDEV -18
 syscalls.numbers APPS 1397772353

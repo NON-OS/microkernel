@@ -29,7 +29,7 @@ Only `EOPNOTSUPP`, which `MkProcSpawn` answers for a copy whose parent registers
 | [`ENOTCONN`](../../src/syscall/types/errnos/net.rs#L40 "ENOTCONN") | -107 | no | Transport endpoint is not connected. |
 | [`ESHUTDOWN`](../../src/syscall/types/errnos/net.rs#L41 "ESHUTDOWN") | -108 | no | Cannot send after transport endpoint shutdown. |
 | [`ETOOMANYREFS`](../../src/syscall/types/errnos/net.rs#L42 "ETOOMANYREFS") | -109 | no | Too many references: cannot splice. |
-| [`ETIMEDOUT`](../../src/syscall/types/errnos/net.rs#L43 "ETIMEDOUT") | -110 | no | Connection timed out. |
+| [`ETIMEDOUT`](../../src/syscall/types/errnos/net.rs#L43 "ETIMEDOUT") | -110 | yes | Connection timed out. |
 | [`ECONNREFUSED`](../../src/syscall/types/errnos/net.rs#L44 "ECONNREFUSED") | -111 | no | Connection refused. |
 | [`EHOSTDOWN`](../../src/syscall/types/errnos/net.rs#L45 "EHOSTDOWN") | -112 | no | Host is down. |
 | [`EHOSTUNREACH`](../../src/syscall/types/errnos/net.rs#L46 "EHOSTUNREACH") | -113 | no | No route to host. |

@@ -18,7 +18,7 @@ The kernel keeps each queued message as an `IpcMessage` ([`src/ipc/nonos_channel
 
 ## Limits
 
-These bound what one caller can make the kernel hold. A message the inbox has no slot or byte budget for is refused as a full queue ([`src/ipc/nonos_inbox/inbox/traffic.rs:34`](../../src/ipc/nonos_inbox/inbox/traffic.rs#L34 "admitted")): `EAGAIN` to a sender by endpoint ([`src/ipc/kernel_ipc.rs:65`](../../src/ipc/kernel_ipc.rs#L65 "EAGAIN")), `EBUSY` to a send by pid or a reply ([`src/syscall/microkernel/ipc/send_to_pid.rs:67`](../../src/syscall/microkernel/ipc/send_to_pid.rs#L67 "ERRNO_BUSY"), [`src/syscall/microkernel/ipc/reply_deliver.rs:33`](../../src/syscall/microkernel/ipc/reply_deliver.rs#L33 "ERRNO_BUSY")). `abi/syscalls.toml` publishes the same message size as `max_ipc_msg` ([`abi/syscalls.toml:51`](../../abi/syscalls.toml#L51 "max_ipc_msg")).
+These bound what one caller can make the kernel hold. A message the inbox has no slot or byte budget for is refused as a full queue ([`src/ipc/nonos_inbox/inbox/traffic.rs:34`](../../src/ipc/nonos_inbox/inbox/traffic.rs#L34 "admitted")): `EAGAIN` to a sender by endpoint ([`src/ipc/kernel_ipc.rs:65`](../../src/ipc/kernel_ipc.rs#L65 "EAGAIN")), `EBUSY` to a send by pid or a reply ([`src/syscall/microkernel/ipc/send_to_pid.rs:67`](../../src/syscall/microkernel/ipc/send_to_pid.rs#L67 "ERRNO_BUSY"), [`src/syscall/microkernel/ipc/reply_deliver.rs:33`](../../src/syscall/microkernel/ipc/reply_deliver.rs#L33 "ERRNO_BUSY")). `abi/syscalls.toml` publishes the same message size as `max_ipc_msg` ([`abi/syscalls.toml:54`](../../abi/syscalls.toml#L54 "max_ipc_msg")).
 
 | Constant | Value | Meaning | File |
 |---|---|---|---|

@@ -42,10 +42,13 @@ EISDIR       = -21
 EINVAL       = -22
 ENOTTY       = -25
 ETXTBSY      = -26
+ENOSPC       = -28
+EPIPE        = -32
 ERANGE       = -34
 ENOSYS       = -38
 ENOTEMPTY    = -39
 EOPNOTSUPP   = -95
+ETIMEDOUT    = -110
 
 [limits]
 max_ipc_msg     = 1048576
