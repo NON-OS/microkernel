@@ -20,7 +20,7 @@
 
 use super::super::model::State;
 use super::scan::clear_list;
-use crate::wifi::{driver_datapath, net_poll_due, net_status, station_source};
+use crate::wifi::{driver_datapath, net_poll_due, net_status, station_source, NetStatus};
 use nonos_libc::mk_uptime_ms;
 use nonos_wifi_client::{find, keeps_state, DriverStage};
 
@@ -68,6 +68,8 @@ fn poll_net(state: &mut State) {
     }
     state.wifi_diag.net_polled_ms = Some(now);
     state.wifi_diag.net = net_status();
+    state.wifi_diag.no_internet = matches!(state.wifi_diag.net, NetStatus::Bound { .. })
+        && crate::wifi::reach_read::no_internet();
     if state.wifi_diag.station.is_none() {
         state.wifi_diag.station = station_source(now as u32);
     }

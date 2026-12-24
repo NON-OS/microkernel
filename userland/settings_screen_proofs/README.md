@@ -15,6 +15,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`tests/screens/wifi_join.rs`](tests/screens/wifi_join.rs#L17 "join") | a failed Wi-Fi join's line, and the passphrase wiped as the join is handed off |
 | [`tests/screens/bt.rs`](tests/screens/bt.rs#L17 "Pairing on the Bluetooth page") | pairing typed by keyboard, every failed-pairing line held to its column, and the Bluetooth goldens |
 | [`tests/screens/scan_list.rs`](tests/screens/scan_list.rs#L17 "scan list") | the Wi-Fi scan list by keyboard, long names wrapped, the signal in words, and its goldens |
+| [`tests/screens/no_internet.rs`](tests/screens/no_internet.rs#L17 "no_internet") | a network that leads nowhere, its words on the Network page and its golden |
 | `tests/goldens/` | the frames the Power card, the Bluetooth page, the Wi-Fi scan list and the Network page are held to, written by `SETUP_GOLDEN=update` |
 
 ## What it proves
@@ -29,6 +30,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | A join refused for a wrong passphrase says to check it, one out of range says it was not heard, and the passphrase typed for it is wiped the moment the join is handed off, so no line after shows it | [`wifi_join.rs:70`](tests/screens/wifi_join.rs#L70 "the_typed_passphrase") |
 | The digits a device shows are typed and taken back with the number keys and Backspace; every line a failed pairing can read, and what Wi-Fi and Bluetooth say with a radio off, fits its column at the usual text; and the page matches its goldens typing at the largest text and with a device lost at the usual | [`bt.rs:109`](tests/screens/bt.rs#L109 "pairing_by_keyboard_matches") |
 | Walked by Down, each scanned network is spoken as its name, whether it is saved, secured or open, and its signal as strong, fair or weak; a network with no name is called one; at every text size each name and note wraps within its row's column and height, a name with no space breaking inside it; and the list matches its goldens at the usual and largest text | [`scan_list.rs:137`](tests/screens/scan_list.rs#L137 "the_scan_list_wraps") |
+| A network that gives an address but nothing past it answers, or a sign-in page, reads "Connected, but no internet" on the Network page, as net.core judged it from the lookups apps asked; Settings asks only net.core and opens nothing, and the page matches its golden | [`no_internet.rs:65`](tests/screens/no_internet.rs#L65 "a_network_that_leads_nowhere") |
 
 ## Run it
 

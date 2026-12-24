@@ -32,10 +32,17 @@ pub const NOT_ANSWERING: &str = "The network service is not answering";
 pub const NO_NETWORK: &str = "No network is running on this boot";
 /// The link is up and DHCP got no answer.
 pub const NO_LEASE: &str = "Connected, but the network gave no address";
+/// The network gave an address, but nothing past it answers: no way out, or
+/// a sign-in page answering for every site.
+pub const NO_INTERNET: &str = "Connected, but no internet";
 
 pub fn link_state(state: &State) -> (ValBuf, Tone) {
     let mut b = ValBuf::new();
     let tone = match state.wifi_diag.net {
+        NetStatus::Bound { .. } if state.wifi_diag.no_internet => {
+            b.push_str(NO_INTERNET);
+            Tone::Warn
+        }
         NetStatus::Bound { .. } => {
             b.push_str("Connected");
             Tone::Ok

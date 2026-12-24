@@ -27,6 +27,7 @@ mod fit;
 mod golden;
 mod keys;
 mod no_card;
+mod no_internet;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod power;
