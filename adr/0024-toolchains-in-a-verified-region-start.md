@@ -7,7 +7,7 @@ on these pages and listed on the
 [conditions](0024-toolchains-in-a-verified-region-start-conditions.md)
 page; not built. A first review rejected the draft; later rounds accepted
 the revisions with conditions. Not to be built before the booted SMP kill
-tests of ADR 0004, its C0, have run and passed. An amendment for unit T8 of the
+tests of ADR 0004, its C0, have run and passed, but for S1 and S3 to S5 of the [units](0024-toolchains-in-a-verified-region-start-units.md#the-order) page. An amendment for unit T8 of the
 [plan](0024-toolchains-in-a-verified-region-plan.md), the route the
 [trust](0024-toolchains-in-a-verified-region-trust.md#at-start) page leaves
 open and finding 6 of the first

@@ -7,16 +7,16 @@ and planted reverts are on the
 
 Each unit lands alone, after a review of its diff, with its tests. The
 review class says which trust path the diff touches; every unit that
-touches one is reviewed as a trust path change. No unit lands before ADR
-0004 C0 has run and passed.
+touches one is reviewed as a trust path change. S2 and S6 to S10 land only
+after ADR 0004 C0 has run and passed; S1 and S3 to S5 may land before it.
 
 | Unit | What lands | Review class | Gate |
 |---|---|---|---|
 | S1 | `starts.rs` in `userland/nonos_toolchain_bundle/src/`: `parse_starts`, `write_starts`, the rules of the [table](0024-toolchains-in-a-verified-region-start-table.md); a fuzz target | trust: its parser decides what the kernel bakes | none: a library |
-| S2 | the seal writes `policy/toolchain_starts.bin` after T7 signs the programs, and refuses a manifest past the ceiling | seals and the trust set | none: a build tool; it writes nothing while no toolchain ships |
-| S3 | `build_toolchain_starts.rs`, `starts.rs` in `src/fs/toolchains/`, `tool_ceiling.rs`, the build refusals, `ROOTS` | trust: what the kernel bakes and the release carries | none: an empty table starts nothing |
+| S2 | the seal writes `policy/toolchain_starts.bin` after T7 signs the programs, refuses a manifest past the ceiling and a program whose PT_LOAD segments span past the 65 536 pages of the loader; `ROOTS` names the file only from the commit of the owner that adds the first sealed table | seals and the trust set | none: a build tool; it writes nothing while no toolchain ships |
+| S3 | `build_toolchain_starts.rs`, `starts.rs` in `src/fs/toolchains/`, `tool_ceiling.rs`, the build refusals | trust: what the kernel bakes and the release carries | none: an empty table starts nothing |
 | S4 | the field `bundle` of `ToolTree`, the child pairs in `is_tool_name`, `TREE_BUNDLES` in vfs, the seed of `/tmp/tc`, the proof that holds the lists equal | the vfs gate and the names check | none: every bundle is none until a table row exists |
-| S5 | `own_toolchain.rs`, the rule of the rooted gate | the vfs gate | none: userland; inert while no tree has a bundle, which a test holds |
+| S5 | `own_toolchain.rs`, the rule of the rooted gate | the vfs gate | none: userland; inert while no tree has a bundle, which a test holds; it waits on the record the order section names |
 | S6 | `fetch_into`, `Shelf::judge`, `stage_from`, `list::held` in `src/fs/toolchains/`; `fetch` rewritten over `fetch_into`; the USB read header sized at 12 bytes; `READ_HELD_MAX` and its proof over the ahci, virtio, nvme, wire and usb reads | the chunk check, a T4 trust path | `stage_from` only behind `nonos-staged-load`; `fetch_into` on every build, the vfs answer unchanged |
 | S7 | the call: its number, `toolchain_start/` with `BundleRoute`, `Form::Toolchain`, the gate `can_ipc` in the cap table, the entry mark and the one-entry cap, a fifth record place, the claim given back in `finish`, `spawn_staged_start`, `ends_with` with `ended_with` in the list of teardown, the state lock held across the enqueue, `end` taking `ends_with`, the `RUNS` record before the queue, the ceiling at step 13 and as the last mask of the install; the ADR 0004 pages it amends | spawn and the stage books | behind `nonos-staged-load`; without it EPERM at step 5 |
 | S8 | the chain: `Form::ToolchainChild`, the chain record, depth, live count, the child root the kernel makes, child pairs, the root reservation timed from `route_free_at`, the retry cap of the Terminal, `ChainState` with `spent` set in `make_dying`, the charge, the chain case of `agrees` | spawn and the start rule | behind `nonos-staged-load` |
@@ -25,8 +25,8 @@ touches one is reviewed as a trust path change. No unit lands before ADR
 
 ## The order
 
-S1 to S5 change no start and can land before the flip; S5 is inert until a
-row of S4 names a bundle, which only a table of S2 brings. S6 lands with
+S1 and S3 to S5 change no start and touch no stage book, kill or teardown path, which C0 proves, so they may land before C0; S5 is inert until a
+row of S4 names a bundle, which only a table of S2 brings. S5 and S8 wait on a record that says how a run reads the certificate, manifest and trailer of a chain start, which the rooted gate refuses today. S2 waits on T7 and C0. S6 lands with
 the vfs answer held equal by the T4 tests. S7 and S8 land behind the
 feature. S9 lands after S7. S10 runs after the flip, T5 and T7.
 
