@@ -1,8 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Proofs for the AML device scan: an I2C controller is found by its own
 //! `_HID` with its MMIO and interrupt, a touchpad `_HID` is never mistaken for
-//! a controller, the scan is panic-free on arbitrary bytes, and a NameString
-//! or PkgLength ends exactly where its bytes do.
+//! a controller, the scan is panic-free on arbitrary bytes, a damaged device
+//! still gives a `_HID` of one shape and a `_CRS` inside its body, and a
+//! NameString or PkgLength ends exactly where its bytes do.
 
 use crate::arch::x86_64::acpi::aml::controller::{
     find_i2c_controller_devices, parse_controller_crs,
@@ -79,4 +80,32 @@ fn a_pkg_length_reads_each_following_byte_above_the_lead_nibble() {
     assert_eq!(read_pkg_length(&[0x45, 0x12], 0), Some((0x125, 2)));
     assert_eq!(read_pkg_length(&[0x85, 0x12, 0x34], 0), Some((0x34125, 3)));
     assert_eq!(read_pkg_length(&[0x85, 0x12], 0), None, "a following byte missing");
+}
+
+#[test]
+fn a_damaged_device_keeps_its_hid_shape_and_its_crs_inside_it() {
+    use crate::arch::x86_64::acpi::aml::device_scopes;
+    let inside = |inner: &[u8], outer: &[u8]| {
+        let (i, o) = (inner.as_ptr() as usize, outer.as_ptr() as usize);
+        i >= o && i + inner.len() <= o + outer.len()
+    };
+    let good = device(b"TPD0", PNP0C50, &crs_buffer(&i2c_serial_bus(0x15)));
+    assert_eq!(&device_scopes(&good)[0].hid, b"PNP0C50\0");
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    for _ in 0..20_000 {
+        let mut raw = good.clone();
+        for _ in 0..3 {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let at = (x >> 8) as usize % raw.len();
+            raw[at] = [0x0D, 0x0C, 0x0A, 0x0B, 0x00, 0x5B, 0x82, x as u8][(x >> 40) as usize % 8];
+        }
+        for s in device_scopes(&raw) {
+            let n = s.hid.iter().position(|c| *c == 0).unwrap_or(8);
+            assert!(n > 0 && s.hid[n..].iter().all(|c| *c == 0), "{:?}", s.hid);
+            assert!(inside(s.body, &raw));
+            assert!(s.crs.is_none_or(|c| inside(c, s.body)));
+        }
+    }
 }

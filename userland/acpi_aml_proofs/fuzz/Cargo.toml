@@ -60,4 +60,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "aml_hid"
+path = "fuzz_targets/aml_hid.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
