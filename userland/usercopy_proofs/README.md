@@ -33,9 +33,9 @@ the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questio
   No byte reaches the frame after it left
   ([`check.rs:321`](src/check.rs#L321 "a byte reached a frame")), a refused copy has moved a
   prefix and nothing else, and a reader answers with every byte or none.
-- `data_calls` ([`data.rs:27`](src/check/data.rs#L27 "pub fn data_calls")): the same windows,
-  and the user object calls, MkDataFeed and local_image's copy and digest on ranges
-  near them. Each answers as the call's words, the policy and the page states say, a
+- `data_calls` ([`data.rs:28`](src/check/data.rs#L28 "pub fn data_calls")): the same windows,
+  and the user object calls, MkDataFeed, the crypto calls' vector readers and
+  local_image's copy and digest on ranges near them. Each answers as the call's words, the policy and the page states say, a
   put or a feed keeps exactly the caller's bytes, a read writes exactly what it
   answers, and a refused call moves no byte either way.
 
@@ -61,7 +61,8 @@ test heap refuses every allocation of a thread that asks it to, and counts them
 (`src/syscall/microkernel/store_read.rs`) and MkDriveRead
 (`src/syscall/microkernel/drive_read.rs`), the buffers of the user object calls
 (`src/syscall/microkernel/data/user_obj.rs`), the piece of MkDataFeed
-(`src/syscall/microkernel/data/feed.rs`), the usercopy `take_buffer` and the
+(`src/syscall/microkernel/data/feed.rs`), the vector readers of the crypto calls
+(`src/syscall/dispatch/crypto/{aead,primitives}/copy.rs`), the usercopy `take_buffer` and the
 `Payload` of `src/ipc/nonos_channel` each answer ENOMEM and move no byte, where an
 infallible allocation would end in the OOM path; a range the caller does not hold is
 refused before the heap is asked. The volume behind the data read and the store

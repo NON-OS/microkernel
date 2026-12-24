@@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
 /// The file under src/syscall, the buffer, and the text that bounds it,
 /// which comes before it in the file or in its size.
 const SITES: &[(&str, &str, &str)] = &[
-    ("dispatch/crypto/primitives/copy.rs", "vec![0u8; len as usize]", "len as usize > max"),
-    ("dispatch/crypto/aead/copy.rs", "vec![0u8; len as usize]", "len as usize > max_len"),
+    ("dispatch/crypto/primitives/copy.rs", ".resize(len, 0u8)", "take_buffer(len)"),
+    ("dispatch/crypto/aead/copy.rs", ".resize(len, 0u8)", "take_buffer(len)"),
     ("dispatch/crypto/random.rs", "vec![0u8; len as usize]", "len > 4096"),
     (
         "dispatch/router/admin/policy_push/string_arg.rs",
