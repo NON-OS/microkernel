@@ -83,7 +83,7 @@ pub fn metrics() -> Metrics {
         side_first_y: px(SIDE_FIRST_Y),
         first_row_y: px(FIRST_ROW_Y),
         grid_top: px(GRID_TOP),
-        grid_cell_w: px(GRID_CELL_W),
+        grid_cell_w: grid_cell_w(px(GRID_CELL_W)),
         grid_cell_h: grid_cell_h(px(GRID_CELL_H)),
         section_gap: px(SECTION_GAP),
         info_w: px(INFO_W),
