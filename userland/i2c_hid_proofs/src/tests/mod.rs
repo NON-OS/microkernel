@@ -29,6 +29,7 @@ mod descs;
 mod digitizers;
 mod doorbell_tests;
 mod driven;
+mod drop_tests;
 mod feature_edge_tests;
 mod fixture;
 mod frames;

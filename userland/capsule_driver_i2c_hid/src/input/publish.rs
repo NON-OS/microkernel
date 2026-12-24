@@ -46,7 +46,5 @@ pub fn publish(state: &mut State, sample: MouseSample) {
         }
     }
     state.last_buttons = sample.buttons;
-    if !ok {
-        state.post_failures = state.post_failures.wrapping_add(1);
-    }
+    super::dropped::note(state, ok);
 }
