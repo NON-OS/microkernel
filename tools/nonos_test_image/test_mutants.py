@@ -46,7 +46,7 @@ LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need"
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_test_image.test_rows",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_test_image.test_rows",
                                "nonos_test_image.test_walk", "nonos_test_image.test_judge",
                                "nonos_test_image.test_sizes", "nonos_test_image.test_region"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

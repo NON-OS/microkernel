@@ -35,7 +35,7 @@ COPY = ("tools/nonos-image-twice", "tools/nonos_image_twice")
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_image_twice.test_rebuild",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_image_twice.test_rebuild",
                                "nonos_image_twice.test_command"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode

@@ -22,7 +22,7 @@ MUTANTS = json.loads((HERE / "mutants.json").read_text())
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_own_keys.test_keys", "nonos_own_keys.test_seal"],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_own_keys.test_keys", "nonos_own_keys.test_seal"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=120).returncode
     except subprocess.TimeoutExpired:

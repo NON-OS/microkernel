@@ -26,7 +26,7 @@ SUITE = ("nonos_kernel_replay.test_footer", "nonos_kernel_replay.test_judge",
 
 def suite(tree):
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", *SUITE], cwd=tree / "tools",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", *SUITE], cwd=tree / "tools",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300).returncode
     except subprocess.TimeoutExpired:
         return 1

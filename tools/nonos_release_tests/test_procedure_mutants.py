@@ -43,7 +43,7 @@ SUITES = sorted({m["suite"] for m in MUTANTS})
 
 def suite(tree: Path, name: str) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", name],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", name],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

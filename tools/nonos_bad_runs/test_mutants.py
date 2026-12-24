@@ -22,7 +22,7 @@ FILES = ("nonos-ci/attack_suite_check.py",)
 
 def suite(tree):
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_bad_runs.test_bad_runs"], cwd=tree / "tools",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_bad_runs.test_bad_runs"], cwd=tree / "tools",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300).returncode
     except subprocess.TimeoutExpired:
         return 1

@@ -36,7 +36,7 @@ COPY = ("tools/nonos_sbom/__init__.py", "tools/nonos_sbom/image.py", "tools/nono
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_sbom.test_image"],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_sbom.test_image"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:
