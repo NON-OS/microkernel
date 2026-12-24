@@ -32,9 +32,10 @@ class EpochWithoutGitTests(unittest.TestCase):
     def test_make_gives_the_pinned_time_on_every_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp) / "src"
-            (tree / "mk").mkdir(parents=True)
+            (tree / "mk" / "top").mkdir(parents=True)
             (tree / "tools" / "nix").mkdir(parents=True)
             shutil.copy(ROOT / "mk" / "00-config.mk", tree / "mk" / "00-config.mk")
+            shutil.copy(ROOT / "mk" / "top" / "choice.mk", tree / "mk" / "top" / "choice.mk")
             shutil.copy(ROOT / "tools" / "nix" / "source-date-epoch", tree / "tools" / "nix" / "source-date-epoch")
             first, second = epoch_in(tree), epoch_in(tree)
         self.assertEqual(first, PINNED)
