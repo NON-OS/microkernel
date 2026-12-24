@@ -21,7 +21,7 @@ use crate::settings::schema::rows::{Block, Live, Pill, Row};
 pub const WIFI: &[Block] = &[
     Block {
         title: "Wi-Fi",
-        note: Some("Off leaves the network and stops every scan and join. W switches it."),
+        note: Some("Off leaves the network and sends nothing: no scan, no join. W switches it."),
         pill: Pill::Radio,
         rows: &[Row::Field(Field::WifiRadio)],
     },
