@@ -21,6 +21,7 @@ use super::fields::each_field;
 use super::head::{Framing, Head, Scan};
 use super::location::location;
 use super::mime::Mime;
+use super::refusal::Refusal;
 
 /* The fields of the final response, and its framing: rule 1 of RFC 9112
 6.3 (no content for 1xx, 204, 304), then Transfer-Encoding over
@@ -61,7 +62,7 @@ pub fn read_fields(fields: &[u8], status: u16, http10: bool, body_at: usize) -> 
         match length {
             Length::Absent => Framing::Close,
             Length::Is(n) => Framing::Length(n),
-            Length::Invalid => return Scan::Bad,
+            Length::Invalid => return Scan::Bad(Refusal::BadLength),
         }
     };
     close |= http10 && !keep;

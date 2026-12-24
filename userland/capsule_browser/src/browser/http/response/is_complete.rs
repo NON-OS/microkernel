@@ -24,7 +24,7 @@ repair. A close-delimited body is never known to be complete here. */
 pub fn is_complete(raw: &[u8]) -> bool {
     let h = match scan(raw) {
         Scan::More => return false,
-        Scan::Bad => return true,
+        Scan::Bad(_) => return true,
         Scan::Head(h) => h,
     };
     let body = &raw[h.body_at..];

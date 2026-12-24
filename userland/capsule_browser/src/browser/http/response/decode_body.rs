@@ -20,42 +20,60 @@ use crate::browser::http::chunked;
 
 use super::codings::Coding;
 use super::head::{Framing, Head};
+use super::refusal::{unfinished, Refusal};
 use super::undo_coding::undo;
 
 /* The body of the final response with its transfer and content codings
 undone (last applied first), and whether all of it arrived. With
 `partial`, a body cut short by its framing or its coding comes back
 as far as it goes; without, only a complete body does. Malformed
-framing or coding, or a coding this browser lacks, is None. */
-pub fn decode_body<'a>(raw: &'a [u8], h: &Head, partial: bool) -> Option<(Cow<'a, [u8]>, bool)> {
+framing or coding, or a coding this browser lacks, is refused with
+why. */
+pub fn decode_body<'a>(
+    raw: &'a [u8],
+    h: &Head,
+    partial: bool,
+) -> Result<(Cow<'a, [u8]>, bool), Refusal> {
     if h.framing == Framing::Empty {
-        return Some((Cow::Borrowed(&raw[..0]), true));
+        return Ok((Cow::Borrowed(&raw[..0]), true));
     }
     if h.content.undecodable || h.transfer.undecodable {
-        return None;
+        return Err(Refusal::UnknownCoding);
     }
-    let (mut body, mut complete) = match h.framing {
+    let (mut body, framed) = match h.framing {
         Framing::Empty => (Cow::Borrowed(&raw[..0]), true),
         Framing::Length(n) => {
             let n = usize::try_from(n).unwrap_or(usize::MAX);
             (Cow::Borrowed(&raw[..n.min(raw.len())]), raw.len() >= n)
         }
-        Framing::Chunked if partial => {
-            let (b, done) = chunked::decode_partial(raw)?;
+        Framing::Chunked if !partial => match chunked::decode(raw) {
+            Some(b) => (Cow::Owned(b), true),
+            None if chunked::decode_partial(raw).is_some() => (Cow::Borrowed(&raw[..0]), false),
+            None => return Err(Refusal::BadChunks),
+        },
+        Framing::Chunked => {
+            let (b, done) = chunked::decode_partial(raw).ok_or(Refusal::BadChunks)?;
             (Cow::Owned(b), done)
         }
-        Framing::Chunked => (Cow::Owned(chunked::decode(raw)?), true),
         Framing::Close => (Cow::Borrowed(raw), true),
     };
+    if !(framed || partial) {
+        return Err(unfinished(h, raw));
+    }
+    let mut complete = framed;
     let te = h.transfer.as_slice();
     let te = if h.framing == Framing::Chunked { &te[..te.len() - 1] } else { te };
     for &c in te.iter().rev().chain(h.content.as_slice().iter().rev()) {
         if c == Coding::Chunked {
-            return None;
+            return Err(Refusal::BadCoding);
         }
-        let (out, done) = undo(c, &body, partial)?;
+        let (out, done) = undo(c, &body, partial).ok_or(Refusal::BadCoding)?;
         body = Cow::Owned(out);
         complete &= done;
     }
-    (complete || partial).then_some((body, complete))
+    if complete || partial {
+        Ok((body, complete))
+    } else {
+        Err(unfinished(h, raw))
+    }
 }
