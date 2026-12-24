@@ -52,11 +52,18 @@ where
     if stuck.is_some() {
         queue.bound_next(sender);
     }
-    let lost = matches!(done, Err(NvmeError::AdminCommandFailed)) && queue.namespace_lost();
+    let failed = matches!(done, Err(NvmeError::AdminCommandFailed));
+    let lost = failed && queue.namespace_lost();
+    let past_end = failed && queue.lba_out_of_range();
     reply(tx, done.map_err(|e| if lost { E_NODEV } else { queue.failure_status(e) }));
     if lost {
         say_lost(queue.namespace());
         *io = None;
+        return;
+    }
+    // A block past the namespace's end: it may have shrunk under the queue.
+    if past_end {
+        super::resize::refresh(device, admin, io);
         return;
     }
     let Some(cid) = stuck else { return };

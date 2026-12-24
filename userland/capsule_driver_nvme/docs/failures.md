@@ -57,8 +57,13 @@ The controller registers and completion entries are treated as hostile:
   once on the console in plain words and takes the I/O queue with it: every
   later read, write or flush of its files is answered `E_NODEV` at once. A
   Namespace Not Ready with Do Not Retry clear is sent again. The driver asks
-  for no Asynchronous Event, so a namespace that only changes size is not
-  seen.
+  for no Asynchronous Event, so it reads the namespace's Identify page again
+  where a change shows ([`resize.rs`](../src/recover/resize.rs)): when the
+  kernel asks the capacity, and when a command is answered LBA Out of Range
+  (80h). A new size is taken and said once in plain words; no namespace, an
+  empty one, metadata or another block size takes the queue as a deleted one
+  does. A drive whose CSTS reads all ones is taken as gone first, with no
+  command sent, so asking the capacity of a pulled drive does not wait.
 - Registers. CAP, ASQ and ACQ move as two 32-bit accesses, low dword first.
   With MSI-X refused, INTMS is set to all ones after the enable, so a pin or
   MSI interrupt nothing services cannot stay asserted.

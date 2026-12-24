@@ -22,5 +22,6 @@ mod driver;
 mod plan;
 mod rebuild;
 mod request;
+pub mod resize;
 mod stalled;
 mod state;

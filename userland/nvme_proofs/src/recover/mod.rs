@@ -48,6 +48,10 @@ mod request;
 mod request_tests;
 #[cfg(test)]
 mod reset_tests;
+#[path = "../../../capsule_driver_nvme/src/recover/resize.rs"]
+pub mod resize;
+#[cfg(test)]
+mod resize_tests;
 #[cfg(test)]
 mod script;
 #[cfg(test)]

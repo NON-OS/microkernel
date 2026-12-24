@@ -13758,6 +13758,7 @@
    "userland/capsule_driver_nvme/src/recover/plan.rs",
    "userland/capsule_driver_nvme/src/recover/rebuild.rs",
    "userland/capsule_driver_nvme/src/recover/request.rs",
+   "userland/capsule_driver_nvme/src/recover/resize.rs",
    "userland/capsule_driver_nvme/src/recover/stalled.rs",
    "userland/capsule_driver_nvme/src/recover/state.rs",
    "userland/capsule_driver_nvme/src/regs",
