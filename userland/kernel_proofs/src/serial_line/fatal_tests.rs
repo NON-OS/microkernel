@@ -67,7 +67,8 @@ const FATAL: [&str; 7] = [
 #[test]
 fn every_fatal_line_goes_whole_through_the_fatal_writer() {
     for (i, src) in FATAL.iter().enumerate() {
-        assert!(src.contains(".end_fatal();"), "fatal file {i} writes through end_fatal");
+        let fatal = src.contains(".end_fatal();") || src.contains(".end_fatal_unkept();");
+        assert!(fatal, "fatal file {i} writes through end_fatal");
         assert!(!src.contains("serial::print("), "fatal file {i} prints no piece");
         assert!(!src.contains("print_hex_u64("), "fatal file {i} prints no hex piece");
     }

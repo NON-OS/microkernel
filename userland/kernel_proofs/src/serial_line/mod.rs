@@ -46,6 +46,10 @@ mod core {
         super::print::line(s);
     }
 
+    pub fn write_fatal_line_unkept(s: &[u8]) {
+        super::print::line_unkept(s);
+    }
+
     pub fn try_write_line(s: &[u8]) {
         super::print::line(s);
     }
@@ -70,10 +74,10 @@ mod ends_tests;
 #[cfg(test)]
 mod fatal_tests;
 #[cfg(test)]
-mod unkept_tests;
-#[cfg(test)]
 mod fault_order_tests;
 #[cfg(test)]
 mod lost_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod unkept_tests;
