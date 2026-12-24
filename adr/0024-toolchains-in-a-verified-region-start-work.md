@@ -90,9 +90,9 @@ lay them.
   was told, and reports each that is missing, a link, a directory or too
   long without copying it. A copied program is a local build, as any file
   a person builds.
-- **The word.** 16 random letters and digits a start, so a later process
-  that takes pid T after it wraps cannot name the root of an earlier T it
-  was never told of: a caller held to no root cannot list a tool tree.
+- **The word.** 16 random letters and digits a start, and never a word all
+  of `-`, which the Terminal refuses before the call; so a later process that takes pid T after it
+  wraps cannot name the root of an earlier T it was never told of: a caller held to no root cannot list a tool tree.
 
 ## Why not the alternatives
 
@@ -120,5 +120,5 @@ so it reads the inputs and writes the outputs of the run that started it;
 | S5 | same file | after pid T ends, a reap removes every `t.<T>.*` root, and a write after it is taken by the next | the sweep made of links alone |
 | S5 | same file; the code of each refusal in `vfs_start_errno_tests.rs` | pid T removes its root and what lies outside `work`, but reads or writes nothing outside `work`; a request from a thread of T that is not T is ENOENT; in a tree with no bundle `starter_work` grants nothing | the tgid looked up from the sender |
 | S7 | `kernel_proofs/src/syscall/microkernel/toolchain_start_tests.rs`, more | a root start roots the run at `<tree>/t.<T>.<word>` with `cwd=<root>/work` in the header; a word off the rule is EINVAL; a live run of the same root is EEXIST | the root taken from `run_root` |
-| S9 | `terminal_line_proofs/src/shell/toolchain_work_tests.rs` | inputs from `--in` and from the arguments; `..`, absolute, links and bounds refused before the call; only named regular outputs copied back | every file of `work` copied back |
+| S9 | `terminal_line_proofs/src/shell/toolchain_work_tests.rs` | inputs from `--in` and from the arguments; `..`, absolute, links, bounds and a root word all of `-` refused before the call; only named regular outputs copied back | every file of `work` copied back |
 | S9 | same file | `.`, a directory, a hidden name and the word after `-o` are no default input; a lay that fails midway leaves no root; an output past 256 MiB read is not copied; the root is removed after the wait | a directory taken as a default input |
