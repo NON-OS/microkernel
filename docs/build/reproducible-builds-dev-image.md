@@ -36,8 +36,15 @@ built, or fetched from a cache other than the public one, is built again by
 `nix-store --realise --check`, which fails when an output comes out other
 bytes; the walk stops at fixed-output derivations and at outputs the public
 cache signed (`plan`,
-[`tools/nonos_image_twice/rebuild.py:66`](../../tools/nonos_image_twice/rebuild.py#L66 "plan")).
-Each output that differs is named with each file in it that does.
+[`tools/nonos_image_twice/rebuild.py:70`](../../tools/nonos_image_twice/rebuild.py#L70 "plan")).
+Each output that differs is named with each file in it that does, and in a
+NONOS-TOOLS pack each file inside the pack.
+`tools/nonos-image-twice --packs` builds no image: it builds the upstream
+of each pack `tools/nix/store.json` lays in NONOS-TOOLS (java-test, r-test)
+and builds it again with `--check`. The kernel bakes the records of those
+packs from the capsule that carries each, the output the seal packs from,
+so one seal reads one pack; a pack that is not the same bytes twice still
+gives another image each build, and this names it on one build of each.
 
 Every key the copy signs with must be the same file in both builds. make
 makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default

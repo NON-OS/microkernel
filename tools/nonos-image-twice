@@ -20,6 +20,7 @@ are the same bytes; when not, name what differs.
     tools/nonos-image-twice [--profile city]       build twice, then compare
     tools/nonos-image-twice --no-network           each build with no network
     tools/nonos-image-twice --compare A.img B.img  compare two images
+    tools/nonos-image-twice --packs                build each NONOS-TOOLS pack twice
 
 Between the two seals every derivation of the image this machine built is
 built a second time from the same inputs, by Nix, which names each output
@@ -30,7 +31,14 @@ are compared. A region is the GPT's primary header or entry array, a
 partition by its name, or "outside every partition" (the store at LBA 256
 and the backup table among it). Inside a differing FAT partition, the ESP,
 each file is named with the field that differs. Exit 0 when every
-derivation and the images match, 1 when anything does not."""
+derivation and the images match, 1 when anything does not.
+
+--packs builds no image: from the checkout, each upstream build whose pack
+tools/nix/store.json lays in NONOS-TOOLS (java-test, r-test) is built, then
+built again with --check, and each file inside a pack that differs is
+named. The kernel bakes the records of those packs and the seal lays them
+only when they match, so a pack that is not the same bytes twice stops the
+seal of the image; this finds it first, on one build of each."""
 
 import argparse
 import hashlib
@@ -159,6 +167,37 @@ def entries(paths, store=None):
     return out
 
 
+def twice(drvs, where):
+    """Build `drvs` a second time with --check; 0 when each gives the same
+    bytes, 1 naming each output that does not and each file in it."""
+    r = subprocess.run(["nix-store", "--realise", "--check", "--keep-going", "--keep-failed", *drvs],
+                       cwd=where, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    pairs = rebuild.differing(r.stderr)
+    for out, second in pairs:
+        print(f"image-twice: {out} came out other bytes when built again")
+        for line in rebuild.named(out, second):
+            print(f"  {line}")
+    if r.returncode and not pairs:
+        print(f"image-twice: the second build failed:\n{r.stderr.strip()}")
+    return 1 if r.returncode or pairs else 0
+
+
+def packs_again():
+    """Build the upstream of each NONOS-TOOLS pack twice, from the checkout."""
+    slugs = rebuild.packs(ROOT / "tools/nix/store.json")
+    if not slugs:
+        print("image-twice: tools/nix/store.json lays no pack in NONOS-TOOLS")
+        return 1
+    run = lambda *cmd: subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    drvs = [run(*NIX, "eval", "--raw", f".#upstream-{s}.drvPath").strip() for s in slugs]
+    print(f"image-twice: building {', '.join(slugs)}, then each a second time")
+    subprocess.run(["nix-store", "--realise", *drvs], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    if twice(drvs, ROOT):
+        return 1
+    print(f"image-twice: {len(slugs)} packs the same bytes twice: {', '.join(slugs)}")
+    return 0
+
+
 def again(name):
     """Build every derivation of the image a second time; 0 when each gives
     the same bytes, 1 naming each that does not."""
@@ -173,16 +212,7 @@ def again(name):
     print(f"image-twice: building the {len(check)} derivations of {name} this machine built a second time")
     if first:
         subprocess.run(["nix-store", "--realise", *first], cwd=TREE, check=True, stdout=subprocess.DEVNULL)
-    r = subprocess.run(["nix-store", "--realise", "--check", "--keep-going", "--keep-failed", *check],
-                       cwd=TREE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    pairs = rebuild.differing(r.stderr)
-    for out, second in pairs:
-        print(f"image-twice: {out} came out other bytes when built again")
-        for line in rebuild.named(out, second):
-            print(f"  {line}")
-    if r.returncode and not pairs:
-        print(f"image-twice: the second build failed:\n{r.stderr.strip()}")
-    return 1 if r.returncode or pairs else 0
+    return twice(check, TREE)
 
 
 def main(argv=None):
@@ -190,9 +220,12 @@ def main(argv=None):
     ap.add_argument("--profile", default="city")
     ap.add_argument("--compare", nargs=2, metavar="IMG")
     ap.add_argument("--no-network", action="store_true", help="build each image with no network")
+    ap.add_argument("--packs", action="store_true", help="build each NONOS-TOOLS pack twice, and no image")
     a = ap.parse_args(argv)
     if a.compare:
         return compare(*a.compare)
+    if a.packs:
+        return packs_again()
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
     held = [shutil.copyfile(build(a.profile, a.no_network), keep / "first.img") and key_hashes()]
     built = again(attr(a.profile))
