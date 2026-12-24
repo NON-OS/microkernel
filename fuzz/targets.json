@@ -1473,6 +1473,10 @@
     {
       "crate": "userland/kernel_proofs",
       "target": "wx_calls"
+    },
+    {
+      "crate": "userland/kernel_proofs",
+      "target": "consent_publish"
     }
   ],
   "not_in_ci": [
