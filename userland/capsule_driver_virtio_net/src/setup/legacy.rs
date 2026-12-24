@@ -21,6 +21,7 @@
 
 use super::driver::Driver;
 use super::stage::stage;
+use super::LinkSaid;
 use super::{config, dma_set, irq, pci, queues, registers, station};
 use crate::constants::{NET_CFG_STATUS, Q_RX, VIRTIO_NET_F_STATUS};
 use crate::discover::Found;
@@ -55,5 +56,6 @@ pub fn run(dev: Found, claim_epoch: u64) -> Result<Driver, &'static str> {
         mac,
         status_supported: config::feature_enabled(negotiated, VIRTIO_NET_F_STATUS),
         net_status_offset: NET_CFG_STATUS,
+        link_said: LinkSaid::new(),
     })
 }

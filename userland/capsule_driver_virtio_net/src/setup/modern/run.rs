@@ -26,6 +26,7 @@ use nonos_virtio::{map_window, ModernCaps, Need, VirtioError};
 
 use super::super::driver::Driver;
 use super::super::stage::stage;
+use super::super::LinkSaid;
 use super::super::{dma_set, pci, station};
 use super::{config, queues};
 use crate::clock::expired_after;
@@ -67,5 +68,6 @@ pub fn run(dev: Found, claim_epoch: u64, caps: &ModernCaps) -> Result<Driver, &'
         mac,
         status_supported: features & (1 << VIRTIO_NET_F_STATUS) != 0,
         net_status_offset: NET_CFG_STATUS,
+        link_said: LinkSaid::new(),
     })
 }

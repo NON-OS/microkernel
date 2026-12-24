@@ -33,7 +33,10 @@ that stays full for two seconds with the link up is a stopped device: the
 capsule logs `transmit stalled`, resets and releases it, and brings it up again
 with the same station address (init restarts no driver); one that stalls
 again without completing a frame is reset after a wait that doubles, up to a
-minute, and logged once per step. Every wait is by the uptime clock. Empty RX
+minute, and logged once per step. The link, asked every second by net.core,
+is said on the console for the first answer and each change: `virtio-net:
+link up`, or `virtio-net: link down: the host reports no link on this network
+device`; a device that reports no link status is up. Every wait is by the uptime clock. Empty RX
 is non-fatal. Protocol parsing never enters this driver.
 
 ## Current implemented surface

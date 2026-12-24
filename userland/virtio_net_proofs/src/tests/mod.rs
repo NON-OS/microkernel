@@ -34,6 +34,7 @@ mod legacy_queue_tests;
 mod legacy_refused_tests;
 mod legacy_reset_tests;
 mod limits_tests;
+mod link_line_tests;
 mod master_legacy_tests;
 mod master_modern_refused_tests;
 mod master_modern_tests;
