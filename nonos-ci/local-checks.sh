@@ -39,6 +39,20 @@ step() { # NAME COMMAND...
 stubs() {
     ! git diff "$base..HEAD" | grep -E 'todo!\(|unimplemented!\(|^\+\s*sorry\b|\bby sorry\b|^\+\s*admit\s*$'
 }
+# Every shell script of the build, the checks and the tools is read by bash
+# without being run: a line kept twice by a merge stops here, not at the
+# release workflow. The first line of each names the shell; the sealed tests
+# of benchmarks are bodies another script wraps.
+scripts_parse() {
+    local file bad=0
+    while IFS= read -r file; do
+        case "$(head -n 1 "$file")" in
+            *zsh*|*fish*) continue ;;
+        esac
+        bash -n "$file" || bad=1
+    done < <(git ls-files '*.sh' ':!benchmarks' ':!third_party' ':!userland/upstream-src')
+    return "$bad"
+}
 # The demo screens mount the apps over a stand-in for libc
 # (userland/demo_screen_proofs/libc_shim): a libc call an app gains that the
 # stand-in lacks fails here, not on main. Built only when the unit touches
@@ -120,6 +134,7 @@ extracted() {
 }
 
 step "no stubs" stubs
+step "shell scripts parse" scripts_parse
 step "unit check" python3 tools/nonos-unit-check --base "$base"
 step "safety comments" safety
 step "lint switches" python3 scripts/check_allows.py --since "$base"
