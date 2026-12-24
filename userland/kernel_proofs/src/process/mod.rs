@@ -66,6 +66,9 @@ mod bridge_rows;
 mod peer_rows_tests;
 
 // A kill during a capsule spawn: the install is whole with respect to it.
+// The context a supervisor hands back is one from_words took.
+#[cfg(test)]
+mod foreign_answer_tests;
 #[cfg(test)]
 mod spawn_kill_tests;
 // A spawn refused at any step: no half-made process is left.
