@@ -45,9 +45,23 @@ pub struct InputEvent {
 
 thread_local! {
     static POSTED: RefCell<Vec<InputEvent>> = const { RefCell::new(Vec::new()) };
+    static REFUSE: core::cell::Cell<u64> = const { core::cell::Cell::new(0) };
+}
+
+/// The errno the kernel answers a post with when its input queue is full.
+const ENOMEM: i64 = 12;
+
+/// The next `n` posts on this thread find the queue full: refused, not kept.
+pub fn refuse_posts(n: u64) {
+    REFUSE.with(|r| r.set(n));
 }
 
 pub fn mk_input_event_post(ev: *const InputEvent) -> i64 {
+    let left = REFUSE.with(|r| r.get());
+    if left > 0 {
+        REFUSE.with(|r| r.set(left - 1));
+        return -ENOMEM;
+    }
     // SAFETY: the caller hands a live InputEvent, as the real call requires.
     POSTED.with(|p| p.borrow_mut().push(unsafe { *ev }));
     0

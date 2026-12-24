@@ -17831,6 +17831,7 @@
    "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_vmmouse/src/backdoor.rs",
    "userland/capsule_driver_vmmouse/src/constants.rs",
+   "userland/capsule_driver_vmmouse/src/dropped.rs",
    "userland/capsule_driver_vmmouse/src/packet.rs",
    "userland/capsule_driver_vmmouse/src/post.rs",
    "userland/capsule_driver_vmmouse/src/say.rs",

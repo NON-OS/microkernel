@@ -17,11 +17,11 @@
 //! A packet onto the kernel input ring, in order: the position or the
 //! motion, the wheel, then each button that changed. A post the ring
 //! refuses is dropped, as every input driver drops it: the next packet
-//! carries the position anew.
+//! carries the position anew. Each refusal is counted and said (dropped.rs).
 
 use nonos_libc::{
-    input_abs_scale, slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
-    INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
+    input_abs_scale, slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN,
+    INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
 };
 
 use crate::constants::RANGE_MAX;
@@ -76,5 +76,7 @@ fn send(kind: u16, code: u32, at: (i32, i32), delta: (i32, i32)) -> bool {
         delta_y: delta.1,
         timestamp_ns: 0,
     };
-    input_event_post(&ev) >= 0
+    let ok = input_event_post(&ev) >= 0;
+    crate::dropped::note(ok);
+    ok
 }

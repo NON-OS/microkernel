@@ -15,5 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod bring_up;
+mod dropped;
 mod serve;
 mod util;

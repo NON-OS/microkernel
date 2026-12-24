@@ -27,7 +27,7 @@ mod vendor;
 
 pub use backdoor::{backdoor_calls, backdoor_present, mk_hv_backdoor, set_host, Host};
 pub use input::{
-    input_abs_scale, mk_input_event_post, posted, InputEvent, INPUT_ABS_MAX,
+    input_abs_scale, mk_input_event_post, posted, refuse_posts, InputEvent, INPUT_ABS_MAX,
     INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL,
     INPUT_KIND_WHEEL,
 };

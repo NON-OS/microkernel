@@ -22,8 +22,31 @@ use nonos_libc::slice::bytes::debug_line;
 const NAME: &[u8] = b"driver.vmmouse: ";
 
 pub fn up(version: u32) {
-    let mut d = [0u8; 10];
-    line(&[b"up, backdoor version ", dec(version, &mut d), b", absolute pointer on"]);
+    let mut d = [0u8; 20];
+    line(&[b"up, backdoor version ", dec(u64::from(version), &mut d), b", absolute pointer on"]);
+}
+
+/// The first post of a run the kernel's input queue refused (dropped.rs).
+pub fn dropping() {
+    line(&[b"the system's input queue is full; pointer input is being dropped"]);
+}
+
+/// A run of refused posts has reached `n`.
+pub fn dropping_still(n: u64) {
+    let mut d = [0u8; 20];
+    line(&[dec(n, &mut d), b" pointer events dropped so far; the queue is full"]);
+}
+
+/// Posts get through again: `n` were dropped in the run, `total` since start.
+pub fn dropped(n: u64, total: u64) {
+    let (mut a, mut b) = ([0u8; 20], [0u8; 20]);
+    line(&[
+        b"pointer input gets through again; ",
+        dec(n, &mut a),
+        b" events were dropped (",
+        dec(total, &mut b),
+        b" since start): the pointer may have jumped or a click gone missing",
+    ]);
 }
 
 pub fn lost() {
@@ -35,7 +58,7 @@ pub fn back() {
 }
 
 fn line(parts: &[&[u8]]) {
-    let mut out = [0u8; 96];
+    let mut out = [0u8; 192];
     let mut n = 0;
     for &b in NAME.iter().chain(parts.iter().flat_map(|p| p.iter())) {
         if n == out.len() - 1 {
@@ -48,7 +71,7 @@ fn line(parts: &[&[u8]]) {
     let _ = debug_line(&out[..n + 1]);
 }
 
-fn dec(mut v: u32, buf: &mut [u8; 10]) -> &[u8] {
+fn dec(mut v: u64, buf: &mut [u8; 20]) -> &[u8] {
     let mut i = buf.len();
     loop {
         i -= 1;
