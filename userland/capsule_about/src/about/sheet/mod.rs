@@ -78,7 +78,7 @@ pub fn words(bytes: &[u8]) -> &str {
 pub fn open(state: &State) -> Option<Sheet> {
     match state.section {
         Section::Proofs => None,
-        Section::System => Some(system::system(state.dma_warning)),
+        Section::System => Some(system::system(state.dma_warning, state.disk_warning)),
         Section::Window => Some(window(state.admission_now(), state.held)),
         Section::Licenses => Some(licenses::licenses()),
     }

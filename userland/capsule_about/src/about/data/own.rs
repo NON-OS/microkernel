@@ -20,11 +20,13 @@
 
 use core::mem::{offset_of, size_of};
 
-use nonos_libc::procstat_header::{BOOT_DMA_ALLOWLIST, BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED};
+use nonos_libc::procstat_header::{
+    BOOT_DISK_MISSING, BOOT_DMA_ALLOWLIST, BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED,
+};
 use nonos_libc::{mk_getpid, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 use super::admission::{self, Admission};
-use super::dma_words::{boot_warning, reach};
+use super::dma_words::{boot_warning, no_disk, reach};
 use super::proofs::admissions;
 use super::proofs::judge::facts::Dma;
 use super::verify::each;
@@ -57,6 +59,11 @@ pub fn admission() -> Admission {
 pub fn dma_warning() -> Option<&'static [u8]> {
     let flags = boot_flags()?;
     boot_warning(flags & BOOT_DMA_UNCONFINED != 0, flags & BOOT_DMA_ALLOWLIST != 0)
+}
+
+/// The disk the kernel says this boot goes without.
+pub fn disk_warning() -> Option<&'static [u8]> {
+    no_disk(boot_flags()? & BOOT_DISK_MISSING != 0)
 }
 
 /// What the boot flags say about the reach of devices; `None` when the

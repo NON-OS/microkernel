@@ -34,7 +34,8 @@ The four sections in [`src/about/section.rs`](../src/about/section.rs):
   steps that are proven ([`src/about/data/proofs/judge/share.rs`](../src/about/data/proofs/judge/share.rs)).
 - System: the image, the machine as it runs now, the devices the kernel counted
   at boot and where code and memory lie
-  ([`src/about/sheet/system.rs`](../src/about/sheet/system.rs)). A boot without DMA protection says so here too.
+  ([`src/about/sheet/system.rs`](../src/about/sheet/system.rs)). A boot without DMA protection says so here too, and so does one
+  whose boot disk is not where the loader read it.
 - This window: how the kernel admitted it, and the capability word on record for
   this pid in words. A bit the manifest neither requires nor offers is drawn as a problem
   ([`src/about/sheet/window.rs`](../src/about/sheet/window.rs)).

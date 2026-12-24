@@ -99,6 +99,18 @@ fn the_system_says_the_readings_in_words_and_marks_what_is_missing() {
 }
 
 #[test]
+fn a_boot_whose_disk_is_gone_says_so_under_system() {
+    use crate::about::data::dma_words::no_disk;
+    let mut state = State::new();
+    state.select(Section::System);
+    assert!(rows(&open(&state).expect("lines")).all(|r| r.label != "Boot disk"));
+    assert_eq!(no_disk(false), None);
+    state.disk_warning = no_disk(true);
+    let sheet = open(&state).expect("lines");
+    assert_eq!(found(&sheet, "Boot disk"), ("Not found where the loader read it", Problem));
+}
+
+#[test]
 fn a_boot_without_dma_protection_says_so_under_system() {
     let mut state = State::new();
     state.select(Section::System);

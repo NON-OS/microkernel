@@ -109,6 +109,7 @@ fn the_boot_words_flags_are_single_bits_that_never_overlap() {
         header::BOOT_GROUPS_SHARED,
         header::BOOT_DMA_ALLOWLIST,
         header::BOOT_KEEPS_NOTHING,
+        header::BOOT_DISK_MISSING,
     ];
     assert!(flags.iter().all(|f| f.count_ones() == 1));
     assert_eq!(flags.iter().fold(0, |a, f| a | f).count_ones() as usize, flags.len());
@@ -116,6 +117,7 @@ fn the_boot_words_flags_are_single_bits_that_never_overlap() {
     assert_eq!(header::BOOT_DMA_ALLOWLIST, 1 << 7);
     assert_eq!(header::BOOT_DMA_UNCONFINED, libc_header::BOOT_DMA_UNCONFINED);
     assert_eq!(header::BOOT_DMA_ALLOWLIST, libc_header::BOOT_DMA_ALLOWLIST);
+    assert_eq!(header::BOOT_DISK_MISSING, libc_header::BOOT_DISK_MISSING);
     assert_eq!(header::BOOT_KEEPS_NOTHING, libc_header::BOOT_KEEPS_NOTHING);
     assert_eq!(size_of::<libc_header::ProcStatHeader>(), HEADER_LEN);
     assert_eq!(

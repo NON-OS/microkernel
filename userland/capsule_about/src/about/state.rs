@@ -40,6 +40,7 @@ pub struct State {
     pub held: Option<u64>,
     pub admission: Admission,
     pub dma_warning: Option<&'static [u8]>,
+    pub disk_warning: Option<&'static [u8]>,
     /// The pointer over the window, and what is under it.
     pub pointer: Pointer,
     pub hover: Option<Target>,
@@ -60,6 +61,7 @@ impl State {
             held: own::held_mask(),
             admission: own::admission(),
             dma_warning: own::dma_warning(),
+            disk_warning: own::disk_warning(),
             pointer: Pointer::new(),
             hover: None,
         }

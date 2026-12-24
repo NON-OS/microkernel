@@ -35,3 +35,12 @@ pub const fn boot_warning(unconfined: bool, allowlist: bool) -> Option<&'static 
         _ => Some(b"No DMA protection"),
     }
 }
+
+/// Why no disk is there after a start from one with no IOMMU.
+pub const fn no_disk(missing: bool) -> Option<&'static [u8]> {
+    if missing {
+        Some(b"Not found where the loader read it")
+    } else {
+        None
+    }
+}

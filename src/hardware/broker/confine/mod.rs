@@ -72,6 +72,7 @@ mod virtio_rule;
 pub use acs_groups::set_acs_groups;
 pub use acs_span::Port;
 pub(super) use attach::{attach, untranslated};
+pub(crate) use boot_disk::{boot_disk_missing, report_boot_disk};
 pub(super) use detach::detach;
 pub(super) use detach_all::detach_all;
 pub(super) use gates::reach_places;

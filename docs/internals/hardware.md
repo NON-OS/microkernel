@@ -52,7 +52,7 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 
 ## Three PCI paths
 
-They are distinct, and only one is open to a capsule. `bus::pci` is the raw scan, `drivers::pci` the manager and the config transport under both, and `hardware::broker::pci` the brokered config read and write a capsule reaches through the syscall layer ([`src/hardware/broker/exports.rs:68`](../../src/hardware/broker/exports.rs#L68 "pci_config_read")).
+They are distinct, and only one is open to a capsule. `bus::pci` is the raw scan, `drivers::pci` the manager and the config transport under both, and `hardware::broker::pci` the brokered config read and write a capsule reaches through the syscall layer ([`src/hardware/broker/exports.rs:69`](../../src/hardware/broker/exports.rs#L69 "pci_config_read")).
 
 ## Limits
 

@@ -18,11 +18,33 @@
 //! devices of the broker, with its class read from configuration space again at
 //! each claim and not taken from the record or the table.
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use super::boot_disk_rule::{storage_slot, StorageSlot};
+use super::say::say;
 use crate::boot::handoff::flags;
 use crate::boot::handoff::types::dma_plan::boot_disk;
 use crate::drivers::pci::config::ConfigSpace;
 use crate::hardware::broker::pci_index;
+
+/// The last look found no disk where the loader named one.
+static MISSING: AtomicBool = AtomicBool::new(false);
+
+/// Said once the devices are known and before any claim, so a boot that will
+/// have no disk says why even when no storage driver starts.
+pub(crate) fn report_boot_disk() {
+    if crate::memory::iommu::no_iommu::holds() {
+        if let Some(line) = slot().said() {
+            say(line);
+        }
+    }
+}
+
+/// Whether this boot goes without a disk since the one the loader named is not
+/// there: only with no IOMMU, where the name decides who gets the slot.
+pub(crate) fn boot_disk_missing() -> bool {
+    MISSING.load(Ordering::Acquire)
+}
 
 /// Who may take the storage slot. The record was checked whole when the
 /// hand-off was accepted (types/dma_rule.rs), so it names one disk at most.
@@ -40,5 +62,7 @@ pub(super) fn slot() -> StorageSlot {
         let there = cfg.vendor_id().is_ok_and(|v| v != 0xFFFF);
         cfg.class_code().ok().filter(|_| there)
     });
-    storage_slot(true, found.map(|h| h.device_id), class)
+    let slot = storage_slot(true, found.map(|h| h.device_id), class);
+    MISSING.store(slot.opens_to_none(), Ordering::Release);
+    slot
 }
