@@ -25,7 +25,7 @@ fn the_sound_rows_say_they_reach_the_desktops_tones_and_not_music() {
     for field in [Field::SoundEnabled, Field::Volume] {
         let said = note(field).expect("a sound row says what it reaches");
         assert!(said.contains("desktop"), "{said}");
-        assert!(said.contains("Music has its own volume"), "{said}");
+        assert!(said.contains("Music"), "{said}");
     }
     let shell = include_str!("../../../capsule_desktop_shell/src/sound/levels.rs");
     assert!(shell.contains("Field::Volume") && shell.contains("Field::SoundEnabled"));

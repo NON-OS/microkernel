@@ -35,4 +35,5 @@ mod power;
 mod scan_list;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+mod whole;
 mod wifi_join;

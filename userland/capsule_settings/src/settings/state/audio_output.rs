@@ -21,7 +21,8 @@
 
 use nonos_audio_proto::{
     output_message, output_short, FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKER,
-    OUTPUT_READY,
+    OUTPUT_AMD_ACP, OUTPUT_HDMI_ONLY, OUTPUT_NEEDS_SOF, OUTPUT_NOT_ANSWERING, OUTPUT_NO_CODEC,
+    OUTPUT_NO_DEVICE, OUTPUT_NO_PATH, OUTPUT_READY,
 };
 
 use crate::settings::schema::rows::Tone;
@@ -36,21 +37,33 @@ pub enum AudioOutput {
     Status { code: u32, flags: u32 },
 }
 
-const ASKED: &str = "As the sound hardware reported when this page opened";
+const ASKED: &str = "Read when this page opened.";
 
 /// The row's value, its tone, and the line under its label.
 pub fn said(o: AudioOutput) -> (&'static str, Tone, &'static str) {
     match o {
         AudioOutput::Unasked => ("--", Tone::Idle, ASKED),
-        AudioOutput::NoService => (
-            "Audio service not running",
-            Tone::Warn,
-            "The audio service did not start, so nothing can play",
-        ),
+        AudioOutput::NoService => {
+            ("Audio service not running", Tone::Warn, "It did not start. Nothing can play.")
+        }
         AudioOutput::Status { code: OUTPUT_READY, flags } => {
             (playing_through(flags), Tone::Ok, ASKED)
         }
-        AudioOutput::Status { code, .. } => (output_short(code), Tone::Warn, output_message(code)),
+        AudioOutput::Status { code, .. } => (output_short(code), Tone::Warn, why(code)),
+    }
+}
+
+/// Why nothing plays, in the room a row has beside the short name of it.
+fn why(code: u32) -> &'static str {
+    match code {
+        OUTPUT_NO_DEVICE => "This computer reports none.",
+        OUTPUT_NEEDS_SOF => "NØNOS has no driver for this chip.",
+        OUTPUT_NO_CODEC => "The controller has none connected.",
+        OUTPUT_HDMI_ONLY => "Use USB speakers or headphones.",
+        OUTPUT_NO_PATH => "The chip has no speaker or jack.",
+        OUTPUT_AMD_ACP => "NØNOS has no driver for this chip.",
+        OUTPUT_NOT_ANSWERING => "Restart the computer to try again.",
+        _ => output_message(code),
     }
 }
 

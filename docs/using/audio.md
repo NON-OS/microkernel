@@ -80,7 +80,7 @@ The source behind the facts above, at the commit in the footer.
 - Where the sound comes out
   - Every output, on the codec with speakers: the walk over each codec `STATESTS` names, [`userland/capsule_driver_hda/src/constants/regs.rs:26-30`](../../userland/capsule_driver_hda/src/constants/regs.rs#L26-L30 "STATESTS").
   - The jack read twice a second: `POLL_MS` in [`userland/capsule_driver_hda/src/server/runner/jack_schedule.rs:24-35`](../../userland/capsule_driver_hda/src/server/runner/jack_schedule.rs#L24-L35 "POLL_MS").
-  - The `Output device` row: `playing_through` in [`userland/capsule_settings/src/settings/state/audio_output.rs:53-57`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L53-L57 "playing_through").
+  - The `Output device` row: `playing_through` in [`userland/capsule_settings/src/settings/state/audio_output.rs:70-84`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L70-L84 "playing_through").
 - When nothing plays
   - The short forms and sentences: `MESSAGES` and `SHORT` in [`userland/audio_proto/src/output.rs:60-73`](../../userland/audio_proto/src/output.rs#L60-L73 "SHORT").
   - The SST engines: `SST` in [`userland/capsule_driver_hda/src/controller/sst.rs:38`](../../userland/capsule_driver_hda/src/controller/sst.rs#L38 "SST").
