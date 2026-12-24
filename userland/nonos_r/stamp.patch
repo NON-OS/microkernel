@@ -1,0 +1,32 @@
+NONOS Operating System. SPDX-License-Identifier: AGPL-3.0-or-later
+The times R writes into its library when it is built, made one time, the
+STAMP of suite/host.sh, so two builds of r-test pack the same bytes: the
+prototype of sourceEnvironment in methods, which every source environment
+evalSource makes shows as its creation time, and the build and install
+examples of the help page of Rd2HTML in tools.
+
+--- a/src/library/methods/R/trace.R
++++ b/src/library/methods/R/trace.R
+@@ -472,7 +472,7 @@
+     }
+     setClass("sourceEnvironment", contains = "environment",
+              representation(packageName = "character", dateCreated = "POSIXt", sourceFile = "character"),
+-             prototype = prototype( packageName = "", dateCreated = Sys.time(), sourceFile = ""))
++             prototype = prototype( packageName = "", dateCreated = as.POSIXct("1980-01-01 00:00:02", tz = "UTC"), sourceFile = ""))
+     clList <- c(clList, "sourceEnvironment")
+     assign(".SealedClasses", c(get(".SealedClasses", envir), clList), envir)
+     setMethod("initialize", "traceable",
+--- a/src/library/tools/man/Rd2HTML.Rd
++++ b/src/library/tools/man/Rd2HTML.Rd
+@@ -171,9 +171,9 @@
+   For example, this man page was:
+   \enumerate{
+     \item built on
+-    \Sexpr[stage=build]{format(Sys.time(), "\%Y-\%m-\%d at \%H:\%M:\%S")},
++    \Sexpr[stage=build]{format(as.POSIXct("1980-01-01 00:00:02", tz = "UTC"), "\%Y-\%m-\%d at \%H:\%M:\%S")},
+     \item installed on
+-    \Sexpr[stage=install]{format(Sys.time(), "\%Y-\%m-\%d at \%H:\%M:\%S")}, and
++    \Sexpr[stage=install]{format(as.POSIXct("1980-01-01 00:00:02", tz = "UTC"), "\%Y-\%m-\%d at \%H:\%M:\%S")}, and
+     \item rendered on
+     \Sexpr[stage=render]{format(Sys.time(), "\%Y-\%m-\%d at \%H:\%M:\%S")}.
+   }
