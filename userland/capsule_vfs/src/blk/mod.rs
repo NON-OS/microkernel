@@ -25,6 +25,7 @@ pub(crate) mod store_entry;
 pub(crate) mod store_erase;
 pub(crate) mod store_free;
 mod store_header;
+pub(crate) mod store_leftover;
 pub(crate) mod store_patch;
 pub(crate) mod store_remove;
 pub(crate) mod store_replace;

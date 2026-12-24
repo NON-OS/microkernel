@@ -76,6 +76,13 @@ pub fn replace(
     write_payload(at, data)?;
     let region = patch_entry(toc, entry.slot, at, &digest16(data))?;
     commit_entry(&region, entry.slot)?;
-    // Nothing points at the old extent now: zeroing it cannot leave the table lying.
-    write_payload(entry.offset, &alloc::vec![0u8; entry.len as usize])
+    /*
+     * Nothing points at the old extent now: zeroing it cannot leave the table
+     * lying. The replacement is done whatever the zeroing answers, so a
+     * failed one is noted for the next write (store_leftover.rs).
+     */
+    if write_payload(entry.offset, &alloc::vec![0u8; entry.len as usize]).is_err() {
+        super::store_leftover::record(entry.offset, entry.len);
+    }
+    Ok(())
 }

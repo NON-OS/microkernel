@@ -46,6 +46,7 @@ const MAX_WRITE: usize = 8192;
 const EPERM: i64 = -1;
 const ENODEV: i64 = -19;
 const EINVAL: i64 = -22;
+const EIO: i64 = -5;
 
 pub fn mk_store_read(lba: u64, buf: *mut u8, len: usize) -> i64 {
     READS.with(|n| n.set(n.get().saturating_add(1)));
@@ -90,6 +91,12 @@ pub fn mk_store_write(lba: u64, buf: *const u8, len: usize) -> i64 {
         if !d.present || !d.writable {
             return ENODEV;
         }
+        match d.refuse_after {
+            Some(0) => return EIO,
+            Some(ref mut left) => *left -= 1,
+            None => {}
+        }
+        d.calls += 1;
         /*
          * SAFETY: the caller hands `len` readable bytes at `buf`, as the
          * kernel call requires.

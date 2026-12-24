@@ -44,6 +44,11 @@ pub(crate) struct Disk {
     /// A multi-sector write lands all but its last sector and says so, as a
     /// device that took less than it was handed would.
     pub(crate) short_writes: bool,
+    /// Store write calls still answered before every later one fails with
+    /// EIO and lands nothing. `None` while writes go on.
+    pub(crate) refuse_after: Option<usize>,
+    /// Store write calls answered.
+    pub(crate) calls: usize,
     pub(crate) log: Option<Vec<Event>>,
 }
 
@@ -65,6 +70,8 @@ impl Disk {
             power: None,
             landed: 0,
             short_writes: false,
+            refuse_after: None,
+            calls: 0,
             log: None,
         }
     }
@@ -129,6 +136,16 @@ pub fn short_writes() {
 }
 
 /// The power goes after `sectors` more sectors land.
+/// Answer `calls` more store write calls, then fail every one after with EIO.
+pub fn refuse_writes_after(calls: usize) {
+    DISK.with(|d| d.borrow_mut().refuse_after = Some(calls));
+}
+
+/// Store write calls answered since the disk was reset.
+pub fn write_calls() -> usize {
+    DISK.with(|d| d.borrow().calls)
+}
+
 pub fn power_fails_after(sectors: usize) {
     DISK.with(|d| d.borrow_mut().power = Some(sectors));
 }

@@ -39,6 +39,9 @@ pub(super) const MAX_WRITE_BYTES: usize = 8192;
 
 pub fn append(name: &str, data: &[u8]) -> Result<(), BlkError> {
     let Table { mut toc, count, base, floor, capacity_bytes, mut entries } = Table::read()?;
+    super::store_leftover::sweep(&entries, &|offset, len| {
+        write_payload(offset, &vec![0u8; len as usize]).is_ok()
+    });
     if let Some(index) = entries.iter().position(|e| e.name == name) {
         return same_bytes(&entries[index], data).or_else(|_| {
             super::store_replace::replace(&toc, index, &entries, floor, capacity_bytes, data)
