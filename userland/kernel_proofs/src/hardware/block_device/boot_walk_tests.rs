@@ -39,7 +39,7 @@ fn an_undecided_group_ends_the_walk() {
         assert!(walk.contains(&code(arm)), "{arm}");
     }
     let never = between(WALK, "GroupClass::Unknown { terminal: true } => {", "GroupClass::Ask");
-    assert!(never.ends_with(&code("told(why, &g, ended(i)); return Outcome::Off; }")), "{never}");
+    assert!(never.ends_with(&code("return Outcome::Off(told(why, &g, ended(i))); }")), "{never}");
     assert_eq!(walk.matches("continue").count(), 3, "another way past a group");
 }
 
@@ -48,7 +48,7 @@ fn a_departed_group_without_the_boot_disk_ends_the_walk() {
     let tail =
         between(WALK, "// A controller its driver served has left", "Outcome::NoBootDisk(other)");
     let want =
-        "if census == Census::Departed { told(Why::Departed, &g, None); return Outcome::Off; } }";
+        "if census == Census::Departed { return Outcome::Off(told(Why::Departed, &g, None)); } }";
     assert!(tail.ends_with(&code(want)), "{tail}");
 }
 
@@ -75,8 +75,9 @@ fn a_disk_that_could_not_be_read_is_never_taken_for_one_without_nonos() {
     assert!(row.contains(&code(not_it)));
     assert_eq!(row.matches("Row::NotIt").count(), 2, "another way to NotIt");
     let walk = code(WALK);
-    assert!(walk
-        .contains(&code("Row::Empty => { told(Why::NoPlaces, &g, None); return Outcome::Off; }")));
+    assert!(
+        walk.contains(&code("Row::Empty => return Outcome::Off(told(Why::NoPlaces, &g, None)),"))
+    );
     assert!(walk.contains(&code("Row::NotIt => {}")));
 }
 

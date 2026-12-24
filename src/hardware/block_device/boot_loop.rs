@@ -45,14 +45,21 @@ pub(super) enum Outcome {
     /// driver refused the ask.
     Pending(Option<BlockDeviceError>),
     /// It can never be found this boot.
-    Off,
+    Off(Why),
     /// The caller may not ask; says nothing of any disk.
     Caller(BlockDeviceError),
     /// Every group answered and none holds it: the first other NONOS disk.
     NoBootDisk(Option<Layout>),
 }
 
+/// The walk, its end noted for the desktop (disk_state.rs).
 pub(super) fn walk() -> Outcome {
+    let end = steps();
+    super::disk_state::note(&end);
+    end
+}
+
+fn steps() -> Outcome {
     let boot = partition();
     let usb = boot.as_ref().map_or_else(from_usb, |b| b.usb);
     let mut other = None;
@@ -67,8 +74,7 @@ pub(super) fn walk() -> Outcome {
             GroupClass::Unknown { terminal: false } => return Outcome::Pending(None),
             GroupClass::Unknown { terminal: true } => {
                 let why = if census == Census::Departed { Why::Departed } else { Why::DriverEnded };
-                told(why, &g, ended(i));
-                return Outcome::Off;
+                return Outcome::Off(told(why, &g, ended(i)));
             }
             GroupClass::Ask => {}
         }
@@ -79,10 +85,7 @@ pub(super) fn walk() -> Outcome {
                     other.get_or_insert((b, p, t));
                 }
                 Row::NotIt => {}
-                Row::Empty => {
-                    told(Why::NoPlaces, &g, None);
-                    return Outcome::Off;
-                }
+                Row::Empty => return Outcome::Off(told(Why::NoPlaces, &g, None)),
                 Row::Unread(e) if of_caller(e) => return Outcome::Caller(e),
                 Row::Unread(e) => {
                     let Found::Refused(e) = Found::of(e) else { return Outcome::Pending(None) };
@@ -95,8 +98,7 @@ pub(super) fn walk() -> Outcome {
         // A controller its driver served has left without a match: the
         // boot disk may have been on it.
         if census == Census::Departed {
-            told(Why::Departed, &g, None);
-            return Outcome::Off;
+            return Outcome::Off(told(Why::Departed, &g, None));
         }
     }
     Outcome::NoBootDisk(other)

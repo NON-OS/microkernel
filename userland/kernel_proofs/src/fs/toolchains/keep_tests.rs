@@ -75,7 +75,8 @@ fn the_pass_of_the_list_keeps_the_boot_disk_alone() {
     assert_eq!(pass.matches("decide(").count(), 1);
     let keeps = "Outcome::Match(l) => decide(l).ok(),";
     assert!(pass.contains(&code(keeps)), "the list keeps a disk that is not the boot disk");
-    let none = "Outcome::Pending(_) | Outcome::Off | Outcome::Caller(_) | Outcome::NoBootDisk(_) \
+    let none =
+        "Outcome::Pending(_) | Outcome::Off(_) | Outcome::Caller(_) | Outcome::NoBootDisk(_) \
                 => None,";
     assert!(pass.contains(&code(none)), "the list keeps another disk");
     let at = |s: &str| pass.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
