@@ -6,5 +6,6 @@
 pub mod result;
 
 pub mod dispatch;
+pub mod microkernel;
 
 pub use result::SyscallResult;
