@@ -7959,6 +7959,7 @@
    "userland/capsule_model_fetch/src/need",
    "userland/capsule_model_fetch/src/need.rs",
    "userland/capsule_model_fetch/src/tiers/memory.rs",
+   "userland/capsule_settings/src/settings/state/power.rs",
    "userland/capsule_terminal/src/command/builtin/nox/install/job_drain.rs",
    "userland/capsule_terminal/src/command/builtin/nox/install/window.rs",
    "userland/capsule_terminal/src/term/terminal/app_impl.rs",
