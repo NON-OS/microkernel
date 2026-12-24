@@ -336,6 +336,8 @@ let
       "-m unittest discover -s tools/nonos_nsh_lane -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_records -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_cut_boot -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_apple_bench -t tools -p 'test_*.py'"
+      # The whole walk of the test image, judged row by row and boot by boot.
+      "-m unittest discover -s tools/nonos_full_walk -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_privacy -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/doc_audit -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_proofs_affected -t tools -p 'test_*.py'"
