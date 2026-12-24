@@ -37,7 +37,7 @@ It counts the refusals in `denied`, prints `redteam: <denied>/<total> attacks
 denied` and writes `security-attestation.json` in its report directory
 (`nonos-verify/src/adversarial.rs:211-223`), under the directory
 `NONOS_VERIFY_REPORTS` names ([`nonos-verify/src/main.rs:34`](../../nonos-verify/src/main.rs#L34 "NONOS_VERIFY_REPORTS")). An accepted attack
-is a `Status::Fail` and the process exits 1 (`nonos-verify/src/main.rs:60-62`).
+is a `Status::Fail` and the process exits 1 ([`nonos-verify/src/main.rs:80`](../../nonos-verify/src/main.rs#L80 "Fail")).
 Without the policy, or with no capsule that verifies, it records a gap and exits
 0; with only one, the cross-binding attack becomes a gap (`rpt.gap`,
 `nonos-verify/src/adversarial.rs:63-102`,
