@@ -31,6 +31,7 @@ mod run;
 mod sci;
 mod sci_parts;
 mod smbios_wire;
+pub(crate) mod storm_words;
 mod thermal_wire;
 mod typec_wire;
 

@@ -78,3 +78,21 @@ pub fn press(acpi: &mut Acpi, fixed: u16) {
         crate::power::off::press(&mut acpi.buttons.presses, now_ms());
     }
 }
+
+/// Each event the storm bound turned off, in plain words: the devices a
+/// driver armed it to wake, by path, else the event alone.
+pub fn say_stormed(acpi: &Acpi, stormed: &[u16]) {
+    use super::storm_words::{STORMED, STORMED_END, WAKE, WAKE_END, WAKE_GPE};
+    for &g in stormed {
+        let armed = acpi.hidden.wake.rw.armed.iter().filter(|a| a.gpe == g);
+        let mut any = false;
+        for a in armed {
+            any = true;
+            let l = Line::new(WAKE).str(crate::boot::path(&acpi.aml, a.dev).as_bytes());
+            l.str(WAKE_GPE).hex(u64::from(g)).str(WAKE_END).end();
+        }
+        if !any {
+            Line::new(STORMED).hex(u64::from(g)).str(STORMED_END).end();
+        }
+    }
+}

@@ -2898,6 +2898,7 @@
    "userland/capsule_acpi/src/server/policy.rs",
    "userland/capsule_acpi/src/server/protocol.rs",
    "userland/capsule_acpi/src/server/reply.rs",
+   "userland/capsule_acpi/src/server/storm_words.rs",
    "userland/capsule_acpi/src/sleep",
    "userland/capsule_acpi/src/suspend/s3_words.rs",
    "userland/capsule_acpi/src/sys",
