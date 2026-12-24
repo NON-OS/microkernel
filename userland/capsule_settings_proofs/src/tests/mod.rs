@@ -35,6 +35,7 @@ mod interface_rig;
 mod interface_tests;
 mod lid_note_tests;
 mod net_poll_tests;
+mod no_bt_audio_tests;
 mod paste_field_tests;
 mod paste_rig;
 mod paste_tests;

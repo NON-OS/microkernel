@@ -21,7 +21,9 @@ use crate::settings::schema::rows::{Block, Live, Pill, Row};
 pub const SOUND: &[Block] = &[
     Block {
         title: "Output",
-        note: None,
+        note: Some(
+            "Plays through wired and USB audio. Bluetooth audio isn't in this version of NØNOS.",
+        ),
         pill: Pill::None,
         rows: &[
             Row::Live("Output device", Live::AudioOutput),
