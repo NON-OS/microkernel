@@ -21,8 +21,10 @@
 #[path = "../../capsule_acpi/src/power/info_odd.rs"]
 mod info_odd;
 
-use info_odd::{odd, words, ALL, DESIGN_UNKNOWN, FULL_UNKNOWN, LEVELS, OVERFULL};
-use nonos_aml::power::BatteryInfo;
+use info_odd::{
+    odd, odd_status, words, ALL, DESIGN_UNKNOWN, FULL_UNKNOWN, LEVELS, OVERFULL, RATE_UNKNOWN,
+};
+use nonos_aml::power::{BatteryInfo, BatteryStatus};
 
 fn battery(
     design: Option<u32>,
@@ -75,4 +77,26 @@ fn every_bit_has_a_sentence_a_person_reads() {
         words(0).is_empty() && words(1).is_empty() && words(2).is_empty(),
         "the _BST bits are not these"
     );
+}
+
+#[test]
+fn a_design_capacity_of_zero_is_said_as_none_given() {
+    assert_eq!(odd(&battery(Some(0), Some(4500), None, None)), DESIGN_UNKNOWN);
+}
+
+#[test]
+fn a_battery_that_charges_or_drains_with_no_rate_is_odd_and_one_at_rest_is_not() {
+    let st = |charging, discharging, rate| BatteryStatus {
+        charging,
+        discharging,
+        rate,
+        ..BatteryStatus::default()
+    };
+    for (c, d) in [(true, false), (false, true), (true, true)] {
+        assert_eq!(odd_status(&st(c, d, None)), RATE_UNKNOWN, "{c} {d}");
+        assert_eq!(odd_status(&st(c, d, Some(0))), RATE_UNKNOWN, "a rate of 0 gives no time");
+        assert_eq!(odd_status(&st(c, d, Some(1200))), 0);
+    }
+    assert_eq!(odd_status(&st(false, false, None)), 0, "at rest: no rate to give");
+    assert!(core::str::from_utf8(words(RATE_UNKNOWN)).unwrap().contains("time left is not known"));
 }
