@@ -28,6 +28,8 @@ mod children;
 mod chmod;
 #[path = "../../../capsule_vfs/src/store/fdtable/close.rs"]
 mod close;
+#[path = "../../../capsule_vfs/src/store/fdtable/close_last.rs"]
+mod close_last;
 #[path = "../../../capsule_vfs/src/store/fdtable/copy.rs"]
 mod copy;
 #[path = "../../../capsule_vfs/src/store/fdtable/dirstat.rs"]

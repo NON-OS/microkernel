@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 
 use super::util::{map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EINVAL, OP_CLOSE};
+use crate::protocol::{encode_response, Request, EINVAL, ENOENT, OP_CLOSE, OP_CLOSE_LAST};
 use crate::store::Store;
 
 // Payload: u32 caller_pid, u32 fd.
@@ -34,4 +34,18 @@ pub fn close(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         Ok(()) => encode_response(OP_CLOSE, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_CLOSE, req.flags, req.request_id, map_store_err(e), &[]),
     }
+}
+
+// Payload: u32 caller_pid. ENOENT when the caller's last open left no
+// handle still where it began.
+pub fn close_last(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+    let (pid, rest) = match split_caller(req.payload, sender_pid) {
+        Ok(v) => v,
+        Err(s) => return encode_response(OP_CLOSE_LAST, req.flags, req.request_id, s, &[]),
+    };
+    if !rest.is_empty() {
+        return encode_response(OP_CLOSE_LAST, req.flags, req.request_id, EINVAL, &[]);
+    }
+    let status = if store.close_last(pid) { 0 } else { ENOENT };
+    encode_response(OP_CLOSE_LAST, req.flags, req.request_id, status, &[])
 }

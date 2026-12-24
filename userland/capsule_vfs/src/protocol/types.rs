@@ -62,6 +62,10 @@ pub const OP_PWRITE: u16 = 30;
 pub const OP_SYMLINK: u16 = 31;
 /// Read a link: u32 pid, u8 len, the path; the reply is the target.
 pub const OP_READLINK: u16 = 32;
+/// Close the handle the caller's last open made, if it was never moved:
+/// u32 pid. A client whose open got no answer in time sends it, as the
+/// handle that open made never reached it.
+pub const OP_CLOSE_LAST: u16 = 33;
 /// A header flag: act on a link at the last component, not through it.
 pub const REQ_NOFOLLOW: u16 = 1 << 0;
 

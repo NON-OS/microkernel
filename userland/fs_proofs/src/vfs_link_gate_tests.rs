@@ -19,9 +19,9 @@
 //! L3 lets a rooted caller make both, and no other op beside them.
 
 use crate::protocol::{
-    OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_HEALTHCHECK, OP_LIST, OP_LOCK, OP_MKDIR, OP_OPEN,
-    OP_PREAD, OP_PWRITE, OP_READ, OP_READLINK, OP_RENAME, OP_RMDIR, OP_SEEK, OP_SETTIMES, OP_STAT,
-    OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, OP_WRITE,
+    OP_CHMOD, OP_CLOSE, OP_CLOSE_LAST, OP_COPY, OP_DIRSTAT, OP_HEALTHCHECK, OP_LIST, OP_LOCK,
+    OP_MKDIR, OP_OPEN, OP_PREAD, OP_PWRITE, OP_READ, OP_READLINK, OP_RENAME, OP_RMDIR, OP_SEEK,
+    OP_SETTIMES, OP_STAT, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, OP_WRITE,
 };
 use crate::server::reach::owned_reaches;
 use crate::server::read_only::writes;
@@ -64,6 +64,7 @@ fn a_rooted_caller_makes_the_ops_it_made_before_and_the_two_link_ops_alone() {
         OP_SETTIMES,
         OP_DIRSTAT,
         OP_CLOSE,
+        OP_CLOSE_LAST,
         OP_READ,
         OP_WRITE,
         OP_PREAD,

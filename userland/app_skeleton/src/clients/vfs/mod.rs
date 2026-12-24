@@ -57,7 +57,7 @@ pub use journal_touch::journal_touch;
 pub use list_paths::{list_paths, list_paths_why, ListFail};
 pub use mkdir::{mkdir, mkdir_one};
 pub use persist::persist;
-pub use read_file::{read_file, read_file_within};
+pub use read_file::{read_file, read_file_why, read_file_within, ReadFailed};
 pub use rename::rename;
 pub use rmdir::rmdir;
 pub use search::{search, SEARCH_CASE, SEARCH_CONTENT, SEARCH_NAMES};

@@ -75,7 +75,10 @@ impl Store {
         // the writes of handle go to the end whatever its position (write.rs), and its reads start
         // at the top, so a file opened to read and append is read whole first.
         let lock = Lock::Unlocked;
-        self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable, lock });
+        self.opens += 1;
+        let opened = self.opens;
+        let fd = OpenFd { file_idx, owner_pid, pos: 0, append, writable, lock, opened };
+        self.fds[fd_slot] = Some(fd);
         Ok(self.next_fd(fd_slot))
     }
 
