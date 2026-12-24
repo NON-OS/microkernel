@@ -19,14 +19,14 @@ use nonos_policy_proto::Field;
 use super::kernel_field::{KEEP_ACROSS_BOOTS, KERNEL_PREEMPT, KIND_BOOL};
 use super::raw;
 
-pub fn on_bool_set(field: Field, value: bool) {
+/// Tells the kernel of `field` when it keeps one of its own: false when the
+/// kernel refused `value`, true when it took it or is not told of `field`.
+pub fn on_bool_set(field: Field, value: bool) -> bool {
     match field {
-        Field::KernelPreempt => {
-            let _ = raw::submit(KERNEL_PREEMPT, KIND_BOOL, &[value as u8]);
-        }
+        Field::KernelPreempt => raw::took(KERNEL_PREEMPT, KIND_BOOL, &[value as u8]),
         /* Only the turn on is told: the kernel never turns keeping off. */
         Field::Persistent if value => keep_on(),
-        _ => {}
+        _ => true,
     }
 }
 
@@ -34,9 +34,11 @@ pub fn on_bool_set(field: Field, value: bool) {
  * Said on serial when the kernel refuses, as the store then stays shut while
  * vfs believes it open, and every keep fails until the reason is read.
  */
-fn keep_on() {
-    if raw::submit(KEEP_ACROSS_BOOTS, KIND_BOOL, &[1]) != 0 {
-        let line = b"[POLICY] the kernel refused to turn keeping on\n";
-        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+fn keep_on() -> bool {
+    if raw::submit(KEEP_ACROSS_BOOTS, KIND_BOOL, &[1]) == 0 {
+        return true;
     }
+    let line = b"[POLICY] the kernel refused to turn keeping on\n";
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+    false
 }

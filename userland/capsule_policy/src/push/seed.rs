@@ -14,24 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::Field;
 use crate::store::{get_bool, get_i8, get_str, STRING_CAP};
+use nonos_policy_proto::Field;
 
 use super::{on_bool_set, on_i8_set, on_string_set};
 
+/// What the store holds goes to the kernel; a value it refuses is said on
+/// serial by the push and stays in the store, as nothing asked for it.
 pub fn seed_kernel() {
     if let Some(v) = get_bool::get(Field::KernelPreempt) {
-        on_bool_set(Field::KernelPreempt, v);
+        let _ = on_bool_set(Field::KernelPreempt, v);
     }
     if let Some(v) = get_i8::get(Field::Timezone) {
-        on_i8_set(Field::Timezone, v);
+        let _ = on_i8_set(Field::Timezone, v);
     }
     let mut buf = [0u8; STRING_CAP];
     if let Some(n) = get_str::get(Field::Hostname, &mut buf) {
-        on_string_set(Field::Hostname, &buf[..n]);
+        let _ = on_string_set(Field::Hostname, &buf[..n]);
     }
     let mut buf2 = [0u8; STRING_CAP];
     if let Some(n) = get_str::get(Field::DomainName, &mut buf2) {
-        on_string_set(Field::DomainName, &buf2[..n]);
+        let _ = on_string_set(Field::DomainName, &buf2[..n]);
     }
 }

@@ -42,9 +42,7 @@ pub fn set(field: Field, value: bool) -> bool {
         Field::StartupChime => s.startup_chime = value,
         Field::LockOnLid => s.lock_on_lid = value,
         Field::LockInhibitHolds => s.lock_inhibit_holds = value,
-        Field::Persistent if super::keep_once::may_set(s.persistent, value) => {
-            s.persistent = value
-        }
+        Field::Persistent if super::keep_once::may_set(s.persistent, value) => s.persistent = value,
         Field::KernelAslr => s.kernel_aslr = value,
         Field::KernelStackGuard => s.kernel_stack_guard = value,
         Field::KernelNxBit => s.kernel_nx_bit = value,
@@ -61,4 +59,16 @@ pub fn set(field: Field, value: bool) -> bool {
     }
     super::state::changed();
     true
+}
+
+/// Puts `was` back after the kernel refused a change to `field`. Unlike
+/// `set` it may turn Persistent off again, as the kernel never turned
+/// keeping on.
+pub fn put_back(field: Field, was: bool) {
+    if field != Field::Persistent {
+        let _ = set(field, was);
+        return;
+    }
+    STORE.lock().persistent = was;
+    super::state::changed();
 }

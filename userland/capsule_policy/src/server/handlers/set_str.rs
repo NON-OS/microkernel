@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::push;
-use crate::store::set_str;
-use nonos_policy_proto::{str_max_of, Field, E_BAD_LEN, E_INVAL, KIND_STR, OP_SET};
+use crate::push::settle::{self, Settled};
+use nonos_policy_proto::{str_max_of, Field, E_BAD_LEN, E_INVAL, E_REFUSED, KIND_STR, OP_SET};
 
 use super::super::respond;
 
@@ -25,11 +24,15 @@ pub fn handle(pid: u32, field: Field, payload: &[u8]) {
         respond::err(pid, OP_SET, field as u32, KIND_STR, E_BAD_LEN);
         return;
     }
-    if !set_str::set(field, payload) {
-        respond::err(pid, OP_SET, field as u32, KIND_STR, E_INVAL);
+    let refused = match settle::str_value(field, payload) {
+        Settled::Held => None,
+        Settled::Invalid => Some(E_INVAL),
+        Settled::Refused => Some(E_REFUSED),
+    };
+    if let Some(code) = refused {
+        respond::err(pid, OP_SET, field as u32, KIND_STR, code);
         return;
     }
-    push::on_string_set(field, payload);
     crate::restore::chosen::set(field);
     respond::ok(pid, OP_SET, field as u32, KIND_STR, &[]);
 }

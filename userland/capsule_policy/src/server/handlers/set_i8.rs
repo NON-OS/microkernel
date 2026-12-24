@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::push;
-use crate::store::set_i8;
-use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, KIND_I8, OP_SET};
+use crate::push::settle::{self, Settled};
+use nonos_policy_proto::{Field, E_BAD_LEN, E_INVAL, E_REFUSED, KIND_I8, OP_SET};
 
 use super::super::respond;
 
@@ -26,11 +25,15 @@ pub fn handle(pid: u32, field: Field, payload: &[u8]) {
         return;
     }
     let value = payload[0] as i8;
-    if !set_i8::set(field, value) {
-        respond::err(pid, OP_SET, field as u32, KIND_I8, E_INVAL);
+    let refused = match settle::i8_value(field, value) {
+        Settled::Held => None,
+        Settled::Invalid => Some(E_INVAL),
+        Settled::Refused => Some(E_REFUSED),
+    };
+    if let Some(code) = refused {
+        respond::err(pid, OP_SET, field as u32, KIND_I8, code);
         return;
     }
-    push::on_i8_set(field, value);
     crate::restore::chosen::set(field);
     respond::ok(pid, OP_SET, field as u32, KIND_I8, &[]);
 }

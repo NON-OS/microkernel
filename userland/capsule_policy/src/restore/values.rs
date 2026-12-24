@@ -19,9 +19,9 @@
 use nonos_policy_proto::kept_values::kept_values;
 use nonos_policy_proto::settings_record::{Refused, Value};
 
-use crate::push;
+use crate::push::settle;
 use crate::store::state::kept_refused;
-use crate::store::{set_bool, set_i8, set_str, set_u64, set_u8};
+use crate::store::{set_u64, set_u8};
 
 pub(super) fn apply(raw: &[u8]) {
     let values = match kept_values(raw) {
@@ -36,16 +36,22 @@ pub(super) fn apply(raw: &[u8]) {
             continue;
         }
         match value {
-            Value::Bool(v) if set_bool::set(field, v) => push::on_bool_set(field, v),
-            Value::I8(v) if set_i8::set(field, v) => push::on_i8_set(field, v),
-            Value::Str(v) if set_str::set(field, v) => push::on_string_set(field, v),
+            // A value the kernel refuses is said on serial and undone.
+            Value::Bool(v) => {
+                let _ = settle::bool_value(field, v);
+            }
+            Value::I8(v) => {
+                let _ = settle::i8_value(field, v);
+            }
+            Value::Str(v) => {
+                let _ = settle::str_value(field, v);
+            }
             Value::U8(v) => {
                 let _ = set_u8::set(field, v);
             }
             Value::U64(v) => {
                 let _ = set_u64::set(field, v);
             }
-            _ => {}
         }
     }
     super::apply::say(b"[POLICY] restored what Settings kept on an earlier boot\n");

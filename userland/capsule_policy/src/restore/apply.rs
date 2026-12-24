@@ -20,8 +20,8 @@ use nonos_libc::slice::bytes::debug_line;
 use nonos_policy_proto::setup_record::Record;
 use nonos_policy_proto::Field;
 
-use crate::push;
-use crate::store::{set_bool, set_i8, set_str, set_u64, set_u8};
+use crate::push::settle;
+use crate::store::{set_str, set_u64, set_u8};
 
 /*
  * Persistent goes back on first: the answers were only kept because setup
@@ -32,8 +32,8 @@ pub(super) fn apply(record: Record) {
     let answers = record.answers;
     // A field set since this boot began keeps what it was set to.
     let back = |field| !super::chosen::kept_back(field);
-    if back(Field::Persistent) && set_bool::set(Field::Persistent, true) {
-        push::on_bool_set(Field::Persistent, true);
+    if back(Field::Persistent) {
+        let _ = settle::bool_value(Field::Persistent, true);
     }
     /* Zero, every app on, in a record kept before setup asked. */
     if back(Field::AppsOff) {
@@ -59,13 +59,13 @@ pub(super) fn apply(record: Record) {
     if back(Field::QwenTier) {
         let _ = set_str::set(Field::QwenTier, answers.qwen_tier.as_bytes());
     }
-    if back(Field::Timezone) && set_i8::set(Field::Timezone, answers.timezone) {
-        push::on_i8_set(Field::Timezone, answers.timezone);
+    if back(Field::Timezone) {
+        let _ = settle::i8_value(Field::Timezone, answers.timezone);
     }
     /* Empty before version 4 and when none was typed: the name of the system stands. */
     let host = record.hostname.as_bytes();
-    if back(Field::Hostname) && !host.is_empty() && set_str::set(Field::Hostname, host) {
-        push::on_string_set(Field::Hostname, host);
+    if back(Field::Hostname) && !host.is_empty() {
+        let _ = settle::str_value(Field::Hostname, host);
     }
     say(b"[POLICY] restored the answers setup kept on an earlier boot\n");
 }
