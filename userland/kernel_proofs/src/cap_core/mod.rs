@@ -47,6 +47,8 @@ mod ipc_tests;
 #[cfg(test)]
 mod ipc_world;
 #[cfg(test)]
+mod leak_cycle_tests;
+#[cfg(test)]
 mod life_tests;
 #[cfg(test)]
 mod link_edge_tests;
