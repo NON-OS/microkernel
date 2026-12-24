@@ -29,7 +29,7 @@ use super::head;
 use super::row::{self, Line};
 use super::sizes::Sizes;
 use super::type_::{hairline, whole};
-use crate::about::data::proofs::judge::guide::guide;
+use crate::about::data::proofs::judge::guide::title;
 use crate::about::data::proofs::judge::step::{Step, CHAIN};
 use crate::about::data::proofs::judge::text::short;
 use crate::about::view::{Proofs, View, LIST_HEAD};
@@ -122,7 +122,7 @@ fn lines(p: &Proofs) -> Vec<Line> {
 
 fn step(s: &Step) -> Line {
     Line {
-        label: guide(s.item).title.into(),
+        label: title(s.item).into(),
         value: s.result.clone(),
         word: s.word,
         state: Some(s.state),

@@ -23,7 +23,8 @@ use alloc::vec::Vec;
 
 use super::page::{Block, Page};
 use crate::about::data::caps::ALL_CAPS;
-use crate::about::data::proofs::judge::guide::guide;
+use crate::about::data::proofs::judge::facts::Keys;
+use crate::about::data::proofs::judge::guide::{guide, program_elsewhere, title};
 use crate::about::data::proofs::judge::programs::Row;
 use crate::about::data::proofs::judge::state::State;
 use crate::about::data::proofs::judge::step::{Step, CHAIN};
@@ -33,8 +34,8 @@ use crate::about::data::proofs::judge::text::hex;
 const NO_TIME: &str =
     "In this boot, before the first program ran. The kernel keeps no time for it.";
 
-pub fn step_page(s: &Step) -> Page {
-    let g = guide(s.item);
+pub fn step_page(s: &Step, keys: Keys) -> Page {
+    let g = guide(s.item, keys);
     let mut blocks =
         vec![Block::Text("Checked", g.checked.into()), Block::Text("Against", g.against.into())];
     blocks.extend(s.values.iter().map(|v| Block::Value(v.label, v.text.clone())));
@@ -44,10 +45,16 @@ pub fn step_page(s: &Step) -> Page {
     blocks.push(Block::Text("Not covered", g.limits.into()));
     blocks.push(Block::Text("On another machine", g.elsewhere.into()));
     blocks.extend(g.command.map(|c| Block::Command(c.into())));
-    Page { title: g.title.into(), state: s.state, word: s.word, reason: s.reason.clone(), blocks }
+    Page {
+        title: title(s.item).into(),
+        state: s.state,
+        word: s.word,
+        reason: s.reason.clone(),
+        blocks,
+    }
 }
 
-pub fn program_page(r: &Row) -> Page {
+pub fn program_page(r: &Row, keys: Keys) -> Page {
     let mut blocks = Vec::new();
     if let Some(m) = &r.measurement {
         blocks.push(Block::Value("Measurement (BLAKE3)", hex(m)));
@@ -60,8 +67,7 @@ pub fn program_page(r: &Row) -> Page {
         blocks.push(Block::Text("Started", t.clone()));
     }
     if let (State::Proven, Some(caps)) = (r.state, r.admitted) {
-        let how = "With this program and its trailer from the release:";
-        blocks.push(Block::Text("On another machine", how.into()));
+        blocks.push(Block::Text("On another machine", program_elsewhere(keys).into()));
         blocks.push(Block::Command(format!(
             "nonos-proof-verify capsule --root ROOT --image PROGRAM --caps {caps:x} TRAILER"
         )));

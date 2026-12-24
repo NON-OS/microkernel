@@ -25,14 +25,13 @@ use nonos_toolkit::widgets::Rect;
 
 use super::sizes::Sizes;
 use super::type_::{prose, title};
+use crate::about::data::proofs::judge::facts::Keys;
+use crate::about::data::proofs::judge::guide::code_words;
 use crate::about::view::Proofs;
 
 /// The light edge a reader needs around a code, in modules.
 const QUIET: usize = 4;
 
-const WHAT: &str = "The measurements of the kernel and the loader, and the roots they were \
-                    checked against. Read it with a phone and compare it with the values the \
-                    release publishes.";
 const PRIVATE: &str =
     "Machines that run the same image show the same code, apart from whether the \
                        loader was measured.";
@@ -54,7 +53,8 @@ pub fn paint(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, s: &Sizes) {
     let side = draw(fb, &code, (x, under as u32), room.min(w * 3 / 5));
     let text_x = x + side + s.pad;
     let text_w = w.saturating_sub(side + s.pad);
-    let next = under + prose(fb, (text_x, under, text_w), WHAT, r.text, set) as i32 + s.gap as i32;
+    let what = code_words(p.board.as_ref().map_or(Keys::Unsaid, |b| b.keys));
+    let next = under + prose(fb, (text_x, under, text_w), what, r.text, set) as i32 + s.gap as i32;
     prose(fb, (text_x, next, text_w), PRIVATE, r.text_2, set);
 }
 

@@ -21,7 +21,7 @@ use alloc::format;
 use alloc::string::String;
 
 use super::judge::facts::{Facts, Loader};
-use super::judge::guide::guide;
+use super::judge::guide::title;
 use super::judge::programs::Row;
 use super::judge::signed::Signed;
 use super::judge::text::hex;
@@ -33,8 +33,7 @@ pub fn text(version: &str, board: &Board, signed: &Signed) -> String {
     let v = &board.verdict;
     let mut out = format!("NØNOS {version} proofs\n{}\n{}\n{}\n", v.title, v.proven, v.open);
     for s in board.steps() {
-        let g = guide(s.item);
-        out.push_str(&format!("\n{}: {}\n  {}\n", g.title, s.word, s.reason));
+        out.push_str(&format!("\n{}: {}\n  {}\n", title(s.item), s.word, s.reason));
         for x in &s.values {
             out.push_str(&format!("  {}: {}\n", x.label, x.text));
         }

@@ -43,6 +43,8 @@ fn the_proofs_screens_are_the_ones_looked_at() {
     check("proofs_no_tpm", &drawn(scenes::no_tpm, &[], hd));
     check("proofs_development", &drawn(scenes::development, &[], hd));
     check("proofs_own_keys", &drawn(scenes::own_keys, &[], hd));
+    let signature = [KEY_DOWN, KEY_ENTER];
+    check("proofs_own_keys_signature", &drawn(scenes::own_keys, &signature, hd));
     check("proofs_refused", &drawn(scenes::refused, &[], hd));
     check("proofs_silent", &drawn(scenes::silent, &[], hd));
     check("proofs_programs", &drawn(scenes::crowded, &list, hd));

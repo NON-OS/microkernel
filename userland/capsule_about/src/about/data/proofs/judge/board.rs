@@ -19,7 +19,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::facts::{Facts, Record, Tree};
+use super::facts::{Facts, Keys, Record, Tree};
 use super::programs::Row;
 use super::signed::Signed;
 use super::step::{Item, Step};
@@ -29,6 +29,8 @@ use super::{chain, document, machine, programs};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
     pub verdict: Verdict,
+    /// Whose keys signed the kernel: the pages say where to compare it.
+    pub keys: Keys,
     /// Loader to programs, in `CHAIN` order.
     pub chain: Vec<Step>,
     /// The document first, then the facts about this machine.
@@ -60,6 +62,7 @@ pub fn board(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 3
     ];
     Board {
         verdict: verdict(&chain, &facts[0], &facts[1..], f.keys()),
+        keys: f.keys(),
         chain,
         facts,
         programs: rows,

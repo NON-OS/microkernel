@@ -52,7 +52,7 @@ The code behind each section, at the commit in the footer.
   - The titles and the two lines under them: `verdict` in [`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:104-143`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L104-L143 "verdict").
   - The states, of which one alone is cyan: `State` in [`userland/capsule_about/src/about/data/proofs/judge/state.rs:21-34`](../../userland/capsule_about/src/about/data/proofs/judge/state.rs#L21-L34 "State").
   - Rollback holds only against the floor of a TPM: `rollback` in [`userland/capsule_about/src/about/data/proofs/judge/chain.rs:128-163`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L128-L163 "rollback").
-  - The copy and the code: `text` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:32-57`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L32-L57 "text") and `code` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:66-80`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L66-L80 "code").
+  - The copy and the code: `text` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:32-56`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L32-L56 "text") and `code` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:65-79`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L65-L79 "code").
 - What draws the screen
   - The compositor and its two ways to the display: `MkSurfacePresent` in [`userland/compositor/README.md:12-17`](../../userland/compositor/README.md#L12-L17 "MkSurfacePresent").
   - The window manager owns no pixels: `capsule_wm` in [`userland/capsule_wm/README.md:5-7`](../../userland/capsule_wm/README.md#L5-L7 "capsule_wm").
