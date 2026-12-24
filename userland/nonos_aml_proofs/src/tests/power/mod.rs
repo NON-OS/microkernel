@@ -31,8 +31,6 @@ mod laptop;
 mod laptop_read;
 mod laptop_regs;
 mod laptop_tests;
-#[path = "../../../../capsule_acpi/src/power/levels_rule.rs"]
-mod levels_rule;
 mod minutes_tests;
 #[path = "../../../../../src/hardware/broker/acpi/power_report.rs"]
 mod power_report;
