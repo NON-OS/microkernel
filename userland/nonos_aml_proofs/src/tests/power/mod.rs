@@ -38,6 +38,7 @@ mod qemu_battery_tests;
 mod race;
 #[path = "../../../../capsule_acpi/src/power/read.rs"]
 mod read;
+mod refusal_tests;
 mod report_tests;
 #[path = "../../../../capsule_acpi/src/power/retry.rs"]
 mod retry;
