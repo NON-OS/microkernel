@@ -65,6 +65,8 @@ pub mod power;
 pub mod power_meter;
 #[path = "../../nonos_aml/src/props/mod.rs"]
 pub mod props;
+#[path = "../../nonos_aml/src/radio_switch/mod.rs"]
+pub mod radio_switch;
 #[path = "../../nonos_aml/src/region/mod.rs"]
 pub mod region;
 #[path = "../../nonos_aml/src/serial/mod.rs"]

@@ -18,7 +18,7 @@ THERMAL: `power` and `desktop_shell`. PREPARE_SLEEP: `power`.
 SET_BRIGHTNESS, SMBIOS and PCI_FIRMWARE: `desktop_shell`. SERIAL: the I2C
 capsules, `driver.gpio0` and `driver.spi_hid0` (its HID-over-SPI facts
 to `driver.spi_hid0` alone). DEVICE_POWER: any sender the endpoint admits, moves only for
-the holder of the device. LEGACY: `driver.ps2_kbd0`. STATUS, DEVICE and any
+the holder of the device. LEGACY: `driver.ps2_kbd0`. RADIO_SWITCH: the Settings app. STATUS, DEVICE and any
 other op: no one.
 
 - STATUS (1): devices, routes, SCIs served, GPE methods run, refused region

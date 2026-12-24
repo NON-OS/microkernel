@@ -25,6 +25,7 @@ mod notify;
 mod policy;
 mod power_wire;
 pub(crate) mod protocol;
+mod radio_wire;
 mod reply;
 mod run;
 mod sci;

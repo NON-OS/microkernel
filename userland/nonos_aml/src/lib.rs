@@ -57,6 +57,7 @@ pub mod ports;
 pub mod power;
 pub mod power_meter;
 pub mod props;
+pub mod radio_switch;
 pub mod region;
 pub mod serial;
 pub mod shape;
