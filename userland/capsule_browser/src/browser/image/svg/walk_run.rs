@@ -17,6 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
+use super::fill::pay;
 use super::state::Paint;
 use super::walk::{container, skipped, Walk};
 use super::xml::next_tag;
@@ -28,9 +29,14 @@ impl Walk<'_, '_> {
     pub(super) fn run(&mut self, from: usize, root: Paint, one: bool) {
         let mut stack: Vec<(Paint, bool)> = vec![(root, false)];
         let (mut pos, mut skip, mut open) = (from, 0u32, 0u32);
+        /* Each visit pays for the bytes it reads, text and attributes as
+         * well as tags: a `use` fan-out through a group of long attributes
+         * read the same bytes a hundred thousand times a band, and the tag
+         * budget is a band's while the work is the image's. */
         while let Some((tag, next)) = next_tag(self.defs.doc, pos) {
+            let read = next.saturating_sub(pos) as u64;
             pos = next;
-            if self.budget == 0 || self.work == 0 {
+            if self.budget == 0 || !pay(&mut self.work, read) {
                 return;
             }
             self.budget -= 1;
