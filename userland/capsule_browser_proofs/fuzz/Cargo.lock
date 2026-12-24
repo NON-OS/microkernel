@@ -136,10 +136,12 @@ dependencies = [
 name = "capsule_browser_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
+ "ab_glyph",
  "capsule_browser_proofs",
  "libfuzzer-sys",
  "nonos_app_skeleton",
  "nonos_base64",
+ "nonos_toolkit",
 ]
 
 [[package]]

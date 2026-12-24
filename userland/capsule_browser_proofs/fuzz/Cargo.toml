@@ -33,6 +33,9 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 capsule_browser_proofs = { path = ".." }
 nonos_app_skeleton = { path = "../../app_skeleton", default-features = false }
+# The face the glyph_tables target draws, and its Font trait.
+nonos_toolkit = { path = "../../toolkit", default-features = false }
+ab_glyph = { version = "0.2", default-features = false, features = ["libm", "variable-fonts"] }
 # The data: URI decoder, mounted by data_uri.rs, names it.
 nonos_base64 = { path = "../../base64" }
 
@@ -60,6 +63,13 @@ bench = false
 [[bin]]
 name = "data_uri"
 path = "fuzz_targets/data_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "glyph_tables"
+path = "fuzz_targets/glyph_tables.rs"
 test = false
 doc = false
 bench = false

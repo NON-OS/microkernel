@@ -20,6 +20,7 @@ registered in `fuzz/targets.json` under `ci`.
 | `webfont` | WOFF2 and WOFF unwrapping, the face parse, and text measured and drawn in an installed face |
 | `gpos` | the GPOS kerning readers over any bytes as a face, held to their lookup and subtable bounds |
 | `data_uri` | the data: URI decoder of image and font sources: a payload never decodes past its bound, and any bytes written as a percent-encoded or base64 URI decode back to themselves |
+| `glyph_tables` | any bytes as a face, its cmap and glyf drawn through the toolkit glyph path up to 1500 px: a glyph cmap names past the count of the face has no outline, nothing is drawn past the clip, and the glyph cache stays within its budget |
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 
