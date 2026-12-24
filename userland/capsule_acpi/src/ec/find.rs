@@ -48,9 +48,10 @@ fn device(aml: &mut Aml, host: &mut CapsuleHost, ecdt_path: Option<&[u8]>) -> Op
     if let Some(p) = ecdt_path {
         return all.into_iter().find(|id| crate::boot::path(aml, *id).as_bytes() == p);
     }
-    let pnp0c09 = Some(HardwareId::Eisa(*b"PNP0C09"));
-    all.into_iter()
-        .find(|&d| eval_child(aml, host, d, *b"_HID").and_then(|v| hardware_id(&v)) == pnp0c09)
+    let pnp0c09 = |h: HardwareId| h.is(b"PNP0C09");
+    all.into_iter().find(|&d| {
+        eval_child(aml, host, d, *b"_HID").and_then(|v| hardware_id(&v)).is_some_and(pnp0c09)
+    })
 }
 
 pub fn find(aml: &mut Aml, host: &mut CapsuleHost) -> Option<Ec> {

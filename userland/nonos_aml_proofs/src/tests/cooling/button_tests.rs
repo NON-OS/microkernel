@@ -36,6 +36,22 @@ fn buttons_by_hid_or_cid() {
     assert_eq!(button_of(&dev(Some(b"PNP0C0A"), &[])), None);
 }
 
+/// A PNP id written as its seven characters, as firmware may (ACPI 6.5,
+/// 6.1.5), with or without its NUL, is the same id as its EISA integer.
+#[test]
+fn buttons_by_a_string_hid_or_cid() {
+    let text = |t: &[u8]| HardwareId::Text(t.to_vec());
+    let d =
+        |hid: Option<HardwareId>, cids: Vec<HardwareId>| DeviceInfo { hid, cids, ..dev(None, &[]) };
+    assert_eq!(button_of(&d(Some(text(b"PNP0C0D")), vec![])), Some(Button::Lid));
+    assert_eq!(button_of(&d(Some(text(b"PNP0C0C\0")), vec![])), Some(Button::Power));
+    assert_eq!(button_of(&d(Some(text(b"ACPI0003")), vec![text(b"PNP0C0E")])), Some(Button::Sleep));
+    assert_eq!(button_of(&d(Some(text(b"PNP0C0DX")), vec![])), None, "an id is all of it");
+    assert_eq!(button_of(&d(Some(text(b"PNP0C0")), vec![])), None);
+    assert_eq!(button_of(&d(Some(text(b"pnp0c0d")), vec![])), None);
+    assert!(HardwareId::Eisa(*b"PNP0C09").is(b"PNP0C09") && text(b"PNP0C09").is(b"PNP0C09"));
+}
+
 #[test]
 fn lid_reads() {
     assert_eq!(lid_open(&eval(&ret(&int(0)), vec![]).unwrap()), Some(false));

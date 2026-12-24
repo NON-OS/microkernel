@@ -45,5 +45,6 @@ mod retry_tests;
 #[path = "../../../../capsule_acpi/src/power/state.rs"]
 mod state;
 mod status_tests;
+mod string_hid_tests;
 #[path = "../../../../capsule_acpi/src/power/word.rs"]
 mod word;

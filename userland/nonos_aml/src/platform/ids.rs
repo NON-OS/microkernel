@@ -36,6 +36,13 @@ impl HardwareId {
             HardwareId::Text(t) => t,
         }
     }
+
+    /// Whether this is `id`, however firmware wrote it: a PNP id may be a
+    /// compressed EISA integer or its seven characters as a string (6.1.5),
+    /// and a string may carry its NUL.
+    pub fn is(&self, id: &[u8]) -> bool {
+        self.bytes().split(|b| *b == 0).next() == Some(id)
+    }
 }
 
 /// _HID and each _CID entry are an Integer EISA id or a String.
