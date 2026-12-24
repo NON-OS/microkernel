@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The in-process crypto backend (`nonos_tls` `inproc-crypto`) over any key,
-//! signature, digest and peer point: never a panic, an agreement both sides
-//! reach alike, `out` left alone on a refused point, and a signature made
-//! from the input accepted while the same signature with one bit flipped,
-//! or over another digest, is not.
+//! signature, digest, message and peer point: never a panic, an agreement
+//! both sides reach alike, `out` left alone on a refused point, and a
+//! signature made from the input accepted while the same signature with one
+//! bit flipped, or over another digest or message, is not.
 
 #![no_main]
 
@@ -110,12 +110,35 @@ fn rsa(mut data: &[u8]) {
     let _ = crypto_inproc::rsa(scheme, hash, spki, sig, digest);
 }
 
+fn ed25519(mut data: &[u8]) {
+    use ed25519_dalek::Signer;
+    let (Some(seed), Some(bit)) = (take::<32>(&mut data), take::<2>(&mut data)) else {
+        return;
+    };
+    // Raw input as key and signature: any answer, no panic.
+    if let (Some(pk), Some(sig)) = (take::<32>(&mut data), take::<64>(&mut data)) {
+        let _ = crypto_inproc::ed25519(&pk, &sig, data);
+    }
+    let key = ed25519_dalek::SigningKey::from_bytes(&seed);
+    let pk = key.verifying_key().to_bytes();
+    let sig = key.sign(data).to_bytes();
+    assert!(crypto_inproc::ed25519(&pk, &sig, data), "a good signature refused");
+    let at = u16::from_le_bytes(bit) as usize % 512;
+    let mut bad = sig;
+    bad[at / 8] ^= 1 << (at % 8);
+    assert!(!crypto_inproc::ed25519(&pk, &bad, data), "signature bit {at} flipped, accepted");
+    let mut other = data.to_vec();
+    other.push(bit[0]);
+    assert!(!crypto_inproc::ed25519(&pk, &sig, &other), "another message accepted");
+}
+
 fuzz_target!(|data: &[u8]| {
     let Some((&op, rest)) = data.split_first() else { return };
-    match op % 4 {
+    match op % 5 {
         0 => x25519(rest),
         1 => p256(rest),
         2 => p384(rest),
-        _ => rsa(rest),
+        3 => rsa(rest),
+        _ => ed25519(rest),
     }
 });

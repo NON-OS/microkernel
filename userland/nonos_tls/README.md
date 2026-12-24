@@ -13,7 +13,7 @@ certificate check, not one per capsule. It is `no_std`.
   AES-256-GCM. These touch the traffic secrets, which already live in the
   memory of the caller.
 - In `crypto_pool`: the X25519 agreement and every signature check (RSA-PSS,
-  RSA PKCS#1 v1.5 and ECDSA). A P-256 ECDHE share, for servers that refuse
+  RSA PKCS#1 v1.5, ECDSA and Ed25519). A P-256 ECDHE share, for servers that refuse
   X25519, is computed in the caller with `p256`.
 
 ## The handshake
@@ -35,8 +35,8 @@ capture of that curl, and `--features local-server` runs it against a local
   `_sha384`, `ecdsa_secp256r1_sha256`, `ecdsa_secp384r1_sha384` and
   `rsa_pkcs1_sha256`. The curl hello also offers `TLS_AES_256_GCM_SHA384`,
   keyed over SHA-384, and curl's full list of schemes, of which a server
-  picks by its key: RSA, P-256 and P-384 keys are verified; an Ed25519,
-  P-521 or RSA-PSS key ends the handshake, as it did before.
+  picks by its key: RSA, P-256, P-384 and Ed25519 keys are verified; a
+  P-521 or RSA-PSS key ends the handshake.
 - A server that chooses a suite the hello did not offer is refused.
 - `verify_chain` (`src/chain_walk.rs`) checks that the leaf names the host and
   is inside its validity window, that each certificate is signed by the next,

@@ -30,10 +30,13 @@ rsa = { version = "0.10", default-features = false, features = ["encoding", "pkc
 sha1 = { version = "0.11", default-features = false, features = ["oid"], optional = true }
 p384 = { version = "0.14", default-features = false, features = ["ecdsa"], optional = true }
 x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize"], optional = true }
 
 # The played TLS server in tests/fake_server.rs signs its CertificateVerify.
 [dev-dependencies]
 p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdsa"] }
+# Signs the Ed25519 checks of src/tests/ed25519_verify.rs from a fixed seed.
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize"] }
 
 # Runs that leave the host, on demand only, never part of the proof run.
 [features]
@@ -48,7 +51,7 @@ record-fixtures = []
 devnet = []
 # nonos_tls with its signature checks and X25519 in the caller instead of crypto_pool,
 # as a workbench member builds it: every proof here runs through that path.
-inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "p256/ecdsa", "sha2/oid"]
+inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "dep:ed25519-dalek", "p256/ecdsa", "sha2/oid"]
 
 # The proofs again with devnet on, so the roots of a development build are proved
 # too (src/tests/dev_root_*.rs). cargo test only; it ships nothing.

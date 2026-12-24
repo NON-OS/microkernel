@@ -20,7 +20,7 @@ devnet = []
 # The only kernel crypto left is CryptoRandom. The RSA scheme is the pool's
 # own file (capsule_crypto rsa_scheme.rs), included by path; the crates,
 # versions and features are the pool's, so both give the same answers.
-inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "p256/ecdsa", "sha2/oid"]
+inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "dep:ed25519-dalek", "p256/ecdsa", "sha2/oid"]
 
 # The key schedule, the transcript hash and the record AEAD run in the caller.
 # The secrets they touch (traffic secrets, record keys, the X25519 private key)
@@ -42,4 +42,5 @@ p256 = { version = "0.14", default-features = false, features = ["arithmetic", "
 rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"], optional = true }
 sha1 = { version = "0.11", default-features = false, features = ["oid"], optional = true }
 p384 = { version = "0.14", default-features = false, features = ["ecdsa"], optional = true }
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize"], optional = true }
 x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }

@@ -22,6 +22,7 @@ pub enum SigAlg {
     RsaPkcs1Sha384,
     RsaPkcs1Sha512,
     RsaPssSha256,
+    Ed25519,
 }
 
 pub fn cert_sig_alg(cert: &[u8]) -> Option<SigAlg> {
@@ -42,6 +43,7 @@ pub fn cert_sig_alg(cert: &[u8]) -> Option<SigAlg> {
         [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C] => Some(SigAlg::RsaPkcs1Sha384),
         [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D] => Some(SigAlg::RsaPkcs1Sha512),
         [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0A] => Some(SigAlg::RsaPssSha256),
+        [0x2B, 0x65, 0x70] => Some(SigAlg::Ed25519),
         _ => None,
     }
 }
