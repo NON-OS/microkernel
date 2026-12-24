@@ -248,8 +248,10 @@ def service_acls(root, handle_of):
                           literal=frozenset({handle})))
     mk = root / "userland/capsule_vfs/Capsule.mk"
     if "vfs" in handle_of and mk.is_file():
-        cite = _asked_bit(root, Path("userland/capsule_vfs/src/server/fs_gate.rs"),
-                          "CAP_FILE_SYSTEM", "mk_cap_check(pid, CAP_FILE_SYSTEM)", "FileSystem")
+        gate = Path("userland/capsule_vfs/src/server/fs_gate")
+        _anchor(root, gate / "live.rs", "mk_cap_check(pid, cap)")
+        cite = _asked_bit(root, gate / "refuse.rs",
+                          "CAP_FILE_SYSTEM", "asks.holds(pid, CAP_FILE_SYSTEM)", "FileSystem")
         served = re.findall(r"service:(\d+):(\S+)", mk.read_text())
         if not served:
             raise SourceMoved(f"{mk.relative_to(root)} names no service endpoint")
