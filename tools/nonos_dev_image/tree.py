@@ -90,12 +90,13 @@ def commit():
         paths.sh("git", "init", "-q")
     paths.sh("git", "add", "-A")
     # What the checkout tracks against its own ignore rules (.cargo/config.toml
-    # is one), added by name, so the copy holds exactly the same source.
+    # is one), added by name, so the copy holds exactly the same source. By
+    # update-index, which takes each name as it is: git add takes patterns, and
+    # matches every one against every file, minutes for the 80,000 here.
     files = "\0".join(in_copy(tracked())).encode()
-    r = subprocess.run(["git", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"],
-                       cwd=tree, input=files)
+    r = subprocess.run(["git", "update-index", "--add", "-z", "--stdin"], cwd=tree, input=files)
     if r.returncode != 0:
-        sys.exit("nonos-dev-image: git add of the tracked files failed")
+        sys.exit("nonos-dev-image: git could not add the tracked files")
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=tree).returncode != 0:
         paths.sh(*git, "commit", "-q", "--no-gpg-sign", "-m", "development image source",
                  env={"GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at})

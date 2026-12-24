@@ -68,7 +68,7 @@ are, so its hash differs from the runner record.
 - About and Settings, Updates show the commit of the local copy of the tree
   that `nonos-dev-image` builds from, not the `main` commit: the tool commits
   its copy as `development image source`
-  ([`tools/nonos_dev_image/tree.py:100`](../../../tools/nonos_dev_image/tree.py#L100 "development image source")).
+  ([`tools/nonos_dev_image/tree.py:101`](../../../tools/nonos_dev_image/tree.py#L101 "development image source")).
   Those two panes are left out here. Settings, Privacy lists the addresses the
   machine sent to and is left out too.
 - Wi-Fi and Bluetooth have no radio on this virtual machine, so their panes

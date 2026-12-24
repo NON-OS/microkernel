@@ -70,6 +70,23 @@ class Tracked(unittest.TestCase):
             self.assertIn("untracked.rs", listed)
             self.assertEqual(self.t.in_copy(listed), ["kept.rs"])
 
+    def test_the_copy_commits_each_name_as_it_is(self):
+        """A name the ignore rules cover is committed when the checkout tracks
+        it, and a name git would read as a pattern is only a name."""
+        root = self.t.ROOT
+        (root / "tools/nix").mkdir(parents=True)
+        (root / "tools/nix/source-date-epoch").write_text("1766448000\n")
+        (root / ":!ignored.rs").write_text("x\n")
+        git(root, "add", "-f", "ignored.rs")
+        with tempfile.TemporaryDirectory() as copy:
+            self.t.paths.TREE = Path(copy)
+            self.t.sync()
+            self.t.commit()
+            held = subprocess.run(["git", "ls-tree", "-r", "--name-only", "HEAD"], cwd=copy,
+                                  check=True, capture_output=True, text=True).stdout.split("\n")[:-1]
+        self.assertEqual(sorted(held), sorted(self.t.tracked()))
+        self.assertIn("ignored.rs", held)
+
 
 if __name__ == "__main__":
     unittest.main()
