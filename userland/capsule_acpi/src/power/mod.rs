@@ -31,6 +31,7 @@ pub mod retry;
 mod say;
 mod state;
 mod trace_say;
+pub(crate) mod unread_words;
 mod word;
 
 pub use read::find;

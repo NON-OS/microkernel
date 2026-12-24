@@ -32,7 +32,15 @@ fn left(remaining: u32) -> BatteryStatus {
 }
 
 fn battery(i: BatteryInfo, s: BatteryStatus) -> Battery {
-    Battery { id: 1, present: true, unread: false, info: Some(i), status: Some(s), told: 0 }
+    Battery {
+        id: 1,
+        present: true,
+        unread: false,
+        info: Some(i),
+        status: Some(s),
+        told: 0,
+        unread_said: 0,
+    }
 }
 
 fn charge(batteries: Vec<Battery>) -> u64 {

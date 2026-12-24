@@ -43,6 +43,7 @@ pub fn find(devices: &[DeviceInfo]) -> Power {
         info: None,
         status: None,
         told: 0,
+        unread_said: 0,
     });
     let adapters = devices.iter().filter(|d| is(d, &ac)).map(|d| (d.id, None));
     Power { batteries: batteries.collect(), adapters: adapters.collect(), ..Power::default() }
