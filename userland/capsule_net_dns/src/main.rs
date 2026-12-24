@@ -29,7 +29,12 @@ mod setup;
 mod state;
 mod udp_client;
 
-use nonos_libc::{heap_init, mk_exit, mk_yield};
+use nonos_libc::{heap_init, mk_exit, mk_idle_ms};
+
+/// How long to park between setup tries. Yielding kept the capsule runnable
+/// and a core busy for as long as setup failed, which with no network card
+/// is the whole boot.
+const RETRY_MS: u64 = 250;
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
@@ -47,8 +52,6 @@ fn wait_for_setup() {
         if setup::run().is_ok() {
             return;
         }
-        for _ in 0..64 {
-            mk_yield();
-        }
+        let _ = mk_idle_ms(RETRY_MS);
     }
 }

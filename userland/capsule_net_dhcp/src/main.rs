@@ -32,7 +32,14 @@ mod server;
 mod setup;
 mod state;
 
-use nonos_libc::{heap_init, mk_exit, mk_yield};
+use nonos_libc::{heap_init, mk_exit, mk_idle_ms};
+
+/// How long to park between setup tries. Yielding kept the capsule runnable
+/// and a core busy for as long as setup failed, which with no network card
+/// is the whole boot.
+const RETRY_MS: u64 = 250;
+/// How long to park between lease attempts.
+const LEASE_RETRY_MS: u64 = 1_000;
 
 /// # Safety
 /// The kernel enters here once, on a fresh stack.
@@ -51,9 +58,7 @@ fn wait_for_setup() {
         if setup::run().is_ok() {
             return;
         }
-        for _ in 0..64 {
-            mk_yield();
-        }
+        let _ = mk_idle_ms(RETRY_MS);
     }
 }
 
@@ -62,8 +67,6 @@ fn acquire_initial_lease() {
         if dora::acquire().is_ok() {
             return;
         }
-        for _ in 0..256 {
-            mk_yield();
-        }
+        let _ = mk_idle_ms(LEASE_RETRY_MS);
     }
 }
