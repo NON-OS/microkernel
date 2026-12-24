@@ -1,6 +1,6 @@
 # capsule_driver_ccid
 
-Status: wired and signed, and held to no one. The kernel mirror (`src/hardware/ccid_capsule`) embeds and spawns it under `nonos-capsule-driver-ccid` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-33`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L33 "drivers_ccid")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-ccid` build names the feature ([`Cargo.toml:914-922`](../../Cargo.toml#L914-L922 "microkernel-driver-ccid")); `microkernel-full-gui` does not, so no shipped image carries it. Its endpoint is held `KERNEL_ONLY` ([`src/services/registry/held_table.rs:43`](../../src/services/registry/held_table.rs#L43 "KERNEL_ONLY")): it finds a reader and says so, and serves nobody until the project names the client ([`src/run.rs:47-49`](src/run.rs#L47-L49 "held to no client yet")).
+Status: wired and signed, and held to no one. The kernel mirror (`src/hardware/ccid_capsule`) embeds and spawns it under `nonos-capsule-driver-ccid` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-33`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L33 "drivers_ccid")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-ccid` build names the feature ([`Cargo.toml:929-937`](../../Cargo.toml#L929-L937 "microkernel-driver-ccid")); `microkernel-full-gui` does not, so no shipped image carries it. Its endpoint is held `KERNEL_ONLY` ([`src/services/registry/held_table.rs:43`](../../src/services/registry/held_table.rs#L43 "KERNEL_ONLY")): it finds a reader and says so, and serves nobody until the project names the client ([`src/run.rs:47-49`](src/run.rs#L47-L49 "held to no client yet")).
 
 ## Role
 
@@ -77,7 +77,7 @@ Slot changes: while the reader is held the inbox waits 20 ms, the worst lateness
 
 OPEN by a new peer powers off every slot a former holder left powered and forgets the changes before it ([`src/session.rs:28-41`](src/session.rs#L28-L41 "forget_changes")). CLOSE, and a holder the kernel reports dead on the once-a-second check, power off every slot it powered ([`src/session.rs:43-54`](src/session.rs#L43-L54 "power_off"), [`src/run.rs:65-67`](src/run.rs#L65-L67 "mk_pid_alive")). A slot is marked powered even when its ATR is refused, so CLOSE powers it off again ([`src/ops.rs:53-56`](src/ops.rs#L53-L56 "atr_fits")). When the bound port leaves the connected list of its host, the holder is let go, the slot memory reset, the USB slot given back and the port counts a failure ([`src/gone.rs:26-39`](src/gone.rs#L26-L39 "give_back")). The loop never returns; the only exit code is 1, for a heap that could not be set up.
 
-## How it is tested
+## Verification
 
 [`ccid_proofs`](../ccid_proofs/README.md) mounts the shipped `src/ccid` core over the scripted USB bus of `usbnet_proofs`. Seeded sweeps generate reader descriptors and readers that lie (overlong answers, bad status, time extensions, halts), each held to a small independent model; it covers reader finding, message framing, ATR length, late and cut answers, time extension bounds, and the slot change memory. A fuzz crate drives any descriptors and transfers. Not tested in this release.
 

@@ -48,7 +48,7 @@ errno, 2 reserved bytes, request id and payload length
 ([`userland/capsule_net_l2/src/protocol/limits.rs:22-25`](src/protocol/limits.rs#L22-L25 "IPC_PAYLOAD_MAX"), [`userland/capsule_net_l2/src/server/runner.rs:35-38`](src/server/runner.rs#L35-L38 "rx_len")). A frame that fails
 header decode is answered under the op and request id it names, or zeros
 ([`userland/capsule_net_l2/src/protocol/decode.rs:23-56`](src/protocol/decode.rs#L23-L56 "refused")); an unknown op gets `E_BAD_OP`
-([`userland/capsule_net_l2/src/server/runner.rs:63-65`](src/server/runner.rs#L63-L65 "E_BAD_OP")). Error codes 0 to 9 are in
+([`userland/capsule_net_l2/src/server/runner.rs:71-73`](src/server/runner.rs#L71-L73 "E_BAD_OP")). Error codes 0 to 9 are in
 [`userland/capsule_net_l2/src/protocol/errno.rs:20-29`](src/protocol/errno.rs#L20-L29 "E_OK").
 
 | Op | Gate | Body | Reply |
@@ -101,10 +101,10 @@ destinations and drops the oldest past that, counting drops
 It is built into the `microkernel-net-l2`, `microkernel-net-ip`,
 `microkernel-net-udp`, `microkernel-net-dhcp` and `microkernel-net-ntp`
 profiles and the `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci`
-test images ([`Cargo.toml:1081`](../../Cargo.toml#L1081 "microkernel-net-l2"), [`Cargo.toml:1455`](../../Cargo.toml#L1455 "nonos-capsule-net-l2"), [`Cargo.toml:1494`](../../Cargo.toml#L1494 "nonos-capsule-net-l2")). The desktop image does not carry
-it: there `net.core` holds the whole stack in one capsule ([`Cargo.toml:1231`](../../Cargo.toml#L1231 "nonos-capsule-net-core")).
+test images ([`Cargo.toml:1096`](../../Cargo.toml#L1096 "microkernel-net-l2"), [`Cargo.toml:373`](../../Cargo.toml#L373 "nonos-capsule-net-l2"), [`Cargo.toml:373`](../../Cargo.toml#L373 "nonos-capsule-net-l2")). The desktop image does not carry
+it: there `net.core` holds the whole stack in one capsule ([`Cargo.toml:396`](../../Cargo.toml#L396 "nonos-capsule-net-core")).
 
-## Non-goals
+## Explicit non-goals today
 
 No IP, routing, TCP, UDP, DHCP or DNS (those are the capsules above it), no
 Wi-Fi (only wired cards are candidates), no second NIC and no failover during

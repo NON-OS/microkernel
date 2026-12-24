@@ -1,6 +1,6 @@
 # capsule_driver_ohci
 
-Status: wired and signed. The kernel mirror (`src/hardware/ohci_capsule`) embeds and spawns it under `nonos-capsule-driver-ohci` (the `microkernel-driver-ohci` build, [`Cargo.toml:971`](../../Cargo.toml#L971 "microkernel-driver-ohci")) when the inventory sees `UsbOhci`, a function of class 0Ch, subclass 03h, interface 10h ([`src/hardware/inventory/classify_serial_bus.rs:27`](../../src/hardware/inventory/classify_serial_bus.rs#L27 "UsbOhci")). `driver.ohci0` is held to the USB class drivers ([`src/services/registry/held_table.rs:55`](../../src/services/registry/held_table.rs#L55 "USB_CLIENTS")). Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1294`](../../Cargo.toml#L1294 "nonos-capsule-driver-ohci")).
+Status: wired and signed. The kernel mirror (`src/hardware/ohci_capsule`) embeds and spawns it under `nonos-capsule-driver-ohci` (the `microkernel-driver-ohci` build, [`Cargo.toml:986`](../../Cargo.toml#L986 "microkernel-driver-ohci")) when the inventory sees `UsbOhci`, a function of class 0Ch, subclass 03h, interface 10h ([`src/hardware/inventory/classify_serial_bus.rs:27`](../../src/hardware/inventory/classify_serial_bus.rs#L27 "UsbOhci")). `driver.ohci0` is held to the USB class drivers ([`src/services/registry/held_table.rs:59`](../../src/services/registry/held_table.rs#L59 "USB_CLIENTS")). Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:357`](../../Cargo.toml#L357 "nonos-capsule-driver-ohci")).
 
 ## Role
 
@@ -68,7 +68,7 @@ Control and bulk transfers are waited on for 5000 ms; an ED being rewritten is s
 | 2 | no OHCI function; nothing claimed ([`userland/libc/src/bringup/policy.rs:31`](../libc/src/bringup/policy.rs#L31 "EXIT_ABSENT")) |
 | 6 | every attempt failed within the budget; all claims released ([`userland/libc/src/bringup/policy.rs:34`](../libc/src/bringup/policy.rs#L34 "EXIT_GAVE_UP")) |
 
-## How it is tested
+## Verification
 
 [`ohci_proofs`](../ohci_proofs/README.md) mounts the shipping facts, schedule, transfers, slot table, wire and handlers against a model controller: registers, SMM owner flag, a root hub of three ports, and a frame runner that walks the periodic, control and bulk lists packet by packet with the toggle carried in the ED, over the devices of `uhci_proofs`. It covers start and its failure bounds, ports and slots, control transfers and faults, interrupt reports, bulk and polled IN, places, two controllers as one host, recovery, and hubs through the walk of `nonos_usb_hub`. The QEMU and hardware evidence is on the release page.
 
