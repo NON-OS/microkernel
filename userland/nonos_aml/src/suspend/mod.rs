@@ -30,6 +30,7 @@ mod s0_seen;
 mod s3;
 mod unwake;
 mod vendor;
+mod wak;
 mod wake;
 
 pub use hardware::{HwError, SleepHardware};
@@ -42,4 +43,5 @@ pub use prw::{read_prw, Prw};
 pub use s0_seen::{fadt_s0_idle, has_s3, lps0_seen, offered, Lps0Seen, LOW_POWER_S0_IDLE};
 pub use s3::{suspend_s3, S3};
 pub use vendor::{uuids, Uuids, Vendor, AMD_UUID, INTEL_UUID, MICROSOFT_UUID};
+pub use wak::{waking, Waking, WAKE_NO_POWER, WAKE_TOO_HOT};
 pub use wake::{Armed, Skip};

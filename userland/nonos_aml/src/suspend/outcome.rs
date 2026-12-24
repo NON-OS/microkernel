@@ -16,7 +16,7 @@
 
 //! What an S3 attempt did: whether the machine slept, what stopped it if
 //! not, \_S0's sleep types for the way back, the devices armed and those
-//! passed over, and what \_WAK answered.
+//! passed over, and what \_PTS and \_WAK answered.
 
 use super::hardware::HwError;
 use super::wake::Skip;
@@ -42,6 +42,9 @@ pub struct Outcome {
     pub s0: Option<SleepTypes>,
     pub armed: Vec<Id>,
     pub skipped: Vec<(Id, Skip)>,
+    /// None when \_PTS is absent, or nothing ran. A failure does not stop
+    /// the sleep: the specification gives no way back from it but on.
+    pub pts: Option<Result<(), Fault>>,
     /// None when \_WAK is absent, or nothing ran.
     pub wak: Option<Result<Object, Fault>>,
 }

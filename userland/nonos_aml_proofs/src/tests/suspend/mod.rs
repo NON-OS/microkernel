@@ -20,6 +20,7 @@ mod logged;
 mod model;
 mod order;
 mod rig;
+mod s0_seen_tests;
+mod s3_firmware_tests;
 mod s3_refusal_tests;
 mod s3_tests;
-mod s0_seen_tests;
