@@ -181,6 +181,16 @@ pass = ["line:[NET-CORE] no network card started", "line:[NET-CORE] no Wi-Fi car
         "none:[NET-CORE] lease "]
 machine = ["--net", "off"]
 
+# A boot with the cable in: a lease, a name looked up through the server it
+# named, and one page fetched over TCP from the machine's own fetch host.
+[[row]]
+id = "net-wired"
+steps = "userland/capsule_net_core/test/net-wired.steps"
+pass = ["line:[NET-CORE] lease ", "line:[NET-CORE] dns: answered by lease server ",
+        "line:[TERM-HTTP] fetch answered with status 200", "none:[TERM-HTTP] fetch not answered",
+        "none:[NET-CORE] no network card started"]
+machine = ["--lane", "iommu=intel", "--fetch-host", "--fresh"]
+
 [[row]]
 id = "term-open-calculator"
 steps = "userland/capsule_terminal/test/term-open.steps"

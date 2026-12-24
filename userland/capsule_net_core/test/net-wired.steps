@@ -1,0 +1,93 @@
+# A boot with the cable in, for the one test image (make test-image; no
+# nonos-capsule-* feature is needed): DHCP takes a lease on QEMU's wired
+# link, a name is looked up through the server the lease named, and one page
+# is fetched over TCP from the machine's own fetch host (--fetch-host,
+# tools/nonos_qemu/fetch_host.py), which needs no internet. Its row in
+# tools/nonos_test_image/rows.toml gives the machine the fetch host and an
+# IOMMU, without which virtio_net is never brought up; by hand,
+#   tools/nonos-drive --image IMG --out OUT \
+#     --qemu-arg=--lane --qemu-arg=iommu=intel --qemu-arg=--fetch-host \
+#     --steps userland/capsule_net_core/test/net-wired.steps
+# Setup is walked as route-capture.steps walks it, with a throwaway
+# passphrase only this disposable image ever sees. Names are looked up and
+# a private address is reached only on Direct, so Direct is made the default
+# in Settings (Network is its second section, the default route its first
+# row, Direct two steps right of Nym) before the Terminal asks.
+#
+# Pass: the drive ends "done", and its serial log holds [NET-CORE] lease,
+# [NET-CORE] dns: answered by lease server and [TERM-HTTP] fetch answered
+# with status 200, and no [TERM-HTTP] fetch not answered; and fetch.png
+# shows the page "NONOS fetch host: this page came from the test machine."
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:netwired1
+key:ret
+wait:20
+type:netwired1
+key:ret
+wait:20
+type:netwired1
+key:ret
+wait:20
+type:netwired1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:netwired1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+until:[NET-CORE] lease :600
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:5
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+key:right
+wait:5
+key:right
+wait:5
+shot:route-direct
+key:esc
+wait:10
+key:ctrl+alt+t
+wait:20
+type:nslookup example.com
+key:ret
+until:[NET-CORE] dns: answered by lease server :60
+wait:5
+shot:nslookup
+type:http http://10.0.2.101/
+key:ret
+until:[TERM-HTTP] fetch :60
+wait:5
+shot:fetch
