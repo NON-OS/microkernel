@@ -79,6 +79,9 @@ impl DmaFrames for Frames {
         self.1.insert(pa, len);
         Some(pa)
     }
+    fn write(&mut self, pa: u64, bytes: &[u8]) {
+        assert!(self.1.get(&pa).is_some_and(|&l| bytes.len() as u64 <= l), "past the run");
+    }
     fn give_back(&mut self, pa: u64, len: u64) {
         assert_eq!(self.1.remove(&pa), Some(len), "memory given back twice");
     }

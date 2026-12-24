@@ -61,7 +61,7 @@ only RTKit (below 0x20) reach the buffer service ([`rtkit_system.rs:72`](../../s
 ## A coprocessor memory
 
 [`CoprocMemory`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory") is the [`Buffers`](../../src/arch/aarch64/apple/rtkit_session_types.rs#L30 "Buffers") a session is given
-([`coproc_memory.rs:102`](../../src/arch/aarch64/apple/coproc_memory.rs#L102 "give")).
+([`coproc_memory.rs:139`](../../src/arch/aarch64/apple/coproc_memory.rs#L139 "give")).
 The address of the coprocessor is not trusted: one it asks for is used only if
 it is 16 KiB aligned, its whole run lies in the window of the coprocessor and
 clear of every run already given. Otherwise the run goes at the lowest
@@ -71,6 +71,11 @@ free address of the window ([`lowest`](../../src/arch/aarch64/apple/coproc_memor
 Memory comes zeroed from the frame allocator ([`coproc_memory_kernel.rs:62`](../../src/arch/aarch64/apple/coproc_memory_kernel.rs#L62 "take"))
 and is mapped in the IOMMU domain the stream of the coprocessor is attached to
 ([`coproc_memory_kernel.rs:35`](../../src/arch/aarch64/apple/coproc_memory_kernel.rs#L35 "map")). At stop every run is unmapped, then scrubbed and freed
-([`stop`](../../src/arch/aarch64/apple/coproc_memory.rs#L86 "stop")). A run whose unmap
+([`stop`](../../src/arch/aarch64/apple/coproc_memory.rs#L123 "stop")). A run whose unmap
 fails is kept, and so is one whose map failed partway: its address is
 never given again and its memory is freed only once an unmap succeeds.
+
+The driver of a coprocessor can lend it a file the same way
+([`lend`](../../src/arch/aarch64/apple/coproc_memory.rs#L87 "lend")): a run that starts with the bytes and is zero past them,
+written before it is mapped, so the store barrier of the map orders the two
+([`barrier`](../../src/arch/aarch64/iommu/dart/set_map.rs#L80 "barrier")), and kept until stop.

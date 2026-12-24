@@ -43,6 +43,7 @@ impl DmaSpace for Space {
 struct Frames {
     next: u64,
     out: BTreeMap<u64, u64>,
+    written: BTreeMap<u64, Vec<u8>>,
 }
 
 impl DmaFrames for Frames {
@@ -51,6 +52,10 @@ impl DmaFrames for Frames {
         self.next += len;
         self.out.insert(pa, len);
         Some(pa)
+    }
+    fn write(&mut self, pa: u64, bytes: &[u8]) {
+        assert!(self.out.get(&pa).is_some_and(|&l| bytes.len() as u64 <= l), "past the run");
+        self.written.insert(pa, bytes.to_vec());
     }
     fn give_back(&mut self, pa: u64, len: u64) {
         assert_eq!(self.out.remove(&pa), Some(len), "memory given back twice");
@@ -82,7 +87,14 @@ fuzz_target!(|data: &[u8]| {
                 let at = (k & 1 == 0).then_some(v >> 20 << 12);
                 let stranded = m.stranded;
                 let free_before: Vec<Run> = m.runs().collect();
-                match m.give(1, bytes, at) {
+                // The third kind lends a file of a few pages at most.
+                let (bytes, at, lent) = match k {
+                    3 => (bytes & 0x7fff, None, true),
+                    _ => (bytes, at, false),
+                };
+                let file = vec![op[1]; bytes as usize];
+                let given = if lent { m.lend(&file) } else { m.give(1, bytes, at) };
+                match given {
                     Some(iova) => {
                         let ok = |a: u64| {
                             a % RUN == 0
@@ -93,6 +105,10 @@ fuzz_target!(|data: &[u8]| {
                                 })
                         };
                         assert!(ok(iova), "run at {iova:#x}");
+                        if lent {
+                            let pa = m.space.maps[&iova].0;
+                            assert_eq!(m.frames.written[&pa], file, "not the file");
+                        }
                         if let Some(a) = at.filter(|&a| ok(a)) {
                             assert_eq!(iova, a, "a usable asked address not used");
                         }
