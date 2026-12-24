@@ -95,6 +95,9 @@ impl AudioClient {
         }
         match read_status(&resp[..rc as usize]) {
             s if s == E_AGAIN => Ok(FeedResult::WouldBlock),
+            // The output stopped playing under the stream: say why, as an
+            // open refused for it does, instead of waiting on it for good.
+            E_NODEV => Err(output_message(self.output_status().0)),
             s if s < 0 => Err("audio.server feed rejected"),
             _ => Ok(FeedResult::Fed),
         }
