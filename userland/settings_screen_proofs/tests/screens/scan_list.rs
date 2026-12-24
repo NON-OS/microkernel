@@ -18,7 +18,8 @@
 //! wraps in its row rather than being cut, a name with no spaces breaks
 //! inside it, a network with no name says so, and each row's signal is
 //! said in words, so what is shown is also what is spoken. Its goldens
-//! hold the list at the usual and the largest text.
+//! hold the list at the usual and the largest text, and the top of the
+//! page, with the Connection card's note on which networks join.
 
 use nonos_app_skeleton::KEY_DOWN;
 use nonos_toolkit::font::ttf::text_scale;
@@ -146,5 +147,6 @@ pub fn the_scan_list_wraps_and_matches_its_goldens() {
         key(&mut usual, KEY_DOWN);
     }
     check("settings_wifi_scan_usual", &shot(&usual));
+    check("settings_wifi_top_usual", &shot(&scanned(1)));
     text_scale::set_steps(1);
 }

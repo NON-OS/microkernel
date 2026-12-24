@@ -27,7 +27,7 @@ pub const WIFI: &[Block] = &[
     },
     Block {
         title: "Connection",
-        note: Some("WPA2-Personal or open. WPA3 (SAE) cannot be joined."),
+        note: Some("Joins WPA2 and WPA3 networks with a password. Open networks are refused."),
         pill: Pill::None,
         rows: &[Row::Live("Status", Live::WifiLink), Row::Live("Last join", Live::WifiJoin)],
     },

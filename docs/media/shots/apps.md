@@ -59,13 +59,13 @@ are, so its hash differs from the runner record.
 
 ## Limits
 
-- The Wi-Fi pane note reads `WPA2-Personal or open. WPA3 (SAE) cannot be
-  joined.`
-  ([`userland/capsule_settings/src/settings/schema/blocks/wifi.rs:30`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L30 "note")).
-  The drivers do join SAE
+- The Wi-Fi pane note reads `Joins WPA2 and WPA3 networks with a password.
+  Open networks are refused.`
+  ([`userland/capsule_settings/src/settings/schema/blocks/wifi.rs:30`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L30 "note")),
+  as the drivers run it: they join SAE
   ([`userland/nonos_wifi_core/src/mlme/auth.rs:41`](../../../userland/nonos_wifi_core/src/mlme/auth.rs#L41 "Sae"))
   and refuse an open network, as [First boot](../../install/first-boot.md)
-  says. The note is older than the drivers.
+  says.
 - About and Settings, Updates show the commit of the local copy of the tree
   that `nonos-dev-image` builds from, not the `main` commit: the tool commits
   its copy as `development image source`

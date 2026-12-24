@@ -59,6 +59,7 @@ mod tick_view_tests;
 mod valbuf_wipe_tests;
 mod wifi_cursor_tests;
 mod wifi_key_tests;
+mod wifi_security_note_tests;
 mod wire_rig;
 mod wire_ssid_tests;
 mod wire_tests;
