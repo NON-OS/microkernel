@@ -1541,6 +1541,10 @@
     {
       "crate": "userland/hda_proofs",
       "target": "codec_walk"
+    },
+    {
+      "crate": "userland/uart_proofs",
+      "target": "console_bytes"
     }
   ],
   "not_in_ci": [
