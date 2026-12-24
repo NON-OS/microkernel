@@ -83,6 +83,8 @@ pub mod batch;
 mod autojoin_tests;
 #[cfg(test)]
 mod card_wait_tests;
+#[cfg(test)]
+mod connect_no_link_tests;
 pub mod dhcp;
 pub mod dns;
 pub mod ip;

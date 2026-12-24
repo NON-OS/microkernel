@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `reply_outcome`: The reply of CONNECT, the handle on success, E_NOT_CONNECTED or
-//! E_NO_SOCKET otherwise.
+//! E_NO_SOCKET otherwise. With no link the answer is E_NOT_CONNECTED, not the
+//! E_NO_SOCKET of a full table, so a caller does not wait for room that is there.
 
 use crate::protocol::tcp::{E_NOT_CONNECTED, E_NO_SOCKET, E_OK, MAGIC_NTCP, OP_CONNECT};
 use crate::server::handlers::tcp::connect::types::ConnectOutcome;
@@ -34,7 +35,7 @@ pub fn reply_outcome(sender_pid: u32, request_id: u32, outcome: ConnectOutcome, 
                 tx,
             );
         }
-        ConnectOutcome::ConnectFailed => {
+        ConnectOutcome::ConnectFailed | ConnectOutcome::NoLink => {
             let _ = reply(sender_pid, MAGIC_NTCP, OP_CONNECT, E_NOT_CONNECTED, request_id, &[], tx);
         }
         ConnectOutcome::TableFull => {

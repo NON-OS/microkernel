@@ -61,6 +61,6 @@ pub fn open_socket(sender_pid: u32, endpoint: Endpoint) -> ConnectOutcome {
         }
     }) {
         Some(outcome) => outcome,
-        None => ConnectOutcome::TableFull,
+        None => ConnectOutcome::NoLink,
     }
 }
