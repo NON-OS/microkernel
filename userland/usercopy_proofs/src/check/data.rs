@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `data_calls` lays a window of user pages as `paths` does, and makes the
-//! user object calls, MkDataFeed, the crypto calls' vector readers and
-//! local_image's copy and digest over ranges near it: each answer is the one
+//! user object calls, MkDataFeed, the crypto calls' vector readers, the
+//! artifact copies of MkProcSpawn and local_image's copy and digest over
+//! ranges near it: each answer is the one
 //! the call's words, the policy and the page states give, a put or a feed
 //! keeps exactly the caller's bytes, a read writes exactly what it answers
 //! and no other byte, and a refused call moves no byte either way.
@@ -10,6 +11,7 @@ use super::{at, expected, lay, length, snapshot, start, Draw, USER_END};
 use crate::fs::blockfs_volume::{empty, object, stream, stream_open, OBJECT_BYTE, OBJECT_MAX};
 use crate::model::{Space, PAGE};
 use crate::syscall::dispatch::crypto::read_vec;
+use crate::syscall::microkernel::capsule_load::{forget, hold, read_blob, Artifact, Kept};
 use crate::syscall::microkernel::data::{
     sys_data_feed, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
 };
@@ -23,6 +25,9 @@ const MAX_ELF: u64 = 256 << 20;
 const CHUNK: usize = 1 << 20;
 /// The most one MkDataFeed seals.
 const FEED_MAX: usize = 1 << 20;
+/// Every artifact a spawn copies.
+const KINDS: [Artifact; 5] =
+    [Artifact::Elf, Artifact::Cert, Artifact::Manifest, Artifact::Trailer, Artifact::Args];
 
 /// One drawn window and calls on it.
 pub fn data_calls(data: &[u8]) {
@@ -30,6 +35,7 @@ pub fn data_calls(data: &[u8]) {
     let space = Space::fresh();
     empty();
     stream_open(Some(u64::MAX));
+    forget(crate::process::current_pid().unwrap_or(0));
     let base = match d.below(3) {
         0 => 0x40_0000,
         1 => (USER_END + 1) - super::WINDOW * PAGE,
@@ -45,7 +51,7 @@ pub fn data_calls(data: &[u8]) {
         let id = d.below(4);
         let before = snapshot(&laid);
         let mut wrote = 0..0;
-        match d.below(8) {
+        match d.below(9) {
             0 => {
                 let had = object(id);
                 let rc = sys_user_obj_put(id, addr, len as u64);
@@ -96,6 +102,22 @@ pub fn data_calls(data: &[u8]) {
                 }
             }
             5 => {
+                let kind = KINDS[d.below(5) as usize];
+                let n = len.min(u32::MAX as usize) as u32;
+                let _held = hold(&[(kind, n)]);
+                let got = read_blob(kind, addr, n);
+                if n == 0 || n as usize > kind.max() {
+                    assert!(matches!(got, Err(ERRNO_INVAL)), "{kind:?} {addr:#x}+{len}");
+                } else if expected(states, addr, len, false).is_err() {
+                    assert!(matches!(got, Err(ERRNO_FAULT)), "{kind:?} {addr:#x}+{len}");
+                } else {
+                    let kept = got.unwrap_or_else(|e| panic!("{kind:?} {addr:#x}+{len}: {e}"));
+                    assert_eq!(kept.holds(|b| b.len() == len), Ok(true));
+                    assert_eq!(kept.take(), Ok(range(addr, len)), "{kind:?} {addr:#x}+{len}");
+                }
+                assert_eq!(Kept::empty().take(), Ok(Vec::new()));
+            }
+            8 => {
                 let max = 1 + d.below(3 * PAGE) as usize;
                 let want = if addr == 0 || len == 0 || len > max {
                     Err(-22)

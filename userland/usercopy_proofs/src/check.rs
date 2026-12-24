@@ -15,7 +15,8 @@
 //! that answers at all answers with every byte it was asked for.
 //!
 //! `data_calls` (data.rs) makes the user object calls, MkDataFeed, the crypto
-//! vector readers and local_image's copy and digest over the same windows.
+//! vector readers, the artifact copies of MkProcSpawn and local_image's copy
+//! and digest over the same windows.
 
 mod data;
 

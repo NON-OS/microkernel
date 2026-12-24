@@ -34,10 +34,93 @@ pub mod hardware;
 pub mod heap;
 pub mod log;
 pub mod memory;
-/// The calling process: always one, with a number of its own.
+/// The calling process: a number a thread may set, 7 at first, and whether
+/// it is still alive, as a test says.
 pub mod process {
+    use std::cell::Cell;
+
+    thread_local! {
+        static PID: Cell<u32> = const { Cell::new(7) };
+        static ALIVE: Cell<bool> = const { Cell::new(true) };
+    }
+
+    pub use crate::argv_bound::ARGV_BYTES_MAX;
+
     pub fn current_pid() -> Option<u32> {
-        Some(7)
+        Some(PID.with(Cell::get))
+    }
+
+    /// The process this thread calls as.
+    pub fn be(pid: u32) {
+        PID.with(|p| p.set(pid));
+    }
+
+    /// Let the process of this thread end, or live again.
+    pub fn live(on: bool) {
+        ALIVE.with(|a| a.set(on));
+    }
+
+    pub mod exit {
+        pub fn alive(_pid: u32) -> bool {
+            super::ALIVE.with(std::cell::Cell::get)
+        }
+    }
+}
+
+/// The bound of argv, as src/process ships it.
+#[path = "../../../src/process/core/argv_bound.rs"]
+pub mod argv_bound;
+/// The heap's constants, as src/memory/heap ships them.
+#[path = "../../../src/memory/heap/constants.rs"]
+pub mod heap_constants;
+/// The key and signature lengths the decoders accept.
+#[path = "../../../src/crypto/asymmetric/alg_id"]
+pub mod alg_id {
+    pub mod lengths;
+    pub mod types {
+        pub enum AlgId {
+            Ed25519,
+            MlDsa44,
+            MlDsa65,
+            MlDsa87,
+        }
+    }
+    pub use lengths::*;
+}
+#[path = "../../../src/security/nonos_id_cert/schema/constants.rs"]
+pub mod cert_constants;
+/// The bounds of a manifest and of a certificate, as they ship.
+#[path = "../../../src/security/capsule_manifest/schema/constants.rs"]
+pub mod manifest_constants;
+
+pub mod crypto {
+    pub mod asymmetric {
+        pub use crate::alg_id;
+    }
+}
+
+pub mod security {
+    pub mod capsule_manifest {
+        pub use crate::manifest_constants::*;
+    }
+    pub mod nonos_id_cert {
+        pub use crate::cert_constants::*;
+    }
+}
+
+/// The caller's group: none here, so each process is its own.
+pub mod services {
+    pub mod registry {
+        pub fn caller_group() -> Option<u32> {
+            None
+        }
+    }
+}
+
+/// A yield between pieces of a copy, which serves as the real one may.
+pub mod sched {
+    pub fn yield_now() {
+        crate::model::serve();
     }
 }
 pub mod model;

@@ -15,7 +15,10 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
-# The lock MkStoreRead keeps its tally of refusals under (store_read.rs).
-spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
+# The lock MkStoreRead keeps its tally of refusals under (store_read.rs),
+# and the shelf capsule_load keeps its copies on.
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "once"] }
 # The digest local_image takes of a caller's image, as the kernel builds it.
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+# The bounds of an attestation trailer capsule_load holds its copy to.
+nonos-attest-path = { path = "../../nonos-attest-path" }

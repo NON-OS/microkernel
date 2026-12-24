@@ -104,6 +104,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-attest-path"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "r-efi"
 version = "7.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -126,6 +133,7 @@ name = "usercopy_proofs"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "nonos-attest-path",
  "spin",
 ]
 

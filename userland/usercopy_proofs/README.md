@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:69`](src/lib.rs#L69 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:152`](src/lib.rs#L152 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -9,7 +9,7 @@ over it.
 The paging, the directmap, the memory map and SMP are replaced by
 `src/model.rs`. Every page table and frame is an aligned host allocation named
 by its host address, so the directmap of the model starts at zero
-([`memory.rs:7`](src/memory.rs#L7 "DIRECTMAP_BASE")). The model builds its tables with its own index
+([`memory.rs:36`](src/memory.rs#L36 "DIRECTMAP_BASE")). The model builds its tables with its own index
 arithmetic and the descriptor constructors of the kernel tree, never with the
 walk under test. It keeps the frames made as memory for `covers_ram`
 ([`model.rs:43`](src/model.rs#L43 "pub fn covers_ram")), and its serve point
@@ -19,23 +19,24 @@ landing where a copy answers TLB shootdowns.
 The properties live in `src/check.rs` and draw every choice from bytes, so
 the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questions:
 
-- `paths` ([`check.rs:175`](src/check.rs#L175 "pub fn paths")): a window of user pages, each absent,
+- `paths` ([`check.rs:176`](src/check.rs#L176 "pub fn paths")): a window of user pages, each absent,
   readable, writable, the kernel's alone or a device window, at an ordinary
   address, at the top of user space or at page zero, and ranges near it, in
   the kernel half or wrapping. Every path (validate, copy in and out, the
   heap and typed readers) answers as an independent reading of the policy
-  and the page states does ([`check.rs:80`](src/check.rs#L80 "pub fn expected")); an
+  and the page states does ([`check.rs:81`](src/check.rs#L81 "pub fn expected")); an
   accepted copy moves exactly its range, and a refused one moves no byte
   either way.
-- `unmapped` ([`check.rs:263`](src/check.rs#L263 "pub fn unmapped")): one page of a run is
+- `unmapped` ([`check.rs:264`](src/check.rs#L264 "pub fn unmapped")): one page of a run is
   taken out at a serve point of a copy under way, half the time the page a
-  copy is on when it first stops to serve ([`check.rs:283`](src/check.rs#L283 "first_stop")).
+  copy is on when it first stops to serve ([`check.rs:284`](src/check.rs#L284 "first_stop")).
   No byte reaches the frame after it left
-  ([`check.rs:321`](src/check.rs#L321 "a byte reached a frame")), a refused copy has moved a
+  ([`check.rs:322`](src/check.rs#L322 "a byte reached a frame")), a refused copy has moved a
   prefix and nothing else, and a reader answers with every byte or none.
-- `data_calls` ([`data.rs:28`](src/check/data.rs#L28 "pub fn data_calls")): the same windows,
-  and the user object calls, MkDataFeed, the crypto calls' vector readers and
-  local_image's copy and digest on ranges near them. Each answers as the call's words, the policy and the page states say, a
+- `data_calls` ([`data.rs:33`](src/check/data.rs#L33 "pub fn data_calls")): the same windows,
+  and the user object calls, MkDataFeed, the crypto calls' vector readers, the
+  artifact copies of MkProcSpawn and local_image's copy and digest on ranges near
+  them. Each answers as the call's words, the policy and the page states say, a
   put or a feed keeps exactly the caller's bytes, a read writes exactly what it
   answers, and a refused call moves no byte either way.
 
@@ -83,6 +84,17 @@ calls the BLAKE3 of an image and a copy of a short argument, is mounted with its
 asks no heap, a range the caller does not hold or loses while it is read is EFAULT and
 holds nothing, a copy is refused before the heap is asked, and a caller asks only the
 capability bits it holds.
+
+`src/tests/spawn_copies.rs` mounts the copies MkProcSpawn takes of its artifacts
+and the bytes it holds for them (`src/syscall/microkernel/capsule_load`), with the
+bounds of a manifest, a certificate, a trailer and argv as they ship. A copy refused
+by its length or its range asks no heap, one the heap refuses or a range taken out
+between its pieces is refused with nothing held, a copy for a process that ended is
+not kept, a teardown frees the copies its process kept, and a hold is refused past
+the heap's floor or the share of its process and given back on its drop or the
+teardown. A run of random copies, with the heap refusing and the process ending at
+random, on one thread and on eight, leaves each heap where it started after every
+copy.
 
 ```sh
 cd userland/usercopy_proofs
