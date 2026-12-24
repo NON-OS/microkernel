@@ -17393,14 +17393,21 @@
  },
  "userland/usercopy_proofs": {
   "exclude": [
+   "nonos-attest-path/fuzz",
    "userland/usercopy_proofs/fuzz"
   ],
   "include": [
    ".cargo",
+   "nonos-attest-path",
    "src/arch/paging/descriptor/flags.rs",
    "src/arch/paging/descriptor/x86_64.rs",
+   "src/crypto/asymmetric/alg_id",
    "src/hardware/block_device",
    "src/ipc",
+   "src/memory/heap/constants.rs",
+   "src/process/core/argv_bound.rs",
+   "src/security/capsule_manifest/schema/constants.rs",
+   "src/security/nonos_id_cert/schema/constants.rs",
    "src/smp/serve.rs",
    "src/syscall/dispatch/crypto/aead/copy.rs",
    "src/syscall/dispatch/crypto/primitives/copy.rs",
