@@ -25,14 +25,18 @@
 //! direction counted as may-discharge; the state bits past the four defined
 //! are kept apart and never set a defined one. The charge read from them is
 //! never past 100 percent, the full capacity never zero, and the time left
-//! and the energy never overflow.
+//! and the energy never overflow. A capacity, level, remaining charge or
+//! rate past `MOST`, a negative rate given as a 32-bit number among them,
+//! is a value no battery has: the time left is not given from it, and one
+//! is given only from values that are all at or under it.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 use nonos_aml::object::Object;
 use nonos_aml::power::{
-    full, full_energy, minutes_left, parse_bif, parse_bix, parse_bst, percent, BatteryInfo,
+    full, full_energy, impossible_info, impossible_status, minutes_left, parse_bif, parse_bix,
+    parse_bst, percent, BatteryInfo, BatteryStatus, MOST,
 };
 
 /// Bytes taken from the front of the input, zeros once it runs out.
@@ -54,13 +58,18 @@ impl Bytes<'_> {
 
 /// An integer near the edges firmware lies at, or any.
 fn integer(b: &mut Bytes) -> u64 {
-    match b.byte() % 8 {
+    match b.byte() % 12 {
         0 => 0xFFFF_FFFF,
         1 => 0xFFFF_FFFE,
         2 => u64::MAX,
         3 => 1 << 32,
         4 => 0,
         5 => u64::from(b.byte()),
+        6 => u64::from(MOST),
+        7 => u64::from(MOST) + 1,
+        8 => u64::from(MOST - u32::from(b.byte())),
+        9 => u64::from((-i32::from(u16::from_le_bytes([b.byte(), b.byte()]))) as u32),
+        10 => u64::from(u16::from_le_bytes([b.byte(), b.byte()])),
         _ => b.wide(),
     }
 }
@@ -107,6 +116,24 @@ fn want(e: &[Object], i: usize) -> Option<u32> {
     match e.get(i) {
         Some(Object::Integer(v)) if *v < 0xFFFF_FFFF => Some(*v as u32),
         _ => None,
+    }
+}
+
+fn past(v: Option<u32>) -> bool {
+    v.is_some_and(|v| v > MOST)
+}
+
+/// The refusal of a value no battery has, against the fields themselves.
+fn range_ok(i: &BatteryInfo, s: &BatteryStatus) {
+    let bad_info = [i.design_capacity, i.last_full, i.warning, i.low].into_iter().any(past);
+    let bad_status = past(s.rate) || past(s.remaining);
+    assert_eq!((impossible_info(i), impossible_status(s)), (bad_info, bad_status));
+    let m = minutes_left(i, s);
+    if bad_info || bad_status {
+        assert_eq!(m, None, "a time left from a value no battery has");
+    } else if m.is_some() {
+        assert!(s.rate.is_some_and(|r| r > 0) && s.remaining.is_some());
+        assert!(s.charging != s.discharging, "a time left with no one direction");
     }
 }
 
@@ -165,6 +192,6 @@ fuzz_target!(|data: &[u8]| {
     assert_eq!([s.rate, s.remaining, s.voltage], [want(&e, 1), want(&e, 2), want(&e, 3)]);
     for i in got.iter().chain(info.iter()) {
         assert!(percent(i, &s).is_none_or(|p| p <= 100), "past 100 percent");
-        let _ = minutes_left(i, &s);
+        range_ok(i, &s);
     }
 });
