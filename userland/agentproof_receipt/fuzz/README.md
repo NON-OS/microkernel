@@ -7,7 +7,7 @@ cargo-fuzz target for the NAPR receipt reader and verifier of [agentproof_receip
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`napr`](fuzz_targets/napr.rs#L38 "assert") | Any bytes: `parse` reads or refuses and `verify` verifies or refuses, never a panic; the trust names an all-zero AK, which no quote key is, so `verify` must refuse every input. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1754 "napr")) |
+| [`napr`](fuzz_targets/napr.rs#L38 "assert") | Any bytes: `parse` reads or refuses and `verify` verifies or refuses, never a panic; the trust names an all-zero AK, which no quote key is, so `verify` must refuse every input. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1758 "napr")) |
 
 ## Run it
 

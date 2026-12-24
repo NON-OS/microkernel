@@ -16,6 +16,8 @@
 
 //! What the driver left out, counted: never which key or what a report held.
 
+use crate::input::drop_run::DropRun;
+
 /// Counts since the relay opened.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
@@ -27,6 +29,14 @@ pub struct Counts {
     pub ignored: u32,
     /// Reports of an interface this driver does not read.
     pub unknown: u32,
+}
+
+/// Reports of the trackpad with an event the kernel did not take, since the
+/// driver started, and the run of them going on.
+#[derive(Default)]
+pub struct Posts {
+    pub post_failures: u64,
+    pub drops: DropRun,
 }
 
 pub fn one_more(count: &mut u32) {

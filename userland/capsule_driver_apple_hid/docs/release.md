@@ -16,7 +16,7 @@ kernel does not compile with its feature.
 ## Release evidence
 
 `apple_hid_proofs` runs the driver against the relay of the kernel and a
-model of a keyboard. `apple_proofs` covers the relay and the call.
+model of a keyboard and a trackpad. `apple_proofs` covers the relay and the call.
 `kernel_proofs` covers the held table, the capabilities and the spawn. None of
 it ran on a Mac.
 
@@ -24,12 +24,14 @@ it ran on a Mac.
 
 - On an Apple silicon Mac: the descriptor of the keyboard is read, a key held
   comes up once let go, and a key held as MTP goes down does not stick.
+- On the same Mac, with its firmware: the pointer follows a finger, two scroll,
+  a click lets go with the last finger, and a resting palm moves nothing.
 - The consent screen of the kernel is told which driver is that of this
   keyboard, or it takes no answer from it.
 
 ## Explicit non-goals today
 
-No trackpad, no output report (the Caps Lock light), no key of a vendor page
+No gesture of three fingers, no haptics, no output report (the Caps Lock light), no key of a vendor page
 (Fn), and no keyboard that reports a bit for each key.
 
 ## Verification

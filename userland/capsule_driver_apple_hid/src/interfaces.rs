@@ -14,23 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The interfaces the records name, each with the keys it holds. A key held
-//! goes down once and comes up once, whatever is lost between: when a record
-//! is missing, or one cannot be read, nothing says which keys are still
-//! down, so every key comes up.
+//! The interfaces the records name: the trackpad, and the others each with
+//! the keys it holds. A key held goes down once and comes up once, whatever is
+//! lost between: when a record is missing, or one cannot be read, nothing says
+//! which keys are still down, so every key comes up, and so does the click of
+//! the trackpad. A bad report of the trackpad itself touches no key.
 
 use alloc::collections::BTreeMap;
 
-use crate::count::{one_more, Counts};
-use crate::hid_record::{record, KIND_DESCRIPTOR};
+use crate::count::{one_more, Counts, Posts};
+use crate::hid_record::{record, KIND_DESCRIPTOR, KIND_FEATURE};
 use crate::interface::{Fed, Interface};
+use crate::pad::Pad;
+use crate::say;
 
 #[derive(Default)]
 pub struct Interfaces {
     open: BTreeMap<u8, Interface>,
+    /// The trackpad and its interface, once it gave its surface.
+    pad: Option<(u8, Pad)>,
     /// The sequence the next record carries, once one was read.
     next: Option<u32>,
     pub counts: Counts,
+    pub posts: Posts,
 }
 
 impl Interfaces {
@@ -38,8 +44,20 @@ impl Interfaces {
     pub fn take(&mut self, bytes: &[u8]) {
         let Some((kind, iface, seq, bytes)) = record(bytes) else { return self.refuse() };
         self.follow(seq);
-        if kind == KIND_DESCRIPTOR {
-            self.describe(iface, bytes);
+        match kind {
+            KIND_DESCRIPTOR => return self.describe(iface, bytes),
+            KIND_FEATURE => return self.surface(iface, bytes),
+            _ => {}
+        }
+        if let Some((_, pad)) = self.pad.as_mut().filter(|(at, _)| *at == iface) {
+            match pad.feed(bytes, &mut self.posts) {
+                Fed::Taken => {}
+                Fed::NotOurs => one_more(&mut self.counts.unknown),
+                Fed::Refused => {
+                    one_more(&mut self.counts.refused);
+                    pad.release(&mut self.posts);
+                }
+            }
             return;
         }
         let Some(interface) = self.open.get_mut(&iface) else {
@@ -56,15 +74,21 @@ impl Interfaces {
     /// when it is back.
     pub fn close(&mut self) {
         self.release_all();
-        *self = Self::default();
+        *self = Self { posts: core::mem::take(&mut self.posts), ..Self::default() };
     }
 
     pub fn tick(&mut self, now_ms: u64) {
         self.open.values_mut().for_each(|i| i.tick(now_ms));
+        if let Some((_, pad)) = &mut self.pad {
+            pad.tick(now_ms, &mut self.posts);
+        }
     }
 
     pub fn release_all(&mut self) {
         self.open.values_mut().for_each(Interface::release_all);
+        if let Some((_, pad)) = &mut self.pad {
+            pad.release(&mut self.posts);
+        }
     }
 
     /// Hold the record to the sequence. One that goes back is of a relay
@@ -91,6 +115,19 @@ impl Interfaces {
             }
             None => one_more(&mut self.counts.ignored),
         }
+    }
+
+    /// The kernel asks the trackpad alone for a feature report, so the
+    /// interface that answered is the trackpad.
+    fn surface(&mut self, iface: u8, answer: &[u8]) {
+        if let Some((_, mut before)) = self.pad.take() {
+            before.release(&mut self.posts);
+        }
+        if let Some(mut keys) = self.open.remove(&iface) {
+            keys.release_all();
+        }
+        self.pad = Pad::new(answer).map(|pad| (iface, pad));
+        say::trackpad(self.pad.is_some());
     }
 
     fn refuse(&mut self) {

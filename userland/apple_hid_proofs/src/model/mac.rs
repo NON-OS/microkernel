@@ -2,9 +2,13 @@
 //! MTP offering records to the relay of the kernel, and the driver taking
 //! its turns over it.
 
-use apple_proofs::apple::hid_relay::{Relay, BYTES_MAX, KIND_DESCRIPTOR, KIND_REPORT};
+use apple_proofs::apple::hid_relay::{
+    Relay, BYTES_MAX, KIND_DESCRIPTOR, KIND_FEATURE, KIND_REPORT,
+};
 use apple_proofs::hid_call::lock::RELAY;
-use nonos_libc::{advance_ms, reset, take_posted, INPUT_KIND_KEY_DOWN};
+use nonos_libc::{advance_ms, reset, take_posted, InputEvent};
+use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_REL};
+use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_WHEEL};
 
 use super::keyboard::{keys, KEYBOARD};
 use crate::read::buffer;
@@ -52,6 +56,11 @@ impl Mac {
         assert!(self.offer(KIND_REPORT, iface, bytes), "refused by the relay");
     }
 
+    /// What `iface` answered when the kernel asked it for a feature report.
+    pub fn feature(&mut self, iface: u8, bytes: &[u8]) {
+        assert!(self.offer(KIND_FEATURE, iface, bytes), "refused by the relay");
+    }
+
     /// The keyboard reports `down` held under `mods`.
     pub fn hold(&mut self, mods: u8, down: &[u8]) {
         self.report(KEYBOARD_AT, &keys(mods, down));
@@ -66,8 +75,8 @@ impl Mac {
         RELAY.lock().as_mut().expect("the relay is open").push(kind, iface, bytes)
     }
 
-    /// One turn of the driver, and the idle it asks for: the keys that went
-    /// down (`+`) and up (`-`), each with its code.
+    /// One turn of the driver, and the idle it asks for: what it
+    /// posted (`events`).
     pub fn turn(&mut self) -> Vec<String> {
         let ms = self.driver.turn(&mut self.buf);
         advance_ms(ms as i64);
@@ -75,12 +84,24 @@ impl Mac {
     }
 }
 
-/// Every key posted since the last look.
+/// Every event posted since the last look: a key by its code, a button by
+/// its number, a move and a wheel by how far.
 pub fn events() -> Vec<String> {
-    let name = |code: u32| match char::from_u32(code).filter(char::is_ascii_graphic) {
+    take_posted().iter().map(name).collect()
+}
+
+fn name(e: &InputEvent) -> String {
+    let key = match char::from_u32(e.code).filter(char::is_ascii_graphic) {
         Some(c) => c.to_string(),
-        None => format!("{code:#x}"),
+        None => format!("{:#x}", e.code),
     };
-    let sign = |kind| if kind == INPUT_KIND_KEY_DOWN { '+' } else { '-' };
-    take_posted().iter().map(|e| format!("{}{}", sign(e.kind), name(e.code))).collect()
+    match e.kind {
+        INPUT_KIND_KEY_DOWN => format!("+{key}"),
+        INPUT_KIND_KEY_UP => format!("-{key}"),
+        INPUT_KIND_BUTTON_DOWN => format!("+button{}", e.code),
+        INPUT_KIND_BUTTON_UP => format!("-button{}", e.code),
+        INPUT_KIND_POINTER_REL => format!("move {},{}", e.delta_x, e.delta_y),
+        INPUT_KIND_WHEEL => format!("wheel {}", e.delta_y),
+        other => format!("event {other}"),
+    }
 }

@@ -36,4 +36,6 @@ mod post_key;
 mod post_wire;
 pub mod report;
 
+/// What the gesture engine reads (input.rs).
+pub use nonos_hid_decode::apple_pad::Sample as TouchSample;
 pub use nonos_hid_decode::usage_keycode;

@@ -84,7 +84,7 @@ impl Driver {
             Relay::Open if self.relay == Relay::Closed => say::opened(),
             Relay::Open => {}
             Relay::Closed => {
-                say::closed(&self.interfaces.counts);
+                say::closed(&self.interfaces.counts, &self.interfaces.posts);
                 self.interfaces.close();
             }
             Relay::Failed => self.interfaces.release_all(),
