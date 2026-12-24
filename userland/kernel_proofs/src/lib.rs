@@ -178,6 +178,11 @@ mod serial_share_tests;
 pub mod spec;
 #[cfg(test)]
 mod stdin_nomem_tests;
+#[cfg(test)]
+#[path = "../../../src/syscall/microkernel/stdout_refused.rs"]
+mod stdout_refused;
+#[cfg(test)]
+mod stdout_refused_tests;
 pub mod sys;
 pub mod syscall;
 #[cfg(test)]

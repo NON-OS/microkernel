@@ -98,6 +98,7 @@ pub mod send_consent;
 mod serial_share;
 pub mod spawn_instance;
 mod stdout_deliver;
+mod stdout_refused;
 pub mod stdout_write;
 mod store_errno;
 pub mod store_order;

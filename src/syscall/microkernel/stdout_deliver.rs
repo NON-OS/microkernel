@@ -15,9 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where a stdout or stderr write goes: up the route chain to the inbox that
-//! takes it, and what a full inbox answers.
+//! takes it, what a full inbox answers, and what a write the kernel heap
+//! cannot hold answers: ENOMEM, counted and said (stdout_refused.rs).
 
-use super::errnos::{ERRNO_AGAIN, ERRNO_PIPE};
+use core::sync::atomic::{AtomicU64, Ordering};
+
+use super::errnos::{ERRNO_AGAIN, ERRNO_NOMEM, ERRNO_PIPE};
+use super::stdout_refused::{said_at, words, WORDS_MAX};
 use super::stdout_write::{alive, to_serial};
 use crate::process::stdio_route::{
     err_step, step, when_full, ErrStep, Full, Route, Step, MAX_HOPS,
@@ -107,10 +111,32 @@ fn into_inbox((writer, pid): (u32, u32), route: Route, name: &str, bytes: &[u8])
             // Taken, or no inbox to take it (a capsule started without one).
             _ => done,
         },
-        Err(_) => done,
+        // A write is at most 256 bytes, far inside a message: a message
+        // that cannot be built is one the heap could not spare.
+        Err(_) => refused(),
     };
     if rc == done {
         to_serial(writer, pid, bytes);
     }
     rc
+}
+
+/// Writes refused since boot because the heap could not hold them.
+static REFUSED: AtomicU64 = AtomicU64::new(0);
+
+/*
+ * A write the heap could not hold: nothing taken, ENOMEM so the writer
+ * writes again, and the count said at the first and each power of ten,
+ * in words built on the stack, as the heap is short.
+ */
+fn refused() -> i64 {
+    let n = REFUSED.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+    if said_at(n) {
+        let mut out = [0u8; WORDS_MAX];
+        let len = words(n, &mut out);
+        if let Ok(text) = core::str::from_utf8(&out[..len]) {
+            crate::log::log(crate::log::Severity::Warn, text);
+        }
+    }
+    ERRNO_NOMEM
 }
