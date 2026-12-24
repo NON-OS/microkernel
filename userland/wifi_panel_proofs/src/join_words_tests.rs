@@ -34,7 +34,7 @@ fn a_card_or_access_point_failure_says_what_to_do() {
         "The Wi-Fi card is not ready to join; turn Wi-Fi off and on",
         "The Wi-Fi card did not take the network's keys; join again",
         "The access point refused to let this computer join",
-        "No secure random numbers were ready; wait a moment, then join again",
+        "No secure random numbers yet; wait, then join again",
     ] {
         assert!(all.contains(&want), "{want}");
     }

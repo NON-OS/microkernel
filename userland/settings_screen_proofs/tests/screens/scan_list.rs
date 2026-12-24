@@ -24,8 +24,9 @@
 use nonos_app_skeleton::KEY_DOWN;
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::{text, Rect};
-use nonos_wifi_client::ScanNetwork;
+use nonos_wifi_client::{ConnectResult, ScanNetwork};
 use settings_screen_proofs::settings::section::Section;
+use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::net_lines::{self, NO_NAME};
@@ -148,5 +149,9 @@ pub fn the_scan_list_wraps_and_matches_its_goldens() {
     }
     check("settings_wifi_scan_usual", &shot(&usual));
     check("settings_wifi_top_usual", &shot(&scanned(1)));
+    let mut failed = scanned(1);
+    let wrong = ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() };
+    failed.wifi_connect = WifiConnect::Failed(wrong);
+    check("settings_wifi_join_failed_usual", &shot(&failed));
     text_scale::set_steps(1);
 }

@@ -98,5 +98,5 @@ fn a_failed_join_says_the_pages_line_on_serial_without_the_network_name() {
     assert!(body.contains("Line::new(b\"SETTINGS\").text(b\"Wi-Fi: not joined: \")"));
     assert!(!body.contains("ssid"), "the network's name stays off serial");
     let page = include_str!("../../../capsule_settings/src/settings/ui/live_wifi.rs");
-    assert!(page.contains("b.push_str(failed_line(&r));"), "the page shows the same line");
+    assert!(page.contains("WifiConnect::Failed(r) => Some(failed_line(&r)),"), "the page says it");
 }
