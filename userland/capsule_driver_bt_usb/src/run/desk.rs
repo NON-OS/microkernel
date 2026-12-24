@@ -26,7 +26,8 @@ use core::cell::{RefCell, RefMut};
 use super::kept::Kept;
 use super::serve::{now, serve};
 use crate::nbtc::Board;
-use nonos_libc::ipc_recv_from;
+use nonos_libc::bringup::{recv_turn, RecvTurn};
+use nonos_libc::{ipc_recv_from, mk_idle_ms};
 
 const INBOX: u64 = 0;
 /// Room for any NBTC request: the header and five octets at most; a longer
@@ -57,8 +58,16 @@ impl Desk {
             let left = until.saturating_sub(now()).max(1);
             let mut from = 0u32;
             let n = ipc_recv_from(INBOX, &mut rx[..], left, &mut from, None);
-            if n <= 0 {
-                return;
+            match recv_turn(n) {
+                RecvTurn::Serve => {}
+                RecvTurn::Again => return,
+                // A receive that failed without waiting: sleep out the rest
+                // here, so a pause between two looks at the controller stays
+                // a pause and a scan on one core leaves it to the desktop.
+                RecvTurn::Park => {
+                    let _ = mk_idle_ms(left);
+                    return;
+                }
             }
             // The messages of the kernel carry pid 0 and wait on no reply.
             if from != 0 {

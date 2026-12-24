@@ -29,3 +29,21 @@ pub use time::*;
 
 mod safe_forms;
 pub use safe_forms::*;
+
+// The real turn a serve loop takes after a receive, mounted so `serve/run.rs`
+// parks on the same answers it does in the capsule.
+#[path = "../../../libc/src/bringup/recv_turn.rs"]
+mod recv_turn;
+
+/// Whether the serve loop has a message to serve after a receive returned
+/// `rc`; one that failed at once sleeps first (`bringup/run.rs`).
+pub fn recv_ready(rc: i64) -> bool {
+    match recv_turn::recv_turn(rc) {
+        recv_turn::RecvTurn::Serve => true,
+        recv_turn::RecvTurn::Again => false,
+        recv_turn::RecvTurn::Park => {
+            let _ = mk_idle_ms(recv_turn::RECV_PARK_MS);
+            false
+        }
+    }
+}
