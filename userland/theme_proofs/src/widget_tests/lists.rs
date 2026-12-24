@@ -26,6 +26,7 @@ mod pointer;
 mod rect_new;
 mod row_icon;
 mod row_icon_hit;
+mod row_label_rect;
 mod row_lanes;
 mod row_lead;
 mod row_lead_hit;
