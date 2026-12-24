@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `OP_LINK_STATUS`. Reads the live STATUS.LU bit and returns one
-//! byte: `1 = link up`, `0 = link down`. The status register is
+//! byte: `1 = link up`, `0 = link down`; a card gone from the bus is down. The status register is
 //! sampled on every call so a topology change between two probes
 //! is observable to the kernel client.
 
 use crate::constants::regs::REG_STATUS;
-use crate::constants::status::STATUS_LU;
+use crate::constants::status::link_up;
 use crate::protocol::{
     encode_response_header, write_status, Request, LINK_STATUS_PAYLOAD_LEN, RESP_HDR_LEN,
     STATUS_LEN,
@@ -34,7 +34,7 @@ pub fn handle(sender: u32, driver: &Driver, req: &Request, tx: &mut [u8]) {
     // `REG_STATUS` is a 4-byte-aligned offset documented in the 8254x manual.
     let s = unsafe { driver.regs.r32(REG_STATUS) };
     report::link(s);
-    let up = (s & STATUS_LU) != 0;
+    let up = link_up(s);
     let payload_len = STATUS_LEN as u32 + LINK_STATUS_PAYLOAD_LEN as u32;
     encode_response_header(tx, req, payload_len);
     write_status(&mut tx[RESP_HDR_LEN..], 0);

@@ -19,7 +19,9 @@
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
-use crate::constants::status::{STATUS_FD, STATUS_LU, STATUS_SPEED_MASK, STATUS_SPEED_SHIFT};
+use crate::constants::status::{
+    link_up, STATUS_FD, STATUS_GONE, STATUS_SPEED_MASK, STATUS_SPEED_SHIFT,
+};
 
 use super::line::Line;
 
@@ -27,13 +29,21 @@ use super::line::Line;
 const DOWN: &[u8] =
     b"driver.e1000: link down: the cable is out, or nothing answers at its other end";
 
-/// Last link state logged: 0 down, 1 up, 2 not yet logged.
+/// A card whose registers all read all ones: no longer on the bus.
+const GONE: &[u8] =
+    b"driver.e1000: link down: the card does not answer, its registers read as one pulled out does";
+
+/// Last link state logged: 0 down, 1 up, 2 not yet logged, 3 the card gone.
 static LINK_SEEN: AtomicU8 = AtomicU8::new(2);
 
 pub fn link(status: u32) {
-    let up = status & STATUS_LU != 0;
-    if LINK_SEEN.swap(up as u8, Ordering::Relaxed) == up as u8 {
+    let up = link_up(status);
+    let seen = if status == STATUS_GONE { 3 } else { up as u8 };
+    if LINK_SEEN.swap(seen, Ordering::Relaxed) == seen {
         return;
+    }
+    if seen == 3 {
+        return Line::new(GONE).say();
     }
     if !up {
         return Line::new(DOWN).say();
