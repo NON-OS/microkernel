@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Which buildings the view can see, in the order they are drawn, and
 //! What a frame sees of the city: the ground tiles in view and the chunks in
 //! sight of the towers. Both follow from the view, the frame size and the
 //! chunks alone, so they are kept and worked out again only when one of
