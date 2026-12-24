@@ -21,7 +21,9 @@
 
 use crate::boot::{path, Acpi};
 use crate::release::{on, Part};
+use crate::sys::clock::now_ms;
 use crate::sys::log::Line;
+use crate::sys::quota::Kind;
 
 pub fn route(acpi: &mut Acpi) {
     while let Some((id, value)) = acpi.aml.rt.notifications.pop_front() {
@@ -38,11 +40,14 @@ pub fn route(acpi: &mut Acpi) {
             || crate::typec::notified(typec, aml, host, id);
         let served = served || (on(Part::DevicePower) && crate::dpower::woken(acpi, id, value));
         if !served && !(on(Part::Hotplug) && crate::hotplug::notified(acpi, id, value)) {
-            Line::new(b"notify ")
-                .str(path(&acpi.aml, id).as_bytes())
-                .str(b" ")
-                .hex(value as u64)
-                .end();
+            if let Some(h) = acpi.host.said.say(Kind::NotifyUnserved, u64::from(id), now_ms()) {
+                Line::new(b"notify ")
+                    .str(path(&acpi.aml, id).as_bytes())
+                    .str(b" ")
+                    .hex(value as u64)
+                    .held(h)
+                    .end();
+            }
         }
     }
 }

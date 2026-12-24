@@ -57,6 +57,14 @@ impl Line {
         self
     }
 
+    /// After a line a quota held others like (`quota`): how many.
+    pub fn held(self, held: u64) -> Self {
+        if held == 0 {
+            return self;
+        }
+        self.str(b"; ").dec(held).str(b" more like it since the last")
+    }
+
     pub fn end(self) {
         let line = framed(self.0, MAX);
         let _ = debug_line(&line);

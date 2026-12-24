@@ -49,4 +49,6 @@ pub struct CapsuleHost {
     /// `Host::waited_us`; and whether the evaluation running now waited.
     pub ec_waited_us: u64,
     pub ec_waited_in_eval: bool,
+    /// How often each event's line is said (`sys::quota`).
+    pub said: crate::sys::quota::Quota,
 }

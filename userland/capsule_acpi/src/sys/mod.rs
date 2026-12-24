@@ -43,6 +43,7 @@ pub mod pci_probe;
 pub mod pci_restore;
 pub mod platform;
 pub mod ports;
+pub mod quota;
 pub mod reserved;
 pub mod smbios;
 pub mod thermal_word;
