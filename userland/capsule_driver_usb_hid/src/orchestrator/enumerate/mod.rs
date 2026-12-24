@@ -21,6 +21,7 @@ mod constants;
 mod devices;
 mod drop_port;
 mod forget;
+mod gone_line;
 mod read_configuration;
 mod root_ports;
 mod run;

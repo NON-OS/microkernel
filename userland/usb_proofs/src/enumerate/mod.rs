@@ -21,12 +21,16 @@
 pub mod devices;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/drop_port.rs"]
 pub mod drop_port;
+#[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/gone_line.rs"]
+pub mod gone_line;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/types.rs"]
 pub mod types;
 
 pub use devices::Devices;
 pub use types::HidEndpoint;
 
+#[cfg(test)]
+mod gone_line_tests;
 #[cfg(test)]
 mod replug_tests;
 #[cfg(test)]
