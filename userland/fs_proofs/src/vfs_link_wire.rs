@@ -37,6 +37,9 @@ mod admit_tests;
 pub(crate) mod caller_root;
 #[path = "vfs_link_follow_tests.rs"]
 mod follow_tests;
+// The four gates, run by the same admit as the link pass.
+#[path = "vfs_gates_wire.rs"]
+mod gates_wire;
 #[path = "vfs_link_led_tests.rs"]
 mod led_tests;
 #[path = "../../capsule_vfs/src/server/link_follow.rs"]
