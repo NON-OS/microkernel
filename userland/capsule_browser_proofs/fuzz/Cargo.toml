@@ -49,6 +49,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "gpos"
+path = "fuzz_targets/gpos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "page_image"
 path = "fuzz_targets/page_image.rs"
 test = false

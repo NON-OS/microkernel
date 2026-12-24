@@ -818,6 +818,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "gpos"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "media_query"
     },
     {
