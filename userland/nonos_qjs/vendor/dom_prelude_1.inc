@@ -9,6 +9,11 @@
     "globalThis.window=globalThis;globalThis.self=globalThis;"
     "var sink=function(){};"
     "globalThis.console={log:sink,warn:sink,error:sink,info:sink,debug:sink,trace:sink};"
+    /* performance as Firefox has it: now() counts from the page's start,
+     * and timeOrigin is that start on the wall clock Date reads, in Unix
+     * milliseconds. */
+    "if(globalThis.performance){var perf=globalThis.performance;"
+    "globalThis.performance={now:function(){return perf.now();},timeOrigin:Date.now()-perf.now()};}"
     /* Timers keep their delay and fire in due order. Dropping the delay ran
      * a chain of deferred steps out of sequence, which is worse than not
      * running it. Cancelling has to work too: a component that unmounts and
