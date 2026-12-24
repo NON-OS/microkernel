@@ -74,4 +74,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "backlight"
+path = "fuzz_targets/backlight.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
