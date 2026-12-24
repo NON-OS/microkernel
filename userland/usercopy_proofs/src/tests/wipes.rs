@@ -15,9 +15,12 @@ fn a_key_read_that_faults_is_wiped_before_efault() {
     bytes(frame, PAGE).fill(0x5A);
     // Across the end of the one page, and wholly past it.
     for at in [BASE + PAGE - 8, BASE + PAGE] {
-        let [_, (aead, wipes)] = wipes_of_a_refused_read(at);
-        assert_eq!(aead, Err(-14), "at {at:#x}");
-        assert_eq!(wipes, (1, 32, true), "the aead reader at {at:#x}");
+        for (who, (got, wipes)) in
+            ["primitives", "aead"].into_iter().zip(wipes_of_a_refused_read(at))
+        {
+            assert_eq!(got, Err(-14), "the {who} reader at {at:#x}");
+            assert_eq!(wipes, (1, 32, true), "the {who} reader at {at:#x}");
+        }
     }
 }
 
@@ -26,7 +29,8 @@ fn a_key_read_that_succeeds_is_left_to_its_call() {
     let space = Space::fresh();
     let frame = space.map(BASE, PAGE, USER_RW, true);
     bytes(frame, PAGE).fill(0x5A);
-    let [_, (aead, wipes)] = wipes_of_a_refused_read(BASE);
-    assert!(aead.is_ok_and(|k| k.iter().all(|&b| b == 0x5A)));
-    assert_eq!(wipes.0, 0, "a key that read was wiped by its reader");
+    for (got, wipes) in wipes_of_a_refused_read(BASE) {
+        assert!(got.is_ok_and(|k| k.iter().all(|&b| b == 0x5A)));
+        assert_eq!(wipes.0, 0, "a key that read was wiped by its reader");
+    }
 }
