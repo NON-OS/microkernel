@@ -17,6 +17,8 @@ mod location_detail;
 mod receipt;
 mod receipt_note;
 mod release;
+#[cfg(test)]
+mod release_tests;
 mod report;
 mod reproducible;
 mod runtime;

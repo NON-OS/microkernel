@@ -29,10 +29,10 @@ that names a file goes to the receipt check
 ## Exit codes and reports
 
 Each subcommand writes its report under `ci-reports/`, or the folder
-`NONOS_VERIFY_REPORTS` names ([`nonos-verify/src/main.rs:32`](src/main.rs#L32 "NONOS_VERIFY_REPORTS")).
+`NONOS_VERIFY_REPORTS` names ([`nonos-verify/src/main.rs:34`](src/main.rs#L34 "NONOS_VERIFY_REPORTS")).
 It exits 0 when the check passes, 1 when it fails
-([`nonos-verify/src/main.rs:78`](src/main.rs#L78 "Fail")), 2 for an unknown subcommand
-and 3 on an I/O error ([`nonos-verify/src/main.rs:82`](src/main.rs#L82 "exit(3)")).
+([`nonos-verify/src/main.rs:80`](src/main.rs#L80 "Fail")), 2 for an unknown subcommand
+and 3 on an I/O error ([`nonos-verify/src/main.rs:84`](src/main.rs#L84 "exit(3)")).
 
 ## Limits
 

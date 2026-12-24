@@ -19,7 +19,7 @@ const BUILT: &[&str] = &[
 ];
 
 /// The public roots the kernel and loader were built against, from the tree.
-const ROOTS: &[&str] = &[
+pub(crate) const ROOTS: &[&str] = &[
     "nonos-data/trust/MANIFEST.sha256",
     "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
     "nonos-data/trust/policy/zk_capsule_policy_root.bin",
