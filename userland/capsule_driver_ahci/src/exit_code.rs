@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The status the driver leaves with when its bring-up runs out (main.rs):
-//! a controller that came up with no ATA disk behind it on every attempt is
-//! EXIT_EMPTY, a clean "no disk"; any other give-up stays EXIT_GAVE_UP. Pure,
-//! so the host proofs hold it.
+//! a schedule whose last attempt ended with no ATA disk it can serve on any
+//! port is EXIT_EMPTY; any other give-up stays EXIT_GAVE_UP. Earlier
+//! attempts are not looked at, and a port with an ATAPI drive or one that
+//! failed counts as no disk. Pure, so the host proofs hold it.
 
 use nonos_libc::bringup::{EXIT_EMPTY, EXIT_GAVE_UP};
 
