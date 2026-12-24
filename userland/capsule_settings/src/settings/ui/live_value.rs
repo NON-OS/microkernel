@@ -25,7 +25,7 @@ use crate::settings::state::State;
 use super::build_info::{ARCHITECTURE, GIT_SHA, TOOLCHAIN, VERSION};
 use super::live_bt::bt;
 use super::live_link::link;
-use super::live_net::{adapter, addr, link_state};
+use super::live_net::{adapter, addr, link_note, link_state};
 use super::live_wifi::{join, remember};
 use super::valbuf::ValBuf;
 
@@ -97,6 +97,7 @@ pub fn note(state: &State, live: Live) -> Option<&'static str> {
         Live::AudioOutput => Some(audio_output::said(state.audio_output).2),
         Live::NymCover => Some(nym_cover::said(state.nym_cover).1),
         Live::Clock => Some(clock::said(state.clock).2),
+        Live::LinkState => link_note(state),
         _ => None,
     }
 }
