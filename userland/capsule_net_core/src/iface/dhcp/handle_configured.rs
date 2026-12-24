@@ -49,7 +49,7 @@ pub fn handle_configured(
         None => [0u8; 4],
     };
     let dns = cfg.dns[0];
-    emit_lease_marker::emit_lease_marker(ip, prefix, gw);
+    emit_lease_marker::emit_lease_marker(gw);
     state::set_lease(Some(Lease { ip, prefix, gw, dns, secs: 0, bound: true }));
     // Every server the lease names gets its own socket, so a lookup can ask
     // them all and one server down does not fail it.

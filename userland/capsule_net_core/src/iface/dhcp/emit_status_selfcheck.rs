@@ -15,18 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `emit_status_selfcheck`: encodes the DHCP status body and writes its state
-//! code and address as a `[NET-CORE] lease-status` debug line.
+//! code as a `[NET-CORE] lease-status` debug line, without the address.
 
 use nonos_libc::slice::bytes::debug_line;
 
-use crate::iface::dhcp::{write_decimal_u8, write_octet_quad};
+use crate::iface::dhcp::write_decimal_u8;
 use crate::server::handlers::dhcp_status::encode_body;
 
 pub fn emit_status_selfcheck() {
     let mut body = [0u8; 22];
     encode_body(&mut body);
     let state_code = body[0];
-    let ip = [body[1], body[2], body[3], body[4]];
     let mut buf = [0u8; 64];
     let mut pos = 0usize;
     for &b in b"[NET-CORE] lease-status state=" {
@@ -34,11 +33,6 @@ pub fn emit_status_selfcheck() {
         pos += 1;
     }
     pos = write_decimal_u8::write_decimal_u8(&mut buf, pos, state_code);
-    for &b in b" ip=" {
-        buf[pos] = b;
-        pos += 1;
-    }
-    pos = write_octet_quad::write_octet_quad(&mut buf, pos, ip);
     buf[pos] = b'\n';
     debug_line(&buf[..pos + 1]);
 }
