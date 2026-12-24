@@ -27,6 +27,12 @@ use super::pending_tick::Next;
 use super::scan_now::scan_now;
 use super::worker::poll;
 
+/// What the panel says when the driver's answer to a scan or join is lost.
+pub const LOST: &str = "Wi-Fi's answer was lost; ask again";
+
+/// What the panel says when a request timed out before the driver ran it.
+pub const TIMED_OUT: &str = "Timed out before it ran; ask again";
+
 /// Advance a pending scan or join by one tick: show it, hand it to the
 /// worker, or, once it is out, look for the answer. True when the panel
 /// changed and wants painting.
@@ -41,7 +47,7 @@ pub fn step_wifi(state: &mut State) -> bool {
             }
             Look::Idle => {
                 state.wifi.pending = Pending::Idle;
-                state.wifi.notice = Some("The driver's answer was lost; ask again");
+                state.wifi.notice = Some(LOST);
                 true
             }
         };
@@ -61,7 +67,7 @@ pub fn step_wifi(state: &mut State) -> bool {
             if work == Work::Join {
                 clear_passphrase(state);
             }
-            state.wifi.notice = Some("Timed out before it ran; ask again");
+            state.wifi.notice = Some(TIMED_OUT);
             true
         }
     }

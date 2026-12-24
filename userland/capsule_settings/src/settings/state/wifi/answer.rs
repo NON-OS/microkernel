@@ -26,10 +26,10 @@ use super::worker_run::perform;
 use alloc::boxed::Box;
 
 /// What the panel says when a request comes while the last is out.
-const STILL_OUT: &str = "Still waiting for the driver's last answer; try again when it comes";
+pub const STILL_OUT: &str = "Wi-Fi is still busy; try again soon";
 
 /// What the panel says after a request ran on the window thread.
-const WAITED: &str = "No worker thread could start; the window waited for the driver";
+pub const WAITED: &str = "Paused until Wi-Fi answered";
 
 /// Hand `ask` to the worker. The request stays on the panel ("Scanning...",
 /// "Joining <name>...") until a tick finds the answer. With no worker to be

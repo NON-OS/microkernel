@@ -39,14 +39,14 @@ impl SavedError {
 
     pub fn text(self) -> &'static str {
         match self {
-            SavedError::NoStore => "No NONOS store on this boot's disk",
-            SavedError::NotKept => "This boot keeps nothing across reboots",
+            SavedError::NoStore => "No NØNOS store on this boot disk",
+            SavedError::NotKept => "Nothing is kept past this boot",
             SavedError::NoTpm => "No TPM to seal the passphrase with",
             SavedError::BootChanged => "Sealed before a kernel, firmware or Secure Boot change",
             SavedError::KeyFailed => "The TPM did not give the sealing key",
             SavedError::Unreadable => "Sealed elsewhere or altered on disk",
-            SavedError::Damaged => "The saved-networks record is damaged",
-            SavedError::NotSavable => "This name or passphrase cannot be saved",
+            SavedError::Damaged => "Saved networks are damaged",
+            SavedError::NotSavable => "This network cannot be saved",
             SavedError::Vfs(why) => why,
         }
     }

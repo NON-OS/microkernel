@@ -49,7 +49,7 @@ pub(super) enum Answer {
 }
 
 /// What a remember that went through says.
-pub(crate) const REMEMBERED: &str = "Remembered, sealed with this machine's TPM key";
+pub const REMEMBERED: &str = "Remembered, sealed to this machine";
 
 /// What became of a request handed to `send`.
 pub(super) enum Sent {

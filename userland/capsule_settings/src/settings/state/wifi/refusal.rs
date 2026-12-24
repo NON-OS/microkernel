@@ -20,7 +20,7 @@
 
 pub const RADIO_OFF: &str = "Wi-Fi is off; W turns it on";
 pub const NO_DRIVER: &str = "No Wi-Fi driver is running";
-pub const NOT_SCANNED: &str = "C joins a network from the scan list; Enter scans";
+pub const NOT_SCANNED: &str = "Scan first: Enter, then C joins";
 /// The computer's own radio switch has the card off (the Intel driver alone
 /// reads it). No key on the page turns it on: the switch or its key does.
 pub const SWITCH_OFF: &str = "Radio switch off: slide or press it";
