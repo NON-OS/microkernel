@@ -46,10 +46,10 @@ pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) 
 }
 
 /// The root of the caller of a request with `payload` from `sender_pid`,
-/// as the gates read it (caller_root.rs): a pid the kernel cannot answer
-/// for is `Unknown`, which no handler takes for unrooted. The one ask of a
-/// request: dispatch holds it in a `OneRoot`.
-pub(in crate::server) fn request_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
+/// as the gates read it (caller_root.rs): `Unknown` for a pid the kernel
+/// cannot answer for. The one ask of a request, held by dispatch in a
+/// `OneRoot`; crate wide so the host proofs mount the gates as they ship.
+pub(crate) fn request_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
     super::caller_root::caller_root(payload, sender_pid, kernel_root)
 }
 
