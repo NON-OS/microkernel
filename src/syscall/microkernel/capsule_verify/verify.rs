@@ -75,7 +75,8 @@ pub(super) fn run(
         &trust,
         &NONOS_PRODUCTION_POLICY,
         &image,
-        manifest.target_triple_str(),
+        // Checked against the target the kernel was built for, as a spawn is.
+        env!("NONOS_USER_TARGET"),
         granted,
         &declared,
     )
