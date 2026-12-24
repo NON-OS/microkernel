@@ -82,6 +82,39 @@ pub const CSTS_SHST_DONE: u32 = 2 << 2;
 pub const TAGS: usize = 64;
 pub const ADMIN_DEPTH: u16 = 2;
 
+/// A controller driven here, which only `select` names. Each has the linear
+/// queue and the NVMMU.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AnsModel {
+    ioq_registers: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModelError {
+    /// t8015: no linear queue and no NVMMU, so nothing bounds a command.
+    NoNvmmu,
+    /// No source says how this one is driven; the M5 is one of them.
+    Unknown,
+}
+
+impl AnsModel {
+    pub fn select(compatible: &[u8]) -> Result<Self, ModelError> {
+        match compatible {
+            b"apple,t8103-nvme-ans2" | b"apple,nvme-ans2" => Ok(AnsModel { ioq_registers: false }),
+            b"apple,t8132-nvme-ans2" => Ok(AnsModel { ioq_registers: true }),
+            b"apple,t8015-nvme-ans2" => Err(ModelError::NoNvmmu),
+            _ => Err(ModelError::Unknown),
+        }
+    }
+
+    /// Whether IOQ_CMDS, IOQ_CQES and IOQ_SIZE say where the I/O rings are.
+    /// The `nvme` window of these is entry 9 of the `reg` of the node, not
+    /// entry 3 (m1n1, src/nvme.c at 1c6e5d8914, `nvme-secure-bar`).
+    pub fn ioq_registers(self) -> bool {
+        self.ioq_registers
+    }
+}
+
 /// The controller and the memory shared with it, by physical address.
 pub trait AnsPort {
     fn read32(&self, r: AnsReg) -> u32;

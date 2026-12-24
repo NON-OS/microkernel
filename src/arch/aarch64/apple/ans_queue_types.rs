@@ -45,8 +45,11 @@ pub struct Rings {
     pub identify: u64,
 }
 
+/// Six rings and tables and the Identify page, each in a run of its own.
+pub const RINGS_BYTES: u64 = 7 * RUN;
+
 impl Rings {
-    /// The rings and the Identify page in the memory at `pa`, a run each.
+    /// The rings in the RINGS_BYTES of memory at `pa`.
     pub fn at(pa: u64) -> Self {
         let run = |n: u64| pa + n * RUN;
         Rings {
@@ -67,6 +70,8 @@ pub enum Fault {
     /// The NVMMU did not drop the TCB of the tag.
     Invalidate(u8),
     Timeout(u8),
+    /// The controller was turned off.
+    Off,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,6 +80,8 @@ pub enum SendError {
     /// Every tag of the ring is out.
     Busy,
     Fault(Fault),
+    /// The controller has not started, or no longer runs.
+    NotLive,
 }
 
 /// A command the controller finished. Status 0 is success; under any other
@@ -86,4 +93,16 @@ pub struct Done {
     pub status: u16,
     pub result: u32,
     pub buffer: Option<Buffer>,
+}
+
+/// The controller was seen to be off: it reaches no command memory.
+#[derive(Debug)]
+pub struct Stopped(());
+
+impl Stopped {
+    /// Only for ans_undo.rs, of a controller never enabled, or one whose
+    /// CSTS read not ready and not failed after it had been ready.
+    pub(super) fn seen() -> Self {
+        Stopped(())
+    }
 }

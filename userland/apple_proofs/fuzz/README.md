@@ -10,6 +10,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 |---|---|
 | `ans_queue` | The rings of the ANS over completions that say anything, a TCB that may stay and a clock that jumps, under any reads |
 | `ans_read` | The guard of the SSD: any Identify page, then any reads asked for |
+| `ans_start` | The ANS from its reset to its stop, over the model machine of the tests with a device that lies |
 | `asc_mailbox` | The ASC mailbox over registers that answer anything |
 | `coproc_memory` | the memory of a coprocessor under any sequence of requests at any address and size, maps that may be refused or stranded, and stops whose unmaps may fail |
 | `dart_entries` | The t8110 DART PARAMS and entries from any bytes |

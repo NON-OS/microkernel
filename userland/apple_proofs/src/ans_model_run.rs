@@ -2,7 +2,7 @@
 //! The model ANS (ans_model.rs) running what its doorbells name: the entry
 //! and the TCB read from memory and held against each other.
 
-use crate::ans_model::{Machine, BLOCKS};
+use crate::ans_model::{Break, Machine, BLOCKS};
 
 struct Cmd {
     opcode: u8,
@@ -52,7 +52,9 @@ impl Machine {
             (6, 1) => {
                 assert_eq!(c.dwords, [0; 3]);
                 let mut page = [0; 4096];
-                page[..8].copy_from_slice(&BLOCKS.to_le_bytes());
+                if !self.is(Break::NoBlocks) {
+                    page[..8].copy_from_slice(&BLOCKS.to_le_bytes());
+                }
                 page[128 + 2] = 12;
                 self.put(c.prp1, &page);
             }
@@ -67,7 +69,12 @@ impl Machine {
             }
             other => panic!("admin command {other:?}"),
         }
-        self.complete(true, 0, 0);
+        match self.broken.get() {
+            Some(Break::Silent(o)) if o == c.opcode => {}
+            Some(Break::WrongTag(o)) if o == c.opcode => self.complete(true, 5, 0),
+            Some(Break::Status(o)) if o == c.opcode => self.complete(true, 0, 0x4002),
+            _ => self.complete(true, 0, 0),
+        }
     }
 
     pub fn io_bell(&self, tag: u32) {

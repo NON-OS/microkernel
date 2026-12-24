@@ -93,6 +93,8 @@ pub mod sart;
 mod sart_error;
 #[path = "../../../../src/arch/aarch64/apple/sart_layout.rs"]
 pub mod sart_layout;
+#[path = "../../../../src/arch/aarch64/apple/sart_memory.rs"]
+pub mod sart_memory;
 #[path = "../../../../src/arch/aarch64/apple/sart_slot.rs"]
 mod sart_slot;
 #[path = "../../../../src/arch/aarch64/apple/smc.rs"]
