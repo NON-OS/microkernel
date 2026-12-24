@@ -101,4 +101,7 @@ SWAPS = {
     # No HDA controller at all, so the audio service finds no output device
     # and says so (capsule_audio server/announce.rs).
     "hda=none": ("sound", "none"),
+    # Neither: nic_port.py moves the NIC behind a root port of its own, with
+    # the id lane-nic, so a row can pull it out (nonos-drive unplug:lane-nic).
+    "nic-pull": ("nicport", "pull"),
 }

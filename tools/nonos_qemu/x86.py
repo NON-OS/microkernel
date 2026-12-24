@@ -10,7 +10,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from . import dev_chain, disk, extra, fetch_host, install_target, iommu, lanes, machine, pkg_drive, siblings, tpm
+from . import dev_chain, disk, extra, fetch_host, install_target, iommu, lanes, machine, nic_port, pkg_drive, siblings, tpm
 from .capture import Capture
 from .watch import launch
 
@@ -124,7 +124,7 @@ def _run(a, target_dir, size, qmp, delayed=None):
            "-no-reboot", *extra.words()]
     unit = pkg_drive.iommu(a.package_drive, a.model_drive, lane.swaps.get("iommu"), a.dev_chain,
                            a.install_target)
-    print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), unit)), flush=True)
+    print(" ".join(cmd := iommu.apply(nic_port.apply(siblings.apply(cmd, lane.swaps), lane.swaps), unit)), flush=True)
     try:
         return launch(cmd, a.serial, a.timeout if to_file else 0, a.expect, delayed)
     finally:
