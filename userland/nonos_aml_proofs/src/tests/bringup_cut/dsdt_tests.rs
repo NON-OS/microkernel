@@ -37,7 +37,7 @@ fn a_cut_dsdt_is_never_served() {
     let pci = |a: &Aml| a.ns.child(ROOT, *b"_SB_").and_then(|sb| a.ns.child(sb, *b"PCI0"));
     let bridge = pci(&full).unwrap();
     let want = routes(&mut full, &mut evaluator(&mut probe), bridge);
-    assert!(matches!(want, Some(Ok(ref r)) if r.len() == 2));
+    assert!(matches!(want, Some(Ok(ref r)) if r.routes.len() == 2 && r.refused.is_empty()));
     assert!(used >= 3, "the DSDT's load-time code takes steps to cut: {used}");
     for steps in 1..used {
         let (mut aml, said, _) = capsule_load(&mut probe, steps);

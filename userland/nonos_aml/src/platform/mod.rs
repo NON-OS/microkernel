@@ -37,8 +37,8 @@ mod osc_uuid;
 mod pci_path;
 mod pic;
 mod prt;
-mod pxm;
 mod prt_link;
+mod pxm;
 mod refs;
 mod resource;
 mod route;
@@ -59,12 +59,15 @@ pub use ini_report::IniReport;
 pub use inventory::{inventory, DeviceInfo};
 pub use irq_entries::{interrupt_entries, Interrupt};
 pub use osc::{negotiate, PCI_HOST_UUID, PLATFORM_UUID};
-pub use osc_commit::commit_only;
 pub use osc_claim::offer_then_claim;
+pub use osc_commit::commit_only;
 pub use osc_status::{kept as osc_kept, OscError, MASKED, QUERY};
 pub use pci_path::{function_of, SECONDARY_BUS};
 pub use pic::{set_pic, PIC_8259, PIC_APIC};
-pub use prt::{entry as prt_entry, routes, Route, Source as PrtSource};
+pub use prt::{
+    entry as prt_entry, refusal as prt_refusal, routes, Refused as PrtRefused, Route, Routes,
+    Source as PrtSource, Why as PrtWhy, MAX_ENTRIES as PRT_MAX_ENTRIES,
+};
 pub use pxm::pxm;
 pub use refs::{listed, references};
 pub use resource::interrupts;

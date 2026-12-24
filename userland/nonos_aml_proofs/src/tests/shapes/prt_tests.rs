@@ -42,3 +42,14 @@ fn prt_entry_is_its_model() {
     let got = |o: &Object| prt_entry(&elements(o)?);
     hold("_PRT", 0x927, route, got, model);
 }
+
+/// `prt_refusal` names a reason for exactly the entries `prt_entry` refuses.
+#[test]
+fn prt_refusal_names_a_reason_for_exactly_what_prt_entry_refuses() {
+    for seed in 0..super::gen::SEEDS {
+        let o = route(&mut Rng::new(seed ^ 0x928));
+        let Some(e) = elements(&o) else { continue };
+        let (got, why) = (prt_entry(&e), crate::platform::prt_refusal(&e));
+        assert_eq!(got.is_none(), why.is_some(), "seed {seed}: {o:?} {why:?}");
+    }
+}
