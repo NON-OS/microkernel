@@ -842,6 +842,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "reader"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "url"
     },
     {
