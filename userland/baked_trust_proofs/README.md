@@ -1,12 +1,12 @@
 # baked_trust_proofs
 
-Host proofs of which trust a kernel build may embed. The rules are the kernel build script files themselves, mounted by `#[path]`: `build_baked_trust_rule.rs` and `build_ceiling_rule.rs` ([`src/lib.rs:6`](src/lib.rs#L6 "build_baked_trust_rule"), [`src/lib.rs:13`](src/lib.rs#L13 "build_ceiling_rule")). They show that a release build refuses a test trust set, a policy key, a toolchain records file or an image capability ceiling named at build time, reads no records before it refuses and refuses records its parser refuses, and that a production or release build refuses an image capability ceiling that is absent, short or zero ([`src/ceiling_tests.rs:3`](src/ceiling_tests.rs#L3 "NKA-2026-023")). 14 tests pass.
+Host proofs of which trust a kernel build may embed. The rules are the kernel build script files themselves, mounted by `#[path]`: `build_baked_trust_rule.rs` and `build_ceiling_rule.rs` ([`src/lib.rs:6`](src/lib.rs#L6 "build_baked_trust_rule"), [`src/lib.rs:13`](src/lib.rs#L13 "build_ceiling_rule")). They show that a release build refuses a test trust set, a policy key, a toolchain records file or an image capability ceiling named at build time, reads no records before it refuses and refuses records its parser refuses, and that a production or release build refuses an image capability ceiling that is absent, short or zero ([`src/ceiling_tests.rs:3`](src/ceiling_tests.rs#L3 "NKA-2026-023")), and that the build bakes no start table row it could not serve (ADR 0024, the start table page). 30 tests pass.
 
 ## What it holds
 
 | File | Holds |
 |---|---|
-| [`src/lib.rs`](src/lib.rs) | the two build rules by path |
+| [`src/lib.rs`](src/lib.rs) | the build rules by path, with `build_toolchain_starts_rule.rs` and `build_toolchain_names.rs`; their tests are `starts_tests.rs` (each refusal of a row), `starts_rerun_tests.rs` (the build watches and orders the table) and `tool_ceiling_tests.rs` (the ceiling of the build is that of the kernel) |
 | [`src/refusal_tests.rs`](src/refusal_tests.rs) | `NONOS_BAKED_TRUST_DIR`, `NONOS_DEVICE_POLICY_PUBKEY`, `NONOS_TOOLCHAIN_RECORDS` and `NONOS_IMAGE_CEILING` overrides against the release rule ([`refusal_tests.rs:7`](src/refusal_tests.rs#L7 "NONOS_BAKED_TRUST_DIR")) |
 | [`src/ceiling_tests.rs`](src/ceiling_tests.rs) | the image ceiling, including the committed `image_capability_ceiling.bin` ([`ceiling_tests.rs:9`](src/ceiling_tests.rs#L9 "COMMITTED")) |
 
@@ -33,7 +33,7 @@ cargo test --manifest-path userland/baked_trust_proofs/Cargo.toml
 nix build .#checks.x86_64-linux.proofs-baked_trust_proofs -L
 ```
 
-Run here on 2026-12-23 with `--offline`: 14 passed, 0 failed. Every `*_proofs` directory with a lock file is a Nix lane ([`checks.nix:22`](../../tools/nix/checks.nix#L22 "proofDirs")).
+Run here on 2026-12-24 with `--offline`: 30 passed, 0 failed. Every `*_proofs` directory with a lock file is a Nix lane ([`checks.nix:22`](../../tools/nix/checks.nix#L22 "proofDirs")).
 
 ## Limits
 

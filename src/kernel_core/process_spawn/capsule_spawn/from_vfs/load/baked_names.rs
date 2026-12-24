@@ -20,10 +20,10 @@
 //! under that same namespace: the identity of the spawn site, which only the
 //! NONOS root signs. The reservation holds whether or not it is run separately,
 //! and ends only when a later signed image drops the spawn site. An empty
-//! namespace means no load may take the name. scripts/check_baked_names.py
-//! holds the lists to the spawn sites; baked_apps.rs has the apps.
+//! namespace means no load may take the name. `scripts/check_baked_names.py`
+//! holds the lists to the spawn sites; `baked_apps.rs` has the apps.
 
-/// Families the kernel trusts by name: the held drivers (held_table.rs) and
+/// Families the kernel trusts by name: the held drivers (`held_table.rs`) and
 /// the network stack. A member is `systems.nonos.<its name>` alone.
 pub(crate) const FAMILIES: &[&str] = &["driver", "net"];
 
