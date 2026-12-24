@@ -53,13 +53,13 @@ tree of a bundle has no pack; vfs reads the tree from the root alone.
 | root first | no live reservation of a root start younger than 1 s, below | EAGAIN |
 | depth | the depth of the caller is below 2: at most three runs deep, `cc`, `clang`, a linker | EPERM |
 | live | fewer than 4 live runs of the chain past the root, counted from the process table by token at step 3 and again at step 18 ([`child_limits.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L89 "live_children")) | EAGAIN |
-| root | the kernel makes the root `<root of the caller>/child/<word>`, the word 1 to 16 lowercase letters, digits or `-`, one component, so no child root nests in another | EINVAL |
-| distinct | no live run of the chain holds that root | EEXIST |
+| root | the kernel roots the child at the root of the caller, and `root` carries its working directory, an absolute path at or below that root, at most 255 bytes, written as `cwd=` ([clients](0024-toolchains-in-a-verified-region-start-clients.md)) | EINVAL |
+| reclaim | the child makes no root of its own; the reclaim at the start of a run ([`run_start.rs:49`](../userland/capsule_vfs/src/server/fs_gate/run_start.rs#L49 "pub fn run_start")) names run names of its own tree, and a root start of the row waits at step 13 while any process rooted in that tree is left, so no reclaim takes a root a child holds | EAGAIN |
 | name | a free child pair, `tool.Q.<k>` and `endpoint.tool.Q.<k>.reply` for k from 0 to 3 | EBUSY |
 | caps | the manifest within the ceiling, and within the caller by `strict_missing`, with no waiver | EPERM |
 
-The starter knows the root before the call, so it lays the inputs of the
-child there first. The parent of a chain run is its starter, which can
+The child shares the root of its starter, so it reads what its starter
+made and writes where its starter reads. The parent of a chain run is its starter, which can
 wait for it and end it; it takes no child place, and ends with its starter
 as a root run does
 ([ends](0024-toolchains-in-a-verified-region-start-ends.md#the-run-ends-with-its-starter)).
@@ -67,8 +67,8 @@ A chain ends one level at a time when its root run ends. `agrees` gains a
 chain case: the bundle of the tree of the namespace of Q is the bundle of
 the tree the run is rooted in. The rooted rule of the
 [table](0024-toolchains-in-a-verified-region-start-table.md#the-rule-of-the-rooted-gate)
-page then gives the run that bundle alone; a run reaches the root of its
-child, inside its own, and a child neither its starter nor a sibling.
+page then gives the run that bundle alone; the runs of one chain share
+one root, and reach no run of another chain.
 
 ## The route entry
 
@@ -90,10 +90,10 @@ Three rules bound that:
   While it holds, step 3 and step 11, under the lock of the books, answer
   EAGAIN to every chain start and to every root start of another tid: the
   freed entry goes to the tid of the slot first.
-- **Callers wait.** `mk_toolchain_start` in libc retries EAGAIN itself, for
-  a root start and a chain start alike, after 20 ms, doubling to at most
-  1 s, and gives EAGAIN back after `ROOT_RETRY_S`. So cargo, cc and go,
-  which take a failed start as fatal, see a slow start, not a failure.
+- **Callers wait.** `mk_toolchain_start` in libc, for the Terminal, and
+  the chain clients of the clients page retry EAGAIN themselves, after
+  20 ms, doubling to at most 1 s, and give EAGAIN back after `ROOT_RETRY_S`.
+  So cargo, cc and go see a slow start, not a failure.
   `ROOT_RETRY_S` is 140 s, provisional: 256 MiB read at 4 MiB/s, a figure
   for the slowest medium, a USB 2 stick under TCG, which S10 measures, is
   64 s, and the zeroing of `finish` as long again. S10 measures the worst
@@ -119,7 +119,7 @@ a person typed first.
 
 **The cost for Go.** At most 4 live chain runs, one stage at a time, no
 cache fill, and `compile` staged again for each package. A `go build` that
-runs more than 4 at once meets EAGAIN; the person sets `GOFLAGS=-p=4`, and
-the Terminal passes it as any exported variable.
+runs more than 4 at once waits in its client for a child it waited for;
+`GOFLAGS=-p=4`, passed as any exported variable, keeps it from waiting.
 
 Its tests are on the [tests](0024-toolchains-in-a-verified-region-start-tests.md#the-chain) page.

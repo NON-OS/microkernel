@@ -20,7 +20,7 @@ kernel call. Nothing here is built.
 | this page | the context, the decision, what the route depends on, the open items, the owner |
 | [route](0024-toolchains-in-a-verified-region-start-route.md) | the call, the checks in order with the errno of each refusal, where the bytes come from, what a killed caller leaves |
 | [ends](0024-toolchains-in-a-verified-region-start-ends.md) | what a killed caller leaves, the hashes claim, how a run ends with its starter |
-| [chain](0024-toolchains-in-a-verified-region-start-chain.md) | a program of the own bundle started by a run: depth, live count, charge, ceiling, errnos |
+| [chain](0024-toolchains-in-a-verified-region-start-chain.md) | a program of the own bundle started by a run: depth, live count, charge, ceiling, errnos; the clients that start one and the files they read on the [clients](0024-toolchains-in-a-verified-region-start-clients.md) page |
 | [table](0024-toolchains-in-a-verified-region-start-table.md) | the release table in the trust set, its ledger and build checks, the `TOOL_TREES` rows, the rooted gate |
 | [bounds](0024-toolchains-in-a-verified-region-start-bounds.md) | the caps ceiling, the broker entry, the local form, the environment, what a hostile input can do |
 | [units](0024-toolchains-in-a-verified-region-start-units.md) | the units in order, the review class and gate of each |
