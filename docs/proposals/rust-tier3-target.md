@@ -46,7 +46,7 @@ and unwinding and backtraces for programs built with `panic_unwind`.
 These areas answer `Unsupported`, and the README names each one:
 
 - pipes;
-- symbolic and hard links, which the file store does not have;
+- hard links, which the file store does not have;
 - IPv6 and multicast, as the network stack is IPv4 only;
 - the local address of a connection, which the socket service does not report.
 
