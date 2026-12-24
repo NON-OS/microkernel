@@ -24,6 +24,7 @@ const SELECT: &str = include_str!("../../../../../src/hardware/block_device/sele
 const ROW: &str = include_str!("../../../../../src/hardware/block_device/boot_row.rs");
 const RULE: &str = include_str!("../../../../../src/hardware/block_device/boot_row_rule.rs");
 const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
+const STEPS: &str = include_str!("../../../../../src/hardware/block_device/boot_walk_rule.rs");
 
 #[test]
 fn the_kept_disk_carries_the_tools_partition_its_table_names() {
@@ -34,8 +35,9 @@ fn the_kept_disk_carries_the_tools_partition_its_table_names() {
         (ROW, "(Found::Layout { places, tools, boot }, _) => { Asked::Layout { names_b: boot, at: (places, tools) } }"),
         (RULE, "Asked::Layout { names_b, at } if names_b || !b_named => RowClass::Keep(at),"),
         (RULE, "Asked::Layout { at, .. } => RowClass::Other(at),"),
-        (WALK, "Row::Keep((p, t)) => return Outcome::Match((b, p, t)),"),
-        (WALK, "Row::Other((p, t)) => { other.get_or_insert((b, p, t)); }"),
+        (STEPS, "RowClass::Keep(p) => return Step::Match(b, p),"),
+        (STEPS, "RowClass::Other(p) => { other.get_or_insert((b, p)); }"),
+        (WALK, "Step::Match(b, (p, t)) => Outcome::Match((b, p, t)),"),
         (SELECT, "Outcome::Match(l) => decide(l),"),
     ];
     for (text, arm) in arms {

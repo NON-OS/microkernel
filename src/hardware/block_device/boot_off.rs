@@ -19,17 +19,8 @@
 use core::sync::atomic::{AtomicU8, Ordering};
 
 use super::boot_groups::Group;
+use super::boot_walk_rule::Why;
 use super::end_slot::Ended;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Why {
-    /// A driver it may lie behind ended and is never started again.
-    DriverEnded,
-    /// The disk the loader came from holds neither the store nor the plan.
-    NoPlaces,
-    /// A controller it may have been on has left.
-    Departed,
-}
 
 static TOLD: AtomicU8 = AtomicU8::new(0);
 

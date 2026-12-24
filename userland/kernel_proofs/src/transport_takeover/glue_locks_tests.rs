@@ -39,11 +39,12 @@ fn a_killed_callers_failure_never_settles_the_disk() {
     // A failed ask ends the pass undecided, and only a pass every driver
     // answered reaches the end: no disk kept for a killed caller (L81c).
     let arm = concat!(
-        "Row::Unread(e) => { let Found::Refused(e) = Found::of(e) else",
+        "Step::Pending(Some((b, e))) => { let Found::Refused(e) = Found::of(e) else",
         " { return Outcome::Pending(None) }; refused_now(); gave_up(b, e);",
-        " return Outcome::Pending(Some(e)); }",
+        " Outcome::Pending(Some(e)) }",
     );
-    assert!(tail(PASS, "Row::Unread(e) => {").starts_with(&code(arm)), "a failed ask passed over");
+    let pending = tail(PASS, "Step::Pending(Some((b, e))) => {");
+    assert!(pending.starts_with(&code(arm)), "a failed ask passed over");
     assert_eq!(code(TAKE).matches("settle(").count(), 1, "another way to the end");
     assert!(code(TAKE).contains(&code("Outcome::NoBootDisk(other) => settle(other),")));
     // The end is reached only once every group answered: nothing refused,

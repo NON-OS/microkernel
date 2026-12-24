@@ -81,10 +81,11 @@ fn the_data_volume_is_chosen_as_before() {
     let later = s.find(".chain(virtio_after_first()").expect("the later instances");
     assert!(s.contains("[&USB_MSC,&NVME,&AHCI]"), "the rows before virtio-blk moved");
     assert!(first < later, "a later instance is asked before the first");
-    assert!(WALK.contains("for i in 0..count() {"), "the pass of the NONOS disk changed order");
     assert!(
-        WALK.contains("for b in g.rows().filter(|&b| !super::data_drive::is_data_drive(b)) {"),
-        "a data drive is offered"
+        WALK.contains("let groups = (0..count())"),
+        "the walk for the NONOS disk changed order"
     );
+    let rows = "let rows = g.rows().filter(|&b| !super::data_drive::is_data_drive(b));";
+    assert!(WALK.contains(rows), "a data drive is offered");
     assert!(PASS.contains("for b in by_serial() {"), "the data drive pass is not by serial");
 }

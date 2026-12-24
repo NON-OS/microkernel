@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one walk for the boot disk, read out of the kernel source
-//! (src/hardware/block_device/boot_loop.rs, boot_row.rs): it ends at the
-//! first group or disk it cannot decide, never passes over a disk whose
-//! read failed, and asks the groups in the order the block layer always
-//! asked its rows.
+//! What the walk for the boot disk is fed, read out of the kernel source
+//! (src/hardware/block_device/boot_loop.rs, boot_row.rs): each group as
+//! its census and driver say, each disk as identify saw it, in the order
+//! the block layer always asked its rows. The walk itself is held in
+//! boot_walk_rule_tests.rs.
 
-use crate::proofs_8::transport_takeover::text::{between, code};
+use crate::proofs_8::transport_takeover::text::code;
 
 const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 const ROW: &str = include_str!("../../../../../src/hardware/block_device/boot_row.rs");
@@ -28,37 +28,29 @@ const GROUPS: &str = include_str!("../../../../../src/hardware/block_device/boot
 const ORDER: &str = include_str!("../../../../../src/hardware/block_device/order.rs");
 
 #[test]
-fn an_undecided_group_ends_the_walk() {
+fn each_group_is_fed_as_its_census_and_driver_say() {
     let walk = code(WALK);
-    let arms = [
-        "GroupClass::Skip => continue,",
-        "GroupClass::Unknown { terminal: false } => return Outcome::Pending(None),",
-        "GroupClass::Ask => {}",
+    let fed = [
+        "let census = census(i, &g); let class = group_class(census, driver(i, &g));",
+        "let rows = g.rows().filter(|&b| !super::data_drive::is_data_drive(b));",
+        "let rows = rows.map(move |b| (b, row(b, boot, serving)));",
+        "Group { at: (i, g), class, departed: census == Census::Departed, rows }",
+        "Step::Off(why, (i, g)) => Outcome::Off(told(why, &g, ended(i))),",
     ];
-    for arm in arms {
-        assert!(walk.contains(&code(arm)), "{arm}");
+    for f in fed {
+        assert!(walk.contains(&code(f)), "{f}");
     }
-    let never = between(WALK, "GroupClass::Unknown { terminal: true } => {", "GroupClass::Ask");
-    assert!(never.ends_with(&code("return Outcome::Off(told(why, &g, ended(i))); }")), "{never}");
-    assert_eq!(walk.matches("continue").count(), 3, "another way past a group");
-}
-
-#[test]
-fn a_departed_group_without_the_boot_disk_ends_the_walk() {
-    let tail =
-        between(WALK, "// A controller its driver served has left", "Outcome::NoBootDisk(other)");
-    let want =
-        "if census == Census::Departed { return Outcome::Off(told(Why::Departed, &g, None)); } }";
-    assert!(tail.ends_with(&code(want)), "{tail}");
+    assert_eq!(walk.matches("walk_rule(").count(), 1, "another walk");
+    assert_eq!(walk.matches("continue").count(), 0, "a group passed over outside the rule");
 }
 
 #[test]
 fn the_asks_and_the_data_drive_rule_hold_for_every_group() {
     let walk = code(WALK);
     let at = |s: &str| walk.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
-    let usb = "let usb = boot.as_ref().map_or_else(from_usb, |b| b.usb);";
-    assert!(at(usb) < at("if !asks(g.usb(), usb) { continue; }"));
-    assert!(at("if !asks(g.usb(), usb) { continue; }") < at("let census = census(i, &g);"));
+    let usb = "let usb = boot.map_or_else(from_usb, |b| b.usb);";
+    assert!(at(usb) < at(".filter(|(_, g)| asks(g.usb(), usb))"));
+    assert!(at(".filter(|(_, g)| asks(g.usb(), usb))") < at("let census = census(i, &g);"));
     assert!(code(GROUPS).contains(&code("self.name == \"driver.usb_msc0\"")));
 }
 
@@ -78,13 +70,9 @@ fn each_disk_is_read_into_the_row_rule_as_identify_saw_it() {
     }
     assert!(row.contains(&code("row_of(a, boot.is_some(), serving)")));
     let walk = code(WALK);
-    let serving = "let at_start = g.state.generation(); \
-                   let serving = || g.state.is_alive() && g.state.generation() == at_start;";
+    let serving = "let (state, at_start) = (g.state, g.state.generation()); \
+                   let serving = move || state.is_alive() && state.generation() == at_start;";
     assert!(walk.contains(&code(serving)), "an empty unit judged on a driver that left");
-    assert!(
-        walk.contains(&code("Row::Empty => return Outcome::Off(told(Why::NoPlaces, &g, None)),"))
-    );
-    assert!(walk.contains(&code("Row::NotIt => {}")));
 }
 
 #[test]

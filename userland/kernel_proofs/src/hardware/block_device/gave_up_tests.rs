@@ -40,8 +40,8 @@ fn the_give_up_line_is_said_once_and_only_after_the_wait() {
 
 #[test]
 fn a_pass_that_gives_up_returns_the_refusal_as_before() {
-    let arm = between(WALK, "refused_now();", "Outcome::NoBootDisk(other)");
-    let want = "refused_now(); gave_up(b, e); return Outcome::Pending(Some(e));";
+    let arm = between(WALK, "refused_now();", "Step::Off(");
+    let want = "refused_now(); gave_up(b, e); Outcome::Pending(Some(e)) }";
     assert!(arm.starts_with(&code(want)), "{arm}");
     assert_eq!(code(WALK).matches("gave_up(").count(), 1);
     let back = "Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),";

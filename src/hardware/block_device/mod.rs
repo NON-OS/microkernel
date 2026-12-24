@@ -25,6 +25,7 @@ mod boot_pass;
 mod boot_row;
 mod boot_row_rule;
 mod boot_rule;
+mod boot_walk_rule;
 mod boot_when;
 mod booted;
 mod capacity;
