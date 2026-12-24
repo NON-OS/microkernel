@@ -54,7 +54,7 @@ let
   # lock is in the flake input, outside the tree, so the advisory scan, which
   # reads tree paths, does not take it from lockFileList.
   sbom = import ./sbom.nix {
-    inherit pkgs lib pins userland self;
+    inherit pkgs lib pins userland capsules self;
     inherit (cargo) gitTree;
     lockFiles = lockFiles ++ [ (starks + "/Cargo.lock") ];
   };

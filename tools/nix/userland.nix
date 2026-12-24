@@ -177,14 +177,15 @@ let
   nativeX86 = !(pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64);
   x86Binutils = pkgs.pkgsCross.gnu64.buildPackages.binutils-unwrapped;
 
+  busyboxPin = {
+    url = "https://busybox.net/downloads/busybox-1.36.1.tar.bz2";
+    sha256 = "b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314";
+  };
   busybox = pkgs.stdenv.mkDerivation {
     name = "nonos-busybox-1.36.1";
     src = src.busybox;
     nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.which pkgs.bzip2 ];
-    tarball = pkgs.fetchurl {
-      url = "https://busybox.net/downloads/busybox-1.36.1.tar.bz2";
-      sha256 = "b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314";
-    };
+    tarball = pkgs.fetchurl busyboxPin;
     dontConfigure = true;
     dontFixup = true;
     buildPhase = ''
@@ -224,6 +225,9 @@ let
 in
 {
   inherit zig llama sources programs busybox;
+  # The sources fetched by a pin of their own rather than sources.txt, for
+  # the bill of materials (sbom.nix).
+  pinnedSources = { busybox = { inherit (busyboxPin) url; hash = busyboxPin.sha256; }; };
   all = pkgs.symlinkJoin {
     name = "nonos-linux-userland";
     paths = builtins.attrValues programs ++ [ links ];
