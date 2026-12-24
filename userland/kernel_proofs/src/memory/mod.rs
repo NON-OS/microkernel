@@ -15,7 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Mirrors the kernel `crate::memory` parent for the included paging source.
+#[cfg(test)]
+#[path = "../../../../src/memory/addr"]
+pub mod addr {
+    mod phys;
+    mod virt;
+
+    pub use phys::PhysAddr;
+    pub use virt::VirtAddr;
+}
 pub mod align;
+#[cfg(test)]
+pub mod frame_alloc;
+#[cfg(test)]
+pub mod guarded_stack;
 pub mod heap;
 pub mod iommu;
 pub mod layout;
