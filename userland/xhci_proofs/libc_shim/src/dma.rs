@@ -21,7 +21,7 @@
 use std::alloc::{alloc_zeroed, Layout};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::dma_refuse::refused;
+use crate::dma_refuse::{refused, reported};
 use crate::grants::{bus_of, grants, Grant, BUS_STRIDE, PAGE};
 
 pub(crate) const EINVAL: i64 = -22;
@@ -58,6 +58,11 @@ pub fn mk_dma_map(_device: u64, _epoch: u64, length: u64, _flags: u32, out: &mut
     let id = NEXT_GRANT.fetch_add(1, Ordering::Relaxed);
     let bus = bus_of(id);
     grants().push(Grant { id, host: host as u64, bus, len: length });
-    *out = DmaMapOut { user_va: host as u64, device_addr: bus, length, grant_id: id };
+    *out = DmaMapOut {
+        user_va: host as u64,
+        device_addr: bus,
+        length: reported(length),
+        grant_id: id,
+    };
     0
 }

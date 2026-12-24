@@ -21,6 +21,10 @@ use super::pool::DmaPool;
 use super::region::DmaRegion;
 use crate::error::{XhciError, XhciResult};
 use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
+
+/// A grant given back unused because it was short or off its page:
+/// EFAULT, read as refused.
+pub const E_GRANT_SHORT: i64 = -14;
 impl DmaPool {
     pub fn alloc(&self, requested: u64) -> XhciResult<DmaRegion> {
         if requested == 0 {
@@ -41,6 +45,11 @@ impl DmaPool {
             length: out.length,
             grant_id: out.grant_id,
         };
+        // As the NVMe driver holds its grants: one shorter than the pages
+        // asked, or that does not start on a bus page, goes back now.
+        if region.length < length || region.device_addr & (PAGE_SIZE - 1) != 0 {
+            return Err(XhciError::BrokerCallFailed(E_GRANT_SHORT));
+        }
         if !self.addr64 && !below_4g(region.device_addr, region.length) {
             // Dropping the region unmaps the grant.
             return Err(XhciError::ControllerUnsupported);

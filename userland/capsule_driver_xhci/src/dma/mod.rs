@@ -29,5 +29,5 @@ pub use barrier::{doorbell_barrier, read_barrier};
 pub use pool::DmaPool;
 // Reached by the host proofs (userland/xhci_proofs), not by the capsule.
 #[allow(unused_imports)]
-pub use pool_alloc::below_4g;
+pub use pool_alloc::{below_4g, E_GRANT_SHORT};
 pub use region::DmaRegion;

@@ -57,7 +57,7 @@ pub use device_dma::{device_read64, DmaFault};
 pub use devices::BUS_KIND_PCI;
 pub use devices::{mk_device_list, offer_devices, Bar, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_FDT};
 pub use dma::{mk_dma_map, DmaMapOut};
-pub use dma_refuse::refuse_dma_after;
+pub use dma_refuse::{grant_short, refuse_dma_after};
 pub use grants::dma_host;
 pub use ipc::{mk_ipc_recv_from, mk_ipc_reply, mk_ipc_send, recv_ready, take_replies};
 pub use irq::{irq_tried, mk_irq_bind, offer_irq, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
