@@ -13,6 +13,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <sys/types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,6 +48,10 @@ int cc_test_child(int k, const char *const *in, char *dir, char *why, size_t len
  * of CC_OUT_MAX), started in dir (steps_run.c); 0 when it exited 0. */
 #define CC_OUT_MAX 65536
 int cc_test_spawn(const char *const *words, const char *dir, char *out, size_t *have, char *why, size_t len);
+/* The same in two halves, so a step can act while the program lives:
+ * started with its output on *fd, then read to its end and waited for. */
+int cc_test_start(const char *const *words, const char *dir, pid_t *pid, int *fd, char *why, size_t len);
+int cc_test_end(pid_t pid, int fd, const char *name, char *out, size_t *have, char *why, size_t len);
 
 /* run.links, run step k, its programs built by the clang at `clang`
  * (links.c); 0, or 1 with why. */

@@ -11,19 +11,22 @@
  * is EPERM. A link the tool sets down in the root of a child is its own:
  * the tool reads it, and the probe, run in that child, gets EACCES. A link
  * the probe makes there is its own in turn: it reads it, and the tool gets
- * EACCES. The refusals are rules of NONOS alone; the Linux reference (host
- * set) checks only that the same links work, each read through.
+ * EACCES, tried while the probe lives, as the file service drops a link
+ * soon after its maker ends (test/link_probe.c waits for done). The
+ * refusals are rules of NONOS alone; the Linux reference (host set)
+ * checks only that the same links work, each read through.
  * The step makes everything it reads, so `cc-test N` runs it alone.
  */
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "cc.h"
 
-/* A file at path holding text, then a link at at naming name; 0, or 1. */
+/* A file at path holding text, then a link at at naming name, if any; 0, or 1. */
 static int laid(const char *path, const char *text, const char *name, const char *at, char *why, size_t len)
 {
 	int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
@@ -31,7 +34,7 @@ static int laid(const char *path, const char *text, const char *name, const char
 	int ok = fd >= 0 && write(fd, text, n) == (ssize_t)n, err = errno;
 	if (fd >= 0 && close(fd) && ok) ok = 0, err = errno;
 	if (!ok) return snprintf(why, len, "%s: %s", path, strerror(err)), CC_FAIL;
-	if (symlink(name, at)) return snprintf(why, len, "link %s: %s", at, strerror(errno)), CC_FAIL;
+	if (name && symlink(name, at)) return snprintf(why, len, "link %s: %s", at, strerror(errno)), CC_FAIL;
 	return CC_PASS;
 }
 
@@ -64,6 +67,18 @@ static int refused(const char *target, const char *at, char *why, size_t len)
 	return snprintf(why, len, "a link naming %s: %s, not EPERM", target, strerror(errno)), CC_FAIL;
 }
 
+/* path made within WAIT_MS, short of the wait of the probe; 0, or 1. */
+enum { WAIT_MS = 120000, POLL_MS = 50 };
+static int met(const char *path, char *why, size_t len)
+{
+	const struct timespec poll = { 0, POLL_MS * 1000000L };
+	for (int ms = 0; ms < WAIT_MS; ms += POLL_MS) {
+		if (!access(path, F_OK)) return CC_PASS;
+		nanosleep(&poll, 0);
+	}
+	return snprintf(why, len, "no %s from the probe", path), CC_FAIL;
+}
+
 /* The probe compiled, and linked from out/libx.so alone; 0, or 1. */
 static int probe(const char *clang, int host, char *why, size_t len)
 {
@@ -75,25 +90,31 @@ static int probe(const char *clang, int host, char *why, size_t len)
 	return cc_test_drive(clang, host ? 6 : 4, ld, why, len);
 }
 
-/* A link of the tool in <run>/child/<k>, then one of the probe run there,
- * each read by its maker and by the other. */
+/* A link of the tool in <run>/child/<k>, then one of the probe there, each tried by both. */
 static int child(int k, int host, char *why, size_t len)
 {
 	static const char *const none[] = { 0 };
 	static const char *const argv[] = { "out/link_probe", "l", "m", 0 };
 	static char out[CC_OUT_MAX];
-	char dir[CC_PATH_MAX], x[CC_PATH_MAX], l[CC_PATH_MAX], m[CC_PATH_MAX];
+	char dir[CC_PATH_MAX], x[CC_PATH_MAX], l[CC_PATH_MAX], m[CC_PATH_MAX], at[CC_PATH_MAX], gone[256];
 	size_t have = 0;
+	pid_t pid;
+	int fd;
 	const char *want = host ? "x\nx\n" : "EACCES\nx\n";
 	if (cc_test_child(k, none, dir, why, len)) return CC_FAIL;
 	if (snprintf(x, sizeof x, "%s/x", dir) >= (int)sizeof x || snprintf(l, sizeof l, "%s/l", dir) >= (int)sizeof l ||
-	    snprintf(m, sizeof m, "%s/m", dir) >= (int)sizeof m)
+	    snprintf(m, sizeof m, "%s/m", dir) >= (int)sizeof m || snprintf(at, sizeof at, "%s/ready", dir) >= (int)sizeof at)
 		return snprintf(why, len, "%s: name too long", dir), CC_FAIL;
 	if (laid(x, "x\n", "x", l, why, len) || reads(l, "x\n", why, len)) return CC_FAIL;
-	if (cc_test_spawn(argv, dir, out, &have, why, len)) return CC_FAIL;
+	if (cc_test_start(argv, dir, &pid, &fd, why, len)) return CC_FAIL;
+	int bad = met(at, why, len) || (host ? reads(m, "x\n", why, len) : theirs(m, why, len));
+	memcpy(at + strlen(at) - 5, "done", 5);
+	int fin = laid(at, "", 0, 0, gone, sizeof gone);
+	if (cc_test_end(pid, fd, argv[0], out, &have, bad ? gone : why, bad ? sizeof gone : len) || bad) return CC_FAIL;
+	if (fin) return snprintf(why, len, "%s", gone), CC_FAIL;
 	if (have != strlen(want) || memcmp(out, want, have))
 		return snprintf(why, len, "the probe in the child read %.*s", (int)(have > 32 ? 32 : have), out), CC_FAIL;
-	return host ? reads(m, "x\n", why, len) : theirs(m, why, len);
+	return CC_PASS;
 }
 
 int cc_test_links(const char *clang, int k, int host, char *why, size_t len)

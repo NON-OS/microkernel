@@ -26,13 +26,12 @@
 
 extern char **environ;
 
-int cc_test_spawn(const char *const *words, const char *dir, char *out, size_t *have, char *why, size_t len)
+int cc_test_start(const char *const *words, const char *dir, pid_t *pid, int *fd, char *why, size_t len)
 {
 	/* posix_spawn takes the words as char *const[], and writes none. */
 	char *const *argv;
 	memcpy(&argv, &words, sizeof argv);
-	int p[2], status = 0;
-	pid_t pid;
+	int p[2];
 	posix_spawn_file_actions_t fa;
 	char image[CC_PATH_MAX];
 	size_t at = getcwd(image, sizeof image) ? strlen(image) : 0;
@@ -49,21 +48,36 @@ int cc_test_spawn(const char *const *words, const char *dir, char *out, size_t *
 	posix_spawn_file_actions_adddup2(&fa, p[1], 2);
 	posix_spawn_file_actions_addclose(&fa, p[0]);
 	posix_spawn_file_actions_addclose(&fa, p[1]);
-	int rc = posix_spawn(&pid, image, &fa, 0, argv, environ);
+	int rc = posix_spawn(pid, image, &fa, 0, argv, environ);
 	posix_spawn_file_actions_destroy(&fa);
 	close(p[1]);
 	if (rc) {
 		close(p[0]);
 		return snprintf(why, len, "posix_spawn %s: %s", argv[0], strerror(rc)), CC_FAIL;
 	}
+	*fd = p[0];
+	return CC_PASS;
+}
+
+int cc_test_end(pid_t pid, int fd, const char *name, char *out, size_t *have, char *why, size_t len)
+{
+	int status = 0;
 	ssize_t r;
-	while ((r = read(p[0], out + *have, CC_OUT_MAX - *have)) > 0 || (r < 0 && errno == EINTR))
+	while ((r = read(fd, out + *have, CC_OUT_MAX - *have)) > 0 || (r < 0 && errno == EINTR))
 		if (r > 0) *have += (size_t)r;
-	close(p[0]);
+	close(fd);
 	if (waitpid(pid, &status, 0) != pid) return snprintf(why, len, "waitpid: %s", strerror(errno)), CC_FAIL;
 	if (!WIFEXITED(status) || WEXITSTATUS(status))
-		return snprintf(why, len, "%s ended with status %d", argv[0], status), CC_FAIL;
+		return snprintf(why, len, "%s ended with status %d", name, status), CC_FAIL;
 	return CC_PASS;
+}
+
+int cc_test_spawn(const char *const *words, const char *dir, char *out, size_t *have, char *why, size_t len)
+{
+	pid_t pid;
+	int fd;
+	if (cc_test_start(words, dir, &pid, &fd, why, len)) return CC_FAIL;
+	return cc_test_end(pid, fd, words[0], out, have, why, len);
 }
 
 static int same(const char *path, const char *out, size_t have, char *why, size_t len)
