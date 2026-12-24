@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use core::sync::atomic::{AtomicU32, Ordering};
+
+use nonos_toolkit::ttf::text_scale::{self, ONE};
 use nonos_toolkit::widgets::{text, Checkbox};
 
 use super::layout::{font, px};
@@ -75,10 +78,32 @@ pub fn check_w() -> u32 {
     Checkbox::new(false).size().0
 }
 
+/// The name column the widest name of the listing needs whole beside its
+/// tile, in drawing pixels, as `layout_measure::measure` last found it.
+static NAMES: AtomicU32 = AtomicU32::new(0);
+
+/// Keep the name column the widest name of the listing needs: `measure` sets
+/// it each paint, before the head, the rows and the hit-test read `cols`.
+pub fn keep_names(need: u32) {
+    NAMES.store(need, Ordering::Relaxed);
+}
+
+/// The narrowest name column kept before a meta column gives way, in drawing
+/// pixels. At the usual Text size and below, a name of about twelve
+/// characters; above it, room for the widest name of the listing, so Type,
+/// Size and Modified give way before a name is cut.
+fn name_room() -> u32 {
+    let floor = px(NAME_MIN);
+    match text_scale::scale() > ONE {
+        true => floor.max(NAMES.load(Ordering::Relaxed)),
+        false => floor,
+    }
+}
+
 /// Right-to-left from the content edge, leaving the name column what is left
 /// between the filetype tile and the first meta cell. When that would be
-/// narrower than `NAME_MIN`, Type gives way, then Size, then Modified, so a
-/// window the fit rule had to shrink still shows names.
+/// narrower than `name_room`, Type gives way, then Size, then Modified, so a
+/// window the fit rule had to shrink, or a large Text size, still shows names.
 pub fn cols(left: u32, cw: u32) -> Cols {
     let (end, gap) = ((left + cw).saturating_sub(px(END_GUTTER)), px(GAP));
     let tile_x = left + px(CHECK_COL);
@@ -91,7 +116,7 @@ pub fn cols(left: u32, cw: u32) -> Cols {
         [before(size_x, w[0]), size_x, date_x]
     };
     for drop in 0..3 {
-        if xs(w)[0].saturating_sub(gap).saturating_sub(tile_x) >= px(NAME_MIN) {
+        if xs(w)[0].saturating_sub(gap).saturating_sub(tile_x) >= name_room() {
             break;
         }
         w[drop] = 0;

@@ -28,7 +28,7 @@ use super::state::State;
 use super::target::Target;
 use super::target_at::look;
 
-const TAG_GAP: u32 = 16;
+pub const TAG_GAP: u32 = 16;
 
 /// One the content of detail row, drawn over the `Row` `paint_rows` already laid
 /// down. Every cell comes from `list_cols::cols` -- the layout the header strip

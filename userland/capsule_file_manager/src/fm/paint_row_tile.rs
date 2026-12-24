@@ -44,5 +44,10 @@ pub fn row_tile(fb: &mut impl Surface, entry: &Entry, y: u32, left: u32) -> u32 
     } else {
         icon::file(fb, gx, gy, glyph, tint, ground);
     }
-    left + tile_x + tile + px(12)
+    left + name_dx()
+}
+
+/// How far right of the tile's column a row's name starts.
+pub fn name_dx() -> u32 {
+    px(TILE_X) + px(TILE) + px(12)
 }
