@@ -65,3 +65,19 @@ impl PinHash {
         out
     }
 }
+
+/// A hash put down, finished or let go with its import zeroes what it held:
+/// the block still filling is file bytes, and the state words come of them.
+impl Drop for PinHash {
+    fn drop(&mut self) {
+        for b in self.buf.iter_mut() {
+            // SAFETY: `b` is a live byte of this hash's own block, borrowed mutably.
+            unsafe { core::ptr::write_volatile(b, 0) };
+        }
+        for w in self.h.iter_mut() {
+            // SAFETY: `w` is a live word of this hash's own state, borrowed mutably.
+            unsafe { core::ptr::write_volatile(w, 0) };
+        }
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    }
+}

@@ -73,3 +73,6 @@ fn a_hash_of_nothing_and_of_exact_blocks_is_sha256() {
         assert_eq!(resumed(&data, &[]), whole, "{n} bytes");
     }
 }
+
+#[cfg(test)]
+mod drop_wipe;
