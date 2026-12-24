@@ -88,6 +88,8 @@ mod live_boot_tests;
 #[cfg(test)]
 mod mapping_records_tests;
 #[cfg(test)]
+mod mmio_lines_tests;
+#[cfg(test)]
 mod mmio_va;
 #[cfg(test)]
 mod proof_ring;
