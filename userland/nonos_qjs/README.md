@@ -56,6 +56,9 @@ the proof crates of browser links it.
 ## What it does not do
 
 - No `fetch`, `XMLHttpRequest` or `WebSocket` binding: a script has no network.
+- No WebRTC: no `RTCPeerConnection` and no `getUserMedia`, so a page cannot gather the
+  local or public addresses of the machine; `tests/page.rs` holds that no page global
+  names one.
 - `navigator.hardwareConcurrency` is 2 on every machine, as fingerprint-resisting
   browsers report it, never the number of cores this one has.
 - `localStorage` and `sessionStorage` are a plain object that lasts as long as
