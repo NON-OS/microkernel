@@ -18,6 +18,7 @@ use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
 use crate::server::trusted_pids::trusted_pids;
 use crate::state::attach_kernel::Kernel;
+use crate::state::curtain_rule;
 use crate::state::trusted_rule;
 use crate::state::{scene_submit, twin, Context};
 
@@ -37,6 +38,9 @@ pub fn handle(
     // under a client's surface (state/trusted_rule.rs).
     if !trusted_rule::may_submit(sender_pid, placed.z, &trusted_pids()) {
         return respond::status(sender_pid, req, E_PERM, tx);
+    }
+    if placed.curtain && !curtain_rule::may_mark(placed.z) {
+        return respond::status(sender_pid, req, E_INVAL, tx);
     }
     let Some(layer) = placed.layer(sender_pid, ctx.width, ctx.height) else {
         return respond::status(sender_pid, req, E_INVAL, tx);

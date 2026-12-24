@@ -59,12 +59,14 @@ pub fn handle(
         let _ = mk_surface_release(handle);
         return respond::status(sender, req, E_IO, tx);
     }
+    let wallpaper = crate::server::wallpaper_pid::wallpaper_pid(ctx);
     let scene = Scene {
         scene: &mut ctx.scene,
         attach: &mut ctx.attach,
         kernel: &mut Kernel,
         damage: &mut ctx.damage,
         ceiling: TRUSTED_Z,
+        wallpaper,
     };
     let (w, h) = capture(dst, (ctx.width, ctx.height), scene);
     let _ = mk_surface_release(handle);

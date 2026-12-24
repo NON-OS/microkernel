@@ -60,11 +60,24 @@ pub fn shoot(dw: u32, dh: u32, ceiling: u32) -> (Vec<u32>, Vec<u32>, (u32, u32))
     let mut scene = desk(&mut mem);
     let (mut a, mut d) = (AttachCache::new(), DamageAccumulator::new());
     let mut screen = vec![0u32; (W * H) as usize];
-    let s =
-        Scene { scene: &mut scene, attach: &mut a, kernel: &mut mem, damage: &mut d, ceiling: !0 };
+    let s = Scene {
+        scene: &mut scene,
+        attach: &mut a,
+        kernel: &mut mem,
+        damage: &mut d,
+        ceiling: !0,
+        wallpaper: None,
+    };
     compose(surface(&mut screen, W, H), Rect { x: 0, y: 0, width: W, height: H }, s, Some((0, 0)));
     let mut shot = vec![0xEEu32; (dw * dh) as usize];
-    let s = Scene { scene: &mut scene, attach: &mut a, kernel: &mut mem, damage: &mut d, ceiling };
+    let s = Scene {
+        scene: &mut scene,
+        attach: &mut a,
+        kernel: &mut mem,
+        damage: &mut d,
+        ceiling,
+        wallpaper: None,
+    };
     let got = capture(surface(&mut shot, dw, dh), (W, H), s);
     (screen, shot, got)
 }

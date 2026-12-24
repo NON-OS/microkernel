@@ -32,10 +32,12 @@
 //! A layer is opaque only while its last present said so; a layer whose
 //! surface missed a paint is drawn by nothing and covers nothing.
 
+use super::curtain_rule::{self, WALLPAPER_Z};
 use super::damage::Rect;
 use super::damage_bound::by_owner;
 use super::scene::{Layer, SceneTable};
 use super::scene_submit::rect_of;
+use super::trusted_rule::reserved;
 
 /// Composite rank, as scene/snapshot.rs draws: the band, then the raise
 /// stamp inside it.
@@ -49,7 +51,11 @@ fn inside(r: Rect, c: Rect) -> bool {
 
 /// `r`, damage on `on`, lies wholly inside an opaque layer drawn over `on`.
 pub fn hidden<'a>(layers: impl Iterator<Item = &'a Layer>, on: &Layer, r: Rect) -> bool {
-    let over = |l: &&Layer| l.in_use && l.opaque && l.miss_count == 0 && rank(l) > rank(on);
+    // Under the lock screen only what is at the bottom, where the wallpaper
+    // is, may show, however much of it the lock screen lets through.
+    let shut = !reserved(on.z) && on.z != WALLPAPER_Z;
+    let opaque = |l: &Layer| l.opaque && l.miss_count == 0 && rank(l) > rank(on);
+    let over = |l: &&Layer| l.in_use && (opaque(l) || (shut && curtain_rule::marked(l)));
     layers.filter(over).any(|l| inside(r, rect_of(l)))
 }
 

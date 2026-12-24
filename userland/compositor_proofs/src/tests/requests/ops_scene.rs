@@ -29,11 +29,13 @@ fn damage(x: &[u8]) -> Option<Vec<u64>> {
 
 fn submit(x: &[u8]) -> Option<Vec<u64>> {
     let p = place::scene_submit(x)?;
-    Some([p.handle, p.x.into(), p.y.into(), p.width.into(), p.height.into(), p.z.into()].into())
+    let words = some(&[p.x, p.y, p.width, p.height, p.z, b(p.curtain)])?;
+    Some([vec![p.handle], words].concat())
 }
 
+// The last word is a flag: the lock screen's mark, or nothing.
 fn submitted(w: &[u32]) -> Option<Vec<u64>> {
-    (w[7] == 0).then(|| Some([vec![wide(w[0], w[1])], some(&w[2..7])?].concat()))?
+    (w[7] <= 1).then(|| Some([vec![wide(w[0], w[1])], some(&w[2..8])?].concat()))?
 }
 
 fn focus(x: &[u8]) -> Option<Vec<u64>> {

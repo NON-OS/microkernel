@@ -122,6 +122,7 @@ fn a_stack_of_windows_culled_a_square_at_a_time_is_the_whole_frame() {
                 kernel: &mut kernel,
                 damage: &mut damage,
                 ceiling: u32::MAX,
+                wallpaper: None,
             };
             compose(screen(&mut got), rect, s, None);
             every_layer(screen(&mut want), rect, &mut scene, &mut attach, &mut kernel);

@@ -36,12 +36,14 @@ pub fn paint(ctx: &mut Context, rect: Rect) {
     // On the device's cursor plane the arrow is not in the frame.
     let cursor = ctx.cursor.current();
     let shown = cursor.visible && !ctx.hw_cursor();
+    let wallpaper = crate::server::wallpaper_pid::wallpaper_pid(ctx);
     let scene = Scene {
         scene: &mut ctx.scene,
         attach: &mut ctx.attach,
         kernel: &mut Kernel,
         damage: &mut ctx.damage,
         ceiling: u32::MAX,
+        wallpaper,
     };
     compose(dst, rect, scene, shown.then_some((cursor.x, cursor.y)));
     super::look_paint::paint_looks(ctx, dst, rect);

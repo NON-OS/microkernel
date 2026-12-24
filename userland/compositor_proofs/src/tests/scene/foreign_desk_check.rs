@@ -43,6 +43,7 @@ impl Desk {
             kernel: &mut self.kernel,
             damage: &mut damage,
             ceiling: u32::MAX,
+            wallpaper: None,
         };
         compose(dst, Rect { x: 0, y: 0, width: W, height: H }, s, Some(self.cursor));
         fresh

@@ -93,6 +93,7 @@ fn layer(who: (u32, u64), r: Rect, z: u32) -> Layer {
         content: Default::default(),
         opaque: false,
         unread: false,
+        curtain: false,
     }
 }
 

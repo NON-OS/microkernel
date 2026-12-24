@@ -23,6 +23,7 @@ pub mod context_ask;
 pub mod context_new;
 pub mod cursor;
 pub mod cursor_pick;
+pub mod curtain_rule;
 pub mod damage;
 pub mod damage_bound;
 pub mod direct;

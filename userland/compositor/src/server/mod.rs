@@ -23,5 +23,6 @@ pub mod runner;
 pub mod share_say;
 pub mod trusted_notice;
 pub mod trusted_pids;
+pub mod wallpaper_pid;
 
 pub use runner::run;
