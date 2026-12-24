@@ -67,7 +67,7 @@ impl<'a> Event<'a> {
             Event::Refusal(_) => Kind::Refusal,
             Event::CapsuleStart(_) => Kind::CapsuleStart,
             Event::CapsuleExit(_) => Kind::CapsuleExit,
-            Event::BoxRun(_) => Kind::BoxRun,
+            Event::BoxRun(_) => Kind::BoxRunV2,
             Event::ComputeLoad(_) => Kind::ComputeLoad,
             Event::EngineStats(_) => Kind::EngineStats,
             Event::EngineWave(_) => Kind::EngineWave,

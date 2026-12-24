@@ -44,7 +44,8 @@ fn every_kind_reads_back_as_written() {
 fn every_registry_kind_but_the_logs_own_has_a_sample() {
     let sampled: Vec<u16> = common::every_kind().iter().map(|e| e.kind_number()).collect();
     for k in KINDS {
-        let own = matches!(k, Kind::Seal | Kind::Fork);
+        // The log's own, and the v1 box run, which is read and never written.
+        let own = matches!(k, Kind::Seal | Kind::Fork | Kind::BoxRun);
         assert_eq!(sampled.contains(&(k as u16)), !own, "{k:?}");
         assert_eq!(Kind::from_u16(k as u16), Some(k));
     }
@@ -117,4 +118,27 @@ fn a_receipt_carries_its_admission_kind_exactly_and_no_other() {
         body[64] = byte;
         assert_eq!(Event::decode(Kind::Receipt as u16, &body), Err(LogError::BadValue), "{byte}");
     }
+}
+
+/// A box run of BOX REPORT v1 (kind 0x0304), from a log written before the
+/// memory kind, reads with its nine counts and no memory refusal, and
+/// nothing writes that kind any more.
+#[test]
+fn a_v1_box_run_reads_with_no_memory_refusal() {
+    let mut body = vec![1u8];
+    body.extend_from_slice(&3u32.to_le_bytes());
+    for n in 1..=9u32 {
+        body.extend_from_slice(&n.to_le_bytes());
+    }
+    body.extend_from_slice(&[4; 32]);
+    body.extend_from_slice(&6u16.to_le_bytes());
+    body.extend_from_slice(b"strict");
+    let Ok(Event::BoxRun(b)) = Event::decode(Kind::BoxRun as u16, &body) else {
+        panic!("a v1 box run");
+    };
+    assert_eq!(b.refused, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
+    assert_eq!((b.started, b.exit, b.preset), (true, 3, "strict"));
+    assert_eq!(Event::BoxRun(b).kind_number(), Kind::BoxRunV2 as u16, "written as v2");
+    // The same body read as v2 lacks its tenth count.
+    assert!(Event::decode(Kind::BoxRunV2 as u16, &body).is_err());
 }

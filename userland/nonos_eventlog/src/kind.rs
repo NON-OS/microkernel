@@ -47,6 +47,9 @@ pub enum Kind {
     CapsuleExit = 0x0303,
     BoxRun = 0x0304,
     ComputeLoad = 0x0305,
+    /// A box run of BOX REPORT v2, with the memory kind; `BoxRun` (v1) is
+    /// read and never written.
+    BoxRunV2 = 0x0306,
     EngineStats = 0x0401,
     EngineWave = 0x0402,
     EngineReplay = 0x0403,
@@ -61,7 +64,7 @@ pub enum Kind {
     Message = 0x0802,
 }
 
-pub const KINDS: [Kind; 24] = [
+pub const KINDS: [Kind; 25] = [
     Kind::Seal,
     Kind::Fork,
     Kind::TaskOpen,
@@ -74,6 +77,7 @@ pub const KINDS: [Kind; 24] = [
     Kind::CapsuleExit,
     Kind::BoxRun,
     Kind::ComputeLoad,
+    Kind::BoxRunV2,
     Kind::EngineStats,
     Kind::EngineWave,
     Kind::EngineReplay,
