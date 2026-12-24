@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What the audio service said when the Sound page asked whether this
 //! The Nym cover profile as net.nym reports it, and the most it lets a
 //! client get through: what the Network page shows next to the default
 //! route, so the person sees the trade the cover traffic makes.
