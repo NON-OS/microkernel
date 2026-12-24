@@ -17230,6 +17230,9 @@
    "src/arch/paging/descriptor/flags.rs",
    "src/arch/paging/descriptor/x86_64.rs",
    "src/smp/serve.rs",
+   "src/syscall/dispatch/crypto/aead/copy.rs",
+   "src/syscall/dispatch/crypto/primitives/copy.rs",
+   "src/syscall/types/result.rs",
    "src/usercopy",
    "userland/usercopy_proofs"
   ],
