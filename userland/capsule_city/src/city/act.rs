@@ -40,7 +40,9 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Switch(mode) => {
             app.feet.release();
             app.hud.mode = mode;
+            app.hud.page = 0;
         }
+        Action::Page(by) => app.hud.page = app.hud.page.wrapping_add(by),
         Action::NextAgent => {
             let n = app.scene.figures.len();
             if n > 0 {
@@ -49,7 +51,10 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
                 app.feet.beside(&f);
             }
         }
-        Action::Legend => app.hud.legend = !app.hud.legend,
+        Action::Legend => {
+            app.hud.legend = !app.hud.legend;
+            app.hud.page = 0;
+        }
         Action::Still => app.still = !app.still,
         Action::Look => {
             app.look = app.look.next();

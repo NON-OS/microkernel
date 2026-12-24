@@ -22,7 +22,11 @@ use nonos_city::City;
 use super::style::*;
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, replaying: bool) {
-    let (x, y, w, h) = super::layout::spectate(fb.width, replaying);
+    paint_at(fb, city, super::layout::spectate(fb.width, replaying));
+}
+
+/// The panel in the rectangle `r`.
+pub fn paint_at(fb: &mut PaintBuffer, city: &City, (x, y, w, h): super::layout::Rect) {
     glass(fb, x, y, w, h);
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Spectate", INK, body());
     let line = if city.agora.visits == 0 {

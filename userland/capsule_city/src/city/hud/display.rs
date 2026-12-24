@@ -21,7 +21,7 @@ use nonos_city::{City, Stats};
 
 use super::agora::{self, AgoraView};
 use super::state::{Hud, Slider};
-use super::style::{margin, px, small, MUTED};
+use super::style::{margin, small, MUTED};
 use super::{
     agents, fault, legend, numbers, proofs, receipt, recordings, slider, spectate, street, top,
     work,
@@ -41,19 +41,26 @@ pub fn paint(
     if work {
         work::paint(fb, city, hud.replaying.is_some());
     }
-    top::paint(fb, hud.mode);
+    let usual = super::room::fits_usual(fb, city, hud);
+    if usual {
+        top::paint(fb, hud.mode);
+    }
     slider::paint(fb, slider.playhead, slider.bounds, slider.label, hud.replaying.is_some());
-    if !work {
-        numbers::paint(fb, stats);
-    }
-    match hud.mode {
-        Mode::Work | Mode::Watch => {}
-        Mode::Command => agents::paint(fb, city, hud.picked),
-        Mode::Spectate => spectate::paint(fb, city, hud.replaying.is_some()),
-        Mode::Street => street::paint(fb, city, hud),
-    }
-    if hud.legend {
-        legend::paint(fb);
+    if usual {
+        if !work {
+            numbers::paint(fb, stats);
+        }
+        match hud.mode {
+            Mode::Work | Mode::Watch => {}
+            Mode::Command => agents::paint(fb, city, hud.picked),
+            Mode::Spectate => spectate::paint(fb, city, hud.replaying.is_some()),
+            Mode::Street => street::paint(fb, city, hud),
+        }
+        if hud.legend {
+            legend::paint(fb);
+        }
+    } else {
+        super::room::paint(fb, city, hud, stats);
     }
     if let Some(view) = agora {
         agora::paint(fb, view);
@@ -67,14 +74,14 @@ pub fn paint(
     if let Some((names, picked)) = &hud.recordings {
         recordings::list(fb, names, *picked);
     }
-    if let (Some(name), false) = (&hud.replaying, work) {
+    if let (Some(name), false, true) = (&hud.replaying, work, usual) {
         recordings::banner(fb, name);
     }
     if let Some(f) = hud.faults.shown(now) {
         fault::paint(fb, f, hud.faults.count);
     }
-    let keys = "W Work   Q City   C Command   S Spectate   A Agora   K Receipt   I Proofs   L Legend   R Recordings   Z Still   Esc Close";
-    let keys = alloc::format!("{keys}   D Look: {}", hud.look);
-    let y = fb.height.saturating_sub(margin() + px(14)) as i32;
-    fb.text_ttf(margin() as i32, y, &keys, MUTED, small());
+    let keys = super::keys::lines(fb.width, hud.look);
+    for (line, y) in keys.iter().zip(super::keys::tops(fb.height, keys.len())) {
+        fb.text_ttf(margin() as i32, y as i32, line, MUTED, small());
+    }
 }

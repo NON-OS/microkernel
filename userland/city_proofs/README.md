@@ -51,6 +51,13 @@ The city drawn on the host through the shipping code (`nonos_city`).
   - `text_sizes.rs`: at every text size the numbers panel's seven rows stay
     seven lines apart, since the rows, pills and panels of the display grow
     with its type.
+  - `give_way.rs`: at Larger, Very large and Largest, in the 1280x720 window
+    the City opens at and at 1920x1080, where the panels do not fit where they
+    stand the lower ones give way to pages Page Down and Page Up turn. No two
+    panels on a page meet, every panel is on a page whole or in all its rows,
+    each page says what the next holds, and the keys wrap whole. At the usual
+    size the panels stand where they always have. Three frames are held to one
+    SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

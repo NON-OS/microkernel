@@ -41,28 +41,55 @@ fn state(a: &Agent) -> &'static str {
     }
 }
 
-/// The longest end of `text` that fits `room` pixels: the last part of a path
-/// says more than its first.
+/// The longest end of `text` that fits `room` pixels, its first part given
+/// way at a `/`, so a name is never cut in the middle: the last part of a
+/// path says more than its first. A last part that alone has no room gives
+/// way a character at a time, as before.
 fn fit<'a>(fb: &PaintBuffer, text: &'a str, room: i32) -> &'a str {
-    let mut from = 0;
-    while from < text.len() && fb.measure_ttf(&text[from..], small()) > room {
+    let fits = |t: &str| fb.measure_ttf(t, small()) <= room;
+    if fits(text) {
+        return text;
+    }
+    if let Some(at) = text.match_indices('/').map(|(i, _)| i + 1).find(|&i| fits(&text[i..])) {
+        return &text[at..];
+    }
+    let mut from = text.rfind('/').map_or(0, |i| i + 1);
+    while from < text.len() && !fits(&text[from..]) {
         from += text[from..].chars().next().map_or(1, char::len_utf8);
     }
     &text[from..]
+}
+
+/// The height of the panel showing `rows` agents.
+pub fn height(rows: usize) -> u32 {
+    pad() * 2 + px(44 + ROW * rows.max(1) as u32)
+}
+
+/// How many rows a panel `room` pixels tall holds, at most SHOWN; none when
+/// not even one does.
+pub fn rows_in(room: u32) -> usize {
+    ((room.saturating_sub(pad() * 2 + px(44)) / px(ROW)) as usize).min(SHOWN)
 }
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
     let x = fb.width.saturating_sub(width() + margin());
     let y = margin() + px(270);
     // As many rows as fit above the time slider, at most SHOWN.
+    let keys = super::keys::band(fb.width);
     let room = fb
         .height
-        .saturating_sub(y + pad() * 2 + px(44) + margin() + super::slider::height() + px(30));
+        .saturating_sub(y + pad() * 2 + px(44) + margin() + super::slider::height() + px(keys + 8));
     let rows = ((room / px(ROW)) as usize).clamp(1, SHOWN);
+    super::approvals::paint(fb, city, x, y - px(70));
+    paint_at(fb, city, picked, (x, y), rows);
+}
+
+/// The panel at `at`, with room for `rows` agents, the picked one among them.
+pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, u32), rows: usize) {
+    let rows = rows.max(1);
     let first = picked.saturating_sub(rows - 1);
     let shown = city.agents.len().saturating_sub(first).min(rows);
-    super::approvals::paint(fb, city, x, y - px(70));
-    glass(fb, x, y, width(), pad() * 2 + px(44 + ROW * shown.max(1) as u32));
+    glass(fb, x, y, width(), height(shown));
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Agents", INK, body());
     fb.text_ttf(
         (x + pad()) as i32,

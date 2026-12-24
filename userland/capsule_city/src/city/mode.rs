@@ -17,10 +17,13 @@
 //! review. Watch: the city as it happens. Command: the user at the town hall, halting or resuming an
 //! agent. Spectate: the city of another person, read-only. Street: on foot among the agents, Tab to
 //! the next one, H, Y and N as in Command once near. In every mode the time slider keys rewind, play
-//! and fork, R lists the recordings, and Z stills the decoration.
+//! and fork, R lists the recordings, and Z stills the decoration. Where the
+//! panels do not all fit, at a large text size, Page Down and Page Up turn
+//! the pages they are laid on (hud/room.rs).
 
 use nonos_app_skeleton::{
-    KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_UP,
+    KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_LEFT, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_RIGHT,
+    KEY_TAB, KEY_UP,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -75,6 +78,8 @@ pub enum Action {
     Gate,
     Close,
     Still,
+    /// Turn to the next page of panels (1) or the one before (-1).
+    Page(i32),
 }
 
 /// Whether the hand of the user reaches the agents and the hall (Command, Street).
@@ -119,6 +124,8 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (KEY_UP, _) => Action::Pick(-1),
         (KEY_DOWN, _) => Action::Pick(1),
         (KEY_ENTER, _) => Action::Open,
+        (KEY_PAGE_DOWN, _) => Action::Page(1),
+        (KEY_PAGE_UP, _) => Action::Page(-1),
         (_, Some('r')) => Action::Recordings,
         (_, Some('z')) => Action::Still,
         (_, Some('h')) if hands(mode) => Action::Toggle,

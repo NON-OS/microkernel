@@ -70,7 +70,11 @@ pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize
 }
 
 pub fn banner(fb: &mut PaintBuffer, name: &str) {
-    let (x, y, w, h) = super::layout::banner(fb, name);
+    banner_at(fb, name, super::layout::banner(fb, name));
+}
+
+/// The banner in the rectangle `r`.
+pub fn banner_at(fb: &mut PaintBuffer, name: &str, (x, y, w, h): super::layout::Rect) {
     fb.fill_round(x, y, w, h, h / 2, BANNER);
     let text = super::layout::banner_text(name);
     fb.text_ttf((x + pad()) as i32, (y + px(8)) as i32, &text, ON_FILL, small());
