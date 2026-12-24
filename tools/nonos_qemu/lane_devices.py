@@ -51,7 +51,8 @@ PLAIN = {
     # it loads, the other's two devices loop in _INI, busy and asleep. And a
     # lid whose _LID and a battery whose _BST answer a string (unread.aml, from
     # firmware_unread_ssdt.py), so the service says in plain words what it
-    # cannot read of each, on the same boot.
+    # cannot read of each, on the same boot; and in that table a routing
+    # table (_PRT) with one entry to keep and one to refuse.
     "acpi-loop": "-acpitable file=userland/capsule_acpi/test/loop-load.aml "
     "-acpitable file=userland/capsule_acpi/test/loop-ini.aml "
     "-acpitable file=userland/capsule_acpi/test/unread.aml",

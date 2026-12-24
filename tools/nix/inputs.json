@@ -12359,6 +12359,7 @@
    "userland/capsule_acpi/src/server/run.rs",
    "userland/capsule_acpi/src/sleep",
    "userland/capsule_acpi/test/thermal-passive.aml",
+   "userland/capsule_acpi/test/unread.aml",
    "userland/capsule_desktop_shell/src/state/indicators/battery_text",
    "userland/nonos_aml/src/aei",
    "userland/nonos_aml/src/apei",
