@@ -16,12 +16,14 @@
 
 use super::State;
 use crate::browser::layout::boxmodel::css_px;
+use crate::browser::ui::letterbox::{step, STEP_H, STEP_W};
 
 impl State {
-    /// The page area in CSS px: its drawing px over the display scale, the
-    /// viewport the page's styles, media queries, layout and scripts see.
+    /// The page area in CSS px: its drawing px over the display scale, in
+    /// the whole steps of its letterbox (ui/letterbox.rs), the viewport the
+    /// page's styles, media queries, layout and scripts see.
     pub fn css_viewport(&self) -> (u32, u32) {
         let css = |v: u32| css_px(v.min(i32::MAX as u32) as i32).max(0) as u32;
-        (css(self.viewport_w), css(self.viewport_h))
+        (step(css(self.viewport_w), STEP_W), step(css(self.viewport_h), STEP_H))
     }
 }

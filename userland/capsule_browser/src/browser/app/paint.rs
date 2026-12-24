@@ -16,10 +16,12 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use crate::browser::layout::boxmodel::page_q;
 use crate::browser::omnibox::Damage;
 use crate::browser::shell::Shell;
 use crate::browser::state::{State, View};
 use crate::browser::ui::layout::compute;
+use crate::browser::ui::letterbox::letterbox;
 
 pub(super) fn paint_app(state: &mut State, shell: &Shell, fb: &mut PaintBuffer) {
     /* The window can be resized after the page laid out; when the surface
@@ -28,6 +30,11 @@ pub(super) fn paint_app(state: &mut State, shell: &Shell, fb: &mut PaintBuffer) 
     state.layout = compute(fb.width as i32, fb.height as i32, shell.sidebar);
     state.on_start = shell.showing_start(state.view == View::Home);
     state.on_own = shell.own_page(state.view == View::Home);
+    /* A web page is drawn in its letterbox; a page the window draws itself
+     * takes the whole area. */
+    if !state.on_own {
+        state.layout.content = letterbox(state.layout.frame, page_q());
+    }
     let size = (state.layout.content.w as u32, state.layout.content.h as u32);
     if size.0 != 0 && size != (state.viewport_w, state.viewport_h) {
         (state.viewport_w, state.viewport_h) = size;
