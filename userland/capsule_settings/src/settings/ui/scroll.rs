@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::settings::schema::blocks_for;
+use crate::settings::schema::{blocks_for, field_count};
 use crate::settings::state::State;
 
 use super::metrics::metrics;
@@ -27,8 +27,18 @@ pub fn max_scroll(state: &State, view_h: u32) -> u32 {
 
 /// Scroll far enough that the row of the keyboard cursor is fully inside the pane,
 /// and no further. Keyboard and pointer share the scroll of the pane offset, so a
-/// separate row-index scroll would fight the wheel.
+/// separate row-index scroll would fight the wheel. On the first stop the pane
+/// shows its top and on the last its end: rows the cursor never stops on, such
+/// as the Power card under the last field of General, are then still reached
+/// by keyboard alone.
 pub fn ensure_visible(state: &State, scroll: u32, view_h: u32) -> u32 {
+    let n = field_count(state.section);
+    match state.cursor[state.section.index()] {
+        _ if n == 0 => {}
+        0 => return 0,
+        c if c + 1 == n => return max_scroll(state, view_h),
+        _ => {}
+    }
     let Some((y, h)) = cursor_rect(state) else { return scroll.min(max_scroll(state, view_h)) };
     let (mut next, pad) = (scroll, metrics().pane_pad_top);
     if y < next + pad {
