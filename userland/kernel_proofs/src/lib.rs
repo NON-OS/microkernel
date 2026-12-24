@@ -136,6 +136,8 @@ mod registry_support;
 pub mod spec;
 pub mod sys;
 pub mod syscall;
+#[cfg(test)]
+mod syscall_reads_once_tests;
 pub mod time;
 pub mod usercopy;
 pub mod userspace;
