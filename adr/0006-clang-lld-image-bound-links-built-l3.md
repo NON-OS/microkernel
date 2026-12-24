@@ -13,17 +13,17 @@ design and one that accepted its code.
   [`caller_root.rs:80`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L80 "!link_op") refuses them
   to pid 0 for itself, and an `Unknown` root is refused for every op.
 - The ops a rooted caller may make:
-  [`rooted_ops.rs:49`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L49 "OP_SYMLINK") and
-  [`rooted_ops.rs:50`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L50 "OP_READLINK") admit the two,
+  [`rooted_ops.rs:50`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L50 "OP_SYMLINK") and
+  [`rooted_ops.rs:51`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L51 "OP_READLINK") admit the two,
   and nothing else changes;
-  [`rooted_ops.rs:57`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L57 "paths_named") names one path
+  [`rooted_ops.rs:58`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L58 "paths_named") names one path
   for each, the link path; the target is text the gate never reads.
-- The handlers: [`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")
+- The handlers: [`dispatch.rs:120`](../userland/capsule_vfs/src/server/dispatch.rs#L120 "one.get().clone()")
   hands them the one answer of the request in place of the L0 hold, and
   the store refuses `Kernel` and `Unknown` again
   ([`make.rs:61`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L61 "CallerRoot::Unknown")); a read asks
   the rule of use
-  ([`make.rs:102`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L102 "may_use")).
+  ([`make.rs:104`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L104 "may_use")).
 - The ABI notes of the two ops
   ([`services.toml:89`](../abi/services.toml#L89 "SYMLINK"),
   [`services.toml:91`](../abi/services.toml#L91 "READLINK")) and the

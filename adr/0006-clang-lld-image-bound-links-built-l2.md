@@ -10,8 +10,8 @@ with its tests and planted reverts, after a review that accepted it.
   ([`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "OneRoot::new")), asked at the first need
   and never again, a spent ask read as `Unknown`. The gates, the walk, the
   list and mkdir handlers
-  ([`dispatch.rs:64`](../userland/capsule_vfs/src/server/dispatch.rs#L64 "OP_MKDIR")) and the link handlers
-  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")) read it; the tool gate too
+  ([`dispatch.rs:65`](../userland/capsule_vfs/src/server/dispatch.rs#L65 "OP_MKDIR")) and the link handlers
+  ([`dispatch.rs:120`](../userland/capsule_vfs/src/server/dispatch.rs#L120 "one.get().clone()")) read it; the tool gate too
   ([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "tool_held")). A root past 256 bytes
   still costs the kernel two calls inside that one ask, the second answer
   the only one read.
@@ -19,13 +19,13 @@ with its tests and planted reverts, after a review that accepted it.
   [`stamp.rs:78`](../userland/capsule_vfs/src/store/fdtable/rooted/stamp.rs#L78 "may_look"), asked by the walk, the
   store and the listing marks
   ([`shown.rs:57`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L57 "fn mark")); `link_at` gives the stamp
-  ([`links.rs:68`](../userland/capsule_vfs/src/store/fdtable/links.rs#L68 "link_at")).
+  ([`links.rs:77`](../userland/capsule_vfs/src/store/fdtable/links.rs#L77 "link_at")).
 - The walk: [`link_follow.rs:67`](../userland/capsule_vfs/src/server/link_follow.rs#L67 "may_use") asks the rule at
   each link after its gate, reads a stamped link by
   [`fold.rs:31`](../userland/capsule_vfs/src/store/fdtable/rooted/fold.rs#L31 "lead") and holds the length at each hop
   ([`link_follow.rs:83`](../userland/capsule_vfs/src/server/link_follow.rs#L83 "ENAMETOOLONG")), one count a request
   ([`link_walk.rs:56`](../userland/capsule_vfs/src/server/link_walk.rs#L56 "MAX_HOPS")).
-  [`link_rules.rs:61`](../userland/capsule_vfs/src/server/link_rules.rs#L61 "refused_use") rules a rename, the last
+  [`link_rules.rs:64`](../userland/capsule_vfs/src/server/link_rules.rs#L64 "refused_use") rules a rename, the last
   link of a readlink and a no-follow stat.
 - Meeting a link: the walk marked a link at the last component or at or
   below a removal, a rename or a copy, and admit asked the gates again

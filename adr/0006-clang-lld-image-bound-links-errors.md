@@ -35,7 +35,8 @@ main for every caller.
 | a stamped reading that leaves its stamp | EACCES | the walk |
 | a landing path outside the root of the caller | EACCES | the second gate |
 | more than 40 hops in the whole request; a path over 255 bytes after any hop | ELOOP; ENAMETOOLONG | the walk, tighter for every caller |
-| an open that asks no follow at a link; a mkdir there; an exclusive create there | ELOOP; EEXIST; EEXIST | the walk, as today ([`link_rules.rs:40`](../userland/capsule_vfs/src/server/link_rules.rs#L40 "refuse_at_link")) |
+| a settimes that asks no follow at a link the caller may not use (another maker, a root that only holds the stamp, the kernel for itself, a root it cannot answer) | EACCES | the walk, and the store again |
+| an open that asks no follow at a link; a mkdir there; an exclusive create there | ELOOP; EEXIST; EEXIST | the walk, as today ([`link_rules.rs:41`](../userland/capsule_vfs/src/server/link_rules.rs#L41 "refuse_at_link")) |
 | a rename that moves a link the caller may not use, or replaces one by renaming onto it | EACCES | the walk and the store |
 | a rename that moves a stamped link out of its place or reading | EPERM | the store |
 | a rename that would make a link name over 255 bytes | ENAMETOOLONG | the store, new for every caller |

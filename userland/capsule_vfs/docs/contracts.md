@@ -46,9 +46,10 @@ link passed and the path reached are held to the gate as any named path is
 ([`src/server/link_walk.rs`](../src/server/link_walk.rs),
 [`src/server/link_follow.rs`](../src/server/link_follow.rs)); another
 process's link answers `EACCES`, a request that asks not to follow one
-`ELOOP` (a stat shows the link), and mkdir or an exclusive create at one
-`EEXIST`. A mkdir with parents through a link whose target is missing makes
-that target, as the gate lets it.
+`ELOOP` (a stat shows the link, and a settimes sets the times of the link
+itself for a caller that may use it, `EACCES` to any other), and mkdir or
+an exclusive create at one `EEXIST`. A mkdir with parents through a link
+whose target is missing makes that target, as the gate lets it.
 
 every request carries the pid of the caller first; it is kept only when it matches
 the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.
