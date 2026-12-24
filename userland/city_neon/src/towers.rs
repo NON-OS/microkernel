@@ -73,10 +73,14 @@ pub fn placed_in(
 /// their keys. Along a row of tiles tx grows by one and ty falls by one a
 /// tile, so the key holds until either crosses into the next chunk: the row is
 /// walked a run of one key at a time, not a tile at a time, and the keys of
-/// the runs sorted are the set of the key of every tile.
+/// the runs sorted are the set of the key of every tile. Stood far back the
+/// runs are many and their chunks few, so the keys are sorted and each kept
+/// once whenever they double past the last count: the list holds about
+/// twice the chunks in sight, never a key for each run.
 pub fn in_sight(view: &View, (w, h): (i64, i64), tall: i64) -> Vec<Key> {
     let b = BLOCK as i64;
     let mut near: Vec<Key> = Vec::new();
+    let mut bound = COMPACT;
     for (s, d0, d1) in view.rows(w, h, tall) {
         let first = d0 + (s + d0).rem_euclid(2);
         if first > d1 {
@@ -89,14 +93,23 @@ pub fn in_sight(view: &View, (w, h): (i64, i64), tall: i64) -> Vec<Key> {
             let k = key(x, y);
             if near.last() != Some(&k) {
                 near.push(k);
+                if near.len() >= bound {
+                    near.sort_unstable();
+                    near.dedup();
+                    bound = (2 * near.len()).max(COMPACT);
+                }
             }
             i += (b - x.rem_euclid(b)).min(y.rem_euclid(b) + 1);
         }
     }
     near.sort_unstable();
     near.dedup();
+    near.shrink_to_fit();
     near
 }
+
+/// The fewest keys `in_sight` gathers before it first keeps each once.
+const COMPACT: usize = 4096;
 
 /// The buildings `placed`, each drawn where it stands: a finished one laid
 /// from its kept sprite (tower_kept.rs).
