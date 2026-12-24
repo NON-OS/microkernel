@@ -19,8 +19,9 @@
 A capsule manifest names the services it may send to (CAPSULE_IPC_PEERS in
 its Capsule.mk, signed as ipc_peers; INT-2026-001), and the kernel refuses a
 send outside it. The list is derived from the code: every registered service
-name (src/services/registry/system_names.txt) that appears as a string
-literal in the capsule crate or a crate it reaches by path dependency, and
+name (src/services/registry/system_names.txt) that a string literal of the
+capsule crate, or of what it uses of a crate it reaches by path dependency,
+hands to a lookup or a call (ipc_peers_reach.py), and
 the platform layer of the names nonos-std uses for a capsule built with std, and
 the service of every port its code fixes as a constant named `*PORT*`, for a
 capsule that calls a service by port rather than by name (power calls acpi on
@@ -41,6 +42,7 @@ import sys
 import tomllib
 
 from ipc_peers_net import reachable
+from ipc_peers_reach import Crates, rs_files
 
 NAMES_FILE = "src/services/registry/system_names.txt"
 DISPLAYS_FILE = "src/services/registry/displays.rs"
@@ -156,11 +158,14 @@ def named(entry, known, std_names, by_port=None):
         return set()
     found = set()
     if not entry["prebuilt"]:
-        crates = set()
+        crates, own_dir = set(), os.path.normpath(entry["dir"])
         path_deps(entry["dir"], crates)
-        for c in crates:
-            found |= literals(os.path.join(c, "src")) & known
+        reach = Crates(LITERAL, COMMENT, MOUNT)
+        for c in sorted(crates):
+            for path in rs_files(os.path.join(c, "src")):
+                reach.add(path, c == own_dir)
             found |= ported(os.path.join(c, "src"), by_port or {})
+        found |= reach.counted() & known
     # Only a capsule that links std reaches the platform layer of nonos-std; one
     # built on core and alloc alone names only what its own crates name.
     if "std" in entry["build_std"].split(",") or entry["prebuilt"]:
