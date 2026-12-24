@@ -48,7 +48,8 @@ impl Store {
         if target < 0 {
             return Err(StoreError::Inval);
         }
-        if let Some(entry) = self.fds[fd as usize].as_mut() {
+        let at = self.slot_of(fd).ok_or(StoreError::BadFd)?;
+        if let Some(entry) = self.fds[at].as_mut() {
             entry.pos = target as usize;
         }
         Ok(target as u64)

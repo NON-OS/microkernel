@@ -22,6 +22,7 @@ mod chmod;
 mod close;
 mod copy;
 mod dirstat;
+mod fd_gen;
 mod grow;
 mod held;
 mod ino;

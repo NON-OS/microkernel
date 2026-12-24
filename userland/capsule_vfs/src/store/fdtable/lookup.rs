@@ -33,10 +33,7 @@ impl Store {
     }
 
     pub(super) fn entry(&self, fd: u32, owner_pid: u32) -> StoreResult<&OpenFd> {
-        let idx = fd as usize;
-        if idx >= self.fds.len() {
-            return Err(StoreError::BadFd);
-        }
+        let idx = self.slot_of(fd).ok_or(StoreError::BadFd)?;
         match self.fds[idx].as_ref() {
             Some(e) if e.owner_pid == owner_pid => Ok(e),
             Some(_) => Err(StoreError::BadFd),
@@ -45,10 +42,7 @@ impl Store {
     }
 
     pub(super) fn slot_mut(&mut self, fd: u32, owner_pid: u32) -> StoreResult<&mut Option<OpenFd>> {
-        let idx = fd as usize;
-        if idx >= self.fds.len() {
-            return Err(StoreError::BadFd);
-        }
+        let idx = self.slot_of(fd).ok_or(StoreError::BadFd)?;
         match self.fds[idx].as_ref() {
             Some(e) if e.owner_pid == owner_pid => Ok(&mut self.fds[idx]),
             Some(_) => Err(StoreError::BadFd),

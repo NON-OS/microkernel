@@ -28,6 +28,7 @@ impl Store {
         Self {
             files: Vec::new(),
             fds,
+            fd_gens: alloc::vec![0; MAX_OPEN_FDS],
             journal,
             pkg,
             bundles,

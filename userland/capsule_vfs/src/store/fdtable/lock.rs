@@ -46,11 +46,12 @@ impl Store {
     /// on the same file holds one that conflicts.
     pub fn lock(&mut self, fd: u32, owner_pid: u32, want: Lock) -> StoreResult<()> {
         let file = self.entry(fd, owner_pid)?.file_idx;
+        let at = self.slot_of(fd).ok_or(StoreError::BadFd)?;
         let others = self
             .fds
             .iter()
             .enumerate()
-            .filter(|(i, _)| *i != fd as usize)
+            .filter(|(i, _)| *i != at)
             .filter_map(|(_, e)| e.as_ref())
             .filter(|e| e.file_idx == file)
             .map(|e| e.lock);

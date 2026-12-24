@@ -28,6 +28,9 @@ const MAX_MSG: usize = 65556;
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let mut store = Store::new();
+    // A handle a client kept from an earlier run of this service names no
+    // handle of this one (fdtable/fd_gen.rs).
+    store.begin_fd_era(drawn_era());
     store.seed();
     let mut seeder = PackageSeeder::new();
     // Seeding blocks on the package store, up to one blk timeout per call,
@@ -65,4 +68,14 @@ pub fn run() -> ! {
         super::slow_op::report(op, nonos_libc::mk_uptime_ms().saturating_sub(started));
         seeder.on_busy(&mut store);
     }
+}
+
+/// The generation the handles of this run start from: drawn, else the
+/// uptime, which differs from one start to the next.
+fn drawn_era() -> u16 {
+    let mut drawn = [0u8; 2];
+    if nonos_libc::random_fill(&mut drawn) != 2 {
+        drawn = (nonos_libc::mk_uptime_ms() as u16).to_le_bytes();
+    }
+    u16::from_le_bytes(drawn)
 }

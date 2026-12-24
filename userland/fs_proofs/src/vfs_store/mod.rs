@@ -32,6 +32,8 @@ mod close;
 mod copy;
 #[path = "../../../capsule_vfs/src/store/fdtable/dirstat.rs"]
 mod dirstat;
+#[path = "../../../capsule_vfs/src/store/fdtable/fd_gen.rs"]
+mod fd_gen;
 #[path = "../../../capsule_vfs/src/store/fdtable/grow.rs"]
 mod grow;
 #[path = "../../../capsule_vfs/src/store/guarded.rs"]

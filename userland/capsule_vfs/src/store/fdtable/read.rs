@@ -40,7 +40,8 @@ impl Store {
         };
         if let Some(extent) = self.files[file_idx].streamed {
             let out = streamed_read(&extent, pos, max)?;
-            if let Some(entry) = self.fds[fd as usize].as_mut() {
+            let at = self.slot_of(fd).ok_or(StoreError::BadFd)?;
+            if let Some(entry) = self.fds[at].as_mut() {
                 entry.pos = pos + out.len();
             }
             self.note_read(file_idx);
@@ -52,7 +53,8 @@ impl Store {
         let from = pos.min(data.len());
         let n = max.min(data.len() - from);
         let out = data[from..from + n].to_vec();
-        if let Some(entry) = self.fds[fd as usize].as_mut() {
+        let at = self.slot_of(fd).ok_or(StoreError::BadFd)?;
+        if let Some(entry) = self.fds[at].as_mut() {
             entry.pos = pos + n;
         }
         self.note_read(file_idx);
