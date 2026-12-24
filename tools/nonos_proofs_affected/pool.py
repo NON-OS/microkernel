@@ -1,0 +1,224 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Build the proof crates one cargo call at a time and test them side by
+side, within a budget of jobs and memory (budget.py).
+
+Each crate has its own Cargo.lock, so one cargo call builds one crate:
+`cargo test --quiet --locked` in its directory, with all cores, in the one
+shared target directory. The calls follow each other, so none waits on the
+lock of another. Cargo's runner is record.py, which writes each test binary
+down with what cargo gave it instead of running it, and cargo goes on to
+the next crate while the binaries of the last run beside the others. A
+crate's binaries run in the order cargo gave them, one after the other,
+and stop at the first that fails, as under cargo; only crates run side by
+side.
+
+A crate runs alone, with every job, when it starts a software TPM or when
+its tests took HEAVY seconds of processor time on the last run here; any
+other takes one job (RUST_TEST_THREADS=1, unless already set) and the
+memory its tests last held, or DEFAULT_BYTES. A crate passes when cargo and
+every binary exit 0; the whole output of one that fails is printed."""
+
+import collections
+import json
+import os
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+RECORD = Path(__file__).with_name("record.py")
+HEAVY = 30.0
+DEFAULT_BYTES = 512 << 20
+# The TPM crates start swtpm and drive it with tpm2-tools; a host with one and
+# not the other fails dozens of tests on a missing binary, so both decide.
+TPM_TOOLS = ("swtpm", "tpm2_pcrextend")
+Result = collections.namedtuple("Result", "name ok build test cpu bytes")
+
+
+def needs_tpm(root):
+    """The crates tools/nix/checks.nix runs against a software TPM."""
+    text = (root / "tools/nix/checks.nix").read_text()
+    line = next((l for l in text.splitlines() if l.strip().startswith("needsTpm =")), "")
+    return {root / p for p in re.findall(r'"([^"]+)"', line)}
+
+
+def command(root, crate, tpm):
+    """cargo test, inside the dev shell for a TPM crate on a host without
+    swtpm or tpm2-tools, which the shell carries on Linux."""
+    test = ["cargo", "test", "--quiet", "--locked"]
+    if crate in tpm and not all(shutil.which(t) for t in TPM_TOOLS):
+        return ["nix", "develop", str(root), "--command", *test]
+    return test
+
+
+def low(target, floor=3 << 30):
+    """The shared target directory's disk is down to `floor` free."""
+    return target.is_dir() and shutil.disk_usage(target).free < floor
+
+
+def runner():
+    return "target.'cfg(all())'.runner=" + json.dumps([sys.executable, "-I", str(RECORD)])
+
+
+def build(root, crate, env, tpm, jobs, listed, log):
+    """(exit code of cargo, the binaries it gave record.py)."""
+    cmd = command(root, crate, tpm) + ["-j", str(jobs), "--config", runner()]
+    try:
+        rc = subprocess.run(cmd, check=False, cwd=crate, env=dict(env, NONOS_PROOFS_RECORD=str(listed)),
+                            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT).returncode
+    except OSError as e:
+        log.write(f"cannot start {cmd[0]}: {e}\n")
+        return 127, []
+    text = listed.read_text() if listed.exists() else ""
+    return rc, [json.loads(line) for line in text.splitlines()]
+
+
+def test(runs, log, threads, live):
+    """(exit code, processor seconds, peak bytes) of a crate's binaries,
+    run in order until one fails."""
+    cpu, peak = 0.0, 0
+    for r in runs:
+        env = dict(r["env"])
+        if threads and "RUST_TEST_THREADS" not in env:
+            env["RUST_TEST_THREADS"] = str(threads)
+        log.flush()
+        try:
+            p = subprocess.Popen(r["argv"], cwd=r["cwd"], env=env, stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=subprocess.STDOUT)
+        except OSError as e:
+            log.write(f"cannot start {r['argv'][0]}: {e}\n")
+            return 127, cpu, peak
+        live.add(p)
+        try:
+            _, status, use = os.wait4(p.pid, 0)
+        finally:
+            live.discard(p)
+        p.returncode = os.waitstatus_to_exitcode(status)
+        cpu += use.ru_utime + use.ru_stime
+        peak = max(peak, use.ru_maxrss * 1024)
+        if p.returncode != 0:
+            return p.returncode, cpu, peak
+    return 0, cpu, peak
+
+
+class Slots:
+    """Jobs and memory held by the crates testing now. A crate always
+    starts when nothing else runs; one that runs alone starts only then and
+    holds everything."""
+
+    def __init__(self, jobs, memory):
+        self.jobs, self.memory = jobs, memory
+        self.cond = threading.Condition()
+        self.n, self.held, self.alone = 0, 0, False
+
+    def fits(self, need, alone):
+        if self.n == 0:
+            return True
+        if alone or self.alone:
+            return False
+        return self.n < self.jobs and self.held + need <= self.memory
+
+    def take(self, need, alone):
+        with self.cond:
+            self.cond.wait_for(lambda: self.fits(need, alone))
+            self.n, self.held, self.alone = self.n + 1, self.held + need, alone
+
+    def give(self, need):
+        with self.cond:
+            self.n, self.held = self.n - 1, self.held - need
+            self.alone = self.alone and self.n > 0
+            self.cond.notify_all()
+
+
+def order(crates, root, history):
+    """Crates never measured here first, then the longest first."""
+    def key(c):
+        h = history.get(str(c.relative_to(root)))
+        return (h is not None, -(h or {}).get("cpu", 0.0), str(c))
+    return sorted(crates, key=key)
+
+
+def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None):
+    """Build and test `crates`; a Result each, in the order they finished.
+    `history` ({crate: {"cpu", "bytes"}}) is read and brought up to date.
+    `empty(target)` may empty the target directory, and is called only
+    when no recorded binary is left to run."""
+    target = Path(env["CARGO_TARGET_DIR"])
+    slots, live, results = Slots(jobs, memory), set(), []
+    built, said = queue.Queue(), threading.Lock()
+    open_work = threading.Condition()
+    count = [0]
+    tmp = Path(tempfile.mkdtemp(prefix="nonos-proofs-"))
+
+    def finish(r, log):
+        with said:
+            say(f"proofs: {'ok  ' if r.ok else 'FAIL'} {r.name} "
+                f"(build {r.build:.0f} s, tests {r.test:.0f} s)")
+            if not r.ok:
+                say(log.read_text(errors="replace").rstrip("\n"))
+            results.append(r)
+        with open_work:
+            count[0] -= 1
+            open_work.notify_all()
+
+    def builder():
+        try:
+            for i, crate in enumerate(order(crates, root, history)):
+                if empty and low(target):
+                    with open_work:
+                        open_work.wait_for(lambda: count[0] == 0)
+                    empty(target)
+                with open_work:
+                    count[0] += 1
+                log = tmp / f"{i}.log"
+                t = time.monotonic()
+                with log.open("w") as f:
+                    rc, runs = build(root, crate, env, tpm, jobs, tmp / f"{i}.json", f)
+                built.put((crate, rc, runs, time.monotonic() - t, log))
+        finally:
+            built.put(None)
+
+    def tester(crate, runs, took, log, need, alone):
+        name = str(crate.relative_to(root))
+        t, rc, cpu, peak = time.monotonic(), 1, 0.0, 0
+        try:
+            with log.open("a") as f:
+                try:
+                    rc, cpu, peak = test(runs, f, jobs if alone else 1, live)
+                except Exception as e:  # noqa: BLE001  (the crate fails, the run goes on)
+                    f.write(f"proofs: the tests of {name} did not run: {e!r}\n")
+        finally:
+            slots.give(need)
+            history[name] = {"cpu": round(cpu, 1), "bytes": peak}
+            finish(Result(name, rc == 0, took, time.monotonic() - t, cpu, peak), log)
+
+    workers = [threading.Thread(target=builder, daemon=True)]
+    workers[0].start()
+    try:
+        while (item := built.get()) is not None:
+            crate, rc, runs, took, log = item
+            name = str(crate.relative_to(root))
+            if rc != 0:
+                finish(Result(name, False, took, 0.0, 0.0, 0), log)
+                continue
+            h = history.get(name, {})
+            alone = crate in tpm or h.get("cpu", 0.0) >= HEAVY
+            need = h.get("bytes") or DEFAULT_BYTES
+            slots.take(need, alone)
+            w = threading.Thread(target=tester, args=(crate, runs, took, log, need, alone), daemon=True)
+            workers.append(w)
+            w.start()
+        for w in workers:
+            w.join()
+    finally:
+        for p in list(live):
+            p.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+    return results
