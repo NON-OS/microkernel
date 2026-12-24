@@ -3605,6 +3605,8 @@ fi
 # aware helpers. The gate fails if a permission-less translator
 # leaks back in or if `direct.rs` / `string.rs` stop using the
 # access pair (string.rs may delegate the scan to `string_scan.rs`).
+# The string reader was removed with its last caller; one that comes back
+# is held to the same pair.
 walk_mod='src/usercopy/walk/mod.rs'
 access_src='src/usercopy/walk/access.rs'
 direct_src='src/usercopy/direct.rs'
@@ -3622,7 +3624,7 @@ elif grep -qE '^pub(\([^)]*\))?[[:space:]]+use[[:space:]].*::translate\b' "${wal
     fail_with "${walk_mod} re-exports a generic translate; only translate_read/translate_write may be public"
 elif ! grep -qE 'translate_read' "${direct_src}" || ! grep -qE 'translate_write' "${direct_src}"; then
     fail_with "${direct_src} must call translate_read for copy_from_user and translate_write for copy_to_user"
-elif ! grep -qE 'translate_read\(' "${string_src}" &&
+elif [ -f "${string_src}" ] && ! grep -qE 'translate_read\(' "${string_src}" &&
      { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}"; }; then
     fail_with "${string_src} must call translate_read"
 elif grep -qE '\bfn[[:space:]]+walk_page_table\b|\bfn[[:space:]]+walk\b' "${validate_src}"; then
@@ -4527,9 +4529,9 @@ else
 fi
 unset ta_dir
 
-# NØNOS-ID certificate module: schema/, decode/, verify/, derive.rs,
-# policy.rs. The binary decoder is the authority: there is no JSON
-# schema mirror anymore (the wire format is binary).
+# NØNOS-ID certificate module: schema/, decode/, verify/ and policy.rs; the
+# ID derivations went with their last caller. The binary decoder is the
+# authority: there is no JSON schema mirror anymore (the wire format is binary).
 idc_dir=src/security/nonos_id_cert
 if [ ! -d "${idc_dir}" ]; then
     fail_with "missing ${idc_dir}"
@@ -4541,12 +4543,10 @@ elif [ ! -d "${idc_dir}/verify" ] || [ ! -f "${idc_dir}/verify/dispatch.rs" ]; t
     fail_with "${idc_dir}/verify/dispatch.rs missing"
 elif ! grep -q 'NonosIdCertificate' "${idc_dir}/schema/cert.rs"; then
     fail_with "${idc_dir}/schema/cert.rs must define NonosIdCertificate"
-elif ! grep -q 'derive_nonos_id' "${idc_dir}/derive.rs"; then
-    fail_with "${idc_dir}/derive.rs must define derive_nonos_id"
 elif ! grep -q 'NONOS_PRODUCTION_POLICY' "${idc_dir}/policy.rs"; then
     fail_with "${idc_dir}/policy.rs must define NONOS_PRODUCTION_POLICY"
 else
-    note ok "NØNOS-ID cert module present (schema, decode, verify, derive, policy)"
+    note ok "NØNOS-ID cert module present (schema, decode, verify, policy)"
 fi
 unset idc_dir
 
