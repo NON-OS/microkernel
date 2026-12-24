@@ -286,11 +286,12 @@ let
   };
   rdrandTools = [ "grex" "dotenv-linter" "pastel" "jsonxf" "tokei" "huniq" "csview" ];
 
-  ripgrepCrate = pkgs.fetchurl {
+  ripgrepPin = {
     name = "ripgrep-14.1.1.crate";
     url = "https://static.crates.io/crates/ripgrep/ripgrep-14.1.1.crate";
     sha256 = "f77b8032dc584527975f34aa5a897d0ef5a785573fda778771a614ff9da501d9";
   };
+  ripgrepCrate = pkgs.fetchurl ripgrepPin;
 
   # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.4
   # release source, its sha256 as go.dev/dl publishes it, with the port
@@ -370,11 +371,12 @@ let
   # Native C programs: the NONOS C library (userland/nonos_musl, musl with its
   # Linux system-call layer replaced) built from nixpkgs' own musl source, and
   # the programs built against it, here the libc-test conformance suite.
-  libcTestSrc = pkgs.fetchgit {
+  libcTestPin = {
     url = "https://repo.or.cz/libc-test.git";
     rev = "63e36e934e8f2bedf645303a90b64098e2af6c8f";
     hash = "sha256-6oaoIwCFRxcPh2xZrexpU7epIGG5AOAsRzg4gCc8mvQ=";
   };
+  libcTestSrc = pkgs.fetchgit libcTestPin;
   libcTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-libc-test";
     src = src.paths [ "userland/nonos_musl" ];
@@ -418,6 +420,13 @@ let
   # The decimal module of CPython needs the 128-bit division helpers, which
   # linuxBuiltins provides on every build host.
   cpythonTarball = name: url: sha256: { ${name} = pkgs.fetchurl { inherit url sha256; }; };
+  # The same pins, by the name of each source, for the bill of materials.
+  cpythonPins = builtins.mapAttrs (_: f: { url = builtins.head f.urls; hash = f.outputHash; })
+    (builtins.intersectAttrs cpythonSources cpython);
+  cpythonSources = {
+    CPYTHON_TARBALL = "Python"; ZLIB_TARBALL = "zlib"; OPENSSL_TARBALL = "openssl"; SQLITE_TARBALL = "sqlite";
+    LIBFFI_TARBALL = "libffi"; XZ_TARBALL = "xz"; SETUPTOOLS_WHEEL = "setuptools";
+  };
   cpython = pkgs.stdenv.mkDerivation ({
     name = "nonos-upstream-cpython";
     # A NONOS executable: no strip or ELF rewriting beyond what build.sh does.
@@ -1000,5 +1009,11 @@ let
 in
 {
   inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests goStdSet;
+  # The sources these builds fetch by a pin of their own rather than
+  # tools/nix/sources.txt, for the bill of materials (sbom.nix).
+  pinnedSources = lib.mapAttrs' (v: p: lib.nameValuePair cpythonSources.${v} p) cpythonPins // {
+    ripgrep-crate = { inherit (ripgrepPin) url; hash = ripgrepPin.sha256; };
+    libc-test = { url = "git+${libcTestPin.url}@${libcTestPin.rev}"; inherit (libcTestPin) hash; };
+  };
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }

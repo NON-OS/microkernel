@@ -5,7 +5,7 @@
 # same file on every machine. Each registry crate then gets the licence its own
 # manifest declares, read at build time from the tarball its lock pins
 # (tools/nonos_sbom/licences.py), or for a git crate from the tree its lock pins.
-{ pkgs, lib, pins, userland, lockFiles, self, gitTree }:
+{ pkgs, lib, pins, userland, capsules, lockFiles, self, gitTree }:
 let
   packagesOf = f: builtins.filter (p: p ? source) ((builtins.fromTOML (builtins.readFile f)).package or [ ]);
   all = lib.concatMap packagesOf lockFiles;
@@ -116,6 +116,8 @@ let
     };
     components = map crate crates
       ++ lib.mapAttrsToList source userland.sources
+      # and those a build pins inline (capsules.nix, userland.nix).
+      ++ lib.mapAttrsToList source (capsules.pinnedSources // userland.pinnedSources)
       ++ map firmware firmwarePin.files
       ++ lib.mapAttrsToList flakeInput (lib.filterAttrs (n: v: v ? locked) lock.nodes)
       ++ toolchain;
