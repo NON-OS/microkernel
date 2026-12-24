@@ -47,6 +47,8 @@ mod exit_load_tests;
 #[cfg(test)]
 mod fail_each_tests;
 #[cfg(test)]
+mod foreign_handle_tests;
+#[cfg(test)]
 mod full_table_load_tests;
 #[cfg(test)]
 mod handle_close_load_tests;
