@@ -37,5 +37,6 @@ packets from an empty corpus, and `.gitignore` keeps the corpus out of the tree.
   that left its key held planted in the held-key set, it failed within 2 s.
 - The serve loop's drain, which routes each byte by the controller's status, and the bring-up
   are covered by the tests of the proof crate, not fuzzed here.
-- A keyboard that resets sends 0xAA, which scan set 1 also uses as the break of Left Shift; the
-  keys it held are let go only by their own breaks.
+- The target drives the framing, decode and post directly; a keyboard reset, which lets go of
+  every held key in the serve loop's byte handling, is covered by the proof crate's
+  `reset_tests`, not fuzzed here.

@@ -51,6 +51,11 @@ impl HeldKeys {
         Self { keys: [(0, 0); MAX_HELD], accent: None, composed: 0 }
     }
 
+    /// Every key held now.
+    pub fn keys(&self) -> impl Iterator<Item = u32> + '_ {
+        self.keys.iter().map(|&(k, _)| k).filter(|&k| k != 0)
+    }
+
     /// The code `key` is held with, if it is held.
     pub fn code(&self, key: u32) -> Option<u32> {
         self.keys.iter().find(|&&(k, _)| k == key && key != 0).map(|&(_, c)| c)

@@ -20,6 +20,7 @@ mod drain;
 mod drainer;
 pub mod prefix;
 mod read_port;
+mod reset;
 pub use absorb::absorb;
 pub use counters::Counters;
 pub use drain::drain;
