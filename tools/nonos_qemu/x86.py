@@ -71,6 +71,8 @@ def _run(a, target_dir, size, qmp, delayed=None):
         lane = lanes.plan(a.lane, target_dir, machine.audio())
     except lanes.LaneError as e:
         sys.exit(str(e))
+    if "usbdata" in lane.swaps and not a.usb_data:
+        sys.exit("the usb-data-pull lane names the data disk on USB: give --usb-data")
     if a.usb_data and "data" in lane.swaps:
         sys.exit("--usb-data and a data= lane both place the data disk: give one")
     if a.keep_machine and (a.fresh or a.stick or a.installed):
@@ -118,7 +120,7 @@ def _run(a, target_dir, size, qmp, delayed=None):
            *machine.devices(a.net, sock, qmp, lane.swaps, forwards, size, a.lab,
                             net_extra), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
-           *(machine.usb_data_disk() if a.usb_data else []),
+           *(machine.usb_data_disk(lane.swaps.get("usbdata") == "pull") if a.usb_data else []),
            *pkg_drive.args(a.package_drive, a.model_drive),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]

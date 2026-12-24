@@ -72,5 +72,17 @@ class NoHda(unittest.TestCase):
         self.assertIn("id=lane-usb-kbd", " ".join(p.args))
 
 
+class UsbDataPull(unittest.TestCase):
+    def test_the_lane_gives_the_usb_data_disk_an_id(self):
+        p = lanes.plan(["usb-data-pull"], "/d")
+        self.assertEqual(p.swaps, {"usbdata": "pull"})
+        self.assertEqual(p.args, [])
+        self.assertEqual(machine.usb_data_disk(p.swaps.get("usbdata") == "pull"),
+                         ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on,id=lane-usb-data"])
+
+    def test_without_it_the_usb_data_disk_is_as_it_was(self):
+        self.assertEqual(machine.usb_data_disk(), ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on"])
+
+
 if __name__ == "__main__":
     unittest.main()

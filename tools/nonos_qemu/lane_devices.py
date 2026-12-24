@@ -104,4 +104,8 @@ SWAPS = {
     # Neither: nic_port.py moves the NIC behind a root port of its own, with
     # the id lane-nic, so a row can pull it out (nonos-drive unplug:lane-nic).
     "nic-pull": ("nicport", "pull"),
+    # Neither: with --usb-data, the data disk on the xHCI gets the id
+    # lane-usb-data, so a row can pull the disk the store is written to out
+    # of the running machine (nonos-drive unplug:lane-usb-data).
+    "usb-data-pull": ("usbdata", "pull"),
 }
