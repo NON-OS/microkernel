@@ -24,6 +24,7 @@ use crate::protocol::{Request, E_AGAIN, E_IO, E_NODEV, E_TIMEDOUT, OP_BLK_READ, 
 use crate::scan::Medium;
 use crate::server::respond;
 use crate::state::{Said, State};
+use crate::xhci::connected_ports;
 
 pub fn handle(
     state: &mut State,
@@ -46,9 +47,18 @@ pub fn handle(
     // to come again: its disk selection passed the stick over on E_IO.
     let status = match (status, &*medium) {
         (Err(e @ (E_IO | E_TIMEDOUT)), Medium::Ready(disk)) => {
+            // One the kernel holds and no longer on its port is answered as
+            // no device at once: the request it failed did not land.
+            let gone = state.held() && off_its_port(disk);
             *medium = Medium::Checking(*disk);
             let said = state.said() > Said::Nothing && !state.held();
-            Err(if e == E_IO && said { E_AGAIN } else { e })
+            Err(if gone {
+                E_NODEV
+            } else if e == E_IO && said {
+                E_AGAIN
+            } else {
+                e
+            })
         }
         (Ok(n), _) if matches!(req.op, OP_BLK_READ | OP_BLK_WRITE) => {
             state.hold();
@@ -62,4 +72,10 @@ pub fn handle(
         Ok(n) => respond::payload(sender, req, n, tx),
         Err(e) => respond::status(sender, req, e, tx),
     };
+}
+
+/// Whether the controller lists the device's port as empty; a listing that
+/// failed says nothing, and the check that follows asks again.
+fn off_its_port(disk: &crate::disk::Disk) -> bool {
+    connected_ports(disk.xhci).is_ok_and(|on| !on.iter().any(|p| p.id == disk.port))
 }
