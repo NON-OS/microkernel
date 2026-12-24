@@ -18,9 +18,14 @@
 reviewer read; scrape.py fails the run when the sources say otherwise."""
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 FORMAT = "nonos-egress-allow/1"
+# The modes a boot is judged on: any (the whole list, every route at once),
+# off (nothing at all), or the one route the person chose.
+MODES = ("any", "off", "nym", "tor")
+# The words each route's pinned peers are listed under (scrape.py).
+ROUTE_PEERS = {"nym": "Nym ", "tor": "Tor "}
 
 
 class BadAllowList(Exception):
@@ -51,3 +56,22 @@ def parse(doc):
 def load(path):
     with open(path) as f:
         return parse(json.load(f))
+
+
+def for_mode(allow, mode):
+    """What a boot on `mode` may send: on a route, only the peers listed
+    under that route's name; Nym's TLS names only for Nym, and relays only
+    from Tor's authorities, so only for Tor. off allows nothing, any the whole
+    list. A peer listed under neither route is allowed only on any."""
+    if mode not in MODES:
+        raise ValueError(f"no mode {mode!r}: one of {', '.join(MODES)}")
+    if mode == "any":
+        return allow
+    if mode == "off":
+        return Allow()
+    words = ROUTE_PEERS[mode]
+    peers = frozenset(p for p in allow.peers if allow.what.get(p, "").startswith(words))
+    names = allow.names if mode == "nym" else frozenset()
+    authorities = allow.authorities & peers if mode == "tor" else frozenset()
+    what = {p: w for p, w in allow.what.items() if p in peers}
+    return replace(allow, names=names, peers=peers, authorities=authorities, what=what)

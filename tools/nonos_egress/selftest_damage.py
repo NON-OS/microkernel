@@ -31,6 +31,7 @@ from .scrape import scrape
 from .selftest import ALLOW, CLEAN, INGRESS, clean, run
 from .selftest_frames import GUEST, NIC, arp, dhcp, pcap, tcp
 from .selftest_dhcp import dhcp_rules
+from .selftest_modes import committed, off_mode, routes
 from .selftest_rules import evasions, identity, rules
 
 
@@ -121,6 +122,9 @@ def self_test():
     damage()
     minimums()
     silence()
+    routes()
+    off_mode()
+    committed()
     allowlist()
     print("nonos-pcap-egress: self-test passed")
     return 0

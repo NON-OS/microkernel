@@ -18,14 +18,17 @@
 Exit 0 pass, 1 fail, 2 a capture or the allow-list unreadable, 3 empty (the
 guest sent nothing), 4 incomplete (no DHCP, or no pinned peer reached; with
 --resumed, neither a pinned peer nor a learned relay).
---expect-silence requires a capture with zero outbound frames. --self-test runs the judge on captures built here."""
+--expect-silence requires a capture with zero outbound frames. --mode holds the
+capture to what one mode may send (allow.py for_mode): off is silence, nym
+or tor only that route's pinned peers, any the whole list.
+--self-test runs the judge on captures built here."""
 
 import argparse
 import json
 import sys
 from pathlib import Path
 
-from .allow import BadAllowList, load
+from .allow import MODES, BadAllowList, for_mode, load
 from .judge import judge
 from .pcap import Unreadable, mac_text
 from .report import QEMU_NIC_MAC
@@ -41,6 +44,8 @@ def args(argv):
     ap.add_argument("--allowlist", default=str(DEFAULT_ALLOW), help="the committed allow-list")
     ap.add_argument("--nic-mac", default=mac_text(QEMU_NIC_MAC), help="the NIC's assigned address")
     ap.add_argument("--expect-silence", action="store_true", help="require zero outbound frames")
+    ap.add_argument("--mode", choices=MODES, default="any",
+                    help="the mode the boot ran on: off sends nothing, nym or tor only that route")
     ap.add_argument("--resumed", action="store_true",
                     help="a capture after a return of the link: a learned relay reached counts as a pinned peer")
     ap.add_argument("--json", help="write the report here as well")
@@ -89,20 +94,21 @@ def main(argv=None):
     if a.egress is None:
         sys.exit("an egress capture is required")
     try:
-        allow = load(a.allowlist)
+        allow = for_mode(load(a.allowlist), a.mode)
         egress = Path(a.egress).read_bytes()
         ingress = Path(a.ingress).read_bytes() if a.ingress else b""
         r = judge(egress, ingress, allow, bytes.fromhex(a.nic_mac.replace(":", "")), a.resumed)
     except (OSError, Unreadable, BadAllowList, ValueError) as e:
         print(f"[egress] cannot judge: {e}", file=sys.stderr)
         return 2
-    if a.expect_silence and r["frames"]:
+    silence = a.expect_silence or a.mode == "off"
+    if silence and r["frames"]:
         r["status"] = "fail"
         r["failures"].append({"kind": "silence", "what": f"expected zero frames, saw {r['frames']}"})
     show(r)
     if a.json:
         Path(a.json).write_text(json.dumps(r, indent=1) + "\n")
-    if r["status"] == "empty" and a.expect_silence:
+    if r["status"] == "empty" and silence:
         return 0
     if r["status"] == "empty":
         print("[egress] EMPTY: the guest sent nothing, so the capture proves no path clean")

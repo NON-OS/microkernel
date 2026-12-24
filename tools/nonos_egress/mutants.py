@@ -56,6 +56,14 @@ M = [
  ("relay_name.py", 'SHAPE = re.compile(r"www\\.[a-z2-7]{8,20}\\.net")', 'SHAPE = re.compile(r"www\\.[a-z0-9]{1,63}\\.net")', "any www name taken as a relay name"),
  ("dhcp_rules.py", '97: "machine UUID"}', "}", "the machine UUID not named"),
  ("firmware.py", '    if ethertype == 0x0806:\n        return "arp"', '    if ethertype == 0x0806:\n        return "arp"\n    if ethertype == 0x0800:\n        return "dhcp"', "firmware may send any IPv4"),
+ ("allow.py", "    names = allow.names if mode == \"nym\" else frozenset()", "    names = allow.names", "Nym's names allowed on Tor"),
+ ("allow.py", "    authorities = allow.authorities & peers if mode == \"tor\" else frozenset()", "    authorities = allow.authorities", "Tor's relays allowed on Nym"),
+ ("allow.py", "allow.what.get(p, \"\").startswith(words)", "not allow.what.get(p, \"\").startswith(words)", "the other route's peers allowed"),
+ ("allow.py", "allow.what.get(p, \"\").startswith(words)", "(p not in allow.what or allow.what[p].startswith(words))", "a peer of no route allowed on a route"),
+ ("allow.py", "    if mode == \"off\":\n        return Allow()", "    if mode == \"off\":\n        return allow", "off allows the whole list"),
+ ("__main__.py", "    silence = a.expect_silence or a.mode == \"off\"", "    silence = a.expect_silence", "off is not silence"),
+ ("__main__.py", "        allow = for_mode(load(a.allowlist), a.mode)", "        allow = load(a.allowlist)", "--mode ignored"),
+ ("allow.py", "    if mode not in MODES:", "    if mode not in MODES and mode != \"direct\":", "an unknown mode taken"),
 ]
 
 
