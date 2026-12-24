@@ -29,6 +29,12 @@ use crate::store::state::CHANGES;
 /// slider dragged across its range is one write, not one per step.
 const QUIET_MS: u64 = 1_000;
 /// How long a write that failed waits before the next try.
+///
+/// By design a change made in the last QUIET_MS, or while a failed write
+/// waits out RETRY_MS, is not on the disk yet: if policy restarts then, it
+/// starts from the record as last written (restore/). Writing on every
+/// change would close that window at the cost of a write per step of a
+/// slider, and a store whose write fails would be asked again every pass.
 const RETRY_MS: u64 = 5_000;
 /// The change count the record on disk holds.
 static WRITTEN: AtomicU32 = AtomicU32::new(0);
