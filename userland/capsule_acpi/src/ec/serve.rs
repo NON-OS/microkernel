@@ -18,13 +18,17 @@
 //! drain`, at most 32 a call), then each _Qxx run. An EC that floods past
 //! the storm bound, or has stalled, is turned off with one line, then the
 //! same in plain words: its space is refused and the SCI path quiets its GPE.
+//! A query with no method, or whose method faults, is said once a minute
+//! (`sys::quota`), however fast the EC raises it.
 
 use super::off_words::{off_words, TIMED_OUT};
 use super::state::Ec;
 use crate::boot::evaluate;
 use crate::events_io::PortIo;
 use crate::host::CapsuleHost;
+use crate::sys::clock::now_ms;
 use crate::sys::log::Line;
+use crate::sys::quota::Kind;
 use alloc::vec::Vec;
 use nonos_aml::ec::{drain, EcError, Health, Off};
 use nonos_aml::exec::{Fault, FaultKind};
@@ -61,10 +65,17 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
         match ec.queries.get(&q) {
             Some(&m) => {
                 if let Err(f) = evaluate(aml, host, m, Vec::new()) {
-                    Line::new(b"EC _Q").hex(q as u64).str(b" faulted at ").hex(f.at as u64).end();
+                    if let Some(h) = host.said.say(Kind::EcFaulted, q as u64, now_ms()) {
+                        let l = Line::new(b"EC _Q").hex(q as u64).str(b" faulted at ");
+                        l.hex(f.at as u64).held(h).end();
+                    }
                 }
             }
-            None => Line::new(b"EC query ").hex(q as u64).str(b" has no method").end(),
+            None => {
+                if let Some(h) = host.said.say(Kind::EcNoMethod, q as u64, now_ms()) {
+                    Line::new(b"EC query ").hex(q as u64).str(b" has no method").held(h).end();
+                }
+            }
         }
     }
     Ok(())

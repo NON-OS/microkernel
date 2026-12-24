@@ -56,6 +56,10 @@ mod plain_words_tests;
 pub mod policy;
 #[path = "props.rs"]
 pub mod props;
+#[path = "../../capsule_acpi/src/sys/quota.rs"]
+pub mod quota;
+#[cfg(test)]
+mod quota_tests;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;

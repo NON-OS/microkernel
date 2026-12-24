@@ -48,7 +48,7 @@ pub fn serve(acpi: &mut Acpi) {
             Ok(r) => {
                 later = r.fixed;
                 acpi.gpe_runs += r.ran.len() as u64;
-                super::sci_parts::said(&r);
+                super::sci_parts::said(&r, &mut host.said);
             }
             Err(_) => Line::new(b"SCI: event registers unreachable").end(),
         }

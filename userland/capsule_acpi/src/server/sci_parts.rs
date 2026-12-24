@@ -15,21 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The small parts of the SCI: whether it fired, a pressed power button acted
-//! on, and what the report of one SCI says on the log (each GPE left off, why).
+//! on, and what the report of one SCI says on the log (each GPE left off, why),
+//! a GPE's cut runs and its arming again said once a minute (`sys::quota`).
 
 use crate::boot::Acpi;
 use crate::events_io::PortIo;
 use crate::sys::clock::now_ms;
 use crate::sys::log::Line;
+use crate::sys::quota::{Kind, Quota};
 use nonos_aml::events::{SciReport, PWRBTN};
 use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 
-pub fn said(r: &SciReport) {
+pub fn said(r: &SciReport, quota: &mut Quota) {
     for (n, off) in &r.disabled {
         let l = Line::new(b"GPE ").hex(u64::from(*n));
         match off {
             None => l.str(b" left disabled: its method failed").end(),
-            Some(ms) => l.str(b" off for ").dec(*ms).str(b" ms: its runs were cut").end(),
+            Some(ms) => {
+                if let Some(h) = quota.say(Kind::GpeCut, u64::from(*n), now_ms()) {
+                    l.str(b" off for ").dec(*ms).str(b" ms: its runs were cut").held(h).end()
+                }
+            }
         }
     }
     for n in &r.stormed {
@@ -42,11 +48,15 @@ pub fn said(r: &SciReport) {
 /// still asserting is then served on the next SCI. And the power button left
 /// to the kernel's poll, once the poll has taken a press.
 pub fn rearm(acpi: &mut Acpi) {
-    let Some(ev) = acpi.events.as_mut() else { return };
+    let Acpi { events, host, .. } = acpi;
+    let Some(ev) = events.as_mut() else { return };
     let _ = ev.press_taken(&mut PortIo);
     match ev.rearm_due(&mut PortIo) {
         Ok(back) => back.iter().for_each(|n| {
-            Line::new(b"GPE ").hex(u64::from(*n)).str(b" armed again after its window").end()
+            if let Some(h) = host.said.say(Kind::GpeArmed, u64::from(*n), now_ms()) {
+                let l = Line::new(b"GPE ").hex(u64::from(*n));
+                l.str(b" armed again after its window").held(h).end()
+            }
         }),
         Err(_) => Line::new(b"SCI: event registers unreachable").end(),
     }
