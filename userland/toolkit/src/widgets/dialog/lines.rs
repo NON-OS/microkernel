@@ -32,9 +32,31 @@ impl Dialog<'_> {
         line_height(Self::px()).max(0) as u32
     }
 
-    /// The height of the title's line.
-    pub(super) fn title_h() -> u32 {
+    /// The height of one line of the title.
+    pub(super) fn title_lh() -> u32 {
         line_height(Self::title_px()).max(0) as u32
+    }
+
+    /// The lines the title wraps to in `w`, each whole: a title is said in
+    /// full, on one line wherever it fits, as at the usual text size, and on
+    /// more when a large text size makes it wider than the panel. Only a
+    /// word wider than the panel is cut, with `…`.
+    pub(super) fn title_lines(&self, w: u32) -> Vec<String> {
+        let (t, px) = (self.title, Self::title_px());
+        let lines: Vec<String> = text::wrap(t, w, px)
+            .into_iter()
+            .map(|(s, e)| text::truncate(t[s..e].trim_end(), w, px))
+            .collect();
+        if lines.is_empty() {
+            return alloc::vec![String::new()];
+        }
+        lines
+    }
+
+    /// The room the title's lines take in `w`, `LINE_GAP` apart.
+    pub(super) fn title_h(&self, w: u32) -> u32 {
+        let n = self.title_lines(w).len() as u32;
+        n * Self::title_lh() + n.saturating_sub(1) * scale().px(LINE_GAP)
     }
 
     /// The room `n` body lines take under the title: `SPACE.sm`, then the
