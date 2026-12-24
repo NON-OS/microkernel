@@ -8,5 +8,5 @@ wait:3
 link:net0:down
 until:rtl8139: link down: the cable is out, or nothing answers at its other end:30
 link:net0:up
-until:rtl8139: link up:30
+after:rtl8139: link up:30
 wait:3
