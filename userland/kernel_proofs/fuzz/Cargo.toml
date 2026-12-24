@@ -304,3 +304,10 @@ path = "fuzz_targets/thread_label.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "wx_calls"
+path = "fuzz_targets/wx_calls.rs"
+test = false
+doc = false
+bench = false

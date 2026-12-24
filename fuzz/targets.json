@@ -1469,6 +1469,10 @@
     {
       "crate": "userland/usercopy_proofs",
       "target": "copy_unmapped"
+    },
+    {
+      "crate": "userland/kernel_proofs",
+      "target": "wx_calls"
     }
   ],
   "not_in_ci": [
