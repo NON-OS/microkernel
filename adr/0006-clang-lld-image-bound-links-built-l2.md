@@ -10,8 +10,8 @@ with its tests and planted reverts, after a review that accepted it.
   ([`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "OneRoot::new")), asked at the first need
   and never again, a spent ask read as `Unknown`. The gates, the walk, the
   list and mkdir handlers
-  ([`dispatch.rs:63`](../userland/capsule_vfs/src/server/dispatch.rs#L63 "OP_MKDIR")) and the link handlers
-  ([`dispatch.rs:118`](../userland/capsule_vfs/src/server/dispatch.rs#L118 "one.get().clone()")) read it; the tool gate too
+  ([`dispatch.rs:64`](../userland/capsule_vfs/src/server/dispatch.rs#L64 "OP_MKDIR")) and the link handlers
+  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")) read it; the tool gate too
   ([`root_ask.rs:41`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L41 "tool_held")). A root past 256 bytes
   still costs the kernel two calls inside that one ask, the second answer
   the only one read.

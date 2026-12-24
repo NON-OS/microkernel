@@ -35,7 +35,7 @@ a child of such a run at `<run>/child/<k>`, or a local build. The rooted
 gate lets it make only the ops it lists
 ([`rooted_ops.rs:26`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L26 "rooted_op")),
 and `OP_SYMLINK` and `OP_READLINK` are not among them, so both are refused
-EACCES ([`fs_gate.rs:63`](../userland/capsule_vfs/src/server/fs_gate.rs#L63 "EACCES")).
+EACCES ([`refuse.rs:53`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L53 "EACCES")).
 The store would refuse them anyway: a link stands only strictly below
 `/tmp/` and outside the tool trees
 ([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "link_place")),

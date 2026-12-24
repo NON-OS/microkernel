@@ -97,7 +97,7 @@ proof reads both files and holds them equal.
 
 A rooted caller reaches its root alone
 ([`rooted.rs:53`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L53 "within")),
-else EACCES ([`userland/capsule_vfs/src/server/fs_gate.rs:63`](../userland/capsule_vfs/src/server/fs_gate.rs#L63 "EACCES")).
+else EACCES ([`userland/capsule_vfs/src/server/fs_gate/refuse.rs:53`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L53 "EACCES")).
 `own_toolchain.rs` beside it answers once more, only when `within` refuses:
 
 1. The tree of the root has a bundle B in `TREE_BUNDLES`.

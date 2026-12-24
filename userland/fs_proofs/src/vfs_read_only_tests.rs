@@ -25,7 +25,7 @@ use crate::protocol::{
     OP_TRUNCATE, OP_UNLINK, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, O_WRITE,
 };
 
-const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
+const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate/refuse.rs");
 const ERRNO: &str = include_str!("../../capsule_vfs/src/protocol/errno.rs");
 
 /// `/toolchains` and paths below it, as a client may spell them.

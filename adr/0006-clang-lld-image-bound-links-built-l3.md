@@ -18,7 +18,7 @@ design and one that accepted its code.
   and nothing else changes;
   [`rooted_ops.rs:57`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L57 "paths_named") names one path
   for each, the link path; the target is text the gate never reads.
-- The handlers: [`dispatch.rs:118`](../userland/capsule_vfs/src/server/dispatch.rs#L118 "one.get().clone()")
+- The handlers: [`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")
   hands them the one answer of the request in place of the L0 hold, and
   the store refuses `Kernel` and `Unknown` again
   ([`make.rs:61`](../userland/capsule_vfs/src/store/fdtable/rooted/make.rs#L61 "CallerRoot::Unknown")); a read asks

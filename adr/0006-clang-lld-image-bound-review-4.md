@@ -17,7 +17,7 @@ time, each with its tests.
 **T1, major: the owner of a tool tree is whoever holds its name.** Holds.
 The owner check asks the registry for the name and port afresh each time
 ([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
-[`userland/capsule_vfs/src/server/fs_gate.rs:119`](../userland/capsule_vfs/src/server/fs_gate.rs#L119 "service_owner")).
+[`userland/capsule_vfs/src/server/fs_gate/live.rs:34`](../userland/capsule_vfs/src/server/fs_gate/live.rs#L34 "fn owner")).
 A signed-form child takes the first free service slot of its manifest
 ([`child.rs:46`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L46 "slot::free")),
 the name rule lets a program of the namespace take `tool.cc-test`

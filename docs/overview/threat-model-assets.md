@@ -29,7 +29,7 @@ makes passes the capability check (`dispatch` in
 carry traffic off the machine needs Network (`NETWORK_SERVICES` in
 [`src/services/registry/policy.rs:26-52`](../../src/services/registry/policy.rs#L26-L52 "NETWORK_SERVICES")). It cannot read the file store without
 FileSystem (`CAP_FILE_SYSTEM` in
-[`userland/capsule_vfs/src/server/fs_gate.rs:50-55`](../../userland/capsule_vfs/src/server/fs_gate.rs#L50-L55 "CAP_FILE_SYSTEM")), and with FileSystem it can
+[`userland/capsule_vfs/src/server/fs_gate/refuse.rs:28-53`](../../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L28-L53 "CAP_FILE_SYSTEM")), and with FileSystem it can
 open any file there, those of another capsule included, since `open` checks the
 mode of the file and not who made it
 ([`userland/capsule_vfs/src/store/fdtable/open.rs:27-52`](../../userland/capsule_vfs/src/store/fdtable/open.rs#L27-L52 "open")). It cannot read raw

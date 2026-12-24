@@ -32,7 +32,7 @@ const ROOTED: u32 = 41;
 const UNKNOWN: u32 = 42;
 const UNROOTED: u32 = 43;
 const ESRCH: i64 = -3;
-const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
+const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate/refuse.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
 
 /// The status and body of `op` by `sender` for `pid`, gated, walked and handled as dispatch does.
@@ -121,5 +121,5 @@ fn held_is_the_rooted_gate_and_refusal_answers_its_no() {
     let held = &ASK[ASK.find("pub(super) fn held(").expect("held moved")..];
     assert!(held.starts_with("pub(super) fn held(req: &Request<'_>, sender_pid: u32, at: Met<'_, '_>) -> bool {\n    // Named in full, so the text a proof pins is the gate it runs.\n    let by = (sender_pid, at.met);\n    super::caller_root::held_by(req.op, req.payload, by, super::normalize, || at.root.get())\n}\n"));
     let refusal = &GATE[GATE.find("pub fn refusal(").expect("refusal moved")..];
-    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid)\n        && root_ask::held(req, sender_pid, at)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
+    assert!(refusal.contains("    if rule::allows(sender_pid, |pid| asks.holds(pid, CAP_FILE_SYSTEM))\n        && reaches(req, sender_pid, asks)\n        && root_ask::held(req, sender_pid, at)\n    {\n        return None;\n    }\n    Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))\n}"));
 }
