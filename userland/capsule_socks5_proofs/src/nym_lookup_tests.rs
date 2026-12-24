@@ -38,9 +38,9 @@ fn sources(dir: &Path) -> Vec<PathBuf> {
 
 #[test]
 fn neither_nym_capsule_can_ask_a_resolver_or_send_a_clear_datagram() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    for capsule in ["capsule_socks5", "capsule_net_nym", "capsule_net_anon"] {
-        let files = sources(&root.join(capsule).join("src"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for capsule in ["../capsule_socks5/src", "../capsule_net_nym/src", "../capsule_net_anon/src"] {
+        let files = sources(&root.join(capsule));
         assert!(files.len() > 10, "{capsule}: its sources");
         for file in files {
             let text = fs::read_to_string(&file).expect("readable");
