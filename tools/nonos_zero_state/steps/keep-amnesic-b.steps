@@ -1,0 +1,61 @@
+# The keep check, boot B after an amnesic boot: setup runs again from its
+# first screen, as a boot that kept nothing must, and is walked as before;
+# then CPython reads /docs/keep-check, which is not there.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:zqkeepname
+key:ret
+wait:20
+type:zqkeephost
+key:ret
+wait:20
+type:zqkeeppass
+key:ret
+wait:20
+type:zqkeeppass
+key:ret
+wait:20
+shot:mode
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:20
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:zqkeeppass
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:desktop
+# The Terminal opens on its intro: Esc, then Ctrl+` for the console.
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:cpython -c "import os; p = '/docs/keep-check'; print('[KEEP-CHECK]', open(p).read().strip() if os.path.exists(p) else 'absent')"
+key:ret
+wait:60
+shot:read
