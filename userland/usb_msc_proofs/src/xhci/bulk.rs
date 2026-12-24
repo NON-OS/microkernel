@@ -6,7 +6,7 @@
 
 use super::device::{setup, Answer};
 use super::unready::unready;
-use super::window::{call, never_completes};
+use super::window::{call, never_completes, transfer};
 use super::E_PIPE;
 use crate::descriptors::MscBinding;
 
@@ -18,7 +18,7 @@ pub fn configure_bulk(_xhci: u32, _slot: u8, _b: &MscBinding) -> Result<(), i32>
 }
 
 pub fn bulk_out(_xhci: u32, _slot: u8, data: &[u8]) -> Result<usize, i32> {
-    call()?;
+    transfer()?;
     if setup(|d| d.short_outs.checked_sub(1).map(|left| d.short_outs = left)).is_some() {
         return Ok(data.len().saturating_sub(1));
     }
@@ -36,7 +36,7 @@ pub fn bulk_out(_xhci: u32, _slot: u8, data: &[u8]) -> Result<usize, i32> {
 
 /// The next answer; none left is a transfer that never completes.
 pub fn bulk_in(_xhci: u32, _slot: u8, out: &mut [u8]) -> Result<usize, i32> {
-    call()?;
+    transfer()?;
     let next = setup(|d| {
         let unready = || unready(*d.commands.last()?, d.phase);
         let next = d.answers.pop_front().or_else(|| d.not_ready.then(unready).flatten());

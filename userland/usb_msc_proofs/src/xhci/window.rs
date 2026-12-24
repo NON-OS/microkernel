@@ -62,6 +62,27 @@ pub(super) fn cost() -> (u64, bool) {
     device(|d| d.silent_ms.map_or((d.call_ms.max(CALL_MS), true), |ms| (ms, false)))
 }
 
+/// One transfer to the stick: a call, unless the stick is out by now
+/// (`Device::pull_after`), when it fails at once as driver.xhci0 fails a
+/// transfer to a device gone from its port.
+pub fn transfer() -> Result<(), i32> {
+    if pulled() {
+        return spend(CALL_MS).and(Err(E_IO));
+    }
+    call()
+}
+
+fn pulled() -> bool {
+    super::setup(|d| match d.pull_after {
+        Some(0) => true,
+        Some(n) => {
+            d.pull_after = Some(n - 1);
+            false
+        }
+        None => false,
+    })
+}
+
 /// One call to a device that answers, unless it has gone silent.
 pub fn call() -> Result<(), i32> {
     let (ms, answered) = cost();
