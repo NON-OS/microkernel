@@ -5925,6 +5925,15 @@ else
     fail_with "gate_scope_test: the gate scope rule skips a unit it should run"
 fi
 unset gs_out
+# The steps of local-checks.sh run side by side (nonos-ci/gate_steps.sh) and
+# report in order; a step that fails or leaves no exit status fails the run.
+if gst_out="$(bash nonos-ci/gate_steps_test.sh 2>&1)"; then
+    note ok "the local checks run side by side and fail on any step that does not pass (gate_steps_test)"
+else
+    tail -n 8 <<< "${gst_out}" >&2
+    fail_with "gate_steps_test: a step of the local checks is lost or misreported"
+fi
+unset gst_out
 # The judge of the log of the shootdown boot proof: a full flush reaching every
 # AP and a user-asid round reaching only the AP that holds the asid. The boot
 # is local (no lane may build the proof); its judge is held here.

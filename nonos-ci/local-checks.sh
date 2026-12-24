@@ -25,17 +25,9 @@ base="${1:-origin/main}"
 fail=0
 # shellcheck source=nonos-ci/gate_scope.sh
 . "$(dirname "$0")/gate_scope.sh"
-step() { # NAME COMMAND...
-    local name="$1"
-    shift
-    if out="$("$@" 2>&1)"; then
-        echo "local-checks: ok   $name" && grep '^unit-check: note' <<< "$out" | sed 's/^/    /'
-    else
-        echo "local-checks: FAIL $name"
-        tail -n 12 <<< "$out" | sed 's/^/    /'
-        fail=1
-    fi
-}
+# Every step runs as a job of its own, side by side (nonos-ci/gate_steps.sh).
+# shellcheck source=nonos-ci/gate_steps.sh
+. "$(dirname "$0")/gate_steps.sh"
 stubs() {
     ! git diff "$base..HEAD" | grep -E '^\+.*(todo!\(|unimplemented!\(|\bby sorry\b)|^\+\s*sorry\b|^\+\s*admit\s*$'
 }
@@ -159,6 +151,7 @@ step "stub admissions" python3 scripts/check_stubs.py
 step "test lanes" python3 scripts/check_test_lanes.py
 step "unreachable kernel functions" python3 scripts/check_unreachable.py
 step "README figures" python3 nonos-ci/readme_figures_check.py
+steps_finish
 
 # Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
 for t in doc_audit doc_style; do python3 "tools/$t/$t.py" --summary 2>/dev/null | sed 's/^/local-checks: note /'; done
