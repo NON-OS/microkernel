@@ -18,5 +18,6 @@
 
 mod others;
 mod policy;
+mod pulled;
 mod removable;
 mod swap;

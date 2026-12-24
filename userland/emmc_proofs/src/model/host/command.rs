@@ -42,6 +42,10 @@ impl Sim {
             at: now,
         });
         self.check_issue(index, word);
+        if self.cfg.take_at_cmd == Some(self.cmds.len()) {
+            self.cfg.take_at_cmd = None;
+            self.take_card();
+        }
         if self.cfg.swap_at_cmd == Some(self.cmds.len()) {
             self.cfg.swap_at_cmd = None;
             self.take_card();

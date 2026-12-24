@@ -32,6 +32,9 @@ pub struct HostCfg {
     /// Once this many commands are issued, the card is taken out and an
     /// identical one put in before the last is answered: a swap mid-request.
     pub swap_at_cmd: Option<usize>,
+    /// Once this many commands are issued, the card is taken out before the
+    /// last is answered, and none put in: a card pulled mid-request.
+    pub take_at_cmd: Option<usize>,
 }
 
 /// Intel Gemini Lake eMMC-like: spec 3.00, 200 MHz, ADMA2, 64-bit,
@@ -49,6 +52,7 @@ impl Default for HostCfg {
             cd_inserted: true,
             write_protected: false,
             swap_at_cmd: None,
+            take_at_cmd: None,
         }
     }
 }
