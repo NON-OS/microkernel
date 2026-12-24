@@ -50,7 +50,7 @@ impl<P, R> Riding<P, R> {
     ) -> Riding<P, R> {
         // The engine rides wave after wave on this reader alone, so another
         // always follows; one gone idle leaves its first unit for the next.
-        let chain = Cell::new(Chain { more: true, started: false });
+        let chain = Cell::new(Chain { more: true, started: 0 });
         Riding { pool, kernels, cfg, refs, plan, io, experts, chain }
     }
 }

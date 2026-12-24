@@ -28,8 +28,8 @@ use core::cell::{Cell, RefCell};
 pub struct Chain {
     /// Another wave follows this one.
     pub more: bool,
-    /// The wave before started the first unit of this one.
-    pub started: bool,
+    /// The first units of this one the wave before started.
+    pub started: usize,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -48,4 +48,7 @@ pub struct Hooks<'a> {
     /// Waves chained one to the next (`Chain`); without it each wave starts
     /// its own first unit and leaves none started behind it.
     pub chain: Option<&'a Cell<Chain>>,
+    /// Units read ahead of the one computed, 1 when 0; a mixture of
+    /// experts reads 1 whatever this says.
+    pub reach: usize,
 }

@@ -17,6 +17,7 @@
 //! forward pass gives it, reads each unit once, and holds two at a time.
 
 mod chain;
+mod reach;
 
 use super::forward::{bits, open};
 use crate::memory::Memory;

@@ -21,13 +21,15 @@ use tide_engine::tide::{Chain, Held, Hooks, Plan, Prefetch, Recent};
 
 /// What a streamed run keeps in memory: whole units held (`held=<MiB>`)
 /// and routed experts kept across waves (`cache=<MiB>`), predicted and
-/// read ahead with `predict`, weighed by use with `lfu=<half-life>`; and
-/// its waves chained, each reading the first unit of the next in its head.
+/// read ahead with `predict`, weighed by use with `lfu=<half-life>`; its
+/// waves chained, each reading the first unit of the next in its head, and
+/// read `reach=<n>` units ahead of the one computed.
 pub struct Keeping {
     pub held: Option<Held>,
     pub recent: Option<RefCell<Recent>>,
     chain: Cell<Chain>,
     waves: Cell<usize>,
+    reach: usize,
 }
 
 /// The MiB a `<key>=<MiB>` word among `words` names, as bytes.
@@ -56,13 +58,17 @@ impl Keeping {
                 None => r,
             }
         });
+        let reach = words.iter().find_map(|w| w.strip_prefix("reach="));
+        let reach =
+            reach.map(|r| r.parse::<usize>().map_err(|_| format!("reach: not a number: {r}")));
+        let reach = reach.transpose()?.unwrap_or(1);
         let (chain, waves) = (Cell::new(Chain::default()), Cell::new(0));
-        Ok(Keeping { held, recent: recent.map(RefCell::new), chain, waves })
+        Ok(Keeping { held, recent: recent.map(RefCell::new), chain, waves, reach })
     }
 
     pub fn hooks(&self) -> Hooks<'_> {
         let (held, recent, chain) = (self.held.as_ref(), self.recent.as_ref(), Some(&self.chain));
-        Hooks { held, recent, chain, ..Hooks::default() }
+        Hooks { held, recent, chain, reach: self.reach, ..Hooks::default() }
     }
 
     /// Called before each of `n` waves: all but the last read ahead into

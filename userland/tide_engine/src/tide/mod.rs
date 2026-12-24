@@ -38,6 +38,7 @@ mod recent;
 mod recent_ahead;
 mod recent_keep;
 mod wave;
+mod window;
 
 pub use ahead::{ahead, Ahead};
 pub use ahead_reader::Reader;
