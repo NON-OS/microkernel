@@ -1,0 +1,81 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! At the usual text size every row of every page keeps its words, whatever
+//! is chosen in it or read for it: no label, note or value ends in an
+//! ellipsis.
+
+use nonos_audio_proto::{FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKER, OUTPUT_READY};
+use nonos_policy_proto::enum_table;
+use nonos_toolkit::widgets::Rect;
+use settings_screen_proofs::settings::schema::blocks_for;
+use settings_screen_proofs::settings::schema::rows::Row;
+use settings_screen_proofs::settings::section::{Section, SECTIONS};
+use settings_screen_proofs::settings::state::audio_output::AudioOutput;
+use settings_screen_proofs::settings::state::clock::Clock;
+use settings_screen_proofs::settings::state::nym_cover::NymCover;
+use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
+use settings_screen_proofs::settings::ui::metrics::metrics;
+use settings_screen_proofs::settings::ui::row::whole;
+
+use crate::power::general;
+
+/// The rows of the page `s` is on that lose words, named by card and place.
+fn cut(s: &State) -> Vec<String> {
+    let m = metrics();
+    let w = s.win_w - m.sidebar_w - 2 * m.pane_pad_x;
+    let at = Rect { x: 0, y: 0, w, h: m.row_note_h };
+    let cards = blocks_for(s.section).iter();
+    let rows = cards.flat_map(|b| b.rows.iter().enumerate().map(|(i, r)| (b.title, i, r)));
+    rows.filter(|(.., r)| !whole(s, r, at)).map(|(t, i, _)| format!("{t}, row {i}")).collect()
+}
+
+fn page(section: Section) -> State {
+    let mut s = general(1);
+    s.section = section;
+    s
+}
+
+pub fn no_row_is_cut_at_the_usual_text_size() {
+    let mut lost = Vec::new();
+    for section in SECTIONS {
+        lost.extend(cut(&page(section)));
+        for row in blocks_for(section).iter().flat_map(|b| b.rows.iter()) {
+            let Row::Field(f) = row else { continue };
+            for v in 0..enum_table(*f).map_or(0, <[_]>::len) {
+                let mut s = page(section);
+                store_value(&mut s, *f, FieldValue::U8(v as u8));
+                lost.extend(cut(&s).into_iter().map(|c| format!("{c}, choice {v}")));
+            }
+        }
+    }
+    for clock in [Clock::Unset, Clock::Wrong, Clock::Right] {
+        lost.extend(cut(&State { clock, ..page(Section::Network) }));
+    }
+    let plays = [FLAG_PLUGGED, FLAG_SPEAKER | FLAG_HEADPHONE, FLAG_SPEAKER, FLAG_LINE_OUT, 0];
+    let mut sounds = vec![AudioOutput::NoService];
+    sounds.extend(plays.map(|flags| AudioOutput::Status { code: OUTPUT_READY, flags }));
+    sounds.extend((1..9).map(|code| AudioOutput::Status { code, flags: 0 }));
+    for audio_output in sounds {
+        let s = State { audio_output, ..page(Section::Sound) };
+        lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {audio_output:?}")));
+    }
+    let rates = |profile| NymCover::Rates { profile, out_kib: 1999, in_kib: 1999 };
+    for nym_cover in [NymCover::NoService, rates(0), rates(1)] {
+        lost.extend(cut(&State { nym_cover, ..page(Section::Network) }));
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+}

@@ -64,6 +64,17 @@ impl Row<'_> {
         }
     }
 
+    /// Whether the label, the note and the value are drawn whole at `at`,
+    /// with no ellipsis in any of them.
+    pub fn whole(&self, at: Rect) -> bool {
+        let p = self.parts(at);
+        let fits = |t: &str, w: u32| text::width(t, p.px) <= w;
+        let lane = |t: Option<&str>| t.is_none_or(|t| fits(t, p.label.w));
+        fits(self.label, p.label.w)
+            && lane(self.note)
+            && self.value.is_none_or(|v| fits(v, p.value.w))
+    }
+
     /// Whether the point lies on the row.
     /// `at` and the point use `draw`'s coordinates: content coordinates when
     /// drawn through `Scrolled`, so pass the pointer's y plus the scroll.

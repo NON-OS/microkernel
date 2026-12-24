@@ -158,6 +158,7 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     crate::bt::pairing_by_keyboard_matches_its_goldens();
     crate::scan_list::the_scan_list_wraps_and_matches_its_goldens();
     values_fit_at_every_text_size();
+    crate::whole::no_row_is_cut_at_the_usual_text_size();
     crate::clock::values_fit_at_every_text_size();
     crate::no_internet::the_value_fits_at_every_text_size();
     crate::no_internet::the_sign_in_page_is_read_whole_at_every_text_size();

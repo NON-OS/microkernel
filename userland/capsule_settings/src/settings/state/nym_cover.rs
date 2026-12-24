@@ -75,4 +75,4 @@ pub fn said(c: NymCover) -> (&'static str, &'static str) {
     }
 }
 
-const NOTE: &str = "Cover traffic hides when Nym is in use; the rate caps what it carries";
+const NOTE: &str = "The most Nym carries, cover included.";

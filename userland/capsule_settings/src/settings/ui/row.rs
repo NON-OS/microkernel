@@ -24,7 +24,6 @@ use crate::settings::state::State;
 
 use super::bytes::as_str;
 use super::control;
-use super::control_geom::{right_edge, slider_x};
 use super::control_room::room;
 use super::field_note::note_of;
 use super::hover_look::look;
@@ -36,37 +35,59 @@ use super::live_value::{note, resolve};
 /// section cursor stops: the row of the keyboard cursor draws focused, and the
 /// pointer draws hovered or pressed.
 pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Rect, index: usize) {
+    line(state, row, |l| {
+        let l = if matches!(row, Row::Live(..)) { l } else { l.state(stop(state, index)) };
+        l.draw(&mut Scrolled::new(fb, scroll), at)
+    });
     match row {
-        Row::Field(f) => {
-            let column = right_edge(at.x, at.w) - slider_x(at.x, at.w);
-            let line = ListRow::new(as_str(label_of(*f)));
-            let line = line.trailing(column.max(room(state, *f))).state(stop(state, index));
-            let line = note_of(*f).map_or(line, |n| line.note(n));
-            line.draw(&mut Scrolled::new(fb, scroll), at);
-            control::paint(fb, state, *f, at, scroll, index);
-        }
-        Row::Live(label, live) => {
-            let (value, tone) = resolve(state, *live);
-            let line = ListRow::new(label).value(value.as_str()).value_ink(ink(tone));
-            let line = note(state, *live).map_or(line, |n| line.note(n));
-            line.draw(&mut Scrolled::new(fb, scroll), at);
-        }
-        Row::Action(label, action) => {
-            let (value, tone) = super::action_value::resolve(state, *action);
-            let line = ListRow::new(label).value(value).value_ink(ink(tone));
-            line.state(stop(state, index)).draw(&mut Scrolled::new(fb, scroll), at);
-        }
+        Row::Field(f) => control::paint(fb, state, *f, at, scroll, index),
         Row::Access(k) => {
             let look = stop(state, index);
             super::access_row::paint(fb, state, *k, scroll, at, look);
         }
-        Row::Networks
+        _ => {}
+    }
+}
+
+/// Whether every word of the row is drawn at `at`, none cut with an ellipsis.
+/// A row this file does not draw through a line of text has none to cut.
+/// Asked on the host alone, by settings_screen_proofs.
+#[cfg(not(target_os = "none"))]
+pub fn whole(state: &State, row: &Row, at: Rect) -> bool {
+    line(state, row, |l| l.whole(at)).unwrap_or(true)
+}
+
+/// Hands `f` the toolkit row of a field, a live value or an action, in no
+/// state yet. A field leaves only the room its own control takes.
+fn line<R>(state: &State, row: &Row, f: impl FnOnce(ListRow) -> R) -> Option<R> {
+    match row {
+        Row::Field(field) => {
+            let l = ListRow::new(as_str(label_of(*field))).trailing(room(state, *field));
+            Some(f(match note_of(*field) {
+                Some(n) => l.note(n),
+                None => l,
+            }))
+        }
+        Row::Live(label, live) => {
+            let (value, tone) = resolve(state, *live);
+            let l = ListRow::new(label).value(value.as_str()).value_ink(ink(tone));
+            Some(f(match note(state, *live) {
+                Some(n) => l.note(n),
+                None => l,
+            }))
+        }
+        Row::Action(label, action) => {
+            let (value, tone) = super::action_value::resolve(state, *action);
+            Some(f(ListRow::new(label).value(value).value_ink(ink(tone))))
+        }
+        Row::Access(_)
+        | Row::Networks
         | Row::Saved
         | Row::Wallpapers
         | Row::BtDevices
         | Row::Station
         | Row::Sent
-        | Row::AppRoutes => {}
+        | Row::AppRoutes => None,
     }
 }
 

@@ -53,7 +53,7 @@ The note under the row says `Chosen once, during setup. Without it, nothing is w
 
 | Row | What it changes or shows |
 |---|---|
-| `Output device` | What the sound hardware reported when the panel opened, for example `Speakers and headphone jack` or `Headphones`, or the reason nothing plays. ([`userland/capsule_settings/src/settings/state/audio_output.rs:61`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L61 "Speakers")) |
+| `Output device` | What the sound hardware reported when the panel opened, for example `Speakers and headphone jack` or `Headphones`, or the reason nothing plays. ([`userland/capsule_settings/src/settings/state/audio_output.rs:74`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L74 "Speakers")) |
 | `System sound` | The tones of the desktop itself, on or off. ([`field_label.rs:23`](../../userland/policy_proto/src/field_label.rs#L23 "SoundEnabled")) |
 | `Volume` | How loud the desktop tones are. ([`field_label.rs:50`](../../userland/policy_proto/src/field_label.rs#L50 "Volume")) |
 | `Alert sounds` | A tone for warnings and errors. ([`field_label.rs:52`](../../userland/policy_proto/src/field_label.rs#L52 "AlertSounds")) |

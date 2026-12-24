@@ -51,7 +51,7 @@ pub fn judge(now: u64) -> Clock {
 }
 
 /// The line under the label while the clock can judge a certificate.
-pub const CHECKED: &str = "Tor, Nym and secure sites check certificates against it";
+pub const CHECKED: &str = "Secure sites are checked against it.";
 /// The line before the page has read the clock.
 pub const UNREAD: &str = "Read each time this page opens";
 

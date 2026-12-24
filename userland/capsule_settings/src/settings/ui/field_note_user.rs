@@ -26,7 +26,7 @@ pub fn note(field: Field) -> Option<&'static str> {
         // The desktop's tones are all these reach (shell sound/levels.rs):
         // Music keeps a volume of its own, and the rows said otherwise.
         Field::SoundEnabled => "The desktop's own tones. Music has its own volume.",
-        Field::Volume => "How loud the desktop's tones are. Music has its own volume.",
+        Field::Volume => "For the desktop's tones, not Music.",
         Field::AlertSounds => "A tone for warnings and errors.",
         // The shell locks on the lid only with a passphrase set (state/lid.rs
         // `locks`), and closing it never stops the computer.
