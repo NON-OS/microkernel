@@ -20,17 +20,43 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::block::{Block, Inline, ListItem};
+use crate::block::{Block, Inline, ListItem, MAX_NEST};
+
+/// How deeply block and span lists may nest in a tree read back: a parsed
+/// page nests quotes and lists, then spans, each to MAX_NEST.
+const MAX_DEPTH: usize = 2 * MAX_NEST + 4;
+
+/// Elements reserved ahead of reading them: a count may be as large as the
+/// bytes left, and a reservation per nested list of that many blocks,
+/// each tens of bytes, asked for far more than the buffer.
+const RESERVE: usize = 16;
 
 /// A reading position in an encoded buffer.
 pub struct Cursor<'a> {
     pub(crate) buf: &'a [u8],
     pub(crate) at: usize,
+    depth: usize,
 }
 
 impl<'a> Cursor<'a> {
     pub fn new(buf: &'a [u8]) -> Self {
-        Cursor { buf, at: 0 }
+        Cursor::at(buf, 0)
+    }
+
+    pub(crate) fn at(buf: &'a [u8], at: usize) -> Self {
+        Cursor { buf, at, depth: 0 }
+    }
+
+    /// Run `read` one level deeper; `None` past MAX_DEPTH, where a forged
+    /// tree of nested quotes or emphasis would otherwise end the reader.
+    fn nested<T>(&mut self, read: impl FnOnce(&mut Self) -> Option<T>) -> Option<T> {
+        if self.depth >= MAX_DEPTH {
+            return None;
+        }
+        self.depth += 1;
+        let got = read(self);
+        self.depth -= 1;
+        got
     }
 
     pub(crate) fn byte(&mut self) -> Option<u8> {
@@ -66,8 +92,12 @@ impl<'a> Cursor<'a> {
     }
 
     pub fn blocks(&mut self) -> Option<Vec<Block>> {
+        self.nested(Self::read_blocks)
+    }
+
+    fn read_blocks(&mut self) -> Option<Vec<Block>> {
         let n = self.count()?;
-        let mut out = Vec::with_capacity(n);
+        let mut out = Vec::with_capacity(n.min(RESERVE));
         for _ in 0..n {
             out.push(match self.byte()? {
                 1 => Block::Heading { level: self.byte()?, text: self.spans()? },
@@ -76,7 +106,7 @@ impl<'a> Cursor<'a> {
                 4 => {
                     let start = self.uint()?.checked_sub(1);
                     let k = self.count()?;
-                    let mut items = Vec::with_capacity(k);
+                    let mut items = Vec::with_capacity(k.min(RESERVE));
                     for _ in 0..k {
                         items.push(ListItem { text: self.spans()?, children: self.blocks()? });
                     }
@@ -101,8 +131,12 @@ impl<'a> Cursor<'a> {
     }
 
     pub fn spans(&mut self) -> Option<Vec<Inline>> {
+        self.nested(Self::read_spans)
+    }
+
+    fn read_spans(&mut self) -> Option<Vec<Inline>> {
         let n = self.count()?;
-        let mut out = Vec::with_capacity(n);
+        let mut out = Vec::with_capacity(n.min(RESERVE));
         for _ in 0..n {
             out.push(match self.byte()? {
                 1 => Inline::Text(String::from(self.str()?)),

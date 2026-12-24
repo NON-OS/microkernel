@@ -58,7 +58,7 @@ impl<'a> Pack<'a> {
         if buf.get(..4)? != MAGIC || *buf.get(4)? != VERSION {
             return None;
         }
-        let mut c = Cursor { buf, at: 5 };
+        let mut c = Cursor::at(buf, 5);
         let mut sections = Vec::new();
         for _ in 0..c.uint()? {
             let title = c.str()?;

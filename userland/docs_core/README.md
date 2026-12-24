@@ -31,6 +31,11 @@ not read setext headings, indented code blocks, reference links or inline
 HTML other than `<a id="x"></a>` and `<br>`; any other `<...>` reads as
 text, since the pages use it for placeholders such as `<name>`.
 
+Quotes, lists, emphasis and links nest at most 32 deep (`MAX_NEST` in
+`src/block.rs`); deeper, a quote or list reads as plain paragraphs and a
+marker as its text. The pack reader takes a tree no deeper than the parser
+makes and reserves no more than it has read (`src/pack/cursor.rs`).
+
 ## Tests
 
 ```
@@ -44,3 +49,6 @@ width of one unit per character. `tests/pack.rs` builds a pack of two
 pages and checks each link scheme, the tables, prefix search and ranking,
 and that every truncation and every flipped byte of the pack reads as
 `None` or decodes without a panic.
+`tests/nest.rs` parses pages of deeply nested quotes and links and reads a
+pack of nested quotes; `tests/reserve.rs` counts the heap a forged pack
+of nested lists takes.
