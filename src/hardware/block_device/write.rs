@@ -34,5 +34,5 @@ pub fn write(lba: u64, data: &[u8]) -> Result<(), BlockDeviceError> {
     if touches(tools().map(|e| (e.first, e.sectors)), lba, data.len()) {
         return Err(BlockDeviceError::AccessDenied);
     }
-    (b.disk.write)(b.key, lba, data)
+    super::gone_said::note((b.disk.write)(b.key, lba, data))
 }
