@@ -105,6 +105,9 @@ pub struct State {
     // Journal entries as (millis, path), newest first, grouped by the Recents
     // and Home surfaces.
     pub recents: Vec<(u64, String)>,
+    // The page of the key help on screen, from 0: a help taller than the
+    // window at a large text size runs over pages, which Space turns.
+    pub help_page: usize,
     // One cached `dirstat` walk per store prefix the Home cards state a figure
     // for, keyed by that prefix. Taken while Home is showing and dropped by a
     // refresh, because paint must never block on IPC; `None` inside the pair is

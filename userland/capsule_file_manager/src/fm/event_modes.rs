@@ -26,6 +26,7 @@ pub fn open_mode(state: &mut State, code: u32) -> Option<EventOutcome> {
         }
         code if code == b'?' as u32 => {
             state.mode = Mode::Help;
+            state.help_page = 0;
         }
         _ => return None,
     }
