@@ -17,7 +17,7 @@
 // Literal bytes the vfs capsule seeds at /readme.txt, copied from
 // userland/capsule_vfs/src/store/fdtable/seed.rs:22. mdview reads this exact
 // file on startup, so the layout assertions run on the real payload.
-pub const README: &[u8] = b"Welcome to NONOS.\n\nThis file lives in the vfs capsule.\nTry: ls, cat /docs/demo.txt, write /hello.txt hi, mkdir /tmp\nThe file manager and text editor see the same filesystem.\n";
+pub const README: &[u8] = "Welcome to NØNOS.\n\nThis file lives in the vfs capsule.\nTry: ls, cat /docs/demo.txt, write /hello.txt hi, mkdir /tmp\nThe file manager and text editor see the same filesystem.\n".as_bytes();
 
 // Constructs /readme.txt does not exercise: headings, an inline code span, a
 // tight list, and a fenced code block.
