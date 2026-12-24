@@ -86,8 +86,8 @@ nonos-mk-attest-refusal-run: nonos-mk-attest-refusal-image
 # bound of the selftest is the boot, not a rebuild of the image it already built.
 nonos-mk-attest-refusal-boot:
 	@mkdir -p $(dir $(ATTEST_REFUSAL_LOG))
-	@-timeout $(ATTEST_REFUSAL_BOUND) $(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
+	@-timeout $(ATTEST_REFUSAL_BOUND) $(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) $(QEMU_MACHINE_ARGS) \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
-		$(QEMU_BLK) $(QEMU_RNG) -serial "file:$(ATTEST_REFUSAL_LOG)" -display none -no-reboot
+		$(call qemu_devices,$(QEMU_BLK) $(QEMU_RNG)) -serial "file:$(ATTEST_REFUSAL_LOG)" -display none -no-reboot
 	@$(NONOS_PYTHON) nonos-ci/attest_refusal_check.py --log $(ATTEST_REFUSAL_LOG)

@@ -85,7 +85,8 @@ def attest(root, out):
     lane = [CAPSULE_SET, TEST_IMAGE]
     # The boot target has no image prerequisite: the run target packs the
     # ESP again, inside the bound of the boot, after the build just did.
-    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-boot", f"ATTEST_REFUSAL_LOG={log}", *lane]
+    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-boot", f"ATTEST_REFUSAL_LOG={log}",
+           linux_lane.IOMMU, *lane]
     build = ["make", "--no-print-directory", "nonos-mk-attest-refusal-image", *lane]
     return Boot("attest", cmd, log, [], 0, *in_copy(root), fail=halt.fatal, build=build)
 
@@ -104,6 +105,14 @@ def stage(root, out):
     cmd = stage_lane.boot_cmd(os.path.join(root, TREE, stage_lane.IMAGE), log)
     fail = capsule_lane.capsule_cannot_finish(stage_lane.Stalled(), probe.for_lane(root, out, "stage"))
     return Boot("stage", cmd, log, stage_lane.until(), 30, root, {}, fail, stage_lane.build_cmd())
+
+
+# The selftest lanes whose machine has no IOMMU unless one is asked for, and
+# why. Every other lane names one (test_lane_iommu.py): a test image confines
+# device DMA, and on a machine with no unit its kernel stops at its first line.
+WITHOUT_IOMMU = {
+    "capsule": "the capsule boot runs on both machines: --iommu puts it behind the unit",
+}
 
 
 # The plan with no --only. The stage lane is asked for by name alone, as the
