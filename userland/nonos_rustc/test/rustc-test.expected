@@ -11,7 +11,7 @@ PASS rg.vendor: 53 packages, each at the checksum of Cargo.lock
 RUN 5 rg.build
 PASS rg.build
 RUN 6 rg.elf
-PASS rg.elf: static PIE, 21994 relocations, relative or IRELATIVE
+PASS rg.elf: static PIE, 21968 relocations, relative or IRELATIVE
 RUN 7 rg.search
 PASS rg.search
 RUN 8 rg.count
