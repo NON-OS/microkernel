@@ -21,6 +21,7 @@
 
 use nonos_app_skeleton::EventOutcome;
 
+use crate::wallet::net::WalletRoute;
 use crate::wallet::order::guard::poll::{focused, now};
 use crate::wallet::screen::hits::Press;
 use crate::wallet::send::hold::{of, Step};
@@ -49,12 +50,23 @@ pub fn on_review(state: &State) -> bool {
     review(state).is_some()
 }
 
+/// Whether nothing can be signed now: a payment going out, no route, or
+/// two nodes that disagree. The button, the press and the tick all ask it.
+pub fn stopped(state: &State) -> bool {
+    crate::wallet::act::working(state).is_some()
+        || state.agree.split.is_some()
+        || matches!(state.net.link.route, Some(WalletRoute::Down(_)) | None)
+}
+
 /// The sign button pressed, or Enter on a review: the hold begins.
 pub fn start(state: &mut State) -> EventOutcome {
     if let Some(out) = crate::wallet::arm::gate::held_back(state, Some(Press::Footer(0))) {
         return out;
     }
     let Some(digest) = review(state).map(|(_, d)| of(d)) else { return EventOutcome::Idle };
+    if stopped(state) {
+        return EventOutcome::Idle;
+    }
     state.hold = state.hold.press(now(), digest);
     EventOutcome::Repaint
 }
@@ -75,7 +87,8 @@ pub fn tick(state: &mut State) -> bool {
     }
     let shown = review(state).map(|(r, d)| (r, of(d)));
     let digest = shown.map_or([0; 8], |(_, d)| d);
-    let (hold, step) = state.hold.step(now(), digest, focused() && shown.is_some());
+    let (hold, step) =
+        state.hold.step(now(), digest, focused() && shown.is_some() && !stopped(state));
     state.hold = hold;
     if step == Step::Sign {
         match shown.map(|(r, _)| r) {
