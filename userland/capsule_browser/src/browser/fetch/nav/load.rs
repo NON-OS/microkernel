@@ -55,7 +55,7 @@ pub fn load(state: &mut State, target: &str) -> Result<(), &'static str> {
     let proxy = state.proxy.as_ref().map(|p| (p.host.as_str(), p.port));
     let reusable = post.is_none() && (proxy.is_none() || way.proxied());
     let kept = if reusable { state.pool.take_idle(&mut w, &url) } else { None };
-    let mut f = match kept.and_then(|idle| reuse(&mut w, idle, url.clone())) {
+    let mut f = match kept.and_then(|idle| reuse(&mut w, idle, url.clone(), true)) {
         Some(f) => f,
         None => {
             /* The navigation comes before what the page being left still

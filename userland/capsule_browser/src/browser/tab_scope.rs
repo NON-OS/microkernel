@@ -16,28 +16,32 @@
 
 //! What of a page lives in process globals, kept per tab.
 //!
-//! Three things a page sets are read deep inside the engine from globals,
+//! Four things a page sets are read deep inside the engine from globals,
 //! not from the page: the ways its connections leave (`net::mixnet`), the
-//! network whose jar its scripts' document.cookie reads (`cookie`), and its
-//! web fonts (`fonts`). The globals always hold the tab in view's. A tab
-//! out of view keeps its own here, and they are swapped in for as long as
-//! it steps and out again after, so a background page committing never
-//! changes the route, jar or faces of the page on screen.
+//! network whose jar its scripts' document.cookie reads and the site its
+//! cookies are first party to (`cookie`), and its web fonts (`fonts`). The
+//! globals always hold the tab in view's. A tab out of view keeps its own
+//! here, and they are swapped in for as long as it steps and out again
+//! after, so a background page committing never changes the route, jar,
+//! site or faces of the page on screen.
+
+use alloc::string::String;
 
 use crate::browser::cookie::set_page;
-use crate::browser::cookie::store::page;
+use crate::browser::cookie::store::{page, swap_page_site};
 use crate::browser::fonts::{swap_faces, Faces};
 use crate::browser::net::mixnet::{set_routes, Network, Routes, UNSET};
 
 pub struct Scope {
     routes: Routes,
     page: Network,
+    site: String,
     fonts: Faces,
 }
 
 impl Default for Scope {
     fn default() -> Self {
-        Scope { routes: UNSET, page: Network::Nym, fonts: Faces::default() }
+        Scope { routes: UNSET, page: Network::Nym, site: String::new(), fonts: Faces::default() }
     }
 }
 
@@ -47,5 +51,6 @@ pub fn swap(scope: &mut Scope) {
     let was = page();
     set_page(scope.page);
     scope.page = was;
+    swap_page_site(&mut scope.site);
     swap_faces(&mut scope.fonts);
 }

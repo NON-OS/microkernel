@@ -61,8 +61,10 @@ pub(in crate::browser::fetch) fn land_nav(
             }
         }
         (Phase::Decrypt | Phase::Done, Some(raw)) => {
-            /* document.cookie on this page reads the jar it was loaded from. */
+            /* document.cookie on this page reads the jar it was loaded from,
+             * and what the page pulls in is first party to its site only. */
             crate::browser::cookie::set_page(job.net());
+            crate::browser::cookie::set_page_site(&job.url.host);
             /* Where relative links, redirects and scripts resolve from now. */
             state.base = Some(job.url.clone());
             if !redirect(&raw) {

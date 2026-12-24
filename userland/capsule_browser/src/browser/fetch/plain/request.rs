@@ -30,7 +30,8 @@ use crate::browser::http;
 /// address at the wall clock `now_ms`.
 pub(in crate::browser::fetch) fn request(f: &Fetch, now_ms: i64) -> String {
     let now = crate::browser::cookie::unix_secs(now_ms);
-    let cookie = crate::browser::cookie::request_header(f.net(), &f.url, now);
+    let cookie = f.cookies.then(|| crate::browser::cookie::request_header(f.net(), &f.url, now));
+    let cookie = cookie.flatten();
     match f.post.as_deref() {
         None if f.keep => http::request::build_keep_alive(&f.url, cookie.as_deref()),
         post => http::request::build(&f.url, post, cookie.as_deref()),

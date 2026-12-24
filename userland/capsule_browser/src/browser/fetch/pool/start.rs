@@ -64,7 +64,9 @@ impl Pool {
         /* A SOCKS proxy the reader set is never stacked on a network's. */
         let reusable = kept && (via.is_none() || way.proxied());
         let idle = if reusable { self.take_idle(w, &url) } else { None };
-        let fetch = match idle.and_then(|idle| reuse(w, idle, url.clone())) {
+        /* What a page pulls in: its cookies only from the page's own site. */
+        let cookies = crate::browser::cookie::first_party(&url);
+        let mut fetch = match idle.and_then(|idle| reuse(w, idle, url.clone(), cookies)) {
             Some(f) => f,
             None if !self.make_room(w, &url, way.proxied()) => return Err(Refused::Busy),
             /* Every stream at the proxy is held: wait for one, as for a
@@ -72,6 +74,7 @@ impl Pool {
             None if !w.room(way) => return Err(Refused::Busy),
             None => open(w, url, via).map_err(Refused::Failed)?,
         };
+        fetch.cookies = cookies;
         self.live.push(fetch);
         self.live.last_mut().ok_or(Refused::Failed("socket failed"))
     }

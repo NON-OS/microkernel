@@ -59,6 +59,7 @@ impl Fetch {
             hold: None,
             not_before: 0,
             silent_base: None,
+            cookies: true,
         }
     }
 
