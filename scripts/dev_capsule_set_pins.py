@@ -46,7 +46,7 @@ PINS = {
     "tools/nonos_seal/__main__.py": ['capsules.DEVELOPMENT = not cfg["release"]', BRANCH,
                                      "    if capsules.DEVELOPMENT:\n        capsules.ATTR, capsules.SCOPE = attr, "
                                      "dev_scope.slugs(step, attr)\n    # The Go standard library tests",
-                                     'verify.reproduced(step, attr, elf, efi, capsules_out, cfg["release"])'],
+                                     'verify.reproduced(step, attr, signed_root.built(elf), efi, capsules_out, cfg["release"])'],
     "tools/nonos_seal/verify.py": ["rebuilt = nix_build(step, capsules.attr())\n    release_set.refuse(rebuilt, release)"],
 }
 # The set named past capsuleSet, or the seal building one by name, not capsules.attr().
