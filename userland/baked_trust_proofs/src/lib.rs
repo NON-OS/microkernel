@@ -31,6 +31,9 @@ mod starts_tests;
 mod literals_tests;
 
 #[cfg(test)]
+mod starts_tree_tests;
+
+#[cfg(test)]
 mod starts_rerun_tests;
 
 #[cfg(test)]
