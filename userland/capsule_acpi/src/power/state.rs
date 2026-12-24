@@ -54,4 +54,7 @@ pub struct Power {
     /// The batteries were read once: a battery found present or absent
     /// after that was put in or taken out, and is said so.
     pub first_read: bool,
+    /// The machine's heat, as `heat::heat` gave it from the thermal zones,
+    /// carried in the word.
+    pub heat: u64,
 }

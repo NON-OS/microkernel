@@ -25,6 +25,9 @@ mod battery_text;
 mod declared_tests;
 mod dying_tests;
 mod full_tests;
+#[path = "../../../../capsule_acpi/src/power/heat.rs"]
+mod heat;
+mod heat_tests;
 mod impossible_tests;
 mod impossible_word_tests;
 mod info_tests;

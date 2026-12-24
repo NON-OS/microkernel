@@ -30,6 +30,10 @@ const MINUTES_SHIFT: u32 = 16;
 const MINUTES_MASK: u64 = 0xFFFF << MINUTES_SHIFT;
 /// A battery gave a value no battery has (capsule_acpi power/word.rs).
 const IMPOSSIBLE: u64 = 1 << 14;
+/// A thermal zone at or past a mark, and its degrees in bits 32-39
+/// (capsule_acpi power/heat.rs).
+const HOT: u64 = 1 << 15;
+const DEGREES_SHIFT: u32 = 32;
 
 const BATTERY: &str = include_str!("../../../../src/syscall/microkernel/battery.rs");
 const LIBC: &str = include_str!("../../../libc/src/battery.rs");
@@ -80,17 +84,28 @@ fn reports_are_believed_while_fresh() {
     record(odd, 600_000);
     assert_eq!(state(600_000), Some(odd));
     assert_eq!(battery(600_000), Battery::Present, "an impossible value is no charge");
+    // The heat rides on the word and leaves the charge as it is.
+    let hot = 57 | BATTERY_PRESENT | DISCHARGING | HOT | (92 << DEGREES_SHIFT);
+    record(hot, 700_000);
+    assert_eq!(state(700_000), Some(hot));
+    assert_eq!(battery(700_000), Battery::Percent(57), "the heat leaves the charge as it is");
+    // On a machine with no battery too.
+    record(HOT | (92 << DEGREES_SHIFT), 800_000);
+    assert_eq!(battery(800_000), Battery::Absent);
+    assert_eq!(state(800_000), Some(HOT | (92 << DEGREES_SHIFT)));
 }
 
 /// MkAcpiPower takes the known bits and nothing else: the charge, the
-/// flags, the minutes' known bit, the impossible bit and the minutes; bit
-/// 15 and 32 up are refused.
+/// flags, the minutes' known bit, the impossible bit, the minutes, the hot
+/// bit and the degrees; bit 40 up is refused.
 #[test]
-fn the_word_knows_the_minutes_and_nothing_past_them() {
+fn the_word_knows_the_minutes_the_heat_and_nothing_past_them() {
     assert_eq!(MINUTES_MASK, 0xFFFF_0000);
-    assert_eq!(KNOWN_BITS, 0xFFFF_7FFF);
+    assert_eq!(KNOWN_BITS, 0xFF_FFFF_FFFF);
     assert_ne!(KNOWN_BITS & IMPOSSIBLE, 0);
-    for bit in [15, 32, 40, 63] {
+    assert_ne!(KNOWN_BITS & HOT, 0);
+    assert_eq!(KNOWN_BITS & (0xFF << DEGREES_SHIFT), 0xFF << DEGREES_SHIFT);
+    for bit in [40, 41, 48, 63] {
         assert_eq!(KNOWN_BITS & (1 << bit), 0, "bit {bit}");
     }
 }
