@@ -94,4 +94,6 @@ mod sleep_pkg_tests;
 #[cfg(test)]
 mod sleep_tests;
 #[cfg(test)]
+mod thermal_passive_fixture_tests;
+#[cfg(test)]
 mod thermal_zones_tests;

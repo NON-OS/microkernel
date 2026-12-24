@@ -17,6 +17,7 @@
 mod button_tests;
 mod cut;
 mod fan_tests;
+mod fixture_tests;
 mod passive_tests;
 mod pool_rig;
 mod pool_tests;

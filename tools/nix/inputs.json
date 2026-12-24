@@ -1062,7 +1062,8 @@
    "src/arch/x86_64/acpi/hw/sleep.rs",
    "src/arch/x86_64/acpi/power_button/words.rs",
    "src/arch/x86_64/acpi/tables/sdt/entry_count.rs",
-   "userland/acpi_aml_proofs"
+   "userland/acpi_aml_proofs",
+   "userland/capsule_acpi/test/thermal-passive.aml"
   ],
   "md": [],
   "signed": []
@@ -12254,6 +12255,7 @@
    "userland/capsule_acpi/src/power/word.rs",
    "userland/capsule_acpi/src/server/run.rs",
    "userland/capsule_acpi/src/sleep",
+   "userland/capsule_acpi/test/thermal-passive.aml",
    "userland/capsule_desktop_shell/src/state/indicators/battery_text",
    "userland/nonos_aml/src/aei",
    "userland/nonos_aml/src/apei",
