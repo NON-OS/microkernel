@@ -169,6 +169,8 @@ mod wait_inv;
 #[cfg(test)]
 mod wait_load_tests;
 #[cfg(test)]
+mod waiter_room_load_tests;
+#[cfg(test)]
 mod walk_ops;
 #[cfg(test)]
 mod walk_tests;
