@@ -14,17 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::proto::{
+    close_request, feed_request, open_request, pause_request, read_status, read_stream_id,
+    resume_request, E_AGAIN, E_BUSY, E_NODEV,
+};
+use nonos_audio_proto::{
+    output_message, output_status_request, read_output_status, OUTPUT_NOT_ANSWERING,
+    OUTPUT_REPLY_LEN, STREAMS_TAKEN,
+};
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
-use super::proto::{close_request, feed_request, open_request, pause_request, read_status, read_stream_id, resume_request, E_AGAIN, E_NODEV};
-use nonos_audio_proto::{output_message, output_status_request, read_output_status, OUTPUT_NOT_ANSWERING, OUTPUT_REPLY_LEN};
 
 const SERVICE_NAME: &[u8] = b"audio.server";
 const REQUEST_ID: u32 = 1;
 const CALL_TIMEOUT_MS: u64 = 1000;
 
-pub enum FeedResult { Fed, WouldBlock }
+pub enum FeedResult {
+    Fed,
+    WouldBlock,
+}
 
-pub struct AudioClient { port: u64, stream_id: u32 }
+pub struct AudioClient {
+    port: u64,
+    stream_id: u32,
+}
 
 impl AudioClient {
     pub fn connect() -> Result<AudioClient, &'static str> {
@@ -54,6 +66,7 @@ impl AudioClient {
             // This machine has no output the system can play on: ask why, and
             // say it in the words the user reads instead of a bare refusal.
             E_NODEV => return Err(output_message(self.output_status().0)),
+            E_BUSY => return Err(STREAMS_TAKEN),
             s if s < 0 => return Err("audio.server open rejected"),
             _ => {}
         }
