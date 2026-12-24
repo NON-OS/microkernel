@@ -16,6 +16,8 @@
 
 //! Painting and hit testing a dialog, both from `parts`.
 
+use alloc::vec::Vec;
+
 use super::Dialog;
 use crate::decorations::Rect;
 use crate::design::scale::scale;
@@ -38,8 +40,10 @@ impl Dialog<'_> {
         let ink = |c: Opaque| if self.state.disabled { r.disabled } else { c };
         let top = |y: u32| i32::try_from(y).unwrap_or(i32::MAX);
         if let Some(t) = p.title {
-            let title = text::truncate(self.title, t.w, Self::title_px());
-            text::left(fb, t.x, top(t.y), &title, ink(r.text), Self::title_px());
+            for (i, line) in p.title_lines.iter().enumerate() {
+                let y = t.y.saturating_add(p.title_step.saturating_mul(i as u32));
+                text::left(fb, t.x, top(y), line, ink(r.text), Self::title_px());
+            }
         }
         for (i, line) in p.lines.iter().enumerate() {
             let y = p.text.y.saturating_add(p.step.saturating_mul(i as u32));
@@ -84,5 +88,15 @@ impl Dialog<'_> {
         let spans = text::wrap(self.body, p.text.w, px);
         let wide = |&(s, e): &(usize, usize)| text::width(&self.body[s..e], px) > p.text.w;
         spans.len() > p.lines.len() || spans.iter().any(wide)
+    }
+
+    /// Whether the dialog drawn at `at` shows every word it holds: its title
+    /// on the lines it wraps to, none cut, and its body uncut (`cut`).
+    pub fn whole(&self, at: Rect) -> bool {
+        let p = self.parts(at);
+        let title = p.title.is_some()
+            && p.title_lines.join(" ")
+                == self.title.split_whitespace().collect::<Vec<_>>().join(" ");
+        title && !self.cut(at)
     }
 }

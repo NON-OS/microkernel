@@ -25,7 +25,7 @@ use crate::widgets::{text, Button};
 impl Dialog<'_> {
     /// Across: `SPACE.xl` each side of the widest of the title, the body on
     /// one line, the note and the row of buttons, capped at `DIALOG_W`.
-    /// Down: `SPACE.xl` above and below everything, the line of the title, the
+    /// Down: `SPACE.xl` above and below everything, the lines of the title, the
     /// the lines of the body at that width, at most `DIALOG_LINES` or `body_lines`,
     /// the note and, with any button, `SPACE.xl` and a button row,
     /// then the shadow.
@@ -38,7 +38,7 @@ impl Dialog<'_> {
         let n = self.lines(w.saturating_sub(pad * 2), self.most() as usize).len() as u32;
         let note = if self.note.is_empty() { 0 } else { Self::sm() + Self::lh() };
         let row = if self.buttons.is_empty() { 0 } else { pad + Button::height() };
-        let stack = Self::title_h() + Self::block(n) + note + row;
+        let stack = self.title_h(w.saturating_sub(pad * 2)) + Self::block(n) + note + row;
         (w, stack.saturating_add(pad * 2).saturating_add(Self::drop()))
     }
 

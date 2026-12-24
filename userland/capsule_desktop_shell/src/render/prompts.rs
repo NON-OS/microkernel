@@ -8,7 +8,9 @@
 //! it lands.
 
 use alloc::string::String;
+use core::sync::atomic::{AtomicBool, Ordering};
 
+use nonos_libc::slice::debug_held::debug_line_if_held;
 use nonos_toolkit::widgets::{Dialog, Rect};
 
 use super::menu_view::bounds;
@@ -76,6 +78,24 @@ pub fn paint(ctx: &Context, here: fn(Prompt) -> bool) {
     };
     let focus = if ctx.dialog_focus.focused() == Choice::Act { 0 } else { 1 };
     draw(&mut surface(ctx), words.seen(at).focus(focus), at, &ctx.prompt_pointer);
+    said_cut(ctx);
+}
+
+/// Whether the prompt painted last left words out, so a run of paints of
+/// one prompt says it once.
+static LEFT_OUT: AtomicBool = AtomicBool::new(false);
+
+/// Says on the held log, once each time it begins, that the prompt up
+/// leaves words out on this screen at this text size: a booted run reads
+/// from it that every word of every prompt was drawn.
+fn said_cut(ctx: &Context) {
+    let cut = !says_all(ctx);
+    if cut && !LEFT_OUT.swap(true, Ordering::Relaxed) {
+        let _ = debug_line_if_held(b"[PROMPT] the prompt up leaves words out at this size");
+    }
+    if !cut {
+        LEFT_OUT.store(false, Ordering::Relaxed);
+    }
 }
 
 /// The prompt that is up, and the index of its button under the point.
@@ -89,6 +109,12 @@ pub fn hit(ctx: &Context, x: i32, y: i32) -> Option<(Prompt, Option<usize>)> {
 /// `Dialog` drawn here still cuts it. Approve then answers nothing.
 pub fn cut(ctx: &Context) -> bool {
     shown(ctx).is_some_and(|(_, words, at)| words.warn_cut.is_some() && words.dialog(at).cut(at))
+}
+
+/// Whether the prompt that is up draws every word it holds, its title and
+/// its body, on the canvas and at the text size in force; false with none up.
+pub fn says_all(ctx: &Context) -> bool {
+    shown(ctx).is_some_and(|(_, words, at)| words.seen(at).whole(at))
 }
 
 /// The buttons the pointer hovers of the shell and holds on the prompt that is up.

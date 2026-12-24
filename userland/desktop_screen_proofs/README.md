@@ -11,7 +11,8 @@ The menus and the power-off prompt of the desktop, drawn on the host through the
 | [`tests/screens/main.rs`](tests/screens/main.rs#L21 "deflate") | the deflate, PNG, shot and golden files of `boot_screen_proofs` and `setup_screen_proofs`, mounted as they are |
 | [`tests/switch/main.rs`](tests/switch/main.rs#L43 "fifty") | the window switcher with fifty windows open at two Text sizes, its own binary |
 | [`tests/toasts/main.rs`](tests/toasts/main.rs#L50 "three") | the toasts' panel full, one notice of each level, at two Text sizes, its own binary |
-| `tests/goldens/` | 18 frames: 4 states at 1920x1080, 2560x1440 and 3840x2160 pixels, the top quarter of 2 battery frames at 1920x1080, 2 switcher frames and 2 toast frames at 1920x1080 |
+| [`tests/canvases/main.rs`](tests/canvases/main.rs#L51 "CANVASES") | the desktop on the 1024x768 canvas of a screen with no GPU, and on the 3840x2160 canvas, its own binary |
+| `tests/goldens/` | 35 frames: 4 states at 1920x1080, 2560x1440 and 3840x2160 pixels, the top quarter of 2 battery frames at 1920x1080, 2 switcher frames and 2 toast frames at 1920x1080; and 17 of `tests/canvases/`: every menu, power off, both battery tooltips, the switcher and the toasts at the usual Text size and the largest on the 1024x768 canvas, and the tooltips, switcher and toasts on the 3840x2160 canvas |
 
 ## What it proves
 
@@ -26,8 +27,9 @@ The menus and the power-off prompt of the desktop, drawn on the host through the
 | At the largest Text size on every canvas, every line the battery can be said in is whole in the bar's tooltip and fits the lock screen's width | [`desktop.rs:100`](tests/screens/desktop.rs#L100 "every_battery_line_is_whole") |
 | With fifty windows open, after four presses of Alt+Tab, the switcher rings the fifth and says under its row "Music  5 of 50", at the usual size and at the largest, where its cells grow so each name reads whole | [`main.rs:67`](tests/switch/main.rs#L67 "desktop_07_switch_fifty") |
 | With three notices up, an info, a warning and an error as long as a toast holds, the panel lists them oldest at the top, each whole in its box, at the usual size and at the largest, where the two long ones wrap onto a second line | [`main.rs:67`](tests/toasts/main.rs#L67 "desktop_09_toasts_three") |
+| On a 1024x768 framebuffer canvas every menu, power off, the battery tooltips, the switcher and the toasts read whole at the usual Text size and at the largest, where the power-off prompt wraps its title rather than cut it; on 3840x2160 the tooltips, switcher and toasts too. A 4K screen with no EDID size gets the 1920x1080 canvas drawn twice over, which the other frames hold | [`main.rs:160`](tests/canvases/main.rs#L160 "the_desktop_on") |
 
-Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`desktop.rs:141`](tests/screens/desktop.rs#L141 "the scale")). The 14 frames of the menus, prompt and battery are one test, because the scale is one setting for the process; the switcher's and the toasts' are binaries of their own for the same reason ([`desktop.rs:150`](tests/screens/desktop.rs#L150 "One test")).
+Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`desktop.rs:141`](tests/screens/desktop.rs#L141 "the scale")). The 14 frames of the menus, prompt and battery are one test, because the scale is one setting for the process; the switcher's, the toasts' and the two canvases' are binaries of their own for the same reason ([`desktop.rs:150`](tests/screens/desktop.rs#L150 "One test")).
 
 ## Run it
 
