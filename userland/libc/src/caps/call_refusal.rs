@@ -69,7 +69,10 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
         (Send, -1) | (Call, -1) => {
             or_spent!("the endpoint is not held with the right to send, or to pass a capability on")
         }
-        (Send, -22) | (Call, -22) => "that is not an endpoint, or the message is over 64 bytes",
+        (Send, -22) | (Call, -22) => {
+            "that is not an endpoint, the message is over 64 bytes, or the receiver has no free \
+             slot for the capability sent with it"
+        }
         (Send, -32) | (Call, -32) => {
             "the call was cancelled: the endpoint was taken back, or the receiver ended"
         }
