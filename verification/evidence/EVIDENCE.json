@@ -1285,7 +1285,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/BoxRules.lean",
-          "sha256": "2dc057808a7e5711fd32f6f5a3df3ce2367ec81cc6987ca7df222cdfaf4fd1be"
+          "sha256": "9259aad33dd932cecb748c90691eb83123daef3011202c8c1c9b271f0ae4e973"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/BroadcastHalves.lean",
