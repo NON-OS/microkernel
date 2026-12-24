@@ -22,6 +22,9 @@ use nonos_libc::logged;
 use crate::constants::status::{STATUS_FD, STATUS_LU};
 use crate::report;
 
+const DOWN: &str =
+    "driver.e1000: link down: the cable is out, or nothing answers at its other end\n";
+
 #[test]
 fn bring_up_logs_ctrl_and_status_in_hex() {
     report::up(0x0014_0248, 0x0000_0083);
@@ -43,9 +46,9 @@ fn the_link_is_logged_on_each_change_with_speed_and_duplex() {
     assert_eq!(
         logged(),
         [
-            "driver.e1000: link down\n",
+            DOWN,
             "driver.e1000: link up 1000 Mb/s full duplex\n",
-            "driver.e1000: link down\n",
+            DOWN,
             "driver.e1000: link up 10 Mb/s half duplex\n",
         ]
     );

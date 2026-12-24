@@ -35,7 +35,7 @@ mod pci_write;
 mod steps;
 
 pub use deadline::{uptime_ms, Deadline};
-pub use debug::{logged, mk_debug};
+pub use debug::{logged, mk_debug, take_logged};
 pub use devices::{mk_device_list, present, Bar, DeviceRecord};
 pub use devices::{BAR_KIND_MMIO, BAR_KIND_PIO, BUS_KIND_PCI};
 pub use entropy::{crypto_random, entropy, Entropy};

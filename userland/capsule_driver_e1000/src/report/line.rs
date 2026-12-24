@@ -19,14 +19,18 @@
 
 use nonos_libc::slice::bytes::debug_line;
 
+/// Bytes a line holds, its newline included: room for the longest line
+/// said, a link down and what it means.
+const LINE_MAX: usize = 96;
+
 pub struct Line {
-    buf: [u8; 64],
+    buf: [u8; LINE_MAX],
     len: usize,
 }
 
 impl Line {
     pub fn new(start: &[u8]) -> Self {
-        let mut line = Self { buf: [0; 64], len: 0 };
+        let mut line = Self { buf: [0; LINE_MAX], len: 0 };
         line.push(start);
         line
     }
