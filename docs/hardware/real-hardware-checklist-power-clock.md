@@ -31,7 +31,7 @@ capsule); on Standard, the bar and Proofs are the test.
 - [ ] Press the power button once, briefly: the desktop power choice
       appears, as it did before this capsule. Nothing powers off by itself.
 - [ ] In the Terminal: `log acpi > acpi.txt`. It should hold, in order:
-      `[ACPI] build: power only` ([`release/mod.rs:38`](../../userland/capsule_acpi/src/release/mod.rs#L38 "Line")), `[ACPI] EC data=...` ([`userland/capsule_acpi/src/boot/say.rs:27`](../../userland/capsule_acpi/src/boot/say.rs#L27 "Line"))
+      `[ACPI] build: power only` ([`release/mod.rs:48`](../../userland/capsule_acpi/src/release/mod.rs#L48 "Line")), then `Hot plug is off in this release: ...` and `Runtime wake is off in this release: ...` ([`release/mod.rs:50`](../../userland/capsule_acpi/src/release/mod.rs#L50 "HOTPLUG_AT_START")), `[ACPI] EC data=...` ([`userland/capsule_acpi/src/boot/say.rs:27`](../../userland/capsule_acpi/src/boot/say.rs#L27 "Line"))
       (ports and GPE), the `_REG failed in 0 scopes` ([`bringup_say.rs:29`](../../userland/capsule_acpi/src/boot/bringup_say.rs#L29 "Str")) and `_INI` lines, `inventory: N devices` ([`report.rs:53`](../../userland/capsule_acpi/src/boot/report.rs#L53 "Line")),
       `GPEs armed ...` ([`userland/capsule_acpi/src/boot/sci.rs:88`](../../userland/capsule_acpi/src/boot/sci.rs#L88 "Line")), `[ACPI] sci irq=...` ([`broker/acpi/sci.rs:71`](../../src/hardware/broker/acpi/sci.rs#L71 "Line")), `first publish pass done` ([`first.rs:51`](../../userland/capsule_acpi/src/boot/first.rs#L51 "Line")),
       and `power battery=yes charge=57 ac=offline` ([`power/say.rs:23`](../../userland/capsule_acpi/src/power/say.rs#L23 "Line"); again on each change),

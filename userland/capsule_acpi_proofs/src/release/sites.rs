@@ -26,7 +26,7 @@ const S5: &str = include_str!("../../../capsule_acpi/src/sleep/start.rs");
 const BTP: &str = include_str!("../../../capsule_acpi/src/power/alarm.rs");
 const OFF: &str = include_str!("../../../capsule_acpi/src/power/off/serve.rs");
 const BUTTON: &str = include_str!("../../../capsule_acpi/src/power/off/button.rs");
-const NOTIFY: &str = include_str!("../../../capsule_acpi/src/server/notify.rs");
+pub const NOTIFY: &str = include_str!("../../../capsule_acpi/src/server/notify.rs");
 pub const REPLY: &str = include_str!("../../../capsule_acpi/src/server/reply.rs");
 
 /// A gate the power-only build turns off, as `release::on(Part::X)` reads.

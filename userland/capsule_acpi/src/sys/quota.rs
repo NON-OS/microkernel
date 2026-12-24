@@ -43,6 +43,8 @@ pub enum Kind {
     EcBehind,
     /// The event registers could not be reached during an SCI.
     SciUnreachable,
+    /// A driver asked for a part this release leaves off (`release`).
+    OffInRelease,
 }
 
 #[derive(Debug, Default)]
