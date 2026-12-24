@@ -14,11 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod avih;
 pub mod entry;
 pub mod folders;
 pub mod kind;
 pub mod media;
 pub mod probe;
 pub mod says;
-pub mod thumb;
 pub mod scan;
+pub mod thumb;

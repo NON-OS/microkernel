@@ -9774,6 +9774,7 @@
    "userland/capsule_image_codec/src/protocol",
    "userland/capsule_image_codec/src/server/handlers/decode_sized.rs",
    "userland/capsule_image_codec/src/server/outputs.rs",
+   "userland/capsule_video_player/src/catalog/avih.rs",
    "userland/capsule_video_player/src/catalog/thumb.rs",
    "userland/image_codec_proofs",
    "userland/image_paint_proofs/fixtures/misc/alphabf32.bmp",
