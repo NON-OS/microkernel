@@ -32,6 +32,7 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_CAPS_CEILING     := 0x100000179
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_linux_box
 CAPSULE_DEV_ONLY         := 1
+CAPSULE_KIND             := runtime
 CAPSULE_LABEL            := Linux box
 CAPSULE_SUMMARY          := Runs one Linux program in the box its caller names.
 # The store, and nothing else: no network service, no person's files
