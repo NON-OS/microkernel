@@ -23,8 +23,7 @@ use super::super::scan::find_devices;
 use super::super::tables;
 use super::super::types::GpioController;
 use super::crs::parse_gpio_crs;
-use super::hid_match::hid_is_gpio_controller;
-use super::sideband::community_pids;
+use super::sideband::{community_pids, is_gpio_controller};
 use super::uid::parse_uid;
 
 /// Enumerate GPIO controllers from the ACPI DSDT/SSDT, returning those with
@@ -33,7 +32,7 @@ use super::uid::parse_uid;
 pub fn enumerate_gpio_controllers() -> Vec<GpioController> {
     let mut out = Vec::new();
     for aml in tables::aml_blocks() {
-        for scope in find_devices(&aml, hid_is_gpio_controller) {
+        for scope in find_devices(&aml, is_gpio_controller) {
             let mut ctl = GpioController::new(scope.hid);
             ctl.name = scope.name;
             ctl.uid = parse_uid(scope.body).unwrap_or(0);

@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Intel PCH GPIO communities behind SBREG_BAR: port ids per `_HID`, each
-//! community window, and SBREG_BAR decoded from the BAR0 of the P2SB bridge.
+//! community window, SBREG_BAR decoded from the BAR0 of the P2SB bridge,
+//! and which `_HID`s name a GPIO controller the I2C driver knows a layout
+//! for.
 
-use crate::arch::x86_64::acpi::hid_id::id_matches;
+use crate::arch::x86_64::acpi::hid_id::{id_matches, is_static_gpio_controller};
 
 /// Length of the register window of one community: 64 KiB, recalled: unverified.
 const COMMUNITY_LEN: u64 = 0x1_0000;
@@ -50,6 +52,12 @@ const TABLE: &[(&[u8], &[u8])] = &[
 /// when it is not one whose windows live behind SBREG_BAR.
 pub(super) fn community_pids(hid: &[u8; 8]) -> &'static [u8] {
     TABLE.iter().find(|(id, _)| id_matches(hid, id)).map_or(&[], |(_, pids)| pids)
+}
+
+/// True for every GPIO controller `_HID` the I2C driver knows a layout for:
+/// one with a sideband entry here, or one whose window `_CRS` gives.
+pub(crate) fn is_gpio_controller(hid: &[u8; 8]) -> bool {
+    !community_pids(hid).is_empty() || is_static_gpio_controller(hid)
 }
 
 /// The window of a community: SBREG_BAR plus its port id in bits 23:16, which is

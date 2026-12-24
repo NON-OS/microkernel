@@ -48,7 +48,7 @@ audio	Conexant, Cirrus Logic and other HDA codecs	2017-2026	2	14f1:* 1013:* 111d
 audio	AMD ACP (laptop microphones and speakers on some boards)	2019-2026	2	1022:15e2	-	-	P3	detected only
 input	I2C-HID touchpads on Intel LPSS (Skylake to Meteor Lake)	2017-2026	1	8086:9d60 8086:a368 8086:02e8 8086:a0e8 8086:51e8 8086:7acc 8086:7a4c 8086:7e78	userland/capsule_driver_i2c_pci/src/constants/device_info.rs	nonos-capsule-driver-i2c-pci	P1	listed through Meteor Lake-P; works on the Gemini Lake laptop of the 6 October report
 input	I2C-HID on Arrow Lake, Lunar Lake, Panther Lake LPSS	2024-2026	1	-	userland/capsule_driver_i2c_pci/src/constants/device_info.rs	nonos-capsule-driver-i2c-pci	P1	not in the table; ids to be read from the parts' datasheets
-input	I2C-HID on AMD (AMDI0010)	2018-2026	1	acpi:AMDI0010	src/arch/x86_64/acpi/aml/controller/hid_match.rs	nonos-capsule-driver-i2c-pci	P1	matched; never booted on an AMD laptop
+input	I2C-HID on AMD (AMDI0010)	2018-2026	1	acpi:AMDI0010	src/arch/x86_64/acpi/hid_id.rs	nonos-capsule-driver-i2c-pci	P1	matched; never booted on an AMD laptop
 input	i8042 PS/2 keyboard and touchpad	2017-2026	1	acpi:PNP0303 acpi:PNP0F13	userland/nonos_aml/src/legacy/kind.rs	nonos-capsule-driver-ps2-input	-	works on the Gemini Lake laptop of the 6 October report; _CID honoured
 input	Embedded controller, battery, AC, lid	2017-2026	1	acpi:PNP0C09 acpi:PNP0C0A acpi:ACPI0003 acpi:PNP0C0D	src/arch/x86_64/acpi/aml/power_devices.rs	kernel	P1	matched; battery and EC never reported from a real laptop on main
 input	HID over SPI touchpads and keyboards	2021-2026	3	acpi:PNP0C51	userland/nonos_aml/src/serial/hid_spi_types.rs	nonos-capsule-driver-spi-hid	P3	driver exists, in no image

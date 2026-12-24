@@ -55,27 +55,27 @@
   },
   {
     "name": "gpio-hid-sideband-unmatched",
-    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
-    "old": "!community_pids(hid).is_empty()\n",
-    "new": "community_pids(hid).is_empty() && false\n",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
+    "old": "!community_pids(hid).is_empty() ||",
+    "new": "community_pids(hid).is_empty() && false ||",
     "test": "",
     "args": [],
     "crate": "userland/acpi_aml_proofs"
   },
   {
     "name": "gpio-hid-amd-unmatched",
-    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
-    "old": ".chain(AMD.iter())",
-    "new": ".chain(AMD[..0].iter())",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": ".chain(AMD_GPIO.iter())",
+    "new": ".chain(AMD_GPIO[..0].iter())",
     "test": "",
     "args": [],
     "crate": "userland/acpi_aml_proofs"
   },
   {
     "name": "gpio-hid-static-unmatched",
-    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
-    "old": "STATIC_ONLY.iter().chain(",
-    "new": "STATIC_ONLY[..0].iter().chain(",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "INTEL_GPIO_STATIC.iter().chain(",
+    "new": "INTEL_GPIO_STATIC[..0].iter().chain(",
     "test": "",
     "args": [],
     "crate": "userland/acpi_aml_proofs"

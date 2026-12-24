@@ -23,7 +23,6 @@
 
 mod crs;
 mod enumerate;
-mod hid_match;
 mod sideband;
 mod uid;
 

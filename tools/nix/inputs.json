@@ -1047,7 +1047,6 @@
    "src/arch/x86_64/acpi/aml/controller/memory32.rs",
    "src/arch/x86_64/acpi/aml/crs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
-   "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs",
    "src/arch/x86_64/acpi/aml/power_devices.rs",
