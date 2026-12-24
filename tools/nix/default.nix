@@ -49,7 +49,15 @@ let
   lockFileList = pkgs.writeText "nonos-lock-files.txt"
     (lib.concatMapStrings (f: lib.removePrefix (toString src.root + "/") (toString f) + "\n") lockFiles);
 
-  sbom = import ./sbom.nix { inherit pkgs lib pins userland lockFiles self; inherit (cargo) gitTree; };
+  # The bill of materials also lists the crates of the lock of NON-OS/STARKs,
+  # which the prover a capsule embeds is vendored from (periodic.nix); that
+  # lock is in the flake input, outside the tree, so the advisory scan, which
+  # reads tree paths, does not take it from lockFileList.
+  sbom = import ./sbom.nix {
+    inherit pkgs lib pins userland self;
+    inherit (cargo) gitTree;
+    lockFiles = lockFiles ++ [ (starks + "/Cargo.lock") ];
+  };
   artifacts = import ./artifacts.nix { inherit pkgs lib pins capsules userland image sbom; };
 
   # One build, configured: nonos.toml as written, and each profile with the
