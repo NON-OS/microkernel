@@ -38,6 +38,7 @@ mod allocator;
 mod boot_args;
 mod carry;
 mod carry_evidence;
+mod carry_firmware;
 mod cpu;
 mod entry;
 mod entry_calls;
@@ -114,6 +115,11 @@ mod trust {
 mod floor {
     include!(concat!(env!("OUT_DIR"), "/floor.rs"));
 }
+
+/// The numbers and sizes of the firmware modules, from the kernel, which
+/// reads them.
+#[path = "../../src/arch/aarch64/apple/firmware_modules.rs"]
+mod firmware_modules;
 
 use core::panic::PanicInfo;
 

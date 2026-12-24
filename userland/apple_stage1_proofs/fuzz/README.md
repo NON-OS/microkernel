@@ -9,6 +9,7 @@ under `ci`.
 | Target | Input |
 |---|---|
 | `adt_dart` | An M5-shaped ADT with two DARTs, damaged by the byte edits of the input, or the input itself |
+| `carry_firmware` | The bytes behind the boot evidence, where the trackpad firmware is looked for |
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 

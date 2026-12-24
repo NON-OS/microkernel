@@ -41,7 +41,7 @@ Not yet shown:
 - the interrupt window of the DockChannel (0x14000 into the block,
   [`adt_mtp.rs:37`](../../nonos-apple-stage1/src/adt_mtp.rs#L37 "WINDOWS")), through which TX and RX are signalled;
 - the firmware of the trackpad on a real trackpad: it comes from macOS, and
-  no step puts it beside the kernel yet ([firmware.md](firmware.md));
+  no installer step puts it behind the kernel yet ([firmware.md](firmware.md));
 - a run on the M5.
 
 ## Parts

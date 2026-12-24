@@ -131,9 +131,11 @@ def main():
     c.subprocess.run = run
     tmp_dir = Path(a.stage).resolve().parent
     obj = tmp_dir / "kernel-check-object.bin"
-    trailer, record = Path(a.trailer).read_bytes(), Path(a.record).read_bytes()
-    carried = ev.append(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()), trailer, record)
-    obj.write_bytes(carried)
+    # The trailer, the record, and stand-ins for the manifest and the file of
+    # the trackpad: the virt machine has no trackpad, so none is read.
+    blocks = [Path(a.trailer).read_bytes(), Path(a.record).read_bytes(),
+              b"a manifest", bytes(range(251)) * 401]
+    obj.write_bytes(ev.append(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()), blocks))
     rela = (c.symbol(a.elf, "__rela_start"), c.symbol(a.elf, "__rela_end"))
     measured = ev.measure(Path(a.stage).read_bytes(), rela, c.symbol(a.elf, "__load_end"))
     code, lines, tmp = c.boot(a.qemu, str(obj), c.LOADS[0], a.deadline, True,
@@ -143,7 +145,7 @@ def main():
     if placed.exists():
         block, _, _, end, _ = struct.unpack("<5Q", placed.read_bytes()[:40])
         in_use.append((block, end))
-    bad = ev.check(tmp, c.VIRT_RAM, in_use, trailer, record, measured)
+    bad = ev.check(tmp, c.VIRT_RAM, in_use, blocks, measured)
     steps = [int(l.split()[-1], 16) for l in lines if l.startswith("[STAGE1] status")]
     if not steps or steps[-1] != ENTERED:
         bad.append(f"the stage did not enter the kernel: steps {[hex(s) for s in steps]}")
@@ -186,7 +188,7 @@ def main():
     if bad:
         sys.exit(1)
     print("apple-kernel: the stage entered the kernel; its log and the panel hold every step")
-    print(f"apple-kernel: the stage handed its trailer, record and measurement {measured.hex()}")
+    print(f"apple-kernel: the stage handed its trailer, record, trackpad firmware and measurement {measured.hex()}")
 
 
 if __name__ == "__main__":

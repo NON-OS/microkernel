@@ -35,7 +35,7 @@ installer, not in a list of commands typed by hand.
 
 Hold the power button until the startup options appear and choose
 `NONOS`. iBoot enters the stage with the panel lit, and the stage
-draws, on a black screen, top left ([`stage/boot.rs:66`](../../nonos-apple-stage1/src/stage/boot.rs#L66 "NONOS"),
+draws, on a black screen, top left ([`stage/boot.rs:68`](../../nonos-apple-stage1/src/stage/boot.rs#L68 "NONOS"),
 [`survey.rs:30`](../../nonos-apple-stage1/src/survey.rs#L30 "panel"), [`stage/tree.rs:54`](../../nonos-apple-stage1/src/stage/tree.rs#L54 "kernel"), [`stage/stop.rs:77`](../../nonos-apple-stage1/src/stage/stop.rs#L77 "NoKernel")):
 
     NONOS first stage for Apple silicon
@@ -54,7 +54,7 @@ turn the machine off.
 ## What the panel must show
 
 Every line readable, with: SoC t0x8142 (the
-console prints every hex value with its 0x, [`stage/boot.rs:76`](../../nonos-apple-stage1/src/stage/boot.rs#L76 "SoC")); the
+console prints every hex value with its 0x, [`stage/boot.rs:78`](../../nonos-apple-stage1/src/stage/boot.rs#L78 "SoC")); the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
 core being the tenth, and that core MPIDR, whose low byte (Aff0) the

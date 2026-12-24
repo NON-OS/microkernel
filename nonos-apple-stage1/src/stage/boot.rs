@@ -27,6 +27,7 @@ use crate::adt::Adt;
 use crate::boot_args::{self, BootArgs};
 use crate::carry::{self, Carried};
 use crate::carry_evidence::Evidence;
+use crate::carry_firmware::Firmware;
 use crate::fbcon::Console;
 use crate::machine::{self, Machine};
 
@@ -43,9 +44,10 @@ pub(super) struct Booted {
     /// The end of the image of the stage, bss included.
     pub end: u64,
     pub carried: Carried,
-    /// What the stage keeps reading: itself, then the image of the kernel.
+    /// What the stage keeps reading: itself, then all it carries.
     pub kept_end: u64,
     pub evidence: Evidence,
+    pub firmware: Firmware,
 }
 
 /// `len` bytes of physical memory at `at`, MMU off.
@@ -112,10 +114,12 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
         Ok(c) => c,
         Err(_) => stop(&mut con, Stop::BadCarry),
     };
-    // What the stage keeps reading: itself, the kernel, the evidence after.
+    // What the stage keeps reading: itself, the kernel, the evidence and the
+    // firmware after.
     let Ok(evidence) = super::evidence::find(carried, end, args.top_of_kernel_data) else {
         stop(&mut con, Stop::BadCarry)
     };
-    let kept_end = evidence.end;
-    Booted { args, con, adt, m, end, carried, kept_end, evidence }
+    let firmware = super::evidence::firmware(carried, &evidence, args.top_of_kernel_data);
+    let kept_end = firmware.end;
+    Booted { args, con, adt, m, end, carried, kept_end, evidence, firmware }
 }

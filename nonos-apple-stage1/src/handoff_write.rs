@@ -23,8 +23,9 @@ static mut HANDOFF: MaybeUninit<BootHandoffV1> = MaybeUninit::zeroed();
 static mut MAP: MaybeUninit<[MemoryMapEntry; MAX_RUNS]> = MaybeUninit::zeroed();
 static mut MODULES: MaybeUninit<[Module; MAX_MODULES]> = MaybeUninit::zeroed();
 
-/// The trailer, record and measurement of the stage.
-pub const MAX_MODULES: usize = 3;
+/// The trailer, record and measurement of the stage, and the manifest and
+/// file of the trackpad firmware.
+pub const MAX_MODULES: usize = 5;
 
 /// The fewest seed bytes taken as a seed: the 32 of the record.
 pub const MIN_SEED: usize = 32;
@@ -49,7 +50,7 @@ pub struct Facts<'a> {
     pub video: &'a Video,
     /// Pixel rows the console of the stage has drawn.
     pub drawn_rows: u64,
-    /// The evidence of the stage for the kernel to check, at most MAX_MODULES.
+    /// What the stage hands the kernel beside itself, at most MAX_MODULES.
     pub modules: &'a [Module],
 }
 
