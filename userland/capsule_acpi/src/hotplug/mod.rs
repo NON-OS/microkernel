@@ -22,6 +22,7 @@
 mod arrive;
 mod cover;
 mod dock;
+mod dock_words;
 mod eject;
 mod functions;
 mod leave;

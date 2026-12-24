@@ -19,6 +19,7 @@
 //! A dock that is gone without an eject took everything that names it in
 //! `_EJD` with it.
 
+use super::dock_words::{DOCKED, NOT_DOCKED, UNDOCKED};
 use super::leave::leave;
 use crate::boot::{evaluator, path, Acpi};
 use crate::sys::log::Line;
@@ -36,9 +37,11 @@ pub fn docked(acpi: &mut Acpi, id: Id) -> bool {
     if ok {
         acpi.hotplug.docked.push(id);
         l.str(b": docked").end();
+        Line::new(DOCKED).end();
         super::release::lock_in(acpi, id);
     } else {
         l.str(b": _DCK(1) did not dock").end();
+        Line::new(NOT_DOCKED).end();
     }
     ok
 }
@@ -58,4 +61,5 @@ pub fn undocked(acpi: &mut Acpi, id: Id) {
         leave(acpi, d);
     }
     Line::new(b"hotplug ").str(path(&acpi.aml, id).as_bytes()).str(b": undocked").end();
+    Line::new(UNDOCKED).end();
 }
