@@ -26,12 +26,22 @@ use super::preset::Preset;
 /// The ceiling of a strict box, files and pages together.
 pub const STRICT: u64 = 512 << 20;
 
+/// The most `mem:<MiB>` may name: under the memory the personality tells
+/// every guest the machine has (file/system/declared/sizes.rs, MEMORY), so
+/// no box is promised more than the machine is said to hold.
+pub const MOST_MIB: u64 = 2047;
+
 /// The ceiling a preset gives a run, and none for a preset without one.
 pub fn ceiling(preset: Preset) -> Option<u64> {
     match preset {
         Preset::Strict => Some(STRICT),
         Preset::Offline | Preset::Allow | Preset::Learn => None,
     }
+}
+
+/// The ceiling of a run: the one its box word named, else its preset's.
+pub fn ceiling_of(named: Option<u64>, preset: Preset) -> Option<u64> {
+    named.or(ceiling(preset))
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

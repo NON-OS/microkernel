@@ -44,7 +44,7 @@ fn the_demo_reports_exactly_its_two_refusals() {
     let p = parse(b"strict").unwrap();
     let h = box_hash(&p);
     let want = format!(
-        "BOX REPORT v2\n  policy   strict {}\n  allowed  write /tmp\n  allowed  read the image, read-only\n  allowed  network none\n  allowed  execve, each program held to this box\n  refused  2\n    write         1  /home/out.txt\n    network       1  an internet socket\n  exit     0\n  {SOURCE}\n",
+        "BOX REPORT v2\n  policy   strict {}\n  allowed  write /tmp\n  allowed  read the image, read-only\n  allowed  network none\n  allowed  execve, each program held to this box\n  allowed  memory 512 MiB, files and pages together\n  refused  2\n    write         1  /home/out.txt\n    network       1  an internet socket\n  exit     0\n  {SOURCE}\n",
         hex(&h)
     );
     assert_eq!(report(&p, &h, &demo(), Some(TTY | EXEC), &ran(0)), want);

@@ -52,6 +52,9 @@ pub fn allowed(policy: &BoxPolicy, granted: Option<u64>) -> Vec<String> {
         true => "execve, each program held to this box".to_string(),
         false => "execve none".to_string(),
     });
+    if let Some(bytes) = super::memory::ceiling_of(policy.memory, policy.preset) {
+        out.push(alloc::format!("memory {} MiB, files and pages together", bytes >> 20));
+    }
     out
 }
 

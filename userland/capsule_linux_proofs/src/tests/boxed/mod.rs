@@ -33,6 +33,7 @@ mod learn_tests;
 mod memory_family_tests;
 mod memory_tests;
 mod memory_wiring_tests;
+mod memory_word_tests;
 mod net_report_tests;
 mod preset_refusal_tests;
 mod preset_tests;

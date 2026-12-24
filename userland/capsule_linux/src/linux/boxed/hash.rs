@@ -44,6 +44,12 @@ pub fn box_hash(policy: &BoxPolicy) -> [u8; 32] {
         false => dests_hash(&policy.dests),
     };
     h.update(&dests);
+    // A ceiling `mem:<MiB>` named; the preset's own is not hashed, so a box
+    // that names none hashes as it did before the item was taken.
+    if let Some(bytes) = policy.memory {
+        h.update(b"mem");
+        h.update(&bytes.to_be_bytes());
+    }
     *h.finalize().as_bytes()
 }
 

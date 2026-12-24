@@ -56,7 +56,8 @@ pub fn arm(policy: BoxPolicy, key: Option<[u8; super::frames::KEY_LEN]>) {
     let tally = Tally::default();
     let (connected, learned, app) = Default::default();
     let aside = crate::linux::file::declared::PRIVATE;
-    let memory = super::memory::Ledger::new(super::memory::ceiling(policy.preset), aside);
+    let ceiling = super::memory::ceiling_of(policy.memory, policy.preset);
+    let memory = super::memory::Ledger::new(ceiling, aside);
     *BOX.0.borrow_mut() =
         Some(Armed { policy, hash, tally, key, granted: None, connected, learned, app, memory });
 }

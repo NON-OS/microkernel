@@ -14,21 +14,44 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The items of an `allow:` box, split into its folders and its destinations.
+//! The items of an `allow:` box, split into its folders, its destinations
+//! and, named by `mem:<MiB>`, its memory ceiling (memory.rs).
 
 use alloc::vec::Vec;
 
 use super::folders::folder;
+use super::memory::MOST_MIB;
 
-pub fn allowed(items: &[u8]) -> Result<(Vec<Vec<u8>>, Vec<u8>), &'static str> {
-    let (mut folders, mut nets) = (Vec::new(), Vec::new());
+/// The folders, the destinations, and the memory ceiling in bytes if one
+/// is named.
+pub type Items = (Vec<Vec<u8>>, Vec<u8>, Option<u64>);
+
+pub fn allowed(items: &[u8]) -> Result<Items, &'static str> {
+    let (mut folders, mut nets, mut memory) = (Vec::new(), Vec::new(), None);
     for item in items.split(|b| *b == b',') {
-        match item.strip_prefix(b"net:") {
-            Some(dest) => nets.push(dest),
-            None => folders.push(folder(item)?),
+        if let Some(dest) = item.strip_prefix(b"net:") {
+            nets.push(dest);
+        } else if let Some(mib) = item.strip_prefix(b"mem:") {
+            if memory.replace(mebibytes(mib)? << 20).is_some() {
+                return Err("mem: named twice");
+            }
+        } else {
+            folders.push(folder(item)?);
         }
     }
     folders.sort();
     folders.dedup();
-    Ok((folders, super::dests::list(&nets)?))
+    Ok((folders, super::dests::list(&nets)?, memory))
+}
+
+/// `<MiB>` as plain decimal digits, from 1 to MOST_MIB.
+fn mebibytes(word: &[u8]) -> Result<u64, &'static str> {
+    if word.is_empty() || word.len() > 4 || !word.iter().all(u8::is_ascii_digit) {
+        return Err("mem: takes a number of MiB");
+    }
+    let n = word.iter().fold(0u64, |n, d| n * 10 + u64::from(d - b'0'));
+    match n {
+        1..=MOST_MIB => Ok(n),
+        _ => Err("mem: is past the memory a box may hold"),
+    }
 }

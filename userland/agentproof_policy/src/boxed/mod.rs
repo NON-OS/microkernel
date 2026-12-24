@@ -29,6 +29,8 @@ pub mod folders;
 pub mod hash;
 #[path = "../../../capsule_linux/src/linux/boxed/items.rs"]
 pub mod items;
+#[path = "../../../capsule_linux/src/linux/boxed/memory.rs"]
+pub mod memory;
 #[path = "../../../capsule_linux/src/linux/boxed/preset.rs"]
 pub mod preset;
 #[path = "../../../capsule_linux/src/linux/boxed/terminal_run.rs"]
