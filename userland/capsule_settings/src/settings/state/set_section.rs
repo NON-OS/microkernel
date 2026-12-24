@@ -22,11 +22,17 @@ use super::model::State;
 use super::nym_cover_probe::probe_nym_cover;
 use super::track_scroll::track_scroll;
 use super::wifi::enter::enter_wifi;
+use super::wifi::pass::clear_passphrase;
 
 /// Select a section. Entering Wi-Fi or Network enumerates adapters and re-reads
 /// net_core, so both pages show the link as it is; neither scans, because a scan
 /// blocks on the driver and would freeze the panel on navigation.
 pub fn set_section(state: &mut State, section: Section) {
+    // A passphrase typed for a network is wiped once the Wi-Fi page is
+    // left, as on Escape: it is not kept for a join never asked for.
+    if section != Section::Wifi {
+        clear_passphrase(state);
+    }
     state.section = section;
     state.editing = false;
     if matches!(section, Section::Wifi | Section::Network) {

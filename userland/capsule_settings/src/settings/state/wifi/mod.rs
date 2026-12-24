@@ -27,6 +27,7 @@ pub mod extra;
 pub mod join;
 pub mod kinds;
 pub mod pass;
+pub mod pass_words;
 pub mod pending;
 pub mod pending_tick;
 pub mod radio;

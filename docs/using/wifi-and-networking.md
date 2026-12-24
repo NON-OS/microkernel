@@ -29,7 +29,7 @@ A passphrase is 8 to 63 characters, or 64 hex digits ([`psk.rs:18`](../../userla
 
 One note in the interface is older than this code. The `Connection` card in Settings reads `WPA2-Personal or open. WPA3 (SAE) cannot be joined.` ([`wifi.rs:30`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L30 "WPA2-Personal or open")). The drivers' code is what runs: WPA3-Personal joins, open networks do not.
 
-A hidden network cannot be joined in this release. Settings joins only the highlighted network from its scan list, and there is no field to type a network name ([`join.rs:27`](../../userland/capsule_settings/src/settings/state/wifi/join.rs#L27 "highlighted network")). The drivers can probe by name for a network saved as hidden ([`mod.rs:26`](../../userland/nonos_wifi_client/src/join_wire/mod.rs#L26 "hidden")), but nothing in this release saves a network that way ([`store.rs:43`](../../userland/nonos_wifi_client/src/saved/store.rs#L43 "hidden: false")).
+A hidden network cannot be joined in this release. Settings joins only the highlighted network from its scan list, and there is no field to type a network name ([`join.rs:28`](../../userland/capsule_settings/src/settings/state/wifi/join.rs#L28 "highlighted network")). The drivers can probe by name for a network saved as hidden ([`mod.rs:26`](../../userland/nonos_wifi_client/src/join_wire/mod.rs#L26 "hidden")), but nothing in this release saves a network that way ([`store.rs:43`](../../userland/nonos_wifi_client/src/saved/store.rs#L43 "hidden: false")).
 
 ## Limits in this release
 
