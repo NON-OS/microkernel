@@ -29,6 +29,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 intel_display_proofs = { path = ".." }
+nonos_edid = { path = "../../nonos_edid" }
+nonos_modes = { path = "../../nonos_modes" }
 
 [workspace]
 members = ["."]
@@ -39,6 +41,13 @@ debug = 1
 [[bin]]
 name = "ddc_reply"
 path = "fuzz_targets/ddc_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mode_pick"
+path = "fuzz_targets/mode_pick.rs"
 test = false
 doc = false
 bench = false
