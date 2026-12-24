@@ -24,16 +24,16 @@ const NET_GLYPH_W_LOGICAL: u32 = 16;
 const SEARCH_GLYPH_W_LOGICAL: u32 = 15;
 
 pub(super) fn batt_glyph_w() -> u32 {
-    BATT_GLYPH_W_LOGICAL * ui_font::scale()
+    BATT_GLYPH_W_LOGICAL * ui_font::glyph_scale()
 }
 
 pub(super) fn net_glyph_w() -> u32 {
-    NET_GLYPH_W_LOGICAL * ui_font::scale()
+    NET_GLYPH_W_LOGICAL * ui_font::glyph_scale()
 }
 
 #[cfg(feature = "desktop-dock")]
 pub(super) fn search_glyph_w() -> u32 {
-    SEARCH_GLYPH_W_LOGICAL * ui_font::scale()
+    SEARCH_GLYPH_W_LOGICAL * ui_font::glyph_scale()
 }
 
 /// The room the magnifier takes in the cluster, its gap after it included;

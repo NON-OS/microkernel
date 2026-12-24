@@ -26,7 +26,7 @@ use super::search_box::battery_w;
 use crate::render::layout::menubar_rect;
 use crate::render::measure_aa::measure_aa_bytes;
 #[cfg(feature = "desktop-dock")]
-use crate::render::ui_font::scale;
+use crate::render::ui_font::glyph_scale;
 use crate::render::ui_font::STATUS_PX;
 use crate::state::Context;
 
@@ -48,6 +48,6 @@ pub(super) fn cluster_x(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<u32>
 pub(super) fn search_box(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<(u32, u32, u32)> {
     let bar = menubar_rect(ctx.width);
     let x = cluster_x(ctx, btext, when)? + battery_w(btext) + net_glyph_w() + gap();
-    let y = bar.y + (bar.h - 10 * scale()) / 2;
+    let y = bar.y + (bar.h - 10 * glyph_scale()) / 2;
     Some((x, y, search_glyph_w()))
 }
