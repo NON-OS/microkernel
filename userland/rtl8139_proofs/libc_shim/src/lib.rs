@@ -36,7 +36,7 @@ mod steps;
 
 pub use claim::{mk_device_claim, mk_pio_grant};
 pub use clock::{uptime_ms, Deadline};
-pub use debug::{logged, mk_debug};
+pub use debug::{logged, mk_debug, take_logged};
 pub use devices::{mk_device_list, present, Bar, DeviceRecord};
 pub use devices::{BAR_KIND_MMIO, BAR_KIND_PIO, BUS_KIND_PCI};
 pub use dma::{dma_flags, line_up, mk_dma_map, DmaMapOut, MK_DMA_MAP_DMA32};

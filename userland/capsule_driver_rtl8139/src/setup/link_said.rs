@@ -1,0 +1,43 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The link state the console last heard. net_core asks for the link every
+//! second (OP_LINK_STATUS), and nothing said when it changed: a cable
+//! pulled out showed on the console only as `[NET-CORE] link down on the
+//! bound interface`, naming no card. The first state read, and each one
+//! that differs from the one last said, is said once.
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct LinkSaid(Option<bool>);
+
+impl LinkSaid {
+    pub const fn new() -> Self {
+        Self(None)
+    }
+
+    /// The console line the link read `up` now calls for: none when that
+    /// is the state last said.
+    pub fn line(&mut self, up: bool) -> Option<&'static [u8]> {
+        if self.0 == Some(up) {
+            return None;
+        }
+        self.0 = Some(up);
+        Some(if up { UP } else { DOWN })
+    }
+}
+
+const UP: &[u8] = b"rtl8139: link up\n";
+const DOWN: &[u8] = b"rtl8139: link down: the cable is out, or nothing answers at its other end\n";

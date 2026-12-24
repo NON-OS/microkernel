@@ -17,11 +17,13 @@
 mod claim;
 mod dma;
 mod driver;
+mod link_said;
 mod pci;
 mod pio_grant;
 mod rollback;
 mod sequence;
 
 pub use driver::Driver;
+pub use link_said::LinkSaid;
 pub use pci::command;
 pub use sequence::run;
