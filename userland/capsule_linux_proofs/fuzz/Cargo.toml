@@ -157,4 +157,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "install_archive"
+path = "fuzz_targets/install_archive.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
