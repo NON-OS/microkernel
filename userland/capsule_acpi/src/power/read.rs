@@ -52,6 +52,16 @@ pub fn find(devices: &[DeviceInfo]) -> Power {
 /// an EC that did not answer this once says nothing about the battery.
 /// _STA as it answered is returned, for the bring-up trace.
 pub fn read_info(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) -> Result<u64, Fault> {
+    let s = read_presence(b, aml, eval)?;
+    if b.present {
+        read_bix(b, aml, eval);
+    }
+    Ok(s)
+}
+
+/// _STA alone: a battery found absent forgets what it last said, so no
+/// charge of one taken out is ever reported again.
+fn read_presence(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) -> Result<u64, Fault> {
     let s = match sta(aml, eval, b.id) {
         Ok(s) => s,
         Err(f) => {
@@ -62,11 +72,33 @@ pub fn read_info(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) -> Result<
     (b.unread, b.present) = (false, s & BATTERY != 0);
     if !b.present {
         (b.info, b.status) = (None, None);
-        return Ok(s);
     }
+    Ok(s)
+}
+
+fn read_bix(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) {
     let bix = call(aml, eval, b.id, *b"_BIX").and_then(|v| parse_bix(&v));
     b.info = bix.or_else(|| call(aml, eval, b.id, *b"_BIF").and_then(|v| parse_bif(&v)));
-    Ok(s)
+}
+
+/// After a Notify on the battery, whatever its value: _STA again, since
+/// firmware that says an insertion or a removal with 0x80 alone, or with a
+/// bus or device check (0x00, 0x01), is common; and the information on
+/// 0x81, on a battery just put in, or when none was read. True when the
+/// information was read.
+pub fn read_notified(
+    b: &mut Battery,
+    aml: &mut Aml,
+    eval: &mut Eval<'_>,
+    value: u8,
+) -> (Result<u64, Fault>, bool) {
+    let was = b.present;
+    let s = read_presence(b, aml, eval);
+    let info = s.is_ok() && b.present && (value == 0x81 || !was || b.info.is_none());
+    if info {
+        read_bix(b, aml, eval);
+    }
+    (s, info)
 }
 
 pub fn read_status(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) {

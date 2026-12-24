@@ -18,7 +18,8 @@
 //! 12.11): an EC (PNP0C09) whose EmbeddedControl region holds the battery
 //! and adapter registers; a battery (PNP0C0A) whose _BST and _BIX fill
 //! named packages from those fields by Index; an adapter (ACPI0003) whose
-//! _PSR and a lid (PNP0C0D) whose _LID each read one bit.
+//! _PSR and a lid (PNP0C0D) whose _LID each read one bit. A battery that can
+//! be taken out answers _STA from a third bit (`removable`).
 
 use crate::enc::*;
 
@@ -28,7 +29,24 @@ fn put(pkg: &str, i: u64, value: &[u8]) -> Vec<u8> {
 }
 
 pub fn tables() -> Vec<u8> {
-    let units = [skip(0x40 * 8), unit("B0ST", 8), unit("ADPS", 1), unit("LIDS", 1), skip(6)];
+    with_sta(&ret(&int(0x1F)))
+}
+
+/// _STA says the battery is in while the EC's BATP bit is set: 0x1F, else
+/// 0x0F (present, enabled and working, no battery in the bay).
+pub fn removable() -> Vec<u8> {
+    with_sta(&cat(&[&if_(&name("BATP"), &ret(&int(0x1F))), &ret(&int(0x0F))]))
+}
+
+fn with_sta(sta: &[u8]) -> Vec<u8> {
+    let units = [
+        skip(0x40 * 8),
+        unit("B0ST", 8),
+        unit("ADPS", 1),
+        unit("LIDS", 1),
+        unit("BATP", 1),
+        skip(5),
+    ];
     let words = ["B0RR", "B0RC", "B0FC", "B0DC", "B0DV"].map(|n| unit(n, 16));
     let mut bix: Vec<Vec<u8>> = (0..16).map(|_| int(0)).collect();
     bix.extend(["BAT-57", "0001", "LION", "NONOS"].map(string));
@@ -44,7 +62,7 @@ pub fn tables() -> Vec<u8> {
     ]);
     let bat = cat(&[
         &name_obj("_HID", &int(0x0A0C_D041)),
-        &method("_STA", 0, &ret(&int(0x1F))),
+        &method("_STA", 0, sta),
         &name_obj(b, &package(4, &[int(0), int(0), int(0), int(0)])),
         &name_obj(x, &package(20, &bix)),
         &method("_BST", 0, &bst),

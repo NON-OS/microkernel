@@ -49,4 +49,7 @@ pub struct Power {
     pub critical: bool,
     /// Readings owed before the minute's poll.
     pub retry: super::retry::Retry,
+    /// The batteries were read once: a battery found present or absent
+    /// after that was put in or taken out, and is said so.
+    pub first_read: bool,
 }

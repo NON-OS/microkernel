@@ -17,10 +17,11 @@
 //! The laptop's embedded controller: where its registers sit, and the
 //! tables loaded with them holding a reading.
 
-use super::laptop::tables;
+use super::laptop::{removable, tables};
 use crate::rig::Rig;
 
-/// The EC's register map: state, the AC (bit 0) and lid (bit 1) byte, then
+/// The EC's register map: state, the AC (bit 0), lid (bit 1) and battery-in
+/// (bit 2, read by `removable` alone) byte, then
 /// 16-bit words: rate, remaining, last full, design, voltage.
 pub const STATE: u64 = 0x40;
 pub const BITS: u64 = 0x41;
@@ -34,6 +35,18 @@ pub const VOLTS: u64 = 0x4A;
 /// register's value, a 16-bit word from RATE on.
 pub fn laptop(regs: &[(u64, u16)]) -> Rig {
     let mut r = Rig::new(&tables()).connected();
+    for &(at, v) in regs {
+        r.probe.bytes.insert((3, at), v as u8);
+        if at >= RATE {
+            r.probe.bytes.insert((3, at + 1), (v >> 8) as u8);
+        }
+    }
+    r
+}
+
+/// The laptop whose battery can be taken out, its EC's bytes as `laptop`.
+pub fn removable_laptop(regs: &[(u64, u16)]) -> Rig {
+    let mut r = Rig::new(&removable()).connected();
     for &(at, v) in regs {
         r.probe.bytes.insert((3, at), v as u8);
         if at >= RATE {
