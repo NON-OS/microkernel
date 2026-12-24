@@ -34,7 +34,8 @@ pub(crate) fn rows() -> Option<(u32, u32, u32)> {
     Some((TOP.load(Ordering::Relaxed), next, CELL_H))
 }
 
-/// Draw no more: a stop notice now owns the foot of the panel.
+/// Draw no more: a stop notice now owns the foot of the panel, or userspace
+/// the whole of it.
 pub(crate) fn release() {
     BASE.store(0, Ordering::Release);
 }

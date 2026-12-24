@@ -25,6 +25,7 @@ use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use super::panel_draw::{line, scroll, translated};
 use crate::boot::handoff::{pixel_format, FramebufferInfo};
+use crate::kernel_core::init::framebuffer;
 use crate::sys::boot_log::get_char_bitmap;
 
 use super::panel_draw::{CELL_H, CELL_W};
@@ -85,7 +86,8 @@ pub(crate) fn start(fb: &FramebufferInfo) {
 }
 
 /// One byte of console output, drawn while the boot log is not yet on the
-/// screen; a byte another CPU is drawing over is dropped, never waited on.
+/// screen and no display driver has the framebuffer; a byte another CPU is
+/// drawing over is dropped, never waited on.
 pub(crate) fn write_byte(ch: u8) {
     let base = BASE.load(Ordering::Acquire);
     // With the MMU off every access is Device memory, where an Apple core
@@ -93,6 +95,7 @@ pub(crate) fn write_byte(ch: u8) {
     let shared = translated();
     if base == 0
         || crate::sys::boot_log::has_screen()
+        || framebuffer::taken()
         || shared && BUSY.swap(true, Ordering::Acquire)
     {
         return;
