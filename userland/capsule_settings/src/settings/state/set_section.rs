@@ -34,9 +34,11 @@ pub fn set_section(state: &mut State, section: Section) {
         enter_wifi(state);
     }
     // Asked each time the Network page opens: the cover profile net.nym runs
-    // and what it lets through, beside the default route.
+    // and what it lets through, beside the default route, and whether the
+    // clock can judge a certificate.
     if section == Section::Network {
         state.nym_cover = probe_nym_cover();
+        state.clock = super::clock_probe::probe_clock();
     }
     // Asked in full each time the page opens: every destination this
     // machine has sent to since boot.

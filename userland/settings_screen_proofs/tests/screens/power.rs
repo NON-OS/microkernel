@@ -100,7 +100,7 @@ fn reached_by_keyboard_at_every_text_size() {
     }
 }
 
-fn shot(s: &State) -> Shot {
+pub fn shot(s: &State) -> Shot {
     let (w, h) = (s.win_w, s.win_h);
     let mut px = vec![0u32; (w * h) as usize];
     paint(s, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
@@ -146,6 +146,7 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     reached_by_keyboard_at_every_text_size();
     crate::keys::every_page_is_read_to_its_end_by_keyboard();
     values_fit_at_every_text_size();
+    crate::clock::values_fit_at_every_text_size();
     for (name, step) in
         [("settings_power_usual", 1), ("settings_power_largest", text_scale::step_count() - 1)]
     {
@@ -153,5 +154,6 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
         key(&mut s, KEY_END);
         check(name, &shot(&s));
     }
+    crate::clock::matches_its_golden();
     text_scale::set_steps(1);
 }

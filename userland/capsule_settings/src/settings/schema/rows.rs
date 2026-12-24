@@ -36,6 +36,7 @@ pub enum Live {
     MachineKey,
     AudioOutput,
     NymCover,
+    Clock,
     Bt(BtLive),
     Battery,
     PowerProfile,

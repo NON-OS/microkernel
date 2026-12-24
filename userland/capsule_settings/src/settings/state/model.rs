@@ -77,6 +77,9 @@ pub struct State {
     /// What the kernel said of the battery the last time Power asked.
     pub battery: super::power::Battery,
     pub nym_cover: NymCover,
+    /// Whether the clock could judge a certificate the last time the
+    /// Network page opened.
+    pub clock: super::clock::Clock,
     /// What the network stack said it has sent since boot, the last time
     /// the Privacy page asked.
     pub sent: super::sent::Sent,

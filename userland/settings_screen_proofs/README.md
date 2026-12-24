@@ -11,7 +11,8 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 | [`tests/screens/power.rs`](tests/screens/power.rs#L17 "Power card") | the Power card by keyboard alone, its values held to their column, and its goldens at the usual and largest text |
 | [`tests/screens/keys.rs`](tests/screens/keys.rs#L17 "Every page") | every page read to its end by keyboard alone |
-| `tests/goldens/` | the frames the Power card is held to, written by `SETUP_GOLDEN=update` |
+| [`tests/screens/clock.rs`](tests/screens/clock.rs#L17 "clock") | the Network page's Clock row, its words, its floor and its golden |
+| `tests/goldens/` | the frames the Power card and the Network page are held to, written by `SETUP_GOLDEN=update` |
 
 ## What it proves
 
@@ -21,6 +22,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | The mount names each module of Settings once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
 | On a 1080p canvas at every text size, End and Page Down bring the whole Power card into view, though the cursor never stops on its rows; every value it can show fits its column; and the page matches its goldens at the usual and largest text | [`power.rs:145`](tests/screens/power.rs#L145 "the_power_card_is_reached") |
 | On a 1080p canvas at every text size, End, Home and Page Down reach both ends of every page, Wi-Fi and Bluetooth among them, whose keys walk their own lists | [`keys.rs:31`](tests/screens/keys.rs#L31 "every_page_is_read") |
+| The Network page reads the clock as Tor, Nym and the browser judge it, against the floor each holds it to; a clock that is unset or wrong says "Set the clock to use Tor, Nym and secure sites", its values fit their column at every text size, and the page matches its golden with the clock unset | [`clock.rs:46`](tests/screens/clock.rs#L46 "a_clock_that_is_not_right") |
 
 ## Run it
 

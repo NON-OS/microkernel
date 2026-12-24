@@ -19,6 +19,8 @@ pub mod audio_output;
 pub mod audio_output_probe;
 pub mod cache;
 pub mod cached_value;
+pub mod clock;
+pub mod clock_probe;
 pub mod current_field;
 pub mod current_slot;
 pub mod cursor_down;
