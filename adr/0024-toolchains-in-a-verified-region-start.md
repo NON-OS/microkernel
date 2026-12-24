@@ -22,7 +22,7 @@ kernel call. Nothing here is built.
 | [ends](0024-toolchains-in-a-verified-region-start-ends.md) | what a killed caller leaves, the hashes claim, how a run ends with its starter |
 | [chain](0024-toolchains-in-a-verified-region-start-chain.md) | a program of the own bundle started by a run: depth, live count, charge, ceiling, errnos; the clients that start one and the files they read on the [clients](0024-toolchains-in-a-verified-region-start-clients.md) page |
 | [table](0024-toolchains-in-a-verified-region-start-table.md) | the release table in the trust set, its ledger and build checks, the `TOOL_TREES` rows, the rooted gate |
-| [bounds](0024-toolchains-in-a-verified-region-start-bounds.md) | the caps ceiling, the broker entry, the local form, the environment, what a hostile input can do |
+| [bounds](0024-toolchains-in-a-verified-region-start-bounds.md) | the caps ceiling, the broker entry, the local form, the environment, what a hostile input can do; how a started program finds its bundle on the [paths](0024-toolchains-in-a-verified-region-start-paths.md) page |
 | [units](0024-toolchains-in-a-verified-region-start-units.md) | the units in order, the review class and gate of each |
 | [tests](0024-toolchains-in-a-verified-region-start-tests.md) | each test and the planted revert it catches |
 | [conditions](0024-toolchains-in-a-verified-region-start-conditions.md) | each condition of the review of the draft and where it is met |
