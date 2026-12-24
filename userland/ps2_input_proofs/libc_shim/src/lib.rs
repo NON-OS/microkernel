@@ -36,8 +36,9 @@ pub use broker::{
 };
 pub use debug::{mk_debug, take_debug};
 pub use input::{
-    mk_input_event_post, take_events, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
-    INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
+    mk_input_event_post, refuse_posts, take_events, InputEvent, INPUT_KIND_BUTTON_DOWN,
+    INPUT_KIND_BUTTON_UP, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_POINTER_REL,
+    INPUT_KIND_WHEEL,
 };
 pub use port::{attach, mk_pio_read, mk_pio_release, mk_pio_write, Attached, Port};
 pub use time::{mk_idle_ms, mk_uptime_ms, slept_ms, Deadline};

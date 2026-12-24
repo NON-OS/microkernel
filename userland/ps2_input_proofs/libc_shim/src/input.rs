@@ -18,7 +18,7 @@
 //! record layout and the kind numbers are the ones in
 //! userland/libc/src/surface_registry/types.rs.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 pub const INPUT_KIND_KEY_DOWN: u16 = 0;
 pub const INPUT_KIND_KEY_UP: u16 = 1;
@@ -42,10 +42,24 @@ pub struct InputEvent {
 
 thread_local! {
     static EVENTS: RefCell<Vec<InputEvent>> = const { RefCell::new(Vec::new()) };
+    static REFUSE: Cell<u64> = const { Cell::new(0) };
+}
+
+/// The errno the kernel answers a post with when its input queue is full.
+const ENOMEM: i64 = 12;
+
+/// The next `n` posts find the queue full: refused, and not kept.
+pub fn refuse_posts(n: u64) {
+    REFUSE.with(|r| r.set(n));
 }
 
 pub fn mk_input_event_post(ev: *const InputEvent) -> i64 {
     let event = load(ev);
+    let left = REFUSE.with(Cell::get);
+    if left > 0 {
+        REFUSE.with(|r| r.set(left - 1));
+        return -ENOMEM;
+    }
     EVENTS.with(|e| e.borrow_mut().push(event));
     0
 }

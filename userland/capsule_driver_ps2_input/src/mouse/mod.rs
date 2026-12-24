@@ -14,11 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod axis;
+// The rule HID over I2C says its dropped touchpad input by.
+#[path = "../../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
+mod dropped;
 mod event;
 mod packet;
 mod parser;
 mod post;
 mod ring;
+pub use dropped::MouseDrops;
 pub use parser::MouseParser;
 pub use post::publish as publish_mouse;
 pub use ring::MouseRing;

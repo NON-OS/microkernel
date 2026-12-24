@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use crate::mouse::{MouseParser, MouseRing};
+use crate::mouse::{MouseDrops, MouseParser, MouseRing};
 use crate::poll::{Counters, Drainer};
 use crate::server::reinits::Reinits;
 use crate::setup::Driver;
@@ -24,6 +24,8 @@ pub struct Context {
     pub drainer: Drainer,
     pub mouse: MouseParser,
     pub mouse_ring: MouseRing,
+    /// Mouse events dropped on the way to the system, and the run of them.
+    pub mouse_drops: MouseDrops,
     pub last_kbd_seq: u64,
     pub last_aux_seq: u64,
     /// The lock LEDs as last sent to the keyboard; None before the first.
@@ -41,6 +43,7 @@ impl Context {
             drainer: Drainer::new(),
             mouse,
             mouse_ring: MouseRing::new(),
+            mouse_drops: MouseDrops::new(),
             last_kbd_seq: 0,
             last_aux_seq: 0,
             leds_sent: None,

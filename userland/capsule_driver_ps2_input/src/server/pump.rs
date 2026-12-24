@@ -33,8 +33,12 @@ pub fn pump(ctx: &mut Context, prev_buttons: &mut u8) {
         let _ = mk_irq_ack(ctx.driver.aux_irq_grant_id);
         drain_ports(ctx);
     }
+    // Packets the driver's own queue had no room for are dropped mouse
+    // input too, counted where the queue counts them.
+    ctx.mouse_drops.note_queue(ctx.mouse_ring.events_dropped);
     while let Some(ev) = ctx.mouse_ring.pop() {
-        let _ = publish_mouse(ev, *prev_buttons);
+        let posted = publish_mouse(ev, *prev_buttons);
+        ctx.mouse_drops.note(u64::from(!posted), posted);
         *prev_buttons = ev.buttons;
     }
 }

@@ -4071,6 +4071,7 @@
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_ps2_input",
    "userland/libc",
    "userland/nonos_keymap",
@@ -14536,6 +14537,7 @@
   ],
   "include": [
    ".cargo",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_ps2_input/src",
    "userland/nonos_keymap",
    "userland/ps2_input_proofs"
