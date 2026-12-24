@@ -54,7 +54,7 @@ so a touch from the program faults.
   address space
   ([`relro.rs:78`](../../src/elf/loader/core/relro.rs#L78 "note_relro_in_asid")),
   MkMunmap trims it
-  ([`munmap.rs:73`](../../src/syscall/microkernel/memory/munmap.rs#L73 "trim_relro_in_asid")),
+  ([`src/syscall/microkernel/memory/munmap.rs:77`](../../src/syscall/microkernel/memory/munmap.rs#L77 "trim_relro_in_asid")),
   and the record goes with the address space.
 - **The barrier.** The round selects the CPUs that run the address space
   and waits for each acknowledgement

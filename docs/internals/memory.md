@@ -47,7 +47,7 @@ A demand fill is charged to a per-group budget under its own leaf lock; past the
 
 ## Address spaces
 
-`create_address_space` takes a fresh PML4 frame and clones the kernel half into it; the user half starts empty. The kernel-half PDPTs are seeded once, so every address space shares them and a later kernel-half mapping reaches all of them. A failed clone removes the space and frees the frame, and the ASID directory names a space only once it is whole ([`src/memory/paging/manager/address_space/create.rs:48`](../../src/memory/paging/manager/address_space/create.rs#L48 "create_address_space")).
+`create_address_space` takes a fresh PML4 frame and clones the kernel half into it; the user half starts empty. The kernel-half PDPTs are seeded once, so every address space shares them and a later kernel-half mapping reaches all of them. A failed clone removes the space and frees the frame, and the ASID directory names a space only once it is whole ([`src/memory/paging/manager/address_space/create.rs:47`](../../src/memory/paging/manager/address_space/create.rs#L47 "create_address_space")).
 
 ## TLB shootdown
 

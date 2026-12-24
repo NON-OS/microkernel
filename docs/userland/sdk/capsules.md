@@ -65,7 +65,7 @@ A tool capsule is embedded and named by the kernel under its feature. For zig-te
 
 | Place | What it adds |
 |---|---|
-| [`Cargo.toml:157`](../../../Cargo.toml#L157 "nonos-capsule-zig-test") | the feature |
+| [`Cargo.toml:163`](../../../Cargo.toml#L163 "nonos-capsule-zig-test") | the feature |
 | [`src/userspace/tool_capsules/dev_tools.rs:53-62`](../../../src/userspace/tool_capsules/dev_tools.rs#L53-L62 "tool.zig-test") | the embedded program, its ports and its capabilities |
 | [`src/userspace/tool_capsules/mod.rs:16`](../../../src/userspace/tool_capsules/mod.rs#L16 "nonos-capsule-zig-test"), [`src/userspace/tool_capsules/spec.rs:16`](../../../src/userspace/tool_capsules/spec.rs#L16 "nonos-capsule-zig-test") and [`src/userspace/tool_capsules/spec.rs:70`](../../../src/userspace/tool_capsules/spec.rs#L70 "nonos-capsule-zig-test") | the feature in the `cfg` lists of the module, of the spawn spec and of the sandbox capability set |
 | [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs:76-77`](../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs#L76-L77 "tool.zig-test") | the service name and namespace among the development apps |

@@ -26,7 +26,7 @@ All the flake rows sit in the `static-hygiene` check
 
 | Tool | What it does | Who runs it |
 |---|---|---|
-| `tools/nonos_agent_learn` | trains a LoRA adapter offline on the examples of forge runs that merged green; the loss is on the answer alone and the order is shuffled from a fixed seed, so a run repeats ([README](../../tools/nonos_agent_learn/README.md)) | the static checks run its examples suite ([`nonos-ci/run-static-checks.sh:6210`](../../nonos-ci/run-static-checks.sh#L6210 "nonos_agent_learn")) |
+| `tools/nonos_agent_learn` | trains a LoRA adapter offline on the examples of forge runs that merged green; the loss is on the answer alone and the order is shuffled from a fixed seed, so a run repeats ([README](../../tools/nonos_agent_learn/README.md)) | the static checks run its examples suite ([`nonos-ci/run-static-checks.sh:6236`](../../nonos-ci/run-static-checks.sh#L6236 "nonos_agent_learn")) |
 | `tools/nonos-linux-keymap` | regenerates `userland/linux_userland/keymap-us.xkb`, the keymap a Wayland guest is given, and prints its new sha256 | nobody: regenerating is a deliberate step. The static checks hold the file to its pin with `scripts/check_keymap.py`, which needs neither tool ([`nonos-ci/run-static-checks.sh:5627-5629`](../../nonos-ci/run-static-checks.sh#L5627-L5629 "check_keymap")) |
 
 ## Build steps
@@ -34,8 +34,8 @@ All the flake rows sit in the `static-hygiene` check
 | Tool | What it does | Who runs it |
 |---|---|---|
 | `tools/nonos-fat-fill` | copies a directory tree into a FAT volume in byte order of the names, since `mcopy -s` walks the host directory order and so gave another image hash and other 8.3 short names on another machine | the ISO boot image ([`mk/30-image.mk:31`](../../mk/30-image.mk#L31 "nonos-fat-fill")) and the USB image ([`mk/21-usb-image.mk:24`](../../mk/21-usb-image.mk#L24 "nonos-fat-fill")) |
-| `tools/nonos-apple-premmu` | reads the built aarch64 kernel and refuses any instruction an Apple core faults on before its MMU is on: an exclusive or LSE atomic, DC ZVA, an SMC or HVC ([README](../../tools/nonos-apple-premmu/README.md)) | `make nonos-mk-apple-kernel-check` ([`mk/20-build.mk:2042-2043`](../../mk/20-build.mk#L2042-L2043 "nonos_apple_premmu.py")) |
-| `tools/nonos-apple-bench` | builds a boot object patched for a guest, boots it on Apple cores under macOS and reads the panel back as text ([the page](../apple/bench.md)) | `make nonos-mk-apple-bench` ([`mk/20-build.mk:2092`](../../mk/20-build.mk#L2092 "tools/nonos-apple-bench")) |
+| `tools/nonos-apple-premmu` | reads the built aarch64 kernel and refuses any instruction an Apple core faults on before its MMU is on: an exclusive or LSE atomic, DC ZVA, an SMC or HVC ([README](../../tools/nonos-apple-premmu/README.md)) | `make nonos-mk-apple-kernel-check` ([`mk/20-build.mk:2070-2071`](../../mk/20-build.mk#L2070-L2071 "nonos_apple_premmu.py")) |
+| `tools/nonos-apple-bench` | builds a boot object patched for a guest, boots it on Apple cores under macOS and reads the panel back as text ([the page](../apple/bench.md)) | `make nonos-mk-apple-bench` ([`mk/20-build.mk:2120`](../../mk/20-build.mk#L2120 "tools/nonos-apple-bench")) |
 | `tools/nonos-dev-check` | checks an app folder on the host with the same code the Terminal runs before `nonos dev build`, and says what that build will say ([README](../../tools/nonos-dev-check/README.md)) | its own test lane ([`tools/nix/test-lanes.json:20`](../../tools/nix/test-lanes.json#L20 "nonos-dev-check")) |
 
 Each row was read from the tool and the line that calls it on 2026-12-20. None

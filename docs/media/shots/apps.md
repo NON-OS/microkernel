@@ -54,7 +54,7 @@ are, so its hash differs from the runner record.
 - The Processes status bar `NO FINDINGS`:
   [`userland/capsule_process_manager/src/pm/ui/status_bar.rs:85`](../../../userland/capsule_process_manager/src/pm/ui/status_bar.rs#L85 "NO FINDINGS").
 - The Network pane rows, the route and Nym cover:
-  [`userland/capsule_settings/src/settings/schema/blocks/network.rs:26`](../../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L26 "Nym cover").
+  [`userland/capsule_settings/src/settings/schema/blocks/network.rs:34`](../../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L34 "Nym cover").
 
 ## Limits
 

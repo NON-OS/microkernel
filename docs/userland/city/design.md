@@ -47,7 +47,7 @@ flowchart LR
 ## Fork, saving and replay
 
 - F forks only a held or playing moment; on a live playhead it does nothing. The fork log starts with a `fork` record naming the parent id, the last parent record kept and the parent chain after it; its clock starts at the cut. [`capsule_city/src/city/timeline.rs:61`](../../../userland/capsule_city/src/city/timeline.rs#L61 "Live") [`recorder/fork.rs:43`](../../../userland/nonos_city/src/recorder/fork.rs#L43 "fork")
-- The parent is saved at once; every log is written whole to `/home/.city/<id>.nevl` each 30 s that it has grown, and a refused save is retried. [`store.rs:28`](../../../userland/capsule_city/src/city/store.rs#L28 "SAVE_EVERY_MS") [`store.rs:73`](../../../userland/capsule_city/src/city/store.rs#L73 "forked")
+- The parent is saved at once; every log is written whole to `/home/.city/<id>.nevl` each 30 s that it has grown, and a refused save is retried. [`userland/capsule_city/src/city/store.rs:30`](../../../userland/capsule_city/src/city/store.rs#L30 "SAVE_EVERY_MS") [`userland/capsule_city/src/city/store.rs:84`](../../../userland/capsule_city/src/city/store.rs#L84 "forked")
 - A recording is opened with its whole fork chain. Each file is read whole, chain and seals checked, before a tape folds it. [`recordings.rs:84`](../../../userland/capsule_city/src/city/recordings.rs#L84 "from_logs")
 
 `fork_tape` refuses a fork whose parent prefix is not the past it names, [`fork.rs:55`](../../../userland/nonos_city/src/recorder/fork.rs#L55 "first"):
@@ -66,8 +66,8 @@ The wire rules for seals and forks are in sections 2 and 5 of [abi/event_log.md]
 ## Modes, looks and art directions
 
 - Modes: Work (the default: goal, five steps, agent cards, code, tests, reviewer), Watch, Command, Spectate and Street. [`mode.rs:27`](../../../userland/capsule_city/src/city/mode.rs#L27 "Mode") [`hud/state.rs:65`](../../../userland/capsule_city/src/city/hud/state.rs#L65 "Work")
-- Looks, stepped with D: ASCII (the first shown), neon megacity, model city, Blueprint. [`looks.rs:38`](../../../userland/capsule_city/src/city/looks.rs#L38 "next") [`app.rs:91`](../../../userland/capsule_city/src/city/app.rs#L91 "Ascii")
-- Art directions, stepped with T: glacier (the default), neon-noir, phosphor, toolkit themes applied by the grade after the look and before the HUD. [`toolkit/src/design/city_theme.rs:109`](../../../userland/toolkit/src/design/city_theme.rs#L109 "CITY_THEMES") [`grade.rs:60`](../../../userland/capsule_city/src/city/grade.rs#L60 "apply")
+- Looks, stepped with D: ASCII (the first shown), neon megacity, model city, Blueprint. [`looks.rs:38`](../../../userland/capsule_city/src/city/looks.rs#L38 "next") [`userland/capsule_city/src/city/app.rs:95`](../../../userland/capsule_city/src/city/app.rs#L95 "Ascii")
+- Art directions, stepped with T: glacier (the default), neon-noir, phosphor, toolkit themes applied by the grade after the look and before the HUD. [`toolkit/src/design/city_theme.rs:109`](../../../userland/toolkit/src/design/city_theme.rs#L109 "CITY_THEMES") [`userland/capsule_city/src/city/grade.rs:65`](../../../userland/capsule_city/src/city/grade.rs#L65 "apply")
 - Z holds the decoration still in every mode, and a still city leaves no trail. [`city_proofs/tests/deco/still.rs:29`](../../../userland/city_proofs/tests/deco/still.rs#L29 "z_stills_the_decoration_in_every_mode")
 
 Pictures of each direction in each look: [directions/](directions/README.md).

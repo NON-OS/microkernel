@@ -61,7 +61,7 @@ The runs of this runbook on booted guests, step by step, with what each one show
   `Why::Attest` ([`userland/nsh_server/src/server/proof.rs:34-35`](../../userland/nsh_server/src/server/proof.rs#L34-L35 "Attest"), [`userland/nsh_server/src/why.rs:59`](../../userland/nsh_server/src/why.rs#L59 "Attest")): the document or the
   entries nsh.front asked nsh.attest for did not come back. The kernel
   printed no `[ATTEST] refused` line, which `MkAttestDoc` prints on every
-  refusal ([`src/syscall/microkernel/attest_doc.rs:59`](../../src/syscall/microkernel/attest_doc.rs#L59 "ATTEST")), so the kernel was not asked for a document, or the entries call
+  refusal ([`src/syscall/microkernel/attest_doc.rs:81`](../../src/syscall/microkernel/attest_doc.rs#L81 "ATTEST")), so the kernel was not asked for a document, or the entries call
   failed; both capsules stayed up (`ps`: nsh.attest idle, nsh.front
   running). nsh.front drops `Event::Refused` and holds no Debug, so the
   host `Why` is shown nowhere on the guest. Which of the two relayed

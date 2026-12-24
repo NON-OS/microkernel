@@ -63,7 +63,7 @@ Four groups of keys never reach the focused window:
   window.
 - Mute, Volume Down, Volume Up and Power go to `desktop_shell` whatever has
   focus (`is_shell_key`,
-  [`userland/capsule_input_router/src/route/shell_keys.rs:42-44`](../../../userland/capsule_input_router/src/route/shell_keys.rs#L42-L44 "is_shell_key")).
+  [`userland/capsule_input_router/src/route/shell_keys.rs:45-47`](../../../userland/capsule_input_router/src/route/shell_keys.rs#L45-L47 "is_shell_key")).
   [Audio](../audio.md#volume-and-the-volume-keys) says what the volume keys do.
   The Power key, from a keyboard or from the [ACPI power
   button](../platform-acpi-power-button.md#the-power-button), asks `Power off and

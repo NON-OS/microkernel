@@ -7,7 +7,7 @@ Part of [Code style](code-style.md).
 Shipping code does not panic. The same scan fails on every pattern in
 `CODE_PATTERNS`: `.unwrap(`, `.expect(`, `panic!`, `todo!(`, `unimplemented!(`,
 `unreachable!(` and `#[allow(dead_code)]`
-(`nonos-verify/src/hygiene/patterns.rs:18-26`). Shipping means the trees in
+([`nonos-verify/src/hygiene/patterns.rs:18-26`](../../nonos-verify/src/hygiene/patterns.rs#L18-L26 "CODE_PATTERNS")). Shipping means the trees in
 `root_dirs`, the kernel, `userland` and four boot and attestation crates, less
 what `skip` leaves out: build output, [proof
 crates](../overview/glossary-peer-list.md#proof-crate), tests, vendored and

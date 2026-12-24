@@ -43,7 +43,7 @@ device ids go to the kernel matcher: `classify_family`
 each mounted by `#[path]` ([`pci.rs:53-54`](../../userland/acpi_replay_proofs/src/pci.rs#L53-L54 "classify_family")). A function no driver claims is named by why it is
 unclaimed. Either the classifier knows no family for it (`no-family`), or its
 family has no driver (`family-without-driver`, which covers bridges, for
-example) ([`pci.rs:58-59`](../../userland/acpi_replay_proofs/src/pci.rs#L58-L59 "Refused")). Only ids are taken from a report. `classify_device` ([`src/hardware/inventory/classify_device.rs:35`](../../src/hardware/inventory/classify_device.rs#L35 "classify_device")), which also
+example) ([`pci.rs:58-59`](../../userland/acpi_replay_proofs/src/pci.rs#L58-L59 "Refused")). Only ids are taken from a report. `classify_device` ([`src/hardware/inventory/classify_device.rs:37`](../../src/hardware/inventory/classify_device.rs#L37 "classify_device")), which also
 reads BARs, is not replayed.
 
 This says which driver the kernel would start for a machine ids. It does

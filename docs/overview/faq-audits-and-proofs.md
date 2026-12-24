@@ -55,7 +55,7 @@ The source behind the answers above, at the commit in the footer.
   - What each profile carries: `profiles` in [`tools/nix/config.nix:109-157`](../../tools/nix/config.nix#L109-L157 "profiles").
 - What happens at shutdown
   - The Power key notice: `POWER_OFF_UNAVAILABLE` in
-    [`userland/capsule_desktop_shell/src/state/system_key.rs:58`](../../userland/capsule_desktop_shell/src/state/system_key.rs#L58 "POWER_OFF_UNAVAILABLE").
+    [`userland/capsule_desktop_shell/src/state/system_key.rs:61`](../../userland/capsule_desktop_shell/src/state/system_key.rs#L61 "POWER_OFF_UNAVAILABLE").
 - Without a TPM
   - The text of the Hardened entry: `Hardened` in
     [`nonos-bootloader/src/bootmenu/entries.rs:49-51`](../../nonos-bootloader/src/bootmenu/entries.rs#L49-L51 "Hardened").

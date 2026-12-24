@@ -45,7 +45,7 @@ A USB stick written by another system does not show up in Files. The file store 
 | `txt`, `md`, `log`, `rs`, `toml`, `json`, `html` | Editor ([`open_with_table.rs:46-52`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L46-L52 "txt")) |
 | `mp3`, `wav` | Music ([`open_with_table.rs:53-54`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L53-L54 "wav")) |
 | `avi` | Video ([`open_with_table.rs:55`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L55 "avi")) |
-| `png`, `jpg`, `jpeg`, `bmp`, `gif` | Image Viewer, which no image in this release carries; see [Image Viewer and Clock](apps.md#image-viewer-and-clock) ([`Cargo.toml:261`](../../Cargo.toml#L261 "image")) |
+| `png`, `jpg`, `jpeg`, `bmp`, `gif` | Image Viewer, which no image in this release carries; see [Image Viewer and Clock](apps.md#image-viewer-and-clock) ([`Cargo.toml:266`](../../Cargo.toml#L266 "image")) |
 
 Any other file opens in the preview pane, as text or, for a binary file, as hex. So does a file whose app could not be started, and the status line says `that app could not be started; showing a preview` ([`event_open.rs:48`](../../userland/capsule_file_manager/src/fm/event_open.rs#L48 "preview")).
 

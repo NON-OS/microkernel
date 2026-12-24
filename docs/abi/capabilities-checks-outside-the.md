@@ -43,7 +43,7 @@ runs:
 ## Rules the predicates add
 
 - `Admin` stands in for `ProcessControl` in `sys_kill`, which reads the
-  bits of the caller itself ([`src/syscall/microkernel/kill.rs:53-59`](../../src/syscall/microkernel/kill.rs#L53-L59 "ProcessControl")). It stands in
+  bits of the caller itself ([`src/syscall/microkernel/kill.rs:64-70`](../../src/syscall/microkernel/kill.rs#L64-L70 "ProcessControl")). It stands in
   for neither `DeviceEnum` nor `SpawnWindow`: `can_device_enum` and
   `can_spawn_window` ask for their own bit alone
   ([`src/capabilities/token/types/authority_admin.rs:42-57`](../../src/capabilities/token/types/authority_admin.rs#L42-L57 "can_spawn_window")). It stands in for

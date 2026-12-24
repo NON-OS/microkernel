@@ -8,7 +8,7 @@ The `igc` driver for the Intel I225 and I226 is in the Standard image. QEMU has 
 
 ## USB tethering and USB Ethernet
 
-The Standard image carries the CDC-ECM, CDC-NCM and RNDIS drivers ([`Cargo.toml:340-342`](../../../Cargo.toml#L340-L342 "nonos-capsule-driver-cdc-ecm")), so a phone sharing its connection over USB or a class-compliant USB Ethernet adapter can be driven, but none has been tried on a real device yet. The AX88179 and RTL8153 drivers are in no shipped image. See [USB networking](../../drivers/ethernet/usb-net.md).
+The Standard image carries the CDC-ECM, CDC-NCM and RNDIS drivers ([`Cargo.toml:346-348`](../../../Cargo.toml#L346-L348 "nonos-capsule-driver-cdc-ecm")), so a phone sharing its connection over USB or a class-compliant USB Ethernet adapter can be driven, but none has been tried on a real device yet. The AX88179 and RTL8153 drivers are in no shipped image. See [USB networking](../../drivers/ethernet/usb-net.md).
 
 A driver for ASIX AX88179 and AX88178A USB 3.0 gigabit dongles is written but not in the Standard image: the project has still to rule on where its register programming came from. It has not yet been tried on a real dongle; see [ASIX AX88179](../../drivers/ethernet/usb-net.md#asix-ax88179).
 

@@ -35,7 +35,7 @@ mounted at `/pkg` and exits with status 1
 --rust-drive` packs the musl-hosted Rust toolchain and pip wheel and signs
 the drive with the throwaway anchor of the copy
 ([`tools/nonos_dev_image/cli.py:48`](../../../tools/nonos_dev_image/cli.py#L48 "throwaway"),
-[`tools/nonos_dev_drive.py:43`](../../../tools/nonos_dev_drive.py#L43 "nonos_trust_anchor_ed25519")).
+[`tools/nonos_dev_drive.py:48`](../../../tools/nonos_dev_drive.py#L48 "nonos_trust_anchor_ed25519")).
 
 The toolchain tree comes from `tools/nonos_rust_musl` (`cd tools && python3
 -m nonos_rust_musl OUT`): rustc, cargo and rust-std for
@@ -54,7 +54,7 @@ The tool prints the entry count, data bytes, chunk count and image size
 
 `nix run .#qemu` attaches a packages drive, a models drive, or both,
 read-only, each on a virtio-blk device of its own
-([`tools/nonos_qemu/options.py:75`](../../../tools/nonos_qemu/options.py#L75 "--package-drive"),
+([`tools/nonos_qemu/options.py:78`](../../../tools/nonos_qemu/options.py#L78 "--package-drive"),
 [`nonos_qemu/pkg_drive.py:52`](../../../tools/nonos_qemu/pkg_drive.py#L52 "virtio-blk-pci")):
 
 ```

@@ -78,7 +78,7 @@ the paint (the HUD, the display, time descheduled) took it.
 `--window` seconds (300, [__main__.py](../../tools/nonos_city_gate/__main__.py#L58 "--window")) apart and gives paints per second by the clock of
 the City and shown per second by the wall; the record is shown per second.
 The heap figure is the largest `heap_mapped_kb` any `[CITY-SLOW]` line of
-the run gives. The host test `heap_4k` ([city_proofs](../../userland/city_proofs/tests/frames/main.rs#L42 "heap_4k")) holds the
+the run gives. The host test `heap_4k` ([`userland/city_proofs/tests/frames/main.rs:44`](../../userland/city_proofs/tests/frames/main.rs#L44 "heap_4k")) holds the
 same bound on every look at 3840x2160 without a boot; a refused heap growth
 says itself on the log as `[HEAP] refused` with the largest free block.
 
