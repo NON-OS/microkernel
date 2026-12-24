@@ -42,7 +42,7 @@ sequenceDiagram
     ([`tide/recent.rs:38`](../../../userland/tide_engine/src/tide/recent.rs#L38 "Recent"), [`tide/recent.rs:18`](../../../userland/tide_engine/src/tide/recent.rs#L18 "least")).
     With `Recent`, each expert is read in spans of its own so it is kept
     whole. `tide-run ... streamed cache=<MiB>` reports its hits
-    ([`userland/tide_bench/src/keeping.rs:84`](../../../userland/tide_bench/src/keeping.rs#L84 "hits")).
+    ([`userland/tide_bench/src/keeping.rs:91`](../../../userland/tide_bench/src/keeping.rs#L91 "hits")).
 
   `Held` holds whole units in memory within a byte budget, read once. A
   wave neither reads a held unit nor gives its buffers back. A mixture of
@@ -58,7 +58,7 @@ sequenceDiagram
   predicted experts behind its own. The next layer takes them once its
   attention has run, so their reads overlap it, and keeps them
   ([`tide/recent.rs:80`](../../../userland/tide_engine/src/tide/recent.rs#L80 "predicting")). Prediction is off unless asked for (`predict` on `tide-run`,
-  [`userland/tide_bench/src/keeping.rs:47`](../../../userland/tide_bench/src/keeping.rs#L47 "predict")).
+  [`userland/tide_bench/src/keeping.rs:49`](../../../userland/tide_bench/src/keeping.rs#L49 "predict")).
 
   On the host, `tide_bench` reader keeps up to `depth` reads in flight
   (`depth=<n>` on `tide-run`) and hands them back in the order they were
