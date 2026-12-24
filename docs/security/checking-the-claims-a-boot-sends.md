@@ -61,7 +61,9 @@ It also covers the identity rules, a capture cut inside a record (2000 cuts, eac
 
 The self-test also reads the tree for whatever could send (`reach.py`). Every capsule whose signed peer list names the stack, net.raw or a network card must be one the file says why for. Every network-card driver must be a card the kernel holds to its stack (`src/services/registry/nics.rs`). Every Wi-Fi driver must ask `link_admits` before it takes a frame. The profile with no network (`airgapped`) must carry no network capsule, no network-card driver and no Bluetooth, so offline nothing can send. Each rule is planted once in a copy of the tree and must be named.
 
-`mutants.py` undoes each rule in turn and requires the self-test to fail on every one: 48 mutants, all caught. The flake `static-abi` check runs both (`tools/nix/checks.nix`).
+It reads the log lines too (`lines.py`). In the network, DNS, Wi-Fi and browser capsules, no `[TAG]` line formats a host, a URL, an SSID, an address, a MAC or a cookie. An address is made into text only where it goes to a protocol, such as a SOCKS request. A function that writes a line and handles one of those values is listed with how the value stays out of the line. A lease is said as held, with or without a gateway, never by its addresses, and the browser's load lines reach the log with the site put as `a site`. Each rule is planted as a leak in a copy and must be named.
+
+`mutants.py` undoes each rule in turn and requires the self-test to fail on every one: 53 mutants, all caught. The flake `static-abi` check runs both (`tools/nix/checks.nix`).
 
 `scripts/no_telemetry_qemu_capture.sh` is the boot form (`make
 nonos-mk-no-telemetry-capture`, `mk/50-ci.mk`). With
