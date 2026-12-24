@@ -24,10 +24,12 @@ space of the installer whatever the books did, so the reaper claims none.
 ## Authority
 
 ```text
-CAPSULE_REQUIRED_CAPS = 0x2000119
+CAPSULE_REQUIRED_CAPS = 0x2000019
   CoreExec, IPC (the load request), Memory (the asking thread's stack),
-  Debug (its lines), ProcessControl (MkKill of the installer, and the
-  names in MkProcStat unredacted)
+  ProcessControl (MkKill of the installer, and the names in MkProcStat
+  unredacted)
+CAPSULE_OPTIONAL_CAPS = 0x100
+  Debug (its lines)
 CAPSULE_IPC_PEERS     = installer
 ```
 
