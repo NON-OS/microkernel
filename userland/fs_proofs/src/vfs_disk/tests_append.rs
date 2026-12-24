@@ -109,6 +109,32 @@ fn a_replacement_cut_at_any_sector_serves_the_old_bytes_or_the_new() {
 }
 
 /*
+ * Keeping a record again at another length, as a keeper whose record grew
+ * or shrank does: refused before, so the record was never kept again. The
+ * new bytes go to a free extent and one sector repoints and resizes the
+ * descriptor, so a cut anywhere serves the old bytes or the new ones.
+ */
+#[test]
+fn a_replacement_of_another_length_cut_at_any_sector_serves_the_old_or_the_new() {
+    for (layout, len) in [(Layout::Installer, 5000), (Layout::Packer, 700), (Layout::Packer, 1)] {
+        let mut files = three();
+        files[0] = (String::from("/nonos/settings/values"), bytes(1, 3000));
+        install(&image(&refs(&files), layout));
+        let fresh = bytes(77, len);
+        let mut renewed = files.clone();
+        renewed[0].1 = fresh.clone();
+        let (old, new) = (digests(&files), digests(&renewed));
+        every_cut(&|| _ = append("/nonos/settings/values", &fresh), &|cut, got| {
+            let (got, refused) = got.expect("the store still loads");
+            assert_eq!(refused, 0, "{layout:?} {len} cut at {cut}");
+            assert!(got == old || got == new, "{layout:?} {len} cut at {cut}: {got:?}");
+        });
+        loads_as(&renewed);
+        assert_eq!(append("/nonos/settings/values", &bytes(9, 3000)), Ok(()), "and back");
+    }
+}
+
+/*
  * One-byte files two MiB apart across the whole store window, the last in
  * the store's final sector: far under the budget, but no gap holds four MiB
  * and nothing fits past the last. The appender used to put the payload

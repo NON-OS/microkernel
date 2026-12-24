@@ -56,7 +56,7 @@ Not tested in this release.
 `keep` prints `persisted` when the file reached the disk ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")). Three rules hold it:
 
 - Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one ([`userland/capsule_vfs/src/store/fdtable/persist.rs:33`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L33 "owner")).
-- Once a path is kept, `keep` can replace its copy on disk only with contents of exactly the same length. Any other change is refused ([`store_rules.rs:31-32`](../../userland/capsule_vfs/src/blk/store_rules.rs#L31-L32 "record")), and removing a kept file frees no disk space.
+- Once a path is kept, `keep` replaces its copy on disk with the new contents, of any length: they go to free space first, and one sector then points the entry at them ([`store_replace.rs:71`](../../userland/capsule_vfs/src/blk/store_replace.rs#L71 "patch_entry")). Removing a kept file frees no disk space.
 - The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included ([`container.rs:41`](../../userland/nonos_disk_map/src/container.rs#L41 "MAX_ENTRIES")). A kept path is at most 96 printable ASCII characters ([`container.rs:88`](../../userland/nonos_disk_map/src/container.rs#L88 "printable")).
 
 ## The home of a Linux app

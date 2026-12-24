@@ -155,15 +155,11 @@ mod rules {
     const BLOB: u64 = 72;
 
     #[test]
-    fn a_same_length_data_record_may_be_rewritten() {
-        assert!(permitted(DATA, BLOB, BLOB as usize).is_ok());
-    }
-
-    #[test]
-    fn a_different_length_is_refused_in_either_direction() {
-        assert!(permitted(DATA, BLOB, BLOB as usize + 1).is_err());
-        assert!(permitted(DATA, BLOB, BLOB as usize - 1).is_err());
-        assert!(permitted(DATA, BLOB, 0).is_err());
+    fn a_data_record_may_be_rewritten_at_any_length_but_none() {
+        for len in [BLOB as usize, BLOB as usize + 1, BLOB as usize - 1, 1, 4096] {
+            assert!(permitted(DATA, len).is_ok(), "{len} bytes refused");
+        }
+        assert!(permitted(DATA, 0).is_err());
     }
 
     #[test]
@@ -174,7 +170,7 @@ mod rules {
             "/capsules/a.nonos_id_cert.bin",
             "/capsules/",
         ] {
-            assert!(permitted(name, BLOB, BLOB as usize).is_err(), "{name} was writable");
+            assert!(permitted(name, BLOB as usize).is_err(), "{name} was writable");
             assert!(in_capsule_tree(name), "{name} not recognised as the capsule tree");
         }
     }
