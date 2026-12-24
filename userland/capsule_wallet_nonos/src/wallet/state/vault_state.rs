@@ -42,4 +42,8 @@ pub struct VaultState {
     /// session knows: true for words made here, the restored words' own
     /// answer, None for a key with no words or a wallet opened from disk.
     pub lonewolf: Option<bool>,
+    /// The keyring restarted under this window: every id it holds is of the
+    /// run that ended, and the next unlock opens the vault again
+    /// (`event::locking::stale`).
+    pub stale: bool,
 }

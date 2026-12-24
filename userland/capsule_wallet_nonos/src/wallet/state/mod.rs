@@ -35,6 +35,7 @@ mod rail;
 mod rail_allowed;
 mod record_tx;
 mod restore;
+pub(crate) use restore::reopen;
 mod restore_opened;
 mod restore_words;
 mod send_form;

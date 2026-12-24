@@ -27,6 +27,14 @@
 use crate::wallet::state::State;
 use crate::wallet::vault::{recall, Recall};
 
+/// Open the vault again from the disk, as at boot: after the keyring
+/// restarted, the id it gave the wallet then names no key.
+pub fn reopen(state: &mut State) {
+    state.vault.wallet_id = 0;
+    state.vault.restore_tried = false;
+    restore(state);
+}
+
 pub fn restore(state: &mut State) {
     if state.vault.wallet_id != 0 || state.vault.restore_tried {
         return;

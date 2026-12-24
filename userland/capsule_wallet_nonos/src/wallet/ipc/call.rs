@@ -15,11 +15,31 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::{vec, vec::Vec};
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use nonos_libc::ipc_call;
 
 use super::constants::HDR_LEN;
 use super::keyring_wait::KEYRING_TIMEOUT_MS;
+
+/// The keyring's answer to a key id made by an earlier run of it: every id
+/// this window holds is of that run (capsule_keyring store/generation.rs).
+pub const ESTALE: i32 = -116;
+
+/* Set by any keyring call answered ESTALE, taken by the window's tick. */
+static STALE: AtomicBool = AtomicBool::new(false);
+
+/// Note a keyring status: an ESTALE is kept for the tick to act on.
+pub fn note(status: i32) {
+    if status == ESTALE {
+        STALE.store(true, Ordering::Relaxed);
+    }
+}
+
+/// Whether a keyring call was answered ESTALE since this was last asked.
+pub fn take_stale() -> bool {
+    STALE.swap(false, Ordering::Relaxed)
+}
 
 pub fn keyring_call(port: u32, op: u16, payload: &[u8], rx_len: usize) -> Result<Vec<u8>, i32> {
     let mut tx = Vec::with_capacity(HDR_LEN + payload.len());
@@ -41,6 +61,7 @@ pub fn keyring_call(port: u32, op: u16, payload: &[u8], rx_len: usize) -> Result
     let status = i32::from_le_bytes([rx[4], rx[5], rx[6], rx[7]]);
     if status != 0 {
         wipe(&mut rx);
+        note(status);
         return Err(status);
     }
     Ok(rx)

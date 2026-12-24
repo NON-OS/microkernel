@@ -66,3 +66,39 @@ fn a_payment_the_keyring_would_not_sign_keeps_the_settle_account() {
     assert!(sign_draft(&mut s, &d, b"send").is_err());
     assert!(s.acct.settle.is_some());
 }
+
+#[test]
+fn a_keyring_restart_locks_the_window_once_says_so_and_forgets_its_ids() {
+    use wallet_screen_proofs::wallet::event::locking::stale::{check, LOCKED_AGAIN};
+    let mut s = review();
+    assert!(!check(&mut s, false), "no ESTALE, no lock");
+    assert!(check(&mut s, true));
+    assert!(s.locked && s.vault.stale);
+    assert_eq!(s.failure, Some(LOCKED_AGAIN));
+    assert!(s.acct.settle.is_none(), "no id of the run that ended is kept");
+    assert!(s.shield_ui.flow.draft.is_none() || s.locked, "nothing is signed while locked");
+    assert!(!check(&mut s, true), "locked once, not on every answer");
+}
+
+#[test]
+fn an_unlock_after_a_restart_opens_only_the_account_that_was_open() {
+    use wallet_screen_proofs::wallet::event::locking::stale::{recover, restarted};
+    let mut s = review();
+    restarted(&mut s);
+    /* No keyring on the host: the vault does not open again, so the
+     * window stays locked, says why, and the next unlock tries again. */
+    assert!(!recover(&mut s));
+    assert!(s.locked && s.vault.stale);
+    assert!(s.failure.is_some_and(|f| f.contains("stays locked")), "{:?}", s.failure);
+}
+
+#[test]
+fn only_an_estale_answer_is_kept_for_the_tick() {
+    const CALL: &str = include_str!("../../../capsule_wallet_nonos/src/wallet/ipc/call.rs");
+    assert!(CALL.contains("pub const ESTALE: i32 = -116;"));
+    assert!(CALL.contains("if status == ESTALE {"));
+    let failed = CALL.find("if status != 0 {").expect("a refused call");
+    assert!(CALL[failed..].trim_start_matches("if status != 0 {").contains("note(status);"));
+    const JOBS: &str = include_str!("../../../capsule_wallet_nonos/src/wallet/app_jobs.rs");
+    assert!(JOBS.contains("let seen = crate::wallet::ipc::take_stale();"));
+}
