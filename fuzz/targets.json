@@ -1604,6 +1604,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "inbox_split"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "consent_publish"
     },
     {
