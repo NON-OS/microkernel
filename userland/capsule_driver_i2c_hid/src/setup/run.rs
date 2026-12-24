@@ -60,7 +60,7 @@ pub fn reprobe(state: &mut State) {
         if state.addr != 0 {
             let _ = sleep(port, state.addr, &state.descriptor);
         }
-        say("driver.i2c_hid: no HID-over-I2C touchpad came up on the I2C bus; if this machine has one, it is on a controller or address NONOS cannot reach\n");
+        say("driver.i2c_hid: no HID-over-I2C touchpad came up on the I2C bus; if this machine has one, it is on a controller or address this system cannot reach\n");
         state.done = true;
     }
 }

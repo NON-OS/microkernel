@@ -27,7 +27,7 @@ pub fn say_no_controller() {
     let t = find_touchpad_addrs(&mut buf);
     if let Some(tg) = buf[..t].first() {
         line(format!(
-            "driver.i2c_pci: the firmware declares a touchpad on I2C controller {}, but this machine's I2C controller is not one NONOS supports: no touchpad pointer\n",
+            "driver.i2c_pci: the firmware declares a touchpad on I2C controller {}, but this machine's I2C controller is not one this system supports: no touchpad pointer\n",
             name(&tg.host_name)
         ));
     }

@@ -57,7 +57,7 @@ pub(super) fn say_bound(driver: &Driver, tg: Option<&AcpiTouchpad>) {
 
 pub(super) fn say_unreached(tg: &AcpiTouchpad, cands: &[Found]) {
     line(format!(
-        "driver.i2c_pci: the firmware declares a touchpad at 0x{:02x} on I2C controller {}, but none of the {} I2C controllers NONOS can drive answers it or matches that name; the touchpad may not work\n",
+        "driver.i2c_pci: the firmware declares a touchpad at 0x{:02x} on I2C controller {}, but none of the {} I2C controllers this system can drive answers it or matches that name; the touchpad may not work\n",
         tg.addr,
         name(&tg.host_name),
         cands.len()

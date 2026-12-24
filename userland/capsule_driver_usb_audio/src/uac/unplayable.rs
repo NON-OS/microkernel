@@ -26,7 +26,7 @@ use super::find::find;
 
 /// The log line for such a device; the scanner leaves it as not its own.
 pub const UNPLAYABLE: &[u8] =
-    b"an audio device, but it names no 48 kHz 16-bit stream NONOS can play or record; it is not used";
+    b"an audio device, but it offers no 48 kHz 16-bit stream this system can play or record; it is not used";
 
 pub fn unplayable<C: AsRef<[u8]>>(configs: &[C]) -> bool {
     let audio =

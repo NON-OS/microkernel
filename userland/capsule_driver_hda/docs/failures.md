@@ -16,8 +16,8 @@ that stopped answering holds no core.
 
 A machine with audio hardware this driver cannot play on is not a failure:
 the driver names it (`OP_OUTPUT_STATUS`) and the audio server, the player
-and Settings show the reason, for example "the audio of this laptop needs Intel
-DSP firmware (SOF), which NONOS does not support".
+and Settings show the reason, for example "This laptop's audio needs Intel's
+DSP firmware (SOF), which NØNOS does not support".
 
 With no HD Audio controller in the device list the capsule logs one line and
 exits `EXIT_ABSENT` (2) before claiming anything. A controller that is present

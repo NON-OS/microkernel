@@ -49,7 +49,7 @@ fn driver_reply(status: i32, verdict: u32, outputs: u8, plugged: u8) -> Vec<u8> 
 fn the_sof_sentence_is_the_one_the_user_reads() {
     assert_eq!(
         output_message(OUTPUT_NEEDS_SOF),
-        "This laptop's audio needs Intel's DSP firmware (SOF), which NONOS does not support"
+        "This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support"
     );
     assert!(output_message(OUTPUT_AMD_ACP).contains("AMD's audio coprocessor (ACP)"));
 }
@@ -71,7 +71,11 @@ fn every_code_has_its_own_sentence_and_its_own_short_form() {
         let m = output_message(c);
         assert!(is_output_message(m));
         assert!(!m.contains('\u{2014}'), "{m:?}");
-        assert!(output_short(c).len() <= 40, "{:?} is too long for the value column", output_short(c));
+        assert!(
+            output_short(c).len() <= 40,
+            "{:?} is too long for the value column",
+            output_short(c)
+        );
         for &d in &codes[i + 1..] {
             assert_ne!(m, output_message(d));
             assert_ne!(output_short(c), output_short(d));
@@ -83,12 +87,23 @@ fn every_code_has_its_own_sentence_and_its_own_short_form() {
 
 #[test]
 fn the_server_reads_the_drivers_verdict_and_outputs() {
-    assert_eq!(wire::read_output_status(&driver_reply(0, 0, 0b011, 1)), Some((0, FLAG_SPEAKER | FLAG_HEADPHONE | FLAG_PLUGGED)));
+    assert_eq!(
+        wire::read_output_status(&driver_reply(0, 0, 0b011, 1)),
+        Some((0, FLAG_SPEAKER | FLAG_HEADPHONE | FLAG_PLUGGED))
+    );
     assert_eq!(wire::read_output_status(&driver_reply(0, 2, 0, 0)), Some((OUTPUT_NEEDS_SOF, 0)));
     assert_eq!(wire::read_output_status(&driver_reply(0, 6, 0, 0)), Some((OUTPUT_AMD_ACP, 0)));
-    assert_eq!(wire::read_output_status(&driver_reply(0, 1, 0, 0)), Some((OUTPUT_NO_DEVICE, 0)), "a USB driver with no device");
+    assert_eq!(
+        wire::read_output_status(&driver_reply(0, 1, 0, 0)),
+        Some((OUTPUT_NO_DEVICE, 0)),
+        "a USB driver with no device"
+    );
     assert_eq!(wire::read_output_status(&driver_reply(-19, 0, 0, 0)), None, "a refused reply");
-    assert_eq!(wire::read_output_status(&driver_reply(0, 7, 0, 0)), None, "a code only the server gives");
+    assert_eq!(
+        wire::read_output_status(&driver_reply(0, 7, 0, 0)),
+        None,
+        "a code only the server gives"
+    );
     assert_eq!(wire::read_output_status(&driver_reply(0, 0, 0, 0)[..30]), None, "a short reply");
 }
 

@@ -42,7 +42,7 @@ pub fn start() -> ! {
     if let Some(dev) = survey.intel_sst {
         Line::new("[HDA] intel sst dsp 8086:")
             .hex(dev as u32, 4)
-            .s(" found, needs the SOF DSP driver, which NONOS does not have")
+            .s(" found, needs the SOF DSP firmware, which this system has no driver for")
             .emit();
     }
     let dsp = survey.amd_acp || survey.intel_sst.is_some();

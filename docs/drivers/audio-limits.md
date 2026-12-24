@@ -10,13 +10,13 @@ A machine whose audio the driver cannot play on is not an error. The driver give
 
 | Code | Case | What the person reads |
 |---|---|---|
-| 0 | plays | `Sound plays through the speakers of this computer and headphone jack` |
+| 0 | plays | `Sound plays through this computer's speakers and headphone jack` |
 | 1 | no `driver.hda0` service for the server to send to | `No sound hardware was found on this computer` |
-| 2 | Intel DSP machine | `This laptop audio needs the DSP firmware of Intel (SOF), which NONOS does not support` |
+| 2 | Intel DSP machine | `This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support` |
 | 3 | controller with no codec | `The sound controller answered, but no sound chip (codec) is connected to it` |
-| 4 | HDMI or DisplayPort codecs only | `Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only` |
-| 5 | codec with no output the driver can route | `The sound chip has no speaker, headphone or line output NONOS can drive` |
-| 6 | AMD audio coprocessor | `This computer audio runs through the audio coprocessor of AMD (ACP), which NONOS does not support` |
+| 4 | HDMI or DisplayPort codecs only | `Only HDMI or DisplayPort audio was found; NØNOS plays through speakers, headphones and line out only` |
+| 5 | codec with no output the driver can route | `The sound chip has no speaker, headphone or line output NØNOS can drive` |
+| 6 | AMD audio coprocessor | `This computer's audio runs through AMD's audio coprocessor (ACP), which NØNOS does not support` |
 | 7 | driver not answering | `The sound driver is not answering` |
 
 ## Intel SST and SOF are not supported
@@ -25,7 +25,7 @@ On some Intel laptops the speakers and microphones hang off the Intel audio DSP 
 
 What the driver does on such a machine:
 
-- An Intel SST engine, the Haswell and Broadwell ULT audio DSP (8086:9c36, 9cb6) or the Atom LPE engine (8086:0f28, 22a8, 119a), is never run as an HD Audio controller, since its registers belong to the DSP and not to HD Audio (`intel_sst`, [`userland/capsule_driver_hda/src/controller/sst.rs:40-44`](../../userland/capsule_driver_hda/src/controller/sst.rs#L40-L44 "intel_sst")). Its presence is logged as `[HDA] intel sst dsp 8086:<id> found, needs the SOF DSP driver, which NONOS does not have` and sets the verdict to code 2 (`start`, [`userland/capsule_driver_hda/src/start.rs:42-53`](../../userland/capsule_driver_hda/src/start.rs#L42-L53 "intel_sst")).
+- An Intel SST engine, the Haswell and Broadwell ULT audio DSP (8086:9c36, 9cb6) or the Atom LPE engine (8086:0f28, 22a8, 119a), is never run as an HD Audio controller, since its registers belong to the DSP and not to HD Audio (`intel_sst`, [`userland/capsule_driver_hda/src/controller/sst.rs:40-44`](../../userland/capsule_driver_hda/src/controller/sst.rs#L40-L44 "intel_sst")). Its presence is logged as `[HDA] intel sst dsp 8086:<id> found, needs the SOF DSP firmware, which this system has no driver for` and sets the verdict to code 2 (`start`, [`userland/capsule_driver_hda/src/start.rs:42-53`](../../userland/capsule_driver_hda/src/start.rs#L42-L53 "intel_sst")).
 - An Intel HD Audio function from Skylake on (the `AZX_DRIVER_SKL` ids) that reports class 0x04 and subclass 0x80 is its DSP, which only SOF runs. It is neither claimed nor driven; it is named the same way, with the same line and code 2, so a machine whose only audio function it is says it needs SOF instead of "no device present" (`intel_dsp`, `userland/capsule_driver_hda/src/controller/sst.rs`). The Intel other 0x0480 functions, the IPU cameras, are not on the id list and name nothing.
 - An Intel controller that can route audio through a DSP (`dsp_capable`, [`userland/capsule_driver_hda/src/controller/intel/identity.rs:41-43`](../../userland/capsule_driver_hda/src/controller/intel/identity.rs#L41-L43 "dsp_capable")) and whose link has no codec, or only the HDMI codec of the display, is judged to need SOF, code 2 (`judge`, [`userland/capsule_driver_hda/src/controller/verdict.rs:53-64`](../../userland/capsule_driver_hda/src/controller/verdict.rs#L53-L64 "judge")).
 - An AMD audio coprocessor, vendor 1022 with class 0x04 and subclass 0x80, is the same case for AMD and gives code 6 (`amd_acp`, [`userland/capsule_driver_hda/src/controller/intel/identity.rs:60-62`](../../userland/capsule_driver_hda/src/controller/intel/identity.rs#L60-L62 "amd_acp")).

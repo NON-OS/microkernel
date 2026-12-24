@@ -38,7 +38,7 @@ controller in turn until one plays:
    an Intel SST engine on the bus, an Intel HD Audio function reporting
    class 0x0480 (its DSP, never claimed), or an Intel DSP controller with
    no codec or only HDMI, needs SOF (logged `[HDA] intel sst dsp 8086:<id>
-   found, needs the SOF DSP driver, which NONOS does not have`, then
+   found, needs the SOF DSP firmware, which this system has no driver for`, then
    `[HDA] no playable output: <reason>`), an AMD ACP
    on the bus explains an AMD machine, otherwise no codec, HDMI only or no
    usable output. The claims are given back and the driver serves only
