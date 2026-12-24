@@ -21,9 +21,10 @@
 //! the ten slots, and one that names none at most the slots; on a digitizer
 //! whose fingers share one range no finger lies outside it; a screen posts
 //! presses and moves inside the router's absolute range, a press only with
-//! nothing held, a move or release only while held; and the first finger is
-//! down exactly when one is, with no more contacts than the frame holds. A
-//! pad's frames then drive the gesture engine as the driver feeds it: no
+//! nothing held, a move or release only while held; a held finger unheard
+//! for SILENT_MS of serving passes is let go, never sooner; and the first
+//! finger is down exactly when one is, with no more contacts than the frame
+//! holds. A pad's frames then drive the gesture engine as the driver feeds it: no
 //! report moves the cursor past the motion cap, and every press it posts is
 //! released once, with no click of one finger or two inside it.
 
@@ -35,6 +36,9 @@ use libfuzzer_sys::fuzz_target;
 
 /// The router's absolute range a screen is scaled to (ABS_MAX in screen.rs).
 const ABS_MAX: u32 = 0x7FFF;
+
+/// The silence a held finger is let go after (SILENT_MS in screen.rs).
+const SILENT_MS: u64 = 300;
 
 /// Finger collections of tip, confidence, six pad bits, an 8-bit id and
 /// 16-bit X to 4000 and Y to 3000, then Contact Count and one button, in
@@ -70,8 +74,27 @@ fuzz_target!(|data: &[u8]| {
     let (mx, my) = (max.0 as u32, max.1 as u32);
     let mut held = false;
     let (mut gesture, mut pressed) = (TouchGesture::default(), false);
+    // The serving pass ticks the screen before it reads: a length byte of
+    // F0h or more is a pass with no report, 32 to 512 ms on.
+    let (mut now, mut quiet_from, mut fresh) = (0u64, 0u64, false);
     while let Some((&len, tail)) = rest.split_first() {
-        let (report, tail) = tail.split_at(usize::from(len).min(tail.len()));
+        rest = tail;
+        if len >= 0xF0 {
+            now += (u64::from(len & 0x0F) + 1) * 32;
+        }
+        if core::mem::take(&mut fresh) {
+            quiet_from = now;
+        }
+        if let Some(e) = mt.screen.tick(now) {
+            assert!(held && e == ScreenEvent::Release, "{e:?} on a tick, held {held}");
+            assert!(now - quiet_from >= SILENT_MS, "let go {} ms unheard", now - quiet_from);
+            held = false;
+        }
+        assert!(!(held && now - quiet_from >= SILENT_MS), "a finger unheard is held");
+        if len >= 0xF0 {
+            continue;
+        }
+        let (report, tail) = rest.split_at(usize::from(len).min(rest.len()));
         rest = tail;
         let Some(f) = mt.frame(report) else { continue };
         match f.count {
@@ -89,6 +112,7 @@ fuzz_target!(|data: &[u8]| {
             pressed = pad(&mut gesture, &s, pressed);
         }
         if mt.surface == Surface::Screen {
+            fresh = true;
             for e in mt.screen.step(&f, max).into_iter().flatten() {
                 held = match (held, e) {
                     (false, ScreenEvent::Press(x, y)) | (true, ScreenEvent::Move(x, y)) => {
