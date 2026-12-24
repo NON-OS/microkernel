@@ -37,7 +37,7 @@ pub fn find() -> Option<Driver> {
 // The port and owning process of the service `name`, both nonzero.
 fn holder(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut owner) = (0u32, 0u32);
-    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut owner));
+    let rc = service_lookup_into(name, Some(&mut port), Some(&mut owner));
     (rc == 0 && port != 0 && owner != 0).then_some((port, owner))
 }
 

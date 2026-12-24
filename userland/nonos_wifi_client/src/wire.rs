@@ -21,11 +21,7 @@
 //! secured network, bit 1 one offering WPA2-Personal and bit 2 one offering
 //! WPA3-Personal (a driver that does not say leaves them clear). Pure parsing
 //! over untrusted bytes, bounds-checked, no panics. The drivers' join body
-//! carries a passphrase length and flags and is built in `join_wire`;
-//! `encode_connect` below is only the panel proofs' model.
-
-#[cfg(test)]
-use alloc::vec::Vec;
+//! carries a passphrase length and flags and is built in `join_wire`.
 
 use super::network::{ScanNetwork, SSID_MAX};
 
@@ -61,16 +57,4 @@ pub fn parse_scan(buf: &[u8], mut push: impl FnMut(ScanNetwork)) -> usize {
         got += 1;
     }
     got
-}
-
-/// The panel proofs' connect request for `ssid` with `passphrase` (empty for
-/// an open network), `[ssid_len][ssid][passphrase]`. Test builds only.
-#[cfg(test)]
-pub fn encode_connect(ssid: &[u8], passphrase: &[u8]) -> Vec<u8> {
-    let len = ssid.len().min(SSID_MAX);
-    let mut out = Vec::with_capacity(1 + len + passphrase.len());
-    out.push(len as u8);
-    out.extend_from_slice(&ssid[..len]);
-    out.extend_from_slice(passphrase);
-    out
 }
