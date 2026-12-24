@@ -53,8 +53,10 @@ fn the_kernel_writes_the_cleaned_line_under_the_budget() {
     let at = |s: &str| body.find(s).unwrap_or_else(|| panic!("{s} in {body}"));
     assert!(at("clean(line.as_bytes(), &mut buf)") < at("admit(&buf[..n]"));
     assert!(at("admit(&buf[..n]") < at("Echo::Not => return"));
-    assert!(at("Echo::Not => return") < at("super::println(&buf[..n]);"));
-    assert_eq!(body.matches("println(").count(), 2, "the held count and the line");
+    assert!(at("Echo::Not => return") < at("super::println(&buf[..n])"));
+    assert!(at("note(&buf[..n])") < at("admit(&buf[..n]"), "a repeat is told by its clean line");
+    assert!(body.contains("from_utf8(&buf[..n])"), "a repeat's count follows its clean line");
+    assert_eq!(body.matches("println(").count(), 3, "the held count, a repeat and the line");
     assert!(body.contains("tag(&buf[..n])"), "the held count names the cleaned line's tag");
     assert!(!body.contains("line.as_bytes())") || body.matches("line.as_bytes()").count() == 1);
     assert!(src.contains("#[path = \"../../log/backend/serial_budget.rs\"]"));

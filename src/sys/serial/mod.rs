@@ -19,6 +19,7 @@
 
 mod cap_deny;
 mod cap_deny_line;
+mod cap_deny_repeat;
 pub mod column;
 pub mod core;
 pub mod fatal;

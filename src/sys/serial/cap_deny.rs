@@ -20,19 +20,27 @@
 //! budget of the log echo (src/log/backend/serial_budget.rs), so a refusal
 //! provoked in a loop can neither hold a CPU at 115200 baud nor flush the
 //! tail. Lines over the budget are counted and said before the next one.
+//! A line already said this boot is counted, not said again, but at each
+//! power of ten of its count (cap_deny_repeat.rs).
 
 #[path = "../../log/backend/serial_budget.rs"]
 mod serial_budget;
 
 use super::cap_deny_line::{clean, MAX};
+use super::cap_deny_repeat::{Repeats, Said};
 use serial_budget::{tag, Budget, Echo};
 use spin::Mutex;
 
 static BUDGET: Mutex<Budget> = Mutex::new(Budget::new());
+static REPEATS: Mutex<Repeats> = Mutex::new(Repeats::new());
 
 pub fn cap_deny(line: &str) {
     let mut buf = [0u8; MAX];
     let n = clean(line.as_bytes(), &mut buf);
+    let said = REPEATS.lock().note(&buf[..n]);
+    if said == Said::Quiet {
+        return;
+    }
     let echo = BUDGET.lock().admit(&buf[..n], crate::time::timestamp_millis());
     match echo {
         Echo::Not => return,
@@ -42,5 +50,11 @@ pub fn cap_deny(line: &str) {
         }
         Echo::Line => {}
     }
-    super::println(&buf[..n]);
+    match said {
+        Said::Again(count) => {
+            let first = core::str::from_utf8(&buf[..n]).unwrap_or("[CAP-DENY]");
+            super::println(alloc::format!("{first} ({count} times this boot)").as_bytes())
+        }
+        _ => super::println(&buf[..n]),
+    }
 }

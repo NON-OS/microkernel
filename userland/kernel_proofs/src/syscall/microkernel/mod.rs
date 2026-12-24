@@ -21,6 +21,8 @@ mod cap_check_tests;
 #[cfg(test)]
 mod cap_deny_line_tests;
 #[cfg(test)]
+mod cap_deny_repeat_tests;
+#[cfg(test)]
 mod cap_deny_tail_tests;
 #[cfg(test)]
 #[path = "../../../../../src/syscall/microkernel/capability/errno_of.rs"]
