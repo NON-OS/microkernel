@@ -14,6 +14,10 @@ pub use wifi::{join_wire, network};
 pub mod ap_words;
 #[cfg(test)]
 mod ap_words_tests;
+#[path = "../../nonos_wifi_client/src/driver/firmware_switch.rs"]
+pub mod firmware_switch;
+#[cfg(test)]
+mod firmware_switch_tests;
 #[path = "../../nonos_wifi_client/src/driver/fw_step.rs"]
 pub mod fw_step;
 #[cfg(test)]
