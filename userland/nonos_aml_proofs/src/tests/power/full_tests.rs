@@ -21,7 +21,7 @@
 
 use super::state::{Battery, Power};
 use super::word::{word, UNKNOWN_PERCENT};
-use crate::power::{full, minutes_left, percent, BatteryInfo, BatteryStatus};
+use crate::power::{full, full_energy, minutes_left, percent, BatteryInfo, BatteryStatus};
 
 fn info(last_full: Option<u32>, design: Option<u32>) -> BatteryInfo {
     BatteryInfo { last_full, design_capacity: design, ..Default::default() }
@@ -79,4 +79,41 @@ fn the_charge_over_batteries_is_never_past_full_at_the_widest_numbers() {
     for f in [1, 2, 4500, u32::MAX / 2, u32::MAX - 1] {
         assert_eq!(charge(vec![wide(f), wide(f)]), 100, "{f}");
     }
+}
+
+#[test]
+fn batteries_in_milliamp_hours_weigh_by_their_energy_against_milliwatt_hours() {
+    let mah = BatteryInfo {
+        milliamp: true,
+        last_full: Some(5000),
+        design_voltage: Some(11100),
+        ..Default::default()
+    };
+    assert_eq!(full_energy(&mah), Some(55500), "5000 mAh at 11.1 V");
+    let no_volts = BatteryInfo { design_voltage: None, ..mah.clone() };
+    assert_eq!(full_energy(&no_volts), Some(5000), "no voltage: as it is");
+    let mwh = info(Some(55500), None);
+    assert_eq!(full_energy(&mwh), Some(55500));
+    // A full one in mAh beside an empty one of the same energy in mWh: half.
+    let pair = vec![battery(mah.clone(), left(5000)), battery(mwh, left(0))];
+    assert_eq!(charge(pair), 50, "was 8: the mAh weighed eleven times less");
+    let tiny = BatteryInfo {
+        milliamp: true,
+        last_full: Some(1),
+        design_voltage: Some(1),
+        ..Default::default()
+    };
+    assert_eq!(full_energy(&tiny), Some(1), "never a weight of zero");
+}
+
+#[test]
+fn the_widest_energies_do_not_overflow_the_charge() {
+    let wide = BatteryInfo {
+        milliamp: true,
+        last_full: Some(u32::MAX - 1),
+        design_voltage: Some(u32::MAX - 1),
+        ..Default::default()
+    };
+    let many: Vec<Battery> = (0..8).map(|_| battery(wide.clone(), left(u32::MAX - 1))).collect();
+    assert!(charge(many) <= 100);
 }

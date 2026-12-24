@@ -19,7 +19,7 @@
 //! proved in nonos_aml_proofs against a modelled laptop's tables.
 
 use super::state::Power;
-use nonos_aml::power::{full as full_of, percent};
+use nonos_aml::power::{full_energy, percent};
 
 pub const BATTERY_PRESENT: u64 = 1 << 8;
 pub const CHARGING: u64 = 1 << 9;
@@ -29,7 +29,8 @@ pub const AC_KNOWN: u64 = 1 << 12;
 pub const UNKNOWN_PERCENT: u64 = 0xFF;
 
 /// The charge over all present batteries whose numbers are known, weighted
-/// by their capacities; flags from any of them. A battery not yet read is
+/// by the energy each holds when full, so one in mAh and one in mWh weigh
+/// alike; flags from any of them. A battery not yet read is
 /// present with its charge unknown, never absent: absent is what a desktop
 /// says.
 pub fn word(p: &Power) -> u64 {
@@ -39,11 +40,11 @@ pub fn word(p: &Power) -> u64 {
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
-        // Weighed by the capacity `percent` read against (`full`): a last full
-        // charge of zero, as worn batteries can report, falls to the design.
-        if let (Some(pc), Some(cap)) = (percent(i, s), full_of(i)) {
-            left += u64::from(pc) * u64::from(cap);
-            full += u64::from(cap);
+        // Weighed by the energy `full` holds: a last full charge of zero, as
+        // worn batteries can report, falls to the design capacity.
+        if let (Some(pc), Some(cap)) = (percent(i, s), full_energy(i)) {
+            left = left.saturating_add(u64::from(pc).saturating_mul(cap));
+            full = full.saturating_add(cap);
         }
     }
     let pc = if full == 0 { UNKNOWN_PERCENT } else { left / full };
