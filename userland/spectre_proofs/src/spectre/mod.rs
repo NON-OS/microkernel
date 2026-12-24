@@ -13,5 +13,7 @@ pub mod entry_word;
 pub mod history;
 #[path = "../../../../src/arch/aarch64/security/spectre/ids.rs"]
 pub mod ids;
+#[path = "../../../../src/arch/aarch64/security/spectre/open.rs"]
+pub mod open;
 #[path = "../../../../src/arch/aarch64/security/spectre/plan.rs"]
 pub mod plan;

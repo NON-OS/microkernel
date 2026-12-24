@@ -40,7 +40,7 @@ pub(super) fn ap_idle_loop(cpu_id: u32) -> ! {
          * and the halt cannot be missed. The wait below opens the window again
          * on every path.
          */
-        crate::arch::interrupt::cli();
+        crate::arch::disable_interrupts();
 
         /*
          * Idle is published before the queue is read. A CPU that enqueues

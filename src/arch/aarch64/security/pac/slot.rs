@@ -50,6 +50,14 @@ fn here() -> Option<&'static PerCpuData> {
     by_base(at)
 }
 
+/// Whether the block TPIDR_EL1 names is switched on with `kernel` in it.
+pub(super) fn bound_here(kernel: [u64; 2]) -> bool {
+    here().is_some_and(|block| {
+        let held = [KERNEL, KERNEL + 1].map(|at| block.pac[at].load(Ordering::Relaxed));
+        held == kernel && block.pac[ON].load(Ordering::Acquire) != 0
+    })
+}
+
 /// The key this CPU installs on its next entry to EL0 through
 /// `aarch64_enter_user` or `aarch64_resume_user`.
 pub(super) fn set_user(key: [u64; 2]) {

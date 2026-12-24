@@ -104,7 +104,7 @@ screens. The panel works without it through the framebuffer (A-FB).
 
 **A-SME.** The cores report SME2p1 with a 512-bit SVL. Tasks are offered
 SME: the first SME instruction of a task opens it, and its Z, P, ZA and ZT0 are
-switched with it ([`sme_switch.rs:74`](../../src/arch/aarch64/fpu/sme_switch.rs#L74 "first_use")), in a 6,336-byte area
+switched with it ([`sme_switch.rs:89`](../../src/arch/aarch64/fpu/sme_switch.rs#L89 "first_use")), in a 6,336-byte area
 ([`AREA`](../../src/arch/aarch64/fpu/sme_slot.rs#L31 "AREA")), saved before the
 FP/SIMD save and restored after it, and taken back when a switch picks the
 same task again. The `proof-sme` boot cell holds the moves; `esp-capsules`

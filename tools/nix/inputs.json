@@ -15126,6 +15126,33 @@
   "md": [],
   "signed": []
  },
+ "userland/secondary_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/arch/aarch64",
+   "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_query.rs",
+   "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
+   "src/smp/ap/aarch64.rs",
+   "src/smp/ap/idle.rs",
+   "src/smp/ap/idle_steps.rs",
+   "src/smp/ap/user_setup.rs",
+   "src/smp/ap/user_setup_aarch64.rs",
+   "src/smp/boot_claim.rs",
+   "src/smp/cpu_descriptor.rs",
+   "src/smp/cpu_stage.rs",
+   "src/smp/ipi_handler.rs",
+   "src/smp/topology",
+   "src/smp/types.rs",
+   "userland/secondary_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/seq_wire_proofs": {
   "exclude": [
    "userland/nonos_backup/fuzz",
@@ -15864,6 +15891,7 @@
    "src/arch/aarch64/security/spectre/entry_word.rs",
    "src/arch/aarch64/security/spectre/history.rs",
    "src/arch/aarch64/security/spectre/ids.rs",
+   "src/arch/aarch64/security/spectre/open.rs",
    "src/arch/aarch64/security/spectre/plan.rs",
    "userland/spectre_proofs"
   ],

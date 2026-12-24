@@ -33,7 +33,7 @@ use super::restore::restore as fp_restore;
 use super::slot::FpSimdSlot;
 use super::sme::{restore, save};
 use super::sme_layout::SmeLayout;
-use super::sme_open::{close, open, SMCR_LEN_M5};
+use super::sme_open::{ask, close, open, SMCR_LEN_M5};
 use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};
 
 /// Whether the SME trap of a task opens SME for it: yes. Its state is switched
@@ -67,6 +67,21 @@ fn open_here() -> Option<SmeLayout> {
         unsafe { close() };
     }
     layout
+}
+
+/// The vector length this CPU grants tasks, 0 without SME. Asked while no task
+/// has SME open here.
+pub(crate) fn length_here() -> u64 {
+    if !has_feature(CpuFeature::Sme) {
+        return 0;
+    }
+    // SAFETY: the core has SME, which EL2 leaves untrapped (asm/el2.h), and no
+    // task has it open here, so the SVCR is 0 across both.
+    unsafe {
+        let svl = ask(SMCR_LEN_M5);
+        close();
+        svl as u64
+    }
 }
 
 /// The first SME use of the task. False refuses it: no SME, or a vector

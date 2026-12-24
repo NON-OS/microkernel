@@ -16,15 +16,15 @@
 
 //! `aarch64_ap_entry`: where a secondary CPU lands with the MMU on. It checks
 //! the roster, installs the PAC key, per-CPU block, vectors, interrupt
-//! controller and timer tick, then checks in and idles. One that fails a step
-//! or comes too late is left out, and the other CPUs run without it.
+//! controller and timer tick, then checks in and goes to the idle loop, which
+//! takes processes. One that fails a step or comes too late is left out, and
+//! the other CPUs run without it.
 
 use crate::arch::aarch64::cpu;
 use crate::arch::aarch64::exceptions::install_vbar_el1;
 use crate::arch::aarch64::interrupt_controller::bring_up::bring_up_cpu;
 use crate::arch::aarch64::security;
 use crate::arch::aarch64::timer::{arm_on_secondary as install_preemption_tick, init_timer_cpu};
-use crate::arch::cpu::idle_cpu;
 
 use super::left_out::drop_out;
 use super::outside::{park, park_outside_roster};
@@ -79,7 +79,5 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
         super::super::trap_proof::overflow_this_stack();
     }
 
-    loop {
-        idle_cpu();
-    }
+    crate::smp::run_secondary(index)
 }

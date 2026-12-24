@@ -25,7 +25,7 @@ A wait through `lock_responsive` is watched by its own loop ([`src/smp/spin_wait
 
 `due` is `!reported && now - start >= REPORT_MS`, with a saturating subtraction ([`src/smp/spin_watch.rs:40-42`](../../src/smp/spin_watch.rs#L40-L42 "due")). `REPORT_MS` is 1000 ms ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS")). A wait is therefore reported at most once, however long it lasts.
 
-The kernel `Watch` is `Kernel` in `long_wait_kernel.rs`, and `smp::LongWait` is `LongWait<Kernel>` ([`src/smp/long_wait_kernel.rs:27-30`](../../src/smp/long_wait_kernel.rs#L27-L30 "LongWait"), [`src/smp/mod.rs:75`](../../src/smp/mod.rs#L75 "LongWait")). Its four calls are `timestamp_millis`, `stack_mark`, the stuck-spin `report`, and `note` with `shared` false: every `LongWait` take is noted as a writer ([`src/smp/long_wait_kernel.rs:32-48`](../../src/smp/long_wait_kernel.rs#L32-L48 "Kernel")).
+The kernel `Watch` is `Kernel` in `long_wait_kernel.rs`, and `smp::LongWait` is `LongWait<Kernel>` ([`src/smp/long_wait_kernel.rs:27-30`](../../src/smp/long_wait_kernel.rs#L27-L30 "LongWait"), [`src/smp/mod.rs:78`](../../src/smp/mod.rs#L78 "LongWait")). Its four calls are `timestamp_millis`, `stack_mark`, the stuck-spin `report`, and `note` with `shared` false: every `LongWait` take is noted as a writer ([`src/smp/long_wait_kernel.rs:32-48`](../../src/smp/long_wait_kernel.rs#L32-L48 "Kernel")).
 
 ## The table of takers
 

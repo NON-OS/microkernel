@@ -21,7 +21,7 @@ Both pass under QEMU 8.2 with `-cpu max`. The kernel line reads
 `[SME] svl=64 ezt0=0 smever=0 fa64=1` there, then every `[SME-PROOF]` and
 `[SME-REDIRECT]` line ends in `yes` (`zt0=none`, as QEMU has SME1 alone).
 The kernel line is written by
-[`say_granted`](../../src/arch/aarch64/fpu/sme_open.rs#L111 "say_granted"), `zt0=none` by
+[`say_granted`](../../src/arch/aarch64/fpu/sme_open.rs#L120 "say_granted"), `zt0=none` by
 [`sme_redirect_thread_proof.rs:119`](../../src/arch/aarch64/fpu/sme_redirect_thread_proof.rs#L119 "zt0"), and
 [`judge_sme`](../../scripts/aarch64_boot_checks/processor_checks.py#L40 "judge_sme") reads them.
 

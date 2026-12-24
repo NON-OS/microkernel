@@ -22,6 +22,9 @@ extern crate alloc;
 
 #[cfg(target_arch = "x86_64")]
 mod ap;
+#[cfg(target_arch = "aarch64")]
+#[path = "ap/aarch64.rs"]
+mod ap;
 pub mod boot_budget;
 pub mod boot_claim;
 mod boot_park;
@@ -63,7 +66,7 @@ pub mod topology;
 #[cfg(target_arch = "x86_64")]
 pub mod trampoline;
 
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub use ap::*;
 pub use constants::*;
 pub use cpu::*;

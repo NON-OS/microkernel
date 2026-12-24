@@ -15,9 +15,12 @@ ones through `cpu-impl-reg` and parks them for the kernel
 it is given, names one that does not answer and runs without it ([`start_cpus.rs`](../../src/arch/aarch64/boot/multicore/start_cpus.rs#L56 "wait_for_checkin")). The stage boots whichever core iBoot entered on, which need
 not be cpu0. The kernel reads the kind of each core from its affinity
 ([`core_type.rs`](../../src/arch/aarch64/apple/core_type.rs#L49 "core_type")) and records it where `wake_idle_cpu` offers new work
-to an idle performance core first. Missing: a run on the machine; the
-secondaries taking processes, since on aarch64 they only idle
-([`ap_entry.rs`](../../src/arch/aarch64/boot/multicore/ap_entry.rs#L83 "idle_cpu")); a way to keep background work on efficiency
+to an idle performance core first. A secondary takes processes once its own
+registers, read back, match the record of the boot CPU
+([`record.rs`](../../src/arch/aarch64/user_cpu/record.rs#L109 "refusal")). One that differs, which includes a core of the
+other kind with other caches or features, runs no user code and prints what
+differs ([`user_setup_aarch64.rs`](../../src/smp/ap/user_setup_aarch64.rs#L18 "differs")). Missing: a run on the machine, which
+says whether the two kinds match; a way to keep background work on efficiency
 cores; cluster frequency and idle states, which go through the power
 manager and `pmp@70E00000`.
 
