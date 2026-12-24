@@ -23,6 +23,8 @@
 #[cfg(test)]
 #[path = "../../../../src/services/registry/adopt.rs"]
 mod adopt;
+#[cfg(test)]
+mod churn_load_tests;
 #[path = "../../../../src/services/registry/endpoint.rs"]
 mod endpoint;
 #[cfg(test)]
