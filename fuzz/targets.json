@@ -1625,6 +1625,10 @@
     {
       "crate": "userland/nonos_backup",
       "target": "header"
+    },
+    {
+      "crate": "userland/usb_msc_proofs",
+      "target": "usb_msc_pull"
     }
   ],
   "not_in_ci": [

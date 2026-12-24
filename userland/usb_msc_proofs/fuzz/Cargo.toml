@@ -29,11 +29,18 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 nonos_uas = { path = "../../nonos_uas" }
-usb_msc_proofs = { path = ".." }
+usb_msc_proofs = { path = "..", features = ["harness"] }
 
 [[bin]]
 name = "usb_msc"
 path = "fuzz_targets/usb_msc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usb_msc_pull"
+path = "fuzz_targets/usb_msc_pull.rs"
 test = false
 doc = false
 bench = false
