@@ -57,6 +57,8 @@ mod held_lock_order_tests;
 #[cfg(test)]
 mod id_cert_entries;
 #[cfg(test)]
+mod ipc_payload_bounds_tests;
+#[cfg(test)]
 mod irq_bind_order_tests;
 #[cfg(test)]
 pub mod libc_ipc_slice;
