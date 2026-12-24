@@ -80,10 +80,11 @@ impl Picture {
 /// How much of the ground of the lock screen is laid over the picture, of
 /// 255. Nothing is read off the picture: the clock and the field are on a
 /// card of the ground itself (geometry.rs).
-pub const VEIL: u32 = 96;
+pub const VEIL: u8 = 96;
 
 /// The ground of the lock screen: `bg`, opaque or as a veil.
 pub fn ground(bg: u32, through: bool) -> u32 {
-    let alpha = if through { VEIL } else { 0xFF };
-    alpha << 24 | bg & 0x00FF_FFFF
+    let [_, r, g, b] = bg.to_be_bytes();
+    let alpha = if through { VEIL } else { u8::MAX };
+    u32::from_be_bytes([alpha, r, g, b])
 }
