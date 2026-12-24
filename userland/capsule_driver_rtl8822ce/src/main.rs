@@ -57,7 +57,7 @@ mod tx;
 #[path = "../../capsule_driver_rtl8821ce/src/wait.rs"]
 mod wait;
 
-use nonos_libc::{heap_init, mk_exit};
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line};
 
 /// # Safety
 /// The capsule entry point. The runtime jumps here once, on a fresh stack, with
@@ -66,6 +66,8 @@ use nonos_libc::{heap_init, mk_exit};
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
+        // No heap to say it from: the line is a constant, written as is.
+        let _ = debug_line(b"[rtl8822ce] not enough memory to start: no heap");
         mk_exit(1);
     }
     // Serve whatever stage bring-up reached, so the panel can read it.

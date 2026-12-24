@@ -54,6 +54,8 @@ const DRIVER: &[u8] = b"driver.iwlwifi";
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
+        // No heap to say it from: the line is a constant, written as is.
+        let _ = debug_line(b"[iwlwifi] not enough memory to start: no heap");
         mk_exit(1);
     }
     let found = match discover::find_iwlwifi() {
