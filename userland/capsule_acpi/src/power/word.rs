@@ -19,7 +19,7 @@
 //! proved in nonos_aml_proofs against a modelled laptop's tables.
 
 use super::state::Power;
-use nonos_aml::power::{full_energy, impossible_info, impossible_status, minutes_left, percent};
+use nonos_aml::power::{full_energy, minutes_left, percent};
 
 pub const BATTERY_PRESENT: u64 = 1 << 8;
 pub const CHARGING: u64 = 1 << 9;
@@ -31,9 +31,6 @@ pub const UNKNOWN_PERCENT: u64 = 0xFF;
 pub const MINUTES_KNOWN: u64 = 1 << 13;
 pub const MINUTES_SHIFT: u32 = 16;
 pub const MINUTES_MAX: u32 = 0xFFFF;
-/// A battery gave a value no battery has (`nonos_aml::power::MOST`): the
-/// percent is then unknown and no time left is given.
-pub const IMPOSSIBLE: u64 = 1 << 14;
 
 /// The charge over all present batteries whose numbers are known, weighted
 /// by the energy each holds when full, so one in mAh and one in mWh weigh
@@ -41,15 +38,13 @@ pub const IMPOSSIBLE: u64 = 1 << 14;
 /// present with its charge unknown, never absent: absent is what a desktop
 /// says. The minutes left are given only when one battery alone is charging
 /// or discharging and its firmware gives a rate: two moving at once may
-/// drain in turn or together, which the numbers do not say. A battery that
-/// gives a value no battery has leaves neither a percent nor a time.
+/// drain in turn or together, which the numbers do not say.
 pub fn word(p: &Power) -> u64 {
     let (mut left, mut full, mut flags) = (0u64, 0u64, 0u64);
-    let (mut moving, mut minutes, mut impossible) = (0u32, None, false);
+    let (mut moving, mut minutes) = (0u32, None);
     for b in p.batteries.iter().filter(|b| b.present || b.unread) {
         flags |= BATTERY_PRESENT;
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
-        impossible |= impossible_info(i) || impossible_status(s);
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
         if s.charging || s.discharging {
@@ -63,27 +58,20 @@ pub fn word(p: &Power) -> u64 {
             full = full.saturating_add(cap);
         }
     }
-    if impossible {
-        return UNKNOWN_PERCENT | IMPOSSIBLE | flags | ac_bits(p);
-    }
     let pc = if full == 0 { UNKNOWN_PERCENT } else { left / full };
-    let time = match (moving, minutes) {
-        (1, Some(m)) => MINUTES_KNOWN | (u64::from(m.min(MINUTES_MAX)) << MINUTES_SHIFT),
-        _ => 0,
-    };
-    pc | flags | ac_bits(p) | time
-}
-
-/// The adapters: online when any is, known when any answered.
-fn ac_bits(p: &Power) -> u64 {
     let ac = p
         .adapters
         .iter()
         .filter_map(|a| a.1)
         .fold(None, |acc: Option<bool>, on| Some(acc.unwrap_or(false) || on));
-    match ac {
+    let ac_bits = match ac {
         Some(true) => AC_KNOWN | AC_ONLINE,
         Some(false) => AC_KNOWN,
         None => 0,
-    }
+    };
+    let time = match (moving, minutes) {
+        (1, Some(m)) => MINUTES_KNOWN | (u64::from(m.min(MINUTES_MAX)) << MINUTES_SHIFT),
+        _ => 0,
+    };
+    pc | flags | ac_bits | time
 }

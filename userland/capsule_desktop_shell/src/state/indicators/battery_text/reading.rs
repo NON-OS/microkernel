@@ -27,7 +27,6 @@ const AC_ONLINE: i64 = 1 << 11;
 const AC_KNOWN: i64 = 1 << 12;
 /// Set when bits 16-31 hold the minutes left.
 const MINUTES_KNOWN: i64 = 1 << 13;
-const IMPOSSIBLE: i64 = 1 << 14;
 const MINUTES_SHIFT: u32 = 16;
 
 /// What the same word says of the charger: plugged in, not, or not known
@@ -59,8 +58,6 @@ pub enum Battery {
     None,
     /// There is (or may be) a battery but its charge cannot be read.
     Unavailable,
-    /// A battery gave a value no battery has: no charge and no time.
-    Impossible,
 }
 
 impl Battery {
@@ -70,7 +67,6 @@ impl Battery {
         match (rc, rc & 0xFF) {
             (..=-1, _) => Self::from_status(rc),
             (w, _) if w & PRESENT == 0 => Self::None,
-            (w, _) if w & IMPOSSIBLE != 0 => Self::Impossible,
             (_, p) if p > 100 => Self::Unavailable,
             (w, p) if w & CHARGING != 0 => Self::Charging(p as u32),
             (_, p) => Self::Percent(p as u32),
@@ -110,14 +106,13 @@ pub enum TimeLeft {
     EmptyUnknown,
     /// Charging, and firmware gives no rate.
     FullUnknown,
-    /// Neither charging nor discharging, no report, or a value no
-    /// battery has.
+    /// Neither charging nor discharging, or no report.
     Idle,
 }
 
 impl TimeLeft {
     pub fn from_state(rc: i64) -> Self {
-        if rc < 0 || rc & PRESENT == 0 || rc & IMPOSSIBLE != 0 {
+        if rc < 0 || rc & PRESENT == 0 {
             return Self::Idle;
         }
         let minutes = (rc & MINUTES_KNOWN != 0).then(|| ((rc >> MINUTES_SHIFT) & 0xFFFF) as u32);
