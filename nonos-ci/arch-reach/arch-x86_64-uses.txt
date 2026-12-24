@@ -191,9 +191,6 @@ src/smp/init/bsp.rs 1
 src/smp/topology/detection/probe_x86_64/mod.rs 1
     GAP: ACPI MADT processors. Elsewhere: riscv64 reports 1 CPU; aarch64 probe
 
-src/sys/apic/api.rs 1
-    IDT IRQ handler registration. Elsewhere: GIC/PLIC in arch
-
 src/sys/apic/ioapic/enable_irq.rs 1
     IO-APIC destination. Elsewhere: GIC/PLIC in arch
 

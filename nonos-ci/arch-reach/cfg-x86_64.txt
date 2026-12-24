@@ -30,9 +30,6 @@ src/crypto/pqc/ml_dsa_65/verify_stack/mod.rs 4
     which architectures get the dedicated verify stack, and x86_64's switch module.
     Elsewhere: aarch64 has its own; riscv64 and std builds verify on the caller's stack
 
-src/crypto/random_api/platform.rs 2
-    8254 PIT counter low bits. Elsewhere: fallback uses low 16 bits of arch::read_time_counter()
-
 src/crypto/util/constant_time/barriers.rs 1
     GAP: LFENCE serialize barrier. Elsewhere: riscv64 emits no barrier; aarch64 has own branch (ISB)
 
