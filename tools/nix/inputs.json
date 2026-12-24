@@ -1128,6 +1128,8 @@
    "src/hardware/inventory/vmd.rs",
    "src/usercopy/value_rules.rs",
    "userland/acpi_replay_proofs",
+   "userland/capsule_acpi/test/loop-ini.aml",
+   "userland/capsule_acpi/test/loop-load.aml",
    "userland/nonos_aml"
   ],
   "md": [],
