@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 
 use super::bloom::mark;
 use super::gbuf::Gbuf;
-use super::layer_part::{redo, tiles};
+use super::layer_part::{redo, tiles, TALL};
 use super::light::{compose_some, depths};
 use super::relight::{finish, same_row, Last};
 use super::relight_scratch::Scratch;
@@ -76,11 +76,11 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
     }
     // Each bloom layer, in the tiles over a changed source pixel.
     let t = &mut l.bloom.tight;
-    for r in tiles(changed.iter().map(|&i| ((i % w) / 2, (i / w) / 2)), (t.w, t.h), 4) {
+    for r in tiles(changed.iter().map(|&i| ((i % w) / 2, (i / w) / 2)), (t.w, t.h), 4, TALL) {
         redo(t, &|i| split(g.emit[i]), (w, h), r, &[2, 2], &mut tight);
     }
     let (t, wl) = (&l.bloom.tight, &mut l.bloom.wide);
-    for r in tiles(tight.iter().map(|&(x, y)| (x / 2, y / 2)), (wl.w, wl.h), 6) {
+    for r in tiles(tight.iter().map(|&(x, y)| (x / 2, y / 2)), (wl.w, wl.h), 6, TALL) {
         redo(wl, &|i| t.px[i], (t.w, t.h), r, &[3, 3], &mut wide);
     }
     let (tl, wl) = (&l.bloom.tight, &l.bloom.wide);
@@ -99,8 +99,10 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
         let lit = &l.lit;
         let lit_again = super::dirty_runs::cells(&dirty, w);
         let read = super::focus::read_rows(s, h);
-        for r in
-            tiles(lit_again, (s.w, s.h), 2).into_iter().filter(|r| read[r[1]..r[3]].contains(&true))
+        // A row of tiles at a time: a box is made again only over rows read.
+        for r in tiles(lit_again, (s.w, s.h), 2, 1)
+            .into_iter()
+            .filter(|r| read[r[1]..r[3]].contains(&true))
         {
             redo(s, &|i| split(lit[i]), (w, h), r, &[1, 1], &mut moved);
         }

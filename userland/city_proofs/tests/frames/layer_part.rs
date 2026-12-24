@@ -20,7 +20,7 @@
 //! pixel that moved reported; tiles side by side are made as one box.
 
 use city_neon::bloom::Layer;
-use city_neon::layer_part::{redo, tiles};
+use city_neon::layer_part::{redo, tiles, TALL};
 
 fn made(src: &[[u32; 3]], (w, h): (usize, usize), radii: &[usize]) -> Layer {
     let mut l = Layer::half(src, w, h);
@@ -58,7 +58,7 @@ fn a_layer_made_again_by_tiles_is_the_layer_made_whole() {
             let cells = changes.iter().map(|&i| ((i % w) / 2, (i / w) / 2));
             let before = kept.px.clone();
             let mut moved = Vec::new();
-            for r in tiles(cells, (kept.w, kept.h), reach) {
+            for r in tiles(cells, (kept.w, kept.h), reach, TALL) {
                 redo(&mut kept, &|i| src[i], (w, h), r, radii, &mut moved);
             }
             let whole = made(&src, (w, h), radii);
@@ -83,13 +83,31 @@ fn tiles_side_by_side_are_one_box() {
     // alone: two boxes.
     let (lw, lh) = (5 * TILE + 3, 2 * TILE);
     let every = (0..lw).map(|x| (x, 2));
-    assert_eq!(tiles(every, (lw, lh), 0), vec![[0, 0, lw, TILE]]);
+    assert_eq!(tiles(every, (lw, lh), 0, TALL), vec![[0, 0, lw, TILE]]);
     let apart = [(1, 1), (2 * TILE + 1, 1)].into_iter();
-    assert_eq!(tiles(apart, (lw, lh), 0), vec![[0, 0, TILE, TILE], [2 * TILE, 0, 3 * TILE, TILE]]);
-    // The reach takes in the tiles beside and below.
-    let near = [(TILE - 1, TILE - 1)].into_iter();
     assert_eq!(
-        tiles(near, (lw, lh), 2),
-        vec![[0, 0, 2 * TILE, TILE], [0, TILE, 2 * TILE, 2 * TILE]]
+        tiles(apart, (lw, lh), 0, TALL),
+        vec![[0, 0, TILE, TILE], [2 * TILE, 0, 3 * TILE, TILE]]
     );
+    // The reach takes in the tiles beside and below, and a run over a run of
+    // the same columns is one box with it.
+    let near = [(TILE - 1, TILE - 1)].into_iter();
+    assert_eq!(tiles(near, (lw, lh), 2, TALL), vec![[0, 0, 2 * TILE, 2 * TILE]]);
+    // Runs of other columns under each other stay apart.
+    let step = [(1, 1), (TILE + 1, TILE + 1)].into_iter();
+    assert_eq!(
+        tiles(step, (lw, lh), 0, TALL),
+        vec![[0, 0, TILE, TILE], [TILE, TILE, 2 * TILE, 2 * TILE]]
+    );
+    // Rows of the same run are one box, up to TALL rows of tiles: what a box
+    // is made in stays a small block of the heap.
+    let rows = TALL + 2;
+    let col = (0..rows).map(|k| (1, k * TILE + 1));
+    assert_eq!(
+        tiles(col, (lw, rows * TILE), 0, TALL),
+        vec![[0, 0, TILE, TALL * TILE], [0, TALL * TILE, TILE, rows * TILE]]
+    );
+    // At one row a box, each row of tiles is its own.
+    let pair = [(1, 1), (1, TILE + 1)].into_iter();
+    assert_eq!(tiles(pair, (lw, lh), 0, 1), vec![[0, 0, TILE, TILE], [0, TILE, TILE, 2 * TILE]]);
 }
