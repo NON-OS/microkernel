@@ -38,17 +38,17 @@ pub fn draw(ctx: &Context) {
     let groups: [&[Answer]; 4] = [
         &[
             Answer::edit("1", "Keyboard", latin1(keyboard::label(ctx.kbd_sel))),
-            Answer::edit("4", "Time zone", latin1(&tz[..tz_len])),
+            Answer::edit("2", "Time zone", latin1(&tz[..tz_len])),
         ],
-        &[Answer::edit("2", "Name", name), Answer::edit("3", "Computer", latin1(ctx.host.shown()))],
+        &[Answer::edit("3", "Name", name), Answer::edit("4", "Computer", latin1(ctx.host.shown()))],
         &[
-            Answer::edit("8", "Mode", latin1(kind)).means(latin1(means)),
-            Answer::edit("5", "Wi-Fi", latin1(joined)).means(latin1(net_line(ctx))),
+            Answer::edit("5", "Mode", latin1(kind)).means(latin1(means)),
+            Answer::edit("6", "Wi-Fi", latin1(joined)).means(latin1(net_line(ctx))),
             Answer::said("Route", latin1(route_line(ctx))),
         ],
         &[
-            Answer::edit("6", "Wallpaper", wall),
-            Answer::edit("7", "Qwen model", qwen),
+            Answer::edit("7", "Wallpaper", wall),
+            Answer::edit("8", "Qwen model", qwen),
             Answer::said("Apps", apps),
             Answer::edit("9", "Installed software", latin1(local_line(ctx))),
         ],

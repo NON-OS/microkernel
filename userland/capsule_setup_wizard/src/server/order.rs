@@ -48,9 +48,10 @@ pub const fn phase(step: u8) -> usize {
     }
 }
 
-/// Positions of the settings directly editable from the numbered review lines.
+/// The screens the numbered review lines open, in the order the lines are
+/// read from the top.
 const REVIEW_TARGETS: [u8; 9] =
-    [KEYBOARD, NAME, HOST, TIME_ZONE, NETWORK, APPEARANCE, QWEN, MODE, LOCAL_SOFTWARE];
+    [KEYBOARD, TIME_ZONE, NAME, HOST, MODE, NETWORK, APPEARANCE, QWEN, LOCAL_SOFTWARE];
 
 /// Get the screen named by a review digit, if the key is one of its shortcuts.
 pub fn review_target(code: u32) -> Option<u8> {
