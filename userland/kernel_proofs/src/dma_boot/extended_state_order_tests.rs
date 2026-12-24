@@ -66,7 +66,7 @@ fn extended_state_follows_the_iommu_and_precedes_threads_and_aps() {
     let init = flat(INIT);
     let at = |s: &str| init.find(s).unwrap_or_else(|| panic!("{s}"));
     let paging = at("init_vm_and_protection();");
-    let pass = at("#[cfg(target_arch=\"x86_64\")]crate::arch::x86_64::dma_pass::run_boot_pass();");
+    let pass = at("crate::arch::dma_boot_pass::run_boot_pass();");
     let between = &init[paging + "init_vm_and_protection();".len()..pass];
     // The setup choices, read as plain integers, name the DMA posture.
     assert_eq!(between, "crate::boot::handoff::read_setup();", "the pass right after paging");

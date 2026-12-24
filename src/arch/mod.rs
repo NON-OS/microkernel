@@ -31,6 +31,7 @@ pub mod console;
 pub mod context;
 pub mod cpu;
 pub mod cpu_random;
+pub mod dma_boot_pass;
 mod dma_snoops_caches;
 mod early_screen;
 #[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]

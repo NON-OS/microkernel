@@ -64,9 +64,9 @@ src/hardware/broker/api.rs 3
     GAP: ACPI GPIO/I2C register, port-I/O grants. Elsewhere: no GPIO broker; I2C via fdt_i2c, PIO
     stubs in pio_absent.rs
 
-src/hardware/broker/confine/gates.rs 2
-    GAP: ACS isolation group + DMA aliases. Elsewhere: empty group, no aliases; needs ACS walk over
-    ECAM
+src/hardware/broker/confine/gates.rs 3
+    GAP: ACS isolation group + DMA aliases, also read-only for the boot pass claim check.
+    Elsewhere: empty group, no aliases; needs ACS walk over ECAM
 
 src/hardware/broker/confine/interrupts.rs 1
     refuse device lacking interrupt remap. Elsewhere: check skipped: x86 remap hole only; others

@@ -19,6 +19,7 @@
 //! function (boot_blocked_rule.rs).
 
 use super::boot_blocked_rule::claim_refused;
+use crate::arch::dma_boot_pass::{any_blocked, blocked};
 use crate::hardware::broker::pci_index;
 
 pub(super) fn boot_blocked(device_id: u64) -> bool {
@@ -42,24 +43,4 @@ pub(super) fn boot_blocked(device_id: u64) -> bool {
     line.hex(u64::from(bus)).str(b":").hex(u64::from(devfn >> 3)).str(b".");
     line.hex(u64::from(devfn & 7)).str(b", kept out by the boot DMA pass").end();
     true
-}
-
-#[cfg(target_arch = "x86_64")]
-fn blocked(key: (u16, u8, u8)) -> bool {
-    crate::arch::x86_64::dma_pass::kept::blocked(key)
-}
-
-#[cfg(target_arch = "x86_64")]
-fn any_blocked() -> bool {
-    crate::arch::x86_64::dma_pass::kept::any_blocked()
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-fn blocked(_: (u16, u8, u8)) -> bool {
-    false
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-fn any_blocked() -> bool {
-    false
 }

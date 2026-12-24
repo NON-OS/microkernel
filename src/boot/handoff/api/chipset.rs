@@ -17,9 +17,10 @@
 //! Whether a function is a bridge of the chipset, read from its class word
 //! through config space, and which buses of segment 0 are root buses, from
 //! one walk of every bridge: what the DMA rule and the claim check leave
-//! out (types/dma_root.rs). Only reads; the port pair reaches every bus of
-//! segment 0 before any ECAM window is registered, and no other segment,
-//! where no function is left this way.
+//! out (types/dma_root.rs). Only reads; on x86_64 the port pair reaches every
+//! bus of segment 0 before any ECAM window is registered, and no other
+//! segment, where no function is left this way. Where no transport reaches a
+//! function that early every read answers all-ones, and none is a bridge.
 
 use super::super::types::dma_root::{bridge_of_chipset, Roots};
 
@@ -38,12 +39,10 @@ pub fn root_bus(bus: u8) -> bool {
     ROOTS.call_once(walk).root(bus)
 }
 
-#[cfg(target_arch = "x86_64")]
 fn read(bus: u8, devfn: u8, offset: u8) -> u32 {
     crate::drivers::pci::config::read32_unchecked(bus, devfn >> 3, devfn & 7, offset)
 }
 
-#[cfg(target_arch = "x86_64")]
 fn class_at(bus: u8, devfn: u8) -> Option<(u8, u8)> {
     let id = read(bus, devfn, 0x08);
     let header = (read(bus, devfn, 0x0C) >> 16) & 0x7F;
@@ -51,7 +50,6 @@ fn class_at(bus: u8, devfn: u8) -> Option<(u8, u8)> {
 }
 
 /// Every PCI-to-PCI bridge of segment 0, its bus range marked.
-#[cfg(target_arch = "x86_64")]
 fn walk() -> Roots {
     let mut roots = Roots::new();
     for bus in 0..=255u8 {
@@ -76,14 +74,4 @@ fn walk() -> Roots {
         }
     }
     roots
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-fn class_at(_: u8, _: u8) -> Option<(u8, u8)> {
-    None
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-fn walk() -> Roots {
-    Roots::new()
 }
