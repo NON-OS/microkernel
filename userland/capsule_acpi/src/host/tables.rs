@@ -19,6 +19,7 @@
 //! over is looked at, and the first whose ids match is the one. And every
 //! table AML loads at run time, measured by the kernel before it loads.
 
+use super::table_words::{REFUSED, REFUSED_END};
 use crate::sys::acpi::table;
 use crate::sys::acpi_loaded::acpi_loaded;
 use crate::sys::log::Line;
@@ -59,6 +60,7 @@ pub fn admit(bytes: &[u8]) -> bool {
                 .str(b" not loaded: refused, errno ")
                 .dec(e.unsigned_abs())
                 .end();
+            Line::new(REFUSED).str(sig).str(REFUSED_END).end();
             false
         }
     }

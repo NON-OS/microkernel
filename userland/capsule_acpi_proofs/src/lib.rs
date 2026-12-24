@@ -70,6 +70,7 @@ mod s3_words;
 #[cfg(test)]
 mod s3_words_tests;
 mod storm_words_tests;
+mod table_words_tests;
 #[cfg(test)]
 mod typec_backlight_words_tests;
 /// The server's numbers, where the mounted sources name them.

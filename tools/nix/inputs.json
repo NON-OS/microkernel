@@ -2933,6 +2933,7 @@
    "userland/capsule_acpi/src/ec/off_words.rs",
    "userland/capsule_acpi/src/host/region.rs",
    "userland/capsule_acpi/src/host/spaces.rs",
+   "userland/capsule_acpi/src/host/table_words.rs",
    "userland/capsule_acpi/src/host/told.rs",
    "userland/capsule_acpi/src/hotplug/check_words.rs",
    "userland/capsule_acpi/src/hotplug/dock_words.rs",

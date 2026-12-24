@@ -31,6 +31,7 @@ mod say;
 mod shared;
 pub mod spaces;
 mod state;
+mod table_words;
 mod tables;
 pub mod told;
 mod windows;
