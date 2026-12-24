@@ -3,6 +3,7 @@ calls in fd.c and statx.c), in the form of reverts.py. Each takes one
 behaviour back to what the library did before, or to the plain mistake its
 test is there to catch."""
 
+from reverts_hard_link import HARD_LINK_REVERTS
 from reverts_list_links import LIST_LINK_REVERTS
 from reverts_move_links import MOVE_LINK_REVERTS
 from reverts_unlink_links import UNLINK_LINK_REVERTS
@@ -66,7 +67,9 @@ LINK_REVERTS = {
         (LINKS, "\tif (tl > NONOS_PATH_MAX) return -ENAMETOOLONG;\n", ""),
     ]),
     # link with no case of its own: ENOSYS, not the EPERM of a store with no hard links.
-    "link-hard-eperm": ("link_hard", "tests", [(FD, "#ifdef SYS_link\n\tcase SYS_link:\n#endif\n", "")]),
+    "link-hard-eperm": ("link_hard", "tests", [
+        (FD, "\tcase SYS_link: return __nonos_linkat(AT_FDCWD, (const char *)a, AT_FDCWD, (const char *)b, 0);\n", ""),
+    ]),
     # lstat, fstatat and statx with AT_SYMLINK_NOFOLLOW following the link.
     "link-lstat": ("link_lstat", "tests", [
         (FD, "\tif ((flags & AT_SYMLINK_NOFOLLOW) && !__nonos_lstat_link(path, k)) return 0;\n", ""),
@@ -90,4 +93,4 @@ LINK_REVERTS = {
     # readlink as before for the walk of realpath: no link is ever followed.
     "link-readlink-sys": ("link_realpath", "tests", [(FD, READLINK, "\tcase SYS_readlink: return -EINVAL;\n")]),
 }
-LINK_REVERTS |= LIST_LINK_REVERTS | UNLINK_LINK_REVERTS | MOVE_LINK_REVERTS
+LINK_REVERTS |= LIST_LINK_REVERTS | UNLINK_LINK_REVERTS | MOVE_LINK_REVERTS | HARD_LINK_REVERTS

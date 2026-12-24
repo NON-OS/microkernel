@@ -48,7 +48,7 @@ extern const char *const *fake_names; extern size_t fake_nnames;
 extern long fake_list_calls;
 extern int fake_list_no_pages, fake_list_stuck;   /* no CHILDREN; CHILDREN but no after */
 long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, size_t *blen);
-extern const char *fake_stat_root; int fake_stat_refused(const char *path);   /* fake_stat_root.h */
+extern const char *fake_stat_root; int fake_stat_refused(const char *path); uint64_t fake_mount_ino(const char *path);   /* fake_stat_root.c, fake_ino.c */
 
 /* Arguments the kernel hands the next program, NUL-separated, with no NUL
  * after the last (as src/syscall/microkernel/process/args.rs builds them),

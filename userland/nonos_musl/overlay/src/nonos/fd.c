@@ -2005,9 +2005,9 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 #endif
 	case SYS_symlinkat: return __nonos_symlinkat((const char *)a, b, (const char *)c);
 #ifdef SYS_link
-	case SYS_link:
+	case SYS_link: return __nonos_linkat(AT_FDCWD, (const char *)a, AT_FDCWD, (const char *)b, 0);
 #endif
-	case SYS_linkat: return -EPERM;      /* the store has no hard links */
+	case SYS_linkat: return __nonos_linkat(a, (const char *)b, c, (const char *)d, e);
 #ifdef SYS_chown
 	case SYS_chown: case SYS_lchown:
 #endif
