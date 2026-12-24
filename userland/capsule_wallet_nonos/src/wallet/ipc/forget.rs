@@ -17,7 +17,7 @@
 //! Take a key the window made back out of the keyring, with the words kept
 //! beside it, when the window cannot use it.
 
-use super::call::keyring_call;
+use super::call::{keyring_call, ESTALE};
 use super::constants::OP_DELETE;
 
 pub fn forget_key(port: u32, owner_pid: u32, id: u32) -> Result<(), i32> {
@@ -25,4 +25,10 @@ pub fn forget_key(port: u32, owner_pid: u32, id: u32) -> Result<(), i32> {
     payload[..4].copy_from_slice(&owner_pid.to_le_bytes());
     payload[4..].copy_from_slice(&id.to_le_bytes());
     keyring_call(port, OP_DELETE, &payload, 0).map(|_| ())
+}
+
+/// Whether the key is out of the keyring: taken out now, or lost with the
+/// run of the keyring that held it.
+pub fn key_gone(port: u32, owner_pid: u32, id: u32) -> bool {
+    matches!(forget_key(port, owner_pid, id), Ok(()) | Err(ESTALE))
 }

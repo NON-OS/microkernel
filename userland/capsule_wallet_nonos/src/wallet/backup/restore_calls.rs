@@ -23,10 +23,11 @@ use nonos_backup::wire::{
     open_request, read_answer, take_request, MAX_FILE, OP_OPEN, OP_POLL, OP_TAKE,
 };
 
+use super::flow::late;
 use super::restore::{standing, At, Standing, NOT_OPENED};
 use crate::wallet::event::locking::keep::{keep, keep_beside};
 use crate::wallet::event::locking::keep_plan::Came;
-use crate::wallet::ipc::{keyring_call, HDR_LEN};
+use crate::wallet::ipc::{forget_key, keyring_call, wallet_address, ESTALE, HDR_LEN};
 use crate::wallet::state::{State, VIEW_HOME, VIEW_RESTORE};
 use crate::wallet::vault::{backup_disk, backup_files};
 
@@ -34,7 +35,12 @@ const BUSY: &str = "The keyring is still busy with another backup. Try again in 
 const NO_FILES: &str = "The files on this computer could not be read just now. Try again.";
 const NOT_STORED: &str = "The keyring could not store this wallet. Nothing was changed: try again.";
 const GONE: &str = "The keyring no longer holds what the file opened to. Open it again.";
-const NO_ADDRESS: &str = "The keyring stored this wallet but did not name it. Press Restore again.";
+const NO_ADDRESS: &str = "The keyring opened this wallet but did not name it, so it was put away. \
+    Nothing was changed: type the password again.";
+pub const RESTARTED: &str = "The keyring restarted before this wallet was stored. Nothing was \
+    changed: type the password again.";
+pub const SILENT: &str = "The keyring did not open the file in two minutes. Nothing was changed: \
+    try again.";
 
 /// Open the screen: the backup files that are here.
 pub fn open(state: &mut State) -> EventOutcome {
@@ -106,6 +112,14 @@ pub fn tick(state: &mut State) -> bool {
     if !state.restore.busy() {
         return false;
     }
+    /* Waited for no longer than for a backup that is made. */
+    if late(state.restore.since_ms, nonos_libc::mk_uptime_ms()) {
+        if state.restore.at == At::Dropped {
+            put_away(state);
+        }
+        state.restore.failed(SILENT);
+        return true;
+    }
     let (port, pid) = (state.vault.keyring_port, state.vault.owner_pid);
     let done = match keyring_call(port, OP_POLL, &pid.to_le_bytes(), MAX_FILE + 1) {
         Ok(rx) => read_answer(rx.get(HDR_LEN..).unwrap_or(&[])).unwrap_or(Done::Failed),
@@ -144,15 +158,18 @@ pub fn take(state: &mut State) {
             Some(b) => u32::from_le_bytes([b[0], b[1], b[2], b[3]]),
             None => return state.restore.said = Some(NOT_STORED),
         },
-        Err(-2) => {
-            state.restore.at = At::Password;
-            return state.restore.said = Some(GONE);
-        }
+        Err(-2) => return state.restore.failed(GONE),
         Err(_) => return state.restore.said = Some(NOT_STORED),
     };
     /* The keyring names it itself: it must be the one just shown. */
-    if crate::wallet::ipc::wallet_address(port, pid, id) != Ok(o.address) {
-        return state.restore.said = Some(NO_ADDRESS);
+    match wallet_address(port, pid, id) {
+        Ok(named) if named == o.address => {}
+        /* Nothing was written yet: the file and its password open it again. */
+        Err(ESTALE) => return state.restore.failed(RESTARTED),
+        _ => {
+            let _ = forget_key(port, pid, id);
+            return state.restore.failed(NO_ADDRESS);
+        }
     }
     state.vault.wallet_id = id;
     state.vault.lonewolf = Some(o.tagged);

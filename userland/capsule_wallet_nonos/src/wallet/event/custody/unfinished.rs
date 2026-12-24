@@ -25,7 +25,7 @@ use nonos_app_skeleton::EventOutcome;
 
 use super::super::locking::keep_plan::Came;
 use crate::wallet::accounts;
-use crate::wallet::ipc::{forget_key, word_indices};
+use crate::wallet::ipc::{key_gone, word_indices};
 use crate::wallet::state::{State, VIEW_HOME, WORDS_UNREAD};
 use crate::wallet::vault::{forget_vault, forget_words, remember_kind};
 
@@ -123,7 +123,7 @@ pub fn remove(state: &mut State) -> EventOutcome {
         return EventOutcome::Repaint;
     }
     let words = forget_words().is_ok();
-    let key = forget_key(state.vault.keyring_port, state.vault.owner_pid, state.vault.wallet_id);
+    let key = key_gone(state.vault.keyring_port, state.vault.owner_pid, state.vault.wallet_id);
     super::backup::wipe_backup(state);
     let vault = &mut state.vault;
     (vault.wallet_id, vault.lonewolf, vault.kept_note) = (0, None, None);
@@ -133,7 +133,7 @@ pub fn remove(state: &mut State) -> EventOutcome {
     state.acct.list.clear();
     state.failure = None;
     state.view = VIEW_HOME;
-    state.status = match (words, key.is_ok()) {
+    state.status = match (words, key) {
         (true, true) => b"the unfinished wallet is removed",
         _ => b"the unfinished wallet no longer opens here; its sealed words go when the next wallet is made",
     };

@@ -74,7 +74,7 @@ impl Flow {
 
     /// Whether the keyring has had longer than LIMIT_MS for this step.
     pub fn overdue(&self, now_ms: i64) -> bool {
-        self.busy() && now_ms.saturating_sub(self.since_ms) > LIMIT_MS as i64
+        self.busy() && late(self.since_ms, now_ms)
     }
 
     /// The keyring never answered: what was asked did not happen.
@@ -130,6 +130,11 @@ pub fn untype(field: &mut String) {
 /// How long a step may wait on the keyring: Argon2id at 64 MiB takes
 /// seconds, so two minutes is a keyring that stopped, not a slow one.
 pub const LIMIT_MS: u64 = 120_000;
+
+/// Whether what began at `since_ms` had longer than that.
+pub fn late(since_ms: i64, now_ms: i64) -> bool {
+    now_ms.saturating_sub(since_ms) > LIMIT_MS as i64
+}
 pub const SILENT: &str =
     "The keyring stopped answering, so the backup was not made. Nothing was saved.";
 const NOT_OPENED: &str =

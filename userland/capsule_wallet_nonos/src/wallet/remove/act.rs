@@ -23,7 +23,7 @@ use super::unsettled::standing;
 use super::wipe::{wipe, Left, Places};
 use crate::wallet::accounts::{self, file::List};
 use crate::wallet::clock::now_s;
-use crate::wallet::ipc::forget_key;
+use crate::wallet::ipc::key_gone;
 use crate::wallet::state::{new_state, State};
 use crate::wallet::vault::{self, backup_disk::Vfs};
 
@@ -63,7 +63,7 @@ impl Places for Here<'_> {
     }
 
     fn key(&mut self, id: u32) -> bool {
-        forget_key(self.state.vault.keyring_port, self.state.vault.owner_pid, id).is_ok()
+        key_gone(self.state.vault.keyring_port, self.state.vault.owner_pid, id)
     }
 }
 

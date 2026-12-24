@@ -42,7 +42,7 @@ pub use constants::{HDR_LEN, OP_VAULT_OPEN, OP_VAULT_SEAL};
 pub use decode_rails::decode_rails;
 pub use derive::derive_account;
 pub use export::export_secret;
-pub use forget::forget_key;
+pub use forget::{forget_key, key_gone};
 pub use generate_hd::generate_wallet_hd;
 pub use history_key::history_key;
 pub use import::import_wallet;
