@@ -55,7 +55,7 @@ pub fn reap_now() {
     if listeners::any() && !gate::passive_may_stay(chosen) {
         conns.extend(listeners::take_all());
     }
-    let carriers = transports();
+    let carriers = transports(chosen);
     let mut ports = udp_ports::take_ended(alive);
     // A port bound on Direct takes nothing in once the route moves off it;
     // its owner's next RECV finds no socket (udp/route_gate.rs).

@@ -48,7 +48,8 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     // (gate::conn_may_stay); off it the connection is reset at once, as SEND
     // and the reap reset it.
     let passive = handles::is_passive(app_handle, sender_pid);
-    let (carriers, chosen) = (transports(), route());
+    let chosen = route();
+    let carriers = transports(chosen);
     let mut buf = alloc::vec![0u8; recv_cap(body)];
     let result = state::with_iface(|_iface, sockets, _dev| {
         let sock = sockets.get_mut::<tcp::Socket>(sock_handle);

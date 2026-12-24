@@ -70,24 +70,22 @@ pub fn service_pid(name: &[u8]) -> Option<u32> {
 /// Whether `sender_pid` may reach an address it names (gate::connect_allowed),
 /// for TCP connect and UDP send alike.
 pub fn may_connect(sender_pid: u32) -> bool {
-    gate::connect_allowed(sender_pid, &transports(), route())
+    let chosen = route();
+    gate::connect_allowed(sender_pid, &transports(chosen), chosen)
 }
 
-/// The anonymity transports' pids, as the service registry gives them.
-pub fn transports() -> [Option<u32>; 2] {
-    [service_pid(b"net.nym"), service_pid(b"net.anon")]
+/// The transport that carries `chosen` (gate::carrier), by the pid the
+/// service registry gives it.
+pub fn transports(chosen: crate::route_choice::Choice) -> [Option<u32>; 2] {
+    gate::carrier(chosen, service_pid(b"net.nym"), service_pid(b"net.anon"))
 }
 
 /// The same, for a TCP connect that already has its destination
 /// (gate::connect_allowed_to): the one call site that can exempt the
 /// dev-mirror relay.
-pub fn may_connect_to(
-    sender_pid: u32,
-    remote: smoltcp::wire::IpAddress,
-    port: u16,
-) -> bool {
-    let transports = [service_pid(b"net.nym"), service_pid(b"net.anon")];
-    gate::connect_allowed_to(sender_pid, &transports, route(), remote, port)
+pub fn may_connect_to(sender_pid: u32, remote: smoltcp::wire::IpAddress, port: u16) -> bool {
+    let chosen = route();
+    gate::connect_allowed_to(sender_pid, &transports(chosen), chosen, remote, port)
 }
 
 fn allowed(sender_pid: u32) -> bool {

@@ -90,8 +90,8 @@ and net.ntp, where it ships, binds no port until it may ask
 
 - The route is chosen in ring 3. net.core, which serves net.tcp, net.udp,
   net.ip and net.dns, refuses a clear connect or datagram off Direct to all
-  but net.nym and net.anon
-  ([`gate.rs:76`](../userland/capsule_net_core/src/listeners/gate.rs#L76 "connect_allowed"));
+  but the transport of the chosen route: net.nym on Nym, net.anon on Tor
+  ([`gate.rs:91`](../userland/capsule_net_core/src/listeners/gate.rs#L91 "connect_allowed"));
   the kernel bounds only who holds `Network`.
 - Nym and Tor hide this machine from the far end, not which network it
   uses: directory fetches and DHCP, which sends no hostname, leave in the
