@@ -18,6 +18,7 @@ mod backoff;
 pub mod canvas;
 mod close_line;
 pub mod desktop;
+mod disk_health;
 mod dispatch;
 pub mod display_replay;
 pub mod dock_clock;

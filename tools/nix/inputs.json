@@ -8080,6 +8080,7 @@
    "VERSION",
    "src/crypto/util/argon2",
    "src/crypto/util/constant_time/barriers.rs",
+   "src/hardware/block_device/disk_record.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/services/registry/display_hints.rs",
    "src/services/registry/displays.rs",
