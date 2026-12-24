@@ -6,7 +6,7 @@
 //! Standard removes them, other controls are percent-encoded, and a
 //! control in the host refuses the address.
 
-use crate::browser::http::request::{build, build_keep_alive};
+use crate::browser::http::request::{build, build_keep_alive, Dest};
 use crate::browser::url::{parse, request_target};
 
 /// The lines of a request up to its blank line.
@@ -16,18 +16,33 @@ fn head_lines(req: &str) -> Vec<&str> {
 
 #[test]
 fn every_byte_in_a_path_or_query_leaves_one_request_line() {
-    let plain_req = build(&parse("http://example.com/a?b=c").expect("an address"), None, Some("sid=1"));
+    let plain_req = build(
+        &parse("http://example.com/a?b=c").expect("an address"),
+        None,
+        Some("sid=1"),
+        Dest::Document,
+    );
     let plain = head_lines(&plain_req);
     for b in 0u8..=0xFF {
         let c = char::from(b);
-        for at in [format!("http://example.com/a{c}b?q=1"), format!("http://example.com/a?b={c}GET /x HTTP/1.1")] {
+        for at in [
+            format!("http://example.com/a{c}b?q=1"),
+            format!("http://example.com/a?b={c}GET /x HTTP/1.1"),
+        ] {
             let Some(url) = parse(&at) else { continue };
             let target = request_target(&url);
             assert!(!target.bytes().any(|x| x <= b' ' || x == 0x7F), "{b:#x}: {target:?}");
-            for req in [build(&url, None, Some("sid=1")), build_keep_alive(&url, Some("sid=1"))] {
+            for req in [
+                build(&url, None, Some("sid=1"), Dest::Image),
+                build_keep_alive(&url, Some("sid=1"), Dest::Font),
+            ] {
                 let lines = head_lines(&req);
                 let crlf = req.matches("\r\n").count();
-                assert_eq!((req.matches('\r').count(), req.matches('\n').count()), (crlf, crlf), "{b:#x}");
+                assert_eq!(
+                    (req.matches('\r').count(), req.matches('\n').count()),
+                    (crlf, crlf),
+                    "{b:#x}"
+                );
                 assert_eq!(lines[0].split(' ').count(), 3, "{b:#x}: {:?}", lines[0]);
                 assert_eq!(lines.len(), plain.len(), "{b:#x}: {lines:?}");
                 assert_eq!(req.matches("HTTP/1.1\r\n").count(), 1, "{b:#x}");

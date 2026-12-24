@@ -614,7 +614,7 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     let _turn = one_page_at_a_time();
     let e = page();
     let req = include_str!("../../capsule_browser/src/browser/http/request.rs");
-    let ua = req.split("pub const USER_AGENT: &str = \"").nth(1).and_then(|s| s.split('"').next());
+    let ua = req.split("pub const USER_AGENT: &str =").nth(1).and_then(|s| s.split('"').nth(1));
     assert_eq!(Some(e.eval("navigator.userAgent").as_str()), ua);
     assert!(req.contains("Accept-Language: en-US,en;q=0.5\\r\\n"));
     assert_eq!(e.eval("navigator.language+'|'+navigator.languages.join()"), "en-US|en-US,en");

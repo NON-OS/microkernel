@@ -25,6 +25,7 @@ use super::fetch_wire::FakeWire;
 use super::pool_reuse_tests::OK;
 use crate::browser::fetch::open::open;
 use crate::browser::fetch::pool::{retain, Pool, Refused};
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::{Network, Routes, Way};
 
 /// Every page the reader may be on with a private network chosen whose
@@ -83,7 +84,7 @@ fn sheets_images_scripts_and_relaunches_open_no_direct_socket() {
         w.routes = Some(routes);
         let mut pool = Pool::new();
         for target in TARGETS {
-            let started = pool.start(&mut w, url_of(target), None).map(|f| f.way);
+            let started = pool.start(&mut w, url_of(target), None, Dest::Document).map(|f| f.way);
             let fresh = pool.start_fresh(&mut w, url_of(target), None).map(|f| f.way);
             for got in [started, fresh] {
                 match got {
@@ -102,7 +103,10 @@ fn a_direct_connection_kept_from_before_carries_nothing_once_the_route_is_off() 
     let mut w = FakeWire::at(0);
     w.writable = true;
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://10.0.2.2/a.png"), None).expect("direct").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://10.0.2.2/a.png"), None, Dest::Document)
+        .expect("direct")
+        .handle;
     pool.step(&mut w, 30);
     w.deliver(handle, OK);
     let mut job = pool.step(&mut w, 30).remove(0);
@@ -114,7 +118,9 @@ fn a_direct_connection_kept_from_before_carries_nothing_once_the_route_is_off() 
     let before = on_it(&w);
     for routes in route_off() {
         w.routes = Some(routes);
-        let got = pool.start(&mut w, url_of("http://10.0.2.2/b.png"), None).map(|f| f.handle);
+        let got = pool
+            .start(&mut w, url_of("http://10.0.2.2/b.png"), None, Dest::Document)
+            .map(|f| f.handle);
         assert_ne!(got, Ok(handle), "{routes:?}: the kept direct connection is not used");
         pool.cancel_live(&mut w);
     }

@@ -24,6 +24,7 @@ use crate::browser::fetch::retryable_error::retryable_error;
 use crate::browser::fetch::run::run;
 use crate::browser::fetch::security_error::security_error;
 use crate::browser::fetch::types::Phase;
+use crate::browser::http::request::Dest;
 
 #[test]
 fn an_unknown_name_fails_as_dns_and_is_not_retried() {
@@ -52,7 +53,10 @@ fn a_name_is_resolved_only_after_the_window_has_shown_it() {
 fn cancelling_closes_a_pending_connect() {
     let mut w = FakeWire::at(0);
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://10.0.2.99/"), None).expect("start").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://10.0.2.99/"), None, Dest::Document)
+        .expect("start")
+        .handle;
     assert!(pool.step(&mut w, 30).is_empty(), "still connecting");
     assert_eq!(pool.live[0].phase, Phase::Connecting);
     pool.cancel_all(&mut w);

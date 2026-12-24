@@ -27,6 +27,7 @@ use super::fetch_wire::FakeWire;
 use crate::browser::fetch::open::{open, NO_STREAM};
 use crate::browser::fetch::pool::{Idle, Pool, Refused};
 use crate::browser::fetch::wire::Wire;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::{Network, Way};
 use nonos_route_link::Proxy;
 
@@ -58,7 +59,7 @@ fn a_fetch_with_no_stream_free_waits_its_turn() {
         w.open(NYM).expect("held elsewhere, by the navigation and a kept one");
     }
     let mut pool = Pool::new();
-    let got = pool.start(&mut w, url_of("https://a.test/x.png"), None).map(|_| ());
+    let got = pool.start(&mut w, url_of("https://a.test/x.png"), None, Dest::Document).map(|_| ());
     assert_eq!(got, Err(Refused::Busy), "queued, not failed as a proxy not running");
 }
 
@@ -93,8 +94,8 @@ fn a_navigation_frees_a_stream_kept_first_then_running() {
     w.mixnet = true;
     w.streams = Some(3);
     let mut pool = Pool::new();
-    assert!(pool.start(&mut w, url_of("https://a.test/1.png"), None).is_ok());
-    assert!(pool.start(&mut w, url_of("https://b.test/2.png"), None).is_ok());
+    assert!(pool.start(&mut w, url_of("https://a.test/1.png"), None, Dest::Document).is_ok());
+    assert!(pool.start(&mut w, url_of("https://b.test/2.png"), None, Dest::Document).is_ok());
     let idle = kept(&mut w, "c.test");
     let kept_handle = idle.handle;
     pool.park(&mut w, idle);

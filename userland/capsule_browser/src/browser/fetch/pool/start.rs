@@ -21,6 +21,7 @@ use crate::browser::fetch::open::open;
 use crate::browser::fetch::reuse::reuse;
 use crate::browser::fetch::types::Fetch;
 use crate::browser::fetch::wire::Wire;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::Way;
 use crate::browser::url::Url;
 
@@ -39,20 +40,28 @@ pub enum Refused {
 }
 
 impl Pool {
-    /// Start a fetch of `url`: on a kept connection to its host when there
-    /// is one, else on a new connection if the limits allow. The caller
-    /// marks what the returned fetch is for.
-    pub fn start<W: Wire>(&mut self, w: &mut W, url: Url, via: Via) -> Started<'_> {
-        self.begin(w, url, via, true)
+    /// Start a fetch of `url` for `dest`: on a kept connection to its host
+    /// when there is one, which sends the request at once with the Accept of
+    /// what it fetches, else on a new connection if the limits allow. The
+    /// caller marks what the returned fetch is for.
+    pub fn start<W: Wire>(&mut self, w: &mut W, url: Url, via: Via, dest: Dest) -> Started<'_> {
+        self.begin(w, url, via, true, dest)
     }
 
     /// The same, never on a kept connection: for a request whose kept
     /// connection turned out to have been closed by the server.
     pub fn start_fresh<W: Wire>(&mut self, w: &mut W, url: Url, via: Via) -> Started<'_> {
-        self.begin(w, url, via, false)
+        self.begin(w, url, via, false, Dest::Document)
     }
 
-    fn begin<W: Wire>(&mut self, w: &mut W, url: Url, via: Via, kept: bool) -> Started<'_> {
+    fn begin<W: Wire>(
+        &mut self,
+        w: &mut W,
+        url: Url,
+        via: Via,
+        kept: bool,
+        dest: Dest,
+    ) -> Started<'_> {
         let way = w.way(&url.host);
         if let Way::Refused(why) = way {
             return Err(Refused::Failed(why));
@@ -66,7 +75,7 @@ impl Pool {
         let idle = if reusable { self.take_idle(w, &url) } else { None };
         /* What a page pulls in: its cookies only from the page's own site. */
         let cookies = crate::browser::cookie::first_party(&url);
-        let mut fetch = match idle.and_then(|idle| reuse(w, idle, url.clone(), cookies)) {
+        let mut fetch = match idle.and_then(|idle| reuse(w, idle, url.clone(), cookies, dest)) {
             Some(f) => f,
             None if !self.make_room(w, &url, way.proxied()) => return Err(Refused::Busy),
             /* Every stream at the proxy is held: wait for one, as for a

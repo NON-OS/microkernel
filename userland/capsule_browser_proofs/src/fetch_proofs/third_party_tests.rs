@@ -28,6 +28,7 @@ use super::fetch_wire::FakeWire;
 use crate::browser::cookie::site::site;
 use crate::browser::cookie::store::{absorb, first_party, set_page_site, swap_page_site};
 use crate::browser::fetch::pool::Pool;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::Network;
 
 const NOW: i64 = 1_791_028_800;
@@ -53,7 +54,7 @@ fn pulled_in(target: &str) -> (Vec<u8>, bool) {
     w.mixnet = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let f = pool.start(&mut w, url_of(target), None).expect("start");
+    let f = pool.start(&mut w, url_of(target), None, Dest::Document).expect("start");
     let (handle, cookies) = (f.handle, f.cookies);
     pool.step(&mut w, 30);
     w.deliver(handle, &[5, 0]);

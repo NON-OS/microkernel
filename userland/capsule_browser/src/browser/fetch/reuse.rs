@@ -20,6 +20,7 @@ use super::pool::Idle;
 use super::types::{Fetch, Phase};
 use super::wire::Wire;
 use crate::browser::http;
+use crate::browser::http::request::Dest;
 use crate::browser::tls13;
 use crate::browser::url::Url;
 
@@ -28,10 +29,16 @@ use crate::browser::url::Url;
  * this response from the start of its buffer and the reader carries on at
  * the record sequence the connection has reached.
  */
-/// A GET of `url` sent on a kept connection, in this call, with the jar's
-/// cookies when `cookies`. `None` if the connection would not take it; it
+/// A GET of `url` for `dest` sent on a kept connection, in this call, with
+/// the jar's cookies when `cookies`. `None` if the connection would not take it; it
 /// is closed, and the caller opens anew.
-pub fn reuse<W: Wire>(w: &mut W, mut idle: Idle, url: Url, cookies: bool) -> Option<Fetch> {
+pub fn reuse<W: Wire>(
+    w: &mut W,
+    mut idle: Idle,
+    url: Url,
+    cookies: bool,
+    dest: Dest,
+) -> Option<Fetch> {
     /* The request rides the kept connection's way (the pool hands one out
      * only to a request whose host takes that way now), so it reads that
      * network's jar, as the Fetch made below records. */
@@ -39,7 +46,7 @@ pub fn reuse<W: Wire>(w: &mut W, mut idle: Idle, url: Url, cookies: bool) -> Opt
     let cookie =
         cookies.then(|| crate::browser::cookie::request_header(idle.way.network(), &url, now));
     let cookie = cookie.flatten();
-    let req = http::request::build_keep_alive(&url, cookie.as_deref());
+    let req = http::request::build_keep_alive(&url, cookie.as_deref(), dest);
     let bytes = match idle.tls.as_mut() {
         Some(tls) => {
             tls.reader.compact(&mut idle.buf, idle.consumed);

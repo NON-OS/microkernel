@@ -18,6 +18,7 @@
 
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::pool::Refused;
+use crate::browser::http::request::Dest;
 use crate::browser::state::State;
 use crate::browser::url;
 
@@ -30,7 +31,7 @@ pub(in crate::browser::fetch) fn launch(state: &mut State, w: &mut NetWire) -> b
     while let Some((order, target)) = state.script_queue.first().cloned() {
         let proxy = state.proxy.as_ref().map(|p| (p.host.as_str(), p.port));
         let started = match url::parse(&target) {
-            Some(u) => state.pool.start(w, u, proxy).map(|f| {
+            Some(u) => state.pool.start(w, u, proxy, Dest::Script).map(|f| {
                 f.script = true;
                 f.order = order;
             }),

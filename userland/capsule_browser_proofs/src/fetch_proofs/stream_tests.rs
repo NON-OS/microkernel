@@ -23,6 +23,7 @@ use super::fetch_wire::FakeWire;
 use super::pool_reuse_tests::OK;
 use crate::browser::fetch::pool::{retain, Pool};
 use crate::browser::fetch::types::Phase;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::Network;
 
 #[test]
@@ -39,8 +40,10 @@ fn a_request_on_a_kept_tor_stream_reads_the_tor_jar() {
     w.tor = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let handle =
-        pool.start(&mut w, url_of("http://kept-jar.example/a"), None).expect("start").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://kept-jar.example/a"), None, Dest::Document)
+        .expect("start")
+        .handle;
     pool.step(&mut w, 30);
     w.deliver(handle, &[5, 0]);
     pool.step(&mut w, 30);
@@ -52,7 +55,9 @@ fn a_request_on_a_kept_tor_stream_reads_the_tor_jar() {
     let body = core::mem::take(&mut job.buf);
     pool.park(&mut w, retain(&mut job, &body, 0).expect("kept"));
     let before = w.sent.len();
-    let next = pool.start(&mut w, url_of("http://kept-jar.example/b"), None).expect("start");
+    let next = pool
+        .start(&mut w, url_of("http://kept-jar.example/b"), None, Dest::Document)
+        .expect("start");
     assert_eq!((next.handle, next.net()), (handle, Network::Tor));
     let sent = &w.sent[before].1;
     let has = |l: &str| sent.windows(l.len()).any(|x| x == l.as_bytes());
@@ -67,8 +72,10 @@ fn a_proxied_connection_is_kept_and_its_next_request_skips_the_handshake() {
     w.mixnet = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let handle =
-        pool.start(&mut w, url_of("http://example.org/a.png"), None).expect("start").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://example.org/a.png"), None, Dest::Document)
+        .expect("start")
+        .handle;
     assert!(pool.step(&mut w, 30).is_empty());
     w.deliver(handle, &[5, 0]);
     assert!(pool.step(&mut w, 30).is_empty());
@@ -82,7 +89,9 @@ fn a_proxied_connection_is_kept_and_its_next_request_skips_the_handshake() {
     let idle = retain(&mut job, &body, 0).expect("framed, kept");
     pool.park(&mut w, idle);
     let sent_before = w.sent.len();
-    let second = pool.start(&mut w, url_of("http://example.org/b.png"), None).expect("start");
+    let second = pool
+        .start(&mut w, url_of("http://example.org/b.png"), None, Dest::Document)
+        .expect("start");
     assert_eq!((second.handle, second.phase, second.keep_uses), (handle, Phase::ReadBody, 1));
     assert!(second.way.proxied(), "the kept way goes with it");
     assert_eq!(w.opened.len(), 1, "no second stream");
@@ -95,7 +104,10 @@ fn a_kept_connection_never_carries_a_request_whose_host_now_goes_another_way() {
     w.mixnet = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://example.org/a"), None).expect("start").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://example.org/a"), None, Dest::Document)
+        .expect("start")
+        .handle;
     pool.step(&mut w, 30);
     w.deliver(handle, &[5, 0]);
     pool.step(&mut w, 30);
@@ -107,7 +119,8 @@ fn a_kept_connection_never_carries_a_request_whose_host_now_goes_another_way() {
     let idle = retain(&mut job, &body, 0).expect("kept");
     pool.park(&mut w, idle);
     w.tor = true;
-    let next = pool.start(&mut w, url_of("http://example.org/b"), None).expect("start");
+    let next =
+        pool.start(&mut w, url_of("http://example.org/b"), None, Dest::Document).expect("start");
     assert_ne!(next.handle, handle, "Nym's stream is not used for Tor");
     assert_eq!(next.phase, Phase::SocksHello, "a fresh stream, its own handshake");
 }

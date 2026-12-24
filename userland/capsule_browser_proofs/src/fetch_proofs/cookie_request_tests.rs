@@ -9,7 +9,7 @@ use crate::browser::cookie::store::{
 use crate::browser::fetch::open::open;
 use crate::browser::fetch::run::run;
 use crate::browser::fetch::types::Phase;
-use crate::browser::http::request::{build, USER_AGENT};
+use crate::browser::http::request::{build, Dest, USER_AGENT};
 use crate::browser::net::mixnet::{Network, Routes, Way};
 use nonos_route_link::Proxy;
 
@@ -66,9 +66,9 @@ fn every_request_says_it_is_the_common_firefox() {
 
 #[test]
 fn a_request_without_cookies_has_no_cookie_line() {
-    let req = build(&url_of("https://a.example/"), None, None);
+    let req = build(&url_of("https://a.example/"), None, None, Dest::Document);
     assert!(!req.contains("Cookie"));
-    let req = build(&url_of("https://a.example/"), Some("q=1"), Some("a=1; b=2"));
+    let req = build(&url_of("https://a.example/"), Some("q=1"), Some("a=1; b=2"), Dest::Document);
     assert!(req.contains("\r\nCookie: a=1; b=2\r\n"));
     assert!(req.ends_with("\r\n\r\nq=1"), "the body still follows the head");
 }
