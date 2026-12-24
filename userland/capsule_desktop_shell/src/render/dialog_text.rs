@@ -20,8 +20,10 @@ pub(super) fn line(ctx: &Context, x: u32, top_y: u32, text: &str, argb: u32, px:
     }
     let room = max_w.saturating_sub(measure_aa(ELLIPSIS, px));
     let cut = fit(text, px, room);
-    let advance = text_aa(ctx, x, top_y, cut, argb, px);
-    text_aa(ctx, x + advance, top_y, ELLIPSIS, argb, px);
+    // text_aa answers where the pen stopped, not how far it went: the
+    // ellipsis goes there, after the words, not that far again to the right.
+    let end = text_aa(ctx, x, top_y, cut, argb, px);
+    text_aa(ctx, end, top_y, ELLIPSIS, argb, px);
 }
 
 pub(super) fn wrap_at(text: &str, px: f32, max_w: u32) -> usize {
