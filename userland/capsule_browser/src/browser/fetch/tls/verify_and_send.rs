@@ -17,7 +17,7 @@
 use crate::browser::fetch::plain::request;
 use crate::browser::fetch::types::{Fetch, Phase, TlsWhy};
 use crate::browser::fetch::wire::Wire;
-use crate::browser::tls13::Refusal;
+use crate::browser::tls13::{CertProblem, Refusal};
 
 /*
  * One pass: the chain, the CertificateVerify and the Finished MAC are checked
@@ -53,7 +53,10 @@ pub(super) fn verify_and_send<W: Wire>(w: &mut W, f: &mut Fetch, end: usize) {
         }
         Err(Refusal::Unverified) => {
             /* Read after the refusal, for the page; it decides nothing. */
-            let why = TlsWhy::Cert(hs.cert_problem(host, tls.now), tls.now);
+            let why = match hs.cert_problem(host, tls.now) {
+                Some(CertProblem::UnknownIssuer) if hs.self_signed() => TlsWhy::SelfSigned,
+                problem => TlsWhy::Cert(problem, tls.now),
+            };
             f.tls_why = Some(why);
             f.stop("tls handshake refused");
         }

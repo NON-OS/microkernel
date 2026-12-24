@@ -26,6 +26,7 @@ mod bubble;
 mod canvas;
 mod clip;
 mod corners;
+pub mod doc_paint;
 pub mod document;
 mod fade;
 mod field_text;

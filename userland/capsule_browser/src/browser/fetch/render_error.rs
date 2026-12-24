@@ -24,13 +24,23 @@ use crate::browser::html::flow::{Flow, Style};
  * page in bold.
  */
 pub fn render_error(msg: &str, width: u32) -> crate::browser::layout::doc::RenderDocument {
-    let flows = Vec::from([
-        Flow::Text(
-            alloc::string::String::from("Could not load this page"),
-            Style { heading: 2, bold: true, pre: false, color: 0, bg: 0 },
-        ),
-        Flow::Break,
-        Flow::Text(alloc::string::String::from(msg), Style::default()),
-    ]);
+    render_page("Could not load this page", &[alloc::string::String::from(msg)], width)
+}
+
+/// A page of the browser's own: `heading`, then each of `paragraphs` as a
+/// paragraph of its own, laid out at `width`.
+pub fn render_page(
+    heading: &str,
+    paragraphs: &[alloc::string::String],
+    width: u32,
+) -> crate::browser::layout::doc::RenderDocument {
+    let mut flows = Vec::from([Flow::Text(
+        alloc::string::String::from(heading),
+        Style { heading: 2, bold: true, pre: false, color: 0, bg: 0 },
+    )]);
+    for p in paragraphs {
+        flows.push(Flow::Break);
+        flows.push(Flow::Text(p.clone(), Style::default()));
+    }
     crate::browser::layout::build(&flows, width, nonos_app_skeleton::font_advance())
 }
