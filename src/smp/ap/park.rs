@@ -39,3 +39,12 @@ pub(super) fn checkpoint(cpu_id: u32) {
         unsafe { core::arch::asm!("cli", "hlt", options(nostack)) };
     }
 }
+
+/// An AP that must not go on: it waits at its checkpoint until the boot CPU,
+/// past the AP's online deadline, asks it to park, then parks there.
+pub(super) fn wait_to_park(cpu_id: u32) -> ! {
+    loop {
+        checkpoint(cpu_id);
+        core::hint::spin_loop();
+    }
+}

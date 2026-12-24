@@ -25,6 +25,7 @@ use super::gdt::constants::DEFAULT_STACK_SIZE;
 use super::gdt::guarded_stack::GuardedStack;
 use super::gdt::percpu_stacks::{CpuStacks, AP_STACKS, BSP_STACKS};
 use super::gdt::{arm, guards_per_cpu};
+use super::guard_check::fully_guarded;
 use crate::memory::paging::manager::api::{refuse, unmapped};
 
 const PAGE: u64 = 4096;
@@ -106,4 +107,49 @@ fn the_boot_cpu_says_whether_it_is_fully_guarded_and_each_ap_arms_its_own() {
     assert!(init.contains("ifarmed!=want{l.str(b\"WARNINGoverflowcanstillreachthenextstack\");}"));
     assert!(read("smp/ap/bring_up_late.rs")
         .contains("crate::arch::x86_64::gdt::arm_ap_guards(cpu_id);"));
+}
+
+#[test]
+fn an_ap_goes_on_only_with_every_guard_of_its_block_armed() {
+    let want = guards_per_cpu();
+    assert!(fully_guarded(want, want));
+    for armed in 0..want {
+        assert!(!fully_guarded(armed, want), "{armed} of {want}");
+    }
+    // The counts arming gives: a whole block, and one with a guard refused.
+    let b = blocks()[1];
+    refuse(b.ist[3].guard_base());
+    assert!(!fully_guarded(arm(b), want));
+    assert!(fully_guarded(arm(blocks()[0]), want));
+}
+
+#[test]
+fn an_ap_short_of_a_guard_says_so_and_waits_to_be_parked_before_it_goes_on() {
+    let read = |rel: &str| {
+        let p = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/").to_string() + rel;
+        std::fs::read_to_string(p)
+            .expect("source")
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    let late = read("smp/ap/bring_up_late.rs");
+    let at = |what: &str| late.find(what).unwrap_or_else(|| panic!("finish: {what}"));
+    let armed = at("letarmed=crate::arch::x86_64::gdt::arm_ap_guards(cpu_id);");
+    let want = at("letwant=crate::arch::x86_64::gdt::guards_per_cpu();");
+    let check = at("if!super::guard_check::fully_guarded(armed,want){");
+    let said = at("str(b\":notbroughtonline\").end();");
+    let wait = at("super::park::wait_to_park(cpu_id);");
+    let idt = at("crate::interrupts::idt::load_idt();");
+    let user = at("letuser=super::user_setup::prepare();");
+    assert!(
+        armed < want && want < check && check < said && said < wait && wait < idt && idt < user
+    );
+    let park = read("smp/ap/park.rs");
+    let body =
+        &park[park.find("pub(super)fnwait_to_park(cpu_id:u32)->!{").expect("wait_to_park")..];
+    assert!(
+        body.starts_with("pub(super)fnwait_to_park(cpu_id:u32)->!{loop{checkpoint(cpu_id);"),
+        "it parks at its checkpoint"
+    );
 }
