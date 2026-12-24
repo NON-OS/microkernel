@@ -30,7 +30,7 @@ pub fn row_h(r: &Row) -> u32 {
     let m = metrics();
     match r {
         Row::Field(f) if note_of(*f).is_some() => m.row_note_h,
-        Row::Live(_, Live::AudioOutput | Live::NymCover) => m.row_note_h,
+        Row::Live(_, Live::AudioOutput | Live::NymCover | Live::Clock) => m.row_note_h,
         _ => m.row_h,
     }
 }

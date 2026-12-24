@@ -62,6 +62,7 @@ pub fn new() -> State {
         audio_output: AudioOutput::Unasked,
         battery: super::power::Battery::Unasked,
         nym_cover: NymCover::Unasked,
+        clock: super::clock::Clock::Unasked,
         sent: super::sent::Sent::new(),
         access: crate::settings::access::AccessPage::default(),
         screens: crate::settings::screens::ScreenPage::default(),

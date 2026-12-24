@@ -18,6 +18,7 @@
 //! and its text held to the strip it is drawn in.
 
 mod census;
+mod clock;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod fit;
