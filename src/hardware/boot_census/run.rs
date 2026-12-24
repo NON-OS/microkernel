@@ -124,10 +124,19 @@ fn cpus() -> (bool, usize, usize) {
     (listed, crate::smp::cpu_count(), crate::smp::cpus_online())
 }
 
-/// Whether the last thermal word says a zone is hot, and critical.
-fn zone_heat() -> Option<(bool, bool)> {
-    use crate::hardware::broker::acpi::platform_event::{CRITICAL, HOT};
-    let w =
-        crate::hardware::broker::acpi::thermal_watch::latest(crate::sys::clock::since_boot_ms())?;
-    Some((w & HOT != 0, w & CRITICAL != 0))
+crate::arch::acpi_only! {
+    /// Whether the last thermal word says a zone is hot, and critical.
+    fn zone_heat() -> Option<(bool, bool)> {
+        use crate::hardware::broker::acpi::platform_event::{CRITICAL, HOT};
+        let now = crate::sys::clock::since_boot_ms();
+        let w = crate::hardware::broker::acpi::thermal_watch::latest(now)?;
+        Some((w & HOT != 0, w & CRITICAL != 0))
+    }
+}
+
+crate::arch::acpi_only! { else
+    /// No ACPI service to send a thermal word: no zone is said hot.
+    fn zone_heat() -> Option<(bool, bool)> {
+        None
+    }
 }
