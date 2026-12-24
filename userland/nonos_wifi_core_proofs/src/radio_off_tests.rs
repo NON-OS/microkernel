@@ -17,12 +17,16 @@
 //! E-72: a radio turned off sends nothing. The RADIO op off freezes every
 //! transmit path: the join (and its hidden probe), the data plane, and the
 //! between-request upkeep (session pump, roam, scan): so no frame leaves;
-//! on resumes, from a fresh local address.
+//! on resumes, from a local address. Off forgets the networks the scan
+//! heard, so after on none is listed until heard again, and the station
+//! keeps its address for each network across off and on.
 
 use crate::roam::two_aps::two_aps;
-use crate::soft::join::{joined, PASS, SSID};
-use crate::soft::rig::Station;
-use crate::soft::wire::{code, connect, control, netif};
+use crate::soft::ap::SimAp;
+use crate::soft::frames::RSNE_PSK;
+use crate::soft::join::{joined, sta_of, ticks, PASS, SSID};
+use crate::soft::rig::{rig, Station};
+use crate::soft::wire::{code, connect, control, netif, scan_names};
 use nonos_wifi_core::netif::wire::OP_TX_PACKET;
 use nonos_wifi_core::softmac::engine::OP_RADIO;
 
@@ -66,4 +70,28 @@ fn off_suppresses_the_roam_that_ticks_would_otherwise_send() {
         st.tick();
     }
     assert!(sent(&st) > 0, "no look after turning on");
+}
+
+#[test]
+fn off_forgets_the_networks_heard_and_on_hears_them_afresh() {
+    let mut st = rig(SimAp::new(SSID, PASS, 6, &RSNE_PSK));
+    ticks(&mut st, 2000);
+    assert_eq!(scan_names(&mut st), vec![SSID.to_vec()], "heard before off");
+    assert_eq!(code(&control(&mut st, OP_RADIO, &[0])), 0, "turned off");
+    assert!(scan_names(&mut st).is_empty(), "nothing listed while off");
+    assert_eq!(code(&control(&mut st, OP_RADIO, &[1])), 0, "turned on");
+    assert!(scan_names(&mut st).is_empty(), "no network from before off");
+    ticks(&mut st, 2000);
+    assert_eq!(scan_names(&mut st), vec![SSID.to_vec()], "heard again once on");
+}
+
+#[test]
+fn off_and_on_keep_the_station_address_of_the_network() {
+    let mut st = joined();
+    let before = sta_of(&st);
+    assert_eq!(code(&control(&mut st, OP_RADIO, &[0])), 0, "turned off");
+    assert_eq!(code(&control(&mut st, OP_RADIO, &[1])), 0, "turned on");
+    assert_eq!(sta_of(&st), before, "the held session's address");
+    assert_eq!(code(&connect(&mut st, SSID, PASS, 0)), 0, "joins again once on");
+    assert_eq!(sta_of(&st), before, "the network's address, kept across off");
 }
