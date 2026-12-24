@@ -1,0 +1,47 @@
+[
+ {
+  "name": "pack-budget-r-test-short",
+  "file": "tools/nonos_toolchain/src/budget.rs",
+  "old": "    (\"r-test\", 32 * MIB),",
+  "new": "    (\"r-test\", 24 * MIB),",
+  "test": "each_measured_pack",
+  "args": ["--test", "budget"],
+  "crate": "tools/nonos_toolchain"
+ },
+ {
+  "name": "pack-budget-java-test-short",
+  "file": "tools/nonos_toolchain/src/budget.rs",
+  "old": "    (\"java-test\", 24 * MIB),",
+  "new": "    (\"java-test\", 16 * MIB),",
+  "test": "each_measured_pack",
+  "args": ["--test", "budget"],
+  "crate": "tools/nonos_toolchain"
+ },
+ {
+  "name": "pack-budget-r-test-lavish",
+  "file": "tools/nonos_toolchain/src/budget.rs",
+  "old": "    (\"r-test\", 32 * MIB),",
+  "new": "    (\"r-test\", 64 * MIB),",
+  "test": "each_measured_pack",
+  "args": ["--test", "budget"],
+  "crate": "tools/nonos_toolchain"
+ },
+ {
+  "name": "store-bound-below-the-test-image",
+  "file": "userland/nonos_disk_map/src/container.rs",
+  "old": "pub const MAX_TOTAL_BYTES: u64 = 96 * 1024 * 1024;",
+  "new": "pub const MAX_TOTAL_BYTES: u64 = 93 * 1024 * 1024;",
+  "test": "the_test_image_store_fits",
+  "args": ["--test", "container_format"],
+  "crate": "userland/nonos_disk_map"
+ },
+ {
+  "name": "store-bound-holds-the-packs",
+  "file": "userland/nonos_disk_map/src/container.rs",
+  "old": "pub const MAX_TOTAL_BYTES: u64 = 96 * 1024 * 1024;",
+  "new": "pub const MAX_TOTAL_BYTES: u64 = 140 * 1024 * 1024;",
+  "test": "the_test_image_store_fits",
+  "args": ["--test", "container_format"],
+  "crate": "userland/nonos_disk_map"
+ }
+]

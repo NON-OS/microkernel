@@ -4,6 +4,10 @@
 # smaller entries, the Go test entries included. The entries under
 # /toolchains/ are the packs the seal lays in NONOS-TOOLS and the store
 # never loads (tools/nonos_seal/test_region.py).
+#
+# tools/nonos-test-image judges the loaded bound from these sizes before it
+# builds anything, and says how much room is left; the seal judges it again
+# from the built files. When a build says an entry grew, write its size here.
 28315687 /toolchains/r-test/r-test.pack
 18376218 /toolchains/java-test/java-test.pack
 13794320 /linux/usr/bin/python3

@@ -15,7 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """Each rule of the test image and its row walk (mutants.json), broken in a copy of
-rows.py, walk.py or the stamp, must fail the suite; the unmutated copy must pass, and a mutant
+rows.py, walk.py, the stamp, the pinned store sizes or the region of its packs,
+must fail the suite; the unmutated copy must pass, and a mutant
 that no longer applies exactly once fails too, so none rots into testing
 nothing."""
 
@@ -35,7 +36,10 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/judge.py",
         "tools/nonos_test_image/rows.toml", "tools/nonos_test_image/test_rows.py",
         "tools/nonos_test_image/test_walk.py", "tools/nonos_test_image/test_judge.py", "tools/nonos-drive-rows", "tools/nonos-test-image",
-        "Cargo.toml")
+        "tools/nonos_test_image/sizes.py", "tools/nonos_test_image/store-sizes.txt", "tools/nonos_test_image/test_sizes.py",
+        "tools/nonos_test_image/test_region.py", "tools/nix/store.json", "tools/nonos_preflight/__init__.py",
+        "tools/nonos_preflight/checks.py", "tools/nonos_seal/__init__.py", "tools/nonos_seal/test_region.py",
+        "tools/nonos_seal/toolchains.py", "Cargo.toml")
 # Read by the registry test, never mutated.
 LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need")
 
@@ -43,7 +47,8 @@ LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need"
 def suite(tree: Path) -> int:
     try:
         return subprocess.run([sys.executable, "-m", "unittest", "nonos_test_image.test_rows",
-                               "nonos_test_image.test_walk", "nonos_test_image.test_judge"],
+                               "nonos_test_image.test_walk", "nonos_test_image.test_judge",
+                               "nonos_test_image.test_sizes", "nonos_test_image.test_region"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

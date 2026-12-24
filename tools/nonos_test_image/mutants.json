@@ -352,5 +352,77 @@
   "file": "tools/nonos-drive-rows",
   "old": "    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):",
   "new": "    if False:"
+ },
+ {
+  "name": "sizes-region-loaded",
+  "file": "tools/nonos_test_image/sizes.py",
+  "old": "not checks.in_region(p) and not checks.streamed(p)",
+  "new": "not checks.streamed(p)"
+ },
+ {
+  "name": "sizes-bound-shy",
+  "file": "tools/nonos_test_image/sizes.py",
+  "old": "    if total > checks.MAX_PAYLOAD:",
+  "new": "    if total >= checks.MAX_PAYLOAD:"
+ },
+ {
+  "name": "sizes-rest-dropped",
+  "file": "tools/nonos_test_image/sizes.py",
+  "old": "    total = sum(s for s, _ in loaded) + rest",
+  "new": "    total = sum(s for s, _ in loaded)"
+ },
+ {
+  "name": "sizes-largest-four",
+  "file": "tools/nonos_test_image/sizes.py",
+  "old": "loaded[:checks.LARGEST]",
+  "new": "loaded[:4]"
+ },
+ {
+  "name": "sizes-region-unchecked",
+  "file": "tools/nonos_test_image/sizes.py",
+  "old": "    if pinned != sorted(region):",
+  "new": "    if False:"
+ },
+ {
+  "name": "region-pack-kept-in-store",
+  "file": "tools/nonos_seal/test_region.py",
+  "old": "        region.append((where[0], where[1], src))",
+  "new": "        region.append((where[0], where[1], src))\n        store += [\"--entry\", pair]"
+ },
+ {
+  "name": "region-shape-loose",
+  "file": "tools/nonos_seal/test_region.py",
+  "old": "    if len(parts) != 2 or",
+  "new": "    if len(parts) < 2 or"
+ },
+ {
+  "name": "region-budget-ceiling",
+  "file": "tools/nonos_seal/test_region.py",
+  "old": "        step.run(tools.toolchain, \"pack\", name, tree, bundle, budget)",
+  "new": "        step.run(tools.toolchain, \"pack\", name, tree, bundle, \"6442450944\")"
+ },
+ {
+  "name": "region-twice-allowed",
+  "file": "tools/nonos_seal/test_region.py",
+  "old": "        if where[0] in names:",
+  "new": "        if False:"
+ },
+ {
+  "name": "stick-no-read-back",
+  "file": "tools/nonos_seal/toolchains.py",
+  "old": "    step.run(tools.toolchain, \"check\", img, records)\n",
+  "new": ""
+ },
+ {
+  "name": "stick-tree-records",
+  "file": "tools/nonos_seal/toolchains.py",
+  "old": "    records = records or RECORDS",
+  "new": "    records = RECORDS"
+ },
+ {
+  "name": "region-records-unchecked",
+  "file": "tools/nonos_seal/test_region.py",
+  "old": "    if not os.path.isfile(path):\n        sys.exit(f\"  the kernel output",
+  "new": "    if False:\n        sys.exit(f\"  the kernel output"
  }
 ]

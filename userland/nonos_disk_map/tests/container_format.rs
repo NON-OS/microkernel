@@ -44,6 +44,60 @@ fn a_full_store_fits_below_the_plan() {
     assert!(end <= STORE_END_LBA * SECTOR_SIZE as u64);
 }
 
+/// The store of the shared test image as the build machine measured it
+/// (tools/nonos_test_image/store-sizes.txt): (bytes, path) of each entry of
+/// 1 MB or more, and the bytes of all the smaller ones.
+fn test_image_store() -> (Vec<(u64, String)>, u64) {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/nonos_test_image/store-sizes.txt");
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let (mut rows, mut rest) = (Vec::new(), None);
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        let (size, path) = line.split_once(' ').expect("BYTES PATH");
+        let size: u64 = size.parse().expect("bytes");
+        if path == "rest" {
+            rest = Some(size);
+        } else {
+            rows.push((size, path.to_owned()));
+        }
+    }
+    (rows, rest.expect("a rest line"))
+}
+
+/*
+ * The store of the test image fits its loaded bound and the window below
+ * the plan with the measured sizes, a full table and the streamed bound,
+ * because its packs ride in NONOS-TOOLS: loaded, the same entries would
+ * pass the bound.
+ */
+#[test]
+fn the_test_image_store_fits_with_its_packs_in_the_tools_region() {
+    let (rows, rest) = test_image_store();
+    let packs: Vec<(u64, &str)> = rows
+        .iter()
+        .filter(|(_, p)| p.starts_with("/toolchains/"))
+        .map(|(s, p)| (*s, p.as_str()))
+        .collect();
+    assert_eq!(
+        packs,
+        [
+            (28_315_687, "/toolchains/r-test/r-test.pack"),
+            (18_376_218, "/toolchains/java-test/java-test.pack")
+        ]
+    );
+    let loaded: u64 = rows
+        .iter()
+        .filter(|(_, p)| !p.starts_with("/toolchains/") && !streamed(p))
+        .map(|(s, _)| s)
+        .sum::<u64>()
+        + rest;
+    assert!(loaded <= MAX_TOTAL_BYTES, "{loaded} loaded past {MAX_TOTAL_BYTES}");
+    let padded = loaded + STREAMED_MAX_BYTES + (MAX_ENTRIES * SECTOR_SIZE) as u64;
+    let end = STORE_BASE_LBA * SECTOR_SIZE as u64 + TOC_SPAN as u64 + padded;
+    assert!(end <= STORE_END_LBA * SECTOR_SIZE as u64, "{end} past the plan");
+    let with_packs = loaded + packs.iter().map(|(s, _)| s).sum::<u64>();
+    assert!(with_packs > MAX_TOTAL_BYTES, "loaded, the packs would fit after all");
+}
+
 #[test]
 fn names_are_ascii_without_nul_and_fit_the_field() {
     assert!(valid_name("/nonos/setup/answers"));

@@ -36,3 +36,4 @@ def store_fits(store, capsules_out, linux_out, catalogue, enabled, out, extra=()
     failures = preflight.store("the store", ["all"], {"all": rows}, size)
     if failures:
         sys.exit("  " + "\n  ".join(failures))
+    print("  " + preflight.room(preflight.loaded(rows, size)[0]), flush=True)

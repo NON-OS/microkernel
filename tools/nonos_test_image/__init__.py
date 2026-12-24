@@ -11,7 +11,12 @@ and the packages drive of --rust-drive for /pkg. The runner features are
 read from the rows, never listed here, so the image holds what the rows
 need. tools/nonos-test-image builds it and writes a stamp beside it: the
 image's sha256 and what it was built with. tools/nonos-drive-rows runs only
-on an image whose sha256 the stamp names."""
+on an image whose sha256 the stamp names.
+
+Before any build, tools/nonos-test-image judges the store's loaded bound
+from the sizes the build machine measured (sizes.py, store-sizes.txt) and
+says how much room is left. The packs of java-test and r-test are not in
+the store: the seal lays them in NONOS-TOOLS (tools/nonos_seal/test_region.py)."""
 
 import hashlib
 import json

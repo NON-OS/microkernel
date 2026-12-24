@@ -42,19 +42,30 @@ class Checks(unittest.TestCase):
         sizes = {"a": 90 * MB, "w": 7 * MB, "x": 50 * MB}
         over = checks.store("qemu", ["demo", "wallpapers"], store_json, sizes.get)
         self.assertEqual(len(over), 1)
-        self.assertIn("the largest is /a", over[0])
+        self.assertIn("the largest: /a (94371840), /w (7340032)", over[0])
         sizes["w"] = 5 * MB
         self.assertEqual(checks.store("qemu", ["demo", "wallpapers"], store_json, sizes.get), [], "streamed apart")
         self.assertEqual(checks.store("qemu", ["demo"], store_json, {}.get), [], "sizes unknown: not judged")
         many = {"demo": [{"path": f"/{i}", "file": "a"} for i in range(513)]}
         self.assertIn("513 entries", checks.store("q", ["demo"], many, lambda f: 1)[0])
 
+    def test_the_largest_five_are_named_largest_first(self):
+        rows = [{"path": f"/{n}", "file": str(n)} for n in range(1, 8)]
+        over = checks.store("q", ["demo"], {"demo": rows}, lambda f: int(f) * 20 * MB)
+        self.assertIn("the largest: /7 (146800640), /6 (125829120), /5 (104857600), /4 (83886080), "
+                      "/3 (62914560)", over[0])
+        self.assertNotIn("/2 (", over[0])
+
     def test_a_region_entry_is_neither_loaded_nor_counted(self):
         rows = [{"path": "/a", "file": "a"}, {"path": "/toolchains/r-test/r-test.pack", "file": "p"}]
         sizes = {"a": 90 * MB, "p": 30 * MB}
         self.assertEqual(checks.store("q", ["demo"], {"demo": rows}, sizes.get), [])
+        self.assertEqual(checks.loaded(rows, sizes.get), (90 * MB, [(90 * MB, "/a")]))
         many = {"demo": [{"path": f"/{i}", "file": "a"} for i in range(512)] + rows[1:]}
         self.assertEqual(checks.store("q", ["demo"], many, lambda f: 1), [])
+
+    def test_the_room_line_says_what_is_left(self):
+        self.assertEqual(checks.room(98408298), "the store loads 98408298 of 100663296 bytes, 2254998 left")
 
     def test_a_stale_release_manifest_fails_and_a_pending_one_is_said(self):
         caps = [cap("vfs", 0x18, 0x100, 0x118), cap("browser", 0x183d, 0x100, 0x193d)]
