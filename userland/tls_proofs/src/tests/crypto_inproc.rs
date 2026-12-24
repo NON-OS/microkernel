@@ -150,9 +150,11 @@ fn crypto_inproc_limits_are_the_pools() {
     use crate::crypto_inproc::limits::*;
     // the protocol of capsule_crypto, from its own source, as the shim hosts it.
     use nonos_libc::protocol::{
-        MAX_PAYLOAD_BYTES, P256_VERIFY_BYTES, P384_VERIFY_BYTES, X25519_KEY_BYTES,
+        MAX_PAYLOAD_BYTES, MAX_VERIFY_MESSAGE_BYTES, P256_VERIFY_BYTES, P384_VERIFY_BYTES,
+        X25519_KEY_BYTES,
     };
     assert_eq!(PAYLOAD_MAX, MAX_PAYLOAD_BYTES as usize);
+    assert_eq!(ED25519_MESSAGE_MAX, MAX_VERIFY_MESSAGE_BYTES as usize);
     assert_eq!(P256_INPUT, P256_VERIFY_BYTES);
     assert_eq!(P384_INPUT, P384_VERIFY_BYTES);
     assert_eq!(X25519_KEY, X25519_KEY_BYTES);

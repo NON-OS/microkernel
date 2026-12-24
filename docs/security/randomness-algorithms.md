@@ -15,7 +15,7 @@ Part of [Randomness and cryptography](randomness-and-cryptography.md).
 | ChaCha20-Poly1305 | each sector of the [data volume](../overview/glossary-claim-epoch.md#data-volume) | `aead_encrypt`, [`src/fs/cryptoblock/seal.rs:46-47`](../../src/fs/cryptoblock/seal.rs#L46-L47 "aead_encrypt") |
 | Keccak-256 | `CryptoKeccak256` | `keccak256`, [`src/crypto/symmetric/chacha20poly1305/aead.rs:26`](../../src/crypto/symmetric/chacha20poly1305/aead.rs#L26 "aead_encrypt") |
 | hashes, AEAD, X25519, HMAC, HKDF for capsules | `crypto_pool` | `dispatch`, [`userland/capsule_crypto/src/server/dispatch.rs:28-50`](../../userland/capsule_crypto/src/server/dispatch.rs#L28-L50 "dispatch") |
-| P-256, P-384, RSA | certificate checks in TLS, through `crypto_pool` | `crypto_status`, `userland/nonos_tls/src/verify_p256.rs:22` |
+| P-256, P-384, RSA, Ed25519 | certificate checks in TLS, through `crypto_pool` | `crypto_status`, `userland/nonos_tls/src/verify_p256.rs:22` |
 
 The loader own Ed25519 and ML-DSA-65 checks of the kernel are on [Boot chain and signatures](boot-chain-and-signatures.md). ML-DSA-65 verification runs on a dedicated 256 KiB stack on x86_64 (`VERIFY_STACK_SIZE`, [`src/crypto/pqc/ml_dsa_65/verify_stack/dedicated.rs:26`](../../src/crypto/pqc/ml_dsa_65/verify_stack/dedicated.rs#L26 "VERIFY_STACK_SIZE")). The kernel also carries in-tree P-256, P-384, RSA, AES-GCM and Curve25519 code under `src/crypto/asymmetric` and `src/crypto/symmetric`; the capsule checks above use the crates instead.
 

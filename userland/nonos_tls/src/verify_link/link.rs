@@ -31,6 +31,7 @@ pub fn verify_link(child: &[u8], parent_spki: &[u8]) -> Checked {
         Some(SigAlg::RsaPkcs1Sha256) => verify_rsa::verify_rsa(0, 0, parent_spki, tbs, sig),
         Some(SigAlg::RsaPkcs1Sha384) => verify_rsa::verify_rsa(0, 1, parent_spki, tbs, sig),
         Some(SigAlg::RsaPssSha256) => verify_rsa::verify_rsa(1, 0, parent_spki, tbs, sig),
+        Some(SigAlg::Ed25519) => crate::verify_ed25519::verify_ed25519(parent_spki, tbs, sig),
         Some(SigAlg::RsaPkcs1Sha512) | None => Ok(false),
     }
 }

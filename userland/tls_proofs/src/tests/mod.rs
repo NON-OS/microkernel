@@ -45,6 +45,7 @@ mod crypto_inproc;
 mod crypto_requests;
 mod crypto_wait;
 mod der_build;
+mod ed25519_verify;
 mod fake_server;
 mod flight_alert;
 mod flight_complete;

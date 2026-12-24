@@ -923,6 +923,7 @@ dependencies = [
 name = "tls_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
+ "ed25519-dalek",
  "libfuzzer-sys",
  "p256",
  "p384",

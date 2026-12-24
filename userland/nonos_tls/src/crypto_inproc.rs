@@ -16,7 +16,8 @@
 //! TLS's crypto in the caller, for a capsule that must not reach crypto_pool
 //! (`inproc-crypto`). Same crates, same calls, same answers as the pool's
 //! handlers (capsule_crypto `x25519_public.rs`, `x25519_shared.rs`,
-//! `rsa_scheme.rs`, `p256_ecdsa_verify.rs`, `p384_ecdsa_verify.rs`); a key or
+//! `rsa_scheme.rs`, `p256_ecdsa_verify.rs`, `p384_ecdsa_verify.rs`,
+//! `ed25519_verify.rs`); a key or
 //! signature that will not decode is a failed check, as the pool's EINVAL is
 //! to `crypto_status`.
 
@@ -41,6 +42,8 @@ pub mod limits {
     pub const P384_INPUT: usize = 97 + 96 + 48;
     /// An X25519 key or point (`X25519_KEY_BYTES`).
     pub const X25519_KEY: usize = 32;
+    /// The longest message one Ed25519 check takes (`MAX_VERIFY_MESSAGE_BYTES`).
+    pub const ED25519_MESSAGE_MAX: usize = 1024 * 1024;
 }
 
 // The sizes the functions below take are these limits, checked when built.
@@ -78,6 +81,17 @@ pub fn p384(pk: &[u8; 97], sig: &[u8; 96], digest: &[u8; 48]) -> bool {
     let Ok(key) = p384::ecdsa::VerifyingKey::from_sec1_bytes(pk) else { return false };
     let Ok(sig) = p384::ecdsa::Signature::from_slice(sig) else { return false };
     key.verify_prehash(digest, &sig).is_ok()
+}
+
+/// Ed25519 over the whole of `msg`, as the pool's `OP_ED25519_VERIFY`:
+/// strict, so a key or an R of small order fails, as does a message past
+/// the pool's cap.
+pub fn ed25519(pk: &[u8; 32], sig: &[u8; 64], msg: &[u8]) -> bool {
+    if msg.len() > limits::ED25519_MESSAGE_MAX {
+        return false;
+    }
+    let Ok(key) = ed25519_dalek::VerifyingKey::from_bytes(pk) else { return false };
+    key.verify_strict(msg, &ed25519_dalek::Signature::from_bytes(sig)).is_ok()
 }
 
 /// The X25519 public key for `private`, as the pool's `OP_X25519_PUBLIC`.

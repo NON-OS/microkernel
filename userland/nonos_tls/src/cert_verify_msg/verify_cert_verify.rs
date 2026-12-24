@@ -47,6 +47,7 @@ pub fn verify_cert_verify(leaf: &[u8], th: &[u8], body: &[u8]) -> crate::crypto_
         0x0804 => verify_rsa::verify_rsa(1, 0, spki, &body[4..], blob),
         0x0805 => verify_rsa::verify_rsa(1, 1, spki, &body[4..], blob),
         0x0401 => verify_rsa::verify_rsa(0, 0, spki, &body[4..], blob),
+        0x0807 => crate::verify_ed25519::verify_ed25519(spki, blob, &body[4..]),
         _ => Ok(false),
     }
 }

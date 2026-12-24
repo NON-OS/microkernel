@@ -16,14 +16,26 @@
 
 use super::crypto_port::{Checked, PoolSilent, ETIMEDOUT};
 
+/// The largest payload the pool decodes (capsule_crypto `MAX_PAYLOAD_BYTES`).
+pub const PAYLOAD_MAX: usize = 1_048_896;
+
 pub fn crypto_status(op: u16, body: &[u8]) -> Checked {
     let Some(port) = super::crypto_port::crypto_port() else { return Ok(false) };
-    let mut tx = [0u8; 320];
     let mut rx = [0u8; 32];
     let len = 20usize.saturating_add(body.len());
-    if len > tx.len() {
-        return Ok(false);
-    }
+    // Most checks fit on the stack; a whole message (an Ed25519 signed
+    // certificate body) is framed on the heap, up to the pool's payload cap.
+    let mut small = [0u8; 320];
+    let mut large = alloc::vec::Vec::new();
+    let tx: &mut [u8] = if len <= small.len() {
+        &mut small[..]
+    } else {
+        if body.len() > PAYLOAD_MAX || large.try_reserve_exact(len).is_err() {
+            return Ok(false);
+        }
+        large.resize(len, 0);
+        &mut large[..]
+    };
     tx[0..4].copy_from_slice(&0x4e4f_4358u32.to_le_bytes());
     tx[4..6].copy_from_slice(&1u16.to_le_bytes());
     tx[6..8].copy_from_slice(&op.to_le_bytes());

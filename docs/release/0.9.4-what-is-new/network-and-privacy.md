@@ -46,7 +46,7 @@ flowchart LR
 - net.core pushes TCP and UDP readiness to whoever watches a connection, listener or port, and net.sockets fans it out to waiting threads. [`userland/capsule_net_core/src/watch/engine.rs:42`](../../../userland/capsule_net_core/src/watch/engine.rs#L42 "watch")
 - Loopback sockets at 127.0.0.0/8 are carried inside net.sockets and never become a frame; a non-blocking connect by name is added. [`userland/capsule_net_sockets/src/loopback/rules.rs:30`](../../../userland/capsule_net_sockets/src/loopback/rules.rs#L30 "dgram_fits"), [`userland/capsule_net_sockets/src/protocol/ops.rs:56`](../../../userland/capsule_net_sockets/src/protocol/ops.rs#L56 "OP_CONNECT_HOST_NB")
 - net.tcp negotiates window scaling. [`userland/capsule_net_tcp/src/tcp/tcb.rs:58`](../../../userland/capsule_net_tcp/src/tcp/tcb.rs#L58 "agree_scale")
-- `nonos_tls` can run its crypto in the caller, with the same crates and answers as the crypto pool, for a capsule that must not reach the pool. [`userland/nonos_tls/src/crypto_inproc.rs:70`](../../../userland/nonos_tls/src/crypto_inproc.rs#L70 "p256")
+- `nonos_tls` can run its crypto in the caller, with the same crates and answers as the crypto pool, for a capsule that must not reach the pool. [`userland/nonos_tls/src/crypto_inproc.rs:73`](../../../userland/nonos_tls/src/crypto_inproc.rs#L73 "p256")
 
 ### Tor and Nym
 

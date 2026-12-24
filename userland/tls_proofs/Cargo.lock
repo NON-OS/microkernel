@@ -867,6 +867,7 @@ name = "tls_proofs"
 version = "0.1.0"
 dependencies = [
  "chacha20poly1305",
+ "ed25519-dalek",
  "hmac 0.12.1",
  "p256",
  "p384",

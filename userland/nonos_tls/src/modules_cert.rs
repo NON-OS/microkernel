@@ -30,10 +30,12 @@ mod cert_spki;
 mod cert_tbs;
 mod cert_time_value;
 mod cert_valid_now;
-mod cert_window;
 mod cert_verify_msg;
+mod cert_window;
 mod chain_anchor;
 mod chain_walk;
+#[cfg(feature = "inproc-crypto")]
+mod crypto_inproc;
 mod crypto_port;
 #[cfg(not(feature = "inproc-crypto"))]
 mod crypto_status;
@@ -43,9 +45,8 @@ mod hash_sha384;
 mod roots;
 mod rtc_now;
 mod spki_point;
+mod verify_ed25519;
 mod verify_link;
-#[cfg(feature = "inproc-crypto")]
-mod crypto_inproc;
 mod verify_p256;
 mod verify_p384;
 mod verify_rsa;

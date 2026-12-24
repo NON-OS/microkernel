@@ -14,7 +14,7 @@ Outside Development mode, the kernel and every capsule signed for distribution m
 | BLAKE3, SHA-256, SHA3-256, SHA-512, Poseidon, Poseidon2 | measurements, record digests, tags, trees | hash-based | [Hashes](#hashes) |
 | ChaCha20-Poly1305 | each sector of the data volume | symmetric | [`seal.rs:46`](../../src/fs/cryptoblock/seal.rs#L46 "aead_encrypt") |
 | X25519 and P-256 key exchange | TLS in `nonos_tls`, Tor circuits, Nym packets | classical | [`ext_groups.rs:28`](../../userland/nonos_tls/src/ext_groups.rs#L28 "GROUP_X25519") |
-| RSA and ECDSA P-256, P-384 | certificate and directory signatures | classical | [`link.rs:21`](../../userland/nonos_tls/src/verify_link/link.rs#L21 "verify_link") |
+| RSA, ECDSA P-256, P-384 and Ed25519 | certificate and directory signatures | classical | [`link.rs:21`](../../userland/nonos_tls/src/verify_link/link.rs#L21 "verify_link") |
 | ECDSA secp256k1 | the wallet keys | classical | [`wallet_import.rs:41`](../../userland/capsule_keyring/src/server/handlers/wallet_import.rs#L41 "Secp256k1Eth") |
 | ECDSA P-256 | the device policy key: boot-root record and approvals | classical | [`key.rs:27`](../../src/security/boot/loader_check/key.rs#L27 "signed") |
 | ECDSA P-256 and RSA-2048 | TPM attestation and endorsement keys | classical | [`ek_calls.rs:40`](../../src/security/tpm/enroll/ek_calls.rs#L40 "Rsa2048") |
