@@ -37,7 +37,7 @@ pub fn text(fault: Fault, count: u32) -> String {
 /// where they fit across the window; else broken at spaces.
 pub fn lines(text: &str, width: u32) -> Vec<String> {
     let room = width.saturating_sub(2 * margin() + 2 * pad()) as i32;
-    super::words::wrap(text, room)
+    super::words::lines(text, room)
 }
 
 /// The pill's place in a window `width` by `height`, for `lines` lines of

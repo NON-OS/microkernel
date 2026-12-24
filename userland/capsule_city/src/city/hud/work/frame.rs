@@ -187,7 +187,8 @@ fn scale_hair() -> u32 {
 pub enum Part {
     /// The lines `from..to` of the goal, under the chips when from is 0.
     Head(usize, usize),
-    Steps,
+    /// The rows `from..to` of the steps.
+    Steps(u32, u32),
     Caption,
     Agents(u8, u8),
     Code,
@@ -199,7 +200,7 @@ impl Part {
     pub fn name(self) -> &'static str {
         match self {
             Part::Head(..) => "the task",
-            Part::Steps => "the steps",
+            Part::Steps(..) => "the steps",
             Part::Caption => "what is happening",
             Part::Agents(..) => "the agents",
             Part::Code => "the code",
@@ -245,7 +246,7 @@ pub fn pages(fb: &PaintBuffer, city: &City) -> Vec<Page> {
     let goal = goal_lines(fb, city, inner, GOAL_LINES).len();
     let mut waiting = alloc::vec![
         Part::Head(0, goal),
-        Part::Steps,
+        Part::Steps(0, pipeline::rows(fb, inner)),
         Part::Caption,
         Part::Agents(0, 4),
         Part::Code,
@@ -258,9 +259,11 @@ pub fn pages(fb: &PaintBuffer, city: &City) -> Vec<Page> {
         let mut y = if pages.is_empty() { top } else { margin() };
         for part in waiting {
             let room = bottom.saturating_sub(y);
-            let first = page.is_empty();
+            // A part is laid on a page too short for it only where the page
+            // is otherwise empty, and never on the first, where the modes
+            // stand: there it waits for the next.
+            let first = page.is_empty() && !pages.is_empty();
             let fixed = match part {
-                Part::Steps => Some(pipeline::height(fb, inner, px(STEPS_H))),
                 Part::Caption => Some(caption),
                 _ => None,
             };
@@ -273,6 +276,15 @@ pub fn pages(fb: &PaintBuffer, city: &City) -> Vec<Page> {
                         next.push(Part::Head(from + n, to));
                     }
                     n.map(|n| (Part::Head(from, from + n), head_h(n)))
+                }
+                Part::Steps(from, to) => {
+                    let fit = |n: u32| pipeline::rows_h(n, px(STEPS_H)) <= room;
+                    let n = (1..=to - from).rev().find(|&n| fit(n));
+                    let n = n.or(first.then_some(1));
+                    if let Some(n) = n.filter(|&n| n < to - from) {
+                        next.push(Part::Steps(from + n, to));
+                    }
+                    n.map(|n| (Part::Steps(from, from + n), pipeline::rows_h(n, px(STEPS_H))))
                 }
                 Part::Agents(from, to) => {
                     let n = (1..=to - from).rev().find(|&n| cards::least(n) <= room);
@@ -341,7 +353,7 @@ fn paged(fb: &mut PaintBuffer, city: &City, replaying: bool, page: i32) {
                 let shown = &lines[from..to.min(lines.len())];
                 head_lines(fb, city, (margin(), y, inner), replaying, (shown, from), height);
             }
-            Part::Steps => pipeline::paint(fb, &steps, r),
+            Part::Steps(from, to) => pipeline::paint_rows(fb, &steps, r, from..to),
 
             Part::Caption => caption_lines_bar(fb, city, r),
             Part::Agents(from, to) => cards::paint_roles(fb, &city.work, &steps, r, from..to),

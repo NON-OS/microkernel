@@ -59,22 +59,29 @@ The city drawn on the host through the shipping code (`nonos_city`).
     size the panels stand where they always have. Three frames are held to one
     SHA-256 each.
   - `work_pages.rs`: the Work view at the same three sizes in the 1280x720
-    window. Where its parts do not fit where they stand they are laid one
-    under another across the window, on pages Page Down and Page Up turn. The
-    task gives way between its lines and the agents between their cards. No
-    two parts on a page meet, every line and every agent is on a page once,
-    each page names what the next holds in a pill that fits it, and the steps
-    wrap so no name is cut. Three frames are held to one SHA-256 each.
+    window, and at 960x1080, 800x600 and 640x720. Where its parts do not fit
+    where they stand they are laid one under another across the window, on
+    pages Page Down and Page Up turn. The task gives way between its lines,
+    the steps between their rows and the agents between their cards, and the
+    first page, where the modes stand, takes only what fits under them. No
+    two parts on a page meet, every line, row of steps and agent is on a
+    page once, each page names what the next holds in a pill that fits it,
+    and the steps wrap so no name is cut. Three frames are held to one
+    SHA-256 each.
   - `agora_sizes.rs`: the Agora panel at every text size, in the 1280x720
-    window and at 1920x1080. It stands clear of the slider, rising where the
-    text is large, then showing fewer peers at a time, then widening to the
-    window so the address takes fewer lines. Its list follows the picked
-    peer, so each of up to 32 peers can be seen, and where it shows only some
-    its foot says which. A peer whose line has no room takes two, its name
-    over what it holds, even a name of 48 bytes with no space in it; a long
-    message being written shows its end, from the start of a word. Every
-    line fits inside it. At the usual size it
-    stands where it always has. Three frames are held to one SHA-256 each.
+    window, at 1920x1080, and in windows down to 640x720 and 800x600. It
+    stands clear of the slider, rising where the text is large, then showing
+    fewer peers at a time, then widening to the window so the address takes
+    fewer lines; where it has no room over the slider it stands over the
+    slider and under the keys. In a window narrower than the panel it is as
+    wide as the window and its foot breaks at spaces. Below 960x720 it has
+    room up to Larger. Its list follows the picked peer, so each of up to 32
+    peers can be seen, and where it shows only some its foot says which. A
+    peer whose line has no room takes two, its name over what it holds, even
+    a name of 48 bytes with no space in it; a long message being written
+    shows its end, from the start of a word. Every line fits inside it. At
+    the usual size it is drawn where it always was. Three frames are held to
+    one SHA-256 each.
   - `recordings_sizes.rs`: the list of recordings at every text size, in
     the 1280x720 window and at 1920x1080. It stands inside the margins and
     over the keys at the window's foot, showing fewer recordings at a time

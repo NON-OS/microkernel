@@ -35,8 +35,10 @@ use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::ttf::text_scale::set_steps;
 
 use super::city::hud::agora::{self, AgoraView, PeerLine};
+use super::city::hud::keys;
 use super::city::hud::room::floor;
 use super::city::hud::style::{margin, pad, px, small};
+use super::city::hud::words::lines;
 use super::city::hud::{self, Hud};
 use super::png;
 use super::shots::slider;
@@ -96,7 +98,8 @@ fn check(w: u32, h: u32, steps: u8) {
         assert!(at.width + 2 * margin() <= w, "{say}: the panel is wider than the window");
         let inner = (at.width - 2 * pad()) as i32;
         let fits = |text: &str| fb.measure_ttf(text, small()) <= inner;
-        assert!(fits(agora::ACTS), "{say}: {}", agora::ACTS);
+        let acts = lines(agora::ACTS, inner);
+        assert!(acts.iter().all(|l| fits(l)), "{say}: {acts:?}");
         assert!(fits("No peer yet: P pastes an address"), "{say}");
         assert!(fits(agora::LABEL), "{say}");
         for i in 0..5 {
@@ -121,7 +124,15 @@ fn check(w: u32, h: u32, steps: u8) {
         assert!(at.per_line * at.address_lines >= ADDRESS, "{say}: the address is not all shown");
         assert!(at.rows >= 1 && at.y >= margin(), "{say}");
         let bottom = at.y + agora::height(&at);
-        assert!(bottom <= floor(w, h), "{say}: {bottom} meets the slider at {}", floor(w, h));
+        // Windows narrower or shorter than 960x720 have room for the panel
+        // up to Larger (the owner is asked about the largest two sizes there).
+        let keys_top = h - margin() - px(keys::band(w));
+        if (w >= 960 && h >= 720) || steps <= 5 {
+            assert!(bottom <= keys_top, "{say}: {bottom} meets the keys at {keys_top}");
+        }
+        if w >= 1280 {
+            assert!(bottom <= floor(w, h), "{say}: {bottom} meets the slider at {}", floor(w, h));
+        }
         let heights: Vec<usize> =
             all[..peers].iter().map(|p| agora::peer_lines(p, inner).len()).collect();
         for picked in 0..peers.max(1) {
@@ -133,7 +144,7 @@ fn check(w: u32, h: u32, steps: u8) {
                 assert!(used <= at.rows, "{say}: {used} lines in a list of {}", at.rows);
             }
             let keys = agora::keys(peers, shown, first);
-            assert!(fits(&keys), "{say}: {keys}");
+            assert!(lines(&keys, inner).iter().all(|l| fits(l)), "{say}: {keys}");
             assert_eq!(peers > shown, keys.contains(" of "), "{say}: {keys}");
         }
     }
@@ -161,7 +172,7 @@ fn digest(px: &[u32]) -> String {
 
 /// Twelve peers, the eleventh picked, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "c989c9960361ea14e5a38b1738faf251bfcfd2043f96d60530f721f967207149",
+    "dfecd95dd0c096b0945017135b1ec06e2940ec9afc8f093079a538bab758816d",
     "a6ba3f91fbd86f36d80b13f9a8ad5d80c59bf85a690780e52fa788c9963e8f32",
     "f5b0095c80a411d37fc8383c2de0a4294c3773a92d1ce6489d53b4e2ff961fa7",
 ];
@@ -182,7 +193,8 @@ fn the_agora_panel_stands_clear_of_the_slider_and_shows_every_peer() {
     set_scale(4);
     for steps in 0..8u8 {
         set_steps(steps);
-        for (w, h) in [(1280, 720), (1920, 1080)] {
+        for (w, h) in [(640, 720), (800, 600), (960, 1080), (1024, 768), (1280, 720), (1920, 1080)]
+        {
             check(w, h, steps);
         }
     }

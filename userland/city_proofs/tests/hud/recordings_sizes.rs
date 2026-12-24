@@ -89,7 +89,7 @@ fn digest(px: &[u32]) -> String {
 
 /// Twenty recordings, the sixteenth picked, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "c795ecd0a3bc311fe4974c7ab8fdf5fe8bbd4a03e44e8b7e62718d5498281ec9",
+    "0195fb1ea9b89378da04080f44ec7ccda407b86a1aaf1e4e48c45629fc94f6c9",
     "8e98eae1509dd69f5dba633d53b8c2b512e281c9714b23b6998b74e647f4a981",
     "f5534e9b71a859c0da41088844a5029f0f0ccb31dd3ec9cda2fbd7e84b8a6fc6",
 ];

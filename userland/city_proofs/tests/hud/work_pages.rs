@@ -58,6 +58,7 @@ fn shown(pages: &[frame::Page]) -> Vec<(&'static str, usize)> {
             match part {
                 Part::Head(a, b) => out.extend((a..b).map(|i| ("goal", i))),
                 Part::Agents(a, b) => out.extend((a..b).map(|i| ("agent", usize::from(i)))),
+                Part::Steps(a, b) => out.extend((a..b).map(|i| ("row of steps", i as usize))),
                 other => out.push((other.name(), 0)),
             }
         }
@@ -80,7 +81,9 @@ fn check(city: &City, (w, h): (u32, u32), steps: u8) {
     let goal = goal.max().expect("the goal on a page");
     let mut want: Vec<(&str, usize)> = (0..goal).map(|i| ("goal", i)).collect();
     want.extend((0..4).map(|i| ("agent", i)));
-    want.extend(["the steps", "what is happening", "the code", "the tests"].map(|n| (n, 0)));
+    let rows = pipeline::rows(&fb, w - 2 * margin()) as usize;
+    want.extend((0..rows).map(|i| ("row of steps", i)));
+    want.extend(["what is happening", "the code", "the tests"].map(|n| (n, 0)));
     want.sort();
     assert_eq!(shown(&pages), want, "{say}: a part on no page, or on two");
     for (i, page) in pages.iter().enumerate() {
@@ -127,7 +130,7 @@ fn digest(px: &[u32]) -> String {
 /// The shipped run's first page at 1280x720 at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
     "926fa7c27a17d10d6ec4108faee256fac590312489952b0dd464cf3ebb51e0fe",
-    "7a893d3f8ba5a1263abbc22db07bfc0be2a92f5f891cbedc5b1351d1dc075712",
+    "d805e43b533562f172474b2ecd9107bcce198704a316f4a0dc92ad38d4e6ac76",
     "fa8b8385773f3afe8eb616f182f6c9122434d18e4fe6d4acf9ca4eace67a163d",
 ];
 
@@ -159,7 +162,10 @@ fn at_a_large_text_size_the_work_view_gives_way_to_pages() {
     for steps in LARGE {
         set_steps(steps);
         for city in &run {
-            check(city, (1280, 720), steps);
+            // The window the City opens in, and narrower and shorter ones.
+            for size in [(1280, 720), (960, 1080), (800, 600), (640, 720)] {
+                check(city, size, steps);
+            }
         }
         let shipped = &run[3];
         let first = frame_of(shipped, 0);
