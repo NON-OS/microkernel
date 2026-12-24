@@ -23,7 +23,7 @@ import os
 import sys
 
 from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set,
-               store_fit, sums, test_region, toolchains, verify)
+               signed_root, store_fit, sums, test_region, toolchains, verify)
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -50,6 +50,7 @@ def main():
         sys.exit("  " + cfg["blocked"])
     if args.release and not cfg["release"]:
         sys.exit(f"  profile {cfg['profile']} uses the development loader and is never sealed for release")
+    signed_root.require(cfg)
     serial = market_inputs.serial()
     say(f"sealing {cfg['name']}: {cfg['about']}")
     # A development image (nonos-dev-attest): every trailer is the path alone,
@@ -83,7 +84,7 @@ def main():
     capsules.seal(step, tools, capsules_out, args.release, kept)
 
     say("[3/6] kernel")
-    elf, kernel_trailer = chain.kernel(step, tools, attr, work)
+    elf, kernel_trailer = chain.kernel(step, tools, attr, work, cfg)
 
     say("[4/6] bootloader")
     efi, loader_trailer = chain.loader(step, tools, attr, work)
@@ -115,7 +116,7 @@ def main():
     step.run("python3", "scripts/build_receipt.py", "--policy-root", capsules.CAPSULE_ROOT,
              "--kernel-attest-root", chain.KERNEL_ROOT, "--bootloader", efi, "--enrolled-elf", elf,
              "--kernel", kernel_bin, "--artifact", iso, "--artifact", img, "--out", os.path.join(out, "build-receipt.json"))
-    verify.reproduced(step, attr, elf, efi, capsules_out, cfg["release"])
+    verify.reproduced(step, attr, signed_root.built(elf), efi, capsules_out, cfg["release"])
     with open(os.path.join(nix_build(step, attr), "nonos-build.json")) as f:
         build_manifest = json.load(f)
     verify.record(out, cfg, build_manifest, {"esp": esp, "usb": img, "iso": iso, "kernel": kernel_bin,

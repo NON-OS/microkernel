@@ -27,6 +27,9 @@
 //!   writes the signed slot into the kernel ELF, where the kernel judges it
 //!   at boot and the loader's kernel signature, made after, covers it.
 //!
+//! `aggregate-root sign` makes the two detached signatures from the seeds of
+//! the trust anchor, on the machine that holds them; it never prints a key.
+//!
 //! A release names the key manifest the release publishes; a trust anchor
 //! other than the one it lists is a development key and is refused.
 
@@ -35,7 +38,8 @@ use std::path::Path;
 
 use nonos_capsule_sign::algs::ed25519::Ed25519;
 use nonos_capsule_sign::algs::mldsa65::MlDsa65;
-use nonos_capsule_sign::algs::{AlgId, Verifier};
+use nonos_capsule_sign::algs::{AlgId, Signer, Verifier};
+use nonos_capsule_sign::keys::read_seed;
 use nonos_capsule_sign::verify::decode::decode_trust_anchor_policy;
 
 use crate::aggregate::signed::{self, Record, RECORD_LEN, SLOT_LEN, UNSIGNED};
@@ -295,6 +299,41 @@ pub fn run_install(a: &[String]) {
     };
     match install(&i) {
         Ok(at) => println!("aggregate-root: signed root installed in {kernel} at offset {at}; sign the kernel after this"),
+        Err(e) => crate::io::die(&format!("aggregate-root: {e}")),
+    }
+}
+
+/// The detached Ed25519 and ML-DSA-65 signatures over `bytes`, from the seeds
+/// at `ed_seed` and `ml_seed`, written to `<prefix>.ed25519.sig` and
+/// `<prefix>.mldsa65.sig`.
+pub fn sign(bytes: &Path, ed_seed: &Path, ml_seed: &Path, prefix: &str) -> Result<(), Refusal> {
+    let msg = read(bytes)?;
+    if msg.len() != RECORD_LEN
+        || signed::decode(msg.as_slice().try_into().map_err(|_| Refusal::Record)?).is_none()
+    {
+        return Err(Refusal::Record);
+    }
+    // Seeds as capsule-sign keeps them, each naming its algorithm.
+    let seed = |p: &Path, alg: AlgId| match read_seed(p) {
+        Ok(k) if k.alg == alg => Ok(k.bytes),
+        Ok(_) => Err(Refusal::Policy(format!("{} is not a {} seed", p.display(), alg.label()))),
+        Err(e) => Err(Refusal::Read(format!("{}: {e}", p.display()))),
+    };
+    let ed = Ed25519::sign(&seed(ed_seed, AlgId::Ed25519)?, &msg)
+        .map_err(|e| Refusal::Policy(e.to_string()))?;
+    let ml = MlDsa65::sign(&seed(ml_seed, AlgId::MlDsa65)?, &msg)
+        .map_err(|e| Refusal::Policy(e.to_string()))?;
+    for (ext, sig) in [("ed25519", ed), ("mldsa65", ml)] {
+        let out = format!("{prefix}.{ext}.sig");
+        std::fs::write(&out, sig).map_err(|e| Refusal::Read(format!("{out}: {e}")))?;
+    }
+    Ok(())
+}
+
+/// `aggregate-root sign <bytes> <ed25519.seed> <mldsa65.seed> <out-prefix>`.
+pub fn run_sign(bytes: &str, ed: &str, ml: &str, prefix: &str) {
+    match sign(Path::new(bytes), Path::new(ed), Path::new(ml), prefix) {
+        Ok(()) => println!("aggregate-root: wrote {prefix}.ed25519.sig and {prefix}.mldsa65.sig"),
         Err(e) => crate::io::die(&format!("aggregate-root: {e}")),
     }
 }

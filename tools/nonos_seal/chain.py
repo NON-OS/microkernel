@@ -24,7 +24,7 @@ import platform
 import shutil
 import sys
 
-from . import keys
+from . import keys, signed_root
 from .run import nix_build, say
 
 KERNEL_ROOT = f"{keys.TRUST}/policy/kernel_attest_root.bin"
@@ -43,9 +43,12 @@ def copy(src, dst):
     return dst
 
 
-def kernel(step, tools, attr, work):
+def kernel(step, tools, attr, work, cfg=None):
     keys.kernel_public_halves()
-    elf = copy(os.path.join(nix_build(step, f"{attr}.kernel"), "nonos-kernel"), os.path.join(work, "kernel.elf"))
+    out = nix_build(step, f"{attr}.kernel")
+    elf = copy(os.path.join(out, "nonos-kernel"), os.path.join(work, "kernel.elf"))
+    # The signed root goes in before the kernel is measured and signed.
+    signed_root.install(step, tools, out, elf, work, cfg or {"enabled": []})
     trailer = os.path.join(work, "kernel.zk_trailer.bin")
     step.run(tools.enroll, "kernel", elf, KERNEL_ROOT, trailer)
     step.run(tools.enroll, "verify-kernel", KERNEL_ROOT, elf, trailer)

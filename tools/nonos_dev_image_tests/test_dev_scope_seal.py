@@ -65,7 +65,8 @@ class SealHarness(unittest.TestCase):
         for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "tree"]):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
         cfg = {"name": "case", "blocked": None, "release": release, "profile": "case", "about": "a case",
-               "features": [], "enabled": [], "store": {"linux": False, "media": False, "demo": False}}
+               "features": [], "enabled": ["nonos-release", "nonos-boot-aggregate"] if release else [],
+               "store": {"linux": False, "media": False, "demo": False}}
         order, seen = [], []
 
         def spy(name):

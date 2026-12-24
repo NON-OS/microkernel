@@ -70,6 +70,7 @@ fn usage() -> ! {
          nonos-stark-enroll aggregate-check <trust-dir> <out-dir> (development)\n  \
          nonos-stark-enroll aggregate-root bytes <aggregate-dir> <trust-dir> <kernel.elf> <out>\n  \
          nonos-stark-enroll aggregate-root install <aggregate-dir> <trust-dir> <kernel.elf> <bytes> <ed25519.sig> <mldsa65.sig> [--release <key-manifest.json>]\n  \
+         nonos-stark-enroll aggregate-root sign <bytes> <ed25519.seed> <mldsa65.seed> <out-prefix>\n  \
          nonos-stark-enroll kernel <kernel-image> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll apple-stage1 <stage.elf> <stage.bin> <root.bin> <trailer.bin>\n  \
@@ -95,6 +96,9 @@ fn main() {
         (Some("aggregate-check"), 4) => aggregate_bench::check(&a[2], &a[3]),
         (Some("aggregate-root"), 7) if a[2] == "bytes" => {
             aggregate_root::run_bytes(&a[3], &a[4], &a[5], &a[6])
+        }
+        (Some("aggregate-root"), 7) if a[2] == "sign" => {
+            aggregate_root::run_sign(&a[3], &a[4], &a[5], &a[6])
         }
         (Some("aggregate-root"), n) if n >= 9 && a[2] == "install" => {
             aggregate_root::run_install(&a[3..])

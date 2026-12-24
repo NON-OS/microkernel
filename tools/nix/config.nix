@@ -284,7 +284,9 @@ let
       listed = p.kernel ++ lib.optional c.smp "nonos-smp" ++ c.features
         ++ lib.optional (c.dev && !(builtins.elem "nonos-dev-attest" p.kernel)) "nonos-dev-attest"
         ++ lib.optionals (loader == "dev-qemu") marketDevFeatures
-        ++ lib.optional (loader != "dev-qemu") "nonos-release";
+        # A release kernel checks the boot aggregate under a root its trust
+        # anchor signed (docs/security/boot-aggregate.md); the seal installs it.
+        ++ lib.optionals (loader != "dev-qemu") [ "nonos-release" "nonos-boot-aggregate" ];
       # A kernel that admits capsules on their path alone says so with the
       # the marker of development twin; beside nonos-production it does not compile
       # without it (src/lib.rs).

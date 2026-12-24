@@ -45,11 +45,13 @@ A release kernel built with `nonos-boot-aggregate` passes the aggregate only whe
 | 72..104 | the program set: the BLAKE3 of the measurement of each manifest the kernel carries, in order |
 | 104..136 | the aggregate root built into the kernel |
 
-The kernel holds a slot for it in its read-only data, unsigned as built. The holder of the release keys runs two commands and signs nothing in the tree:
+The kernel holds a slot for it in its read-only data, unsigned as built. Every release profile builds its kernel with `nonos-boot-aggregate` ([`tools/nix/config.nix`](../../tools/nix/config.nix "nonos-boot-aggregate")), and a release seal refuses a profile without it. Between building the kernel and enrolling it, the seal ([`tools/nonos_seal/signed_root.py`](../../tools/nonos_seal/signed_root.py "install")):
 
-1. `nonos-stark-enroll aggregate-root bytes <aggregate-dir> <trust-dir> <kernel.elf> <out>` writes the 136 bytes to sign and prints each field.
-2. The holder signs those bytes with the trust anchor's Ed25519 and ML-DSA-65 keys, wherever the keys are kept, into two detached signatures.
-3. `nonos-stark-enroll aggregate-root install <aggregate-dir> <trust-dir> <kernel.elf> <bytes> <ed25519.sig> <mldsa65.sig> --release nonos-data/trust/keys/key-manifest.json` makes every field again from the same inputs and writes the record and both signatures into the kernel's slot, in the ELF file ([`nonos-stark-enroll/src/aggregate_root.rs`](../../nonos-stark-enroll/src/aggregate_root.rs "install")). The kernel signature the loader checks is made after this, over the ELF with the slot written.
+1. writes the 136 bytes to sign with `nonos-stark-enroll aggregate-root bytes` into `aggregate-root/aggregate-root.bytes` beside the seal's work directory;
+2. stops when the two signatures are not beside them, naming the command that makes them on the machine that holds the trust anchor's seeds: `nonos-stark-enroll aggregate-root sign <bytes> <ed25519.seed> <mldsa65.seed> <prefix>`;
+3. once they are there, runs `aggregate-root install ... --release nonos-data/trust/keys/key-manifest.json`, which makes every field again from the same inputs and writes the record and both signatures into the kernel's slot, in the ELF file ([`nonos-stark-enroll/src/aggregate_root.rs`](../../nonos-stark-enroll/src/aggregate_root.rs "install")).
+
+The kernel is then enrolled and signed with the slot written, and the second build of the seal compares the kernel as built, before its slot was signed. A release seal therefore never writes a kernel whose aggregate root is unsigned.
 
 `install` refuses, writing nothing, with one sentence for each: bytes for another aggregate root, another set of manifests, another epoch or another kernel; a signature that is absent, of the wrong length, or not by a key of the trust anchor, for either algorithm; with `--release`, a trust anchor that is not the one the key manifest publishes, which is a development key; and a kernel with no unsigned slot, or with more than one.
 

@@ -76,7 +76,7 @@ def tree(d):
         "nonos-data/trust/keys/vfs_ed25519.pub": "e",
         "nonos-data/trust/keys/vfs_mldsa65.pub": "m",
         "nonos-stark-enroll/src/main.rs": "aggregate-root bytes ... aggregate-root install",
-        "tools/nonos_seal/chain.py": 'step.run(tools.enroll, "aggregate-root", "install")',
+        "tools/nonos_seal/chain.py": "signed_root.install(step, tools, out, elf, work, cfg)",
     }
     for rel, text in files.items():
         p = Path(d, rel)
@@ -202,10 +202,11 @@ class DryRun(unittest.TestCase):
         self.assertIn("without nonos-boot-aggregate", self.why("the boot aggregate root signed for release"))
         profiles["standard"]["image"]["enabled"] += ["nonos-boot-aggregate"]
         self.path("tools/nix/profiles.json").write_text(json.dumps(profiles))
+        self.sh.fail[("nonos-stark-enroll", "aggregate-root")] = 1
+        self.assertIn("aggregate-root bytes fails", self.why("the boot aggregate root signed for release"))
+        self.sh.fail = {}
         self.path("tools/nonos_seal/chain.py").write_text("")
-        self.assertIn("runs no aggregate-root step", self.why("the boot aggregate root signed for release"))
-        self.path("nonos-stark-enroll/src/main.rs").write_text("")
-        self.assertIn("no aggregate-root command", self.why("the boot aggregate root signed for release"))
+        self.assertIn("installs no signed aggregate root", self.why("the boot aggregate root signed for release"))
 
     def test_a_kernel_sign_kernel_refuses_is_missing(self):
         self.sh.fail["sign-kernel"] = 1
@@ -244,3 +245,12 @@ class DryRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlotLayout(unittest.TestCase):
+    def test_the_stand_in_slot_is_the_one_the_kernel_carries(self):
+        text = (ROOT / "src/security/boot_aggregate/signed.rs").read_text()
+        self.assertIn('pub const UNSIGNED: [u8; MARK_LEN] = *b"%s";' % dry_run.UNSIGNED_MARK.decode(), text)
+        for name, n in (("RECORD_LEN", 136), ("ED25519_SIG_LEN", 64), ("MLDSA65_SIG_LEN", 3309), ("MARK_LEN", 16)):
+            self.assertIn(f"pub const {name}: usize = {n};", text)
+        self.assertEqual(dry_run.SLOT_LEN, 16 + 136 + 64 + 3309)
