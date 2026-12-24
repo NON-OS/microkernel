@@ -73,3 +73,22 @@ L3 changes this test on purpose: the `R/l` case becomes a made link.
 |---|---|
 | a step `run.links` of the rustc-test steps file: the tool makes `R/target/l` naming `x` and reads through it; a build script makes `OUT_DIR/l` and reads it itself, and the tool reading it is EACCES; `../../..` and `/etc` EPERM; a link the tool sets down in the root of a child is EACCES to that child; the runner exits 0, and the next run of the tree prints no `[VFS] run reclaim` line | `rooted_op` without `OP_SYMLINK` (EACCES, the build fails); no `fold_within` (`../../..` made); use by a root that holds the stamp (the tool reads the build script link) |
 | the same step of the cc-test steps file, `libx.so` naming `libx.so.1`, which ld.lld reads | as above |
+
+Both steps are written, not yet booted. Each tries the link of another
+root while its maker lives, since the file service drops a link soon
+after its maker ends. In cc-test
+([`links.c:120`](../userland/nonos_llvm/cc/links.c#L120 "cc_test_links"))
+the probe `userland/nonos_llvm/test/link_probe.c`, run in the child,
+makes `m` and waits for `done`, and the tool reading `m` is EACCES
+([`links.c:110`](../userland/nonos_llvm/cc/links.c#L110 "theirs")).
+`tools/nonos_llvm/test_links.py` holds that order against a model of the
+rules, and fails the step when the model reads `m` as a broken stamp
+rule would. In rustc-test
+([`links.rs:104`](../userland/nonos_rustc/drive/links.rs#L104 "step"))
+the tool lays `out/l` naming `out/x` under its own root, as `R/target/l`
+says, and the build script of `userland/nonos_rustc/test/links` makes
+`OUT_DIR/l` and waits while the tool tries it
+([`links.rs:72`](../userland/nonos_rustc/drive/links.rs#L72 "tried")).
+The refusals of both are held on NONOS alone, so each Linux reference
+reads every link. The steps files then start `cc-test 13` and
+`rustc-test 9`, each step alone, for the reclaim line.
