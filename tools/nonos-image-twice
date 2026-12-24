@@ -21,6 +21,7 @@ are the same bytes; when not, name what differs.
     tools/nonos-image-twice --no-network           each build with no network
     tools/nonos-image-twice --compare A.img B.img  compare two images
     tools/nonos-image-twice --packs                build each NONOS-TOOLS pack twice
+    tools/nonos-image-twice --release standard     build a release twice, unsigned, and no image
 
 Between the two seals every derivation of the image this machine built is
 built a second time from the same inputs, by Nix, which names each output
@@ -38,7 +39,18 @@ tools/nix/store.json lays in NONOS-TOOLS (java-test, r-test) is built, then
 built again with --check, and each file inside a pack that differs is
 named. The kernel bakes the records of those packs and the seal lays them
 only when they match, so a pack that is not the same bytes twice stops the
-seal of the image; this finds it first, on one build of each."""
+seal of the image; this finds it first, on one build of each.
+
+--release PROFILE builds no image either: from the checkout, the flake
+output of a release profile, everything the seal signs and lays (the
+kernel, the loader, each capsule, the Linux userland, the firmware and the
+SBOM), is built, and every derivation of it this machine built is built
+again by Nix, so each that comes out other bytes is named file by file.
+The sha256 of every file of the output is written to
+target/image-twice/release-PROFILE.json, to compare with another
+machine's. --attr names flake outputs to take instead of the whole
+profile (capsule-calculator, upstream-r-test), for a machine without the
+disk for all of it."""
 
 import argparse
 import hashlib
@@ -154,12 +166,20 @@ def attr(profile):
     return "dev" if profile == "dev" else f"{profile}-dev"
 
 
-def entries(paths, store=None):
+def flake(where):
+    """The flake of the tree at `where`: a shallow clone, as a CI checkout is,
+    names itself so, as Nix otherwise looks for history it does not hold."""
+    shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=where,
+                             capture_output=True, text=True, check=False).stdout.strip() == "true"
+    return f"git+file://{where}?shallow=1" if shallow else "."
+
+
+def entries(paths, store=None, where=TREE):
     """{path: its store entry, or None}, from this store or another."""
     out = {}
     for i in range(0, len(paths), 400):
         cmd = [*NIX, "path-info", "--json", "--json-format", "1", *(["--store", store] if store else []), *paths[i:i + 400]]
-        r = subprocess.run(cmd, cwd=TREE, capture_output=True, text=True, check=False)
+        r = subprocess.run(cmd, cwd=where, capture_output=True, text=True, check=False)
         try:
             out.update(json.loads(r.stdout))
         except ValueError:
@@ -189,7 +209,7 @@ def packs_again():
         print("image-twice: tools/nix/store.json lays no pack in NONOS-TOOLS")
         return 1
     run = lambda *cmd: subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    drvs = [run(*NIX, "eval", "--raw", f".#upstream-{s}.drvPath").strip() for s in slugs]
+    drvs = [run(*NIX, "eval", "--raw", f"{flake(ROOT)}#upstream-{s}.drvPath").strip() for s in slugs]
     print(f"image-twice: building {', '.join(slugs)}, then each a second time")
     subprocess.run(["nix-store", "--realise", *drvs], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     if twice(drvs, ROOT):
@@ -198,21 +218,50 @@ def packs_again():
     return 0
 
 
-def again(name):
-    """Build every derivation of the image a second time; 0 when each gives
-    the same bytes, 1 naming each that does not."""
-    run = lambda *cmd: subprocess.run(cmd, cwd=TREE, capture_output=True, text=True, check=True).stdout
-    g = rebuild.graph(json.loads(run(*NIX, "derivation", "show", "-r", f".#{name}")))
-    root = run(*NIX, "eval", "--raw", f".#{name}.drvPath").strip()
+def again(name, where=TREE):
+    """Build every derivation of the flake output `name` of the tree at
+    `where` a second time; 0 when each gives the same bytes, 1 naming each
+    that does not."""
+    run = lambda *cmd: subprocess.run(cmd, cwd=where, capture_output=True, text=True, check=True).stdout
+    ref = f"{flake(where)}#{name}"
+    g = rebuild.graph(json.loads(run(*NIX, "derivation", "show", "-r", ref)))
+    root = run(*NIX, "eval", "--raw", f"{ref}.drvPath").strip()
     outs = sorted({o for _, paths, fixed, _ in g.values() if not fixed for o in paths})
-    check, first = rebuild.plan(g, [root], entries(outs), lambda ps: entries(ps, CACHE))
+    check, first = rebuild.plan(g, [root], entries(outs, where=where), lambda ps: entries(ps, CACHE, where))
     if not check:
         print(f"image-twice: nothing of {name} to build again: its own derivation was not found built here")
         return 1
     print(f"image-twice: building the {len(check)} derivations of {name} this machine built a second time")
     if first:
-        subprocess.run(["nix-store", "--realise", *first], cwd=TREE, check=True, stdout=subprocess.DEVNULL)
-    return twice(check, TREE)
+        subprocess.run(["nix-store", "--realise", *first], cwd=where, check=True, stdout=subprocess.DEVNULL)
+    return twice(check, where)
+
+
+def release_again(profile, attrs=()):
+    """Build a release profile, or the flake outputs `attrs`, from the
+    checkout, then every derivation of it again; 0 when all are the same
+    bytes. The sha256 of each file of each output goes to the record."""
+    names = list(attrs) or [profile]
+    run = lambda *cmd: subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    if not attrs and not json.loads(run(*NIX, "eval", "--json", f"{flake(ROOT)}#{profile}.cfg.release")):
+        print(f"image-twice: {profile} is not a release profile")
+        return 1
+    record = {}
+    for name in names:
+        print(f"image-twice: building {name}", flush=True)
+        out = run(*NIX, "build", "--no-link", "--print-out-paths", f"{flake(ROOT)}#{name}").split()
+        record[name] = {o: rebuild.files(o) for o in out}
+    (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
+    path = keep / f"release-{profile if not attrs else '-'.join(attrs)}.json"
+    path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    count = sum(len(f) for outs in record.values() for f in outs.values())
+    print(f"image-twice: {count} files of {', '.join(names)} recorded in {path.relative_to(ROOT)}")
+    failed = [n for n in names if again(n, ROOT)]
+    if failed:
+        print(f"image-twice: {', '.join(failed)} did not build the same bytes twice")
+        return 1
+    print(f"image-twice: {', '.join(names)} the same bytes twice, every file")
+    return 0
 
 
 def main(argv=None):
@@ -221,11 +270,17 @@ def main(argv=None):
     ap.add_argument("--compare", nargs=2, metavar="IMG")
     ap.add_argument("--no-network", action="store_true", help="build each image with no network")
     ap.add_argument("--packs", action="store_true", help="build each NONOS-TOOLS pack twice, and no image")
+    ap.add_argument("--release", metavar="PROFILE", help="build a release profile twice, unsigned, and no image")
+    ap.add_argument("--attr", action="append", default=[], help="with --release, only this flake output")
     a = ap.parse_args(argv)
+    if a.attr and not a.release:
+        ap.error("--attr goes with --release")
     if a.compare:
         return compare(*a.compare)
     if a.packs:
         return packs_again()
+    if a.release:
+        return release_again(a.release, a.attr)
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
     held = [shutil.copyfile(build(a.profile, a.no_network), keep / "first.img") and key_hashes()]
     built = again(attr(a.profile))
