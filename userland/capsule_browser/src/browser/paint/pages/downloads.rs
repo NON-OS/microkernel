@@ -17,14 +17,15 @@
 use alloc::format;
 use alloc::string::String;
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{CONTROL_H, ICON, SPACE};
+use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::icons::IconId;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, Controls, Ink, Row};
 
-use crate::browser::paint::pages::cells::{px, tile, WIDE_TILE};
+use crate::browser::paint::pages::cells::{px, tile, TILE, WIDE_TILE};
 use crate::browser::paint::pages::rows::{self, place};
 use crate::browser::paint::start::tile_color;
 use crate::browser::shell::dl_words::next;
@@ -53,6 +54,7 @@ pub fn paint(shell: &Shell, g: &ListGeom, fb: &mut PaintBuffer, c: &mut Controls
     }
     rows::frame(fb, g, list.len());
     let gap = px(u32::from(SPACE.sm));
+    let wide = tile_w(list.iter().map(|&k| ext_of(&shell.downloads[k].name)));
     for (i, &k) in list.iter().enumerate() {
         let (r, d) = (g.row_rect(i), &shell.downloads[k]);
         if !rows::shown(fb, g, r) {
@@ -70,18 +72,26 @@ pub fn paint(shell: &Shell, g: &ListGeom, fb: &mut PaintBuffer, c: &mut Controls
             _ => format!("{} \u{b7} {}", host_of(&d.url), human_bytes(d.bytes)),
         };
         let row = Row::new(&d.name).note(&below).value(said).value_ink(ink);
-        let row =
-            row.leading(px(WIDE_TILE) as u32).trailing((px(ICON) + gap + px(CONTROL_H)) as u32);
+        let row = row.leading(wide as u32).trailing((px(ICON) + gap + px(CONTROL_H)) as u32);
         let rm = PagePart::Remove(k, key(&d.url, d.at_ms));
         let (lead, trail) = place(fb, g, c, (r, row), (None, Some(rm)));
         let ext = ext_of(&d.name);
-        tile(fb, lead, &ext, tile_color(&ext), px(WIDE_TILE));
+        tile(fb, lead, &ext, tile_color(&ext), wide);
         if let Some((id, ink)) = mark {
             let side = scale().px(ICON).min(trail.h);
             let y = trail.y + (trail.h - side) / 2;
             draw::icon(fb, id, trail.x, y, side, ink.colour(&roles()));
         }
     }
+}
+
+/* How wide the extension tiles are drawn: their width at the display
+ * scale, or wider when a label at the text size in force needs it, the
+ * same for every row so the names line up. */
+pub fn tile_w(exts: impl Iterator<Item = String>) -> i32 {
+    let body = scale().font(TextRole::Body.px());
+    let pad = px(TILE) / 4;
+    exts.map(|e| measure_ttf(&e, body) + pad).fold(px(WIDE_TILE), i32::max)
 }
 
 /* What the tile of a file named `name` says: its extension in capitals,
