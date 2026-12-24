@@ -24,6 +24,7 @@ use super::BlockDeviceError as E;
 use crate::proofs_8::transport_takeover::text::{between, code};
 
 const PASS: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
+const RULE: &str = include_str!("../../../../../src/hardware/block_device/boot_walk_rule.rs");
 const END: &str = include_str!("../../../../../src/hardware/block_device/settle.rs");
 const WAIT: &str = include_str!("../../../../../src/hardware/block_device/wait.rs");
 
@@ -51,12 +52,16 @@ fn only_the_two_refusals_of_the_caller_are_of_the_caller() {
 
 #[test]
 fn a_refusal_of_the_caller_starts_no_wait_in_a_pass_or_at_its_end() {
-    let arm = between(PASS, "Row::Unread(e) if of_caller(e)", "gave_up(b, e);");
-    let want = "Row::Unread(e) if of_caller(e) => return Outcome::Caller(e), Row::Unread(e) => { \
+    let arm = between(PASS, "Step::Pending(Some((b, e))) => {", "gave_up(b, e);");
+    let want = "Step::Pending(Some((b, e))) => { \
                 let Found::Refused(e) = Found::of(e) else { return Outcome::Pending(None) }; \
                 refused_now();";
     assert_eq!(arm, code(want));
     assert_eq!(code(PASS).matches("refused_now()").count(), 1);
+    let rule = code(RULE);
+    let caller = "RowClass::Unread(e) if of_caller(e) => return Step::Caller(e), \
+                  RowClass::Unread(e) => return Step::Pending(Some((b, e))),";
+    assert!(rule.contains(&code(caller)), "a caller refusal read as the disk");
     let end = code(END);
     assert!(end.contains(&code("let end = other_disk(named, own_copy, usb, false, false);")));
     assert!(!end.contains("refused") && !end.contains("waited"), "{end}");

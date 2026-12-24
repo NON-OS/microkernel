@@ -22,7 +22,7 @@
 use core::sync::atomic::{AtomicU8, Ordering};
 
 use super::boot_loop::Outcome;
-use super::boot_off::Why;
+use super::boot_walk_rule::Why;
 use super::kept::{verdict, Verdict};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

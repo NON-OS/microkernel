@@ -37,6 +37,11 @@ mod boot_class;
 #[path = "../../../../../src/hardware/block_device/boot_row_rule.rs"]
 mod boot_row_rule;
 
+// The walk for the boot disk over its groups.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/boot_walk_rule.rs"]
+mod boot_walk_rule;
+
 // The boot disk state record the desktop reads.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/disk_record.rs"]
@@ -81,6 +86,8 @@ mod boot_keep_tests;
 mod boot_row_rule_tests;
 #[cfg(test)]
 mod boot_rule_tests;
+#[cfg(test)]
+mod boot_walk_rule_tests;
 #[cfg(test)]
 mod boot_walk_tests;
 #[cfg(test)]
