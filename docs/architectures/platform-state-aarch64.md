@@ -9,7 +9,7 @@ full; this section gives the state of each piece in the marks of [how each claim
 
 ### What boots in QEMU virt
 
-- **booted (CI, QEMU `virt` with GICv3 and `-cpu max`).** `ci-boot-aarch64.yml` boots thirteen cells and holds each serial log to `scripts/check_aarch64_boot.py`. With the NONOS loader under edk2 or U-Boot, the kernel takes the loader handoff, admits the loader against a boot-root record and enters userspace; in `esp-capsules` it verifies and spawns ramfs, keyring, entropy, crypto and vfs, and proof_io runs at EL0.
+- **booted (CI, QEMU `virt` with GICv3 and `-cpu max`).** `ci-boot-aarch64.yml` boots fifteen cells and holds each serial log to `scripts/check_aarch64_boot.py`. With the NONOS loader under edk2 or U-Boot, the kernel takes the loader handoff, admits the loader against a boot-root record and enters userspace; in `esp-capsules` it verifies and spawns ramfs, keyring, entropy, crypto and vfs, and proof_io runs at EL0.
 - **booted.** A boot without the loader, as `-kernel` starts it, reaches `[NONOS] Core ready` and stops at the bootloader check, since it has no loader evidence (`src/kernel_core/init/entry/loader_refusal.rs`).
 - **booted (`-smp` 2, 4 and 8).** Every secondary checks in (`[SMP] online=8 of 8`) and takes its own tick: each enables only its own banked timer PPI (`timer::arm_on_secondary`).
 - **design.** Parking reads Aff0 only (`MPIDR & 0xFF`, [`src/arch/aarch64/timer/preemption/install.rs:52`](../../src/arch/aarch64/timer/preemption/install.rs#L52 "arm_on_secondary")), so a core in cluster 1 with Aff0 of 0 would take the boot CPU path.
@@ -23,7 +23,7 @@ full; this section gives the state of each piece in the marks of [how each claim
 | Apple AIC3 | booted as a probe against a rewritten tree (`apple-aic`); driver host-tested (`apple_proofs`) |
 | PSCI over HVC or SMC, spin table | booted (PSCI under QEMU) |
 | Broadcast TLBI (`vmalle1is`, `vaae1is`, `aside1is`) | booted; the `vaae1is` operand host-tested |
-| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); no CI cell gives `iommu=smmuv3`, while `nix run .#qemu` with `--arch aarch64` asks for it on every boot ([`tools/nonos_qemu/arm.py:100`](../../tools/nonos_qemu/arm.py#L100 "iommu=smmuv3")); no log in the tree shows the driver in service |
+| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); booted under QEMU: the `esp-desktop` cell gives `iommu=smmuv3` ([`desktop_checks.py:46`](../../scripts/aarch64_boot_checks/desktop_checks.py#L46 "iommu=smmuv3")) and its log says `[SMMU] arm-smmu-v3 in service`; `nix run .#qemu` with `--arch aarch64` asks for it on every boot ([`tools/nonos_qemu/arm.py:105`](../../tools/nonos_qemu/arm.py#L105 "iommu=smmuv3")) |
 | SMMUv2 | absent; IORT parses its nodes, and no driver takes them |
 | Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | read from the QEMU tree at every boot; host-tested (`fdt_proofs`) |
 | ACPI on ARM: MADT GICC, GTDT, SPCR, IORT, PPTT, SRAT, SLIT, HMAT, DBG2 | host-tested parsers; an ACPI-only boot is refused (`src/arch/aarch64/boot/dtb_adapter/parse/acpi.rs`) |
@@ -31,7 +31,7 @@ full; this section gives the state of each piece in the marks of [how each claim
 | Kernel stack guards | booted (`trap-stack-overflow`, `trap-thread-stack`) |
 | SME: lazy open, switch, EL0 use | booted (`proof-sme`, `esp-capsules`); SME2 not emulated ([SME](../apple/sme.md)) |
 | Display | the GOP framebuffer through the handoff, or the Raspberry Pi mailbox framebuffer; `simple-framebuffer` is found in the tree and not used |
-| Desktop | not booted; `microkernel-desktop-base` lacks `driver-virtio-input` (`Cargo.toml`) |
+| Desktop | booted under QEMU on a framebuffer alone (`esp-desktop`) and with a virtio GPU ([the desktop](aarch64-build.md#the-desktop)) |
 | Power, reboot, sleep | PSCI `SYSTEM_OFF`, `SYSTEM_RESET` and `CPU_SUSPEND` idle states |
 
 ### Dead-code warnings

@@ -56,6 +56,10 @@ name: ci-boot-aarch64
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them; the ZA of proof_io, Z0,
 #                      P0 and TPIDR2_EL0 at EL0 come back whole across yields
+#   esp-desktop        the desktop kernel with a framebuffer in RAM and no GPU,
+#                      input device, network card or disk it drives: every
+#                      capsule spawns, the shell comes up on that framebuffer
+#                      and the screen shows more than one colour
 #   uboot-userspace    the esp-userspace ESP booted by the UEFI of U-Boot, which is
 #                      what m1n1 hands over to on Apple silicon, instead of
 #                      edk2: the same admission, userspace and capsules
@@ -145,6 +149,11 @@ jobs:
             make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug
             scratch_trust: true
             boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
+          # the desktop as a machine without a GPU driver shows it
+          - cell: esp-desktop
+            target: nonos-mk-arm-gui-esp
+            scratch_trust: true
+            boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
@@ -188,12 +197,12 @@ jobs:
           python3 scripts/check_aarch64_boot.py --cell ${{ matrix.cell }} \
             --elf target/aarch64-nonos/release/nonos-kernel ${{ matrix.boot_args }} \
             --log "${{ runner.temp }}/boot-aarch64/${{ matrix.cell }}.log" --deadline 300
-      - name: Upload the serial log
+      - name: Upload the serial log, and the picture of a desktop cell
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: boot-aarch64-${{ matrix.cell }}
-          path: ${{ runner.temp }}/boot-aarch64/${{ matrix.cell }}.log
+          path: ${{ runner.temp }}/boot-aarch64/
           retention-days: 14
           if-no-files-found: error
 

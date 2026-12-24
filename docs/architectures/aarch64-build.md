@@ -38,15 +38,10 @@ ACCESS_PLATFORM is refused under it. It runs under the emulator on an x86_64
 host, and natively where the host is arm64 with KVM or the hypervisor
 framework.
 
-An ESP built with the desktop capsules (`ARM_CAPSULES` naming compositor,
-wm, desktop-shell, toolkit, the virtio drivers and the apps) boots on it to
-`[INIT] Capsules spawned` with `[KSEC] 4/4 sections mapped as declared`, at
-1, 2 and 4 GiB. edk2 drives the virtio GPU without a linear framebuffer, so
-the loader draws nothing; the virtio-gpu capsule then holds the device and
-the compositor draws the boot splash on its scanout, `[DISPLAY] on
-driver.virtio_gpu0 1920x1080` and `[SPLASH] up 1920x1080` on the serial
-console. The desktop goes no further on this machine, which attaches no disk
-that carries the NONOS store.
+edk2 drives the virtio GPU without a linear framebuffer, so the loader draws
+nothing and the virtio-gpu capsule gives the compositor its screen. With
+`--lane gpu=gop-only` the machine has no GPU: edk2 leaves a linear
+framebuffer in RAM (`ramfb`), as the firmware of a Mac does ([`arm.py:64`](../../tools/nonos_qemu/arm.py#L64 "devices")).
 
 ```
 python3 -m unittest tools/nonos_qemu/test_arm.py
@@ -58,10 +53,23 @@ missing.
 
 ### The desktop
 
-`nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, [`mk/20-build.mk:1679-1688`](../../mk/20-build.mk#L1679-L1688 "NONOS_USER_TARGET")). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1405-1413`](../../mk/20-build.mk#L1405-L1413 "ARM_GUI_QEMU_FLAGS")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
-
 ```
 make nonos-mk-arm-gui-run
+make nonos-mk-arm-gui-run ARM_GUI_LANE=gpu=gop-only
 ```
 
-Not tested in this release.
+- `nonos-mk-arm-gui` builds the desktop capsules for `aarch64-nonos-user`, and the virtio-input driver since `virt` has no PS/2, into a kernel with `microkernel-desktop-base` (`ARM_GUI`, [`mk/20-build.mk:1625`](../../mk/20-build.mk#L1625 "ARM_GUI")). `nonos-mk-arm-gui-esp` lays that kernel out with the loader, as [Booting from the NONOS loader](aarch64-loader.md#booting-from-the-nonos-loader) describes, and `nonos-mk-arm-gui-run` boots the ESP with `nonos-qemu`. The desktop does not come up with `-kernel`: a kernel no loader handed over stops at the check of the loader.
+- The kernel starts userspace only for a loader its boot-root record names, so the ESP needs a device policy key: scratch keys from `NONOS_SCRATCH_KEYS_ONLY=1 bash nonos-ci/scratch-trust-bootstrap.sh`, in a tree of its own.
+
+With no display driver, the compositor draws through the kernel on the
+framebuffer of the firmware and says `[DISPLAY] on GOP framebuffer`
+([`prime_gop.rs`](../../userland/compositor/src/setup/prime_gop.rs)). The kernel repacks each pixel
+for a ten-bit panel ([`packing.rs`](../../src/kernel_core/init/framebuffer/packing.rs)). The panel console, which draws the
+serial lines from the loader on, stops at the first frame of userspace
+([`blit.rs:101`](../../src/syscall/dispatch/router/graphics_present/blit.rs#L101 "release")). A device that is absent stops nothing: a driver for
+hardware the PCI scan did not find is not spawned, the others exit with `no
+device present, not started`, and with no disk the desktop runs from memory.
+
+Booted under QEMU on emulated cores, with the virtio GPU and with `ramfb`
+alone, every capsule spawned and the desktop came up. With `ramfb`, a virtio
+keyboard and a tablet, the desktop took keys and clicks.

@@ -27,8 +27,9 @@ SETTLE_SECS = 3.0
 # edk2 switches the console mode with CSI sequences that land mid-line.
 CSI = re.compile(r"\x1b\[[0-9;?=]*[A-Za-z]")
 
-def boot(qemu, args, cell, deadline, log_path):
-    """Run QEMU until the cell is satisfied plus a settle, or the deadline."""
+def boot(qemu, args, cell, deadline, log_path, settle=SETTLE_SECS, at_end=None):
+    """Run QEMU until the cell is satisfied plus a settle, or the deadline.
+    `at_end` is called before QEMU is stopped, while the guest still runs."""
     proc = subprocess.Popen([qemu, *args],
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
@@ -43,9 +44,11 @@ def boot(qemu, args, cell, deadline, log_path):
     while time.monotonic() - started < deadline and proc.poll() is None:
         if satisfied_at is None and done(list(lines)):
             satisfied_at = time.monotonic()
-        if satisfied_at is not None and time.monotonic() - satisfied_at >= SETTLE_SECS:
+        if satisfied_at is not None and time.monotonic() - satisfied_at >= settle:
             break
         time.sleep(0.2)
+    if at_end is not None:
+        at_end()
     proc.kill()
     proc.wait()
     reader.join(timeout=5)

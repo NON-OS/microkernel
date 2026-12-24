@@ -20,6 +20,7 @@ from pathlib import Path
 
 from .cells import CELLS
 from .core import RUNS_HIGH, image_address
+from .desktop_checks import desktop_args, desktop_cases
 from .high_memory_args import DEVICES, HIGH_MACHINE, TERA_MACHINE
 from .qemu_args import CONFINED_CELLS, QEMU_FLAGS, direct_flags, esp_args, uboot_args, with_gic
 from .test_early_boot import early_boot_cases
@@ -30,7 +31,7 @@ from .test_stack import stack_cases
 
 def self_test():
     """Check rejection cases, accepted logs and address/argument helpers."""
-    cases = early_boot_cases() + firmware_cases() + stack_cases() + processor_cases()
+    cases = desktop_cases() + early_boot_cases() + firmware_cases() + stack_cases() + processor_cases()
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]
     # The TTBR1 alias is the image only once the log says the kernel runs
@@ -77,12 +78,16 @@ def self_test():
 def esp_confined():
     """Whether the edk2 and U-Boot cells boot behind an SMMUv3 with every
     virtio device on it: a kernel that refuses DMA it cannot confine stops
-    otherwise."""
+    otherwise. The desktop cell has a framebuffer and no virtio device but the
+    disk of the firmware."""
     with tempfile.TemporaryDirectory() as d:
         store = Path(d) / "vars.fd"
         store.write_bytes(b"")
         machines = [esp_args(d, "edk2.fd", store), uboot_args(d, "u-boot.bin")]
-    return all(confined(flags) for flags in machines)
+        desktop = desktop_args(d, "edk2.fd", store, "qmp.sock")
+    alone = [f for f in desktop if f.startswith("virtio")]
+    return (all(confined(flags) for flags in machines) and "ramfb" in desktop
+            and alone == ["virtio-scsi-pci,id=scsi,disable-legacy=on,iommu_platform=on"])
 
 
 def confined(flags):
