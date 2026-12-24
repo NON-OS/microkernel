@@ -16,9 +16,45 @@
 
 //! Which optional app a caller is: the one whose service is registered under
 //! the caller pid, by `registered` (the service registry), so the rule
-//! holds on the host as on the machine.
+//! holds on the host as on the machine. Only a service on the signed peer
+//! list of net.sockets is asked about: the kernel refuses a lookup of any
+//! other, so asking would only log the refusal, and a caller that could be
+//! named by no lookup is no app, as it was when refused.
 
 use nonos_policy_proto::apps::OPTIONAL;
+
+/// The signed peer list of net.sockets, as its Capsule.mk gives it
+/// (`CAPSULE_IPC_PEERS`); sockets_proofs holds the two the same.
+pub const PEERS: &[&str] = &[
+    "app.*",
+    "net.anon",
+    "net.dns",
+    "net.nym",
+    "net.socks5",
+    "net.tcp",
+    "net.udp",
+    "nsh.front",
+    "policy",
+    "power",
+    "vfs_pool",
+];
+
+/// Whether the list entry `entry` covers `name`, as the kernel reads one:
+/// a name, or `root.*` for the root and every name below it.
+pub fn covers(entry: &str, name: &[u8]) -> bool {
+    match entry.strip_suffix(".*") {
+        Some(root) => {
+            let root = root.as_bytes();
+            name == root || (name.starts_with(root) && name.get(root.len()) == Some(&b'.'))
+        }
+        None => entry.as_bytes() == name,
+    }
+}
+
+/// Whether net.sockets may look `name` up.
+pub fn listed(name: &[u8]) -> bool {
+    PEERS.iter().any(|e| covers(e, name))
+}
 
 /// The service of the optional app whose registered pid is `pid`, or None
 /// for pid 0 or a caller that is no such app.
@@ -26,5 +62,9 @@ pub fn service_of(pid: u32, registered: impl Fn(&[u8]) -> Option<u32>) -> Option
     if pid == 0 {
         return None;
     }
-    OPTIONAL.iter().flat_map(|a| a.services.iter().copied()).find(|s| registered(s) == Some(pid))
+    OPTIONAL
+        .iter()
+        .flat_map(|a| a.services.iter().copied())
+        .filter(|s| listed(s))
+        .find(|s| registered(s) == Some(pid))
 }
