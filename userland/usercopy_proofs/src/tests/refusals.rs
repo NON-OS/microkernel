@@ -259,3 +259,112 @@ mod drive {
         assert_eq!(plug(&sector0, 2, 8), Some(false), "the role has its drive");
     }
 }
+
+mod object {
+    use crate::fs::blockfs_volume::{hold_open, object, touches, OBJECT_BYTE, OBJECT_MAX};
+    use crate::heap::refusing;
+    use crate::model::{bytes, Space, PAGE, USER_RW};
+    use crate::syscall::caps::hold_user_files;
+    use crate::syscall::microkernel::data::{
+        sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
+    };
+    use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
+
+    const BASE: u64 = 0x40_0000;
+    const MAX: u64 = OBJECT_MAX as u64;
+    /// What the stand-in volume's refusals answer.
+    const VOLUME: i64 = -5;
+
+    fn page() -> (Space, u64) {
+        let space = Space::fresh();
+        let frame = space.map(BASE, PAGE, USER_RW, true);
+        bytes(frame, PAGE).fill(3);
+        (space, frame)
+    }
+
+    #[test]
+    fn an_object_put_is_read_sized_and_dropped_as_its_bytes_say() {
+        let (_space, frame) = page();
+        assert_eq!(sys_user_obj_put(7, BASE, 100), 0);
+        assert_eq!(object(7), Some((100, 300)), "the bytes of the caller reached the volume");
+        assert_eq!(sys_user_obj_size(7), 100);
+        assert_eq!(sys_user_obj_read(7, 0, BASE, 512), 100);
+        assert!(bytes(frame, PAGE)[..100].iter().all(|&b| b == OBJECT_BYTE));
+        assert!(bytes(frame, PAGE)[100..].iter().all(|&b| b == 3), "past what was read");
+        assert_eq!(sys_user_obj_read(7, 100, BASE, 512), 0, "at its end");
+        assert_eq!(sys_user_obj_put(8, 0, 0), 0, "an empty object needs no buffer");
+        assert_eq!(object(8), Some((0, 0)));
+        assert_eq!(sys_user_obj_drop(7), 0);
+        assert_eq!(sys_user_obj_size(7), VOLUME);
+        assert_eq!(sys_user_obj_drop(7), VOLUME);
+        assert_eq!(sys_user_obj_read(7, 0, BASE, 512), VOLUME);
+    }
+
+    #[test]
+    fn a_call_refused_by_its_words_asks_no_heap_and_reaches_no_volume() {
+        let (_space, frame) = page();
+        let before = touches();
+        for (buf, len, want) in [
+            (BASE, MAX + 1, ERRNO_INVAL),
+            (BASE, u64::MAX, ERRNO_INVAL),
+            (0, 1, ERRNO_INVAL),
+            (BASE + PAGE, 512, ERRNO_FAULT),
+            (BASE + PAGE - 512, 1024, ERRNO_FAULT),
+            (0xFFFF_8000_0000_0000, 512, ERRNO_FAULT),
+        ] {
+            let (got, asked) = refusing(|| sys_user_obj_put(1, buf, len));
+            assert_eq!((got, asked), (want, 0), "put buf {buf:#x} len {len}");
+        }
+        for (buf, len, want) in [
+            (0, 512, ERRNO_INVAL),
+            (BASE, 0, ERRNO_INVAL),
+            (BASE, MAX + 1, ERRNO_INVAL),
+            (BASE + PAGE, 512, ERRNO_FAULT),
+            (BASE + PAGE - 512, 1024, ERRNO_FAULT),
+            (u64::MAX - 63, 64, ERRNO_FAULT),
+        ] {
+            let (got, asked) = refusing(|| sys_user_obj_read(1, 0, buf, len));
+            assert_eq!((got, asked), (want, 0), "read buf {buf:#x} len {len}");
+        }
+        assert_eq!(touches(), before, "no refused call reached the volume");
+        assert_eq!(object(1), None);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn without_user_files_or_a_volume_no_call_reaches_it() {
+        let (_space, frame) = page();
+        assert_eq!(sys_user_obj_put(2, BASE, 16), 0);
+        let before = touches();
+        for (hold, want) in [(false, ERRNO_PERM), (true, VOLUME)] {
+            hold_user_files(hold);
+            hold_open(false);
+            let calls = [
+                refusing(|| sys_user_obj_put(2, BASE, 64)),
+                refusing(|| sys_user_obj_read(2, 0, BASE, 64)),
+                refusing(|| sys_user_obj_size(2)),
+                refusing(|| sys_user_obj_drop(2)),
+            ];
+            hold_user_files(true);
+            hold_open(true);
+            assert_eq!(calls, [(want, 0); 4], "user files {hold}");
+        }
+        assert_eq!(touches(), before);
+        assert_eq!(object(2), Some((16, 48)), "the object stands as it was put");
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_call_the_heap_cannot_hold_is_enomem_and_reaches_no_volume() {
+        let (_space, frame) = page();
+        assert_eq!(sys_user_obj_put(3, BASE, 32), 0);
+        let before = touches();
+        let (got, asked) = refusing(|| sys_user_obj_put(3, BASE, 1024));
+        assert_eq!((got, asked), (ERRNO_NOMEM, 1), "put");
+        let (got, asked) = refusing(|| sys_user_obj_read(3, 0, BASE, 1024));
+        assert_eq!((got, asked), (ERRNO_NOMEM, 1), "read");
+        assert_eq!(touches(), before);
+        assert_eq!(object(3), Some((32, 96)), "the refused put replaced nothing");
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+}
