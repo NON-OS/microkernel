@@ -26,7 +26,7 @@ mod field_room;
 mod field_toggle;
 mod field_value;
 mod follow_link;
-mod forget_site;
+pub mod forget_site;
 mod form_fields;
 mod form_send;
 mod js_click;

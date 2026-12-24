@@ -45,6 +45,24 @@ impl History {
         self.index = 0;
     }
 
+    /* Forgetting a site: every entry `gone` names goes but the page on
+     * screen, which stays where it is in what is left. */
+    pub fn forget_where(&mut self, gone: impl Fn(&str) -> bool) {
+        let at = self.index;
+        let mut kept = Vec::new();
+        let mut index = 0;
+        for (i, url) in self.entries.drain(..).enumerate() {
+            if i == at {
+                index = kept.len();
+                kept.push(url);
+            } else if !gone(&url) {
+                kept.push(url);
+            }
+        }
+        self.entries = kept;
+        self.index = index;
+    }
+
     /* A new visit: forward entries are dropped, and loading the address
      * already shown adds nothing. */
     pub fn push(&mut self, url: &str) {

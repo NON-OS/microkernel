@@ -41,6 +41,12 @@ pub fn forget_all() {
     NAMES.lock().clear();
 }
 
+/// Forget the remembered address of every host `gone` names, as
+/// forgetting a site does.
+pub fn forget_hosts(gone: impl Fn(&str) -> bool) {
+    NAMES.lock().retain(|(name, _, _)| !gone(name));
+}
+
 pub fn remember(host: &str, ip: [u8; 4]) {
     let now = nonos_libc::mk_uptime_ms();
     let mut names = NAMES.lock();

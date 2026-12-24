@@ -53,6 +53,17 @@ pub fn clear() {
     LINES.lock().clear();
 }
 
+/// Forget the kept lines of every host `gone` names, as forgetting a site
+/// does. Each line starts "[BROWSER] host:", the host of its load.
+pub fn forget_hosts(gone: impl Fn(&str) -> bool) {
+    LINES.lock().retain(|l| !line_host(l).is_some_and(&gone));
+}
+
+/// The host a kept line is of.
+pub fn line_host(line: &str) -> Option<&str> {
+    line.strip_prefix("[BROWSER] ")?.split(": ").next()
+}
+
 /// The kept lines, oldest first.
 pub fn lines() -> Vec<String> {
     LINES.lock().iter().cloned().collect()
