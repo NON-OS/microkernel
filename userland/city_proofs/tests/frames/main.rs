@@ -36,6 +36,7 @@ mod blueprint;
 mod bounds;
 mod box_blur;
 mod budget;
+mod busy_view;
 mod counted;
 mod drone_glow;
 mod egress;
