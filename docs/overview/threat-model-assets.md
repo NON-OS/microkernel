@@ -58,7 +58,7 @@ the TPM-derived device secret, is held by one capsule, `app.prove`
 without Network and an MMIO window without Mmio among them, and prints the
 answer of the kernel to each. The selftest and lab profiles carry it, and the
 configuration refuses it in any image whose loader is not the development
-QEMU one ([`tools/nix/config.nix:164`](../../tools/nix/config.nix#L164 "nonos-capsule-attack"), [`tools/nix/config.nix:182`](../../tools/nix/config.nix#L182 "nonos-capsule-attack"), [`tools/nix/config.nix:334-335`](../../tools/nix/config.nix#L334-L335 "dev-qemu")).
+QEMU one ([`tools/nix/config.nix:164`](../../tools/nix/config.nix#L164 "nonos-capsule-attack"), [`tools/nix/config.nix:182`](../../tools/nix/config.nix#L182 "nonos-capsule-attack"), [`tools/nix/config.nix:336-337`](../../tools/nix/config.nix#L336-L337 "dev-qemu")).
 
 ### A hostile Linux program
 

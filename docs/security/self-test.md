@@ -18,7 +18,7 @@ None of it ships. The attacker capsule exists only in the `selftest` build profi
 boots with the development loader. The kernel refuses to compile the capsule beside
 `nonos-release` ([`compile_error`](../../src/userspace/capsule_attack/mod.rs#L22-L23 "cfg")).
 The flake refuses its feature beside any loader but `dev-qemu`
-([`assertMsg`](../../tools/nix/config.nix#L334 "assertMsg")). And `CAPSULE_DEV_ONLY` keeps
+([`assertMsg`](../../tools/nix/config.nix#L336 "assertMsg")). And `CAPSULE_DEV_ONLY` keeps
 it out of every make the signing of the lane and every release seal
 ([`CAPSULE_DEV_ONLY`](../../userland/capsule_attack/Capsule.mk#L33 "CAPSULE_DEV_ONLY"),
 [`dev_only`](../../mk/60-nix.mk#L39 "dev_only")).

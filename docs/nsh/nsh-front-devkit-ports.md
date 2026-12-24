@@ -61,7 +61,7 @@ Direct route of net.sockets ([`tools/nix/config.nix:121`](../../tools/nix/config
   refuses to compile with either capsule unless `nonos-server` is on
   ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")), and a build config that turns
   them on with neither `nonos-server` nor the development loader is
-  refused ([`tools/nix/config.nix:382`](../../tools/nix/config.nix#L382 "assertMsg")). A development twin
+  refused ([`tools/nix/config.nix:384`](../../tools/nix/config.nix#L384 "assertMsg")). A development twin
   (`nonos-dev-twin` with `nonos-dev-attest`) can carry them.
   `make check-nsh-release-refused` proves the refusal for each feature in
   both postures, and

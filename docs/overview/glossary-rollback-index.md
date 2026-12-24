@@ -6,7 +6,7 @@ Part of [Glossary](glossary.md).
 
 The anti-rollback number signed into the kernel image together with its BLAKE3
 hash, set by `rollback_index` in `nonos.toml`, 1 by default; the flake refuses a
-value below 1 ([config.nix:319](../../tools/nix/config.nix#L319 "rollback_index")). Raising it for a release retires every older kernel on each
+value below 1 ([`tools/nix/config.nix:250`](../../tools/nix/config.nix#L250 "rollback_index")). Raising it for a release retires every older kernel on each
 machine with a TPM where the new one boots. Explained in [Rollback
 protection](../security/rollback-protection.md#the-kernel-rollback-index).
 Code: [`nonos-bootloader/tools/sign-kernel/src/message.rs:17`](../../nonos-bootloader/tools/sign-kernel/src/message.rs#L17 "signed_message"),
@@ -30,10 +30,10 @@ with a platform key and a db; the hardened and airgapped build profiles, built
 with the `production` loader policy, are described in `tools/nix/config.nix` as
 refusing to start without Secure Boot and a TPM ([config.nix:129](../../tools/nix/config.nix#L129 "Secure Boot")). When the seal has the NONOS db
 key it signs `BOOTX64.EFI` with that key alone, and a release seal of a
-`production` loader stops without it ([chain.py:101](../../tools/nonos_seal/chain.py#L101-L103 "DB_KEY")). Explained in
+`production` loader stops without it ([`tools/nonos_seal/chain.py:104-106`](../../tools/nonos_seal/chain.py#L104-L106 "DB_KEY")). Explained in
 [Requirements](../install/requirements.md#secure-boot-and-the-tpm). Code:
 [`nonos-bootloader/src/bootmenu/ready.rs:60`](../../nonos-bootloader/src/bootmenu/ready.rs#L60 "secure_boot_enabled"),
-[`tools/nonos_seal/chain.py:116`](../../tools/nonos_seal/chain.py#L116 "sbsign").
+[`tools/nonos_seal/chain.py:119`](../../tools/nonos_seal/chain.py#L119 "sbsign").
 
 ## Serial console
 
@@ -52,7 +52,7 @@ It starts every CPU the firmware enables in the ACPI MADT, up to 256 ([constants
 one of them takes processes from one run queue shared by the whole machine. On
 an Intel hybrid part an idle performance core is offered new work before an
 efficiency core ([ipi_handler.rs:45](../../src/smp/ipi_handler.rs#L45 "hybrid")). Every build profile turns it on through the `nonos-smp` feature
-unless `nonos.toml` sets `smp = false` ([config.nix:296](../../tools/nix/config.nix#L296 "nonos-smp")), and a kernel built without that feature
+unless `nonos.toml` sets `smp = false` ([`tools/nix/config.nix:298`](../../tools/nix/config.nix#L298 "nonos-smp")), and a kernel built without that feature
 runs on the boot CPU alone. A Linux program is still told it has one CPU ([mod.rs:22](../../userland/capsule_linux/src/linux/file/made/proc/system/mod.rs#L22 "one CPU")).
 Explained in [Scheduler and SMP](../kernel/scheduler-and-smp.md). Code:
 [`src/smp/init/ap_start.rs:29`](../../src/smp/init/ap_start.rs#L29 "start_aps"), [`src/process/scheduler/dispatch/run_queue.rs:39`](../../src/process/scheduler/dispatch/run_queue.rs#L39 "PID_RUN_QUEUE"),

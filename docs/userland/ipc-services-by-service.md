@@ -72,7 +72,7 @@ The network stack of the desktop image, whose `microkernel-desktop-base` feature
 | DHCP | `0x4E444843` | lease status 3, reach 6 |
 | IP | `0x4E495034` | send packet 4, poll packet 5, list sent 6 |
 
-The operations each family serves are in its dispatcher ([`tcp/dispatch.rs:31-42`](../../userland/capsule_net_core/src/server/handlers/tcp/dispatch.rs#L31-L42 "OP_LISTEN"), [`udp/dispatch.rs:38-48`](../../userland/capsule_net_core/src/server/handlers/udp/dispatch.rs#L38-L48 "OP_BIND"), [`ip/dispatch.rs:29-31`](../../userland/capsule_net_core/src/server/handlers/ip/dispatch.rs#L29-L31 "OP_LIST_SENT"), [`dhcp_status.rs:32-33`](../../userland/capsule_net_core/src/server/handlers/dhcp_status.rs#L32-L33 "OP_REACH")).
+The operations each family serves are in its dispatcher ([`tcp/dispatch.rs:31-42`](../../userland/capsule_net_core/src/server/handlers/tcp/dispatch.rs#L31-L42 "OP_LISTEN"), [`udp/dispatch.rs:38-48`](../../userland/capsule_net_core/src/server/handlers/udp/dispatch.rs#L38-L48 "OP_BIND"), [`ip/dispatch.rs:29-31`](../../userland/capsule_net_core/src/server/handlers/ip/dispatch.rs#L29-L31 "OP_LIST_SENT"), [`userland/capsule_net_core/src/server/handlers/dhcp_status.rs:35-36`](../../userland/capsule_net_core/src/server/handlers/dhcp_status.rs#L35-L36 "OP_REACH")).
 
 At start it also registers `net.tcp` on 4476, `net.udp` on 4472, `net.dhcp.client` on 4474, `net.dns` on 4478 and `net.ip` on 4479, so a client that looks up those names reaches it ([`userland/capsule_net_core/src/register.rs:28-38`](../../userland/capsule_net_core/src/register.rs#L28-L38 "PORT_TCP"), `PORT_TCP`). Every one of these names needs Network as well as IPC.
 

@@ -66,7 +66,7 @@ A UDP port bound on Direct is unbound once the route moves off it, and
 its owner reads nothing more from it
 ([`reap.rs:62`](../userland/capsule_net_core/src/server/reap.rs#L62 "clear_send_allowed")).
 net.dns refuses a lookup off Direct with `E_NOT_DIRECT` before anything is
-sent ([`userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs:39`](../userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs#L39 "clear_lookup_allowed")),
+sent ([`userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs:40`](../userland/capsule_net_core/src/server/handlers/dns/resolve_a.rs#L40 "clear_lookup_allowed")),
 and net.ntp, where it ships, binds no port until it may ask
 ([`run.rs:35`](../userland/capsule_net_ntp/src/run.rs#L35 "run")).
 

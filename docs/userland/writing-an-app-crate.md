@@ -29,7 +29,7 @@ pub unsafe extern "C" fn _start() -> ! {
 Two files go with the crate:
 
 - A committed `Cargo.lock`. The flake builds each capsule from its own directory against its own lock ([`tools/nix/capsules.nix:98-103`](../../tools/nix/capsules.nix#L98-L103 "lockFiles"), `lockFiles`), with `cargo build --frozen` ([`tools/nix/capsules.nix:98-100`](../../tools/nix/capsules.nix#L98-L100 "lockFiles"), `userTarget`).
-- A `README.md`. The static checks fail on any `userland/capsule_*` directory without one ([`nonos-ci/run-static-checks.sh:4955-4974`](../../nonos-ci/run-static-checks.sh#L4955-L4974 "missing_readmes"), `missing_readmes`).
+- A `README.md`. The static checks fail on any `userland/capsule_*` directory without one ([`nonos-ci/run-static-checks.sh:4939-4958`](../../nonos-ci/run-static-checks.sh#L4939-L4958 "missing_readmes"), `missing_readmes`).
 
 ## 2. The App trait
 
