@@ -21,6 +21,7 @@ use alloc::vec;
 use super::call::call;
 use super::client::Sink;
 use super::wire;
+use crate::server::pump_rule::{NOT_FRAMED, NO_ANSWER};
 
 impl Sink {
     pub fn write_pcm(&self, pcm: &[u8], request_id: u32) -> bool {
@@ -31,12 +32,12 @@ impl Sink {
         let mut tx = vec![0u8; wire::HDR_LEN + pcm.len()];
         let n = wire::request(request_id, pcm, &mut tx);
         if n == 0 {
-            return i32::MIN;
+            return NOT_FRAMED;
         }
         let mut rx = vec![0u8; wire::HDR_LEN + wire::STATUS_LEN];
         match call(self.port.get(), &tx[..n], &mut rx) {
             Some(got) => wire::reply_status(&rx[..got]),
-            None => i32::MIN,
+            None => NO_ANSWER,
         }
     }
 }

@@ -21,7 +21,7 @@
 //! the one the server tests for.
 
 use crate::server::proto::{E_AGAIN, E_NODEV, E_OK};
-use crate::server::pump_rule::{rechoose_now, started, still_running};
+use crate::server::pump_rule::{rechoose_now, started, still_running, NOT_FRAMED, NO_ANSWER};
 
 #[test]
 fn a_refused_start_leaves_the_stream_stopped() {
@@ -30,9 +30,21 @@ fn a_refused_start_leaves_the_stream_stopped() {
 }
 
 #[test]
+fn a_write_the_driver_did_not_answer_drops_the_stream_and_keeps_the_period() {
+    // A driver that died or hung: the period taken from the clients is kept
+    // to go out first, and the output is chosen again, as for no device.
+    assert!(!still_running(NO_ANSWER));
+    let pump = include_str!("../../capsule_audio/src/server/pump.rs");
+    assert!(pump.contains("if status == E_AGAIN || !still_running(status) {"));
+    assert!(pump.contains("state.pending = Some(samples);"));
+    let pcm = include_str!("../../capsule_audio/src/sink/pcm.rs");
+    assert!(pcm.contains("None => NO_ANSWER,"), "the sink's answer for no answer");
+}
+
+#[test]
 fn a_write_answered_no_device_drops_the_stream() {
     assert!(!still_running(E_NODEV));
-    for s in [E_OK, E_AGAIN, -22, -5] {
+    for s in [E_OK, E_AGAIN, -22, -5, NOT_FRAMED] {
         assert!(still_running(s), "{s}");
     }
     let driver = include_str!("../../capsule_driver_usb_audio/src/serve/answer.rs");
