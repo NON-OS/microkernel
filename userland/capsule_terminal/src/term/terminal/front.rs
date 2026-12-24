@@ -43,9 +43,11 @@ impl Terminal {
         let was = if tab == (self.active, self.tabs.len()) { self.key_at } else { 0 };
         let repaint = outcome == EventOutcome::Repaint;
         self.key_at = super::key_timing::timed_from(was, now, key, repaint);
-        // Palette keys change an overlay outside the shell input row.
-        self.line_only =
-            key && repaint && !self.palette.open && self.frame_key() == before && !was_on;
+        // Palette keys change an overlay outside the shell input row. A key
+        // that comes before the frame an earlier one asked for (Ctrl+L, then
+        // a letter) leaves that frame whole.
+        let line = key && repaint && !self.palette.open && self.frame_key() == before && !was_on;
+        self.line_only = line && !self.whole_owed;
         self.uptime_only = false;
         self.whole_owed |= outcome == EventOutcome::Repaint && !self.line_only;
         if outcome == EventOutcome::Close {
