@@ -53,7 +53,7 @@ pub fn init_rng() -> RngResult<()> {
                 return Err(entropy_error_to_rng_error(e));
             }
 
-            let seed = match collect_seed_entropy_secure() {
+            let mut seed = match collect_seed_entropy_secure() {
                 Ok(s) => s,
                 Err(e) => {
                     GLOBAL_STATE.store(STATE_UNINITIALIZED, Ordering::Release);
@@ -65,8 +65,8 @@ pub fn init_rng() -> RngResult<()> {
             *GLOBAL_RNG.lock() = Some(rng);
             GLOBAL_STATE.store(STATE_INITIALIZED, Ordering::Release);
 
-            let mut seed_erase = seed;
-            crate::crypto::util::constant_time::secure_zero(&mut seed_erase[..]);
+            // The generator holds the seed now; its own buffer is wiped.
+            crate::crypto::util::constant_time::secure_zero(&mut seed[..]);
             compiler_fence();
             memory_fence();
 
