@@ -34,7 +34,7 @@ fn an_unplug_during_playback_says_the_sound_is_dropped() {
 fn each_line_fits_the_log() {
     let prefix = b"[usbnet usb-audio] ".len();
     for line in [UNPLUGGED, UNPLUGGED_PLAYING, STOPPED] {
-        assert!(prefix + line.len() + 1 <= 160, "a line is cut at 160 bytes");
+        assert!(prefix + line.len() < 160, "a line is cut at 160 bytes");
     }
 }
 

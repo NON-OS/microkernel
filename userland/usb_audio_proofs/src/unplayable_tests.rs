@@ -66,7 +66,7 @@ fn descriptors_cut_or_lying_about_a_length_are_named() {
 #[test]
 fn a_device_with_no_audio_interface_is_not_named() {
     let hid = config(&[&[9, 0x04, 0, 0, 1, 0x03, 1, 1, 0]]);
-    assert!(!unplayable(&[hid.clone()]));
+    assert!(!unplayable(std::slice::from_ref(&hid)));
     assert!(!unplayable::<Vec<u8>>(&[]));
     assert!(!unplayable(&[hid, speaker(&[48_000])]));
 }
@@ -80,7 +80,7 @@ fn one_configuration_that_plays_keeps_the_device_unnamed() {
 #[test]
 fn the_line_fits_the_log_and_bind_says_it_only_then() {
     let prefix = b"[usbnet usb-audio] port 255 ffff:ffff: ".len();
-    assert!(prefix + UNPLAYABLE.len() + 1 <= 160, "a line is cut at 160 bytes");
+    assert!(prefix + UNPLAYABLE.len() < 160, "a line is cut at 160 bytes");
     let bind = include_str!("../../capsule_driver_usb_audio/src/bind.rs");
     let at = bind.find("if unplayable(&found.configs) {").expect("bind asks");
     let said = bind.find("UNPLAYABLE, None);").expect("bind says it");
