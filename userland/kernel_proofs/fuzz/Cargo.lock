@@ -102,6 +102,7 @@ version = "0.0.0"
 dependencies = [
  "kernel_proofs",
  "libfuzzer-sys",
+ "nonos-attest-path",
  "nonos_receipt",
  "spin",
 ]
@@ -120,6 +121,13 @@ checksum = "a9fd2f41a1cba099f79a0b6b6c35656cf7c03351a7bae8ff0f28f25270f929d2"
 dependencies = [
  "arbitrary",
  "cc",
+]
+
+[[package]]
+name = "nonos-attest-path"
+version = "0.1.0"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]

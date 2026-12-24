@@ -36,6 +36,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 kernel_proofs = { path = "..", features = ["fuzz"] }
 nonos_receipt = { path = "../../nonos_receipt" }
+nonos-attest-path = { path = "../../../nonos-attest-path", features = ["alloc"] }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 
 [[bin]]
@@ -316,6 +317,13 @@ bench = false
 [[bin]]
 name = "consent_publish"
 path = "fuzz_targets/consent_publish.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "attest_v5_path"
+path = "fuzz_targets/attest_v5_path.rs"
 test = false
 doc = false
 bench = false
