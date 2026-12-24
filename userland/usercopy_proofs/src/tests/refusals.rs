@@ -551,3 +551,48 @@ mod feed {
         assert_eq!(stream(), Some((16 * PAGE, 16 * PAGE)), "the first piece alone");
     }
 }
+
+mod crypto_vec {
+    use crate::heap::refusing;
+    use crate::model::{bytes, Space, PAGE, USER_RW};
+    use crate::syscall::dispatch::crypto::read_vec;
+
+    const BASE: u64 = 0x40_0000;
+    const MAX: usize = 1 << 20;
+
+    fn page() -> Space {
+        let space = Space::fresh();
+        bytes(space.map(BASE, PAGE, USER_RW, true), PAGE).fill(9);
+        space
+    }
+
+    #[test]
+    fn a_vector_reader_refused_by_its_words_or_range_asks_no_heap() {
+        let _space = page();
+        for (ptr, len, want) in [
+            (0, 16, -22),
+            (BASE, 0, -22),
+            (BASE, MAX as u64 + 1, -22),
+            (BASE + PAGE, 16, -14),
+            (BASE + PAGE - 8, 16, -14),
+            (BASE, MAX as u64, -14),
+            (0xFFFF_8000_0000_0000, 16, -14),
+            (u64::MAX - 7, 16, -14),
+        ] {
+            for (i, (got, asked)) in
+                (0..2).map(|i| refusing(|| read_vec(ptr, len, MAX)[i].clone())).enumerate()
+            {
+                assert_eq!((got, asked), (Err(want), 0), "reader {i} ptr {ptr:#x} len {len}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_vector_the_heap_cannot_hold_is_enomem() {
+        let _space = page();
+        let (got, asked) = refusing(|| read_vec(BASE, PAGE, MAX));
+        assert_eq!(got, [Err(-12), Err(-12)]);
+        assert_eq!(asked, 2, "each reader asked once");
+        assert_eq!(read_vec(BASE + 1, 100, MAX), [Ok(vec![9u8; 100]), Ok(vec![9u8; 100])]);
+    }
+}

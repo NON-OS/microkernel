@@ -1,14 +1,15 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `data_calls` lays a window of user pages as `paths` does, and makes the
-//! user object calls, MkDataFeed and local_image's copy and digest over
-//! ranges near it: each answer is the one the call's words, the policy and
-//! the page states give, a put or a feed keeps exactly the caller's bytes, a
-//! read writes exactly what it answers and no other byte, and a refused call
-//! moves no byte either way.
+//! user object calls, MkDataFeed, the crypto calls' vector readers and
+//! local_image's copy and digest over ranges near it: each answer is the one
+//! the call's words, the policy and the page states give, a put or a feed
+//! keeps exactly the caller's bytes, a read writes exactly what it answers
+//! and no other byte, and a refused call moves no byte either way.
 
 use super::{at, expected, lay, length, snapshot, start, Draw, USER_END};
 use crate::fs::blockfs_volume::{empty, object, stream, stream_open, OBJECT_BYTE, OBJECT_MAX};
 use crate::model::{Space, PAGE};
+use crate::syscall::dispatch::crypto::read_vec;
 use crate::syscall::microkernel::data::{
     sys_data_feed, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
 };
@@ -44,7 +45,7 @@ pub fn data_calls(data: &[u8]) {
         let id = d.below(4);
         let before = snapshot(&laid);
         let mut wrote = 0..0;
-        match d.below(7) {
+        match d.below(8) {
             0 => {
                 let had = object(id);
                 let rc = sys_user_obj_put(id, addr, len as u64);
@@ -95,6 +96,18 @@ pub fn data_calls(data: &[u8]) {
                 }
             }
             5 => {
+                let max = 1 + d.below(3 * PAGE) as usize;
+                let want = if addr == 0 || len == 0 || len > max {
+                    Err(-22)
+                } else if expected(states, addr, len, false).is_err() {
+                    Err(-14)
+                } else {
+                    Ok(range(addr, len))
+                };
+                let got = read_vec(addr, len as u64, max);
+                assert_eq!(got, [want.clone(), want], "read_vec {addr:#x}+{len} max {max}");
+            }
+            6 => {
                 let cap = 1 + d.below(3 * PAGE) as usize;
                 let got = copy_in(addr, len as u64, cap);
                 if len == 0 || len > cap {

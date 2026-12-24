@@ -21,7 +21,7 @@ extern crate alloc;
 
 use crate::syscall::dispatch::errno;
 use crate::syscall::SyscallResult;
-use crate::usercopy::{copy_from_user, copy_to_user};
+use crate::usercopy::{copy_from_user, copy_to_user, take_buffer, validate_user_read};
 use alloc::vec::Vec;
 
 pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallResult> {
@@ -41,7 +41,12 @@ pub(in crate::syscall::dispatch::crypto) fn read_vec(
     if ptr == 0 || len == 0 || len as usize > max {
         return Err(errno(22));
     }
-    let mut out = alloc::vec![0u8; len as usize];
+    let len = len as usize;
+    // The range is checked before a buffer is taken for it, and the buffer
+    // is taken fallibly: one the heap cannot hold is ENOMEM.
+    validate_user_read(ptr, len).map_err(|_| errno(14))?;
+    let mut out = take_buffer(len).map_err(|_| errno(12))?;
+    out.resize(len, 0u8);
     copy_from_user(ptr, &mut out).map_err(|_| errno(14))?;
     Ok(out)
 }
