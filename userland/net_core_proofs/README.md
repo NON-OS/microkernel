@@ -11,6 +11,13 @@ the code that ships.
   or under zeros when it is too short to name them. Before this a frame too
   short to hold a header was dropped and its caller waited out its whole call
   timeout.
+- A DNS lookup, asked as net.core asks it over smoltcp's DNS socket with
+  the resolver played by the test (`src/dns/one_reply.rs`), takes an address
+  only from the server's port 53, to its query's port, with its id, its
+  question and a record for its name. A reply to another name or type, from
+  anyone else or cut short at any length is waited past, and a damaged reply
+  gives only an address it carried (`src/dns/reply_tests.rs`; the
+  `net_dns_reply` fuzz target runs it on any bytes).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).
