@@ -29,11 +29,12 @@ pub(crate) use lit::literals;
 const TREES: &str = "src/security/local_build/tool_trees.rs";
 
 // The sources of every embedded tool name and every spawn-site name: the
-// tool capsules and the userspace services they start, the tool trees, the
-// baked lists, and the list the app registry is generated from.
+// tool capsules and the userspace services they start, the baked lists, and
+// the list the app registry is generated from. The tool trees are not
+// scanned: the tree a row needs carries its names, and the rule holds a row
+// to the names of every other tree (build_toolchain_starts_rule.rs).
 const SOURCES: &[&str] = &[
     "src/userspace",
-    TREES,
     "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs",
     "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs",
 ];

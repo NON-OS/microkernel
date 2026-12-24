@@ -67,11 +67,11 @@ fn an_image_and_scratch_past_the_class_is_refused() {
 #[test]
 fn a_service_with_no_tree_or_a_tree_of_another_bundle_is_refused() {
     let no_tree = Row { program: "lld", ..row() };
-    assert!(why(&no_tree, Some(&signed()), &[]).expect("refused").contains("no tool tree"));
+    assert!(why(&no_tree, Some(&signed()), &[]).expect("refused").contains("no one tree"));
     let other = Row { bundle: "python", ..row() };
-    assert!(why(&other, Some(&signed()), &[]).expect("refused").contains("no tool tree"));
+    assert!(why(&other, Some(&signed()), &[]).expect("refused").contains("no one tree"));
     let none = Row { program: "cc-test", ..row() };
-    assert!(why(&none, Some(&signed()), &[]).expect("refused").contains("no tool tree"));
+    assert!(why(&none, Some(&signed()), &[]).expect("refused").contains("no one tree"));
 }
 
 #[test]

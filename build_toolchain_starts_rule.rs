@@ -69,8 +69,9 @@ pub(super) fn row_refusal(row: &Row<'_>, signed: Option<&Signed>, set: &Set<'_>)
         return Some(format!("row {p}: image and scratch pass {} bytes", set.limit));
     }
     let service = format!("tool.{p}");
-    if !set.trees.iter().any(|(s, b)| *s == service && *b == Some(row.bundle)) {
-        return Some(format!("row {p}: no tool tree of bundle {} serves {service}", row.bundle));
+    let own = set.trees.iter().filter(|(s, _)| *s == service);
+    if own.clone().count() != 1 || !own.clone().all(|(_, b)| *b == Some(row.bundle)) {
+        return Some(format!("row {p}: no one tree of bundle {} serves {service}", row.bundle));
     }
     let Some(signed) = signed else {
         return Some(format!("row {p}: no capsules/tc-{p}.manifest.bin"));
@@ -85,9 +86,11 @@ pub(super) fn row_refusal(row: &Row<'_>, signed: Option<&Signed>, set: &Set<'_>)
         }
         Some(_) => {}
     }
-    let names = names_of(p);
-    let hit = names.iter().find(|n| {
-        set.taken.iter().any(|t| t == *n)
+    let others =
+        set.trees.iter().filter(|(s, _)| *s != service).filter_map(|t| t.0.strip_prefix("tool."));
+    let others: Vec<String> = others.flat_map(names_of).collect();
+    let hit = names_of(p).into_iter().find(|n| {
+        set.taken.iter().chain(&others).any(|t| t == n)
             || set.families.iter().any(|f| n.as_str() == *f || n.starts_with(&format!("{f}.")))
     });
     hit.map(|n| format!("row {p}: {n} is taken by an embedded tool or a spawn site"))
@@ -107,9 +110,8 @@ pub(super) fn names_of(p: &str) -> Vec<String> {
     names
 }
 
-/// Required and optional caps of a manifest header (`capsule_manifest`
-/// `decode/header.rs`): schema, certificate id, namespace, version, triple,
-/// payload hash, then the two masks big endian. None when it is short.
+/// Required and optional caps of a manifest header (`decode/header.rs`): schema,
+/// cert id, namespace, version, triple, payload hash, two masks big endian.
 pub(super) fn manifest_caps(m: &[u8]) -> Option<u64> {
     let ns = usize::from(*m.get(34)?);
     let triple_at = 35usize.checked_add(ns)?.checked_add(12)?;
