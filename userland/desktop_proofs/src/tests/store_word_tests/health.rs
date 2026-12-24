@@ -20,19 +20,21 @@ use crate::store_state::store_word::store_word;
 use crate::store_state::NotifyLevel;
 use nonos_app_skeleton::clients::vfs::store_was_read;
 
-/* A store that loaded with one entry refused (9) is a disk that works: a
+/* A store that loaded with one entry refused (14) is a disk that works: a
  * warning, never "corrupted". */
 #[test]
 fn one_refused_entry_is_a_warning_not_corruption() {
-    let (text, level) = store_word(9).expect("said");
+    let (text, level) = store_word(14).expect("said");
     assert!(level == NotifyLevel::Warn);
     assert!(!text.windows(9).any(|w| w == b"corrupted"));
-    assert!(store_was_read(9), "and a disk was read");
+    assert!(store_was_read(14), "and a disk was read");
 }
 
+/* A table vfs refused (9) left no store at all: said as an error, never as
+ * an entry left out with the rest loaded, which it once shared a code with. */
 #[test]
 fn a_store_read_and_not_decoded_is_an_error() {
-    for code in [3, 6] {
+    for code in [3, 6, 9] {
         let (_, level) = store_word(code).expect("said");
         assert!(level == NotifyLevel::Error, "code {code}");
     }

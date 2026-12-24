@@ -25,6 +25,11 @@ use super::error::BlkError;
 
 static STORE_STATUS: AtomicU32 = AtomicU32::new(0);
 
+/// A store that loaded with damaged entries left out: usable, the rest of
+/// it there. Its own code, apart from 9, a table that could not be decoded,
+/// which the desktop once read as this and so said the rest had loaded.
+pub const ENTRIES_LEFT_OUT: u32 = 14;
+
 /// Set once boot staging has ended, loaded or given up. Until then a file
 /// that is not there may simply not be loaded yet.
 static SETTLED: AtomicBool = AtomicBool::new(false);
@@ -61,7 +66,12 @@ pub fn clear() {
 pub fn loaded(refused: usize) {
     clear();
     if refused > 0 {
-        record(&BlkError::BadContainer);
+        let _ = STORE_STATUS.compare_exchange(
+            0,
+            ENTRIES_LEFT_OUT,
+            Ordering::Relaxed,
+            Ordering::Relaxed,
+        );
     }
 }
 

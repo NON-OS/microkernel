@@ -14,7 +14,7 @@ The host tools that write and check the file store, pack capsules, and pack and 
 
 ### Check a store the way the system reads it
 
-`nonos-store-check` applies the rules the file store applies at boot: the header magic and version, at most 512 entries, every extent between the end of the table and sector 245,760, a name the file store accepts, the two budgets in table order, and the digest of every loaded entry that carries one (`STORE_END_LBA`, `tools/nonos-store-check:17-49`). Any refusal is what the file store reports as store status 9. Two tests hold the limits of both store tools to those of the disk map (`the_store_packer_writes_the_container_the_map_describes`, [`userland/nonos_disk_map/tests/host_tools_agree.rs:29-41`](../../userland/nonos_disk_map/tests/host_tools_agree.rs#L29-L41 "the_store_packer_writes_the_container_the_map_describes"), and `the_store_checker_reads_by_the_maps_limits`, [`userland/nonos_disk_map/tests/host_tools_agree.rs:49-58`](../../userland/nonos_disk_map/tests/host_tools_agree.rs#L49-L58 "the_store_checker_reads_by_the_maps_limits")). No flake check, workflow or make target runs them, and they were not run on this tree.
+`nonos-store-check` applies the rules the file store applies at boot: the header magic and version, at most 512 entries, every extent between the end of the table and sector 245,760, a name the file store accepts, the two budgets in table order, and the digest of every loaded entry that carries one (`STORE_END_LBA`, `tools/nonos-store-check:17-49`). Any refusal is what the file store reports as store status 14, entries left out. Two tests hold the limits of both store tools to those of the disk map (`the_store_packer_writes_the_container_the_map_describes`, [`userland/nonos_disk_map/tests/host_tools_agree.rs:29-41`](../../userland/nonos_disk_map/tests/host_tools_agree.rs#L29-L41 "the_store_packer_writes_the_container_the_map_describes"), and `the_store_checker_reads_by_the_maps_limits`, [`userland/nonos_disk_map/tests/host_tools_agree.rs:49-58`](../../userland/nonos_disk_map/tests/host_tools_agree.rs#L49-L58 "the_store_checker_reads_by_the_maps_limits")). No flake check, workflow or make target runs them, and they were not run on this tree.
 
 This was run on this tree. It packs one file into a scratch image, checks it, flips one payload byte with `nonos-flip-byte`, and checks again:
 
@@ -28,7 +28,7 @@ python3 tools/nonos-flip-byte "$d/store.img" "$d/bad.img" --at 197120
 python3 tools/nonos-store-check "$d/bad.img"
 ```
 
-The first check marks the entry `ok`, ends with `loaded 6 of 100663296 bytes, streamed 0 of 20971520; 0 refused` and exits 0. The second marks the same entry `REFUSED` with `(its digest does not match its bytes)`, ends with `vfs would report store status 9` and exits 1.
+The first check marks the entry `ok`, ends with `loaded 6 of 100663296 bytes, streamed 0 of 20971520; 0 refused` and exits 0. The second marks the same entry `REFUSED` with `(its digest does not match its bytes)`, ends with `vfs would report store status 14` and exits 1.
 
 ### Pack a Linux program from Alpine
 

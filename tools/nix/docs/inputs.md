@@ -71,7 +71,7 @@ it with its reports.
 - **A capsule declaration changed.** `python3 tools/nix/catalogues.py`, then
  commit the two JSON files.
 - **A Cargo.lock changed.** Nothing to do: the lock is the pin.
-- **A boot says store status 9, or a file is missing from the store.**
+- **A boot says store status 9 or 14, or a file is missing from the store.**
  `tools/nonos-store-check nonos.img` (or the device of the stick) reads the
  store as vfs does and names each entry it would refuse, and why.
 - **The `inputs` check fails, or a build cannot find a file the tree has.**

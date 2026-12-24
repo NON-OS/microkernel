@@ -20,8 +20,8 @@
 //! mean no disk was read at all: no block service, a transport fault, a
 //! short reply, or a read the device refused (capsule_vfs blk/status.rs:
 //! 1, 2, 3, 7). Any other code came from a disk that was there. The commonest
-//! is 9, which vfs also latches when the store loaded with one damaged entry
-//! left out; reading every nonzero code as "no disk" made one bad entry close
+//! is 14, which vfs latches when the store loaded with a damaged entry left
+//! out; reading every nonzero code as "no disk" made one bad entry close
 //! saved Wi-Fi networks and every store-backed feature on a disk that worked.
 //! A disk whose store is genuinely broken still fails the write itself, and
 //! that failure is reported where it happens.
