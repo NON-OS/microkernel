@@ -6110,7 +6110,8 @@ unset need_out
 # pass on it and on nothing less.
 if rows_out="$( (cd tools && python3 -m unittest -q nonos_test_image.test_rows \
     nonos_test_image.test_walk nonos_test_image.test_judge nonos_test_image.test_mutants \
-    nonos_test_image.test_replayed) 2>&1)"; then
+    nonos_test_image.test_replayed nonos_test_image.test_region \
+    nonos_test_image.test_sizes nonos_seal.test_region) 2>&1)"; then
     note ok "every row waiting for a boot has its place in the fewest boots, and a judged result (nonos_test_image)"
 else
     tail -n 8 <<< "${rows_out}" >&2
