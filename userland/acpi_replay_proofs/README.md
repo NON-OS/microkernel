@@ -15,6 +15,8 @@ Real machines' ACPI tables and PCI lists, replayed on the host into the table de
 | [`src/lost_take.rs`](src/lost_take.rs) | the earlier host whose Global Lock answer was wrong, kept to measure it |
 | [`src/bin/acpi_replay.rs`](src/bin/acpi_replay.rs) | `acpi-replay CORPUS [REPORT.tsv]` over every machine ([`acpi_replay.rs:23`](src/bin/acpi_replay.rs#L23 "usage")) |
 | [`examples/budget_census.rs`](examples/budget_census.rs) | each DSDT alone at `ExecLimits::DEFAULT` |
+| [`examples/scan_cost.rs`](examples/scan_cost.rs) | the boot's ACPI scan timed per machine and step: load, `_REG`, `_PIC`, the `_STA` and `_INI` walk, the inventory |
+| [`scan_cost.py`](scan_cost.py), [`test_scan_cost.py`](test_scan_cost.py) | that scan at two commits, built from one example and run in turn, compared |
 | [`corpus/`](corpus) | 14 entries, the committed machines and their PCI list |
 
 ## What it proves
@@ -36,6 +38,15 @@ nix build .#checks.x86_64-linux.proofs-acpi_replay_proofs -L
 ```
 
 Run here on 2026-12-14 with `--offline --locked`: 13 passed, 0 failed, about 60 s with the build. The interpreter is built at `opt-level = 3` in every profile so its stack budget meets the frames of the capsule ([`Cargo.toml:30`](Cargo.toml#L30 "opt-level")).
+
+## The scan's cost
+
+```sh
+python3 userland/acpi_replay_proofs/scan_cost.py                 # the start of today against HEAD
+python3 userland/acpi_replay_proofs/scan_cost.py --before HEAD   # one commit against itself: the noise
+```
+
+Run here on 2026-12-24, the start of the day (`df6818a6d`) against `898de1e8f`, fastest of 9 rounds of 11 runs on 4 host CPUs: the 11 machines took 14943 µs before and 14940 µs after, the same within the noise. Two more runs gave -0.8% and -0.2%; one commit against itself gave -0.6%, +0.0% and +0.1%. Every step found the same count of tables, `_INI`s and devices at both. A machine takes 0.4 to 3.5 ms; loading is about 60% of it, the `_STA` and `_INI` walk and the inventory near 20% each. These are a host's figures with no hardware answering, not a boot's.
 
 ## Limits
 
