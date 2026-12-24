@@ -16876,6 +16876,7 @@
    "src/arch/aarch64/uart/samsung_status.rs",
    "src/arch/fdt/find/uart/compatible.rs",
    "src/arch/fdt/find/uart/kind.rs",
+   "src/arch/x86_64/console.rs",
    "userland/uart_proofs"
   ],
   "md": [],
