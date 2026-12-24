@@ -24,7 +24,8 @@ use super::live_net::link_state;
 use super::valbuf::ValBuf;
 
 /// The badge a card header shows, resolved against live state. `Radio` reports
-/// the stored Wi-Fi power setting; `Net` reports what the DHCP client says.
+/// the stored Wi-Fi power setting, unless the computer's own radio switch has
+/// the card off; `Net` reports what the DHCP client says.
 pub fn block_pill(state: &State, b: &Block) -> Option<(ValBuf, Tone)> {
     match b.pill {
         Pill::None => None,
@@ -34,9 +35,18 @@ pub fn block_pill(state: &State, b: &Block) -> Option<(ValBuf, Tone)> {
     }
 }
 
+/// The badge when Wi-Fi is on in Settings and the radio switch has it off.
+pub const SWITCHED_OFF: &str = "Switch off";
+
 fn radio(state: &State) -> (ValBuf, Tone) {
     let mut v = ValBuf::new();
     let tone = match cached_value(state, Field::WifiRadio) {
+        // On in Settings, but the switch has the card off: the badge says
+        // what the Status row says, not the setting alone.
+        FieldValue::Bool(true) if state.wifi_diag.radio_switch_off => {
+            v.push_str(SWITCHED_OFF);
+            Tone::Warn
+        }
         FieldValue::Bool(true) => {
             v.push_str("On");
             Tone::Ok
