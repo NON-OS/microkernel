@@ -47,7 +47,7 @@ class Rustc(unittest.TestCase):
     def test_the_linux_records_are_whole(self):
         verdicts, summary = parse.report(LINUX)
         self.assertEqual(summary.total, len(verdicts))
-        self.assertEqual(summary.counts, {"pass": 9, "fail": 0, "crash": 0, "timeout": 0, "skip": 0})
+        self.assertEqual(summary.counts, {"pass": 10, "fail": 0, "crash": 0, "timeout": 0, "skip": 0})
         self.assertEqual(verdicts["rg.count"], "pass")
         self.assertNotIn("unfinished", verdicts.values())
 
@@ -68,9 +68,9 @@ class Rustc(unittest.TestCase):
             with redirect_stdout(out):
                 self.assertEqual(cli.main([str(lin), str(non), "--suite", "rustc"]), 0)
             first = out.getvalue().splitlines()[0]
-            self.assertTrue(first.startswith("rustc: NONOS 2 pass of 9, Linux 9; both pass 2; "), first)
+            self.assertTrue(first.startswith("rustc: NONOS 2 pass of 10, Linux 10; both pass 2; "), first)
             self.assertIn("  lost hello.link: fail", out.getvalue())
-            lin.write_text(LINUX.replace("pass 9 fail 0", "pass 8 fail 0"))
+            lin.write_text(LINUX.replace("pass 10 fail 0", "pass 9 fail 0"))
             err = io.StringIO()
             with redirect_stdout(io.StringIO()), redirect_stderr(err):
                 self.assertEqual(cli.main([str(lin), str(non), "--suite", "rustc"]), 1)

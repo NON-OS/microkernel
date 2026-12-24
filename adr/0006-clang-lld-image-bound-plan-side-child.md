@@ -64,7 +64,7 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   the image stays under `<run>/tool/`, read by its absolute path.
   rustc-test gives each test program `current_dir` at `<run>/child/<k>`,
   made the same way with the fixture copied in
-  ([`steps.rs:53`](../userland/nonos_rustc/drive/steps.rs#L53 "run"),
+  ([`steps.rs:55`](../userland/nonos_rustc/drive/steps.rs#L55 "run"),
   [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child")).
   cargo, in the process of rustc-test
   ([cargo](0006-clang-lld-image-bound-cargo.md)), builds into `<run>/child/cargo/<name>`, made by one exclusive mkdir ([`make`](../userland/nonos_rustc/drive/cargo_target.rs#L38 "make")),

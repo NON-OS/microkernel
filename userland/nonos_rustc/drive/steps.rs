@@ -6,7 +6,8 @@
 //! by rustc in this process, linked, checked as the loader takes it and run;
 //! then ripgrep, from its sources and the vendored crates its Cargo.lock
 //! pins, built by cargo in this process offline (cargo_lib.rs), checked and
-//! run on the fixture. A program built here runs as step k in
+//! run on the fixture; then the links of a rooted tool (links.rs). A
+//! program built here runs as step k in
 //! <run>/child/<k>, beside the work directory <run>/tool, with the files the
 //! step names copied in (run::in_child); its image is read from the tool.
 //! Each step is Ok with an optional detail, or Err with the reason it
@@ -16,12 +17,12 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::config::Config;
-use crate::{cargo_lib, cargo_target, compile, elf, run, vendor};
+use crate::{cargo_lib, cargo_target, compile, elf, links, run, vendor};
 
 /// A step, given the work directory and the child directory of its index.
 type Step = fn(&Config, &Path, &Path) -> Result<String, String>;
 
-const STEPS: [(&str, Step); 9] = [
+const STEPS: [(&str, Step); 10] = [
     ("hello.compile", |cfg, _, _| hello_compile(cfg)),
     ("hello.link", |cfg, _, _| hello_link(cfg)),
     ("hello.elf", |_, _, _| elf::static_pie("out/hello")),
@@ -38,6 +39,7 @@ const STEPS: [(&str, Step); 9] = [
     ("rg.count", |cfg, work, child| {
         rg_run(cfg, work, child, &["-c", "r[a-z]+c", "work/fixture"], "work/count.expected")
     }),
+    ("run.links", links::step),
 ];
 
 pub fn count() -> usize {

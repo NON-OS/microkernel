@@ -41,7 +41,7 @@ from nonos_ruby.pack import pack, safe
 
 from . import procmacro, prune
 
-TEST = ("hello.rs", "hello.expected", "search.expected", "count.expected", "fixture")
+TEST = ("hello.rs", "hello.expected", "search.expected", "count.expected", "fixture", "links")
 # What the build of the crate leaves beside it, carried by no pack.
 SKIPPED = ("target",)
 

@@ -36,6 +36,7 @@ mod elf;
 mod link;
 #[cfg(link_in_process)]
 mod link_args;
+mod links;
 mod pack;
 mod program;
 mod run;

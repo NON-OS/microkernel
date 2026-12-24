@@ -16,4 +16,6 @@ RUN 7 rg.search
 PASS rg.search
 RUN 8 rg.count
 PASS rg.count
-SUMMARY total 9 pass 9 fail 0 crash 0 timeout 0 skip 0
+RUN 9 run.links
+PASS run.links
+SUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0
