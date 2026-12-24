@@ -66,6 +66,7 @@ mod reserved_regions;
 pub mod riscv64;
 mod rmrr_regions;
 mod run_without_interrupts;
+pub(crate) mod stack_guards;
 mod stack_pointer;
 mod time_counter;
 mod tpm_window;
