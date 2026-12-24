@@ -37,7 +37,7 @@ step() { # NAME COMMAND...
     fi
 }
 stubs() {
-    ! git diff "$base..HEAD" | grep -E 'todo!\(|unimplemented!\(|^\+\s*sorry\b|\bby sorry\b|^\+\s*admit\s*$'
+    ! git diff "$base..HEAD" | grep -E '^\+.*(todo!\(|unimplemented!\(|\bby sorry\b)|^\+\s*sorry\b|^\+\s*admit\s*$'
 }
 # Every shell script of the build, the checks and the tools is read by bash
 # without being run: a line kept twice by a merge stops here, not at the
