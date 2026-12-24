@@ -21,12 +21,14 @@
 use super::alarm::set_trip;
 use super::bst_told::tell;
 use super::levels::check;
-use super::read::{read_adapter, read_info, read_status};
+use super::presence_words::presence_words;
+use super::read::{read_adapter, read_info, read_notified, read_status};
 use super::report::send;
 use super::state::Power;
 use crate::boot::evaluator;
 use crate::host::CapsuleHost;
 use crate::sys::clock::now_ms;
+use crate::sys::log::Line;
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Id;
 
@@ -36,13 +38,19 @@ const EVERY_MS: u64 = 60_000;
 const CRITICAL_EVERY_MS: u64 = 10_000;
 
 pub fn all(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost) {
+    let first = !p.first_read;
     for b in p.batteries.iter_mut() {
+        let was = b.present;
         let sta = read_info(b, aml, &mut evaluator(host));
         set_trip(b, aml, host);
         read_status(b, aml, &mut evaluator(host));
         tell(b);
         super::trace_say::battery(aml, b, &sta);
+        if !first {
+            say_presence(aml, b.id, was, b.present);
+        }
     }
+    p.first_read = true;
     for a in p.adapters.iter_mut() {
         read_adapter(a, aml, &mut evaluator(host));
     }
@@ -64,13 +72,17 @@ pub fn tick(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost) {
 /// Whether the notification was for one of these devices.
 pub fn notified(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost, id: Id, value: u8) -> bool {
     if let Some(b) = p.batteries.iter_mut().find(|b| b.id == id) {
-        if value == 0x81 || b.info.is_none() {
-            let sta = read_info(b, aml, &mut evaluator(host));
+        let was = b.present;
+        let (sta, info) = read_notified(b, aml, &mut evaluator(host), value);
+        if info {
             set_trip(b, aml, host);
-            super::trace_say::battery(aml, b, &sta);
         }
+        super::trace_say::battery(aml, b, &sta);
         read_status(b, aml, &mut evaluator(host));
         tell(b);
+        if p.first_read {
+            say_presence(aml, b.id, was, b.present);
+        }
     } else if let Some(a) = p.adapters.iter_mut().find(|a| a.0 == id) {
         read_adapter(a, aml, &mut evaluator(host));
     } else {
@@ -79,4 +91,13 @@ pub fn notified(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost, id: Id, va
     send(p);
     check(p);
     true
+}
+
+/// A battery put in or taken out: the line the tools read, then in words.
+fn say_presence(aml: &Aml, id: Id, was: bool, now: bool) {
+    let Some(words) = presence_words(was, now) else { return };
+    let path = crate::boot::path(aml, id);
+    let what: &[u8] = if now { b" put in" } else { b" taken out" };
+    Line::new(b"power battery ").str(path.as_bytes()).str(what).end();
+    Line::new(words).end();
 }

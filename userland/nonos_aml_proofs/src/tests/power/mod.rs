@@ -32,6 +32,7 @@ mod laptop_regs;
 mod laptop_tests;
 #[path = "../../../../../src/hardware/broker/acpi/power_report.rs"]
 mod power_report;
+mod presence_tests;
 mod psr_tests;
 mod qemu_battery_tests;
 mod race;

@@ -35,7 +35,7 @@ fn call(r: &mut Rig, dev: Id, seg: [u8; 4]) -> Option<Object> {
         .ok()
 }
 
-fn devices(r: &mut Rig) -> Vec<DeviceInfo> {
+pub fn devices(r: &mut Rig) -> Vec<DeviceInfo> {
     let probe = &mut r.probe;
     let mut ev = |aml: &mut Aml, id, args| {
         Machine::new(aml, probe, ExecLimits::DEFAULT).evaluate(aml, id, args)
