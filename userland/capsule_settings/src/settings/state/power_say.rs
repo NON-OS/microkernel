@@ -16,12 +16,19 @@
 
 //! The Power card's battery and airplane rows on serial each time the
 //! General page opens, `[SETTINGS] Power: battery No battery` for one, so a
-//! boot check reads what the card tells the person.
+//! boot check reads what the card tells the person; the battery row again
+//! each time it changes while the page is open.
 
 use super::power::{battery_said, Battery, AIRPLANE};
 use nonos_app_skeleton::log_line::{say as log, Line};
 
 pub fn say(b: Battery) {
+    say_battery(b);
+    let line = Line::new(b"SETTINGS").text(b"Power: airplane mode ");
+    let _ = log(&line.text(AIRPLANE.as_bytes()));
+}
+
+pub fn say_battery(b: Battery) {
     let (charge, words, _) = battery_said(b);
     let line = Line::new(b"SETTINGS").text(b"Power: battery ");
     let line = match charge {
@@ -29,6 +36,4 @@ pub fn say(b: Battery) {
         None => line,
     };
     let _ = log(&line.text(words.as_bytes()));
-    let line = Line::new(b"SETTINGS").text(b"Power: airplane mode ");
-    let _ = log(&line.text(AIRPLANE.as_bytes()));
 }

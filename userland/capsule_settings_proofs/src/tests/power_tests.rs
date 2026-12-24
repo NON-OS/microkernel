@@ -148,3 +148,54 @@ fn opening_general_reads_the_battery_and_says_it_on_serial() {
         say.contains("text(b\"Power: airplane mode \")") && say.contains("AIRPLANE.as_bytes()")
     );
 }
+
+/// A dying battery off the charger: every reading down to empty says the
+/// charge and one calm instruction, and a reading that stops says so
+/// without a number. No row shouts, and none is cut on a Settings row.
+#[test]
+fn a_dying_battery_reads_calmly_down_to_empty() {
+    for p in [3, 1, 0] {
+        assert_eq!(
+            battery_said(battery(PRESENT | i64::from(p))),
+            (Some(p), "%, low: plug in the charger", Tone::Warn)
+        );
+    }
+    let stopped = battery(-62);
+    assert_eq!(battery_said(stopped), (None, "A battery whose charge cannot be read", Tone::Warn));
+    assert_eq!(battery_said(battery(PRESENT | 0xFF)).0, None, "no number the kernel did not give");
+    for rc in [PRESENT | 3, PRESENT | 1, PRESENT, -62, PRESENT | 0xFF] {
+        let words = battery_said(battery(rc)).1;
+        assert!(!words.contains('!') && !words.to_lowercase().contains("critical"), "{words}");
+        assert!(words.len() + 3 <= 72, "{words}");
+    }
+}
+
+/// The General page left open follows the battery down: each tick reads
+/// it again, and only a reading that differs repaints and is said.
+#[test]
+fn the_open_page_follows_a_battery_running_down() {
+    use crate::tick_view::reread;
+    struct Page {
+        battery: Battery,
+        kernel: Vec<i64>,
+    }
+    let mut page = Page {
+        battery: battery(PRESENT | 5),
+        kernel: vec![-62, PRESENT | 1, PRESENT | 3, PRESENT | 3],
+    };
+    let mut said = Vec::new();
+    while !page.kernel.is_empty() {
+        let changed =
+            reread(&mut page, |p| p.battery, |p| p.battery = battery(p.kernel.pop().unwrap()));
+        if changed {
+            said.push(battery_said(page.battery).0);
+        }
+    }
+    assert_eq!(said, [Some(3), Some(1), None], "5 to 3 to 1, then the reading stops");
+    let tick = include_str!("../../../capsule_settings/src/settings/page_tick.rs");
+    let general = tick.split("Section::General =>").nth(1).expect("the General page's arm");
+    let general = general.split("Section::Security").next().unwrap();
+    assert!(general.contains("reread(state, |s| s.battery, |s| s.battery = battery_now())"));
+    assert!(general.contains("if changed {") && general.contains("say_battery(state.battery)"));
+    assert!(tick.contains("super::state::power::battery(nonos_libc::mk_battery_state())"));
+}
