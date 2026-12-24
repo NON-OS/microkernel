@@ -19,8 +19,9 @@ step() { # NAME COMMAND...
     steps_names+=("$1")
     shift
     (
-        rc=0
+        rc=0 start=$SECONDS
         "$@" > "$steps_dir/$n.out" 2>&1 || rc=$?
+        echo $((SECONDS - start)) > "$steps_dir/$n.took"
         echo "$rc" > "$steps_dir/$n.rc"
     ) &
 }
@@ -40,4 +41,15 @@ steps_finish() {
             fail=1
         fi
     done
+    steps_took
+}
+
+# One line of where the time went, the slowest step first: the run takes as
+# long as its slowest step, so that is the one to make faster.
+steps_took() {
+    local n
+    for n in "${!steps_names[@]}"; do
+        echo "$(cat "$steps_dir/$n.took" 2> /dev/null || echo "?") ${steps_names[$n]}"
+    done | sort -k1,1nr | awk '{ s = $1; $1 = ""; out = out (NR > 1 ? "," : "") $0 " " s " s" }
+        END { print "local-checks: time" out }'
 }
