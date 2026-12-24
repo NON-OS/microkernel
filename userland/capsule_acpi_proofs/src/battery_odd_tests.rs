@@ -1,0 +1,78 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A battery's _BIF or _BIX reported oddly (power/info_odd.rs): each odd
+//! thing has its sentence, a battery that reports nothing odd has none, and
+//! a fault is said only where the firmware gave cause.
+
+#[path = "../../capsule_acpi/src/power/info_odd.rs"]
+mod info_odd;
+
+use info_odd::{odd, words, ALL, DESIGN_UNKNOWN, FULL_UNKNOWN, LEVELS, OVERFULL};
+use nonos_aml::power::BatteryInfo;
+
+fn battery(
+    design: Option<u32>,
+    full: Option<u32>,
+    warning: Option<u32>,
+    low: Option<u32>,
+) -> BatteryInfo {
+    BatteryInfo { design_capacity: design, last_full: full, warning, low, ..BatteryInfo::default() }
+}
+
+#[test]
+fn a_battery_that_reports_its_capacities_in_order_is_not_odd() {
+    assert_eq!(odd(&battery(Some(5000), Some(4500), Some(450), Some(150))), 0);
+    assert_eq!(
+        odd(&battery(Some(5000), Some(5500), Some(450), Some(450))),
+        0,
+        "a tenth over is not odd"
+    );
+    assert_eq!(odd(&battery(Some(5000), Some(4500), None, Some(150))), 0, "no warning to compare");
+}
+
+#[test]
+fn each_odd_report_is_its_own_bit() {
+    assert_eq!(odd(&battery(Some(5000), None, None, None)), FULL_UNKNOWN);
+    assert_eq!(odd(&battery(Some(5000), Some(0), None, None)), FULL_UNKNOWN, "0 is not given");
+    assert_eq!(odd(&battery(None, Some(4500), None, None)), DESIGN_UNKNOWN);
+    assert_eq!(odd(&battery(Some(5000), Some(5501), None, None)), OVERFULL);
+    assert_eq!(odd(&battery(Some(5000), Some(4500), Some(150), Some(450))), LEVELS);
+    assert_eq!(odd(&battery(None, None, Some(1), Some(2))), FULL_UNKNOWN | DESIGN_UNKNOWN | LEVELS);
+}
+
+#[test]
+fn no_overflow_at_the_widest_capacities() {
+    assert_eq!(odd(&battery(Some(u32::MAX - 1), Some(u32::MAX - 1), None, None)), 0);
+    assert_eq!(odd(&battery(Some(1), Some(u32::MAX - 1), None, None)), OVERFULL);
+}
+
+#[test]
+fn every_bit_has_a_sentence_a_person_reads() {
+    let mut seen = Vec::new();
+    for bit in ALL {
+        let w = core::str::from_utf8(words(bit)).unwrap();
+        assert!(w.starts_with("Battery: the firmware "), "{w}");
+        assert!(!w.contains('_') && !w.contains("0x") && !w.contains('='), "{w}");
+        assert!(!seen.contains(&w), "{w}");
+        seen.push(w);
+        assert_eq!(ALL.iter().filter(|b| **b == bit).count(), 1);
+    }
+    assert!(
+        words(0).is_empty() && words(1).is_empty() && words(2).is_empty(),
+        "the _BST bits are not these"
+    );
+}

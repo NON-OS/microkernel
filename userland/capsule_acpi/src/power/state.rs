@@ -30,7 +30,8 @@ pub struct Battery {
     pub unread: bool,
     pub info: Option<BatteryInfo>,
     pub status: Option<BatteryStatus>,
-    /// The _BST faults already said for this battery (`bst_told`).
+    /// The _BST faults and odd _BIF or _BIX reports already said for this
+    /// battery (`bst_told`, `info_odd`).
     pub told: u8,
 }
 
