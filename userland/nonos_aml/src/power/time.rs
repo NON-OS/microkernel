@@ -31,6 +31,18 @@ pub fn full(info: &BatteryInfo) -> Option<u32> {
     info.last_full.filter(|f| *f > 0).or(info.design_capacity.filter(|d| *d > 0))
 }
 
+/// The battery's full capacity as energy, in mWh, to weigh batteries that
+/// report in different units against each other: a capacity in mAh times its
+/// design voltage in mV, over 1000; one in mAh with no voltage given stays
+/// as it is, the best there is. None as for `full`.
+pub fn full_energy(info: &BatteryInfo) -> Option<u64> {
+    let f = u64::from(full(info)?);
+    match (info.milliamp, info.design_voltage.filter(|v| *v > 0)) {
+        (true, Some(mv)) => Some((f * u64::from(mv) / 1000).max(1)),
+        _ => Some(f),
+    }
+}
+
 /// Minutes until empty while discharging, until full while charging;
 /// None when idle, or when the rate or a capacity is unknown or zero.
 pub fn minutes_left(info: &BatteryInfo, status: &BatteryStatus) -> Option<u32> {
