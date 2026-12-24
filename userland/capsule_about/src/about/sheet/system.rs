@@ -33,10 +33,10 @@ use crate::about::format::trimmed;
 const CENSUS: usize = 2048;
 const UNREAD: &str = "Not readable";
 
-pub fn system(dma: Option<&'static [u8]>) -> Sheet {
+pub fn system(dma: Option<&'static [u8]>, disk: Option<&'static [u8]>) -> Sheet {
     let groups = vec![
         Group { caption: "", rows: image() },
-        Group { caption: "Running now", rows: machine(dma) },
+        Group { caption: "Running now", rows: machine(dma, disk) },
         Group { caption: "Devices", rows: devices() },
         Group { caption: "Where code and memory lie", rows: space() },
     ];
@@ -53,7 +53,7 @@ fn image() -> Vec<Row> {
     ]
 }
 
-fn machine(dma: Option<&'static [u8]>) -> Vec<Row> {
+fn machine(dma: Option<&'static [u8]>, disk: Option<&'static [u8]>) -> Vec<Row> {
     let said = |v: Option<String>| v.unwrap_or_else(|| UNREAD.into());
     let now = runtime::sample();
     let now = now.as_ref();
@@ -67,6 +67,7 @@ fn machine(dma: Option<&'static [u8]>) -> Vec<Row> {
         row("Drawn through", words(present::path(announced_display())), Value),
     ];
     rows.extend(dma.map(|w| row("Device memory", words(w), Problem)));
+    rows.extend(disk.map(|w| row("Boot disk", words(w), Problem)));
     rows
 }
 

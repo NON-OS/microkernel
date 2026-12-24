@@ -78,5 +78,21 @@
   "new": "if used <= rec.masters.len()",
   "test": "dma_record",
   "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "missing-disk-not-said",
+  "file": "src/hardware/broker/confine/boot_disk_rule.rs",
+  "old": "StorageSlot::Gone | StorageSlot::NotStorage)",
+  "new": "StorageSlot::NotStorage)",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "bus-of-the-disk-dropped",
+  "file": "src/boot/handoff/types/dma_plan.rs",
+  "old": "Some((disk.segment, disk.bus, disk.devfn))",
+  "new": "Some((disk.segment, 0, disk.devfn))",
+  "test": "boot_disk_tests",
+  "crate": "userland/kernel_proofs"
  }
 ]

@@ -17,9 +17,9 @@
 //! How this boot was started, as `MkProcStat` reports it to programs.
 
 use super::procstat_header::{
-    BOOT_DMA_ALLOWLIST, BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED, BOOT_INSTALL_REQUESTED,
-    BOOT_KEEPS_NOTHING, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_HARDENED, BOOT_PROFILE_RECOVERY,
-    BOOT_PROFILE_SAFE,
+    BOOT_DISK_MISSING, BOOT_DMA_ALLOWLIST, BOOT_DMA_UNCONFINED, BOOT_GROUPS_SHARED,
+    BOOT_INSTALL_REQUESTED, BOOT_KEEPS_NOTHING, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_HARDENED,
+    BOOT_PROFILE_RECOVERY, BOOT_PROFILE_SAFE,
 };
 use crate::boot::handoff::{boot_profile, install_requested, setup, BootProfile};
 
@@ -39,5 +39,6 @@ pub(super) fn flags() -> u32 {
     };
     let shared = if crate::hardware::broker::groups_shared() { BOOT_GROUPS_SHARED } else { 0 };
     let nothing = if setup().keeps_nothing() { BOOT_KEEPS_NOTHING } else { 0 };
-    install | profile | dma | shared | nothing
+    let disk = if crate::hardware::broker::boot_disk_missing() { BOOT_DISK_MISSING } else { 0 };
+    install | profile | dma | shared | nothing | disk
 }

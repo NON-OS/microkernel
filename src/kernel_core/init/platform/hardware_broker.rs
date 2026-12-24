@@ -52,5 +52,6 @@ pub(super) fn seed_hardware_broker() {
         crate::hardware::broker::acpi::numa_refresh::refresh();
         crate::hardware::broker::acpi::sdev_posture::sdev_posture();
     }
+    crate::hardware::broker::report_boot_disk();
     serial::println(b"[NONOS] hardware broker seeded");
 }

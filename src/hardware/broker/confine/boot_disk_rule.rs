@@ -38,6 +38,23 @@ pub(crate) enum StorageSlot {
     NotStorage,
 }
 
+impl StorageSlot {
+    /// No controller at all may take the slot: the boot has no disk.
+    pub(crate) const fn opens_to_none(self) -> bool {
+        matches!(self, StorageSlot::Gone | StorageSlot::NotStorage)
+    }
+
+    /// The line of the boot log for a start from a disk.
+    pub(crate) const fn said(self) -> Option<&'static [u8]> {
+        match self {
+            StorageSlot::First => None,
+            StorageSlot::Only(_) => Some(b"the storage slot is kept for the boot disk"),
+            StorageSlot::Gone => Some(b"boot disk gone: nothing answers where the loader read it; no storage goes unconfined"),
+            StorageSlot::NotStorage => Some(b"boot disk gone: another device answers where the loader read it; no storage goes unconfined"),
+        }
+    }
+}
+
 /// `named`: whether the record names a boot disk. `device_id`: the broker id
 /// of the function it names, if the broker has it. `class`: the base class its
 /// configuration space reads, if anything answers.

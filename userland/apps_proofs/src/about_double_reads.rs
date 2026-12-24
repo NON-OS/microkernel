@@ -73,6 +73,10 @@ pub mod own {
         None
     }
 
+    pub fn disk_warning() -> Option<&'static [u8]> {
+        None
+    }
+
     pub fn admission() -> Admission {
         Admission::Proved
     }
