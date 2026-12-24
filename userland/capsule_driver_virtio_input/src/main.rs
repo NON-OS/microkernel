@@ -21,6 +21,10 @@ extern crate alloc;
 
 mod constants;
 mod discover;
+// The rule HID over I2C says its dropped input by.
+#[path = "../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+mod drop_run;
+mod dropped;
 mod events;
 mod init;
 mod keyboard;

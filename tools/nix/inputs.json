@@ -4563,6 +4563,7 @@
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_virtio_input",
    "userland/libc",
    "userland/nonos_keymap",
@@ -4641,6 +4642,7 @@
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_vmmouse",
    "userland/libc"
   ],
@@ -17676,9 +17678,11 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_ps2_input/src/keymap/set1",
    "userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs",
    "userland/capsule_driver_virtio_input/src/constants",
+   "userland/capsule_driver_virtio_input/src/dropped.rs",
    "userland/capsule_driver_virtio_input/src/events",
    "userland/capsule_driver_virtio_input/src/init/axes.rs",
    "userland/capsule_driver_virtio_input/src/init/name.rs",
@@ -17824,6 +17828,7 @@
    ".cargo",
    "src/arch/x86_64/hypervisor/backdoor_rule.rs",
    "src/arch/x86_64/hypervisor/vendor.rs",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_vmmouse/src/backdoor.rs",
    "userland/capsule_driver_vmmouse/src/constants.rs",
    "userland/capsule_driver_vmmouse/src/packet.rs",

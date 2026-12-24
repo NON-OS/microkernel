@@ -18,6 +18,11 @@
 //! the raw call of stand-in, under the names and paths libc gives them.
 
 pub mod slice {
+    pub mod bytes {
+        pub fn debug_line(l: &[u8]) -> i64 {
+            crate::mk_debug(l)
+        }
+    }
     pub mod surface {
         pub fn input_event_post(e: &crate::InputEvent) -> i64 {
             crate::mk_input_event_post(e)
