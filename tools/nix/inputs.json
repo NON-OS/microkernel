@@ -4437,6 +4437,7 @@
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/services/registry/usb_hosts.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_usb_hid",
    "userland/hid_decode",
    "userland/libc",
@@ -17396,6 +17397,7 @@
   ],
   "include": [
    ".cargo",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_usb_hid/src/descriptors/application.rs",
    "userland/capsule_driver_usb_hid/src/descriptors/binding.rs",
    "userland/capsule_driver_usb_hid/src/descriptors/config.rs",
@@ -17415,6 +17417,7 @@
    "userland/capsule_driver_usb_hid/src/hid/keymap",
    "userland/capsule_driver_usb_hid/src/hid/mouse.rs",
    "userland/capsule_driver_usb_hid/src/hid/pad.rs",
+   "userland/capsule_driver_usb_hid/src/hid/pointer_drops.rs",
    "userland/capsule_driver_usb_hid/src/hid/post_failures.rs",
    "userland/capsule_driver_usb_hid/src/hid/post_key.rs",
    "userland/capsule_driver_usb_hid/src/hid/post_mouse.rs",

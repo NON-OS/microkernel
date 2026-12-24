@@ -23,19 +23,47 @@ mod post;
 
 pub use clock::{advance_ms, idled_ms, mk_idle_ms, mk_uptime_ms};
 pub use post::{
-    mk_input_event_post, take_posted, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
-    INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_PAD_AXIS, INPUT_KIND_PAD_BUTTON_DOWN,
-    INPUT_KIND_PAD_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
+    mk_input_event_post, refuse_posts, take_posted, InputEvent, INPUT_KIND_BUTTON_DOWN,
+    INPUT_KIND_BUTTON_UP, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_PAD_AXIS,
+    INPUT_KIND_PAD_BUTTON_DOWN, INPUT_KIND_PAD_BUTTON_UP, INPUT_KIND_POINTER_ABS,
+    INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
 };
 
-/// A debug line goes nowhere on the host.
-pub fn mk_debug(_buf: *const u8, len: usize) -> i64 {
+thread_local! {
+    static DEBUG: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// How many debug lines a thread keeps: the oldest go first.
+const DEBUG_KEPT: usize = 64;
+
+/// A debug line is kept, the last DEBUG_KEPT of them, for the test to read.
+pub fn mk_debug(buf: *const u8, len: usize) -> i64 {
+    let line = String::from_utf8_lossy(bytes(buf, len)).into_owned();
+    DEBUG.with(|d| {
+        let mut d = d.borrow_mut();
+        if d.len() == DEBUG_KEPT {
+            d.remove(0);
+        }
+        d.push(line);
+    });
     len as i64
+}
+
+fn bytes<'a>(buf: *const u8, len: usize) -> &'a [u8] {
+    // SAFETY: the driver passes a line of its own and its length, live for
+    // the call.
+    unsafe { core::slice::from_raw_parts(buf, len) }
+}
+
+/// The debug lines kept on this thread, oldest first, leaving none.
+pub fn take_debug() -> Vec<String> {
+    DEBUG.with(|d| std::mem::take(&mut *d.borrow_mut()))
 }
 
 /// A fresh thread: nothing posted, the clock at zero, nothing idled.
 pub fn reset() {
-    let _ = take_posted();
+    let _ = (take_posted(), take_debug());
+    refuse_posts(0);
     clock::reset();
 }
 

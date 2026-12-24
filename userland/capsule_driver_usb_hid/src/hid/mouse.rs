@@ -17,21 +17,24 @@
 //! The state of one relative pointer interface: the buttons its last report
 //! held.
 
+use super::drop_run::DropRun;
 use super::mouse_event::MouseEvent;
 use super::mouse_report::mouse_event;
-use super::post_failures::count_pointer;
+use super::pointer_drops;
 use super::post_mouse;
 
 /// One relative pointer interface's state: the buttons its last report
-/// held. Its motion is posted as it comes and not kept.
+/// held, and the run of its reports the input queue refused. Its motion is
+/// posted as it comes and not kept.
 #[derive(Default)]
 pub struct Mouse {
     buttons: u8,
+    drops: DropRun,
 }
 
 impl Mouse {
     pub fn new() -> Self {
-        Self { buttons: 0 }
+        Self { buttons: 0, drops: DropRun::new() }
     }
 
     /// Take one boot report from the interrupt endpoint.
@@ -44,7 +47,7 @@ impl Mouse {
     /// Take one report, read in the boot layout or through a report
     /// descriptor: its motion, its wheel and every button that changed.
     pub fn apply(&mut self, event: MouseEvent) {
-        count_pointer(post_mouse::publish(event, self.buttons));
+        pointer_drops::note(&mut self.drops, post_mouse::publish(event, self.buttons));
         self.buttons = event.buttons;
     }
 
