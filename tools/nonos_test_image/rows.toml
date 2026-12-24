@@ -362,3 +362,25 @@ machine = ["--lane", "battery=low"]
 id = "acpi-boot"
 steps = "userland/acpi_table_proofs/boot/acpi-boot.steps"
 pass = ["regex:\\[LOG\\] \\[SMP-PROOF\\] cpu_count=([2-9]|[1-9][0-9]+) PASS", "none:[SMP-PROOF] FAIL", "line:[LOG] [ACPI] power button: ", "none:[ACPI] MADT checksum or length mismatch", "none:[ACPI] FADT checksum mismatch", "none:[ACPI] XSDT checksum mismatch", "none:[ACPI] RSDT checksum mismatch", "none:refused, not read:", "line:[LOG] [CENSUS] battery absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] ac absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] lid absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] thermal absent expected=0 up=0 why=firmware declares none"]
+
+[[row]]
+# Setup says each of its screens as it comes up, in order, then the first
+# start offers the installer and shows the wallpaper. A boot of its own.
+id = "setup-screens"
+steps = "userland/capsule_setup_wizard/test/setup-screens.steps"
+pass = ["line:[SETUP] screen 1 of 14: keyboard",
+        "line:[SETUP] screen 2 of 14: time zone",
+        "line:[SETUP] screen 3 of 14: name",
+        "line:[SETUP] screen 4 of 14: host",
+        "line:[SETUP] screen 5 of 14: lock",
+        "line:[SETUP] screen 6 of 14: mode",
+        "line:[SETUP] screen 7 of 14: network",
+        "line:[SETUP] screen 8 of 14: route",
+        "line:[SETUP] screen 9 of 14: privacy",
+        "line:[SETUP] screen 10 of 14: appearance",
+        "line:[SETUP] screen 11 of 14: qwen",
+        "line:[SETUP] screen 12 of 14: apps",
+        "line:[SETUP] screen 13 of 14: local software",
+        "line:[SETUP] screen 14 of 14: review",
+        "line:[SHELL] live session: offering the installer", "line:[WALLPAPER] wallpaper 0 shown",
+        "none:[APP-FAIL]", "none:panicked at"]

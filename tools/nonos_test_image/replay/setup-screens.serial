@@ -1,0 +1,22 @@
+# The serial span a row is judged on, written in the forms the code prints
+# its lines (each line names its source in the row's steps file). Composed
+# from the code, not taken from a boot; test_replayed.py holds the row's
+# pass list to it.
+[SETUP-WIZARD] capsule spawned: pid 12
+[SETUP] screen 1 of 14: keyboard
+[SETUP] screen 2 of 14: time zone
+[SETUP] screen 3 of 14: name
+[SETUP] screen 4 of 14: host
+[SETUP] screen 5 of 14: lock
+[SETUP] screen 6 of 14: mode
+[SETUP] screen 7 of 14: network
+[SETUP] screen 8 of 14: route
+[SETUP] screen 9 of 14: privacy
+[SETUP] screen 10 of 14: appearance
+[SETUP] screen 11 of 14: qwen
+[SETUP] screen 12 of 14: apps
+[SETUP] screen 13 of 14: local software
+[SETUP] screen 14 of 14: review
+[SPAWN] name=desktop_shell pid=31
+[SHELL] live session: offering the installer
+[WALLPAPER] wallpaper 0 shown
