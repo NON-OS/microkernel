@@ -20,6 +20,7 @@
 mod hardware;
 pub mod lpit;
 mod s3;
+mod s3_words;
 pub mod seen;
 mod switch;
 

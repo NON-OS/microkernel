@@ -63,6 +63,10 @@ mod quota_tests;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;
+#[path = "../../capsule_acpi/src/suspend/s3_words.rs"]
+mod s3_words;
+#[cfg(test)]
+mod s3_words_tests;
 #[cfg(test)]
 mod typec_backlight_words_tests;
 /// The server's numbers, where the mounted sources name them.
