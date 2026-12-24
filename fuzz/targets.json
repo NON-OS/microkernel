@@ -873,6 +873,10 @@
       "target": "cache_names"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "install_archive"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
