@@ -20,6 +20,13 @@ use super::path_curves::{arc, cubic, quad};
 use super::path_state::PathState;
 use super::path_tok::Tok;
 
+/// The most points one path flattens to. Each curve segment flattens to 16,
+/// so a few bytes of `t` repeats ask for 32 times their size in points, and a
+/// path of megabytes for hundreds of megabytes once it is copied to device
+/// space, dashed and outlined. 2^19 points is 4 MB a copy, more than any
+/// drawing needs at the 2048-pixel side a raster is held to.
+pub(super) const MAX_POINTS: usize = 1 << 19;
+
 /* Path data to flattened subpaths. Implicit command repetition applies, and
  * a moveto's extra pairs continue as lineto per the spec. A malformed tail
  * stops the walk; whatever parsed before it still renders. */
@@ -69,6 +76,11 @@ pub(super) fn parse_path(d: &str) -> Vec<Vec<[f32; 2]>> {
         st.last_c2 = st.last_c2.filter(|_| matches!(up, b'C' | b'S'));
         st.last_q = st.last_q.filter(|_| matches!(up, b'Q' | b'T'));
         let Some(()) = step else { break };
+        /* Past the cap the path stops, as at a malformed tail: what parsed
+         * before it still renders. One command adds at most an arc's points. */
+        if st.points() >= MAX_POINTS {
+            break;
+        }
     }
     st.finish()
 }

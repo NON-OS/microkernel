@@ -27,6 +27,8 @@ pub(super) struct PathState {
     pub out: Vec<Vec<P>>,
     pub last_c2: Option<P>,
     pub last_q: Option<P>,
+    /// Points in the finished subpaths of `out`.
+    held: usize,
 }
 
 impl PathState {
@@ -38,6 +40,7 @@ impl PathState {
             out: Vec::new(),
             last_c2: None,
             last_q: None,
+            held: 0,
         }
     }
 
@@ -59,10 +62,16 @@ impl PathState {
     fn flush(&mut self) {
         if self.sub.len() > 1 {
             let done = core::mem::take(&mut self.sub);
+            self.held += done.len();
             self.out.push(done);
         } else {
             self.sub.clear();
         }
+    }
+
+    /// Every point the path holds so far, finished subpaths and the open one.
+    pub fn points(&self) -> usize {
+        self.held + self.sub.len()
     }
 
     pub fn finish(mut self) -> Vec<Vec<P>> {
