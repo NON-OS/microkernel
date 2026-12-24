@@ -15,15 +15,25 @@ fuzz_target!(|data: &[u8]| {
     let mut r = Relay::default();
     let mut model: VecDeque<(u8, u8, u32, Vec<u8>)> = VecDeque::new();
     let (mut held, mut seq, mut refused) = (0usize, 0u32, 0u64);
+    // What a later reader is told, latest last, and the process that reads.
+    let (mut said, mut reader) = (Vec::<(u8, u8, Vec<u8>)>::new(), None);
     for op in data.chunks(4) {
         let [k, iface, a, b] =
             [op[0], *op.get(1).unwrap_or(&0), *op.get(2).unwrap_or(&0), *op.get(3).unwrap_or(&0)];
         if k & 1 == 0 {
             let len = usize::from(u16::from_le_bytes([a, b])) * 3 % (BYTES_MAX + 64);
             let bytes = vec![iface; len];
-            let kind = k >> 1 & 3;
-            let fits = len <= BYTES_MAX && held + HDR + len <= CAPACITY && (kind == 1 || kind == 2);
+            let kind = k >> 1 & 7;
+            let known = matches!(kind, 1 | 2 | 4) && len <= BYTES_MAX;
+            let fits = known && held + HDR + len <= CAPACITY;
             assert_eq!(r.push(kind, iface, &bytes), fits);
+            if known && kind != 2 {
+                said.retain(|s| (s.0, s.1) != (kind, iface));
+                let kept: usize = said.iter().map(|s| HDR + s.2.len()).sum();
+                if kept + HDR + len <= CAPACITY / 2 {
+                    said.push((kind, iface, bytes.clone()));
+                }
+            }
             if fits {
                 model.push_back((kind, iface, seq, bytes));
                 held += HDR + len;
@@ -32,6 +42,16 @@ fuzz_target!(|data: &[u8]| {
             }
             seq = seq.wrapping_add(1);
             assert_eq!(r.refused, refused);
+        } else if k & 0x80 != 0 {
+            r.read_by(u32::from(iface));
+            if reader.replace(iface).is_some_and(|before| before != iface) {
+                model.clear();
+                for (kind, iface, bytes) in &said {
+                    model.push_back((*kind, *iface, seq, bytes.clone()));
+                    seq = seq.wrapping_add(1);
+                }
+                held = said.iter().map(|s| HDR + s.2.len()).sum();
+            }
         } else {
             let cap = if a & 1 == 0 { HDR + BYTES_MAX } else { usize::from(b) };
             match r.take(cap) {

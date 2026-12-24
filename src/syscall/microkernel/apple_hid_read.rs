@@ -27,7 +27,7 @@ use crate::services::registry::caller_owns;
 use crate::usercopy::{validate_user_write, write_user_bytes};
 
 /// The one reader.
-const OWNER: &str = "driver.apple_hid0";
+pub(crate) const OWNER: &str = "driver.apple_hid0";
 /// No record is longer: its header is 8 bytes and its length a le16.
 const RECORD_MAX: u64 = 8 + u16::MAX as u64;
 

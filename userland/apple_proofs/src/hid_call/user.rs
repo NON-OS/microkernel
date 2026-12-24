@@ -2,7 +2,7 @@
 //! The process making the call: the endpoint it serves, and the memory it
 //! may write. Both user copies refuse to run while the relay is held.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use super::lock::RELAY;
 
@@ -13,6 +13,7 @@ pub struct Fault;
 #[derive(Default)]
 struct User {
     serves: String,
+    pid: u32,
     mapped: (u64, usize),
     memory: Vec<u8>,
     lost_before_copy: bool,
@@ -22,11 +23,21 @@ thread_local! {
     static USER: RefCell<User> = RefCell::default();
 }
 
+thread_local! {
+    static PID: Cell<u32> = const { Cell::new(40) };
+}
+
+/// The process making the calls ended, and another was started in its place.
+pub fn start_again() {
+    PID.set(PID.get() + 1);
+}
+
 /// The caller serves `name` and may write `len` bytes from `at` on.
 pub fn caller(name: &str, at: u64, len: usize) {
     USER.with(|u| {
         *u.borrow_mut() = User {
             serves: name.into(),
+            pid: PID.get(),
             mapped: (at, len),
             memory: vec![0; len],
             lost_before_copy: false,
@@ -45,6 +56,15 @@ pub fn memory() -> Vec<u8> {
 
 pub fn caller_owns(name: &str) -> bool {
     USER.with(|u| u.borrow().serves == name)
+}
+
+/// As much of an endpoint as the handler reads.
+pub struct Endpoint {
+    pub pid: u32,
+}
+
+pub fn lookup_service(name: &str) -> Option<Endpoint> {
+    USER.with(|u| (u.borrow().serves == name).then(|| Endpoint { pid: u.borrow().pid }))
 }
 
 pub fn validate_user_write(at: u64, len: usize) -> Result<(), Fault> {

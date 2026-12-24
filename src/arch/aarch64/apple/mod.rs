@@ -72,6 +72,7 @@ pub mod firmware_manifest_types;
 pub mod firmware_modules;
 pub mod hid_record;
 pub mod hid_relay;
+mod hid_relay_said;
 pub mod hid_take;
 pub mod mtp;
 pub mod mtp_bring_up;

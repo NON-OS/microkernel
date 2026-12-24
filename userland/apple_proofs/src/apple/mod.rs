@@ -58,6 +58,8 @@ pub mod firmware_modules;
 pub mod hid_record;
 #[path = "../../../../src/arch/aarch64/apple/hid_relay.rs"]
 pub mod hid_relay;
+#[path = "../../../../src/arch/aarch64/apple/hid_relay_said.rs"]
+mod hid_relay_said;
 #[path = "../../../../src/arch/aarch64/apple/hid_take.rs"]
 pub mod hid_take;
 /// Where the kernel keeps the relay, under the path it has there.
