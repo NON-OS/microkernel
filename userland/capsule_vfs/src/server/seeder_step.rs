@@ -47,6 +47,9 @@ impl PackageSeeder {
             }
             Step::Done(staged, refused) => {
                 note(load.rate().line().as_bytes());
+                if let Some(line) = crate::blk::load::rate::short_line(load.short_of_memory()) {
+                    note(line.as_bytes());
+                }
                 store.adopt_staged(staged);
                 crate::blk::status::loaded(refused);
                 self.load = None;

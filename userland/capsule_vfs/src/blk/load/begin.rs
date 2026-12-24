@@ -56,6 +56,7 @@ impl Load {
             early,
             early_given: false,
             rate: ReadRate::default(),
+            short_of_memory: 0,
         })
     }
 }

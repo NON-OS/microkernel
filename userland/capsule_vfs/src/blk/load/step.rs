@@ -41,6 +41,12 @@ impl Load {
         self.rate
     }
 
+    /// How many entries were left out because the memory free could not
+    /// hold them (chunk.rs).
+    pub fn short_of_memory(&self) -> usize {
+        self.short_of_memory
+    }
+
     fn slice(&mut self, deadline: u64) -> Step {
         loop {
             if self.idx >= self.toc.len() {

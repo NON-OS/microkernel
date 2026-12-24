@@ -18,7 +18,8 @@
 //! asked of the disk, how many requests they took, and the milliseconds
 //! spent reading, the idle slots between two slices left out. Said once the
 //! read is done, so a disk, its driver and its bus can be told apart by speed
-//! on the same machine (tools/nonos-disk-rate).
+//! on the same machine (tools/nonos-disk-rate). Also the line for the kept
+//! files the memory free could not hold, which that boot left out.
 
 use alloc::format;
 use alloc::string::String;
@@ -58,5 +59,21 @@ impl ReadRate {
                 self.requests
             ),
         }
+    }
+}
+
+/// The line for `n` kept files left out of this boot for want of memory, or
+/// none when every file fitted.
+pub fn short_line(n: usize) -> Option<String> {
+    match n {
+        0 => None,
+        1 => Some(String::from(
+            "[VFSD] 1 kept file left out of this boot: too little memory is free to load it; it \
+             stays on the disk, whole\n",
+        )),
+        n => Some(format!(
+            "[VFSD] {n} kept files left out of this boot: too little memory is free to load them; \
+             they stay on the disk, whole\n"
+        )),
     }
 }
