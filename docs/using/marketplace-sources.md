@@ -49,7 +49,7 @@ The code behind each section, at the commit in the footer.
   - The digest checked again on approval: `pkg_commit` in [`userland/capsule_installer/src/server/handlers/pkg_commit.rs:39-51`](../../userland/capsule_installer/src/server/handlers/pkg_commit.rs#L39-L51 "pkg_commit").
 - Where it lands, and whether it stays
   - The four parts' names: `EXTS` in [`userland/capsule_installer/src/server/handlers/pkg_paths.rs:23`](../../userland/capsule_installer/src/server/handlers/pkg_paths.rs#L23 "EXTS").
-  - Written to the disk store when data is kept: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:62`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L62 "may_persist").
+  - Written to the disk store when data is kept: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:63`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L63 "may_persist").
 - Running it
   - The launch question for a name typed in a Terminal: `installed` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs:32-38`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs#L32-L38 "installed").
 - When a package is refused

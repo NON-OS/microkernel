@@ -24,7 +24,7 @@ Before you change anything, keep what the machine told you:
 
 - The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([`nonos-bootloader/src/display/boot/refusal/hold.rs:24`](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L24 "HOLD_S")). Write down its title and the reason, the last line of the words, in amber.
 - The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines ([`userland/capsule_terminal/src/command/builtin/log_lines.rs:27`](../../userland/capsule_terminal/src/command/builtin/log_lines.rs#L27 "NEWEST")), `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
-- The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log` ([options.py](../../tools/nonos_qemu/options.py#L79 "add_argument")).
+- The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log` ([`tools/nonos_qemu/options.py:80`](../../tools/nonos_qemu/options.py#L80 "add_argument")).
 
 ```
 log

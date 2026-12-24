@@ -70,11 +70,11 @@ Each `mod.rs` re-exports the spawn function, and each `state.rs` holds the `Caps
 
 | Service | Callers the registry admits |
 |---|---|
-| `driver.bt_usb0` | The Settings windows and the desktop shell ([`src/services/registry/held_table.rs:31`](../../src/services/registry/held_table.rs#L31 "BLUETOOTH_PANELS"), [`src/services/registry/held_lists.rs:83-84`](../../src/services/registry/held_lists.rs#L83-L84 "desktop_shell")) |
-| `driver.gpio0` | `driver.i2c_pci0` and `driver.spi0` ([`src/services/registry/held_table.rs:62`](../../src/services/registry/held_table.rs#L62 "driver.gpio0")) |
-| `driver.i2c_pci0` | `driver.i2c_hid0` ([`src/services/registry/held_table.rs:50`](../../src/services/registry/held_table.rs#L50 "driver.i2c_pci0")) |
+| `driver.bt_usb0` | The Settings windows and the desktop shell ([`src/services/registry/held_table.rs:33`](../../src/services/registry/held_table.rs#L33 "BLUETOOTH_PANELS"), [`src/services/registry/held_lists.rs:83-84`](../../src/services/registry/held_lists.rs#L83-L84 "desktop_shell")) |
+| `driver.gpio0` | `driver.i2c_pci0` and `driver.spi0` ([`src/services/registry/held_table.rs:64`](../../src/services/registry/held_table.rs#L64 "driver.gpio0")) |
+| `driver.i2c_pci0` | `driver.i2c_hid0` ([`src/services/registry/held_table.rs:52`](../../src/services/registry/held_table.rs#L52 "driver.i2c_pci0")) |
 | `driver.i2c_hid0`, `driver.vmbus0` | No capsule: `KERNEL_ONLY` is empty ([`src/services/registry/held_table.rs:34-38`](../../src/services/registry/held_table.rs#L34-L38 "KERNEL_ONLY"), [`src/services/registry/held_lists.rs:28`](../../src/services/registry/held_lists.rs#L28 "KERNEL_ONLY")) |
-| `driver.virtio_gpu0` | The compositor, as every display driver ([`src/services/registry/displays.rs:29`](../../src/services/registry/displays.rs#L29 "driver.virtio_gpu0"), [`src/services/registry/held_table.rs:72-73`](../../src/services/registry/held_table.rs#L72-L73 "compositor")) |
+| `driver.virtio_gpu0` | The compositor, as every display driver ([`src/services/registry/displays.rs:29`](../../src/services/registry/displays.rs#L29 "driver.virtio_gpu0"), [`src/services/registry/held_table.rs:77-78`](../../src/services/registry/held_table.rs#L77-L78 "compositor")) |
 | `driver.virtio_net0`, `driver.netvsc0` | `net.core` and `net.l2`, as wired cards ([`src/services/registry/nics.rs:46`](../../src/services/registry/nics.rs#L46 "driver.virtio_net0"), [`src/services/registry/nics.rs:58`](../../src/services/registry/nics.rs#L58 "driver.netvsc0"), [`src/services/registry/held_cards.rs:46`](../../src/services/registry/held_cards.rs#L46 "WIRED_STACK")) |
 | `driver.rtl8822ce0`, `driver.mt7921e0`, `driver.rtl8852be0` | `net.core`, the Settings windows and the setup wizard, as Wi-Fi cards ([`src/services/registry/nics.rs:66-68`](../../src/services/registry/nics.rs#L66-L68 "Link::Wifi"), [`src/services/registry/held_cards.rs:51-52`](../../src/services/registry/held_cards.rs#L51-L52 "WIFI_STACK")) |
 

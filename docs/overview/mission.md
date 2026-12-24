@@ -32,7 +32,7 @@ The keyring capsule holds the wallet key and signs with it. The wallet keeps onl
 
 ### Models and agents on the CPU
 
-[Tide](../userland/tide/README.md) runs GGUF models on the CPU, streaming those larger than memory a layer at a time, and advances every waiting session on one shared read of the weights (`wave` in [`userland/tide_engine/src/tide/wave.rs:34`](../../userland/tide_engine/src/tide/wave.rs#L34 "wave")). Every CPU class gives the same bits, so each answer carries a receipt a second machine can replay. The [agent forge](../userland/agents/README.md) builds a project from tests the person approves once and seals: no task may write inside a sealed test (`write_allowed` in [`userland/agent_graph/src/rules/write.rs:50`](../../userland/agent_graph/src/rules/write.rs#L50 "write_allowed")), and a change merges only on green and a review.
+[Tide](../userland/tide/README.md) runs GGUF models on the CPU, streaming those larger than memory a layer at a time, and advances every waiting session on one shared read of the weights (`wave` in [`userland/tide_engine/src/tide/wave.rs:35`](../../userland/tide_engine/src/tide/wave.rs#L35 "wave")). Every CPU class gives the same bits, so each answer carries a receipt a second machine can replay. The [agent forge](../userland/agents/README.md) builds a project from tests the person approves once and seals: no task may write inside a sealed test (`write_allowed` in [`userland/agent_graph/src/rules/write.rs:50`](../../userland/agent_graph/src/rules/write.rs#L50 "write_allowed")), and a change merges only on green and a review.
 
 ### Build on NONOS, get paid in NOX
 

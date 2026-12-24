@@ -11,9 +11,9 @@ refuses a send to any other with a `[CAP-DENY]` line
 ([`admits_send`](../../src/services/registry/peers_signed.rs#L66-L79 "admits_send")). The last column is that list
 network services, which the kernel enforces. `nonos-ci/ipc_peers.py` derives
 each list from the capsule code and fails the static checks when the code
-names a service its list leaves out ([`nonos-ci/ipc_peers.py:225`](../../nonos-ci/ipc_peers.py#L225 "main"));
+names a service its list leaves out ([`nonos-ci/ipc_peers.py:244`](../../nonos-ci/ipc_peers.py#L244 "main"));
 a capsule built with std also lists the three names nonos-std uses (`net.dns`,
-`net.sockets`, `vfs_pool`, [`nonos-ci/ipc_peers.py:51`](../../nonos-ci/ipc_peers.py#L51 "STD_DIR")). A
+`net.sockets`, `vfs_pool`, [`nonos-ci/ipc_peers.py:53`](../../nonos-ci/ipc_peers.py#L53 "STD_DIR")). A
 production image enforces the lists once its manifests are re-sealed; until
 then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 `Safe Mode` and `Recovery` take it from all of them.

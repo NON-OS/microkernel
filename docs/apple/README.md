@@ -40,13 +40,13 @@ QEMU has no Apple machine, so each check plays iBoot: an ADT and boot arguments 
 | Command | What it holds | CI |
 |---|---|---|
 | `make nonos-mk-apple-stage1` | builds `target/apple-stage1/boot.bin` from keys a person names; it never makes a key ([`mk/20-build.mk:1905`](../../mk/20-build.mk#L1905 "nonos-mk-apple-stage1")) | through the next row |
-| `make nonos-mk-apple-stage1-check` | three load addresses, E2H clear and set, a stop at 0x50 with no kernel, a test kernel admitted and entered (0x58), ten mutants each refused ([`mk/20-build.mk:2012`](../../mk/20-build.mk#L2012 "nonos-mk-apple-stage1-check")) | `apple-stage1` job ([`ci-boot-aarch64.yml:224`](../../.github/workflows/ci-boot-aarch64.yml#L224 "nonos-mk-apple-stage1-check")) |
+| `make nonos-mk-apple-stage1-check` | three load addresses, E2H clear and set, a stop at 0x50 with no kernel, a test kernel admitted and entered (0x58), ten mutants each refused ([`mk/20-build.mk:2013`](../../mk/20-build.mk#L2013 "nonos-mk-apple-stage1-check")) | `apple-stage1` job ([`ci-boot-aarch64.yml:224`](../../.github/workflows/ci-boot-aarch64.yml#L224 "nonos-mk-apple-stage1-check")) |
 | `make nonos-mk-apple-kernel-check` | the real kernel carried by the stage: the tree taken, the AIC3 found, TTBR1, the AIC3 up with 896 interrupts, its console on the panel ([`check_apple_kernel.py:48`](../../scripts/check_apple_kernel.py#L48 "SAYS")) | none |
 | `make nonos-mk-apple-bench BENCH_ACCEL=tcg` | the kernel past its first Apple IPI, on emulated cores with the Apple registers patched out: its check of the stage, init past its spawns, the core still in the kernel ([bench.md](bench.md)) | its suites only |
 | `make nonos-mk-apple-boot-object` | appends a checked kernel and the stage evidence to the stage, from public material only ([`mk/20-build.mk:1941`](../../mk/20-build.mk#L1941 "nonos-mk-apple-boot-object")) | none |
 | `apple-aic`, `high-ram`, `tera-ram` cells | the kernel finds an AIC3 by its generic name, and runs with RAM from 4 GiB and from 1 TiB ([aarch64](../architectures/aarch64-ci.md#what-ci-checks)) | `ci-boot-aarch64.yml` |
 
-Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2123`](../../mk/20-build.mk#L2123 "QEMU")).
+Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2124`](../../mk/20-build.mk#L2124 "QEMU")).
 
 ## Device runs
 

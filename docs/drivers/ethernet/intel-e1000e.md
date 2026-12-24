@@ -30,7 +30,7 @@ Since 27 October 2026 it serves operation 6, `OP_RX_BATCH`, as e1000, igc and vi
 
 In 0.9.2 the build left it out and the kernel could not start it. Since then:
 
-- The build includes its makefile, whose handle is `driver.e1000e_0` ([`mk/20-build.mk:800`](../../../mk/20-build.mk#L800 "capsule_driver_e1000e"), [`userland/capsule_driver_e1000e/Capsule.mk:10`](../../../userland/capsule_driver_e1000e/Capsule.mk#L10 "CAPSULE_HANDLE")).
+- The build includes its makefile, whose handle is `driver.e1000e_0` ([`mk/20-build.mk:801`](../../../mk/20-build.mk#L801 "capsule_driver_e1000e"), [`userland/capsule_driver_e1000e/Capsule.mk:10`](../../../userland/capsule_driver_e1000e/Capsule.mk#L10 "CAPSULE_HANDLE")).
 - The kernel mirror `src/hardware/e1000e_capsule` starts it ([`src/userspace/init/spawn_plan/drivers_nic/intel_pcie.rs:26`](../../../src/userspace/init/spawn_plan/drivers_nic/intel_pcie.rs#L26 "spawn_e1000e"), `spawn_e1000e`), and the broker scope row gives it the Intel ids it takes ([`src/hardware/broker/scope_table.rs:22`](../../../src/hardware/broker/scope_table.rs#L22 "driver.e1000e_0")).
 - `net.core` binds it as a wired card ([`src/services/registry/nics.rs:48`](../../../src/services/registry/nics.rs#L48 "driver.e1000e_0")).
 

@@ -33,7 +33,7 @@ to 0 and flushes it. A flush waits on the busy bit for at most 100,000
 reads ([`FLUSH_READS`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L34 "FLUSH_READS")), then reports [`FlushStuck`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L46 "FlushStuck"). Linux
 allows 100 µs, polling each microsecond, and a register read is shorter.
 
-[`retire(stale)`](../../src/arch/aarch64/iommu/dart/unit.rs#L121 "retire") is the only way an unmapped page comes back. It flushes
+[`src/arch/aarch64/iommu/dart/unit.rs:126`](../../src/arch/aarch64/iommu/dart/unit.rs#L126 "retire") is the only way an unmapped page comes back. It flushes
 every stream the unit attached to the space of the token, then returns the
 physical address. A flush that sticks returns the token instead, and the
 page stays out of use. A stream detached since was flushed by its detach.
@@ -81,7 +81,7 @@ no `iommus` for a device behind such a node, so it gets no DMA.
 
 ## Domains
 
-[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L69 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [`set_map.rs`](../../src/arch/aarch64/iommu/dart/set_map.rs#L56 "map")) is what the kernel
+[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L69 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [`src/arch/aarch64/iommu/dart/set_map.rs:59`](../../src/arch/aarch64/iommu/dart/set_map.rs#L59 "map")) is what the kernel
 IOMMU contract drives. A DART is probed at boot without a write, and a
 firmware-locked one is refused ([`Unit::probe`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L35 "probe")). It is reset, every stream off, only when its
 first device attaches, so a DART firmware still uses keeps its streams
@@ -95,7 +95,7 @@ stream another domain holds are refused
 no tables to go in and is refused. Maps are whole 16 KiB pages, device
 address, physical address and length alike: a smaller grant would hand the
 device the rest of the page around it. A map is all or none, and one whose
-rollback cannot be flushed is [`Stranded`](../../src/arch/aarch64/iommu/dart/set_map.rs#L55 "Stranded"). An unmap returns only once every
+rollback cannot be flushed is [`src/arch/aarch64/iommu/dart/set_map.rs:58`](../../src/arch/aarch64/iommu/dart/set_map.rs#L58 "Stranded"). An unmap returns only once every
 stream on the space is flushed, in every DART ([`dart_set_tests.rs:101`](../../userland/apple_proofs/src/dart_set_tests.rs#L101 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
 before its tables go; a stream that does not go off keeps both. A flush
 that sticks turns every stream of the domain off, in every DART, and the

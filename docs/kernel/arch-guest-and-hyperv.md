@@ -33,7 +33,7 @@ flowchart LR
 
 ## VMBus through the SynIC
 
-`src/arch/hv.rs` re-exports the VMBus calls and `report_hypervisor` ([`src/arch/hv.rs:30-37`](../../src/arch/hv.rs#L30-L37 "hv_vmbus_ready")), and `src/arch/mod.rs` re-exports all of `hv` ([`src/arch/mod.rs:43`](../../src/arch/mod.rs#L43 "hv")). On x86_64 each call forwards to `arch::x86_64::hypervisor::hv` and maps its errors ([`src/arch/hv_vmbus.rs:68-74`](../../src/arch/hv_vmbus.rs#L68-L74 "imp")); elsewhere each answers `NoSynic`, `None`, `false` or zero ([`src/arch/hv_vmbus.rs:198-208`](../../src/arch/hv_vmbus.rs#L198-L208 "imp")). A SynIC message is 256 bytes and the event flags are 32 words ([`src/arch/hv_vmbus.rs:64-65`](../../src/arch/hv_vmbus.rs#L64-L65 "HV_MESSAGE_BYTES")); a compile-time assert holds both equal to the x86_64 values ([`src/arch/hv_vmbus.rs:72-74`](../../src/arch/hv_vmbus.rs#L72-L74 "assert")).
+`src/arch/hv.rs` re-exports the VMBus calls and `report_hypervisor` ([`src/arch/hv.rs:30-37`](../../src/arch/hv.rs#L30-L37 "hv_vmbus_ready")), and `src/arch/mod.rs` re-exports all of `hv` ([`src/arch/mod.rs:45`](../../src/arch/mod.rs#L45 "hv")). On x86_64 each call forwards to `arch::x86_64::hypervisor::hv` and maps its errors ([`src/arch/hv_vmbus.rs:68-74`](../../src/arch/hv_vmbus.rs#L68-L74 "imp")); elsewhere each answers `NoSynic`, `None`, `false` or zero ([`src/arch/hv_vmbus.rs:198-208`](../../src/arch/hv_vmbus.rs#L198-L208 "imp")). A SynIC message is 256 bytes and the event flags are 32 words ([`src/arch/hv_vmbus.rs:64-65`](../../src/arch/hv_vmbus.rs#L64-L65 "HV_MESSAGE_BYTES")); a compile-time assert holds both equal to the x86_64 values ([`src/arch/hv_vmbus.rs:72-74`](../../src/arch/hv_vmbus.rs#L72-L74 "assert")).
 
 | Call | What it does | Caller |
 |---|---|---|

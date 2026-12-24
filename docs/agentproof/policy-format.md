@@ -29,7 +29,7 @@ Run the program in it with `linux --box allow:/home/work,/tmp/out python3 build.
 - The first line that is not blank or a comment is `nonos-box 1`, the version of the format.
   A reader refuses any other version ([line.rs](../../userland/agentproof_policy/src/format/line.rs#L54 "nonos-box")).
 - `base strict`: the `/tmp` of the run itself only. The same box as `linux --box strict`.
-- `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm` ([OWN](../../userland/capsule_linux/src/linux/boxed/preset.rs#L52 "OWN")).
+- `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm` ([`userland/capsule_linux/src/linux/boxed/preset.rs:55`](../../userland/capsule_linux/src/linux/boxed/preset.rs#L55 "OWN")).
   The same box as `linux --box offline`.
 - `base folders`: only the folders the `write` lines name; at least one is needed.
 - `write <folder>`: a folder from `/`, inside one of the folders of the run itself above, in printable

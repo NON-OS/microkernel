@@ -61,7 +61,7 @@ Implemented in: [`userland/nsh_wire/src/record/header.rs:32`](../../userland/nsh
 | 6 | `ESC_ENDED` | `grant: 64`, `why: u8` (1 to 3) ([`body.rs:54-59`](../../userland/nsh_wire/src/record/body.rs#L54-L59 "grant")) |
 | 7 | `EXIT` | `status: i32` ([`body.rs:60`](../../userland/nsh_wire/src/record/body.rs#L60 "Exit")) |
 | 8 | `COMMAND_DIGEST` | 32: SHA-256 of the command line ([`body.rs:61`](../../userland/nsh_wire/src/record/body.rs#L61 "CommandDigest"), [`api.rs:61`](../../userland/nsh_server/src/server/api.rs#L61 "sha256")) |
-| 9 | `BOX` | 110 bytes ([nsh-v1-record-footer.md](nsh-v1-record-footer.md), [`boxed.rs:30`](../../userland/nsh_wire/src/record/boxed.rs#L30 "BOX_BODY")) |
+| 9 | `BOX` | 110 bytes ([nsh-v1-record-footer.md](nsh-v1-record-footer.md), [`userland/nsh_wire/src/record/boxed.rs:33`](../../userland/nsh_wire/src/record/boxed.rs#L33 "BOX_BODY")) |
 
 - A kind outside 1 to 9 is refused. So is a reason, a `why` or a flag out
   of its range ([`body.rs:51-63`](../../userland/nsh_wire/src/record/body.rs#L51-L63 "Value")).

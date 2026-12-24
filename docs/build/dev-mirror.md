@@ -25,7 +25,7 @@ A build stops when a setting would name a mirror it should not
   `NONOS_PACKAGE_MIRROR` set to a private or link-local address. A named
   mirror still goes over the route layer.
 
-`scripts/check_dev_mirror.py`, run with the static checks ([run-static-checks.sh](../../nonos-ci/run-static-checks.sh#L5223 "check_dev_mirror")), fails when a piece
+`scripts/check_dev_mirror.py`, run with the static checks ([`nonos-ci/run-static-checks.sh:5198`](../../nonos-ci/run-static-checks.sh#L5198 "check_dev_mirror")), fails when a piece
 of the direct path or the development address loses its
 `#[cfg(feature = "dev-mirror")]`, or when the feature is a default or is in
 `tools/nix/capsules.json`. It holds `install-fast-route`, its direct

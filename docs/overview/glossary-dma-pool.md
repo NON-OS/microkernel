@@ -17,7 +17,7 @@ of device from ring 3. It reaches its device only through grants from the
 hardware broker and serves it over IPC, to the kernel or to other capsules. The
 tree has 67 driver crates on 2026-12-20; the default image carries 52, and the
 [driver capsules](../drivers/driver-capsules.md) page names the rest. Explained in [Writing a
-driver](../drivers/writing-a-driver.md). Code: [`mk/20-build.mk:784`](../../mk/20-build.mk#L784 "capsule_driver_virtio_rng"),
+driver](../drivers/writing-a-driver.md). Code: [`mk/20-build.mk:785`](../../mk/20-build.mk#L785 "capsule_driver_virtio_rng"),
 [`userland/capsule_driver_virtio_rng/Capsule.mk:6`](../../userland/capsule_driver_virtio_rng/Capsule.mk#L6 "CAPSULE_SLUG").
 
 ## Endpoint
@@ -39,7 +39,7 @@ no capsule source changed. The pad seed is derived from the enroll key and the m
 ([derive.rs:119](../../nonos-stark-enroll/src/derive.rs#L119 "pad_seed")), so the same
 members under the same key give the same root. Explained in [STARK
 attestation](../security/stark-attestation-trailers.md#who-makes-the-trailers). Code:
-[`nonos-stark-enroll/src/commands.rs:25`](../../nonos-stark-enroll/src/commands.rs#L25 "emit"), [`tools/nonos_seal/__main__.py:31`](../../tools/nonos_seal/__main__.py#L31 "main").
+[`nonos-stark-enroll/src/commands.rs:25`](../../nonos-stark-enroll/src/commands.rs#L25 "emit"), [`tools/nonos_seal/__main__.py:32`](../../tools/nonos_seal/__main__.py#L32 "main").
 
 ## ESP
 

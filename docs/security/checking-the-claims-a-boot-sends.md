@@ -6,7 +6,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 What a boot sent is read off the wire, in two captures of the guest card.
 A QEMU boot with a network card, `QEMU_NET_MODE` set to `nat` or `hostfwd`,
-adds two `filter-dump`s of that card netdev ([`mk/10-qemu.mk:141-160`](../../mk/10-qemu.mk#L141-L160 "hostfwd"), and
+adds two `filter-dump`s of that card netdev ([`mk/10-qemu.mk:161-180`](../../mk/10-qemu.mk#L161-L180 "hostfwd"), and
 `capture` in `tools/nonos_qemu/machine.py` for `tools/nonos-qemu --capture`):
 
 - `queue=rx`, the receive queue of the netdev, to `QEMU_NET_CAPTURE`: every frame the guest sent, and nothing else. This is the egress, and it is what is judged.

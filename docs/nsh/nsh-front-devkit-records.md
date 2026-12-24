@@ -72,7 +72,7 @@ runs a command and exits 0. The same records served a day later are refused
 
 `tools/nonos-dev-image --nsh` (or `--profile server`) builds a development
 twin with both capsules ([`tools/nonos_dev_image/devkit.py:29`](../../tools/nonos_dev_image/devkit.py#L29 "NSH_FEATURES")), in the throwaway copy under `target/dev/tree`
-([`tools/nonos_dev_image/paths.py:28`](../../tools/nonos_dev_image/paths.py#L28 "TREE")),
+([`tools/nonos_dev_image/paths.py:29`](../../tools/nonos_dev_image/paths.py#L29 "TREE")),
 sealed with the scratch keys of CI ([`tools/nonos_dev_image/trust.py:34`](../../tools/nonos_dev_image/trust.py#L34 "scratch")); with `--nsh` it also runs the devkit, writing
 the records to `target/dev/nsh-records` and the client files to
 `target/dev/nsh-client`, outside the copy ([`tools/nonos_dev_image/devkit.py:30`](../../tools/nonos_dev_image/devkit.py#L30 "NSH_RECORDS")). Nothing is baked into the image.

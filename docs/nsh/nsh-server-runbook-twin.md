@@ -5,7 +5,7 @@ Steps 6 to 8 of [the server runbook](nsh-server-runbook.md): the development twi
 ## 6. The development twin (test image)
 
 Build the development twin of the profile with the scratch keys CI uses, in the
-copy under `target/dev/tree` ([`tools/nonos_dev_image/paths.py:28`](../../tools/nonos_dev_image/paths.py#L28 "TREE"), [`tools/nonos_dev_image/trust.py:34`](../../tools/nonos_dev_image/trust.py#L34 "scratch"));
+copy under `target/dev/tree` ([`tools/nonos_dev_image/paths.py:29`](../../tools/nonos_dev_image/paths.py#L29 "TREE"), [`tools/nonos_dev_image/trust.py:34`](../../tools/nonos_dev_image/trust.py#L34 "scratch"));
 it is a test artifact, never committed, and sealed only with those throwaway
 keys, never with release keys ([`tools/nonos_dev_image/trust.py:26`](../../tools/nonos_dev_image/trust.py#L26 "Never")):
 

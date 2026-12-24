@@ -29,7 +29,7 @@ holds a `BOX` entry: the entry kinds the host writes stop at 8
 complete record holding a `BOX` entry is not reported as plainly complete
 ([`verdict.rs:32-34`](../../userland/nsh_client/src/record/verdict.rs#L32-L34 "BOX"), [`out.rs:46-50`](../../userland/nsh_client/src/cli/out.rs#L46-L50 "boxed")).
 
-Implemented in: [`userland/nsh_wire/src/record/boxed.rs:50`](../../userland/nsh_wire/src/record/boxed.rs#L50 "read"), [`userland/nsh_client/src/record/verdict.rs:25`](../../userland/nsh_client/src/record/verdict.rs#L25 "Verdict"), [`userland/nsh_client/src/cli/out.rs:42`](../../userland/nsh_client/src/cli/out.rs#L42 "verdict").
+Implemented in: [`userland/nsh_wire/src/record/boxed.rs:54`](../../userland/nsh_wire/src/record/boxed.rs#L54 "read"), [`userland/nsh_client/src/record/verdict.rs:25`](../../userland/nsh_client/src/record/verdict.rs#L25 "Verdict"), [`userland/nsh_client/src/cli/out.rs:42`](../../userland/nsh_client/src/cli/out.rs#L42 "verdict").
 
 ## Footer
 

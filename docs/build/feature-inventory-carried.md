@@ -4,7 +4,7 @@ The features the default image carries, the drivers this change adds, what was t
 
 ## What the default image carries
 
-`microkernel-full-gui` ([`Cargo.toml:1286`](../../Cargo.toml#L1286 "microkernel-full-gui")) is the desktop and every real program and driver:
+`microkernel-full-gui` ([`Cargo.toml:1289`](../../Cargo.toml#L1289 "microkernel-full-gui")) is the desktop and every real program and driver:
 
 - the desktop: the compositor, window manager, shell, login, settings, the apps, the terminal, the Linux personality, the browser, the wallet and the market;
 - the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Tor (`net.anon`);
@@ -67,7 +67,7 @@ Still open from before: a `Firmware` capability bit in place of Admin, and the s
 
 ## A capsule that is in the image but not yet sealed
 
-The kernel embeds each capsule certificate, manifest and attestation trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, [tools/nix/image.nix](../../tools/nix/image.nix#L143 "unsealed")). That gate applies before and after this change:
+The kernel embeds each capsule certificate, manifest and attestation trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, [`tools/nix/image.nix:173`](../../tools/nix/image.nix#L173 "unsealed")). That gate applies before and after this change:
 
 - On 2026-10-24, before this change, 15 capsules that the default image already carried had no trust set: pcnet, vmxnet3, tulip, virtio-input, vmware-svga, ac97, vmmdev, vmmouse, vmbus, piix-ide, virtio-scsi, pvscsi, buslogic, mpt and sdhci. Host-tested: the condition of the gate itself, run over `tools/nix/capsules.json`.
 - The 13 capsules this change adds have no trust set either: the 11 drivers, plus nox-settle and prove-fetch.
@@ -88,7 +88,7 @@ The kernel embeds each capsule certificate, manifest and attestation trailer fro
 
 Two registry tools in the release profiles, CPython and the libc-test suite, have no trust set and wait on the next seal. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
 
-The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:462`](../../tools/nix/checks.nix#L462 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
+The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:466`](../../tools/nix/checks.nix#L466 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
 
 <!-- unsealed: begin -->
 - `cpython`

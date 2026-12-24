@@ -13,7 +13,7 @@ Checked against the drivers on 27 October 2026, by how each matches:
 | SATA AHCI | class 01/06, any vendor (`capsule_driver_ahci`, [`scope_rows.rs:30`](../../src/hardware/broker/scope_rows.rs#L30 "AHCI")) | Yes |
 | NVMe | class 01/08/02, any vendor (`capsule_driver_nvme`, [`scope_table.rs:37`](../../src/hardware/broker/scope_table.rs#L37 "driver.nvme0")) | Yes |
 | Intel LPSS I2C | id table with the clock of each family (`capsule_driver_i2c_pci` [`device_info.rs:61`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L61 "0x7E78"), [`i2c_host.rs:53`](../../src/hardware/inventory/i2c_host.rs#L53 "i2c_host")) | Yes, Cannon Lake to Lunar Lake since 27 October 2026 ([`device_info.rs:65`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L65 "0xA878")); others through the unlisted gate |
-| AMD DesignWare I2C | ACPI AMDI0010 ([`hid_id.rs:40`](../../src/arch/x86_64/acpi/hid_id.rs#L40 "AMDI0010")) | Yes |
+| AMD DesignWare I2C | ACPI AMDI0010 ([`src/arch/x86_64/acpi/hid_id.rs:42`](../../src/arch/x86_64/acpi/hid_id.rs#L42 "AMDI0010")) | Yes |
 | SMBus | Intel class 0c/05 with an I/O BAR (`capsule_driver_smbus`, [`scope_table.rs:51`](../../src/hardware/broker/scope_table.rs#L51 "driver.smbus0")) | Intel yes; AMD FCH 1022:790b no |
 | Intel VMD | kernel id table, Linux `vmd` ids ([`vmd/domain/ids.rs:26`](../../src/drivers/pci/vmd/domain/ids.rs#L26 "VMD_DEVICE_IDS")) | Yes, but for 28c1, which is left out ([`ids.rs:24`](../../src/drivers/pci/vmd/domain/ids.rs#L24 "28c1")); never run on a VMD machine |
 | AMD ACP | none; the HDA scope refuses it ([`hostile.rs:56`](../../userland/kernel_proofs/src/driver_scope/hostile.rs#L56 "admits")) | No |

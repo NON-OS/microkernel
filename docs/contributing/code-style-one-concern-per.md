@@ -17,13 +17,9 @@ The static checks enforce this in the bootloader only:
   attributes, `mod` declarations and `pub use` re-exports, or `boot_mod_bodies`
   fails the check ([`nonos-ci/run-static-checks.sh:2483-2503`](../../nonos-ci/run-static-checks.sh#L2483-L2503 "firmware_sig")). A plain `use` is
   not allowed there.
-- Those `mod.rs` files stay at or under 75 lines (`boot_mod_oversize`,
-  [`nonos-ci/run-static-checks.sh:2506-2512`](../../nonos-ci/run-static-checks.sh#L2506-L2512 "f")).
-- Files under `nonos-bootloader/src/entry` stay at or under 75 lines and carry
-  no comment after line 15, where the header ends (`boot_entry_oversize`,
-  `boot_entry_comments`, [`nonos-ci/run-static-checks.sh:2547-2562`](../../nonos-ci/run-static-checks.sh#L2547-L2562 "boot_entry_comments")).
-- The bootloader kernel verification module is held to the same two limits
-  (`kernel_verify_oversize`, [`nonos-ci/run-static-checks.sh:2556-2571`](../../nonos-ci/run-static-checks.sh#L2556-L2571 "kernel_verify_oversize")).
+- The loader carries no commented-out code, and no `unwrap`, `expect` or
+  `panic!` on the verified path (`check_boot_path_rules`,
+  [`nonos-ci/run-static-checks.sh:2536-2544`](../../nonos-ci/run-static-checks.sh#L2536-L2544 "check_boot_path_rules")). Length is a note there too.
 
 Everywhere else `tools/nonos-unit-check`, which `nonos-ci/local-checks.sh` runs
 before every push, prints a note for each Rust file a change takes past 125

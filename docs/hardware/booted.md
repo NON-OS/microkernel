@@ -25,7 +25,7 @@ testing on a real machine sit beside it, one per driver (procedure-*.md).
 - **design**: code or docs only.
 State: **none**, **partial** (what is missing), **done** (what proves it).
 "In the image" means both columns yes: listed in microkernel-full-gui
-([`Cargo.toml:1286`](../../Cargo.toml#L1286 "microkernel-full-gui")) and signed
+([`Cargo.toml:1289`](../../Cargo.toml#L1289 "microkernel-full-gui")) and signed
 (its manifest in nonos-data/trust/capsules).
 Commonality is an estimate for x86 desktops and laptops sold
 2015 to 2025: **very common** (most machines of a vendor or era), **common**,

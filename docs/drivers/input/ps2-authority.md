@@ -18,7 +18,7 @@ with its service name and status, and for status 2 or 6 the reason in words
 (`words`, [`src/process/exit/end_rule.rs:40-46`](../../../src/process/exit/end_rule.rs#L40-L46 "words")).
 
 No capsule may send to `driver.ps2_kbd0`: the kernel holds it to an empty list
-(`KERNEL_ONLY`, [`src/services/registry/held_table.rs:27`](../../../src/services/registry/held_table.rs#L27 "KERNEL_ONLY")). The driver keeps no
+(`KERNEL_ONLY`, [`src/services/registry/held_table.rs:28`](../../../src/services/registry/held_table.rs#L28 "KERNEL_ONLY")). The driver keeps no
 scan code once its key is posted; key events stay in the kernel
 input ring until the router delivers them. The driver writes nothing to disk.
 
@@ -46,7 +46,7 @@ input ring until the router delivers them. The driver writes nothing to disk.
 - `input_proofs` holds the packet decode and the layout tables against hostile
   bytes: 216 tests, all passed on 2026-12-21.
 - The QEMU run target gives the guest its keyboard and mouse through the q35
-  machine and its i8042 (`QEMU_USB`, [`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB")).
+  machine and its i8042 (`QEMU_USB`, [`mk/10-qemu.mk:122-125`](../../../mk/10-qemu.mk#L122-L125 "QEMU_USB")).
 - For the PS/2 keyboard with its layouts and the volume keys there is one
   real-hardware report. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB),
   hardware report of 6 October 2026; the image commit was not recorded.

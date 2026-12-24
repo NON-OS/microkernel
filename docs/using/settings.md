@@ -96,7 +96,7 @@ The source behind the facts above, at the commit in the footer.
 - Updates
   - No signed badge: `UPDATES` in [`userland/capsule_settings/src/settings/schema/blocks/updates.rs:19-22`](../../userland/capsule_settings/src/settings/schema/blocks/updates.rs#L19-L22 "UPDATES").
 - Developer
-  - The change goes to the kernel: `on_bool_set` in [`userland/capsule_policy/src/push/on_bool_set.rs:22`](../../userland/capsule_policy/src/push/on_bool_set.rs#L22 "on_bool_set").
+  - The change goes to the kernel: `on_bool_set` in [`userland/capsule_policy/src/push/on_bool_set.rs:24`](../../userland/capsule_policy/src/push/on_bool_set.rs#L24 "on_bool_set").
 - What Settings does not have
   - The fields Settings lists: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24 "ALL_FIELDS").
 - How long a change lasts

@@ -54,7 +54,7 @@ NONOS drives no ACP; the HDA scope refuses 1022:15e2 ([`hostile.rs:56`](../../us
 
 ### SATA, SMBus, I2C, VMD on AMD
 
-NONOS claims AHCI by class ([`scope_rows.rs:30`](../../src/hardware/broker/scope_rows.rs#L30 "AHCI")) and SMBus only from Intel ([`scope_table.rs:51`](../../src/hardware/broker/scope_table.rs#L51 "driver.smbus0")), so 1022:790b is not claimed; the kernel names AMDI0010 ([`hid_id.rs:40`](../../src/arch/x86_64/acpi/hid_id.rs#L40 "AMDI0010")).
+NONOS claims AHCI by class ([`scope_rows.rs:30`](../../src/hardware/broker/scope_rows.rs#L30 "AHCI")) and SMBus only from Intel ([`scope_table.rs:51`](../../src/hardware/broker/scope_table.rs#L51 "driver.smbus0")), so 1022:790b is not claimed; the kernel names AMDI0010 ([`src/arch/x86_64/acpi/hid_id.rs:42`](../../src/arch/x86_64/acpi/hid_id.rs#L42 "AMDI0010")).
 
 | Platform | Class | vendor:device | Source |
 |---|---|---|---|

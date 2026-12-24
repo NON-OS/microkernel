@@ -47,7 +47,7 @@ No app does. The app skeleton waits at start only for the compositor, the window
 
 - `a_retired_op_is_refused_as_unknown` sends 0x0001, 0x0003, 0x0004, the next number after them and `u16::MAX`, and checks each gets `(E_BAD_OP, 0)` with the reply buffer untouched, then that the health check still answers ([`userland/theme_proofs/src/toolkit_refusal_tests.rs:129-136`](../../../userland/theme_proofs/src/toolkit_refusal_tests.rs#L129-L136 "a_retired_op_is_refused_as_unknown")).
 - `an_app_waits_for_the_compositor_wm_and_input_router_only` holds the skeleton to its three peers ([`userland/desktop_proofs/tests/skeleton_peers.rs:26-27`](../../../userland/desktop_proofs/tests/skeleton_peers.rs#L26-L27 "an_app_waits_for_the_compositor_wm_and_input_router_only")).
-- The static checks fail if either op stops being routed, if a retired op name appears anywhere under `userland/`, if `component_dispatch` or the toolkit client of the skeleton comes back, or if the skeleton looks the toolkit up at start ([`nonos-ci/run-static-checks.sh:3054-3144`](../../../nonos-ci/run-static-checks.sh#L3054-L3144 "component_dispatch")).
+- The static checks fail if either op stops being routed, if a retired op name appears anywhere under `userland/`, if `component_dispatch` or the toolkit client of the skeleton comes back, or if the skeleton looks the toolkit up at start ([`nonos-ci/run-static-checks.sh:3025-3115`](../../../nonos-ci/run-static-checks.sh#L3025-L3115 "component_dispatch")).
 
 ## What it does not do
 

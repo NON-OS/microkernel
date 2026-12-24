@@ -62,7 +62,7 @@ makes in it are mode 0700 and those of the person.
 ## The install record
 
 One line per entry, `key value`; any other line makes the record
-unreadable ([`record.rs:58`](../../../tools/nonos-install-mac/src/record.rs#L58 "parse")):
+unreadable ([`tools/nonos-install-mac/src/record.rs:60`](../../../tools/nonos-install-mac/src/record.rs#L60 "parse")):
 
 | Key | Value | Written by |
 |---|---|---|

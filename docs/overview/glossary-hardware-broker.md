@@ -10,7 +10,7 @@ Part of [Glossary](glossary.md).
 
 A service endpoint that only the services named for it may send to, whatever
 capabilities a sender holds. The `HELD` table names the driver endpoints
-and who may send to each ([held_table.rs:30](../../src/services/registry/held_table.rs#L30 "HELD")):
+and who may send to each ([`src/services/registry/held_table.rs:32`](../../src/services/registry/held_table.rs#L32 "HELD")):
 the xHCI controller takes sends from the USB class drivers and the Bluetooth
 host ([held_lists.rs:55](../../src/services/registry/held_lists.rs#L55 "XHCI_CLIENTS")),
 the audio drivers from `audio.server`, and the keyboard, USB HID, I2C-HID, USB
@@ -22,7 +22,7 @@ sends only from `net.core` and `net.l2`
 card from `net.core`, Settings and setup
 ([held_cards.rs:52](../../src/services/registry/held_cards.rs#L52 "net.core")). Explained in
 [IPC](../kernel/ipc.md#who-may-send-to-whom). Code:
-[`src/services/registry/held_table.rs:30`](../../src/services/registry/held_table.rs#L30 "HELD").
+[`src/services/registry/held_table.rs:32`](../../src/services/registry/held_table.rs#L32 "HELD").
 
 ## Identity domain
 

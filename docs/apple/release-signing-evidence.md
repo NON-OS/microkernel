@@ -16,7 +16,7 @@ the kernel the 32 bytes as handoff module kind 11
 to the same STARK membership proof and signed boot-root record as a
 UEFI loader ([`self_reported_measurement`](../../nonos-boot-measure/src/gate/verdict.rs#L90 "self_reported_measurement")).
 
-[`mk/20-build.mk:1947`](../../mk/20-build.mk#L1947 "nonos-mk-apple-stage-evidence"), which the target runs after the stage
+[`mk/20-build.mk:1948`](../../mk/20-build.mk#L1948 "nonos-mk-apple-stage-evidence"), which the target runs after the stage
 is built, enrols that measurement in a tree of its own:
 
     nonos-stark-enroll apple-stage1 <stage ELF> boot.bin \
@@ -26,7 +26,7 @@ The boot-root record for `stage_attest_root.bin` is signed with the
 device policy key outside the build, and named to it as
 `APPLE_BOOT_ROOT_APPROVAL` (by default boot_root_apple.approval in the
 policy directory of the trust tree, once signed,
-[`mk/20-build.mk:1964`](../../mk/20-build.mk#L1964 "APPLE_BOOT_ROOT_APPROVAL")); its first 32 bytes
+[`mk/20-build.mk:1965`](../../mk/20-build.mk#L1965 "APPLE_BOOT_ROOT_APPROVAL")); its first 32 bytes
 must be the root this build printed, or the target stops. The tool then
 appends the trailer and the record after the kernel, each as a block of
 a magic (`NONOSBTR`, `NONOSBRR`), a length and the bytes, eight-aligned
@@ -37,7 +37,7 @@ modules 5 and 6 ([`boot_evidence.rs:26`](../../src/boot/handoff/types/boot_evide
 Without a record the target stops: an object with no evidence boots to
 the check of the stage and no further (`The bootloader could not be
 checked`). `APPLE_NO_EVIDENCE=1` builds one anyway
-([`mk/20-build.mk:1950`](../../mk/20-build.mk#L1950 "APPLE_NO_EVIDENCE")), for a lab run that
+([`mk/20-build.mk:1951`](../../mk/20-build.mk#L1951 "APPLE_NO_EVIDENCE")), for a lab run that
 means to show that stop. The stage
 measurement changes with every byte of the stage, its baked-in keys,
 root and floor among them, so a new stage needs a new enrolment and a new
@@ -64,7 +64,7 @@ It masks only the ML-DSA-65 signature of a release signature blob
 followed by the enrolment trailer or the image footer (and, in a `.sig`,
 its Ed25519 signature too), and fails on any other differing byte, a
 length that differs, or a blob in one build and not the other. Its
-self-test runs in [`run-static-checks.sh:5247`](../../nonos-ci/run-static-checks.sh#L5247 "check_boot_object_repro"). The enrolment is an
+self-test runs in [`nonos-ci/run-static-checks.sh:5221`](../../nonos-ci/run-static-checks.sh#L5221 "check_boot_object_repro"). The enrolment is an
 input, not an output: its pad seed is drawn fresh on every enrolment, so a
 reproduction reuses the root and trailer the first build was enrolled
 with.
