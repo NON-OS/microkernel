@@ -110,7 +110,9 @@ pass = ["summary"]
 [[row]]
 id = "cpython-smoke"
 steps = "userland/nonos_cpython/test/cpython-smoke.steps"
-pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35", "line:No matching distribution", "none:Traceback"]
+pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "regex:\\(<AddressFamily\\.AF_INET6?: \\d+>, <SocketKind\\.SOCK_\\w+: \\d+>, \\d+, '', \\('(127\\.0\\.0\\.1|::1)', 80",
+        "regex:(?m)^7\\r?\\n8\\r?$", "line:No matching distribution", "none:Traceback"]
 
 [[row]]
 id = "loopback-rate"
