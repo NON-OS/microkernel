@@ -34,6 +34,8 @@ stands in for `inb` and `outb` and records every port access:
 With the probe's answer ignored, the bound raised to 10,000,000 or the
 receive interrupt turned on, a test fails.
 
+The same file is fuzzed over any UART the bus can present: see [fuzz](fuzz/README.md).
+
 Limits: a transmitter that never empties costs every byte the whole bound,
 not only the first; the aarch64 console stops waiting after one such miss
 until the port has room (`src/arch/aarch64/uart/api.rs`). `console.rs` is an
