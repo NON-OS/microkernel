@@ -29,6 +29,8 @@ use crate::tests::link_wire::caller_root::{held_by, CallerRoot};
 
 #[path = "vfs_own_signed_tests.rs"]
 mod signed;
+#[path = "vfs_starter_work_tests.rs"]
+mod starter_work;
 
 pub(super) type Trees = [(&'static str, Option<&'static str>)];
 pub(super) const TABLE: &Trees = &[

@@ -81,3 +81,37 @@ impl Store {
         dropped
     }
 }
+
+/*
+ * A starter lays the work of a root start in `<tree>/t.<T>.<word>` and
+ * removes it after the run (ADR 0024, the work page). A starter that ended
+ * first, or a child of the chain that wrote after the removal, leaves it;
+ * every work root whose pid T has ended goes at the next reap, whole.
+ */
+impl Store {
+    /// Remove every entry at or below a work root of `trees` (owned
+    /// `work_root.rs`) whose starter `alive` says has ended, asking once for
+    /// each distinct pid, and say how many went.
+    pub fn drop_work_of_ended(
+        &mut self,
+        trees: &[(&str, Option<&str>)],
+        alive: impl Fn(u32) -> bool,
+    ) -> usize {
+        let mut asked = alloc::collections::BTreeMap::<u32, bool>::default();
+        let mut dropped = 0;
+        let mut idx = self.files.len();
+        while idx > 0 {
+            idx -= 1;
+            let Some(pid) =
+                crate::store::owned::work_root(&self.files[idx].name, trees).map(|root| root.pid)
+            else {
+                continue;
+            };
+            if !*asked.entry(pid).or_insert_with(|| alive(pid)) {
+                self.remove_at(idx);
+                dropped += 1;
+            }
+        }
+        dropped
+    }
+}

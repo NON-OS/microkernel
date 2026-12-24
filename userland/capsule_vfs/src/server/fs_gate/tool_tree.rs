@@ -86,3 +86,10 @@ pub fn tool_reaches(
     let Some(root) = root() else { return false };
     inside_trees.iter().flatten().all(|(tree, path)| inside(tree, &root) && inside(&root, path))
 }
+
+// The work a starter lays for a root start, the one caller held to no root
+// a tool tree with a bundle serves; last so the lines above keep the
+// numbers the pages cite.
+#[path = "starter_work.rs"]
+pub mod starter;
+pub use starter::starter_served;
