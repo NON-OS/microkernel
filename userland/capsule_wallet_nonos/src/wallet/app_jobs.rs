@@ -54,6 +54,12 @@ impl Wallet {
         if super::meter::poll::tick(&mut self.state) {
             return Some(true);
         }
+        // A keyring call answered ESTALE: the keyring restarted, and the
+        // window locks once and says so (event::locking::stale).
+        let seen = crate::wallet::ipc::take_stale();
+        if crate::wallet::event::locking::stale::check(&mut self.state, seen) {
+            return Some(true);
+        }
         // The backup's file, asked of the keyring after every tick while it
         // is made: the call answers at once, so the screen never waits.
         if crate::wallet::backup::tick(&mut self.state) {

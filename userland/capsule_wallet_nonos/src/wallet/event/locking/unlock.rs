@@ -21,22 +21,41 @@ use nonos_app_skeleton::EventOutcome;
 use crate::wallet::ipc::wallet_address;
 use crate::wallet::state::State;
 
-const NO_KEYRING: &str = "The keyring did not answer for this account, so the wallet stays \
+pub(super) const NO_KEYRING: &str =
+    "The keyring did not answer for this account, so the wallet stays \
      locked. Try again in a moment.";
+
+fn opened(state: &mut State) -> EventOutcome {
+    state.locked = false;
+    state.failure = None;
+    state.net.probe_step = 1;
+    crate::wallet::shield::open::ensure(state);
+    EventOutcome::Repaint
+}
 
 pub fn unlock(state: &mut State) -> EventOutcome {
     if !state.acct.address_ready {
         state.locked = false;
         return EventOutcome::Repaint;
     }
-    match wallet_address(state.vault.keyring_port, state.vault.owner_pid, state.vault.wallet_id) {
-        Ok(addr) if addr == state.acct.address => {
-            state.locked = false;
-            state.failure = None;
-            state.net.probe_step = 1;
-            crate::wallet::shield::open::ensure(state);
+    /* After a restart the id names no key: the vault is opened again,
+     * and recover says why when it does not open. */
+    if !state.vault.stale {
+        let (port, pid) = (state.vault.keyring_port, state.vault.owner_pid);
+        match wallet_address(port, pid, state.vault.wallet_id) {
+            Ok(addr) if addr == state.acct.address => return opened(state),
+            Err(crate::wallet::ipc::ESTALE) => {
+                let _ = crate::wallet::ipc::take_stale();
+                state.vault.stale = true;
+            }
+            _ => {
+                state.failure = Some(NO_KEYRING);
+                return EventOutcome::Repaint;
+            }
         }
-        _ => state.failure = Some(NO_KEYRING),
+    }
+    if super::stale::recover(state) {
+        return opened(state);
     }
     EventOutcome::Repaint
 }
