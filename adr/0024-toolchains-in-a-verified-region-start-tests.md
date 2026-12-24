@@ -1,7 +1,7 @@
 # ADR 0024, start tests: each test and the planted revert it catches
 
 Part of the [start](0024-toolchains-in-a-verified-region-start.md) amendment of ADR 0024. Accepted with conditions after its security review, each met on these pages; not built.
-The units are on the [units](0024-toolchains-in-a-verified-region-start-units.md) page; the tests of the chain are at the end of this page, its rule on the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page. The test table of the [clients](0024-toolchains-in-a-verified-region-start-clients.md) record is part of this page, and Done counts it.
+The units are on the [units](0024-toolchains-in-a-verified-region-start-units.md) page; the tests of the chain are at the end of this page, its rule on the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page. The test tables of the [clients](0024-toolchains-in-a-verified-region-start-clients.md) and [work](0024-toolchains-in-a-verified-region-start-work.md) records are part of this page, and Done counts it.
 
 A planted revert is a change to the code under test that the test must
 fail on. Each is planted once before its unit lands, by hand or by the

@@ -18,7 +18,7 @@ kernel call. Nothing here is built.
 | Page | What it holds |
 |---|---|
 | this page | the context, the decision, what the route depends on, the open items, the owner |
-| [route](0024-toolchains-in-a-verified-region-start-route.md) | the call, the checks in order with the errno of each refusal, where the bytes come from, what a killed caller leaves |
+| [route](0024-toolchains-in-a-verified-region-start-route.md) | the call, the checks in order with the errno of each refusal, where the bytes come from, what a killed caller leaves; the files of a person in and out of a root start on the [work](0024-toolchains-in-a-verified-region-start-work.md) page |
 | [ends](0024-toolchains-in-a-verified-region-start-ends.md) | what a killed caller leaves, the hashes claim, how a run ends with its starter |
 | [chain](0024-toolchains-in-a-verified-region-start-chain.md) | a program of the own bundle started by a run: depth, live count, charge, ceiling, errnos; the clients that start one and the files they read on the [clients](0024-toolchains-in-a-verified-region-start-clients.md) page |
 | [table](0024-toolchains-in-a-verified-region-start-table.md) | the release table in the trust set, its ledger and build checks, the `TOOL_TREES` rows, the rooted gate |
