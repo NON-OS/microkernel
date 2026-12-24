@@ -270,6 +270,10 @@
       "target": "ec_events"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "wake"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
