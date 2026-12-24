@@ -67,10 +67,10 @@ def main(argv=None):
     if not a.no_build:
         results.append(("build", run.prepare(build.prepare([b.name for b in plan]), a.build_timeout, a.dry_run)))
         if results[0][1] not in run.RAN:
-            return run.verdict(results, 0)
+            return run.verdict(results, 0, [b.name for b in plan])
     build_bound = None if a.no_build else a.build_timeout
     results += [(b.name, run.boot(b, a.timeout, a.dry_run, build_bound)) for b in plan]
-    return run.verdict(results, check.judge(plan, os.path.abspath(a.out), a.dry_run))
+    return run.verdict(results, check.judge(plan, os.path.abspath(a.out), a.dry_run), [b.name for b in plan])
 
 
 if __name__ == "__main__":

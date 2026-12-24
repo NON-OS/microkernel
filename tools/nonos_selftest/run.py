@@ -66,12 +66,18 @@ def boot(b, bound, dry, build_bound=None):
     return start(b.name, b.cmd, b.log, b.until, b.settle, bound, b.cwd, b.env, b.fail)
 
 
-def verdict(results, check_rc):
-    """0 every boot ran and the checker passed; 1 the checker failed, a boot
-    did not run to its end, or no boot ran at all; 2 a build failed or a tool
+def verdict(results, check_rc, planned):
+    """0 every boot of the plan (`planned`, by name) ran and the checker
+    passed; 1 the checker failed, a boot did not run to its end, a planned
+    boot has no result, or no boot ran at all; 2 a build failed or a tool
     could not start."""
     for name, how in results:
         print(f"selftest: {name}: {how}")
+    for name in planned:
+        if name not in {n for n, _ in results}:
+            print(f"selftest: {name}: did not run")
     if any(how.startswith(("build ", "cannot start")) for _, how in results) or check_rc == 2:
         return 2
-    return 0 if check_rc == 0 and results and all(h in RAN for _, h in results) else 1
+    ran = {n for n, h in results if h in RAN}
+    return 0 if check_rc == 0 and results and all(h in RAN for _, h in results) \
+        and set(planned) <= ran else 1

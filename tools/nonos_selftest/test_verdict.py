@@ -17,6 +17,8 @@
 
 """The verdict's exit codes, and a tool that cannot start; nothing boots."""
 
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -30,13 +32,22 @@ from nonos_selftest import boots, run  # noqa: E402
 
 class Verdict(unittest.TestCase):
     def test_the_exit_codes(self):
-        self.assertEqual(run.verdict([("build", "exited 0"), ("a", "seen"), ("b", "exited 0")], 0), 0)
-        self.assertEqual(run.verdict([("a", "seen")], 1), 1, "the checker failed")
-        self.assertEqual(run.verdict([("a", "bound")], 0), 1, "a boot did not finish")
-        self.assertEqual(run.verdict([("a", "exited 2")], 0), 1)
-        self.assertEqual(run.verdict([("build", "build exited 1")], 0), 2)
-        self.assertEqual(run.verdict([("a", "cannot start nix: x")], 1), 2)
-        self.assertEqual(run.verdict([("a", "seen")], 2), 2, "the checker could not read a log")
+        self.assertEqual(run.verdict([("build", "exited 0"), ("a", "seen"), ("b", "exited 0")], 0, ["a", "b"]), 0)
+        self.assertEqual(run.verdict([("a", "seen")], 1, ["a"]), 1, "the checker failed")
+        self.assertEqual(run.verdict([("a", "bound")], 0, ["a"]), 1, "a boot did not finish")
+        self.assertEqual(run.verdict([("a", "exited 2")], 0, ["a"]), 1)
+        self.assertEqual(run.verdict([("build", "build exited 1")], 0, ["a"]), 2)
+        self.assertEqual(run.verdict([("a", "cannot start nix: x")], 1, ["a"]), 2)
+        self.assertEqual(run.verdict([("a", "seen")], 2, ["a"]), 2, "the checker could not read a log")
+
+    def test_a_planned_boot_with_no_result_fails_the_run(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(run.verdict([("capsule", "seen")], 0, ["capsule", "attest"]), 1)
+            self.assertEqual(run.verdict([("build", "exited 0")], 0, ["capsule"]), 1)
+            self.assertEqual(run.verdict([], 0, []), 1, "a plan of no boot passes nothing")
+            self.assertEqual(run.verdict([("capsule", "seen"), ("attest", "seen")], 0, ["capsule", "attest"]), 0)
+        self.assertIn("selftest: attest: did not run", out.getvalue())
 
     def test_a_tool_that_cannot_start_is_said_not_raised(self):
         d = tempfile.mkdtemp()

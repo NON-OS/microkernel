@@ -35,5 +35,7 @@
  {"name": "stop-read-wrong", "file": "tools/nonos_bad_runs/checkers.py",
   "old": "lambda log: halt.fatal(log) is not None", "new": "lambda log: halt.fatal(log) is None"},
  {"name": "guard-read-wrong", "file": "tools/nonos_bad_runs/checkers.py",
-  "old": "lambda run: guard.refusal(*run) is not None", "new": "lambda run: True"}
+  "old": "lambda run: guard.refusal(*run) is not None", "new": "lambda run: True"},
+ {"name": "planned-boot-unread", "file": "tools/nonos_selftest/run.py",
+  "old": " \\\n        and set(planned) <= ran else 1", "new": " else 1"}
 ]
