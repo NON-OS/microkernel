@@ -47,6 +47,6 @@ With no unit in service every mapping request is refused rather than ignored,
 as the note above `iommu` says ([`src/memory/mod.rs:46-49`](../../src/memory/mod.rs#L46-L49 "iommu")).
 On 2026-12-20 no CI cell gives QEMU an SMMUv3, `nix run .#qemu` with `--arch
 aarch64` gives one on every boot
-([`tools/nonos_qemu/arm.py:102`](../../tools/nonos_qemu/arm.py#L102 "iommu=smmuv3")), and no
+([`tools/nonos_qemu/arm.py:105`](../../tools/nonos_qemu/arm.py#L105 "iommu=smmuv3")), and no
 log in the tree shows the driver in service
 ([aarch64 platform state](../architectures/platform-state-aarch64.md)).

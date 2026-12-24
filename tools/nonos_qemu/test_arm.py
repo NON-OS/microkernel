@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +75,16 @@ class Command(unittest.TestCase):
         self.assertIn("virtio-tablet-pci,disable-legacy=on,iommu_platform=on", c)
         self.assertIn(f"if=none,id=esp,format=raw,file=fat:rw:{os.path.abspath(self.esp)}", c)
         self.assertIn("virtio-blk-pci,drive=esp,disable-legacy=on,iommu_platform=on", c)
+
+    def test_the_gop_lane_has_a_framebuffer_and_no_gpu(self):
+        d = arm.devices("q.sock", (1920, 1080), gop_only=True)
+        self.assertEqual(d[:2], ["-device", "ramfb"])
+        self.assertFalse([a for a in d if "gpu" in a])
+        self.assertIn("virtio-keyboard-pci,disable-legacy=on,iommu_platform=on", d)
+
+    def test_a_lane_this_machine_lacks_is_refused(self):
+        why = arm.run(types.SimpleNamespace(tpm=False, lane=["nic=e1000e"]), self.esp, (1920, 1080))
+        self.assertIn("one lane, gpu=gop-only", why)
 
     def test_a_store_disk_goes_behind_the_smmu_and_a_missing_one_is_refused(self):
         store = os.path.join(self.esp, "store.img")

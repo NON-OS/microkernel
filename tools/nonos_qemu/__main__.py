@@ -47,7 +47,9 @@
                                           boot-image starts it
   nix run .#qemu -- --arch aarch64 --image target/esp-aarch64
                                           QEMU virt with edk2, a virtio GPU at
-                                          --size and virtio input (arm.py)
+                                          --size and virtio input (arm.py);
+                                          --lane gpu=gop-only: no GPU, the
+                                          framebuffer edk2 leaves alone
   DISPLAY=:99 nix run .#qemu -- --shown   full screen on that X display, with
                                           no menu bar, the serial to --serial:
                                           what nonos-drive --record films"""
