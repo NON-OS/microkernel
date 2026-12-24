@@ -39,6 +39,7 @@ mod msi_program;
 mod msi_route;
 mod msix;
 mod msix_route;
+mod msix_share;
 mod quiet;
 #[cfg(feature = "nonos-iommu-intremap")]
 mod remap;

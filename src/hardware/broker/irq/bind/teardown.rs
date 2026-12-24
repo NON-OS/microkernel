@@ -19,12 +19,17 @@
 
 use super::super::msix_ops::current_ops;
 use super::msi_program::clear;
+use super::msix_share::entries_of;
+use crate::arch::interrupt::broker::BROKER_VEC_COUNT;
 use crate::hardware::broker::pci_index;
 
+/// The entry of `device_vector` and every entry that shares its vector.
 pub(crate) fn teardown_msix_vector(device_id: u64, device_vector: u16) {
     let Some(handle) = pci_index::lookup(device_id) else { return };
     let Some(msix) = handle.msix else { return };
-    current_ops().teardown_vector(&handle.address, &msix, &handle.bars, device_vector);
+    for entry in entries_of(device_vector, msix.table_size, BROKER_VEC_COUNT) {
+        current_ops().teardown_vector(&handle.address, &msix, &handle.bars, entry);
+    }
 }
 
 pub(crate) fn disable_msix_for_device(device_id: u64) {

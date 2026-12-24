@@ -54,6 +54,7 @@ pub use dma_sync::{mk_dma_sync_for_cpu, mk_dma_sync_for_device};
 pub use hv::*;
 pub use irq::{
     mk_irq_ack, mk_irq_bind, mk_irq_poll, mk_irq_unbind, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX,
+    MK_IRQ_MSIX_CLAIM_MAX,
 };
 pub use irq_wait::{mk_irq_wait, MK_IRQ_WAIT_TIMED_OUT};
 pub use mmio::{mk_mmio_map, mk_mmio_unmap, MK_MMIO_MAP_WC};

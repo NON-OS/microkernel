@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! x86 `bind_msix`: validates an MSI-X request, allocates broker vectors,
-//! turns MSI off and programs the routed table entries, recording the run
-//! of grants.
+//! at most `MSIX_CLAIM_MAX` of them (`msix_share`), turns MSI off and
+//! programs every table entry asked for at those vectors, recording a grant
+//! for each vector.
 
 use super::super::records;
 use super::super::slots;
@@ -25,6 +26,7 @@ use super::super::validate::validate_msix_request;
 use super::grant_run::record_run;
 use super::handle_view::handle_view;
 use super::msix_route::program_routed;
+use super::msix_share::granted;
 use super::quiet::msi_off;
 use crate::arch::interrupt::broker::{vector_of, BROKER_VEC_COUNT};
 use crate::hardware::broker::pci_index;
@@ -50,10 +52,19 @@ pub(super) fn bind_msix(
     let msix = handle.msix.ok_or(IrqBindError::NoMsixCap)?;
 
     msi_off(&handle);
-    let n = req.vector_count as usize;
+    let asked = req.vector_count as usize;
+    let n = granted(asked);
+    if n < asked {
+        crate::log::info!(
+            "[IRQ] {} asked {} MSI-X vectors, given {}: its other entries share them",
+            handle.address,
+            asked,
+            n
+        );
+    }
     let base_slot = slots::try_alloc_contiguous(n).ok_or(IrqBindError::NoVector)?;
     let base_vector = vector_of(base_slot).ok_or(IrqBindError::NoVector)?;
-    match program_routed(&handle, &msix, base_vector, n) {
+    match program_routed(&handle, &msix, base_vector, n, asked) {
         Ok(irtes) => record_run(pid, &req, epoch, base_slot, base_vector, &irtes),
         Err(e) => {
             slots::free_contiguous(base_slot, n);

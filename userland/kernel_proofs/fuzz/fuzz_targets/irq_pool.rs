@@ -21,7 +21,8 @@
 //! of the model, a free of a slot or run past the pool or past `usize` frees
 //! nothing, the vectors of every run stay inside the pool, and a request let
 //! through is of the one shape its kind allows, inside the pool and the
-//! device table.
+//! device table, its entries sharing at most 16 vectors, each entry torn
+//! down by the grant of its own vector alone.
 
 #![no_main]
 
@@ -40,6 +41,8 @@ mod hardware {
     pub mod broker {
         pub mod irq {
             pub mod errors;
+            #[path = "bind/msix_share.rs"]
+            pub mod msix_share;
             #[path = "slots/bitmap.rs"]
             pub mod slots;
             pub mod types;
@@ -52,6 +55,7 @@ mod hardware {
                     slot_of, vector_of, BROKER_VEC_COUNT, BROKER_VEC_MAX,
                 };
 
+                use super::msix_share::{entries_of, granted, vector_for, MSIX_CLAIM_MAX};
                 use super::slots::{
                     free_contiguous, free_slot, try_alloc_contiguous, try_alloc_slot,
                 };
@@ -137,6 +141,19 @@ mod hardware {
                         assert!(v.msix_present && v.table_bar_in_range && v.table_bar_is_mmio);
                         assert!(v.pba_bar_in_range && v.pba_bar_is_mmio);
                         assert!(r.irq_source == 0 && !bound);
+                        // The claim's vectors: at most the cap, each entry at one of
+                        // them, and torn down by the grant of that vector alone.
+                        let given = granted(n);
+                        assert!(given >= 1 && given <= MSIX_CLAIM_MAX && given <= n);
+                        for entry in 0..n {
+                            let at = vector_for(entry, given);
+                            assert!(at < given);
+                            for g in 0..given as u16 {
+                                let mine = entries_of(g, v.msix_table_size, BROKER_VEC_COUNT)
+                                    .any(|e| usize::from(e) == entry);
+                                assert_eq!(mine, usize::from(g) == at, "entry {entry} of {n}");
+                            }
+                        }
                     }
                     let msi_present = (op[19] & 64 == 0).then_some(op[19] & 1 == 0);
                     if validate_msi_request(&r, msi_present, bound).is_ok() {
