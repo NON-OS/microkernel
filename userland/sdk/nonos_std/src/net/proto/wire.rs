@@ -32,6 +32,20 @@ pub(crate) const OP_RECV: u16 = 8;
 pub(crate) const OP_CLOSE: u16 = 9;
 pub(crate) const OP_CONNECT_HOST: u16 = 12;
 
+/// How long a connect may wait for its answer: net.sockets answers it when
+/// the handshake is done (eight seconds at most) or, off Direct, when the
+/// tunnel opens or fails (OPEN_MS), and a call timeout of zero ends at five.
+pub(crate) const CONNECT_WAIT_MS: u64 = super::OPEN_MS as u64 + 5000;
+
+/// The call timeout for `op`: a connect waits for the handshake, any other
+/// call keeps the kernel's default.
+pub(crate) fn wait_ms(op: u16) -> u64 {
+    match op {
+        OP_CONNECT | OP_CONNECT_HOST => CONNECT_WAIT_MS,
+        _ => 0,
+    }
+}
+
 pub(crate) fn frame(op: u16, body: &[u8]) -> Vec<u8> {
     let mut f = Vec::with_capacity(HDR_LEN + body.len());
     f.extend_from_slice(&MAGIC.to_le_bytes());
