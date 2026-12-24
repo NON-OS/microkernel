@@ -8,11 +8,10 @@ main for every caller.
 
 | Case | Errno | Who answers |
 |---|---|---|
-| a link op, or a request that meets a link (place page), a removal of one included, whose caller root is `Unknown`, sender 0 included | EACCES | the rooted gate, the walk |
+| any request whose caller root is `Unknown`, sender 0 included, a link op or the removal of a link included | EACCES | the rooted gate, the walk |
 | a link op, a use of a link, or a no-follow stat of one, by pid 0 acting for itself (`Kernel`); its removal of a link is served | EACCES | the rooted gate, the walk |
-| a link op by a rooted caller, or by sender 0 for one, naming a path outside its root, a tool tree included; a request by sender 0 for a rooted pid that meets a link outside the tool trees, or lands outside the root | EACCES | the rooted gate |
-| sender 0 for a rooted pid naming as sent, in an op other than the two link ops, a path in a tool tree outside its root, whether or not a link stands there | ENOENT | the tool gate, before the walk looks up any link |
-| any other request by sender 0 for a rooted pid, outside the root, meeting no link | as today: ENOENT in a tool tree, else served | the tool gate; open on the index page |
+| a link op by a rooted caller, or by sender 0 for one, naming a path outside its root, a tool tree included; any request by sender 0 for a rooted pid naming, as sent or as landed, a path outside its root, a tool tree included, link or none ([sender 0](0006-clang-lld-image-bound-root-sender-zero.md)) | EACCES | the rooted gate |
+| a caller rooted above a tool tree, or sender 0 for one, naming a path in the tree (as for a caller not rooted in that run, below); a copy, rmdir or rename of a path that holds a tool tree, by a caller the rooted gate passes | ENOENT | the tool gate, before the walk looks up any link |
 | a link path that does not normalize, for a rooted caller | EACCES | the rooted gate, as for every op |
 | a path in a tool tree by a caller not rooted in that run, the rooted gate having passed it | ENOENT | the tool gate, as today |
 | a link at the root itself, a root outside `/tmp`, a place in a hidden tree that does not hold the root | EPERM | the store, `rooted_place` |
@@ -55,7 +54,7 @@ for each of its paths; and a path that grows past 255 bytes at a hop is
 refused at that hop. A fifth, no place that holds a hidden tree, changes
 no answer on main. An unrooted caller meets a stamped link only in a root
 outside the tool trees, and is answered EACCES for every use of it; it
-may still remove it. Sender 0 acting for a rooted pid loses the unrooted
-rule it holds today for the two link ops and for every request that meets
-a link. Pid 0 acting for itself (`Kernel`) no longer makes, follows,
+may still remove it. Sender 0 acting for a rooted pid lost the unrooted
+rule here for the two link ops and every request that meets a link, and
+for every other request by [sender 0](0006-clang-lld-image-bound-root-sender-zero.md). Pid 0 acting for itself (`Kernel`) no longer makes, follows,
 reads or looks at a link; it may still remove one.

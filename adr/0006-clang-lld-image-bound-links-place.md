@@ -16,7 +16,7 @@ text. No request reads `Unknown` as unrooted; the mkdir handler takes it
 ([`root_ask.rs:51`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L51 "request_root"))
 and starts no run for it, EACCES
 ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")). `CallerRoot` covers
-`OP_SYMLINK`, `OP_READLINK`, and every request that meets a link: one on
+every request ([sender 0](0006-clang-lld-image-bound-root-sender-zero.md)); here, the two link ops and one that meets a link: one on
 the way of any path it names, at the last component of one, or at or
 below the path of a removal, either path of a rename, or either path of
 a copy:
@@ -25,11 +25,11 @@ a copy:
 - `Kernel` makes no link and uses none, EACCES; it may remove one;
 - `Rooted(R)` holds every path of the request to `within`, as sent and as
   landed, the second path of a rename too, for sender 0 as for any
-  sender, as `held` holds sender 0 once its request met a link
+  sender, as `held` holds sender 0 on every request
   ([`root_ask.rs:29`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L29 "held"));
   the four gates run on the paths as sent before the walk looks up any
-  link, so a path in a tool tree outside the root is ENOENT from the tool
-  gate whether or not a link stands there;
+  link, so a path in a tool tree outside the root is EACCES from the
+  rooted gate whether or not a link stands there;
 - the same answer reaches the rooted gate, the tool gate, the walk and the
   handler, the mkdir handler included, from the one ask of dispatch
   ([`dispatch.rs:32`](../userland/capsule_vfs/src/server/dispatch.rs#L32 "request_root")),

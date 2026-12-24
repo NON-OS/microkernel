@@ -12,12 +12,12 @@ self-test entry; what it built and what waits is on the
 The owner of an owned tree is whoever holds its name when vfs asks
 ([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
 [`live.rs:34`](../userland/capsule_vfs/src/server/fs_gate/live.rs#L34 "fn owner")).
-Outside the tool trees, sender 0 is held to no root
-([`caller_root.rs:80`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L80 "sender == 0")),
+Since [sender 0](0006-clang-lld-image-bound-root-sender-zero.md), sender 0 is held to the root of the pid it names on every request
+([`caller_root.rs:79`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L79 "within")),
 and a sender with no root reaches the rest of the store
 ([`caller_root.rs:78`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L78 "CallerRoot::Unrooted => true")).
-Inside them, since this unit, sender 0 is held to the root of the pid it
-names, pid 0 to none
+Inside the tool trees, where this unit first held sender 0 so, pid 0 is
+held to none
 ([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")),
 and a sender with no root gets ENOENT
 ([`tool_tree.rs:86`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L86 "let Some(root) = root()")).
@@ -53,7 +53,7 @@ The items below are the plan as accepted.
   unrooted sender, one rooted outside, and a pid that holds
   `tool.cc-test` on 5262 unrooted get ENOENT for every op under
   `/tmp/cc`; a sender rooted in its run reaches it; sender 0 acting for a
-  child of run A gets ENOENT under run B and under `<A>/tool/`; the vfs
+  child of run A is refused under run B and under `<A>/tool/`; the vfs
   list equals the kernel list, both read by `include_str!`);
   `kernel_proofs/src/process/local_build/tool_root_tests.rs` (the names
   check refuses both names and both reply names to the signed form and

@@ -62,7 +62,7 @@ the run liveness of finding 2 by links that go with their maker.
 | 6. The errno rows for a full budget are incomplete | condition | one row for each bound with no sweep, one for the pool after or within the gap of a sweep | [errors](0006-clang-lld-image-bound-links-errors.md) |
 | 7. An absolute target is always refused for root `/` | note | stated: for `/` every absolute text starts at `/`; test | [place](0006-clang-lld-image-bound-links-place.md#how-a-target-is-read) |
 | 8. The pool sweep is unreachable with three trees | note | stated; with every stamped link gone at maker end the sweep only closes the lag of the reaper, and the run liveness of round 2 is no longer needed | [bounds](0006-clang-lld-image-bound-links-bounds.md#when-a-link-goes) |
-| 9. Sender 0 is not held to the root when no link is met | note | recorded as open, outside this amendment | [index](0006-clang-lld-image-bound-links.md#open-outside-this-amendment) |
+| 9. Sender 0 is not held to the root when no link is met | note | recorded as open, outside this amendment; closed by [sender 0](0006-clang-lld-image-bound-root-sender-zero.md) | [sender 0](0006-clang-lld-image-bound-root-sender-zero.md) |
 | 10. `mkdir_all` makes directories above the root | note | recorded as open, outside this amendment | [index](0006-clang-lld-image-bound-links.md#open-outside-this-amendment) |
 | 11. `canon_walk.rs` goes stale at L3 | note | named in L3 | [units](0006-clang-lld-image-bound-links-units.md) |
 
