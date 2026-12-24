@@ -22,6 +22,8 @@ pub mod types;
 #[path = "../../../../../src/memory/paging/entry_store.rs"]
 pub mod entry_store;
 #[cfg(test)]
+pub mod manager;
+#[cfg(test)]
 mod one_writer_tests;
 #[path = "../../../../../src/memory/paging/table_book.rs"]
 pub mod table_book;
