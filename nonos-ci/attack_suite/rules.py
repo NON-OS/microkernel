@@ -29,7 +29,7 @@ BOOTS = {
     "attest": ("trailer-flip", "trailer-extra-cap", "trailer-kernel-kind", "trailer-stale-epoch"),
     "capsule": ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape",
                 "market-escape", "settle-escape", "reply-twice", "fault-containment", "raw-absent", "elf-reloc-straddle",
-                "copy-flood", "thread-churn", "served-alias", "page-protection"),
+                "copy-flood", "thread-churn", "served-alias", "page-protection", "map-flood"),
     "linux": ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall"),
     "lab": ("raw-escape",),
     # The stage lane (ADR 0004): the capsule boot of a kernel built with
