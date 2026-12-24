@@ -49,6 +49,7 @@ pub(super) mod peers;
 mod send_rule;
 use crate::service_policy::caps_admit;
 
+mod acpi_tests;
 mod addressed;
 mod air_gapped;
 mod audio_server_tests;

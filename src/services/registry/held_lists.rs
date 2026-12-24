@@ -83,5 +83,19 @@ pub(super) const AUDIO_CLIENTS: &[&str] = &[
     "desktop_shell",
 ];
 
+/// The ACPI service answers the power service, the shell, the I2C and GPIO
+/// capsules, and Settings in each of its windows; the capsule checks each op
+/// again, and answers Settings the read of the radio switch alone.
+pub(super) const ACPI_CLIENTS: &[&str] = &[
+    "power",
+    "desktop_shell",
+    "driver.i2c_pci0",
+    "driver.i2c_hid0",
+    "driver.gpio0",
+    "app.settings",
+    "app.settings.1",
+    "app.settings.2",
+];
+
 pub(super) const BLUETOOTH_PANELS: &[&str] =
     &["app.settings", "app.settings.1", "app.settings.2", "desktop_shell"];
