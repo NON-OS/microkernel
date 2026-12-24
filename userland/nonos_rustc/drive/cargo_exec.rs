@@ -27,7 +27,7 @@ pub fn probe(cmd: &ProcessBuilder) -> CargoResult<Output> {
     if !confine::probe(&args) {
         return refused(&format!("{}: not a probe of rustc (EPERM)", args.join(" ")));
     }
-    let (code, written) = run(rustc, cmd)?;
+    let (code, written) = run(&rustc, cmd)?;
     let status = ExitStatus::from_raw((code & 0xff) << 8);
     Ok(Output { status, stdout: written.stdout, stderr: written.stderr })
 }
@@ -50,7 +50,7 @@ impl Executor for InProcess {
         on_stderr_line: &mut dyn FnMut(&str) -> CargoResult<()>,
     ) -> CargoResult<()> {
         let Some(rustc) = RUSTC.get() else { return refused("a compile before cargo was set up") };
-        let (code, written) = run(rustc, cmd)?;
+        let (code, written) = run(&rustc, cmd)?;
         replay(&written.stdout, on_stdout_line)?;
         replay(&written.stderr, on_stderr_line)?;
         match code {

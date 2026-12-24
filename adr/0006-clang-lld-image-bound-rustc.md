@@ -29,7 +29,7 @@ scripts of the packages it takes
 steps check. Before this record cargo was itself a child, given
 rustc-test as its `RUSTC_WRAPPER`, and started the build scripts; it now
 runs in rustc-test
-([`cargo_lib.rs:48`](../userland/nonos_rustc/drive/cargo_lib.rs#L48 "build")).
+([`cargo_lib.rs:49`](../userland/nonos_rustc/drive/cargo_lib.rs#L49 "build")).
 
 ## Why the first version cannot work
 
@@ -52,7 +52,7 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
 - rustc-test links cargo as a library and builds ripgrep through
   `compile_with_exec`. Its `Executor` runs each compile command in the
   process of rustc-test with `rustc_driver`, as compile steps run
-  ([`cargo_rustc.rs:81`](../userland/nonos_rustc/drive/cargo_rustc.rs#L81 "run")),
+  ([`cargo_rustc.rs:83`](../userland/nonos_rustc/drive/cargo_rustc.rs#L83 "run")),
   one at a time (jobs 1). The environment cargo sets on each command is
   passed as `--env-set` rather than set on the process, so no rustc reads
   that of another; `-Zunstable-options --env-set` was checked with the

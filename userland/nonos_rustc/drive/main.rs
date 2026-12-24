@@ -39,6 +39,7 @@ mod pack;
 mod program;
 mod run;
 mod runner;
+mod slot;
 mod steps;
 mod streams;
 mod tree;

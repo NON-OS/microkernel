@@ -49,8 +49,8 @@ class Confine(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         self.assertEqual((w.count("compile::rustc("), w.count("NO_FEATURES")), (1, 1))
         exe = (DRIVE / "cargo_exec.rs").read_text()
-        self.assertLess(exe.index("if !confine::probe(&args)"), exe.index("let (code, written) = run(rustc, cmd)?;"))
-        self.assertEqual(exe.count("run(rustc, cmd)?"), 2)
+        self.assertLess(exe.index("if !confine::probe(&args)"), exe.index("let (code, written) = run(&rustc, cmd)?;"))
+        self.assertEqual(exe.count("run(&rustc, cmd)?"), 2)
         self.assertNotIn("std::process::Command", exe + w)
 
     def test_cargo_sees_no_variable_of_the_process_and_no_wrapper(self):
@@ -60,7 +60,7 @@ class Confine(unittest.TestCase):
         self.assertIn("JobsConfig::Integer(1)", lib)
         self.assertIn("let program = program::this(std::env::current_exe()", lib)
         self.assertNotIn("RUSTC_WRAPPER", lib)
-        self.assertIn(".set(cargo_exec::probe)", lib)
+        self.assertIn("PROBE.get_or_init(|| cargo_exec::probe);", lib)
         for name in ["config.rs", "steps.rs", "cargo_lib.rs", "cargo_rustc.rs", "compile.rs", "main.rs"]:
             self.assertNotIn("RUSTC_TEST_SYSROOT", (DRIVE / name).read_text(), name)
         self.assertFalse((DRIVE / "wrapper.rs").exists())
