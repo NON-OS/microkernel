@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each device's _PRT, one line per route.
+//! Each device's _PRT, one line per route, and each entry refused in plain
+//! words (`prt_words`).
 
 use super::eval::evaluator;
 use super::report::path;
@@ -23,7 +24,7 @@ use crate::sys::log::Line;
 use alloc::vec::Vec;
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Id;
-use nonos_aml::platform::{routes, DeviceInfo, Route};
+use nonos_aml::platform::{routes, DeviceInfo, PrtRefused, Route, PRT_MAX_ENTRIES};
 
 pub(super) fn report_routes(
     aml: &mut Aml,
@@ -35,7 +36,7 @@ pub(super) fn report_routes(
         match routes(aml, &mut evaluator(host), d.id) {
             None => {}
             Some(Ok(r)) => {
-                for x in &r {
+                for x in &r.routes {
                     let l = Line::new(b"prt ")
                         .str(path(aml, d.id).as_bytes())
                         .str(b" slot=")
@@ -46,7 +47,8 @@ pub(super) fn report_routes(
                         None => l.str(b"none").end(),
                     }
                 }
-                all.push((d.id, r));
+                refused(aml, d.id, &r.refused);
+                all.push((d.id, r.routes));
             }
             Some(Err(f)) => Line::new(b"_PRT faulted under ")
                 .str(path(aml, d.id).as_bytes())
@@ -56,4 +58,22 @@ pub(super) fn report_routes(
         }
     }
     all
+}
+
+fn refused(aml: &Aml, bridge: Id, refused: &[PrtRefused]) {
+    use super::prt_words::{why, HEAD, KEPT, LINK, REFUSED, TOO_MANY, TOO_MANY_END, UNDER};
+    let at = path(aml, bridge);
+    for r in refused {
+        let (n, why) = match r {
+            PrtRefused::Entry(n, w) => (*n, why(*w)),
+            PrtRefused::Link(n, _) => (*n, LINK),
+            PrtRefused::TooMany(n) => {
+                let l = Line::new(b"").dec(*n as u64).str(b" ").str(TOO_MANY);
+                l.dec(PRT_MAX_ENTRIES as u64).str(TOO_MANY_END).str(at.as_bytes()).end();
+                continue;
+            }
+        };
+        let l = Line::new(HEAD).dec(n as u64).str(UNDER).str(at.as_bytes()).str(REFUSED);
+        l.str(why).str(KEPT).end();
+    }
 }

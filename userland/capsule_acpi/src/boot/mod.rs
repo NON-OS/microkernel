@@ -31,6 +31,7 @@ mod osc;
 mod osc_host;
 mod pass;
 pub(crate) mod plain_words;
+mod prt_words;
 mod report;
 mod report_prt;
 mod say;

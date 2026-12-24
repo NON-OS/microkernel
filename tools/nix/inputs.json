@@ -2863,6 +2863,7 @@
    "userland/capsule_acpi/src/boot/late.rs",
    "userland/capsule_acpi/src/boot/pass.rs",
    "userland/capsule_acpi/src/boot/plain_words.rs",
+   "userland/capsule_acpi/src/boot/prt_words.rs",
    "userland/capsule_acpi/src/boot/sci.rs",
    "userland/capsule_acpi/src/boot/sci_claim.rs",
    "userland/capsule_acpi/src/buttons/lid_rule.rs",
