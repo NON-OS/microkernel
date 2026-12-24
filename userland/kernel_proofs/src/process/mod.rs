@@ -71,6 +71,9 @@ mod peer_rows_tests;
 mod foreign_answer_tests;
 #[cfg(test)]
 mod spawn_kill_tests;
+// The number a process is given is never one still held.
+#[cfg(test)]
+mod pid_alloc_tests;
 // A spawn refused at any step: no half-made process is left.
 #[cfg(test)]
 mod spawn_refused_tests;
