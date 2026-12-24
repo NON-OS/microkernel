@@ -35,6 +35,8 @@ mod death_leak_tests;
 #[cfg(test)]
 mod death_load_tests;
 #[cfg(test)]
+mod errno_reach_tests;
+#[cfg(test)]
 mod full_table_load_tests;
 #[cfg(test)]
 mod handle_close_load_tests;

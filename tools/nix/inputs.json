@@ -10332,6 +10332,8 @@
    "build_toolchain_starts.rs",
    "build_toolchain_starts_rule.rs",
    "build_trust_stage.rs",
+   "docs/kernel/object-capabilities-ipc.md",
+   "docs/kernel/object-capabilities-table.md",
    "docs/userland/linux-personality-calls.md",
    "formal/Formal/Data/CapBits.lean",
    "formal/Formal/Data/Syscalls.lean",
@@ -10957,6 +10959,8 @@
   ],
   "md": [
    "abi/driver_broker_abi_record.md",
+   "docs/kernel/object-capabilities-ipc.md",
+   "docs/kernel/object-capabilities-table.md",
    "docs/userland/linux-personality-calls.md"
   ],
   "signed": [
