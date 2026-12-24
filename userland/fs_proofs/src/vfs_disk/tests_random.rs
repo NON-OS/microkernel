@@ -20,7 +20,7 @@
 //! served that its own descriptor does not vouch for.
 
 use nonos_disk_map::{digest16, valid_name, MAX_ENTRIES, MAX_TOTAL_BYTES, STORE_BASE_LBA};
-use nonos_libc::disk;
+use nonos_libc::{disk, take_debug_lines};
 
 use super::fixture::{bytes, image, refs, Layout, BASE, ENTRY_LEN, HEADER_LEN, NAME_LEN};
 use super::run::load_counting;
@@ -96,7 +96,10 @@ fn any_table_decodes_without_panic_and_keeps_only_what_is_in_bounds() {
                 descriptor(&mut rng, floor, &BOUNDARY_LENS, &mut toc[at..at + ENTRY_LEN]);
             }
         }
-        let Ok(got) = decode(&toc, count, window) else {
+        let got = decode(&toc, count, window);
+        // The console keeps every line, and a refused slot says one.
+        take_debug_lines();
+        let Ok(got) = got else {
             assert!(len < table, "a whole table of {count} refused");
             continue;
         };
