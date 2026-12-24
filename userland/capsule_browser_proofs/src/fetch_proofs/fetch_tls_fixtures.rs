@@ -23,8 +23,9 @@ use crate::browser::tls13::TrafficKeys;
 /// Application keys chosen for the proofs, for records sealed by hand.
 pub fn app_keys() -> TrafficKeys {
     TrafficKeys::build(0x1303, |k| {
-        (k.client_secret, k.server_secret) = ([1; 32], [2; 32]);
-        (k.client_key, k.client_iv, k.server_key, k.server_iv) = ([3; 32], [4; 12], [5; 32], [6; 12]);
+        assert!(k.set(&[0; 32], &[1; 32], &[2; 32]));
+        (k.client_key, k.client_iv, k.server_key, k.server_iv) =
+            ([3; 32], [4; 12], [5; 32], [6; 12]);
         true
     })
     .expect("filled")

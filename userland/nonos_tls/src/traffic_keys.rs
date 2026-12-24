@@ -34,7 +34,7 @@ impl TrafficKeys {
     /// Keys `fill` writes into their block in place; `None`, with the block
     /// wiped, when it fails.
     pub fn build(suite: u16, fill: impl FnOnce(&mut Secrets) -> bool) -> Option<Self> {
-        let mut secrets = Box::<Secrets>::default();
+        let mut secrets = Box::new(Secrets::new(super::digest::Hash::of(suite)));
         fill(&mut secrets).then_some(Self { suite, secrets })
     }
 }

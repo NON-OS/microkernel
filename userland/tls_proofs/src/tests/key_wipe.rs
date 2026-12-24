@@ -31,15 +31,10 @@ fn read(p: *const u8, n: usize) -> Vec<u8> {
 fn a_dropped_block_of_secrets_is_zeros_where_it_lay() {
     let (handshake_secret, client_secret, server_secret) = ([1; 32], [2; 32], [3; 32]);
     let (client_key, client_iv, server_key, server_iv) = ([4; 32], [5; 12], [6; 32], [7; 12]);
-    let all = Secrets {
-        handshake_secret,
-        client_secret,
-        server_secret,
-        client_key,
-        client_iv,
-        server_key,
-        server_iv,
-    };
+    let mut all = Secrets::new(crate::digest::Hash::Sha256);
+    assert!(all.set(&handshake_secret, &client_secret, &server_secret));
+    (all.client_key, all.client_iv, all.server_key, all.server_iv) =
+        (client_key, client_iv, server_key, server_iv);
     let mut s = ManuallyDrop::new(all);
     let at = &*s as *const Secrets as *const u8;
     let size = core::mem::size_of::<Secrets>();

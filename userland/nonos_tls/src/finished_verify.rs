@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::digest::Hash;
+
 /*
  * The comparison is the MAC's own constant-time one. It was a plain array
  * equality, which stops at the first byte that differs.
  */
 /// Whether `verify_data` is the peer's Finished over the transcript hash `th`.
-pub fn verify(secret: &[u8; 32], th: &[u8; 32], verify_data: &[u8]) -> bool {
-    if verify_data.len() != 32 {
+pub fn verify(hash: Hash, secret: &[u8], th: &[u8], verify_data: &[u8]) -> bool {
+    if verify_data.len() != hash.out_len() {
         return false;
     }
-    let Some(mut key) = super::finished_key::finished_key(secret) else { return false };
-    let good = super::hmac_sha256::verify(&key, &[th], verify_data);
-    super::traffic_keys::wipe(&mut key);
-    good
+    let Some(key) = super::finished_key::finished_key(hash, secret) else { return false };
+    super::hmac::verify(hash, &key, &[th], verify_data)
 }

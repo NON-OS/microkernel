@@ -16,7 +16,9 @@
 
 //! The handshake transcript, kept as a running hash.
 
-use sha2::{Digest, Sha256};
+use sha2::{Digest as _, Sha256, Sha384};
+
+use super::digest::{Digest, Hash};
 
 /*
  * RFC 8446 section 4.4.1 only ever asks for the hash of the transcript up to
@@ -25,25 +27,48 @@ use sha2::{Digest, Sha256};
  * for the application keys. A running state answers each of those by copying
  * a hundred bytes of hash state, however long the certificate chain was.
  */
-#[derive(Clone, Default)]
-pub struct Transcript {
-    hash: Sha256,
+/*
+ * The hash is the one the suite names, so the transcript is begun once the
+ * ServerHello has named it; a HelloRetryRequest, which would have the
+ * client hash its first ClientHello before knowing, is refused.
+ */
+#[derive(Clone)]
+pub enum Transcript {
+    Sha256(Sha256),
+    Sha384(Sha384),
 }
 
 impl Transcript {
-    pub fn new() -> Self {
-        Self { hash: Sha256::new() }
+    pub fn new(hash: Hash) -> Self {
+        match hash {
+            Hash::Sha256 => Transcript::Sha256(Sha256::new()),
+            Hash::Sha384 => Transcript::Sha384(Sha384::new()),
+        }
+    }
+
+    /// The hash it runs.
+    pub fn hash(&self) -> Hash {
+        match self {
+            Transcript::Sha256(_) => Hash::Sha256,
+            Transcript::Sha384(_) => Hash::Sha384,
+        }
     }
 
     /// Append one whole handshake message.
     pub fn push(&mut self, message: &[u8]) {
-        self.hash.update(message);
+        match self {
+            Transcript::Sha256(h) => h.update(message),
+            Transcript::Sha384(h) => h.update(message),
+        }
     }
 
     /// The hash of everything pushed so far; the running state is kept.
-    pub fn digest(&self) -> [u8; 32] {
-        let mut out = [0u8; 32];
-        out.copy_from_slice(&self.hash.clone().finalize());
+    pub fn digest(&self) -> Digest {
+        let mut out = Digest::zero(self.hash());
+        match self {
+            Transcript::Sha256(h) => out.bytes_mut().copy_from_slice(&h.clone().finalize()),
+            Transcript::Sha384(h) => out.bytes_mut().copy_from_slice(&h.clone().finalize()),
+        }
         out
     }
 }

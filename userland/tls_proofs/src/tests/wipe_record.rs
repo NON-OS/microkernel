@@ -24,11 +24,18 @@ const CHACHA: &str = include_str!("../../../nonos_tls/src/chacha_record.rs");
 
 #[test]
 fn a_sealed_record_leaves_no_copy_of_its_plaintext() {
-    // Both suites wipe the copy whether or not sealing succeeded, and the
-    // AES key copy with it.
+    // Every suite wipes the copy whether or not sealing succeeded; the AES
+    // arms seal from the stored key itself, and copy no key to wipe.
     let gcm = &RECORD[RECORD.find("aes_gcm::seal(").expect("the AES-GCM arm")..];
-    assert!(before(gcm, "aes_gcm::seal(", "wipe(&mut k);\n        wipe(&mut plain);"));
+    assert!(before(
+        gcm,
+        "aes_gcm::seal(",
+        "wipe(&mut plain);\n        head.extend_from_slice(&ct?);"
+    ));
     assert!(before(gcm, "wipe(&mut plain);", "return Some(head);"));
+    assert!(!RECORD.contains("let mut k = ["), "no copy of a key");
+    // A suite no arm names returns with its copy wiped.
+    assert!(RECORD.contains("_ => {\n            wipe(&mut plain);\n            return None;"));
     let chacha = &RECORD[RECORD.find("chacha_record::seal(").expect("the ChaCha arm")..];
     assert!(before(
         chacha,

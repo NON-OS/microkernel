@@ -28,7 +28,9 @@ pub(super) fn th_finished() -> [u8; 32] {
 
 fn shared() -> [u8; 32] {
     let share = crate::server_hello::key_share(&SERVER_HELLO_RECORD[5..]).expect("share").1;
-    let crate::server_share::ServerShare::X25519(peer) = share else { panic!("RFC 8448 is x25519") };
+    let crate::server_share::ServerShare::X25519(peer) = share else {
+        panic!("RFC 8448 is x25519")
+    };
     let mut out = [0u8; 32];
     let flight = client();
     nonos_libc::crypto_x25519_shared(flight.private.as_ptr(), peer.as_ptr(), out.as_mut_ptr());
@@ -51,7 +53,8 @@ fn handshake_keys_equal_the_syscall_path_and_cost_no_round_trip() {
 #[test]
 fn application_keys_equal_the_syscall_path() {
     let (hs, th) = (hs_keys(), th_finished());
-    let expected = keys(&sys::next_stage(&hs.handshake_secret, &[0; 32]), b"ap", &th, 0x1301);
+    let base: [u8; 32] = hs.handshake_secret().try_into().expect("a SHA-256 secret");
+    let expected = keys(&sys::next_stage(&base, &[0; 32]), b"ap", &th, 0x1301);
     nonos_libc::reset();
     let ours = crate::app_keys::app_keys(&hs, &th).expect("app keys");
     assert_eq!(nonos_libc::counts().kernel_round_trips, 0, "hashing is in-process");

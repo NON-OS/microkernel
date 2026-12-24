@@ -18,7 +18,7 @@ use crate::cert_verify_msg::{constants, verify_ecdsa, verify_rsa};
 
 /// Check the server's CertificateVerify `body` against `leaf`, where `th` is
 /// the transcript hash through the Certificate message.
-pub fn verify_cert_verify(leaf: &[u8], th: &[u8; 32], body: &[u8]) -> crate::crypto_port::Checked {
+pub fn verify_cert_verify(leaf: &[u8], th: &[u8], body: &[u8]) -> crate::crypto_port::Checked {
     if body.len() < 4 {
         return Ok(false);
     }

@@ -67,10 +67,11 @@ fn a_certificate_request_is_answered_with_an_empty_certificate_then_finished() {
     let certificate = [11u8, 0, 0, 4, 0, 0, 0, 0];
     assert_eq!(&inner[..8], &certificate, "empty context echoed, no certificates");
     transcript.push(&certificate);
-    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest())
-        .expect("mac");
+    let (hash, secret) = (transcript.hash(), keys.client_secret());
+    let mac =
+        crate::finished_value::finished_value(hash, secret, &transcript.digest()).expect("mac");
     assert_eq!(&inner[8..12], &[20, 0, 0, 32]);
-    assert_eq!(&inner[12..], &mac, "the Finished covers the client's Certificate");
+    assert_eq!(&inner[12..], &*mac, "the Finished covers the client's Certificate");
 }
 
 #[test]
@@ -87,11 +88,12 @@ fn without_a_request_the_flight_is_a_bare_finished() {
     let mut wire = Wire::new();
     assert!(connect_unauthenticated(&mut wire, b"relay.example").is_ok());
     let (inner, transcript, keys) = closing_flight(&wire);
-    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest())
-        .expect("mac");
+    let (hash, secret) = (transcript.hash(), keys.client_secret());
+    let mac =
+        crate::finished_value::finished_value(hash, secret, &transcript.digest()).expect("mac");
     assert_eq!(inner.len(), 36);
     assert_eq!(&inner[..4], &[20, 0, 0, 32]);
-    assert_eq!(&inner[4..], &mac);
+    assert_eq!(&inner[4..], &*mac);
 }
 
 #[test]

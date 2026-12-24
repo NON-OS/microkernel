@@ -73,6 +73,7 @@ mod server_hello_partial;
 mod server_hello_refusal;
 mod server_hello_vectors;
 mod sha384_long_body;
+mod sha384_schedule;
 mod step_plain;
 mod stream_records;
 mod tls13;

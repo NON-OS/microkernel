@@ -33,10 +33,10 @@ fn done() -> crate::server_complete::ServerComplete {
 fn a_one_shot_reply_to_a_certificate_request_sends_the_empty_certificate_first() {
     let mut done = done();
     let certificate = alloc::vec![11u8, 0, 0, 4, 0, 0, 0, 0];
-    let mut finished_hash = done.finished_hash;
-    finished_hash[0] ^= 0x5a;
+    let mut finished_hash = done.finished_hash.clone();
+    finished_hash.bytes_mut()[0] ^= 0x5a;
     done.client_certificate = Some(certificate.clone());
-    done.finished_hash = finished_hash;
+    done.finished_hash = finished_hash.clone();
     let keys = done.handshake.clone();
     let answer = crate::handshake_state::reply(done, &request()).expect("reply");
 
@@ -47,10 +47,14 @@ fn a_one_shot_reply_to_a_certificate_request_sends_the_empty_certificate_first()
     let (inner, kind) = crate::inner_plain::split(&plain).expect("inner plaintext");
     assert_eq!(kind, 22);
     assert_eq!(&inner[..8], &certificate[..], "the empty Certificate leads");
-    let mac =
-        crate::finished_value::finished_value(&keys.client_secret, &finished_hash).expect("mac");
+    let mac = crate::finished_value::finished_value(
+        crate::digest::Hash::of(keys.suite),
+        keys.client_secret(),
+        &finished_hash,
+    )
+    .expect("mac");
     assert_eq!(&inner[8..12], &[20, 0, 0, 32]);
-    assert_eq!(&inner[12..], &mac, "the Finished covers the transcript through it");
+    assert_eq!(&inner[12..], &*mac, "the Finished covers the transcript through it");
 
     let data = &answer.flight[5 + len..];
     let first = crate::record_open::open(

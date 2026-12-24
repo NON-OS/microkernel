@@ -46,8 +46,9 @@ pub(super) fn gateway_flight() -> Vec<u8> {
     let state = keyed(SERVER_HELLO_RECORD);
     let mut transcript = state.transcript.clone();
     parts.iter().for_each(|m| transcript.push(m));
-    let secret = &state.keys.server_secret;
-    let mac = crate::finished_value::finished_value(secret, &transcript.digest()).expect("mac");
+    let (hash, secret) = (transcript.hash(), state.keys.server_secret());
+    let mac =
+        crate::finished_value::finished_value(hash, secret, &transcript.digest()).expect("mac");
     let all = [&parts[0][..], &parts[1], &parts[2], &message(20, &mac)].concat();
     sealed(&[&all], 22)
 }

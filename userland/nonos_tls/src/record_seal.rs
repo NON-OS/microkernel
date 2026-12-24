@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use super::constants::SUITE_AES128_GCM_SHA256;
+use super::constants::{SUITE_AES128_GCM_SHA256, SUITE_AES256_GCM_SHA384, SUITE_CHACHA20_SHA256};
 use super::traffic_keys::wipe;
 
 pub fn seal(
@@ -35,11 +35,18 @@ pub fn seal(
     super::push::u16(&mut head, 0x0303);
     super::push::u16(&mut head, plain.len() as u16 + 16);
     let nonce = super::nonce::nonce(iv, seq);
-    if suite == SUITE_AES128_GCM_SHA256 {
-        let mut k = [0u8; 16];
-        k.copy_from_slice(&key[..16]);
-        let ct = super::aes_gcm::seal(&k, &nonce, &head, &plain);
-        wipe(&mut k);
+    // Each suite by name: a suite no arm names seals nothing.
+    let aes_key: &[u8] = match suite {
+        SUITE_AES128_GCM_SHA256 => &key[..16],
+        SUITE_AES256_GCM_SHA384 => &key[..],
+        SUITE_CHACHA20_SHA256 => &[],
+        _ => {
+            wipe(&mut plain);
+            return None;
+        }
+    };
+    if !aes_key.is_empty() {
+        let ct = super::aes_gcm::seal(aes_key, &nonce, &head, &plain);
         wipe(&mut plain);
         head.extend_from_slice(&ct?);
         return Some(head);
