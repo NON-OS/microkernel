@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_toolkit::font::ttf::line_extra;
+
 use super::layout::{metrics, px};
 
 // The metrics of the rail. Every plate on it -- the pill of an active row, the brand
@@ -47,10 +49,11 @@ pub fn rail() -> Rail {
 
 /// The height a single line of `px` text occupies, for centring a run against
 /// an icon of a known size. The real line metrics of the toolkit are not exported to
-/// capsules, so this is the same 1.25em box the rest of the chrome assumes.
+/// capsules, so this is the same 1.25em box the rest of the chrome assumes,
+/// grown by what the chosen text size adds to the line.
 pub fn line_box(px: f32) -> u32 {
     let clamped = if px < MIN_PX { MIN_PX } else { px };
-    (clamped * 1.25) as u32
+    (clamped * 1.25) as u32 + line_extra(px)
 }
 
 /// The floor the font layer clamps every draw and every measure up to. Stated

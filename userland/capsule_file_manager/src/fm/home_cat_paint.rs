@@ -26,6 +26,7 @@ use nonos_toolkit::widgets::{draw as paint, text, Card, Rect};
 use super::home_cat_geom::{cat_cells, CatCell};
 use super::home_cats::{Cat, CATS};
 use super::home_count::count_line;
+use super::home_geom::{card_title_extra, CARD_SUB_PX, CARD_TITLE_PX};
 use super::icon_draw::draw;
 use super::layout::{font, px};
 use super::state::State;
@@ -35,12 +36,10 @@ use super::target_at::look;
 const PAD: u32 = 11;
 const ICON: u32 = 22;
 const CHEV: u32 = 12;
-const TITLE_PX: f32 = 15.0;
-const SUB_PX: f32 = 13.0;
 
 /// Draws the category row from the same cells `home_hit` tests against.
 pub fn paint_cats(state: &State, fb: &mut PaintBuffer) {
-    for cell in cat_cells(state.win_w) {
+    for cell in cat_cells(state.win_w, state.win_h) {
         card(state, fb, &cell, &CATS[cell.idx]);
     }
 }
@@ -51,7 +50,7 @@ pub fn paint_cats(state: &State, fb: &mut PaintBuffer) {
 // `Card`, which shows the hover and press of the card's target.
 fn card(state: &State, fb: &mut PaintBuffer, c: &CatCell, cat: &Cat) {
     let (r, pad, icon, chev) = (roles(), px(PAD), px(ICON), px(CHEV));
-    let (title_px, sub_px) = (font(TITLE_PX), font(SUB_PX));
+    let (title_px, sub_px) = (font(CARD_TITLE_PX), font(CARD_SUB_PX));
     let at = Rect { x: c.x, y: c.y, w: c.w, h: c.h };
     Card::new().state(look(state, Target::Cat(c.idx))).draw(fb, at);
     let (muted, ink) = (r.muted.argb(), if cat.counted { r.text } else { r.muted }.argb());
@@ -64,7 +63,7 @@ fn card(state: &State, fb: &mut PaintBuffer, c: &CatCell, cat: &Cat) {
     let _ = fb.text_ttf(tx, (head + px(6)) as i32, &title, ink, title_px);
     let line = figure(state, cat);
     let cut = text::truncate(line.as_str(), inner, sub_px);
-    let _ = fb.text_ttf(tx, (head + px(28)) as i32, &cut, muted, sub_px);
+    let _ = fb.text_ttf(tx, (head + px(28) + card_title_extra()) as i32, &cut, muted, sub_px);
 }
 
 // Recents counts the journal already held in state; a prefix card counts the
