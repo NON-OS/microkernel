@@ -81,4 +81,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "ec_events"
+path = "fuzz_targets/ec_events.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
