@@ -32,7 +32,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::core_rule::ipc::{ix, IpcError, RIGHT_SIGNAL};
 use super::core_rule::life::{open, run, Held};
@@ -269,13 +269,24 @@ fn closing_sources_under_a_wait_keeps_it_and_closing_its_object_ends_it() {
     }
     assert_eq!(threads.len() + 1, 8, "with W's leader");
     let listed = Arc::new(AtomicUsize::new(0));
-    for r in 0..CLOSES {
+    // At least CLOSES closes, and on until the others have had turns
+    // enough, however few cores they share: the floors below.
+    let until = Instant::now() + Duration::from_secs(20);
+    let mut r = 0;
+    loop {
         thread::sleep(Duration::from_micros(300));
         let mut g = world.lock().unwrap();
+        let enough = listed.load(Ordering::Relaxed) >= CLOSES
+            && g.cut >= CLOSES / 2
+            && g.taken >= CLOSES / 3;
+        if r >= CLOSES && (enough || Instant::now() > until) {
+            break;
+        }
         let n = WAITERS.iter().filter(|&&t| g.listed[t as usize]).count();
         listed.fetch_add(n, Ordering::Relaxed);
         close_note(&mut g, r);
         g.check("closing the notification");
+        r += 1;
     }
     stop.store(true, Ordering::Relaxed);
     for t in threads {
