@@ -8,9 +8,11 @@ machine costs a boot and not the rows after, and one row's output never
 satisfies another's wait."""
 
 import io
+import ipaddress
 import json
 import os
 import random
+import socket
 import sys
 import tempfile
 import unittest
@@ -238,6 +240,10 @@ class Guest:
         return True
 
 
+# The IPv4 loopback address getaddrinfo gives for localhost, from its number.
+LOOPBACK = str(ipaddress.IPv4Address(socket.INADDR_LOOPBACK))
+
+
 class TheRegistry(unittest.TestCase):
     """The rows of rows.toml, walked against guests that ran nothing or
     failed every test: not one row may pass."""
@@ -282,7 +288,23 @@ class TheRegistry(unittest.TestCase):
     def test_the_cpython_row_needs_its_last_step(self):
         digest = "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
         self.held("cpython-smoke", ['{"1": 2} 2212294583 ' + digest,
+                                    f"(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('{LOOPBACK}', 80))",
+                                    "7\n8",
                                     "ERROR: No matching distribution found for nothing-installed-here"])
+
+    def test_the_cpython_row_reads_its_socket_and_its_thread(self):
+        rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
+        conds = next(r.judge for r in rows if r.id == "cpython-smoke")
+        digest = "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+        rest = ['{"1": 2} 2212294583 ' + digest, "ERROR: No matching distribution found for nothing-installed-here"]
+        for sock in ("(<AddressFamily.AF_INET6: 10>, <SocketKind.SOCK_DGRAM: 2>, 17, '', ('::1', 80, 0, 0))",):
+            self.assertTrue(verdict(conds, "\r\n".join([*rest, sock, "7", "8"]))[0], sock)
+        typed = 'cpython -c "import threading; t = threading.Thread(target=print, args=(7,)); t.start(); t.join(); print(8)"'
+        for bad in (["socket.gaierror: [Errno -2] Name or service not known", "7", "8"],
+                    ["(<AddressFamily.AF_INET6: 10>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('::2', 80, 0, 0))", "7", "8"],
+                    ["(<AddressFamily.AF_INET6: 10>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('::1', 80, 0, 0))", typed, "8"],
+                    ["(<AddressFamily.AF_INET6: 10>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('::1', 80, 0, 0))", "8", "7"]):
+            self.assertFalse(verdict(conds, "\n".join([*rest, *bad]))[0], bad)
 
     def test_a_dead_machine_passes_no_row(self):
         rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
