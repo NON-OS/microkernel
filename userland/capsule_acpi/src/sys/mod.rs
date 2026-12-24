@@ -30,6 +30,7 @@ pub mod clock;
 pub mod device_name;
 pub mod first_pass;
 pub mod function_of;
+pub mod heap_words;
 pub mod hw_error;
 mod line_frame;
 pub mod log;

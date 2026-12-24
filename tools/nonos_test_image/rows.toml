@@ -307,6 +307,18 @@ alone = true
 pass = ["line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
 
 [[row]]
+# The ACPI service on one core and 256 MiB: it starts, ends its first publish
+# pass, and init's wait for it ends with the pass; its heap refuses nothing,
+# and nothing panics. A refusal would be said in the service's own words
+# (capsule_acpi/src/sys/heap_words.rs) and the service started again.
+id = "acpi-small"
+steps = "userland/capsule_acpi/test/acpi-small.steps"
+machine = ["--smp", "1", "--mem", "256M"]
+# Its memory and cores are its own: no other row shares the boot.
+alone = true
+pass = ["line:[ACPI] first publish pass done", "line:first publish pass in after", "line:[CENSUS] taken", "none:[HEAP] refused", "none:out of memory: the ACPI service stops", "none:no ACPI first pass in", "none:[PANIC]"]
+
+[[row]]
 # The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,
 # and never points at a USB Wi-Fi adapter, which has no driver.
 id = "wifi-none"
