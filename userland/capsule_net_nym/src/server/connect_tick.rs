@@ -33,6 +33,11 @@ pub fn connected() -> bool {
     CONNECTED.load(Ordering::Relaxed)
 }
 
+/// Whether the last idle turn found no lease, and so dialled nothing.
+pub fn offline() -> bool {
+    OFFLINE.load(Ordering::Relaxed) && !CONNECTED.load(Ordering::Relaxed)
+}
+
 /// Report that the bound gateway stopped accepting bytes.
 ///
 /// A link that had proven itself is dialled again at once. One that never

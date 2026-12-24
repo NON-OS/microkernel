@@ -29,6 +29,7 @@ mod handlers;
 mod keepalive;
 pub mod link_health;
 mod link_state;
+mod offline_wait;
 mod outbound;
 mod parse_req;
 mod pump_tick;
