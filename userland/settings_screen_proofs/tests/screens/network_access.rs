@@ -176,11 +176,11 @@ fn the_control_under_the_cursor_says_its_keys_and_its_place() {
     assert!(
         all.contains("Enter puts every app on the default") && all.ends_with(&format!("2 of {n}"))
     );
-    for i in 0..OPTIONAL.len() {
+    for (i, app) in OPTIONAL.iter().enumerate() {
         key(&mut s, KEY_DOWN);
         let line = focused_line(&s).unwrap();
         plain(&line);
-        let name = core::str::from_utf8(OPTIONAL[i].name).unwrap();
+        let name = core::str::from_utf8(app.name).unwrap();
         assert!(line.starts_with(&format!("{name}: System default. ")), "{line}");
         assert!(line.ends_with(&format!("{} of {n}", i + 3)), "{line}");
     }
