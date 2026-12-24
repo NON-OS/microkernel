@@ -150,3 +150,112 @@ mod store {
         assert!(bytes(frame, PAGE)[..512].iter().all(|&b| b == 0xC5));
     }
 }
+
+mod drive {
+    use crate::hardware::block_device::data_drive::{plug, unplug};
+    use crate::hardware::block_device::{reads, refuse, BlockDeviceError};
+    use crate::heap::refusing;
+    use crate::model::{bytes, Space, PAGE, USER_RW};
+    use crate::syscall::caps::hold_drive_roles;
+    use crate::syscall::microkernel::drive_read;
+    use crate::syscall::microkernel::errnos::{
+        ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_PERM,
+    };
+
+    const BASE: u64 = 0x40_0000;
+    const MODELS: u64 = 2;
+    const SECTORS: u64 = 64;
+
+    /// A space with one page, and a models drive of SECTORS sectors.
+    fn drive() -> (Space, u64) {
+        let space = Space::fresh();
+        let frame = space.map(BASE, PAGE, USER_RW, true);
+        bytes(frame, PAGE).fill(3);
+        let mut sector0 = [0u8; 512];
+        sector0[..8].copy_from_slice(b"NONOSPKD");
+        sector0[12..16].copy_from_slice(&2u32.to_le_bytes());
+        assert_eq!(plug(&sector0, 9, SECTORS), Some(true));
+        (space, frame)
+    }
+
+    #[test]
+    fn a_read_the_heap_cannot_hold_is_enomem_and_reaches_no_disk() {
+        let (_space, frame) = drive();
+        let before = reads();
+        let (got, asked) = refusing(|| drive_read(MODELS, 0, BASE, 1024));
+        assert_eq!((got, asked), (ERRNO_NOMEM, 1));
+        assert_eq!(reads(), before);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+        assert_eq!(drive_read(MODELS, 0, BASE, 1024), 1024);
+        assert!(bytes(frame, PAGE)[..1024].iter().all(|&b| b == 0xA7));
+    }
+
+    #[test]
+    fn a_call_refused_by_its_words_asks_no_heap_and_reads_no_disk() {
+        let (_space, frame) = drive();
+        let before = reads();
+        for (role, ptr, len, want) in [
+            (256, BASE, 512, ERRNO_INVAL),
+            (u64::MAX, BASE, 512, ERRNO_INVAL),
+            (MODELS, 0, 512, ERRNO_INVAL),
+            (MODELS, BASE, 0, ERRNO_INVAL),
+            (MODELS, BASE, 100, ERRNO_INVAL),
+            (MODELS, BASE, 32 * 1024 + 512, ERRNO_INVAL),
+            (MODELS, BASE + PAGE, 512, ERRNO_FAULT),
+            (MODELS, BASE + PAGE - 512, 1024, ERRNO_FAULT),
+            (0, BASE, 512, ERRNO_PERM),
+            (3, BASE, 512, ERRNO_PERM),
+        ] {
+            let (got, asked) = refusing(|| drive_read(role, 0, ptr, len));
+            assert_eq!((got, asked), (want, 0), "role {role} ptr {ptr:#x} len {len}");
+        }
+        hold_drive_roles(0);
+        let (got, asked) = refusing(|| drive_read(MODELS, 0, BASE, 512));
+        hold_drive_roles(0b110);
+        assert_eq!((got, asked), (ERRNO_PERM, 0), "no right to the role");
+        assert_eq!(reads(), before);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_read_past_the_drive_or_of_no_drive_moves_no_byte() {
+        let (_space, frame) = drive();
+        let before = reads();
+        assert_eq!(
+            drive_read(MODELS, SECTORS - 1, BASE, 1024),
+            ERRNO_INVAL,
+            "past its last sector"
+        );
+        assert_eq!(drive_read(MODELS, u64::MAX, BASE, 512), ERRNO_INVAL);
+        assert_eq!(drive_read(1, 0, BASE, 512), ERRNO_NODEV, "no packages drive");
+        unplug(2);
+        assert_eq!(drive_read(MODELS, 0, BASE, 512), ERRNO_NODEV, "its drive is gone");
+        assert_eq!(reads(), before, "no disk was read");
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_disk_that_refuses_answers_its_errno_and_moves_no_byte() {
+        let (_space, frame) = drive();
+        for (e, want) in
+            [(BlockDeviceError::Dead, ERRNO_NODEV), (BlockDeviceError::AccessDenied, ERRNO_ACCES)]
+        {
+            refuse(Some(e));
+            assert_eq!(drive_read(MODELS, 0, BASE, 512), want, "{e:?}");
+        }
+        refuse(None);
+        assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
+    }
+
+    #[test]
+    fn a_first_sector_that_names_no_role_is_no_drive() {
+        let mut sector0 = [0u8; 512];
+        assert_eq!(plug(&sector0, 1, 8), None, "no magic");
+        sector0[..8].copy_from_slice(b"NONOSPKD");
+        sector0[12..16].copy_from_slice(&7u32.to_le_bytes());
+        assert_eq!(plug(&sector0, 1, 8), None, "no such role");
+        sector0[12..16].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(plug(&sector0, 1, 8), Some(true));
+        assert_eq!(plug(&sector0, 2, 8), Some(false), "the role has its drive");
+    }
+}
