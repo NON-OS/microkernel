@@ -55,7 +55,11 @@ the class binding (`src/uac`, `src/bind.rs`), the isoch ops
 In a serial-debug build, `log usbnet` shows `[usbnet usb-audio]` lines (the
 shared core prefix):
 each port tried and why it was not taken, `bound` with the ids of the device,
-and `device stopped answering` when it is given back.
+and, when it is let go, one of the lines in
+[`serve/why.rs`](src/serve/why.rs#L20 "UNPLUGGED"): unplugged, unplugged while it played (what it
+had not played is dropped), or stopped answering while it played. An audio device with no
+48 kHz 16-bit stream this driver or driver.usb_mic0 can use is named with its ids
+([`uac/unplayable.rs`](src/uac/unplayable.rs#L28 "UNPLAYABLE")).
 
 ## Parts
 

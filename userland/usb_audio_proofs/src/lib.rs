@@ -29,9 +29,9 @@ mod clock_sweep;
 #[cfg(test)]
 mod answer_tests;
 #[cfg(test)]
-mod audit_tests;
-#[cfg(test)]
 mod ask;
+#[cfg(test)]
+mod audit_tests;
 #[cfg(test)]
 mod clock_sweep_tests;
 #[cfg(test)]
@@ -55,6 +55,10 @@ mod timing_tests;
 #[cfg(test)]
 mod uac2_tests;
 #[cfg(test)]
+mod unplayable_tests;
+#[cfg(test)]
 mod unplug_tests;
 #[cfg(test)]
 mod walk_tests;
+#[cfg(test)]
+mod why_tests;

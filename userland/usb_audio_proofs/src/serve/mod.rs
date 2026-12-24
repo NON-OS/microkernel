@@ -15,3 +15,5 @@ pub mod play;
 pub mod queue;
 #[path = "../../../capsule_driver_usb_audio/src/serve/reply.rs"]
 pub mod reply;
+#[path = "../../../capsule_driver_usb_audio/src/serve/why.rs"]
+pub mod why;

@@ -18,12 +18,13 @@
 //! through the driver's own reader mounted by usb_audio_proofs: a stream it
 //! picks to play is a UAC1 or UAC2 setting the descriptors name, on an OUT
 //! endpoint, and the packets it plans for one never exceed what the
-//! endpoint takes.
+//! endpoint takes. A configuration it plays is never named as one with no
+//! stream it can use.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use usb_audio_proofs::uac::{clock, outputs, playback, timing};
+use usb_audio_proofs::uac::{clock, outputs, playback, timing, unplayable};
 
 fn named(config: &[u8], interface: u8, alt: u8) -> bool {
     let mut at = 0;
@@ -43,6 +44,8 @@ fn named(config: &[u8], interface: u8, alt: u8) -> bool {
 fuzz_target!(|data: &[u8]| {
     let Some((&speed, config)) = data.split_first() else { return };
     let _ = outputs(config);
+    let refused = unplayable(&[config]);
+    assert!(!refused || playback(config).is_none(), "a device it plays is named unplayable");
     if let Some(s) = playback(config) {
         assert!(s.version == 1 || s.version == 2, "a UAC1 or UAC2 setting");
         assert!(s.ep_address & 0x80 == 0, "it plays through an OUT endpoint");

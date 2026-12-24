@@ -29,6 +29,7 @@ use super::loss::Loss;
 use super::one::serve_one;
 use super::play::{Device, Play};
 use super::reply::REPLY_MAX;
+use super::why::{unplugged as unplugged_line, STOPPED};
 use crate::bind::{bind, Speaker};
 use crate::wire::{HDR_LEN, MAX_PCM_CHUNK};
 
@@ -58,11 +59,12 @@ pub fn run() -> ! {
             lost = loss.note(feed(&mut play, b, &mut batch).is_ok());
         }
         if lost {
-            give_back(&mut bound, &mut scanner, &mut play, b"device stopped answering, given back");
+            give_back(&mut bound, &mut scanner, &mut play, STOPPED);
             loss.clear();
         }
         if unplugged(&bound, &play, &mut next_look, SEARCH_POLL_MS) {
-            give_back(&mut bound, &mut scanner, &mut play, b"device unplugged, given back");
+            let why = unplugged_line(play.running);
+            give_back(&mut bound, &mut scanner, &mut play, why);
         }
         if bound.is_none() && next_pass.expired() {
             next_pass = Deadline::after_ms(SEARCH_POLL_MS);

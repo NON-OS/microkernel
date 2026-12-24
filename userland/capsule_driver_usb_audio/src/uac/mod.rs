@@ -29,6 +29,7 @@ mod read;
 mod request;
 mod terminal;
 mod timing;
+mod unplayable;
 
 pub use alt::Stream;
 pub use clock::clock;
@@ -37,3 +38,4 @@ pub use playback::playback;
 pub use request::{get_clock, select_first, set_clock, set_rate};
 pub use terminal::{outputs, Outputs};
 pub use timing::{timing, Timing};
+pub use unplayable::{unplayable, UNPLAYABLE};
