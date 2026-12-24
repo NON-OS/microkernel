@@ -1,15 +1,16 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `data_calls` lays a window of user pages as `paths` does, and makes the
-//! user object calls and local_image's copy and digest over ranges near it:
-//! each answer is the one the call's words, the policy and the page states
-//! give, a put keeps exactly the caller's bytes, a read writes exactly what
-//! it answers and no other byte, and a refused call moves no byte either way.
+//! user object calls, MkDataFeed and local_image's copy and digest over
+//! ranges near it: each answer is the one the call's words, the policy and
+//! the page states give, a put or a feed keeps exactly the caller's bytes, a
+//! read writes exactly what it answers and no other byte, and a refused call
+//! moves no byte either way.
 
 use super::{at, expected, lay, length, snapshot, start, Draw, USER_END};
-use crate::fs::blockfs_volume::{empty, object, OBJECT_BYTE, OBJECT_MAX};
+use crate::fs::blockfs_volume::{empty, object, stream, stream_open, OBJECT_BYTE, OBJECT_MAX};
 use crate::model::{Space, PAGE};
 use crate::syscall::microkernel::data::{
-    sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
+    sys_data_feed, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
 };
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::syscall::microkernel::image::{copy_in, digest_in};
@@ -19,12 +20,15 @@ const VOLUME: i64 = -5;
 /// The longest image local_image digests, and the chunk it reads at once.
 const MAX_ELF: u64 = 256 << 20;
 const CHUNK: usize = 1 << 20;
+/// The most one MkDataFeed seals.
+const FEED_MAX: usize = 1 << 20;
 
 /// One drawn window and calls on it.
 pub fn data_calls(data: &[u8]) {
     let mut d = Draw(data);
     let space = Space::fresh();
     empty();
+    stream_open(Some(u64::MAX));
     let base = match d.below(3) {
         0 => 0x40_0000,
         1 => (USER_END + 1) - super::WINDOW * PAGE,
@@ -40,7 +44,7 @@ pub fn data_calls(data: &[u8]) {
         let id = d.below(4);
         let before = snapshot(&laid);
         let mut wrote = 0..0;
-        match d.below(6) {
+        match d.below(7) {
             0 => {
                 let had = object(id);
                 let rc = sys_user_obj_put(id, addr, len as u64);
@@ -77,6 +81,20 @@ pub fn data_calls(data: &[u8]) {
                 assert_eq!((sys_user_obj_drop(id), object(id)), (want, None));
             }
             4 => {
+                let had = stream();
+                let rc = sys_data_feed(addr, len as u64, 0);
+                if len == 0 || len > FEED_MAX || addr == 0 {
+                    assert_eq!((rc, stream()), (ERRNO_INVAL, had), "feed {addr:#x}+{len}");
+                } else if expected(states, addr, len, false).is_err() {
+                    assert_eq!((rc, stream()), (ERRNO_FAULT, had), "feed {addr:#x}+{len}");
+                } else {
+                    let (was, sum) = had.expect("a stream begun");
+                    let sum = sum + range(addr, len).iter().map(|&b| u64::from(b)).sum::<u64>();
+                    let now = was + len as u64;
+                    assert_eq!((rc, stream()), (now as i64, Some((now, sum))), "feed");
+                }
+            }
+            5 => {
                 let cap = 1 + d.below(3 * PAGE) as usize;
                 let got = copy_in(addr, len as u64, cap);
                 if len == 0 || len > cap {

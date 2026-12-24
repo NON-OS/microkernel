@@ -469,3 +469,85 @@ mod image {
         assert!(!within_own_authority(1));
     }
 }
+
+mod feed {
+    use crate::fs::blockfs_volume::{stream, stream_open};
+    use crate::heap::refusing;
+    use crate::model::{bytes, unmap, Space, PAGE, USER_RW};
+    use crate::syscall::caps::hold_stream_import;
+    use crate::syscall::microkernel::data::sys_data_feed;
+    use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
+
+    const BASE: u64 = 0x40_0000;
+    /// Pages mapped from BASE: two pieces of 64 KiB and a page more.
+    const PAGES: u64 = 33;
+
+    /// A space of PAGES pages, each byte 1, and a stream begun for 1 MiB.
+    fn fed() -> Space {
+        let space = Space::fresh();
+        for i in 0..PAGES {
+            bytes(space.map(BASE + i * PAGE, PAGE, USER_RW, true), PAGE).fill(1);
+        }
+        stream_open(Some(1 << 20));
+        space
+    }
+
+    #[test]
+    fn a_feed_seals_every_byte_of_the_caller_piece_by_piece() {
+        let _space = fed();
+        let len = PAGES * PAGE - 100;
+        assert_eq!(sys_data_feed(BASE + 50, len, 0), len as i64);
+        assert_eq!(stream(), Some((len, len)), "every byte, once");
+        assert_eq!(sys_data_feed(BASE, 10, 2), len as i64 + 10, "put down with its mark");
+        assert_eq!(stream(), None);
+        assert_eq!(sys_data_feed(BASE, 10, 0), ERRNO_INVAL, "no stream begun");
+    }
+
+    #[test]
+    fn a_feed_refused_by_its_words_asks_no_heap_and_seals_nothing() {
+        let _space = fed();
+        let end = BASE + PAGES * PAGE;
+        for (buf, len, fin, want) in [
+            (BASE, (1 << 20) + 1, 0, ERRNO_INVAL),
+            (BASE, u64::MAX, 0, ERRNO_INVAL),
+            (BASE, 16, 3, ERRNO_INVAL),
+            (BASE, 0, 0, ERRNO_INVAL),
+            (0, 16, 0, ERRNO_INVAL),
+            (end, 16, 0, ERRNO_FAULT),
+            (end - 8, 16, 0, ERRNO_FAULT),
+            (BASE, PAGES * PAGE + 1, 0, ERRNO_FAULT),
+            (0xFFFF_8000_0000_0000, 16, 0, ERRNO_FAULT),
+            (u64::MAX - 7, 16, 0, ERRNO_FAULT),
+        ] {
+            let (got, asked) = refusing(|| sys_data_feed(buf, len, fin));
+            assert_eq!((got, asked), (want, 0), "buf {buf:#x} len {len} end {fin}");
+        }
+        hold_stream_import(false);
+        let (got, asked) = refusing(|| sys_data_feed(BASE, 16, 0));
+        hold_stream_import(true);
+        assert_eq!((got, asked), (ERRNO_PERM, 0), "no StreamImport");
+        assert_eq!(stream(), Some((0, 0)), "nothing was sealed");
+    }
+
+    #[test]
+    fn a_piece_the_heap_cannot_hold_is_enomem_and_seals_nothing() {
+        let _space = fed();
+        let (got, asked) = refusing(|| sys_data_feed(BASE, 2 * PAGE, 0));
+        assert_eq!((got, asked), (ERRNO_NOMEM, 1));
+        assert_eq!(stream(), Some((0, 0)));
+        assert_eq!(sys_data_feed(BASE, 2 * PAGE, 0), 2 * PAGE as i64);
+    }
+
+    #[test]
+    fn a_piece_unmapped_under_the_feed_is_efault_after_the_pieces_before_it() {
+        let space = fed();
+        // Taken out once the first piece is sealed, before the second is read.
+        space.on_serve(|_| {
+            if stream() == Some((16 * PAGE, 16 * PAGE)) {
+                unmap(BASE + 20 * PAGE);
+            }
+        });
+        assert_eq!(sys_data_feed(BASE, PAGES * PAGE, 0), ERRNO_FAULT);
+        assert_eq!(stream(), Some((16 * PAGE, 16 * PAGE)), "the first piece alone");
+    }
+}

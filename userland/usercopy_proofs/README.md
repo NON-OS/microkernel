@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:63`](src/lib.rs#L63 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:69`](src/lib.rs#L69 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -33,11 +33,11 @@ the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questio
   No byte reaches the frame after it left
   ([`check.rs:321`](src/check.rs#L321 "a byte reached a frame")), a refused copy has moved a
   prefix and nothing else, and a reader answers with every byte or none.
-- `data_calls` ([`data.rs:24`](src/check/data.rs#L24 "pub fn data_calls")): the same windows,
-  and the user object calls and local_image's copy and digest on ranges near them.
-  Each answers as the call's words, the policy and the page states say, a put keeps
-  exactly the caller's bytes, a read writes exactly what it answers, and a refused
-  call moves no byte either way.
+- `data_calls` ([`data.rs:27`](src/check/data.rs#L27 "pub fn data_calls")): the same windows,
+  and the user object calls, MkDataFeed and local_image's copy and digest on ranges
+  near them. Each answers as the call's words, the policy and the page states say, a
+  put or a feed keeps exactly the caller's bytes, a read writes exactly what it
+  answers, and a refused call moves no byte either way.
 
 `src/tests/edges.rs` names the cases: a range that wraps, one that ends one
 byte into the kernel half with its user part mapped, a gap in the middle, a
@@ -60,7 +60,8 @@ test heap refuses every allocation of a thread that asks it to, and counts them
 (`src/syscall/microkernel/data/read_bounce.rs`), the buffers of MkStoreRead
 (`src/syscall/microkernel/store_read.rs`) and MkDriveRead
 (`src/syscall/microkernel/drive_read.rs`), the buffers of the user object calls
-(`src/syscall/microkernel/data/user_obj.rs`), the usercopy `take_buffer` and the
+(`src/syscall/microkernel/data/user_obj.rs`), the piece of MkDataFeed
+(`src/syscall/microkernel/data/feed.rs`), the usercopy `take_buffer` and the
 `Payload` of `src/ipc/nonos_channel` each answer ENOMEM and move no byte, where an
 infallible allocation would end in the OOM path; a range the caller does not hold is
 refused before the heap is asked. The volume behind the data read and the store
@@ -71,7 +72,10 @@ refuses one without the right to its role, of no drive or past the drive's last 
 the same way, over drives kept by role with their rule as it ships. The user object
 calls refuse one without UserFiles or an open volume, a length past 1 MiB and a range
 the caller does not hold before the heap is asked or the volume reached, over a
-stand-in volume that keeps each object by its length and byte sum alone.
+stand-in volume that keeps each object by its length and byte sum alone. MkDataFeed
+refuses one without StreamImport, a length past 1 MiB and a range the caller does not
+hold before it takes its piece, and a page taken out under it leaves the pieces before
+it sealed and none after.
 `src/syscall/microkernel/local_image.rs`, which gives the local sign, verify and grant
 calls the BLAKE3 of an image and a copy of a short argument, is mounted with its
 `digest/`: an image is digested whole across its 1 MiB chunks, a length out of bounds

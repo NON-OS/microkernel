@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The rights of the caller, as a call asks for them: each thread holds
-//! StoreWrite, UserFiles and the rights of both drive roles unless a test
+//! StoreWrite, UserFiles, StreamImport and the rights of both drive roles unless a test
 //! takes them, and the capability bits a test gives it, none at first.
 
 use std::cell::Cell;
@@ -9,6 +9,7 @@ thread_local! {
     static STORE_WRITE: Cell<bool> = const { Cell::new(true) };
     static DRIVE_ROLES: Cell<u8> = const { Cell::new(0b110) };
     static USER_FILES: Cell<bool> = const { Cell::new(true) };
+    static STREAM_IMPORT: Cell<bool> = const { Cell::new(true) };
     static PERMISSIONS: Cell<u64> = const { Cell::new(0) };
 }
 
@@ -28,6 +29,10 @@ impl Caps {
 
     pub fn can_user_files(&self) -> bool {
         USER_FILES.with(Cell::get)
+    }
+
+    pub fn can_stream_import(&self) -> bool {
+        STREAM_IMPORT.with(Cell::get)
     }
 }
 
@@ -53,4 +58,9 @@ pub fn hold_user_files(on: bool) {
 /// The capability bits this thread holds.
 pub fn hold_permissions(bits: u64) {
     PERMISSIONS.with(|p| p.set(bits));
+}
+
+/// Give this thread StreamImport, or take it away.
+pub fn hold_stream_import(on: bool) {
+    STREAM_IMPORT.with(|u| u.set(on));
 }

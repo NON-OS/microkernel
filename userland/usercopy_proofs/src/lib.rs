@@ -34,6 +34,12 @@ pub mod hardware;
 pub mod heap;
 pub mod log;
 pub mod memory;
+/// The calling process: always one, with a number of its own.
+pub mod process {
+    pub fn current_pid() -> Option<u32> {
+        Some(7)
+    }
+}
 pub mod model;
 pub mod smp;
 pub mod syscall;

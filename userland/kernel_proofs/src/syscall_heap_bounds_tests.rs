@@ -56,7 +56,7 @@ const SITES: &[(&str, &str, &str)] = &[
         ".resize(len as usize, 0u8)",
         "try_reserve_exact(len as usize)",
     ),
-    ("microkernel/data/feed.rs", "vec![0u8; len.min(PIECE) as usize]", "len.min(PIECE)"),
+    ("microkernel/data/feed.rs", ".resize(size, 0u8)", "take_buffer(size)"),
     (
         "microkernel/data/read_bounce.rs",
         ".resize(bounce.len() + step, 0u8)",

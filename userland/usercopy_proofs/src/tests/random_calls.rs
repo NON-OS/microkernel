@@ -2,19 +2,20 @@
 //! The call paths mounted here driven with random arguments, on one thread
 //! and on eight: the crypto calls' array and vector readers and their
 //! result writers, the payload an IPC send copies in, the bounce of a data
-//! read, MkStoreRead, MkDriveRead, the four user object calls, the image
-//! digest and copy of local_image and the usercopy take_buffer, over a
-//! space with pages mapped and pages not. No call panics, each refusal is
-//! EINVAL, EFAULT or ENOMEM, an answer reads or writes only what it says, and
-//! the heap of the thread is back where it started once the answers are
-//! dropped.
+//! read, MkStoreRead, MkDriveRead, the four user object calls, MkDataFeed,
+//! the image digest and copy of local_image and the usercopy take_buffer,
+//! over a space with pages mapped and pages not. No call panics, each
+//! refusal is EINVAL, EFAULT or ENOMEM, an answer reads or writes only what
+//! it says, and the heap of the thread is back where it started once the
+//! answers are dropped.
 
 use crate::hardware::block_device::data_drive::plug;
 use crate::heap::live;
 use crate::model::{bytes, Space, PAGE, USER_RW};
 use crate::syscall::dispatch::crypto::{read_array32, read_vec, write};
 use crate::syscall::microkernel::data::{
-    read_to_caller, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
+    read_to_caller, sys_data_feed, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read,
+    sys_user_obj_size,
 };
 use crate::syscall::microkernel::image::{copy_in, digest_in};
 use crate::syscall::microkernel::{drive_read, ipc_copy_in, store_read};
@@ -80,11 +81,12 @@ fn run(seed: u64) {
     sector0[..8].copy_from_slice(b"NONOSPKD");
     sector0[12..16].copy_from_slice(&2u32.to_le_bytes());
     let _ = plug(&sector0, 1, 64);
+    crate::fs::blockfs_volume::stream_open(Some(u64::MAX));
     let mut rng = Rng(seed | 1);
     let start = live();
     for _ in 0..CALLS {
         let (ptr, len) = (rng.ptr(), rng.len());
-        match rng.next() % 10 {
+        match rng.next() % 11 {
             0 => {
                 for got in read_array32(ptr) {
                     refused(got.err().unwrap_or(0), "read_array");
@@ -167,6 +169,13 @@ fn run(seed: u64) {
                     }
                     Err(e) => refused(e, "image copy_in"),
                 }
+            }
+            9 => {
+                let rc = sys_data_feed(ptr, len, rng.next() % 4);
+                assert!(
+                    rc >= 0 || [-1, -5, -27, -115].contains(&rc) || REFUSALS.contains(&rc),
+                    "feed answered {rc}"
+                );
             }
             _ => {
                 if let Ok(b) = take_buffer((len % (1 << 20)) as usize) {

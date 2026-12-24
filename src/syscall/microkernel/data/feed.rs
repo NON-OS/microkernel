@@ -22,9 +22,7 @@
 //! down with its mark saved. Returns how far the stream has come, or the
 //! the size of the file once finished. Needs StreamImport.
 
-use alloc::vec;
-
-use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 use super::feed_errno::feed_errno;
 use super::feed_piece::next_piece;
 use crate::fs::blockfs_volume::{stream_finish, stream_write};
@@ -41,7 +39,14 @@ pub fn sys_data_feed(buf: u64, len: u64, end: u64) -> i64 {
     if len > MAX_FEED || end > 2 || (len == 0 && end == 0) || (len > 0 && buf == 0) {
         return ERRNO_INVAL;
     }
-    let mut piece = vec![0u8; len.min(PIECE) as usize];
+    // The caller's range is checked before a piece is taken for it, and the
+    // piece is taken fallibly: one the heap cannot hold is ENOMEM.
+    if len > 0 && crate::usercopy::validate_user_read(buf, len as usize).is_err() {
+        return ERRNO_FAULT;
+    }
+    let size = len.min(PIECE) as usize;
+    let Ok(mut piece) = crate::usercopy::take_buffer(size) else { return ERRNO_NOMEM };
+    piece.resize(size, 0u8);
     let (mut done, mut at) = (0u64, 0u64);
     while done < len {
         /*
