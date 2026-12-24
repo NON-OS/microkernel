@@ -53,9 +53,12 @@ CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
 MAX_PEERS = 64
 WILD_AT = 2
-# Sends by port that are meant to be refused, never listed: the attack capsule
-# proves the peer list refuses a service its capabilities would admit.
-OFF_LIST = {"capsule_attack": {"wm"}}
+# Names in a capsule's code that are never a send of it, so never listed; a
+# send to one is refused. The attack capsule proves the peer list refuses a
+# service its capabilities would admit (wm). The stage reaper reads the names
+# of the processes it waits for with MkProcStat (spawn_proof), and links
+# libc's admin::restart without calling it (power).
+OFF_LIST = {"capsule_attack": {"wm"}, "capsule_stage_reaper": {"spawn_proof", "power"}}
 PORT_CONST = re.compile(rb'const\s+\w*PORT\w*\s*:\s*u\d+\s*=\s*(\d[\d_]*)\s*;')
 # Never written as root.*: each network service and driver a capsule may reach is named.
 NAMED_ROOTS = {"net", "driver"}

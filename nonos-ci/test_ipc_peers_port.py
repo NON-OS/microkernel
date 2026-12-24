@@ -58,7 +58,11 @@ class Ported(unittest.TestCase):
             self.assertTrue(any(ipc_peers.covers(p, n) for p in peers), n)
 
     def test_a_send_meant_to_be_refused_stays_off_the_list(self):
-        self.assertEqual(ipc_peers.OFF_LIST, {"capsule_attack": {"wm"}})
+        # Each name kept off a list is one the capsule never sends to: the
+        # attack capsule's refused wm, the stage reaper's process names read
+        # with MkProcStat (spawn_proof) and libc's uncalled restart (power).
+        self.assertEqual(ipc_peers.OFF_LIST, {"capsule_attack": {"wm"},
+                                              "capsule_stage_reaper": {"spawn_proof", "power"}})
 
 
 if __name__ == "__main__":
