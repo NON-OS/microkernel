@@ -31,13 +31,17 @@ nixpkgs built: the toolchains are the same store paths in both builds
 and are not this tree's to reproduce."""
 
 import hashlib
+import json
 import os
 import re
+import struct
 
 STORE = "/nix/store"
 # The signature of the public binary cache, on what nixpkgs builds.
 PUBLIC = "cache.nixos.org-1:"
 DIFFERS = re.compile(r"output '(/nix/store/[^']+)' differs from '(/nix/store/[^']+)'")
+# The pack of tools/nonos_ruby/pack.py, the format of every NONOS-TOOLS pack.
+PACK = b"NRTPACK1"
 
 
 def absolute(path):
@@ -122,4 +126,67 @@ def named(first, second):
             lines.append(f"{rel}: only in the second build")
         elif a[rel] != b[rel]:
             lines.append(f"{rel}: differs")
+            if rel.endswith(".pack"):
+                lines += [f"  {line}" for line in inside(os.path.join(first, rel), os.path.join(second, rel))]
     return lines
+
+
+def packs(store_json):
+    """The slug of each upstream build a NONOS-TOOLS pack comes from: every
+    entry of tools/nix/store.json laid under /toolchains/, in order."""
+    with open(store_json) as f:
+        groups = json.load(f)
+    out = []
+    for entries in groups.values():
+        for e in entries:
+            if e["path"].startswith("/toolchains/"):
+                m = re.fullmatch(r"target/upstream-([^/]+)/.+", e["file"])
+                if not m:
+                    raise ValueError(f"{e['path']} comes from no upstream build: {e['file']}")
+                out.append(m.group(1))
+    return sorted(set(out))
+
+
+def members(path):
+    """{name: sha256} of each file in a pack, or None when `path` is no
+    whole pack."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    if not raw.startswith(PACK):
+        return None
+    out, at = {}, len(PACK)
+    while at + 4 <= len(raw):
+        (n,) = struct.unpack_from("<I", raw, at)
+        at += 4
+        if n == 0:
+            return out if at == len(raw) else None
+        name, at = raw[at:at + n].decode("utf-8", "replace"), at + n
+        if at + 4 > len(raw):
+            return None
+        (size,) = struct.unpack_from("<I", raw, at)
+        at += 4
+        if at + size > len(raw):
+            return None
+        out[name] = hashlib.sha256(raw[at:at + size]).hexdigest()
+        at += size
+    return None
+
+
+def inside(first, second):
+    """A line for each file that differs between two packs; [] when either
+    is no pack."""
+    a, b = members(first), members(second)
+    if a is None or b is None:
+        return []
+    lines = []
+    for name in sorted(set(a) | set(b)):
+        if name not in b:
+            lines.append(f"{name}: only in the first pack")
+        elif name not in a:
+            lines.append(f"{name}: only in the second pack")
+        elif a[name] != b[name]:
+            lines.append(f"{name}: differs")
+    if not lines and list(a) != list(b):
+        lines.append("the same files in another order")
+    return lines
+
