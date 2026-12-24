@@ -757,6 +757,10 @@
       "target": "brotli_decompress"
     },
     {
+      "crate": "userland/inflate",
+      "target": "streams"
+    },
+    {
       "crate": "userland/capsule_audio_player",
       "target": "minimp3_frames"
     },
