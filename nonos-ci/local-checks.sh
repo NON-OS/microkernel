@@ -132,6 +132,7 @@ step "safety comments" safety
 step "lint switches" python3 scripts/check_allows.py --since "$base"
 step "path locks" python3 scripts/check_path_locks.py
 step "STARKs pin" starks
+step "STARKs red team" redteam
 step "host signer stays on the host" python3 scripts/check_sign_host_only.py
 step "documentation" bash nonos-ci/check-docs.sh "$(git merge-base "$base" HEAD)"
 step "demo screens build" screens
