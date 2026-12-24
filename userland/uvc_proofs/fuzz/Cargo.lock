@@ -70,6 +70,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_mac"
+version = "0.3.0"
+
+[[package]]
 name = "nonos_uvc"
 version = "0.3.0"
 
@@ -86,9 +90,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "usbnet_proofs"
+version = "0.3.0"
+dependencies = [
+ "nonos_mac",
+ "usbnet_proofs_libc_shim",
+]
+
+[[package]]
+name = "usbnet_proofs_libc_shim"
+version = "0.1.0"
+
+[[package]]
+name = "uvc_proofs"
+version = "0.3.0"
+dependencies = [
+ "nonos_uvc",
+ "usbnet_proofs",
+]
+
+[[package]]
 name = "uvc_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "nonos_uvc",
+ "uvc_proofs",
 ]

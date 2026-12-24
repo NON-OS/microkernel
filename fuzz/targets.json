@@ -1593,6 +1593,10 @@
     {
       "crate": "userland/emmc_proofs",
       "target": "emmc_card_regs"
+    },
+    {
+      "crate": "userland/uvc_proofs",
+      "target": "uvc_camera"
     }
   ],
   "not_in_ci": [
