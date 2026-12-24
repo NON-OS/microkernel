@@ -7,7 +7,8 @@
 # on stand-in steps: results print in the order the steps were named however
 # they finish, a failing step fails the run with its own last lines, a step
 # that dies before it leaves an exit status fails, notes of a passing step
-# are kept, and two slow steps run at once.
+# are kept, two slow steps run at once, and one line says where the time
+# went, the slowest step first.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 d="$(mktemp -d)"
@@ -26,7 +27,8 @@ want() { # NAME TEXT OUTPUT
 out="$(run 'step slow sleep 0.6; step quick true')"
 want order "local-checks: ok   slow
 local-checks: ok   quick
-fail=0" "$out"
+local-checks: time" "$out"
+want order-passes "fail=0" "$out"
 
 out="$(run 'step good true; step bad sh -c "echo first; echo why it broke; exit 3"; step after true')"
 want failure "local-checks: FAIL bad (exit 3)" "$out"
@@ -38,7 +40,7 @@ local-checks: FAIL bad (exit 3)
     first
     why it broke
 local-checks: ok   after
-fail=1" "$out"
+local-checks: time" "$out"
 
 # The job's own shell is killed, so it never writes an exit status.
 out="$(run 'gone() { kill -9 "$(cut -d" " -f4 /proc/$BASHPID/stat)"; }; step gone gone')"
@@ -48,6 +50,13 @@ want died-fails "fail=1" "$out"
 out="$(run 'step noted echo "unit-check: note long.rs is long"')"
 want note "local-checks: ok   noted
     unit-check: note long.rs is long" "$out"
+
+out="$(run 'step quick true; step slow sleep 2; step mid sleep 1')"
+want took "local-checks: time slow 2 s, mid 1 s, quick 0 s" "$out"
+out="$(run 'sleep 1.2; step late true')"
+want took-from-its-start "local-checks: time late 0 s" "$out"
+out="$(run 'gone() { kill -9 "$(cut -d" " -f4 /proc/$BASHPID/stat)"; }; step quick true; step gone gone')"
+want took-unknown "local-checks: time quick 0 s, gone ? s" "$out"
 
 start="$(date +%s%N)"
 out="$(run 'step a sleep 1; step b sleep 1; step c sleep 1')"
