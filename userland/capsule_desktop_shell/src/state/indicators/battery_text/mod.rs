@@ -25,7 +25,7 @@ mod tip;
 
 pub use label::{label, LABEL_MAX};
 pub use reading::{Ac, Battery};
-pub use spoken::{battery_spoken, net_spoken, SPOKEN_MAX};
+pub use spoken::{battery_low, battery_spoken, net_spoken, SPOKEN_MAX};
 #[cfg(test)]
 pub use spoken::{LOW_PERCENT, NET_NO_INTERNET, NET_OFFLINE, NET_ONLINE};
 pub use tip::{tip, BarIcon};

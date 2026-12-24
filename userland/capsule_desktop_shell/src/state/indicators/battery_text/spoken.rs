@@ -61,6 +61,13 @@ fn percent(buf: &mut [u8; SPOKEN_MAX], p: u32) -> usize {
     put(buf, n, b"%")
 }
 
+/// Whether the battery is low and no charger is in: what the line ends
+/// "low: plug in the charger" for, and the lock screen says in its warning
+/// colour.
+pub fn battery_low(b: Battery, ac: Ac) -> bool {
+    matches!(b, Battery::Percent(p) if p <= LOW_PERCENT && ac != Ac::Online)
+}
+
 /// The battery icon's line, from the reading and what firmware says of the
 /// charger: "Battery 57%", "Battery 8%, low: plug in the charger",
 /// "Battery 57%, charging", "Battery 100%, full", "Battery 57%, plugged in,
@@ -78,7 +85,7 @@ pub fn battery_spoken(b: Battery, ac: Ac, buf: &mut [u8; SPOKEN_MAX]) -> usize {
         (true, true, _) => b", full",
         (false, _, true) => b", charging",
         (false, true, false) => b", plugged in, not charging",
-        (_, false, _) if p <= LOW_PERCENT => b", low: plug in the charger",
+        _ if battery_low(b, ac) => b", low: plug in the charger",
         _ => b"",
     };
     put(buf, n, tail)
