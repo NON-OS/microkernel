@@ -47,6 +47,7 @@ pub mod start_check;
 pub mod start_rule;
 pub mod tool_admit;
 pub mod tool_again;
+pub mod tool_ceiling;
 pub mod tool_peers;
 pub mod tool_trees;
 pub mod tool_why;
