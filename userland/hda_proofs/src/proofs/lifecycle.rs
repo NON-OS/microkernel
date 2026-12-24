@@ -33,6 +33,7 @@ mod mark_tests;
 mod quiesce_order_tests;
 mod refusal_master_tests;
 mod reset_hold_tests;
+mod short_grant_tests;
 mod stop_tests;
 pub mod teardown;
 mod teardown_fault_tests;
