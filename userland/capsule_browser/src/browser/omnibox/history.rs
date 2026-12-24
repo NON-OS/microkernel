@@ -37,6 +37,14 @@ impl History {
         self.entries.get(self.index).map(String::as_str)
     }
 
+    /* Clearing history: the page on screen stays, and nothing is left to go
+     * back or forward to. */
+    pub fn keep_current(&mut self) {
+        let current = self.current().map(String::from);
+        self.entries = current.into_iter().collect();
+        self.index = 0;
+    }
+
     /* A new visit: forward entries are dropped, and loading the address
      * already shown adds nothing. */
     pub fn push(&mut self, url: &str) {

@@ -14,10 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_app_skeleton::log_line::{say, Line};
+
+use crate::browser::fetch::{load_log, NetWire};
+use crate::browser::net::forget_addresses;
 use crate::browser::shell::settings_ui::{press, Press};
 use crate::browser::shell::store;
 use crate::browser::shell::types::DlState;
 use crate::browser::shell::Shell;
+use crate::browser::tabs::Tabs;
 use crate::browser::ui::settings_geom::Control;
 
 /// Clear history now, Clear download list and Remove all bookmarks. The
@@ -25,9 +30,9 @@ use crate::browser::ui::settings_geom::Control;
 /// record when it lands; the files on disk stay. Removing the bookmarks
 /// takes a second click, and is saved so another window's merge does not
 /// bring them back.
-pub(super) fn clear(shell: &mut Shell, ctl: Control) {
+pub(super) fn clear(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
     match ctl {
-        Control::ClearHistory => shell.visits.clear(),
+        Control::ClearHistory => clear_history(tabs, shell),
         Control::ClearDownloads => shell.downloads.retain(|d| d.state == DlState::Saving),
         _ => match press(shell.settings.armed, shell.bookmarks.len()) {
             Press::Arm => shell.settings.armed = true,
@@ -40,3 +45,23 @@ pub(super) fn clear(shell: &mut Shell, ctl: Control) {
         },
     }
 }
+
+/* Everything that says where this window has been goes: the visits the
+ * History page lists, each tab's way back and forward (the page on screen
+ * stays), the page loads about:loads keeps, the addresses remembered for
+ * the hosts lately visited, and the connections each tab keeps open to
+ * them. None of it was ever written to disk or sent anywhere. */
+fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
+    shell.visits.clear();
+    for tab in tabs.list.iter_mut() {
+        tab.ui.history.keep_current();
+        tab.pool.close_idle(&mut NetWire(tab.sockets_port));
+    }
+    load_log::clear();
+    forget_addresses();
+    let _ = say(&Line::new(b"BROWSER").text(CLEARED.as_bytes()));
+}
+
+/// What a screen reader is to be given once history is cleared.
+pub const CLEARED: &str =
+    "History cleared: visits, back and forward, page loads and remembered addresses";

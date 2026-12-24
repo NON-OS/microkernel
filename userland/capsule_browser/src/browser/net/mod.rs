@@ -39,7 +39,7 @@ pub use lookup::lookup;
 pub use parse_ipv4::parse_ipv4;
 pub use recv_kind::{Recv, Source};
 pub use resolve::resolve;
-pub use resolve_cache::cached;
+pub use resolve_cache::{cached, forget_all as forget_addresses};
 pub use socket_close::socket_close;
 pub use socket_connect_host::{socket_connect_host, E_NO_DNS};
 pub use socket_connect_nb::socket_connect_nb;

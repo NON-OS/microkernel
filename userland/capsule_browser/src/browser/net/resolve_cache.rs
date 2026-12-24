@@ -35,6 +35,12 @@ pub fn cached(host: &str) -> Option<[u8; 4]> {
     (now.wrapping_sub(*at) < KEEP_MS).then_some(*ip)
 }
 
+/// Forget every remembered address, as clearing history does: the names
+/// held are the hosts lately visited.
+pub fn forget_all() {
+    NAMES.lock().clear();
+}
+
 pub fn remember(host: &str, ip: [u8; 4]) {
     let now = nonos_libc::mk_uptime_ms();
     let mut names = NAMES.lock();

@@ -37,7 +37,7 @@ pub(super) fn act(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
         Control::Search(i) => return super::search_act::pick(tabs, shell, i),
         Control::SearchUse => return super::search_act::apply(tabs, shell),
         Control::ClearHistory | Control::ClearDownloads | Control::RemoveBookmarks => {
-            return super::privacy::clear(shell, ctl);
+            return super::privacy::clear(tabs, shell, ctl);
         }
         Control::ReaderTheme(i) => shell.reader.theme = i,
         Control::Smaller => shell.reader.size = shell.reader.size.saturating_sub(1),

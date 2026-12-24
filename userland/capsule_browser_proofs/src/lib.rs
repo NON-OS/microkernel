@@ -70,6 +70,7 @@ mod group_colour_tests;
 mod group_name_tests;
 mod groups_tests;
 mod gzip_tests;
+mod history_clear_tests;
 mod history_tests;
 mod hit_screen_tests;
 mod hostile_geom_tests;
