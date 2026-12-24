@@ -24,7 +24,7 @@
 use super::entry::Ticket;
 use super::hands::Hands;
 use super::kernel::Kernel;
-use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
+use crate::memory::directmap_view;
 use crate::memory::phys::PAGE_SIZE_U64;
 
 /// `f` on the bytes of the run of `t`, or `None` when `t` holds no run or
@@ -32,13 +32,7 @@ use crate::memory::phys::PAGE_SIZE_U64;
 pub(crate) fn with_run<R>(t: &mut Ticket, f: impl FnOnce(&mut [u8]) -> R) -> Option<R> {
     let (start, pages) = Kernel.hold(|b| b.run_of(t))?;
     let len = u64::try_from(pages.get()).ok()?.checked_mul(PAGE_SIZE_U64)?;
-    if start.checked_add(len).is_none_or(|end| end > DIRECTMAP_SIZE) {
-        return None;
-    }
-    let at = usize::try_from(DIRECTMAP_BASE.checked_add(start)?).ok()?;
-    let len = usize::try_from(len).ok()?;
-    // SAFETY: [start, start + len) lies inside the directmap, which maps all
-    // physical memory writable, and is the run the entry of `t` holds while
+    // SAFETY: [start, start + len) is the run the entry of `t` holds while
     // `Live`: claimed for it, never lent or mapped to a user, read by the
     // loader only through this slice, and freed only by the worker that
     // makes the entry `Freed`, which no worker does to a `Live` entry and
@@ -49,6 +43,6 @@ pub(crate) fn with_run<R>(t: &mut Ticket, f: impl FnOnce(&mut [u8]) -> R) -> Opt
     // (`yield_body/perform.rs:63`, `preemption/switch.rs:79`) and `park`
     // returns `!` (`process/exit/park.rs:34`), so no access through this
     // slice follows the drain of the run. The slice lives only for `f`.
-    let run = unsafe { core::slice::from_raw_parts_mut(at as *mut u8, len) };
+    let run = unsafe { directmap_view::bytes_mut(start, len) }?;
     Some(f(run))
 }
