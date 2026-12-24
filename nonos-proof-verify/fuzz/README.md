@@ -11,8 +11,8 @@ and the proof ABI ([`Cargo.toml:32`](Cargo.toml#L32 "nonos-proof-verify"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`trailer`](fuzz_targets/trailer.rs#L68 "assert") | Against a real enrollment (capsule A of the test fixture, a real STARK), the whole check admits only the honest trailer, and the slot reader never panics; most inputs flip, extend or cut the honest v4 trailer or the honest development path. | not fuzzed in CI ([list](../../fuzz/targets.json#L1465 "trailer")) |
-| [`transcript`](fuzz_targets/transcript.rs#L49 "assert") | `read_transcript` never panics, and an accepted transcript names a root its own slots rebuild; an edit of the real fixture transcript is accepted only when the slots still give the recorded root. | not fuzzed in CI ([list](../../fuzz/targets.json#L1469 "transcript")) |
+| [`trailer`](fuzz_targets/trailer.rs#L68 "assert") | Against a real enrollment (capsule A of the test fixture, a real STARK), the whole check admits only the honest trailer, and the slot reader never panics; most inputs flip, extend or cut the honest v4 trailer or the honest development path. | not fuzzed in CI ([list](../../fuzz/targets.json#L1710 "trailer")) |
+| [`transcript`](fuzz_targets/transcript.rs#L49 "assert") | `read_transcript` never panics, and an accepted transcript names a root its own slots rebuild; an edit of the real fixture transcript is accepted only when the slots still give the recorded root. | not fuzzed in CI ([list](../../fuzz/targets.json#L1714 "transcript")) |
 | [`device`](fuzz_targets/device.rs#L26 "assert") | Raw device entries: what `decode_device` accepts, `encode_device` writes back to the same bytes. | nightly, 1 min, seeded ([list](../../fuzz/targets.json#L6 "device")) |
 
 ## Run it
@@ -43,5 +43,5 @@ No seed script and no committed corpus: libFuzzer starts empty and grows `corpus
 - Not run for this page (2026-12-14); a target checks only what its assertions name.
 - Not fuzzed in CI: `trailer`, `transcript`. These run only by hand.
 - `fuzz/targets.json` lists `device` with `seed: true`
-  ([list](../../fuzz/targets.json#L8 "seed")), but this directory has no `seed.py`, so `fuzz-run.sh`
+  ([list](../../fuzz/targets.json#L16 "seed")), but this directory has no `seed.py`, so `fuzz-run.sh`
   fails at its seed step for this target ([seed step](../../nonos-ci/fuzz-run.sh#L30 "seed.py")).
