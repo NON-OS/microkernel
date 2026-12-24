@@ -14,6 +14,13 @@
      * milliseconds. */
     "if(globalThis.performance){var perf=globalThis.performance;"
     "globalThis.performance={now:function(){return perf.now();},timeOrigin:Date.now()-perf.now()};}"
+    /* A date reads as Firefox writes it in UTC, the zone's name after the
+     * offset: "... GMT+0000 (Coordinated Universal Time)". */
+    "(function(){var D=Date.prototype,zone=' (Coordinated Universal Time)';"
+    "var named=function(f){return function(){var s=f.call(this);"
+    "return s==='Invalid Date'?s:s+zone;};};"
+    "['toString','toTimeString'].forEach(function(k){"
+    "Object.defineProperty(D,k,{value:named(D[k]),writable:true,configurable:true});});})();"
     /* Timers keep their delay and fire in due order. Dropping the delay ran
      * a chain of deferred steps out of sequence, which is worse than not
      * running it. Cancelling has to work too: a component that unmounts and

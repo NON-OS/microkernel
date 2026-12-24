@@ -626,6 +626,24 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     assert_eq!(e.eval("String(Date.now()%100)"), "0", "the wall clock too");
 }
 
+/* A date reads as Firefox writes it in UTC, with the zone's name. */
+#[test]
+fn a_date_reads_as_firefox_writes_it_in_utc() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    let utc = "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)";
+    assert_eq!(e.eval("new Date(0).toString()"), utc);
+    assert_eq!(e.eval("String(new Date(0))"), utc);
+    assert_eq!(e.eval("new Date(0)+''"), utc);
+    assert_eq!(
+        e.eval("new Date(0).toTimeString()"),
+        "00:00:00 GMT+0000 (Coordinated Universal Time)"
+    );
+    assert_eq!(e.eval("String(new Date(NaN))"), "Invalid Date");
+    assert_eq!(e.eval("new Date(0).toISOString()"), "1970-01-01T00:00:00.000Z");
+    assert_eq!(e.eval("Object.keys(Date.prototype).length"), "0", "nothing enumerable added");
+}
+
 /* performance.timeOrigin is the page's start on the wall clock, in Unix
  * milliseconds as in Firefox, so it and performance.now() add up to
  * Date.now() within a tick. */
@@ -636,7 +654,10 @@ fn the_time_origin_is_the_start_of_the_page_on_the_wall_clock() {
     let origin: f64 = e.eval("String(performance.timeOrigin)").parse().expect("a number");
     assert!(origin >= 1_767_225_600_000.0, "{origin}: Unix milliseconds");
     assert_eq!(origin % 100.0, 0.0, "{origin}: a whole tick");
-    let gap: f64 = e.eval("String(Date.now()-(performance.timeOrigin+performance.now()))").parse().expect("a number");
+    let gap: f64 = e
+        .eval("String(Date.now()-(performance.timeOrigin+performance.now()))")
+        .parse()
+        .expect("a number");
     assert!(gap.abs() <= 100.0, "{gap} ms between the two clocks");
     assert_eq!(e.eval("typeof performance.now"), "function");
 }
