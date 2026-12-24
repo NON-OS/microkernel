@@ -10,7 +10,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from . import dev_chain, disk, extra, install_target, iommu, lanes, machine, pkg_drive, siblings, tpm
+from . import dev_chain, disk, extra, fetch_host, install_target, iommu, lanes, machine, pkg_drive, siblings, tpm
 from .capture import Capture
 from .watch import launch
 
@@ -77,7 +77,10 @@ def _run(a, target_dir, size, qmp, delayed=None):
         sys.exit("--forward needs the network: drop --net off")
     if a.dev_chain and a.net == "off":
         sys.exit("--dev-chain forwards over the network, and --net off has none")
+    if a.fetch_host and a.net == "off":
+        sys.exit("--fetch-host answers on the network, and --net off has none")
     net_extra = dev_chain.netdev_option(a.dev_chain, dev_chain.chain_pem(target_dir)) if a.dev_chain else ""
+    net_extra += fetch_host.netdev_option() if a.fetch_host else ""
     if a.capture and a.net == "off":
         sys.exit("--capture records the network, and --net off has none")
     capture = machine.capture(a.capture) if a.capture and delayed is None else []
