@@ -80,13 +80,20 @@ pub fn pairing_news(p: &mut Panel) -> Option<(&'static str, &'static str)> {
     None
 }
 
+/// Said while scanning is off: the service then holds no link and looks for
+/// nothing, so Bluetooth is off until S (or P, to pair) turns it on.
+pub const BT_OFF: &str = "Off; S turns it on";
+
 /// The link, as LINK's state and flags give it.
 pub fn status(p: &Panel) -> (&'static str, Tone) {
     let Some(l) = p.link.filter(|_| p.reach == Reach::Answered) else { return controller(p) };
     let device = (l.has(Link::KEYBOARD), l.has(Link::MOUSE));
     match l.state {
         NO_CONTROLLER => (NO_CONTROLLER_FOUND, Tone::Warn),
-        IDLE => ("Off: not looking for devices", Tone::Idle),
+        // A link the device ended keeps scanning on, idle for a while
+        // before it looks again; S then would turn Bluetooth off.
+        IDLE if l.has(Link::SCANNING) => ("Waiting to look again", Tone::Idle),
+        IDLE => (BT_OFF, Tone::Idle),
         SCANNING => ("Looking for devices", Tone::Idle),
         CONNECTING => ("Connecting", Tone::Idle),
         SECURING => ("Securing the link", Tone::Idle),

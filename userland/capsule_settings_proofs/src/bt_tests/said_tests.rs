@@ -32,7 +32,10 @@ fn the_status_row_reads_the_link() {
     assert_eq!(ready(Link::MOUSE), "Mouse connected");
     assert_eq!(status(&answered(READY, Link::MOUSE)).1, Tone::Ok);
     assert_eq!(status(&answered(SECURING, 0)).0, "Securing the link");
-    assert_eq!(status(&answered(IDLE, 0)).0, "Off: not looking for devices");
+    assert_eq!(status(&answered(IDLE, 0)).0, "Off; S turns it on");
+    // Idle with scanning still on is a pause between looks, not off: S
+    // there would turn Bluetooth off, not on.
+    assert_eq!(status(&answered(IDLE, Link::SCANNING)).0, "Waiting to look again");
     let mut gone = answered(READY, Link::KEYBOARD);
     gone.lost(Reach::NoService);
     assert_eq!(status(&gone), ("Bluetooth is not running", Tone::Warn));
