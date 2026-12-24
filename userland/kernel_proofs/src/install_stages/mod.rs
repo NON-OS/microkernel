@@ -27,6 +27,13 @@
 #[path = "../../../../src/userspace/init/linux_jobs/evict.rs"]
 mod evict;
 /*
+ * And the listings installed whose stage gave way: still installed to the
+ * store, until asked for again.
+ */
+#[path = "../../../../src/userspace/init/linux_jobs/installed.rs"]
+mod installed;
+mod installed_tests;
+/*
  * And the order of jobs that waited: an install asked for while another was
  * downloading stays queued and runs after it, in the order asked, where it
  * was once started at once and refused with EndpointCollision.

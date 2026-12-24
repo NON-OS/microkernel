@@ -22,6 +22,7 @@ mod detail;
 mod direct;
 mod evict;
 mod install;
+mod installed;
 mod order;
 mod queue;
 mod run;
