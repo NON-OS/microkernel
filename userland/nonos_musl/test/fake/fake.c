@@ -786,6 +786,7 @@ static long child_call(long n, long a, long b, long c)
 	case MK_PROC_INPUT:
 		if (!k->spawned || (uint32_t)a != k->pid) return -EPERM;
 		if (!c) { k->stdin_closed = 1; return 0; }
+		if (k->stdin_nomem) return -ENOMEM;
 		if (k->stdin_len + c > sizeof k->stdin_got) return -EBUSY;
 		memcpy(k->stdin_got + k->stdin_len, (const void *)b, c);
 		k->stdin_len += c;

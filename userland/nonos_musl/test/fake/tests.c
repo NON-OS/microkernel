@@ -1122,6 +1122,37 @@ static int store_program(const char *base)
 	return 0;
 }
 
+/* A child's stdin whose message the kernel heap cannot hold yet: the write
+ * fails ENOMEM, not EPIPE, takes nothing, and once the heap has room the
+ * same write goes in, so a caller that writes again loses nothing. */
+static int spawn_stdin_nomem(void)
+{
+	int in[2];
+	pid_t pid = 0;
+	fake_spawn_cap = 1;
+	CHECK(store_program("/capsules/prog") == 0, "storing the program");
+	CHECK(fs(SYS_pipe2, (long)in, 0, 0, 0) == 0, "pipe");
+	struct nonos_spawn_action acts[] = {
+		{ NONOS_SPAWN_DUP2, 0, in[0], 0, 0, 0 },
+		{ NONOS_SPAWN_CLOSE, in[0], 0, 0, 0, 0 },
+		{ NONOS_SPAWN_CHDIR, 0, 0, 0, 0, "/" },
+	};
+	char *argv[] = { "prog", 0 }, *envp[] = { 0 };
+	CHECK(__nonos_spawn(&pid, "/capsules/prog.elf", 0, acts, 3, 0, argv, envp) == 0 && pid == 600, "spawn");
+	CHECK(fs(SYS_close, in[0], 0, 0, 0) == 0, "close the child's end");
+	fake_child.alive = 1;
+	fake_child.stdin_nomem = 1;
+	long r = fs(SYS_write, in[1], (long)"data", 4, 0);
+	CHECK(r == -ENOMEM, "a write the kernel heap could not hold answered %ld", r);
+	CHECK(fake_child.stdin_len == 0, "a refused write gave the child %zu bytes", fake_child.stdin_len);
+	fake_child.stdin_nomem = 0;
+	r = fs(SYS_write, in[1], (long)"data", 4, 0);
+	CHECK(r == 4 && fake_child.stdin_len == 4 && !memcmp(fake_child.stdin_got, "data", 4),
+	      "the write again answered %ld and gave %zu bytes", r, fake_child.stdin_len);
+	CHECK(fs(SYS_close, in[1], 0, 0, 0) == 0 && fake_child.stdin_closed, "closing the pipe ended the stdin");
+	return 0;
+}
+
 /* A child with pipes for stdin and stdout, as subprocess makes it: the four
  * files go to the kernel, the start blob carries cwd, environment and
  * arguments, what the parent writes reaches the child stdin and closing
@@ -2063,6 +2094,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "poll_watch_absent", poll_watch_absent },
 	{ "sockopt_recorded", sockopt_recorded },
 	{ "spawn_pipes", spawn_pipes },
+	{ "spawn_stdin_nomem", spawn_stdin_nomem },
 	{ "spawn_refused", spawn_refused },
 	{ "spawn_inherit", spawn_inherit },
 	{ "spawn_routes", spawn_routes },
