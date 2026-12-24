@@ -37,7 +37,8 @@ class Pins(unittest.TestCase):
     def test_ripgrep_is_the_crate_the_linux_userland_pins(self):
         line = next(l for l in (ROOT / "tools/nix/sources.txt").read_text().splitlines()
                     if l.startswith("ripgrep "))
-        self.assertEqual(line.split()[1:], [pins.RIPGREP_URL, pins.RIPGREP_SHA256])
+        # The URL and the sha256; the licence column follows them.
+        self.assertEqual(line.split()[1:3], [pins.RIPGREP_URL, pins.RIPGREP_SHA256])
         lock = (ROOT / pins.RIPGREP_LOCK).read_text()
         self.assertIn(f'name = "ripgrep"\nversion = "{pins.RIPGREP_VERSION}"', lock)
 
