@@ -16,7 +16,7 @@
 
 //! The kinds of action a box refuses, as its report names them; each refusal is one kind.
 
-pub const KINDS: usize = 9;
+pub const KINDS: usize = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -38,6 +38,9 @@ pub enum Kind {
     Barred,
     /// A call the personality does not serve at all.
     Unserved,
+    /// Pages past the box's memory ceiling (memory.rs). Last, so a count's
+    /// place is the one it had in BOX REPORT v1 for every other kind.
+    Memory,
 }
 
 pub const ALL: [Kind; KINDS] = [
@@ -50,6 +53,7 @@ pub const ALL: [Kind; KINDS] = [
     Kind::Call,
     Kind::Barred,
     Kind::Unserved,
+    Kind::Memory,
 ];
 
 impl Kind {
@@ -58,8 +62,10 @@ impl Kind {
     }
 
     pub fn tag(self) -> &'static str {
-        ["write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved"]
-            [self.index()]
+        [
+            "write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved",
+            "memory",
+        ][self.index()]
     }
 }
 

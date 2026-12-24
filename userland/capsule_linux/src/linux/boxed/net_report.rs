@@ -24,7 +24,8 @@ use alloc::vec::Vec;
 
 use super::allowed::dests;
 use super::preset::BoxPolicy;
-use super::report::VERSION;
+/// The `[BOX-NET]` line's format, apart from the report's: a reader refuses any other.
+pub const VERSION: u32 = 1;
 
 /// The report's `connected` line.
 pub fn connected(b: &BoxPolicy, reached: &[Vec<u8>]) -> Option<String> {

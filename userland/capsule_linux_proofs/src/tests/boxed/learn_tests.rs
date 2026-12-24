@@ -50,7 +50,7 @@ fn a_learn_report_says_learn_and_not_enforced() {
     assert_eq!(text.lines().nth(policy + 1), Some(format!("  {MODE}").as_str()));
     assert!(MODE.contains("LEARN, not enforced"));
     let line = box_line(&p, &box_hash(&p), &Tally::default(), &RAN);
-    assert!(line.starts_with("[BOX] v=1 preset=learn enforced=no policy="), "{line}");
+    assert!(line.starts_with("[BOX] v=2 preset=learn enforced=no policy="), "{line}");
     let file = learned(&p, &Learned::default(), &Tally::default()).unwrap();
     assert!(file.starts_with("  learned  the tightest nonos-box 1 file for what it did:\n"));
     assert!(file.contains("\n    nonos-box 1\n") && file.contains("\n    base strict\n"));

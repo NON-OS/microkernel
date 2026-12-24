@@ -28,6 +28,12 @@ pub fn take_pages(bytes: u64) -> bool {
     if a.memory.take(bytes) {
         return true;
     }
+    let example = alloc::format!(
+        "{} MiB past {} MiB",
+        bytes.div_ceil(1 << 20),
+        a.memory.ceiling.unwrap_or(0) >> 20
+    );
+    a.tally.note(super::kind::Kind::Memory, example.as_bytes());
     if a.memory.refused == 1 {
         let line = alloc::format!(
             "[LINUX] box memory: {} MiB held, {} MiB more refused, ceiling {} MiB\n",

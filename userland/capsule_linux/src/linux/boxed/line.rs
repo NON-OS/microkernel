@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The `[BOX]` line a boxed run leaves in the serial log, for automation:
-//! `v=1`, then key=value pairs, every kind's count always present.
+//! `v=2`, then key=value pairs, every kind's count always present.
 
 use alloc::string::String;
 use core::fmt::Write;

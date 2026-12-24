@@ -7,20 +7,21 @@ All integers are little-endian.
 ## BOX entries
 
 A `BOX` entry records the run of one Linux program in a box, as `capsule_linux`
-enforced it. It carries BOX REPORT v1 field for field, without the
-examples ([`userland/nsh_wire/src/record/boxed.rs:17-20`](../../userland/nsh_wire/src/record/boxed.rs#L17-L20 "BOX")). Its body is exactly 110 bytes
-([`boxed.rs:30`](../../userland/nsh_wire/src/record/boxed.rs#L30 "BOX_BODY")):
+enforced it. It carries BOX REPORT v2 field for field, without the
+examples ([`userland/nsh_wire/src/record/boxed.rs:17-22`](../../userland/nsh_wire/src/record/boxed.rs#L17-L22 "BOX")). Its body is exactly 118 bytes, or 110 for an entry of
+BOX REPORT v1, whose nine counts stop before `memory`; such an entry reads with
+no memory refusal ([`boxed.rs:32-34`](../../userland/nsh_wire/src/record/boxed.rs#L32-L34 "BOX_BODY"), [`boxed.rs:68-73`](../../userland/nsh_wire/src/record/boxed.rs#L68-L73 "v1")):
 
 | Field | Size | Rule |
 |---|---|---|
-| `preset` | `u8` | 0 strict, 1 offline, 2 allow ([`boxed.rs:51-56`](../../userland/nsh_wire/src/record/boxed.rs#L51-L56 "preset")) |
-| `policy` | 32 | BLAKE3 hash of the policy of the box ([`boxed.rs:42-43`](../../userland/nsh_wire/src/record/boxed.rs#L42-L43 "BLAKE3")) |
-| `started` | `u8` | 0 or 1 ([`boxed.rs:58-62`](../../userland/nsh_wire/src/record/boxed.rs#L58-L62 "started")) |
-| `exit` | `i32` | ([`boxed.rs:63`](../../userland/nsh_wire/src/record/boxed.rs#L63 "exit")) |
-| `counts` | 9 × `u64` | refusals by kind, in this order: `write`, `network`, `exec`, `jit`, `display`, `models`, `call`, `barred`, `unserved` ([`boxed.rs:26-27`](../../userland/nsh_wire/src/record/boxed.rs#L26-L27 "BOX_KINDS")) |
+| `preset` | `u8` | 0 strict, 1 offline, 2 allow ([`boxed.rs:55-60`](../../userland/nsh_wire/src/record/boxed.rs#L55-L60 "preset")) |
+| `policy` | 32 | BLAKE3 hash of the policy of the box ([`boxed.rs:46-47`](../../userland/nsh_wire/src/record/boxed.rs#L46-L47 "BLAKE3")) |
+| `started` | `u8` | 0 or 1 ([`boxed.rs:62-66`](../../userland/nsh_wire/src/record/boxed.rs#L62-L66 "started")) |
+| `exit` | `i32` | ([`boxed.rs:67`](../../userland/nsh_wire/src/record/boxed.rs#L67 "exit")) |
+| `counts` | 10 × `u64` | refusals by kind, in this order: `write`, `network`, `exec`, `jit`, `display`, `models`, `call`, `barred`, `unserved`, `memory` ([`boxed.rs:28-30`](../../userland/nsh_wire/src/record/boxed.rs#L28-L30 "BOX_KINDS")) |
 
 The total refusals of the run are the sum of the counts, held at `u64::MAX`
-([`boxed.rs:72-73`](../../userland/nsh_wire/src/record/boxed.rs#L72-L73 "refused")).
+([`boxed.rs:77-79`](../../userland/nsh_wire/src/record/boxed.rs#L77-L79 "refused")).
 
 Kind 9 is provisional. While it is, a host does not sign a record that
 holds a `BOX` entry: the entry kinds the host writes stop at 8
