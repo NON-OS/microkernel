@@ -29,6 +29,7 @@ mod clock;
 mod consent;
 mod discover;
 mod dma_pair;
+mod dma_whole;
 mod error;
 mod frames;
 mod frames_drop;

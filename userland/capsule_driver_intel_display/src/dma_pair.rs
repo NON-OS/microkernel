@@ -18,8 +18,11 @@
 //! those of (the display pool), each contiguous from its first IOVA. Half a pair is
 //! never kept: the first grant goes back when the second is refused.
 
-use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_HIGH, MK_DMA_MAP_WC};
+use nonos_libc::{
+    mk_dma_unmap, slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_HIGH, MK_DMA_MAP_WC,
+};
 
+use crate::dma_whole::{whole, E_GRANT_SHORT};
 use crate::error::{IntelError, IntelResult};
 
 #[derive(Clone, Copy, Debug)]
@@ -40,6 +43,10 @@ fn one(device_id: u64, epoch: u64, len: u64) -> IntelResult<DmaMapOut> {
     let rc = dma_map_into(device_id, epoch, len, MK_DMA_MAP_HIGH | MK_DMA_MAP_WC, &mut out);
     if rc < 0 {
         return Err(IntelError::Broker(rc));
+    }
+    if !whole(out.length, out.device_addr, len) {
+        let _ = mk_dma_unmap(out.grant_id);
+        return Err(IntelError::Broker(E_GRANT_SHORT));
     }
     Ok(out)
 }

@@ -10152,6 +10152,8 @@
    "userland/capsule_driver_intel_display/data",
    "userland/capsule_driver_intel_display/src/ddc",
    "userland/capsule_driver_intel_display/src/display",
+   "userland/capsule_driver_intel_display/src/dma_pair.rs",
+   "userland/capsule_driver_intel_display/src/dma_whole.rs",
    "userland/capsule_driver_intel_display/src/dmc.rs",
    "userland/capsule_driver_intel_display/src/dmc_parse.rs",
    "userland/capsule_driver_intel_display/src/dp",
