@@ -40,7 +40,8 @@ pub fn ipc_send_to_pid(pid: u32, msg: &[u8]) -> i64 {
 }
 
 /// Call `endpoint` with `req`, the answer into `resp`, waiting at most
-/// `timeout_ms` (0: as long as it takes), as `mk_ipc_call_timeout`.
+/// `timeout_ms`, as `mk_ipc_call_timeout`; 0 does not mean without end,
+/// it waits the kernel's default of five seconds.
 pub fn ipc_call(endpoint: u64, req: &[u8], resp: &mut [u8], timeout_ms: u64) -> i64 {
     let (q, r) = (req.as_ptr() as u64, resp.as_mut_ptr() as u64);
     // SAFETY: `req` is borrowed and only read; `resp` is borrowed mutably,
