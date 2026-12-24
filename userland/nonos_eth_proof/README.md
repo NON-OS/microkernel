@@ -19,6 +19,13 @@ answer says.
   ([`src/account.rs`](src/account.rs)).
 - `storage(storage_root, slot, proof)`: the 32-byte word; an absent slot is
   zero. A stored zero, which Ethereum never writes, is refused.
+- Under the empty root, no node or the one node `0x80` shows every key
+  absent ([`src/trie.rs:45-48`](src/trie.rs#L45-L48 "EMPTY_ROOT")).
+- `vyper_slot`, `nested_slot`, `slot_after` and `address_key`: the slot
+  where Vyper 0.4 keeps a HashMap value or a struct member, so a proof can
+  be asked for the right word ([`src/slots.rs:17-21`](src/slots.rs#L17-L21 "Vyper 0.4")).
+- `keccak`, `EMPTY_ROOT` and the RLP readers `next`, `single` and
+  `list_items` are public too ([`src/lib.rs:41-42`](src/lib.rs#L41-L42 "list_items")).
 - RLP is read strictly, one encoding per value: short forms where they fit,
   no leading zero in a length, no single byte below 0x80 wrapped, nothing
   after the item ([`src/rlp.rs`](src/rlp.rs)).
@@ -31,7 +38,10 @@ hide a value.
 It checks a proof against a root; it does not say which root to trust.
 The state root has to come from a block header that hashes to a block hash
 the caller trusts. Choosing that block is the job of whoever links this
-crate. Settle does not link it yet.
+crate. `capsule_nox_settle` links it: it hashes block headers for their
+state root ([`header_check.rs:21`](../capsule_nox_settle/src/chain/header_check.rs#L21 "nonos_eth_proof"))
+and takes storage words only from proofs under a state root it holds
+([`proof_check.rs:23`](../capsule_nox_settle/src/chain/proof_check.rs#L23 "nonos_eth_proof")).
 
 ## Tests
 
@@ -54,6 +64,12 @@ cargo build --release -Zbuild-std=core --target ../x86_64-nonos-user.json
   before any hashing.
 - [`tests/rlp.rs`](tests/rlp.rs): second encodings of the same value and
   lengths past the end are refused.
+- [`tests/slots.rs`](tests/slots.rs): the slot helpers against the slots an
+  EVM wrote for a Vyper 0.4.3 contract.
+- [`tests/empty_trie.rs`](tests/empty_trie.rs): the two proofs of the empty
+  trie, and `0x80` refused under any other root.
+
+`cargo test` ran 26 host tests, all passed, on 2026-12-24.
 
 Each check was confirmed to matter by removing it and seeing these tests
 fail: the hash check, the every-node-used rule, the node cap and the path
