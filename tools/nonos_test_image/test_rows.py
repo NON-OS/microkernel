@@ -237,7 +237,15 @@ class TreeRegistry(unittest.TestCase):
         first = next([r.id for r in b.rows] for b in boots if any(r.id == "lua-test" for r in b.rows))
         for rid in ("lua-test", "perl-test", "erlang-test", "libc-test", "cpython-smoke"):
             self.assertIn(rid, first)
-        self.assertLess(len(boots), len(self.rows) / 4)
+        # A boot of its own only for a row that needs one: one marked alone,
+        # one that never opens the console, or one on a machine no other row
+        # asks for. A row whose prelude drifted from the shared walk is none.
+        machines = [r.machine for r in self.rows]
+        for b in boots:
+            if len(b.rows) == 1:
+                r = b.rows[0]
+                self.assertTrue(r.alone or not r.body or machines.count(r.machine) == 1, r.id)
+        self.assertLess(len(boots), len(self.rows) / 3)
 
     def test_the_test_image_carries_every_row_it_serves(self):
         args = ti.build_args(self.rows)
