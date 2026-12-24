@@ -70,7 +70,10 @@ The city drawn on the host through the shipping code (`nonos_city`).
     text is large, then showing fewer peers at a time, then widening to the
     window so the address takes fewer lines. Its list follows the picked
     peer, so each of up to 32 peers can be seen, and where it shows only some
-    its foot says which. Every line fits inside it. At the usual size it
+    its foot says which. A peer whose line has no room takes two, its name
+    over what it holds, even a name of 48 bytes with no space in it; a long
+    message being written shows its end, from the start of a word. Every
+    line fits inside it. At the usual size it
     stands where it always has. Three frames are held to one SHA-256 each.
   - `recordings_sizes.rs`: the list of recordings at every text size, in
     the 1280x720 window and at 1920x1080. It stands inside the margins and
