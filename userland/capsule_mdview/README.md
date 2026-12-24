@@ -70,7 +70,7 @@ holds no Network or Debug bit.
 
 - `make nonos-mk-mdview` builds the ELF; `make nonos-mk-mdview-sign` produces the certificate,
   manifest and trailer. `mk/20-build.mk` includes its `Capsule.mk`
-  ([`mk/20-build.mk:759`](../../mk/20-build.mk#L759 "capsule_mdview")).
+  ([`mk/20-build.mk:760`](../../mk/20-build.mk#L760 "capsule_mdview")).
 - `userland/capsule_mdview/layout_tests` is a host crate that includes `src/mdview/layout/` and
   `src/mdview/verdict.rs` through `#[path]` ([`userland/capsule_mdview/layout_tests/src/lib.rs:17-20`](layout_tests/src/lib.rs#L17-L20 "path")) and tests them
   against fixtures (`tests/markdown.rs`, `tests/nested.rs`, `tests/readme.rs`, `tests/empty.rs`).

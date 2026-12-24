@@ -86,7 +86,7 @@ no high score file, and closing the window loses the game.
 
 | Item | Value | Source |
 |---|---|---|
-| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:757`](../../mk/20-build.mk#L757 "capsule_game_2048") |
+| Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:758`](../../mk/20-build.mk#L758 "capsule_game_2048") |
 | Build target | `make nonos-mk-game_2048`; `-sign` for certificate, manifest and trailer | [`nonos-mk/capsule.mk:254`](../../nonos-mk/capsule.mk#L254 "nonos-mk-$(1)"), [`nonos-mk/capsule.mk:363`](../../nonos-mk/capsule.mk#L363 "nonos-mk-$(1)-sign") |
 | Release profile | abort on panic, `opt-level = 2`, no LTO, stripped | [`userland/capsule_game_2048/Cargo.toml:24-29`](Cargo.toml#L24-L29 "profile.release") |
 | Store | `/capsules/game_2048.*` in `NONOS_STORE_DEMO_ENTRIES`, packed into the QEMU block store by `$(QEMU_BLK_STORE_STAMP)` | [`mk/40-boot-disk.mk:95-98`](../../mk/40-boot-disk.mk#L95-L98 "game_2048"), [`mk/40-boot-disk.mk:199-200`](../../mk/40-boot-disk.mk#L199-L200 "QEMU_BLK_STORE_STAMP") |
