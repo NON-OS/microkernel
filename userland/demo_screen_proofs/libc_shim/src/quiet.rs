@@ -14,8 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rest: no service answers, no app store, no battery, no log; a
-//! yield or an idle returns at once; a hash or a random draw is refused.
+//! The rest: no service answers, no app store, no log; no battery unless a
+//! test sets one on its thread; a yield or an idle returns at once; a hash
+//! or a random draw is refused.
+
+use std::cell::Cell;
 
 const ENOSYS: i64 = -38;
 const ENODEV: i64 = -19;
@@ -35,11 +38,25 @@ pub fn mk_ipc_send_to_pid(_pid: u32, _buf: *const u8, _len: usize) -> i64 {
 pub fn mk_ipc_send(_endpoint: u64, _buf: *const u8, _len: usize) -> i64 {
     -3
 }
+std::thread_local! {
+    static BATTERY: Cell<i64> = const { Cell::new(ENODEV) };
+}
+
+/// What the battery calls answer on this thread from now on: the state
+/// form's word (charge in the low byte, present, charging and charger bits
+/// above it), or an errno; no battery until a test sets one.
+pub fn set_battery_state(rc: i64) {
+    BATTERY.with(|b| b.set(rc));
+}
+
 pub fn mk_battery_status() -> i64 {
-    ENODEV
+    match BATTERY.with(Cell::get) {
+        rc if rc < 0 => rc,
+        rc => rc & 0xFF,
+    }
 }
 pub fn mk_battery_state() -> i64 {
-    ENODEV
+    BATTERY.with(Cell::get)
 }
 pub fn mk_log_tail(_out: &mut [u8]) -> i64 {
     0

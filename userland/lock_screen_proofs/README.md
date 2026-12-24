@@ -7,23 +7,25 @@ The lock screen and the passphrase prompt drawn on the host through the desktop 
 | File | Role |
 |---|---|
 | [`src/lib.rs`](src/lib.rs#L17 "demo_screen_proofs") | the shell, as `demo_screen_proofs` mounts it |
-| [`tests/screens/lock.rs`](tests/screens/lock.rs#L17 "locked") | seven states drawn on three canvases and checked |
+| [`tests/screens/lock.rs`](tests/screens/lock.rs#L17 "locked") | seven states drawn on three canvases and checked, and the battery under the field at two Text sizes |
 | [`tests/screens/main.rs`](tests/screens/main.rs#L22 "deflate") | the deflate, PNG, shot and golden files of `boot_screen_proofs` and `setup_screen_proofs`, mounted as they are |
-| `tests/goldens/` | 21 frames: 7 states at 1920x1080, 2560x1440 and 3840x2160 pixels |
+| `tests/goldens/` | 23 frames: 7 states at 1920x1080, 2560x1440 and 3840x2160 pixels, and 2 battery frames at 1920x1080 |
 
 ## What it proves
 
 | Property | State |
 |---|---|
-| The locked screen with an empty field matches its golden | [`lock.rs:81`](tests/screens/lock.rs#L81 "lock_01_locked") |
-| Seven characters typed show as seven dots | [`lock.rs:82`](tests/screens/lock.rs#L82 "lock_02_typing") |
-| The screen says it checks while the keyring answers | [`lock.rs:83`](tests/screens/lock.rs#L83 "lock_03_checking") |
-| Three wrong entries show the count and the wait | [`lock.rs:84`](tests/screens/lock.rs#L84 "lock_04_wrong_wait") |
-| A silent keyring is said and the screen stays locked | [`lock.rs:85`](tests/screens/lock.rs#L85 "lock_05_no_answer") |
-| The first passphrase being chosen, over the menubar | [`lock.rs:86`](tests/screens/lock.rs#L86 "lock_06_choose_first") |
-| The passphrase being changed asks for the current one | [`lock.rs:87`](tests/screens/lock.rs#L87 "lock_07_choose_change") |
+| The locked screen with an empty field matches its golden | [`lock.rs:102`](tests/screens/lock.rs#L102 "lock_01_locked") |
+| Seven characters typed show as seven dots | [`lock.rs:103`](tests/screens/lock.rs#L103 "lock_02_typing") |
+| The screen says it checks while the keyring answers | [`lock.rs:104`](tests/screens/lock.rs#L104 "lock_03_checking") |
+| Three wrong entries show the count and the wait | [`lock.rs:105`](tests/screens/lock.rs#L105 "lock_04_wrong_wait") |
+| A silent keyring is said and the screen stays locked | [`lock.rs:106`](tests/screens/lock.rs#L106 "lock_05_no_answer") |
+| The first passphrase being chosen, over the menubar | [`lock.rs:107`](tests/screens/lock.rs#L107 "lock_06_choose_first") |
+| The passphrase being changed asks for the current one | [`lock.rs:108`](tests/screens/lock.rs#L108 "lock_07_choose_change") |
+| At the largest Text size a battery at 8% with the charger out says "Battery 8%, low: plug in the charger" in the warning colour, under the field's hint, which is said whole on the line under the field since it does not fit in it | [`lock.rs:96`](tests/screens/lock.rs#L96 "lock_08_battery_low_largest") |
+| At the usual size a battery on the charger says "Battery 57%, charging"; with no battery, as in every frame above, nothing is said | [`lock.rs:96`](tests/screens/lock.rs#L96 "lock_09_battery_charging") |
 
-Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`lock.rs:100`](tests/screens/lock.rs#L100 "the scale")). All 21 frames are one test, because the scale is one setting for the process ([`lock.rs:109`](tests/screens/lock.rs#L109 "One test")).
+Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`lock.rs:121`](tests/screens/lock.rs#L121 "the scale")). All 23 frames are one test, because the scale is one setting for the process ([`lock.rs:130`](tests/screens/lock.rs#L130 "One test")).
 
 ## Run it
 
@@ -35,9 +37,9 @@ Run on 2026-12-20 on x86_64 Linux: 1 passed, 0 failed, in 14.9 s. Changing one w
 
 ## Limits
 
-- The frames prove layout and rendering of fixed states only. No keyring is asked; each answer is handed to the lock state in the test ([`lock.rs:59`](tests/screens/lock.rs#L59 "answered")).
+- The frames prove layout and rendering of fixed states only. No keyring is asked; each answer is handed to the lock state in the test ([`lock.rs:62`](tests/screens/lock.rs#L62 "answered")).
 - The clock is the fixed one of the `demo_screen_proofs` libc shim, 24 October 2026 10:00.
-- Where the chrome and the desk are both clear the wallpaper would show; the frame is black there ([`lock.rs:91`](tests/screens/lock.rs#L91 "black")).
+- Where the chrome and the desk are both clear the wallpaper would show; the frame is black there ([`lock.rs:112`](tests/screens/lock.rs#L112 "black")).
 - The login capsule overlay, a flat ground and an accent bar, is not drawn here; `login_proofs` mounts it.
 - The 2560x1440 and 3840x2160 frames are the canvases of panels the compositor draws one canvas pixel per screen pixel on. A panel of 2560x1440 or more with no size in its EDID, as under QEMU, gets a canvas half as wide and tall ([`canvas_scale.rs:30`](../compositor/src/setup/canvas_scale.rs#L30 "scale_for")), so a booted 2160p shot there shows the 1920x1080 frame doubled.
 - The goldens hold on x86_64 only.
