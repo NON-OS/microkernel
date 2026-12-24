@@ -6,10 +6,17 @@
  * the file named by its first word, then a link of its own named by the
  * second, naming x, made and read through. A file not opened prints
  * EACCES or the errno, and the probe exits 0, so the step reads it all.
+ * The file service drops a link soon after its maker ends, so the probe
+ * then writes `ready` and lives until the step writes `done`: the step
+ * tries the link of the probe while its maker lives.
  */
 #include <errno.h>
 #include <stdio.h>
+#include <time.h>
 #include <unistd.h>
+
+/* The wait for `done`, longer than the wait of the step for `ready`. */
+enum { WAIT_MS = 150000, POLL_MS = 50 };
 
 static void show(const char *path)
 {
@@ -30,5 +37,13 @@ int main(int argc, char **argv)
 	show(argv[1]);
 	if (symlink("x", argv[2])) printf("link errno %d\n", errno);
 	else show(argv[2]);
-	return 0;
+	if (fflush(stdout)) return 3;
+	FILE *ready = fopen("ready", "wx");
+	if (!ready || fclose(ready)) return 3;
+	const struct timespec poll = { 0, POLL_MS * 1000000L };
+	for (int ms = 0; ms < WAIT_MS; ms += POLL_MS) {
+		if (!access("done", F_OK)) return 0;
+		nanosleep(&poll, 0);
+	}
+	return 4;
 }
