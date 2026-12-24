@@ -52,9 +52,7 @@ fn a_sealed_list_has_one_length_so_the_store_replaces_it_in_place() {
     assert!(code(wire).contains("pub const ROOTS_MAX: usize = 2048;"));
     const { assert!(BODY_LEN + 32 <= 2048, "a sealed list does not fit a hand-over") };
     let rules = code(include_str!("../../../capsule_vfs/src/blk/store_rules.rs"));
-    assert!(
-        rules.contains("if entry_len != data_len as u64 {\n        return Err(BlkError::Exists);")
-    );
+    assert!(rules.contains("pub fn permitted(name: &str, data_len: usize)"));
 }
 
 #[test]

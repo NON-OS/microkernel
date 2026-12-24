@@ -28,15 +28,16 @@ use super::error::BlkError;
 /// the container underneath them.
 pub const CAPSULE_TREE: &str = "/capsules/";
 
-/// Whether the record named `name`, currently `entry_len` bytes, may be
-/// overwritten with `data_len` bytes.
+/// Whether the record named `name` may be overwritten with `data_len` bytes.
 ///
 /// Two rules, both refusing with `Exists` so a caller cannot tell one from the
-/// other, and both deliberately narrow. The container has no allocator, so a
-/// different length would have to move an extent. And the capsule tree stays
-/// exactly as immutable as it was when every name was written once.
-pub fn permitted(name: &str, entry_len: u64, data_len: usize) -> Result<(), BlkError> {
-    if entry_len != data_len as u64 {
+/// other, and both deliberately narrow. A record is never replaced by nothing,
+/// which `withdraw` does instead. And the capsule tree stays exactly as
+/// immutable as it was when every name was written once. A different length
+/// is allowed: the replacement goes to a free extent, and the one sector
+/// that repoints the entry carries its new length with its offset and digest.
+pub fn permitted(name: &str, data_len: usize) -> Result<(), BlkError> {
+    if data_len == 0 {
         return Err(BlkError::Exists);
     }
     if in_capsule_tree(name) {

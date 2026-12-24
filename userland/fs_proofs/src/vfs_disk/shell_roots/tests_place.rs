@@ -51,8 +51,9 @@ fn the_boot_load_walks_the_file_among_the_first_records() {
 }
 
 #[test]
-fn the_store_takes_the_name_and_replaces_only_the_same_length() {
+fn the_store_takes_the_name_and_replaces_it_at_any_length() {
     assert!(valid_name(path()));
-    assert_eq!(permitted(path(), 1021, 1021), Ok(()));
-    assert_eq!(permitted(path(), 1021, 1020), Err(BlkError::Exists));
+    assert_eq!(permitted(path(), 1021), Ok(()));
+    assert_eq!(permitted(path(), 1020), Ok(()));
+    assert_eq!(permitted(path(), 0), Err(BlkError::Exists));
 }

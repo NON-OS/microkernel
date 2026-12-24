@@ -58,12 +58,12 @@ fn an_empty_table_places_at_the_floor_rounded_up_to_a_sector() {
 }
 
 #[test]
-fn offset_and_digest_of_every_entry_share_the_sector_that_is_committed() {
+fn offset_length_and_digest_of_every_entry_share_the_sector_that_is_committed() {
     for index in 0..MAX_ENTRIES {
         let base = HEADER_LEN + ENTRY_LEN * index;
         let sector = entry_sector(index);
         let (lo, hi) = (sector * 512, sector * 512 + 512);
-        assert!(base + OFFSET_AT >= lo && base + OFFSET_AT + 8 <= hi, "offset of {index}");
+        assert!(base + OFFSET_AT >= lo && base + OFFSET_AT + 16 <= hi, "offset, length of {index}");
         assert!(base + DIGEST_AT >= lo && base + DIGEST_AT + 16 <= hi, "digest of {index}");
     }
 }

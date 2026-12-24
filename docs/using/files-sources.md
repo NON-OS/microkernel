@@ -38,6 +38,5 @@ The code behind each section, at the commit in the footer.
   - The limits of the home: `HOME`, `HOME_NAMES` and `HOMES` in `userland/capsule_linux/src/linux/file/system/declared/home.rs`, held by `home_allows` in `userland/capsule_linux/src/linux/file/system/space/quota/allow.rs`.
   - A home erased on uninstall: `userland/capsule_linux/src/linux/install/remove/home.rs`.
   - Only the creating process may keep a file: `persistable` in [`userland/capsule_vfs/src/store/fdtable/persist.rs:27`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L27 "persistable").
-  - A kept path replaced only at the same length: `store_replace` in [`userland/capsule_vfs/src/blk/store_write.rs:77-81`](../../userland/capsule_vfs/src/blk/store_write.rs#L77-L81 "store_replace").
-  - A changed length refused with `EEXIST`, and no space freed by a removal: [`userland/capsule_vfs/src/protocol/errno.rs:24-26`](../../userland/capsule_vfs/src/protocol/errno.rs#L24-L26 "EEXIST").
+  - A kept path replaced at any length, repointed in one sector: `patch_entry` in [`userland/capsule_vfs/src/blk/store_replace.rs:71`](../../userland/capsule_vfs/src/blk/store_replace.rs#L71 "patch_entry").
   - 512 entries, 96 MiB and 96-byte paths: `NAME_LEN`, `MAX_ENTRIES` and `MAX_TOTAL_BYTES` in [`userland/nonos_disk_map/src/container.rs:50-66`](../../userland/nonos_disk_map/src/container.rs#L50-L66 "MAX_TOTAL_BYTES"), in printable ASCII by `valid_name` in [`userland/nonos_disk_map/src/container.rs:92-99`](../../userland/nonos_disk_map/src/container.rs#L92-L99 "valid_name").

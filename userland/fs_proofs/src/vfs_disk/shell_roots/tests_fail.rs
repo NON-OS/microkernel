@@ -61,12 +61,11 @@ fn a_disk_that_takes_no_write_fails_the_persist() {
 }
 
 #[test]
-fn a_record_of_another_length_is_never_replaced() {
+fn a_list_of_another_length_replaces_the_one_kept() {
     let (old, new) = (bytes(1, 500), bytes(2, 1021));
-    let before = installed(&old);
-    assert_eq!(write(&mut boot(), &new), Err(Fail::Persist));
-    assert_eq!(disk::image(), before, "a record of another length was written over");
-    assert_eq!(find(&mut boot(), MAX), Found::File(old));
+    installed(&old);
+    assert_eq!(write(&mut boot(), &new), Ok(()));
+    assert_eq!(find(&mut boot(), MAX), Found::File(new));
 }
 
 #[test]

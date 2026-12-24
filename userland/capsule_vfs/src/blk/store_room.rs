@@ -91,7 +91,7 @@ pub fn make_room(
     for &(i, to) in moves {
         let entry = entries.get_mut(i).ok_or(BlkError::BadContainer)?;
         copy_extent(entry.offset, to, entry.len)?;
-        let region = patch_entry(toc, entry.slot, to, &entry.digest)?;
+        let region = patch_entry(toc, entry.slot, to, entry.len, &entry.digest)?;
         commit_entry(&region, entry.slot)?;
         *toc = region;
         entry.offset = to;
