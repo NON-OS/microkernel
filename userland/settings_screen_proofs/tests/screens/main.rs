@@ -26,6 +26,7 @@ mod fit;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
 mod keys;
+mod network_access;
 mod no_card;
 mod no_internet;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
