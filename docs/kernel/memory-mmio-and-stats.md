@@ -65,7 +65,7 @@ The volatile access sits between two compiler fences and counts in `MMIO_STATS` 
 
 ## Memory usage counters
 
-`src/memory/stats.rs` keeps `USED_BYTES` and `TOTAL_BYTES` as atomics ([`src/memory/stats.rs:19-20`](../../src/memory/stats.rs#L19-L20 "USED_BYTES")), with `init`, `add_used` and `sub_used` to move them ([`src/memory/stats.rs:22-32`](../../src/memory/stats.rs#L22-L32 "init")) and readers in bytes, MiB and percent; `usage_percent` answers 0 when the total is unset ([`src/memory/stats.rs:54-60`](../../src/memory/stats.rs#L54-L60 "usage_percent")). `src/memory/mod.rs` declares it public ([`src/memory/mod.rs:56`](../../src/memory/mod.rs#L56 "stats")); no code under `src` calls these functions on 2026-12-21.
+`src/memory/stats.rs` keeps `USED_BYTES` and `TOTAL_BYTES` as atomics ([`src/memory/stats.rs:19-20`](../../src/memory/stats.rs#L19-L20 "USED_BYTES")), with `init`, `add_used` and `sub_used` to move them ([`src/memory/stats.rs:22-32`](../../src/memory/stats.rs#L22-L32 "init")) and readers in bytes, MiB and percent; `usage_percent` answers 0 when the total is unset ([`src/memory/stats.rs:54-60`](../../src/memory/stats.rs#L54-L60 "usage_percent")). `src/memory/mod.rs` declares it public ([`src/memory/mod.rs:57`](../../src/memory/mod.rs#L57 "stats")); no code under `src` calls these functions on 2026-12-21.
 
 ## Limits
 

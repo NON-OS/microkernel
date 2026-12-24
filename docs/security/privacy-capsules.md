@@ -56,7 +56,7 @@ then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 
 The copy of the kernel itself of each grant is in `src/userspace/<capsule>/spawn.rs`,
 and `scripts/cap_audit.py --strict` holds it to `Capsule.mk`
-([`strict_failures`](../../scripts/cap_audit.py#L321 "strict_failures")).
+([`scripts/cap_audit.py:328`](../../scripts/cap_audit.py#L328 "strict_failures")).
 
 Only `capsule_linux` install role holds Network, for the mirror a package
 comes from ([`extra_caps`](../../src/userspace/capsule_linux/roles.rs#L46 "extra_caps")). Every Linux run starts

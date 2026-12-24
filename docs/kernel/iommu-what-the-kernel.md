@@ -44,7 +44,7 @@ On riscv64, and on x86_64 without the feature, the `absent` backend answers
 that nothing translates
 ([`src/arch/iommu_backend/mod.rs:17-31`](../../src/arch/iommu_backend/mod.rs#L17-L31 "absent")).
 With no unit in service every mapping request is refused rather than ignored,
-as the note above `iommu` says ([`src/memory/mod.rs:42-45`](../../src/memory/mod.rs#L42-L45 "iommu")).
+as the note above `iommu` says ([`src/memory/mod.rs:46-49`](../../src/memory/mod.rs#L46-L49 "iommu")).
 On 2026-12-20 no CI cell gives QEMU an SMMUv3, `nix run .#qemu` with `--arch
 aarch64` gives one on every boot
 ([`tools/nonos_qemu/arm.py:102`](../../tools/nonos_qemu/arm.py#L102 "iommu=smmuv3")), and no

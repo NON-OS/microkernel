@@ -47,7 +47,7 @@ The options, what they change and how they are kept are on [their own page](kern
 
 ## Sizes
 
-Lengths are kept in units of a display 1080 lines high, and one step of a third of a pixel scales text, squares and lines together, so they stay sharp ([`nonos-bootloader/src/display/tui/screen/mod.rs:43`](../../nonos-bootloader/src/display/tui/screen/mod.rs#L43 "STEPS")). 1920x1080 is exact and 3840x2160 is twice that. The picture fills the display and is cropped where the shape differs. Below 800x600 there is no picture and the screens are lines ([`nonos-bootloader/src/display/tui/screen/mod.rs:38`](../../nonos-bootloader/src/display/tui/screen/mod.rs#L38 "MIN_W")).
+Lengths are kept in units of a display 1080 lines high, and one step of a third of a pixel scales text, squares and lines together, so they stay sharp ([`nonos-bootloader/src/display/tui/screen/sheet.rs:37`](../../nonos-bootloader/src/display/tui/screen/sheet.rs#L37 "STEPS")). 1920x1080 is exact and 3840x2160 is twice that. The picture fills the display and is cropped where the shape differs. Below 800x600 there is no picture and the screens are lines ([`nonos-bootloader/src/display/tui/screen/sheet.rs:32`](../../nonos-bootloader/src/display/tui/screen/sheet.rs#L32 "MIN_W")).
 
 Text is filled from the outlines of Geist and JetBrains Mono, and the logo from its official path ([`nonos-bootloader/src/display/tui/face.rs:157`](../../nonos-bootloader/src/display/tui/face.rs#L157 "draw")). Shades between the picture and the text keep the contrast at every size.
 
