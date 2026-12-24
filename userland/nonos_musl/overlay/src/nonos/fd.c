@@ -485,7 +485,7 @@ static long time_word(const struct timespec *t, uint64_t *out)
 
 static long missing(const char *path);
 
-/* utimensat: times NULL is both now; a link the store keeps no times of. */
+/* utimensat: times NULL is both now; NOFOLLOW at an own link sets the link. */
 static long do_utimens(const char *path, const struct timespec *ts, int at)
 {
 	static const struct timespec now[2] = { { 0, UTIME_NOW }, { 0, UTIME_NOW } };

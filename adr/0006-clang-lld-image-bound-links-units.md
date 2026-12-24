@@ -142,9 +142,9 @@ client units K1 to K3 are on main.
   ([`fd.c:829`](../userland/nonos_musl/overlay/src/nonos/fd.c#L829 "O_NOFOLLOW")) and sends `REQ_NOFOLLOW`, so a
   link the library has not seen made is the ELOOP of the walk.
   `utimensat` with `AT_SYMLINK_NOFOLLOW` sends `REQ_NOFOLLOW`
-  ([`fd.c:489`](../userland/nonos_musl/overlay/src/nonos/fd.c#L489 "do_utimens")); the store keeps no times of a
-  link, so at a link the answer is the ELOOP of the walk, where Linux sets
-  the times of the link, and the file it names keeps its own.
+  ([`fd.c:489`](../userland/nonos_musl/overlay/src/nonos/fd.c#L489 "do_utimens")), which sets the times of an own link
+  itself, as Linux does (its [own page](0006-clang-lld-image-bound-links-built-times.md)); the file it names
+  keeps its own.
 - The walk:
   [`realpath.c:31`](../userland/nonos_musl/overlay/src/misc/realpath.c#L31 "not_a_link")
   answers a readlink refused to a rooted caller below its root by a stat
@@ -176,8 +176,9 @@ client units K1 to K3 are on main.
   a directory and one to a file with `O_NOFOLLOW`: ELOOP;
   [`link_move_tests.c:71`](../userland/nonos_musl/test/fake/link_move_tests.c#L71 "link_open_unnoted") does so at a link
   the library never noted, and
-  [`link_move_tests.c:80`](../userland/nonos_musl/test/fake/link_move_tests.c#L80 "link_utimens") holds `utimensat` with
-  `AT_SYMLINK_NOFOLLOW` at a link to ELOOP, the file it names unchanged.
+  [`link_move_tests.c:80`](../userland/nonos_musl/test/fake/link_move_tests.c#L80 "link_utimens") sets the times of an own link
+  with `utimensat` and `AT_SYMLINK_NOFOLLOW`, which `lstat` shows, the
+  file it names unchanged, and the link of another process EACCES.
 - The reverts, each planted once and caught: EACCES taken as an error
   with no stat (the ordinary path fails); EACCES taken as no link with
   no stat, and a link the stat shows taken as no link (each walks into
@@ -188,7 +189,9 @@ client units K1 to K3 are on main.
   dangling rename is ENOENT, the rename onto the link EISDIR); the
   `O_NOFOLLOW` check dropped (the link to a directory opens it), or the
   flag not sent (the unnoted link opens its file); `AT_SYMLINK_NOFOLLOW`
-  of `utimensat` dropped (the file the link names takes the times).
+  of `utimensat` dropped (the file the link names takes the times); the
+  times of a link read from its birth word, or the one for the other
+  (`lstat` shows other times than were set).
 
 ## What is not changed
 

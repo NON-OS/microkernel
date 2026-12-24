@@ -17,7 +17,7 @@
 #include "fake.h"
 #include "fake_links.h"
 
-struct link { char path[256], target[256]; uint32_t owner; };
+struct link { char path[256], target[256]; uint32_t owner; uint64_t times[3]; };
 static struct link links[16]; static int nlinks;
 long fake_symlinks, fake_readlinks, fake_nofollow_stats;
 
@@ -27,6 +27,7 @@ void fake_link_of(const char *path, const char *target, uint32_t owner)
 {
 	snprintf(links[nlinks].path, 256, "%s", path);
 	snprintf(links[nlinks].target, 256, "%s", target);
+	links[nlinks].times[0] = links[nlinks].times[1] = links[nlinks].times[2] = 7250;
 	links[nlinks++].owner = owner;
 }
 
@@ -38,6 +39,7 @@ static struct link *link_at(const char *path)
 
 const char *fake_link_nth(int i, int *mine) { return i < nlinks ? *mine = links[i].owner == __nonos_pid, links[i].path : 0; }
 char *fake_link_find(const char *p, int *mine) { struct link *l = link_at(p); return l ? *mine = l->owner == __nonos_pid, l->path : 0; }
+uint64_t *fake_link_times(const char *p) { struct link *l = link_at(p); return l ? l->times : 0; }
 
 static int below(const char *path, const char *dir)
 {
@@ -102,13 +104,11 @@ int32_t fake_links_call(const unsigned char *tx, size_t tx_len, unsigned char *b
 	if (op == 32) return look(vfs, pid, path, &dir) ? -ENOENT : -EINVAL;
 	if (!l) return vfs(op, tx + 20, tx_len - 20, body, blen);
 	if (flags & 1) {
-		/* server/handlers/stat.rs link_body: the target length, the link
-		 * flag, its birth (7.25 s here) three times, its inode, 0777. */
-		uint64_t size = strlen(l->target), born = 7250, ino = 42;
+		/* stat.rs link_body: length, link flag, modified, accessed, born, inode, 0777. */
+		uint64_t size = strlen(l->target), ino = 42;
 		uint32_t bits = 4, mode = 0777;
-		memcpy(body, &size, 8);
-		memcpy(body + 8, &bits, 4);
-		for (int i = 0; i < 3; i++) memcpy(body + 12 + 8 * i, &born, 8);
+		memcpy(body, &size, 8), memcpy(body + 8, &bits, 4);
+		memcpy(body + 12, l->times, 24);
 		memcpy(body + 36, &ino, 8), memcpy(body + 44, &mode, 4);
 		*blen = 48;
 		return 0;
