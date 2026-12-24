@@ -47,7 +47,7 @@ This release sets no minimum amount of memory: the loader hardware check names o
 
 - On a boot from the stick, the session data volume is held in RAM, and only when at least 256 MiB is free ([session.rs](../../src/fs/blockfs_volume/session.rs#L37 "LEAST")) beyond what the kernel keeps for the system ([ram_room.rs](../../src/fs/cryptoblock/ram_room.rs#L23 "reserve")), which is the larger of 1 GiB and a quarter of memory. Below that, that boot has no data volume: the serial console says `[DATA] live boot:` with the memory free and `no volume in memory`, and a Qwen install stops with `Too little free memory to hold models on this live session` ([volume.rs](../../userland/market_proto/src/reason/volume.rs#L54 "WHY_NO_MEMORY")).
 - The Qwen model step in setup offers only the tiers that fit this machine memory ([Local AI](../using/local-ai.md)).
-- The QEMU boots give the virtual machine 8 GiB by default (`--mem 8G`), and the help of the boot tool says Qwen, Linux programs and a second window need more than 2G ([options.py](../../tools/nonos_qemu/options.py#L37 "add_argument")).
+- The QEMU boots give the virtual machine 8 GiB by default (`--mem 8G`), and the help of the boot tool says Qwen, Linux programs and a second window need more than 2G ([options.py](../../tools/nonos_qemu/options.py#L60 "--mem")).
 
 ## USB stick
 

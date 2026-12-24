@@ -45,7 +45,7 @@ length.
 The key is `.keys/enroll_key.bin` beside the signing keys
 ([`DEFAULT_PATH`](../../nonos-stark-enroll/src/derive.rs#L33 "DEFAULT_PATH")), or the file `NONOS_ENROLL_KEY` names,
 exactly 32 bytes ([`key`](../../nonos-stark-enroll/src/derive.rs#L79-L92 "key")). A development build uses a
-development key ([`setup-signing-key.sh`](../../nonos-ci/setup-signing-key.sh#L58 "place") writes one); a release
+development key ([`nonos-ci/setup-signing-key.sh:48`](../../nonos-ci/setup-signing-key.sh#L48 "place") writes one); a release
 uses the release enroll key, which the release signer holds. The file is
 preferred:
 `NONOS_ENROLL_KEY` names a path, never the key, and is not set in CI. A
@@ -54,7 +54,7 @@ missing key, a key of another length, an all-zero key
 permission bit ([`refuse_shared`](../../nonos-stark-enroll/src/derive.rs#L100-L106 "refuse_shared")) stops
 enrollment; it never falls back to the system draws. `.keys/` is git-ignored
 ([`.gitignore`](../../.gitignore#L47 "keys")), and the seal refuses to stage
-anything under it ([`private`](../../tools/nonos_seal/keys.py#L55-L57 "private")).
+anything under it ([`tools/nonos_seal/keys.py:58-60`](../../tools/nonos_seal/keys.py#L58-L60 "private")).
 
 ## P-256 approvals, RFC 6979
 

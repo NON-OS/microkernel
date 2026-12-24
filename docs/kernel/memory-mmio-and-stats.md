@@ -60,7 +60,7 @@ The volatile access sits between two compiler fences and counts in `MMIO_STATS` 
 ## Who calls it
 
 - Platform code maps device windows with `map_device_memory`: the local APIC ([`src/arch/x86_64/interrupt/apic/mmio.rs:81`](../../src/arch/x86_64/interrupt/apic/mmio.rs#L81 "map_device_memory")), the HPET ([`src/arch/x86_64/time/hpet.rs:58`](../../src/arch/x86_64/time/hpet.rs#L58 "map_device_memory")), a VT-d unit ([`src/arch/x86_64/iommu/unit/probe.rs:80`](../../src/arch/x86_64/iommu/unit/probe.rs#L80 "map_device_memory")) and one PCI BAR page ([`src/drivers/pci/bar_page.rs:33-35`](../../src/drivers/pci/bar_page.rs#L33-L35 "map_device_memory")).
-- The boot framebuffer is mapped with `map_framebuffer` ([`src/kernel_core/init/framebuffer/init.rs:52`](../../src/kernel_core/init/framebuffer/init.rs#L52 "map_framebuffer")).
+- The boot framebuffer is mapped with `map_framebuffer` ([`src/kernel_core/init/framebuffer/init.rs:49`](../../src/kernel_core/init/framebuffer/init.rs#L49 "map_framebuffer")).
 - The broker reads `list_regions` to learn the memory type the kernel already uses for a physical range ([`src/hardware/broker/mmio/map_type.rs:35-43`](../../src/hardware/broker/mmio/map_type.rs#L35-L43 "kernel_view")).
 
 ## Memory usage counters

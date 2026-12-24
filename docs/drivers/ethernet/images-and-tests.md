@@ -8,7 +8,7 @@ Which build carries which Ethernet driver, and what the host tests showed on 202
 - The full image that `make` builds adds e1000, RTL8139 and RTL8169, with the two Wi-Fi drivers (`Cargo.toml:627-638`, `microkernel-full-gui`).
 - The air-gapped [build profile](../../overview/glossary-boot-root-record.md#build-profile) drops every network driver and the whole stack ([`tools/nix/config.nix:50-57`](../../../tools/nix/config.nix#L50-L57 "networkFeatures"), `networkFeatures`).
 - `nonos-mk-ethernet-prod` builds the desktop with the e1000, RTL8139 and RTL8169 drivers ([`mk/20-build.mk:1668-1677`](../../../mk/20-build.mk#L1668-L1677 "ETHERNET_DRIVER_ARTIFACTS"), `ETHERNET_DRIVER_ARTIFACTS`). The `nic` lanes of `tools/nonos-qemu-lanes` put another card model in the place of virtio-net ([`tools/nonos-qemu-lanes:23`](../../../tools/nonos-qemu-lanes#L23 "nic")); the e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip runs each took a DHCP lease on 27 October 2026 ([evidence](../../release-evidence/0.9.3/drivers/)).
-- The build includes the capsule makefile of every wired driver, PCI and USB ([`mk/20-build.mk:795-804`](../../../mk/20-build.mk#L795-L804 "capsule_driver_e1000"), [`mk/20-build.mk:836-840`](../../../mk/20-build.mk#L836-L840 "capsule_driver_cdc_ecm")). Which image carries which is in [Network driver capsules](../driver-capsules-network.md).
+- The build includes the capsule makefile of every wired driver, PCI and USB ([`mk/20-build.mk:795-804`](../../../mk/20-build.mk#L795-L804 "capsule_driver_e1000"), [`mk/20-build.mk:841-845`](../../../mk/20-build.mk#L841-L845 "capsule_driver_cdc_ecm")). Which image carries which is in [Network driver capsules](../driver-capsules-network.md).
 
 ## Tests on 2026-12-21
 

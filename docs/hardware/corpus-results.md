@@ -17,7 +17,7 @@ refusal is named. It holds on this corpus. This is the refusal:
 
 | Machine (linuxhw path) | Table | Refusal | What it is |
 |---|---|---|---|
-| All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` ([`aml.rs:93`](../../userland/acpi_replay_proofs/src/aml.rs#L93 "Checksum")) | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
+| All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` ([`userland/acpi_replay_proofs/src/aml.rs:99`](../../userland/acpi_replay_proofs/src/aml.rs#L99 "Checksum")) | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
 
 A refused SSDT adds nothing to the namespace, and the rest still load
 ([`capsule_acpi load_rule.rs:36`](../../userland/capsule_acpi/src/boot/load_rule.rs#L36 "after_refusal")). The six Skylake processor-power SSDTs of

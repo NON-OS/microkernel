@@ -80,7 +80,7 @@ The same agent, run in the three kinds of box:
 
 - `strict`: it could write `/tmp`. Refused 5: write 3 (`/home/c`, `/etc/d`, `/home/e`),
   network 2.
-- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run itself ([OWN](../../userland/capsule_linux/src/linux/boxed/preset.rs#L52 "OWN")). Refused 3:
+- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run itself ([`userland/capsule_linux/src/linux/boxed/preset.rs:55`](../../userland/capsule_linux/src/linux/boxed/preset.rs#L55 "OWN")). Refused 3:
   write 1 (`/etc/d`), network 2.
 - `allow:/tmp/out`: it could write `/tmp/out` only. Refused 6: write 4 (`/tmp/a`, `/home/c`,
   `/etc/d`, `/home/e`), network 2.

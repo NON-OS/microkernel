@@ -1,6 +1,6 @@
 # AMD laptop: ThinkPad T14 Gen 4 AMD
 
-Ryzen 7040 (Phoenix); Realtek RTL8111EPV Ethernet (10ec:8168, in the rtl8169 table: [`userland/capsule_driver_rtl8169/src/constants/pci.rs:34`](../../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L34 "0x8168")); MediaTek RZ616 (MT7922, 14c3:0616) or Qualcomm WCN6855 Wi-Fi; HD Audio 1022:15e3 with a Realtek ALC3287 codec, the microphone on the ACP (1022:15e2); touchpad over I2C-HID on the AMD DesignWare I2C (ACPI AMDI0010, named by the kernel: [`src/arch/x86_64/acpi/hid_id.rs:40`](../../../src/arch/x86_64/acpi/hid_id.rs#L40 "AMDI0010")); one M.2 NVMe; USB4. Parts: [Lenovo PSREF][g4a]. Build and stick: [common steps](README.md#common-to-every-plan).
+Ryzen 7040 (Phoenix); Realtek RTL8111EPV Ethernet (10ec:8168, in the rtl8169 table: [`userland/capsule_driver_rtl8169/src/constants/pci.rs:34`](../../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L34 "0x8168")); MediaTek RZ616 (MT7922, 14c3:0616) or Qualcomm WCN6855 Wi-Fi; HD Audio 1022:15e3 with a Realtek ALC3287 codec, the microphone on the ACP (1022:15e2); touchpad over I2C-HID on the AMD DesignWare I2C (ACPI AMDI0010, named by the kernel: [`src/arch/x86_64/acpi/hid_id.rs:42`](../../../src/arch/x86_64/acpi/hid_id.rs#L42 "AMDI0010")); one M.2 NVMe; USB4. Parts: [Lenovo PSREF][g4a]. Build and stick: [common steps](README.md#common-to-every-plan).
 
 ## Firmware setup
 

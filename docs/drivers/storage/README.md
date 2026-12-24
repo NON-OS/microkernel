@@ -51,7 +51,7 @@ Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the so
 | `driver.usb_msc0` | `userland/usb_msc_proofs`: 136 tests and clippy pass, 2026-12-21 | boot matrix cells with 512 and 4096-byte sticks | not tested in this release |
 | `driver.virtio_blk0` | `userland/virtio_blk_proofs`, 13 tests pass | `virtio-blk-pci` data disk | does not apply |
 
-`make boot-install` attaches the blank NVMe target through `tools/nonos_qemu` ([`tools/nonos_qemu/machine.py:87-103`](../../../tools/nonos_qemu/machine.py#L87-L103 "disks"), `disks`). The virtio-blk disk is `QEMU_BLK` in [`mk/10-qemu.mk:61-63`](../../../mk/10-qemu.mk#L61-L63 "QEMU_BLK").
+`make boot-install` attaches the blank NVMe target through `tools/nonos_qemu` ([`tools/nonos_qemu/machine.py:87-103`](../../../tools/nonos_qemu/machine.py#L87-L103 "disks"), `disks`). The virtio-blk disk is `QEMU_BLK` in [`mk/10-qemu.mk:76-78`](../../../mk/10-qemu.mk#L76-L78 "QEMU_BLK").
 
 The installer writing to an internal NVMe disk and booting from it: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

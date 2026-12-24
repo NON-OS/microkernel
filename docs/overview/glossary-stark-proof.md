@@ -83,8 +83,8 @@ ID certificate, signed manifest and STARK trailer, the attestation roots and
 policies, and the kernel public keys. The kernel embeds the capsule files and
 the loader compiles in the keys of the kernel; for a tree that lacks the
 files of a capsule, the flake builds no kernel and writes a note naming the capsule
-([image.nix:172](../../tools/nix/image.nix#L172 "unsealed")).
-Explained in [Build](../build/README.md). Code: [`tools/nix/image.nix:151`](../../tools/nix/image.nix#L151 "pieceSources"),
+([`tools/nix/image.nix:173`](../../tools/nix/image.nix#L173 "unsealed")).
+Explained in [Build](../build/README.md). Code: [`tools/nix/image.nix:181`](../../tools/nix/image.nix#L181 "pieceSources"),
 [`tools/nix/artifacts.nix:1`](../../tools/nix/artifacts.nix#L1 "artifacts").
 
 ## Widget

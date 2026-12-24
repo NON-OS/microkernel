@@ -52,7 +52,7 @@ Direct route of net.sockets ([`tools/nix/config.nix:121`](../../tools/nix/config
   [`tools/nonos_qemu/machine.py:171`](../../tools/nonos_qemu/machine.py#L171 "hostfwd")), so the listener is
   reachable from the test machine only, never from its public address. Do not
   use the make variable `QEMU_NET_MODE=hostfwd` for this: it binds its forwards on every
-  host interface ([`mk/10-qemu.mk:141`](../../mk/10-qemu.mk#L141 "QEMU_NET")), and it already takes host port 2222 for the guest port
+  host interface ([`mk/10-qemu.mk:144`](../../mk/10-qemu.mk#L144 "QEMU_NET")), and it already takes host port 2222 for the guest port
   22 ([`mk/10-qemu.mk:37`](../../mk/10-qemu.mk#L37 "QEMU_HOST_SSH_PORT")).
 - **Only with `nonos-server`.** The `standard` and `server` profiles carry
   the capsules through `nonos-server`

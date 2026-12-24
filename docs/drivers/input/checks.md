@@ -31,7 +31,7 @@ allows for that crate (`lintNone`, [`tools/nix/checks.nix:104`](../../../tools/n
 
 The QEMU run target gives the guest its keyboard and mouse through the q35
 machine and its i8042, and attaches xHCI on its own (`QEMU_USB`,
-[`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB")).
+[`mk/10-qemu.mk:122-125`](../../../mk/10-qemu.mk#L122-L125 "QEMU_USB")).
 
 For the PS/2 keyboard with its layouts, the I2C-HID touchpad on Intel LPSS, the
 power button and the volume keys there is one real-hardware report. Works on an

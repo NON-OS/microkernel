@@ -31,12 +31,12 @@ The code behind each section, at the commit in the footer.
   - The answers of Setup handed to the installer: `stage` in [`userland/capsule_setup_wizard/src/keep/save.rs:52`](../../userland/capsule_setup_wizard/src/keep/save.rs#L52 "stage").
   - The answers of Setup kept: `record_of` in [`userland/capsule_setup_wizard/src/keep/save.rs:68`](../../userland/capsule_setup_wizard/src/keep/save.rs#L68 "record_of").
   - The Settings values kept: `KEPT` in [`userland/policy_proto/src/settings_record.rs:60`](../../userland/policy_proto/src/settings_record.rs#L60 "KEPT").
-  - Packages kept only on a boot that keeps data: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:62`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L62 "may_persist").
+  - Packages kept only on a boot that keeps data: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:63`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L63 "may_persist").
   - Kept files written to the store as they are: `append` in [`userland/capsule_vfs/src/blk/store_write.rs:39-84`](../../userland/capsule_vfs/src/blk/store_write.rs#L39-L84 "append").
   - Linux packages held in memory until restart: `installed_line` in [`userland/market_proto/src/reason/line.rs:25-32`](../../userland/market_proto/src/reason/line.rs#L25-L32 "installed_line").
   - A Linux app home, keyed by its listing: `home_key` in `userland/capsule_linux/src/linux/app/home_key.rs`, kept under `/linux-home` by `userland/capsule_linux/src/linux/file/private/home.rs`.
   - The limits of the home: `HOME`, `HOME_NAMES` and `HOMES` in `userland/capsule_linux/src/linux/file/system/declared/home.rs`, held by `home_allows` in `userland/capsule_linux/src/linux/file/system/space/quota/allow.rs`.
   - A home erased on uninstall: `userland/capsule_linux/src/linux/install/remove/home.rs`.
   - Only the creating process may keep a file: `persistable` in [`userland/capsule_vfs/src/store/fdtable/persist.rs:27`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L27 "persistable").
-  - A kept path replaced at any length, repointed in one sector: `patch_entry` in [`userland/capsule_vfs/src/blk/store_replace.rs:71`](../../userland/capsule_vfs/src/blk/store_replace.rs#L71 "patch_entry").
+  - A kept path replaced at any length, repointed in one sector: `patch_entry` in [`userland/capsule_vfs/src/blk/store_replace.rs:79`](../../userland/capsule_vfs/src/blk/store_replace.rs#L79 "patch_entry").
   - 512 entries, 96 MiB and 96-byte paths: `NAME_LEN`, `MAX_ENTRIES` and `MAX_TOTAL_BYTES` in [`userland/nonos_disk_map/src/container.rs:50-66`](../../userland/nonos_disk_map/src/container.rs#L50-L66 "MAX_TOTAL_BYTES"), in printable ASCII by `valid_name` in [`userland/nonos_disk_map/src/container.rs:92-99`](../../userland/nonos_disk_map/src/container.rs#L92-L99 "valid_name").

@@ -20,7 +20,7 @@ capsule its certificate, manifest and trailer, enrolls the kernel and the
 loader, writes the signed image with its ESP, store, USB image and ISO, and
 checks what it wrote. It compiles nothing itself, and the build never holds a
 key. Explained in [The seal](../build/seal.md). Code:
-[`tools/nonos_seal/__main__.py:31`](../../tools/nonos_seal/__main__.py#L31 "main").
+[`tools/nonos_seal/__main__.py:32`](../../tools/nonos_seal/__main__.py#L32 "main").
 
 ## Secure Boot
 

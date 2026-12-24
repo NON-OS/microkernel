@@ -18,12 +18,12 @@ The sealed image still traces back to the source. The last check of the seal reb
 | git dependencies | STARKs by the flake input, every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json), the Dart VM sources by tree hash in [dart-sources.json](../../tools/nix/dart-sources.json), and the .NET NativeAOT packages by sha256 in [dotnet-sources.json](../../tools/nix/dotnet-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 59 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | Python, Zig, CMake, Go, clang and Swift from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:79-84`](../../tools/nix/pins.nix#L79-L84 "assert")) |
-| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:597-599`](../../tools/nix/checks.nix#L597-L599 "rustSrcLock")) |
-| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:590-593`](../../tools/nix/checks.nix#L590-L593 "busybox")) |
+| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:602-604`](../../tools/nix/checks.nix#L602-L604 "rustSrcLock")) |
+| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:595-598`](../../tools/nix/checks.nix#L595-L598 "busybox")) |
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
-Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:551-553`](../../tools/nix/checks.nix#L551-L553 "starks")).
+Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:554-556`](../../tools/nix/checks.nix#L554-L556 "starks")).
 
 ## How the build keeps the host out
 
@@ -47,7 +47,7 @@ Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or t
 - The cross-system comparison in CI as written: `nonos-verify reproducible` also requires the `config` sections to match (`same_config`, [`nonos-verify/src/reproducible/manifests.rs:42-43`](../../nonos-verify/src/reproducible/manifests.rs#L42-L43 "same_config")), and they carry the toolchain store paths of each host, so builds on two host systems are not expected to pass it. No run of it is checked in this release.
 - On the check run of 6 October 2026, the `inputs` check failed for three crates and one proof check did not evaluate. [ci-state.md](ci-state.md) lists the state of every check on that run and what the two results have in common.
 - The `busybox-source` check did not run on that run, because the machine could not download the pinned Zig compiler. The committed BusyBox binary is not compared with a build from source in this release.
-- The older make build in `mk/` is outside these guarantees. It takes its time from git, or in a tree without git the release date in `tools/nix/source-date-epoch` (`SOURCE_DATE_EPOCH`, [`mk/00-config.mk:21`](../../mk/00-config.mk#L21 "SOURCE_DATE_EPOCH")), and signs with local keys; its one reproducibility check builds the loader twice on one machine and compares the bytes (`nonos-mk-verify-reproducible-boot`, [`mk/20-build.mk:319-334`](../../mk/20-build.mk#L319-L334 "nonos-mk-verify-reproducible-boot")).
+- The older make build in `mk/` is outside these guarantees. It takes its time from git, or in a tree without git the release date in `tools/nix/source-date-epoch` (`SOURCE_DATE_EPOCH`, [`mk/00-config.mk:39`](../../mk/00-config.mk#L39 "SOURCE_DATE_EPOCH")), and signs with local keys; its one reproducibility check builds the loader twice on one machine and compares the bytes (`nonos-mk-verify-reproducible-boot`, [`mk/20-build.mk:319-334`](../../mk/20-build.mk#L319-L334 "nonos-mk-verify-reproducible-boot")).
 - A comparison of the artifacts of this commit built on two machines is not tested in this release.
 
 ## See also

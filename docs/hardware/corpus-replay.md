@@ -41,18 +41,18 @@ The MADT per-structure readers take raw pointers. What keeps them inside
 the table is `structures`, so that is what is replayed.
 
 The host of the interpreter has no hardware behind it ([`aml.rs:21`](../../userland/acpi_replay_proofs/src/aml.rs#L21 "NoHardware")). Every region read is
-refused, every write is declined, and no table is admitted at run time ([`aml.rs:67`](../../userland/acpi_replay_proofs/src/aml.rs#L67 "admit_table")). The
+refused, every write is declined, and no table is admitted at run time ([`userland/acpi_replay_proofs/src/aml.rs:73`](../../userland/acpi_replay_proofs/src/aml.rs#L73 "admit_table")). The
 FACS Global Lock is a word that no firmware contends for. Load-time code that
 needs an answer from the machine meets the same refusal the capsule gives a
 region it holds no grant for. A table taken here can still meet different
 answers on its machine.
 
-The default budgets (`ExecLimits::DEFAULT`, [`limits.rs:46`](../../userland/nonos_aml/src/exec/limits.rs#L46 "DEFAULT")) are the ones every DSDT loads
+The default budgets (`ExecLimits::DEFAULT`, [`userland/nonos_aml/src/exec/limits.rs:47`](../../userland/nonos_aml/src/exec/limits.rs#L47 "DEFAULT")) are the ones every DSDT loads
 under. A first run of the replay stopped 319 DSDTs with `aml-budget`. The
 cause was the replay host, not the budget. Its Global Lock answered every take
 with the new word, which by the `Host` contract means the take was lost, so
 each `Lock` field waited out the time budget. With the word kept as a
-compare-and-swap ([`aml.rs:70`](../../userland/acpi_replay_proofs/src/aml.rs#L70 "lock_word")), every DSDT loads at the same limits.
+compare-and-swap ([`userland/acpi_replay_proofs/src/aml.rs:76`](../../userland/acpi_replay_proofs/src/aml.rs#L76 "lock_word")), every DSDT loads at the same limits.
 
 `examples/budget_census.rs` gives both figures from one run ([`budget_census.rs:41-42`](../../userland/acpi_replay_proofs/examples/budget_census.rs#L41-L42 "old")), loading each
 DSDT alone under the old answer ([`userland/acpi_replay_proofs/src/lost_take.rs:16`](../../userland/acpi_replay_proofs/src/lost_take.rs#L16 "LostTake")) and under the kept word.

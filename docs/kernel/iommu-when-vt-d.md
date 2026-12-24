@@ -6,7 +6,7 @@ Part of [IOMMU](iommu.md).
 
 `init_dma_protection` runs right after paging is up, because reaching a unit
 means mapping its register window
-([`src/kernel_core/init/entry/microkernel_init.rs:59-62`](../../src/kernel_core/init/entry/microkernel_init.rs#L59-L62 "init_dma_protection")). `init_dma_protection`
+([`src/kernel_core/init/entry/microkernel_init.rs:58-61`](../../src/kernel_core/init/entry/microkernel_init.rs#L58-L61 "init_dma_protection")). `init_dma_protection`
 selects the vendor, brings VT-d up where DMAR described a unit, and prints the
 posture line last ([`src/kernel_core/init/entry/init_dma_protection.rs:43-61`](../../src/kernel_core/init/entry/init_dma_protection.rs#L43-L61 "init_dma_protection")).
 

@@ -49,7 +49,7 @@ flowchart LR
 - `shield_pool_chain` reads each `Pay` and `Transfer` log into the event the pool core scans, with no transaction input, and refuses a log of another event or shape. [`userland/shield_pool_chain/src/log.rs:31`](../../../userland/shield_pool_chain/src/log.rs#L31 "Log")
 - The pool is named once, by address, first block and the keccak-256 of its whole runtime; the wallet opens only that pool. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs:24`](../../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs#L24 "PoolAt")
 - Every read is asked of two hosts and taken only when both agree, the lower head of the two counting; after every read the tree built from the logs is held to the root, count and queue the pool keeps. [`userland/capsule_shield/src/ops/pool_agree.rs:31`](../../../userland/capsule_shield/src/ops/pool_agree.rs#L31 "agreed"), [`userland/capsule_shield/src/ops/pool_anchor.rs:17`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L17 "pool")
-- A sync reads to three blocks under the head and asks the pool counts at that block, so the counts and the logs are of one block. [`userland/nonos_eth_rpc/src/request_eth_call.rs:26`](../../../userland/nonos_eth_rpc/src/request_eth_call.rs#L26 "request_eth_call_at")
+- A sync reads to the head, the lower of the two hosts, and asks the pool counts at that block, so the counts and the logs are of one block. [`userland/shield_pool_wallet/src/sync.rs:68`](../../../userland/shield_pool_wallet/src/sync.rs#L68 "counts"), [`userland/shield_pool_wallet/src/pages.rs:37`](../../../userland/shield_pool_wallet/src/pages.rs#L37 "request_eth_call_at")
 - The wallet opens the pool account from the recovery words, zeroed once sent, only on a network that has the pool. [`userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs:67`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_open.rs#L67 "ensure")
 
 ### The wallet and NOX
@@ -67,7 +67,7 @@ flowchart LR
 
 ## Changed
 
-- The wallet moved to the depth 26 T2 pool on mainnet, and a payment counts as dropped only when two hosts agree. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs:70`](../../../userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs#L70 "Dropped")
+- The wallet moved to the depth 26 T2 pool on mainnet, and a payment counts as dropped only when two hosts agree. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs:106`](../../../userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs#L106 "Dropped")
 - The keyring draws RDRAND and RDSEED only where CPUID reports them. [`userland/capsule_keyring/src/entropy/rdrand.rs:34`](../../../userland/capsule_keyring/src/entropy/rdrand.rs#L34 "has_rdseed")
 
 ## Status and limits

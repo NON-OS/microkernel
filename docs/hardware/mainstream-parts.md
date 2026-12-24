@@ -24,7 +24,7 @@ Only one real machine has run NONOS 0.9.x so far, an Intel Gemini Lake laptop, h
 | Realtek RTL8126 5 GbE | 10ec:8126 | 1.72% of desktops | None: left out of the rtl8169 table ([`pci.rs:29`](../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L29 "0x8126")) |
 | Intel I219 (e1000e) | 15bb/15bc, 15fb/15fc, 1a1e/1a1f, 0dc5-0dc8, 550a/550b, 57a0/57a1 | 2.02% of desktops, 1.27% of notebooks; the business-laptop NIC | Host-proven ([`ids.rs:48`](../../userland/capsule_driver_e1000e/src/constants/ids.rs#L48 "PCH_MTP")); booted on the QEMU 82574 with a DHCP lease ([evidence](../release-evidence/0.9.3/drivers/e1000e/)) |
 | Intel I225-V, I226-V/LM (igc) | 8086:15f3, 125c, 125b | 2.41% and 1.87% of desktops; the ASUS NUC 15 Pro | Host-proven ([`pci.rs:26`](../../userland/capsule_driver_igc/src/constants/pci.rs#L26 "0x15F3")), in Standard since 27 October 2026 ([`Cargo.toml:317`](../../Cargo.toml#L317 "nonos-capsule-driver-igc")); no QEMU model |
-| Realtek RTL8153 USB dongle | USB 0bda:8153 | 2.64% of notebooks | Written: `capsule_driver_rtl8153`, only in its own profile, not in Standard ([`Cargo.toml:847`](../../Cargo.toml#L847 "microkernel-driver-rtl8153")) |
+| Realtek RTL8153 USB dongle | USB 0bda:8153 | 2.64% of notebooks | Written: `capsule_driver_rtl8153`, only in its own profile, not in Standard ([`Cargo.toml:850`](../../Cargo.toml#L850 "microkernel-driver-rtl8153")) |
 
 Sources: [trnb], [trdt]. NONOS covers, host-proven, the parts behind about 26% of notebooks' and 45% of desktops' network controllers above; booted, none yet.
 
@@ -66,7 +66,7 @@ Every machine since 2018 has xHCI, matched by class (0c/03/30), so every PCH, So
 |---|---|
 | PS/2 keyboard behind the embedded controller (most laptops) | Booted on QEMU and on the real laptop |
 | I2C-HID touchpad on Intel LPSS I2C | Booted on the real laptop (Gemini Lake, hardware report of 6 October 2026); the LPSS ids run to Lunar Lake since 27 October 2026 ([`device_info.rs:65`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L65 "0xA878")), host-proven |
-| I2C-HID touchpad on AMD DesignWare I2C (ACPI AMDI0010) | Host-proven ([`hid_id.rs:40`](../../src/arch/x86_64/acpi/hid_id.rs#L40 "AMDI0010")), never run on an AMD laptop |
+| I2C-HID touchpad on AMD DesignWare I2C (ACPI AMDI0010) | Host-proven ([`src/arch/x86_64/acpi/hid_id.rs:42`](../../src/arch/x86_64/acpi/hid_id.rs#L42 "AMDI0010")), never run on an AMD laptop |
 | Touchpad behind the Intel Touch Host Controller (Lunar Lake, a848/a84a) | None |
 | USB keyboard and mouse | Booted on QEMU |
 
