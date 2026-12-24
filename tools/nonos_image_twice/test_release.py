@@ -19,6 +19,7 @@ with no image and no key; the sha256 of every file goes to a record. A
 profile that is not a release is refused, and a shallow clone is named as
 one so Nix does not look for history it lacks."""
 
+import io
 import json
 import subprocess
 import tempfile
@@ -85,6 +86,24 @@ class Release(unittest.TestCase):
         _, calls, _ = self.run_release(["--release", "standard"], shallow=True)
         build = next(c for c in calls if "build" in c)
         self.assertEqual(build[-1], f"git+file://{self.work.name}?shallow=1#standard")
+
+    def test_a_first_build_that_fails_names_the_error_and_checks_nothing(self):
+        def run(cmd, **kw):
+            if cmd[:2] == ["git", "rev-parse"]:
+                return subprocess.CompletedProcess(cmd, 0, "false\n", "")
+            if "build" in cmd:
+                raise subprocess.CalledProcessError(1, cmd, "", "error: Cannot build 'x.drv'.\n  > fatal: unable to access\n")
+            return subprocess.CompletedProcess(cmd, 0, "true", "")
+        checked = []
+        with mock.patch("subprocess.run", side_effect=run), \
+                mock.patch.object(self.tool, "ROOT", Path(self.work.name)), \
+                mock.patch.object(self.tool, "again", side_effect=lambda n, w: checked.append(n) or 0), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            code = self.tool.main(["--release", "standard", "--attr", "standard.kernel"])
+        self.assertEqual(code, 1)
+        self.assertEqual(checked, [])
+        self.assertIn("error: Cannot build 'x.drv'.", out.getvalue())
+        self.assertIn("> fatal: unable to access", out.getvalue())
 
     def test_attr_without_release_is_refused(self):
         with self.assertRaises(SystemExit):

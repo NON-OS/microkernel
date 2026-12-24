@@ -249,7 +249,14 @@ def release_again(profile, attrs=()):
     record = {}
     for name in names:
         print(f"image-twice: building {name}", flush=True)
-        out = run(*NIX, "build", "--no-link", "--print-out-paths", f"{flake(ROOT)}#{name}").split()
+        try:
+            out = run(*NIX, "build", "--no-link", "--print-out-paths", f"{flake(ROOT)}#{name}").split()
+        except subprocess.CalledProcessError as e:
+            errors = [line for line in (e.stderr or "").splitlines() if line.lstrip().startswith(("error:", ">"))]
+            print(f"image-twice: {name} did not build once, so it is not built twice:")
+            for line in errors[:12]:
+                print(f"  {line.strip()}")
+            return 1
         record[name] = {o: rebuild.files(o) for o in out}
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
     path = keep / f"release-{profile if not attrs else '-'.join(attrs)}.json"
