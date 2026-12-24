@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Activity on either side: what the open account sent and what it
-//! received, newest first, with what became of it and where a row came from
+//! received, on the Private side also what that side's own account sent, newest first, with what became of it and where a row came from
 //! when this wallet did not make it itself. The list is the wallet's sealed
 //! history (history/); above it stands whether this computer keeps it.
 
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -34,12 +35,14 @@ use super::activity_said::{
 use super::activity_shield;
 use super::frame::begin;
 use super::notice::notice;
+use crate::wallet::accounts::sends_here;
 use crate::wallet::history::Seen;
 use crate::wallet::look::ink::{DIM, ROW_LINE, SOFT, SUB, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px, right, text, width, wrapped};
 use crate::wallet::look::shapes::{rule, Style};
 use crate::wallet::screen::hits::{self, Press};
+use crate::wallet::screen::receive_address::checksummed_text;
 use crate::wallet::send::sent::Sent;
 use crate::wallet::state::shield_log::Entry;
 use crate::wallet::state::State;
@@ -53,10 +56,11 @@ pub enum Row<'a> {
     Shield(&'a Entry),
 }
 
-/// The open account's rows on this network, newest first.
+/// The rows of the open side's accounts on this network, newest first.
 pub fn listed(state: &State) -> Vec<Row<'_>> {
     let (chain, me) = (crate::wallet::chain::current().id, state.acct.address);
-    let sent = state.broadcast.sent.list.iter().filter(|s| s.chain == chain && s.from == me);
+    let sent =
+        state.broadcast.sent.list.iter().filter(|s| s.chain == chain && sends_here(state, &s.from));
     let seen = state.history.seen.iter().filter(|s| s.chain == chain && s.me == me);
     let shield = activity_shield::listed(state).into_iter().map(Row::Shield);
     let mut out: Vec<Row> = sent.map(Row::Sent).chain(seen.map(Row::Seen)).chain(shield).collect();
@@ -125,8 +129,14 @@ fn sent_lines(state: &State, s: &Sent, (up, unix): (i64, u64)) -> Lines {
     let payout = activity_payout::payout(state, s);
     let (end, more) = payout.unwrap_or_else(|| (fate(s), None));
     let lead = [(what(&s.did), end), (to(&s.did.to), day)];
-    let under = [more, Some(fee(&s.did)), signer(s), Some(id(&s.hash))];
+    let under = [more, Some(fee(&s.did)), signer(s).or_else(|| own(state, s)), Some(id(&s.hash))];
     (lead, under.into_iter().flatten().collect())
+}
+
+/* A row the Private side's own account sent names it. */
+fn own(state: &State, s: &Sent) -> Option<String> {
+    (s.from != state.acct.address)
+        .then(|| format!("From {}, the Private side's own account", checksummed_text(&s.from)))
 }
 
 fn seen_lines(s: &Seen, unix: u64) -> Lines {

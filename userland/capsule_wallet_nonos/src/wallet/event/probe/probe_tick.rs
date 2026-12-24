@@ -49,6 +49,7 @@ pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
             return EventOutcome::Idle;
         }
         state.net.probe_step = 0;
+        crate::wallet::accounts::settle_that_sent(state);
         let chain = crate::wallet::chain::current().id;
         let sent = &state.broadcast.sent;
         let settle = crate::wallet::accounts::settle(state).map(|p| p.address);

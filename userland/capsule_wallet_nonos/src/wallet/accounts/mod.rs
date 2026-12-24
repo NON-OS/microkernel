@@ -38,5 +38,5 @@ pub use add::{add, Added};
 pub use open::{listed, save, save_mark, signed, signing, switch};
 pub use restore::{restore, resume};
 pub use scan_run::{begin as begin_scan, job as scan_job, press as press_scan, Scan};
-pub use settle_account::{ensure_settle, settle, signer};
+pub use settle_account::{ensure_settle, sends_here, settle, settle_that_sent, signer};
 pub use words::words;

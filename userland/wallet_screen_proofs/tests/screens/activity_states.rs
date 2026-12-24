@@ -18,6 +18,7 @@
 //! a payment confirmed, a token payment waiting and a listing signed, and
 //! one that reverted beside one that was dropped.
 
+use wallet_screen_proofs::wallet::accounts::Account;
 use wallet_screen_proofs::wallet::chain;
 use wallet_screen_proofs::wallet::history::book::Amiss;
 use wallet_screen_proofs::wallet::history::file::Span;
@@ -31,6 +32,7 @@ use wallet_screen_proofs::wallet::state::shield_ui::Kind;
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_ACTIVITY};
 
+use crate::private_states::SETTLE_ACCOUNT;
 use crate::side_keys::{column, presses};
 use crate::side_states::{opened, routed};
 
@@ -108,9 +110,12 @@ pub fn many() -> State {
 pub fn failed() -> State {
     let mut s = empty();
     s.side = Side::Private;
+    s.acct.settle = Some(Account { index: 1, id: 9, address: SETTLE_ACCOUNT, branched: false });
     let usdc = (2, 25_500_000);
-    s.broadcast.sent.list.push(sent(4, 900, Act::Withdraw, usdc, Fate::Confirmed { ok: false }));
-    s.broadcast.sent.list.push(sent(5, 120, Act::PayPrivately, ODD, Fate::Dropped));
+    let settle = |s| Sent { from: SETTLE_ACCOUNT, ..s };
+    let withdrawn = sent(4, 900, Act::Withdraw, usdc, Fate::Confirmed { ok: false });
+    s.broadcast.sent.list.push(settle(withdrawn));
+    s.broadcast.sent.list.push(settle(sent(5, 120, Act::PayPrivately, ODD, Fate::Dropped)));
     s.broadcast.sent.list.push(sent(9, 60, Act::Deposit, ODD, Fate::NotSent));
     let mut cut = sent(10, 30, Act::Deposit, usdc, Fate::Waiting);
     cut.word = Word::Unknown;
@@ -182,6 +187,36 @@ pub fn activity_presses() {
     let left = activity::listed(&s).len();
     assert_eq!((left, s.history.seen.len(), s.history.dropped), (2, 0, 0));
     assert!(s.broadcast.sent.list.iter().all(|x| x.fate.open()));
+}
+
+/// What the Private side's own account sent is on that side alone, under its
+/// name, and a send of an account this wallet does not know is on neither.
+#[test]
+fn a_settle_is_listed_on_the_private_side_alone() {
+    use wallet_screen_proofs::wallet::screen::side::activity::listed;
+    let mut s = failed();
+    assert_eq!(listed(&s).len(), 4);
+    s.side = Side::Ethereum;
+    assert_eq!(listed(&s).len(), 2, "the deposits of the open account");
+    s.side = Side::Private;
+    s.acct.settle = None;
+    assert_eq!(listed(&s).len(), 2, "not named before it is known to be its");
+}
+
+/// Rows of another network, and what another account received, are kept and
+/// not listed here.
+#[test]
+fn rows_of_another_network_or_account_are_not_listed() {
+    use wallet_screen_proofs::wallet::screen::side::activity::listed;
+    let mut s = received();
+    let all = listed(&s).len();
+    let elsewhere = chain::current().id + 1;
+    let paid = sent(21, 5, Act::Pay, ODD, Fate::Waiting);
+    s.broadcast.sent.list.push(Sent { chain: elsewhere, ..paid });
+    let got = s.history.seen[2].clone();
+    s.history.seen.push(Seen { chain: elsewhere, ..got.clone() });
+    s.history.seen.push(Seen { me: [0x11; 20], ..got });
+    assert_eq!(listed(&s).len(), all);
 }
 
 /// What is signed for the pool is recorded as the person asked it: the call
@@ -258,6 +293,10 @@ pub fn shield_rows() {
     assert_eq!(heads(&s).len(), 5, "that row went, so this is another");
     s.broadcast.sent.list[0].word = Word::Unknown;
     assert_eq!(heads(&s).len(), 4);
+    /* A row of another network is not the one the service tells of. */
+    s.broadcast.sent.list[0].chain += 1;
+    assert_eq!(heads(&s).len(), 4, "the service's deposit stands for itself");
+    s.broadcast.sent.list[0].chain -= 1;
     s.shield_ui.opened = false;
     assert_eq!(activity_shield::said(&s).len(), 3);
     chain::pick(false);
