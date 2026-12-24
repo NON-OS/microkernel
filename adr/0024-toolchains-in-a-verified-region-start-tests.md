@@ -1,10 +1,7 @@
 # ADR 0024, start tests: each test and the planted revert it catches
 
-Part of the [start](0024-toolchains-in-a-verified-region-start.md)
-amendment of ADR 0024. Accepted with conditions after its security review, each met on these pages; not built. The units
-are on the [units](0024-toolchains-in-a-verified-region-start-units.md)
-page; the tests of the chain are at the end of this page, its rule on
-the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page.
+Part of the [start](0024-toolchains-in-a-verified-region-start.md) amendment of ADR 0024. Accepted with conditions after its security review, each met on these pages; not built.
+The units are on the [units](0024-toolchains-in-a-verified-region-start-units.md) page; the tests of the chain are at the end of this page, its rule on the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page.
 
 A planted revert is a change to the code under test that the test must
 fail on. Each is planted once before its unit lands, by hand or by the
@@ -12,13 +9,16 @@ mutant lane, and the failing run is recorded with the unit.
 
 | Unit | Test | What it proves | Planted revert it catches |
 |---|---|---|---|
-| S1 | `nonos_toolchain_bundle/tests/starts.rs` | round trip; each refusal of the table page; an empty file holds no row | the strictly rising check dropped |
+| S1 | `nonos_toolchain_bundle/tests/starts.rs` | round trip; each refusal of the table page; a header with no rows holds no row; a file shorter than the header is refused | the strictly rising check dropped |
 | S1 | `nonos_toolchain_bundle/fuzz`, target `starts` | no input panics the parser | a slice taken without `get` |
 | S2 | `test_toolchain_starts.py` in `tools/nonos_dev_image_tests/` | a development seal writes a row a program, its range the file of the bundle, its hash the manifest it signed; a program that differs from its file, or a manifest past the ceiling, writes no table | the hash taken of the certificate |
+| S2 | same file | a program whose PT_LOAD segments span past 65 536 pages, its file under 256 MiB, writes no table | the span taken from the file length |
+| S2 | `nonos-harden/src/tests/ledger_tests.rs`, extended | a set holding the file with a ledger that lacks it fails `tree.ledger` | `toolchain_starts.bin` skipped by the walk of the ledger |
 | S3 | `baked_trust_proofs/src/starts_tests.rs` | the build refuses a row with no record, a range past the body, a service with no tree or another bundle, a hash that is not of `capsules/tc-P.manifest.bin`, a manifest past the ceiling, a name or namespace of an embedded tool or a spawn site; no file bakes no row | the collision check dropped |
 | S3 | `baked_trust_proofs/src/starts_rerun_tests.rs` | the build prints `rerun-if-changed` for the file, so an edit of it runs the checks again | the line dropped |
-| S3 | `nonos-harden` tests of `tree.ledger`, extended | a set holding the file with a ledger that lacks it fails; `ROOTS` names it | the file left out of `ROOTS` |
+| S3 | `nonos-verify/src/release_tests.rs`, new | every entry of `ROOTS` is a file the tree holds, so a tree with no table file makes no row "missing" and the release passes as on main; it holds after the owner adds the table too | `ROOTS` naming the table before the tree holds it |
 | S4 | `kernel_proofs/src/process/local_build/tool_tree_tests.rs`, extended | each row of a table has its tree; no tree holds another; the vfs list and its bundles equal the kernel list; the child pairs are tool names | a tree added to the kernel alone |
+| S4 | same file, more | with an empty table every bundle is none, in `TOOL_TREES` and `TREE_BUNDLES` alike, and `is_tool_name` and `TOOL_TREES` answer as on main | a child pair taken for a tree with no bundle |
 | S5 | `fs_proofs/src/vfs_own_toolchain_tests.rs` | a run of a tree with bundle B stats, lists and opens for read under `/toolchains/B`, and stats `/toolchains`; EACCES for a list or open of `/toolchains`, for `/toolchains/C`, `/toolchains/Bx`, `/toolchains/B/../C`, an open with a write flag or a flags word cut short, mkdir, rename, copy | the test made on the path before it is normalized |
 | S5 | same file | with every bundle none, each answer is the answer of main | the bundle of a tree read as present when none |
 | S5 | `fs_proofs/src/vfs_read_only_tests.rs`, extended | a write on a handle opened read only under `/toolchains/B` is refused | `/toolchains` dropped from the read-only roots |

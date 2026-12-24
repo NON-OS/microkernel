@@ -82,7 +82,7 @@ The run takes no child place: its parent is `AttestedParent(pid, None)`.
    and adds `PROCESS_TABLE.ended_with(pid)`, which selects under the table
    lock the blocks whose `ends_with` is the pid, by that field, never by
    the parent link of `get_children_of`
-   ([`access.rs:88`](../src/process/core/table/access.rs#L88 "get_children_of")).
+   ([`access.rs:94`](../src/process/core/table/access.rs#L94 "get_children_of")).
    A tool still gets its children by parent link, as today. `end`, which
    skips a child whose parent link is not the dying pid
    ([`tool_children.rs:51`](../src/process/exit/tool_children.rs#L51 "parent_pid() != tool")),
@@ -98,7 +98,7 @@ The run takes no child place: its parent is `AttestedParent(pid, None)`.
    only that the pid is in the table
    ([`tool_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L45 "Killed")).
 5. Install writes the `RUNS` record of the stdin rule
-   ([`run.rs:76`](../src/userspace/tool_capsules/run.rs#L76 "runs::record"))
+   ([`run.rs:80`](../src/userspace/tool_capsules/run.rs#L80 "runs::record"))
    after `add_under` returns and before the queue, with no table lock held,
    so a kill in `finish` cannot lose it.
 

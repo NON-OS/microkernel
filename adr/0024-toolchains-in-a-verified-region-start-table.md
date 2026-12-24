@@ -36,14 +36,14 @@ tree `/tmp/tc/P`, and the store stem `tc-P`.
 The seal writes the table as `policy/toolchain_starts.bin` of the trust
 set, after it signs each program of each bundle (T7), from the offset and
 length of its file in the packed bundle and the BLAKE3 of the manifest it
-signed. The order is bundles, records, seal, table, kernel. Under
+signed. It writes no table for a program whose PT_LOAD segments span past the 65 536 pages the loader maps ([`image_pages.rs:27`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")), which a file under 256 MiB can, since the kernel build holds no image to measure; the loader still refuses such an image before it takes a frame ([`image_pages.rs:33`](../src/elf/loader/core/image_pages.rs#L33 "image_admitted")), so the seal refuses early, not alone. The order is bundles, records, seal, table, kernel. Under
 `policy/` the file is in what the ledger stamps
 ([`mk/20-build.mk:634`](../mk/20-build.mk#L634 "find capsules keys policy")),
 in the parts `tree.ledger` checks
 ([`ledger.rs:30`](../nonos-harden/src/tree/ledger.rs#L30 "PARTS")), and in
 the proof directories a release carries
 ([`release.rs:34`](../nonos-verify/src/release.rs#L34 "PROOF_DIRS")).
-S3 names it in `ROOTS` beside the records
+The commit of the owner that first adds a sealed table to the tree, never S2, names it in `ROOTS` beside the records
 ([`release.rs:22`](../nonos-verify/src/release.rs#L22 "ROOTS")). A set with
 no such file bakes an empty table, so the trust set of the tree and its
 ledger stay as they are until a seal that ships a toolchain writes one;
