@@ -86,9 +86,9 @@ PREAD = 29         # pid u32, handle u32, want u32, offset u64 -> bytes; the han
                    # stays (pread(2)), where the READ offset form moves it.
 PWRITE = 30        # pid u32, handle u32, offset u64, bytes -> written u32; the position stays
                    # (pwrite(2)); an append handle writes at the end, as Linux has it.
-SYMLINK = 31       # pid u32, link path, target (len u8, text): only below /tmp, outside the
-                   # tool trees (EPERM elsewhere); followed for its maker alone (EACCES)
-READLINK = 32      # pid u32, path -> target; only its maker reads or moves a link
+SYMLINK = 31       # pid u32, link path, target (len u8, text): strictly below /tmp, outside the tool
+                   # trees or strictly below the root of a rooted caller; above no hidden tree (EPERM)
+READLINK = 32      # pid u32, path -> target; its unrooted maker, or a caller rooted at its stamp
 # 17..21, 23..25 are store and journal operations no runtime issues.
 
 [vfs.lock]

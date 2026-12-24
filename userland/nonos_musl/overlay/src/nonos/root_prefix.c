@@ -10,13 +10,13 @@
  * so the readlink of musl at "/tmp" failed every path inside a root. To that
  * process such a prefix is a folder: the gate serves its paths by their text
  * below the root, and no link above the root can be read. The store keeps
- * links only strictly below /tmp outside the tool trees, where rustc, cc and
- * go runs are rooted (capsule_vfs store/fdtable/links.rs link_place).
+ * an unrooted link strictly below /tmp outside the tool trees (link_place),
+ * and a rooted one strictly below the root of its maker (rooted_place).
  *
- * Below the root the gate may refuse READLINK to a rooted process whatever
- * the path (capsule_vfs server/fs_gate/rooted_ops.rs), and the store shows
- * a link only to its maker, so realpath answers such an EACCES with a stat
- * that does not follow: a link, or a refused stat, is the error.
+ * Below the root a READLINK is EACCES for a link the caller may not use
+ * (capsule_vfs server/link_rules.rs refused_use), which only its unrooted
+ * maker or a caller rooted at its stamp may, so realpath answers that with
+ * a stat that does not follow: a link, or a refused stat, is the error.
  */
 #include <stddef.h>
 #include <string.h>

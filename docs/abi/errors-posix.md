@@ -52,3 +52,7 @@ This page lists the values `src/syscall/types/errnos/posix.rs` defines, the two 
 | `ELOOP` | -40 | no | Too many levels of symbolic links. |
 | `EWOULDBLOCK` | -11 | no | Alias of `EAGAIN`. |
 | `EDEADLOCK` | -35 | no | Alias of `EDEADLK`. |
+
+## The link ops of the file service
+
+`OP_SYMLINK` and `OP_READLINK` (`abi/services.toml`) answer from this table. A caller held to a file root, or the kernel acting for one, makes and reads a link only with its path inside that root; outside it the answer is `EACCES`, and so it is for pid 0 acting for itself and for a caller whose root the kernel cannot answer. A link of a rooted maker is stamped with the root: a caller whose root is not that stamp reads or follows it `EACCES`. A place inside the root that the store does not allow (the root itself, a root outside `/tmp`, in or above a hidden tree), or a target that reads out of the root, is `EPERM`; a full link budget is `ENOSPC`. The cases in full are on the [errors page](../../adr/0006-clang-lld-image-bound-links-errors.md) of ADR 0006.

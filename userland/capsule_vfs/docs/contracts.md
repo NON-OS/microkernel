@@ -34,11 +34,14 @@ pwrite (a read or write at a named offset that leaves the handle position
 where it was), and symlink and readlink.
 
 a symbolic link stands only below `/tmp` and outside the tool trees, where no
-owned, guarded or read-only tree lies; only the process that made it reads
-or moves it, and holds at most 128; it is never persisted and goes when that
-process ends
+owned, guarded or read-only tree lies, or for a caller held to a file root
+strictly below that root and below `/tmp`, above no hidden tree, stamped with it;
+only the process that made an unstamped link, or a caller held to the stamp
+of a stamped one, reads or moves it; an unrooted maker holds at most 128, a
+run 128 stamped links and a stamp outside the trees 32; it is never
+persisted and goes when its maker ends
 ([`src/store/fdtable/links.rs`](../src/store/fdtable/links.rs)). A path
-through a link is followed for its maker alone, through at most 40, and each
+through a link is followed for those callers alone, through at most 40, and each
 link passed and the path reached are held to the gate as any named path is
 ([`src/server/link_walk.rs`](../src/server/link_walk.rs),
 [`src/server/link_follow.rs`](../src/server/link_follow.rs)); another

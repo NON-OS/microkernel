@@ -68,10 +68,10 @@ hidden long __nonos_symlinkat(const char *target, int dirfd, const char *upath)
 /* What a path READLINK found no link at is to readlink(2): EINVAL when it
  * names anything but a link (a directory the store holds no entry for, "/",
  * a device of the library), else the errno a lookup of it gives (ENOENT,
- * ENOTDIR, EACCES). The gate refuses READLINK to a rooted process whatever
- * the path, so for it a lookup that does not follow decides, and a link of
- * its own made before it was rooted keeps the refusal; any other caller
- * refused READLINK is refused that lookup too, and keeps its errno. */
+ * ENOTDIR, EACCES). A rooted process is refused READLINK outside its root
+ * and of a link it may not use, so for it a lookup that does not follow
+ * decides, and such a link keeps the refusal; any other caller refused
+ * READLINK is refused that lookup too, and keeps its errno. */
 static long not_a_link(const char *path, long refused)
 {
 	struct kstat k;
