@@ -44,8 +44,22 @@ use super::shots::slider;
 /// As many peers as the Agora keeps (city_agora PEERS_MAX).
 const MOST: usize = 32;
 
+/// Names as long as a peer may give (city_agora NAME_MAX, 48 bytes): wide
+/// letters with no space, and words.
+const LONG: [&str; 2] = [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "the harbour city of the long northern shore wal",
+];
+
 fn peer(i: usize) -> PeerLine {
-    match i % 3 {
+    match i % 5 {
+        3 => PeerLine {
+            name: LONG[0].into(),
+            records: 4_000_000,
+            proven: Some(3_999_999),
+            refused: false,
+        },
+        4 => PeerLine { name: LONG[1].into(), records: 77, proven: None, refused: true },
         0 => PeerLine {
             name: format!("harbour city {i}"),
             records: 812,
@@ -85,8 +99,22 @@ fn check(w: u32, h: u32, steps: u8) {
         assert!(fits(agora::ACTS), "{say}: {}", agora::ACTS);
         assert!(fits("No peer yet: P pastes an address"), "{say}");
         assert!(fits(agora::LABEL), "{say}");
-        for i in 0..3 {
-            assert!(fits(&agora::peer_line(&peer(i))), "{say}: {}", agora::peer_line(&peer(i)));
+        for i in 0..5 {
+            let lines = agora::peer_lines(&peer(i), inner);
+            assert!(lines.iter().all(|l| fits(l)), "{say}: {lines:?}");
+            let joined: String = lines.concat().split_whitespace().collect();
+            let want: String = agora::peer_line(&peer(i)).split_whitespace().collect();
+            assert_eq!(joined, want, "{say}: a peer's words lost");
+        }
+        for draft in ["", "the harbour is open", &"open the harbour gate now ".repeat(36)] {
+            let line = agora::draft_line(draft, inner);
+            assert!(fits(&line), "{say}: {line}");
+            let shown = line.trim_start_matches("To the picked city: ").trim_end_matches('_');
+            let tail = shown.trim_start_matches("...");
+            assert!(draft.ends_with(tail), "{say}: {line}");
+            let at = draft.len() - tail.len();
+            assert!(at == 0 || draft[..at].ends_with(' '), "{say}: a word cut in {line}");
+            assert_eq!(at > 0, shown.starts_with("..."), "{say}: {line}");
         }
         let line = "0".repeat(at.per_line);
         assert!(fb.measure_ttf_mono(&line, small()) <= inner, "{say}: an address line is cut");
@@ -94,15 +122,19 @@ fn check(w: u32, h: u32, steps: u8) {
         assert!(at.rows >= 1 && at.y >= margin(), "{say}");
         let bottom = at.y + agora::height(&at);
         assert!(bottom <= floor(w, h), "{say}: {bottom} meets the slider at {}", floor(w, h));
+        let heights: Vec<usize> =
+            all[..peers].iter().map(|p| agora::peer_lines(p, inner).len()).collect();
         for picked in 0..peers.max(1) {
-            let first = agora::first(peers, at.rows, picked);
+            let (first, shown) = agora::window(&heights, at.rows, picked);
             if peers > 0 {
-                assert!(first <= picked && picked < first + at.rows, "{say}: peer {picked} unseen");
-                assert!(first + at.rows.min(peers) <= peers, "{say}: past the last peer");
+                assert!(first <= picked && picked < first + shown, "{say}: peer {picked} unseen");
+                assert!(first + shown <= peers, "{say}: past the last peer");
+                let used: usize = heights[first..first + shown].iter().sum();
+                assert!(used <= at.rows, "{say}: {used} lines in a list of {}", at.rows);
             }
-            let keys = agora::keys(peers, at.rows, first);
+            let keys = agora::keys(peers, shown, first);
             assert!(fits(&keys), "{say}: {keys}");
-            assert_eq!(peers > at.rows, keys.contains(" of "), "{say}: {keys}");
+            assert_eq!(peers > shown, keys.contains(" of "), "{say}: {keys}");
         }
     }
 }
@@ -129,9 +161,9 @@ fn digest(px: &[u32]) -> String {
 
 /// Twelve peers, the eleventh picked, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "3f1246918c460bd66debb19417889738dacda4f1c78b51fb907a0b83fe5e16d0",
-    "24fc4d409d3fd536cbcaf2bf5cd430a0a9040bae931697034893532a6aa375c6",
-    "275c85eddcc9e733db1304f4ee1acd94ead72cdbd1a5b34b1998da0ea8b29f8b",
+    "c989c9960361ea14e5a38b1738faf251bfcfd2043f96d60530f721f967207149",
+    "a6ba3f91fbd86f36d80b13f9a8ad5d80c59bf85a690780e52fa788c9963e8f32",
+    "f5b0095c80a411d37fc8383c2de0a4294c3773a92d1ce6489d53b4e2ff961fa7",
 ];
 
 const ALONE: &str = "CITY_AGORA_SIZES_ALONE";

@@ -20,6 +20,7 @@
 
 use alloc::format;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::paint::{measure_ttf, measure_ttf_mono};
@@ -58,12 +59,68 @@ pub struct AgoraView<'a> {
 }
 
 pub fn peer_line(p: &PeerLine) -> String {
+    let (name, holds) = peer_words(p);
+    format!("{name}  {holds}")
+}
+
+/// A peer's name, and what the panel says it holds.
+fn peer_words(p: &PeerLine) -> (&str, String) {
     let name = if p.name.is_empty() { "unnamed city" } else { p.name.as_str() };
-    match (p.refused, p.proven) {
-        (true, _) => format!("{name}  keeps its log closed"),
-        (false, Some(n)) => format!("{name}  {n} of {} records proven", p.records),
-        (false, None) => format!("{name}  {} records", p.records),
+    let holds = match (p.refused, p.proven) {
+        (true, _) => String::from("keeps its log closed"),
+        (false, Some(n)) => format!("{n} of {} records proven", p.records),
+        (false, None) => format!("{} records", p.records),
+    };
+    (name, holds)
+}
+
+/// `text` in lines no wider than `room`, broken at spaces; a word that has
+/// no room on a line of its own, such as a name with no space in it, is
+/// broken between two characters.
+pub fn wrap(text: &str, room: i32) -> Vec<String> {
+    let fits = |t: &str| measure_ttf(t, small()) <= room;
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in text.split_whitespace() {
+        let next = if line.is_empty() { String::from(word) } else { format!("{line} {word}") };
+        if fits(&next) {
+            line = next;
+            continue;
+        }
+        if !line.is_empty() {
+            lines.push(core::mem::take(&mut line));
+        }
+        for ch in word.chars() {
+            line.push(ch);
+            if !fits(&line) && line.chars().count() > 1 {
+                line.pop();
+                lines.push(core::mem::replace(&mut line, String::from(ch)));
+            }
+        }
     }
+    if !line.is_empty() || lines.is_empty() {
+        lines.push(line);
+    }
+    lines
+}
+
+/// The lines of a peer in a list `room` wide: one where it fits, else its
+/// name over what it holds.
+pub fn peer_lines(p: &PeerLine, room: i32) -> Vec<String> {
+    let line = peer_line(p);
+    if measure_ttf(&line, small()) <= room {
+        return alloc::vec![line];
+    }
+    let (name, holds) = peer_words(p);
+    let mut out = wrap(name, room);
+    out.extend(wrap(&holds, room));
+    out
+}
+
+/// How many lines each peer takes in a panel `across` wide.
+fn heights(peers: &[PeerLine], across: u32) -> Vec<usize> {
+    let room = across.saturating_sub(2 * pad()) as i32;
+    peers.iter().map(|p| peer_lines(p, room).len()).collect()
 }
 
 /// Where the panel stands, how wide it is, how many peers its list shows
@@ -78,6 +135,8 @@ pub struct Place {
     pub address_lines: usize,
     /// Whether the words over the address stand on the title's line.
     pub joined: bool,
+    /// Whether the gate's chip stands at the end of the title's line.
+    pub chip_up: bool,
 }
 
 /// The words over the address.
@@ -89,10 +148,38 @@ const NONE: &str = "none yet";
 /// The characters of the address on a line of the usual panel.
 const PER_LINE: usize = 48;
 
+/// How far under the title the address starts, logical.
+fn address_off(at: &Place) -> u32 {
+    match (at.joined, at.chip_up) {
+        (false, _) => 42,
+        (true, false) => 24,
+        (true, true) => 32,
+    }
+}
+
+/// How far under the title the list of peers starts, logical.
+fn peers_off(at: &Place) -> u32 {
+    let chip = if at.chip_up { 0 } else { 34 };
+    address_off(at) + 16 * at.address_lines as u32 + 8 + chip
+}
+
 /// The height of the panel as placed.
 pub fn height(at: &Place) -> u32 {
-    let label = if at.joined { 8 } else { 26 };
-    pad() * 2 + px(60 + label + 16 * at.address_lines as u32 + ROW * at.rows.max(1) as u32 + 44)
+    pad() * 2 + px(peers_off(at) + 2 + ROW * at.rows.max(1) as u32 + 44)
+}
+
+/// The words on the gate's chip.
+fn gate(open: bool) -> (&'static str, u32) {
+    if open {
+        ("Open to visitors", SEALED)
+    } else {
+        ("Closed to visitors", EMBER)
+    }
+}
+
+/// The width of the gate's chip, as style.rs draws it.
+fn chip_w(open: bool) -> i32 {
+    measure_ttf(gate(open).0, small()) + off(20)
 }
 
 /// Where the words over the address start on the title's line, after the
@@ -107,11 +194,9 @@ fn label_x(status: &str) -> i32 {
 /// it would meet the slider even so, it widens to the window so the address
 /// takes fewer lines.
 pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
-    let peers = v.peers.len();
     let address = v.address.as_deref().unwrap_or(NONE).len();
     let floor = super::room::floor(window_w, window_h);
     let usual = margin() + px(104);
-    let most = peers.clamp(1, SHOWN);
     let wide = window_w.saturating_sub(2 * margin());
     let mut last = None;
     let narrow = width();
@@ -126,9 +211,15 @@ pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
             (per_line, address.div_ceil(per_line).max(1))
         };
         let room = across.saturating_sub(2 * pad()) as i32;
-        let joined = across != narrow && label_x(v.status) + measure_ttf(LABEL, small()) <= room;
-        for rows in (1..=most).rev() {
-            let mut place = Place { y: 0, width: across, rows, per_line, address_lines, joined };
+        let label_end = label_x(v.status) + measure_ttf(LABEL, small());
+        let joined = across != narrow && label_end <= room;
+        let chip_up = joined && label_end + off(24) + chip_w(v.open) <= room;
+        let tallest = heights(v.peers, across).into_iter().max().unwrap_or(1);
+        let most =
+            heights(v.peers, across).iter().sum::<usize>().clamp(tallest, SHOWN.max(tallest));
+        for rows in (tallest..=most).rev() {
+            let mut place =
+                Place { y: 0, width: across, rows, per_line, address_lines, joined, chip_up };
             let tall = height(&place);
             place.y = usual.min(floor.saturating_sub(tall)).max(margin());
             if place.y + tall <= floor {
@@ -140,31 +231,79 @@ pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
     last.expect("a place tried")
 }
 
-/// The first peer the list shows: from the top, until the picked one would
-/// fall below it.
-pub fn first(peers: usize, rows: usize, picked: usize) -> usize {
-    let picked = picked.min(peers.saturating_sub(1));
-    (picked + 1).saturating_sub(rows)
+/// The peers the list shows, the first and how many, where each takes the
+/// lines in `heights` and the list has `rows` lines: from the top, until the
+/// picked one would fall below it, then as many after it as there is room.
+pub fn window(heights: &[usize], rows: usize, picked: usize) -> (usize, usize) {
+    if heights.is_empty() {
+        return (0, 0);
+    }
+    let picked = picked.min(heights.len() - 1);
+    let mut first = picked;
+    let mut used = heights[picked];
+    while first > 0 && used + heights[first - 1] <= rows {
+        first -= 1;
+        used += heights[first];
+    }
+    // Any room left goes to the peers after it.
+    let mut end = picked + 1;
+    while end < heights.len() && used + heights[end] <= rows {
+        used += heights[end];
+        end += 1;
+    }
+    (first, end - first)
 }
 
-/// The keys at the panel's foot; where the list shows only some peers, it
-/// says which.
-pub fn keys(peers: usize, rows: usize, first: usize) -> String {
-    if peers <= rows {
+/// The keys at the panel's foot; where the list shows only some of the
+/// `peers`, `shown` of them from `first`, it says which.
+pub fn keys(peers: usize, shown: usize, first: usize) -> String {
+    if peers <= shown {
         return String::from("Up, Down to pick  A closes");
     }
-    let last = (first + rows).min(peers);
+    let last = (first + shown).min(peers);
     if last == first + 1 {
         return format!("Up, Down to pick: {last} of {peers}  A closes");
     }
     format!("Up, Down to pick: {} to {last} of {peers}  A closes", first + 1)
 }
 
+/// The message being written, as its line shows it: whole where it fits,
+/// else its end, where the typing is, from the start of a word, after "...".
+pub fn draft_line(draft: &str, room: i32) -> String {
+    let whole = format!("To the picked city: {draft}_");
+    if measure_ttf(&whole, small()) <= room {
+        return whole;
+    }
+    let starts = draft.match_indices(' ').map(|(at, _)| at + 1);
+    for at in starts {
+        let end = format!("To the picked city: ...{}_", &draft[at..]);
+        if measure_ttf(&end, small()) <= room {
+            return end;
+        }
+    }
+    // The last word alone has no room: its end, a character at a time.
+    let mut at = draft.len();
+    let mut best = String::from("To the picked city: ..._");
+    while at > 0 {
+        at -= 1;
+        while !draft.is_char_boundary(at) {
+            at -= 1;
+        }
+        let end = format!("To the picked city: ...{}_", &draft[at..]);
+        if measure_ttf(&end, small()) > room {
+            break;
+        }
+        best = end;
+    }
+    best
+}
+
 pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let hex = v.address.as_deref().unwrap_or(NONE);
     let at = place(fb.width, fb.height, v);
-    let (y, shown) = (at.y, at.rows);
-    let from = first(v.peers.len(), shown, v.picked);
+    let y = at.y;
+    let room = at.width.saturating_sub(2 * pad()) as i32;
+    let (from, shown) = window(&heights(v.peers, at.width), at.rows, v.picked);
     let h = height(&at);
     let x = margin();
     glass(fb, x, y, at.width, h);
@@ -173,42 +312,45 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
     if at.joined {
         fb.text_ttf(lx + label_x(v.status), ly + off(2), LABEL, MUTED, small());
-        ly += off(6);
     } else {
-        ly += off(24);
-        fb.text_ttf(lx, ly, LABEL, MUTED, small());
+        fb.text_ttf(lx, ly + off(24), LABEL, MUTED, small());
+    }
+    let (words, colour) = gate(v.open);
+    if at.chip_up {
+        let cx = lx + room - chip_w(v.open);
+        chip_filled(fb, cx as u32, (ly - off(4)) as u32, words, colour);
     }
     // The address is hex, one byte a character, so it breaks anywhere.
     let per = at.per_line;
+    let top = ly + off(address_off(&at) as i32);
     for (i, from) in (0..hex.len()).step_by(per).enumerate() {
         let part = &hex[from..(from + per).min(hex.len())];
-        fb.text_ttf_mono(lx, ly + off(18 + i as i32 * 16), part, ACCENT, small());
+        fb.text_ttf_mono(lx, top + off(i as i32 * 16), part, ACCENT, small());
     }
-    ly += off(26 + 16 * at.address_lines as i32);
-    let (gate, colour) =
-        if v.open { ("Open to visitors", SEALED) } else { ("Closed to visitors", EMBER) };
-    chip_filled(fb, lx as u32, ly as u32, gate, colour);
-    ly += off(34);
+    if !at.chip_up {
+        let cy = top + off(16 * at.address_lines as i32 + 8);
+        chip_filled(fb, lx as u32, cy as u32, words, colour);
+    }
+    ly += off(peers_off(&at) as i32);
     if v.peers.is_empty() {
         fb.text_ttf(lx, ly, "No peer yet: P pastes an address", MUTED, small());
     }
-    for (row, (i, p)) in v.peers.iter().enumerate().skip(from).take(shown).enumerate() {
+    let mut row = 0;
+    for (i, p) in v.peers.iter().enumerate().skip(from).take(shown) {
+        let lines = peer_lines(p, room);
         let ry = ly + off(row as i32 * ROW as i32);
         if i == v.picked {
-            fb.fill_round(
-                x + px(6),
-                ry as u32 - px(3),
-                at.width - px(12),
-                px(ROW - 2),
-                px(6),
-                SELECT,
-            );
+            let tall = px(ROW * lines.len() as u32 - 2);
+            fb.fill_round(x + px(6), ry as u32 - px(3), at.width - px(12), tall, px(6), SELECT);
         }
-        fb.text_ttf(lx, ry, &peer_line(p), INK, small());
+        for (k, line) in lines.iter().enumerate() {
+            fb.text_ttf(lx, ry + off(k as i32 * ROW as i32), line, INK, small());
+        }
+        row += lines.len();
     }
     let foot = (y + h - pad() - px(34)) as i32;
     match v.draft {
-        Some(d) => fb.text_ttf(lx, foot, &format!("To the picked city: {d}_"), WARM, small()),
+        Some(d) => fb.text_ttf(lx, foot, &draft_line(d, room), WARM, small()),
         None => fb.text_ttf(lx, foot, ACTS, MUTED, small()),
     };
     let keys = keys(v.peers.len(), shown, from);
