@@ -27,6 +27,7 @@ def mutants(root):
     """One changed fact each, the check's name for it, and the change."""
     t = Tree(root)
     intel = "docs/hardware/gpu-intel.md"
+    amd = "docs/hardware/gpu-amd.md"
     cargo = t.read("Cargo.toml")
     gui = cargo.replace('microkernel-full-gui = [\n',
                         'microkernel-full-gui = [\n  "nonos-capsule-driver-intel-display",\n', 1)
@@ -41,6 +42,10 @@ def mutants(root):
         ("AMD given a data path", {SUPPORT: t.read(SUPPORT).replace(
             "DisplayNativeAmd | DisplayNativeNvidia => EnumerateOnly",
             "DisplayNativeNvidia => EnumerateOnly")}, None),
+        ("a cited line past the end of its file", {amd: t.read(amd).replace(
+            "`src/hardware/inventory/support.rs:46`", "`src/hardware/inventory/support.rs:4600`")}, None),
+        ("a cited file gone", {amd: t.read(amd).replace(
+            "`src/hardware/inventory/support.rs:46`", "`src/hardware/inventory/supports.rs:46`")}, None),
         ("a mode set row off Gen9", {intel: t.read(intel).replace(
             "| Ice Lake | Gen11 | `gen11_ids.txt` | takeover |",
             "| Ice Lake | Gen11 | `gen11_ids.txt` | mode set |")}, None),

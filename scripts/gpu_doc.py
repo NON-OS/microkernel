@@ -56,8 +56,15 @@ def problems(t):
     table, names = features(cargo), set(re.findall(r"^([a-z0-9-]+)\s*=\s*\[", cargo, re.M))
     for page, text in pages.items():
         for tok in re.findall(r"`([^`\s]+)`", text):
-            if tok.startswith(ROOTS) and not t.exists(tok):
+            if not tok.startswith(ROOTS):
+                continue
+            # A citation may give its lines, `path:N` or `path:N-M`: the file
+            # must exist and hold them.
+            path, first, last = re.fullmatch(r"(.+?)(?::(\d+)(?:-(\d+))?)?", tok).group(1, 2, 3)
+            if not t.exists(path):
                 out.append(f"{page}: `{tok}` does not exist")
+            elif first and "*" not in path and int(last or first) > len(t.read(path).splitlines()):
+                out.append(f"{page}: `{tok}` cites lines past the end of {path}")
             if tok.startswith(("nonos-capsule-", "microkernel-")) and tok not in names:
                 out.append(f"{page}: `{tok}` is not a Cargo feature")
     intel = pages["gpu-intel.md"]
