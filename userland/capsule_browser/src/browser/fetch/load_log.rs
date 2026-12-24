@@ -48,6 +48,11 @@ pub fn keep(line: &str) {
     lines.push_back(String::from(line.trim_end()));
 }
 
+/// Forget every kept line, as clearing history does.
+pub fn clear() {
+    LINES.lock().clear();
+}
+
 /// The kept lines, oldest first.
 pub fn lines() -> Vec<String> {
     LINES.lock().iter().cloned().collect()

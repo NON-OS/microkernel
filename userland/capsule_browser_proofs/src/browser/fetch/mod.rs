@@ -26,12 +26,14 @@ pub mod connect;
 pub mod constants;
 #[path = "../../../../capsule_browser/src/browser/fetch/deadline.rs"]
 pub mod deadline;
-#[path = "../../../../capsule_browser/src/browser/fetch/expire.rs"]
-pub mod expire;
 #[path = "../../../../capsule_browser/src/browser/fetch/exits/rule.rs"]
 pub mod exits;
+#[path = "../../../../capsule_browser/src/browser/fetch/expire.rs"]
+pub mod expire;
 #[path = "../../../../capsule_browser/src/browser/fetch/keep.rs"]
 pub mod keep;
+#[path = "../../../../capsule_browser/src/browser/fetch/load_log.rs"]
+pub mod load_log;
 #[path = "../../../../capsule_browser/src/browser/fetch/nav_trace.rs"]
 pub mod nav_trace;
 #[path = "../../../../capsule_browser/src/browser/fetch/open.rs"]
