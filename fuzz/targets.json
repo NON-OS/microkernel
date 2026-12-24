@@ -258,6 +258,10 @@
       "target": "battery"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "buttons"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },

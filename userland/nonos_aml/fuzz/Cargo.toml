@@ -67,4 +67,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "buttons"
+path = "fuzz_targets/buttons.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
