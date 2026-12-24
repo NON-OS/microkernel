@@ -29,3 +29,5 @@ mod gates;
 mod gates_order_tests;
 #[path = "vfs_sender_zero_tests.rs"]
 mod sender_zero_tests;
+#[path = "vfs_start_errno_tests.rs"]
+mod start_errno_tests;
