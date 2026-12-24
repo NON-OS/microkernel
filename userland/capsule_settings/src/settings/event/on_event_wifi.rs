@@ -27,6 +27,7 @@ use super::next_section::{next_section, prev_section};
 use super::on_wifi_passphrase::on_passphrase_key;
 use super::wifi_key::{wifi_key, WifiKey};
 use super::wifi_radio_key::toggle_radio;
+use super::wifi_say::say_network;
 
 pub(super) fn on_event_wifi(state: &mut State, code: u32) -> EventOutcome {
     if state.wifi_pass.active {
@@ -37,11 +38,15 @@ pub(super) fn on_event_wifi(state: &mut State, code: u32) -> EventOutcome {
         WifiKey::Close => return EventOutcome::Close,
         WifiKey::NextSection => next_section(state),
         WifiKey::PrevSection => prev_section(state),
-        WifiKey::Up => state.wifi_cursor = state.wifi_cursor.saturating_sub(1),
+        WifiKey::Up => {
+            state.wifi_cursor = state.wifi_cursor.saturating_sub(1);
+            say_network(state);
+        }
         WifiKey::Down => {
             if state.wifi_cursor + 1 < state.wifi_network_count + state.wifi.saved_count {
                 state.wifi_cursor += 1;
             }
+            say_network(state);
         }
         WifiKey::Scan => run_wifi_scan(state),
         WifiKey::Join => connect_selected(state),

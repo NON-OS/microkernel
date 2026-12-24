@@ -47,6 +47,7 @@ pub mod toggle_or_inc;
 mod wheel;
 pub mod wifi_key;
 mod wifi_radio_key;
+mod wifi_say;
 
 pub use on_event::on_event;
 pub use on_search_pointer::on_accessory;
