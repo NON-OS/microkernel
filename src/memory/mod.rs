@@ -31,6 +31,7 @@ mod api;
 pub mod addr;
 pub mod asid_store;
 pub mod buddy_alloc;
+pub(crate) mod directmap_view;
 // AMD SME/SEV and Intel TME/MKTME, detected through CPUID and driven through
 // model-specific registers. The equivalent of ARM is CCA/RME, which is a different
 // mechanism with a different trust model, not a port of this one.
