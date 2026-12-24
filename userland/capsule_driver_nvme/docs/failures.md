@@ -52,7 +52,13 @@ The controller registers and completion entries are treated as hostile:
   the namespace has (index at most NLBAF, FLBAS bits 6:5 clear), that format
   carries no metadata, and its block size is 512 or 4096 bytes. Otherwise the
   controller is still served for identify and health, and block requests
-  answer `E_NODEV`.
+  answer `E_NODEV`. A namespace deleted or formatted away while it is served, which the
+  controller then answers Invalid Namespace or Format (status 0Bh), is said
+  once on the console in plain words and takes the I/O queue with it: every
+  later read, write or flush of its files is answered `E_NODEV` at once. A
+  Namespace Not Ready with Do Not Retry clear is sent again. The driver asks
+  for no Asynchronous Event, so a namespace that only changes size is not
+  seen.
 - Registers. CAP, ASQ and ACQ move as two 32-bit accesses, low dword first.
   With MSI-X refused, INTMS is set to all ones after the enable, so a pin or
   MSI interrupt nothing services cannot stay asserted.

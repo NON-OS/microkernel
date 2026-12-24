@@ -48,6 +48,7 @@ impl IoQueue {
             answer_by: None,
             taken: 0,
             served: [None; SERVED],
+            gone: false,
             sq_db: sq_tail_doorbell(qid, stride),
             cq_db: cq_head_doorbell(qid, stride),
             nsid: geometry.nsid,

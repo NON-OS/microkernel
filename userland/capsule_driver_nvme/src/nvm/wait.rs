@@ -23,16 +23,31 @@ use super::queue::IoQueue;
 use super::ring_wait::ring_wait;
 use super::settle_rule::settled;
 use crate::clock::{self, Budget};
+use crate::constants::REG_CSTS;
 use crate::error::{NvmeError, NvmeResult};
 use crate::regs::Regs;
+
+/// `over`, or CSTS read all ones (`gone` then set): a controller pulled
+/// from the bus answers nothing, so its wait is not sat out to the bound.
+fn live<'a>(
+    mut over: impl FnMut() -> bool + 'a,
+    regs: Regs,
+    gone: &'a mut bool,
+) -> impl FnMut() -> bool + 'a {
+    move || {
+        // SAFETY: CSTS lies in the register block bring-up mapped.
+        *gone |= unsafe { regs.r32(REG_CSTS) } == u32::MAX;
+        *gone || over()
+    }
+}
 
 impl IoQueue {
     /// Wait for `cid` as long as the request in progress allows (answer_by);
     /// should that run out, the command is still the controller's.
     pub(super) fn wait(&mut self, regs: Regs, cid: u16) -> NvmeResult<()> {
         let (ring, doorbell, budget) = (self.cq.user_va(), self.cq_db, wait_budget(self.answer_by));
-        let done =
-            ring_wait(&mut self.cursor, ring, doorbell, regs, cid, parked(budget, &mut self.park));
+        let expired = live(parked(budget, &mut self.park), regs, &mut self.gone);
+        let done = ring_wait(&mut self.cursor, ring, doorbell, regs, cid, expired);
         if matches!(done, Err(NvmeError::ControllerTimeout)) {
             self.out = Some(cid);
         }
@@ -60,9 +75,9 @@ impl IoQueue {
     /// Settle on a budget the clock is read for only once something is out.
     fn settle_by<B: FnOnce() -> Budget>(&mut self, regs: Regs, budget: B) -> NvmeResult<()> {
         let (ring, doorbell) = (self.cq.user_va(), self.cq_db);
-        let (cursor, park) = (&mut self.cursor, &mut self.park);
+        let (cursor, park, gone) = (&mut self.cursor, &mut self.park, &mut self.gone);
         settled(&mut self.out, |cid| {
-            ring_wait(cursor, ring, doorbell, regs, cid, parked(budget(), park))
+            ring_wait(cursor, ring, doorbell, regs, cid, live(parked(budget(), park), regs, gone))
         })
     }
 

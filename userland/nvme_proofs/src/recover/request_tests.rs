@@ -17,7 +17,9 @@
 //! A request on the driver's queue, as the server serves it: a failure
 //! worth it is sent again, the reply carries the controller's own status,
 //! and a controller gone or a reset failed takes the queue with it, so
-//! every later request is refused without touching the device.
+//! every later request is refused without touching the device. A drive
+//! pulled out mid-request is answered no device at once, in plain words,
+//! not after the whole wait.
 
 use nonos_libc::logged;
 
@@ -52,7 +54,8 @@ fn a_controller_gone_or_a_reset_failed_takes_the_queue_with_it() {
         s.fake.borrow_mut().stall.push(1);
         (s.fake.borrow_mut().gone, s.fake.borrow_mut().wedged) = (gone, !gone);
         let timed_out = s.read(None);
-        assert_eq!(timed_out.status, Err(E_TIMEDOUT), "the timed-out request");
+        let want = if gone { E_NODEV } else { E_TIMEDOUT };
+        assert_eq!(timed_out.status, Err(want), "the request in flight");
         assert!(s.io.is_none(), "{words}: the queue is dropped");
         assert!(logged().last().is_some_and(|l| l.contains(words)), "{:?}", logged().last());
         let from = s.fake.borrow().admin_seen.len();
@@ -61,4 +64,60 @@ fn a_controller_gone_or_a_reset_failed_takes_the_queue_with_it() {
         assert_eq!((next.status, next.ms), (Err(E_NODEV), 0), "refused at once");
         assert_eq!((s.ops_since(from).len(), next.sent), (0, sent), "the device left alone");
     }
+}
+
+#[test]
+fn a_drive_pulled_mid_request_is_answered_at_once_and_said_plainly() {
+    let mut s = Server::new(up());
+    s.fake.borrow_mut().stall.push(1);
+    s.fake.borrow_mut().gone = true;
+    let from = logged().len();
+    let r = s.read(None);
+    assert_eq!(r.status, Err(E_NODEV));
+    // A few reads of the fake clock (100 ms each), not the 30 s bound.
+    assert!(r.ms < 1_000, "waited {} ms for a drive that is gone", r.ms);
+    let said = &logged()[from..];
+    let plain = "the disk is gone (pulled out or without power); reads and writes of its files";
+    assert!(said.iter().any(|l| l.contains(plain)), "{said:?}");
+    assert!(!said.iter().any(|l| l.contains("did not answer in time")), "{said:?}");
+    assert!(s.io.is_none(), "the queue goes with the drive");
+}
+
+#[test]
+fn a_drive_still_there_but_slow_waits_its_bound_as_before() {
+    let mut s = Server::new(up());
+    s.fake.borrow_mut().stall.push(1);
+    s.fake.borrow_mut().wedged = true;
+    let r = s.read(None);
+    assert_eq!(r.status, Err(E_TIMEDOUT));
+    assert!(r.ms >= 1_000, "gave up after {} ms on a drive that answers CSTS", r.ms);
+}
+
+#[test]
+fn a_namespace_deleted_under_the_queue_is_said_once_and_refused_from_then_on() {
+    let mut s = Server::new(up());
+    // Invalid Namespace or Format, Do Not Retry.
+    s.fake.borrow_mut().fail = vec![(1, 0x8000 | (0x0b << 1))];
+    let from = logged().len();
+    let r = s.read(None);
+    assert_eq!((r.status, r.sent), (Err(E_NODEV), 1));
+    let said: Vec<_> =
+        logged()[from..].iter().filter(|l| l.contains("is gone from the disk")).cloned().collect();
+    assert_eq!(said.len(), 1, "{:?}", &logged()[from..]);
+    assert!(said[0].contains("namespace 1 ") && said[0].contains("reads and writes of its files"));
+    assert!(s.io.is_none(), "the queue goes with the namespace");
+    let seen = s.fake.borrow().admin_seen.len();
+    let next = s.read(None);
+    assert_eq!((next.status, next.ms), (Err(E_NODEV), 0), "refused at once");
+    assert_eq!(s.ops_since(seen).len(), 0, "the device left alone");
+}
+
+#[test]
+fn a_namespace_not_ready_is_sent_again_and_keeps_its_queue() {
+    let mut s = Server::new(up());
+    // Namespace Not Ready (82h), DNR clear: transient, sent again.
+    s.fake.borrow_mut().fail = vec![(1, 0x82 << 1)];
+    let r = s.read(None);
+    assert_eq!((r.status, r.sent), (Ok(()), 2));
+    assert!(s.io.is_some());
 }

@@ -21,12 +21,13 @@
 //! out, its buffer untouched, until recovery retires it, and a request
 //! already queued when the server next takes one is bounded by the time of
 //! this reply, or by when another sender's stalled request was taken
-//! (nvm::bound).
+//! (nvm::bound). A command the controller answers Invalid Namespace takes
+//! the queue too: its namespace was deleted or formatted away.
 
 use super::plan::recover;
 use super::stalled::{Serving, Stalled};
 use super::state::Recovered;
-use crate::error::NvmeResult;
+use crate::error::{NvmeError, NvmeResult};
 use crate::log::{emit, Line};
 use crate::nvm::IoQueue;
 use crate::protocol::E_NODEV;
@@ -51,13 +52,28 @@ where
     if stuck.is_some() {
         queue.bound_next(sender);
     }
-    reply(tx, done.map_err(|e| queue.failure_status(e)));
+    let lost = matches!(done, Err(NvmeError::AdminCommandFailed)) && queue.namespace_lost();
+    reply(tx, done.map_err(|e| if lost { E_NODEV } else { queue.failure_status(e) }));
+    if lost {
+        say_lost(queue.namespace());
+        *io = None;
+        return;
+    }
     let Some(cid) = stuck else { return };
     let ended = recover(&mut Stalled { device, admin, io: queue, hmb });
     if !ended.serves() {
         *io = None;
     }
     say(cid, ended);
+}
+
+/// The namespace deleted or formatted away under the queue, said once as
+/// the queue goes: every later request is refused at once (E_NODEV).
+fn say_lost(nsid: u32) {
+    let mut line = Line::new();
+    line.text(b"namespace ").dec(nsid as u64);
+    line.text(b" is gone from the disk (deleted or formatted); reads and writes of its files now fail at once");
+    emit(&mut line);
 }
 
 fn say(cid: u16, ended: Recovered) {

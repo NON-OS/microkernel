@@ -24,13 +24,14 @@ use core::ptr::read_volatile;
 use super::queue::IoQueue;
 use crate::admin::Completion;
 use crate::error::NvmeError;
-use crate::protocol::{device_status, E_IO, E_TIMEDOUT};
+use crate::protocol::{device_status, E_IO, E_NODEV, E_TIMEDOUT};
 
 impl IoQueue {
     /// The reply status for `e`, the error a transfer, flush or settle just
     /// returned.
     pub fn failure_status(&self, e: NvmeError) -> i32 {
         match e {
+            NvmeError::ControllerTimeout if self.gone => gone(),
             NvmeError::ControllerTimeout => gave_up(),
             NvmeError::ClockFailed => E_TIMEDOUT,
             NvmeError::AdminCommandFailed => {
@@ -39,6 +40,19 @@ impl IoQueue {
             }
             _ => E_IO,
         }
+    }
+
+    /// Whether the last completion said Invalid Namespace or Format
+    /// (generic status 0Bh): the namespace this queue serves was deleted or
+    /// formatted away under it, and no command to it will succeed again.
+    pub fn namespace_lost(&self) -> bool {
+        let c = self.last();
+        c.status_code_type() == 0 && c.status_code() == INVALID_NAMESPACE
+    }
+
+    /// The namespace this queue serves.
+    pub fn namespace(&self) -> u32 {
+        self.nsid
     }
 
     /// The completion the last wait consumed. A completion with an error
@@ -62,4 +76,17 @@ fn gave_up() -> i32 {
     E_TIMEDOUT
 }
 
+/// Generic command status 0Bh, Invalid Namespace or Format (NVMe 2.0
+/// 4.2.3.1, as recalled, unverified).
+const INVALID_NAMESPACE: u8 = 0x0b;
+
 const GAVE_UP: &[u8] = b"[NVME] the controller did not answer in time; the command was given up\n";
+
+/// A disk gone from the bus, said once as its queue goes: every read and
+/// write of its files is refused from then on (E_NODEV), none waited out.
+fn gone() -> i32 {
+    let _ = nonos_libc::slice::bytes::debug_line(GONE);
+    E_NODEV
+}
+
+const GONE: &[u8] = b"[NVME] the disk is gone (pulled out or without power); reads and writes of its files now fail at once\n";
