@@ -38,6 +38,8 @@ pub mod cert_sig_alg;
 pub mod cert_signature;
 #[path = "../../nonos_tls/src/cert_spki.rs"]
 pub mod cert_spki;
+#[path = "../../nonos_tls/src/cert_subject.rs"]
+pub mod cert_subject;
 #[path = "../../nonos_tls/src/cert_tbs.rs"]
 pub mod cert_tbs;
 #[path = "../../nonos_tls/src/cert_time_value.rs"]

@@ -31,6 +31,18 @@ impl HandshakeState {
     /// Why the server's certificate was refused for `host` at `now`, or
     /// `None` if no reason a person can act on was found.
     pub fn cert_problem(&self, host: &[u8], now: u64) -> Option<CertProblem> {
+        crate::cert_problem::cert_problem(self.certificate()?, host, now)
+    }
+
+    /// Whether the server sent one certificate that issued itself: what an
+    /// unknown issuer is, said plainly, when the site vouches for itself.
+    /// For the error page only, like `cert_problem`.
+    pub fn self_signed(&self) -> bool {
+        self.certificate().is_some_and(crate::cert_problem::self_signed)
+    }
+
+    /// The body of the server's Certificate message in the flight.
+    fn certificate(&self) -> Option<&[u8]> {
         let msgs = self.msgs.as_slice();
         let mut pos = 0usize;
         while pos + 4 <= msgs.len() {
@@ -40,7 +52,7 @@ impl HandshakeState {
             let end = pos + 4 + len;
             let body = msgs.get(pos + 4..end)?;
             if msgs[pos] == CERTIFICATE {
-                return crate::cert_problem::cert_problem(body, host, now);
+                return Some(body);
             }
             pos = end;
         }

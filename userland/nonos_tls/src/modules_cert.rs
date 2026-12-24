@@ -27,6 +27,7 @@ mod cert_problem;
 mod cert_sig_alg;
 mod cert_signature;
 mod cert_spki;
+mod cert_subject;
 mod cert_tbs;
 mod cert_time_value;
 mod cert_valid_now;
