@@ -23,6 +23,19 @@ use std::cell::Cell;
 thread_local! {
     /// Mappings still granted on this thread before one is refused.
     static LEFT: Cell<Option<u32>> = const { Cell::new(None) };
+    /// Bytes every later mapping on this thread says it is short by.
+    static SHORT: Cell<u64> = const { Cell::new(0) };
+}
+
+/// Have every later mapping on this thread report `bytes` fewer than it
+/// mapped, as a broker at fault might.
+pub fn grant_short(bytes: u64) {
+    SHORT.with(|s| s.set(bytes));
+}
+
+/// The length a mapping of `len` bytes reports.
+pub(crate) fn reported(len: u64) -> u64 {
+    len.saturating_sub(SHORT.with(Cell::get))
 }
 
 /// Grant `n` more mappings on this thread, then refuse the next with

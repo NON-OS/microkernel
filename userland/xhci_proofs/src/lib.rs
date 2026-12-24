@@ -78,6 +78,8 @@ mod server_tests;
 #[cfg(test)]
 mod sharing;
 #[cfg(test)]
+mod short_grant_tests;
+#[cfg(test)]
 mod xhci_control_tests;
 #[cfg(test)]
 mod xhci_tests;
