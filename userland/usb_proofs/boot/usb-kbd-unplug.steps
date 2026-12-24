@@ -1,0 +1,12 @@
+# A USB keyboard pulled out of the xHCI of a running machine, driven with
+# tools/nonos-drive on a machine with a remapping unit (iommu=intel), so the
+# controller may use DMA, and the keyboard of the usb-kbd lane on its root
+# hub. Once the HID driver has bound it, QEMU removes it (device_del); the
+# next enumeration pass reads the port empty, lets go of its keys and gives
+# its slot back (capsule_driver_usb_hid enumerate/forget.rs). The pulls part
+# way through enumeration are the host tests of usb_proofs/src/enumerate_pull.
+until:[USB-HID-ENUM] HID device bound:1200
+wait:3
+unplug:lane-usb-kbd
+until:HID device unplugged, its slot is given back:60
+wait:3

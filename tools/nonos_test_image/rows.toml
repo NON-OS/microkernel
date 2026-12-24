@@ -147,6 +147,15 @@ id = "census-no-iommu"
 steps = "userland/hwreport_proofs/boot/census-no-iommu.steps"
 pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up expected=1 up=1", "regex:\\[CENSUS\\] usb held expected=0 up=0 why=no IOMMU, (only one storage and one display controller|no controller) may use DMA"]
 
+# A USB keyboard pulled out of the running machine (usb_proofs/boot).
+[[row]]
+id = "usb-kbd-unplug"
+steps = "userland/usb_proofs/boot/usb-kbd-unplug.steps"
+pass = ["line:[USB-HID-ENUM] HID device bound", "regex:\\[usb-hid\\] port [0-9]+: HID device unplugged, its slot is given back"]
+machine = ["--lane", "iommu=intel", "--lane", "usb-kbd", "--fresh"]
+# The pull changes the machine for any row that would follow it.
+alone = true
+
 [[skip]]
 steps = "userland/nonos_cpython/test/regrtest.steps"
 why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set, and the packages drive of --rust-drive"
