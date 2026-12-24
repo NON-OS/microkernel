@@ -73,16 +73,6 @@ steps = "userland/nonos_php/test/php-test.steps"
 pass = ["summary"]
 
 [[row]]
-id = "zig-std"
-steps = "userland/nonos_zig/std/zig-std.steps"
-pass = ["summary"]
-
-[[row]]
-id = "libcxx-test"
-steps = "userland/nonos_libcxx/test/libcxx-test.steps"
-pass = ["summary"]
-
-[[row]]
 id = "elixir-test"
 steps = "userland/nonos_elixir/test/elixir-test.steps"
 pass = ["expected:userland/nonos_elixir/test/elixir-test.expected"]
@@ -118,16 +108,6 @@ pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c5
 id = "loopback-rate"
 steps = "userland/nonos_cpython/test/loopback-rate.steps"
 pass = ["regex:\\[LOOPBACK-RATE\\] [1-9][0-9]* MiB in [0-9]+\\.[0-9]+ s"]
-
-[[row]]
-id = "cc-test"
-steps = "userland/nonos_llvm/test/cc-test.steps"
-pass = ["summary"]
-
-[[row]]
-id = "rustc-test"
-steps = "userland/nonos_rustc/test/rustc-test.steps"
-pass = ["summary"]
 
 # The boot lanes, each on the machine its README names
 # (tools/nonos_boot_lanes/README.md).
@@ -413,3 +393,19 @@ pass = ["line:[SETUP] screen 1 of 14: keyboard",
         "line:[SETUP] screen 14 of 14: review",
         "line:[SHELL] live session: offering the installer", "line:[WALLPAPER] wallpaper 0 shown",
         "none:[APP-FAIL]", "none:panicked at"]
+
+[[skip]]
+steps = "userland/nonos_zig/std/zig-std.steps"
+why = "its suite is too large to share a kernel: with it the loader refuses the image, so it runs on an image of its own, built as its first lines say"
+
+[[skip]]
+steps = "userland/nonos_libcxx/test/libcxx-test.steps"
+why = "its suite is too large to share a kernel: with it the loader refuses the image, so it runs on an image of its own, built as its first lines say"
+
+[[skip]]
+steps = "userland/nonos_llvm/test/cc-test.steps"
+why = "its suite is too large to share a kernel: with it the loader refuses the image, so it runs on an image of its own, built as its first lines say"
+
+[[skip]]
+steps = "userland/nonos_rustc/test/rustc-test.steps"
+why = "its suite is too large to share a kernel: with it the loader refuses the image, so it runs on an image of its own, built as its first lines say"

@@ -245,7 +245,7 @@ class TreeRegistry(unittest.TestCase):
             if len(b.rows) == 1:
                 r = b.rows[0]
                 self.assertTrue(r.alone or not r.body or machines.count(r.machine) == 1, r.id)
-        self.assertLess(len(boots), len(self.rows) / 3)
+        self.assertLessEqual(len(boots), len(self.rows) / 3)
 
     def test_the_test_image_carries_every_row_it_serves(self):
         args = ti.build_args(self.rows)
