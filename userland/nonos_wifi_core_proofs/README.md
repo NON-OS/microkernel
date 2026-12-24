@@ -59,3 +59,29 @@ has a `Cargo.lock`, so `nix flake check` runs it as
 `proofs-nonos_wifi_core_proofs`. Nothing depends on it. See
 [Drivers](../../docs/drivers/README.md) and
 [the proofs page](../../docs/overview/proving-the-kernel.md).
+
+## The scan's cost
+
+[`examples/scan_cost.rs`](examples/scan_cost.rs) times the background scan's
+own work on the host: 48 beacons read for their name and security, one whole
+sweep of the world domain's 38 channels with a radio that hands the scanner
+the same beacons on each, and the list encoded for the Settings panel.
+[`scan_cost.py`](scan_cost.py) builds it at two commits from one copy and runs
+the two in turn; [`test_scan_cost.py`](test_scan_cost.py) holds its reading
+and its choice of commit.
+
+```sh
+python3 userland/nonos_wifi_core_proofs/scan_cost.py                 # the start of today against HEAD
+python3 userland/nonos_wifi_core_proofs/scan_cost.py --before HEAD   # one commit against itself: the noise
+```
+
+Run here on 2026-12-24, the start of the day (`df6818a6d`) against this
+change, fastest of 9 rounds of 21 runs on 4 host CPUs: 14585 ns before and
+14316 ns after, then 14804 and 14607, the same within the noise; one commit
+against itself gave -2.8%. Each step found the same count at both. The only
+change to the scan that day forgets the list as the radio goes off; the
+sweep, the beacon reading and the encoding are as they were. A sweep's work
+is near 13 µs on the host, while it listens 120 ms on each channel
+([`scan_step.rs:24`](../nonos_wifi_core/src/regdom/scan_step.rs#L24 "PASSIVE_DWELL_MS")),
+4.56 s in all: the air, not the code, is what a scan waits on. These are a
+host's figures with no radio answering, not a boot's.
