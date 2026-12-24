@@ -17116,6 +17116,8 @@
   ],
   "include": [
    ".cargo",
+   "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/constants.rs",
+   "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/run.rs",
    "userland/capsule_driver_usb_hub/src/wire.rs",
    "userland/nonos_usb_hub",
    "userland/nonos_usb_virt",

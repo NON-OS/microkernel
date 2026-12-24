@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `userland/capsule_driver_usb_hub` (1 file) | [`lib.rs:64`](src/lib.rs#L64 "wire") |
+| `userland/capsule_driver_usb_hub` (1 file) | [`lib.rs:68`](src/lib.rs#L68 "wire") |
 
 The crate adds its own model and tests:
 
@@ -30,6 +30,7 @@ The crate adds its own model and tests:
 - [`enum_hostile_tests.rs`](src/enum_hostile_tests.rs#L2 "endpoint") (3 tests): an endpoint 0 size the speed does not allow is not parked, and a status endpoint with no size or interval is not polled
 - [`walk_tests.rs`](src/walk_tests.rs#L16 "modelled"), [`walk_more_tests.rs`](src/walk_more_tests.rs#L16 "address") (6 tests): the walk over a high-speed hub: attach, bring up through route and TT, unplug, a reset that never ends, a refused address, a hub below a hub removed whole
 - [`parker_tests.rs`](src/parker_tests.rs#L16 "nonos_usb_hub"), [`virt_park_tests.rs`](src/virt_park_tests.rs#L16 "OP_PARK"), [`virt_list_tests.rs`](src/virt_list_tests.rs#L16 "OP_PARK"), [`virt_claim_tests.rs`](src/virt_claim_tests.rs#L16 "claimant") (9 tests): children are parked with the host by `OP_PARK`, read back whole by `nonos_usb_virt`, listed as virtual ports, and claimed with the slot going to the claimant
+- [`hub_leaves_tests.rs`](src/hub_leaves_tests.rs#L17 "keyboard") (2 tests): a hub pulled off its root port with a keyboard and a mouse parked below it and the keyboard claimed by driver.usb_hid0: every slot the walk held is given back to a `nonos_usb_virt` table; the unclaimed mouse goes at once; the claimed keyboard's port reads disconnected in every listing, whoever lists first, until the HID driver gives its slot back, and then both slots go with the port; the HID driver forgets a port by that same connected bit
 - [`wire_reply_tests.rs`](src/wire_reply_tests.rs#L17 "controller") (3 tests): a reply on the capsule wire is read only as far as it came, whatever length its header names
 
 ## Run it
