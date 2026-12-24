@@ -134,5 +134,10 @@ pub fn no_row_is_cut_at_the_usual_text_size() {
         s.wifi_connect = WifiConnect::Failed(r);
         lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {:?}", failed_line(&r))));
     }
+    let mut s = page(Section::Wifi);
+    s.wifi_connect = WifiConnect::Connected;
+    s.wifi.link =
+        crate::wifi_join::joined_then(false, nonos_wifi_client::LinkEnded::Lost).wifi.link;
+    lost.extend(cut(&s).into_iter().map(|c| format!("{c}, the network lost")));
     assert!(lost.is_empty(), "{lost:#?}");
 }

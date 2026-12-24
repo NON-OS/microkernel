@@ -19,13 +19,15 @@
 //! range says it was not heard. The passphrase typed for it is wiped the
 //! moment the join is handed off, so no line after it can show it.
 
-use nonos_wifi_client::ConnectResult;
+use nonos_wifi_client::{ConnectResult, Link, LinkEnded};
 use settings_screen_proofs::settings::schema::rows::Tone;
 use settings_screen_proofs::settings::state::state_new;
 use settings_screen_proofs::settings::state::wifi::join::join_now;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
-use settings_screen_proofs::settings::ui::live_wifi::{join, join_note, NOT_JOINED};
+use settings_screen_proofs::settings::ui::live_wifi::{
+    join, join_note, NET_GONE, NET_GONE_NOTE, NOT_JOINED,
+};
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
 const TYPED: &str = "correct-horse-staple";
@@ -122,4 +124,37 @@ fn leaving_the_page_or_losing_the_keyboard_wipes_the_passphrase() {
     assert!(s.wifi_pass.active && s.wifi_pass.text.len == TYPED.len(), "gaining it keeps it");
     on_focus(&mut s, false);
     closed_and_wiped(&s, "the window lost the keyboard");
+}
+
+/// A joined panel whose driver reads its link as `associated` or not, the
+/// link last ended as `ended`.
+pub fn joined_then(associated: bool, ended: LinkEnded) -> State {
+    let mut s = state_new();
+    s.wifi_connect = WifiConnect::Connected;
+    let mut link = Link::default();
+    (link.associated, link.ended) = (associated, ended);
+    s.wifi.link = Some(link);
+    s
+}
+
+fn row(s: &State) -> (String, Tone, Option<&'static str>) {
+    let mut b = ValBuf::new();
+    let tone = join(&mut b, s);
+    (b.as_str().to_string(), tone, join_note(s))
+}
+
+#[test]
+fn a_network_that_goes_away_after_joining_says_so() {
+    let (value, tone, note) = row(&joined_then(false, LinkEnded::Lost));
+    assert_eq!(value, NET_GONE);
+    assert!(tone == Tone::Warn);
+    assert_eq!(note, Some(NET_GONE_NOTE));
+    // Still up, or back up after the driver rejoined it: joined, nothing under.
+    let (value, tone, note) = row(&joined_then(true, LinkEnded::No));
+    assert_eq!((value.as_str(), note), ("Joined", None));
+    assert!(tone == Tone::Idle);
+    // Before the driver is read, the join's own answer stands.
+    let mut s = joined_then(false, LinkEnded::Lost);
+    s.wifi.link = None;
+    assert_eq!(row(&s).0, "Joined");
 }
