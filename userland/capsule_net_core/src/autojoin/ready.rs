@@ -23,32 +23,61 @@ use nonos_policy_proto::Field;
 use nonos_wifi_client::{find, Driver, DriverStage};
 
 use super::machine::{Step, CALL_MS};
+use super::wifi_state::{of, set, NO_CARD};
 
 /// The driver to join with, or the step the pass ends on.
 pub(super) fn ready() -> Result<Driver, Step> {
     // First, as the one look that asks no other capsule: with no card the
     // pass ends here.
-    let Some(driver) = find() else { return Err(Step::NoCard) };
+    let Some(driver) = find() else {
+        set(NO_CARD);
+        return Err(Step::NoCard);
+    };
     let Some(policy) = nonos_policy_client::lookup() else { return Err(Step::NotYet) };
     let get = |f| nonos_policy_client::get_bool_within(policy, f, CALL_MS);
-    if get(Field::Persistent) != Some(true) || get(Field::WifiRadio) == Some(false) {
+    let setting_off = get(Field::WifiRadio) == Some(false);
+    if setting_off {
+        set_state(of(true, true, false, None));
+    }
+    if get(Field::Persistent) != Some(true) || setting_off {
         return Err(Step::NotYet);
     }
     if !driver.joins() {
+        set(NO_CARD);
         return Err(Step::Done);
     }
-    match driver.stage_within(CALL_MS) {
+    let (stage, switch_off) = match driver.stage_and_switch_within(CALL_MS) {
+        Some((stage, switch)) => (Some(stage), switch == Some(true)),
+        None => (None, false),
+    };
+    /* The card's own switch: nothing can be joined until it is turned on. */
+    if switch_off {
+        set_state(of(true, false, true, None));
+        return Err(Step::NotYet);
+    }
+    match stage {
         Some(DriverStage::Ready) => {}
         // No firmware it could ever run: a card it has no air path for, or a
         // firmware package missing or not the pinned files. None of it
         // changes before the next boot.
         Some(
             DriverStage::NoAirPath | DriverStage::PackageMissing | DriverStage::PackageMismatch,
-        ) => return Err(Step::Done),
+        ) => {
+            set(NO_CARD);
+            return Err(Step::Done);
+        }
         _ => return Err(Step::NotYet),
     }
-    if driver.link_within(CALL_MS).is_some_and(|l| l.associated) {
+    let joined = driver.link_within(CALL_MS).is_some_and(|l| l.associated);
+    set_state(of(true, false, false, Some(joined)));
+    if joined {
         return Err(Step::Done);
     }
     Ok(driver)
+}
+
+fn set_state(state: Option<u8>) {
+    if let Some(s) = state {
+        set(s);
+    }
 }

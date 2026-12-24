@@ -33,3 +33,6 @@ pub const OP_LEASE_STATUS: u16 = 3;
 /// What the bound network is known to reach, in one byte
 /// (server/handlers/dns/reach.rs): 0 not yet known, 1 out, 2 no internet.
 pub const OP_REACH: u16 = 6;
+/// The Wi-Fi state, in one byte (autojoin/wifi_state.rs): 0 not known yet,
+/// 1 no card started, 2 off, 3 searching, 4 joining, 5 joined.
+pub const OP_WIFI: u16 = 7;

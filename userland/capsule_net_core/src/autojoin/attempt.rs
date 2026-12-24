@@ -63,5 +63,16 @@ pub fn attempt(tried: u8, only: Option<&[u8]>) -> Step {
     let Some(i) = due.find(|&i| in_range(i)) else {
         return Step::NoneInRange;
     };
-    join(&driver, list, i, only.is_some())
+    super::wifi_state::set(super::wifi_state::JOINING);
+    let step = join(&driver, list, i, only.is_some());
+    /* A join still running in the driver stays joining; any other answer
+     * is read again by the next look. */
+    if let Step::Answered { joined, .. } = step {
+        super::wifi_state::set(if joined {
+            super::wifi_state::JOINED
+        } else {
+            super::wifi_state::SEARCHING
+        });
+    }
+    step
 }
