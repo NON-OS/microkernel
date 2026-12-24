@@ -1,15 +1,26 @@
-# A USB keyboard pulled out of the xHCI of a running machine, driven with
-# tools/nonos-drive on a machine with a remapping unit (iommu=intel), so the
-# controller may use DMA, and the keyboard of the usb-kbd lane on its root
-# hub. Once the HID driver has bound it, QEMU removes it (device_del); the
-# next enumeration pass reads the port empty, lets go of its keys and gives
-# its slot back (capsule_driver_usb_hid enumerate/forget.rs). The pulls part
-# way through enumeration are the host tests of usb_proofs/src/enumerate_pull.
+# A USB keyboard pulled out of the xHCI of a running machine with a key
+# held down, and a tablet with a button held, each plugged back in, on one
+# CPU; driven with tools/nonos-drive on a machine with a remapping unit
+# (iommu=intel), so the controller may use DMA, and the keyboard and tablet
+# of the usb-kbd and usb-tablet lanes on its root hub. Setup's first screen
+# goes on to the second when Enter is pressed. Once the HID driver has
+# bound the keyboard, Enter is put down on it (QEMU gives keys to the
+# keyboard made active last, the USB one once it is up, as recalled,
+# unverified) and QEMU removes it at once (device_del), well inside the
+# 500 ms a held key waits to repeat. The next enumeration pass reads the
+# port empty, lets go of its keys and gives its slot back
+# (capsule_driver_usb_hid enumerate/forget.rs). A key left held would
+# repeat, and the second screen would go on to the third by itself, so the
+# third must not come in the 5 s that follow. The keyboard is plugged back
+# in (device_add, the lane's own id), and the first Enter it sends brings
+# the third screen. Then the tablet: its left button held, pulled, and
+# plugged back in. The pulls part way through enumeration are the host
+# tests of usb_proofs/src/enumerate_pull.
 # Then, on the same boot, the network cable: QEMU takes net0's link down and
 # up (QMP set_link). net_core asks the bound card for its link every second;
 # virtio-net says each change once, naming itself (capsule_driver_virtio_net
-# setup/link_said.rs), and net_core says the drop and the return. The two
-# pulls share one boot, as each leaves the machine changed for a row after.
+# setup/link_said.rs), and net_core says the drop and the return. The pulls
+# share one boot, as each leaves the machine changed for a row after.
 # Between the two, a USB stick beside the boot disk (the xhci-stick-pull
 # lane) is pulled the same way, with nothing written to it. The machine has
 # no HDA (the hda=none lane), so the audio service finds no output device
@@ -18,8 +29,21 @@
 # follows it before the cable is pulled.
 until:[USB-HID-ENUM] HID device bound:1200
 until:[AUDIO] no output device, playback refused:600
+until:[SETUP] keyboard held:1800
+keydown:ret
 unplug:lane-usb-kbd
 until:HID device unplugged, its slot is given back:60
+until:[SETUP] screen 2 of 14: time zone:120
+none:[SETUP] screen 3 of 14: name:5
+plug:usb-kbd,bus=xhci.0,id=lane-usb-kbd
+after:[USB-HID-ENUM] HID device bound:60
+key:ret
+then:[SETUP] screen 3 of 14: name:120
+press
+unplug:lane-usb-tablet
+after:HID device unplugged, its slot is given back:60
+plug:usb-tablet,bus=xhci.0,id=lane-usb-tablet
+after:[USB-HID-ENUM] HID device bound:60
 unplug:lane-xhci-stick
 wait:3
 until:[NET-CORE] DHCP asking for a lease:600
