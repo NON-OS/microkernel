@@ -73,3 +73,8 @@ fn each_group_is_named_as_its_driver_runs() {
     }
     assert!(groups.contains(&code("Some(one(at.name, state(), built, When::Function(k), b))")));
 }
+
+#[test]
+fn an_unknown_driver_is_never_absent() {
+    assert!(code(WHEN).contains(&code("_ => When::Unknown,")), "an unknown driver read as absent");
+}

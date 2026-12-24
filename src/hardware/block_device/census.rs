@@ -21,12 +21,12 @@
 //! only once that pass is done, or once no capsule is left to do it; until
 //! then a controller not seen yet may still come, and a group that waits on
 //! one is not passed over. A controller that comes after the close is not
-//! looked for: its driver may still serve it, but not as the boot disk.
+//! awaited, but a driver that serves one is still asked (boot_class.rs).
 
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-use super::boot_class::Census;
-use super::boot_groups::{count, group, Group};
+use super::boot_class::{census_of, Census};
+use super::boot_groups::{count, group, Group, MAX_GROUPS};
 use super::boot_when::When;
 use crate::hardware::inventory::{self, HardwareFamily};
 
@@ -34,6 +34,7 @@ static CLOSING: AtomicBool = AtomicBool::new(false);
 static CLOSED: AtomicBool = AtomicBool::new(false);
 /// The ACPI first pass wait of init ended with the capsule still to say.
 static WAIT_OVER: AtomicBool = AtomicBool::new(false);
+const _: () = assert!(MAX_GROUPS <= 32, "one bit per group in each mask");
 /// One bit per group: its spawn condition held at the close.
 static AT_CLOSE: AtomicU32 = AtomicU32::new(0);
 /// One bit per group: a function its driver held has left.
@@ -72,7 +73,7 @@ pub fn census_departed(family: HardwareFamily, holder: Option<u32>) {
         let serves = match g.when {
             When::Any(families) => families.contains(&family),
             When::Function(_) => family == HardwareFamily::StorageVirtioBlk,
-            When::VmBus => false,
+            When::VmBus | When::Unknown => false,
         };
         if serves && g.state.pid() == pid {
             DEPARTED.fetch_or(bit(i), Ordering::AcqRel);
@@ -82,16 +83,10 @@ pub fn census_departed(family: HardwareFamily, holder: Option<u32>) {
 
 /// What the census says of group `i`.
 pub(super) fn census(i: usize, g: &Group) -> Census {
-    if DEPARTED.load(Ordering::Acquire) & bit(i) != 0 {
-        return Census::Departed;
-    }
-    if !closed() {
-        return if holds_now(g) { Census::Present } else { Census::Open };
-    }
-    if AT_CLOSE.load(Ordering::Acquire) & bit(i) == 0 {
-        return Census::Absent;
-    }
-    Census::Present
+    let departed = DEPARTED.load(Ordering::Acquire) & bit(i) != 0;
+    let closed = closed();
+    let at_close = AT_CLOSE.load(Ordering::Acquire) & bit(i) != 0;
+    census_of(departed, g.when != When::Unknown, closed, !closed && holds_now(g), at_close)
 }
 
 fn closed() -> bool {
@@ -107,6 +102,7 @@ fn holds_now(g: &Group) -> bool {
         When::Any(families) => families.iter().any(|&f| inventory::present(f)),
         When::Function(k) => inventory::count(HardwareFamily::StorageVirtioBlk) > k,
         When::VmBus => crate::arch::hv_vmbus_ready(),
+        When::Unknown => false,
     }
 }
 

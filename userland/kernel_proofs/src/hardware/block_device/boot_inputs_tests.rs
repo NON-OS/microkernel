@@ -51,13 +51,13 @@ fn the_census_closes_only_when_the_table_is_whole() {
 }
 
 #[test]
-fn a_group_not_seen_before_the_close_is_open_not_absent() {
-    let open = "if !closed() { return if holds_now(g) { Census::Present } else { Census::Open }; }";
-    assert!(code(CENSUS).contains(&code(open)), "an open census read as absent");
-    let absent = "if AT_CLOSE.load(Ordering::Acquire) & bit(i) == 0 { return Census::Absent; }";
+fn each_group_is_read_into_the_census_rule_whole() {
     let body = between(CENSUS, "pub(super) fn census(", "fn closed()");
-    assert!(body.find(&code(open)) < body.find(&code(absent)));
-    assert_eq!(body.matches("Census::Absent").count(), 1);
+    let read =
+        "census_of(departed, g.when != When::Unknown, closed, !closed && holds_now(g), at_close)";
+    assert!(body.contains(&code(read)), "{body}");
+    assert!(code(CENSUS).contains(&code("const _: () = assert!(MAX_GROUPS <= 32,")));
+    assert!(code(CENSUS).contains(&code("When::Unknown => false,")), "an unknown driver held");
 }
 
 #[test]
