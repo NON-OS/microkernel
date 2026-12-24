@@ -14,19 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What net.core's DHCP client puts on the wire: its first DHCPDISCOVER,
-//! taken from smoltcp on an Ethernet link that keeps every frame sent.
+//! What net.core's DHCP client puts on the wire, how often it asks with no
+//! server answering, and which offer and ack it takes a lease from.
 
 #[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/backoff.rs"]
 mod backoff;
 #[cfg(test)]
 mod backoff_tests;
-#[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/create.rs"]
 mod create;
 #[cfg(test)]
 mod device;
+// An exchange with the server played by the proofs.
+pub mod exchange;
+#[cfg(test)]
+mod exchange_tests;
 #[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/install_dns_socket.rs"]
 mod install_dns_socket;
@@ -34,7 +37,6 @@ mod install_dns_socket;
 mod privacy_boot_tests;
 #[cfg(test)]
 mod quiet_tests;
-#[cfg(test)]
 #[path = "../../../capsule_net_core/src/iface/dhcp/request_list.rs"]
 mod request_list;
 #[cfg(test)]

@@ -886,6 +886,10 @@
     },
     {
       "crate": "userland/net_core_proofs",
+      "target": "net_dhcp_reply"
+    },
+    {
+      "crate": "userland/net_core_proofs",
       "target": "net_dns_reply"
     },
     {

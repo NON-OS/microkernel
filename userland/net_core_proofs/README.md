@@ -23,6 +23,13 @@ the code that ships.
   wait on the log; a lease or another link starts it at ten seconds again.
   smoltcp alone asked every ten seconds for as long as no server answered
   (`src/dhcp/backoff_tests.rs`).
+- The DHCP client, with the server played by the test
+  (`src/dhcp/exchange.rs`), takes a lease only from an OFFER and an ACK to
+  its own transaction. A NAK gives none, a reply is read only as far as
+  its whole options, so no value comes from half an option, and a damaged
+  reply gives only an address, router and resolver it carried
+  (`src/dhcp/exchange_tests.rs`; the `net_dhcp_reply` fuzz target runs it
+  on any bytes).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).
