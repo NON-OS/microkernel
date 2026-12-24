@@ -34,6 +34,8 @@ pub mod streams;
 pub mod proto;
 #[path = "../../../capsule_audio/src/server/pump_rule.rs"]
 pub mod pump_rule;
+#[path = "../../../capsule_audio/src/server/refuse_rule.rs"]
+pub mod refuse_rule;
 // How the server reads a sink driver's replies, its output status among them.
 #[allow(dead_code)]
 #[path = "../../../capsule_audio/src/sink/wire.rs"]

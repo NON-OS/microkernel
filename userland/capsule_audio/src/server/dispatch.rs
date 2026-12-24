@@ -19,6 +19,7 @@ use nonos_libc::ipc_send;
 use super::ops;
 use super::proto::{self, Request};
 use super::pump::PumpState;
+use super::refuse_rule::{may_play, no_sink_status};
 use super::streams::StreamTable;
 use crate::mixer::Mixer;
 use crate::sink::Sink;
@@ -51,11 +52,10 @@ pub fn handle(
     if req.op == proto::OP_STREAM_OPEN {
         // A machine the driver cannot play on is refused at open, by name,
         // instead of taking a stream whose audio goes nowhere.
-        let (status, id) = match output(sink) {
-            (proto::OUTPUT_READY, _) | (proto::OUTPUT_NOT_ANSWERING, _) => {
-                ops::stream_open(table, sender)
-            }
-            _ => (proto::E_NODEV, 0),
+        let (status, id) = if may_play(output(sink).0) {
+            ops::stream_open(table, sender)
+        } else {
+            (proto::E_NODEV, 0)
         };
         let n = proto::encode_open_reply(&req, status, id, tx);
         if n != 0 {
@@ -84,9 +84,9 @@ fn send(n: usize, tx: &[u8]) {
 }
 
 /// Answer a request while there is no driver to play on: the output status
-/// says there is no sound hardware, a stream open and a volume change are
-/// refused with E_NODEV so the client can ask why, and everything else is
-/// E_INVAL. The volume a refusal names is the one a service starts with, as
+/// says there is no sound hardware; a stream open, a volume change, and any
+/// request that plays or stops playing are refused with E_NODEV so the
+/// client can ask why (`refuse_rule`); everything else is E_INVAL. The volume a refusal names is the one a service starts with, as
 /// nothing here plays to change it for.
 pub fn no_sink(msg: &[u8], tx: &mut [u8]) {
     let Some(req) = proto::decode(msg) else { return refuse(msg, tx) };
@@ -96,7 +96,7 @@ pub fn no_sink(msg: &[u8], tx: &mut [u8]) {
         proto::OP_SET_VOLUME => {
             proto::encode_volume_reply(&req, proto::E_NODEV, proto::MasterVolume::FULL, tx)
         }
-        _ => proto::encode_reply(&req, proto::E_INVAL, tx),
+        op => proto::encode_reply(&req, no_sink_status(op), tx),
     };
     send(n, tx);
 }

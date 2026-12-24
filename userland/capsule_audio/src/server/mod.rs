@@ -23,6 +23,7 @@ mod pump_gate;
 mod pump_mix;
 pub mod pump_rule;
 mod pump_state;
+pub mod refuse_rule;
 mod ring;
 mod run;
 mod serve;

@@ -62,7 +62,12 @@ Each reply is the header plus an `i32` status (`E_OK`, `E_AGAIN`, `E_INVAL`,
 `E_NODEV`). `OP_STREAM_OPEN` is refused with `E_NODEV` when the driver says
 this machine cannot play (Intel SOF, AMD ACP, HDMI only, no codec) or there
 is no driver at all, and `OP_OUTPUT_STATUS` then says which, as a code the
-player and Settings turn into a sentence (`nonos_audio_proto::output`). A frame the
+player and Settings turn into a sentence (`nonos_audio_proto::output`). A
+stream fed while the driver's stream stays stopped and the output cannot play
+fills its ring, and the next feed is `E_NODEV` in place of `E_AGAIN`, so the
+player stops waiting and shows why; a tone or PCM block the driver could not
+play because it lost its device is `E_NODEV` too (`src/server/refuse_rule.rs`).
+A frame the
 decoder refuses is answered with `E_INVAL` under the op and request id it named, or zeros when it
 is too short to name them (`refuse` in `src/server/dispatch.rs`). The pump in
 `src/server/pump.rs` mixes 1024-frame periods from every unpaused stream, keeps up to three ahead
@@ -96,7 +101,8 @@ stored, and the capsule has no FileSystem, Network or hardware bits.
 ## Not done yet
 
 - If no sink resolves, the server stays up, answers `OP_OUTPUT_STATUS` with "no sound hardware",
-  refuses a stream open with `E_NODEV` and anything else with `E_INVAL` (`src/server/dispatch.rs`),
+  refuses a stream open, a volume change and any request that plays or stops playing with
+  `E_NODEV`, and anything else with `E_INVAL` (`src/server/dispatch.rs`, `src/server/refuse_rule.rs`),
   but there is no later retry of the lookup.
 - `OP_PLAY_TONE` and `OP_PLAY_PCM` add into the shared mixer without clearing it
   (`src/server/ops.rs`); only `OP_STOP` resets it, so successive one-shot plays stack.

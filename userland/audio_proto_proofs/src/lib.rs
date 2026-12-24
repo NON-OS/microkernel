@@ -43,6 +43,8 @@ mod header_tests;
 #[cfg(test)]
 mod move_line_tests;
 #[cfg(test)]
+mod no_output_tests;
+#[cfg(test)]
 mod output_tests;
 #[cfg(test)]
 mod refusal_tests;

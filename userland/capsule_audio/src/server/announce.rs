@@ -33,7 +33,8 @@ pub(super) fn announce(sink: Option<&Sink>, mixer: &mut Mixer) {
          * registered only where an xHCI controller is, so none after the
          * lookup's two seconds means this machine has no output. A
          * client asking why is told there is no sound hardware, a stream
-         * open is refused with E_NODEV, everything else with E_INVAL, and
+         * open and any request that plays are refused with E_NODEV
+         * (refuse_rule), everything else with E_INVAL, and
          * the desktop's chime and alerts are skipped without a sound. A
          * machine the driver found but cannot play on keeps the driver,
          * which says why (OP_OUTPUT_STATUS). */
