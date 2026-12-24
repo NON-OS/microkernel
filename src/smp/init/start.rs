@@ -36,6 +36,9 @@ pub fn start_aps() -> Result<usize, &'static str> {
     {
         let online = crate::arch::aarch64::boot::multicore::online_cpu_count() as usize;
         crate::smp::state::CPUS_ONLINE.store(online, core::sync::atomic::Ordering::Release);
+        // The registers of this CPU are final and no process runs yet: the
+        // others now find out whether they may run one (ap/aarch64.rs).
+        crate::arch::aarch64::user_cpu::publish();
         Ok(online.saturating_sub(1))
     }
 

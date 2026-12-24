@@ -12,6 +12,8 @@ Host tests for the aarch64 speculation decision, mounted by `#[path]` from
   only with a published count.
 - `cores.rs`: named rows for Cortex-A53, A72, A73, A75 and A76, and another
   implementer that is not guessed at.
+- `open.rs`: a bit for each issue a plan leaves open, for one CPU to be
+  compared with another before it runs user code.
 - `answer.rs`: the ARCH_FEATURES return values.
 - `entry_word.rs`: the word the EL0 vectors read runs each plan as decided,
   and merging CPUs' words is commutative, associative, idempotent and gives

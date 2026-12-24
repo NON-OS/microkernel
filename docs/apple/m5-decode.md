@@ -24,7 +24,7 @@ run of row A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
 
 The SME class needs `FEAT_SME` and `SME_I8I32` at 1. `FEAT_SME_FA64`
 says whether FP/SIMD moves are legal in streaming mode; the kernel prints
-the same bit as `fa64=` ([`sme_open.rs:122`](../../src/arch/aarch64/fpu/sme_open.rs#L122 "fa64")). The proof-sme cell reads Q0..Q31 with
+the same bit as `fa64=` ([`sme_open.rs:131`](../../src/arch/aarch64/fpu/sme_open.rs#L131 "fa64")). The proof-sme cell reads Q0..Q31 with
 STP when it is 1, and from the low 128 bits of Z in the saved area when it
 is 0, so the cell runs on either core
 ([`sme_redirect_thread_proof.rs:102`](../../src/arch/aarch64/fpu/sme_redirect_thread_proof.rs#L102 "STP")). On the M5 `perflevel0` is the

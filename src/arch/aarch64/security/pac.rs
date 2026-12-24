@@ -28,6 +28,7 @@ mod slot;
 mod state;
 mod user;
 
+pub(crate) use cpus::kernel_key_here;
 pub use cpus::{bind_this_cpu, secondary_key};
 pub(crate) use install::install_kernel_key;
 pub use prepare::prepare;

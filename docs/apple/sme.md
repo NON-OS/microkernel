@@ -27,7 +27,7 @@ SME starts shut for every task: CPACR_EL1.SMEN traps it at EL0 and EL1
 ([`src/arch/aarch64/fpu/sme_open.rs:27`](../../src/arch/aarch64/fpu/sme_open.rs#L27 "CPACR_SMEN")). The first SME instruction of a task raises EC 0x1D
 ([`src/arch/aarch64/exceptions/handlers/sync.rs:43`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L43 "EC_SME")). `sme_switch::first_use` then opens FP/SIMD and SME
 for that task, since streaming moves need both, and takes its area
-([`src/arch/aarch64/fpu/sme_switch.rs:74`](../../src/arch/aarch64/fpu/sme_switch.rs#L74 "first_use")). A task that never runs an SME instruction costs nothing:
+([`src/arch/aarch64/fpu/sme_switch.rs:89`](../../src/arch/aarch64/fpu/sme_switch.rs#L89 "first_use")). A task that never runs an SME instruction costs nothing:
 no area and no extra work at switch.
 
 Tasks are offered SME ([`src/arch/aarch64/fpu/sme_switch.rs:44`](../../src/arch/aarch64/fpu/sme_switch.rs#L44 "OFFERED_TO_TASKS")) on a core whose ID
@@ -90,7 +90,7 @@ A powerdown idle state keeps TPIDR2_EL0, and SMCR_EL1 while SME is open,
 in the suspend context ([`src/arch/aarch64/asm/suspend.S:120`](../../src/arch/aarch64/asm/suspend.S#L120 "FLAG_SME")). ZA and the streaming
 registers are not kept there, so a powerdown is not entered while SME is
 open with streaming mode or ZA on ([`src/arch/aarch64/idle_states/allow.rs:28`](../../src/arch/aarch64/idle_states/allow.rs#L28 "live_here"),
-[`src/arch/aarch64/fpu/sme_open.rs:90`](../../src/arch/aarch64/fpu/sme_open.rs#L90 "live_here")).
+[`src/arch/aarch64/fpu/sme_open.rs:99`](../../src/arch/aarch64/fpu/sme_open.rs#L99 "live_here")).
 
 ## How it is held
 
@@ -99,7 +99,7 @@ open with streaming mode or ZA on ([`src/arch/aarch64/idle_states/allow.rs:28`](
 | `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch itself, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`); a thread marked mid-SME through the redirect slots, its handler starting with TPIDR2_EL0, FPSR, FPCR and Q 0 and using SME, back with every byte of Z, P, ZA, ZT0 with SME2, Q, SVCR, FPSR, FPCR and TPIDR2_EL0 after op 2 (`[SME-REDIRECT] thread: ... tpidr2=yes`, run as under [Running the proof-sme cell](sme-proof.md#running-the-proof-sme-cell); [`scripts/aarch64_boot_checks/processor_checks.py:40`](../../scripts/aarch64_boot_checks/processor_checks.py#L40 "judge_sme"), [`src/arch/aarch64/fpu/sme_redirect_thread_proof.rs:51`](../../src/arch/aarch64/fpu/sme_redirect_thread_proof.rs#L51 "SME-REDIRECT")) |
 | `proof-sme-nofa64` boot cell | every `proof-sme` claim on a core without FA64, and the kernel `fa64=0` ([`scripts/aarch64_boot_checks/processor_checks.py:55`](../../scripts/aarch64_boot_checks/processor_checks.py#L55 "judge_sme_nofa64")) |
 | `kernel_proofs` (`thread_redirect/arm`) | the hand-over on the host: no allocation at delivery, the same area back, TPIDR2_EL0, SVCR and FPSR round trips, and a clean FP/SIMD state for the handler ([`userland/kernel_proofs/src/thread_redirect/arm/sme_tests.rs:37`](../../userland/kernel_proofs/src/thread_redirect/arm/sme_tests.rs#L37 "delivery_moves_the_area_and_tpidr2_out_and_op_2_moves_them_back")) |
-| `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever= fa64=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture ([`scripts/aarch64_boot_checks/cell_help.py:88`](../../scripts/aarch64_boot_checks/cell_help.py#L88 "esp"), [`src/arch/aarch64/fpu/sme_open.rs:111`](../../src/arch/aarch64/fpu/sme_open.rs#L111 "say_granted")) |
+| `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever= fa64=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture ([`scripts/aarch64_boot_checks/cell_help.py:88`](../../scripts/aarch64_boot_checks/cell_help.py#L88 "esp"), [`src/arch/aarch64/fpu/sme_open.rs:120`](../../src/arch/aarch64/fpu/sme_open.rs#L120 "say_granted")) |
 | `tide-sme-check` on the M5 | the tiled products of the SME class bit for bit against the dot-product class on the unit of the M5 ([decode on the M5](m5-decode.md), step 5; [`userland/tide_bench/src/bin/tide_sme_check.rs:29`](../../userland/tide_bench/src/bin/tide_sme_check.rs#L29 "main")) |
 | `apple_proofs` and its `hwcap` fuzz target | the HWCAP words from any ID registers: no SME bit unless the core has SME and it is offered ([`userland/apple_proofs/fuzz/fuzz_targets/hwcap.rs:27`](../../userland/apple_proofs/fuzz/fuzz_targets/hwcap.rs#L27 "fuzz_target")) |
 | `suspend_proofs` | the suspend context offsets and flags, the same in `suspend.h` and Rust ([`userland/suspend_proofs/src/layout_tests.rs:26`](../../userland/suspend_proofs/src/layout_tests.rs#L26 "rust_and_the_header_agree")) |

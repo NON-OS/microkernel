@@ -16,7 +16,9 @@
 
 //! The other CPUs' part: the boot CPU's key, and each CPU's key slot.
 
-use super::slot::bind;
+use core::arch::asm;
+
+use super::slot::{bind, bound_here};
 use super::state::{active, kernel_key};
 use crate::arch::aarch64::boot::multicore::roster;
 use crate::arch::aarch64::cpu::id::mpidr_affinity;
@@ -41,4 +43,23 @@ pub fn bind_this_cpu() -> bool {
         return false;
     }
     roster::index_of(mpidr_affinity()).is_some_and(|cpu| bind(cpu, kernel_key()))
+}
+
+/// Whether this CPU signs with the kernel key and its vectors put that key
+/// back on every entry from EL0. True where no CPU signs.
+pub(crate) fn kernel_key_here() -> bool {
+    if !active() {
+        return true;
+    }
+    if !has_feature(CpuFeature::Pauth) {
+        return false;
+    }
+    let mut key = [0u64; 2];
+    // SAFETY: APIAKeyLo_EL1 and APIAKeyHi_EL1, present with FEAT_PAuth and
+    // readable at EL1; the read changes nothing.
+    unsafe {
+        asm!("mrs {}, s3_0_c2_c1_0", "mrs {}, s3_0_c2_c1_1", out(reg) key[0], out(reg) key[1],
+            options(nomem, nostack, preserves_flags));
+    }
+    key == kernel_key() && bound_here(key)
 }

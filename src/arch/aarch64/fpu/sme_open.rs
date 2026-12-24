@@ -48,22 +48,31 @@ fn ezt0() -> u64 {
     }
 }
 
+/// `ask`, and the line that says what was granted at the first open.
+///
+/// # Safety
+/// As `ask`.
+pub unsafe fn open(len: u64) -> usize {
+    // SAFETY: this fn has the contract of `ask`.
+    let svl = unsafe { ask(len) };
+    SAID.call_once(|| say_granted(svl));
+    svl
+}
+
 /// Let EL1 use SME, with SMCR_EL1.LEN at `len` and EZT0 on an SME2 core;
 /// then the granted SVL.
 ///
 /// # Safety
 /// The core has SME (ID_AA64PFR1_EL1.SME at least 1) and EL2, if any,
 /// does not trap it.
-pub unsafe fn open(len: u64) -> usize {
+pub(super) unsafe fn ask(len: u64) -> usize {
     // SAFETY: EL1 sets its own CPACR_EL1.SMEN; the ISB orders it before the
     // SMCR_EL1 write and RDSVL, which would trap without it.
     unsafe {
         asm!("mrs {t}, cpacr_el1", "orr {t}, {t}, {s}", "msr cpacr_el1, {t}", "isb",
             t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
         asm!("msr S3_0_C1_C2_6, {}", "isb", in(reg) (len & 0xf) | ezt0(), options(nostack));
-        let svl = aarch64_sme_svl() as usize;
-        SAID.call_once(|| say_granted(svl));
-        svl
+        aarch64_sme_svl() as usize
     }
 }
 

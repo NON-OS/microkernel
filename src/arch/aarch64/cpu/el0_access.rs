@@ -44,6 +44,6 @@ pub fn close_to_el0() {
 }
 
 /// ID_AA64DFR0_EL1.PMUVer, 11:8: 0 is no PMU, 0xf one that is not PMUv3.
-pub(super) const fn has_pmu(dfr0: u64) -> bool {
+pub const fn has_pmu(dfr0: u64) -> bool {
     !matches!(dfr0 >> 8 & 0xf, 0 | 0xf)
 }

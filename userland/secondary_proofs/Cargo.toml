@@ -1,0 +1,17 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the aarch64 secondaries taking processes: which registers
+# are compared with the boot CPU, and the idle loop shared with x86_64 over
+# ten model cores that no timer wakes, so a lost wake is a core that never
+# runs what was queued. The kernel's own source is included via #[path].
+[package]
+name = "secondary_proofs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+spin = { version = "0.9", default-features = false, features = ["once", "mutex", "spin_mutex"] }

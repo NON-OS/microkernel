@@ -30,6 +30,7 @@ mod history;
 mod ids;
 mod init;
 mod load;
+mod open;
 mod plan;
 mod read;
 mod report;
@@ -37,7 +38,7 @@ mod ssbs;
 mod words;
 
 pub use barrier::{clear_prediction_state, speculative_barrier};
-pub(crate) use init::boot_exposed;
 pub use init::init_spectre_mitigations;
+pub(crate) use init::{boot_exposed, open_here};
 pub use load::speculation_safe_load;
 pub use plan::{Bhb, Meltdown, Plan, Ssbd, Why, V2};

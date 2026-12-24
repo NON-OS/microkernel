@@ -8,6 +8,13 @@ pub fn register_secondary(index: usize, hw_id: u32) {
     crate::cores::own(|core| core.registered = Some((index, hw_id)));
 }
 
+/// The idle loop of a core that is up; secondary_proofs mounts the kernel's.
+pub fn run_secondary(_: usize) -> ! {
+    loop {
+        crate::cores::idle_cpu();
+    }
+}
+
 #[path = "../../../src/smp/topology"]
 pub mod topology {
     mod core_kind;

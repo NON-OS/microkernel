@@ -32,6 +32,8 @@ When a pid is queued, `wake_for` tells the CPU that still holds it with a resche
 
 An idle AP runs `ap_idle_loop`: with interrupts masked it marks itself idle, checks the queue and halts only if it is empty, so work queued in between is never missed ([`src/smp/ap/idle.rs:33-64`](../../src/smp/ap/idle.rs#L33-L64 "ap_idle_loop")). `take_work` claims a pid and switches to it ([`src/smp/ap/idle_steps.rs:35-47`](../../src/smp/ap/idle_steps.rs#L35-L47 "take_work")). From then on that CPU schedules the same way the boot CPU does.
 
+On aarch64 a secondary enters the same loop through `run_secondary` ([`src/smp/ap/aarch64.rs`](../../src/smp/ap/aarch64.rs#L29 "run_secondary")). It first waits until the boot CPU has published its record in `start_aps`, then reads its own registers back and compares them ([`src/arch/aarch64/user_cpu/admit.rs`](../../src/arch/aarch64/user_cpu/admit.rs#L33 "admits_here")). A CPU that differs in one of them never marks itself idle and never takes work. It stays online for interrupts and shootdowns, and prints `[SMP] cpu=N runs no user code: ...` with the register and the bits. EL1 cannot read the traps EL2 set or the state of a firmware workaround, so neither is compared.
+
 ## Time slices and preemption
 
 Each CPU local APIC timer fires at `TICK_HZ`, 100 Hz ([`src/arch/x86_64/interrupt/apic/preemption/install.rs:29`](../../src/arch/x86_64/interrupt/apic/preemption/install.rs#L29 "TICK_HZ")). A slice is `DEFAULT_TIME_SLICE`, 10 ticks, so 100 ms ([`src/process/scheduler/preemption/state.rs:23`](../../src/process/scheduler/preemption/state.rs#L23 "DEFAULT_TIME_SLICE")). See [timers](timers.md) for how the timer is calibrated.

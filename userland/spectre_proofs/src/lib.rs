@@ -16,4 +16,6 @@ mod named_more_tests;
 #[cfg(test)]
 mod named_tests;
 #[cfg(test)]
+mod open_tests;
+#[cfg(test)]
 mod word_tests;

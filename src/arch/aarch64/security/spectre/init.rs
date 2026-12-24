@@ -25,6 +25,7 @@ use super::barrier::speculative_barrier;
 use super::decide::decide;
 use super::entry::publish;
 use super::entry_word::word;
+use super::open::open;
 use super::plan::{Meltdown, Plan, Ssbd};
 use super::read::{firmware, ids};
 use super::{report, ssbs};
@@ -63,6 +64,12 @@ pub fn init_spectre_mitigations() {
         report::line(&plan, version(), ids.part());
     }
     speculative_barrier();
+}
+
+/// What the CPU that asks is left open to (`open`), decided anew from its own
+/// registers and firmware.
+pub(crate) fn open_here(trampoline: bool) -> u64 {
+    open(&decide(&ids(), &firmware()), trampoline)
 }
 
 /// Whether the plan of the boot CPU left the kernel exposed to Meltdown.

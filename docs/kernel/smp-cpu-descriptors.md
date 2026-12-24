@@ -82,6 +82,8 @@ The rows are in the order a CPU passes them ([`src/smp/cpu_stage.rs:21-39`](../.
 
 On x86_64 the boot CPU fills the descriptor of each AP before it starts it. On aarch64 the arch layer starts the secondaries, and each fills in its own: `register_secondary` takes the roster index and the packed affinity as hardware id, refuses an index past the table, and marks the slot `Online` ([`src/smp/register_secondary.rs:30-36`](../../src/smp/register_secondary.rs#L30-L36 "register_secondary")). The secondary entry calls it inside its check-in, before it counts as online ([`src/arch/aarch64/boot/multicore/ap_entry.rs:72`](../../src/arch/aarch64/boot/multicore/ap_entry.rs#L72 "register_secondary")). A CPU the boot CPU has gone on without fails that check-in, registers nothing and parks ([`src/arch/aarch64/boot/multicore/roll.rs`](../../src/arch/aarch64/boot/multicore/roll.rs#L39 "check_in")).
 
+A secondary that has checked in goes to the idle loop of the APs and takes processes from there, see [scheduling](scheduler-and-smp-scheduling.md).
+
 ## The sole CPU shortcut
 
 `sole_cpu_apic_id` returns the boot CPU APIC id from memory while only the boot CPU can run: `SMP_INITIALIZED` is set and `CPU_COUNT` is 1. Otherwise it returns `None` and the caller asks the hardware ([`src/smp/sole_cpu.rs:32-40`](../../src/smp/sole_cpu.rs#L32-L40 "sole_cpu_apic_id")). The acquire load of the flag orders the two release stores `init_bsp` made before it. The x86_64 `current_cpu_id` uses it, because CPUID is a VM exit under hardware virtualization and sits on the syscall, tick and switch paths ([`src/arch/x86_64/abi.rs:63-73`](../../src/arch/x86_64/abi.rs#L63-L73 "sole_cpu_apic_id")).
@@ -92,4 +94,4 @@ On x86_64 the boot CPU fills the descriptor of each AP before it starts it. On a
 
 ## Tests
 
-None of these files is mounted by a proof crate. `percpu_proofs` mounts the per-CPU block files beside them (`userland/percpu_proofs/src/percpu/mod.rs`), and `kernel_proofs` mounts the bring-up claim files described in [SMP boot claim](smp-boot-claim.md).
+`secondary_proofs` mounts the descriptor, its types and its stages under the idle loop (`userland/secondary_proofs/src/smp/mod.rs`). `percpu_proofs` mounts the per-CPU block files beside them (`userland/percpu_proofs/src/percpu/mod.rs`), and `kernel_proofs` mounts the bring-up claim files described in [SMP boot claim](smp-boot-claim.md).
