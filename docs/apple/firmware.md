@@ -8,8 +8,7 @@ macOS of the user on the same machine, reads the firmware from that macOS,
 read only, and copies it into the boot partition of NØNOS beside a
 manifest; at boot the kernel sends a firmware file to a device only if the
 manifest lists it with the size and SHA-256 the file has
-([`firmware_manifest.rs:17`](../../src/arch/aarch64/apple/firmware_manifest.rs#L17 "firmware")). Only the manifest and `HIDF` checks are built
-(the last section).
+([`firmware_manifest.rs:17`](../../src/arch/aarch64/apple/firmware_manifest.rs#L17 "firmware")). What is built is in the last section.
 
 ## Where the files are found
 
@@ -63,8 +62,10 @@ refuses a manifest out of form anywhere, whole, and
 
 ## At boot
 
-Not built yet: the table is what the boot step is to do, with
-[`check`](../../src/arch/aarch64/apple/firmware_manifest.rs#L90 "check") as its test of each file.
+The kernel looks for the manifest and the file among the modules of the
+boot when the trackpad is ready to be loaded, and holds the file to
+[`check`](../../src/arch/aarch64/apple/firmware_manifest.rs#L90 "check") first ([`image`](../../src/arch/aarch64/apple/pad_firmware.rs#L48 "image")). How it is loaded is in
+[input-pad.md](input-pad.md). No step of the boot adds the two modules yet.
 
 | Case | What happens |
 |---|---|
@@ -80,7 +81,8 @@ document, so what a machine ran its trackpad with can be shown.
 | Part | State |
 |---|---|
 | The manifest form and the check of a file against it | `firmware_manifest.rs`, tested ([`firmware_tests.rs:31`](../../userland/apple_proofs/src/firmware_tests.rs#L31 "a_listed_file_of_its_size_and_hash_passes_and_nothing_else")) and fuzzed
-([`firmware`](../../userland/apple_proofs/fuzz/fuzz_targets/firmware.rs#L20 "fuzz_target")); nothing outside the file calls it yet |
+([`firmware`](../../userland/apple_proofs/fuzz/fuzz_targets/firmware.rs#L20 "fuzz_target")) |
 | The `HIDF` header and payload | `firmware_hidf.rs`, tested ([`firmware_tests.rs:86`](../../userland/apple_proofs/src/firmware_tests.rs#L86 "a_hidf_file_gives_its_payload_only_when_its_header_holds")) and fuzzed likewise |
 | The installer step that reads the image and writes the file and manifest | not yet; the image name and key are known (above) |
-| Reading the manifest and files from the boot partition at boot, and measuring the manifest | not yet |
+| The file held to the manifest before it is loaded | `pad_firmware.rs`, tested ([`pad_firmware_tests.rs:51`](../../userland/apple_proofs/src/pad_firmware_tests.rs#L51 "whatever_is_missing_or_wrong_is_said")) |
+| Handing the manifest and files over at boot, and measuring the manifest | not yet |

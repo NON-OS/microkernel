@@ -28,6 +28,8 @@ pub mod dchid_event;
 mod dchid_event_blocks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_frame.rs"]
 pub mod dchid_frame;
+#[path = "../../../../src/arch/aarch64/apple/dchid_pad.rs"]
+pub mod dchid_pad;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pump.rs"]
 pub mod dchid_pump;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pump_route.rs"]
@@ -50,6 +52,8 @@ pub mod firmware_hidf;
 pub mod firmware_manifest;
 #[path = "../../../../src/arch/aarch64/apple/firmware_manifest_types.rs"]
 pub mod firmware_manifest_types;
+#[path = "../../../../src/arch/aarch64/apple/firmware_modules.rs"]
+pub mod firmware_modules;
 #[path = "../../../../src/arch/aarch64/apple/hid_record.rs"]
 pub mod hid_record;
 #[path = "../../../../src/arch/aarch64/apple/hid_relay.rs"]
@@ -69,6 +73,8 @@ pub mod mtp_bring_up;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/init/framebuffer/packing.rs"]
 pub mod packing;
+#[path = "../../../../src/arch/aarch64/apple/pad_firmware.rs"]
+pub mod pad_firmware;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
 pub mod rtkit;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_boot.rs"]

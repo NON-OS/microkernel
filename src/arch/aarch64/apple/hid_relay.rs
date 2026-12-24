@@ -17,9 +17,10 @@
 //! The bounded channel the driver of MTP hands HID bytes to the HID capsule
 //! over (docs/apple/input.md): the kernel moves them, the capsule decodes
 //! them, so no HID parser runs in the kernel. One producer, the driver;
-//! one reader. A record is an interface report descriptor or one of its
-//! reports. A record that does not fit what is free is refused whole and
-//! counted, never cut short or written over an unread one.
+//! one reader. A record is an interface report descriptor, one of its
+//! reports, or a feature report it was asked for. A record that does not fit
+//! what is free is refused whole and counted, never cut short or written over
+//! an unread one.
 //!
 //! The record on the wire is in hid_record.rs. Its sequence counts every
 //! record offered, kept or refused, so the reader sees a gap where one was
@@ -29,7 +30,7 @@ extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 
-pub use super::hid_record::{BYTES_MAX, HDR, KIND_DESCRIPTOR, KIND_REPORT};
+pub use super::hid_record::{BYTES_MAX, HDR, KIND_DESCRIPTOR, KIND_FEATURE, KIND_REPORT};
 
 /// Bytes the channel holds, headers included: the largest record always
 /// fits an empty channel.
@@ -65,7 +66,7 @@ impl Relay {
         let seq = self.seq;
         self.seq = self.seq.wrapping_add(1);
         let fits = bytes.len() <= BYTES_MAX && self.buf.len() + HDR + bytes.len() <= CAPACITY;
-        if !fits || !matches!(kind, KIND_DESCRIPTOR | KIND_REPORT) {
+        if !fits || !matches!(kind, KIND_DESCRIPTOR | KIND_REPORT | KIND_FEATURE) {
             self.refused = self.refused.saturating_add(1);
             return false;
         }

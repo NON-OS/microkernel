@@ -19,6 +19,7 @@
 
 mod described;
 mod driver;
+mod pad;
 mod run;
 mod service;
 
