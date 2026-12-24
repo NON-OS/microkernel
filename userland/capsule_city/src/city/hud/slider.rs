@@ -47,7 +47,7 @@ pub fn stacked(width: u32) -> bool {
 /// The lines of the keys under the track, in a window `width` wide.
 fn key_lines(width: u32) -> Vec<String> {
     let room = width.saturating_sub(2 * margin() + 2 * pad()) as i32;
-    super::words::wrap(KEYS, room)
+    super::words::lines(KEYS, room)
 }
 
 /// The height of the slider in a window `width` wide.

@@ -26,7 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::paint::{measure_ttf, measure_ttf_mono};
 
 use super::style::*;
-use super::words::wrap;
+use super::words::{lines, wrap};
 
 const WIDTH: u32 = 420;
 const ROW: u32 = 20;
@@ -108,6 +108,8 @@ pub struct Place {
     pub joined: bool,
     /// Whether the gate's chip stands at the end of the title's line.
     pub chip_up: bool,
+    /// The lines of the panel's foot: what its keys do, then how to pick.
+    pub foot_lines: usize,
 }
 
 /// The words over the address.
@@ -136,7 +138,22 @@ fn peers_off(at: &Place) -> u32 {
 
 /// The height of the panel as placed.
 pub fn height(at: &Place) -> u32 {
-    pad() * 2 + px(peers_off(at) + 2 + ROW * at.rows.max(1) as u32 + 44)
+    let foot = 8 + 18 * at.foot_lines as u32;
+    pad() * 2 + px(peers_off(at) + 2 + ROW * at.rows.max(1) as u32 + foot)
+}
+
+/// The longest line of how to pick that the foot can show.
+fn longest_keys() -> String {
+    keys(PEERS_MOST, 1, PEERS_MOST - 3)
+}
+
+/// As many peers as the Agora keeps (city_agora PEERS_MAX).
+const PEERS_MOST: usize = 32;
+
+/// The lines of the foot in a panel `room` wide: what the keys do, then how
+/// to pick, each broken at spaces where it has no room on one line.
+fn foot_lines(room: i32) -> usize {
+    lines(ACTS, room).len() + lines(&longest_keys(), room).len()
 }
 
 /// The words on the gate's chip.
@@ -166,31 +183,43 @@ fn label_x(status: &str) -> i32 {
 /// takes fewer lines.
 pub fn place(window_w: u32, window_h: u32, v: &AgoraView) -> Place {
     let address = v.address.as_deref().unwrap_or(NONE).len();
-    let floor = super::room::floor(window_w, window_h);
+    // Over the slider where it can stand there; else under the keys alone.
+    let over_keys = window_h.saturating_sub(margin() + px(super::keys::band(window_w)));
+    let floors = [super::room::floor(window_w, window_h), over_keys];
     let usual = margin() + px(104);
     let wide = window_w.saturating_sub(2 * margin());
     let mut last = None;
-    let narrow = width();
-    for across in [narrow, wide.max(narrow)] {
-        let (per_line, address_lines) = if across == narrow {
+    // In a window narrower than the panel, the panel is as wide as the window.
+    let narrow = width().min(wide);
+    for (floor, across) in floors.into_iter().flat_map(|f| [(f, narrow), (f, wide.max(narrow))]) {
+        let (per_line, address_lines) = if across == width() {
             (PER_LINE, 4)
         } else {
             let room = across.saturating_sub(2 * pad()) as i32;
             let mut fit = (1..=PER_LINE).rev().map(|k| 2 * k);
             let fit = fit.find(|&k| measure_ttf_mono(&"0".repeat(k), small()) <= room);
-            let per_line = fit.unwrap_or(PER_LINE);
+            let per_line = fit.unwrap_or(2);
             (per_line, address.div_ceil(per_line).max(1))
         };
         let room = across.saturating_sub(2 * pad()) as i32;
         let label_end = label_x(v.status) + measure_ttf(LABEL, small());
-        let joined = across != narrow && label_end <= room;
+        let joined = across != width() && across == wide && label_end <= room;
         let chip_up = joined && label_end + off(24) + chip_w(v.open) <= room;
         let tallest = heights(v.peers, across).into_iter().max().unwrap_or(1);
         let most =
             heights(v.peers, across).iter().sum::<usize>().clamp(tallest, SHOWN.max(tallest));
         for rows in (tallest..=most).rev() {
-            let mut place =
-                Place { y: 0, width: across, rows, per_line, address_lines, joined, chip_up };
+            let foot_lines = foot_lines(room);
+            let mut place = Place {
+                y: 0,
+                width: across,
+                rows,
+                per_line,
+                address_lines,
+                joined,
+                chip_up,
+                foot_lines,
+            };
             let tall = height(&place);
             place.y = usual.min(floor.saturating_sub(tall)).max(margin());
             if place.y + tall <= floor {
@@ -319,11 +348,24 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
         }
         row += lines.len();
     }
-    let foot = (y + h - pad() - px(34)) as i32;
-    match v.draft {
-        Some(d) => fb.text_ttf(lx, foot, &draft_line(d, room), WARM, small()),
-        None => fb.text_ttf(lx, foot, ACTS, MUTED, small()),
+    let foot = (y + h - pad() - px(18 * at.foot_lines as u32 - 2)) as i32;
+    let acts = match v.draft {
+        Some(d) => alloc::vec![draft_line(d, room)],
+        None => lines(ACTS, room),
     };
-    let keys = keys(v.peers.len(), shown, from);
-    fb.text_ttf(lx, foot + off(18), &keys, MUTED, small());
+    let keys = lines(&keys(v.peers.len(), shown, from), room);
+    // The keys stand at the foot's last lines, what the keys do over them.
+    let keys_top = foot + off(18 * lines(ACTS, room).len() as i32);
+    for (i, line) in acts.iter().enumerate() {
+        fb.text_ttf(
+            lx,
+            foot + off(18 * i as i32),
+            line,
+            if v.draft.is_some() { WARM } else { MUTED },
+            small(),
+        );
+    }
+    for (i, line) in keys.iter().enumerate() {
+        fb.text_ttf(lx, keys_top + off(18 * i as i32), line, MUTED, small());
+    }
 }

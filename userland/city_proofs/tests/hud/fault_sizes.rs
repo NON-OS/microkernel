@@ -130,7 +130,7 @@ fn digest(px: &[u32]) -> String {
 /// A kernel's words the city could not read, with the longest reason, the
 /// second fault so far, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "2b74fc27c22dbd8fb4f20cdfe3ecf8b9918c0ab8366ef56dca99811b843c0c4e",
+    "594b98ee5f4c694d5f4b9655b4fcc1aac725db8cbff44f7d99deeb82b3894a41",
     "dcaff98f5ccbd59da9eeb6918f8b7f41e58924d8f92d59f96ac66e202eabc521",
     "9943fdf37299cd4bdfd5c6818d6c39944031bb8ef7f6ffe47e937fef082208aa",
 ];

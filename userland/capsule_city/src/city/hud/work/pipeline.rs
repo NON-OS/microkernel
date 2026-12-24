@@ -51,22 +51,40 @@ pub fn per_row(fb: &PaintBuffer, w: u32) -> u32 {
     (1..=5).rev().find(|&k| w.saturating_sub(px(28) * (k - 1)) / k >= need).unwrap_or(1)
 }
 
-/// The height of the steps in rows `row` tall, `w` wide.
-pub fn height(fb: &PaintBuffer, w: u32, row: u32) -> u32 {
-    let rows = 5u32.div_ceil(per_row(fb, w));
-    row * rows + px(10) * (rows - 1)
+/// How many rows the steps take, `w` wide.
+pub fn rows(fb: &PaintBuffer, w: u32) -> u32 {
+    5u32.div_ceil(per_row(fb, w))
 }
 
-pub fn paint(fb: &mut PaintBuffer, steps: &[Step; 5], (x, y, w, h): (u32, u32, u32, u32)) {
+/// The height of `n` rows of steps, each `row` tall.
+pub fn rows_h(n: u32, row: u32) -> u32 {
+    row * n + px(10) * n.saturating_sub(1)
+}
+
+pub fn paint(fb: &mut PaintBuffer, steps: &[Step; 5], r: (u32, u32, u32, u32)) {
+    let rows = rows(fb, r.2);
+    paint_rows(fb, steps, r, 0..rows);
+}
+
+/// The steps of the rows `shown`, in the rectangle they take.
+pub fn paint_rows(
+    fb: &mut PaintBuffer,
+    steps: &[Step; 5],
+    (x, y, w, h): (u32, u32, u32, u32),
+    shown: core::ops::Range<u32>,
+) {
     let gap = px(28);
     let k = per_row(fb, w);
-    let rows = 5u32.div_ceil(k);
-    let h = h.saturating_sub(px(10) * (rows - 1)) / rows;
+    let n = shown.len() as u32;
+    let h = h.saturating_sub(px(10) * n.saturating_sub(1)) / n.max(1);
     let each = w.saturating_sub(gap * (k - 1)) / k;
     for (i, step) in steps.iter().enumerate() {
         let (col, row) = (i as u32 % k, i as u32 / k);
+        if !shown.contains(&row) {
+            continue;
+        }
         let sx = x + col * (each + gap);
-        let y = y + row * (h + px(10));
+        let y = y + (row - shown.start) * (h + px(10));
         let (edge, ink, state) = look(*step);
         let fill = if *step == Step::Now { R.select } else { R.surface };
         fb.fill_round(sx, y, each, h, px(12), fill);

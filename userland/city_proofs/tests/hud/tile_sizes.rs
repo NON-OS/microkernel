@@ -57,7 +57,7 @@ fn check(w: u32, h: u32, steps: u8) {
     let inner = (w - 2 * margin() - 2 * pad()) as i32;
     let words = [slider::KEYS, "This machine", "Recording", "Visiting, read-only"];
     if slider::stacked(w) {
-        let lines = super::city::hud::words::wrap(slider::KEYS, inner);
+        let lines = super::city::hud::words::lines(slider::KEYS, inner);
         assert!(lines.iter().all(|l| fb.measure_ttf(l, small()) <= inner), "{say}: {lines:?}");
         assert!(words.iter().all(|t| fb.measure_ttf(t, small()) <= inner), "{say}");
     } else {
@@ -94,9 +94,9 @@ fn digest(px: &[u32]) -> String {
 
 /// Command at 640x720, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "0ac4a32301675a13a24ed0c7bfd04e843308674cf72d77a2308545b0df441666",
-    "9ef3f92d9f4a92b11fe4ac8a356505bf22982083ae621c44c41d71071a635727",
-    "b4b6c87f68f8693ddb0706ccf9872a92dc5296c55843b0b89348a20779839ca3",
+    "aee7f561a5966770244ac978c5f60bee3738fef645b0d66321eb84d43413fd9b",
+    "1ac4c161052ab739613db25491dcdcb458ab4841cdc7c980420c97d7963a8e93",
+    "3ad246ce440251e18174e122c0070fff7349e1e415c5c59ca374633309cc25ac",
 ];
 
 const ALONE: &str = "CITY_TILE_SIZES_ALONE";

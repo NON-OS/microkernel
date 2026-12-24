@@ -53,3 +53,12 @@ pub fn wrap(text: &str, room: i32) -> Vec<String> {
     }
     lines
 }
+
+/// `text` as one line where it fits `room`, kept as it is written; else
+/// broken at spaces as `wrap` breaks it.
+pub fn lines(text: &str, room: i32) -> Vec<String> {
+    if measure_ttf(text, small()) <= room {
+        return alloc::vec![String::from(text)];
+    }
+    wrap(text, room)
+}
