@@ -448,5 +448,11 @@
   "file": "tools/nonos_config/capsules.py",
   "old": " and not fields.get(\"CAPSULE_NOT_IN_IMAGE\")",
   "new": ""
+ },
+ {
+  "name": "offers-another-processors-driver",
+  "file": "tools/nonos_config/capsules.py",
+  "old": " \\\n                and fields.get(\"CAPSULE_ARCH\", \"x86_64\") == \"x86_64\"",
+  "new": ""
  }
 ]

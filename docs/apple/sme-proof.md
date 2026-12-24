@@ -7,7 +7,7 @@ what it prints.
 
 On a host with `qemu-system-aarch64`, from the tree root. The make target
 builds the core kernel with `nonos-proof-sme`
-([`mk/20-build.mk:1355`](../../mk/20-build.mk#L1355 "nonos-mk-arm-proof-sme")); the script boots the cell
+([`mk/20-build.mk:1356`](../../mk/20-build.mk#L1356 "nonos-mk-arm-proof-sme")); the script boots the cell
 ([`scripts/check_aarch64_boot.py:38`](../../scripts/check_aarch64_boot.py#L38 "cell"),
 [`cells.py:43`](../../scripts/aarch64_boot_checks/cells.py#L43 "judge_sme")):
 

@@ -15,3 +15,7 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+[lints.rust]
+# A feature of the kernel, named by the sources mounted here.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("nonos-capsule-driver-apple-hid"))'] }

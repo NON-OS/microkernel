@@ -18,7 +18,7 @@ flowchart LR
 
 ## CPU shims
 
-`arch::cpu` holds free functions that route through the active backend, `<Arch as ArchOps>`, so the implementation stays in one place per architecture ([`src/arch/cpu/mod.rs:17-21`](../../src/arch/cpu/mod.rs#L17-L21 "shims")). `src/arch/mod.rs` re-exports five of them at the top of `arch` ([`src/arch/mod.rs:87`](../../src/arch/mod.rs#L87 "cpu_yield")).
+`arch::cpu` holds free functions that route through the active backend, `<Arch as ArchOps>`, so the implementation stays in one place per architecture ([`src/arch/cpu/mod.rs:17-21`](../../src/arch/cpu/mod.rs#L17-L21 "shims")). `src/arch/mod.rs` re-exports five of them at the top of `arch` ([`src/arch/mod.rs:89`](../../src/arch/mod.rs#L89 "cpu_yield")).
 
 | Function | What it does | Called from |
 |---|---|---|

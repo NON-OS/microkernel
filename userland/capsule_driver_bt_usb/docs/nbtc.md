@@ -57,7 +57,7 @@ asked: ENTER with the digits typed, CONFIRM with 1 for the same and 0
 for not, NONE to decline; a passkey shown needs no answer ([`user.rs:34-35`](../src/nbtc/user.rs#L34-L35 "ANSWER")).
 
 The kernel holds driver.bt_usb0 to Settings (`app.settings`, `.1`, `.2`)
-and `desktop_shell` ([`held_table.rs:31`](../../../src/services/registry/held_table.rs#L31 "BLUETOOTH_PANELS"),
+and `desktop_shell` ([`held_table.rs:33`](../../../src/services/registry/held_table.rs#L33 "BLUETOOTH_PANELS"),
 [`src/services/registry/held_lists.rs:86-87`](../../../src/services/registry/held_lists.rs#L86-L87 "BLUETOOTH_PANELS")); the capsule checks each op again, by the sender
 pid against the pid holding each name now, and refuses by default ([`who.rs:17-21`](../src/nbtc/who.rs#L17-L21 "Who"),
 [`who.rs:50-57`](../src/nbtc/who.rs#L50-L57 "may")). No reply carries a key. Identity addresses go to Settings only: the shell

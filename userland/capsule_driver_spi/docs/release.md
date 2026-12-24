@@ -6,7 +6,7 @@ checklist, explicit non-goals today, and verification.
 ## Release target
 
 The SPI bus under SPI-HID keyboards and touchpads: its endpoint is held to driver.spi_hid0 alone
-([Capsule.mk](../Capsule.mk#L4-L5 "driver"), [`held_table.rs:47`](../../../src/services/registry/held_table.rs#L47 "driver")).
+([Capsule.mk](../Capsule.mk#L4-L5 "driver"), [`held_table.rs:46`](../../../src/services/registry/held_table.rs#L46 "driver")).
 
 ## Release evidence
 

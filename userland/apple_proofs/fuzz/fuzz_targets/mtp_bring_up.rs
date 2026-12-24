@@ -1,17 +1,17 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A coprocessor bring-up over a mailbox and coprocessor that say
-//! anything, a domain whose maps and unmaps may fail, and any deadline: it
+//! anything, a domain whose maps and unmaps may fail, and any clock: it
 //! never panics and always ends; after a failure exactly the runs it says
 //! it kept stay mapped, each with its memory held, and nothing else is.
 
 #![no_main]
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use apple_proofs::apple::asc_mailbox::*;
 use apple_proofs::apple::coproc_memory::*;
-use apple_proofs::apple::mtp_bring_up::bring_up;
+use apple_proofs::apple::mtp_bring_up::*;
 use libfuzzer_sys::fuzz_target;
 
 struct Scripted<'a>(RefCell<&'a [u8]>);
@@ -89,12 +89,24 @@ fuzz_target!(|data: &[u8]| {
     let regs = Scripted(RefCell::new(rest));
     let space = Space { maps: BTreeMap::new(), fail: head[0] };
     let mut m = CoprocMemory::new(space, Frames::default(), (0, 0x100_0000)).unwrap();
-    let left = Cell::new(u32::from(head[1]) * 64);
-    let expired = || {
-        left.set(left.get().saturating_sub(1));
-        left.get() == 0
+    let (mut now, pace) = (0u64, 1 + (u64::from(head[1]) << 20));
+    let mut waking = BringUp::wake(&regs, now);
+    let mut steps = 0u64;
+    let ended = loop {
+        steps += 1;
+        assert!(steps <= BRING_UP_NS / pace + 2 + u64::from(BRING_UP_MESSAGES), "it does not end");
+        now = now.saturating_add(pace);
+        // The last bytes of the script are zeroes, on which it falls silent.
+        if regs.0.borrow().is_empty() {
+            now = now.max(BRING_UP_NS);
+        }
+        match waking.step(&mut m, now) {
+            Ok(Came::Waking(w)) => waking = w,
+            Ok(Came::Up(_)) => break Ok(()),
+            Err(f) => break Err(f),
+        }
     };
-    if let Err(f) = bring_up(&regs, &mut m, expired) {
+    if let Err(f) = ended {
         assert_eq!(m.space.maps.len(), f.kept, "mapped runs not the ones kept");
         assert_eq!(m.runs().count(), f.kept);
         for pa in m.space.maps.values() {

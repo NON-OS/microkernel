@@ -7,6 +7,7 @@
 
 pub mod ac97_capsule;
 pub mod ahci_capsule;
+pub mod apple_hid_capsule;
 pub mod audio_capsule;
 pub mod ax88179_capsule;
 pub mod bga_capsule;

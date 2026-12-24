@@ -67,6 +67,7 @@ crypto_pool
 desktop_shell
 driver.ac97_0
 driver.ahci0
+driver.apple_hid0
 driver.ax88179_0
 driver.bga0
 driver.bootfb0
@@ -213,6 +214,7 @@ endpoint.4294967483
 endpoint.4294967484
 endpoint.4294967485
 endpoint.4294967490
+endpoint.4294967491
 endpoint.4294967544
 endpoint.4294967545
 endpoint.4294967546

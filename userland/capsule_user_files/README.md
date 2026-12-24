@@ -99,7 +99,7 @@ machine off ([`src/security/zerostate/mod.rs:19-22`](../../src/security/zerostat
 ## Images
 
 `nonos-capsule-user-files` is in `microkernel-desktop-offline` and so in every
-desktop image built on it ([`Cargo.toml:1196`](../../Cargo.toml#L1196 "nonos-capsule-user-files")).
+desktop image built on it ([`Cargo.toml:1213`](../../Cargo.toml#L1213 "nonos-capsule-user-files")).
 
 ## Release evidence
 

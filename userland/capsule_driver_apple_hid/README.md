@@ -1,5 +1,7 @@
 # capsule_driver_apple_hid
 
+## Role
+
 `driver.apple_hid0` is the built-in keyboard of an Apple silicon Mac. The kernel runs the transport to MTP, the coprocessor in front of the keyboard, and relays raw HID records ([input path](../../docs/apple/input-path.md)); this driver takes them with `MkAppleHidRead`, decodes them and posts keys to the kernel input ring.
 It holds no hardware and serves no IPC ops. It has never run on a Mac: nothing in the kernel starts MTP yet.
 
@@ -38,3 +40,12 @@ The console hears that the transport came up, that it went down with the counts 
 - The Fn key is of a vendor page and is not read, so F1 to F12 and the keys Fn makes of others come as the keyboard sends them.
 - The Caps Lock light is not driven: the relay carries records one way.
 - A driver started again hears no descriptor until MTP is started again, as the one before it took them. Its reports are counted as unknown until then.
+
+## Images
+
+The aarch64 desktop carries it, under `nonos-capsule-driver-apple-hid` ([`ARM_GUI`](../../mk/20-build.mk#L1680 "ARM_GUI")), and an x86_64 kernel does not compile with that feature. The kernel starts it where the device tree describes MTP ([`drivers_input.rs`](../../src/userspace/init/spawn_plan/drivers_input.rs#L45 "apple_hid_described")).
+
+## Parts
+
+- [Contracts, authority, privacy and the runtime lifecycle](docs/contract.md)
+- [Release target, evidence, checklists and verification](docs/release.md)

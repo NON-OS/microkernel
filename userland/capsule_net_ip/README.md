@@ -96,7 +96,7 @@ refuses more ([`userland/capsule_net_ip/src/state/rx_queue.rs:25-36`](src/state/
 It is built into the `microkernel-net-ip`, `microkernel-net-udp`,
 `microkernel-net-dhcp` and `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` test images
-([`Cargo.toml:1112-1118`](../../Cargo.toml#L1112-L1118 "microkernel-net-ip"), [`Cargo.toml:374`](../../Cargo.toml#L374 "nonos-capsule-net-ip")). The desktop image does not carry
+([`Cargo.toml:1112-1118`](../../Cargo.toml#L1112-L1118 "microkernel-net-ip"), [`Cargo.toml:376`](../../Cargo.toml#L376 "nonos-capsule-net-ip")). The desktop image does not carry
 it: there `net.core` registers the `net.ip` name itself and answers ICMP only
 ([`userland/capsule_net_core/src/register.rs:26`](../capsule_net_core/src/register.rs#L26 "NET_IP")).
 

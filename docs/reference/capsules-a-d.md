@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-84 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+85 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -30,6 +30,7 @@ Part of the [generated reference](README.md).
 | `dotenv-linter` | `userland/capsule_dotenv-linter` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | none | `service:4902:tool.dotenv-linter` | no |
 | `driver-ac97` | `userland/capsule_driver_ac97` | IPC, MEMORY, DEVICE_ENUM, DRIVER, DMA, PIO | DEBUG | `service:4282:driver.ac97_0` | no |
 | `driver-ahci` | `userland/capsule_driver_ahci` | IPC, MEMORY, DEVICE_ENUM, DRIVER, MMIO, IRQ, DMA | DEBUG | `service:4216:driver.ahci0` | no |
+| `driver-apple-hid` | `userland/capsule_driver_apple_hid` | IPC, MEMORY, INPUT_SOURCE | DEBUG | `service:4556:driver.apple_hid0` | yes |
 | `driver-ax88179` | `userland/capsule_driver_ax88179` | IPC, MEMORY | DEBUG | `service:4256:driver.ax88179_0` | no |
 | `driver-bga` | `userland/capsule_driver_bga` | IPC, MEMORY, GRAPHICS_SURFACE_CREATE, DEVICE_ENUM, DRIVER, MMIO | DEBUG | `service:4240:driver.bga0` | no |
 | `driver-bt-usb` | `userland/capsule_driver_bt_usb` | IPC, MEMORY, CRYPTO, DEVICE_ENUM, INPUT_SOURCE, KEYRING | DEBUG | `service:4342:driver.bt_usb0` | no |

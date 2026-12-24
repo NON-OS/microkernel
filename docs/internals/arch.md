@@ -1,6 +1,6 @@
 # arch
 
-`src/arch/` is everything specific to a CPU: an arch-neutral surface at the top of the directory, and behind `cfg(target_arch)` one backend for x86_64, aarch64 or riscv64. x86_64 is the release target; any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")). The rest of the kernel names `crate::arch::...` and never a backend, and `src/arch/mod.rs` resolves that to the one backend compiled for the target ([`src/arch/mod.rs:116`](../../src/arch/mod.rs#L116 "Arch")).
+`src/arch/` is everything specific to a CPU: an arch-neutral surface at the top of the directory, and behind `cfg(target_arch)` one backend for x86_64, aarch64 or riscv64. x86_64 is the release target; any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set ([`src/lib.rs:34`](../../src/lib.rs#L34 "compile_error")). The rest of the kernel names `crate::arch::...` and never a backend, and `src/arch/mod.rs` resolves that to the one backend compiled for the target ([`src/arch/mod.rs:118`](../../src/arch/mod.rs#L118 "Arch")).
 
 The directory holds 2,278 Rust files: 1,042 under `x86_64/`, 722 under `aarch64/`, 210 under `riscv64/`, and the rest in the neutral surface (counted with the command under Check it yourself, 2026-12-14).
 

@@ -52,6 +52,7 @@ use crate::service_policy::caps_admit;
 mod acpi_tests;
 mod addressed;
 mod air_gapped;
+mod apple_hid_tests;
 mod audio_server_tests;
 mod bluetooth;
 mod card_names;

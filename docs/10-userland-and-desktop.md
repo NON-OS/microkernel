@@ -38,7 +38,7 @@ flowchart TB
 ## 10.2 Surfaces and the screen
 
 Only the compositor may call a display driver
-([`src/services/registry/held_table.rs:78`](../src/services/registry/held_table.rs#L78 "DISPLAY_CALLERS")).
+([`src/services/registry/held_table.rs:79`](../src/services/registry/held_table.rs#L79 "DISPLAY_CALLERS")).
 Registering, sharing and releasing a surface need `GraphicsSurfaceCreate`;
 attaching one needs `GraphicsSurfaceMap`
 ([`mk_surface.rs:22`](../src/syscall/contract/cap_table/mk_surface.rs#L22 "check")).

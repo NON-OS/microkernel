@@ -26,7 +26,7 @@ binary from the same lock with `--frozen` [`tools/nix/capsules.nix:363`](../../t
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
 [apps.rs](../../src/userspace/tool_capsules/apps.rs#L47 "tool") (feature `nonos-tool-capsules`
-[Cargo.toml](../../Cargo.toml#L236 "nonos")). `run_named`
+[Cargo.toml](../../Cargo.toml#L237 "nonos")). `run_named`
 [`src/userspace/tool_capsules/run.rs:43`](../../src/userspace/tool_capsules/run.rs#L43 "run_named") spawns it on request, parented to the
 caller, with the argument vector the caller passed
 [`src/userspace/tool_capsules/spec.rs:98`](../../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args").

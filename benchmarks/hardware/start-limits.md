@@ -50,7 +50,7 @@ Each need of the boot path, with the code or doc line it rests on. Part of
   Hardened and Air-Gapped stop with no IOMMU
   ([`src/memory/iommu/no_iommu_refusal.rs:25-26`](../../src/memory/iommu/no_iommu_refusal.rs#L25-L26 "hardened")).
   AMD-Vi is built into every kernel
-  ([`Cargo.toml:1580`](../../Cargo.toml#L1580 "nonos-iommu-amdvi")), and no AMD machine is recorded
+  ([`Cargo.toml:1585`](../../Cargo.toml#L1585 "nonos-iommu-amdvi")), and no AMD machine is recorded
   ([`docs/hardware/coverage-platform.md:10`](../../docs/hardware/coverage-platform.md#L10 "AMD")).
   The boot matrix runs its QEMU AMD IOMMU as a unit the kernel does not put in service
   ([`scripts/bootmatrix/iommu.py:36`](../../scripts/bootmatrix/iommu.py#L36 "amd-iommu")), so whether a real

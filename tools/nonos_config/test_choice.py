@@ -358,7 +358,8 @@ class Writing(unittest.TestCase):
 class Tree(unittest.TestCase):
     def test_a_capsule_no_image_takes_is_not_offered(self):
         with tempfile.TemporaryDirectory() as d:
-            for name, last in (("a", ""), ("b", "CAPSULE_NOT_IN_IMAGE     := 1\n")):
+            for name, last in (("a", ""), ("b", "CAPSULE_NOT_IN_IMAGE     := 1\n"),
+                               ("c", "CAPSULE_ARCH             := aarch64\n")):
                 os.makedirs(os.path.join(d, "userland", name))
                 with open(os.path.join(d, "userland", name, "Capsule.mk"), "w", encoding="utf-8") as f:
                     f.write(f"CAPSULE_SLUG             := {name}\ninclude nonos-mk/capsule.mk\n{last}")

@@ -20,14 +20,14 @@ flowchart LR
 
 ## The count
 
-Counted in the tree on 2026-12-14 with the commands under [Check it yourself](#check-it-yourself):
+Counted in the tree on 2026-12-24 with the commands under [Check it yourself](#check-it-yourself):
 
 | Count | Value | Where |
 |---|---|---|
-| `userland/capsule_driver_*` directories | 67 | the four class pages below list all 67 |
-| `nonos-capsule-driver-*` Cargo features | 65 | from [`Cargo.toml:304`](../../Cargo.toml#L304 "nonos-capsule-driver-virtio-rng") to [`Cargo.toml:372`](../../Cargo.toml#L372 "nonos-capsule-driver-nvme") |
-| driver `Capsule.mk` files the build includes | 64 | from [`mk/20-build.mk:785`](../../mk/20-build.mk#L785 "capsule_driver_virtio_rng") to [`mk/20-build.mk:850`](../../mk/20-build.mk#L850 "capsule_driver_ehci") |
-| drivers `microkernel-full-gui` carries | 52 | [`Cargo.toml:1289`](../../Cargo.toml#L1289 "microkernel-full-gui") and the sets it builds on |
+| `userland/capsule_driver_*` directories | 68 | the four class pages below list all 68 |
+| `nonos-capsule-driver-*` Cargo features | 66 | from [`Cargo.toml:304`](../../Cargo.toml#L304 "nonos-capsule-driver-virtio-rng") to [`Cargo.toml:374`](../../Cargo.toml#L374 "nonos-capsule-driver-nvme") |
+| driver `Capsule.mk` files the build includes | 65 | from [`mk/20-build.mk:785`](../../mk/20-build.mk#L785 "capsule_driver_virtio_rng") to [`mk/20-build.mk:851`](../../mk/20-build.mk#L851 "capsule_driver_ehci") |
+| drivers `microkernel-full-gui` carries | 52 | [`Cargo.toml:1291`](../../Cargo.toml#L1291 "microkernel-full-gui") and the sets it builds on |
 
 `capsule_driver_bootfb`, `capsule_driver_gpio` and `capsule_driver_rtsx` set `CAPSULE_NOT_IN_IMAGE`, and the build includes none of their `Capsule.mk` files ([`userland/capsule_driver_gpio/Capsule.mk:30`](../../userland/capsule_driver_gpio/Capsule.mk#L30 "CAPSULE_NOT_IN_IMAGE")). Of them only gpio has a feature, which no profile names. Every other directory has a feature and an included `Capsule.mk`.
 
@@ -37,14 +37,14 @@ Counted in the tree on 2026-12-14 with the commands under [Check it yourself](#c
 |---|---|---|
 | [Network](driver-capsules-network.md) | 23: wired, USB Ethernet, Wi-Fi, Bluetooth | netvsc, ax88179, rtl8153 |
 | [Storage](driver-capsules-storage.md) | 13: disk controllers, card readers, USB storage | rtsx, storvsc |
-| [Display, input and audio](driver-capsules-display-input-audio.md) | 15 | intel_display, bootfb, spi_hid, usb_mic |
+| [Display, input and audio](driver-capsules-display-input-audio.md) | 16 | intel_display, bootfb, spi_hid, usb_mic, apple_hid |
 | [USB, buses and platform](driver-capsules-usb-and-platform.md) | 16: USB hosts and classes, I2C, SPI, SMBus, GPIO, entropy, hypervisor glue | ccid, fido, cdc_acm, uvc, spi, gpio |
 
 Each row gives the capsule, its device class, the feature that builds it, whether `microkernel-full-gui` carries it, and its README.
 
 ## Which image carries which drivers
 
-`microkernel-full-gui` builds on `microkernel-desktop-gui`, which takes `microkernel-desktop-base`, which takes `microkernel-desktop-offline` ([`Cargo.toml:1262-1263`](../../Cargo.toml#L1262-L1263 "microkernel-desktop-gui"), [`Cargo.toml:1241-1242`](../../Cargo.toml#L1241-L1242 "microkernel-desktop-base"), [`Cargo.toml:1186-1187`](../../Cargo.toml#L1186-L1187 "microkernel-desktop-offline")). The offline set carries eleven drivers: virtio-rng, virtio-blk, NVMe, AHCI, SDHCI, virtio-gpu, PS/2, xHCI, USB HID, USB mass storage and HD Audio ([`Cargo.toml:304-314`](../../Cargo.toml#L304-L314 "nonos-capsule-driver-virtio-rng"), [`Cargo.toml:359`](../../Cargo.toml#L359 "nonos-capsule-driver-hda")). The base set adds virtio-net ([`Cargo.toml:307`](../../Cargo.toml#L307 "nonos-capsule-driver-virtio-net")). `microkernel-full-gui` names 42 driver features, two of them, HD Audio and USB mass storage, already in the offline set, so it adds 40 ([`Cargo.toml:1278-1319`](../../Cargo.toml#L1278-L1319 "nonos-capsule-driver-igb")).
+`microkernel-full-gui` builds on `microkernel-desktop-gui`, which takes `microkernel-desktop-base`, which takes `microkernel-desktop-offline` ([`Cargo.toml:1262-1263`](../../Cargo.toml#L1262-L1263 "microkernel-desktop-gui"), [`Cargo.toml:1241-1242`](../../Cargo.toml#L1241-L1242 "microkernel-desktop-base"), [`Cargo.toml:1186-1187`](../../Cargo.toml#L1186-L1187 "microkernel-desktop-offline")). The offline set carries eleven drivers: virtio-rng, virtio-blk, NVMe, AHCI, SDHCI, virtio-gpu, PS/2, xHCI, USB HID, USB mass storage and HD Audio ([`Cargo.toml:304-314`](../../Cargo.toml#L304-L314 "nonos-capsule-driver-virtio-rng"), [`Cargo.toml:361`](../../Cargo.toml#L361 "nonos-capsule-driver-hda")). The base set adds virtio-net ([`Cargo.toml:307`](../../Cargo.toml#L307 "nonos-capsule-driver-virtio-net")). `microkernel-full-gui` names 42 driver features, two of them, HD Audio and USB mass storage, already in the offline set, so it adds 40 ([`Cargo.toml:1278-1319`](../../Cargo.toml#L1278-L1319 "nonos-capsule-driver-igb")).
 
 The `profiles` table picks the feature set per image ([`tools/nix/config.nix:109`](../../tools/nix/config.nix#L109 "profiles")):
 
@@ -55,7 +55,7 @@ The `profiles` table picks the feature set per image ([`tools/nix/config.nix:109
 | Air-Gapped | `microkernel-full-gui` | `radioFeatures` and the 22 drivers in `networkFeatures` ([`config.nix:138-140`](../../tools/nix/config.nix#L138-L140 "networkFeatures"), [`config.nix:50-61`](../../tools/nix/config.nix#L50-L61 "networkFeatures")) |
 | QEMU | `microkernel-desktop-gui` | carries only the 12 drivers of the offline and base sets ([`config.nix:146`](../../tools/nix/config.nix#L146 "microkernel-desktop-gui")) |
 
-A driver left out of `microkernel-full-gui` can still be built through its own `microkernel-driver-<name>` profile where one is defined, for example [`Cargo.toml:882`](../../Cargo.toml#L882 "microkernel-driver-ax88179"). [Profiles](../build/profiles.md) covers every image.
+A driver left out of `microkernel-full-gui` can still be built through its own `microkernel-driver-<name>` profile where one is defined, for example [`Cargo.toml:884`](../../Cargo.toml#L884 "microkernel-driver-ax88179"). [Profiles](../build/profiles.md) covers every image.
 
 ## Limits
 

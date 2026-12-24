@@ -1,6 +1,6 @@
 # capsule_driver_ufs
 
-Status: wired and signed. The kernel mirror (`src/hardware/ufs_capsule`) embeds and spawns it under `nonos-capsule-driver-ufs` (the `microkernel-driver-ufs` build, [`Cargo.toml:806`](../../Cargo.toml#L806 "microkernel-driver-ufs")) when the inventory sees a UFS host, and the kernel block wire client and the installer (`nonos_blk_client`, `Driver::Ufs`) reach it ([`userland/nonos_blk_client/src/driver/names.rs:34`](../nonos_blk_client/src/driver/names.rs#L34 "driver.ufs0")). Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1292`](../../Cargo.toml#L1292 "nonos-capsule-driver-ufs")).
+Status: wired and signed. The kernel mirror (`src/hardware/ufs_capsule`) embeds and spawns it under `nonos-capsule-driver-ufs` (the `microkernel-driver-ufs` build, [`Cargo.toml:823`](../../Cargo.toml#L823 "microkernel-driver-ufs")) when the inventory sees a UFS host, and the kernel block wire client and the installer (`nonos_blk_client`, `Driver::Ufs`) reach it ([`userland/nonos_blk_client/src/driver/names.rs:34`](../nonos_blk_client/src/driver/names.rs#L34 "driver.ufs0")). Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1309`](../../Cargo.toml#L1309 "nonos-capsule-driver-ufs")).
 
 ## Role
 

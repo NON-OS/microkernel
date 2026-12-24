@@ -32,7 +32,7 @@ op caller is checked by which registry names the kernel-stamped pid owns
 ([`userland/capsule_payment/src/server/gate.rs:22-28`](src/server/gate.rs#L22-L28 "admits"), [`userland/nonos_nox_meter/src/caller/role.rs:55-60`](../nonos_nox_meter/src/caller/role.rs#L55-L60 "admits")).
 
 `nonos-capsule-payment` turns the meter on. No profile array names it: the
-project adds it to one after re-signing ([`Cargo.toml:294`](../../Cargo.toml#L294 "nonos-capsule-payment")). Init spawns it as `PAYMENT`
+project adds it to one after re-signing ([`Cargo.toml:300`](../../Cargo.toml#L300 "nonos-capsule-payment")). Init spawns it as `PAYMENT`
 after the keyring and the vfs
 ([`src/userspace/init/spawn_plan/payment.rs:17-24`](../../src/userspace/init/spawn_plan/payment.rs#L17-L24 "spawn_payment_capsule")). Development builds add the `devnet` cargo feature,
 the local test chain ([`userland/capsule_payment/Capsule.mk:30`](Capsule.mk#L30 "CAPSULE_DEV_CARGO_FEATURES")). A change to the caps or the ELF needs the

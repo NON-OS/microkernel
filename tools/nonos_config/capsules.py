@@ -80,7 +80,8 @@ class Meta:
 
 def read_capsules(root):
     """{slug: Meta} for every userland/*/Capsule.mk with a slug, but those that
-    say no image takes them: make has no rule for their program."""
+    say no image takes them: make has no rule for their program. Nor those for
+    another processor (CAPSULE_ARCH): the images chosen here are for x86_64."""
     out = {}
     base = os.path.join(root, "userland")
     for d in sorted(os.listdir(base)):
@@ -94,7 +95,8 @@ def read_capsules(root):
                 if m and m.group(1) not in fields:
                     fields[m.group(1)] = m.group(2)
         slug = fields.get("CAPSULE_SLUG")
-        if slug and "$" not in slug and not fields.get("CAPSULE_NOT_IN_IMAGE"):
+        if slug and "$" not in slug and not fields.get("CAPSULE_NOT_IN_IMAGE") \
+                and fields.get("CAPSULE_ARCH", "x86_64") == "x86_64":
             out[slug] = Meta(slug, f"userland/{d}", fields)
     return out
 

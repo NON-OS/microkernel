@@ -53,5 +53,6 @@ Ports 4310 to 4575 of the [well-known service ports](ipc-ports.md#well-known-ser
 | [4534](../../userland/capsule_driver_spi_hid/Capsule.mk#L13 "service:4534") | `driver.spi_hid0` | [4535](../../userland/capsule_driver_spi_hid/Capsule.mk#L14 "reply:4535") | `capsule_driver_spi_hid` |
 | [4544](../../userland/capsule_go_tests/Capsule.mk#L30 "service:4544") | `go_tests` | [4545](../../userland/capsule_go_tests/Capsule.mk#L31 "reply:4545") | `capsule_go_tests` |
 | [4552](../../userland/capsule_go_proof/Capsule.mk#L27 "service:4552") | `go_proof` | [4553](../../userland/capsule_go_proof/Capsule.mk#L28 "reply:4553") | `capsule_go_proof` |
+| [4556](../../userland/capsule_driver_apple_hid/Capsule.mk#L12 "service:4556") | `driver.apple_hid0` | [4557](../../userland/capsule_driver_apple_hid/Capsule.mk#L13 "reply:4557") | `capsule_driver_apple_hid` |
 | [4572](../../userland/capsule_driver_bootfb/Capsule.mk#L13 "service:4572") | `driver.bootfb0` | [4573](../../userland/capsule_driver_bootfb/Capsule.mk#L14 "reply:4573") | `capsule_driver_bootfb` |
 | [4574](../../userland/capsule_driver_intel_display/Capsule.mk#L13 "service:4574") | `driver.intel_display0` | [4575](../../userland/capsule_driver_intel_display/Capsule.mk#L14 "reply:4575") | `capsule_driver_intel_display` |

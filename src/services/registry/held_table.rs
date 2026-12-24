@@ -48,6 +48,7 @@ pub(super) const HELD: &[(&str, &[&str])] = &[
     ("driver.uvc0", KERNEL_ONLY),
     ("driver.spi0", &["driver.spi_hid0"]),
     ("driver.spi_hid0", KERNEL_ONLY),
+    ("driver.apple_hid0", KERNEL_ONLY),
     (USB_HOSTS[0], XHCI_CLIENTS),
     ("driver.i2c_pci0", &["driver.i2c_hid0"]),
     ("driver.hda0", &["audio.server"]),
