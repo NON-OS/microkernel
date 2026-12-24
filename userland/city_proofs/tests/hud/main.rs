@@ -35,6 +35,7 @@ mod png;
 mod proof_shots;
 mod receipt_shots;
 mod recording_end;
+mod recordings_sizes;
 mod scaled;
 mod shots;
 mod street;

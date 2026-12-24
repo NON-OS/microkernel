@@ -72,6 +72,12 @@ The city drawn on the host through the shipping code (`nonos_city`).
     peer, so each of up to 32 peers can be seen, and where it shows only some
     its foot says which. Every line fits inside it. At the usual size it
     stands where it always has. Three frames are held to one SHA-256 each.
+  - `recordings_sizes.rs`: the list of recordings at every text size, in
+    the 1280x720 window and at 1920x1080. It stands inside the margins and
+    over the keys at the window's foot, showing fewer recordings at a time
+    where the text is large. It follows the picked one, and where it shows
+    only some, its keys say which. At the usual size it shows twelve, centred,
+    as it always has. Three frames are held to one SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

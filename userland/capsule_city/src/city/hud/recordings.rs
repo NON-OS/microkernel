@@ -16,6 +16,9 @@
 //! The recordings kept on disk, newest last, the picked one framed; and,
 //! while one is being replayed, the banner saying which and how to leave.
 
+use alloc::format;
+use alloc::string::String;
+
 use nonos_app_skeleton::PaintBuffer;
 
 use super::style::*;
@@ -23,6 +26,9 @@ use super::style::*;
 const WIDTH: u32 = 360;
 const ROW: u32 = 22;
 const SHOWN: usize = 12;
+
+/// What the list says before any log is kept.
+pub const EMPTY: &str = "Nothing kept yet: logs are saved every half minute";
 
 /// The width of the panel at the scale of the display.
 pub fn width() -> u32 {
@@ -34,29 +40,59 @@ fn short(name: &str) -> &str {
     name.get(..8).unwrap_or(name)
 }
 
-pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize) {
-    let first = picked.saturating_sub(SHOWN - 1);
-    let shown = names.len().saturating_sub(first).min(SHOWN);
-    let h = pad() * 2 + px(44 + ROW * shown.max(1) as u32);
+/// The foot of the room the list has: over the keys at the window's foot.
+pub fn floor(window_w: u32, window_h: u32) -> u32 {
+    window_h.saturating_sub(margin() + px(super::keys::band(window_w)))
+}
+
+/// How many recordings the list shows at a time: twelve, or fewer where the
+/// text is so large the window has not the room over its keys.
+pub fn rows(window_w: u32, window_h: u32) -> usize {
+    let room = floor(window_w, window_h).saturating_sub(margin() + 2 * pad() + px(44));
+    ((room / px(ROW)) as usize).clamp(1, SHOWN)
+}
+
+/// The top of the list `h` tall: centred in the window, or risen to stand
+/// over the keys where the text is large.
+pub fn top(window_w: u32, window_h: u32, h: u32) -> u32 {
+    let centred = window_h.saturating_sub(h) / 2;
+    centred.min(floor(window_w, window_h).saturating_sub(h)).max(margin())
+}
+
+/// The first recording the list shows: from the top, until the picked one
+/// would fall below it.
+pub fn first(picked: usize, rows: usize) -> usize {
+    (picked + 1).saturating_sub(rows)
+}
+
+/// The keys over the list; where it shows only some recordings, it says
+/// which.
+pub fn keys(names: usize, rows: usize, first: usize) -> String {
+    if names <= rows {
+        return String::from("Up, Down to pick  Enter replay  R close");
+    }
+    let last = (first + rows).min(names);
+    format!("Up, Down to pick: {} to {last} of {names}  Enter replay  R close", first + 1)
+}
+
+/// The height of the list showing `shown` recordings.
+pub fn height(shown: usize) -> u32 {
+    pad() * 2 + px(44 + ROW * shown.max(1) as u32)
+}
+
+pub fn list(fb: &mut PaintBuffer, names: &[String], picked: usize) {
+    let rows = rows(fb.width, fb.height);
+    let first = first(picked, rows);
+    let shown = names.len().saturating_sub(first).min(rows);
+    let h = height(shown);
     let x = (fb.width.saturating_sub(width())) / 2;
-    let y = (fb.height.saturating_sub(h)) / 2;
+    let y = top(fb.width, fb.height, h);
     glass(fb, x, y, width(), h);
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Recordings", INK, body());
-    fb.text_ttf(
-        (x + pad()) as i32,
-        (y + pad() + px(18)) as i32,
-        "Up, Down to pick  Enter replay  R close",
-        MUTED,
-        small(),
-    );
+    let keys = keys(names.len(), rows, first);
+    fb.text_ttf((x + pad()) as i32, (y + pad() + px(18)) as i32, &keys, MUTED, small());
     if names.is_empty() {
-        fb.text_ttf(
-            (x + pad()) as i32,
-            (y + pad() + px(44)) as i32,
-            "Nothing kept yet: logs are saved every half minute",
-            MUTED,
-            small(),
-        );
+        fb.text_ttf((x + pad()) as i32, (y + pad() + px(44)) as i32, EMPTY, MUTED, small());
         return;
     }
     for (i, name) in names.iter().enumerate().skip(first).take(shown) {

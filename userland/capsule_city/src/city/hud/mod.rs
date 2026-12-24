@@ -28,7 +28,7 @@ mod map;
 mod numbers;
 mod proofs;
 mod receipt;
-mod recordings;
+pub(crate) mod recordings;
 pub mod room;
 mod slider;
 mod spectate;
