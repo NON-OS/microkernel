@@ -19,6 +19,8 @@
 //! the binding the seed was collected into, comes after the generator is
 //! made from it and before the call returns, with the fences the wipe
 //! there uses, and no copy of the seed is made to be wiped in its place.
+//! A scheduled reseed wipes the entropy it drew, what it folded that with
+//! and the new seed, each in its own buffer, once the generator holds it.
 //! The values are never read: only the code that holds them.
 
 const INIT: &str = include_str!("../../../src/crypto/util/rng/global/init.rs");
@@ -45,4 +47,23 @@ fn no_copy_of_the_seed_is_wiped_in_its_place() {
         assert!(!(l.starts_with("let") && l.ends_with("= seed;")), "a copy of the seed: {l}");
     }
     assert_eq!(body.matches("secure_zero(").count(), 1, "one wipe, on the seed itself");
+}
+
+const RESEED: &str = include_str!("../../../src/crypto/util/rng/global/reseed.rs");
+
+#[test]
+fn a_reseed_wipes_its_entropy_the_fold_and_the_new_seed_once_the_generator_holds_it() {
+    let drawn = at(RESEED, "let Ok(mut fresh) = collect_seed_entropy_secure() else {");
+    let seed = at(RESEED, "let mut seed = sha256(&both);");
+    let held = at(RESEED, "rng.reseed(seed);");
+    assert!(drawn < seed && seed < held);
+    let tail = &RESEED[held..];
+    for wipe in ["secure_zero(&mut fresh);", "secure_zero(&mut both);", "secure_zero(&mut seed);"] {
+        assert!(tail.contains(wipe), "the reseed leaves out `{wipe}`");
+    }
+    assert!(
+        !tail[..at(tail, "\n}\n")].contains("return"),
+        "no way out between the reseed and the wipes"
+    );
+    assert!(!RESEED.contains("rng.reseed(sha256("), "the new seed has a buffer of its own to wipe");
 }
