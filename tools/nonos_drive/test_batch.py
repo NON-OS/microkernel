@@ -34,7 +34,8 @@ import unittest
 
 from pathlib import Path
 
-from nonos_drive.batch import Row, RowsError, check_step, kernel_death, machine_state, parse, render, run_rows, summary
+from nonos_drive.batch import (Row, RowsError, check_step, exited, kernel_death, machine_state, parse, render,
+                               run_rows, summary, tools_of)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -331,6 +332,39 @@ class Run(unittest.TestCase):
         self.assertEqual([r["status"] for r in recs], ["pass", "fail", "pass"])
         self.assertEqual(recs[1]["failed_step"]["step"], "expect:hello:5")
         self.assertGreaterEqual(recs[1]["seconds"], 5, "it waited its seconds before failing")
+
+    def test_a_tool_that_ends_with_a_code_ends_its_row_at_once(self):
+        """074h: go-test ended with code 22 in seconds and its row waited
+        out the whole 1800 s of its expect. The exit line of the row's own
+        tool is the verdict, at once."""
+        m = Machine(self.serial, prints={"key:ret": "[EXIT] code=22 tool.go-test\n"})
+        recs = self.run_rows("[go]\ntype:go-test build\nkey:ret\nexpect:hello: ok:1800\n", m)
+        self.assertEqual(recs[0]["status"], "fail")
+        self.assertEqual(recs[0]["failed_step"]["step"], "expect:hello: ok:1800")
+        self.assertIn("[EXIT] code=22 tool.go-test", recs[0]["reason"])
+        self.assertLess(recs[0]["seconds"], 5, "it did not wait out its expect")
+
+    def test_an_exit_of_another_tool_or_after_the_line_leaves_the_row_be(self):
+        m = Machine(self.serial, prints={"key:a": "[EXIT] code=1 tool.other\n",
+                                         "key:b": "hello: ok\n[EXIT] code=3 tool.go-test\n"})
+        recs = self.run_rows("[a]\ntype:go-test\nkey:a\nexpect:hello: ok:30\n"
+                             "[b]\ntype:go-test build\nkey:b\nexpect:hello: ok:30\n", m)
+        self.assertEqual([r["status"] for r in recs], ["fail", "pass"])
+        self.assertEqual(recs[0]["reason"], "did not happen", "tool.other is not the row's")
+        self.assertGreaterEqual(recs[0]["seconds"], 30, "it waited its seconds")
+
+    def test_an_exit_printed_by_an_earlier_row_is_not_this_rows(self):
+        m = Machine(self.serial, prints={"key:a": "[EXIT] code=22 tool.go-test\n", "key:b": "hello: ok\n"})
+        recs = self.run_rows("[a]\ntype:go-test\nkey:a\n[b]\ntype:go-test\nkey:b\nexpect:hello: ok:30\n", m)
+        self.assertEqual([r["status"] for r in recs], ["pass", "pass"])
+
+    def test_the_tools_of_a_row_are_the_first_words_it_types(self):
+        self.assertEqual(tools_of(["type:go-test build", "key:ret", "type:libc-test 0", "type: "]),
+                         {"go-test", "libc-test"})
+        self.assertIsNone(exited("[EXIT] code=0 tool.go-test\n", {"go-test"}))
+        self.assertEqual(exited("x\n[EXIT] code=4294967295 tool.go-test\n", {"go-test"}),
+                         "[EXIT] code=4294967295 tool.go-test")
+        self.assertIsNone(exited("[EXIT] code=22 tool.go-test-two\n", {"go-test"}))
 
     def test_absent_fails_a_row_that_printed_the_text_and_only_that_row(self):
         m = Machine(self.serial)

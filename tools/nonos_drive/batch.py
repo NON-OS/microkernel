@@ -32,7 +32,10 @@ type: step, which types what it says. Every step is checked before the machine s
 boot. The steps are nonos-drive's own, and two more that look only at what
 the serial console printed since the row began:
 
-    expect:TEXT[:SECS]   TEXT printed since the row began, within SECS (60)
+    expect:TEXT[:SECS]   TEXT printed since the row began, within SECS (60);
+                         a tool the row typed that ends with a code that is
+                         not 0 first ([EXIT] code=N tool.NAME) fails the row
+                         at once, its exit line the reason
     absent:TEXT          TEXT not printed since the row began, checked when
                          the row's other steps are done
 
@@ -241,13 +244,45 @@ def size(serial):
         return 0
 
 
-def expect(serial, offset, text, secs, clock=time.monotonic, sleep=time.sleep):
+# What the kernel prints when a process ends with a code that is not 0
+# (src/syscall/microkernel/process.rs, sys_exit): a command run at the
+# Terminal's console is the process tool.<its first word>.
+EXIT = re.compile(r"\[EXIT\] code=(\d+) tool\.([A-Za-z0-9._+-]+)")
+
+
+def tools_of(steps):
+    """The tools a row runs: the first word of each line it types."""
+    return {s[5:].split()[0] for s in steps if s.startswith("type:") and s[5:].split()}
+
+
+def exited(text, tools):
+    """The first line of `text` in which one of `tools` ended with a code
+    that is not 0, or None."""
+    for m in EXIT.finditer(text):
+        if m.group(1) != "0" and m.group(2) in tools:
+            return m.group(0)
+    return None
+
+
+def expect(serial, offset, text, secs, clock=time.monotonic, sleep=time.sleep, tools=()):
+    """True once TEXT is printed since `offset`; False when SECS pass first,
+    or when one of the row's `tools` ends with a code that is not 0 before
+    TEXT comes: what it would have printed will not come (expect_why)."""
+    return expect_why(serial, offset, text, secs, clock, sleep, tools)[0]
+
+
+def expect_why(serial, offset, text, secs, clock=time.monotonic, sleep=time.sleep, tools=()):
+    """(met, why not): as expect, with the [EXIT] line of the tool that
+    ended, or "" when the time ran out."""
     end = clock() + secs
     while True:
-        if text in since(serial, offset):
-            return True
+        printed = since(serial, offset)
+        if text in printed:
+            return True, ""
+        if (line := exited(printed, tools)):
+            return False, f"its tool ended before {text!r}: {line}"
         if clock() >= end:
-            return False
+            return False, ""
         sleep(0.5)
 
 
@@ -304,13 +339,14 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
         if gone:
             status, reason = "skipped", f"not run: the machine was gone ({gone})"
         else:
-            absent = []
+            absent, tools = [], tools_of(row.steps)
             for i, s in enumerate(row.steps):
                 kind, _, arg = s.partition(":")
+                why = ""
                 try:
                     if kind == "expect":
                         text, secs = text_and_secs(arg, kind, EXPECT_SECS)
-                        ok = expect(serial, start, text, secs, monotonic, sleep)
+                        ok, why = expect_why(serial, start, text, secs, monotonic, sleep, tools)
                     elif kind == "absent":
                         absent.append((i, arg))
                         ok = True
@@ -324,7 +360,7 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
                     status, failed, reason = "error", i, f"{type(e).__name__}: {e}"
                     break
                 if not ok:
-                    status, failed, reason = "fail", i, "did not happen"
+                    status, failed, reason = "fail", i, why or "did not happen"
                     break
             upto = size(serial)
             death = None if gone else kernel_death(since(serial, seen, upto))
