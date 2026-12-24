@@ -1,12 +1,14 @@
 # net_core_proofs fuzz targets
 
 cargo-fuzz targets for net.core (`userland/capsule_net_core`): its
-endpoint frame decoding and its watch hop. Each target runs the shipped
-source, mounted by path, on arbitrary input and checks the properties its
-file states at the top, beyond the absence of a panic.
+endpoint frame decoding, its watch hop and the DNS replies its lookups
+take. Each target runs the shipped source, mounted by path, on arbitrary
+input and checks the properties its file states at the top, beyond the
+absence of a panic.
 
 | Target | Input and property |
 |---|---|
+| `net_dns_reply` | Any bytes as the reply of the server the lease named to a lookup of net.core, its query's id put first: smoltcp's DNS socket and the asks of net.core never panic on them, and an address the lookup ends with is four bytes the reply carried |
 | `net_tcp_passive` | A frame as the endpoint of the net.core receives it, through the header decode and, for LISTEN and ACCEPT, the body decode their handlers run: neither reads past the bytes sent, and each answers what a plain reading of the wire format says it should |
 | `net_udp_poll` | Any frame a caller can send to the UDP POLL of the net.core: the header decode and the body decode never panic, and the port they yield is the one an independent reading of the same bytes gives |
 | `net_watch_body` | Any body a caller can send to WATCH, UNWATCH or ARM on net.tcp or net.udp: the reads never panic, and each agrees with an independent reading of the same bytes, pad bytes included |

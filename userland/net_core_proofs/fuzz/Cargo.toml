@@ -31,6 +31,13 @@ libfuzzer-sys = "0.4"
 net_core_proofs = { path = ".." }
 
 [[bin]]
+name = "net_dns_reply"
+path = "fuzz_targets/net_dns_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_tcp_passive"
 path = "fuzz_targets/net_tcp_passive.rs"
 test = false

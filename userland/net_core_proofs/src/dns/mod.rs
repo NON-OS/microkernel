@@ -28,12 +28,17 @@ pub mod never_asked;
 // What the bound network reaches, judged from the lookups apps ask.
 #[path = "../../../capsule_net_core/src/server/handlers/dns/reach.rs"]
 pub mod reach;
+// One lookup over smoltcp with the resolver played by the proofs.
+pub mod one_reply;
 
 #[cfg(test)]
 mod privacy_tests;
 
 #[cfg(test)]
 mod reach_tests;
+
+#[cfg(test)]
+mod reply_tests;
 
 #[cfg(test)]
 mod slow_link_tests;
