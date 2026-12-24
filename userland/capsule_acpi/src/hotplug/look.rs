@@ -18,14 +18,19 @@
 //! each device it covers, parents first, is there or gone by its `_STA`.
 //! Below a device that is gone nothing is asked: it went with its parent,
 //! whatever its own `_STA` would say. A dock found present is docked with
-//! `_DCK(1)` before anything below it is looked at.
+//! `_DCK(1)` before anything below it is looked at. A check is held to
+//! `CHECK_LIMIT_MS` as a whole (`nonos_aml::hotplug::bounded`): past it,
+//! the devices not yet looked at are left as they were, and it says so.
 
 use super::arrive::arrive;
+use super::check_words::{seconds, CUT, CUT_END};
 use super::dock::{docked, undocked};
 use super::leave::leave;
-use crate::boot::{evaluator, Acpi};
+use crate::boot::{evaluator, path, Acpi};
+use crate::sys::clock::now_ms;
+use crate::sys::log::Line;
 use alloc::vec::Vec;
-use nonos_aml::hotplug::{is_dock, present, targets};
+use nonos_aml::hotplug::{bounded, is_dock, present, targets, Looked};
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Id;
 
@@ -50,7 +55,8 @@ pub fn look(acpi: &mut Acpi, id: Id, deep: bool) {
         }
     }
     let mut gone: Vec<Id> = Vec::new();
-    for t in targets(&acpi.aml, id, deep) {
+    let covered = targets(&acpi.aml, id, deep);
+    let looked = bounded(&covered, &mut now_ms, &mut |t| {
         let here = match gone.iter().any(|g| under(&acpi.aml, t, *g)) {
             true => Some(false),
             false => present(&mut acpi.aml, &mut evaluator(&mut acpi.host), t),
@@ -63,5 +69,32 @@ pub fn look(acpi: &mut Acpi, id: Id, deep: bool) {
             }
             None => {}
         }
+    });
+    if looked.cut() {
+        say_cut(acpi, id, looked);
     }
+}
+
+fn say_cut(acpi: &Acpi, id: Id, l: Looked) {
+    let at = path(&acpi.aml, id);
+    Line::new(b"hotplug ")
+        .str(at.as_bytes())
+        .str(b": check stopped at ")
+        .dec(l.looked as u64)
+        .str(b" of ")
+        .dec(l.of as u64)
+        .str(b" after ")
+        .dec(l.ms)
+        .str(b" ms")
+        .end();
+    Line::new(CUT[0])
+        .str(at.as_bytes())
+        .str(CUT[1])
+        .dec(seconds(l.ms))
+        .str(CUT[2])
+        .dec(l.looked as u64)
+        .str(CUT[3])
+        .dec(l.of as u64)
+        .str(CUT_END)
+        .end();
 }
