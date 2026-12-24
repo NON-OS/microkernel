@@ -172,6 +172,8 @@ mod secret_wipe_paths_tests;
 #[cfg(test)]
 mod serial_share_tests;
 pub mod spec;
+#[cfg(test)]
+mod stdin_nomem_tests;
 pub mod sys;
 pub mod syscall;
 #[cfg(test)]

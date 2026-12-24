@@ -71,8 +71,11 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     let msg = crate::ipc::nonos_channel::IpcMessage::new(&from, &name, &data);
     let len = data.len() as i64;
     crate::crypto::secure_zero(&mut data);
+    // The length was held to the message size above, so a message that
+    // cannot be built is one the heap could not spare: ENOMEM, as the IPC
+    // sends say it, so the launcher tries again rather than give up.
     let Ok(msg) = msg else {
-        return ERRNO_INVAL;
+        return ERRNO_NOMEM;
     };
     match crate::ipc::nonos_inbox::try_enqueue_strict(&name, msg) {
         Ok(()) => {
