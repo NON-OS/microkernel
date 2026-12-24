@@ -17,6 +17,12 @@
 """burst: a fast typist and a busy touchpad at once, as QMP input, and what
 the guest says it dropped of it.
 
+prelude_steps() is the walk every booted row shares, from power-on through
+setup, the unlock and the Terminal to its console (the prelude of
+nonos_test_image/rows.py, from the steps file the walk takes it from): the
+test image waits in setup until it is answered by keys, so the burst starts
+once that walk is done, at the console, as a row's body would.
+
 schedule() makes the burst from a seed, so two images are driven the same:
 key presses at `keys_per_s` (each a press and a release, held `dwell_s`),
 pointer moves at `pointer_hz`, and a click every `click_every_s`. Then a
@@ -32,6 +38,11 @@ least one lost.
 import random
 import re
 
+from nonos_test_image.rows import lines, split
+
+# The steps file whose prelude is the walk of every booted row (rows.py).
+PRELUDE = "userland/nonos_musl/test/libc-test.steps"
+
 KEYS = "etaoinshrdlucmfwypvbgkjqxz"
 SETTLE_EVENTS = 64
 SETTLE_GAP_S = 0.05
@@ -43,6 +54,12 @@ SETTLE_GAP_S = 0.05
 WHO = r"(\[[A-Za-z][^\]]*\]|driver\.\w+:) (?:[^;]*; )?"
 ENDED = re.compile(WHO + r"(\w+(?: \w+)+?) gets? through again; (\d+) [\w ]*?were dropped")
 BEGAN = re.compile(WHO + r"(\w+(?: \w+)+?) (?:is|are) being dropped")
+
+
+def prelude_steps(text):
+    """The prelude of the steps file `text`, as the walk splits it: every
+    step up to its first Ctrl+` and the wait that follows."""
+    return list(split(lines(text))[0])
 
 
 def schedule(secs, keys_per_s=12.0, pointer_hz=125.0, click_every_s=2.0,
