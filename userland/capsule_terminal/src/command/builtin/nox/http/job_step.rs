@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 use nonos_http::parse_response;
 
 use super::super::emit::emit;
+use super::super::log_line::line;
 use super::HttpJob;
 use crate::command::output::Output;
 use crate::jobs::JobProgress;
@@ -38,6 +39,7 @@ impl HttpJob {
         };
         match parse_response(&raw) {
             Ok(response) => {
+                say(Some(response.status));
                 emit(out, &response);
                 JobProgress::Done(0)
             }
@@ -62,8 +64,14 @@ impl HttpJob {
 }
 
 fn fail(out: &mut Output<'_>, why: &str) -> JobProgress {
+    say(None);
     let mut line = Vec::from(&b"http: "[..]);
     line.extend_from_slice(why.as_bytes());
     out.writeln_error(&line);
     JobProgress::Done(1)
+}
+
+/// The fetch's end on the debug log: its status, or that none came.
+fn say(status: Option<u16>) {
+    let _ = nonos_libc::slice::bytes::debug_line(line(status).as_ref());
 }

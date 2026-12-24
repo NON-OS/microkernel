@@ -16,6 +16,7 @@
 
 mod emit;
 mod job;
+mod log_line;
 mod run;
 mod url;
 
