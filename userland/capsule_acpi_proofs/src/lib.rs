@@ -34,8 +34,6 @@ mod heap_words;
 mod heap_words_tests;
 #[cfg(test)]
 mod hotplug_words_tests;
-#[cfg(test)]
-mod levels_good_tests;
 #[path = "../../capsule_acpi/src/power/levels_rule.rs"]
 pub mod levels_rule;
 #[cfg(test)]
