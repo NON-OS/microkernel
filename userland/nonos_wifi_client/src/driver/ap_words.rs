@@ -44,8 +44,8 @@ fn silent(r: &ConnectResult) -> bool {
 /// telling: `code` is the join's status, `ap_code` the access point's.
 pub fn ap_text(code: i32, ap_code: u16) -> Option<&'static str> {
     match (code, ap_code) {
-        (REFUSED, 10) => Some("The access point refused: it needs something this card cannot do"),
-        (REFUSED, 12) => Some("The access point refused this computer; check its allowed devices"),
+        (REFUSED, 10) => Some("The access point needs something this card cannot do"),
+        (REFUSED, 12) => Some("The access point refused; check its allowed devices"),
         (REFUSED, 13) => Some("The access point does not accept this way of signing in"),
         (REFUSED, 17) => Some("The access point is full; try again when a device leaves"),
         (REFUSED, 18) => Some("The access point needs speeds this card does not offer"),
@@ -59,7 +59,7 @@ pub fn ap_text(code: i32, ap_code: u16) -> Option<&'static str> {
         (DROPPED, 5) => Some("The access point is full; try again when a device leaves"),
         (DROPPED, 14 | 15) => Some("The handshake failed; check the passphrase"),
         (DROPPED, 16) => Some("The access point stopped sharing its group key; join again"),
-        (DROPPED, 23) => Some("The network asks for a sign-in NONOS does not support"),
+        (DROPPED, 23) => Some("The network asks for a sign-in NØNOS does not support"),
         _ => None,
     }
 }

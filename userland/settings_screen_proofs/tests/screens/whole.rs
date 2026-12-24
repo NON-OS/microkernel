@@ -22,7 +22,7 @@ use nonos_audio_proto::{FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKE
 use nonos_bt_proto::ops::*;
 use nonos_policy_proto::enum_table;
 use nonos_toolkit::widgets::Rect;
-use nonos_wifi_client::SavedError;
+use nonos_wifi_client::{ConnectResult, SavedError};
 use settings_screen_proofs::bluetooth::panel::notice::done;
 use settings_screen_proofs::bluetooth::panel::{refused, unreached, Reach, Request};
 use settings_screen_proofs::settings::schema::blocks_for;
@@ -32,12 +32,14 @@ use settings_screen_proofs::settings::state::audio_output::AudioOutput;
 use settings_screen_proofs::settings::state::clock::Clock;
 use settings_screen_proofs::settings::state::nym_cover::NymCover;
 use settings_screen_proofs::settings::state::wifi::answer::{STILL_OUT, WAITED};
+use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::wifi::refusal::{
     NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF,
 };
 use settings_screen_proofs::settings::state::wifi::step::{LOST, TIMED_OUT};
 use settings_screen_proofs::settings::state::wifi::REMEMBERED;
 use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
+use settings_screen_proofs::settings::ui::live_wifi::failed_line;
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::row::whole;
 
@@ -116,6 +118,21 @@ pub fn no_row_is_cut_at_the_usual_text_size() {
         let mut s = page(Section::Bluetooth);
         s.bt.notice = Some(notice);
         lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {notice:?}")));
+    }
+    // A failed join says why under its row: each of the join's own codes,
+    // the driver's that cannot join (-38) or did not answer (-101), and the
+    // access point's reason for a refusal or a drop.
+    let codes = (-20..0).chain([-38, -101]);
+    let mut joins: Vec<_> =
+        codes.map(|code| ConnectResult { code, ..Default::default() }).collect();
+    for ap_code in 0..80 {
+        joins.extend([-5, -6].map(|code| ConnectResult { code, ap_code, ..Default::default() }));
+    }
+    joins.push(ConnectResult { code: -6, sent: 3, ..Default::default() });
+    for r in joins {
+        let mut s = page(Section::Wifi);
+        s.wifi_connect = WifiConnect::Failed(r);
+        lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {:?}", failed_line(&r))));
     }
     assert!(lost.is_empty(), "{lost:#?}");
 }

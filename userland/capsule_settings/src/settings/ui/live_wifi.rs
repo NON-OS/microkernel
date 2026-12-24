@@ -55,12 +55,29 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
     match state.wifi_connect {
         WifiConnect::Idle => b.push_str("--"),
         WifiConnect::Connected => b.push_str(join_text(0)),
-        WifiConnect::Failed(r) => {
-            b.push_str(failed_line(&r));
+        WifiConnect::Failed(_) => {
+            b.push_str(NOT_JOINED);
             return Tone::Warn;
         }
     }
     Tone::Idle
+}
+
+/// The row's value for a failed join; why it failed is said under it, as
+/// the reasons run longer than the value's room.
+pub const NOT_JOINED: &str = "Not joined";
+
+/// Why the last join failed, said under the row while the row shows it:
+/// nothing typed, under way or said since.
+pub fn join_note(state: &State) -> Option<&'static str> {
+    if state.wifi_pass.active || state.wifi.pending.work().is_some() || state.wifi.notice.is_some()
+    {
+        return None;
+    }
+    match state.wifi_connect {
+        WifiConnect::Failed(r) => Some(failed_line(&r)),
+        _ => None,
+    }
 }
 
 /// The line a failed join shows. The access point's own code, or its

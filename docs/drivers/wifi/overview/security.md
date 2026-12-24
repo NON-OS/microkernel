@@ -32,12 +32,12 @@ The panel turns the code from the driver into one line with `join_text` ([`userl
 | -3, -4 | `The Wi-Fi card did not take the network's keys; join again` |
 | -5 | `The access point refused to let this computer join` |
 | -6 | `The handshake did not finish; check the passphrase` |
-| -7 | `Saved as WPA3, but the network now offers only WPA2; not joined` |
-| -8 | `The network security is not supported (open, TKIP or Enterprise)` |
+| -7 | `Saved as WPA3, but it now offers only WPA2; not joined` |
+| -8 | `Open, TKIP and Enterprise networks are refused` |
 | -9 | `A passphrase is 8 to 63 characters, or 64 hex digits` |
 | -10 | `WPA3: the access point did not accept the password` |
-| -11 | `The network did not match what it announced; not joined, to be safe` |
-| -12 | `No secure random numbers were ready; wait a moment, then join again` |
+| -11 | `The network did not match what it announced; not joined` |
+| -12 | `No secure random numbers yet; wait, then join again` |
 | -38 | `This driver cannot join networks yet`, the code `CANNOT_JOIN` |
 | -101 | `The driver did not answer`, the code `NO_REPLY` |
 | any other | `The join failed` |

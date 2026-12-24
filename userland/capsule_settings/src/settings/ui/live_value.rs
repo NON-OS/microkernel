@@ -26,7 +26,7 @@ use super::build_info::{ARCHITECTURE, GIT_SHA, TOOLCHAIN, VERSION};
 use super::live_bt::bt;
 use super::live_link::link;
 use super::live_net::{adapter, addr, link_note, link_state};
-use super::live_wifi::{join, remember};
+use super::live_wifi::{join, join_note, remember};
 use super::valbuf::ValBuf;
 
 /// Format one live row's value, and the tone it should read in.
@@ -98,6 +98,7 @@ pub fn note(state: &State, live: Live) -> Option<&'static str> {
         Live::NymCover => Some(nym_cover::said(state.nym_cover).1),
         Live::Clock => Some(clock::said(state.clock).2),
         Live::LinkState => link_note(state),
+        Live::WifiJoin => join_note(state),
         _ => None,
     }
 }

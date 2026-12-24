@@ -25,7 +25,7 @@ use settings_screen_proofs::settings::state::state_new;
 use settings_screen_proofs::settings::state::wifi::join::join_now;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
-use settings_screen_proofs::settings::ui::live_wifi::join;
+use settings_screen_proofs::settings::ui::live_wifi::{join, join_note, NOT_JOINED};
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
 const TYPED: &str = "correct-horse-staple";
@@ -43,10 +43,13 @@ fn after_join(r: ConnectResult) -> State {
     s
 }
 
+/// Why the join failed, as said under the row, and the row's tone; the row
+/// itself says only that it did not join.
 fn line(s: &State) -> (String, Tone) {
     let mut b = ValBuf::new();
     let tone = join(&mut b, s);
-    (b.as_str().to_string(), tone)
+    assert_eq!(b.as_str(), NOT_JOINED);
+    (join_note(s).expect("why, under the row").to_string(), tone)
 }
 
 #[test]

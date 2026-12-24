@@ -1,6 +1,6 @@
 # Join errors
 
-The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Last join") shows the driver answer:
+The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Last join") reads `Not joined` after a join that failed, and says under it the driver answer [`live_wifi.rs:68`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L68 "Not joined"):
 
 | Line | Code | What it means |
 |---|---:|---|
@@ -10,15 +10,15 @@ The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settin
 | `The Wi-Fi card did not take the network's keys; join again` | -3, -4 | The handshake finished and the card did not take the session keys. [`join_text.rs:23`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L23 "did not take the") |
 | `The access point refused to let this computer join` | -5 | The access point refused authentication or association, with its own status code. [`join_text.rs:24`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L24 "refused to let") |
 | `The handshake did not finish; check the passphrase` | -6 | A wrong WPA2 passphrase ends here: the access point drops the handshake without saying why. [`join_text.rs:29`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L29 "check the passphrase") |
-| `Saved as WPA3, but the network now offers only WPA2; not joined` | -7 | A possible downgrade. Forget the network with `F` only if you know why it changed. [`join_text.rs:30`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L30 "offers only WPA2") |
-| `The network security is not supported (open, TKIP or Enterprise)` | -8 | See the list of refused networks above. [`join_text.rs:31`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L31 "is not supported") |
+| `Saved as WPA3, but it now offers only WPA2; not joined` | -7 | A possible downgrade. Forget the network with `F` only if you know why it changed. [`join_text.rs:30`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L30 "offers only WPA2") |
+| `Open, TKIP and Enterprise networks are refused` | -8 | See the list of refused networks above. [`join_text.rs:31`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L31 "are refused") |
 | `A passphrase is 8 to 63 characters, or 64 hex digits` | -9 | Fix the passphrase length. [`join_text.rs:32`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L32 "8 to 63") |
 | `WPA3: the access point did not accept the password` | -10 | A wrong WPA3 password. [`join_text.rs:33`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L33 "did not accept") |
-| `The network did not match what it announced; not joined, to be safe` | -11 | The security of the access point changed during the handshake, a possible downgrade attempt. [`join_text.rs:34`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L34 "did not match what") |
-| `No secure random numbers were ready; wait a moment, then join again` | -12 | The kernel gave the driver no random bytes. [`join_text.rs:35`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L35 "No secure random") |
+| `The network did not match what it announced; not joined` | -11 | The security of the access point changed during the handshake, a possible downgrade attempt. [`join_text.rs:34`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L34 "did not match what") |
+| `No secure random numbers yet; wait, then join again` | -12 | The kernel gave the driver no random bytes. [`join_text.rs:35`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L35 "No secure random") |
 | `Not joined again: the network was left from Settings` | -13 | The network was left from Settings since the join was asked, so it is not joined again. [`join_text.rs:36`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L36 "Not joined again") |
 | `WPA3 could not start; try again` | -14 | SAE could not start from the randomness of the join. [`join_text.rs:37`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L37 "WPA3 could not start"), [`codes.rs:36`](../../../userland/capsule_driver_rtl8821ce/src/serve/connect/result/codes.rs#L36 "SAE could not start") |
-| `Saved networks not opened, so WPA3 only; this one offers WPA2` | -16 | The saved list could not be opened (below), so every join is held to WPA3, and this network offers only WPA2. [`join_text.rs:38`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L38 "so WPA3 only") [`closed.rs:16`](../../../userland/nonos_wifi_client/src/saved/closed.rs#L16 "SAVED_UNREADABLE") |
+| `Saved networks not opened: WPA3 only, and this is WPA2` | -16 | The saved list could not be opened (below), so every join is held to WPA3, and this network offers only WPA2. [`join_text.rs:38`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L38 "WPA3 only") [`closed.rs:16`](../../../userland/nonos_wifi_client/src/saved/closed.rs#L16 "SAVED_UNREADABLE") |
 | `This driver cannot join networks yet` | -38 | The Intel driver cannot run a join on this card, or has no randomness for one [`services.rs:31`](../../../userland/nonos_wifi_client/src/driver/services.rs#L31 "CANNOT_JOIN"). The client gives the same code when it does not ask the driver [`services.rs:14`](../../../userland/nonos_wifi_client/src/driver/services.rs#L14 "cannot run one"). [`join_text.rs:39`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L39 "cannot join networks yet") |
 | `The driver did not answer` | | No reply came from the driver. [`join_text.rs:40`](../../../userland/nonos_wifi_client/src/driver/join_text.rs#L40 "did not answer") |
 
