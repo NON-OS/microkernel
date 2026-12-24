@@ -172,8 +172,9 @@ static int wait_readable(struct nonos_pipe *p, int nonblock)
 }
 
 /* Writes to a child's stdin: one MkProcInput message per CHILD_CHUNK,
- * waiting while the child's queue is full (EBUSY). EPIPE once the child is
- * gone or its stdin was closed. */
+ * waiting while the child's queue is full (EBUSY). ENOMEM when the kernel
+ * heap cannot hold the message, so the caller writes again later; EPIPE
+ * once the child is gone or its stdin was closed. */
 static long to_child_put(struct nonos_pipe *p, int nonblock, const unsigned char *from, size_t n)
 {
 	size_t done = 0;
@@ -182,6 +183,7 @@ static long to_child_put(struct nonos_pipe *p, int nonblock, const unsigned char
 		size_t k = n - done < CHILD_CHUNK ? n - done : CHILD_CHUNK;
 		long rc = __nonos_trap(MK_PROC_INPUT, p->to_child, (long)(from + done), k, 0, 0, 0);
 		if (rc >= 0) { done += k; ms = 1; continue; }
+		if (rc == -ENOMEM) return done ? (long)done : -ENOMEM;
 		if (rc != -EBUSY || __nonos_trap(MK_PID_ALIVE, p->to_child, 0, 0, 0, 0, 0) <= 0)
 			return done ? (long)done : -EPIPE;
 		if (nonblock) return done ? (long)done : -EAGAIN;
