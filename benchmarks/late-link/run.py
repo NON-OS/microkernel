@@ -34,7 +34,7 @@ STEPS = os.path.join(HERE, "late-link.steps")
 
 DESKTOP = "name=desktop_shell"
 BIND = "[NET-CORE] bind: interface up on"
-LEASE = "[DHCP] lease"
+LEASE = "[NET-CORE] lease "
 GATEWAY = "[NET-NYM] gateway bound"
 CRASH = ("[PANIC", "[FATAL]", "[TRAP] fault while reporting a fault")
 

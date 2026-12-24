@@ -15,7 +15,7 @@ judges the serial log
 ([`benchmarks/no-card/run.py`](run.py "verdict")):
 
 - `NO-CARD: PASS` when every step happened, the log says
-  `[NET-CORE] no network card started`, holds no `[DHCP] lease`, and no
+  `[NET-CORE] no network card started`, holds no `[NET-CORE] lease `, and no
   crash line;
 - `NO-CARD: FAIL <why>` otherwise.
 

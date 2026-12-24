@@ -32,7 +32,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 STEPS = os.path.join(HERE, "no-card.steps")
 
 SAID = "[NET-CORE] no network card started"
-LEASE = "[DHCP] lease"
+LEASE = "[NET-CORE] lease "
 CRASH = ("[PANIC", "[FATAL]", "[TRAP] fault while reporting a fault")
 
 

@@ -36,7 +36,7 @@ class Verdict(unittest.TestCase):
         self.assertIn("never said", run.verdict(True, "[KERNEL] up\n"))
 
     def test_a_lease_with_no_network_device_fails(self):
-        self.assertIn("a lease", run.verdict(True, SAID + "[DHCP] lease 10.0.2.15\n"))
+        self.assertIn("a lease", run.verdict(True, SAID + "[NET-CORE] lease 10.0.2.15/24 gw 10.0.2.2\n"))
 
     def test_a_step_that_did_not_happen_fails(self):
         self.assertIn("did not happen", run.verdict(False, SAID))
