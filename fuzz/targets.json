@@ -1573,6 +1573,10 @@
     {
       "crate": "userland/intel_display_proofs",
       "target": "mode_pick"
+    },
+    {
+      "crate": "userland/capsule_mdview",
+      "target": "readme"
     }
   ],
   "not_in_ci": [
