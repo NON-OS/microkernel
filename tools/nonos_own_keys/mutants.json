@@ -118,5 +118,11 @@
   "file": "tools/nonos_own_keys/__init__.py",
   "old": "    (to / \"policy\" / SEALED_CEILING).unlink(missing_ok=True)\n",
   "new": ""
+ },
+ {
+  "name": "loader-given-another-kernel-key",
+  "file": "mk/00-config.mk",
+  "old": "\nKERNEL_MLDSA65_PREFIX := $(KEYS_DIR)/kernel_mldsa65",
+  "new": ""
  }
 ]

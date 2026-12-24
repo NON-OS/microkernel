@@ -35,7 +35,9 @@ class Mutants(unittest.TestCase):
             tree = Path(d)
             for name in ("nonos_own_keys", "nonos_seal"):
                 shutil.copytree(ROOT / "tools" / name, tree / "tools" / name, ignore=shutil.ignore_patterns("__pycache__"))
-            for name in ("tools/nonos-own-keys", ".gitignore"):
+            for name in ("tools/nonos-own-keys", ".gitignore", "mk/00-config.mk", "nonos-bootloader/build_trust/key_class.rs",
+                         "nonos-data/trust/keys/kernel_signing_ed25519.pub", "nonos-data/trust/keys/kernel_mldsa65.pub"):
+                (tree / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, tree / name)
             subprocess.run(["git", "init", "-q", tree], check=True)
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The development key set of a checkout. make image signs with it, so that a
 person needs no key of a maintainer and no image of theirs passes for a
-release: the loader compares its kernel key with the published release key and
+release: the loader compares its two kernel keys with the published ones and
 tells the kernel which class it is (nonos-bootloader/build_trust/key_class.rs).
 
 The set lies in .nonos-keys, which git ignores, and is made once. The folder is
