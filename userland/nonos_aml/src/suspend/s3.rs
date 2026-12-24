@@ -62,7 +62,7 @@ pub fn suspend_s3(
             Err(skip) => out.skipped.push((dev, skip)),
         }
     }
-    let _ = notify_state(aml, eval, *b"_PTS", S3);
+    out.pts = notify_state(aml, eval, *b"_PTS", S3);
     sst(aml, eval, INDICATOR_SLEEPING);
     match enter(hw, types, vector) {
         Ok(()) => out.entered = true,
