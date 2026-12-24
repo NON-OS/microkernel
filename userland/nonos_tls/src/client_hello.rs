@@ -17,7 +17,8 @@
 use alloc::vec::Vec;
 
 use super::constants::{
-    HS_CLIENT_HELLO, LEGACY_HANDSHAKE_VERSION, SUITE_AES128_GCM_SHA256, SUITE_CHACHA20_SHA256,
+    HS_CLIENT_HELLO, LEGACY_HANDSHAKE_VERSION, SUITE_AES128_GCM_SHA256, SUITE_AES256_GCM_SHA384,
+    SUITE_CHACHA20_SHA256,
 };
 
 pub fn client_hello(
@@ -32,9 +33,10 @@ pub fn client_hello(
     body.extend_from_slice(random);
     body.push(session.len() as u8);
     body.extend_from_slice(session);
-    super::push::u16(&mut body, 4);
+    super::push::u16(&mut body, 6);
     super::push::u16(&mut body, SUITE_CHACHA20_SHA256);
     super::push::u16(&mut body, SUITE_AES128_GCM_SHA256);
+    super::push::u16(&mut body, SUITE_AES256_GCM_SHA384);
     body.push(1);
     body.push(0);
     let mut ext = Vec::with_capacity(168 + host.len());

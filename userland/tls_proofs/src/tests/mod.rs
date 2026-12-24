@@ -61,6 +61,8 @@ mod inner_plain_edges;
 mod key_share_offer;
 #[cfg(feature = "live-relays")]
 mod live_relay;
+#[cfg(feature = "local-server")]
+mod local_server;
 mod p256_share;
 mod reply_deadline;
 mod rfc8448_flight;
@@ -72,6 +74,7 @@ mod server_hello;
 mod server_hello_partial;
 mod server_hello_refusal;
 mod server_hello_vectors;
+mod sha384_handshake;
 mod sha384_long_body;
 mod sha384_schedule;
 mod step_plain;

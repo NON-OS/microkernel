@@ -9,7 +9,8 @@ certificate check, not one per capsule. It is `no_std`.
 ## What runs where
 
 - In the caller: the transcript hash (SHA-256 and SHA-384), HKDF and the key
-  schedule, and the record ciphers, ChaCha20-Poly1305 and AES-128-GCM. These
+  schedule, and the record ciphers, ChaCha20-Poly1305, AES-128-GCM and
+  AES-256-GCM. These
   touch the traffic secrets, which already live in the memory of the caller.
 - In `crypto_pool`: the X25519 agreement and every signature check (RSA-PSS,
   RSA PKCS#1 v1.5 and ECDSA). A P-256 ECDHE share, for servers that refuse

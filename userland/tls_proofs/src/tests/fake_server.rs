@@ -52,6 +52,8 @@ pub(crate) struct Wire {
     /// The server's view of the handshake keys and of the transcript through
     /// its Finished, so a proof can open and check the client's reply.
     pub(crate) handshake: Option<(TrafficKeys, Transcript)>,
+    /// The suite the server chooses.
+    pub(crate) suite: u16,
 }
 
 impl Wire {
@@ -64,6 +66,7 @@ impl Wire {
             after_cert: Vec::new(),
             from_client: Vec::new(),
             handshake: None,
+            suite: SUITE,
         }
     }
 
@@ -92,7 +95,8 @@ impl Wire {
 impl Io for Wire {
     fn write_all(&mut self, data: &[u8]) -> Result<(), SessionError> {
         if self.app.is_none() {
-            let (flight, app, handshake) = answer(data, &self.after_ee, &self.after_cert);
+            let (flight, app, handshake) =
+                answer(data, &self.after_ee, &self.after_cert, self.suite);
             self.app = Some(app);
             self.handshake = Some(handshake);
             self.send_raw(&flight);
@@ -187,6 +191,7 @@ fn answer(
     client_record: &[u8],
     after_ee: &[u8],
     after_cert: &[u8],
+    suite: u16,
 ) -> (Vec<u8>, TrafficKeys, (TrafficKeys, Transcript)) {
     let (ch, client_pub, sid) = client_share(client_record);
     let private = [0x42u8; 32];
@@ -206,7 +211,7 @@ fn answer(
     sh.extend_from_slice(&[0x5A; 32]);
     sh.push(32);
     sh.extend_from_slice(&sid);
-    sh.extend_from_slice(&SUITE.to_be_bytes());
+    sh.extend_from_slice(&suite.to_be_bytes());
     sh.push(0);
     let mut ext = alloc::vec![
         0x00, 0x2b, 0x00, 0x02, 0x03, 0x04, 0x00, 0x33, 0x00, 0x24, 0x00, 0x1d, 0x00, 0x20
@@ -216,10 +221,10 @@ fn answer(
     sh.extend_from_slice(&ext);
     let sh = handshake(2, &sh);
 
-    let mut transcript = Transcript::new(crate::digest::Hash::of(SUITE));
+    let mut transcript = Transcript::new(crate::digest::Hash::of(suite));
     transcript.push(&ch);
     transcript.push(&sh);
-    let keys = crate::schedule::handshake_keys(&shared, &transcript.digest(), SUITE).expect("keys");
+    let keys = crate::schedule::handshake_keys(&shared, &transcript.digest(), suite).expect("keys");
 
     let signer = SigningKey::from_bytes(&[0x17u8; 32].into()).expect("scalar");
     let point = signer.verifying_key().to_sec1_point(false);
@@ -261,7 +266,7 @@ fn answer(
     flight.extend_from_slice(&(sh.len() as u16).to_be_bytes());
     flight.extend_from_slice(&sh);
     let msgs = [ee, after_ee.to_vec(), cm, after_cert.to_vec(), cv, fin].concat();
-    let sealed = crate::record_seal::seal(SUITE, &keys.server_key, &keys.server_iv, 0, 22, &msgs)
+    let sealed = crate::record_seal::seal(suite, &keys.server_key, &keys.server_iv, 0, 22, &msgs)
         .expect("seal");
     flight.extend_from_slice(&sealed);
     (flight, app, (keys, transcript))
