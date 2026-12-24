@@ -21,7 +21,9 @@
 #[path = "../../capsule_acpi/src/server/storm_words.rs"]
 mod storm_words;
 
-use storm_words::{STORMED, STORMED_END, WAKE, WAKE_END, WAKE_GPE};
+use storm_words::{
+    CUT, CUT_END, DISABLED_END, STORMED, STORMED_END, UNREACHABLE, WAKE, WAKE_END, WAKE_GPE,
+};
 
 fn text(b: &[u8]) -> &str {
     core::str::from_utf8(b).unwrap()
@@ -41,4 +43,20 @@ fn a_wake_event_turned_off_names_its_device_and_how_it_comes_back() {
     assert!(line.starts_with("Wake: \\_SB.PCI0.XHC kept asking to wake without end (GPE 6D)"));
     assert!(line.ends_with("until its driver arms it again") && line.len() < 256, "{line}");
     assert!(!line.contains("storm") && !line.contains("bound"), "{line}");
+}
+
+#[test]
+fn an_event_left_off_or_cut_short_says_for_how_long_and_what_goes_unseen() {
+    let off = format!("{}16{}", text(STORMED), text(DISABLED_END));
+    assert!(off.starts_with("A firmware event (GPE 16) whose code failed was turned off"), "{off}");
+    let cut = format!("{}16{}8{}", text(STORMED), text(CUT), text(CUT_END));
+    assert_eq!(
+        cut,
+        "A firmware event (GPE 16) kept running past its time and is left off for 8 seconds, \
+         then tried again"
+    );
+    assert!(text(UNREACHABLE).contains("power button, lid and battery events go unseen"));
+    for w in [off.as_str(), cut.as_str(), text(UNREACHABLE)] {
+        assert!(w.len() < 256 && !w.contains("method") && !w.contains("storm"), "{w}");
+    }
 }

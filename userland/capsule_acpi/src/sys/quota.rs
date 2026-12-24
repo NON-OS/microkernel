@@ -41,6 +41,8 @@ pub enum Kind {
     GpeArmed,
     /// The EC had more events than one pass reads (`ec::serve`).
     EcBehind,
+    /// The event registers could not be reached during an SCI.
+    SciUnreachable,
 }
 
 #[derive(Debug, Default)]

@@ -23,7 +23,9 @@
 use super::sci_parts::{fired, press, rearm};
 use crate::boot::{evaluate, Acpi};
 use crate::events_io::PortIo;
+use crate::sys::clock::now_ms;
 use crate::sys::log::Line;
+use crate::sys::quota::Kind;
 use alloc::vec::Vec;
 use nonos_aml::events::Dispatch;
 use nonos_libc::mk_irq_ack;
@@ -52,7 +54,12 @@ pub fn serve(acpi: &mut Acpi) {
                 super::sci_parts::said(&r, &mut host.said);
                 stormed.clone_from(&r.stormed);
             }
-            Err(_) => Line::new(b"SCI: event registers unreachable").end(),
+            Err(_) => {
+                if let Some(h) = host.said.say(Kind::SciUnreachable, 0, now_ms()) {
+                    Line::new(b"SCI: event registers unreachable").held(h).end();
+                    Line::new(super::storm_words::UNREACHABLE).end();
+                }
+            }
         }
         let ec_gpe = ec.as_ref().and_then(|e| e.gpe).filter(|g| ev.armed.contains(g));
         if let Some(g) = ec_gpe.filter(|_| !host.ec_health.usable()) {

@@ -26,6 +26,20 @@ pub(crate) const STORMED: &[u8] = b"A firmware event (GPE ";
 pub(crate) const STORMED_END: &[u8] =
     b") fired without end and was turned off; what it reports goes unseen while it is off";
 
+/// After the event's number: one whose method failed on its own, a level
+/// event whose source is still asserting, left off for good.
+pub(crate) const DISABLED_END: &[u8] =
+    b") whose code failed was turned off; what it reports goes unseen while it is off";
+
+/// After the event's number, before the seconds it is left off: one whose
+/// method the budget kept cutting short, tried again after a back-off.
+pub(crate) const CUT: &[u8] = b") kept running past its time and is left off for ";
+pub(crate) const CUT_END: &[u8] = b" seconds, then tried again";
+
+/// The event registers could not be read or written during an SCI.
+pub(crate) const UNREACHABLE: &[u8] = b"The firmware's event registers cannot be reached: power \
+    button, lid and battery events go unseen";
+
 /// Before the device's path.
 pub(crate) const WAKE: &[u8] = b"Wake: ";
 /// After the path, before the event's number.

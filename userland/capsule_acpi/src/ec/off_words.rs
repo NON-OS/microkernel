@@ -40,6 +40,19 @@ pub(crate) const EVAL_STOPPED: &[u8] = b"The firmware's code ran past its ten se
 pub(crate) const BEHIND: &[u8] = b"The embedded controller had more events waiting than one \
     pass reads (32): the rest are read at once, none left behind";
 
+/// An event the EC raised that firmware gives no _Qxx for, around its
+/// number in hexadecimal.
+pub(crate) const NO_METHOD: (&[u8], &[u8]) = (
+    b"The embedded controller reported an event (",
+    b") the firmware gives no code for; it is passed over",
+);
+
+/// An event whose _Qxx failed, around its number in hexadecimal.
+pub(crate) const FAULTED: (&[u8], &[u8]) = (
+    b"The firmware's code for an embedded controller event (",
+    b") failed: what it was to report this time is not known",
+);
+
 const WAITING: &[u8] = b"The embedded controller stopped answering: the battery, charger, \
     lid and temperature readings that go through it are not read until it is asked again \
     shortly";
