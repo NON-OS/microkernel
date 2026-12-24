@@ -42,6 +42,9 @@ pub struct CapsuleHost {
     pub ec_health: Health,
     /// Its queries counted against the storm bound.
     pub ec_floods: Storms,
+    /// The last drain stopped at its bound with an event still pending:
+    /// the loop drains again without waiting for an SCI (`sci::catch_up`).
+    pub ec_more: bool,
     /// Whether the capsule holds the Global Lock now, through \_GL or a
     /// Lock field, so an EC access inside it does not ask again.
     pub lock_held: bool,

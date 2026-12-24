@@ -39,6 +39,8 @@ pub enum Kind {
     EcFaulted,
     GpeCut,
     GpeArmed,
+    /// The EC had more events than one pass reads (`ec::serve`).
+    EcBehind,
 }
 
 #[derive(Debug, Default)]

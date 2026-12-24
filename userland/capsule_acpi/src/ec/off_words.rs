@@ -35,6 +35,11 @@ pub(crate) const EVAL_STOPPED: &[u8] = b"The firmware's code ran past its ten se
     waiting on the embedded controller and was stopped: what it was reading is not known \
     this time";
 
+/// Said when one pass met more events than it reads (`MAX_QUERIES`): the
+/// rest are read on the loop's next turn, not left for the EC's next SCI.
+pub(crate) const BEHIND: &[u8] = b"The embedded controller had more events waiting than one \
+    pass reads (32): the rest are read at once, none left behind";
+
 const WAITING: &[u8] = b"The embedded controller stopped answering: the battery, charger, \
     lid and temperature readings that go through it are not read until it is asked again \
     shortly";

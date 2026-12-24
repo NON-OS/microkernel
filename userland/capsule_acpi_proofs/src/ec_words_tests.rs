@@ -120,3 +120,11 @@ fn a_timeout_says_the_time_it_had() {
         }
     }
 }
+
+#[test]
+fn a_pass_that_met_more_events_says_so_with_the_bound_it_holds() {
+    let w = core::str::from_utf8(off_words::BEHIND).unwrap();
+    let bound = format!("({})", nonos_aml::ec::MAX_QUERIES);
+    assert!(w.starts_with("The embedded controller had more events waiting"), "{w}");
+    assert!(w.contains(&bound) && w.ends_with("none left behind") && w.len() < 256, "{w}");
+}
