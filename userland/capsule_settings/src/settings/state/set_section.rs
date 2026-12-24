@@ -33,6 +33,7 @@ pub fn set_section(state: &mut State, section: Section) {
     if section != Section::Wifi {
         clear_passphrase(state);
     }
+    state.wifi_diag.sign_in_open &= section == Section::Network;
     state.section = section;
     state.editing = false;
     if matches!(section, Section::Wifi | Section::Network) {

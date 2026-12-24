@@ -20,7 +20,7 @@
 //! nothing goes out to find out, and nothing is opened for the person. Its
 //! golden holds the page as it reads then.
 
-use nonos_app_skeleton::{KEY_END, KEY_PAGE_DOWN};
+use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
@@ -31,6 +31,7 @@ use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::live_net::{
     link_note, link_state, NO_INTERNET, NO_LEASE, SIGN_IN, SIGN_IN_WHY,
 };
+use settings_screen_proofs::settings::ui::sign_in_page::{dialog, BODY, TITLE};
 use settings_screen_proofs::wifi::reach_read::{says_no_internet, says_sign_in};
 use settings_screen_proofs::wifi::{Lease, NetStatus};
 
@@ -75,7 +76,7 @@ fn a_network_that_leads_nowhere_says_so_and_one_that_does_says_connected() {
 
 #[test]
 fn the_words_are_plain() {
-    for words in [NO_INTERNET, SIGN_IN, SIGN_IN_WHY] {
+    for words in [NO_INTERNET, SIGN_IN, SIGN_IN_WHY, TITLE, BODY] {
         let low = words.to_lowercase();
         for jargon in ["dns", "dhcp", "gateway", "portal", "captive", "probe", "lease"] {
             assert!(!low.contains(jargon), "{words}: {jargon}");
@@ -103,7 +104,7 @@ fn a_network_wanting_a_sign_in_says_so_and_opens_nothing() {
     s.wifi_diag.sign_in = true;
     assert!(said(&s) == (SIGN_IN.to_string(), Tone::Warn));
     assert_eq!(link_note(&s), Some(SIGN_IN_WHY));
-    assert!(SIGN_IN_WHY.contains("opens no page by itself"));
+    assert!(SIGN_IN_WHY.contains("which NØNOS does not open"));
     assert_eq!(link_note(&bound(true)), None);
     let mut out = bound(false);
     out.wifi_diag.sign_in = true;
@@ -166,4 +167,78 @@ pub fn matches_its_golden() {
     crate::power::key(&mut s, KEY_END);
     crate::power::key(&mut s, KEY_PAGE_DOWN);
     check("settings_network_no_internet", &crate::power::shot(&s));
+}
+
+fn wants_sign_in() -> State {
+    let mut s = bound(true);
+    s.wifi_diag.sign_in = true;
+    s
+}
+
+/*
+ * What such a network asks, and why its page is not opened, was nowhere to
+ * be read. S on the Network page now opens a page that says so, only when
+ * asked, and it closes on Escape, Enter, Space or a press.
+ */
+#[test]
+fn s_opens_the_sign_in_page_only_when_asked_and_it_closes() {
+    let mut s = wants_sign_in();
+    let before = crate::power::shot(&s).px;
+    crate::power::key(&mut s, b's' as u32);
+    assert!(s.wifi_diag.sign_in_open);
+    assert!(crate::power::shot(&s).px != before, "the page is drawn");
+    let cursor = s.cursor[s.section.index()];
+    crate::power::key(&mut s, KEY_DOWN);
+    assert_eq!(s.cursor[s.section.index()], cursor, "no key reaches the page under it");
+    assert!(s.wifi_diag.sign_in_open);
+    for close in [KEY_ESC, KEY_ENTER, 0x20] {
+        crate::power::key(&mut s, b'S' as u32);
+        assert!(s.wifi_diag.sign_in_open);
+        crate::power::key(&mut s, close);
+        assert!(!s.wifi_diag.sign_in_open, "{close:#x} closes it");
+    }
+}
+
+#[test]
+fn s_opens_nothing_where_there_is_nothing_to_explain() {
+    let mut no_sign_in = bound(true);
+    crate::power::key(&mut no_sign_in, b's' as u32);
+    assert!(!no_sign_in.wifi_diag.sign_in_open);
+    let mut elsewhere = wants_sign_in();
+    elsewhere.section = Section::General;
+    crate::power::key(&mut elsewhere, b's' as u32);
+    assert!(!elsewhere.wifi_diag.sign_in_open);
+}
+
+/// The page is read whole at every text size: nothing of it is cut.
+/// Called from the one test that changes the text size.
+pub fn the_sign_in_page_is_read_whole_at_every_text_size() {
+    use nonos_toolkit::widgets::Rect;
+    for step in 0..text_scale::step_count() {
+        let s = crate::power::general(step);
+        let at = Rect { x: 0, y: 0, w: s.win_w, h: s.win_h };
+        assert!(!dialog().cut(at), "text step {step}");
+    }
+}
+
+// The page and its keys open nothing and send nothing: no program is
+// started, no connection made, nothing asked of another service.
+#[test]
+fn the_sign_in_page_opens_nothing_and_sends_nothing() {
+    for rel in ["settings/ui/sign_in_page.rs", "settings/event/sign_in_key.rs"] {
+        let code: String = source(rel)
+            .lines()
+            .filter(|l| !l.trim_start().starts_with("//"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for word in
+            ["spawn", "launch", "browser", "connect", "ipc_call", "service_lookup", "udp", "tcp"]
+        {
+            assert!(!code.contains(word), "{rel} has {word}");
+        }
+    }
+    let status = source("settings/state/wifi/status.rs");
+    assert!(status.contains("state.wifi_diag.sign_in_open &= state.wifi_diag.sign_in;"));
+    let section = source("settings/state/set_section.rs");
+    assert!(section.contains("state.wifi_diag.sign_in_open &= section == Section::Network;"));
 }
