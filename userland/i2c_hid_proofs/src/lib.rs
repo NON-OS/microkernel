@@ -51,6 +51,13 @@ pub mod setup;
 #[path = "../../capsule_driver_i2c_hid/src/state/mod.rs"]
 pub mod state;
 
+/// Whether the gesture engine holds the clickpad button down, the flag the
+/// serving pass hands `PadQuiet::due`. The field is crate-visible in the
+/// driver, so the fuzz target reads it here.
+pub fn clickpad_held(g: &input::TouchGesture) -> bool {
+    g.was_button
+}
+
 #[cfg(test)]
 mod feature_tests;
 #[cfg(test)]

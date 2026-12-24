@@ -53,6 +53,7 @@ mod multitouch_tests;
 mod no_scan_tests;
 mod pace_tests;
 mod pace_unit_tests;
+mod pad_silence_tests;
 mod park_tests;
 mod poll_scroll_tests;
 mod poll_tests;
