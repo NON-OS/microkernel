@@ -22,6 +22,8 @@ use super::super::model::{State, WifiScan};
 use super::answer::hand_off;
 use super::pending::Work;
 use super::radio::radio_on;
+use super::refusal::scan_refusal;
+use super::scan::clear_list;
 use super::status::refresh_wifi_status;
 use super::worker_msg::Ask;
 use crate::wifi::{DriverStage, ScanOutcome};
@@ -36,6 +38,12 @@ use crate::wifi::{DriverStage, ScanOutcome};
 pub fn scan_now(state: &mut State) {
     refresh_wifi_status(state);
     if !radio_on(state) || state.wifi.joined().is_some() {
+        return;
+    }
+    // The computer's switch went off since Enter: the radio is not asked.
+    if let Some(why) = scan_refusal(true, state.wifi_diag.radio_switch_off) {
+        clear_list(state);
+        state.wifi.notice = Some(why);
         return;
     }
     match (state.wifi_diag.stage, state.wifi.driver) {

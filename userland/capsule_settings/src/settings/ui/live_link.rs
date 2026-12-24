@@ -9,14 +9,11 @@
 use nonos_wifi_client::{firmware_step_text, DriverStage, StopWhy};
 
 use crate::settings::schema::rows::Tone;
+use crate::settings::state::wifi::refusal::SWITCH_OFF;
 use crate::settings::state::State;
 
 use super::live_no_driver::no_driver;
 use super::valbuf::ValBuf;
-
-/// Said while the computer's hardware radio switch has Wi-Fi off: nothing
-/// on the page turns it back on, only the switch itself.
-pub const RADIO_SWITCH_OFF: &str = "The radio switch has Wi-Fi off";
 
 /// Which driver runs and where its link stands.
 pub fn link(b: &mut ValBuf, state: &State) -> Tone {
@@ -24,7 +21,8 @@ pub fn link(b: &mut ValBuf, state: &State) -> Tone {
         return no_driver(b, state);
     };
     if state.wifi_diag.radio_switch_off {
-        b.push_str(RADIO_SWITCH_OFF);
+        // Nothing on the page turns it back on: the switch or its key does.
+        b.push_str(SWITCH_OFF);
         return Tone::Warn;
     }
     if let Some(ssid) = state.wifi.joined() {
