@@ -23,7 +23,8 @@
 use super::boot_class::{group_class, Census, Driver, GroupClass};
 use super::boot_groups::{count, group, Group};
 use super::boot_off::{told, Why};
-use super::boot_row::{row, Row};
+use super::boot_row::row;
+use super::boot_row_rule::RowClass as Row;
 use super::boot_rule::asks;
 use super::booted::{from_usb, partition};
 use super::census::census;
@@ -78,10 +79,13 @@ fn steps() -> Outcome {
             }
             GroupClass::Ask => {}
         }
+        // The driver asked, as it was before the walk asked any of its disks.
+        let at_start = g.state.generation();
+        let serving = || g.state.is_alive() && g.state.generation() == at_start;
         for b in g.rows().filter(|&b| !super::data_drive::is_data_drive(b)) {
-            match row(b, boot.as_ref()) {
-                Row::Keep(p, t) => return Outcome::Match((b, p, t)),
-                Row::Other(p, t) => {
+            match row(b, boot.as_ref(), serving) {
+                Row::Keep((p, t)) => return Outcome::Match((b, p, t)),
+                Row::Other((p, t)) => {
                     other.get_or_insert((b, p, t));
                 }
                 Row::NotIt => {}

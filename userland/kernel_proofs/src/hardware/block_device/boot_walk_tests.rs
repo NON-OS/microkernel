@@ -63,18 +63,24 @@ fn the_asks_and_the_data_drive_rule_hold_for_every_group() {
 }
 
 #[test]
-fn a_disk_that_could_not_be_read_is_never_taken_for_one_without_nonos() {
+fn each_disk_is_read_into_the_row_rule_as_identify_saw_it() {
     let row = code(ROW);
-    let at = "(_, Seen::At { got, plan, boot: named, .. }) => { \
-              match got.err().or(plan.and_then(Result::err)) { Some(e) => Row::Unread(e), \
-              None if named => Row::Empty, None => Row::NotIt, } }";
-    assert!(row.contains(&code(at)), "a failed read passed over");
-    assert!(row.contains(&code("(_, Seen::NoSize(e) | Seen::NoTable(_, e)) => Row::Unread(e),")));
-    let not_it =
-        "(_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Row::NotIt,";
-    assert!(row.contains(&code(not_it)));
-    assert_eq!(row.matches("Row::NotIt").count(), 2, "another way to NotIt");
+    let arms = [
+        "(Found::Layout { places, tools, boot }, _) => { Asked::Layout { names_b: boot, at: (places, tools) } }",
+        "(_, Seen::At { got, plan, boot, .. }) => match got.err().or(plan.and_then(Result::err)) { \
+         Some(e) => Asked::SectorFailed { names_b: boot, e }, None => Asked::Whole { names_b: boot }, },",
+        "(_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Asked::NotFit,",
+        "(_, Seen::NoSize(e)) => Asked::NoSize(e),",
+        "(_, Seen::NoTable(_, e)) => Asked::NoTable(e),",
+    ];
+    for arm in arms {
+        assert!(row.contains(&code(arm)), "{arm}");
+    }
+    assert!(row.contains(&code("row_of(a, boot.is_some(), serving)")));
     let walk = code(WALK);
+    let serving = "let at_start = g.state.generation(); \
+                   let serving = || g.state.is_alive() && g.state.generation() == at_start;";
+    assert!(walk.contains(&code(serving)), "an empty unit judged on a driver that left");
     assert!(
         walk.contains(&code("Row::Empty => return Outcome::Off(told(Why::NoPlaces, &g, None)),"))
     );
