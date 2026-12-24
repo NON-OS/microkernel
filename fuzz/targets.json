@@ -254,6 +254,10 @@
       "target": "hotplug"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "battery"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
