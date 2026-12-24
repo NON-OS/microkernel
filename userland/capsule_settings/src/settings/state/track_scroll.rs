@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The pane's scroll kept on the keyboard cursor as it moves.
 
-use crate::settings::ui::scroll::{ensure_visible, show_cursor};
+use crate::settings::ui::scroll::ensure_visible;
 
 use super::model::State;
 use super::view_h::view_h;
@@ -23,10 +23,4 @@ use super::view_h::view_h;
 pub fn track_scroll(state: &mut State) {
     let i = state.section.index();
     state.scroll_px[i] = ensure_visible(state, state.scroll_px[i], view_h(state));
-}
-
-/// After an arrow: the row the cursor came to in view (ui/scroll.rs).
-pub fn track_cursor(state: &mut State) {
-    let i = state.section.index();
-    state.scroll_px[i] = show_cursor(state, state.scroll_px[i], view_h(state));
 }

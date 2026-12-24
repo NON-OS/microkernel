@@ -20,7 +20,9 @@
 //! the keys that change it; a change that is refused says why. Its goldens
 //! hold the page at the largest text, at its top and at its end.
 
-use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_ENTER, KEY_HOME, KEY_LEFT, KEY_RIGHT, KEY_UP};
+use nonos_app_skeleton::{
+    KEY_DOWN, KEY_END, KEY_ENTER, KEY_HOME, KEY_LEFT, KEY_PAGE_DOWN, KEY_RIGHT, KEY_UP,
+};
 use nonos_policy_proto::apps::OPTIONAL;
 use nonos_policy_proto::Field;
 use nonos_toolkit::font::ttf::text_scale;
@@ -104,6 +106,7 @@ pub fn every_control_is_reached_in_view_at_every_text_size() {
         }
         key(&mut s, KEY_END);
         assert_eq!(Some(&at(&s)), want.last());
+        assert!(under_cursor_shown(&s), "text step {step}: End hides the last control");
     }
 }
 
@@ -235,12 +238,14 @@ fn the_page_is_said_where_it_is_shown() {
 }
 
 /// The goldens at the largest text: the page's top with the cursor on the
-/// default network, and its end. Called from the one test that changes the
-/// text size.
+/// default network, and its end, the last control under the cursor and the
+/// rows under it brought up by Page Down. Called from the one test that
+/// changes the text size.
 pub fn matches_its_goldens_at_the_largest_text() {
     let mut s = known(text_scale::step_count() - 1);
     key(&mut s, KEY_HOME);
     check("settings_network_largest_top", &shot(&s));
     key(&mut s, KEY_END);
+    key(&mut s, KEY_PAGE_DOWN);
     check("settings_network_largest_end", &shot(&s));
 }
