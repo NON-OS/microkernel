@@ -35,6 +35,19 @@ pub mod tool_argv;
 #[path = "../../capsule_terminal/src/command/builtin/tool_service.rs"]
 pub mod tool_service;
 
+/* What a person reads when a program `nonos dev run` started was refused
+ * something they may grant it, the gates it reads `[CAP-DENY]` lines by, and
+ * the phrases a person grants in. */
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/jobs/dev_gates.rs"]
+pub mod dev_gates;
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/jobs/dev_refused.rs"]
+pub mod dev_refused;
+#[cfg(test)]
+#[path = "../../nonos_dev/src/words.rs"]
+pub mod dev_words;
+
 #[cfg(test)]
 mod agentproof_job_sweep_tests;
 #[cfg(test)]
@@ -52,11 +65,11 @@ mod box_missing_tests;
 #[cfg(test)]
 mod box_net_tests;
 #[cfg(test)]
-mod box_service_tests;
-#[cfg(test)]
 mod box_screen_left;
 #[cfg(test)]
 mod box_screen_tests;
+#[cfg(test)]
+mod box_service_tests;
 #[cfg(test)]
 mod box_stop_tests;
 #[cfg(test)]
@@ -65,6 +78,10 @@ mod box_sweep_tests;
 mod box_tests;
 #[cfg(test)]
 mod box_wait_tests;
+#[cfg(test)]
+mod dev_gates_tests;
+#[cfg(test)]
+mod dev_refused_tests;
 #[cfg(test)]
 mod install_follow_tests;
 #[cfg(test)]
