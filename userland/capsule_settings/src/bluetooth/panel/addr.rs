@@ -39,6 +39,6 @@ pub fn made(b: &Bond) -> &'static str {
     if b.authenticated {
         "Paired with a passkey or number checked"
     } else {
-        "Paired without a check: Just Works"
+        "Paired without a code check"
     }
 }

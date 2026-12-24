@@ -50,7 +50,7 @@ fn the_adapter_row_reads_health() {
     assert!(p.took_health(&Health { version: 1, controller: true }.write()));
     assert_eq!(controller(&p), ("Controller ready", Tone::Ok));
     assert!(p.took_health(&Health { version: 2, controller: true }.write()));
-    assert_eq!(controller(&p), ("Bluetooth service is another version", Tone::Warn));
+    assert_eq!(controller(&p), ("Bluetooth and Settings are different versions", Tone::Warn));
     assert_eq!(scanning(&answered(SCANNING, Link::SCANNING)).0, "On");
     assert_eq!(scanning(&p).0, "Off");
 }

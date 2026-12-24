@@ -35,7 +35,7 @@ fn a_mouse_pairs_by_just_works_and_moves_the_pointer() {
     assert!(seen.iter().all(|s| s.2 == Asked::None), "the page asked the user something");
     assert!(seen.iter().any(|s| s.1 == "Keyboard and mouse connected"));
     let p = &env.settings.panel;
-    assert_eq!(made(&p.bonds[0]), "Paired without a check: Just Works");
+    assert_eq!(made(&p.bonds[0]), "Paired without a code check");
     assert!(!p.has(Link::KEYS_POST), "a Just Works link posts no keys");
 }
 

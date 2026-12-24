@@ -44,7 +44,7 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       The Paired devices row reads `Paired with a passkey or number
       checked`, `Connected, battery N%`.
 - [ ] A BLE mouse: P again, then pairing mode on the mouse. It pairs with
-      nothing asked (`Paired without a check: Just Works`, [`addr.rs:42`](../../userland/capsule_settings/src/bluetooth/panel/addr.rs#L42 "Paired")); the pointer
+      nothing asked (`Paired without a code check`, [`addr.rs:42`](../../userland/capsule_settings/src/bluetooth/panel/addr.rs#L42 "Paired")); the pointer
       moves and the buttons click. A keyboard that paired by Just Works
       would not type: the log says `keys not posted: paired with no
       passkey typed` ([`att.rs:66`](../../userland/capsule_driver_bt_usb/src/link/att.rs#L66 "say")).

@@ -32,7 +32,7 @@ pub fn controller(p: &Panel) -> (&'static str, Tone) {
     match (p.reach, p.health) {
         (Reach::Unasked, _) => ("--", Tone::Idle),
         (Reach::Answered, Some(h)) if h.version != VERSION => {
-            ("Bluetooth service is another version", Tone::Warn)
+            ("Bluetooth and Settings are different versions", Tone::Warn)
         }
         (Reach::Answered, Some(h)) if h.controller => ("Controller ready", Tone::Ok),
         (Reach::Answered, _) => (NO_CONTROLLER_FOUND, Tone::Warn),

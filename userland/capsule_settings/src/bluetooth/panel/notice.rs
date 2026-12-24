@@ -29,7 +29,7 @@ pub fn done(req: &Request) -> &'static str {
         // 6 of letter E-25), so the page does not claim it stopped at once.
         OP_SCAN => "Scanning stops when the current look ends",
         OP_PAIR => "A new keyboard or mouse may pair in the next minute",
-        OP_FORGET => "Forgotten. Pairing it again needs a new pairing",
+        OP_FORGET => "Forgotten. Pair it again to use it",
         OP_ANSWER => "Answer sent",
         _ => "Done",
     }
