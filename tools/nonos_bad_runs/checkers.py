@@ -195,7 +195,7 @@ def plan_guard():
     refused = [([boot(cwd=root)], root, True),
                ([boot(build=["cargo", "build"])], root, True),
                ([boot(build=(["make", "a"], ["cargo", "build"]))], root, True),
-               ([boot(cmd=["nix", "run", "x"], build=(["nix", "run", "y"], ["make", "a"]), cwd=root)], root, True),
+               ([boot(cmd=["nix", "run", "x"], build=(guard.SEAL, ["make", "a"]), cwd=root)], root, True),
                ([boot(cmd=["nix", "run", ".#qemu", "--image", "elsewhere.img", "x"])], root, True),
                ([boot(env={"NONOS_SIGNING_KEY": "/etc/key"})], root, True),
                ([boot(cmd=["nix", "run", ".#qemu", "--image", os.path.join(TREE, "none.img"), "x"])], root, False)]
