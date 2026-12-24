@@ -53,7 +53,7 @@ pub fn lookup_in<W: Window + ?Sized>(idx: &W, id: &ObjectId) -> Option<u64> {
     let start = if first == 0 { 0 } else { be32(&head, HEADER + (first - 1) * 4)? as usize };
     let end = be32(&head, HEADER + first * 4)? as usize;
     let total = be32(&head, HEADER + 255 * 4)? as usize;
-    if start > end || end > total {
+    if start > end || end > total || !holds(idx, total) {
         return None;
     }
     let ids_at = (HEADER + FANOUT) as u64;
@@ -73,6 +73,16 @@ pub fn lookup_in<W: Window + ?Sized>(idx: &W, id: &ObjectId) -> Option<u64> {
         }
     }
     None
+}
+
+/// Whether the index is long enough for the `total` entries its fanout
+/// claims: their ids, checksums and offsets, and the two trailing digests.
+/// The claim is the file's own, so it is held to the file by reading the
+/// last byte it needs before a window sized by it is asked for.
+fn holds<W: Window + ?Sized>(idx: &W, total: usize) -> bool {
+    let tables = (total as u64).checked_mul(ID_LEN as u64 + 4 + 4);
+    let last = tables.and_then(|t| t.checked_add((HEADER + FANOUT + 2 * ID_LEN) as u64 - 1));
+    last.is_some_and(|at| idx.window(at, 1).is_ok_and(|b| b.len() == 1))
 }
 
 /// The offset of entry `n`: 31 bits in the offset table, or with the top
