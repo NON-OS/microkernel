@@ -10,7 +10,7 @@ findings, seven minor ones and four nits. Each is met; nothing is built.
 
 | # | Finding | Where it is met |
 |---|---|---|
-| B1 | The children of `cargo` and `cc` had a bound of zero, and the Done line of the plan was narrowed | A chain start of a program of the own bundle alone: depth 2, four live runs, kernel-made child roots, charged to the account of the Terminal, under the ceiling ([chain](0024-toolchains-in-a-verified-region-start-chain.md)). Done asks what it asked; its dependencies are named, the local form among them |
+| B1 | The children of `cargo` and `cc` had a bound of zero, and the Done line of the plan was narrowed | A chain start of a program of the own bundle alone: depth 2, four live runs, the root of the starter shared, charged to the account of the Terminal, under the ceiling ([chain](0024-toolchains-in-a-verified-region-start-chain.md)). Done asks what it asked; its dependencies are named, the local form among them |
 | M1 | The caps bound waived everything for a SpawnWindow caller | `TOOLCHAIN_CEILING` with `strict_missing`, no waiver, at step 13, as the last mask of the install, and at build ([bounds](0024-toolchains-in-a-verified-region-start-bounds.md#the-caps-ceiling)) |
 | M2 | A killed caller leaked heap across disk reads | The records in the entry from step 14, the hashes, chunk and bounce in a scratch of the run; the residue of the block transport bounded by `READ_HELD_MAX` ([ends](0024-toolchains-in-a-verified-region-start-ends.md#what-a-killed-caller-leaves)) |
 | M3 | The run could outlive its caller and hold `tool.P` | `ends_with` in the block of the run, read by teardown ([ends](0024-toolchains-in-a-verified-region-start-ends.md#the-run-ends-with-its-starter)) |
@@ -28,7 +28,7 @@ nine minor ones.
 |---|---|---|
 | R1 | The hashes claim was not given back after step 13 | `finish` gives it back on every return that did not settle the hashes ([ends](0024-toolchains-in-a-verified-region-start-ends.md#the-hashes-claim)); S7 test: EAGAIN at step 15, then vfs reads |
 | R2 | The block transport allocates before it yields | Not met in this round: the 8 KiB bound was false for USB, and a copied `spent` did not bound the kills. Met in the third round, C-A and C-B below. Steps 1 to 10 said to allocate without a yield; `list::held` named |
-| R3 | Child roots were neither distinct nor under `child/` | The kernel makes `<root>/child/<word>`, one component, EEXIST for a root a live run holds ([chain](0024-toolchains-in-a-verified-region-start-chain.md#the-rule)); tested |
+| R3 | Child roots were neither distinct nor under `child/` | Superseded by record G2: a child shares the root of its starter, so no child root is made to nest or collide; a root start waits while any process rooted in its tree is left, so no reclaim takes a root a child holds ([clients](0024-toolchains-in-a-verified-region-start-clients.md)); tested |
 | R4 | The dependencies of Done were wrong | The plan names the chain, the local-form record and vendored sources; Done asks what it asked |
 | R5 | The lock order of the tie was unstated | `ends_with`, written before the block is shared, read by teardown; no lock of `RUNS`. How the list selects it is C-D below |
 | R6 | A run could hold the route entry | Not met in this round: the root-first mark did nothing or could stick. Met in the third round, C-B and C-C below |

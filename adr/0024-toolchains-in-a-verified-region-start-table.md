@@ -110,12 +110,12 @@ else EACCES ([`userland/capsule_vfs/src/server/fs_gate.rs:63`](../userland/capsu
    ([`userland/capsule_vfs/src/server/fs_gate/read_only.rs:63`](../userland/capsule_vfs/src/server/fs_gate/read_only.rs#L63 "open_writes")),
    are served for `/toolchains/B` and below; a flags word that cannot be
    read is a write.
+5. `OP_STAT`, and `OP_OPEN` for read alone, of exactly `/capsules/tc-Q.nonos_id_cert.bin`,
+   `.manifest.bin` and `.zk_trailer.bin` for each Q whose tree has B in `TREE_BUNDLES`, the
+   signed files of a chain start ([clients](0024-toolchains-in-a-verified-region-start-clients.md)).
 
-Else EACCES as before; the read-only gate still answers EROFS for a write
-there, and a write on a handle opened read only stays refused by the
-handle. A child of a run is rooted inside the same tree, so it reads the
-same bundle. vfs takes the bundle from the root the kernel answers, never
-from a payload field. A rustc of a bundle takes its sysroot from its
-configuration as `--sysroot=/toolchains/B`, as rustc-test passes one
-([`compile.rs:28`](../userland/nonos_rustc/drive/compile.rs#L28 "--sysroot")),
-never from `current_exe`, which names a store path.
+Else EACCES as before; the read-only gate still answers EROFS for a write there, and a write on a
+handle opened read only stays refused by the handle. A child of a run is rooted in the root of its
+starter, so it reads the same bundle. vfs takes the bundle from the root the kernel answers, never from
+a payload field. A rustc of a bundle takes its sysroot from its configuration as `--sysroot=/toolchains/B`, as rustc-test passes one
+([`compile.rs:28`](../userland/nonos_rustc/drive/compile.rs#L28 "--sysroot")), never from `current_exe`, which names a store path.

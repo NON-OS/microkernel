@@ -1,7 +1,7 @@
 # ADR 0024, start tests: each test and the planted revert it catches
 
 Part of the [start](0024-toolchains-in-a-verified-region-start.md) amendment of ADR 0024. Accepted with conditions after its security review, each met on these pages; not built.
-The units are on the [units](0024-toolchains-in-a-verified-region-start-units.md) page; the tests of the chain are at the end of this page, its rule on the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page.
+The units are on the [units](0024-toolchains-in-a-verified-region-start-units.md) page; the tests of the chain are at the end of this page, its rule on the [chain](0024-toolchains-in-a-verified-region-start-chain.md) page. The test table of the [clients](0024-toolchains-in-a-verified-region-start-clients.md) record is part of this page, and Done counts it.
 
 A planted revert is a change to the code under test that the test must
 fail on. Each is planted once before its unit lands, by hand or by the
@@ -54,7 +54,7 @@ mutant lane, and the failing run is recorded with the unit.
 | Unit | Test | What it proves | Planted revert it catches |
 |---|---|---|---|
 | S8 | `kernel_proofs/src/process/local_build/chain_rule_tests.rs` | each row of the rule, its errno and order; depth 2 starts, depth 3 is EPERM; the fifth live run is EAGAIN at step 3 and at step 18; another bundle is EPERM; no chain record or a local build is EPERM | the depth test made `<= 2` |
-| S8 | same file | the root is `<root>/child/<word>`; a word with `/` or `..` is EINVAL; a word a live run of the chain holds is EEXIST | the distinct check dropped |
+| S8 | same file | the child is rooted at the root of its starter with the `cwd=` it asked; a path outside that root, one that leaves it by `..`, or one past 255 bytes is EINVAL | the child rooted at the path it asked |
 | S8 | same file | the slot makes a chain start EAGAIN at steps 3 and 11 while an entry of the route is `Live` or `Dying` and for 1 s after the last is freed; a dead tid or a lapsed slot does not; a lapsed tid takes it again at once | the slot timed from when it was taken |
 | S8 | `kernel_proofs/src/stage_books/chain_spent_tests.rs` | `make_dying` sets `spent` in the shared cell, on the orphan and on the stale reclaim; N threads of one run, each killed mid-stage, leave one orphan, and every later chain start is EPERM | `spent` set in `orphan` alone |
 | S8 | `kernel_proofs/src/stage_books/hold_tests.rs`, extended | the `ChainState` reference leaves the entry with the records and is dropped with the lock let go | the reference dropped inside the hold |
