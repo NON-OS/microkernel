@@ -16,6 +16,7 @@ registered in `fuzz/targets.json` under `ci`.
 | `media_query` | A media query list from an attribute or an @media prelude at any viewport; min- and max- bounds on width and height only turn on, or off, as the viewport grows |
 | `page_image` | An image a page serves through the decode path of the browser: SVG, ICO, JPEG, WebP, PNG, GIF and BMP |
 | `url` | Any text as an address: refused, or a URL that writes back as itself, and joins that never panic |
+| `omnibox` | Any text in the address bar, edited by any keys: blank does nothing, an address is an http(s) URL that reads as itself (http only for a local or onion host) or a scheme the loader refuses, never `javascript:` loaded; a search reads back exactly with no byte that starts another parameter; the editor stays within `MAX_LEN` on character boundaries |
 | `webfont` | WOFF2 and WOFF unwrapping, the face parse, and text measured and drawn in an installed face |
 | `gpos` | the GPOS kerning readers over any bytes as a face, held to their lookup and subtable bounds |
 | `data_uri` | the data: URI decoder of image and font sources: a payload never decodes past its bound, and any bytes written as a percent-encoded or base64 URI decode back to themselves |

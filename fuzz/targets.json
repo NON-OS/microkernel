@@ -858,6 +858,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "omnibox"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "http_response"
     },
     {

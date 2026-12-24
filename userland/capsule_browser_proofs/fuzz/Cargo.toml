@@ -105,6 +105,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "omnibox"
+path = "fuzz_targets/omnibox.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "http_response"
 path = "fuzz_targets/http_response.rs"
 test = false
