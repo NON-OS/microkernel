@@ -19,7 +19,7 @@
 use nonos_bt_proto::{Asked, Link};
 use nonos_libc::mk_uptime_ms;
 
-use crate::bluetooth::panel::{failed_by, failed_words, window, Panel, Reach, DIGITS};
+use crate::bluetooth::panel::{failed_line, window, Panel, Reach, DIGITS};
 use crate::settings::schema::rows::Tone;
 
 use super::valbuf::ValBuf;
@@ -78,8 +78,9 @@ fn six(b: &mut ValBuf, before: &str, n: u32, after: &str) {
 pub(super) fn last_failed(b: &mut ValBuf, p: &Panel) -> Tone {
     match p.failed.filter(|_| p.reach == Reach::Answered) {
         Some(f) => {
-            b.push_str(failed_by(f.by_peer));
-            b.push_str(failed_words(f.reason));
+            let (by, words) = failed_line(f, p.passkey_asked);
+            b.push_str(by);
+            b.push_str(words);
             Tone::Warn
         }
         None if p.reach == Reach::Answered => {

@@ -50,6 +50,9 @@ pub struct Panel {
     pub listed_ms: Option<i64>,
     /// Why the last pairing failed, as FAILED says.
     pub failed: Option<Failed>,
+    /// This window's pairing asked for a passkey (shown or typed), so a
+    /// mismatch then was a wrong passkey. Cleared by the next PAIR.
+    pub passkey_asked: bool,
     /// The controller row as last said on serial (`controller_news`).
     pub said_controller: Option<&'static str>,
     /// The pairing failure, and the closed window, last said on serial
@@ -78,6 +81,7 @@ impl Panel {
             window_closed: false,
             listed_ms: None,
             failed: None,
+            passkey_asked: false,
             said_controller: None,
             said_failed: None,
             said_closed: false,

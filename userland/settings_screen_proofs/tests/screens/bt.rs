@@ -1,0 +1,98 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Pairing on the Bluetooth page by keyboard alone, and what it says when a
+//! pairing fails: the digits a device shows typed with the number keys, a
+//! wrong passkey, and a device lost mid-pairing. Its goldens hold the page
+//! typing a passkey at the largest text, and a device lost at the usual
+//! (at the largest, a long value is still cut until rows wrap).
+
+use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
+use nonos_bt_proto::ops::{SCANNING, SECURING};
+use nonos_bt_proto::{Asked, Failed, Health, Link, VERSION};
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::design::text_role::TextRole;
+use nonos_toolkit::font::ttf::text_scale;
+use nonos_toolkit::widgets::text;
+use settings_screen_proofs::bluetooth::panel::{failed_line, Reach};
+use settings_screen_proofs::settings::section::Section;
+use settings_screen_proofs::settings::state::State;
+use settings_screen_proofs::settings::ui::note_wrap::note_w;
+
+use crate::golden::check;
+use crate::power::{general, key, shot};
+
+/// The Bluetooth page with a controller up, a pairing window open, and the
+/// link at `state` with `flags`.
+fn bluetooth(step: u8, state: u8, flags: u8) -> State {
+    let mut s = general(step);
+    s.section = Section::Bluetooth;
+    s.bt.reach = Reach::Answered;
+    s.bt.health = Some(Health { version: VERSION, controller: true });
+    s.bt.link = Some(Link { state, flags: flags | Link::WINDOW | Link::SCANNING, place: 0 });
+    s
+}
+
+/// A device that asks for the digits it shows: typed with the number keys,
+/// one taken back with Backspace, and the row shows each as it is typed.
+fn typing(step: u8) -> State {
+    let mut s = bluetooth(step, SECURING, Link::WAITING);
+    assert!(s.bt.took_asked(&Asked::Enter.write()));
+    for code in [b'4', b'8', b'1', b'9'].map(u32::from) {
+        key(&mut s, code);
+    }
+    key(&mut s, KEY_BACKSPACE);
+    key(&mut s, u32::from(b'5'));
+    assert_eq!(s.bt.digits.as_bytes(), b"4815", "typed by keyboard");
+    s
+}
+
+/// A device that went out of range mid-pairing, as FAILED tells it, the
+/// pane paged down by keyboard to the pairing card.
+fn lost(step: u8) -> State {
+    let mut s = bluetooth(step, SCANNING, 0);
+    assert!(s.bt.took_failed(&Failed::write(Some(GONE))));
+    key(&mut s, KEY_PAGE_DOWN);
+    s
+}
+
+const GONE: Failed = Failed { reason: 0x08, by_peer: false, lost: true };
+
+/// Every line a failed pairing can read, each within the half of the row the
+/// toolkit gives a value at the usual text, so none is cut there.
+fn failure_lines_fit() {
+    let s = general(1);
+    let half = note_w(s.win_w) / 2;
+    let px = scale().font(TextRole::Body.px());
+    for reason in 0..=0xff {
+        for (by_peer, lost) in [(false, false), (true, false), (false, true)] {
+            for passkey in [false, true] {
+                let line = failed_line(Failed { reason, by_peer, lost }, passkey);
+                let line = [line.0, line.1].concat();
+                let w = text::width(&line, px);
+                assert!(w <= half, "{line:?} is {w} px, the value has {half}");
+            }
+        }
+    }
+}
+
+/// Held in the Power test: the text size is one setting for the process.
+pub fn pairing_by_keyboard_matches_its_goldens() {
+    failure_lines_fit();
+    check("settings_bt_typing_largest", &shot(&typing(text_scale::step_count() - 1)));
+    check("settings_bt_lost_usual", &shot(&lost(1)));
+    text_scale::set_steps(1);
+}
