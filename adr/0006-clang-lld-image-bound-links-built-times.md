@@ -23,7 +23,9 @@ times of a link itself, as Linux does.
 - The handler: [`settimes.rs:62`](../userland/capsule_vfs/src/server/handlers/settimes.rs#L62 "set_link_times") sets the link
   when asked not to follow, with the one root dispatch holds for the
   request; the NOFOLLOW stat writes the modified, accessed and birth
-  times ([`stat.rs:100`](../userland/capsule_vfs/src/server/handlers/stat.rs#L100 "link_body")).
+  times ([`stat.rs:100`](../userland/capsule_vfs/src/server/handlers/stat.rs#L100 "link_body")), and the C library
+  reads each from its own word
+  ([`link_stat.c:47`](../userland/nonos_musl/overlay/src/nonos/link_stat.c#L47 "mtime")), st_ctime the modified time.
 - The tests:
   [`vfs_link_times_tests.rs:113`](../userland/fs_proofs/src/vfs_link_times_tests.rs#L113 "the_maker_sets_the_times_of_its_link_and_the_named_file_keeps_its_own")
   sets both times, then each with the other omitted;
