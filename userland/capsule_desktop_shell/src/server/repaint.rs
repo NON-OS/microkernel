@@ -74,6 +74,20 @@ pub fn repaint_dropdown(ctx: &mut Context, was: Option<Rect>) {
     super::trusted_band::sync(ctx);
 }
 
+/// The bar's tooltip shown, taken away or gone to the other icon: the bar
+/// and the tooltip where it was, `was`, and where it is now
+/// (render/topbar/tip.rs), in the parts a drop-down's change takes.
+pub fn repaint_tip(ctx: &mut Context, was: Option<Rect>) {
+    let bar = area(menubar_rect(ctx.width));
+    let now = crate::render::topbar::tip_rect(ctx).map(area);
+    let (parts, n) = dropdown_parts(bar, was.map(area), now);
+    let Some(parts) = owed_parts(ctx, &parts[..n], dock_owed(ctx)) else {
+        return repaint(ctx);
+    };
+    show_parts(ctx, parts);
+    super::trusted_band::sync(ctx);
+}
+
 /// `changed` and what else this frame owes the screen in part
 /// (state/taskbar/part_frame.rs); None when it is owed whole. `dock_owed`:
 /// the dock shown or hidden since it was drawn, and this frame not the

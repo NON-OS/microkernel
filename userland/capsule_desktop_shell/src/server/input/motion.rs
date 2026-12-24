@@ -82,6 +82,15 @@ pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
         }
         return true;
     }
+    // The pointer onto or off the bar's battery or network icon shows or
+    // takes away its tooltip: the bar and the tooltip where it was and
+    // where it is now are composed again (render/topbar/tip.rs).
+    let tip = crate::render::topbar::icon_at(ctx, x, y);
+    if tip != ctx.bar_tip {
+        let was = crate::render::topbar::tip_rect(ctx);
+        ctx.bar_tip = tip;
+        super::super::repaint::repaint_tip(ctx, was);
+    }
     super::super::tile_hover::moved(ctx, x, y);
     crate::server::dock_hooks::hover(ctx, y as u32);
     true

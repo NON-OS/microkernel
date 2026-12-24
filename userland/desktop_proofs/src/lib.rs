@@ -99,7 +99,7 @@ mod shell_palette_tests;
 mod shell_views;
 pub use shell_views::{
     shell_dock_view, shell_layer, shell_menu_rows, shell_menu_view, shell_page_tabs,
-    shell_prompt_buttons, shell_prompt_view, shell_toast_view,
+    shell_prompt_buttons, shell_prompt_view, shell_tip_view, shell_toast_view,
 };
 pub mod shell_pkg_prompt;
 pub use shell_pkg_prompt::server;

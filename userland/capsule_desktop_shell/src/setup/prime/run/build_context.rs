@@ -59,6 +59,7 @@ pub fn build_context(
         desktop_items: alloc::vec::Vec::new(),
         desk_ui: crate::state::ctx::desk_ui::DeskUi::new(),
         menubar: crate::state::new_menubar_state(),
+        bar_tip: None,
         pending: crate::state::ctx::pending::Pending::new(),
         trusted: crate::state::trusted::Trusted::default(),
         dialog_focus: crate::state::dialog_keys::DialogFocus::new(),
