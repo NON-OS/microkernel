@@ -16,7 +16,7 @@
 
 use alloc::{vec, vec::Vec};
 
-use super::wire::{errno, frame, BODY_OFF, HDR_LEN};
+use super::wire::{errno, frame, wait_ms, BODY_OFF, HDR_LEN};
 use crate::io::{Error, ErrorKind, Result};
 
 const SOCKETS_NAME: &[u8] = b"net.sockets";
@@ -24,8 +24,11 @@ const SOCKETS_NAME: &[u8] = b"net.sockets";
 pub(crate) fn port() -> Result<u32> {
     let mut p = 0u32;
     let mut owner = 0u32;
-    let rc =
-        nonos_libc::slice::service::service_lookup_into(&SOCKETS_NAME, Some(&mut p), Some(&mut owner));
+    let rc = nonos_libc::slice::service::service_lookup_into(
+        &SOCKETS_NAME,
+        Some(&mut p),
+        Some(&mut owner),
+    );
     if rc != 0 {
         return Err(Error::new(ErrorKind::NotFound, "net.sockets unavailable"));
     }
@@ -35,7 +38,7 @@ pub(crate) fn port() -> Result<u32> {
 pub(crate) fn call(port: u32, op: u16, body: &[u8], reply_cap: usize) -> Result<Vec<u8>> {
     let tx = frame(op, body);
     let mut rx = vec![0u8; BODY_OFF + reply_cap];
-    let rc = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let rc = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], wait_ms(op));
     if rc < HDR_LEN as i64 {
         return Err(Error::new(ErrorKind::Other, "net.sockets ipc failed"));
     }
