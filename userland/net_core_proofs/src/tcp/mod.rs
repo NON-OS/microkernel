@@ -24,7 +24,7 @@ pub(crate) mod link;
 mod listen_arm_tests;
 mod listen_gate_tests;
 mod listen_table_tests;
-mod listeners;
+pub(crate) mod listeners;
 mod liveness_tests;
 mod orphan_tests;
 pub(crate) mod pair;
