@@ -23,7 +23,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_acpi
 # the EC, and nothing that acts beyond them (src/release/rule.rs).
 CAPSULE_CARGO_FEATURES   := release-power-only
 
-CAPSULE_IPC_PEERS        := desktop_shell driver.gpio0 driver.i2c_hid0 driver.i2c_pci0 driver.ps2_kbd0 driver.spi_hid0 net.dns net.sockets power vfs_pool
+CAPSULE_IPC_PEERS        := app.settings app.settings.1 app.settings.2 desktop_shell driver.gpio0 driver.i2c_hid0 driver.i2c_pci0 driver.ps2_kbd0 driver.spi_hid0 net.dns net.sockets power vfs_pool
 CAPSULE_LABEL            := Firmware events
 CAPSULE_SUMMARY          := Battery, buttons, lid and other firmware events.
 include nonos-mk/capsule.mk
