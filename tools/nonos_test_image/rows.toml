@@ -282,13 +282,14 @@ pass = ['regex:\[LOG\] \[ACPI\] sleep: S3 (yes|no), S0 idle offered (yes|no) \(F
 [[row]]
 # The ACPI service reads a thermal zone past its passive trip point (an SSDT
 # QEMU adds, capsule_acpi/test/thermal_passive_ssdt.py) and says so in plain
-# words; the zone is below _HOT and _CRT, so nothing shuts down.
+# words, and turns on the fan past its _AC0 and says its _FST; the zone is
+# below _HOT and _CRT, so nothing shuts down.
 id = "acpi-thermal-passive"
 steps = "userland/capsule_acpi/test/thermal-passive.steps"
 machine = ["--lane", "acpi-thermal-passive"]
 # Its table changes what every row on the machine sees: no other row shares it.
 alone = true
-pass = ["line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
+pass = ["line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "line:[ACPI] fan \\_SB_.FAN0 on", "line:[ACPI] Fan \\_SB_.FAN0 is on, turning at 1800 RPM", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
 
 [[row]]
 # The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,

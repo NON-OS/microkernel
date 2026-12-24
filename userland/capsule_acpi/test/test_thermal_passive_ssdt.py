@@ -41,7 +41,7 @@ class ThermalPassiveSsdt(unittest.TestCase):
     def test_its_length_and_checksum_are_a_tables(self):
         self.assertEqual(self.kept[:4], b"SSDT")
         self.assertEqual(int.from_bytes(self.kept[4:8], "little"), len(self.kept))
-        self.assertEqual(len(self.kept), 94)
+        self.assertEqual(len(self.kept), 180)
         self.assertEqual(sum(self.kept) & 0xFF, 0)
         self.assertEqual(self.kept[10:16], b"NONOS ")
         self.assertEqual(self.kept[16:24], b"TZPASSIV")
@@ -59,6 +59,8 @@ class ThermalPassiveSsdt(unittest.TestCase):
         self.assertLess(t["_TMP"], t["_HOT"])
         self.assertLess(t["_TMP"], t["_CRT"])
         self.assertLess(t["_HOT"], t["_CRT"])
+        # Past the fan's level too, so the fan is turned on and said.
+        self.assertGreaterEqual(t["_TMP"], t["_AC0"])
         # The range the ACPI service believes (nonos_aml thermal/temp.rs).
         self.assertTrue(all(2232 <= v <= 4732 for v in t.values()))
 
@@ -69,6 +71,17 @@ class ThermalPassiveSsdt(unittest.TestCase):
         self.assertEqual(body.count(bytes([0x5B, 0x85])), 1)
         for name, value in gen.TRIPS:
             self.assertIn(name.encode() + bytes([0x00, 0xA4, 0x0B]) + value.to_bytes(2, "little"), body)
+
+    def test_the_zone_names_its_fan_and_the_fan_reports_its_speed(self):
+        body = self.kept[gen.HEADER_LEN:]
+        self.assertIn(b"_AL0" + bytes([0x12]), body)
+        self.assertIn(b"\\" + bytes([0x2E]) + b"_SB_FAN0", body)
+        self.assertEqual(body.count(bytes([0x5B, 0x82])), 1, "one device")
+        self.assertIn(b"_HID" + bytes([0x0C]) + gen.FAN_HID.to_bytes(4, "little"), body)
+        fst = bytes([0x12, 0x08, 0x03, 0x00, 0x0A, gen.FAN_LEVEL, 0x0B]) + gen.FAN_RPM.to_bytes(2, "little")
+        self.assertIn(b"_FST" + bytes([0x00, 0xA4]) + fst, body)
+        for m in (b"_PS0", b"_PS3"):
+            self.assertIn(bytes([0x14, 0x06]) + m + bytes([0x00]), body, m)
 
     def test_a_long_body_takes_a_two_byte_length(self):
         self.assertEqual(gen.pkg_length(b"\0" * 62)[:1], bytes([63]))

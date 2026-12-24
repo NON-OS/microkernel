@@ -21,10 +21,11 @@
 //! two that shut the machine down.
 
 use crate::consts::{at, Consts};
+use crate::fan::parse_fst;
 use crate::load::Aml;
 use crate::probe::Probe;
 use crate::tests::platform::run::evaluator;
-use crate::thermal::{judge, temperature, trips, zones};
+use crate::thermal::{active_devices, judge, temperature, trips, zones};
 
 const SSDT: &[u8] = include_bytes!("../../../../capsule_acpi/test/thermal-passive.aml");
 
@@ -44,4 +45,12 @@ fn the_fixture_zone_is_passive_and_neither_hot_nor_critical() {
     assert_eq!(temp, 60_050);
     let v = judge(&t, temp, &[]);
     assert!(v.passive && !v.hot && !v.critical, "{v:?}");
+    assert_eq!(t.active, [55_050]);
+    assert_eq!(v.active, [true], "past the fan's level");
+    let fan = at(&aml, "\\_SB.FAN0").expect("its fan");
+    assert_eq!(active_devices(&mut aml, &mut evaluator(&mut probe), tz, 0), [fan]);
+    let fst = aml.ns.child(fan, *b"_FST").expect("_FST");
+    let o = evaluator(&mut probe)(&mut aml, fst, vec![]).expect("_FST runs");
+    let s = parse_fst(&o).expect("a fan status");
+    assert_eq!((s.control, s.rpm), (Some(50), Some(1800)));
 }
