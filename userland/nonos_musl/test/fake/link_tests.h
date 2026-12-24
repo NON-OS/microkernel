@@ -5,7 +5,8 @@
  *
  * The link tests (link_tests.c, link_refusal_tests.c, link_stat_tests.c,
  * list_link_tests.c, list_link_page_tests.c, link_unlink_tests.c,
- * link_move_tests.c), for the table of tests.c by call_tests.h.
+ * link_move_tests.c, hard_link_tests.c, hard_link_fd_tests.c), for the table
+ * of tests.c by call_tests.h.
  * link_lstat_none goes first: it holds that a process which has made no
  * link asks no NOFOLLOW stat, and each test runs in a process of its own
  * under run.sh.
@@ -20,7 +21,10 @@ int link_lstat_none(void), link_lstat(void), link_lost_reply(void), link_realpat
 int list_link_type(void), list_link_nul(void), list_link_merge(void), list_link_old(void);
 int list_link_pages(void), list_link_full(void), link_unlink_dir(void), link_unlink_open(void);
 int link_rename_dangling(void), link_rename_onto(void), link_open_nofollow(void), link_open_unnoted(void);
-int link_utimens(void);
+int link_utimens(void), hard_names(void), hard_mounts(void), hard_empty_path(void), hard_rooted(void);
+int hard_implicit(void), hard_numbers(void);
+/* The trees of the hard link tests, and that no second name was left. */
+int hard_tree(void), hard_untouched(void);
 
 /* The children of dir as "name=k " with k one of l d f, and the d_off of
  * off_of; 0, or the errno of the open or a read. */
@@ -40,6 +44,9 @@ void list_serve(int i, const char *bytes, unsigned long len);
 	{ "list_link_full", list_link_full }, { "link_unlink_dir", link_unlink_dir }, \
 	{ "link_unlink_open", link_unlink_open }, { "link_rename_dangling", link_rename_dangling }, \
 	{ "link_rename_onto", link_rename_onto }, { "link_open_nofollow", link_open_nofollow }, \
-	{ "link_open_unnoted", link_open_unnoted }, { "link_utimens", link_utimens },
+	{ "link_open_unnoted", link_open_unnoted }, { "link_utimens", link_utimens }, \
+	{ "hard_names", hard_names }, { "hard_mounts", hard_mounts }, \
+	{ "hard_empty_path", hard_empty_path }, { "hard_rooted", hard_rooted }, \
+	{ "hard_implicit", hard_implicit }, { "hard_numbers", hard_numbers },
 
 #endif
