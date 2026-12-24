@@ -16741,10 +16741,14 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/services/registry/nics.rs",
+   "userland/capsule_net_dhcp/src",
+   "userland/capsule_net_dns/src",
+   "userland/capsule_net_ip/src",
+   "userland/capsule_net_l2/src",
    "userland/capsule_net_ntp/src/util.rs",
-   "userland/capsule_net_udp/src/protocol",
-   "userland/capsule_net_udp/src/server/parse_req.rs",
-   "userland/capsule_net_udp/src/server/respond.rs",
+   "userland/capsule_net_tcp/src",
+   "userland/capsule_net_udp/src",
    "userland/net_proofs/shim",
    "userland/udp_proofs"
   ],

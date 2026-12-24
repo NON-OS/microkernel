@@ -35,4 +35,6 @@ mod refusal_tests;
 pub mod ntp_util;
 
 #[cfg(test)]
+mod legacy_wait_tests;
+#[cfg(test)]
 mod ntp_wait_tests;
