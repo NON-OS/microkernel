@@ -70,6 +70,54 @@ fn a_rebuilt_stack_forgets_every_connection() {
     assert!(t.alloc(A, 2).is_some(), "the places are free again");
 }
 
+/*
+ * Every app reaches net.core through net.sockets, so two apps' connections
+ * have one owner. After the table was forgotten, the old handle named the
+ * connection that took its slot next: one app read and wrote another's
+ * stream. A handle carries the era it was made in, and an old one names
+ * nothing.
+ */
+#[test]
+fn an_old_handle_names_no_connection_after_the_table_is_forgotten() {
+    const SOCKETS: u32 = 70;
+    let mut t = Conns::new();
+    t.begin_era(9);
+    let first_app = t.alloc(SOCKETS, 100).unwrap();
+    t.forget_all();
+    let second_app = t.alloc(SOCKETS, 200).unwrap();
+    assert_eq!(first_app & 0xffff, second_app & 0xffff, "the same slot again");
+    assert_eq!(t.get(first_app, SOCKETS), None, "the old handle reached the new stream");
+    assert!(!t.is_passive(first_app, SOCKETS));
+    t.free(first_app, SOCKETS);
+    assert_eq!(t.get(second_app, SOCKETS), Some(200), "the old handle closed the new stream");
+}
+
+#[test]
+fn a_restarted_net_core_refuses_the_handles_of_the_one_before() {
+    let mut before = Conns::new();
+    before.begin_era(0x1234);
+    let held = before.alloc(A, 1).unwrap();
+    let mut after = Conns::new();
+    after.begin_era(0x4321);
+    assert_eq!(after.alloc(A, 2).map(|h| h & 0xffff), Some(held & 0xffff));
+    assert_eq!(after.get(held, A), None);
+    after.begin_era(0);
+    assert_eq!(after.era(), 1, "era 0 is never handed out");
+}
+
+/* Listener handles begin at 2^30 (listeners/table.rs); a connection handle
+ * of any era stays below, or one would be taken for a listener. */
+#[test]
+fn a_connection_handle_of_any_era_stays_below_the_listeners() {
+    for era in [0x3fff, 0x4000, 0xc000, 0xffff] {
+        let mut t = Conns::new();
+        t.begin_era(era);
+        while let Some(h) = t.alloc([A, B][usize::from(t.held_by(A) >= 16)], 1) {
+            assert!(h < 0x4000_0000, "era {era:#x} gave {h:#x}");
+        }
+    }
+}
+
 #[test]
 fn a_rebuilt_stack_forgets_every_port() {
     let mut t = Binds::new();
