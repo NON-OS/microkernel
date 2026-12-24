@@ -17,7 +17,12 @@
 //! The live layout numbers, stashed in state each paint, and the listing's
 //! `Pane` read back from them.
 
-use super::layout::{content_w, metrics};
+use nonos_toolkit::widgets::text;
+
+use super::layout::{content_w, font, metrics, px, ROW_NAME_PX};
+use super::list_cols::keep_names;
+use super::paint_row::TAG_GAP;
+use super::paint_row_tile::name_dx;
 use super::pane::Pane;
 use super::state::{State, ViewKind};
 
@@ -32,6 +37,7 @@ pub fn measure(state: &mut State, win_h: u32) {
             state.row_h = m.row_h;
             let avail = win_h.saturating_sub(m.first_row_y + m.footer_h);
             state.view_rows = (avail / m.row_h).max(1) as usize;
+            keep_names(name_need(state));
         }
         ViewKind::Grid => {
             state.grid_cols = (content_w(state.win_w) / m.grid_cell_w).max(1);
@@ -40,6 +46,14 @@ pub fn measure(state: &mut State, win_h: u32) {
             state.view_rows = (rows * state.grid_cols) as usize;
         }
     }
+}
+
+/// The name column the widest name of the listing needs, set as a row sets
+/// it: past its tile, and clear of the tags beside it.
+fn name_need(state: &State) -> u32 {
+    let name_px = font(ROW_NAME_PX);
+    let names = state.entries.iter().map(|e| text::width(e.label.trim_end_matches('/'), name_px));
+    name_dx() + names.max().unwrap_or(0) + px(TAG_GAP)
 }
 
 /// The listing as the painters lay it out at the size last painted.

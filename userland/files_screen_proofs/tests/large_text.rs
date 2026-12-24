@@ -17,14 +17,15 @@
 //! The Files window at every Text size on a 1024x768, 1080p, 1440p and 2160p
 //! canvas: the rail's wordmark is a whole word; Home's bands stack without
 //! one running into the next; the sidebar's rows stand clear of each other,
-//! each group label above the row it heads; the info panel's lines stack
-//! clear and each value is said whole; a grid card holds at every size each
-//! name it holds at the usual size; and the key help says every key whole, on
-//! as many pages as it needs, which Space turns. At the largest size, Home, a
-//! list, the grid and each page of the help are drawn on the 1080p and the
-//! 1024x768 canvas and checked against their goldens. Its own binary, so the
-//! text size and the scale race no other test. SETUP_GOLDEN=update refreshes
-//! the frames.
+//! each group label above the row it heads; a list row says its name whole
+//! while a meta column can give way, and the info panel says it whole once
+//! none can; the info panel's lines stack clear and each value is said whole;
+//! a grid card holds at every size each name it holds at the usual size; and
+//! the key help says every key whole, on as many pages as it needs, which
+//! Space turns. At the largest size, Home, a list, the grid and each page of
+//! the help are drawn on the 1080p and the 1024x768 canvas and checked
+//! against their goldens. Its own binary, so the text size and the scale race
+//! no other test. SETUP_GOLDEN=update refreshes the frames.
 
 #[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
@@ -47,10 +48,14 @@ use files_screen_proofs::fm::info_file::file_rows;
 use files_screen_proofs::fm::info_geom::info_geom;
 use files_screen_proofs::fm::info_row::kv_under;
 use files_screen_proofs::fm::info_sizes::{SEC_PX, SUB_PX, TITLE_PX};
-use files_screen_proofs::fm::layout::{font, metrics, px, GRID_NAME_PX, KV_PX};
+use files_screen_proofs::fm::layout::{content_w, content_x, font, metrics, px};
+use files_screen_proofs::fm::layout::{GRID_NAME_PX, KV_PX, ROW_NAME_PX};
 use files_screen_proofs::fm::layout_measure::measure;
+use files_screen_proofs::fm::list_cols::cols;
 use files_screen_proofs::fm::manifest::manifest;
 use files_screen_proofs::fm::paint::paint;
+use files_screen_proofs::fm::paint_row::TAG_GAP;
+use files_screen_proofs::fm::paint_row_tile::row_tile;
 use files_screen_proofs::fm::sidebar_brand::{brand_px, brand_room, brand_word};
 use files_screen_proofs::fm::sidebar_metrics::line_box;
 use files_screen_proofs::fm::sidebar_model::SideKind;
@@ -150,6 +155,32 @@ fn brand_whole(at: &str, steps: u8) {
         word == "NØNOS Files" || (steps > 1 && word == "Files"),
         "{at}: the wordmark reads {word:?}"
     );
+}
+
+/// A list row says its name whole while a meta column is left to give way;
+/// a name cut once every one has, the info panel beside the list says whole
+/// when the cursor is on its row.
+fn list_names_whole((w, h): (u32, u32), at: &str) {
+    let s = sized(states::documents_list, (w, h));
+    let c = cols(content_x(), content_w(w));
+    let metas = c.cols[1..].iter().any(|col| col.shown());
+    let mut px_buf = vec![0u32; (w * h) as usize];
+    let fb = &mut PaintBuffer { pixels: &mut px_buf, stride_words: w, width: w, height: h };
+    for (i, entry) in s.entries.iter().enumerate() {
+        let name = entry.label.trim_end_matches('/');
+        let room = c.tag_end.saturating_sub(row_tile(fb, entry, 0, c.tile_x) + px(TAG_GAP));
+        if text::width(name, font(ROW_NAME_PX)) <= room {
+            continue;
+        }
+        assert!(!metas, "{at}: the list cuts {name:?} beside a meta column");
+        let mut s2 = sized(states::documents_list, (w, h));
+        s2.cursor = i;
+        let Some(g) = info_geom(&s2, w, h) else { panic!("{at}: no panel beside {name:?}") };
+        assert!(
+            text::width(name, font(TITLE_PX)) <= g.w,
+            "{at}: neither the list nor the panel says {name:?} whole"
+        );
+    }
 }
 
 fn line(size: f32) -> u32 {
@@ -272,6 +303,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
             help_says_every_key(size.0, size.1, &at, steps);
             info_stacks(&sized(states::documents_list, size), &at);
             brand_whole(&at, steps);
+            list_names_whole(size, &at);
             let held = grid_holds(size);
             for name in &usual[CANVASES.iter().position(|c| *c == (dw, dh)).unwrap_or(0)] {
                 assert!(
