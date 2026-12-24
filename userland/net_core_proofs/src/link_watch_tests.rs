@@ -65,3 +65,37 @@ fn the_link_is_asked_once_a_second_on_the_clock() {
     assert!(!w.due(500 + WATCH_EVERY_MS - 1));
     assert!(w.due(500 + WATCH_EVERY_MS));
 }
+
+/* A driver that died answers nothing, and its link was shown up for good,
+ * the lease with it. No answer for SILENT_DOWN_MS is a link down; an answer
+ * again is the link back, and DHCP asks for the lease again. */
+#[test]
+fn a_driver_silent_for_five_seconds_is_a_link_down() {
+    let mut w = LinkWatch::new();
+    for t in [0, 1_000, 2_000, 3_000, 4_000] {
+        assert_eq!(w.observe(t, 7, None), None, "silent {t} ms");
+    }
+    assert_eq!(w.observe(5_000, 7, None), Some(Change::Dropped));
+    assert_eq!(w.observe(6_000, 7, None), None, "said once");
+    assert_eq!(w.observe(7_000, 7, Some(true)), Some(Change::Returned));
+}
+
+#[test]
+fn an_answer_between_silences_starts_the_wait_again() {
+    let mut w = LinkWatch::new();
+    assert_eq!(w.observe(0, 7, None), None);
+    assert_eq!(w.observe(4_000, 7, Some(true)), None);
+    assert_eq!(w.observe(5_000, 7, None), None);
+    assert_eq!(w.observe(9_000, 7, None), None, "four seconds since the answer");
+    assert_eq!(w.observe(10_000, 7, None), Some(Change::Dropped));
+}
+
+#[test]
+fn a_link_down_or_a_new_card_shows_no_lease() {
+    let relink = include_str!("../../capsule_net_core/src/iface/relink.rs");
+    let dropped = relink.find("Some(Change::Dropped) => {").expect("no drop arm");
+    let cleared = relink.find("state::set_lease(None);").expect("no lease cleared");
+    assert!(dropped < cleared && cleared < relink.find("Some(Change::Returned)").unwrap());
+    let store = include_str!("../../capsule_net_core/src/state/store.rs");
+    assert!(store.contains("if replaced {\n        super::set_lease(None);"));
+}

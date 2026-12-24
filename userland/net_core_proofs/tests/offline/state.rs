@@ -24,6 +24,9 @@ pub mod globals;
 pub mod types;
 pub use access::*;
 
+#[path = "../../../capsule_net_core/src/state/lease.rs"]
+mod lease;
+pub use lease::set_lease;
 #[path = "../../../capsule_net_core/src/state/store.rs"]
 pub mod store;
 pub use super::handles as orphans;
