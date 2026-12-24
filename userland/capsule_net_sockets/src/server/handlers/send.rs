@@ -17,7 +17,7 @@
 //! SEND: a shut write half refuses; loopback and tunnel streams may hold the
 //! reply; a datagram to a loopback address is delivered here, never sent.
 
-use crate::clients::{tcp, udp};
+use crate::clients::udp;
 use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SEND};
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_send::send_mixnet;
@@ -61,6 +61,14 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             None => return,
         }
     }
+    // A stream net.tcp has no room for is held, never waited for here.
+    if sock.kind == Kind::Stream && sock.transport_handle != 0 {
+        let owed = super::send_held::Owed { ipc: current(), request_id: req.request_id };
+        match super::send_held::send(key, sock.transport_handle, &body[4..], owed) {
+            Some(errno) => return status(pid, req, errno, tx),
+            None => return crate::watch::rearm_after(key, crate::watch::table::WRITE),
+        }
+    }
     let errno = send_socket(sock, &body[4..]);
     if errno != E_OK {
         // Not taken now: room to send is news to a watcher.
@@ -71,11 +79,6 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn send_socket(sock: Socket, payload: &[u8]) -> u16 {
     match sock.kind {
-        Kind::Stream if sock.transport_handle != 0 => {
-            tcp::send(state::tcp(), sock.transport_handle, payload)
-                .map(|_| E_OK)
-                .map_or(E_NO_TRANSPORT, |errno| errno)
-        }
         Kind::Datagram => match (sock.local, sock.remote) {
             // To this machine: queued here, never a frame (loopback/). A
             // datagram no socket takes is dropped, as UDP drops it.

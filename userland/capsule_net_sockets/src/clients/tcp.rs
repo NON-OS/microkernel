@@ -50,7 +50,7 @@ pub fn accept(port: u32, handle: u32) -> Result<(u32, Option<crate::protocol::Pe
     crate::protocol::read_accept(&out[..n.min(out.len())]).ok_or(4)
 }
 
-pub use super::tcp_send::send;
+pub use super::tcp_send::offer;
 
 pub fn recv(port: u32, handle: u32, out: &mut [u8]) -> Result<usize, u16> {
     // State how much can be held. A read takes bytes out of the socket, so
