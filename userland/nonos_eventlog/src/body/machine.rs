@@ -22,10 +22,12 @@ use crate::bytes::{Cursor, Put};
 use crate::error::LogError;
 
 /// The kinds of action a box refuses, in the order its `[BOX]` report
-/// lists them (capsule_linux `boxed/kind.rs`).
-pub const BOX_KINDS: usize = 9;
-pub const BOX_KIND_NAMES: [&str; BOX_KINDS] =
-    ["write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved"];
+/// lists them (capsule_linux `boxed/kind.rs`), BOX REPORT v2's ten. A
+/// record of v1 holds the first nine.
+pub const BOX_KINDS: usize = 10;
+pub const BOX_KIND_NAMES: [&str; BOX_KINDS] = [
+    "write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved", "memory",
+];
 
 /// One `[BOX]` report: the policy hash of the box, how many of each kind of
 /// action it refused, whether the program started, and its exit status.
@@ -64,10 +66,20 @@ impl<'a> BoxRun<'a> {
     }
 
     pub fn decode(c: &mut Cursor<'a>) -> Result<BoxRun<'a>, LogError> {
+        Self::decode_counts(c, BOX_KINDS)
+    }
+
+    /// A record of BOX REPORT v1 (kind `BoxRun`): nine counts, and no memory
+    /// refusal, as v1 had no memory ceiling.
+    pub fn decode_v1(c: &mut Cursor<'a>) -> Result<BoxRun<'a>, LogError> {
+        Self::decode_counts(c, BOX_KINDS - 1)
+    }
+
+    fn decode_counts(c: &mut Cursor<'a>, kinds: usize) -> Result<BoxRun<'a>, LogError> {
         let started = decode_flag(c.u8()?)?;
         let exit = c.u32()? as i32;
         let mut refused = [0u32; BOX_KINDS];
-        for n in refused.iter_mut() {
+        for n in refused.iter_mut().take(kinds) {
             *n = c.u32()?;
         }
         Ok(BoxRun { started, exit, refused, policy: c.array()?, preset: c.text()? })

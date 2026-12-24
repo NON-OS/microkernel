@@ -59,7 +59,7 @@ pub fn every_kind() -> Vec<Event<'static>> {
         Event::BoxRun(BoxRun {
             started: true,
             exit: 1,
-            refused: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            refused: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
             policy: [4; 32],
             preset: "strict",
         }),

@@ -22,7 +22,7 @@ pub fn machine() -> Vec<(&'static str, Event<'static>)> {
     let boxed = BoxRun {
         started: true,
         exit: 1,
-        refused: [0, 2, 0, 0, 0, 0, 1, 0, 0],
+        refused: [0, 2, 0, 0, 0, 0, 1, 0, 0, 0],
         policy: [1; 32],
         preset: "strict",
     };

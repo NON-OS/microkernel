@@ -91,11 +91,16 @@ body = "pid u32, code i32"
 
 [kinds.box_run]
 number = 0x0304
+# BOX REPORT v1: read, never written; its memory count reads as 0.
 body = "started flag, exit i32, refused u32[9] (write network exec jit display models call barred unserved), policy u8[32], preset text"
 
 [kinds.compute_load]
 number = 0x0305
 body = "busy_permille u16 (0..=1000), processes u32, mem_kb u64"
+
+[kinds.box_run_v2]
+number = 0x0306
+body = "started flag, exit i32, refused u32[10] (write network exec jit display models call barred unserved memory), policy u8[32], preset text"
 
 [kinds.engine_stats]
 number = 0x0401

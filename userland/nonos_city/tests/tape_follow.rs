@@ -54,7 +54,7 @@ fn the_numbers_are_the_citys() {
     let boxed = BoxRun {
         started: true,
         exit: 0,
-        refused: [2, 0, 0, 0, 0, 0, 0, 0, 1],
+        refused: [2, 0, 0, 0, 0, 0, 0, 0, 1, 0],
         policy: [0; 32],
         preset: "",
     };
@@ -64,4 +64,21 @@ fn the_numbers_are_the_citys() {
         (s.agents, s.working, s.buildings, s.districts, s.capsules, s.refusals),
         (2, 1, 2, 1, 1, 4)
     );
+}
+
+/// A box's memory refusals, BOX REPORT v2's tenth kind, are in the City's
+/// tally and its count of refusals as every other kind is.
+#[test]
+fn a_memory_refusal_is_tallied_with_the_other_kinds() {
+    let mut c = City::new();
+    let boxed = BoxRun {
+        started: true,
+        exit: 1,
+        refused: [0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+        policy: [0; 32],
+        preset: "strict",
+    };
+    c.apply_event(1, &Event::BoxRun(boxed));
+    assert_eq!(c.boxes[9], 3);
+    assert_eq!(Stats::of(&c).refusals, 3);
 }
