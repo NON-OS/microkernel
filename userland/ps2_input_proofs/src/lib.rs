@@ -29,6 +29,9 @@
 //! that lands late and gets taken for the controller configuration, and an
 //! aux port with nothing behind it that echoes forever.
 
+// The driver's lines are formatted with alloc, as in the capsule.
+extern crate alloc;
+
 #[path = "../../capsule_driver_ps2_input/src/constants/mod.rs"]
 pub mod constants;
 #[path = "../../capsule_driver_ps2_input/src/discover.rs"]

@@ -30,6 +30,7 @@ mod keymap_tests;
 mod keypad_tests;
 mod led_tests;
 mod lock_tests;
+mod mouse_drop_tests;
 mod mouse_queue_tests;
 mod mouse_sync_tests;
 mod mouse_tests;

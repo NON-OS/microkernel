@@ -20,6 +20,10 @@
 
 #[path = "../../../capsule_driver_ps2_input/src/mouse/axis.rs"]
 mod axis;
+#[path = "../../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
+#[path = "../../../capsule_driver_ps2_input/src/mouse/dropped.rs"]
+mod dropped;
 #[path = "../../../capsule_driver_ps2_input/src/mouse/event.rs"]
 pub mod event;
 #[path = "../../../capsule_driver_ps2_input/src/mouse/packet.rs"]
@@ -31,6 +35,7 @@ mod post;
 #[path = "../../../capsule_driver_ps2_input/src/mouse/ring.rs"]
 pub mod ring;
 
+pub use dropped::MouseDrops;
 pub use parser::MouseParser;
 pub use post::publish as publish_mouse;
 pub use ring::MouseRing;
