@@ -1,0 +1,46 @@
+# usercopy_proofs
+
+Host tests for the kernel's copies between its own buffers and user memory,
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:29`](src/lib.rs#L29 "src/usercopy/mod.rs")):
+the range policy, the four-level walk with its access and memory checks, the
+page by page transfer through the directmap, and the typed and heap readers
+over it.
+
+The paging, the directmap, the memory map and SMP are replaced by
+`src/model.rs`. Every page table and frame is an aligned host allocation named
+by its host address, so the directmap of the model starts at zero
+([`memory.rs:7`](src/memory.rs#L7 "DIRECTMAP_BASE")). The model builds its tables with its own index
+arithmetic and the descriptor constructors of the kernel tree, never with the
+walk under test. It keeps the frames made as memory for `covers_ram`
+([`model.rs:43`](src/model.rs#L43 "pub fn covers_ram")), and its serve point
+([`model.rs:48`](src/model.rs#L48 "pub fn serve")) runs a hook a test sets: another CPU's unmap,
+landing where a copy answers TLB shootdowns.
+
+The properties live in `src/check.rs` and draw every choice from bytes, so
+the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questions:
+
+- `paths` ([`check.rs:168`](src/check.rs#L168 "pub fn paths")): a window of user pages, each absent,
+  readable, writable, the kernel's alone or a device window, at an ordinary
+  address, at the top of user space or at page zero, and ranges near it, in
+  the kernel half or wrapping. Every path (validate, copy in and out, the
+  heap and typed readers) answers as an independent reading of the policy
+  and the page states does ([`check.rs:73`](src/check.rs#L73 "pub fn expected")); an
+  accepted copy moves exactly its range, and a refused one moves no byte
+  either way.
+- `unmapped` ([`check.rs:256`](src/check.rs#L256 "pub fn unmapped")): one page of a run is
+  taken out at a serve point of a copy under way, half the time the page a
+  copy is on when it first stops to serve ([`check.rs:276`](src/check.rs#L276 "first_stop")).
+  No byte reaches the frame after it left
+  ([`check.rs:314`](src/check.rs#L314 "a byte reached a frame")), a refused copy has moved a
+  prefix and nothing else, and a reader answers with every byte or none.
+
+`src/tests/edges.rs` names the cases: a range that wraps, one that ends one
+byte into the kernel half with its user part mapped, a gap in the middle, a
+table at each level that withholds user access, each leaf by its own bits, a
+2 MiB block at any offset and into the page after it, the typed readers, and
+the bounds this crate states against those of the kernel.
+
+```sh
+cd userland/usercopy_proofs
+cargo test
+```

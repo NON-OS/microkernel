@@ -1,0 +1,5 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Host tests of the copy paths.
+
+mod drawn;
+mod edges;

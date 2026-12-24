@@ -1,0 +1,17 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host-runnable proofs for the kernel's user memory copies (src/usercopy):
+# the range policy, the page walk, the page by page transfer and the typed
+# and heap readers, included via #[path] and run over a model of physical
+# memory whose frames and page tables are host pages, named by their host
+# address as the directmap names a frame by its physical one.
+[package]
+name = "usercopy_proofs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
