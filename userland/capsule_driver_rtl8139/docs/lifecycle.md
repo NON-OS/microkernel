@@ -13,6 +13,11 @@ A transmit watchdog runs on every send: frames in flight with the link up
 and none finished for 6 s is a hung transmitter, and the part is reset and
 started over under the same station address, Bus Master staying on.
 
+net.core asks for the link every second (`OP_LINK_STATUS`). The first
+answer, and each that differs from the one last said, is said once on the
+console: `rtl8139: link up`, or `rtl8139: link down: the cable is out, or
+nothing answers at its other end`.
+
 Teardown is stop, reset, Bus Master off (the masked Command write, which
 names the bit it changes; the plain one only ORs bits on), then
 `MkDeviceRelease`, which is the real guard: it clears Bus Master with a

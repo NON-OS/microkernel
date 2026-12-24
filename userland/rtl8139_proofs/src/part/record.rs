@@ -22,7 +22,7 @@ use nonos_libc::{Deadline, Port};
 use crate::constants::dma::TX_HANG_MS;
 use crate::constants::MAC_LEN;
 use crate::pio::Pio;
-use crate::setup::Driver;
+use crate::setup::{Driver, LinkSaid};
 
 pub const DEVICE: u64 = 1;
 pub const PIO_GRANT: u64 = 3;
@@ -58,5 +58,6 @@ pub fn driver_over(rx_user_va: u64) -> Driver {
         pio: Pio::new(PIO_GRANT),
         mac: [0; MAC_LEN],
         tx_watch: Deadline::after_ms(TX_HANG_MS),
+        link_said: LinkSaid::new(),
     }
 }

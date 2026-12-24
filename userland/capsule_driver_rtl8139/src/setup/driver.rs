@@ -21,6 +21,7 @@
 
 use nonos_libc::Deadline;
 
+use super::LinkSaid;
 use crate::constants::MAC_LEN;
 use crate::pio::Pio;
 
@@ -41,6 +42,8 @@ pub struct Driver {
     /// Falls due once frames have sat in flight with the link up and no
     /// completion for TX_HANG_MS; renewed on every sign of life.
     pub tx_watch: Deadline,
+    /// The link state last said on the console (`link_said`).
+    pub link_said: LinkSaid,
 }
 
 impl Driver {

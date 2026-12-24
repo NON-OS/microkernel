@@ -55,12 +55,19 @@ mod finish_tests;
 #[cfg(test)]
 mod ipc_tests;
 #[cfg(test)]
+mod link_line_tests;
+#[cfg(test)]
 mod memory_space_tests;
 #[cfg(test)]
 mod order;
 /// The modelled part behind the port grant, for the tests and the fuzz crate.
 #[cfg(any(test, feature = "fuzzing"))]
 pub mod part;
+/// The console lines and replies the shim keeps, for the fuzz crate.
+#[cfg(feature = "fuzzing")]
+pub mod shim {
+    pub use nonos_libc::{line_up_requests, replies, take_logged};
+}
 #[cfg(test)]
 mod predecessor_tests;
 #[cfg(test)]

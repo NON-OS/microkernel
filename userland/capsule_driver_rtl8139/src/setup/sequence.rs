@@ -22,7 +22,7 @@ use crate::discover::Found;
 use crate::pio::Pio;
 
 use super::driver::Driver;
-use super::{claim, dma, pci, pio_grant};
+use super::{claim, dma, pci, pio_grant, LinkSaid};
 
 /// Claim the card discovery found, with Bus Master off until the bring-up
 /// has reset the part, and take its grants. A failing step gives back what
@@ -48,5 +48,6 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
         pio: Pio::new(pio.grant_id),
         mac: [0u8; MAC_LEN],
         tx_watch: Deadline::after_ms(TX_HANG_MS),
+        link_said: LinkSaid::new(),
     })
 }

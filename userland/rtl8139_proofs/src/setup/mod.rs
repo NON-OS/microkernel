@@ -24,6 +24,8 @@ mod claim;
 pub mod dma;
 #[path = "../../../capsule_driver_rtl8139/src/setup/driver.rs"]
 mod driver;
+#[path = "../../../capsule_driver_rtl8139/src/setup/link_said.rs"]
+mod link_said;
 #[path = "../../../capsule_driver_rtl8139/src/setup/pci.rs"]
 mod pci;
 #[path = "../../../capsule_driver_rtl8139/src/setup/pio_grant.rs"]
@@ -34,5 +36,6 @@ pub mod rollback;
 mod sequence;
 
 pub use driver::Driver;
+pub use link_said::LinkSaid;
 pub use pci::command;
 pub use sequence::run;
