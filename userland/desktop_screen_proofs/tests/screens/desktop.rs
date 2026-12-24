@@ -86,6 +86,19 @@ const BATTERY: [(&str, Option<u8>, i64); 2] = [
     ),
 ];
 
+/// A thermal zone past its passive mark at 92 °C, as the ACPI service
+/// carries it in the battery word (bit 15, the degrees in bits 32-39): the
+/// bar says so left of the battery.
+const RUNNING_HOT: i64 = 1 << 15 | 92 << 32;
+
+/// The bar, as the word sets it.
+fn bar(_: &mut Context) {}
+
+/// The heat frames: a name and the Text size step (the largest when none),
+/// on a battery at 57% discharging with 77 minutes left.
+const HEAT: [(&str, Option<u8>); 2] =
+    [("desktop_25_running_hot", Some(1)), ("desktop_26_running_hot_largest", None)];
+
 /// The pointer on the bar's battery, its tooltip showing.
 fn battery_tip(c: &mut Context) {
     c.bar_tip = Some(BarIcon::Battery);
@@ -184,6 +197,11 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
         text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
         set_battery_state(word);
         check(name, &top(shot(CANVASES[0], battery_tip)));
+    }
+    set_battery_state(57 | PRESENT | DISCHARGING | AC_KNOWN | minutes(77) | RUNNING_HOT);
+    for (name, step) in HEAT {
+        text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
+        check(name, &top(shot(CANVASES[0], bar)));
     }
     text_scale::set_steps(1);
     set_battery_state(-19);

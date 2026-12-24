@@ -17,8 +17,9 @@
 //! The right-hand status cluster: battery (a gauge for a reading, plain
 //! words for no battery or an unreadable one, in the warning colour when
 //! low), network and the date-time stamp, all from live readings, set
-//! straight on the bar with no tile behind them. The tray's labels sit just
-//! left of it.
+//! straight on the bar with no tile behind them. The machine's heat, when a
+//! zone is past a mark, sits just left of it (`heat`), the tray's labels left
+//! of that.
 
 use super::battery_glyph::battery_glyph;
 use super::cluster::cluster_x;
@@ -52,7 +53,8 @@ pub(super) fn status(ctx: &Context) {
     let Some(mut x) = cluster_x(ctx, btext, when) else {
         return;
     };
-    super::tray::tray(ctx, x);
+    let room = super::heat::heat(ctx, x);
+    super::tray::tray(ctx, room);
     let glyph_y = bar.y + (bar.h - 12 * glyph_scale()) / 2;
     let text_y = top_y_centered(bar.y, bar.h, STATUS_PX);
     if !btext.is_empty() {

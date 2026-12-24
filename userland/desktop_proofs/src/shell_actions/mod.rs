@@ -43,6 +43,10 @@ pub mod says;
 #[path = "../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 pub mod battery_text;
 
+// The machine's heat in words, from the ACPI service's THERMAL answer.
+#[path = "../../../capsule_desktop_shell/src/state/indicators/heat_text.rs"]
+pub mod heat_text;
+
 // net_core's answer to whether the bound network leads past itself.
 #[path = "../../../capsule_desktop_shell/src/state/indicators/reach_reply.rs"]
 pub mod reach_reply;
