@@ -1508,6 +1508,8 @@
    "userland/capsule_net_anon/src/directory/verify/counted.rs",
    "userland/capsule_net_anon/src/directory/verify/span.rs",
    "userland/capsule_net_anon/src/directory/verify/spki.rs",
+   "userland/capsule_net_anon/src/link/bind",
+   "userland/capsule_net_anon/src/link/certs.rs",
    "userland/capsule_net_anon/src/link/constants.rs",
    "userland/capsule_net_anon/src/link/ed_cert",
    "userland/capsule_net_anon/src/link/step.rs",

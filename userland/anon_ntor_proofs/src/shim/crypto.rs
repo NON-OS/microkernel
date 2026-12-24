@@ -29,3 +29,14 @@ mod sha1_once;
 pub use crate::sha256::digest as sha256_software;
 pub use nonos_aes::Ctr128Be;
 pub use sha1_once::sha1_digest;
+
+/// SHA-256 as the capsule asks the crypto pool for it, here from its own
+/// software digest.
+pub fn sha256(data: &[u8]) -> Result<[u8; 32], ()> {
+    Ok(crate::sha256::digest(data))
+}
+
+/// The Ed25519 check of crypto/digest.rs, from the same crate.
+pub fn ed25519_verify(public: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> bool {
+    nonos_ed25519::verify(public, message, &nonos_ed25519::Signature::from_bytes(signature))
+}

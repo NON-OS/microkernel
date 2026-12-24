@@ -14,9 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The link files the onion certificate check reuses, and the check that
+//! binds a TLS session to a relay (link_bind_tests).
 
-//! The two link files the onion certificate check reuses.
-
+#[path = "../../../capsule_net_anon/src/link/bind/mod.rs"]
+pub mod bind;
+#[path = "../../../capsule_net_anon/src/link/certs.rs"]
+pub mod certs;
 #[path = "../../../capsule_net_anon/src/link/constants.rs"]
 pub mod constants;
 #[path = "../../../capsule_net_anon/src/link/ed_cert/mod.rs"]

@@ -53,6 +53,7 @@ mod guard_rule_tests;
 mod join_more_tests;
 mod join_tests;
 mod keccak_tests;
+mod link_bind_tests;
 mod link_step_tests;
 mod microdesc_tests;
 mod ntor_tests;
