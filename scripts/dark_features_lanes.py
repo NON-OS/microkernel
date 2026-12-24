@@ -41,9 +41,11 @@ MATRIX_LIST = re.compile(r'^(\s+)features:\s*\n((?:\1\s+(?:-\s+[A-Za-z0-9_,-]+|#
 # one Nix list: kernelFeatureSets = [ "a,b" "c" ];
 NIX_SETS = re.compile(r'kernelFeatureSets\s*=\s*\[([^\]]*)\]')
 # The flake's profiles (tools/nix/config.nix) name their kernel features in
-# `kernel = [ "a" "b" ];`, and add one by rule as `lib.optional (...) "name"`.
+# `kernel = [ "a" "b" ];`, and add one by rule as `lib.optional (...) "name"`
+# or several as `lib.optionals (...) [ "a" "b" ]`.
 NIX_KERNEL = re.compile(r'\bkernel\s*=\s*\[([^\]]*)\]')
 NIX_OPTIONAL = re.compile(r'lib\.optional\b[^\n]*\)\s*"([A-Za-z0-9_-]+)"')
+NIX_OPTIONALS = re.compile(r'lib\.optionals\b[^\n\[]*\)\s*\[([^\]\n]*)\]')
 
 def features_table(text):
     """name -> features it enables, from the [features] section only."""
@@ -66,7 +68,7 @@ def lane_features(root):
             matrix = [item.split("-", 1)[1] for _, block in MATRIX_LIST.findall(text)
                       for item in block.split("\n")
                       if "-" in item and not item.lstrip().startswith("#")]
-            nix = [item for block in NIX_SETS.findall(text) + NIX_KERNEL.findall(text)
+            nix = [item for block in NIX_SETS.findall(text) + NIX_KERNEL.findall(text) + NIX_OPTIONALS.findall(text)
                    for item in re.findall(r'"([^"]+)"', block)] + NIX_OPTIONAL.findall(text)
             for m in (FLAG.findall(text) + BUILD_CALL.findall(text)
                       + MAKE_FEATURES.findall(text) + matrix + nix):
