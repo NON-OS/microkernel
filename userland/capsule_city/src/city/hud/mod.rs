@@ -17,7 +17,7 @@
 //! what the mode in play shows.
 
 mod agents;
-mod agora;
+pub(crate) mod agora;
 mod approvals;
 mod display;
 mod fault;
