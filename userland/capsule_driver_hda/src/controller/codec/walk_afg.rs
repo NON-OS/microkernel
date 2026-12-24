@@ -44,6 +44,11 @@ pub fn find_afg(link: &mut Link, cad: u8) -> HdaResult<Option<u8>> {
     let mut i = 0u8;
     while i < count && i < FG_CAP {
         let nid = start.wrapping_add(i);
+        // Seven bits name a node in a verb; a group past them would be
+        // asked as another node.
+        if nid > 0x7f {
+            break;
+        }
         if param(link, cad, nid, PARAM_FUNCTION_GROUP_TYPE)? & 0xff == FUNCTION_GROUP_AUDIO {
             return Ok(Some(nid));
         }

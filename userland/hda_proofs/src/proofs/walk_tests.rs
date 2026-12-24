@@ -55,3 +55,14 @@ fn a_codec_claiming_255_function_groups_is_asked_about_no_more_than_the_cap() {
         "the walk did not stop at the cap"
     );
 }
+
+#[test]
+fn an_audio_group_past_the_nodes_a_verb_can_name_is_not_taken() {
+    // Every answer reads as one subnode at 0x80, and as an audio group.
+    let bar = window();
+    let (corb, rirb) = rings(0x0080_0001);
+    let _controller = run(&bar, corb_engine);
+    let mut link = link_over(&bar, corb.base(), rirb.base());
+    assert_eq!(find_afg(&mut link, 0), Ok(None));
+    assert_eq!(bar.wrote16(crate::constants::CORBWP as usize), 1, "node 0x80 was asked about");
+}
