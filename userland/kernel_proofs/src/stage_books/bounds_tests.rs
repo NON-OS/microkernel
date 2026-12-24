@@ -88,7 +88,7 @@ fn the_entries_rate_gate_and_records() {
     assert_eq!(e.iter().map(|x| x.0).sum::<usize>(), STAGE_ENTRIES);
     assert_eq!((STAGE_RATE, GATE_TRIES, RECORDS_MAX), (8, 8, 4));
     assert_eq!(RECORDS_BYTES_MAX, 2 * RECORD_MAX + TRAILER_MAX + ARGS_MAX);
-    assert_eq!(STAGE_ENTRIES * RECORDS_BYTES_MAX, 25_690_112);
+    assert_eq!(STAGE_ENTRIES * RECORDS_BYTES_MAX, 27_525_120);
     assert_eq!(CLASSES.map(Class::index), [0, 1, 2]);
 }
 

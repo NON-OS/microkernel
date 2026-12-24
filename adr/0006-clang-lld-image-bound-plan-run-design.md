@@ -48,9 +48,9 @@ name has a `tree_of_name`, and for no other ([`spec.rs:119`](../src/userspace/to
 [`run_named`](../src/userspace/tool_capsules/run.rs#L42 "run_named"), the
 route of `MkToolRun`, calls `tool_parent::holds` of
 `current_process_id` for such a name before it looks up the entry
-([`run.rs:64`](../src/userspace/tool_capsules/run.rs#L64 "tool_parent::holds")),
+([`run.rs:70`](../src/userspace/tool_capsules/run.rs#L70 "tool_parent::holds")),
 so the answer does not depend on whether the image carries the tool,
-then passes Caller ([`run.rs:69`](../src/userspace/tool_capsules/run.rs#L69 "StartedBy::Caller")).
+then passes Caller ([`run.rs:75`](../src/userspace/tool_capsules/run.rs#L75 "StartedBy::Caller")).
 
 **The name and the signed namespace agree.** A `ToolStart` is chosen by
 service name, the peer rule and the mask by signed namespace. So
@@ -74,7 +74,7 @@ names it (condition 6 of the
 
 **The self-test rule.** `StartedBy::Kernel` is named in one function:
 [`run_embedded_for_kernel`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel"),
-compiled only under `nonos-tool-selftest` ([`run.rs:101`](../src/userspace/tool_capsules/run.rs#L101 "nonos-tool-selftest"))
+compiled only under `nonos-tool-selftest` ([`run.rs:107`](../src/userspace/tool_capsules/run.rs#L107 "nonos-tool-selftest"))
 and called only by the boot self-test of init ([`tool_selftest.rs:31`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel")).
 It has no caller, so it runs no `holds`; `admits` refuses every start to
 a tool the kernel started, and the mask of unit 4b keeps LocalSign and

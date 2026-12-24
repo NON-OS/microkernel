@@ -54,7 +54,13 @@ fn mk_tool_run_copies_the_environment_once_and_parses_it_before_the_start() {
 fn every_args_to_argv_of_a_start_parses_the_header() {
     let exact = flat(CHILD);
     let made = at(&exact, "pub(super)fnexact_argv(args:&[u8])->Result<");
-    let raw = at(&exact, "letraw:alloc::vec::Vec<&[u8]>=args.split(|&b|b==0).collect();");
+    let big =
+        "lettoo_big=LoadError::StartEnv(crate::process::core::start_env::EnvRefused::TooBig);";
+    assert!(made < at(&exact, big), "past the words E2BIG, as Linux and cargo read it");
+    let raw = at(
+        &exact,
+        "letraw=crate::process::core::argv_text::split_words(args,true).ok_or(too_big)?;",
+    );
     let parsed = at(&exact, "StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;");
     let text =
         at(&exact, "crate::process::core::argv_text::text_words(&raw).ok_or(LoadError::Args)");
@@ -63,7 +69,12 @@ fn every_args_to_argv_of_a_start_parses_the_header() {
     assert!(flat(COPY).contains("argv:super::child::exact_argv(args)?,"));
     assert!(flat(LOCAL).contains("argv:super::child::exact_argv(args)?,"));
     let load = flat(ARGS);
+    let raw = at(
+        &load,
+        "letraw=split_words(args,false).ok_or(LoadError::StartEnv(EnvRefused::TooBig))?;",
+    );
     let parsed = at(&load, "StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;");
+    assert!(raw < parsed, "the words counted before they are read");
     assert!(parsed < at(&load, "letwords=text_words(&raw).ok_or(LoadError::Args)?;"));
     for lossy in [CHILD, ARGS] {
         assert!(!lossy.contains("from_utf8_lossy"), "a word rewritten past its bound");

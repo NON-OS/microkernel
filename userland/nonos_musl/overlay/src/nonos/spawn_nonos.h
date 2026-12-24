@@ -33,6 +33,11 @@ int __nonos_spawn(pid_t *res, const char *path, int search,
  * a kernel without the stdio routes took the signed form without them. */
 long __nonos_spawn_send(const char *base, const char *root, uint32_t *routes, const char *blob, size_t blen);
 
+/* start_blob.c: the start blob of a child, in *blob from malloc for the
+ * caller to free, its length in *len; 0, or E2BIG past a bound of the
+ * kernel or ENOMEM with nothing to free. */
+int __nonos_start_blob(char **blob, size_t *len, const char *cwd, char *const argv[], char *const envp[]);
+
 /* spawn_root.c: the root a tool form child is asked at, for envp, or this
  * process environment when it is null; 0 or the errno posix_spawn returns. */
 int __nonos_spawn_root(const char *cwd, char *const envp[], char root[]);

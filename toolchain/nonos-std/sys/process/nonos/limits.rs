@@ -37,7 +37,11 @@ pub(super) const STDERR_AS_STDOUT: u32 = 0;
 pub(super) const STDIN_PARENT: u32 = 1 << 4;
 
 /// The bound the kernel sets on the argument blob (ARGV_BYTES_MAX).
-pub(super) const ARGV_MAX: usize = 4096;
+pub(super) const ARGV_MAX: usize = 32768;
+
+/// The bound on its words (ARGV_WORDS_MAX), less the two hwcap words the
+/// kernel puts beside a header on aarch64 and counts on every arch.
+pub(super) const ARGV_WORDS: usize = 1024 - 2;
 
 /// One MkProcOutput read; the kernel hands back whole messages.
 pub(super) const OUT_CHUNK: usize = 4096;

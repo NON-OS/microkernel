@@ -90,7 +90,8 @@ fn every_start_of_the_terminal_is_given_the_same_environment() {
     // Never computed for a tool that reads no header, so it cannot hold one back.
     let skip = "letgiven=!HEADERLESS.contains(&service.as_slice());";
     assert!(at(&tool, skip) < at(&tool, given));
-    assert!(tool.contains("matchgiven.then(||environment("));
+    assert!(tool.contains("letenv=given.then(||environment(") && tool.contains("e.and_then(held)"));
+    assert!(tool.contains("letheld=|w:Vec<Vec<u8>>|words_fit(&w,&argv).map(|()|w);"), "words held");
     assert!(!tool.contains("mk_tool_run(&"), "no start without the environment");
     let dev = flat(DEV);
     assert!(at(&dev, given) < at(&dev, "start_blob(Some(dir),&env,words)"));

@@ -38,7 +38,7 @@ staged call (the search stretches, the stage units, the zeroing) comes
 with all its heap in the entry. `Held`, `IN_FLIGHT` and the heap floor
 ([`hold.rs:39`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold"))
 are not used by a staged call: the record heap of all staged calls is
-bounded by the table, `STAGE_ENTRIES` x 401 408 = 25 690 112 bytes. The
+bounded by the table, `STAGE_ENTRIES` x 430 080 = 27 525 120 bytes. The
 calls left on the path of today keep `Held` as it is.
 
 ## The release paths

@@ -20,13 +20,19 @@ noncomputable section
 namespace nonos_m_process_core_argv_bound
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::ARGV_BYTES_MAX]
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 28:0-28:39
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 31:0-31:40
     Visibility: public -/
 @[global_simps, irreducible]
-def process.core.argv_bound.ARGV_BYTES_MAX : Std.Usize := 4096#usize
+def process.core.argv_bound.ARGV_BYTES_MAX : Std.Usize := 32768#usize
+
+/-- [nonos_m_process_core_argv_bound::process::core::argv_bound::ARGV_WORDS_MAX]
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:0-36:39
+    Visibility: public -/
+@[global_simps, irreducible]
+def process.core.argv_bound.ARGV_WORDS_MAX : Std.Usize := 1024#usize
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]: loop body 0:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:4-39:5
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 44:4-47:5
     Visibility: public -/
 @[rust_loop_body]
 def process.core.argv_bound.joined_len_loop.body
@@ -44,7 +50,7 @@ def process.core.argv_bound.joined_len_loop.body
   else ok (done total)
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]: loop 0:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:4-39:5
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 44:4-47:5
     Visibility: public -/
 @[rust_loop]
 def process.core.argv_bound.joined_len_loop
@@ -57,7 +63,7 @@ def process.core.argv_bound.joined_len_loop
     (total, i)
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 31:0-41:1
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 39:0-49:1
     Visibility: public -/
 def process.core.argv_bound.joined_len
   (words : Slice String) : Result Std.Usize := do
@@ -67,10 +73,14 @@ def process.core.argv_bound.joined_len
   total + i1
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::fits]:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 44:0-46:1
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 52:0-54:1
     Visibility: public -/
 def process.core.argv_bound.fits (words : Slice String) : Result Bool := do
-  let i ← process.core.argv_bound.joined_len words
-  ok (i <= process.core.argv_bound.ARGV_BYTES_MAX)
+  let i := Slice.len words
+  if i <= process.core.argv_bound.ARGV_WORDS_MAX
+  then
+    let i1 ← process.core.argv_bound.joined_len words
+    ok (i1 <= process.core.argv_bound.ARGV_BYTES_MAX)
+  else ok false
 
 end nonos_m_process_core_argv_bound

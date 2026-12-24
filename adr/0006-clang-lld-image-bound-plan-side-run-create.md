@@ -43,7 +43,7 @@ which drops empty words as before and refuses the blob when the first word
 left begins with byte 1 ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")),
 `SpawnError::StartHeader` ([`spawn_error.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L56 "StartHeader")),
 EINVAL
-([`linux_terminal.rs:45`](../src/userspace/tool_capsules/linux_terminal.rs#L45 "ERRNO_INVAL"),
+([`linux_terminal.rs:53`](../src/userspace/tool_capsules/linux_terminal.rs#L53 "ERRNO_INVAL"),
 [`refusal.rs:40`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L40 "ERRNO_INVAL")).
 A raw first-byte test would pass `\0\x01...`. A tool so starts with no `cwd=`, takes its root by
 the rule above, and has an empty environment: `CC_TEST_WORK` and

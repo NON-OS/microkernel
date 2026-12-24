@@ -25,6 +25,7 @@ mod linux_no_net_role;
 mod linux_roles;
 mod source;
 mod start_env;
+mod start_env_cargo;
 mod start_env_glue;
 mod start_header;
 mod tool;

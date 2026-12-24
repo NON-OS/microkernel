@@ -13,10 +13,10 @@ use alloc::{string::String, vec::Vec};
 pub const ENV_NAME_MAX: usize = 64;
 /// The longest value, the most one shell variable holds.
 pub const ENV_VALUE_MAX: usize = 1024;
-/// The most variables one start carries.
-pub const ENV_VARS_MAX: usize = 64;
-/// The most bytes the variables take as `NAME=VALUE\0` words.
-pub const ENV_BYTES_MAX: usize = 2048;
+/// The most variables one start carries; a cargo build script has about 50.
+pub const ENV_VARS_MAX: usize = 256;
+/// The most bytes of the `NAME=VALUE\0` words, 8 times a cargo build script.
+pub const ENV_BYTES_MAX: usize = 16384;
 
 /// Why an environment was refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

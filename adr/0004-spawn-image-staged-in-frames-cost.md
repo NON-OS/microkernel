@@ -6,10 +6,10 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 
 ## Memory the kernel commits per staged spawn
 
-- Kernel heap: the records, at most 401 408 bytes, in the entry from the
+- Kernel heap: the records, at most 430 080 bytes, in the entry from the
   first byte, and while one is copied a piece buffer of its own
   ([`bytes.rs:42`](../src/usercopy/bytes.rs#L42 "take_buffer")). The image
-  takes none. All staged calls together hold at most 25 690 112 bytes of
+  takes none. All staged calls together hold at most 27 525 120 bytes of
   records. Today one call peaks at 17 440 768 bytes.
 - Frames for the call: `ceil(elf_len / 4096)`. `compile.elf` takes 7 280
   on amd64 and 6 833 on arm64; an image at the broker bound takes 65 536.

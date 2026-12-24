@@ -62,7 +62,7 @@ pub use recipe::{Recipe, Unwritten, MAX_TEXT, RECIPE_DOMAIN};
 pub use recipe_file::{recipe_of, recipe_text};
 pub use refused::{Refused, Why};
 pub use scaffold::scaffold;
-pub use start::{run_refused, start_blob, ARGV_MAX};
+pub use start::{run_refused, start_blob, ARGV_MAX, WORDS_MAX};
 pub use tar::{tar, TarRefused};
 pub use template::{template, Files, PLACEHOLDER};
 pub use tree::{over, SEAL_DOMAIN, TREE_DOMAIN};

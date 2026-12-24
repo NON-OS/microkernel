@@ -42,8 +42,9 @@ static int c1_args_grew(void)
 	return 0;
 }
 
-/* C2: a 4096-byte argument, the most the kernel allows, with no NUL after
- * it (the blob has none after its last string). */
+/* C2: an argument of ARGS_INLINE bytes, one past what the inline buffer
+ * holds with its NUL, with no NUL after it (the blob has none after its
+ * last string): read through the pages of start_args.h. */
 static int c2_full_argv(void)
 {
 	static unsigned char blob[4096];
@@ -55,18 +56,19 @@ static int c2_full_argv(void)
 	return 0;
 }
 
-/* C3: 1500 one-byte arguments, which the 4096-byte bound allows: none may
- * be dropped. */
+/* C3: 1024 one-byte arguments, the most words the kernel allows
+ * (ARGV_WORDS_MAX): none may be dropped. */
 static int c3_many_args(void)
 {
-	static unsigned char blob[2999];
-	for (int i = 0; i < 1500; i++) {
+	static unsigned char blob[2047];
+	for (int i = 0; i < 1024; i++) {
 		blob[2 * i] = 'a';
-		if (i < 1499) blob[2 * i + 1] = 0;
+		if (i < 1023) blob[2 * i + 1] = 0;
 	}
 	fake_args(blob, sizeof blob, 0);
 	_start_c(0);
-	CHECK(got_argc == 1500, "argc %d of 1500", got_argc);
+	CHECK(got_argc == 1024, "argc %d of 1024", got_argc);
+	CHECK(!strcmp(got_argv[1023], "a") && !got_argv[1024], "the last argument and the end");
 	return 0;
 }
 
@@ -93,14 +95,14 @@ static int c4_program_headers(void)
 	return 0;
 }
 
-int c5_hwcap(void);
+int c5_hwcap(void), c10_full_blob(void);
 int c6_rooted_start(void), c7_cwd_wins(void), c8_no_ipc_no_ask(void), c9_root_failure(void);
 int r1_file_root(void), r2_root_holds(void);
 
 static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "c1_args_grew", c1_args_grew },
 	{ "c2_full_argv", c2_full_argv },
-	{ "c3_many_args", c3_many_args },
+	{ "c3_many_args", c3_many_args }, { "c10_full_blob", c10_full_blob },
 	{ "c4_program_headers", c4_program_headers },
 	{ "c5_hwcap", c5_hwcap },
 	{ "c6_rooted_start", c6_rooted_start },

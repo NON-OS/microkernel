@@ -10,6 +10,7 @@
 const SPEC: &str = include_str!("../../../../src/userspace/tool_capsules/spec.rs");
 const RUN: &str = include_str!("../../../../src/userspace/tool_capsules/run.rs");
 const TERMINAL: &str = include_str!("../../../../src/userspace/tool_capsules/linux_terminal.rs");
+const BOX: &str = include_str!("../../../../src/userspace/tool_capsules/linux_box.rs");
 const FETCH: &str = include_str!("../../../../src/userspace/tool_capsules/model_fetch/refusal.rs");
 const FETCH_SPAWN: &str =
     include_str!("../../../../src/userspace/tool_capsules/model_fetch/spawn.rs");
@@ -27,7 +28,7 @@ fn spawn_with_args_takes_its_words_from_the_header_test() {
     let body = &run[fun..];
     let test = "letwords=super::tool_argv::tool_words(argv).map_err(|_|ERRNO_INVAL)?;";
     let at = body.find(test).expect("spawn lost the header test");
-    let fits = "if!env.fits_beside(joined_len(&words)){returnErr(EnvRefused::TooBig.errno());}";
+    let fits = "if!env.fits_with(&words){returnErr(EnvRefused::TooBig.errno());}";
     let fits = body.find(fits).expect("spawn lost the bound on the words");
     let spawn = "tool.spawn_with_args(env.start_words(words),by)";
     let spawn = body.find(spawn).expect("spawn lost the kernel header");
@@ -77,4 +78,21 @@ fn the_linux_terminal_reads_its_words_as_text() {
     for src in [TERMINAL, RUN, FETCH_SPAWN] {
         assert!(!src.contains("from_utf8_lossy"), "a word rewritten past its bound");
     }
+}
+
+#[test]
+fn the_linux_routes_hold_their_words_to_the_bound_as_e2big() {
+    let bound = "if!crate::process::core::argv_bound::fits(&";
+    let terminal = "argv){returnErr(TooBig.errno());}";
+    let boxed = "words){returnErr(crate::process::core::start_env::EnvRefused::TooBig.errno());}";
+    for (src, words, check, spawn) in [
+        (TERMINAL, "text_words(&raw).ok_or(ERRNO_INVAL)?;", terminal, "spawn_terminal(argv)"),
+        (BOX, "box_words(&raw).ok_or(ERRNO_INVAL)?;", boxed, "spawn_box(words)"),
+    ] {
+        let code = flat(src);
+        let at = code.find(&format!("{bound}{check}")).expect("no E2BIG word bound");
+        assert!(code.find(words).is_some_and(|w| w < at), "held before its words are read");
+        assert!(code.find(spawn).is_some_and(|s| at < s), "held after the spawn");
+    }
+    assert!(flat(TERMINAL).contains("usecrate::process::core::start_env::EnvRefused::TooBig;"));
 }

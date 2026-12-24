@@ -114,7 +114,7 @@ and [fourth](0004-spawn-image-staged-in-frames-review-4.md) reviews pass.
 The order of the trust path stays copy, measure, check, map, all from one
 copy the kernel owns, and the type that carries the copy carries its
 digest. The heap a staged call holds falls from about 17 440 768 bytes at
-its peak to at most 401 408. A thread killed in a staged call leaves
+its peak to at most 430 080. A thread killed in a staged call leaves
 nothing the books do not take back. The calls left on the path of today
 keep the bound and the cost of today until the later record.
 

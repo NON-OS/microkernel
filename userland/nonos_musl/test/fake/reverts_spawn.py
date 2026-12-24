@@ -4,9 +4,11 @@ start blob, and the form MkProcSpawn is asked in, the tool form of a rooted
 process among them. tests holds each to its test."""
 
 from reverts_spawn_root import SPAWN_ROOT
+from reverts_start_blob import START_BLOB
 
 SPAWN = "src/nonos/spawn.c"
 FORM = "src/nonos/spawn_form.c"
+BLOB = "src/nonos/start_blob.c"
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 SPAWN_REVERTS = {
@@ -30,7 +32,7 @@ SPAWN_REVERTS = {
         (SPAWN, "\t\tif (out && out->kind == K_PIPE_W) __nonos_pipe_from_child(out->pipe, pid);\n", ""),
     ]),
     "spawn-blob-end": ("spawn_pipes", "tests", [
-        (SPAWN, "\t*len = at - 1;", "\t*len = at;"),
+        (BLOB, "\t*len = at - 1;", "\t*len = at;"),
     ]),
     "spawn-file-stream": ("spawn_refused", "tests", [
         (SPAWN, "\tif (in && in->kind != K_STDIN && in->kind != K_TTY && !__nonos_is_dev_null(in) && in->kind != K_PIPE_R) rc = ENOTSUP;\n", ""),
@@ -117,4 +119,4 @@ SPAWN_REVERTS = {
         (FORM, "== -EINVAL && *routes && !tool) {", "== -EINVAL && !tool) {"),
     ]),
 }
-SPAWN_REVERTS |= SPAWN_ROOT
+SPAWN_REVERTS |= SPAWN_ROOT | START_BLOB

@@ -36,10 +36,10 @@ int __libc_start_main(int (*)(), int, char **,
 hidden char __nonos_start_cwd[256];
 
 #define ARGS_INLINE 4096
-/* The kernel bounds the whole argument blob at 4096 bytes (ARGV_BYTES_MAX),
- * so it holds at most 2048 strings: 2049 slots, with the terminator, never
- * truncate argv or the environment. */
-#define MAX_SLOTS 2049
+/* The kernel bounds an argv at 1024 words (ARGV_WORDS_MAX, argv_bound.rs),
+ * header words among them: 1025 slots, with the terminator, never truncate
+ * argv or the environment. A blob past ARGS_INLINE is read into pages. */
+#define MAX_SLOTS 1025
 #define HEADER "\x01nonos-start/1"
 
 #include "start_args.h"

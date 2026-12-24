@@ -35,7 +35,7 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   parent, one that does not resolve the answer
   ([`spawn_root.c:36`](../userland/nonos_musl/overlay/src/nonos/spawn_root.c#L36 "FILE_ROOT_VAR")),
   else `m.cwd` after the file actions
-  ([`spawn.c:303`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L303 "getcwd"),
+  ([`spawn.c:274`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L274 "getcwd"),
   [`spawn.c:226`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L226 "NONOS_SPAWN_CHDIR")).
   rustc-test runs as a Linux program on the C library, so its build
   scripts take this route and reach their `OUT_DIR` beside `U/pkg`.

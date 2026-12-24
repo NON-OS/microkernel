@@ -101,7 +101,7 @@ in its own folder, which is the only place it can keep files. Anything after
 the name is its arguments. A program changed since it was built, or built on
 another machine, is refused: build it again. A machine whose Setup answered
 `Only NØNOS software` at `Installed software` runs nothing built here, and
-refuses the same way ([`userland/nonos_dev/src/start.rs:75`](../../userland/nonos_dev/src/start.rs#L75 "Installed software")); answer `Also software installed here` (step 13 of
+refuses the same way ([`userland/nonos_dev/src/start.rs:80`](../../userland/nonos_dev/src/start.rs#L80 "Installed software")); answer `Also software installed here` (step 13 of
 [First boot](../install/first-boot.md)). The boot log says which of the two it was.
 
 ## Grant it more

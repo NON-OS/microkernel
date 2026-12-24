@@ -20,7 +20,7 @@ is, as nonos-std reads it
 ([`bytes.rs:75`](../userland/libc/src/slice/bytes.rs#L75 "args_into"), [`start_header.rs:21`](../userland/libc/src/slice/start_header.rs#L21 "header_end")).
 The header is the only carrier. The kernel keeps no environment
 of its own: the `envp` field of a process, written empty and read nowhere,
-is gone ([`pcb.rs:49`](../src/process/core/pcb.rs#L49 "argv")).
+is gone ([`pcb.rs:48`](../src/process/core/pcb.rs#L48 "argv")).
 
 One rule, [`start_env.rs`](../src/process/core/start_env.rs), parsed into a
 `StartEnv`, not checked and passed on:
@@ -30,18 +30,18 @@ One rule, [`start_env.rs`](../src/process/core/start_env.rs), parsed into a
 | a name | `[A-Za-z_][A-Za-z0-9_]*`, 1 to [`ENV_NAME_MAX`](../src/process/core/start_env.rs#L13 "ENV_NAME_MAX") 64 bytes ([`start_env.rs:86`](../src/process/core/start_env.rs#L86 "is_name")) | EINVAL |
 | a value | UTF-8, at most [`ENV_VALUE_MAX`](../src/process/core/start_env.rs#L15 "ENV_VALUE_MAX") 1024 bytes, the most one shell variable holds; no NUL, as every route splits its words on NUL | EINVAL, E2BIG past the length |
 | a word | `NAME=VALUE`, a name given once | EINVAL |
-| the count | at most [`ENV_VARS_MAX`](../src/process/core/start_env.rs#L17 "ENV_VARS_MAX") 64 | E2BIG |
-| the bytes | at most [`ENV_BYTES_MAX`](../src/process/core/start_env.rs#L19 "ENV_BYTES_MAX") 2048 as `NAME=VALUE\0` words, summed with checked adds ([`start_env.rs:62`](../src/process/core/start_env.rs#L62 "entries")) | E2BIG |
-| a header | closed by its end word, each word in it UTF-8 as sent ([`start_header.rs:49`](../src/process/core/start_header.rs#L49 "Malformed"), [`start_header.rs:51`](../src/process/core/start_header.rs#L51 "from_utf8")) | EINVAL |
+| the count | at most [`ENV_VARS_MAX`](../src/process/core/start_env.rs#L17 "ENV_VARS_MAX") 256 | E2BIG |
+| the bytes | at most [`ENV_BYTES_MAX`](../src/process/core/start_env.rs#L19 "ENV_BYTES_MAX") 16384 as `NAME=VALUE\0` words, summed with checked adds ([`start_env.rs:62`](../src/process/core/start_env.rs#L62 "entries")) | E2BIG |
+| a header | closed by its end word, each word in it UTF-8 as sent ([`start_header.rs:53`](../src/process/core/start_header.rs#L53 "Malformed"), [`start_header.rs:55`](../src/process/core/start_header.rs#L55 "from_utf8")) | EINVAL |
 
 Every fit keeps room for the `hwcap=` and `hwcap2=` words that `set_argv`
 puts after the magic word on aarch64 ([`start_words.rs:34`](../src/arch/aarch64/cpu/start_words.rs#L34 "put")),
 47 bytes, on every arch, so the fit is one rule
 ([`start_header.rs:22`](../src/process/core/start_header.rs#L22 "HWCAP_WORDS")); the start blob of
 the Terminal keeps the same room ([`start.rs:31`](../userland/nonos_dev/src/start.rs#L31 "HWCAP_WORDS")).
-2048 leaves a header full to every bound, with those words, 1024 bytes of
-arguments inside ARGV_BYTES_MAX 4096, held at compile time
-([`start_header.rs:25`](../src/process/core/start_header.rs#L25 "assert")).
+An argv also holds at most 1024 words; why the bounds are these, what they
+cost and what refuses past them:
+[the bounds page](0004-spawn-image-staged-in-frames-environment-bounds.md).
 The whole blob is checked where the words are joined. The errno of each is
 [`start_env.rs:34`](../src/process/core/start_env.rs#L34 "errno").
 
@@ -55,18 +55,18 @@ The whole blob is checked where the words are joined. The errno of each is
   refuses a header that would not fit beside the arguments
   ([`tool_run.rs:92`](../src/syscall/microkernel/tool_run.rs#L92 "fits_beside")),
   and makes the header itself in front of the words of the caller
-  ([`run.rs:121`](../src/userspace/tool_capsules/run.rs#L121 "start_words"), [`start_header.rs:76`](../src/process/core/start_header.rs#L76 "start_words")).
+  ([`run.rs:127`](../src/userspace/tool_capsules/run.rs#L127 "start_words"), [`start_header.rs:87`](../src/process/core/start_header.rs#L87 "start_words")).
   A caller blob whose first word is in the form of a header is still
   refused ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")):
   only the kernel writes the header of a tool. `tool.linux`, `tool.qwen` and
   `tool.model-fetch` read no header and are given none.
 - **`nonos dev run`** (`MkProcSpawn`). The Terminal writes the header
-  ([`start.rs:40`](../userland/nonos_dev/src/start.rs#L40 "start_blob"),
+  ([`start.rs:44`](../userland/nonos_dev/src/start.rs#L44 "start_blob"),
   [`start.rs:55`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L55 "blob"))
   and the kernel reads its `env=` words through the same rule wherever
   args become an argv
-  ([`child.rs:86`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L86 "of_header"),
-  [`start_header.rs:45`](../src/process/core/start_header.rs#L45 "of_header")),
+  ([`child.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L89 "of_header"),
+  [`start_header.rs:49`](../src/process/core/start_header.rs#L49 "of_header")),
   which refuses fail closed
   ([`src/syscall/microkernel/proc_spawn/errno.rs:52`](../src/syscall/microkernel/proc_spawn/errno.rs#L52 "refused.errno")).
   The rule reads the bytes the caller sent, before any word is turned
@@ -74,11 +74,11 @@ The whole blob is checked where the words are joined. The errno of each is
   header passes as it is; one whose first word is the magic word and that
   has no end word is refused, as crt1 would read every later word as a
   header word and nonos-std would read them as arguments. The capsule load
-  reads it the same way ([`args.rs:30`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/args.rs#L30 "of_header")).
+  reads it the same way ([`args.rs:31`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/args.rs#L31 "of_header")).
 - **The installer route** (store tools, `exec`, `install`, through
   `MkCapsuleLoad`). The Terminal puts the header, made by the dev run code
   with no `cwd=` word, in the args of the load, and none with no environment
-  ([`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"), [`start.rs:44`](../userland/nonos_dev/src/start.rs#L44 "is_empty")).
+  ([`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"), [`start.rs:48`](../userland/nonos_dev/src/start.rs#L48 "is_empty")).
   The installer relays the args of its sender unchanged, the sender as the parent
   ([`load_by_name.rs:66`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L66 "args"), [`load_by_name.rs:82`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L82 "sender.pid")),
   and the capsule load holds the header to the rule. The route trusts the
@@ -89,12 +89,12 @@ The whole blob is checked where the words are joined. The errno of each is
 
 A program that starts a child hands it its own environment, as on Linux:
 nonos-std captures it
-([`start_blob.rs:38`](../toolchain/nonos-std/sys/process/nonos/start_blob.rs#L38 "capture"))
+([`start_blob.rs:39`](../toolchain/nonos-std/sys/process/nonos/start_blob.rs#L39 "capture"))
 and musl writes `__environ`
-([`spawn.c:258`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L258 "env="), [`spawn.c:323`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L323 "__environ")),
+([`start_blob.c:65`](../userland/nonos_musl/overlay/src/nonos/start_blob.c#L65 "env="), [`spawn.c:294`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L294 "__environ")),
 both into the header the kernel then holds to the rule. That rule holds a
 child of a std or musl program too: before, any environment that fit
-4096 bytes passed; now more than 64 variables, more than 2048 bytes, or a
+4096 bytes passed; now more than 256 variables, more than 16384 bytes, or a
 name outside `[A-Za-z_][A-Za-z0-9_]*` refuses the start with E2BIG or
 EINVAL, fail closed, rather than handing on what the two readers would
 take apart. A program that

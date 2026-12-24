@@ -85,6 +85,8 @@ pub mod tool_admit;
 /// The environment a start is given: exported variables and assignments.
 pub mod start_env;
 
+pub mod start_words;
+
 /// The assignments in front of a command, found before expansion.
 pub mod start_lead;
 

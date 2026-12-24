@@ -86,7 +86,7 @@ rooted below its starter cannot read what its starter made.
    process with `MkToolchainStart`, never `MkProcSpawn`, and never tries
    the other call after a refusal. The path test comes first, before the
    ProcessSpawn check that refuses a bundle program today
-   ([`spawn.c:296`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN"),
+   ([`spawn.c:267`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L267 "CAP_PROCESS_SPAWN"),
    `holds_spawn` in nonos-std `spawn.rs`), and the retry without stdio
    routes that `spawn.c` makes on EINVAL never applies to a chain start:
    - musl `posix_spawn` and `posix_spawnp`, in a new `spawn_chain.c`;
