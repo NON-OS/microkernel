@@ -19,11 +19,14 @@
 //! within the bytes; it binds at most MAX_HID_BINDINGS endpoints, and each
 //! is an interrupt IN endpoint other than endpoint 0, with a polling
 //! interval, a packet size of at most 2047 bytes, and an endpoint record of
-//! that address in the bytes.
+//! that address in the bytes. The header reads beside it, the total
+//! length, the configuration value and whether the device is a hub, are
+//! there only with a configuration header and read nothing past the bytes.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
+use usb_proofs::descriptors::config::{configuration_value, is_hub, total_length};
 use usb_proofs::descriptors::hid_bindings;
 use usb_proofs::usb_hid_wire::MAX_HID_BINDINGS;
 
@@ -34,6 +37,10 @@ fn names_endpoint(raw: &[u8], total: usize, address: u8) -> bool {
 }
 
 fuzz_target!(|raw: &[u8]| {
+    let header = raw.len() >= 9 && raw[1] == 0x02;
+    assert_eq!(total_length(raw).is_some(), header);
+    assert_eq!(configuration_value(raw), header.then(|| raw[5]));
+    assert!(!is_hub(raw) || header, "a hub without a configuration header");
     let Ok(bindings) = hid_bindings(raw) else { return };
     let total = usize::from(u16::from_le_bytes([raw[2], raw[3]]));
     assert!(raw.len() >= 9 && (9..=raw.len()).contains(&total));
