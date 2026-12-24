@@ -28,10 +28,9 @@
 //! the end.
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::core_rule::ipc::{ix, Msg, TState, MSG_WORDS, RIGHT_SEND};
 use super::core_rule::life::{open, run, Held};
@@ -40,6 +39,7 @@ use super::core_rule::member::join;
 use super::core_rule::notice::released;
 use super::core_rule::rendezvous::{give_up, poll, receive, reply, send, Now, Polled};
 use super::core_rule::{Call, SlotRef, KIND_ENDPOINT};
+use super::load_turns::Turns;
 
 const C: u32 = 1;
 const KC: usize = 0xC4;
@@ -61,6 +61,8 @@ struct World {
     made: HashSet<u64>,
     woken: Vec<bool>,
     faults: Vec<String>,
+    /// Calls answered by the last revoke: the next waits for more.
+    by_revoke: usize,
 }
 
 impl World {
@@ -112,6 +114,7 @@ fn world() -> World {
         made: HashSet::new(),
         woken: vec![false; TIDS],
         faults: Vec::new(),
+        by_revoke: 0,
     };
     hand_out(&mut w);
     w
@@ -220,12 +223,6 @@ fn server(w: &mut World, tid: u32, waiting: &mut Option<u64>, last: bool) {
     }
 }
 
-/// Whether a call is queued through C's copy, not yet taken: what a revoke
-/// races.
-fn in_flight(h: &Held) -> bool {
-    CALLERS.into_iter().any(|t| matches!(h.ipc.th[t as usize], TState::SendBlocked { .. }))
-}
-
 /// Revoke the endpoint and delete it, waking whom each step releases, then
 /// make a new one.
 fn revoke(w: &mut World, r: usize) {
@@ -238,59 +235,62 @@ fn revoke(w: &mut World, r: usize) {
     let bad = super::invariants::broken(&w.h);
     assert!(bad.is_empty(), "revoke {r}: {bad:?}");
     hand_out(w);
+    w.by_revoke = w.answered.len();
+}
+
+/// Whether a revoke may run: a call is queued through the copy C holds,
+/// not yet taken, for it to cut, and a call was answered since the last
+/// revoke.
+fn ready(w: &World) -> bool {
+    let queued = |t: u32| matches!(w.h.ipc.th[t as usize], TState::SendBlocked { .. });
+    CALLERS.into_iter().any(queued) && w.answered.len() > w.by_revoke
 }
 
 #[test]
 fn a_revoke_under_calls_in_flight_ends_each_once_and_reaches_no_freed_endpoint() {
-    let world = Arc::new(Mutex::new(world()));
-    let stop = Arc::new(AtomicBool::new(false));
+    let world = Arc::new(Turns::new(world()));
     let mut threads = Vec::new();
     for tid in CALLERS {
-        let (w, st) = (Arc::clone(&world), Arc::clone(&stop));
+        let w = Arc::clone(&world);
         threads.push(thread::spawn(move || {
             let (mut n, mut pending) = (0, None);
-            while !st.load(Ordering::Relaxed) {
-                let mut g = w.lock().unwrap();
-                caller(&mut g, tid, &mut n, &mut pending, false);
-                settled(&mut g, "a caller");
+            while !w.stopped() {
+                w.step(|g| {
+                    caller(g, tid, &mut n, &mut pending, false);
+                    settled(g, "a caller");
+                });
             }
-            caller(&mut w.lock().unwrap(), tid, &mut n, &mut pending, true);
+            w.last(|g| caller(g, tid, &mut n, &mut pending, true));
         }));
     }
     for tid in SERVERS {
-        let (w, st) = (Arc::clone(&world), Arc::clone(&stop));
+        let w = Arc::clone(&world);
         threads.push(thread::spawn(move || {
             let mut waiting = None;
-            while !st.load(Ordering::Relaxed) {
-                {
-                    let mut g = w.lock().unwrap();
-                    server(&mut g, tid, &mut waiting, false);
-                    settled(&mut g, "a server");
-                }
+            while !w.stopped() {
+                w.step(|g| {
+                    server(g, tid, &mut waiting, false);
+                    settled(g, "a server");
+                });
                 // Slower than the callers, so calls queue for a revoke to cut.
                 thread::sleep(Duration::from_micros(20));
             }
-            server(&mut w.lock().unwrap(), tid, &mut waiting, true);
+            w.last(|g| server(g, tid, &mut waiting, true));
         }));
     }
     assert_eq!(threads.len() + 1, 8, "with the revoker");
-    let mut busy = 0;
+    // Each revoke waits for an answer and a call queued, and cuts that call.
     for r in 0..REVOKES {
-        thread::sleep(Duration::from_micros(300));
-        let until = Instant::now() + Duration::from_millis(500);
-        while !in_flight(&world.lock().unwrap().h) && Instant::now() < until {
-            thread::yield_now();
-        }
-        let mut g = world.lock().unwrap();
-        busy += usize::from(in_flight(&g.h));
-        revoke(&mut g, r);
-        settled(&mut g, "a revoke");
+        world.at("an answer and a call queued", ready, |g| {
+            revoke(g, r);
+            settled(g, "a revoke");
+        });
     }
-    stop.store(true, Ordering::Relaxed);
+    world.stop();
     for t in threads {
         t.join().unwrap();
     }
-    let w = world.lock().unwrap();
+    let w = Arc::into_inner(world).unwrap().into_world();
     assert!(w.faults.is_empty(), "{:?}", w.faults);
     let both: Vec<_> = w.answered.intersection(&w.cancelled).collect();
     assert!(both.is_empty(), "calls both answered and cancelled: {both:x?}");
@@ -302,7 +302,6 @@ fn a_revoke_under_calls_in_flight_ends_each_once_and_reaches_no_freed_endpoint()
     assert!(bad.is_empty(), "{bad:?}");
     let reused = w.made.len() - w.made.iter().map(|&o| ix(o)).collect::<HashSet<_>>().len();
     assert!(reused >= REVOKES / 2, "only {reused} endpoints reused a freed index");
-    assert!(busy >= REVOKES * 5 / 6, "only {busy} of {REVOKES} revokes found a call queued");
     assert!(w.answered.len() >= REVOKES / 10, "only {} calls answered", w.answered.len());
     assert!(w.cancelled.len() >= REVOKES / 4, "only {} calls cancelled", w.cancelled.len());
 }

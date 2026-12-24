@@ -26,10 +26,8 @@
 //! state is whole at every close and at the end.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, Instant};
 
 use super::core_rule::ipc::{Msg, MSG_WORDS, RIGHT_SEND};
 use super::core_rule::life::{open, run, Held};
@@ -38,6 +36,7 @@ use super::core_rule::member::join;
 use super::core_rule::notice::released;
 use super::core_rule::rendezvous::{give_up, poll, receive, send, Now, Polled};
 use super::core_rule::{Call, SlotRef, KIND_ENDPOINT};
+use super::load_turns::Turns;
 
 const C: u32 = 1;
 const KC: usize = 0xC2;
@@ -71,6 +70,8 @@ struct World {
     woken: Vec<bool>,
     /// What went wrong, in the step it went wrong in.
     faults: Vec<String>,
+    /// Messages delivered by the last close: the next waits for more.
+    by_close: usize,
 }
 
 impl World {
@@ -130,6 +131,7 @@ fn world() -> World {
         got: HashMap::new(),
         woken: vec![false; TIDS],
         faults: Vec::new(),
+        by_close: 0,
     }
 }
 
@@ -223,60 +225,53 @@ fn close(w: &mut World, r: usize) {
     let bad = super::invariants::broken(&w.h);
     assert!(bad.is_empty(), "close {r}: {bad:?}");
     hand_out(&mut w.h);
+    w.by_close = w.delivered.len();
+}
+
+/// Whether a close may run: a thread is blocked in a call for it to end,
+/// and a message was delivered since the last close.
+fn ready(w: &World) -> bool {
+    blocked(&w.h) && w.delivered.len() > w.by_close
 }
 
 #[test]
 fn endpoint_calls_on_eight_threads_lose_no_message_and_no_wake() {
-    let world = Arc::new(Mutex::new(world()));
-    let stop = Arc::new(AtomicBool::new(false));
+    let world = Arc::new(Turns::new(world()));
     let mut threads = Vec::new();
     for u in 0..SENDERS {
-        let (w, st) = (Arc::clone(&world), Arc::clone(&stop));
+        let w = Arc::clone(&world);
         threads.push(thread::spawn(move || {
             let (mut n, mut pending) = (0, None);
-            while !st.load(Ordering::Relaxed) {
-                sender(&mut w.lock().unwrap(), u, &mut n, &mut pending, false);
+            while !w.stopped() {
+                w.step(|g| sender(g, u, &mut n, &mut pending, false));
             }
-            sender(&mut w.lock().unwrap(), u, &mut n, &mut pending, true);
+            w.last(|g| sender(g, u, &mut n, &mut pending, true));
         }));
     }
     for j in 0..RECEIVERS {
-        let (w, st) = (Arc::clone(&world), Arc::clone(&stop));
+        let w = Arc::clone(&world);
         threads.push(thread::spawn(move || {
             let mut waiting = false;
-            while !st.load(Ordering::Relaxed) {
-                receiver(&mut w.lock().unwrap(), j, &mut waiting, false);
+            while !w.stopped() {
+                w.step(|g| receiver(g, j, &mut waiting, false));
             }
-            receiver(&mut w.lock().unwrap(), j, &mut waiting, true);
+            w.last(|g| receiver(g, j, &mut waiting, true));
         }));
     }
-    let closed = Arc::new(AtomicUsize::new(0));
-    let busy = Arc::new(AtomicUsize::new(0));
-    {
-        let (w, c, b) = (Arc::clone(&world), Arc::clone(&closed), Arc::clone(&busy));
-        threads.push(thread::spawn(move || {
-            for r in 0..CLOSES {
-                thread::sleep(Duration::from_micros(300));
-                let until = Instant::now() + Duration::from_millis(50);
-                while !blocked(&w.lock().unwrap().h) && Instant::now() < until {
-                    thread::yield_now();
-                }
-                let mut g = w.lock().unwrap();
-                b.fetch_add(usize::from(blocked(&g.h)), Ordering::Relaxed);
-                close(&mut g, r);
-                c.fetch_add(1, Ordering::Relaxed);
-            }
-        }));
-    }
-    assert_eq!(threads.len(), 8);
-    while closed.load(Ordering::Relaxed) < CLOSES {
-        thread::sleep(Duration::from_millis(5));
-    }
-    stop.store(true, Ordering::Relaxed);
+    // Each close waits for a delivery and a thread blocked in a call.
+    let w = Arc::clone(&world);
+    let closer = thread::spawn(move || {
+        for r in 0..CLOSES {
+            w.at("a delivery and a thread blocked", ready, |g| close(g, r));
+        }
+    });
+    assert_eq!(threads.len() + 1, 8, "with the closer");
+    closer.join().unwrap();
+    world.stop();
     for t in threads {
         t.join().unwrap();
     }
-    let w = world.lock().unwrap();
+    let w = Arc::into_inner(world).unwrap().into_world();
     assert!(w.faults.is_empty(), "{:?}", w.faults);
     let both: Vec<_> = w.delivered.intersection(&w.refused).collect();
     assert!(both.is_empty(), "messages both delivered and refused: {both:x?}");
@@ -296,8 +291,6 @@ fn endpoint_calls_on_eight_threads_lose_no_message_and_no_wake() {
     }
     let bad = super::invariants::broken(&w.h);
     assert!(bad.is_empty(), "{bad:?}");
-    let busy = busy.load(Ordering::Relaxed);
-    assert!(busy >= CLOSES * 5 / 6, "only {busy} of {CLOSES} closes found a thread blocked");
     assert!(w.delivered.len() >= CLOSES, "only {} messages delivered", w.delivered.len());
     assert!(!w.refused.is_empty(), "no close refused a message");
 }
