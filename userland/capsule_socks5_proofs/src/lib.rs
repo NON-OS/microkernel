@@ -68,6 +68,8 @@ mod gather_tests;
 #[cfg(test)]
 mod inbox_tests;
 #[cfg(test)]
+mod kept_closed_tests;
+#[cfg(test)]
 mod kept_harness;
 #[cfg(test)]
 mod kept_tests;
