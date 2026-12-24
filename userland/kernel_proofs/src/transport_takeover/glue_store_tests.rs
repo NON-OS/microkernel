@@ -20,13 +20,13 @@
 
 use super::text::{between, code};
 
-const STORE: &str = include_str!("../../../../src/hardware/block_device/store_copy/mod.rs");
+const STORE: &str = include_str!("../../../../src/hardware/block_device/store_copy/check.rs");
 
 #[test]
 fn only_a_live_callers_failure_counts_against_the_disk() {
     let count = concat!(
         "if crate::hardware::block_device::read_store(lba, chunk).is_err() {",
-        " let n = u8::from(!super::wait::caller_gone());",
+        " let n = u8::from(!super::super::wait::caller_gone());",
         " if FAILED_CHECKS.fetch_add(n, Ordering::AcqRel) + n >= MAX_FAILED_CHECKS {",
         " STATE.store(GAVE_UP, Ordering::Release);",
     );

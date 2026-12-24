@@ -25,20 +25,18 @@
 //! (the loader came from another disk), the copy is set aside and the disk
 //! answers, as before, so reads and writes stay on one store.
 
-use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
-
 use spin::{Mutex, Once};
 
 use crate::boot::handoff::types::MODULE_KIND_STORE;
 use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
 
+mod check;
 mod span;
 
-use self::span::{held, offset, SECTOR, STORE_BASE_LBA};
+pub use self::check::check_against_disk;
+use self::span::{held, offset, SECTOR};
 
-/* The header and the table of contents, compared with those of a kept disk. */
-const HEAD_SECTORS: u64 = 128;
 const MAGIC: &[u8; 8] = b"NONOSTR1";
 
 struct Copy {
@@ -49,23 +47,10 @@ struct Copy {
 static COPY: Once<Option<Copy>> = Once::new();
 static LOCK: Mutex<()> = Mutex::new(());
 
-const UNCHECKED: u8 = 0;
-const AGREES: u8 = 1;
-const SET_ASIDE: u8 = 2;
-static STATE: AtomicU8 = AtomicU8::new(UNCHECKED);
-/* One caller compares at a time; the others answer from the copy meanwhile. */
-static CHECKING: AtomicBool = AtomicBool::new(false);
-/* Comparisons a disk that would not be read has failed. */
-static FAILED_CHECKS: AtomicU8 = AtomicU8::new(0);
-/* A kept disk that cannot be read this many times is no longer asked: each failed read of a
- * USB stick can take its twelve seconds, and asking on every store read would stall the whole
- * store behind it. The copy goes on answering; writes still go to the disk. */
-const MAX_FAILED_CHECKS: u8 = 3;
-const GAVE_UP: u8 = 3;
-
 fn copy() -> Option<&'static Copy> {
     COPY.call_once(|| {
-        let m = crate::syscall::microkernel::install_source_modules::find(MODULE_KIND_STORE as u64)?;
+        let m =
+            crate::syscall::microkernel::install_source_modules::find(MODULE_KIND_STORE as u64)?;
         let len = held(usize::try_from(m.size).ok()?);
         let last = m.base.checked_add(len as u64 - 1)?;
         phys_to_virt(PhysAddr::new(last))?;
@@ -88,7 +73,7 @@ fn copy() -> Option<&'static Copy> {
 /* The copy bytes for sectors `lba..` of length `len`, when it holds all
  * of them and has not been set aside. */
 fn span(lba: u64, len: usize) -> Option<&'static mut [u8]> {
-    if STATE.load(Ordering::Acquire) == SET_ASIDE {
+    if check::set_aside() {
         return None;
     }
     let c = copy()?;
@@ -126,47 +111,4 @@ pub fn wrote(lba: u64, bytes: &[u8]) {
             dst.copy_from_slice(sector);
         }
     }
-}
-
-/// Once a disk is kept, whether its store starts as the copy does; the copy
-/// is set aside when it does not. A disk that cannot be read now is asked
-/// again on a later read, up to `MAX_FAILED_CHECKS` times.
-pub fn check_against_disk() {
-    if STATE.load(Ordering::Acquire) != UNCHECKED
-        || crate::hardware::block_device::chosen().is_none()
-        || CHECKING.swap(true, Ordering::AcqRel)
-    {
-        return;
-    }
-    compare();
-    CHECKING.store(false, Ordering::Release);
-}
-
-fn compare() {
-    let Some(c) = copy() else { return };
-    let len = c.len.min(HEAD_SECTORS as usize * SECTOR);
-    let mut disk = alloc::vec![0u8; len.div_ceil(SECTOR) * SECTOR];
-    for (i, chunk) in disk.chunks_mut(64 * SECTOR).enumerate() {
-        let lba = STORE_BASE_LBA + (i * 64) as u64;
-        if crate::hardware::block_device::read_store(lba, chunk).is_err() {
-            // A the read of killed caller failed for its own end, never the disk (L81c).
-            let n = u8::from(!super::wait::caller_gone());
-            if FAILED_CHECKS.fetch_add(n, Ordering::AcqRel) + n >= MAX_FAILED_CHECKS {
-                STATE.store(GAVE_UP, Ordering::Release);
-                crate::sys::serial::println(
-                    b"[STORE] the kept disk would not be read; the loader's copy answers",
-                );
-            }
-            return;
-        }
-    }
-    let _held = LOCK.lock();
-    let Some(mine) = span(STORE_BASE_LBA, len) else { return };
-    let (state, line): (u8, &[u8]) = if mine[..] == disk[..len] {
-        (AGREES, b"[STORE] the kept disk carries the store the loader read")
-    } else {
-        (SET_ASIDE, b"[STORE] the kept disk carries another store; the loader's copy is set aside")
-    };
-    STATE.store(state, Ordering::Release);
-    crate::sys::serial::println(line);
 }
