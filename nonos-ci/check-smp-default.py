@@ -53,13 +53,15 @@ def lanes(root: Path) -> list[str]:
 def asked(root: Path) -> list[str]:
     cmd = ["make", "--no-print-directory", "-C", str(root), "-n", "-W", "Cargo.toml"]
     env = dict(os.environ, NONOS_IN_FLAKE="1")
-    run = subprocess.run([*cmd, "nonos-mk-core"], env=env, capture_output=True, text=True)
-    lines = re.findall(r"--no-default-features --features (\S+)", run.stdout)
-    if run.returncode != 0 or not lines:
-        return ["make -n nonos-mk-core printed no kernel build"]
-    if any("nonos-smp" not in features.split(",") for features in lines):
-        return [f"make builds a kernel without nonos-smp: {lines[0]}"]
-    return []
+    errs = []
+    for lane in ("nonos-mk-core", "nonos-mk-arm"):
+        run = subprocess.run([*cmd, lane], env=env, capture_output=True, text=True)
+        lines = re.findall(r"--no-default-features --features (\S+)", run.stdout)
+        if run.returncode != 0 or not lines:
+            errs.append(f"make -n {lane} printed no kernel build")
+        elif any("nonos-smp" not in features.split(",") for features in lines):
+            errs.append(f"make {lane} builds a kernel without nonos-smp: {lines[0]}")
+    return errs
 
 
 def main() -> int:

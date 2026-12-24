@@ -1292,7 +1292,7 @@ nonos-mk-arm: | $(SIGNING_KEY)
 		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(nonos_with_ceiling) $(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
-		--no-default-features --features $(ARM_KERNEL_FEATURES)
+		--no-default-features --features $(ARM_KERNEL_FEATURES)$(NONOS_SMP_FEATURE)
 
 # The same kernel as an arm64 Image, for loaders that hand over a device tree.
 # The -kernel of QEMU passes one in x0 for an Image and none for an ELF, and the
