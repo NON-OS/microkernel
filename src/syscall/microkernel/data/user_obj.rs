@@ -55,6 +55,10 @@ pub fn sys_user_obj_put(id: u64, buf: u64, len: u64) -> i64 {
     if len > OBJECT_MAX as u64 || (len > 0 && buf == 0) {
         return ERRNO_INVAL;
     }
+    // The caller's range is checked before a buffer is taken for it.
+    if len > 0 && crate::usercopy::validate_user_read(buf, len as usize).is_err() {
+        return ERRNO_FAULT;
+    }
     let mut bytes = match buffer(len) {
         Ok(b) => b,
         Err(e) => return e,

@@ -2,16 +2,19 @@
 //! The call paths mounted here driven with random arguments, on one thread
 //! and on eight: the crypto calls' array and vector readers and their
 //! result writers, the payload an IPC send copies in, the bounce of a data
-//! read, MkStoreRead, MkDriveRead and the usercopy take_buffer, over a space with pages mapped and
-//! pages not. No call panics, each refusal is EINVAL, EFAULT or ENOMEM, an
-//! answer reads or writes only what it says, and the heap of the thread is
-//! back where it started once the answers are dropped.
+//! read, MkStoreRead, MkDriveRead, the four user object calls and the
+//! usercopy take_buffer, over a space with pages mapped and pages not. No
+//! call panics, each refusal is EINVAL, EFAULT or ENOMEM, an answer reads or
+//! writes only what it says, and the heap of the thread is back where it
+//! started once the answers are dropped.
 
 use crate::hardware::block_device::data_drive::plug;
 use crate::heap::live;
 use crate::model::{bytes, Space, PAGE, USER_RW};
 use crate::syscall::dispatch::crypto::{read_array32, read_vec, write};
-use crate::syscall::microkernel::data::read_to_caller;
+use crate::syscall::microkernel::data::{
+    read_to_caller, sys_user_obj_drop, sys_user_obj_put, sys_user_obj_read, sys_user_obj_size,
+};
 use crate::syscall::microkernel::{drive_read, ipc_copy_in, store_read};
 use crate::usercopy::take_buffer;
 use std::thread;
@@ -79,7 +82,7 @@ fn run(seed: u64) {
     let start = live();
     for _ in 0..CALLS {
         let (ptr, len) = (rng.ptr(), rng.len());
-        match rng.next() % 8 {
+        match rng.next() % 9 {
             0 => {
                 for got in read_array32(ptr) {
                     refused(got.err().unwrap_or(0), "read_array");
@@ -137,6 +140,20 @@ fn run(seed: u64) {
                         || REFUSALS.contains(&rc),
                     "drive read answered {rc}"
                 );
+            }
+            7 => {
+                let id = rng.next() % 12;
+                let rc = match rng.next() % 4 {
+                    0 => sys_user_obj_put(id, ptr, len),
+                    1 => {
+                        let rc = sys_user_obj_read(id, rng.next() % 4096, ptr, len);
+                        assert!(rc <= len as i64, "object read answered {rc} for {len}");
+                        rc
+                    }
+                    2 => sys_user_obj_size(id),
+                    _ => sys_user_obj_drop(id),
+                };
+                assert!(rc >= 0 || rc == -5 || REFUSALS.contains(&rc), "object call answered {rc}");
             }
             _ => {
                 if let Ok(b) = take_buffer((len % (1 << 20)) as usize) {
