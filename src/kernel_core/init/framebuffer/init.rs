@@ -44,11 +44,8 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
     };
     // Before the mapping, which takes write-combining from it, and before
     // start_secondary_cpus, whose APs copy the table of the boot CPU.
-    #[cfg(target_arch = "x86_64")]
     // SAFETY: the boot CPU, with no AP started yet.
-    let wc = unsafe { crate::arch::x86_64::pat::program_boot() };
-    #[cfg(not(target_arch = "x86_64"))]
-    let wc = false;
+    let wc = unsafe { crate::arch::write_combining::program_boot_write_combining() };
     let Ok(base_va) = crate::memory::mmio::map_framebuffer(PhysAddr::new(f.base), f.map_len) else {
         return log_refused(b"the MMIO window would not take it");
     };
