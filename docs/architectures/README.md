@@ -22,7 +22,7 @@ A kernel for any architecture other than x86_64 stops at `compile_error!` unless
 | [capsule](../overview/glossary-boot-root-record.md#capsule) target file | `userland/x86_64-nonos-user.json` | `userland/aarch64-nonos-user.json` | `userland/riscv64-nonos-user.json` |
 | loader | `nonos-bootloader`, a UEFI application | `nonos-bootloader` built for `aarch64-unknown-uefi` (`make nonos-mk-arm-bootloader`); on Apple silicon, `nonos-apple-stage1` | none |
 | how it boots | UEFI firmware runs the loader | under QEMU `virt`, edk2 or U-Boot runs the loader, or QEMU loads the kernel ELF | QEMU with OpenSBI, to the loader check |
-| CI | build, boot check, boot matrix | build, the driver capsules, and fourteen boot cells (`ci-boot-aarch64.yml`) | build and boot check (`ci-build-aarch64.yml`) |
+| CI | build, boot check, boot matrix | build, the driver capsules, and fifteen boot cells (`ci-boot-aarch64.yml`) | build and boot check (`ci-build-aarch64.yml`) |
 
 The file counts include the assembly of each backend. In lines, headers included, the three backends hold 60015, 41910 and 9532 (2026-12-14).
 

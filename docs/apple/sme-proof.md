@@ -9,7 +9,7 @@ On a host with `qemu-system-aarch64`, from the tree root. The make target
 builds the core kernel with `nonos-proof-sme`
 ([`mk/20-build.mk:1355`](../../mk/20-build.mk#L1355 "nonos-mk-arm-proof-sme")); the script boots the cell
 ([`scripts/check_aarch64_boot.py:38`](../../scripts/check_aarch64_boot.py#L38 "cell"),
-[`cells.py:42`](../../scripts/aarch64_boot_checks/cells.py#L42 "judge_sme")):
+[`cells.py:43`](../../scripts/aarch64_boot_checks/cells.py#L43 "judge_sme")):
 
 ```
 make nonos-mk-arm-proof-sme SIGNING_KEY=.keys/signing_key_v1.bin

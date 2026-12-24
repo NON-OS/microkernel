@@ -36,6 +36,12 @@ esp                the ESP nonos-mk-arm-esp lays out, booted by edk2 rather than
                    -kernel: the kernel says it received the handoff from the NONOS loader
                    with its signature verified, then reaches the core markers,
                    and neither loader nor kernel prints a fatal line
+esp-desktop        the ESP nonos-mk-arm-gui-esp lays out, with a framebuffer
+                   in RAM and no GPU, input device, network card or disk the
+                   kernel drives: every capsule spawns, the compositor draws
+                   on that framebuffer, the shell comes up, and the screen
+                   shows more than one colour (a saved log has no picture to
+                   judge)
 esp-userspace      the same ESP built with a scratch device policy key, so it
                    also carries the trailer from the loader and a boot-root record the
                    kernel trusts: the kernel admits the loader, enters

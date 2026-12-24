@@ -34,7 +34,7 @@ In the order the project set. Each step names its proof.
 2. **aarch64 to a booted desktop on QEMU virt.**
    - The aarch64 loader.
    - `driver-virtio-input` in the arm desktop profile.
-   - The `core` cell back in CI, and an `-smp 4` cell and an `iommu=smmuv3` cell.
+   - The `core` cell back in CI, and an `-smp 4` cell.
    - Then the real-board path documented against a Pi 5 with EDK2.
 3. **The GPU capsule.** virtio-gpu 3D contexts with a fuzzed virgl validator, then Intel modeset booted on hardware, every lane booted with the IOMMU enforcing.
 

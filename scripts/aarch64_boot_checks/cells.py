@@ -16,6 +16,7 @@
 """Select the verdict and stop condition for each boot cell."""
 
 from .core import STOP, judge_core, trap_lines
+from .desktop_checks import ENDS, judge_desktop
 from .exception_checks import ABORT_DETAIL, SP0_LINE, judge_abort, judge_sp0
 from .firmware_checks import BENCH_EL0, SME_REFUSED, USER_DONE, judge_capsules, judge_esp, judge_uboot, judge_userspace
 from .machine_checks import judge_aic, judge_high, judge_tera
@@ -45,6 +46,7 @@ CELLS = {
                      lambda lines: any(s in "\n".join(lines) for s in (BENCH_EL0, "[TIDE-CLASS] FAIL",
                                                                        "[SME-EL0] FAIL", SME_REFUSED,
                                                                        "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
+    "esp-desktop": (judge_desktop, lambda lines: any(s in "\n".join(lines) for s in ENDS)),
     "uboot-userspace": (judge_uboot,
                         lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }

@@ -27,6 +27,7 @@ from aarch64_boot_checks import cell_help  # noqa: E402
 from aarch64_boot_checks.apple_interrupt_args import aic_args  # noqa: E402
 from aarch64_boot_checks.cells import CELLS  # noqa: E402
 from aarch64_boot_checks.core import trap_lines  # noqa: E402
+from aarch64_boot_checks.desktop_checks import SETTLE_SECS, desktop_args, picture  # noqa: E402
 from aarch64_boot_checks.high_memory_args import high_args, mov64 as mov64, tera_args  # noqa: E402
 from aarch64_boot_checks.qemu_args import esp_args, kernel_args, uboot_args, with_gic  # noqa: E402
 from aarch64_boot_checks.selftest import self_test  # noqa: E402
@@ -54,6 +55,7 @@ def main():
     if not a.cell or not a.elf:
         ap.error("--cell and --elf are required")
     elf = Elf(a.elf.read_bytes())
+    screen, how = [], {}
     if a.replay:
         lines = a.replay.read_text(errors="replace").splitlines()
         note = f"replayed {a.replay}"
@@ -62,6 +64,13 @@ def main():
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
+        elif a.cell == "esp-desktop":
+            if not (a.esp and a.firmware and a.vars):
+                ap.error("the esp cells need --esp, --firmware and --vars")
+            sock = Path(tempfile.mkdtemp()) / "qmp.sock"
+            args = desktop_args(a.esp, a.firmware, a.vars, sock)
+            shot = (a.log or sock).with_suffix(".ppm")
+            how = {"settle": SETTLE_SECS, "at_end": lambda: screen.extend(picture(sock, shot))}
         elif a.cell == "tera-ram":
             args = tera_args(a.qemu, elf)
         elif a.cell == "uboot-userspace":
@@ -75,9 +84,9 @@ def main():
         else:
             args = with_gic(kernel_args(elf, a.cell), a.gic)
         log = a.log or Path(tempfile.mkdtemp()) / f"{a.cell}.log"
-        lines, elapsed, satisfied = boot(a.qemu, args, a.cell, a.deadline, log)
+        lines, elapsed, satisfied = boot(a.qemu, args, a.cell, a.deadline, log, **how)
         note = f"{len(lines)} lines in {elapsed:.0f}s, log {log}" + ("" if satisfied else ", deadline hit")
-    failed = CELLS[a.cell][0](lines, elf)
+    failed = CELLS[a.cell][0](lines, elf) + screen
     if failed:
         print(f"aarch64-boot: cell {a.cell} FAILED ({note}):")
         for line in failed:
