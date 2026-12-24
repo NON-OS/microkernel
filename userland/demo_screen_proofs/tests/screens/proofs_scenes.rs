@@ -19,6 +19,7 @@
 
 use attest_doc_proofs::tpm::{register_9, Machine};
 use nonos_libc::boot_attest::BootAttest;
+use nonos_libc::boot_facts::{FloorKeeper, RollbackRecord};
 use nonos_libc::scene::{admitted_loader, digest, set, Answer, Proc, Scene};
 use nonos_libc::{attest_entries, ZK_PATH_ONLY};
 use nonos_policy_proto::{decode_field, Field, Header, HDR_LEN};
@@ -127,8 +128,10 @@ fn base() -> Scene {
         "attest" => posted(ask),
         _ => None,
     };
+    let rollback = Some(RollbackRecord::Checked { keeper: FloorKeeper::Tpm, index: 1, floor: 1 });
     Scene {
         procs: standard(),
+        rollback,
         document: Ok(signed),
         answer,
         workers: true,
@@ -145,7 +148,8 @@ pub fn verified() {
 /// No TPM: the loader is known by its own word and nothing is signed.
 pub fn no_tpm() {
     let loader = Some(BootAttest::SelfReported(admitted_loader()));
-    set(Scene { loader, document: Err(-1), ..base() });
+    let rollback = Some(RollbackRecord::Checked { keeper: FloorKeeper::Disk, index: 1, floor: 1 });
+    set(Scene { loader, rollback, document: Err(-1), ..base() });
 }
 
 /// A development kernel: its place in the tree, and no STARK proof.
@@ -194,6 +198,7 @@ pub fn silent() {
         status: None,
         policy: None,
         loader: None,
+        rollback: None,
         document: Err(-1),
         answers: false,
         answer: |_, _| None,

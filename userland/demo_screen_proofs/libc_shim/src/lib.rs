@@ -23,6 +23,7 @@
 mod app;
 mod attest;
 pub mod boot_attest;
+pub mod boot_facts;
 mod calls;
 mod dev;
 mod jobs;

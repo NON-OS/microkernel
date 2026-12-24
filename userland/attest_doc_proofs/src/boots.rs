@@ -64,6 +64,9 @@ pub const CLEAN: [P; 4] = [
     P(4, "net.nym", 0x1D, Some(0)),
 ];
 
+/// A kernel of index 14 on a machine whose TPM kept a floor of 13.
+pub const HELD: Rollback = Rollback::Checked { keeper: Keeper::Tpm, index: 14, floor: 13 };
+
 /// The programs as `read` hands them over, with uptime `ms` each.
 pub fn programs_aged(all: &[P], ms: u64) -> Programs {
     let proc = |p: &P| Proc { pid: p.0, state: 2, uptime_ms: ms, caps: p.2, name: p.1.as_bytes() };
@@ -101,6 +104,7 @@ pub fn good() -> Facts {
     Facts {
         loader: Some(Loader::Measured { measurement: LOADER, tree: tree([0x66; 32]) }),
         record: Some(RECORD),
+        rollback: Some(HELD),
         trees: Some(Trees { kernel: Some(tree(KERNEL_ROOT)), capsule: Some(tree(PROGRAM_ROOT)) }),
         programs: Some(programs(&CLEAN)),
         registry: Some(LIST),

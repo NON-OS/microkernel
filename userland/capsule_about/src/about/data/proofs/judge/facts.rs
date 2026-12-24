@@ -64,6 +64,23 @@ pub struct Record {
     pub kernel: [u8; 32],
 }
 
+/// Who keeps the floor a kernel is held to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Keeper {
+    Nobody,
+    Disk,
+    Tpm,
+}
+
+/// What the loader handed over about its rollback check.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rollback {
+    /// No record, or one the kernel refused.
+    Unsaid,
+    /// The index of this kernel and the floor before it ran.
+    Checked { keeper: Keeper, index: u64, floor: u64 },
+}
+
 /// The trees the boot and the spawn gate checked against. An outer `None`
 /// is a call that did not answer; an inner one, a gate that checked no tree.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -138,6 +155,8 @@ pub struct Live {
 pub struct Facts {
     pub loader: Option<Loader>,
     pub record: Option<Record>,
+    /// `None` when the kernel did not answer.
+    pub rollback: Option<Rollback>,
     pub trees: Option<Trees>,
     /// `None` when the table or the registry could not be read whole.
     pub programs: Option<Programs>,

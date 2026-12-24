@@ -229,7 +229,14 @@ pub fn said(item: Item, f: &Facts, l: List, s: &Signed) -> Said {
         },
         // What lies under the kernel is judged before it.
         Item::Signature => return signature(f),
-        Item::Rollback => (NotChecked, "Not reported"),
+        Item::Rollback => match f.rollback {
+            None => (Unread, "Not readable"),
+            Some(Rollback::Unsaid) => (NotChecked, "Not reported"),
+            Some(Rollback::Checked { keeper: Keeper::Nobody, .. }) => (NotChecked, "No floor"),
+            Some(Rollback::Checked { index, floor, .. }) if index < floor => (Failed, "Failed"),
+            Some(Rollback::Checked { keeper: Keeper::Disk, .. }) => (NotCovered, "Disk only"),
+            Some(Rollback::Checked { keeper: Keeper::Tpm, .. }) => (Proven, "Proven"),
+        },
         Item::Proof => return proof(f),
         Item::Kernel => kernel(f, s),
         Item::Programs => programs_line(l, f.trees.is_some_and(|t| rooted(t.capsule)), sound),
@@ -252,7 +259,8 @@ pub fn said(item: Item, f: &Facts, l: List, s: &Signed) -> Said {
 /// The one title each boot may have.
 pub fn title(f: &Facts, l: List, s: &Signed) -> &'static str {
     let is = |item| said(item, f, l, s);
-    let chain = [Item::Loader, Item::Signature, Item::Proof, Item::Kernel, Item::Programs];
+    let chain =
+        [Item::Loader, Item::Signature, Item::Rollback, Item::Proof, Item::Kernel, Item::Programs];
     let failed = |item: &Item| is(*item).0 == Failed;
     if chain.iter().chain(&[Item::Document]).any(failed) {
         return "A check failed on this boot.";

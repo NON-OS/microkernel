@@ -46,6 +46,7 @@ pub(crate) const N_MK_LOG_TAIL: i64 = tag4(b"MLOG");
 pub(crate) const N_MK_BOOT_CENSUS: i64 = tag4(b"MCEN");
 pub(crate) const N_MK_ATTEST_POLICY: i64 = tag4(b"MAPY");
 pub(crate) const N_MK_BOOT_ATTEST: i64 = tag4(b"MBTA");
+pub(crate) const N_MK_BOOT_FACTS: i64 = tag4(b"MBFC");
 pub(crate) const N_MK_DEVICE_SECRET: i64 = tag4(b"MDVS");
 pub(crate) const N_MK_BOOT_SLOTS: i64 = tag4(b"MBSL");
 pub(crate) const N_MK_ENROLL: i64 = tag4(b"MENR");

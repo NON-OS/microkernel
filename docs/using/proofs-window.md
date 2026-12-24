@@ -2,7 +2,7 @@
 
 The window is named Proofs in the list of apps and `app.about` in the image. Type `proofs` in the Terminal, or choose `About this system` in the menubar. It opens on the proofs of this boot. Beside them are three more sections: System, This window and Licenses.
 
-The title says in one sentence what this boot proved. Under it, one line names what was checked and held and one names what is not shown, with the reason. The Ø beside it is filled by the share of the steps that are proven: cyan for proven, amber for failed, dark for the rest. The rollback check never reaches a program, so one part always stays dark. Device memory joins the steps only when it is open.
+The title says in one sentence what this boot proved. Under it, one line names what was checked and held and one names what is not shown, with the reason. The Ø beside it is filled by the share of the steps that are proven: cyan for proven, amber for failed, dark for the rest. On a machine that keeps no rollback floor the part of the rollback check stays dark. Device memory joins the steps only when it is open.
 
 | Title | When |
 |---|---|
@@ -36,7 +36,7 @@ The TPM signs while the window stays usable. A document counts for five minutes 
 What it does not tell you:
 
 - `Route checked` is about the default route alone. A program may be set to another one. What a program sends, and who you are to a site you sign in to, are not covered.
-- Whether this is the newest release. Rollback always reads `Not reported`: the loader compares the release with the oldest one this machine may start and shows the result on its own screen, and no program can read it later. Without a TPM or a store it has nothing to compare with.
+- Whether this is the newest release. Rollback shows what the loader compared before it started this kernel: the rollback index of the kernel and the floor the TPM kept at that moment, as `14, floor 13`. That says no newer release had run here, not that none exists. Without a floor the line reads `No floor`, and a floor kept on the disk alone reads `Disk only`.
 - The kernel keeps no time for the steps before the first program, so those pages say so and give none.
 - No STARK proof covers a program. The kernel checks its place in the release tree, which says which program runs and not that it is free of faults.
 - A loader the TPM measured is not shown to be the one that started this kernel.

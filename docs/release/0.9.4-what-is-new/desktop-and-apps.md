@@ -59,10 +59,10 @@ flowchart LR
 
 ### Proofs
 
-- The About window is now named Proofs and opens on one sentence that says whether this machine runs a proven kernel and only release programs, with what is not shown and why. [`capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L96-L134 "verdict")
+- The About window is now named Proofs and opens on one sentence that says whether this machine runs a proven kernel and only release programs, with what is not shown and why. [`capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L99-L137 "verdict")
 - Each step of the boot, the TPM document, the network route and the device memory has a page: what was checked, against which root, the whole value, what it does not cover and how to check it elsewhere. [`capsule_about/src/about/view/pages.rs:36-48`](../../../userland/capsule_about/src/about/view/pages.rs#L36-L48 "step_page")
 - The window checks the TPM document itself, by the steps of the nsh client. [`capsule_about/src/about/data/proofs/check/document.rs:40-73`](../../../userland/capsule_about/src/about/data/proofs/check/document.rs#L40-L73 "check")
-- A step is drawn as a pass only when a check in this boot covers it. The rollback check of the loader reaches no program and is shown as not reported. [`capsule_about/src/about/data/proofs/judge/chain.rs:124-128`](../../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L128 "rollback")
+- A step is drawn as a pass only when a check in this boot covers it. The rollback check of the loader is shown with the index of the kernel and the floor the TPM kept, and is no pass on a machine without one. [`capsule_about/src/about/data/proofs/judge/chain.rs:124-159`](../../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L159 "rollback")
 - `proofs` in the Terminal opens it, and `open about` still does. [`capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named")
 
 ### Terminal, store and keyring

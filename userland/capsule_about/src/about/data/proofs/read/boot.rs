@@ -17,9 +17,10 @@
 //! What the kernel holds about how it was started.
 
 use nonos_libc::boot_attest::{boot_attest, AdmittedLoader, BootAttest};
+use nonos_libc::boot_facts::{boot_facts, FloorKeeper, RollbackRecord};
 use nonos_libc::{attest_status_into, mk_attest_policy, AttestStatus, PolicyTree};
 
-use super::super::judge::facts::{Loader, Record, Tree, Trees};
+use super::super::judge::facts::{Keeper, Loader, Record, Rollback, Tree, Trees};
 
 pub(super) fn loader() -> Option<Loader> {
     let under = |a: &AdmittedLoader| Tree { root: a.root, epoch: a.epoch };
@@ -45,6 +46,20 @@ pub(super) fn record() -> Option<Record> {
         attested: a.zk_attestation_ok,
         secure_boot: a.secure_boot,
         kernel: a.kernel_blake3,
+    })
+}
+
+pub(super) fn rollback() -> Option<Rollback> {
+    Some(match boot_facts()? {
+        RollbackRecord::Absent | RollbackRecord::Refused => Rollback::Unsaid,
+        RollbackRecord::Checked { keeper, index, floor } => {
+            let keeper = match keeper {
+                FloorKeeper::Nobody => Keeper::Nobody,
+                FloorKeeper::Disk => Keeper::Disk,
+                FloorKeeper::Tpm => Keeper::Tpm,
+            };
+            Rollback::Checked { keeper, index, floor }
+        }
     })
 }
 

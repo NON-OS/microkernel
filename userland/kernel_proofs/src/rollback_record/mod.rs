@@ -25,6 +25,13 @@ pub mod rollback;
 #[path = "../../../../src/boot/handoff/types/rollback_rule.rs"]
 pub mod rollback_rule;
 
+/// The reader of the programs, unchanged, held to the encoder of the kernel.
+#[cfg(test)]
+#[path = "../../../libc/src/boot_facts/record.rs"]
+mod libc_facts_record;
+
+#[cfg(test)]
+mod facts_read_tests;
 #[cfg(test)]
 mod facts_tests;
 #[cfg(test)]

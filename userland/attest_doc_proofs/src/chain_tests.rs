@@ -98,10 +98,35 @@ fn a_missing_signature_is_a_failure_and_a_missing_record_is_not() {
     }
 }
 
+fn rolled(rollback: Option<Rollback>) -> Step {
+    line(&Facts { rollback, ..good() }, &signed(), Item::Rollback)
+}
+
 #[test]
-fn the_rollback_result_is_never_claimed() {
-    let s = line(&good(), &signed(), Item::Rollback);
-    assert_eq!(says(&s), (NotChecked, "Not reported"));
+fn the_rollback_line_shows_the_index_and_the_floor_the_tpm_kept() {
+    let at = |keeper, index, floor| rolled(Some(Rollback::Checked { keeper, index, floor }));
+    for (index, floor) in [(14, 13), (14, 14), (1, 0), (u64::MAX, u64::MAX)] {
+        let s = at(Keeper::Tpm, index, floor);
+        assert_eq!(says(&s), (Proven, "Proven"));
+        assert_eq!(s.result, format!("{index}, floor {floor}"));
+        let values: Vec<_> = s.values.iter().map(|v| v.text.clone()).collect();
+        assert_eq!(values, [index.to_string(), floor.to_string()]);
+    }
+    for keeper in [Keeper::Tpm, Keeper::Disk] {
+        assert_eq!(at(keeper, 13, 14).state, Failed);
+    }
+    assert_eq!(says(&at(Keeper::Disk, 14, 13)), (NotCovered, "Disk only"));
+}
+
+#[test]
+fn a_rollback_check_with_no_floor_or_no_record_is_no_pass() {
+    let none = rolled(Some(Rollback::Checked { keeper: Keeper::Nobody, index: 14, floor: 0 }));
+    assert_eq!((says(&none), &none.result[..]), ((NotChecked, "No floor"), "14"));
+    assert_eq!(says(&rolled(Some(Rollback::Unsaid))), (NotChecked, "Not reported"));
+    assert_eq!(says(&rolled(None)), (Unread, "Not readable"));
+    let own = Loader::SelfReported { measurement: LOADER, tree: tree([1; 32]) };
+    let unmeasured = Facts { loader: Some(own), ..good() };
+    assert!(!line(&unmeasured, &signed(), Item::Rollback).proven(), "nobody measured the loader");
 }
 
 #[test]

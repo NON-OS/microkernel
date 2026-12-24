@@ -22,6 +22,7 @@ use std::cell::RefCell;
 
 use crate::attest::{AttestPolicy, AttestStatus, PolicyTree, ZK_STARK};
 use crate::boot_attest::{AdmittedLoader, BootAttest};
+use crate::boot_facts::{FloorKeeper, RollbackRecord};
 
 /// What the service of a name answers to a request, `None` for silence.
 pub type Answer = fn(&str, &[u8]) -> Option<Vec<u8>>;
@@ -34,6 +35,7 @@ pub struct Scene {
     pub status: Option<AttestStatus>,
     pub policy: Option<AttestPolicy>,
     pub loader: Option<BootAttest>,
+    pub rollback: Option<RollbackRecord>,
     /// Empty for the processes of the fixed machine.
     pub procs: Vec<Proc>,
     /// The document for a challenge, or the errno the call ends with.
@@ -78,6 +80,11 @@ impl Default for Scene {
             }),
             policy: Some(AttestPolicy { kernel: tree(5, 5), capsule: tree(6, 8) }),
             loader: Some(BootAttest::Measured(admitted_loader())),
+            rollback: Some(RollbackRecord::Checked {
+                keeper: FloorKeeper::Disk,
+                index: 1,
+                floor: 1,
+            }),
             procs: Vec::new(),
             document: Err(-1),
             boot_flags: 0,

@@ -63,8 +63,9 @@ pub const fn guide(item: Item) -> Guide {
                       so on its screen.",
             against:
                 "A counter in the TPM, and a mark beside the store on a machine that keeps one.",
-            limits: "This window cannot tell you the result of this boot, so it does not.",
-            elsewhere: "Restart and read the line Rollback on the screen of the loader.",
+            limits: "It does not show whether this is the newest release. The result is what the \
+                     loader handed over.",
+            elsewhere: "Restart and compare it with the line Rollback on the screen of the loader.",
             command: None,
         },
         Item::Proof => Guide {
