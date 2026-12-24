@@ -49,6 +49,10 @@ pub fn skip_blanks(raw: &[u8], mut from: usize) -> usize {
 field lines, blank line. A line ends at LF with or without CR. */
 pub fn block_end(raw: &[u8], from: usize) -> Block {
     let rest = &raw[from..];
+    /* The CR of a stray empty line whose LF has not arrived. */
+    if rest == b"\r" {
+        return Block::More;
+    }
     let n = rest.len().min(5);
     if rest[..n] != b"HTTP/"[..n] {
         return Block::Bad(Refusal::NotHttp);
