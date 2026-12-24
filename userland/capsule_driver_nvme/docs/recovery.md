@@ -48,6 +48,11 @@ from when its request was taken, which came before the reply.
 
 ### Abort and reset
 
+A drive pulled out mid-request is not waited out: the I/O wait reads CSTS
+at each park, and all ones ends it at once. The request is answered
+`E_NODEV`, the console says in plain words that the disk is gone and its
+files' reads and writes now fail at once, and the queue goes with it.
+
 Recovery: CSTS all ones names the controller gone; one ready and not fatal
 is sent an Abort for the command (on the admin deadline); if it says it
 aborted it (DW0 bit 0 clear) the command gets 2 s to come back, and

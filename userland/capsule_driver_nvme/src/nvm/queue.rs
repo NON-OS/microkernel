@@ -50,6 +50,9 @@ pub struct IoQueue {
     pub(super) taken: u64,
     /// The senders other than the kernel a pending bound served (served).
     pub(super) served: [Option<u32>; SERVED],
+    /// CSTS read all ones during a wait: nothing answers at BAR0, as when
+    /// the drive is pulled out or loses power. The wait ends at once.
+    pub(super) gone: bool,
 }
 
 impl IoQueue {
