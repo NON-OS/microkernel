@@ -56,6 +56,7 @@ mod platform;
 mod position_tests;
 mod power;
 mod predefined_tests;
+mod radio_switch;
 mod redefine_tests;
 mod ref_tests;
 mod region_math_tests;

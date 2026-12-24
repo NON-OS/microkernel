@@ -43,8 +43,10 @@ fn the_table_the_lead_set() {
     assert_eq!(allowed(12), Allowed::AnyAdmitted, "PROPERTIES: the kernel's holder test");
     assert_eq!(allowed(13), Allowed::AnyAdmitted, "GPIO_EVENT: the kernel's holder test");
     assert_eq!(allowed(16), Allowed::AnyAdmitted, "QUIRKS: the kernel's holder test");
+    let settings = [&b"app.settings"[..], b"app.settings.1", b"app.settings.2"];
+    assert_eq!(names(25), settings, "RADIO_SWITCH: Settings alone, read only");
     // 0x50 is "P": a POFF frame sent here is refused like any unknown op.
-    for op in [0, 1, 2, 23, 24, 25, 0x50, 255] {
+    for op in [0, 1, 2, 23, 24, 26, 0x50, 255] {
         assert_eq!(allowed(op), Allowed::Nobody, "op {op}");
     }
 }

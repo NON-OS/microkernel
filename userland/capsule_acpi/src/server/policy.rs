@@ -26,6 +26,8 @@ const I2C_HID: &[u8] = b"driver.i2c_hid0";
 const PS2: &[u8] = b"driver.ps2_kbd0";
 const GPIO: &[u8] = b"driver.gpio0";
 pub const SPI_HID: &[u8] = b"driver.spi_hid0";
+/// The Settings app, in each window the registry names it by.
+const SETTINGS: [&[u8]; 3] = [b"app.settings", b"app.settings.1", b"app.settings.2"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Allowed {
@@ -46,6 +48,7 @@ pub fn allowed(op: u8) -> Allowed {
         10 | 12 | 13 | 16 => Allowed::AnyAdmitted,
         11 => Allowed::Services(&[PS2]),
         21 => Allowed::Services(&[GPIO]),
+        25 => Allowed::Services(&SETTINGS),
         _ => Allowed::Nobody,
     }
 }

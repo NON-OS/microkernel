@@ -64,6 +64,15 @@ them.
   and one `[ACPI] pci label` line each. The UUID, revisions (3, then 2),
   function numbers and shapes are recalled, unverified. Layout in
   `userland/capsule_acpi/src/pci_firmware/wire.rs`.
+- RADIO_SWITCH (25): the radio switch of the laptop as the firmware reports it,
+  for the Settings app (`app.settings` and its other windows), so it can say
+  the switch is off for a wireless card whose driver cannot read it. The
+  first present device that is a Dell radio button (DELRBTN, DELLABCE) or a
+  ThinkPad hotkey device (LEN0068, IBM0068), by _HID or _CID, answers: 24
+  bytes, the kind (1 Dell, 2 ThinkPad), seven zero bytes, then two u64s as
+  the firmware gave them, Dell CRBT and GRBT, ThinkPad WLSW and 0. The asker
+  decodes them. ENOENT with neither device, EIO when its method does not
+  answer. Read only. Layout in `userland/capsule_acpi/src/server/radio_wire.rs`.
 - Not the shell power-off. `power.off` has one owner, capsule_power
   (P-08): the request of the shell goes there, and capsule_power asks
   this capsule to prepare soft-off (OP_PREPARE_SLEEP, \_TTS(5) and
