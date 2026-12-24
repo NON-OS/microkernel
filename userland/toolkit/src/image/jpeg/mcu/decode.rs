@@ -37,8 +37,12 @@ pub fn decode_block(
     }
     let raw = br.read_bits(t)?;
     let diff = extend(raw, t);
-    *pred += diff;
-    coeffs[0] = (*pred) * (qt.values[0] as i32);
+    // The file chooses the differences and a 16-bit quantiser: the
+    // predictor wraps as the progressive path's does, and enters the block
+    // held to the range of a coefficient (coef/blocks.rs clamp16), so the
+    // product fits an i32.
+    *pred = pred.wrapping_add(diff);
+    coeffs[0] = (*pred).clamp(i16::MIN as i32, i16::MAX as i32) * (qt.values[0] as i32);
     let mut k = 1usize;
     while k < 64 {
         let rs = decode_symbol(br, ac_table)?;

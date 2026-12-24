@@ -32,7 +32,7 @@ pub fn idct_8x8(coeffs: &[i32; 64], out: &mut [u8; 64]) {
     }
     let mut i = 0usize;
     while i < 64 {
-        out[i] = clamp_u8(spatial[i] + 128);
+        out[i] = clamp_u8(spatial[i].saturating_add(128));
         i += 1;
     }
 }
