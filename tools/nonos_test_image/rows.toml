@@ -168,7 +168,7 @@ alone = true
 [[row]]
 id = "route-capture"
 steps = "userland/capsule_net_core/test/route-capture.steps"
-pass = ["line:[DHCP] lease", "line:[NET-NYM] gateway bound", "line:[ANON] state Up", "line:[NTP] time sync skipped", "none:[NTP] SYNC ok"]
+pass = ["line:[NET-CORE] lease ", "line:[NET-NYM] gateway bound", "line:[ANON] state Up", "line:[NTP] time sync skipped", "none:[NTP] SYNC ok"]
 machine = ["--lane", "iommu=intel", "--capture", "target/test-image/route-capture.pcap", "--fresh"]
 alone = true
 

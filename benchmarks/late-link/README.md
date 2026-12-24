@@ -15,7 +15,7 @@ and a wait for the lease and the mixnet gateway. It judges the serial log
 ([`benchmarks/late-link/run.py`](run.py "verdict")):
 
 - `LATE-LINK: PASS` when every step happened, `[NET-CORE] bind: interface
-  up on` and `[DHCP] lease` come after the desktop started, `[NET-NYM]
+  up on` and `[NET-CORE] lease` come after the desktop started, `[NET-NYM]
   gateway bound` comes after the lease, and nothing crashed;
 - `LATE-LINK: FAIL <why>` otherwise.
 

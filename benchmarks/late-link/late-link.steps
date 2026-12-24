@@ -68,7 +68,7 @@ shot:waiting
 key:esc
 wait:10
 link:net0:up
-until:[DHCP] lease:300
+until:[NET-CORE] lease :300
 until:[NET-NYM] gateway bound:900
 type:run settings
 key:ret
