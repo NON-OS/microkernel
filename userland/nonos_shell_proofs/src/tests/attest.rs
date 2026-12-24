@@ -41,8 +41,8 @@ fn booted(proof: u8) -> Script {
 
 #[test]
 fn attest_prints_the_verdicts_the_proof_and_the_digests() {
-    let kernel = format!("kernel  {}", "ab".repeat(32));
-    let program = format!("program {}", "01".repeat(32));
+    let kernel = format!("kernel     {}", "ab".repeat(32));
+    let proven = format!("proof for  {}", "01".repeat(32));
     assert_eq!(
         run(&mut booted(PROOF_PATH_ONLY), "attest; echo $?"),
         [
@@ -51,13 +51,14 @@ fn attest_prints_the_verdicts_the_proof_and_the_digests() {
             "attestation       yes",
             "proof             path only, no STARK",
             kernel.as_str(),
-            program.as_str(),
+            proven.as_str(),
             "0",
         ]
     );
     assert_eq!(run(&mut booted(PROOF_STARK), "attest")[3], "proof             STARK");
     assert_eq!(run(&mut booted(0), "attest")[3], "proof             none recorded");
     assert_eq!(run(&mut booted(9), "attest")[3], "proof             none recorded");
+    assert_eq!(run(&mut booted(0), "attest")[5], "proof for  none");
 }
 
 #[test]
@@ -65,7 +66,7 @@ fn pcr_prints_the_digests_alone() {
     let out = run(&mut booted(PROOF_STARK), "pcr");
     assert_eq!(
         out,
-        [format!("kernel  {}", "ab".repeat(32)), format!("program {}", "01".repeat(32))]
+        [format!("kernel     {}", "ab".repeat(32)), format!("proof for  {}", "01".repeat(32))]
     );
 }
 

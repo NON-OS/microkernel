@@ -30,7 +30,9 @@ pub struct AttestStatus {
     pub kernel_sig_ok: u8,
     pub secure_boot: u8,
     pub zk_attestation_ok: u8,
+    /// The hash the loader took of the kernel it started.
     pub kernel_blake3: [u8; 32],
+    /// The hash of the kernel the proof was checked for.
     pub program_hash: [u8; 32],
 }
 
@@ -51,7 +53,9 @@ pub fn mk_attest_policy() -> Option<AttestPolicy> {
     let mut buf = [0u8; ATTEST_POLICY_LEN];
     // SAFETY: any pointer passed is from the borrowed slices of this function or
     // references, live and as long as the length beside it for the call.
-    let rc = unsafe { call_raw(N_MK_ATTEST_POLICY, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0]) };
+    let rc = unsafe {
+        call_raw(N_MK_ATTEST_POLICY, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0])
+    };
     if rc != ATTEST_POLICY_LEN as i64 {
         return None;
     }
@@ -78,10 +82,12 @@ pub const ATTEST_DOC_PACED: i64 = -11;
 pub fn mk_attest_doc(challenge: &[u8; 32], out: &mut [u8]) -> i64 {
     // SAFETY: any pointer passed is from the borrowed slices of this function or
     // references, live and as long as the length beside it for the call.
-    unsafe { call_raw(
-        N_MK_ATTEST_DOC,
-        [challenge.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0],
-    ) }
+    unsafe {
+        call_raw(
+            N_MK_ATTEST_DOC,
+            [challenge.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0],
+        )
+    }
 }
 
 /// Bytes per entry: pid, measurement, capability mask, authority.
@@ -99,7 +105,9 @@ pub const ATTEST_ENTRY_LEN: usize = 45;
 pub fn mk_attest_entries(out: &mut [u8]) -> i64 {
     // SAFETY: any pointer passed is from the borrowed slices of this function or
     // references, live and as long as the length beside it for the call.
-    unsafe { call_raw(N_MK_ATTEST_ENTRIES, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
+    unsafe {
+        call_raw(N_MK_ATTEST_ENTRIES, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    }
 }
 
 /// The last of what the kernel wrote to its serial console, oldest first, as
