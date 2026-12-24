@@ -665,7 +665,9 @@
   "signed": []
  },
  "tools/docs_pack": {
-  "exclude": [],
+  "exclude": [
+   "userland/docs_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "docs",
@@ -8593,7 +8595,9 @@
   "signed": []
  },
  "userland/docs_core": {
-  "exclude": [],
+  "exclude": [
+   "userland/docs_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "docs",
