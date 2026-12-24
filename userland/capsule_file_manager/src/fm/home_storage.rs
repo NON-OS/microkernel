@@ -19,6 +19,7 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Card, Progress, Rect};
 
 use super::home_cat_geom::CatCell;
+use super::home_geom::{card_title_extra, CARD_SUB_PX, CARD_TITLE_PX};
 use super::home_stor_geom::{stor_cells, STOR_PLACES};
 use super::home_stor_text::{bar_pct, detail, size_text};
 use super::icon_draw::draw;
@@ -31,8 +32,6 @@ use super::target_at::look;
 const PAD: u32 = 12;
 const ICON: u32 = 18;
 const BAR_H: u32 = 6;
-const TITLE_PX: f32 = 15.0;
-const SUB_PX: f32 = 13.0;
 
 /// Draws the storage row from the same cells `home_hit` tests against. Every
 /// figure on it comes from the cached `usage` and `dirstat` reads taken before
@@ -46,7 +45,7 @@ pub fn paint_storage_row(state: &State, fb: &mut PaintBuffer) {
 fn card(state: &State, fb: &mut PaintBuffer, c: &CatCell) {
     let (title, path) = STOR_PLACES[c.idx];
     let (r, pad, icon, title_px, sub_px) =
-        (roles(), px(PAD), px(ICON), font(TITLE_PX), font(SUB_PX));
+        (roles(), px(PAD), px(ICON), font(CARD_TITLE_PX), font(CARD_SUB_PX));
     let muted = r.muted.argb();
     let at = Rect { x: c.x, y: c.y, w: c.w, h: c.h };
     Card::new().state(look(state, Target::Stor(c.idx))).draw(fb, at);
@@ -58,9 +57,12 @@ fn card(state: &State, fb: &mut PaintBuffer, c: &CatCell) {
     let _ = fb.text_ttf((tx + icon + px(10)) as i32, ty as i32, &cut, r.text.argb(), title_px);
     let right = (c.x + c.w).saturating_sub(pad);
     text::right(fb, right, ty as i32, size.as_str(), r.muted, sub_px);
-    let track = Rect { x: tx, y: ty + px(24), w: inner, h: px(BAR_H) };
+    // The bar and the line under it sit below the title however tall the
+    // chosen text size draws it.
+    let below = ty + card_title_extra();
+    let track = Rect { x: tx, y: below + px(24), w: inner, h: px(BAR_H) };
     Progress::new(bar_pct(state, c.idx, path).min(100), 100).draw(fb, track);
     let line = detail(state, c.idx, path);
     let shown = text::truncate(line.as_str(), inner, sub_px);
-    let _ = fb.text_ttf(tx as i32, (ty + px(34)) as i32, &shown, muted, sub_px);
+    let _ = fb.text_ttf(tx as i32, (below + px(34)) as i32, &shown, muted, sub_px);
 }

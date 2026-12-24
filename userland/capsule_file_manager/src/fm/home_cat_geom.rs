@@ -39,12 +39,12 @@ pub struct CatCell {
 }
 
 /// The row's one layout pass.
-pub fn cat_cells(win_w: u32) -> Vec<CatCell> {
+pub fn cat_cells(win_w: u32, win_h: u32) -> Vec<CatCell> {
     let n = CATS.len() as u32;
     let (m, gap) = (metrics(), px(CARD_GAP));
     let total = win_w.saturating_sub(m.sidebar_w + m.pad_x * 2);
     let span = total.saturating_sub(gap * (n - 1)) / n;
-    let (y, h) = (cat_row_y(), cat_h());
+    let (y, h) = (cat_row_y(win_h), cat_h());
     (0..CATS.len())
         .map(|i| CatCell {
             x: m.sidebar_w + m.pad_x + (span + gap) * i as u32,
@@ -57,8 +57,8 @@ pub fn cat_cells(win_w: u32) -> Vec<CatCell> {
 }
 
 /// Which card `(x, y)` is inside, tested against the laid-out cells themselves.
-pub fn cat_at(win_w: u32, x: u32, y: u32) -> Option<usize> {
-    cat_cells(win_w)
+pub fn cat_at(win_w: u32, win_h: u32, x: u32, y: u32) -> Option<usize> {
+    cat_cells(win_w, win_h)
         .into_iter()
         .find(|c| x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h)
         .map(|c| c.idx)

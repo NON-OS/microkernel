@@ -30,7 +30,7 @@ use super::target::Target;
 /// cell lists their painters drew, which is what keeps a click on the card it
 /// looks like it landed on. A card with nowhere to go names nothing.
 pub fn home_target(state: &State, x: u32, y: u32) -> Option<Target> {
-    if let Some(idx) = cat_at(state.win_w, x, y) {
+    if let Some(idx) = cat_at(state.win_w, state.win_h, x, y) {
         let cat = &CATS[idx];
         return (cat.path.is_some() || cat.screen.is_some()).then_some(Target::Cat(idx));
     }

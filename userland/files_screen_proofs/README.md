@@ -10,10 +10,11 @@ The Files window mounted on the host from its own source. Every module the capsu
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 | [`tests/columns.rs`](tests/columns.rs#L17 "list columns") | the list columns on every pane width |
 | [`tests/opening.rs`](tests/opening.rs#L17 "every") | the window as it opens on each canvas |
+| [`tests/large_text.rs`](tests/large_text.rs#L17 "every Text size") | Home and the sidebar at every Text size on each canvas, and two frames at the largest, its own binary |
 | [`tests/location.rs`](tests/location.rs#L17 "short name") | one list row, its location line |
 | [`tests/screens/files.rs`](tests/screens/files.rs#L17 "Each state") | six screens drawn on three canvases and checked |
 | [`tests/screens/states.rs`](tests/screens/states.rs#L18 "fixed tree") | the states, built from one fixed tree |
-| `tests/goldens/` | 18 frames: 6 screens at 1478x643, 1778x783 and 2378x1063 pixels |
+| `tests/goldens/` | 20 frames: 6 screens at 1478x643, 1778x783 and 2378x1063 pixels, and Home and a list at the largest Text size at 1478x607 |
 
 ## What it proves
 
@@ -24,6 +25,9 @@ The Files window mounted on the host from its own source. Every module the capsu
 | The window opens on a 1080p, 1440p and 2160p canvas with every list column shown | [`opening.rs:30`](tests/opening.rs#L30 "the_window_opens") |
 | The location under a short name runs on to the end of the name column | [`location.rs:35`](tests/location.rs#L35 "the_location_runs") |
 | Home, a list, a grid, a silent store, a new folder being named and the key help each match their golden | [`files.rs:71`](tests/screens/files.rs#L71 "the_files_window") |
+| At every Text size on each canvas, Home stacks its date, category row, journal and storage row without one reaching the next, and gives up the greeting only above the usual size | [`large_text.rs:91`](tests/large_text.rs#L91 "home_stacks") |
+| At every Text size on each canvas, beside each of the six screens, each sidebar row stands clear of the one above it, and each group label is as tall as the header it draws | [`large_text.rs:115`](tests/large_text.rs#L115 "side_stacks") |
+| At the largest Text size on the 1080p canvas, Home and a list match their goldens | [`large_text.rs:134`](tests/large_text.rs#L134 "files_at_every_text_size") |
 
 ## Run it
 

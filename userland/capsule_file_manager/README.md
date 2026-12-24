@@ -71,6 +71,11 @@ journal with `journal_touch`, which is what Recents reads.
   (`src/fm/tags_toggle.rs`).
 - A Home figure from a folder walk the store cut short reads "over", since
   it counts only part of the folder (`src/fm/home_stor_text.rs`).
+- At a large Text size Home's cards grow to hold their lines. In a window
+  too short for all of it, the greeting and the date give way first, then
+  Continue Working, which stays a press away on the Recents card; a journal
+  that holds files never says it is empty (`src/fm/home_geom.rs`,
+  `src/fm/screen_home.rs`).
 
 ## Verification
 

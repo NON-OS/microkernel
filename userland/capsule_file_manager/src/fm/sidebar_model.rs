@@ -18,6 +18,8 @@ extern crate alloc;
 
 use alloc::{string::String, vec::Vec};
 
+use nonos_toolkit::widgets::SectionHeader;
+
 use super::layout::{metrics, px};
 use super::screen::Screen;
 
@@ -79,8 +81,11 @@ pub struct Rows {
 }
 
 impl Rows {
+    /// A group's label, its band grown to hold the header the chosen text
+    /// size draws, so the row under it starts below it.
     pub fn label(&mut self, text: &str) {
-        self.push(px(LABEL_H), String::from(text), SideKind::Label, None);
+        let drawn = SectionHeader::new(text).size().1;
+        self.push(px(LABEL_H).max(drawn + px(4)), String::from(text), SideKind::Label, None);
     }
 
     /// The hairline between two groups. It owns its band so the rule is drawn at
