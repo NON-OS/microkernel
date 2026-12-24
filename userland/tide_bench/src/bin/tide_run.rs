@@ -20,8 +20,8 @@
 //! them with the time each phase took. After "streamed", "held=<MiB>" holds
 //! whole units in memory and "cache=<MiB>" keeps routed experts across
 //! waves, each within that many MiB, "predict" reads the next layer
-//! predicted experts ahead, and "depth=<n>" keeps n reads in flight; what
-//! was kept and read is printed.
+//! predicted experts ahead, "depth=<n>" keeps n reads in flight and
+//! "reach=<n>" reads n units ahead; what was kept and read is printed.
 
 use std::path::Path;
 use std::time::Instant;
@@ -65,7 +65,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
         eprintln!(
-            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict] [lfu=N] [depth=N]]]]"
+            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict] [lfu=N] [depth=N] [reach=N]]]]"
         );
         std::process::exit(2);
     }

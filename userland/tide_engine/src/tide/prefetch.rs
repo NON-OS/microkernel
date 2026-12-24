@@ -32,7 +32,8 @@ pub enum IoError {
 pub trait Prefetch {
     /// Starts reading the file range `start..end` into a free buffer. The
     /// tide starts the ranges of at most the unit it is about to compute
-    /// and the one after, and takes them in the order it started them.
+    /// and as many after as its reach (`Hooks::reach`, 1 by default), and
+    /// takes them in the order it started them.
     fn start(&mut self, start: u64, end: u64);
 
     /// The oldest started span, once read.

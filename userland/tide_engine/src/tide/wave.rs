@@ -20,8 +20,9 @@
 
 use super::head::head;
 use super::moe_layer::moe_layer;
-use super::reads::{give, start, take};
-use super::{Chain, IoError, Prefetch, Tide, Unit, UnitKind};
+use super::reads::{give, take};
+use super::window::Window;
+use super::{Chain, IoError, Prefetch, Tide, UnitKind};
 use crate::forward::{apply_layer, Row};
 use crate::kv::KvCache;
 use crate::model::Ffn;
@@ -49,33 +50,39 @@ pub fn wave(
     let mut logits = vec![0f32; logits_for.len() * c.n_vocab];
     let units = &t.plan.units;
     let held = |i: usize| t.hooks.held.and_then(|h| h.get(i));
-    let chain = t.hooks.chain.map(|c| c.replace(Chain { started: false, ..c.get() }));
-    let started = chain.is_some_and(|c| c.started);
-    if !units.is_empty() && held(0).is_none() && !started {
-        start(io, &units[0].ranges);
-    }
-    let last = units.len().saturating_sub(1);
+    let is_moe = |l: usize| matches!(t.refs.layers[l].ffn, Ffn::Moe { .. });
+    // A mixture of experts reads its experts between its units, in order,
+    // so it reads one unit ahead whatever the reach.
+    let any_moe = units.iter().any(|u| matches!(u.kind, UnitKind::Layer(l) if is_moe(l)));
+    let reach = if any_moe { 1 } else { t.hooks.reach.max(1) };
+    let chain = t.hooks.chain.map(|c| c.replace(Chain { started: 0, ..c.get() }));
+    let more = chain.is_some_and(|c| c.more);
+    let is_held = |i: usize| held(i).is_some();
+    let n = units.len();
+    let started = chain.map_or(0, |c| c.started.min(n));
+    let limit = if more { 2 * n } else { n };
+    let mut win = Window { units, held: &is_held, started, limit };
     for (i, unit) in units.iter().enumerate() {
-        // The next unit to read: none when it is held; after the last, the
-        // first of the next wave when one follows.
-        let ahead_of = |j: usize| units.get(j).filter(|_| held(j).is_none());
-        let next: Option<&Unit> = match i == last && chain.is_some_and(|c| c.more) {
-            true => ahead_of(0),
-            false => ahead_of(i + 1),
-        };
-        if let (true, Some(_), Some(c)) = (i == last, next, t.hooks.chain) {
-            c.set(Chain { started: true, ..c.get() });
-        }
-        let is_moe = |l: usize| matches!(t.refs.layers[l].ffn, Ffn::Moe { .. });
         let moe = matches!(unit.kind, UnitKind::Layer(l) if is_moe(l));
         // A held mixture of experts' layer next: its experts are read ahead.
         let ahead = match units.get(i + 1).map(|u| &u.kind) {
             Some(UnitKind::Layer(l2)) if is_moe(*l2) => held(i + 1).map(|s| (*l2, s)),
             _ => None,
         };
-        if !moe {
-            next.into_iter().for_each(|n| start(io, &n.ranges));
-        }
+        // A mixture of experts' layer starts the next unit itself, after
+        // its router; any other reads `reach` units past its own.
+        let next = match moe {
+            true => {
+                win.upto(io, i + 1);
+                let next = (win.started == i + 1).then(|| win.unit(i + 1)).flatten();
+                win.started = win.started.max((i + 2).min(limit));
+                next
+            }
+            false => {
+                win.upto(io, i + 1 + reach);
+                None
+            }
+        };
         let mut read = None;
         let core = match held(i) {
             Some(c) => c,
@@ -97,6 +104,9 @@ pub fn wave(
         if let Some(f) = t.hooks.between {
             f();
         }
+    }
+    if let Some(c) = t.hooks.chain {
+        c.set(Chain { started: win.into_next(), ..c.get() });
     }
     Ok(logits)
 }
