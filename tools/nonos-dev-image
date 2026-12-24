@@ -43,6 +43,18 @@ from nonos_dev_image.trust import SERVES, SERVES_CONST, SERVES_LISTING, keys, pi
 
 
 def main():
+    # A [STEP] line as each step ends, or the build stops: its wall time and
+    # disk; the seal prints one for each of its phases inside its own
+    # (nonos_build_budget/line.py).
+    from nonos_build_budget.line import Steps
+    steps = Steps((str(paths.ROOT), "/nix/store"))
+    try:
+        return build(steps)
+    finally:
+        steps.close()
+
+
+def build(steps):
     a = cli.parser(__doc__.split("\n", 1)[0]).parse_args()
     if (a.nsh_request is None) != (a.nsh_loader is None) or (a.nsh_request and not a.nsh):
         sys.exit("nonos-dev-image: --nsh-request and --nsh-loader go together, with --nsh")
@@ -52,6 +64,7 @@ def main():
         sys.exit("nonos-dev-image: --agentproof-job builds the gauntlet profile, whose apps start at boot")
     attr = "dev" if a.profile == "dev" else f"{a.profile}-dev"
     root, copy = paths.ROOT, paths.TREE
+    steps("dev-image tree")
     # The image's configuration, on the host and before any build: the
     # checks that would otherwise fail hours into a KVM run.
     if subprocess.run([sys.executable, str(root / "tools/nonos-preflight"), "--profile", attr]).returncode:
@@ -69,6 +82,7 @@ def main():
         shutil.copy2(root / ".keys/marketplace_operator_ed25519.pub", pub)
         paths.sh("git", "add", "-f", ".keys/marketplace_operator_ed25519.pub")
         tree.commit()
+    steps("dev-image host-tools")
     host_tools = paths.sh("nix", "build", ".#host-tools", "--out-link", paths.gcroot("host-tools"),
                           "--print-out-paths", capture=True)
     trust.keys(host_tools)
@@ -95,12 +109,16 @@ def main():
     if a.keys_only:
         print(f"nonos-dev-image: {copy.relative_to(root)} and its throwaway keys are ready")
         return
+    steps("dev-image linux-sources")
     sources.linux_sources()
     out = features.STAGE_OUT if a.stage else kernel_fit.RELEASE
+    steps("dev-image seal")
     kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"), a.toolchain, out)
     img = copy / out / attr / "nonos.img"
     if a.rust_drive:
+        steps("dev-image rust-drive")
         drive.rust_drive(img)
+    steps.close()
     print(f"\nnonos-dev-image: {img.relative_to(root)}")
     boot = "tools/nonos-selftest --only stage --no-build" if a.stage else "make dev-boot"
     print(f"  boot it: {boot}" + ("" if a.profile == "qemu" or a.stage else f" PROFILE={a.profile}"))

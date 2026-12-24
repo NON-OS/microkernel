@@ -22,6 +22,8 @@ import json
 import os
 import sys
 
+from nonos_build_budget.line import Steps
+
 from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set,
                signed_root, store_fit, sums, test_region, toolchains, verify)
 from .enrolled import current_capsules
@@ -30,6 +32,16 @@ from .run import Step, nix_build, nix_json, say
 
 
 def main():
+    # A [STEP] line as each phase ends, and as the seal stops if it fails:
+    # its wall time and how far the disk grew in it (nonos_build_budget/line.py).
+    steps = Steps((".", "/nix/store"))
+    try:
+        return seal(steps)
+    finally:
+        steps.close()
+
+
+def seal(steps):
     ap = argparse.ArgumentParser(prog="nonos-seal", description=__doc__)
     ap.add_argument("--profile", help="seal this profile instead of nonos.toml's (nix build .#<profile>)")
     ap.add_argument("--release", action="store_true",
@@ -39,6 +51,11 @@ def main():
     args = toolchains.option(ap).parse_args()
 
     attr = args.profile or "default"
+
+    def phase(label):
+        say(label)
+        steps("seal " + label.strip("[").replace("]", ""))
+
     preflight(args.release)
     tools = Tools(os.environ["NONOS_HOST_TOOLS"])
     cfg = nix_json(Step(os.path.join(args.out, "logs")), f"{attr}.cfg")
@@ -62,12 +79,12 @@ def main():
         os.environ["NONOS_ENROLL_PATHS"] = "1"
         say("  a development image: path-only attestation, no STARK proofs, never a release")
     bundles = toolchains.pack(step, tools, args.toolchain, work)
-    say("[1/6] inputs")
+    phase("[1/6] inputs")
     linux_out = nix_build(step, "linux-userland")
     market.seal(step, tools, linux_out, serial, args.mirror, cfg.get("linux_packages", ""),
                 os.path.join(out, "packages"), required=cfg["release"] and not path_only, sources=cfg.get("linux_sources", ""))
 
-    say("[2/6] capsules")
+    phase("[2/6] capsules")
     if capsules.DEVELOPMENT:
         capsules.ATTR, capsules.SCOPE = attr, dev_scope.slugs(step, attr)
     # The Go standard library tests and go-std batches a development image
@@ -83,13 +100,13 @@ def main():
     store_fit.store_fits(cfg["store"], capsules_out, linux_out, capsules.catalogue(), cfg["enabled"], out, go_entries)
     capsules.seal(step, tools, capsules_out, args.release, kept)
 
-    say("[3/6] kernel")
+    phase("[3/6] kernel")
     elf, kernel_trailer = chain.kernel(step, tools, attr, work, cfg)
 
-    say("[4/6] bootloader")
+    phase("[4/6] bootloader")
     efi, loader_trailer = chain.loader(step, tools, attr, work)
 
-    say("[5/6] image")
+    phase("[5/6] image")
     kernel_bin = chain.sign_kernel(step, tools, elf, kernel_trailer, cfg["rollback_index"], work, path_only)
     boot_root, approval = chain.records(step, cfg["rollback_index"], work)
     boot_efi = chain.secure_boot(step, efi, args.release and cfg["loader"] == "production")
@@ -110,7 +127,7 @@ def main():
         img = media.usb(step, out, esp, entries, tools, bundles)
     iso = media.iso(step, out, esp)
 
-    say("[6/6] verify")
+    phase("[6/6] verify")
     verify.ledger()
     verify.checks(step, tools, capsules_out, elf, kernel_trailer, efi, loader_trailer)
     step.run("python3", "scripts/build_receipt.py", "--policy-root", capsules.CAPSULE_ROOT,
@@ -125,6 +142,7 @@ def main():
     # The image is written: the outputs it was made of need their roots no more.
     import shutil
     shutil.rmtree(os.path.join(out, "gcroots"), ignore_errors=True)
+    steps.close()
     say(f"\nsealed {cfg['name']} in {out}")
     say(f"  boot it:   make boot PROFILE={cfg['name']}   (nix run .#qemu -- --profile {cfg['name']} --tpm)")
     say("  commit:    the staged files under nonos-data/ (git status shows them)")
