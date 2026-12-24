@@ -31,10 +31,10 @@ pub fn fill_rect(
     let stride = stride_bytes as usize;
     for row in 0..h as usize {
         let row_base = base_va as usize + (rect_y as usize + row) * stride + rect_x as usize * 4;
-        for col in 0..w as usize {
-            let cell = (row_base + col * 4) as *mut u32;
-            // SAFETY: rect is clipped to the surface above.
-            unsafe { core::ptr::write_volatile(cell, argb) };
-        }
+        // SAFETY: the row is clipped to the surface above: `w` words from
+        // `row_base` lie inside it, and nothing else writes them while the
+        // shell paints.
+        let cells = unsafe { core::slice::from_raw_parts_mut(row_base as *mut u32, w as usize) };
+        cells.fill(argb);
     }
 }
