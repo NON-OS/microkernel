@@ -36,7 +36,12 @@ pub fn fast(
     let mut s = *b;
     let buf = &mut out.buf[..];
     let mut pos = out.pos;
-    let (out_end, in_end) = (buf.len().saturating_sub(SLACK), s.d.len().saturating_sub(8));
+    // A buffer under SLACK has no room the loop may write without a check,
+    // whatever its position: the slow path takes the block instead.
+    let Some(out_end) = buf.len().checked_sub(SLACK) else {
+        return None;
+    };
+    let in_end = s.d.len().saturating_sub(8);
     let res = loop {
         if pos > out_end || s.pos > in_end {
             break None;
