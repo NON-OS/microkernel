@@ -38,6 +38,7 @@ mod id;
 mod ifconfig;
 pub mod install;
 mod keep;
+mod keep_said;
 mod kill;
 pub(crate) mod kill_target;
 mod latency;

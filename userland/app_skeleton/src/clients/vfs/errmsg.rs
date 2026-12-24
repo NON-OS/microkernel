@@ -27,6 +27,9 @@ pub fn errmsg(status: i32) -> &'static str {
         -13 => "access denied",
         -16 => "busy",
         -17 => "already exists",
+        // vfs answers ENODEV for a keep no disk took: the drive holding the
+        // store was pulled out, or no drive holds it.
+        -19 => "drive removed",
         -20 => "not a directory",
         -21 => "is a directory",
         -22 => "invalid request",
