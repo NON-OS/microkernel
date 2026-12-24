@@ -125,5 +125,7 @@ pub(crate) mod vfs_gate_tests;
 mod vfs_own_toolchain_tests;
 #[path = "vfs_path_tests.rs"]
 mod vfs_path_tests;
+#[path = "vfs_persist_said_tests.rs"]
+mod vfs_persist_said_tests;
 #[path = "vfs_private_reap_tests.rs"]
 mod vfs_private_reap_tests;

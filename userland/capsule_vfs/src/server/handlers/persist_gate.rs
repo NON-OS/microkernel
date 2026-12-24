@@ -24,7 +24,7 @@
 //! and waits for the reply, so a call back from here would wait on a server
 //! that is waiting on this one, and each write would fail at the deadline.
 
-use nonos_libc::{slice::bytes::debug_line, mk_keeping};
+use nonos_libc::mk_keeping;
 
 use super::persist_rule::{keep, Keep};
 use crate::protocol::EACCES;
@@ -36,12 +36,12 @@ pub(super) fn may_persist() -> bool {
 /// Refuse a persist on an amnesic boot. Zeros are let through as a
 /// withdrawal, which the disk side holds to an existing record of the same
 /// length: removal stays possible in either mode, and an amnesic boot never
-/// adds a name, length or digest to the disk.
-pub(super) fn require_persistent(data: &[u8]) -> Result<Keep, i32> {
+/// adds a name, length or digest to the disk. `pid` is the program that
+/// asked; its refusals are counted and said by persist_said.
+pub(super) fn require_persistent(data: &[u8], pid: u32) -> Result<Keep, i32> {
     if let Some(k) = keep(may_persist(), data) {
         return Ok(k);
     }
-    let line = b"[VFS] refused persist: amnesic boot\n";
-    let _ = debug_line(line.as_ref());
+    super::persist_said::refused(pid);
     Err(EACCES)
 }

@@ -39,6 +39,10 @@ pub mod mkdir;
 pub mod persist_gate;
 #[path = "../../capsule_vfs/src/server/handlers/persist_rule.rs"]
 pub mod persist_rule;
+#[path = "../../capsule_vfs/src/server/handlers/persist_said.rs"]
+pub mod persist_said;
+#[path = "../../capsule_vfs/src/server/handlers/persist_said_rule.rs"]
+pub mod persist_said_rule;
 #[path = "../../capsule_vfs/src/server/handlers/positioned.rs"]
 pub mod positioned;
 #[path = "../../capsule_vfs/src/server/handlers/read.rs"]

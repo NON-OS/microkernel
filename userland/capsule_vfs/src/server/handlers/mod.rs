@@ -31,6 +31,8 @@ mod open;
 pub(super) mod path;
 mod persist_gate;
 mod persist_rule;
+mod persist_said;
+mod persist_said_rule;
 mod positioned;
 mod read;
 mod rename;
