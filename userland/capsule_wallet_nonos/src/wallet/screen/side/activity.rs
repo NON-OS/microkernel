@@ -58,11 +58,7 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     }
     let now = nonos_libc::mk_uptime_ms();
     let row_h = line(Kind::Row) + line(Kind::Hint) + px(22);
-    let bottom = super::actions::top(c).saturating_sub(px(12));
     for s in rows {
-        if y + row_h > bottom {
-            break;
-        }
         let listing = state.broadcast.sent.publisher.contains(&s.hash);
         let top = y + px(11);
         text(fb, c.x, top, Kind::Row, &what(s, listing), TEXT);

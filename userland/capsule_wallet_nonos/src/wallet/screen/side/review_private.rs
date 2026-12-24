@@ -62,24 +62,38 @@ fn named(label: &'static str) -> &'static str {
     }
 }
 
+/// What call `at` of `calls` does.
+pub fn does(kind: Call, at: usize, calls: usize) -> &'static str {
+    match kind {
+        Call::Deposit if calls == 2 && at == 0 => "lets the pool take the amount",
+        Call::Deposit => "pays into the pool",
+        Call::Send => "settles the private payment",
+        Call::Withdraw => "settles the withdrawal",
+        Call::Insert => "inserts what is waiting",
+    }
+}
+
 /// The amount large and the rows of the call `d` under review.
 pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
     let flow = &state.shield_ui.flow;
+    let asset = flow_asset(state);
+    let amount = format!("{} {}", exact_text(flow.base, decimals(asset)), coin(asset));
     let spend = match flow.kind {
         Call::Send => Spend::Pay,
         Call::Withdraw => Spend::Withdraw,
-        _ => {
+        kind => {
             let row = |name, value| Row { name, value, mono: true };
             let rows = Vec::from([
                 row("To", checksummed_text(&d.to)),
-                row("Sends", fee_text(d.value)),
+                row("From", checksummed_text(&state.acct.address)),
+                row("ETH sent with the call", fee_text(d.value)),
                 row("Network fee, at most", fee_text(d.fee_cap_wei())),
             ]);
-            return (fee_text(d.value), rows);
+            /* What a deposit moves is what was asked: a token's call sends
+             * no ETH, and its first only lets the pool take the amount. */
+            return (if kind == Call::Deposit { amount } else { fee_text(d.value) }, rows);
         }
     };
-    let asset = flow_asset(state);
-    let amount = format!("{} {}", exact_text(flow.base, decimals(asset)), coin(asset));
     let to = match spend {
         Spend::Pay => flow.to.clone(),
         Spend::Withdraw => checksummed_text(&flow.receiver),
@@ -127,7 +141,8 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
         ) + px(20);
     }
     let (amount, mut all) = rows(state, d);
-    let step = format!("{} of {}", flow.at + 1, flow.calls.len());
+    let calls = flow.calls.len();
+    let step = format!("{} of {calls}, {}", flow.at + 1, does(flow.kind, flow.at, calls));
     all.push(Row { name: "Call", value: step, mono: false });
     let route = state.net.link.route.map_or("no route", |r| r.label());
     all.push(Row { name: "Leaves through", value: format!("{route}, to one node"), mono: false });

@@ -71,6 +71,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_20_notes_inserting", crate::notes_states::inserting()),
         ("side_21_deposit", crate::pool_forms::deposit()),
         ("side_22_withdraw", crate::pool_forms::withdraw()),
+        ("side_25_review_deposit_nox", crate::pool_forms::nox_call(0)),
         ("side_23_activity_empty", crate::activity_states::empty()),
         ("side_24_activity", crate::activity_states::filled()),
         ("side_25_backup", crate::backup_states::form()),
@@ -107,6 +108,7 @@ pub fn check_all() {
     crate::settings_states::settings_presses();
     crate::notes_states::notes_presses();
     crate::pool_forms::form_presses();
+    crate::pool_forms::deposit_review();
     crate::activity_states::activity_presses();
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();
