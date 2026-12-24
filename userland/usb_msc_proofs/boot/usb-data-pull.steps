@@ -5,9 +5,12 @@
 # the store is in use. A request the stick had in flight is answered as no
 # device, as is every one after (usb_msc_proofs pull_write_tests), so no
 # caller waits on it, and the disk is kept for the boot: no write goes to
-# another disk (src/hardware/block_device/kept.rs). The machine runs on;
-# nothing panics.
+# another disk (src/hardware/block_device/kept.rs). The first request the
+# kept disk answers as no disk says so once, in words
+# (src/hardware/block_device/gone_rule.rs). The machine runs on; nothing
+# panics.
 until:[USB-MSC] port:1200
 wait:10
 unplug:lane-usb-data
+until:[BLOCK] the disk the store is on stopped answering:120
 wait:30
