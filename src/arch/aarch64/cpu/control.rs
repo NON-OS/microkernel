@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! CPACR_EL1 access for the vector registers: FPEN for FP and Advanced SIMD
-//! on every CPU, and ZEN as well where SVE is implemented.
+//! on every CPU, and ZEN for EL1 alone where SVE is implemented.
 
 use core::arch::asm;
+
+use super::el0_sve::sve_for_el1_only;
 
 /// Let this exception level use the vector registers.
 ///
@@ -30,12 +32,11 @@ use core::arch::asm;
 ///
 /// ZEN is only set where SVE is implemented. Writing it on a part without SVE
 /// is architecturally a no-op, but reading the feature first keeps this honest
-/// about what the machine actually has.
+/// about what the machine actually has. EL0 gets none of it (`el0_sve`).
 pub(super) fn enable_fp_simd() {
     use super::features::{has_feature, CpuFeature};
 
     const CPACR_FPEN: u64 = 3 << 20;
-    const CPACR_ZEN: u64 = 3 << 16;
 
     // FPEN goes on first and unconditionally, before any call. Reading the
     // feature registers is ordinary Rust and the compiler is free to use a
@@ -60,16 +61,10 @@ pub(super) fn enable_fp_simd() {
     if !has_feature(CpuFeature::Sve) {
         return;
     }
-    // SAFETY: the same reasons as the block above.
-    unsafe {
-        asm!(
-            "mrs {tmp}, cpacr_el1",
-            "orr {tmp}, {tmp}, {bits}",
-            "msr cpacr_el1, {tmp}",
-            "isb",
-            tmp = out(reg) _,
-            bits = in(reg) CPACR_ZEN,
-            options(nostack)
-        );
-    }
+    let cpacr: u64;
+    // SAFETY: EL1 reads its own CPACR_EL1; nothing changes.
+    unsafe { asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack)) };
+    // SAFETY: EL1 keeps FP and SIMD and gains SVE; only EL0 can lose access,
+    // and none runs yet. The ISB makes it hold from the next instruction.
+    unsafe { asm!("msr cpacr_el1, {}", "isb", in(reg) sve_for_el1_only(cpacr), options(nostack)) };
 }
