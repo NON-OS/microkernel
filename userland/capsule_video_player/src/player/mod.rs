@@ -16,6 +16,7 @@
 
 pub mod clock;
 pub mod decode;
+pub mod frame_size;
 pub mod scale;
 pub mod seek;
 pub mod source;
