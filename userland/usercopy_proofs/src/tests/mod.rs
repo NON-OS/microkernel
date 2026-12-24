@@ -7,3 +7,4 @@ mod race;
 mod random_calls;
 mod refusals;
 mod spawn_copies;
+mod wipes;

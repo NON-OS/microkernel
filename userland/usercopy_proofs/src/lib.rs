@@ -97,6 +97,30 @@ pub mod crypto {
     pub mod asymmetric {
         pub use crate::alg_id;
     }
+
+    std::thread_local! {
+        /// Wipes made since last asked, the last one's length, and whether
+        /// every one read zero after: held in cells, so a wipe asks the heap
+        /// for nothing.
+        static WIPES: std::cell::Cell<(usize, usize, bool)> = const { std::cell::Cell::new((0, 0, true)) };
+    }
+
+    /// Zero `buffer`, as the kernel's wipe does, and note its length and
+    /// whether every byte of it then reads zero.
+    pub fn secure_zero(buffer: &mut [u8]) {
+        buffer.fill(0);
+        let zero = buffer.iter().all(|&b| b == 0);
+        WIPES.with(|w| {
+            let (n, _, all) = w.get();
+            w.set((n + 1, buffer.len(), all && zero));
+        });
+    }
+
+    /// The wipes this thread made since it last asked: how many, the last
+    /// one's length, and whether each read all zero after.
+    pub fn take_wipes() -> (usize, usize, bool) {
+        WIPES.with(|w| w.replace((0, 0, true)))
+    }
 }
 
 pub mod security {

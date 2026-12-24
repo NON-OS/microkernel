@@ -34,6 +34,8 @@ mod clock_page_map;
 #[cfg(any(test, feature = "fuzz"))]
 pub mod crypto;
 #[cfg(test)]
+mod crypto_call_wipe_tests;
+#[cfg(test)]
 mod crypto_reply_tests;
 pub mod device_windows;
 #[cfg(test)]

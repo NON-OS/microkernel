@@ -28,3 +28,18 @@ pub fn read_vec(ptr: u64, len: u64, max: usize) -> [Result<Vec<u8>, i64>; 2] {
 pub fn write(ptr: u64, bytes: &[u8]) -> [i64; 2] {
     [primitives_copy::write(ptr, bytes).value, aead_copy::write_result(ptr, bytes).value]
 }
+
+/// What an array reader answered, and the wipes it made: how many, the
+/// last one's length, and whether each then read all zero.
+pub type Answered = (Result<[u8; 32], i64>, (usize, usize, bool));
+
+/// The wipes each array reader makes as it refuses a read of 32 bytes at
+/// `ptr`, the array reader of primitives first, then that of aead.
+pub fn wipes_of_a_refused_read(ptr: u64) -> [Answered; 2] {
+    crate::crypto::take_wipes();
+    let p = primitives_copy::read_array::<32>(ptr).map_err(|e| e.value);
+    let pw = crate::crypto::take_wipes();
+    let a = aead_copy::read_array::<32>(ptr).map_err(|e| e.value);
+    let aw = crate::crypto::take_wipes();
+    [(p, pw), (a, aw)]
+}

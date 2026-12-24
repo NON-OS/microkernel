@@ -1,0 +1,81 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The key or private value a crypto call copies in from a program, and a
+//! secret it is handed back, are wiped in the frame of the call on every
+//! way out, read from src as it ships: from where the value is held to its
+//! wipe there is no return and no `?`, the work that may refuse runs in a
+//! function of its own whose answer is kept, and the answer is given only
+//! once the wipe is done. The values are never read: only the code.
+
+/// The file under src/syscall/dispatch/crypto, where the value is held
+/// from, the call it is used in, and its wipe.
+const CALLS: &[(&str, &str, &str, &str)] = &[
+    (
+        "aead/encrypt.rs",
+        "let mut key = match copy::read_array::<32>(key_ptr) {",
+        "let done = seal_with(",
+        "crate::crypto::secure_zero(&mut key);",
+    ),
+    (
+        "aead/decrypt.rs",
+        "let mut key = match copy::read_array::<32>(key_ptr) {",
+        "let done = open_with(",
+        "crate::crypto::secure_zero(&mut key);",
+    ),
+];
+
+fn read(file: &str) -> String {
+    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../src/syscall/dispatch/crypto")
+        .join(file);
+    std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn at(text: &str, needle: &str, file: &str) -> usize {
+    text.find(needle).unwrap_or_else(|| panic!("{file}: missing `{needle}`"))
+}
+
+#[test]
+fn each_value_is_wiped_in_its_frame_on_every_way_out() {
+    for &(file, held, used, wipe) in CALLS {
+        let src = read(file);
+        let h = at(&src, held, file);
+        // The read's own refusal answers before the value is held.
+        let from = h + at(&src[h..], "};", file) + 2;
+        let u = at(&src, used, file);
+        let w = at(&src, wipe, file);
+        assert!(from <= u && u < w, "{file}: the value is used, then wiped");
+        let span = &src[from..w];
+        assert!(
+            !span.contains("return") && !span.contains('?'),
+            "{file}: a way out before the wipe"
+        );
+        let after = src[w + wipe.len()..].trim_start();
+        assert!(after.starts_with("done\n}"), "{file}: the answer is given only after the wipe");
+    }
+}
+
+#[test]
+fn a_fault_in_the_middle_of_a_key_is_wiped_before_efault() {
+    for file in ["aead/copy.rs"] {
+        let src = read(file);
+        let fault = at(&src, "if copy_from_user(ptr, &mut out).is_err() {", file);
+        let wipe = at(&src[fault..], "crate::crypto::secure_zero(&mut out);", file) + fault;
+        let refused = at(&src[fault..], "return Err(errno(14));", file) + fault;
+        assert!(fault < wipe && wipe < refused, "{file}: the wipe comes before the refusal");
+    }
+}
