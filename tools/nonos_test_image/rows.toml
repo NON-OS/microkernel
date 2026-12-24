@@ -459,6 +459,19 @@ pass = ["line:PASS nonos/user_rendezvous", "none:FAIL nonos/user_rendezvous",
 # libc-test 3 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.
 alone = true
 
+# What the hot system calls cost a program, median and 99th percentile over
+# 10,000 rounds each; userland/nonos_musl/test/timing-compare.py sets two
+# boots side by side.
+[[row]]
+id = "user-timing"
+steps = "userland/nonos_musl/test/timing.steps"
+pass = ["line:PASS nonos/user_timing", "none:FAIL nonos/user_timing",
+        "regex:nonos/user_timing: ipc call and reply median [0-9]+ ns p99 [0-9]+ ns over 10000",
+        "regex:nonos/user_timing: futex wake, no waiter median [0-9]+ ns p99 [0-9]+ ns over 10000",
+        "regex:nonos/user_timing: futex wait, word changed median [0-9]+ ns p99 [0-9]+ ns over 10000",
+        "regex:nonos/user_timing: map and unmap one page median [0-9]+ ns p99 [0-9]+ ns over 10000",
+        "none:[PANIC]", "none:panicked at"]
+
 [[row]]
 # A laptop's battery at 5% off the charger: the Power card warns to plug in.
 id = "battery-low"
