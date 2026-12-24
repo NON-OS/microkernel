@@ -26,6 +26,7 @@ use spin::Mutex;
 use crate::process::core::{ProcessState, PROCESS_TABLE};
 
 use super::evict::victim;
+use super::installed::Installed;
 pub(crate) use super::stage::Stage;
 
 /// Bounds the table. When it is full, the finished install recorded
@@ -42,9 +43,12 @@ struct Kept {
 struct Table {
     kept: BTreeMap<String, Kept>,
     next: u64,
+    /// Listings installed whose stage gave way (installed.rs).
+    installed: Installed,
 }
 
-static STAGES: Mutex<Table> = Mutex::new(Table { kept: BTreeMap::new(), next: 0 });
+static STAGES: Mutex<Table> =
+    Mutex::new(Table { kept: BTreeMap::new(), next: 0, installed: Installed::new() });
 
 /// Record `stage` for `listing`. False only when the table is full of
 /// installs still moving and `listing` is not among them, so nothing could
@@ -58,6 +62,7 @@ pub(crate) fn set(listing: &str, stage: Stage) -> bool {
     let at = t.next;
     t.next = t.next.wrapping_add(1);
     t.kept.insert(String::from(listing), Kept { stage, at });
+    t.installed.forget(listing);
     true
 }
 
@@ -73,7 +78,9 @@ fn room(t: &mut Table, listing: &str) -> bool {
     }
     let entries = t.kept.iter().map(|(k, v)| (k, v.stage.finished(), v.at));
     let Some(oldest) = victim(entries).cloned() else { return false };
-    t.kept.remove(&oldest);
+    if let Some(Kept { stage: Stage::Installed, .. }) = t.kept.remove(&oldest) {
+        t.installed.remember(&oldest);
+    }
     true
 }
 
@@ -96,7 +103,10 @@ pub(crate) fn one_moving() -> bool {
 /// The stage, with a finished installer's result read in and kept.
 pub(crate) fn get(listing: &str) -> Option<Stage> {
     let mut t = STAGES.lock();
-    let kept = *t.kept.get(listing)?;
+    // Installed and since given way: still installed, never "not asked".
+    let Some(&kept) = t.kept.get(listing) else {
+        return t.installed.holds(listing).then_some(Stage::Installed);
+    };
     let Some(pid) = kept.stage.pid() else { return Some(kept.stage) };
     // A table's own removal marks it Terminated(0) whatever it exited with,
     // so the code is the one teardown stored on the control block.
