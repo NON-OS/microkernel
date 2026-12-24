@@ -87,3 +87,24 @@ fn a_bond_is_kept_through_off_and_on_again() {
     assert_eq!(kept(&env), before + 1, "{:?}", env.lines);
     assert_eq!(air(&mut host).seen.requests, 1, "never paired afresh");
 }
+
+/// The adapter pulled out and plugged in again: a new controller, the same
+/// keyboard. The capsule's bonds outlive the controller they were made on,
+/// so the keyboard is encrypted with its kept bond, not paired afresh.
+#[test]
+fn a_bond_outlives_the_controller_it_was_made_on() {
+    let (mut first, ours, mut env) = keyboard();
+    crate::bond_tests::static_identity(&mut first);
+    crate::bond_tests::press(&mut first);
+    link(&mut first, &ours, &mut env).unwrap();
+    assert_eq!(env.bonds.book().bonds().len(), 1);
+    let (mut again, ours, _) = keyboard();
+    core::mem::swap(&mut air(&mut first).smp, &mut air(&mut again).smp);
+    drop(first);
+    crate::bond_tests::press(&mut again);
+    let (end, _) = link(&mut again, &ours, &mut env).unwrap();
+    assert_eq!(end, End::Lost(0x13));
+    assert_eq!(env.bonds.book().bonds().len(), 1);
+    assert!(env.said("encrypted with the kept bond"), "{:?}", env.lines);
+    assert_eq!(air(&mut again).seen.requests, 0, "not paired afresh on the new controller");
+}
