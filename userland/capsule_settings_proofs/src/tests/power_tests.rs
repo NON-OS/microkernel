@@ -114,7 +114,7 @@ fn the_page_says_what_nonos_does_not_do() {
     for said in [
         "never sleeps",
         "no power profiles",
-        "Closing the lid turns the screen off",
+        "Closing the lid only turns the screen off",
         "the computer keeps running",
         "no airplane mode",
         "Wi-Fi has its own switch",

@@ -28,6 +28,9 @@ pub fn note(field: Field) -> Option<&'static str> {
         Field::SoundEnabled => "The desktop's own tones. Music has its own volume.",
         Field::Volume => "How loud the desktop's tones are. Music has its own volume.",
         Field::AlertSounds => "A tone for warnings and errors.",
+        // The shell locks on the lid only with a passphrase set (state/lid.rs
+        // `locks`), and closing it never stops the computer.
+        Field::LockOnLid => "Needs a passphrase. The computer keeps running.",
         _ => return None,
     })
 }
