@@ -20,3 +20,10 @@ mod status_map;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../../../../../src/hardware/ahci_capsule/client/transport_err.rs"]
+mod transport_err;
+
+#[cfg(test)]
+mod no_answer_tests;

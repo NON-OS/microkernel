@@ -28,6 +28,7 @@ mod read_blocks;
 mod seq;
 mod status_map;
 mod transport;
+mod transport_err;
 mod write_blocks;
 
 pub(super) use transport::REPLY_INBOX;
