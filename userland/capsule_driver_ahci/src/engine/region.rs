@@ -22,6 +22,12 @@ use crate::constants::regs::CAP_S64A;
 
 use crate::error::{AhciError, AhciResult};
 
+/// The page a grant must start on, as the NVMe driver holds its grants.
+const PAGE_MASK: u64 = 0xfff;
+/// A grant shorter than asked or off its page, given back unused: EFAULT,
+/// so the port's line reads as memory not given (setup/port_refused.rs).
+pub const E_GRANT_SHORT: i64 = -14;
+
 pub struct DmaRegion {
     grant_id: u64,
     user_va: u64,
@@ -38,8 +44,15 @@ impl DmaRegion {
         if r < 0 {
             return Err(AhciError::BrokerCallFailed(r));
         }
-        let len = out.length.min(length);
-        Ok(Self { grant_id: out.grant_id, user_va: out.user_va, device_addr: out.device_addr, len })
+        let (grant_id, user_va, device_addr) = (out.grant_id, out.user_va, out.device_addr);
+        // As the NVMe driver holds its grants: one short of the length asked,
+        // or off its page, goes back now, before any address of it reaches a
+        // port.
+        if out.length < length || (user_va | device_addr) & PAGE_MASK != 0 {
+            let _ = mk_dma_unmap(grant_id);
+            return Err(AhciError::BrokerCallFailed(E_GRANT_SHORT));
+        }
+        Ok(Self { grant_id, user_va, device_addr, len: length })
     }
 
     pub const fn user_va(&self) -> u64 {
