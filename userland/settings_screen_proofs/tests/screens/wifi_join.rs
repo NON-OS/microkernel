@@ -200,3 +200,28 @@ fn the_radio_badge_follows_the_radio_switch() {
     assert_eq!(badge(true, false).0, "On");
     assert_eq!(badge(false, true).0, "Off", "off in Settings is off, whatever the switch");
 }
+
+/*
+ * With Wi-Fi off, nothing is asked of the driver: Enter's scan and C's join
+ * are refused with the reason, and no request goes out, so the card is sent
+ * nothing to transmit. The note on the Wi-Fi card says so.
+ */
+#[test]
+fn with_wifi_off_no_scan_or_join_is_asked() {
+    use nonos_app_skeleton::KEY_ENTER;
+    use settings_screen_proofs::settings::schema::blocks::WIFI;
+    use settings_screen_proofs::settings::state::wifi::refusal::RADIO_OFF;
+    use settings_screen_proofs::settings::state::{store_value, FieldValue};
+    let mut s = crate::power::general(1);
+    s.section = settings_screen_proofs::settings::section::Section::Wifi;
+    store_value(&mut s, nonos_policy_proto::Field::WifiRadio, FieldValue::Bool(false));
+    s.wifi_networks[0] = ScanNetwork::new(b"Home", 90, true);
+    s.wifi_network_count = 1;
+    for code in [KEY_ENTER, u32::from(b'c'), u32::from(b'C')] {
+        crate::power::key(&mut s, code);
+        assert_eq!(s.wifi.pending.work(), None, "key {code}: nothing asked");
+        assert!(!s.wifi_pass.active, "key {code}: no passphrase asked for");
+        assert_eq!(s.wifi.notice, Some(RADIO_OFF), "key {code}");
+    }
+    assert!(WIFI[0].note.is_some_and(|n| n.contains("sends nothing")));
+}
