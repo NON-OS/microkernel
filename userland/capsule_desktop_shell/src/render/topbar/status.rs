@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The right-hand status cluster: battery (a gauge for a reading, plain
-//! words for no battery or an unreadable one), network and the date-time stamp, all from live readings, set
+//! words for no battery or an unreadable one, in the warning colour when
+//! low), network and the date-time stamp, all from live readings, set
 //! straight on the bar with no tile behind them. The tray's labels sit just
 //! left of it.
 
@@ -38,7 +39,7 @@ pub(super) fn status(ctx: &Context) {
     // painted on every menu hover and press, and each paint asked the DHCP
     // client, on the shell's only thread, which waits while it gets an address.
     let online = ctx.readings.net_was_online;
-    let batt = battery::percent();
+    let (batt, ac) = battery::reading();
     let pct = batt.percent();
     let mut bbuf = [0u8; battery_text::LABEL_MAX];
     let blen = battery_text::label(batt, &mut bbuf);
@@ -59,7 +60,14 @@ pub(super) fn status(ctx: &Context) {
             battery_glyph(ctx, x, glyph_y, pct);
             x += batt_glyph_w() + px(6);
         }
-        x = text_aa_bytes(ctx, x, text_y, btext, ctx.palette.text_dim, STATUS_PX) + gap();
+        // Low with no charger in: the words in the warning colour, since the
+        // gauge's fill is a pixel or two wide by then and says nothing.
+        let ink = if battery_text::battery_low(batt, ac) {
+            ctx.palette.warn
+        } else {
+            ctx.palette.text_dim
+        };
+        x = text_aa_bytes(ctx, x, text_y, btext, ink, STATUS_PX) + gap();
     }
     net_glyph(ctx, x, glyph_y, online, ctx.readings.net_no_internet);
     x += net_glyph_w() + gap();
