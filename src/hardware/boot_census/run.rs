@@ -18,11 +18,12 @@
 //! `when::say_now` says so.
 
 use super::cpu_line::cpu_line;
-use super::plain::{plain, thermal_now, ALL_UP, NOT_UP};
+use super::plain::{no_device_table, plain, thermal_now, ALL_UP, NOT_UP};
 use super::rule::{census, Census, Class, Tally};
 use super::rule_render::{render, render_summary};
 use super::rule_words::reasons;
 use super::when::{say_now, Look};
+use crate::arch::acpi_dsdt_read as dsdt_read;
 use crate::sys::serial::Line;
 use spin::Mutex;
 
@@ -89,6 +90,11 @@ fn say((c, why): &Said, after_ms: u64) {
             Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
         }
         if let Some(words) = (r.class == Class::Thermal).then(zone_heat).and_then(thermal_now) {
+            Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
+        }
+        let tables = crate::arch::acpi_declared().is_some();
+        let unread = (r.class == Class::Thermal).then(|| no_device_table(tables, dsdt_read()));
+        if let Some(words) = unread.flatten() {
             Line::new().str(b"[DEVICES] ").str(words.as_bytes()).end();
         }
     }

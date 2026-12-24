@@ -17,7 +17,7 @@
 //! The `[DEVICES]` words (plain.rs) beside each ACPI row of the census: a
 //! person reads what each device is, and why it is not up, in a sentence.
 
-use super::plain::{plain, thermal_now};
+use super::plain::{no_device_table, plain, thermal_now};
 use super::rule::{census, Battery, Declared, Facts};
 use super::{desktop, laptop, vm};
 
@@ -154,4 +154,22 @@ fn a_zone_over_its_critical_temperature_is_said_after_the_thermal_row() {
 fn with_no_word_or_a_cool_one_the_thermal_row_says_all_there_is() {
     assert_eq!(thermal_now(None), None);
     assert_eq!(thermal_now(Some((false, false))), None);
+}
+
+/// A machine with ACPI tables whose DSDT the kernel could not read: its
+/// battery, adapter, lid and zone rows say the firmware lists none, and
+/// the census says after them that it is not known whether there are any.
+#[test]
+fn an_unread_device_table_says_the_acpi_rows_are_not_known() {
+    let blank = Facts { acpi: Some(Declared::default()), ..vm() };
+    let (words, _) = said(&blank);
+    assert!(words.iter().all(|w| w.ends_with("the firmware lists none")), "{words:?}");
+    let after = no_device_table(true, false).expect("said when the DSDT did not read");
+    assert!(after.starts_with("The firmware gives no device table (DSDT) NONOS can read"));
+    for device in ["battery", "power adapter", "lid", "thermal zones"] {
+        assert!(after.contains(device), "{device}");
+    }
+    assert!(after.ends_with("is not known"));
+    assert_eq!(no_device_table(true, true), None, "a DSDT that read says nothing more");
+    assert_eq!(no_device_table(false, false), None, "no ACPI tables: the rows say so");
 }

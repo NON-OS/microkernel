@@ -94,6 +94,16 @@ pub(crate) fn thermal_now(word: Option<(bool, bool)>) -> Option<&'static str> {
     }
 }
 
+/// Said after the thermal row on a machine with ACPI tables whose DSDT the
+/// kernel could not read: the four rows above it then say only that the
+/// firmware lists nothing, not that the machine has none.
+pub(crate) fn no_device_table(acpi_tables: bool, dsdt_read: bool) -> Option<&'static str> {
+    (acpi_tables && !dsdt_read).then_some(
+        "The firmware gives no device table (DSDT) NONOS can read: whether this machine has a \
+         battery, a power adapter, a lid or thermal zones is not known",
+    )
+}
+
 /// The census summary in a sentence, said after its `[CENSUS] summary` line:
 /// whether every device it expected came up. Where some did not, their count
 /// is said before `NOT_UP`.
