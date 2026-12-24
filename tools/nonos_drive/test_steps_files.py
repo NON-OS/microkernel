@@ -61,6 +61,11 @@ def problem(step):
         return None if arg else "nothing to wait for"
     if kind == "key":
         return None if KEY.match(arg) else "not a key name"
+    if kind in ("keydown", "keyup"):
+        return None if KEY.match(arg) and "+" not in arg else "not one key name"
+    if kind == "none":
+        text, _, secs = arg.rpartition(":")
+        return None if text and SECS.match(secs) else "not TEXT:SECS"
     if kind == "hold":
         keys, _, ms = arg.rpartition(":")
         return None if KEY.match(keys) and ms.isdigit() else "not KEYS:MS"

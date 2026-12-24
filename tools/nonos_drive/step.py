@@ -25,7 +25,7 @@ from steps import until
 from .caption import say
 from .dump import dump
 from .glide import glide
-from .plug import link, unplug
+from .plug import link, plug, unplug
 from .steer import goto
 
 
@@ -51,6 +51,19 @@ def press(q, button="left", down=True):
     press, moves, and a release."""
     event = {"type": "btn", "data": {"down": down, "button": button}}
     q.cmd("input-send-event", events=[event])
+
+
+def key_event(q, name, down):
+    """Key `name` (a QEMU qcode) put down, or let up with down=False, and
+    nothing more: a key held down across other steps, a device pulled out
+    with it held among them. False when QEMU refused the name."""
+    event = {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}}
+    reply = q.cmd("input-send-event", events=[event])
+    ok = "error" not in reply
+    if not ok:
+        print(f"  key{'down' if down else 'up'} {name}: {reply['error'].get('desc', reply['error'])}",
+              flush=True)
+    return ok
 
 
 def click(q, button="left"):
@@ -205,6 +218,13 @@ def run(q, s, out, serial, film=None):
         if not ok:
             dump(q, out)
         return ok
+    if kind == "none":
+        text, _, secs = arg.rpartition(":")
+        ok = not then(serial, BEGAN[serial], text, float(secs))
+        print(f"  none {text!r} for {secs} s: {'none came' if ok else 'IT CAME'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     if kind in ("wait", "pause"):
         time.sleep(float(arg))
     elif kind == "say":
@@ -251,8 +271,14 @@ def run(q, s, out, serial, film=None):
         time.sleep(0.08)
     elif kind == "regs":
         dump(q, out, f"regs-{arg or 'now'}.txt")
+    elif kind in ("keydown", "keyup"):
+        if not key_event(q, arg, kind == "keydown"):
+            return False
+        time.sleep(0.08)
     elif kind == "unplug":
         return unplug(q, arg)
+    elif kind == "plug":
+        return plug(q, arg)
     elif kind == "link":
         return link(q, arg)
     else:

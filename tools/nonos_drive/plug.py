@@ -17,6 +17,8 @@
 """Pulling a device out of the running machine, a USB stick or a headset:
 QEMU removes the device by its id (QMP device_del), and the
 guest sees it leave its port. The lane gives each device it adds an id.
+Plugging one in is QMP device_add, with the driver and properties a
+-device option would take (usb-kbd,bus=xhci.0,id=lane-usb-kbd).
 A network device's link is taken down and up again by its netdev's name,
 net0 on every machine nonos-qemu starts with a card."""
 
@@ -27,6 +29,25 @@ def unplug(q, ident):
     reply = q.cmd("device_del", id=ident)
     ok = "error" not in reply
     print(f"  unplug {ident}: {'done' if ok else reply['error'].get('desc', reply['error'])}",
+          flush=True)
+    return ok
+
+
+def plug(q, spec):
+    """Add the device `spec` names, DRIVER,PROP=VALUE,...; say whether QEMU
+    took it. False when QEMU refused, or a property has no =. Each value is
+    given as text, as the properties of a USB device's bus, port and id are."""
+    driver, *props = spec.split(",")
+    args = {"driver": driver}
+    for prop in props:
+        name, eq, value = prop.partition("=")
+        if not name or not eq:
+            print(f"  plug {spec}: {prop!r} is not PROP=VALUE", flush=True)
+            return False
+        args[name] = value
+    reply = q.cmd("device_add", **args)
+    ok = "error" not in reply
+    print(f"  plug {spec}: {'done' if ok else reply['error'].get('desc', reply['error'])}",
           flush=True)
     return ok
 

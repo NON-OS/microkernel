@@ -29,6 +29,8 @@ Each step is one of:
     then:TEXT[:SECS]    wait for TEXT printed since the step before this one
                         began (default 600 s): the line a key brings about,
                         though it came while that key step still ran
+    none:TEXT:SECS      TEXT not printed in the next SECS seconds; the run
+                        fails if it is: a key let up is not pressed on
     wait:SECS           sleep
     pause:SECS          the same, read as a tutorial's pause
     say:TEXT            caption the recording with TEXT from the next frame;
@@ -40,6 +42,9 @@ Each step is one of:
                         a name QEMU refuses fails the run
     hold:A+B:MS         press keys together and hold them MS milliseconds:
                         one key-down, then one key-up, as a held key is
+    keydown:A           put key A down and leave it down, across the steps
+                        after it, a device pulled out among them
+    keyup:A             let a key put down with keydown: up
     seek:A+B:TEXT:SECS  hold keys in short pulses until TEXT shows on the
                         serial log once more than before, or SECS pass: a
                         walk to a place, however fast the machine draws;
@@ -64,6 +69,9 @@ Each step is one of:
                         where a slow program is
     unplug:ID           pull device ID out of the machine (a lane's devices:
                         lane-usb-audio); the run fails if QEMU refuses
+    plug:DRIVER,P=V,... plug a device in, as -device DRIVER,P=V would
+                        (usb-kbd,bus=xhci.0,id=lane-usb-kbd); the run fails
+                        if QEMU refuses
     link:NAME:up|down   take network device NAME's link up or down, a cable
                         put in or pulled out (net0, the card nonos-qemu
                         gives); the run fails if QEMU refuses

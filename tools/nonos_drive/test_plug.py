@@ -16,10 +16,15 @@
 
 """An `unplug:ID` step pulls device ID out through QMP's device_del and fails
 the run when QEMU refuses; the USB audio lane's device has an id to pull. A
-`link:NAME:up|down` step sets a network device's link with the monitor's
-set_link."""
+`plug:DRIVER,P=V` step puts one in through device_add. `keydown:` and
+`keyup:` hold a key across the steps between. A `link:NAME:up|down` step
+sets a network device's link with the monitor's set_link. A `none:TEXT:SECS`
+step fails when TEXT is printed within SECS."""
 
 import sys
+import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -55,6 +60,80 @@ class Unplug(unittest.TestCase):
 
     def test_the_usb_audio_lane_names_its_device(self):
         self.assertIn("-device usb-audio,id=lane-usb-audio,", PLAIN["usb-audio"])
+
+
+class Plugs:
+    """Takes any device_add of a driver it knows, and refuses the rest."""
+
+    def __init__(self):
+        self.calls = []
+
+    def cmd(self, name, **args):
+        self.calls.append((name, args))
+        if args.get("driver") in ("usb-kbd", "usb-tablet"):
+            return {"return": {}}
+        return {"error": {"class": "GenericError", "desc": f"'{args.get('driver')}' is not a valid device model name"}}
+
+
+class Plug(unittest.TestCase):
+    def test_a_keyboard_goes_back_on_the_bus_by_its_id(self):
+        q = Plugs()
+        self.assertTrue(step.run(q, "plug:usb-kbd,bus=xhci.0,id=lane-usb-kbd", Path("."), None))
+        self.assertEqual(q.calls, [("device_add", {"driver": "usb-kbd", "bus": "xhci.0", "id": "lane-usb-kbd"})])
+
+    def test_a_driver_qemu_does_not_know_fails_the_run(self):
+        self.assertFalse(step.run(Plugs(), "plug:usb-nothing,id=x", Path("."), None))
+
+    def test_a_property_with_no_value_fails_and_adds_nothing(self):
+        q = Plugs()
+        self.assertFalse(step.run(q, "plug:usb-kbd,bus", Path("."), None))
+        self.assertEqual(q.calls, [])
+
+    def test_the_lanes_name_the_devices_a_row_puts_back(self):
+        self.assertIn("-device usb-kbd,bus=xhci.0,id=lane-usb-kbd", PLAIN["usb-kbd"])
+        self.assertIn("-device usb-tablet,bus=xhci.0,id=lane-usb-tablet", PLAIN["usb-tablet"])
+
+
+class Keys:
+    """Takes any key event but of the qcode nothing."""
+
+    def __init__(self):
+        self.calls = []
+
+    def cmd(self, name, **args):
+        self.calls.append((name, args))
+        if args["events"][0]["data"]["key"]["data"] == "nothing":
+            return {"error": {"class": "GenericError", "desc": "Parameter 'key' has an invalid value"}}
+        return {"return": {}}
+
+
+class KeyDownUp(unittest.TestCase):
+    def test_a_key_goes_down_and_stays_until_keyup(self):
+        q = Keys()
+        self.assertTrue(step.run(q, "keydown:ret", Path("."), None))
+        self.assertTrue(step.run(q, "keyup:ret", Path("."), None))
+        downs = [c[1]["events"][0]["data"]["down"] for c in q.calls]
+        self.assertEqual(downs, [True, False], "one down, one up, nothing between")
+        self.assertEqual({c[0] for c in q.calls}, {"input-send-event"})
+
+    def test_a_key_qemu_refuses_fails_the_run(self):
+        self.assertFalse(step.run(Keys(), "keydown:nothing", Path("."), None))
+
+
+class NoneCame(unittest.TestCase):
+    def test_text_printed_within_the_time_fails_and_quiet_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("[SETUP] screen 2 of 14: time zone\n")
+            ok = step.run(Machine(), "none:[SETUP] screen 2 of 14:0.5", Path(d), str(serial))
+            self.assertTrue(ok, "a line printed before the step is not counted")
+            late = threading.Timer(0.3, lambda: serial.open("a").write("[SETUP] screen 3 of 14: name\n"))
+            late.start()
+            began = time.monotonic()
+            ok = step.run(Machine(), "none:[SETUP] screen 3 of 14:5", Path(d), str(serial))
+            late.join()
+            self.assertFalse(ok)
+            self.assertLess(time.monotonic() - began, 4, "it fails as the text comes")
 
 
 class Network:

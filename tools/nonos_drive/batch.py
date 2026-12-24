@@ -162,9 +162,20 @@ def check_step(s):
     elif kind in ("click", "press", "release"):
         if arg not in ("", "left", "right", "middle"):
             raise RowsError(f"{kind}: {arg!r} is not left, right or middle")
+    elif kind in ("keydown", "keyup"):
+        if not arg or "+" in arg:
+            raise RowsError(f"{kind}: {arg!r} is not one key")
+    elif kind == "none":
+        text, _, secs = arg.rpartition(":")
+        if not text:
+            raise RowsError(f"none: {arg!r} is not TEXT:SECS")
+        number(secs, kind)
     elif kind == "unplug":
         if not arg:
             raise RowsError("unplug: no device id")
+    elif kind == "plug":
+        if not arg.partition(",")[0]:
+            raise RowsError("plug: no device driver")
     elif kind == "link":
         name, _, state = arg.rpartition(":")
         if not name or state not in ("up", "down"):
