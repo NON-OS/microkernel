@@ -295,8 +295,21 @@ class TheRegistry(unittest.TestCase):
 
     def test_a_suite_that_passes_passes_its_row(self):
         recs = {r["row"]: r for r in self.walk("SUMMARY total 10 pass 9 fail 0 crash 0 timeout 0 skip 1")}
+        self.assertEqual(recs["ocaml-test"]["status"], "pass")
+        self.assertTrue(recs["ocaml-test"]["judged"])
+        self.assertEqual(recs["lua-test"]["status"], "fail", "no case of its reference ran")
+
+    def test_a_suite_with_known_failures_passes_on_its_reference_run(self):
+        ref = (HERE.parents[1] / "userland/nonos_lua/test/lua-test.expected").read_text()
+        recs = {r["row"]: r for r in self.walk(ref)}
+        self.assertEqual(recs["lua-test"]["status"], "pass", recs["lua-test"].get("reason"))
+        self.assertNotIn("note", recs["lua-test"])
+        mended = ref.replace("FAIL literals.lua (literals.lua:300: assertion failed!)", "PASS literals.lua")
+        mended = mended.replace("pass 27 fail 1", "pass 28 fail 0")
+        recs = {r["row"]: r for r in self.walk(mended)}
         self.assertEqual(recs["lua-test"]["status"], "pass")
-        self.assertTrue(recs["lua-test"]["judged"])
+        self.assertIn("passes now where userland/nonos_lua/test/lua-test.expected fails: literals.lua",
+                      recs["lua-test"]["note"])
 
 
 class Command(unittest.TestCase):
