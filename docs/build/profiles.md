@@ -38,7 +38,7 @@ Not tested in this release.
 
 `capsule-serial-debug` lets service capsules write to the [serial console](../overview/glossary-rollback-index.md#serial-console), which no release image allows: `standard`, `hardened` and `airgapped` take it out, and only `qemu`, `dev`, `selftest`, `gauntlet`, `records` and a profile development twin keep it (`debugFeatures`, [`tools/nix/config.nix:76-78`](../../tools/nix/config.nix#L76-L78 "debugFeatures")). The network features the airgapped profile removes are everything that reaches a network: the drivers, the stack, and the programs whose only job is to go online, such as the browser, the market and the model fetcher (`networkFeatures`, [`tools/nix/config.nix:50-63`](../../tools/nix/config.nix#L50-L63 "networkFeatures")).
 
-The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, [`tools/nix/image.nix:285`](../../tools/nix/image.nix#L285 "cargo")); the refusal itself is in the loader verification code and is not checked on this page.
+The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, [`tools/nix/image.nix:319`](../../tools/nix/image.nix#L319 "cargo")); the refusal itself is in the loader verification code and is not checked on this page.
 
 ## The keys of `nonos.toml`
 
@@ -111,7 +111,7 @@ Only Standard and Hardened let a network driver or service start (`network`, [`s
 
 ## The configurator of the `mk/` targets
 
-`tools/nonos-config`, which `make nonos-mk-menuconfig` opens, writes `.nonos-config` for `make image` and `make nonos-mk-from-config` (`FROM_CONFIG_FEATURES`, [`mk/20-build.mk:1438-1464`](../../mk/20-build.mk#L1438-L1464 "FROM_CONFIG_FEATURES")). It does not read `nonos.toml`, and the flake does not read `.nonos-config`.
+`tools/nonos-config`, which `make nonos-mk-menuconfig` opens, writes `.nonos-config` for `make image` and `make nonos-mk-from-config` (`FROM_CONFIG_FEATURES`, [`mk/20-build.mk:1442-1468`](../../mk/20-build.mk#L1442-L1468 "FROM_CONFIG_FEATURES")). It does not read `nonos.toml`, and the flake does not read `.nonos-config`.
 
 ## See also
 

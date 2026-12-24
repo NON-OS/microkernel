@@ -40,6 +40,7 @@ class Set(unittest.TestCase):
         (self.root / keys.RELEASE / "policy").mkdir(parents=True)
         (self.root / keys.RELEASE / "policy/floor_paths.toml").write_text("paths")
         (self.root / keys.RELEASE / "policy/boot_root.approval").write_text("a release's")
+        (self.root / keys.RELEASE / "policy/image_capability_ceiling.bin").write_bytes(b"sealed!!")
         (self.root / ".keys").mkdir()
         self.signer = Path(d.name) / "capsule-sign"
         self.signer.write_text(SIGNER)
@@ -127,8 +128,10 @@ class Set(unittest.TestCase):
 
     def test_the_trust_set_holds_public_halves_and_nothing_a_release_signed(self):
         _, point = self.make()
-        keys.trust(self.root, "target/own-trust", point)
         to = self.root / "target/own-trust"
+        (to / "policy").mkdir(parents=True)
+        (to / "policy/image_capability_ceiling.bin").write_bytes(b"sealed!!")    # copied by an earlier one
+        keys.trust(self.root, "target/own-trust", point)
         files = sorted(str(p.relative_to(to)) for p in to.rglob("*") if p.is_file())
         self.assertEqual([f for f in files if f.startswith("policy")], ["policy/device_policy_p256.pub", "policy/floor_paths.toml"])
         self.assertTrue(all(f.endswith(".pub") for f in files if f.startswith("keys")))

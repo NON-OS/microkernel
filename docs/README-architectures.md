@@ -18,7 +18,7 @@ flowchart LR
     classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
 ```
 
-Shared code reaches the CPU through the `ArchOps` trait ([`src/arch/abi.rs:36`](../src/arch/abi.rs#L36 "ArchOps")), and `Arch` names the backend of the target ([`src/arch/mod.rs:112`](../src/arch/mod.rs#L112 "Aarch64")). [How a port plugs in](architectures/README.md#how-a-port-plugs-in) gives the rest.
+Shared code reaches the CPU through the `ArchOps` trait ([`src/arch/abi.rs:36`](../src/arch/abi.rs#L36 "ArchOps")), and `Arch` names the backend of the target ([`src/arch/mod.rs:116`](../src/arch/mod.rs#L116 "Aarch64")). [How a port plugs in](architectures/README.md#how-a-port-plugs-in) gives the rest.
 
 ## x86_64: the release target
 
@@ -26,7 +26,7 @@ The only architecture that builds without `nonos-arch-preview`, the only one the
 
 ## aarch64: the preview
 
-- **What boots under QEMU `virt`.** `nonos-mk-arm` builds the kernel with `nonos-arch-preview` ([`mk/20-build.mk:1281`](../mk/20-build.mk#L1281 "nonos-mk-arm")). `nonos-mk-arm-esp` lays out an ESP with the NONOS loader for `aarch64-unknown-uefi` ([`mk/20-build.mk:234`](../mk/20-build.mk#L234 "nonos-mk-arm-esp")); edk2 or U-Boot boots it, the loader verifies the kernel, and with a boot-root record the kernel trusts it enters userspace to `[INIT] Capsules spawned` ([`firmware_checks.py:31`](../scripts/aarch64_boot_checks/firmware_checks.py#L31 "USER_MARKERS")). A boot without a loader stops at the kernel check of the loader, by design ([where a boot stops](architectures/aarch64-code.md#where-a-boot-stops-today)).
+- **What boots under QEMU `virt`.** `nonos-mk-arm` builds the kernel with `nonos-arch-preview` ([`mk/20-build.mk:1285`](../mk/20-build.mk#L1285 "nonos-mk-arm")). `nonos-mk-arm-esp` lays out an ESP with the NONOS loader for `aarch64-unknown-uefi` ([`mk/20-build.mk:234`](../mk/20-build.mk#L234 "nonos-mk-arm-esp")); edk2 or U-Boot boots it, the loader verifies the kernel, and with a boot-root record the kernel trusts it enters userspace to `[INIT] Capsules spawned` ([`firmware_checks.py:31`](../scripts/aarch64_boot_checks/firmware_checks.py#L31 "USER_MARKERS")). A boot without a loader stops at the kernel check of the loader, by design ([where a boot stops](architectures/aarch64-code.md#where-a-boot-stops-today)).
 - **CI.** `ci-boot-aarch64.yml` boots fourteen cells under QEMU, from trap proofs to `esp-capsules`, and the `apple-stage1` job ([`ci-boot-aarch64.yml:92`](../.github/workflows/ci-boot-aarch64.yml#L92 "matrix")). [What CI checks](architectures/aarch64-ci.md#what-ci-checks) describes each cell.
 - **The backend.** `src/arch/aarch64` holds 739 tracked files and 41910 lines, headers included (`git ls-files`, counted 2026-12-14): GICv2 and v3, the SMMUv3, PSCI, the MMU, pointer authentication, BTI and MTE, and the Apple drivers ([module table](architectures/aarch64-code.md#what-exists)).
 - **SME and NEON in Tide.** The kernel offers SME to tasks and saves it per task with TPIDR2_EL0 ([`sme_switch.rs:47`](../src/arch/aarch64/fpu/sme_switch.rs#L47 "offered")); the `proof-sme` and `esp-capsules` cells hold it under QEMU, and SME2 is not emulated ([SME](apple/sme.md)). Tide builds NEON, SDOT and SME kernel classes and takes the last one the CPU runs ([`class.rs:58`](../userland/tide_engine/src/kernels/class.rs#L58 "BUILT")).

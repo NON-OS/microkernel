@@ -37,7 +37,10 @@ POLICY = "device_policy_p256"
 # kernel key of that lane, which is looked for and not read.
 EARLIER = ("target/own-image.json", "nonos-bootloader/keys/signing_key_v1.bin")
 # Of the release's policy files, those that hold no key and no signature.
-KEYLESS = ("floor_paths.toml", "image_capability_ceiling.bin")
+KEYLESS = ("floor_paths.toml",)
+# That of the sealed set, which an earlier make image copied. The capsules of an
+# image of your own are others, and make computes theirs (nonos_own_image/ceiling.py).
+SEALED_CEILING = "image_capability_ceiling.bin"
 
 
 class KeySetError(Exception):
@@ -173,6 +176,7 @@ def trust(root, to, point):
         source = root / RELEASE / "policy" / name
         if source.is_file():
             put(to / "policy" / name, source.read_bytes())
+    (to / "policy" / SEALED_CEILING).unlink(missing_ok=True)
     put(to / "policy" / f"{POLICY}.pub", point)
 
 
