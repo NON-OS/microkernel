@@ -86,7 +86,9 @@ pub(crate) fn start(
         nonos_id_cert_bytes: records.cert,
         manifest_bytes: records.manifest,
         attestation_trailer: records.trailer,
-        target_triple: manifest.target_triple_str(),
+        // The target the kernel was built for: the manifest's own triple
+        // is what is checked, so it is never the side it is checked against.
+        target_triple: env!("NONOS_USER_TARGET"),
         requested_caps: named.requested,
         debug_tag: b"[RUNTIME-LOAD] elf error:",
     };

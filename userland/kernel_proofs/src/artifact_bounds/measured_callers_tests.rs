@@ -78,5 +78,21 @@ fn each_caller_of_the_table_is_changed_as_listed() {
     }
     let verify = read("syscall/microkernel/capsule_verify/verify.rs");
     assert_eq!(verify.matches("MeasuredImage::of(").count(), 1, "MkCapsuleVerify hashes once");
-    assert!(verify.contains("        &image,\n        manifest.target_triple_str(),"));
+    assert!(verify.contains("        &image,\n        // Checked against the target the kernel was built for, as a spawn is.\n        env!(\"NONOS_USER_TARGET\"),"));
+}
+
+/// A manifest's target triple is checked against the target the kernel was
+/// built for. Handing the check the manifest's own triple as the one it must
+/// equal made it pass for every manifest.
+#[test]
+fn the_target_triple_is_checked_against_the_kernel_target() {
+    only("target_triple: manifest.target_triple_str()", &[]);
+    only("        manifest.target_triple_str(),\n", &[]);
+    for file in [
+        format!("{SPAWN}from_vfs/load/spawn.rs"),
+        format!("{SPAWN}from_vfs/load/staged.rs"),
+        format!("{SPAWN}from_vfs/load/child.rs"),
+    ] {
+        assert!(read(&file).contains("target_triple: env!(\"NONOS_USER_TARGET\"),"), "{file}");
+    }
 }

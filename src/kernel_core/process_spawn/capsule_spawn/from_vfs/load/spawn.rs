@@ -61,7 +61,9 @@ pub(crate) fn load_capsule_from_vfs(
         nonos_id_cert_bytes: &artifacts.cert,
         manifest_bytes: &artifacts.manifest,
         attestation_trailer: &artifacts.trailer,
-        target_triple: manifest.target_triple_str(),
+        // The target the kernel was built for: the manifest's own triple
+        // is what is checked, so it is never the side it is checked against.
+        target_triple: env!("NONOS_USER_TARGET"),
         requested_caps: requested,
         debug_tag: b"[RUNTIME-LOAD] elf error:",
     };
