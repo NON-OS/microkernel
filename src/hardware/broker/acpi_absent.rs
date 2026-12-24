@@ -16,17 +16,23 @@
 
 //! The ACPI capsule's records where there is no ACPI: aarch64 and riscv64
 //! boards describe themselves in a device tree, so no capsule ever reports.
-//! The boot census and init read the same three records as on x86_64, each
-//! the same file. The SMC of an Apple machine writes the power word
-//! and the lid (arch/aarch64/apple/smc_service.rs), and posts the keys of the
-//! lid and the power button; all else stays as it starts: no power word, the
-//! lid not known, the first pass not done.
+//! The boot census and init read the same records as on x86_64, each the
+//! same file. The SMC of an Apple machine writes the power word and the lid
+//! (arch/aarch64/apple/smc_service.rs), and posts the keys of the lid and
+//! the power button; all else stays as it starts: no power word, the lid not
+//! known, the first pass not done, no thermal word.
 
+#[path = "acpi/critical_watch.rs"]
+pub mod critical_watch;
 #[path = "acpi/first_pass.rs"]
 pub mod first_pass;
 #[path = "acpi/lid_state.rs"]
 pub mod lid_state;
+#[path = "acpi/platform_event.rs"]
+pub mod platform_event;
 #[path = "acpi/power_key.rs"]
 pub mod power_key;
 #[path = "acpi/power_report.rs"]
 pub mod power_report;
+#[path = "acpi/thermal_watch.rs"]
+pub mod thermal_watch;
