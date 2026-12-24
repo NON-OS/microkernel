@@ -33,7 +33,7 @@ Only `EOPNOTSUPP`, which `MkProcSpawn` answers for a copy whose parent registers
 | [`ECONNREFUSED`](../../src/syscall/types/errnos/net.rs#L44 "ECONNREFUSED") | -111 | no | Connection refused. |
 | [`EHOSTDOWN`](../../src/syscall/types/errnos/net.rs#L45 "EHOSTDOWN") | -112 | no | Host is down. |
 | [`EHOSTUNREACH`](../../src/syscall/types/errnos/net.rs#L46 "EHOSTUNREACH") | -113 | no | No route to host. |
-| [`EALREADY`](../../src/syscall/types/errnos/net.rs#L47 "EALREADY") | -114 | no | Operation already in progress. |
+| [`EALREADY`](../../src/syscall/types/errnos/net.rs#L47 "EALREADY") | -114 | yes | Operation already in progress. |
 | [`EINPROGRESS`](../../src/syscall/types/errnos/net.rs#L48 "EINPROGRESS") | -115 | no | Operation now in progress. |
 | [`ESTALE`](../../src/syscall/types/errnos/net.rs#L49 "ESTALE") | -116 | no | Stale file handle. |
 | [`EUCLEAN`](../../src/syscall/types/errnos/net.rs#L50 "EUCLEAN") | -117 | no | Structure needs cleaning. |

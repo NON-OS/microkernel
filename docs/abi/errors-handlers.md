@@ -4,7 +4,7 @@ This page lists the 24 constants the microkernel handlers return, and the calls 
 
 ## The codes handlers return
 
-The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `ETIMEDOUT`; 12 of its 30 entries are not in this set ([`abi/syscalls.toml:22-51`](../../abi/syscalls.toml#L22-L51 "EPERM")). Where the source gives a reason beside a constant, the meaning here is that reason.
+The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE` ([`src/syscall/microkernel/errnos.rs:22-54`](../../src/syscall/microkernel/errnos.rs#L22-L54 "ERRNO_PERM")). Published says whether `abi/syscalls.toml` lists the code in its `[errors]` table, which runs from `EPERM` to `EALREADY`; 12 of its 31 entries are not in this set ([`abi/syscalls.toml:22-52`](../../abi/syscalls.toml#L22-L52 "EPERM")). Where the source gives a reason beside a constant, the meaning here is that reason.
 
 | Constant | Name | Value | Published | Meaning |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ The microkernel handlers return these 24 constants, `ERRNO_PERM` to `ERRNO_STALE
 | `ERRNO_NOTSUP` | `EOPNOTSUPP` | -95 | yes | Unsupported flags or mode, a battery charge the kernel cannot read, or a copy spawned by a parent that registers its service. |
 | `ERRNO_NETDOWN` | `ENETDOWN` | -100 | no | A network tool was asked for, and the [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) runs no network: Air-Gapped, Safe Mode or Recovery. |
 | `ERRNO_TIMEDOUT` | `ETIMEDOUT` | -110 | yes | A receive, call or wait ran out its timeout, or a block device did not answer. |
-| `ERRNO_ALREADY` | `EALREADY` | -114 | no | The file was imported and verified before; nothing to feed. |
+| `ERRNO_ALREADY` | `EALREADY` | -114 | yes | The file was imported and verified before; nothing to feed. |
 | `ERRNO_INPROGRESS` | `EINPROGRESS` | -115 | no | A stream finished before every byte came; what came is kept. |
 | `ERRNO_STALE` | `ESTALE` | -116 | no | The [claim epoch](../overview/glossary-claim-epoch.md#claim-epoch) is not the current one: the device was released and claimed again. |
 

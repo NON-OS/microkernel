@@ -1,6 +1,6 @@
 # Syscalls
 
-Every native syscall NONOS publishes, the 236 entries of the `[numbers]` table of `abi/syscalls.toml` on 2026-12-24 ([`abi/syscalls.toml:63`](../../abi/syscalls.toml#L63 "numbers")), with its number, the
+Every native syscall NONOS publishes, the 236 entries of the `[numbers]` table of `abi/syscalls.toml` on 2026-12-24 ([`abi/syscalls.toml:64`](../../abi/syscalls.toml#L64 "numbers")), with its number, the
 [capability](../overview/glossary-boot-root-record.md#capability) that admits it, and what it
 does.
 

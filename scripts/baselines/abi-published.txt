@@ -53,6 +53,7 @@ caps.bits WORKBENCH 35184372088832
 syscalls.errors E2BIG -7
 syscalls.errors EACCES -13
 syscalls.errors EAGAIN -11
+syscalls.errors EALREADY -114
 syscalls.errors EBADF -9
 syscalls.errors EBUSY -16
 syscalls.errors ECHILD -10
