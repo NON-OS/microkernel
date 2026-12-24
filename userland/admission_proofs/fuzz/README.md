@@ -3,15 +3,15 @@
 cargo-fuzz targets for the admission decoders of the kernel, mounted by
 [admission_proofs](../README.md), each held against the decoder of the host signer for the same
 format ([`Cargo.toml:17`](Cargo.toml#L17 "admission")). They link admission_proofs and `nonos-sign`
-([`Cargo.toml:32`](Cargo.toml#L32 "admission_proofs"),
-[`Cargo.toml:33`](Cargo.toml#L33 "nonos-sign")).
+([`Cargo.toml:33`](Cargo.toml#L33 "admission_proofs"),
+[`Cargo.toml:34`](Cargo.toml#L34 "nonos-sign")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`manifest`](fuzz_targets/manifest.rs#L30 "assert") | Any bytes as a capsule manifest: the kernel decoder never panics and accepts exactly what `decode_manifest` of the signer accepts. | nightly, seeded ([list](../../../fuzz/targets.json)) |
-| [`id_cert`](fuzz_targets/id_cert.rs#L30 "assert") | Any bytes as a NONOS-ID certificate: the kernel decoder never panics and accepts exactly what `decode_cert` of the signer accepts. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`manifest`](fuzz_targets/manifest.rs#L158 "assert") | Any bytes as a capsule manifest: the kernel decoder never panics and accepts exactly what `decode_manifest` of the signer accepts; what it accepts holds to every count, length, UTF-8, duplicate and capability bound of the format, and the signer writes the same bytes back from what the kernel read (a v3 manifest as the current schema). | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`id_cert`](fuzz_targets/id_cert.rs#L112 "assert") | Any bytes as a NONOS-ID certificate: the kernel decoder never panics and accepts exactly what `decode_cert` of the signer accepts; what it accepts holds to every count, length, validity window and key bound of the format, and the signer writes the same bytes back from what the kernel read. The keys-per-algorithm edge is held by `cert_key_tests.rs`, as a fuzzer seldom writes three well-formed keys of one algorithm. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

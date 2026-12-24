@@ -35,6 +35,8 @@ pub mod capsule_manifest;
 pub mod nonos_id_cert;
 
 #[cfg(test)]
+mod cert_key_tests;
+#[cfg(test)]
 mod hostile_tests;
 #[cfg(test)]
 mod legacy_manifest_tests;
