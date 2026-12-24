@@ -48,6 +48,8 @@ mod tests_errno;
 #[cfg(test)]
 mod tests_full;
 #[cfg(test)]
+mod tests_gone;
+#[cfg(test)]
 mod tests_load;
 #[cfg(test)]
 mod tests_names;
