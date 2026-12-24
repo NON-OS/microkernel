@@ -42,7 +42,7 @@ pub struct Interface {
 
 impl Interface {
     /// None for a descriptor that cannot be read or that has no keys, as
-    /// that of the trackpad.
+    /// that of the trackpad, which pad.rs reads.
     pub fn new(descriptor: &[u8]) -> Option<Self> {
         let layout = parse(descriptor).ok()?;
         let any = layout.keys.is_some() || layout.media.iter().any(Option::is_some);

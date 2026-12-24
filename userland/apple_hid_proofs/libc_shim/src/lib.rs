@@ -9,7 +9,9 @@ mod read;
 pub use lines::take_lines;
 pub use read::{mk_apple_hid_read, serve_as};
 pub use usb_shim::{
-    advance_ms, mk_uptime_ms, take_posted, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP,
+    advance_ms, mk_uptime_ms, refuse_posts, take_posted, InputEvent, INPUT_KIND_BUTTON_DOWN,
+    INPUT_KIND_BUTTON_UP, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_POINTER_REL,
+    INPUT_KIND_WHEEL,
 };
 
 pub mod slice {

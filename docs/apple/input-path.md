@@ -78,4 +78,7 @@ trackpad are not those of a generic HID digitizer (Asahi Linux hands them to
 layout is that of Asahi Linux (8488d50bbc52) for earlier machines, and a
 palm is what the firmware calls one or a touch past the size libinput sets
 for earlier laptops ([`palm.rs`](../../userland/hid_decode/src/apple_pad/palm.rs#L33 "is_palm")); neither was held to a report of the M5.
-Not yet built: the driver does not read the trackpad with it.
+The driver reads
+the trackpad with it once the kernel relays its surface
+([`Pad`](../../userland/capsule_driver_apple_hid/src/pad.rs#L32 "Pad")), and hands each sample to the gesture engine of the I2C touchpad
+driver, compiled in from its files.

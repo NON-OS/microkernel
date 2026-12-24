@@ -4,8 +4,8 @@ HID input decoding with no transport: report descriptor layouts, report and
 boot-protocol decoding, usage to keycode, the key repeat clock, and the
 multitouch reports of an Apple trackpad behind MTP. It is
 `no_std` with `alloc` and has no dependencies ([`Cargo.toml`](Cargo.toml)).
-`capsule_driver_usb_hid` and `capsule_driver_bt_usb` link it; `usb_proofs` and
-`input_proofs` test it. A front end hands it descriptor and report bytes from
+`capsule_driver_usb_hid`, `capsule_driver_bt_usb` and `capsule_driver_apple_hid`
+link it; `usb_proofs` and `input_proofs` test it. A front end hands it descriptor and report bytes from
 any bus and posts the events it returns ([`src/lib.rs:30`](src/lib.rs#L30 "boot_report")).
 
 ## What it holds

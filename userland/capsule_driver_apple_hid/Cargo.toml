@@ -1,8 +1,8 @@
 # NONOS userland: capsule_driver_apple_hid
 #
-# The built-in keyboard of an Apple silicon Mac: raw HID records the kernel
-# relays from the coprocessor in front of it, decoded and posted by the code
-# of the USB keyboard driver.
+# The built-in keyboard and trackpad of an Apple silicon Mac: raw HID records
+# the kernel relays from the coprocessor in front of them, decoded and posted
+# by the code of the USB keyboard driver and the I2C touchpad driver.
 
 [package]
 name = "nonos_capsule_driver_apple_hid"
@@ -10,7 +10,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"
-description = "NONOS userland Apple silicon keyboard capsule"
+description = "NONOS userland Apple silicon keyboard and trackpad capsule"
 
 [lib]
 name = "nonos_apple_hid"

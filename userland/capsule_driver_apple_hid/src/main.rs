@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! driver.apple_hid0: the built-in keyboard of an Apple silicon Mac. The
-//! kernel runs the transport and hands over raw HID records; they are
-//! decoded here, in the code of the USB keyboard driver. No hardware is held.
+//! driver.apple_hid0: the built-in keyboard and trackpad of an Apple silicon
+//! Mac. The kernel runs the transport and hands over raw HID records; they
+//! are decoded here, in the code of the USB keyboard driver and of the I2C
+//! touchpad driver. No hardware is held.
 
 #![no_std]
 #![no_main]

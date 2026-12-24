@@ -652,6 +652,10 @@
       "target": "apple_pad"
     },
     {
+      "crate": "userland/apple_hid_proofs",
+      "target": "apple_pad_driver"
+    },
+    {
       "crate": "userland/usb_hub_proofs",
       "target": "hub_wire"
     },

@@ -17,16 +17,23 @@
 //! The lines of the driver on the boot console. They hold counts and an
 //! errno, never a key, a report or when one came.
 
+use alloc::string::String;
+
 use nonos_libc::slice::bytes::debug_line;
 
-use crate::count::Counts;
+use crate::count::{Counts, Posts};
 use crate::hid::post_failures::key_post_failures;
+
+/// A line of the mounted files of the I2C touchpad driver.
+pub fn line(s: String) {
+    let _ = debug_line(s.as_bytes());
+}
 
 pub fn opened() {
     let _ = debug_line(b"driver.apple_hid: the keyboard transport is up\n");
 }
 
-pub fn closed(c: &Counts) {
+pub fn closed(c: &Counts, posts: &Posts) {
     let line = alloc::format!(
         "driver.apple_hid: the transport went down; {} gaps, {} refused, {} interfaces and {} \
          reports not read, {} posts refused\n",
@@ -34,9 +41,17 @@ pub fn closed(c: &Counts) {
         c.refused,
         c.ignored,
         c.unknown,
-        key_post_failures()
+        key_post_failures().saturating_add(posts.post_failures)
     );
     let _ = debug_line(line.as_bytes());
+}
+
+pub fn trackpad(read: bool) {
+    let line: &[u8] = match read {
+        true => b"driver.apple_hid: the trackpad is read\n",
+        false => b"driver.apple_hid: the trackpad is off, it gave no surface\n",
+    };
+    let _ = debug_line(line);
 }
 
 pub fn failed(errno: i64) {

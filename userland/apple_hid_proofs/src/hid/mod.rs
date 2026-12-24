@@ -22,4 +22,5 @@ mod post_wire;
 #[path = "../../../capsule_driver_apple_hid/src/hid/report.rs"]
 pub mod report;
 
+pub use nonos_hid_decode::apple_pad::Sample as TouchSample;
 pub use nonos_hid_decode::usage_keycode;

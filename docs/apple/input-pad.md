@@ -21,7 +21,8 @@ or queued ([`idle`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L60 "idle"))
 
 A trackpad ready already is sent no firmware. No mode is set: Linux sends
 the multitouch switch to no trackpad behind MTP (`hid-magicmouse.c`). The
-kernel does not read the answer about the surface: it goes to the capsule
+kernel does not read the answer about the surface: it goes to the
+[driver](../../userland/capsule_driver_apple_hid/README.md), which reads the trackpad from then on,
 as record kind 4 ([`KIND_FEATURE`](../../src/arch/aarch64/apple/hid_record.rs#L27 "KIND_FEATURE")).
 
 ## The firmware
