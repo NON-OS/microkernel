@@ -13,7 +13,7 @@ and the kernel answers its root by MkFileRoot. Four values: `Unrooted`;
 `Rooted(R)`; `Kernel` for pid 0 acting for itself; and `Unknown` when the
 kernel cannot answer, the pid has no live process, or the root is not
 text. No request reads `Unknown` as unrooted; the mkdir handler takes it
-([`root_ask.rs:52`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L52 "request_root"))
+([`root_ask.rs:51`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L51 "request_root"))
 and starts no run for it, EACCES
 ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")). `CallerRoot` covers
 `OP_SYMLINK`, `OP_READLINK`, and every request that meets a link: one on
@@ -26,7 +26,7 @@ a copy:
 - `Rooted(R)` holds every path of the request to `within`, as sent and as
   landed, the second path of a rename too, for sender 0 as for any
   sender, as `held` holds sender 0 once its request met a link
-  ([`root_ask.rs:30`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L30 "held"));
+  ([`root_ask.rs:29`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L29 "held"));
   the four gates run on the paths as sent before the walk looks up any
   link, so a path in a tool tree outside the root is ENOENT from the tool
   gate whether or not a link stands there;

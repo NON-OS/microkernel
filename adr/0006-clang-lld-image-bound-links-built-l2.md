@@ -12,7 +12,7 @@ with its tests and planted reverts, after a review that accepted it.
   list and mkdir handlers
   ([`dispatch.rs:64`](../userland/capsule_vfs/src/server/dispatch.rs#L64 "OP_MKDIR")) and the link handlers
   ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "one.get().clone()")) read it; the tool gate too
-  ([`root_ask.rs:41`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L41 "tool_held")). A root past 256 bytes
+  ([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "tool_held")). A root past 256 bytes
   still costs the kernel two calls inside that one ask, the second answer
   the only one read.
 - The rule of use: [`stamp.rs:65`](../userland/capsule_vfs/src/store/fdtable/rooted/stamp.rs#L65 "may_use") and
@@ -24,16 +24,16 @@ with its tests and planted reverts, after a review that accepted it.
   each link after its gate, reads a stamped link by
   [`fold.rs:31`](../userland/capsule_vfs/src/store/fdtable/rooted/fold.rs#L31 "lead") and holds the length at each hop
   ([`link_follow.rs:83`](../userland/capsule_vfs/src/server/link_follow.rs#L83 "ENAMETOOLONG")), one count a request
-  ([`link_walk.rs:65`](../userland/capsule_vfs/src/server/link_walk.rs#L65 "MAX_HOPS")).
+  ([`link_walk.rs:56`](../userland/capsule_vfs/src/server/link_walk.rs#L56 "MAX_HOPS")).
   [`link_rules.rs:61`](../userland/capsule_vfs/src/server/link_rules.rs#L61 "refused_use") rules a rename, the last
   link of a readlink and a no-follow stat.
-- Meeting a link: [`link_walk.rs:100`](../userland/capsule_vfs/src/server/link_walk.rs#L100 "met") marks a link at the
-  last component or at or below a removal, a rename or a copy; a link on
-  the way changes the path, so the landed check holds it. admit asks the
-  gates as sent first
-  ([`admit.rs:42`](../userland/capsule_vfs/src/server/admit.rs#L42 "refused(req, false)")), then as sent and as
-  landed with `met`, where
-  [`caller_root.rs:92`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L92 "sender == 0") holds sender 0 to
+- Meeting a link: the walk marked a link at the last component or at or
+  below a removal, a rename or a copy, and admit asked the gates again
+  with `met`; both went once sender 0 was held on every request (root
+  page, rule 1). admit asks the gates as sent first
+  ([`admit.rs:43`](../userland/capsule_vfs/src/server/admit.rs#L43 "refused(req)")), then at each hop and as
+  landed: a link on the way changes the path, so the landed check holds it.
+  [`caller_root.rs:79`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L79 "within") holds sender 0 to
   `within` of a rooted pid and refuses an `Unknown` one; pid 0 for
   itself removes a link and uses none.
 - Held behind L0 still: the link ops stay shut to every rooted caller,

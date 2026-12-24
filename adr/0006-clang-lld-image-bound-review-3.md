@@ -22,7 +22,7 @@ main. All hold; one condition carries a correction.
 
 **N1, major: every FileSystem holder writes the tool root.** Holds
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp"),
-[`caller_root.rs:90`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L90 "CallerRoot::Unrooted => true"),
+[`caller_root.rs:78`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L78 "CallerRoot::Unrooted => true"),
 [`Capsule.mk:26`](../userland/capsule_cc_test/Capsule.mk#L26 "/tmp/cc"),
 [`local_finish.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L58 "record_attested")).
 Response: an owned tree per tool, a root per run, and only a tool roots a

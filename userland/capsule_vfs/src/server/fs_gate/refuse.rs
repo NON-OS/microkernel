@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use super::caller_root::Met;
+use super::caller_root::OneRoot;
 use super::{normalize, owned, reach, read_only, root_ask, rule};
 use crate::protocol::{encode_response, Request, EACCES, ENOENT, EROFS};
 
@@ -41,12 +41,12 @@ pub trait Asks {
 pub fn refusal(
     req: &Request<'_>,
     sender_pid: u32,
-    at: Met<'_, '_>,
+    root: &OneRoot<'_>,
     asks: &impl Asks,
 ) -> Option<Vec<u8>> {
     if rule::allows(sender_pid, |pid| asks.holds(pid, CAP_FILE_SYSTEM))
         && reaches(req, sender_pid, asks)
-        && root_ask::held(req, sender_pid, at)
+        && root_ask::held(req, sender_pid, root)
     {
         return None;
     }
@@ -90,8 +90,8 @@ pub fn owned_refusal(req: &Request<'_>, sender_pid: u32, asks: &impl Asks) -> Op
 /// The reply that refuses `req` because it names a path in a tool tree its
 /// caller is not rooted in, or outside that root (tool_tree.rs), or None.
 /// ENOENT, as for an owned tree: a run is not told to a stranger.
-pub fn tool_refusal(req: &Request<'_>, sender_pid: u32, at: Met<'_, '_>) -> Option<Vec<u8>> {
-    if root_ask::tool_held(req, sender_pid, at.root) {
+pub fn tool_refusal(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> Option<Vec<u8>> {
+    if root_ask::tool_held(req, sender_pid, root) {
         return None;
     }
     Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))

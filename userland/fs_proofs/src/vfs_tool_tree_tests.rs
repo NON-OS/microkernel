@@ -54,18 +54,18 @@ fn holder(name: &[u8]) -> Option<(u32, u32)> {
 }
 
 /// Whether vfs serves `op` with `rest` from `sender` acting for `pid`, as
-/// dispatch.rs runs the gates: the root of a rooted sender (root_ask.rs
-/// `held`), the owned trees, then the tool trees.
+/// dispatch.rs runs the gates: the root of its caller, sender 0 acting for
+/// a pid included (root_ask.rs `held`), the owned trees, then the tool trees.
 pub(super) fn served(op: u16, rest: &[u8], sender: u32, pid: u32) -> bool {
     let mut payload = pid.to_le_bytes().to_vec();
     payload.extend_from_slice(rest);
-    let held = sender == 0
-        || match root_of(sender) {
+    let caller = caller_of(sender, pid);
+    let held = caller == 0
+        || match root_of(caller) {
             Some(None) => true,
             Some(Some(root)) => within(op, rest, &root, crate::normalize),
             None => false,
         };
-    let caller = caller_of(sender, pid);
     let owned =
         caller == 0 || owned_reaches(op, rest, crate::normalize, |t| owns(t, caller, holder));
     held && owned && tool_served(op, &payload, sender, crate::normalize, |p| root_of(p).flatten())

@@ -27,3 +27,5 @@ mod fs_gate;
 mod gates;
 #[path = "vfs_gates_order_tests.rs"]
 mod gates_order_tests;
+#[path = "vfs_sender_zero_tests.rs"]
+mod sender_zero_tests;

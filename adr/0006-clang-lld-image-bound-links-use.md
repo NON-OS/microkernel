@@ -15,7 +15,7 @@ rename it, or rename a directory that holds it.
   link of its child, uses it not; nor does an unrooted caller. EACCES.
 - **An unstamped link.** Only its maker, and only while `Unrooted`, as
   before ([`stamp.rs:67`](../userland/capsule_vfs/src/store/fdtable/rooted/stamp.rs#L67 "owner == caller"),
-  [`link_walk.rs:97`](../userland/capsule_vfs/src/server/link_walk.rs#L97 "refused_use")).
+  [`link_walk.rs:88`](../userland/capsule_vfs/src/server/link_walk.rs#L88 "refused_use")).
   A rooted caller meeting one, a reused pid among them, is answered EACCES.
 - **Looking at a link** with a stat that does not follow is served to a
   user of it, and to a caller whose root holds the stamp, with the type,
@@ -53,14 +53,14 @@ The walk follows links in the server
 ([`link_follow.rs:46`](../userland/capsule_vfs/src/server/link_follow.rs#L46 "follow")).
 Kept: the gate asked of each link path before it is read, and the request
 rebuilt over where it lands and given to the four gates again
-([`admit.rs:56`](../userland/capsule_vfs/src/server/admit.rs#L56 "refused")).
+([`admit.rs:51`](../userland/capsule_vfs/src/server/admit.rs#L51 "refused")).
 Added: `link` gives the stamp with the target and the maker; the rule of
 use is asked of every link the walk meets, in place of the bare maker
 test, and of the last link of a readlink; a stamped link is read by `fold_within(S, parent, target)` in place of `fold`, a
 reading that leaves `S` EACCES. An unstamped link is read by `fold` as
 today. Changed for every caller: one hop counter of 40 for the whole
 request, where `link_walk.rs` sets 40 for each path
-([`link_walk.rs:65`](../userland/capsule_vfs/src/server/link_walk.rs#L65 "MAX_HOPS")),
+([`link_walk.rs:56`](../userland/capsule_vfs/src/server/link_walk.rs#L56 "MAX_HOPS")),
 ELOOP past it; and the 255-byte length checked after each hop, not only
 at the end, ENAMETOOLONG.
 

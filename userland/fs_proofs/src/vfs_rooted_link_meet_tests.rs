@@ -16,8 +16,8 @@
 
 //! L2 of the rooted links, a request that meets a link (ADR 0006, the
 //! place page): sender 0 acting for a rooted pid is held to `within` of
-//! that root, as sent and as landed, once its request meets a link on the
-//! way, at the last component or below a removal or a rename.
+//! that root, as sent and as landed, a link met on the way, at the last
+//! component or below a removal or a rename, as on every request.
 
 use std::cell::Cell;
 
@@ -53,9 +53,9 @@ pub(super) fn send(s: &mut Store, pid: u32, op: u16, paths: &[&str]) -> (i32, bo
         CallerRoot::Rooted(r) => Some(r.clone()),
         CallerRoot::Unrooted | CallerRoot::Kernel | CallerRoot::Unknown => None,
     };
-    let gate = |r: &Request<'_>, met| {
+    let gate = |r: &Request<'_>| {
         let reply = |errno| Some(encode_response(r.op, r.flags, r.request_id, errno, &[]));
-        if !held_by(r.op, r.payload, (0, met), crate::normalize, || one.get()) {
+        if !held_by(r.op, r.payload, 0, crate::normalize, || one.get()) {
             return reply(EACCES);
         }
         let tool = tool_served(r.op, r.payload, 0, crate::normalize, |_| rooted());
