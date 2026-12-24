@@ -35,6 +35,9 @@ pub enum Event {
     Up,
     /// PROVE's reply: a job, or its status.
     Proved(Result<(), i32>),
+    /// The PROVE call timed out: the job, still claiming its heap, takes it
+    /// later under the id the store sent, which is the id of its job.
+    ProveLate,
     /// STATUS's reply: stage and total, or its status.
     Status(Result<(u8, u32), i32>),
     /// The STATUS call timed out: still working, and still outstanding.

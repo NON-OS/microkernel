@@ -47,7 +47,11 @@ pub const ETIMEDOUT: i32 = -110;
 
 /// The reply body after its status, or the status, or the errno of the call.
 pub fn call(port: u32, op: u16, body: &[u8], wait_ms: u64) -> Result<Vec<u8>, i32> {
-    let id = next_id();
+    call_as(port, op, next_id(), body, wait_ms)
+}
+
+/// As `call`, under the request id `id`: a PROVE's id is its job's.
+pub fn call_as(port: u32, op: u16, id: u32, body: &[u8], wait_ms: u64) -> Result<Vec<u8>, i32> {
     let tx = request(PROVE_MAGIC, op, id, body);
     let mut rx = vec![0u8; FRAME_MAX];
     let n = ipc_call(port as u64, &tx, &mut rx[..], wait_ms.max(1));

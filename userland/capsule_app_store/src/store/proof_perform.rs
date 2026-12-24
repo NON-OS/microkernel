@@ -25,7 +25,8 @@ use nonos_libc::{
 };
 use nonos_proof_abi::wire::{ProveRequest, GET, PROVE, STATUS};
 
-use super::proof_call::{call, status, ETIMEDOUT};
+use super::super::market::next_id;
+use super::proof_call::{call, call_as, status, ETIMEDOUT};
 use super::proof_event::{Call, Event};
 use super::proof_state::Run;
 
@@ -34,10 +35,10 @@ const SERVICE: &[u8] = b"app.prove.job";
 const ASK_MS: i64 = 10_000;
 /// The QUIET_MS of the job (capsule_prove/src/job/exit_rule.rs).
 const QUIET_MS: i64 = 10 * 60 * 1000;
-/// PROVE and STATUS are answered at once, and GET from a finished job.
+/// PROVE and STATUS are answered at once, and GET from a finished job. A
+/// job still claiming its 2816 MiB heap (a minute on TCG) answers neither
+/// in time; the window is not held for it (ProveLate, StatusLate).
 const CALL_MS: u64 = 2_000;
-/// PROVE waits out a job still claiming its 2816 MiB heap (a minute on TCG).
-const PROVE_MS: u64 = 180_000;
 
 pub fn perform(run: &mut Run, c: Call, market: u32) -> Option<Event> {
     let now = mk_uptime_ms();
@@ -57,9 +58,15 @@ pub fn perform(run: &mut Run, c: Call, market: u32) -> Option<Event> {
         }
         Call::Prove => {
             let ask = ProveRequest { listing_id: &run.listing_key, policy: &run.policy };
-            let got = call(run.port, PROVE, &ask.encode(), PROVE_MS);
-            let id = got.and_then(|b| b.try_into().map(u32::from_le_bytes).map_err(|_| -74));
+            let sent = next_id();
+            let got = call_as(run.port, PROVE, sent, &ask.encode(), CALL_MS);
             run.late_ms = now.saturating_add(QUIET_MS);
+            if got == Err(ETIMEDOUT) {
+                // The job takes it when its heap is had: its job id is `sent`.
+                run.job = sent;
+                return Some(Event::ProveLate);
+            }
+            let id = got.and_then(|b| b.try_into().map(u32::from_le_bytes).map_err(|_| -74));
             Event::Proved(id.map(|id| run.job = id))
         }
         Call::Status => match call(run.port, STATUS, &job, CALL_MS) {
