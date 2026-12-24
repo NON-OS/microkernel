@@ -201,3 +201,31 @@ fn wipe_zeroes_every_byte_and_the_hkdf_tail_is_zero_before_truncation() {
         assert!(runner.find(wipe).is_some_and(|at| at > sent), "{wipe} not after the send");
     }
 }
+
+/// Ed25519 as RFC 8032 gives it, and held strict: a public key or an R of
+/// small order checks every message under the cofactorless equation, so
+/// the handler refuses it rather than vouch for what nobody signed.
+#[test]
+fn ed25519_verifies_rfc_8032_and_refuses_a_small_order_key() {
+    use crate::protocol::{EBADMSG, OP_ED25519_VERIFY};
+    let verify = |pk: &[u8], sig: &[u8], msg: &[u8]| {
+        let payload = [pk, sig, msg].concat();
+        answer(&ed25519_verify::ed25519_verify(req(OP_ED25519_VERIFY, &payload))).0
+    };
+    // RFC 8032 section 7.1, test 1: the empty message.
+    let pk = hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
+    let sig = hex(concat!(
+        "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155",
+        "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+    ));
+    assert_eq!(verify(&pk, &sig, b""), 0);
+    assert_eq!(verify(&pk, &sig, b"x"), EBADMSG);
+    // The identity as the key and as R, with S = 0: the lenient equation
+    // holds for any message at all.
+    let mut identity = [0u8; 32];
+    identity[0] = 1;
+    let weak_sig = [identity.as_slice(), &[0u8; 32]].concat();
+    for msg in [&b""[..], b"pay the bearer", &[0xAB; 300]] {
+        assert_eq!(verify(&identity, &weak_sig, msg), EBADMSG, "{msg:?}");
+    }
+}
