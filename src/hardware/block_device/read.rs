@@ -33,7 +33,9 @@ use super::BlockDeviceError;
  * answers everything itself.
  */
 pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
-    let copy_answers = super::kept::chosen().is_none_or(|b| b.disk.copy_answers);
+    // A disk failed for the boot is never read: the copy answers what it holds.
+    let failed = super::kept::verdict() == Some(super::kept::Verdict::Failed);
+    let copy_answers = failed || super::kept::chosen().is_none_or(|b| b.disk.copy_answers);
     if copy_answers && super::mirror::read(lba, out) {
         return Ok(());
     }
@@ -41,10 +43,11 @@ pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
 }
 
 /// A read from the disk already kept, never from the loader copy and never
-/// a probe: `Dead` while no disk is kept. The tools partition is checked
-/// against the roots of the kernel, not the copy.
+/// a probe: `Dead` while no disk is kept, DeviceFailure once it is failed
+/// for the boot. The tools partition is checked against the roots of the
+/// kernel, not the copy.
 pub fn read_kept(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
-    super::gone_said::note(read_on(super::kept::chosen().ok_or(BlockDeviceError::Dead)?, lba, out))
+    super::gone_said::note(read_on(super::kept::usable()?.ok_or(BlockDeviceError::Dead)?, lba, out))
 }
 
 /// A read from one named backend, for the probe that picks the backend.

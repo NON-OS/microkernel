@@ -50,11 +50,14 @@ pub fn sys_store_write(lba: u64, user_ptr: u64, len: u64) -> i64 {
     if crate::usercopy::copy_from_user(user_ptr, &mut buf[..len]).is_err() {
         return ERRNO_FAULT;
     }
-    /* A disk whose store is not the loader's copy sets the copy aside
-     * before the copy can take a write meant for another store. The disk is
-     * kept first, so there is one to compare. */
-    let _ = crate::hardware::block_device::selected();
-    crate::hardware::block_device::store_copy::check_against_disk();
+    /* The disk is kept first, with its verdict (block_device/boot_keep.rs):
+     * one whose store is not the copy has set the copy aside before the copy
+     * can take a write meant for another store, and a boot disk failed for
+     * the boot takes no write at all. */
+    if let Err(e @ BlockDeviceError::DeviceFailure) = crate::hardware::block_device::selected() {
+        crate::sys::serial::print(b"[STORE-WR] refused: the boot disk is failed for this boot\n");
+        return super::store_errno::store_errno(e);
+    }
     /* Judged on the disk just chosen: a boot that keeps nothing may erase. */
     if !crate::security::zerostate::store_write_allowed(lba, &buf[..len]) {
         return ERRNO_ACCES;

@@ -34,7 +34,7 @@ fn the_kept_disk_carries_the_tools_partition_its_table_names() {
         (ROW, "(Found::Layout { places, tools, .. }, _) => Row::Other(places, tools),"),
         (WALK, "Row::Keep(p, t) => return Outcome::Match((b, p, t)),"),
         (WALK, "Row::Other(p, t) => { other.get_or_insert((b, p, t)); }"),
-        (SELECT, "Outcome::Match((b, places, tools)) => Ok(keep(b, places, tools)),"),
+        (SELECT, "Outcome::Match(l) => decide(l),"),
     ];
     for (text, arm) in arms {
         assert!(code(text).contains(&code(arm)), "{arm}");

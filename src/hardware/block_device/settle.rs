@@ -22,9 +22,10 @@
 //! finds the boot disk keeps it. The end is said once (settle_said.rs).
 
 use super::backend::Backend;
+use super::boot_keep::decide;
 use super::booted::{from_usb, partition, store_from_boot_disk};
 use super::gpt::{Extent, Places};
-use super::kept::{keep, none};
+use super::kept::none;
 use super::other_disk::{other_disk, Other};
 use super::refusal::of_caller;
 use super::settle_said::said;
@@ -44,7 +45,7 @@ pub(super) fn settle(
     let end = other_disk(named, own_copy, usb, refused.is_some(), waited);
     said(end, [named, usb, own_copy], b);
     match (end, refused) {
-        (Other::Keep, _) => Ok(keep(b, p, t)),
+        (Other::Keep, _) => decide((b, p, t)),
         (Other::Wait, Some(e)) => Err(e),
         /* A dead disk to every caller, so the data volume is held in RAM. */
         (Other::Wait | Other::Leave, _) => Err(BlockDeviceError::Dead),
