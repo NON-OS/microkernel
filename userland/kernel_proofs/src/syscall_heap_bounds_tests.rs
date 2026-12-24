@@ -50,7 +50,7 @@ const SITES: &[(&str, &str, &str)] = &[
         "try_reserve_exact(size)",
     ),
     ("microkernel/store_read.rs", ".resize(len, 0u8)", "try_reserve_exact(len)"),
-    ("microkernel/log_tail.rs", "vec![0u8; want]", ".min(crate::sys::serial::tail::KEPT)"),
+    ("microkernel/log_tail.rs", ".resize(want, 0u8)", "try_reserve_exact(want)"),
     (
         "microkernel/data/user_obj.rs",
         ".resize(len as usize, 0u8)",
