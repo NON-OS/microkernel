@@ -236,6 +236,10 @@ src/memory/phys/allocator/heap_init.rs 1
     which map the heap. Elsewhere: fallback: said on serial and left unreserved, the early walk
     not proved there
 
+src/memory/phys/constants/bitmap.rs 1
+    the 256 GiB direct map fits one bitmap span, held at build time. Elsewhere: aarch64's map
+    is larger; usable RAM past the span is left out and its size said at boot
+
 src/memory/unified/init/clear_low_half.rs 2
     GAP: drop low identity map. Elsewhere: low identity map kept; kernel still runs from it
 
