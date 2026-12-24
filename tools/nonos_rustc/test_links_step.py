@@ -5,7 +5,7 @@
 (drive/links.rs): the last step, carried with its fixture crate, which
 builds a second time in the process; the tool tries the link of the build
 script while the script waits for it; the refusals are held on the NONOS
-user target alone, and its records end the run."""
+user target alone, and the steps file starts the step again alone."""
 
 import unittest
 from pathlib import Path
@@ -42,9 +42,11 @@ class LinksStep(unittest.TestCase):
         self.assertIn('let want: &[u8] = if nonos { b"EACCES\\n" } else { b"x\\n" };', links)
         self.assertIn("e.raw_os_error() == Some(EACCES)", (RUSTC / "test/links/src/main.rs").read_text())
 
-    def test_the_records(self):
+    def test_the_records_and_the_second_start(self):
         expected = (RUSTC / "test/rustc-test.expected").read_text()
         self.assertTrue(expected.endswith("RUN 9 run.links\nPASS run.links\nSUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0\n"))
+        steps = (RUSTC / "test/rustc-test.steps").read_text().splitlines()
+        self.assertEqual(steps[-3:], ["type:rustc-test 9", "key:ret", "after:SUMMARY total:1800"])
 
 
 if __name__ == "__main__":
