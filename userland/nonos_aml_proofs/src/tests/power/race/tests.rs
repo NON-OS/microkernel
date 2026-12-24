@@ -20,7 +20,9 @@
 //! BATTERY_PRESENT is a bar that says "No battery".
 
 use super::super::retry::FIRST_MS;
-use super::super::word::{AC_KNOWN, BATTERY_PRESENT, DISCHARGING, UNKNOWN_PERCENT};
+use super::super::word::{
+    AC_KNOWN, BATTERY_PRESENT, DISCHARGING, MINUTES_KNOWN, MINUTES_SHIFT, UNKNOWN_PERCENT,
+};
 use super::board::Board;
 use super::boot::{Boot, Step};
 use super::glue_tests::{BEFORE, CAPSULE};
@@ -47,7 +49,9 @@ const FOR_MS: u64 = 300_000;
 /// The battery with its charge on every schedule within this, from the
 /// capsule's start: the EC's latest start modelled (8 s) and its trials.
 const BOUND_MS: u64 = 20_000;
-const AT_57: u64 = 57 | BATTERY_PRESENT | DISCHARGING | AC_KNOWN;
+/// 57% on battery, 102 minutes left at the laptop's rate.
+const AT_57: u64 =
+    57 | BATTERY_PRESENT | DISCHARGING | AC_KNOWN | MINUTES_KNOWN | (102 << MINUTES_SHIFT);
 
 fn present(w: u64) -> bool {
     w & BATTERY_PRESENT != 0

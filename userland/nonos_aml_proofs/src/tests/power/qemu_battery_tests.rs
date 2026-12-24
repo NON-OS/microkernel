@@ -22,7 +22,7 @@
 
 use super::laptop_read::read;
 use super::power_report as k;
-use super::word::word;
+use super::word::{word, MINUTES_KNOWN, MINUTES_SHIFT};
 use crate::exec::{ExecLimits, Machine};
 use crate::rig::Rig;
 
@@ -48,14 +48,17 @@ fn word_of(hex: &str) -> u64 {
 fn a_guest_at_five_percent_reads_as_discharging_off_the_charger() {
     let w = word_of(include_str!("qemu_battery/low.hex"));
     assert_eq!(w & k::PERCENT_MASK, 5);
-    assert_eq!(w & !k::PERCENT_MASK, k::BATTERY_PRESENT | k::DISCHARGING | k::AC_KNOWN);
+    let to_empty = MINUTES_KNOWN | (100 << MINUTES_SHIFT);
+    assert_eq!(w & !k::PERCENT_MASK, k::BATTERY_PRESENT | k::DISCHARGING | k::AC_KNOWN | to_empty);
 }
 
 #[test]
 fn a_charging_guest_reads_as_charging_on_the_charger() {
     let w = word_of(include_str!("qemu_battery/charging.hex"));
     assert_eq!(w & k::PERCENT_MASK, 40);
-    assert_eq!(w & !k::PERCENT_MASK, k::BATTERY_PRESENT | k::CHARGING | k::AC_KNOWN | k::AC_ONLINE);
+    let to_full = MINUTES_KNOWN | (1200 << MINUTES_SHIFT);
+    let flags = k::BATTERY_PRESENT | k::CHARGING | k::AC_KNOWN | k::AC_ONLINE;
+    assert_eq!(w & !k::PERCENT_MASK, flags | to_full);
 }
 
 #[test]

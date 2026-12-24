@@ -40,16 +40,18 @@ fn charging_on_ac_with_the_lid_open() {
     assert!(b.present && i.milliamp && s.charging && !s.discharging);
     assert_eq!((i.last_full, i.design_capacity, s.remaining), (Some(4500), Some(5000), Some(2565)));
     assert_eq!(i.model, b"BAT-57");
-    assert_eq!(word(&p), 57 | BATTERY_PRESENT | CHARGING | AC_KNOWN | AC_ONLINE);
+    let to_full = MINUTES_KNOWN | (77 << MINUTES_SHIFT);
+    assert_eq!(word(&p), 57 | BATTERY_PRESENT | CHARGING | AC_KNOWN | AC_ONLINE | to_full);
     assert_eq!(lid(&mut r), Some(true));
-    assert_eq!(minutes_left(i, &s), Some(77), "to full: the word has no room for it");
+    assert_eq!(minutes_left(i, &s), Some(77), "to full, as the word carries it");
 }
 
 #[test]
 fn discharging_on_battery_and_the_lid_closed() {
     let mut r = laptop(&with(1, 0b00));
     let p = read(&mut r);
-    assert_eq!(word(&p), 57 | BATTERY_PRESENT | DISCHARGING | AC_KNOWN);
+    let to_empty = MINUTES_KNOWN | (102 << MINUTES_SHIFT);
+    assert_eq!(word(&p), 57 | BATTERY_PRESENT | DISCHARGING | AC_KNOWN | to_empty);
     let bat = crate::consts::at(&r.aml, "\\_SB.LPCB.EC0.BAT0");
     assert_eq!((Some(p.batteries[0].id), p.batteries[0].told), (bat, 0), "the device, read once");
     assert!(p.reported.is_none() && p.read_ms == 0 && !p.low_told && !p.critical, "nothing sent");

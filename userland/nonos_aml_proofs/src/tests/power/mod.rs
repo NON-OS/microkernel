@@ -30,6 +30,7 @@ mod laptop;
 mod laptop_read;
 mod laptop_regs;
 mod laptop_tests;
+mod minutes_tests;
 #[path = "../../../../../src/hardware/broker/acpi/power_report.rs"]
 mod power_report;
 mod presence_tests;

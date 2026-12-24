@@ -19,8 +19,15 @@
 //! One test, since the report is one static the cases would share.
 
 use super::power_report::{
-    battery, record, state, Battery, BATTERY_PRESENT, CHARGING, PERCENT_MASK,
+    battery, record, state, Battery, BATTERY_PRESENT, CHARGING, DISCHARGING, KNOWN_BITS,
+    PERCENT_MASK,
 };
+
+/// The minutes left, as the ACPI service lays them in the word
+/// (capsule_acpi/src/power/word.rs): bits 16-31 under bit 13.
+const MINUTES_KNOWN: u64 = 1 << 13;
+const MINUTES_SHIFT: u32 = 16;
+const MINUTES_MASK: u64 = 0xFFFF << MINUTES_SHIFT;
 
 const BATTERY: &str = include_str!("../../../../src/syscall/microkernel/battery.rs");
 const LIBC: &str = include_str!("../../../libc/src/battery.rs");
@@ -59,4 +66,23 @@ fn reports_are_believed_while_fresh() {
         Battery::Percent(0),
         "a report at boot's first millisecond still counts"
     );
+    // The minutes left ride in bits 16-31 with their own known bit, and the
+    // state form hands them on whole.
+    let left = BATTERY_PRESENT | DISCHARGING | MINUTES_KNOWN | (135 << MINUTES_SHIFT) | 57;
+    record(left, 500_000);
+    assert_eq!(state(500_000), Some(left));
+    assert_eq!((state(500_000).unwrap() & MINUTES_MASK) >> MINUTES_SHIFT, 135);
+    assert_eq!(battery(500_000), Battery::Percent(57), "the minutes leave the charge as it is");
+}
+
+/// MkAcpiPower takes the known bits and nothing else: the charge, the
+/// flags, the minutes' known bit and the minutes; bits 14, 15 and 32 up
+/// are refused.
+#[test]
+fn the_word_knows_the_minutes_and_nothing_past_them() {
+    assert_eq!(MINUTES_MASK, 0xFFFF_0000);
+    assert_eq!(KNOWN_BITS, 0xFFFF_3FFF);
+    for bit in [14, 15, 32, 40, 63] {
+        assert_eq!(KNOWN_BITS & (1 << bit), 0, "bit {bit}");
+    }
 }
