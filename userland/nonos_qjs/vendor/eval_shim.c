@@ -82,14 +82,26 @@ void njs_set_clocks(uint64_t (*clock)(void), int64_t (*wall)(void)) {
     g_wall = wall;
 }
 
+/* A page reads either clock in whole tenths of a second, as Tor Browser
+ * rounds its clocks. The time budget reads `g_clock` itself, unrounded. */
+#define NJS_TICK_MS 100
+
+/* `ms` down to its tick: the one below it, for a time before 1970 too. */
+static int64_t njs_tick(int64_t ms) {
+    int64_t r = ms % NJS_TICK_MS;
+    return ms - (r < 0 ? r + NJS_TICK_MS : r);
+}
+
 /* Read by cutils.h (NJS_HOST_CLOCKS) for Date and the Math.random seed. */
 int64_t njs_wall_us(void) {
-    return g_wall ? g_wall() * 1000 : 0;
+    return g_wall ? njs_tick(g_wall()) * 1000 : 0;
 }
 
 /* Read by cutils.h (NJS_HOST_CLOCKS) for performance.now(). */
 uint64_t njs_mono_ns(void) {
-    return g_clock ? g_clock() * 1000000ULL : 0;
+    if (!g_clock) return 0;
+    uint64_t ms = g_clock();
+    return (ms - ms % NJS_TICK_MS) * 1000000ULL;
 }
 
 /* Bound the runtime's heap and stack and arm the time budget, kept on the

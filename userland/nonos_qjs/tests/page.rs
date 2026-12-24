@@ -622,7 +622,23 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     assert_eq!(e.eval("String(navigator.hardwareConcurrency)"), "2", "one count on every machine");
     assert_eq!(e.eval("typeof document.referrer+':'+document.referrer"), "string:");
     assert_eq!(e.eval("String(new Date(0).getTimezoneOffset())"), "0", "UTC");
-    assert_eq!(e.eval("String(performance.now()%1)"), "0", "whole milliseconds");
+    assert_eq!(e.eval("String(performance.now()%100)"), "0", "whole tenths of a second");
+    assert_eq!(e.eval("String(Date.now()%100)"), "0", "the wall clock too");
+}
+
+/* performance.timeOrigin is the page's start on the wall clock, in Unix
+ * milliseconds as in Firefox, so it and performance.now() add up to
+ * Date.now() within a tick. */
+#[test]
+fn the_time_origin_is_the_start_of_the_page_on_the_wall_clock() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    let origin: f64 = e.eval("String(performance.timeOrigin)").parse().expect("a number");
+    assert!(origin >= 1_767_225_600_000.0, "{origin}: Unix milliseconds");
+    assert_eq!(origin % 100.0, 0.0, "{origin}: a whole tick");
+    let gap: f64 = e.eval("String(Date.now()-(performance.timeOrigin+performance.now()))").parse().expect("a number");
+    assert!(gap.abs() <= 100.0, "{gap} ms between the two clocks");
+    assert_eq!(e.eval("typeof performance.now"), "function");
 }
 
 /* A page has no way to learn an address of this machine: there is no
