@@ -11053,6 +11053,8 @@
    "userland/linux_net_grant/src/by_policy.rs",
    "userland/linux_userland/keymap-us.xkb",
    "userland/nonos_blk_client/src/disks/in_use.rs",
+   "userland/nonos_blk_client/src/disks/scan.rs",
+   "userland/nonos_blk_client/src/disks/target.rs",
    "userland/nonos_blk_wire/src/limits.rs",
    "userland/nonos_blk_wire/src/ops.rs",
    "userland/nonos_dev/src/words.rs",
