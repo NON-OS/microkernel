@@ -24,10 +24,6 @@ use super::wire;
 use crate::server::pump_rule::{NOT_FRAMED, NO_ANSWER};
 
 impl Sink {
-    pub fn write_pcm(&self, pcm: &[u8], request_id: u32) -> bool {
-        self.write_pcm_status(pcm, request_id) == 0
-    }
-
     pub fn write_pcm_status(&self, pcm: &[u8], request_id: u32) -> i32 {
         let mut tx = vec![0u8; wire::HDR_LEN + pcm.len()];
         let n = wire::request(request_id, pcm, &mut tx);

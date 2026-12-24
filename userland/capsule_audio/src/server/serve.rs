@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::proto::{E_INVAL, E_OK};
+use super::proto::E_OK;
+use super::refuse_rule::forward_status;
 use crate::mark::mark;
 use crate::mixer::{Mixer, BYTES};
 use crate::sink::Sink;
@@ -22,10 +23,9 @@ use crate::sink::Sink;
 pub fn forward(mixer: &Mixer, sink: &Sink, request_id: u32, master: i32) -> i32 {
     let mut out = [0u8; BYTES];
     mixer.write_bytes(&mut out, master);
-    if sink.write_pcm(&out, request_id) {
+    let status = forward_status(sink.write_pcm_status(&out, request_id));
+    if status == E_OK {
         mark("[AUDIO] served\n");
-        E_OK
-    } else {
-        E_INVAL
     }
+    status
 }

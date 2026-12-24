@@ -16,6 +16,7 @@
 
 use super::proto::{Request, E_INVAL, E_OK, HDR_LEN};
 use super::pump::PumpState;
+use super::refuse_rule::feed_status;
 use super::serve::forward;
 use super::streams::StreamTable;
 use super::tone;
@@ -101,7 +102,10 @@ pub fn stream_feed(
         buf[i] = i16::from_le_bytes([p[i * 2], p[i * 2 + 1]]);
         i += 1;
     }
-    let status = table.feed(stream_id, owner, &buf[..samples]);
+    let ring = table.feed(stream_id, owner, &buf[..samples]);
+    let status = feed_status(ring, pump.running, || {
+        sink.output_status(0).map_or(super::proto::OUTPUT_NOT_ANSWERING, |(code, _)| code)
+    });
     if status == E_OK {
         super::pump::step(pump, table, sink);
     }
