@@ -32,6 +32,8 @@ fn a_request_on_a_kept_tor_stream_reads_the_tor_jar() {
     let set = |v: &str| format!("HTTP/1.1 200 OK\r\nSet-Cookie: {v}; Path=/\r\n\r\n");
     crate::browser::cookie::store::absorb(Network::Tor, &host_url, set("a=1").as_bytes(), now);
     crate::browser::cookie::store::absorb(Network::Nym, &host_url, set("n=1").as_bytes(), now);
+    /* What a page on that site pulls in carries its cookies. */
+    let _page = super::third_party_tests::page_at("kept-jar.example");
     let mut w = FakeWire::at(0);
     w.mixnet = true;
     w.tor = true;

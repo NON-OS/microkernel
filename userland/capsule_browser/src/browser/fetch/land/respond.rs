@@ -36,7 +36,7 @@ pub(in crate::browser::fetch) fn response(job: &mut Fetch) -> Option<Vec<u8>> {
         Phase::Done => Some(core::mem::take(&mut job.buf)),
         _ => None,
     };
-    if let Some(raw) = raw.as_deref() {
+    if let Some(raw) = raw.as_deref().filter(|_| job.cookies) {
         let now = cookie::unix_secs(nonos_libc::mk_time_millis());
         cookie::absorb(job.net(), &job.url, raw, now);
     }

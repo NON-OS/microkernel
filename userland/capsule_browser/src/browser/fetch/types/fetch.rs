@@ -81,4 +81,7 @@ pub struct Fetch {
     /* For a navigation through Nym: how many exits net.socks5 had walked
      * away from for silence when it began (`exits`). */
     pub silent_base: Option<u8>,
+    /* Its cookies are sent and kept: a navigation, or what a page pulls in
+     * from its own site. Off for a third party (`cookie::first_party`). */
+    pub cookies: bool,
 }

@@ -51,6 +51,7 @@ mod stream_frame_tests;
 mod stream_room_tests;
 mod stream_spare_tests;
 mod stream_tests;
+mod third_party_tests;
 mod tls_clock_tests;
 mod tls_why_tests;
 mod visible_tests;

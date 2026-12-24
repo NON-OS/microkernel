@@ -41,6 +41,12 @@ static JARS: Mutex<Jars> = Mutex::new(Jars::new());
  * a page over Nym rides net.anon. Nym until told. */
 static PAGE: AtomicU8 = AtomicU8::new(1);
 
+/* The site of the page on screen. What the page pulls in from another
+ * site is a third party: it carries no cookie and none it sets is kept,
+ * so a site embedded across many pages cannot follow the reader between
+ * them. Empty until a page commits, when nothing is first party. */
+static PAGE_SITE: Mutex<String> = Mutex::new(String::new());
+
 fn to_u8(n: Network) -> u8 {
     match n {
         Network::Direct => 0,
@@ -64,6 +70,23 @@ pub fn set_page(net: Network) {
 
 pub fn page() -> Network {
     from_u8(PAGE.load(Ordering::Relaxed))
+}
+
+/// The page now on screen is at `host`.
+pub fn set_page_site(host: &str) {
+    *PAGE_SITE.lock() = super::site::site(host);
+}
+
+/// Exchange the site of the page on screen with `site`.
+pub fn swap_page_site(site: &mut String) {
+    core::mem::swap(&mut *PAGE_SITE.lock(), site);
+}
+
+/// Whether what the page on screen pulls in from `url` is of its own site,
+/// and so may carry and keep cookies.
+pub fn first_party(url: &Url) -> bool {
+    let page = PAGE_SITE.lock();
+    !page.is_empty() && super::site::site(&url.host) == *page
 }
 
 fn origin(url: &Url) -> Origin<'_> {
