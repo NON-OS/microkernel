@@ -71,6 +71,9 @@ let
     name = n;
     externalReferences = [ { type = "distribution"; url = s.url; } ];
   } // lib.optionalAttrs (v != null) { version = v; }
+  // lib.optionalAttrs ((s.licence or "") != "" && s.licence != "NOASSERTION") {
+    licenses = [ { expression = s.licence; } ];
+  }
   // lib.optionalAttrs (!git && fileHash s.hash != null) {
     hashes = [ { alg = "SHA-256"; content = fileHash s.hash; } ];
   } // lib.optionalAttrs git {

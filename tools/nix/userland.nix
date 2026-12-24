@@ -10,6 +10,9 @@ let
     name = builtins.elemAt f 0;
     url = builtins.elemAt f 1;
     hash = builtins.elemAt f 2;
+    # The SPDX expression after the hash, without the files it is read
+    # from (tools/nonos_sbom/source_licences.py checks it against them).
+    licence = builtins.head (lib.splitString ":" (lib.concatStringsSep " " (lib.drop 3 f)));
   };
   sources = lib.listToAttrs (map (l: let p = parse l; in lib.nameValuePair p.name p) lines);
 
