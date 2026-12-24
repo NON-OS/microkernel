@@ -39,6 +39,7 @@ mod chain_length;
 mod chain_names;
 mod chain_names_forged;
 mod chain_validity;
+mod client_hello_shape;
 #[cfg(feature = "inproc-crypto")]
 mod crypto_inproc;
 mod crypto_requests;

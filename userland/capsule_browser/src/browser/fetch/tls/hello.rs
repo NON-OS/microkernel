@@ -26,7 +26,10 @@ pub(in crate::browser::fetch) fn hello<W: Wire>(w: &mut W, f: &mut Fetch) {
         f.tls_why = Some(TlsWhy::Clock(now));
         return f.stop("tls handshake refused");
     }
-    let Some(cf) = tls13::client_flight(f.url.host.as_bytes()) else {
+    // Tor's link hello, the one the browser has always sent: the
+    // fingerprint a site reads stays the same until the browser has a
+    // capture of its own to match.
+    let Some(cf) = tls13::client_flight_link(f.url.host.as_bytes()) else {
         return f.stop("tls init failed");
     };
     if w.send(f.handle, &cf.record).is_err() {

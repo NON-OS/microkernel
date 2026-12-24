@@ -28,6 +28,7 @@ mod chacha_record;
 mod client_finished;
 mod client_flight;
 mod client_hello;
+mod client_hello_common;
 mod constants;
 mod digest;
 mod expand_label;

@@ -40,6 +40,8 @@ pub mod client_finished;
 pub mod client_flight;
 #[path = "../../nonos_tls/src/client_hello.rs"]
 pub mod client_hello;
+#[path = "../../nonos_tls/src/client_hello_common.rs"]
+pub mod client_hello_common;
 #[path = "../../nonos_tls/src/constants.rs"]
 pub mod constants;
 #[path = "../../nonos_tls/src/expand_label.rs"]

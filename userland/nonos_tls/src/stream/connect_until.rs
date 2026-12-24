@@ -30,5 +30,5 @@ pub fn connect_until<S: Io>(
     now: u64,
     until: i64,
 ) -> Result<Stream, SessionError> {
-    open(io, host, Some(now), Some(until))
+    open(io, host, Some(now), Some(until), false)
 }
