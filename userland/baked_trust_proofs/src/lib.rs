@@ -28,6 +28,9 @@ mod names;
 mod starts_tests;
 
 #[cfg(test)]
+mod literals_tests;
+
+#[cfg(test)]
 mod starts_rerun_tests;
 
 #[cfg(test)]

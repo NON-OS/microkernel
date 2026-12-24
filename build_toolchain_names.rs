@@ -22,6 +22,9 @@ use std::path::Path;
 
 #[path = "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs"]
 mod baked;
+#[path = "build_toolchain_literals.rs"]
+mod lit;
+pub(crate) use lit::literals;
 
 const TREES: &str = "src/security/local_build/tool_trees.rs";
 
@@ -104,16 +107,4 @@ fn walk(path: &Path, out: &mut Vec<String>) {
             std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         out.extend(literals(&text));
     }
-}
-
-/// The text between each pair of quotes of each line that is a name in
-/// form: lowercase letters, digits, `.`, `-` and `_`.
-pub(super) fn literals(text: &str) -> Vec<String> {
-    let name = |s: &&str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b".-_".contains(&b))
-    };
-    let quoted = text.lines().flat_map(|l| l.split('"').skip(1).step_by(2));
-    quoted.filter(name).map(str::to_string).collect()
 }
