@@ -26,7 +26,6 @@ mod declared_tests;
 mod dying_tests;
 mod full_tests;
 mod impossible_tests;
-mod impossible_word_tests;
 mod info_tests;
 mod laptop;
 mod laptop_read;

@@ -101,7 +101,7 @@ fn every_battery_line() -> Vec<String> {
         times.extend([TimeLeft::ToEmpty(m), TimeLeft::ToFull(m)]);
     }
     for ac in [Ac::Online, Ac::Offline, Ac::Unknown] {
-        let mut readings = vec![Battery::None, Battery::Unavailable, Battery::Impossible];
+        let mut readings = vec![Battery::None, Battery::Unavailable];
         for p in 0..=100 {
             readings.extend([Battery::Percent(p), Battery::Charging(p)]);
         }

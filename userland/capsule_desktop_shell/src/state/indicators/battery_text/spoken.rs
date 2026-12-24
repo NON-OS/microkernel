@@ -18,7 +18,6 @@
 //! icons: one plain line each, never longer than `SPOKEN_MAX`, never a number
 //! the kernel did not give. The drawn labels (`label`) stay as they are.
 
-use super::label::IMPOSSIBLE;
 use super::reading::{Ac, Battery, TimeLeft};
 use super::time;
 
@@ -82,7 +81,6 @@ pub fn battery_spoken(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; SPOKEN_MAX
     let (p, charging) = match b {
         Battery::None => return put(buf, 0, b"No battery"),
         Battery::Unavailable => return put(buf, 0, b"Battery status unavailable"),
-        Battery::Impossible => return put(buf, 0, IMPOSSIBLE),
         Battery::Percent(p) => (p.min(100), false),
         Battery::Charging(p) => (p.min(100), true),
     };
