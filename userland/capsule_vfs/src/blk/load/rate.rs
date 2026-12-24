@@ -1,0 +1,62 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How fast the boot read of the store went: the bytes the payload reads
+//! asked of the disk, how many requests they took, and the milliseconds
+//! spent reading, the idle slots between two slices left out. Said once the
+//! read is done, so a disk, its driver and its bus can be told apart by speed
+//! on the same machine (tools/nonos-disk-rate).
+
+use alloc::format;
+use alloc::string::String;
+
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub struct ReadRate {
+    pub bytes: u64,
+    pub requests: u64,
+    pub busy_ms: u64,
+}
+
+impl ReadRate {
+    /// One request of `bytes` read.
+    pub fn read(&mut self, bytes: u64) {
+        self.bytes = self.bytes.saturating_add(bytes);
+        self.requests = self.requests.saturating_add(1);
+    }
+
+    /// Kibibytes a second, over the time spent reading; a read too short to
+    /// time is said as no rate at all.
+    pub fn kib_per_s(&self) -> Option<u64> {
+        if self.busy_ms == 0 {
+            return None;
+        }
+        Some(self.bytes.saturating_mul(1000) / 1024 / self.busy_ms)
+    }
+
+    pub fn line(&self) -> String {
+        let kib = self.bytes / 1024;
+        match self.kib_per_s() {
+            Some(rate) => format!(
+                "[VFSD] store read at boot: {kib} KiB in {} requests, {} ms reading, {rate} KiB/s\n",
+                self.requests, self.busy_ms
+            ),
+            None => format!(
+                "[VFSD] store read at boot: {kib} KiB in {} requests, too quick to time\n",
+                self.requests
+            ),
+        }
+    }
+}

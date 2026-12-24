@@ -18,6 +18,7 @@
 
 use nonos_libc::mk_uptime_ms;
 
+use super::rate::ReadRate;
 use super::types::{Load, Step};
 
 impl Load {
@@ -29,7 +30,18 @@ impl Load {
     /// Working in short slices gives both: nobody waits longer than one block
     /// request, and an idle machine still stages at close to device speed.
     pub fn step_for(&mut self, budget_ms: u64) -> Step {
-        let deadline = now().saturating_add(budget_ms);
+        let start = now();
+        let step = self.slice(start.saturating_add(budget_ms));
+        self.rate.busy_ms = self.rate.busy_ms.saturating_add(now().saturating_sub(start));
+        step
+    }
+
+    /// How fast the payloads have been read so far (rate.rs).
+    pub fn rate(&self) -> ReadRate {
+        self.rate
+    }
+
+    fn slice(&mut self, deadline: u64) -> Step {
         loop {
             if self.idx >= self.toc.len() {
                 return Step::Done(core::mem::take(&mut self.staged), self.refused);

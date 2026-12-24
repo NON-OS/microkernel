@@ -46,6 +46,7 @@ impl PackageSeeder {
                 }
             }
             Step::Done(staged, refused) => {
+                note(load.rate().line().as_bytes());
                 store.adopt_staged(staged);
                 crate::blk::status::loaded(refused);
                 self.load = None;

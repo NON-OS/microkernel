@@ -27,6 +27,7 @@ use super::super::store_header::{entry_count, ENTRY_LEN, HEADER_LEN};
 use super::super::store_toc::{decode, Window};
 use super::super::wire::SECTOR_SIZE;
 use super::early::early_first;
+use super::rate::ReadRate;
 use super::types::Load;
 
 impl Load {
@@ -54,6 +55,7 @@ impl Load {
             toc: entries,
             early,
             early_given: false,
+            rate: ReadRate::default(),
         })
     }
 }
