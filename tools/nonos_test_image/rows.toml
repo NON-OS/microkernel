@@ -471,6 +471,13 @@ pass = ["line:PASS nonos/user_timing", "none:FAIL nonos/user_timing",
         "regex:nonos/user_timing: futex wait, word changed median [0-9]+ ns p99 [0-9]+ ns over 10000",
         "regex:nonos/user_timing: map and unmap one page median [0-9]+ ns p99 [0-9]+ ns over 10000",
         "none:[PANIC]", "none:panicked at"]
+# One message of a mebibyte on a child's standard input, read in pieces far
+# shorter than it, every byte whole and in order. A call the kernel cannot
+# take yet is made again.
+[[row]]
+id = "wide-input"
+steps = "userland/nonos_musl/test/wide-input.steps"
+pass = ["line:PASS nonos/user_wide_input", "none:FAIL nonos/user_wide_input", "none:[PANIC]", "none:panicked at"]
 
 [[row]]
 # A laptop's battery at 5% off the charger: the Power card warns to plug in.
