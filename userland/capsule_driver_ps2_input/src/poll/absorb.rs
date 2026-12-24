@@ -26,7 +26,7 @@ use crate::keymap;
 pub fn absorb(drainer: &mut Drainer, counters: &mut Counters, byte: u8) {
     counters.seen = counters.seen.wrapping_add(1);
     if super::reset::reset_seen(drainer, byte) {
-        return super::reset::let_go_all(drainer);
+        return super::reset::let_go_all(drainer, counters);
     }
     let t = match drainer.prefix.take(byte) {
         Scan::Key { scancode, flags } => keymap::translate(scancode, flags),
@@ -55,7 +55,5 @@ pub fn absorb(drainer: &mut Drainer, counters: &mut Counters, byte: u8) {
         return;
     }
     let caps = drainer.caps();
-    if !keymap::publish(t, drainer.mods, caps, &mut drainer.held) {
-        counters.refused = counters.refused.wrapping_add(1);
-    }
+    super::key_dropped::note(counters, keymap::publish(t, drainer.mods, caps, &mut drainer.held));
 }
