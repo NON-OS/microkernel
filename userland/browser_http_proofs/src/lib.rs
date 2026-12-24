@@ -24,6 +24,8 @@ pub mod browser;
 #[cfg(test)]
 mod bits;
 #[cfg(test)]
+mod brotli_tests;
+#[cfg(test)]
 mod cases_tests;
 #[cfg(test)]
 mod charset_tests;

@@ -2711,7 +2711,8 @@
  "userland/browser_http_proofs": {
   "exclude": [
    "userland/browser_http_proofs/fuzz",
-   "userland/inflate/fuzz"
+   "userland/inflate/fuzz",
+   "userland/nonos_brotli/fuzz"
   ],
   "include": [
    ".cargo",
@@ -2719,7 +2720,8 @@
    "userland/capsule_browser/src/browser/fetch/apply_css",
    "userland/capsule_browser/src/browser/http",
    "userland/capsule_browser/src/browser/url",
-   "userland/inflate"
+   "userland/inflate",
+   "userland/nonos_brotli"
   ],
   "md": [],
   "signed": []

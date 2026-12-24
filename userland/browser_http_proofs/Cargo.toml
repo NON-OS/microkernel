@@ -17,3 +17,5 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_inflate = { path = "../inflate" }
+# The Brotli content coding the response path undoes.
+nonos_brotli = { path = "../nonos_brotli" }

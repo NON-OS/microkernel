@@ -12,6 +12,7 @@ checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 name = "browser_http_proofs"
 version = "0.1.0"
 dependencies = [
+ "nonos_brotli",
  "nonos_inflate",
 ]
 
@@ -83,6 +84,10 @@ dependencies = [
  "arbitrary",
  "cc",
 ]
+
+[[package]]
+name = "nonos_brotli"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_inflate"

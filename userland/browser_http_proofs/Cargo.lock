@@ -6,8 +6,13 @@ version = 4
 name = "browser_http_proofs"
 version = "0.1.0"
 dependencies = [
+ "nonos_brotli",
  "nonos_inflate",
 ]
+
+[[package]]
+name = "nonos_brotli"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_inflate"

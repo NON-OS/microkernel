@@ -23,7 +23,7 @@ expected output.
 
 ## What the tests check
 
-34 `#[test]` functions in eleven test modules, listed in `src/lib.rs`:
+38 `#[test]` functions in twelve test modules, listed in `src/lib.rs`:
 
 - `cases_tests.rs`, `framing_tests.rs`, `chunked_tests.rs`, `keepalive_tests.rs`:
   every conformance case parses as listed, and framing agrees with parsing on
@@ -32,6 +32,10 @@ expected output.
 - `inflate_tests.rs`, `partial_tests.rs`: gzip and deflate decoding, a page cut
   short keeps what arrived, images and scripts are whole or nothing, a large
   page is cut at the inflate cap, and a decompression bomb is refused.
+- `brotli_tests.rs`: a page sent as `br` reads as its bytes, with or without
+  chunked framing; one cut short or corrupt is refused whole, every stream
+  the reference encoder made decodes within its cap and not one byte past it,
+  and the cap is the inflate cap and 256 times the coded size.
 - `charset_tests.rs`, `sniff_tests.rs`, `prescan_tests.rs`: the header, then a
   `<meta>` within the first 1024 bytes, then a guess decide the encoding; a
   byte order mark wins and is removed.
