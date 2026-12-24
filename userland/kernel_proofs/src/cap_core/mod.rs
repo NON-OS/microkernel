@@ -157,6 +157,8 @@ mod spawn_table_tests;
 #[cfg(test)]
 mod sweep_tests;
 #[cfg(test)]
+mod table_model_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod thread_tests;
