@@ -229,6 +229,40 @@ class KeyStep(unittest.TestCase):
         self.assertFalse(ok)
 
 
+class Shots:
+    """A monitor whose screendump writes a picture, refuses, or says yes and
+    writes nothing."""
+
+    def __init__(self, how):
+        self.how = how
+
+    def shot(self, path):
+        if self.how == "refuse":
+            return {"error": {"class": "GenericError", "desc": "no surface"}}
+        if self.how == "write":
+            Path(path).write_bytes(b"\x89PNG")
+        return {"return": {}}
+
+
+class ShotStep(unittest.TestCase):
+    def run_shot(self, how):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as log:
+            return step.run(Shots(how), "shot:home", Path(d), str(Path(d) / "serial.log")), log.getvalue()
+
+    def test_a_shot_qemu_wrote_is_taken(self):
+        self.assertEqual(self.run_shot("write"), (True, "  shot home.png\n"))
+
+    def test_a_shot_qemu_refused_fails_the_step_and_says_so(self):
+        ok, log = self.run_shot("refuse")
+        self.assertFalse(ok)
+        self.assertIn("QEMU refused it: no surface", log)
+
+    def test_a_shot_that_wrote_no_picture_fails_the_step(self):
+        ok, log = self.run_shot("nothing")
+        self.assertFalse(ok)
+        self.assertIn("no picture was written", log)
+
+
 class Walker:
     """Takes key pulses; the `arrive`th one reaches the place, which then
     says so on the serial log, as the world does."""

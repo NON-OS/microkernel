@@ -190,5 +190,23 @@
   "file": "tools/nonos_drive/batch.py",
   "old": "r\"^[ \\t]*(?:",
   "new": "r\"(?:"
+ },
+ {
+  "name": "shot-refusal-taken",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    if isinstance(reply, dict) and \"error\" in reply:\n        print(f\"  shot",
+  "new": "    if False:\n        print(f\"  shot"
+ },
+ {
+  "name": "shot-unwritten-taken",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    if not path.is_file() or path.stat().st_size == 0:",
+  "new": "    if False:"
+ },
+ {
+  "name": "shot-verdict-dropped",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        if not shot(q.shot(str(out / f\"{arg}.png\")), out / f\"{arg}.png\"):\n            return False",
+  "new": "        shot(q.shot(str(out / f\"{arg}.png\")), out / f\"{arg}.png\")"
  }
 ]
