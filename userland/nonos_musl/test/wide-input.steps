@@ -1,0 +1,78 @@
+# One message of a mebibyte on the standard input of a child, read in
+# pieces far shorter than it (nonos/user_wide_input), on a development
+# image (tools/nonos-dev-image) with the libc-test tool, driven with
+# tools/nonos-drive. Setup, the unlock and the Terminal console are those
+# of libc-test.steps, with its throwaway passphrase. There `libc-test 7`
+# starts the runner at nonos/user_wide_input, the last of the tests of
+# NONOS itself (nonos/, listed first by build-libc-test.sh, in name
+# order). It starts sh with a pipe on its standard input, hands it a
+# script of exactly 1 MiB in one MkProcInput, made again while the kernel
+# answers EBUSY or ENOMEM, and reads back the one line sh prints only when
+# every line of the script came through whole and in order. Its line says
+# how many lines were counted and how many refusals came first. The
+# registry runs it in a boot it shares.
+# The serial log carries PASS nonos/user_wide_input, or a line ending in
+# FAIL nonos/user_wide_input: and the reason, and FAIL nonos/user_wide_input.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test 7
+key:ret
+until:PASS nonos/user_wide_input:900
+shot:user-wide-input
