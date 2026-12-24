@@ -11,7 +11,7 @@ What the wallet shows on chain when it pays through the depth 26 pool:
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| PV1 | zero outbound packets without a yes over 24 hours idle, captured at the host | release | open |
+| PV1 | over 24 hours idle in each mode, only the packets that mode needs, captured at the host: none with setup unanswered or on Air-Gapped; DHCP and Nym alone on Nym; DHCP and Tor alone on Tor | release | open |
 | PV2 | every connection through Tor or Nym; no DNS outside the tunnel | release | open |
 | PV3 | nothing identifying in anything that leaves, checked against captures | release | open: the published tree fails, 184 findings (docs/security/privacy-guarantees.md, section 4) |
 | PV4 | everything at rest encrypted with keys held by the kernel, shown by a disk diff | release | open |

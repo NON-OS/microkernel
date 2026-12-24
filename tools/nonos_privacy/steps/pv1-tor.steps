@@ -1,0 +1,47 @@
+# PV1 tor: as pv1-nym.steps, with Tor chosen on the route screen (one row down
+# from Nym, the third screen after the passphrase). Every frame must be one
+# Tor needs, over the link (tools/nonos-pcap-egress --mode tor): Nym has no
+# reason to send.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:pv1quiet1
+key:ret
+wait:20
+type:pv1quiet1
+key:ret
+wait:20
+type:pv1quiet1
+key:ret
+wait:20
+type:pv1quiet1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:down
+wait:3
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:pv1quiet1
+key:ret
+wait:40
+key:esc

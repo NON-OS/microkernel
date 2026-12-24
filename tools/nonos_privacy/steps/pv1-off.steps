@@ -1,0 +1,13 @@
+# PV1 off: Air-Gapped, chosen in the boot menu (item 4; the menu is one key
+# away on the quiet boot screen, as tools/nonos-media/scenes/privacy-airgap.steps
+# chooses it). The kernel says it kept net.core from starting, first-boot setup
+# comes up and is left unanswered, and capture.py adds the idle wait. The
+# capture must hold no frame (tools/nonos-pcap-egress --mode off).
+wait:3
+key:spc
+wait:3
+key:4
+wait:2
+key:ret
+until:[PROFILE] Air-Gapped: not started: net.core:1800
+until:[SETUP-WIZARD] capsule spawned:1800

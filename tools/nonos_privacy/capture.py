@@ -15,9 +15,21 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """PV1 and PV2: the traffic of a booted image, captured on the host.
 
-PV1, idle: the image boots on a network it could use and is left alone for
-`--hours` (24 for the release row); not one frame may leave it
-(tools/nonos-pcap-egress --expect-silence). PV2, active: every frame it
+PV1, idle: nothing leaves until a person asks, and a mode the person chose
+asks for what that mode needs and only that. The image boots on a network it
+could use, in one mode (--mode), and is left alone for `--hours` (24 for the
+release row); the capture is held to that mode (tools/nonos-pcap-egress
+--mode):
+
+  setup  a fresh boot, first-boot setup unanswered: no frame at all
+  off    Air-Gapped, chosen in the boot menu (steps/pv1-off.steps): no frame
+  nym    setup walked with the Nym route (steps/pv1-nym.steps): DHCP and
+         Nym's pinned peers alone
+  tor    the same with Tor (steps/pv1-tor.steps): DHCP, Tor's authorities
+         and the relays they name alone
+
+setup boots with no key pressed; the other modes are walked by
+tools/nonos-drive, the idle wait added after their steps. PV2, active: every frame it
 sends goes to an anonymity network relay or gateway the sources pin, and
 no direct connection is made (the same judge, without --expect-silence).
 The capture is QEMU filter-dump on the NIC of the guest, so nothing the guest
@@ -26,6 +38,7 @@ does can hide a frame from it."""
 import math
 import os
 import subprocess
+from pathlib import Path
 
 from . import evidence
 
@@ -33,6 +46,9 @@ from . import evidence
 BOOT_READY = r"\[INIT\] Capsules spawned"
 BOOT_TIMEOUT = 300
 IDLE_SECONDS = 24 * 3600
+# Each mode, and what its capture is held to (tools/nonos_egress/allow.py).
+MODES = {"setup": "off", "off": "off", "nym": "nym", "tor": "tor"}
+STEPS = Path(__file__).resolve().parent / "steps"
 
 
 def boot_cmd(image, out, seconds, idle=False):
@@ -44,11 +60,24 @@ def boot_cmd(image, out, seconds, idle=False):
                       "--expect", BOOT_READY, "--capture-seconds", str(seconds)]
     return cmd + ["--timeout", str(seconds)]
 
-def judge_cmd(out, idle):
+def drive_cmd(image, out, steps):
+    """The walked boot of a mode: tools/nonos-drive with the mode's steps and
+    the idle wait (`steps`, written to OUT), the NIC captured throughout."""
+    machine = ["--fresh", "--net", "nat", "--lane", "iommu=intel", "--capture", os.path.join(out, "egress.pcap")]
+    cmd = ["python3", str(evidence.ROOT / "tools/nonos-drive"), "--image", image, "--out", out, "--steps", steps]
+    return cmd + [f"--qemu-arg={arg}" for arg in machine]
+
+
+def walk(mode, seconds):
+    """The steps of a walked mode, then the idle wait."""
+    return (STEPS / f"pv1-{mode}.steps").read_text().rstrip("\n") + f"\nwait:{seconds}\n"
+
+
+def judge_cmd(out, idle, mode="setup"):
     egress = os.path.join(out, "egress.pcap")
     cmd = ["python3", str(evidence.ROOT / "tools/nonos-pcap-egress"), egress,
            "--ingress", os.path.join(out, "egress-in.pcap"), "--json", os.path.join(out, "judge.json")]
-    return cmd + (["--expect-silence"] if idle else [])
+    return cmd + (["--mode", MODES[mode]] if idle else [])
 
 
 def add(sub):
@@ -59,7 +88,10 @@ def add(sub):
         p.add_argument("--out", required=True, help="where the capture, serial log and verdict go")
         p.add_argument("--hours", type=float, default=hours)
         p.add_argument("--dry-run", action="store_true", help="print the two commands, run nothing")
-        p.set_defaults(func=run, row=name.upper(), idle=idle)
+        if idle:
+            p.add_argument("--mode", choices=list(MODES), default="setup",
+                           help="the mode the boot runs in, which says what may leave (default: setup unanswered)")
+        p.set_defaults(func=run, row=name.upper(), idle=idle, mode="setup")
 
 
 def run(a):
@@ -76,7 +108,10 @@ def run(a):
         print(f"[{a.row.lower()}] the idle capture requires at least 24 hours after boot")
         return 2
     seconds = math.ceil(duration)
-    boot, judge = boot_cmd(image, out, seconds, a.idle), judge_cmd(out, a.idle)
+    walked = a.idle and a.mode != "setup"
+    steps = os.path.join(out, "walk.steps")
+    boot = drive_cmd(image, out, steps) if walked else boot_cmd(image, out, seconds, a.idle)
+    judge = judge_cmd(out, a.idle, a.mode)
     if a.dry_run:
         print(" ".join(boot))
         print(" ".join(judge))
@@ -86,6 +121,8 @@ def run(a):
     except FileExistsError:
         print(f"[{a.row.lower()}] choose a fresh capture directory: {a.out}")
         return 2
+    if walked:
+        Path(steps).write_text(walk(a.mode, seconds))
     image_sha = evidence.sha256(image)
     egress = os.path.join(out, "egress.pcap")
     serial = os.path.join(out, "serial.log")
@@ -98,6 +135,6 @@ def run(a):
         return 2
     rc = subprocess.run(judge, cwd=evidence.ROOT, check=False).returncode
     verdict = "PASS" if rc == 0 else "FAIL"
-    evidence.record(out, a.row, verdict, image_sha256=image_sha, seconds=seconds, judge_exit=rc,
+    evidence.record(out, a.row, verdict, image_sha256=image_sha, seconds=seconds, judge_exit=rc, mode=a.mode,
                     capture=egress, serial=serial, boot_exit=boot_exit)
     return 0 if rc == 0 else 1
