@@ -20,6 +20,7 @@
 //! before it answers; an eject waits for every holder to let go.
 
 mod arrive;
+mod check_words;
 mod cover;
 mod dock;
 mod dock_words;
