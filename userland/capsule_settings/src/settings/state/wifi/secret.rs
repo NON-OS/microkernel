@@ -15,22 +15,29 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A join's passphrase on its way to the driver, in a buffer wiped when it
-//! is dropped, whichever thread drops it and however the join went.
+//! is dropped, whichever thread drops it and however the join went. The
+//! bytes live in one heap buffer that never moves: the request that
+//! carries a `Secret` from the panel to the worker moves only its pointer,
+//! so the passphrase is held in that one place until it is wiped.
+
+use alloc::boxed::Box;
 
 use super::super::cache::STRING_CAP;
-use nonos_wifi_client::wipe;
+use super::wipe;
 
 /// A passphrase on its way to the driver, wiped when dropped.
 pub(super) struct Secret {
-    bytes: [u8; STRING_CAP],
+    bytes: Box<[u8; STRING_CAP]>,
     len: usize,
 }
 
 impl Secret {
     pub(super) fn new(from: &[u8]) -> Self {
-        let mut s = Self { bytes: [0u8; STRING_CAP], len: from.len().min(STRING_CAP) };
-        s.bytes[..s.len].copy_from_slice(&from[..s.len]);
-        s
+        // Zeroes go onto the heap first; the passphrase is copied in there.
+        let mut bytes = Box::new([0u8; STRING_CAP]);
+        let len = from.len().min(STRING_CAP);
+        bytes[..len].copy_from_slice(&from[..len]);
+        Self { bytes, len }
     }
 
     pub(super) fn as_slice(&self) -> &[u8] {
@@ -40,7 +47,7 @@ impl Secret {
 
 impl Drop for Secret {
     fn drop(&mut self) {
-        wipe(&mut self.bytes);
+        wipe(&mut self.bytes[..]);
         self.len = 0;
     }
 }

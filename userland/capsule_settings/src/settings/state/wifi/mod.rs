@@ -37,6 +37,9 @@ pub mod saved;
 pub mod scan;
 pub mod scan_now;
 mod secret;
+// The wipe the secret above is cleared by, named here so the proofs can
+// mount it with their own.
+use nonos_wifi_client::wipe;
 pub mod status;
 pub mod step;
 pub mod worker;
