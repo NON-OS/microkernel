@@ -25,6 +25,13 @@ from 1, in the direction they went. Every absolute position is clamped to
 its logical range and scaled onto 0 to 0x7FFF, the range the input router
 scales onto the screen, and the divisor of the router is pinned to that number.
 
+A touchscreen or pen, a pointer that names a tip or in-range bit, lets its
+contact up once no report has come for 300 ms, as when its lift report is
+lost, and not a tick sooner; one still touching stays down, a late lift posts
+no second up, and QEMU's tablet, which reports only on change, never times
+out ([`lost_lift_tests.rs`](../src/report/lost_lift_tests.rs), fuzzed as
+[`usb_hid_digitizer`](../fuzz/README.md)).
+
 ## Unplug, retention and the service wire
 
 A device that leaves, or a hub above it, releases every key with the code

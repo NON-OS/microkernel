@@ -32,6 +32,7 @@ mod id_tests;
 mod layout_more_tests;
 mod layout_of;
 mod layout_tests;
+mod lost_lift_tests;
 mod media_tests;
 mod nesting_tests;
 mod qemu;
