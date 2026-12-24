@@ -11,7 +11,6 @@ use nonos_shell::glob::{Listed, MAX_LISTED};
 use nonos_shell::host::{Host, Mem, Proc};
 use nonos_shell::out::ShellOut;
 use std::io::{BufRead, Read, Write};
-use std::os::unix::ffi::OsStrExt;
 
 pub struct Std;
 
@@ -42,11 +41,14 @@ impl Host for Std {
     /// One entry past the bound is read, so the shell says the pattern
     /// passed it rather than match a part of the directory.
     fn list_dir(&mut self, dir: &[u8]) -> Listed {
-        let dir = std::ffi::OsStr::from_bytes(if dir.is_empty() { b"." } else { dir });
+        let Ok(dir) = std::str::from_utf8(if dir.is_empty() { b"." } else { dir }) else {
+            return Vec::new();
+        };
         let Ok(entries) = std::fs::read_dir(dir) else {
             return Vec::new();
         };
-        let entry = |e: std::fs::DirEntry| (e.file_name().as_bytes().to_vec(), e.path().is_dir());
+        let entry =
+            |e: std::fs::DirEntry| (e.file_name().as_encoded_bytes().to_vec(), e.path().is_dir());
         entries.map_while(Result::ok).take(MAX_LISTED.saturating_add(1)).map(entry).collect()
     }
     fn read_line(&mut self) -> Option<Vec<u8>> {
