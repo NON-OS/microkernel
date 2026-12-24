@@ -154,6 +154,8 @@ mod iommu_docs_tests;
 mod mmap_masked;
 #[cfg(test)]
 mod registry_support;
+#[cfg(test)]
+mod secret_wipe_paths_tests;
 pub mod spec;
 pub mod sys;
 pub mod syscall;
