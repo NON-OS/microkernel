@@ -21,7 +21,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use nonos_toolkit::design::scale::scale;
 
-use crate::browser::layout::boxmodel::device_px;
+use crate::browser::layout::boxmodel::{device_px, page_q};
 use crate::browser::layout::doc::RenderDocument;
 
 const TOP: i32 = 0;
@@ -49,7 +49,9 @@ pub fn paint_doc(doc: Option<&RenderDocument>, status: &str, scroll: u32, fb: &m
             if s.bg != 0 {
                 fb.fill_rect(x as u32, sy as u32, w as u32, lh as u32, s.bg);
             }
-            let px = scale().font(crate::browser::layout::px_for(s.scale));
+            // At the page's zoom (page_q), as `d` places it: the display
+            // scale alone drew small glyphs far apart at a large text size.
+            let px = crate::browser::layout::px_for(s.scale) * page_q() as f32 / 4.0;
             fb.text_ttf(x, sy, &s.text, s.color, px);
             if s.bold {
                 fb.text_ttf(x + scale().hair() as i32, sy, &s.text, s.color, px);
