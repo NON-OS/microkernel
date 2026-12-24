@@ -18,7 +18,7 @@
 //! power button, PNP0C0C; a sleep button, PNP0C0E; a lid, PNP0C0D. Each
 //! reports through Notify on its device rather than a fixed PM1 bit.
 
-use crate::platform::{DeviceInfo, HardwareId};
+use crate::platform::DeviceInfo;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Button {
@@ -34,10 +34,8 @@ pub const STATUS_CHANGE: u8 = 0x80;
 pub const DEVICE_WAKE: u8 = 0x02;
 
 pub fn button_of(d: &DeviceInfo) -> Option<Button> {
-    let has = |id: &[u8; 7]| {
-        let want = HardwareId::Eisa(*id);
-        d.hid.as_ref() == Some(&want) || d.cids.contains(&want)
-    };
+    let has =
+        |id: &[u8; 7]| d.hid.as_ref().is_some_and(|h| h.is(id)) || d.cids.iter().any(|c| c.is(id));
     [(b"PNP0C0C", Button::Power), (b"PNP0C0E", Button::Sleep), (b"PNP0C0D", Button::Lid)]
         .into_iter()
         .find_map(|(id, b)| has(id).then_some(b))

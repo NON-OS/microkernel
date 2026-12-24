@@ -25,7 +25,7 @@ use nonos_aml::exec::Fault;
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Id;
 use nonos_aml::object::Object;
-use nonos_aml::platform::{child, sta, DeviceInfo, Eval, HardwareId, BATTERY};
+use nonos_aml::platform::{child, sta, DeviceInfo, Eval, BATTERY};
 use nonos_aml::power::{online, parse_bif, parse_bix, parse_bst};
 
 fn call(aml: &mut Aml, eval: &mut Eval<'_>, dev: Id, seg: [u8; 4]) -> Option<Object> {
@@ -34,9 +34,10 @@ fn call(aml: &mut Aml, eval: &mut Eval<'_>, dev: Id, seg: [u8; 4]) -> Option<Obj
 
 /// Every PNP0C0A battery and ACPI0003 adapter in the inventory.
 pub fn find(devices: &[DeviceInfo]) -> Power {
-    let is = |d: &DeviceInfo, hid: &HardwareId| d.hid.as_ref() == Some(hid) || d.cids.contains(hid);
-    let (bat, ac) = (HardwareId::Eisa(*b"PNP0C0A"), HardwareId::Text(b"ACPI0003".to_vec()));
-    let batteries = devices.iter().filter(|d| is(d, &bat)).map(|d| Battery {
+    let is = |d: &DeviceInfo, id: &[u8]| {
+        d.hid.as_ref().is_some_and(|h| h.is(id)) || d.cids.iter().any(|c| c.is(id))
+    };
+    let batteries = devices.iter().filter(|d| is(d, b"PNP0C0A")).map(|d| Battery {
         id: d.id,
         present: false,
         unread: false,
@@ -45,7 +46,7 @@ pub fn find(devices: &[DeviceInfo]) -> Power {
         told: 0,
         unread_said: 0,
     });
-    let adapters = devices.iter().filter(|d| is(d, &ac)).map(|d| (d.id, None));
+    let adapters = devices.iter().filter(|d| is(d, b"ACPI0003")).map(|d| (d.id, None));
     Power { batteries: batteries.collect(), adapters: adapters.collect(), ..Power::default() }
 }
 
