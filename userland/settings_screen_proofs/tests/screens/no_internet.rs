@@ -210,6 +210,34 @@ fn s_opens_nothing_where_there_is_nothing_to_explain() {
     assert!(!elsewhere.wifi_diag.sign_in_open);
 }
 
+/// What the passphrase field holds, as text.
+fn passphrase(s: &State) -> String {
+    String::from_utf8_lossy(&s.wifi_pass.text.bytes[..s.wifi_pass.text.len]).into_owned()
+}
+
+/*
+ * While a text field has the keyboard, letters go to the field and never
+ * to a shortcut: an S typed into a Wi-Fi passphrase is part of it, on the
+ * Wi-Fi page or with the Network page in view, and the sign-in page stays
+ * shut.
+ */
+#[test]
+fn s_typed_into_a_passphrase_is_the_passphrase_and_opens_nothing() {
+    for section in [Section::Wifi, Section::Network] {
+        let mut s = wants_sign_in();
+        s.section = section;
+        s.wifi_pass.active = true;
+        for c in "sesame S open s".bytes() {
+            crate::power::key(&mut s, c as u32);
+        }
+        assert!(!s.wifi_diag.sign_in_open, "page {}: the page stayed shut", section.index());
+        if section == Section::Wifi {
+            assert_eq!(passphrase(&s), "sesame S open s", "the passphrase is whole");
+        }
+        assert!(s.wifi_pass.active, "page {}: the field still has the keyboard", section.index());
+    }
+}
+
 /// The page is read whole at every text size: nothing of it is cut.
 /// Called from the one test that changes the text size.
 pub fn the_sign_in_page_is_read_whole_at_every_text_size() {
