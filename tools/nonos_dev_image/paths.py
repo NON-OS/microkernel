@@ -19,6 +19,7 @@ Every module reads ROOT and TREE here, when it runs, so one place sets
 them."""
 
 import hashlib
+import math
 import os
 import subprocess
 import sys
@@ -38,26 +39,29 @@ RUSTC_GIB = 1.5
 BUILD_SHARE = 0.75
 
 
-def build_limits(cpus, mem_gib):
-    """(max-jobs, cores) for nix on `cpus` CPUs and `mem_gib` of memory: as
-    many derivations at once as memory holds at one rustc per core, each
-    given the cores that leaves."""
-    room = max(1, int(mem_gib * BUILD_SHARE / RUSTC_GIB))
-    jobs = max(1, min(cpus, room) // 2)
-    cores = max(1, min(cpus // jobs, room // jobs))
-    return jobs, cores
+def build_limits(cpus, mem_gib, jobs=None):
+    """(max-jobs, cores) for nix on `cpus` CPUs and `mem_gib` of memory: one
+    rustc per core at most, as many as memory holds, split evenly between
+    derivations and the cores of each, so the one long build that is left at
+    the end (the Rust toolchain, LLVM) does not crawl. With `jobs` set, each
+    derivation gets the cores that number leaves."""
+    slots = max(1, min(cpus, int(mem_gib * BUILD_SHARE / RUSTC_GIB)))
+    jobs = max(1, jobs or math.isqrt(slots))
+    return jobs, max(1, slots // jobs)
 
 
 def nix_config():
     """NIX_CONFIG with the limits of this machine after whatever it already
     holds; NONOS_BUILD_JOBS, or the JOBS of make, and NONOS_BUILD_CORES
     override them."""
+    asked = os.environ.get("NONOS_BUILD_JOBS") or os.environ.get("JOBS") or ""
+    asked_jobs = int(asked) if asked.isdigit() else None
     try:
         mem_gib = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / (1 << 30)
-        jobs, cores = build_limits(os.cpu_count() or 1, mem_gib)
+        jobs, cores = build_limits(os.cpu_count() or 1, mem_gib, asked_jobs)
     except (OSError, ValueError):
         jobs, cores = 1, os.cpu_count() or 1
-    jobs = os.environ.get("NONOS_BUILD_JOBS") or os.environ.get("JOBS") or jobs
+    jobs = asked or jobs
     cores = os.environ.get("NONOS_BUILD_CORES", cores)
     have = os.environ.get("NIX_CONFIG", "")
     return (have + "\n" if have else "") + f"max-jobs = {jobs}\ncores = {cores}"
