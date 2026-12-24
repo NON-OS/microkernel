@@ -24,7 +24,9 @@
 mod lists;
 
 use super::super::usb_hosts::USB_HOSTS;
-use lists::{AUDIO_CLIENTS, BLUETOOTH_PANELS, KERNEL_ONLY, USB_CLIENTS, XHCI_CLIENTS};
+use lists::{
+    ACPI_CLIENTS, AUDIO_CLIENTS, BLUETOOTH_PANELS, KERNEL_ONLY, USB_CLIENTS, XHCI_CLIENTS,
+};
 
 /// An endpoint held to a list, then the endpoints whose owners may send to it.
 pub(super) const HELD: &[(&str, &[&str])] = &[
@@ -60,7 +62,10 @@ pub(super) const HELD: &[(&str, &[&str])] = &[
     // The GPIO controller's pins are held by the bus controllers whose
     // devices' GpioInt names them; more holders join as their drivers do.
     ("driver.gpio0", &["driver.i2c_pci0", "driver.spi0"]),
-    ("acpi", &["power", "desktop_shell", "driver.i2c_pci0", "driver.i2c_hid0", "driver.gpio0"]),
+    // The ACPI service answers each of these only the ops its policy names
+    // for it (userland/capsule_acpi/src/server/policy.rs): Settings, in each
+    // window, the read of the radio switch (RADIO_SWITCH, 25) and no other.
+    ("acpi", ACPI_CLIENTS),
     // The wiped power-off: only the shell asks for it (F-88). `power` shares
     // capsule_power's inbox, so this line gates both: the installers are on
     // it for their restart (S-14), and the capsule, by the sender's pid,
