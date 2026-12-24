@@ -21,6 +21,28 @@ use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::widgets::rect::contains;
 use nonos_toolkit::widgets::{Rect, Surface, Toast};
 
+/// The most bytes a toast's text holds (state/toast/item.rs).
+pub const TEXT_MOST: usize = 48;
+
+/// A toast showing `text`, taking as many lines as its words need: a text of
+/// `TEXT_MOST` bytes needs a bounded number at any text size, so none is cut.
+pub fn toast(text: &str) -> Toast<'_> {
+    Toast::new(text).text_lines(TEXT_MOST as u32)
+}
+
+/// The height of the tallest toast a text of `TEXT_MOST` bytes makes: of
+/// the widest letter, in words of each length from one letter to all of
+/// them, since where a line breaks between words can waste its end.
+pub fn tallest() -> u32 {
+    let text = |k: usize| {
+        let word = "W".repeat(k) + " ";
+        let mut t = word.repeat(TEXT_MOST / (k + 1) + 1);
+        t.truncate(TEXT_MOST);
+        t
+    };
+    (1..=TEXT_MOST).map(|k| toast(&text(k)).size().1).max().unwrap_or(0)
+}
+
 pub fn stack(toasts: &[Toast], right: u32, foot: u32, room: u32) -> Vec<Rect> {
     let gap = scale().px(u32::from(SPACE.xs));
     let mut top = foot.saturating_add(gap);

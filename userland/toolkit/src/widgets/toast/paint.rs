@@ -57,12 +57,18 @@ impl Toast<'_> {
         self.action_in(at).is_some_and(|a| contains(a, x, y))
     }
 
+    /// The lines of the text as drawn in `at`, the last cut with `…` where
+    /// the toast has no room for the rest.
+    pub fn shown(&self, at: Rect) -> Vec<String> {
+        self.parts(at).lines
+    }
+
     /// The lines the text wraps to in `w`, at most `most`, each cut with `…`
-    /// to fit. The last takes the rest of the text, so it is cut when more
-    /// would follow.
+    /// to fit. A word wider than `w` is broken between two characters. The
+    /// last takes the rest of the text, so it is cut when more would follow.
     pub(super) fn lines(&self, w: u32, most: usize) -> Vec<String> {
         let (t, px) = (self.text, Self::px());
-        let spans = text::wrap(t, w, px).into_iter().take(most).enumerate();
+        let spans = text::wrap_hard(t, w, px).into_iter().take(most).enumerate();
         let end = |i: usize, e: usize| if i + 1 == most { t.len() } else { e };
         spans.map(|(i, (s, e))| text::truncate(t[s..end(i, e)].trim_end(), w, px)).collect()
     }
