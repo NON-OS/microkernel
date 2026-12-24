@@ -104,16 +104,16 @@ then boot the written disk alone with `nix run .#qemu -- --installed`.
 - A link, a device, a socket or a name that is not UTF-8 anywhere in the
   tree: a bundle holds directories and files alone, and a second name
   ships its bytes twice ([`tree.rs:31`](src/tree.rs#L31 "read")).
-- A tree the format refuses, with the rule it breaks.
+- A tree the format refuses, with its rule, or a path vfs serves past 255 bytes.
 - A bundle past its budget, naming its size, the budget and its ten
-  largest files ([`pack.rs:51`](src/pack.rs#L51 "pack")), and a region past
+  largest files ([`pack.rs:57`](src/pack.rs#L57 "pack")), and a region past
   the ceiling, naming its size.
 - A stick whose table is not whole in both copies, already holds a tools
   partition, or has no free entry, and records that differ from the file the
   kernel bakes, naming the first bundle that differs.
 - A part file that is no bundle, every chunk checked, or a tree that does
   not merge with its parts: a file meeting a path of a part
-  ([`pack.rs:82`](src/pack.rs#L82 "meet")). The part entry takes its name
+  ([`pack.rs:88`](src/pack.rs#L88 "meet")). The part entry takes its name
   and root from the part file itself, so neither can be mistyped.
 
 A file is a program, mode 0755, when any execute bit is set on the host,
@@ -122,14 +122,14 @@ and data, mode 0644, otherwise.
 ## Tests
 
 `cargo test`: a tree packed and read back with a part, a link refused, the
-budget at and past its edge, a part that meets the tree or is no bundle,
-and a bad bundle name
-(`tests/pack.rs`); a region read back the way the kernel reads it, and a
-broken bundle or a repeated name refused (`tests/region.rs`); every budget
-a valid name and all of them within the ceiling, a bundle past the budget
-kept for its name, and a region past a ceiling (`tests/budget.rs`); a stick
-with the region and one without each a table a firmware takes, checked by a
-reader apart from the packer, the list in the image parsed by the bundle
-crate and pointing at bundles whose roots are the records, records that
-differ refused with the image untouched, and a second region or a broken
-header refused (`tests/stick.rs`).
+budget at and past its edge, a part that meets the tree or is no bundle, and a
+bad bundle name (`tests/pack.rs`); a served path at and past 255 bytes, also of
+a part (`tests/served.rs`); a region read back the way the kernel reads it, and
+a broken bundle or a repeated name refused (`tests/region.rs`); every budget a
+valid name and all of them within the ceiling, a bundle past the budget kept
+for its name, and a region past a ceiling (`tests/budget.rs`); a stick with the
+region and one without each a table a firmware takes, checked by a reader apart
+from the packer, the list in the image parsed by the bundle crate and pointing
+at bundles whose roots are the records, records that differ refused with the
+image untouched, and a second region or a broken header refused
+(`tests/stick.rs`).
