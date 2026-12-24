@@ -84,6 +84,14 @@ mod rtkit_session_system;
 pub mod rtkit_session_types;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_system.rs"]
 pub mod rtkit_system;
+#[path = "../../../../src/arch/aarch64/apple/sart.rs"]
+pub mod sart;
+#[path = "../../../../src/arch/aarch64/apple/sart_error.rs"]
+mod sart_error;
+#[path = "../../../../src/arch/aarch64/apple/sart_layout.rs"]
+pub mod sart_layout;
+#[path = "../../../../src/arch/aarch64/apple/sart_slot.rs"]
+mod sart_slot;
 #[path = "../../../../src/arch/aarch64/apple/smc.rs"]
 pub mod smc;
 #[path = "../../../../src/arch/aarch64/apple/smc_battery.rs"]

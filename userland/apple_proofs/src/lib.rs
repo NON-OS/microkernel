@@ -101,6 +101,12 @@ mod rtkit_session_tests;
 #[cfg(test)]
 mod rtkit_tests;
 #[cfg(test)]
+mod sart_fault_tests;
+#[cfg(test)]
+mod sart_model;
+#[cfg(test)]
+mod sart_tests;
+#[cfg(test)]
 mod smc_battery_tests;
 #[cfg(test)]
 mod smc_events_tests;

@@ -30,6 +30,10 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   nothing; an event read leaves its interrupt masked, even when it is raised
   again, until it is finished; an interrupt past the last line stays masked;
   The IPIs of AIC1 are acknowledged and masked.
+- `sart*.rs`: the entries of the SART in the three layouts Linux documents,
+  against its registers by plain numbers. The M5 `sart,coastguard` is refused
+  by name with no register touched, an entry of the firmware is never
+  written, and a write that does not hold is found.
 
 These pin the decisions and register writes against the register fields and offsets Linux AIC
 driver and Apple PMU header give. They say nothing about the hardware itself:
