@@ -4330,6 +4330,8 @@
    "userland/capsule_driver_i2c_hid/src/hid/input_mode/port.rs",
    "userland/capsule_driver_i2c_hid/src/hid/input_mode/set_bits.rs",
    "userland/capsule_driver_i2c_hid/src/hid/report_desc",
+   "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
+   "userland/capsule_driver_i2c_hid/src/input/dropped.rs",
    "userland/capsule_driver_i2c_hid/src/input/gesture",
    "userland/capsule_driver_i2c_hid/src/input/post.rs",
    "userland/capsule_driver_i2c_hid/src/input/publish.rs",

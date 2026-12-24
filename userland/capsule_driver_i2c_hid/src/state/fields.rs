@@ -24,7 +24,7 @@ use nonos_libc::Deadline;
 use super::{FrameRepeat, LastRead, PadQuiet};
 use crate::drive::{Doorbell, Pace, Recover};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
-use crate::input::TouchGesture;
+use crate::input::{DropRun, TouchGesture};
 
 pub struct State {
     pub i2c_port: u32,
@@ -39,6 +39,8 @@ pub struct State {
     pub input_polls: u64,
     pub input_reports: u64,
     pub post_failures: u64,
+    /// The run of refused posts going on, if any (input::drop_run).
+    pub drops: DropRun,
     pub woke: bool,
     /// The buffer each frame is read into, as long as the poll's read. It is
     /// cleared once the frame's report is handed on.

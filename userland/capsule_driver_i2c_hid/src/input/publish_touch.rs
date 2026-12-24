@@ -45,9 +45,7 @@ pub fn publish_touch(state: &mut State, act: &TouchActions) {
         ok &= post(INPUT_KIND_BUTTON_DOWN, 2, 0, 0);
         ok &= post(INPUT_KIND_BUTTON_UP, 2, 0, 0);
     }
-    if !ok {
-        state.post_failures = state.post_failures.wrapping_add(1);
-    }
+    super::dropped::note(state, ok);
 }
 
 fn post(kind: u16, code: u32, dx: i32, dy: i32) -> bool {

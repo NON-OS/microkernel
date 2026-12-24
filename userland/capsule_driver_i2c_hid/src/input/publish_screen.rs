@@ -35,8 +35,6 @@ pub fn publish_screen(state: &mut State, events: &[Option<ScreenEvent>; 2]) {
         };
         let (x, y) = (x as i32, y as i32);
         let ev = InputEvent { kind, flags: 0, code, x, y, delta_x: 0, delta_y: 0, timestamp_ns: 0 };
-        if input_event_post(&ev) < 0 {
-            state.post_failures = state.post_failures.wrapping_add(1);
-        }
+        super::dropped::note(state, input_event_post(&ev) >= 0);
     }
 }

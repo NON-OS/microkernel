@@ -20,7 +20,7 @@
 
 use super::FrameRepeat;
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
-use crate::input::TouchGesture;
+use crate::input::{DropRun, TouchGesture};
 
 pub struct State {
     pub descriptor: [u8; 30],
@@ -31,6 +31,8 @@ pub struct State {
     pub input_polls: u64,
     pub input_reports: u64,
     pub post_failures: u64,
+    /// The run of refused posts going on, if any (input::drop_run).
+    pub drops: DropRun,
     /// The touch field map has decoded at least one real report. Until then
     /// the relative fallback stays available: a device that never streams
     /// its absolute collection must not go silent. Once proven, unmatched

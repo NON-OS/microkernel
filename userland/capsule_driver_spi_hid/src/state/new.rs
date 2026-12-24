@@ -18,7 +18,7 @@
 
 use super::{FrameRepeat, State};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
-use crate::input::TouchGesture;
+use crate::input::{DropRun, TouchGesture};
 
 impl State {
     pub fn new() -> Self {
@@ -31,6 +31,7 @@ impl State {
             input_polls: 0,
             input_reports: 0,
             post_failures: 0,
+            drops: DropRun::new(),
             touch_decoded: false,
             polls_since_touch: 0,
             doorbell_proven: false,

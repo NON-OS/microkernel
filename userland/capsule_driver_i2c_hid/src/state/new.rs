@@ -23,7 +23,7 @@ use nonos_libc::Deadline;
 use super::{FrameRepeat, LastRead, PadQuiet, State, FRAME_MAX};
 use crate::drive::{Doorbell, Pace, Recover};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
-use crate::input::TouchGesture;
+use crate::input::{DropRun, TouchGesture};
 
 impl State {
     pub fn new(i2c_port: u32, i2c_pid: u32) -> Self {
@@ -40,6 +40,7 @@ impl State {
             input_polls: 0,
             input_reports: 0,
             post_failures: 0,
+            drops: DropRun::new(),
             woke: false,
             frame: vec![0; FRAME_MAX],
             last_read: LastRead::default(),

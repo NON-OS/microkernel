@@ -35,9 +35,7 @@ pub fn release_held(state: &mut State) {
             ok &= post(INPUT_KIND_BUTTON_UP, u32::from(bit) + 1, 0, 0);
         }
     }
-    if !ok {
-        state.post_failures = state.post_failures.wrapping_add(1);
-    }
+    super::dropped::note(state, ok);
     state.last_buttons = 0;
     state.gesture = TouchGesture::default();
     state.repeat = FrameRepeat::default();
@@ -55,8 +53,9 @@ pub fn screen_tick(state: &mut State, now_ms: u64) {
 /// Let go of the click the gesture holds, and of nothing else: a button the
 /// pad's mouse reports hold down is theirs to let go of, button 1 included.
 pub fn release_touch_click(state: &mut State) {
-    if state.last_buttons & 1 == 0 && !post(INPUT_KIND_BUTTON_UP, 1, 0, 0) {
-        state.post_failures = state.post_failures.wrapping_add(1);
+    if state.last_buttons & 1 == 0 {
+        let ok = post(INPUT_KIND_BUTTON_UP, 1, 0, 0);
+        super::dropped::note(state, ok);
     }
     state.gesture = TouchGesture::default();
 }

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod drop_run;
+mod dropped;
 pub mod gesture;
 mod poll;
 mod post;
@@ -23,6 +25,10 @@ mod publish_touch;
 mod release;
 pub mod sample;
 
+/// How the lines about dropped input begin.
+const SAYS: &str = "[i2chid]";
+
+pub use drop_run::DropRun;
 pub use gesture::TouchGesture;
 pub use poll::poll;
 pub use release::{pad_tick, release_held, release_touch_click, screen_tick};

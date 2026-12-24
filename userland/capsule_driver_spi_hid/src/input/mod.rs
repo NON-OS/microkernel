@@ -15,6 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // HID over I2C's gesture engine, compiled here.
+#[path = "../../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
+#[path = "../../../capsule_driver_i2c_hid/src/input/dropped.rs"]
+mod dropped;
 #[path = "../../../capsule_driver_i2c_hid/src/input/gesture/mod.rs"]
 pub mod gesture;
 pub mod parse_report;
@@ -30,5 +34,9 @@ mod publish_touch;
 #[path = "../../../capsule_driver_i2c_hid/src/input/sample.rs"]
 pub mod sample;
 
+/// How the lines about dropped input begin.
+const SAYS: &str = "driver.spi_hid:";
+
+pub use drop_run::DropRun;
 pub use gesture::TouchGesture;
 pub use poll::poll;
