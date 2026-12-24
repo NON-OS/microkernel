@@ -15,8 +15,11 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """nonos-image-twice --packs: every NONOS-TOOLS pack of tools/nix/store.json
 is built, then built again with --check, from the checkout and without an
-image; a pack that differs is named down to each file in it."""
+image; a pack that differs is named down to each file in it. Each build
+ends with a [STEP] line and the whole with a [BUDGET] line."""
 
+import contextlib
+import io
 import os
 import re
 import subprocess
@@ -30,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+from nonos_build_budget import steps as table  # noqa: E402
 from nonos_image_twice import rebuild  # noqa: E402
 from nonos_image_twice.test_command import load  # noqa: E402
 from nonos_ruby.pack import pack  # noqa: E402
@@ -100,7 +104,7 @@ class Command(unittest.TestCase):
     def setUp(self):
         self.tool = load()
 
-    def run_packs(self, stderr="", code=0):
+    def run_packs(self, stderr="", code=0, args=()):
         calls = []
 
         def run(cmd, **kw):
@@ -111,9 +115,13 @@ class Command(unittest.TestCase):
             if "--check" in cmd:
                 return subprocess.CompletedProcess(cmd, code, None, stderr)
             return subprocess.CompletedProcess(cmd, 0, "", "")
+        out = io.StringIO()
         with mock.patch("subprocess.run", side_effect=run), \
-                mock.patch.object(self.tool, "build", side_effect=AssertionError("no image is built")):
-            return self.tool.main(["--packs"]), calls
+                mock.patch.object(self.tool, "build", side_effect=AssertionError("no image is built")), \
+                contextlib.redirect_stdout(out):
+            code = self.tool.main(["--packs", *args])
+        self.out = out.getvalue()
+        return code, calls
 
     def test_each_pack_is_built_then_checked_from_the_checkout(self):
         code, calls = self.run_packs()
@@ -123,6 +131,27 @@ class Command(unittest.TestCase):
         self.assertEqual(realise, [["nix-store", "--realise", *drvs],
                                    ["nix-store", "--realise", "--check", "--keep-going", "--keep-failed", *drvs]])
         self.assertEqual({cwd for _, cwd in calls}, {self.tool.ROOT})
+
+    def test_one_pack_alone_is_built_and_an_unknown_one_refused(self):
+        code, calls = self.run_packs(args=["--pack", "r-test"])
+        self.assertEqual(code, 0)
+        realise = [c for c, _ in calls if c[:2] == ["nix-store", "--realise"]]
+        self.assertEqual(realise[0], ["nix-store", "--realise", "/nix/store/x-r-test.drv"])
+        code, calls = self.run_packs(args=["--pack", "no-such"])
+        self.assertEqual(code, 1)
+        self.assertIn("no NONOS-TOOLS pack no-such", self.out)
+        self.assertFalse([c for c, _ in calls if c[:2] == ["nix-store", "--realise"]])
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            self.tool.main(["--pack", "r-test"])
+
+    def test_each_build_prints_its_step_and_the_whole_its_budget(self):
+        self.run_packs()
+        steps = re.findall(r"^\[STEP\] (packs \w+ build) wall=", self.out, re.M)
+        self.assertEqual(steps, ["packs first build", "packs second build"])
+        self.assertRegex(self.out, r"\[BUDGET\] wall=[0-9.]+s peak=[0-9.]+GiB disk=[0-9.]+GB\n$")
+        runs, budgets = table.parse(self.out)
+        self.assertEqual([(t, len(b)) for t, b in runs], [("packs", 2)])
+        self.assertEqual(len(budgets), 1)
 
     def test_a_pack_with_other_bytes_fails(self):
         err = "error: output '/nix/store/o-r-test' differs from '/nix/store/o-r-test.check'\n"

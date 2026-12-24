@@ -21,6 +21,7 @@ are the same bytes; when not, name what differs.
     tools/nonos-image-twice --no-network           each build with no network
     tools/nonos-image-twice --compare A.img B.img  compare two images
     tools/nonos-image-twice --packs                build each NONOS-TOOLS pack twice
+    tools/nonos-image-twice --packs --pack r-test  only that pack
     tools/nonos-image-twice --release standard     build a release twice, unsigned, and no image
 
 Between the two seals every derivation of the image this machine built is
@@ -39,7 +40,9 @@ tools/nix/store.json lays in NONOS-TOOLS (java-test, r-test) is built, then
 built again with --check, and each file inside a pack that differs is
 named. The kernel bakes the records of those packs and the seal lays them
 only when they match, so a pack that is not the same bytes twice stops the
-seal of the image; this finds it first, on one build of each.
+seal of the image; this finds it first, on one build of each. --pack takes
+one pack alone, so each can be its own job on a machine that has the time
+for one and not both.
 
 --release PROFILE builds no image either: from the checkout, the flake
 output of a release profile, everything the seal signs and lays (the
@@ -202,16 +205,40 @@ def twice(drvs, where):
     return 1 if r.returncode or pairs else 0
 
 
-def packs_again():
-    """Build the upstream of each NONOS-TOOLS pack twice, from the checkout."""
+def packs_again(only=()):
+    """Build the upstream of each NONOS-TOOLS pack twice, from the checkout.
+    Each of the two builds ends with a [STEP] line and the whole with a
+    [BUDGET] line, its wall time and the disk it grew at its peak
+    (nonos_build_budget/line.py), which `python3 -m nonos_build_budget.steps`
+    reads back as a table."""
+    from nonos_build_budget import line
+    steps = line.Steps((str(ROOT), "/nix/store"))
+
+    def both():
+        try:
+            return packs_twice(steps, only)
+        finally:
+            steps.close()
+    return line.around(both, paths=(str(ROOT), "/nix/store"))
+
+
+def packs_twice(steps, only=()):
     slugs = rebuild.packs(ROOT / "tools/nix/store.json")
     if not slugs:
         print("image-twice: tools/nix/store.json lays no pack in NONOS-TOOLS")
         return 1
+    if only:
+        unknown = sorted(set(only) - set(slugs))
+        if unknown:
+            print(f"image-twice: no NONOS-TOOLS pack {', '.join(unknown)} (there are {', '.join(slugs)})")
+            return 1
+        slugs = [s for s in slugs if s in only]
     run = lambda *cmd: subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
     drvs = [run(*NIX, "eval", "--raw", f"{flake(ROOT)}#upstream-{s}.drvPath").strip() for s in slugs]
     print(f"image-twice: building {', '.join(slugs)}, then each a second time")
+    steps("packs first build")
     subprocess.run(["nix-store", "--realise", *drvs], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    steps("packs second build")
     if twice(drvs, ROOT):
         return 1
     print(f"image-twice: {len(slugs)} packs the same bytes twice: {', '.join(slugs)}")
@@ -279,13 +306,16 @@ def main(argv=None):
     ap.add_argument("--packs", action="store_true", help="build each NONOS-TOOLS pack twice, and no image")
     ap.add_argument("--release", metavar="PROFILE", help="build a release profile twice, unsigned, and no image")
     ap.add_argument("--attr", action="append", default=[], help="with --release, only this flake output")
+    ap.add_argument("--pack", action="append", default=[], metavar="SLUG", help="with --packs, only this pack")
     a = ap.parse_args(argv)
     if a.attr and not a.release:
         ap.error("--attr goes with --release")
+    if a.pack and not a.packs:
+        ap.error("--pack goes with --packs")
     if a.compare:
         return compare(*a.compare)
     if a.packs:
-        return packs_again()
+        return packs_again(a.pack)
     if a.release:
         return release_again(a.release, a.attr)
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
