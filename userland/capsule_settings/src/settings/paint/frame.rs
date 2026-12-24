@@ -19,7 +19,7 @@ use nonos_toolkit::theme::roles;
 
 use crate::settings::state::{searching, view_h, State};
 use crate::settings::ui::metrics::metrics;
-use crate::settings::ui::{pane, results_pane, sidebar, status_bar};
+use crate::settings::ui::{pane, results_pane, sidebar, sign_in_page, status_bar};
 
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
     fb.clear(roles().bg.argb());
@@ -37,4 +37,5 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
         }
     }
     status_bar::paint(fb, state);
+    sign_in_page::paint(fb, state);
 }

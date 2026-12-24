@@ -72,6 +72,8 @@ fn poll_net(state: &mut State) {
         && crate::wifi::reach_read::no_internet();
     state.wifi_diag.sign_in =
         state.wifi_diag.no_internet && crate::wifi::reach_read::wants_sign_in();
+    // The page goes with what it explains: a network signed in to, or left.
+    state.wifi_diag.sign_in_open &= state.wifi_diag.sign_in;
     if state.wifi_diag.station.is_none() {
         state.wifi_diag.station = station_source(now as u32);
     }

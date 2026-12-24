@@ -47,6 +47,9 @@ pub struct WifiDiag {
     /// With no internet, the network answers every site itself, as one
     /// asking the person to sign in on a page of its own does.
     pub sign_in: bool,
+    /// The page that says what such a network asks is open (S on the
+    /// Network page, ui/sign_in_page.rs).
+    pub sign_in_open: bool,
     /// The wired card's station source (wifi/station.rs), once answered.
     pub station: Option<u32>,
 }
@@ -63,6 +66,7 @@ impl WifiDiag {
             net_polled_ms: None,
             no_internet: false,
             sign_in: false,
+            sign_in_open: false,
             station: None,
         }
     }

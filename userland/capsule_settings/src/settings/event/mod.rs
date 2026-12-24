@@ -43,6 +43,7 @@ pub mod pointer_row;
 pub mod push_text_char;
 pub mod report;
 mod search_results;
+mod sign_in_key;
 pub mod toggle_or_inc;
 mod wheel;
 pub mod wifi_key;

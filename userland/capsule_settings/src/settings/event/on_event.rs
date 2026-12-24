@@ -21,6 +21,7 @@ use super::on_pointer::on_pointer;
 use super::on_search_key::on_search_key;
 use super::on_section_key::on_section_key;
 use super::paste::on_paste;
+use super::sign_in_key::sign_in_key;
 use super::wheel::wheel;
 use crate::settings::state::State;
 use nonos_app_skeleton::input::text::is_paste;
@@ -31,6 +32,11 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
         return out;
     }
     if event.kind == InputKind::ButtonDown {
+        // The sign-in page closes on any press, as it does on Escape.
+        if state.wifi_diag.sign_in_open {
+            state.wifi_diag.sign_in_open = false;
+            return EventOutcome::Repaint;
+        }
         return press(state, event.x, event.y);
     }
     if event.kind == InputKind::Wheel && !state.editing {
@@ -57,6 +63,9 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
             return EventOutcome::Idle;
         }
         return on_event_editing(state, event.code);
+    }
+    if let Some(out) = sign_in_key(state, event.code) {
+        return out;
     }
     if let Some(out) = on_section_key(state, event.code) {
         return out;

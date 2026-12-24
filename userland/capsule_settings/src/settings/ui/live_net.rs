@@ -39,7 +39,7 @@ pub const NO_INTERNET: &str = "Connected, but no internet";
 pub const SIGN_IN: &str = "Connected, but it wants you to sign in";
 /// The line under it: where the sign-in is, and that nothing opens it.
 pub const SIGN_IN_WHY: &str =
-    "The network asks on a page of its own. NØNOS opens no page by itself.";
+    "It asks on a page of its own, which NØNOS does not open. S says why.";
 
 /// The line under the Connection row, when there is one to say.
 pub fn link_note(state: &State) -> Option<&'static str> {
