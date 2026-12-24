@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Any bytes as a window of user pages and the user object calls and
-//! local_image's copy and digest on ranges near it (check/data.rs of
+//! Any bytes as a window of user pages and the user object calls, MkDataFeed
+//! and local_image's copy and digest on ranges near it (check/data.rs of
 //! usercopy_proofs): each answer is the one the call's words, the policy and
-//! the page states give, a put keeps exactly the caller's bytes, a read
-//! writes exactly what it answers, and a refused call moves no byte.
+//! the page states give, a put or a feed keeps exactly the caller's bytes, a
+//! read writes exactly what it answers, and a refused call moves no byte.
 
 #![no_main]
 

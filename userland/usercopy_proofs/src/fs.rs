@@ -2,7 +2,9 @@
 //! The volume a data read reaches: every read fills its buffer with 0x5A
 //! and is counted, so a test sees whether a refused call read at all. The
 //! person's objects are kept by length and byte sum alone, in eight slots a
-//! thread, so a call that keeps one holds nothing on the heap.
+//! thread, so a call that keeps one holds nothing on the heap. A stream
+//! fed in is kept the same way: its length, byte sum and the length it was
+//! begun for.
 
 pub mod blockfs_volume {
     /// The first sector of the volume plan, as the kernel places it.
@@ -117,5 +119,53 @@ pub mod blockfs_volume {
             o.set(all);
             Ok(())
         })
+    }
+
+    /// Why a stream refused, as fs/blockfs_volume/import_feed names it.
+    pub enum StreamError {
+        Volume(VolumeError),
+        Busy,
+        NotBegun,
+        Overrun,
+        Short,
+        NoRoom,
+    }
+
+    thread_local! {
+        static STREAM: Cell<Option<(u64, u64, u64)>> = const { Cell::new(None) };
+    }
+
+    /// Begin a stream of `want` bytes for this thread, or take it away.
+    pub fn stream_open(want: Option<u64>) {
+        STREAM.with(|s| s.set(want.map(|w| (0, 0, w))));
+    }
+
+    /// The length and byte sum of the stream of this thread, if begun.
+    pub fn stream() -> Option<(u64, u64)> {
+        STREAM.with(Cell::get).map(|(len, sum, _)| (len, sum))
+    }
+
+    pub fn stream_write(_pid: u32, chunk: &[u8]) -> Result<u64, StreamError> {
+        let (len, sum, want) = STREAM.with(Cell::get).ok_or(StreamError::NotBegun)?;
+        let len = len + chunk.len() as u64;
+        if len > want {
+            return Err(StreamError::Overrun);
+        }
+        let sum = sum + chunk.iter().map(|&b| u64::from(b)).sum::<u64>();
+        STREAM.with(|s| s.set(Some((len, sum, want))));
+        Ok(len)
+    }
+
+    pub fn stream_finish(_pid: u32, keep: bool) -> Result<u64, StreamError> {
+        let (len, _, want) = STREAM.with(Cell::get).ok_or(StreamError::NotBegun)?;
+        if len < want {
+            if !keep {
+                return Err(StreamError::Short);
+            }
+            STREAM.with(|s| s.set(None));
+            return Ok(len);
+        }
+        STREAM.with(|s| s.set(None));
+        Ok(len)
     }
 }

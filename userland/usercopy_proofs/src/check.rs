@@ -14,8 +14,8 @@
 //! left, a refused copy has moved a prefix and nothing else, and a reader
 //! that answers at all answers with every byte it was asked for.
 //!
-//! `data_calls` (data.rs) makes the user object calls and local_image's
-//! copy and digest over the same windows.
+//! `data_calls` (data.rs) makes the user object calls, MkDataFeed and
+//! local_image's copy and digest over the same windows.
 
 mod data;
 
