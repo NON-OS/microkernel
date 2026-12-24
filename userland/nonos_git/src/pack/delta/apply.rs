@@ -42,14 +42,19 @@ pub fn apply(base: &[u8], delta: &[u8]) -> Result<Vec<u8>, PackError> {
     if target_len > MAX_TARGET {
         return Err(PackError::BadDelta);
     }
+    let target = target_len as usize;
     let mut out = Vec::new();
     while at < delta.len() {
         let op = take(delta, &mut at)?;
+        // What the target has left. Every instruction is held to it, so a
+        // short delta of repeated copies cannot grow the output past its
+        // stated size before the size is compared.
+        let room = target - out.len();
         if op & 0x80 != 0 {
-            copy(base, delta, &mut at, op, &mut out)?;
+            copy(base, delta, &mut at, op, room, &mut out)?;
         } else {
             let len = usize::from(op & 0x7F);
-            if len == 0 || at + len > delta.len() {
+            if len == 0 || len > room || at + len > delta.len() {
                 return Err(PackError::BadDelta);
             }
             out.extend_from_slice(&delta[at..at + len]);
