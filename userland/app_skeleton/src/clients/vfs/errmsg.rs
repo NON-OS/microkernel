@@ -20,10 +20,13 @@
 pub fn errmsg(status: i32) -> &'static str {
     match status {
         -2 => "not found",
+        -5 => "input/output error",
         -9 => "bad handle",
+        -11 => "try again",
         -13 => "access denied",
         -16 => "busy",
         -17 => "already exists",
+        -20 => "not a directory",
         -21 => "is a directory",
         -22 => "invalid request",
         -28 => "no space left",

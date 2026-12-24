@@ -52,7 +52,7 @@ pub fn below(at: &Key) -> Result<Vec<String>, Fail> {
     match holds(at) {
         Some(false) => Ok(Vec::new()),
         _ => vfs::list_paths_why(mk_getpid(), at.as_bytes()).map_err(|e| match e {
-            vfs::ListFail::Status(status) => super::list_fail::reason(status),
+            vfs::ListFail::Status(status) => vfs::errmsg(status),
             vfs::ListFail::Local(why) => why,
         }),
     }
