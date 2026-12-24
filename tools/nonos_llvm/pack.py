@@ -37,7 +37,7 @@ from nonos_ruby.pack import pack, safe
 # What of the carried layout the runner needs: never the programs, which
 # cc-test is itself.
 CARRIED = ("bin/x86_64-nonos-user.cfg", "lib/clang", "nonos")
-TEST = ("hello.c", "hello.expected", "test.sql", "memory.expected", "file.expected")
+TEST = ("hello.c", "hello.expected", "test.sql", "memory.expected", "file.expected", "link_probe.c")
 SQLITE = ("lib/libtcl8.6.a", "lib/libz.a", "include")
 
 

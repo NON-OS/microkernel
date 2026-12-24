@@ -32,7 +32,7 @@ CC_DIR="$HERE/../cc"
 		--sqlite "${CC_TEST_SQLITE_BUILD:?name the out directory of sqlite/build.sh host}" > /dev/null)
 "${CC_TEST_CLANG:-clang}" -O2 -Wall -Wextra -I "$CC_DIR" -I "$ROOT/userland/nonos_ruby/suite" \
 	-DCC_TEST_PACK="\"$OUT/cc-test.pack\"" -o "$OUT/cc-test-linux" \
-	"$CC_DIR/runner.c" "$CC_DIR/steps.c" "$CC_DIR/steps_run.c" "$CC_DIR/child.c" "$CC_DIR/elf.c" "$CC_DIR/pack.c" "$CC_DIR/sqlite.c" \
+	"$CC_DIR/runner.c" "$CC_DIR/steps.c" "$CC_DIR/steps_run.c" "$CC_DIR/child.c" "$CC_DIR/elf.c" "$CC_DIR/pack.c" "$CC_DIR/sqlite.c" "$CC_DIR/links.c" \
 	"$HERE/drive_spawn.c" "$HERE/mark_host.c"
 AS=()
 if [ "$(id -u)" = 0 ]; then

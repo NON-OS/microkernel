@@ -131,6 +131,7 @@ program in `<run>/child/<k>`, with an empty `out/` and the files it names
 | `testfixture.build` | testfixture from the drive with `cc-args.txt`, to `out/tf/testfixture` (`cc/sqlite.c`) |
 | `testfixture.elf` | the same check |
 | `sqlite.veryquick` | `test/veryquick.test` of the drive in testfixture, its last `N errors out of M tests` |
+| `run.links` | the links of a rooted tool (`cc/links.c`): `out/l` naming `x` read through it; `test/link_probe.c` linked by ld.lld from `out/libx.so` alone, a link naming the linker script `libx.so.1`; a link in the child directory read by the tool and EACCES to the probe run there; links naming `../../..` and `/etc` EPERM; the refusals checked on NONOS alone |
 
 testfixture has a directory of its own: the suite runs its shell tests
 with a `sqlite3` it finds beside testfixture, and `out/sqlite3` of the
@@ -148,5 +149,4 @@ the run steps start their programs, in `<run>/child/<k>`.
 | pins, sizes, unpacking, the pack, the child directories | `python3 -m unittest discover -s tools/nonos_llvm -t tools` |
 | a NONOS run against Linux | `python3 -m nonos_libc_compare LINUX_LOG SERIAL_LOG --suite cc` |
 
-Nothing here has run on NONOS: the full build and the booted run are jobs
-of the build runner.
+Nothing here has run on NONOS: the full build and the booted run are jobs of the build runner.
