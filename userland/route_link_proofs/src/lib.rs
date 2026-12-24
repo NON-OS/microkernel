@@ -37,6 +37,32 @@ pub mod route_choice_app;
 #[path = "../../capsule_net_ntp/src/decide.rs"]
 pub mod ntp_decide;
 
+/* Every gate a name lookup passes, mounted beside the choice they read: the
+ * resolvers of net.core and net.dns, net.core's clear UDP, and a connect by
+ * name in net.sockets (name_route_tests). Their errnos are each crate's own. */
+#[path = "../../capsule_net_core/src/server/handlers/dns/route_gate.rs"]
+pub mod core_dns_gate;
+#[path = "../../capsule_net_core/src/server/handlers/udp/route_gate.rs"]
+pub mod core_udp_gate;
+#[path = "../../capsule_net_dns/src/protocol/errno.rs"]
+pub mod dns_errno;
+#[path = "../../capsule_net_dns/src/server/lookup_route.rs"]
+pub mod dns_lookup_route;
+#[path = "../../capsule_net_dns/src/protocol/ops.rs"]
+pub mod dns_ops;
+#[path = "../../capsule_net_sockets/src/server/handlers/connect/host_target.rs"]
+pub mod host_target;
+#[path = "../../capsule_net_sockets/src/server/handlers/connect/parse_ipv4.rs"]
+pub mod parse_ipv4;
+#[path = "../../capsule_net_sockets/src/protocol/errno.rs"]
+pub mod sockets_errno;
+/// The names the mounted gates take from `crate::protocol`.
+pub mod protocol {
+    pub use crate::dns_errno::E_NOT_DIRECT;
+    pub use crate::dns_ops::{OP_RESOLVE_A, OP_RESOLVE_AAAA};
+    pub use crate::sockets_errno::{E_BAD_ADDR, E_NAME_REFUSED, E_NO_DNS};
+}
+
 /// The rule of the app SDK for which network a connection leaves through, over
 /// the `pick` of this crate.
 pub mod sdk_net;
@@ -62,6 +88,8 @@ mod frame_tests;
 mod install_tests;
 #[cfg(test)]
 mod late_reset_tests;
+#[cfg(test)]
+mod name_route_tests;
 #[cfg(test)]
 mod ntp_tests;
 #[cfg(test)]
