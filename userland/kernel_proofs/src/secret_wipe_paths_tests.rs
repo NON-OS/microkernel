@@ -90,6 +90,51 @@ const SITES: &[(&str, &str, &[&str])] = &[
         &["crate::crypto::secure_zero(&mut state.key);"],
     ),
     ("fs/blockfs_volume/state.rs", "VOLUME.try_now(|v|", &["secure_zero_slice(&mut s.key)"]),
+    // The buffer a sealed or wrapped volume key is opened in, and the keys
+    // that wrap it once the open or the wrap is done.
+    (
+        "fs/blockfs_volume/key_seal.rs",
+        "let mut buf = sealed.key_and_tag;",
+        &["secure_zero(&mut buf);"],
+    ),
+    (
+        "fs/blockfs_volume/key_wrap.rs",
+        "let mut buf = wrapped.key_and_tag;",
+        &["secure_zero(&mut buf);"],
+    ),
+    (
+        "fs/blockfs_volume/key_pick.rs",
+        "let mut opened = unwrap(&kek, wrapped);",
+        &["secure_zero(&mut kek);", "secure_zero(k);"],
+    ),
+    (
+        "fs/blockfs_volume/key_pick.rs",
+        "let (mut key, mut nonce) = ([0u8; 32], [0u8; 12]);",
+        &["secure_zero(&mut kek);"],
+    ),
+    // The handover of a volume to the next boot: the key copied out of the
+    // open volume, the key that wraps it for the handover, and this boot's
+    // own key that opens it.
+    (
+        "fs/blockfs_volume/handover/prepare.rs",
+        "let result = prepare_for(&key);",
+        &["secure_zero(&mut key);"],
+    ),
+    (
+        "fs/blockfs_volume/handover/prepare.rs",
+        "let mut nonce = [0u8; 12];",
+        &["secure_zero(&mut hk);"],
+    ),
+    (
+        "fs/blockfs_volume/handover/seal.rs",
+        "let mut buf = r.key_and_tag;",
+        &["secure_zero(&mut buf);"],
+    ),
+    (
+        "fs/blockfs_volume/handover/moved.rs",
+        "let opened = match unwrap(&own, wrapped) {",
+        &["secure_zero(&mut own);"],
+    ),
 ];
 
 fn read(rel: &str) -> String {
