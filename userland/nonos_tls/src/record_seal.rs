@@ -41,7 +41,7 @@ pub fn seal(
         let ct = super::aes_gcm::seal(&k, &nonce, &head, &plain);
         wipe(&mut k);
         wipe(&mut plain);
-        head.extend_from_slice(&ct);
+        head.extend_from_slice(&ct?);
         return Some(head);
     }
     let ct = super::chacha_record::seal(key, &nonce, &head, &plain);

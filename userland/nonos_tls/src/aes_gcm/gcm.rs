@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// AES-128-GCM AEAD (NIST SP 800-38D) with a 96-bit nonce, the shape TLS 1.3
-// records use. Tags are always 16 bytes.
+// AES-GCM AEAD (NIST SP 800-38D) with a 96-bit nonce, the shape TLS 1.3
+// records use: AES-128-GCM with a 16-byte key, AES-256-GCM with a 32-byte
+// one. Tags are always 16 bytes.
 
 use alloc::vec::Vec;
 
-use super::aes128::{encrypt_block, expand, RoundKeys};
+use super::aes::{encrypt_block, expand, RoundKeys};
 use super::ghash::ghash;
 
 const TAG_LEN: usize = 16;
@@ -53,34 +54,35 @@ fn tag(keys: &RoundKeys, h: &[u8; 16], j0: &[u8; 16], aad: &[u8], ct: &[u8]) -> 
     t
 }
 
-fn setup(key: &[u8; 16], iv: &[u8; 12]) -> (RoundKeys, [u8; 16], [u8; 16]) {
-    let keys = expand(key);
+fn setup(key: &[u8], iv: &[u8; 12]) -> Option<(RoundKeys, [u8; 16], [u8; 16])> {
+    let keys = expand(key)?;
     let h = encrypt_block(&keys, &[0u8; 16]);
     let mut j0 = [0u8; 16];
     j0[..12].copy_from_slice(iv);
     j0[15] = 1;
-    (keys, h, j0)
+    Some((keys, h, j0))
 }
 
-// Encrypt `plaintext`, returning ciphertext followed by the 16-byte tag.
-pub fn seal(key: &[u8; 16], iv: &[u8; 12], aad: &[u8], plaintext: &[u8]) -> Vec<u8> {
-    let (keys, h, j0) = setup(key, iv);
+// Encrypt `plaintext`, returning ciphertext followed by the 16-byte tag;
+// `None` for a key that is neither 16 nor 32 bytes.
+pub fn seal(key: &[u8], iv: &[u8; 12], aad: &[u8], plaintext: &[u8]) -> Option<Vec<u8>> {
+    let (keys, h, j0) = setup(key, iv)?;
     let mut out = Vec::with_capacity(plaintext.len() + TAG_LEN);
     out.extend_from_slice(plaintext);
     ctr_xor(&keys, &j0, &mut out);
     let t = tag(&keys, &h, &j0, aad, &out);
     out.extend_from_slice(&t);
-    out
+    Some(out)
 }
 
 // Verify the tag over `ciphertext` (ct || tag) and, on success, return the
 // decrypted plaintext. Fail closed on any length or authentication error.
-pub fn open(key: &[u8; 16], iv: &[u8; 12], aad: &[u8], ciphertext: &[u8]) -> Option<Vec<u8>> {
+pub fn open(key: &[u8], iv: &[u8; 12], aad: &[u8], ciphertext: &[u8]) -> Option<Vec<u8>> {
     if ciphertext.len() < TAG_LEN {
         return None;
     }
     let (ct, recv_tag) = ciphertext.split_at(ciphertext.len() - TAG_LEN);
-    let (keys, h, j0) = setup(key, iv);
+    let (keys, h, j0) = setup(key, iv)?;
     let want = tag(&keys, &h, &j0, aad, ct);
     let mut diff = 0u8;
     let mut i = 0;
