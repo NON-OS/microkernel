@@ -29,4 +29,6 @@ pub struct Buttons {
     pub presses: crate::power::off::Presses,
     /// When _LID is next read without a Notify.
     pub next_lid_ms: u64,
+    /// `lid_rule::UNREAD` was said, and no lid has been read since.
+    pub lid_unread_said: bool,
 }

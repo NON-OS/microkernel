@@ -21,7 +21,7 @@
 //! (the shell's input busy) is made again at the next reading. Any lid
 //! open reads as open.
 
-use super::lid_rule::{combined, due, next, tell};
+use super::lid_rule::{combined, due, next, say_unread, tell, UNREAD};
 use super::state::Buttons;
 use crate::boot::evaluate;
 use crate::host::CapsuleHost;
@@ -50,7 +50,12 @@ pub fn read_lid(b: &mut Buttons, aml: &mut Aml, host: &mut CapsuleHost) {
         trace(r.is_err(), o, b.lid_open.is_none() || o != b.lid_open);
         readings.push(o);
     }
-    let Some(o) = tell(b.lid_open, combined(readings)) else { return };
+    let read = combined(readings);
+    if say_unread(!b.lids.is_empty(), read, b.lid_unread_said) {
+        Line::new(UNREAD).end();
+    }
+    b.lid_unread_said = read.is_none();
+    let Some(o) = tell(b.lid_open, read) else { return };
     if acpi_event(LID, u64::from(o)).is_ok() {
         b.lid_open = Some(o);
         Line::new(b"lid ").str(if o { b"open" } else { b"closed" }).end();

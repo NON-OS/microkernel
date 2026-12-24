@@ -18,7 +18,7 @@
 //! any lid reads open, and told to the kernel only when the state it reads
 //! is one the kernel does not have.
 
-use crate::lid_rule::{combined, due, next, tell, LID_POLL_MS};
+use crate::lid_rule::{combined, due, next, say_unread, tell, LID_POLL_MS, UNREAD};
 
 #[test]
 fn a_lid_is_read_every_two_seconds_and_no_lid_never() {
@@ -45,4 +45,47 @@ fn the_kernel_is_told_only_a_state_it_does_not_have() {
     assert_eq!(tell(Some(false), Some(true)), Some(true));
     assert_eq!(tell(Some(true), Some(true)), None);
     assert_eq!(tell(Some(true), None), None, "nothing read, nothing told");
+}
+
+/// A seeded xorshift, for the sweep below.
+fn below(state: &mut u64, n: u64) -> u64 {
+    *state ^= *state << 13;
+    *state ^= *state >> 7;
+    *state ^= *state << 17;
+    *state % n
+}
+
+#[test]
+fn the_lids_combine_to_open_if_any_is_and_closed_only_if_all_read_are_in_any_order() {
+    let mut r = 0x11D_u64.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+    for _ in 0..2_000 {
+        let n = below(&mut r, 6) as usize;
+        let mut lids: Vec<Option<bool>> =
+            (0..n).map(|_| [None, Some(false), Some(true)][below(&mut r, 3) as usize]).collect();
+        let want = if lids.contains(&Some(true)) {
+            Some(true)
+        } else if lids.contains(&Some(false)) {
+            Some(false)
+        } else {
+            None
+        };
+        assert_eq!(combined(lids.clone()), want, "{lids:?}");
+        lids.reverse();
+        assert_eq!(combined(lids.clone()), want, "order: {lids:?}");
+        for told in [None, Some(false), Some(true)] {
+            let t = tell(told, want);
+            assert!(t.is_none() || t != told, "told again");
+            assert_eq!(t.is_some(), want.is_some() && want != told, "{told:?} {want:?}");
+        }
+    }
+}
+
+#[test]
+fn an_unread_lid_is_said_once_until_a_lid_is_read_again() {
+    assert!(say_unread(true, None, false));
+    assert!(!say_unread(true, None, true), "said already");
+    assert!(!say_unread(true, Some(false), false), "read");
+    assert!(!say_unread(false, None, false), "no lid");
+    let w = core::str::from_utf8(UNREAD).unwrap();
+    assert!(w.starts_with("Lid: ") && !w.contains('_') && !w.contains('='), "{w}");
 }

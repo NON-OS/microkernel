@@ -41,3 +41,13 @@ pub fn combined(readings: impl IntoIterator<Item = Option<bool>>) -> Option<bool
 pub fn tell(told: Option<bool>, read: Option<bool>) -> Option<bool> {
     read.filter(|&o| told != Some(o))
 }
+
+/// Said once while no lid can be read, so a person knows the lid's state is
+/// not known; the lids are read again at every poll as before.
+pub const UNREAD: &[u8] = b"Lid: the firmware does not say whether it is open";
+
+/// Whether to say `UNREAD` now: there is a lid, none could be read, and it
+/// has not been said since a lid was last read.
+pub const fn say_unread(lids: bool, read: Option<bool>, said: bool) -> bool {
+    lids && read.is_none() && !said
+}
