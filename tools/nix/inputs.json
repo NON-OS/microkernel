@@ -2036,6 +2036,7 @@
    "src/arch/paging/descriptor/aarch64/memory_type.rs",
    "src/arch/paging/descriptor/aarch64/read.rs",
    "src/arch/paging/descriptor/flags.rs",
+   "src/arch/paging/descriptor/riscv64.rs",
    "src/arch/paging/descriptor/x86_64.rs",
    "src/arch/x86_64/pat/value.rs",
    "src/sys/clock/civil/days.rs",
