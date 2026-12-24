@@ -50,7 +50,9 @@ reports that carry them (Contact Count on the first, 0 on the rest). A
 touchscreen posts its first deliberate finger as a press (`INPUT_KIND_TOUCH`),
 drags (`INPUT_KIND_POINTER_ABS`) and a release (button 1 up), positions in the
 router 0 to 7FFFh range. A finger held with no frame for 300 ms, its lift
-report lost, is released, as is one held when the pad resets. A pad reporting
+report lost, is released, as is one held when the pad resets. A touchpad click
+held with no touch report for 300 ms, its release lost, is let go too
+(`state/quiet.rs`); a finger resting on a pad still reports, so it is heard. A pad reporting
 fingers in parallel gives the
 gesture engine its first finger down and how many are down, so a first slot
 lifting while another finger stays is not read as every finger lifting. A pad

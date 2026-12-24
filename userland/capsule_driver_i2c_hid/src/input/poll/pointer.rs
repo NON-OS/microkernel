@@ -46,7 +46,10 @@ pub(super) fn pointer(state: &State, report: &[u8]) -> Option<Seen> {
 /// own buttons are theirs.
 pub(super) fn note(state: &mut State, seen: &Seen) {
     match seen {
-        Seen::Touch(_) => state.recover.held(),
+        Seen::Touch(_) => {
+            state.pad_quiet.heard();
+            state.recover.held()
+        }
         Seen::Mouse(_) => {
             let gone = state.recover.run.mouse();
             if gone && state.recover.mode_unread && state.gesture.was_button {

@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::Deadline;
 
-use super::{FrameRepeat, LastRead};
+use super::{FrameRepeat, LastRead, PadQuiet};
 use crate::drive::{Doorbell, Pace, Recover};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
 use crate::input::TouchGesture;
@@ -57,6 +57,8 @@ pub struct State {
     /// has no precision touchpad collection).
     pub mouse_layout: MouseLayout,
     pub gesture: TouchGesture,
+    /// When the gesture's click is let go for touch reports gone silent.
+    pub pad_quiet: PadQuiet,
     /// The pad's interrupt line, where the controller senses one.
     pub doorbell: Doorbell,
     /// When the loop next reads the pad, slower while it is quiet.

@@ -20,7 +20,7 @@
 use super::doorbell::{look, Look};
 use super::rang::after_ring;
 use super::reset::set_up_owed;
-use crate::input::{poll, screen_tick};
+use crate::input::{pad_tick, poll, screen_tick};
 use crate::setup::reprobe;
 use crate::state::State;
 
@@ -42,6 +42,7 @@ pub fn pass(state: &mut State, now_ms: u64) {
     set_up_owed(state);
     // A finger whose lift was lost is let go, quiet line or not.
     screen_tick(state, now_ms);
+    pad_tick(state, now_ms);
     let rang = match look(state, now_ms) {
         Look::Quiet => {
             state.pace.read(now_ms, false);
