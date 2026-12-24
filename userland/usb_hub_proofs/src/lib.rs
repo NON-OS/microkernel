@@ -35,6 +35,8 @@ mod hub_clock_tests;
 #[cfg(test)]
 mod hub_descriptor_tests;
 #[cfg(test)]
+mod hub_leaves_tests;
+#[cfg(test)]
 mod hub_port_tests;
 #[cfg(test)]
 mod hub_removable_tests;
