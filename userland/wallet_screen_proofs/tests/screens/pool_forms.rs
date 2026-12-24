@@ -19,8 +19,11 @@
 //! account, and a withdrawal the shield refused as more than is held.
 
 use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::screen::side::review_private;
+use wallet_screen_proofs::wallet::shield::pool_call::contract;
+use wallet_screen_proofs::wallet::shield::pool_plan::CallHead;
 use wallet_screen_proofs::wallet::state::shield_ui::{
-    FIELD_AMOUNT, FIELD_TO, SHIELD_DEPOSIT, SHIELD_WITHDRAW,
+    Kind, FIELD_AMOUNT, FIELD_TO, SHIELD_DEPOSIT, SHIELD_WITHDRAW,
 };
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_SHIELD};
@@ -41,6 +44,35 @@ pub fn deposit() -> State {
     let mut s = form(SHIELD_DEPOSIT);
     s.shield_ui.amount = String::from("0.002");
     s
+}
+
+/// Call `at` of the two that deposit 12.5 NOX, under review.
+pub fn nox_call(at: usize) -> State {
+    let mut s = crate::private_states::review();
+    let nox = contract(1);
+    s.shield_ui.screen = SHIELD_DEPOSIT;
+    let flow = &mut s.shield_ui.flow;
+    let pool = flow.calls[0].to;
+    (flow.kind, flow.asset, flow.base) = (Kind::Deposit, nox, 12_500_000_000_000_000_000);
+    flow.calls = [nox, pool].map(|to| CallHead { to, wei: 0, len: 68 }).into();
+    flow.at = at;
+    let d = flow.draft.as_mut().expect("a call under review");
+    (d.to, d.recipient, d.asset) = (flow.calls[at].to, flow.calls[at].to, 1);
+    s
+}
+
+/// The review of a token's deposit names the amount moved, not the ETH its
+/// calls send, and says which call only lets the pool take it.
+pub fn deposit_review() {
+    for (at, does) in [(0, "lets the pool take the amount"), (1, "pays into the pool")] {
+        let s = nox_call(at);
+        let flow = &s.shield_ui.flow;
+        let (amount, rows) = review_private::rows(&s, flow.draft.as_ref().unwrap());
+        assert_eq!(amount, "12.5 NOX");
+        let sent = rows.iter().find(|r| r.name == "ETH sent with the call").unwrap();
+        assert_eq!(sent.value, "0 ETH");
+        assert_eq!(review_private::does(flow.kind, flow.at, flow.calls.len()), does);
+    }
 }
 
 /// 0.001 ETH out of the pool to another account.

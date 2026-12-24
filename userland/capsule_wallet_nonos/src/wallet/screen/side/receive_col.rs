@@ -27,7 +27,7 @@ use crate::wallet::look::ink::{AMBER, DIM, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, px, text, wrapped};
 use crate::wallet::screen::receive_address::{address_text, checksummed_text};
-use crate::wallet::screen::shield::review_text::short;
+use crate::wallet::shield::pool_facts::short;
 use crate::wallet::state::State;
 
 const WAITING: &str = "Your private address appears here once the shield has derived it from \

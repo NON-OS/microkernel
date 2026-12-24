@@ -91,6 +91,9 @@ pub fn scroll_all() {
         assert!(drawn(&s, steps).contains(&Press::Row(5)), "scrolled, it takes presses");
         assert!(drawn(&s, steps).contains(&Press::Place(5)), "the column stays");
     }
+    let mut s = crate::activity_states::many();
+    wheel(&mut s, USUAL, 50);
+    assert!(s.scroll > 0, "every row of Activity can be reached");
     let mut s = crate::settings_states::settings();
     wheel(&mut s, USUAL, 50);
     assert_eq!(s.scroll, 0, "nothing to scroll at the usual size");

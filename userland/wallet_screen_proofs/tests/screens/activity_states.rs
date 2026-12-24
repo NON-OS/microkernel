@@ -67,6 +67,15 @@ pub fn filled() -> State {
     s
 }
 
+/// More than one window holds.
+pub fn many() -> State {
+    let mut s = empty();
+    for n in 1..=30 {
+        s.broadcast.sent.list.push(sent(n, i64::from(n), None, Fate::Confirmed { ok: true }));
+    }
+    s
+}
+
 /// One reverted and one dropped, on the Private side.
 pub fn failed() -> State {
     let mut s = empty();
