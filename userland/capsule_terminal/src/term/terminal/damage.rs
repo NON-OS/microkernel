@@ -31,7 +31,7 @@ use crate::term::theme::choice;
 
 impl Terminal {
     /// Everything the frame draws besides the line itself.
-    pub(super) fn frame_key(&self) -> [usize; 12] {
+    pub(super) fn frame_key(&self) -> [usize; 13] {
         let s = self.cur_ref();
         let vt = &s.scrollback.vt;
         let open = (s.search.is_some() as usize) | (s.find.is_some() as usize) << 1;
@@ -42,6 +42,8 @@ impl Terminal {
             s.blocks.len(),
             vt.history_len(),
             vt.view_offset(),
+            // Ctrl+L empties a screen without history and moves nothing above.
+            s.scrollback.fed as usize,
             open | more << 2 | (s.fg_running as usize) << 4 | (s.fresh as usize) << 5,
             s.completions.len() | (s.sel.is_some() as usize) << 16,
             self.theme as usize | (choice::key(self.theme).1 as usize) << 16,

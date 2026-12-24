@@ -149,3 +149,15 @@ fn a_fresh_tab_is_the_one_that_draws_the_banner() {
     let branch = &tab[fresh..fresh + tab[fresh..].find("    } else {").expect("its end")];
     assert!(branch.contains("\n        draw_fetch("), "{branch}");
 }
+
+/// A screen with no history yet is emptied by Ctrl+L with the blocks, the
+/// history and the view as they were: what the frame is told by is the count
+/// of what the screen was fed, which the clear moves.
+#[test]
+fn a_cleared_screen_is_a_frame_of_its_own() {
+    let damage = include_str!("../../capsule_terminal/src/term/terminal/damage.rs");
+    let key = damage.split("fn frame_key").nth(1).and_then(|s| s.split("\n    }\n").next());
+    assert!(key.expect("the key").contains("s.scrollback.fed as usize,"));
+    let clear = include_str!("../../capsule_terminal/src/term/scrollback/clear.rs");
+    assert!(clear.contains("self.fed = self.fed.wrapping_add(1);"));
+}
