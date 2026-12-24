@@ -351,3 +351,10 @@ path = "fuzz_targets/acpi_table_gate.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "cap_message"
+path = "fuzz_targets/cap_message.rs"
+test = false
+doc = false
+bench = false
