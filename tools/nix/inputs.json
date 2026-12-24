@@ -2194,6 +2194,8 @@
    "userland/capsule_audio/src/server/streams.rs",
    "userland/capsule_audio/src/server/tidy.rs",
    "userland/capsule_audio/src/sink/choose.rs",
+   "userland/capsule_audio/src/sink/client.rs",
+   "userland/capsule_audio/src/sink/switch.rs",
    "userland/capsule_audio/src/sink/wire.rs",
    "userland/capsule_audio/src/volume.rs",
    "userland/capsule_driver_usb_audio/src/serve/answer.rs"

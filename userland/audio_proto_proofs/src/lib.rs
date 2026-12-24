@@ -27,17 +27,19 @@ pub mod server;
 
 // The master volume's gain curve and the mixer that applies it to every
 // sample written out, at the `crate::` paths the mixer names them by.
-#[path = "../../capsule_audio/src/volume.rs"]
-pub mod volume;
 #[allow(dead_code, clippy::new_without_default)]
 #[path = "../../capsule_audio/src/mixer.rs"]
 pub mod mixer;
+#[path = "../../capsule_audio/src/volume.rs"]
+pub mod volume;
 // Which sink driver the server plays through.
 #[path = "../../capsule_audio/src/sink/choose.rs"]
 pub mod sink_choose;
 
 #[cfg(test)]
 mod header_tests;
+#[cfg(test)]
+mod move_line_tests;
 #[cfg(test)]
 mod output_tests;
 #[cfg(test)]

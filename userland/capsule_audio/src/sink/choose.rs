@@ -29,6 +29,15 @@ pub const SINKS: [&str; 2] = ["driver.hda0", "driver.ac97_0"];
 /// The log line for each of `SINKS` when it is the one played through.
 pub const SINK_LINES: [&str; 2] =
     ["[AUDIO] output driver.hda0\n", "[AUDIO] output driver.ac97_0\n"];
+/// The log line for a move back to each of `SINKS`: the USB device the
+/// server played through is gone, or its driver no longer says it is ready.
+pub const BACK_LINES: [&str; 2] = [
+    "[AUDIO] the USB audio device is gone; sound plays through driver.hda0\n",
+    "[AUDIO] the USB audio device is gone; sound plays through driver.ac97_0\n",
+];
+/// The log line for a move to a USB device that came ready.
+pub const USB_LINE: &str =
+    "[AUDIO] a USB audio device is ready; sound plays through driver.usb_audio0\n";
 
 /// `found[i]`: `SINKS[i]` is registered. `ready(i)` asks it whether this
 /// machine plays through it, and is asked only when more than one is found.

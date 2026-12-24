@@ -19,7 +19,7 @@ use core::cell::Cell;
 use nonos_audio_proto::OUTPUT_READY;
 
 use super::call::call;
-use super::choose::SINK_LINES;
+use super::choose::{BACK_LINES, SINK_LINES, USB_LINE};
 use super::lookup::{fixed, once};
 use super::wire;
 
@@ -46,11 +46,19 @@ impl Sink {
         Some(Sink { port: Cell::new(port), fixed, usb })
     }
 
-    /// The start's and each move's log line, naming the driver played through.
+    /// The start's log line, naming the driver played through.
     pub fn output_line(&self) -> &'static str {
         match self.fixed {
             Some((port, i)) if port == self.port.get() => SINK_LINES[i],
             _ => "[AUDIO] output driver.usb_audio0\n",
+        }
+    }
+
+    /// A move's log line, in plain words: why the output changed.
+    pub fn move_line(&self) -> &'static str {
+        match self.fixed {
+            Some((port, i)) if port == self.port.get() => BACK_LINES[i],
+            _ => USB_LINE,
         }
     }
 
