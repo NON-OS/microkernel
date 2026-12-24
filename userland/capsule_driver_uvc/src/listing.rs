@@ -16,7 +16,8 @@
 //! OP_OPEN's answer: the camera's ids, then each format (index u8, kind
 //! u8: 1 uncompressed, 2 MJPEG; FourCC 4 bytes, zero for MJPEG; frame
 //! count u8) followed by its frames (index u8, width u16, height u16,
-//! default interval u32), all little-endian, as many as fit `max` bytes.
+//! default interval u32), all little-endian, as many as fit `max` bytes and
+//! at most 255 formats.
 
 use alloc::vec::Vec;
 
@@ -33,7 +34,8 @@ pub fn listing(cam: &Camera, ids: (u16, u16), max: usize) -> Vec<u8> {
             FormatKind::Mjpeg => (2, [0; 4]),
         };
         let frames = f.frames.len().min(255);
-        if out.len() + 7 + 9 * frames > max {
+        // The count is a byte: a camera naming more formats lists 255.
+        if out[4] == u8::MAX || out.len() + 7 + 9 * frames > max {
             break;
         }
         out.extend([f.index, kind]);

@@ -19,7 +19,7 @@
 //! whenever it starts a stream, and only the peer that started a stream
 //! reads it. Pure but for the one question, which the caller answers.
 
-use crate::wire::{E_BUSY, E_PERM};
+use crate::wire::{E_BUSY, E_NODEV, E_PERM};
 
 /// CameraCapture, bit 37 of a capability mask (as
 /// nonos_cap's CAP_CAMERA_CAPTURE and the manifest's "CameraCapture").
@@ -31,6 +31,9 @@ pub struct Session {
     pub streamer: Option<u32>,
     /// Whole frames assembled since the stream started.
     pub sequence: u32,
+    /// The peer whose stream ended with the camera (unplugged, or no longer
+    /// sending): its reads are told the camera is gone, not refused.
+    pub lost: Option<u32>,
 }
 
 impl Session {
@@ -49,18 +52,29 @@ impl Session {
             Some(other) if other != peer => Err(E_BUSY),
             _ => {
                 (self.streamer, self.sequence) = (Some(peer), 0);
+                self.lost = self.lost.filter(|&p| p != peer);
                 Ok(())
             }
         }
     }
 
-    /// OP_READ_FRAME and OP_STOP: the streaming peer's alone.
+    /// OP_READ_FRAME and OP_STOP: the streaming peer's alone. The peer
+    /// whose stream the camera ended hears E_NODEV until it starts again.
     pub fn own(&self, peer: u32) -> Result<(), i32> {
-        (self.streamer == Some(peer)).then_some(()).ok_or(E_PERM)
+        match (self.streamer, self.lost) {
+            (Some(p), _) if p == peer => Ok(()),
+            (_, Some(p)) if p == peer => Err(E_NODEV),
+            _ => Err(E_PERM),
+        }
     }
 
     pub fn stop(&mut self) {
         self.streamer = None;
+    }
+
+    /// The stream ended with the camera: its peer is remembered as told.
+    pub fn lose(&mut self) {
+        self.lost = self.streamer.take().or(self.lost);
     }
 
     /// Whether the stream's peer is gone (`alive` asks the kernel), so the
@@ -69,6 +83,9 @@ impl Session {
         let gone = self.streamer.is_some_and(|p| !alive(p));
         if gone {
             self.streamer = None;
+        }
+        if self.lost.is_some_and(|p| !alive(p)) {
+            self.lost = None;
         }
         gone
     }

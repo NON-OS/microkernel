@@ -11,8 +11,10 @@ stream runs it reads a batch between messages.
 ## Failure model
 
 A camera that leaves ends the stream and gives its slot back; the next
-search finds it again. Three failed batches in a row end the stream; the
-the next READ_FRAME of peer is refused (-1) and it may START again. START is
+search finds it again. Three failed batches in a row end the stream. Either
+way the console says so in plain words, and the next READ_FRAME or STOP of
+the peer that streamed is answered -19, the camera gone, until it STARTs
+again; any other peer is refused (-1). START is
 refused (-1) and the stream given back unless the compositor answers the
 indicator notice with status 0: no indicator, no stream.
 

@@ -64,3 +64,14 @@ fn a_batch_reads_into_its_payloads_and_no_further_than_it_carries() {
     data.truncate(data.len() - 1);
     assert_eq!(payloads(&data).count(), 2, "the third is cut short");
 }
+
+#[test]
+fn a_camera_of_more_formats_than_a_byte_counts_lists_what_the_count_says() {
+    use nonos_uvc::{Camera, Format, FormatKind};
+    let formats =
+        (0..300u16).map(|i| Format { index: i as u8, kind: FormatKind::Mjpeg, frames: vec![] });
+    let cam = Camera { formats: formats.collect(), ..Camera::default() };
+    let out = listing(&cam, (0x046d, 0x0825), crate::wire::CHUNK);
+    assert_eq!(out[4], 255, "the count a byte holds");
+    assert_eq!(out.len(), 5 + 7 * usize::from(out[4]), "every format the count names, no more");
+}
