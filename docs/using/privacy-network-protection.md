@@ -8,8 +8,9 @@ Nym mixnet:
 
 - The destination sees a Nym exit, not this machine.
 - The client makes a new identity every boot and keeps none, so a gateway cannot link two boots by the client identity ([`identity.rs:24`](../../userland/capsule_net_nym/src/state/identity.rs#L24 "fresh")). It still sees this machine address.
-- The directory fetch goes to `validator.nymtech.net` over TLS, before any mixnet exists. Your local network and that server see that this machine uses Nym.
-- Cover traffic is sent only when a program asks for it, through a socket option on a `net.sockets` mixnet socket. The client sends none on its own timer, and `net.socks5`, which carries the Nym streams of the browser and of `nonos_route_link`, never asks. So cover traffic does not hide the volume and timing of your traffic.
+- The directory fetch goes to `validator.nymtech.net` over TLS, before any mixnet exists ([`live.rs:27`](../../userland/capsule_net_nym/src/directory_sync/live.rs#L27 "API_HOST")). Your local network and that server see that this machine uses Nym.
+- Once the client holds a gateway link, it sends on two Poisson clocks. At each tick of the sending clock the oldest real packet queued leaves, or a drop cover when none waits; at each tick of the loop clock a loop cover leaves and comes back to this client ([`cover_clock.rs:16`](../../userland/capsule_net_nym/src/mixnet/cover_clock.rs#L16 "Poisson"), [`send.rs:52`](../../userland/capsule_net_nym/src/server/outbound/send.rs#L52 "tick")). When a packet leaves depends on the clocks, not on whether a program is using the link ([`cover_clock.rs:20`](../../userland/capsule_net_nym/src/mixnet/cover_clock.rs#L20 "never on whether")).
+- The shipped rate is a mean gap of 200 ms on the sending clock and 2 s on the loop clock, about 5.5 packets per second in all ([`cover_clock.rs:33`](../../userland/capsule_net_nym/src/mixnet/cover_clock.rs#L33 "LOW_RATE")). The admin service can switch to the rates of the Nym client, about 55 packets per second ([`cover_clock.rs:36`](../../userland/capsule_net_nym/src/mixnet/cover_clock.rs#L36 "NYM_RATE"), [`set_cover.rs:17`](../../userland/capsule_net_nym/src/server/handlers/set_cover.rs#L17 "admin only")).
 - The exit learns the host name you connect to. It sees the content too unless the program uses TLS.
 
 Tor:
@@ -25,7 +26,7 @@ Direct:
 - Protects nothing beyond what the TLS of each program itself protects. Names are looked up in the clear.
 - `net.nym` and `net.anon` still run. Both start on every boot that runs the network, whatever the choice, and reach for a gateway or fetch a directory and build a circuit while idle. Your local network sees that this machine runs Nym and Tor under every choice.
 
-Reads wait longer on purpose through the two anonymity networks: a reader waits 60 seconds for the next bytes through Nym and 30 seconds through Tor.
+Reads wait longer on purpose through the two anonymity networks: a reader waits 60 seconds for the next bytes through Nym and 30 seconds through Tor ([`patience.rs:26`](../../userland/nonos_route_link/src/patience.rs#L26 "NYM_PATIENCE_MS"), [`patience.rs:28`](../../userland/nonos_route_link/src/patience.rs#L28 "TOR_PATIENCE_MS")).
 
 ## What the kernel does not do
 
