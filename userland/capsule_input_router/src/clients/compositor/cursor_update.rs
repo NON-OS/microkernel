@@ -14,12 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::{AtomicU32, Ordering};
-
 use super::super::wire::{lookup_pid, send_to};
 use super::constants::{MAGIC, OP_CURSOR_UPDATE, SERVICE};
+use super::pid_cache::PidCache;
 
-static COMPOSITOR_PID: AtomicU32 = AtomicU32::new(0);
+static COMPOSITOR: PidCache = PidCache::new();
 
 /// Move the drawn pointer to (x, y), shown or not, for the compositor
 /// frame trace with when the input that moved it was posted (uptime ms, kept
@@ -35,16 +34,9 @@ pub fn cursor_update(
     visible: bool,
     ((posted_ms, posted_ns), ticks): ((u32, u64), u64),
 ) -> bool {
-    let mut pid = COMPOSITOR_PID.load(Ordering::Relaxed);
-    if pid == 0 {
-        match lookup_pid(SERVICE) {
-            Some(found) => {
-                COMPOSITOR_PID.store(found, Ordering::Relaxed);
-                pid = found;
-            }
-            None => return false,
-        }
-    }
+    let Some(pid) = COMPOSITOR.pid(|| lookup_pid(SERVICE)) else {
+        return false;
+    };
     let mut payload = [0u8; 32];
     payload[0..4].copy_from_slice(&x.to_le_bytes());
     payload[4..8].copy_from_slice(&y.to_le_bytes());
@@ -52,5 +44,7 @@ pub fn cursor_update(
     payload[12..16].copy_from_slice(&posted_ms.to_le_bytes());
     payload[16..24].copy_from_slice(&ticks.to_le_bytes());
     payload[24..32].copy_from_slice(&posted_ns.to_le_bytes());
-    send_to(pid, MAGIC, OP_CURSOR_UPDATE, request_id, &payload)
+    let sent = send_to(pid, MAGIC, OP_CURSOR_UPDATE, request_id, &payload);
+    COMPOSITOR.sent(sent);
+    sent
 }

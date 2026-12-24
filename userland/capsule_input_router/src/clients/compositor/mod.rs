@@ -18,6 +18,7 @@ mod constants;
 mod cursor_update;
 mod display_size;
 mod idle_blank;
+mod pid_cache;
 
 pub use cursor_update::cursor_update;
 pub use display_size::display_size;

@@ -61,6 +61,10 @@ pub mod damage;
 // The input router routing, whole (router.rs), and its route tree.
 mod router;
 pub use router::*;
+// The compositor pid the router sends the pointer to, kept and asked again.
+#[path = "../../capsule_input_router/src/clients/compositor/pid_cache.rs"]
+pub mod pid_cache;
+
 #[path = "../../capsule_input_router/src/route/mod.rs"]
 pub mod route;
 // The time the router sets on an event the kernel ring hands it with none.
