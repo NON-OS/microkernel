@@ -90,3 +90,51 @@ fn enter_and_other_changes_draw_the_whole_frame() {
     t.on_event(ctrl_r);
     assert!(t.take_damage().is_none(), "a search opens: the whole frame");
 }
+
+/// What the compositor shows after a frame: the damaged part of it, the
+/// whole of it when the frame named none.
+fn present(t: &mut Terminal, px: &mut [u32], screen: &mut [u32]) {
+    let r = t.take_damage();
+    paint(t, px);
+    let Some(r) = r else { return screen.copy_from_slice(px) };
+    for y in r.y..(r.y + r.h).min(H) {
+        let row = (y * W + r.x) as usize..(y * W + (r.x + r.w).min(W)) as usize;
+        screen[row.clone()].copy_from_slice(&px[row]);
+    }
+}
+
+/// Ctrl+L on a screen part full, nothing of it in the history yet.
+#[test]
+fn ctrl_l_leaves_no_glyph_of_the_rows_it_cleared() {
+    let _alone = super::frame::alone();
+    nonos_libc::show(1920, 1080, "driver.virtio_gpu0");
+    let new = || vec![0u32; (W * H) as usize];
+    let mut t = Terminal::new();
+    crate::console::step_in(&mut t);
+    let (mut px, mut screen) = (new(), new());
+    typed(&mut t, b"clear\r");
+    present(&mut t, &mut px, &mut screen);
+    let empty = screen.clone();
+    for _ in 0..6 {
+        typed(&mut t, b"echo WWWWWWWWWWWWWWWWWWWWWWWW\r");
+        present(&mut t, &mut px, &mut screen);
+    }
+    let rows = |px: &[u32]| {
+        (0..H)
+            .filter(|y| {
+                let r = (y * W) as usize..((y + 1) * W) as usize;
+                px[r.clone()] != empty[r]
+            })
+            .count()
+    };
+    assert!(rows(&screen) > 60, "the rows are filled: {}", rows(&screen));
+    let mut ctrl_l = key(b'l' as u32);
+    ctrl_l.flags = nonos_app_skeleton::MOD_CTRL;
+    t.on_event(ctrl_l);
+    present(&mut t, &mut px, &mut screen);
+    let mut whole = new();
+    paint(&mut t, &mut whole);
+    let off = screen.iter().zip(&whole).filter(|(a, b)| a != b).count();
+    assert_eq!(off, 0, "{off} pixels of the screen are not those of the frame");
+    assert_eq!(rows(&screen), 0, "and nothing of the cleared rows is left");
+}
