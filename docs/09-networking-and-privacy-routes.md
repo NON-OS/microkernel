@@ -47,7 +47,7 @@ net.anon, so a refusal heard elsewhere cannot change it
 
 | Who | Route |
 |---|---|
-| a native program | `pick` on its choice; a `.onion` host over Tor through `nonos_route_link`, or off Direct ([`pick.rs:102`](../userland/nonos_route_link/src/pick.rs#L102 "for_host")) |
+| a native program | `pick` on its choice; a `.onion` host only over Tor, through net.anon, whatever the choice, refused while net.anon is not running ([`pick.rs:102`](../userland/nonos_route_link/src/pick.rs#L102 "for_host")); on Direct net.sockets hands a name to net.dns ([`host_target.rs:54`](../userland/capsule_net_sockets/src/server/handlers/connect/host_target.rs#L54 "resolve(host)")), which answers a `.onion` name NXDOMAIN before any query ([`resolve_common.rs:40`](../userland/capsule_net_dns/src/server/handlers/resolve_common.rs#L40 "onion(name)")) |
 | a wallet reading a chain | never Direct: a Direct default goes over Nym, else Tor, else nothing is read ([`pick.rs:83`](../userland/nonos_route_link/src/pick.rs#L83 "private_only")) |
 | an install download | Tor; a download the person asks to take direct leaves directly only on a development build set to Direct ([`pick.rs:58`](../userland/nonos_route_link/src/pick.rs#L58 "install_route")) |
 | a Linux guest | Nym or Tor; a Direct default goes over Nym, and an unread default waits ([`guest_route.rs:63`](../userland/capsule_linux/src/linux/net/guest_route.rs#L63 "path")) |
