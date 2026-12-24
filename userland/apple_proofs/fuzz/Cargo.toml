@@ -49,6 +49,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "ans_queue"
+path = "fuzz_targets/ans_queue.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "ans_read"
 path = "fuzz_targets/ans_read.rs"
 test = false
