@@ -41,12 +41,13 @@ fn a_whole_boot_names_the_one_thing_it_cannot_show() {
     );
     assert_eq!(v.open, "Whether this is the newest release is not shown.");
     // No floor in the TPM keeps the title and says what that means.
-    let open = Rollback::Checked { keeper: Keeper::Nobody, index: 14, floor: 0 };
+    let open =
+        Rollback::Checked { keeper: Keeper::Nobody, index: 14, floor: 0, keys: Keys::Release };
     let v = verdict(&Facts { rollback: Some(open), ..good() }, &signed());
     assert_eq!((v.tone, v.title), (Tone::Proven, best));
     assert!(v.open.starts_with("This machine keeps no rollback floor"), "{}", v.open);
     // An older kernel than the floor fails the boot.
-    let old = Rollback::Checked { keeper: Keeper::Tpm, index: 13, floor: 14 };
+    let old = Rollback::Checked { keeper: Keeper::Tpm, index: 13, floor: 14, keys: Keys::Release };
     let v = verdict(&Facts { rollback: Some(old), ..good() }, &signed());
     assert_eq!((v.tone, v.title), (Tone::Failed, "A check failed on this boot."));
 }

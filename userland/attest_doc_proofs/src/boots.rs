@@ -64,8 +64,11 @@ pub const CLEAN: [P; 4] = [
     P(4, "net.nym", 0x1D, Some(0)),
 ];
 
-/// A kernel of index 14 on a machine whose TPM kept a floor of 13.
-pub const HELD: Rollback = Rollback::Checked { keeper: Keeper::Tpm, index: 14, floor: 13 };
+/// A kernel of index 14 under `keys` on a machine whose TPM kept a floor of 13.
+pub const fn held(keys: Keys) -> Rollback {
+    Rollback::Checked { keeper: Keeper::Tpm, index: 14, floor: 13, keys }
+}
+pub const HELD: Rollback = held(Keys::Release);
 
 /// The programs as `read` hands them over, with uptime `ms` each.
 pub fn programs_aged(all: &[P], ms: u64) -> Programs {

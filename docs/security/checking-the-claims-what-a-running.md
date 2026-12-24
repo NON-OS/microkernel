@@ -25,14 +25,16 @@ What each line rests on:
 - Kernel signature and STARK proof are the record the loader handed over, which
   the kernel does not verify again. They count only when the TPM measured the
   loader that wrote them; otherwise the lines say `Loader says so` ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:78-92`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L78-L92 "unheard")).
-  A kernel signed with a development key says `Development key`. Kernel is
+  A kernel signed with a development key says `Development key`, and so do the
+  kernel and the programs over it: the loader compares its keys with the ones
+  published for a release and hands over which they are. Kernel is
   proven only when both are, and it fails when register 9 of the TPM does not
-  hold the value this kernel gives ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:200-241`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L200-L241 "kernel")).
+  hold the value this kernel gives ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:204-249`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L204-L249 "kernel")).
 - Rollback is a pass only when the index of the kernel is not below a floor the
-  TPM keeps, by the record the loader handed over ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:124-159`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L159 "rollback")).
+  TPM keeps, by the record the loader handed over ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:128-163`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L128-L163 "rollback")).
 - Programs is a pass only when a proven kernel found every program that holds a
   capability in the signed release tree, none holds more than it was admitted
-  with, and the list is whole ([`userland/capsule_about/src/about/data/proofs/judge/programs.rs:92-124`](../../userland/capsule_about/src/about/data/proofs/judge/programs.rs#L92-L124 "admission")).
+  with, and the list is whole ([`userland/capsule_about/src/about/data/proofs/judge/programs.rs:112-144`](../../userland/capsule_about/src/about/data/proofs/judge/programs.rs#L112-L144 "admission")).
   A program a person enrolled on this machine and one on the signature of its
   publisher are not in the release and are not a pass. No STARK proof covers a
   program.

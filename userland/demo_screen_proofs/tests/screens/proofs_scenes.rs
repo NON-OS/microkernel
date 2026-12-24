@@ -19,7 +19,7 @@
 
 use attest_doc_proofs::tpm::{register_9, Machine};
 use nonos_libc::boot_attest::BootAttest;
-use nonos_libc::boot_facts::{FloorKeeper, RollbackRecord};
+use nonos_libc::boot_facts::{FloorKeeper, KeyClass, RollbackRecord};
 use nonos_libc::scene::{admitted_loader, digest, set, Answer, Proc, Scene};
 use nonos_libc::{attest_entries, ZK_PATH_ONLY};
 use nonos_policy_proto::{decode_field, Field, Header, HDR_LEN};
@@ -128,7 +128,12 @@ fn base() -> Scene {
         "attest" => posted(ask),
         _ => None,
     };
-    let rollback = Some(RollbackRecord::Checked { keeper: FloorKeeper::Tpm, index: 1, floor: 1 });
+    let rollback = Some(RollbackRecord::Checked {
+        keeper: FloorKeeper::Tpm,
+        index: 1,
+        floor: 1,
+        keys: KeyClass::Release,
+    });
     Scene {
         procs: standard(),
         rollback,
@@ -148,7 +153,12 @@ pub fn verified() {
 /// No TPM: the loader is known by its own word and nothing is signed.
 pub fn no_tpm() {
     let loader = Some(BootAttest::SelfReported(admitted_loader()));
-    let rollback = Some(RollbackRecord::Checked { keeper: FloorKeeper::Disk, index: 1, floor: 1 });
+    let rollback = Some(RollbackRecord::Checked {
+        keeper: FloorKeeper::Disk,
+        index: 1,
+        floor: 1,
+        keys: KeyClass::Release,
+    });
     set(Scene { loader, rollback, document: Err(-1), ..base() });
 }
 
@@ -161,6 +171,15 @@ pub fn development() {
     s.loader = Some(BootAttest::NoEvidence);
     s.document = Err(-1);
     set(s);
+}
+
+/// An image built with keys of its own: the proof holds, the keys are not the
+/// ones of a release.
+pub fn own_keys() {
+    let keys = KeyClass::Development;
+    let keeper = FloorKeeper::Tpm;
+    let rollback = Some(RollbackRecord::Checked { keeper, index: 1, floor: 1, keys });
+    set(Scene { rollback, ..base() });
 }
 
 /// The kernel refused its loader, and a program runs that nothing admitted.

@@ -31,6 +31,16 @@ pub enum FloorKeeper {
     Tpm,
 }
 
+/// Whose keys the loader found over the kernel.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum KeyClass {
+    /// The loader did not say.
+    Unsaid,
+    /// The keys the project publishes for its releases.
+    Release,
+    Development,
+}
+
 /// The rollback check of the loader.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RollbackRecord {
@@ -38,8 +48,9 @@ pub enum RollbackRecord {
     Absent,
     /// It handed over one the kernel could not take.
     Refused,
-    /// The rollback index of the running kernel, and the floor before it ran.
-    Checked { keeper: FloorKeeper, index: u64, floor: u64 },
+    /// The rollback index of the running kernel, the floor before it ran,
+    /// and whose keys signed it.
+    Checked { keeper: FloorKeeper, index: u64, floor: u64, keys: KeyClass },
 }
 
 fn u64_at(r: &[u8], at: usize) -> u64 {
@@ -49,7 +60,7 @@ fn u64_at(r: &[u8], at: usize) -> u64 {
 }
 
 /*
- * Strict: another version or length, an unknown state, a nonzero reserved
+ * Strict: another version or length, an unknown state or key class, a nonzero reserved
  * byte, or a value beside a record that is not there is refused, so a record
  * from a newer kernel is never half-read as this one.
  */
@@ -69,10 +80,16 @@ pub fn parse_boot_facts(r: &[u8]) -> Option<RollbackRecord> {
         2 => FloorKeeper::Tpm,
         _ => return None,
     };
+    let keys = match r[24] {
+        0 => KeyClass::Unsaid,
+        1 => KeyClass::Release,
+        2 => KeyClass::Development,
+        _ => return None,
+    };
     match r[25] {
         0 if empty => Some(RollbackRecord::Absent),
         1 if empty => Some(RollbackRecord::Refused),
-        2 => Some(RollbackRecord::Checked { keeper, index, floor }),
+        2 => Some(RollbackRecord::Checked { keeper, index, floor, keys }),
         _ => None,
     }
 }

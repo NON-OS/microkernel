@@ -74,7 +74,7 @@ fn a_program_a_person_let_in_is_named_and_is_not_in_the_release() {
         assert_eq!((row.state, row.word), (NotCovered, "Enrolled here"));
         assert_eq!(
             row.reason,
-            "A person let this program in on this machine. It is not in the release."
+            "A person let this program in on this machine. It is not in the signed tree."
         );
     }
 }

@@ -29,6 +29,8 @@ mod evidence_tests;
 #[cfg(test)]
 mod green_tests;
 #[cfg(test)]
+mod keys_tests;
+#[cfg(test)]
 mod machine_tests;
 #[cfg(test)]
 mod programs_tests;

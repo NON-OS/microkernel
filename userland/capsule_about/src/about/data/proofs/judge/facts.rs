@@ -72,13 +72,23 @@ pub enum Keeper {
     Tpm,
 }
 
+/// Whose keys the kernel was signed with, as the loader found it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Keys {
+    /// Nobody said, or the loader that said so was not measured.
+    Unsaid,
+    Release,
+    Development,
+}
+
 /// What the loader handed over about its rollback check.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rollback {
     /// No record, or one the kernel refused.
     Unsaid,
-    /// The index of this kernel and the floor before it ran.
-    Checked { keeper: Keeper, index: u64, floor: u64 },
+    /// The index of this kernel, the floor before it ran, and whose keys
+    /// signed it.
+    Checked { keeper: Keeper, index: u64, floor: u64, keys: Keys },
 }
 
 /// The trees the boot and the spawn gate checked against. An outer `None`
@@ -171,4 +181,22 @@ pub struct Facts {
     pub live: Option<Vec<Live>>,
     /// Milliseconds since the kernel started, to tell how old a document is.
     pub now_ms: Option<u64>,
+}
+
+impl Facts {
+    /// Whose keys signed this kernel. A development key is believed whoever
+    /// names it; the keys of a release only from a loader the TPM measured.
+    pub fn keys(&self) -> Keys {
+        let path = self.record.is_some_and(|r| r.proof == super::chain::PATH_ONLY);
+        match self.rollback {
+            _ if path => Keys::Development,
+            Some(Rollback::Checked { keys: Keys::Development, .. }) => Keys::Development,
+            Some(Rollback::Checked { keys: Keys::Release, .. })
+                if matches!(self.loader, Some(Loader::Measured { .. })) =>
+            {
+                Keys::Release
+            }
+            _ => Keys::Unsaid,
+        }
+    }
 }

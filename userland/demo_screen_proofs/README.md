@@ -27,7 +27,7 @@ than fit, a name wider than its page, and silent. `route_shim` stands in for the
   it as the runner does, and checks that the app paints nothing outside its
   content rectangle;
 - it draws the Proofs of each scene, in a window and enlarged from 1280x720 to
-  3840x2160, and holds ten of the frames, two of them at 640x480, to the pictures in `tests/goldens`
+  3840x2160, and holds eleven of the frames, two of them at 640x480, to the pictures in `tests/goldens`
   (`SETUP_GOLDEN=update` writes them again);
 - it paints every About section, and the terminal as it opens and after
   `help`;

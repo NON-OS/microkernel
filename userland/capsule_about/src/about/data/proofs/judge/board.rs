@@ -48,9 +48,9 @@ pub fn board(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 3
         chain::rollback(f).backed(proven),
         chain::proof(f),
         kernel,
-        programs::step(f.programs.as_ref(), tree.as_ref(), proven),
+        programs::step(f.programs.as_ref(), tree.as_ref(), proven, f.keys()),
     ];
-    let rows = f.programs.as_ref().map_or_else(Vec::new, |p| programs::rows(p, proven));
+    let rows = f.programs.as_ref().map_or_else(Vec::new, |p| programs::rows(p, proven, f.keys()));
     let facts = vec![
         document::step(f, signed).backed(proven),
         machine::route(f, &rows),
@@ -58,7 +58,12 @@ pub fn board(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 3
         machine::kept(f),
         machine::authority(f, proven),
     ];
-    Board { verdict: verdict(&chain, &facts[0], &facts[1..]), chain, facts, programs: rows }
+    Board {
+        verdict: verdict(&chain, &facts[0], &facts[1..], f.keys()),
+        chain,
+        facts,
+        programs: rows,
+    }
 }
 
 impl Board {

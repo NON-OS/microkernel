@@ -49,9 +49,9 @@ The code behind each section, at the commit in the footer.
   - No check on who reads: `route` in [`userland/capsule_clipboard/src/server/handlers/router.rs:25`](../../userland/capsule_clipboard/src/server/handlers/router.rs#L25 "route").
 - About and its Proofs screen
   - The four sections: `SECTIONS` in [`userland/capsule_about/src/about/section.rs:28-43`](../../userland/capsule_about/src/about/section.rs#L28-L43 "SECTIONS").
-  - The titles and the two lines under them: `verdict` in [`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:99-137`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L99-L137 "verdict").
+  - The titles and the two lines under them: `verdict` in [`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:104-143`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L104-L143 "verdict").
   - The states, of which one alone is cyan: `State` in [`userland/capsule_about/src/about/data/proofs/judge/state.rs:21-34`](../../userland/capsule_about/src/about/data/proofs/judge/state.rs#L21-L34 "State").
-  - Rollback holds only against the floor of a TPM: `rollback` in [`userland/capsule_about/src/about/data/proofs/judge/chain.rs:124-159`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L159 "rollback").
+  - Rollback holds only against the floor of a TPM: `rollback` in [`userland/capsule_about/src/about/data/proofs/judge/chain.rs:128-163`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L128-L163 "rollback").
   - The copy and the code: `text` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:32-57`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L32-L57 "text") and `code` in [`userland/capsule_about/src/about/data/proofs/evidence.rs:66-80`](../../userland/capsule_about/src/about/data/proofs/evidence.rs#L66-L80 "code").
 - What draws the screen
   - The compositor and its two ways to the display: `MkSurfacePresent` in [`userland/compositor/README.md:12-17`](../../userland/compositor/README.md#L12-L17 "MkSurfacePresent").

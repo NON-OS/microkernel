@@ -69,9 +69,9 @@ pub fn under(a: Admission, kernel_proven: bool) -> Admission {
 /// never drawn as one.
 pub fn badge(a: Admission) -> (&'static [u8], bool, &'static [u8]) {
     match a {
-        Admission::Proved => (b"Verified", true, b"A proven kernel found it in the release"),
+        Admission::Proved => (b"Verified", true, b"A proven kernel found it in its signed tree"),
         Admission::Enrolled => {
-            (b"Enrolled here", false, b"A person let it in, and it is not in the release")
+            (b"Enrolled here", false, b"A person let it in, and it is not in the signed tree")
         }
         Admission::Unbacked => (b"Not proven", false, b"The kernel itself is not proven"),
         Admission::SignedOnly => {
