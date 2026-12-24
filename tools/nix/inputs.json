@@ -2242,9 +2242,11 @@
    "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs",
    "src/security/local_build/tool_ceiling.rs",
    "src/security/local_build/tool_trees.rs",
+   "src/syscall/microkernel/capsule_load/stage_bounds.rs",
    "src/userspace",
    "userland/apps.list",
-   "userland/baked_trust_proofs"
+   "userland/baked_trust_proofs",
+   "userland/nonos_toolchain_bundle/src/start_row.rs"
   ],
   "md": [],
   "signed": []
