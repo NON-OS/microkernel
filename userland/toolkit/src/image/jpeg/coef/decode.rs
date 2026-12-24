@@ -23,6 +23,12 @@ use crate::image::jpeg::bits::BitReader;
 use crate::image::jpeg::coef::refuse::MALFORMED;
 use crate::image::types::DecodeError;
 
+/// The most scans a picture is decoded from. A progressive picture takes
+/// about ten and its most exhaustive script a few hundred; each scan walks
+/// every block of its components, so a file of thousands of empty scans
+/// would cost that many walks. libjpeg refuses past the same count.
+const MAX_SCANS: usize = 1000;
+
 /// Decode a baseline, extended or progressive JPEG at 1/2^`shift` of its
 /// size (shift 0..=3, an IDCT that reads fewer coefficients), handing each
 /// ARGB row to `row`. Coefficient storage above `max_coef` bytes is refused
@@ -51,6 +57,9 @@ pub fn decode_scaled(
         if m != 0xDA {
             st.header(m, seg)?;
             continue;
+        }
+        if scans == MAX_SCANS {
+            return Err(MALFORMED);
         }
         let scan = st.begin_scan(seg)?;
         let f = st.frame.as_ref().ok_or(MALFORMED)?;
