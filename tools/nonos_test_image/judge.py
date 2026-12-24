@@ -25,12 +25,27 @@ they pass, and every condition of the list must hold:
                  gives adding up to T
     line:TEXT    TEXT was printed
     regex:RE     RE matches what was printed
-    none:TEXT    TEXT was not printed"""
+    none:TEXT    TEXT was not printed
+    expected:F   the cases of F, a file of the repository with one
+                 PASS, FAIL or SKIP line a case and its SUMMARY (the
+                 reference run of the suite), each ran, and every case F
+                 says passes passed; a case F says fails may fail. A run
+                 shorter than F, a case F names that did not run, or a
+                 failure F does not name fails the row; a case F says fails
+                 that passed is said, and the row passes.
+
+A suite with failures known on its reference run can only fail `summary`;
+`expected` holds it to the failures the repository names."""
 
 import re
+from pathlib import Path
 
+from nonos_libc_compare import parse
+
+ROOT = Path(__file__).resolve().parents[2]
 SUMMARY = re.compile(r"SUMMARY total (\d+)((?: [a-z]+ \d+)*)")
-KINDS = ("summary", "line", "regex", "none")
+KINDS = ("summary", "line", "regex", "none", "expected")
+FAILING = ("fail", "crash", "timeout", "unfinished")
 
 
 class JudgeError(ValueError):
@@ -43,7 +58,9 @@ def check(cond):
     if kind == "summary" and not colon:
         return
     if kind not in KINDS[1:] or not colon or not arg:
-        raise JudgeError(f"{cond!r} is not summary, line:TEXT, regex:RE or none:TEXT")
+        raise JudgeError(f"{cond!r} is not summary, line:TEXT, regex:RE, none:TEXT or expected:FILE")
+    if kind == "expected":
+        reference(arg)
     if kind == "regex":
         try:
             re.compile(arg)
@@ -71,13 +88,52 @@ def summary(text):
     return None
 
 
+def reference(path):
+    """The verdict of each case of the reference file `path` and its total;
+    JudgeError when it names no case or gives no SUMMARY."""
+    try:
+        cases, total = parse.verdicts((ROOT / path).read_text())
+    except OSError as e:
+        raise JudgeError(f"expected:{path}: {e}") from None
+    if not cases or total is None or total != len(cases):
+        raise JudgeError(f"expected:{path}: no case, or a SUMMARY that does not count its cases")
+    return cases, total
+
+
+def against(path, text):
+    """(why the run of `text` falls short of the reference `path` or None,
+    the cases the reference fails that passed)."""
+    ref, total = reference(path)
+    run, summ = parse.report(text)
+    if summ is None:
+        return "no complete SUMMARY line", []
+    if summ.total < total:
+        return f"the run counts {summ.total} cases, the reference {total}", []
+    missing = sorted(n for n in ref if n not in run)
+    if missing:
+        return f"{len(missing)} cases of {path} did not run: {', '.join(missing[:5])}", []
+    lost = sorted(n for n, k in ref.items() if k == "pass" and run[n] != "pass")
+    new = sorted(n for n, k in run.items() if k in FAILING and n not in ref)
+    if lost or new:
+        named = [f"{n} {run[n]}" for n in lost + new]
+        return f"{len(named)} cases fail that {path} does not: {', '.join(named[:5])}", []
+    if not any(k == "pass" for k in run.values()):
+        return "no case passed", []
+    return None, sorted(n for n, k in ref.items() if k in FAILING and run[n] == "pass")
+
+
 def verdict(conds, text):
-    """(True, "") when every condition holds of `text`; else (False, why)."""
+    """(True, note) when every condition holds of `text`, the note naming any
+    case a reference fails that passed; else (False, why)."""
     if not conds:
         return False, "nothing says what this row prints when it passes"
+    notes = []
     for cond in conds:
         kind, _, arg = cond.partition(":")
-        if kind == "summary":
+        if kind == "expected":
+            why, gained = against(arg, text)
+            notes += [f"passes now where {arg} fails: {', '.join(gained)}"] if gained else []
+        elif kind == "summary":
             why = summary(text)
         elif kind == "line":
             why = None if arg in text else f"{arg!r} was not printed"
@@ -89,4 +145,4 @@ def verdict(conds, text):
             why = f"{cond!r} is no condition"
         if why:
             return False, why
-    return True, ""
+    return True, "; ".join(notes)

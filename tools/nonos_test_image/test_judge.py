@@ -6,8 +6,12 @@ passes and what does not, the summary line held to no failure and to counts
 that add up, and conditions that cannot be judged refused."""
 
 import random
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
+from nonos_test_image import judge
 from nonos_test_image.judge import JudgeError, check, summary, verdict
 
 GOOD = "SUMMARY total 10 pass 8 fail 0 crash 0 timeout 0 skip 2"
@@ -72,6 +76,67 @@ class Verdict(unittest.TestCase):
                 check(bad)
         for good in ("summary", "line:x", "none:FAIL", "regex:a+"):
             check(good)
+
+
+REF = """SKIP big.lua: not run here
+PASS a.lua
+PASS b.lua
+FAIL c.lua (c.lua:3: assertion failed!)
+SUMMARY total 4 pass 2 fail 1 crash 0 timeout 0 skip 1
+"""
+
+
+class Expected(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        (Path(d.name) / "ref.expected").write_text(REF)
+        (Path(d.name) / "empty.expected").write_text("PASS a.lua\n")
+        (Path(d.name) / "none.pass").write_text("FAIL a.lua\nSKIP b.lua\nSUMMARY total 2 pass 0 fail 1 crash 0 timeout 0 skip 1\n")
+        p = mock.patch.object(judge, "ROOT", Path(d.name))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def judged(self, run):
+        return verdict(["expected:ref.expected"], "[lua-test] " + run.replace("\n", "\n[lua-test] "))
+
+    def test_the_reference_run_passes_with_its_known_failure(self):
+        self.assertEqual(self.judged(REF), (True, ""))
+
+    def test_a_known_failure_that_passes_is_said_and_passes(self):
+        mended = REF.replace("FAIL c.lua (c.lua:3: assertion failed!)", "PASS c.lua").replace("pass 2 fail 1", "pass 3 fail 0")
+        self.assertEqual(self.judged(mended), (True, "passes now where ref.expected fails: c.lua"))
+
+    def test_a_case_that_fails_where_the_reference_passes_fails(self):
+        for word in ("FAIL", "CRASH", "TIMEOUT", "SKIP"):
+            with self.subTest(word=word):
+                run = REF.replace("PASS b.lua", f"{word} b.lua").replace("pass 2 fail 1", "pass 1 fail 2")
+                ok, why = self.judged(run)
+                self.assertFalse(ok)
+                self.assertIn("1 cases fail that ref.expected does not: b.lua", why)
+
+    def test_a_failure_the_reference_does_not_name_fails(self):
+        run = REF.replace("SUMMARY total 4 pass 2 fail 1", "FAIL d.lua\nSUMMARY total 5 pass 2 fail 2")
+        self.assertIn("d.lua fail", self.judged(run)[1])
+
+    def test_a_shorter_or_unfinished_run_fails(self):
+        self.assertIn("did not run: b.lua", self.judged(REF.replace("PASS b.lua\n", ""))[1])
+        self.assertIn("counts 3 cases, the reference 4",
+                      self.judged(REF.replace("PASS b.lua\n", "").replace("total 4 pass 2", "total 3 pass 1"))[1])
+        self.assertEqual(self.judged(REF.replace("SUMMARY total 4 pass 2 fail 1 crash 0 timeout 0 skip 1\n", "")),
+                         (False, "no complete SUMMARY line"))
+        self.assertIn("b.lua unfinished", self.judged(REF.replace("PASS b.lua", "RUN 2 b.lua"))[1])
+        self.assertFalse(verdict(["expected:ref.expected"], "")[0])
+
+    def test_a_run_in_which_no_case_passed_fails_though_its_reference_passed_none(self):
+        run = (Path(judge.ROOT) / "none.pass").read_text()
+        self.assertEqual(verdict(["expected:none.pass"], run), (False, "no case passed"))
+
+    def test_a_reference_that_cannot_be_read_is_refused(self):
+        check("expected:ref.expected")
+        for bad in ("expected:none.expected", "expected:empty.expected", "expected:"):
+            with self.subTest(bad=bad), self.assertRaises(JudgeError):
+                check(bad)
 
 
 if __name__ == "__main__":

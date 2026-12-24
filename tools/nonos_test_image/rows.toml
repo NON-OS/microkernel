@@ -35,7 +35,7 @@ pass = ["line:hello: ok"]
 [[row]]
 id = "lua-test"
 steps = "userland/nonos_lua/test/lua-test.steps"
-pass = ["summary"]
+pass = ["expected:userland/nonos_lua/test/lua-test.expected"]
 
 [[row]]
 id = "ocaml-test"
@@ -85,17 +85,17 @@ pass = ["summary"]
 [[row]]
 id = "elixir-test"
 steps = "userland/nonos_elixir/test/elixir-test.steps"
-pass = ["summary"]
+pass = ["expected:userland/nonos_elixir/test/elixir-test.expected"]
 
 [[row]]
 id = "erlang-test"
 steps = "userland/nonos_erlang/test/erlang-test.steps"
-pass = ["summary"]
+pass = ["expected:userland/nonos_erlang/test/erlang-test.expected"]
 
 [[row]]
 id = "ruby-test"
 steps = "userland/nonos_ruby/test/ruby-test.steps"
-pass = ["summary"]
+pass = ["expected:userland/nonos_ruby/test/ruby-test.expected"]
 
 [[row]]
 id = "libc-test"

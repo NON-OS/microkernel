@@ -56,7 +56,7 @@ def judged(rec, row, serial):
     printed in its own span of the serial log."""
     ok, why = verdict(row.judge, since(serial, rec["serial"]["from"], rec["serial"]["to"]))
     if ok:
-        return dict(rec, judged=True)
+        return dict(rec, judged=True, **({"note": why} if why else {}))
     return dict(rec, judged=True, status="fail", reason=f"its tests did not pass: {why}",
                 failed_step={"n": rec["steps"], "step": "pass: " + ", ".join(row.judge)})
 

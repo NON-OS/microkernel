@@ -332,8 +332,8 @@
  {
   "name": "first-cond-only",
   "file": "tools/nonos_test_image/judge.py",
-  "old": "        if why:\n            return False, why\n    return True, \"\"",
-  "new": "        return (False, why) if why else (True, \"\")\n    return True, \"\""
+  "old": "        if why:\n            return False, why\n    return True, \"; \".join(notes)",
+  "new": "        return (False, why) if why else (True, \"\")\n    return True, \"; \".join(notes)"
  },
  {
   "name": "empty-judge-passes",
@@ -424,5 +424,59 @@
   "file": "tools/nonos_seal/test_region.py",
   "old": "    if not os.path.isfile(path):\n        sys.exit(f\"  the kernel output",
   "new": "    if False:\n        sys.exit(f\"  the kernel output"
+ },
+ {
+  "name": "reference-pass-lost-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if lost or new:",
+  "new": "    if new:"
+ },
+ {
+  "name": "unnamed-failure-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if lost or new:",
+  "new": "    if lost:"
+ },
+ {
+  "name": "missing-case-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if missing:\n        return",
+  "new": "    if False:\n        return"
+ },
+ {
+  "name": "short-run-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if summ.total < total:",
+  "new": "    if False:"
+ },
+ {
+  "name": "no-summary-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if summ is None:\n        return \"no complete SUMMARY line\", []",
+  "new": "    if False:\n        return \"no complete SUMMARY line\", []"
+ },
+ {
+  "name": "nothing-passed-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if not any(k == \"pass\" for k in run.values()):",
+  "new": "    if False:"
+ },
+ {
+  "name": "mended-case-unsaid",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            notes += [f\"passes now where {arg} fails: {', '.join(gained)}\"] if gained else []",
+  "new": "            notes += []"
+ },
+ {
+  "name": "unreadable-reference-taken",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if kind == \"expected\":\n        reference(arg)",
+  "new": "    if False:\n        reference(arg)"
+ },
+ {
+  "name": "note-dropped",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        return dict(rec, judged=True, **({\"note\": why} if why else {}))",
+  "new": "        return dict(rec, judged=True)"
  }
 ]

@@ -33,7 +33,7 @@ ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/__init__.py", "tools/nonos_test_image/rows.py", "tools/nonos_test_image/walk.py",
-        "tools/nonos_test_image/judge.py",
+        "tools/nonos_test_image/judge.py", "tools/nonos_libc_compare/__init__.py", "tools/nonos_libc_compare/parse.py",
         "tools/nonos_test_image/rows.toml", "tools/nonos_test_image/test_rows.py",
         "tools/nonos_test_image/test_walk.py", "tools/nonos_test_image/test_judge.py", "tools/nonos-drive-rows", "tools/nonos-test-image",
         "tools/nonos_test_image/sizes.py", "tools/nonos_test_image/store-sizes.txt", "tools/nonos_test_image/test_sizes.py",
