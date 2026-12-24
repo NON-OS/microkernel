@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The kernel's AML readers, mounted by path: the namespace scan, `_CRS`
 //! descriptors, sleep packages, power devices, thermal zones, and the I2C
-//! and GPIO controller parts that read only bytes.
+//! and GPIO controller parts that read only bytes. `device_scopes` lends
+//! the scan's `_HID` and `_CRS` readers to the fuzz target.
 
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/block_len.rs"]
 pub mod block_len;
@@ -24,3 +25,8 @@ pub mod controller;
 // Its parsers are pub(super): the proofs nested inside it reach them all,
 // and the fuzz target the two it lends.
 pub mod gpio_enumerate;
+
+/// Every device scope the scan finds in `aml`, whatever its `_HID`.
+pub fn device_scopes(aml: &[u8]) -> alloc::vec::Vec<scan::DeviceScope<'_>> {
+    scan::find_devices(aml, |_| true)
+}
