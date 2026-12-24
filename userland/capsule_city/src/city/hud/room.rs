@@ -74,7 +74,7 @@ pub type Page = Vec<(Part, Rect)>;
 
 /// Where the panels stand on the time slider, the space under the panels.
 pub fn floor(width: u32, height: u32) -> u32 {
-    height.saturating_sub(margin() + slider::height() + px(keys::band(width) + 8))
+    height.saturating_sub(margin() + slider::height(width) + px(keys::band(width) + 8))
 }
 
 /// The panels of the display, each whole, in the order a page lays them.
@@ -102,7 +102,7 @@ pub fn parts(city: &City, hud: &Hud) -> Vec<Part> {
 /// The width and height of a part.
 fn size(fb: &PaintBuffer, city: &City, hud: &Hud, part: Part) -> (u32, u32) {
     match part {
-        Part::Modes => (top::width(), top::height()),
+        Part::Modes => (top::width(fb.width), top::height(fb.width)),
         Part::Banner => {
             let name = hud.replaying.as_deref().unwrap_or("");
             let r = layout::banner(fb, name);
@@ -131,7 +131,8 @@ fn meets(a: Rect, b: Rect) -> bool {
 fn usual(fb: &PaintBuffer, city: &City, hud: &Hud) -> Vec<Rect> {
     let (w, h) = (fb.width, fb.height);
     let replaying = hud.replaying.is_some();
-    let mut out = alloc::vec![(margin(), margin(), top::words_end(fb) - margin(), top::height())];
+    let mut out =
+        alloc::vec![(margin(), margin(), top::words_end(fb) - margin(), top::height(fb.width))];
     if let (Some(name), false) = (&hud.replaying, hud.mode == Mode::Work) {
         out.push(layout::banner(fb, name));
     }
@@ -157,7 +158,8 @@ fn usual(fb: &PaintBuffer, city: &City, hud: &Hud) -> Vec<Rect> {
     }
     if hud.legend {
         let lh = legend::height(legend::LINES.len());
-        let y = h.saturating_sub(lh + margin() + px(keys::band(w) + 12) + slider::height() + px(8));
+        let y =
+            h.saturating_sub(lh + margin() + px(keys::band(w) + 12) + slider::height(w) + px(8));
         out.push((margin(), y, legend::width(), lh));
     }
     out

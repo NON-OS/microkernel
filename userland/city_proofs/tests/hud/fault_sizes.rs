@@ -85,7 +85,7 @@ fn check(w: u32, h: u32, steps: u8) {
     let mut buf = vec![0u32; (w * h) as usize];
     let fb = PaintBuffer { pixels: &mut buf, stride_words: w, width: w, height: h };
     let room = (w - 2 * margin() - 2 * pad()) as i32;
-    let slider_top = h - margin() - hud::slider::height();
+    let slider_top = h - margin() - hud::slider::height(w);
     for f in faults() {
         for count in [1, 99] {
             let text = fault::text(f, count);

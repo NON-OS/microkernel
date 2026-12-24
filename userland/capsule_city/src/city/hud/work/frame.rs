@@ -53,7 +53,7 @@ const PANE_LEAST: u32 = 200;
 /// The top of the time slider, which sits over the keys.
 fn slider_top(w: u32, h: u32) -> u32 {
     let keys = super::super::keys::band(w);
-    h.saturating_sub(margin() + super::super::slider::height() + px(keys))
+    h.saturating_sub(margin() + super::super::slider::height(w) + px(keys))
 }
 
 /// Whether every part fits where it always stands: the goal beside the city
@@ -61,7 +61,7 @@ fn slider_top(w: u32, h: u32) -> u32 {
 pub fn fits(fb: &PaintBuffer) -> bool {
     let (w, h) = (fb.width, fb.height);
     let gap = px(12);
-    let left = margin() + super::super::top::width() + gap;
+    let left = margin() + super::super::top::width(w) + gap;
     let inner = w.saturating_sub(2 * margin());
     let main_y = margin() + px(HEAD_H) + gap + px(STEPS_H) + gap;
     let caption_y = slider_top(w, h).saturating_sub(gap + px(CAPTION_H));
@@ -84,7 +84,7 @@ fn usual(fb: &mut PaintBuffer, city: &City, replaying: bool) {
     let (w, h) = (fb.width, fb.height);
     fb.fill_rect(0, 0, w, h, R.ground);
     let gap = px(12);
-    let left = margin() + super::super::top::width() + gap;
+    let left = margin() + super::super::top::width(w) + gap;
     head(fb, city, (left, margin(), w.saturating_sub(left + margin())), replaying);
     let steps_y = margin() + px(HEAD_H) + gap;
     let inner = w.saturating_sub(2 * margin());
@@ -239,7 +239,7 @@ pub fn pages(fb: &PaintBuffer, city: &City) -> Vec<Page> {
     let (w, h) = (fb.width, fb.height);
     let gap = px(12);
     let inner = w.saturating_sub(2 * margin());
-    let top = margin() + super::super::top::height() + gap;
+    let top = margin() + super::super::top::height(w) + gap;
     let bottom = bottom(w, h);
     let caption = caption_h(caption_lines(fb, city, inner).len());
     let goal = goal_lines(fb, city, inner, GOAL_LINES).len();
