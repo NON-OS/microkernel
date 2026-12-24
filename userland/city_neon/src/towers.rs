@@ -25,8 +25,8 @@ use super::render::plot;
 use super::style::STYLES;
 use super::tower::tower;
 use super::tower_kept::{keeps, Kept};
-use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
+use nonos_city::world::layout::BLOCK;
 use nonos_city::City;
 
 /// A building in view: its spec at this moment and the middle of its footprint.
@@ -41,8 +41,19 @@ pub fn placed(
     chunks: &Chunks,
     clocks: (u64, u64),
 ) -> Vec<Placed> {
+    placed_in(&in_sight(view, (w, h), MOST * FLOOR), view, (w, h), city, chunks, clocks)
+}
+
+/// As `placed`, over the chunks `near` already found in sight.
+pub fn placed_in(
+    near: &[Key],
+    view: &View,
+    (w, h): (i64, i64),
+    city: &City,
+    chunks: &Chunks,
+    clocks: (u64, u64),
+) -> Vec<Placed> {
     let tall = (MOST * FLOOR + 40) >> view.out;
-    let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
     let mut out = Vec::new();
     for &id in near.iter().filter_map(|k| chunks.buildings.get(k)).flatten() {
         let (u, v) = plot(city, id);
@@ -56,6 +67,35 @@ pub fn placed(
         out.push((if first { landmark(s) } else { s }, (u, v)));
     }
     out
+}
+
+/// The chunks of the tiles `view.tiles` gives, each once, in the order of
+/// their keys. Along a row of tiles tx grows by one and ty falls by one a
+/// tile, so the key holds until either crosses into the next chunk: the row is
+/// walked a run of one key at a time, not a tile at a time, and the keys of
+/// the runs sorted are the set of the key of every tile.
+pub fn in_sight(view: &View, (w, h): (i64, i64), tall: i64) -> Vec<Key> {
+    let b = BLOCK as i64;
+    let mut near: Vec<Key> = Vec::new();
+    for (s, d0, d1) in view.rows(w, h, tall) {
+        let first = d0 + (s + d0).rem_euclid(2);
+        if first > d1 {
+            continue;
+        }
+        let (tx, ty, n) = ((s + first) / 2, (s - first) / 2, (d1 - first) / 2 + 1);
+        let mut i = 0;
+        while i < n {
+            let (x, y) = (tx + i, ty - i);
+            let k = key(x, y);
+            if near.last() != Some(&k) {
+                near.push(k);
+            }
+            i += (b - x.rem_euclid(b)).min(y.rem_euclid(b) + 1);
+        }
+    }
+    near.sort_unstable();
+    near.dedup();
+    near
 }
 
 /// The buildings `placed`, each drawn where it stands: a finished one laid
