@@ -17,6 +17,7 @@
 //! The SD memory card path: registers, slot choice, bring-up, refusals and
 //! reads and writes, against the model SD card.
 
+mod bad_registers;
 mod bring_up;
 mod hostile;
 mod io;
