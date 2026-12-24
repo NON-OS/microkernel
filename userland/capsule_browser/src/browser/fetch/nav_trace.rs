@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One serial line per page load, so `log BROWSER` names how a page that did
-//! not load ended: "[BROWSER] github.com: tls stopped (tls handshake refused)
+//! One line per page load, so about:loads names how a page that did not
+//! load ended: "[BROWSER] github.com: tls stopped (tls handshake refused)
 //! after 12 s, 4 KB in, over Tor". The page shows the same reason in
-//! words; the line is for a machine where nobody wrote the words down.
+//! words. The log is given the line with the site put as "a site"
+//! (load_log::log_copy), so `log BROWSER` says how a load ended, not where.
 
 use alloc::format;
 use alloc::string::String;

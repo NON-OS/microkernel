@@ -40,6 +40,7 @@ mod hold_status_tests;
 mod hold_still_tests;
 mod hold_tests;
 mod load_line_tests;
+mod log_copy_tests;
 mod pace_tests;
 mod pool_reuse_tests;
 mod pool_reuse_tls_tests;

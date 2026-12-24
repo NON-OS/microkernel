@@ -74,7 +74,7 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 
 ## The about: pages
 
-- `about:loads` lists how this window page loads ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load.
+- `about:loads` lists how this window page loads ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load. The system log is given each of these lines with the site put as `a site`, so it says how a load ended, never where.
 - The same lines go to the [serial console](../overview/glossary-rollback-index.md#serial-console) as `[BROWSER]` lines, but only in an image built with `capsule-serial-debug`, which gives the Browser its optional Debug [capability](../overview/glossary-boot-root-record.md#capability). The `hardened` and `airgapped` build profiles leave it out.
 - `about:engine` is a demo page for the layout and script engines, and every other `about:` name shows it too.
 - Both are served from memory and never touch the network.
