@@ -1,0 +1,55 @@
+# Setup's fourteen screens and the first start, on the one test image (make
+# test-image), driven with tools/nonos-drive. The keys are those of the walk
+# every row shares (userland/nonos_musl/test/libc-test.steps), up to the
+# desktop: setup by keys, the boot lock screen's passphrase, and Esc on the
+# live session's install offer. Setup says each screen as it comes up,
+# `[SETUP] screen N of 14: <name>` (capsule_setup_wizard/src/server/screen_said.rs),
+# the shell says it offers the installer and the wallpaper is shown. The row
+# never opens the console, so it has a boot of its own and its span is the
+# whole serial log from power-on.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+until:[SHELL] live session: offering the installer:60
+until:[WALLPAPER] wallpaper 0 shown:120
+shot:desktop
