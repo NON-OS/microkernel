@@ -23,6 +23,7 @@ mod boot_loop;
 mod boot_off;
 mod boot_pass;
 mod boot_row;
+mod boot_row_rule;
 mod boot_rule;
 mod boot_when;
 mod booted;

@@ -14,51 +14,42 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What one disk asked for the boot disk showed: the one the loader came
-//! from, another NONOS disk, none, or a disk that could not be read now.
+//! Asking one disk for the boot disk: what identify saw, said on the log,
+//! and what it comes to (boot_row_rule.rs).
 
 use super::backend::Backend;
+use super::boot_row_rule::{row_of, Asked, RowClass};
 use super::found::Found;
 use super::gpt::{Booted, Extent, Places};
 use super::identify::identify;
 use super::said::say;
 use super::seen::Seen;
 use super::seen_line::line;
-use super::BlockDeviceError;
 
-pub(super) enum Row {
-    /// The boot disk with its store or plan; with no partition named, the
-    /// first NONOS disk.
-    Keep(Places, Option<Extent>),
-    /// A NONOS disk the loader did not come from.
-    Other(Places, Option<Extent>),
-    /// Not the boot disk: its size, block size or table says so, or it was
-    /// read whole and holds neither structure.
-    NotIt,
-    /// The boot disk, read whole, with neither the store nor the plan.
-    Empty,
-    /// Its size, table, store or plan sector could not be read.
-    Unread(BlockDeviceError),
-}
+/// Where a NONOS disk keeps its store and plan, and its tools partition.
+pub(super) type At = (Places, Option<Extent>);
 
-/// Asks `b` and says what it showed. A read that failed is never taken for
-/// a disk without NONOS: the sector it could not read may hold it.
-pub(super) fn row(b: Backend, boot: Option<&Booted>) -> Row {
+/// Asks `b` and says what it showed. `serving` tells whether its driver is
+/// still the instance that was asked; it is read only for a refused size.
+pub(super) fn row(b: Backend, boot: Option<&Booted>, serving: impl Fn() -> bool) -> RowClass<At> {
     let (found, seen) = identify(b, boot);
     say(b, &line(b, &seen));
+    let a = asked(found, seen);
+    let serving = matches!(a, Asked::NoSize(_)) && serving();
+    row_of(a, boot.is_some(), serving)
+}
+
+fn asked(found: Found, seen: Seen) -> Asked<At> {
     match (found, seen) {
-        (Found::Layout { places, tools, boot: named }, _) if named || boot.is_none() => {
-            Row::Keep(places, tools)
+        (Found::Layout { places, tools, boot }, _) => {
+            Asked::Layout { names_b: boot, at: (places, tools) }
         }
-        (Found::Layout { places, tools, .. }, _) => Row::Other(places, tools),
-        (_, Seen::At { got, plan, boot: named, .. }) => {
-            match got.err().or(plan.and_then(Result::err)) {
-                Some(e) => Row::Unread(e),
-                None if named => Row::Empty,
-                None => Row::NotIt,
-            }
-        }
-        (_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Row::NotIt,
-        (_, Seen::NoSize(e) | Seen::NoTable(_, e)) => Row::Unread(e),
+        (_, Seen::At { got, plan, boot, .. }) => match got.err().or(plan.and_then(Result::err)) {
+            Some(e) => Asked::SectorFailed { names_b: boot, e },
+            None => Asked::Whole { names_b: boot },
+        },
+        (_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Asked::NotFit,
+        (_, Seen::NoSize(e)) => Asked::NoSize(e),
+        (_, Seen::NoTable(_, e)) => Asked::NoTable(e),
     }
 }
