@@ -30,6 +30,10 @@ extern crate alloc;
 pub mod ddc;
 #[path = "../../capsule_driver_intel_display/src/display/mod.rs"]
 pub mod display;
+#[path = "../../capsule_driver_intel_display/src/dma_whole.rs"]
+pub mod dma_whole;
+#[cfg(test)]
+mod dma_whole_tests;
 #[path = "../../capsule_driver_intel_display/src/dmc.rs"]
 pub mod dmc;
 #[path = "../../capsule_driver_intel_display/src/dmc_parse.rs"]
