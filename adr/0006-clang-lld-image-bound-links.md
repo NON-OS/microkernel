@@ -24,6 +24,7 @@ else here is.
 | [units](0006-clang-lld-image-bound-links-units.md) | the implementation units in order, the review class of each |
 | [built-l1](0006-clang-lld-image-bound-links-built-l1.md) | the record of L1, the store, as built |
 | [built-l2](0006-clang-lld-image-bound-links-built-l2.md) | the record of L2, the walk, as built |
+| [built-l3](0006-clang-lld-image-bound-links-built-l3.md) | the record of L3, the gate, as built |
 | [review](0006-clang-lld-image-bound-links-review.md) | the review rounds, each finding, each condition and where it is met |
 
 ## Context

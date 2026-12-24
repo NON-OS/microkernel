@@ -1,7 +1,7 @@
 # ADR 0006, links errors: the errno of every refusal
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
-ADR 0006. Accepted with conditions, each met on these pages; the store of L1 and the walk of L2 built ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. Rows marked "as today" keep the answer of
+ADR 0006. Accepted with conditions, each met on these pages; the store of L1, the walk of L2 and the gate of L3 built ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md), [L3](0006-clang-lld-image-bound-links-built-l3.md)), the rest not built. Rows marked "as today" keep the answer of
 main for every caller.
 
 ## Making and reading
@@ -10,8 +10,8 @@ main for every caller.
 |---|---|---|
 | a link op, or a request that meets a link (place page), a removal of one included, whose caller root is `Unknown`, sender 0 included | EACCES | the rooted gate, the walk |
 | a link op, a use of a link, or a no-follow stat of one, by pid 0 acting for itself (`Kernel`); its removal of a link is served | EACCES | the rooted gate, the walk |
-| a link op by a rooted caller naming a path outside its root; a request by sender 0 for a rooted pid that meets a link outside the tool trees, or lands outside the root | EACCES | the rooted gate |
-| sender 0 for a rooted pid naming as sent a path in a tool tree outside its root, whether or not a link stands there | ENOENT | the tool gate, before the walk looks up any link |
+| a link op by a rooted caller, or by sender 0 for one, naming a path outside its root, a tool tree included; a request by sender 0 for a rooted pid that meets a link outside the tool trees, or lands outside the root | EACCES | the rooted gate |
+| sender 0 for a rooted pid naming as sent, in an op other than the two link ops, a path in a tool tree outside its root, whether or not a link stands there | ENOENT | the tool gate, before the walk looks up any link |
 | any other request by sender 0 for a rooted pid, outside the root, meeting no link | as today: ENOENT in a tool tree, else served | the tool gate; open on the index page |
 | a link path that does not normalize, for a rooted caller | EACCES | the rooted gate, as for every op |
 | a path in a tool tree by a caller not rooted in that run, the rooted gate having passed it | ENOENT | the tool gate, as today |
