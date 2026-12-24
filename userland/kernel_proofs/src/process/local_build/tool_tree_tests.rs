@@ -23,6 +23,9 @@
 
 use crate::security::local_build_tools::tool_trees::{tree_of, TOOL_TREES};
 
+#[path = "tool_tree_bundle_tests.rs"]
+mod bundle;
+
 const MK: &[(&str, &str)] = &[
     ("cc-test", include_str!("../../../../capsule_cc_test/Capsule.mk")),
     ("rustc-test", include_str!("../../../../capsule_rustc_test/Capsule.mk")),

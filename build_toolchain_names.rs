@@ -36,14 +36,31 @@ const SOURCES: &[&str] = &[
 ];
 const APPS: &str = "userland/apps.list";
 
-/// Each tool tree of the kernel: its service, and its bundle, none for every
-/// tree until the field exists.
+/// Each tool tree of the kernel: its service and its bundle.
 pub(super) fn trees(tree: &Path) -> Vec<(String, Option<String>)> {
     let file = tree.join(TREES);
     println!("cargo:rerun-if-changed={}", file.display());
     let text = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{TREES}: {e}"));
-    let services = text.lines().filter_map(|l| l.trim().strip_prefix("service: \""));
-    services.filter_map(|s| s.split('"').next()).map(|s| (s.to_string(), None)).collect()
+    trees_in(&text).unwrap_or_else(|| panic!("{TREES}: a tree with no service or bundle"))
+}
+
+/// The service and bundle of each `ToolTree {` block of `text`, None when a
+/// block lacks either line, so a tree the build cannot read stops it.
+pub(super) fn trees_in(text: &str) -> Option<Vec<(String, Option<String>)>> {
+    fn field<'a>(block: &'a str, key: &str) -> Option<&'a str> {
+        block.lines().find_map(|l| l.trim().strip_prefix(key)).map(|v| v.trim_end_matches(','))
+    }
+    let blocks = text.split("    ToolTree {").skip(1).filter_map(|b| b.split("\n    },").next());
+    blocks
+        .map(|b| {
+            let service = field(b, "service: ")?.strip_prefix('"')?.strip_suffix('"')?;
+            let bundle = match field(b, "bundle: ")? {
+                "None" => None,
+                v => Some(v.strip_prefix("Some(\"")?.strip_suffix("\")")?.to_string()),
+            };
+            Some((service.to_string(), bundle))
+        })
+        .collect()
 }
 
 /// Every string literal of the sources that could be a name or namespace,

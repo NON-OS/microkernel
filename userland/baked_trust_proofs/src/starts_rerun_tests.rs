@@ -54,6 +54,11 @@ fn the_scan_finds_the_names_the_kernel_takes() {
     let trees = crate::names::trees(tree);
     assert!(trees.contains(&("tool.go-test".to_string(), None)));
     assert_eq!(trees.len(), 3);
+    let row = |b: &str| format!("    ToolTree {{\n        service: \"tool.cargo\",\n{b}    }},\n");
+    let some = row("        bundle: Some(\"rustc\"),\n");
+    let read = crate::names::trees_in(&some).expect("read");
+    assert_eq!(read, [("tool.cargo".to_string(), Some("rustc".to_string()))]);
+    assert_eq!(crate::names::trees_in(&format!("{}{}", row(""), "bundle: None,\n")), None);
     assert!(crate::names::families().contains(&"driver"));
     assert_eq!(
         crate::names::literals("a \"tool.x\" b \"Not\" \"\" \"systems.nonos.y\""),

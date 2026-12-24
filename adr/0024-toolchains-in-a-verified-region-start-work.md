@@ -24,7 +24,7 @@ lay them.
    carries a word in the field `root`, 16 bytes of lowercase letters,
    digits and `-`. The kernel roots the run at `<tree>/t.<T>.<word>`, T the leader pid of the caller, in
    place of `<tree>/<boot>.<n>`
-   ([`tool_trees.rs:82`](../src/security/local_build/tool_trees.rs#L82 "pub fn run_root")).
+   ([`tool_trees.rs:107`](../src/security/local_build/tool_trees.rs#L107 "pub fn run_root")).
    This turns step 4 of the
    [route](0024-toolchains-in-a-verified-region-start-route.md) around:
    `root` is a word on a root start (EINVAL off the rule) and the working

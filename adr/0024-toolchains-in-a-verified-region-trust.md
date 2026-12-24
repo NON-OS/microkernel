@@ -103,7 +103,7 @@ amendment, and it must carry:
 
 - a release table of the manifests that may start this way, baked into the
   kernel, and a `TOOL_TREES` row per program
-  ([`tool_trees.rs:32`](../src/security/local_build/tool_trees.rs#L32 "TOOL_TREES"));
+  ([`tool_trees.rs:35`](../src/security/local_build/tool_trees.rs#L35 "TOOL_TREES"));
 - a rule of the rooted gate giving a run read access to
   `/toolchains/<own>` alone
   ([`rooted.rs:53`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L53 "within"));

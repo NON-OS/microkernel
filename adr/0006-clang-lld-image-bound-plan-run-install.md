@@ -10,7 +10,7 @@ prediction.
 **What install writes.** A new
 [`tool_finish.rs`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L43 "mark")
 writes, from `params.start`, the root `<tree>/<boot>.<n>`
-([`run_root`](../src/security/local_build/tool_trees.rs#L82 "run_root")),
+([`run_root`](../src/security/local_build/tool_trees.rs#L107 "run_root")),
 `tool` and `started_by`, after the gate record
 ([`install.rs:129`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L129 "record"))
 and before the pid is queued ([`install.rs:136`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L136 "add_to_run_queue")).
