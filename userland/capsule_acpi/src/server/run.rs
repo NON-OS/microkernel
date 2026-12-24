@@ -43,6 +43,12 @@ pub fn run(mut acpi: Acpi) -> ! {
         crate::power::tick(&mut acpi.power, &mut acpi.aml, &mut acpi.host);
         crate::buttons::tick(&mut acpi.buttons, &mut acpi.aml, &mut acpi.host);
         crate::cooling::tick(&mut acpi.cooling, &mut acpi.aml, &mut acpi.host);
+        // The heat rides on the power word, which goes again when it changes.
+        let heat = crate::power::heat::heat(acpi.cooling.zones.iter().map(|z| &z.w));
+        if heat != acpi.power.heat {
+            acpi.power.heat = heat;
+            crate::power::send(&mut acpi.power);
+        }
         crate::dpower::tick(&mut acpi);
         crate::apei::tick(&mut acpi.apei);
         crate::typec::tick(&mut acpi);

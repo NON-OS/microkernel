@@ -33,8 +33,11 @@ pub const AC_KNOWN: u64 = 1 << 12;
 /// (until empty while discharging, until full while charging; clear when
 /// firmware gives no rate, or more than one battery is moving), then bit
 /// 14, set when a battery gave a value no battery has (the charge is then
-/// unknown and no minutes are given). Bit 15 and 32 up are refused.
-pub const KNOWN_BITS: u64 = 0xFFFF_7FFF;
+/// unknown and no minutes are given). Then the machine's heat: bit 15, set
+/// when a thermal zone is at or past a mark, and bits 32-39, its degrees
+/// Celsius, 0 when none was read (capsule_acpi power/heat.rs). Bit 40 up
+/// is refused.
+pub const KNOWN_BITS: u64 = 0xFF_FFFF_FFFF;
 
 /// The capsule reads every minute; three missed readings and the report
 /// is stale.

@@ -19,6 +19,7 @@
 
 mod alarm;
 mod bst_told;
+pub mod heat;
 pub(crate) mod info_odd;
 mod levels;
 mod levels_rule;
@@ -36,5 +37,6 @@ mod word;
 
 pub use read::find;
 pub use refresh::{all, notified, tick};
+pub use report::send;
 pub use state::Power;
 pub use word::word;

@@ -42,7 +42,8 @@ pub const IMPOSSIBLE: u64 = 1 << 14;
 /// says. The minutes left are given only when one battery alone is charging
 /// or discharging and its firmware gives a rate: two moving at once may
 /// drain in turn or together, which the numbers do not say. A battery that
-/// gives a value no battery has leaves neither a percent nor a time.
+/// gives a value no battery has leaves neither a percent nor a time. The
+/// machine's heat rides on it as `heat::heat` gave it, battery or none.
 pub fn word(p: &Power) -> u64 {
     let (mut left, mut full, mut flags) = (0u64, 0u64, 0u64);
     let (mut moving, mut minutes, mut impossible) = (0u32, None, false);
@@ -64,14 +65,14 @@ pub fn word(p: &Power) -> u64 {
         }
     }
     if impossible {
-        return UNKNOWN_PERCENT | IMPOSSIBLE | flags | ac_bits(p);
+        return UNKNOWN_PERCENT | IMPOSSIBLE | flags | ac_bits(p) | p.heat;
     }
     let pc = if full == 0 { UNKNOWN_PERCENT } else { left / full };
     let time = match (moving, minutes) {
         (1, Some(m)) => MINUTES_KNOWN | (u64::from(m.min(MINUTES_MAX)) << MINUTES_SHIFT),
         _ => 0,
     };
-    pc | flags | ac_bits(p) | time
+    pc | flags | ac_bits(p) | time | p.heat
 }
 
 /// The adapters: online when any is, known when any answered.
