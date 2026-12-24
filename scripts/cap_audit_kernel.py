@@ -138,10 +138,10 @@ def handler_gates(root):
     """tag -> [Gate] for the checks a handler makes after the table admits."""
     listed = [
         ("MKIL", "any", {"ProcessControl", "Admin"}, CONDITIONAL,
-         "src/syscall/microkernel/kill.rs",
-         "Capability::ProcessControl.bit() | Capability::Admin.bit()",
-         "only to end a process that is neither the caller's child nor a guest it hosts",
-         False, None),
+         "src/syscall/microkernel/kill_rule.rs",
+         "ask.parent || ask.supervises || ask.control || ask.admin",
+         "only to end a process that is neither the caller's child nor a guest it hosts; "
+         "a core service only for Admin", False, None),
         ("MSOW", "all", {"Debug"}, SOFT,
          "src/syscall/microkernel/stdout_write.rs", "can_debug()",
          "stdout is copied to the serial line only for a holder of Debug", False, None),
