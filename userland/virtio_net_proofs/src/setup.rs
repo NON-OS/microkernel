@@ -29,7 +29,7 @@ mod link;
 #[path = "../../capsule_driver_virtio_net/src/setup/link_said.rs"]
 mod link_said;
 
-pub use link_said::LinkSaid;
+pub use link_said::{Link, LinkSaid};
 
 pub struct Driver {
     pub device_id: u64,
