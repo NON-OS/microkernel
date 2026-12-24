@@ -29,6 +29,9 @@ pub struct Guest {
     pub fds: Vec<Fd>,
     /// Every span backed for the guest, in order; fork copies exactly this.
     pub regions: Vec<crate::linux::guest::Region>,
+    /// The bytes those regions back, each counted once (held.rs): what the
+    /// guest holds of its box's memory ceiling, given back when it goes.
+    pub pages: super::held_pages::HeldPages,
     /// Which of those spans map a memfd, and from where in it (memfd_spans.rs).
     pub memfd_spans: Vec<crate::linux::guest::MemfdSpan>,
     /// Pipe buffers, named by index from the descriptors at each end.

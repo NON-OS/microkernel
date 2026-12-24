@@ -48,6 +48,8 @@ pub mod learned;
 pub mod learned_text;
 #[path = "../../../capsule_linux/src/linux/boxed/line.rs"]
 pub mod line;
+#[path = "../../../capsule_linux/src/linux/boxed/memory.rs"]
+pub mod memory;
 #[path = "../../../capsule_linux/src/linux/boxed/net_report.rs"]
 pub mod net_report;
 #[path = "../../../capsule_linux/src/linux/boxed/preset.rs"]

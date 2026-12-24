@@ -40,5 +40,7 @@ fn a_child_that_does_not_start_is_ended() {
 fn ending_it_kills_it_and_answers_enomem() {
     let f = flat(FORK);
     assert!(f.contains("fnunmade(child:u32)->u64{let_=mk_kill(u64::from(child),u64::from(SIGKILL));errno::fail(errno::ENOMEM)}"));
-    assert_eq!(f.matches("returnErr(errno::fail(errno::ENOMEM));").count(), 1, "only the fork the kernel refused");
+    // Only before a child exists: the box's ceiling refused the copy, or the
+    // kernel refused the fork.
+    assert_eq!(f.matches("returnErr(errno::fail(errno::ENOMEM));").count(), 2);
 }
