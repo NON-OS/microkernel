@@ -761,6 +761,10 @@
       "target": "streams"
     },
     {
+      "crate": "userland/capsule_crypto_proofs",
+      "target": "pool_requests"
+    },
+    {
       "crate": "userland/capsule_audio_player",
       "target": "minimp3_frames"
     },
