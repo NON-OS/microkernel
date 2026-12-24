@@ -90,6 +90,8 @@ mod boot_walk_tests;
 #[cfg(test)]
 mod caller_wait_tests;
 #[cfg(test)]
+mod disk_sites_tests;
+#[cfg(test)]
 mod disk_state_tests;
 #[cfg(test)]
 mod end_word_tests;
