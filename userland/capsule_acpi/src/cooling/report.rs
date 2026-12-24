@@ -42,6 +42,8 @@ fn say(w: u64) {
     let l = if w & PASSIVE != 0 { l.str(b" passive") } else { l };
     let l = if w & HOT != 0 { l.str(b" hot") } else { l };
     if w & CRITICAL != 0 { l.str(b" CRITICAL") } else { l }.end();
+    let (p, h, c) = (w & PASSIVE != 0, w & HOT != 0, w & CRITICAL != 0);
+    Line::new(crate::boot::cooling_words::reached(p, h, c)).end();
 }
 
 pub fn send(c: &mut Cooling, now: u64) {

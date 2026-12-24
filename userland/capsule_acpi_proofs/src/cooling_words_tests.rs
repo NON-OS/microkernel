@@ -21,7 +21,7 @@
 #[path = "../../capsule_acpi/src/boot/cooling_words.rs"]
 mod cooling_words;
 
-use cooling_words::{fans, zones, Words};
+use cooling_words::{fans, reached, zones, Words};
 
 /// The sentence as the boot prints it after `[ACPI] `.
 fn line(w: Words) -> String {
@@ -65,5 +65,28 @@ fn every_count_up_to_a_large_machine_has_a_whole_sentence() {
             assert!(fl.contains("fan"), "{fl}");
             assert_eq!(fl.contains(&f.to_string()) || f < 2, true, "{fl}");
         }
+    }
+}
+
+fn said(passive: bool, hot: bool, critical: bool) -> &'static str {
+    core::str::from_utf8(reached(passive, hot, critical)).unwrap()
+}
+
+#[test]
+fn a_zone_over_its_critical_temperature_is_said_in_plain_words() {
+    assert_eq!(said(false, false, true), "A thermal zone is over its critical temperature");
+    for (p, h) in [(false, false), (true, false), (false, true), (true, true)] {
+        assert_eq!(said(p, h, true), said(false, false, true));
+    }
+}
+
+#[test]
+fn below_critical_the_highest_trip_point_reached_is_said() {
+    assert_eq!(said(false, false, false), "No thermal zone has reached a trip point");
+    assert_eq!(said(true, true, false), said(false, true, false));
+    assert!(said(false, true, false).contains("hot temperature"));
+    assert!(said(true, false, false).contains("processors are to slow down"));
+    for (p, h) in [(false, false), (true, false), (false, true), (true, true)] {
+        assert!(!said(p, h, false).contains("critical temperature"));
     }
 }

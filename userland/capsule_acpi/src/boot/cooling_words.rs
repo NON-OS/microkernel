@@ -16,7 +16,8 @@
 
 //! The thermal zones and fans the firmware lists, said in words a person
 //! reads after the boot's count of them: "No fan control: the firmware
-//! lists none". Pure: the host proofs mount this file as it is.
+//! lists none"; and the trip points the zones have reached, said after
+//! each "thermal hottest" line. Pure: the host proofs mount this file as it is.
 
 /// A sentence, with the count it carries between its two parts, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,5 +55,19 @@ pub(crate) fn fans(zones: usize, n: usize) -> Words {
             count: Some(n as u64),
             tail: b" fans, each turned on and off at its thermal zone's trip points",
         },
+    }
+}
+
+/// The highest trip point any zone has reached, said after the
+/// "thermal hottest" line that names it.
+pub(crate) fn reached(passive: bool, hot: bool, critical: bool) -> &'static [u8] {
+    if critical {
+        b"A thermal zone is over its critical temperature"
+    } else if hot {
+        b"A thermal zone is over its hot temperature, below its critical one"
+    } else if passive {
+        b"A thermal zone has reached the temperature at which the processors are to slow down"
+    } else {
+        b"No thermal zone has reached a trip point"
     }
 }
