@@ -60,6 +60,8 @@ pub struct FakeWire {
     /* The streams a proxy gives this program, when it is not unbounded:
      * a connection through it opens only while fewer are open. */
     pub streams: Option<usize>,
+    /* When set, what the wall clock reads, as YYYYMMDDhhmmss. */
+    pub rtc: Option<u64>,
 }
 
 impl FakeWire {

@@ -51,6 +51,13 @@ pub fn sentence(why: TlsWhy, host: &str) -> String {
         TlsWhy::Tls12Only => String::from(
             "This site only speaks TLS 1.2, which this browser does not support yet.",
         ),
+        TlsWhy::Clock(0) => {
+            String::from("The clock isn't set, so this site can't be checked.")
+        }
+        TlsWhy::Clock(now) => alloc::format!(
+            "The clock is wrong ({}, before this browser was made), so this site can't be checked.",
+            clock(now)
+        ),
         TlsWhy::Cert(Some(CertProblem::UnknownIssuer), _) => String::from(
             "certificate not trusted: it was issued by an authority this browser does not trust",
         ),

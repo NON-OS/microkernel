@@ -14,18 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::browser::fetch::types::{Fetch, Phase, TlsCtx};
+use crate::browser::fetch::types::{Fetch, Phase, TlsCtx, TlsWhy};
 use crate::browser::fetch::wire::Wire;
 use crate::browser::tls13;
 
-/// Send the ClientHello on a connection that has just been accepted.
+/// Send the ClientHello on a connection that has just been accepted, once
+/// the clock can judge the certificate that answers it (clock.rs).
 pub(in crate::browser::fetch) fn hello<W: Wire>(w: &mut W, f: &mut Fetch) {
+    let now = w.rtc_now();
+    if !super::clock::can_judge(now) {
+        f.tls_why = Some(TlsWhy::Clock(now));
+        return f.stop("tls handshake refused");
+    }
     let Some(cf) = tls13::client_flight(f.url.host.as_bytes()) else {
         return f.stop("tls init failed");
     };
     if w.send(f.handle, &cf.record).is_err() {
         return f.stop("send failed");
     }
-    f.tls = Some(TlsCtx::new(cf, w.rtc_now()));
+    f.tls = Some(TlsCtx::new(cf, now));
     f.phase = Phase::TlsFlight;
 }
