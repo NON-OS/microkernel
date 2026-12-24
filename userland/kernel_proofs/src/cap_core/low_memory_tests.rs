@@ -91,7 +91,7 @@ fn world() -> Held {
 
 /// Every table of `h` a step can grow, cut to its length: with the heap
 /// full, any growth needs an allocation, and only room can make it safe.
-fn tight(h: &mut Held) {
+pub(super) fn tight(h: &mut Held) {
     h.tables.shrink_to_fit();
     h.owners.shrink_to_fit();
     h.members.shrink_to_fit();

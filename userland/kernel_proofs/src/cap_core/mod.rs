@@ -87,6 +87,8 @@ mod own_only_tests;
 #[cfg(test)]
 mod pool_full_tests;
 #[cfg(test)]
+mod pressure_load_tests;
+#[cfg(test)]
 mod queue_inv;
 #[cfg(test)]
 mod quota_reuse_tests;
