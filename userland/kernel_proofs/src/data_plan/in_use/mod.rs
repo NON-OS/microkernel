@@ -18,9 +18,11 @@
 //! never offers it. The kernel's record and nonos_blk_client's reading of it
 //! are included by path, so the two are held to one layout.
 
-#[path = "../../../../../src/syscall/microkernel/install_source_in_use.rs"]
-mod kernel;
 #[path = "../../../../nonos_blk_client/src/disks/in_use.rs"]
 mod installer;
+#[path = "../../../../../src/syscall/microkernel/install_source_in_use.rs"]
+mod kernel;
 
+#[cfg(test)]
+mod survey_tests;
 mod tests;
