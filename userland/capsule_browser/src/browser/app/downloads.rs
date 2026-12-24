@@ -18,7 +18,7 @@ use nonos_libc::mk_time_millis;
 
 use crate::browser::omnibox::Change;
 use crate::browser::shell::dl_name::name_of;
-use crate::browser::shell::dl_words::{BACKLOG, TOO_LARGE};
+use crate::browser::shell::dl_words::BACKLOG;
 use crate::browser::shell::downloads::{push, push_failed};
 use crate::browser::shell::types::{DlState, PendingSave};
 use crate::browser::shell::Shell;
@@ -47,20 +47,20 @@ pub(super) fn tick(tabs: &mut Tabs, shell: &mut Shell) -> bool {
 }
 
 /* A tab's download is listed as saving with its body queued, unless the
- * queue is full or the body was too large to keep. */
+ * queue is full or there is no body to keep: too large, or cut off. */
 fn take(state: &mut State, shell: &mut Shell) -> bool {
     let Some(d) = state.downloaded.take() else { return false };
     let at_ms = mk_time_millis();
     match d.body {
-        Some(_) if shell.saving.len() >= MAX_PENDING => {
+        Ok(_) if shell.saving.len() >= MAX_PENDING => {
             push_failed(&mut shell.downloads, &d.url, d.bytes, at_ms, BACKLOG)
         }
-        Some(body) => {
+        Ok(body) => {
             push(&mut shell.downloads, &d.url, d.bytes, at_ms, DlState::Saving);
             let name = name_of(&d.url);
             shell.saving.push(PendingSave { url: d.url, at_ms, name, body });
         }
-        None => push_failed(&mut shell.downloads, &d.url, d.bytes, at_ms, TOO_LARGE),
+        Err(why) => push_failed(&mut shell.downloads, &d.url, d.bytes, at_ms, &why),
     }
     true
 }

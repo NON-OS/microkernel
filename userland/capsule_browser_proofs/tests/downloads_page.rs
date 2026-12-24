@@ -15,15 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The Downloads page at the largest text size: every extension tile is
-//! as wide as its label at that size, so four letters stay inside it.
-//! Its own binary, so the scale and the text size race no other test.
+//! as wide as its label at that size, so four letters stay inside it, and
+//! the page against its golden, one saved, one cut off and one of each
+//! cause a person can act on, each saying why it was not saved and what
+//! to do. Its own binary, so the scale and the text size race no other
+//! test. SETUP_GOLDEN=update refreshes the frame.
 
+#[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
+#[path = "../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+#[path = "../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
+
+use capsule_browser_proofs::browser::pages::body::draw;
 use capsule_browser_proofs::browser::pages::cells::{px, TILE, WIDE_TILE};
 use capsule_browser_proofs::browser::pages::downloads::tile_w;
-use nonos_app_skeleton::measure_ttf;
+use capsule_browser_proofs::browser::shell::dl_words::{cut_off, BACKLOG, OFFLINE, TOO_LARGE};
+use capsule_browser_proofs::browser::shell::downloads::{push, push_failed};
+use capsule_browser_proofs::browser::shell::types::DlState;
+use capsule_browser_proofs::browser::shell::{Page, Shell};
+use capsule_browser_proofs::browser::ui::list_geom::ListGeom;
+use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
+use nonos_toolkit::widgets::Controls;
+
+use golden::check;
+use shot::Shot;
 
 fn exts() -> impl Iterator<Item = String> {
     ["ZIP", "WEBM", "PDF"].into_iter().map(String::from)
@@ -39,5 +61,19 @@ fn the_downloads_page_reads_whole_at_the_largest_text_size() {
     let need = measure_ttf("WEBM", body) + px(TILE) / 4;
     assert!(need > px(WIDE_TILE), "four letters outgrow the tile at the largest size");
     assert_eq!(tile_w(exts()), need, "every tile takes the widest label's width");
+    let mut s = Shell { page: Page::Downloads, ..Shell::default() };
+    let l = &mut s.downloads;
+    push(l, "https://files.example/report.pdf", 812 * 1024, 0, DlState::Saved);
+    push_failed(l, "https://files.example/disk.img", 2 << 20, 1, "no space left");
+    push_failed(l, "https://files.example/big.iso", 9 << 20, 2, TOO_LARGE);
+    push_failed(l, "https://files.example/notes.txt", 4096, 3, OFFLINE);
+    push_failed(l, "https://files.example/song.ogg", 1 << 20, 4, BACKLOG);
+    let cut = cut_off(1536 << 10, Some(3 << 20));
+    push_failed(l, "https://files.example/talk.webm", 1536 << 10, 5, &cut);
+    let (w, h) = (1280u32, 720u32);
+    let mut px = vec![0u32; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    draw(&s, &ListGeom::new(w as i32, h as i32, 0), 0, &mut fb, &mut Controls::new());
+    check("downloads_largest_text", &Shot { w, h, px });
     text_scale::set_steps(1);
 }

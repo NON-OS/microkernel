@@ -52,10 +52,10 @@ fn push_saved_settles_only_the_matching_record() {
 #[test]
 fn received_keeps_a_body_up_to_the_save_cap() {
     let d = received("u".into(), vec![1, 2, 3]);
-    assert_eq!((d.bytes, d.body.as_deref()), (3, Some(&[1u8, 2, 3][..])));
-    assert!(received("u".into(), vec![0; MAX_SAVE]).body.is_some());
+    assert_eq!((d.bytes, d.body.ok()), (3, Some(vec![1u8, 2, 3])));
+    assert!(received("u".into(), vec![0; MAX_SAVE]).body.is_ok());
     let d = received("u".into(), vec![0; MAX_SAVE + 1]);
-    assert_eq!((d.bytes, d.body.is_none()), (MAX_SAVE as u64 + 1, true));
+    assert_eq!((d.bytes, d.body.err()), (MAX_SAVE as u64 + 1, Some("too large".into())));
 }
 
 #[test]

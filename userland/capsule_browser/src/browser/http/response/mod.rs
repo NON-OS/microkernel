@@ -20,6 +20,7 @@ pub mod charset;
 mod codings;
 mod content_length;
 mod decode_body;
+mod download_of;
 mod ends_at_close;
 mod fields;
 mod frame_len;
@@ -37,6 +38,7 @@ mod status_code;
 mod types;
 pub mod undo_coding;
 
+pub use download_of::download_of;
 pub use ends_at_close::ends_at_close;
 pub use fields::each_field;
 pub use frame_len::frame_len;

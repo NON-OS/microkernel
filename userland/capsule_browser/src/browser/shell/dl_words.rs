@@ -21,7 +21,7 @@
 use alloc::format;
 use alloc::string::String;
 
-use super::downloads::MAX_SAVE;
+use super::downloads::{human_bytes, MAX_SAVE};
 
 /// The cause of a body too large to keep.
 pub const TOO_LARGE: &str = "too large";
@@ -33,6 +33,8 @@ pub const OFFLINE: &str = "file server unavailable";
 /// Why a download was not saved, from the cause a save or a fetch gave.
 pub fn cause(code: &str) -> String {
     String::from(match code {
+        /* Already in words, with the bytes that came. */
+        c if c.starts_with("Cut off") => return String::from(c),
         TOO_LARGE => return format!("Larger than {} MB", MAX_SAVE >> 20),
         BACKLOG => "Too many at once",
         OFFLINE => "The file store is not running",
@@ -58,6 +60,16 @@ pub fn next(cause: &str) -> String {
         "The disk could not be written" => "Download it again; if it fails again, check the disk",
         "The disk is full" => "Free some space, then download it again",
         "The Downloads folder refused it" => "Check that /home/Downloads can be written to",
+        c if c.starts_with("Cut off") => "Download it again",
         _ => "Download it again",
     })
+}
+
+/// The cause of a download whose connection closed after `got` bytes of
+/// the `of` its server declared, when it declared them.
+pub fn cut_off(got: u64, of: Option<u64>) -> String {
+    match of {
+        Some(of) => format!("Cut off at {} of {}", human_bytes(got), human_bytes(of)),
+        None => format!("Cut off at {}", human_bytes(got)),
+    }
 }

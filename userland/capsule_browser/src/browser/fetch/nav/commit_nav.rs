@@ -30,6 +30,7 @@ use crate::browser::fetch::{
 };
 use crate::browser::net::mixnet::{silent_now, Network, Way};
 use crate::browser::net::Source;
+use crate::browser::omnibox::should_commit;
 use crate::browser::state::State;
 
 /// Land the navigation `job`. Always a change worth drawing.
@@ -57,7 +58,15 @@ pub(in crate::browser::fetch) fn land_nav(
         (Phase::Decrypt | Phase::Done, Some(raw)) if job.truncated => {
             let why = incomplete::incomplete(&raw);
             trace(w, &job, &alloc::format!("response cut off: {why}"));
+            let live = should_commit(state.ui.nav_gen, state.ui.loading_gen);
             fail::fail(state, &why, &why, again(&mut job));
+            /* A download cut off, and not tried again, is listed as one. */
+            if live && state.pending_nav.is_none() {
+                let url = crate::browser::url::to_string(&job.url);
+                if let Some(d) = crate::browser::shell::downloads::cut(url, &raw) {
+                    state.downloaded = Some(d);
+                }
+            }
             if state.pending_nav.is_none() {
                 teardown(state, w);
             }
