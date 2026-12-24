@@ -29,6 +29,12 @@ use crate::setup::prime::peers::Peers;
 use crate::setup::prime::run::build_context::build_context;
 use crate::state::Context;
 
+/// What the shell reads of the battery on this thread, for a frame that shows one.
+pub use nonos_libc::set_battery_state;
+
+/// The chosen Text size the shell grows its lines by, for a frame at another.
+pub use nonos_toolkit::font::ttf::text_scale;
+
 pub struct Desk {
     pub desk: Vec<u32>,
     pub chrome: Vec<u32>,

@@ -12,8 +12,8 @@ boot. It mounts these whole by `#[path]`:
 - the placement of the window manager (`cascade`, `clamp_to_display`).
 
 `libc_shim` answers their kernel calls from one fixed machine: 9 processes,
-a measured boot, 24 October 2026 10:00, no battery, the display mode and
-driver a test picks, and nothing else running. The libc files that make no
+a measured boot, 24 October 2026 10:00, no battery unless a test sets
+one, the display mode and driver a test picks, and nothing else running. The libc files that make no
 call (the procstat header, the worker handoff, the deadline) are mounted
 unchanged. `policy_shim` stands in for an absent policy store. These frames
 prove layout and rendering only, never the values shown. A scene of

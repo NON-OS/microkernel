@@ -17,10 +17,13 @@
 //! The desktop with its first and its third menubar menu open, with the
 //! menu of the desk open, and asking whether to power off, each drawn on
 //! the canvas of a 1080p, 1440p and 2160p panel at the scale the shell
-//! picks for it.
+//! picks for it. Then the bar with its battery tooltip open, the battery
+//! low at the largest Text size and charging at the usual, on the 1080p
+//! canvas: the top quarter of the frame, where the bar and its tooltip are.
 
-use desktop_screen_proofs::desk::paint_seen;
+use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
 use desktop_screen_proofs::render::ui_font::set_scale;
+use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
 use desktop_screen_proofs::state::Context;
 
 use crate::golden::check;
@@ -44,6 +47,31 @@ fn desk_menu(c: &mut Context) {
 
 fn power_off(c: &mut Context) {
     c.trusted.power_off.ask();
+}
+
+/// The battery state word's bits, as the kernel reports them (MkBatteryStatus
+/// form 1): present, charging, the charger in, and the charger known.
+const PRESENT: i64 = 1 << 8;
+const CHARGING: i64 = 1 << 9;
+const AC_ONLINE: i64 = 1 << 11;
+const AC_KNOWN: i64 = 1 << 12;
+
+/// The battery frames: a name, the Text size step (the largest when none),
+/// and the battery word: 8% with the charger out, 57% charging.
+const BATTERY: [(&str, Option<u8>, i64); 2] = [
+    ("desktop_05_battery_tip_low_largest", None, 8 | PRESENT | AC_KNOWN),
+    ("desktop_06_battery_tip_charging", Some(1), 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN),
+];
+
+/// The pointer on the bar's battery, its tooltip showing.
+fn battery_tip(c: &mut Context) {
+    c.bar_tip = Some(BarIcon::Battery);
+}
+
+/// The top quarter of `s`: the bar, and a tooltip below it.
+fn top(s: Shot) -> Shot {
+    let h = s.h / 4;
+    Shot { w: s.w, h, px: s.px[..(s.w * h) as usize].to_vec() }
 }
 
 /// A frame name and the state it is drawn in.
@@ -83,4 +111,11 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
             check(name, &shot(canvas, state));
         }
     }
+    for (name, step, word) in BATTERY {
+        text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
+        set_battery_state(word);
+        check(name, &top(shot(CANVASES[0], battery_tip)));
+    }
+    text_scale::set_steps(1);
+    set_battery_state(-19);
 }

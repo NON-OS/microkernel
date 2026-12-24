@@ -17,9 +17,12 @@
 //! The lock screen locked, typed into, checking, after wrong entries with a
 //! wait, with the keyring silent, and the prompts that choose and change the
 //! passphrase, each drawn on the canvas of a 1080p, 1440p and 2160p panel at
-//! the scale the shell picks for it.
+//! the scale the shell picks for it. Then the battery under the field:
+//! low at the largest Text size and charging at the usual, on the 1080p
+//! canvas, and nothing at all where there is no battery, as in every frame
+//! above.
 
-use lock_screen_proofs::desk::paint_seen;
+use lock_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
 use lock_screen_proofs::render::ui_font::set_scale;
 use lock_screen_proofs::state::lock::keys::KEY_ENTER;
 use lock_screen_proofs::state::lock::{Checked, Choose, Purpose};
@@ -74,6 +77,24 @@ fn choose_change(c: &mut Context) {
     c.lock.choose = Some(Choose::new(Purpose::Change));
 }
 
+/// The battery state word's bits, as the kernel reports them (MkBatteryStatus
+/// form 1): present, charging, the charger in, and the charger known.
+const PRESENT: i64 = 1 << 8;
+const CHARGING: i64 = 1 << 9;
+const AC_ONLINE: i64 = 1 << 11;
+const AC_KNOWN: i64 = 1 << 12;
+
+/// 8%, the charger known and out: low.
+const LOW: i64 = 8 | PRESENT | AC_KNOWN;
+
+/// 57%, on the charger and charging.
+const ON_CHARGE: i64 = 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN;
+
+/// The battery frames: a name, the Text size step (the largest when none),
+/// and the battery word.
+const BATTERY: [(&str, Option<u8>, i64); 2] =
+    [("lock_08_battery_low_largest", None, LOW), ("lock_09_battery_charging", Some(1), ON_CHARGE)];
+
 /// A frame name and the state it is drawn in.
 type Drawn = (&'static str, fn(&mut Context));
 
@@ -114,4 +135,11 @@ fn the_lock_screen_and_its_prompts_match_their_goldens_on_each_canvas() {
             check(name, &shot(canvas, state));
         }
     }
+    for (name, step, word) in BATTERY {
+        text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
+        set_battery_state(word);
+        check(name, &shot(CANVASES[0], locked));
+    }
+    text_scale::set_steps(1);
+    set_battery_state(-19);
 }
