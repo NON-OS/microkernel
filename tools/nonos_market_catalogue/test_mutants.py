@@ -49,7 +49,7 @@ JOBS = max(1, int(os.environ.get("NONOS_MUTANT_JOBS", min(4, os.cpu_count() or 1
 def suite(tree: Path) -> int:
     """The exit status of the suite in `tree`, this test left out; a hang fails."""
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s",
                                "tools/nonos_market_catalogue", "-t", "tools"], cwd=tree,
                               env=dict(os.environ, NONOS_IN_MUTANT="1"),
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=120).returncode

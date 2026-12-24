@@ -47,7 +47,7 @@ MUTANTS = json.loads((HERE / "mutants.json").read_text())
 def keys_suite(tree: Path) -> int:
     """The keys and caption suites' exit status in `tree`; a hang fails."""
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", *SUITES],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", *SUITES],
                               cwd=tree, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=60).returncode
     except subprocess.TimeoutExpired:

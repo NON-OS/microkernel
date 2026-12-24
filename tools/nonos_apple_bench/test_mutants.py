@@ -50,7 +50,7 @@ def suites(mutant=None):
             if text.count(mutant["old"]) != 1:
                 return None
             path.write_text(text.replace(mutant["old"], mutant["new"]))
-        return subprocess.run([sys.executable, "-m", "unittest", "-f", *(f"{HERE.name}.{s}" for s in SUITES)],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "-f", *(f"{HERE.name}.{s}" for s in SUITES)],
                               cwd=package.parent, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
 

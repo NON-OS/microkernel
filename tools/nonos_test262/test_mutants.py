@@ -41,7 +41,7 @@ MUTANTS = json.loads((HERE / "mutants.json").read_text())
 def suites(tree: Path) -> int:
     """The exit status of the suites in `tree`; a hang fails."""
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", *SUITES], cwd=tree / "tools",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", *SUITES], cwd=tree / "tools",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=120).returncode
     except subprocess.TimeoutExpired:

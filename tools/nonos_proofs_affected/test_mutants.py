@@ -22,7 +22,7 @@ SUITES = [f"nonos_proofs_affected.{p.stem}" for p in sorted(HERE.glob("test_*.py
 
 def suite(tree):
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", *SUITES], cwd=tree / "tools",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", *SUITES], cwd=tree / "tools",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               timeout=300, check=False).returncode
     except subprocess.TimeoutExpired:

@@ -40,7 +40,7 @@ LINKED = ("src", "userland", "nonos-mk")
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "-f", *SUITES],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "-f", *SUITES],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

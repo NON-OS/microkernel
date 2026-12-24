@@ -37,7 +37,7 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py", "tools/no
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_drive.test_batch"],
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_drive.test_batch"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

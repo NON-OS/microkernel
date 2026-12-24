@@ -42,7 +42,7 @@ LINKED = ("src",)
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_own_image.test_guards",
+        return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_own_image.test_guards",
                                "nonos_own_image.test_own", "nonos_own_image.test_cargo",
                                "nonos_own_image.test_ceiling"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
