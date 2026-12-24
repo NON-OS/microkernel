@@ -1511,6 +1511,10 @@
       "target": "copy_unmapped"
     },
     {
+      "crate": "userland/usercopy_proofs",
+      "target": "data_calls"
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "wx_calls"
     },

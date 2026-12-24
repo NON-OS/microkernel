@@ -368,3 +368,104 @@ mod object {
         assert!(bytes(frame, PAGE).iter().all(|&b| b == 3));
     }
 }
+
+mod image {
+    use crate::heap::{live, refusing};
+    use crate::model::{bytes, unmap, Space, BLOCK, PAGE, USER_RW};
+    use crate::syscall::caps::hold_permissions;
+    use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM};
+    use crate::syscall::microkernel::image::{copy_in, digest_in, within_own_authority};
+
+    const BASE: u64 = 0x40_0000;
+
+    /// A space with one 2 MiB block from BASE, its bytes counting up.
+    fn block() -> (Space, &'static mut [u8]) {
+        let space = Space::fresh();
+        let frame = space.map(BASE, BLOCK, USER_RW, true);
+        let all = bytes(frame, BLOCK);
+        for (i, b) in all.iter_mut().enumerate() {
+            *b = (i % 251) as u8;
+        }
+        (space, all)
+    }
+
+    #[test]
+    fn an_image_is_digested_whole_across_its_chunks() {
+        let (_space, all) = block();
+        for (at, len) in [(0, 1), (7, 4095), (100, (1 << 20) + 5000), (0, BLOCK)] {
+            let want = *blake3::hash(&all[at as usize..(at + len) as usize]).as_bytes();
+            assert_eq!(digest_in(BASE + at, len), Ok(want), "at {at} len {len}");
+        }
+    }
+
+    #[test]
+    fn a_length_out_of_bounds_asks_no_heap() {
+        let (_space, _all) = block();
+        for len in [0, (256 << 20) + 1, u64::MAX] {
+            let (got, asked) = refusing(|| digest_in(BASE, len));
+            assert_eq!((got, asked), (Err(ERRNO_INVAL), 0), "len {len}");
+        }
+        let (got, asked) = refusing(|| digest_in(BASE, 4096));
+        assert_eq!((got, asked), (Err(ERRNO_NOMEM), 1), "a chunk the heap refuses");
+    }
+
+    #[test]
+    fn an_image_the_caller_does_not_hold_is_efault_and_holds_nothing() {
+        let (_space, _all) = block();
+        let start = live();
+        for (ptr, len) in [
+            (BASE + BLOCK, 64),
+            (BASE + BLOCK - 64, 128),
+            (BASE, BLOCK + 1),
+            (0, 64),
+            (0xFFFF_8000_0000_0000, 4096),
+            (u64::MAX - 63, 128),
+        ] {
+            assert_eq!(digest_in(ptr, len), Err(ERRNO_FAULT), "ptr {ptr:#x} len {len}");
+            assert_eq!(live(), start, "ptr {ptr:#x} len {len}");
+        }
+    }
+
+    #[test]
+    fn an_image_unmapped_while_it_is_digested_is_efault() {
+        let space = Space::fresh();
+        space.map(BASE, PAGE, USER_RW, true);
+        assert!(digest_in(BASE, PAGE).is_ok());
+        space.on_serve(|n| {
+            if n == 1 {
+                unmap(BASE);
+            }
+        });
+        assert_eq!(digest_in(BASE, PAGE), Err(ERRNO_FAULT), "unmapped before its read");
+    }
+
+    #[test]
+    fn a_copy_in_refused_by_its_words_asks_no_heap() {
+        let (_space, all) = block();
+        for (ptr, len, cap, want) in [
+            (BASE, 0, 64, ERRNO_INVAL),
+            (BASE, 65, 64, ERRNO_INVAL),
+            (BASE, u64::MAX, 64, ERRNO_INVAL),
+            (BASE + BLOCK, 16, 64, ERRNO_FAULT),
+            (BASE + BLOCK - 8, 16, 64, ERRNO_FAULT),
+            (0, 16, 64, ERRNO_FAULT),
+        ] {
+            let (got, asked) = refusing(|| copy_in(ptr, len, cap));
+            assert_eq!((got, asked), (Err(want), 0), "ptr {ptr:#x} len {len} cap {cap}");
+        }
+        let (got, asked) = refusing(|| copy_in(BASE, 64, 64));
+        assert_eq!((got, asked), (Err(ERRNO_NOMEM), 1));
+        assert_eq!(copy_in(BASE + 3, 64, 64).as_deref(), Ok(&all[3..67]));
+    }
+
+    #[test]
+    fn a_caller_asks_only_the_bits_it_holds() {
+        hold_permissions(0b1010);
+        let asked = [0, 0b1000, 0b0010, 0b1010, 0b0100, 0b1110, u64::MAX];
+        let got = asked.map(within_own_authority);
+        hold_permissions(0);
+        assert_eq!(got, [true, true, true, true, false, false, false]);
+        assert!(within_own_authority(0));
+        assert!(!within_own_authority(1));
+    }
+}

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The rights of the caller, as a call asks for them: each thread holds
 //! StoreWrite, UserFiles and the rights of both drive roles unless a test
-//! takes them.
+//! takes them, and the capability bits a test gives it, none at first.
 
 use std::cell::Cell;
 
@@ -9,9 +9,13 @@ thread_local! {
     static STORE_WRITE: Cell<bool> = const { Cell::new(true) };
     static DRIVE_ROLES: Cell<u8> = const { Cell::new(0b110) };
     static USER_FILES: Cell<bool> = const { Cell::new(true) };
+    static PERMISSIONS: Cell<u64> = const { Cell::new(0) };
 }
 
-pub struct Caps;
+pub struct Caps {
+    /// The capability bits held, as `capabilities::caps_to_bits` reads them.
+    pub permissions: u64,
+}
 
 impl Caps {
     pub fn can_store_write(&self) -> bool {
@@ -28,7 +32,7 @@ impl Caps {
 }
 
 pub fn current_caps_or_default() -> Caps {
-    Caps
+    Caps { permissions: PERMISSIONS.with(Cell::get) }
 }
 
 /// Give this thread StoreWrite, or take it away.
@@ -44,4 +48,9 @@ pub fn hold_drive_roles(bits: u8) {
 /// Give this thread UserFiles, or take it away.
 pub fn hold_user_files(on: bool) {
     USER_FILES.with(|u| u.set(on));
+}
+
+/// The capability bits this thread holds.
+pub fn hold_permissions(bits: u64) {
+    PERMISSIONS.with(|p| p.set(bits));
 }

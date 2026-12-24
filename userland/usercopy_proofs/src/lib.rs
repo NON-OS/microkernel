@@ -21,6 +21,12 @@
 extern crate alloc;
 
 pub mod arch;
+/// The capabilities of a caller as bits: here they are held as bits already.
+pub mod capabilities {
+    pub fn caps_to_bits(held: &u64) -> u64 {
+        *held
+    }
+}
 pub mod check;
 pub mod fs;
 #[path = "hardware.rs"]

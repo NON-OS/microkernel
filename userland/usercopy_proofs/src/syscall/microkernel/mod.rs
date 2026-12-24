@@ -1,11 +1,32 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The microkernel calls whose buffers are taken fallibly, as they ship:
-//! the payload of an IPC send, the bounce of a data read, MkStoreRead and
-//! MkDriveRead.
+//! the payload of an IPC send, the bounce of a data read, MkStoreRead,
+//! MkDriveRead, and the image digest and copy local_image gives the local
+//! sign, verify and grant calls.
 #[path = "../../../../../src/syscall/microkernel/drive_read.rs"]
 mod drive_read;
 #[path = "../../../../../src/syscall/microkernel/errnos.rs"]
 pub mod errnos;
+/// local_image as it ships, its digest/ beside it.
+#[path = "../../../../../src/syscall/microkernel"]
+pub mod image {
+    mod local_image;
+
+    /// The BLAKE3 of `len` bytes from `ptr`, read in chunks of at most 1 MiB.
+    pub fn digest_in(ptr: u64, len: u64) -> Result<[u8; 32], i64> {
+        local_image::digest_in(ptr, len)
+    }
+
+    /// `len` bytes from `ptr`, at most `cap`.
+    pub fn copy_in(ptr: u64, len: u64, cap: usize) -> Result<alloc::vec::Vec<u8>, i64> {
+        local_image::copy_in(ptr, len, cap)
+    }
+
+    /// Whether `caps` asks only for bits the caller holds.
+    pub fn within_own_authority(caps: u64) -> bool {
+        local_image::within_own_authority(caps)
+    }
+}
 #[path = "../../../../../src/syscall/microkernel/ipc/payload_in.rs"]
 mod payload_in;
 #[path = "../../../../../src/syscall/microkernel/refusal_tally.rs"]

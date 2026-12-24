@@ -1,14 +1,15 @@
 # usercopy_proofs fuzz
 
 cargo-fuzz targets for the user memory copies of [usercopy_proofs](../README.md), over the
-host page tables of [`model.rs`](../src/model.rs) ([`Cargo.toml:31`](Cargo.toml#L31 "usercopy_proofs")).
+host page tables of [`model.rs`](../src/model.rs) ([`Cargo.toml:17`](Cargo.toml#L17 "usercopy_proofs")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`copy_paths`](fuzz_targets/copy_paths.rs#L26 "fuzz_target!(") | Any bytes as a window of user pages (absent, readable, writable, the kernel's alone or a device window) and ranges near it, at the top of user space, in the kernel half or wrapping, through every copy path of `src/usercopy` as it ships ([`check.rs:168`](../src/check.rs#L168 "pub fn paths")): each answer is the one an independent reading of the policy and the page states gives, an accepted copy moves exactly its range, and a refused one moves no byte either way. | nightly ([list](../../../fuzz/targets.json)) |
-| [`copy_unmapped`](fuzz_targets/copy_unmapped.rs#L26 "fuzz_target!(") | Any bytes as a copy over a run of user pages, one of which another CPU unmaps at a serve point while it runs ([`check.rs:256`](../src/check.rs#L256 "pub fn unmapped")): no byte reaches the frame after it left, a refused copy has moved a prefix and nothing else, and a reader answers with every byte or none. | nightly ([list](../../../fuzz/targets.json)) |
+| [`copy_paths`](fuzz_targets/copy_paths.rs#L26 "fuzz_target!(") | Any bytes as a window of user pages (absent, readable, writable, the kernel's alone or a device window) and ranges near it, at the top of user space, in the kernel half or wrapping, through every copy path of `src/usercopy` as it ships ([`check.rs:175`](../src/check.rs#L175 "pub fn paths")): each answer is the one an independent reading of the policy and the page states gives, an accepted copy moves exactly its range, and a refused one moves no byte either way. | nightly ([list](../../../fuzz/targets.json)) |
+| [`copy_unmapped`](fuzz_targets/copy_unmapped.rs#L26 "fuzz_target!(") | Any bytes as a copy over a run of user pages, one of which another CPU unmaps at a serve point while it runs ([`check.rs:263`](../src/check.rs#L263 "pub fn unmapped")): no byte reaches the frame after it left, a refused copy has moved a prefix and nothing else, and a reader answers with every byte or none. | nightly ([list](../../../fuzz/targets.json)) |
+| [`data_calls`](fuzz_targets/data_calls.rs#L27 "fuzz_target!(") | Any bytes as a window of user pages and the user object calls and the image copy and digest of `src/syscall/microkernel/local_image.rs` on ranges near it ([`data.rs:24`](../src/check/data.rs#L24 "pub fn data_calls")): each answer is the one the call's words, the policy and the page states give, a put keeps exactly the caller's bytes, a read writes exactly what it answers, and a refused call moves no byte either way. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

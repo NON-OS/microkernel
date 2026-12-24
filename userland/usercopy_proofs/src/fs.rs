@@ -55,6 +55,11 @@ pub mod blockfs_volume {
         OPEN.with(|o| o.set(on));
     }
 
+    /// Take every object of this thread away.
+    pub fn empty() {
+        OBJECTS.with(|o| o.set([None; SLOTS]));
+    }
+
     /// The object calls this thread made of the volume.
     pub fn touches() -> usize {
         TOUCHES.with(Cell::get)
