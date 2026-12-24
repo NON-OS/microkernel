@@ -61,6 +61,8 @@ version = "0.0.0"
 dependencies = [
  "intel_display_proofs",
  "libfuzzer-sys",
+ "nonos_edid",
+ "nonos_modes",
 ]
 
 [[package]]
