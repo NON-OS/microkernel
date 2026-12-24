@@ -26,6 +26,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::paint::{measure_ttf, measure_ttf_mono};
 
 use super::style::*;
+use super::words::wrap;
 
 const WIDTH: u32 = 420;
 const ROW: u32 = 20;
@@ -72,36 +73,6 @@ fn peer_words(p: &PeerLine) -> (&str, String) {
         (false, None) => format!("{} records", p.records),
     };
     (name, holds)
-}
-
-/// `text` in lines no wider than `room`, broken at spaces; a word that has
-/// no room on a line of its own, such as a name with no space in it, is
-/// broken between two characters.
-pub fn wrap(text: &str, room: i32) -> Vec<String> {
-    let fits = |t: &str| measure_ttf(t, small()) <= room;
-    let mut lines: Vec<String> = Vec::new();
-    let mut line = String::new();
-    for word in text.split_whitespace() {
-        let next = if line.is_empty() { String::from(word) } else { format!("{line} {word}") };
-        if fits(&next) {
-            line = next;
-            continue;
-        }
-        if !line.is_empty() {
-            lines.push(core::mem::take(&mut line));
-        }
-        for ch in word.chars() {
-            line.push(ch);
-            if !fits(&line) && line.chars().count() > 1 {
-                line.pop();
-                lines.push(core::mem::replace(&mut line, String::from(ch)));
-            }
-        }
-    }
-    if !line.is_empty() || lines.is_empty() {
-        lines.push(line);
-    }
-    lines
 }
 
 /// The lines of a peer in a list `room` wide: one where it fits, else its

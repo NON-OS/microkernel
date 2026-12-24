@@ -17,21 +17,47 @@
 //! with how many there have been, until it is old.
 
 use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 
 use super::style::*;
 use crate::city::fault::Fault;
 
-pub fn paint(fb: &mut PaintBuffer, fault: Fault, count: u32) {
-    let text = match count {
+/// What the pill says of `fault`, raised `count` times.
+pub fn text(fault: Fault, count: u32) -> String {
+    match count {
         1 => format!("{}: {}.", fault.what(), fault.why()),
         n => format!("{}: {}. ({n} so far)", fault.what(), fault.why()),
-    };
-    let w = fb.measure_ttf(&text, small()).max(0) as u32 + pad() * 2;
-    // Just over the time slider, which sits over the keys.
-    let keys = super::keys::band(fb.width);
-    let y = fb.height.saturating_sub(margin() + super::slider::height() + px(keys + 8 + 28));
-    glass(fb, margin(), y, w, px(28));
-    fb.text_ttf((margin() + pad()) as i32, y as i32 + off(7), &text, EMBER, small());
+    }
+}
+
+/// The pill's lines in a window `width` wide: one, as wide as its words,
+/// where they fit across the window; else broken at spaces.
+pub fn lines(text: &str, width: u32) -> Vec<String> {
+    let room = width.saturating_sub(2 * margin() + 2 * pad()) as i32;
+    super::words::wrap(text, room)
+}
+
+/// The pill's place in a window `width` by `height`, for `lines` lines of
+/// `widest` pixels: its foot just over the time slider, which sits over the
+/// keys, and growing upward a line at a time.
+pub fn rect(width: u32, height: u32, n: usize, widest: u32) -> super::layout::Rect {
+    let keys = super::keys::band(width);
+    let tall = 28 + 18 * n.saturating_sub(1) as u32;
+    let y = height.saturating_sub(margin() + super::slider::height() + px(keys + 8 + tall));
+    (margin(), y.max(margin()), widest + pad() * 2, px(tall))
+}
+
+pub fn paint(fb: &mut PaintBuffer, fault: Fault, count: u32) {
+    let text = text(fault, count);
+    let lines = lines(&text, fb.width);
+    let widest = lines.iter().map(|l| fb.measure_ttf(l, small()).max(0) as u32).max().unwrap_or(0);
+    let (x, y, w, h) = rect(fb.width, fb.height, lines.len(), widest);
+    glass(fb, x, y, w, h);
+    for (i, line) in lines.iter().enumerate() {
+        let ly = y as i32 + off(7 + 18 * i as i32);
+        fb.text_ttf((x + pad()) as i32, ly, line, EMBER, small());
+    }
 }
