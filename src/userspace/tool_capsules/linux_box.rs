@@ -52,6 +52,10 @@ pub(super) fn run(argv: &[u8]) -> Result<u32, i64> {
     }
     let raw: alloc::vec::Vec<&[u8]> = argv.split(|&b| b == 0).collect();
     let words = super::box_words::box_words(&raw).ok_or(ERRNO_INVAL)?;
+    // Past the install bound it is E2BIG, as for the `linux` command.
+    if !crate::process::core::argv_bound::fits(&words) {
+        return Err(crate::process::core::start_env::EnvRefused::TooBig.errno());
+    }
     crate::userspace::capsule_linux_box::spawn_box(words).map_err(|e| {
         let line = alloc::format!("linux box spawn failed: {e:?}");
         crate::sys::boot_log::error(&line);

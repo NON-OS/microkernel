@@ -41,7 +41,7 @@ pub fn init() {
     let mut buf = [0u8; nonos_libc::ARGV_BYTES_MAX];
     let n = args_into(&mut buf[..]);
     if super::heap_choice::first_word(&buf, n).is_none() && n > 0 {
-        let line = b"[LINUX] arguments longer than 4 KiB: taking the run heap\n";
+        let line = b"[LINUX] arguments longer than 32 KiB: taking the run heap\n";
         let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     if super::heap_choice::is_install(&buf, n) {

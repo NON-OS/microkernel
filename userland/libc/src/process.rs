@@ -50,7 +50,7 @@ pub extern "C" fn mk_getpid() -> u32 {
 
 /// The most bytes an argv joins to, the ARGV_BYTES_MAX of the kernel (pinned equal
 /// by scripts/check_argv_bound.py): a buffer this size holds any argv.
-pub const ARGV_BYTES_MAX: usize = 4096;
+pub const ARGV_BYTES_MAX: usize = 32768;
 
 pub extern "C" fn mk_args(buf: *mut u8, len: usize) -> i64 {
     // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is

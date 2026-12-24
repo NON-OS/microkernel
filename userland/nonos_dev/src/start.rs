@@ -22,7 +22,7 @@
 use alloc::vec::Vec;
 
 /// The kernel bound on the blob (ARGV_BYTES_MAX).
-pub const ARGV_MAX: usize = 4096;
+pub const ARGV_MAX: usize = 32768;
 
 /// The room the kernel keeps beside a header for the `hwcap=` and `hwcap2=`
 /// words it puts there on aarch64, on every arch
@@ -31,10 +31,14 @@ pub const ARGV_MAX: usize = 4096;
 const HWCAP_WORDS: usize = "hwcap=".len() + 17 + "hwcap2=".len() + 17;
 const HEADED_MAX: usize = ARGV_MAX - HWCAP_WORDS;
 
+/// The kernel bound on the words of the blob (`ARGV_WORDS_MAX`); a header
+/// keeps two of them free for those hwcap words.
+pub const WORDS_MAX: usize = 1024;
+
 /// The blob for a program started in `cwd` with `env` (its `NAME=VALUE`
 /// words, which the kernel checks) and `args` (its name first); None when a
-/// word holds a NUL or the blob passes `ARGV_MAX`, less `HWCAP_WORDS` with a
-/// header. With no `cwd` and no `env` there is no header, so a load through
+/// word holds a NUL, the blob passes `ARGV_MAX`, or its words `WORDS_MAX`,
+/// less the room of the hwcap words with a header. With no `cwd` and no `env` there is no header, so a load through
 /// the installer that is given nothing sends the arguments it sent before
 /// the header existed.
 pub fn start_blob(cwd: Option<&[u8]>, env: &[&[u8]], args: &[&[u8]]) -> Option<Vec<u8>> {
@@ -52,8 +56,9 @@ pub fn start_blob(cwd: Option<&[u8]>, env: &[&[u8]], args: &[&[u8]]) -> Option<V
     if words.iter().any(|w| w.contains(&0)) {
         return None;
     }
+    let (bytes, count) = if headed { (HEADED_MAX, WORDS_MAX - 2) } else { (ARGV_MAX, WORDS_MAX) };
     let blob = words.join(&0u8);
-    (blob.len() <= if headed { HEADED_MAX } else { ARGV_MAX }).then_some(blob)
+    (blob.len() <= bytes && words.len() <= count).then_some(blob)
 }
 
 /// The line `nonos dev run` says when the kernel refuses to start `name`

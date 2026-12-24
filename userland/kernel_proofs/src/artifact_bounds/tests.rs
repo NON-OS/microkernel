@@ -85,8 +85,9 @@ fn the_largest_trailer_the_parser_takes_fits() {
 #[test]
 fn args_match_argv() {
     // MkProcSpawn refused args past ARGV_BYTES_MAX before; MkCapsuleLoad now
-    // does the same, where it once copied 16 MiB to drop them at spawn.
-    assert_eq!(ARGS_MAX, 4096);
+    // does the same, where it once copied 16 MiB to drop them at spawn. 32 KiB
+    // holds a start header full to its bounds with room for the arguments.
+    assert_eq!(ARGS_MAX, 32768);
     assert_eq!(ELF_MAX, 16 * 1024 * 1024);
 }
 

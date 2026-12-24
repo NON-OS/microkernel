@@ -20,7 +20,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::argv_bound::{fits, joined_len, ARGV_BYTES_MAX};
+use crate::argv_bound::{fits, joined_len, ARGV_BYTES_MAX, ARGV_WORDS_MAX};
 
 fn words(parts: &[&str]) -> Vec<String> {
     parts.iter().map(|p| String::from(*p)).collect()
@@ -52,4 +52,14 @@ fn an_argv_one_byte_past_the_bound_is_refused() {
     assert!(fits(&at));
     let past = words(&[&"x".repeat(ARGV_BYTES_MAX - 1), "y"]);
     assert!(!fits(&past));
+}
+
+#[test]
+fn an_argv_one_word_past_the_bound_is_refused() {
+    let at = vec![String::new(); ARGV_WORDS_MAX];
+    assert!(joined_len(&at) < ARGV_BYTES_MAX && fits(&at), "{ARGV_WORDS_MAX} empty words");
+    let past = vec![String::new(); ARGV_WORDS_MAX + 1];
+    assert!(joined_len(&past) < ARGV_BYTES_MAX, "inside the bytes");
+    assert!(!fits(&past), "one word past");
+    assert_eq!(ARGV_WORDS_MAX + 1, 1025, "the slots of crt1, terminator among them");
 }

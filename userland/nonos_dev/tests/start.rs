@@ -16,7 +16,7 @@
 //! The start blob, byte for byte as nonos-std writes one, and refused where
 //! the kernel would refuse it.
 
-use nonos_dev::{start_blob, ARGV_MAX};
+use nonos_dev::{start_blob, ARGV_MAX, WORDS_MAX};
 
 #[test]
 fn the_blob_nonos_std_writes() {
@@ -55,4 +55,16 @@ fn with_no_cwd_the_header_holds_the_environment_alone() {
     assert_eq!(blob, b"\x01nonos-start/1\0env=HOME=/home/nonos\0\x01\0sd\0-v".to_vec());
     let bare = start_blob(None, &[], &[b"sd", b"-v", b""]).unwrap();
     assert_eq!(bare, b"sd\0-v\0".to_vec(), "given nothing, no header");
+}
+
+#[test]
+fn words_past_the_kernel_bound_are_refused() {
+    let one: &[u8] = b"a";
+    let args = vec![one; WORDS_MAX];
+    assert!(start_blob(None, &[], &args).is_some(), "no header: every word");
+    assert_eq!(start_blob(None, &[], &vec![one; WORDS_MAX + 1]), None);
+    // The magic, cwd and end words, and two free for the hwcap words.
+    let fit = vec![one; WORDS_MAX - 5];
+    assert!(start_blob(Some(&b"/a"[..]), &[], &fit).is_some(), "fits to the word");
+    assert_eq!(start_blob(Some(&b"/a"[..]), &[], &vec![one; WORDS_MAX - 4]), None);
 }

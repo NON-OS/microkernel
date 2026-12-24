@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one way the argv of a process is set: within ARGV_BYTES_MAX, or not at all.
+//! The one way the argv of a process is set: within `ARGV_BYTES_MAX` and
+//! `ARGV_WORDS_MAX`, or not at all.
 //! An argv past the bound is said on serial and refused, and the process keeps
 //! an empty argv, so nothing runs on a cut one (`argv_bound`).
 
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::argv_bound::{fits, joined_len, ARGV_BYTES_MAX};
+use super::argv_bound::{fits, joined_len, ARGV_BYTES_MAX, ARGV_WORDS_MAX};
 
 /// Sets `pid` argv to `words`, or refuses them: false when they pass the
 /// bound or the pid is gone. On aarch64 a native start header gets the
@@ -30,8 +31,10 @@ pub fn set_argv(pid: u32, words: Vec<String>) -> bool {
     #[cfg(target_arch = "aarch64")]
     let words = with_hwcaps(words);
     if !fits(&words) {
-        let n = joined_len(&words);
-        crate::log_warn!("[SPAWN] argv of {n} bytes passes {ARGV_BYTES_MAX}: refused");
+        let (n, w) = (joined_len(&words), words.len());
+        crate::log_warn!(
+            "[SPAWN] argv of {n} bytes, {w} words passes {ARGV_BYTES_MAX}, {ARGV_WORDS_MAX}: refused"
+        );
         return false;
     }
     crate::process::with_process(pid, |pcb| *pcb.argv.lock() = words).is_some()

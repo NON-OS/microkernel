@@ -10,16 +10,18 @@
 
 use alloc::{string::String, vec::Vec};
 
-use super::argv_bound::ARGV_BYTES_MAX;
+use super::argv_bound::{joined_len, ARGV_BYTES_MAX, ARGV_WORDS_MAX};
 use super::start_env::{entries, EnvRefused, StartEnv, ENV_BYTES_MAX, ENV_VARS_MAX};
 
-const MAGIC: &str = "\u{1}nonos-start/1";
+pub(super) const MAGIC: &str = "\u{1}nonos-start/1";
 const END: &str = "\u{1}";
 const ENV_WORD: &str = "env=";
 /// What `set_argv` puts after the magic word on aarch64 (`cpu/start_words.rs`),
 /// `hwcap=` and `hwcap2=` with 16 hex digits and a NUL each, kept free on
 /// every arch so the fit is one rule.
 const HWCAP_WORDS: usize = "hwcap=".len() + 17 + "hwcap2=".len() + 17;
+/// Those words, counted against `ARGV_WORDS_MAX` beside a header.
+pub(super) const HWCAP_COUNT: usize = 2;
 
 // A header full to every bound still leaves the arguments room in the blob.
 const _: () = assert!(
@@ -32,6 +34,8 @@ const _: () = assert!(
         + 1024
         <= ARGV_BYTES_MAX
 );
+// And leaves the arguments words: the magic, the end and hwcap words.
+const _: () = assert!(2 + ENV_VARS_MAX + HWCAP_COUNT + 512 <= ARGV_WORDS_MAX);
 
 impl StartEnv {
     /// The `env=` words of a leading start header in `argv`, the words as the
@@ -69,6 +73,13 @@ impl StartEnv {
             });
         let header = if self.0.is_empty() { Some(0) } else { header };
         matches!(header.and_then(|h| h.checked_add(args_len)), Some(n) if n <= ARGV_BYTES_MAX)
+    }
+
+    /// Whether their header and the words `user` fit both bounds of an argv.
+    #[must_use]
+    pub fn fits_with(&self, user: &[String]) -> bool {
+        let header = if self.0.is_empty() { 0 } else { 2 + self.0.len() + HWCAP_COUNT };
+        self.fits_beside(joined_len(user)) && header + user.len() <= ARGV_WORDS_MAX
     }
 
     /// `user` behind a header of these variables, or `user` as it is for none.

@@ -65,8 +65,11 @@ This page lists the first half of the known limits that are not the library to f
   manifest. A child is a signed program in the store, its four files beside
   each other (`.elf`, `.nonos_id_cert.bin`, `.manifest.bin`,
   `.zk_trailer.bin`). The environment, working directory and arguments
-  travel in a start blob of at most 4096 bytes: beyond that, posix_spawn
-  fails with E2BIG. The streams of the child take the kernel stdio routes
+  travel in a start blob of at most 32768 bytes and 1024 words, two of
+  them kept for the hwcap words of the kernel, the environment in it at
+  most 256 variables and 16384 bytes: beyond any of these, posix_spawn
+  fails with E2BIG before it asks the kernel (start_blob.c), the answer
+  cargo reads as its cue to pass its arguments in a file. The streams of the child take the kernel stdio routes
   (proc-spawn/stdout-routes and stdin-routes, merged with it): a child that
   inherits this process stdout writes where this process does, as it
   writes; one that inherits stdin shares it, as a Unix child shares its

@@ -7,7 +7,6 @@
 use super::linux_terminal::spawn_errno;
 use super::registry::{embedded_tools, LINUX_TOOL};
 use crate::kernel_core::process_spawn::capsule_spawn::tool_parent;
-use crate::process::core::argv_bound::joined_len;
 use crate::process::core::start_env::{EnvRefused, StartEnv};
 use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::tree_of_name;
@@ -122,7 +121,7 @@ fn spawn(
 ) -> Result<u32, i64> {
     // The header is the kernel alone, the words text, the bound on them.
     let words = super::tool_argv::tool_words(argv).map_err(|_| ERRNO_INVAL)?;
-    if !env.fits_beside(joined_len(&words)) {
+    if !env.fits_with(&words) {
         return Err(EnvRefused::TooBig.errno());
     }
     tool.spawn_with_args(env.start_words(words), by).map_err(|e| {

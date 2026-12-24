@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::{mk_idle_ms, mk_tool_run_env, Deadline};
 use nonos_shell::start_env::{env_blob, environment};
+use nonos_shell::start_words::words_fit;
 
 use super::super::tool_busy::{may_be_ending, GAP_MS, RETRY_MS};
 use super::service_for;
@@ -44,7 +45,11 @@ pub fn prepare(state: &mut State, args: &[&[u8]], streams: u64) -> Option<(u32, 
     // These read no start header and the kernel gives them none, so an
     // environment past a bound does not hold them back.
     let given = !HEADERLESS.contains(&service.as_slice());
-    let env = match given.then(|| environment(&state.vars, &state.exported, &state.start_env)) {
+    // The header and the words held to the word bound, so a start past it
+    // says why rather than only E2BIG.
+    let held = |w: Vec<Vec<u8>>| words_fit(&w, &argv).map(|()| w);
+    let env = given.then(|| environment(&state.vars, &state.exported, &state.start_env));
+    let env = match env.map(|e| e.and_then(held)) {
         None => Vec::new(),
         Some(Ok(words)) => env_blob(&words),
         Some(Err(why)) => {

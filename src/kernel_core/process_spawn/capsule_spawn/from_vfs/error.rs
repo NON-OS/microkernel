@@ -54,7 +54,8 @@ pub enum LoadError {
     /// that answers the service is not served yet, and none is started
     /// without it in its place.
     CopyEndpoint,
-    /// The `env=` words of a start header break the environment rule.
+    /// The `env=` words of a start header break the environment rule, or
+    /// the words pass `ARGV_WORDS_MAX` (`TooBig`, E2BIG, as Linux answers).
     StartEnv(crate::process::core::start_env::EnvRefused),
     /// A word of the arguments is not text (`argv_text.rs`): EINVAL.
     Args,

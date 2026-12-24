@@ -18,7 +18,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
 5. The records (certificate, manifest or root, trailer, arguments) are
    copied each in one piece with no yield, at most 260 KiB, into a buffer
    moved into the entry before the call next yields: EINVAL, EFAULT,
-   ENOMEM. The records of a call are at most 401 408 bytes of heap.
+   ENOMEM. The records of a call are at most 430 080 bytes of heap.
 6. Every refusal that needs no digest. On every child form of
    `MkProcSpawn`, signed, local, release and copy, first the process of
    the caller, gone

@@ -23,7 +23,7 @@ use crate::path::Path;
 
 use super::calls::{refusal, E2BIG};
 use super::command::Command;
-use super::limits::ARGV_MAX;
+use super::limits::{ARGV_MAX, ARGV_WORDS};
 
 impl Command {
     pub(super) fn start_blob(&self) -> io::Result<Vec<u8>> {
@@ -50,8 +50,10 @@ impl Command {
         if words.iter().any(|w| w.contains(&0)) {
             return Err(io::const_error!(io::ErrorKind::InvalidInput, "argument holds a NUL byte"));
         }
+        // E2BIG before the call, as the kernel answers: cargo then passes
+        // its arguments in a file.
         let blob = words.join(&0u8);
-        if blob.len() > ARGV_MAX {
+        if words.len() > ARGV_WORDS || blob.len() > ARGV_MAX {
             return Err(refusal(E2BIG));
         }
         Ok(blob)

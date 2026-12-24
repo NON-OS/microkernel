@@ -84,10 +84,15 @@ fn the_environment_is_held_to_the_kernel_bounds() {
     let extra = vec![pair("ONE", "more")];
     assert_eq!(environment(&vars, &exported, &extra), Err(ENV_REFUSED), "one past the count");
     let (vars, exported) = fresh();
-    let big = vec![pair("A", &"v".repeat(1021)), pair("B", &"v".repeat(1021 - 17))];
-    let blob = env_blob(&environment(&vars, &exported, &big).expect("fits"));
+    // Words of 1024 bytes with the NUL, the last 17 short for the HOME of fresh().
+    let full = |last: usize| -> Vars {
+        let n = ENV_BYTES_MAX / 1024;
+        let len = |i| if i + 1 == n { last } else { 1019 };
+        (0..n).map(|i| pair(&format!("V{i:02}"), &"v".repeat(len(i)))).collect()
+    };
+    let blob = env_blob(&environment(&vars, &exported, &full(1019 - 17)).expect("fits"));
     assert_eq!(blob.len(), ENV_BYTES_MAX, "HOME=/home/nonos takes the 17 bytes left");
-    let past = vec![pair("A", &"v".repeat(1021)), pair("B", &"v".repeat(1021 - 16))];
+    let past = full(1019 - 16);
     assert_eq!(environment(&vars, &exported, &past), Err(ENV_REFUSED), "one byte past");
 }
 

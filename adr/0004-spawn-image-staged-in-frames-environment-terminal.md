@@ -28,11 +28,16 @@ Each tool, each `nonos dev run`, and each load through the installer
 (`exec`, `install`, a store tool) the Terminal starts is given the
 exported variables and those words
 ([`start_env.rs:100`](../userland/nonos_shell/src/start_env.rs#L100 "environment"),
-[`tool_spawn.rs:47`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L47 "environment"),
+[`tool_spawn.rs:51`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L51 "environment"),
 [`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"));
 for `tool.linux`, `tool.qwen` and `tool.model-fetch`, which read no header,
 it builds none
-([`tool_spawn.rs:46`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L46 "HEADERLESS")).
+([`tool_spawn.rs:47`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L47 "HEADERLESS")).
+A tool start with an environment counts its header, the two hwcap words
+and its own words against the word bound of the kernel first and says
+`ENV_REFUSED` past it
+([`start_words.rs:27`](../userland/nonos_shell/src/start_words.rs#L27 "words_fit"),
+[`tool_spawn.rs:50`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L50 "words_fit")).
 The installer relays the args of a load unchanged, so the header there is
 the one of the Terminal.
 `env` lists what a start is given; `set` lists every variable. The

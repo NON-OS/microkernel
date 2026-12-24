@@ -19,7 +19,11 @@ CRT_REVERTS = {
         (CRT_ARGS, "\tbuf[n] = 0;\n", ""),
     ]),
     "c3": ("c3_many_args", "crt_tests", [
-        (CRT, "#define MAX_SLOTS 2049", "#define MAX_SLOTS 1024"),
+        (CRT, "#define MAX_SLOTS 1025", "#define MAX_SLOTS 1024"),
+    ]),
+    # Pages without the byte for the NUL: a blob of whole pages reads as none.
+    "c10-room": ("c10_full_blob", "crt_tests", [
+        (CRT_ARGS, "\t\tlong size = (need + 1 + 4095) & ~4095L;", "\t\tlong size = (need + 4095) & ~4095L;"),
     ]),
     "c4": ("c4_program_headers", "crt_tests", [
         (CRT, "\tif (&__ehdr_start) {", "\tif (0) {"),

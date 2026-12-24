@@ -35,7 +35,7 @@ int fake_kernel_hook(long n, long a, long b, long c, long *r)
 	const uint32_t *l = (const uint32_t *)(w + 6);
 	if (k.spawns < 2) k.words[k.spawns] = l[5];
 	k.caps = w[4];
-	k.elf_len = l[0], k.cert_len = l[1], k.manifest_len = l[2], k.trailer_len = l[3], k.reserved = l[5];
+	k.elf_len = l[0], k.cert_len = l[1], k.manifest_len = l[2], k.trailer_len = l[3], k.args_len = l[4], k.reserved = l[5];
 	if (l[2] < sizeof k.manifest) memcpy(k.manifest, (const void *)(uintptr_t)w[2], l[2]);
 	return *r = k.spawns++ ? k.again : k.answer, 1;
 }
@@ -56,6 +56,12 @@ int tool_run(const char *path, unsigned long held, long root, long answer)
 
 int tool_run_env(const char *path, unsigned long held, long root, long answer, char *const envp[])
 {
+	char *argv[] = { "cc", 0 };
+	return tool_run_argv(path, held, root, answer, envp, argv);
+}
+
+int tool_run_argv(const char *path, unsigned long held, long root, long answer, char *const envp[], char *const argv[])
+{
 	long ipc = k.ipc;
 	unsigned long odd = k.odd;
 	memset(&k, 0, sizeof k);
@@ -65,7 +71,6 @@ int tool_run_env(const char *path, unsigned long held, long root, long answer, c
 	    || tool_put("/run/child/0/in.c", 8)
 	    || fs(SYS_chdir, (long)"/run", 0, 0, 0)) return -1;
 	pid_t pid;
-	char *argv[] = { "cc", 0 };
 	struct nonos_spawn_action into[] = { { NONOS_SPAWN_CHDIR, 0, 0, 0, 0, "child/0" } };
 	int rc = __nonos_spawn(&pid, path, 0, into, 1, 0, argv, envp);
 	k.on = 0, k.ipc = 0, k.odd = 0;

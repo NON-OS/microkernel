@@ -63,8 +63,8 @@
 
 /* Capability::ProcessSpawn (userland/platform/nonos_manifest caps/bit.rs). */
 #define CAP_PROCESS_SPAWN (1ULL << 44)
-/* The kernel bound on the start blob (ARGV_BYTES_MAX). */
-#define START_MAX 4096
+/* The start blob and its bound, START_MAX, are in start_blob.c: the blob is
+ * heap memory, too large for the stack of a thread. */
 #define OUT_CHUNK 4096
 #define MSOW_CHUNK 240
 
@@ -235,35 +235,6 @@ static int apply(struct model *m, const struct nonos_spawn_action *a)
 	}
 }
 
-/* ------------------------------------------------------- the start blob */
-
-static int put_word(char *blob, size_t *at, const char *a, const char *b)
-{
-	size_t la = strlen(a), lb = b ? strlen(b) : 0;
-	if (*at + la + lb + 1 > START_MAX) return E2BIG;
-	memcpy(blob + *at, a, la);
-	if (b) memcpy(blob + *at + la, b, lb);
-	*at += la + lb;
-	blob[(*at)++] = 0;
-	return 0;
-}
-
-static int start_blob(char *blob, size_t *len, const char *cwd, char *const argv[], char *const envp[])
-{
-	size_t at = 0;
-	int rc;
-	if ((rc = put_word(blob, &at, "\001nonos-start/1", 0))) return rc;
-	if ((rc = put_word(blob, &at, "cwd=", cwd))) return rc;
-	for (char *const *e = envp; e && *e; e++)
-		if ((rc = put_word(blob, &at, "env=", *e))) return rc;
-	if ((rc = put_word(blob, &at, "\001", 0))) return rc;
-	for (char *const *v = argv; v && *v; v++)
-		if ((rc = put_word(blob, &at, *v, 0))) return rc;
-	/* No NUL after the last word, as the blobs of the kernel are built. */
-	*len = at - 1;
-	return 0;
-}
-
 /* ------------------------------------------------------------- spawning */
 
 static int program_base(const char *path, int search, char base[NONOS_PATH_MAX + 1])
@@ -318,10 +289,11 @@ hidden int __nonos_spawn(pid_t *res, const char *path, int search,
 	    && err->kind != K_PIPE_W) rc = ENOTSUP;
 	if (rc) { model_free(&m); return rc; }
 
-	char blob[START_MAX]; size_t blen;
-	char root[NONOS_PATH_MAX + 1];   /* the root a tool form child is asked at (spawn_root.c) */
-	if ((rc = start_blob(blob, &blen, m.cwd, argv, envp ? envp : __environ)) || (rc = __nonos_spawn_root(m.cwd, envp, root))) { model_free(&m); return rc; }
+	char *blob, root[NONOS_PATH_MAX + 1];   /* the root a tool form child is asked at (spawn_root.c) */
+	size_t blen;
+	if ((rc = __nonos_spawn_root(m.cwd, envp, root)) || (rc = __nonos_start_blob(&blob, &blen, m.cwd, argv, envp ? envp : __environ))) { model_free(&m); return rc; }
 	long pid = __nonos_spawn_send(base, root, &routes, blob, blen);
+	free(blob);
 	if (pid < 0) {
 		rc = -pid;
 	} else {

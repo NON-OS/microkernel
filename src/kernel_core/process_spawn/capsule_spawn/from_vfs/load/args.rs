@@ -16,17 +16,18 @@
 
 //! A loaded capsule's arguments, NUL-separated, as the argv its process
 //! holds from its first instruction (runner/install/admit.rs); None for none.
-//! Refused when the `env=` words of its start header break the environment
-//! rule (`process/core/start_env.rs`), or a word is not text (`argv_text.rs`).
+//! Refused with E2BIG past `ARGV_WORDS_MAX` words, which cargo answers with
+//! an argument file, when the `env=` words of its start header break the
+//! environment rule (`process/core/start_env.rs`), or a word is not text.
 
 use super::super::error::LoadError;
-use crate::process::core::argv_text::text_words;
-use crate::process::core::start_env::StartEnv;
+use crate::process::core::argv_text::{split_words, text_words};
+use crate::process::core::start_env::{EnvRefused, StartEnv};
 
 pub(super) fn argv_of(
     args: &[u8],
 ) -> Result<Option<alloc::vec::Vec<alloc::string::String>>, LoadError> {
-    let raw: alloc::vec::Vec<&[u8]> = args.split(|&b| b == 0).filter(|s| !s.is_empty()).collect();
+    let raw = split_words(args, false).ok_or(LoadError::StartEnv(EnvRefused::TooBig))?;
     StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;
     let words = text_words(&raw).ok_or(LoadError::Args)?;
     Ok((!words.is_empty()).then_some(words))

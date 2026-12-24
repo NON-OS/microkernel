@@ -14,7 +14,7 @@ row O-R2)
 [`userland/capsule_echo/src/tests.rs:5`](src/tests.rs#L5 "as libc-test reads it"),
 [`docs/release/0.9.4/os-apps.md:55`](../../docs/release/0.9.4/os-apps.md#L55 "spawn runs against /capsules/echo")).
 The C library looks a bare name up under `/capsules`
-([`userland/nonos_musl/overlay/src/nonos/spawn.c:274`](../nonos_musl/overlay/src/nonos/spawn.c#L274 "/capsules/%s")),
+([`userland/nonos_musl/overlay/src/nonos/spawn.c:245`](../nonos_musl/overlay/src/nonos/spawn.c#L245 "/capsules/%s")),
 which is where the store of a development image carries it (see the build table).
 
 ## What it does

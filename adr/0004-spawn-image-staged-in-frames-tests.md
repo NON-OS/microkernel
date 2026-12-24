@@ -17,7 +17,7 @@ through the installer; one of a later record names the call it moves.
 - `kernel_proofs/src/artifact_bounds/tests.rs`:
   [`args_match_argv`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L86 "args_match_argv")
   pins `ELF_MAX`;
-  [`pieces_cover_the_blob_once_in_order`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L94 "pieces_cover_the_blob_once_in_order")
+  [`pieces_cover_the_blob_once_in_order`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L95 "pieces_cover_the_blob_once_in_order")
   counts 64 pieces, 1 024 at the new bound;
   [`the_audits_call_no_longer_copies_eighty_mebibytes`](../userland/kernel_proofs/src/artifact_bounds/tests.rs#L25 "the_audits_call_no_longer_copies_eighty_mebibytes")
   sums the image into the heap.

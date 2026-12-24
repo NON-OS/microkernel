@@ -38,6 +38,7 @@ mod session;
 mod start_env;
 mod start_lead;
 mod start_lead_edges;
+mod start_words;
 mod term;
 mod verify;
 mod who;

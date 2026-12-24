@@ -29,7 +29,7 @@ The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
 [apps.rs](../../src/userspace/tool_capsules/apps.rs#L39 "tool") (feature `nonos-tool-capsules`
 [Cargo.toml](../../Cargo.toml#L236 "nonos")). `run_named`
-[`src/userspace/tool_capsules/run.rs:43`](../../src/userspace/tool_capsules/run.rs#L43 "run_named") spawns it on request, parented to the
+[`src/userspace/tool_capsules/run.rs:42`](../../src/userspace/tool_capsules/run.rs#L42 "run_named") spawns it on request, parented to the
 caller, with the argument vector the caller passed
 [`src/userspace/tool_capsules/spec.rs:98`](../../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args").
 
@@ -55,8 +55,8 @@ Endpoints: service `service:4904:tool.pastel`, reply `reply:4905:endpoint.tool.p
 There is no IPC protocol of its own: the capsule runs upstream `main` with an argv. The terminal
 maps the typed name `pastel` to service `tool.pastel`
 [tool.rs](../../userland/capsule_terminal/src/command/builtin/tool.rs#L36 "pastel"), calls `mk_tool_run`
-[`userland/capsule_terminal/src/command/builtin/tool_spawn.rs:55`](../capsule_terminal/src/command/builtin/tool_spawn.rs#L55 "mk_tool_run") and attaches the child to its tty
-[`userland/capsule_terminal/src/command/builtin/tool_spawn.rs:65`](../capsule_terminal/src/command/builtin/tool_spawn.rs#L65 "attach_streams"), so it feeds stdin and drains
+[`userland/capsule_terminal/src/command/builtin/tool_spawn.rs:60`](../capsule_terminal/src/command/builtin/tool_spawn.rs#L60 "mk_tool_run") and attaches the child to its tty
+[`userland/capsule_terminal/src/command/builtin/tool_spawn.rs:70`](../capsule_terminal/src/command/builtin/tool_spawn.rs#L70 "attach_streams"), so it feeds stdin and drains
 stdout. The Launchpad of a `desktop-dock` build lists the same service
 [tool_apps.rs](../../userland/capsule_desktop_shell/src/state/tool_apps.rs#L20 "ToolApp"), and no image turns that
 feature on [Capsule.mk](../../userland/capsule_desktop_shell/Capsule.mk#L33 "desktop"). Files the tool opens go through

@@ -15997,6 +15997,7 @@
    "src/userspace/tool_capsules/apps.rs",
    "src/userspace/tool_capsules/bound.rs",
    "src/userspace/tool_capsules/first_party.rs",
+   "src/userspace/tool_capsules/linux_box.rs",
    "src/userspace/tool_capsules/linux_terminal.rs",
    "src/userspace/tool_capsules/model_fetch/refusal.rs",
    "src/userspace/tool_capsules/model_fetch/spawn.rs",

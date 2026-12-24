@@ -97,7 +97,7 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
 **What a build script that starts a program meets.** serde, serde_core
 and zmij run `$RUSTC --version`, and anyhow compiles a probe with
 `$RUSTC`. Each is refused EPERM by the capability check of the C library
-([`spawn.c:296`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN"))
+([`spawn.c:267`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L267 "CAP_PROCESS_SPAWN"))
 and each script has its own answer: serde and serde_core emit no version
 cfgs, zmij takes the newest compiler, anyhow builds without its nightly
 backtrace API. `$RUSTC` is rustc-test, which on Linux answers

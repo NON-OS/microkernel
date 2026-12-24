@@ -79,10 +79,11 @@ pub(crate) fn spawn_child(
 
 /// The argument vector exactly as sent: NUL separates, and an empty argument
 /// stays one, so `prog -c ""` reaches the child as three arguments. Refused
-/// when its start header breaks the environment rule (`start_header.rs`), or
-/// a word is not text (`argv_text.rs`).
+/// with E2BIG past `ARGV_WORDS_MAX` words, when its start header breaks the
+/// environment rule (`start_header.rs`), or a word is not text.
 pub(super) fn exact_argv(args: &[u8]) -> Result<alloc::vec::Vec<alloc::string::String>, LoadError> {
-    let raw: alloc::vec::Vec<&[u8]> = args.split(|&b| b == 0).collect();
+    let too_big = LoadError::StartEnv(crate::process::core::start_env::EnvRefused::TooBig);
+    let raw = crate::process::core::argv_text::split_words(args, true).ok_or(too_big)?;
     // The caller made this header: it holds to the rule the kernel one does,
     // on the bytes as sent, so a header word passes as given or not at all.
     StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;

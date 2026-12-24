@@ -18,11 +18,11 @@ pub const ENV_NAME_MAX: usize = 64;
 /// The longest value a start carries.
 pub const ENV_VALUE_MAX: usize = 1024;
 /// The most variables one start carries.
-pub const ENV_VARS_MAX: usize = 64;
+pub const ENV_VARS_MAX: usize = 256;
 /// The most bytes the variables of one start take as `NAME=VALUE\0` words.
-pub const ENV_BYTES_MAX: usize = 2048;
+pub const ENV_BYTES_MAX: usize = 16384;
 /// Said when the environment of a start would pass a bound of the kernel.
-pub const ENV_REFUSED: &[u8] = b"env: a start is held to 64 variables, 2048 bytes in all";
+pub const ENV_REFUSED: &[u8] = b"env: a start is held to 256 variables, 16384 bytes in all";
 /// Said when `export` names no variable that is set.
 pub const EXPORT_UNSET: &[u8] = b"export: no such variable";
 /// Said when a word is no variable name.

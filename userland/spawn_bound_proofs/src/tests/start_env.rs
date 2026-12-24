@@ -65,11 +65,13 @@ fn the_count_and_the_bytes_are_bounded() {
     assert!(StartEnv::parse(&blob(&many)).is_ok(), "{ENV_VARS_MAX} variables");
     let more: Vec<String> = (0..=ENV_VARS_MAX).map(|i| format!("V{i}=1")).collect();
     assert_eq!(StartEnv::parse(&blob(&more)), Err(TooBig));
-    // Two values of 1021 bytes: 1024 each with the name, the = and the NUL.
-    let full = [format!("A={}", "v".repeat(1021)), format!("B={}", "v".repeat(1021))];
+    // Values of 1019 bytes: 1024 each with the name V00 to V15, the = and the NUL.
+    let full: Vec<String> =
+        (0..ENV_BYTES_MAX / 1024).map(|i| format!("V{i:02}={}", "v".repeat(1019))).collect();
     assert_eq!(blob(&full).len(), ENV_BYTES_MAX);
     assert!(StartEnv::parse(&blob(&full)).is_ok());
-    let past = [full[0].clone(), format!("{}C", full[1])];
+    let mut past = full.clone();
+    past[0].push('C');
     assert_eq!(StartEnv::parse(&blob(&past)), Err(TooBig));
     assert_eq!(header(&more), Err(TooBig), "a header is held to it too");
     assert!(header(&full).is_ok());
