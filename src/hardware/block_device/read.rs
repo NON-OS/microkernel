@@ -20,6 +20,7 @@
 
 use super::backend::Backend;
 use super::select::selected;
+use super::verdict::copy_first;
 use super::BlockDeviceError;
 
 /*
@@ -33,10 +34,8 @@ use super::BlockDeviceError;
  * answers everything itself.
  */
 pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
-    // A disk failed for the boot is never read: the copy answers what it holds.
-    let failed = super::kept::verdict() == Some(super::kept::Verdict::Failed);
-    let copy_answers = failed || super::kept::chosen().is_none_or(|b| b.disk.copy_answers);
-    if copy_answers && super::mirror::read(lba, out) {
+    let kept = super::kept::chosen().map(|b| b.disk.copy_answers);
+    if copy_first(super::kept::verdict(), kept) && super::mirror::read(lba, out) {
         return Ok(());
     }
     super::gone_said::note(read_on(selected()?, lba, out))

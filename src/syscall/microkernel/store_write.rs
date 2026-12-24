@@ -21,6 +21,8 @@
 //! boot that keeps nothing, only a write that erases passes, and none at all
 //! where kernel setup says to keep nothing (`zerostate::keep`).
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use super::errnos::{ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use crate::hardware::block_device::BlockDeviceError;
 
@@ -53,10 +55,12 @@ pub fn sys_store_write(lba: u64, user_ptr: u64, len: u64) -> i64 {
     /* The disk is kept first, with its verdict (block_device/boot_keep.rs):
      * one whose store is not the copy has set the copy aside before the copy
      * can take a write meant for another store, and a boot disk failed for
-     * the boot takes no write at all. */
-    if let Err(e @ BlockDeviceError::DeviceFailure) = crate::hardware::block_device::selected() {
-        crate::sys::serial::print(b"[STORE-WR] refused: the boot disk is failed for this boot\n");
-        return super::store_errno::store_errno(e);
+     * the boot takes no write at all. A head that could not be read keeps
+     * nothing and is asked again: zerostate judges such a write as before. */
+    let _ = crate::hardware::block_device::selected();
+    if crate::hardware::block_device::failed_for_boot() {
+        refused_failed();
+        return super::store_errno::store_errno(BlockDeviceError::DeviceFailure);
     }
     /* Judged on the disk just chosen: a boot that keeps nothing may erase. */
     if !crate::security::zerostate::store_write_allowed(lba, &buf[..len]) {
@@ -93,4 +97,12 @@ fn ordered(table: bool) -> Result<(), BlockDeviceError> {
         return Ok(());
     }
     crate::hardware::block_device::flush()
+}
+
+/// Said once a boot: every later write is refused the same way.
+fn refused_failed() {
+    static TOLD: AtomicBool = AtomicBool::new(false);
+    if !TOLD.swap(true, Ordering::Relaxed) {
+        crate::sys::serial::print(b"[STORE-WR] refused: the boot disk is failed for this boot\n");
+    }
 }

@@ -18,8 +18,6 @@
 //! header, the table of contents and the first entry bytes, 129 sectors or
 //! all the copy holds when it is shorter. Pure, so `kernel_proofs` holds it.
 
-use alloc::vec;
-
 /// Sectors compared, from the first of the store.
 pub(super) const HEAD_SECTORS: usize = 129;
 const SECTOR: usize = 512;
@@ -32,19 +30,30 @@ pub(super) enum Head<E> {
     Differs,
     /// A read failed: nothing is known of the disk, whatever came back.
     ReadFailed(E),
+    /// No room was given to read the head into: nothing is known.
+    NoRoom,
 }
 
-/// `copy` against the disk, read by `read(sector, out)` from the first
-/// sector of the store, `CHUNK` sectors at most a read. A buffer a failed
-/// read left is never compared, so a short or failed read cannot agree.
+/// The bytes of room `head_verdict` needs for `copy`: whole sectors.
+pub(super) fn room_for(copy: &[u8]) -> usize {
+    copy.len().div_ceil(SECTOR).saturating_mul(SECTOR)
+}
+
+/// `copy` against the disk, read into `room` by `read(sector, out)` from
+/// the first sector of the store, `CHUNK` sectors at most a read. The room
+/// is filled first, and a buffer a failed read left is never compared, so a
+/// short or failed read cannot agree. The caller allocates the room, and
+/// may fail to: this allocates nothing.
 pub(super) fn head_verdict<E>(
     copy: &[u8],
+    room: &mut [u8],
     mut read: impl FnMut(u64, &mut [u8]) -> Result<(), E>,
 ) -> Head<E> {
     if copy.is_empty() {
         return Head::Differs;
     }
-    let mut disk = vec![0xA5u8; copy.len().div_ceil(SECTOR) * SECTOR];
+    let Some(disk) = room.get_mut(..room_for(copy)) else { return Head::NoRoom };
+    disk.fill(0xA5);
     for (i, chunk) in disk.chunks_mut(CHUNK * SECTOR).enumerate() {
         let Some(first) = i.checked_mul(CHUNK).and_then(|s| u64::try_from(s).ok()) else {
             return Head::Differs;
