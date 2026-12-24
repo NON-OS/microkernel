@@ -29,6 +29,12 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `netif/` | 7 | the `net.core` link protocol: MAC address, link status, transmit, receive and malformed requests, over a mock link |
 | `scan_list_tests.rs`, `scan_list_bounds_tests.rs` | 7 | the shared scan list: signal encoding, refresh, dBm to percent clamping, and malformed input dropped |
 
+`tests/capped_heap.rs` runs in a binary of its own, under an allocator that
+refuses any block taking the live heap past 64 KiB, a 256th of the 16 MiB
+the driver's heap may grow to. A scan flooded with 512 of the longest
+beacons, each one a network the join could take, then a WPA3 join to its
+SAE commit, stay under it; the most live was about 21 KiB.
+
 `ap_sim.rs`, with its parts in `ap_sim/`, is the authenticator side of the
 four-way and group key handshakes that the MLME and handshake tests drive the
 station against. `iwlwifi_proofs` and `rtl8821ce_proofs` include it by
