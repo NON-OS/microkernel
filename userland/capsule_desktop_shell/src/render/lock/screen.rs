@@ -68,8 +68,16 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
     }
     let live = ctx.lock.screen.phase() == Phase::Locked;
     let chars = ctx.lock.screen.field.chars();
-    super::field::paint(ctx, p.field, chars, words::FIELD_HINT, live);
-    let (text, colour) = (note.0.as_str(), note.1);
+    // The field is as wide at every text size, for its dots; when the hint
+    // that says to press Enter no longer fits in it, it is said whole on the
+    // line under the field instead, while nothing else is said there.
+    let inside = super::field::holds(p.field, words::FIELD_HINT);
+    let hint = if inside { words::FIELD_HINT } else { "" };
+    super::field::paint(ctx, p.field, chars, hint, live);
+    let (text, colour) = match (note.0.as_str(), chars) {
+        ("", 0) if !inside => (words::FIELD_HINT, k.muted.argb()),
+        (text, _) => (text, note.1),
+    };
     if !text.is_empty() {
         line(ctx, centre(text, UI_PX), p.note_y, text, colour, UI_PX, o.2);
     }

@@ -23,7 +23,7 @@
 //! label above the field, and the buttons under it, inside its panel. Its
 //! own binary, so setting the scale and the text size races no other test.
 
-use desktop_proofs::shell_lock::geometry::{places, prompt, Grow, Unit};
+use desktop_proofs::shell_lock::geometry::{places, prompt, Grow, Unit, TEXT_ONE};
 use desktop_proofs::ui_font::{line_h, px, scaled, set_scale, TITLE_PX, UI_PX};
 use nonos_toolkit::font::ttf::{line_extra, text_scale};
 
@@ -31,7 +31,16 @@ const TIME_PX: f32 = 64.0;
 
 fn unit() -> Unit {
     let grow = |size: f32| line_extra(scaled(size));
-    Unit { u: px(1), grow: Grow { time: grow(TIME_PX), date: grow(TITLE_PX), ui: grow(UI_PX) } }
+    Unit {
+        q: px(4),
+        text: text_scale::scale(),
+        grow: Grow { time: grow(TIME_PX), date: grow(TITLE_PX), ui: grow(UI_PX) },
+    }
+}
+
+/// The display scale at the usual text size, with nothing grown.
+fn usual() -> Unit {
+    Unit { q: px(4), text: TEXT_ONE, grow: Grow::default() }
 }
 
 #[test]
@@ -41,12 +50,12 @@ fn the_lock_screen_and_prompt_hold_their_lines_at_every_text_size() {
         text_scale::set_steps(1);
         assert_eq!(
             places(out, unit()),
-            places(out, px(1)),
+            places(out, usual()),
             "q={q}: the usual size moved the lock screen"
         );
         assert_eq!(
             prompt(out, unit()),
-            prompt(out, px(1)),
+            prompt(out, usual()),
             "q={q}: the usual size moved the prompt"
         );
         let width = places(out, unit()).field.2;

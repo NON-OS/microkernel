@@ -18,7 +18,7 @@
 //! chosen Text size adds to a line of its clock, its date (and the prompt
 //! title) and its body text, so the geometry moves each by its growth.
 
-use nonos_toolkit::font::ttf::line_extra;
+use nonos_toolkit::font::ttf::{line_extra, text_scale};
 
 use crate::render::ui_font::{px, scaled, TITLE_PX, UI_PX};
 use crate::state::lock::geometry::{Grow, Unit};
@@ -28,5 +28,10 @@ pub const TIME_PX: f32 = 64.0;
 
 pub fn unit() -> Unit {
     let grow = |size: f32| line_extra(scaled(size));
-    Unit { u: px(1), grow: Grow { time: grow(TIME_PX), date: grow(TITLE_PX), ui: grow(UI_PX) } }
+    // px(4) is the display scale in quarters (ui_font/scale.rs).
+    Unit {
+        q: px(4),
+        text: text_scale::scale(),
+        grow: Grow { time: grow(TIME_PX), date: grow(TITLE_PX), ui: grow(UI_PX) },
+    }
 }

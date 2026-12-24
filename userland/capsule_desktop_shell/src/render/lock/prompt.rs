@@ -56,22 +56,32 @@ pub fn paint(ctx: &Context) {
     };
     line(ctx, x, label_y, label, k.fg, UI_PX, max_w);
     let saving = c.step() == ChooseStep::Saving;
-    super::field::paint(ctx, p.field, chars, "", !saving);
+    let (primary, secondary) = buttons(c.step(), c.purpose());
+    // What Enter and Esc do, for the keyboard alone: the buttons' own words.
+    let keys = alloc::format!("{} {primary}, {} {secondary}", words::ENTER_FOR, words::ESC_FOR);
+    let hint = if saving { "" } else { keys.as_str() };
+    super::field::paint(ctx, p.field, chars, hint, !saving);
     if let Some(note) = note(c.note()) {
         let ny = p.field.1 + p.field.3 + px(6);
         line(ctx, x, ny, note, k.warn, UI_PX, max_w);
     }
-    let primary = match c.step() {
+    button(ctx, super::rect(p.primary), k.act, primary, true);
+    button(ctx, super::rect(p.secondary), k.quiet, secondary, false);
+}
+
+/// The words of the step's button, which Enter presses, and of the one
+/// that closes the prompt, which Esc presses.
+pub fn buttons(step: ChooseStep, purpose: Purpose) -> (&'static str, &'static str) {
+    let primary = match step {
         ChooseStep::Current | ChooseStep::New => words::NEXT,
         ChooseStep::Again => words::SAVE,
         ChooseStep::Saving => words::SAVING,
     };
-    let secondary = match c.purpose() {
+    let secondary = match purpose {
         Purpose::First => words::NOT_NOW,
         Purpose::Change => words::CANCEL,
     };
-    button(ctx, super::rect(p.primary), k.act, primary, true);
-    button(ctx, super::rect(p.secondary), k.quiet, secondary, false);
+    (primary, secondary)
 }
 
 fn note(n: ChooseNote) -> Option<&'static str> {
