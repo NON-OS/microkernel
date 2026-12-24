@@ -72,5 +72,5 @@ pub use computed::{
     ObjectFit, Overflow, Position, Shadow, Size, TextAlign, TextTransform, WhiteSpace,
 };
 pub use grid_spec::GridSpec;
-pub use matching::{closest, matches, select, select_in};
+pub use matching::{closest, matches, select};
 pub use pseudo_style::PseudoText;

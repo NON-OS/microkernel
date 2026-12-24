@@ -1,11 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Proofs over copying a node and over the properties that are really
-//! attributes: a template can become a row, and a link a script builds has a
-//! destination.
+//! Proofs over copying a node: a template can become a row.
 
 use crate::browser::dom::node::NodeKind;
 use crate::browser::dom::parse;
-use crate::browser::js::interp::attr_prop::{attr_prop, bool_prop};
 
 #[test]
 fn a_shallow_copy_leaves_the_contents_behind() {
@@ -76,30 +73,4 @@ fn a_copy_of_a_text_node_carries_its_text() {
     let copy = dom.clone_node(text, false).expect("copy");
     assert_eq!(dom.nodes[copy].text, "hello");
     assert!(dom.nodes[copy].kind == NodeKind::Text, "the kind was not copied");
-}
-
-#[test]
-fn properties_name_the_attribute_markup_spells() {
-    // The ones a script cannot guess, because the property and the attribute
-    // are spelled differently.
-    assert_eq!(attr_prop("htmlFor"), Some("for"));
-    assert_eq!(attr_prop("tabIndex"), Some("tabindex"));
-    assert_eq!(attr_prop("colSpan"), Some("colspan"));
-    assert_eq!(attr_prop("maxLength"), Some("maxlength"));
-    // And the ones that are the same, which matter most: a link with no
-    // href and an image with no src are the whole point.
-    assert_eq!(attr_prop("href"), Some("href"));
-    assert_eq!(attr_prop("src"), Some("src"));
-}
-
-#[test]
-fn presence_properties_are_not_string_properties() {
-    // These have to be removed rather than set to "false". A property that
-    // took the string route would leave a control disabled by the code that
-    // meant to enable it.
-    for name in ["disabled", "checked", "readOnly", "required", "hidden"] {
-        assert!(bool_prop(name).is_some(), "{name} is not a presence property");
-        assert!(attr_prop(name).is_none(), "{name} is in both tables");
-    }
-    assert!(bool_prop("href").is_none());
 }

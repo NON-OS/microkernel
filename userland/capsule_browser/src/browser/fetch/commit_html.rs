@@ -21,7 +21,7 @@
 use alloc::vec::Vec;
 
 use crate::browser::event::relayout;
-use crate::browser::js::{plan, PageScript, World};
+use crate::browser::js::{plan, PageScript};
 use crate::browser::qjs_run::page_engine;
 use crate::browser::state::State;
 use crate::browser::url::join;
@@ -56,7 +56,6 @@ pub fn commit_html(state: &mut State) {
         state.tell(alloc::string::String::from(SCRIPTS_NOT_RUN));
     }
     state.engine = engine;
-    state.world = Some(World::empty());
     if scripted {
         queue_scripts(state, scripts);
     }

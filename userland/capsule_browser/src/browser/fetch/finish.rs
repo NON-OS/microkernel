@@ -59,7 +59,6 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
             ));
             state.box_doc = None;
             state.page_dom = None;
-            state.world = None;
             state.engine = None;
             state.title.clear();
             let target = state.ui.last_target.clone();

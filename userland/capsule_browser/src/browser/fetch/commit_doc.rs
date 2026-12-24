@@ -61,14 +61,12 @@ pub(super) fn commit_doc(state: &mut State, resp: &Response, raw_len: usize) {
             state.document = Some(d);
             state.box_doc = None;
             state.page_dom = None;
-            state.world = None;
             state.engine = None;
         }
         Rendered::Nothing => {
             state.document = None;
             state.box_doc = None;
             state.page_dom = None;
-            state.world = None;
             state.engine = None;
         }
     }

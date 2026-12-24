@@ -100,7 +100,6 @@ userland/capsule_browser/src/browser/fetch/render_response.rs:37
 userland/capsule_browser/src/browser/fetch/unsupported_content.rs:24
 userland/capsule_browser/src/browser/http/response/parse.rs:62
 userland/capsule_browser/src/browser/http/response/types.rs:24
-userland/capsule_browser/src/browser/js/interp/natives/json_stringify.rs:25
 userland/capsule_desktop_shell/src/render/topbar/search_glyph.rs:17
 userland/capsule_driver_ahci/src/setup/say_skipped.rs:29
 userland/capsule_driver_hda/src/error/reason.rs:29

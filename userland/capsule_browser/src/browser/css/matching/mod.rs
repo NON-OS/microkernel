@@ -42,7 +42,9 @@ mod misc;
 mod nth_of;
 mod positions;
 mod pseudo;
-mod select;
+/* Public for the selector proofs, which test the scoped form `select` is
+ * made of. */
+pub mod select;
 mod select_id;
 mod selector;
 mod sibling;
@@ -57,7 +59,7 @@ mod tree_walk;
 mod user;
 
 pub use matches::{closest, matches};
-pub use select::{select, select_in};
+pub use select::select;
 pub use selector::matches_selector;
 pub use sibling::Siblings;
 #[cfg(feature = "harness")]

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::browser::js;
 use crate::browser::state::State;
 
 use super::script_nav::take_script_nav;
@@ -32,13 +31,6 @@ pub fn js_tick(state: &mut State) -> bool {
     if ran {
         state.track.js_dirty = true;
         take_script_nav(state);
-    }
-    let dirty = match (state.page_dom.as_mut(), state.world.as_mut()) {
-        (Some(dom), Some(world)) => js::pump_timers(dom, world).1,
-        _ => false,
-    };
-    if dirty {
-        state.track.js_dirty = true;
     }
     super::timer_gate::timer_relayout(state, now)
 }

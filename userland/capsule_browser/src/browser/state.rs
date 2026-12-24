@@ -39,7 +39,6 @@ pub struct State {
     pub document: Option<crate::browser::layout::doc::RenderDocument>,
     pub box_doc: Option<crate::browser::layout::boxmodel::BoxDocument>,
     pub page_dom: Option<crate::browser::dom::Dom>,
-    pub world: Option<crate::browser::js::World>,
     /* The page's QuickJS engine; it holds a pointer into `page_dom`, so a
      * navigation drops it before replacing the DOM. */
     pub engine: Option<nonos_qjs::Engine>,
@@ -65,7 +64,6 @@ pub struct State {
     pub proxy: Option<ProxyConfig>,
     pub images: crate::browser::image::Store,
     pub image_queue: Vec<String>,
-    pub img_turn: bool,
     pub keep: Option<crate::browser::fetch::KeptConn>,
     pub font_queue: Vec<(u32, String)>,
     pub font_seen: Vec<u32>,

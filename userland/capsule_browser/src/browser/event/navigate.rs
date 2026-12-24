@@ -54,7 +54,6 @@ pub(super) fn reload(state: &mut State) -> EventOutcome {
 pub(super) fn go_home(state: &mut State) -> EventOutcome {
     super::stop::stop(state);
     state.engine = None;
-    state.world = None;
     state.view = View::Home;
     state.ui.hover_href = None;
     state.ui.omnibox.set("");

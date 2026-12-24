@@ -53,7 +53,7 @@ pub(in crate::browser::fetch) fn land(state: &mut State, w: &mut NetWire, mut jo
         state.pool.held.push((job.order, body_ok(raw.as_deref())));
         return super::run_held(state);
     }
-    job.js_req && super::land_js::land_js(state, raw.as_deref())
+    false
 }
 
 /// The same request again, on a new connection, marked as `job` was.
@@ -66,6 +66,5 @@ fn relaunch(state: &mut State, w: &mut NetWire, job: &Fetch) -> Result<(), Refus
     next.font = job.font;
     next.script = job.script;
     next.order = job.order;
-    next.js_req = job.js_req;
     Ok(())
 }

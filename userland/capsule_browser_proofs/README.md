@@ -20,7 +20,6 @@ default) is what makes the direct cascade entry of the engine reachable (`Cargo.
 - `src/browser/net/`: `drain.rs`, `parse_ipv4.rs`, `recv_kind.rs`, and from `mixnet/`
   `choice.rs`, `refusal.rs`, `way.rs`, `conv.rs`, `frames.rs`, `pace.rs`, `fault.rs`,
   `streams.rs`.
-- `src/browser/js/interp/mod.rs`: only `js/interp/attr_prop.rs`.
 
 TLS comes from `tls_proofs` (`pub use tls_proofs as tls13`). `src/browser/manifest.rs` is a
 local stand-in carrying only the viewport size (1360 by 760). `src/render.rs` drives parse,

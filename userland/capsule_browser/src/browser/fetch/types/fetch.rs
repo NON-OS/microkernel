@@ -49,7 +49,6 @@ pub struct Fetch {
     pub hops: u8,
     /* Form body for a POST navigation; None sends a GET. */
     pub post: Option<String>,
-    pub js_req: bool,
     pub css: bool,
     /* Family key of an @font-face download; zero otherwise. */
     pub font: u32,
