@@ -21,6 +21,8 @@ pub mod batch_frames;
 pub mod batch_served;
 pub mod budget;
 pub mod capabilities;
+pub mod dns_gate;
+pub mod dns_reply;
 pub mod learned_bound;
 pub mod link_up;
 pub mod mac;

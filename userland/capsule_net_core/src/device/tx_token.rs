@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! smoltcp `TxToken` for `NicTxToken`: the frame is built in a fresh buffer of
-//! the asked length, then sent or held by `tx_hold::send_or_hold`.
+//! the asked length, shown to the DNS reply check (dns_gate.rs), then sent
+//! or held by `tx_hold::send_or_hold`.
 
 use crate::device::tx_hold;
 use crate::device::types::NicTxToken;
@@ -27,6 +28,7 @@ impl smoltcp::phy::TxToken for NicTxToken {
     {
         let mut buf = alloc::vec![0u8; len];
         let r = f(&mut buf);
+        crate::device::dns_gate::sent(&buf);
         tx_hold::send_or_hold(self.port, buf);
         r
     }
