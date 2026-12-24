@@ -19,6 +19,7 @@ mod chmod;
 mod close;
 mod copy;
 mod dirstat;
+mod full_said;
 mod generation;
 mod healthcheck;
 mod installer_gate;

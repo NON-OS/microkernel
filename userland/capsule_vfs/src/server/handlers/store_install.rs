@@ -64,5 +64,6 @@ fn place(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Result<(), i32
         return Ok(());
     }
     let whole = store.persistable(&path, pid).map_err(map_store_err)?;
-    crate::blk::store_write::append(&path, &whole).map_err(map_blk_err)
+    super::full_said::noted(crate::blk::store_write::append(&path, &whole), pid)
+        .map_err(map_blk_err)
 }
