@@ -75,6 +75,7 @@ pub fn error_string(code: i32) -> String {
         ETIMEDOUT => "Connection timed out",
         ECONNREFUSED => "Connection refused",
         EHOSTUNREACH => "No route to host",
+        EALREADY => "Operation already in progress",
         EINPROGRESS => "Operation now in progress",
         ESTALE => "Stale file handle",
         EUCLEAN => "Structure needs cleaning",
