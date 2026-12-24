@@ -36,6 +36,17 @@ pub(super) fn fetch_at(
     path: &str,
     max: usize,
 ) -> Result<Vec<u8>, u16> {
+    /*
+     * The clock the chain is judged against, as YYYYMMDDhhmmss, read before
+     * anything is dialled: a clock that cannot judge a certificate (clock.rs)
+     * is refused here, in words, rather than handed to the check.
+     */
+    let now = rtc_now();
+    crate::trace::say_num(b"fetch: now", now);
+    if let Some(why) = super::clock::refusal(now) {
+        crate::trace::say_text(b"directory fetch refused:", why);
+        return Err(20);
+    }
     crate::trace::say(b"fetch: connecting");
     let stream = tcp_client::connect(tcp_port, ip, HTTPS_PORT)?;
     tcp_client::wait_established(tcp_port, stream)?;
@@ -46,14 +57,6 @@ pub(super) fn fetch_at(
         path, host, TOOL
     );
     let mut io = TcpIo::new(tcp_port, stream);
-    /*
-     * The clock the chain is judged against, as YYYYMMDDhhmmss. Zero means the
-     * wall clock was never set and every certificate reads as expired, which
-     * is indistinguishable at the error code from a genuinely bad chain;
-     * logging the value tells the two apart without a second boot.
-     */
-    let now = rtc_now();
-    crate::trace::say_num(b"fetch: now", now);
     let raw = exchange(&mut io, host, request.as_bytes(), now, max);
     let stage = super::https_stage::stage(&raw);
     crate::trace::say_two(b"fetch: ok-len-or-err", stage, io.overran() as u64);

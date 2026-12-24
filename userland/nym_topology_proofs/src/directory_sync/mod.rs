@@ -4,6 +4,9 @@
 //! stand-in here always fails, so a test can only pass through the parser.
 
 pub mod api;
+/// Whether the clock can judge a certificate (clock_tests).
+#[path = "../../../capsule_net_nym/src/directory_sync/clock.rs"]
+pub mod clock;
 #[path = "../../../capsule_net_nym/src/directory_sync/described.rs"]
 pub mod described;
 #[path = "../../../capsule_net_nym/src/directory_sync/exit_address.rs"]
