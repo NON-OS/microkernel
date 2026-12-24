@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""Measure how fast the store disk reads on each bus and CPU count.
+
+    tools/nonos-disk-rate --image IMG --out DIR [--disk virtio-blk|nvme|ahci ...]
+        [--cpus N ...] [--wait SECS] [--qemu-arg ARG ...]
+
+The image is booted headless once for each disk and CPU count
+(nonos_drive/disk_rate.py: virtio-blk, NVMe and SATA on AHCI, each on 1 CPU
+and on 8 by default), with the store on that disk. vfs reads the whole store
+at boot and says how much it read, in how many requests and how fast, over
+the time it spent reading (capsule_vfs blk/load/rate.rs); this waits for
+that line, stops the machine and prints a table. DIR/<disk>-<n>cpu/serial.log
+keeps each log. Run it on an image before a change and one with it to
+measure the change. It needs QEMU and nix, so it runs where images are built.
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+sys.path.insert(0, str(ROOT / "tools"))
+from qmp import Qmp  # noqa: E402
+from nonos_drive import disk_rate, machine  # noqa: E402
+
+QMP = ROOT / "target/qemu/qmp.sock"
+
+
+def one(image, out, args, wait):
+    """The store-read line of one boot, read, or None."""
+    out.mkdir(parents=True, exist_ok=True)
+    serial = out / "serial.log"
+    serial.write_text("")
+    QMP.unlink(missing_ok=True)
+    qemu = machine.start(ROOT, image, out, serial, args)
+    found = None
+    try:
+        q = Qmp(str(QMP), wait=600)
+        end = time.time() + wait
+        while time.time() < end and found is None:
+            found = disk_rate.read_rate(serial.read_text(errors="replace").splitlines())
+            time.sleep(1)
+        q.quit()
+    finally:
+        machine.stop(qemu)
+    return found
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--image", required=True)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--disk", action="append", choices=list(disk_rate.DISKS))
+    ap.add_argument("--cpus", action="append", type=int)
+    ap.add_argument("--wait", type=int, default=1800)
+    ap.add_argument("--qemu-arg", action="append", default=[])
+    a = ap.parse_args()
+    results = {}
+    for disk, n, args in disk_rate.machines(tuple(a.disk or disk_rate.DISKS), tuple(a.cpus or disk_rate.CPUS)):
+        r = one(a.image, a.out / f"{disk}-{n}cpu", [*args, *a.qemu_arg], a.wait)
+        results[(disk, n)] = r
+        said = "no store-read line" if r is None else f"{r[0]} KiB in {r[1]} requests, {r[3]} KiB/s"
+        print(f"{disk} on {n} CPU(s): {said}", flush=True)
+    print("\n".join(disk_rate.table(results)))
+
+
+if __name__ == "__main__":
+    main()
