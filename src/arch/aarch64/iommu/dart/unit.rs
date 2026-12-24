@@ -110,7 +110,12 @@ impl<R: DartRegs> Dart<R> {
     /// the others unflushed; the first failure is the answer.
     pub fn flush_root(&self, root: u64) -> Result<(), DartError> {
         let on_root = (0..=u8::MAX).filter(|&s| self.attached[usize::from(s)] == Some(root));
-        on_root.fold(Ok(()), |answer, sid| answer.and(self.flush(sid)))
+        let mut answer = Ok(());
+        for sid in on_root {
+            let flushed = self.flush(sid);
+            answer = answer.and(flushed);
+        }
+        answer
     }
 
     /// The page `stale` names, once every stream attached to the space it

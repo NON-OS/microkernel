@@ -159,3 +159,42 @@ fn a_domain_serves_so_many_darts_and_one_left_gives_its_place_back() {
     s.attach(d, last, 0, &mut t).unwrap();
     assert!(on(&regs[MAX_UNITS], 0) && !on(&regs[1], 0));
 }
+
+/// Where in `r`'s log stream `sid` was first flushed, and first turned off.
+fn flush_then_off(r: &Regs, sid: u8) -> (Option<usize>, Option<usize>) {
+    let log = r.log.borrow();
+    let flush = log.iter().position(|o| *o == Op::Write(TLB_CMD, tlb_flush(sid)));
+    let off = log.iter().position(|o| *o == Op::Write(tcr(sid), 0));
+    (flush, off)
+}
+
+#[test]
+fn a_flush_stuck_in_the_first_dart_is_still_asked_of_the_second_before_it_goes_off() {
+    let (regs, mut t) = ([Regs::new(P3_36, 8), Regs::new(P3_36, 8)], model());
+    let (mut s, d) = pair(&regs, &mut t);
+    s.map(d, (0, PA, PAGE), RW, &mut t).unwrap();
+    regs.iter().for_each(|r| r.log.borrow_mut().clear());
+    regs[0].busy_reads.set(u32::MAX);
+    assert_eq!(s.unmap(d, 0, PAGE, &mut t), Err(SetError::Dart(DartError::FlushStuck(0))));
+    let (flush, off) = flush_then_off(&regs[1], 1);
+    assert!(flush.is_some() && off.is_some() && flush < off, "{flush:?} then {off:?}");
+    regs[0].busy_reads.set(1);
+    s.free(d, &mut t).unwrap();
+}
+
+#[test]
+fn a_stream_stuck_on_a_dart_leaves_the_next_stream_of_the_root_flushed_before_it_goes_off() {
+    let (regs, mut t) = ([Regs::new(P3_36, 8)], model());
+    let mut s = set(&regs);
+    let d = s.allocate().unwrap();
+    s.attach(d, A, 0, &mut t).unwrap();
+    s.attach(d, A, 2, &mut t).unwrap();
+    s.map(d, (0, PA, PAGE), RW, &mut t).unwrap();
+    regs[0].log.borrow_mut().clear();
+    regs[0].busy_reads.set(u32::MAX);
+    assert_eq!(s.unmap(d, 0, PAGE, &mut t), Err(SetError::Dart(DartError::FlushStuck(0))));
+    let (flush, off) = flush_then_off(&regs[0], 2);
+    assert!(flush.is_some() && off.is_some() && flush < off, "{flush:?} then {off:?}");
+    regs[0].busy_reads.set(1);
+    s.free(d, &mut t).unwrap();
+}

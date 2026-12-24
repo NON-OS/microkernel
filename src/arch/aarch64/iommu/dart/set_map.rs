@@ -45,9 +45,12 @@ impl<R: DartRegs + Copy> DartSet<R> {
     fn retire(&self, at: usize, stale: Stale) -> Result<(), SetError> {
         let reach = self.domain(at)?.reach;
         let darts = reach.iter().flatten().filter_map(|r| self.units[r.unit].dart.as_ref());
-        darts
-            .fold(Ok(()), |answer, dart| answer.and(dart.flush_root(stale.root)))
-            .map_err(SetError::Dart)
+        let mut answer = Ok(());
+        for dart in darts {
+            let flushed = dart.flush_root(stale.root);
+            answer = answer.and(flushed);
+        }
+        answer.map_err(SetError::Dart)
     }
 
     /// Map `[pa, pa + len)` at device address `iova`. All of it, or none:
