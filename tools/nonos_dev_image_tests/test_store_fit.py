@@ -18,6 +18,8 @@ programs are built, before the enrollment and the kernel: a store over
 96 MiB stops it with its largest entry named, a file the seal writes later
 counts as nothing, and a store inside the bound goes on."""
 
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -34,6 +36,7 @@ MB = 1024 * 1024
 
 
 def sparse(path, size):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as f:
         f.truncate(size)
     return str(path)
@@ -50,11 +53,17 @@ class StoreFit(unittest.TestCase):
                 store_fit.store_fits({}, "/caps", "/linux", [], set(), d)
 
     def test_a_store_over_its_bound_stops_the_seal_with_the_largest_named(self):
-        with self.assertRaisesRegex(SystemExit, r"over 100663296.*largest is /pip.whl"):
+        with self.assertRaisesRegex(SystemExit, r"over 100663296.*largest: /pip.whl"):
             self.run_with({"python314.zip": 60 * MB, "pip.whl": 70 * MB, "later.manifest.bin": None})
 
-    def test_a_store_inside_its_bound_goes_on(self):
-        self.run_with({"python314.zip": 60 * MB, "later.manifest.bin": None})
+    def test_a_store_inside_its_bound_goes_on_and_says_the_room_left(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.run_with({"python314.zip": 60 * MB, "later.manifest.bin": None})
+        self.assertIn(f"the store loads {60 * MB} of 100663296 bytes, {36 * MB} left", out.getvalue())
+
+    def test_a_pack_for_the_tools_region_is_not_loaded(self):
+        self.run_with({"python314.zip": 60 * MB, "toolchains/r-test/r-test.pack": 40 * MB})
 
 
 if __name__ == "__main__":

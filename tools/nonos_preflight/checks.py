@@ -26,6 +26,8 @@ STREAMED = ("/Wallpapers/", "/capsules/shield_vectors.elf")
 # Entries the seal lays in NONOS-TOOLS instead (tools/nonos_seal/test_region.py):
 # vfs serves them from the region and the store never holds them.
 REGION = "/toolchains/"
+# How many of the largest loaded entries a store over its bound names.
+LARGEST = 5
 REGISTRY_TOOL = re.compile(r"target/upstream-[^/]+/bin/.*")
 
 
@@ -48,21 +50,34 @@ def in_region(path):
     return path.startswith(REGION)
 
 
+def loaded(entries, size_of):
+    """(bytes, [(size, path)] largest first) of what vfs loads of `entries`,
+    or None while the size of one of them is not known."""
+    rows = [e for e in entries if not streamed(e["path"]) and not in_region(e["path"])]
+    sizes = [size_of(e["file"]) for e in rows]
+    if any(s is None for s in sizes):
+        return None
+    return sum(sizes), sorted(zip(sizes, (e["path"] for e in rows)), reverse=True)
+
+
 def store(label, groups, store_json, size_of):
     """(1): entries and the loaded payload, where the size of every file is known."""
     entries = [e for g in groups for e in store_json.get(g, []) if not in_region(e["path"])]
     out = []
     if len(entries) > MAX_ENTRIES:
         out.append(f"{label}: the store has {len(entries)} entries; vfs reads at most {MAX_ENTRIES}")
-    loaded = [e for e in entries if not streamed(e["path"])]
-    sizes = [size_of(e["file"]) for e in loaded]
-    if all(s is not None for s in sizes):
-        total = sum(sizes)
-        if total > MAX_PAYLOAD:
-            big = max(zip(sizes, (e["path"] for e in loaded)))
-            out.append(f"{label}: the store loads {total} bytes, {total - MAX_PAYLOAD} over {MAX_PAYLOAD}; "
-                       f"the largest is {big[1]} ({big[0]})")
+    got = loaded(entries, size_of)
+    if got is not None and got[0] > MAX_PAYLOAD:
+        total, big = got
+        named = ", ".join(f"{path} ({size})" for size, path in big[:LARGEST])
+        out.append(f"{label}: the store loads {total} bytes, {total - MAX_PAYLOAD} over {MAX_PAYLOAD}; "
+                   f"the largest: {named}")
     return out
+
+
+def room(total):
+    """The line that says how much of the loaded bound `total` leaves."""
+    return f"the store loads {total} of {MAX_PAYLOAD} bytes, {MAX_PAYLOAD - total} left"
 
 
 def grants(label, caps, dev_rows, dev):
