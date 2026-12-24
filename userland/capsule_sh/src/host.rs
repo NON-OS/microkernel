@@ -2,13 +2,16 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! What sh answers a builtin with: the wall clock, a file, and its own
-//! standard input for `read`. Everything else is refused, as a headless
-//! host may: randomness, uptime, memory and the process table.
+//! What sh answers a builtin with: the wall clock, a file, a directory a
+//! wildcard is matched against, and its own standard input for `read`.
+//! Everything else is refused, as a headless host may: randomness, uptime,
+//! memory and the process table.
 
+use nonos_shell::glob::{Listed, MAX_LISTED};
 use nonos_shell::host::{Host, Mem, Proc};
 use nonos_shell::out::ShellOut;
 use std::io::{BufRead, Read, Write};
+use std::os::unix::ffi::OsStrExt;
 
 pub struct Std;
 
@@ -35,6 +38,16 @@ impl Host for Std {
         let f = std::fs::File::open(path).ok()?;
         f.take(max as u64 + 1).read_to_end(&mut bytes).ok()?;
         (bytes.len() <= max).then_some(bytes)
+    }
+    /// One entry past the bound is read, so the shell says the pattern
+    /// passed it rather than match a part of the directory.
+    fn list_dir(&mut self, dir: &[u8]) -> Listed {
+        let dir = std::ffi::OsStr::from_bytes(if dir.is_empty() { b"." } else { dir });
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return Vec::new();
+        };
+        let entry = |e: std::fs::DirEntry| (e.file_name().as_bytes().to_vec(), e.path().is_dir());
+        entries.map_while(Result::ok).take(MAX_LISTED.saturating_add(1)).map(entry).collect()
     }
     fn read_line(&mut self) -> Option<Vec<u8>> {
         let mut line = Vec::new();

@@ -20,7 +20,7 @@ builtins tied to the terminal `State` and the GUI stay in
 | `parse` | Tokenize a line into words, quote-aware. `parse::parse`, `parse::Argv`. |
 | `flags` | Short/long flag tables (`-n`, clustered, `--`). `flags::{parse, parse_usize, Spec, Parsed}`. |
 | `expand` | `$NAME` / `$?` substitution over a caller-supplied var set + status. `expand::expand(line, vars, last_status)`. |
-| `glob` | Pathname expansion of unquoted `*`, `?` and `[...]` words over a caller-supplied directory lister, bounded in entries and names. `glob::glob_line(line, list)`. |
+| `glob` | Pathname expansion of unquoted `*`, `?` and `[...]` words over a caller-supplied directory lister, bounded in entries and names. `glob::glob_line(line, list)`; the terminal lists the vfs for it and a session lists what `Host::list_dir` answers (nothing on a host with no filesystem, so a pattern stays as typed). |
 | `alias_expand` | Alias substitution over a caller-supplied alias set. `alias_expand::alias_expand(stmt, aliases)`. |
 | `statements` | Split a line on `;`, `&&`, `||`, `&`, quote-aware. `statements::{split_program, Conn, Stmt}`. |
 | `redirect` | The redirect plan (`<`, `>`, `>>`, `2>&1`). `redirect::{plan, is_operator, Sink, Source, Plan}`. |
@@ -31,7 +31,7 @@ builtins tied to the terminal `State` and the GUI stay in
 | `out` | `ShellOut`: the output sink a caller plugs in. |
 | `host` | `Host`: what a builtin asks of the machine (randomness, wall clock, uptime, memory, the process table, the measurement of the boot, reading a file). Every answer may be refused. |
 | `builtin` | The shared builtins: `echo printf seq hex b64 hash rand` (moved from the terminal, byte for byte in behaviour), and `basename dirname diff date uptime mem ps ed25519 test` (new). |
-| `session` | The headless session: `Session::run_line(line, out, host)`, with `if`/`for`/`while`, the shared builtins, the pipe filters, the variables of the session and aliases (`alias`, `unalias`, each held to 1024 bytes and 64 a session), `type`/`which`, `history` (the last 64 lines, 4096 bytes of each), `clear`, `version` (the release, from VERSION), `attest` and `pcr` (the measured-boot state the kernel recorded, as the terminal prints it), `help` and `commands` (every command by group with what it does), `help NAME` and `man NAME` (its page: how it is written, what it does, lines to try; `session/pages.rs` holds one page for exactly each name the session runs, and the completion menu shows each page summary), and `whoami`, which prints the login nsh.front admitted the session as (user, role, key digest). |
+| `session` | The headless session: `Session::run_line(line, out, host)`, with `if`/`for`/`while`, wildcards in a command or a `for` list, the shared builtins, the pipe filters, the variables of the session and aliases (`alias`, `unalias`, each held to 1024 bytes and 64 a session), `type`/`which`, `history` (the last 64 lines, 4096 bytes of each), `clear`, `version` (the release, from VERSION), `attest` and `pcr` (the measured-boot state the kernel recorded, as the terminal prints it), `help` and `commands` (every command by group with what it does), `help NAME` and `man NAME` (its page: how it is written, what it does, lines to try; `session/pages.rs` holds one page for exactly each name the session runs, and the completion menu shows each page summary), and `whoami`, which prints the login nsh.front admitted the session as (user, role, key digest). |
 | `util` | Two pure leaf helpers (`is_space`, `format_u64`). |
 | `edit` | The line editor every NØNOS shell types into: terminal bytes in, a drawn prompt and finished lines out. See [the line editor](docs/edit.md). |
 | `term` | A shell behind a terminal: the editor and the session together, driven by terminal bytes, window sizes and time, answering with the commands to record, the bytes to send and the exit. nsh.front runs one per connection. |
@@ -55,7 +55,7 @@ route}`, the four group enums, `filter::apply`).
 - `nonos_shell_proofs`: the shared builtins, moved and new, through a
   recording sink and a scripted host (including RFC 8032 test 1 for
   `ed25519`), and the session: gating, each control-flow form, both bounds,
-  pipes, every syntax refusal, `exit`, names and aliases.
+  pipes, every syntax refusal, `exit`, names, aliases and wildcards.
 - `nsh_server_proofs` `session_shell`: the real client logged in to the real
   server, lines run through the session as nsh.front wires it, the client
   output and the record checked.

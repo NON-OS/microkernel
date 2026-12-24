@@ -22,6 +22,7 @@ mod edit_decode;
 mod edit_line;
 mod edit_screen;
 mod edit_width;
+mod glob_in_a_session;
 mod history;
 mod moved;
 mod net;
