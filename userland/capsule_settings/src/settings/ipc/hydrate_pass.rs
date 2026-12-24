@@ -21,6 +21,16 @@ use nonos_policy_proto::E_NOT_READY;
 
 use super::error::IpcError;
 
+/// Which failure a pass reports, the first of the highest: silence, then a
+/// kept value policy has not restored yet, then any other.
+fn weight(err: IpcError) -> u8 {
+    match err {
+        IpcError::RecvTimeout => 2,
+        IpcError::Status(E_NOT_READY) => 1,
+        _ => 0,
+    }
+}
+
 /// Read each of `fields` with `get` and hand every value read to `store`, in
 /// order, returning the first failure. A read that got no reply ends the pass:
 /// each one waits out the full reply timeout, so a policy service that has
@@ -36,7 +46,9 @@ pub fn hydrate_fields<F: Copy, V>(
         match get(field) {
             Ok(value) => store(field, value),
             Err(err) => {
-                first.get_or_insert(err);
+                if first.is_none_or(|was| weight(err) > weight(was)) {
+                    first = Some(err);
+                }
                 if err == IpcError::RecvTimeout {
                     break;
                 }
