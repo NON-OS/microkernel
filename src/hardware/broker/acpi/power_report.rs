@@ -31,9 +31,10 @@ pub const AC_ONLINE: u64 = 1 << 11;
 pub const AC_KNOWN: u64 = 1 << 12;
 /// The bits above, then bit 13, set when bits 16-31 hold the minutes left
 /// (until empty while discharging, until full while charging; clear when
-/// firmware gives no rate, or more than one battery is moving). Bits 14,
-/// 15 and 32 up are refused.
-pub const KNOWN_BITS: u64 = 0xFFFF_3FFF;
+/// firmware gives no rate, or more than one battery is moving), then bit
+/// 14, set when a battery gave a value no battery has (the charge is then
+/// unknown and no minutes are given). Bit 15 and 32 up are refused.
+pub const KNOWN_BITS: u64 = 0xFFFF_7FFF;
 
 /// The capsule reads every minute; three missed readings and the report
 /// is stale.
