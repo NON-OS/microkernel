@@ -36,6 +36,12 @@ pub trait Host {
     fn region_read(&mut self, a: &RegionAccess<'_>) -> Option<u64>;
     /// One register write; false if refused or failed.
     fn region_write(&mut self, a: &RegionAccess<'_>, value: u64) -> bool;
+    /// Microseconds the last region access spent waiting on its device
+    /// (an embedded controller's handshake), counted against the time
+    /// budget like Sleep and Stall; a host whose accesses never wait says 0.
+    fn waited_us(&mut self) -> u64 {
+        0
+    }
     /// One SMBus, IPMI, GenericSerialBus or PCC transaction: `data` goes in
     /// and the handler's response comes back in it. `access` is the field's
     /// AccessType, AccessAttrib and AccessLength; `connection` its resource.

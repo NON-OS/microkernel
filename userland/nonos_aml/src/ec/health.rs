@@ -25,9 +25,9 @@
 //! whole boot would lose the battery, AC, lid and thermal readings with it.
 //! So a stalled EC is tried again after a back-off, 1 s doubling to 32 s,
 //! at most `TRIALS` times; on trial a single timeout turns it off again, so
-//! a dead EC costs one second per trial, about six in all. A flooding EC
-//! stays off. Whatever the pattern, `BUDGET` timed-out waits in a boot (each
-//! about a second) turn it off for good, so an EC that answers just often
+//! a dead EC costs half a second per trial, about three in all. A flooding
+//! EC stays off. Whatever the pattern, `BUDGET` timed-out transactions in a
+//! boot (each half a second, `TRANSACTION_MS`) turn it off for good, so an EC that answers just often
 //! enough to keep clearing its strikes cannot hold the capsule either.
 
 use super::regs::EcError;
@@ -36,8 +36,8 @@ pub const STRIKES: u8 = 3;
 /// Trials after a stall; then the EC stays off for the boot.
 pub const TRIALS: u8 = 6;
 pub const FIRST_BACKOFF_MS: u64 = 1_000;
-/// Timed-out waits in a boot, in all, before the EC is off for good: about
-/// twenty seconds of the capsule's time. Our bound, from no source.
+/// Timed-out transactions in a boot, in all, before the EC is off for good:
+/// about ten seconds of the capsule's time. Our bound, from no source.
 pub const BUDGET: u16 = 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

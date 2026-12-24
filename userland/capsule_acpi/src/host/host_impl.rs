@@ -46,6 +46,11 @@ impl Host for CapsuleHost {
     fn region_write(&mut self, a: &RegionAccess<'_>, v: u64) -> bool {
         region::write(self, a, v)
     }
+    fn waited_us(&mut self) -> u64 {
+        let w = core::mem::take(&mut self.ec_waited_us);
+        self.ec_waited_in_eval |= w > 0;
+        w
+    }
     fn transaction(
         &mut self,
         a: &RegionAccess<'_>,

@@ -23,6 +23,7 @@ use super::ec_count::Counted;
 use super::lock_hold::{give, take};
 use super::spaces::ec_ok;
 use super::state::CapsuleHost;
+use crate::sys::clock::now_ms;
 use nonos_aml::ec;
 
 fn locked<T>(h: &mut CapsuleHost, glk: bool, f: impl FnOnce() -> Option<T>) -> Option<T> {
@@ -44,7 +45,10 @@ pub(super) fn read(h: &mut CapsuleHost, addr: u64, width: u32) -> Option<u64> {
     };
     let addr = u8::try_from(addr).ok().filter(|_| ec_ok(addr, width))?;
     let mut io = Counted::new(ports);
-    let Some(r) = locked(h, glk, || Some(ec::read(&ports, &mut io, addr))) else {
+    let t0 = now_ms();
+    let r = locked(h, glk, || Some(ec::read(&ports, &mut io, addr)));
+    waited(h, t0);
+    let Some(r) = r else {
         say(b"rd", addr, Err(b"lock not taken"), &io, false, h);
         return None;
     };
@@ -67,7 +71,10 @@ pub(super) fn write(h: &mut CapsuleHost, addr: u64, width: u32, v: u64) -> bool 
     };
     let Some(addr) = u8::try_from(addr).ok().filter(|_| ec_ok(addr, width)) else { return false };
     let mut io = Counted::new(ports);
-    let Some(r) = locked(h, glk, || Some(ec::write(&ports, &mut io, addr, v as u8))) else {
+    let t0 = now_ms();
+    let r = locked(h, glk, || Some(ec::write(&ports, &mut io, addr, v as u8)));
+    waited(h, t0);
+    let Some(r) = r else {
         say(b"wr", addr, Err(b"lock not taken"), &io, false, h);
         return false;
     };
@@ -83,8 +90,19 @@ pub(super) fn write(h: &mut CapsuleHost, addr: u64, width: u32, v: u64) -> bool 
     r.is_ok()
 }
 
-/// One access's answer counted; the line said once if it turned the EC off.
+/// The time since `t0`, the Global Lock's wait with it, is the waiting the
+/// interpreter counts against the evaluation's budget.
+fn waited(h: &mut CapsuleHost, t0: u64) {
+    let us = now_ms().saturating_sub(t0).saturating_mul(1000);
+    h.ec_waited_us = h.ec_waited_us.saturating_add(us);
+}
+
+/// One access's answer counted: a timeout said in plain words, and the line
+/// said once if it turned the EC off.
 fn heed<T>(h: &mut CapsuleHost, r: &Result<T, ec::EcError>) {
+    if matches!(r, Err(ec::EcError::Timeout)) {
+        crate::ec::say_timeout();
+    }
     if h.ec_health.note(r) {
         crate::ec::say_off(&h.ec_health);
     }

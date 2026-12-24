@@ -16,6 +16,7 @@
 
 //! The embedded controller: its handshake, where it is found, its GPE.
 
+mod eval_wait_tests;
 mod flood_tests;
 mod gpe_storm_rig;
 mod gpe_storm_tests;

@@ -18,7 +18,7 @@
 //! through a busy input buffer, queries in order, and a stuck EC given up on
 //! within a bounded wait.
 
-use crate::ec::{pending, query, read, write, EcError, EcPorts};
+use crate::ec::{pending, query, read, write, EcError, EcPorts, TRANSACTION_MS};
 use crate::ec_model::{EcModel, PORTS};
 
 #[test]
@@ -48,7 +48,7 @@ fn a_stuck_ec_times_out_and_a_refused_port_is_an_error() {
     let mut ec = EcModel::new(0);
     ec.stuck = true;
     assert_eq!(read(&PORTS, &mut ec, 0), Err(EcError::Timeout));
-    assert_eq!(ec.slept_ms, 1000, "a second of waiting, then given up");
+    assert_eq!(ec.slept_ms, u64::from(TRANSACTION_MS), "half a second, then given up");
     let elsewhere = EcPorts { data: 0x62, command: 0x67 };
     assert_eq!(read(&elsewhere, &mut EcModel::new(0), 0), Err(EcError::Io));
 }

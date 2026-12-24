@@ -66,6 +66,11 @@ impl<H: Host> Machine<'_, H> {
             Some(v) => self.host.region_write(&a, v).then_some(v),
             None => self.host.region_read(&a),
         };
+        // The time the device kept the access waiting is the evaluation's.
+        let waited = self.host.waited_us();
+        if waited > 0 {
+            self.spend(waited, at)?;
+        }
         done.ok_or_else(|| self.fault(FaultKind::Region, at))
     }
 }

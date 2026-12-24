@@ -19,7 +19,7 @@
 //! an answer keeps it on. A flooding EC is never tried again, nor one that
 //! spent its budget of timeouts.
 
-use crate::ec::{read, Health, Off, FIRST_BACKOFF_MS, STRIKES, TRIALS};
+use crate::ec::{read, Health, Off, FIRST_BACKOFF_MS, STRIKES, TRANSACTION_MS, TRIALS};
 use crate::ec_model::{EcModel, PORTS};
 
 fn stalled() -> Health {
@@ -47,7 +47,7 @@ fn on_trial_one_timeout_turns_it_off_and_an_answer_keeps_it_on() {
     h.retry(0);
     assert!(h.retry(FIRST_BACKOFF_MS));
     assert!(h.note(&read(&PORTS, &mut ec, 0x10)), "off again at the first timeout");
-    assert_eq!(ec.slept_ms, 1000, "one second a trial");
+    assert_eq!(ec.slept_ms, u64::from(TRANSACTION_MS), "half a second a trial");
     h.retry(5_000);
     assert!(!h.retry(5_000 + 2 * FIRST_BACKOFF_MS - 1), "the back-off doubled");
     assert!(h.retry(5_000 + 2 * FIRST_BACKOFF_MS));

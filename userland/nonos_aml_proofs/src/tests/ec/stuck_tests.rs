@@ -17,19 +17,23 @@
 //! An EC that sticks at any point of any transaction: busy for ever after
 //! some byte, or taking bytes and never answering, slow by any amount, with
 //! bytes left over or an output buffer that never empties. Every read,
-//! write, query and drain ends, within a second of waiting for each step
-//! it waits on, and touches only the EC's two ports; and an EC that sticks
+//! write and query ends within `TRANSACTION_MS` of sleeping, all its waits
+//! together, a drain within that for each query it makes, and each touches
+//! only the EC's two ports; and an EC that sticks
 //! for good is read at most `STRIKES + TRIALS` more times in the boot. A
 //! write the EC drops cannot be told from one it took: the handshake gives
 //! no answer to wait for, so only a read or query can find it stuck.
 
-use crate::ec::{drain, query, read, write, EcError, Health, MAX_QUERIES, STRIKES, TRIALS};
+use crate::ec::{
+    drain, query, read, write, EcError, Health, MAX_QUERIES, STRIKES, TRANSACTION_MS, TRIALS,
+};
 use crate::ec_model::{EcModel, PORTS};
 use crate::events::{EventIo, Storms};
 
-/// Looks at the status for one wait: 64 back to back, then one a ms.
-const LOOKS: u64 = 64 + 1000;
-const WAIT_MS: u64 = 1000;
+/// Looks at the status a wait makes back to back before it sleeps.
+const SPINS: u64 = 64;
+/// What one transaction may sleep, all its waits together.
+const WAIT_MS: u64 = TRANSACTION_MS as u64;
 /// Status reads a flush may make before each command.
 const FLUSH: u64 = 16;
 
@@ -115,14 +119,15 @@ enum Op {
 }
 
 impl Op {
-    /// The waits it may make, and the flushes and status looks besides.
+    /// The transactions it may make, the waits in each, and the status
+    /// looks besides (a drain's for SCI_EVT).
     fn waits(self) -> (u64, u64, u64) {
         let q = MAX_QUERIES as u64;
         match self {
-            Op::Read(_) => (3, 1, 0),
-            Op::Write(..) => (4, 1, 0),
-            Op::Query => (2, 1, 0),
-            Op::Drain => (2 * q, q, q + 1),
+            Op::Read(_) => (1, 3, 0),
+            Op::Write(..) => (1, 4, 0),
+            Op::Query => (1, 2, 0),
+            Op::Drain => (q, 2, q + 1),
         }
     }
 
@@ -150,7 +155,7 @@ fn any_ec(r: &mut Rng) -> Sticky {
     let delay = match r.below(4) {
         0 => 0,
         1 => r.below(64) as u32,
-        2 => r.below(LOOKS + 200) as u32,
+        2 => r.below(SPINS + WAIT_MS + 200) as u32,
         _ => r.below(3) as u32,
     };
     let mut io = Sticky::new(how, r.below(5) as u32, delay);
@@ -171,12 +176,13 @@ fn every_transaction_ends_within_its_waits_however_the_ec_sticks() {
     for seed in 0..4000 {
         let mut r = Rng::new(seed);
         let (mut io, op) = (any_ec(&mut r), any_op(&mut r));
-        let (waits, flushes, looks) = op.waits();
+        let (txs, waits, looks) = op.waits();
         let got = op.run(&mut io, &mut Storms::default());
         let why =
             format!("seed {seed} {op:?} {:?} after {} delay {}", io.how, io.after, io.ec.delay);
-        assert!(io.ec.slept_ms <= waits * WAIT_MS, "{why}: slept {}", io.ec.slept_ms);
-        assert!(io.reads <= waits * LOOKS + flushes * (FLUSH * 2 + 1) + looks + waits, "{why}");
+        assert!(io.ec.slept_ms <= txs * WAIT_MS, "{why}: slept {}", io.ec.slept_ms);
+        let per_tx = waits * (SPINS + 1) + WAIT_MS + (FLUSH * 2 + 1) + waits;
+        assert!(io.reads <= txs * per_tx + looks, "{why}: {} reads", io.reads);
         assert_eq!(io.elsewhere, 0, "{why}: only the EC's two ports");
         if io.ec.tricks.obf_stuck {
             // A drain with no event pending ends on its first status read.
@@ -192,7 +198,7 @@ fn every_transaction_ends_within_its_waits_however_the_ec_sticks() {
 }
 
 #[test]
-fn an_ec_that_sticks_on_any_byte_times_out_after_one_second() {
+fn an_ec_that_sticks_on_any_byte_times_out_after_half_a_second() {
     for (op, bytes) in [(Op::Read(0x40), 2), (Op::Write(0x41, 7), 3), (Op::Query, 1)] {
         for after in 0..bytes {
             for how in [How::Busy, How::Deaf] {
@@ -205,25 +211,34 @@ fn an_ec_that_sticks_on_any_byte_times_out_after_one_second() {
                     continue;
                 }
                 assert_eq!(got, Err(EcError::Timeout), "{why}");
-                assert_eq!(io.ec.slept_ms, WAIT_MS, "{why}: one full wait, then given up");
+                assert_eq!(io.ec.slept_ms, WAIT_MS, "{why}: the transaction's wait, then given up");
             }
         }
     }
 }
 
+/// One transaction's sleeping is shared by its waits: a read whose EC is
+/// slow on both bytes it waits for runs out at half of `TRANSACTION_MS` a
+/// byte, past the looks back to back, not at the whole of it a byte.
 #[test]
-fn a_slow_ec_answers_inside_the_wait_and_one_past_it_times_out() {
-    for delay in [0, 1, 63, 64, 500, LOOKS as u32 - 1] {
+fn a_slow_ec_answers_inside_the_transaction_and_one_past_it_times_out() {
+    let ok = |delay| {
         let mut io = Sticky::new(How::Fine, 0, delay);
         io.ec.mem[0x40] = 0x5A;
-        assert_eq!(read(&PORTS, &mut io, 0x40), Ok(0x5A), "delay {delay}");
+        let got = read(&PORTS, &mut io, 0x40);
+        assert!(io.ec.slept_ms <= WAIT_MS, "delay {delay}: slept {}", io.ec.slept_ms);
+        assert!(got.is_ok() || io.ec.slept_ms == WAIT_MS, "delay {delay}: {got:?}");
+        got == Ok(0x5A)
+    };
+    let first = (0..2000).find(|&d| !ok(d)).expect("a delay past the transaction");
+    assert!((first..2000).step_by(7).all(|d| !ok(d)), "past it, every delay times out");
+    assert!((0..first).all(ok), "below it, every delay answers");
+    let shared = SPINS + WAIT_MS / 2;
+    assert!(u64::from(first).abs_diff(shared) <= 2, "{first} looks a byte, about {shared}");
+    for delay in [0, 1, 63, 64, 200] {
+        let mut io = Sticky::new(How::Fine, 0, delay);
         assert_eq!(write(&PORTS, &mut io, 0x41, 0xC3), Ok(()), "delay {delay}");
         assert_eq!(io.ec.mem[0x41], 0xC3, "delay {delay}");
-    }
-    for delay in [LOOKS as u32, LOOKS as u32 + 1, 5000] {
-        let mut io = Sticky::new(How::Fine, 0, delay);
-        assert_eq!(read(&PORTS, &mut io, 0x40), Err(EcError::Timeout), "delay {delay}");
-        assert_eq!(io.ec.slept_ms, WAIT_MS, "delay {delay}");
     }
 }
 

@@ -19,14 +19,14 @@
 //! the storm bound, or has stalled, is turned off with one line, then the
 //! same in plain words: its space is refused and the SCI path quiets its GPE.
 
-use super::off_words::off_words;
+use super::off_words::{off_words, TIMED_OUT};
 use super::state::Ec;
 use crate::boot::evaluate;
 use crate::events_io::PortIo;
 use crate::host::CapsuleHost;
 use crate::sys::log::Line;
 use alloc::vec::Vec;
-use nonos_aml::ec::{drain, Health, Off};
+use nonos_aml::ec::{drain, EcError, Health, Off};
 use nonos_aml::exec::{Fault, FaultKind};
 use nonos_aml::load::Aml;
 
@@ -35,6 +35,9 @@ pub fn serve(ec: &Ec, aml: &mut Aml, host: &mut CapsuleHost) -> Result<(), Fault
         return Ok(());
     }
     let r = drain(&ec.ports, &mut PortIo, &mut host.ec_floods);
+    if matches!(r, Err(EcError::Timeout)) {
+        say_timeout();
+    }
     if host.ec_health.note(&r) {
         say_off(&host.ec_health);
     }
@@ -79,4 +82,10 @@ pub fn say_off(h: &Health) {
     if let Some(plain) = off_words(h) {
         Line::new(plain).end();
     }
+}
+
+/// A transaction the EC did not answer in time, in plain words. The EC's
+/// budget of timeouts in a boot (`BUDGET`) bounds how often it is said.
+pub fn say_timeout() {
+    Line::new(TIMED_OUT).end();
 }
