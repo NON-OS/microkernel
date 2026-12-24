@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The Files window at every Text size on a 1080p, 1440p and 2160p canvas:
-//! Home's bands stack without one running into the next, and the sidebar's
-//! rows stand clear of each other, each group label above the row it heads,
-//! the info panel's lines stack clear and each value is said whole,
-//! and the key help says every key whole, on as many pages as it needs, which
-//! Space turns. At the largest size, Home, a list and both pages of the help
-//! are drawn and checked against their goldens. Its own binary, so the text size and the scale race no other
-//! test. SETUP_GOLDEN=update refreshes the frames.
+//! Home's bands stack without one running into the next; the sidebar's rows
+//! stand clear of each other, each group label above the row it heads; the
+//! info panel's lines stack clear and each value is said whole; a grid card
+//! holds at every size each name it holds at the usual size; and the key
+//! help says every key whole, on as many pages as it needs, which Space
+//! turns. At the largest size, Home, a list, the grid and both pages of the
+//! help are drawn and checked against their goldens. Its own binary, so the
+//! text size and the scale race no other test. SETUP_GOLDEN=update refreshes
+//! the frames.
 
 #[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
@@ -44,7 +46,7 @@ use files_screen_proofs::fm::info_file::file_rows;
 use files_screen_proofs::fm::info_geom::info_geom;
 use files_screen_proofs::fm::info_row::kv_under;
 use files_screen_proofs::fm::info_sizes::{SEC_PX, SUB_PX, TITLE_PX};
-use files_screen_proofs::fm::layout::{font, metrics, px, KV_PX};
+use files_screen_proofs::fm::layout::{font, metrics, px, GRID_NAME_PX, KV_PX};
 use files_screen_proofs::fm::layout_measure::measure;
 use files_screen_proofs::fm::manifest::manifest;
 use files_screen_proofs::fm::paint::paint;
@@ -173,6 +175,15 @@ fn info_stacks(s: &State, at: &str) {
     }
 }
 
+/// The names of the root grid that a card holds whole, in the room the card
+/// leaves its name.
+fn grid_holds(size: (u32, u32)) -> Vec<String> {
+    let s = sized(states::root_grid, size);
+    let room = metrics().grid_cell_w.saturating_sub(px(16));
+    let names = s.entries.iter().map(|e| e.label.trim_end_matches('/').to_string());
+    names.filter(|n| text::width(n, font(GRID_NAME_PX)) <= room).collect()
+}
+
 /// The key help: every key once, in order, over the pages; what it does
 /// whole, each line inside its room; each key above the foot and below the
 /// one before it in its column. At the usual size and below, one page.
@@ -230,6 +241,8 @@ fn space_turns_the_help(size: (u32, u32)) -> State {
 /* One test: the text size and the scale are one setting for the process. */
 #[test]
 fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
+    set_steps(1);
+    let usual: Vec<_> = CANVASES.iter().map(|&(dw, dh)| grid_holds(window(dw, dh))).collect();
     for steps in 0..step_count() {
         set_steps(steps);
         for (dw, dh) in CANVASES {
@@ -238,6 +251,13 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
             home_stacks(&sized(states::home, size), &at, steps);
             help_says_every_key(size.0, size.1, &at, steps);
             info_stacks(&sized(states::documents_list, size), &at);
+            let held = grid_holds(size);
+            for name in &usual[CANVASES.iter().position(|c| *c == (dw, dh)).unwrap_or(0)] {
+                assert!(
+                    held.contains(name),
+                    "{at}: a grid card cuts {name:?}, whole at the usual size"
+                );
+            }
             for state in SCREENS {
                 side_stacks(&sized(state, size), &at);
             }
@@ -249,6 +269,7 @@ fn files_at_every_text_size_stacks_clear_and_its_largest_matches_its_goldens() {
     for (name, state) in [
         ("files_07_home_largest", states::home as fn() -> State),
         ("files_08_list_largest", states::documents_list),
+        ("files_11_grid_largest", states::root_grid),
     ] {
         let s = sized(state, size);
         let (w, h) = size;

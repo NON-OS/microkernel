@@ -84,6 +84,9 @@ journal with `journal_touch`, which is what Recents reads.
   a value too wide to sit beside its label goes on the line under it whole,
   and the rows that would run out of the panel give way, last first
   (`src/fm/info_geom.rs`, `src/fm/info_row.rs`, `src/fm/info_file.rs`).
+- A grid card grows as wide as the chosen Text size grows its name, so a
+  name it holds at the usual size it holds at every size, over fewer
+  columns (`src/fm/layout_text.rs`).
 
 ## Verification
 

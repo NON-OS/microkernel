@@ -18,7 +18,7 @@
 //! sits under a first, so each band grows with the chosen text size and the
 //! usual sizes stay as they are.
 
-use nonos_toolkit::font::ttf::{band, line_height};
+use nonos_toolkit::font::ttf::{band, line_height, text_scale};
 
 use super::{font, px};
 
@@ -75,6 +75,14 @@ pub fn footer_h(base: u32) -> u32 {
 /// A sidebar row: `base`, or its label and the pill inset and air.
 pub fn side_row_h(base: u32) -> u32 {
     band(base, font(SIDE_LABEL_PX), 1, px(10))
+}
+
+/// A grid card's width: `base`, grown by as much as the chosen text size
+/// grows the name under the glyph, so the names that fit a card at the usual
+/// size fit it at every size, over fewer columns.
+pub fn grid_cell_w(base: u32) -> u32 {
+    let grow = u64::from(text_scale::scale().max(text_scale::ONE));
+    (u64::from(base) * grow / u64::from(text_scale::ONE)) as u32
 }
 
 /// A grid card: `base`, or its glyph, name, meta line and air.
