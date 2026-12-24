@@ -18,6 +18,7 @@ registered in `fuzz/targets.json` under `ci`.
 | `regex` | Any pattern and flags against any text through the RegExp engine; every match lies inside the text |
 | `url` | Any text as an address: refused, or a URL that writes back as itself, and joins that never panic |
 | `webfont` | WOFF2 and WOFF unwrapping, the face parse, and text measured and drawn in an installed face |
+| `gpos` | the GPOS kerning readers over any bytes as a face, held to their lookup and subtable bounds |
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 

@@ -9,15 +9,18 @@
 extern crate alloc;
 
 pub mod browser;
+pub mod gpos;
 pub mod grid_page;
 pub mod probe;
 pub mod render;
 
-mod band_tests;
+mod appearance_tests;
 mod atom_clip_tests;
+mod band_tests;
+mod bg_layer_tests;
 mod blit_tests;
-mod bookmark_tests;
 mod block_in_inline_tests;
+mod bookmark_tests;
 mod canvas_tests;
 mod cascade_proofs;
 mod cascade_tests;
@@ -25,43 +28,37 @@ mod chrome_hit_tests;
 mod chunked_tests;
 mod classify_tests;
 mod clock_tests;
+#[cfg(test)]
+mod clone_tests;
 mod codec_damage_tests;
 mod codec_fixture;
 mod codec_tests;
-mod appearance_tests;
-mod contrast_tests;
-#[cfg(test)]
-mod clone_tests;
 mod color_fonts_images;
 mod color_tests;
 mod computed_style_tests;
-#[cfg(test)]
-mod cookie_tests;
+mod contrast_tests;
 #[cfg(test)]
 mod cookie_suffix_tests;
 #[cfg(test)]
-mod select_options_tests;
-#[cfg(test)]
-mod url_controls_tests;
-#[cfg(test)]
-mod dom_bytes_tests;
-#[cfg(test)]
-mod peak;
-#[cfg(test)]
-mod fade_name_tests;
-#[cfg(test)]
-mod dom_cycle_tests;
+mod cookie_tests;
 mod css_utf8_tests;
 mod damage_tests;
 mod dl_name_tests;
-mod downloads_tests;
+#[cfg(test)]
+mod dom_bytes_tests;
+#[cfg(test)]
+mod dom_cycle_tests;
 #[cfg(test)]
 mod dom_tests;
+mod downloads_tests;
 mod edit_key_tests;
 #[cfg(test)]
 mod entity_tests;
+#[cfg(test)]
+mod fade_name_tests;
 mod fallback_tests;
 mod fetch_proofs;
+mod filter_tests;
 mod fit_tests;
 mod float_tests;
 mod focus_tests;
@@ -78,40 +75,42 @@ mod hit_screen_tests;
 mod hostile_geom_tests;
 #[cfg(test)]
 mod inline_style_tests;
+mod keyword_tests;
 mod label_tests;
 mod layout_tests;
 #[cfg(test)]
 mod line_edit_tests;
-mod keyword_tests;
 mod link_tests;
 mod marker_tests;
+mod mask_tests;
+mod math_len_tests;
 #[cfg(test)]
 mod media_height_tests;
 #[cfg(test)]
 mod media_query_tests;
 mod merge_groups_tests;
 mod merge_tests;
-mod bg_layer_tests;
-mod filter_tests;
-mod mask_tests;
-mod math_len_tests;
-mod replaced_clamp_tests;
 mod narrow_tests;
 mod own_page_tests;
+#[cfg(test)]
+mod peak;
 mod pos_tests;
 mod quirks_table_tests;
 mod reader_column_tests;
 mod reader_meta_tests;
 mod reader_tests;
 mod reader_ui_tests;
-mod recv_pending_tests;
 mod record_tests;
+mod recv_pending_tests;
+mod replaced_clamp_tests;
 mod round2_tests;
-mod route_tests;
 mod round_clip_tests;
+mod route_tests;
 #[cfg(test)]
 mod script_plan_tests;
 mod scroll_tests;
+#[cfg(test)]
+mod select_options_tests;
 mod selector_tests;
 mod settings_geom_tests;
 mod settings_scroll_tests;
@@ -125,9 +124,9 @@ mod sidebar_mode_tests;
 mod sidebar_tests;
 mod start_geom_tests;
 mod svg_paint_tests;
+mod tab_turn_tests;
 mod table_pct_tests;
 mod table_tests;
-mod tab_turn_tests;
 mod tabs_geom_tests;
 mod text_char_tests;
 mod text_em_tests;
@@ -136,6 +135,8 @@ mod toolbar_geom_tests;
 mod ui_grid_tests;
 mod ui_layout_tests;
 mod ui_list_tests;
+#[cfg(test)]
+mod url_controls_tests;
 mod url_string_tests;
 mod url_tests;
 mod window_tests;
