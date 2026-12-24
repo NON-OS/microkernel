@@ -35,6 +35,8 @@ pub mod list;
 #[path = "../../capsule_vfs/src/server/handlers/mkdir.rs"]
 pub mod mkdir;
 // The persist of a file: refused in a tool tree, and on an amnesic boot.
+#[path = "../../capsule_vfs/src/server/handlers/full_said.rs"]
+pub mod full_said;
 #[path = "../../capsule_vfs/src/server/handlers/persist_gate.rs"]
 pub mod persist_gate;
 #[path = "../../capsule_vfs/src/server/handlers/persist_rule.rs"]

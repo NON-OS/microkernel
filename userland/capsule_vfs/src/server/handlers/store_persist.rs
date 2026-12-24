@@ -72,7 +72,7 @@ pub fn store_persist(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
         Ok(Keep::Withdraw) => crate::blk::store_withdraw::withdraw(&path, &data),
         Err(s) => return encode_response(OP_STORE_PERSIST, req.flags, req.request_id, s, &[]),
     };
-    match written {
+    match super::full_said::noted(written, pid) {
         Ok(()) => encode_response(OP_STORE_PERSIST, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_STORE_PERSIST, req.flags, req.request_id, map_blk_err(e), &[]),
     }
