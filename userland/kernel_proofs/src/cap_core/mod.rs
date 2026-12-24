@@ -141,6 +141,8 @@ mod slot_edge_tests;
 #[cfg(test)]
 mod sources_close_load_tests;
 #[cfg(test)]
+mod spawn_rights_tests;
+#[cfg(test)]
 mod spawn_table_tests;
 #[cfg(test)]
 mod sweep_tests;
