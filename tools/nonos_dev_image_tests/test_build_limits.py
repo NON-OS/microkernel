@@ -56,6 +56,17 @@ class Limits(unittest.TestCase):
                 if gib * self.m.BUILD_SHARE >= self.m.RUSTC_GIB:
                     self.assertLessEqual(jobs * cores * self.m.RUSTC_GIB, gib * self.m.BUILD_SHARE)
 
+    def test_a_large_machine_gives_a_long_build_more_than_two_cores(self):
+        self.assertEqual(self.m.build_limits(24, 96), (4, 6))
+
+    def test_fewer_jobs_leave_each_more_cores(self):
+        self.assertEqual(self.m.build_limits(24, 96, 1), (1, 24))
+        self.assertEqual(self.m.build_limits(24, 16, 2), (2, 4))
+        env = {"JOBS": "1", "NONOS_BUILD_JOBS": "", "NIX_CONFIG": ""}
+        with mock.patch("os.sysconf", side_effect={"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 96 << 18}.get), \
+                mock.patch("os.cpu_count", return_value=24), mock.patch.dict(os.environ, env):
+            self.assertEqual(self.m.nix_config(), "max-jobs = 1\ncores = 24")
+
     def test_the_limits_follow_any_nix_config_already_set(self):
         env = {"NIX_CONFIG": "store = /tmp/budget-store", "NONOS_BUILD_JOBS": "3"}
         with mock.patch.dict(os.environ, env):
