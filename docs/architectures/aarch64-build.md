@@ -58,7 +58,7 @@ make nonos-mk-arm-gui-run
 make nonos-mk-arm-gui-run ARM_GUI_LANE=gpu=gop-only
 ```
 
-- `nonos-mk-arm-gui` builds the desktop capsules for `aarch64-nonos-user`, and the virtio-input driver since `virt` has no PS/2, into a kernel with `microkernel-desktop-base` (`ARM_GUI`, [`mk/20-build.mk:1625`](../../mk/20-build.mk#L1625 "ARM_GUI")). `nonos-mk-arm-gui-esp` lays that kernel out with the loader, as [Booting from the NONOS loader](aarch64-loader.md#booting-from-the-nonos-loader) describes, and `nonos-mk-arm-gui-run` boots the ESP with `nonos-qemu`. The desktop does not come up with `-kernel`: a kernel no loader handed over stops at the check of the loader.
+- `nonos-mk-arm-gui` builds the desktop capsules for `aarch64-nonos-user`, and the virtio-input driver since `virt` has no PS/2, into a kernel with `microkernel-desktop-base` (`ARM_GUI`, [`mk/20-build.mk:1678`](../../mk/20-build.mk#L1678 "ARM_GUI")). `nonos-mk-arm-gui-esp` lays that kernel out with the loader, as [Booting from the NONOS loader](aarch64-loader.md#booting-from-the-nonos-loader) describes, and `nonos-mk-arm-gui-run` boots the ESP with `nonos-qemu`. The desktop does not come up with `-kernel`: a kernel no loader handed over stops at the check of the loader.
 - The kernel starts userspace only for a loader its boot-root record names, so the ESP needs a device policy key: scratch keys from `NONOS_SCRATCH_KEYS_ONLY=1 bash nonos-ci/scratch-trust-bootstrap.sh`, in a tree of its own.
 
 With no display driver, the compositor draws through the kernel on the

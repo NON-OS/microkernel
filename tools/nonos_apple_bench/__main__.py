@@ -14,7 +14,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Boot the Apple boot object on the cores of this Mac, inside macOS.
 
-    make nonos-mk-apple-bench [BENCH_SECONDS=45] [BENCH_OUT=DIR]
+    make nonos-mk-apple-bench [BENCH_SECONDS=45] [BENCH_OUT=DIR] [BENCH_DESKTOP=1]
     tools/nonos-apple-bench symbol --pc PC --load ADDRESS --elf DIR/kernel.elf
 
 It writes the panel as text and as a PNG, the registers and the log of the
@@ -48,20 +48,21 @@ def run(a):
     with tempfile.TemporaryDirectory(prefix="nab-") as folder:
         keys, sh = Keys(Path(folder) / "keys"), build.Shell(build.TREE, out / "build.log")
         keys.make(sh, a.capsule_sign)
-        boot_object, counts = build.boot_object(sh, a, keys, out)
+        boot_object, counts = build.boot_object(sh, a, keys, out, a.desktop)
         keys.delete()
         print(f"apple-bench: {counts[0]} register accesses patched in the kernel, {counts[1]} in the stage")
         raw, registers, samples, alive = guest.run(a.qemu, a.accel, Path(folder), boot_object, a.seconds)
         qemu_log = (Path(folder) / "qemu.log").read_text(errors="replace")
     size = machine.WIDTH, machine.HEIGHT, machine.STRIDE
     lines = panel.text(raw, *size, font.glyphs())
-    (out / "panel.png").write_bytes(panel.png(raw, *size))
+    picture = panel.png(raw, *size)
+    (out / "panel.png").write_bytes(picture)
     (out / "panel.txt").write_text("".join(line + "\n" for line in lines))
     (out / "registers.txt").write_text(registers)
     (out / "qemu.log").write_text(qemu_log)
     print("".join(f"  panel: {line}\n" for line in lines), end="")
     print("apple-bench: program counters", " ".join(f"{pc:#x} EL{el}" for pc, el in samples) or "none")
-    bad = judge.judge(lines, alive, samples)
+    bad = judge.judge(lines, alive, samples, picture if a.desktop else None)
     for line in bad:
         print("apple-bench: " + line)
     where = "Apple cores under macOS" if a.accel == "hvf" else "emulated cores"
@@ -87,6 +88,7 @@ def main(argv=None):
     p.add_argument("--accel", choices=sorted(guest.CPUS), default="hvf")
     p.add_argument("--seconds", type=float, default=45)
     p.add_argument("--out", type=Path)
+    p.add_argument("--desktop", action="store_true", help="a kernel with the desktop, judged by its picture")
     p.set_defaults(do=run)
     p = sub.add_parser("symbol", help="the kernel function a program counter is in")
     p.add_argument("--pc", type=number, required=True)

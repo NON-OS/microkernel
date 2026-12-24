@@ -71,10 +71,13 @@ def patch_stage(source_elf, source_raw, target_elf, target_raw):
     return in_raw
 
 
-def kernel(sh, tools, keys, work):
-    """The kernel, its log on the panel, patched, enrolled and signed."""
-    sh(["make", "nonos-mk-arm", f"SIGNING_KEY={keys.ed25519}"],
-       env={"NONOS_FBCONSOLE": "1", "NONOS_DEVICE_POLICY_PUBKEY": str(keys.policy_pub)})
+def kernel(sh, tools, keys, work, desktop=False):
+    """The kernel, its log on the panel, patched, enrolled and signed. The
+    desktop takes the panel from the log, so its kernel is built with no
+    NONOS_FBCONSOLE at all: set to anything, it draws marks over the desktop."""
+    on_panel = {} if desktop else {"NONOS_FBCONSOLE": "1"}
+    sh(["make", "nonos-mk-arm-gui" if desktop else "nonos-mk-arm", f"SIGNING_KEY={keys.ed25519}"],
+       env={**on_panel, "NONOS_DEVICE_POLICY_PUBKEY": str(keys.policy_pub)})
     built = sh.tree / KERNEL
     sh(["python3", "-I", f"{PREMMU}/nonos_apple_premmu.py", built, "--accept", f"{PREMMU}/accept.txt"])
     count = patch_file(built, work / "kernel.elf", elf.patch)
@@ -108,9 +111,9 @@ def stage(sh, tools, keys, work):
     return count
 
 
-def boot_object(sh, tools, keys, work):
+def boot_object(sh, tools, keys, work, desktop=False):
     """Kernel, stage and the evidence of the stage, as one raw object."""
-    counts = kernel(sh, tools, keys, work), stage(sh, tools, keys, work)
+    counts = kernel(sh, tools, keys, work, desktop), stage(sh, tools, keys, work)
     out = work / "bench.bin"
     sh([tools.object, "--stage-raw", work / "stage.bin", "--stage-elf", work / "stage.elf",
         "--kernel", work / "kernel-attested.bin", "--ed25519-pub", keys.ed25519_pub,
