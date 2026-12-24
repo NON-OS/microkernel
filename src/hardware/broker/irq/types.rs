@@ -44,9 +44,9 @@ pub struct IrqBindRequest {
 }
 
 // `IrqBindResult` is the base of an N-vector range. For INTx and MSI
-// N is always 1. For MSI-X N == request.vector_count and the capsule
-// derives the per-vector grant IDs as `grant_id + i` and vectors
-// as `vector + i` for i in 0..vector_count.
+// N is always 1. For MSI-X N is request.vector_count, at most 16
+// (`bind/msix_share.rs`): table entry i is served by grant
+// `grant_id + i % N` at vector `vector + i % N`.
 #[derive(Debug, Clone, Copy)]
 pub struct IrqBindResult {
     pub grant_id: u64,

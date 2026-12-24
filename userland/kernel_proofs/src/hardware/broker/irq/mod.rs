@@ -19,6 +19,8 @@
 
 #[path = "../../../../../../src/hardware/broker/irq/errors.rs"]
 pub mod errors;
+#[path = "../../../../../../src/hardware/broker/irq/bind/msix_share.rs"]
+pub mod msix_share;
 #[path = "../../../../../../src/hardware/broker/irq/slots/bitmap.rs"]
 pub mod slots;
 #[path = "../../../../../../src/hardware/broker/irq/types.rs"]
@@ -28,5 +30,7 @@ pub mod validate;
 
 #[cfg(test)]
 mod pool_tests;
+#[cfg(test)]
+mod share_tests;
 #[cfg(test)]
 mod validate_tests;
