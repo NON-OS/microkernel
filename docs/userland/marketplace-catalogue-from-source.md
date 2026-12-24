@@ -34,7 +34,7 @@ On the device, `install/tools_install.rs` fetches the content from `NONOS_PACKAG
 
 **Making the content present.** Before the generator runs, the seal (and
 `tools/nonos-dev-image`, for its copy) runs `tools/nonos-linux-sources`
-(`tools/nonos_linux_sources/`), so a clean checkout seals with no hand step. [`nonos_linux_sources/ensure.py:None`](../../tools/nonos_linux_sources/ensure.py#LNone "@fn")
+(`tools/nonos_linux_sources/`), so a clean checkout seals with no hand step. [`nonos_linux_sources/ensure.py:76`](../../tools/nonos_linux_sources/ensure.py#L76 "ensure")
 For each source recipe whose `<package>.tar` is missing or off its pin, it
 takes the first of these that holds the sources lock `B` and `S`:
 
@@ -96,7 +96,7 @@ A source recipe may list the binary its upstream publishes instead of a build. I
 
 1. upstream checksum file and its `.asc` must verify under the release key pinned at `userland/capsule_market/keys/simplex-build.asc`, fingerprint `BBDF7BDAD1548B16836AF5B9D53BDFD153C366BA`. [`nonos_market_catalogue/asset_sums.py:20`](../../tools/nonos_market_catalogue/asset_sums.py#L20 "FINGERPRINT") [`nonos_market_catalogue/asset_sums.py:28`](../../tools/nonos_market_catalogue/asset_sums.py#L28 "KEY") The key is that of SimpleX; another upstream gets its own key beside it;
 2. the sha256 that file gives the asset, and the downloaded bytes' sha256, must both be that of the recipe;
-3. with a family, the index of Kali is verified under the pinned Kali key, as the catalogue verifies it. The needs are resolved to their closure by the rule of the device (`deb_closure.py`), and each .deb is held to the index. Every DT_NEEDED name and the interpreter of the binary must be a library one of those packages places [`nonos_market_catalogue/deb_closure.py:None`](../../tools/nonos_market_catalogue/deb_closure.py#LNone "@fn") [`nonos_market_catalogue/elf_needed.py:None`](../../tools/nonos_market_catalogue/elf_needed.py#LNone "@fn");
+3. with a family, the index of Kali is verified under the pinned Kali key, as the catalogue verifies it. The needs are resolved to their closure by the rule of the device (`deb_closure.py`), and each .deb is held to the index. Every DT_NEEDED name and the interpreter of the binary must be a library one of those packages places [`nonos_market_catalogue/deb_closure.py:38`](../../tools/nonos_market_catalogue/deb_closure.py#L38 "closure") [`nonos_market_catalogue/elf_needed.py:27`](../../tools/nonos_market_catalogue/elf_needed.py#L27 "needed");
 4. it writes `target/linux-sources/<package>.tar`, which holds the program and, for a family, `usr/share/nonos-debs/<package>`: one line per closure package, `<name> <version> <pool file> <sha256>`. [`nonos_market_catalogue/asset_needs.py:26`](../../tools/nonos_market_catalogue/asset_needs.py#L26 "DIR") The seal takes that directory as `--sources`. With `--package-out` it also writes the bundled `<blake3>.tar` that `nonos-mirror-relay --content` serves, and it prints the lock row.
 
 With `--learn`, the sha256 is taken from the signed file instead of the recipe, and the filled-in recipe is written beside the tar. [`tools/nonos-source-asset:100`](../../tools/nonos-source-asset#L100 "learn")

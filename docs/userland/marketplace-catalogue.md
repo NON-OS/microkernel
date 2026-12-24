@@ -38,7 +38,7 @@ Nothing is listed until the generator has authenticated it as the device does, u
 
 ## Adding an app
 
-1. Check that the package is in Alpine v3.20, that its licence is on the allowlist, and that it needs nothing the platform lacks: no program over 64 MiB, no inbound network. A pseudo-terminal is there (`/dev/ptmx` and `/dev/pts/N`, see [the Linux personality](linux-personality-guest.md#pseudo-terminals)), but no app has yet run on one.
+1. Check that the package is in Alpine v3.20, that its licence is on the allowlist, and that it needs nothing the platform lacks: no program over 256 MiB ([`userland/capsule_linux/src/linux/program_max.rs:27`](../../userland/capsule_linux/src/linux/program_max.rs#L27 "PROGRAM_MAX"), [`tools/nonos_market_catalogue/apk.py:24`](../../tools/nonos_market_catalogue/apk.py#L24 "MAX_IMAGE")), no inbound network. A pseudo-terminal is there (`/dev/ptmx` and `/dev/pts/N`, see [the Linux personality](linux-personality-guest.md#pseudo-terminals)), but no app has yet run on one.
 2. Add its recipe with the narrowest mask it works in.
 3. Run the generator and the documents step, and commit the new document.
 4. Run once with `--update-lock` and commit the lock with the recipe.
@@ -57,4 +57,4 @@ Nothing is listed until the generator has authenticated it as the device does, u
 - **A real package:** `vectors/` holds one real Alpine package (CC0-1.0) and its signed index record. RSA verification and the package chain are tested against the signature of Alpine, and a test key covers the padding and length rules.
 - **Hostile inputs:** tests for every refusal: gzip, tar, pax, the chain, the index, names, recipes, documents, fetches and the run.
 - **A seeded fuzz sweep:** `test_fuzz.py`, over every parser of untrusted input. Use NONOS_FUZZ_ITERS and NONOS_FUZZ_SEED for a long run.
-- **Mutants:** `test_mutants.py` applies each of the 175 mutants in `tools/nonos_market_catalogue/mutants.json` to a copy of the tree. The suite must fail on every one and pass on the unmutated copy. A mutant that hangs the suite counts as killed after 120 s.
+- **Mutants:** `test_mutants.py` applies each of the 280 mutants in `tools/nonos_market_catalogue/mutants.json` (count read from the file on 2026-12-24) to a copy of the tree. The suite must fail on every one and pass on the unmutated copy. A mutant that hangs the suite counts as killed after 120 s ([`tools/nonos_market_catalogue/test_mutants.py:55`](../../tools/nonos_market_catalogue/test_mutants.py#L55 "timeout")).
