@@ -19,8 +19,10 @@ mod draw;
 mod id;
 mod mask;
 mod name;
+mod scaled;
 mod table;
 
 pub use draw::{draw, draw_mask};
 pub use id::IconId;
 pub use mask::{dim, mask};
+pub use scaled::{kept_bytes, BUDGET};
