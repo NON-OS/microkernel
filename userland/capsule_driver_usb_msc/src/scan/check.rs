@@ -59,7 +59,7 @@ impl Scanner {
             }
             (Ok(_), Said::Nothing, _) if same => self.keep(xhci, disk, None, state),
             (Ok(_), _, _) => self.end(xhci, disk, E_NODEV),
-            (Err(e), _, _) => self.let_go(xhci, disk, e),
+            (Err(e), _, _) => self.let_go(xhci, disk, e, state),
         }
     }
 }

@@ -38,4 +38,5 @@ has a change seen, and the generation rises after any request that failed
 with one. Two sticks of one make, size and serial number cannot be told
 apart once the one served has left its port. Stall and phase-error recovery
 follow BOT 6.6 and 5.3.4; a failed command is not retried beyond that and
-the check after it.
+the check after it. A stick let go holding writes no flush has put down is
+served no more that boot ([lifecycle](docs/lifecycle.md#runtime-lifecycle)).

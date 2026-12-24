@@ -23,6 +23,7 @@ use super::report::{Report, Stage};
 use super::scanner::Scanner;
 use crate::disk::Disk;
 use crate::protocol::{E_NODEV, E_NOMEDIUM};
+use crate::state::State;
 use crate::xhci::disable_slot;
 
 impl Scanner {
@@ -33,8 +34,13 @@ impl Scanner {
     /// even one with its serial number, is not taken for it. A card taken
     /// out, or a device with no serial number, ends serving instead: the
     /// card put back, or the device that comes back, may be another of the
-    /// same size, and was served as the kernel's disk.
-    pub(super) fn let_go(&mut self, xhci: u32, disk: Disk, e: i32) {
+    /// same size, and was served as the kernel's disk. One let go holding
+    /// writes no flush has put down ends serving too: a stick pulled out
+    /// lost them, and one back on its port is let go before it is found.
+    pub(super) fn let_go(&mut self, xhci: u32, disk: Disk, e: i32, state: &State) {
+        if state.unflushed() {
+            return self.end_as(Stage::Unflushed, xhci, disk, e);
+        }
         if e == E_NOMEDIUM || !self.served.is_some_and(|s| s.has_serial()) {
             return self.end(xhci, disk, e);
         }
@@ -49,8 +55,13 @@ impl Scanner {
     /// Give the slot back and serve nothing more this boot: block ops are
     /// refused. `e` says why: `E_NOMEDIUM` for a card taken out.
     pub(super) fn end(&mut self, xhci: u32, disk: Disk, e: i32) {
+        self.end_as(Stage::Changed, xhci, disk, e)
+    }
+
+    /// The same, the report at `stage`.
+    fn end_as(&mut self, stage: Stage, xhci: u32, disk: Disk, e: i32) {
         disable_slot(xhci, disk.slot);
-        self.report = Report::at(Stage::Changed, disk.port, e);
+        self.report = Report::at(stage, disk.port, e);
         (self.medium, self.searching) = (Medium::Changed, false);
     }
 }

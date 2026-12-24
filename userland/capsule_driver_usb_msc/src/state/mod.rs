@@ -21,6 +21,7 @@ mod sense;
 mod snapshot;
 mod types;
 mod uas_tag;
+mod unflushed;
 
 pub use said::Said;
 pub use sense::SENSE_KEPT;

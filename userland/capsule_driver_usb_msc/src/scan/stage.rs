@@ -55,4 +55,8 @@ pub enum Stage {
     /// size did, or its card was taken out (`detail` E_NOMEDIUM), or the
     /// device was let go with no serial number to tell it by.
     Changed = 14,
+    /// Nothing is served again this boot: the device was let go holding
+    /// writes no flush had put down (state/unflushed.rs), so what it holds
+    /// may not be what the kernel wrote.
+    Unflushed = 15,
 }

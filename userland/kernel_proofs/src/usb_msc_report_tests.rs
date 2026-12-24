@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The search report driver.usb_msc0 appends to its state reply, written by
 //! the driver's own encoder and read by the kernel's words, so the two ends
 //! of the wire are held together, as are the generation and the status.
@@ -47,7 +46,7 @@ fn every_stage_is_said_in_words() {
     use Stage::*;
     for stage in [
         NoXhci, NoPort, Busy, Address, Config, NotStorage, Configure, NotReady, Capacity, Bound,
-        Gone, NoMedium, Other, Changed,
+        Gone, NoMedium, Other, Changed, Unflushed,
     ] {
         let line = said(Report::at(stage, 3, -5));
         assert!(line.starts_with("[USB-MSC] "), "{line}");
@@ -66,6 +65,14 @@ fn a_stick_that_was_not_ready_names_its_port_its_errno_and_why() {
     let why = ["port 7", "errno -5", "a failed check", "three failed requests in a row"];
     assert!(why.iter().all(|w| line.contains(w)), "{line}");
     assert!(line.contains("2 port(s) connected, 1 given up"), "{line}");
+}
+
+#[test]
+fn a_stick_let_go_with_writes_not_flushed_says_files_may_not_hold_them() {
+    let line = said(Report::at(Stage::Unflushed, 2, -19));
+    let why = ["port 2", "before the writes it took were flushed", "served no more this boot"];
+    assert!(why.iter().all(|w| line.contains(w)), "{line}");
+    assert!(line.contains("may not hold what was saved (errno -19)"), "{line}");
 }
 
 #[test]
