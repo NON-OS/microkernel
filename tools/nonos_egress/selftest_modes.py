@@ -27,7 +27,7 @@ from unittest.mock import patch
 from .allow import Allow, for_mode, load
 from .judge import judge
 from .selftest import AUTH, GET, INGRESS
-from .selftest_frames import GUEST, arp, dhcp, hello, pcap, tcp
+from .selftest_frames import GUEST, arp, dhcp, hello, pcap, tcp, udp
 
 API, GATEWAY = ("92.39.63.14", 443), ("188.172.228.15", 9000)
 LISTED = Allow(names=frozenset({"validator.nymtech.net"}), peers=frozenset({API, GATEWAY, AUTH}),
@@ -74,6 +74,25 @@ def routes():
         pass
     else:
         raise AssertionError("an unknown mode was taken")
+
+
+# A query for example.org, A, as a resolver library writes it.
+QUERY = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03org\x00\x00\x01\x00\x01"
+LOOKUPS = [
+    ("a lookup over UDP 53", udp((10, 0, 2, 3), 53, QUERY), "dns"),
+    ("a lookup over TCP 53", tcp((10, 0, 2, 3), 53, len(QUERY).to_bytes(2, "big") + QUERY), "dns"),
+    ("a lookup over DoT", tcp((1, 1, 1, 1), 853, hello("cloudflare-dns.com")), "dns"),
+    ("a lookup over mDNS", udp((224, 0, 0, 251), 5353, QUERY, sport=5353), "discovery"),
+    ("a time query", udp((162, 159, 200, 1), 123, b"\x23" + b"\x00" * 47), "ntp"),
+]
+
+
+def lookups():
+    """No mode lets a name or the time be asked in the clear: off sends nothing,
+    and Nym and Tor carry names inside their own streams alone."""
+    for mode, route in (("off", []), ("nym", NYM), ("tor", TOR)):
+        for why, frame, kind in LOOKUPS:
+            fails(mode, LINK + route + [frame], f"{why} on {mode}", kind)
 
 
 def off_mode():
