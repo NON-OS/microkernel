@@ -29,6 +29,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 usb_proofs = { path = ".." }
+# The driver posts through the host shim; the target reads what it posted.
+nonos_libc = { package = "usb_proofs_libc_shim", path = "../libc_shim" }
 
 [[bin]]
 name = "usb_hid_config"
@@ -54,6 +56,13 @@ bench = false
 [[bin]]
 name = "usb_hid_xhci"
 path = "fuzz_targets/usb_hid_xhci.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usb_hid_digitizer"
+path = "fuzz_targets/usb_hid_digitizer.rs"
 test = false
 doc = false
 bench = false
