@@ -108,7 +108,7 @@ const LARGEST: u8 = 7;
 
 /// Every view on the 1024x768 canvas; on 3840x2160 the ones the frames of
 /// screens/ hold only at 1080p.
-const SMALL: [Drawn; 11] = [
+const SMALL: [Drawn; 14] = [
     ("desktop_11_first_menu", first_menu, 1, false),
     ("desktop_12_third_menu", third_menu, 1, false),
     ("desktop_13_desk_menu", desk_menu, 1, false),
@@ -120,6 +120,9 @@ const SMALL: [Drawn; 11] = [
     ("desktop_19_toasts_three", three, 1, false),
     ("desktop_20_toasts_three_largest", three, LARGEST, false),
     ("desktop_21_power_off_largest", power_off, LARGEST, false),
+    ("desktop_22_first_menu_largest", first_menu, LARGEST, false),
+    ("desktop_23_third_menu_largest", third_menu, LARGEST, false),
+    ("desktop_24_desk_menu_largest", desk_menu, LARGEST, false),
 ];
 
 fn on_4k(name: &str) -> bool {
