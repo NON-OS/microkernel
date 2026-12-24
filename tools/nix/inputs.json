@@ -15843,11 +15843,13 @@
   "include": [
    ".cargo",
    "abi/services.toml",
+   "src/services/registry/peer_rule.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_core/src/protocol/tcp.rs",
    "userland/capsule_net_core/src/protocol/udp.rs",
    "userland/capsule_net_core/src/server/handlers/tcp/accept.rs",
    "userland/capsule_net_nym/src/protocol/errno.rs",
+   "userland/capsule_net_sockets/Capsule.mk",
    "userland/capsule_net_sockets/Cargo.toml",
    "userland/capsule_net_sockets/src/clients/envelope.rs",
    "userland/capsule_net_sockets/src/clients/tcp.rs",
