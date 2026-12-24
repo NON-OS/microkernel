@@ -38,7 +38,10 @@ pub fn call(op: u16, body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     let tx = request(op, id, body).ok_or(EINVAL)?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + max];
     let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
-    if n <= 0 {
+    if n < 0 {
+        return Err(super::purchase_said::unanswered(n));
+    }
+    if n == 0 {
         return Err(EAGAIN);
     }
     match reply_body(rx.get(..n as usize).unwrap_or(&[]), op, id) {

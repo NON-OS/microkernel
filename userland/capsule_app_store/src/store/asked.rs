@@ -51,6 +51,9 @@ pub enum Asked {
     WalletWaiting,
     /// The meter, which carries the names, did not take them.
     NoMeter,
+    /// The meter was busy and did not answer in time: it may have taken the
+    /// names after the store stopped waiting.
+    MeterLate,
     /// The order state and plain byte, from ORDER_STATUS (v1.4.42).
     Order(u8, bool),
     /// An app built here: the Terminal was asked to start it.

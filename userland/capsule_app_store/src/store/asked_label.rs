@@ -57,6 +57,9 @@ impl Asked {
             Asked::NoTrustedKey => super::trust_said::NO_TRUSTED_KEY,
             Asked::Review(post) => super::review_said::said(post),
             Asked::NoMeter => b"the meter did not answer, so the wallet was not asked; try again",
+            Asked::MeterLate => {
+                b"the meter was busy: your wallet may have the purchase, look there first"
+            }
         }
     }
 }
