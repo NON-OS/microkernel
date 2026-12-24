@@ -17771,6 +17771,7 @@
    "userland/capsule_driver_iwlwifi/src/server/radio/view.rs",
    "userland/nonos_seal",
    "userland/nonos_wifi_client/src/driver/ap_words.rs",
+   "userland/nonos_wifi_client/src/driver/firmware_switch.rs",
    "userland/nonos_wifi_client/src/driver/fw_step.rs",
    "userland/nonos_wifi_client/src/driver/intel_step.rs",
    "userland/nonos_wifi_client/src/driver/join_text.rs",

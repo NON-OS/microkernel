@@ -25,8 +25,9 @@ mod wipe;
 mod wire;
 
 pub use driver::{
-    find, firmware_step_text, join_text, said_text, switch_off, ConnectResult, Driver, DriverStage,
-    Link, ScanOutcome, ScanStats, StopWhy, FLAG_RF_KILL, OP_STATUS, WIFI_HDR,
+    find, firmware_step_text, firmware_switch, firmware_switch_off, join_text, said_text,
+    switch_off, ConnectResult, Driver, DriverStage, FirmwareSwitch, Link, ScanOutcome, ScanStats,
+    StopWhy, FLAG_RF_KILL, KIND_DELL, KIND_THINKPAD, OP_STATUS, REPLY_LEN, WIFI_HDR,
 };
 pub use join_wire::{JoinFlags, LastJoin, LinkEnded, AKM_SAE};
 pub use network::{ScanNetwork, SSID_MAX};
