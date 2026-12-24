@@ -6,8 +6,11 @@
  * own main renamed nonos_java_launcher_main (tools/nonos_java/relink.py)
  * and this one in its place. The files the program needs beside it, the
  * runtime image and the suite, are too large to be carried inside it (the
- * kernel loads no program image over 16 MiB), so they are one pack in the
- * store, JAVA_TEST_PACK, written out under JAVA_TEST_PLACE, which becomes
+ * kernel loads no program image over 16 MiB, and the store loads far less),
+ * so they are one pack in the bundle java-test of the NONOS-TOOLS region,
+ * JAVA_TEST_PACK (tools/nonos_seal/test_region.py), its every chunk held by
+ * the kernel to the root it baked, so a changed disk fails the read. It is
+ * written out under JAVA_TEST_PLACE, which becomes
  * the current directory (unpack.h; a file already there with the carried
  * bytes is left alone, so a resume does not write it again). The VM finds
  * its home from the path of its program, JAVA_HOME/bin/java (patch 0004 of
@@ -31,7 +34,7 @@
 #include "unpack.h"
 
 #ifndef JAVA_TEST_PACK
-#define JAVA_TEST_PACK "/usr/lib/java-test.pack"
+#define JAVA_TEST_PACK "/toolchains/java-test/java-test.pack"
 #endif
 #ifndef JAVA_TEST_PLACE
 #define JAVA_TEST_PLACE "/tmp/java-test"
@@ -83,6 +86,12 @@ int main(int argc, char **argv)
 	int kotlin = argc > 1 && !strcmp(argv[1], "kotlin");
 	unsigned long len = 0;
 	unsigned char *pack = read_pack(JAVA_TEST_PACK, &len);
+	if (!pack && (errno == ENOENT || errno == ENOTDIR))
+		return refuse("no NONOS-TOOLS region of this image serves the bundle java-test "
+			"(make test-image lays it):", JAVA_TEST_PACK);
+	if (!pack && errno == EIO)
+		return refuse("the region on this disk was changed; the kernel refused a chunk of",
+			JAVA_TEST_PACK);
 	if (!pack) return refuse("could not read the pack", JAVA_TEST_PACK);
 	int placed = unpack_suite(JAVA_TEST_PLACE, pack, len);
 	free(pack);

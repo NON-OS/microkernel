@@ -19,8 +19,10 @@ throwaway keys of that image, and the kernel names it only with
 refuses the feature outside a development image, and
 `tools/nonos_seal/store.py` refuses a release seal that names it).
 
-The runner places R_HOME and the test files from `/usr/lib/r-test.pack` of
-the store under `/tmp/r-test` and runs one file a process, as `R --vanilla
+The runner places R_HOME and the test files from
+`/toolchains/r-test/r-test.pack`, the bundle `r-test` the seal lays in the
+NONOS-TOOLS region (`tools/nonos_seal/test_region.py`), each chunk of it
+held by the kernel to the root it baked, under `/tmp/r-test` and runs one file a process, as `R --vanilla
 < FILE` runs it under `make check`, with `LC_ALL=C` or, for an R2 line, no
 locale set. A file passes when R ends with status 0 and, under the diff
 rule, its output is its `.Rout.save` as `tools::Rdiff` reads them; under

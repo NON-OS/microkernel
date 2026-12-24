@@ -50,11 +50,22 @@ not in the bytes on the disk.
 
 Each name an image may ship has a budget, and the whole region a ceiling of
 6 GiB ([`budget.rs:14`](src/budget.rs#L14 "CEILING"),
-[`budget.rs:20`](src/budget.rs#L20 "BUDGETS")). `budget NAME` prints it for
+[`tools/nonos_toolchain/src/budget.rs:24`](src/budget.rs#L24 "BUDGETS")). `budget NAME` prints it for
 the image build to pass to `pack`, and a name with none is refused. Go is
 measured (283 MB); the others are the room each build is allowed until its
 first measured size replaces it. The ceiling holds every budget at once, and
 an installed region will be sized to it.
+
+`java-test` and `r-test` are not toolchains: they are the packs of two
+development test runners, read-only data far past what the store loads,
+which the seal of a development image lays here and vfs serves at
+`/toolchains/java-test/java-test.pack` and `/toolchains/r-test/r-test.pack`.
+Their budgets are their measured sizes with room to grow
+(`tools/nonos_test_image/store-sizes.txt`). The kernel bakes their records
+from a file the Nix build of that kernel writes, named by
+`NONOS_TOOLCHAIN_RECORDS`, which a release kernel refuses, so a release
+bakes `records.bin` alone and lays neither
+(`tools/nix/image.nix`, `tools/nonos_seal/test_region.py`).
 
 ## A development image with toolchains
 

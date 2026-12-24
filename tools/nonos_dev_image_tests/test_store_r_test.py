@@ -13,10 +13,11 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The store carries the pack r-test places before it starts R, in the
-image whose kernel names r-test: the path pack.h reads by default is the
-one the store packs, taken from the output of the r-test capsule; an image
-without the feature packs none; a release seal refuses the feature (the
+"""The image whose kernel names r-test carries the pack it places before
+it starts R, in NONOS-TOOLS: the path pack.h reads by default is the one
+the store group names, taken from the output of the r-test capsule, and
+the seal lays it in the region, never in the store; an image without the
+feature packs none; a release seal refuses the feature (the
 pair R_TEST_FEATURE, R_TEST_GROUP in the refusal loop of
 tools/nonos_seal/store.py); and the preflight names the group as the seal
 does."""
@@ -32,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 from nonos_preflight import store_groups as groups  # noqa: E402
-from nonos_seal import capsules, media, store as image_store  # noqa: E402
+from nonos_seal import capsules, media, store as image_store, test_region  # noqa: E402
 
 FEATURE = "nonos-capsule-r-test"
 RUNNER = ROOT / "userland/nonos_r/suite/pack.h"
@@ -58,11 +59,19 @@ def pack_path():
     return re.search(r'#define R_TEST_PACK "([^"]+)"', RUNNER.read_text()).group(1)
 
 
-class RTestPackInStore(unittest.TestCase):
+class RTestPackInRegion(unittest.TestCase):
     def test_the_image_with_the_feature_carries_the_pack_runner_c_reads(self):
-        self.assertEqual(pack_path(), "/usr/lib/r-test.pack")
+        self.assertEqual(pack_path(), "/toolchains/r-test/r-test.pack")
         packed = paths(True, {FEATURE})
         self.assertEqual(packed[pack_path()], "/caps/r-test/share/r-test.pack")
+
+    def test_the_seal_lays_the_pack_in_the_region_and_never_in_the_store(self):
+        words = []
+        for path, src in paths(True, {FEATURE}).items():
+            words += ["--entry", f"{path}={src}"]
+        store, region = test_region.split(words)
+        self.assertEqual(region, [("r-test", "r-test.pack", "/caps/r-test/share/r-test.pack")])
+        self.assertNotIn(pack_path(), [w.split("=", 1)[0] for w in store if w != "--entry"])
 
     def test_an_image_without_the_feature_packs_none(self):
         for development in (True, False):

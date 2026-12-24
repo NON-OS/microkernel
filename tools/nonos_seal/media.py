@@ -59,8 +59,10 @@ def usb_size_mb(esp_root):
     return max(USB_MB, ESP_MB + (needed + mib - 1) // mib)
 
 
-def usb(step, out, esp_root, entries, tools=None, bundles=()):
-    """Pack a GPT image from the ESP, store entries and toolchain bundles, or propagate a packing error."""
+def usb(step, out, esp_root, entries, tools=None, bundles=(), records=None):
+    """Pack a GPT image from the ESP, store entries and the NONOS-TOOLS bundles
+    held to `records`, the file its kernel bakes (toolchains.RECORDS when
+    None), or propagate a packing error."""
     img = os.path.join(out, "nonos.img")
     with open(img, "wb") as f:
         f.truncate(usb_size_mb(esp_root) << 20)
@@ -74,7 +76,7 @@ def usb(step, out, esp_root, entries, tools=None, bundles=()):
              env=IMAGE_ENV)
     step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/", env=IMAGE_ENV)
     step.run("python3", "tools/nonos-store-pack", "--image", img, "--lba", STORE_LBA, *entries)
-    stick_tier(step, img, toolchains.stick(step, tools, img, bundles))
+    stick_tier(step, img, toolchains.stick(step, tools, img, bundles, records))
     return img
 
 

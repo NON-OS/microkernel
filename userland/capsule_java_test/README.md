@@ -26,9 +26,11 @@ loads no program image over 16 MiB, and `suite/build.sh` refuses a program
 over that bound; the `lib/modules` of the image alone is 13,971,450 bytes
 (`suite/host.sh` on the build machine), so the image does not travel
 inside the program. The image, the compiled tests and the Kotlin jars
-travel as one pack in the store, `/usr/lib/java-test.pack`
-(`mk/42-store-java-test.mk`), packed only where the kernel names the
-capsule. The runner writes the pack out under `/tmp/java-test`, writes an
+travel as one pack, `/toolchains/java-test/java-test.pack`
+(`mk/42-store-java-test.mk`), the bundle `java-test` the seal lays in the
+NONOS-TOOLS region only where the kernel names the capsule
+(`tools/nonos_seal/test_region.py`); the kernel holds each chunk of it to
+the root it baked. The runner writes the pack out under `/tmp/java-test`, writes an
 empty `jdk/bin/java` there, which the VM finds its home by, sets
 `JAVA_HOME` and starts the VM on the runner class.
 

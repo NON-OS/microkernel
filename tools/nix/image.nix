@@ -127,6 +127,36 @@ let
       exit 1
     '';
 
+  # The NONOS-TOOLS bundles a development image lays from its store groups
+  # (ADR 0024): each entry whose path is /toolchains/<name>/<file> is read
+  # only data too large to load, packed as the bundle <name> from the
+  # upstream build that makes it. The kernel bakes their records, taken
+  # through NONOS_TOOLCHAIN_RECORDS, which a release kernel refuses
+  # (build_baked_trust_rule.rs), so a release lays none and bakes the tree's
+  # records.bin. The seal packs the same files and lays them only when their
+  # records are the ones baked here (tools/nonos_seal/test_region.py).
+  regionEntries = cfg: lib.optionals (!cfg.release)
+    (builtins.filter (x: lib.hasPrefix "/toolchains/" x.path) (lib.concatMap (g: storeJson.${g}) (groupsOf cfg)));
+  regionBundle = x:
+    let
+      parts = lib.splitString "/" x.path;
+      m = builtins.match "target/upstream-([^/]+)/(.*)" x.file;
+    in
+    assert lib.assertMsg (builtins.length parts == 4) "a NONOS-TOOLS entry is /toolchains/<name>/<file>: ${x.path}";
+    assert lib.assertMsg (m != null) "a NONOS-TOOLS entry comes from an upstream build: ${x.file}";
+    { name = builtins.elemAt parts 2; file = builtins.elemAt parts 3;
+      from = "${capsules.upstream.${builtins.head m}}/${builtins.elemAt m 1}"; };
+  regionRecords = cfg: pkgs.runCommand "nonos-region-records-${cfg.name}" { } ''
+    tc=${hostTools.nonos-toolchain}/bin/nonos_toolchain
+    mkdir -p $out bundles
+    ${lib.concatMapStrings (b: ''
+      mkdir -p tree/${b.name}
+      cp ${b.from} tree/${b.name}/${b.file}
+      $tc pack ${b.name} tree/${b.name} bundles/${b.name}.tc "$($tc budget ${b.name})"
+    '') (map regionBundle (regionEntries cfg))}
+    $tc records $out/records.bin bundles/*.tc
+  '';
+
   # A configuration with `capsuleBlobs = true` (default.nix *-blobs
   # outputs) links its capsule pieces.
   kernel = cfg:
@@ -185,11 +215,14 @@ let
         export PATH=${llvm.clang-unwrapped}/bin:$PATH
         export SOURCE_DATE_EPOCH=${epoch} NONOS_USER_TARGET=x86_64-nonos-user
         ${lib.optionalString (!object && builtins.elem "nonos-boot-aggregate" cfg.enabled) "export NONOS_BOOT_AGGREGATE_DIR=${bootAggregate}"}
+        ${lib.optionalString (regionEntries cfg != [ ]) "export NONOS_TOOLCHAIN_RECORDS=${regionRecords cfg}/records.bin"}
         ${lib.optionalString (cfg.lab.nic != "") ''
           export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
         ''}
         export LLVM_AR=${llvm.llvm}/bin/llvm-ar LLVM_RANLIB=${llvm.llvm}/bin/llvm-ranlib
         mkdir -p $out
+        # The records this kernel bakes, for the seal to hold its region to.
+        cp "''${NONOS_TOOLCHAIN_RECORDS:-nonos-data/toolchains/records.bin}" $out/toolchain-records.bin
         ${lib.optionalString object ''
           printf '#!/bin/sh\nexec python3 %s record %s "$@"\n' "$PWD/tools/nonos-kernel-link" "$out/link" > $TMPDIR/record-link
           chmod +x $TMPDIR/record-link
@@ -244,6 +277,7 @@ let
         llvm-objcopy --remove-section .comment $TMPDIR/nonos-kernel $out/nonos-kernel
         python3 tools/nonos-capsule-blobs check $out/nonos-kernel $TMPDIR/capsule-blobs | tee $out/capsule-blobs.txt
         cp ${object}/unenforced.txt $out/unenforced.txt
+        cp ${object}/toolchain-records.bin $out/toolchain-records.bin
       ''}
     '';
 

@@ -93,7 +93,15 @@ class Toolchains(unittest.TestCase):
         got = toolchains.stick(step, Tools, "/work/nonos.img", ["/work/rust.tc"])
         self.assertEqual(got, (786432, 787055))
         self.assertEqual(step.commands, [(Tools.toolchain, "stick", "/work/nonos.img", self.records,
-                                          "/work/rust.tc")])
+                                          "/work/rust.tc"),
+                                         (Tools.toolchain, "check", "/work/nonos.img", self.records)])
+
+    def test_stick_holds_the_region_to_the_records_it_is_given_and_reads_it_back(self):
+        step = FakeStep()
+        toolchains.stick(step, Tools, "/work/nonos.img", ["/work/r-test.tc"], "/kernel/toolchain-records.bin")
+        self.assertEqual([c[1:] for c in step.commands],
+                         [("stick", "/work/nonos.img", "/kernel/toolchain-records.bin", "/work/r-test.tc"),
+                          ("check", "/work/nonos.img", "/kernel/toolchain-records.bin")])
 
     def plan(self, *imports):
         img = os.path.join(self.dir, "img")

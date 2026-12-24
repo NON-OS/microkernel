@@ -17,14 +17,20 @@ pub const CEILING: u64 = nonos_toolchain_bundle::REGION_CEILING;
 /// may take. Go is measured: 283 MB as built
 /// (`userland/nonos_go/docs/tests.md`). The others are not yet; each is the
 /// room its build is allowed until its first measured size replaces it.
-pub const BUDGETS: [(&str, u64); 10] = [
+/// The packs of java-test and r-test are measured too, 18 376 218 and
+/// 28 315 687 bytes in the shared test image: data read by their runners,
+/// never programs, shipped only by a development image
+/// (tools/nonos_seal/test_region.py).
+pub const BUDGETS: [(&str, u64); 12] = [
     ("erlang", 512 * MIB),
     ("go", 512 * MIB),
+    ("java-test", 24 * MIB),
     ("llvm", 1024 * MIB),
     ("lua", 16 * MIB),
     ("node", 256 * MIB),
     ("perl", 128 * MIB),
     ("python", 256 * MIB),
+    ("r-test", 32 * MIB),
     ("ruby", 128 * MIB),
     ("rust", 2048 * MIB),
     ("zig", 512 * MIB),

@@ -3,7 +3,7 @@
 # Zero VM on the NONOS C library), on a development image built with
 # nonos-capsule-java-test (tools/nonos-dev-image), driven with
 # tools/nonos-drive. The capsule unpacks the JDK image and the compiled
-# tests from /usr/lib/java-test.pack to /tmp/java-test
+# tests from /toolchains/java-test/java-test.pack to /tmp/java-test
 # (userland/capsule_java_test).
 # Setup, the unlock, the Terminal and its console are the steps of
 # userland/nonos_musl/test/libc-test.steps, with the same throwaway

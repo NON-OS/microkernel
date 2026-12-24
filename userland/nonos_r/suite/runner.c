@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * r-test: R 4.6.2 linked whole into one program (embed.c, end.c) with the
- * test files of the release as one pack in the store, R_TEST_PACK (default
- * /usr/lib/r-test.pack, read by pack.h), written out under
+ * test files of the release as one pack in NONOS-TOOLS, R_TEST_PACK (default
+ * /toolchains/r-test/r-test.pack, read by pack.h), written out under
  * R_TEST_ROOT/r-test (default /tmp) by userland/nonos_ruby/suite/unpack.h,
  * which becomes the current directory. One file of tests/ a process, as
  * `R --vanilla < FILE` runs it under make check: `r-test` starts from the

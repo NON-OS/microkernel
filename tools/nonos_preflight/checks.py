@@ -23,6 +23,9 @@ import re
 MAX_ENTRIES = 512
 MAX_PAYLOAD = 96 * 1024 * 1024
 STREAMED = ("/Wallpapers/", "/capsules/shield_vectors.elf")
+# Entries the seal lays in NONOS-TOOLS instead (tools/nonos_seal/test_region.py):
+# vfs serves them from the region and the store never holds them.
+REGION = "/toolchains/"
 REGISTRY_TOOL = re.compile(r"target/upstream-[^/]+/bin/.*")
 
 
@@ -41,9 +44,13 @@ def streamed(path):
     return any(path.startswith(s) if s.endswith("/") else path == s for s in STREAMED)
 
 
+def in_region(path):
+    return path.startswith(REGION)
+
+
 def store(label, groups, store_json, size_of):
     """(1): entries and the loaded payload, where the size of every file is known."""
-    entries = [e for g in groups for e in store_json.get(g, [])]
+    entries = [e for g in groups for e in store_json.get(g, []) if not in_region(e["path"])]
     out = []
     if len(entries) > MAX_ENTRIES:
         out.append(f"{label}: the store has {len(entries)} entries; vfs reads at most {MAX_ENTRIES}")

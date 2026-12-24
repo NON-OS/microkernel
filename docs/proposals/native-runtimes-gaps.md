@@ -20,7 +20,7 @@ written.
 | `fork`, `vfork`, `exec` in place | ENOSYS; `posix_spawn` of a program the store carries is served | [`userland/nonos_musl/docs/mapping.md:50`](../../userland/nonos_musl/docs/mapping.md#L50 "fork, vfork, exec in place"), [`userland/nonos_musl/docs/mapping.md:41`](../../userland/nonos_musl/docs/mapping.md#L41 "posix_spawn") |
 | `mmap` of a file, shared or executable | ENODEV; a private mapping is a copy of the file taken at the call | [`userland/nonos_musl/docs/mapping.md:82`](../../userland/nonos_musl/docs/mapping.md#L82 "mmap of a file") |
 | A shared object | the C library is static: `dlopen` fails and makes no call | [`userland/nonos_erlang/calls.md:43`](../../userland/nonos_erlang/calls.md#L43 "dlopen") |
-| A program over 16 MiB | the kernel loads no larger program image; data travels as a pack in the store | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"), [`mk/42-store-java-test.mk:14`](../../mk/42-store-java-test.mk#L14 "NONOS_STORE_JAVA_TEST_ENTRIES") |
+| A program over 16 MiB | the kernel loads no larger program image; data travels as a pack in the store | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"), [`mk/42-store-java-test.mk:18`](../../mk/42-store-java-test.mk#L18 "NONOS_STORE_JAVA_TEST_ENTRIES") |
 
 Threads, futexes, epoll, eventfd, timerfd, `sigaltstack` and a signal a
 thread raises at itself are served (`userland/nonos_musl/README.md`, the
