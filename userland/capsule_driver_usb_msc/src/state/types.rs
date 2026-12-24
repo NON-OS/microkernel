@@ -46,6 +46,8 @@ pub struct State {
     pub(super) said: Said,
     pub(super) held: bool,
     pub(super) failed: u8,
+    /// A WRITE done since the last flush done (unflushed.rs).
+    pub(super) unflushed: bool,
 }
 
 impl Default for State {
@@ -73,6 +75,7 @@ impl State {
             said: Said::Nothing,
             held: false,
             failed: 0,
+            unflushed: false,
         }
     }
 }

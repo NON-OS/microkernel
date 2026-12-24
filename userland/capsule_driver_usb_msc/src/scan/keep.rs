@@ -50,7 +50,7 @@ impl Scanner {
         state: &mut State,
     ) {
         if state.kept_after_failure() >= FAILED_IN_A_ROW {
-            return self.let_go(xhci, disk, E_IO);
+            return self.let_go(xhci, disk, E_IO, state);
         }
         match afresh {
             Some(id) => self.serve(disk, id),

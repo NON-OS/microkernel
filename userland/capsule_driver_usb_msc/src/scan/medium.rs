@@ -33,7 +33,8 @@ pub enum Medium {
     /// once, by what it read. A card swapped in a reader once the kernel
     /// held a sector, a size that is not the one served, a card taken out,
     /// a change said by the unit served while it was asked again, and a let
-    /// go device with no serial number all end here (scan/check.rs,
+    /// go device with no serial number or with writes not flushed all end
+    /// here (scan/check.rs,
     /// scan/ask.rs, scan/release.rs).
     Changed,
 }

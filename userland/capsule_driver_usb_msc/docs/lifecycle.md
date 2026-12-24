@@ -39,6 +39,14 @@ device while its port waits (5 s, doubling to 80 s), then bound again; one
 without ends serving. A request out of its 18 s answers `E_TIMEDOUT`, which the
 kernel takes as a refusal and asks again.
 
+A stick keeps the writes it took in its own cache until a flush (SYNCHRONIZE
+CACHE) puts them down, and one pulled out loses them. A device let go holding
+a WRITE done since the last flush done ends serving for the boot, said as
+stage 15: pulled out, or failing on its port as a stick plugged straight back
+in does. Served again, the kernel's next flush would pass, and a file written
+before the pull and closed after it would read as saved. A flush that fails
+leaves the writes unflushed.
+
 The trade-offs. Until the first READ or WRITE of the kernel succeeds it holds nothing
 of the medium, so a request that fails with a UNIT ATTENTION then is answered
 `E_AGAIN`, which the disk selection of the kernel asks again where it passed the

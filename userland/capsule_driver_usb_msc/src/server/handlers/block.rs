@@ -66,6 +66,7 @@ pub fn handle(
         }
         (status, _) => status,
     };
+    state.answered(req.op, status.is_ok());
     // A write or a flush replies with no data: a payload of none is the
     // bare status word.
     let _ = match status {

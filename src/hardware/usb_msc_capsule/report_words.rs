@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! driver.usb_msc0's search report (userland/capsule_driver_usb_msc/src/
 //! scan/report.rs) in words. Pure, so kernel_proofs holds every stage.
 
@@ -57,6 +56,10 @@ pub(crate) fn words(r: &[u8]) -> String {
         14 => format!(
             "port {port}: served no more this boot: its medium changed or was taken out, or it \
              has no serial number to know it by (errno {detail})"
+        ),
+        15 => format!(
+            "port {port}: let go before the writes it took were flushed; served no more this \
+             boot, files on it may not hold what was saved (errno {detail})"
         ),
         s => format!("an unknown stage {s}"),
     };
