@@ -18,7 +18,9 @@
 //! re-poll net_core, so a lease that binds a few seconds after connecting
 //! shows its address without another scan. The Bluetooth page asks
 //! driver.bt_usb0 again, which sends nothing unprompted (decision 7 of
-//! letter E-25), so a question pairing asks is seen only by asking.
+//! letter E-25), so a question pairing asks is seen only by asking. The
+//! General page reads the battery again, so a battery running down is not
+//! left showing the charge it had when the page opened.
 
 use crate::bluetooth::{panel::poll_ms, poll};
 use crate::wifi::{DataPath, DriverStage, NetStatus};
@@ -60,11 +62,24 @@ pub fn page_tick(state: &mut State) -> bool {
         }
         // Until one is set: the shell's prompt may set it while this page
         // is open. Once set it stays set.
+        // The kernel's stored word, one call: a page left open follows the
+        // charge down, and says so on serial when the row changes.
+        Section::General => {
+            let changed = reread(state, |s| s.battery, |s| s.battery = battery_now());
+            if changed {
+                super::state::power_say::say_battery(state.battery);
+            }
+            changed
+        }
         Section::Security if state.lock_set != Some(true) => {
             reread(state, |s| s.lock_set, |s| s.lock_set = super::actions::lock_set())
         }
         _ => false,
     }
+}
+
+fn battery_now() -> super::state::power::Battery {
+    super::state::power::battery(nonos_libc::mk_battery_state())
 }
 
 /// A look at `now_ms` found the hardware, or did not.
