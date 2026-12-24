@@ -88,6 +88,21 @@ fn low_is_ten_percent_and_never_said_with_the_charger_in() {
     }
 }
 
+/// Settings' Power page warns at its own `LOW`: the bar warns at the same
+/// charge, so the two never disagree about one battery.
+#[test]
+fn the_bar_warns_at_the_charge_settings_does() {
+    let power = include_str!("../../../../capsule_settings/src/settings/state/power.rs");
+    let low: u32 = power
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("pub const LOW: u8 = "))
+        .and_then(|v| v.strip_suffix(';'))
+        .expect("Settings names its LOW")
+        .parse()
+        .unwrap();
+    assert_eq!(low, LOW_PERCENT);
+}
+
 #[test]
 fn no_charge_is_said_that_the_kernel_did_not_give() {
     for (b, ac) in every() {
