@@ -17,7 +17,7 @@
 //! The DMA grants a bring-up maps: the CORB and RIRB verb rings, then
 //! the BDL page and the PCM ring.
 
-use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
+use nonos_libc::{mk_dma_unmap, slice::into::dma_map_into, DmaMapOut};
 
 use crate::controller::bdl::RING_BYTES;
 use crate::error::{HdaError, HdaResult};
@@ -26,6 +26,9 @@ const PAGE_MASK: u64 = 0xfff;
 const CORB_BYTES: u64 = 1024;
 const RIRB_BYTES: u64 = 2048;
 const BDL_BYTES: u64 = 4096;
+/// A grant shorter than the bytes the controller is given, or whose bus
+/// address is off its page, given back unused: EFAULT, read as refused.
+pub const E_GRANT_SHORT: i64 = -14;
 
 #[inline]
 fn page_round(n: u64) -> u64 {
@@ -36,10 +39,16 @@ fn alloc(device_id: u64, claim_epoch: u64, bytes: u64) -> HdaResult<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let r = dma_map_into(device_id, claim_epoch, page_round(bytes), 0, &mut out);
     if r < 0 {
-        Err(HdaError::BrokerCallFailed(r))
-    } else {
-        Ok(out)
+        return Err(HdaError::BrokerCallFailed(r));
     }
+    // As the NVMe driver holds its grants: one shorter than the bytes the
+    // controller is given, or whose bus address is off its page, goes back
+    // now, before any address of it reaches a register.
+    if out.length < bytes || out.device_addr & PAGE_MASK != 0 {
+        let _ = mk_dma_unmap(out.grant_id);
+        return Err(HdaError::BrokerCallFailed(E_GRANT_SHORT));
+    }
+    Ok(out)
 }
 
 /// The CORB and the RIRB. A grant made before a failure is not unmapped
