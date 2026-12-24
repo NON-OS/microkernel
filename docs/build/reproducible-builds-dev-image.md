@@ -63,6 +63,25 @@ starts with no cargo state of the first. It prints
 `REPRO: <n> files identical` and exits 0 when every file came out twice
 and the same, and names each file that did not.
 
+### A quick check
+
+To check a change for reproducibility in a couple of minutes, build four
+named capsules twice instead of all of them:
+
+```
+tools/nonos-repro-twice --quick
+```
+
+`--quick` builds a program with no services, the file service, a driver
+and an app of the toolkit
+([`tools/nonos_repro_twice/__init__.py:123`](../../tools/nonos_repro_twice/__init__.py#L123 "QUICK")),
+from two clean trees of `HEAD`, and compares each file the two builds make
+by sha256, so a pass means the bytes are the same. It needs no key, and
+the kernel is left out unless `NONOS_SIGNING_KEY` names a key file. It
+prints `REPRO: 4 files identical` and exits 0, or names each file that
+differs and exits 1. `--rev REV` checks another commit, and `--only SLUG
+...` names the capsules to build in place of the four.
+
 Both trees sit at one path, as the flake builds every derivation at one
 path ([`tools/nonos-repro-twice:50`](../../tools/nonos-repro-twice#L50 "TREES")).
 Cargo names each path dependency outside a capsule's own workspace, such as
