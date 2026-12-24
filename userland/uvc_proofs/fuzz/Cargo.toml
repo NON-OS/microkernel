@@ -29,6 +29,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 nonos_uvc = { path = "../../nonos_uvc" }
+uvc_proofs = { path = ".." }
 
 [[bin]]
 name = "uvc_stream"
@@ -40,6 +41,13 @@ bench = false
 [[bin]]
 name = "uvc_wire"
 path = "fuzz_targets/uvc_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "uvc_camera"
+path = "fuzz_targets/uvc_camera.rs"
 test = false
 doc = false
 bench = false
