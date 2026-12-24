@@ -17,12 +17,12 @@
 //! The copy every new process starts as: fork's, vfork's and a clone that
 //! makes a process all come here.
 
-use nonos_libc::{mk_foreign_fork_at, mk_foreign_resume};
+use nonos_libc::{mk_foreign_fork_at, mk_foreign_resume, mk_kill};
 
 use super::fork_copy::copy_spans;
 use super::tasks::room;
 use crate::linux::abi::errno;
-use crate::linux::guest::sigstate::SIGCHLD;
+use crate::linux::guest::sigstate::{SIGCHLD, SIGKILL};
 use crate::linux::guest::Guest;
 
 /// A new process copied from this one, running, and adopted by the family
@@ -45,7 +45,7 @@ pub(super) fn fork_child(
     }
     let child = child as u32;
     if !copy_spans(guest, child) {
-        return Err(errno::fail(errno::ENOMEM));
+        return Err(unmade(child));
     }
     /*
      * The thread pointer is a register, not memory, so copying the spans does
@@ -64,11 +64,18 @@ pub(super) fn fork_child(
     guest.forked.push(state);
     if mk_foreign_resume(child) < 0 {
         guest.forked.pop();
-        return Err(errno::fail(errno::ENOMEM));
+        return Err(unmade(child));
     }
     guest.children.push(child);
     if exit_signal != SIGCHLD {
         guest.signals.clone_kids.push(child);
     }
     Ok(child)
+}
+
+/// A child the family never adopts is ended at once, so the pages copied into
+/// it are given back with it rather than held by a process nothing serves.
+fn unmade(child: u32) -> u64 {
+    let _ = mk_kill(u64::from(child), u64::from(SIGKILL));
+    errno::fail(errno::ENOMEM)
 }
