@@ -69,7 +69,10 @@ pub(crate) fn run_on_task_stack(top: u64, f: extern "C" fn(*const ()) -> !) -> !
         crate::arch::aarch64::boot::stack::run_on(top, core::ptr::null(), f)
     }
     #[cfg(not(target_arch = "aarch64"))]
-    f(core::ptr::null())
+    {
+        let _ = top;
+        f(core::ptr::null())
+    }
 }
 
 /// Whether this CPU, idle with no process, is waiting on its own stack
