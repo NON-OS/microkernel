@@ -31,6 +31,11 @@ pub mod scene_raise;
 #[path = "../../../compositor/src/state/scene_submit.rs"]
 pub mod scene_submit;
 
+// Whether a program refused a window for holding its share of the scene is
+// told so on screen.
+#[path = "../../../compositor/src/state/share_note.rs"]
+pub mod share_note;
+
 // The input router's press grab.
 #[path = "../../../capsule_input_router/src/state/press.rs"]
 pub mod press;

@@ -65,6 +65,7 @@ mod store_word_tests;
 mod system_key_tests;
 // The apps' shared text input: which key types what into a field, which
 // key pastes, and what a pasted line becomes.
+mod share_note_tests;
 mod text_paste_tests;
 mod text_typed_tests;
 mod toast_generation_tests;

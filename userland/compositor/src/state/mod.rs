@@ -43,6 +43,7 @@ pub mod scene;
 pub mod scene_raise;
 pub mod scene_remove;
 pub mod scene_submit;
+pub mod share_note;
 pub mod trusted_rule;
 pub mod twin;
 pub mod visible;
