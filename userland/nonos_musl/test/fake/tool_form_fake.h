@@ -43,4 +43,8 @@ int tool_put(const char *path, long len);
  * this start alone. */
 int tool_run(const char *path, unsigned long held, long root, long answer);
 
+/* tool_run with the environment envp, or this process environment when it
+ * is null. */
+int tool_run_env(const char *path, unsigned long held, long root, long answer, char *const envp[]);
+
 #endif

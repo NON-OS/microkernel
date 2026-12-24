@@ -26,6 +26,15 @@ length read as rooted, a certificate with no image sent as a tool, a
 signed form with no routes asked twice, any `.elf` error read as missing,
 the two reads swapped, and the form bit sent only beside routes.
 
+`spawn_root_tests.c`, on the same kernel: `NONOS_FILE_ROOT` in the
+environment of the child is the root, absolute or made absolute against
+the parent directory, from the environment of the process when none is
+given; a name that only starts the same is not it; one that does not
+resolve is ENOENT with no request. `reverts_spawn_root.py`, each caught:
+the child directory as root whatever the variable names, the longer name
+taken, a null environment read as none, and an unresolved root read as
+none.
+
 ## Rust std
 
 `std_pal_proofs` mounts `program.rs`, `form.rs`, `request.rs`, `calls.rs`,

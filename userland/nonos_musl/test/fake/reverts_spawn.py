@@ -3,6 +3,8 @@ spawn_form.c), as the exact text each changed: the streams of a child, the
 start blob, and the form MkProcSpawn is asked in, the tool form of a rooted
 process among them. tests holds each to its test."""
 
+from reverts_spawn_root import SPAWN_ROOT
+
 SPAWN = "src/nonos/spawn.c"
 FORM = "src/nonos/spawn_form.c"
 
@@ -48,13 +50,6 @@ SPAWN_REVERTS = {
     # The wrong form: a process not rooted asks the tool form.
     "tool-form-rooted": ("tool_form_unrooted", "tests", [
         (FORM, "(r = rooted()) != 0", "(r = 1) != 0"),
-    ]),
-    # The wrong root: the working directory of the parent, not the child.
-    "tool-form-child-root": ("tool_form_rooted", "tests", [
-        (SPAWN, "\tlong pid = __nonos_spawn_send(base, m.cwd, &routes, blob, blen);",
-                "\tchar here[NONOS_PATH_MAX + 1];\n"
-                "\tsys(SYS_getcwd, (long)here, sizeof here, 0, 0);\n"
-                "\tlong pid = __nonos_spawn_send(base, here, &routes, blob, blen);"),
     ]),
     # The wrong caps: none asked, not the local ceiling held.
     "tool-form-caps": ("tool_form_rooted", "tests", [
@@ -122,3 +117,4 @@ SPAWN_REVERTS = {
         (FORM, "== -EINVAL && *routes && !tool) {", "== -EINVAL && !tool) {"),
     ]),
 }
+SPAWN_REVERTS |= SPAWN_ROOT

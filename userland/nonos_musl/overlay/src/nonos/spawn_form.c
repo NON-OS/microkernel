@@ -16,8 +16,8 @@
  * answer is the errno of the start, with no request made. MkFileRoot needs
  * IPC, so without it nothing is asked. Not rooted, the ENOENT of the
  * certificate stays the answer, as any other read error of it does always.
- * The tool form carries <base>.elf, else the file at the path, the working
- * directory of the child as the root in the manifest field, the bits of the
+ * The tool form carries <base>.elf, else the file at the path, the root
+ * spawn_root.c names in the manifest field, the bits of the
  * local ceiling held as the caps, and TOOL_FORM beside the routes. Asked
  * once, its refusal is returned as the kernel gives it: a request without
  * the routes would clear the form bit too and ask the copy form.

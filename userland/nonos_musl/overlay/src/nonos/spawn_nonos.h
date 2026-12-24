@@ -33,6 +33,10 @@ int __nonos_spawn(pid_t *res, const char *path, int search,
  * a kernel without the stdio routes took the signed form without them. */
 long __nonos_spawn_send(const char *base, const char *root, uint32_t *routes, const char *blob, size_t blen);
 
+/* spawn_root.c: the root a tool form child is asked at, for envp, or this
+ * process environment when it is null; 0 or the errno posix_spawn returns. */
+int __nonos_spawn_root(const char *cwd, char *const envp[], char root[]);
+
 /* wait4's part: copy or drop a child's output (1 if this child's is drained
  * here), and forget a reaped child. */
 int __nonos_spawn_pump(int pid);
