@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:29`](src/lib.rs#L29 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:30`](src/lib.rs#L30 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -39,6 +39,14 @@ byte into the kernel half with its user part mapped, a gap in the middle, a
 table at each level that withholds user access, each leaf by its own bits, a
 2 MiB block at any offset and into the page after it, the typed readers, and
 the bounds this crate states against those of the kernel.
+
+`src/tests/race.rs` races eight threads ([`race.rs:138`](src/tests/race.rs#L138 "eight_threads_race")): four callers, each
+in its own space, and four writers that flip the caller's user pages word by word
+while it reads them through every reader a system call takes its arguments by,
+the usercopy readers and the crypto calls' `read_array` and `read_vec` mounted from
+`src/syscall/dispatch/crypto` with the kernel's `SyscallResult` (`src/syscall`). Each
+answers a kernel copy, every byte one a writer stored and read once, that does not
+move after the call returns; a word read as a word is one the writer stored.
 
 ```sh
 cd userland/usercopy_proofs

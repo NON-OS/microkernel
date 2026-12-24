@@ -25,6 +25,7 @@ pub mod check;
 pub mod memory;
 pub mod model;
 pub mod smp;
+pub mod syscall;
 
 #[path = "../../../src/usercopy/mod.rs"]
 pub mod usercopy;
