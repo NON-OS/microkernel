@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The stacks of each CPU, the kernel stack and the seven IST stacks, as
 //! src/arch/x86_64/gdt lays them out and arms their guards, with the unmap
-//! of an image page stood in (memory/paging/manager.rs).
+//! of an image page stood in (memory/paging/manager.rs), and the rule by
+//! which an application processor goes on with the guards it armed.
 
 #[path = "../../../../../../src/arch/x86_64/gdt"]
 pub mod gdt {
@@ -34,6 +35,10 @@ pub mod gdt {
         percpu_guards::GUARDS_PER_CPU
     }
 }
+
+/// Whether an AP may go on with what it armed, as src/smp/ap decides.
+#[path = "../../../../../../src/smp/ap/guard_check.rs"]
+mod guard_check;
 
 #[cfg(test)]
 mod tests;

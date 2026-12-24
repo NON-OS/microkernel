@@ -22,6 +22,7 @@ mod bring_up;
 mod bring_up_late;
 mod entry;
 mod go_live;
+mod guard_check;
 mod idle;
 mod idle_steps;
 mod online;
