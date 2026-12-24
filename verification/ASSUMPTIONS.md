@@ -54,6 +54,7 @@ are on two pages of their own, read with this one:
 | `boot-crate:uuid` | boot-crate | Third-party code in the bootloader. |
 | `boot-crate:xmas-elf` | boot-crate | Third-party code in the bootloader; ELF parsing of the kernel. |
 | `boot-crate:zerocopy` | boot-crate | Third-party code in the bootloader. |
+| `boot-crate:zeroize` | boot-crate | Third-party code in the bootloader. |
 | `boot-crate:nox_verify` | boot-crate | NON-OS/STARKs verifier at the pinned 1b4b5a3, in the bootloader; it checks the STARK proof in the v4 trailer of the kernel. |
 | `prim:crypto/asymmetric/alg_id` | prim | In-tree algorithm identifiers, unproven. |
 | `prim:crypto/asymmetric/ed25519` | prim | In-tree Ed25519, unproven. |
