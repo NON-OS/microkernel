@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which rows the pass of the toolchain list asks (boot_pass.rs), pure, so
-//! `kernel_proofs` holds it.
+//! Which rows may be the boot disk (identify.rs), and so which the pass of
+//! the toolchain list asks (boot_pass.rs), pure, so `kernel_proofs` holds
+//! it.
 
 /// Whether a row is asked: a stick only when the loader came through USB,
 /// and any other disk only when it did not. The disk the loader came from

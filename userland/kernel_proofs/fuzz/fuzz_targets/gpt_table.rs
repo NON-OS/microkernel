@@ -102,6 +102,9 @@ fuzz_target!(|data: &[u8]| {
     let [mut mbr, mut first, last] = sectors;
     shape(mode, &mut mbr, &mut first, &array);
     let _ = boot::boot_guid(&mbr);
+    if let Some(b) = boot::booted(&mbr) {
+        let _ = boot::names(&array, u32::from(mode), 128, &b);
+    }
     let read = |h: &header::Header| -> Result<Vec<u8>, ()> {
         assert!(h.first_usable <= h.last_usable && h.last_usable < SECTORS);
         Ok(array.clone())

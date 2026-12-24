@@ -16,8 +16,10 @@
 
 //! Whether one backend's disk is the NONOS disk, and where its parts lie.
 
+use super::boot_rule::asks;
 use super::found::Found;
-use super::gpt::{self, holds, Layout, FIXED};
+use super::gpt::{self, holds, Booted, Layout, FIXED};
+use super::kind::Kind;
 use super::seen::Seen;
 use super::{backend::Backend, capacity::capacity_on, fit::sectors_fit, read::head};
 
@@ -28,7 +30,7 @@ const PLAN_MAGIC: &[u8; 8] = b"NONOSDP1";
 
 /// What `backend`'s disk is, and what was seen on it, which select.rs says
 /// on the log. Where the store and plan are looked for is gpt/layout.rs's.
-pub(super) fn identify(backend: Backend, boot: Option<&[u8; 16]>) -> (Found, Seen) {
+pub(super) fn identify(backend: Backend, boot: Option<&Booted>) -> (Found, Seen) {
     let sectors = match capacity_on(backend) {
         Ok(s) => s,
         Err(e) => return (Found::of(e), Seen::NoSize(e)),
@@ -39,14 +41,17 @@ pub(super) fn identify(backend: Backend, boot: Option<&[u8; 16]>) -> (Found, See
     if !sectors_fit(backend) {
         return (Found::Absent, Seen::NotFiveTwelve(sectors));
     }
-    let layout = match gpt::table(backend, sectors) {
-        Ok(t) => gpt::layout(t),
+    let (layout, named_boot) = match gpt::table(backend, sectors, boot) {
+        Ok((t, named)) => (gpt::layout(t), named),
         Err(e) => return (Found::of(e), Seen::NoTable(sectors, e)),
     };
     let Layout::At { places, entries, named, shown } = layout else {
         return (Found::Absent, Seen::Crossed(sectors));
     };
-    let boot = boot.is_some_and(|g| holds(&entries, g));
+    // A stick on a boot from an internal disk, or the reverse, is never the
+    // boot disk, whatever its table copies (boot_rule.rs).
+    let usb_row = backend.kind() == Kind::UsbMsc;
+    let boot = boot.is_some_and(|b| named_boot && holds(&entries, &b.guid) && asks(usb_row, b.usb));
     let tools = gpt::tools(&entries);
     let kept = || Found::Layout { places, tools, boot };
     let store = head(backend, places.store.first);

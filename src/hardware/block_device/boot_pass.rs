@@ -24,7 +24,7 @@
 
 use super::backend::Backend;
 use super::boot_rule::asks;
-use super::booted::{from_usb, partition};
+use super::booted::partition;
 use super::found::Found;
 use super::identify::identify;
 use super::kept::{chosen, keep};
@@ -40,7 +40,7 @@ pub fn boot_disk() -> Option<Backend> {
         return Some(b);
     }
     let boot = partition()?;
-    let usb = from_usb();
+    let usb = boot.usb;
     for backend in order() {
         let usb_row = backend.kind() == Kind::UsbMsc;
         if !asks(usb_row, usb) || super::data_drive::is_data_drive(backend) {

@@ -52,7 +52,7 @@ pub mod which;
 #[path = "../../../../../src/hardware/block_device/gpt/window.rs"]
 mod window;
 
-pub(crate) use boot::boot_guid;
+pub(crate) use boot::{boot_guid, booted, names, Booted};
 pub(crate) use choose::{choose, Held, Table};
 pub(crate) use entry::{entries, Entry};
 pub(crate) use fixed::FIXED;

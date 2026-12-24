@@ -19,6 +19,7 @@
 //! boot partition GUID is never asked on a boot from an internal disk.
 
 use super::boot_rule::asks;
+use crate::proofs_8::transport_takeover::text::{between, code};
 
 #[test]
 fn a_stick_is_asked_only_on_a_stick_boot() {
@@ -30,4 +31,34 @@ fn a_stick_is_asked_only_on_a_stick_boot() {
 fn an_internal_disk_is_asked_only_when_the_loader_did_not_come_through_usb() {
     assert!(asks(false, false));
     assert!(!asks(false, true), "an internal copy kept on a stick boot");
+}
+
+const IDENTIFY: &str = include_str!("../../../../../src/hardware/block_device/identify.rs");
+const BOOTED: &str = include_str!("../../../../../src/hardware/block_device/booted.rs");
+const READ: &str = include_str!("../../../../../src/hardware/block_device/gpt/read.rs");
+
+/// The one place a disk becomes the boot disk, for selected() and for the
+/// pass of the list alike: the whole record matched, and the row of the
+/// kind the loader came through.
+#[test]
+fn the_boot_disk_is_named_by_the_whole_record_and_its_kind() {
+    let id = code(IDENTIFY);
+    let boot = "let boot = boot.is_some_and(|b| named_boot && holds(&entries, &b.guid) \
+                && asks(usb_row, b.usb));";
+    let table = "let (layout, named_boot) = match gpt::table(backend, sectors, boot) {";
+    assert!(id.contains(&code(table)));
+    let read = code(READ);
+    let names = "named = boot.is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));";
+    assert!(read.contains(&code(names)), "the boot disk is named without its index and extent");
+    let tail = "Ok(a) })?; Ok((table, named)) }";
+    assert!(
+        between(READ, "pub(crate) fn table(", "fn array(").ends_with(&code(tail)),
+        "another array"
+    );
+    assert!(id.contains(&code(boot)), "a disk is the boot disk on less than the record");
+    assert!(id.contains(&code("let usb_row = backend.kind() == Kind::UsbMsc;")));
+    assert_eq!(id.matches("holds(").count(), 1, "a second way to the boot disk");
+    let part = "pub(super) fn partition() -> Option<Booted> { \
+                BOOT.call_once(read).as_ref().and_then(|r| booted(r)) }";
+    assert!(code(BOOTED).contains(&code(part)), "the kernel reads the GUID alone");
 }
