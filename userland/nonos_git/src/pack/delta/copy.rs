@@ -23,12 +23,14 @@ use super::super::error::PackError;
 use super::size::take;
 
 /// The flag bits say which offset and length bytes are present; an absent byte
-/// means that part is zero.
+/// means that part is zero. `room` is what the stated target has left, so a
+/// copy past it is refused before a byte of it is held.
 pub(super) fn copy(
     base: &[u8],
     delta: &[u8],
     at: &mut usize,
     op: u8,
+    room: usize,
     out: &mut Vec<u8>,
 ) -> Result<(), PackError> {
     let mut offset = 0usize;
@@ -48,7 +50,7 @@ pub(super) fn copy(
         len = 0x1_0000;
     }
     let end = offset.checked_add(len).ok_or(PackError::BadDelta)?;
-    if end > base.len() {
+    if end > base.len() || len > room {
         return Err(PackError::BadDelta);
     }
     out.extend_from_slice(&base[offset..end]);
