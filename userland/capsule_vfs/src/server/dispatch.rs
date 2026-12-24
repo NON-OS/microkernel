@@ -35,7 +35,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
     // of it, of each link it passes and of the paths the links lead to.
     let caller = || super::handlers::split_caller(payload, sender_pid).map(|(pid, _)| pid);
     let live = super::fs_gate::Live;
-    let refused = |r: &Request<'_>, met| super::gates::refused(r, sender_pid, &root, met, &live);
+    let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid, &root, &live);
     let led = match super::admit::admit(store, &req, refused, caller, &root) {
         Ok(led) => led,
         Err(reply) => return reply,

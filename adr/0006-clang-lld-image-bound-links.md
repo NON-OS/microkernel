@@ -98,7 +98,7 @@ page: four answers tighten, none widens.
 
 - **root**: the normalized path the kernel answers for the caller of a
   request: the sender, or for the client of the kernel (sender 0) the pid
-  it names ([`caller_root.rs:51`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root")).
+  it names ([`caller_root.rs:44`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L44 "caller_root")).
 - **tool tree**: an entry of `TOOL_TREES`, a child of `/tmp` with no owner,
   where the runs of one tool live; a run is `<tree>/<boot>.<n>`.
 - **at or below** and **strictly below**: by whole components, as

@@ -7,10 +7,10 @@ with its tests and planted reverts, after a review that accepted its
 design and one that accepted its code.
 
 - The gate:
-  [`caller_root.rs:85`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L85 "link_op") never passes
+  [`caller_root.rs:76`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L76 "link_op") never passes
   sender 0 for the two link ops, so the kernel acting for a rooted pid is
   held to `within` of that root as the pid is;
-  [`caller_root.rs:92`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L92 "!link_op") refuses them
+  [`caller_root.rs:80`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L80 "!link_op") refuses them
   to pid 0 for itself, and an `Unknown` root is refused for every op.
 - The ops a rooted caller may make:
   [`rooted_ops.rs:49`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L49 "OP_SYMLINK") and

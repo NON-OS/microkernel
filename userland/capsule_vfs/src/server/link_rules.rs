@@ -71,9 +71,3 @@ pub fn refused_use(store: &Store, op: u16, to: &str, caller: u32, root: &OneRoot
         _ => false,
     }
 }
-
-/// Whether `op` meets a link at or below a path it names, not only on its
-/// way: a removal, a rename and a copy act on what lies below.
-pub fn meets_below(op: u16) -> bool {
-    matches!(op, OP_UNLINK | OP_RMDIR | OP_RENAME | OP_COPY)
-}

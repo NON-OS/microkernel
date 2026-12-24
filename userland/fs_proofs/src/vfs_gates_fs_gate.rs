@@ -27,6 +27,5 @@ mod refuse;
 pub(crate) mod root_ask;
 #[path = "../../capsule_vfs/src/server/fs_gate/rule.rs"]
 mod rule;
-pub(crate) use caller_root::Met;
 pub(crate) use refuse::{owned_refusal, read_only_refusal, refusal, tool_refusal};
 pub(crate) use refuse::{Asks, CAP_FILE_SYSTEM};

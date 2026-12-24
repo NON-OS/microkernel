@@ -26,38 +26,33 @@ use crate::protocol::{encode_response, Request, EACCES, ENAMETOOLONG, HDR_LEN, O
 use crate::store::{OneRoot, Store};
 
 /// The payload `req` reaches its handler with, None for its own, or the
-/// reply that refuses it. `refused` is the four gates (gates.rs), told
-/// whether the request met a link; `caller` the process the request acts
-/// for, as the handlers read it; `root` the one root of the request, which
-/// the gates read too.
+/// reply that refuses it. `refused` is the four gates (gates.rs), asked
+/// as sent, at each link and as landed; `caller` the process the request
+/// acts for, as the handlers read it; `root` the one root of the request,
+/// which the gates read too.
 pub fn admit(
     store: &Store,
     req: &Request<'_>,
-    refused: impl Fn(&Request<'_>, bool) -> Option<Vec<u8>>,
+    refused: impl Fn(&Request<'_>) -> Option<Vec<u8>>,
     caller: impl FnOnce() -> Result<u32, i32>,
     root: &OneRoot<'_>,
 ) -> Result<Option<Vec<u8>>, Vec<u8>> {
-    // As sent first, so a path the tool gate hides is ENOENT whether or
-    // not a link stands there, and no link is looked up for it.
-    if let Some(reply) = refused(req, false) {
+    // As sent first, so a path outside the root of the caller, or in a tool
+    // tree it may not reach, gets one errno whether or not a link stands
+    // there, and no link is looked up for it.
+    if let Some(reply) = refused(req) {
         return Err(reply);
     }
-    let gate = |path: &str| hop(req, path, |r: &Request<'_>| refused(r, true));
-    let walked = walk(store, req, caller, root, gate)
+    let gate = |path: &str| hop(req, path, &refused);
+    let led = walk(store, req, caller, root, gate)
         .map_err(|errno| encode_response(req.op, req.flags, req.request_id, errno, &[]))?;
-    // A request that met a link is held to the root of its caller as sent
-    // and as landed, sender 0 too.
-    if walked.met {
-        if let Some(reply) = refused(req, true) {
+    // As landed, so a link cannot lead a request out of what it was let in to.
+    if let Some(payload) = &led {
+        if let Some(reply) = refused(&Request { payload, ..*req }) {
             return Err(reply);
         }
     }
-    if let Some(payload) = &walked.led {
-        if let Some(reply) = refused(&Request { payload, ..*req }, true) {
-            return Err(reply);
-        }
-    }
-    Ok(walked.led)
+    Ok(led)
 }
 
 /// The errno the gates answer a stat of the link at `path` by the caller of

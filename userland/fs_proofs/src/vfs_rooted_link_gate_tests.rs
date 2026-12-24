@@ -36,7 +36,7 @@ fn within_and_the_tool_gate_hold_the_one_path_of_a_link_op() {
         assert!(within(op, &[&inside[..], &pair("x")].concat(), C, norm), "op {op} inside");
         assert!(!within(op, &outside, C, norm) && !within(op, &[], C, norm), "op {op}");
         for root in [CallerRoot::Kernel, CallerRoot::Unknown] {
-            assert!(!held_by(op, &[0; 4], (0, false), norm, || &root), "op {op} for {root:?}");
+            assert!(!held_by(op, &[0; 4], 0, norm, || &root), "op {op} for {root:?}");
         }
     }
     let read = |pid: u32, sender, root: Option<&str>| {

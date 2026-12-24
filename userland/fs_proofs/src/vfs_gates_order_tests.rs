@@ -50,7 +50,7 @@ fn ask(pid: u32, op: u16, path: &str) -> i32 {
     let req = Request { op, flags: 0, request_id: 1, payload: &payload };
     let root = || request_root(&payload, pid);
     let one = OneRoot::new(&root);
-    let gates = |r: &Request<'_>, met| refused(r, pid, &one, met, &OwnerAsks);
+    let gates = |r: &Request<'_>| refused(r, pid, &one, &OwnerAsks);
     match admit(&Store::new(), &req, gates, || Ok(pid), &one) {
         Ok(_) => 0,
         Err(rx) => i32::from_le_bytes(rx[HDR_LEN..HDR_LEN + 4].try_into().expect("a status")),

@@ -20,24 +20,22 @@
 
 use alloc::vec::Vec;
 
-use super::fs_gate::{owned_refusal, read_only_refusal, refusal, tool_refusal, Asks, Met};
+use super::fs_gate::{owned_refusal, read_only_refusal, refusal, tool_refusal, Asks};
 use crate::protocol::Request;
 use crate::store::OneRoot;
 
 /// The reply that refuses `req` from `sender_pid`, or None, each gate
-/// asking the one answer `root` of the request; `met` says that its walk
-/// met a link, which holds sender 0 to the root of its pid too; `asks`
-/// what the kernel and the registry answer (refuse.rs).
+/// asking the one answer `root` of the request, sender 0 held to the root
+/// of the pid it names; `asks` what the kernel and the registry answer
+/// (refuse.rs).
 pub fn refused(
     req: &Request<'_>,
     sender_pid: u32,
     root: &OneRoot<'_>,
-    met: bool,
     asks: &impl Asks,
 ) -> Option<Vec<u8>> {
-    let at = Met { root, met };
-    refusal(req, sender_pid, at, asks)
+    refusal(req, sender_pid, root, asks)
         .or_else(|| owned_refusal(req, sender_pid, asks))
-        .or_else(|| tool_refusal(req, sender_pid, at))
+        .or_else(|| tool_refusal(req, sender_pid, root))
         .or_else(|| read_only_refusal(req))
 }

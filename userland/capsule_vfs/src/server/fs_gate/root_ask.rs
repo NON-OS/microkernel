@@ -18,19 +18,18 @@
 //! (caller_root.rs, rooted.rs) and inside the tool tree it names
 //! (tool_tree.rs), each asked of the one kernel answer for this request.
 
-use super::caller_root::{kernel_root, CallerRoot, Met, OneRoot};
+use super::caller_root::{kernel_root, CallerRoot, OneRoot};
 use super::{normalize, tool_tree, Request};
 
 /// Whether `req` stays inside the file root of its sender (rooted.rs). The
 /// kernel is asked once a request, at the first need (`OneRoot`), as it is
 /// asked for the caps of the sender: a sender it has no live process for is
 /// refused, never read as one the whole store is open to. Sender 0 is held
-/// to no root here but for the two link ops and a request that met a link
-/// (caller_root.rs); tool_held holds it to the root of its pid.
-pub(super) fn held(req: &Request<'_>, sender_pid: u32, at: Met<'_, '_>) -> bool {
+/// to the root of the pid it names (caller_root.rs), as tool_held holds it.
+pub(super) fn held(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> bool {
     // Named in full, so the text a proof pins is the gate it runs.
-    let by = (sender_pid, at.met);
-    super::caller_root::held_by(req.op, req.payload, by, super::normalize, || at.root.get())
+    let ask = || root.get();
+    super::caller_root::held_by(req.op, req.payload, sender_pid, super::normalize, ask)
 }
 
 /// Whether `req` names no path in a tool tree its caller may not reach: the

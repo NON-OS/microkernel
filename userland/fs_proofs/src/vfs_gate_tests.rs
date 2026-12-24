@@ -91,7 +91,7 @@ pub(crate) fn asked_before_any_handler(call: &str) {
     let at: Vec<usize> = order.iter().map(|c| GATES.find(c).expect(c)).collect();
     assert!(at.windows(2).all(|w| w[0] < w[1]), "the gates out of order");
     assert!(order.contains(&call) && GATES.contains(call), "{call} not a gate");
-    let first = ADMIT.find("if let Some(reply) = refused(req, false) {").expect("admit asks first");
+    let first = ADMIT.find("if let Some(reply) = refused(req) {").expect("admit asks first");
     assert!(first < ADMIT.find("walk(store, req").expect("the link walk"));
     let body = &DISPATCH[DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved")..];
     let admit = body.find("super::admit::admit(store, &req,").expect("dispatch admits");
@@ -110,7 +110,7 @@ fn dispatch_asks_the_gate_before_anything_else() {
 fn dispatch_hands_the_gates_the_kernel_asks_of_the_pid_they_name() {
     let body = &DISPATCH[DISPATCH.find("pub fn dispatch(").expect("vfs dispatch moved")..];
     assert!(body.contains("let live = super::fs_gate::Live;"));
-    assert!(body.contains("super::gates::refused(r, sender_pid, &root, met, &live)"));
+    assert!(body.contains("super::gates::refused(r, sender_pid, &root, &live)"));
     let holds =
         "fn holds(&self, pid: u32, cap: u64) -> bool {\n        mk_cap_check(pid, cap)\n    }";
     assert!(LIVE.contains(holds), "Live asks another pid or cap");

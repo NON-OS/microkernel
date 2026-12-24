@@ -42,7 +42,7 @@ mod tool_tree;
 
 pub use refuse::CAP_FOREIGN_EXEC;
 pub(super) use refuse::{owned_refusal, read_only_refusal, refusal, tool_refusal, Asks};
-pub(super) use {caller_root::Met, live::Live, root_ask::request_root};
+pub(super) use {live::Live, root_ask::request_root};
 
 // The names root_ask.rs and refuse.rs read from here.
 pub(super) use super::handlers::path::normalize;

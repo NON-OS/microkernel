@@ -63,7 +63,7 @@ pub(super) fn ask_raw(s: &Store, sender: u32, op: u16, payload: &[u8]) -> (i32, 
         walked.set(true);
         crate::split_caller(payload, sender).map(|(pid, _)| pid)
     };
-    let gates = |r: &Request<'_>, met| refused(r, sender, &one, met, &TestAsks);
+    let gates = |r: &Request<'_>| refused(r, sender, &one, &TestAsks);
     match admit(s, &req, gates, caller, &one) {
         Ok(_) => (0, walked.get()),
         Err(rx) => {

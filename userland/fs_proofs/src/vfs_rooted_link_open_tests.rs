@@ -59,9 +59,9 @@ fn send(s: &mut Store, op: u16, (sender, pid): (u32, u32), parts: &[&str]) -> (i
         caller_root(&payload, sender, root_of)
     };
     let one = OneRoot::new(&ask);
-    let gate = |r: &Request<'_>, met| {
+    let gate = |r: &Request<'_>| {
         let reply = |errno| Some(encode_response(r.op, r.flags, r.request_id, errno, &[]));
-        if !held_by(r.op, r.payload, (sender, met), crate::normalize, || one.get()) {
+        if !held_by(r.op, r.payload, sender, crate::normalize, || one.get()) {
             return reply(EACCES);
         }
         // The one root, as tool_held reads it, so no gate asks the kernel again.
