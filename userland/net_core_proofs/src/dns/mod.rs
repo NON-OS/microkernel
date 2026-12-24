@@ -32,6 +32,8 @@ pub mod reach;
 pub mod one_reply;
 
 #[cfg(test)]
+mod discovery_tests;
+#[cfg(test)]
 mod privacy_tests;
 
 #[cfg(test)]

@@ -36,6 +36,10 @@ the code that ships.
   nothing is answered, no address is taken, and nothing is left for the
   next poll (`src/dhcp/ipv6_inbound_tests.rs`; the `net_ipv6_inbound` fuzz
   target runs it on any bytes).
+- No name is asked of the local network: net.core is built without
+  multicast DNS, a `.local` name goes to the server the lease named and
+  nowhere else, and no LLMNR or NetBIOS group, port or name appears in its
+  source (`src/dns/discovery_tests.rs`).
 
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).

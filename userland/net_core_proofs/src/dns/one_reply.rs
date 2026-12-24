@@ -222,7 +222,12 @@ pub struct Ended {
 /// Look `NAME` up as net.core does, the server answering each query with
 /// what `answer` returns, until an address or a failure is read or the
 /// deadline passes.
-pub fn lookup(mut answer: impl FnMut(&Query) -> Vec<Reply>) -> Ended {
+pub fn lookup(answer: impl FnMut(&Query) -> Vec<Reply>) -> Ended {
+    lookup_name(NAME, answer)
+}
+
+/// The same for `name`.
+pub fn lookup_name(name: &str, mut answer: impl FnMut(&Query) -> Vec<Reply>) -> Ended {
     let answer: &mut Answer<'_> = &mut answer;
     let mut wire = Wire { now: 0, answer, inbound: VecDeque::new(), queries: 0, elsewhere: 0 };
     let mut iface =
@@ -237,7 +242,7 @@ pub fn lookup(mut answer: impl FnMut(&Query) -> Vec<Reply>) -> Ended {
     let mut found = Found::Pending;
     while wire.now <= DEADLINE_MS {
         let now = wire.now;
-        asks.ask(&mut iface, sockets.get_mut::<DnsSocket>(dns), NAME, due(0, now));
+        asks.ask(&mut iface, sockets.get_mut::<DnsSocket>(dns), name, due(0, now));
         iface.poll(Instant::from_millis(now), &mut wire, &mut sockets);
         found = asks.read(sockets.get_mut::<DnsSocket>(dns));
         if found != Found::Pending {
