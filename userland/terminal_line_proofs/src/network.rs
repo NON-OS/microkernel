@@ -26,6 +26,10 @@ pub mod with_credential;
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/command/builtin/nox/nslookup_words.rs"]
 pub mod nslookup_words;
+// The line an http fetch leaves on the debug log as it ends.
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/command/builtin/nox/http/log_line.rs"]
+pub mod http_log_line;
 // What ping says when it cannot ping.
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/command/builtin/ping/words.rs"]
@@ -33,6 +37,8 @@ pub mod ping_words;
 
 #[cfg(test)]
 mod direct_gate_tests;
+#[cfg(test)]
+mod http_log_line_tests;
 #[cfg(test)]
 mod network_job_tests;
 #[cfg(test)]
