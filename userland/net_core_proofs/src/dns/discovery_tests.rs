@@ -22,6 +22,7 @@
 use std::fs;
 use std::path::Path;
 
+use super::never_asked::never_asked;
 use super::one_reply::{honest, lookup_name, Reply};
 
 fn capsule(rel: &str) -> String {
@@ -36,12 +37,15 @@ fn smoltcp_features(manifest: &str) -> String {
     manifest[at..end].to_string()
 }
 
+/* net.core refuses a .local name before any query (privacy_tests), and
+ * the socket itself, built as net.core builds it, would send nothing to
+ * the link for one even if it were asked. */
 #[test]
 fn a_local_name_goes_nowhere_on_the_link() {
     for name in ["printer.local", "NAS.LOCAL", "a.b.local."] {
+        assert!(never_asked(name), "{name}: net.core asks no server");
         let ended = lookup_name(name, |q| vec![Reply::from_server(q, honest(q))]);
         assert_eq!(ended.elsewhere, 0, "{name}: a frame left for the link");
-        assert!(ended.queries >= 1, "{name}: asked of the server alone");
     }
 }
 

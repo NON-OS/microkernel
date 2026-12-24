@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! RESOLVE_A: a .onion name is answered at once and never asked for
-//! (`never_asked`). Any other is asked of every DNS server the lease named
+//! RESOLVE_A: a .onion or .local name is answered at once, with one line
+//! that says so and does not name it, and never asked for (`never_asked`). Any other is asked of every DNS server the lease named
 //! at once, and again while it has not answered (`asks`), and the caller
 //! waits in `pending`; the serve loop answers it after a poll (`settle`)
 //! with the first address any server gives, so a lookup never holds the
@@ -30,6 +30,7 @@ use crate::protocol::dns::{E_NAME_INVALID, E_NOT_DIRECT, E_NO_LEASE, E_SERVFAIL}
 use crate::server::parse_req::Request;
 use crate::state::{self, DNS_SERVERS};
 use nonos_libc::mk_uptime_ms;
+use nonos_libc::slice::bytes::debug_line;
 
 pub use super::lookups::waiting;
 pub use super::settle::{settle, settle_for};
@@ -44,6 +45,8 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         _ => return err(sender_pid, req.request_id, E_NAME_INVALID, tx),
     };
     if super::never_asked::never_asked(name) {
+        let line = b"[NET-CORE] dns: a .onion or .local name is asked of no server\n";
+        let _ = debug_line(line.as_ref());
         return err(sender_pid, req.request_id, E_NAME_INVALID, tx);
     }
     let now = mk_uptime_ms();
