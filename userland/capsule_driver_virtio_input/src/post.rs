@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One input event onto the kernel ring.
+//! One input event onto the kernel ring, and its refusal counted and said
+//! (dropped.rs).
 
 use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
@@ -29,5 +30,7 @@ pub fn send(kind: u16, flags: u16, code: u32, at: (i32, i32), delta: (i32, i32))
         delta_y: delta.1,
         timestamp_ns: 0,
     };
-    input_event_post(&ev) >= 0
+    let ok = input_event_post(&ev) >= 0;
+    crate::dropped::note(ok);
+    ok
 }

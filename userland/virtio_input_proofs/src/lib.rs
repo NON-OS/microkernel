@@ -18,10 +18,17 @@
 //! shipping source, included by path; only the keyboard's layout source,
 //! which asks the policy store, is replaced by a per-thread setting.
 
+// The driver's lines are formatted with alloc, as in the capsule.
+extern crate alloc;
+
 #[path = "../../capsule_driver_virtio_input/src/constants/mod.rs"]
 pub mod constants;
 #[path = "../../capsule_driver_virtio_input/src/setup/dma.rs"]
 pub mod dma;
+#[path = "../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
+pub mod drop_run;
+#[path = "../../capsule_driver_virtio_input/src/dropped.rs"]
+pub mod dropped;
 #[path = "../../capsule_driver_virtio_input/src/events/mod.rs"]
 pub mod events;
 pub mod init;
