@@ -20,7 +20,7 @@ use crate::compositor_client::push_damage_commit;
 use crate::render::layout::menubar_height;
 use crate::render::{paint_chrome_in, Changed};
 use crate::server::lock::band::band;
-use crate::state::indicators::{net, notify_gate, policy, timezone};
+use crate::state::indicators::{net, net_reach, notify_gate, policy, timezone};
 use crate::state::{Context, NotifyLevel};
 
 pub(super) fn refresh_clock(ctx: &mut Context) {
@@ -32,6 +32,7 @@ pub(super) fn refresh_clock(ctx: &mut Context) {
         ctx.toasts.push(b"network connected", NotifyLevel::Info, crate::server::toast_clock::now());
     }
     ctx.readings.net_was_online = net_now;
+    ctx.readings.net_no_internet = net_now && net_reach::no_internet();
     super::say_status::say_status(ctx);
     crate::server::handlers::lid::tell(ctx);
     // paint_chrome redraws the whole overlay backing, but only the top bar's

@@ -19,8 +19,8 @@
 //! number the kernel did not give.
 
 use crate::battery_text::{
-    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE, NET_ONLINE,
-    SPOKEN_MAX,
+    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_NO_INTERNET,
+    NET_OFFLINE, NET_ONLINE, SPOKEN_MAX,
 };
 
 /// The report word's bits (`src/hardware/broker/acpi/power_report.rs`).
@@ -50,8 +50,12 @@ fn every() -> Vec<(Battery, Ac)> {
 
 #[test]
 fn the_network_lines_say_up_or_where_to_look() {
-    assert_eq!(net_spoken(true), b"Network: connected");
-    assert_eq!(net_spoken(false), b"Network: not connected; open Settings, Network to see why");
+    assert_eq!(net_spoken(true, false), b"Network: connected");
+    assert_eq!(
+        net_spoken(false, false),
+        b"Network: not connected; open Settings, Network to see why"
+    );
+    assert_eq!(net_spoken(false, true), NET_OFFLINE);
     assert!(NET_ONLINE.len() <= SPOKEN_MAX && NET_OFFLINE.len() <= SPOKEN_MAX);
 }
 
@@ -95,11 +99,11 @@ fn low_is_ten_percent_and_never_said_with_the_charger_in() {
 fn a_tooltip_reads_what_a_screen_reader_says() {
     let mut buf = [0u8; SPOKEN_MAX];
     for (b, ac) in every() {
-        for online in [true, false] {
-            let n = tip(BarIcon::Battery, online, (b, ac), &mut buf);
+        for net in [(true, false), (true, true), (false, false), (false, true)] {
+            let n = tip(BarIcon::Battery, net, (b, ac), &mut buf);
             assert_eq!(String::from_utf8(buf[..n].to_vec()).unwrap(), said(b, ac));
-            let n = tip(BarIcon::Net, online, (b, ac), &mut buf);
-            assert_eq!(&buf[..n], net_spoken(online));
+            let n = tip(BarIcon::Net, net, (b, ac), &mut buf);
+            assert_eq!(&buf[..n], net_spoken(net.0, net.1));
         }
     }
 }

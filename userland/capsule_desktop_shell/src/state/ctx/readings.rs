@@ -22,6 +22,9 @@ pub struct Readings {
     /// Whether the DHCP client held an address at the last tick: the menu
     /// bar's network glyph, and the edge the "network connected" toast is on.
     pub net_was_online: bool,
+    /// Bound, but net_core judged nothing past the network answers
+    /// (state/indicators/net_reach.rs).
+    pub net_no_internet: bool,
     pub clock_24h: bool,
     // Whole hours east of UTC, from the Timezone setting.
     pub tz_hours: i8,
@@ -48,6 +51,7 @@ impl Readings {
     pub fn new() -> Self {
         Readings {
             net_was_online: false,
+            net_no_internet: false,
             clock_24h: true,
             tz_hours: 0,
             policy_gap: crate::state::quiet_gap::QuietGap::new(),

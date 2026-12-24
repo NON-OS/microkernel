@@ -61,7 +61,7 @@ pub(super) fn status(ctx: &Context) {
         }
         x = text_aa_bytes(ctx, x, text_y, btext, ctx.palette.text_dim, STATUS_PX) + gap();
     }
-    net_glyph(ctx, x, glyph_y, online);
+    net_glyph(ctx, x, glyph_y, online, ctx.readings.net_no_internet);
     x += net_glyph_w() + gap();
     super::magnifier::magnifier(ctx, btext, when);
     x += search_slot_w();

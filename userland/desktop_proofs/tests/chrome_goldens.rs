@@ -104,9 +104,9 @@ fn dropdown(rows: &[menubar_menu::action::Row], x: u32, (w, h): (u32, u32)) -> S
 /// low and off the charger, and the network not connected.
 fn tips() -> [(&'static str, String); 2] {
     let mut buf = [0u8; SPOKEN_MAX];
-    let n = tip(BarIcon::Battery, true, (Battery::Percent(7), Ac::Offline), &mut buf);
+    let n = tip(BarIcon::Battery, (true, false), (Battery::Percent(7), Ac::Offline), &mut buf);
     let battery = String::from_utf8(buf[..n].to_vec()).unwrap();
-    let n = tip(BarIcon::Net, false, (Battery::None, Ac::Unknown), &mut buf);
+    let n = tip(BarIcon::Net, (false, false), (Battery::None, Ac::Unknown), &mut buf);
     let net = String::from_utf8(buf[..n].to_vec()).unwrap();
     [("battery", battery), ("net", net)]
 }
