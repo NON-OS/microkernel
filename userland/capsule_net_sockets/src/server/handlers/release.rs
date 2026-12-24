@@ -23,8 +23,11 @@ use crate::server::handlers::mixnet_residual;
 use crate::sockets::{Kind, Socket};
 use crate::state;
 
+use super::release_gone::{let_go, NYM_NO_SESSION, TCP_NO_SOCKET, UDP_NO_PORT};
+
 /// Release `sock` transport. An error leaves the entry of the socket for the
-/// caller to keep, as a close that could not reach its transport does.
+/// caller to keep, as a close that could not reach its transport does; a
+/// transport that answers it holds nothing by that name has let go of it.
 pub fn release(sock: &Socket) -> Result<(), u16> {
     let key = sock.key;
     // Nothing more is told of it; the transport close below ends
@@ -46,14 +49,14 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
     }
     if sock.kind == Kind::Stream
         && sock.transport_handle != 0
-        && tcp::close(state::tcp(), sock.transport_handle).is_err()
+        && let_go(tcp::close(state::tcp(), sock.transport_handle), TCP_NO_SOCKET).is_err()
     {
         return Err(E_NO_TRANSPORT);
     }
     if sock.kind == Kind::Datagram {
         crate::loopback::dgram::forget(key);
         if let Some(local) = sock.local {
-            if udp::unbind(state::udp(), local.port).is_err() {
+            if let_go(udp::unbind(state::udp(), local.port), UDP_NO_PORT).is_err() {
                 return Err(E_NO_TRANSPORT);
             }
         }
@@ -62,7 +65,7 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
         // Drop anything still held for this socket first, so a later socket
         // handed the same handle does not read bytes meant for this one.
         mixnet_residual::release(key);
-        if nym::close(state::nym(), sock.transport_handle).is_err() {
+        if let_go(nym::close(state::nym(), sock.transport_handle), NYM_NO_SESSION).is_err() {
             return Err(E_NO_TRANSPORT);
         }
     }
