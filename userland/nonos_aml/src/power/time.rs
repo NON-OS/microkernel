@@ -23,6 +23,14 @@
 use super::info::BatteryInfo;
 use super::status::BatteryStatus;
 
+/// The capacity a full battery holds: its last full charge, else its design
+/// capacity, a zero counting as unknown in either; None when neither is
+/// given. The percentage, the time to full and the charge over several
+/// batteries all take it, so they agree on which number a battery is held to.
+pub fn full(info: &BatteryInfo) -> Option<u32> {
+    info.last_full.filter(|f| *f > 0).or(info.design_capacity.filter(|d| *d > 0))
+}
+
 /// Minutes until empty while discharging, until full while charging;
 /// None when idle, or when the rate or a capacity is unknown or zero.
 pub fn minutes_left(info: &BatteryInfo, status: &BatteryStatus) -> Option<u32> {
@@ -31,8 +39,7 @@ pub fn minutes_left(info: &BatteryInfo, status: &BatteryStatus) -> Option<u32> {
     let amount = if status.discharging {
         left
     } else if status.charging {
-        let full = info.last_full.or(info.design_capacity).filter(|f| *f > 0)?;
-        u64::from(full).saturating_sub(left)
+        u64::from(full(info)?).saturating_sub(left)
     } else {
         return None;
     };
@@ -42,7 +49,7 @@ pub fn minutes_left(info: &BatteryInfo, status: &BatteryStatus) -> Option<u32> {
 /// The charge as a percentage of the last full charge (else of the design
 /// capacity), 0 to 100; None when either number is unknown or zero.
 pub fn percent(info: &BatteryInfo, status: &BatteryStatus) -> Option<u8> {
-    let full = info.last_full.filter(|f| *f > 0).or(info.design_capacity.filter(|d| *d > 0))?;
+    let full = full(info)?;
     let left = status.remaining?;
     Some((u64::from(left.min(full)) * 100 / u64::from(full)) as u8)
 }

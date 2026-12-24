@@ -28,4 +28,4 @@ pub use adapter::online;
 pub use bix::parse_bix;
 pub use info::{parse_bif, BatteryInfo};
 pub use status::{parse_bst, BatteryStatus};
-pub use time::{minutes_left, percent};
+pub use time::{full, minutes_left, percent};
