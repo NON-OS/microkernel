@@ -15,7 +15,7 @@ The owner of an owned tree is whoever holds its name when vfs asks
 Outside the tool trees, sender 0 is held to no root
 ([`caller_root.rs:92`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L92 "sender == 0")),
 and a sender with no root reaches the rest of the store
-([`caller_root.rs:96`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L96 "CallerRoot::Unrooted => true")).
+([`caller_root.rs:90`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L90 "CallerRoot::Unrooted => true")).
 Inside them, since this unit, sender 0 is held to the root of the pid it
 names, pid 0 to none
 ([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")),

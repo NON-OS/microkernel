@@ -32,7 +32,7 @@ a copy:
   gate whether or not a link stands there;
 - the same answer reaches the rooted gate, the tool gate, the walk and the
   handler, the mkdir handler included, from the one ask of dispatch
-  ([`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "request_root")),
+  ([`dispatch.rs:32`](../userland/capsule_vfs/src/server/dispatch.rs#L32 "request_root")),
   and the kernel is not asked twice for one request.
 
 ## Where a link may stand
@@ -42,7 +42,7 @@ already followed by the walk, may take a link when all of these hold:
 
 1. **The gate.** `rooted_op` admits `OP_SYMLINK` and `OP_READLINK`, and
    `paths_named` counts one path for each, the link path
-   ([`rooted_ops.rs:55`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L55 "paths_named")),
+   ([`rooted_ops.rs:57`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L57 "paths_named")),
    so `within` asks the root of it
    ([`rooted.rs:53`](../userland/capsule_vfs/src/server/fs_gate/rooted.rs#L53 "within")).
    The target text is not a path the gate reads; rule 5 holds it.

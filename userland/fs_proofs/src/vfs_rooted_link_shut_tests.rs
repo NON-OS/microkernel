@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! L0 of the rooted links: OP_SYMLINK and OP_READLINK shut to every caller
-//! whose root is `Rooted`, `Unknown` or `Kernel`, sender 0 included, by the
-//! rooted gate over the kernel answer of the shim, driven through the link
-//! pass of dispatch and the real handlers.
+//! L0 of the rooted links, opened by L3: OP_SYMLINK and OP_READLINK held to
+//! `within` for a `Rooted` caller and shut to `Unknown` and `Kernel`, sender
+//! 0 included, by the rooted gate over the kernel answer of the shim, driven
+//! through the link pass of dispatch and the real handlers.
 
 use super::admit::admit;
-use super::caller_root::{caller_root, held_by, kernel_root, shut_to_rooted, CallerRoot, OneRoot};
+use super::caller_root::{caller_root, held_by, kernel_root, CallerRoot, OneRoot};
 use super::links::{readlink, symlink};
 use super::tests::pair;
-use crate::protocol::{encode_response, Request, EACCES, HDR_LEN, OP_READLINK, OP_SYMLINK};
+use crate::protocol::{encode_response, Request, EACCES, EEXIST, HDR_LEN, OP_READLINK, OP_SYMLINK};
 use crate::store::{CallerRoot::Unrooted, Store};
 use nonos_libc::set_file_root;
 
@@ -36,8 +36,8 @@ const GATE: &str = include_str!("../../capsule_vfs/src/server/fs_gate.rs");
 const ASK: &str = include_str!("../../capsule_vfs/src/server/fs_gate/root_ask.rs");
 
 /// The status and body of `op` by `sender` for `pid`, gated, walked and handled as dispatch does.
-fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, Vec<u8>) {
-    let tail: Vec<u8> = parts.iter().flat_map(|p| pair(p)).collect();
+pub(super) fn send(s: &mut Store, op: u16, sender: u32, pid: u32, ps: &[&str]) -> (i32, Vec<u8>) {
+    let tail: Vec<u8> = ps.iter().flat_map(|p| pair(p)).collect();
     let payload = [&pid.to_le_bytes()[..], &tail].concat();
     let req = Request { op, flags: 0, request_id: 1, payload: &payload };
     let ask = || caller_root(&payload, sender, kernel_root);
@@ -46,10 +46,10 @@ fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, 
         let held = held_by(r.op, r.payload, (sender, met), crate::normalize, || one.get());
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
-    let root = || shut_to_rooted(one.get().clone());
+    let root = || one.get().clone();
     let rx = match admit(s, &req, gate, || Ok(pid), &one) {
         Err(reply) => reply,
-        Ok(Some(_)) => panic!("no link on the way of {parts:?}"),
+        Ok(Some(_)) => panic!("no link on the way of {ps:?}"),
         Ok(None) if op == OP_SYMLINK => symlink(s, req, sender, root),
         Ok(None) => readlink(s, req, sender, root),
     };
@@ -69,25 +69,25 @@ fn store() -> Store {
 }
 
 #[test]
-fn the_link_ops_are_shut_to_a_rooted_unknown_or_kernel_caller() {
+fn the_link_ops_are_held_within_a_root_and_shut_to_an_unknown_or_kernel_caller() {
     let mut s = store();
-    let r_link = format!("{R}/l");
+    let (r_link, r_made) = (format!("{R}/l"), format!("{R}/m"));
     // Sender 0 for each pid, then each pid as its own sender.
-    for (sender, pid) in [(0, ROOTED), (0, UNKNOWN), (0, 0), (ROOTED, ROOTED), (UNKNOWN, UNKNOWN)] {
-        for path in ["/tmp/x", r_link.as_str()] {
+    for (sender, pid) in [(0, ROOTED), (ROOTED, ROOTED), (0, UNKNOWN), (0, 0), (UNKNOWN, UNKNOWN)] {
+        for path in ["/tmp/x", &r_link].into_iter().take(if pid == ROOTED { 1 } else { 2 }) {
             let made = send(&mut s, OP_SYMLINK, sender, pid, &[path, "d"]);
             assert_eq!(made.0, EACCES, "symlink {path} by {sender} for {pid}");
         }
         let read = send(&mut s, OP_READLINK, sender, pid, &[&format!("/tmp/own{pid}")]);
         assert_eq!(read, (EACCES, Vec::new()), "readlink by {sender} for {pid}");
     }
-    assert!(s.link_at("/tmp/x").is_none() && s.link_at(&r_link).is_none());
-    for sender in [0, UNROOTED] {
-        let path = format!("/tmp/x{sender}");
-        assert_eq!(send(&mut s, OP_SYMLINK, sender, UNROOTED, &[&path, "d"]).0, 0, "{path}");
-        let read = send(&mut s, OP_READLINK, sender, UNROOTED, &[&format!("/tmp/own{UNROOTED}")]);
-        assert_eq!(read, (0, b"/tmp/d".to_vec()), "readlink by {sender}");
+    let made = [(0, ROOTED, &r_link[..]), (ROOTED, ROOTED, &r_made), (0, UNROOTED, "/tmp/x")];
+    for (sender, pid, path) in made.into_iter().chain([(UNROOTED, UNROOTED, "/tmp/x1")]) {
+        assert_eq!(send(&mut s, OP_SYMLINK, sender, pid, &[path, "d"]).0, 0, "{path}");
+        assert_eq!(send(&mut s, OP_READLINK, sender, pid, &[path]), (0, b"d".to_vec()), "{path}");
     }
+    assert_eq!(send(&mut s, OP_SYMLINK, ROOTED, ROOTED, &[&r_link, "d"]).0, EEXIST);
+    assert_eq!(s.link_at(&r_link).map(|(_, owner, _)| owner), Some(ROOTED), "made for ROOTED");
 }
 
 #[test]

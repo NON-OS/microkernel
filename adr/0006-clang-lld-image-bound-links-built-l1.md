@@ -22,10 +22,9 @@ with its tests and planted reverts, after a review that accepted it.
   [`moves.rs:40`](../userland/capsule_vfs/src/store/fdtable/rooted/moves.rs#L40 "links_may_move") before anything moves;
   [`shown.rs:48`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L48 "shown_links") filters both listings.
 - Held behind L0: the link handlers took a second answer after the gate
-  and hand the store only `Unrooted`
-  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "shut_to_rooted"),
-  [`caller_root.rs:106`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L106 "shut_to_rooted")); L2 carries one answer
-  instead. mkdir takes the same `CallerRoot` and refuses `Unknown`
+  and handed the store only `Unrooted`; L2 carries one answer instead,
+  and L3 hands it to the store
+  ([`dispatch.rs:118`](../userland/capsule_vfs/src/server/dispatch.rs#L118 "one.get().clone()")). mkdir takes the same `CallerRoot` and refuses `Unknown`
   ([`mkdir.rs:88`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L88 "CallerRoot::Unknown")).
 - The tests: each L1 row of the tests page, split by subject:
   [`vfs_rooted_link_store_tests.rs:45`](../userland/fs_proofs/src/vfs_rooted_link_store_tests.rs#L45 "a_rooted_link_stands"),
@@ -33,7 +32,7 @@ with its tests and planted reverts, after a review that accepted it.
   [`vfs_rooted_link_sweep_tests.rs:31`](../userland/fs_proofs/src/vfs_rooted_link_sweep_tests.rs#L31 "a_full_pool_sweeps"),
   [`vfs_rooted_link_move_tests.rs:26`](../userland/fs_proofs/src/vfs_rooted_link_move_tests.rs#L26 "a_move_is_read_again"),
   [`vfs_rooted_link_list_tests.rs:38`](../userland/fs_proofs/src/vfs_rooted_link_list_tests.rs#L38 "a_listing_names_nothing"), with
-  [`vfs_rooted_link_handler_tests.rs:43`](../userland/fs_proofs/src/vfs_rooted_link_handler_tests.rs#L43 "a_root_that_turns_rooted") for the hold
+  [`vfs_rooted_link_handler_tests.rs:44`](../userland/fs_proofs/src/vfs_rooted_link_handler_tests.rs#L44 "the_handlers_hand_the_store") for the hold
   and [`vfs_run_handler_tests.rs:37`](../userland/fs_proofs/src/vfs_run_handler_tests.rs#L37 "a_root_the_kernel_cannot_answer") for mkdir.
 - The reverts: each of the L1 rows, planted once and caught; and the
   hold let through, the link ops falling through to readlink, a read by a

@@ -47,20 +47,20 @@ client units K1 to K3 are on main.
   answer, whose root does not fit 4096 bytes or is not text, is `Unknown`
   ([`kernel_root.rs:35`](../userland/capsule_vfs/src/server/fs_gate/kernel_root.rs#L35 "kernel_root")).
 - The gate:
-  [`caller_root.rs:86`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L86 "OP_SYMLINK")
-  answers the two link ops before sender 0 is passed, and serves only
-  `Unrooted`; `Rooted`, `Kernel` and `Unknown` are EACCES from the
-  rooted gate, by every sender.
+  [`caller_root.rs:85`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L85 "OP_SYMLINK")
+  never passes sender 0 for the two link ops; it served only `Unrooted`
+  until L3 held `Rooted` to `within`. `Kernel` and `Unknown` are EACCES
+  from the rooted gate, by every sender.
   [`root_ask.rs:33`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L33 "held_by") is the whole of
   `held`, so the host proofs run the gate the vfs runs, over the kernel
   answer of the shim
   ([`file_root.rs:32`](../userland/fs_proofs/libc_shim/src/file_root.rs#L32 "mk_file_root")).
 - The tests:
-  [`vfs_rooted_link_shut_tests.rs:72`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L72 "the_link_ops_are_shut_to_a_rooted_unknown_or_kernel_caller")
+  [`vfs_rooted_link_shut_tests.rs:72`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L72 "the_link_ops_are_held_within_a_root")
   sends both ops through the gate, the link pass and the handlers, by
   sender 0 for a pid at `R`, an `Unknown` pid and pid 0, and by the
-  rooted and the unknown pid themselves: EACCES, no link made; by an
-  unrooted pid, from sender 0 and itself, made and read as today.
+  rooted and the unknown pid themselves: EACCES, no link made, but for
+  the rooted pid inside `R`, which since L3 makes and reads its link.
   [`vfs_rooted_link_shut_tests.rs:94`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L94 "the_root_of_a_request_is_asked_once_and_never_for_pid_0")
   holds the four values to the kernel answer, and
   [`vfs_rooted_link_shut_tests.rs:120`](../userland/fs_proofs/src/vfs_rooted_link_shut_tests.rs#L120 "held_is_the_rooted_gate_and_refusal_answers_its_no")

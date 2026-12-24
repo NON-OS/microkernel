@@ -11,7 +11,7 @@ The first revision held cc-test to `/tmp/cc`. That kept the children of
 the tool in; it kept no one out. vfs makes one shared `/tmp`
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")),
 a sender with no root reaches the whole store
-([`caller_root.rs:96`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L96 "CallerRoot::Unrooted => true")),
+([`caller_root.rs:90`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L90 "CallerRoot::Unrooted => true")),
 and many programs hold FileSystem with no root, the tools among them
 ([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")).
 cc-test writes the toolchain it carries, the sources and its outputs

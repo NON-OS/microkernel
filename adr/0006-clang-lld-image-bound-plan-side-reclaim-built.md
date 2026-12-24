@@ -64,7 +64,7 @@ its tests, its reverts, what is built and what is open.
   asks the kernel for through the pure
   [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L51 "caller_root"),
   handed in by
-  [`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "request_root");
+  [`dispatch.rs:32`](../userland/capsule_vfs/src/server/dispatch.rs#L32 "request_root");
   a root the kernel cannot answer starts no run, EACCES.
   The call of the kernel itself in `request_root` is not compiled on the
   host; a source test holds its line.

@@ -7,11 +7,11 @@ with its tests and planted reverts, after a review that accepted it.
 
 - One answer a request: dispatch holds the ask in a
   [`caller_root.rs:41`](../userland/capsule_vfs/src/store/fdtable/caller_root.rs#L41 "pub struct OneRoot")
-  ([`dispatch.rs:34`](../userland/capsule_vfs/src/server/dispatch.rs#L34 "OneRoot::new")), asked at the first need
+  ([`dispatch.rs:33`](../userland/capsule_vfs/src/server/dispatch.rs#L33 "OneRoot::new")), asked at the first need
   and never again, a spent ask read as `Unknown`. The gates, the walk, the
   list and mkdir handlers
-  ([`dispatch.rs:64`](../userland/capsule_vfs/src/server/dispatch.rs#L64 "OP_MKDIR")) and the link handlers
-  ([`dispatch.rs:119`](../userland/capsule_vfs/src/server/dispatch.rs#L119 "shut_to_rooted")) read it; the tool gate too
+  ([`dispatch.rs:63`](../userland/capsule_vfs/src/server/dispatch.rs#L63 "OP_MKDIR")) and the link handlers
+  ([`dispatch.rs:118`](../userland/capsule_vfs/src/server/dispatch.rs#L118 "one.get().clone()")) read it; the tool gate too
   ([`root_ask.rs:41`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L41 "tool_held")). A root past 256 bytes
   still costs the kernel two calls inside that one ask, the second answer
   the only one read.
@@ -42,7 +42,7 @@ with its tests and planted reverts, after a review that accepted it.
   [`vfs_rooted_link_follow_tests.rs:59`](../userland/fs_proofs/src/vfs_rooted_link_follow_tests.rs#L59 "moved_out_of_its_stamp"),
   [`vfs_rooted_link_use_tests.rs:50`](../userland/fs_proofs/src/vfs_rooted_link_use_tests.rs#L50 "by_no_other"),
   [`vfs_rooted_link_meet_tests.rs:103`](../userland/fs_proofs/src/vfs_rooted_link_meet_tests.rs#L103 "once_it_meets_a_link"),
-  [`vfs_rooted_link_kernel_tests.rs:39`](../userland/fs_proofs/src/vfs_rooted_link_kernel_tests.rs#L39 "removes_none"),
+  [`vfs_rooted_link_kernel_tests.rs:42`](../userland/fs_proofs/src/vfs_rooted_link_kernel_tests.rs#L42 "removes_none"),
   [`vfs_rooted_link_one_root_tests.rs:80`](../userland/fs_proofs/src/vfs_rooted_link_one_root_tests.rs#L80 "the_first_answer"),
   the listing in
   [`vfs_rooted_link_list_tests.rs:78`](../userland/fs_proofs/src/vfs_rooted_link_list_tests.rs#L78 "by_the_rule_of_use"),
