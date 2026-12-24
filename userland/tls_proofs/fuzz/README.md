@@ -10,7 +10,7 @@ framing, the server hello and the in-process crypto backend
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`tls_cert`](fuzz_targets/tls_cert.rs#L37 "assert") | The DER walker and certificate readers never panic or point outside their input, and no byte string chains to a trusted root; that would be a forgery. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`tls_cert`](fuzz_targets/tls_cert.rs#L42 "assert") | The DER walker and certificate readers never panic or point outside their input, and no byte string chains to a trusted root; that would be a forgery. The reason the error page is worded from never panics, and names a wrong host first. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 | [`tls_record`](fuzz_targets/tls_record.rs#L29 "assert") | Record framing never panics and every framed record ends inside the input; the server hello key share is read without a panic. | nightly ([list](../../../fuzz/targets.json)) |
 | [`tls_inproc_verify`](fuzz_targets/tls_inproc_verify.rs#L45 "assert") | RSA, ECDSA P-256 and P-384 verify and X25519: no panic; both sides agree; `out` untouched on a refused point; a signature made from the input verifies and one bit flipped does not. | nightly ([list](../../../fuzz/targets.json)) |
 

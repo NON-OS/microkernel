@@ -15,13 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A server's certificate bytes: the DER walker and the certificate field
-//! readers never panic and never point outside what they were given, and no
-//! byte string chains to a trusted root, since that would be a forgery.
+//! readers never panic and never point outside what they were given, no
+//! byte string chains to a trusted root, since that would be a forgery, and
+//! the reason finder the error page is worded from never panics and, for a
+//! whole list whose leaf names another host, says so before any other.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use tls_proofs::{cert_ext, cert_spki, cert_tbs, chain_walk, der_tlv};
+use tls_proofs::cert_problem::{cert_problem, CertProblem};
+use tls_proofs::{
+    cert_at, cert_count, cert_dns_match, cert_ext, cert_spki, cert_tbs, chain_walk, der_tlv,
+};
 
 /* id-ce-subjectAltName, basicConstraints, keyUsage */
 const OIDS: [&[u8]; 3] = [&[0x55, 0x1d, 0x11], &[0x55, 0x1d, 0x13], &[0x55, 0x1d, 0x0f]];
@@ -52,4 +57,12 @@ fuzz_target!(|data: &[u8]| {
     let now = 20261001000000;
     let forged = chain_walk::verify_chain(data, b"nonos.software", now) == Ok(true);
     assert!(!forged, "a chain was forged");
+    for host in [&b"nonos.software"[..], b"example.com"] {
+        let problem = cert_problem(data, host, now);
+        let whole = cert_count::cert_count(data) >= 1;
+        if let Some(leaf) = cert_at::cert_at(data, 0).filter(|_| whole) {
+            let named = cert_dns_match::matches(leaf, host);
+            assert_eq!(problem == Some(CertProblem::NameMismatch), !named, "the name first");
+        }
+    }
 });
