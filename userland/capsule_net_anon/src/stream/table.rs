@@ -49,6 +49,9 @@ pub struct Stream {
     pub delivered_since: i32,
     /// The open, kept until CONNECTED so it can go to another exit.
     pub held: Option<super::held::Held>,
+    /// The front of `inbound` the last read copied out, dropped only once
+    /// its answer reached the reader (handed.rs).
+    pub handed: usize,
 }
 
 impl Stream {
@@ -65,6 +68,7 @@ impl Stream {
             deliver_window: STREAM_START,
             delivered_since: 0,
             held: None,
+            handed: 0,
         }
     }
 }

@@ -40,6 +40,7 @@ pub fn recv(state: &mut Manager, sender: u32, body: &[u8], tx: &mut [u8]) -> (u1
         };
     }
     tx[HDR_LEN..HDR_LEN + take].copy_from_slice(&stream.inbound[..take]);
-    stream.inbound.drain(..take);
+    // Dropped once the answer reaches the reader (stream/handed.rs).
+    stream.hand(take);
     (E_OK, take as u32)
 }
