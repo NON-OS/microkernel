@@ -40,7 +40,6 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
         Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),
         Outcome::Off(_) => Err(BlockDeviceError::Dead),
         Outcome::Caller(e) => Err(e),
-        // Every driver answered: no wait is left for settle.rs to start.
-        Outcome::NoBootDisk(other) => settle(other, None),
+        Outcome::NoBootDisk(other) => settle(other),
     }
 }

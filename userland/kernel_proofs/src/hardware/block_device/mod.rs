@@ -17,11 +17,15 @@
 #[path = "../../../../../src/hardware/block_device/error.rs"]
 mod error;
 
-// Reached by pass_tests only.
-#[path = "../../../../../src/hardware/block_device/pass.rs"]
-mod pass;
+// The clock of the give-up line.
+#[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/wait_since.rs"]
 mod wait_since;
+
+// The endpoint pass, extracted and no longer built into the kernel.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/pass.rs"]
+mod pass;
 
 // Which driver groups the boot disk walk passes over.
 #[cfg(test)]
@@ -88,6 +92,8 @@ mod other_disk_usb_tests;
 mod pass_tests;
 #[cfg(test)]
 mod said_rule_tests;
+#[cfg(test)]
+mod wait_since_tests;
 
 // Who the block clients serve: a driver, the store's holder, or the data
 // volume's own I/O.

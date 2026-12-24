@@ -16,7 +16,7 @@
 
 //! What a killed caller's failed asks may and may not decide. Its
 //! transport failure reads as a refusal, never as an absent disk, and no disk
-//! is kept for it after the boot disk's wait; and the entropy generator's lock
+//! is kept for it; and the lock of the entropy generator
 //! is never held across an ask of the capsule, so a caller killed in one
 //! leaves no lock behind for every later caller to spin on.
 
@@ -45,25 +45,25 @@ fn a_killed_callers_failure_never_settles_the_disk() {
     );
     assert!(tail(PASS, "Row::Unread(e) => {").starts_with(&code(arm)), "a failed ask passed over");
     assert_eq!(code(TAKE).matches("settle(").count(), 1, "another way to the end");
-    assert!(code(TAKE).contains(&code("Outcome::NoBootDisk(other) => settle(other, None),")));
+    assert!(code(TAKE).contains(&code("Outcome::NoBootDisk(other) => settle(other),")));
+    // The end is reached only once every group answered: nothing refused,
+    // nothing to wait for.
     let end = concat!(
         "let Some((b, p, t)) = other else { return Err(none()) };",
-        " let disk_refused = refused.is_some_and(|e| !of_caller(e));",
-        " let waited = disk_refused && !caller_gone() && waited_for_boot_disk();",
-        " let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(),",
-        " from_usb()); let end = other_disk(named, own_copy, usb, refused.is_some(), waited); said(end, [named, usb,",
-        " own_copy], b); match (end, refused) { (Other::Keep, _) => decide((b, p, t)), (Other::Wait, Some(e)) => Err(e),",
-        " (Other::Wait | Other::Leave, _) => Err(BlockDeviceError::Dead), } }",
+        " let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(), from_usb());",
+        " let end = other_disk(named, own_copy, usb, false, false); said(end, [named, usb, own_copy], b);",
+        " match end { Other::Keep => decide((b, p, t)),",
+        " Other::Wait | Other::Leave => Err(BlockDeviceError::Dead), } }",
     );
     assert_eq!(tail(SELECT, "let Some("), code(end), "a disk kept wrong");
     let stamp = "pub(super) fn refused_now() { if !caller_gone() { stamp(&SINCE, uptime_ms()); } }";
-    assert_eq!(between(WAIT, "pub(super) fn refused_now", "pub(super) fn waited_"), code(stamp));
+    assert_eq!(between(WAIT, "pub(super) fn refused_now", "pub(super) fn wait_over"), code(stamp));
     let gone = concat!(
-        "pub(super) fn caller_gone() -> bool { crate::process::current_pid()",
+        "fn caller_gone() -> bool { crate::process::current_pid()",
         ".is_some_and(|p| crate::process::scheduler::selection::is_dead(p)) }",
     );
     let c = code(WAIT);
-    assert_eq!(&c[c.find(&code("pub(super) fn caller_gone(")).expect("gone")..], code(gone));
+    assert_eq!(&c[c.find(&code("fn caller_gone(")).expect("gone")..], code(gone));
 }
 
 #[test]
