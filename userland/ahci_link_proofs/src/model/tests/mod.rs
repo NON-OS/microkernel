@@ -12,6 +12,7 @@ mod fatal;
 mod fis;
 mod flush;
 mod foreign;
+mod gave_up;
 mod identify;
 mod pace;
 mod power_off;

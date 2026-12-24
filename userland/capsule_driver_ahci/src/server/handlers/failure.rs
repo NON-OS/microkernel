@@ -28,9 +28,19 @@ use crate::protocol::{ata_status, E_IO, E_NODEV, E_TIMEDOUT};
 
 pub fn status(port: &Port, e: AhciError) -> i32 {
     match e {
-        AhciError::Timeout => E_TIMEDOUT,
+        AhciError::Timeout => gave_up(),
         AhciError::CommandFailed if port.last_tfd & TFD_ERR != 0 => ata_status(port.last_tfd),
         AhciError::Wedged => E_NODEV,
         _ => E_IO,
     }
 }
+
+/// A command the drive never finished within its bound, said on the console
+/// in plain words each time one is given up: each costs the whole bound, so
+/// the lines come no faster than the commands do.
+fn gave_up() -> i32 {
+    let _ = nonos_libc::slice::bytes::debug_line(GAVE_UP);
+    E_TIMEDOUT
+}
+
+const GAVE_UP: &[u8] = b"[AHCI] the drive did not answer in time; the command was given up\n";
