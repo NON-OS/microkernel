@@ -34,6 +34,8 @@ DRIVERS = [
     "userland/capsule_driver_ps2_input/src/mouse/dropped.rs",
     "userland/capsule_driver_ps2_input/src/poll/key_dropped.rs",
     "userland/capsule_driver_usb_hid/src/hid/pointer_drops.rs",
+    "userland/capsule_driver_virtio_input/src/dropped.rs",
+    "userland/capsule_driver_vmmouse/src/say.rs",
 ]
 
 
@@ -95,6 +97,10 @@ LOG = """\
 [usb-hid] pointer input gets through again; 3 reports were dropped (5 since start): the pointer may have jumped or a click gone missing
 driver.spi_hid: touchpad input gets through again; 4 reports were dropped (4 since start): x
 [    1.234] [driver_ps2] mouse input gets through again; 5 events were dropped (1105 since start): x
+driver.virtio_input: the system's input queue is full; key and pointer input is being dropped
+driver.virtio_input: key and pointer input gets through again; 9 events were dropped (9 since start): x
+driver.vmmouse: the system's input queue is full; pointer input is being dropped
+driver.vmmouse: pointer input gets through again; 6 events were dropped (6 since start): x
 """
 
 
@@ -108,7 +114,9 @@ class Dropped(unittest.TestCase):
         # of the same driver began and never ended.
         self.assertEqual(d["[driver_ps2] mouse input"], (1105, 0))
         self.assertEqual(d["[driver_ps2] key presses"], (0, 1))
-        self.assertEqual(len(d), 5)
+        self.assertEqual(d["driver.virtio_input: key and pointer input"], (9, 0))
+        self.assertEqual(d["driver.vmmouse: pointer input"], (6, 0))
+        self.assertEqual(len(d), 7)
 
     def test_a_log_with_no_drop_line_is_nothing_dropped(self):
         self.assertEqual(burst.dropped(["[i2chid] bound", "[usb-hid] port 1 up"]), {})
