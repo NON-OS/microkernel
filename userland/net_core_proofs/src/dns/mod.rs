@@ -46,6 +46,9 @@ mod reply_tests;
 mod slow_link_tests;
 
 #[cfg(test)]
+mod unprompted_tests;
+
+#[cfg(test)]
 #[path = "../dns_errno_tests.rs"]
 mod dns_errno_tests;
 #[cfg(test)]
