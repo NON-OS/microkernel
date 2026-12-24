@@ -7,6 +7,7 @@
 # `[CITY-HEAP] minute M used_kb=U` (capsule_city/src/city/heap_say.rs). Z
 # holds the decoration still and says `[CITY-MOTION] off`. Ctrl+Alt+T and
 # `kill city` close it, and the shell says `[WIN-CLOSE] City closed`.
+# city-run-one-core-no-gpu.steps runs them on one core, 256 MiB and no GPU.
 # benchmarks/city/one_core.py runs the same steps on one core without a GPU,
 # on a build with the City's development feature city-frametime, which also
 # plays the 16-agent recorded log and says `[CITY-FT]` and `[CITY-FRAMES]`.

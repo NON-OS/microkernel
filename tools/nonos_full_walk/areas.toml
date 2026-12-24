@@ -13,7 +13,7 @@ rows = ["acpi-boot", "acpi-sleep-facts", "lane-coherence", "lane-group"]
 [[area]]
 name = "Programs: open and close each application"
 owner = "B07, B06, B08"
-rows = ["app-open", "term-open-calculator", "desktop-open-close"]
+rows = ["app-open", "term-open-calculator", "desktop-open-close", "desktop-open-close-one-core-no-gpu"]
 
 [[area]]
 name = "City"
