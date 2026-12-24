@@ -23,6 +23,7 @@ mod deflate;
 mod fit;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
+mod keys;
 mod no_card;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;

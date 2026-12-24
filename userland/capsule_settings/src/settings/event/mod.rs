@@ -35,6 +35,7 @@ pub mod on_search_key;
 pub mod on_search_pointer;
 mod on_section_key;
 pub mod on_wifi_passphrase;
+mod page_key;
 mod paste;
 mod paste_target;
 mod pointer_click;
