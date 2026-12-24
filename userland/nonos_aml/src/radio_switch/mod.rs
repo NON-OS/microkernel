@@ -17,8 +17,10 @@
 //! The laptop's radio switch, as the firmware reports it beside the
 //! wireless card: a Dell radio button device (DELRBTN, DELLABCE), whose
 //! CRBT says what kind of control it is and GRBT its reading; or a
-//! ThinkPad hotkey device (LEN0068, IBM0068), whose WLSW is the switch's
-//! reading. The first present device with one of these ids answers, and
+//! ThinkPad hotkey device (LEN0068, LEN0268, IBM0068), whose WLSW is the
+//! switch's reading. The ids and methods are those Linux's drivers use
+//! (drivers/platform/x86/dell/dell-rbtn.c; thinkpad_acpi.c, whose hotkey
+//! ids are IBM0068, LEN0068 and LEN0268, the last its "HKEY_V2"). The first present device with one of these ids answers, and
 //! its integers come back as the firmware gave them: what they mean is
 //! decoded by whoever asks. Read only: nothing is written to firmware.
 
@@ -28,7 +30,7 @@ use crate::platform::{child, integer, DeviceInfo, Eval, PRESENT};
 use alloc::vec::Vec;
 
 pub const DELL_HIDS: [&[u8]; 2] = [b"DELRBTN", b"DELLABCE"];
-pub const THINKPAD_HIDS: [&[u8]; 2] = [b"LEN0068", b"IBM0068"];
+pub const THINKPAD_HIDS: [&[u8]; 3] = [b"LEN0068", b"LEN0268", b"IBM0068"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
