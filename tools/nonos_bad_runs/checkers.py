@@ -120,13 +120,16 @@ def selftest_verdict():
     from nonos_selftest.boots import NAMES as BOOTS
 
     def passes(args):
+        """A run is (results, the checker's exit code) under the whole plan,
+        or (results, code, plan)."""
         with contextlib.redirect_stdout(io.StringIO()):
-            return run.verdict(*args) == 0
+            return run.verdict(*args, *(() if len(args) == 3 else (BOOTS,))) == 0
     seen = [(n, "seen") for n in BOOTS]
     return [Checker("self-test verdict", "tools/nonos_selftest/run.py:verdict",
                     {"passing": (seen, 0), "empty": ([], 0), "failed": (seen, 1),
                      "dead": ([(BOOTS[0], "bound")] + seen[1:], 0),
-                     "dead before its first line": ([(n, "failed: no serial line") for n in BOOTS], 0)}, passes)]
+                     "dead before its first line": ([(n, "failed: no serial line") for n in BOOTS], 0),
+                     "a boot of the plan missing": (seen[1:], 0), "a plan of no boot": ([], 0, [])}, passes)]
 
 
 def kernel_replay():
