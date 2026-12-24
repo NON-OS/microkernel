@@ -157,6 +157,9 @@
     "set:function(v){if(typeof globalThis.__njs_cookie_set==='function')"
     "globalThis.__njs_cookie_set(String(v));}});"
     "d.hidden=false;d.visibilityState='visible';"
+    /* No request carries a Referer, so the page is told it came from
+     * nowhere, as every browser says it: undefined would mark this one. */
+    "d.referrer='';"
     /* The end of a UI event's bubble, after the document's own listeners
      * (njs_dispatch_event): document.on<type>, then window's listeners and
      * window.on<type>. Answers how many it called. */
