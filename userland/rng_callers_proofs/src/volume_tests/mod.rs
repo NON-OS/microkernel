@@ -23,6 +23,7 @@
 #![warn(clippy::all)]
 
 mod create;
+mod drop_wipe;
 mod format;
 mod session;
 

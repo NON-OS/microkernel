@@ -27,6 +27,14 @@ pub(super) struct VolumeState {
     pub(super) mount: BlockFsMount,
 }
 
+/// A volume state let go, closed or replaced by the next one installed,
+/// takes its key with it: the bytes it held are zeroed as it drops.
+impl Drop for VolumeState {
+    fn drop(&mut self) {
+        secure_zero_slice(&mut self.key);
+    }
+}
+
 /*
  * The open volume. A trip lock: its holder keeps it across the disk round
  * trips and may sleep or be killed there; a holder that never runs again is

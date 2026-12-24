@@ -64,3 +64,28 @@ fn each_copy_of_the_key_is_wiped_on_every_way_out() {
         );
     }
 }
+
+#[test]
+fn a_volume_state_takes_its_key_with_it_as_it_drops() {
+    let state = read("state.rs");
+    let d = at(&state, "impl Drop for VolumeState {", "state.rs");
+    let body = &state[d..d + at(&state[d..], "\n}\n", "state.rs")];
+    assert!(body.contains("fn drop(&mut self) {"), "state.rs: no drop");
+    assert!(
+        body.contains("secure_zero_slice(&mut self.key);"),
+        "state.rs: the drop leaves the key"
+    );
+}
+
+#[test]
+fn an_install_wipes_the_copy_it_was_given_once_the_volume_holds_it() {
+    let f = "opened.rs";
+    let src = read(f);
+    let held = at(&src, "*v = Some(VolumeState { key, mount });", f);
+    let wipe = at(&src, "crate::crypto::constant_time::secure_zero(&mut key);", f);
+    assert!(src.contains("mut key: [u8; 32],"), "{f}: the copy is not its own to wipe");
+    assert!(
+        held < wipe && !src[held..wipe].contains("return"),
+        "{f}: the wipe follows the install"
+    );
+}

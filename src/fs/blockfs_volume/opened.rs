@@ -27,10 +27,13 @@ use alloc::format;
 pub(super) fn install(
     v: &mut Option<VolumeState>,
     plan: &Plan,
-    key: [u8; 32],
+    mut key: [u8; 32],
     mount: BlockFsMount,
 ) {
     let (n, at) = (plan.volume_sectors, plan.volume_base);
     say(&format!("[DATA] volume open: {n} sectors at LBA {at}"));
+    // The state the volume had, if any, drops here and zeroes its key.
     *v = Some(VolumeState { key, mount });
+    // The volume holds its key; the copy this call was given is wiped.
+    crate::crypto::constant_time::secure_zero(&mut key);
 }
