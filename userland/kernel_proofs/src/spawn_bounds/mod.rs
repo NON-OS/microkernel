@@ -46,6 +46,8 @@ pub(crate) mod child_place;
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_refused.rs"]
 pub(crate) mod child_refused;
 #[cfg(test)]
+mod cores_tests;
+#[cfg(test)]
 mod first_tests;
 #[cfg(test)]
 mod kept_glue_tests;
