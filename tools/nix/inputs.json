@@ -214,6 +214,7 @@
    "nonos-bootloader/src/entropy/types.rs",
    "nonos-bootloader/src/entropy/util.rs",
    "nonos-bootloader/src/entry/pipeline.rs",
+   "nonos-bootloader/src/handoff/exit/boot_disk_entry.rs",
    "nonos-bootloader/src/handoff/exit/bus_masters.rs",
    "nonos-bootloader/src/handoff/exit/dma_record.rs",
    "nonos-bootloader/src/handoff/exit/endpoints.rs",
