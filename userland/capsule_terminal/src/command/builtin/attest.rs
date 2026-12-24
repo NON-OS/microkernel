@@ -16,8 +16,8 @@
 
 //! `attest` and `pcr`: the measured-boot state this machine recorded.
 //!
-//! `mk_attest_status` returns what the loader checked and the two hashes it
-//! measured: the kernel BLAKE3 and those of this program. It is read only and needs
+//! `mk_attest_status` returns what the loader checked, the BLAKE3 it took of the
+//! kernel and the one its proof was for. It is read only and needs
 //! the AttestRead capability, which this terminal holds; it changes nothing and
 //! reveals only what a verifier is entitled to recompute. `attest` prints the
 //! verdicts and the hashes; `pcr` prints the two hashes alone, the measured
@@ -26,7 +26,7 @@
 use alloc::vec::Vec;
 
 use nonos_libc::{attest_status_into, AttestStatus};
-use nonos_shell::builtin::attest::proof_line;
+use nonos_shell::builtin::attest::{digest_lines, proof_line};
 
 use crate::command::output::Output;
 
@@ -40,8 +40,7 @@ pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) -> bool {
     verdict(out, b"secure boot", att.secure_boot == 1);
     verdict(out, b"attestation", att.zk_attestation_ok == 1);
     out.writeln(proof_line(att.zk_verified));
-    labelled(out, b"kernel  ", &att.kernel_blake3);
-    labelled(out, b"program ", &att.program_hash);
+    digests(out, &att);
     true
 }
 
@@ -50,8 +49,7 @@ pub fn pcr(out: &mut Output<'_>, _argv: &[&[u8]]) -> bool {
     let Some(att) = read() else {
         return refused(out);
     };
-    labelled(out, b"kernel  ", &att.kernel_blake3);
-    labelled(out, b"program ", &att.program_hash);
+    digests(out, &att);
     true
 }
 
@@ -77,8 +75,8 @@ fn verdict(out: &mut Output<'_>, label: &[u8], ok: bool) {
     out.writeln(&line);
 }
 
-fn labelled(out: &mut Output<'_>, label: &[u8], hash: &[u8]) {
-    let mut line = Vec::from(label);
-    line.extend_from_slice(&super::hex::encode(hash));
-    out.writeln(&line);
+fn digests(out: &mut Output<'_>, att: &AttestStatus) {
+    for line in digest_lines(&att.kernel_blake3, att.zk_verified, &att.program_hash) {
+        out.writeln(&line);
+    }
 }

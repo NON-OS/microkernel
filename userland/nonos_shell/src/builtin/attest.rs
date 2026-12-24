@@ -16,7 +16,7 @@
 
 //! `attest` and `pcr`: what the kernel recorded of this boot's measurement,
 //! in the terminal's words: the loader's verdicts, the proof that admitted
-//! the kernel, and the kernel's and the calling program's digests.
+//! the kernel, the digest of the kernel, and the digest that proof was for.
 
 use alloc::vec::Vec;
 
@@ -65,6 +65,18 @@ pub fn proof_line(proof: u8) -> &'static [u8] {
 }
 
 fn digests(out: &mut dyn ShellOut, att: &Attest) {
-    out.writeln(&[&b"kernel  "[..], &encode(&att.kernel_blake3)].concat());
-    out.writeln(&[&b"program "[..], &encode(&att.program_hash)].concat());
+    for line in digest_lines(&att.kernel_blake3, att.proof, &att.program_hash) {
+        out.writeln(&line);
+    }
+}
+
+/// The digest the loader took of the kernel, and the one it checked a proof
+/// for, which is the same on a boot it let through. Terminal prints these as
+/// well.
+pub fn digest_lines(kernel: &[u8; 32], proof: u8, proven: &[u8; 32]) -> [Vec<u8>; 2] {
+    let proven = match proof {
+        PROOF_STARK | PROOF_PATH_ONLY => encode(proven),
+        _ => b"none".to_vec(),
+    };
+    [[&b"kernel     "[..], &encode(kernel)].concat(), [&b"proof for  "[..], &proven].concat()]
 }
