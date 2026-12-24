@@ -27,6 +27,7 @@ use crate::regs::Regs;
 /// One serial line per port tried: what came of it, and the registers a
 /// failure is read from.
 pub(super) fn say_port(regs: Regs, index: u8, up: &AhciResult<Port>) {
+    super::port_refused::say_refused(index, up);
     let base = PORT_BASE + u32::from(index) * PORT_STRIDE;
     // SAFETY: the walk reaches only ports whose registers lie inside the
     // mapped ABAR.
