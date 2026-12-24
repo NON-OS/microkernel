@@ -28,7 +28,7 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::core_rule::ipc::{IpcError, Msg, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND};
 use super::core_rule::life::{open, run, Held};
@@ -302,8 +302,19 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
         );
     }
     assert_eq!(threads.len(), 8);
-    while steps.load(Ordering::Relaxed) < STEPS {
+    // At least STEPS steps, and on, within twenty seconds, until both
+    // floors below are met: a landing needs the churner, a receiver and a
+    // sender to meet, which the scheduler may put off past any count.
+    let until = Instant::now() + Duration::from_secs(20);
+    loop {
         thread::sleep(Duration::from_millis(5));
+        let enough = {
+            let w = world.lock().unwrap();
+            w.refused >= STEPS / 10 && w.landed > 0
+        };
+        if steps.load(Ordering::Relaxed) >= STEPS && (enough || Instant::now() > until) {
+            break;
+        }
     }
     stop.store(true, Ordering::Relaxed);
     for t in threads {
