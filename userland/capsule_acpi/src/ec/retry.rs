@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A stalled EC tried again once its back-off has passed (`Health::retry`):
-//! one line; its GPE armed again if the stall had it quieted; and the
+//! one line, then the same in plain words; its GPE armed again if the stall had it quieted; and the
 //! batteries and adapters read at once, since their methods read the EC.
 
 use crate::boot::Acpi;
@@ -29,6 +29,7 @@ pub fn retry(acpi: &mut Acpi) {
     }
     let trial = acpi.host.ec_health.trials();
     Line::new(b"EC on trial again after a stall: trial ").dec(u64::from(trial)).end();
+    Line::new(super::off_words::ASKED_AGAIN).end();
     let gpe = acpi.ec.as_ref().and_then(|e| e.gpe);
     if let (Some(ev), Some(g)) = (acpi.events.as_mut(), gpe) {
         if ev.native.contains(&g)

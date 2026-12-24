@@ -86,7 +86,7 @@ pub(super) fn write(h: &mut CapsuleHost, addr: u64, width: u32, v: u64) -> bool 
 /// One access's answer counted; the line said once if it turned the EC off.
 fn heed<T>(h: &mut CapsuleHost, r: &Result<T, ec::EcError>) {
     if h.ec_health.note(r) {
-        crate::ec::say_off(h.ec_health.off);
+        crate::ec::say_off(&h.ec_health);
     }
 }
 

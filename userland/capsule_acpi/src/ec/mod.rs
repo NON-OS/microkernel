@@ -17,6 +17,7 @@
 //! The embedded controller: found, its region space served, its queries run.
 
 mod find;
+mod off_words;
 mod retry;
 mod serve;
 mod state;
