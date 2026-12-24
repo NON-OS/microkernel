@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! AHCI client transport: `round_trip` sends a frame to the driver capsule
-//! under a yielding lock and maps transport errors; `wire` hands the same
-//! lock and inbox to the leave phase.
+//! under a yielding lock and hands its errors to `transport_err`; `wire`
+//! hands the same lock and inbox to the leave phase.
 
 use alloc::vec::Vec;
 use spin::Mutex;
@@ -24,6 +24,7 @@ use spin::Mutex;
 use super::super::error::DriverAhciError;
 use super::super::protocol::decode_response;
 use super::super::state;
+use super::transport_err::map_err;
 use crate::hardware::block_device::leave::Wire;
 use crate::services::lifecycle::transport;
 
@@ -52,15 +53,6 @@ pub(super) fn round_trip(
     )
     .map_err(map_err)?;
     Ok(ResponseBytes { status: resp.status, body: resp.body })
-}
-
-fn map_err(e: transport::TransportError) -> DriverAhciError {
-    match e {
-        transport::TransportError::Dead => DriverAhciError::Dead,
-        transport::TransportError::Stale => DriverAhciError::Stale,
-        transport::TransportError::TransportFailure => DriverAhciError::TransportFailure,
-        transport::TransportError::ProtocolMismatch => DriverAhciError::ProtocolMismatch,
-    }
 }
 
 /// The wire as the leave phase holds it: the same lock, so its request is
