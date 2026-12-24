@@ -97,6 +97,8 @@ mod reparent_index_tests;
 #[cfg(test)]
 mod reuse_race_tests;
 #[cfg(test)]
+mod revoke_call_load_tests;
+#[cfg(test)]
 mod revoke_index_tests;
 #[cfg(test)]
 mod revoke_load_tests;
