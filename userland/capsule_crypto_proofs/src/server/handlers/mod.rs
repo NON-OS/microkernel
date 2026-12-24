@@ -26,6 +26,8 @@ pub mod aes256_gcm_seal;
 pub mod chacha20_poly1305_open;
 #[path = "../../../../capsule_crypto/src/server/handlers/chacha20_poly1305_seal.rs"]
 pub mod chacha20_poly1305_seal;
+#[path = "../../../../capsule_crypto/src/server/handlers/ed25519_verify.rs"]
+pub mod ed25519_verify;
 #[path = "../../../../capsule_crypto/src/server/handlers/hkdf_sha256.rs"]
 pub mod hkdf_sha256;
 #[path = "../../../../capsule_crypto/src/server/handlers/hmac_core.rs"]

@@ -24,11 +24,11 @@
 
 use alloc::vec::Vec;
 
-use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use ed25519_dalek::{Signature, VerifyingKey};
 
 use crate::protocol::{
-    encode_response, Request, EBADMSG, EINVAL, EMSGSIZE, ED25519_HEADER_BYTES,
-    ED25519_PUBKEY_BYTES, ED25519_SIG_BYTES, MAX_VERIFY_MESSAGE_BYTES, OP_ED25519_VERIFY,
+    encode_response, Request, EBADMSG, ED25519_HEADER_BYTES, ED25519_PUBKEY_BYTES,
+    ED25519_SIG_BYTES, EINVAL, EMSGSIZE, MAX_VERIFY_MESSAGE_BYTES, OP_ED25519_VERIFY,
 };
 
 const PUBKEY_LEN: usize = ED25519_PUBKEY_BYTES as usize;
@@ -60,7 +60,9 @@ pub fn ed25519_verify(req: Request<'_>) -> Vec<u8> {
     };
     let signature = Signature::from_bytes(&sig_bytes);
 
-    match verifying_key.verify(message, &signature) {
+    // Strict: a key or an R of small order satisfies the cofactorless
+    // equation for messages nobody signed, so neither is accepted.
+    match verifying_key.verify_strict(message, &signature) {
         Ok(()) => reply(req, 0),
         Err(_) => reply(req, EBADMSG),
     }
