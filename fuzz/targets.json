@@ -1477,6 +1477,10 @@
     {
       "crate": "userland/kernel_proofs",
       "target": "consent_publish"
+    },
+    {
+      "crate": "userland/kernel_proofs",
+      "target": "attest_v5_path"
     }
   ],
   "not_in_ci": [
