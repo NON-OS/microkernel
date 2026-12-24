@@ -41,10 +41,24 @@ pub fn handle_crypto_decrypt(
     if ciphertext_len as usize <= TAG_LEN {
         return errno(22);
     }
-    let key = match copy::read_array::<32>(key_ptr) {
+    let mut key = match copy::read_array::<32>(key_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
+    let done = open_with(algo, &key, nonce_ptr, ciphertext_ptr, ciphertext_len, plaintext_ptr);
+    // The key is wiped in this frame on every way out of the open.
+    crate::crypto::secure_zero(&mut key);
+    done
+}
+
+fn open_with(
+    algo: u64,
+    key: &[u8; 32],
+    nonce_ptr: u64,
+    ciphertext_ptr: u64,
+    ciphertext_len: u64,
+    plaintext_ptr: u64,
+) -> SyscallResult {
     let nonce = match copy::read_array::<12>(nonce_ptr) {
         Ok(v) => v,
         Err(e) => return e,
@@ -54,7 +68,7 @@ pub fn handle_crypto_decrypt(
         Ok(v) => v,
         Err(e) => return e,
     };
-    match algorithm::open(algo, &key, &nonce, &[], &ciphertext) {
+    match algorithm::open(algo, key, &nonce, &[], &ciphertext) {
         Ok(pt) => copy::write_result(plaintext_ptr, &pt),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Authenticated),
     }

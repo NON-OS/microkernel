@@ -38,10 +38,24 @@ pub fn handle_crypto_encrypt(
     if let Err(e) = algorithm::require_known(algo) {
         return e;
     }
-    let key = match copy::read_array::<32>(key_ptr) {
+    let mut key = match copy::read_array::<32>(key_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
+    let done = seal_with(algo, &key, nonce_ptr, plaintext_ptr, plaintext_len, ciphertext_ptr);
+    // The key is wiped in this frame on every way out of the seal.
+    crate::crypto::secure_zero(&mut key);
+    done
+}
+
+fn seal_with(
+    algo: u64,
+    key: &[u8; 32],
+    nonce_ptr: u64,
+    plaintext_ptr: u64,
+    plaintext_len: u64,
+    ciphertext_ptr: u64,
+) -> SyscallResult {
     let nonce = match copy::read_array::<12>(nonce_ptr) {
         Ok(v) => v,
         Err(e) => return e,
@@ -50,7 +64,7 @@ pub fn handle_crypto_encrypt(
         Ok(v) => v,
         Err(e) => return e,
     };
-    match algorithm::seal(algo, &key, &nonce, &[], &plaintext) {
+    match algorithm::seal(algo, key, &nonce, &[], &plaintext) {
         Ok(ct) => copy::write_result(ciphertext_ptr, &ct),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Authenticated),
     }
