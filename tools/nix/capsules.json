@@ -613,7 +613,7 @@
   "service_endpoint": "service:4310:compositor",
   "reply_endpoint": "reply:4311:endpoint.compositor.reply",
   "instance_endpoints": "",
-  "ipc_peers": "desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.dns net.sockets power vfs_pool wm",
+  "ipc_peers": "desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.dns net.sockets power vfs_pool wallpaper wm",
   "required_caps": "0x7818",
   "optional_caps": "0x100",
   "caps_ceiling": "0x7918",
