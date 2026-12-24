@@ -61,7 +61,7 @@ the frame is answered with `E_BAD_LEN`, `E_BAD_MAGIC` or `E_BAD_VERSION`
  Error codes 0 to 12 are listed in
 [`userland/capsule_net_ip/src/protocol/errno.rs:22-34`](src/protocol/errno.rs#L22-L34 "E_OK"). A poll that names
 no protocol fails the carry check and is refused with `E_PERM`
-([`userland/capsule_net_ip/src/server/carry.rs:39`](src/server/carry.rs#L39 "false")).
+([`userland/capsule_net_ip/src/server/carry.rs:40`](src/server/carry.rs#L40 "false")).
 
 ## Outbound path
 
@@ -74,7 +74,7 @@ resolved with `OP_ARP_RESOLVE` at `net.l2`; L2 errno 6 maps to
 with Don't Fragment set, TTL 64 and a fresh identification
 ([`userland/capsule_net_ip/src/ipv4/build.rs:43-70`](src/ipv4/build.rs#L43-L70 "build"), [`userland/capsule_net_ip/src/ipv4/header.rs:24`](src/ipv4/header.rs#L24 "DEFAULT_TTL")), and goes out with
 `OP_SEND_FRAME`; any L2 or build failure is `E_L2_FAULT`
-([`userland/capsule_net_ip/src/server/handlers/send_packet.rs:42-48`](src/server/handlers/send_packet.rs#L42-L48 "E_L2_FAULT")).
+([`userland/capsule_net_ip/src/server/handlers/send_packet.rs:53-56`](src/server/handlers/send_packet.rs#L53-L56 "E_L2_FAULT")).
 
 ## Inbound path
 
@@ -96,17 +96,17 @@ refuses more ([`userland/capsule_net_ip/src/state/rx_queue.rs:25-36`](src/state/
 It is built into the `microkernel-net-ip`, `microkernel-net-udp`,
 `microkernel-net-dhcp` and `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` test images
-([`Cargo.toml:1097-1103`](../../Cargo.toml#L1097-L1103 "microkernel-net-ip"), [`Cargo.toml:1495`](../../Cargo.toml#L1495 "nonos-capsule-net-ip")). The desktop image does not carry
+([`Cargo.toml:1112-1118`](../../Cargo.toml#L1112-L1118 "microkernel-net-ip"), [`Cargo.toml:374`](../../Cargo.toml#L374 "nonos-capsule-net-ip")). The desktop image does not carry
 it: there `net.core` registers the `net.ip` name itself and answers ICMP only
 ([`userland/capsule_net_core/src/register.rs:26`](../capsule_net_core/src/register.rs#L26 "NET_IP")).
 
-## Non-goals
+## Explicit non-goals today
 
 No IPv6, no fragmentation or reassembly, no forwarding between interfaces, no
 socket layer (`net.udp` and `net.tcp` sit above), no dynamic routing (the
 table changes only through `OP_SET_CONFIG` and the route ops) and no hardware access of its own.
 
-## Tests
+## Verification
 
 `ip_proofs` includes the capsule source by `#[path]`
 ([`userland/ip_proofs/src/lib.rs:27-48`](../ip_proofs/src/lib.rs#L27-L48 "path")) and plays `net.l2` on the host: echo

@@ -1,6 +1,6 @@
 # capsule_driver_cdc_acm
 
-Status: wired and signed. The kernel mirror (`src/hardware/cdc_acm_capsule`) embeds and spawns it under `nonos-capsule-driver-cdc-acm` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-31`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L31 "drivers_cdc_acm")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-cdc-acm` build names the feature ([`Cargo.toml:894-902`](../../Cargo.toml#L894-L902 "microkernel-driver-cdc-acm")); `microkernel-full-gui` does not, so no shipped image carries it.
+Status: wired and signed. The kernel mirror (`src/hardware/cdc_acm_capsule`) embeds and spawns it under `nonos-capsule-driver-cdc-acm` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-31`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L31 "drivers_cdc_acm")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-cdc-acm` build names the feature ([`Cargo.toml:909-917`](../../Cargo.toml#L909-L917 "microkernel-driver-cdc-acm")); `microkernel-full-gui` does not, so no shipped image carries it.
 
 ## Role
 
@@ -24,7 +24,7 @@ A configuration is taken when it holds a communications interface (class 0x02) o
 | Spawn gate | a host family with a driver present, else "no USB host present" ([`src/userspace/init/spawn_plan/drivers_cdc_acm.rs:24-29`](../../src/userspace/init/spawn_plan/drivers_cdc_acm.rs#L24-L29 "no USB host present")) |
 | Service | `driver.cdc_acm0` on port 4522, reply port 4523 ([`src/hardware/cdc_acm_capsule/spawn.rs:35-38`](../../src/hardware/cdc_acm_capsule/spawn.rs#L35-L38 "SERVICE_PORT")) |
 | Capabilities | IPC and Memory, Debug only in a serial-debug build ([`src/hardware/cdc_acm_capsule/spawn.rs:56-57`](../../src/hardware/cdc_acm_capsule/spawn.rs#L56-L57 "requested_caps")); `CAPSULE_REQUIRED_CAPS` 0x18 ([`Capsule.mk:18`](Capsule.mk#L18 "CAPSULE_REQUIRED_CAPS")) |
-| Who may send | `app.terminal` only, by the held table of the kernel ([`src/services/registry/held_table.rs:52-53`](../../src/services/registry/held_table.rs#L52-L53 "app.terminal")) |
+| Who may send | `app.terminal` only, by the held table of the kernel ([`src/services/registry/held_table.rs:58-59`](../../src/services/registry/held_table.rs#L58-L59 "app.terminal")) |
 | Hosts | every USB host, fastest first; it is on the client list of each ([`src/services/registry/held_lists.rs:38`](../../src/services/registry/held_lists.rs#L38 "driver.cdc_acm0")) |
 
 The search runs every 1000 ms while nothing is bound ([`src/run.rs:37`](src/run.rs#L37 "SEARCH_MS"), [`src/run.rs:69-71`](src/run.rs#L69-L71 "scanner")). A port that fails is tried 3 times, then left until it changes ([`userland/nonos_usbnet/src/scan/book.rs:28`](../nonos_usbnet/src/scan/book.rs#L28 "TRIES")); every port decided against is tried again after 1 minute, doubling to at most 30 minutes ([`userland/nonos_usbnet/src/scan/backoff.rs:26-31`](../nonos_usbnet/src/scan/backoff.rs#L26-L31 "retry_after_ms")). Ports another class driver claimed are skipped ([`userland/nonos_usbnet/src/scan/book.rs:51`](../nonos_usbnet/src/scan/book.rs#L51 "owner")).
@@ -73,7 +73,7 @@ Sources: [`src/wire.rs:24-44`](src/wire.rs#L24-L44 "CHUNK"), [`src/ops.rs:48-65`
 
 OPEN by a new peer clears what a former holder left; if raising DTR and RTS fails for any reason but a device that does not take them, the open is undone ([`src/session.rs:28-42`](src/session.rs#L28-L42 "open")). Once a second the loop asks the kernel whether the holder is alive, and closes the line for a dead one ([`src/run.rs:63-65`](src/run.rs#L63-L65 "mk_pid_alive")). When the bound port is no longer in the connected port list of its host, the holder is let go, the slot is given back, and the port counts a failure ([`src/gone.rs:25-37`](src/gone.rs#L25-L37 "give_back"), [`userland/nonos_usbnet/src/scan/scanner.rs:69-75`](../nonos_usbnet/src/scan/scanner.rs#L69-L75 "lost")). The loop never returns, so the only exit code is 1, for a heap that could not be set up.
 
-## How it is tested
+## Verification
 
 [`cdc_acm_proofs`](../cdc_acm_proofs/README.md) mounts the shipped `src/acm` modules and the NACM framing over the scripted USB bus of `usbnet_proofs`. It models a modem function by its descriptors and transfers, and holds function finding, refusal of endpoints and functional descriptors cut short, line coding, serial state notices against a model of the line, the one-holder rule, the read buffer, and every cut of the NACM header. No device is exercised. Not tested in this release.
 
