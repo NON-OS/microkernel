@@ -19,12 +19,13 @@
 //! 2.0), its rate, and the isoch endpoint on driver.xhci0.
 
 use nonos_usbnet::bus::Bus;
+use nonos_usbnet::say::say_port;
 use nonos_usbnet::setup::Setup;
 use nonos_usbnet::xhci::{XhciBus, E_INVAL};
 use nonos_usbnet::{Bind, Found};
 
 use crate::rate::rate;
-use crate::uac::{outputs, playback, timing, Outputs, Timing};
+use crate::uac::{outputs, playback, timing, unplayable, Outputs, Timing, UNPLAYABLE};
 use crate::xhci::{configure_isoch, port_speed};
 
 pub struct Speaker {
@@ -35,7 +36,13 @@ pub struct Speaker {
 
 pub fn bind(mut bus: XhciBus, found: &Found) -> Bind<Speaker> {
     let chosen = found.configs.iter().find_map(|c| Some((c, c.get(5).copied()?, playback(c)?)));
-    let Some((raw, config, p)) = chosen else { return Bind::NotOurs };
+    let Some((raw, config, p)) = chosen else {
+        if unplayable(&found.configs) {
+            let ids = Some((found.info.vendor, found.info.product));
+            say_port(b"usb-audio", found.port, ids, UNPLAYABLE, None);
+        }
+        return Bind::NotOurs;
+    };
     let speed = match port_speed(bus.xhci, found.port) {
         Ok(s) => s,
         Err(e) => return Bind::Failed("port speed unread", e),

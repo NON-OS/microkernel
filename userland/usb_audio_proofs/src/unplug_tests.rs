@@ -62,5 +62,5 @@ fn a_device_pulled_out_mid_playback_is_looked_for() {
     assert!(gone.contains("look::look_now(bound.is_some(), play.running, next.expired())"));
     assert!(!gone.contains("if play.running"), "no other rule skips a playing device");
     let run = include_str!("../../capsule_driver_usb_audio/src/serve/run.rs");
-    assert!(run.contains("b\"device unplugged, given back\""));
+    assert!(run.contains("let why = unplugged_line(play.running);"));
 }
