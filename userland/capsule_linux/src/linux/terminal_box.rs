@@ -30,6 +30,10 @@ pub(super) fn program<'a>(parts: &mut impl Iterator<Item = &'a [u8]>) -> Option<
     if key.is_some() {
         first = parts.next().filter(|p| !p.is_empty());
     }
+    if super::box_only::refuses(super::box_only::ON, first) {
+        say(super::box_only::WHY);
+        return None;
+    }
     if first == Some(b"--box".as_slice()) {
         match parts.next().map(crate::linux::boxed::for_terminal) {
             Some(Ok(policy)) => crate::linux::boxed::arm(policy, key),

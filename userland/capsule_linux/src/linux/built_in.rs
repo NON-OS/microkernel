@@ -24,7 +24,12 @@ use super::origin::Origin;
 /// The built-in program: BusyBox 1.36.1, built static against musl from the
 /// pinned upstream release by `tools/nonos-busybox-build`, embedded so a
 /// machine with nothing in the store still runs a real Linux binary.
+#[cfg(not(feature = "box-only"))]
 static BUILT_IN: &[u8] = include_bytes!("../../guests/busybox.elf");
+/// The box capsule carries none: a boxed run starts the program its caller
+/// names, from the store (box_only.rs).
+#[cfg(feature = "box-only")]
+static BUILT_IN: &[u8] = &[];
 
 /// Where BusyBox puts the links to its programs.
 const BIN_DIRS: [&[u8]; 4] = [b"/bin", b"/sbin", b"/usr/bin", b"/usr/sbin"];
@@ -34,6 +39,9 @@ const BIN_DIRS: [&[u8]; 4] = [b"/bin", b"/sbin", b"/usr/bin", b"/usr/sbin"];
 /// bin directory, as BusyBox links them. `None` for any other path. A file
 /// the store does hold always runs instead, proved like any other.
 pub(crate) fn serves(path: &[u8]) -> Option<&[u8]> {
+    if BUILT_IN.is_empty() {
+        return None;
+    }
     let name = match path.iter().rposition(|&b| b == b'/') {
         None => path,
         Some(at) if BIN_DIRS.contains(&&path[..at]) => &path[at + 1..],

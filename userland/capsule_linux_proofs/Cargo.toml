@@ -30,6 +30,10 @@ selftest-panic = []
 dev-mirror = []
 # the same for the install's fast route (install/image/fast.rs): off.
 install-fast-route = []
+# capsule_linux's box-only, which the box capsule builds its tree with
+# (box_only.rs): `cargo test` holds the files it gates off, and
+# `cargo test --features box-only` on.
+box-only = []
 
 [dependencies]
 # What the mounted installer files link against in the capsule.

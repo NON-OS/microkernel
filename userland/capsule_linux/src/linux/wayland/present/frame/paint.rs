@@ -16,7 +16,9 @@
 
 //! The frame painted around the guest's pixels; pure, for the host proofs.
 
-use nonos_toolkit::decorations::{draw_frame_at, frame_bg, DecorationHit, FrameState};
+#[cfg(not(feature = "box-only"))]
+use nonos_toolkit::decorations::{draw_frame_at, FrameState};
+use nonos_toolkit::decorations::{frame_bg, DecorationHit};
 use nonos_toolkit::paint::PaintBuffer;
 
 use super::geometry::Around;
@@ -47,10 +49,15 @@ pub fn paint(
     }
     let mut fb =
         PaintBuffer { pixels: &mut words[..n], stride_words: a.w, width: a.w, height: a.h };
+    // The box capsule draws no window, so it carries neither the frame nor
+    // its fonts (box_only.rs).
+    #[cfg(not(feature = "box-only"))]
     if chrome {
         let state = FrameState { hover: look.hover, focused: look.focused };
         draw_frame_at(&mut fb, a.max, look.title, state, 0, quarters);
     }
+    #[cfg(feature = "box-only")]
+    let _ = (&mut fb, chrome, look.title, look.hover, look.focused, quarters);
     let ground = frame_bg();
     let (cw, ch) = (cw.min(a.w.saturating_sub(a.cx)), ch.min(a.h.saturating_sub(a.cy)));
     // An opaque pixel over the ground is itself, so each row is one pass

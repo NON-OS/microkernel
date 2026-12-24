@@ -32,6 +32,11 @@ pub fn source() -> Option<Launch> {
     if let Some(asked) = super::terminal::requested(MAX_IMAGE) {
         return asked;
     }
+    // The box capsule runs only what its caller names, in a box.
+    if super::box_only::ON {
+        super::say::say(super::box_only::WHY);
+        return None;
+    }
     if let Some((name, mode)) = super::request::run_request() {
         return run(&name, mode);
     }
