@@ -86,15 +86,19 @@ pub fn answer(
 }
 
 /// Keep the answer to `pid`'s exchange `seq`, replacing its previous one.
-/// One caller keeps answers for at most as many streams as it may hold, its
-/// oldest going first, so naming new streams cannot grow this without bound.
+/// One caller keeps answers for at most as many streams as it may hold, so
+/// naming new streams cannot grow this without bound. A stream that closed
+/// goes first, its oldest, and only then the oldest of any: a finished
+/// stream's close never pushes out the answer a live one may still ask for.
 fn keep(pid: Who, seq: u32, carried: &[u8], reply: &[u8]) {
     let mut kept = KEPT.lock();
     kept.retain(|k| k.pid != pid);
     let caller = pid_of(pid);
     if kept.iter().filter(|k| pid_of(k.pid) == caller).count() >= STREAMS_PER_CALLER {
-        if let Some(oldest) = kept.iter().position(|k| pid_of(k.pid) == caller) {
-            kept.remove(oldest);
+        let mine = |k: &Kept| pid_of(k.pid) == caller;
+        let closed = kept.iter().position(|k| mine(k) && k.reply.first() == Some(&STREAM_CLOSED));
+        if let Some(gone) = closed.or_else(|| kept.iter().position(mine)) {
+            kept.remove(gone);
         }
     }
     kept.push(Kept { pid, seq, carried: carried.to_vec(), reply: reply.to_vec() });
