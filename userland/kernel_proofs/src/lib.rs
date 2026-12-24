@@ -103,6 +103,8 @@ pub mod send_consent;
 #[cfg(test)]
 mod switch_refs_tests;
 #[cfg(test)]
+mod syscall_pointer_tests;
+#[cfg(test)]
 mod tpm_seal_finish_pin;
 #[cfg(test)]
 mod volume_key_wipe_tests;
