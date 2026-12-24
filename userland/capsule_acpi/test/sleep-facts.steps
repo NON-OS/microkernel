@@ -8,46 +8,46 @@
 # inside the row's span. NONOS enters no sleep state, and the line says so:
 # "entered never".
 until:[SETUP-WIZARD] capsule spawned:1800
-wait:360
+then:[SETUP] keyboard held:1800
 key:ret
-wait:20
+then:[SETUP] screen 2 of 14: time zone:300
 key:ret
-wait:20
+then:[SETUP] screen 3 of 14: name:300
 type:libctest1
 key:ret
-wait:20
+then:[SETUP] screen 4 of 14: host:300
 type:libctest1
 key:ret
-wait:20
+then:[SETUP] screen 5 of 14: lock:300
 type:libctest1
 key:ret
-wait:20
+wait:2
 type:libctest1
 key:ret
-wait:20
+then:[SETUP] screen 6 of 14: mode:300
 key:ret
-wait:20
+then:[SETUP] screen 7 of 14: network:300
 key:ret
-wait:15
+then:[SETUP] screen 8 of 14: route:300
 key:ret
-wait:15
+then:[SETUP] screen 9 of 14: privacy:300
 key:ret
-wait:15
+then:[SETUP] screen 10 of 14: appearance:300
 key:ret
-wait:15
+then:[SETUP] screen 11 of 14: qwen:300
 key:ret
-wait:15
+then:[SETUP] screen 12 of 14: apps:300
 key:ret
-wait:15
+then:[SETUP] screen 13 of 14: local software:300
 key:ret
-wait:15
+then:[SETUP] screen 14 of 14: review:300
 shot:review
 key:ret
 until:name=desktop_shell:1800
-wait:150
+then:[SHELL] lock screen up:900
 type:libctest1
 key:ret
-wait:40
+then:[SHELL] lock screen: unlocked:300
 key:esc
 wait:5
 shot:desktop

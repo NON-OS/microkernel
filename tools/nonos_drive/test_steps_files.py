@@ -97,10 +97,35 @@ class StepsFiles(unittest.TestCase):
                 after = [x for x in ss[i + 1:i + 9] if not x.startswith(("shot:", "say:"))]
                 with self.subTest(file=str(path.relative_to(ROOT))):
                     kinds = [x.partition(":")[0] for x in after[:5]]
-                    self.assertEqual(kinds, ["wait", "type", "key", "wait", "key"], after)
+                    self.assertIn(kinds, (["wait", "type", "key", "wait", "key"],
+                                          ["then", "type", "key", "then", "key"]), after)
                     self.assertEqual(after[2], "key:ret")
-                    self.assertGreaterEqual(float(after[3][5:]), 30, "the hash needs about 30 s")
+                    if kinds[0] == "then":
+                        self.assertTrue(after[0].startswith("then:[SHELL] lock screen up:"), after)
+                        self.assertTrue(after[3].startswith("then:[SHELL] lock screen: unlocked:"), after)
+                    else:
+                        self.assertGreaterEqual(float(after[3][5:]), 30, "the hash needs about 30 s")
                     self.assertEqual(after[4], "key:esc", "the install offer")
+
+    def test_the_shared_walk_waits_for_each_screen_in_order(self):
+        """Where setup is walked by its lines, each screen is waited for in
+        the order Setup says them (capsule_setup_wizard/src/server/
+        screen_said.rs), none skipped or doubled."""
+        names = ["keyboard", "time zone", "name", "host", "lock", "mode", "network", "route",
+                 "privacy", "appearance", "qwen", "apps", "local software", "review"]
+        walked = 0
+        for path in steps_files():
+            ss = steps(path)
+            if "then:[SETUP] keyboard held:1800" not in ss:
+                continue
+            walked += 1
+            said = [s for s in ss if s.startswith("then:[SETUP] screen ")]
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                want = [f"then:[SETUP] screen {n} of 14: {names[n - 1]}:" for n in range(2, 15)]
+                self.assertEqual([s.rsplit(":", 1)[0] + ":" for s in said], want)
+                for s in said:
+                    self.assertGreaterEqual(int(s.rsplit(":", 1)[1]), 120, s)
+        self.assertGreater(walked, 40)
 
     def test_a_resumed_suite_waits_for_its_verdict(self):
         """A drive that types `NAME resume` ends waiting for the SUMMARY line,
