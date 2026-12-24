@@ -20,24 +20,24 @@
 
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs;
+use nonos_app_skeleton::clients::vfs::{self, ListFail};
 
-use super::ls_missing::missing_line;
+use super::ls_missing::{cannot_access, status_words};
 use super::pid;
 use crate::command::output::Output;
 use crate::term::state::State;
 
 pub fn children(state: &mut State, base: &[u8]) -> Option<Vec<Vec<u8>>> {
     let owner = pid(state);
-    let paths = match vfs::list_paths(owner, base) {
+    let paths = match vfs::list_paths_why(owner, base) {
         Ok(p) => p,
         Err(e) => {
-            // vfs refuses a listing under /toolchains with its errno, which
-            // this client folds into one string: the stat says which.
-            let path = base.strip_suffix(b"/").filter(|p| !p.is_empty()).unwrap_or(base);
-            let line = missing_line(base, vfs::lookup(owner, path));
-            let line = line.unwrap_or_else(|| e.as_bytes().to_vec());
-            Output::new(&mut state.scrollback).writeln(&line);
+            // vfs refuses a listing under /toolchains with its errno.
+            let why = match e {
+                ListFail::Status(status) => status_words(status, vfs::errmsg(status)),
+                ListFail::Local(told) => told.as_bytes(),
+            };
+            Output::new(&mut state.scrollback).writeln(&cannot_access(base, why));
             state.last_status = 2;
             return None;
         }

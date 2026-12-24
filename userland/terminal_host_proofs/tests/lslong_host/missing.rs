@@ -17,7 +17,7 @@
 //! The line for a directory operand that listed nothing: said only when
 //! its stat finds nothing there or fails, never for an empty directory.
 
-use crate::ls_missing::missing_line;
+use crate::ls_missing::{cannot_access, missing_line, status_words};
 
 fn line(dir: &[u8], found: Result<Option<(u64, bool)>, &str>) -> Option<String> {
     missing_line(dir, found).map(|l| String::from_utf8(l).expect("the line is utf-8"))
@@ -67,12 +67,31 @@ fn the_walk_asks_before_it_prints() {
     assert!(walk.contains("missing_line(dir, vfs::lookup(owner, path))"));
 }
 
-/// A listing vfs refused, as it refuses a path under /toolchains no bundle
-/// holds, is said the same way, from the stat of the operand.
+/// A listing vfs refused says why from its errno, as Linux ls words the
+/// two a person meets, and the client message for the rest.
 #[test]
-fn a_refused_listing_asks_the_stat_for_its_line() {
+fn a_refused_listing_says_its_errno() {
+    let said = |status, told| {
+        String::from_utf8(cannot_access(b"/toolchains/x/", status_words(status, told)))
+    };
+    let said = |status: i32, told: &'static str| said(status, told).expect("utf-8");
+    assert_eq!(
+        said(-2, "not found"),
+        "ls: cannot access '/toolchains/x': No such file or directory"
+    );
+    assert_eq!(said(-20, "not a directory"), "ls: cannot access '/toolchains/x': Not a directory");
+    assert_eq!(
+        said(-5, "input/output error"),
+        "ls: cannot access '/toolchains/x': input/output error"
+    );
+    assert_eq!(said(-11, "try again"), "ls: cannot access '/toolchains/x': try again");
+}
+
+/// The listing is asked once, with its errno kept, and no stat after it.
+#[test]
+fn a_refused_listing_is_read_from_its_errno() {
     let list = include_str!("../../../capsule_terminal/src/command/builtin/fs/ls_list.rs");
-    let refused = list.find("Err(e) => {").expect("the refusal");
-    let asked = list.find("missing_line(base, vfs::lookup(owner, path))").expect("asked");
-    assert!(refused < asked && list.contains("state.last_status = 2;"));
+    assert!(list.contains("vfs::list_paths_why(owner, base)"));
+    assert!(list.contains("ListFail::Status(status) => status_words(status, vfs::errmsg(status)),"));
+    assert!(!list.contains("vfs::lookup") && list.contains("state.last_status = 2;"));
 }
