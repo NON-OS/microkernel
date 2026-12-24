@@ -47,7 +47,7 @@ const REGISTRY: &str = include_str!("../../../../src/services/registry.rs");
 /// `register_endpoint` of registry.rs past its capability check, which
 /// reads the process table: the same entry again is kept, a name or a port
 /// another holds is refused, and so is a full list.
-fn register(name: &str, port: u32, pid: u32) -> Result<(), RegError> {
+pub(super) fn register(name: &str, port: u32, pid: u32) -> Result<(), RegError> {
     let mut eps = ENDPOINTS.lock();
     if eps.iter().any(|e| e.name == name && e.port == port && e.pid == pid) {
         return Ok(());
@@ -63,11 +63,11 @@ fn register(name: &str, port: u32, pid: u32) -> Result<(), RegError> {
 }
 
 /// `lookup_service` and `lookup_port` of registry.rs.
-fn lookup(name: &str) -> Option<ServiceEndpoint> {
+pub(super) fn lookup(name: &str) -> Option<ServiceEndpoint> {
     ENDPOINTS.lock().iter().find(|e| e.name == name).cloned()
 }
 
-fn lookup_port(port: u32) -> Option<ServiceEndpoint> {
+pub(super) fn lookup_port(port: u32) -> Option<ServiceEndpoint> {
     ENDPOINTS.lock().iter().find(|e| e.port == port).cloned()
 }
 
