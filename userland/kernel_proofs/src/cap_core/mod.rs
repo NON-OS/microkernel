@@ -31,6 +31,8 @@ mod deadline_tests;
 #[cfg(test)]
 mod death_leak_tests;
 #[cfg(test)]
+mod death_load_tests;
+#[cfg(test)]
 mod full_table_load_tests;
 #[cfg(test)]
 mod index_inv;
