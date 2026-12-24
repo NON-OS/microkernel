@@ -23,6 +23,6 @@ use crate::dhcp::Message;
 use super::lease_line::lease_line;
 
 pub fn lease(ack: &Message, prefix: u8) {
-    let (line, len) = lease_line(&ack.yiaddr, prefix, &ack.router, &ack.server_id);
+    let (line, len) = lease_line(prefix, ack.router != [0; 4], ack.server_id != [0; 4]);
     let _ = nonos_libc::slice::bytes::debug_line(&line[..len]);
 }

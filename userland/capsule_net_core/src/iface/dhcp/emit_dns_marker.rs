@@ -14,32 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Says on the log which DNS servers the lease named, one line each, so a
-//! photo shows what net.dns asks.
+//! Says on the log how many DNS servers the lease named, so a photo shows
+//! whether names can resolve. Never which ones: the log keeps no address.
 
 use nonos_libc::slice::bytes::debug_line;
 
-use crate::iface::dhcp::write_octet_quad::write_octet_quad;
 use crate::state::DNS_SERVERS;
 
-pub fn emit_dns_marker(servers: &[[u8; 4]; DNS_SERVERS]) {
-    let mut named = 0;
-    for &server in servers.iter().filter(|s| **s != [0; 4]) {
-        say(b"[NET-CORE] lease dns ", Some(server));
-        named += 1;
-    }
-    if named == 0 {
-        say(b"[NET-CORE] lease dns none; names will not resolve", None);
+/// The line for a lease that named `named` servers.
+pub fn dns_line(named: usize) -> &'static [u8] {
+    match named {
+        0 => b"[NET-CORE] lease dns none; names will not resolve\n",
+        1 => b"[NET-CORE] lease dns: one server\n",
+        2 => b"[NET-CORE] lease dns: two servers\n",
+        _ => b"[NET-CORE] lease dns: three or more servers\n",
     }
 }
 
-fn say(tag: &[u8], server: Option<[u8; 4]>) {
-    let mut buf = [0u8; 64];
-    buf[..tag.len()].copy_from_slice(tag);
-    let mut pos = tag.len();
-    if let Some(quad) = server {
-        pos = write_octet_quad(&mut buf, pos, quad);
-    }
-    buf[pos] = b'\n';
-    debug_line(&buf[..pos + 1]);
+pub fn emit_dns_marker(servers: &[[u8; 4]; DNS_SERVERS]) {
+    debug_line(dns_line(servers.iter().filter(|s| **s != [0; 4]).count()));
 }

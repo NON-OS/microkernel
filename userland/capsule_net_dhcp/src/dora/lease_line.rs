@@ -16,14 +16,14 @@
 
 //! A bound lease's line, pure, so dhcp_proofs holds every byte of it:
 //!
-//!   [DHCP] lease 10.0.2.15/24 gw 10.0.2.2 from 10.0.2.2
+//!   [DHCP] lease /24, with a gateway, from a named server
 //!
 //! A boot reads receive off it: a lease binds only once the server's offer
-//! and ack both came in through the card. An address the server left out
-//! prints `none`, never `0.0.0.0`, which a reader would take for a route.
+//! and ack both came in through the card. It says what the lease holds,
+//! never an address: the log keeps no place of this machine on a network.
 
-/// The longest line: three 255.255.255.255 and /32, 72 bytes.
-pub const LINE_MAX: usize = "[DHCP] lease /32 gw  from \n".len() + 3 * 15;
+/// The longest line, newline included.
+pub const LINE_MAX: usize = "[DHCP] lease /32, with no gateway, from an unnamed server\n".len();
 
 fn push(out: &mut [u8; LINE_MAX], len: &mut usize, bytes: &[u8]) {
     for &b in bytes {
@@ -42,34 +42,19 @@ fn dec(out: &mut [u8; LINE_MAX], len: &mut usize, v: u8) {
     }
 }
 
-fn addr(out: &mut [u8; LINE_MAX], len: &mut usize, a: &[u8; 4]) {
-    if *a == [0; 4] {
-        return push(out, len, b"none");
-    }
-    for (i, &octet) in a.iter().enumerate() {
-        if i > 0 {
-            push(out, len, b".");
-        }
-        dec(out, len, octet);
-    }
-}
-
-/// The line, newline included, and its length.
-pub fn lease_line(
-    ipv4: &[u8; 4],
-    prefix: u8,
-    gateway: &[u8; 4],
-    server: &[u8; 4],
-) -> ([u8; LINE_MAX], usize) {
+/// The line, newline included, and its length: the prefix of the lease,
+/// whether it named a `gateway`, and whether the `server` that gave it
+/// named itself.
+pub fn lease_line(prefix: u8, gateway: bool, server: bool) -> ([u8; LINE_MAX], usize) {
     let (mut out, mut len) = ([0u8; LINE_MAX], 0);
-    push(&mut out, &mut len, b"[DHCP] lease ");
-    addr(&mut out, &mut len, ipv4);
-    push(&mut out, &mut len, b"/");
+    push(&mut out, &mut len, b"[DHCP] lease /");
     dec(&mut out, &mut len, prefix);
-    push(&mut out, &mut len, b" gw ");
-    addr(&mut out, &mut len, gateway);
-    push(&mut out, &mut len, b" from ");
-    addr(&mut out, &mut len, server);
+    push(&mut out, &mut len, if gateway { b", with a gateway" } else { b", with no gateway" });
+    push(
+        &mut out,
+        &mut len,
+        if server { b", from a named server" } else { b", from an unnamed server" },
+    );
     push(&mut out, &mut len, b"\n");
     (out, len)
 }
