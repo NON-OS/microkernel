@@ -28,9 +28,7 @@ const MOST: u32 = 200;
 
 /// The softened picture the edges blend toward: `px` halved and blurred.
 pub fn soft(out: &[u32], w: usize, h: usize) -> Layer {
-    let px: Vec<[u32; 3]> =
-        out.iter().map(|&c| [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF]).collect();
-    let mut soft = Layer::half(&px, w, h);
+    let mut soft = Layer::half_of(out, w, h);
     soft.blur(1);
     soft.blur(1);
     soft

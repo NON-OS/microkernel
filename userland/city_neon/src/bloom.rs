@@ -39,13 +39,24 @@ fn join(c: [u32; 3]) -> u32 {
 impl Layer {
     /// `src` (`w` by `h`) halved, each pixel the mean of its four.
     pub fn half(src: &[[u32; 3]], w: usize, h: usize) -> Layer {
+        Layer::half_by(|i| src[i], w, h)
+    }
+
+    /// The `w` by `h` frame of packed colours `src` halved, as `half` halves
+    /// it split into channels, with no split copy of the frame held.
+    pub fn half_of(src: &[u32], w: usize, h: usize) -> Layer {
+        Layer::half_by(|i| split(src[i]), w, h)
+    }
+
+    /// The `w` by `h` picture whose pixel `i` is `at(i)` halved.
+    fn half_by(at: impl Fn(usize) -> [u32; 3], w: usize, h: usize) -> Layer {
         let (hw, hh) = ((w / 2).max(1), (h / 2).max(1));
         let mut px = alloc::vec![[0u32; 3]; hw * hh];
         for y in 0..hh {
             for x in 0..hw {
                 let mut s = [0u32; 3];
                 for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
-                    let p = src[((2 * y + dy).min(h - 1)) * w + (2 * x + dx).min(w - 1)];
+                    let p = at(((2 * y + dy).min(h - 1)) * w + (2 * x + dx).min(w - 1));
                     (0..3).for_each(|k| s[k] += p[k]);
                 }
                 px[y * hw + x] = s.map(|v| v / 4);
@@ -55,8 +66,7 @@ impl Layer {
     }
 
     pub fn from_emit(emit: &[u32], w: usize, h: usize) -> Layer {
-        let full: Vec<[u32; 3]> = emit.iter().map(|&c| split(c)).collect();
-        Layer::half(&full, w, h)
+        Layer::half_of(emit, w, h)
     }
 
     /// A box blur `r` wide each way, along rows then columns (box_blur.rs).

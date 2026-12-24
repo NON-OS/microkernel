@@ -18,8 +18,10 @@
 //! cut at the edges and the sum still divided by 2r + 1. Each window sum
 //! is carried from that of the last one, one pixel in and one out, so a pass costs
 //! the same at any radius; the column pass carries one sum a column down the
-//! rows, reading memory in order. Sums of whole numbers in either order are
-//! the same, so it gives the picture the window summed whole gives.
+//! rows, reading memory in order. Both passes write in place, holding a row
+//! and r + 1 rows beside the picture, not a second picture. Sums of whole
+//! numbers in either order are the same, so it gives the picture the window
+//! summed whole gives.
 
 use alloc::vec::Vec;
 
@@ -46,12 +48,14 @@ fn blur_any(px: &mut [[u32; 3]], w: usize, h: usize, r: usize) {
     let n = (2 * r + 1) as u32;
     let add = |s: &mut [u32; 3], p: [u32; 3]| (0..3).for_each(|c| s[c] += p[c]);
     let sub = |s: &mut [u32; 3], p: [u32; 3]| (0..3).for_each(|c| s[c] -= p[c]);
-    let mut tmp: Vec<[u32; 3]> = alloc::vec![[0; 3]; w * h];
-    for (row, out) in px.chunks_exact(w).zip(tmp.chunks_exact_mut(w)) {
+    // Along the rows, in place: each row summed from a copy of itself.
+    let mut row: Vec<[u32; 3]> = alloc::vec![[0; 3]; w];
+    for line in px.chunks_exact_mut(w) {
+        row.copy_from_slice(line);
         let mut s = [0u32; 3];
         row[..(r + 1).min(w)].iter().for_each(|&p| add(&mut s, p));
         for x in 0..w {
-            out[x] = s.map(|v| v / n);
+            line[x] = s.map(|v| v / n);
             if x + r + 1 < w {
                 add(&mut s, row[x + r + 1]);
             }
@@ -60,21 +64,27 @@ fn blur_any(px: &mut [[u32; 3]], w: usize, h: usize, r: usize) {
             }
         }
     }
+    // Down the columns, in place: a row is kept in `ring` before it is
+    // written over, for the sums to give it back r rows on.
     let mut cols: Vec<[u32; 3]> = alloc::vec![[0; 3]; w];
-    for row in tmp.chunks_exact(w).take(r + 1) {
-        cols.iter_mut().zip(row).for_each(|(s, &p)| add(s, p));
+    for line in px.chunks_exact(w).take(r + 1) {
+        cols.iter_mut().zip(line).for_each(|(s, &p)| add(s, p));
     }
+    let k = r + 1;
+    let mut ring: Vec<[u32; 3]> = alloc::vec![[0; 3]; w * k];
     for y in 0..h {
+        ring[(y % k) * w..(y % k + 1) * w].copy_from_slice(&px[y * w..(y + 1) * w]);
         for (o, s) in px[y * w..(y + 1) * w].iter_mut().zip(&cols) {
             *o = s.map(|v| v / n);
         }
         if y + r + 1 < h {
             cols.iter_mut()
-                .zip(&tmp[(y + r + 1) * w..(y + r + 2) * w])
+                .zip(&px[(y + r + 1) * w..(y + r + 2) * w])
                 .for_each(|(s, &p)| add(s, p));
         }
         if y >= r {
-            cols.iter_mut().zip(&tmp[(y - r) * w..(y - r + 1) * w]).for_each(|(s, &p)| sub(s, p));
+            let back = (y - r) % k;
+            cols.iter_mut().zip(&ring[back * w..(back + 1) * w]).for_each(|(s, &p)| sub(s, p));
         }
     }
 }
