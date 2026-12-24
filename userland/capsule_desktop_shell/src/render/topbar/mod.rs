@@ -26,6 +26,7 @@ mod brand;
 mod brand_hit;
 mod cluster;
 mod glyph_w;
+mod heat;
 mod magnifier;
 mod metrics;
 mod more_mark;

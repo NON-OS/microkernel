@@ -23,7 +23,7 @@
 //! drawn twice over (compositor canvas_scale.rs), which the frames of
 //! screens/ and switch/ and toasts/ already hold. Each menu, power off, the
 //! bar's battery tooltip, the switcher with fifty windows and a full panel of
-//! toasts, at the usual Text size and at the largest. Its own binary, so its
+//! toasts, the bar running hot, at the usual Text size and at the largest. Its own binary, so its
 //! scale and Text size race no other frame. SETUP_GOLDEN=update refreshes
 //! the frames.
 
@@ -73,6 +73,9 @@ fn battery_tip(c: &mut Context) {
     c.bar_tip = Some(BarIcon::Battery);
 }
 
+/// The bar as the word sets it: running hot when the frame's name says so.
+fn bar(_: &mut Context) {}
+
 /// Fifty windows, of the dock's apps in turn, each given focus in order,
 /// then four presses of Alt+Tab.
 fn fifty(c: &mut Context) {
@@ -108,7 +111,7 @@ const LARGEST: u8 = 7;
 
 /// Every view on the 1024x768 canvas; on 3840x2160 the ones the frames of
 /// screens/ hold only at 1080p.
-const SMALL: [Drawn; 14] = [
+const SMALL: [Drawn; 16] = [
     ("desktop_11_first_menu", first_menu, 1, false),
     ("desktop_12_third_menu", third_menu, 1, false),
     ("desktop_13_desk_menu", desk_menu, 1, false),
@@ -123,6 +126,8 @@ const SMALL: [Drawn; 14] = [
     ("desktop_22_first_menu_largest", first_menu, LARGEST, false),
     ("desktop_23_third_menu_largest", third_menu, LARGEST, false),
     ("desktop_24_desk_menu_largest", desk_menu, LARGEST, false),
+    ("desktop_27_running_hot", bar, 1, true),
+    ("desktop_28_running_hot_largest", bar, LARGEST, true),
 ];
 
 fn on_4k(name: &str) -> bool {
@@ -130,10 +135,13 @@ fn on_4k(name: &str) -> bool {
 }
 
 /// The battery word for a frame: 8% with the charger out for the low one,
-/// 57% charging otherwise (MkBatteryStatus form 1 bits).
+/// 57% charging otherwise (MkBatteryStatus form 1 bits); a thermal zone past
+/// its passive mark at 92 °C for the running hot ones (bit 15, the degrees
+/// in bits 32-39).
 fn battery_word(name: &str) -> i64 {
     let (present, charging, ac_online, ac_known) = (1 << 8, 1 << 9, 1 << 11, 1 << 12);
-    match name.contains("low") {
+    let hot = if name.contains("running_hot") { 1 << 15 | 92 << 32 } else { 0 };
+    hot | match name.contains("low") {
         true => 8 | present | ac_known,
         false => 57 | present | charging | ac_online | ac_known,
     }

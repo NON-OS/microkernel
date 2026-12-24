@@ -37,3 +37,8 @@ pub fn reading() -> (Battery, Ac, TimeLeft) {
 /// What the bar's icons were said to show: network up and with no internet,
 /// battery, charger, time left.
 pub type StatusSaid = ((bool, bool), Battery, Ac, TimeLeft);
+
+/// The machine's heat, which the ACPI service carries in the same word.
+pub fn heat() -> super::heat_text::Heat {
+    super::heat_text::Heat::from_state(mk_battery_state())
+}

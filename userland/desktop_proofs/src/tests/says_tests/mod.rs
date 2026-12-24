@@ -21,6 +21,7 @@
 mod apps;
 mod bar_words;
 mod battery;
+mod heat;
 mod launches;
 mod no_internet;
 mod time_left;

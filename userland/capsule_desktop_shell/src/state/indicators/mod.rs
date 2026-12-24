@@ -18,6 +18,7 @@ pub mod battery;
 pub mod battery_text;
 pub mod clock;
 pub mod clock_stamp;
+pub mod heat_text;
 pub mod local_time;
 pub mod net;
 pub mod net_reach;
