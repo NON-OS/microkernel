@@ -11031,6 +11031,7 @@
    "userland/libc/src/crypto/slice_aead.rs",
    "userland/libc/src/crypto/slice_into.rs",
    "userland/libc/src/foreign_frame.rs",
+   "userland/libc/src/install_source.rs",
    "userland/libc/src/ipc/slice.rs",
    "userland/libc/src/ipc/slice_recv.rs",
    "userland/libc/src/slice/broker.rs",

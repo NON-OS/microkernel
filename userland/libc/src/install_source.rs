@@ -39,6 +39,9 @@ pub const INSTALL_SOURCE_KERNEL_APPROVAL: u64 = 0x100;
 /* Not an image: four bytes naming the disk the block layer of this boot chose,
  * backend and instance, so an installer leaves it off its list. */
 pub const INSTALL_SOURCE_IN_USE_DISK: u64 = 0x101;
+/* Not an image: four bytes saying where the boot disk rule of this boot
+ * stands (version, state, why saving is off, zero), for the desktop. */
+pub const INSTALL_SOURCE_DISK_STATE: u64 = 0x102;
 
 /// Copy up to `out.len()` bytes of image `kind` starting at `offset`. Returns
 /// the bytes written, zero at the end of the image, or a negative errno. The
@@ -46,7 +49,12 @@ pub const INSTALL_SOURCE_IN_USE_DISK: u64 = 0x101;
 pub fn mk_install_source(kind: u64, offset: u64, out: &mut [u8]) -> i64 {
     // SAFETY: any pointer passed is from the borrowed slices of this function or
     // references, live and as long as the length beside it for the call.
-    unsafe { call_raw(N_MK_INSTALL_SOURCE, [kind, offset, out.as_mut_ptr() as u64, out.len() as u64, 0, 0]) }
+    unsafe {
+        call_raw(
+            N_MK_INSTALL_SOURCE,
+            [kind, offset, out.as_mut_ptr() as u64, out.len() as u64, 0, 0],
+        )
+    }
 }
 
 /// The size of image `kind` in bytes, or `None` when the kernel holds no
