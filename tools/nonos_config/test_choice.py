@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 from nonos_config import file as F
-from nonos_config import cli, flags, goals
+from nonos_config import capsules, cli, flags, goals
 from nonos_config.choice import Choice, faults, features, notes, of_seed
 from nonos_config.diff import changes
 from nonos_config.jobs import broken, components, mended, parts, starts
@@ -353,6 +353,16 @@ class Writing(unittest.TestCase):
             F.read_text(f.name)
         with self.assertRaisesRegex(F.ConfigError, "cannot write"):
             F.write(os.path.join(f.name, "below-a-file"), "a\n")
+
+
+class Tree(unittest.TestCase):
+    def test_a_capsule_no_image_takes_is_not_offered(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, last in (("a", ""), ("b", "CAPSULE_NOT_IN_IMAGE     := 1\n")):
+                os.makedirs(os.path.join(d, "userland", name))
+                with open(os.path.join(d, "userland", name, "Capsule.mk"), "w", encoding="utf-8") as f:
+                    f.write(f"CAPSULE_SLUG             := {name}\ninclude nonos-mk/capsule.mk\n{last}")
+            self.assertEqual(list(capsules.read_capsules(d)), ["a"])
 
 
 class Difference(unittest.TestCase):

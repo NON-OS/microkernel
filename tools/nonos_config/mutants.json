@@ -442,5 +442,11 @@
   "file": "tools/nonos_config/catalogue.py",
   "old": " - {PROOF} | self.mandatory",
   "new": " | self.mandatory"
+ },
+ {
+  "name": "offers-what-make-cannot-build",
+  "file": "tools/nonos_config/capsules.py",
+  "old": " and not fields.get(\"CAPSULE_NOT_IN_IMAGE\")",
+  "new": ""
  }
 ]

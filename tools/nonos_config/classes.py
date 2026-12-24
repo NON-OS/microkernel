@@ -37,6 +37,7 @@ BY_BUILD = {
        for f in ("mlkem512", "mlkem768", "mlkem1024", "mldsa2", "mldsa3", "mldsa5")},
     "pqc-unvetted": "post-quantum code make names in no image",
     "std": "the kernel has no standard library",
+    "nonos-capsule-driver-gpio": "its driver is not checked against the kernel yet, and no image takes it",
     "nonos-capsule-ripgrep": "a program of its own test build", "nonos-capsule-sd": "a program of its own test build",
 }
 TESTS = ("nonos-bench-micro", "nonos-launch-trace", "nonos-bringup-trace", "nonos-syscall-token-mac-every-call",
