@@ -40,6 +40,16 @@ pub struct IpcMessage {
     checksum64: u64,
 }
 
+/// A copy of `name` for a message, or an error when the heap cannot spare
+/// it: a message is built at low memory too, and an allocation that cannot
+/// fail ends in the OOM path, which powers the machine off.
+fn try_name(name: &str) -> Result<String, &'static str> {
+    let mut s = String::new();
+    s.try_reserve_exact(name.len()).map_err(|_| "No memory for the message names")?;
+    s.push_str(name);
+    Ok(s)
+}
+
 impl IpcMessage {
     pub fn new(from: &str, to: &str, data: &[u8]) -> Result<Self, &'static str> {
         if data.len() > MAX_MESSAGE_SIZE {
@@ -50,8 +60,8 @@ impl IpcMessage {
         let csum = compute_checksum(from, to, data, ts)?;
 
         Ok(Self {
-            from: String::from(from),
-            to: String::from(to),
+            from: try_name(from)?,
+            to: try_name(to)?,
             data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,
@@ -68,8 +78,8 @@ impl IpcMessage {
     ) -> Result<Self, &'static str> {
         let csum = compute_checksum(from, to, data, ts)?;
         Ok(Self {
-            from: String::from(from),
-            to: String::from(to),
+            from: try_name(from)?,
+            to: try_name(to)?,
             data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,

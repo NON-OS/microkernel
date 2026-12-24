@@ -42,3 +42,18 @@ fn a_message_still_carries_its_bytes_exactly() {
     let m = IpcMessage::with_timestamp("proc.7", "stdin.9", &data, 1).expect("a message");
     assert_eq!(m.data, data);
 }
+
+// With the heap spent, a message cannot be built: its names and its payload
+// are each taken fallibly, so the build is refused, never an allocation that
+// fails into the OOM path.
+#[test]
+fn at_low_memory_a_message_is_refused_not_fatal() {
+    use super::watch::with_heap_left;
+    let data = [7u8; 64];
+    for left in [0, 1, 7, 8, 15, 16, 40] {
+        let built = with_heap_left(left, || IpcMessage::new("proc.7", "stdin.9", &data).is_ok());
+        assert!(!built, "built with {left} bytes left");
+    }
+    let built = with_heap_left(4096, || IpcMessage::new("proc.7", "stdin.9", &data).is_ok());
+    assert!(built, "with room for its names and payload it builds");
+}
