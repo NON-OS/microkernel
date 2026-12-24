@@ -33,7 +33,7 @@ import unittest
 
 from pathlib import Path
 
-from nonos_drive.batch import Row, RowsError, check_step, machine_state, parse, render, run_rows, summary
+from nonos_drive.batch import Row, RowsError, check_step, kernel_death, machine_state, parse, render, run_rows, summary
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -177,9 +177,9 @@ class Machine:
     step named in `fail`, `boom` or `gone` does not happen, raises, or finds
     the monitor socket closed."""
 
-    def __init__(self, serial, fail=(), boom=(), gone=(), kill=()):
+    def __init__(self, serial, fail=(), boom=(), gone=(), kill=(), prints=None):
         self.serial, self.fail, self.boom, self.gone = serial, set(fail), set(boom), set(gone)
-        self.kill, self.dead = set(kill), None
+        self.kill, self.dead, self.prints = set(kill), None, dict(prints or {})
         self.taken = []
 
     def alive(self, q):
@@ -191,7 +191,7 @@ class Machine:
         assert isinstance(rowdir, Path), "the row folder is a Path, as nonos-drive's steps take it"
         self.taken.append(s)
         with open(serial, "a") as f:
-            f.write(f"did {s}\n")
+            f.write(f"did {s}\n" + self.prints.get(s, ""))
         if s in self.kill:
             self.dead = "the guest is guest-panicked"
         if s in self.gone:
@@ -254,6 +254,33 @@ class Run(unittest.TestCase):
         self.assertEqual([r["status"] for r in recs], ["error", "skipped"])
         self.assertIn("the machine is gone: the guest is guest-panicked", recs[0]["reason"])
         self.assertNotIn("key:y", m.taken)
+
+    def test_a_kernel_that_stopped_is_a_machine_gone_though_qemu_runs_on(self):
+        for line in ("!!! KERNEL PANIC !!!\npanicked at src/x.rs:1\n", "[PANIC PF] fatal kernel fault, no recovery path\n",
+                     "[FATAL] IOMMU: no IOMMU is confining device DMA\r\n", "[ERR] KERNEL PANIC: Divide error in kernel mode\n"):
+            with self.subTest(line=line):
+                m = Machine(self.serial, prints={"say:hi": line})
+                recs = self.run_rows("[a]\nwait:1\nsay:hi\nwait:1\n[b]\nwait:1\nsay:x\n", m)
+                self.assertEqual([r["status"] for r in recs], ["error", "skipped"])
+                self.assertIn("the machine is gone: the kernel stopped: ", recs[0]["reason"])
+                self.assertNotIn("say:x", m.taken)
+
+    def test_a_kernel_line_printed_after_a_row_was_read_stops_the_next_one(self):
+        m = Machine(self.serial)
+
+        def alive(q):
+            with open(self.serial, "a") as f:
+                f.write("[FATAL] memory: no map\n")
+        recs = self.run_rows("[a]\nsay:hi\n[b]\nsay:x\n[c]\nsay:y\n", m, alive=alive)
+        self.assertEqual([r["status"] for r in recs], ["pass", "error", "skipped"])
+        self.assertEqual(kernel_death("x\n  [FATAL] memory: no map\r\nmore"), "[FATAL] memory: no map")
+        self.assertIsNone(kernel_death("did say:hi\na word about [FATAL] lines\n"))
+
+    def test_a_row_that_waited_for_the_stop_keeps_its_verdict_and_the_rest_are_skipped(self):
+        m = Machine(self.serial, prints={"key:bad": "[FATAL] IOMMU: refused\n"})
+        recs = self.run_rows("[a]\nkey:bad\nexpect:[FATAL] IOMMU:2\n[b]\nsay:x\n", m)
+        self.assertEqual([r["status"] for r in recs], ["pass", "skipped"])
+        self.assertIn("the kernel stopped: [FATAL] IOMMU: refused", recs[1]["reason"])
 
     def test_an_expect_that_fails_on_a_gone_machine_is_an_error_not_a_fail(self):
         m = Machine(self.serial, kill={"key:crash"})

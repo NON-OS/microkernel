@@ -38,7 +38,10 @@ the serial console printed since the row began:
 
 A row stops at its first step that does not happen; the next row starts all
 the same. Only a machine that is gone ends the run: its monitor socket
-closed, or QEMU saying it no longer runs the guest. The machine is asked
+closed, QEMU saying it no longer runs the guest, or the kernel printing on
+serial that it stopped for good (a [FATAL] or a panic line), which leaves
+QEMU running a guest that takes no more steps; a row that expected that
+very line keeps its own verdict. The machine is asked
 before a row is passed and when a step of it does not happen, so the row
 that lost the machine is the one recorded as an error, and the rows not yet
 taken are recorded as skipped, never left out. Each row writes into a
@@ -248,6 +251,19 @@ def expect(serial, offset, text, secs, clock=time.monotonic, sleep=time.sleep):
         sleep(0.5)
 
 
+# What the kernel prints as it stops for good (src/boot/stop.rs, the panic
+# handler, the fatal fault notice and the exception handlers): QEMU runs on,
+# but the guest takes no more steps.
+DEATH = re.compile(r"^[ \t]*(?:\[FATAL\] |\[PANIC |!!! KERNEL PANIC !!!)[^\r\n]*"
+                   r"|(?:KERNEL PANIC|SYSTEM HALTED): [^\r\n]*", re.MULTILINE)
+
+
+def kernel_death(text):
+    """The first line of `text` in which the kernel stopped for good, or None."""
+    m = DEATH.search(text)
+    return m.group(0).strip() if m else None
+
+
 # What a closed monitor socket raises: the machine is gone.
 GONE = (ConnectionError, BrokenPipeError, EOFError)
 # What QEMU's query-status says of a guest that cannot take another step.
@@ -279,7 +295,7 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
     full = [r.id for r in rows if (Path(out) / r.id).is_dir() and any((Path(out) / r.id).iterdir())]
     if full:
         raise RowsError(f"{out}: the folders of {', '.join(full)} hold files of an earlier run")
-    records, gone = [], dead
+    records, gone, seen = [], dead, size(serial)
     for row in rows:
         rowdir = Path(out) / row.id
         rowdir.mkdir(parents=True, exist_ok=True)
@@ -310,6 +326,16 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
                 if not ok:
                     status, failed, reason = "fail", i, "did not happen"
                     break
+            upto = size(serial)
+            death = None if gone else kernel_death(since(serial, seen, upto))
+            seen = upto
+            if death:
+                gone = f"the kernel stopped: {death}"
+                wanted = any(text_and_secs(s.partition(":")[2], "expect", EXPECT_SECS)[0] in death
+                             for s in row.steps if s.startswith("expect:"))
+                if not wanted:
+                    reason = f"the machine is gone: {gone}" + (f"; the step: {reason}" if reason else "")
+                    status, failed = "error", len(row.steps) - 1 if failed is None else failed
             if not gone and (why := alive(q)):
                 gone = why
                 reason = f"the machine is gone: {why}" + (f"; the step: {reason}" if reason else "")
