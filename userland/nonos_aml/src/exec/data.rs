@@ -37,10 +37,13 @@ impl<H: Host> Machine<'_, H> {
     }
 
     /// NumElements (or VarNumElements), then the initializers. A package
-    /// holds as many elements as it declares, or as it initializes if that
-    /// is more (unverified: the text's rule for too many initializers is not
-    /// to hand); the rest are uninitialized. A name in a package is a
-    /// reference to the object it names, or its own text if it names none.
+    /// holds exactly as many elements as it declares: initializers past
+    /// that count are not kept (ACPI 6.5, 19.6.101, calls more initializers
+    /// than NumElements an error; recalled, unverified), so a reader such as
+    /// _BIF's never sees an element the package does not declare, and those
+    /// it declares without an initializer are uninitialized. A name in a
+    /// package is a reference to the object it names, or its own text if it
+    /// names none.
     pub(crate) fn package(&mut self, aml: &mut Aml, t: u16, node: u32) -> Result<Object, Fault> {
         let n = aml.node(t, node);
         let count_node = aml.kid(t, node, 0);
@@ -49,17 +52,16 @@ impl<H: Host> Machine<'_, H> {
             _ => aml.imm(t, count_node),
         };
         let inits = aml.kids(t, aml.kid(t, node, 1));
-        let len = count.max(inits.len() as u64);
-        self.charge(len.saturating_mul(core::mem::size_of::<Object>() as u64), n.at)?;
-        let mut elems = Vec::with_capacity(len as usize);
-        for e in inits {
-            let v = match aml.node(t, e).op {
-                Op::NAME_STRING => self.element_name(aml, t, e),
-                _ => self.term(aml, t, e)?,
+        self.charge(count.saturating_mul(core::mem::size_of::<Object>() as u64), n.at)?;
+        let mut elems = Vec::with_capacity(count as usize);
+        for e in inits.iter().take(count as usize) {
+            let v = match aml.node(t, *e).op {
+                Op::NAME_STRING => self.element_name(aml, t, *e),
+                _ => self.term(aml, t, *e)?,
             };
             elems.push(v);
         }
-        elems.resize(len as usize, Object::Uninit);
+        elems.resize(count as usize, Object::Uninit);
         Ok(Object::package(elems))
     }
 }
