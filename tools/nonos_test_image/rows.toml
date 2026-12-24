@@ -129,16 +129,17 @@ id = "census-no-iommu"
 steps = "userland/hwreport_proofs/boot/census-no-iommu.steps"
 pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up expected=1 up=1", "regex:\\[CENSUS\\] usb held expected=0 up=0 why=no IOMMU, (only one storage and one display controller|no controller) may use DMA"]
 
-# A USB keyboard pulled out of the running machine, then its network cable
-# pulled and put back (usb_proofs/boot).
+# A USB keyboard and a USB stick pulled out of the running machine, then its
+# network cable pulled and put back, on a machine with no HDA (usb_proofs/boot).
 [[row]]
 id = "usb-kbd-unplug"
 steps = "userland/usb_proofs/boot/usb-kbd-unplug.steps"
 pass = ["line:[USB-HID-ENUM] HID device bound", "regex:\\[usb-hid\\] port [0-9]+: HID device unplugged, its slot is given back",
         "line:virtio-net: link down: the host reports no link on this network device",
         "line:[NET-CORE] link down, or its driver silent; no lease shown",
-        "line:[NET-CORE] link back; DHCP asks for the lease again"]
-machine = ["--lane", "iommu=intel", "--lane", "usb-kbd", "--fresh"]
+        "line:[NET-CORE] link back; DHCP asks for the lease again",
+        "line:[AUDIO] no output device, playback refused", "none:panicked at"]
+machine = ["--lane", "iommu=intel", "--lane", "usb-kbd", "--lane", "xhci-stick-pull", "--lane", "hda=none", "--fresh"]
 # The pull changes the machine for any row that would follow it.
 alone = true
 
