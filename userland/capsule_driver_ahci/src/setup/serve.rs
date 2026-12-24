@@ -65,7 +65,11 @@ pub(super) fn serve(mut w: Walk) -> AhciResult<Driver> {
     Line::new()
         .text(b"serving port ")
         .num(u64::from(cands[c.index].port))
-        .text(if c.fallback { b" (no NONOS on any disk): " } else { b" (NONOS): " })
+        .text(if c.fallback {
+            b" (no disk holds a system store; the first one found): "
+        } else {
+            b" (the system disk): "
+        })
         .text(block.names.model())
         .send();
     /*

@@ -49,11 +49,11 @@ pub const OUTPUT_REPLY_LEN: usize = HDR_LEN + STATUS_LEN + 8;
 const MESSAGES: [&str; 8] = [
     "Sound plays through this computer's speakers and headphone jack",
     "No sound hardware was found on this computer",
-    "This laptop's audio needs Intel's DSP firmware (SOF), which NONOS does not support",
+    "This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support",
     "The sound controller answered, but no sound chip (codec) is connected to it",
-    "Only HDMI or DisplayPort audio was found; NONOS plays through speakers, headphones and line out only",
-    "The sound chip has no speaker, headphone or line output NONOS can drive",
-    "This computer's audio runs through AMD's audio coprocessor (ACP), which NONOS does not support",
+    "Only HDMI or DisplayPort audio was found; NØNOS plays through speakers, headphones and line out only",
+    "The sound chip has no speaker, headphone or line output NØNOS can drive",
+    "This computer's audio runs through AMD's audio coprocessor (ACP), which NØNOS does not support",
     "The sound driver is not answering",
 ];
 
