@@ -19,6 +19,12 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+/// How deeply quotes, lists, emphasis and links nest. Past it a quote or a
+/// list reads as plain paragraphs and a marker as its text: each level is
+/// a frame of the parser and of every walk of the tree, and a page of a
+/// few kilobytes of `>` or `[` nested deep enough to end the reader.
+pub(crate) const MAX_NEST: usize = 32;
+
 /// A span of text inside a block.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Inline {

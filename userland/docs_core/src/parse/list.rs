@@ -21,7 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::block::{Block, ListItem};
-use crate::inline::parse_inline;
+use crate::inline::inline_at;
 
 /// The list marker on a line: its number for an ordered item, and the
 /// column the item text starts at.
@@ -39,7 +39,7 @@ pub(super) fn marker(line: &str) -> Option<(Option<u32>, usize)> {
 }
 
 /// A list from line `i`; returns the line after it.
-pub(super) fn list(lines: &[&str], mut i: usize, out: &mut Vec<Block>) -> usize {
+pub(super) fn list(lines: &[&str], mut i: usize, depth: usize, out: &mut Vec<Block>) -> usize {
     let indent = lines[i].len() - lines[i].trim_start().len();
     let (start, _) = marker(lines[i]).unwrap_or((None, 0));
     let mut items = Vec::new();
@@ -72,8 +72,8 @@ pub(super) fn list(lines: &[&str], mut i: usize, out: &mut Vec<Block>) -> usize 
             }
             i += 1;
         }
-        let children = super::parse_lines(&body);
-        items.push(ListItem { text: parse_inline(&text), children });
+        let children = super::parse_lines(&body, depth + 1);
+        items.push(ListItem { text: inline_at(&text, depth + 1), children });
         if i < lines.len() && lines[i].trim().is_empty() {
             let next = lines.get(i + 1).copied().unwrap_or("");
             let lead = next.len() - next.trim_start().len();

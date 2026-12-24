@@ -22,8 +22,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::block::Block;
-use crate::inline::parse_inline;
+use crate::block::{Block, MAX_NEST};
+use crate::inline::inline_at;
 
 mod leaf;
 mod list;
@@ -34,10 +34,12 @@ use leaf::{code, fence_of, heading, is_rule};
 /// Parse a whole page into blocks.
 pub fn parse(src: &str) -> Vec<Block> {
     let lines: Vec<&str> = src.lines().collect();
-    parse_lines(&lines)
+    parse_lines(&lines, 0)
 }
 
-pub(crate) fn parse_lines(lines: &[&str]) -> Vec<Block> {
+/// The blocks of `lines`, nested `depth` deep in quotes and lists.
+pub(crate) fn parse_lines(lines: &[&str], depth: usize) -> Vec<Block> {
+    let deep = depth >= MAX_NEST;
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
@@ -58,7 +60,7 @@ pub(crate) fn parse_lines(lines: &[&str]) -> Vec<Block> {
         } else if is_rule(t) {
             out.push(Block::Rule);
             i += 1;
-        } else if t.starts_with('>') {
+        } else if t.starts_with('>') && !deep {
             let mut inner = Vec::new();
             while i < lines.len() && lines[i].trim_start().starts_with('>') {
                 let s = lines[i].trim_start()[1..]
@@ -67,9 +69,9 @@ pub(crate) fn parse_lines(lines: &[&str]) -> Vec<Block> {
                 inner.push(s);
                 i += 1;
             }
-            out.push(Block::Quote(parse_lines(&inner)));
-        } else if list::marker(line).is_some() {
-            i = list::list(lines, i, &mut out);
+            out.push(Block::Quote(parse_lines(&inner, depth + 1)));
+        } else if list::marker(line).is_some() && !deep {
+            i = list::list(lines, i, depth, &mut out);
         } else if table::starts(lines, i) {
             i = table::table(lines, i, &mut out);
         } else {
@@ -81,7 +83,7 @@ pub(crate) fn parse_lines(lines: &[&str]) -> Vec<Block> {
                 para.push_str(lines[i].trim());
                 i += 1;
             }
-            out.push(Block::Paragraph(parse_inline(&para)));
+            out.push(Block::Paragraph(inline_at(&para, depth)));
         }
     }
     out
