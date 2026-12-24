@@ -10,5 +10,6 @@ mod relink;
 mod said;
 mod saved;
 mod tick;
+pub mod wifi_state;
 
 pub use tick::tick;

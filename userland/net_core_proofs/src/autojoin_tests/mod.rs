@@ -24,3 +24,4 @@ mod rejoin;
 mod said_tests;
 mod spoof;
 mod watch;
+mod wifi_state_tests;

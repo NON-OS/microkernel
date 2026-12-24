@@ -42,6 +42,12 @@ the code that ships.
   NetBIOS group, port or name appears in its source
   (`src/dns/discovery_tests.rs`, `src/dns/privacy_tests.rs`).
 
+- The Wi-Fi state the bar reads with no lease bound (`OP_WIFI`, 7, one
+  byte: 0 not known, 1 no card, 2 off, 3 searching, 4 joining, 5 joined) is
+  answered from a byte autojoin keeps where it already looks at the card,
+  with no driver call while net.core serves and no network name kept
+  (`src/autojoin_tests/wifi_state_tests.rs`).
+
 Not covered here: the rest of the capsule. The connection and port tables are in
 `net_proofs` (`core_table_tests.rs`).
 

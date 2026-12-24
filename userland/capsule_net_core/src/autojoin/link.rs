@@ -23,13 +23,18 @@ use nonos_wifi_client::{find, LinkEnded, SSID_MAX};
 use super::machine::{Machine, CALL_MS};
 use super::pin::after_look;
 use super::tick::say;
+use super::wifi_state::{of, set};
 
 /// The SSID the link was last seen up on, and its length.
 static UP_ON: Mutex<([u8; SSID_MAX], usize)> = Mutex::new(([0; SSID_MAX], 0));
 
 /// Look at the link and tell the machine; say so when a rejoin starts.
 pub(super) fn look(m: &mut Machine, now: i64) {
-    let link = find().and_then(|d| d.link_within(CALL_MS));
+    let driver = find();
+    let link = driver.as_ref().and_then(|d| d.link_within(CALL_MS));
+    if let Some(s) = of(driver.is_some(), false, false, link.as_ref().map(|l| l.associated)) {
+        set(s);
+    }
     if let Some(l) = link.as_ref().filter(|l| l.associated) {
         let ssid = l.ssid();
         let mut up = UP_ON.lock();

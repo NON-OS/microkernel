@@ -62,6 +62,18 @@ impl Driver {
         self.stage_within(STATUS_TIMEOUT_MS)
     }
 
+    /// `stage` and, from the Intel driver, whether its radio switch has the
+    /// radio off, read from the one status reply: for a caller that asks
+    /// both each pass (net_core) and must not ask twice. The switch is
+    /// `None` from any other driver.
+    pub fn stage_and_switch_within(&self, timeout_ms: u64) -> Option<(DriverStage, Option<bool>)> {
+        let mut resp = [0u8; WIFI_HDR + FLAGS_AT + 4];
+        let n = self.request(OP_STATUS, &[], &mut resp, timeout_ms)?;
+        let body = resp.get(WIFI_HDR..n).filter(|b| !b.is_empty())?;
+        let switch = self.is_intel().then(|| switch_off(body));
+        Some((DriverStage::from_code(body[0]), switch))
+    }
+
     /// `stage`, waiting at most `timeout_ms` for the answer: for a caller
     /// whose loop serves others (net_core) and must not wait out a busy driver.
     pub fn stage_within(&self, timeout_ms: u64) -> Option<DriverStage> {

@@ -50,6 +50,9 @@ pub mod autojoin_machine;
 // How an autojoin line and its reason reach the serial log.
 #[path = "../../capsule_net_core/src/autojoin/said.rs"]
 pub mod autojoin_said;
+// The Wi-Fi state the bar reads with no lease bound (OP_WIFI).
+#[path = "../../capsule_net_core/src/autojoin/wifi_state.rs"]
+pub mod wifi_state;
 
 // When to say DHCP has not given the bound interface a lease.
 #[path = "../../capsule_net_core/src/iface/lease_wait.rs"]
