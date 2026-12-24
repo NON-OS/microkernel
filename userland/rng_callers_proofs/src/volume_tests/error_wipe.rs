@@ -14,18 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The volume key on the stack is wiped on every way out of a format
-//! (format_volume.rs), not only the one that installs it: each is given a
+//! The volume key on the stack is wiped on every way out of a format and a
+//! session volume's open (format_volume.rs, session.rs), not only the one
+//! that installs it: each is given a
 //! buffer filled with a pattern, each error is forced in turn, and after
 //! each every byte of the buffer is zero. The installed state holds its own
 //! copy.
 
 use super::super::error::VolumeError;
 use super::super::format_volume::format_in;
+use super::super::session::open_session_in;
 use super::{open_key, turn};
 use crate::fs::blockfs::BlockFsError;
+use crate::hardware::block_device::BlockDeviceError;
 use crate::security::keyring_capsule::KeyringCapsuleError;
-use crate::stand_in::{keyring, rng, volume};
+use crate::stand_in::{keyring, ram, rng, volume};
 
 const FILL: u8 = 0xA5;
 
@@ -65,4 +68,42 @@ fn a_format_wipes_its_key_whichever_way_it_ends() {
     wiped(&key, "installed");
     let held = open_key().expect("the volume holds its key");
     assert_eq!(held.to_vec(), rng::given()[0], "the state holds the key drawn");
+}
+
+#[test]
+fn a_session_volume_wipes_its_key_whichever_way_it_ends() {
+    let _turn = turn();
+    for (from, only) in rng::cases(2) {
+        let mut key = filled();
+        rng::fail_at(Some(from), only);
+        assert_eq!(open_session_in(&mut key, false), Err(VolumeError::NoRandomness));
+        wiped(&key, "a draw refused");
+    }
+
+    let mut key = filled();
+    rng::fail_from(None);
+    ram::fail_start(true);
+    assert_eq!(
+        open_session_in(&mut key, false),
+        Err(VolumeError::Device(BlockDeviceError::OutOfRange))
+    );
+    wiped(&key, "the RAM disk did not start");
+    ram::fail_start(false);
+
+    let mut key = filled();
+    volume::fail_format(true);
+    assert_eq!(open_session_in(&mut key, false), Err(VolumeError::BlockFs(BlockFsError::NotFound)));
+    wiped(&key, "the format failed");
+    assert_eq!(open_key(), None);
+    volume::fail_format(false);
+
+    let mut key = filled();
+    rng::fail_from(None);
+    assert_eq!(open_session_in(&mut key, false), Ok(()));
+    wiped(&key, "installed");
+    assert_eq!(open_key().map(|k| k.to_vec()), Some(rng::given()[0].clone()));
+
+    let mut key = filled();
+    assert_eq!(open_session_in(&mut key, false), Ok(()), "a volume is already open");
+    wiped(&key, "already open");
 }

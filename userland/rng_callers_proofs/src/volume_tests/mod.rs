@@ -41,6 +41,7 @@ fn turn() -> MutexGuard<'static, ()> {
     crate::stand_in::block_io::set_keeping(false);
     crate::stand_in::keyring::refuse_store(false);
     crate::stand_in::volume::fail_format(false);
+    crate::stand_in::ram::fail_start(false);
     turn
 }
 

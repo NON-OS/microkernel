@@ -61,7 +61,7 @@ fn the_disk_s_volume_is_keyed_only_after_the_rule_said_disk() {
         "open_session_volume(!live)",
     );
     before(SWITCH, "open_session_volume(!live)", "if!live&&keeping(){keeping_on();returnNone;}");
-    before(SESSION, "*volume=Some(VolumeState{key,mount});", "keep_switch::HELD.store(held,");
+    before(SESSION, "*volume=Some(VolumeState{key:*key,mount});", "keep_switch::HELD.store(held,");
     before(PASS, "ifplace(true,crate::security::zerostate::keeping())==Place::Ram{", "set_window(");
 }
 
