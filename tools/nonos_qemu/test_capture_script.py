@@ -7,6 +7,7 @@ here and put in place by a boot command of its own: each return of the link
 is judged, and a return that fails, sent nothing or is missing fails the run
 even when the whole capture passes."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -18,8 +19,11 @@ from nonos_egress.selftest_frames import GUEST, arp, consensus, dhcp, hello, off
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/no_telemetry_qemu_capture.sh"
 
-# A pinned bootstrap gateway of the committed allow-list.
-GATEWAY = tcp((152, 53, 92, 255), 9000, b"\x00" * 40)
+# A pinned bootstrap gateway of the committed allow-list, read from it so
+# the frames follow the port it pins.
+PIN = next(p for p in json.loads((ROOT / "tools/nonos_egress/allowlist.json").read_text())["peers"]
+           if p["what"] == "Nym bootstrap gateway")
+GATEWAY = tcp(tuple(int(b) for b in PIN["ip"].split(".")), PIN["port"], b"\x00" * 40)
 LEASE = dhcp([(53, b"\x01"), (61, b"\x01" + GUEST), (55, b"\x01\x03\x06")])
 BACK = [LEASE, arp(GUEST), GATEWAY]
 LEAK = [LEASE, tcp((9, 9, 9, 9), 443, b"\x16\x03\x01")]
