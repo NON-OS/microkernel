@@ -134,6 +134,21 @@ fn tip_shot(words: &str, (w, h): (u32, u32)) -> Shot {
     Shot { w: cw, h: ch, px: shot }
 }
 
+/// NØNOS does not sleep in this release (S3 and suspend-to-idle ship off,
+/// capsule_acpi/src/suspend/switch.rs), so no title offers it: a row that
+/// did would do nothing. The sleep key says so instead (state/system_key.rs).
+#[test]
+fn no_title_offers_sleep() {
+    for rows in menubar_menu::every() {
+        for (label, _) in rows {
+            let l = label.to_ascii_lowercase();
+            for word in ["sleep", "suspend", "hibernate", "standby"] {
+                assert!(!l.contains(word), "{label:?} offers {word}");
+            }
+        }
+    }
+}
+
 /// The app's drop-down is the one drawn against goldens because no title
 /// drops down more rows; a longer one would need its own golden.
 #[test]
