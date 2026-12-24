@@ -38,11 +38,11 @@ SETTLE_GAP_S = 0.05
 
 # The driver's name opens its line, a word in brackets or `driver.x:` (a
 # bracket of figures before it, a timestamp, is not one). What it dropped is
-# the two words before "gets through again" or "is being dropped": touchpad
-# input, mouse input, pointer input, key presses.
+# the words before "gets through again" or "is being dropped": touchpad
+# input, mouse input, pointer input, key presses, key and pointer input.
 WHO = r"(\[[A-Za-z][^\]]*\]|driver\.\w+:) (?:[^;]*; )?"
-ENDED = re.compile(WHO + r"(\w+ \w+) gets? through again; (\d+) [\w ]*?were dropped")
-BEGAN = re.compile(WHO + r"(\w+ \w+) (?:is|are) being dropped")
+ENDED = re.compile(WHO + r"(\w+(?: \w+)+?) gets? through again; (\d+) [\w ]*?were dropped")
+BEGAN = re.compile(WHO + r"(\w+(?: \w+)+?) (?:is|are) being dropped")
 
 
 def schedule(secs, keys_per_s=12.0, pointer_hz=125.0, click_every_s=2.0,
