@@ -72,10 +72,7 @@ pub fn play_pcm(req: &Request, msg: &[u8], mixer: &mut Mixer, sink: &Sink, maste
 /// The format word a client sends is not kept: the mixer takes one format,
 /// S16 stereo at 48 kHz, and the stream was never read as anything else.
 pub fn stream_open(table: &mut StreamTable, owner: u32) -> (i32, u32) {
-    match table.open(owner) {
-        Some(id) => (E_OK, id),
-        None => (E_INVAL, 0),
-    }
+    super::streams::open_status(table.open(owner))
 }
 
 pub fn stream_feed(

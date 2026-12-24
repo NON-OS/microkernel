@@ -28,3 +28,8 @@ pub const OP_RESUME: u16 = 8;
 pub const E_OK: i32 = 0;
 pub const E_INVAL: i32 = -22;
 pub const E_AGAIN: i32 = -11;
+/// A stream open with every stream the server holds taken, or the caller's
+/// share of them: a reason of its own, not a malformed request.
+pub const E_BUSY: i32 = -16;
+/// What a player says when its open was refused with E_BUSY.
+pub const STREAMS_TAKEN: &str = "every audio stream is in use: close another player and try again";

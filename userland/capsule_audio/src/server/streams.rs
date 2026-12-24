@@ -22,6 +22,17 @@ pub const PER_OWNER: usize = MAX_STREAMS / 2;
 pub const E_OK: i32 = 0;
 pub const E_AGAIN: i32 = -11;
 pub const E_INVAL: i32 = -22;
+/// Every stream taken, or the caller's share (nonos_audio_proto::E_BUSY).
+pub const E_BUSY: i32 = -16;
+
+/// The answer of a stream open: its id, or E_BUSY when no slot was free to
+/// the caller, which the player says in words rather than as a refusal.
+pub fn open_status(opened: Option<u32>) -> (i32, u32) {
+    match opened {
+        Some(id) => (E_OK, id),
+        None => (E_BUSY, 0),
+    }
+}
 
 /*
  * A stream answers only the client that opened it. Ids are sequential, so
