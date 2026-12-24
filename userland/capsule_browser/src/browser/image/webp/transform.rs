@@ -35,7 +35,7 @@ pub(super) fn apply_all(
     mut px: Vec<u32>,
     mut w: usize,
     h: usize,
-) -> (Vec<u32>, usize) {
+) -> Option<(Vec<u32>, usize)> {
     for t in transforms.into_iter().rev() {
         match t {
             Transform::Predictor { data, bits, dw } => {
@@ -44,10 +44,10 @@ pub(super) fn apply_all(
             Transform::Color { data, bits, dw } => color_tf::apply(&mut px, w, h, &data, bits, dw),
             Transform::SubtractGreen => green_tf::apply(&mut px),
             Transform::ColorIndex { pal, orig_w } => {
-                px = indexing::apply(&px, w, h, orig_w, &pal);
+                px = indexing::apply(&px, w, h, orig_w, &pal)?;
                 w = orig_w;
             }
         }
     }
-    (px, w)
+    Some((px, w))
 }

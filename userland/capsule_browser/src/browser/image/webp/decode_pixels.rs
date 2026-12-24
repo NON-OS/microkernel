@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use super::bitread::BitReader;
@@ -37,7 +36,11 @@ pub(super) fn decode_pixels(
     cache: &mut Option<ColorCache>,
 ) -> Option<Vec<u32>> {
     let total = xsize.checked_mul(ysize)?;
-    let mut px = vec![0u32; total];
+    // Up to the 4,000,000 pixels vp8l.rs admits, reserved so that a heap
+    // that cannot hold them refuses the image rather than ending the browser.
+    let mut px = Vec::new();
+    px.try_reserve_exact(total).ok()?;
+    px.resize(total, 0u32);
     let mut i = 0usize;
     while i < total {
         let g = pick(groups, meta, i % xsize, i / xsize)?;
