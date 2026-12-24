@@ -23,7 +23,8 @@ use alloc::vec::Vec;
 use super::super::census::marks::AUTHORITY_PUBLISHER;
 use super::super::census::rule::grew;
 use super::super::firmware::{is_firmware, FIRMWARE_LABEL};
-use super::facts::{Listed, Named, Outside, Programs, Tree, Unlisted};
+use super::chain::DEVELOPMENT;
+use super::facts::{Keys, Listed, Named, Outside, Programs, Tree, Unlisted};
 use super::state::State::{self, Failed, NotChecked, NotCovered, Proven, Stated, Unread};
 use super::step::{Item, Step};
 use super::text::{after_boot, count, hex};
@@ -31,6 +32,9 @@ use super::text::{after_boot, count, hex};
 /// The word of a program the kernel found in the tree of the release, and of
 /// the line over them when all are.
 pub const IN_RELEASE: &str = "In the release";
+/// The same when the keys of that tree were not said to be the ones of a
+/// release.
+pub const IN_TREE: &str = "In the signed tree";
 /// The word of that line when a program runs that is not in it.
 pub const OUTSIDE: &str = "Not all in it";
 
@@ -51,8 +55,8 @@ pub struct Row {
 }
 
 /// Every program, the ones that need a look first, then in pid order.
-pub fn rows(p: &Programs, kernel_proven: bool) -> Vec<Row> {
-    let mut rows: Vec<Row> = p.listed.iter().map(|l| listed(l, kernel_proven)).collect();
+pub fn rows(p: &Programs, kernel_proven: bool, keys: Keys) -> Vec<Row> {
+    let mut rows: Vec<Row> = p.listed.iter().map(|l| listed(l, kernel_proven, keys)).collect();
     rows.extend(p.unlisted.iter().map(unlisted));
     rows.sort_by_key(|r| (r.state != Failed, r.pid));
     rows
@@ -69,8 +73,8 @@ fn started(n: Option<&Named>) -> Option<String> {
     n.and_then(|n| n.started_ms).map(after_boot)
 }
 
-fn listed(l: &Listed, kernel_proven: bool) -> Row {
-    let (state, word, reason) = admission(l, kernel_proven);
+fn listed(l: &Listed, kernel_proven: bool, keys: Keys) -> Row {
+    let (state, word, reason) = admission(l, kernel_proven, keys);
     let name = if is_firmware(l.pid) {
         String::from_utf8_lossy(FIRMWARE_LABEL).to_string()
     } else {
@@ -89,13 +93,29 @@ fn listed(l: &Listed, kernel_proven: bool) -> Row {
     }
 }
 
-fn admission(l: &Listed, kernel_proven: bool) -> (State, &'static str, &'static str) {
+/// The word of what the kernel found in its tree.
+fn found(keys: Keys) -> &'static str {
+    match keys {
+        Keys::Release => IN_RELEASE,
+        Keys::Unsaid | Keys::Development => IN_TREE,
+    }
+}
+
+/// The same inside a sentence.
+fn inside(keys: Keys) -> &'static str {
+    match keys {
+        Keys::Release => "in the release",
+        Keys::Unsaid | Keys::Development => "in the signed tree",
+    }
+}
+
+fn admission(l: &Listed, kernel_proven: bool, keys: Keys) -> (State, &'static str, &'static str) {
     if is_firmware(l.pid) {
         return (
             Stated,
             "Measured",
             "Not a program. The kernel measured the tables of the firmware before it ran any of \
-             their code. No release tree lists them, so there is nothing to prove them against.",
+             their code. No signed tree lists them, so there is nothing to prove them against.",
         );
     }
     let Some(live) = &l.live else {
@@ -103,11 +123,11 @@ fn admission(l: &Listed, kernel_proven: bool) -> (State, &'static str, &'static 
         return (NotCovered, "Not running", why);
     };
     if l.authority == AUTHORITY_PUBLISHER {
-        let why = "The signature of its publisher let it run. It is not in the release.";
+        let why = "The signature of its publisher let it run. It is not in the signed tree.";
         return (NotCovered, "Signature only", why);
     }
     if l.authority != 0 {
-        let why = "A person let this program in on this machine. It is not in the release.";
+        let why = "A person let this program in on this machine. It is not in the signed tree.";
         return (NotCovered, "Enrolled here", why);
     }
     if grew(l.caps, live.caps) {
@@ -118,9 +138,9 @@ fn admission(l: &Listed, kernel_proven: bool) -> (State, &'static str, &'static 
         let why = "The kernel admitted it, but the kernel itself is not proven on this boot.";
         return (NotCovered, "Not covered", why);
     }
-    let why = "Before it ran, the kernel measured it and found it in the signed release tree, \
+    let why = "Before it ran, the kernel measured it and found it in the signed tree, \
                with the capabilities it holds. No STARK proof covers a program.";
-    (Proven, IN_RELEASE, why)
+    (Proven, found(keys), why)
 }
 
 fn unlisted(u: &Unlisted) -> Row {
@@ -158,8 +178,8 @@ fn unlisted(u: &Unlisted) -> Row {
 }
 
 /// The line over all of them: a pass only when a proven kernel found every
-/// program in the signed release tree and the list is whole.
-pub fn step(p: Option<&Programs>, tree: Option<&Tree>, kernel_proven: bool) -> Step {
+/// program in the signed tree and the list is whole.
+pub fn step(p: Option<&Programs>, tree: Option<&Tree>, kernel_proven: bool, keys: Keys) -> Step {
     let step = |state, result: &str, why: &str| Step::new(Item::Programs, state, result, why);
     let Some(p) = p else {
         return step(Unread, "", "The list of programs could not be read whole.");
@@ -184,33 +204,37 @@ pub fn step(p: Option<&Programs>, tree: Option<&Tree>, kernel_proven: bool) -> S
         (NotChecked, all, "The kernel checked no program against a tree in this boot.")
     } else if c.signed_only > 0 || c.enrolled > 0 {
         let why = if c.signed_only > 0 {
-            "Not every program is in the release. Some run on the signature of their publisher."
+            "Not every program is in the signed tree. Some run on the signature of their publisher."
         } else {
-            "Not every program is in the release. A person let some in on this machine."
+            "Not every program is in the signed tree. A person let some in on this machine."
         };
-        (NotCovered, format!("{} of {} in the release", c.vendor, c.admitted), why)
+        (NotCovered, format!("{} of {} {}", c.vendor, c.admitted, inside(keys)), why)
+    } else if !kernel_proven && keys == Keys::Development {
+        let why = "The kernel admitted every program, and a development key signed that kernel.";
+        (NotCovered, all, why)
     } else if !kernel_proven {
         let why = "The kernel admitted every program, but the kernel itself is not proven.";
         (NotCovered, all, why)
     } else if c.sandboxed > 0 {
         let n = count(c.sandboxed as usize, "Linux program");
-        let why = "Every program with authority is in the release. A Linux program without any \
-                   was not measured.";
+        let why = "Every program with authority is in the signed tree. A Linux program without \
+                   any was not measured.";
         (NotCovered, format!("{all}, and {n}"), why)
     } else if c.grown > 0 {
         (NotChecked, all, "A program holds a capability the kernel did not admit it with.")
     } else if c.starting > 0 {
         (NotChecked, all, "A program is starting now and has no entry yet.")
     } else {
-        let why = "Before each program ran, the kernel measured it and found it in the signed \
-                   release tree. No STARK proof covers a program.";
+        let why = "Before each program ran, the kernel measured it and found it in the \
+                   signed tree. No STARK proof covers a program.";
         (Proven, all, why)
     };
     let outside = c.signed_only + c.enrolled > 0 || (kernel_proven && c.sandboxed > 0);
     let said = step(state, &result, why);
     shown(match state {
-        Proven => said.worded(IN_RELEASE),
+        Proven => said.worded(found(keys)),
         NotCovered if outside => said.worded(OUTSIDE),
+        NotCovered if keys == Keys::Development => said.worded(DEVELOPMENT),
         _ => said,
     })
 }

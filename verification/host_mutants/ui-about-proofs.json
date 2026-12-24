@@ -486,8 +486,8 @@
   {
     "name": "a-development-key-is-a-release",
     "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
-    "old": "(1, PATH_ONLY) =>",
-    "new": "(1, 3) =>",
+    "old": "(1, Keys::Development) =>",
+    "new": "(9, Keys::Development) =>",
     "crate": "userland/attest_doc_proofs",
     "test": "tests",
     "args": [
@@ -829,6 +829,50 @@
     "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
     "old": "step(NotCovered, &compared, why).worded(\"Disk only\")",
     "new": "step(Proven, &compared, why)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "release-keys-are-believed-from-any-loader",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/facts.rs",
+    "old": "if matches!(self.loader, Some(Loader::Measured { .. })) =>",
+    "new": "if self.loader != Some(Loader::NotYet) =>",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "development-keys-are-read-as-a-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/facts.rs",
+    "old": "Some(Rollback::Checked { keys: Keys::Development, .. }) => Keys::Development,",
+    "new": "Some(Rollback::Checked { keys: Keys::Development, .. }) => Keys::Release,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "unnamed-keys-are-read-as-a-release",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/facts.rs",
+    "old": "            _ => Keys::Unsaid,",
+    "new": "            _ => Keys::Release,",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "title-forgets-the-development-keys",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/verdict.rs",
+    "old": "is_some_and(|s| s.word == DEVELOPMENT)",
+    "new": "is_some_and(|s| s.word.is_empty())",
     "crate": "userland/attest_doc_proofs",
     "test": "tests",
     "args": [

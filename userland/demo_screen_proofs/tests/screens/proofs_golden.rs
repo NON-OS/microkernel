@@ -42,6 +42,7 @@ fn the_proofs_screens_are_the_ones_looked_at() {
     check("proofs_verified", &drawn(scenes::verified, &[], (1280, 720)));
     check("proofs_no_tpm", &drawn(scenes::no_tpm, &[], hd));
     check("proofs_development", &drawn(scenes::development, &[], hd));
+    check("proofs_own_keys", &drawn(scenes::own_keys, &[], hd));
     check("proofs_refused", &drawn(scenes::refused, &[], hd));
     check("proofs_silent", &drawn(scenes::silent, &[], hd));
     check("proofs_programs", &drawn(scenes::crowded, &list, hd));

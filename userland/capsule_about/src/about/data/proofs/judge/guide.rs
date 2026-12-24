@@ -71,7 +71,7 @@ pub const fn guide(item: Item) -> Guide {
         Item::Proof => Guide {
             title: "STARK proof",
             checked: "The loader verified a STARK proof that the measurement of this kernel is in \
-                      the tree of kernels the release enrolled.",
+                      the signed tree of kernels.",
             against: "The kernel tree root built into the loader.",
             limits: "It proves which kernel runs. It does not prove that the kernel behaves, and \
                      it says nothing about a root the loader did not hold.",
@@ -92,7 +92,7 @@ pub const fn guide(item: Item) -> Guide {
             title: "Programs",
             checked: "The kernel measures each program before it runs and checks a path from that \
                       measurement and its capabilities to a signed root.",
-            against: "The root of the release tree the kernel carries.",
+            against: "The root of the signed tree the kernel carries.",
             limits: "No STARK proof covers a program: the kernel checks a hash path. It shows \
                      which program runs, not that the program behaves.",
             elsewhere: "With the program and its trailer from the release:",

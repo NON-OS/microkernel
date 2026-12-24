@@ -20,7 +20,7 @@
 use alloc::format;
 use alloc::string::ToString;
 
-use super::facts::{Facts, Keeper, Loader, Record, Rollback, Tree};
+use super::facts::{Facts, Keeper, Keys, Loader, Record, Rollback, Tree};
 use super::signed::Signed;
 use super::state::State::{Failed, NotChecked, NotCovered, Proven, Unread};
 use super::step::{Item, Step};
@@ -104,13 +104,17 @@ fn heard(f: &Facts, step: Step) -> Step {
 pub fn signature(f: &Facts) -> Step {
     let step = |state, result: &str, why: &str| Step::new(Item::Signature, state, result, why);
     let Some(r) = &f.record else { return step(Unread, "", SILENT) };
-    let said = match (r.signature, r.proof) {
-        (1, PATH_ONLY) => {
-            let why = "This is a development kernel. The key that signed it is not the one of a \
-                       release.";
+    let said = match (r.signature, f.keys()) {
+        (1, Keys::Development) => {
+            let why = "A development key signed this kernel. It is not the key of a release.";
             step(NotCovered, "key in the loader", why).worded(DEVELOPMENT)
         }
-        (1, _) => {
+        (1, Keys::Unsaid) => {
+            let why = "The loader checked the signature of the kernel image and did not say \
+                       whose key it is.";
+            step(Proven, "key in the loader", why)
+        }
+        (1, Keys::Release) => {
             let why = "The loader checked the signature of the kernel image before it started it.";
             step(Proven, "key in the loader", why)
         }
@@ -124,7 +128,7 @@ pub fn signature(f: &Facts) -> Step {
 pub fn rollback(f: &Facts) -> Step {
     let step = |state, result: &str, why: &str| Step::new(Item::Rollback, state, result, why);
     let (keeper, index, floor) = match f.rollback {
-        Some(Rollback::Checked { keeper, index, floor }) => (keeper, index, floor),
+        Some(Rollback::Checked { keeper, index, floor, .. }) => (keeper, index, floor),
         Some(Rollback::Unsaid) => {
             let why = "The loader handed over no result of its rollback check.";
             return step(NotChecked, "", why).worded("Not reported");
@@ -134,7 +138,7 @@ pub fn rollback(f: &Facts) -> Step {
     let compared = format!("{index}, floor {floor}");
     let said = match keeper {
         Keeper::Nobody => {
-            let why = "This machine keeps no rollback floor, so an older signed release would \
+            let why = "This machine keeps no rollback floor, so an older signed kernel would \
                        start too.";
             return step(NotChecked, &index.to_string(), why)
                 .worded("No floor")
@@ -170,7 +174,7 @@ pub fn proof(f: &Facts) -> Step {
             step(
                 Proven,
                 &short(&t.root),
-                "The loader verified a STARK proof that this kernel is in the release tree.",
+                "The loader verified a STARK proof that this kernel is in the signed tree.",
             ),
             &t,
         ),
@@ -208,6 +212,10 @@ pub fn kernel(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 
     let under = [signature(f), proof(f)];
     let says = under.iter().all(|s| s.word == LOADER_SAYS);
     if !says && !under.iter().all(Step::proven) {
+        if under[0].word == DEVELOPMENT {
+            let why = "A development key signed this kernel, so it is not a release.";
+            return shown(step(NotCovered, &short, why).worded(DEVELOPMENT));
+        }
         let why = "The measurement is the one the loader took. It counts as proven only when \
                    the signature and the STARK proof both hold.";
         return shown(step(NotCovered, &short, why));

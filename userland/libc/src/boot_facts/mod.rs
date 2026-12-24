@@ -22,4 +22,4 @@ mod call;
 mod record;
 
 pub use call::{boot_facts, mk_boot_facts};
-pub use record::{parse_boot_facts, FloorKeeper, RollbackRecord, BOOT_FACTS_LEN};
+pub use record::{parse_boot_facts, FloorKeeper, KeyClass, RollbackRecord, BOOT_FACTS_LEN};

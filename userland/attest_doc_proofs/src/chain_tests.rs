@@ -104,7 +104,9 @@ fn rolled(rollback: Option<Rollback>) -> Step {
 
 #[test]
 fn the_rollback_line_shows_the_index_and_the_floor_the_tpm_kept() {
-    let at = |keeper, index, floor| rolled(Some(Rollback::Checked { keeper, index, floor }));
+    let at = |keeper, index, floor| {
+        rolled(Some(Rollback::Checked { keeper, index, floor, keys: Keys::Release }))
+    };
     for (index, floor) in [(14, 13), (14, 14), (1, 0), (u64::MAX, u64::MAX)] {
         let s = at(Keeper::Tpm, index, floor);
         assert_eq!(says(&s), (Proven, "Proven"));
@@ -120,7 +122,12 @@ fn the_rollback_line_shows_the_index_and_the_floor_the_tpm_kept() {
 
 #[test]
 fn a_rollback_check_with_no_floor_or_no_record_is_no_pass() {
-    let none = rolled(Some(Rollback::Checked { keeper: Keeper::Nobody, index: 14, floor: 0 }));
+    let none = rolled(Some(Rollback::Checked {
+        keeper: Keeper::Nobody,
+        index: 14,
+        floor: 0,
+        keys: Keys::Release,
+    }));
     assert_eq!((says(&none), &none.result[..]), ((NotChecked, "No floor"), "14"));
     assert_eq!(says(&rolled(Some(Rollback::Unsaid))), (NotChecked, "Not reported"));
     assert_eq!(says(&rolled(None)), (Unread, "Not readable"));

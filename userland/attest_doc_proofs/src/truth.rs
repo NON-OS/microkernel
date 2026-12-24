@@ -101,10 +101,24 @@ fn told(l: &Option<Loader>, held: Said) -> Said {
     }
 }
 
+/// Whose keys the window may name.
+fn keys(f: &Facts) -> Keys {
+    let path = f.record.is_some_and(|r| r.proof == 2);
+    match (f.rollback, f.loader) {
+        _ if path => Keys::Development,
+        (None | Some(Rollback::Unsaid), _) => Keys::Unsaid,
+        (Some(Rollback::Checked { keys: Keys::Release, .. }), Some(Loader::Measured { .. })) => {
+            Keys::Release
+        }
+        (Some(Rollback::Checked { keys: Keys::Development, .. }), _) => Keys::Development,
+        (Some(Rollback::Checked { keys: Keys::Release | Keys::Unsaid, .. }), _) => Keys::Unsaid,
+    }
+}
+
 fn signature(f: &Facts) -> Said {
     let Some(r) = f.record else { return (Unread, "Not readable") };
-    let held = match (r.signature, r.proof) {
-        (1, 2) => (NotCovered, "Development key"),
+    let held = match (r.signature, keys(f)) {
+        (1, Keys::Development) => (NotCovered, "Development key"),
         (1, _) => (Proven, "Proven"),
         _ => (Failed, "Failed"),
     };
@@ -127,6 +141,9 @@ fn kernel(f: &Facts, s: &Signed) -> Said {
     if r.kernel == [0; 32] {
         return (NotChecked, "Not checked");
     }
+    if signature(f).1 == "Development key" {
+        return (NotCovered, "Development key");
+    }
     let claimed = r.signature == 1 && r.proof == 1 && r.attested == 1;
     let claimed = claimed && f.trees.is_some_and(|t| rooted(t.kernel));
     if !claimed || heard(&f.loader) == Err("Not covered") {
@@ -139,17 +156,19 @@ fn kernel(f: &Facts, s: &Signed) -> Said {
     }
 }
 
-fn programs_line(l: List, tree: bool, kernel: bool) -> Said {
+fn programs_line(l: List, tree: bool, kernel: bool, keys: Keys) -> Said {
     match l {
         List::Silent | List::Full => (Unread, "Not readable"),
         List::Rogue => (Failed, "Failed"),
         List::Empty => (NotChecked, "Not checked"),
         _ if !tree => (NotChecked, "Not checked"),
         List::Signature | List::Enrolled => (NotCovered, "Not all in it"),
+        _ if !kernel && keys == Keys::Development => (NotCovered, "Development key"),
         _ if !kernel => (NotCovered, "Not covered"),
         List::Linux => (NotCovered, "Not all in it"),
         List::Starting | List::Grown => (NotChecked, "Not checked"),
-        List::Release => (Proven, "In the release"),
+        List::Release if keys == Keys::Release => (Proven, "In the release"),
+        List::Release => (Proven, "In the signed tree"),
     }
 }
 
@@ -239,7 +258,9 @@ pub fn said(item: Item, f: &Facts, l: List, s: &Signed) -> Said {
         },
         Item::Proof => return proof(f),
         Item::Kernel => kernel(f, s),
-        Item::Programs => programs_line(l, f.trees.is_some_and(|t| rooted(t.capsule)), sound),
+        Item::Programs => {
+            programs_line(l, f.trees.is_some_and(|t| rooted(t.capsule)), sound, keys(f))
+        }
         Item::Document => document(f, s),
         Item::Route => route(f, l),
         Item::Memory => memory(f, s),
@@ -268,14 +289,23 @@ pub fn title(f: &Facts, l: List, s: &Signed) -> &'static str {
     if failed(&Item::Memory) {
         return "Device memory is open on this machine.";
     }
+    if is(Item::Signature).1 == "Development key" {
+        return "This machine runs on development keys, not a release.";
+    }
+    let release = keys(f) == Keys::Release;
     match (is(Item::Kernel), is(Item::Programs)) {
-        ((Proven, _), (Proven, _)) if is(Item::Document).0 == Proven => {
-            "This machine runs a proven kernel and only release programs."
-        }
-        ((Proven, _), (Proven, _)) => "The kernel is proven and every program is in the release.",
-        ((Proven, _), (_, "Not all in it")) => {
-            "The kernel is proven. Not every program is in the release."
-        }
+        ((Proven, _), (Proven, _)) if is(Item::Document).0 == Proven => match release {
+            true => "This machine runs a proven kernel and only release programs.",
+            false => "This machine runs a proven kernel and only programs it checked.",
+        },
+        ((Proven, _), (Proven, _)) => match release {
+            true => "The kernel is proven and every program is in the release.",
+            false => "The kernel is proven and every program was checked.",
+        },
+        ((Proven, _), (_, "Not all in it")) => match release {
+            true => "The kernel is proven. Not every program is in the release.",
+            false => "The kernel is proven. Not every program is in the signed tree.",
+        },
         ((Proven, _), _) => "The kernel is proven. The programs could not all be checked.",
         ((_, "Loader says so"), _) if f.loader.is_some() => {
             "The loader says this is proven. Nothing measured the loader."

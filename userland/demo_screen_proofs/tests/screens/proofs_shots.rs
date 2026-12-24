@@ -42,10 +42,11 @@ fn the_board_draws_in_a_window_and_enlarged_on_every_size() {
 #[test]
 fn every_kind_of_boot_and_every_page_draws() {
     let _alone = super::frame::alone();
-    let boots: [(&str, fn()); 6] = [
+    let boots: [(&str, fn()); 7] = [
         ("verified", scenes::verified),
         ("no-tpm", scenes::no_tpm),
         ("development", scenes::development),
+        ("own-keys", scenes::own_keys),
         ("refused", scenes::refused),
         ("crowded", scenes::crowded),
         ("silent", scenes::silent),

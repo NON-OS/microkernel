@@ -20,7 +20,7 @@
 #[path = "../../../libc/src/boot_facts/record.rs"]
 mod record;
 
-pub use record::{parse_boot_facts, FloorKeeper, RollbackRecord, BOOT_FACTS_LEN};
+pub use record::{parse_boot_facts, FloorKeeper, KeyClass, RollbackRecord, BOOT_FACTS_LEN};
 
 pub fn boot_facts() -> Option<RollbackRecord> {
     crate::scene::get(|s| s.rollback)

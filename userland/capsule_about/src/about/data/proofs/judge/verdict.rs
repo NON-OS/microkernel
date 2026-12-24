@@ -21,7 +21,8 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::chain::LOADER_SAYS;
+use super::chain::{DEVELOPMENT, LOADER_SAYS};
+use super::facts::Keys;
 use super::programs::OUTSIDE;
 use super::share::Share;
 use super::state::State;
@@ -78,12 +79,16 @@ fn list(names: &[&str]) -> String {
 
 /// What no check on this machine can show.
 const NEWEST: &str = "Whether this is the newest release is not shown.";
+/// The same when the loader did not name the keys.
+const WHOSE: &str = "Whose keys signed this kernel is not shown.";
 
-/// The step the title turns on: what failed, else what is missing, and the
+/// The step the title turns on: what failed, else a
+/// development key, else what is missing, and the
 /// rollback check last, which many machines have no floor for.
 fn decisive<'a>(all: &[&'a Step]) -> Option<&'a Step> {
     let first = |keep: &dyn Fn(&Step) -> bool| all.iter().copied().find(|s| keep(s));
     first(&|s| s.state == State::Failed)
+        .or_else(|| first(&|s| s.word == DEVELOPMENT))
         .or_else(|| first(&|s| !s.proven() && s.item != Item::Rollback))
         .or_else(|| first(&|s| !s.proven()))
 }
@@ -96,7 +101,7 @@ fn first_sentence(text: &str) -> &str {
 /// about the machine have their own lines: they never lift the title. Open
 /// device memory brings it down, and any other that failed is named here,
 /// since its line may be below the window.
-pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
+pub fn verdict(chain: &[Step], document: &Step, facts: &[Step], keys: Keys) -> Verdict {
     let open_memory = |s: &&Step| s.item == Item::Memory && s.state == State::Failed;
     let all: Vec<&Step> = chain
         .iter()
@@ -110,7 +115,7 @@ pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
     let failed = named(&|s| s.state == State::Failed);
     let open = named(&|s| !s.proven() && s.state != State::Failed);
     let (tone, title) = match failed.is_empty() {
-        true => title(chain, document),
+        true => title(chain, document, keys),
         false if facts.iter().any(|s| open_memory(&s)) && failed.len() == 1 => {
             (Tone::Failed, "Device memory is open on this machine.")
         }
@@ -120,7 +125,8 @@ pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
         true => String::from("Nothing here is proven."),
         false => format!("Checked: {}.", list(&proven)),
     };
-    let because = decisive(&all).map_or(NEWEST, |s| first_sentence(&s.reason));
+    let newest = if keys == Keys::Release { NEWEST } else { WHOSE };
+    let because = decisive(&all).map_or(newest, |s| first_sentence(&s.reason));
     let open = match (tone, failed.is_empty()) {
         // At most the rollback is left, and its own sentence says what that is.
         (Tone::Proven, _) => String::from(because),
@@ -137,19 +143,31 @@ pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
 }
 
 /// The title of a boot where nothing failed.
-fn title(chain: &[Step], document: &Step) -> (Tone, &'static str) {
+fn title(chain: &[Step], document: &Step, keys: Keys) -> (Tone, &'static str) {
     let of = |item| chain.iter().find(|s| s.item == item);
     let holds = |item| of(item).is_some_and(Step::proven);
     // The title is about which kernel runs, not how old it is, so a machine
     // without a rollback floor names that and keeps the title.
     let whole = chain.iter().all(|s| s.proven() || s.item == Item::Rollback) && !chain.is_empty();
+    let release = keys == Keys::Release;
     if whole && document.proven() {
-        return (Tone::Proven, "This machine runs a proven kernel and only release programs.");
+        let title = match release {
+            true => "This machine runs a proven kernel and only release programs.",
+            false => "This machine runs a proven kernel and only programs it checked.",
+        };
+        return (Tone::Proven, title);
     }
-    let title = if whole {
+    let title = if of(Item::Signature).is_some_and(|s| s.word == DEVELOPMENT) {
+        "This machine runs on development keys, not a release."
+    } else if whole && release {
         "The kernel is proven and every program is in the release."
+    } else if whole {
+        "The kernel is proven and every program was checked."
     } else if holds(Item::Kernel) && of(Item::Programs).is_some_and(|s| s.word == OUTSIDE) {
-        "The kernel is proven. Not every program is in the release."
+        match release {
+            true => "The kernel is proven. Not every program is in the release.",
+            false => "The kernel is proven. Not every program is in the signed tree.",
+        }
     } else if holds(Item::Kernel) {
         "The kernel is proven. The programs could not all be checked."
     } else if of(Item::Kernel).is_some_and(|s| s.word == LOADER_SAYS)

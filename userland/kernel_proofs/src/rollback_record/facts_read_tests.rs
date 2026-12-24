@@ -18,7 +18,9 @@
 //! and no other bytes read as one.
 
 use super::facts_record::{encode, FACTS_LEN};
-use super::libc_facts_record::{parse_boot_facts, FloorKeeper, RollbackRecord, BOOT_FACTS_LEN};
+use super::libc_facts_record::{
+    parse_boot_facts, FloorKeeper, KeyClass, RollbackRecord, BOOT_FACTS_LEN,
+};
 use super::rollback_rule::{RollbackFacts, RollbackRefusal};
 
 fn facts(state: u8) -> RollbackFacts {
@@ -29,9 +31,10 @@ fn facts(state: u8) -> RollbackFacts {
 fn a_program_reads_the_index_and_floor_the_kernel_wrote() {
     assert_eq!(BOOT_FACTS_LEN, FACTS_LEN);
     let keepers = [FloorKeeper::Nobody, FloorKeeper::Disk, FloorKeeper::Tpm];
+    let keys = KeyClass::Release;
     for (state, keeper) in (0u8..).zip(keepers) {
         let read = parse_boot_facts(&encode(Some(Ok(facts(state))), true, 6));
-        let want = RollbackRecord::Checked { keeper, index: 14, floor: u64::MAX - 1 };
+        let want = RollbackRecord::Checked { keeper, index: 14, floor: u64::MAX - 1, keys };
         assert_eq!(read, Some(want));
     }
     assert_eq!(parse_boot_facts(&encode(None, true, 9)), Some(RollbackRecord::Absent));
@@ -40,9 +43,21 @@ fn a_program_reads_the_index_and_floor_the_kernel_wrote() {
 }
 
 #[test]
+fn a_program_reads_whose_keys_signed_the_kernel() {
+    let classes = [KeyClass::Unsaid, KeyClass::Release, KeyClass::Development];
+    for (key_class, want) in (0u8..).zip(classes) {
+        let facts = RollbackFacts { key_class, ..facts(2) };
+        match parse_boot_facts(&encode(Some(Ok(facts)), true, 0)) {
+            Some(RollbackRecord::Checked { keys, .. }) => assert_eq!(keys, want),
+            other => panic!("{other:?}"),
+        }
+    }
+}
+
+#[test]
 fn bytes_no_kernel_writes_are_not_read_as_a_record() {
     let good = encode(Some(Ok(facts(2))), true, 0);
-    for (at, value) in [(0, 2), (2, 33), (4, 3), (25, 3), (26, 1), (31, 1)] {
+    for (at, value) in [(0, 2), (2, 33), (4, 3), (24, 3), (25, 3), (26, 1), (31, 1)] {
         let mut r = good;
         r[at] = value;
         assert_eq!(parse_boot_facts(&r), None, "byte {at}");

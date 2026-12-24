@@ -198,3 +198,26 @@ fn a_program_is_a_pass_only_in_the_release_and_as_it_was_admitted() {
         assert_eq!((r.state, r.word), want);
     }
 }
+
+#[test]
+fn every_key_class_says_what_the_table_allows() {
+    let classes = [Keys::Unsaid, Keys::Release, Keys::Development];
+    let rollbacks = classes.map(|k| Some(held(k))).into_iter();
+    let mut whole = Vec::new();
+    for rollback in rollbacks.chain([Some(Rollback::Unsaid), None]) {
+        for l in LISTS {
+            for loader in loaders() {
+                for record in records() {
+                    for s in answers() {
+                        let f = Facts { loader, record, rollback, programs: list(l), ..good() };
+                        if hold(&f, l, &s) == Tone::Proven {
+                            whole.push(rollback);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let best = [Some(held(Keys::Unsaid)), Some(HELD), Some(Rollback::Unsaid), None];
+    assert_eq!(whole, best, "a development key has no best title");
+}

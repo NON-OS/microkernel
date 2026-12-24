@@ -10,10 +10,13 @@ The title says in one sentence what this boot proved. Under it, one line names w
 | `The kernel is proven and every program is in the release.` | The same without a current document of the TPM. |
 | `The kernel is proven. Not every program is in the release.` | A program runs on the signature of its publisher, was let in by a person on this machine, or is a Linux program that was not measured. |
 | `The kernel is proven. The programs could not all be checked.` | The list of programs could not be read, is full, or a program in it is only starting or holds more than it was admitted with. |
+| `This machine runs on development keys, not a release.` | A development key signed the kernel, and no check failed. The STARK proof may still hold: it is then the one line of the boot in cyan. |
 | `The loader says this is proven. Nothing measured the loader.` | The records of the loader say so, and no TPM measured the loader that wrote them. No line has a cyan square then. |
-| `This boot is not proven.` | A development kernel, or one without a STARK proof or a valid signature that this window can read. |
+| `This boot is not proven.` | A kernel without a STARK proof or a valid signature that this window can read. |
 | `Device memory is open on this machine.` | A device can reach memory it was not given, and nothing else failed. |
 | `A check failed on this boot.` | Something was checked and did not hold. The title and the line are amber. |
+
+The word release is used only when a loader the TPM measured says that the keys are the ones published for a release. When it does not say whose keys they are, the first title ends in `only programs it checked`, the second in `every program was checked`, and the third and the lines of the programs say `signed tree`.
 
 Then the boot, a line for each step: Loader, Kernel signature, Rollback, STARK proof, Kernel, Programs. Below it, what is true of this machine now: TPM document, Network route, Device memory, What is kept, Who holds authority.
 

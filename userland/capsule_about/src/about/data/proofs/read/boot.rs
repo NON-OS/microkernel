@@ -17,10 +17,10 @@
 //! What the kernel holds about how it was started.
 
 use nonos_libc::boot_attest::{boot_attest, AdmittedLoader, BootAttest};
-use nonos_libc::boot_facts::{boot_facts, FloorKeeper, RollbackRecord};
+use nonos_libc::boot_facts::{boot_facts, FloorKeeper, KeyClass, RollbackRecord};
 use nonos_libc::{attest_status_into, mk_attest_policy, AttestStatus, PolicyTree};
 
-use super::super::judge::facts::{Keeper, Loader, Record, Rollback, Tree, Trees};
+use super::super::judge::facts::{Keeper, Keys, Loader, Record, Rollback, Tree, Trees};
 
 pub(super) fn loader() -> Option<Loader> {
     let under = |a: &AdmittedLoader| Tree { root: a.root, epoch: a.epoch };
@@ -52,13 +52,18 @@ pub(super) fn record() -> Option<Record> {
 pub(super) fn rollback() -> Option<Rollback> {
     Some(match boot_facts()? {
         RollbackRecord::Absent | RollbackRecord::Refused => Rollback::Unsaid,
-        RollbackRecord::Checked { keeper, index, floor } => {
+        RollbackRecord::Checked { keeper, index, floor, keys } => {
             let keeper = match keeper {
                 FloorKeeper::Nobody => Keeper::Nobody,
                 FloorKeeper::Disk => Keeper::Disk,
                 FloorKeeper::Tpm => Keeper::Tpm,
             };
-            Rollback::Checked { keeper, index, floor }
+            let keys = match keys {
+                KeyClass::Unsaid => Keys::Unsaid,
+                KeyClass::Release => Keys::Release,
+                KeyClass::Development => Keys::Development,
+            };
+            Rollback::Checked { keeper, index, floor, keys }
         }
     })
 }
