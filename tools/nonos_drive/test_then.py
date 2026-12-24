@@ -14,7 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """`then:` reads from where the step before it began, so the line a key
-brings about is met though it came while the key step still ran."""
+brings about is met though it came while the key step still ran; and the
+shared walk, driven by step.run against a machine that answers each key as
+Setup and the shell do, meets every line it waits for."""
 
 import sys
 import tempfile
@@ -26,17 +28,86 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 from nonos_drive import step  # noqa: E402
+from nonos_drive.test_steps_files import steps, steps_files  # noqa: E402
+
+NAMES = ["keyboard", "time zone", "name", "host", "lock", "mode", "network", "route",
+         "privacy", "appearance", "qwen", "apps", "local software", "review"]
+
+
+class Machine:
+    """Setup and the desktop shell as their code answers keys: each screen
+    says its line as it comes up (screen_said.rs); the first Enter of the
+    lock screen asks for the passphrase again and stays (lock/mod.rs);
+    Down moves a choice on the same screen; the last Enter ends setup and
+    the shell starts locked (lock/start.rs); Enter on it unlocks."""
+
+    def __init__(self, serial):
+        self.serial, self.screen, self.again, self.state = serial, 0, False, "setup"
+        self.later = []
+        self.say("[SETUP-WIZARD] capsule spawned")
+        self.say("[SETUP] screen 1 of 14: keyboard")
+        self.say("[SETUP] keyboard held")
+
+    def come(self):
+        """What the machine says some time after a key: the desktop starts
+        a while after setup ends."""
+        for line in self.later:
+            self.say(line)
+        self.later = []
+
+    def say(self, line):
+        with open(self.serial, "a") as f:
+            f.write(line + "\n")
+
+    def key(self, *keys, hold_ms=None):
+        if keys != ("ret",) or self.state == "desktop":
+            return {}
+        if self.state == "locked":
+            self.say("[SHELL] lock screen: unlocked")
+            self.state = "desktop"
+        elif self.screen == 4 and not self.again:
+            self.again = True
+        elif self.screen == 13:
+            self.later = ["[INIT] spawned name=desktop_shell", "[SHELL] lock screen up"]
+            self.state = "locked"
+        else:
+            self.screen += 1
+            self.say(f"[SETUP] screen {self.screen + 1} of 14: {NAMES[self.screen]}")
+        return {}
+
+    def type_text(self, text):
+        pass
+
+    def cmd(self, *a, **k):
+        return {}
+
+    def shot(self, path):
+        Path(path).write_bytes(b"\x89PNG\r\n\x1a\n")
+        return {}
+
 
 class Then(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
         self.serial = str(self.dir / "serial.log")
         Path(self.serial).write_text("")
-        self.sleep = step.time.sleep
+        self.sleep, self.until = step.time.sleep, step.until
         step.time.sleep = lambda s: None
 
     def tearDown(self):
         step.time.sleep = self.sleep
+        step.until = self.until
+
+    def until_on(self, m):
+        """until as steps.py has it, TEXT said after the step began, with
+        the machine saying what comes later once the step has begun."""
+        def until(serial, text, secs):
+            start = step.size(serial)
+            m.come()
+            with open(serial, errors="replace") as f:
+                f.seek(start)
+                return text in f.read()
+        return until
 
     def test_a_line_said_during_the_step_before_is_met(self):
         step.run(None, "wait:0", self.dir, self.serial)
@@ -61,6 +132,32 @@ class Then(unittest.TestCase):
         step.run(None, "wait:0", self.dir, self.serial)
         Path(self.serial).write_text("[SHELL] lock screen up\n")
         self.assertTrue(step.run(None, "then:lock screen up:1", self.dir, self.serial))
+
+    def test_every_shared_walk_meets_each_line_it_waits_for(self):
+        walked = 0
+        benches = sorted(p for p in (ROOT / "benchmarks").rglob("*.steps") if "target" not in p.parts)
+        for path in steps_files() + benches:
+            ss = steps(path)
+            if "then:[SETUP] keyboard held:1800" not in ss:
+                continue
+            walked += 1
+            end = ss.index("key:esc", ss.index("until:name=desktop_shell:1800"))
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                # The walk's first step waits from power-on for the line
+                # init says as Setup starts: it begins on an empty log, and
+                # the machine boots while it waits.
+                Path(self.serial).write_text("")
+                step.BEGAN.clear()
+                first = ss.index("until:[SETUP-WIZARD] capsule spawned:1800")
+                self.assertTrue(step.run(None, "wait:0", self.dir, self.serial))
+                m = Machine(self.serial)
+                step.until = self.until_on(m)
+                for s in ss[first + 1:end]:
+                    if s.startswith(("then:", "until:")):
+                        s = s.rsplit(":", 1)[0] + ":0"
+                    self.assertTrue(step.run(m, s, self.dir, self.serial), f"{path.name}: {s}")
+                self.assertEqual(m.state, "desktop")
+        self.assertGreater(walked, 50)
 
 
 if __name__ == "__main__":
