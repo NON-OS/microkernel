@@ -25,6 +25,8 @@ pub mod batch_call;
 pub mod batch_frames;
 #[path = "../../capsule_net_core/src/device/batch_served.rs"]
 pub mod batch_served;
+#[path = "../../capsule_net_core/src/device/dns_reply.rs"]
+pub mod dns_reply;
 #[path = "../../capsule_net_core/src/device/learned_bound.rs"]
 pub mod learned_bound;
 #[path = "../../capsule_net_core/src/device/rx.rs"]
@@ -36,6 +38,8 @@ mod rx_seq;
 #[path = "../../capsule_net_core/src/device/rx_summary.rs"]
 pub mod rx_summary;
 
+#[cfg(test)]
+mod dns_reply_tests;
 #[cfg(test)]
 mod learned_run_tests;
 #[cfg(test)]

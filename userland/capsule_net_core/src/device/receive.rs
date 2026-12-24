@@ -15,21 +15,30 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `receive`: the next frame for smoltcp, from the batch path when the driver
-//! serves batches, else one OP_RX_PACKET poll while the poll window is open.
+//! serves batches, else one OP_RX_PACKET poll while the poll window is open;
+//! a frame the DNS reply check drops (dns_gate.rs) is passed over.
 
 use crate::device::poll_window;
 use crate::device::rx;
 use crate::device::types::{NicRxToken, NicTxToken};
-use crate::device::{rx_batch, rx_probe};
+use crate::device::{dns_gate, rx_batch, rx_probe};
 
 pub fn receive(port: u32) -> Option<(NicRxToken, NicTxToken)> {
+    loop {
+        let frame = next(port)?;
+        if dns_gate::admit(&frame) {
+            return Some((NicRxToken(frame), NicTxToken { port }));
+        }
+    }
+}
+
+/// The next frame the driver holds, before the DNS reply check.
+fn next(port: u32) -> Option<alloc::vec::Vec<u8>> {
     if rx_probe::serves(port) {
-        let frame = rx_batch::next(port)?;
-        return Some((NicRxToken(frame), NicTxToken { port }));
+        return rx_batch::next(port);
     }
     if !poll_window::poll_open() {
         return None;
     }
-    let frame = rx::poll_frame(port)?;
-    Some((NicRxToken(frame), NicTxToken { port }))
+    rx::poll_frame(port)
 }
