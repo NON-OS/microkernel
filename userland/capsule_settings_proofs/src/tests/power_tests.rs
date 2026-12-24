@@ -22,7 +22,8 @@ use crate::settings::schema::blocks_for;
 use crate::settings::schema::rows::{Live, Row, Tone};
 use crate::settings::section::Section;
 use crate::settings::state::power::{
-    battery, battery_said, Battery, AIRPLANE, LID, LOW, PROFILE, SLEEP, STATUS_NO_BATTERY,
+    battery, battery_said, battery_value, Battery, AIRPLANE, AIRPLANE_VALUE, LID, LOW, NOTE,
+    PROFILE, SLEEP, STATUS_NO_BATTERY,
 };
 
 const PRESENT: i64 = 1 << 8;
@@ -104,15 +105,42 @@ fn every_battery_line_fits_the_row() {
     }
 }
 
+/// The card's rows hold short values, and its note, which wraps, says in
+/// sentences what they mean; the serial lines keep the whole words.
 #[test]
 fn the_page_says_what_nonos_does_not_do() {
-    assert_eq!(PROFILE, "None: the CPU runs at the speed firmware sets");
-    assert_eq!(SLEEP, "N\u{d8}NOS does not sleep; it stays on");
-    assert_eq!(LID, "Darkens the screen; the machine stays on");
+    assert_eq!((PROFILE, SLEEP, AIRPLANE_VALUE, LID), ("None", "Never", "None", "Screen off"));
     assert_eq!(AIRPLANE, "None: Wi-Fi has its own switch; Bluetooth has none");
-    for words in [PROFILE, SLEEP, AIRPLANE, LID, battery_said(Battery::Unreadable).1] {
-        assert!(words.len() <= 72, "cut in a row: {words}");
+    for said in [
+        "never sleeps",
+        "no power profiles",
+        "Closing the lid turns the screen off",
+        "the computer keeps running",
+        "no airplane mode",
+        "Wi-Fi has its own switch",
+    ] {
+        assert!(NOTE.contains(said), "{said}");
+    }
+    for words in [NOTE, AIRPLANE, battery_said(Battery::Unreadable).1] {
         assert!(!words.contains("yet") && !words.contains("later"), "{words}");
+        assert!(!words.contains("  "), "one space between words: {words}");
+    }
+}
+
+/// The card's battery value: the charge and at most two words, each state
+/// apart, the warning only off the charger and at or under `LOW`.
+#[test]
+fn the_card_says_the_battery_in_a_few_words() {
+    assert_eq!(battery_value(Battery::Percent(3)), (Some(3), "%, plug in", Tone::Warn));
+    assert_eq!(battery_value(Battery::Percent(LOW + 1)), (Some(LOW + 1), "%", Tone::Ok));
+    assert_eq!(battery_value(Battery::Charging(3)), (Some(3), "%, charging", Tone::Ok));
+    assert_eq!(battery_value(Battery::PluggedIn(3)), (Some(3), "%, not charging", Tone::Ok));
+    assert_eq!(battery_value(Battery::PluggedIn(100)).1, "%, full");
+    assert_eq!(battery_value(Battery::Unreadable), (None, "Cannot be read", Tone::Warn));
+    for p in 0..=100u8 {
+        for b in [Battery::Percent(p), Battery::Charging(p), Battery::PluggedIn(p)] {
+            assert_eq!(battery_value(b).2, battery_said(b).2, "{b:?}: one tone, card and serial");
+        }
     }
 }
 

@@ -51,7 +51,7 @@ pub fn resolve(state: &State, live: Live) -> (ValBuf, Tone) {
             tone
         }
         Live::Battery => {
-            let (charge, words, tone) = power::battery_said(state.battery);
+            let (charge, words, tone) = power::battery_value(state.battery);
             if let Some(p) = charge {
                 b.push_dec(u32::from(p));
             }
@@ -60,7 +60,7 @@ pub fn resolve(state: &State, live: Live) -> (ValBuf, Tone) {
         }
         Live::PowerProfile => text(&mut b, power::PROFILE),
         Live::Sleep => text(&mut b, power::SLEEP),
-        Live::Airplane => text(&mut b, power::AIRPLANE),
+        Live::Airplane => text(&mut b, power::AIRPLANE_VALUE),
         Live::Lid => text(&mut b, power::LID),
         Live::AudioOutput => {
             let (words, tone, _) = audio_output::said(state.audio_output);

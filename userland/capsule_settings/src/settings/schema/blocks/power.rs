@@ -15,13 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::settings::schema::rows::{Block, Live, Pill, Row};
+use crate::settings::state::power::NOTE;
 
 /// The Power card on the General page: a page of its own would put a
 /// twelfth entry in the sidebar, which no longer fits the window at the
 /// largest text size.
 pub const POWER: Block = Block {
     title: "Power",
-    note: Some("What this computer offers, and what N\u{d8}NOS does with it."),
+    note: Some(NOTE),
     pill: Pill::None,
     rows: &[
         Row::Live("Battery", Live::Battery),
