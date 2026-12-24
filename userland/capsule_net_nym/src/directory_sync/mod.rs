@@ -24,7 +24,7 @@ mod exit_address;
 mod fetch_at;
 mod http;
 mod https;
-mod https_stage;
+pub(crate) mod https_stage;
 mod keep;
 mod lease;
 mod live;
@@ -36,6 +36,7 @@ mod stage_gateways;
 mod stages;
 mod step;
 mod tls_io;
+pub(crate) mod tls_words;
 
 pub use exit_address::ExitAddress;
 pub use http::fetch;

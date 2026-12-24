@@ -57,6 +57,9 @@ pub(super) fn fetch_at(
     let raw = exchange(&mut io, host, request.as_bytes(), now, max);
     let stage = super::https_stage::stage(&raw);
     crate::trace::say_two(b"fetch: ok-len-or-err", stage, io.overran() as u64);
+    if let Some(why) = super::tls_words::why(stage, raw.is_ok()) {
+        crate::trace::say_text(b"directory fetch refused:", why);
+    }
     let _ = tcp_client::close(tcp_port, stream);
     let body = raw.map_err(|_| if io.overran() { 22u16 } else { 20u16 })?;
     /*
