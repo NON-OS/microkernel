@@ -1,0 +1,76 @@
+# What the hot system calls cost a program (nonos/user_timing), on a
+# development image (tools/nonos-dev-image) with the libc-test tool, driven
+# with tools/nonos-drive. Setup, the unlock and the Terminal console are
+# those of libc-test.steps, with its throwaway passphrase. There
+# `libc-test 6` starts the runner at nonos/user_timing, after the stack,
+# thread and capability tests of NONOS itself (nonos/, listed first by
+# build-libc-test.sh, in name order). It times an endpoint call and its
+# reply, a futex wake with no one waiting, a futex wait on a changed word,
+# and a map of one page with its unmap, 10,000 rounds each, and prints a
+# line of each with its median and 99th percentile. timing-compare.py sets
+# the lines of two boots side by side.
+# The serial log carries PASS nonos/user_timing, or a line ending in
+# FAIL nonos/user_timing: and the reason, and FAIL nonos/user_timing.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test 6
+key:ret
+until:PASS nonos/user_timing:900
+shot:user-timing
