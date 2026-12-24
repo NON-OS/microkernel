@@ -4,8 +4,9 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 ## Every capability and control is enforced, continued
 
-It printed `cap-parity: 37 capabilities, kernel and 2 mirrors agree` and exited
-0. A difference prints `cap-parity: the capability tables disagree`, one line
+On 2026-12-24 it printed `cap-parity: 52 capabilities, kernel and 2 mirrors
+agree` and exited 0: the kernel defines bits 0 to 51, the last `Enrol`
+([`src/capabilities/types/defs.rs:101`](../../src/capabilities/types/defs.rs#L101 "Enrol = 1 << 51")). A difference prints `cap-parity: the capability tables disagree`, one line
 per mismatch, and exits 1.
 
 `scripts/cap_audit.py --strict` holds each capsule mask to what its code can
@@ -32,7 +33,7 @@ before anything is built ([`mk/40-boot-verify.mk:14-15`](../../mk/40-boot-verify
 runs it, `check_unenforced` and the next two tools in one list after
 `check_prebuilt` ([`tools/nix/checks.nix:297-308`](../../tools/nix/checks.nix#L297-L308 "staticChecks")). `cap_audit.py --strict` is
 one gate of `run-static-checks.sh` (`cap_audit_out`,
-[`nonos-ci/run-static-checks.sh:5147-5154`](../../nonos-ci/run-static-checks.sh#L5147-L5154 "cap_audit_out")), which the flake check `static-tree`
+[`nonos-ci/run-static-checks.sh:5140-5147`](../../nonos-ci/run-static-checks.sh#L5140-L5147 "cap_audit_out")), which the flake check `static-tree`
 runs.
 
 
