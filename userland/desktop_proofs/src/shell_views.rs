@@ -31,5 +31,7 @@ pub mod shell_page_tabs;
 pub mod shell_prompt_buttons;
 #[path = "../../capsule_desktop_shell/src/render/prompt_view.rs"]
 pub mod shell_prompt_view;
+#[path = "../../capsule_desktop_shell/src/render/tip_view.rs"]
+pub mod shell_tip_view;
 #[path = "../../capsule_desktop_shell/src/render/toast_view.rs"]
 pub mod shell_toast_view;

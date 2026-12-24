@@ -58,6 +58,9 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     // The right-click menu floats above everything else, dock included.
     super::desktop_menu::paint(ctx);
     super::menubar_menu::paint(ctx);
+    // The tooltip of the bar icon the pointer rests on, over the windows and
+    // the dock, under the switcher, the toasts and every prompt.
+    super::topbar::paint_tip(ctx);
     // The strip of the switcher, over the menus it closed and under every prompt.
     super::switch::paint_switcher(ctx);
     // The toasts carry the words of any app, so they go under every prompt and

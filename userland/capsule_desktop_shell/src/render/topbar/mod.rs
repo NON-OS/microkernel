@@ -37,6 +37,7 @@ mod search_glyph;
 #[cfg(feature = "desktop-dock")]
 mod search_hit;
 mod status;
+mod tip;
 mod tray;
 
 pub(crate) use metrics::brand_right;
@@ -45,3 +46,4 @@ pub use brand_hit::brand_hit;
 pub use paint::paint;
 #[cfg(feature = "desktop-dock")]
 pub use search_hit::search_hit;
+pub use tip::{icon_at, paint_tip, tip_rect};

@@ -59,6 +59,9 @@ pub struct Context {
     pub desktop_items: alloc::vec::Vec<crate::vfs_client::Entry>,
     /// Which menu-bar title is open, and the pointer over its drop-down.
     pub menubar: MenubarState,
+    /// The bar's status icon the pointer rests on, whose tooltip shows
+    /// (render/topbar/tip.rs).
+    pub bar_tip: Option<crate::state::indicators::battery_text::BarIcon>,
     /// The desktop menu, rename and drag (`ctx/desk_ui.rs`).
     pub desk_ui: crate::state::ctx::desk_ui::DeskUi,
     /// What waits on another process or a person (`ctx/pending.rs`).

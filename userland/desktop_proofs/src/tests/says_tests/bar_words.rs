@@ -19,7 +19,8 @@
 //! number the kernel did not give.
 
 use crate::battery_text::{
-    battery_spoken, net_spoken, Ac, Battery, LOW_PERCENT, NET_OFFLINE, NET_ONLINE, SPOKEN_MAX,
+    battery_spoken, net_spoken, tip, Ac, BarIcon, Battery, LOW_PERCENT, NET_OFFLINE, NET_ONLINE,
+    SPOKEN_MAX,
 };
 
 /// The report word's bits (`src/hardware/broker/acpi/power_report.rs`).
@@ -85,6 +86,21 @@ fn low_is_ten_percent_and_never_said_with_the_charger_in() {
     for p in 0..=LOW_PERCENT {
         assert!(!said(Battery::Charging(p), Ac::Unknown).contains("low"), "{p}");
         assert!(!said(Battery::Percent(p), Ac::Online).contains("low"), "{p}");
+    }
+}
+
+/// What a person reads in an icon's tooltip is what a screen reader says
+/// for it, word for word, for every reading.
+#[test]
+fn a_tooltip_reads_what_a_screen_reader_says() {
+    let mut buf = [0u8; SPOKEN_MAX];
+    for (b, ac) in every() {
+        for online in [true, false] {
+            let n = tip(BarIcon::Battery, online, (b, ac), &mut buf);
+            assert_eq!(String::from_utf8(buf[..n].to_vec()).unwrap(), said(b, ac));
+            let n = tip(BarIcon::Net, online, (b, ac), &mut buf);
+            assert_eq!(&buf[..n], net_spoken(online));
+        }
     }
 }
 
