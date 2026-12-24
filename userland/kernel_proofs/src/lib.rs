@@ -92,6 +92,8 @@ mod proof_ring;
 #[cfg(test)]
 mod reply_drain_tests;
 #[cfg(test)]
+mod rng_seed_wipe_tests;
+#[cfg(test)]
 mod rtc_time;
 pub mod send_consent;
 #[cfg(test)]
