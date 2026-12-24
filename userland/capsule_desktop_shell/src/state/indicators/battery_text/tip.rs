@@ -18,7 +18,7 @@
 //! gives that icon (spoken.rs), so what a person reads over the icon and
 //! what they hear are one sentence.
 
-use super::reading::{Ac, Battery};
+use super::reading::{Ac, Battery, TimeLeft};
 use super::spoken::{battery_spoken, net_spoken, SPOKEN_MAX};
 
 /// A bar icon with a tooltip.
@@ -29,16 +29,16 @@ pub enum BarIcon {
 }
 
 /// The words of `icon`'s tooltip into `buf`, with the network up or not and
-/// with no internet past it or not, and the battery and the charger as read;
-/// their length.
+/// with no internet past it or not, and the battery, the charger and the
+/// time left as read; their length.
 pub fn tip(
     icon: BarIcon,
     (online, no_internet): (bool, bool),
-    (b, ac): (Battery, Ac),
+    (b, ac, t): (Battery, Ac, TimeLeft),
     buf: &mut [u8; SPOKEN_MAX],
 ) -> usize {
     match icon {
-        BarIcon::Battery => battery_spoken(b, ac, buf),
+        BarIcon::Battery => battery_spoken(b, ac, t, buf),
         BarIcon::Net => {
             let words = net_spoken(online, no_internet);
             buf[..words.len()].copy_from_slice(words);

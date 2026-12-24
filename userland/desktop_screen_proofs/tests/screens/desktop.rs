@@ -29,7 +29,7 @@ use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::render::ui_font::UI_PX;
 use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
 use desktop_screen_proofs::state::indicators::battery_text::{
-    battery_spoken, Ac, Battery, SPOKEN_MAX,
+    battery_spoken, Ac, Battery, TimeLeft, SPOKEN_MAX,
 };
 use desktop_screen_proofs::state::Context;
 
@@ -57,17 +57,33 @@ fn power_off(c: &mut Context) {
 }
 
 /// The battery state word's bits, as the kernel reports them (MkBatteryStatus
-/// form 1): present, charging, the charger in, and the charger known.
+/// form 1): present, charging, discharging, the charger in, the charger
+/// known, and the minutes left under their known bit.
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
+const DISCHARGING: i64 = 1 << 10;
 const AC_ONLINE: i64 = 1 << 11;
 const AC_KNOWN: i64 = 1 << 12;
+const MINUTES_KNOWN: i64 = 1 << 13;
+
+const fn minutes(m: i64) -> i64 {
+    MINUTES_KNOWN | (m << 16)
+}
 
 /// The battery frames: a name, the Text size step (the largest when none),
-/// and the battery word: 8% with the charger out, 57% charging.
+/// and the battery word: 8% with the charger out, 23 minutes left; 57%
+/// charging, 77 minutes to full.
 const BATTERY: [(&str, Option<u8>, i64); 2] = [
-    ("desktop_05_battery_tip_low_largest", None, 8 | PRESENT | AC_KNOWN),
-    ("desktop_06_battery_tip_charging", Some(1), 57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN),
+    (
+        "desktop_05_battery_tip_low_largest",
+        None,
+        8 | PRESENT | DISCHARGING | AC_KNOWN | minutes(23),
+    ),
+    (
+        "desktop_06_battery_tip_charging",
+        Some(1),
+        57 | PRESENT | CHARGING | AC_ONLINE | AC_KNOWN | minutes(77),
+    ),
 ];
 
 /// The pointer on the bar's battery, its tooltip showing.
@@ -75,18 +91,26 @@ fn battery_tip(c: &mut Context) {
     c.bar_tip = Some(BarIcon::Battery);
 }
 
-/// Every line the battery can be said in, for every charge and charger.
+/// Every line the battery can be said in, for every charge and charger, and
+/// each length of time left: under five minutes, minutes, one hour, hours,
+/// hours and minutes up to the longest, 23 hours 50, and unknown.
 fn every_battery_line() -> Vec<String> {
     let mut all = Vec::new();
+    let mut times = vec![TimeLeft::Idle, TimeLeft::EmptyUnknown, TimeLeft::FullUnknown];
+    for m in [3, 45, 60, 70, 600, 610, 23 * 60 + 50, 24 * 60] {
+        times.extend([TimeLeft::ToEmpty(m), TimeLeft::ToFull(m)]);
+    }
     for ac in [Ac::Online, Ac::Offline, Ac::Unknown] {
         let mut readings = vec![Battery::None, Battery::Unavailable];
         for p in 0..=100 {
             readings.extend([Battery::Percent(p), Battery::Charging(p)]);
         }
         for b in readings {
-            let mut buf = [0u8; SPOKEN_MAX];
-            let n = battery_spoken(b, ac, &mut buf);
-            all.push(String::from_utf8(buf[..n].to_vec()).unwrap());
+            for &t in &times {
+                let mut buf = [0u8; SPOKEN_MAX];
+                let n = battery_spoken(b, ac, t, &mut buf);
+                all.push(String::from_utf8(buf[..n].to_vec()).unwrap());
+            }
         }
     }
     all.sort();

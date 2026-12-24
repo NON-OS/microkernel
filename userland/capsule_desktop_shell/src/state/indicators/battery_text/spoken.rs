@@ -18,7 +18,8 @@
 //! icons: one plain line each, never longer than `SPOKEN_MAX`, never a number
 //! the kernel did not give. The drawn labels (`label`) stay as they are.
 
-use super::reading::{Ac, Battery};
+use super::reading::{Ac, Battery, TimeLeft};
+use super::time;
 
 /// The longest line a tooltip holds.
 pub const SPOKEN_MAX: usize = 72;
@@ -68,11 +69,15 @@ pub fn battery_low(b: Battery, ac: Ac) -> bool {
     matches!(b, Battery::Percent(p) if p <= LOW_PERCENT && ac != Ac::Online)
 }
 
-/// The battery icon's line, from the reading and what firmware says of the
-/// charger: "Battery 57%", "Battery 8%, low: plug in the charger",
-/// "Battery 57%, charging", "Battery 100%, full", "Battery 57%, plugged in,
-/// not charging", "No battery" or "Battery status unavailable".
-pub fn battery_spoken(b: Battery, ac: Ac, buf: &mut [u8; SPOKEN_MAX]) -> usize {
+/// The battery icon's line, from the reading, what firmware says of the
+/// charger and the time left: "Battery 57%, about 1 hour 40 minutes left",
+/// "Battery 57%, time left unknown", "Battery 8%, about 25 minutes left,
+/// low: plug in the charger", "Battery 57%, charging, full in about 40
+/// minutes", "Battery 57%, charging, time to full unknown", "Battery 100%,
+/// full", "Battery 57%, plugged in, not charging", "No battery" or "Battery
+/// status unavailable". A time is rounded (`time`), and one past a day is
+/// unknown.
+pub fn battery_spoken(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; SPOKEN_MAX]) -> usize {
     let (p, charging) = match b {
         Battery::None => return put(buf, 0, b"No battery"),
         Battery::Unavailable => return put(buf, 0, b"Battery status unavailable"),
@@ -81,12 +86,38 @@ pub fn battery_spoken(b: Battery, ac: Ac, buf: &mut [u8; SPOKEN_MAX]) -> usize {
     };
     let n = percent(buf, p);
     let plugged = charging || ac == Ac::Online;
-    let tail: &[u8] = match (p >= 100, plugged, charging) {
-        (true, true, _) => b", full",
-        (false, _, true) => b", charging",
-        (false, true, false) => b", plugged in, not charging",
-        _ if battery_low(b, ac) => b", low: plug in the charger",
-        _ => b"",
-    };
-    put(buf, n, tail)
+    match (p >= 100, plugged, charging) {
+        (true, true, _) => put(buf, n, b", full"),
+        (false, _, true) => {
+            let n = put(buf, n, b", charging");
+            match t {
+                TimeLeft::ToFull(m) => {
+                    let at = put(buf, n, b", full in ");
+                    time::words(m, buf, at)
+                        .unwrap_or_else(|| put(buf, n, b", time to full unknown"))
+                }
+                TimeLeft::FullUnknown => put(buf, n, b", time to full unknown"),
+                _ => n,
+            }
+        }
+        (false, true, false) => put(buf, n, b", plugged in, not charging"),
+        _ => {
+            let n = match t {
+                TimeLeft::ToEmpty(m) => {
+                    let at = put(buf, n, b", ");
+                    match time::words(m, buf, at) {
+                        Some(e) => put(buf, e, b" left"),
+                        None => put(buf, n, b", time left unknown"),
+                    }
+                }
+                TimeLeft::EmptyUnknown => put(buf, n, b", time left unknown"),
+                _ => n,
+            };
+            if battery_low(b, ac) {
+                put(buf, n, b", low: plug in the charger")
+            } else {
+                n
+            }
+        }
+    }
 }

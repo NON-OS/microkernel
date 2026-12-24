@@ -22,8 +22,12 @@ pub const STATUS_NO_BATTERY: i64 = -19;
 /// The report word's bits (`power_report.rs`, MkBatteryStatus form 1).
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
+const DISCHARGING: i64 = 1 << 10;
 const AC_ONLINE: i64 = 1 << 11;
 const AC_KNOWN: i64 = 1 << 12;
+/// Set when bits 16-31 hold the minutes left.
+const MINUTES_KNOWN: i64 = 1 << 13;
+const MINUTES_SHIFT: u32 = 16;
 
 /// What the same word says of the charger: plugged in, not, or not known
 /// (firmware with no AC device, or an answer that is an errno).
@@ -85,6 +89,39 @@ impl Battery {
         match self {
             Self::Percent(p) | Self::Charging(p) => Some(p),
             _ => None,
+        }
+    }
+}
+
+/// What the same word says of the time left: until empty while discharging,
+/// until full while charging, each known or not; nothing while the battery
+/// neither charges nor discharges, or when there is no word.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimeLeft {
+    /// Minutes until empty.
+    ToEmpty(u32),
+    /// Minutes until full.
+    ToFull(u32),
+    /// Discharging, and firmware gives no rate.
+    EmptyUnknown,
+    /// Charging, and firmware gives no rate.
+    FullUnknown,
+    /// Neither charging nor discharging, or no report.
+    Idle,
+}
+
+impl TimeLeft {
+    pub fn from_state(rc: i64) -> Self {
+        if rc < 0 || rc & PRESENT == 0 {
+            return Self::Idle;
+        }
+        let minutes = (rc & MINUTES_KNOWN != 0).then(|| ((rc >> MINUTES_SHIFT) & 0xFFFF) as u32);
+        match (rc & CHARGING != 0, rc & DISCHARGING != 0, minutes) {
+            (true, false, Some(m)) => Self::ToFull(m),
+            (true, false, None) => Self::FullUnknown,
+            (false, true, Some(m)) => Self::ToEmpty(m),
+            (false, true, None) => Self::EmptyUnknown,
+            _ => Self::Idle,
         }
     }
 }

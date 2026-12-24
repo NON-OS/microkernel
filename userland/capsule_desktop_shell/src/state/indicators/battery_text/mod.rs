@@ -15,17 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The menu bar's battery label, and the lines a tooltip or a screen reader
-//! says for its battery and network icons, apart from the syscall so the
+//! says for its battery and network icons, the time left among them, apart from the syscall so the
 //! rules are proven on the host (desktop_proofs).
 
 mod label;
 mod reading;
 mod spoken;
+mod time;
 mod tip;
 
 pub use label::{label, LABEL_MAX};
-pub use reading::{Ac, Battery};
+pub use reading::{Ac, Battery, TimeLeft};
 pub use spoken::{battery_low, battery_spoken, net_spoken, SPOKEN_MAX};
 #[cfg(test)]
 pub use spoken::{LOW_PERCENT, NET_NO_INTERNET, NET_OFFLINE, NET_ONLINE};
+#[cfg(test)]
+pub use time::{rounded, DAY};
 pub use tip::{tip, BarIcon};

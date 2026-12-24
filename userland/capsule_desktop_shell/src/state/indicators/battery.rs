@@ -16,7 +16,7 @@
 
 use nonos_libc::mk_battery_state;
 
-use super::battery_text::{Ac, Battery};
+use super::battery_text::{Ac, Battery, TimeLeft};
 
 /// What the kernel says about the battery (`MkBatteryStatus` form 1,
 /// `src/syscall/microkernel/battery.rs`): the charge and whether it is
@@ -27,12 +27,13 @@ pub fn percent() -> Battery {
     Battery::from_state(mk_battery_state())
 }
 
-/// The battery and the charger, from one read of the same word.
-pub fn reading() -> (Battery, Ac) {
+/// The battery, the charger and the time left, from one read of the same
+/// word.
+pub fn reading() -> (Battery, Ac, TimeLeft) {
     let rc = mk_battery_state();
-    (Battery::from_state(rc), Ac::from_state(rc))
+    (Battery::from_state(rc), Ac::from_state(rc), TimeLeft::from_state(rc))
 }
 
 /// What the bar's icons were said to show: network up and with no internet,
-/// battery, charger.
-pub type StatusSaid = ((bool, bool), Battery, Ac);
+/// battery, charger, time left.
+pub type StatusSaid = ((bool, bool), Battery, Ac, TimeLeft);

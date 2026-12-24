@@ -21,9 +21,10 @@
 use nonos_toolkit::widgets::{Rect, Surface, Tooltip};
 
 /// The widest the tooltip grows, in logical pixels: the longest words a bar
-/// icon has (the network not connected, 736 at the largest text size), read
-/// whole, never cut with `…` (desktop_proofs/tests/chrome_goldens.rs).
-pub const TIP_MAX_W: u32 = 800;
+/// icon has (the battery low off the charger, with the longest time left it
+/// says, under 825 at the largest text size), read whole, never cut with `…`
+/// (desktop_proofs/tests/chrome_goldens.rs).
+pub const TIP_MAX_W: u32 = 880;
 
 fn tooltip(words: &str) -> Tooltip<'_> {
     Tooltip::new(words).below().max_width(TIP_MAX_W)
