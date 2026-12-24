@@ -35,13 +35,14 @@ pub(in crate::wallet::event) use super::probe_kick::probe_kick;
 /// diagnostic and reconnects. `due` begins a refresh when none is under way.
 pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
     if state.net.job.is_none() {
-        let scanning = crate::wallet::accounts::scanning(state);
+        /* With the link down the scan waits for the refresh that is due. */
+        let scanning = crate::wallet::accounts::scanning(state) && state.net.link.rpc_chain_ok;
         if !due && !scanning {
             return EventOutcome::Idle;
         }
         state.net.probe_step = 0;
         /* The look for further accounts goes first while it runs. */
-        let scan = match scanning && state.net.link.rpc_chain_ok {
+        let scan = match scanning {
             true => crate::wallet::accounts::scan_job(state),
             false => None,
         };
