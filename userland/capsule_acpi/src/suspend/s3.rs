@@ -20,7 +20,8 @@
 //! answers NotWired; suspend-to-idle calls the Low Power S0 Idle device's
 //! entry and exit notifications around an idle the kernel does not have
 //! yet, and logs how far LPIT's residency counters advanced between them.
-//! Each logs what it did.
+//! Each logs what it did, and a failed \_PTS or \_WAK in plain words
+//! (`s3_words`).
 
 use super::hardware::Unwired;
 use super::lpit::{note_residency, states};
@@ -31,7 +32,7 @@ use crate::sys::log::Line;
 use alloc::vec::Vec;
 use nonos_aml::namespace::ROOT;
 use nonos_aml::platform::resolve_text;
-use nonos_aml::suspend::{find_lps0, idle_enter, idle_exit, suspend_s3, SuspendError};
+use nonos_aml::suspend::{find_lps0, idle_enter, idle_exit, suspend_s3, waking, SuspendError};
 
 pub fn s3(acpi: &mut Acpi) -> i32 {
     let ns = &acpi.aml.ns;
@@ -48,6 +49,10 @@ pub fn s3(acpi: &mut Acpi) -> i32 {
         Some(SuspendError::Hardware(_)) => b"; the kernel's half is not wired: undone",
     };
     l.str(why).end();
+    let said = [super::s3_words::pts(&out.pts), super::s3_words::wak(waking(&out.wak))];
+    for line in said.into_iter().flatten() {
+        Line::tagged(b"[ACPI] ").str(line).end();
+    }
     match (out.entered, out.error) {
         (true, _) => 0,
         (_, Some(SuspendError::NoS3)) => ENOENT,
