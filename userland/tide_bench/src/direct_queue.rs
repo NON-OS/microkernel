@@ -20,6 +20,7 @@
 //! order they were started, as the tide takes them; one that finishes early
 //! waits in `early` for its turn.
 
+use crate::direct_flight::Flight;
 use crate::direct_span::{serve, Done, Job, Span};
 use crate::parts::{layout, Part, PIECE};
 use std::collections::BTreeMap;
@@ -37,6 +38,7 @@ pub struct Queue {
     started: u64,
     taken: u64,
     early: BTreeMap<u64, Result<SpanBuf, IoError>>,
+    pub(crate) flight: Arc<Flight>,
 }
 
 impl Queue {
@@ -44,18 +46,20 @@ impl Queue {
     pub fn new(parts: Arc<Vec<Part>>, read: Arc<AtomicU64>, depth: usize) -> Queue {
         let (jobs, inbox) = channel::<Job>();
         let (outbox, done) = channel::<Done>();
-        let inbox = Arc::new(Mutex::new(inbox));
+        let (inbox, flight) = (Arc::new(Mutex::new(inbox)), Arc::new(Flight::default()));
         for _ in 0..depth.max(1) {
-            let (inbox, outbox, parts, read) =
-                (inbox.clone(), outbox.clone(), parts.clone(), read.clone());
+            let (inbox, outbox, parts, read, fl) =
+                (inbox.clone(), outbox.clone(), parts.clone(), read.clone(), flight.clone());
             std::thread::spawn(move || loop {
                 // The lock is held only to take a piece, never across a read.
                 let job = inbox.lock().map_err(|_| ()).and_then(|r| r.recv().map_err(|_| ()));
                 let Ok(job) = job else { break };
+                fl.change(true);
                 serve(&parts, job, &read, &outbox);
+                fl.change(false);
             });
         }
-        Queue { jobs, done, outbox, parts, started: 0, taken: 0, early: BTreeMap::new() }
+        Queue { jobs, done, outbox, parts, started: 0, taken: 0, early: BTreeMap::new(), flight }
     }
 
     pub fn start(&mut self, start: u64, end: u64, mut buf: SpanBuf) {
