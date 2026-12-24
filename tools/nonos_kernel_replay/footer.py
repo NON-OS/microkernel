@@ -84,4 +84,15 @@ def given(case, data, base):
         raise FooterError(f"rollback index {foot.rollback}, not below {ours.rollback} of the kernel under test")
     if case == "wrong-epoch" and foot.rollback < ours.rollback:
         raise FooterError(f"rollback index {foot.rollback} is below {ours.rollback}: the floor would refuse it first")
+    if case == "wrong-epoch" and region(data, foot, "kernel") == region(base, ours, "kernel") \
+            and region(data, foot, "sig") == region(base, ours, "sig"):
+        # The boot epoch is built into the kernel, so a kernel of another
+        # epoch differs in its code; one that differs only in its proof is a
+        # changed proof, which the wrong-proof case already shows.
+        raise FooterError("the kernel and signature of the kernel under test: only its proof differs")
     return data
+
+
+def region(data, foot, name):
+    off, size = {"kernel": (foot.kernel_off, foot.kernel_size), "sig": (foot.sig_off, foot.sig_size)}[name]
+    return data[off:off + size]

@@ -77,5 +77,11 @@
  {"name": "no-tpm", "file": "tools/nonos-kernel-replay",
   "old": "\"--image\", str(image), \"--tpm\", ", "new": "\"--image\", str(image), "},
  {"name": "exit-ok-always", "file": "tools/nonos-kernel-replay",
-  "old": "    return 0 if ok else 1", "new": "    return 0"}
+  "old": "    return 0 if ok else 1", "new": "    return 0"},
+ {"name": "epoch-swap-taken", "file": "tools/nonos_kernel_replay/footer.py",
+  "old": "    if case == \"wrong-epoch\" and region(data, foot, \"kernel\") == region(base, ours, \"kernel\") \\\n            and region(data, foot, \"sig\") == region(base, ours, \"sig\"):", "new": "    if False:"},
+ {"name": "epoch-code-alone", "file": "tools/nonos_kernel_replay/footer.py",
+  "old": "\\\n            and region(data, foot, \"sig\") == region(base, ours, \"sig\"):", "new": ":"},
+ {"name": "epoch-signature-alone", "file": "tools/nonos_kernel_replay/footer.py",
+  "old": "region(data, foot, \"kernel\") == region(base, ours, \"kernel\") \\\n            and ", "new": ""}
 ]
