@@ -24,7 +24,18 @@ pub fn status_of(outcome: Result<(), BlkError>) -> i32 {
     match outcome {
         Ok(()) => 0,
         Err(BlkError::Refused) => E_INVAL,
-        Err(BlkError::Timeout) => E_TIMEDOUT,
+        Err(BlkError::Timeout) => gave_up(),
         Err(BlkError::Io) => E_IO,
     }
 }
+
+/// A request the device never completed within its bound, said on the
+/// console in plain words each time one is given up: each costs the whole
+/// bound, so the lines come no faster than the requests do.
+fn gave_up() -> i32 {
+    let _ = nonos_libc::slice::bytes::debug_line(GAVE_UP);
+    E_TIMEDOUT
+}
+
+const GAVE_UP: &[u8] =
+    b"[VIRTIO-BLK] the device did not answer in time; the request was given up\n";
