@@ -27,8 +27,9 @@ What each line rests on:
   loader that wrote them; otherwise the lines say `Loader says so` ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:78-92`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L78-L92 "unheard")).
   A kernel signed with a development key says `Development key`. Kernel is
   proven only when both are, and it fails when register 9 of the TPM does not
-  hold the value this kernel gives ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:169-210`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L169-L210 "kernel")).
-- Rollback is never claimed, because no program can read the result ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:124-128`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L128 "rollback")).
+  hold the value this kernel gives ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:200-241`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L200-L241 "kernel")).
+- Rollback is a pass only when the index of the kernel is not below a floor the
+  TPM keeps, by the record the loader handed over ([`userland/capsule_about/src/about/data/proofs/judge/chain.rs:124-159`](../../userland/capsule_about/src/about/data/proofs/judge/chain.rs#L124-L159 "rollback")).
 - Programs is a pass only when a proven kernel found every program that holds a
   capability in the signed release tree, none holds more than it was admitted
   with, and the list is whole ([`userland/capsule_about/src/about/data/proofs/judge/programs.rs:92-124`](../../userland/capsule_about/src/about/data/proofs/judge/programs.rs#L92-L124 "admission")).

@@ -76,8 +76,11 @@ fn list(names: &[&str]) -> String {
     }
 }
 
+/// What no check on this machine can show.
+const NEWEST: &str = "Whether this is the newest release is not shown.";
+
 /// The step the title turns on: what failed, else what is missing, and the
-/// rollback result last, which is missing on every machine.
+/// rollback check last, which many machines have no floor for.
 fn decisive<'a>(all: &[&'a Step]) -> Option<&'a Step> {
     let first = |keep: &dyn Fn(&Step) -> bool| all.iter().copied().find(|s| keep(s));
     first(&|s| s.state == State::Failed)
@@ -117,9 +120,9 @@ pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
         true => String::from("Nothing here is proven."),
         false => format!("Checked: {}.", list(&proven)),
     };
-    let because = decisive(&all).map_or("", |s| first_sentence(&s.reason));
+    let because = decisive(&all).map_or(NEWEST, |s| first_sentence(&s.reason));
     let open = match (tone, failed.is_empty()) {
-        // The rollback alone is left, and its own sentence says what that is.
+        // At most the rollback is left, and its own sentence says what that is.
         (Tone::Proven, _) => String::from(because),
         (_, true) => format!("Not shown: {}. {because}", list(&open)),
         (_, false) => format!("Failed: {}. {because}", list(&failed)),
@@ -137,8 +140,8 @@ pub fn verdict(chain: &[Step], document: &Step, facts: &[Step]) -> Verdict {
 fn title(chain: &[Step], document: &Step) -> (Tone, &'static str) {
     let of = |item| chain.iter().find(|s| s.item == item);
     let holds = |item| of(item).is_some_and(Step::proven);
-    // The rollback result never reaches a program, so it is named and it
-    // does not hold the title back. Everything else in the chain does.
+    // The title is about which kernel runs, not how old it is, so a machine
+    // without a rollback floor names that and keeps the title.
     let whole = chain.iter().all(|s| s.proven() || s.item == Item::Rollback) && !chain.is_empty();
     if whole && document.proven() {
         return (Tone::Proven, "This machine runs a proven kernel and only release programs.");

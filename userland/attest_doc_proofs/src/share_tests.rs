@@ -18,7 +18,7 @@
 //! for a proven one, and never whole while one is not.
 
 use crate::boots::*;
-use crate::proofs::judge::facts::Facts;
+use crate::proofs::judge::facts::{Facts, Keeper, Rollback};
 use crate::proofs::judge::share::{Part, Share};
 use crate::proofs::judge::signed::Signed;
 use crate::proofs::judge::state::State;
@@ -39,8 +39,10 @@ fn drawn(s: &Share, part: Part) -> u32 {
 }
 
 #[test]
-fn a_boot_where_all_held_still_leaves_the_rollback_dark() {
-    let s = share(&good(), &signed());
+fn a_boot_without_a_rollback_floor_leaves_its_part_dark() {
+    assert_eq!(share(&good(), &signed()), Share { proven: 7, failed: 0, of: 7 });
+    let open = Rollback::Checked { keeper: Keeper::Nobody, index: 14, floor: 0 };
+    let s = share(&Facts { rollback: Some(open), ..good() }, &signed());
     assert_eq!(s, Share { proven: 6, failed: 0, of: 7 });
     assert!(drawn(&s, Part::Proven).abs_diff(857) <= SLOPE);
     assert!(drawn(&s, Part::Dark).abs_diff(143) <= SLOPE);

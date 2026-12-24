@@ -37,7 +37,7 @@ named Proofs draws a step in cyan only when a check in this boot covers it, and
 says of every other step why it does not. Explained in [STARK
 attestation](../security/stark-attestation-checks.md#who-checks-them). Code:
 [`src/security/attest_registry/mod.rs:39`](../../src/security/attest_registry/mod.rs#L39 "authority_of"),
-[`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:96-134`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L96-L134 "verdict").
+[`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:99-137`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L99-L137 "verdict").
 
 ## Attestation trailer
 

@@ -45,7 +45,7 @@ pub fn board(f: &Facts, signed: &Signed, pcr9: impl Fn(&Record, &Tree) -> [u8; 3
     let chain = vec![
         chain::loader(f).backed(proven),
         chain::signature(f),
-        chain::rollback(),
+        chain::rollback(f).backed(proven),
         chain::proof(f),
         kernel,
         programs::step(f.programs.as_ref(), tree.as_ref(), proven),

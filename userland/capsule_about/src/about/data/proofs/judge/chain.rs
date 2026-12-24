@@ -20,7 +20,7 @@
 use alloc::format;
 use alloc::string::ToString;
 
-use super::facts::{Facts, Loader, Record, Tree};
+use super::facts::{Facts, Keeper, Loader, Record, Rollback, Tree};
 use super::signed::Signed;
 use super::state::State::{Failed, NotChecked, NotCovered, Proven, Unread};
 use super::step::{Item, Step};
@@ -119,12 +119,43 @@ pub fn signature(f: &Facts) -> Step {
     heard(f, said)
 }
 
-/// Never more than this: the loader settles it before the kernel starts and
-/// no call gives the result to a program.
-pub fn rollback() -> Step {
-    let why = "Whether this is the newest release is not shown. The loader puts the result on \
-               its screen, and no program can read it.";
-    Step::new(Item::Rollback, NotChecked, "", why).worded("Not reported")
+/// What the loader compared before it started this kernel. It holds only
+/// against the floor of a TPM: a disk can be put back.
+pub fn rollback(f: &Facts) -> Step {
+    let step = |state, result: &str, why: &str| Step::new(Item::Rollback, state, result, why);
+    let (keeper, index, floor) = match f.rollback {
+        Some(Rollback::Checked { keeper, index, floor }) => (keeper, index, floor),
+        Some(Rollback::Unsaid) => {
+            let why = "The loader handed over no result of its rollback check.";
+            return step(NotChecked, "", why).worded("Not reported");
+        }
+        None => return step(Unread, "", SILENT),
+    };
+    let compared = format!("{index}, floor {floor}");
+    let said = match keeper {
+        Keeper::Nobody => {
+            let why = "This machine keeps no rollback floor, so an older signed release would \
+                       start too.";
+            return step(NotChecked, &index.to_string(), why)
+                .worded("No floor")
+                .value("Rollback index", index.to_string());
+        }
+        _ if index < floor => {
+            let why = "This kernel is older than one that already ran here.";
+            step(Failed, &compared, why)
+        }
+        Keeper::Disk => {
+            let why = "The floor is kept on the disk alone, and a disk can be put back.";
+            step(NotCovered, &compared, why).worded("Disk only")
+        }
+        Keeper::Tpm => {
+            let why = "The rollback index of this kernel is not below the floor the TPM kept \
+                       when it started.";
+            step(Proven, &compared, why)
+        }
+    };
+    said.value("Rollback index", index.to_string())
+        .value("Floor before this start", floor.to_string())
 }
 
 fn kernel_tree(f: &Facts) -> Option<Tree> {

@@ -22,7 +22,7 @@ Call numbers are four-character tags packed into an integer, so `MICL` is the IP
 
 ### What it covers
 
-The crate root re-exports one module per area ([`userland/libc/src/lib.rs:141-203`](../../userland/libc/src/lib.rs#L141-L203 "mk_ipc_call"), `mk_ipc_call`):
+The crate root re-exports one module per area ([`userland/libc/src/lib.rs:142-204`](../../userland/libc/src/lib.rs#L142-L204 "mk_ipc_call"), `mk_ipc_call`):
 
 | Area | Functions |
 |---|---|

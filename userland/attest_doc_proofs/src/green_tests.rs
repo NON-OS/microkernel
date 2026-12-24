@@ -59,10 +59,9 @@ fn every_line_that_is_not_green_says_why() {
 }
 
 #[test]
-fn a_boot_where_everything_held_is_green_but_for_the_rollback() {
+fn a_boot_where_everything_held_is_green_but_for_what_it_keeps() {
     let b = judged(&good(), &signed());
     for s in b.steps() {
-        let open = [Item::Rollback, Item::Kept].contains(&s.item);
-        assert_eq!(s.proven(), !open, "{:?}", s.item);
+        assert_eq!(s.proven(), s.item != Item::Kept, "{:?}", s.item);
     }
 }

@@ -42,6 +42,7 @@ pub fn sample() -> Facts {
     Facts {
         loader: boot::loader(),
         record: boot::record(),
+        rollback: boot::rollback(),
         trees: boot::trees(),
         programs: programs::programs(),
         registry: registry::root(),

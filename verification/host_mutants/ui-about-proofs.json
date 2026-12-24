@@ -77,10 +77,10 @@
     ]
   },
   {
-    "name": "rollback-is-claimed",
+    "name": "rollback-without-a-record-is-claimed",
     "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
-    "old": "Step::new(Item::Rollback, NotChecked, \"\", why)",
-    "new": "Step::new(Item::Rollback, Proven, \"\", why)",
+    "old": "return step(NotChecked, \"\", why).worded(\"Not reported\");",
+    "new": "return step(Proven, \"\", why).worded(\"Not reported\");",
     "crate": "userland/attest_doc_proofs",
     "test": "tests",
     "args": [
@@ -809,6 +809,28 @@
     "new": "room += note;",
     "crate": "userland/apps_proofs",
     "test": "about",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "rollback-below-the-floor-passes",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "_ if index < floor => {",
+    "new": "_ if index > floor && floor > index => {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "rollback-held-by-a-disk-passes",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "step(NotCovered, &compared, why).worded(\"Disk only\")",
+    "new": "step(Proven, &compared, why)",
+    "crate": "userland/attest_doc_proofs",
+    "test": "tests",
     "args": [
       "--release"
     ]
