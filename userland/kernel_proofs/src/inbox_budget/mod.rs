@@ -26,8 +26,10 @@
 
 #[path = "../../../../src/ipc/nonos_inbox/budget/mod.rs"]
 pub mod budget;
-mod tests;
+#[cfg(test)]
+mod cores_tests;
 #[cfg(test)]
 mod floor_tests;
 #[cfg(test)]
 mod group_glue_tests;
+mod tests;
