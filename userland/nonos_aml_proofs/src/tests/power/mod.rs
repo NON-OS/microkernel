@@ -22,6 +22,7 @@
 mod about_battery;
 #[path = "../../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 mod battery_text;
+mod dying_tests;
 mod info_tests;
 mod laptop;
 mod laptop_read;
