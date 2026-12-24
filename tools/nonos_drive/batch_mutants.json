@@ -154,5 +154,41 @@
   "file": "tools/nonos-drive-batch",
   "old": "    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):",
   "new": "    if False:"
+ },
+ {
+  "name": "kernel-stop-unread",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "death = None if gone else kernel_death(since(serial, seen, upto))",
+  "new": "death = None"
+ },
+ {
+  "name": "unwanted-stop-passes",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                if not wanted:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "wanted-stop-errors",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "                if not wanted:\n",
+  "new": "                if True:\n"
+ },
+ {
+  "name": "late-stop-line-lost",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "kernel_death(since(serial, seen, upto))",
+  "new": "kernel_death(since(serial, start, upto))"
+ },
+ {
+  "name": "panic-line-unread",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "|\\[PANIC ",
+  "new": "|"
+ },
+ {
+  "name": "stop-anywhere-on-a-line",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "r\"^[ \\t]*(?:",
+  "new": "r\"(?:"
  }
 ]
