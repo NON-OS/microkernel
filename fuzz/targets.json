@@ -1615,6 +1615,10 @@
       "target": "attest_v5_path"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "cap_message"
+    },
+    {
       "crate": "userland/nvme_proofs",
       "target": "nvme_completion"
     },
