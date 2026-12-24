@@ -27,11 +27,18 @@ pub(super) fn decode_alpha(chunk: &[u8], w: usize, h: usize) -> Option<Vec<u8>> 
     if head >> 6 != 0 || method > 1 || (head >> 4) & 3 > 1 {
         return None;
     }
-    let mut a: Vec<u8> = if method == 0 {
-        data.get(..w.checked_mul(h)?)?.to_vec()
+    // The plane is up to the 8,000,000 pixels vp8 admits, reserved so that a
+    // heap that cannot hold it refuses the image rather than ending the browser.
+    let mut a: Vec<u8> = Vec::new();
+    if method == 0 {
+        let raw = data.get(..w.checked_mul(h)?)?;
+        a.try_reserve_exact(raw.len()).ok()?;
+        a.extend_from_slice(raw);
     } else {
-        decode_headless(data, w, h)?.iter().map(|p| (p >> 8) as u8).collect()
-    };
+        let px = decode_headless(data, w, h)?;
+        a.try_reserve_exact(px.len()).ok()?;
+        a.extend(px.iter().map(|p| (p >> 8) as u8));
+    }
     for y in 0..h {
         let (above, row) = a.split_at_mut(y * w);
         let prev = (y > 0).then(|| &above[(y - 1) * w..]);

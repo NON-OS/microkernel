@@ -57,6 +57,6 @@ fn image_stream(br: &mut BitReader, w: usize, h: usize) -> Option<Vec<u32>> {
     if br.eos {
         return None;
     }
-    let (px, full_w) = apply_all(transforms, px, xsize, h);
+    let (px, full_w) = apply_all(transforms, px, xsize, h)?;
     (full_w == w && px.len() == w * h).then_some(px)
 }

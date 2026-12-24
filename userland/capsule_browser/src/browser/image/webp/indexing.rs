@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 // Bits per index and the block-width shift for a palette of this size. Small
@@ -49,11 +48,15 @@ pub(super) fn apply(
     h: usize,
     full_w: usize,
     pal: &[u32],
-) -> Vec<u32> {
+) -> Option<Vec<u32>> {
     let (bpp, wbits) = bundle_params(pal.len());
     let per = 1usize << wbits;
     let mask = (1u32 << bpp) - 1;
-    let mut out = vec![0u32; full_w * h];
+    // Reserved, as the pixels it expands were: a heap that cannot hold the
+    // full width refuses the image.
+    let mut out = Vec::new();
+    out.try_reserve_exact(full_w.checked_mul(h)?).ok()?;
+    out.resize(full_w * h, 0u32);
     for y in 0..h {
         for x in 0..full_w {
             let src = px[y * bundled_w + (x >> wbits)];
@@ -62,5 +65,5 @@ pub(super) fn apply(
             out[y * full_w + x] = pal.get(idx).copied().unwrap_or(0);
         }
     }
-    out
+    Some(out)
 }
