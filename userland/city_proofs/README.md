@@ -65,6 +65,13 @@ The city drawn on the host through the shipping code (`nonos_city`).
     two parts on a page meet, every line and every agent is on a page once,
     each page names what the next holds in a pill that fits it, and the steps
     wrap so no name is cut. Three frames are held to one SHA-256 each.
+  - `agora_sizes.rs`: the Agora panel at every text size, in the 1280x720
+    window and at 1920x1080. It stands clear of the slider, rising where the
+    text is large, then showing fewer peers at a time, then widening to the
+    window so the address takes fewer lines. Its list follows the picked
+    peer, so each of up to 32 peers can be seen, and where it shows only some
+    its foot says which. Every line fits inside it. At the usual size it
+    stands where it always has. Three frames are held to one SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 
