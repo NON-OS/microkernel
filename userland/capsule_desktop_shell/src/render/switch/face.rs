@@ -16,6 +16,7 @@
 //! What a window in the strip looks like: a dock app's own tile and name, a
 //! capsule-store app's generated tile and its name, or a plain tile.
 
+use crate::render::ui_font::valid_str;
 use crate::state::ctx::switch::Win;
 use crate::state::{Context, LAUNCHER_APPS};
 
@@ -26,6 +27,14 @@ pub(super) enum Face<'a> {
 
 /// The name of a window no app table names.
 const UNNAMED: &[u8] = b"Window";
+
+/// The name of a window as the strip shows it under its tile.
+pub(crate) fn name(ctx: &Context, w: Win) -> &str {
+    match face(ctx, w) {
+        Face::App(a) => valid_str(LAUNCHER_APPS[a].label),
+        Face::Named(name) => valid_str(name),
+    }
+}
 
 pub(super) fn face(ctx: &Context, w: Win) -> Face<'_> {
     let tracked = ctx.taskbar.windows.iter().find(|t| t.pid == w.0 && t.window_id == w.1);

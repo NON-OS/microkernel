@@ -20,7 +20,7 @@
 //! lines. Its own binary, so setting the scale and the text size races no
 //! other binary test, and its tests take turns (`SCALE`).
 
-use desktop_proofs::switch_geometry::{cell, panel, CELL_H, TILE};
+use desktop_proofs::switch_geometry::{cell, cell_w, panel, CELL_H, TILE};
 use desktop_proofs::ui_font::{
     input_head_h, input_row_h, line_h, menubar_h, px, set_scale, MENU_PX, TITLE_PX, UI_PX,
 };
@@ -31,7 +31,7 @@ static SCALE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Each band, the height of the text it holds, and its logical height.
 fn bands() -> [(u32, u32, u32); 4] {
-    let switch_cell = cell(panel(1920, 1080, 3), 0).h;
+    let switch_cell = cell(panel(1920, 1080, 3, 1, cell_w(0)), 0, cell_w(0)).h;
     [
         (menubar_h(), line_h(MENU_PX), 46),
         (input_head_h(), px(20) + line_h(TITLE_PX) + line_h(UI_PX) * 4 / 3, 92),

@@ -60,7 +60,7 @@ mod review_prompt;
 #[cfg(feature = "desktop-dock")]
 pub mod shadow_reach;
 pub mod surface;
-mod switch;
+pub(crate) mod switch;
 pub mod text_aa;
 pub mod tip_view;
 mod toast_view;
