@@ -21,6 +21,8 @@ mod table;
 
 use alloc::vec::Vec;
 
+use nonos_libc::{mk_uptime_ms, random_fill};
+
 use smoltcp::iface::SocketHandle;
 use spin::Mutex;
 
@@ -30,14 +32,28 @@ pub const MAX_SOCKETS: usize = 32;
 
 static TABLE: Mutex<Handles<SocketHandle, MAX_SOCKETS>> = Mutex::new(Handles::new());
 
+/// The table, its era begun: drawn, so the handles of a net.core that
+/// restarted are not those of the one before it.
+fn table() -> spin::MutexGuard<'static, Handles<SocketHandle, MAX_SOCKETS>> {
+    let mut t = TABLE.lock();
+    if t.era() == 0 {
+        let mut drawn = [0u8; 2];
+        if random_fill(&mut drawn) != 2 {
+            drawn = (mk_uptime_ms() as u16).to_le_bytes();
+        }
+        t.begin_era(u16::from_le_bytes(drawn));
+    }
+    t
+}
+
 pub fn alloc(owner_pid: u32, handle: SocketHandle) -> Option<u32> {
-    let index = TABLE.lock().alloc(owner_pid, handle)?;
+    let index = table().alloc(owner_pid, handle)?;
     fresh(owner_pid, index);
     Some(index)
 }
 
 pub fn alloc_passive(owner_pid: u32, handle: SocketHandle) -> Option<u32> {
-    let index = TABLE.lock().alloc_passive(owner_pid, handle)?;
+    let index = table().alloc_passive(owner_pid, handle)?;
     fresh(owner_pid, index);
     Some(index)
 }
