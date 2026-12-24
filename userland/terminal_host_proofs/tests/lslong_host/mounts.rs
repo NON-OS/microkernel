@@ -42,3 +42,9 @@ pub mod ls_total;
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs/ls_missing.rs"]
 pub mod ls_missing;
+
+#[path = "../../../capsule_terminal/src/command/builtin/fs/ls_flags.rs"]
+pub mod ls_flags;
+
+#[path = "../../../capsule_terminal/src/command/builtin/fs/ls_order.rs"]
+pub mod ls_order;

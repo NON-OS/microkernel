@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! List a directory. Shows the immediate children of each target (the working
-//! directory by default), directories suffixed with a slash, one per line.
+//! directory by default), directories suffixed with a slash, one per line; a
+//! file operand is listed as itself, ahead of the directories.
 //! Flags take the usual short-option shape: `-l -a -h -1 -R -t -S`, clustered
 //! or separate, with `--` ending the flag run.
 
@@ -26,7 +27,9 @@ use nonos_app_skeleton::clients::vfs;
 use super::ls_emit::emit;
 use super::ls_flags::{parse, LsFlags};
 use super::ls_list::{children, visible};
+use super::ls_long::Row;
 use super::ls_missing::missing_line;
+use super::ls_order::file_lines;
 use super::{abspath, pid};
 use crate::command::output::Output;
 use crate::term::state::State;
@@ -42,15 +45,34 @@ pub fn ls(state: &mut State, argv: &[&[u8]]) {
         }
     };
     let mut queue: Vec<Vec<u8>> = Vec::new();
+    let mut files: Vec<Row> = Vec::new();
     if operands.is_empty() {
         queue.push(dirpath(state, b"."));
-    } else {
-        for operand in &operands {
-            queue.push(dirpath(state, operand));
+    }
+    for operand in &operands {
+        match file_row(state, operand) {
+            Some(row) => files.push(row),
+            None => queue.push(dirpath(state, operand)),
         }
     }
-    let header = flags.recurse || queue.len() > 1;
-    walk(state, queue, &flags, header);
+    let header = flags.recurse || operands.len() > 1;
+    let lead = !files.is_empty();
+    let mut out = Output::new(&mut state.scrollback);
+    file_lines(files, &flags).iter().for_each(|line| out.writeln(line));
+    walk(state, queue, &flags, header, lead);
+}
+
+/// The row for an operand vfs names a file, listed as Linux ls lists it;
+/// None for a directory, or a path the stat could not answer, which the
+/// walk then lists or says is not there.
+fn file_row(state: &mut State, operand: &[u8]) -> Option<Row> {
+    let path = abspath(state, operand);
+    match vfs::stat_full(pid(state), &path) {
+        Ok((size, false, mtime, writable)) => {
+            Some(Row { name: operand.to_vec(), size, is_dir: false, mtime, writable })
+        }
+        Ok(_) | Err(_) => None,
+    }
 }
 
 fn dirpath(state: &State, arg: &[u8]) -> Vec<u8> {
@@ -61,12 +83,14 @@ fn dirpath(state: &State, arg: &[u8]) -> Vec<u8> {
     dir
 }
 
-fn walk(state: &mut State, mut queue: Vec<Vec<u8>>, flags: &LsFlags, header: bool) {
+/// List each queued directory; `lead` says file lines came first, so the
+/// first header is parted from them by a blank line, as the rest are.
+fn walk(state: &mut State, mut queue: Vec<Vec<u8>>, flags: &LsFlags, header: bool, lead: bool) {
     let mut i = 0;
     while i < queue.len() {
         let dir = queue[i].clone();
         i += 1;
-        if header && i > 1 {
+        if header && (i > 1 || lead) {
             Output::new(&mut state.scrollback).writeln(b"");
         }
         let Some(found) = children(state, &dir) else { continue };
