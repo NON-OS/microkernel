@@ -35,6 +35,22 @@ pub(crate) const PORTS_REFUSED: &[u8] = b"The ports the power events come throug
     to the ACPI service: the power button, lid and battery events are not served";
 pub(crate) const NO_EVENTS: &[u8] = b"The firmware's event interrupt (SCI) could not be taken: \
     the power button, lid and battery events are not served";
+/// A DSDT the interpreter refused, or stopped while it loaded: no AML is
+/// served (`load_rule`).
+pub(crate) const DSDT_REFUSED: &[u8] = b"The firmware's device table (DSDT) does not read: \
+    the ACPI service runs none of its code, and the battery, lid and buttons stay unknown";
+pub(crate) const DSDT_CUT: &[u8] = b"The firmware's device table (DSDT) ran without end while \
+    loading and was stopped: the ACPI service runs none of its code, and the battery, lid \
+    and buttons stay unknown";
+/// Said around the SSDT's number: one left out, the rest loaded.
+pub(crate) const SSDT_REFUSED: (&[u8], &[u8]) = (
+    b"One of the firmware's extra device tables (SSDT ",
+    b") does not read and is left out; the others are loaded",
+);
+pub(crate) const SSDT_CUT: (&[u8], &[u8]) = (
+    b"One of the firmware's extra device tables (SSDT ",
+    b") ran without end while loading and was stopped; the others are loaded",
+);
 pub(crate) const NO_EC: &[u8] = b"No embedded controller: the firmware lists none";
 pub(crate) const EC_FOUND: &[u8] = b"Embedded controller found: the ACPI service answers its \
     queries; battery, lid and hotkey events often come through it";

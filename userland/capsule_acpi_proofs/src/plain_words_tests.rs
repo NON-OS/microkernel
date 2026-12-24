@@ -23,7 +23,7 @@ mod plain_words;
 
 use plain_words::*;
 
-const ALL: [&[u8]; 10] = [
+const ALL: [&[u8]; 12] = [
     NO_FADT,
     NO_DSDT,
     MODE_ENTERED,
@@ -34,6 +34,8 @@ const ALL: [&[u8]; 10] = [
     NO_EVENTS,
     NO_EC,
     EC_FOUND,
+    DSDT_REFUSED,
+    DSDT_CUT,
 ];
 
 fn text(b: &[u8]) -> &str {
@@ -53,6 +55,8 @@ fn a_table_or_mode_is_named_beside_what_it_is() {
     for (line, short, plain) in [
         (NO_FADT, "(FADT)", "power table"),
         (NO_DSDT, "(DSDT)", "device table"),
+        (DSDT_REFUSED, "(DSDT)", "device table"),
+        (DSDT_CUT, "(DSDT)", "device table"),
         (FADT_UNREADABLE, "(FADT)", "power table"),
         (NO_EVENTS, "(SCI)", "event interrupt"),
         (MODE_NOT_ENTERED, "ACPI mode", "power events"),
@@ -67,7 +71,9 @@ fn what_is_lost_is_said_where_something_is_lost() {
     for line in [NO_FADT, FADT_UNREADABLE, PORTS_REFUSED, NO_EVENTS] {
         assert!(text(line).contains("power button, lid and battery"), "{}", text(line));
     }
-    assert!(text(NO_DSDT).contains("battery, lid and buttons stay unknown"));
+    for line in [NO_DSDT, DSDT_REFUSED, DSDT_CUT] {
+        assert!(text(line).contains("battery, lid and buttons stay unknown"), "{}", text(line));
+    }
 }
 
 #[test]
@@ -110,4 +116,19 @@ fn a_hotkey_event_says_it_is_a_hotkey_and_that_nothing_is_done_with_it() {
     }
     assert!(text(KEY_HID).contains("Intel hotkey device"));
     assert!(text(KEY_BUTTON).contains("Intel button device"));
+}
+
+/// A table refused, or stopped while it loaded, says which table and what
+/// follows: a DSDT that none of the firmware's code runs; an SSDT, by its
+/// number, that it alone is left out.
+#[test]
+fn a_refused_table_says_which_and_what_follows() {
+    assert!(text(DSDT_REFUSED).contains("does not read"));
+    assert!(text(DSDT_CUT).contains("ran without end while loading and was stopped"));
+    for (head, tail) in [SSDT_REFUSED, SSDT_CUT] {
+        assert!(text(head).starts_with("One of the firmware's extra device tables (SSDT "));
+        assert!(text(tail).starts_with(") ") && text(tail).ends_with("the others are loaded"));
+    }
+    assert!(text(SSDT_CUT.1).contains("ran without end while loading and was stopped"));
+    assert!(text(SSDT_REFUSED.1).contains("does not read and is left out"));
 }

@@ -55,7 +55,13 @@ impl Host for NoHardware {
     fn region_write(&mut self, _: &RegionAccess<'_>, _: u64) -> bool {
         false
     }
-    fn transaction(&mut self, _: &RegionAccess<'_>, _: [u8; 3], _: Option<&[u8]>, _: &mut Vec<u8>) -> bool {
+    fn transaction(
+        &mut self,
+        _: &RegionAccess<'_>,
+        _: [u8; 3],
+        _: Option<&[u8]>,
+        _: &mut Vec<u8>,
+    ) -> bool {
         false
     }
     fn gpio(&mut self, _: &[u8], _: u32, _: u32, _: Option<u64>) -> Option<u64> {
@@ -98,6 +104,12 @@ pub fn refusal(kind: ErrorKind) -> &'static str {
 
 /// One outcome per block, in the order given (the DSDT first).
 pub fn load(blocks: &[Vec<u8>]) -> Vec<Outcome> {
+    loaded(blocks).1
+}
+
+/// The namespace the blocks leave, and one outcome per block. As the
+/// capsule does, a refused DSDT leaves no AML: the namespace is an empty one.
+pub fn loaded(blocks: &[Vec<u8>]) -> (Aml, Vec<Outcome>) {
     let mut aml = Aml::new(Limits::DEFAULT);
     let mut host = NoHardware::new();
     let mut out = Vec::with_capacity(blocks.len());
@@ -107,11 +119,15 @@ pub fn load(blocks: &[Vec<u8>]) -> Vec<Outcome> {
             continue;
         }
         let before = aml.ns.len();
-        let r = Machine::new(&mut aml, &mut host, ExecLimits::DEFAULT).load_table(&mut aml, block.clone());
+        let r = Machine::new(&mut aml, &mut host, ExecLimits::DEFAULT)
+            .load_table(&mut aml, block.clone());
         out.push(match r {
             Ok(_) => Taken(format!("{} objects", aml.ns.len().saturating_sub(before))),
             Err(e) => Refused(refusal(e.kind)),
         });
     }
-    out
+    if matches!(out.first(), Some(Refused(_))) {
+        aml = Aml::new(Limits::DEFAULT);
+    }
+    (aml, out)
 }

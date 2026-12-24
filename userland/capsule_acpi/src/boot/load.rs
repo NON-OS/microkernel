@@ -36,6 +36,7 @@ pub fn load(t: &Tables, host: &mut CapsuleHost) -> Aml {
         let Err(e) = r else { continue };
         let cut = e.kind == ErrorKind::Budget;
         emit(|out| refused_line(i, cut, e.at, out));
+        plain_refusal(i, cut);
         if after_refusal(i) == Next::NoAml {
             return Aml::new(Limits::DEFAULT);
         }
@@ -44,4 +45,15 @@ pub fn load(t: &Tables, host: &mut CapsuleHost) -> Aml {
     let (head, tail) = super::plain_words::LOADED;
     Line::new(head).dec(aml.ns.len() as u64).str(tail).end();
     aml
+}
+
+/// The refusal again, in words a person reads.
+fn plain_refusal(index: usize, cut: bool) {
+    use super::plain_words::{DSDT_CUT, DSDT_REFUSED, SSDT_CUT, SSDT_REFUSED};
+    if index == 0 {
+        Line::new(if cut { DSDT_CUT } else { DSDT_REFUSED }).end();
+        return;
+    }
+    let (head, tail) = if cut { SSDT_CUT } else { SSDT_REFUSED };
+    Line::new(head).dec(index as u64).str(tail).end();
 }
