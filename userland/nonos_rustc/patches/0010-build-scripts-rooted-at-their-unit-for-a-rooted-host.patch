@@ -1,0 +1,56 @@
+Build scripts rooted at their unit directory on a rooted host.
+
+A program that holds cargo as a library on NONOS starts each build script
+by the tool form, whose root the kernel admits only below the child tree
+of its run. This hook is called once for each build script, after the
+command is whole (the DEP_ variables and the plugin paths added) and as
+the last thing before the start, with the command, OUT_DIR and the
+package root, so rustc-test can refuse the start or root the script at
+its unit directory. Unset, cargo starts the script as before.
+
+--- a/src/tools/cargo/src/cargo/core/compiler/custom_build.rs
++++ b/src/tools/cargo/src/cargo/core/compiler/custom_build.rs
+@@ -73,6 +73,15 @@
+ /// Unset, cargo hands it as before.
+ pub static SPAWN_WITHOUT_FORK: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+ 
++/// Set by a program that holds cargo as a library and roots each build
++/// script it starts: called with the command, `OUT_DIR` and the package
++/// root once the command is whole, as the last thing before the start, so
++/// it may refuse the start or move the script to a root of its own. Unset,
++/// cargo starts the script as before.
++pub static BUILD_SCRIPT_ROOT: std::sync::OnceLock<
++    fn(&mut cargo_util::ProcessBuilder, &Path, &Path) -> CargoResult<()>,
++> = std::sync::OnceLock::new();
++
+ #[derive(Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum Severity {
+     Error,
+@@ -499,6 +508,7 @@
+     let pkg_descr = unit.pkg.to_string();
+     let build_script_outputs = Arc::clone(&build_runner.build_script_outputs);
+     let id = unit.pkg.package_id();
++    let pkg_root = unit.pkg.root().to_path_buf();
+     let output_file = script_run_dir.join("output");
+     let err_file = script_run_dir.join("stderr");
+     let root_output_file = script_run_dir.join("root-output");
+@@ -593,6 +603,9 @@
+         // And now finally, run the build command itself!
+         state.running(&cmd);
+         let timestamp = paths::set_invocation_time(&script_run_dir)?;
++        if let Some(root) = BUILD_SCRIPT_ROOT.get() {
++            root(&mut cmd, &script_out_dir, &pkg_root)?;
++        }
+         let prefix = format!("[{} {}] ", id.name(), id.version());
+         let mut log_messages_in_case_of_panic = Vec::new();
+         let span = tracing::debug_span!("build_script", process = cmd.to_string());
+--- a/src/tools/cargo/src/cargo/core/compiler/mod.rs
++++ b/src/tools/cargo/src/cargo/core/compiler/mod.rs
+@@ -82,6 +82,7 @@
+ pub use self::compilation::{Compilation, Doctest, UnitOutput};
+ pub use self::compile_kind::{CompileKind, CompileKindFallback, CompileTarget};
+ pub use self::crate_type::CrateType;
++pub use self::custom_build::BUILD_SCRIPT_ROOT;
+ pub use self::custom_build::LinkArgTarget;
+ pub use self::custom_build::SPAWN_WITHOUT_FORK;
+ pub use self::custom_build::{BuildOutput, BuildScriptOutputs, BuildScripts, LibraryPath};

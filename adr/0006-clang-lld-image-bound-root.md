@@ -73,8 +73,8 @@ input of the choosing of another program.
 
 The tool keeps the toolchain, the sysroot and the sources it builds from
 under `<run>/tool/`, and asks each child a root of its own under
-`<run>/child/`: a test program at `child/<k>`, a build script at the
-directory of its unit, holding a copy of its sources and its `OUT_DIR`.
+`<run>/child/`: a test program at `child/<k>`, a build script at its unit
+directory below `child/cargo/`, holding its `OUT_DIR` and a copy `pkg/`.
 The tool form refuses EINVAL an asked root that is not strictly below
 `<run>/child/`. A child cannot reach the pack, the sysroot or another
 unit, and the asked caps stay within `LOCAL_CEILING`. Nor can it reach

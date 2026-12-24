@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """rustc-test (userland/nonos_rustc/drive) with its own steps.rs and run.rs,
 built on the build machine for test_steps_child.py: runner.rs, counts.rs and
-tree.rs with them, and a pack, a Config, rustc, cargo, the ELF check and the
-vendor check of its own. A link and the fake cargo each put, in place of the
+tree.rs with them, and a pack, a Config, rustc, cargo, its target
+directory, the ELF check and the vendor check of its own. A link and the fake cargo each put, in place of the
 program, a shell script that prints where it runs (child/<k>), what that
 directory holds and the files below work/ there. FAKE_TAKEN makes
 <run>/child/3 before the step that runs there; FAKE_BARE leaves the fixture
@@ -46,9 +46,16 @@ mod config {
 mod cargo_lib {
     use std::path::Path;
     pub const LOG: &str = "out/cargo.log";
-    pub fn build(_: &crate::config::Config, _: &Path, krate: &Path, to: &Path) -> Result<(), String> {
+    pub fn build(_: &crate::config::Config, work: &Path, krate: &Path, name: &str) -> Result<(), String> {
         let program = std::fs::read_to_string(krate.with_extension("program")).map_err(|e| e.to_string())?;
+        let to = crate::cargo_target::place(work, name)?.dir;
         crate::put(&to.join("host/release/rg"), &program).map(drop)
+    }
+}
+mod cargo_target {
+    pub struct Target { pub dir: std::path::PathBuf }
+    pub fn place(work: &std::path::Path, name: &str) -> Result<Target, String> {
+        Ok(Target { dir: work.parent().ok_or("no run")?.join("child/cargo").join(name) })
     }
 }
 mod compile {

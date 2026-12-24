@@ -21,6 +21,7 @@ NONOS only the vendor check has passed so far.
 | `patches/0007-compiler-crates-apart-from-cargo-for-one-host.patch` | the crates of the compiler under a metadata apart from those of cargo, so both link into rustc-test |
 | `patches/0008-sysroot-of-a-static-host-from-its-argument.patch` | the `--sysroot` given as the default sysroot too, as a static rustc has no dladdr to find one |
 | `patches/0009-build-scripts-by-posix-spawn-for-a-host-with-no-fork.patch` | a flag that keeps the jobserver from a build script, so cargo starts it by posix_spawn on a host with no fork |
+| `patches/0010-build-scripts-rooted-at-their-unit-for-a-rooted-host.patch` | a hook called last before a build script starts, which rustc-test uses to root it at its unit directory |
 | `drive/` | rustc-test: runner, steps, ELF check, cargo, rustc and its links in the process, pack |
 | `cargo.md` | what rustc-test starts and what a command cargo hands it meets |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
@@ -112,8 +113,7 @@ rustc runs, and the mode of the carried program: [`cargo.md`](cargo.md).
   compile in rustc-test, held as [`cargo.md`](cargo.md) says: SUMMARY
   total 9 pass 9 in 46 s once cargo is built, hello 2063 relocations and
   rg 21968, relative or IRELATIVE, and no mark of a rustc or cargo started
-- `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in
-  `tools`: 73 tests
+- `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in `tools`: 118 tests
 - a cmake configure only (Ninja) of the pinned LLVM with the defines of
   the bootstrap and that build-config: for the NONOS host with nonos-cc
   and nonos-c++, 2201 steps to install against 2647 before, no shared or

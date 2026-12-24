@@ -67,13 +67,17 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   ([`steps.rs:53`](../userland/nonos_rustc/drive/steps.rs#L53 "run"),
   [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child")).
   cargo, in the process of rustc-test
-  ([cargo](0006-clang-lld-image-bound-cargo.md)), starts a build script
-  with `NONOS_FILE_ROOT` at its unit directory, `<run>/child/<unit>`. The
+  ([cargo](0006-clang-lld-image-bound-cargo.md)), builds into `<run>/child/cargo/<name>`, made by one exclusive mkdir ([`make`](../userland/nonos_rustc/drive/cargo_target.rs#L38 "make")),
+  and starts a build script at its unit directory `U`,
+  `<run>/child/cargo/<name>/[<triple>/]release/build/<pkg>-<hash>`, holding its `OUT_DIR` and a copy of its sources, `U/pkg`,
+  with `NONOS_FILE_ROOT` at `U` ([`root`](../userland/nonos_rustc/drive/unit_root.rs#L21 "root")). The
   variable only names the root to ask: the kernel refuses EINVAL one not
   strictly below `<run>/child/` ([route](0006-clang-lld-image-bound-plan-route.md), step 1).
   Every form that roots a child holds step 1 strictly ([`child_root`](../src/security/local_build/child_root.rs#L42 "child_root")), the Go named-image
   form included. Siblings below `<run>/child/` are kept apart by the
-  runner, not the kernel.
+  runner, not the kernel. The copy holds each file to the walk ([`opened`](../userland/nonos_rustc/drive/unit_copy.rs#L34 "opened")); the NONOS libc
+  ignores `O_NOFOLLOW` on a read open and stats by path, so it rests on
+  no other process writing `<run>/tool`.
 - **No resend.** A refused request with `TOOL_FORM` is not made again: the
   resend without routes
   ([`spawn_form.c:114`](../userland/nonos_musl/overlay/src/nonos/spawn_form.c#L114 "EINVAL"))
@@ -116,6 +120,5 @@ line of that run, and none after a run that ended by `SUMMARY`. Then
 
 ## Open
 
-Where cargo lays the sources and `OUT_DIR` of a unit inside its unit
-directory belongs to the unit that puts cargo in the process. Conditions 2
-and 3 are met only once the review accepts these four pages.
+Where cargo lays the sources and `OUT_DIR` of a unit is closed above: the hook of patch 0010 roots the script at a unit directory of exactly one shape ([`unit_dir`](../userland/nonos_rustc/drive/unit_rule.rs#L48 "unit_dir")).
+Conditions 2 and 3 are met only once the review accepts these four pages.
