@@ -53,7 +53,19 @@ mod aic_model_regs;
 #[cfg(test)]
 mod aic_tests;
 #[cfg(test)]
+mod ans_entry_tests;
+#[cfg(test)]
+mod ans_model;
+#[cfg(test)]
+mod ans_model_port;
+#[cfg(test)]
+mod ans_model_run;
+#[cfg(test)]
+mod ans_queue_tests;
+#[cfg(test)]
 mod ans_read_tests;
+#[cfg(test)]
+mod ans_ring_tests;
 #[cfg(test)]
 mod asc_mailbox_tests;
 #[cfg(test)]
