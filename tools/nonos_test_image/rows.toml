@@ -172,6 +172,15 @@ pass = ["line:[NET-CORE] lease ", "line:[NET-NYM] gateway bound", "line:[ANON] s
 machine = ["--lane", "iommu=intel", "--capture", "target/test-image/route-capture.pcap", "--fresh"]
 alone = true
 
+# A boot with no network card (benchmarks/no-card/README.md): the stack says
+# so in words, and no lease is ever taken.
+[[row]]
+id = "net-no-card"
+steps = "benchmarks/no-card/no-card.steps"
+pass = ["line:[NET-CORE] no network card started", "line:[NET-CORE] no Wi-Fi card has started",
+        "none:[NET-CORE] lease "]
+machine = ["--net", "off"]
+
 [[row]]
 id = "term-open-calculator"
 steps = "userland/capsule_terminal/test/term-open.steps"
