@@ -16,13 +16,19 @@
 
 use alloc::vec::Vec;
 
+use super::super::registry::MAX_FONT_BYTES;
 use super::cursor::Cursor;
 use super::directory::read_directory;
 use super::sfnt;
 
 /// The largest sfnt a WOFF2 may unpack to, and so the most its table
-/// stream may decompress to.
-const MAX_SFNT: usize = 8 << 20;
+/// stream may decompress to: the largest font install admits, so nothing
+/// is built that install would only refuse.
+const MAX_SFNT: usize = MAX_FONT_BYTES;
+/// The most tables a font may name: the most install admits
+/// (registry::sfnt_bound), held before the directory is read so a count
+/// of thousands is neither walked nor laid out.
+const MAX_TABLES: usize = 64;
 
 /// Unpack a WOFF2 file (W3C WOFF2, 2024) into the sfnt it was made from:
 /// decompress the table stream, rebuild the transformed glyf, loca and
@@ -34,7 +40,7 @@ pub(crate) fn unwrap_woff2(data: &[u8]) -> Option<Vec<u8>> {
     if sig != u32::from_be_bytes(*b"wOF2") || &flavor.to_be_bytes() == b"ttcf" {
         return None;
     }
-    if length as usize != data.len() || n == 0 {
+    if length as usize != data.len() || n == 0 || n > MAX_TABLES {
         return None;
     }
     /* Reserved field and totalSfntSize, then the stream size, then the
