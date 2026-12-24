@@ -9,5 +9,11 @@ pub(crate) use acpi_gate::{acpi_only, msi_only};
 #[cfg(test)]
 pub mod fdt;
 pub mod paging;
+/// The user context of x86_64 as `arch::context` names it, for the guest
+/// register checks (src/arch/x86_64/context/aliases.rs).
+#[cfg(test)]
+pub mod context {
+    pub use crate::process::userspace::frames::UserContext as SavedUser;
+}
 #[cfg(test)]
 pub mod x86_64;
