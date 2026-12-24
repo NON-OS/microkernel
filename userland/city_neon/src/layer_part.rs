@@ -29,7 +29,11 @@ use super::bloom::Layer;
 pub type Box = [usize; 4];
 
 /// The side of the tiles a layer is made again by.
-pub const TILE: usize = 16;
+pub const TILE: usize = 8;
+/// The most rows of tiles a bloom box takes: what it is made in stays a
+/// block of the size a row of 16-pixel tiles took, well under a MiB
+/// (heap_4k.rs).
+pub const TALL: usize = 4;
 
 /// Make `l` again within `r` from `src` (a `sw` by `sh` picture read
 /// through `get`), halved then blurred by each of `radii`; every layer
@@ -76,12 +80,15 @@ pub fn redo(
 
 /// The tiles of a layer `lw` by `lh` that a change at any of `cells` can
 /// move, blurred `reach` each way (at most a tile), as boxes: each run of
-/// such tiles side by side in a row of tiles is one box, so the halo a
-/// box is made from is read once for the run, not once for each tile.
+/// such tiles side by side in a row of tiles is one box, and a run under a
+/// run of the same columns joins it, up to `tall` rows, so the halo a box is made from is read
+/// once for them all, not once for each tile. Small tiles keep a scattered
+/// change to little more than its reach; any box is the layer made whole.
 pub fn tiles(
     cells: impl Iterator<Item = (usize, usize)>,
     (lw, lh): (usize, usize),
     reach: usize,
+    tall: usize,
 ) -> Vec<Box> {
     let (tw, th) = (lw.div_ceil(TILE), lh.div_ceil(TILE));
     let mut hit = alloc::vec![false; tw * th];
@@ -94,7 +101,9 @@ pub fn tiles(
             }
         }
     }
-    let mut boxes = Vec::new();
+    let mut boxes: Vec<Box> = Vec::new();
+    // The boxes that end where the row of tiles being read begins.
+    let (mut open, mut next): (Vec<usize>, Vec<usize>) = (Vec::new(), Vec::new());
     for ty in 0..th {
         let row = &hit[ty * tw..(ty + 1) * tw];
         let mut tx = 0;
@@ -108,8 +117,26 @@ pub fn tiles(
                 tx += 1;
             }
             let y = ty * TILE;
-            boxes.push([start * TILE, y, (tx * TILE).min(lw), (y + TILE).min(lh)]);
+            let b = [start * TILE, y, (tx * TILE).min(lw), (y + TILE).min(lh)];
+            // A run under a box of the same columns extends it down: the
+            // halo of the box is read once for both.
+            let joins = |&i: &usize| {
+                let a = boxes[i];
+                a[0] == b[0] && a[2] == b[2] && a[3] - a[1] < tall * TILE
+            };
+            match open.iter().copied().find(joins) {
+                Some(i) => {
+                    boxes[i][3] = b[3];
+                    next.push(i);
+                }
+                None => {
+                    next.push(boxes.len());
+                    boxes.push(b);
+                }
+            }
         }
+        core::mem::swap(&mut open, &mut next);
+        next.clear();
     }
     boxes
 }
