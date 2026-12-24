@@ -505,6 +505,10 @@
     },
     {
       "crate": "userland/browser_http_proofs",
+      "target": "http_framing_model"
+    },
+    {
+      "crate": "userland/browser_http_proofs",
       "target": "http_brotli"
     },
     {

@@ -38,6 +38,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "http_framing_model"
+path = "fuzz_targets/http_framing_model.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "http_brotli"
 path = "fuzz_targets/http_brotli.rs"
 test = false
