@@ -623,3 +623,34 @@ fn a_page_reads_what_the_requests_say_and_nothing_of_the_machine() {
     assert_eq!(e.eval("String(new Date(0).getTimezoneOffset())"), "0", "UTC");
     assert_eq!(e.eval("String(performance.now()%1)"), "0", "whole milliseconds");
 }
+
+/* A page has no way to learn an address of this machine: there is no
+ * WebRTC to gather candidates with, no network API at all, and nothing in
+ * the bindings answers with an address. */
+#[test]
+fn a_page_has_no_way_to_learn_an_address_of_this_machine() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    for api in [
+        "RTCPeerConnection",
+        "webkitRTCPeerConnection",
+        "mozRTCPeerConnection",
+        "RTCDataChannel",
+        "RTCIceCandidate",
+        "WebSocket",
+        "XMLHttpRequest",
+        "fetch",
+        "EventSource",
+    ] {
+        assert_eq!(e.eval(&format!("typeof globalThis.{api}")), "undefined", "{api}");
+    }
+    assert_eq!(e.eval("typeof (navigator.mediaDevices||{}).getUserMedia"), "undefined");
+    assert_eq!(e.eval("typeof navigator.connection"), "undefined");
+    let walk = String::from(
+        "(function(){var out=[],seen=[];function walk(o,d){if(d>3||!o||seen.indexOf(o)>=0)return;",
+    ) + "seen.push(o);for(var k in o){var v;try{v=o[k];}catch(x){continue;}"
+            + "if(typeof v==='string'&&/\\b\\d{1,3}(\\.\\d{1,3}){3}\\b|[0-9a-f]{1,4}(:[0-9a-f]{0,4}){4,}/i.test(v))out.push(k+'='+v);"
+            + "else if(typeof v==='object')walk(v,d+1);}}walk(navigator,0);walk(document,0);"
+            + "walk(location,0);walk(screen,0);return out.join();})()";
+    assert_eq!(e.eval(&walk), "", "an address read from a page global");
+}
