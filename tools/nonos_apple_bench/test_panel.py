@@ -89,6 +89,13 @@ class Verdict(unittest.TestCase):
         self.assertIn("ended before", judge.judge(self.GOOD, False, [])[0])
         self.assertIn("last line: [AIC] up", judge.judge(["[AIC] up"], True, self.KERNEL)[0])
         self.assertIn("last line: none", judge.judge([], True, self.KERNEL)[0])
+        lit = panel.png(bytes(range(256)) * 64, 64, 64, 256)
+        self.assertEqual(judge.judge([], True, self.KERNEL, lit), [])
+        self.assertIn("one colour", judge.judge([], True, self.KERNEL, panel.png(bytes(16384), 64, 64, 256))[0])
+        gradient = b"".join((i % 80 << 12).to_bytes(4, "little") for i in range(4096))
+        self.assertIn("as under the boot splash", judge.judge([], True, self.KERNEL, panel.png(gradient, 64, 64, 256))[0])
+        white = panel.png(b"\xff\xff\xff\x3f" * 4096, 64, 64, 256)
+        self.assertIn("one colour", judge.judge([], True, self.KERNEL, white)[0])
         self.assertIn("no registers", judge.judge(self.GOOD, True, [])[0])
 
     def test_a_core_that_took_a_trap_to_el2_fails_a_panel_that_says_all_is_well(self):

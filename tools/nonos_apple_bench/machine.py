@@ -31,14 +31,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import check_apple_kernel as kernel_check  # noqa: E402
 import check_apple_stage1 as stage_check  # noqa: E402
 from check_apple_stage1 import adt_node, adt_write, strs, u32, u64s  # noqa: E402
+from . import tick  # noqa: E402
 
 VIRT_RAM = 0x4000_0000
 GUEST_GIB = 9
 RAM, RAM_SIZE = 0x1_0000_0000, 4 << 30
 LOAD = RAM + 0x0100_0000
-ADT = RAM + 0x0300_0000
-ARGS = RAM + 0x0400_0000
-TOP = RAM + 0x0500_0000
+# Room for a boot object with the desktop in its kernel.
+ADT = RAM + 0x1000_0000
+ARGS = RAM + 0x1100_0000
+TOP = RAM + 0x1200_0000
 ENTRY = LOAD + 0x800
 VIRT_BASE = 0xFFFF_FE00_0000_0000
 SOC = 0x8142
@@ -97,9 +99,10 @@ def boot_args(adt_len):
     return bytes(args)
 
 
-def stub():
-    """The reset code: HCR_EL2.E2H set, then the stage with the arguments."""
-    return stage_check.iboot_stub(ARGS, ENTRY, True)
+def stub(timer_fiq=False):
+    """The reset code: HCR_EL2.E2H set, then the stage with the arguments.
+    With `timer_fiq`, the timers raised as FIQs first (tick.py)."""
+    return (tick.code() if timer_fiq else b"") + stage_check.iboot_stub(ARGS, ENTRY, True)
 
 
 def seeds():

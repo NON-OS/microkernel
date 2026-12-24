@@ -87,6 +87,8 @@ class Build(unittest.TestCase):
     def test_the_kernel_logs_to_the_panel_and_trusts_the_policy_key_of_the_run(self):
         env = self.sh.calls[self.sh.one("make", "nonos-mk-arm")].env
         self.assertEqual(env, {"NONOS_FBCONSOLE": "1", "NONOS_DEVICE_POLICY_PUBKEY": str(self.keys.policy_pub)})
+        build.kernel(self.sh, TOOLS, self.keys, self.work, desktop=True)
+        self.assertNotIn("NONOS_FBCONSOLE", self.sh.calls[self.sh.one("make", "nonos-mk-arm-gui")].env)
         self.assertEqual(self.keys.policy_pub.read_bytes(), bytes(range(64)))
         self.assertEqual(self.keys.ed25519_pub.read_bytes(), bytes.fromhex(PUBLIC))
 

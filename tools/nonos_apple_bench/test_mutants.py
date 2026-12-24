@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SUITES = ("test_patch", "test_build", "test_panel", "test_guest")
 # What the package reads of the tree beside itself.
-BESIDE = ("scripts", "src/sys/boot_log/font")
+BESIDE = ("scripts", "tools/nonos_selftest", "src/sys/boot_log/font")
 
 
 def suites(mutant=None):

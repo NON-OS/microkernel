@@ -26,12 +26,12 @@ CORE = re.compile(r"PC=([0-9a-f]+).*?PSTATE=\S+ \S+ EL([0-3])", re.S)
 CPUS = {"hvf": "host", "tcg": "max"}
 
 
-def lay_out(folder):
+def lay_out(folder, timer_fiq=False):
     """The files the guest starts from, its RAM with the seeds in it."""
     adt = machine.adt()
     (folder / "adt.bin").write_bytes(adt)
     (folder / "args.bin").write_bytes(machine.boot_args(len(adt)))
-    (folder / "stub.bin").write_bytes(machine.stub())
+    (folder / "stub.bin").write_bytes(machine.stub(timer_fiq))
     with open(folder / "ram.img", "wb") as ram:
         ram.truncate(machine.GUEST_GIB << 30)
         for at, value in machine.seeds():
@@ -81,7 +81,8 @@ def run(qemu, accel, folder, boot_object, seconds, samples=4):
     """Run for `seconds`: the panel, the registers, the (program counter,
     exception level) of the booting core sampled at the end, and whether QEMU
     was still running by then."""
-    lay_out(folder)
+    # On the cores of a Mac the run stays what it was: no tick was tried there.
+    lay_out(folder, timer_fiq=accel == "tcg")
     log = folder / "qemu.log"
     with open(log, "wb") as err:
         guest = subprocess.Popen(command(qemu, accel, folder, boot_object), stdin=subprocess.DEVNULL,

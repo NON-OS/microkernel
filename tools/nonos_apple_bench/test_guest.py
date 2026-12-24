@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from . import guest, machine, symbol
+from . import guest, machine, symbol, tick
 from .__main__ import main
 from .test_patch import READ, elf_of, words
 
@@ -50,7 +50,7 @@ while True:
 class Machine(unittest.TestCase):
     def test_nothing_the_guest_is_given_overlaps(self):
         end = machine.RAM + machine.RAM_SIZE
-        spans = [(machine.LOAD, 32 << 20), (machine.ADT, len(machine.adt())), (machine.ARGS, 736),
+        spans = [(machine.LOAD, 200 << 20), (machine.ADT, len(machine.adt())), (machine.ARGS, 736),
                  (machine.PANEL, machine.STRIDE * machine.HEIGHT), (machine.AIC, machine.AIC_LEN),
                  (machine.PMGR, 1 << 20), (machine.UART, 0x4000), *[(d, machine.DART_LEN) for d in machine.DARTS],
                  *[(i, 0x9010) for i in machine.IMPL]]
@@ -65,6 +65,18 @@ class Machine(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<QQQQQQ", args, 40), (machine.PANEL, 0, 10240, 2560, 1664, 30))
         self.assertEqual(struct.unpack_from("<Q", args, 96)[0] - machine.VIRT_BASE + machine.RAM, machine.ADT)
         self.assertEqual(struct.unpack_from("<I", args, 104)[0], 0x1234)
+
+    def test_emulated_timers_are_fiqs_and_a_mac_keeps_its_own(self):
+        code = tick.code()
+        words = struct.unpack(f"<{len(code) // 4}I", code)
+        self.assertEqual(words.count(tick.STR_W6_X5), len(tick.WRITES))
+        self.assertEqual(tick.WRITES[2][1] & tick.TIMERS, 0, "a timer in Group 1 is an IRQ")
+        self.assertEqual(machine.stub(True), code + machine.stub())
+        for accel in ("tcg", "hvf"):
+            with mock.patch.object(guest, "lay_out", side_effect=InterruptedError) as laid, \
+                    self.assertRaises(InterruptedError):
+                guest.run("qemu", accel, Path("/t"), Path("/t/bench.bin"), 1)
+            self.assertEqual(laid.call_args[1], {"timer_fiq": accel == "tcg"})
 
     def test_every_seeded_register_lies_in_a_window_of_the_tree(self):
         windows = [(machine.AIC, machine.AIC_LEN)] + [(d, machine.DART_LEN) for d in machine.DARTS]
