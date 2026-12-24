@@ -6194,11 +6194,13 @@ unset host_out
 # device out or fails the run; a drive filmed (--record) stops ffmpeg, then
 # QEMU, then Xvfb, and the steps of the tutorial are all steps it knows; a
 # glide ends on its point, a film takes the size the guest is drawn at, and
-# the input burst keeps its rates and reads every driver's drop lines
+# the input burst keeps its rates and reads every driver's drop lines, and
+# the disk rate boots each disk on each CPU count and reads the vfs line
 # (tools/nonos_drive).
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files \
-    nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst) 2>&1)"; then
+    nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst \
+    nonos_drive.test_disk_rate) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2
