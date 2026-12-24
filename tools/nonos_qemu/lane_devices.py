@@ -42,12 +42,19 @@ PLAIN = {
     # and below its hot and critical ones (capsule_acpi/test/thermal-passive.aml,
     # from thermal_passive_ssdt.py), so the ACPI service has a zone to read and
     # nothing shuts down. The path is from the repository, where QEMU starts.
-    "acpi-thermal-passive": "-acpitable file=userland/capsule_acpi/test/thermal-passive.aml",
+    # And a lid whose _LID says open (lid-open.aml, from firmware_unread_ssdt.py),
+    # so the service finds a lid and reads it, on the same boot.
+    "acpi-thermal-passive": "-acpitable file=userland/capsule_acpi/test/thermal-passive.aml "
+    "-acpitable file=userland/capsule_acpi/test/lid-open.aml",
     # Not a device: two SSDTs whose code never ends (capsule_acpi/test/
     # loop-load.aml and loop-ini.aml, from acpi_loop_ssdt.py): one loops while
-    # it loads, the other's two devices loop in _INI, busy and asleep.
+    # it loads, the other's two devices loop in _INI, busy and asleep. And a
+    # lid whose _LID and a battery whose _BST answer a string (unread.aml, from
+    # firmware_unread_ssdt.py), so the service says in plain words what it
+    # cannot read of each, on the same boot.
     "acpi-loop": "-acpitable file=userland/capsule_acpi/test/loop-load.aml "
-    "-acpitable file=userland/capsule_acpi/test/loop-ini.aml",
+    "-acpitable file=userland/capsule_acpi/test/loop-ini.aml "
+    "-acpitable file=userland/capsule_acpi/test/unread.aml",
 }
 
 # The screen sizes a gpu=virtio- lane offers: the splash smallest (no logo),
