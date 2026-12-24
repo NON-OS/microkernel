@@ -33,6 +33,7 @@ mod interface_driver_tests;
 mod interface_names_tests;
 mod interface_rig;
 mod interface_tests;
+mod lid_note_tests;
 mod net_poll_tests;
 mod paste_field_tests;
 mod paste_rig;

@@ -103,9 +103,10 @@ pub fn battery_value(b: Battery) -> (Option<u8>, &'static str, Tone) {
 /// values mean: no power profile, no sleep, no airplane mode, and a lid
 /// that only turns the screen off.
 pub const NOTE: &str = "N\u{d8}NOS never sleeps and has no power profiles: the \
-    CPU runs at the speed firmware sets. Closing the lid turns the screen off, \
-    and locks it if Security says so; the computer keeps running. There is no \
-    airplane mode: Wi-Fi has its own switch, and Bluetooth has none.";
+    CPU runs at the speed firmware sets. Closing the lid only turns the screen \
+    off; the computer keeps running. It also locks the screen when a lock \
+    passphrase is set and Security's lid switch is on. There is no airplane \
+    mode: Wi-Fi has its own switch, and Bluetooth has none.";
 
 /// The kernel sets no CPU performance state: the processor runs at the
 /// speed firmware left it at, and there is no profile to choose.
@@ -119,6 +120,7 @@ pub const SLEEP: &str = "Never";
 /// `AIRPLANE_VALUE` and says the rest in `NOTE`.
 pub const AIRPLANE: &str = "None: Wi-Fi has its own switch; Bluetooth has none";
 pub const AIRPLANE_VALUE: &str = "None";
-/// Closing the lid turns the screen off (and locks it, when chosen in
-/// Security); the computer keeps running. `NOTE` says so in a sentence.
+/// Closing the lid turns the screen off (and locks it, when a passphrase
+/// is set and Security's lid switch is on); the computer keeps running.
+/// `NOTE` says so in sentences.
 pub const LID: &str = "Screen off";
