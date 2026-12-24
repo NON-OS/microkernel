@@ -20,11 +20,15 @@ once, on one CPU, and what each input driver says it lost.
 
     tools/nonos-input-burst --image BEFORE.img --image AFTER.img --out DIR
         [--secs 20] [--keys-per-s 12] [--pointer-hz 125] [--smp 1]
-        [--until TEXT] [--qemu-arg ARG ...]
+        [--prelude STEPS] [--until TEXT] [--qemu-arg ARG ...]
 
 Each image is booted headless (nix run .#qemu, as tools/nonos-drive does)
-with --smp CPUs, waited on until TEXT shows on serial (the desktop shell by
-default), and given the same burst (nonos_drive/burst.py, seed 0): key
+with --smp CPUs and a fresh data disk, as the walk boots a row, and driven
+through the walk every booted row shares (the prelude of --prelude, by
+default the one nonos_test_image/rows.py takes: setup answered by keys, the
+unlock, the Terminal and its console), then, with --until, waited on until
+TEXT shows on serial. It is then given the same burst (nonos_drive/burst.py,
+seed 0): key
 presses at --keys-per-s, pointer moves at --pointer-hz and a click every two
 seconds, then a slow settle so every run of drops ends and is counted. The
 input goes in through QMP; which drivers take it depends on the machine
@@ -47,6 +51,8 @@ sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 sys.path.insert(0, str(ROOT / "tools"))
 from qmp import Qmp  # noqa: E402
 from nonos_drive import burst, machine  # noqa: E402
+from nonos_drive.step import run  # noqa: E402
+from nonos_test_image.walk import prelude  # noqa: E402
 
 QMP = ROOT / "target/qemu/qmp.sock"
 
@@ -88,11 +94,19 @@ def one(a, image, out):
     serial = out / "serial.log"
     serial.write_text("")
     QMP.unlink(missing_ok=True)
-    args = ["--smp", str(a.smp), *a.qemu_arg]
+    # A fresh data disk, as the walk gives each boot: setup runs, so the walk
+    # to the console is the one every row takes (nonos-drive-rows fresh()).
+    args = ["--smp", str(a.smp), *a.qemu_arg] + ([] if "--fresh" in a.qemu_arg else ["--fresh"])
     qemu = machine.start(ROOT, image, out, serial, args)
     try:
         q = Qmp(str(QMP), wait=600)
-        if not wait_for(serial, a.until, a.wait):
+        steps = burst.prelude_steps((ROOT / a.prelude).read_text())
+        status, at, reason = prelude(q, steps, str(out), str(serial), run)
+        if status != "pass":
+            print(f"{image}: the walk to the console stopped at step {at + 1} ({steps[at]}): {reason}")
+            q.quit()
+            return None
+        if a.until and not wait_for(serial, a.until, a.wait):
             print(f"{image}: never saw {a.until!r} in {a.wait} s")
             q.quit()
             return None
@@ -126,7 +140,9 @@ def main():
     ap.add_argument("--keys-per-s", type=float, default=12.0)
     ap.add_argument("--pointer-hz", type=float, default=125.0)
     ap.add_argument("--smp", type=int, default=1)
-    ap.add_argument("--until", default="name=desktop_shell")
+    ap.add_argument("--prelude", default=burst.PRELUDE,
+                    help="the steps file whose prelude walks the image to the console")
+    ap.add_argument("--until", default=None, help="a line to wait for once at the console")
     ap.add_argument("--wait", type=int, default=1800)
     ap.add_argument("--qemu-arg", action="append", default=[])
     a = ap.parse_args()

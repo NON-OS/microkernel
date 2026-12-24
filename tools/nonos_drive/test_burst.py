@@ -74,6 +74,31 @@ class Schedule(unittest.TestCase):
         self.assertGreaterEqual(len([e for e in after if e[0] == "key"]), 32)
 
 
+class Prelude(unittest.TestCase):
+    def test_the_walk_to_the_console_is_the_shared_prelude(self):
+        text = (ROOT / burst.PRELUDE).read_text()
+        steps = burst.prelude_steps(text)
+        self.assertTrue(steps[0].startswith("until:[SETUP-WIZARD]"), steps[0])
+        self.assertIn("until:name=desktop_shell:1800", steps, "setup is answered on the way")
+        self.assertEqual(steps[-2], "key:ctrl+grave_accent", "it ends at the console")
+        self.assertTrue(steps[-1].startswith("wait:"), steps[-1])
+        self.assertFalse([s for s in steps if "libc-test" in s], "no step of the row's own body")
+
+    def test_it_is_the_prelude_the_walk_cuts(self):
+        from nonos_test_image import rows
+        text = (ROOT / burst.PRELUDE).read_text()
+        self.assertEqual(tuple(burst.prelude_steps(text)), rows.split(rows.lines(text))[0])
+
+    def test_the_runner_walks_it_on_a_fresh_disk_before_the_burst(self):
+        src = (ROOT / "tools/nonos-input-burst").read_text()
+        self.assertIn("from nonos_test_image.walk import prelude", src)
+        self.assertIn("from nonos_drive.step import run", src)
+        self.assertIn('["--fresh"]', src)
+        walk_at = src.index("prelude(q, steps")
+        self.assertLess(walk_at, src.index("burst.schedule("), "the walk comes first")
+        self.assertIn('ap.add_argument("--until", default=None', src, "no wait on a line by default")
+
+
 class Qmp(unittest.TestCase):
     def test_each_event_as_qemu_takes_it(self):
         self.assertEqual(burst.qmp_events(("key", "a", True)), [
