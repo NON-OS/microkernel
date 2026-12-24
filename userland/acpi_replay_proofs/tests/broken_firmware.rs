@@ -132,3 +132,26 @@ fn a_method_that_loops_for_ever_stops_at_its_budget() {
     );
     assert!(r.is_ok(), "the namespace still answers after: {r:?}");
 }
+
+/// The tables the acpi-loop boot row hands QEMU (capsule_acpi/test/
+/// acpi_loop_ssdt.py), on a DSDT that loads: the first is cut short while it
+/// loads, the second loads, and both its devices' _INI end at a budget.
+#[test]
+fn the_boot_rows_tables_end_as_the_row_expects() {
+    let load = include_bytes!("../../capsule_acpi/test/loop-load.aml").to_vec();
+    let ini = include_bytes!("../../capsule_acpi/test/loop-ini.aml").to_vec();
+    let (mut aml, out) = timed(|| loaded(&[block(b"DSDT", &name(b"DSD1")), load, ini]));
+    assert!(matches!(out[0], Taken(_)), "{out:?}");
+    assert_eq!(out[1], Refused("aml-budget"));
+    assert!(matches!(out[2], Taken(_)), "{out:?}");
+    let sb = aml.ns.child(ROOT, *b"_SB_").expect("\\_SB");
+    for (dev, kind) in [(*b"LPBZ", FaultKind::Steps), (*b"LPSL", FaultKind::Time)] {
+        let d = aml.ns.child(sb, dev).expect("the device is loaded");
+        let ini = aml.ns.child(d, *b"_INI").expect("its _INI");
+        let mut host = NoHardware::new();
+        let r = timed(|| {
+            Machine::new(&mut aml, &mut host, ExecLimits::DEFAULT).evaluate(&mut aml, ini, vec![])
+        });
+        assert_eq!(r.expect_err("it never returns").kind, kind);
+    }
+}

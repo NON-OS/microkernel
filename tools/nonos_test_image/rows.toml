@@ -292,6 +292,19 @@ alone = true
 pass = ["line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "line:[ACPI] fan \\_SB_.FAN0 on", "line:[ACPI] Fan \\_SB_.FAN0 is on, turning at 1800 RPM", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
 
 [[row]]
+# Firmware code that never ends (the lane acpi-loop: two SSDTs QEMU adds,
+# capsule_acpi/test/acpi_loop_ssdt.py): the ACPI service cuts short the one
+# that loops while it loads and says so in plain words, loads the other, and
+# the step and time budgets end its devices' two looping _INI; the census is
+# taken and setup comes up after, so nothing hung.
+id = "acpi-loop"
+steps = "userland/capsule_acpi/test/acpi-loop.steps"
+machine = ["--lane", "acpi-loop"]
+# Its tables change what every row on the machine sees: no other row shares it.
+alone = true
+pass = ["line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
+
+[[row]]
 # The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,
 # and never points at a USB Wi-Fi adapter, which has no driver.
 id = "wifi-none"

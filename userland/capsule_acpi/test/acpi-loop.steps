@@ -1,0 +1,10 @@
+# acpi-loop: the ACPI service on a machine whose tables add two SSDTs that
+# never end (the lane acpi-loop: loop-load.aml and loop-ini.aml, from
+# acpi_loop_ssdt.py), on the one test image (make test-image), driven with
+# tools/nonos-drive. The first loops while it loads and is cut short at the
+# evaluation budget, said in plain words (boot/load.rs); the second loads,
+# and its two devices' _INI end at the step and the time budgets
+# (boot/bringup.rs). The census is taken and setup comes up after: the boot
+# went on. No step types: the lines come at boot.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:10

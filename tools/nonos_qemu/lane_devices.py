@@ -43,6 +43,11 @@ PLAIN = {
     # from thermal_passive_ssdt.py), so the ACPI service has a zone to read and
     # nothing shuts down. The path is from the repository, where QEMU starts.
     "acpi-thermal-passive": "-acpitable file=userland/capsule_acpi/test/thermal-passive.aml",
+    # Not a device: two SSDTs whose code never ends (capsule_acpi/test/
+    # loop-load.aml and loop-ini.aml, from acpi_loop_ssdt.py): one loops while
+    # it loads, the other's two devices loop in _INI, busy and asleep.
+    "acpi-loop": "-acpitable file=userland/capsule_acpi/test/loop-load.aml "
+    "-acpitable file=userland/capsule_acpi/test/loop-ini.aml",
 }
 
 # The screen sizes a gpu=virtio- lane offers: the splash smallest (no logo),
