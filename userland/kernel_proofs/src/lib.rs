@@ -159,6 +159,8 @@ pub use proofs::*;
 #[cfg(test)]
 mod dead_parser_tests;
 #[cfg(test)]
+mod inbox_split;
+#[cfg(test)]
 mod iommu_docs_tests;
 mod mmap_masked;
 #[cfg(test)]

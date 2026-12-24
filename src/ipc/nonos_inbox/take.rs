@@ -19,6 +19,8 @@
 
 extern crate alloc;
 
+mod first;
+
 use alloc::vec::Vec;
 
 use super::registry::REGISTRY;
@@ -30,6 +32,12 @@ use crate::ipc::nonos_channel::IpcMessage;
 /// registry is held for writing throughout, so no other reader or writer
 /// sees the queue while it is put back together. `None` when the inbox is
 /// missing or empty.
+///
+/// The bytes taken are the message's own, cut down to `max`, and the queue
+/// is put back in order in place, so the only memory a split asks the heap
+/// for is the remainder. That one is asked for fallibly: the message can
+/// be a megabyte, and an allocation the heap refuses outright ends in the
+/// OOM path, which powers the machine off.
 pub fn take_front(module: &str, max: usize) -> Option<Vec<u8>> {
     let reg = REGISTRY.write();
     let inbox = reg.map.get(module)?;
@@ -37,32 +45,32 @@ pub fn take_front(module: &str, max: usize) -> Option<Vec<u8>> {
     if msg.data.len() <= max {
         return Some(core::mem::take(&mut msg.data));
     }
-    let head = msg.data[..max].to_vec();
     let rest = IpcMessage::with_timestamp(&msg.from, &msg.to, &msg.data[max..], msg.timestamp_ms)
         .map(|mut r| {
             r.stamp = msg.stamp;
             r
         });
-    crate::crypto::secure_zero(&mut msg.data);
-    let mut queued = Vec::new();
-    while let Some(m) = inbox.dequeue() {
-        queued.push(m);
-    }
+    crate::crypto::secure_zero(&mut msg.data[max..]);
+    msg.data.truncate(max);
+    let head = core::mem::take(&mut msg.data);
     /*
-     * The queue held `msg` and `queued`, so the remainder and `queued` fit
-     * back in, by count and by bytes: the registry is held for writing, so
-     * no other enqueue anywhere took the bytes their dequeue gave back. A
-     * remainder is only unbuildable without the IPC secret, which the
-     * message itself was built with; should it fail, say so.
+     * The queue held `msg` and everything still behind it, so the remainder
+     * fits back in, by count and by bytes: the registry is held for writing,
+     * so no other enqueue anywhere took the bytes the dequeue gave back. A
+     * remainder the heap cannot spare, or one unbuildable without the IPC
+     * secret, is lost; say so.
      */
-    if rest.is_err() {
+    let Ok(rest) = rest else {
         crate::sys::serial::print(b"[INBOX] remainder of a split message lost\n");
-    }
-    for m in rest.ok().into_iter().chain(queued) {
-        if let Err(mut lost) = inbox.try_enqueue(m) {
-            crate::crypto::secure_zero(&mut lost.data);
-        }
-    }
+        return Some(head);
+    };
+    first::put_first(
+        inbox.len(),
+        rest,
+        || inbox.dequeue(),
+        |m| inbox.try_enqueue(m),
+        |mut lost| crate::crypto::secure_zero(&mut lost.data),
+    );
     Some(head)
 }
 
