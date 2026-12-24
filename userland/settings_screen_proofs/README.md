@@ -14,7 +14,8 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`tests/screens/clock.rs`](tests/screens/clock.rs#L17 "clock") | the Network page's Clock row, its words, its floor and its golden |
 | [`tests/screens/wifi_join.rs`](tests/screens/wifi_join.rs#L17 "join") | a failed Wi-Fi join's line, and the passphrase wiped as the join is handed off |
 | [`tests/screens/bt.rs`](tests/screens/bt.rs#L17 "Pairing on the Bluetooth page") | pairing typed by keyboard, every failed-pairing line held to its column, and the Bluetooth goldens |
-| `tests/goldens/` | the frames the Power card, the Bluetooth page and the Network page are held to, written by `SETUP_GOLDEN=update` |
+| [`tests/screens/scan_list.rs`](tests/screens/scan_list.rs#L17 "scan list") | the Wi-Fi scan list by keyboard, long names wrapped, the signal in words, and its goldens |
+| `tests/goldens/` | the frames the Power card, the Bluetooth page, the Wi-Fi scan list and the Network page are held to, written by `SETUP_GOLDEN=update` |
 
 ## What it proves
 
@@ -27,6 +28,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | The Network page reads the clock as Tor, Nym and the browser judge it, against the floor each holds it to; a clock that is unset or wrong says "Set the clock to use Tor, Nym and secure sites", its values fit their column at every text size, and the page matches its golden with the clock unset | [`clock.rs:46`](tests/screens/clock.rs#L46 "a_clock_that_is_not_right") |
 | A join refused for a wrong passphrase says to check it, one out of range says it was not heard, and the passphrase typed for it is wiped the moment the join is handed off, so no line after shows it | [`wifi_join.rs:70`](tests/screens/wifi_join.rs#L70 "the_typed_passphrase") |
 | The digits a device shows are typed and taken back with the number keys and Backspace; every line a failed pairing can read, and what Wi-Fi and Bluetooth say with a radio off, fits its column at the usual text; and the page matches its goldens typing at the largest text and with a device lost at the usual | [`bt.rs:109`](tests/screens/bt.rs#L109 "pairing_by_keyboard_matches") |
+| Walked by Down, each scanned network is spoken as its name, whether it is saved, secured or open, and its signal as strong, fair or weak; a network with no name is called one; at every text size each name and note wraps within its row's column and height, a name with no space breaking inside it; and the list matches its goldens at the usual and largest text | [`scan_list.rs:137`](tests/screens/scan_list.rs#L137 "the_scan_list_wraps") |
 
 ## Run it
 
