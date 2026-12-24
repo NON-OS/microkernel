@@ -33,7 +33,7 @@
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use super::core_rule::ipc::{ix, Msg, Queue, MSG_WORDS, RIGHT_SEND, RIGHT_SIGNAL};
+use super::core_rule::ipc::{ix, Msg, Queue, MSG_WORDS, OBJ_INDEX_BITS, RIGHT_SEND, RIGHT_SIGNAL};
 use super::core_rule::life::{open, run, Held};
 use super::core_rule::make::{make, CLASS_IPC};
 use super::core_rule::member::{join, leave};
@@ -238,7 +238,14 @@ fn end(h: &mut Held, w: u32, n: usize, ep: u64) {
             "worker {w} round {n}: the waiter is on a list"
         );
     }
-    assert!(h.ipc.queues[ix(ep)].head.is_none(), "worker {w} round {n}: a thread is left queued");
+    // The endpoint's queue, while its index still holds it: one freed by
+    // a sweep may have come back as another worker's.
+    let i = ix(ep);
+    let live = h.objects.in_use(i) && (h.objects.gen[i] << OBJ_INDEX_BITS | i as u64) == ep;
+    assert!(
+        !live || h.ipc.queues[i].head.is_none(),
+        "worker {w} round {n}: a thread is left queued"
+    );
     assert!(h.ipc.inbox[tu].is_none(), "worker {w} round {n}: a message is kept for the waiter");
     if n % WAYS != 4 {
         assert!(!leave(h, g, k, t));
