@@ -28,6 +28,7 @@ static SLOT: Slot = Slot::new();
 /// driver.sdhci0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "eMMC (driver.sdhci0)",
+    service: "driver.sdhci0",
     sender: "kernel.driver_sdhci",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

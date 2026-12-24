@@ -17,44 +17,25 @@
 //! The pass the toolchain list asks for (src/fs/toolchains/keep.rs) when no
 //! disk is kept: it keeps the disk whose table holds the partition the
 //! loader named, and nothing else. A boot that writes no store must not
-//! keep a disk the loader did not come from, so another NONOS disk is
-//! never kept here and a refused row ends the pass; that choice stays with
-//! a store write (select.rs). A pass that keeps nothing starts no wait and
-//! says no end: those belong to the passes of select.rs alone.
+//! keep a disk the loader did not come from, so another NONOS disk is never
+//! kept here; that choice stays with a store write (select.rs). It walks as
+//! select.rs does (boot_loop.rs), so it never keeps a disk past one that
+//! may yet be the boot disk.
 
 use super::backend::Backend;
-use super::boot_rule::asks;
+use super::boot_loop::{walk, Outcome};
 use super::booted::partition;
-use super::found::Found;
-use super::identify::identify;
 use super::kept::{chosen, keep};
-use super::kind::Kind;
-use super::order::order;
-use super::said::say;
-use super::seen_line::line;
 
-/// The kept disk, or the boot disk kept now; None when the loader named
-/// no partition, a row was refused, or no row holds it.
+/// The kept disk, or the boot disk kept now; None when the loader named no
+/// partition, or the walk did not end at it.
 pub fn boot_disk() -> Option<Backend> {
     if let Some(b) = chosen() {
         return Some(b);
     }
-    let boot = partition()?;
-    let usb = boot.usb;
-    for backend in order() {
-        let usb_row = backend.kind() == Kind::UsbMsc;
-        if !asks(usb_row, usb) || super::data_drive::is_data_drive(backend) {
-            continue;
-        }
-        let (found, seen) = identify(backend, Some(&boot));
-        say(backend, &line(backend, &seen));
-        match found {
-            Found::Layout { places, tools, boot: true } => {
-                return Some(keep(backend, places, tools))
-            }
-            Found::Layout { .. } | Found::Absent => {}
-            Found::Refused(_) => return None,
-        }
+    partition()?;
+    match walk() {
+        Outcome::Match((b, places, tools)) => Some(keep(b, places, tools)),
+        Outcome::Pending(_) | Outcome::Off | Outcome::Caller(_) | Outcome::NoBootDisk(_) => None,
     }
-    None
 }

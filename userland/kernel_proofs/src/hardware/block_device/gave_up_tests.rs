@@ -22,6 +22,7 @@ use crate::proofs_8::transport_takeover::text::{between, code};
 
 const GAVE_UP: &str = include_str!("../../../../../src/hardware/block_device/gave_up.rs");
 const SELECT: &str = include_str!("../../../../../src/hardware/block_device/select.rs");
+const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 const WAIT: &str = include_str!("../../../../../src/hardware/block_device/wait.rs");
 const KEPT: &str = include_str!("../../../../../src/hardware/block_device/kept.rs");
 const ANNOUNCE: &str = include_str!("../../../../../src/hardware/block_device/announce.rs");
@@ -39,11 +40,12 @@ fn the_give_up_line_is_said_once_and_only_after_the_wait() {
 
 #[test]
 fn a_pass_that_gives_up_returns_the_refusal_as_before() {
-    let arm = between(SELECT, "Found::Refused(e) => {", "pass.refused(");
-    let want = "Found::Refused(e) => { if !of_caller(e) { refused_now(); } \
-                if other.is_none() { gave_up(backend, e); return Err(e); }";
+    let arm = between(WALK, "refused_now();", "Outcome::NoBootDisk(other)");
+    let want = "refused_now(); gave_up(b, e); return Outcome::Pending(Some(e));";
     assert!(arm.starts_with(&code(want)), "{arm}");
-    assert_eq!(code(SELECT).matches("gave_up(").count(), 1);
+    assert_eq!(code(WALK).matches("gave_up(").count(), 1);
+    let back = "Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),";
+    assert!(code(SELECT).contains(&code(back)), "the refusal is not returned");
 }
 
 #[test]

@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.storvsc0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "Hyper-V SCSI (driver.storvsc0)",
+    service: "driver.storvsc0",
     sender: "kernel.driver_storvsc",
     reply_inbox: REPLY_INBOX,
     state: &STATE,
