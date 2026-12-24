@@ -94,6 +94,9 @@ page: four answers tighten, none widens.
 Sender 0 acting for a rooted pid, held by decision 3 only for the
 requests it names, is held on every request since [sender 0](0006-clang-lld-image-bound-root-sender-zero.md).
 
+Hard links, which the store does not keep, are refused by rule in the C
+library, in the order of Linux: [hard links](0006-clang-lld-image-bound-links-hard.md).
+
 ## Terms
 
 - **root**: the normalized path the kernel answers for the caller of a
