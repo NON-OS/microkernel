@@ -19,7 +19,7 @@
 //! proved in nonos_aml_proofs against a modelled laptop's tables.
 
 use super::state::Power;
-use nonos_aml::power::percent;
+use nonos_aml::power::{full as full_of, percent};
 
 pub const BATTERY_PRESENT: u64 = 1 << 8;
 pub const CHARGING: u64 = 1 << 9;
@@ -39,10 +39,9 @@ pub fn word(p: &Power) -> u64 {
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
-        // Weighed by the capacity `percent` read against: a last full charge
-        // of zero, as worn batteries can report, falls back to the design.
-        let cap = i.last_full.filter(|f| *f > 0).or(i.design_capacity.filter(|d| *d > 0));
-        if let (Some(pc), Some(cap)) = (percent(i, s), cap) {
+        // Weighed by the capacity `percent` read against (`full`): a last full
+        // charge of zero, as worn batteries can report, falls to the design.
+        if let (Some(pc), Some(cap)) = (percent(i, s), full_of(i)) {
             left += u64::from(pc) * u64::from(cap);
             full += u64::from(cap);
         }
