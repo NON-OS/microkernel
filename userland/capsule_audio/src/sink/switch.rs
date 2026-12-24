@@ -38,7 +38,7 @@ impl Sink {
             return false;
         }
         self.stop_at(was, 0);
-        mark(self.output_line());
+        mark(self.move_line());
         true
     }
 }

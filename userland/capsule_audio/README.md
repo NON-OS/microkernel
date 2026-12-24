@@ -22,9 +22,12 @@ the USB driver. It then serves its inbox with a 5 ms receive timeout and runs th
 whenever the inbox is idle. Every two seconds it asks `driver.usb_audio0` for its output status
 and moves to it when it reports a device ready, or back to the fixed sink when it does not
 (`src/sink/switch.rs`, `with_usb`): the driver left is told to stop, and the pump starts the new
-one with its next period. Each move logs `[AUDIO] output driver.usb_audio0`, or the fixed sink
-`[AUDIO] output driver.hda0` or `[AUDIO] output driver.ac97_0` (`src/sink/choose.rs`,
-`SINK_LINES`).
+one with its next period. The start logs the driver it plays through, `[AUDIO] output
+driver.usb_audio0`, or the fixed sink `[AUDIO] output driver.hda0` or `[AUDIO] output
+driver.ac97_0` (`src/sink/choose.rs`, `SINK_LINES`). A move says why in plain words: `[AUDIO] a
+USB audio device is ready; sound plays through driver.usb_audio0`, or, back on the fixed sink,
+`[AUDIO] the USB audio device is gone; sound plays through driver.hda0` (`USB_LINE`,
+`BACK_LINES`).
 
 ## Capabilities
 
