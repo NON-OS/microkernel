@@ -18,6 +18,7 @@
 //! meant eighteen presses to cross the Security tab.
 
 use crate::settings::ui::metrics::metrics;
+use crate::settings::ui::scroll::page_past_end;
 
 use super::focused_count::focused_count;
 use super::model::State;
@@ -50,6 +51,10 @@ pub fn cursor_page(state: &mut State, down: bool) {
     }
     let page = (view_h(state) / metrics().row_h).max(1) as usize;
     let cursor = state.cursor[i];
+    if down && cursor + 1 == n {
+        state.scroll_px[i] = page_past_end(state, view_h(state));
+        return;
+    }
     state.cursor[i] = if down {
         core::cmp::min(cursor.saturating_add(page), n - 1)
     } else {

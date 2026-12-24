@@ -28,22 +28,29 @@ pub fn max_scroll(state: &State, view_h: u32) -> u32 {
 /// Scroll far enough that the row of the keyboard cursor is fully inside the pane,
 /// and no further. Keyboard and pointer share the scroll of the pane offset, so a
 /// separate row-index scroll would fight the wheel. On the first stop the pane
-/// shows its top and on the last its end: rows the cursor never stops on, such
-/// as the Power card under the last field of General, are then still reached
-/// by keyboard alone. Home, End and the page keys scroll so.
+/// shows its top, and on the last as much of its end as keeps that stop in
+/// view: rows the cursor never stops on, such as the Power card under the last
+/// field of General, are shown with it where the pane holds both, and Page
+/// Down on the last stop brings the rest (`page_past_end`).
 pub fn ensure_visible(state: &State, scroll: u32, view_h: u32) -> u32 {
     let n = field_count(state.section);
     match state.cursor[state.section.index()] {
-        c if n > 0 && c + 1 == n => max_scroll(state, view_h),
+        c if n > 0 && c + 1 == n => show_cursor(state, max_scroll(state, view_h), view_h),
         _ => show_cursor(state, scroll, view_h),
     }
 }
 
+/// Page Down on the last stop: the end of the page, the rows under the last
+/// stop that the pane could not hold with it.
+pub fn page_past_end(state: &State, view_h: u32) -> u32 {
+    max_scroll(state, view_h)
+}
+
 /// Scroll far enough that the row of the keyboard cursor is fully inside the
-/// pane, and no further, the first stop showing the pane's top. The arrows
-/// scroll so: the end of a page can be taller than the pane, and showing it
-/// would scroll the row the cursor came to off the top.
-pub fn show_cursor(state: &State, scroll: u32, view_h: u32) -> u32 {
+/// pane, and no further, the first stop showing the pane's top. The end of a
+/// page can be taller than the pane, and showing it whole would scroll the
+/// row the cursor came to off the top.
+fn show_cursor(state: &State, scroll: u32, view_h: u32) -> u32 {
     if state.cursor[state.section.index()] == 0 {
         return 0;
     }

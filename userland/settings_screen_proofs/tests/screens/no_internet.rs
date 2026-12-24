@@ -20,7 +20,7 @@
 //! nothing goes out to find out, and nothing is opened for the person. Its
 //! golden holds the page as it reads then.
 
-use nonos_app_skeleton::KEY_END;
+use nonos_app_skeleton::{KEY_END, KEY_PAGE_DOWN};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
@@ -120,9 +120,11 @@ pub fn the_value_fits_at_every_text_size() {
 }
 
 /// The golden, checked from the one test that changes the text size.
-/// The page is read to its end, where the Connection row is.
+/// The page is read to its end, where the Connection row is: End, then Page
+/// Down for the rows under the last control.
 pub fn matches_its_golden() {
     let mut s = bound(true);
     crate::power::key(&mut s, KEY_END);
+    crate::power::key(&mut s, KEY_PAGE_DOWN);
     check("settings_network_no_internet", &crate::power::shot(&s));
 }

@@ -16,7 +16,7 @@
 
 use super::focused_count::focused_count;
 use super::model::State;
-use super::track_scroll::track_cursor;
+use super::track_scroll::track_scroll;
 
 pub fn cursor_up(state: &mut State) {
     let n = focused_count(state.section);
@@ -25,5 +25,5 @@ pub fn cursor_up(state: &mut State) {
     }
     let i = state.section.index();
     state.cursor[i] = if state.cursor[i] == 0 { n - 1 } else { state.cursor[i] - 1 };
-    track_cursor(state);
+    track_scroll(state);
 }

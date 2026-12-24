@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The Power card read by keyboard alone, at every text size: its rows are
-//! read-only, so the cursor never stops on them, and the last stop above
-//! them must still bring the whole card into view. Its goldens hold the
-//! page at the usual and the largest text with a battery at 3%.
+//! read-only, so the cursor never stops on them. End stops on the last field
+//! and keeps it in view; Page Down from there brings the whole card. Its
+//! goldens hold the page at the usual and the largest text with a battery at
+//! 3%.
 
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for};
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
@@ -32,6 +33,7 @@ use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::power::Battery;
 use settings_screen_proofs::settings::state::{state_new, view_h, State};
+use settings_screen_proofs::settings::ui::scroll::cursor_rect;
 use settings_screen_proofs::settings::ui::walk::{walk, Item};
 
 use crate::golden::check;
@@ -86,7 +88,15 @@ fn power_bottom_shown(s: &State) -> (u32, u32) {
 
 fn reached_by_keyboard_at_every_text_size() {
     for step in 0..text_scale::step_count() {
-        for keys in [&[KEY_END][..], &[KEY_PAGE_DOWN; 4]] {
+        let mut s = general(step);
+        key(&mut s, KEY_END);
+        let (y, h) = cursor_rect(&s).unwrap();
+        let top = s.scroll_px[Section::General.index()];
+        assert!(
+            y >= top && y + h <= top + view_h(&s),
+            "text step {step}: End hides the last field"
+        );
+        for keys in [&[KEY_END, KEY_PAGE_DOWN][..], &[KEY_PAGE_DOWN; 4]] {
             let mut s = general(step);
             for &k in keys {
                 key(&mut s, k);
@@ -156,6 +166,7 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     {
         let mut s = general(step);
         key(&mut s, KEY_END);
+        key(&mut s, KEY_PAGE_DOWN);
         check(name, &shot(&s));
     }
     crate::clock::matches_its_golden();
