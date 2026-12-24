@@ -137,3 +137,20 @@ fn the_body_carries_the_kind_then_the_raw_integers() {
     assert_eq!(u64::from_le_bytes(t[8..16].try_into().unwrap()), u64::MAX);
     assert_eq!(&t[16..24], &[0; 8]);
 }
+
+#[test]
+fn every_thinkpad_hotkey_id_answers_by_hid_text_or_eisa() {
+    for id in ["IBM0068", "LEN0068", "LEN0268"] {
+        for hid in [string(id), int(eisa(id))] {
+            let m =
+                thinkpad("\\_SB.HKEY", &name_obj("_HID", &hid), &method("WLSW", 0, &ret(&int(1))));
+            assert_eq!(reading(&m), Some(Reading::ThinkPad { switch: 1 }), "{id}");
+        }
+    }
+    let near = thinkpad(
+        "\\_SB.HKEY",
+        &name_obj("_HID", &string("LEN0168")),
+        &method("WLSW", 0, &ret(&int(1))),
+    );
+    assert_eq!(found(&near).1, None, "an id the drivers do not list");
+}
