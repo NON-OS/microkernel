@@ -19,6 +19,7 @@
 
 use nonos_libc::mk_device_release;
 
+use super::LinkSaid;
 use crate::constants::MAC_LEN;
 use crate::queue::{RxQueue, TxQueue};
 use crate::transport::Transport;
@@ -32,6 +33,8 @@ pub struct Driver {
     pub status_supported: bool,
     /// Offset of the link status word in struct virtio_net_config.
     pub net_status_offset: usize,
+    /// The link state last said on the console (`link_said`).
+    pub link_said: LinkSaid,
 }
 
 impl Driver {

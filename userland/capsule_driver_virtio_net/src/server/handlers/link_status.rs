@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! OP_LINK_STATUS: whether the link is up.
+//! OP_LINK_STATUS: whether the link is up. A state that differs from the
+//! one last said on the console is said once (setup/link_said.rs).
+
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::protocol::{
     encode_response_header, write_status, Request, LINK_STATUS_PAYLOAD_LEN, RESP_HDR_LEN,
@@ -23,8 +26,11 @@ use crate::protocol::{
 use crate::server::error::reply;
 use crate::setup::Driver;
 
-pub fn handle(sender_pid: u32, driver: &Driver, req: &Request, tx: &mut [u8]) -> bool {
+pub fn handle(sender_pid: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) -> bool {
     let up = driver.link_up();
+    if let Some(line) = driver.link_said.line(up) {
+        let _ = debug_line(line);
+    }
     let payload_len = STATUS_LEN as u32 + LINK_STATUS_PAYLOAD_LEN as u32;
     encode_response_header(tx, req, payload_len);
     write_status(&mut tx[RESP_HDR_LEN..], 0);

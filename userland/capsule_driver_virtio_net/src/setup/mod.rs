@@ -27,6 +27,7 @@ mod grant;
 mod irq;
 mod legacy;
 mod link;
+mod link_said;
 mod modern;
 mod pci;
 mod queues;
@@ -36,4 +37,5 @@ mod stage;
 mod station;
 
 pub use driver::Driver;
+pub use link_said::LinkSaid;
 pub use sequence::run;

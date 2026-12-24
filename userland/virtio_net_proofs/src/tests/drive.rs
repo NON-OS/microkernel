@@ -39,6 +39,7 @@ pub fn driver(rx: &Dev, tx: &Dev) -> Driver {
         mac: [2, 0, 0, 0, 0, 1],
         status_supported: true,
         net_status_offset: NET_CFG_STATUS,
+        link_said: crate::setup::LinkSaid::new(),
     }
 }
 
