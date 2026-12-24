@@ -19,6 +19,7 @@
 //! state, the data path's counts and net_core's lease.
 
 use super::super::model::State;
+use super::scan::clear_list;
 use crate::wifi::{driver_datapath, net_poll_due, net_status, station_source};
 use nonos_libc::mk_uptime_ms;
 use nonos_wifi_client::{find, keeps_state, DriverStage};
@@ -46,6 +47,10 @@ pub fn refresh_wifi_status(state: &mut State) {
         _ => None,
     };
     state.wifi_diag.radio_switch_off = driver.and_then(|d| d.radio_switch_off()) == Some(true);
+    if state.wifi_diag.radio_switch_off {
+        // The switch has the card off: a list from before is nothing to join.
+        clear_list(state);
+    }
     state.wifi.link = driver.and_then(|d| d.link());
     state.wifi.keeps = keeps_state();
     state.wifi.remember &= state.wifi.keeps;

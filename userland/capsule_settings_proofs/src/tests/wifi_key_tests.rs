@@ -21,7 +21,7 @@ use nonos_app_skeleton::{KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_TAB, KEY_UP};
 
 use crate::settings::wifi_key::{wifi_key, WifiKey};
 use crate::settings::wifi_refusal::{
-    join_refusal, scan_refusal, NOT_SCANNED, NO_DRIVER, RADIO_OFF,
+    join_refusal, scan_refusal, NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF,
 };
 
 #[test]
@@ -55,14 +55,25 @@ fn moving_and_leaving_keep_their_keys() {
 
 #[test]
 fn a_scan_with_the_switch_off_says_so() {
-    assert_eq!(scan_refusal(false), Some(RADIO_OFF));
-    assert_eq!(scan_refusal(true), None);
+    assert_eq!(scan_refusal(false, false), Some(RADIO_OFF));
+    assert_eq!(scan_refusal(true, false), None);
+}
+
+#[test]
+fn a_scan_with_the_computers_radio_switch_off_says_how_to_turn_it_on() {
+    assert_eq!(scan_refusal(true, true), Some(SWITCH_OFF));
+    assert_eq!(SWITCH_OFF, "Radio switch off: slide or press it");
+    // W first: it is the one the page can turn on.
+    assert_eq!(scan_refusal(false, true), Some(RADIO_OFF));
 }
 
 #[test]
 fn a_join_says_the_first_thing_in_its_way() {
-    assert_eq!(join_refusal(false, false, false), Some(RADIO_OFF));
-    assert_eq!(join_refusal(true, false, true), Some(NO_DRIVER));
-    assert_eq!(join_refusal(true, true, false), Some(NOT_SCANNED));
-    assert_eq!(join_refusal(true, true, true), None);
+    assert_eq!(join_refusal(false, false, false, false), Some(RADIO_OFF));
+    assert_eq!(join_refusal(false, true, true, true), Some(RADIO_OFF));
+    assert_eq!(join_refusal(true, true, true, true), Some(SWITCH_OFF));
+    assert_eq!(join_refusal(true, true, false, false), Some(SWITCH_OFF));
+    assert_eq!(join_refusal(true, false, false, true), Some(NO_DRIVER));
+    assert_eq!(join_refusal(true, false, true, false), Some(NOT_SCANNED));
+    assert_eq!(join_refusal(true, false, true, true), None);
 }

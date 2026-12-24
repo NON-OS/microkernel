@@ -21,17 +21,29 @@
 pub const RADIO_OFF: &str = "Wi-Fi is off; W turns it on";
 pub const NO_DRIVER: &str = "No Wi-Fi driver is running";
 pub const NOT_SCANNED: &str = "C joins a network from the scan list; Enter scans";
+/// The computer's own radio switch has the card off (the Intel driver alone
+/// reads it). No key on the page turns it on: the switch or its key does.
+pub const SWITCH_OFF: &str = "Radio switch off: slide or press it";
 
-/// Why a scan will not run, if it will not.
-pub fn scan_refusal(radio_on: bool) -> Option<&'static str> {
-    (!radio_on).then_some(RADIO_OFF)
-}
-
-/// Why a join will not run, if it will not: the switch first, then the
-/// driver, then whether the highlighted row is one the scan found.
-pub fn join_refusal(radio_on: bool, driver: bool, on_scanned_row: bool) -> Option<&'static str> {
+/// Why a scan will not run, if it will not: the page's switch first, as W
+/// turns it on, then the computer's.
+pub fn scan_refusal(radio_on: bool, switch_off: bool) -> Option<&'static str> {
     if !radio_on {
         return Some(RADIO_OFF);
+    }
+    switch_off.then_some(SWITCH_OFF)
+}
+
+/// Why a join will not run, if it will not: the switches first, then the
+/// driver, then whether the highlighted row is one the scan found.
+pub fn join_refusal(
+    radio_on: bool,
+    switch_off: bool,
+    driver: bool,
+    on_scanned_row: bool,
+) -> Option<&'static str> {
+    if let Some(why) = scan_refusal(radio_on, switch_off) {
+        return Some(why);
     }
     if !driver {
         return Some(NO_DRIVER);

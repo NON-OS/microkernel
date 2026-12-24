@@ -27,6 +27,7 @@ The panel also says why it did not act:
 - `Wi-Fi is off; W turns it on` [`refusal.rs:21`](../../../userland/capsule_settings/src/settings/state/wifi/refusal.rs#L21 "RADIO_OFF")
 - `No Wi-Fi driver is running` [`refusal.rs:22`](../../../userland/capsule_settings/src/settings/state/wifi/refusal.rs#L22 "NO_DRIVER")
 - `C joins a network from the scan list; Enter scans` [`refusal.rs:23`](../../../userland/capsule_settings/src/settings/state/wifi/refusal.rs#L23 "NOT_SCANNED")
+- `Radio switch off: slide or press it`: the computer's own radio switch, or the key that works it, has the Wi-Fi card off. Only the Intel driver can tell. Until it is on, no scan or join is sent and the list is emptied. The link row says the same [`refusal.rs:26`](../../../userland/capsule_settings/src/settings/state/wifi/refusal.rs#L26 "SWITCH_OFF")
 - `Still waiting for the last answer of the driver; try again when it comes` [`answer.rs:29`](../../../userland/capsule_settings/src/settings/state/wifi/answer.rs#L29 "STILL_OUT")
 
 When a network cannot be remembered, the reason is one of: `This boot keeps nothing across reboots`, `No TPM to seal the passphrase with`, `Sealed before a kernel, firmware or Secure Boot change`, `The TPM did not give the sealing key`, `Sealed elsewhere or altered on disk`, `The saved-networks record is damaged` or `No NONOS store on this boot disk` [`error.rs:42-48`](../../../userland/nonos_wifi_client/src/saved/error.rs#L42-L48 "NoStore").

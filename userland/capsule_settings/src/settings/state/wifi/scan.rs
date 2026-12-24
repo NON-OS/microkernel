@@ -29,11 +29,11 @@ pub fn run_wifi_scan(state: &mut State) {
     if refuse_while_out(state) {
         return;
     }
-    if let Some(why) = scan_refusal(radio_on(state)) {
-        // The Wi-Fi switch is off: no scan, and no stale list to join from.
-        state.wifi_network_count = 0;
-        state.wifi_cursor = 0;
-        state.wifi_scan = WifiScan::Idle;
+    // Read the computer's radio switch now, not as the last tick left it.
+    refresh_wifi_status(state);
+    if let Some(why) = scan_refusal(radio_on(state), state.wifi_diag.radio_switch_off) {
+        // A switch is off: no scan, and no stale list to join from.
+        clear_list(state);
         state.wifi.notice = Some(why);
         return;
     }
@@ -41,8 +41,14 @@ pub fn run_wifi_scan(state: &mut State) {
     // drop the connection (and net_core's traffic), so refreshing the status is
     // all a connected panel does; the scan is only for finding networks to join.
     if state.wifi.joined().is_some() {
-        refresh_wifi_status(state);
         return;
     }
     state.wifi.pending = Pending::ask(Work::Scan, mk_time_millis());
+}
+
+/// No networks to show or join from.
+pub(super) fn clear_list(state: &mut State) {
+    state.wifi_network_count = 0;
+    state.wifi_cursor = 0;
+    state.wifi_scan = WifiScan::Idle;
 }

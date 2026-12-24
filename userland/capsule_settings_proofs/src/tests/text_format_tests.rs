@@ -74,9 +74,7 @@ fn opening_the_wifi_page_with_no_driver_says_its_line_on_serial() {
 #[test]
 fn a_radio_switch_with_wifi_off_is_said_before_any_link() {
     let link = include_str!("../../../capsule_settings/src/settings/ui/live_link.rs");
-    assert!(
-        link.contains(r#"pub const RADIO_SWITCH_OFF: &str = "The radio switch has Wi-Fi off";"#)
-    );
+    assert!(link.contains("b.push_str(SWITCH_OFF);"));
     let at = link.find("pub fn link(").expect("link");
     let driver = link[at..].find("let Some(driver) = state.wifi.driver else").expect("a driver");
     let switch = link[at..].find("if state.wifi_diag.radio_switch_off {").expect("the switch");
