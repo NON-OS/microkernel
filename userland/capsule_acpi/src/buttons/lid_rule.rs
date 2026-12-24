@@ -44,10 +44,18 @@ pub fn tell(told: Option<bool>, read: Option<bool>) -> Option<bool> {
 
 /// Said once while no lid can be read, so a person knows the lid's state is
 /// not known; the lids are read again at every poll as before.
-pub const UNREAD: &[u8] = b"Lid: the firmware does not say whether it is open";
+pub const UNREAD: &[u8] = b"Lid: the firmware does not say whether it is open, so closing it may not lock or blank the screen until it does";
+
+/// Said once a lid is read again after `UNREAD` was said.
+pub const AGAIN: &[u8] = b"Lid: the firmware says again whether it is open";
 
 /// Whether to say `UNREAD` now: there is a lid, none could be read, and it
 /// has not been said since a lid was last read.
 pub const fn say_unread(lids: bool, read: Option<bool>, said: bool) -> bool {
     lids && read.is_none() && !said
+}
+
+/// Whether to say `AGAIN` now: `UNREAD` was said and a lid reads again.
+pub const fn say_again(read: Option<bool>, said: bool) -> bool {
+    read.is_some() && said
 }

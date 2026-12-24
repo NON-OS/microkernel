@@ -50,7 +50,10 @@ pub fn notified(b: &mut Buttons, aml: &mut Aml, host: &mut CapsuleHost, id: Id, 
         STATUS_CHANGE if power => crate::power::off::press(&mut b.presses, now_ms()),
         STATUS_CHANGE if sleep => press(SLEEP_BUTTON, b"sleep"),
         STATUS_CHANGE => read_lid(b, aml, host),
-        v => Line::new(b"button notify ").hex(u64::from(v)).end(),
+        v => {
+            let l = Line::new(b"Button or lid: the firmware sent a notice NONOS does not know (");
+            l.hex(u64::from(v)).str(b"); nothing is done").end()
+        }
     }
     true
 }
