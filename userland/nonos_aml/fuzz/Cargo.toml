@@ -53,4 +53,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "hotplug"
+path = "fuzz_targets/hotplug.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
