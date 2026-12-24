@@ -20,7 +20,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::frame::frame;
+use super::frame::{frame, replaces};
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::parts::action::Weight;
 use crate::wallet::etna::parts::fact::fact;
@@ -46,7 +46,7 @@ pub(super) fn recover(state: &State, fb: &mut PaintBuffer) {
     let drawn = if state.keys.recover_shown { typed } else { masked.as_str() };
     let toggle = if state.keys.recover_shown { "Hide the words" } else { "Show the words" };
     let footer = [
-        ("Restore", Weight::Primary, ok),
+        ("Restore", replaces(state), ok),
         ("Cancel", Weight::Secondary, true),
         (toggle, Weight::Secondary, true),
     ];

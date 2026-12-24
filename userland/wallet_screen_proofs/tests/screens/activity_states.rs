@@ -162,6 +162,7 @@ fn both() -> Vec<Press> {
 pub fn older() -> State {
     let mut s = filled();
     (s.vault.saved, s.history.amiss) = (true, Some(Amiss::Older));
+    crate::side_keys::click(&mut s, Press::Footer(0));
     s
 }
 
@@ -182,6 +183,11 @@ pub fn activity_presses() {
     crate::side_keys::click(&mut s, Press::Footer(0));
     assert_eq!(activity::listed(&s).len(), 8, "the first press only asks");
     assert!(s.failure.is_some());
+    /* Then Keep it stands beside it, and the notice says so too. */
+    assert!(!presses(&s).contains(&Press::Footer(1)));
+    crate::side_keys::click(&mut s, Press::Dismiss);
+    assert!(s.failure.is_none() && !s.history.asked && activity::listed(&s).len() == 8);
+    crate::side_keys::click(&mut s, Press::Footer(0));
     crate::side_keys::click(&mut s, Press::Footer(0));
     assert_eq!(s.failure, None);
     let left = activity::listed(&s).len();

@@ -88,6 +88,9 @@ pub fn finish_presses() {
     /* Removed only at the second press, and not when the disk refuses. */
     let mut s = removing();
     assert!(s.vault.unfinished && s.keys.armed);
+    press(&mut s, Press::Footer(0));
+    assert!(!s.keys.armed && !s.keys.backup_active && s.failure.is_none(), "Keep it");
+    let mut s = removing();
     press(&mut s, Press::Footer(1));
     assert!(s.vault.unfinished && s.vault.wallet_id == 3 && s.failure.is_some());
 

@@ -20,7 +20,7 @@ use alloc::format;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
-use super::frame::frame;
+use super::frame::{frame, replaces};
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::parts::action::Weight;
 use crate::wallet::etna::parts::fact::fact;
@@ -42,7 +42,7 @@ pub(super) fn import(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
     let status = crate::wallet::screen::status::parts(state);
     let ok = state.custody.import_len == 64;
-    let footer = [("Import", Weight::Primary, ok), ("Cancel", Weight::Secondary, true)];
+    let footer = [("Import", replaces(state), ok), ("Cancel", Weight::Secondary, true)];
     let spec = frame(state, "Import a key", &footer, &status);
     let mut l = begin(fb, &spec);
     let c = l.content;

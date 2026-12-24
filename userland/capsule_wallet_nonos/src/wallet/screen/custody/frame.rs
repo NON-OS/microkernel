@@ -37,3 +37,13 @@ pub(super) fn frame<'a>(
         scroll: state.scroll,
     }
 }
+
+/// The button that stores what was typed: amber once a press said that the
+/// wallet stored here is lost at the next one.
+pub(super) fn replaces(state: &State) -> Weight {
+    if state.keys.armed {
+        Weight::Final
+    } else {
+        Weight::Primary
+    }
+}

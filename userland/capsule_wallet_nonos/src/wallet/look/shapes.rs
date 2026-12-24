@@ -21,7 +21,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::Rect;
 
-use super::ink::{BORDER, CYAN, GROUND, OFF, TEXT, UNIT};
+use super::ink::{AMBER, BORDER, CYAN, GROUND, OFF, TEXT, UNIT};
 use super::kind::Kind;
 use super::pen::{line, px, text, width};
 
@@ -30,6 +30,8 @@ pub enum Style {
     /// Cyan with black words: the one thing the screen is for.
     Primary,
     Plain,
+    /// Amber with black words: once done it cannot be undone.
+    Final,
     /// Drawn, but it takes no press now.
     Off,
 }
@@ -72,6 +74,10 @@ pub fn button(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, style: Style) -
             fill(fb, r, CYAN);
             GROUND
         }
+        Style::Final => {
+            fill(fb, r, AMBER);
+            GROUND
+        }
         Style::Plain => {
             frame(fb, r, 1, BORDER);
             TEXT
@@ -86,26 +92,29 @@ pub fn button(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, style: Style) -
     r
 }
 
-/// The sign button: cyan when it may be held, dim cyan filling with cyan
-/// from the left as the hold goes on (`share` thousandths), grey when off.
+/// A button that is held, of its `style`: the ink whole when it may be held,
+/// dimmed and filling from the left as the hold goes on (`share`
+/// thousandths), grey when off.
 pub fn hold_button(
     fb: &mut PaintBuffer,
     x: u32,
     y: u32,
     label: &str,
     share: Option<u32>,
-    on: bool,
+    style: Style,
 ) -> Rect {
     let r = Rect::new(x, y, button_w(label), button_h());
-    if !on {
-        return button(fb, x, y, label, Style::Off);
-    }
+    let (ink, dim) = match style {
+        Style::Primary => (CYAN, DIM_CYAN),
+        Style::Final => (AMBER, DIM_AMBER),
+        Style::Plain | Style::Off => return button(fb, x, y, label, style),
+    };
     match share {
         Some(k) => {
-            fill(fb, r, DIM_CYAN);
-            fill(fb, Rect::new(x, y, r.w * k.min(1000) / 1000, r.h), CYAN);
+            fill(fb, r, dim);
+            fill(fb, Rect::new(x, y, r.w * k.min(1000) / 1000, r.h), ink);
         }
-        None => fill(fb, r, CYAN),
+        None => fill(fb, r, ink),
     }
     let top = y + (r.h.saturating_sub(line(Kind::Button))) / 2;
     text(fb, x + px(30), top, Kind::Button, label, GROUND);
@@ -121,5 +130,6 @@ pub fn hold_bar(fb: &mut PaintBuffer, r: Rect, share: u32) {
     fb.fill_rect(r.x, y, r.w * share.min(1000) / 1000, h.saturating_sub(px(1)), TEXT);
 }
 
-/// The sign button's ground while it is held.
+/// The ground of a held button, by its ink.
 const DIM_CYAN: u32 = 0xFF2A_6B6B;
+const DIM_AMBER: u32 = 0xFF7A_5A2A;
