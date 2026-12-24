@@ -106,7 +106,7 @@ fn with_no_bundle_of_the_root_tree_nothing_is_granted() {
         let payload = [&9u32.to_le_bytes()[..], rest].concat();
         let rooted = CallerRoot::Rooted(ROOT.into());
         let main = within(*op, rest, ROOT, crate::normalize);
-        assert_eq!(held_by(*op, &payload, (9, false), crate::normalize, || &rooted), main);
+        assert_eq!(held_by(*op, &payload, 9, crate::normalize, || &rooted), main);
     }
 }
 
