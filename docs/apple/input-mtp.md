@@ -94,14 +94,19 @@ interface of 16 or more, or a field cut short, is refused.
 
 Each interface MTP announces is enabled once its announcement is whole:
 STM at once, every other only after STM says it is ready, as Linux
-does ([`dchid_start.rs:82`](../../src/arch/aarch64/apple/dchid_start.rs#L82 "stm_ready")). Commands go to interface 0 one at a time as feature
-report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L26 "COMM_FLAGS")): enable is `0xb4, interface`
-([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L23 "CMD_ENABLE_INTERFACE")). A reply closes a command only if it carries the
-sequence of the command, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L59 "reply")); a timeout
-closes it as failed; the sequence moves on either way. A GPIO command is
+does ([`dchid_start.rs:86`](../../src/arch/aarch64/apple/dchid_start.rs#L86 "stm_ready")). Commands go out one at a time. Those of the transport go to
+interface 0 as feature report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L26 "COMM_FLAGS")): enable is `0xb4, interface`
+([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L23 "CMD_ENABLE_INTERFACE")). A driver may send an
+interface a command of its own ([`send`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L49 "send")), such as the request for a
+feature report (flags 0x81, [`FEATURE_GET`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "FEATURE_GET")); what it answers is kept,
+up to 32 bytes, until the driver takes it ([`answered`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L55 "answered")). A reply closes
+a command only if it comes from the interface the command went to, with
+its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L84 "reply")); a timeout
+closes it as failed. Each interface has its own sequence, which moves on
+either way. A GPIO command is
 pulsed only for the GPIO its interface asked for, with command 3, and
 acknowledged with 0; any other is acknowledged with 0xe000f00d
-([`GPIO_REFUSED`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "GPIO_REFUSED")), as Linux answers it. Without a GPIO the kernel can pulse
-([`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L40 "gpio_pulse") unset, as
+([`GPIO_REFUSED`](../../src/arch/aarch64/apple/dchid_start_types.rs#L33 "GPIO_REFUSED")), as Linux answers it. Without a GPIO the kernel can pulse
+([`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L43 "gpio_pulse") unset, as
 it is until a GPIO driver for MTP exists), every GPIO command is refused:
 an acknowledgement says only what was done.
