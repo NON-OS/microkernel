@@ -17221,6 +17221,21 @@
   "md": [],
   "signed": []
  },
+ "userland/usercopy_proofs": {
+  "exclude": [
+   "userland/usercopy_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/paging/descriptor/flags.rs",
+   "src/arch/paging/descriptor/x86_64.rs",
+   "src/smp/serve.rs",
+   "src/usercopy",
+   "userland/usercopy_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/uvc_proofs": {
   "exclude": [
    "userland/usbnet_proofs/fuzz",

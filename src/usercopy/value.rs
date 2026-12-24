@@ -60,5 +60,5 @@ pub fn write_user_value<T: Plain>(user_ptr: u64, value: &T) -> Result<(), Userco
 
 fn misaligned<T>(user_ptr: u64) -> bool {
     let align = align_of::<T>();
-    align > 1 && (user_ptr as usize) % align != 0
+    align > 1 && !(user_ptr as usize).is_multiple_of(align)
 }
