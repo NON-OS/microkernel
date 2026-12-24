@@ -50,7 +50,8 @@ fn a_pass_that_gives_up_returns_the_refusal_as_before() {
 
 #[test]
 fn the_kept_disk_line_names_its_tools_extent() {
-    assert!(code(KEPT).contains(&code("SELECTED.call_once(|| (announce(b, &p, t), p, t)).0")));
+    let kept = "let k = SELECTED.call_once(|| (announce(b, &p, t), p, t, said(v))); (k.0, k.3)";
+    assert!(code(KEPT).contains(&code(kept)));
     let a = code(ANNOUNCE);
     assert!(
         a.contains(&code("|e| format!(\"tools at LBA {} for {} sectors\", e.first, e.sectors),"))

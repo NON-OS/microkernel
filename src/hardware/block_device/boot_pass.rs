@@ -23,19 +23,20 @@
 //! may yet be the boot disk.
 
 use super::backend::Backend;
+use super::boot_keep::decide;
 use super::boot_loop::{walk, Outcome};
 use super::booted::partition;
-use super::kept::{chosen, keep};
+use super::kept::usable;
 
 /// The kept disk, or the boot disk kept now; None when the loader named no
-/// partition, or the walk did not end at it.
+/// partition, the walk did not end at it, or it is failed for the boot.
 pub fn boot_disk() -> Option<Backend> {
-    if let Some(b) = chosen() {
+    if let Some(b) = usable().ok()? {
         return Some(b);
     }
     partition()?;
     match walk() {
-        Outcome::Match((b, places, tools)) => Some(keep(b, places, tools)),
+        Outcome::Match(l) => decide(l).ok(),
         Outcome::Pending(_) | Outcome::Off | Outcome::Caller(_) | Outcome::NoBootDisk(_) => None,
     }
 }
