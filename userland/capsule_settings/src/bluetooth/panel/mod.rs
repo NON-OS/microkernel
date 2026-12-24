@@ -29,7 +29,7 @@ mod left;
 pub mod notice;
 mod reach;
 mod request;
-mod said;
+pub mod said;
 mod take;
 
 pub use act::act;
@@ -41,6 +41,4 @@ pub use left::{level_of, poll_ms, window};
 pub use notice::{refused, unreached};
 pub use reach::Reach;
 pub use request::{Request, Step};
-pub use said::{
-    controller, controller_news, failed_by, failed_words, pairing_news, scanning, status,
-};
+pub use said::{controller, controller_news, failed_line, pairing_news, scanning, status};

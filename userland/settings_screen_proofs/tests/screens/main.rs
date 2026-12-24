@@ -17,6 +17,7 @@
 //! The Settings window on the host: its modules as the capsule declares them,
 //! and its text held to the strip it is drawn in.
 
+mod bt;
 mod census;
 mod clock;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]

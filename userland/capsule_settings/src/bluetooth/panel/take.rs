@@ -70,6 +70,9 @@ impl Panel {
         if asked != self.asked {
             self.digits.clear();
         }
+        if matches!(asked, Asked::Show(_) | Asked::Enter) {
+            self.passkey_asked = true;
+        }
         self.asked = asked;
         true
     }

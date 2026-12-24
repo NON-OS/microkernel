@@ -17,7 +17,7 @@
 //! The words the page's rows read, from what the service last said.
 
 use nonos_bt_proto::ops::{CONNECTING, IDLE, NO_CONTROLLER, READY, SCANNING, SECURING};
-use nonos_bt_proto::{Link, VERSION};
+use nonos_bt_proto::{Failed, Link, VERSION};
 
 use crate::settings::schema::rows::Tone;
 
@@ -71,7 +71,7 @@ pub fn pairing_news(p: &mut Panel) -> Option<(&'static str, &'static str)> {
     }
     if let Some(f) = p.failed.filter(|f| p.said_failed != Some(*f)) {
         p.said_failed = Some(f);
-        return Some((failed_by(f.by_peer), failed_words(f.reason)));
+        return Some(failed_line(f, p.passkey_asked));
     }
     if p.window_closed && !p.said_closed {
         p.said_closed = true;
@@ -110,25 +110,61 @@ pub fn scanning(p: &Panel) -> (&'static str, Tone) {
 
 /// Why a pairing failed, in words a person can act on, by the Pairing
 /// Failed reason (Vol 3, Part H, 3.5.5). A reason with nothing to act on
-/// reads as the pairing having stopped.
+/// reads as the pairing having stopped. Short enough that the whole line
+/// fits the value at the usual text size.
 pub fn failed_words(reason: u8) -> &'static str {
     match reason {
-        0x01 => "the passkey was not typed",
-        0x02 | 0x03 => "it needs security this host lacks",
+        0x01 => "no passkey was typed",
+        0x02 | 0x03 => "it asks for other security",
         0x04 => "the digits did not match",
         0x05 => "the device does not pair",
         0x06 => "its key is too short",
-        0x09 => "too many tries; wait, then retry",
+        0x09 => "too many tries; wait",
         0x0b => "the keys did not match",
         0x0c => "the numbers did not match",
         _ => "the pairing stopped",
     }
 }
 
+/// The whole failure line, as the row and serial say it: who stopped it and
+/// why. A mismatch after a passkey was shown or typed was a wrong passkey;
+/// a link lost before pairing finished is said by the controller's reason
+/// for the link going down (Vol 1, Part F, 2).
+pub fn failed_line(f: Failed, passkey_asked: bool) -> (&'static str, &'static str) {
+    if f.lost {
+        return lost_line(f.reason);
+    }
+    let words = match f.reason {
+        0x04 if passkey_asked => WRONG_PASSKEY,
+        r => failed_words(r),
+    };
+    (failed_by(f.by_peer), words)
+}
+
+/// Said when a passkey shown or typed did not match.
+pub const WRONG_PASSKEY: &str = "wrong passkey";
+
+/// A link lost mid-pairing. Connection Timeout (0x08), LL Response Timeout
+/// (0x22) and Connection Failed to be Established (0x3e) all mean the
+/// device stopped answering: gone out of range, or switched off.
+pub fn lost_line(reason: u8) -> (&'static str, &'static str) {
+    match reason {
+        0x08 | 0x22 | 0x3e => (LOST_BY, "out of range or off"),
+        0x13 => (REFUSED_BY, "it stopped pairing"),
+        _ => (LOST_BY, "the link dropped"),
+    }
+}
+
+/// The start of a lost-link line.
+pub const LOST_BY: &str = "Lost: ";
+
+/// The start of the line when the device stopped it.
+pub const REFUSED_BY: &str = "Refused: ";
+
 /// The start of the line: who stopped it.
 pub fn failed_by(by_peer: bool) -> &'static str {
     if by_peer {
-        "The device refused: "
+        REFUSED_BY
     } else {
         "Failed: "
     }
