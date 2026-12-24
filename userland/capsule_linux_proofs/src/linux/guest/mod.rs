@@ -24,12 +24,16 @@ mod blocked;
 pub mod fd_kind;
 #[path = "../../../../capsule_linux/src/linux/guest/futex_pick.rs"]
 pub mod futex_pick;
+#[path = "../../../../capsule_linux/src/linux/guest/held.rs"]
+pub mod held;
 /* The guest a mounted call is handed: memory, descriptors and links. */
 mod host_guest;
 /* Where threads/futex.rs looks for the guest it adds to. */
 use host_guest as handle;
 /* A span of the address space, as /proc reads it. */
 mod host_region;
+/* Where held.rs and region_cut.rs look for the span. */
+use host_region as region;
 #[path = "../../../../capsule_linux/src/linux/guest/layout.rs"]
 pub mod layout;
 #[path = "../../../../capsule_linux/src/linux/guest/links.rs"]
@@ -46,6 +50,8 @@ pub mod mem;
 pub mod mem_code;
 #[path = "../../../../capsule_linux/src/linux/guest/memory.rs"]
 pub mod memory;
+#[path = "../../../../capsule_linux/src/linux/guest/region_cut.rs"]
+pub mod region_cut;
 #[path = "../../../../capsule_linux/src/linux/guest/sigalt/mod.rs"]
 pub mod sigalt;
 #[path = "../../../../capsule_linux/src/linux/guest/sigrestart.rs"]

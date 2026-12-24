@@ -23,7 +23,7 @@ use super::fork_copy::copy_spans;
 use super::tasks::room;
 use crate::linux::abi::errno;
 use crate::linux::guest::sigstate::{SIGCHLD, SIGKILL};
-use crate::linux::guest::Guest;
+use crate::linux::guest::{Guest, HeldPages};
 
 /// A new process copied from this one, running, and adopted by the family
 /// once this answer is given. It raises `exit_signal` at its parent when it
@@ -39,6 +39,14 @@ pub(super) fn fork_child(
 ) -> Result<u32, u64> {
     /* RLIMIT_NPROC: the family's tasks, and any made earlier in this answer. */
     room(guest.tasks.saturating_add(guest.forked.len())).map_err(errno::fail)?;
+    /*
+     * The child holds a copy of every page, so its box counts them again;
+     * the copy goes back to the ceiling if no child comes of it.
+     */
+    if !crate::linux::boxed::take_pages(guest.pages.bytes()) {
+        return Err(errno::fail(errno::ENOMEM));
+    }
+    let copy = HeldPages::taken(guest.pages.bytes());
     let child = mk_foreign_fork_at(caller, stack);
     if child < 0 {
         return Err(errno::fail(errno::ENOMEM));
@@ -58,6 +66,7 @@ pub(super) fn fork_child(
      * first trap finds a guest that owns it.
      */
     let mut state = guest.fork_state(child);
+    state.pages = copy;
     state.signals = guest.signals.forked(caller, child);
     state.signals.exit_signal = exit_signal;
     prep(&mut state);

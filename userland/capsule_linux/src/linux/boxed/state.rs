@@ -37,6 +37,8 @@ pub(super) struct Armed {
     pub(super) learned: super::learned::Learned,
     /// The policy a receipt names the program by (app_line.rs), once started.
     pub(super) app: Option<[u8; 256]>,
+    /// The pages the family holds, against the box's ceiling (memory.rs).
+    pub(super) memory: super::memory::Ledger,
 }
 
 pub(super) struct One(pub(super) RefCell<Option<Armed>>);
@@ -53,8 +55,10 @@ pub fn arm(policy: BoxPolicy, key: Option<[u8; super::frames::KEY_LEN]>) {
     let hash = box_hash(&policy);
     let tally = Tally::default();
     let (connected, learned, app) = Default::default();
+    let aside = crate::linux::file::declared::PRIVATE;
+    let memory = super::memory::Ledger::new(super::memory::ceiling(policy.preset), aside);
     *BOX.0.borrow_mut() =
-        Some(Armed { policy, hash, tally, key, granted: None, connected, learned, app });
+        Some(Armed { policy, hash, tally, key, granted: None, connected, learned, app, memory });
 }
 
 /// The program's identity inside the box: never more than both allow.

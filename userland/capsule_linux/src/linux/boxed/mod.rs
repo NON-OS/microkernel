@@ -33,8 +33,10 @@ mod learn_report;
 mod learned;
 mod learned_text;
 mod line;
+mod memory;
 mod net_report;
 mod notes;
+mod pages;
 mod preset;
 mod report;
 mod run_line;
@@ -46,7 +48,10 @@ mod terminal_run;
 pub use finish::{finish, not_started};
 pub use frames::key_of;
 pub use kind::{of_needs, Kind};
-pub use notes::{armed_dests, armed_hash, call_begins, connected, learning, may_write, note, tried, wrote};
+pub use notes::{
+    armed_dests, armed_hash, call_begins, connected, learning, may_write, note, tried, wrote,
+};
+pub use pages::{give_pages, take_pages};
 pub use run_tally::report as run_report;
 pub use state::{arm, exec_program, narrow};
 pub use terminal_run::for_terminal;

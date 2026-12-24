@@ -30,6 +30,7 @@ impl Guest {
             mmap_next: MMAP_BASE,
             fds: Fd::standard(),
             regions: Vec::new(),
+            pages: Default::default(),
             memfd_spans: Vec::new(),
             pipes: Vec::new(),
             pipe_ends: Vec::new(),

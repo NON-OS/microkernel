@@ -21,13 +21,14 @@ pub use super::event::Event;
 pub use super::fd::Fd;
 pub use super::fd_kind::Kind;
 pub use super::handle::Guest;
+pub use super::held_pages::HeldPages;
 pub use super::layout::{
     BRK_BASE, BRK_LIMIT, EXEC_BASE, INTERP_BASE, MMAP_BASE, MMAP_LIMIT, STACK_SIZE, STACK_TOP,
     USER_MAX,
 };
 pub use super::links::Links;
-pub use super::memfd_spans::MemfdSpan;
 pub use super::mem::{maps_full, page_down, page_len, page_up, span_within, MAX_SPAN, PAGE};
+pub use super::memfd_spans::MemfdSpan;
 pub use super::region::{peer_prot, Region};
 pub use super::timer::Timer;
 pub use super::watch::{Watch, EPOLLET, EPOLLONESHOT};

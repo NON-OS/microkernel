@@ -16,6 +16,8 @@
 
 //! Backing a span of a guest with pages.
 
+use crate::linux::abi::errno;
+
 use super::handle::Guest;
 use super::layout::USER_MAX;
 use super::mem::{maps_full, span_within};
@@ -34,8 +36,13 @@ impl Guest {
         }
         /* Code is filled at once from proved bytes; the rest when touched. */
         let lazy = if exec { 0 } else { nonos_libc::peer::PEER_PROT_LAZY };
+        /* Counted by span, as a touch of a lazy page takes its frame then. */
+        let Some(add) = self.take_span(start, span) else {
+            return -errno::ENOMEM;
+        };
         let rc = map_span(self.pid, start, span, peer_prot(write, exec, true) | lazy);
         if rc < 0 {
+            crate::linux::boxed::give_pages(add);
             return rc;
         }
         /*
@@ -53,6 +60,7 @@ impl Guest {
             backed: true,
             kept: false,
         });
+        self.pages.add(add);
         0
     }
 }

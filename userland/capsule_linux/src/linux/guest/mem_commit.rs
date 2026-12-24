@@ -17,6 +17,8 @@
 //! Backing part of a reservation with pages, as an mprotect that asks for
 //! access does.
 
+use crate::linux::abi::errno;
+
 use super::handle::Guest;
 use super::mem::maps_full;
 use super::mem_span::map_span;
@@ -34,8 +36,12 @@ impl Guest {
         if maps_full(self.regions.len(), self.regions.len() + 2) {
             return -1;
         }
+        let Some(add) = self.take_span(at, len) else {
+            return -errno::ENOMEM;
+        };
         let rc = map_span(self.pid, at, len, peer_prot(write, exec, true));
         if rc < 0 {
+            crate::linux::boxed::give_pages(add);
             return rc;
         }
         let kept = self.span_kept(at, len);
@@ -50,6 +56,7 @@ impl Guest {
             backed: true,
             kept,
         });
+        self.pages.add(add);
         0
     }
 }

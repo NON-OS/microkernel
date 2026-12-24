@@ -17,6 +17,8 @@
 //! A span that takes after another: what mremap makes when a mapping grows
 //! or moves, since Linux gives the new part the mapping's own protection.
 
+use crate::linux::abi::errno;
+
 use super::handle::Guest;
 use super::mem::{maps_full, MAX_SPAN};
 use super::mem_span::map_span;
@@ -29,13 +31,20 @@ impl Guest {
         if maps_full(self.regions.len(), self.regions.len() + 1) {
             return -1;
         }
+        let mut add = 0;
         if like.backed {
+            add = match self.take_span(at, len) {
+                Some(add) => add,
+                None => return -errno::ENOMEM,
+            };
             let rc = map_span(self.pid, at, len, like.peer_prot());
             if rc < 0 {
+                crate::linux::boxed::give_pages(add);
                 return rc;
             }
         }
         self.regions.push(Region { at, len, ..*like });
+        self.pages.add(add);
         0
     }
 
