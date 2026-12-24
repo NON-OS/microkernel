@@ -89,3 +89,36 @@ fn first_link_preserves_a_bound_port_and_replacement_retires_it() {
     assert_eq!(request(1, OP_UNBIND, 53000), E_OK);
     *state::globals::NET.lock() = None;
 }
+
+/// A link that replaces another takes the lease of the one before with it:
+/// Settings never shows a lease from a link that is gone. The first link
+/// of the stack replaces none, and the lease set for it stands.
+#[test]
+fn a_replaced_link_leaves_no_lease_behind() {
+    use smoltcp::iface::{Config, Interface};
+    use smoltcp::phy::{Loopback, Medium};
+    use smoltcp::time::Instant;
+    use smoltcp::wire::HardwareAddress;
+
+    let _guard = nonos_libc::serial();
+    *state::globals::NET.lock() = None;
+    let attach = |port| {
+        let mut dev = Loopback::new(Medium::Ip);
+        let link = Interface::new(Config::new(HardwareAddress::Ip), &mut dev, Instant::ZERO);
+        state::store::store((link, device::NicDevice { port }));
+    };
+    let leased = state::types::Lease {
+        ip: [10, 0, 2, 15],
+        prefix: 24,
+        gw: [10, 0, 2, 2],
+        dns: [10, 0, 2, 3],
+        secs: 3600,
+        bound: true,
+    };
+    attach(7);
+    state::set_lease(Some(leased));
+    assert!(state::lease().is_some(), "the lease of the first link");
+    attach(9);
+    assert!(state::lease().is_none(), "the replaced link's lease went with it");
+    *state::globals::NET.lock() = None;
+}
