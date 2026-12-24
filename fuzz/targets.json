@@ -100,6 +100,10 @@
       "target": "region_list"
     },
     {
+      "crate": "userland/nonos_toolchain_bundle",
+      "target": "starts"
+    },
+    {
       "crate": "userland/madt_proofs",
       "target": "madt"
     },
