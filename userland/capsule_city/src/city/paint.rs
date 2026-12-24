@@ -43,8 +43,13 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let lines = peer_lines(app);
     let address = app.square.agora.me.map(|a| a.to_hex());
     let draft = app.square.draft.clone();
-    let (status, open, picked, panel) =
-        (app.square.status, app.square.agora.open, app.square.picked, app.square.panel);
+    let (status, open, picked, panel, page) = (
+        app.square.status,
+        app.square.agora.open,
+        app.square.picked,
+        app.square.panel,
+        app.square.page,
+    );
     let (visited, agora) = (&mut app.square.visited, &app.square.agora);
     let faults = &mut app.hud.faults;
     let peer_city =
@@ -95,7 +100,8 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     super::frame_slow::mark(super::frame_slow::AFTER_GRADE);
     super::look_lines::theme_painted(&mut app.theme_said, app.theme, theme.key, (w, h));
     let slider = Slider { playhead, bounds, label };
-    let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };
+    let view =
+        AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref(), page };
     let agora = panel.then_some(&view);
     if let Some(marks) = marks {
         hud::paint_tags(fb, city, &marks, app.hud.picked);

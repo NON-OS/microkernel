@@ -23,6 +23,8 @@ pub struct Square {
     pub agora: Agora,
     joiner: Joiner,
     pub panel: bool,
+    /// The panel's page, where the address stands on a second one.
+    pub page: u8,
     pub picked: usize,
     /// A message being written to the picked peer.
     pub draft: Option<String>,
@@ -38,6 +40,7 @@ impl Square {
             agora: Agora::new("city"),
             joiner: Joiner::new(),
             panel: false,
+            page: 0,
             picked: 0,
             draft: None,
             visited: Visited::new(),

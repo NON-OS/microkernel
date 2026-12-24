@@ -47,7 +47,13 @@ pub fn act(app: &mut CityApp, action: Action) -> bool {
     }
     let t = app.log_time();
     match action {
-        Action::Agora => app.square.panel = !app.square.panel,
+        Action::Agora => {
+            app.square.panel = !app.square.panel;
+            app.square.page = 0;
+        }
+        // The open panel turns its own pages: the peers, then the address
+        // where the window has no room for both (hud/agora.rs).
+        Action::Page(_) => app.square.page ^= 1,
         Action::Greet => {
             let log_id =
                 nonos_eventlog::LogHeader::decode(app.log.bytes()).map_or([0; 16], |h| h.log_id);

@@ -84,6 +84,7 @@ fn view(peers: &[PeerLine], picked: usize) -> AgoraView<'_> {
         peers,
         picked,
         draft: None,
+        page: 0,
     }
 }
 
@@ -121,14 +122,24 @@ fn check(w: u32, h: u32, steps: u8) {
         }
         let line = "0".repeat(at.per_line);
         assert!(fb.measure_ttf_mono(&line, small()) <= inner, "{say}: an address line is cut");
-        assert!(at.per_line * at.address_lines >= ADDRESS, "{say}: the address is not all shown");
+        let whole = at.apart > 0 || at.per_line * at.address_lines >= ADDRESS;
+        assert!(whole, "{say}: the address is not all shown");
         assert!(at.rows >= 1 && at.y >= margin(), "{say}");
         let bottom = at.y + agora::height(&at);
-        // Windows narrower or shorter than 960x720 have room for the panel
-        // up to Larger (the owner is asked about the largest two sizes there).
         let keys_top = h - margin() - px(keys::band(w));
-        if (w >= 960 && h >= 720) || steps <= 5 {
-            assert!(bottom <= keys_top, "{say}: {bottom} meets the keys at {keys_top}");
+        assert!(bottom <= keys_top, "{say}: {bottom} meets the keys at {keys_top}");
+        if w >= 960 && h >= 720 {
+            assert_eq!(at.apart, 0, "{say}: the address stood apart");
+        }
+        if at.apart > 0 {
+            // The address on its own page: there whole, every line inside.
+            let page = agora::address_page(&at, &"3c".repeat(ADDRESS / 2));
+            assert!(page.y + page.height <= keys_top, "{say}: the address page meets the keys");
+            assert_eq!(page.address.concat(), "3c".repeat(ADDRESS / 2), "{say}");
+            let mono = |t: &String| fb.measure_ttf_mono(t, small()) <= inner;
+            assert!(page.address.iter().all(mono), "{say}: an address line is cut");
+            assert!(page.label.iter().chain(&page.back).all(|l| fits(l)), "{say}");
+            assert!(lines(agora::APART, inner).iter().all(|l| fits(l)), "{say}");
         }
         if w >= 1280 {
             assert!(bottom <= floor(w, h), "{say}: {bottom} meets the slider at {}", floor(w, h));

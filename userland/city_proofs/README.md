@@ -68,15 +68,22 @@ The city drawn on the host through the shipping code (`nonos_city`).
     page once, each page names what the next holds in a pill that fits it,
     and the steps wrap so no name is cut. Three frames are held to one
     SHA-256 each.
+  - `agora_apart.rs`: below 960x720 at the largest sizes, the Agora panel's
+    address stands on its second page; the first page says in words that it
+    is there and that Page Down shows it, and the second that Page Up
+    returns. At 960x720 the panel stands whole. Frames of both pages at
+    800x600 and of the whole panel at 960x720, at Largest, are held to one
+    SHA-256 each.
   - `agora_sizes.rs`: the Agora panel at every text size, in the 1280x720
     window, at 1920x1080, and in windows down to 640x720 and 800x600. It
     stands clear of the slider, rising where the text is large, then showing
     fewer peers at a time, then widening to the window so the address takes
     fewer lines; where it has no room over the slider it stands over the
     slider and under the keys. In a window narrower than the panel it is as
-    wide as the window and its foot breaks at spaces. Below 960x720 it has
-    room up to Larger. Its list follows the picked peer, so each of up to 32
-    peers can be seen, and where it shows only some its foot says which. A
+    wide as the window and its foot breaks at spaces. Below 960x720 at the
+    largest sizes the address stands on the panel's second page. Its list
+    follows the picked peer, so each of up to 32 peers can be seen, and
+    where it shows only some its foot says which. A
     peer whose line has no room takes two, its name over what it holds, even
     a name of 48 bytes with no space in it; a long message being written
     shows its end, from the start of a word. Every line fits inside it. At

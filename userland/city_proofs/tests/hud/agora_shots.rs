@@ -46,6 +46,7 @@ fn the_agora_panel_shows_the_address_the_gate_and_the_peers() {
             peers: &peers,
             picked: 0,
             draft,
+            page: 0,
         };
         let mut px = vec![0u32; 1280 * 720];
         render(&city, city.t_ms, &mut Frame::new(&mut px, 1280, 1280, 720).unwrap());
