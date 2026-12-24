@@ -4537,6 +4537,10 @@ unset ta_dir
 # NØNOS-ID certificate module: schema/, decode/, verify/ and policy.rs; the
 # ID derivations went with their last caller. The binary decoder is the
 # authority: there is no JSON schema mirror anymore (the wire format is binary).
+# NØNOS-ID certificate module: schema/, decode/, verify/, policy.rs. The
+# kernel derives no NONOS ID: that is done when a capsule is signed, in
+# nonos-sign/src/wire/derive. The binary decoder is the authority: there is no JSON
+# schema mirror anymore (the wire format is binary).
 idc_dir=src/security/nonos_id_cert
 if [ ! -d "${idc_dir}" ]; then
     fail_with "missing ${idc_dir}"
@@ -4552,6 +4556,14 @@ elif ! grep -q 'NONOS_PRODUCTION_POLICY' "${idc_dir}/policy.rs"; then
     fail_with "${idc_dir}/policy.rs must define NONOS_PRODUCTION_POLICY"
 else
     note ok "NØNOS-ID cert module present (schema, decode, verify, policy)"
+elif grep -rqE 'fn derive_nonos_id' "${idc_dir}"; then
+    fail_with "${idc_dir} derives a NONOS ID; the kernel only decodes and verifies, nonos-sign derives"
+elif ! grep -qE 'pub fn derive_nonos_id\(' nonos-sign/src/wire/derive/nonos_id.rs; then
+    fail_with "nonos-sign/src/wire/derive/nonos_id.rs must define derive_nonos_id"
+elif ! grep -q 'NONOS_PRODUCTION_POLICY' "${idc_dir}/policy.rs"; then
+    fail_with "${idc_dir}/policy.rs must define NONOS_PRODUCTION_POLICY"
+else
+    note ok "NØNOS-ID cert module present (schema, decode, verify, policy), the ID derived in nonos-sign"
 fi
 unset idc_dir
 
