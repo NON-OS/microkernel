@@ -20,6 +20,7 @@
 mod passive;
 mod passive_rule;
 mod temp;
+mod trip_cool;
 mod trip_more;
 mod trip_read;
 mod trip_rule;
@@ -32,6 +33,10 @@ pub use passive::{
     constants, passive_constants, passive_devices, step, Constants, FULL, MAX_TC, MAX_TSP,
 };
 pub use temp::{milli_celsius, tenths_kelvin, COLDEST, HOTTEST};
+pub use trip_cool::{
+    refused as cool_refused, ABSURD_CRT, ABSURD_HOT, ACTIVE_DEFAULT_MC, COOL_HOTTEST_MC,
+    PASSIVE_DEFAULT_MC, REFUSED_AC, REFUSED_PSV,
+};
 pub use trip_more::{UNREAD_AC, UNREAD_TRIPS, UNREAD_TZP};
 pub use trip_read::{Read, UNREAD_CRT, UNREAD_HOT, UNREAD_PSV};
 pub use trip_rule::{sane, CRT_UNDER_PSV, HOT_OVER_CRT, HOT_UNDER_PSV, HOT_UNDER_PSV_KEPT};

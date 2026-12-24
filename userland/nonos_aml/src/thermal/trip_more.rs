@@ -20,8 +20,11 @@
 //! with none believed the list stops there, as at a level absent or warmer
 //! than the one before. A _TZP unread keeps the last period. Each sets its
 //! bit: said once, and the trips read again at each reading until they read.
+//! An _ACx that answers a temperature no fan is meant for is refused
+//! (`trip_cool`): the value before, or the default, stands in at its level.
 
-use super::trip_read::{read, value, Read, UNREAD_CRT, UNREAD_HOT, UNREAD_PSV};
+use super::trip_cool::{refused, ACTIVE_DEFAULT_MC, REFUSED_AC, REFUSED_PSV};
+use super::trip_read::{read_raw, value, Read, UNREAD_CRT, UNREAD_HOT, UNREAD_PSV};
 use super::trips::{active_seg, MAX_ACTIVE};
 use crate::load::Aml;
 use crate::namespace::Id;
@@ -31,7 +34,8 @@ use alloc::vec::Vec;
 pub const UNREAD_AC: u16 = 1 << 8;
 pub const UNREAD_TZP: u16 = 1 << 9;
 /// Every trip whose unread value is kept and read again.
-pub const UNREAD_TRIPS: u16 = UNREAD_CRT | UNREAD_HOT | UNREAD_PSV | UNREAD_AC | UNREAD_TZP;
+pub const UNREAD_TRIPS: u16 =
+    UNREAD_CRT | UNREAD_HOT | UNREAD_PSV | UNREAD_AC | UNREAD_TZP | REFUSED_PSV | REFUSED_AC;
 
 /// _AC0 first, in m°C, falling; `prev`, the list believed before.
 pub fn active(
@@ -43,8 +47,14 @@ pub fn active(
 ) -> Vec<i32> {
     let mut out: Vec<i32> = Vec::new();
     for x in 0..MAX_ACTIVE {
-        let t = match read(aml, eval, tz, active_seg(x)) {
+        let (r, raw) = read_raw(aml, eval, tz, active_seg(x));
+        let t = match r {
             Read::Absent => break,
+            _ if refused(raw) => {
+                *faults |= REFUSED_AC;
+                let below = out.last().copied().unwrap_or(i32::MAX);
+                prev.get(x).copied().or(Some(ACTIVE_DEFAULT_MC.min(below)))
+            }
             Read::At(t) => Some(t),
             Read::Unread => {
                 *faults |= UNREAD_AC;

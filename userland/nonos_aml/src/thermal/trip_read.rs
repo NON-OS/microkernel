@@ -48,11 +48,13 @@ pub(super) fn temp(aml: &mut Aml, eval: &mut Eval<'_>, tz: Id, seg: Seg) -> Opti
     value(aml, eval, tz, seg).and_then(milli_celsius)
 }
 
-pub fn read(aml: &mut Aml, eval: &mut Eval<'_>, tz: Id, seg: Seg) -> Read {
+/// A trip as read, with the integer it answered, when it answered one.
+pub fn read_raw(aml: &mut Aml, eval: &mut Eval<'_>, tz: Id, seg: Seg) -> (Read, Option<u64>) {
     if aml.ns.child(tz, seg).is_none() {
-        return Read::Absent;
+        return (Read::Absent, None);
     }
-    temp(aml, eval, tz, seg).map_or(Read::Unread, Read::At)
+    let raw = value(aml, eval, tz, seg);
+    (raw.and_then(milli_celsius).map_or(Read::Unread, Read::At), raw)
 }
 
 /// The value believed: the one read, or for an unread trip the one kept,

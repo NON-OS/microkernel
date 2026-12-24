@@ -8,14 +8,15 @@ use super::trips_model::want;
 use crate::consts::at;
 use crate::probe::Probe;
 use crate::run::boot;
-use crate::thermal::{trips, Trips, UNREAD_AC, UNREAD_TRIPS, UNREAD_TZP};
+use crate::thermal::{trips, Trips, REFUSED_AC, REFUSED_PSV, UNREAD_AC, UNREAD_TRIPS, UNREAD_TZP};
 use crate::thermal::{UNREAD_CRT as C, UNREAD_HOT as H, UNREAD_PSV as P};
 
 fn before() -> [Trips; 2] {
     let seen = (Some(95_050), Some(85_050), Some(75_050));
     let (critical, hot, passive) = seen;
     let more = (vec![65_050, 55_050], Some(50));
-    let seen = Trips { critical, hot, passive, active: more.0, polling: more.1, faults: 0 };
+    let (active, polling) = more;
+    let seen = Trips { critical, hot, passive, passive_read: passive, active, polling, faults: 0 };
     [Trips::default(), seen]
 }
 
@@ -54,5 +55,5 @@ fn a_cut_or_lying_trip_keeps_the_one_believed_before() {
 /// trip whose unread value is kept must be among them.
 #[test]
 fn every_kept_trip_is_read_again() {
-    assert_eq!(UNREAD_TRIPS, C | H | P | UNREAD_AC | UNREAD_TZP);
+    assert_eq!(UNREAD_TRIPS, C | H | P | UNREAD_AC | UNREAD_TZP | REFUSED_PSV | REFUSED_AC);
 }
