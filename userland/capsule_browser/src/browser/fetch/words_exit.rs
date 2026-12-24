@@ -65,15 +65,16 @@ pub(super) fn words(code: &str, way: Way, host: &str, proxy: &str, lead: &str) -
              restarting; try again in a moment."
         ),
         NOT_READY => format!(
-            "The {} did not finish connecting in {}, so nothing was sent. Try again later.",
-            net.label(),
+            "{} did not finish connecting in {}, so nothing was sent, by it or any other way. \
+             Settings, Network says whether it is still starting; try again in a moment.",
+            capital(net.in_text()),
             span(HOLD_MS)
         ),
         PROXY_FULL => format!(
             "{lead} was serving as many connections as it can for {}. Close other programs \
-             using the {}, or try again later.",
+             using {}, or try again later.",
             span(HOLD_MS),
-            net.label()
+            net.in_text()
         ),
         EXIT_SILENT => String::from(
             "Nym exits are not answering right now; try Tor. net.socks5 walked away from \
@@ -88,5 +89,14 @@ pub(super) fn words(code: &str, way: Way, host: &str, proxy: &str, lead: &str) -
              again.",
         ),
         other => sentence(other),
+    }
+}
+
+/// `text` with its first letter a capital, to begin a sentence.
+fn capital(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
     }
 }
