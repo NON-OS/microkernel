@@ -59,6 +59,9 @@ pub struct Shell {
      * the default engine. */
     pub search: Option<String>,
     pub settings: SettingsUi,
+    /* Whether this boot keeps files, as the kernel said when the window
+     * opened; None when it would not say. */
+    pub keeping: Option<bool>,
 }
 
 impl Shell {

@@ -56,7 +56,17 @@ fn heading(shell: &Shell, tabs: usize) -> (&'static str, String) {
     match shell.page {
         Page::Tabs => ("Tabs", format!("{} open in this window", tabs)),
         Page::Bookmarks => ("Bookmarks", format!("{} saved", shell.bookmarks.len())),
-        Page::Downloads => ("Downloads", String::from("Saved files go to /home/Downloads")),
+        Page::Downloads => ("Downloads", String::from(downloads_note(shell.keeping))),
         _ => ("History", String::from("Pages visited this session. History clears at shutdown")),
+    }
+}
+
+/// The line under the Downloads title: where saved files go, and on a boot
+/// that keeps nothing, that they go when the machine is turned off. A boot
+/// that would not say is not told it keeps nothing.
+pub fn downloads_note(keeping: Option<bool>) -> &'static str {
+    match keeping {
+        Some(false) => "Downloads go at power off unless copied to a kept drive",
+        _ => "Saved files go to /home/Downloads",
     }
 }

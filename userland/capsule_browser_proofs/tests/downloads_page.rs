@@ -18,8 +18,9 @@
 //! as wide as its label at that size, so four letters stay inside it, and
 //! the page against its golden, one saved, one cut off and one of each
 //! cause a person can act on, each saying why it was not saved and what
-//! to do. Its own binary, so the scale and the text size race no other
-//! test. SETUP_GOLDEN=update refreshes the frame.
+//! to do, and the band on a boot that keeps nothing. Its own binary, so
+//! the scale and the text size race no other test. SETUP_GOLDEN=update
+//! refreshes the frames.
 
 #[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
@@ -33,6 +34,7 @@ mod shot;
 use capsule_browser_proofs::browser::pages::body::draw;
 use capsule_browser_proofs::browser::pages::cells::{px, TILE, WIDE_TILE};
 use capsule_browser_proofs::browser::pages::downloads::tile_w;
+use capsule_browser_proofs::browser::pages::header::downloads_note;
 use capsule_browser_proofs::browser::shell::dl_words::{cut_off, BACKLOG, OFFLINE, TOO_LARGE};
 use capsule_browser_proofs::browser::shell::downloads::{push, push_failed};
 use capsule_browser_proofs::browser::shell::types::DlState;
@@ -75,5 +77,16 @@ fn the_downloads_page_reads_whole_at_the_largest_text_size() {
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
     draw(&s, &ListGeom::new(w as i32, h as i32, 0), 0, &mut fb, &mut Controls::new());
     check("downloads_largest_text", &Shot { w, h, px });
+    /* On a boot that keeps nothing the band says downloads go at power off,
+     * whole at this size; a boot that would not say is not told so. */
+    assert_eq!(downloads_note(Some(true)), downloads_note(None));
+    assert!(downloads_note(Some(false)).contains("power off"));
+    s.keeping = Some(false);
+    let mut px = vec![0u32; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    draw(&s, &ListGeom::new(w as i32, h as i32, 0), 0, &mut fb, &mut Controls::new());
+    let band = 170u32;
+    px.truncate((w * band) as usize);
+    check("downloads_amnesic_band", &Shot { w, h: band, px });
     text_scale::set_steps(1);
 }
