@@ -2,7 +2,7 @@
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
 ADR 0006. Accepted with conditions, each met on these pages; L0, L1, L2,
-K1, K2 and K3 built, as [below](#l0-built) and for L1 and L2 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. No unit lands before the review of this
+L3, K1, K2 and K3 built, as [below](#l0-built) and for L1 to L3 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md), [L3](0006-clang-lld-image-bound-links-built-l3.md)), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -35,7 +35,7 @@ client units K1 to K3 are on main.
   Under L0 a rooted readlink is EACCES; the no-follow stat of K1 and K3
   then finds no link, so `realpath` and `canonicalize` of an ordinary path
   below the root resolve at every step of the order.
-- **L3** lands only after L0 to L2 and K1 to K3 are on main.
+- **L3** lands only after L0 to L2 and K1 to K3 are on main; all are.
 - **L4** runs on a development image first, after L3.
 
 ## L0, built
