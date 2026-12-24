@@ -5,6 +5,14 @@
 use super::reader::{believed, Log};
 use crate::namespace::Id;
 use crate::thermal::{sane, Trips, UNREAD_AC, UNREAD_CRT, UNREAD_HOT, UNREAD_PSV, UNREAD_TZP};
+use crate::thermal::{ABSURD_CRT, ABSURD_HOT, ACTIVE_DEFAULT_MC, PASSIVE_DEFAULT_MC};
+use crate::thermal::{REFUSED_AC, REFUSED_PSV};
+
+/// The model's refusal of a cooling trip: it finished with an integer
+/// outside 2232 to 4231 tenths of a kelvin, -50 to 150 °C.
+fn refused(ran: Option<Option<u64>>) -> bool {
+    ran.flatten().is_some_and(|v| !(2232..=4231).contains(&v))
+}
 
 /// The trips the model believes, the objects in `SEGS` order (None when
 /// the zone has none).
@@ -19,13 +27,35 @@ pub fn want(log: &Log, ids: &[Option<Id>], prev: &Trips) -> Trips {
         })
     };
     let crt = temp(1, prev.critical, UNREAD_CRT);
-    let (hot, psv) = (temp(2, prev.hot, UNREAD_HOT), temp(3, prev.passive, UNREAD_PSV));
-    let (hot, order) = sane(crt, hot, psv);
+    let (hot, psv_read) = (temp(2, prev.hot, UNREAD_HOT), temp(3, prev.passive_read, UNREAD_PSV));
+    let (hot, order) = sane(crt, hot, psv_read);
+    // A refused _PSV stands in as the one before, else the default; the order
+    // rule above still saw it as read.
+    let mut refusals = 0u16;
+    // _CRT and _HOT at a temperature no machine reaches: a bit for the log.
+    for (i, bit) in [(1, ABSURD_CRT), (2, ABSURD_HOT)] {
+        if run(i).flatten().is_some_and(refused) {
+            refusals |= bit;
+        }
+    }
+    let psv = if run(3).flatten().is_some_and(refused) {
+        refusals |= REFUSED_PSV;
+        prev.passive.or(Some(PASSIVE_DEFAULT_MC))
+    } else {
+        psv_read
+    };
     // The levels fall from _AC0; one absent, warmer, or unread with none
     // kept ends them, and the ones after it are not read at all.
     let mut active: Vec<i32> = Vec::new();
     for x in 0..2 {
-        match temp(4 + x, prev.active.get(x).copied(), UNREAD_AC) {
+        let level = if run(4 + x).flatten().is_some_and(refused) {
+            refusals |= REFUSED_AC;
+            let below = active.last().copied().unwrap_or(i32::MAX);
+            prev.active.get(x).copied().or(Some(ACTIVE_DEFAULT_MC.min(below)))
+        } else {
+            temp(4 + x, prev.active.get(x).copied(), UNREAD_AC)
+        };
+        match level {
             Some(t) if active.last().is_none_or(|p| t <= *p) => active.push(t),
             _ => {
                 assert!(x == 1 || run(5).is_none_or(|r| r.is_none()), "read past the end");
@@ -42,5 +72,11 @@ pub fn want(log: &Log, ids: &[Option<Id>], prev: &Trips) -> Trips {
         }
     });
     let polling = polling.flatten();
-    Trips { critical: crt, hot, passive: psv, active, polling, faults: u16::from(order) | bits }
+    // A refused _PSV is said as refused, not as unread.
+    if refusals & REFUSED_PSV != 0 {
+        bits &= !UNREAD_PSV;
+    }
+    bits |= refusals;
+    let faults = u16::from(order) | bits;
+    Trips { critical: crt, hot, passive: psv, passive_read: psv_read, active, polling, faults }
 }

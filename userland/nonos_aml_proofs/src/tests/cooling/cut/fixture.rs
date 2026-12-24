@@ -33,8 +33,9 @@ pub fn scenes() -> Vec<Lies> {
     let mut out = vec![SANE];
     for i in 0..SEGS.len() {
         // Absolute zero, below it as a signed reading, past any bound, not
-        // a number.
-        for a in [Ans::Int(0), Ans::Int(u64::MAX), Ans::Int(5000), Ans::Str] {
+        // a number, and 180 °C: believed for _CRT and _HOT, refused for a
+        // cooling trip.
+        for a in [Ans::Int(0), Ans::Int(u64::MAX), Ans::Int(5000), Ans::Str, Ans::Int(4532)] {
             out.push(lie(i, Some(a)));
         }
     }
