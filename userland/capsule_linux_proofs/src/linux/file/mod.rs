@@ -55,6 +55,8 @@ pub mod list_fail;
 mod list_fail_tests;
 #[path = "../../../../app_skeleton/src/clients/vfs/errmsg.rs"]
 pub mod vfs_errmsg;
+#[cfg(test)]
+mod vfs_read_refused_tests;
 /* The extended attribute table setxattr and its siblings keep. */
 #[path = "../../../../capsule_linux/src/linux/file/xattrs/xattr_table/mod.rs"]
 pub mod xattr_table;

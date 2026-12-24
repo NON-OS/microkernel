@@ -17,6 +17,7 @@
 // Turn a vfs errno reply into a short human message so a caller can surface the
 // real reason a request failed instead of one generic string. Values mirror the
 // service's errno table.
+#[must_use]
 pub fn errmsg(status: i32) -> &'static str {
     match status {
         -2 => "not found",
@@ -33,5 +34,16 @@ pub fn errmsg(status: i32) -> &'static str {
         -39 => "directory not empty",
         -90 => "too large",
         _ => "operation failed",
+    }
+}
+
+/// Why a read was refused: a device that failed it is named, as `errmsg`
+/// names EIO, and every other refusal stays the one read failure the apps
+/// word as a file that could not be read.
+#[must_use]
+pub fn read_refused(status: i32) -> &'static str {
+    match status {
+        -5 => errmsg(status),
+        _ => "vfs read failed",
     }
 }

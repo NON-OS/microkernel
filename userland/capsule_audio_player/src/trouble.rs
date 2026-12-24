@@ -50,7 +50,7 @@ pub fn track_trouble(err: &'static str) -> &'static str {
         "unknown audio format" => "Cannot play: only MP3 and WAV files can be decoded",
         TOO_LARGE => "Cannot play: the file is larger than 32 MiB",
         "vfs ipc failed" => "Cannot play: the file store did not answer",
-        "vfs open failed" | "vfs read failed" | "vfs path invalid" => {
+        "vfs open failed" | "vfs read failed" | "vfs path invalid" | "input/output error" => {
             "Cannot play: the file could not be read"
         }
         _ if err.starts_with("audio.server") || is_output_message(err) => output_trouble(err),
