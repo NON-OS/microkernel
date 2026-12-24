@@ -1,0 +1,12 @@
+# The cable of a running machine pulled and put back, on a Realtek RTL8139
+# in place of virtio-net (--lane nic=rtl8139) and a remapping unit
+# (iommu=intel). The driver reads the link from the media status register
+# (MSR LINKB) and says each change once (capsule_driver_rtl8139
+# setup/link_said.rs).
+until:rtl8139: link up:1200
+wait:3
+link:net0:down
+until:rtl8139: link down: the cable is out, or nothing answers at its other end:30
+link:net0:up
+until:rtl8139: link up:30
+wait:3
