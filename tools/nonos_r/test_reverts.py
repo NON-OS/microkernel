@@ -43,7 +43,7 @@ REVERTS = (
      STARTS + "test_a_process_that_runs_no_program_is_refused"),
     ("nonos_seal.store", "(R_TEST_FEATURE, R_TEST_GROUP), (STAGE_FEATURE, STAGE_GROUP)):",
      "(STAGE_FEATURE, STAGE_GROUP)):",
-     "nonos_dev_image_tests.test_store_r_test.RTestPackInStore.test_a_release_with_the_feature_is_refused"),
+     "nonos_dev_image_tests.test_store_r_test.RTestPackInRegion.test_a_release_with_the_feature_is_refused"),
 )
 # Runs TEST with MODULE changed: the new code is run over the module, and
 # every module holding a function of the old one by name takes the new.
