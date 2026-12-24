@@ -11,7 +11,7 @@ crate ([`Cargo.toml:18`](Cargo.toml#L18 "fuzzing"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`e1000_rx`](fuzz_targets/e1000_rx.rs#L61 "assert") | Whatever the part writes back into the RX ring and its buffers, through `consume` and `take_batch`: never a panic; a slot taken only with DD set, in ring order; a frame only from a whole, error-free descriptor that does not end a split frame, 1 to `MAX_ETHERNET_FRAME` bytes of its own slot, checked against the model in `e1000_rx_model.rs`; a batch inside the caller limits. | nightly ([list](../../../fuzz/targets.json)) |
+| [`e1000_rx`](fuzz_targets/e1000_rx.rs#L60 "assert") | Whatever the part writes back into the RX ring and its buffers, through `consume` and `take_batch`: never a panic; a slot taken only with DD set, in ring order; a frame only from a whole, error-free descriptor that does not end a split frame, 1 to `MAX_ETHERNET_FRAME` bytes of its own slot, checked against the model in `e1000_rx_model.rs`; a batch inside the caller limits. The link may be asked before any round at any speed and duplex, up or down: one console line exactly when it is not the state last said, a down that names its cause, an up with its speed and duplex, and the ring does not move. | nightly ([list](../../../fuzz/targets.json)) |
 | [`e1000_rx_reply`](fuzz_targets/e1000_rx_reply.rs#L82 "assert") | The OP_RX_PACKET handler through a reply buffer of any size: one reply a request, never longer than its buffer, its header echoing the request; `E_AGAIN` while the head slot is not done; `E_IO` for a slot `consume` lets go or a frame the buffer cannot hold whole; otherwise the length and exactly the frame bytes; every slot taken handed back through RDT. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -41,3 +41,6 @@ No seed script and no committed corpus: libFuzzer starts empty and grows `corpus
 ## Limits
 
 - Not run for this page (2026-12-14); a target checks only what its assertions name.
+- `e1000_rx`, with the link asked between rounds, run for 300 s on 2026-12-24, about 2.0 million
+  inputs, no failure. Three planted faults, the same state said each time, the line cut back to
+  64 bytes, and 100 Mb/s said as 1000, each failed within 60 s.

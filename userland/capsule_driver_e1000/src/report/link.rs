@@ -23,6 +23,10 @@ use crate::constants::status::{STATUS_FD, STATUS_LU, STATUS_SPEED_MASK, STATUS_S
 
 use super::line::Line;
 
+/// A link down, and what it most often means.
+const DOWN: &[u8] =
+    b"driver.e1000: link down: the cable is out, or nothing answers at its other end";
+
 /// Last link state logged: 0 down, 1 up, 2 not yet logged.
 static LINK_SEEN: AtomicU8 = AtomicU8::new(2);
 
@@ -32,7 +36,7 @@ pub fn link(status: u32) {
         return;
     }
     if !up {
-        return Line::new(b"driver.e1000: link down").say();
+        return Line::new(DOWN).say();
     }
     // 8254x manual, STATUS bits 7:6: 00 is 10, 01 is 100, 1x is 1000 Mb/s.
     let mut line = Line::new(match (status & STATUS_SPEED_MASK) >> STATUS_SPEED_SHIFT {

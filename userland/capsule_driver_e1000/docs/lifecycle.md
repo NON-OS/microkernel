@@ -10,6 +10,11 @@ address with `CryptoRandom` (the EEPROM address is not used), names both
 rings, turns Bus Master on, enables the engines, and serves raw-frame IPC. It
 polls the rings and enables no interrupt.
 
+The link, asked by net.core every second, is said on the console when it
+changes: `driver.e1000: link up 1000 Mb/s full duplex` with its speed and
+duplex, or `driver.e1000: link down: the cable is out, or nothing answers at
+its other end`.
+
 A transmit watchdog runs on every send: frames in flight with the link up
 and none completed for 5 s is a hung transmitter, and the part is reset and
 both rings restarted under the same station address, Bus Master staying on.
@@ -31,8 +36,9 @@ A failure once the DMA grants are taken gives the device back as teardown
 does. A hung transmitter is logged (`tx hang, reset: done` or the step that
 failed) and a failed reset is tried again a whole watchdog bound later.
 The reset is the resume half of the driver's suspend and resume pair
-(`src/init/suspend.rs`): Bus Master stays off until the part is reset and
-both rings are named again, as after a sleep that cleared the Command word;
+([`src/init/suspend.rs`](../src/init/suspend.rs)): Bus Master stays off
+until the part is reset and both rings are named again, as after a sleep
+that cleared the Command word;
 release runs the suspend half.
 Runtime TX failure returns a NIC fault without retrying inside the kernel. RX
 empty is non-fatal. Link-down is reported to callers rather than hidden.

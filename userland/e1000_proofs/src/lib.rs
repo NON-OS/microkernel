@@ -24,6 +24,11 @@ pub mod queue;
 pub mod regs;
 #[path = "../../capsule_driver_e1000/src/report/mod.rs"]
 pub mod report;
+/// The console lines the shim keeps, for the fuzz crate.
+#[cfg(feature = "fuzzing")]
+pub mod shim {
+    pub use nonos_libc::take_logged;
+}
 pub mod server;
 pub mod setup;
 

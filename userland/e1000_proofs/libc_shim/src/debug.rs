@@ -33,6 +33,12 @@ pub fn mk_debug(buf: *const u8, len: usize) -> i64 {
     len as i64
 }
 
+/// Every line logged on this thread, then none: for a fuzz run, whose lines
+/// would otherwise pile up input after input.
+pub fn take_logged() -> Vec<String> {
+    LOGGED.with(|l| core::mem::take(&mut *l.borrow_mut()))
+}
+
 /// Every line logged on this thread, in order, newline included.
 pub fn logged() -> Vec<String> {
     LOGGED.with(|l| l.borrow().clone())
