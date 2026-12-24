@@ -130,14 +130,19 @@ let
   # The NONOS-TOOLS bundles a development image lays from its store groups
   # (ADR 0024): each entry whose path is /toolchains/<name>/<file> is read
   # only data too large to load, packed as the bundle <name> from the
-  # upstream build that makes it. The kernel bakes their records, taken
-  # through NONOS_TOOLCHAIN_RECORDS, which a release kernel refuses
-  # (build_baked_trust_rule.rs), so a release lays none and bakes the tree's
-  # records.bin. The seal packs the same files and lays them only when their
+  # capsule that carries it: the output devCapsules links and the seal packs
+  # from, so the records are those of the bytes laid. An upstream output is
+  # not rooted once its capsule has copied it, so the host may collect it
+  # mid-build and build it again, and a build that is not bit for bit the
+  # same would then give records the seal's pack can never match
+  # (tools/nonos_dev_image_tests/test_region_sources.py). The kernel bakes
+  # their records, taken through NONOS_TOOLCHAIN_RECORDS, which a release
+  # kernel refuses (build_baked_trust_rule.rs), so a release lays none and
+  # bakes the tree's records.bin. The seal packs the same files and lays them only when their
   # records are the ones baked here (tools/nonos_seal/test_region.py).
   regionEntries = cfg: lib.optionals (!cfg.release)
     (builtins.filter (x: lib.hasPrefix "/toolchains/" x.path) (lib.concatMap (g: storeJson.${g}) (groupsOf cfg)));
-  regionBundle = x:
+  regionBundle = cfg: x:
     let
       parts = lib.splitString "/" x.path;
       m = builtins.match "target/upstream-([^/]+)/(.*)" x.file;
@@ -145,7 +150,8 @@ let
     assert lib.assertMsg (builtins.length parts == 4) "a NONOS-TOOLS entry is /toolchains/<name>/<file>: ${x.path}";
     assert lib.assertMsg (m != null) "a NONOS-TOOLS entry comes from an upstream build: ${x.file}";
     { name = builtins.elemAt parts 2; file = builtins.elemAt parts 3;
-      from = "${capsules.upstream.${builtins.head m}}/${builtins.elemAt m 1}"; };
+      from = "${(capsuleSet cfg).${builtins.head m}}/${builtins.elemAt m 1}"; };
+  regionSources = cfg: map (regionBundle cfg) (regionEntries cfg);
   regionRecords = cfg: pkgs.runCommand "nonos-region-records-${cfg.name}" { } ''
     tc=${hostTools.nonos-toolchain}/bin/nonos_toolchain
     mkdir -p $out bundles
@@ -153,7 +159,7 @@ let
       mkdir -p tree/${b.name}
       cp ${b.from} tree/${b.name}/${b.file}
       $tc pack ${b.name} tree/${b.name} bundles/${b.name}.tc "$($tc budget ${b.name})"
-    '') (map regionBundle (regionEntries cfg))}
+    '') (regionSources cfg)}
     $tc records $out/records.bin bundles/*.tc
   '';
 
@@ -346,5 +352,5 @@ let
 in
 {
   inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools bootAggregate kernelKeys epoch rev loaderReady kernelReady unsealed shipped embedded capsuleSet placeCapsules
-    carried devCarried devCapsules;
+    carried devCarried devCapsules regionSources;
 }
