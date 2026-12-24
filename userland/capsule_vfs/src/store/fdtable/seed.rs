@@ -31,6 +31,7 @@ impl Store {
          */
         let _ = self.mkdir_all("/tmp", 0);
         // The tool trees, made here so no other program makes one first.
+        let _ = self.mkdir_all(crate::store::owned::START_TREES, 0);
         for tree in crate::store::owned::TOOL_TREES {
             let _ = self.mkdir_all(tree, 0);
         }

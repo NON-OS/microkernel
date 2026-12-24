@@ -25,7 +25,7 @@ Feature `nonos-capsule-recon-probe`, service `service:5210:tool.recon-probe`, re
 turns the feature on but `nonos-recon-probe-lab`
 ([`Cargo.toml:228-231`](../../../Cargo.toml#L228-L231 "nonos")); an image has the probe only when
 its build names one of them. A `vfs` built without `seed-recon-lab` seeds no trust root
-([`seed.rs:77-86`](../../capsule_vfs/src/store/fdtable/seed.rs#L77-L86 "seed")), and no client can
+([`seed.rs:78-87`](../../capsule_vfs/src/store/fdtable/seed.rs#L78-L87 "seed")), and no client can
 write one ([`userland/capsule_vfs/src/server/handlers/path/is_read_only.rs:21`](../../capsule_vfs/src/server/handlers/path/is_read_only.rs#L21 "READ_ONLY_ROOTS")),
 so in such an image every run ends with exit code 5
 ([`errors.rs:10`](../src/errors.rs#L10 "ASSENTE")).

@@ -25,6 +25,39 @@
 /// Every tool tree, as the kernel `TOOL_TREES` names them.
 pub const TOOL_TREES: [&str; 3] = ["/tmp/cc", "/tmp/rustc", "/tmp/go"];
 
+/// The bundle of each tree of `TOOL_TREES`, in its order, as the kernel
+/// `ToolTree` field names it: none until a start table row needs a tree.
+pub const TREE_BUNDLES: [Option<&str>; 3] = [None, None, None];
+
+/// Where the tree of each start table row lives, `/tmp/tc/<program>`.
+pub const START_TREES: &str = "/tmp/tc";
+
+// A tree with a bundle is a start tree, one component below `START_TREES`,
+// so the rooted rule that gives a bundle (ADR 0024, the table page) never
+// widens a tree of a tool built into the image.
+const _: () = {
+    let mut i = 0;
+    while i < TOOL_TREES.len() {
+        assert!(TREE_BUNDLES[i].is_none() || below(TOOL_TREES[i].as_bytes()));
+        i += 1;
+    }
+};
+
+const fn below(tree: &[u8]) -> bool {
+    let root = START_TREES.as_bytes();
+    if tree.len() <= root.len() + 1 || tree[root.len()] != b'/' {
+        return false;
+    }
+    let mut i = 0;
+    while i < tree.len() {
+        if (i < root.len() && tree[i] != root[i]) || (i > root.len() && tree[i] == b'/') {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
 /// The tool tree the normalized `path` is in, if any, by whole components:
 /// `/tmp/cc` holds `/tmp/cc/a`, not `/tmp/ccx`.
 pub fn tool_tree_of(path: &str) -> Option<&'static str> {

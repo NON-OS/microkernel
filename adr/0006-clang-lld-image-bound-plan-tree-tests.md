@@ -33,7 +33,7 @@ not booted: every answer below is a host test or a prediction.
   A refusal is ENOENT
   ([`userland/capsule_vfs/src/server/fs_gate.rs:103`](../userland/capsule_vfs/src/server/fs_gate.rs#L103 "tool_refusal")).
 - The seed makes both trees beside `/tmp`
-  ([`seed.rs:34`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L34 "TOOL_TREES")),
+  ([`seed.rs:35`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L35 "TOOL_TREES")),
   and every walk that starts outside a tree leaves it out
   ([`hidden`](../userland/capsule_vfs/src/store/owned/lookup.rs#L42 "hidden")).
 - The names check refuses the service and reply names of a tool tree

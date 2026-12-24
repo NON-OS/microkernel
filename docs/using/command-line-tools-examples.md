@@ -2,7 +2,7 @@
 
 One example per tool, part of [Command-line tools](command-line-tools.md).
 
-Every example below writes its own small file in `/home/nonos` with the built-in `echo` first ([`text.rs:39`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L39 "echo")), so it works on a fresh boot ([`seed.rs:38`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L38 "workspace")).
+Every example below writes its own small file in `/home/nonos` with the built-in `echo` first ([`text.rs:39`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L39 "echo")), so it works on a fresh boot ([`seed.rs:39`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L39 "workspace")).
 
 ### grex
 
