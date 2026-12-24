@@ -89,3 +89,41 @@ fn an_install_wipes_the_copy_it_was_given_once_the_volume_holds_it() {
         "{f}: the wipe follows the install"
     );
 }
+
+#[test]
+fn a_seal_or_wrap_the_aead_refused_keeps_no_key() {
+    for (f, kept) in [
+        ("key_seal.rs", "sealed.key_and_tag = buf;"),
+        ("key_wrap.rs", "w.key_and_tag = buf;"),
+        ("handover/seal.rs", "Some(Record { nonce, key_and_tag: buf })"),
+    ] {
+        let src = read(f);
+        let sealed = at(&src, "let done = aead_encrypt_in_place(", f);
+        let refused = sealed + at(&src[sealed..], "if !done {", f);
+        let wipe = refused + at(&src[refused..], "secure_zero(&mut buf);", f);
+        let stored = at(&src, kept, f);
+        assert!(
+            sealed < refused && refused < wipe && wipe < stored,
+            "{f}: the key is kept before it is wiped"
+        );
+        assert!(!src[refused..wipe].contains("return"), "{f}: a way out before the wipe");
+    }
+}
+
+#[test]
+fn a_create_with_no_key_to_seal_under_wipes_the_drawn_key() {
+    let f = "passphrase_create.rs";
+    let src = read(f);
+    let drawn = at(&src, "fill_random_bytes_secure(&mut key)", f);
+    let stretched = at(&src, "let mut kek = match stretch(passphrase, &sealed) {", f);
+    let refused = stretched + at(&src[stretched..], "Err(e) => {", f);
+    let wipe = refused + at(&src[refused..], "secure_zero(&mut key);", f);
+    let answer = refused + at(&src[refused..], "return Err(e);", f);
+    assert!(drawn < stretched && wipe < answer, "{f}: the refusal leaves the drawn key");
+    // From the end of the draw, which has its own refusal, to the stretch.
+    let between = &src[drawn + at(&src[drawn..], ";", f) + 1..stretched];
+    assert!(
+        !between.contains('?') && !between.contains("return"),
+        "{f}: a way out after the key is drawn"
+    );
+}

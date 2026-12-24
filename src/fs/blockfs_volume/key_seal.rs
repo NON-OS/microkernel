@@ -50,6 +50,10 @@ pub(super) fn seal_key(kek: &[u8; 32], sealed: &mut Sealed, key: &[u8; 32]) -> b
     let mut buf = [0u8; 48];
     buf[..32].copy_from_slice(key);
     let done = aead_encrypt_in_place(kek, &sealed.nonce, &aad(sealed), &mut buf, 32) == Ok(48);
+    if !done {
+        // A buffer the AEAD refused still holds the key: wiped, not kept.
+        secure_zero(&mut buf);
+    }
     sealed.key_and_tag = buf;
     done
 }
