@@ -77,3 +77,16 @@ fn the_screen_brightness_lines_read_as_sentences() {
     assert!(text(backlight::NOW_UNKNOWN).contains("the current one not read"));
     assert!(text(backlight::ASKED).starts_with("% asked"));
 }
+
+#[test]
+fn a_brightness_left_unchanged_says_why_and_what_stays() {
+    assert!(text(backlight::REFUSED).ends_with("the screen stays as bright as it was"));
+    let driven = text(backlight::DRIVEN);
+    assert!(driven.starts_with("screen brightness: a display driver") && driven.contains("(_BCM)"));
+    assert!(driven.ends_with("nothing is changed here"), "{driven}");
+    assert!(text(backlight::NOTICE).ends_with("display notice ("));
+    assert!(text(backlight::NOTICE_END).ends_with("nothing is done here"));
+    for w in [backlight::REFUSED, backlight::DRIVEN, backlight::NOTICE, backlight::NOTICE_END] {
+        assert!(w.len() < 200 && !text(w).contains("engine"), "{}", text(w));
+    }
+}
