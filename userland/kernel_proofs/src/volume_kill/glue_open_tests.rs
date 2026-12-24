@@ -53,10 +53,10 @@ fn held_is_stored_after_the_install_with_no_round_trip_between() {
     let at = |n: &str| open.find(&code(n)).unwrap_or_else(|| panic!("`{n}` in the open"));
     let order = [
         at("let mut volume = VOLUME.write();"),
-        at("fill_random_bytes_secure(&mut key)"),
+        at("fill_random_bytes_secure(key)"),
         at("fill_random_bytes_secure(&mut uuid)"),
         at("ram::start(sectors)"),
-        at("*volume = Some(VolumeState { key, mount });"),
+        at("*volume = Some(VolumeState { key: *key, mount });"),
         at("keep_switch::HELD.store(held,"),
     ];
     assert!(order.windows(2).all(|w| w[0] < w[1]), "{order:?}");

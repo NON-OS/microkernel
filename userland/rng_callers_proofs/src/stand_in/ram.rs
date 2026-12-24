@@ -22,6 +22,12 @@ use std::cell::Cell;
 thread_local! {
     static RAM_STARTED: Cell<Option<u64>> = const { Cell::new(None) };
     static FREE: Cell<u64> = const { Cell::new(8 << 30) };
+    static START_FAILS: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The next RAM disk starts fail, or work again.
+pub fn fail_start(fail: bool) {
+    START_FAILS.set(fail);
 }
 
 /// How many sectors the RAM disk was started with, if it was.
@@ -34,6 +40,9 @@ pub fn reserve() -> u64 {
 }
 
 pub fn start(sectors: u64) -> Result<(), crate::hardware::block_device::BlockDeviceError> {
+    if START_FAILS.get() {
+        return Err(crate::hardware::block_device::BlockDeviceError::OutOfRange);
+    }
     RAM_STARTED.set(Some(sectors));
     Ok(())
 }
