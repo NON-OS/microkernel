@@ -206,6 +206,17 @@ steps = "userland/capsule_terminal/test/term-open.steps"
 pass = ["line:[TERM-OPEN] Calculator opened:", "none:[TERM-OPEN] Calculator not opened:"]
 
 [[row]]
+# The launcher's apps no other row opens, each opened by name and closed.
+id = "term-open-apps"
+steps = "userland/capsule_terminal/test/term-open-apps.steps"
+pass = ["line:[TERM-OPEN] Proofs opened", "line:[WIN-CLOSE] Proofs closed: pid ",
+        "line:[TERM-OPEN] Marketplace opened", "line:[WIN-CLOSE] Marketplace closed: pid ",
+        "line:[TERM-OPEN] Wallet opened", "line:[WIN-CLOSE] Wallet closed: pid ",
+        "line:[TERM-OPEN] Music opened", "line:[WIN-CLOSE] Music closed: pid ",
+        "line:[TERM-OPEN] SimpleX opened", "line:[WIN-CLOSE] SimpleX closed: pid ",
+        "none:not opened:", "none:[APP-FAIL]", "none:panicked at"]
+
+[[row]]
 id = "app-open"
 steps = "benchmarks/app-start/app-open.steps"
 pass = ["line:[APP] File Manager: first frame at",

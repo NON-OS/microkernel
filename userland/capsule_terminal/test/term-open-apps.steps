@@ -1,0 +1,118 @@
+# The launcher's apps that no other row opens, each opened by name at the
+# Terminal console, then killed and seen closed, on the one test image (make
+# test-image), driven with tools/nonos-drive. The walk to the console is the
+# prelude every row shares (userland/nonos_musl/test/libc-test.steps). Each
+# name leaves `[TERM-OPEN] <label> opened` (capsule_terminal/src/command/
+# builtin/nox/open_name.rs), and each kill `[WIN-CLOSE] <label> closed`
+# (capsule_desktop_shell/src/server/close_line.rs), the label the launcher
+# gives the app. `about` opens Proofs.
+#
+# Features: nonos-capsule-about nonos-capsule-app-store
+# nonos-capsule-wallet-nonos nonos-capsule-audio-player
+# nonos-capsule-simplex-ui
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:about
+key:ret
+until:[TERM-OPEN] Proofs opened:60
+wait:10
+shot:about
+key:ctrl+alt+t
+wait:6
+type:kill about
+key:ret
+until:[WIN-CLOSE] Proofs closed:60
+wait:3
+type:marketplace
+key:ret
+until:[TERM-OPEN] Marketplace opened:60
+wait:10
+shot:app_store
+key:ctrl+alt+t
+wait:6
+type:kill app_store
+key:ret
+until:[WIN-CLOSE] Marketplace closed:60
+wait:3
+type:wallet
+key:ret
+until:[TERM-OPEN] Wallet opened:60
+wait:10
+shot:wallet_nonos
+key:ctrl+alt+t
+wait:6
+type:kill wallet_nonos
+key:ret
+until:[WIN-CLOSE] Wallet closed:60
+wait:3
+type:music
+key:ret
+until:[TERM-OPEN] Music opened:60
+wait:10
+shot:audio_player
+key:ctrl+alt+t
+wait:6
+type:kill audio_player
+key:ret
+until:[WIN-CLOSE] Music closed:60
+wait:3
+type:simplex
+key:ret
+until:[TERM-OPEN] SimpleX opened:60
+wait:10
+shot:simplex_ui
+key:ctrl+alt+t
+wait:6
+type:kill simplex_ui
+key:ret
+until:[WIN-CLOSE] SimpleX closed:60
+wait:3

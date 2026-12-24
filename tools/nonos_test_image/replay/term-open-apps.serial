@@ -1,0 +1,14 @@
+# The serial span a row is judged on, written in the forms the code prints
+# its lines (each line names its source in the row's steps file). Composed
+# from the code, not taken from a boot; test_replayed.py holds the row's
+# pass list to it.
+[TERM-OPEN] Proofs opened: Proofs is opening
+[WIN-CLOSE] Proofs closed: pid 40 window 7
+[TERM-OPEN] Marketplace opened: Marketplace is opening
+[WIN-CLOSE] Marketplace closed: pid 41 window 8
+[TERM-OPEN] Wallet opened: Wallet is opening
+[WIN-CLOSE] Wallet closed: pid 42 window 9
+[TERM-OPEN] Music opened: Music is opening
+[WIN-CLOSE] Music closed: pid 43 window 10
+[TERM-OPEN] SimpleX opened: SimpleX is opening
+[WIN-CLOSE] SimpleX closed: pid 44 window 11
