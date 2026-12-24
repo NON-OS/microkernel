@@ -49,7 +49,7 @@ pub fn locks(lock_on_lid: bool, offered: bool) -> bool {
 
 /// Said when the lid opens after it was shut. NONOS has no sleep state,
 /// so the machine ran on the whole time with only the screen dark.
-pub const STAYED_ON: &[u8] = b"The lid was shut; N\xC3\x98NOS stayed on";
+pub const STAYED_ON: &[u8] = "The lid was shut; NØNOS stayed on".as_bytes();
 
 /// Whether a lid key `closed` that follows the reading `before` opens a
 /// lid that was shut. The first reading at boot follows none, and a lid
