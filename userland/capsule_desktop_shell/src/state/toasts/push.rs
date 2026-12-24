@@ -16,7 +16,7 @@
 
 //! Toasts put up: a notice, or a held one.
 
-use super::super::toast::{Toast, UptimeMs, TOAST_HELD_MS, TOAST_LIFETIME_MS};
+use super::super::toast::{spoken, Toast, UptimeMs, SPOKEN_MAX, TOAST_HELD_MS, TOAST_LIFETIME_MS};
 use super::super::NotifyLevel;
 use super::queue::{ToastQueue, MAX_TOASTS};
 
@@ -48,9 +48,15 @@ impl ToastQueue {
         self.generation = self.generation.wrapping_add(1);
         if let Some(slot) = self.entries.iter_mut().find(|e| e.is_none()) {
             *slot = Some(toast);
-            return;
+        } else {
+            self.entries.rotate_left(1);
+            self.entries[MAX_TOASTS - 1] = Some(toast);
         }
-        self.entries.rotate_left(1);
-        self.entries[MAX_TOASTS - 1] = Some(toast);
+        // Said once, as it goes up, with the others up beside it: a repeat
+        // returned above and is not said again.
+        let more = self.entries.iter().flatten().count() - 1;
+        let mut line = [0u8; SPOKEN_MAX];
+        let n = spoken(text, level, more, &mut line);
+        crate::sound::speak(&line[..n]);
     }
 }

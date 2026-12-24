@@ -24,7 +24,9 @@
 //! the step back.
 
 mod item;
+mod spoken;
 mod times;
 
 pub use item::{Toast, TOAST_TEXT_MAX};
+pub use spoken::{spoken, SPOKEN_MAX};
 pub use times::{UptimeMs, TOAST_HELD_MS, TOAST_LIFETIME_MS};
