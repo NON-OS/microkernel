@@ -371,7 +371,8 @@ pass = ["regex:\\[WIN-OPEN\\] Calculator opened: pid [0-9]+ window [0-9]+ at [0-
 [[row]]
 id = "user-rendezvous"
 steps = "userland/nonos_musl/test/user-rendezvous.steps"
-pass = ["line:PASS nonos/user_rendezvous", "none:FAIL nonos/user_rendezvous"]
+pass = ["line:PASS nonos/user_rendezvous", "none:FAIL nonos/user_rendezvous",
+        "line:PASS nonos/user_timeouts", "none:FAIL nonos/user_timeouts"]
 # libc-test 3 leaves /tmp/libc-test.at, which libc-test resume reads as a run cut short.
 alone = true
 
