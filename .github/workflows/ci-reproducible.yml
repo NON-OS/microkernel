@@ -5,6 +5,8 @@ name: ci-reproducible
 # nothing shared: no binary cache, so none can take another's output. Each
 # hands over the nonos-build.json it wrote, every artifact by sha256, and
 # `nonos-verify reproducible` fails unless all three name the same bytes.
+# When it fails, compare keeps both copies of each artifact two machines
+# built differently, and diffoscope between them, as repro-mismatch.
 #
 # The boundary is the compiled artifacts: the kernel, every capsule, the Linux
 # userland and the bootloader. Enrollment and signing come after them, draw
@@ -63,6 +65,18 @@ jobs:
           path: manifests/
           retention-days: 14
           if-no-files-found: error
+      # The bytes behind the manifest, so that compare can keep both copies
+      # of whatever two machines built differently.
+      - name: The artifacts, for a mismatch
+        run: |
+          mkdir -p built
+          tar -C result -chf "built/${{ matrix.name }}.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: repro-files-${{ matrix.name }}
+          path: built/
+          retention-days: 3
+          if-no-files-found: error
 
   compare:
     name: compare
@@ -78,13 +92,39 @@ jobs:
           cache: ${{ vars.NONOS_CACHIX }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: repro-*
+          pattern: repro-linux-*
+          path: manifests
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: repro-macos-*
           path: manifests
           merge-multiple: true
       - name: nonos-verify reproducible
         run: |
           NONOS_REPRO_MANIFESTS="$(ls manifests/*.json | tr '\n' ' ')" \
             nix develop --command cargo run --release --manifest-path nonos-verify/Cargo.toml -- reproducible
+      # On a mismatch: both copies of each differing artifact and diffoscope
+      # between them (nonos-ci/repro_kept.py).
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: failure()
+        with:
+          pattern: repro-files-*
+          path: built
+          merge-multiple: true
+      - name: Keep the differing artifacts
+        if: failure()
+        run: |
+          nix shell --inputs-from . nixpkgs#diffoscopeMinimal --command \
+            python3 nonos-ci/repro_kept.py ci-reports/reproducible/verdicts.json built kept
+      - name: Upload the differing artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: repro-mismatch
+          path: kept/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Upload reproducibility report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
