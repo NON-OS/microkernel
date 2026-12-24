@@ -22,11 +22,17 @@ use std::cell::{Cell, RefCell};
 thread_local! {
     static FORMATS: RefCell<Vec<([u8; 32], [u8; 16])>> = const { RefCell::new(Vec::new()) };
     static FORMAT_FAILS: Cell<bool> = const { Cell::new(false) };
+    static MOUNTS: Cell<bool> = const { Cell::new(false) };
 }
 
 /// The next formats fail, or work again.
 pub fn fail_format(fail: bool) {
     FORMAT_FAILS.set(fail);
+}
+
+/// The next mounts find a volume, or none.
+pub fn mounts(found: bool) {
+    MOUNTS.set(found);
 }
 
 /// Each format on this thread: its key and its uuid.
@@ -69,7 +75,11 @@ pub mod blockfs {
     }
 
     pub fn mount(_key: &[u8; 32]) -> Result<BlockFsMount, BlockFsError> {
-        Err(BlockFsError::NotFormatted)
+        if !super::MOUNTS.get() {
+            return Err(BlockFsError::NotFormatted);
+        }
+        let superblock = BlockFsSuperblock { sectors: 512, free_lba: 1 };
+        Ok(BlockFsMount { header_lba: 0, superblock })
     }
 
     pub fn format(key: &[u8; 32], uuid: [u8; 16]) -> Result<BlockFsMount, BlockFsError> {

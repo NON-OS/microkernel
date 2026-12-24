@@ -31,6 +31,8 @@ mod key_header_io;
 mod key_seal;
 #[path = "../../../src/fs/blockfs_volume/mount_or_format.rs"]
 mod mount_or_format;
+#[path = "../../../src/fs/blockfs_volume/mount_volume.rs"]
+pub mod mount_volume;
 #[path = "../../../src/fs/blockfs_volume/opened.rs"]
 mod opened;
 #[path = "../../../src/fs/blockfs_volume/passphrase_create.rs"]

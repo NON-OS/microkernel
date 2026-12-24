@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `key_to_array`: turns keyring bytes into a 32-byte volume key, refusing
-//! any other length with `BadKeyLength`.
+//! `key_to_array`: turns keyring bytes into a 32-byte volume key in the
+//! caller's buffer, refusing any other length with `BadKeyLength`.
 
 use super::super::error::VolumeError;
 
-pub(super) fn key_to_array(bytes: &[u8]) -> Result<[u8; 32], VolumeError> {
+pub(super) fn key_to_array(bytes: &[u8], key: &mut [u8; 32]) -> Result<(), VolumeError> {
     if bytes.len() != 32 {
         return Err(VolumeError::BadKeyLength);
     }
-    let mut key = [0u8; 32];
     key.copy_from_slice(bytes);
-    Ok(key)
+    Ok(())
 }

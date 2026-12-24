@@ -14,15 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The volume key on the stack is wiped on every way out of a format and a
-//! session volume's open (format_volume.rs, session.rs), not only the one
-//! that installs it: each is given a
+//! The volume key on the stack is wiped on every way out of a format, a
+//! session volume's open and a mount (format_volume.rs, session.rs,
+//! mount_volume.rs), not only the one that installs it: each is given a
 //! buffer filled with a pattern, each error is forced in turn, and after
 //! each every byte of the buffer is zero. The installed state holds its own
 //! copy.
 
 use super::super::error::VolumeError;
 use super::super::format_volume::format_in;
+use super::super::mount_volume::mount_in;
 use super::super::session::open_session_in;
 use super::{open_key, turn};
 use crate::fs::blockfs::BlockFsError;
@@ -106,4 +107,47 @@ fn a_session_volume_wipes_its_key_whichever_way_it_ends() {
     let mut key = filled();
     assert_eq!(open_session_in(&mut key, false), Ok(()), "a volume is already open");
     wiped(&key, "already open");
+}
+
+#[test]
+fn a_mount_wipes_its_key_whichever_way_it_ends() {
+    let _turn = turn();
+    let mut key = filled();
+    keyring::answer(None);
+    assert_eq!(mount_in(&mut key, 1), Err(VolumeError::Keyring(KeyringCapsuleError::NotFound)));
+    wiped(&key, "the keyring had none");
+
+    for len in [0, 31, 33, 64] {
+        let mut key = filled();
+        keyring::answer(Some(vec![0x3c; len]));
+        assert_eq!(mount_in(&mut key, 1), Err(VolumeError::BadKeyLength), "{len} bytes");
+        wiped(&key, "a key of the wrong length");
+    }
+
+    let mut key = filled();
+    keyring::answer(Some(vec![0x3c; 32]));
+    assert_eq!(mount_in(&mut key, 1), Err(VolumeError::BlockFs(BlockFsError::NotFormatted)));
+    wiped(&key, "nothing to mount");
+    assert_eq!(open_key(), None);
+
+    let mut key = filled();
+    keyring::answer(Some(vec![0x3c; 32]));
+    volume::mounts(true);
+    assert_eq!(mount_in(&mut key, 1), Ok(()));
+    wiped(&key, "installed");
+    assert_eq!(open_key(), Some([0x3c; 32]), "the state holds the key the keyring gave");
+}
+
+const MOUNT: &str = include_str!("../../../../src/fs/blockfs_volume/mount_volume.rs");
+
+// The keyring's answer is wiped to its capacity before its length is even
+// judged, so a refused length leaves nothing behind either.
+#[test]
+fn the_keyring_answer_is_wiped_to_its_capacity_before_it_is_judged() {
+    let body = &MOUNT[MOUNT.find("fn fetch_and_mount(").expect("fetch_and_mount")..];
+    let taken = body.find("let taken = key_to_array(&bytes, key);").expect("the copy");
+    let resized = body.find("bytes.resize(bytes.capacity(), 0);").expect("to its capacity");
+    let wipe = body.find("secure_zero(&mut bytes);").expect("the wipe");
+    let judged = body.find("taken?;").expect("the length judged");
+    assert!(taken < resized && resized < wipe && wipe < judged);
 }
