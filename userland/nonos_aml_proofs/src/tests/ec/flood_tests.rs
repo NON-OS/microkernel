@@ -43,3 +43,29 @@ fn a_query_flood_is_drained_in_bounded_steps_and_called_a_flood() {
         assert!(!drain(&PORTS, &mut calm, &mut storms).unwrap().flooded, "32 a second is calm");
     }
 }
+
+/// A burst past one call's 32 is not left in the EC: the call says more
+/// is pending, the next takes the rest in order, and a burst of exactly 32
+/// or fewer asks for nothing more.
+#[test]
+fn a_burst_past_one_call_is_said_and_taken_by_the_next() {
+    for n in [0usize, 1, 31, 32, 33, 40, 64, 65] {
+        let (mut ec, mut storms) = (EcModel::new(0), Storms::default());
+        ec.events.extend((0..n).map(|i| (i % 250 + 1) as u8));
+        let mut got = Vec::new();
+        let mut calls = 0;
+        loop {
+            let d = drain(&PORTS, &mut ec, &mut storms).unwrap();
+            assert!(!d.flooded, "{n}: a burst under the bound is no flood");
+            got.extend(d.queries);
+            calls += 1;
+            if !d.more {
+                break;
+            }
+            assert!(calls < 10, "{n}: more never ends");
+        }
+        let want: Vec<u8> = (0..n).map(|i| (i % 250 + 1) as u8).collect();
+        assert_eq!(got, want, "{n}: every event, in order, none dropped");
+        assert_eq!(calls, n.div_ceil(MAX_QUERIES).max(1), "{n}: one call per 32");
+    }
+}
