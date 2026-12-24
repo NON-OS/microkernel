@@ -7,9 +7,9 @@
  * do_rename, do_open, do_utimens). rename moves or replaces the link
  * itself, so a dangling one moves and one naming a folder is no EISDIR.
  * An O_NOFOLLOW open of a link is ELOOP, as the store answers it, even
- * when the library has not noted the link. The store keeps no times of a
- * link, so utimensat with AT_SYMLINK_NOFOLLOW is its ELOOP, and the file
- * the link names keeps its times.
+ * when the library has not noted the link. utimensat with
+ * AT_SYMLINK_NOFOLLOW sets the times of an own link, as on Linux, which
+ * lstat then shows, and the file the link names keeps its times.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -83,9 +83,15 @@ int link_utimens(void)
 	struct timespec ts[2] = { { 1000, 0 }, { 2000, 0 } };
 	CHECK(link_tree(0) == 0, "no tree");
 	CHECK(fs(SYS_symlink, (long)"real/f", (long)"/tmp/w/lf", 0, 0) == 0, "symlink failed");
+	fake_link_of("/tmp/w/theirs", "real/f", __nonos_pid + 1);
 	long rc = fs(SYS_utimensat, AT_FDCWD, (long)"/tmp/w/lf", (long)ts, AT_SYMLINK_NOFOLLOW);
-	CHECK(rc == -ELOOP, "utimensat AT_SYMLINK_NOFOLLOW at a link gave %ld", rc);
+	CHECK(rc == 0, "utimensat AT_SYMLINK_NOFOLLOW at an own link gave %ld", rc);
+	rc = fs(SYS_lstat, (long)"/tmp/w/lf", (long)&k, 0, 0);
+	CHECK(rc == 0 && k.st_atime_sec == 1000 && k.st_mtime_sec == 2000 && k.st_ctime_sec == 2000,
+	      "lstat of the link: %ld, times %ld %ld %ld", rc, (long)k.st_atime_sec, (long)k.st_mtime_sec, (long)k.st_ctime_sec);
 	CHECK(fs(SYS_stat, (long)"/tmp/w/real/f", (long)&k, 0, 0) == 0 && k.st_mtime_sec != 2000, "the file took the times");
+	rc = fs(SYS_utimensat, AT_FDCWD, (long)"/tmp/w/theirs", (long)ts, AT_SYMLINK_NOFOLLOW);
+	CHECK(rc == -EACCES, "utimensat at a link of another process gave %ld", rc);
 	rc = fs(SYS_utimensat, AT_FDCWD, (long)"/tmp/w/lf", (long)ts, 0);
 	CHECK(rc == 0, "utimensat through the link gave %ld", rc);
 	CHECK(fs(SYS_stat, (long)"/tmp/w/real/f", (long)&k, 0, 0) == 0 && k.st_mtime_sec == 2000, "the file kept its times");

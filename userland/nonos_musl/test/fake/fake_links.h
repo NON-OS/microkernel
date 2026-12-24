@@ -29,6 +29,8 @@ extern long fake_symlinks, fake_readlinks, fake_nofollow_stats;
 char *fake_link_find(const char *p, int *mine);
 /* The path of link i, and whether this process made it; 0 past the last. */
 const char *fake_link_nth(int i, int *mine);
+/* The modified, accessed and birth times of the link at p, or 0. */
+uint64_t *fake_link_times(const char *p);
 
 /* LIST with its flags byte as capsule_vfs reads it, links marked for their
  * maker (fake_list_marks.c); an old server refuses LINKS EINVAL. */
@@ -41,7 +43,7 @@ extern const unsigned char *fake_list_page[2];   /* the first two answers, when 
 extern size_t fake_list_page_len[2];
 int fake_list_mine(const char *path, size_t len);
 
-/* OPEN, UNLINK, RENAME and RMDIR at a link (fake_link_moves.c). */
+/* OPEN, SETTIMES, UNLINK, RENAME and RMDIR at a link (fake_link_moves.c). */
 int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *body, size_t *blen,
                         fake_vfs_fn *vfs);
 extern long fake_link_unlinks;   /* the links UNLINK took away */
