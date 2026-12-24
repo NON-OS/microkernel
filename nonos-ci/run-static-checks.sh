@@ -5557,6 +5557,16 @@ else
     fail_with "a CPU's timer is armed, masked or stopped outside wake_timer"
 fi
 
+# On a reproducibility mismatch the compare job keeps both copies of each
+# differing artifact and diffoscope between them (ci-reproducible.yml).
+if kept_out="$(python3 -m unittest -q nonos-ci/test_repro_kept.py 2>&1)"; then
+    note ok "a reproducibility mismatch keeps both copies and their report (repro_kept)"
+else
+    printf '%s\n' "${kept_out}" >&2
+    fail_with "repro_kept no longer keeps both copies of a differing artifact"
+fi
+unset kept_out
+
 # The release workflow runs these checks and ships nothing past them
 # (NKA-2026-066).
 if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then
