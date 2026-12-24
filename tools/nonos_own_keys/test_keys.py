@@ -7,6 +7,7 @@ for its owner alone, away from .keys/ and from the trust set of the release."""
 import hashlib
 import io
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -140,6 +141,27 @@ class Set(unittest.TestCase):
         self.assertEqual((to / "keys" / f"{NAMES[0]}.pub").stat().st_mtime_ns, stamp, "or make signs everything once more")
         with self.assertRaises(keys.KeySetError):
             keys.trust(self.root, keys.RELEASE, point)
+
+    def test_a_loader_of_this_set_is_of_the_development_class(self):
+        # The two files the loader build compares its kernel keys with; one that differs is enough (is_release_key).
+        rule = (ROOT / "nonos-bootloader/build_trust/key_class.rs").read_text(encoding="utf-8")
+        published = [Path(p) for p in re.findall(r'^const PUBLISHED_\w+: &str = "\.\./([^"]+)";$', rule, re.M)]
+        self.assertEqual(published, [Path(keys.RELEASE, "keys", f"{name}.pub") for name in ("kernel_signing_ed25519", keys.KERNEL)])
+        for path in published:
+            (self.root / path).parent.mkdir(exist_ok=True)
+            shutil.copyfile(ROOT / path, self.root / path)
+        _, point = self.make()
+        keys.trust(self.root, "target/own-trust", point)
+        for path in published:
+            self.assertEqual((self.root / path).read_bytes(), (ROOT / path).read_bytes(), "make image leaves the published keys alone")
+        own = (self.folder / f"{keys.KERNEL}.pub").read_bytes()
+        self.assertNotIn(own, [(ROOT / path).read_bytes() for path in published])
+        self.assertEqual((self.root / "target/own-trust/keys" / f"{keys.KERNEL}.pub").read_bytes(), own)
+        # And make gives the loader this pair, not a published one.
+        mode = (ROOT / "mk/00-config.mk").read_text(encoding="utf-8").split("ifeq ($(NONOS_OWN_KEYS),1)\n", 1)[1].split("\nendif", 1)[0]
+        self.assertIn(f"KEYS_DIR       := {keys.FOLDER}\n", mode)
+        self.assertIn(f"KERNEL_MLDSA65_PREFIX := $(KEYS_DIR)/{keys.KERNEL}\n", mode)
+        self.assertIn(f"SIGNING_KEY    := $(KEYS_DIR)/{keys.RAW[0]}\n", mode)
 
     def said(self, *names):
         """What the tool prints for this tree."""
