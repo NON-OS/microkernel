@@ -5,7 +5,8 @@
 //! holds the one CPU is answered in it, not given up and reported as a
 //! server that did not answer (driver.xhci0, smp1, the desktop's spawn wave).
 
-use crate::scan::{Medium, Scanner, SEARCH_STEP_MS, STEP_MS};
+use crate::scan::step_window::{SEARCH_STEP_MS, STEP_MS};
+use crate::scan::{Medium, Scanner};
 use crate::serving::{idle, STEP_BOUND_MS};
 use crate::sticks::bound;
 
