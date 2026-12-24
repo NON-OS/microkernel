@@ -76,7 +76,13 @@ The error page reads `Navigation failed`, then the reason ([rule.rs:70](../../us
 | `This site only speaks TLS 1.2, which this browser does not support yet.` ([tls_reason.rs:52](../../userland/capsule_browser/src/browser/fetch/tls_reason.rs#L52 "TLS 1.2")) | The site offers no TLS 1.3. |
 | `The page is larger than 4 MB, the most this browser reads.` ([words_site.rs:40](../../userland/capsule_browser/src/browser/fetch/words_site.rs#L40 "larger than 4 MB")) | The response passed the size limit. |
 | `The SOCKS proxy you set did not take the request.` ([words.rs:80](../../userland/capsule_browser/src/browser/fetch/words.rs#L80 "did not take the request")) | Your own proxy is not running or refused. Type `proxy off` to clear it. |
-| `The page was cut short:` and how many bytes arrived ([incomplete.rs:38](../../userland/capsule_browser/src/browser/fetch/incomplete.rs#L38 "cut short")) | The connection closed before the whole page came. Reload. |
+| `The page was cut short:` and how many bytes arrived ([refusal.rs:82](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L82 "cut short")) | The connection closed before the whole page came. Reload. |
+| `The server did not answer with an HTTP response this browser can read` ([refusal.rs:57](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L57 "HTTP response")) | The bytes that came do not start with an HTTP/1.0 or HTTP/1.1 status line. Nothing from them is shown. |
+| `The server sent more than 256 KB of headers` ([refusal.rs:61](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L61 "KB of headers")) | The header section passed the size limit. |
+| `The server gave the length of its answer in a way that cannot be read, or gave two lengths that disagree` ([refusal.rs:66](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L66 "length of its answer")) | `Content-Length` is not a plain number, or two of them differ, so the page could be the wrong bytes. Nothing from it is shown. |
+| `The server sent its answer in pieces whose sizes or ends are malformed` ([refusal.rs:70](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L70 "in pieces")) | The chunked framing is broken. |
+| `The server packed its answer in a way this browser cannot unpack` ([refusal.rs:74](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L74 "cannot unpack")) | A coding other than gzip, deflate or Brotli, or more than four stacked. |
+| `The server packed its answer, and it did not unpack cleanly` ([refusal.rs:78](../../userland/capsule_browser/src/browser/http/response/refusal.rs#L78 "did not unpack cleanly")) | The coded body is damaged. Reload. |
 
 ## What is tested
 

@@ -44,6 +44,8 @@ mod partial_tests;
 #[cfg(test)]
 mod prescan_tests;
 #[cfg(test)]
+mod refusal_tests;
+#[cfg(test)]
 mod sniff_tests;
 #[cfg(test)]
 mod vectors;

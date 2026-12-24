@@ -19,11 +19,12 @@ browser itself is described in
 `vectors/` holds the inputs: 54 synthetic RFC 9110 and RFC 9112 cases listed
 in `vectors/cases.txt` with the outcome each must give, pages in legacy
 encodings under `vectors/encodings/`, and a gzip vector (`kernel.gz`) with its
-expected output.
+expected output, and a gzip of bytes that are not text that stops before its
+trailer (`gzip_binary_no_trailer.raw`).
 
 ## What the tests check
 
-38 `#[test]` functions in twelve test modules, listed in `src/lib.rs`:
+44 `#[test]` functions in thirteen test modules, listed in `src/lib.rs`:
 
 - `cases_tests.rs`, `framing_tests.rs`, `chunked_tests.rs`, `keepalive_tests.rs`:
   every conformance case parses as listed, and framing agrees with parsing on
@@ -39,6 +40,10 @@ expected output.
 - `charset_tests.rs`, `sniff_tests.rs`, `prescan_tests.rs`: the header, then a
   `<meta>` within the first 1024 bytes, then a guess decide the encoding; a
   byte order mark wins and is removed.
+- `refusal_tests.rs`: each refused response is refused for its own reason
+  (status line, header cap, `Content-Length` against the body that came,
+  lengths that disagree, chunked framing, codings), and the error page's
+  words for each say what happened and hold none of the response.
 - `css_fold_tests.rs`: a page lays out once whatever its sheets do, and an
   oversized sheet is cut after a whole rule.
 

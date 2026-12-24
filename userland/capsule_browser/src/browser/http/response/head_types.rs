@@ -18,6 +18,7 @@ use alloc::string::String;
 
 use super::codings::Codings;
 use super::mime::Mime;
+use super::refusal::Refusal;
 
 /* How the body of the final response is delimited (RFC 9112 6.3). */
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -48,6 +49,6 @@ pub enum Scan {
     /* The final response's header section has not all arrived. */
     More,
     /* It arrived and is not a response this browser can frame. */
-    Bad,
+    Bad(Refusal),
     Head(Head),
 }

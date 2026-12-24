@@ -19,6 +19,7 @@ use super::decode_body::decode_body;
 use super::head::{scan, Scan};
 use super::kind::{binary, doc, is_script};
 use super::mime::Mime;
+use super::refusal::{unfinished, Refusal};
 use super::types::{ContentKind, Response};
 
 /* The final response of `raw`. A page or other text whose body stops
@@ -28,21 +29,31 @@ back with the part that arrived, so it renders; images, fonts and
 scripts come back only whole. Text is transcoded to UTF-8 from the
 encoding its bytes, header or <meta> declare. */
 pub fn parse(raw: &[u8]) -> Option<Response> {
-    let Scan::Head(h) = scan(raw) else { return None };
+    read(raw).ok()
+}
+
+/* What parse makes of `raw`, or why it refuses it. */
+pub fn read(raw: &[u8]) -> Result<Response, Refusal> {
+    let h = match scan(raw) {
+        Scan::Head(h) => h,
+        Scan::More => return Err(Refusal::HeadCut { got: raw.len() }),
+        Scan::Bad(r) => return Err(r),
+    };
     let kind = content_kind(&h.mime);
     let text = matches!(kind, ContentKind::Html | ContentKind::Text);
-    let (body, complete) = decode_body(&raw[h.body_at..], &h, text && !is_script(&h.mime))?;
+    let at = &raw[h.body_at..];
+    let (body, complete) = decode_body(at, &h, text && !is_script(&h.mime))?;
     /* Without a Content-Type the bytes decide: binary ones are not text. */
     let text = text && (h.mime.present || !binary(&body));
     if !(complete || text && !is_script(&h.mime)) {
-        return None;
+        return Err(unfinished(&h, at));
     }
     let body = if text {
         charset::decode(body.into_owned(), h.mime.charset.as_deref(), doc(kind, &h.mime))
     } else {
         body.into_owned()
     };
-    Some(Response { status: h.status, body, location: h.location, content_kind: kind })
+    Ok(Response { status: h.status, body, location: h.location, content_kind: kind })
 }
 
 /* HTML for text/html and XHTML, text for any other text/ type and JSON,

@@ -14,34 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::browser::http;
+
 /// Why a response could not be read, with the numbers that say so.
 ///
-/// "bad response" alone told a reader nothing, and it covered two different
-/// things: a body that stopped short of what its headers promised, and bytes
-/// that were never an HTTP response at all.
+/// "bad response" alone told a reader nothing, and it covered different
+/// things: a body that stopped short of what its headers promised, bytes
+/// that were never an HTTP response at all, and framing or codings that
+/// could not be read. A response that reads but whose connection closed
+/// early is told as cut short.
 pub(super) fn incomplete(raw: &[u8]) -> alloc::string::String {
-    let Some(sep) = raw.windows(4).position(|w| w == b"\r\n\r\n") else {
-        return alloc::format!(
-            "The answer was cut short after {} bytes, before its headers ended. Reload to try \
-             again.",
-            raw.len()
-        );
+    let why = match http::response::read(raw) {
+        Err(why) => why,
+        Ok(_) => http::response::cut_short(raw),
     };
-    let body = raw.len() - sep - 4;
-    let head = core::str::from_utf8(&raw[..sep]).unwrap_or("");
-    let declared = head.lines().find_map(|l| {
-        let (k, v) = l.split_once(':')?;
-        k.trim().eq_ignore_ascii_case("content-length").then(|| v.trim())
-    });
-    match declared {
-        Some(n) => alloc::format!(
-            "The page was cut short: {} of the {} bytes it declared arrived. Reload to try again.",
-            body,
-            n
-        ),
-        None => alloc::format!(
-            "The page was cut short after {} bytes, before its end. Reload to try again.",
-            body
-        ),
-    }
+    why.words()
 }

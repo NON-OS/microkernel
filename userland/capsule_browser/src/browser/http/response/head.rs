@@ -18,6 +18,7 @@ use crate::browser::http::chunked::line_end;
 
 use super::block::{block_end, skip_blanks, Block};
 use super::head_fields::read_fields;
+use super::refusal::Refusal;
 use super::status_code::status_code;
 
 pub use super::head_types::{Framing, Head, Scan};
@@ -32,10 +33,12 @@ pub fn scan(raw: &[u8]) -> Scan {
         let end = match block_end(raw, from) {
             Block::End(end) => end,
             Block::More => return Scan::More,
-            Block::Bad => return Scan::Bad,
+            Block::Bad(r) => return Scan::Bad(r),
         };
-        let Some((line, next)) = line_end(&raw[from..]) else { return Scan::Bad };
-        let Some((status, http10)) = status_code(&raw[from..from + line]) else { return Scan::Bad };
+        let Some((line, next)) = line_end(&raw[from..]) else { return Scan::Bad(Refusal::NotHttp) };
+        let Some((status, http10)) = status_code(&raw[from..from + line]) else {
+            return Scan::Bad(Refusal::NotHttp);
+        };
         if (100..200).contains(&status) && status != 101 {
             from = end;
             continue;

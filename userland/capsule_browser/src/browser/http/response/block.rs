@@ -16,8 +16,10 @@
 
 use crate::browser::http::chunked::line_end;
 
+use super::refusal::Refusal;
+
 /* A header section larger than this is refused, as Chromium does. */
-const MAX_HEAD: usize = 256 * 1024;
+pub const MAX_HEAD: usize = 256 * 1024;
 
 /* Stray empty lines skipped before a status line, which some servers
 leave after a body on a kept-alive connection. */
@@ -28,8 +30,8 @@ pub enum Block {
     End(usize),
     /* It has not all arrived. */
     More,
-    /* It is not an HTTP/1 header section. */
-    Bad,
+    /* It is not an HTTP/1 header section, or it is too large. */
+    Bad(Refusal),
 }
 
 /* Where the message at `from` really starts, after stray empty lines. */
@@ -49,19 +51,23 @@ pub fn block_end(raw: &[u8], from: usize) -> Block {
     let rest = &raw[from..];
     let n = rest.len().min(5);
     if rest[..n] != b"HTTP/"[..n] {
-        return Block::Bad;
+        return Block::Bad(Refusal::NotHttp);
     }
     let mut i = 0;
     loop {
         let Some((end, next)) = line_end(&rest[i..]) else {
-            return if rest.len() > MAX_HEAD { Block::Bad } else { Block::More };
+            return if rest.len() > MAX_HEAD {
+                Block::Bad(Refusal::HeadTooLarge)
+            } else {
+                Block::More
+            };
         };
         i += next;
         if end == 0 {
             return Block::End(from + i);
         }
         if i > MAX_HEAD {
-            return Block::Bad;
+            return Block::Bad(Refusal::HeadTooLarge);
         }
     }
 }
