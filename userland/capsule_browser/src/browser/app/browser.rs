@@ -45,6 +45,7 @@ impl Browser {
     pub fn new() -> Self {
         let mut shell = Shell::default();
         shell.apply(load());
+        shell.keeping = nonos_libc::keeping();
         tokens::set_mode(shell.appearance);
         let mut tabs = Tabs::new();
         tabs.active_mut().ui.search = String::from(template(shell.search.as_deref()));
