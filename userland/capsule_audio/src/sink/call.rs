@@ -14,14 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One call to the driver, bounded.
+//! One call to the driver, bounded, and none to a driver that has just
+//! missed one (quiet.rs).
 
-use nonos_libc::ipc_call;
+use nonos_libc::{ipc_call, mk_uptime_ms};
+
+use super::quiet::Quiet;
 
 const CALL_TIMEOUT_MS: u64 = 1000;
 
-/// The reply length, or none when the driver did not answer.
+static QUIET: Quiet = Quiet::new();
+
+/// The reply length, or none when the driver did not answer or is quiet.
 pub(super) fn call(port: u32, tx: &[u8], rx: &mut [u8]) -> Option<usize> {
+    if !QUIET.may_call(port, mk_uptime_ms()) {
+        return None;
+    }
     let got = ipc_call(port as u64, &tx, &mut rx[..], CALL_TIMEOUT_MS);
-    (got > 0).then_some(got as usize)
+    if got <= 0 {
+        QUIET.missed(port, mk_uptime_ms());
+        return None;
+    }
+    QUIET.answered(port);
+    Some(got as usize)
 }
