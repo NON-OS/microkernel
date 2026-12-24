@@ -144,8 +144,22 @@ fn fill(ptr: *mut u8, data: &[u8]) {
     unsafe { std::ptr::copy_nonoverlapping(data.as_ptr(), ptr, data.len()) }
 }
 
-pub fn mk_admin_policy_push(_field_id: u32, _kind: u32, _value: *const u8, _len: u32) -> i64 {
-    0
+thread_local! {
+    static REFUSED_FIELD: core::cell::Cell<u32> = const { core::cell::Cell::new(0) };
+}
+
+/// From now on on this thread, the kernel refuses every push of `field_id`
+/// (0: refuses none).
+pub fn refuse_push(field_id: u32) {
+    REFUSED_FIELD.with(|f| f.set(field_id));
+}
+
+pub fn mk_admin_policy_push(field_id: u32, _kind: u32, _value: *const u8, _len: u32) -> i64 {
+    match REFUSED_FIELD.with(|f| f.get()) {
+        0 => 0,
+        refused if refused == field_id => -1,
+        _ => 0,
+    }
 }
 
 mod safe_forms;

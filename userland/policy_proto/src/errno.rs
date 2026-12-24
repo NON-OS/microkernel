@@ -23,3 +23,6 @@ pub const E_ACCES: u16 = 93;
 /// A kept setting asked for before the restore has put it back: no answer
 /// yet, rather than a default that would pass for the kept value.
 pub const E_NOT_READY: u16 = 94;
+/// The kernel refused the value of a setting it keeps too: the setting
+/// stays as it was.
+pub const E_REFUSED: u16 = 95;

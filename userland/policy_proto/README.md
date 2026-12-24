@@ -17,7 +17,8 @@ the terminal, `nonos_route_link` and others name fields with it.
   `u8`, a zero byte, status `u16`, payload length `u16`.
 - Kinds (`src/kind.rs`): bool, u8, i8, str and bytes. Status codes
   (`src/errno.rs`): `E_OK`, `E_NOT_FOUND`, `E_WRONG_KIND`, `E_BAD_LEN`, `E_INVAL`,
-  `E_ACCES`.
+  `E_ACCES`, and `E_REFUSED` when the kernel refused the value of a setting
+  it keeps too.
 
 ## Fields
 

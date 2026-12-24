@@ -19,3 +19,13 @@ use nonos_libc::slice::bytes::admin_policy_push;
 pub fn submit(field_id: u32, kind: u32, value: &[u8]) -> i64 {
     admin_policy_push(field_id, kind, value)
 }
+
+/// True when the kernel took the value; a refusal is said on serial.
+pub fn took(field_id: u32, kind: u32, value: &[u8]) -> bool {
+    if submit(field_id, kind, value) == 0 {
+        return true;
+    }
+    let line = b"[POLICY] the kernel refused a setting; it stays as it was\n";
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+    false
+}

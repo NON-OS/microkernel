@@ -20,6 +20,7 @@ pub mod on_i8_set;
 pub mod on_string_set;
 pub mod raw;
 pub mod seed;
+pub mod settle;
 
 pub use on_bool_set::on_bool_set;
 pub use on_i8_set::on_i8_set;

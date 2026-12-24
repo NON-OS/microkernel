@@ -19,11 +19,13 @@ use nonos_policy_proto::Field;
 use super::kernel_field::{DOMAIN_NAME, HOSTNAME, KIND_STR};
 use super::raw;
 
-pub fn on_string_set(field: Field, value: &[u8]) {
+/// Tells the kernel of the host or domain name: false when it refused
+/// `value`, true when it took it or `field` is not one it is told of.
+pub fn on_string_set(field: Field, value: &[u8]) -> bool {
     let field_id = match field {
         Field::Hostname => HOSTNAME,
         Field::DomainName => DOMAIN_NAME,
-        _ => return,
+        _ => return true,
     };
-    let _ = raw::submit(field_id, KIND_STR, value);
+    raw::took(field_id, KIND_STR, value)
 }

@@ -19,9 +19,11 @@ use nonos_policy_proto::Field;
 use super::kernel_field::{KIND_I8, TIMEZONE_OFFSET};
 use super::raw;
 
-pub fn on_i8_set(field: Field, value: i8) {
-    if let Field::Timezone = field {
-        let v = [value as u8];
-        let _ = raw::submit(TIMEZONE_OFFSET, KIND_I8, &v);
+/// Tells the kernel of the time zone: false when it refused `value`, true
+/// when it took it or `field` is not one it is told of.
+pub fn on_i8_set(field: Field, value: i8) -> bool {
+    match field {
+        Field::Timezone => raw::took(TIMEZONE_OFFSET, KIND_I8, &[value as u8]),
+        _ => true,
     }
 }
