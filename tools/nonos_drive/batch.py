@@ -109,7 +109,7 @@ def ints(arg, n, kind):
 def check_step(s):
     """Refuse a step nonos-drive or the batch would not take, with why."""
     kind, colon, arg = s.partition(":")
-    if kind in ("until", "after"):
+    if kind in ("until", "after", "then"):
         text_and_secs(arg, kind, 600.0)
     elif kind == "expect":
         text_and_secs(arg, kind, EXPECT_SECS)

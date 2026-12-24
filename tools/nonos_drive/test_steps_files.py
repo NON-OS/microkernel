@@ -32,7 +32,7 @@ from qmp import keys_for  # noqa: E402
 
 KEY = re.compile(r"^[a-z0-9_]+(\+[a-z0-9_]+)*$")
 SECS = re.compile(r"^\d+(\.\d+)?$")
-WAITS = ("until", "after")
+WAITS = ("until", "after", "then")
 PLAIN = ("say", "shot", "regs", "unplug", "link", "plug", "goto", "seek", "move", "abs")
 MOUSE = ("click", "press", "release")
 
@@ -115,7 +115,7 @@ class StepsFiles(unittest.TestCase):
                 self.assertTrue(any(s.startswith("until:SUMMARY") for s in rest), path)
 
     def test_a_step_out_of_shape_is_caught(self):
-        for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "click:middle", "type:\x01"):
+        for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01"):
             self.assertIsNotNone(problem(bad), bad)
 
 
