@@ -217,11 +217,19 @@ src/memory/paging/manager/api/span_protect_in_asid.rs 2
 src/memory/paging/manager/api/with_page_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
+src/memory/paging/manager/core/init.rs 1
+    GAP: copy the loader's tables into the read-only pool at paging init. Elsewhere: the
+    loader's root is adopted as it stands
+
 src/memory/paging/manager/shootdown/mod.rs 1
     unclaimed NMI counts line for the timeout dump. Elsewhere: nothing: no NMI handler counts any
 
 src/memory/paging/manager/shootdown/report.rs 1
     timeout dump prints the unclaimed NMI counts. Elsewhere: nothing: no NMI handler counts any
+
+src/memory/paging/mod.rs 1
+    GAP: the table_takeover module of the read-only pool. Elsewhere: absent; the loader's
+    tables stay outside the pool
 
 src/memory/phys/allocator/heap_init.rs 1
     A bitmap whose frames the walk cannot find is refused: x86_64 runs on the loader's tables,
