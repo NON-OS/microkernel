@@ -119,15 +119,10 @@ fn say((c, why): &Said, after_ms: u64) {
     l.end();
 }
 
-/// Whether the firmware lists its processors, the CPUs the kernel set out to
-/// run and those running. Only the MADT lists them on x86; elsewhere the
-/// device tree always does.
+/// Whether the firmware lists its processors (arch/firmware_cpus.rs), the
+/// CPUs the kernel set out to run and those running.
 fn cpus() -> (bool, usize, usize) {
-    #[cfg(target_arch = "x86_64")]
-    let listed = !crate::arch::x86_64::acpi::processors().is_empty();
-    #[cfg(not(target_arch = "x86_64"))]
-    let listed = true;
-    (listed, crate::smp::cpu_count(), crate::smp::cpus_online())
+    (crate::arch::firmware_lists_cpus(), crate::smp::cpu_count(), crate::smp::cpus_online())
 }
 
 crate::arch::acpi_only! {
