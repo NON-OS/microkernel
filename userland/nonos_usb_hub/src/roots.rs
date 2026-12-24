@@ -22,6 +22,7 @@ use alloc::vec::Vec;
 
 use crate::forget_slot::forget_root;
 use crate::host::{Host, E_BUSY};
+use crate::line::Line;
 use crate::node::{Hub, TRIES};
 use crate::parker::{as_hub, Parker};
 use crate::place::Place;
@@ -47,7 +48,9 @@ pub fn roots<H: RootHost>(h: &mut H, roots: &[Root], hubs: &mut Vec<Hub>, tried:
         if sc & CONNECTED == 0 || sc & CONNECT_CHANGE != 0 {
             *t = 0;
             if held {
+                let below = slots_on(hubs, port);
                 forget_root(h, port, hubs, &mut Parker);
+                say_unplugged(h, port, below);
             }
         }
         let held = hubs.iter().any(|x| x.place.root_port == port && x.place.depth == 0);
@@ -70,4 +73,29 @@ pub fn roots<H: RootHost>(h: &mut H, roots: &[Root], hubs: &mut Vec<Hub>, tried:
             }
         }
     }
+}
+
+/// The slots a hub on root port `port` holds: the hubs there and every
+/// device kept below them, each once.
+fn slots_on(hubs: &[Hub], port: u8) -> usize {
+    let mut slots: Vec<u8> = Vec::new();
+    for hub in hubs.iter().filter(|x| x.place.root_port == port) {
+        for &s in core::iter::once(&hub.slot).chain(hub.child.iter()) {
+            if s != 0 && !slots.contains(&s) {
+                slots.push(s);
+            }
+        }
+    }
+    slots.len()
+}
+
+/// A hub that left its root port, and how many slots went with it.
+fn say_unplugged<H: Host>(h: &mut H, port: u8, slots: usize) {
+    Line::new()
+        .text(b"root port ")
+        .num(port as u32)
+        .text(b": hub unplugged; it and the devices below it give back ")
+        .num(slots as u32)
+        .text(b" slot(s)")
+        .say(h);
 }
