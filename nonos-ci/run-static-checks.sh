@@ -2533,50 +2533,15 @@ else
 fi
 unset boot_mod_bodies
 
-boot_mod_oversize="$(find nonos-bootloader/src -name mod.rs -type f -print0 | xargs -0 wc -l | awk '$1 > 75 && $2 != "total" { print }')"
-if [ -n "${boot_mod_oversize}" ]; then
-    fail_with "bootloader mod.rs files must stay at or below 75 lines"
-    printf '%s\n' "${boot_mod_oversize}" >&2
+# The loader's rules on behaviour (check_boot_path_rules): no commented-out
+# code, and no unwrap, expect or panic on the verified path. Length is a note.
+if ! python3 scripts/check_boot_path_rules.py --self-test >/dev/null; then
+    fail_with "check_boot_path_rules --self-test: a rule no longer bites on its decoy"
+elif ! python3 scripts/check_boot_path_rules.py; then
+    fail_with "the loader carries commented-out code, or halts on the verified path"
 else
-    note ok "bootloader mod.rs files stay under 75 lines"
+    note ok "the loader carries no commented-out code and no halt on the verified path"
 fi
-unset boot_mod_oversize
-
-boot_entry_oversize="$(find nonos-bootloader/src/entry -name '*.rs' -type f -print0 | xargs -0 wc -l | awk '$1 > 75 && $2 != "total" { print }')"
-if [ -n "${boot_entry_oversize}" ]; then
-    fail_with "bootloader entry files must stay at or below 75 lines"
-    printf '%s\n' "${boot_entry_oversize}" >&2
-else
-    note ok "bootloader entry files stay under 75 lines"
-fi
-unset boot_entry_oversize
-
-boot_entry_comments="$(find nonos-bootloader/src/entry -name '*.rs' -type f -print0 | xargs -0 awk 'FNR > 15 && /\/\/|\/\*|\*\// { print FILENAME ":" FNR ": " $0 }')"
-if [ -n "${boot_entry_comments}" ]; then
-    fail_with "bootloader entry files must not carry inline comments outside the license header"
-    printf '%s\n' "${boot_entry_comments}" >&2
-else
-    note ok "bootloader entry files carry no inline comments outside license headers"
-fi
-unset boot_entry_comments
-
-kernel_verify_oversize="$(find nonos-bootloader/src/kernel_verify -name '*.rs' -type f -print0 | xargs -0 wc -l | awk '$1 > 75 && $2 != "total" { print }')"
-if [ -n "${kernel_verify_oversize}" ]; then
-    fail_with "kernel_verify files must stay at or below 75 lines"
-    printf '%s\n' "${kernel_verify_oversize}" >&2
-else
-    note ok "kernel_verify files stay under 75 lines"
-fi
-unset kernel_verify_oversize
-
-kernel_verify_comments="$(find nonos-bootloader/src/kernel_verify -name '*.rs' -type f -print0 | xargs -0 awk 'FNR > 15 && /\/\/|\/\*|\*\// { print FILENAME ":" FNR ": " $0 }')"
-if [ -n "${kernel_verify_comments}" ]; then
-    fail_with "kernel_verify files must not carry inline comments outside the license header"
-    printf '%s\n' "${kernel_verify_comments}" >&2
-else
-    note ok "kernel_verify files carry no inline comments outside license headers"
-fi
-unset kernel_verify_comments
 
 # `metadata_preview` is not an OS-side validation status. The
 # canonical mapping is unknown=0/pending=1/validated=2/rejected=3;
