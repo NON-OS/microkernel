@@ -65,6 +65,8 @@ pub(crate) fn init_loop() -> ! {
         crate::arch::acpi_from_init();
         crate::userspace::init::service_installs();
         crate::userspace::init::service_prove_job();
+        #[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
+        crate::arch::apple_hid_from_init();
         // A flag raised init behind `boosted`; the next idle pass lowers it.
         if crate::process::exit::end_flagged() {
             boosted = true;

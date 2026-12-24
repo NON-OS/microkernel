@@ -128,3 +128,17 @@ fn an_interfaces_descriptor_goes_up_before_its_reports() {
     run(&f, &mut pump, &mut s, 0, &mut reports);
     assert_eq!(reports, [(1, 2, vec![0x05, 0x01, 0x09]), (2, 2, vec![1, 2, 3, 4])]);
 }
+
+#[test]
+fn a_step_says_whether_it_took_a_packet() {
+    let f = Fifo { trickle: 0x800, ..Fifo::default() };
+    let (mut pump, mut s) = (Pump::default(), Start::default());
+    let mut bad_sum = packet(CHANNEL_REPORT, 0, 3, 0, &[9; 4]);
+    bad_sum[8] ^= 1;
+    f.inbound.borrow_mut().extend(packet(CHANNEL_REPORT, 0, 2, 0, &[7; 4]));
+    f.inbound.borrow_mut().extend(bad_sum);
+    f.inbound.borrow_mut().extend([8, CHANNEL_REPORT]);
+    let ch = Channel::new(&f, 0x800).unwrap();
+    let took = [(); 3].map(|()| pump.step(&ch, &mut s, 0, |_, _, _| {}, |_| {}).unwrap());
+    assert_eq!(took, [true, true, false], "a refused packet is out of the way too");
+}

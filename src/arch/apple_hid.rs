@@ -48,3 +48,10 @@ pub(crate) fn apple_hid_take(room: usize) -> Result<Vec<u8>, i64> {
         Err(crate::syscall::microkernel::errnos::ERRNO_NODEV)
     }
 }
+
+/// From the loop of init, in a kernel that carries the driver of the
+/// keyboard: MTP woken, then stepped.
+#[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
+pub(crate) fn apple_hid_from_init() {
+    crate::arch::aarch64::apple::mtp::step();
+}

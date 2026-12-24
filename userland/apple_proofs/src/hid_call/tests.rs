@@ -36,6 +36,15 @@ fn the_owner_takes_one_whole_record_a_call_in_order() {
 }
 
 #[test]
+fn a_read_brings_what_mtp_sent_since_the_last_one() {
+    relay(&[]);
+    user::caller(OWNER, AT, 64);
+    assert_eq!(read(AT, 64), ERRNO_AGAIN);
+    super::lock::send(&[1, 0, 4]);
+    assert_eq!(read(AT, 64), HDR as i64 + 3);
+}
+
+#[test]
 fn any_other_caller_is_refused_and_takes_nothing() {
     relay(&[&[1, 0, 4]]);
     for other in ["", "driver.usb_hid0", "driver.apple_hid", "driver.apple_hid00", "input_router"] {
