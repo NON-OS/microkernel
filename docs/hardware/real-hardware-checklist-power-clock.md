@@ -31,15 +31,15 @@ capsule); on Standard, the bar and Proofs are the test.
 - [ ] Press the power button once, briefly: the desktop power choice
       appears, as it did before this capsule. Nothing powers off by itself.
 - [ ] In the Terminal: `log acpi > acpi.txt`. It should hold, in order:
-      `[ACPI] build: power only` ([`release/mod.rs:38`](../../userland/capsule_acpi/src/release/mod.rs#L38 "Line")), `[ACPI] EC data=...` ([`say.rs:26`](../../userland/capsule_acpi/src/boot/say.rs#L26 "Line"))
+      `[ACPI] build: power only` ([`release/mod.rs:38`](../../userland/capsule_acpi/src/release/mod.rs#L38 "Line")), `[ACPI] EC data=...` ([`userland/capsule_acpi/src/boot/say.rs:27`](../../userland/capsule_acpi/src/boot/say.rs#L27 "Line"))
       (ports and GPE), the `_REG failed in 0 scopes` ([`bringup_say.rs:29`](../../userland/capsule_acpi/src/boot/bringup_say.rs#L29 "Str")) and `_INI` lines, `inventory: N devices` ([`report.rs:53`](../../userland/capsule_acpi/src/boot/report.rs#L53 "Line")),
-      `GPEs armed ...` ([`sci.rs:86`](../../userland/capsule_acpi/src/boot/sci.rs#L86 "Line")), `[ACPI] sci irq=...` ([`broker/acpi/sci.rs:71`](../../src/hardware/broker/acpi/sci.rs#L71 "Line")), `first publish pass done` ([`first.rs:51`](../../userland/capsule_acpi/src/boot/first.rs#L51 "Line")),
+      `GPEs armed ...` ([`userland/capsule_acpi/src/boot/sci.rs:88`](../../userland/capsule_acpi/src/boot/sci.rs#L88 "Line")), `[ACPI] sci irq=...` ([`broker/acpi/sci.rs:71`](../../src/hardware/broker/acpi/sci.rs#L71 "Line")), `first publish pass done` ([`first.rs:51`](../../userland/capsule_acpi/src/boot/first.rs#L51 "Line")),
       and `power battery=yes charge=57 ac=offline` ([`power/say.rs:23`](../../userland/capsule_acpi/src/power/say.rs#L23 "Line"); again on each change),
       plus the kernel `[ACPI] region ...` grants and its posture line.
       Then `log driver- exit > drivers.txt` as usual.
 - [ ] Send back: `acpi.txt`, `drivers.txt`, photos of the bar on battery
       and on AC, and the Power line of Proofs. Say if any line reads `faulted`,
-      `refused`, `SCI not bound` ([`sci.rs:97`](../../userland/capsule_acpi/src/boot/sci.rs#L97 "Line")) or `no usable`, and quote it. The lines
+      `refused`, `SCI not bound` ([`userland/capsule_acpi/src/boot/sci.rs:99`](../../userland/capsule_acpi/src/boot/sci.rs#L99 "Line")) or `no usable`, and quote it. The lines
       carry no serial number: the serial string of the battery is never logged.
 
 ## The clock page

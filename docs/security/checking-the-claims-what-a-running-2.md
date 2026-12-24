@@ -7,7 +7,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 In the Terminal, `log [word ...]` prints the serial console lines the kernel
 keeps in memory: the newest 200, or every line that names one of the words,
 ignoring case (`NEWEST`,
-[`userland/capsule_terminal/src/command/builtin/log.rs:30-56`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L56 "NEWEST")). The kernel keeps
+[`userland/capsule_terminal/src/command/builtin/log_lines.rs:27-53`](../../userland/capsule_terminal/src/command/builtin/log_lines.rs#L27-L53 "NEWEST")). The kernel keeps
 the first 64 KiB of the boot and the last 64 KiB (`HEAD` and `CAPACITY`,
 [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY")), and only in an image built with
 `capsule-serial-debug`, which the hardened and airgapped [build

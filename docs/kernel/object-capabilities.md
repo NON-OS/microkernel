@@ -16,7 +16,7 @@ capability of class `c` enters the table only while bit `c` of the word is
 set (`open_process`, [`src/capabilities/held.rs:48-56`](../../src/capabilities/held.rs#L48-L56 "open_process")).
 When the word loses a class, the capabilities of that class leave the table
 and a thread blocked through one of them wakes (`set_class_mask`,
-[`src/capabilities/held.rs:58-69`](../../src/capabilities/held.rs#L58-L69 "set_class_mask")).
+[`src/capabilities/held.rs:74-85`](../../src/capabilities/held.rs#L74-L85 "set_class_mask")).
 So a signed manifest still sets the ceiling, and the table holds what the
 process was given under it.
 

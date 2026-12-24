@@ -31,7 +31,7 @@ decision.
 | `escrow_cap_start`, `escrow_cap_ceiling` | the escrow cap schedule |
 
 The devnet values, the only complete configuration in the tree, are
-`config()` in `nox/vyper/tools/devnet.py` ([config](../../nox/vyper/tools/devnet.py#L234 "config")).
+`config()` in `nox/vyper/tools/devnet.py` ([`nox/vyper/tools/devnet.py:263`](../../nox/vyper/tools/devnet.py#L263 "config")).
 
 ## The dossier
 

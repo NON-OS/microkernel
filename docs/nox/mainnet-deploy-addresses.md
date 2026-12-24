@@ -7,7 +7,7 @@ Which deployed addresses NONOS reads after the deployment, and how the sources a
 `userland/nonos_nox_config/src/deploy/mainnet.rs` is the one registry the
 OS, the wallet, the market and Agora read ([MAINNET](../../userland/nonos_nox_config/src/deploy/mainnet.rs#L49 "MAINNET")). Each slot that is `None` today
 becomes `at(ADDRESS, BLOCK, Runtime(HASH))`, as
-`userland/nonos_nox_config/src/deploy/devnet.rs` does for the dev chain ([devnet.rs](../../userland/nonos_nox_config/src/deploy/devnet.rs#L64 "tpm_challenge")):
+`userland/nonos_nox_config/src/deploy/devnet.rs` does for the dev chain ([`userland/nonos_nox_config/src/deploy/devnet.rs:65`](../../userland/nonos_nox_config/src/deploy/devnet.rs#L65 "tpm_challenge")):
 the address from `PLAN.json`, the block from its receipt, the hash from
 `AFTER.json`.
 

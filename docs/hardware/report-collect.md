@@ -70,8 +70,8 @@ The source behind the facts above, at the commit in the footer.
 - Read the log in the NONOS Terminal
   - The first 64 KiB kept, then the latest 64 KiB: `CAPACITY` in [`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY").
   - `log` reads it back: `run` in [`userland/capsule_terminal/src/command/builtin/log.rs:32-54`](../../userland/capsule_terminal/src/command/builtin/log.rs#L32-L54 "run").
-  - The newest 200 lines: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log.rs:30`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30 "NEWEST").
-  - Lines that name any word, ignoring case: `contains` in [`userland/capsule_terminal/src/command/builtin/log.rs:58-60`](../../userland/capsule_terminal/src/command/builtin/log.rs#L58-L60 "contains").
+  - The newest 200 lines: `NEWEST` in [`userland/capsule_terminal/src/command/builtin/log_lines.rs:27`](../../userland/capsule_terminal/src/command/builtin/log_lines.rs#L27 "NEWEST").
+  - Lines that name any word, ignoring case: `contains` in [`userland/capsule_terminal/src/command/builtin/log_lines.rs:27-29`](../../userland/capsule_terminal/src/command/builtin/log_lines.rs#L27-L29 "NEWEST").
   - `push` sends an HTTP PUT, on Direct only: `run` in [`userland/capsule_terminal/src/command/builtin/nox/push/run.rs:31-46`](../../userland/capsule_terminal/src/command/builtin/nox/push/run.rs#L31-L46 "run").
   - Hardened and Air-Gapped images keep nothing: `keep` in `src/sys/serial/tail.rs:49-54`.
   - The on-screen boot log is off unless built in: `FBCONSOLE` in [`src/sys/boot_log/init.rs:31-36`](../../src/sys/boot_log/init.rs#L31-L36 "FBCONSOLE").

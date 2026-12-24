@@ -16,7 +16,7 @@ Tor:
 
 - Circuits always have three hops ([`limits.rs:65`](../../userland/capsule_net_anon/src/protocol/limits.rs#L65 "HOPS")).
 - The directory comes from the nine Tor directory authorities, fetched over plain HTTP from the DirPort of each one; a consensus needs more than half of their signatures, five of nine, as the Tor client itself requires ([`types.rs:30`](../../userland/capsule_net_anon/src/directory/authority/types.rs#L30 "REQUIRED_SIGNATURES")). Your local network and the authorities see that this machine uses Tor. The Tor client itself bootstraps from fallback relays over their ORPort before it asks an authority; `net.anon` does not do that yet.
-- One guard is kept until it fails three times ([`guard.rs:27`](../../userland/capsule_net_anon/src/manager/guard.rs#L27 "GUARD_ATTEMPTS")). `net.anon` holds no FileSystem capability and writes nothing, so no guard survives a reboot ([`Capsule.mk:24`](../../userland/capsule_net_anon/Capsule.mk#L24 "FileSystem")).
+- One guard is kept until it fails three times ([`userland/capsule_net_anon/src/manager/guard_rule.rs:21`](../../userland/capsule_net_anon/src/manager/guard_rule.rs#L21 "GUARD_ATTEMPTS")). `net.anon` holds no FileSystem capability and writes nothing, so no guard survives a reboot ([`Capsule.mk:24`](../../userland/capsule_net_anon/Capsule.mk#L24 "FileSystem")).
 - Someone who watches both this machine and the destination at once can match the traffic by timing.
 - The exit learns the host name, and the content unless the program uses TLS.
 

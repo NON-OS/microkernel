@@ -73,7 +73,7 @@ exit
 `help` lists every command ([`userland/nonos_shell/src/route/session.rs:49`](../../userland/nonos_shell/src/route/session.rs#L49 "help")). nsh.front holds no filesystem capability
 ([`userland/capsule_nsh_front/Capsule.mk:2`](../../userland/capsule_nsh_front/Capsule.mk#L2 "FileSystem")), so
 `diff` and redirects are refused ([`userland/capsule_nsh_front/src/shell_host.rs:58-59`](../../userland/capsule_nsh_front/src/shell_host.rs#L58-L59 "read_file"),
-[`userland/nonos_shell/src/session/simple.rs:55`](../../userland/nonos_shell/src/session/simple.rs#L55 "redirects")).
+[`userland/nonos_shell/src/session/simple.rs:56`](../../userland/nonos_shell/src/session/simple.rs#L56 "redirects")).
 
 `exit`, Ctrl-] or the end of standard input closes the session; the host
 then ends it and sends its record. A host that has not ended a closed

@@ -22,7 +22,7 @@ These six act on the table of the caller itself and name both slots, as
 capability reaches another process only by IPC transfer: a `send` through
 an endpoint held with `Grant` carrying it into a slot the receiver named
 (`Formal.Cap.Step.transfer`, [Spec.lean](../../formal/Formal/Cap/Spec.lean#L358 "transfer")). They are in the kernel as
-`src/syscall/microkernel/capability/objects.rs` ([`src/syscall/microkernel/capability/objects.rs:52`](../../src/syscall/microkernel/capability/objects.rs#L52 "sys_obj_copy") to [`src/syscall/microkernel/capability/objects.rs:96`](../../src/syscall/microkernel/capability/objects.rs#L96 "sys_obj_identify")), one `step` of
+`src/syscall/microkernel/capability/objects.rs` ([`src/syscall/microkernel/capability/objects.rs:56`](../../src/syscall/microkernel/capability/objects.rs#L56 "sys_obj_copy") to [`src/syscall/microkernel/capability/objects.rs:100`](../../src/syscall/microkernel/capability/objects.rs#L100 "sys_obj_identify")), one `step` of
 `capabilities::core` each.
 
 ### IPC (6)
@@ -39,7 +39,7 @@ an endpoint held with `Grant` carrying it into a slot the receiver named
 Endpoints and notifications are made by `KNEW` (`object_new(kind: u8, dst: H)`),
 `Formal.Cap.Step.create` ([Spec.lean](../../formal/Formal/Cap/Spec.lean#L334 "create")): the root capability, every right of the kind, in
 an empty slot the class mask of the caller admits under IPC. The seven are in the
-kernel as `src/syscall/microkernel/capability/endpoint.rs` ([`src/syscall/microkernel/capability/endpoint.rs:42`](../../src/syscall/microkernel/capability/endpoint.rs#L42 "sys_obj_new") to [`src/syscall/microkernel/capability/endpoint.rs:114`](../../src/syscall/microkernel/capability/endpoint.rs#L114 "sys_ntf_wait")) over
+kernel as `src/syscall/microkernel/capability/endpoint.rs` ([`src/syscall/microkernel/capability/endpoint.rs:43`](../../src/syscall/microkernel/capability/endpoint.rs#L43 "sys_obj_new") to [`src/syscall/microkernel/capability/endpoint.rs:118`](../../src/syscall/microkernel/capability/endpoint.rs#L118 "sys_ntf_wait")) over
 `capabilities::calls`. As built they differ from the rows above in three
 ways, each to be closed, not kept: a message is the 64 bytes of
 `core::ipc::Msg` ([`src/capabilities/core/ipc/types.rs:43`](../../src/capabilities/core/ipc/types.rs#L43 "MSG_WORDS")) and carries one capability, not four (`cap: H` in place of
@@ -47,7 +47,7 @@ ways, each to be closed, not kept: a message is the 64 bytes of
 `Formal.Cap.Step.transfer` asks; `KRCV` and `KRPY` return the message
 length and use a 16-byte `info` in place of `caps_out`: in, the slot a
 capability may land in at offset 8; out, the badge at 0 and the slot where
-one landed at 8; `KWAI` writes the bits at a third argument ([`src/syscall/microkernel/capability/endpoint.rs:114`](../../src/syscall/microkernel/capability/endpoint.rs#L114 "sys_ntf_wait")), since a
+one landed at 8; `KWAI` writes the bits at a third argument ([`src/syscall/microkernel/capability/endpoint.rs:118`](../../src/syscall/microkernel/capability/endpoint.rs#L118 "sys_ntf_wait")), since a
 64-bit word does not fit beside a negative errno. IPC state is per thread in
 the kernel: any number of the threads of a process may be blocked at once, each
 acting on the table of its process, and a delete, move or revoke that empties

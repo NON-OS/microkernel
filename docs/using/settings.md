@@ -65,8 +65,8 @@ The source behind the facts above, at the commit in the footer.
 
 - How Settings works
   - An editor for the policy store: `capsule_settings` in [`userland/capsule_settings/README.md:5-6`](../../userland/capsule_settings/README.md#L5-L6 "capsule_settings").
-  - The `settings applied` notice: `notify_applied` in [`userland/capsule_settings/src/settings/ipc/notify_shell.rs:32-35`](../../userland/capsule_settings/src/settings/ipc/notify_shell.rs#L32-L35 "notify_applied").
-  - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:54-56`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L54-L56 "message").
+  - The `settings applied` notice: `notify_applied` in [`userland/capsule_settings/src/settings/ipc/notify_shell.rs:30-33`](../../userland/capsule_settings/src/settings/ipc/notify_shell.rs#L30-L33 "notify_applied").
+  - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:67-69`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L67-L69 "message").
   - The build checks rows against the list of fields: `all_placed` in [`userland/capsule_settings/src/settings/schema/coverage.rs:50-61`](../../userland/capsule_settings/src/settings/schema/coverage.rs#L50-L61 "all_placed"), and `all_listed` in [`userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`](../../userland/capsule_settings/src/settings/schema/coverage_listed.rs#L38-L60 "all_listed").
 - Moving around
   - The keys: `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:30`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L30 "on_event_browsing").
