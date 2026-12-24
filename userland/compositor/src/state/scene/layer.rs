@@ -88,4 +88,7 @@ pub struct Layer {
     /// its alpha is read and every byte of 255 makes it `opaque`
     /// (frame_pacer/compose.rs). Never read: only a commit sets it.
     pub unread: bool,
+    /// The lock screen: under it only the wallpaper is composed
+    /// (state/curtain_rule.rs). Set by the submit that places the layer.
+    pub curtain: bool,
 }

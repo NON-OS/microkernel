@@ -23,7 +23,10 @@ use crate::state::scene::Layer;
 pub use super::remove::scene_remove;
 
 /// SCENE_SUBMIT's body: the surface handle u64, then x, y, width, height
-/// and z, u32 each, and a padding word that must be zero.
+/// and z, u32 each, and a word of flags: `CURTAIN` or nothing.
+/// The layer is the lock screen's (state/curtain_rule.rs).
+pub const CURTAIN: u32 = 1;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Placed {
     pub handle: u64,
@@ -32,11 +35,16 @@ pub struct Placed {
     pub width: u32,
     pub height: u32,
     pub z: u32,
+    pub curtain: bool,
 }
 
 pub fn scene_submit(body: &[u8]) -> Option<Placed> {
-    let [lo, hi, x, y, width, height, z, pad] = words::<8, SCENE_SUBMIT_REQ_LEN>(body)?;
-    (pad == 0).then_some(Placed { handle: wide(lo, hi), x, y, width, height, z })
+    let [lo, hi, x, y, width, height, z, flags] = words::<8, SCENE_SUBMIT_REQ_LEN>(body)?;
+    if flags & !CURTAIN != 0 {
+        return None;
+    }
+    let curtain = flags == CURTAIN;
+    Some(Placed { handle: wide(lo, hi), x, y, width, height, z, curtain })
 }
 
 impl Placed {
@@ -46,7 +54,7 @@ impl Placed {
     /// the compositor's by an edge pixel, and a hard reject there left a
     /// window's first submit refused and blank.
     pub fn layer(&self, owner_pid: u32, w: u32, h: u32) -> Option<Layer> {
-        let Placed { handle, x, y, width, height, z } = *self;
+        let Placed { handle, x, y, width, height, z, curtain } = *self;
         if width == 0 || height == 0 || x >= w || y >= h {
             return None;
         }
@@ -62,6 +70,7 @@ impl Placed {
             height,
             z,
             in_use,
+            curtain,
             ..Layer::default()
         })
     }

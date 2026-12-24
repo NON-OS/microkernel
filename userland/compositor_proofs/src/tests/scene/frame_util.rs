@@ -38,6 +38,7 @@ pub fn layer(owner: u32, x: u32, y: u32, w: u32, h: u32, z: u32) -> Layer {
         content: Default::default(),
         opaque: false,
         unread: false,
+        curtain: false,
     }
 }
 

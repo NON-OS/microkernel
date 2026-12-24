@@ -46,7 +46,15 @@ fn a_rectangle_is_cut_to_the_canvas_and_refused_only_when_empty_or_off_it() {
         let area = Area { x: a[0], y: a[1], width: a[2], height: a[3] };
         let got = area.clip(canvas.0, canvas.1).map(|c| [c.x, c.y, c.width, c.height]);
         assert_eq!(got, want, "{a:?} on {canvas:?}");
-        let placed = Placed { handle: r.next(), x: a[0], y: a[1], width: a[2], height: a[3], z: 7 };
+        let placed = Placed {
+            handle: r.next(),
+            x: a[0],
+            y: a[1],
+            width: a[2],
+            height: a[3],
+            z: 7,
+            curtain: false,
+        };
         let layer = placed.layer(42, canvas.0, canvas.1);
         assert_eq!(layer.map(|l| [l.x, l.y, l.width, l.height]), want);
         assert!(layer

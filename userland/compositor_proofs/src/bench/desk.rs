@@ -94,6 +94,7 @@ impl Desk {
                 kernel: &mut desk.kernel,
                 damage: &mut desk.damage,
                 ceiling: u32::MAX,
+                wallpaper: None,
             };
             compose(dst, r, s, cursor);
             rec.composed(clock.now() - since, r.width, r.height);

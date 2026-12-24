@@ -18,6 +18,7 @@
 //! host proofs compose real pixels with it exactly as a frame does.
 
 use crate::state::attach::{AttachCache, SurfaceKernel, MAX_ATTACH};
+use crate::state::curtain_rule;
 use crate::state::damage::{DamageAccumulator, Rect};
 use crate::state::scene::{Layer, SceneTable};
 use crate::state::visible::{visible_layers, Drawn};
@@ -34,6 +35,15 @@ pub struct Scene<'a, K: SurfaceKernel> {
     /// Layers at or above this z are left out: the trusted band when a
     /// screenshot is composed, nothing (u32::MAX) for the screen.
     pub ceiling: u32,
+    /// The wallpaper service's pid, whose picture alone is drawn under the
+    /// lock screen (state/curtain_rule.rs); not read while none is up.
+    pub wallpaper: Option<u32>,
+}
+
+/// Whether `l` has a part in this frame: under the ceiling, and while a
+/// curtain is `up` only what may show with it.
+fn taken(l: &Layer, ceiling: u32, up: bool, wallpaper: Option<u32>) -> bool {
+    l.z < ceiling && (!up || curtain_rule::shows(l, wallpaper))
 }
 
 /// The side of the squares a damaged rectangle is culled in. A layer that
@@ -62,6 +72,8 @@ pub fn compose<K: SurfaceKernel>(
     s: Scene<'_, K>,
     cursor: Option<(u32, u32)>,
 ) {
+    let up = curtain_rule::up(s.scene.layers());
+    let in_frame = |l: &Layer| taken(l, s.ceiling, up, s.wallpaper);
     let mut layers = [(Layer::default(), Surface::default(), None); MAX_ATTACH];
     let count = visible_layers(s.scene, s.attach, s.kernel, s.damage, &mut layers);
     let drawn = &mut layers[..count];
@@ -73,13 +85,13 @@ pub fn compose<K: SurfaceKernel>(
         let mut x = rect.x;
         while x < x1 {
             let w = part.min(x1 - x);
-            band(dst, Rect { x, y, width: w, height: h }, drawn, s.scene, s.ceiling);
+            band(dst, Rect { x, y, width: w, height: h }, drawn, s.scene, &in_frame);
             x += w;
         }
         y += h;
     }
     if let Some((x, y)) = cursor {
-        let drawn = layers.iter().take(count).map(|(l, _, _)| l).filter(|l| l.z < s.ceiling);
+        let drawn = layers.iter().take(count).map(|(l, _, _)| l).filter(|l| in_frame(l));
         let code = crate::state::cursor_pick::shape_at(drawn, x, y);
         let size = (dst.width, dst.height);
         crate::frame_pacer::cursor::blit_shape(dst.base_va, dst.stride, size, (x, y), code, rect);
@@ -107,8 +119,14 @@ fn ink(i: usize, under: Option<usize>) -> Ink {
 
 /// One band of `rect`, at most `ROW` squares across and one high: each
 /// square's cover found, then the background where none covers, then each
-/// layer below `ceiling` in runs of squares it is drawn the same way on.
-fn band(dst: Surface, rect: Rect, drawn: &mut [Drawn], scene: &mut SceneTable, ceiling: u32) {
+/// layer `in_frame` takes in runs of squares it is drawn the same way on.
+fn band(
+    dst: Surface,
+    rect: Rect,
+    drawn: &mut [Drawn],
+    scene: &mut SceneTable,
+    in_frame: &impl Fn(&Layer) -> bool,
+) {
     let n = rect.width.div_ceil(TILE) as usize;
     let square = |t: usize| {
         let x = rect.x + t as u32 * TILE;
@@ -121,7 +139,7 @@ fn band(dst: Surface, rect: Rect, drawn: &mut [Drawn], scene: &mut SceneTable, c
     };
     let mut under = [None; ROW];
     for (t, cover) in under.iter_mut().enumerate().take(n) {
-        *cover = top_cover(square(t), drawn, scene, ceiling);
+        *cover = top_cover(square(t), drawn, scene, in_frame);
     }
     let mut t = 0;
     while t < n {
@@ -134,7 +152,7 @@ fn band(dst: Surface, rect: Rect, drawn: &mut [Drawn], scene: &mut SceneTable, c
         }
     }
     for (i, (layer, src, content)) in drawn.iter().enumerate() {
-        if layer.z >= ceiling {
+        if !in_frame(layer) {
             continue;
         }
         let (x, y, w, h) = (layer.x, layer.y, layer.width, layer.height);
@@ -165,17 +183,17 @@ fn band(dst: Surface, rect: Rect, drawn: &mut [Drawn], scene: &mut SceneTable, c
     }
 }
 
-/// The top layer below `ceiling` that covers `rect`, reading for opacity
+/// The top layer `in_frame` takes that covers `rect`, reading for opacity
 /// each layer a commit drew whole on the way down.
 fn top_cover(
     rect: Rect,
     drawn: &mut [Drawn],
     scene: &mut SceneTable,
-    ceiling: u32,
+    in_frame: &impl Fn(&Layer) -> bool,
 ) -> Option<usize> {
     for i in (0..drawn.len()).rev() {
         let (l, src, _) = &mut drawn[i];
-        if l.z >= ceiling || !spans(l, src, rect) {
+        if !in_frame(l) || !spans(l, src, rect) {
             continue;
         }
         if l.unread {

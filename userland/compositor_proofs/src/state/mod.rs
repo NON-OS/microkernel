@@ -28,6 +28,8 @@ pub mod content_rule;
 pub mod cursor;
 #[path = "../../../compositor/src/state/cursor_pick.rs"]
 pub mod cursor_pick;
+#[path = "../../../compositor/src/state/curtain_rule.rs"]
+pub mod curtain_rule;
 #[path = "../../../compositor/src/state/damage/mod.rs"]
 pub mod damage;
 #[path = "../../../compositor/src/state/damage_bound.rs"]

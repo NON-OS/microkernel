@@ -42,6 +42,7 @@ impl Desk {
             content: Default::default(),
             opaque: false,
             unread: false,
+            curtain: false,
         };
         for rect in submit_layer(&mut self.scene, l).expect("room").into_iter().flatten() {
             self.damage.accumulate(rect);
@@ -58,6 +59,7 @@ impl Desk {
                 kernel: &mut self.kernel,
                 damage: &mut self.damage,
                 ceiling: u32::MAX,
+                wallpaper: None,
             };
             compose(dst, r, s, Some(self.cursor));
         }

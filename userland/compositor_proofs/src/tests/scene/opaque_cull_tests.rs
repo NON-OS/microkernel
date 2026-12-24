@@ -101,6 +101,7 @@ fn a_frame_drawn_from_the_top_opaque_cover_is_the_whole_frame() {
                 kernel: &mut kernel,
                 damage: &mut damage,
                 ceiling: u32::MAX,
+                wallpaper: None,
             };
             compose(screen(&mut got), rect, s, None);
             every_layer(screen(&mut want), rect, &mut scene, &mut attach, &mut kernel);
@@ -151,7 +152,8 @@ fn frame_and_reference(
     let (mut got, mut want) =
         (vec![0x1234_5678u32; (W * H) as usize], vec![0x1234_5678u32; (W * H) as usize]);
     let mut damage = DamageAccumulator::new();
-    let s = Scene { scene, attach, kernel, damage: &mut damage, ceiling: u32::MAX };
+    let s =
+        Scene { scene, attach, kernel, damage: &mut damage, ceiling: u32::MAX, wallpaper: None };
     compose(screen(&mut got), rect, s, None);
     every_layer(screen(&mut want), rect, scene, attach, kernel);
     (got, want)

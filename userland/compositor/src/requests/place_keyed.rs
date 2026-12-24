@@ -42,7 +42,7 @@ pub fn scene_submit_layer(body: &[u8]) -> Option<PlacedKeyed> {
         return None;
     }
     let replaces = Some(wide(r_lo, r_hi)).filter(|&h| h != 0);
-    let placed = Placed { handle, x, y, width, height, z };
+    let placed = Placed { handle, x, y, width, height, z, curtain: false };
     Some(PlacedKeyed { placed, window_id, replaces })
 }
 
