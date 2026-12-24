@@ -92,13 +92,21 @@ fn nothing_off_the_machine_and_no_person_s_files_are_reachable() {
 #[test]
 fn only_a_process_spawn_holder_starts_the_box() {
     let tool = flat(TOOL);
-    let held = tool.find("ifheld&Capability::ProcessSpawn.bit()==0{").expect("the admission");
+    let held = tool.find("ifheld&caller_needs()!=caller_needs(){").expect("the admission");
     let after = &tool[held..];
-    assert!(after.starts_with("ifheld&Capability::ProcessSpawn.bit()==0{letline=alloc::format!("));
+    assert!(after.starts_with("ifheld&caller_needs()!=caller_needs(){letline=alloc::format!("));
+    assert!(tool.contains(
+        "#[cfg(feature=\"nonos-dev-attest\")]constfncaller_needs()->u64{crate::capabilities::Capability::ProcessSpawn.bit()}"
+    ));
+    // Any other build asks for every right, so no caller passes.
+    assert!(tool
+        .contains("#[cfg(not(feature=\"nonos-dev-attest\"))]constfncaller_needs()->u64{u64::MAX}"));
     assert!(after.find("returnErr(ERRNO_PERM);").unwrap() < after.find("box_words(&raw)").unwrap());
     assert!(tool.contains("letwords=super::box_words::box_words(&raw).ok_or(ERRNO_INVAL)?;"));
-    // Unknown to a build without the box.
-    assert!(tool.contains("if!cfg!(feature=\"nonos-capsule-linux-box\"){returnErr("));
+    // Unknown to a build without the box, and to any that is no development build.
+    assert!(tool.contains(
+        "if!cfg!(all(feature=\"nonos-dev-attest\",feature=\"nonos-capsule-linux-box\")){returnErr("
+    ));
 }
 
 #[test]
