@@ -12,6 +12,7 @@ use crate::settings::schema::rows::Tone;
 use crate::settings::state::wifi::pending::Work;
 use crate::settings::state::{State, WifiConnect};
 
+use super::net_signal::weak;
 use super::valbuf::ValBuf;
 
 #[path = "live_notice.rs"]
@@ -91,10 +92,26 @@ pub fn join_note(state: &State) -> Option<&'static str> {
         return None;
     }
     match state.wifi_connect {
+        WifiConnect::Failed(r) if r.code == NOT_HEARD && faint(state.wifi.join_net.signal) => {
+            Some(WEAK_UNHEARD)
+        }
         WifiConnect::Failed(r) => Some(failed_line(&r)),
         WifiConnect::Connected if lost(state) => Some(NET_GONE_NOTE),
         _ => None,
     }
+}
+
+/// The join's status for a network not heard on any channel.
+const NOT_HEARD: i32 = -2;
+
+/// Said for a network not heard when it was joined, that the scan before
+/// heard only weakly: it is likely just out of reach.
+pub const WEAK_UNHEARD: &str = "Not heard this time; its signal was weak, so move closer";
+
+/// Heard, but weakly. A signal of 0 is a driver that gave none, which says
+/// nothing of the distance.
+fn faint(signal: u8) -> bool {
+    signal > 0 && weak(signal)
 }
 
 /// The line a failed join shows. The access point's own code, or its

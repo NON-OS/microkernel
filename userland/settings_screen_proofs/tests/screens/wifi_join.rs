@@ -19,14 +19,14 @@
 //! range says it was not heard. The passphrase typed for it is wiped the
 //! moment the join is handed off, so no line after it can show it.
 
-use nonos_wifi_client::{ConnectResult, Link, LinkEnded};
+use nonos_wifi_client::{ConnectResult, Link, LinkEnded, ScanNetwork};
 use settings_screen_proofs::settings::schema::rows::Tone;
 use settings_screen_proofs::settings::state::state_new;
 use settings_screen_proofs::settings::state::wifi::join::join_now;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::live_wifi::{
-    join, join_note, NET_GONE, NET_GONE_NOTE, NOT_JOINED,
+    join, join_note, NET_GONE, NET_GONE_NOTE, NOT_JOINED, WEAK_UNHEARD,
 };
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
@@ -157,4 +157,22 @@ fn a_network_that_goes_away_after_joining_says_so() {
     let mut s = joined_then(false, LinkEnded::Lost);
     s.wifi.link = None;
     assert_eq!(row(&s).0, "Joined");
+}
+
+#[test]
+fn a_weak_network_not_heard_says_to_move_closer() {
+    let not_heard = |signal| {
+        let mut s = after_join(ConnectResult { code: -2, ..Default::default() });
+        s.wifi.join_net = ScanNetwork::new(b"Station Cafe", signal, true);
+        line(&s).0
+    };
+    assert_eq!(not_heard(10), WEAK_UNHEARD);
+    assert_eq!(not_heard(25), WEAK_UNHEARD);
+    // Heard well when scanned, or with no signal given: the driver's reason.
+    assert_eq!(not_heard(26), "The network was not heard on any channel");
+    assert_eq!(not_heard(0), "The network was not heard on any channel");
+    // Weak, but heard and refused: the refusal is the reason.
+    let mut s = after_join(ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() });
+    s.wifi.join_net = ScanNetwork::new(b"Station Cafe", 10, true);
+    assert_eq!(line(&s).0, "The handshake did not finish; check the passphrase");
 }
