@@ -595,6 +595,7 @@ fn a_parked_navigation_does_not_outlive_its_page() {
 /// registers nothing: a Symbol has no name for the bindings to copy.
 #[test]
 fn a_listener_type_with_no_string_throws_and_registers_nothing() {
+    let _turn = one_page_at_a_time();
     let e = page();
     let got = e.eval(
         "var r = []; try { document.addEventListener(Symbol('t'), function(){}); r.push('none') }\
@@ -653,4 +654,22 @@ fn a_page_has_no_way_to_learn_an_address_of_this_machine() {
             + "else if(typeof v==='object')walk(v,d+1);}}walk(navigator,0);walk(document,0);"
             + "walk(location,0);walk(screen,0);return out.join();})()";
     assert_eq!(e.eval(&walk), "", "an address read from a page global");
+}
+
+/* The bindings keep one listener table, one entry depth and one budget
+ * deadline per process. A test that makes an engine without its turn runs
+ * beside another and moves those under it, which is how the listener test
+ * above failed one run in fifteen; so every test here takes its turn first. */
+#[test]
+fn every_test_here_takes_its_turn_first() {
+    let _turn = one_page_at_a_time();
+    let src = include_str!("page.rs");
+    let mut tests = 0;
+    for part in src.split("#[test]\nfn ").skip(1) {
+        let name = part.split('(').next().unwrap_or("");
+        let first = part.lines().nth(1).unwrap_or("").trim();
+        assert_eq!(first, "let _turn = one_page_at_a_time();", "{name}");
+        tests += 1;
+    }
+    assert!(tests >= 9, "{tests} tests found");
 }
