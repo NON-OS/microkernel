@@ -60,6 +60,24 @@ mod id_cert_entries;
 mod ipc_payload_bounds_tests;
 #[cfg(test)]
 mod irq_bind_order_tests;
+/// The kernel heap as it ships (src/memory/heap), its statistics and clock
+/// stood in.
+#[cfg(test)]
+#[path = "../../../src/memory/heap"]
+pub mod kernel_heap {
+    pub mod constants;
+    pub mod types;
+
+    pub mod manager {
+        pub static HEAP_STATS: super::types::HeapStatistics = super::types::HeapStatistics::new();
+
+        pub fn get_timestamp() -> u64 {
+            0
+        }
+    }
+}
+#[cfg(test)]
+mod kernel_heap_wipe_tests;
 #[cfg(test)]
 pub mod libc_ipc_slice;
 #[cfg(test)]

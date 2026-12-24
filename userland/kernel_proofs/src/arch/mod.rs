@@ -19,3 +19,9 @@ pub mod context {
 pub(crate) mod trap_tests;
 #[cfg(test)]
 pub mod x86_64;
+
+/// `f` at once: no CPU here takes an interrupt a mounted file must hold off.
+#[cfg(test)]
+pub fn run_without_interrupts<R>(f: impl FnOnce() -> R) -> R {
+    f()
+}

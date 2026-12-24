@@ -19,10 +19,16 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 blake3 = { version = "1.5", default-features = false }
 # The receipt chain the rule of the publish quote reads (local_build/publish_rule.rs).
 nonos_receipt = { path = "../nonos_receipt" }
+# The kernel heap the freed-block test runs (kernel_heap_wipe_tests.rs), at
+# the version and features the kernel pins.
+linked_list_allocator = { version = "0.10", default-features = false, features = ["use_spin"] }
 
 # The kernel features a mounted file reads, declared so its cfg is checked;
 # none is on by default, which is the release posture (dev_unconfined.rs).
 [features]
+# The kernel heap's tracking of live blocks (src/memory/heap/types/allocator.rs),
+# off as in a release kernel.
+heap-track = []
 # The allowlist fuzz target links the allowlist, the token MAC and the
 # crypto under it outside the tests (fuzz/fuzz_targets/allowlist.rs).
 fuzz = []
