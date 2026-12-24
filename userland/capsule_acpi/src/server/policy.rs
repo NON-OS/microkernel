@@ -26,15 +26,18 @@ const I2C_HID: &[u8] = b"driver.i2c_hid0";
 const PS2: &[u8] = b"driver.ps2_kbd0";
 const GPIO: &[u8] = b"driver.gpio0";
 pub const SPI_HID: &[u8] = b"driver.spi_hid0";
-/// The Settings app, in each window the registry names it by.
+/// The Settings app, in each window the registry names it by. The endpoint
+/// admits it for RADIO_SWITCH alone: it is never among the "any sender the
+/// endpoint admits" of the holder-tested ops.
 const SETTINGS: [&[u8]; 3] = [b"app.settings", b"app.settings.1", b"app.settings.2"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Allowed {
     /// the project's of these services.
     Services(&'static [&'static [u8]]),
-    /// Any sender the endpoint admits, where the kernel's claim test limits
-    /// each to the device's own holder: DEVICE_POWER, PROPERTIES and so on.
+    /// Any sender the endpoint admits but Settings, where the kernel's claim
+    /// test limits each to the device's own holder: DEVICE_POWER,
+    /// PROPERTIES and so on.
     AnyAdmitted,
     Nobody,
 }
@@ -72,7 +75,7 @@ pub fn admits(
     let runs = |n: &&[u8]| owner(n).is_some_and(|p| p != 0 && group(p, &group_of) == me);
     match allowed(op) {
         Allowed::Services(names) => sender != 0 && names.iter().any(runs),
-        Allowed::AnyAdmitted => sender != 0,
+        Allowed::AnyAdmitted => sender != 0 && !SETTINGS.iter().any(runs),
         Allowed::Nobody => false,
     }
 }

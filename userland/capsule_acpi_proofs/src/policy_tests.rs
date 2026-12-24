@@ -29,7 +29,14 @@ const SERVICES: &[&[u8]] = &[
     b"driver.i2c_hid0",
     b"driver.ps2_kbd0",
     b"driver.gpio0",
+    b"app.settings",
+    b"app.settings.1",
+    b"app.settings.2",
 ];
+
+fn settings(name: &[u8]) -> bool {
+    name.starts_with(b"app.settings")
+}
 
 /// Every pid its own process: no threads.
 fn alone(_: u32) -> Option<u32> {
@@ -47,7 +54,7 @@ fn each_op_answers_its_services_and_no_other() {
             let sender = 100 + i as u32;
             let want = match allowed(op) {
                 Allowed::Services(names) => names.contains(name),
-                Allowed::AnyAdmitted => true,
+                Allowed::AnyAdmitted => !settings(name),
                 Allowed::Nobody => false,
             };
             assert_eq!(admits(op, sender, pid_of, alone), want, "op {op} from {:?}", name);
@@ -64,5 +71,21 @@ fn a_service_no_one_runs_admits_no_one() {
     for op in [3, 5, 8, 9, 11] {
         assert!(!admits(op, 100, nobody_runs, alone), "op {op}");
         assert!(!admits(op, 100, pid_zero, alone), "op {op}: an owner of pid 0 is no owner");
+    }
+}
+
+/// Settings, in any window and from any of its threads, reaches the read of
+/// the radio switch and no other op: none that writes, runs a method it
+/// names, moves a device's power or reaches sleep.
+#[test]
+fn settings_reaches_radio_switch_alone() {
+    for (i, name) in SERVICES.iter().enumerate().filter(|(_, n)| settings(n)) {
+        let pid = 100 + i as u32;
+        let thread = |p: u32| (p == 7000).then_some(pid);
+        for op in 0..=255u8 {
+            let want = op == 25;
+            assert_eq!(admits(op, pid, pid_of, alone), want, "op {op} from {:?}", name);
+            assert_eq!(admits(op, 7000, pid_of, thread), want, "op {op}, a thread of {:?}", name);
+        }
     }
 }
