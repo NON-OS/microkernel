@@ -97,6 +97,8 @@ mod dchid_event_tests;
 #[cfg(test)]
 mod dchid_frame_tests;
 #[cfg(test)]
+mod dchid_pad_tests;
+#[cfg(test)]
 mod dchid_pump_tests;
 #[cfg(test)]
 mod dchid_send_tests;
@@ -116,6 +118,8 @@ mod hwcap_tests;
 mod mtp_bring_up_tests;
 #[cfg(test)]
 mod packing_tests;
+#[cfg(test)]
+mod pad_firmware_tests;
 #[cfg(test)]
 mod rtkit_boot_tests;
 #[cfg(test)]

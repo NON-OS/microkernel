@@ -19,15 +19,20 @@
 //! and every interface descriptor and report goes into RELAY, the bounded
 //! channel the HID capsule reads; nothing here decodes HID. Polled, never
 //! from interrupt context, so a plain lock is enough. RELAY is made when
-//! MTP comes up and is that of the only producer.
+//! MTP comes up and is that of the only producer. After the transport the
+//! trackpad takes its step (dchid_pad.rs); its surface, once asked for, goes
+//! into RELAY too.
 
 use spin::Mutex;
 
+use super::super::dchid_pad::{Pad, Told};
 use super::super::dchid_pump::Pump;
 use super::super::dchid_start::Start;
-use super::super::hid_relay::Relay;
+use super::super::hid_relay::{Relay, KIND_FEATURE};
 use super::super::rtkit_session::{Event, SessionError};
 use super::driver::Mtp;
+use super::pad;
+use crate::sys::boot_log;
 
 /// The channel the HID capsule reads the HID bytes of MTP from; None until MTP
 /// is up.
@@ -46,12 +51,13 @@ pub struct Running {
     pub mtp: Mtp,
     pub hid: Start,
     pub pump: Pump,
+    pad: Pad,
 }
 
 impl Running {
     pub fn new(mtp: Mtp) -> Self {
         *RELAY.lock() = Some(Relay::default());
-        Running { mtp, hid: Start::default(), pump: Pump::default() }
+        Running { mtp, hid: Start::default(), pump: Pump::default(), pad: Pad::default() }
     }
 
     /// At monotonic time `now`, at most `rounds` RTKit messages served and
@@ -65,15 +71,28 @@ impl Running {
         }
         let mut relay = RELAY.lock();
         let mut push = |kind: u8, iface: u8, bytes: &[u8]| {
-            if let Some(r) = relay.as_mut() {
-                r.push(kind, iface, bytes);
-            }
+            relay.as_mut().is_some_and(|r| r.push(kind, iface, bytes))
         };
         for _ in 0..rounds {
-            let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, &mut push, |_| {});
+            let report = |kind: u8, iface: u8, bytes: &[u8]| {
+                push(kind, iface, bytes);
+            };
+            let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, report, |_| {});
             if !r.map_err(|_| PollError::Hid)? {
                 break;
             }
+        }
+        let memory = &mut self.mtp.memory;
+        match self.pad.step(&mut self.hid, now, |iface| pad::load(memory, iface)) {
+            Told::Nothing => {}
+            Told::Surface { iface, answer } => {
+                let kept = push(KIND_FEATURE, iface, answer.bytes());
+                match kept {
+                    true => boot_log::ok("MTP", pad::UP),
+                    false => boot_log::warn(pad::LOST),
+                }
+            }
+            Told::Off(off) => boot_log::warn(pad::why(off)),
         }
         Ok(())
     }

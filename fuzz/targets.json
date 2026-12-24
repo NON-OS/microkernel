@@ -1362,6 +1362,10 @@
     },
     {
       "crate": "userland/apple_proofs",
+      "target": "dchid_pad"
+    },
+    {
+      "crate": "userland/apple_proofs",
       "target": "dchid_pump"
     },
     {

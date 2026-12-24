@@ -45,3 +45,11 @@ fn the_reader_refuses_a_record_out_of_form() {
     assert_eq!(record(&[3, 1, 0, 0, 0, 0, 0, 0]), None, "no such kind");
     assert_eq!(record(&[2, 1, 0xfd, 0xff, 0, 0, 0, 0]), None, "past the longest");
 }
+
+#[test]
+fn a_feature_report_is_carried_as_one() {
+    let mut r = Relay::default();
+    assert!(r.push(KIND_FEATURE, 3, &[0xd9, 1]));
+    let out = r.take(64).unwrap();
+    assert_eq!(record(&out), Some((KIND_FEATURE, 3, 0, &[0xd9, 1][..])));
+}

@@ -15,8 +15,9 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | [`dchid_frame.rs`](../../src/arch/aarch64/apple/dchid_frame.rs#L77 "decode") | the packets of the HID transport: header, checksum, commands | no |
 | [`dchid_event.rs`](../../src/arch/aarch64/apple/dchid_event.rs#L60 "inbound"), `dchid_event_blocks.rs` | What a packet says: events about the transport, or a device report | no |
 | [`dchid_start.rs`](../../src/arch/aarch64/apple/dchid_start.rs#L31 "Start"), `dchid_start_cmd.rs`, `dchid_start_types.rs` | The start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
+| [`dchid_pad.rs`](../../src/arch/aarch64/apple/dchid_pad.rs#L90 "Pad"), `pad_firmware.rs` | The trackpad brought up once the transport is, with its firmware ([input-pad.md](input-pad.md)) | no |
 | [`dchid_pump.rs`](../../src/arch/aarch64/apple/dchid_pump.rs#L40 "Pump") | The transport run over the DockChannel: packets in and out, routed | no |
-| [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L49 "Relay") | The bounded channel that hands the descriptor of each interface and reports to the HID capsule | no |
+| [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L50 "Relay") | The bounded channel that hands the descriptor of each interface and reports to the HID capsule | no |
 
 ## What is shown, and what is not
 
@@ -38,13 +39,12 @@ Not yet shown:
 
 - the interrupt window of the DockChannel (0x14000 into the block,
   [`adt_mtp.rs:37`](../../nonos-apple-stage1/src/adt_mtp.rs#L37 "WINDOWS")), through which TX and RX are signalled;
-- the firmware of the trackpad, which the transport sends to the multi-touch
-  interface and which comes from macOS;
-- the keyboard and trackpad reports read through each interface HID
-  descriptor;
+- the firmware of the trackpad on a real trackpad: it comes from macOS, and
+  no step puts it beside the kernel yet ([firmware.md](firmware.md));
 - a run on the M5.
 
 ## Parts
 
 - [From the ADT to the HID capsule](input-path.md)
 - [Bringing MTP up, its packets, events and the start](input-mtp.md)
+- [Bringing the trackpad up](input-pad.md)
