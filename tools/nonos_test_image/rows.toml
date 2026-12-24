@@ -271,7 +271,9 @@ steps = "userland/capsule_acpi/test/thermal-passive.steps"
 machine = ["--lane", "acpi-thermal-passive"]
 # Its table changes what every row on the machine sees: no other row shares it.
 alone = true
-pass = ["line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "line:[ACPI] fan \\_SB_.FAN0 on", "line:[ACPI] Fan \\_SB_.FAN0 is on, turning at 1800 RPM", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
+# The lane's lid (lid-open.aml) is found and read: one lid, and never the
+# words for a lid that cannot be read.
+pass = ['regex:\[ACPI\] buttons power=\d+ sleep=\d+ lid=1', "none:Lid: the firmware does not say whether it is open", "line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "line:[ACPI] fan \\_SB_.FAN0 on", "line:[ACPI] Fan \\_SB_.FAN0 is on, turning at 1800 RPM", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
 
 [[row]]
 # Firmware code that never ends (the lane acpi-loop: two SSDTs QEMU adds,
@@ -284,7 +286,10 @@ steps = "userland/capsule_acpi/test/acpi-loop.steps"
 machine = ["--lane", "acpi-loop"]
 # Its tables change what every row on the machine sees: no other row shares it.
 alone = true
-pass = ["line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
+# On the same boot, a lid whose _LID and a battery whose _BST answer a string
+# (unread.aml, capsule_acpi/test/firmware_unread_ssdt.py): each is said in
+# plain words, and the battery told to the kernel as there, charge unknown.
+pass = ["line:[ACPI] Lid: the firmware does not say whether it is open, so closing it may not lock or blank the screen", "line:[ACPI] Battery: the firmware did not give the battery's charge (_BST)", "line:[ACPI] power battery=yes charge=unknown", "line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
 
 [[row]]
 # The ACPI service on one core and 256 MiB: it starts, ends its first publish
