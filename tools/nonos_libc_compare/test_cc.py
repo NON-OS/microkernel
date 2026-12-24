@@ -91,8 +91,9 @@ class Cc(unittest.TestCase):
         self.assertEqual(lines[review - 4:review], ["key:down", "wait:10", "key:ret", "wait:15"])
         out = rounds.steps(cc, 5, 1)
         commands = [l for l in out if l.startswith("type:cc-test")]
-        self.assertEqual(commands, ["type:cc-test 5"])
-        self.assertEqual(out[-1], UNTIL)
+        # The second run, run.links alone, follows the verdict of the first.
+        self.assertEqual(commands, ["type:cc-test 5", "type:cc-test 13"])
+        self.assertEqual(out[-4:], [UNTIL, "type:cc-test 13", "key:ret", "after:SUMMARY total:900"])
         with self.assertRaises(ValueError):
             rounds.steps(cc, 5, 2)
 
