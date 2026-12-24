@@ -39,7 +39,10 @@ pub fn word(p: &Power) -> u64 {
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
-        if let (Some(pc), Some(cap)) = (percent(i, s), i.last_full.or(i.design_capacity)) {
+        // Weighed by the capacity `percent` read against: a last full charge
+        // of zero, as worn batteries can report, falls back to the design.
+        let cap = i.last_full.filter(|f| *f > 0).or(i.design_capacity.filter(|d| *d > 0));
+        if let (Some(pc), Some(cap)) = (percent(i, s), cap) {
             left += u64::from(pc) * u64::from(cap);
             full += u64::from(cap);
         }
