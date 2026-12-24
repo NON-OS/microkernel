@@ -42,6 +42,9 @@ pub struct Load {
     pub(super) early_given: bool,
     /// How fast the payloads have been read so far.
     pub(super) rate: ReadRate,
+    /// Entries left out of this boot because the memory free could not hold
+    /// them; they stay on the disk as they are.
+    pub(super) short_of_memory: usize,
 }
 
 pub enum Step {

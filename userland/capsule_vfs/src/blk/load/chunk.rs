@@ -40,9 +40,19 @@ impl Load {
              * held the old buffer and one twice its size at once, so an entry
              * over 32 MiB wanted a free 64 MiB block beside its 32 MiB one,
              * and every finished entry kept up to twice its length.
+             *
+             * An entry the memory free cannot hold is left out of this boot
+             * and counted, and the walk goes on: it stays on the disk as it
+             * is, and the rest of the store loads. Failing the whole load
+             * for it left every package unavailable.
              */
-            let len = usize::try_from(entry.len).map_err(|_| BlkError::NoMemory)?;
-            self.data.try_reserve_exact(len).map_err(|_| BlkError::NoMemory)?;
+            let fits = usize::try_from(entry.len)
+                .is_ok_and(|len| self.data.try_reserve_exact(len).is_ok());
+            if !fits {
+                self.short_of_memory += 1;
+                self.idx += 1;
+                return Ok(());
+            }
         }
         if done >= entry.len {
             let entry = self.toc[self.idx].clone();

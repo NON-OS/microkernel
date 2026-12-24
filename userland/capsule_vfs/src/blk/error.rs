@@ -36,8 +36,6 @@ pub enum BlkError {
     Inval,
     BadContainer,
     Exists,
-    /// An entry's bytes do not fit in the heap: the store is refused whole.
-    NoMemory,
     /// The table is full, the load budget spent, or no free extent below
     /// the end of the store fits the payload.
     NoSpace,

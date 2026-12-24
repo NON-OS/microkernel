@@ -84,7 +84,6 @@ fn blk_errors_map_to_expected_errnos() {
     assert_eq!(map_blk_err(BlkError::Inval), EINVAL);
     assert_eq!(map_blk_err(BlkError::BadContainer), EUCLEAN);
     assert_eq!(map_blk_err(BlkError::NoSpace), ENOSPC);
-    assert_eq!(map_blk_err(BlkError::NoMemory), EINVAL);
 }
 
 /*
