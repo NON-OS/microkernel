@@ -4,12 +4,14 @@
  */
 
 //! Typing a Wi-Fi passphrase. The characters are held only in the panel's
-//! edit buffer, drawn masked, and wiped on join or on Escape.
+//! edit buffer, drawn masked, and wiped on join, on Escape or when the page
+//! is left; Tab shows or hides them and says which, never what they are.
 
 use nonos_app_skeleton::{EventOutcome, KEY_ENTER, KEY_ESC, KEY_TAB};
 
 use crate::settings::state::wifi::join::connect_selected;
 use crate::settings::state::wifi::pass::clear_passphrase;
+use crate::settings::state::wifi::pass_words::{say_pass, shown_words};
 use crate::settings::state::State;
 
 use super::on_event_wifi::repaint_after;
@@ -27,6 +29,7 @@ pub(super) fn on_passphrase_key(state: &mut State, code: u32) -> EventOutcome {
         // keyboard layout moved can be seen before joining.
         KEY_TAB => {
             state.wifi_pass.shown = !state.wifi_pass.shown;
+            say_pass(shown_words(state.wifi_pass.shown));
             EventOutcome::Repaint
         }
         KEY_BACKSPACE | KEY_DELETE => {

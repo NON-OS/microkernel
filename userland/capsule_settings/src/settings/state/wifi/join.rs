@@ -17,6 +17,7 @@
 use super::super::model::State;
 use super::answer::{hand_off, refuse_while_out};
 use super::pass::clear_passphrase;
+use super::pass_words::{say_pass, OPENED};
 use super::pending::{Pending, Work};
 use super::radio::radio_on;
 use super::refusal::{join_refusal, scan_refusal};
@@ -47,6 +48,7 @@ pub fn connect_selected(state: &mut State) {
         }
         clear_passphrase(state);
         state.wifi_pass.active = true;
+        say_pass(OPENED);
         return;
     }
     state.wifi.notice = None;

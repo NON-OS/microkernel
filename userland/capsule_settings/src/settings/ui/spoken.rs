@@ -47,6 +47,9 @@ use super::station_row::LABEL as STATION;
 /// What a value not yet read from the policy store is said as.
 pub const UNREAD: &str = "not read yet";
 
+/// What the row a passphrase is being typed on is said as.
+pub const TYPING: &str = "a passphrase is being typed";
+
 /// Every row of the open page that says something, one line each.
 pub fn page_lines(state: &State) -> Vec<String> {
     let mut lines = Vec::new();
@@ -160,6 +163,11 @@ pub fn connection_line(state: &State) -> String {
 /// A live row: its value, "not read yet" for the dash the page shows before
 /// it is asked, and the line under it when it warns or was not read.
 fn live_line(state: &State, label: &str, live: Live) -> String {
+    // The row the passphrase is typed on is said by what it is, never by
+    // what it shows: the passphrase, or as many stars as it has letters.
+    if matches!(live, Live::WifiJoin) && state.wifi_pass.active {
+        return format!("{label}: {TYPING}");
+    }
     let (value, tone) = resolve(state, live);
     let unread = value.as_str() == UNSEEN;
     let words = if unread { UNREAD } else { value.as_str() };

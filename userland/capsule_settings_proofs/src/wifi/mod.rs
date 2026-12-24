@@ -11,6 +11,9 @@ pub mod join_wire;
 pub mod network;
 #[path = "../../../nonos_wifi_client/src/wire.rs"]
 pub mod wire;
+// What the passphrase editor says, in fixed words only.
+#[path = "../../../capsule_settings/src/settings/state/wifi/pass_words.rs"]
+pub mod pass_words;
 // A scan or join asked for and run from the ticks of the panel.
 #[path = "../../../capsule_settings/src/settings/state/wifi/pending.rs"]
 pub mod pending;
