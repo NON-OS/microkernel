@@ -36,6 +36,7 @@ mod dma_snoops_caches;
 mod early_screen;
 #[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]
 pub mod fdt;
+mod firmware_cpus;
 mod firmware_entropy;
 pub mod firmware_table;
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
@@ -85,6 +86,7 @@ pub(crate) use dma_snoops_caches::{
     dma_snoops_caches, pci_dma_coherent, uncached_grants_need_uncached_frames,
 };
 pub(crate) use early_screen::early_screen;
+pub(crate) use firmware_cpus::firmware_lists_cpus;
 pub(crate) use firmware_entropy::firmware_entropy;
 pub use halt::halt_loop;
 pub use hv::*;
