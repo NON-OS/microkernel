@@ -19,9 +19,20 @@
 
 use super::super::dialog_kit::{border, fill};
 use super::super::dialog_text::line;
+use crate::render::measure_aa::measure_aa;
 use crate::render::ui_font::{px, top_y_centered, UI_PX};
 use crate::state::Context;
 use nonos_toolkit::theme::roles;
+
+/// The room for a hint inside a field: its width less the padding each side.
+fn room(r: (u32, u32, u32, u32)) -> u32 {
+    r.2.saturating_sub(2 * px(14))
+}
+
+/// Whether `hint` reads whole inside the field `r`.
+pub(super) fn holds(r: (u32, u32, u32, u32), hint: &str) -> bool {
+    measure_aa(hint, UI_PX) <= room(r)
+}
 
 pub(super) fn paint(ctx: &Context, r: (u32, u32, u32, u32), chars: usize, hint: &str, live: bool) {
     let (b, k) = (super::rect(r), roles());
@@ -30,7 +41,7 @@ pub(super) fn paint(ctx: &Context, r: (u32, u32, u32, u32), chars: usize, hint: 
     let pad = px(14);
     if chars == 0 {
         let y = top_y_centered(b.y, b.h, UI_PX);
-        line(ctx, b.x + pad, y, hint, k.quiet.argb(), UI_PX, b.w.saturating_sub(2 * pad));
+        line(ctx, b.x + pad, y, hint, k.quiet.argb(), UI_PX, room(r));
         return;
     }
     let (d, step) = (px(8), px(14));

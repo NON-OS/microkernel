@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the lock screen puts its clock, date, field and note on one
-//! output, in drawing pixels: `u` drawing pixels per logical pixel, and
-//! what the chosen Text size adds to each line (`Grow`). With nothing
+//! output, in drawing pixels: the display scale in quarters of a pixel,
+//! each logical size taken through it as the rest of the chrome takes its
+//! sizes (render/ui_font `px`), and what the chosen Text size adds to each
+//! line (`Grow`). With nothing
 //! added the layout is the one the usual size has always had; a taller
 //! line moves what is above the field up and makes the field taller by
 //! exactly its growth. The field shows a dot of a fixed size for each
@@ -37,17 +39,37 @@ pub struct Grow {
     pub ui: u32,
 }
 
-/// Drawing pixels per logical pixel, and the lines' growth.
+/// The display scale, the chosen Text size and the lines' growth.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Unit {
-    pub u: u32,
+    /// Drawing pixels per logical pixel, in quarters: 4 is one to one.
+    pub q: u32,
+    /// The chosen Text size, of `TEXT_ONE`: the prompt's widths grow by it,
+    /// so a line that fits it at the usual size fits it at every size.
+    pub text: u32,
     pub grow: Grow,
 }
 
-/// `u` with no growth: the usual text size.
+/// The Text size at which the prompt is as wide as it is drawn at the
+/// usual size (nonos_toolkit font::ttf::text_scale::ONE).
+pub const TEXT_ONE: u32 = 1024;
+
+impl Unit {
+    /// `v` logical pixels, to the nearest drawing pixel.
+    pub fn px(&self, v: u32) -> u32 {
+        (v * self.q.max(4) + 2) / 4
+    }
+
+    /// `v` logical pixels of a width that holds text, grown by the Text size.
+    pub fn wide(&self, v: u32) -> u32 {
+        (u64::from(self.px(v)) * u64::from(self.text.max(TEXT_ONE)) / u64::from(TEXT_ONE)) as u32
+    }
+}
+
+/// `u` whole drawing pixels per logical pixel at the usual text size.
 impl From<u32> for Unit {
     fn from(u: u32) -> Unit {
-        Unit { u, grow: Grow::default() }
+        Unit { q: 4 * u.max(1), text: TEXT_ONE, grow: Grow::default() }
     }
 }
 
@@ -68,17 +90,17 @@ pub struct Places {
 
 pub fn places(out: Rect4, at: impl Into<Unit>) -> Places {
     let (ox, oy, ow, oh) = out;
-    let Unit { u, grow: g } = at.into();
-    let u = u.max(1);
-    let w = (FIELD_W * u).min(ow.saturating_sub(2 * SIDE * u)).max(u.min(ow));
-    let h = (FIELD_H * u + g.ui).min(oh);
+    let at = at.into();
+    let (g, s) = (at.grow, |v: u32| at.px(v));
+    let w = s(FIELD_W).min(ow.saturating_sub(2 * s(SIDE))).max(s(1).min(ow));
+    let h = (s(FIELD_H) + g.ui).min(oh);
     let x = ox + (ow - w) / 2;
     let y = oy + oh.saturating_sub(h) / 2;
     Places {
-        time_y: y.saturating_sub(TIME_ABOVE * u + g.date + g.time).max(oy),
-        date_y: y.saturating_sub(DATE_ABOVE * u + g.date).max(oy),
+        time_y: y.saturating_sub(s(TIME_ABOVE) + g.date + g.time).max(oy),
+        date_y: y.saturating_sub(s(DATE_ABOVE) + g.date).max(oy),
         field: (x, y, w, h),
-        note_y: (y + h + NOTE_BELOW * u).min(oy + oh),
+        note_y: (y + h + s(NOTE_BELOW)).min(oy + oh),
     }
 }
 

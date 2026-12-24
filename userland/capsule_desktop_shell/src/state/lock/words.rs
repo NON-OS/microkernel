@@ -46,6 +46,9 @@ pub const SAVE: &str = "Save";
 pub const NEXT: &str = "Next";
 pub const NOT_NOW: &str = "Not now";
 pub const CANCEL: &str = "Cancel";
+/// The prompt's field, empty: "Press Enter for Next, Esc for Not now".
+pub const ENTER_FOR: &str = "Press Enter for";
+pub const ESC_FOR: &str = "Esc for";
 
 /// Toasts, each short enough that a toast shows it whole (server/lock).
 pub const SET_FIRST: &[u8] = b"To lock the screen, set a passphrase in Settings";

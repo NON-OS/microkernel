@@ -16,7 +16,9 @@
 
 //! The passphrase prompt on the first output, in drawing pixels: its panel,
 //! field and two buttons, the panel taller by what the chosen Text size adds
-//! to its title, its body lines, the field and the buttons.
+//! to its title, its body lines, the field and the buttons, and the panel
+//! and the buttons wider by the Text size itself, up to the screen less a
+//! margin, so their words read whole at every size.
 
 use super::{Rect4, Unit};
 
@@ -25,6 +27,9 @@ const PANEL_H: u32 = 340;
 const PAD: u32 = 22;
 const BTN_W: u32 = 130;
 const BTN_H: u32 = 36;
+/// What the prompt leaves of the screen each side when the Text size would
+/// make it wider than the screen.
+const MARGIN: u32 = 24;
 
 /// The passphrase prompt on the first output: its panel, field and two
 /// buttons (the step, then Not now or Cancel).
@@ -38,16 +43,17 @@ pub struct PromptPlaces {
 
 pub fn prompt(out: Rect4, at: impl Into<Unit>) -> PromptPlaces {
     let (ox, oy, ow, oh) = out;
-    let Unit { u, grow: g } = at.into();
-    let u = u.max(1);
+    let at: Unit = at.into();
+    let (g, s) = (at.grow, |v: u32| at.px(v));
     // The title, three body lines and the label, the field and the buttons.
-    let (pw, ph) = ((PANEL_W * u).min(ow), (PANEL_H * u + g.date + 6 * g.ui).min(oh));
+    let pw = at.wide(PANEL_W).min(ow.saturating_sub(2 * s(MARGIN))).max(s(PANEL_W).min(ow));
+    let ph = (s(PANEL_H) + g.date + 6 * g.ui).min(oh);
     let (px, py) = (ox + (ow - pw) / 2, oy + (oh - ph) / 2);
-    let pad = (PAD * u).min(pw / 4);
-    let (bw, bh) = ((BTN_W * u).min(pw / 2), (BTN_H * u + g.ui).min(ph / 4));
+    let pad = s(PAD).min(pw / 4);
+    let (bw, bh) = (at.wide(BTN_W).min(pw / 2), (s(BTN_H) + g.ui).min(ph / 4));
     let by = py + ph.saturating_sub(bh + pad);
     let mid = px + pw / 2;
-    let fh = (super::FIELD_H * u + g.ui).min(ph / 4);
+    let fh = (s(super::FIELD_H) + g.ui).min(ph / 4);
     let fy = by.saturating_sub(fh + pad * 2);
     PromptPlaces {
         panel: (px, py, pw, ph),
