@@ -63,6 +63,17 @@ pub mod request;
 #[path = "../../capsule_net_anon/src/server/socks/wire.rs"]
 pub mod wire;
 
+// A name on its way to an exit: the CONNECT the route link asks with, and
+// the BEGIN net.anon asks the exit with (name_route_tests).
+#[cfg(test)]
+extern crate alloc;
+#[cfg(test)]
+#[path = "../../capsule_net_anon/src/stream/begin.rs"]
+pub mod begin;
+#[cfg(test)]
+#[path = "../../nonos_route_link/src/socks.rs"]
+pub mod route_socks;
+
 // The header decode and the reply; not the handlers, the SOCKS front or the
 // receive loop.
 pub mod server;
@@ -73,6 +84,8 @@ mod cold_idle_tests;
 mod cold_wait_tests;
 #[cfg(test)]
 mod fetch_tests;
+#[cfg(test)]
+mod name_route_tests;
 #[cfg(test)]
 mod no_path_source_tests;
 #[cfg(test)]
