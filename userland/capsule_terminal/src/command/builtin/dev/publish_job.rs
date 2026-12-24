@@ -24,10 +24,12 @@ use alloc::string::String;
 use nonos_dev_listing::{key_id, APP_PREFIX};
 use nonos_devkey::Answer;
 use nonos_libc::mk_time_millis;
-use nonos_market_proto::OP_PUBLISH_LOCAL;
+use nonos_market_proto::{ReplyError, OP_PUBLISH_LOCAL};
 
 use super::super::market::call as market;
+use super::super::market::Failure;
 use super::publish_quote::{list, Kept};
+use super::publish_said::{said, HELD_THIS_BOOT};
 use crate::command::output::Output;
 use crate::jobs::JobProgress;
 
@@ -94,19 +96,19 @@ impl PublishJob {
 
 /// The sealed index handed to the market, and the line saying how it went.
 pub(super) fn listed(out: &mut Output<'_>, name: &str, key: &[u8; 32], index: &[u8]) -> i32 {
-    match market(OP_PUBLISH_LOCAL, index) {
-        Ok(_) => {
-            let id: String = key_id(key)[..8].iter().map(|b| format!("{b:02x}")).collect();
-            let line = format!(
-                "published {APP_PREFIX}{name} under Community, key {id}...; \
-                 approve the key in the Marketplace window to install it"
-            );
-            out.writeln(line.as_bytes());
-            0
-        }
+    let kept = match market(OP_PUBLISH_LOCAL, index) {
+        Ok(_) => true,
+        Err(Failure::Reply(ReplyError::Status(HELD_THIS_BOOT))) => false,
         Err(why) => {
             why.say(out, "the market keeps no such listing");
-            1
+            return 1;
         }
-    }
+    };
+    let id: String = key_id(key)[..8].iter().map(|b| format!("{b:02x}")).collect();
+    let line = format!(
+        "published {APP_PREFIX}{name} under Community, key {id}...; \
+         approve the key in the Marketplace window to install it"
+    );
+    out.writeln(said(&line, kept).as_bytes());
+    0
 }

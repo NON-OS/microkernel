@@ -26,13 +26,15 @@ use nonos_libc::mk_getpid;
 use super::plain::{encode_keys, listing_path, DIR, KEYS_PATH};
 use crate::boot_index::say;
 
-/// Keep `blob`, the index of `id` as it was published, for the next boot.
-pub fn save_listing(id: &str, blob: &[u8]) {
+/// Keep `blob`, the index of `id` as it was published, for the next boot;
+/// whether it reached the disk.
+pub fn save_listing(id: &str, blob: &[u8]) -> bool {
     match listing_path(id) {
-        Some(path) => {
-            keep(path.as_bytes(), blob, b"a local listing");
+        Some(path) => keep(path.as_bytes(), blob, b"a local listing"),
+        None => {
+            say(b"[MARKET] a local listing id is not a safe file name; kept this boot only\n");
+            false
         }
-        None => say(b"[MARKET] a local listing id is not a safe file name; kept this boot only\n"),
     }
 }
 

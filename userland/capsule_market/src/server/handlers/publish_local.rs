@@ -17,11 +17,13 @@
 //! `OP_PUBLISH_LOCAL`: a one-entry index a developer signed on this machine.
 //! The body is the index blob alone. Kept beside the operator catalogue and
 //! listed with it, never as signed by the operator (ingest/load/local.rs).
-//! A blob kept is written to the disk for the next boot (local_keep/).
+//! A blob kept is written to the disk for the next boot (local_keep/); a
+//! write that did not reach the disk is `E_IO`, the listing kept this boot
+//! only, as a trust is (trust_local.rs).
 
 use crate::ingest::{load_local, IngestError};
-use crate::local_keep::save_listing;
-use crate::protocol::{Request, E_EXIST, E_INVAL, E_KEYREJECTED, E_MSGSIZE, E_STALE};
+use crate::local_keep::{kept_status, save_listing};
+use crate::protocol::{Request, E_EXIST, E_INVAL, E_IO, E_KEYREJECTED, E_MSGSIZE, E_STALE};
 use crate::server::error::reply_status;
 use crate::store::{NotKept, Store};
 use crate::verify::Verifier;
@@ -37,12 +39,7 @@ pub(crate) fn handle<V: Verifier>(
         Ok(verified) => {
             let id = verified.index.entries.first().map(|e| e.listing_id.clone());
             match store.keep_local(verified) {
-                Ok(()) => {
-                    if let Some(id) = id {
-                        save_listing(&id, body);
-                    }
-                    0
-                }
+                Ok(()) => kept_status(id.is_none_or(|id| save_listing(&id, body)), E_IO),
                 Err(NotKept::Held) => E_EXIST,
                 Err(NotKept::Full) => E_MSGSIZE,
                 Err(NotKept::Stale) => E_STALE,
