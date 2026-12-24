@@ -2,14 +2,14 @@
  {
   "name": "fail-stops-run",
   "file": "tools/nonos_drive/batch.py",
-  "old": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    break",
-  "new": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    gone = \"stopped\"\n                    break"
+  "old": "                    status, failed, reason = \"fail\", i, why or \"did not happen\"\n                    break",
+  "new": "                    status, failed, reason = \"fail\", i, why or \"did not happen\"\n                    gone = \"stopped\"\n                    break"
  },
  {
   "name": "row-goes-on",
   "file": "tools/nonos_drive/batch.py",
-  "old": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    break",
-  "new": "                    status, failed, reason = \"fail\", i, \"did not happen\"\n                    continue"
+  "old": "                    status, failed, reason = \"fail\", i, why or \"did not happen\"\n                    break",
+  "new": "                    status, failed, reason = \"fail\", i, why or \"did not happen\"\n                    continue"
  },
  {
   "name": "error-ends-run",
@@ -74,8 +74,8 @@
  {
   "name": "expect-whole-log",
   "file": "tools/nonos_drive/batch.py",
-  "old": "ok = expect(serial, start, text, secs, monotonic, sleep)",
-  "new": "ok = expect(serial, 0, text, secs, monotonic, sleep)"
+  "old": "ok, why = expect_why(serial, start, text, secs, monotonic, sleep, tools)",
+  "new": "ok, why = expect_why(serial, 0, text, secs, monotonic, sleep, tools)"
  },
  {
   "name": "absent-whole-log",
@@ -214,5 +214,29 @@
   "file": "userland/capsule_install/e2e/steps.py",
   "old": "        start = os.path.getsize(serial)\n",
   "new": "        start = 0\n"
+ },
+ {
+  "name": "exit-of-any-tool",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "if m.group(1) != \"0\" and m.group(2) in tools:",
+  "new": "if m.group(1) != \"0\":"
+ },
+ {
+  "name": "exit-code-zero-ends",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "if m.group(1) != \"0\" and m.group(2) in tools:",
+  "new": "if m.group(2) in tools:"
+ },
+ {
+  "name": "exit-not-watched",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if (line := exited(printed, tools)):\n            return False, f\"its tool ended before {text!r}: {line}\"\n",
+  "new": ""
+ },
+ {
+  "name": "exit-not-the-reason",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "reason = \"fail\", i, why or \"did not happen\"",
+  "new": "reason = \"fail\", i, \"did not happen\""
  }
 ]
