@@ -262,6 +262,10 @@
       "target": "buttons"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "backlight"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
