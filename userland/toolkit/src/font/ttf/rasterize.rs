@@ -16,7 +16,7 @@
 
 use ab_glyph::{Font, Glyph, OutlinedGlyph, ScaleFont};
 
-use super::raster::{floor, Raster};
+use super::raster::{floor, Raster, MAX_GLYPH_AREA};
 
 /* How far a glyph's box is pushed out left and right, in pixels. */
 const PAD_PX: f32 = 1.0 / 16.0;
@@ -49,11 +49,15 @@ added before truncating each sample, so 0.5 rounds and 0.0 truncates. */
 pub(super) fn rasterize(og: &OutlinedGlyph, bias: f32) -> Option<Raster> {
     let bb = og.px_bounds();
     let (min_x, min_y) = (bb.min.x as i32, bb.min.y as i32);
-    let w = (bb.max.x as i32 - min_x).max(0) as u32;
-    let h = (bb.max.y as i32 - min_y).max(0) as u32;
-    if w == 0 || h == 0 {
+    // The box from the edges as the pixels land, in i64: two edges far apart
+    // differ by more than an i32 holds, and the box is held to the glyph cap
+    // here as well as by the caller.
+    let w = (i64::from(bb.max.x as i32) - i64::from(min_x)).max(0) as u64;
+    let h = (i64::from(bb.max.y as i32) - i64::from(min_y)).max(0) as u64;
+    if w == 0 || h == 0 || w.saturating_mul(h) > MAX_GLYPH_AREA {
         return None;
     }
+    let (w, h) = (w as u32, h as u32);
     let mut cov = alloc::vec![0u8; w as usize * h as usize];
     og.draw(|dx, dy, c| {
         if let Some(p) = cov.get_mut(dy as usize * w as usize + dx as usize) {

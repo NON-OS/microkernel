@@ -32,6 +32,8 @@ mod target;
 mod blend_tests;
 #[path = "clear_blend_tests.rs"]
 mod clear_blend_tests;
+#[path = "raster_tests.rs"]
+mod raster_tests;
 #[path = "store_tests.rs"]
 mod store_tests;
 #[path = "target_tests.rs"]
