@@ -60,16 +60,16 @@ started on the M5; this is shared by every row below that names a
 coprocessor.
 
 **A-NVMe.** Nodes: `ans@71600000`, `sart-ans@75C50000`
-(`sart,coastguard`, [`adt.tsv:127`](../hardware/apple-m5-j813-adt.tsv#L127 "sart")). Today: nothing on Apple; the NVMe driver capsule
-serves PCIe controllers. Missing: ANS brought up through RTKit, the SART
-that bounds the DMA of ANS (the `coastguard` variant is new to M5 and
-undocumented), and NVMe queues over the MMIO of ANS.
+(`sart,coastguard`, [`adt.tsv:127`](../hardware/apple-m5-j813-adt.tsv#L127 "sart")). Today: a driver core that
+can only read, held by a model and called by nothing ([ans.md](ans.md)); it
+has not run on an M5. Missing: the layout of the SART (the `coastguard`
+variant is new to M5 and undocumented), the registers of the M5 ANS, and
+the windows of both.
 macOS: `AppleANS3CGv2Controller` (IONVMeFamily) over `RTBuddy(ANS2)`, the
 APPLE SSD AP1024Z, with the data of the user on namespace `NS_01`
 (`IOEmbeddedNVMeBlockDevice`) and the namespaces of the Secure Enclave
-(`NS_02`, `NS_03`) beside it; an `NVMeSEPNotifier` is present. An ANS driver,
-once written, is to read and write `NS_01` alone and issue no command to
-another namespace.
+(`NS_02`, `NS_03`) beside it; an `NVMeSEPNotifier` is present. The driver
+core reads `NS_01` alone and has no command for another namespace.
 
 **A-FB.** iBoot leaves the panel lit and passes the
 framebuffer in its boot arguments. The ADT map gives the panel as
