@@ -16,7 +16,7 @@
 
 use uefi::prelude::*;
 
-use crate::kernel_verify::CryptoVerifyResult;
+use crate::kernel_verify::{first_fault, CryptoVerifyResult, KernelFault};
 use crate::menu::SecurityMode;
 
 use super::error::{
@@ -30,15 +30,12 @@ pub fn verify_signature(
     mode: SecurityMode,
     gop: bool,
 ) {
-    if res.lacks_stark {
-        handle_no_stark(st, gop);
-    } else if !res.signature_present {
-        handle_no_signature(st, mode, gop);
-    } else if !res.signature_valid {
-        handle_invalid_signature(st, mode, gop);
-    } else if !res.kernel_attested() {
-        handle_failed_attestation(st, gop);
-    } else {
-        handle_valid_signature(gop);
+    let (signed, valid) = (res.signature_present, res.signature_valid);
+    match first_fault(res.lacks_stark, signed, valid, res.kernel_attested()) {
+        Some(KernelFault::NoStark) => handle_no_stark(st, gop),
+        Some(KernelFault::NotSigned) => handle_no_signature(st, mode, gop),
+        Some(KernelFault::BadSignature) => handle_invalid_signature(st, mode, gop),
+        Some(KernelFault::NotAttested) => handle_failed_attestation(st, gop),
+        None => handle_valid_signature(gop),
     }
 }
