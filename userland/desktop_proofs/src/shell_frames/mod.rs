@@ -44,7 +44,8 @@ pub mod shadow_reach;
 
 // The toast queue, whose generation tells the shell when its chrome frame
 // no longer shows the toasts it holds. A toast's tone is marked through
-// `crate::sound`, which plays nothing here.
+// `crate::sound`, which plays nothing here, and what it says to a screen
+// reader is kept there for a test to read back.
 #[path = "."]
 pub mod toast_state {
     pub use crate::store_state::NotifyLevel;
@@ -55,7 +56,26 @@ pub mod toast_state {
 }
 
 pub mod sound {
+    use std::cell::RefCell;
+
     pub fn mark(_level: crate::toast_state::NotifyLevel) {}
+
+    std::thread_local! {
+        static SAID: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
+    }
+
+    /// The held log a screen reader reads, as the lines said to it on this
+    /// thread, kept for a test to read back.
+    pub fn speak(line: &[u8]) {
+        SAID.with(|s| s.borrow_mut().push(line.to_vec()));
+    }
+
+    /// The lines said since the last call, oldest first.
+    pub fn said() -> Vec<String> {
+        SAID.with(|s| {
+            s.borrow_mut().drain(..).map(|l| String::from_utf8_lossy(&l).into_owned()).collect()
+        })
+    }
 }
 
 #[path = "../../../capsule_desktop_shell/src/vfs_client/constants.rs"]

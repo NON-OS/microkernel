@@ -20,6 +20,7 @@ under `src/runner/tests/`.
 | `frame_scale_tests` | the frame of a window at the display scale of the shell: title bar, buttons, border and title grow by the rounding of the shell, each button answers where it is painted, the drag still tells the bar from the border, and a window grows by the frame so its content keeps its size |
 | `delivery_tests` | app_skeleton `parse_delivery` takes any frame without a panic and yields an event only from a whole NINP frame with a known kind |
 | `tray_share_tests` | the tray of the desktop shell holds each client to half and removes the items of clients that ended (`capsule_desktop_shell/src/state/tray/`) |
+| `toast_spoken_tests` | each toast as a screen reader hears it, on the held log as it goes up: `[TOAST]`, its level, its words as the panel shows them, then how many others are up; a repeat still up is not said again, and a state put up in place of another is said as its new value (`capsule_desktop_shell/src/state/toast/spoken.rs`) |
 | `close_line_tests` | the `[WIN-CLOSE]` line the shell says on the serial when a window closes, by its own button or the end of its app (`capsule_desktop_shell/src/server/close_line.rs`): the label, pid and window, and always one line |
 
 Run: `cargo test` in this directory. The desktop is described in
