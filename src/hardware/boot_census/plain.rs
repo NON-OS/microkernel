@@ -82,6 +82,18 @@ fn thermal(up: bool, why: Option<Why>) -> &'static str {
     }
 }
 
+/// The thermal row's second sentence, from the last thermal word the ACPI
+/// service sent: whether a zone is over its critical or its hot
+/// temperature. None with no word under three minutes old, or one with
+/// neither: the row's own sentence then says all there is.
+pub(crate) fn thermal_now(word: Option<(bool, bool)>) -> Option<&'static str> {
+    match word? {
+        (_, true) => Some("A thermal zone is over its critical temperature"),
+        (true, false) => Some("A thermal zone is over its hot temperature, below its critical one"),
+        (false, false) => None,
+    }
+}
+
 /// The census summary in a sentence, said after its `[CENSUS] summary` line:
 /// whether every device it expected came up. Where some did not, their count
 /// is said before `NOT_UP`.
