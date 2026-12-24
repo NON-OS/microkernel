@@ -46,4 +46,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "osc_dsm"
+path = "fuzz_targets/osc_dsm.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

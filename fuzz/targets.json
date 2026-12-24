@@ -246,6 +246,10 @@
       "target": "apei"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "osc_dsm"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },

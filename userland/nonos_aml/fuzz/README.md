@@ -2,7 +2,8 @@
 
 cargo-fuzz targets for the AML that capsule_acpi runs over firmware tables, in
 [nonos_aml](../README.md): the definition block, the parser, the loader and the interpreter, with
-region reads answered from the input; and for the APEI error tables and records it reads
+region reads answered from the input; for the APEI error tables and records it reads; and for
+firmware's answers to `_OSC` and to function 0 of a `_DSM`
 ([`Cargo.toml:17`](Cargo.toml#L17 "AML"), [`Cargo.toml:33`](Cargo.toml#L33 "nonos_aml")).
 
 ## Targets
@@ -11,6 +12,7 @@ region reads answered from the input; and for the APEI error tables and records 
 |---|---|---|
 | [`aml`](fuzz_targets/aml.rs#L43 "fuzz_target!(") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 | [`apei`](fuzz_targets/apei.rs#L53 "fuzz_target!(") | Any bytes as the APEI tables and records firmware leaves capsule_acpi, through [`hest`](../src/apei/hest.rs#L55 "pub fn hest"), `bert`, [`parse_block`](../src/apei/block.rs#L56 "pub fn parse_block") and `record`: none panics; a HEST gives no more sources than it counts or than 256, of known types only, a GHES only for types 9 and 10; a BERT names a region only when its address and length are set ([`apei.rs:87`](fuzz_targets/apei.rs#L87 "the boot error region")); an error status block is taken exactly when its data length fits, its entries the bytes laid end to end at their places, at most 64 ([`apei.rs:98`](fuzz_targets/apei.rs#L98 "the entries at their places")). | nightly ([list](../../../fuzz/targets.json)) |
+| [`osc_dsm`](fuzz_targets/osc_dsm.rs#L84 "fuzz_target!(") | Any answer firmware gives `_OSC` or function 0 of a `_DSM`, of any shape and up to 4 KiB, through [`offer_then_claim`](../src/platform/osc_claim.rs#L30 "pub fn offer_then_claim"), `negotiate`, [`offered_mask`](../src/platform/dsm_mask.rs#L28 "pub fn offered_mask") and `offers`: none panics; an `_OSC` calls firmware at most twice, the query flag first and a status of zero with the commit, keeps as many words as it sent and no capability bit not asked, claimed or offered ([`osc_dsm.rs:106`](fuzz_targets/osc_dsm.rs#L106 "granted")), and refuses a failed status; a mask offers nothing without bit 0 and reads no byte past the eighth ([`osc_dsm.rs:124`](fuzz_targets/osc_dsm.rs#L124 "the eighth")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
