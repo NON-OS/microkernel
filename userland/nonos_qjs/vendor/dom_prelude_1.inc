@@ -48,7 +48,10 @@
     "cur=0;}"
     "return n;};"
     /* The same User-Agent every request sends (http/request.rs in the
-     * browser), so a page that reads it agrees with what the server saw. */
+     * browser), so a page that reads it agrees with what the server saw.
+     * hardwareConcurrency is one fixed count on every machine, as the
+     * fingerprint-resisting browsers give it, never the cores this one has. */
     "globalThis.navigator={userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) "
     "Gecko/20100101 Firefox/128.0',appVersion:'5.0 (Windows)',platform:'Win32',"
-    "vendor:'',product:'Gecko',language:'en-US',languages:['en-US','en'],cookieEnabled:true};"
+    "vendor:'',product:'Gecko',language:'en-US',languages:['en-US','en'],cookieEnabled:true,"
+    "hardwareConcurrency:2};"
