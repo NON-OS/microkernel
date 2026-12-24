@@ -27,5 +27,5 @@ mod types;
 pub use held::{forget as forget_sets, FORWARDED, REPLIES};
 pub use message::{reply_message, Reply};
 pub use open::open_reply;
-pub use reassemble::{Collected, Reassembly};
+pub use reassemble::{Collected, Reassembly, MESSAGE_MAX};
 pub use types::RECIPIENT_BYTES;

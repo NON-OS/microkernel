@@ -18,6 +18,7 @@
 
 use alloc::vec::Vec;
 
+use crate::reply::MESSAGE_MAX;
 use crate::state::{RX_DEPTH, TABLE};
 use crate::trace;
 
@@ -52,4 +53,11 @@ pub(super) fn deliver(owner: u64, body: &[u8]) {
             );
         }
     }
+}
+
+/// Whether the session with serial `owner` would take the largest message
+/// mail rebuilds to (`MESSAGE_MAX`) with nothing it holds dropped for it; a
+/// session that closed takes nothing.
+pub(super) fn has_room(owner: u64) -> bool {
+    TABLE.lock().with_serial(owner, |session| session.room_for(MESSAGE_MAX)).unwrap_or(false)
 }

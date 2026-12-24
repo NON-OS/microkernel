@@ -25,6 +25,12 @@ impl Session {
         let _ = self.rx.push(body);
     }
 
+    /// Whether a message of `len` bytes would reach the reader with no
+    /// older one dropped for it.
+    pub fn room_for(&self, len: usize) -> bool {
+        self.rx.room_for(len)
+    }
+
     /// Messages and bytes waiting for the reader.
     pub fn backlog(&self) -> (usize, usize) {
         (self.rx.len(), self.rx.bytes())
