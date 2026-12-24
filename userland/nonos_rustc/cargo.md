@@ -1,8 +1,7 @@
 # cargo in the process of rustc-test
 
-For someone changing or checking rustc-test (`userland/nonos_rustc`): what
-it starts, what cargo in it sees, what a command cargo hands it meets
-before rustc runs, and how the program it carries gets its mode. The
+For someone changing or checking rustc-test (`userland/nonos_rustc`): what it starts, what cargo in it sees,
+what a command cargo hands it meets before rustc runs, and how the program it carries gets its mode. The
 confinement is condition T3 of the rustc page of ADR 0006
 ([fourth review page](../../adr/0006-clang-lld-image-bound-review-4.md)).
 
@@ -24,15 +23,16 @@ theirs. It would hand the script its jobserver, whose pre_exec hook turns
 std to fork and exec, and the first call of that route, a
 `SOCK_SEQPACKET` socket pair, fails ESOCKTNOSUPPORT on the NONOS C
 library ([`unix.c:36`](../nonos_musl/overlay/src/nonos/unix.c#L36 "ESOCKTNOSUPPORT")),
-which has no fork. So rustc-test sets the flag of patch 0009 ([`cargo_lib.rs:73`](drive/cargo_lib.rs#L73 "SPAWN_WITHOUT_FORK")) and
-the script gets no jobserver; with one job it needs none. The flag and the probe hook are the same for every
+which has no fork. So rustc-test sets the flag of patch 0009 ([`cargo_lib.rs:79`](drive/cargo_lib.rs#L79 "SPAWN_WITHOUT_FORK")) and
+the script gets no jobserver; with one job it needs none. The flag and the two hooks are the same for every
 build; the rustc of a build is held by it alone and let go at its end, however it ends ([`slot.rs:27`](drive/slot.rs#L27 "hold")),
-so one process runs any number of builds in turn, one at a time.
+so one process runs any number of builds in turn, one at a time. Each build goes into `<run>/child/cargo/<name>`, and the hook of
+patch 0010 roots each script at its unit directory there, with a copy `pkg/` of its sources ([`unit_root.rs:21`](drive/unit_root.rs#L21 "root")).
 
 ## What cargo sees
 
 cargo is given four variables of its own
-([`cargo_lib.rs:97`](drive/cargo_lib.rs#L97 "set_env")): `RUSTC` and
+([`cargo_lib.rs:104`](drive/cargo_lib.rs#L104 "set_env")): `RUSTC` and
 `CARGO`, rustc-test itself, the program each command must name (on NONOS,
 with no `/proc/self/exe`, the image of argv[0], `drive/program.rs`);
 `CARGO_HOME` under `out/`; and the rustflags. A build script still inherits the variables of the process,
@@ -40,28 +40,28 @@ and rustc and rust-lld run in it and read them, so the build is refused
 before cargo starts when the process holds a variable step 2 refuses,
 `__CARGO_TEST_ROOT`, which moves the search stop, or `RUSTC_ICE`,
 `RUSTC_OVERRIDE_VERSION_STRING` or `RUSTC_LOG`, which the rustc here reads
-([`cargo_lib.rs:53`](drive/cargo_lib.rs#L53 "check")), and when it hands
+([`cargo_lib.rs:54`](drive/cargo_lib.rs#L54 "check")), and when it hands
 down a jobserver, which would run more than one job, or the crate asks
 for build-std, whose probe is a child
-([`cargo_lib.rs:100`](drive/cargo_lib.rs#L100 "jobserver")).
+([`cargo_lib.rs:108`](drive/cargo_lib.rs#L108 "jobserver")).
 
 A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
 On Linux rustc-test answers `--version` alone, as rustc would, and gives
 anything else started under cargo a refusal
-([`main.rs:63`](drive/main.rs#L63 "CARGO_PKG_NAME")), so the probe anyhow
+([`main.rs:70`](drive/main.rs#L70 "CARGO_PKG_NAME")), so the probe anyhow
 compiles fails on both and the version serde, serde_core and zmij read
 sets none of their cfgs. cargo reads no configuration above the crate,
 runs offline and locked with one job, and writes what it prints to
-`out/cargo.log` ([`cargo_lib.rs:49`](drive/cargo_lib.rs#L49 "build")),
+`out/cargo.log` ([`cargo_lib.rs:50`](drive/cargo_lib.rs#L50 "build")),
 the diagnostics of rustc among it. A failed `rg.build` records the last
 32 lines of that log that are not blank, each cut to 160 characters, so
 the error of rustc and the lines of the linker under it reach the serial
 console in one bounded line
-([`steps.rs:85`](drive/steps.rs#L85 "LOG_LINES")).
+([`steps.rs:87`](drive/steps.rs#L87 "LOG_LINES")).
 
 ## What a command meets before rustc runs
 
-In this order ([`cargo_rustc.rs:50`](drive/cargo_rustc.rs#L50 "line")):
+In this order ([`cargo_rustc.rs:53`](drive/cargo_rustc.rs#L53 "line")):
 
 1. A program other than that `RUSTC` is refused, EPERM; a probe is held to
    `-vV` or a `--print` of the crate `___` read from `-`
@@ -105,7 +105,7 @@ rustc then runs in the directory cargo set, with stdin an empty file and stdout 
 files that go back to cargo line by line, as from a child ([`streams.rs:93`](drive/streams.rs#L93 "captured")), each read
 back to at most 16 MiB, a call past that failing
 ([`streams.rs:34`](drive/streams.rs#L34 "KEPT")), one call at a time
-([`cargo_rustc.rs:79`](drive/cargo_rustc.rs#L79 "ONE_CALL")). A
+([`cargo_rustc.rs:82`](drive/cargo_rustc.rs#L82 "ONE_CALL")). A
 panic of the compiler is its exit code 101
 ([`compile.rs:44`](drive/compile.rs#L44 "driver")); an exit or abort
 inside rustc ends rustc-test with it, and no later step runs. rustc-test

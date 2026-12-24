@@ -16,7 +16,7 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::config::Config;
-use crate::{cargo_lib, compile, elf, run, vendor};
+use crate::{cargo_lib, cargo_target, compile, elf, run, vendor};
 
 /// A step, given the work directory and the child directory of its index.
 type Step = fn(&Config, &Path, &Path) -> Result<String, String>;
@@ -31,7 +31,7 @@ const STEPS: [(&str, Step); 9] = [
     }),
     ("rg.vendor", |_, _, _| vendor::check(Path::new("work/rg"))),
     ("rg.build", |cfg, work, _| rg_build(cfg, work)),
-    ("rg.elf", |cfg, _, _| elf::static_pie(&rg(cfg))),
+    ("rg.elf", |cfg, work, _| elf::static_pie(&rg(cfg, work)?)),
     ("rg.search", |cfg, work, child| {
         rg_run(cfg, work, child, &["-n", "-i", "nonos", "work/fixture"], "work/search.expected")
     }),
@@ -74,9 +74,11 @@ fn hello_link(cfg: &Config) -> Result<String, String> {
     compile::step(cfg, &args, "out/hello")
 }
 
-/// Where cargo puts the ripgrep it builds for the target.
-fn rg(cfg: &Config) -> String {
-    format!("out/rg/{}/release/rg", cfg.target)
+/// Where cargo puts the ripgrep it builds for the target: below the
+/// target directory of the build `rg` in the run (cargo_target.rs).
+fn rg(cfg: &Config, work: &Path) -> Result<String, String> {
+    let dir = cargo_target::place(work, "rg")?.dir;
+    Ok(format!("{}/{}/release/rg", dir.display(), cfg.target))
 }
 
 /// The most lines of cargo.log a failed build records, and the most
@@ -86,14 +88,15 @@ const LOG_LINES: usize = 32;
 const LOG_WIDTH: usize = 160;
 
 fn rg_build(cfg: &Config, work: &Path) -> Result<String, String> {
-    if let Err(why) = cargo_lib::build(cfg, work, Path::new("work/rg"), &work.join("out/rg")) {
+    if let Err(why) = cargo_lib::build(cfg, work, Path::new("work/rg"), "rg") {
         let log = std::fs::read(work.join(cargo_lib::LOG)).unwrap_or_default();
         return Err(format!("{why} | {}", run::last(&log, LOG_LINES, LOG_WIDTH)));
     }
-    if Path::new(&rg(cfg)).is_file() {
+    let rg = rg(cfg, work)?;
+    if Path::new(&rg).is_file() {
         Ok(String::new())
     } else {
-        Err(format!("cargo made no {}", rg(cfg)))
+        Err(format!("cargo made no {rg}"))
     }
 }
 
@@ -105,7 +108,7 @@ fn rg_run(
     args: &[&str],
     expected: &str,
 ) -> Result<String, String> {
-    let mut cmd = Command::new(work.join(rg(cfg)));
+    let mut cmd = Command::new(rg(cfg, work)?);
     cmd.args(["--sort", "path", "--color", "never"]).args(args);
     run::expect(run::in_child(&mut cmd, child, &["work/fixture"])?, expected)
 }

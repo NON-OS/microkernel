@@ -59,7 +59,7 @@ and a well-formed one goes to the arm of unit 8
 all before the hold
 ([`call.rs:78`](../src/syscall/microkernel/proc_spawn/call.rs#L78 "hold")).
 rustc-test refuses the link steering of T3 before rustc runs
-([`cargo_rustc.rs:50`](../userland/nonos_rustc/drive/cargo_rustc.rs#L50 "line")).
+([`cargo_rustc.rs:53`](../userland/nonos_rustc/drive/cargo_rustc.rs#L53 "line")).
 
 ## Why a store route
 

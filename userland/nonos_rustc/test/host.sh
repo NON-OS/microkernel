@@ -5,7 +5,7 @@
 #
 # The Linux reference of rustc-test: the same program (drive/), built on
 # the build machine by the pinned nightly against its rustc_driver and the
-# cargo of the pinned source with patch 0005, runs the same steps on the
+# cargo of the pinned source with its patches, runs the same steps on the
 # same pack, for the host target as a static PIE of glibc. Its records are
 # what a booted run is held to (rustc-test.expected, python3 -m
 # nonos_libc_compare --suite rustc).
@@ -34,18 +34,21 @@ DEV="${RUSTC_DEV_LIB:-$SR/lib/rustlib/$HOST/lib}"
 ls "$DEV"/librustc_interface-*.rmeta > /dev/null 2>&1 \
 	|| { echo "host.sh: no rustc-dev in $DEV (rustup component add rustc-dev, or RUSTC_DEV_LIB)" >&2; exit 1; }
 
-# cargo as a library: the source held to its sha256, patch 0005 applied once
-# per unpacked tree, which is unpacked again when the patch changes.
+# cargo as a library: the source held to its sha256, the patches of cargo
+# that drive/ names applied once per unpacked tree, in order, which is
+# unpacked again when any of them changes.
 CACHE="${NONOS_SRC_CACHE:-$ROOT/target/src-cache}"
-PATCH="$HERE/../patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch"
-PATCHED="$(sha256sum < "$PATCH" | cut -c1-64)"
+CARGO_PATCHES=(0005-rustc-probes-in-process-for-a-host-with-no-children.patch
+	0009-build-scripts-by-posix-spawn-for-a-host-with-no-fork.patch
+	0010-build-scripts-rooted-at-their-unit-for-a-rooted-host.patch)
+PATCHED="$(for p in "${CARGO_PATCHES[@]}"; do cat "$HERE/../patches/$p"; done | sha256sum | cut -c1-64)"
 SRC="$(py nonos_rustc src "$CACHE" "$OUT")"
 if [ -f "$SRC/.nonos-cargo-patched" ] && [ "$(cat "$SRC/.nonos-cargo-patched")" != "$PATCHED" ]; then
 	rm -rf "$SRC"
 	SRC="$(py nonos_rustc src "$CACHE" "$OUT")"
 fi
 if [ ! -f "$SRC/.nonos-cargo-patched" ]; then
-	patch -d "$SRC" -p1 -f -F 0 < "$PATCH" > /dev/null
+	for p in "${CARGO_PATCHES[@]}"; do patch -d "$SRC" -p1 -f -F 0 < "$HERE/../patches/$p" > /dev/null; done
 	echo "$PATCHED" > "$SRC/.nonos-cargo-patched"
 fi
 (cd "$SRC" && cargo build --manifest-path src/tools/cargo/Cargo.toml --lib --offline --locked --release \

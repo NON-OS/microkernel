@@ -18,20 +18,23 @@ use std::sync::Mutex;
 use cargo::CargoResult;
 use cargo_util::ProcessBuilder;
 
+use crate::cargo_target::Target;
 use crate::config::{runtime_object, Config};
 use crate::slot::Slot;
 use crate::{compile, confine, streams};
 
 /// What the rustc of cargo runs with: the configuration, the RUSTC cargo
-/// was given, and the absolute directory the calls write their streams in.
+/// was given, the absolute directory the calls write their streams in, and
+/// the run and target directory of the build (cargo_target.rs).
 pub struct Rustc {
     pub cfg: Config,
     pub program: PathBuf,
     pub calls: PathBuf,
+    pub target: Target,
 }
 
-/// Held by each build while cargo runs (slot.rs): the probe hook is a
-/// plain `fn`.
+/// Held by each build while cargo runs (slot.rs): the probe hook and the
+/// root hook of a build script (unit_root.rs) are plain `fn`s.
 pub static RUSTC: Slot<Rustc> = Slot::new();
 
 pub fn refused<T>(why: &str) -> CargoResult<T> {
