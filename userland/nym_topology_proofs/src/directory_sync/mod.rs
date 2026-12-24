@@ -19,3 +19,6 @@ pub mod https;
 pub mod live;
 #[path = "../../../capsule_net_nym/src/directory_sync/requesters.rs"]
 pub mod requesters;
+/// Why a TLS session was refused, in words (tls_words_tests).
+#[path = "../../../capsule_net_nym/src/directory_sync/tls_words.rs"]
+pub mod tls_words;

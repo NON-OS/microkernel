@@ -23,18 +23,25 @@ use nonos_tls::SessionError;
 pub(super) fn stage(raw: &Result<Vec<u8>, SessionError>) -> u64 {
     match raw {
         Ok(body) => body.len() as u64,
-        Err(SessionError::Init) => 1,
+        Err(why) => of(why),
+    }
+}
+
+/// The stage a session that failed with `why` gave up at.
+pub(crate) fn of(why: &SessionError) -> u64 {
+    match why {
+        SessionError::Init => 1,
         // Reported as the socket stage, as before TooSlow was named.
-        Err(SessionError::Io | SessionError::TooSlow) => 2,
-        Err(SessionError::Handshake) => 3,
-        Err(SessionError::Certificate) => 4,
-        Err(SessionError::TooLarge) => 5,
-        Err(SessionError::RetryUnsupported) => 6,
+        SessionError::Io | SessionError::TooSlow => 2,
+        SessionError::Handshake => 3,
+        SessionError::Certificate => 4,
+        SessionError::TooLarge => 5,
+        SessionError::RetryUnsupported => 6,
         /*
          * The peer's own description, offset past the stage numbers above so
          * a reader can tell an alert from a stage this client gave up at.
          */
-        Err(SessionError::PeerAlert(description)) => 100 + *description as u64,
+        SessionError::PeerAlert(description) => 100 + *description as u64,
     }
 }
 

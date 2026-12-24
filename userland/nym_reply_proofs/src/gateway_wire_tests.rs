@@ -39,7 +39,7 @@ fn a_refused_handshake_leaves_no_way_to_the_socket() {
     REFUSE.store(true, Ordering::SeqCst);
     let opened = wire::open(0, 103, b"gw.example.net");
     REFUSE.store(false, Ordering::SeqCst);
-    assert_eq!(opened, Err(E_GATEWAY_PROTO));
+    assert!(opened.is_err(), "a refused handshake opens nothing");
     assert_eq!(wire::send_all(0, 103, UPGRADE), Err(E_GATEWAY_PROTO));
     let sent = written(103);
     assert_eq!(sent.len(), 1, "the hello alone");

@@ -62,10 +62,10 @@ impl Io for Socket {
 }
 
 /// Open TLS to `host` over an established stream, before anything else is
-/// written on it. A chain that does not verify for `host` ends it here.
-pub fn open(tcp_port: u32, stream: u32, host: &[u8]) -> Result<(), u16> {
-    let tls =
-        connect(&mut Socket { tcp_port, stream }, host, rtc_now()).map_err(|_| E_GATEWAY_PROTO)?;
+/// written on it. A chain that does not verify for `host` ends it here, and
+/// the caller is told why (establish.rs says it in words).
+pub fn open(tcp_port: u32, stream: u32, host: &[u8]) -> Result<(), SessionError> {
+    let tls = connect(&mut Socket { tcp_port, stream }, host, rtc_now())?;
     let mut sessions = SESSIONS.lock();
     sessions.retain(|s| s.stream != stream);
     sessions.push(Session { stream, tls, held: Vec::new() });
