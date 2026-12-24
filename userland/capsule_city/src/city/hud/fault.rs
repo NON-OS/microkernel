@@ -46,7 +46,7 @@ pub fn lines(text: &str, width: u32) -> Vec<String> {
 pub fn rect(width: u32, height: u32, n: usize, widest: u32) -> super::layout::Rect {
     let keys = super::keys::band(width);
     let tall = 28 + 18 * n.saturating_sub(1) as u32;
-    let y = height.saturating_sub(margin() + super::slider::height() + px(keys + 8 + tall));
+    let y = height.saturating_sub(margin() + super::slider::height(width) + px(keys + 8 + tall));
     (margin(), y.max(margin()), widest + pad() * 2, px(tall))
 }
 

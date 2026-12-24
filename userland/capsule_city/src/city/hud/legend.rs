@@ -52,8 +52,9 @@ pub fn height(lines: usize) -> u32 {
 pub fn paint(fb: &mut PaintBuffer) {
     let h = height(LINES.len());
     let keys = super::keys::band(fb.width);
-    let y =
-        fb.height.saturating_sub(h + margin() + px(keys + 12) + super::slider::height() + px(8));
+    let y = fb
+        .height
+        .saturating_sub(h + margin() + px(keys + 12) + super::slider::height(fb.width) + px(8));
     paint_lines(fb, (margin(), y), 0..LINES.len());
 }
 

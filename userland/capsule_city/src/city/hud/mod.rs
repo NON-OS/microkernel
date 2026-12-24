@@ -36,7 +36,7 @@ mod state;
 mod street;
 pub(crate) mod style;
 mod tags;
-mod top;
+pub(crate) mod top;
 pub mod words;
 pub(crate) mod work;
 

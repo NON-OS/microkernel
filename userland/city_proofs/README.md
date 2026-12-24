@@ -87,6 +87,14 @@ The city drawn on the host through the shipping code (`nonos_city`).
     many lines as the width needs, and it grows upward from just over the
     slider, inside the window; no word is lost. On one line it is drawn
     where it always was. Three frames are held to one SHA-256 each.
+  - `tile_sizes.rs`: the City in a narrow window, such as half a screen the
+    window manager tiles, at every text size and every width from 480 to
+    1920. The card of the modes is no wider than the window and its chips
+    take a second row where they need one; the slider puts its words under
+    the track where beside it the track would be too short. Every word stays
+    inside, and the card and the slider never meet. From 1280 wide up both
+    are drawn as they always were. Three frames at 640x720 are held to one
+    SHA-256 each.
 - `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
   `cargo run --release --example bench [WxH]`.
 

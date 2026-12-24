@@ -40,13 +40,14 @@ pub fn foot() -> u32 {
 
 /// The foot on a screen `width` wide, where the keys may take more lines.
 pub fn foot_at(width: u32) -> u32 {
-    margin() + slider::height() + px(super::keys::band(width) + 10 + HIGH + 8)
+    margin() + slider::height(width) + px(super::keys::band(width) + 10 + HIGH + 8)
 }
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, scene: &Scene, owner: &Owner, picked: usize) {
     let high = px(HIGH);
     let keys = super::keys::band(fb.width);
-    let Some(y) = fb.height.checked_sub(margin() + slider::height() + px(keys + 10) + high) else {
+    let Some(y) = fb.height.checked_sub(margin() + slider::height(fb.width) + px(keys + 10) + high)
+    else {
         return;
     };
     let (x, w) = (margin(), fb.width.saturating_sub(2 * margin()));
