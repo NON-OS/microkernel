@@ -86,11 +86,20 @@ class ImageBill(unittest.TestCase):
     def test_a_live_run_needs_a_release_tree_with_kernel_and_loader_built(self):
         r = self.result(self.tree, live=True)
         self.assertEqual(r.verdict, FAILED)
-        self.assertTrue(any("config.kernel is not built" in l for l in r.lines), r.lines)
+        self.assertTrue(any("config.bootloader is not built" in l for l in r.lines), r.lines)
         lay(self.tree, {"kernel/nonos-kernel": b"elf"},
             cfg={"name": "city", "profile": "city", "commit": COMMIT, "release": True, "kernel": "built",
                  "bootloader": "built", "enabled": []})
         self.assertEqual(self.result(self.tree, live=True).verdict, PASSED)
+
+    def test_a_dry_run_writes_no_bill_for_a_tree_without_its_kernel(self):
+        lay(self.tree, {"kernel/nonos-kernel": None, "kernel/README": b"not built"},
+            cfg={"name": "city", "profile": "city", "commit": COMMIT, "release": False,
+                 "kernel": "not built: the kernel embeds every capsule", "enabled": []})
+        r = self.result(self.tree)
+        self.assertEqual(r.verdict, FAILED)
+        self.assertTrue(any("the tree holds no kernel" in l for l in r.lines), r.lines)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "bundle", checks_image.IMAGE_BOM)))
 
     def test_empty_failed_and_dead_trees_pass_no_bill(self):
         empty = os.path.join(self.tmp.name, "empty")

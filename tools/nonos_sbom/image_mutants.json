@@ -256,5 +256,23 @@
   "file": "tools/nonos_sbom/image.py",
   "old": " or os.path.commonpath([real, tree]) == tree",
   "new": ""
+ },
+ {
+  "name": "kernel-unchecked",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "    check_kernel(manifest)\n    if release:",
+  "new": "    if release:"
+ },
+ {
+  "name": "kernel-config-unread",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "if built != \"built\" or KERNEL not in manifest[\"artifacts\"]:",
+  "new": "if KERNEL not in manifest[\"artifacts\"]:"
+ },
+ {
+  "name": "kernel-file-unread",
+  "file": "tools/nonos_sbom/image.py",
+  "old": "if built != \"built\" or KERNEL not in manifest[\"artifacts\"]:",
+  "new": "if built != \"built\":"
  }
 ]

@@ -46,14 +46,15 @@ def ours(bom):
 
 
 def lay(root, files, bom=TREE_BOM, cfg=None):
-    """An artifact tree of FILES (path -> bytes) with its bill and manifest."""
-    files = dict(FIRMWARE, **files)
+    """An artifact tree of FILES (path -> bytes) with its bill and manifest,
+    and its kernel unless FILES maps it to None."""
+    files = {r: d for r, d in {**FIRMWARE, image.KERNEL: b"kernel elf", **files}.items() if d is not None}
     files[image.TREE_BOM] = json.dumps(bom).encode()
     for rel, data in files.items():
         os.makedirs(os.path.dirname(os.path.join(root, rel)) or root, exist_ok=True)
         with open(os.path.join(root, rel), "wb") as f:
             f.write(data)
-    cfg = cfg or {"name": "city", "profile": "city", "commit": "c" * 40, "release": True,
+    cfg = cfg or {"name": "city", "profile": "city", "commit": "c" * 40, "release": True, "kernel": "built",
                   "enabled": ["nonos-capsule-vfs", "nonos-smp"]}
     m = {"format": image.FORMAT, "config": cfg, "artifacts": {r: sha(d) for r, d in files.items()}}
     with open(os.path.join(root, image.MANIFEST), "w") as f:
@@ -143,7 +144,7 @@ class Tree(unittest.TestCase):
         self.assertTrue(self.build([self.img], commit="c" * 40), "a short form of HEAD is the same commit")
 
     def test_a_release_needs_its_kernel_and_loader_built(self):
-        with self.assertRaisesRegex(ImageBomError, "config.kernel is not built"):
+        with self.assertRaisesRegex(ImageBomError, "config.bootloader is not built"):
             self.build([self.img], release=True)
         built = dict(self.m["config"], kernel="built", bootloader="built")
         lay(self.root, {"kernel/nonos-kernel": b"elf", "capsules/vfs/vfs": b"cap"}, cfg=built)
@@ -254,7 +255,20 @@ class Tree(unittest.TestCase):
         with redirect_stderr(err), redirect_stdout(io.StringIO()):
             self.assertEqual(image.main(args + ["--release"]), 1)
             self.assertEqual(image.main(args), 0)
-        self.assertIn("config.kernel is not built", err.getvalue())
+        self.assertIn("config.bootloader is not built", err.getvalue())
+
+    def test_no_bill_is_written_for_a_tree_without_its_kernel(self):
+        note = dict(self.m["config"], kernel="not built: the kernel embeds every capsule")
+        for files, cfg in (({image.KERNEL: None, "kernel/README": b"not built"}, note),
+                           ({image.KERNEL: None, "kernel/README": b"not built"}, None),
+                           ({}, note)):
+            with self.subTest(cfg=cfg and cfg["kernel"], kernel=image.KERNEL in files):
+                lay(self.root, files, cfg=cfg)
+                stale = os.path.join(self.root, image.KERNEL)
+                if image.KERNEL in files and os.path.exists(stale):
+                    os.remove(stale)
+                with self.assertRaisesRegex(ImageBomError, "the tree holds no kernel"):
+                    self.build([self.img])
 
 
 GOOD_CFG = {"name": "city", "profile": "city", "commit": "c" * 40, "enabled": []}

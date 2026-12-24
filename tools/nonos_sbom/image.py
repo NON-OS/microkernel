@@ -101,6 +101,18 @@ def of_commit(manifest, commit):
     return isinstance(rev, str) and SHORT.match(rev) is not None and commit.startswith(rev)
 
 
+KERNEL = "kernel/nonos-kernel"
+
+
+def check_kernel(manifest):
+    """Every bill is of a tree with its kernel built: a tree that holds a
+    note where the kernel would be is no image's tree, dry run or not."""
+    built = manifest["config"].get("kernel")
+    if built != "built" or KERNEL not in manifest["artifacts"]:
+        raise ImageBomError(f"{MANIFEST}: the tree holds no kernel (config.kernel {built!r}, {KERNEL} "
+                            f"{'listed' if KERNEL in manifest['artifacts'] else 'absent'})")
+
+
 def check_release(manifest):
     """The tree of a release: the kernel and the loader built, release true."""
     cfg = manifest["config"]
@@ -213,11 +225,12 @@ def load(path):
 
 def build(artifacts, image_paths, commit, pin_path, release=False):
     """The bill of the images at IMAGE_PATHS built from the tree ARTIFACTS,
-    which must be of COMMIT; with RELEASE, of a release with its kernel and
-    loader built."""
+    which must be of COMMIT and hold its kernel; with RELEASE, of a release
+    with its kernel and loader built."""
     manifest = check_manifest(load(os.path.join(artifacts, MANIFEST)))
     if not of_commit(manifest, commit):
         raise ImageBomError(f"{MANIFEST}: of commit {manifest['config'].get('commit')!r}, not {commit[:12] or 'none'}")
+    check_kernel(manifest)
     if release:
         check_release(manifest)
     tree_bom = check_tree_bom(load(os.path.join(artifacts, TREE_BOM)))
