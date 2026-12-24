@@ -38,16 +38,31 @@ pub struct TabletReport {
     pub at: bool,
 }
 
+/// How long a digitizer's contact may go unheard before it is lifted. A
+/// touchscreen or pen reports at 100 Hz or more for as long as it touches or
+/// is in range, so a silence this long is a lift report lost.
+pub const SILENT_MS: u64 = 300;
+
 /// The state of one absolute pointer interface: the buttons its last report
-/// held.
+/// held, and for a digitizer, whether a report came since the last tick and
+/// since when none has.
 #[derive(Default)]
 pub struct Tablet {
     buttons: u8,
+    digitizer: bool,
+    heard: bool,
+    quiet_from: u64,
 }
 
 impl Tablet {
+    /// An absolute pointer that reports only on change, as a mouse does.
     pub fn new() -> Self {
-        Self { buttons: 0 }
+        Self::default()
+    }
+
+    /// A touchscreen or pen: one that names a tip switch or in-range usage.
+    pub fn digitizer() -> Self {
+        Self { digitizer: true, ..Self::default() }
     }
 
     pub fn apply(&mut self, report: TabletReport) {
@@ -60,6 +75,20 @@ impl Tablet {
         }
         count_pointer(ok & publish_buttons(self.buttons, report.buttons));
         self.buttons = report.buttons;
+        self.heard = true;
+    }
+
+    /// A digitizer contact unheard for SILENT_MS is lifted: its lift report
+    /// was lost, and it would otherwise stay down until the device goes.
+    pub fn tick(&mut self, now_ms: u64) {
+        if !self.digitizer || self.buttons == 0 {
+            return;
+        }
+        if core::mem::take(&mut self.heard) {
+            self.quiet_from = now_ms;
+        } else if now_ms.saturating_sub(self.quiet_from) >= SILENT_MS {
+            self.release_all();
+        }
     }
 
     /// The pointer went away: every button it held comes up.

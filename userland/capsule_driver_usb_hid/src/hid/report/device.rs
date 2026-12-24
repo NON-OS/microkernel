@@ -18,7 +18,7 @@
 //! layout keeps its own state: its keyboard keys, its consumer and system
 //! keys, and its pointer, so a media key report never releases a letter.
 
-use crate::descriptors::report::Layout;
+use crate::descriptors::report::{Layout, NONE};
 
 use super::super::{Keyboard, Mouse, Tablet};
 use super::keys::{keys_report, media_report};
@@ -36,7 +36,9 @@ pub struct ReportDevice {
 impl ReportDevice {
     pub fn new(layout: Layout) -> Self {
         let media = [Keyboard::new(), Keyboard::new()];
-        Self { layout, keys: Keyboard::new(), media, mouse: Mouse::new(), tablet: Tablet::new() }
+        let digitizer = layout.pointer.is_some_and(|p| p.tip != NONE || p.range != NONE);
+        let tablet = if digitizer { Tablet::digitizer() } else { Tablet::new() };
+        Self { layout, keys: Keyboard::new(), media, mouse: Mouse::new(), tablet }
     }
 
     /// Take one report: the parts of its report ID read it, the others are
@@ -62,6 +64,7 @@ impl ReportDevice {
     pub fn tick(&mut self, now_ms: u64) {
         self.keys.tick(now_ms);
         self.media.iter_mut().for_each(|m| m.tick(now_ms));
+        self.tablet.tick(now_ms);
     }
 
     pub fn release_all(&mut self) {
