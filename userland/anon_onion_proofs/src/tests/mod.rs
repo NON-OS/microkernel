@@ -55,6 +55,7 @@ mod log_tests;
 mod no_network_tests;
 mod onion_isolation_tests;
 mod pow_tests;
+mod recv_handed_tests;
 mod retry_tests;
 mod sendme_window_tests;
 mod throughput_tests;

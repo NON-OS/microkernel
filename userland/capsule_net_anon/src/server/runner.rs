@@ -19,7 +19,7 @@
 extern crate alloc;
 
 use alloc::vec;
-use nonos_libc::{ipc_recv_from, mk_time_millis};
+use nonos_libc::mk_time_millis;
 
 use crate::manager::Manager;
 use crate::protocol::{E_BAD_OP, HDR_LEN, IPC_PAYLOAD_MAX};
@@ -30,7 +30,7 @@ use super::idle::{idle_due, loop_wait_ms};
 use super::parse_req::parse;
 use super::reap::reap_due;
 use super::report::{report_due, Reporter};
-use super::respond::respond;
+use super::respond::{respond, respond_to};
 use super::socks::{answer, reap, Front};
 
 const SERVICE_INBOX: u64 = 0;
@@ -47,7 +47,7 @@ pub fn run(tcp_port: u32) -> ! {
     loop {
         let mut sender = 0u32;
         let wait = loop_wait_ms(&state, mk_time_millis().max(0) as u64);
-        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
+        let n = super::request::receive(SERVICE_INBOX, &mut rx[..], wait, &mut sender);
         let now = seconds();
         let quiet = n <= 0 || sender == 0;
         idle_due(&mut state, now, quiet, &mut last_idle);
@@ -70,7 +70,13 @@ pub fn run(tcp_port: u32) -> ! {
         match parse(frame) {
             Ok((req, body)) => {
                 let (errno, len) = dispatch(&mut state, sender, &req, body, now, &mut tx);
-                respond(sender, req.op, errno, req.request_id, len, &mut tx);
+                let ipc = super::request::current();
+                let delivered = respond_to(ipc, req.op, errno, req.request_id, len, &mut tx);
+                // What a read copied out is dropped only now, and only if
+                // its answer reached the reader (stream/handed.rs).
+                for stream in state.streams.iter_mut().filter(|s| s.handed > 0) {
+                    stream.settle(delivered);
+                }
             }
             /*
              * A frame that will not parse still gets an answer. The mixnet

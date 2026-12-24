@@ -27,6 +27,7 @@ pub(crate) mod isolation_tag;
 mod parse_req;
 mod reap;
 mod report;
+mod request;
 mod respond;
 mod runner;
 mod socks;
