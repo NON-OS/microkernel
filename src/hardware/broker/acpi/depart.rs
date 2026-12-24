@@ -24,6 +24,8 @@
 
 use super::super::claim::{lookup, quiesce_held, release, retire};
 use super::super::{dma, irq, mmio, pci_index, pio, table};
+use crate::hardware::block_device::census_departed;
+use crate::hardware::inventory::classify_device;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Departed {
@@ -67,7 +69,8 @@ pub fn depart(bus: u8, dev: u8, func: u8, eject: bool) -> Result<Departed, Depar
         return Err(DepartError::Held(pid));
     }
     let counts = holder.map(|pid| revoke(pid, id));
-    let _ = table::remove(id);
+    let gone = table::remove(id);
+    gone.map(|r| census_departed(classify_device(&r), holder));
     let _ = pci_index::take(id);
     holder.map(|pid| super::gone_notice::notify_gone(pid, id));
     super::probe_say::left(Some((bus, dev, func)), id, holder.zip(counts));

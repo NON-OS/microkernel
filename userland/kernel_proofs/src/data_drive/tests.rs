@@ -62,15 +62,15 @@ fn a_read_is_whole_sectors_bounded_and_inside_the_drive() {
     assert_eq!(bound(u64::MAX, 512, u64::MAX), Err(Shape::Range), "no wrap");
 }
 
-const SELECT: &str = include_str!("../../../../src/hardware/block_device/select.rs");
+const WALK: &str = include_str!("../../../../src/hardware/block_device/boot_loop.rs");
 const DRIVE: &str = include_str!("../../../../src/hardware/block_device/data_drive/mod.rs");
 
 /// The pass of the NONOS disk skips a data drive, so no store or plan write is
 /// ever aimed at one; the drive module itself has no write path.
 #[test]
 fn a_data_drive_is_never_written() {
-    let s: String = SELECT.split_whitespace().collect();
-    assert!(s.contains("||super::data_drive::is_data_drive(backend){continue;}"));
+    let s: String = WALK.split_whitespace().collect();
+    assert!(s.contains("forbing.rows().filter(|&b|!super::data_drive::is_data_drive(b)){"));
     assert!(
         !DRIVE.contains("write(") && !DRIVE.contains("write::") && !DRIVE.contains("write_"),
         "no write in the drive module"

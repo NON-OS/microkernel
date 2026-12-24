@@ -28,6 +28,9 @@ pub(super) fn note(pid: Pid, status: i32, by_signal: bool) {
     let Some(name) = pcb.name.try_lock() else {
         return;
     };
+    // Every end of a boot-disk driver, told or not: the boot disk rule
+    // reads it (block_device/end_slot.rs).
+    crate::hardware::block_device::driver_ended(name.as_str(), pid, status, by_signal);
     if !told(&name, status, by_signal) {
         return;
     }

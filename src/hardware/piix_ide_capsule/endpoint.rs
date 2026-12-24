@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.piix_ide0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "IDE (driver.piix_ide0)",
+    service: "driver.piix_ide0",
     sender: "kernel.driver_piix_ide",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

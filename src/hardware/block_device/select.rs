@@ -18,66 +18,28 @@
 //!
 //! A machine may carry the boot disk of the firmware on AHCI next to the data disk
 //! on NVMe, or the stick of an installer next to the disk it installed, so each
-//! backend is asked in turn whether its disk carries the store header or the
-//! disk plan. The one whose table holds the partition of the loader is kept, with
-//! none named the first, and another only as settle.rs allows. Nothing is kept
-//! while a driver is still starting or a caller lacks the rights to ask.
+//! driver the boot disk may lie behind is asked in turn (boot_loop.rs). The disk
+//! whose table holds the partition of the loader is kept, with none named the
+//! first NONOS disk, and another only once every driver answered and settle.rs
+//! allows it. Nothing is kept while a driver that may hold it cannot say.
 
 use super::backend::Backend;
-use super::booted;
-use super::found::Found;
-use super::gave_up::gave_up;
-use super::identify::identify;
+use super::boot_loop::{walk, Outcome};
 use super::kept::{chosen, keep};
-use super::order::order;
-use super::pass::Pass;
-use super::refusal::of_caller;
-use super::said::say;
-use super::seen_line::line;
 use super::settle::settle;
-use super::wait::refused_now;
-use super::wire::endpoint_of;
 use super::BlockDeviceError;
 
 pub fn selected() -> Result<Backend, BlockDeviceError> {
     if let Some(b) = chosen() {
         return Ok(b);
     }
-    let boot = booted::partition();
-    let (mut other, mut refused, mut pass) = (None, None, Pass::default());
-    for backend in order() {
-        // A data drive is never the NONOS disk, whatever its sectors hold.
-        if pass.skips(endpoint_of(&backend)) || super::data_drive::is_data_drive(backend) {
-            continue;
-        }
-        let (found, seen) = identify(backend, boot.as_ref());
-        say(backend, &line(backend, &seen));
-        match found {
-            Found::Layout { places, tools, boot: true } => return Ok(keep(backend, places, tools)),
-            Found::Layout { places, tools, .. } if boot.is_none() => {
-                return Ok(keep(backend, places, tools))
-            }
-            Found::Layout { places, tools, .. } => {
-                other.get_or_insert((backend, places, tools));
-            }
-            Found::Absent => {}
-            /*
-             * A backend that could not be asked is not passed over: the disk
-             * behind it may be the right one, and settling on another now
-             * would split reads and writes across two disks.
-             */
-            Found::Refused(e) => {
-                if !of_caller(e) {
-                    refused_now();
-                }
-                if other.is_none() {
-                    gave_up(backend, e);
-                    return Err(e);
-                }
-                pass.refused(endpoint_of(&backend), e);
-                refused = Some(e);
-            }
-        }
+    match walk() {
+        Outcome::Match((b, places, tools)) => Ok(keep(b, places, tools)),
+        // A dead disk to every caller, so the data volume is held in RAM.
+        Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),
+        Outcome::Off => Err(BlockDeviceError::Dead),
+        Outcome::Caller(e) => Err(e),
+        // Every driver answered: no wait is left for settle.rs to start.
+        Outcome::NoBootDisk(other) => settle(other, None),
     }
-    settle(other, refused)
 }

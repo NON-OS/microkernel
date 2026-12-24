@@ -16,14 +16,14 @@
 
 //! A refusal of the caller says nothing of the disk
 //! (src/hardware/block_device/refusal.rs): it starts no wait for
-//! the boot disk in a pass (select.rs) or at its end (settle.rs), so a
+//! the boot disk in a pass (boot_loop.rs) or at its end (settle.rs), so a
 //! later pass cannot keep a disk that is not the boot disk with no grace.
 
 use super::refusal::of_caller;
 use super::BlockDeviceError as E;
 use crate::proofs_8::transport_takeover::text::{between, code};
 
-const PASS: &str = include_str!("../../../../../src/hardware/block_device/select.rs");
+const PASS: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 const END: &str = include_str!("../../../../../src/hardware/block_device/settle.rs");
 
 #[test]
@@ -50,8 +50,11 @@ fn only_the_two_refusals_of_the_caller_are_of_the_caller() {
 
 #[test]
 fn a_refusal_of_the_caller_starts_no_wait_in_a_pass_or_at_its_end() {
-    let arm = between(PASS, "Found::Refused(e) => {", "if other.is_none()");
-    assert_eq!(arm, code("Found::Refused(e) => { if !of_caller(e) { refused_now(); }"));
+    let arm = between(PASS, "Row::Unread(e) if of_caller(e)", "gave_up(b, e);");
+    let want = "Row::Unread(e) if of_caller(e) => return Outcome::Caller(e), Row::Unread(e) => { \
+                let Found::Refused(e) = Found::of(e) else { return Outcome::Pending(None) }; \
+                refused_now();";
+    assert_eq!(arm, code(want));
     assert_eq!(code(PASS).matches("refused_now()").count(), 1);
     let end = code(END);
     let disk = "let disk_refused = refused.is_some_and(|e| !of_caller(e));";

@@ -23,6 +23,11 @@ mod pass;
 #[path = "../../../../../src/hardware/block_device/wait_since.rs"]
 mod wait_since;
 
+// Which driver groups the boot disk walk passes over.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/boot_class.rs"]
+mod boot_class;
+
 // Which rows the pass of the toolchain list asks.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/boot_rule.rs"]
@@ -46,7 +51,15 @@ mod other_disk;
 pub use error::BlockDeviceError;
 
 #[cfg(test)]
+mod boot_class_tests;
+#[cfg(test)]
+mod boot_groups_tests;
+#[cfg(test)]
+mod boot_inputs_tests;
+#[cfg(test)]
 mod boot_rule_tests;
+#[cfg(test)]
+mod boot_walk_tests;
 #[cfg(test)]
 mod caller_wait_tests;
 #[cfg(test)]

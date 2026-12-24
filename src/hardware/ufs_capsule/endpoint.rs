@@ -28,6 +28,7 @@ static SLOT: Slot = Slot::new();
 /// driver.ufs0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "UFS (driver.ufs0)",
+    service: "driver.ufs0",
     sender: "kernel.driver_ufs",
     reply_inbox: REPLY_INBOX,
     state: &STATE,

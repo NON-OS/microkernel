@@ -25,6 +25,8 @@ use super::super::device::BusKind;
 use super::super::table;
 use super::depart::{revoke, DepartError, Departed};
 use super::platform_paths::forget;
+use crate::hardware::block_device::census_departed;
+use crate::hardware::inventory::classify_device;
 
 /// `eject`: firmware is about to be asked to remove it, which waits for
 /// its holder; otherwise it is already gone, and the holder loses it.
@@ -38,7 +40,8 @@ pub fn depart_record(id: u64, eject: bool) -> Result<Departed, DepartError> {
         return Err(DepartError::Held(pid));
     }
     let counts = holder.map(|pid| revoke(pid, id));
-    let _ = table::remove(id);
+    let gone = table::remove(id);
+    gone.map(|r| census_departed(classify_device(&r), holder));
     forget(id);
     holder.map(|pid| super::gone_notice::notify_gone(pid, id));
     super::probe_say::left(None, id, holder.zip(counts));

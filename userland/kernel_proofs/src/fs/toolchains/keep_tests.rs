@@ -73,14 +73,11 @@ fn the_pass_of_the_list_keeps_the_boot_disk_alone() {
         assert!(!pass.contains(never), "the pass of the list reaches {never}");
     }
     assert_eq!(pass.matches("keep(").count(), 1);
-    let keeps = "Found::Layout { places, tools, boot: true } => \
-                 { return Some(keep(backend, places, tools)) }";
+    let keeps = "Outcome::Match((b, places, tools)) => Some(keep(b, places, tools)),";
     assert!(pass.contains(&code(keeps)), "the list keeps a disk that is not the boot disk");
-    assert!(pass.contains(&code("Found::Layout { .. } | Found::Absent => {}")));
-    assert!(pass.contains(&code("Found::Refused(_) => return None,")));
+    let none = "Outcome::Pending(_) | Outcome::Off | Outcome::Caller(_) | Outcome::NoBootDisk(_) \
+                => None,";
+    assert!(pass.contains(&code(none)), "the list keeps another disk");
     let at = |s: &str| pass.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
-    let rows = "if !asks(usb_row, usb) || super::data_drive::is_data_drive(backend) { continue; }";
-    assert!(at("let boot = partition()?;") < at(rows));
-    assert!(at(rows) < at("let (found, seen) = identify(backend, Some(&boot));"));
-    assert!(pass.contains(&code("let usb_row = backend.kind() == Kind::UsbMsc;")));
+    assert!(at("partition()?;") < at("match walk() {"), "a pass with no partition named");
 }

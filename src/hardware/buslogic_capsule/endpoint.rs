@@ -27,6 +27,7 @@ static SLOT: Slot = Slot::new();
 /// driver.buslogic0 on the block wire.
 pub static ENDPOINT: Endpoint = Endpoint {
     shown: "BusLogic SCSI (driver.buslogic0)",
+    service: "driver.buslogic0",
     sender: "kernel.driver_buslogic",
     reply_inbox: REPLY_INBOX,
     state: &STATE,
