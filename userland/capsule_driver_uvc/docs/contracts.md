@@ -23,7 +23,8 @@ the payload of reply starts with a 4-byte status.
   frame takes. -1 without the bit, -16 while another peer streams, -22
   on a host without isochronous IN.
 - `READ_FRAME` (4) `offset u32`: `sequence, total, offset`, then up to
-  4000 bytes of the last whole frame. -11 before the first frame.
+  4000 bytes of the last whole frame. -11 before the first frame, -19 once
+  the camera ended the stream (unplugged, or three batches lost).
 - `STOP` (5): 0. READ_FRAME and STOP are the streaming peer alone.
 
 ## Authority

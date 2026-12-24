@@ -23,7 +23,7 @@ use nonos_usbnet::xhci::{connected_ports, disable_slot};
 
 use crate::device::Dev;
 use crate::ops::alive;
-use crate::stream::stop;
+use crate::stream::{lose, stop};
 
 pub fn gone(d: &Dev) -> bool {
     let Some(b) = d.bound.as_ref() else { return false };
@@ -31,7 +31,7 @@ pub fn gone(d: &Dev) -> bool {
 }
 
 pub fn give_back(d: &mut Dev, scanner: &mut Scanner) {
-    stop(d);
+    lose(d, b"camera unplugged mid-stream; its stream is stopped");
     if let Some(b) = d.bound.take() {
         say(b"uvc", &[b"camera unplugged, given back"]);
         disable_slot(b.xhci, b.slot);

@@ -17,6 +17,7 @@
 //! frame read in pieces, and the stream stopped, its bandwidth given back
 //! and the compositor told.
 
+use nonos_usbnet::say::say;
 use nonos_uvc::Payload;
 
 use crate::batch::payloads;
@@ -33,7 +34,7 @@ pub fn pump(d: &mut Dev, resp: &mut [u8; REPLY_LEN]) -> bool {
     let Ok(n) = isoch_in(bus.xhci, bus.slot, per_batch(&s.alt), resp) else {
         d.losses += 1;
         if d.losses >= LOSSES {
-            stop(d);
+            lose(d, b"the camera stopped sending mid-stream; its stream is stopped");
         }
         return false;
     };
@@ -59,6 +60,17 @@ pub fn read_frame(d: &Dev, req: &Request, offset: u32, tx: &mut [u8]) -> usize {
     out.extend((from as u32).to_le_bytes());
     out.extend_from_slice(piece);
     reply(tx, req, 0, &out)
+}
+
+/// The stream ended by the camera, unplugged or silent: said in plain
+/// words, and the app that read it told E_NODEV, not refused, until it
+/// starts again.
+pub fn lose(d: &mut Dev, why: &[u8]) {
+    if d.session.streamer.is_some() {
+        say(b"uvc", &[why]);
+        d.session.lose();
+    }
+    stop(d);
 }
 
 pub fn stop(d: &mut Dev) {
