@@ -45,6 +45,10 @@ pub struct Device {
     /// When set, no transfer is answered and each call waits this long;
     /// else each takes `call_ms`, at least 1 ms.
     pub silent_ms: Option<u64>,
+    /// A stick pulled out part way: it answers this many more calls, and
+    /// every call after fails at once, as driver.xhci0 fails a transfer to a
+    /// device no longer on its port.
+    pub pull_after: Option<u32>,
     pub call_ms: u64,
     /// The slots, addresses, and slot releases the controller was asked for.
     pub enabled: u32,
