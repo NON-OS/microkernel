@@ -47,6 +47,8 @@ mod ipc_load_tests;
 #[cfg(test)]
 mod ipc_model_tests;
 #[cfg(test)]
+mod ipc_order_tests;
+#[cfg(test)]
 mod ipc_stale_tests;
 #[cfg(test)]
 mod ipc_tests;
