@@ -169,7 +169,9 @@ def firmware(pin, manifest):
                     "bom-ref": f"firmware:{f['path']}", "name": f["path"], "version": pin["commit"],
                     "hashes": [{"alg": "SHA-256", "content": f["sha256"]}],
                     "externalReferences": [{"type": "distribution",
-                                            "url": f"{UPSTREAM}/{f['path']}?id={pin['commit']}"}]})
+                                            "url": f"{UPSTREAM}/{f['path']}?id={pin['commit']}"}],
+                    "licenses": [{"license": {"name": "LICENCE.mediatek",
+                                              "url": f"{UPSTREAM}/LICENSES/LICENCE.mediatek?id={pin['commit']}"}}]})
     return out
 
 
@@ -178,6 +180,10 @@ def image_bom(manifest, tree_bom, images, pin):
     subject first; PIN is firmware.json; MANIFEST and TREE_BOM are checked."""
     check_manifest(manifest)
     check_tree_bom(tree_bom)
+    # The tree bill lists the firmware by firmware.json too; here each file
+    # is checked against the tree, so its own entry stands for it.
+    tree_bom = {**tree_bom, "components": [c for c in tree_bom["components"]
+                                           if not c.get("name", "").startswith("linux-firmware/")]}
     if not images:
         raise ImageBomError("no image")
     names = [n for n, _ in images]
