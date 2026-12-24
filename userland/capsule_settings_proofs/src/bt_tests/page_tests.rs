@@ -44,6 +44,7 @@ fn its_cards_read_the_service_and_list_the_devices() {
         BtLive::Controller,
         BtLive::Status,
         BtLive::Scanning,
+        BtLive::Notice,
         BtLive::Window,
         BtLive::Asked,
         BtLive::Failed,

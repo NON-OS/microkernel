@@ -18,20 +18,24 @@
 //! pairing fails: the digits a device shows typed with the number keys, a
 //! wrong passkey, and a device lost mid-pairing. Its goldens hold the page
 //! typing a passkey at the largest text, and a device lost at the usual
-//! (at the largest, a long value is still cut until rows wrap).
+//! (at the largest, a long value is still cut until rows wrap). What the
+//! last scan, pair or forget came to is read on its own row.
 
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
-use nonos_bt_proto::ops::{IDLE, SCANNING, SECURING};
+use nonos_bt_proto::ops::{E_BUSY, E_OK, IDLE, OP_FORGET, OP_SCAN, SCANNING, SECURING};
 use nonos_bt_proto::{Asked, Failed, Health, Link, VERSION};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::text;
-use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach};
+use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach, Request};
+use settings_screen_proofs::settings::schema::rows::BtLive;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::wifi::refusal::{RADIO_OFF, SWITCH_OFF};
 use settings_screen_proofs::settings::state::State;
+use settings_screen_proofs::settings::ui::live_bt::bt;
 use settings_screen_proofs::settings::ui::note_wrap::note_w;
+use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
 use crate::golden::check;
 use crate::power::{general, key, shot};
@@ -105,8 +109,27 @@ fn radio_off_lines_fit() {
     }
 }
 
+/// The Last action row reads what the last scan, pair or forget came to,
+/// refused or done, and "--" before one.
+fn last_action_reads_what_came_of_it() {
+    let read = |s: &State| {
+        let mut b = ValBuf::new();
+        bt(&mut b, s, BtLive::Notice);
+        String::from(b.as_str())
+    };
+    let mut s = bluetooth(1, SCANNING, 0);
+    assert_eq!(read(&s), "--");
+    s.bt.did(&Request::new(OP_SCAN, &[1]), E_OK, 0);
+    assert_eq!(read(&s), "Scanning for keyboards and mice");
+    s.bt.did(&Request::new(OP_SCAN, &[0]), E_BUSY, 0);
+    assert_eq!(read(&s), "Bluetooth is busy. Try again");
+    s.bt.did(&Request::new(OP_FORGET, &[]), E_OK, 0);
+    assert_eq!(read(&s), "Forgotten. Pair it again to use it");
+}
+
 /// Held in the Power test: the text size is one setting for the process.
 pub fn pairing_by_keyboard_matches_its_goldens() {
+    last_action_reads_what_came_of_it();
     failure_lines_fit();
     radio_off_lines_fit();
     check("settings_bt_typing_largest", &shot(&typing(text_scale::step_count() - 1)));

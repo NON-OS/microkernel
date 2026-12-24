@@ -19,9 +19,12 @@
 //! ellipsis.
 
 use nonos_audio_proto::{FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKER, OUTPUT_READY};
+use nonos_bt_proto::ops::*;
 use nonos_policy_proto::enum_table;
 use nonos_toolkit::widgets::Rect;
 use nonos_wifi_client::SavedError;
+use settings_screen_proofs::bluetooth::panel::notice::done;
+use settings_screen_proofs::bluetooth::panel::{refused, unreached, Reach, Request};
 use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::schema::rows::Row;
 use settings_screen_proofs::settings::section::{Section, SECTIONS};
@@ -97,10 +100,21 @@ pub fn no_row_is_cut_at_the_usual_text_size() {
     // BootChanged names the kernel, firmware or Secure Boot change in full,
     // which this row cannot hold; it is the one notice still cut here.
     let said = [STILL_OUT, WAITED, LOST, TIMED_OUT, REMEMBERED, "Forgotten"];
-    let refused = [NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF];
-    for notice in said.into_iter().chain(refused).chain(saved) {
+    let wifi_refused = [NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF];
+    for notice in said.into_iter().chain(wifi_refused).chain(saved) {
         let mut s = page(Section::Wifi);
         s.wifi.notice = Some(notice);
+        lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {notice:?}")));
+    }
+    let ops =
+        [(OP_SCAN, &[1][..]), (OP_SCAN, &[0]), (OP_PAIR, &[]), (OP_FORGET, &[]), (OP_ANSWER, &[])];
+    let did = ops.map(|(op, body)| done(&Request::new(op, body)));
+    let refusals = [E_NOENT, E_IO, E_ACCES, E_BUSY, E_INVAL, -1].map(|e| refused(e));
+    let gone = [Reach::NoService, Reach::NoAnswer].map(|r| unreached(r));
+    let asked = ["No device is paired", "Type all six digits the device shows"];
+    for notice in did.into_iter().chain(refusals).chain(gone).chain(asked) {
+        let mut s = page(Section::Bluetooth);
+        s.bt.notice = Some(notice);
         lost.extend(cut(&s).into_iter().map(|c| format!("{c}, {notice:?}")));
     }
     assert!(lost.is_empty(), "{lost:#?}");
