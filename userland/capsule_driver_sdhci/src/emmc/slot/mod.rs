@@ -21,6 +21,7 @@
 //! described the card that is there.
 
 mod change;
+mod failed;
 mod parts;
 pub mod policy;
 mod refresh;

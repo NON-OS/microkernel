@@ -36,6 +36,7 @@ pub fn serve_read(o: &mut Opened, req: &Request, body: &[u8], tx: &mut [u8]) {
     let bytes = n as usize * SECTOR_SIZE;
     let at = RESP_HDR_LEN + STATUS_LEN;
     if let Err(e) = disk.read(lba, n, &mut tx[at..at + bytes]) {
+        let e = o.slot.failed(e, b"read");
         return reply_with_status(tx, req, wire_status(e));
     }
     finish(tx, req, bytes);
@@ -58,6 +59,9 @@ pub fn serve_write(o: &mut Opened, req: &Request, body: &[u8], tx: &mut [u8]) {
     if body.len() != RW_HEADER_LEN + n as usize * SECTOR_SIZE {
         return reply_with_status(tx, req, E_MSGSIZE);
     }
-    let status = disk.write(lba, n, &body[RW_HEADER_LEN..]).map_or_else(wire_status, |()| 0);
+    let status = match disk.write(lba, n, &body[RW_HEADER_LEN..]) {
+        Ok(()) => 0,
+        Err(e) => wire_status(o.slot.failed(e, b"write")),
+    };
     reply_with_status(tx, req, status);
 }
