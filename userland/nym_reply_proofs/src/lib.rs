@@ -101,6 +101,8 @@ mod lioness_tests;
 #[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
+mod offline_wait_tests;
+#[cfg(test)]
 mod owner_sets_tests;
 #[cfg(test)]
 mod owner_tests;

@@ -37,7 +37,9 @@ pub fn run() -> ! {
     loop {
         let mut sender = 0u32;
         // Woken for the next tick of the sender as well as for a request.
-        let wait = super::outbound::wait_ms(IDLE_MS);
+        // Longer while there is no lease to dial over (offline_wait.rs).
+        let offline = super::connect_tick::offline();
+        let wait = super::offline_wait::wait(offline, super::outbound::wait_ms(IDLE_MS));
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
         // Before the directory tick, which waits for the sessions to empty.
         super::reap::reap_if_due();
