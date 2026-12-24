@@ -38,6 +38,11 @@ PLAIN = {
     # test can read its memory after the wipe. The launcher -no-reboot
     # makes a restart a power-off, so a restart stops there too.
     "hold-at-off": "-action shutdown=pause",
+    # Not a device: an SSDT with one thermal zone past its passive trip point
+    # and below its hot and critical ones (capsule_acpi/test/thermal-passive.aml,
+    # from thermal_passive_ssdt.py), so the ACPI service has a zone to read and
+    # nothing shuts down. The path is from the repository, where QEMU starts.
+    "acpi-thermal-passive": "-acpitable file=userland/capsule_acpi/test/thermal-passive.aml",
 }
 
 # The screen sizes a gpu=virtio- lane offers: the splash smallest (no logo),

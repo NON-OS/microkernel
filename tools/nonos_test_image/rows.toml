@@ -269,6 +269,17 @@ steps = "userland/capsule_acpi/test/sleep-facts.steps"
 pass = ['regex:\[LOG\] \[ACPI\] sleep: S3 (yes|no), S0 idle offered (yes|no) \(FADT flag (yes|no), LPIT [0-9]+ states, [^)]*\), entered never']
 
 [[row]]
+# The ACPI service reads a thermal zone past its passive trip point (an SSDT
+# QEMU adds, capsule_acpi/test/thermal_passive_ssdt.py) and says so in plain
+# words; the zone is below _HOT and _CRT, so nothing shuts down.
+id = "acpi-thermal-passive"
+steps = "userland/capsule_acpi/test/thermal-passive.steps"
+machine = ["--lane", "acpi-thermal-passive"]
+# Its table changes what every row on the machine sees: no other row shares it.
+alone = true
+pass = ["line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
+
+[[row]]
 # The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,
 # and never points at a USB Wi-Fi adapter, which has no driver.
 id = "wifi-none"

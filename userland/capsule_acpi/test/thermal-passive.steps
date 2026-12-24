@@ -1,0 +1,9 @@
+# thermal-passive: the ACPI service on a machine whose tables add one thermal
+# zone past its passive trip point and below its hot and critical ones (the
+# lane acpi-thermal-passive: thermal-passive.aml, from thermal_passive_ssdt.py),
+# on the one test image (make test-image), driven with tools/nonos-drive. Its
+# first reading says the hottest zone and the trip point reached, then that in
+# plain words (cooling/report.rs); nothing is at _HOT or _CRT, so nothing
+# shuts down. No step types: the lines come at boot.
+until:[ACPI] thermal hottest:1200
+wait:10
