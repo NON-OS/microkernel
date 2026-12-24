@@ -17,7 +17,7 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use crate::browser::omnibox::Damage;
-use crate::browser::paint::{page_parts, pages, reader, settings, sidebar, start, toolbar};
+use crate::browser::paint::{page_parts, pages, reader, settings, sidebar, start, tokens, toolbar};
 use crate::browser::shell::listing::is_list;
 use crate::browser::shell::{Page, Shell};
 use crate::browser::state::State;
@@ -38,6 +38,12 @@ pub fn paint(state: &mut State, shell: &Shell, fb: &mut PaintBuffer, parts: Dama
         toolbar::paint(state, shell, &mut region(fb, lay.toolbar));
         let on = sidebar::current(state, shell);
         sidebar::paint(shell, on, &lay, fb, &mut state.ui.side);
+        /* The margins of a web page's letterbox take the ground colour. */
+        if lay.frame != lay.content {
+            let mut frame = region(fb, lay.frame);
+            let (w, h) = (frame.width, frame.height);
+            frame.fill_rect(0, 0, w, h, tokens::palette().ground);
+        }
         let mut page = region(fb, lay.content);
         match state.on_own {
             true => own(state, shell, &mut page),

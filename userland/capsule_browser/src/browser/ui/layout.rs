@@ -46,7 +46,11 @@ impl SidebarMode {
 pub struct Layout {
     pub toolbar: Rect,
     pub sidebar: Rect,
+    /// Where the view is drawn: the whole of `frame` for a page the window
+    /// draws itself, a web page's letterbox inside it (ui/letterbox.rs).
     pub content: Rect,
+    /// The page area beside the sidebar and below the toolbar.
+    pub frame: Rect,
     pub rail: bool,
 }
 
@@ -58,10 +62,12 @@ pub fn compute(w: i32, h: i32, mode: SidebarMode) -> Layout {
     let bar = toolbar_h().min(h);
     let side = sidebar_w(w, mode);
     let below = h - bar;
+    let frame = Rect::new(side, bar, w - side, below);
     Layout {
         toolbar: Rect::new(0, 0, w, bar),
         sidebar: Rect::new(0, bar, side, below),
-        content: Rect::new(side, bar, w - side, below),
+        content: frame,
+        frame,
         rail: side == sidebar_rail(),
     }
 }
