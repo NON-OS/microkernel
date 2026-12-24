@@ -753,6 +753,10 @@
       "target": "avi_parse"
     },
     {
+      "crate": "userland/nonos_brotli",
+      "target": "brotli_decompress"
+    },
+    {
       "crate": "userland/capsule_audio_player",
       "target": "minimp3_frames"
     },
