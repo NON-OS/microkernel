@@ -45,7 +45,7 @@ pub fn path(space: u8) -> (Path, &'static str) {
         7 => (Path::Refused, "IPMI: no BMC interface is driven"),
         8 => (Path::Refused, "GPIO fields: pins are the GPIO capsule's"),
         9 => (Path::Refused, "serial bus: it would reach I2C or SPI devices a driver holds"),
-        0x0A => (Path::Refused, "PCC: NONOS rings no doorbell"),
+        0x0A => (Path::Refused, "PCC: NØNOS rings no doorbell"),
         0x0B => (Path::Refused, "PRM: platform runtime handlers are not run"),
         0x7F => (Path::Refused, "FFixedHW: no fixed hardware is driven through AML"),
         _ => (Path::Refused, "a space with no handler here"),

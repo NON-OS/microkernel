@@ -27,7 +27,7 @@ use nonos_aml::suspend::Waking;
 pub fn pts(pts: &Option<Result<(), Fault>>) -> Option<&'static [u8]> {
     match pts {
         Some(Err(_)) => Some(
-            b"S3: the firmware failed while preparing for sleep (_PTS); NONOS went on and \
+            b"S3: the firmware failed while preparing for sleep (_PTS); N\xC3\x98NOS went on and \
 ran the firmware's way back as always",
         ),
         _ => None,
