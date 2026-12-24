@@ -38,6 +38,10 @@ pub(super) fn wrap(kek: &[u8; 32], key: &[u8; 32], nonce: [u8; 12]) -> Option<Se
     let mut buf = [0u8; 48];
     buf[..32].copy_from_slice(key);
     let done = aead_encrypt_in_place(kek, &w.nonce, &aad(&w), &mut buf, 32) == Ok(48);
+    if !done {
+        // A buffer the AEAD refused still holds the key: wiped, not kept.
+        secure_zero(&mut buf);
+    }
     w.key_and_tag = buf;
     done.then_some(w)
 }

@@ -44,7 +44,12 @@ pub(super) fn wrap(
     let mut buf = [0u8; 48];
     buf[..32].copy_from_slice(key);
     let done = aead_encrypt_in_place(kek, &nonce, &aad(s), &mut buf, 32) == Ok(48);
-    done.then_some(Record { nonce, key_and_tag: buf })
+    if !done {
+        // A buffer the AEAD refused still holds the key: wiped, not kept.
+        secure_zero(&mut buf);
+        return None;
+    }
+    Some(Record { nonce, key_and_tag: buf })
 }
 
 /// The volume key `r` holds under the header `s`, or None when `kek` does

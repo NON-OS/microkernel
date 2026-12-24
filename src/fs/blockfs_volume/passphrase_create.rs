@@ -24,8 +24,8 @@ use super::mount_or_format::mount_or_format;
 use super::opened::install;
 use super::passphrase_key::stretch;
 use super::plan_types::Plan;
-use super::state::VolumeState;
 use super::ring_blank::ring_blank;
+use super::state::VolumeState;
 use crate::crypto::constant_time::secure_zero;
 use crate::crypto::rng::fill_random_bytes_secure;
 use crate::crypto::util::argon2::RECOMMENDED;
@@ -45,7 +45,14 @@ pub(super) fn create_keyed(
     fill_random_bytes_secure(&mut sealed.nonce).map_err(|_| VolumeError::NoRandomness)?;
     let mut key = [0u8; 32];
     fill_random_bytes_secure(&mut key).map_err(|_| VolumeError::NoRandomness)?;
-    let mut kek = stretch(passphrase, &sealed)?;
+    let mut kek = match stretch(passphrase, &sealed) {
+        Ok(kek) => kek,
+        Err(e) => {
+            // No key to seal it under: the drawn key is wiped before the refusal.
+            secure_zero(&mut key);
+            return Err(e);
+        }
+    };
     let done = seal_key(&kek, &mut sealed, &key);
     secure_zero(&mut kek);
     if !done {
