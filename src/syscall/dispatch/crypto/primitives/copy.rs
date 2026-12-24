@@ -29,7 +29,11 @@ pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallRes
         return Err(errno(22));
     }
     let mut out = [0u8; N];
-    copy_from_user(ptr, &mut out).map_err(|_| errno(14))?;
+    if copy_from_user(ptr, &mut out).is_err() {
+        // What a fault left copied in is wiped before the refusal.
+        crate::crypto::secure_zero(&mut out);
+        return Err(errno(14));
+    }
     Ok(out)
 }
 

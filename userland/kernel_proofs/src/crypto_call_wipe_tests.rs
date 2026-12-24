@@ -21,23 +21,47 @@
 //! function of its own whose answer is kept, and the answer is given only
 //! once the wipe is done. The values are never read: only the code.
 
-/// The file under src/syscall/dispatch/crypto, where the value is held
-/// from, the call it is used in, and its wipe.
-const CALLS: &[(&str, &str, &str, &str)] = &[
+/// The file under src/syscall/dispatch/crypto, the function in it, where
+/// the value is held from, the call it is used in, and its wipe.
+const CALLS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "aead/encrypt.rs",
+        "pub fn handle_crypto_encrypt(",
         "let mut key = match copy::read_array::<32>(key_ptr) {",
         "let done = seal_with(",
         "crate::crypto::secure_zero(&mut key);",
     ),
     (
         "aead/decrypt.rs",
+        "pub fn handle_crypto_decrypt(",
         "let mut key = match copy::read_array::<32>(key_ptr) {",
         "let done = open_with(",
         "crate::crypto::secure_zero(&mut key);",
     ),
     (
         "primitives/hmac.rs",
+        "pub fn handle_hmac_sha256(",
+        "Ok(mut out) => {",
+        "let done = copy::write(out_ptr, &out);",
+        "crate::crypto::secure_zero(&mut out);",
+    ),
+    (
+        "primitives/ecdh.rs",
+        "pub fn handle_x25519_public(",
+        "let mut private = match copy::read_array::<32>(private_ptr) {",
+        "let done = match client::x25519_public(&private) {",
+        "crate::crypto::secure_zero(&mut private);",
+    ),
+    (
+        "primitives/ecdh.rs",
+        "pub fn handle_x25519_shared(",
+        "let mut private = match copy::read_array::<32>(private_ptr) {",
+        "let done = shared_with(&private, public_ptr, out_ptr);",
+        "crate::crypto::secure_zero(&mut private);",
+    ),
+    (
+        "primitives/ecdh.rs",
+        "fn shared_with(",
         "Ok(mut out) => {",
         "let done = copy::write(out_ptr, &out);",
         "crate::crypto::secure_zero(&mut out);",
@@ -57,17 +81,18 @@ fn at(text: &str, needle: &str, file: &str) -> usize {
 
 #[test]
 fn each_value_is_wiped_in_its_frame_on_every_way_out() {
-    for &(file, held, used, wipe) in CALLS {
-        let src = read(file);
-        let h = at(&src, held, file);
+    for &(file, scope, held, used, wipe) in CALLS {
+        let whole = read(file);
+        let src = &whole[at(&whole, scope, file)..];
+        let h = at(src, held, file);
         // A value read from the program is held once the read's own refusal
         // has answered; one handed back, from the arm that takes it.
         let from = match held.starts_with("let ") {
             true => h + at(&src[h..], "};", file) + 2,
             false => h + held.len(),
         };
-        let u = at(&src, used, file);
-        let w = at(&src, wipe, file);
+        let u = at(src, used, file);
+        let w = at(src, wipe, file);
         assert!(from <= u && u < w, "{file}: the value is used, then wiped");
         let span = &src[from..w];
         assert!(
@@ -85,7 +110,7 @@ fn each_value_is_wiped_in_its_frame_on_every_way_out() {
 
 #[test]
 fn a_fault_in_the_middle_of_a_key_is_wiped_before_efault() {
-    for file in ["aead/copy.rs"] {
+    for file in ["aead/copy.rs", "primitives/copy.rs"] {
         let src = read(file);
         let fault = at(&src, "if copy_from_user(ptr, &mut out).is_err() {", file);
         let wipe = at(&src[fault..], "crate::crypto::secure_zero(&mut out);", file) + fault;

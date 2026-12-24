@@ -29,30 +29,45 @@ pub fn handle_x25519_public(private_ptr: u64, out_ptr: u64) -> SyscallResult {
     if let Err(e) = require_capability(Capability::Crypto) {
         return e;
     }
-    let private = match copy::read_array::<32>(private_ptr) {
+    let mut private = match copy::read_array::<32>(private_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
-    match client::x25519_public(&private) {
+    let done = match client::x25519_public(&private) {
         Ok(out) => copy::write(out_ptr, &out),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
-    }
+    };
+    // The private value is wiped in this frame on every way out.
+    crate::crypto::secure_zero(&mut private);
+    done
 }
 
 pub fn handle_x25519_shared(private_ptr: u64, public_ptr: u64, out_ptr: u64) -> SyscallResult {
     if let Err(e) = require_capability(Capability::Crypto) {
         return e;
     }
-    let private = match copy::read_array::<32>(private_ptr) {
+    let mut private = match copy::read_array::<32>(private_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
+    let done = shared_with(&private, public_ptr, out_ptr);
+    // The private value is wiped in this frame on every way out.
+    crate::crypto::secure_zero(&mut private);
+    done
+}
+
+fn shared_with(private: &[u8; 32], public_ptr: u64, out_ptr: u64) -> SyscallResult {
     let public = match copy::read_array::<32>(public_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
-    match client::x25519_shared(&private, &public) {
-        Ok(out) => copy::write(out_ptr, &out),
+    match client::x25519_shared(private, &public) {
+        Ok(mut out) => {
+            let done = copy::write(out_ptr, &out);
+            // The shared secret is wiped in this frame once handed on, or refused.
+            crate::crypto::secure_zero(&mut out);
+            done
+        }
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
     }
 }
