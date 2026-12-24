@@ -20,11 +20,22 @@ import time
 
 
 def until(serial, text, secs):
+    """TEXT printed on serial after the step began, within SECS: a line an
+    earlier step or suite printed never meets it, so two suites run one
+    after another in one boot each wait for their own summary."""
+    try:
+        start = os.path.getsize(serial)
+    except OSError:
+        start = 0
     end = time.time() + secs
     while time.time() < end:
-        with open(serial, errors="replace") as f:
-            if text in f.read():
-                return True
+        try:
+            with open(serial, "rb") as f:
+                f.seek(start)
+                if text in f.read().decode(errors="replace"):
+                    return True
+        except FileNotFoundError:
+            pass
         time.sleep(1)
     return False
 

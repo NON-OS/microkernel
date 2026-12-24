@@ -77,6 +77,28 @@ class Stuck(unittest.TestCase):
                 self.assertEqual((Path(d) / dump.FILE).exists(), not seen)
 
 
+class Until(unittest.TestCase):
+    """until: waits for its text printed after the step began, so a suite
+    chained after another in one boot waits for its own summary."""
+
+    def test_a_line_printed_before_the_step_does_not_meet_it(self):
+        import steps
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("SUMMARY total 30 pass 27 fail 1\n")
+            self.assertFalse(steps.until(serial, "SUMMARY total", 1.5))
+
+            def later():
+                time.sleep(0.3)
+                with serial.open("a") as f:
+                    f.write("[ruby-test] SUMMARY total 9 pass 9 fail 0\n")
+            t = threading.Thread(target=later)
+            t.start()
+            self.assertTrue(steps.until(serial, "SUMMARY total 9", 3))
+            t.join()
+            self.assertFalse(steps.until(Path(d) / "none.log", "x", 1.2))
+
+
 class Untouched:
     """A machine no step should reach: any QMP call fails the test."""
 

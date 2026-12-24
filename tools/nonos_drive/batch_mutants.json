@@ -208,5 +208,11 @@
   "file": "tools/nonos_drive/step.py",
   "old": "        if not shot(q.shot(str(out / f\"{arg}.png\")), out / f\"{arg}.png\"):\n            return False",
   "new": "        shot(q.shot(str(out / f\"{arg}.png\")), out / f\"{arg}.png\")"
+ },
+ {
+  "name": "until-reads-the-whole-log",
+  "file": "userland/capsule_install/e2e/steps.py",
+  "old": "        start = os.path.getsize(serial)\n",
+  "new": "        start = 0\n"
  }
 ]
