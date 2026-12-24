@@ -5,13 +5,15 @@ cargo-fuzz target for the HDA driver's output planning
 the driver's pure codec modules, from the pin configuration to the route
 search, by path ([`codec_plan.rs:30`](fuzz_targets/codec_plan.rs#L30 "codec")),
 so it fuzzes the code the driver runs on what its walk read from a codec;
-see [hda_proofs](../README.md).
+see [hda_proofs](../README.md). A second target runs the walk itself on any
+answers a codec gives.
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
 | [`codec_plan`](fuzz_targets/codec_plan.rs#L57 "assert") | Any codec description, built by [`codec`](fuzz_targets/codec_plan_model.rs#L30 "codec") with pins, mixers, selectors and DACs common and connections that name the codec's own widgets: `plan` never panics and gives the same answer twice; every route runs from an analog output pin of its output's kind to an analog DAC that plays 48 kHz 16-bit, through mixers and selectors only, each hop the input its widget's list names at that index, no widget twice, within the input amps the verb can name; outputs come speakers, then headphones, then line outs, each pin once, with presence sensing exactly where the pin and its configuration allow it; two routes through one selector pass the same input; a codec called display-only has output pins, all of them digital. | nightly ([list](../../../fuzz/targets.json)) |
+| [`codec_walk`](fuzz_targets/codec_walk.rs#L140 "fuzz_target!(") | Any answers to the verbs [`walk`](../../capsule_driver_hda/src/controller/codec/walk.rs#L48 "MAX_WIDGETS") sends, given in turn until they run out or over again for ever: nothing panics; the walk ends within a fixed number of verbs ([`codec_walk.rs:146`](fuzz_targets/codec_walk.rs#L146 "verbs")) and asks about no more widgets than it keeps ([`codec_walk.rs:149`](fuzz_targets/codec_walk.rs#L149 "widgets asked about")); the function group and every widget sit at a node a verb can name, widgets in the order the codec numbered them; each connection list is the answers expanded as HDA 1.0a 7.3.3.3 reads them ([`expand`](fuzz_targets/codec_walk_model.rs#L38 "fn expand")), cut at what the driver keeps; a pin's configuration, a converter's formats and each amp are the codec's own answers, or the function group's where the widget does not override them ([`as_read`](fuzz_targets/codec_walk.rs#L111 "fn as_read")); `plan` gives the same answer twice. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -46,5 +48,12 @@ No seed script and no committed corpus: libFuzzer starts empty and grows `corpus
   at once it ran 55,275,012 inputs without finding the two routes that show
   it, which the guided runs are for. A target checks only what its
   assertions name.
-- The walk that reads a codec over the CORB and RIRB is not here, nor the
-  verbs `program` sends: only what is planned from the description.
+- `codec_walk` answers each verb itself, in place of the CORB and RIRB; the
+  rings, their recovery and the verbs `program` sends are not here. On a
+  machine with 4 cores, 300 s under cargo-fuzz ran 1,361,036 inputs without
+  a failure. It found a function group named past node 0x7f taken as the
+  group, where a verb asks another node
+  ([`walk_afg.rs:49`](../../capsule_driver_hda/src/controller/codec/walk_afg.rs#L49 "0x7f")).
+  With the range expansion of a connection list started one node early it
+  failed within seconds; with the widget cap taken out of the walk, within
+  2 s.
