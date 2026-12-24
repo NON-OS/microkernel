@@ -5,10 +5,10 @@
 # once nothing holds it (hotplug/native/act.rs) and says so, and net_core
 # finds the bound card silent. A card read once it is gone answers all
 # ones, which the driver takes as down (capsule_driver_e1000
-# constants/status.rs), never as a link up.
+# constants/status.rs), never as a link up. The card is pulled once
+# net_core polls it (its first DHCP line).
 until:driver.e1000: link up:1200
-wait:3
+until:[NET-CORE] DHCP asking for a lease:600
 unplug:lane-nic
 until:: ejected, 1 functions:60
 until:[NET-CORE] link down, or its driver silent; no lease shown:30
-wait:3

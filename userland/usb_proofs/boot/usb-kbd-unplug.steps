@@ -13,17 +13,18 @@
 # Between the two, a USB stick beside the boot disk (the xhci-stick-pull
 # lane) is pulled the same way, with nothing written to it. The machine has
 # no HDA (the hda=none lane), so the audio service finds no output device
-# and says so once (capsule_audio server/announce.rs).
+# and says so once (capsule_audio server/announce.rs). Each step waits on a
+# line the machine says; only the stick's pull has none, so a short wait
+# follows it before the cable is pulled.
 until:[USB-HID-ENUM] HID device bound:1200
-wait:3
+until:[AUDIO] no output device, playback refused:600
 unplug:lane-usb-kbd
 until:HID device unplugged, its slot is given back:60
-wait:3
 unplug:lane-xhci-stick
 wait:3
+until:[NET-CORE] DHCP asking for a lease:600
 link:net0:down
 until:virtio-net: link down: the host reports no link on this network device:30
 until:[NET-CORE] link down, or its driver silent; no lease shown:30
 link:net0:up
 until:[NET-CORE] link back; DHCP asks for the lease again:30
-wait:3
