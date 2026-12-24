@@ -6367,6 +6367,7 @@
    "userland/nonos_route_link/src/answer.rs",
    "userland/nonos_route_link/src/frame.rs",
    "userland/nonos_route_link/src/pick.rs",
+   "userland/nonos_route_link/src/socks.rs",
    "userland/policy_proto",
    "userland/route_choice/src/choice.rs"
   ],
@@ -12057,7 +12058,8 @@
    ".cargo",
    "userland/capsule_net_anon/src",
    "userland/net_anon_proofs",
-   "userland/net_proofs/shim"
+   "userland/net_proofs/shim",
+   "userland/nonos_route_link/src/socks.rs"
   ],
   "md": [],
   "signed": []

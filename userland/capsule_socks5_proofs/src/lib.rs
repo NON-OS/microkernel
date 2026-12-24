@@ -48,6 +48,10 @@ pub mod route_answer;
 pub mod route_frame;
 #[path = "../../nonos_route_link/src/pick.rs"]
 pub mod route_pick;
+/// The CONNECT the route link asks a proxy with (name_route_tests).
+#[cfg(test)]
+#[path = "../../nonos_route_link/src/socks.rs"]
+pub mod route_socks;
 #[path = "../../capsule_socks5/src/wire/mod.rs"]
 pub mod wire;
 
@@ -69,6 +73,8 @@ mod kept_harness;
 mod kept_tests;
 #[cfg(test)]
 mod manager_tests;
+#[cfg(test)]
+mod name_route_tests;
 #[cfg(test)]
 mod nym_lookup_tests;
 #[cfg(test)]
