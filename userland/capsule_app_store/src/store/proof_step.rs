@@ -44,7 +44,9 @@ pub fn step(phase: Phase, event: Event) -> (Phase, Call) {
         (Asked, Event::Tick) => (Asked, Call::Lookup),
         (Asked, Event::Up) => (Up, Call::Prove),
         (Asked, Event::Late) => failed(Fail::NotStarted, false),
-        (Up, Event::Proved(Ok(()))) => (Proving { stage: QUEUED, out: false }, Call::None),
+        (Up, Event::Proved(Ok(())) | Event::ProveLate) => {
+            (Proving { stage: QUEUED, out: false }, Call::None)
+        }
         (Up, Event::Proved(Err(c))) if c == EBUSY as i32 => failed(Fail::Busy, false),
         (Up, Event::Proved(Err(c))) => failed(Fail::Code(c), false),
         (Proving { stage, out: false }, Event::Tick) => {
