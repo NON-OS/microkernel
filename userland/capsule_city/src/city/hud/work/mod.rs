@@ -21,9 +21,9 @@
 mod cards;
 mod checks;
 mod code;
-mod frame;
-mod pipeline;
+pub mod frame;
+pub mod pipeline;
 mod story;
 mod text;
 
-pub use frame::paint;
+pub use frame::{fits, paint};

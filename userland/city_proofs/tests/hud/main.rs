@@ -43,6 +43,7 @@ mod timeline;
 mod wcag;
 mod work;
 mod work_lines;
+mod work_pages;
 
 /// Screen pixels to a street pixel at 720 rows, as the capsule scales.
 pub const K: usize = 3;

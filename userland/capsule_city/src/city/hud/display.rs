@@ -39,10 +39,11 @@ pub fn paint(
 ) {
     let work = hud.mode == Mode::Work;
     if work {
-        work::paint(fb, city, hud.replaying.is_some());
+        work::paint(fb, city, hud.replaying.is_some(), hud.page);
     }
     let usual = super::room::fits_usual(fb, city, hud);
-    if usual {
+    // The Work view laid on pages shows the modes on its first page (work/frame.rs).
+    if usual && !(work && !work::fits(fb)) {
         top::paint(fb, hud.mode);
     }
     slider::paint(fb, slider.playhead, slider.bounds, slider.label, hud.replaying.is_some());
