@@ -55,7 +55,7 @@ pub mod hid_relay;
 pub mod hid_take;
 /// Where the kernel keeps the relay, under the path it has there.
 pub mod mtp {
-    pub use crate::hid_call::lock::RELAY;
+    pub use crate::hid_call::lock::{step, RELAY};
 }
 #[path = "../../../../src/arch/aarch64/cpu/hwcap.rs"]
 pub mod hwcap;

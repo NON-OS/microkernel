@@ -1,7 +1,7 @@
 # capsule_driver_vmxnet3
 
 Status: wired, in `microkernel-full-gui`, trust set committed. The kernel mirror (`src/hardware/vmxnet3_capsule`) embeds and spawns it under the `nonos-capsule-driver-vmxnet3` feature ([`src/hardware/vmxnet3_capsule/embed.rs:21`](../../src/hardware/vmxnet3_capsule/embed.rs#L21 "nonos-capsule-driver-vmxnet3")), which the `microkernel-driver-vmxnet3` build turns on ([`Cargo.toml:768-772`](../../Cargo.toml#L768-L772 "nonos-capsule-driver-vmxnet3")), and net.core and net.l2 reach it through the card table ([`src/services/registry/nics.rs:56`](../../src/services/registry/nics.rs#L56 "driver.vmxnet3_0")).
-`microkernel-full-gui` lists it ([`Cargo.toml:1319`](../../Cargo.toml#L1319 "nonos-capsule-driver-vmxnet3")), so the standard, server and hardened profiles carry it; the airgapped profile drops every network feature, this one among them ([`tools/nix/config.nix:54`](../../tools/nix/config.nix#L54 "nonos-capsule-driver-vmxnet3"), [`tools/nix/config.nix:140`](../../tools/nix/config.nix#L140 "networkFeatures")).
+`microkernel-full-gui` lists it ([`Cargo.toml:1302`](../../Cargo.toml#L1302 "nonos-capsule-driver-vmxnet3")), so the standard, server and hardened profiles carry it; the airgapped profile drops every network feature, this one among them ([`tools/nix/config.nix:54`](../../tools/nix/config.nix#L54 "nonos-capsule-driver-vmxnet3"), [`tools/nix/config.nix:140`](../../tools/nix/config.nix#L140 "networkFeatures")).
 Its certificate, manifest and v5 path trailer are committed under [`nonos-data/trust/capsules`](../../nonos-data/trust/capsules).
 
 ## Role

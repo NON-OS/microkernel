@@ -39,7 +39,7 @@ both signatures, and stage 1 reads it
 Each of the five must be named, on the command line or in the environment,
 and each file must exist; otherwise the target stops. It never falls back
 to the defaults under the keys directory, whose make rules would generate a
-key ([`mk/20-build.mk:1890`](../../mk/20-build.mk#L1890 "apple_named"), [`mk/20-build.mk:1924`](../../mk/20-build.mk#L1924 "nonos-mk-apple-boot-object")).
+key ([`mk/20-build.mk:1889`](../../mk/20-build.mk#L1889 "apple_named"), [`mk/20-build.mk:1923`](../../mk/20-build.mk#L1923 "nonos-mk-apple-boot-object")).
 
 - `NONOS_TRUST_ANCHOR_PUBKEY` is the 32-byte raw Ed25519 public key.
 - `KERNEL_MLDSA65_PUB` is the key tools' envelope: `NONOSPK1`, the

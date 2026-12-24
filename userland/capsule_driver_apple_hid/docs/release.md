@@ -22,7 +22,6 @@ it ran on a Mac.
 
 ## Release checklist
 
-- The kernel starts MTP and polls it.
 - On an Apple silicon Mac: the descriptor of the keyboard is read, a key held
   comes up once let go, and a key held as MTP goes down does not stick.
 - The consent screen of the kernel is told which driver is that of this

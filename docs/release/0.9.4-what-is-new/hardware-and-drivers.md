@@ -59,7 +59,7 @@ No `userland/capsule_driver_*` directory was added since 0.9.3.5; the 67 existin
 | ASC mailbox and RTKit ([`rtkit_boot.rs:36`](../../../src/arch/aarch64/apple/rtkit_boot.rs#L36 "Phase")) | coprocessor | the boot handshake and the memory a coprocessor asks for, through its DART |
 | SMC ([`smc.rs:35`](../../../src/arch/aarch64/apple/smc.rs#L35 "Smc")) | system controller | keys over RTKit endpoint 0x20, power off and restart |
 | Watchdog ([`wdt.rs:42`](../../../src/arch/aarch64/apple/wdt.rs#L42 "Wdt")) | watchdog | arm, feed, disarm, restart |
-| DockChannel and MTP ([`driver.rs:57`](../../../src/arch/aarch64/apple/mtp/driver.rs#L57 "start")) | keyboard and trackpad | HID over MTP in its own DART domain; bytes relayed to the HID capsule |
+| DockChannel and MTP ([`driver.rs:68`](../../../src/arch/aarch64/apple/mtp/driver.rs#L68 "start")) | keyboard and trackpad | HID over MTP in its own DART domain; bytes relayed to the HID capsule |
 | net.raw ([`main.rs:45`](../../../userland/capsule_net_raw/src/main.rs#L45 "_start")) | lab network | raw IPv4 inject and capture on the lab card, lab build only |
 | hid_decode ([`lib.rs:28`](../../../userland/hid_decode/src/lib.rs#L28 "boot_report")) | HID library | descriptors, reports and key changes, for any transport |
 | nonos_amdgpu ([`lib.rs:23`](../../../userland/nonos_amdgpu/src/lib.rs#L23 "firmware")) | GPU library | AMD RDNA2 and RDNA3 decisions that need no card (G1); touches no register |

@@ -57,7 +57,7 @@ Not yet shown: a coprocessor started on the M5. The tests drive models
 built from the Linux source, not the hardware. Two drivers map a mailbox:
 the SMC session, or in its place the probe built with `nonos-apple-smc-probe`
 ([`smc_window.rs:48`](../../src/arch/aarch64/apple/smc_window.rs#L48 "mailbox")), and the MTP driver
-([`mtp/driver.rs:73`](../../src/arch/aarch64/apple/mtp/driver.rs#L73 "AscWindow")). The first stage writes only those coprocessor nodes
+([`mtp/driver.rs:84`](../../src/arch/aarch64/apple/mtp/driver.rs#L84 "AscWindow")). The first stage writes only those coprocessor nodes
 into the kernel tree: the SMC ([`kernel_tree_smc.rs:17`](../../nonos-apple-stage1/src/kernel_tree_smc.rs#L17 "SMC")) and the MTP
 mailbox ([`kernel_tree_mtp.rs:17`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L17 "MTP")). The buffers RTKit asks for go
 through the IOMMU of the coprocessor: DART for most ([dart.md](dart.md)), whose grants are

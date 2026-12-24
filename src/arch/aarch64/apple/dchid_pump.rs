@@ -28,8 +28,8 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::dchid_pump_route::route;
 use super::dchid_frame::{rest_len, HDR_LEN};
+use super::dchid_pump_route::route;
 use super::dchid_start::{Action, Start, StartError};
 use super::dockchannel::{Channel, ChannelRegs};
 
@@ -71,7 +71,8 @@ impl Pump {
     /// the HID descriptor of the interface as its init event carries it
     /// (`hid_relay::KIND_DESCRIPTOR`) and each device report
     /// (`KIND_REPORT`);
-    /// `action` each thing the start asks of the caller.
+    /// `action` each thing the start asks of the caller. True when a packet
+    /// was taken, so more may be waiting.
     pub fn step<R: ChannelRegs>(
         &mut self,
         ch: &Channel<R>,
@@ -79,7 +80,7 @@ impl Pump {
         now: u64,
         report: impl FnMut(u8, u8, &[u8]),
         action: impl FnMut(Action),
-    ) -> Result<(), StartError> {
+    ) -> Result<bool, StartError> {
         if self.tx_sent == self.tx_len {
             if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
                 start.timed_out();
@@ -92,7 +93,7 @@ impl Pump {
         while self.have < self.want {
             let got = ch.recv(&mut self.rx[self.have..self.want]);
             if got == 0 {
-                return Ok(());
+                return Ok(false);
             }
             self.have += got;
             if self.have == HDR_LEN && self.want == HDR_LEN {
@@ -109,9 +110,9 @@ impl Pump {
         let n = self.have;
         (self.have, self.want) = (0, HDR_LEN);
         if route(&self.rx[..n], start, report, action)? {
-            return Ok(());
+            return Ok(true);
         }
         self.refused = self.refused.saturating_add(1);
-        Ok(())
+        Ok(true)
     }
 }

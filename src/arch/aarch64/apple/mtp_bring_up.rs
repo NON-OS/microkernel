@@ -14,21 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A coprocessor brought up, or taken down whole (docs/apple/input.md): its
-//! session woken and polled until it runs, with every buffer its RTKit asks
-//! for given through `memory`, the IOMMU domain of the coprocessor. The wait is
-//! bounded twice: by the deadline of the caller and by POLLS_MAX polls, so it
-//! never spins without end. On a crash, a refusal or a timeout, every run
-//! given is unmapped and then freed (`CoprocMemory::stop`) before the
-//! caller drops the domain, and how many runs had to be kept, mapped, is
-//! said. Pure over the mailbox, the domain and the frames.
+//! A coprocessor brought up, or taken down whole (docs/apple/input-mtp.md): its
+//! session woken, then stepped until it runs, with every buffer its RTKit asks
+//! for given through `memory`, the IOMMU domain of the coprocessor. No step
+//! waits: each takes at most MESSAGES_MAX messages and returns. The bring-up
+//! is bounded twice, by BRING_UP_NS and by BRING_UP_MESSAGES. On a crash, a
+//! refusal or a timeout, every run given is unmapped and then freed
+//! (`CoprocMemory::stop`) before the caller drops the domain, and how many
+//! runs had to be kept, mapped, is said. Pure over the mailbox, the domain and
+//! the frames.
 
 use super::asc_mailbox::AscRegs;
 use super::coproc_memory::{CoprocMemory, DmaFrames, DmaSpace};
-use super::rtkit_session::{Session, SessionError};
+use super::rtkit_session::{Event, Session, SessionError};
 
-/// Polls a bring-up may take, whatever the deadline says.
-pub const POLLS_MAX: u32 = 1 << 20;
+/// The longest a bring-up may take without a word from the coprocessor.
+pub const BRING_UP_NS: u64 = 2_000_000_000;
+/// Messages one step takes, so a coprocessor that never stops talking holds
+/// nobody.
+pub const MESSAGES_MAX: u32 = 16;
+/// Messages a bring-up takes in all, for one that talks past its deadline.
+pub const BRING_UP_MESSAGES: u32 = 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BringUpError {
@@ -44,27 +50,51 @@ pub struct Failed {
     pub kept: usize,
 }
 
-pub fn bring_up<R: AscRegs, S: DmaSpace, F: DmaFrames>(
-    regs: R,
-    memory: &mut CoprocMemory<S, F>,
-    expired: impl Fn() -> bool,
-) -> Result<Session<R>, Failed> {
-    let mut session = Session::wake(regs);
-    let mut why = BringUpError::Timeout;
-    for _ in 0..POLLS_MAX {
-        if session.running() {
-            return Ok(session);
-        }
-        if expired() {
-            break;
-        }
-        if let Err(e) = session.poll(memory) {
-            why = BringUpError::Session(e);
-            break;
-        }
+/// A coprocessor woken and not yet running.
+pub struct BringUp<R: AscRegs> {
+    session: Session<R>,
+    deadline: u64,
+    taken: u32,
+}
+
+/// What a step came to.
+pub enum Came<R: AscRegs> {
+    Waking(BringUp<R>),
+    Up(Session<R>),
+}
+
+impl<R: AscRegs> BringUp<R> {
+    pub fn wake(regs: R, now: u64) -> Self {
+        let deadline = now.saturating_add(BRING_UP_NS);
+        BringUp { session: Session::wake(regs), deadline, taken: 0 }
     }
-    if why == BringUpError::Timeout && session.running() {
-        return Ok(session);
+
+    pub fn step<S: DmaSpace, F: DmaFrames>(
+        mut self,
+        memory: &mut CoprocMemory<S, F>,
+        now: u64,
+    ) -> Result<Came<R>, Failed> {
+        let mut heard = 0;
+        while heard < MESSAGES_MAX && !self.session.running() {
+            match self.session.poll(memory) {
+                Ok(Event::Idle) => break,
+                Ok(_) => heard += 1,
+                Err(e) => return Err(failed(BringUpError::Session(e), memory)),
+            }
+        }
+        if self.session.running() {
+            return Ok(Came::Up(self.session));
+        }
+        self.taken = self.taken.saturating_add(heard);
+        // Something heard is progress: a step that came late is not the
+        // fault of the coprocessor.
+        if now >= self.deadline && (heard == 0 || self.taken >= BRING_UP_MESSAGES) {
+            return Err(failed(BringUpError::Timeout, memory));
+        }
+        Ok(Came::Waking(self))
     }
-    Err(Failed { why, kept: memory.stop() })
+}
+
+fn failed<S: DmaSpace, F: DmaFrames>(why: BringUpError, memory: &mut CoprocMemory<S, F>) -> Failed {
+    Failed { why, kept: memory.stop() }
 }

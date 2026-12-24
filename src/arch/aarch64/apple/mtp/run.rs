@@ -54,26 +54,28 @@ impl Running {
         Running { mtp, hid: Start::default(), pump: Pump::default() }
     }
 
-    /// One round at monotonic time `now`.
-    pub fn poll(&mut self, now: u64) -> Result<(), PollError> {
-        match self.mtp.session.poll(&mut self.mtp.memory) {
-            Ok(
-                Event::App(_)
-                | Event::Idle
-                | Event::Handled
-                | Event::Syslog { .. }
-                | Event::Dropped,
-            ) => {}
-            Err(e) => return Err(PollError::Session(e)),
+    /// At monotonic time `now`, at most `rounds` RTKit messages served and
+    /// `rounds` packets taken; less when none is left.
+    pub fn poll(&mut self, now: u64, rounds: usize) -> Result<(), PollError> {
+        for _ in 0..rounds {
+            match self.mtp.session.poll(&mut self.mtp.memory).map_err(PollError::Session)? {
+                Event::Idle => break,
+                Event::App(_) | Event::Handled | Event::Syslog { .. } | Event::Dropped => {}
+            }
         }
         let mut relay = RELAY.lock();
-        let push = |kind: u8, iface: u8, bytes: &[u8]| {
+        let mut push = |kind: u8, iface: u8, bytes: &[u8]| {
             if let Some(r) = relay.as_mut() {
                 r.push(kind, iface, bytes);
             }
         };
-        let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, push, |_| {});
-        r.map_err(|_| PollError::Hid)
+        for _ in 0..rounds {
+            let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, &mut push, |_| {});
+            if !r.map_err(|_| PollError::Hid)? {
+                break;
+            }
+        }
+        Ok(())
     }
 
     /// Take MTP down: its runs unmapped, then freed, then its domain

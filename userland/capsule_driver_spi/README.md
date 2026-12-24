@@ -9,7 +9,7 @@ trust set is in `nonos-data/trust/capsules`
 `microkernel-driver-spi` build names it ([`Cargo.toml:934-939`](../../Cargo.toml#L934-L939 "microkernel")),
 `microkernel-full-gui` does not, so no shipped image carries it. Its endpoint is held to
 `driver.spi_hid0`, the HID-over-SPI driver above it, alone
-([`src/services/registry/held_table.rs:49`](../../src/services/registry/held_table.rs#L49 "spi0")).
+([`src/services/registry/held_table.rs:47`](../../src/services/registry/held_table.rs#L47 "spi0")).
 
 ## Role
 

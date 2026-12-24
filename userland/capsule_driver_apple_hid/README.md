@@ -3,7 +3,7 @@
 ## Role
 
 `driver.apple_hid0` is the built-in keyboard of an Apple silicon Mac. The kernel runs the transport to MTP, the coprocessor in front of the keyboard, and relays raw HID records ([input path](../../docs/apple/input-path.md)); this driver takes them with `MkAppleHidRead`, decodes them and posts keys to the kernel input ring.
-It holds no hardware and serves no IPC ops. It has never run on a Mac: nothing in the kernel starts MTP yet.
+It holds no hardware and serves no IPC ops. It has never run on a Mac.
 
 ```text
 MTP -- DockChannel --> kernel transport --> relay

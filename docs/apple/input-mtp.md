@@ -5,20 +5,23 @@ it exchanges, and the events and reports that come out.
 
 ## Bringing MTP up
 
-[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L57 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:65`](../../src/arch/aarch64/apple/mtp/driver.rs#L65 "attach_device")), and every buffer its RTKit asks for
-is mapped there ([`driver.rs:68`](../../src/arch/aarch64/apple/mtp/driver.rs#L68 "CoprocMemory")); nothing
+[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L68 "start") gives MTP its own IOMMU domain, attached to the DART
+and stream the tree names ([`driver.rs:76`](../../src/arch/aarch64/apple/mtp/driver.rs#L76 "attach_device")), and every buffer its RTKit asks for
+is mapped there ([`driver.rs:57`](../../src/arch/aarch64/apple/mtp/driver.rs#L57 "CoprocMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
 ([`boot_devices.rs:49`](../../src/arch/aarch64/mmu/boot_devices.rs#L49 "mtp")), and the driver reaches them at their device
 alias. The stage takes the stream from the ADT of the machine.
 
-[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L47 "bring_up") wakes RTKit and polls until it runs, for at most 2
-seconds by the monotonic clock ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp/driver.rs#L41 "BRING_UP_NS")) and at most 2^20 polls
-([`POLLS_MAX`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L31 "POLLS_MAX")), so the wait always ends. On a crash, a refused message or a timeout every run is unmapped,
+A kernel that carries the driver of the keyboard wakes MTP from the loop of
+init ([`service.rs`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step")); any other kernel leaves it alone. No step waits:
+[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L72 "step") takes at most 16 messages and returns, until
+RTKit runs. An MTP silent for 2 seconds has failed ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L32 "BRING_UP_NS")), and so has one past
+them that said 1024 messages without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L37 "BRING_UP_MESSAGES")). On a crash, a refused message or a timeout every run is unmapped,
 then freed, and then the domain is dropped, which turns the stream off and
 frees its tables. A run whose unmap failed is never freed
-([`mtp_bring_up.rs:22`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L22 "CoprocMemory")).
+([`mtp_bring_up.rs:23`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L23 "CoprocMemory")). The keyboard is then off until the next restart,
+which the console says once, and the rest of the system runs on.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
 `drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and

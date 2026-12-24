@@ -2,7 +2,7 @@
 
 Status: wired and signed. The kernel mirror `src/hardware/spi_hid_capsule` embeds and spawns it under `nonos-capsule-driver-spi-hid`, right after `driver.spi0` and only where an LPSS SPI host is present ([`src/userspace/init/spawn_plan/drivers_spi.rs:25-31`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L25-L31 "spawn_spi_hid"), [`src/userspace/init/spawn_plan/drivers_spi.rs:39-44`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L39-L44 "spawn_driver_spi_hid_capsule")).
 Its trust set is in `nonos-data/trust/capsules`. Only the profile `microkernel-driver-spi-hid` names it ([`Cargo.toml:942-945`](../../Cargo.toml#L942-L945 "microkernel-driver-spi-hid")); `microkernel-full-gui` does not, so no shipped image carries it.
-It cannot read the firmware record until the held table admits it to `acpi`, which today admits other callers only ([`src/services/registry/held_table.rs:53`](../../src/services/registry/held_table.rs#L53 "driver.i2c_hid0")); until then it says so and leaves.
+It cannot read the firmware record until the held table admits it to `acpi`, which today admits other callers only ([`src/services/registry/held_table.rs:60`](../../src/services/registry/held_table.rs#L60 "driver.i2c_hid0")); until then it says so and leaves.
 
 ## Role
 

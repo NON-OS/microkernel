@@ -23,7 +23,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use super::hid_relay::TakeError;
-use super::mtp::RELAY;
+use super::mtp::{step, RELAY};
 use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_RANGE};
 
 /// Whether MTP is up and its relay open.
@@ -32,8 +32,10 @@ pub fn open() -> bool {
 }
 
 /// The oldest record when it fits `room`, or the errno of the call; a
-/// record that does not come out stays.
+/// record that does not come out stays. What MTP sent since is taken in
+/// first, so a key waits for this read and not for the next step of init.
 pub fn take(room: usize) -> Result<Vec<u8>, i64> {
+    step();
     let mut relay = RELAY.lock();
     let relay = relay.as_mut().ok_or(ERRNO_NODEV)?;
     relay.take(room).map_err(|e| match e {

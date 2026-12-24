@@ -94,7 +94,7 @@ fixed maximum size.
 ## Images and tests
 
 `nonos-capsule-wallpaper` is in `microkernel-desktop-offline` and every desktop
-built on it ([`Cargo.toml:247`](../../Cargo.toml#L247 "nonos-capsule-wallpaper")). `wallpaper_catalog_proofs` includes the catalog client,
+built on it ([`Cargo.toml:241`](../../Cargo.toml#L241 "nonos-capsule-wallpaper")). `wallpaper_catalog_proofs` includes the catalog client,
 JPEG decode, blit, fill, first paint, backoff, submit rule and subscriber job of
 this capsule by `#[path]` ([`userland/wallpaper_catalog_proofs/src/lib.rs:42-71`](../wallpaper_catalog_proofs/src/lib.rs#L42-L71 "path")); `service_header_proofs`
 includes its protocol ([`userland/service_header_proofs/src/lib.rs:38`](../service_header_proofs/src/lib.rs#L38 "capsule_wallpaper")).

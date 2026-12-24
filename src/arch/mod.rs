@@ -83,7 +83,7 @@ pub use abi::ArchOps;
 pub(crate) use acpi_capsule::*;
 pub(crate) use active_page_table_root::active_page_table_root;
 #[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
-pub(crate) use apple_hid::apple_hid_described;
+pub(crate) use apple_hid::{apple_hid_described, apple_hid_from_init};
 pub(crate) use apple_hid::{apple_hid_open, apple_hid_take};
 pub(crate) use common::own_core_kind::own_core_kind;
 pub use cpu::{cpu_yield, disable_interrupts, enable_interrupts, get_cpu_id, idle_cpu};

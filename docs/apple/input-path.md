@@ -30,14 +30,14 @@ on both; anything else is refused.
 
 ## Running the transport
 
-[`Pump::step`](../../src/arch/aarch64/apple/dchid_pump.rs#L75 "step") runs one round. It sends what the start has
+[`Pump::step`](../../src/arch/aarch64/apple/dchid_pump.rs#L76 "step") runs one round. It sends what the start has
 queued, a packet at a time, resumed where the FIFO filled. It takes in
 what the FIFO holds, a header and then the rest that header says, into a
 buffer of the largest packet a header can describe (8 + 0xfffc + 4
 bytes, [`PACKET_MAX`](../../src/arch/aarch64/apple/dchid_pump.rs#L37 "PACKET_MAX")). A whole packet is decoded: a reply closes the command it answers,
 an event goes to the start, a device report to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
-reading goes on from the next byte ([`dchid_pump.rs:103`](../../src/arch/aarch64/apple/dchid_pump.rs#L103 "refused")). A command unanswered
+reading goes on from the next byte ([`dchid_pump.rs:104`](../../src/arch/aarch64/apple/dchid_pump.rs#L104 "refused")). A command unanswered
 for a second, the Linux `COMMAND_TIMEOUT_MS`, fails ([`COMMAND_NS`](../../src/arch/aarch64/apple/dchid_pump.rs#L38 "COMMAND_NS")).
 
 ## To the HID capsule
@@ -57,17 +57,19 @@ free is refused whole and counted, never cut short and never written over
 one unread; the sequence counts every record offered, so the reader sees
 the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L64 "push")).
 
-[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L45 "Running") holds MTP once it is up. Each poll serves
-its RTKit session and runs the HID transport; every interface
+[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L45 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step") polls it, from the
+loop of init and before each read of the driver, so a key waits for neither.
+Each poll serves its RTKit session and runs the HID transport; every interface
 descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L34 "RELAY"), which is made when MTP
-comes up and closed when it goes down ([`run.rs:53`](../../src/arch/aarch64/apple/mtp/run.rs#L53 "RELAY"), [`run.rs:82`](../../src/arch/aarch64/apple/mtp/run.rs#L82 "RELAY")). Messages MTP sends on its own
+comes up and closed when it goes down ([`run.rs:53`](../../src/arch/aarch64/apple/mtp/run.rs#L53 "RELAY"), [`run.rs:34`](../../src/arch/aarch64/apple/mtp/run.rs#L34 "RELAY")). Messages MTP sends on its own
 RTKit endpoints carry nothing the kernel uses and are dropped
-([`run.rs:61`](../../src/arch/aarch64/apple/mtp/run.rs#L61 "App")). Taking MTP down closes the relay, unmaps its runs, frees
-them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L81 "stop")).
+([`run.rs:63`](../../src/arch/aarch64/apple/mtp/run.rs#L63 "App")). Taking MTP down closes the relay, unmaps its runs, frees
+them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L83 "stop")).
 
 The decoders are split from the USB transport
 ([`userland/hid_decode`](../../userland/capsule_driver_usb_hid/Cargo.toml#L24 "nonos_hid_decode")).
-Not yet built: the capability and call that give the HID capsule the
-reading end and its manifest entry, the capsule MTP front end, and a
+[`driver.apple_hid0`](../../userland/capsule_driver_apple_hid/README.md)
+reads the relay with [`MkAppleHidRead`](../../src/syscall/microkernel/apple_hid_read.rs#L37 "sys_apple_hid_read") and compiles the key
+code of the USB driver. Not yet built: a
 decoder for the Apple multitouch reports of the trackpad, which are not a
 generic HID digitizer (Asahi Linux hands them to `hid-magicmouse`).
