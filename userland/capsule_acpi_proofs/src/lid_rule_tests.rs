@@ -18,7 +18,9 @@
 //! any lid reads open, and told to the kernel only when the state it reads
 //! is one the kernel does not have.
 
-use crate::lid_rule::{combined, due, next, say_unread, tell, LID_POLL_MS, UNREAD};
+use crate::lid_rule::{
+    combined, due, next, say_again, say_unread, tell, AGAIN, LID_POLL_MS, UNREAD,
+};
 
 #[test]
 fn a_lid_is_read_every_two_seconds_and_no_lid_never() {
@@ -88,4 +90,24 @@ fn an_unread_lid_is_said_once_until_a_lid_is_read_again() {
     assert!(!say_unread(false, None, false), "no lid");
     let w = core::str::from_utf8(UNREAD).unwrap();
     assert!(w.starts_with("Lid: ") && !w.contains('_') && !w.contains('='), "{w}");
+}
+
+#[test]
+fn a_lid_read_again_after_it_was_unread_is_said_once() {
+    assert!(say_again(Some(true), true) && say_again(Some(false), true));
+    assert!(!say_again(Some(true), false), "never said unread");
+    assert!(!say_again(None, true), "still unread");
+    let mut said = false;
+    let mut lines = Vec::new();
+    for read in [Some(true), None, None, Some(false), Some(true), None, Some(true)] {
+        lines.push((say_unread(true, read, said), say_again(read, said)));
+        said = read.is_none();
+    }
+    let want = [(false, false), (true, false), (false, false), (false, true)];
+    assert_eq!(lines[..4], want);
+    assert_eq!(lines[4..], [(false, false), (true, false), (false, true)]);
+    for w in [UNREAD, AGAIN] {
+        let w = core::str::from_utf8(w).unwrap();
+        assert!(w.starts_with("Lid: ") && !w.contains('_') && w.len() < 256, "{w}");
+    }
 }
