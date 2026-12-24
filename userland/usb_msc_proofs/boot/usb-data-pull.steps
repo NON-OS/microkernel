@@ -8,9 +8,11 @@
 # another disk (src/hardware/block_device/kept.rs). The first request the
 # kept disk answers as no disk says so once, in words
 # (src/hardware/block_device/gone_rule.rs). The machine runs on; nothing
-# panics.
+# panics. The stick is pulled once the block layer has said which disk
+# holds the store; the last wait is the window the console is read for a
+# panic in, and no line marks its end.
 until:[USB-MSC] port:1200
-wait:10
+until:[BLOCK] NONOS disk on :600
 unplug:lane-usb-data
 until:[BLOCK] the disk the store is on stopped answering:120
 wait:30

@@ -2,11 +2,12 @@
 # in place of virtio-net (--lane nic=rtl8139) and a remapping unit
 # (iommu=intel). The driver reads the link from the media status register
 # (MSR LINKB) and says each change once (capsule_driver_rtl8139
-# setup/link_said.rs).
+# setup/link_said.rs). The cable is pulled once net_core polls the card
+# (its first DHCP line), and the link coming back is a second link-up line,
+# not the one of the boot.
 until:rtl8139: link up:1200
-wait:3
+until:[NET-CORE] DHCP asking for a lease:600
 link:net0:down
 until:rtl8139: link down: the cable is out, or nothing answers at its other end:30
 link:net0:up
 after:rtl8139: link up:30
-wait:3

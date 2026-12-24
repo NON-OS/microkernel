@@ -5,4 +5,4 @@
 # keyboard and the PS/2 pointer up, and the USB host held for the DMA the
 # no-IOMMU posture keeps from it (boot_census/dma_hold.rs).
 until:[CENSUS] summary:1200
-wait:5
+until:[CENSUS] pointer up:30
