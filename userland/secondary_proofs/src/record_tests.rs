@@ -86,3 +86,12 @@ fn what_follows_the_task_or_is_not_used_decides_nothing() {
     };
     assert_eq!(refusal(&boot, &here), None);
 }
+
+#[test]
+fn sve_is_for_el1_alone_whatever_the_reset_left() {
+    for reset in [0, 0b01 << 16, 0b10 << 16, 0b11 << 16, u64::MAX] {
+        let set = crate::arch::aarch64::cpu::el0_sve::sve_for_el1_only(reset);
+        assert_eq!(set >> 16 & 0b11, 0b01);
+        assert_eq!(set | 0b11 << 16, reset | 0b11 << 16);
+    }
+}

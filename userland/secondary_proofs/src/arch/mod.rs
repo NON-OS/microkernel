@@ -19,6 +19,10 @@ pub mod interrupt_controller {
 
 #[path = "../../../../src/arch/aarch64"]
 pub mod aarch64 {
+    pub mod cpu {
+        pub mod el0_sve;
+    }
+
     pub mod user_cpu {
         mod admit;
         pub mod record;

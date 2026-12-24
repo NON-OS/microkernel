@@ -23,6 +23,7 @@ mod code_sync;
 mod control;
 mod core_kind;
 mod el0_access;
+mod el0_sve;
 pub mod features;
 mod halt;
 pub mod hwcap;
