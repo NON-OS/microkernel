@@ -28,7 +28,6 @@
 //! over whatever was read.
 
 #![no_main]
-#![allow(dead_code, unused_imports)]
 
 extern crate alloc;
 
@@ -87,6 +86,9 @@ mod controller {
     }
 }
 
+mod codec_walk_model;
+
+use codec_walk_model::{answer, expand, param};
 use constants::{
     PARAM_AMP_IN_CAP, PARAM_AMP_OUT_CAP, PARAM_AUDIO_WIDGET_CAP, PARAM_CONNLIST_LEN, PARAM_PCM,
     PARAM_VENDOR_ID, VERB_GET_CONFIG_DEFAULT, VERB_GET_CONNECT_LIST, VERB_GET_PARAMETER,
@@ -105,47 +107,6 @@ use libfuzzer_sys::fuzz_target;
 /// most 127, and a pin's two reads.
 const CODEC_VERBS: usize = 1 + 1 + FG_CAP as usize + 5 + 1;
 const WIDGET_VERBS: usize = 1 + 2 + 1 + 64 + 2;
-
-/// The answer to the last `cmd` sent: a codec may name its function
-/// group's node as a widget too, and a widget's reads come after the
-/// group's.
-fn answer(sent: &[(u32, u32)], cmd: u32) -> Option<u32> {
-    sent.iter().rfind(|&&(c, _)| c == cmd).map(|&(_, a)| a)
-}
-
-fn param(sent: &[(u32, u32)], cad: u8, nid: u8, p: u16) -> Option<u32> {
-    answer(sent, compose_verb(cad, nid, VERB_GET_PARAMETER, p))
-}
-
-/// A connection list as HDA 1.0a 7.3.3.3 reads it: short or long entries
-/// by bit 7 of the length, a set top bit naming every node from the entry
-/// before it to this one, a node no verb can name kept as 0.
-fn expand(sent: &[(u32, u32)], cad: u8, nid: u8, len_param: u32) -> Vec<u8> {
-    let long = len_param & 0x80 != 0;
-    let (per, bits) = if long { (2u32, 16u32) } else { (4, 8) };
-    let mut out = Vec::new();
-    let mut prev = None;
-    for i in 0..(len_param & 0x7f) {
-        let Some(word) =
-            answer(sent, compose_verb(cad, nid, VERB_GET_CONNECT_LIST, (i - i % per) as u16))
-        else {
-            break;
-        };
-        let e = (word >> ((i % per) * bits)) & ((1 << bits) - 1);
-        let node = e & ((1 << (bits - 1)) - 1);
-        let named = |v: u32| if v > 0x7f { 0 } else { v as u8 };
-        if e >> (bits - 1) != 0 {
-            if let Some(p) = prev {
-                out.extend((p + 1..=node).map(named));
-            }
-        } else {
-            out.push(named(node));
-        }
-        prev = Some(node);
-    }
-    out.truncate(MAX_CONN);
-    out
-}
 
 fn as_read(w: &Widget, sent: &[(u32, u32)], cad: u8, afg: (u32, u32, u32)) {
     let nid = w.nid;

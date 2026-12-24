@@ -36,4 +36,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "codec_walk"
+path = "fuzz_targets/codec_walk.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

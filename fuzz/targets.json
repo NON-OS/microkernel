@@ -1505,6 +1505,10 @@
     {
       "crate": "userland/ps2_input_proofs",
       "target": "ps2_stream"
+    },
+    {
+      "crate": "userland/hda_proofs",
+      "target": "codec_walk"
     }
   ],
   "not_in_ci": [
