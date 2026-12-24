@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod kept;
 mod keys_file;
 mod names;
 
+pub use kept::{kept_status, keys_read, may_restore, KeysRead};
 pub use keys_file::{decode_keys, encode_keys, KeysRefused, KEYS_FILE_MAX};
 pub use names::{listing_ids, listing_path, DIR, KEYS_PATH, PREFIX};

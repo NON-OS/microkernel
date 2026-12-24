@@ -17,7 +17,8 @@
 //! Writing what the person published and trusted to the disk. A file kept
 //! from an earlier boot belongs to no process, and only its owner may persist
 //! a file, so each is written afresh: unlinked, written, then persisted. A
-//! write that fails is said on the log; the caller is answered as before.
+//! write that fails is said on the log, and whether the keys were kept goes
+//! back to the caller, who tells the person.
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
@@ -28,22 +29,25 @@ use crate::boot_index::say;
 /// Keep `blob`, the index of `id` as it was published, for the next boot.
 pub fn save_listing(id: &str, blob: &[u8]) {
     match listing_path(id) {
-        Some(path) => keep(path.as_bytes(), blob, b"a local listing"),
+        Some(path) => {
+            keep(path.as_bytes(), blob, b"a local listing");
+        }
         None => say(b"[MARKET] a local listing id is not a safe file name; kept this boot only\n"),
     }
 }
 
-/// Keep the list of trusted keys for the next boot.
-pub fn save_keys(keys: &[[u8; 32]]) {
-    keep(KEYS_PATH, &encode_keys(keys), b"the trusted developer keys");
+/// Keep the list of trusted keys for the next boot; whether it was kept.
+pub fn save_keys(keys: &[[u8; 32]]) -> bool {
+    keep(KEYS_PATH, &encode_keys(keys), b"the trusted developer keys")
 }
 
-fn keep(path: &[u8], data: &[u8], what: &[u8]) {
+fn keep(path: &[u8], data: &[u8], what: &[u8]) -> bool {
     let pid = mk_getpid();
     let _ = vfs::mkdir(pid, DIR);
     let _ = vfs::unlink(pid, path);
     let Err(why) = vfs::write_file(pid, path, data).and_then(|()| vfs::persist(pid, path)) else {
-        return;
+        return true;
     };
     say(&[b"[MARKET] ", what, b" not written to disk: ", why.as_bytes(), b"\n"].concat());
+    false
 }

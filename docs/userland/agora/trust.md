@@ -64,7 +64,7 @@ A review is an NRV1 record: stars and words about one release, naming the BLAKE3
 | a release that does not rebuild | a jury refutes its claim on the release registry; INSTALL_READY then answers not ready | [`withdrawn.rs:27`](../../../userland/capsule_market/src/install_ready/withdrawn.rs#L27 "withdrawn") |
 | a release row on chain | the operator of its active machine withdraws it, for good | [`NoxListingRegistry.vy:135`](../../../nox/vyper/src/NoxListingRegistry.vy#L135 "withdraw") |
 | new purchases of a listing | `delist` by the machine operator; existing orders stand | [`settle_listings.vy:97`](../../../nox/vyper/src/settle_listings.vy#L97 "delist") |
-| a developer key on this machine | Stop trusting, taken only from the desktop shell | [`untrust_local.rs:31`](../../../userland/capsule_market/src/server/handlers/untrust_local.rs#L31 "handle") |
+| a developer key on this machine | Stop trusting, taken only from the desktop shell | [`untrust_local.rs:33`](../../../userland/capsule_market/src/server/handlers/untrust_local.rs#L33 "handle") |
 
 A takedown waits on the chain: until the market has read the claim, the install is not held back, and a refutation is seen within 30 minutes ([Agora threats](../../security/agora-threats.md#what-is-not-stopped)).
 

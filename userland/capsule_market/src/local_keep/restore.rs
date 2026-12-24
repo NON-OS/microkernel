@@ -27,20 +27,24 @@ use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
 use nonos_marketplace_abi::limits::MAX_INDEX_BLOB;
 
-use super::plain::{decode_keys, listing_ids, listing_path, KeysRefused, KEYS_FILE_MAX};
+use super::plain::KEYS_FILE_MAX;
+use super::plain::{keys_read, listing_ids, listing_path, may_restore, KeysRead, KeysRefused};
 use super::plain::{KEYS_PATH, PREFIX};
 use crate::boot_index::say;
 use crate::ingest::IngestError;
 use crate::store::{NotKept, NotRestored, Store};
 use crate::verify::Verifier;
 
-/// False while vfs has not loaded its store, so the caller asks again.
+/// False while vfs has not loaded its store, or did not answer, or did
+/// not read the keys file, so the caller asks again.
 pub fn restore<V: Verifier>(store: &mut Store, verifier: &V) -> bool {
-    if vfs::store_settled() == Ok(false) {
+    if !may_restore(vfs::store_settled()) {
         return false;
     }
     let pid = mk_getpid();
-    let keys = read_keys(pid);
+    let Some(keys) = read_keys(pid) else {
+        return false;
+    };
     if let Ok(paths) = vfs::list_paths(pid, PREFIX.as_bytes()) {
         listing_ids(&paths).into_iter().for_each(|id| restore_one(store, verifier, pid, id));
     }
@@ -55,18 +59,18 @@ pub fn restore<V: Verifier>(store: &mut Store, verifier: &V) -> bool {
     true
 }
 
-fn read_keys(pid: u32) -> Vec<[u8; 32]> {
+fn read_keys(pid: u32) -> Option<Vec<[u8; 32]>> {
     // One byte past the cap, so a longer file is refused, never cut.
     let cap = u32::try_from(KEYS_FILE_MAX).map_or(u32::MAX, |c| c.saturating_add(1));
-    let Ok(raw) = vfs::read_file(pid, KEYS_PATH, cap) else { return Vec::new() };
-    let why: &[u8] = match decode_keys(&raw) {
-        Ok(keys) => return keys,
-        Err(KeysRefused::Magic) => b"it is not a keys file",
-        Err(KeysRefused::Length) => b"it is not whole keys, or past sixteen",
-        Err(KeysRefused::Repeated) => b"it names a key twice",
+    let why: &[u8] = match keys_read(vfs::read_file(pid, KEYS_PATH, cap)) {
+        KeysRead::Keys(keys) => return Some(keys),
+        KeysRead::Unread => return None,
+        KeysRead::Refused(KeysRefused::Magic) => b"it is not a keys file",
+        KeysRead::Refused(KeysRefused::Length) => b"it is not whole keys, or past sixteen",
+        KeysRead::Refused(KeysRefused::Repeated) => b"it names a key twice",
     };
     say(&[b"[MARKET] the kept trusted keys were refused: ", why, b"\n"].concat());
-    Vec::new()
+    Some(Vec::new())
 }
 
 fn restore_one<V: Verifier>(store: &mut Store, verifier: &V, pid: u32, id: &str) {

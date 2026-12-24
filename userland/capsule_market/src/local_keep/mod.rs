@@ -18,5 +18,6 @@ mod plain;
 mod restore;
 mod save;
 
+pub use plain::kept_status;
 pub use restore::restore;
 pub use save::{save_keys, save_listing};

@@ -18,13 +18,15 @@
 //! asks the person in its own prompt first; from any other sender it is
 //! refused with `E_PERM`. Before vfs has loaded its store it is `E_STALE`:
 //! the keys of earlier boots, not read yet, would bring the key back. A key
-//! not trusted is `E_NODATA`. The keys left are written for the next boot.
+//! not trusted is `E_NODATA`. The keys left are written for the next boot;
+//! a write that did not reach the disk is `E_IO`, the key untrusted this
+//! boot only.
 
 use nonos_app_skeleton::clients::vfs;
 
 use super::trust_local::shell_pid;
-use crate::local_keep::save_keys;
-use crate::protocol::{Request, E_INVAL, E_NODATA, E_PERM, E_STALE};
+use crate::local_keep::{kept_status, save_keys};
+use crate::protocol::{Request, E_INVAL, E_IO, E_NODATA, E_PERM, E_STALE};
 use crate::server::error::reply_status;
 use crate::store::Store;
 
@@ -41,6 +43,6 @@ pub(crate) fn handle(store: &mut Store, sender: u32, body: &[u8], req: &Request,
     if !store.untrust(&key) {
         return reply_status(tx, req, E_NODATA);
     }
-    save_keys(store.trusted_keys());
-    reply_status(tx, req, 0);
+    let kept = save_keys(store.trusted_keys());
+    reply_status(tx, req, kept_status(kept, E_IO));
 }
