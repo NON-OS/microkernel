@@ -8,6 +8,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 
 | Target | Input |
 |---|---|
+| `ans_read` | The guard of the SSD: any Identify page, then any reads asked for |
 | `asc_mailbox` | The ASC mailbox over registers that answer anything |
 | `coproc_memory` | the memory of a coprocessor under any sequence of requests at any address and size, maps that may be refused or stranded, and stops whose unmaps may fail |
 | `dart_entries` | The t8110 DART PARAMS and entries from any bytes |

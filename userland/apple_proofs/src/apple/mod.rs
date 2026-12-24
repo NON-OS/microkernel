@@ -3,6 +3,9 @@
 //! others), with the CPU hwcap and SME layout files, mounted by path so the
 //! proofs test the source of the kernel.
 
+mod ans;
+pub use ans::*;
+
 #[path = "../../../../src/arch/aarch64/apple/aic.rs"]
 pub mod aic;
 #[path = "../../../../src/arch/aarch64/apple/aic_event.rs"]
