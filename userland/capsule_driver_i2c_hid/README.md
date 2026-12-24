@@ -49,7 +49,9 @@ usage 04h) from a touchpad (05h), and puts hybrid-mode frames together from the
 reports that carry them (Contact Count on the first, 0 on the rest). A
 touchscreen posts its first deliberate finger as a press (`INPUT_KIND_TOUCH`),
 drags (`INPUT_KIND_POINTER_ABS`) and a release (button 1 up), positions in the
-router 0 to 7FFFh range. A pad reporting fingers in parallel gives the
+router 0 to 7FFFh range. A finger held with no frame for 300 ms, its lift
+report lost, is released, as is one held when the pad resets. A pad reporting
+fingers in parallel gives the
 gesture engine its first finger down and how many are down, so a first slot
 lifting while another finger stays is not read as every finger lifting. A pad
 with one finger collection keeps the path of the touch layout.

@@ -25,4 +25,4 @@ pub mod sample;
 
 pub use gesture::TouchGesture;
 pub use poll::poll;
-pub use release::{release_held, release_touch_click};
+pub use release::{release_held, release_touch_click, screen_tick};
