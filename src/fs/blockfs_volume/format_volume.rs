@@ -16,20 +16,33 @@
 
 //! `format_volume`: draws a random volume key, stores it in the keyring
 //! as a master key, formats BlockFS, installs the mount and returns its id.
+//! The key on the stack is wiped on every way out; the installed state
+//! holds its own copy.
 
 use super::error::VolumeError;
 use super::state::{VolumeState, VOLUME};
+use crate::crypto::constant_time::secure_zero;
 use crate::fs::blockfs;
 use crate::security::keyring_capsule::{store, KeyType};
 
 pub fn format_volume(uuid: [u8; 16]) -> Result<u32, VolumeError> {
     let mut key = [0u8; 32];
-    crate::crypto::rng::fill_random_bytes_secure(&mut key)
-        .map_err(|_| VolumeError::NoRandomness)?;
-    let key_id = store(KeyType::MasterKey, &key, 0).map_err(VolumeError::Keyring)?;
+    format_in(&mut key, uuid)
+}
+
+/// The format in `key`, the caller's buffer, wiped before this returns.
+pub(super) fn format_in(key: &mut [u8; 32], uuid: [u8; 16]) -> Result<u32, VolumeError> {
+    let done = draw_and_format(key, uuid);
+    secure_zero(key);
+    done
+}
+
+fn draw_and_format(key: &mut [u8; 32], uuid: [u8; 16]) -> Result<u32, VolumeError> {
+    crate::crypto::rng::fill_random_bytes_secure(key).map_err(|_| VolumeError::NoRandomness)?;
+    let key_id = store(KeyType::MasterKey, key, 0).map_err(VolumeError::Keyring)?;
     // The round trip of the keyring is done; the format and the install are one hold.
     let mut v = VOLUME.write();
-    let mount = blockfs::format(&key, uuid).map_err(VolumeError::BlockFs)?;
-    *v = Some(VolumeState { key, mount });
+    let mount = blockfs::format(key, uuid).map_err(VolumeError::BlockFs)?;
+    *v = Some(VolumeState { key: *key, mount });
     Ok(key_id)
 }

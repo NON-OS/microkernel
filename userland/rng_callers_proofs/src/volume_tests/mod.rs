@@ -24,6 +24,7 @@
 
 mod create;
 mod drop_wipe;
+mod error_wipe;
 mod format;
 mod session;
 
@@ -38,6 +39,8 @@ fn turn() -> MutexGuard<'static, ()> {
     let turn = TURN.lock().unwrap_or_else(|p| p.into_inner());
     *VOLUME.write() = None;
     crate::stand_in::block_io::set_keeping(false);
+    crate::stand_in::keyring::refuse_store(false);
+    crate::stand_in::volume::fail_format(false);
     turn
 }
 

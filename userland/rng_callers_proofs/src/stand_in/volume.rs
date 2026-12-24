@@ -17,10 +17,16 @@
 //! The block filesystem under the data volume. Nothing ever mounts, so each
 //! volume is formatted; each format keeps, per thread, its key and uuid.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 thread_local! {
     static FORMATS: RefCell<Vec<([u8; 32], [u8; 16])>> = const { RefCell::new(Vec::new()) };
+    static FORMAT_FAILS: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The next formats fail, or work again.
+pub fn fail_format(fail: bool) {
+    FORMAT_FAILS.set(fail);
 }
 
 /// Each format on this thread: its key and its uuid.
@@ -67,6 +73,9 @@ pub mod blockfs {
     }
 
     pub fn format(key: &[u8; 32], uuid: [u8; 16]) -> Result<BlockFsMount, BlockFsError> {
+        if super::FORMAT_FAILS.get() {
+            return Err(BlockFsError::NotFound);
+        }
         super::FORMATS.with_borrow_mut(|f| f.push((*key, uuid)));
         let superblock = BlockFsSuperblock { sectors: 512, free_lba: 1 };
         Ok(BlockFsMount { header_lba: 0, superblock })
