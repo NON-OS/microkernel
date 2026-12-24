@@ -62,6 +62,10 @@ mod teardown_steps;
 mod hide_steps;
 
 #[cfg(test)]
+#[path = "../../../app_skeleton/src/runner/focus_change.rs"]
+mod focus_change;
+
+#[cfg(test)]
 #[path = "../../../app_skeleton/src/runner/no_window.rs"]
 mod no_window;
 
