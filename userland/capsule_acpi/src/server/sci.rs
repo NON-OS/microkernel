@@ -38,6 +38,7 @@ pub fn serve(acpi: &mut Acpi) {
     let first = acpi.events.as_mut().map_or(Ok(0), |ev| ev.take_fixed(&mut PortIo));
     press(acpi, first.unwrap_or(0));
     let mut later = 0;
+    let mut stormed = Vec::new();
     let Acpi { aml, host, events, ec, .. } = acpi;
     if let Some(ev) = events.as_mut() {
         let mut run = |d| match d {
@@ -49,6 +50,7 @@ pub fn serve(acpi: &mut Acpi) {
                 later = r.fixed;
                 acpi.gpe_runs += r.ran.len() as u64;
                 super::sci_parts::said(&r, &mut host.said);
+                stormed.clone_from(&r.stormed);
             }
             Err(_) => Line::new(b"SCI: event registers unreachable").end(),
         }
@@ -57,6 +59,7 @@ pub fn serve(acpi: &mut Acpi) {
             let _ = ev.quiet(&mut PortIo, g);
         }
     }
+    super::sci_parts::say_stormed(acpi, &stormed);
     acpi.scis += 1;
     press(acpi, later);
     let grant = acpi.sci.as_ref().map(|s| s.grant);
