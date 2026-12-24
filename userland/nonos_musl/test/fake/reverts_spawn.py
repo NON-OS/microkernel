@@ -31,6 +31,9 @@ SPAWN_REVERTS = {
     "spawn-stdout-pipe": ("spawn_pipes", "tests", [
         (SPAWN, "\t\tif (out && out->kind == K_PIPE_W) __nonos_pipe_from_child(out->pipe, pid);\n", ""),
     ]),
+    "spawn-stdin-nomem": ("spawn_stdin_nomem", "tests", [
+        ("src/nonos/pipe.c", "\t\tif (rc == -ENOMEM) return done ? (long)done : -ENOMEM;\n", ""),
+    ]),
     "spawn-blob-end": ("spawn_pipes", "tests", [
         (BLOB, "\t*len = at - 1;", "\t*len = at;"),
     ]),

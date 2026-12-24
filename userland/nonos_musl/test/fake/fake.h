@@ -88,6 +88,7 @@ struct fake_child {
 	unsigned char stdin_got[8192];
 	size_t stdin_len;
 	int stdin_closed;
+	int stdin_nomem;             /* 1: MkProcInput finds the kernel heap too low (ENOMEM) */
 	const char *output;
 	size_t out_len, out_at;
 	int alive, exit_code;
