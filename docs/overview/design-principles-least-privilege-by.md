@@ -27,7 +27,7 @@ process it was about.
 
 The checks: `scripts/cap_audit.py --strict` refuses a capsule whose own code
 makes a call its mask has no bit for, except the two capsules in `EXEMPT`,
-`attack` and `toolkit` ([`scripts/cap_audit.py:76-82`](../../scripts/cap_audit.py#L76-L82 "toolkit")). It reports a granted bit
+`attack` and `toolkit` ([`scripts/cap_audit.py:83-89`](../../scripts/cap_audit.py#L83-L89 "toolkit")). It reports a granted bit
 with no call behind it but does not refuse one. `scripts/check_mirror_caps.py`
 holds each kernel spawn file and README to its manifest.
 `nonos-ci/run-static-checks.sh` runs both inside the `static-tree` flake check.
