@@ -17,7 +17,10 @@
 //! The EC's events drained (ACPI 6.5, 12.6): while SCI_EVT is set, QR_EC
 //! for the next one. At most `MAX_QUERIES` a call, so an EC that keeps
 //! answering cannot hold the caller; and past the storm bound in a window
-//! (`events::Storms`, one key for the EC) it is reported as flooding.
+//! (`events::Storms`, one key for the EC) it is reported as flooding. A
+//! call that stops at `MAX_QUERIES` with SCI_EVT still set says so
+//! (`more`), since the EC raises its SCI once for what it holds and the
+//! rest would otherwise wait for its next event.
 
 use super::query::{pending, query};
 use super::regs::{EcError, EcPorts};
@@ -32,6 +35,9 @@ pub struct Drained {
     /// The query values, in the order the EC gave them.
     pub queries: Vec<u8>,
     pub flooded: bool,
+    /// Stopped at `MAX_QUERIES` with an event still pending: the caller
+    /// drains again without waiting for an SCI.
+    pub more: bool,
 }
 
 pub fn drain(p: &EcPorts, io: &mut impl EventIo, storms: &mut Storms) -> Result<Drained, EcError> {
@@ -46,5 +52,8 @@ pub fn drain(p: &EcPorts, io: &mut impl EventIo, storms: &mut Storms) -> Result<
             None => break,
         }
     }
+    // A status that cannot be read now loses none of the queries taken.
+    let full = out.queries.len() == MAX_QUERIES && !out.flooded;
+    out.more = full && pending(p, io).unwrap_or(false);
     Ok(out)
 }
