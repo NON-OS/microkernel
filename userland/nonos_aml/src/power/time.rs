@@ -43,9 +43,33 @@ pub fn full_energy(info: &BatteryInfo) -> Option<u64> {
     }
 }
 
+/// The most a capacity, a remaining charge or a rate can be: a thousand
+/// watt-hours, amp-hours, watts or amps. A laptop's battery holds under a
+/// hundred watt-hours and draws under a hundred watts; a value past this is
+/// one no battery has, such as a rate firmware gives as a negative number.
+pub const MOST: u32 = 1_000_000;
+
+fn past_most(v: Option<u32>) -> bool {
+    v.is_some_and(|v| v > MOST)
+}
+
+/// Whether `info` gives a capacity or a level no battery has.
+pub fn impossible_info(info: &BatteryInfo) -> bool {
+    [info.design_capacity, info.last_full, info.warning, info.low].into_iter().any(past_most)
+}
+
+/// Whether `status` gives a remaining charge or a rate no battery has.
+pub fn impossible_status(status: &BatteryStatus) -> bool {
+    [status.remaining, status.rate].into_iter().any(past_most)
+}
+
 /// Minutes until empty while discharging, until full while charging;
-/// None when idle, or when the rate or a capacity is unknown or zero.
+/// None when idle, when the rate or a capacity is unknown or zero, or when
+/// either package gives a value no battery has (`MOST`).
 pub fn minutes_left(info: &BatteryInfo, status: &BatteryStatus) -> Option<u32> {
+    if impossible_info(info) || impossible_status(status) {
+        return None;
+    }
     let rate = u64::from(status.rate.filter(|r| *r > 0)?);
     let left = u64::from(status.remaining?);
     let amount = if status.discharging {
