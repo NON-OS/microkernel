@@ -324,6 +324,16 @@ src/smp/mod.rs 3
 src/smp/topology/detection/mod.rs 3
     GAP: CPU topology from CPUID/ACPI. Elsewhere: riscv64 reports 1 CPU; aarch64 has own probe
 
+src/sys/clock/core/mod.rs 1
+    nothing: x86_64 reads its CMOS clock at every ask. Elsewhere: re-exports the running clock,
+    which answers where firmware kept the hardware one (arch/wall_clock.rs)
+
+src/sys/clock/core/time.rs 1
+    nothing, as core/mod.rs. Elsewhere: the running clock's seconds, None until it was set
+
+src/sys/clock/mod.rs 1
+    nothing, as core/mod.rs. Elsewhere: the running module those seconds come from
+
 src/sys/clock/page/place.rs 2
     GAP: clock page user-counter flag when CR4.TSD lets CPL 3 read the TSC. Elsewhere: flag
     stays 0; libc reads the clock by syscall
