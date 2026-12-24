@@ -30,7 +30,7 @@ use super::preset::{BoxPolicy, Preset};
 use super::tally::Tally;
 
 /// The report's and the serial line's format: a reader refuses any other.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 pub const SOURCE: &str =
     "counts are capsule_linux's enforcement, not the kernel's sealed histogram";

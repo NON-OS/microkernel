@@ -24,8 +24,8 @@ use nsh_wire::WireError;
 #[test]
 fn the_total_holds_at_its_limit() {
     let (full, some) = (
-        layout(0, 1, 0, [u64::MAX, 1, 0, 0, 0, 0, 0, 0, 7]),
-        layout(0, 1, 0, [3, 0, 0, 0, 0, 0, 0, 0, 4]),
+        layout(0, 1, 0, &[u64::MAX, 1, 0, 0, 0, 0, 0, 0, 7, 0]),
+        layout(0, 1, 0, &[3, 0, 0, 0, 0, 0, 0, 0, 4, 0]),
     );
     assert_eq!(run(&full).unwrap().refused(), u64::MAX);
     assert_eq!(run(&some).unwrap().refused(), 7);
@@ -34,10 +34,10 @@ fn the_total_holds_at_its_limit() {
 #[test]
 fn out_of_range_and_wrong_lengths_are_refused() {
     for (preset, started) in [(3, 1), (255, 1), (0, 2), (0, 255)] {
-        let b = layout(preset, started, 0, [0; 9]);
+        let b = layout(preset, started, 0, &[0; 10]);
         assert_eq!(run(&b), Err(WireError::Value), "{preset} {started}");
     }
-    let good = layout(0, 1, 0, [0; 9]);
+    let good = layout(0, 1, 0, &[0; 10]);
     assert_eq!(run(&good[..BOX_BODY - 1]), Err(WireError::Short));
     assert_eq!(run(&[&good[..], &[0]].concat()), Err(WireError::Trailing));
 }

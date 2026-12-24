@@ -15,19 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A `BOX` entry: one Linux program's run in a box, as `capsule_linux`
-//! enforced it, carrying BOX REPORT v1 field for field (pinned against
+//! enforced it, carrying BOX REPORT v2 field for field (pinned against
 //! capsule_linux's sources by the proofs), without the examples:
-//! `preset: u8 | policy: 32 | started: u8 | exit: i32 | counts: 9 x u64`.
+//! `preset: u8 | policy: 32 | started: u8 | exit: i32 | counts: 10 x u64`.
+//! An entry of BOX REPORT v1, with the nine counts before the memory kind,
+//! is read too: its memory count is 0, as v1 had no memory ceiling.
 
 use crate::{Reader, WireError};
 
-/// The refusal kinds, in BOX REPORT v1's fixed order; a count's position
-/// in `BoxRun::counts` is its kind.
-pub const BOX_KINDS: [&str; 9] =
-    ["write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved"];
+/// The refusal kinds, in BOX REPORT v2's fixed order; a count's position
+/// in `BoxRun::counts` is its kind. v1 had the first nine.
+pub const BOX_KINDS: [&str; 10] = [
+    "write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved", "memory",
+];
 
-/// A `BOX` body is exactly this long.
-pub const BOX_BODY: usize = 1 + 32 + 1 + 4 + 9 * 8;
+/// A `BOX` body is exactly this long, or `BOX_BODY_V1` for a v1 entry.
+pub const BOX_BODY: usize = 1 + 32 + 1 + 4 + 10 * 8;
+pub const BOX_BODY_V1: usize = BOX_BODY - 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Preset {
@@ -43,7 +47,7 @@ pub struct BoxRun<'a> {
     pub policy: &'a [u8; 32],
     pub started: bool,
     pub exit: i32,
-    pub counts: [u64; 9],
+    pub counts: [u64; 10],
 }
 
 impl<'a> BoxRun<'a> {
@@ -61,8 +65,10 @@ impl<'a> BoxRun<'a> {
             _ => return Err(WireError::Value),
         };
         let exit = i32::from_le_bytes(*r.array()?);
-        let mut counts = [0u64; 9];
-        for c in counts.iter_mut() {
+        // The body's length says its version: nine counts are v1's.
+        let kinds = if r.left() == (BOX_KINDS.len() - 1) * 8 { 9 } else { BOX_KINDS.len() };
+        let mut counts = [0u64; 10];
+        for c in counts.iter_mut().take(kinds) {
             *c = r.u64()?;
         }
         Ok(BoxRun { preset, policy, started, exit, counts })

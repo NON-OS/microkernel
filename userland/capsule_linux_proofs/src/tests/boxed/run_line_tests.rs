@@ -48,7 +48,7 @@ fn every_kind_has_its_place_in_the_order_kind_rs_names_them() {
         t.call_begins();
         t.note(*kind, b"x");
     }
-    let mut want = alloc::string::String::from("[LINUX] its policy refused 9:");
+    let mut want = alloc::string::String::from("[LINUX] its policy refused 10:");
     for kind in ALL {
         want.push_str(&alloc::format!(" {}=1", kind.tag()));
     }

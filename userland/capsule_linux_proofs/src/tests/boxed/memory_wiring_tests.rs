@@ -103,6 +103,12 @@ fn the_armed_box_holds_its_preset_s_ceiling_with_the_private_quota_aside() {
     assert!(pages
         .contains("letSome(a)=armed.as_mut()else{returntrue};ifa.memory.take(bytes){returntrue;}"));
     assert!(pages.contains("ifletSome(a)=BOX.0.borrow_mut().as_mut(){a.memory.give(bytes);}"));
+    // A refused take is the report's memory kind, with what was asked.
+    let (refused, noted) = (
+        pages.find("ifa.memory.take(bytes){returntrue;}").unwrap(),
+        pages.find("a.tally.note(super::kind::Kind::Memory,example.as_bytes());").unwrap(),
+    );
+    assert!(refused < noted);
 }
 
 /// Every source file under `dir`, relative to SRC.

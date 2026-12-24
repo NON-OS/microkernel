@@ -71,3 +71,17 @@ fn every_grant_a_refusal_names_has_its_kind() {
         assert!(named.iter().any(|n| text.contains(&format!("\"{n}"))), "a grant no kind names");
     }
 }
+
+/// BOX REPORT v2 adds the memory ceiling's refusal as a kind of its own,
+/// last, so every other kind keeps the place it had in v1.
+#[test]
+fn memory_is_the_last_kind_and_every_v1_kind_keeps_its_place() {
+    let v1 = ["write", "network", "exec", "jit", "display", "models", "call", "barred", "unserved"];
+    for (i, tag) in v1.iter().enumerate() {
+        assert_eq!(ALL[i].tag(), *tag);
+    }
+    assert_eq!(ALL.len(), 10);
+    assert_eq!(ALL[9], Kind::Memory);
+    assert_eq!(Kind::Memory.tag(), "memory");
+    assert_eq!(Kind::Memory.index(), 9);
+}

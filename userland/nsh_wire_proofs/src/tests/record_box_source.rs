@@ -35,17 +35,18 @@ fn words_after(text: &str, start: &str) -> Vec<String> {
 
 #[test]
 fn the_kinds_are_capsule_linux_s_in_its_order() {
-    let kinds = words_after(&source("kind.rs"), "[\"write\"");
-    let mut want = vec!["write".to_owned()];
-    want.extend(kinds);
+    // The tags of `fn tag`, however rustfmt lays the list out.
+    let kind = source("kind.rs");
+    let tags = &kind[kind.find("pub fn tag").expect("fn tag")..];
+    let want = words_after(tags, "[");
     assert_eq!(want, BOX_KINDS, "nsh_wire's order is the report's");
-    assert!(source("kind.rs").contains("pub const KINDS: usize = 9;"));
+    assert!(source("kind.rs").contains("pub const KINDS: usize = 10;"));
 }
 
 #[test]
 fn the_presets_and_the_version_are_the_report_s() {
     let report = source("report.rs");
-    assert!(report.contains("pub const VERSION: u32 = 1;"), "BOX REPORT v1");
+    assert!(report.contains("pub const VERSION: u32 = 2;"), "BOX REPORT v2");
     let order = ["Preset::Strict => \"strict\"", "Preset::Offline => \"offline\""];
     let (a, b) = (report.find(order[0]).unwrap(), report.find(order[1]).unwrap());
     assert!(a < b && report.contains("Preset::Allow => \"allow\""));

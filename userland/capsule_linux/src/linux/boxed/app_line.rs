@@ -23,7 +23,10 @@ use alloc::string::String;
 
 use nonos_linux_policy::{unlisted, LinuxAppPolicy};
 
-use super::report::{hex, VERSION};
+use super::report::hex;
+
+/// The `[BOX-APP]` line's format, apart from the report's: a reader refuses any other.
+pub const VERSION: u32 = 1;
 
 /// `app_id` and `policy` are the started program's (AppIdentity).
 pub fn policy_of(app_id: &[u8; 32], policy: &LinuxAppPolicy) -> [u8; 256] {

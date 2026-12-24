@@ -35,11 +35,16 @@ pub(super) fn with_box(body: &[u8]) -> Rec {
 }
 
 pub(super) fn box_body(preset: u8, started: u8) -> Vec<u8> {
+    box_body_of(preset, started, 10)
+}
+
+/// A body of BOX REPORT v2 with its ten counts, or of v1 with nine.
+fn box_body_of(preset: u8, started: u8, kinds: u64) -> Vec<u8> {
     let mut b = vec![preset];
     b.extend_from_slice(&[0x58; 32]);
     b.push(started);
     b.extend_from_slice(&(-1i32).to_le_bytes());
-    (0..9u64).for_each(|c| b.extend_from_slice(&c.to_le_bytes()));
+    (0..kinds).for_each(|c| b.extend_from_slice(&c.to_le_bytes()));
     b
 }
 
@@ -47,6 +52,8 @@ pub(super) fn box_body(preset: u8, started: u8) -> Vec<u8> {
 fn a_box_entry_is_read_and_flagged_as_provisional() {
     assert_eq!(check(&with_box(&box_body(2, 1)).bytes(), &[]), complete(5, START + 45, true));
     assert_eq!(check(&with_box(&box_body(0, 0)).bytes(), &[]), complete(5, START + 45, true));
+    let v1 = box_body_of(1, 1, 9);
+    assert_eq!(check(&with_box(&v1).bytes(), &[]), complete(5, START + 45, true), "a v1 entry");
     let refused = Err(RecordRefusal::Parse(WireError::Value));
     assert_eq!(check(&with_box(&box_body(3, 1)).bytes(), &[]), refused);
     assert_eq!(check(&with_box(&box_body(0, 2)).bytes(), &[]), refused);
