@@ -55,13 +55,26 @@ pub fn declined(revoke: bool) -> &'static [u8] {
     }
 }
 
+/// EIO from the market: the answer holds this boot, but its write of the
+/// keys did not reach the disk.
+const HELD_THIS_BOOT: i32 = -5;
+
 /// The toast after an approval: the market took the answer (status 0),
-/// refused it with a status, or did not answer (None).
+/// took it for this boot only (EIO), refused it with a status, or did not
+/// answer (None).
 pub fn answered(name: &[u8], revoke: bool, status: Option<i32>) -> Vec<u8> {
     let why = match status {
         Some(0) => {
             let done: &[u8] = if revoke { b"Stopped trusting" } else { b"Trusted" };
             return [done, b" the developer key of ", name].concat();
+        }
+        Some(HELD_THIS_BOOT) => {
+            let (done, after): (&[u8], &[u8]) = if revoke {
+                (b"Stopped trusting", b": it is trusted again after a restart")
+            } else {
+                (b"Trusted", b": it could not be kept on the disk")
+            };
+            return [done, b" the developer key of ", name, b" for this boot only", after].concat();
         }
         Some(status) => status_name(status).map_or_else(|| format!("{status}"), String::from),
         None => String::from("no reply"),

@@ -56,10 +56,27 @@ fn the_toasts_say_what_happened() {
     assert_eq!(answered(b"Hello", false, Some(0)), b"Trusted the developer key of Hello");
     assert_eq!(answered(b"Hello", false, Some(-1)), b"The market did not take the key (EPERM)");
     assert_eq!(answered(b"Hello", false, Some(-90)), b"The market did not take the key (EMSGSIZE)");
-    assert_eq!(answered(b"Hello", false, Some(-5)), b"The market did not take the key (EIO)");
     assert_eq!(answered(b"Hello", false, Some(-7)), b"The market did not take the key (-7)");
     assert_eq!(answered(b"Hello", false, None), b"The market did not take the key (no reply)");
     assert_eq!(NOT_TRUSTED, b"Not trusted");
+}
+
+/* EIO: the market holds the answer this boot, but its keys did not reach
+ * the disk. A key taken back is trusted again after a restart: the person
+ * is told, never shown the answer as kept. */
+#[test]
+fn an_answer_held_this_boot_only_says_so() {
+    let trusted = answered(b"Hello", false, Some(-5));
+    assert_eq!(
+        trusted,
+        b"Trusted the developer key of Hello for this boot only: it could not be kept on the disk"
+    );
+    let taken_back = answered(b"Hello", true, Some(-5));
+    assert_eq!(
+        taken_back,
+        b"Stopped trusting the developer key of Hello for this boot only: \
+          it is trusted again after a restart"
+    );
 }
 
 const ANSWER: &str =

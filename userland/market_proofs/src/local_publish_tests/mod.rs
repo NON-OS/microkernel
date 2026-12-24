@@ -20,6 +20,7 @@
 //! (disk_names.rs, disk_keys.rs, disk_restore.rs); and given each release
 //! the chain names for it (follow.rs).
 
+mod disk_kept;
 mod disk_keys;
 mod disk_names;
 mod disk_restore;
