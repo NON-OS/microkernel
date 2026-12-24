@@ -18,6 +18,14 @@
 //! and its text held to the strip it is drawn in.
 
 mod census;
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
 mod fit;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
 mod no_card;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
 mod power;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;

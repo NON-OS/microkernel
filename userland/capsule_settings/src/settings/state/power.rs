@@ -83,16 +83,42 @@ pub fn battery_said(b: Battery) -> (Option<u8>, &'static str, Tone) {
     }
 }
 
+/// The battery as the card's value column shows it: the charge and a word
+/// or two, short enough for the column at the largest text size. The
+/// serial line keeps the whole of `battery_said`, which boot checks read.
+pub fn battery_value(b: Battery) -> (Option<u8>, &'static str, Tone) {
+    match b {
+        Battery::Unasked => (None, "--", Tone::Idle),
+        Battery::Percent(p) if p <= LOW => (Some(p), "%, plug in", Tone::Warn),
+        Battery::Percent(p) => (Some(p), "%", Tone::Ok),
+        Battery::Charging(100) | Battery::PluggedIn(100) => (Some(100), "%, full", Tone::Ok),
+        Battery::Charging(p) => (Some(p), "%, charging", Tone::Ok),
+        Battery::PluggedIn(p) => (Some(p), "%, not charging", Tone::Ok),
+        Battery::None => (None, "No battery", Tone::Idle),
+        Battery::Unreadable => (None, "Cannot be read", Tone::Warn),
+    }
+}
+
+/// The card's note, which wraps, says in whole sentences what its short
+/// values mean: no power profile, no sleep, no airplane mode, and a lid
+/// that only turns the screen off.
+pub const NOTE: &str = "N\u{d8}NOS never sleeps and has no power profiles: the \
+    CPU runs at the speed firmware sets. Closing the lid turns the screen off, \
+    and locks it if Security says so; the computer keeps running. There is no \
+    airplane mode: Wi-Fi has its own switch, and Bluetooth has none.";
+
 /// The kernel sets no CPU performance state: the processor runs at the
 /// speed firmware left it at, and there is no profile to choose.
-pub const PROFILE: &str = "None: the CPU runs at the speed firmware sets";
+pub const PROFILE: &str = "None";
 /// NØNOS enters no sleep state; the sleep key and button say so too.
-pub const SLEEP: &str = "N\u{d8}NOS does not sleep; it stays on";
+pub const SLEEP: &str = "Never";
 /// There is no airplane mode: no one switch turns every radio off. Wi-Fi
 /// has its own switch on the Wi-Fi page (it leaves the network and stops
 /// scanning and joining); Bluetooth has none, and keeps its passive scan
-/// and its bonded devices.
+/// and its bonded devices. Said whole on serial; the card shows
+/// `AIRPLANE_VALUE` and says the rest in `NOTE`.
 pub const AIRPLANE: &str = "None: Wi-Fi has its own switch; Bluetooth has none";
-/// Closing the lid darkens the screen (and locks it, when chosen in
-/// Security); the machine runs on.
-pub const LID: &str = "Darkens the screen; the machine stays on";
+pub const AIRPLANE_VALUE: &str = "None";
+/// Closing the lid turns the screen off (and locks it, when chosen in
+/// Security); the computer keeps running. `NOTE` says so in a sentence.
+pub const LID: &str = "Screen off";

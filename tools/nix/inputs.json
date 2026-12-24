@@ -15048,6 +15048,7 @@
    "userland/app_skeleton",
    "userland/assets/icons",
    "userland/audio_proto",
+   "userland/boot_screen_proofs/tests/screens/deflate.rs",
    "userland/bt_proto",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_settings/src/bluetooth",
@@ -15070,6 +15071,9 @@
    "userland/route_choice",
    "userland/sent_ledger",
    "userland/settings_screen_proofs",
+   "userland/setup_screen_proofs/tests/screens/golden.rs",
+   "userland/setup_screen_proofs/tests/screens/png.rs",
+   "userland/setup_screen_proofs/tests/screens/shot.rs",
    "userland/toolkit"
   ],
   "md": [],

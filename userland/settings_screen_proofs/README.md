@@ -9,7 +9,8 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`src/settings_mount/settings.rs`](src/settings_mount/settings.rs#L17 "Settings modules") | the mount, one `#[path]` per module |
 | [`tests/screens/fit.rs`](tests/screens/fit.rs#L17 "keeps what is wrong") | the status line held to its strip |
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
-| [`tests/screens/power.rs`](tests/screens/power.rs#L17 "Power card") | the Power card reached by keyboard alone |
+| [`tests/screens/power.rs`](tests/screens/power.rs#L17 "Power card") | the Power card by keyboard alone, its values held to their column, and its goldens at the usual and largest text |
+| `tests/goldens/` | the frames the Power card is held to, written by `SETUP_GOLDEN=update` |
 
 ## What it proves
 
@@ -17,7 +18,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 |---|---|
 | A status too long for its strip keeps its first clause, or is cut with an ellipsis | [`fit.rs:28`](tests/screens/fit.rs#L28 "a_long_status") |
 | The mount names each module of Settings once, and no other | [`census.rs:38`](tests/screens/census.rs#L38 "the_mount_names") |
-| On a 1080p canvas at every text size, End and Page Down bring the whole Power card into view, though the cursor never stops on its rows | [`power.rs:99`](tests/screens/power.rs#L99 "the_power_card_is_reached") |
+| On a 1080p canvas at every text size, End and Page Down bring the whole Power card into view, though the cursor never stops on its rows; every value it can show fits its column; and the page matches its goldens at the usual and largest text | [`power.rs:144`](tests/screens/power.rs#L144 "the_power_card_is_reached") |
 
 ## Run it
 
