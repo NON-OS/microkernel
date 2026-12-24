@@ -278,6 +278,10 @@
       "target": "prt"
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "cpu_states"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },

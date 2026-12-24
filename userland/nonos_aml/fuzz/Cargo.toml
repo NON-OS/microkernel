@@ -102,4 +102,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "cpu_states"
+path = "fuzz_targets/cpu_states.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
