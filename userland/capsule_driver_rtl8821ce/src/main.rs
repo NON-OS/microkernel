@@ -42,7 +42,7 @@ mod status;
 mod tx;
 mod wait;
 
-use nonos_libc::{heap_init, mk_exit};
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line};
 
 use start::bring_up;
 
@@ -53,6 +53,8 @@ use start::bring_up;
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
+        // No heap to say it from: the line is a constant, written as is.
+        let _ = debug_line(b"[rtl8821ce] not enough memory to start: no heap");
         mk_exit(1);
     }
     // Bring the radio up as far as it will go, then serve regardless of how far
