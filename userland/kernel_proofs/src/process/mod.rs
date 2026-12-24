@@ -25,6 +25,16 @@ pub mod userspace {
     pub use constants::{USER_CS, USER_DS};
 }
 
+#[cfg(test)]
+#[path = "../../../../src/process/signal/constants.rs"]
+pub mod signal;
+
+/// The end of the program that trapped, as the trap contract asks for it.
+#[cfg(test)]
+pub fn terminate_process_on_fault(signo: u8) -> ! {
+    crate::arch::trap_tests::program_ends(signo)
+}
+
 #[path = "../../../../src/process/core/inbox_name.rs"]
 pub mod inbox_name;
 #[path = "../../../../src/process/core/inbox_name_str.rs"]
