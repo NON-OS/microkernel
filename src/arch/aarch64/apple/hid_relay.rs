@@ -25,12 +25,16 @@
 //! The record on the wire is in hid_record.rs. Its sequence counts every
 //! record offered, kept or refused, so the reader sees a gap where one was
 //! refused.
+//!
+//! A driver started again is a new reader: it is given what the interfaces
+//! said of themselves (hid_relay_said.rs) before any report.
 
 extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 
 pub use super::hid_record::{BYTES_MAX, HDR, KIND_DESCRIPTOR, KIND_FEATURE, KIND_REPORT};
+use super::hid_relay_said::Said;
 
 /// Bytes the channel holds, headers included: the largest record always
 /// fits an empty channel.
@@ -52,21 +56,56 @@ pub struct Relay {
     seq: u32,
     /// Records refused for want of room, or too long.
     pub refused: u64,
+    said: Said,
+    /// The process that read last.
+    reader: Option<u32>,
 }
 
 impl Default for Relay {
     fn default() -> Self {
-        Relay { buf: VecDeque::with_capacity(CAPACITY), seq: 0, refused: 0 }
+        Relay {
+            buf: VecDeque::with_capacity(CAPACITY),
+            seq: 0,
+            refused: 0,
+            said: Said::default(),
+            reader: None,
+        }
     }
 }
 
 impl Relay {
     /// Offer a record; false, and counted, if it is refused.
     pub fn push(&mut self, kind: u8, iface: u8, bytes: &[u8]) -> bool {
+        let known = matches!(kind, KIND_DESCRIPTOR | KIND_REPORT | KIND_FEATURE);
+        if !known || bytes.len() > BYTES_MAX {
+            self.seq = self.seq.wrapping_add(1);
+            self.refused = self.refused.saturating_add(1);
+            return false;
+        }
+        self.said.keep(kind, iface, bytes);
+        self.offer(kind, iface, bytes)
+    }
+
+    /// The process `reader` reads from now on. To one that comes after
+    /// another, what waited is of no use: it goes, and what the interfaces
+    /// said of themselves is offered in its place.
+    pub fn read_by(&mut self, reader: u32) {
+        if self.reader.replace(reader).is_none_or(|before| before == reader) {
+            return;
+        }
+        self.buf.clear();
+        let said = core::mem::take(&mut self.said);
+        for r in said.records() {
+            self.offer(r.kind, r.iface, &r.bytes);
+        }
+        self.said = said;
+    }
+
+    /// Put a record of a known kind and length in, if there is room.
+    fn offer(&mut self, kind: u8, iface: u8, bytes: &[u8]) -> bool {
         let seq = self.seq;
         self.seq = self.seq.wrapping_add(1);
-        let fits = bytes.len() <= BYTES_MAX && self.buf.len() + HDR + bytes.len() <= CAPACITY;
-        if !fits || !matches!(kind, KIND_DESCRIPTOR | KIND_REPORT | KIND_FEATURE) {
+        if self.buf.len() + HDR + bytes.len() > CAPACITY {
             self.refused = self.refused.saturating_add(1);
             return false;
         }

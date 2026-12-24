@@ -49,19 +49,24 @@ reports to the HID capsule, which decodes them with the same keyboard and
 touchpad decoders it uses for USB and posts key and pointer events to the
 the input ring of kernel as it does today.
 
-The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L50 "Relay"): one producer, one reader, 128 KiB
-([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L37 "CAPACITY")). A record is the kind (1 descriptor, 2 report, 4 a
+The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L54 "Relay"): one producer, one reader, 128 KiB
+([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L41 "CAPACITY")). A record is the kind (1 descriptor, 2 report, 4 a
 feature report the kernel asked for), the interface, the length le16, a sequence le32, then the bytes
 ([`hid_record.rs:17`](../../src/arch/aarch64/apple/hid_record.rs#L17 "record")). A record that does not fit what is
 free is refused whole and counted, never cut short and never written over
 one unread; the sequence counts every record offered, so the reader sees
-the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L65 "push")).
+the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L78 "push")).
+
+MTP describes each interface once. The relay keeps the latest descriptor and
+feature report of each, 64 KiB in all at most ([`KEPT_MAX`](../../src/arch/aarch64/apple/hid_relay_said.rs#L28 "KEPT_MAX")). A driver the
+supervisor started again is a new process: at its first read the reports that
+waited are dropped and it is given those first ([`read_by`](../../src/arch/aarch64/apple/hid_relay.rs#L92 "read_by")).
 
 [`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L50 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step") polls it, from the
 loop of init and before each read of the driver, so a key waits for neither.
 Each poll serves its RTKit session and runs the HID transport; every interface
 descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L39 "RELAY"), which is made when MTP
-comes up and closed when it goes down ([`run.rs:59`](../../src/arch/aarch64/apple/mtp/run.rs#L59 "RELAY"), [`run.rs:39`](../../src/arch/aarch64/apple/mtp/run.rs#L39 "RELAY")). Messages MTP sends on its own
+comes up and closed when it goes down ([`run.rs:59`](../../src/arch/aarch64/apple/mtp/run.rs#L59 "RELAY"), [`run.rs:103`](../../src/arch/aarch64/apple/mtp/run.rs#L103 "RELAY")). Messages MTP sends on its own
 RTKit endpoints carry nothing the kernel uses and are dropped
 ([`run.rs:69`](../../src/arch/aarch64/apple/mtp/run.rs#L69 "App")). Taking MTP down closes the relay, unmaps its runs, frees
 them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L102 "stop")).

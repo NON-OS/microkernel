@@ -24,20 +24,27 @@ use alloc::vec::Vec;
 
 use super::hid_relay::TakeError;
 use super::mtp::{step, RELAY};
-use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_RANGE};
+use crate::services::registry::lookup_service;
+use crate::syscall::microkernel::apple_hid_read::OWNER;
+use crate::syscall::microkernel::errnos::{
+    ERRNO_AGAIN, ERRNO_NODEV, ERRNO_NOMEM, ERRNO_PERM, ERRNO_RANGE,
+};
 
 /// Whether MTP is up and its relay open.
 pub fn open() -> bool {
     RELAY.lock().is_some()
 }
 
-/// The oldest record when it fits `room`, or the errno of the call; a
+/// The oldest record for the process serving `OWNER`, the one caller the
+/// handler lets through, when it fits `room`, or the errno of the call; a
 /// record that does not come out stays. What MTP sent since is taken in
 /// first, so a key waits for this read and not for the next step of init.
 pub fn take(room: usize) -> Result<Vec<u8>, i64> {
     step();
+    let reader = lookup_service(OWNER).map(|endpoint| endpoint.pid);
     let mut relay = RELAY.lock();
     let relay = relay.as_mut().ok_or(ERRNO_NODEV)?;
+    relay.read_by(reader.ok_or(ERRNO_PERM)?);
     relay.take(room).map_err(|e| match e {
         TakeError::Empty => ERRNO_AGAIN,
         TakeError::TooSmall => ERRNO_RANGE,

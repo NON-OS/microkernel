@@ -9,7 +9,7 @@ use super::lock::RELAY;
 #[cfg(not(target_arch = "aarch64"))]
 use super::other_arch;
 use super::user;
-use crate::apple::hid_record::{record, BYTES_MAX, HDR, KIND_REPORT};
+use crate::apple::hid_record::{record, BYTES_MAX, HDR, KIND_DESCRIPTOR, KIND_REPORT};
 use crate::apple::hid_relay::Relay;
 
 const AT: u64 = 0x4000_0000;
@@ -42,6 +42,21 @@ fn a_read_brings_what_mtp_sent_since_the_last_one() {
     assert_eq!(read(AT, 64), ERRNO_AGAIN);
     super::lock::send(&[1, 0, 4]);
     assert_eq!(read(AT, 64), HDR as i64 + 3);
+}
+
+#[test]
+fn a_driver_started_again_is_told_the_interfaces_first() {
+    relay(&[]);
+    RELAY.lock().as_mut().unwrap().push(KIND_DESCRIPTOR, 2, &[5, 1]);
+    user::caller(OWNER, AT, 64);
+    assert_eq!(read(AT, 64), HDR as i64 + 2);
+    assert_eq!(read(AT, 64), ERRNO_AGAIN, "told once to one reader");
+    user::start_again();
+    super::lock::send(&[1, 0, 4]);
+    user::caller(OWNER, AT, 64);
+    assert_eq!(read(AT, 64), HDR as i64 + 2);
+    assert_eq!(record(&user::memory()), Some((KIND_DESCRIPTOR, 2, 2, &[5, 1][..])));
+    assert_eq!(read(AT, 64), ERRNO_AGAIN, "a report from before it is gone");
 }
 
 #[test]

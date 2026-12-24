@@ -53,3 +53,63 @@ fn a_feature_report_is_carried_as_one() {
     let out = r.take(64).unwrap();
     assert_eq!(record(&out), Some((KIND_FEATURE, 3, 0, &[0xd9, 1][..])));
 }
+
+/// Everything `reader` is given, as (kind, interface, bytes).
+fn all(r: &mut Relay, reader: u32) -> Vec<(u8, u8, Vec<u8>)> {
+    r.read_by(reader);
+    std::iter::from_fn(|| r.take(HDR + BYTES_MAX).ok())
+        .map(|out| record(&out).map(|(k, i, _, b)| (k, i, b.to_vec())).unwrap())
+        .collect()
+}
+
+#[test]
+fn a_later_reader_is_given_the_latest_the_interfaces_said_and_no_old_report() {
+    let mut r = Relay::default();
+    r.push(KIND_DESCRIPTOR, 1, &[1]);
+    r.push(KIND_DESCRIPTOR, 3, &[2]);
+    r.push(KIND_FEATURE, 3, &[0xd9]);
+    r.push(KIND_DESCRIPTOR, 1, &[4, 4]);
+    assert_eq!(all(&mut r, 7).len(), 4, "the first reader reads what was offered");
+    r.push(KIND_REPORT, 1, &[9]);
+    let said = [(KIND_DESCRIPTOR, 3, vec![2]), (KIND_FEATURE, 3, vec![0xd9])];
+    let said = [&said[..], &[(KIND_DESCRIPTOR, 1, vec![4, 4])]].concat();
+    for later in [8, 7, 9] {
+        assert_eq!(all(&mut r, later), said);
+        r.push(KIND_REPORT, 1, &[9]);
+        assert_eq!(all(&mut r, later), [(KIND_REPORT, 1, vec![9])], "said once to each");
+    }
+}
+
+#[test]
+fn what_is_kept_is_bounded_and_leaves_room_for_reports() {
+    let mut r = Relay::default();
+    r.read_by(1);
+    for iface in 0..=255 {
+        r.push(KIND_DESCRIPTOR, iface, &vec![iface; 1000]);
+        r.push(KIND_DESCRIPTOR, iface, &vec![iface; 1000]);
+    }
+    r.read_by(2);
+    assert!(r.push(KIND_REPORT, 0, &vec![0; CAPACITY / 2 - HDR]));
+    assert_eq!(all(&mut r, 2).len(), CAPACITY / 2 / (HDR + 1000) + 1);
+}
+
+#[test]
+fn an_interface_said_while_the_channel_was_full_is_told_to_the_next_reader() {
+    let mut r = Relay::default();
+    r.read_by(1);
+    while r.push(KIND_REPORT, 0, &[0; 1000]) {}
+    assert!(!r.push(KIND_DESCRIPTOR, 1, &[0; 1000]));
+    assert_eq!(all(&mut r, 2), [(KIND_DESCRIPTOR, 1, vec![0; 1000])]);
+}
+
+#[test]
+fn the_headers_count_toward_what_is_kept() {
+    let mut r = Relay::default();
+    r.read_by(1);
+    let len = 121;
+    for iface in 0..=255 {
+        r.push(KIND_DESCRIPTOR, iface, &vec![0; len]);
+        r.push(KIND_FEATURE, iface, &vec![0; len]);
+    }
+    assert_eq!(all(&mut r, 2).len(), CAPACITY / 2 / (HDR + len));
+}

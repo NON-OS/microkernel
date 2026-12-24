@@ -203,3 +203,15 @@ fn a_new_surface_lets_the_click_go_and_the_interface_of_the_pad_has_no_keys() {
     mac.report(KEYBOARD_AT, &crate::model::keyboard::keys(0, &[]));
     assert_eq!(mac.turn(), ["-a"], "the keyboard is as it was");
 }
+
+#[test]
+fn a_driver_started_again_reads_the_keyboard_and_the_trackpad() {
+    let mut mac = clicked();
+    mac.hold(0, &[A]);
+    mac.driver_started_again();
+    assert_eq!(mac.turn().len(), 0, "what waited for the one before it is gone");
+    mac.hold(0, &[B]);
+    assert_eq!(mac.turn(), ["+b"]);
+    touch(&mut mac, 0, &[tip(1, 0, 0)]);
+    assert_eq!(touch(&mut mac, 0, &[tip(1, 100, 0)]), ["move 17,0"]);
+}

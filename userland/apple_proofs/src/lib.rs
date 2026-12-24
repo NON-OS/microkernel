@@ -30,12 +30,12 @@ pub mod arch {
 }
 pub mod services {
     pub mod registry {
-        pub use crate::hid_call::user::caller_owns;
+        pub use crate::hid_call::user::{caller_owns, lookup_service};
     }
 }
 pub mod syscall {
     pub mod microkernel {
-        pub use crate::hid_call::errnos;
+        pub use crate::hid_call::{apple_hid_read, errnos};
     }
 }
 pub mod usercopy {

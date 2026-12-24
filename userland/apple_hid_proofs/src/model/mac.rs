@@ -5,7 +5,7 @@
 use apple_proofs::apple::hid_relay::{
     Relay, BYTES_MAX, KIND_DESCRIPTOR, KIND_FEATURE, KIND_REPORT,
 };
-use apple_proofs::hid_call::lock::RELAY;
+use apple_proofs::hid_call::{lock::RELAY, user};
 use nonos_libc::{advance_ms, reset, take_posted, InputEvent};
 use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_REL};
 use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP, INPUT_KIND_WHEEL};
@@ -46,6 +46,12 @@ impl Mac {
 
     pub fn close(&mut self) {
         *RELAY.lock() = None;
+    }
+
+    /// The driver died and another was started in its place.
+    pub fn driver_started_again(&mut self) {
+        user::start_again();
+        self.driver = Driver::default();
     }
 
     pub fn describe(&mut self, iface: u8, descriptor: &[u8]) {
