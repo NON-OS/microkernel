@@ -29,6 +29,8 @@ mod rule_render;
 mod rule_words;
 mod run;
 pub mod when;
+crate::arch::acpi_only! { mod zone_heat; }
+crate::arch::acpi_only! { else #[path = "zone_heat_absent.rs"] mod zone_heat; }
 
 pub use run::{start, text, tick};
 pub use when::whole_lines;
