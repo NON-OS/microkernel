@@ -45,6 +45,17 @@ and builds it again with `--check`. The kernel bakes the records of those
 packs from the capsule that carries each, the output the seal packs from,
 so one seal reads one pack; a pack that is not the same bytes twice still
 gives another image each build, and this names it on one build of each.
+`tools/nonos-image-twice --release <profile>` does the same for a release,
+with no key and no image: it builds the flake output of the profile, which
+is everything the seal signs and lays (the kernel, the loader, each
+capsule, the Linux userland, the firmware and the SBOM), then every
+derivation of it this machine built a second time, and names each file
+that differs. The sha256 of every file goes to
+`target/image-twice/release-<profile>.json`, so two machines can compare
+theirs. The whole of `standard` is about 1,850 derivations; `--attr` takes
+single outputs instead (`capsule-calculator`, `upstream-r-test`) on a
+machine without that disk. A shallow clone, as CI checks out, is passed to
+Nix as one, or it looks for history the clone does not hold.
 
 Every key the copy signs with must be the same file in both builds. make
 makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default
