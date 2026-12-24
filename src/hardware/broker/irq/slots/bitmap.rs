@@ -87,12 +87,17 @@ pub(in crate::hardware::broker::irq) fn try_alloc_contiguous(count: usize) -> Op
     }
 }
 
+// A slot past the pool names no vector: freeing it frees nothing.
 pub(in crate::hardware::broker::irq) fn free_slot(idx: usize) {
+    if idx >= BROKER_VEC_COUNT {
+        return;
+    }
     SLOT_BITMAP.fetch_and(!mask_for(idx), Ordering::AcqRel);
 }
 
+// A run that is empty, or whose end passes the pool or `usize`, frees nothing.
 pub(in crate::hardware::broker::irq) fn free_contiguous(base: usize, count: usize) {
-    if count == 0 || base + count > BROKER_VEC_COUNT {
+    if count == 0 || base.checked_add(count).is_none_or(|end| end > BROKER_VEC_COUNT) {
         return;
     }
     SLOT_BITMAP.fetch_and(!run_mask(base, count), Ordering::AcqRel);
