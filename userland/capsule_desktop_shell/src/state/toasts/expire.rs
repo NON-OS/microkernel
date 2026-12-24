@@ -20,15 +20,21 @@ use super::super::toast::UptimeMs;
 use super::queue::{ToastQueue, MAX_TOASTS};
 
 impl ToastQueue {
+    /// Takes down every toast whose time is up at `now`. Those left close
+    /// up in the order they came, the oldest first, so a toast put up next
+    /// goes after them and the one a full queue trims is the oldest: a gap
+    /// left at the front filled by a new toast made it the first one
+    /// trimmed, before the older ones behind it.
     pub fn expire(&mut self, now: UptimeMs) -> bool {
-        let mut changed = false;
-        for slot in self.entries.iter_mut() {
-            if slot.is_some_and(|t| t.over(now)) {
-                *slot = None;
-                changed = true;
-            }
+        let mut kept = [None; MAX_TOASTS];
+        let mut n = 0;
+        for toast in self.entries.iter().flatten().filter(|t| !t.over(now)) {
+            kept[n] = Some(*toast);
+            n += 1;
         }
+        let changed = n != self.entries.iter().flatten().count();
         if changed {
+            self.entries = kept;
             self.generation = self.generation.wrapping_add(1);
         }
         changed
