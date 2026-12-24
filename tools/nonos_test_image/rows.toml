@@ -152,6 +152,10 @@ steps = "userland/e1000_proofs/boot/link-down.steps"
 why = "a boot of its own on --lane nic=e1000, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 beside iommu=intel"
 
 [[skip]]
+steps = "userland/usb_msc_proofs/boot/usb-data-pull.steps"
+why = "a boot of its own with the data disk on USB (--usb-data --lane usb-data-pull), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--usb-data --qemu-arg=--lane --qemu-arg=usb-data-pull, and read the console for panicked at"
+
+[[skip]]
 steps = "userland/e1000_proofs/boot/nic-pull.steps"
 why = "a boot of its own on --lane nic=e1000 --lane nic-pull, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 --qemu-arg=--lane --qemu-arg=nic-pull beside iommu=intel"
 

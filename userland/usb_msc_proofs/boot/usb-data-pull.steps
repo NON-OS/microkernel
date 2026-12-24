@@ -1,0 +1,13 @@
+# The disk the store is written to, pulled out of the running machine: the
+# data disk on the xHCI as USB mass storage (--usb-data), with the id the
+# usb-data-pull lane gives it. Once the block layer has kept the stick and
+# said what driver.usb_msc0 found on it, QEMU removes it (device_del) while
+# the store is in use. A request the stick had in flight is answered as no
+# device, as is every one after (usb_msc_proofs pull_write_tests), so no
+# caller waits on it, and the disk is kept for the boot: no write goes to
+# another disk (src/hardware/block_device/kept.rs). The machine runs on;
+# nothing panics.
+until:[USB-MSC] port:1200
+wait:10
+unplug:lane-usb-data
+wait:30
