@@ -24,11 +24,12 @@
 use nonos_app_skeleton::KEY_DOWN;
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::{text, Rect};
-use nonos_wifi_client::{ConnectResult, ScanNetwork};
+use nonos_wifi_client::{ConnectResult, ScanNetwork, ScanStats};
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::metrics::metrics;
+use settings_screen_proofs::settings::ui::net_empty::empty_scan;
 use settings_screen_proofs::settings::ui::net_lines::{self, NO_NAME};
 use settings_screen_proofs::settings::ui::net_signal::signal_words;
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
@@ -158,5 +159,36 @@ pub fn the_scan_list_wraps_and_matches_its_goldens() {
     gone.wifi.link =
         crate::wifi_join::joined_then(false, nonos_wifi_client::LinkEnded::Lost).wifi.link;
     check("settings_wifi_network_lost_usual", &shot(&gone));
+    let mut weak = scanned(1);
+    weak.wifi.join_net = weak.wifi_networks[3];
+    weak.wifi_connect = WifiConnect::Failed(ConnectResult { code: -2, ..Default::default() });
+    check("settings_wifi_join_weak_usual", &shot(&weak));
+    let mut none = scanned(1);
+    none.wifi_network_count = 0;
+    none.wifi_diag.stats = ScanStats { steps: 38, raw: 0, beacons: 0 };
+    for _ in 0..8 {
+        key(&mut none, KEY_DOWN);
+    }
+    check("settings_wifi_none_heard_usual", &shot(&none));
+    empty_in_words();
     text_scale::set_steps(1);
+}
+
+/// An empty list says in words why, from what the driver counted; the
+/// counts stay, the one sign on a boot without serial of where receiving
+/// stops, and the longest line is no longer than the counts alone were.
+fn empty_in_words() {
+    let said = |steps, raw, beacons| {
+        let mut b = ValBuf::new();
+        empty_scan(&mut b, ScanStats { steps, raw, beacons });
+        b.as_str().to_string()
+    };
+    assert_eq!(said(0, 0, 0), "No networks found");
+    assert_eq!(said(38, 0, 0), "No networks: nothing heard on any channel");
+    assert_eq!(said(38, 120, 0), "No networks: 120 frames, none from a network");
+    assert_eq!(said(38, 120, 7), "No networks: 7 beacons, none could be listed");
+    let was = "No networks: 4294967295 frames, 4294967295 beacons heard".len();
+    for (raw, beacons) in [(0, 0), (u32::MAX, 0), (u32::MAX, u32::MAX)] {
+        assert!(said(u32::MAX, raw, beacons).len() < was, "{raw} {beacons}");
+    }
 }

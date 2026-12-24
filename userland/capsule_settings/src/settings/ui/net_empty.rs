@@ -14,26 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What an empty network list says: why the scan found nothing, from what
-//! the driver counted while it listened.
+//! What an empty network list says: why the scan found nothing, in words,
+//! from what the driver counted while it listened. The counts stay in the
+//! line, as on a boot without serial they are the one sign of where the
+//! receive path stops: nothing at all, frames but no network's, or
+//! networks heard that did not reach the list.
 
 use super::valbuf::ValBuf;
 use crate::wifi::ScanStats;
 
-/*
- * An empty list says where reception stopped, from the driver's scan counters:
- * frames the radio received on the channels it swept, and how many parsed as
- * beacons. No frames is a receiver that hears nothing; frames but no beacons is
- * a parse that fails. Before any sweep the plain line stands.
- */
 pub fn empty_scan(b: &mut ValBuf, stats: ScanStats) {
     if stats.steps == 0 {
         b.push_str("No networks found");
         return;
     }
     b.push_str("No networks: ");
-    b.push_dec(stats.raw);
-    b.push_str(" frames, ");
-    b.push_dec(stats.beacons);
-    b.push_str(" beacons heard");
+    if stats.raw == 0 {
+        b.push_str("nothing heard on any channel");
+    } else if stats.beacons == 0 {
+        b.push_dec(stats.raw);
+        b.push_str(" frames, none from a network");
+    } else {
+        b.push_dec(stats.beacons);
+        b.push_str(" beacons, none could be listed");
+    }
 }

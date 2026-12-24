@@ -44,6 +44,11 @@ fn lit(signal: u8) -> u32 {
     (u32::from(signal.min(100)) * 4).div_ceil(100)
 }
 
+/// A signal that lights one bar or none, said as weak.
+pub fn weak(signal: u8) -> bool {
+    lit(signal) <= 1
+}
+
 /// The signal said in words, from the bars it lights, so the words and the
 /// bars never disagree: three or four is strong, two fair, one or none weak.
 pub fn signal_words(signal: u8) -> &'static str {
