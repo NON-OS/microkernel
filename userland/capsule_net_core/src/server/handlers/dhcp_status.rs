@@ -20,9 +20,10 @@
 //! address, prefix, gateway, DNS, lease seconds and the bound NIC port.
 //! OP_REACH: one byte, what the bound network is known to reach.
 //! OP_WIFI: one byte, the Wi-Fi state autojoin last saw (no driver call).
+//! OP_SIGN_IN: one byte, 1 when the network answers public names itself.
 
 use crate::protocol::errno::{E_BAD_OP, E_OK};
-use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS, OP_REACH, OP_WIFI};
+use crate::protocol::ops::{MAGIC_NDHC, OP_LEASE_STATUS, OP_REACH, OP_SIGN_IN, OP_WIFI};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 use crate::setup::card_wait::lease_state;
@@ -38,6 +39,10 @@ pub fn dispatch(sender_pid: u32, req: &Request, tx: &mut [u8]) {
         OP_WIFI => {
             let body = [crate::autojoin::wifi_state::now()];
             let _ = reply(sender_pid, MAGIC_NDHC, OP_WIFI, E_OK, req.request_id, &body, tx);
+        }
+        OP_SIGN_IN => {
+            let body = [crate::server::handlers::dns::reach_now::sign_in() as u8];
+            let _ = reply(sender_pid, MAGIC_NDHC, OP_SIGN_IN, E_OK, req.request_id, &body, tx);
         }
         _ => {
             let _ = reply(sender_pid, MAGIC_NDHC, req.op, E_BAD_OP, req.request_id, &[], tx);

@@ -58,6 +58,9 @@ pub struct Key {
 pub struct Seen {
     key: Option<Key>,
     reach: Reach,
+    /// A public name came back with one of the network's own addresses, and
+    /// no public address has come back since.
+    sign_in: bool,
 }
 
 impl Default for Seen {
@@ -68,14 +71,19 @@ impl Default for Seen {
 
 impl Seen {
     pub const fn new() -> Self {
-        Seen { key: None, reach: Reach::Unknown }
+        Seen { key: None, reach: Reach::Unknown, sign_in: false }
     }
 
     /// Take one lookup's end into the judgment of the lease `key`.
     pub fn note(&mut self, key: Key, outcome: Outcome) {
         if self.key != Some(key) {
-            *self = Seen { key: Some(key), reach: Reach::Unknown };
+            *self = Seen { key: Some(key), reach: Reach::Unknown, sign_in: false };
         }
+        self.sign_in = match outcome {
+            Outcome::Captive => self.reach != Reach::Out,
+            Outcome::Public => false,
+            _ => self.sign_in,
+        };
         self.reach = match (outcome, self.reach) {
             (Outcome::Public, _) => Reach::Out,
             (Outcome::Unanswered, _) => Reach::NoInternet,
@@ -94,6 +102,13 @@ impl Seen {
             return Reach::Unknown;
         }
         self.reach
+    }
+
+    /// Whether the lease `key` has no internet because the network answers
+    /// public names itself, as a page asking the person to sign in does.
+    /// Said only: nothing is opened, followed or sent for it.
+    pub fn wants_sign_in(&self, key: Key) -> bool {
+        self.judge(key) == Reach::NoInternet && self.key == Some(key) && self.sign_in
     }
 }
 
