@@ -25,6 +25,7 @@
 extern crate alloc;
 
 pub mod ascii;
+pub mod ascii_cells;
 pub mod ascii_face;
 pub mod ascii_letters;
 pub mod ascii_over;
