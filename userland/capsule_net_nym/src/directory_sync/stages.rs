@@ -34,7 +34,10 @@ pub(super) fn first(tcp_port: u32) -> Step {
          * A list missing a layer cannot carry a route, and keeping it would
          * let a later step install something unroutable.
          */
-        Ok(_) => Step::Failed(13),
+        Ok(_) => {
+            crate::trace::say_text(b"directory refused:", super::list_words::LAYER_MISSING);
+            Step::Failed(13)
+        }
         Err(code) => Step::Failed(code),
     }
 }

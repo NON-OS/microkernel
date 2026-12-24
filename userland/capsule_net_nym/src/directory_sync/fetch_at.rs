@@ -71,6 +71,7 @@ pub(super) fn fetch_at(
      * than a wrong address.
      */
     if !super::https_stage::status_ok(&body) {
+        crate::trace::say_text(b"directory refused:", super::list_words::NOT_A_LIST);
         return Err(20);
     }
     parse::body(&body)

@@ -26,6 +26,8 @@ mod handshake_tests;
 #[cfg(test)]
 mod http_tests;
 #[cfg(test)]
+mod list_words_tests;
+#[cfg(test)]
 mod node_admit_tests;
 #[cfg(test)]
 mod refresh_tests;

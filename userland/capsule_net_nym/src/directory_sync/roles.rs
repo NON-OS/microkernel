@@ -37,6 +37,7 @@ pub(super) fn fetch_role(tcp_port: u32, path: &str, role: Role) -> Result<Vec<No
     let found = node_objects(&body, topology::NODE_CAP);
     let nodes: Vec<Node> = found.iter().filter_map(|o| parse_node(o, role)).collect();
     if nodes.is_empty() {
+        crate::trace::say_text(b"directory refused:", super::list_words::NO_NODE);
         return Err(20);
     }
     Ok(nodes)
