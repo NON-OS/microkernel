@@ -41,6 +41,8 @@ mod config_blob;
 #[cfg(test)]
 mod endpoints;
 #[cfg(test)]
+mod enumerate_pull;
+#[cfg(test)]
 mod find_within_tests;
 #[cfg(test)]
 pub mod fuzz;

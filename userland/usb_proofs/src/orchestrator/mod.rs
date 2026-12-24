@@ -20,6 +20,8 @@
 
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/device_for.rs"]
 pub mod device_for;
+#[path = "../../../capsule_driver_usb_hid/src/orchestrator/place.rs"]
+pub mod place;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/report_descriptor.rs"]
 pub mod report_descriptor;
 
