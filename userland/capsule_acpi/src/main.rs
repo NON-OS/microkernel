@@ -57,7 +57,7 @@ mod tpm_ppi;
 mod trace;
 mod typec;
 
-use nonos_libc::{heap_init, mk_exit};
+use nonos_libc::{heap_init, heap_on_refused, mk_exit};
 
 const EXIT_NO_TABLES: i32 = 2; // the kernel handed over no FADT or DSDT
 
@@ -66,6 +66,7 @@ const EXIT_NO_TABLES: i32 = 2; // the kernel handed over no FADT or DSDT
 /// reserved; never called from Rust.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
+    heap_on_refused(sys::heap_words::WORDS);
     if heap_init().is_err() {
         mk_exit(1);
     }

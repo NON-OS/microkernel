@@ -1,0 +1,9 @@
+# acpi-small: the ACPI service on a machine of one core
+# and 256 MiB (the row's machine), on the one test image (make test-image),
+# driven with tools/nonos-drive. The service starts in its heap's floor,
+# reads the tables and ends its first publish pass; init's wait for it ends
+# with the pass, not the give-up, and the census is taken after. A refused
+# block would say [HEAP] refused and the service's own words for it, which
+# the row's pass list holds to none. No steps type: the lines come at boot.
+until:[CENSUS] taken:1800
+wait:10
