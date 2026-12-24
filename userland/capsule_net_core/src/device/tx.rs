@@ -28,6 +28,11 @@ use crate::protocol::ops::{HDR_LEN, OP_TX_PACKET};
 
 /// Hands `frame` to the NIC at `port`, counted in the sent ledger first, so
 /// no frame leaves that the ledger does not hold.
+///
+/// By design a frame the NIC then refuses, or never answers for, stays
+/// counted: the ledger says what may have left this machine, and counting
+/// after the reply would miss a frame the NIC sent and whose answer was
+/// lost. It may count a frame that did not leave, never miss one that did.
 pub fn send_frame(port: u32, frame: &[u8]) -> bool {
     crate::sent::note(frame);
     let total = HDR_LEN + frame.len();
